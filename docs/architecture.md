@@ -6,15 +6,21 @@ signatures and algorithms, read the code. For behavior, see
 
 ## The pipeline
 
-A sheet plus a domain model becomes a baked model.
+Many sheets plus one domain model become many emitted files.
 
 ```mermaid
 flowchart LR
-    A[Sheet text] --> B["Bake.bake"]
+    A["Sheet files<br/>(files, folders, globs)"] --> R[SheetFiles.read]
+    R --> B["Bake.bake"]
     M[Model JSON] --> B
-    B --> C[Baked JSON]
+    B --> P["*.page.json"]
+    B -. opt-in .-> O["model.baked.json<br/>slots.baked.json<br/>trace.json"]
 ```
 
-`Bake.bake` is the single entry point; the `bake` binary wraps it for the
-command line. It raises `Bake::SheetError` for anything wrong with the sheet.
-Nothing behind the entry point is built yet.
+`Bake::SheetFiles.read` expands files, folders and globs into sheets keyed by
+path, sorted, so the order a run sees never depends on how its paths were
+passed. `Bake.bake` is the single entry point: sheets and a model in, file name
+to content out, with `Bake::OPT_IN_FILES` naming what `--emit` can add. It
+raises `Bake::SheetError` for anything wrong with a sheet. The `bake` binary
+wraps both for the command line and the corpus runner calls them the same way.
+Nothing behind `Bake.bake` is built yet.

@@ -46,21 +46,40 @@ wrong, fix it deliberately and say why. If satisfying a fixture demands
 disproportionate implementation complexity, check whether its *sheet* is shaped
 awkwardly before adding permanent special-casing.
 
-Each case is a flat file group sharing a basename inside a numbered folder:
+Each case is a folder inside a numbered group folder, laid out like a real
+project, and run the way the `bake` command runs one:
 
-- `.bake` — the sheet.
-- `.model.json` — the input domain model; omit it and the case runs against
-  `{}`.
-- `.baked.json` — the expected output, or
-- `.error` — the expected `Bake::SheetError` message.
+```text
+specs/00-basics/001-plain-page/
+  rules/base.bake          any number of sheets, nested folders allowed
+  model.json               the input model; omit it and the case runs on {}
+  Bakefile.yml             optional project defaults, as a user's project has
+  out/orders.page.json     the exact set of files the run must emit
+  why                      optional transcript of --why / --why-not runs
 
-Outputs are compared as JSON values, so key order doesn't matter but array order
-does. The JSON shapes of the model and of the baked output are not decided yet;
-the first fixtures settle them, and they get written down here.
+specs/00-basics/901-unclosed-rule/
+  rules/base.bake
+  error                    the expected Bake::SheetError message
+```
 
-Several cases share one sheet by giving it just the group number and suffixing
-each case with a letter (`005-slots.bake` + `005a-...`/`005b-...`);
-`spec/fixtures_spec.cr` matches by leading digits.
+- `out/` holds every file the run emits and nothing else. Pages are emitted by
+  default; an opt-in file in `out/` (`model.baked.json`, `slots.baked.json`,
+  `trace.json`) makes the runner ask for it, so the set stays exact.
+- A case has either `out/` or `error`, never both.
+- A case without a `Bakefile.yml` runs as `bake rules/ --model model.json`; a
+  case with one runs as a bare `bake` inside its folder, so the corpus also pins
+  how a `Bakefile.yml` is found, how its paths resolve and how arguments
+  override it.
+- `why` is a transcript: one or more `$ bake --why <selector>` /
+  `$ bake --why-not <selector>` lines, each followed by its expected plain
+  output, run against the case's rules and model.
+- Emitted files are compared as JSON values, so key order doesn't matter but
+  array order does; `why` output is compared as text, line by line.
+- Output is ASCII only. Plain output, which is what `why` pins, has no colour
+  and writes strikethrough as `~~…~~`.
+
+The JSON shapes of the model and of the emitted files are not decided yet; the
+first fixtures settle them, and they get written down here.
 
 The corpus reads front to back as a teaching order, so a fixture MUST NOT use
 syntax no earlier group has introduced. When a case needs a later feature, it
@@ -71,8 +90,8 @@ the next free number, and gaps stay. Errors live with the feature they break,
 
 ## Working on this repo
 
-- `make test` runs the suite; each fixture becomes one spec named by its path
-  under `/specs`. `make format` and `make build` cover the rest.
+- `make test` runs the suite; each case folder becomes one spec named by its
+  path under `/specs`. `make format` and `make build` cover the rest.
 - `IGNORED_FIXTURES` in `spec/fixtures_spec.cr` is the concrete mechanism for
   the redesign-checkpoint and no-failing-specs rules: a listed fixture runs as
   pending. Remove a name once it's green.

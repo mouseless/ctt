@@ -5,11 +5,12 @@ Selectors pick members of a domain model and the components that render them;
 declarations add, edit or remove annotations, relations, slots and components.
 
 This repo holds the language specification and a reference implementation in
-Crystal, which applies a sheet to a domain model given as JSON:
+Crystal, which applies a set of sheets to a domain model given as JSON and emits
+one `.page.json` per page:
 
 ```sh
 make build
-bin/bake sheet.bake model.json
+bin/bake rules/ --model model.json --out out/
 ```
 
 ## Documentation
