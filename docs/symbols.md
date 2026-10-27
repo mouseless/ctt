@@ -1,10 +1,9 @@
 # Symbols
 
-The symbols the tokenizer recognizes, declared once in `Bake::Symbols` and
-matched longest first, so `::` is never read as two `:`. Names, strings and
-comments are read separately; anything else is an `unexpected character` error.
-For what each construct means, see [specs.md](specs.md); for where it may
-appear, [bake.ebnf](bake.ebnf).
+The tokenizer's symbols, declared once in `Bake::Symbols` and matched longest
+first (`::` is never two `:`). Names, strings and comments are read separately;
+anything else is an `unexpected character`. Meaning: [specs.md](specs.md);
+placement: [bake.ebnf](bake.ebnf).
 
 | Symbol  | Token kind                    | Used for                                                                                   |
 | ------- | ----------------------------- | ------------------------------------------------------------------------------------------ |
@@ -23,5 +22,5 @@ appear, [bake.ebnf](bake.ebnf).
 | `\|`    | `Pipe`                        | alternatives in a definition: `target: property \| parameter`                              |
 | `?`     | `Question`                    | an optional prop or slot                                                                   |
 
-Grammar symbols not listed here (`^=`, `$=`, `*=`, `#(`, `$`, `@`, `~`, `!`
-orders, `+`) join the table when the first fixture needs them.
+Grammar symbols not yet here (`^=`, `$=`, `*=`, `#(`, `$`, `@`, `~`, `!` orders,
+`+`) join when a fixture needs them.

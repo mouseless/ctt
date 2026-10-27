@@ -1,0 +1,4 @@
+annotations !override {
+  /* the team does not treat order cancellation as a command */
+  :type#order :method#cancel { remove: command; }
+}

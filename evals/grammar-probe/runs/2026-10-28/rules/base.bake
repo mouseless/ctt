@@ -1,0 +1,23 @@
+define annotation {
+  entity { target: type; }
+  command { target: method; }
+  dangerous { target: method; }
+  ui-description { target: property | parameter; }
+}
+
+annotations !business {
+  /* entities first, so the .entity filters below can see them */
+  :type:is(#customer, #order, #order-line) !min { add: entity; }
+
+  /* state-changing methods of entities are commands */
+  :type.entity :method:is(#approve, #cancel, #delete) { add: command; }
+
+  /* deleting an entity is dangerous */
+  :type.entity :method#delete { add: dangerous; }
+
+  /* descriptions and notes get a description UI */
+  :property#description,
+  :parameter#note {
+    add: ui-description;
+  }
+}
