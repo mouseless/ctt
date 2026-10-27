@@ -9,6 +9,9 @@ Prototyping stage: no PRs yet, work comes from here.
 - [ ] Decide the JSON shape of the baked output (`.baked.json`) and record it in
   [.agents/specific.md](.agents/specific.md)
 - [ ] First fixture group (`00-basics`) and the minimal implementation behind it
+- [ ] Hand-written tokenizer and recursive-descent parser following
+  [docs/bake.ebnf](docs/bake.ebnf), grown fixture by fixture; syntax errors
+  carry line and column for `.error` fixtures
 
 ## Later
 

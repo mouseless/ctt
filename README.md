@@ -15,5 +15,6 @@ bin/bake sheet.bake model.json
 ## Documentation
 
 - [docs/specs.md](docs/specs.md) — the language specification.
+- [docs/bake.ebnf](docs/bake.ebnf) — the grammar, in W3C EBNF.
 - [docs/architecture.md](docs/architecture.md) — how the implementation is
   built.

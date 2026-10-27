@@ -1,0 +1,110 @@
+/* Baked Rule Sheets (.bake) grammar, in W3C EBNF notation.
+
+   Syntax only. What a construct means, which target allows it, whether a
+   name exists and what a slot can hold live in specs.md and are checked
+   after parsing.
+
+   Rules above <?TOKENS?> are syntax; rules below it are tokens. Between
+   tokens, whitespace and comments are skipped, except where a rule names WS:
+   there it is significant. That happens in exactly two places:
+
+   - Between two compounds, whitespace is the descendant combinator:
+     `page.query ::title` is not `page.query::title`.
+   - A ':' that assigns is followed by whitespace; a ':' that starts a
+     pseudo-class or kind never is. `add: button { ... }` is a declaration,
+     `add:button { ... }` a rule, and `rows:5;` an error. Named arguments
+     follow the same rule (`params: ...`). */
+
+/* Sheet */
+
+sheet           ::= ( define | target )*
+define          ::= "define" ( "annotation" | "relation" | "component" )
+                    "{" definition* "}"
+
+/* The ';' after the last member before '}' is optional. */
+definition      ::= NAME "{" ( definition | member-def ";" )* member-def? "}"
+member-def      ::= NAME ":" WS def-value
+                  | def-term "?"?
+                  | "@" NAME "?"?
+def-value       ::= def-term ( "|" def-term )* "?"?
+def-term        ::= NAME ( "(" NAME ")" )? | literal
+
+target          ::= ( "annotations" | "relations" | "slots" | "components" )
+                    ORDER? "{" rule* "}"
+rule            ::= selector-list ORDER? "{" body "}"
+
+/* The ';' after the last declaration before '}' is optional, and there is
+   none after a block: `{ add: updater }`, `add: button { ... }`. */
+body            ::= ( rule | block-decl | declaration ";" )* declaration?
+
+/* Selectors */
+
+selector-list   ::= selector ( "," selector )*
+selector        ::= ">"? compound ( combinator compound )*
+combinator      ::= WS | WS? ">" WS?
+
+/* A compound is never empty. */
+compound        ::= ( element "&"? | "&" )? filter* slot?
+element         ::= NAME | "*"
+filter          ::= inner-filter
+                  | "[" NAME ( attr-op attr-value | inner-filter* ) "]"
+
+/* Inside brackets: no nested brackets. */
+inner-filter    ::= pseudo | "." NAME | "#" NAME | "#(" expr ")"
+
+/* Which argument a pseudo takes depends on its name:
+     :has, :is, :not                selector-list
+     :relation                      selector
+     :annotation                    compound
+     :nth                           NUMBER
+     :first, :last, member kinds    none
+     a registered predicate         arg ( "," arg )* */
+pseudo          ::= ":" NAME ( "(" pseudo-argument ")" )?
+pseudo-argument ::= selector-list | compound | NUMBER | arg ( "," arg )*
+
+attr-op         ::= "=" | "^=" | "$=" | "*="
+attr-value      ::= STRING | NAME
+slot            ::= "::" NAME ( "(" filter+ ")" )?
+
+/* Declarations */
+
+/* Only `add` and `remove` may go without a value. */
+declaration     ::= NAME ( "." NAME )* ( ":" WS expr )? DEFAULT? ORDER?
+
+/* `add` is reserved: it never names a component, so `add { ... }` and
+   `add;` are always declarations. The order goes before '{', as on rules. */
+block-decl      ::= "add" ( ":" WS expr )? ORDER? "{" body "}"
+
+/* Expressions */
+
+expr            ::= term ( "+" term )*
+term            ::= literal | NAME | call | context
+literal         ::= STRING | NUMBER | "true" | "false" | "null"
+call            ::= NAME arguments
+
+/* `$path` is the one root whose argument is a selector. */
+context         ::= ( "$path(" selector ")" | "$" NAME arguments? ) postfix*
+postfix         ::= "." NAME arguments? | "@" NAME | "~" NAME
+                  | ":is(" selector-list ")"
+arguments       ::= "(" ( arg ( "," arg )* )? ")"
+arg             ::= ( NAME ":" WS )? expr
+
+<?TOKENS?>
+
+NAME            ::= segment ( "-" segment | "--" segment )*
+segment         ::= [a-z] [a-z0-9]*
+STRING          ::= '"' ( [^"#x5C] | #x5C [^#x0A] )* '"'
+NUMBER          ::= "-"? [0-9]+ ( "." [0-9]+ )?
+COMMENT         ::= "/*" ( [^*] | "*"+ [^*/] )* "*"+ "/"
+WS              ::= ( [#x20#x09#x0D#x0A] | COMMENT )+
+DEFAULT         ::= "!default"
+
+/* An order is one token, so `!min-5` is read whole: Order.At.Min - 5, never
+   a name, never a subtraction. */
+ORDER           ::= "!" ( level ( "." position )?
+                        | position offset?
+                        | offset
+                        | "global" "." position )
+level           ::= "infra" | "theme" | "business" | "override"
+position        ::= "min" | "max" | "zero"
+offset          ::= ( "+" | "-" )? [0-9]+

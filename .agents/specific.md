@@ -16,10 +16,12 @@ given as JSON, and the result is JSON: model JSON + sheet → baked JSON.
 Doc ownership, in precedence order:
 
 - [docs/specs.md](../docs/specs.md) — the source of truth for behaviour,
-  authoritative over this file. Runtime-agnostic. The grammar is not settled
-  yet: it firms up in this doc as fixtures pin behaviour down, rather than being
-  designed up front. Read it before changing behaviour, and don't restate it
-  here.
+  authoritative over this file. Runtime-agnostic. Read it before changing
+  behaviour, and don't restate it here.
+- [docs/bake.ebnf](../docs/bake.ebnf) — the source of truth for syntax, in W3C
+  EBNF; meaning stays in [specs.md](../docs/specs.md), and neither restates the
+  other. A syntax change edits this file first. It is plain W3C EBNF, so
+  railroad-diagram tools read it as is.
 - [docs/architecture.md](../docs/architecture.md) — how the implementation is
   built. See [.agents/generic.md](generic.md) for what belongs there.
 

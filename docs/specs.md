@@ -61,9 +61,12 @@ The parts:
   `:relation(role filters)`
 - `#name` — member name, shorthand for `[name=...]`; `#(expr)` computes it
 - `[prop op value]`, `[prop]` — member property filter with `=`, `^=`, `$=`,
-  `*=`; bare `[prop]` = present or true
-- `[owner filters]` — owner filter: `[method#update]`, `[type.entity]`; one
-  level only, no nested brackets
+  `*=`; bare `[prop]` = present or true. A value is a string, matched as
+  written, or a kebab name, matched after the PascalCase mapping:
+  `[name$="Description"]` and `[name$=description]` are the same filter
+- `[prop filters]` — a property whose value is a member, filtered like one:
+  `[method#update]` is a parameter whose `method` is `update`, `[type.entity]` a
+  member whose `type` is an entity; one level only, no nested brackets
 - `:has(...)` — has a descendant member in the ownership tree (type → method →
   parameter)
 - `:relation(role filters ...)` — has a related member playing `role`; a space
@@ -554,27 +557,33 @@ components {
   ones included (`content: ...`, `action: ...`), and it is the one place a slot
   is written like a prop.
 
-## Order flags
+## Order
 
-`!` flags set `Order.At`; they go before `{` on targets and rules, and at the
-end of declarations. Deeper flags inherit what they don't specify: target → rule
-→ nested rule → declaration.
+A `!` order sets `Order.At`; it goes before `{` on targets and rules, and at the
+end of declarations. A deeper order inherits what it doesn't specify: target →
+rule → nested rule → declaration.
 
-| Flag                                         | Meaning                                        |
+| Order                                        | Meaning                                        |
 | -------------------------------------------- | ---------------------------------------------- |
 | `!infra`, `!theme`, `!business`, `!override` | level                                          |
 | `!min`, `!max`, `!zero`                      | position within the inherited level            |
 | `!infra.max`                                 | level and position                             |
-| `!10`, `!min+5`                              | offset                                         |
+| `!10`, `!min+5`, `!min-5`                    | offset: `!min-5` is `Order.At.Min - 5`         |
 | `!global.max`                                | absolute, ignores inheritance (`Order.Global`) |
-| `!default`                                   | not an order flag: assign only if empty        |
 
 - `!theme` is a UI level: `annotations` and `relations` use `!business` in its
   place.
-- The flag vocabulary is closed, so `!default` is a reserved word rather than an
-  ambiguity; it combines with order: `title: x !default !theme.max;`.
+- `!default` is not an order: it makes a declaration assign only if the property
+  is still empty. The order vocabulary is closed, so `!default` is a reserved
+  word rather than an ambiguity, and it combines with an order:
+  `title: x !default !theme.max;`.
 - Declarations of one rule with different orders compile to separate edits;
   same-order declarations stay one.
+
+## Grammar
+
+The syntax is defined in [bake.ebnf](bake.ebnf), in W3C EBNF notation. It owns
+the syntax only; what each construct means is this document's.
 
 ## Build errors
 
@@ -663,8 +672,8 @@ define annotation {
 }
 
 annotations !infra {
-  :property[name$=Description],
-  :parameter[name$=Description] {
+  :property[name$=description],
+  :parameter[name$=description] {
     add: ui-description;
   }
 }
