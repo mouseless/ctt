@@ -1,0 +1,8 @@
+name: bake
+version: 0.1.0
+
+crystal: ">= 1.22.0"
+
+targets:
+  bake:
+    main: src/cli.cr
