@@ -16,7 +16,7 @@ module Bake
     trace = Trace.new
     Baker.new(parsed, domain, trace).run
 
-    Run.new(domain, trace)
+    Run.new(domain, trace, parsed.size)
   end
 
   def self.bake(sheets : Hash(String, String), model : JSON::Any, emit : Set(String) = Set(String).new) : Hash(String, JSON::Any)

@@ -37,9 +37,15 @@ decided.
 
 ## Stack
 
-Crystal (1.22), no shard dependencies yet. `src/bake.cr` is the library entry
-point, with its types under `src/bake/`; `src/cli.cr` is the `bake` binary
-declared in `shard.yml`. Specs use Crystal's built-in `spec`.
+Crystal (1.22), no shard dependencies yet. bake has one implementation, the
+Crystal CLI in `cli/`, a self-contained shard. The `dotnet tool` and the npm
+package will be thin wrappers that ship and call its binary, under
+`packages/dotnet/` and `packages/npm/`; they never reimplement bake. `specs/`
+stays at the root as the language's contract. In `cli/`, `src/bake.cr` is the
+library entry point, with its types under `src/bake/`; `src/cli.cr` is the
+`bake` binary declared in `shard.yml`; `spec/` holds Crystal's built-in `spec`
+tests and `bench/` the benchmark. Run everything through the root `Makefile`,
+which `cd`s into `cli/`.
 
 ### The `/specs` corpus
 
@@ -120,9 +126,14 @@ the next free number, and gaps stay. Errors live with the feature they break,
 
 - `make test` runs the suite; each case folder becomes one spec named by its
   path under `/specs`. `make format` and `make build` cover the rest.
-- `IGNORED_FIXTURES` in `spec/fixtures_spec.cr` is the concrete mechanism for
-  the redesign-checkpoint and no-failing-specs rules: a listed fixture runs as
-  pending. Remove a name once it's green.
+- `make run` builds `cli/bin/bake` when a source changed and runs it in
+  `sample/`, a small realistic project with its own `Bakefile.yml`; pass flags
+  with `ARGS`, as in `make run ARGS="--why ':method#cancel'"`. The sample is for
+  trying things by hand, not a fixture: nothing checks its output. Grow it
+  whenever a feature lands, so it always shows everything bake can do.
+- `IGNORED_FIXTURES` in `cli/spec/fixtures_spec.cr` is the concrete mechanism
+  for the redesign-checkpoint and no-failing-specs rules: a listed fixture runs
+  as pending. Remove a name once it's green.
 - Work fixture-group by fixture-group, simplest first: implement one group's
   mechanic, confirm `make test` flips exactly that group green, move on.
 - `make init` (alias `make fix-owners`) downloads a setup script from

@@ -1,7 +1,7 @@
 # Architecture
 
-This describes how the implementation is built, at a high level. For exact
-signatures and algorithms, read the code. For behavior, see
+This describes how the Crystal CLI in `cli/` is built, at a high level. For
+exact signatures and algorithms, read the code. For behavior, see
 [specs.md](specs.md).
 
 ## The pipeline
@@ -23,8 +23,8 @@ override it; the corpus runner builds one per case, from the case's
 `Bakefile.yml` or from its `rules/` and `model.json`. Both then call
 `Project#run`, so a fixture runs exactly the way a user's project does.
 `Bake::CLI` takes its arguments, output streams and working folder as parameters
-and returns an exit code, so specs drive it directly; `src/cli.cr` only calls
-it. Errors share one base, `Bake::Error`: `SheetError` for a sheet, with
+and returns an exit code, so specs drive it directly; `cli/src/cli.cr` only
+calls it. Errors share one base, `Bake::Error`: `SheetError` for a sheet, with
 file:line:col, `ConfigError` for settings.
 
 `Bake::SheetFiles.read` expands files, folders and globs into sheets keyed by

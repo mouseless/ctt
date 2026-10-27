@@ -3,3 +3,4 @@ lib/
 bin/
 .crystal/
 .baked/
+.claude/.cc-writes/

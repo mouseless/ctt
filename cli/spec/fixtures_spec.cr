@@ -1,6 +1,6 @@
 require "./spec_helper"
 
-SPECS_ROOT       = Path[__DIR__].parent / "specs"
+SPECS_ROOT       = Path[__DIR__].parent.parent / "specs"
 IGNORED_FIXTURES = Set(String).new
 
 CASE_MARKERS = ["rules", Bake::Project::FILE]

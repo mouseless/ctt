@@ -1,0 +1,4 @@
+rules:
+  - rules/
+model: model.json
+emit: [model]

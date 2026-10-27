@@ -6,6 +6,7 @@ module Bake
     BAKE_ERROR  = 1
     USAGE_ERROR = 2
     DEFAULT_OUT = ".baked"
+    FILE_MODE   = File::Permissions.new(0o666)
 
     class UsageError < Exception; end
 
@@ -41,7 +42,7 @@ module Bake
         options.on("--model PATH", "The domain model, as JSON") { |path| @model = path }
         options.on("--out DIR", "Write emitted files here (default: #{DEFAULT_OUT})") { |dir| @out_dir = dir }
         options.on("--emit LIST", "Also emit, comma-separated: #{OPT_IN_FILES.keys.join(", ")}") do |list|
-          @emit = list.split(',').to_set
+          @emit = list.split(',', remove_empty: true).to_set
         end
         options.on("--why SELECTOR", "Explain what set each value of the nodes the selector matches; writes no files") do |selector|
           @questions << {Run::WHY, selector}
@@ -76,14 +77,28 @@ module Bake
     end
 
     private def bake(project : Project) : Int32
+      started = Time.instant
       result = project.run(relative_to: @cwd)
-      if @questions.empty?
-        write(result.files(project.emit), project.output || resolve(DEFAULT_OUT))
-      else
+      unless @questions.empty?
         @output.puts @questions.map { |flag, selector| answer(result, flag, selector) }.join("\n\n")
+        return SUCCESS
       end
+      files = result.files(project.emit)
+      write(files, project.output || resolve(DEFAULT_OUT))
+      @errors.puts summary(result.sheet_count, files.size, Time.instant - started)
 
       SUCCESS
+    end
+
+    private def summary(sheets : Int32, files : Int32, elapsed : Time::Span) : String
+      text = "baked #{count(sheets, "sheet")} into #{count(files, "file")} in #{"%.1f" % elapsed.total_milliseconds} ms"
+      return text unless files.zero?
+
+      "#{text}; only pages are emitted by default, and none were produced (--emit adds #{OPT_IN_FILES.keys.join(", ")})"
+    end
+
+    private def count(number : Int32, noun : String) : String
+      "#{number} #{noun}#{number == 1 ? "" : "s"}"
     end
 
     private def answer(result : Run, flag : String, selector : String) : String
@@ -93,10 +108,16 @@ module Bake
     private def write(files : Hash(String, JSON::Any), target : String) : Nil
       files.each do |name, content|
         path = File.join(target, name)
-        Dir.mkdir_p(File.dirname(path))
-        File.write(path, content.to_pretty_json + "\n")
+        write_file(path, content.to_pretty_json + "\n")
         @output.puts "wrote #{shown(path)}"
       end
+    end
+
+    private def write_file(path : String, text : String) : Nil
+      Dir.mkdir_p(File.dirname(path))
+      File.write(path, text, perm: FILE_MODE)
+    rescue error : File::Error
+      raise Error.new("#{shown(path)}: error: can't write the file: #{error.os_error.try(&.message) || error.message}")
     end
 
     private def help : Int32

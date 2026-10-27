@@ -4,8 +4,9 @@ module Bake
     WHY_NOT = "--why-not"
 
     getter model : Model
+    getter sheet_count : Int32
 
-    def initialize(@model : Model, @trace : Trace)
+    def initialize(@model : Model, @trace : Trace, @sheet_count : Int32)
     end
 
     def files(emit : Set(String)) : Hash(String, JSON::Any)

@@ -29,7 +29,9 @@ Prototyping stage: no PRs yet, work comes from here.
   `--why-not` only print this trace, so they can never disagree with the run.
   See Tooling (draft) below
 - [ ] Review the `--why` layout: member, then annotation, then history newest
-  first with overridden entries struck as `~~…~~`
+  first with overridden entries struck as `~~…~~`. Seen in `make run`: a rule
+  with a selector list shows the whole list; showing only the selector that
+  matched would read better
 - [ ] Dev and prod modes: `--mode`, and per-mode values for any `Bakefile.yml`
   setting. See Dev and prod below
 - [ ] Model from several files: `model` and `--model` take a list or a glob,
@@ -87,6 +89,10 @@ bake <rules>... --model <model.json> [--out <dir>] [--emit model,slots,trace]
 - `<rules>` are `.bake` files, folders (every `.bake` below them) or quoted
   globs (`'rules/**/*.bake'`).
 - Files are written to `.baked/` where `bake` is run, or to `--out`.
+- Every run ends with a summary on stderr
+  (`baked 3 sheets into 1 file in 1.1 ms`), which says so when nothing was
+  emitted. Stdout carries only data (`wrote …` lines, `--why` answers), so it
+  stays deterministic.
 - By default only one `.page.json` per page is emitted. `--emit` opts into
   `model.baked.json` (the model with annotations and relations applied),
   `slots.baked.json` (the slots) and `trace.json` (the full why / why-not
@@ -234,8 +240,9 @@ missing-translation: { dev: warn, prod: fail }
 - [ ] Coverage: Crystal has no built-in tool; `kcov` is the usual route
 - [ ] `--query`, `--lint`, the rule-set diff
 - [ ] `--watch`: rerun on any change to a sheet, the model or `Bakefile.yml`
-- [ ] Distribution: a `dotnet tool` and an npm package, both thin wrappers that
-  ship and call the Crystal `bake` executable for the user's platform
+- [ ] Distribution: a `dotnet tool` in `packages/dotnet/` and an npm package in
+  `packages/npm/`, both thin wrappers that ship and call the `bake` binary from
+  `cli/` for the user's platform
 - [ ] Human-facing tooling: wireframe, inspector panel, language server
 
 ## Outside this repo

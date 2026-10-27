@@ -10,7 +10,8 @@ one `.page.json` per page:
 
 ```sh
 make build
-bin/bake rules/ --model model.json --out out/
+cli/bin/bake rules/ --model model.json --out out/
+make run          # bakes the sample project in sample/
 ```
 
 ## Documentation
