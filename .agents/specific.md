@@ -22,6 +22,8 @@ Doc ownership, in precedence order:
   EBNF; meaning stays in [specs.md](../docs/specs.md), and neither restates the
   other. A syntax change edits this file first. It is plain W3C EBNF, so
   railroad-diagram tools read it as is.
+- [docs/symbols.md](../docs/symbols.md) — the tokenizer's symbol table. Lives
+  apart from `architecture.md` so adding a symbol doesn't churn that doc.
 - [docs/architecture.md](../docs/architecture.md) — how the implementation is
   built. See [.agents/generic.md](generic.md) for what belongs there.
 
@@ -59,7 +61,7 @@ specs/00-basics/001-plain-page/
 
 specs/00-basics/901-unclosed-rule/
   rules/base.bake
-  error                    the expected Bake::SheetError message
+  error                    the expected Bake::Error message
 ```
 
 - `out/` holds every file the run emits and nothing else. Pages are emitted by
@@ -78,8 +80,34 @@ specs/00-basics/901-unclosed-rule/
 - Output is ASCII only. Plain output, which is what `why` pins, has no colour
   and writes strikethrough as `~~…~~`.
 
-The JSON shapes of the model and of the emitted files are not decided yet; the
-first fixtures settle them, and they get written down here.
+**The model** (`model.json`, and `model.baked.json` with the run applied) is a
+tree of members. Names are C# names; a sheet's kebab names match them
+case-insensitively once dashes are dropped (`#customer` finds `Customer`, `#id`
+finds `id`), and `add` writes PascalCase (`entity` adds `Entity`).
+`model.baked.json` always writes every key, so empty lists show as `[]`.
+
+```json
+{
+  "types": [
+    {
+      "name": "Customer",
+      "annotations": [{ "name": "Entity" }],
+      "properties": [{ "name": "Name", "annotations": [] }],
+      "methods": [
+        {
+          "name": "Delete",
+          "annotations": [],
+          "parameters": [{ "name": "id", "annotations": [] }]
+        }
+      ]
+    }
+  ]
+}
+```
+
+Annotation properties, relations, slots and the shape of `.page.json` are not
+decided yet; the fixtures that need them settle them, and they get written down
+here.
 
 The corpus reads front to back as a teaching order, so a fixture MUST NOT use
 syntax no earlier group has introduced. When a case needs a later feature, it

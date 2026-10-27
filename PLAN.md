@@ -4,23 +4,68 @@ Prototyping stage: no PRs yet, work comes from here.
 
 ## Next
 
-- [ ] Decide the JSON shape of the input model (`model.json`) and record it in
-  [.agents/specific.md](.agents/specific.md)
-- [ ] Decide the JSON shape of the emitted files (`.page.json`, and the opt-in
-  `model.baked.json`, `slots.baked.json`, `trace.json`) and record it in
-  [.agents/specific.md](.agents/specific.md)
-- [ ] First fixture group (`00-basics`) and the minimal implementation behind it
+- [x] Decide the JSON shape of the input model (`model.json`) and record it in
+  [.agents/specific.md](.agents/specific.md): types, properties, methods,
+  parameters, annotations by name; annotation properties still open
+- [ ] Targets in this order, each with its fixture group and the JSON shape it
+  emits recorded in [.agents/specific.md](.agents/specific.md):
+  1. `relations`: `define relation`, roles and opposites, written into
+     `model.baked.json`
+  2. `slots`: which members fill which slots, in `slots.baked.json`
+  3. `components` and pages: one `.page.json` per page
+- [x] First fixture group (`00-basics`) and the minimal implementation behind
+  it: `define annotation`, the `annotations` target, kind / name / annotation
+  filters, ownership paths, `add` and `remove`, later sheet wins, three syntax
+  and name errors
 - [ ] Hand-written tokenizer and recursive-descent parser following
   [docs/bake.ebnf](docs/bake.ebnf), grown fixture by fixture; syntax errors
-  carry file, line and column for `error` fixtures
-- [ ] Trace from day one: every run records, per rule and node, whether it hit
-  or the first selector part that failed, and per declaration whether it won or
-  lost and to which rule, with file:line, order and the rule's comment reason.
-  `--why` and `--why-not` only print this trace, so they can never disagree with
-  the run. See Tooling (draft) below
-- [ ] `Bakefile.yml` defaults in the CLI, so a bare `bake` runs a project; the
-  corpus runner then runs a case that has one as a bare `bake` in its folder
-- [ ] `why` transcripts in the corpus runner: each `$ bake --why …` /
+  carry file, line and column for `error` fixtures. Started: the `00-basics`
+  subset parses, everything else reports "not supported yet"
+- [ ] Trace from day one (started: annotations are traced, `--why` and
+  `--why-not` work for them; orders and other targets follow as they land):
+  every run records, per rule and node, whether it hit or the first selector
+  part that failed, and per declaration whether it won or lost and to which
+  rule, with file:line, order and the rule's comment reason. `--why` and
+  `--why-not` only print this trace, so they can never disagree with the run.
+  See Tooling (draft) below
+- [ ] Review the `--why` layout: member, then annotation, then history newest
+  first with overridden entries struck as `~~…~~`
+- [ ] Dev and prod modes: `--mode`, and per-mode values for any `Bakefile.yml`
+  setting. See Dev and prod below
+- [ ] Model from several files: `model` and `--model` take a list or a glob,
+  merged into one model by type name
+- [ ] Text conversions, called with parentheses on a text value: `.kebab()`
+  (`get-users`), `.snake()` (`get_users`), `.camel()` (`getUsers`), `.pascal()`
+  (`GetUsers`), `.constant()` (`GET_USERS`), `.title()` (`Get Users`),
+  `.sentence()` (`Get users`), `.upper()` and `.lower()`, as in
+  `l($member.name.title())`. Decided and in [docs/specs.md](docs/specs.md); not
+  implemented yet
+- [ ] Localization from day one. Input: locale files in any number of languages
+  (`--locales <file|folder>`, one file per language). Every `l(...)` a run hits
+  evaluates to a key (`l($member.name)` on `GetUsers` is the key `GetUsers`),
+  the emitted value is that key, and the key is looked up in every input
+  language and written to one output locale file per language, holding exactly
+  the keys the run used. See the localization questions below
+- [ ] Performance goal: any run under 100 ms on the reference machine, an Intel
+  Core i9-11900H (8 cores, 16 threads, up to 4.9 GHz) with 32 GB, for a mid-size
+  project; the project size is to pin down. A benchmark lives in the repo from
+  the first fixture group on, so every change is measured against it. Started:
+  `make bench` times parsing, about 4 µs per rule and linear (1,000 rules in
+  about 4 ms, 10,000 in about 42 ms); baking and emitting join it as they grow
+- [ ] Incremental evaluation: memoize per node, so a node whose inputs (its
+  member, the rules that can reach it, its owners' results) haven't changed
+  reuses its previous result and its subtree is skipped. `--watch` and repeated
+  runs depend on it
+- [x] `Bakefile.yml` defaults in the CLI, so a bare `bake` runs a project; the
+  corpus runner then runs a case that has one as a bare `bake` in its folder.
+  `rules`, `model`, `out` and `emit` so far; converters and per-mode values next
+- [ ] Converters: a command called per file, for any input (rules, model,
+  locales) matched by a glob and for any output (pages, opt-in files) before it
+  is written. See Converters (draft) below
+- [ ] `--emit definitions`: everything the sheets declared, as
+  `annotations.json`, `relations.json` and `components.json`, through the same
+  output converters
+- [x] `why` transcripts in the corpus runner: each `$ bake --why …` /
   `$ bake --why-not …` line runs against the case's rules and model, and its
   plain output must match the lines below it
 - [ ] Decide the remaining tooling questions below, then move the settled design
@@ -67,6 +112,38 @@ model: obj/model.json
 out: out/
 emit: [model]
 ```
+
+**Converters (draft).** `bake` only reads `.bake` sheets and JSON, and only
+writes JSON, but a project's files don't have to be either. `Bakefile.yml` can
+name a command that `bake` calls once per file: on each input file before
+reading it, and on each emitted file before writing it:
+
+```yaml
+rules:
+  - rules/
+  - from: rules/**/*.yml           # each match is converted to a sheet
+    run: ./scripts/yml-to-bake
+model:
+  from: obj/model/**/*.yml         # converted, then merged into one model
+  run: yq -o=json
+locales:
+  - locales/
+emit: [model, definitions]
+convert:
+  page:                            # every .page.json goes through this
+    run: ./scripts/page-to-kdl
+    to: "{name}.page.kdl"
+```
+
+- A command reads the file on stdin and writes the converted content to stdout;
+  the source path is in `BAKE_FILE`, so diagnostics and `--why` still point at
+  the original file and line where a converter keeps lines.
+- Inputs are converted per file and outputs per emitted file, so a converter
+  never changes what a run means, only the files' format. A failing command
+  stops the run with its stderr and the file it was converting.
+- `definitions` emits what the sheets declared: `annotations.json`,
+  `relations.json` and `components.json`; each goes through `convert` like any
+  other output.
 
 **why / why-not.** Flags on a run, not commands: `--why <selector>` and
 `--why-not <selector>`, repeatable. A run with either only answers the question:
@@ -116,10 +193,36 @@ rules/base.bake:51  page.query ::title ...       x page.query -- page Orders is 
 Human-facing tooling (watch, wireframe, inspector panel, language server) waits
 until this is in place.
 
-**Open questions,** with the current leaning:
+**Decided.**
 
-- Day-one scope: `--why`, `--why-not`, `--json`, the diagnostic format and
-  `Bakefile.yml`; `--query`, `--lint` and the diff after
+- Day one: `--why`, `--why-not`, `--json`, the diagnostic format and
+  `Bakefile.yml`; `--query`, `--lint` and the diff after.
+- Locale files are JSON only (`en.json`, `tr.json`, key to text); any other
+  format comes in through a converter.
+- A key missing from an input language warns, naming the key and the language,
+  and writes the key itself as the value so the output stays complete; prod mode
+  can make it fail (see dev and prod below). `--lint` lists them all.
+- `--why` on a localized value shows the key and its text in every language.
+- The model can come from several files (`model` takes a list or a glob, each
+  match converted on its own); a run always merges them into one model, by type
+  name.
+- Localized text: `l(...)` for a computed key (`l($member.name)`), and
+  `l"Save changes"` as short for `l("Save changes")`. `$` stays for the run
+  context only.
+- Converted output is named with a `{name}` placeholder, the emitted file's name
+  without extensions: `"{name}.page.kdl"`.
+- Definitions are `annotations.json`, `relations.json` and `components.json`;
+  slots are part of the components that declare them, so there is no separate
+  `slots.json`. `slots.baked.json` stays: it is a run's result, which members
+  fill which slots.
+
+**Dev and prod.** A run has a mode, `--mode dev` (the default) or `--mode prod`.
+Dev warns where prod fails: a missing translation, a required slot with no
+component. Any `Bakefile.yml` setting can take one value, or a value per mode:
+
+```yaml
+missing-translation: { dev: warn, prod: fail }
+```
 
 ## Later
 
@@ -130,7 +233,10 @@ until this is in place.
 - [ ] CI workflow (guillemets' is .NET-specific)
 - [ ] Coverage: Crystal has no built-in tool; `kcov` is the usual route
 - [ ] `--query`, `--lint`, the rule-set diff
-- [ ] Human-facing tooling: watch, wireframe, inspector panel, language server
+- [ ] `--watch`: rerun on any change to a sheet, the model or `Bakefile.yml`
+- [ ] Distribution: a `dotnet tool` and an npm package, both thin wrappers that
+  ship and call the Crystal `bake` executable for the user's platform
+- [ ] Human-facing tooling: wireframe, inspector panel, language server
 
 ## Outside this repo
 

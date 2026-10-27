@@ -69,7 +69,9 @@ slot            ::= "::" NAME ( "(" filter+ ")" )?
 /* Declarations */
 
 /* Only `add` and `remove` may go without a value. */
-declaration     ::= NAME ( "." NAME )* ( ":" WS expr )? DEFAULT? ORDER?
+/* `!default` and an order combine in either order. */
+declaration     ::= NAME ( "." NAME )* ( ":" WS expr )?
+                    ( DEFAULT ORDER? | ORDER DEFAULT? )?
 
 /* `add` is reserved: it never names a component, so `add { ... }` and
    `add;` are always declarations. The order goes before '{', as on rules. */
@@ -79,11 +81,13 @@ block-decl      ::= "add" ( ":" WS expr )? ORDER? "{" body "}"
 
 expr            ::= term ( "+" term )*
 term            ::= literal | NAME | call | context
-literal         ::= STRING | NUMBER | "true" | "false" | "null"
+literal         ::= STRING | LOCALIZED | NUMBER | "true" | "false" | "null"
 call            ::= NAME arguments
 
 /* `$path` is the one root whose argument is a selector. */
 context         ::= ( "$path(" selector ")" | "$" NAME arguments? ) postfix*
+/* `.name` reads a value; `.name()` calls one, such as a text conversion:
+   `$member.name.title()`. */
 postfix         ::= "." NAME arguments? | "@" NAME | "~" NAME
                   | ":is(" selector-list ")"
 arguments       ::= "(" ( arg ( "," arg )* )? ")"
@@ -91,13 +95,17 @@ arg             ::= ( NAME ":" WS )? expr
 
 <?TOKENS?>
 
-NAME            ::= segment ( "-" segment | "--" segment )*
-segment         ::= [a-z] [a-z0-9]*
+/* Only the first segment must start with a letter: `item-2`, `h1--level-3`. */
+NAME            ::= [a-z] [a-z0-9]* ( ( "-" | "--" ) [a-z0-9]+ )*
 STRING          ::= '"' ( [^"#x5C] | #x5C [^#x0A] )* '"'
 NUMBER          ::= "-"? [0-9]+ ( "." [0-9]+ )?
 COMMENT         ::= "/*" ( [^*] | "*"+ [^*/] )* "*"+ "/"
 WS              ::= ( [#x20#x09#x0D#x0A] | COMMENT )+
 DEFAULT         ::= "!default"
+
+/* `l"Save changes"` is short for `l("Save changes")`: no space between the l
+   and the quote. */
+LOCALIZED       ::= "l" STRING
 
 /* An order is one token, so `!min-5` is read whole: Order.At.Min - 5, never
    a name, never a subtraction. */

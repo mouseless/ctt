@@ -1,0 +1,7 @@
+define annotation {
+  entity { target: type }
+}
+
+annotations {
+  :type { add: entity }
+}

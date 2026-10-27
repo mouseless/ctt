@@ -449,7 +449,7 @@ declaration edits a property of something that already exists.
 ```css
 page.query ::title ::actions {
   add: button {
-    label: l(titleize($member.name));   /* edits the button just added */
+    label: l($member.name.title());   /* edits the button just added */
   }
 }
 
@@ -477,12 +477,21 @@ So `page.query { ::title { ::actions { ... } } }` equals
 
 ## Expressions
 
-Values are literals, `+` concatenation, registered functions (`l()`,
-`titleize()`) and $ expressions built from a few roots with `.` navigation, the
-`@` and `~` shorthands, and `:is()` filtering.
+Values are literals, `+` concatenation, functions (`l()` and registered ones)
+and $ expressions built from a few roots with `.` navigation, the `@` and `~`
+shorthands, text conversions and `:is()` filtering.
 
 - **Literals**: strings in double quotes only (`"text"`), numbers (`12`, `-3`,
   `1.5`), `true`, `false`, and `null` to clear a property (`icon: null;`).
+- **Text conversions**: `.kebab()`, `.snake()`, `.camel()`, `.pascal()`,
+  `.constant()`, `.title()`, `.sentence()`, `.upper()` and `.lower()` convert a
+  text value: `$member.name.title()` turns `GetUsers` into `Get Users`, and
+  `$member.name.kebab()` into `get-users` and `$member.name.constant()` into
+  `GET_USERS`. The parentheses are what make it a conversion:
+  `$member@ui-data.title` reads the annotation's `title` property,
+  `$member@ui-data.title.upper()` converts it.
+- **Localized text**: `l(<expr>)` makes a value a localization key, as in
+  `l($member.name)`; `l"Save changes"` is short for `l("Save changes")`.
 - **Names**: bare words the compiler resolves and checks at build time: kinds,
   roles, annotations, components and functions. `true`, `false` and `null` are
   reserved and never names.
@@ -575,7 +584,7 @@ rule → nested rule → declaration.
   place.
 - `!default` is not an order: it makes a declaration assign only if the property
   is still empty. The order vocabulary is closed, so `!default` is a reserved
-  word rather than an ambiguity, and it combines with an order:
+  word rather than an ambiguity, and it combines with an order, in either order:
   `title: x !default !theme.max;`.
 - Declarations of one rule with different orders compile to separate edits;
   same-order declarations stay one.
@@ -644,7 +653,7 @@ slots {
 components {
   page.query ::title ::actions(:method.updater) {
     add: button {
-      label: l(titleize($member.name));
+      label: l($member.name.title());
     }
   }
 
@@ -685,7 +694,7 @@ components {
 
   dialog.ui-description::open > button {
     icon: "pi pi-eye";
-    label: l(titleize($member.name));
+    label: l($member.name.title());
   }
 
   :parameter.ui-description { add: textarea; }

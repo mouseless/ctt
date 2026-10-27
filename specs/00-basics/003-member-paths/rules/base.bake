@@ -1,0 +1,9 @@
+define annotation {
+  entity { target: type }
+  dangerous { target: method }
+}
+
+annotations {
+  /* deleting an entity can't be undone */
+  :type.entity :method#delete { add: dangerous }
+}

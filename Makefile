@@ -1,4 +1,4 @@
-.PHONY: format build test init fix-owners
+.PHONY: format build test bench init fix-owners
 FILE ?= file_name
 OWNER ?= $(shell whoami)
 CLAUDE_USER ?= claudeuser
@@ -8,11 +8,13 @@ SETUP_SCRIPT_SHA256 := 672571d8412c65d8dbeb429346c25e5a4a751398814c33411cfb9f345
 SETUP_SCRIPT := .tmp/scripts/setup-claudedev-sandbox.sh
 
 format:
-	@(crystal tool format src spec)
+	@(crystal tool format src spec bench)
 build:
 	@(shards build)
 test:
 	@(crystal spec)
+bench:
+	@(crystal run --release bench/parse_bench.cr)
 
 $(SETUP_SCRIPT):
 	@mkdir -p $(dir $(SETUP_SCRIPT))

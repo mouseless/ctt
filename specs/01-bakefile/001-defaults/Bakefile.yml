@@ -1,0 +1,4 @@
+rules:
+  - sheets/
+model: domain.json
+emit: [model]

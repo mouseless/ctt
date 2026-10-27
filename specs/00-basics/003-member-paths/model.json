@@ -1,0 +1,10 @@
+{
+  "types": [
+    {
+      "name": "Customer",
+      "annotations": [{ "name": "Entity" }],
+      "methods": [{ "name": "Delete", "parameters": [{ "name": "id" }] }]
+    },
+    { "name": "Order", "methods": [{ "name": "Delete" }] }
+  ]
+}

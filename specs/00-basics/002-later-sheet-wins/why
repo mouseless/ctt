@@ -1,0 +1,5 @@
+$ bake --why ':type#order'
+type Order
+  entity
+    removed  rules/b-cleanup.bake:2:3  :type#order
+    ~~added  rules/a-base.bake:6:3  :type~~

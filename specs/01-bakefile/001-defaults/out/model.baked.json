@@ -1,0 +1,5 @@
+{
+  "types": [
+    { "name": "Customer", "annotations": [{ "name": "Entity" }], "properties": [], "methods": [] }
+  ]
+}

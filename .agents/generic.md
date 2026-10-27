@@ -24,8 +24,7 @@ Every `.md` file is hard-wrapped at 80 columns, filled greedily, with fenced
 code, tables and headings untouched. Reflow a whole paragraph when editing it
 rather than leaving a ragged line. Tables are exempt from the width but are
 column-aligned: every cell padded to its column's widest, the `---` row
-matching. Refer to another `.md` file with a real markdown link, never as
-code.
+matching. Refer to another `.md` file with a real markdown link, never as code.
 
 ## Working habits
 
@@ -69,6 +68,16 @@ code.
 Beyond that, style rules are added here as the user decides them. Until a rule
 is written down, match the surrounding code rather than importing conventions
 from another language.
+
+- A type with behaviour (methods, or a `record` with a `do … end` block) gets
+  its own file, named after it. One-line `record`s and plain enums live in the
+  file of the area they belong to instead, such as a token record next to its
+  kind enum in `token.cr`. Crystal has no one-type-per-file rule; the file name
+  matches the main type or the area, and `require` loads files, not types.
+- A class or struct with no body is written on one line,
+  `class ConfigError < Error; end`; the formatter keeps that form. Methods have
+  no one-line form: the formatter always expands `def x; …; end`, and Crystal
+  has no `def x = …`.
 
 ## Parking (ending a session)
 
