@@ -2,6 +2,11 @@
 
 Prototyping stage: no PRs yet, work comes from here.
 
+**Pick up here:** `relations`, the first of the targets below: a fixture group
+first (`define relation`, roles and opposites, `relations { … }`), then the
+code, then grow `sample/` with it. `make run` shows the sample, `make test` the
+corpus.
+
 ## Next
 
 - [x] Decide the JSON shape of the input model (`model.json`) and record it in
@@ -20,7 +25,8 @@ Prototyping stage: no PRs yet, work comes from here.
 - [ ] Hand-written tokenizer and recursive-descent parser following
   [docs/bake.ebnf](docs/bake.ebnf), grown fixture by fixture; syntax errors
   carry file, line and column for `error` fixtures. Started: the `00-basics`
-  subset parses, everything else reports "not supported yet"
+  subset parses, everything else reports "not supported yet"; one parser class
+  per construct on a shared `TokenCursor`, as in guillemets
 - [ ] Trace from day one (started: annotations are traced, `--why` and
   `--why-not` work for them; orders and other targets follow as they land):
   every run records, per rule and node, whether it hit or the first selector
@@ -70,8 +76,8 @@ Prototyping stage: no PRs yet, work comes from here.
 - [x] `why` transcripts in the corpus runner: each `$ bake --why …` /
   `$ bake --why-not …` line runs against the case's rules and model, and its
   plain output must match the lines below it
-- [ ] Decide the remaining tooling questions below, then move the settled design
-  into its own doc
+- [ ] Move the settled tooling design below into its own doc, once the CLI's
+  shape stops changing
 
 ## Tooling (draft)
 
