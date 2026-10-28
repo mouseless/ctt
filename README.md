@@ -5,12 +5,14 @@ Selectors pick domain members and the components rendering them; declarations
 add, edit or remove annotations, relations, slots and components.
 
 The implementation, in Crystal, applies sheets to a JSON domain model and emits
-one `.page.json` per page:
+one `.page.json` per page. A run starts from one entry sheet, `main.bake` by
+default, which imports the others and sets the model and output in `config`:
 
 ```sh
 make build
-cli/bin/bake rules/ --model model.json --out out/
-make run          # bakes sample/
+cli/bin/bake                # bakes main.bake in the current folder
+cli/bin/bake app/main.bake  # or the entry sheet given
+make run                    # bakes sample/
 ```
 
 ## Documentation

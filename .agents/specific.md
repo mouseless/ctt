@@ -44,21 +44,22 @@ Each case is a folder, laid out and run like a real project:
 
 ```text
 specs/00-basics/001-plain-page/
-  rules/base.bake          any number of sheets, nested folders allowed
-  model.json               optional; {} when missing
-  Bakefile.yml             optional; then the case runs as a bare `bake`
+  main.bake               the entry sheet; may import others
+  model.json               the default model; {} when missing
   out/orders.page.json     exactly the files the run must emit
   why                      optional --why / --why-not transcript
 
 specs/00-basics/901-unclosed-rule/
-  rules/base.bake
+  main.bake
   error                    the expected Bake::Error message
 ```
 
 - A case has `out/` or `error`, not both. An opt-in file in `out/`
   (`model.baked.json`, `slots.baked.json`, `trace.json`) makes the runner ask
-  for it.
-- Without a `Bakefile.yml` a case runs as `bake rules/ --model model.json`.
+  for it, so cases before `05-config` need no `config`.
+- A case runs as a bare `bake` in its folder.
+- Groups, in teaching order: `00-basics`, `01-annotations`, `02-relations`,
+  `03-slots`, `04-components`, `05-config`, `06-import`, `07-orders`.
 - `why`: `$ bake --why <selector>` lines, each followed by its expected plain
   output (ASCII, no colour, strikethrough as `~~…~~`).
 - JSON is compared as values (key order ignored, array order not); `why` line by

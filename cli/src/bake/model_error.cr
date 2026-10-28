@@ -1,7 +1,7 @@
 require "./error"
 
 module Bake
-  class ConfigError < Error
+  class ModelError < Error
     def initialize(file : String, problem : String)
       super("#{file}: error: #{problem}")
     end

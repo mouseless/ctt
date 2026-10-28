@@ -3,12 +3,11 @@ require "./spec_helper"
 SPECS_ROOT       = Path[__DIR__].parent.parent / "specs"
 IGNORED_FIXTURES = Set(String).new
 
-CASE_MARKERS = ["rules", Bake::Project::FILE]
+ENTRY_SHEET = Bake::Project::ENTRY
 
 def case_dirs : Array(Path)
-  CASE_MARKERS.flat_map { |marker| Dir.glob((SPECS_ROOT / "**" / marker).to_s) }
-    .map { |marker| Path[marker].parent }
-    .uniq
+  Dir.glob((SPECS_ROOT / "**" / ENTRY_SHEET).to_s)
+    .map { |entry| Path[entry].parent }
     .sort!
 end
 
@@ -21,11 +20,7 @@ def error_case?(dir : Path) : Bool
 end
 
 def project_in(dir : Path, emit : Set(String) = Set(String).new) : Bake::Project
-  bakefile = dir / Bake::Project::FILE
-  return Bake::Project.load(bakefile, relative_to: dir.to_s) if File.exists?(bakefile)
-  model = dir / "model.json"
-
-  Bake::Project.new(rules: [(dir / "rules").to_s], model: File.exists?(model) ? model.to_s : nil, output: nil, emit: emit)
+  Bake::Project.new((dir / ENTRY_SHEET).to_s, emit)
 end
 
 def run_case(dir : Path, emit : Set(String) = Set(String).new) : Bake::Run
@@ -90,7 +85,7 @@ describe "Fixtures" do
       expected = expected_files(dir)
       project = project_in(dir, emit_for(expected))
 
-      actual = project.run(relative_to: dir.to_s).files(project.emit)
+      actual = project.run(relative_to: dir.to_s).files
 
       actual.should eq(expected)
     end

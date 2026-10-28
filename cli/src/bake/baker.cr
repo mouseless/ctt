@@ -5,15 +5,13 @@ module Bake
     REMOVE      = "remove"
     VERBS       = {ADD => "added", REMOVE => "removed"}
 
-    def initialize(@sheets : Array(Sheet), @model : Model, @trace : Trace)
+    def initialize(@bundle : Bundle, @model : Model, @trace : Trace)
     end
 
     def run : Nil
-      defined = @sheets.flat_map(&.annotations).map(&.name).to_set
+      defined = @bundle.definitions.map(&.name).to_set
       @model.members.each { |member| @trace.start(member) }
-      @sheets.each do |sheet|
-        sheet.targets.each { |target| apply_target(target, defined) }
-      end
+      @bundle.targets.each { |target| apply_target(target, defined) }
     end
 
     private def apply_target(target : Target, defined : Set(String)) : Nil

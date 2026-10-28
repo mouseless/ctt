@@ -5,27 +5,31 @@ behaviour is in [specs.md](specs.md).
 
 ## The pipeline
 
-Sheets and a model in, files out.
+An entry sheet in, files out; the sheets name everything else.
 
 ```mermaid
 flowchart LR
-    A["Sheet files<br/>(files, folders, globs)"] --> R[SheetFiles.read]
-    R --> B["Bake.run"]
-    M[Model JSON] --> B
+    E["main.bake"] --> L["Bundle.load<br/>(imports, depth-first)"]
+    L --> S["Settings<br/>(config blocks)"]
+    L --> B["Bake.run"]
+    S --> M[Model JSON] --> B
     B --> P["*.page.json"]
     B -. opt-in .-> O["model.baked.json<br/>slots.baked.json<br/>trace.json"]
 ```
 
-- `Project` is a run's settings (rules, model, output, emit). `CLI` loads it
-  from the nearest `Bakefile.yml` and applies arguments; the corpus runner
-  builds one per case. Both call `Project#run`, so fixtures run like projects.
+- `Project` is an entry sheet. `CLI` builds one from its argument or
+  `main.bake`; the corpus runner builds one per case. Both call `Project#run`,
+  so fixtures run like projects.
+- `Bundle.load` parses the entry sheet and every sheet it imports, each once,
+  into definitions, targets and config blocks in import order.
+- `Settings` folds the config blocks, last one winning, over defaults relative
+  to the entry sheet, and checks names.
 - `CLI` takes arguments, output streams and a working folder and returns an exit
   code, so specs drive it directly; `cli/src/cli.cr` only calls it.
-- `SheetFiles.read` expands files, folders and globs into path-sorted sheets.
-- Errors share `Bake::Error`: `SheetError` (with file:line:col) and
-  `ConfigError`.
+- Errors share `Bake::Error`: `SheetError` carries file:line:col, `ModelError`
+  just the model file.
 
-Inside `Bake.run`:
+Parsing, in `Bundle.load`, and baking, in `Bake.run`:
 
 ```mermaid
 flowchart LR
@@ -52,10 +56,12 @@ flowchart TB
     Parser -->|builds| ParserRegistry
     ParserRegistry -->|holds| SheetParser
     ParserRegistry -->|holds| DefineParser
+    ParserRegistry -->|holds| ConfigParser
     ParserRegistry -->|holds| RuleParser
     ParserRegistry -->|holds| SelectorParser
     ParserRegistry -->|holds| DeclarationParser
     SheetParser -->|calls| DefineParser
+    SheetParser -->|calls| ConfigParser
     SheetParser -->|calls| RuleParser
     RuleParser -->|calls| SelectorParser
     RuleParser -->|calls| DeclarationParser
@@ -63,7 +69,7 @@ flowchart TB
 
 - Each `Filter` knows how to match a member and why it doesn't, so `--why-not`
   reuses matching.
-- `Baker` applies sheets in path order and rules in source order, logging every
+- `Baker` applies targets in import order and rules in source order, logging every
   change with its rule into the `Trace`. `Run` emits files and answers `--why`
   from that trace, so explanations can't drift from the run.
 

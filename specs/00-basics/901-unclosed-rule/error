@@ -1,1 +1,1 @@
-rules/base.bake:1:13: error: unclosed '{'
+main.bake:1:13: error: unclosed '{'

@@ -11,38 +11,41 @@ Prototyping; no PRs yet.
 
 Every eval run adds its agent's spec gaps to the list below.
 
-**Pick up here:** phase 1, `relations`: fixtures (`define relation`, roles,
-opposites, `relations { … }`), then code, then grow `sample/`.
+**Pick up here:** orders, the redesign's last part: `07-orders` fixtures first,
+then code. `relations` waits for it.
 
 ## Next
 
+- [ ] Redesign: sheets are the only input ([docs/specs.md](docs/specs.md):
+  Sheet structure, Imports, Config, Order). Entry sheet, `config` and `import`
+  are done. Left: orders, with `define layer`, the two runs, add before edit
+  per tier, and order names in `--why` and the trace; fixtures in `07-orders`
+- [ ] Undecided: the metamodel in sheets (kinds, ownership, references; other
+  JSON passes through); the rule index and evaluation order per run (every
+  annotation indexed, live during add phases, frozen for edits and the UI run)
 - [ ] Targets, in order, each with fixtures and its output shape recorded in
   [.agents/specific.md](.agents/specific.md):
   1. `relations`, into `model.baked.json`
   2. `slots`, into `slots.baked.json`
   3. `components` and pages, one `.page.json` per page
 - [ ] Spec gaps, settled in phase 2 in [docs/specs.md](docs/specs.md). From
-  `evals/grammar-probe`, 2026-10-28:
-  1. which order wins; does `!override` beat `!theme`
-  2. the order of a target or rule without `!`
-  3. whether `.entity` sees annotations added earlier in the same run
-  4. how path order and `Order.At` interact; `define`s visible across sheets
-  5. whether `!override` is allowed in `annotations`
-  6. name matching (case-insensitive, dashes dropped; `#note` finds `note`):
+  `evals/grammar-probe`, 2026-10-28 (its order gaps are settled by the
+  redesign):
+  1. name matching (case-insensitive, dashes dropped; `#note` finds `note`):
      decided in `.agents/specific.md`, missing from the spec
-  7. brackets nest through a pseudo (`[method:has([type#order])]`); nested
+  2. brackets nest through a pseudo (`[method:has([type#order])]`); nested
      brackets are a build error in the spec but a parse error in the grammar
-  8. `.title` without parentheses on text
-  9. `l"…"` as one token (longest match); `compound` can be empty in the
+  3. `.title` without parentheses on text
+  4. `l"…"` as one token (longest match); `compound` can be empty in the
      production
 - [ ] `:is()` in full and orders parsed onto rules and declarations (the probe's
-  agent used both at once); which order wins waits for spec gap 1
+  agent used both at once)
 - [ ] Parser: grows fixture by fixture per [docs/bake.ebnf](docs/bake.ebnf);
   unsupported syntax says "not supported yet"
 - [ ] Trace: per rule and node, hit or the first failing part; per declaration,
   won or lost to which rule, with file:line, order and reason. Annotations done
 - [ ] Review the `--why` layout; show only the matching selector of a list
-- [ ] `--mode dev|prod` and per-mode `Bakefile.yml` values
+- [ ] `--mode dev|prod` and per-mode `config` values
 - [ ] Model from several files (list or glob), merged by type name
 - [ ] Text conversions: `.kebab()`, `.snake()`, `.constant()`, `.camel()`,
   `.pascal()`, `.title()`, `.sentence()`, `.upper()`, `.lower()` (specified)
@@ -56,7 +59,7 @@ opposites, `relations { … }`), then code, then grow `sample/`.
 - [ ] Incremental evaluation: a node whose member, reaching rules and owners'
   results are unchanged reuses its result and skips its subtree
 - [ ] Converters: a per-file command for inputs and outputs (see below)
-- [ ] `--emit definitions`: `annotations.json`, `relations.json`,
+- [ ] `emit: definitions`: `annotations.json`, `relations.json`,
   `components.json`
 - [ ] Move the tooling design below into its own doc once the CLI settles
 
@@ -67,46 +70,29 @@ CSS's debugging story, for agents first: text in, text out, nothing running.
 **A run.**
 
 ```text
-bake [<rules>...] [--model <model.json>] [--out <dir>] [--emit model,slots,trace]
+bake [<entry.bake>] [--mode dev|prod] [--why <selector>] [--why-not <selector>]
 ```
 
-- Rules: `.bake` files, folders or quoted globs. Sheets apply in path order; on
-  a tie, later path then later line wins.
-- Output goes to `.baked/` where `bake` runs, or `--out`. Pages by default;
-  `--emit` adds `model.baked.json`, `slots.baked.json`, `trace.json`.
+- The entry sheet defaults to `main.bake` in the current folder and imports
+  the rest; everything else comes from `config`.
+- Output goes to `.baked/` where `bake` runs, or `config`'s `out`. Pages by
+  default; `emit` adds `model.baked.json`, `slots.baked.json`, `trace.json`.
 - Stdout is data only (`wrote …`, `--why` answers), deterministic. A summary
   goes to stderr: `baked 3 sheets into 1 file in 1.1 ms`, or why nothing was
   emitted.
 
-**Bakefile.yml** holds defaults, so a bare `bake` works; arguments override it.
-Found by walking up from the current folder; paths are relative to it. YAML for
-now; if it moves to bake syntax it becomes `Bakefile`.
-
-```yaml
-rules: [rules/]
-model: obj/model.json
-out: out/
-emit: [model]
+```css
+config {
+  model: "obj/model.json";
+  out: "out/";
+  emit: model;
+}
 ```
 
-**Converters (draft).** `Bakefile.yml` can name a command run once per file, on
-each input before reading and each output before writing. It reads stdin and
-writes stdout; `BAKE_FILE` holds the source path for diagnostics. A failing
-command stops the run.
-
-```yaml
-rules:
-  - rules/
-  - from: rules/**/*.yml
-    run: ./scripts/yml-to-bake
-model:
-  from: obj/model/**/*.yml
-  run: yq -o=json
-convert:
-  page:
-    run: ./scripts/page-to-kdl
-    to: "{name}.page.kdl"
-```
+**Converters (draft).** A command run once per file, on each input before
+reading and each output before writing; named on `import` or in `config`,
+syntax open. It reads stdin and writes stdout; `BAKE_FILE` holds the source
+path for diagnostics. A failing command stops the run.
 
 **why / why-not.** `--why <selector>` and `--why-not <selector>`, repeatable;
 the run writes no files. `--why` shows each value's history like devtools:
@@ -119,11 +105,11 @@ the failing part and what the member has. ASCII only: ANSI on a terminal,
 $ bake --why 'button:method#delete'
 button <- method Customer.Delete
   variant
-    "primary"          rules/theme.bake:118  ::actions button             !theme.max
-    ~~"danger"~~       rules/base.bake:42    :method.dangerous            !theme
+    "primary"          rules/theme.bake:118  ::actions button             +TBE+4989
+    ~~"danger"~~       rules/base.bake:42    :method.dangerous            +TBE+0000
   label
-    "Delete"           rules/base.bake:31    ::actions(:method.updater)   !theme
-    ~~"Remove"~~       rules/base.bake:70    button:method.updater        !default (skipped: already set)
+    "Delete"           rules/base.bake:31    ::actions(:method.updater)   +TBE+0000
+    ~~"Remove"~~       rules/base.bake:70    button:method.updater        +BBE+0000 !default (skipped: already set)
 ```
 
 **For agents:** `--json` everywhere with meaningful exit codes; deterministic,
@@ -134,7 +120,7 @@ reasons in every message.
 
 **Decided.**
 
-- Day one: `--why`, `--why-not`, `--json`, diagnostics, `Bakefile.yml`.
+- Day one: `--why`, `--why-not`, `--json`, diagnostics, `config`.
 - Locale files are JSON only; other formats via converters. A missing key warns
   and writes the key as its value; prod can fail. `--why` on a localized value
   shows every language's text.
@@ -142,9 +128,9 @@ reasons in every message.
 - Converted output names use `{name}`: `"{name}.page.kdl"`.
 - Definitions: `annotations.json`, `relations.json`, `components.json`. Slots
   belong to components, so no `slots.json`; `slots.baked.json` is a run result.
-- **Dev and prod:** `--mode dev` (default) warns where `--mode prod` fails
-  (missing translation, required slot with no component). Any `Bakefile.yml`
-  setting can be per mode: `missing-translation: { dev: warn, prod: fail }`.
+- **Dev and prod:** every warning (missing translation, required slot with no
+  component, a layer placed after nothing) is an error in `--mode prod`. Any
+  `config` setting can be per mode (syntax open).
 
 ## AI benchmark (draft)
 
@@ -167,7 +153,7 @@ Does an AI build UI better writing rules baked into `.page.json`, or writing
 - [ ] Canonical GitHub repo in [.agents/specific.md](.agents/specific.md)
 - [ ] CI (guillemets' is .NET-specific); coverage via `kcov`
 - [ ] `--query`, `--lint`, rule-set diff
-- [ ] `--watch`: rerun on any sheet, model or `Bakefile.yml` change
+- [ ] `--watch`: rerun on any sheet or model change
 - [ ] `packages/dotnet/` and `packages/npm/`: wrappers shipping `cli/`'s binary
 - [ ] Wireframe, inspector panel, language server
 

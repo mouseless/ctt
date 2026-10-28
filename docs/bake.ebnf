@@ -17,8 +17,16 @@
 
 /* Sheet */
 
-sheet           ::= ( define | target )*
-define          ::= "define" ( "annotation" | "relation" | "component" )
+sheet           ::= ( import | config | define | target )*
+import          ::= "import" STRING ";"
+
+/* The ';' after the last setting before '}' is optional. */
+config          ::= "config" "{" settings "}"
+settings        ::= ( NAME "{" settings "}" | setting ";" )* setting?
+setting         ::= NAME ":" WS setting-term ( "," setting-term )*
+setting-term    ::= STRING | NAME+
+
+define          ::= "define" ( "annotation" | "relation" | "component" | "layer" )
                     "{" definition* "}"
 
 /* The ';' after the last member before '}' is optional. */
@@ -30,8 +38,13 @@ def-value       ::= def-term ( "|" def-term )* "?"?
 def-term        ::= NAME ( "(" NAME ")" )? | literal
 
 target          ::= ( "annotations" | "relations" | "slots" | "components" )
-                    ORDER? "{" rule* "}"
-rule            ::= selector-list ORDER? "{" body "}"
+                    order? "{" rule* "}"
+rule            ::= selector-list order? "{" body "}"
+
+/* Parts are a tier, a level and a position, in that order, each optional:
+   `!theme override max-5`, `!+10`, `!global absolutemin`. Tier and level
+   names are defined in sheets. `!default` is DEFAULT, never an order. */
+order           ::= "!" ( NAME+ POSITION? | POSITION )
 
 /* The ';' after the last declaration before '}' is optional, and there is
    none after a block: `{ add: updater }`, `add: button { ... }`. */
@@ -71,11 +84,11 @@ slot            ::= "::" NAME ( "(" filter+ ")" )?
 /* Only `add` and `remove` may go without a value. */
 /* `!default` and an order combine in either order. */
 declaration     ::= NAME ( "." NAME )* ( ":" WS expr )?
-                    ( DEFAULT ORDER? | ORDER DEFAULT? )?
+                    ( DEFAULT order? | order DEFAULT? )?
 
 /* `add` is reserved: it never names a component, so `add { ... }` and
    `add;` are always declarations. The order goes before '{', as on rules. */
-block-decl      ::= "add" ( ":" WS expr )? ORDER? "{" body "}"
+block-decl      ::= "add" ( ":" WS expr )? order? "{" body "}"
 
 /* Expressions */
 
@@ -107,12 +120,9 @@ DEFAULT         ::= "!default"
    and the quote. */
 LOCALIZED       ::= "l" STRING
 
-/* An order is one token, so `!min-5` is read whole: Order.At.Min - 5, never
-   a name, never a subtraction. */
-ORDER           ::= "!" ( level ( "." position )?
-                        | position offset?
-                        | offset
-                        | "global" "." position )
-level           ::= "infra" | "theme" | "business" | "override"
-position        ::= "min" | "max" | "zero"
-offset          ::= ( "+" | "-" )? [0-9]+
+/* A position word with its offset is one token: `max-5` is max minus 5,
+   never a name, since the words are reserved. A position past its slot's
+   bounds (`absolutemin-5`, `min-11`, `max+11`, `absolutemax+5`) is an error. */
+POSITION        ::= ( "min" | "max" | "absolutemin" | "absolutemax" ) OFFSET?
+                  | OFFSET
+OFFSET          ::= ( "+" | "-" ) [0-9]+

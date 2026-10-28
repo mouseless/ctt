@@ -5,7 +5,6 @@ module Bake
     SUCCESS     = 0
     BAKE_ERROR  = 1
     USAGE_ERROR = 2
-    DEFAULT_OUT = ".baked"
     FILE_MODE   = File::Permissions.new(0o666)
 
     class UsageError < Exception; end
@@ -13,10 +12,7 @@ module Bake
     @parser : OptionParser
 
     def initialize(@args : Array(String), @output : IO = STDOUT, @errors : IO = STDERR, @cwd : String = Dir.current)
-      @rules = [] of String
-      @model = nil.as(String?)
-      @out_dir = nil.as(String?)
-      @emit = nil.as(Set(String)?)
+      @entries = [] of String
       @questions = [] of Tuple(String, String)
       @help = false
       @parser = build_parser
@@ -27,7 +23,7 @@ module Bake
       return help if @help
 
       bake(project)
-    rescue error : UsageError | ArgumentError | File::NotFoundError
+    rescue error : UsageError
       usage(error.message)
     rescue error : Error
       fail(error.message)
@@ -37,13 +33,8 @@ module Bake
 
     private def build_parser : OptionParser
       OptionParser.new do |options|
-        options.banner = "Usage: bake [<rules>...] [--model <model.json>] [--out <dir>] [--emit #{OPT_IN_FILES.keys.join(",")}]\n" +
-                         "Defaults come from the nearest #{Project::FILE}; arguments override it."
-        options.on("--model PATH", "The domain model, as JSON") { |path| @model = path }
-        options.on("--out DIR", "Write emitted files here (default: #{DEFAULT_OUT})") { |dir| @out_dir = dir }
-        options.on("--emit LIST", "Also emit, comma-separated: #{OPT_IN_FILES.keys.join(", ")}") do |list|
-          @emit = list.split(',', remove_empty: true).to_set
-        end
+        options.banner = "Usage: bake [<entry.bake>] [--why <selector>] [--why-not <selector>]\n" +
+                         "Bakes the entry sheet, #{Project::ENTRY} by default, and every sheet it imports."
         options.on("--why SELECTOR", "Explain what set each value of the nodes the selector matches; writes no files") do |selector|
           @questions << {Run::WHY, selector}
         end
@@ -53,27 +44,18 @@ module Bake
         options.on("-h", "--help", "Show this help") { @help = true }
         options.invalid_option { |option| raise UsageError.new("Unknown option: #{option}") }
         options.missing_option { |option| raise UsageError.new("Missing value for #{option}") }
-        options.unknown_args { |before_dash, after_dash| @rules.concat(before_dash + after_dash) }
+        options.unknown_args { |before_dash, after_dash| @entries.concat(before_dash + after_dash) }
       end
     end
 
     private def project : Project
-      begin
-        @emit.try { |emit| Project.check_emit(emit, "--emit") }
-      rescue error : ConfigError
-        raise UsageError.new(error.message)
+      raise UsageError.new("Pass one entry sheet, not #{@entries.size}") if @entries.size > 1
+      entry = resolve(@entries.first? || Project::ENTRY)
+      unless File.file?(entry)
+        raise UsageError.new(@entries.empty? ? "No #{Project::ENTRY} here; pass an entry sheet" : "No sheet '#{@entries.first}'")
       end
-      found = Project.find(@cwd) || Project.new(rules: [] of String, model: nil, output: nil, emit: Set(String).new)
-      project = found.override(
-        rules: @rules.map { |path| resolve(path) },
-        model: @model.try { |path| resolve(path) },
-        output: @out_dir.try { |path| resolve(path) },
-        emit: @emit,
-      )
-      raise UsageError.new("No rules given; pass them or set 'rules' in #{Project::FILE}") if project.rules.empty?
-      raise UsageError.new("No model given; pass --model or set 'model' in #{Project::FILE}") unless project.model
 
-      project
+      Project.new(entry)
     end
 
     private def bake(project : Project) : Int32
@@ -83,8 +65,8 @@ module Bake
         @output.puts @questions.map { |flag, selector| answer(result, flag, selector) }.join("\n\n")
         return SUCCESS
       end
-      files = result.files(project.emit)
-      write(files, project.output || resolve(DEFAULT_OUT))
+      files = result.files
+      write(files, result.output.to_s)
       @errors.puts summary(result.sheet_count, files.size, Time.instant - started)
 
       SUCCESS
@@ -94,7 +76,7 @@ module Bake
       text = "baked #{count(sheets, "sheet")} into #{count(files, "file")} in #{"%.1f" % elapsed.total_milliseconds} ms"
       return text unless files.zero?
 
-      "#{text}; only pages are emitted by default, and none were produced (--emit adds #{OPT_IN_FILES.keys.join(", ")})"
+      "#{text}; only pages are emitted by default, and none were produced (emit in config adds #{OPT_IN_FILES.keys.join(", ")})"
     end
 
     private def count(number : Int32, noun : String) : String

@@ -1,0 +1,5 @@
+config {
+  emit: model;
+}
+
+import "rules/*";

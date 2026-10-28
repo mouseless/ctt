@@ -20,88 +20,118 @@ def scratch_dir : Path
   dir
 end
 
+def project_from(fixture : String) : Path
+  project = scratch_dir / "project"
+  FileUtils.cp_r((CLI_FIXTURES / fixture).to_s, project.to_s)
+
+  project
+end
+
+def project_with(sheet : String) : Path
+  project = scratch_dir
+  File.write(project / "main.bake", sheet)
+
+  project
+end
+
 describe Bake::CLI do
-  it "answers --why from the nearest Bakefile.yml" do
-    cwd = CLI_FIXTURES / "01-bakefile" / "001-defaults"
+  it "answers --why from main.bake in the current folder" do
+    cwd = CLI_FIXTURES / "05-config" / "001-model-and-emit"
 
     actual = cli(["--why", ":type"], cwd)
 
     actual.code.should eq(0)
-    actual.output.should eq("type Customer\n  entity\n    added  sheets/base.bake:6:3  :type\n")
+    actual.output.should eq("type Customer\n  entity\n    added  main.bake:11:3  :type\n")
+  end
+
+  it "reads the entry sheet it's given" do
+    cwd = CLI_FIXTURES / "05-config"
+
+    actual = cli(["001-model-and-emit/main.bake", "--why", ":type"], cwd)
+
+    actual.code.should eq(0)
+    actual.output.should eq("type Customer\n  entity\n    added  001-model-and-emit/main.bake:11:3  :type\n")
   end
 
   it "reports a mistyped setting with exit code 1" do
-    cwd = CLI_FIXTURES / "01-bakefile" / "901-unknown-setting"
+    cwd = CLI_FIXTURES / "05-config" / "901-unknown-setting"
 
     actual = cli([] of String, cwd)
 
     actual.code.should eq(1)
-    actual.errors.should eq("Bakefile.yml: error: unknown setting 'rulez'; did you mean 'rules'?\n")
+    actual.errors.should eq("main.bake:2:3: error: unknown setting 'modle'; did you mean 'model'?\n")
   end
 
-  it "asks for rules when there is neither an argument nor a Bakefile.yml" do
+  it "asks for an entry sheet when there is no main.bake" do
     cwd = scratch_dir
 
     actual = cli([] of String, cwd)
 
     actual.code.should eq(2)
-    actual.errors.should start_with("No rules given; pass them or set 'rules' in Bakefile.yml\n")
+    actual.errors.should start_with("No main.bake here; pass an entry sheet\n")
   end
 
-  it "treats an unknown --emit value as a usage error" do
-    cwd = CLI_FIXTURES / "01-bakefile" / "001-defaults"
+  it "asks for an entry sheet that exists" do
+    cwd = scratch_dir
 
-    actual = cli(["--emit", "modl"], cwd)
+    actual = cli(["nope.bake"], cwd)
 
     actual.code.should eq(2)
-    actual.errors.should start_with("--emit: error: unknown emit 'modl'; did you mean 'model'?\n")
+    actual.errors.should start_with("No sheet 'nope.bake'\n")
+  end
+
+  it "reports an unknown emit with exit code 1" do
+    cwd = project_with("config {\n  emit: modl;\n}\n")
+
+    actual = cli([] of String, cwd)
+
+    actual.code.should eq(1)
+    actual.errors.should eq("main.bake:2:9: error: unknown emit 'modl'; did you mean 'model'?\n")
   end
 
   it "writes emitted files under .baked where it runs" do
-    cwd = scratch_dir
-    FileUtils.cp_r((CLI_FIXTURES / "01-bakefile" / "001-defaults").to_s, (cwd / "project").to_s)
+    cwd = project_from("05-config/001-model-and-emit")
 
-    actual = cli([] of String, cwd / "project")
+    actual = cli([] of String, cwd)
 
     actual.output.should eq("wrote .baked/model.baked.json\n")
-    File.exists?(cwd / "project" / ".baked" / "model.baked.json").should be_true
+    File.exists?(cwd / ".baked" / "model.baked.json").should be_true
   end
 
   it "creates files the group can write, so people sharing a project can rerun it" do
-    target = scratch_dir
-    cwd = CLI_FIXTURES / "01-bakefile" / "001-defaults"
+    cwd = project_from("05-config/001-model-and-emit")
 
-    cli(["--out", target.to_s], cwd)
+    cli([] of String, cwd)
 
-    actual = File.info(target / "model.baked.json").permissions
+    actual = File.info(cwd / ".baked" / "model.baked.json").permissions
     actual.includes?(File::Permissions::GroupWrite).should be_true
   end
 
   it "reports a file it can't write instead of crashing" do
-    target = scratch_dir
-    File.chmod(target, 0o555)
-    cwd = CLI_FIXTURES / "01-bakefile" / "001-defaults"
+    cwd = project_from("05-config/001-model-and-emit")
+    Dir.mkdir(cwd / ".baked")
+    File.chmod(cwd / ".baked", 0o555)
 
-    actual = cli(["--out", target.to_s], cwd)
+    actual = cli([] of String, cwd)
 
-    File.chmod(target, 0o755)
+    File.chmod(cwd / ".baked", 0o755)
     actual.code.should eq(1)
-    actual.errors.should eq("#{Path[target / "model.baked.json"].relative_to(cwd).to_posix}: error: can't write the file: Permission denied\n")
+    actual.errors.should eq(".baked/model.baked.json: error: can't write the file: Permission denied\n")
   end
 
   it "summarizes a run on stderr" do
-    cwd = CLI_FIXTURES / "01-bakefile" / "001-defaults"
+    cwd = project_from("05-config/001-model-and-emit")
 
-    actual = cli(["--out", scratch_dir.to_s], cwd)
+    actual = cli([] of String, cwd)
 
     actual.errors.should match(/\Abaked 1 sheet into 1 file in \d+\.\d ms\n\z/)
   end
 
   it "says so when a run emits nothing" do
-    cwd = CLI_FIXTURES / "01-bakefile" / "001-defaults"
+    cwd = project_with("define annotation {\n  entity { target: type }\n}\n")
 
-    actual = cli(["--emit", "", "--out", scratch_dir.to_s], cwd)
+    actual = cli([] of String, cwd)
 
-    actual.errors.should match(/\Abaked 1 sheet into 0 files in \d+\.\d ms; only pages are emitted by default, and none were produced \(--emit adds model, slots, trace\)\n\z/)
+    actual.errors.should match(/\Abaked 1 sheet into 0 files in \d+\.\d ms; only pages are emitted by default, and none were produced \(emit in config adds model, slots, trace\)\n\z/)
   end
 end

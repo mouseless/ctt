@@ -3,6 +3,7 @@ module Bake
     getter cursor : TokenCursor
     getter sheet : SheetParser { SheetParser.new(self) }
     getter defines : DefineParser { DefineParser.new(self) }
+    getter configs : ConfigParser { ConfigParser.new(self) }
     getter rules : RuleParser { RuleParser.new(self) }
     getter selectors : SelectorParser { SelectorParser.new(self) }
     getter declarations : DeclarationParser { DeclarationParser.new(self) }

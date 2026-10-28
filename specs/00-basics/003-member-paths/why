@@ -1,7 +1,7 @@
 $ bake --why ':method#delete'
 method Customer.Delete
   dangerous
-    added  rules/base.bake:8:3  :type.entity :method#delete  "deleting an entity can't be undone"
+    added  main.bake:8:3  :type.entity :method#delete  "deleting an entity can't be undone"
 method Order.Delete
   (no rules hit)
 
@@ -14,4 +14,4 @@ $ bake --why-not ':method#delete'
 method Customer.Delete
   (every rule hits)
 method Order.Delete
-  rules/base.bake:8:3  :type.entity :method#delete  x :type.entity -- no owner matches
+  main.bake:8:3  :type.entity :method#delete  x :type.entity -- no owner matches

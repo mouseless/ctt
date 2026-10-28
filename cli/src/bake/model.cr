@@ -1,6 +1,7 @@
 module Bake
   class Model
     TYPES       = "types"
+    WHERE       = / at line \d+, column \d+\z/
     NAME        = "name"
     ANNOTATIONS = "annotations"
 
@@ -14,12 +15,20 @@ module Bake
     def initialize(@types : Array(Member))
     end
 
+    def self.read(path : Path, shown : String) : Model
+      from_json(JSON.parse(File.read(path)))
+    rescue error : JSON::ParseException
+      raise SheetError.new(Position.new(shown, error.line_number, error.column_number), error.message.to_s.sub(WHERE, ""))
+    rescue error : ArgumentError
+      raise ModelError.new(shown, error.message.to_s)
+    end
+
     def self.from_json(json : JSON::Any) : Model
       new(items(json, TYPES).map { |type| member(MemberKind::Type, type, nil) })
     end
 
     private def self.member(kind : MemberKind, json : JSON::Any, owner : Member?) : Member
-      name = json[NAME]?.try(&.as_s?) || raise ArgumentError.new("Every #{kind.keyword} in the model needs a name")
+      name = json[NAME]?.try(&.as_s?) || raise ArgumentError.new("every #{kind.keyword} needs a name")
       member = Member.new(kind, name, owner)
       items(json, ANNOTATIONS).each { |item| member.annotations << Annotation.new(item[NAME].as_s) }
       children_of(kind).each do |key, child_kind|

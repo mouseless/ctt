@@ -10,16 +10,10 @@ module Bake
     "trace" => "trace.json",
   }
 
-  def self.run(sheets : Hash(String, String), model : JSON::Any) : Run
-    parsed = sheets.map { |file, source| Parser.parse(source, file) }
-    domain = Model.from_json(model)
+  def self.run(bundle : Bundle, domain : Model, emit : Set(String), output : Path) : Run
     trace = Trace.new
-    Baker.new(parsed, domain, trace).run
+    Baker.new(bundle, domain, trace).run
 
-    Run.new(domain, trace, parsed.size)
-  end
-
-  def self.bake(sheets : Hash(String, String), model : JSON::Any, emit : Set(String) = Set(String).new) : Hash(String, JSON::Any)
-    run(sheets, model).files(emit)
+    Run.new(domain, trace, bundle.sheet_count, emit, output)
   end
 end

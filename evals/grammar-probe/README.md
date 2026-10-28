@@ -9,8 +9,10 @@ costly or error-prone, rules lose before pages matter.
 Give a fresh agent the prompt below; it reads only the two documents.
 
 - **A**, machine-checked: save its sheets in `runs/<date>/rules/`, bake them
-  against `model.json` with `--emit model`, compare each member's annotations
-  with `reference/rules/`. Rewrite only unimplemented syntax, and note it.
+  from a `runs/<date>/main.bake` that imports `rules/*` and sets
+  `config { model: "../../model.json"; emit: model; }`, and compare each
+  member's annotations with `reference/rules/`. Rewrite only unimplemented
+  syntax, and note it.
 - **B and C**, by hand against the key below.
 - Record tokens, tool calls and time.
 - Add every reported gap to [PLAN.md](../../PLAN.md) with the date, known ones
@@ -27,7 +29,7 @@ The model is given as plain text (as in `model.json`). The agent writes:
   every Description property and note parameter gets ui-description; `team.bake`
   makes Order.Cancel not a command.
 - **B.** Valid or not, with one line why, for: `:type { add:entity }`;
-  `title: x !theme.max !default;`; `label: l"Save changes";`;
+  `title: x !theme max !default;`; `label: l"Save changes";`;
   `:parameter[method#update] { … }`; `:parameter[method[type#order]] { … }`;
   `item-2:type { hidden: true }`; `variant: "primary" !min-5;`;
   `$member.name.title` against `$member.name.title()`; and `data-table::columns`
@@ -42,7 +44,7 @@ The model is given as plain text (as in `model.json`). The agent writes:
 | Snippet                                        | Valid | Why                                             |
 | ---------------------------------------------- | ----- | ----------------------------------------------- |
 | `:type { add:entity }`                         | no    | an assigning `:` needs whitespace after it      |
-| `title: x !theme.max !default;`                | yes   | `!default` and an order combine in either order |
+| `title: x !theme max !default;`                | yes   | `!default` and an order combine in either order |
 | `label: l"Save changes";`                      | yes   | `l"…"` is short for `l("…")`                    |
 | `:parameter[method#update]`                    | yes   | a property filter on a member-valued property   |
 | `:parameter[method[type#order]]`               | no    | brackets don't nest                             |

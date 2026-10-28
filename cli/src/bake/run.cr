@@ -5,14 +5,15 @@ module Bake
 
     getter model : Model
     getter sheet_count : Int32
+    getter output : Path
 
-    def initialize(@model : Model, @trace : Trace, @sheet_count : Int32)
+    def initialize(@model : Model, @trace : Trace, @sheet_count : Int32, @emit : Set(String), @output : Path)
     end
 
-    def files(emit : Set(String)) : Hash(String, JSON::Any)
+    def files : Hash(String, JSON::Any)
       files = {} of String => JSON::Any
-      emit.each do |option|
-        raise NotImplementedError.new("--emit #{option}") unless option == "model"
+      @emit.each do |option|
+        raise NotImplementedError.new("emit #{option}") unless option == "model"
         files[OPT_IN_FILES[option]] = @model.to_json_any
       end
 

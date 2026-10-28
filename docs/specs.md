@@ -1,6 +1,6 @@
 # Baked Rule Sheets (.bake) — Language Specification
 
-v5 · 2026-10-25
+v6 · 2026-10-28
 
 ## Overview
 
@@ -17,14 +17,21 @@ components as selectors and declarations.
 
 ## Sheet structure
 
-A sheet is a list of declaration blocks and target blocks. Each target holds
-rules, and each rule is a selector with declarations; there are no member
-conditions, since member kinds and other member filters live in the selector.
+A run starts from one entry sheet, `main.bake` in the current folder unless the
+command line names another; sheets are its only input. A sheet is a list of
+imports, config blocks, declaration blocks and target blocks, in any order.
+Each target holds rules, and each rule is a selector with declarations; there
+are no member conditions, since member kinds and other member filters live in
+the selector.
 
 ```css
+import "theme/*";
+config { model: "obj/model.json"; }
+
 define annotation { name { ... } }
 define relation   { role { ... } }
 define component  { name { ... } }
+define layer      { tier { ... } level { ... } }
 
 annotations { selector { declarations } }
 relations   { selector { declarations } }
@@ -42,6 +49,57 @@ components  { selector { declarations } }
 The element is always what the target configures, and the filters always say
 which member. A selector without an element selects the member itself in domain
 targets; in UI targets it is `*`, any component rendering the member.
+
+## Imports
+
+`import` reads another sheet where it stands, anywhere in a sheet. As in
+Crystal's `require`, the `.bake` extension is left out, and `*` and `**` import
+a folder's sheets:
+
+```css
+import "base";        /* base.bake */
+import "theme/*";     /* every sheet in theme/, in path order */
+import "theme/**";    /* every sheet below theme/, in path order */
+```
+
+- Paths are relative to the importing sheet. Writing the `.bake` extension is
+  allowed but not needed.
+- Sheet order is import order, depth-first: an imported sheet's contents apply
+  where its `import` stands.
+- A sheet already imported is skipped, so a sheet imported twice applies once,
+  at its first import, and import cycles end by themselves.
+- A path naming no file is a build error; a glob matching nothing imports
+  nothing.
+- Every sheet is read before any rule runs, so a `define` is visible from every
+  sheet, wherever it stands.
+
+## Config
+
+`config` holds a run's settings, in any sheet:
+
+```css
+config {
+  model: "obj/model.json";
+  out: "out/";
+  emit: model, trace;
+  order {
+    components: theme base;
+  }
+}
+```
+
+| Setting | Default                    | Meaning                                                  |
+| ------- | -------------------------- | -------------------------------------------------------- |
+| `model` | `"model.json"`             | the model JSON; a missing default file is an empty model |
+| `out`   | `".baked/"`                | where files are written                                  |
+| `emit`  | none                       | opt-in files besides pages: `model`, `slots`, `trace`    |
+| `order` | `business base` per target | each target's default tier and level ([Order](#order))   |
+
+- For each setting, the last one in import order wins; `order` does so per
+  target.
+- Paths are relative to the sheet that sets them; defaults are relative to the
+  entry sheet's folder.
+- An unknown setting is a build error with a "did you mean" hint.
 
 ## Compound selectors
 
@@ -568,26 +626,81 @@ components {
 
 ## Order
 
-A `!` order sets `Order.At`; it goes before `{` on targets and rules, and at the
-end of declarations. A deeper order inherits what it doesn't specify: target →
-rule → nested rule → declaration.
+**Two runs.** The domain run applies `annotations` and `relations`; then the UI
+run applies `slots` and `components` to the finished model. UI rules always see
+every annotation and relation with its final values, and nothing flows back:
+filters never see component values.
 
-| Order                                        | Meaning                                        |
-| -------------------------------------------- | ---------------------------------------------- |
-| `!infra`, `!theme`, `!business`, `!override` | level                                          |
-| `!min`, `!max`, `!zero`                      | position within the inherited level            |
-| `!infra.max`                                 | level and position                             |
-| `!10`, `!min+5`, `!min-5`                    | offset: `!min-5` is `Order.At.Min - 5`         |
-| `!global.max`                                | absolute, ignores inheritance (`Order.Global`) |
+**Layers.** Within a run, declarations apply by tier, then add before edit, then
+level, then position; every tier runs its adds and its edits before the next
+tier starts. Tiers and levels are layers, defined like CSS's, as a matrix:
 
-- `!theme` is a UI level: `annotations` and `relations` use `!business` in its
-  place.
+```css
+define layer {
+  tier {
+    business { at: first; }
+    theme { after: business; }
+  }
+  level {
+    infra { at: first; }
+    base { after: infra; }
+    override { at: last; }
+  }
+}
+```
+
+- This definition is built in. Any sheet adds to either axis the same way,
+  applied in import order.
+- An entry is placed with `at: first`, `at: last`, `before: <name>` or
+  `after: <name>`; with none it goes last. Placing an existing entry again
+  moves it: the last placement wins. A `before:` or `after:` naming no entry
+  warns and places it last.
+- Add or edit is never written; the declaration decides it. `add` and `remove`
+  are adds; every other declaration is an edit, the block after `add: x { ... }`
+  included. So a later tier's adds see the earlier tier's values.
+
+**Orders.** A `!` order goes before `{` on targets and rules, and at the end of
+declarations. Its parts are a tier, a level and a position, in that order,
+separated by spaces and each optional; everything after `!` up to `{`, `;` or
+the next `!` is the order. A deeper order inherits the parts it doesn't give:
+config → target → rule → nested rule → declaration.
+
+| Order                                                  | Meaning                                               |
+| ------------------------------------------------------ | ----------------------------------------------------- |
+| `!theme`, `!override`, `!theme override`               | tier, level or both                                   |
+| `!min`, `!max`                                         | 10 inside the slot's bounds                           |
+| `!absolutemin`, `!absolutemax`                         | the slot's bounds                                     |
+| `!+10`, `!-10`                                         | from zero                                             |
+| `!min+5`, `!max-5`, `!absolutemin+5`, `!absolutemax-5` | from a position                                       |
+| `!theme override max-5`                                | all three                                             |
+| `!global absolutemin`, `!global max`, `!global +5`     | ignores tier, add or edit and level; stays in its run |
+
+- A position is `min`, `max`, `absolutemin` or `absolutemax`, with an optional
+  signed offset written right after it, or a signed offset alone, from zero.
+  The four words are reserved, so `max-5` is always max minus 5 and tier and
+  level names may use dashes freely.
+- A slot is a tier, add or edit, and level. It spans 10,000: offsets run from
+  `absolutemin` (-5000) to `absolutemax` (+4999), and `min` and `max` sit 10
+  inside them, leaving room for what must come first or last. An order past its
+  slot's bounds is an error, caught as it is read: `absolutemin-5`,
+  `absolutemax+5`, `min-11` and `max+11` never parse.
+- Slots are numbered 10,000 apart, with the edit slot of the first tier's
+  middle level (the lower of two) at zero: `business base` edit, built in.
+  Global orders use the offset alone, across the full 32-bit range.
+- On equal orders, the later sheet in import order wins, then the later line.
+- `min`, `max`, `absolutemin`, `absolutemax`, `global` and `default` are
+  reserved; a tier or level can't take those names.
 - `!default` is not an order: it makes a declaration assign only if the property
-  is still empty. The order vocabulary is closed, so `!default` is a reserved
-  word rather than an ambiguity, and it combines with an order, in either order:
-  `title: x !default !theme.max;`.
+  is still empty. `default` is reserved for it, and it combines with an order,
+  in either order: `title: x !default !theme max;`.
 - Declarations of one rule with different orders compile to separate edits;
-  same-order declarations stay one.
+  same-order declarations stay one; a rule with adds and edits compiles to both.
+
+**Order names.** Traces and `--why` name an order by its run, `-` for domain
+and `+` for UI, the first letters of its tier, level and add or edit, and its
+offset as four signed digits: `-BBA+0000` is a business base add at zero,
+`+TOE-4990` a theme override edit at `min`. A global order shows `???` for the
+letters.
 
 ## Grammar
 
@@ -597,14 +710,16 @@ the syntax only; what each construct means is this document's.
 ## Build errors
 
 Every mistake below fails the build with the rule's location and, when present,
-its reason.
+its reason. Warnings use the same format; a dev build (`--mode dev`, the
+default) reports them and goes on, a prod build (`--mode prod`) fails on them
+as on errors.
 
-- Unknown annotation, role, component, slot, kind, predicate, function or helper
-  name.
+- Unknown annotation, role, component, slot, kind, tier, level, predicate,
+  function, helper or setting name.
+- An `import` naming no file.
+- An order past its slot's bounds.
 - A role whose `opposite` doesn't name it back.
 - A component element or slot in `annotations` or `relations`.
-- `!theme` in `annotations` or `relations`, or `!business` in `slots` or
-  `components`.
 - A `slots` path that doesn't end in a slot.
 - A declaration other than `add` or `remove` in a rule that ends at a slot.
 - A short component name that is still ambiguous, without its `outer--` prefix.
@@ -613,8 +728,8 @@ its reason.
 - `add` on a component with no unnamed slot that fits
   (`button { add: dialog; }`: button's only unnamed slot takes actions). An
   element-less compound skips such components instead.
-- A required slot with no component at its path, in prod builds; dev builds
-  render a missing-component placeholder and warn.
+- A required slot with no component at its path: a warning; dev builds render a
+  missing-component placeholder.
 - A non-nullable prop that no rule sets on a placed component.
 - Nested brackets (`[method[type#order]]`).
 - `$path()` outside `components`.
@@ -658,7 +773,7 @@ components {
   }
 
   page.query ::title ::actions > button:method.updater {
-    variant: "primary" !theme.max;
+    variant: "primary" !theme max;
     tooltip: $path(page).member.name + " / " + $member.name !default;
   }
 }
@@ -726,7 +841,7 @@ components {
   }
 
   data-table::actions button { apply: scope-publish-event; }
-  data-table::actions remote-action:method.ui-action { params: $fetch.parent("row") !10; }
+  data-table::actions remote-action:method.ui-action { params: $fetch.parent("row") !+10; }
 
   data-table::columns(.ui-data) > column {
     title: l($member@ui-data.label);
@@ -734,11 +849,11 @@ components {
   }
 
   data-table::columns(.ui-data) > column::content > * {
-    data: $fetch.parent("row." + $member@ui-data.prop) !default !theme.max;
+    data: $fetch.parent("row." + $member@ui-data.prop) !default !theme max;
   }
 
   data-table::columns(.ui-data) > column::footer-template > * {
-    data: $fetch.parent("data." + $member@ui-data.prop) !default !theme.max;
+    data: $fetch.parent("data." + $member@ui-data.prop) !default !theme max;
   }
 
   page#($member~locatable.name) data-table::columns(:property:relation(locatable)) > column {
@@ -752,9 +867,9 @@ components {
   /* button defaults inside data tables */
   data-table action-column > button,
   data-table::columns ::open > button {
-    variant: "text" !10;
-    rounded: true !10;
-    &:has-icon { label: "" !10; }
+    variant: "text" !+10;
+    rounded: true !+10;
+    &:has-icon { label: "" !+10; }
   }
 }
 ```

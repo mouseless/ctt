@@ -1,1 +1,1 @@
-rules/base.bake:2:16: error: unknown annotation 'entty'
+main.bake:2:16: error: unknown annotation 'entty'
