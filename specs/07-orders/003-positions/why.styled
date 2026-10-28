@@ -1,0 +1,11 @@
+$ bake --why ':type'
+[green bold]why[/] → [yellow bold]type Customer[/]
+  [magenta]entity[/]
+    [gray]-BBA+4999[/] [green]+++[/] :type#customer → [gray link]main.bake:7:3[/]
+    [gray strike]-BBA+4984 --- :type → [/][gray strike link]main.bake:6:3[/]
+    [gray strike]-BBA-4985 +++ :type → [/][gray strike link]main.bake:9:3[/]
+[green bold]why[/] → [yellow bold]type Order[/]
+  [magenta]entity[/]
+    [gray]-BBA+4984[/] [red]---[/] :type → [gray link]main.bake:6:3[/]
+    [gray strike]-BBA+0010 +++ :type#order → [/][gray strike link]main.bake:8:3[/]
+    [gray strike]-BBA-4985 +++ :type → [/][gray strike link]main.bake:9:3[/]

@@ -1,0 +1,15 @@
+$ bake --why ':type#customer'
+why -> type Customer
+  marked
+    -BBA+0000 +++ :type#customer, :method#cancel -> main.bake:6:3
+
+$ bake --why ':method#cancel'
+why -> method Order.Cancel
+  marked
+    -BBA+0000 +++ :type#customer, :method#cancel -> main.bake:6:3
+
+$ bake --why-not ':method#approve' marked
+why not -> method Order.Approve
+  marked
+    -BBA+0000 :type#customer, :method#cancel -> expected kind to be :type but it is :method -> main.bake:6:3
+    -BBA+0000 :type#customer, :method#cancel -> expected name to be #cancel but it is #approve -> main.bake:6:3

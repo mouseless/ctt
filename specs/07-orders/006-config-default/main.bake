@@ -1,0 +1,14 @@
+config {
+  order {
+    annotations: theme base;
+  }
+}
+
+define annotation {
+  entity { target: type }
+}
+
+annotations {
+  :type#order { remove: entity }
+  :type !business { add: entity }
+}

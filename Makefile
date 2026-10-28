@@ -1,4 +1,5 @@
 .PHONY: format build test bench run init fix-owners
+SHELL := /bin/bash
 FILE ?= file_name
 OWNER ?= $(shell whoami)
 CLAUDE_USER ?= claudeuser
@@ -11,6 +12,18 @@ BAKE := $(IMPL)/bin/bake
 SOURCES := $(shell find $(IMPL)/src -name .claude -prune -o -name '*.cr' -print) $(IMPL)/shard.yml
 SAMPLE := sample
 ARGS ?=
+# make run: a menu on a terminal; make run SHOW=<one of SHOWS> COLOR=auto|always|never
+# runs one directly, and so does make run alone without a terminal (SHOW=bake).
+SHOW ?=
+COLOR ?= auto
+SHOWS := bake why why-not why-not-every-miss error warning
+SHOW_bake :=
+SHOW_why := --why ':method\#cancel'
+SHOW_why-not := --why-not ':method\#approve' dangerous
+SHOW_why-not-every-miss := --why-not ':method\#approve' --show-every-miss
+SHOW_error := showcase/error/main.bake
+SHOW_warning := showcase/warning/main.bake
+close := )
 
 format:
 	@(cd $(IMPL) && crystal tool format src spec bench)
@@ -21,7 +34,23 @@ test:
 bench:
 	@(cd $(IMPL) && crystal run --release bench/parse_bench.cr)
 run: $(BAKE)
-	@(cd $(SAMPLE) && ../$(BAKE) $(ARGS))
+ifeq ($(SHOW)$(ARGS),)
+	@if [ -t 0 ]; then \
+		PS3=$$'\nrun (number): '; \
+		select show in $(SHOWS); do [[ -n $$show ]] && break; done; \
+		[[ -z $$show ]] && exit 0; \
+		read -rp 'styled? [Y/n] ' styled; \
+		color=always; [[ $$styled == [nN]* ]] && color=never; \
+		printf '\n== make run SHOW=%s COLOR=%s\n' $$show $$color; \
+		case $$show in $(foreach show,$(SHOWS),$(show)$(close) args=($(SHOW_$(show)));;) esac; \
+		cd $(SAMPLE) && ../$(BAKE) "$${args[@]}" --color $$color; \
+	else \
+		$(MAKE) --no-print-directory run SHOW=bake; \
+	fi
+else
+	$(if $(filter $(or $(SHOW),bake),$(SHOWS)),,$(error SHOW must be one of: $(SHOWS)))
+	@(cd $(SAMPLE) && ../$(BAKE) $(SHOW_$(or $(SHOW),bake)) --color $(COLOR) $(ARGS))
+endif
 
 $(BAKE): $(SOURCES)
 	@(cd $(IMPL) && shards build)

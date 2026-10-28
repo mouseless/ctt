@@ -1,2 +1,79 @@
 require "spec"
+require "colorize"
+require "file_utils"
+require "uri"
 require "../src/bake"
+
+CLI_FIXTURES = Path[__DIR__].parent.parent / "specs"
+
+record CliResult, code : Int32, output : String, errors : String
+
+def cli(args : Array(String), cwd : Path) : CliResult
+  output = IO::Memory.new
+  errors = IO::Memory.new
+  code = Bake::CLI.new(args, output, errors, cwd.to_s).run
+
+  CliResult.new(code, output.to_s, errors.to_s)
+end
+
+def scratch_dir : Path
+  dir = Path[File.tempname("bake-cli")]
+  Dir.mkdir_p(dir)
+
+  dir
+end
+
+def project_from(fixture : String) : Path
+  project = scratch_dir / "project"
+  FileUtils.cp_r((CLI_FIXTURES / fixture).to_s, project.to_s)
+
+  project
+end
+
+def project_with(sheet : String) : Path
+  project = scratch_dir
+  File.write(project / "main.bake", sheet)
+
+  project
+end
+
+# Expected styled output is written as markup, `[red bold]error:[/]`, and
+# rendered here into the ANSI codes a colour terminal gets. `[[` and `]]` are
+# literal brackets. `link` makes a `file:line:col` location, relative to
+# `base`, a terminal hyperlink to the file.
+STYLED_SPAN = /\[([a-z ]+)\](.*?)\[\/\]/
+LOCATION    = /\A(.+?)(?::\d+:\d+)?:?\z/
+
+def styled(markup : String, base : Path) : String
+  markup.gsub(STYLED_SPAN) { style($2, $1.split, base) }.gsub("[[", "[").gsub("]]", "]")
+end
+
+def style(text : String, names : Array(String), base : Path) : String
+  styled = text.colorize
+  linked = false
+  names.each do |name|
+    if name == "link"
+      linked = true
+      next
+    end
+    styled = case name
+             when "bold"    then styled.bold
+             when "dim"     then styled.mode(:dim)
+             when "italic"  then styled.italic
+             when "strike"  then styled.mode(:strikethrough)
+             when "gray"    then styled.fore(:dark_gray)
+             when "red"     then styled.fore(:red)
+             when "green"   then styled.fore(:green)
+             when "yellow"  then styled.fore(:yellow)
+             when "magenta" then styled.fore(:magenta)
+             when "cyan"    then styled.fore(:cyan)
+             else                raise "Unknown style '#{name}'"
+             end
+  end
+
+  shown = styled.toggle(true).to_s
+  return shown unless linked
+  file = (base / text.match!(LOCATION)[1]).expand
+
+  "\e]8;;file://#{System.hostname}#{URI.encode_path(file.to_s)}\e\\#{shown}\e]8;;\e\\"
+end

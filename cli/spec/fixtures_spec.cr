@@ -23,7 +23,7 @@ def project_in(dir : Path, emit : Set(String) = Set(String).new) : Bake::Project
   Bake::Project.new((dir / ENTRY_SHEET).to_s, emit)
 end
 
-def run_case(dir : Path, emit : Set(String) = Set(String).new) : Bake::Run
+def run_case(dir : Path, emit : Set(String) = Set(String).new) : Bake::Baking::Run
   project_in(dir, emit).run(relative_to: dir.to_s)
 end
 
@@ -39,12 +39,20 @@ def emit_for(expected : Hash(String, JSON::Any)) : Set(String)
   Bake::OPT_IN_FILES.select { |_, file| expected.has_key?(file) }.keys.to_set
 end
 
-WHY_COMMAND = /\A\$ bake (--why|--why-not) '([^']*)'\z/
+WHY_COMMAND = /\A\$ bake (--why|--why-not) '([^']*)'(?: (\S+))?\z/
 
-record WhyRun, flag : String, selector : String, expected : String
+record WhyRun, flag : String, selector : String, extra : String?, expected : String do
+  def args : Array(String)
+    [flag, selector] + (extra.try { |arg| [arg] } || [] of String)
+  end
 
-def why_runs(dir : Path) : Array(WhyRun)
-  path = dir / "why"
+  def name : String
+    "#{flag} '#{selector}'#{extra.try { |arg| " #{arg}" }}"
+  end
+end
+
+def why_runs(dir : Path, file : String = "why") : Array(WhyRun)
+  path = dir / file
   return [] of WhyRun unless File.exists?(path)
   runs = [] of WhyRun
   command = nil.as(Regex::MatchData?)
@@ -64,11 +72,23 @@ def why_runs(dir : Path) : Array(WhyRun)
 end
 
 def why_run(command : Regex::MatchData, lines : Array(String)) : WhyRun
-  WhyRun.new(command[1], command[2], lines.join("\n").rstrip)
+  WhyRun.new(command[1], command[2], command[3]?, lines.join("\n").rstrip)
 end
 
-def answer(run : Bake::Run, why : WhyRun) : String
-  why.flag == Bake::Run::WHY ? run.why(why.selector) : run.why_not(why.selector)
+def cli_answer(dir : Path, why : WhyRun, color : String) : String
+  cli(why.args + ["--color", color], dir).output.chomp
+end
+
+# Warnings come from a real run, in a copy of the case so it can write.
+def warnings(copy : Path, args : Array(String)) : String
+  cli(args, copy).errors.lines[...-1].join("\n")
+end
+
+def copy_of(dir : Path) : Path
+  copy = scratch_dir / "case"
+  FileUtils.cp_r(dir.to_s, copy.to_s)
+
+  copy
 end
 
 def fixture(dir : Path, name : String = case_name(dir), &block : Path ->)
@@ -91,12 +111,34 @@ describe "Fixtures" do
     end
 
     why_runs(dir).each do |why|
-      fixture(dir, "#{case_name(dir)} #{why.flag} '#{why.selector}'") do
-        run = run_case(dir)
-
-        actual = answer(run, why)
+      fixture(dir, "#{case_name(dir)} #{why.name}") do
+        actual = cli_answer(dir, why, "never")
 
         actual.should eq(why.expected)
+      end
+    end
+
+    why_runs(dir, "why.styled").each do |why|
+      fixture(dir, "#{case_name(dir)} #{why.name}, styled") do
+        actual = cli_answer(dir, why, "always")
+
+        actual.should eq(styled(why.expected, dir))
+      end
+    end
+
+    if File.exists?(dir / "warnings")
+      fixture(dir, "#{case_name(dir)} warnings") do
+        actual = warnings(copy_of(dir), [] of String)
+
+        actual.should eq(File.read(dir / "warnings").chomp)
+      end
+
+      fixture(dir, "#{case_name(dir)} warnings, styled") do
+        copy = copy_of(dir)
+
+        actual = warnings(copy, ["--color", "always"])
+
+        actual.should eq(styled(File.read(dir / "warnings.styled").chomp, copy))
       end
     end
   end
@@ -108,6 +150,14 @@ describe "Fixtures" do
       actual = expect_raises(Bake::Error) { run_case(dir) }
 
       actual.message.should eq(expected)
+    end
+
+    fixture(dir, "#{case_name(dir)}, styled") do
+      expected = styled(File.read(dir / "error.styled").chomp, dir)
+
+      actual = cli(["--color", "always"], dir).errors.chomp
+
+      actual.should eq(expected)
     end
   end
 end

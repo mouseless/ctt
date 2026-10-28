@@ -1,0 +1,14 @@
+define layer {
+  tier {
+    audit { after: compliance; }
+  }
+}
+
+define annotation {
+  entity { target: type }
+}
+
+annotations {
+  :type !audit { remove: entity }
+  :type#customer !theme { add: entity }
+}

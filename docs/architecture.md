@@ -46,7 +46,8 @@ flowchart LR
 - `Tokenizer` makes a flat list of one-shape `Token`s. Symbols are declared once
   in `Symbols`, longest match first ([symbols.md](symbols.md)). Each token keeps
   whether whitespace preceded it (the descendant combinator, the `: ` rule) and
-  the comment before it (a rule's reason).
+  the comment before it (a rule's reason). An order (`!theme max-5`) is one
+  token, split later by `OrderParser`.
 - Parsing is recursive descent, one class per construct, sharing a `TokenCursor`
   and wired lazily by `ParserRegistry`, so mutually dependent parsers never
   depend on creation order. It reads only tokens, never the text.
@@ -57,21 +58,36 @@ flowchart TB
     ParserRegistry -->|holds| SheetParser
     ParserRegistry -->|holds| DefineParser
     ParserRegistry -->|holds| ConfigParser
+    ParserRegistry -->|holds| LayerParser
     ParserRegistry -->|holds| RuleParser
     ParserRegistry -->|holds| SelectorParser
     ParserRegistry -->|holds| DeclarationParser
+    ParserRegistry -->|holds| OrderParser
     SheetParser -->|calls| DefineParser
     SheetParser -->|calls| ConfigParser
+    SheetParser -->|calls| LayerParser
     SheetParser -->|calls| RuleParser
+    SheetParser -->|calls| OrderParser
     RuleParser -->|calls| SelectorParser
+    RuleParser -->|calls| OrderParser
     RuleParser -->|calls| DeclarationParser
+    DeclarationParser -->|calls| OrderParser
 ```
 
 - Each `Filter` knows how to match a member and why it doesn't, so `--why-not`
   reuses matching.
-- `Baker` applies targets in import order and rules in source order, logging every
-  change with its rule into the `Trace`. `Run` emits files and answers `--why`
-  from that trace, so explanations can't drift from the run.
+- `Layers` holds the tiers and levels after every `define layer`, resolves an
+  order inherited down config → target → rule → declaration, and turns it into
+  a sortable value and a name (`-BBA+0000`). Placement problems become
+  warnings.
+- `Baker` collects every declaration as an edit with its order, sorts them by
+  value, then by where they were written, and applies them in turn, so each
+  sees what earlier ones did. It logs every change with its rule and order
+  into the `Trace`. `Run` emits files and answers `--why` from that trace, so
+  explanations can't drift from the run.
+- Output goes through `Paint`, styled or plain: errors and warnings are
+  `Diagnostic`s, and `Explainer` builds `--why` from parts, so both forms come
+  from one text. The CLI picks styled per stream.
 
 ## Performance
 

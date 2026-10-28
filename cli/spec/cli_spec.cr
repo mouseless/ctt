@@ -1,38 +1,4 @@
-require "file_utils"
 require "./spec_helper"
-
-CLI_FIXTURES = Path[__DIR__].parent.parent / "specs"
-
-record CliResult, code : Int32, output : String, errors : String
-
-def cli(args : Array(String), cwd : Path) : CliResult
-  output = IO::Memory.new
-  errors = IO::Memory.new
-  code = Bake::CLI.new(args, output, errors, cwd.to_s).run
-
-  CliResult.new(code, output.to_s, errors.to_s)
-end
-
-def scratch_dir : Path
-  dir = Path[File.tempname("bake-cli")]
-  Dir.mkdir_p(dir)
-
-  dir
-end
-
-def project_from(fixture : String) : Path
-  project = scratch_dir / "project"
-  FileUtils.cp_r((CLI_FIXTURES / fixture).to_s, project.to_s)
-
-  project
-end
-
-def project_with(sheet : String) : Path
-  project = scratch_dir
-  File.write(project / "main.bake", sheet)
-
-  project
-end
 
 describe Bake::CLI do
   it "answers --why from main.bake in the current folder" do
@@ -41,7 +7,7 @@ describe Bake::CLI do
     actual = cli(["--why", ":type"], cwd)
 
     actual.code.should eq(0)
-    actual.output.should eq("type Customer\n  entity\n    added  main.bake:11:3  :type\n")
+    actual.output.should eq("why -> type Customer\n  entity\n    -BBA+0000 +++ :type -> main.bake:11:3\n")
   end
 
   it "reads the entry sheet it's given" do
@@ -50,7 +16,7 @@ describe Bake::CLI do
     actual = cli(["001-model-and-emit/main.bake", "--why", ":type"], cwd)
 
     actual.code.should eq(0)
-    actual.output.should eq("type Customer\n  entity\n    added  001-model-and-emit/main.bake:11:3  :type\n")
+    actual.output.should eq("why -> type Customer\n  entity\n    -BBA+0000 +++ :type -> 001-model-and-emit/main.bake:11:3\n")
   end
 
   it "reports a mistyped setting with exit code 1" do
@@ -78,6 +44,54 @@ describe Bake::CLI do
 
     actual.code.should eq(2)
     actual.errors.should start_with("No sheet 'nope.bake'\n")
+  end
+
+  it "fails on a warning with --mode prod" do
+    cwd = project_from("07-orders/008-unknown-neighbour")
+
+    actual = cli(["--mode", "prod"], cwd)
+
+    actual.code.should eq(1)
+    actual.errors.should eq("main.bake:3:20: error: no layer 'compliance'; 'audit' goes last\n")
+    File.exists?(cwd / ".baked").should be_false
+  end
+
+  it "links locations in the format BAKE_HYPERLINK gives" do
+    cwd = CLI_FIXTURES / "05-config" / "901-unknown-setting"
+    ENV["BAKE_HYPERLINK"] = "vscode://file{path}:{line}:{column}"
+
+    actual = cli(["--color", "always"], cwd)
+
+    actual.errors.should start_with("\e]8;;vscode://file#{cwd / "main.bake"}:2:3\e\\")
+  ensure
+    ENV.delete("BAKE_HYPERLINK")
+  end
+
+  it "asks --why-not what the member should have got" do
+    cwd = CLI_FIXTURES / "05-config" / "001-model-and-emit"
+
+    actual = cli(["--why-not", ":type"], cwd)
+
+    actual.code.should eq(2)
+    actual.errors.should start_with("--why-not: name what it should have got, as in --why-not ':method#approve' dangerous, or pass --show-every-miss\n")
+  end
+
+  it "asks for a mode it knows" do
+    cwd = CLI_FIXTURES / "05-config" / "001-model-and-emit"
+
+    actual = cli(["--mode", "prd"], cwd)
+
+    actual.code.should eq(2)
+    actual.errors.should start_with("--mode: unknown mode 'prd'; use dev or prod\n")
+  end
+
+  it "asks for a colour setting it knows" do
+    cwd = CLI_FIXTURES / "05-config" / "001-model-and-emit"
+
+    actual = cli(["--color", "sometimes"], cwd)
+
+    actual.code.should eq(2)
+    actual.errors.should start_with("--color: unknown setting 'sometimes'; use auto, always or never\n")
   end
 
   it "reports an unknown emit with exit code 1" do
@@ -125,6 +139,16 @@ describe Bake::CLI do
     actual = cli([] of String, cwd)
 
     actual.errors.should match(/\Abaked 1 sheet into 1 file in \d+\.\d ms\n\z/)
+  end
+
+  it "styles a successful run on a terminal" do
+    cwd = project_from("05-config/001-model-and-emit")
+
+    actual = cli(["--color", "always"], cwd)
+
+    actual.output.should eq(styled("[green]wrote[/] [link].baked/model.baked.json[/]\n", cwd))
+    summary = Regex.escape(styled("[green bold]baked[/] 1 sheet into 1 file ", cwd))
+    actual.errors.should match(/\A#{summary}\e\[90min \d+\.\d ms\e\[39m\n\z/)
   end
 
   it "says so when a run emits nothing" do

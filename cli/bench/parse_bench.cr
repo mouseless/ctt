@@ -12,10 +12,10 @@ end
 
 [100, 1_000, 10_000, 100_000].each do |rules|
   source = sheet(rules)
-  Bake::Parser.parse(source, "warm.bake")
+  Bake::Parsing::Parser.parse(source, "warm.bake")
   runs = 20
   started = Time.instant
-  runs.times { Bake::Parser.parse(source, "bench.bake") }
+  runs.times { Bake::Parsing::Parser.parse(source, "bench.bake") }
   elapsed = (Time.instant - started) / runs
   printf "%7d rules  %8d lines  %6.0f KB  %8.2f ms per parse\n", rules, source.count('\n'), source.bytesize / 1024.0, elapsed.total_milliseconds
 end

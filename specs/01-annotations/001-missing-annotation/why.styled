@@ -1,0 +1,10 @@
+$ bake --why-not ':type' audited
+[red bold]why not[/] → [yellow bold]type Customer[/]
+  [magenta]audited[/]
+    [gray](every rule adding audited hits)[/]
+[red bold]why not[/] → [yellow bold]type Order[/]
+  [magenta]audited[/]
+    [gray]-BBA+0000[/] :type.entity → [cyan italic]expected annotations to include [/][cyan italic bold].entity[/][cyan italic] but it has none[/] → [gray link]main.bake:8:3[/]
+[red bold]why not[/] → [yellow bold]type Product[/]
+  [magenta]audited[/]
+    [gray]-BBA+0000[/] :type.entity → [cyan italic]expected annotations to include [/][cyan italic bold].entity[/][cyan italic] but it has [/][cyan italic bold].aggregate-root[/][cyan italic], [/][cyan italic bold].cached[/] → [gray link]main.bake:8:3[/]

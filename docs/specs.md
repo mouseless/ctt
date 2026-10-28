@@ -11,8 +11,11 @@ components as selectors and declarations.
 
 - C# stays the source of truth for imperative logic: predicates, functions and
   `apply:` bodies are registered in C# and called by name.
-- All names are kebab-case and map to PascalCase on lookup, with the `Attribute`
-  suffix dropped (`data-table` → `DataTable`).
+- All names are kebab-case. A name finds a model name case-insensitively with
+  its dashes dropped: `#customer` finds `Customer`, `#order-line` finds
+  `OrderLine`, `#id` finds `id`. Names written into the model are PascalCase,
+  with the `Attribute` suffix dropped: `add: entity` adds `Entity`,
+  `data-table` is `DataTable`.
 - A comment directly before a rule becomes that rule's reason in diagnostics.
 
 ## Sheet structure
@@ -715,9 +718,15 @@ default) reports them and goes on, a prod build (`--mode prod`) fails on them
 as on errors.
 
 - Unknown annotation, role, component, slot, kind, tier, level, predicate,
-  function, helper or setting name.
+  function, helper, setting, `emit` or target name.
 - An `import` naming no file.
+- A `model` naming no file; a model that isn't valid JSON, or has a member
+  without a name.
 - An order past its slot's bounds.
+- A tier or level named `min`, `max`, `absolutemin`, `absolutemax`, `global` or
+  `default`.
+- A layer placed `before:` or `after:` a name no axis has: a warning; the entry
+  goes last.
 - A role whose `opposite` doesn't name it back.
 - A component element or slot in `annotations` or `relations`.
 - A `slots` path that doesn't end in a slot.

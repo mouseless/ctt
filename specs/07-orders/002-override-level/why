@@ -1,0 +1,5 @@
+$ bake --why ':type#order'
+why -> type Order
+  entity
+    -BOA+0000 --- :type#order -> main.bake:6:3
+  ~~-BBA+0000 +++ :type -> main.bake:7:3~~

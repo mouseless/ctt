@@ -1,5 +1,5 @@
 require "json"
-require "./bake/*"
+require "./bake/**"
 
 module Bake
   VERSION = "0.1.0"
@@ -10,10 +10,11 @@ module Bake
     "trace" => "trace.json",
   }
 
-  def self.run(bundle : Bundle, domain : Model, emit : Set(String), output : Path) : Run
-    trace = Trace.new
-    Baker.new(bundle, domain, trace).run
+  def self.run(bundle : Loading::Bundle, domain : Domain::Model, settings : Loading::Settings, emit : Set(String) = Set(String).new) : Baking::Run
+    layers = Baking::Layers.new(bundle.layers)
+    trace = Baking::Trace.new
+    Baking::Baker.new(bundle, domain, trace, layers, settings.orders).run
 
-    Run.new(domain, trace, bundle.sheet_count, emit, output)
+    Baking::Run.new(domain, trace, bundle.sheet_count, settings.emit | emit, settings.output, layers.warnings)
   end
 end

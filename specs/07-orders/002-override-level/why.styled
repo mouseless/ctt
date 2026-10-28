@@ -1,0 +1,5 @@
+$ bake --why ':type#order'
+[green bold]why[/] → [yellow bold]type Order[/]
+  [magenta]entity[/]
+    [gray]-BOA+0000[/] [red]---[/] :type#order → [gray link]main.bake:6:3[/]
+    [gray strike]-BBA+0000 +++ :type → [/][gray strike link]main.bake:7:3[/]

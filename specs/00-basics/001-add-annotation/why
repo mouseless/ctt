@@ -1,10 +1,11 @@
 $ bake --why ':type'
-type Customer
+why -> type Customer
   entity
-    added  main.bake:7:3  :type#customer  "customers are entities"
-type Order
+    -BBA+0000 +++ :type#customer -> "customers are entities" -> main.bake:7:3
+why -> type Order
   (no rules hit)
 
-$ bake --why-not ':type#order'
-type Order
-  main.bake:7:3  :type#customer  x #customer -- name is Order
+$ bake --why-not ':type#order' entity
+why not -> type Order
+  entity
+    -BBA+0000 :type#customer -> expected name to be #customer but it is #order -> main.bake:7:3

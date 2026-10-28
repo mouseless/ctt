@@ -18,6 +18,8 @@ Doc ownership, in precedence order:
   other.
 - [docs/symbols.md](../docs/symbols.md): the tokenizer's symbols, apart so a new
   symbol doesn't churn the architecture doc.
+- [docs/cli.md](../docs/cli.md): the command line and its output, apart from
+  the language.
 - [docs/architecture.md](../docs/architecture.md): how it's built.
 
 Settle a spec ambiguity in its owning doc with the code change; don't patch
@@ -29,10 +31,12 @@ around it.
 ## Stack
 
 Crystal 1.22, no dependencies. `cli/` is a self-contained shard: `src/bake.cr`
-is the library, `src/bake/` its types, `src/cli.cr` the binary, `spec/` the
-tests, `bench/` the benchmark. `packages/dotnet/` and `packages/npm/` will only
-wrap its binary. `specs/` stays at the root as the language's contract. The root
-`Makefile` runs everything.
+is the library, `src/bake/` its types, one folder and namespace per concern
+(`parsing/`, `syntax/`, `filters/`, `domain/`, `loading/`, `baking/`,
+`diagnostics/`, `output/`) with `CLI`, `Project`, `Position` and `Error` at the
+root, `src/cli.cr` the binary, `spec/` the tests, `bench/` the benchmark.
+`packages/dotnet/` and `packages/npm/` will only wrap its binary. `specs/` stays
+at the root as the language's contract. The root `Makefile` runs everything.
 
 ### The `/specs` corpus
 
@@ -48,10 +52,14 @@ specs/00-basics/001-plain-page/
   model.json               the default model; {} when missing
   out/orders.page.json     exactly the files the run must emit
   why                      optional --why / --why-not transcript
+  why.styled               the same, styled
+  warnings                 optional; the run's warnings, one per line
+  warnings.styled          the same, styled
 
 specs/00-basics/901-unclosed-rule/
   main.bake
   error                    the expected Bake::Error message
+  error.styled             the same, styled
 ```
 
 - A case has `out/` or `error`, not both. An opt-in file in `out/`
@@ -60,15 +68,18 @@ specs/00-basics/901-unclosed-rule/
 - A case runs as a bare `bake` in its folder.
 - Groups, in teaching order: `00-basics`, `01-annotations`, `02-relations`,
   `03-slots`, `04-components`, `05-config`, `06-import`, `07-orders`.
-- `why`: `$ bake --why <selector>` lines, each followed by its expected plain
-  output (ASCII, no colour, strikethrough as `~~…~~`).
+- `why`: `$ bake --why <selector>` or `$ bake --why-not <selector> <name>` lines
+  (or `--show-every-miss` in place of the name), each followed by its expected
+  plain output (ASCII, no colour, strikethrough as `~~…~~`).
+- Every `why`, `error` and `warnings` file has a `.styled` twin: the same text
+  in markup (`[red bold]error:[/]`, `[[` for a literal `[`, `link` for a
+  location's hyperlink), rendered to ANSI and compared with `--color always`.
+  Plain output is what a non-terminal gets.
 - JSON is compared as values (key order ignored, array order not); `why` line by
   line.
 
-**The model** is a tree of members with C# names. Sheet names match them
-case-insensitively, dashes dropped (`#customer` finds `Customer`, `#id` finds
-`id`); `add` writes PascalCase (`entity` adds `Entity`). Output writes every
-key.
+**The model** is a tree of members with C# names, matched as the spec's
+Overview says. Output writes every key.
 
 ```json
 {
@@ -100,9 +111,16 @@ number; gaps stay. Errors live with the feature they break, `9xx-` prefixed.
 ## Working on this repo
 
 - `make test` runs the suite, one spec per case, named by its path.
-- `make run` rebuilds `cli/bin/bake` if needed and runs it in `sample/`; flags
-  go in `ARGS` (`make run ARGS="--why ':method#cancel'"`). The sample is for
-  trying things by hand; grow it with every feature.
+- `make run` rebuilds `cli/bin/bake` if needed and, on a terminal, offers a
+  menu: pick a behaviour (`bake`, `why`, `why-not`, `why-not-every-miss`,
+  `error`, `warning`; the last two use `sample/showcase/`), styled or plain, and
+  it runs once in `sample/`. `make run SHOW=why COLOR=never ARGS=…` runs one
+  directly, as does `make run` without a terminal (a plain bake), for CI. The
+  sample is for trying things by hand; grow it with every feature.
+- `.github/workflows/regular-checks.yml` runs on pull requests to `main`, in
+  guillemets' and baked's shape: Build (format check, release build), Test (the
+  specs as one binary under `kcov`) and Coverage (a job summary; fails below
+  `MIN_COVERAGE`).
 - `evals/` holds AI evaluations of bake from its docs alone. Each `README.md`
   says how to run and score it and keeps a table of runs; every run adds its
   spec gaps to [PLAN.md](../PLAN.md).

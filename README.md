@@ -10,13 +10,15 @@ default, which imports the others and sets the model and output in `config`:
 
 ```sh
 make build
-cli/bin/bake                # bakes main.bake in the current folder
-cli/bin/bake app/main.bake  # or the entry sheet given
-make run                    # bakes sample/
+cli/bin/bake                   # bakes main.bake in the current folder
+cli/bin/bake app/main.bake     # or the entry sheet given
+make run                       # a menu of sample/ runs: bake, why, why-not, why-not-every-miss, error, warning
+make run SHOW=why COLOR=never  # or one directly
 ```
 
 ## Documentation
 
 - [docs/specs.md](docs/specs.md): the language
 - [docs/bake.ebnf](docs/bake.ebnf): the grammar, W3C EBNF
+- [docs/cli.md](docs/cli.md): running `bake`, `--why` and `--why-not`
 - [docs/architecture.md](docs/architecture.md): how it's built

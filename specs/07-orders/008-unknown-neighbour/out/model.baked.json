@@ -1,0 +1,6 @@
+{
+  "types": [
+    { "name": "Customer", "annotations": [], "properties": [], "methods": [] },
+    { "name": "Order", "annotations": [], "properties": [], "methods": [] }
+  ]
+}

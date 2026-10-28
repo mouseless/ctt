@@ -1,0 +1,16 @@
+config {
+  model: "../../model.json";
+}
+
+define layer {
+  tier {
+    /* compliance is never defined, so audit goes last */
+    audit { after: compliance; }
+  }
+}
+
+import "../../rules/*";
+
+annotations !audit {
+  :type#order :method#approve { add: dangerous }
+}

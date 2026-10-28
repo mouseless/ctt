@@ -1,17 +1,45 @@
 $ bake --why ':method#delete'
-method Customer.Delete
+why -> method Customer.Delete
   dangerous
-    added  main.bake:8:3  :type.entity :method#delete  "deleting an entity can't be undone"
-method Order.Delete
+    -BBA+0000 +++ :type.entity :method#delete -> "deleting an entity can't be undone" -> main.bake:8:3
+why -> method Order.Delete
   (no rules hit)
 
 $ bake --why ':type#customer'
-type Customer
+why -> type Customer
   entity
-    from the model
+              from the model
 
-$ bake --why-not ':method#delete'
-method Customer.Delete
-  (every rule hits)
-method Order.Delete
-  main.bake:8:3  :type.entity :method#delete  x :type.entity -- no owner matches
+$ bake --why-not ':method#delete' dangerous
+why not -> method Customer.Delete
+  dangerous
+    (every rule adding dangerous hits)
+why not -> method Order.Delete
+  dangerous
+    -BBA+0000 :type.entity :method#delete -> expected an owner to match :type.entity but none does -> main.bake:8:3
+
+$ bake --why-not ':parameter#id' key
+why not -> parameter Customer.Delete.id
+  key
+    (every rule adding key hits)
+why not -> parameter Customer.Update.id
+  key
+    -BBA+0000 :type.entity :method#delete :parameter#id -> expected an owner to match :method#delete but none does -> main.bake:17:3
+why not -> parameter Order.Delete.id
+  key
+    -BBA+0000 :type.entity :method#delete :parameter#id -> expected an owner to match :type.entity but none does -> main.bake:17:3
+
+$ bake --why-not ':type#customer' secret
+why not -> type Customer
+  secret
+    (no rule adds secret)
+
+$ bake --why-not ':method#delete' --show-every-miss
+why not -> method Customer.Delete
+  key
+    -BBA+0000 :type.entity :method#delete :parameter#id -> expected kind to be :parameter but it is :method -> main.bake:17:3
+why not -> method Order.Delete
+  dangerous
+    -BBA+0000 :type.entity :method#delete -> expected an owner to match :type.entity but none does -> main.bake:8:3
+  key
+    -BBA+0000 :type.entity :method#delete :parameter#id -> expected kind to be :parameter but it is :method -> main.bake:17:3

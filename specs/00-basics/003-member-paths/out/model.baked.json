@@ -8,6 +8,11 @@
         {
           "name": "Delete",
           "annotations": [{ "name": "Dangerous" }],
+          "parameters": [{ "name": "id", "annotations": [{ "name": "Key" }] }]
+        },
+        {
+          "name": "Update",
+          "annotations": [],
           "parameters": [{ "name": "id", "annotations": [] }]
         }
       ]
@@ -16,7 +21,13 @@
       "name": "Order",
       "annotations": [],
       "properties": [],
-      "methods": [{ "name": "Delete", "annotations": [], "parameters": [] }]
+      "methods": [
+        {
+          "name": "Delete",
+          "annotations": [],
+          "parameters": [{ "name": "id", "annotations": [] }]
+        }
+      ]
     }
   ]
 }

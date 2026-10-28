@@ -1,0 +1,6 @@
+{
+  "types": [
+    { "name": "Customer" },
+    { "name": "Order", "methods": [{ "name": "Approve" }, { "name": "Cancel" }] }
+  ]
+}

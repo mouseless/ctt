@@ -1,0 +1,121 @@
+name: Regular Checks
+
+on:
+  pull_request:
+    branches:
+      - main
+
+env:
+  MIN_COVERAGE: 85
+  CRYSTAL_VERSION: 1.22
+  KCOV_VERSION: v43
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: cli
+    steps:
+      - uses: actions/checkout@v7
+      - name: Setup Crystal
+        uses: crystal-lang/install-crystal@v1
+        with:
+          crystal: ${{ env.CRYSTAL_VERSION }}
+      - name: Install Dependencies
+        run: shards install
+      - name: Format Check
+        run: crystal tool format --check src spec bench
+      - name: Build
+        run: shards build --release
+
+  test:
+    name: Test
+    needs: build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: cli
+    steps:
+      - uses: actions/checkout@v7
+      - name: Setup Crystal
+        uses: crystal-lang/install-crystal@v1
+        with:
+          crystal: ${{ env.CRYSTAL_VERSION }}
+      - name: Install Dependencies
+        run: shards install
+      - name: Runner Release
+        id: release
+        run: echo "version=$(. /etc/os-release; echo $VERSION_ID)" >> $GITHUB_OUTPUT
+      - name: Restore kcov
+        # A kcov built from source is kept per kcov version and Ubuntu release,
+        # since a newer image may not have the libraries it was linked against.
+        uses: actions/cache/restore@v6
+        with:
+          path: ~/.kcov
+          key: kcov-${{ env.KCOV_VERSION }}-ubuntu-${{ steps.release.outputs.version }}
+      - name: Install kcov
+        id: kcov
+        # Not every Ubuntu release packages kcov (24.04 doesn't); then it's
+        # built from source once and cached. Its libraries come from apt either
+        # way, since the cache holds only kcov itself.
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y kcov && exit 0
+          sudo apt-get install -y cmake g++ binutils-dev libcurl4-openssl-dev \
+            libdw-dev libiberty-dev libssl-dev zlib1g-dev
+          if [ ! -x ~/.kcov/bin/kcov ]; then
+            git clone --depth 1 --branch ${{ env.KCOV_VERSION }} https://github.com/SimonKagstrom/kcov.git /tmp/kcov
+            cmake -S /tmp/kcov -B /tmp/kcov/build -DCMAKE_INSTALL_PREFIX=$HOME/.kcov
+            cmake --build /tmp/kcov/build --target install --parallel
+            echo "built=true" >> $GITHUB_OUTPUT
+          fi
+          echo "$HOME/.kcov/bin" >> $GITHUB_PATH
+      - name: Save kcov
+        # Saved right away, so a failing spec doesn't cost the next run a build.
+        if: steps.kcov.outputs.built == 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: ~/.kcov
+          key: kcov-${{ env.KCOV_VERSION }}-ubuntu-${{ steps.release.outputs.version }}
+      - name: Test w/ Coverage
+        # The specs are built into one binary that kcov runs; its exit code is
+        # the specs' own, so a failing spec fails this step.
+        run: |
+          crystal build spec/*_spec.cr -o bin/specs
+          kcov --include-path="$PWD/src" .coverage bin/specs
+      - name: Code Coverage Summary Report
+        uses: irongut/CodeCoverageSummary@v1.3.0
+        with:
+          filename: cli/.coverage/kcov-merged/cobertura.xml
+          badge: true
+          format: 'markdown'
+          output: 'both'
+      - name: Upload Reports
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-reports
+          path: code-coverage-results.md
+
+  coverage:
+    name: Coverage
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Download Reports
+        uses: actions/download-artifact@v8
+        with:
+          name: coverage-reports
+      - name: Write to Job Summary
+        run: |
+          cat code-coverage-results.md >> $GITHUB_STEP_SUMMARY
+      - name: Checking Test Coverage Under Minimum Coverage
+        run: |
+          coverage=$(cat code-coverage-results.md | sed -n '/Code%20Coverage-/p' | sed '/[ a-zA-Z\/()=\.\?%\!]/ s///g' | sed 's/.\{3\}$//' | sed 's/^......//')
+          if test $(($coverage < ${{ env.MIN_COVERAGE }})) = 1
+            then
+              echo ! Coverage is below ${{ env.MIN_COVERAGE }}% ! >> $GITHUB_STEP_SUMMARY
+              exit 1
+          fi

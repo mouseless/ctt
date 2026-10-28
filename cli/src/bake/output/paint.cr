@@ -1,0 +1,74 @@
+require "colorize"
+require "uri"
+
+module Bake::Output
+  # Styles text for a terminal, or leaves it plain: strikethrough becomes
+  # `~~…~~` and links disappear.
+  class Paint
+    DEFAULT_LINK = "file://{host}{path}"
+    STRIKE       = "~~"
+    ARROW        = "→"
+    PLAIN_ARROW  = "->"
+
+    def self.plain : Paint
+      new(false, Path[Dir.current])
+    end
+
+    getter? enabled : Bool
+
+    def initialize(@enabled : Bool, @base : Path, @link_format : String = DEFAULT_LINK)
+    end
+
+    # Separates a line's parts: `→`, or `->` when plain, which stays ASCII.
+    def arrow : String
+      @enabled ? ARROW : PLAIN_ARROW
+    end
+
+    # A rule's reason: cyan italic, or in quotes when plain, where nothing else
+    # sets it apart.
+    def aside(text : String) : String
+      @enabled ? style(text, :cyan, italic: true) : %("#{text}")
+    end
+
+    def style(text : String, fore : Colorize::ColorANSI = :default, *, bold = false, italic = false, strike = false) : String
+      return text unless @enabled
+      styled = text.colorize.fore(fore)
+      styled = styled.bold if bold
+      styled = styled.italic if italic
+      styled = styled.mode(:strikethrough) if strike
+
+      styled.toggle(true).to_s
+    end
+
+    def gray(text : String) : String
+      style(text, :dark_gray)
+    end
+
+    def link(shown : String, position : Position) : String
+      link(shown, position.file, position.line, position.column)
+    end
+
+    def link(shown : String, file : String, line : Int32?, column : Int32?) : String
+      return shown unless @enabled
+      url = @link_format
+        .gsub("{host}", System.hostname)
+        .gsub("{path}", URI.encode_path((@base / file).expand.to_s))
+        .gsub("{line}", (line || 1).to_s)
+        .gsub("{column}", (column || 1).to_s)
+
+      "\e]8;;#{url}\e\\#{shown}\e]8;;\e\\"
+    end
+
+    # A struck line after its indent; a segment with a position links it.
+    # Plain output puts the opening `~~` inside the indent, so the line stays
+    # aligned with its neighbours.
+    def struck(indent : String, segments : Array({String, Position?})) : String
+      return indent[...-STRIKE.size] + STRIKE + segments.join(&.[0]) + STRIKE unless @enabled
+
+      indent + segments.join do |text, position|
+        shown = style(text, :dark_gray, strike: true)
+        position ? link(shown, position) : shown
+      end
+    end
+  end
+end

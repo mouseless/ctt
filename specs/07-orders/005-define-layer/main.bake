@@ -1,0 +1,15 @@
+define layer {
+  tier {
+    audit { before: theme; }
+  }
+}
+
+define annotation {
+  entity { target: type }
+}
+
+annotations {
+  :type#customer !theme { add: entity }
+  :type !audit { remove: entity }
+  :type { add: entity }
+}

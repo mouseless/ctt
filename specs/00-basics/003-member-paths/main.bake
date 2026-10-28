@@ -7,3 +7,12 @@ annotations {
   /* deleting an entity can't be undone */
   :type.entity :method#delete { add: dangerous }
 }
+
+define annotation {
+  key { target: parameter }
+}
+
+annotations {
+  /* an entity's delete takes its key */
+  :type.entity :method#delete :parameter#id { add: key }
+}

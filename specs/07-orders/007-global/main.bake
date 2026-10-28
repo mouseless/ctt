@@ -1,0 +1,10 @@
+define annotation {
+  entity { target: type }
+}
+
+annotations {
+  /* between business and theme */
+  :type !global +5 { remove: entity }
+  :type { add: entity }
+  :type#customer !theme { add: entity }
+}

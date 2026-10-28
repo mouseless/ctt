@@ -6,6 +6,15 @@ module Bake
     BAKE_ERROR  = 1
     USAGE_ERROR = 2
     FILE_MODE   = File::Permissions.new(0o666)
+    DEV         = "dev"
+    PROD        = "prod"
+    AUTO        = "auto"
+    ALWAYS      = "always"
+    NEVER       = "never"
+    LINK_FORMAT = "BAKE_HYPERLINK"
+    WHY_NOT     = "--why-not"
+    EVERY_MISS  = "--show-every-miss"
+    SUBJECT     = /\A[a-z][a-z0-9]*(?:-[a-z0-9]+)*\z/
 
     class UsageError < Exception; end
 
@@ -13,39 +22,95 @@ module Bake
 
     def initialize(@args : Array(String), @output : IO = STDOUT, @errors : IO = STDERR, @cwd : String = Dir.current)
       @entries = [] of String
-      @questions = [] of Tuple(String, String)
+      @questions = [] of {String, String, String?}
+      @subjects = [] of String?
+      @every_miss = false
+      @mode = DEV
+      @color = AUTO
       @help = false
       @parser = build_parser
     end
 
     def run : Int32
-      @parser.parse(@args.dup)
+      @parser.parse(take_subjects(@args))
       return help if @help
+      check_subjects
+      check_choice("--mode", "mode", @mode, [DEV, PROD])
+      check_choice("--color", "setting", @color, [AUTO, ALWAYS, NEVER])
 
       bake(project)
     rescue error : UsageError
       usage(error.message)
     rescue error : Error
-      fail(error.message)
+      fail(error.diagnostic.render(paint(@errors)))
     rescue error : NotImplementedError
       fail("not implemented yet: #{error.message.try(&.lchop("Not Implemented: "))}")
     end
 
     private def build_parser : OptionParser
       OptionParser.new do |options|
-        options.banner = "Usage: bake [<entry.bake>] [--why <selector>] [--why-not <selector>]\n" +
+        options.banner = "Usage: bake [<entry.bake>] [--mode dev|prod] [--color auto|always|never] [--why <selector>] [--why-not <selector> <name>]\n" +
                          "Bakes the entry sheet, #{Project::ENTRY} by default, and every sheet it imports."
         options.on("--why SELECTOR", "Explain what set each value of the nodes the selector matches; writes no files") do |selector|
-          @questions << {Run::WHY, selector}
+          @questions << {Baking::Run::WHY, selector, nil}
         end
-        options.on("--why-not SELECTOR", "List the rules that miss the nodes the selector matches, and why; writes no files") do |selector|
-          @questions << {Run::WHY_NOT, selector}
+        options.on("#{WHY_NOT} SELECTOR", "Followed by a NAME: why the nodes the selector matches didn't get it, from the rules adding it that miss them; writes no files") do |selector|
+          @questions << {Baking::Run::WHY_NOT, selector, @subjects.shift?}
         end
+        options.on(EVERY_MISS, "Let #{WHY_NOT} without a NAME list every rule that misses") do
+          @every_miss = true
+        end
+        options.on("--mode MODE", "dev (default) reports warnings, prod fails on them") { |mode| @mode = mode }
+        options.on("--color WHEN", "Style output: auto (default, on a terminal), always or never") { |color| @color = color }
         options.on("-h", "--help", "Show this help") { @help = true }
         options.invalid_option { |option| raise UsageError.new("Unknown option: #{option}") }
         options.missing_option { |option| raise UsageError.new("Missing value for #{option}") }
         options.unknown_args { |before_dash, after_dash| @entries.concat(before_dash + after_dash) }
       end
+    end
+
+    # `--why-not` takes a second value, the name it asks about, which
+    # OptionParser can't; it's taken out here, in order. A bare kebab name
+    # can't be mistaken for the entry sheet.
+    private def take_subjects(args : Array(String)) : Array(String)
+      rest = [] of String
+      index = 0
+      while index < args.size
+        rest << args[index]
+        if args[index] == WHY_NOT && (selector = args[index + 1]?)
+          rest << selector
+          subject = args[index + 2]?.try { |arg| arg if arg.matches?(SUBJECT) }
+          @subjects << subject
+          index += subject ? 2 : 1
+        end
+        index += 1
+      end
+
+      rest
+    end
+
+    private def check_subjects : Nil
+      return if @every_miss || @questions.none? { |flag, _, subject| flag == Baking::Run::WHY_NOT && subject.nil? }
+
+      raise UsageError.new("#{WHY_NOT}: name what it should have got, as in #{WHY_NOT} ':method#approve' dangerous, or pass #{EVERY_MISS}")
+    end
+
+    private def check_choice(option : String, noun : String, value : String, choices : Array(String)) : Nil
+      return if choices.includes?(value)
+
+      raise UsageError.new("#{option}: unknown #{noun} '#{value}'; use #{choices[...-1].join(", ")} or #{choices.last}")
+    end
+
+    # Styled when the stream is a terminal that isn't dumb and NO_COLOR is
+    # unset, or when --color says so.
+    private def paint(io : IO) : Output::Paint
+      enabled = case @color
+                when ALWAYS then true
+                when NEVER  then false
+                else             io.tty? && ENV["TERM"]? != "dumb" && !ENV.has_key?("NO_COLOR")
+                end
+
+      Output::Paint.new(enabled, Path[@cwd], ENV[LINK_FORMAT]? || Output::Paint::DEFAULT_LINK)
     end
 
     private def project : Project
@@ -61,8 +126,9 @@ module Bake
     private def bake(project : Project) : Int32
       started = Time.instant
       result = project.run(relative_to: @cwd)
+      return BAKE_ERROR unless report(result.warnings)
       unless @questions.empty?
-        @output.puts @questions.map { |flag, selector| answer(result, flag, selector) }.join("\n\n")
+        @output.puts @questions.map { |flag, selector, subject| answer(result, flag, selector, subject) }.join("\n\n")
         return SUCCESS
       end
       files = result.files
@@ -73,25 +139,39 @@ module Bake
     end
 
     private def summary(sheets : Int32, files : Int32, elapsed : Time::Span) : String
-      text = "baked #{count(sheets, "sheet")} into #{count(files, "file")} in #{"%.1f" % elapsed.total_milliseconds} ms"
-      return text unless files.zero?
+      paint = paint(@errors)
+      took = "in #{"%.1f" % elapsed.total_milliseconds} ms"
+      took += "; only pages are emitted by default, and none were produced (emit in config adds #{OPT_IN_FILES.keys.join(", ")})" if files.zero?
 
-      "#{text}; only pages are emitted by default, and none were produced (emit in config adds #{OPT_IN_FILES.keys.join(", ")})"
+      "#{paint.style("baked", :green, bold: true)} #{count(sheets, "sheet")} into #{count(files, "file")} #{paint.gray(took)}"
     end
 
     private def count(number : Int32, noun : String) : String
       "#{number} #{noun}#{number == 1 ? "" : "s"}"
     end
 
-    private def answer(result : Run, flag : String, selector : String) : String
-      flag == Run::WHY ? result.why(selector) : result.why_not(selector)
+    # Prints warnings; in prod they are errors, and the run stops.
+    private def report(warnings : Array(Diagnostics::Diagnostic)) : Bool
+      prod = @mode == PROD
+      warnings.each do |warning|
+        shown = prod ? warning.copy_with(severity: Diagnostics::Diagnostic::ERROR) : warning
+        @errors.puts shown.render(paint(@errors))
+      end
+
+      !prod || warnings.empty?
+    end
+
+    private def answer(result : Baking::Run, flag : String, selector : String, subject : String?) : String
+      paint = paint(@output)
+      flag == Baking::Run::WHY ? result.why(selector, paint) : result.why_not(selector, subject, paint)
     end
 
     private def write(files : Hash(String, JSON::Any), target : String) : Nil
       files.each do |name, content|
         path = File.join(target, name)
         write_file(path, content.to_pretty_json + "\n")
-        @output.puts "wrote #{shown(path)}"
+        paint = paint(@output)
+        @output.puts "#{paint.style("wrote", :green)} #{paint.link(shown(path), shown(path), nil, nil)}"
       end
     end
 
@@ -99,7 +179,7 @@ module Bake
       Dir.mkdir_p(File.dirname(path))
       File.write(path, text, perm: FILE_MODE)
     rescue error : File::Error
-      raise Error.new("#{shown(path)}: error: can't write the file: #{error.os_error.try(&.message) || error.message}")
+      raise Error.new(Diagnostics::Diagnostic.new(shown(path), nil, nil, Diagnostics::Diagnostic::ERROR, "can't write the file: #{error.os_error.try(&.message) || error.message}"))
     end
 
     private def help : Int32

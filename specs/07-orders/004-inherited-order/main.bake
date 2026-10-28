@@ -1,0 +1,8 @@
+define annotation {
+  entity { target: type }
+}
+
+annotations !theme {
+  :type#order !override { remove: entity }
+  :type !max { add: entity }
+}

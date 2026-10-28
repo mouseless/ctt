@@ -74,6 +74,12 @@ from another language.
   file of the area they belong to instead, such as a token record next to its
   kind enum in `token.cr`. Crystal has no one-type-per-file rule; the file name
   matches the main type or the area, and `require` loads files, not types.
+- A folder is a namespace, as in Crystal's standard library:
+  `src/app/parsing/rule_parser.cr` holds `App::Parsing::RuleParser`, opened
+  in compact form (`module App::Parsing`) so files gain no indentation. A type
+  from another folder is named from the shared parent (`Syntax::Rule`). Group
+  files by concern, and name a folder so its main type doesn't repeat it
+  (`domain/model.cr`, not `model/model.cr`).
 - A class or struct with no body is written on one line,
   `class ConfigError < Error; end`; the formatter keeps that form. Methods have
   no one-line form: the formatter always expands `def x; …; end`, and Crystal

@@ -1,0 +1,8 @@
+define annotation {
+  entity { target: type }
+}
+
+annotations {
+  :type#order !override { remove: entity }
+  :type { add: entity }
+}

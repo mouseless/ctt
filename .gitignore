@@ -4,3 +4,4 @@ bin/
 .crystal/
 .baked/
 .claude/.cc-writes/
+.coverage/

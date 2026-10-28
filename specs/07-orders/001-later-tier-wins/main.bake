@@ -1,0 +1,9 @@
+define annotation {
+  entity { target: type }
+}
+
+annotations {
+  /* themes keep orders plain */
+  :type#order !theme { remove: entity }
+  :type { add: entity }
+}

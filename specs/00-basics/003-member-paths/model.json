@@ -3,8 +3,11 @@
     {
       "name": "Customer",
       "annotations": [{ "name": "Entity" }],
-      "methods": [{ "name": "Delete", "parameters": [{ "name": "id" }] }]
+      "methods": [
+        { "name": "Delete", "parameters": [{ "name": "id" }] },
+        { "name": "Update", "parameters": [{ "name": "id" }] }
+      ]
     },
-    { "name": "Order", "methods": [{ "name": "Delete" }] }
+    { "name": "Order", "methods": [{ "name": "Delete", "parameters": [{ "name": "id" }] }] }
   ]
 }

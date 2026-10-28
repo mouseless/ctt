@@ -1,0 +1,7 @@
+define annotation {
+  marked { target: type | method }
+}
+
+annotations {
+  :type#customer, :method#cancel { add: marked }
+}

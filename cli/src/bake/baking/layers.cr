@@ -1,0 +1,76 @@
+module Bake::Baking
+  record ResolvedOrder, tier : String, level : String, offset : Int32, global : Bool
+
+  # Tiers and levels, in order, and how a resolved order turns into a sortable
+  # value and a name.
+  class Layers
+    TIERS      = ["business", "theme"]
+    LEVELS     = ["infra", "base", "override"]
+    EXTENSIONS = ["add", "edit"]
+    BUILT_IN   = ResolvedOrder.new("business", "base", 0, false)
+    SLOT_SPAN  = 10_000_i64
+    UNPLACED   = "???"
+
+    getter tiers : Array(String) = TIERS.dup
+    getter levels : Array(String) = LEVELS.dup
+    getter warnings = [] of Diagnostics::Diagnostic
+
+    def initialize(entries : Array(Syntax::LayerEntry))
+      entries.each { |entry| place(entry) }
+    end
+
+    def resolve(base : ResolvedOrder, spec : Syntax::OrderSpec?) : ResolvedOrder
+      return base unless spec
+      tier, level = base.tier, base.level
+      spec.words.each do |word|
+        if tiers.includes?(word.text)
+          tier = word.text
+        elsif levels.includes?(word.text)
+          level = word.text
+        else
+          raise Diagnostics::SheetError.new(word.position, "unknown tier or level '#{word.text}'#{Diagnostics::Hint.for(word.text, tiers + levels)}")
+        end
+      end
+
+      ResolvedOrder.new(tier, level, spec.offset || base.offset, base.global || spec.global)
+    end
+
+    # Slots run tier, then add before edit, then level, 10,000 apart, with the
+    # first tier's middle level edit at zero. A global order is its offset.
+    def value(order : ResolvedOrder, extension : String) : Int64
+      return order.offset.to_i64 if order.global
+      size = levels.size
+      index = tiers.index!(order.tier) * 2 * size + EXTENSIONS.index!(extension) * size + levels.index!(order.level)
+      zero = size + (size - 1) // 2
+
+      (index - zero).to_i64 * SLOT_SPAN + order.offset
+    end
+
+    def name(run : String, order : ResolvedOrder, extension : String) : String
+      letters = order.global ? UNPLACED : "#{order.tier[0].upcase}#{order.level[0].upcase}#{extension[0].upcase}"
+
+      "#{run}#{letters}#{"%+05d" % order.offset}"
+    end
+
+    private def place(entry : Syntax::LayerEntry) : Nil
+      list = entry.axis == Parsing::LayerParser::TIER ? @tiers : @levels
+      list.delete(entry.name)
+      target = entry.target
+      at = entry.target_position
+      case entry.placement
+      when "first"
+        list.unshift(entry.name)
+      when Parsing::LayerParser::BEFORE, Parsing::LayerParser::AFTER
+        index = target.try { |name| list.index(name) }
+        if index
+          list.insert(entry.placement == Parsing::LayerParser::BEFORE ? index : index + 1, entry.name)
+        else
+          @warnings << Diagnostics::Diagnostic.at(at, Diagnostics::Diagnostic::WARNING, "no layer '#{target}'; '#{entry.name}' goes last") if at
+          list << entry.name
+        end
+      else
+        list << entry.name
+      end
+    end
+  end
+end
