@@ -13,6 +13,10 @@ Prototyping; no PRs yet.
 
 Every eval run adds its agent's spec gaps to the list below.
 
+**First:** CI's coverage didn't run on the first push to `main`; find out
+why (the kcov install, the spec binary under kcov, or the report path) and fix
+it.
+
 **Pick up here:** phase 1, `relations`: fixtures (`define relation`, roles,
 opposites, `relations { … }`, `:relation(…)`), then code, then grow `sample/`.
 Then `slots`, then `components`, then the heavy probe.
