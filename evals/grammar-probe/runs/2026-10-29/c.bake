@@ -1,0 +1,35 @@
+define annotation {
+  updater { target: method; }
+}
+
+define relation {
+  query { opposite: locatable; target: type; }
+  locatable { opposite: query; target: type; }
+}
+
+annotations {
+  /* commands change state, so they are updaters */
+  :method.command { add: updater; }
+}
+
+slots {
+  /* a query page lists its type's updaters as title actions */
+  page.query ::title page-title:type::actions { add: $type.methods:is(.updater); }
+}
+
+components {
+  /* each updater is a button labelled with its title-cased, localized name */
+  page.query ::title ::actions(:method.updater) {
+    add: button {
+      label: l($member.name.title());
+    }
+  }
+
+  page.query ::title ::actions > button:method.updater {
+    /* theme default for action buttons */
+    variant: "primary" !theme;
+
+    /* dangerous actions stand out; override level beats any theme base edit */
+    &.dangerous { variant: "danger" !theme override; }
+  }
+}

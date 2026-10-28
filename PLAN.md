@@ -6,20 +6,22 @@ Prototyping; no PRs yet.
 
 1. **Prototype all four targets** (`annotations`, `relations`, `slots`,
    `components`) with only what the spec settles, enough for the AI benchmark.
-2. **Finish the spec** from baked's real C# conventions, settling the spec gaps.
-3. **Implement the rest.**
+2. **The heavy probe:** an agent generates real Vue pages for a fixed backend
+   API, once with bake and once without; its result steers what's next.
+3. **Finish the spec** from baked's real C# conventions, settling the spec gaps.
+4. **Implement the rest.**
 
 Every eval run adds its agent's spec gaps to the list below.
 
 **Pick up here:** phase 1, `relations`: fixtures (`define relation`, roles,
-opposites, `relations { … }`), then code, then grow `sample/`. The metamodel
-and the rule index are still to discuss.
+opposites, `relations { … }`, `:relation(…)`), then code, then grow `sample/`.
+Then `slots`, then `components`, then the heavy probe.
 
 ## Next
 
-- [ ] Undecided: the metamodel in sheets (kinds, ownership, references; other
-  JSON passes through); the rule index and evaluation order per run (every
-  annotation indexed, live during add phases, frozen for edits and the UI run)
+- [ ] The rule index and evaluation order per run, in the first version but
+  only once a target needs it (every annotation indexed, live during add
+  phases, frozen for edits and the UI run); before the metamodel
 - [ ] Targets, in order, each with fixtures and its output shape recorded in
   [.agents/specific.md](.agents/specific.md):
   1. `relations`, into `model.baked.json`
@@ -33,6 +35,22 @@ and the rule index are still to discuss.
   2. `.title` without parentheses on text
   3. `l"…"` as one token (longest match); `compound` can be empty in the
      production
+- [ ] Gaps from `evals/grammar-probe`, 2026-10-29:
+  1. unimplemented syntax fails three ways (unexpected character, a parse
+     error, "unknown pseudo-class ':is'"); all should say "not supported yet"
+  2. nullable annotation props (`path: string?`) fail to parse
+  3. "unknown annotation 'entityy'" has no "did you mean" hint
+  4. a `#name` that matches no member is silent; warn
+  5. `--why-not` lists only adding rules, so a later removal never shows; point
+     to `--why` there
+  6. plain `--why-not` can't tell which path of a list a line is about
+  7. "nothing matches …" isn't in `docs/cli.md`
+  8. the EBNF header's `add:button { ... }` example contradicts `block-decl`
+  9. which components and slots are built in (`page-title`, `button`, page's
+     `::title`) is unsaid
+  10. whether a bare name is a legal prop value (`title: x`)
+  11. what `!global max` and `!global absolutemax` resolve to
+  12. "query page" can't be expressed without a registered `plural()`
 - [ ] `:is()` in full (the probe's agent used it with orders)
 - [ ] `!default`, with the first edits: parsed, says "not supported yet"
 - [ ] Parser: grows fixture by fixture per [docs/bake.ebnf](docs/bake.ebnf);
@@ -86,7 +104,9 @@ overuse); a diff between two rule sets; comment reasons in every message.
 ## AI benchmark (draft)
 
 Does an AI build UI better writing rules baked into `.page.json`, or writing
-`.vue` directly? Same agent, same requirements, once pages exist.
+`.vue` directly? Same agent, same requirements, the same fixed backend API, and
+real Vue pages at the end of both arms; run once `components` emits pages. This
+is the heavy probe, step 2 of the strategy.
 
 - **Arms.** Rules: `docs/` in, sheets out, bake emits pages. Direct: the
   component library in, `.vue` out.
@@ -102,9 +122,11 @@ Does an AI build UI better writing rules baked into `.page.json`, or writing
 
 - [ ] Crystal style rules in [.agents/generic.md](.agents/generic.md) as decided
 - [ ] Canonical GitHub repo in [.agents/specific.md](.agents/specific.md)
-- [ ] CI's first pull request: confirm the kcov install, the report path and
-  that coverage clears `MIN_COVERAGE` (85, unmeasured); windows joins with the
-  first release
+- [ ] Undecided: the metamodel in sheets (kinds, ownership, references; other
+  JSON passes through)
+- [ ] CI runs on every push to `main` and on pull requests (the first waits):
+  confirm the kcov install, the report path and that coverage clears
+  `MIN_COVERAGE` (85, unmeasured); windows joins with the first release
 - [ ] `--query`, `--lint`, rule-set diff
 - [ ] `--watch`: rerun on any sheet or model change
 - [ ] `packages/dotnet/` and `packages/npm/`: wrappers shipping `cli/`'s binary

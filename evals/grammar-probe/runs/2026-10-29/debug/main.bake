@@ -1,0 +1,6 @@
+config {
+  model: "../../../model.json";
+  emit: model;
+}
+
+import "rules/*";

@@ -1,0 +1,22 @@
+define annotation {
+  entity { target: type; }
+  command { target: method; }
+  dangerous { target: method; }
+  ui-description { target: property | parameter; }
+}
+
+annotations {
+  /* persisted types are entities */
+  :type#customer, :type#order, :type#order-line { add: entity; }
+
+  /* state-changing methods of entities are commands */
+  :type.entity :method#approve,
+  :type.entity :method#cancel,
+  :type.entity :method#delete { add: command; }
+
+  /* deleting can't be undone */
+  :type.entity :method#delete { add: dangerous; }
+
+  /* free text gets a description editor */
+  :property#description, :parameter#note { add: ui-description; }
+}

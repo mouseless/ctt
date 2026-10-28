@@ -1,7 +1,10 @@
 # Architecture
 
 How the CLI in `cli/` is built, at a high level. Details are in the code;
-behaviour is in [specs.md](specs.md).
+behaviour is in [specs.md](specs.md), the command line in [cli.md](cli.md).
+Types live in one namespace per concern, each a folder of `cli/src/bake/`:
+`Parsing`, `Syntax`, `Filters`, `Domain`, `Loading`, `Baking`, `Diagnostics` and
+`Output`, with `CLI`, `Project`, `Position` and `Error` at the root.
 
 ## The pipeline
 
