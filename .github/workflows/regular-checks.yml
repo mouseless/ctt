@@ -87,15 +87,22 @@ jobs:
         # the specs' own, so a failing spec fails this step. bin/ is ignored by
         # git, so a fresh checkout lacks it.
         # kcov names its report folder after the binary (and, in some versions,
-        # a hash), so the report is found and copied to a fixed path.
+        # a hash) and may write an empty merged one, so the report listing the
+        # most classes is copied to a fixed path.
         run: |
           mkdir -p bin
           crystal build spec/*_spec.cr -o bin/specs
           kcov --include-path="$PWD/src" .coverage bin/specs
           find .coverage -maxdepth 2
-          report=$(find .coverage -name cobertura.xml | head -1)
-          test -n "$report" || { echo "kcov wrote no cobertura.xml"; exit 1; }
-          cp "$report" .coverage/cobertura.xml
+          report=$(for file in $(find .coverage -name cobertura.xml); do
+            echo "$(grep -c '<class ' "$file") $file"
+          done | sort -rn | head -1)
+          echo "report: $report"
+          test "${report%% *}" -gt 0 2>/dev/null || {
+            echo "kcov recorded no source file under $PWD/src"
+            exit 1
+          }
+          cp "${report#* }" .coverage/cobertura.xml
       - name: Code Coverage Summary Report
         uses: irongut/CodeCoverageSummary@v1.3.0
         with:
