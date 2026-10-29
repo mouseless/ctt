@@ -18,14 +18,47 @@ Every eval run adds its agent's spec gaps to the list below.
 
 ## Work order
 
-- [ ] 1. Coverage check against baked: go through baked's existing C#
-  conventions, write each as a sheet with today's syntax, and mark what's
-  covered; every gap becomes a task or a spec question here
+- [ ] 1. Coverage check against baked (`../baked`, v1.10.1): every existing
+  convention, all three kinds, written as a sheet with today's syntax and
+  marked covered, partial or gap. Results go to `evals/baked-coverage/`
+  (a `README.md` with one row per baked feature: the sheet, the status, what's
+  missing); every gap becomes a task or a spec question here. Read each
+  feature's C# and its test spec, so sheets match behaviour, not names.
+
+  | Kind            | Where in `core/src/Baked`                                                                                                     | Size                                                  | Bake target                                       |
+  | --------------- | ----------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- | ------------------------------------------------- |
+  | Domain metadata | `CodingStyle/*` (22 features), `Business/DomainAssemblies`, `Orm/AutoMap`, `Authorization/ClaimBased`, `Domain/Configuration` | about 70 `Set*`/`Add*Attribute` calls                 | `annotations`, `relations`                        |
+  | UI              | `Ux/*` (17 features), `Theme/Default`                                                                                         | about 270 `Add*`/`Edit*Component` and `*Schema` calls | `slots`, `components`                             |
+  | REST API        | `Binding/Rest`, `CodingStyle/*` action and parameter conventions                                                              | about 60 `IDomainModelConvention<…>` classes          | an API vocabulary on the tree mechanism (step 6)? |
+
+  What the conventions' predicates read, most used first: attributes
+  (`Has`/`TryGet`/`Get`, 300+), name suffixes and prefixes (`EndsWith`,
+  `StartsWith`, `Contains`), a method's default overload, its parameters and
+  return type, `IsAssignableTo` (the type hierarchy), `IsEnum`, nullability,
+  generic type arguments, `IsPublic`/`IsStatic`/`IsAbstract`, default values.
+  So the check also settles what the .NET dump's metamodel must carry
+  (overloads, return and parameter types as `x-ref`s, base types and
+  interfaces, generics, flags) and whether selectors need more than `[...]`
+  filters for it (assignability, attribute arguments).
 - [ ] 2. `relations`: annotations with `of`, both ends written
 - [ ] 3. Plugins: JSON-RPC, `describe`, cache, the Crystal test plugin
 - [ ] 4. `slots`, `components`, the `pages` and `locale` exports, JSON values,
   `array` and `object` prop types
 - [ ] 5. The heavy probe
+- [ ] 6. Generalize slots and components into one tree mechanism, after
+  relations, slots and components are built (decided 2026-10-30): typed
+  nodes with props and slots, rules placing them at paths, one JSON export per
+  root. UI becomes the first vocabulary (`page`, `layout`, the data and action
+  families move into UI definitions; no hard-coded roots or `.page.json`); an
+  API vocabulary (controllers, actions, parameters) and a database one would
+  follow without new mechanisms. Keep step 4 neutral where it's cheap (roots
+  and exports declared, not built in). Open:
+  1. naming: nodes are components in the UI, but controller, action and
+     parameter in the API, where those words are also annotations today
+  2. .NET-specific API details (binding, route constraints): plain props the
+     generator interprets, or plugin logic
+  3. how the UI reads API facts: from an exported model (pipelined runs) or
+     from the API tree
 
 ## Packages (decided, not soon)
 
@@ -133,6 +166,8 @@ is the heavy probe, step 2 of the strategy.
 - [ ] `packages/dotnet/` and `packages/npm/`: wrappers, dumps and the Node
   plugin helper (see Packages)
 - [ ] Wireframe, inspector panel, language server
+- [ ] Ask the user: should `--show-every-miss` also group property setters
+  (`ui-route.path`, `ui-route.title`) under each annotation? Not needed yet
 
 ## Outside this repo
 
