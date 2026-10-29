@@ -14,10 +14,10 @@ Prototyping; no PRs yet.
 
 Every eval run adds its agent's spec gaps to the list below.
 
-**First:** confirm CI's coverage on the next push to `main`. The Test job
-failed linking `bin/specs` (no `bin/` in a fresh checkout; now made); the
-steps after it (kcov under Crystal, `kcov-merged/cobertura.xml`, the badge
-parsing) have never run.
+**First:** confirm CI's coverage on the next push to `main`. Specs now run
+under kcov (fixed: no `bin/` in a fresh checkout; the group-write spec
+depended on the runner's umask). Never run yet: `kcov-merged/cobertura.xml`
+and the badge parsing.
 
 **Pick up here:** work order step 1, the checkpoint.
 

@@ -114,8 +114,15 @@ describe Bake::CLI do
 
   it "creates files the group can write, so people sharing a project can rerun it" do
     cwd = project_from("05-config/001-model-and-emit")
+    # Bake asks for 0o666 and the umask decides; a shared setup uses 002, while
+    # CI runners default to 022.
+    umask = LibC.umask(0o002)
 
-    cli([] of String, cwd)
+    begin
+      cli([] of String, cwd)
+    ensure
+      LibC.umask(umask)
+    end
 
     actual = File.info(cwd / ".baked" / "model.baked.json").permissions
     actual.includes?(File::Permissions::GroupWrite).should be_true
