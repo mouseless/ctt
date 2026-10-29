@@ -167,6 +167,9 @@ check against baked.
      selector meant to miss goes in a rule of its own
   6. fixtures that miss on purpose (`003-edit-annotation`'s `Product` rule)
      take `!optional`
+- [ ] A short agent guide (2,000–3,000 tokens) shipped with the packages, so
+  each session doesn't pay for reading all of `docs/`; measure it with a probe
+  run using the guide instead of the three documents
 - [ ] `--why-not` doesn't know targets: a member outside an annotation's
   targets that matches the selector reads as "every rule hits"; say the kind
   is no target instead
