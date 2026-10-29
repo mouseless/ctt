@@ -9,7 +9,7 @@ on:
       - main
 
 env:
-  MIN_COVERAGE: 85
+  MIN_COVERAGE: 95
   CRYSTAL_VERSION: 1.22
   KCOV_VERSION: v43
 
@@ -85,61 +85,39 @@ jobs:
       - name: Test w/ Coverage
         # The specs are built into one binary that kcov runs; its exit code is
         # the specs' own, so a failing spec fails this step. bin/ is ignored by
-        # git, so a fresh checkout lacks it.
-        # kcov names its report folder after the binary (and, in some versions,
-        # a hash) and may write an empty merged one, so the report listing the
-        # most classes is copied to a fixed path.
+        # git, so a fresh checkout lacks it. kcov names its report folder after
+        # the binary and also writes an empty merged one, so the report that
+        # lists classes is copied to a fixed path.
         run: |
           mkdir -p bin
           crystal build spec/*_spec.cr -o bin/specs
           kcov --include-path="$PWD/src" .coverage bin/specs
-          find .coverage -maxdepth 2
-          report=$(for file in $(find .coverage -name cobertura.xml); do
-            echo "$(grep -c '<class ' "$file") $file"
-          done | sort -rn | head -1)
-          echo "report: $report"
-          test "${report%% *}" -gt 0 2>/dev/null || {
-            echo "kcov recorded no source file under $PWD/src"
-            exit 1
-          }
-          cp "${report#* }" .coverage/cobertura.xml
-      - name: Coverage Summary
-        # The report's root element carries the line rate; read it directly
-        # rather than through a summary action that doesn't parse kcov's report.
-        run: |
-          head -c 400 .coverage/cobertura.xml; echo
-          attribute() { grep -o -m1 "$1=\"[0-9.]*\"" .coverage/cobertura.xml | head -1 | cut -d'"' -f2; }
-          rate=$(attribute line-rate)
-          test -n "$rate" || { echo "the report has no line-rate"; exit 1; }
-          percent=$(awk -v rate="$rate" 'BEGIN { printf "%.1f", rate * 100 }')
-          echo "$percent" > .coverage/percent
-          printf '## Coverage\n\n%s%% of lines (%s of %s), minimum %s%%\n' \
-            "$percent" "$(attribute lines-covered)" "$(attribute lines-valid)" "$MIN_COVERAGE" > .coverage/summary.md
-          cat .coverage/summary.md
-      - name: Upload Reports
+          report=$(find .coverage -name cobertura.xml -exec grep -l '<class ' {} + | head -1)
+          test -n "$report" || { echo "kcov recorded no source file under $PWD/src"; exit 1; }
+          cp "$report" .coverage/cobertura.xml
+      - name: Upload Report
         uses: actions/upload-artifact@v7
         with:
-          name: coverage-reports
-          path: |
-            cli/.coverage/summary.md
-            cli/.coverage/percent
-            cli/.coverage/cobertura.xml
+          name: coverage-report
+          path: cli/.coverage/cobertura.xml
 
   coverage:
     name: Coverage
     needs: test
     runs-on: ubuntu-latest
     steps:
-      - name: Download Reports
+      - name: Download Report
         uses: actions/download-artifact@v8
         with:
-          name: coverage-reports
-      - name: Write to Job Summary
-        run: cat summary.md >> $GITHUB_STEP_SUMMARY
+          name: coverage-report
       - name: Check Minimum Coverage
+        # The report's root element carries the line rate and line counts.
         run: |
-          percent=$(cat percent)
-          if awk -v percent="$percent" -v min="$MIN_COVERAGE" 'BEGIN { exit !(percent < min) }'; then
+          attribute() { grep -o -m1 "$1=\"[0-9.]*\"" cobertura.xml | head -1 | cut -d'"' -f2; }
+          percent=$(awk -v rate="$(attribute line-rate)" 'BEGIN { printf "%.1f", rate * 100 }')
+          printf '## Coverage\n\n%s%% of lines (%s of %s), minimum %s%%\n' \
+            "$percent" "$(attribute lines-covered)" "$(attribute lines-valid)" "$MIN_COVERAGE" >> $GITHUB_STEP_SUMMARY
+          awk -v percent="$percent" -v min="$MIN_COVERAGE" 'BEGIN { exit percent < min }' || {
             echo "! Coverage ${percent}% is below ${MIN_COVERAGE}% !" >> $GITHUB_STEP_SUMMARY
             exit 1
-          fi
+          }

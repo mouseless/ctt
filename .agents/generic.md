@@ -1,110 +1,96 @@
 # Generic (Crystal)
 
-Reusable across any Crystal repo as-is. Project-specific rules live in
-[.agents/specific.md](specific.md); nothing project-specific belongs here.
+Reusable as-is across Crystal repos; project rules live in
+[.agents/specific.md](specific.md).
 
 ## Docs and tracking
 
-Three places hold durable knowledge, and each owns a different kind of fact:
+Three places hold durable knowledge, each a different kind of fact:
 
-- [AGENTS.md](../AGENTS.md) + `.agents/*.md` — how to work here.
-- The architecture doc — how it's built. High-level shape and decisions only; a
-  diagram wherever structure is easier seen than read. It must not restate the
-  behaviour spec, so it doesn't churn on every feature change. Rewrite sections
-  in place rather than appending.
-- [PLAN.md](../PLAN.md) at the repo root — the living *what's left*. Actionable
-  work only, never a changelog: tick a task when it's done, add one when it's
-  discovered, and drop finished ones once they no longer help a cold start. Read
-  it on every cold start; work comes from here.
+- [AGENTS.md](../AGENTS.md) and `.agents/*.md`: how to work here.
+- The architecture doc: how it's built. Shape and decisions only, with a
+  diagram wherever structure is easier seen than read; it never restates the
+  behaviour spec, so features don't churn it. Rewrite sections in place.
+- [PLAN.md](../PLAN.md): the living *what's left*, read on every cold start;
+  work comes from here. Actionable work only, never a changelog: tick a task
+  when done, add one when found, drop finished ones once they don't help a
+  cold start.
 
-These are working files, not published docs; never link them from a README or
-docs site.
+These are working files; never link them from a README or docs site.
 
-Every `.md` file is hard-wrapped at 80 columns, filled greedily, with fenced
-code, tables and headings untouched. Reflow a whole paragraph when editing it
-rather than leaving a ragged line. Tables are exempt from the width but are
-column-aligned: every cell padded to its column's widest, the `---` row
-matching. Refer to another `.md` file with a real markdown link, never as code.
+Every `.md` file is hard-wrapped at 80 columns, filled greedily; fenced code,
+tables and headings are left alone. Reflow a whole paragraph when editing it.
+Tables ignore the width but are column-aligned: every cell padded to its
+column's widest, the `---` row matching. Refer to another `.md` file with a
+markdown link, never as code.
 
 ## Working habits
 
-- **TDD, one case at a time.** Smallest next case, minimal code to pass it, full
-  suite to confirm no regressions, then actually refactor before moving on.
-  Report and let the case's author weigh in first. Urgency is never licence to
-  write the fix before a failing test proves it's needed.
-- **A redesign spanning multiple cases gets a checkpoint before any code
-  changes.** Do the entire spec/test/doc rewrite first, confirm it's red against
-  the old code, then mark every touched case pending so the suite is green — and
-  stop there for review. Track the milestone in [PLAN.md](../PLAN.md), not a
-  comment in the spec source. Implementation starts only after that's confirmed.
-- **No failing specs at commit time.** Unimplemented cases are pending, never
-  failing; drop the pending entry once a case goes green. If a case is left
-  unimplemented because something is genuinely undecided, say what's undecided
-  in [PLAN.md](../PLAN.md).
-- **"reviewed" with no further detail means: grep the touched files for `TODO`
-  first.** The user reviews by leaving inline `# TODO ...` notes rather than
-  typing them out. Address each, delete the comment (it's a review note, not
-  documentation), rerun the suite. Say so if there are none. Before implementing
-  any terse instruction, check whether it would silently undo something already
-  decided earlier in the same conversation — if so, state the tension and ask
-  rather than complying or ignoring.
-- **After a broad rewrite/rename/migration, audit for leftovers before reporting
-  done** — grep the whole tree for the old pattern and cross-check the tracking
-  mechanism, rather than waiting to be asked.
-- **For "what if X isn't there", prefer consistent absence-propagation over a
-  new hard restriction.** Reserve a hard failure for a structural/syntax
-  problem, not for data that may simply be absent.
-- Sandbox ownership: the repo belongs to the human user, so plain `git` may fail
-  with "dubious ownership". Use `git -c safe.directory='*' <command>` rather
-  than a persisted `git config` write. The permanent fix needs interactive
-  `sudo`, so ask the user to run it. `gh` is unauthenticated — use the public
-  GitHub REST API via `curl` for read-only lookups.
+- **TDD, one case at a time:** the smallest next case, minimal code to pass
+  it, the full suite, then a real refactor before moving on. Report and let
+  the case's author weigh in first. Urgency never licenses a fix before a
+  failing test proves it's needed.
+- **A redesign spanning several cases gets a checkpoint before any code:**
+  rewrite spec, tests and docs, confirm red against the old code, mark every
+  touched case pending so the suite is green, and stop for review. Track the
+  milestone in [PLAN.md](../PLAN.md), not in spec comments.
+- **No failing specs at commit time.** Unimplemented cases are pending; drop
+  the entry once a case goes green. A case left unimplemented because
+  something is undecided says what in [PLAN.md](../PLAN.md).
+- **"reviewed" alone means: grep the touched files for `TODO` first.** The
+  user reviews with inline `# TODO ...` notes; address each, delete it, rerun
+  the suite, and say so if there are none. Before acting on a terse
+  instruction, check it doesn't silently undo something decided earlier in the
+  conversation; if it would, name the tension and ask.
+- **After a broad rewrite, rename or migration, audit for leftovers** before
+  reporting done: grep the tree for the old pattern and cross-check
+  [PLAN.md](../PLAN.md).
+- **For "what if X isn't there", prefer absence propagating over a new hard
+  restriction.** Fail hard only on structure or syntax, not on data that may
+  simply be absent.
+- **Sandbox ownership:** the repo belongs to the user, so plain `git` may fail
+  with "dubious ownership"; use `git -c safe.directory='*' <command>`, never a
+  persisted `git config` write (the permanent fix needs the user's `sudo`).
+  `gh` is unauthenticated: use the public REST API via `curl` for read-only
+  lookups, and for a private repo ask the user to paste what's needed.
 
 ## Crystal code style
 
-`crystal tool format` is the layout authority; never hand-format against it, and
-`crystal tool format --check` must pass before parking.
-
-Beyond that, style rules are added here as the user decides them. Until a rule
-is written down, match the surrounding code rather than importing conventions
-from another language.
+`crystal tool format` is the layout authority; never hand-format against it,
+and `crystal tool format --check` must pass before parking. Other rules are
+added here as the user decides them; until then, match the surrounding code
+rather than another language's conventions.
 
 - A type with behaviour (methods, or a `record` with a `do … end` block) gets
-  its own file, named after it. One-line `record`s and plain enums live in the
-  file of the area they belong to instead, such as a token record next to its
-  kind enum in `token.cr`. Crystal has no one-type-per-file rule; the file name
-  matches the main type or the area, and `require` loads files, not types.
+  its own file, named after it. One-line `record`s and plain enums live in
+  their area's file, such as a token record next to its kind enum in
+  `token.cr`. `require` loads files, not types.
 - A folder is a namespace, as in Crystal's standard library:
-  `src/app/parsing/rule_parser.cr` holds `App::Parsing::RuleParser`, opened
-  in compact form (`module App::Parsing`) so files gain no indentation. A type
+  `src/app/parsing/rule_parser.cr` holds `App::Parsing::RuleParser`, opened in
+  compact form (`module App::Parsing`) so files gain no indentation. A type
   from another folder is named from the shared parent (`Syntax::Rule`). Group
-  files by concern, and name a folder so its main type doesn't repeat it
+  files by concern, and don't repeat a folder's name in its main type's file
   (`domain/model.cr`, not `model/model.cr`).
-- A class or struct with no body is written on one line,
-  `class ConfigError < Error; end`; the formatter keeps that form. Methods have
-  no one-line form: the formatter always expands `def x; …; end`, and Crystal
-  has no `def x = …`.
+- A class or struct with no body goes on one line,
+  `class ConfigError < Error; end`. Methods have no one-line form: the
+  formatter expands `def x; …; end`, and Crystal has no `def x = …`.
 
 ## Parking (ending a session)
 
-1. Run the suite; confirm green. Never park on red — flag it clearly.
-2. Update [PLAN.md](../PLAN.md): tick tasks done, add any discovered
-   mid-session. Actionable work only — an accepted tradeoff or known limitation
-   with no follow-up belongs in the behaviour or architecture doc as a plain
-   fact instead.
-3. Update the architecture doc with any structural change — current shape only,
-   never a changelog.
-4. Record any durable convention or decision in
-   [.agents/specific.md](specific.md), or [.agents/generic.md](generic.md) if it
-   isn't project-specific. These files plus [PLAN.md](../PLAN.md) are what
-   survive to a cold start; nothing load-bearing should live only in chat
-   history.
-5. Give a short summary: what's done, what's next, what to double-check.
+1. Run the suite; never park on red, and flag it clearly if it is.
+2. Update [PLAN.md](../PLAN.md): tick what's done, add what was found. An
+   accepted tradeoff or known limitation with no follow-up goes in the
+   behaviour or architecture doc as a plain fact instead.
+3. Update the architecture doc with any structural change: current shape only.
+4. Record durable conventions and decisions in
+   [.agents/specific.md](specific.md), or here if not project-specific. These
+   files and [PLAN.md](../PLAN.md) are all a cold start gets; nothing
+   load-bearing lives only in chat.
+5. Summarize briefly: done, next, what to double-check.
 
 ## Git
 
-Read-only `git` and `gh` commands are fine to run directly. Never run a `git`
-command that writes — the user handles all of git themselves, so don't prepare
-commands for them or remind them about pending git work. A `gh` command that
-writes is visible to others the moment it runs: draft it and let the user apply
-it unless they've explicitly asked otherwise.
+Read-only `git` and `gh` commands are fine. Never run a `git` command that
+writes: the user handles all of git, so don't prepare commands or remind them
+of pending work. A `gh` command that writes is public the moment it runs:
+draft it and let the user apply it unless they've said otherwise.

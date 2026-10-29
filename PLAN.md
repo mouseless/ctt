@@ -14,12 +14,6 @@ Prototyping; no PRs yet.
 
 Every eval run adds its agent's spec gaps to the list below.
 
-**First:** confirm CI's coverage on the next push to `main`. Specs now run
-under kcov (fixed: no `bin/` in a fresh checkout; the group-write spec
-depended on the runner's umask; kcov's report is found, not assumed at
-`kcov-merged/`; `CodeCoverageSummary` couldn't parse it, so the line rate is
-read from it directly). Never run yet: the summary and the minimum check.
-
 **Pick up here:** work order step 1, the checkpoint.
 
 ## Work order
@@ -259,10 +253,7 @@ is the heavy probe, step 2 of the strategy.
 ## Later
 
 - [ ] Crystal style rules in [.agents/generic.md](.agents/generic.md) as decided
-- [ ] Canonical GitHub repo in [.agents/specific.md](.agents/specific.md)
-- [ ] CI runs on every push to `main` and on pull requests (the first waits):
-  confirm the kcov install, the report path and that coverage clears
-  `MIN_COVERAGE` (85, unmeasured); windows joins with the first release
+- [ ] CI on windows, with the first release
 - [ ] `--query`, `--lint`, rule-set diff
 - [ ] `--watch`: rerun on any sheet or model change; plugins stay warm
 - [ ] `packages/dotnet/` and `packages/npm/`: wrappers, dumps and the Node
