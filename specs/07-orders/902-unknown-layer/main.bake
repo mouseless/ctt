@@ -3,9 +3,9 @@ import "../../layers";
 define metamodel { src: "../../model.schema.json"; }
 
 define annotation {
-  entity { target: type }
+  entity { target: type; }
 }
 
 annotations {
-  :type !them { add: entity }
+  :type !them { add: entity; }
 }

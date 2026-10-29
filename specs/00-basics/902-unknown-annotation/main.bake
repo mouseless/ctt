@@ -1,5 +1,5 @@
 define metamodel { src: "../../model.schema.json"; }
 
 annotations {
-  :type { add: entty }
+  :type { add: entty; }
 }

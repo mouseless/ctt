@@ -29,8 +29,8 @@ Dir.mkdir_p(folder)
 File.write(folder / "model.json", model_json)
 File.write(folder / "main.bake", String.build do |io|
   io << %(define metamodel { src: "#{SCHEMA}"; }\ndefine model { src: "./model.json"; }\n\n)
-  io << "define annotation {\n  entity { target: type }\n  dangerous { target: method }\n}\n\nannotations {\n"
-  RULES.times { |index| io << "  :type.entity#type#{index % TYPES} :method#method#{index % 10} { add: dangerous }\n" }
+  io << "define annotation {\n  entity { target: type; }\n  dangerous { target: method; }\n}\n\nannotations {\n"
+  RULES.times { |index| io << "  :type.entity#type#{index % TYPES} :method#method#{index % 10} { add: dangerous; }\n" }
   io << "}\n"
 end)
 

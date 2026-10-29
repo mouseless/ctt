@@ -36,7 +36,7 @@ import "./theme/*";
 config { order { components: theme base; } }
 export {
   model: "obj/model.baked.json";
-  pages: "pages/{name}.page.json";
+  pages: "pages/{name;}.page.json";
 }
 
 define model      { src: "./model.json"; }
@@ -50,10 +50,10 @@ define relation   { role { ... } }
 define component  { name { ... } }
 define layer      { tier { ... } level { ... } }
 
-annotations { selector { declarations } }
-relations   { selector { declarations } }
-slots       { selector { declarations } }
-components  { selector { declarations } }
+annotations { selector { declarations; } }
+relations   { selector { declarations; } }
+slots       { selector { declarations; } }
+components  { selector { declarations; } }
 ```
 
 | Target        | Element in the selector     | Filters                           | A space walks    |
@@ -216,7 +216,7 @@ with `.name` in expressions, exported as read. The metamodel's other fields
 ```css
 export {
   model: "obj/model.baked.json";
-  pages: "pages/{name}.page.json";
+  pages: "pages/{name;}.page.json";
   locale: "obj/locale.json";
 }
 ```
@@ -556,9 +556,11 @@ annotations {
 - An annotation declares its properties the way a component declares props
   (`path: string?;`), with the same types and nullability; `target`, `multiple`
   and `opposite` are reserved for the declaration itself. A value must match
-  its property's type, `null` only where it is nullable, and an `add` that
-  leaves a non-nullable property unset is a build error. A bare name is never a
-  value: quote text (`path: "orders"`).
+  its property's type, and `null` only where it is nullable. An `add` may
+  leave a property to a later rule, but by the end of the run every
+  annotation, the model's included, must have each non-nullable property set;
+  otherwise the build fails, with a hint to run `--why-not` on that property.
+  A bare name is never a value: quote text (`path: "orders"`).
 - In the model, an annotation is `{ "name": "UiRoute", "path": "orders" }`, in
   the member's `annotations`; a property never set is absent.
 
@@ -962,8 +964,9 @@ as on errors.
 - A layer placed `before:` or `after:` a name no axis has: a warning; the entry
   goes last.
 - A role whose `opposite` doesn't name it back.
-- An annotation property it doesn't declare, a value of the wrong type, `null`
-  on a non-nullable property, or an `add` leaving one unset.
+- An annotation property it doesn't declare, a value of the wrong type, or
+  `null` on a non-nullable property.
+- An annotation still missing a non-nullable property when the run ends.
 - A rule whose kind filter names no kind its annotation targets.
 - An `x-ref` naming no kind.
 - A component element or slot in `annotations` or `relations`.

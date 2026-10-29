@@ -148,9 +148,10 @@ code, so specs call it directly; `cli/src/cli.cr` only starts it.
 
 ## Pieces used across stages
 
-- **`Filter`s** match a member (`:type`, `.entity`, `#order`) and can also say
-  why a member doesn't match. `--why-not` reuses them, so its answers come from
-  the same code as matching.
+- **`Filter`s** match a member (`:type`, `.entity`, `#order`, `[name$=x]`,
+  `:annotation(ui-route[path])`, `[base.entity]` through a reference) and can
+  also say why a member doesn't match. `--why-not` reuses them, so its answers
+  come from the same code as matching.
 - **`Layers`** holds the tiers and levels, resolves an order inherited from
   config down to a declaration, and turns it into a number to sort by and a
   name for output (`M±B+0000`). A layer placed next to one that doesn't exist

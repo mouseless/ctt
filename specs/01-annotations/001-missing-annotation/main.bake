@@ -2,11 +2,11 @@ define metamodel { src: "../../model.schema.json"; }
 define model { src: "./model.json"; }
 
 define annotation {
-  entity { target: type }
-  audited { target: type }
+  entity { target: type; }
+  audited { target: type; }
 }
 
 annotations {
   /* entities are audited */
-  :type.entity { add: audited }
+  :type.entity { add: audited; }
 }

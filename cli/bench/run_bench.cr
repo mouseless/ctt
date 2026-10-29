@@ -25,9 +25,9 @@ SCHEMA = File.expand_path("#{__DIR__}/../../specs/model.schema.json")
 def sheet(rules : Int32, types : Int32) : String
   String.build do |io|
     io << %(define metamodel { src: "#{SCHEMA}"; }\n\n)
-    io << "define annotation {\n  entity { target: type }\n  dangerous { target: method }\n}\n\nannotations {\n"
+    io << "define annotation {\n  entity { target: type; }\n  dangerous { target: method; }\n}\n\nannotations {\n"
     rules.times do |index|
-      io << "  :type.entity#type#{index % types} :method#method#{index % 10} { add: dangerous }\n"
+      io << "  :type.entity#type#{index % types} :method#method#{index % 10} { add: dangerous; }\n"
     end
     io << "}\n"
   end

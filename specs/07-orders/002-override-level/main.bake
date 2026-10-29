@@ -4,10 +4,10 @@ define metamodel { src: "../../model.schema.json"; }
 define model { src: "./model.json"; }
 
 define annotation {
-  entity { target: type }
+  entity { target: type; }
 }
 
 annotations {
-  :type#order !override { remove: entity }
-  :type { add: entity }
+  :type#order !override { remove: entity; }
+  :type { add: entity; }
 }

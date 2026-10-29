@@ -12,12 +12,12 @@ define model {
 }
 
 define annotation {
-  money { target: column }
-  audited { target: table }
+  money { target: column; }
+  audited { target: table; }
 }
 
 annotations {
   /* totals are money */
-  :table#orders :column#total { add: money }
-  :module#sales :table { add: audited }
+  :table#orders :column#total { add: money; }
+  :module#sales :table { add: audited; }
 }

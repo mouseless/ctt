@@ -1,0 +1,3 @@
+{
+  "types": [{ "name": "Order", "properties": [{ "name": "Lines" }], "annotations": [{ "name": "UiRoute" }] }]
+}

@@ -10,11 +10,11 @@ define layer {
 }
 
 define annotation {
-  entity { target: type }
+  entity { target: type; }
 }
 
 annotations {
-  :type#customer !theme { add: entity }
-  :type !audit { remove: entity }
-  :type { add: entity }
+  :type#customer !theme { add: entity; }
+  :type !audit { remove: entity; }
+  :type { add: entity; }
 }

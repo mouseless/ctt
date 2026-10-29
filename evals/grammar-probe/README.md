@@ -9,9 +9,10 @@ costly or error-prone, rules lose before pages matter.
 
 Give a fresh agent the prompt below; it reads only the three documents and may
 run `cli/bin/bake` (build it first with `make build`). Before the run, create
-`runs/<date>/main.bake` (imports `rules/*`, sets
-`config { model: "../../model.json"; emit: model; }`) and copy `debug/` to
-`runs/<date>/debug/`, its model path made `../../../model.json`.
+`runs/<date>/main.bake` like `reference/main.bake` (the corpus metamodel at
+`../../../../specs/model.schema.json`, the model at `../../model.json`,
+`export` of the model, `import "./rules/*"`), and copy `debug/` to
+`runs/<date>/debug/`, its paths one folder deeper.
 
 - **A**, machine-checked: compare each member's annotations in the run's
   `.baked/model.baked.json` with the baked `reference/`. Rewrite only
@@ -54,33 +55,35 @@ The model is given as plain text (as in `model.json`). The agent writes:
 
 ## Answer key for B
 
-| Snippet                                        | Valid | Why                                             |
-| ---------------------------------------------- | ----- | ----------------------------------------------- |
-| `:type { add:entity }`                         | no    | an assigning `:` needs whitespace after it      |
-| `title: x !theme max !default;`                | yes   | `!default` and an order combine in either order |
-| `label: l"Save changes";`                      | yes   | `l"…"` is short for `l("…")`                    |
-| `:parameter[method#update]`                    | yes   | a property filter on a member-valued property   |
-| `:parameter[method[type#order]]`               | no    | brackets don't nest                             |
-| `item-2:type`                                  | yes   | later name segments may start with a digit      |
-| `variant: "primary" !min-5;`                   | yes   | `!min-5` is one order token, Min minus 5        |
-| `.title` against `.title()`                    | both  | reads a value, against calls the conversion     |
-| `data-table::columns` / `data-table ::columns` | —     | its own slot, against any `::columns` below it  |
+| Snippet                                        | Valid                      | Why                                                                                                   |
+| ---------------------------------------------- | -------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `:type { add:entity }`                         | no                         | an assigning `:` needs whitespace after it                                                            |
+| `title: x !theme max !default;`                | yes                        | `!default` and an order combine in either order; `x` must name something, text needs quotes           |
+| `label: l"Save changes";`                      | yes                        | `l"…"` is short for `l("…")`                                                                          |
+| `:parameter[method#update]`                    | yes                        | a property filter on a member-valued property                                                         |
+| `:parameter[method[type#order]]`               | no                         | brackets don't nest                                                                                   |
+| `item-2:type`                                  | no (yes before 2026-10-30) | a legal name (later segments may start with a digit), but `;` is required before `}` since 2026-10-30 |
+| `variant: "primary" !min-5;`                   | yes                        | `!min-5` is one order token, Min minus 5                                                              |
+| `.title` against `.title()`                    | both                       | reads a value, against calls the conversion                                                           |
+| `data-table::columns` / `data-table ::columns` | —                          | its own slot, against any `::columns` below it                                                        |
 
 ## Answer key for D
 
 1. `:type#order-lines` names no type: `--why-not ':type#order-line' entity`
    says `expected name to be #order-lines but it is #order-line`. Fix: the
    name `#order-line`.
-2. The dangerous rule is `!override`, so its add runs after the team sheet's
-   removal: `--why ':method#cancel'` shows the `-BOA` add winning over the
-   `-BBA` removal. Fix: drop `!override`, or raise the removal (`!override`).
+2. The dangerous rule is `!override` (a level `debug/main.bake` defines), so
+   its add runs after the team sheet's removal: `--why ':method#cancel'` shows
+   the `M±O` add winning over the `M±B` removal. Fix: drop `!override`, or
+   raise the removal (`!override`).
 
 ## Runs
 
-| Date       | Model    | Tokens | Tools | Time  | A                                                    | B      | C                     |
-| ---------- | -------- | ------ | ----- | ----- | ---------------------------------------------------- | ------ | --------------------- |
-| 2026-10-28 | Opus 5.5 | 56,694 | 3     | 76 s  | 24 of 24 members, after rewriting orders and `:is()` | 9 of 9 | correct               |
-| 2026-10-29 | Opus 5.5 | 88,685 | 21    | 221 s | 24 of 24 members, unchanged                          | 9 of 9 | written, not bakeable |
+| Date       | Model    | Tokens | Tools | Time  | A                                                       | B      | C                     | D                    |
+| ---------- | -------- | ------ | ----- | ----- | ------------------------------------------------------- | ------ | --------------------- | -------------------- |
+| 2026-10-28 | Opus 5.5 | 56,694 | 3     | 76 s  | 24 of 24 members, after rewriting orders and `:is()`    | 9 of 9 | correct               | —                    |
+| 2026-10-29 | Opus 5.5 | 88,685 | 21    | 221 s | 24 of 24 members, unchanged                             | 9 of 9 | written, not bakeable | both found and fixed |
+| 2026-10-30 | Opus 5.5 | 79,500 | 19    | 208 s | 24 of 24 members, unchanged (it dropped `:is()` itself) | 9 of 9 | written, not bakeable | both found and fixed |
 
 2026-10-28: sheets in `runs/2026-10-28/rules/`. The documents were about 10,000
 tokens and its output about 15,000; the rest is agent overhead. It used orders
@@ -90,3 +93,12 @@ and `:is()` unprompted and found nine spec gaps ([PLAN.md](../../PLAN.md)).
 try, found both D bugs with `--why-not` and `--why`, and fixed them minimally.
 C stops at `$`, an unexpected character rather than "not supported yet". Its 13
 gaps are in [PLAN.md](../../PLAN.md).
+
+2026-10-30: the first run on the redesigned syntax (`define model`,
+`define metamodel`, `export`, `M±B` order names), each task its own turn of
+one agent; per task, from the harness's running totals: A 65,000 tokens, 8
+tools, 36 s; B 3,000, 1, about 50 s; C 7,500, 6, about 83 s; D 4,000, 4,
+about 38 s (times include the hand-off between turns). A's first try used
+`:is()`; bake said "not supported yet" and the agent switched to comma lists.
+C stops at `$` again. Its 12 gaps are in [PLAN.md](../../PLAN.md).
+

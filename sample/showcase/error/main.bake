@@ -5,5 +5,5 @@ import "../../rules/*";
 
 annotations {
   /* a typo in the order: them for theme */
-  :type#order :method#approve !them { add: dangerous }
+  :type#order :method#approve !them { add: dangerous; }
 }

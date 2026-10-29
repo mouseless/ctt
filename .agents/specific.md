@@ -84,7 +84,8 @@ specs/00-basics/901-unclosed-rule/
 
 **Sheet style**, in fixtures, the sample and the docs' examples: a block with
 more than one declaration puts each on its own line, as CSS does; a block with
-one stays on one line (`entity { target: type }`). Lists are comma-separated.
+one stays on one line (`entity { target: type; }`). Every setting and
+declaration ends with `;`, the last one too. Lists are comma-separated.
 
 Shapes still to come (relations, pages) are recorded here as fixtures need
 them.
@@ -115,4 +116,7 @@ them.
 
 See [.agents/generic.md](generic.md). Here: `make test`, `make format`,
 [PLAN.md](../PLAN.md), [docs/architecture.md](../docs/architecture.md), this
-file.
+file, and a run of the grammar probe (`evals/grammar-probe/README.md`): first
+bring its setup up to date with the syntax, then give each task to a fresh
+agent as its own turn, recording tokens, tool calls and time per task, and add
+its gaps to [PLAN.md](../PLAN.md).

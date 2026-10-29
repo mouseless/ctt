@@ -14,7 +14,26 @@ Prototyping; no PRs yet.
 
 Every eval run adds its agent's spec gaps to the list below.
 
-**Pick up here:** work order step 1, the coverage check against baked.
+**Pick up here:** the quick wins below, then work order step 1, the coverage
+check against baked.
+
+**Quick wins first**, from the 2026-10-30 probe:
+
+- [ ] one "not supported yet" for every unbuilt construct (`$` expressions,
+  slot selectors, `define component` …), as `:is()` already says (probe gap 2)
+- [ ] a "Not built yet" section in [docs/specs.md](docs/specs.md) listing
+  them, kept current (probe gap 1)
+- [ ] discuss probe gap 11: a warning when rules depend on another target's
+  results at the same order, or only a line in the docs
+- [ ] merge the probe gaps that repeat across runs into single entries, each
+  with how many runs hit it
+- [ ] reshape the probe in `evals/grammar-probe/README.md` so its table moves
+  with the tool: a task E for what's built since it was written (annotation
+  properties, `:annotation(...)`, field filters, references, `--why-not` on a
+  property), with an answer key; retire A (E covers it, D its `remove`);
+  rotate B to B2, new snippets on today's syntax (B stays the one task without
+  `bake`); keep C and D as the comparable thread. Old columns stay with `—`,
+  and a line under the table says which run retired what, and why
 
 ## Work order
 
@@ -104,6 +123,49 @@ Every eval run adds its agent's spec gaps to the list below.
      `::title`) is unsaid
   9. what `!global max` and `!global absolutemax` resolve to
   10. "query page" can't be expressed without a `plural()` (work order 3)
+- [ ] Gaps from `evals/grammar-probe`, 2026-10-30:
+  1. the docs don't mark what isn't built yet (`:is()`, `$` expressions,
+     `define component`, `slots`, `components`, slot selectors); only bake's
+     errors tell
+  2. those errors still differ: `:is()` says "not supported yet", but `$` is
+     "unexpected character" and `page.query ::title` "expected '{', found '::'"
+  3. whether `#delete` alone matches any kind is unsaid
+  4. that a `remove` in a later sheet undoes an `add` at the same order is only
+     implied
+  5. that filters see annotations added earlier in the same phase is only
+     implied
+  6. exported members get `"annotations": []`; no example shows it
+  7. what `.title` without parentheses reads on a plain string is unsaid
+  8. that `[method#update]` reaches an owner by its kind's name isn't stated as
+     a rule
+  9. what a bare name means as a component prop value is unsaid (annotation
+     properties reject it)
+  10. which members get a page, and what makes a query page without a
+      `plural()`, is unsaid
+  11. with everything at `main base`, import order decides between targets;
+      the docs never warn about it
+  12. a misspelled `#name` is silent (known: warn on a `#name` that matches no
+      member)
+- [ ] Every rule is expected to hit (decided 2026-10-30), replacing the
+  planned warning for a `#name` that matches no member (probe gaps 2026-10-29
+  4 and 2026-10-30 12):
+  1. a rule, the selector list with its `{ ... }`, must hit at least one
+     member, else a build error in both modes, at the rule: `':type#x' hits no
+     member`, with `hint: bake --why-miss rules/base.bake:8:3`
+  2. a selector of a list that hits nothing while the rule hits is a warning
+     (so an error in `--mode prod`): `':type#order-lines' hits no member`;
+     it catches a typo the rule's other selectors hide
+  3. a hit with no effect (adding what's there, removing what's gone) still
+     counts; whether it also warns or informs is undecided
+  4. `--why-miss <file:line>`: a new option explaining one rule against every
+     member it could reach, each with its expectation
+  5. `!optional` marks a rule, and its selectors, that may miss, inherited like
+     an order from any level (target, rule, nested rule), so a package's sheet
+     can opt out whole; `optional` becomes a reserved word, as `default` is. No
+     per-selector `!optional`: an order ends at `{`, not at a comma, so a
+     selector meant to miss goes in a rule of its own
+  6. fixtures that miss on purpose (`003-edit-annotation`'s `Product` rule)
+     take `!optional`
 - [ ] `--why-not` doesn't know targets: a member outside an annotation's
   targets that matches the selector reads as "every rule hits"; say the kind
   is no target instead

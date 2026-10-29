@@ -10,10 +10,10 @@ config {
 }
 
 define annotation {
-  entity { target: type }
+  entity { target: type; }
 }
 
 annotations {
-  :type#order { remove: entity }
-  :type !main { add: entity }
+  :type#order { remove: entity; }
+  :type !main { add: entity; }
 }

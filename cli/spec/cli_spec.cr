@@ -29,10 +29,10 @@ describe Bake::CLI do
   end
 
   it "imports a bare path from a --lib folder" do
-    cwd = project_with(%(import "acme/theme";\nannotations {\n  :type { add: entity }\n}\n))
+    cwd = project_with(%(import "acme/theme";\nannotations {\n  :type { add: entity; }\n}\n))
     search = scratch_dir
     Dir.mkdir_p(search / "acme")
-    File.write(search / "acme" / "theme.bake", "define annotation {\n  entity { target: type }\n}\n")
+    File.write(search / "acme" / "theme.bake", "define annotation {\n  entity { target: type; }\n}\n")
     File.write(search / "acme" / "model.schema.json", File.read(CLI_FIXTURES / "model.schema.json"))
     File.write(cwd / "main.bake", %(define metamodel { src: "acme/model.schema.json"; }\n) + File.read(cwd / "main.bake"))
 
@@ -210,7 +210,7 @@ describe Bake::CLI do
   end
 
   it "says so when a run exports nothing" do
-    cwd = project_with("define annotation {\n  entity { target: type }\n}\n")
+    cwd = project_with("define annotation {\n  entity { target: type; }\n}\n")
 
     actual = cli([] of String, cwd)
 

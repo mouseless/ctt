@@ -1,0 +1,4 @@
+annotations {
+  /* the team treats cancelling an order as a state change, not a command */
+  :type#order :method#cancel { remove: command; }
+}

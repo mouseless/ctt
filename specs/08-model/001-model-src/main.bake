@@ -2,9 +2,9 @@ define metamodel { src: "../../model.schema.json"; }
 define model { src: "./domain.json"; }
 
 define annotation {
-  entity { target: type }
+  entity { target: type; }
 }
 
 annotations {
-  :type { add: entity }
+  :type { add: entity; }
 }

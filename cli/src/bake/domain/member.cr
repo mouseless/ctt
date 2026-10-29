@@ -31,6 +31,14 @@ module Bake::Domain
       "#{kind.keyword} #{full_id}"
     end
 
+    # A selector finding this member, owners first: `:type#order :method#cancel`.
+    def selector : String
+      own = ":#{kind.keyword}##{Naming.kebab(name)}"
+      owner.try { |above| return "#{above.selector} #{own}" }
+
+      own
+    end
+
     # The owners' ids and this member's own, joined by '.'.
     def full_id : String
       owner_id = owner.try(&.full_id)

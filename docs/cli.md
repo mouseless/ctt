@@ -41,8 +41,10 @@ bake [<entry.bake>] [--mode dev|prod] [--color auto|always|never]
 - Stderr carries diagnostics, then a summary: `baked 3 sheets into 1 file in
   1.1 ms`, or `; nothing exported (export adds model, pages, locale)`.
 - Diagnostics share one format, `file:line:col: severity: message`, with a "did
-  you mean" hint where a name is close. Warnings come first; `--mode prod`
-  prints them as errors and stops before writing.
+  you mean" hint where a name is close. Some add a second line with a command
+  to run next, as git does: `hint: bake --why-not ':type#order' ui-route.path`.
+  Warnings come first; `--mode prod` prints them as errors and stops before
+  writing.
 
 | Exit | When                                                                 |
 | ---- | -------------------------------------------------------------------- |

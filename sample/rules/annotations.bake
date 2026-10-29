@@ -1,9 +1,9 @@
 define annotation {
-  entity { target: type }
-  aggregate-root { target: type }
-  dangerous { target: method }
-  command { target: method }
-  ui-description { target: property, parameter }
+  entity { target: type; }
+  aggregate-root { target: type; }
+  dangerous { target: method; }
+  command { target: method; }
+  ui-description { target: property, parameter; }
   ui-route {
     target: type;
     path: string;

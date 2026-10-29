@@ -1,9 +1,9 @@
 define metamodel { src: "./schema.json"; }
 
 define annotation {
-  audited { target: table }
+  audited { target: table; }
 }
 
 annotations {
-  :type { add: audited }
+  :type { add: audited; }
 }

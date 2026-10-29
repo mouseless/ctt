@@ -1,5 +1,5 @@
 import "./main";
 
 annotations {
-  :type#order { remove: entity }
+  :type#order { remove: entity; }
 }

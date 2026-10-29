@@ -53,11 +53,12 @@ module Bake::Parsing
       fail(colon, "expected whitespace after ':'") unless current.spaced
     end
 
+    # Every setting and declaration ends with ';', the last one in a block too.
     def end_statement : Nil
       return if accept?(TokenKind::Semicolon)
-      return if current.kind.right_brace?
 
-      fail(current, "expected ';' or '}', found #{describe(current)}")
+      fail(current, "expected ';' before '}'") if current.kind.right_brace?
+      fail(current, "expected ';', found #{describe(current)}")
     end
 
     def until_closed(open : Token, &) : Nil

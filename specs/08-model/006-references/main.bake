@@ -23,7 +23,7 @@ define annotation {
 
 annotations {
   /* a reference follows its x-ref; an owner is named by its kind */
-  :type[base.entity] { add: derived-entity }
-  :parameter[method#update] { add: edited }
-  :method[returns#order] { add: finds-order }
+  :type[base.entity] { add: derived-entity; }
+  :parameter[method#update] { add: edited; }
+  :method[returns#order] { add: finds-order; }
 }

@@ -4,12 +4,12 @@ define metamodel { src: "../../model.schema.json"; }
 define model { src: "./model.json"; }
 
 define annotation {
-  entity { target: type }
+  entity { target: type; }
 }
 
 annotations {
   /* between main and theme */
-  :type !global +5 { remove: entity }
-  :type { add: entity }
-  :type#customer !theme { add: entity }
+  :type !global +5 { remove: entity; }
+  :type { add: entity; }
+  :type#customer !theme { add: entity; }
 }

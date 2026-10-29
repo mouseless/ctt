@@ -8,6 +8,8 @@ module Bake::Domain
     getter roots : Array(Member)
     # Every member, owners before their children.
     getter members : Array(Member)
+    # The file the model came from, for errors about its data.
+    property source = ""
 
     def initialize(@json : Hash(String, JSON::Any), @roots : Array(Member))
       @members = roots.flat_map(&.self_and_descendants)

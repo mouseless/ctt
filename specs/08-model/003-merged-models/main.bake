@@ -29,9 +29,9 @@ define model {
 }
 
 define annotation {
-  tracked { target: entity }
+  tracked { target: entity; }
 }
 
 annotations {
-  :entity#customer { add: tracked }
+  :entity#customer { add: tracked; }
 }

@@ -1,20 +1,20 @@
 annotations {
   /* everything persisted is an entity */
-  :type#customer, :type#order, :type#order-line { add: entity }
+  :type#customer, :type#order, :type#order-line { add: entity; }
 
   /* orders own their lines */
-  :type#order { add: aggregate-root }
+  :type#order { add: aggregate-root; }
 
   /* state changes on entities are commands */
   :type.entity :method#approve,
   :type.entity :method#cancel,
-  :type.entity :method#delete { add: command }
+  :type.entity :method#delete { add: command; }
 
   /* deleting or cancelling an entity can't be undone */
   :type.entity :method#delete,
-  :type.entity :method#cancel { add: dangerous }
+  :type.entity :method#cancel { add: dangerous; }
 
   /* free text gets a description editor */
   :type :property#description,
-  :method :parameter#note { add: ui-description }
+  :method :parameter#note { add: ui-description; }
 }

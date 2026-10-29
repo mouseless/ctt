@@ -32,7 +32,11 @@ module Bake::Baking
       @bundle.targets.each { |target| collect(target, steps, rules) }
       steps.sort_by! { |step| {step.key, step.sequence} }
 
-      Program.new(steps, rules, @layers.warnings)
+      required = @types.each_value.to_h do |type|
+        {type.pascal, type.properties.compact_map { |name, property| name unless property.nullable }}
+      end
+
+      Program.new(steps, rules, @layers.warnings, required)
     end
 
     private def annotation_type(definition : Syntax::AnnotationDefinition) : Domain::AnnotationType
@@ -103,12 +107,6 @@ module Bake::Baking
         configured = @layers.resolve(declared, nested.order)
         steps << step(rule, nested, Action::Set, type, nested.property, value, parent, configured, Layers::CONFIGURE, steps.size)
       end
-
-      return unless action.add?
-
-      set = declaration.block.map(&.property).to_set
-      missing = type.properties.find { |name, property| !property.nullable && !set.includes?(name) }
-      missing.try { |name, _| fail(declaration.value.position, "'#{type.name}' needs '#{name}'") }
     end
 
     # A target is a kind filter `add` brings along; a rule asking for another

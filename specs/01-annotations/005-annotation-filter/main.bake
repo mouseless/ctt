@@ -13,8 +13,8 @@ define annotation {
 
 annotations {
   /* the orders route is the main one */
-  :type:annotation(ui-route[path="orders"]) { add: main-route }
+  :type:annotation(ui-route[path="orders"]) { add: main-route; }
 
   /* hidden routes stay out of menus */
-  :type:annotation(ui-route[hidden]) { add: menu-less }
+  :type:annotation(ui-route[hidden]) { add: menu-less; }
 }

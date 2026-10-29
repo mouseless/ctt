@@ -33,7 +33,7 @@ module Bake::Loading
       return Domain::Model.empty unless merged
 
       begin
-        Domain::Model.from_json(merged, metamodel)
+        Domain::Model.from_json(merged, metamodel).tap(&.source=(first.to_s))
       rescue error : ArgumentError
         raise Diagnostics::ModelError.new(first.to_s, error.message.to_s)
       end

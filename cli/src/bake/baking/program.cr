@@ -18,8 +18,11 @@ module Bake::Baking
     getter steps : Array(Step)
     getter rules : Array(TracedRule)
     getter warnings : Array(Diagnostics::Diagnostic)
+    # Each annotation's non-nullable properties, which must be set by the end.
+    getter required : Hash(String, Array(String))
 
-    def initialize(@steps : Array(Step), @rules : Array(TracedRule), @warnings : Array(Diagnostics::Diagnostic))
+    def initialize(@steps : Array(Step), @rules : Array(TracedRule), @warnings : Array(Diagnostics::Diagnostic),
+                   @required : Hash(String, Array(String)) = {} of String => Array(String))
     end
 
     # Each step sees what earlier ones did. The trace is recorded only when
@@ -29,26 +32,49 @@ module Bake::Baking
       model.members.each { |member| trace.start(member) }
       index = MemberIndex.new(model.members)
       placed = {} of Int32 => Array({Domain::Member, JSON::Any})
+      origins = {} of UInt64 => Position
       steps.each do |step|
         if parent = step.parent
           placed[parent]?.try(&.each { |member, entry| set(step, member, entry, trace) })
         elsif step.action.set?
           index.annotated_with(step.name_id).each { |member| set(step, member, nil, trace) if step.rule.matches?(member) }
         else
-          index.candidates(step.rule).each { |member| build(step, member, trace, index, placed) if step.rule.matches?(member) }
+          index.candidates(step.rule).each { |member| build(step, member, trace, index, placed, origins) if step.rule.matches?(member) }
         end
       end
+
+      check_required(model, origins)
 
       Result.new(model, trace)
     end
 
-    private def build(step : Step, member : Domain::Member, trace : Trace, index : MemberIndex, placed : Hash(Int32, Array({Domain::Member, JSON::Any}))) : Nil
+    # Every annotation has its non-nullable properties by the end; a missing
+    # one fails where the annotation came from, the rule or the model.
+    private def check_required(model : Domain::Model, origins : Hash(UInt64, Position)) : Nil
+      model.members.each do |member|
+        member.annotations.each do |entry|
+          name = entry[Domain::Member::NAME].as_s
+          missing = (required[name]? || next).find { |property| !entry.as_h.has_key?(property) } || next
+          kebab = Domain::Naming.kebab(name)
+          problem = "#{member.label}'s #{kebab} has no #{missing}, which isn't nullable"
+          hint = "bake --why-not '#{member.selector}' #{kebab}.#{missing}"
+          origin = origins[entry.as_h.object_id]?
+
+          raise Diagnostics::SheetError.new(origin, problem, hint) if origin
+          raise Diagnostics::ModelError.new(model.source, problem, hint)
+        end
+      end
+    end
+
+    private def build(step : Step, member : Domain::Member, trace : Trace, index : MemberIndex,
+                      placed : Hash(Int32, Array({Domain::Member, JSON::Any})), origins : Hash(UInt64, Position)) : Nil
       if step.action.add?
         return unless step.targets.empty? || step.targets.includes?(member.kind_id)
 
         entry = member.add(step.name, step.multiple)
         index.annotated(member, step.name_id)
         (placed[step.sequence] ||= [] of {Domain::Member, JSON::Any}) << {member, entry}
+        origins[entry.as_h.object_id] = step.rule.position
       else
         member.remove(step.name)
         index.unannotated(member, step.name_id)
