@@ -17,7 +17,8 @@ Every eval run adds its agent's spec gaps to the list below.
 **First:** confirm CI's coverage on the next push to `main`. Specs now run
 under kcov (fixed: no `bin/` in a fresh checkout; the group-write spec
 depended on the runner's umask; kcov's report is found, not assumed at
-`kcov-merged/`). Never run yet: the badge parsing.
+`kcov-merged/`; `CodeCoverageSummary` couldn't parse it, so the line rate is
+read from it directly). Never run yet: the summary and the minimum check.
 
 **Pick up here:** work order step 1, the checkpoint.
 

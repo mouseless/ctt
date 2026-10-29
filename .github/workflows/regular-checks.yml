@@ -103,37 +103,43 @@ jobs:
             exit 1
           }
           cp "${report#* }" .coverage/cobertura.xml
-      - name: Code Coverage Summary Report
-        uses: irongut/CodeCoverageSummary@v1.3.0
-        with:
-          filename: cli/.coverage/cobertura.xml
-          badge: true
-          format: 'markdown'
-          output: 'both'
+      - name: Coverage Summary
+        # The report's root element carries the line rate; read it directly
+        # rather than through a summary action that doesn't parse kcov's report.
+        run: |
+          head -c 400 .coverage/cobertura.xml; echo
+          attribute() { grep -o -m1 "$1=\"[0-9.]*\"" .coverage/cobertura.xml | head -1 | cut -d'"' -f2; }
+          rate=$(attribute line-rate)
+          test -n "$rate" || { echo "the report has no line-rate"; exit 1; }
+          percent=$(awk -v rate="$rate" 'BEGIN { printf "%.1f", rate * 100 }')
+          echo "$percent" > .coverage/percent
+          printf '## Coverage\n\n%s%% of lines (%s of %s), minimum %s%%\n' \
+            "$percent" "$(attribute lines-covered)" "$(attribute lines-valid)" "$MIN_COVERAGE" > .coverage/summary.md
+          cat .coverage/summary.md
       - name: Upload Reports
         uses: actions/upload-artifact@v7
         with:
           name: coverage-reports
-          path: code-coverage-results.md
+          path: |
+            cli/.coverage/summary.md
+            cli/.coverage/percent
+            cli/.coverage/cobertura.xml
 
   coverage:
     name: Coverage
     needs: test
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
       - name: Download Reports
         uses: actions/download-artifact@v8
         with:
           name: coverage-reports
       - name: Write to Job Summary
+        run: cat summary.md >> $GITHUB_STEP_SUMMARY
+      - name: Check Minimum Coverage
         run: |
-          cat code-coverage-results.md >> $GITHUB_STEP_SUMMARY
-      - name: Checking Test Coverage Under Minimum Coverage
-        run: |
-          coverage=$(cat code-coverage-results.md | sed -n '/Code%20Coverage-/p' | sed '/[ a-zA-Z\/()=\.\?%\!]/ s///g' | sed 's/.\{3\}$//' | sed 's/^......//')
-          if test $(($coverage < ${{ env.MIN_COVERAGE }})) = 1
-            then
-              echo ! Coverage is below ${{ env.MIN_COVERAGE }}% ! >> $GITHUB_STEP_SUMMARY
-              exit 1
+          percent=$(cat percent)
+          if awk -v percent="$percent" -v min="$MIN_COVERAGE" 'BEGIN { exit !(percent < min) }'; then
+            echo "! Coverage ${percent}% is below ${MIN_COVERAGE}% !" >> $GITHUB_STEP_SUMMARY
+            exit 1
           fi
