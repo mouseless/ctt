@@ -1,0 +1,14 @@
+{
+  "types": [
+    {
+      "name": "Order",
+      "annotations": [
+        { "name": "Tag", "label": "sales" },
+        { "name": "Tag", "label": "billing" },
+        { "name": "Owner", "team": "finance" }
+      ],
+      "properties": [],
+      "methods": []
+    }
+  ]
+}

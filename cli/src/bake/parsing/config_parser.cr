@@ -51,35 +51,26 @@ module Bake::Parsing
       Syntax::Setting.new(name.text, name.position, [] of Syntax::SettingValue, [] of Syntax::Setting, optional)
     end
 
-    # A value is a string or words (`theme base`), with alternatives after
-    # '|' and a trailing '?' for optional.
+    # A value is a string or words (`theme base`, one value in two parts),
+    # with a trailing '?' for optional; commas separate a list's values.
     private def parse_value : Syntax::SettingValue
       return text_value if cursor.current.kind.text?
 
-      first = cursor.current
-      terms = [parse_term]
-      while cursor.accept?(TokenKind::Pipe)
-        terms << parse_term
-      end
-
-      optional = cursor.accept?(TokenKind::Question)
-
-      Syntax::SettingValue.new(terms.join(" | "), first.position, terms, optional)
-    end
-
-    private def parse_term : String
-      words = [cursor.expect_name.text]
+      first = cursor.expect_name
+      words = [first.text]
       while cursor.current.kind.name?
         words << cursor.advance.text
       end
 
-      words.join(' ')
+      optional = cursor.accept?(TokenKind::Question)
+
+      Syntax::SettingValue.new(words.join(' '), first.position, optional)
     end
 
     private def text_value : Syntax::SettingValue
       token = cursor.advance
 
-      Syntax::SettingValue.new(token.text, token.position, [token.text])
+      Syntax::SettingValue.new(token.text, token.position)
     end
 
     private def cursor : TokenCursor

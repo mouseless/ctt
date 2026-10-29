@@ -14,6 +14,8 @@ module Bake::Domain
     getter annotation_ids : Array(Int32)
     # The member's place in the model, so candidates keep the model's order.
     property index = 0
+    # Members this one's `x-ref` fields name, by field.
+    getter references = {} of String => Member
 
     def initialize(@kind : Kind, @json : Hash(String, JSON::Any), @owner : Member? = nil)
       @name_id = Names.id(name)
@@ -39,10 +41,15 @@ module Bake::Domain
       annotations.map { |entry| entry[NAME].as_s }
     end
 
-    def add(name : String) : Nil
-      remove(name)
-      annotations << JSON::Any.new({NAME => JSON::Any.new(name)})
+    # Replaces an annotation of the same name, unless it is multiple; returns
+    # the one added.
+    def add(name : String, multiple : Bool = false) : JSON::Any
+      remove(name) unless multiple
+      entry = JSON::Any.new({NAME => JSON::Any.new(name)})
+      annotations << entry
       annotation_ids << Names.id(name)
+
+      entry
     end
 
     def remove(name : String) : Nil
@@ -50,11 +57,41 @@ module Bake::Domain
       annotation_ids.delete(Names.id(name))
     end
 
+    # Sets a property on every annotation with that name; false when the
+    # member has none.
+    def set(name : String, property : String, value : JSON::Any) : Bool
+      entries = annotations.select { |existing| existing[NAME].as_s == name }
+      entries.each { |entry| entry.as_h[property] = value }
+
+      !entries.empty?
+    end
+
+    # Sets a property on this very annotation, if the member still has it.
+    def set(entry : JSON::Any, property : String, value : JSON::Any) : Bool
+      return false unless annotations.any?(&.as_h.same?(entry.as_h))
+
+      entry.as_h[property] = value
+      true
+    end
+
+    # What `[field ...]` filters: the member a reference names, or the
+    # nearest owner of that kind.
+    def related(field : String) : Member?
+      references[field]?.try { |target| return target }
+
+      owner = self.owner
+      while current = owner
+        return current if current.kind.keyword == field
+
+        owner = current.owner
+      end
+    end
+
     def self_and_descendants : Array(Member)
       [self] + children.flat_map(&.self_and_descendants)
     end
 
-    private def annotations : Array(JSON::Any)
+    def annotations : Array(JSON::Any)
       json[ANNOTATIONS].as_a
     end
   end

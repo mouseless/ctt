@@ -9,6 +9,7 @@ module Bake::Domain
     PROPERTIES  = "properties"
     ITEMS       = "items"
     DEFAULT     = "default"
+    X_REF       = "x-ref"
     FIELD       = "annotations"
     ROOT        = "(root)"
 
@@ -40,15 +41,22 @@ module Bake::Domain
 
     private def self.kind(name : String, schema : JSON::Any, names : Set(String)) : Kind
       children = [] of {String, String}
+      references = {} of String => String
       defaults = {} of String => JSON::Any
       properties(schema).each do |field, property|
         property[DEFAULT]?.try { |value| defaults[field] = value }
+        property[X_REF]?.try(&.as_s?).try do |target|
+          raise ArgumentError.new("x-ref '#{target}' names no kind") unless names.includes?(target)
+
+          references[field] = target
+        end
+
         target = property[ITEMS]?.try { |items| reference(items) }
         children << {field, target} if target && names.includes?(target)
         reference(property)
       end
 
-      Kind.new(name, children, defaults)
+      Kind.new(name, children, references, defaults)
     end
 
     private def self.properties(schema : JSON::Any) : Hash(String, JSON::Any)

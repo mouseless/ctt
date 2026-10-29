@@ -1,0 +1,14 @@
+$ bake --why ':type'
+why -> type Customer
+  ui-route
+             from the model
+  ui-route.path
+             "customer" from the model
+why -> type Order
+  ui-route
+             from the model
+  ui-route.path
+    M~B+0000 "orders" ui-route:type#order -> "routes are plural" -> main.bake:13:3
+  ~~         "order" from the model~~
+why -> type Product
+  (no rules hit)

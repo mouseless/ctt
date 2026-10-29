@@ -16,6 +16,11 @@ module Bake::Baking
       (@by_annotation[id] ||= Set(Domain::Member).new) << member
     end
 
+    # The members with the annotation, in model order.
+    def annotated_with(id : Int32) : Array(Domain::Member)
+      (@by_annotation[id]?.try(&.to_a) || [] of Domain::Member).sort_by!(&.index)
+    end
+
     def unannotated(member : Domain::Member, id : Int32) : Nil
       @by_annotation[id]?.try(&.delete(member))
     end

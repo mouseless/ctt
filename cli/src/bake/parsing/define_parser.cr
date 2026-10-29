@@ -57,8 +57,7 @@ module Bake::Parsing
       settings.map do |entry|
         cursor.fail_at(entry.position, "expected an annotation, as in '#{entry.name} { ... }'") unless entry.values.empty?
 
-        properties = entry.settings.to_h { |property| {property.name, property.values.flat_map(&.terms)} }
-        Syntax::AnnotationDefinition.new(entry.name, entry.position, properties)
+        Syntax::AnnotationDefinition.new(entry.name, entry.position, entry.settings)
       end
     end
 

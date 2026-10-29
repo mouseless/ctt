@@ -2,7 +2,7 @@ define annotation {
   entity { target: type }
   command { target: method }
   dangerous { target: method }
-  ui-description { target: property | parameter }
+  ui-description { target: property, parameter }
 }
 
 annotations {

@@ -1,5 +1,5 @@
 module Bake::Syntax
-  record Compound, element : String?, filters : Array(Filters::Filter) do
+  record Compound, element : String?, filters : Array(Filters::Filter), position : Position do
     def matches?(member : Domain::Member) : Bool
       filters.all?(&.matches?(member))
     end

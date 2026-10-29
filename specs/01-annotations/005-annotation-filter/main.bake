@@ -1,0 +1,20 @@
+define metamodel { src: "../../model.schema.json"; }
+define model { src: "./model.json"; }
+
+define annotation {
+  ui-route {
+    target: type;
+    path: string;
+    hidden: boolean?;
+  }
+  main-route { target: type; }
+  menu-less { target: type; }
+}
+
+annotations {
+  /* the orders route is the main one */
+  :type:annotation(ui-route[path="orders"]) { add: main-route }
+
+  /* hidden routes stay out of menus */
+  :type:annotation(ui-route[hidden]) { add: menu-less }
+}

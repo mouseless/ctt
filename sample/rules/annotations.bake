@@ -3,5 +3,5 @@ define annotation {
   aggregate-root { target: type }
   dangerous { target: method }
   command { target: method }
-  ui-description { target: property | parameter }
+  ui-description { target: property, parameter }
 }

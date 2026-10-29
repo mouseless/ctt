@@ -83,6 +83,10 @@ rather than another language's conventions.
 - Constants that belong together share a prefix naming their group
   (`MODE_DEV`, `MODE_PROD`; `EXIT_SUCCESS`), and a blank line sets each group
   apart.
+- Keywords can't name a local variable or a parameter: `annotation`, `lib`,
+  `in`, `out` and `select` among them (checked with the compiler), though a
+  method called on a receiver may use one (`Array#select`). Pick another word
+  (`entry`, `dir`, `marker`).
 - A class or struct with no body goes on one line,
   `class ConfigError < Error; end`. Methods have no one-line form: the
   formatter expands `def x; …; end`, and Crystal has no `def x = …`.

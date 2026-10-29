@@ -1,0 +1,17 @@
+define metamodel { src: "../../model.schema.json"; }
+define model { src: "./model.json"; }
+
+define annotation {
+  ui-description { target: property; }
+  query { target: method; }
+  money { target: property; }
+  root { target: type; }
+}
+
+annotations {
+  /* long texts get a description editor */
+  :property[name$=description] { add: ui-description }
+  :method[name^="Get"] { add: query }
+  :property[name*=total] { add: money }
+  :type[name=order] { add: root }
+}

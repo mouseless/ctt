@@ -1,0 +1,11 @@
+{
+  "types": [
+    { "name": "Order", "annotations": [{ "name": "UiRoute", "path": "orders" }], "properties": [], "methods": [] },
+    {
+      "name": "Customer",
+      "annotations": [],
+      "properties": [{ "name": "Order", "annotations": [] }],
+      "methods": []
+    }
+  ]
+}

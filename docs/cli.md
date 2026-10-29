@@ -83,8 +83,13 @@ why not -> method Order.Approve
   its own line; styled output grays the paths a line isn't about, in `--why`
   the ones that didn't match.
 - An expectation reads `expected <kind|name|annotations|an owner> … but …`,
-  with values in sheet syntax (`:method`, `#approve`, `.entity`), so they can be
-  copied into a selector.
+  with values in sheet syntax (`:method`, `#approve`, `.entity`,
+  `[path="orders"]`), so they can be copied into a selector.
+- An annotation's property is its own value, `ui-route.path`, and its lines
+  show the value where `+++` would be: `M~B+0000 "orders" :type#order -> …`.
+  A value from the model reads `"order" from the model`.
+- A multiple annotation keeps every add: each line since its last removal
+  stands, and only older ones are struck.
 - Members with nothing to show say `(no rules hit)`, `(every rule hits)`,
   `(every rule adding <name> hits)` or `(no rule adds <name>)`.
 

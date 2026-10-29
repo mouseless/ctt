@@ -67,6 +67,7 @@ module Bake::Parsing
       return token(TokenKind::EndOfFile, "", start) unless char
       return token(TokenKind::Name, read_name, start) if char.ascii_lowercase?
       return token(TokenKind::Text, read_text(start), start) if char == QUOTE
+      return token(TokenKind::Number, read_number, start) if char.ascii_number? || (char == DASH && peek(1).try(&.ascii_number?))
       return token(TokenKind::Order, read_order, start) if char == ORDER_MARK
       return token(TokenKind::Json, read_json(start), start) if json_start?
 
@@ -104,6 +105,30 @@ module Bake::Parsing
           io << char
           advance
         end
+      end
+    end
+
+    # `12`, `-3`, `1.5`.
+    private def read_number : String
+      String.build do |io|
+        if peek == DASH
+          io << DASH
+          advance
+        end
+
+        read_digits(io)
+        if peek == '.' && peek(1).try(&.ascii_number?)
+          io << '.'
+          advance
+          read_digits(io)
+        end
+      end
+    end
+
+    private def read_digits(io : IO) : Nil
+      while (char = peek) && char.ascii_number?
+        io << char
+        advance
       end
     end
 

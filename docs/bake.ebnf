@@ -35,7 +35,9 @@ settings        ::= ( NAME "{" settings "}" | setting ";" )* setting?
 setting         ::= NAME ":" WS setting-value ( "," setting-value )*
                   | setting-term "?"?
                   | "@" NAME "?"?
-setting-value   ::= setting-term ( "|" setting-term )* "?"?
+/* Commas separate a list's values; spaces join the parts of one value
+   (`theme base`). */
+setting-value   ::= setting-term "?"?
 setting-term    ::= STRING | NUMBER | word+
 word            ::= NAME ( "(" NAME ")" )?
 

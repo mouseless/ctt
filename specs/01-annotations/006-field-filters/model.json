@@ -1,0 +1,10 @@
+{
+  "types": [
+    {
+      "name": "Order",
+      "properties": [{ "name": "Description" }, { "name": "Total" }, { "name": "SubTotal" }],
+      "methods": [{ "name": "GetLines" }, { "name": "Approve" }]
+    },
+    { "name": "Customer", "properties": [{ "name": "ShortDescription" }] }
+  ]
+}

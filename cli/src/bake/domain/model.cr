@@ -12,6 +12,22 @@ module Bake::Domain
     def initialize(@json : Hash(String, JSON::Any), @roots : Array(Member))
       @members = roots.flat_map(&.self_and_descendants)
       @members.each_with_index { |member, index| member.index = index }
+      resolve_references
+    end
+
+    # A reference names a full id; one naming two members (overloads) is an
+    # error, one naming nothing stays unresolved.
+    private def resolve_references : Nil
+      by_id = members.group_by(&.full_id)
+      members.each do |member|
+        member.kind.references.each_key do |field|
+          id = member.json[field]?.try(&.as_s?) || next
+          found = by_id[id]? || next
+          raise ArgumentError.new("'#{id}' names #{found.size} members") if found.size > 1
+
+          member.references[field] = found.first
+        end
+      end
     end
 
     def self.empty : Model

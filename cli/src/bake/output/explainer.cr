@@ -13,6 +13,7 @@ module Bake::Output
     end
 
     # Each value's history, winner first, overridden ones struck below it.
+    # Every add of a multiple annotation stands, until a removal.
     def why(selector : Syntax::Selector) : String
       lines = [] of String
       matching(selector).each do |member|
@@ -21,8 +22,9 @@ module Bake::Output
         lines << INDENT + @paint.gray(NO_HITS) if history.empty?
         history.each do |subject, entries|
           lines << INDENT + @paint.style(subject, :magenta)
+          standing = standing(entries)
           entries.reverse.each_with_index do |entry, index|
-            lines << (index.zero? ? INDENT * 2 + winner(entry) : overridden(entry))
+            lines << (index < standing ? INDENT * 2 + winner(entry) : overridden(entry))
           end
         end
       end
@@ -53,7 +55,7 @@ module Bake::Output
 
     private def every_miss(member : Domain::Member) : Array(String)
       lines = [] of String
-      placed = @trace.rules.flat_map { |traced| traced.rule.declarations.map { |declaration| Domain::Naming.kebab(Domain::Naming.pascal(declaration.value)) } }.uniq
+      placed = @trace.rules.flat_map { |traced| traced.rule.declarations.map { |declaration| Domain::Naming.kebab(Domain::Naming.pascal(declaration.value.text)) } }.uniq
       placed.each do |name|
         misses = @trace.rules.select { |traced| places?(traced.rule, name) }.flat_map { |traced| misses(traced, member) }
         next if misses.empty?
@@ -77,7 +79,7 @@ module Bake::Output
       rule.declarations.any? do |declaration|
         next false if only_adds && declaration.property != Baking::Compiler::ADD
 
-        Domain::Naming.pascal(declaration.value) == Domain::Naming.pascal(name)
+        Domain::Naming.pascal(declaration.value.text) == Domain::Naming.pascal(name)
       end
     end
 
@@ -117,9 +119,9 @@ module Bake::Output
 
     private def winner(entry : Baking::TraceEntry) : String
       rule = entry.rule
-      return NO_ORDER + GAP + @paint.gray(entry.verb) unless rule
+      return NO_ORDER + GAP + from_model(entry) unless rule
 
-      symbol, color = VERBS[entry.verb]? || {entry.verb, Colorize::ColorANSI::Default}
+      symbol, color = VERBS[entry.verb]? || {entry.value || entry.verb, Colorize::ColorANSI::Green}
       parts = [@paint.gray(entry.order.to_s), @paint.style(symbol, color), paths(rule, entry.paths)]
       rule.reason.try { |reason| parts << @paint.arrow << @paint.aside(reason) }
       parts << @paint.arrow << @paint.link(@paint.gray(rule.position.to_s), rule.position)
@@ -127,11 +129,29 @@ module Bake::Output
       parts.join(GAP)
     end
 
+    # How many of the newest entries still stand: one, or for a multiple
+    # annotation every one since its last removal, that removal included.
+    private def standing(entries : Array(Baking::TraceEntry)) : Int32
+      return 1 unless entries.any?(&.multiple)
+
+      newest_first = entries.reverse
+      removal = newest_first.index { |entry| entry.verb == VERBS.keys.last }
+      removal ? removal + 1 : newest_first.size
+    end
+
+    # "from the model", after the value when it is a property's.
+    private def from_model(entry : Baking::TraceEntry) : String
+      verb = @paint.gray(entry.verb)
+      entry.value.try { |value| return "#{@paint.style(value, :green)}#{GAP}#{verb}" }
+
+      verb
+    end
+
     private def overridden(entry : Baking::TraceEntry) : String
       rule = entry.rule
-      return @paint.struck(INDENT * 2, [{NO_ORDER + GAP + entry.verb, nil}]) unless rule
+      return @paint.struck(INDENT * 2, [{NO_ORDER + GAP + [entry.value, entry.verb].compact.join(GAP), nil}]) unless rule
 
-      symbol = VERBS[entry.verb]?.try(&.[0]) || entry.verb
+      symbol = VERBS[entry.verb]?.try(&.[0]) || entry.value || entry.verb
       arrow = GAP + @paint.arrow + GAP
       reason = rule.reason.try { |text| arrow + (@paint.enabled? ? text : %("#{text}")) }
 

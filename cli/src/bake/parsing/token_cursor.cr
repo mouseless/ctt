@@ -71,7 +71,7 @@ module Bake::Parsing
       String.build do |io|
         @tokens[start...@index].each_with_index do |token, offset|
           io << ' ' if offset > 0 && token.spaced
-          io << token.text
+          token.kind.text? ? token.text.inspect(io) : io << token.text
         end
       end
     end

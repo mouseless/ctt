@@ -1,0 +1,13 @@
+$ bake --why ':type#order'
+why -> type Order
+  tag
+    M±B+0000 +++ :type#order -> main.bake:19:3
+    M±B+0000 +++ :type#order -> "a multiple annotation appends" -> main.bake:18:3
+  owner
+    M±B+0000 +++ :type#order -> main.bake:23:3
+  ~~M±B+0000 +++ :type#order -> "a single one replaces" -> main.bake:22:3~~
+  tag.label
+    M~B+0000 "billing" :type#order -> main.bake:19:3
+    M~B+0000 "sales" :type#order -> "a multiple annotation appends" -> main.bake:18:3
+  owner.team
+    M~B+0000 "finance" :type#order -> main.bake:23:3

@@ -1,0 +1,10 @@
+$ bake --why-not ':type' main-route
+[red bold]why not[/] → [yellow bold]type Customer[/]
+  [magenta]main-route[/]
+    [gray]M±B+0000[/] :type:annotation(ui-route[[path="orders"]]) → [cyan italic]expected [/][cyan italic bold][[path="orders"]][/][cyan italic] on [/][cyan italic bold].ui-route[/][cyan italic] but path is [/][cyan italic bold]"customers"[/] → [gray link]main.bake:16:3[/]
+[red bold]why not[/] → [yellow bold]type Order[/]
+  [magenta]main-route[/]
+    [gray](every rule adding main-route hits)[/]
+[red bold]why not[/] → [yellow bold]type Product[/]
+  [magenta]main-route[/]
+    [gray]M±B+0000[/] :type:annotation(ui-route[[path="orders"]]) → [cyan italic]expected annotations to include [/][cyan italic bold].ui-route[/][cyan italic] but it has none[/] → [gray link]main.bake:16:3[/]

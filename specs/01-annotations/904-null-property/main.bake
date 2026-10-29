@@ -1,0 +1,13 @@
+define metamodel { src: "../../model.schema.json"; }
+
+define annotation {
+  ui-route {
+    target: type;
+    path: string;
+    rank: number?;
+  }
+}
+
+annotations {
+  :type { add: ui-route { path: null; } }
+}

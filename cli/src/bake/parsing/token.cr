@@ -2,6 +2,7 @@ module Bake::Parsing
   enum TokenKind
     Name
     Text
+    Number
     LeftBrace
     RightBrace
     LeftParen
@@ -17,8 +18,11 @@ module Bake::Parsing
     Greater
     Star
     Ampersand
-    Pipe
     Question
+    Equal
+    PrefixEqual
+    SuffixEqual
+    SubstringEqual
     Order
     Json
     EndOfFile

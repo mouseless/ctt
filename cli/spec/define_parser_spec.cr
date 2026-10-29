@@ -9,12 +9,12 @@ def layer_entries(source : String) : Array(Bake::Syntax::LayerEntry)
 end
 
 describe Bake::Parsing::DefineParser do
-  it "reads an annotation's properties, with alternatives and optional types" do
-    source = "define annotation {\n  ui-route { target: type | method; path: string?; }\n}\n"
+  it "reads an annotation's properties, with a list and an optional type" do
+    source = "define annotation {\n  ui-route { target: type, method; path: string?; }\n}\n"
 
-    actual = definitions(source).first.properties
+    actual = definitions(source).first.settings.map { |setting| {setting.name, setting.values.map(&.text), setting.values.first.optional} }
 
-    actual.should eq({"target" => ["type", "method"], "path" => ["string"]})
+    actual.should eq([{"target", ["type", "method"], false}, {"path", ["string"], true}])
   end
 
   it "reads a bare layer entry, placed last" do

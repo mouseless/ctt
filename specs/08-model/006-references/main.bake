@@ -1,0 +1,29 @@
+define metamodel { src: "./schema.json"; }
+define model {
+  "types": [
+    {
+      "name": "Order",
+      "annotations": [{ "name": "Entity" }],
+      "methods": [
+        { "name": "Update", "parameters": [{ "name": "note" }] },
+        { "name": "Cancel", "parameters": [{ "name": "note" }] }
+      ]
+    },
+    { "name": "SpecialOrder", "base": "Order" },
+    { "name": "Draft", "base": "Missing", "methods": [{ "name": "Find", "returns": "Order" }] }
+  ]
+}
+
+define annotation {
+  entity { target: type; }
+  derived-entity { target: type; }
+  edited { target: parameter; }
+  finds-order { target: method; }
+}
+
+annotations {
+  /* a reference follows its x-ref; an owner is named by its kind */
+  :type[base.entity] { add: derived-entity }
+  :parameter[method#update] { add: edited }
+  :method[returns#order] { add: finds-order }
+}

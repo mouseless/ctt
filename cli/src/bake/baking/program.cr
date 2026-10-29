@@ -1,7 +1,17 @@
 module Bake::Baking
-  # One declaration of one rule, placed by its order; `name` is what it adds
-  # or removes, as written into the model.
-  record Step, rule : Syntax::Rule, declaration : Syntax::Declaration, name : String, name_id : Int32, value : Int64, order : String, sequence : Int32
+  enum Action
+    Add
+    Remove
+    Set
+  end
+
+  # One declaration of one rule, placed by its order: `name` is the
+  # annotation as written into the model, `multiple` whether adding it
+  # appends, `targets` the kinds it may sit on (any when empty), `parent` the
+  # add a block's set belongs to, `key` what steps sort by.
+  record Step, rule : Syntax::Rule, declaration : Syntax::Declaration, action : Action, name : String, name_id : Int32,
+    multiple : Bool, targets : Array(Int32), property : String?, value : JSON::Any?, parent : Int32?, key : Int64, order : String,
+    sequence : Int32
 
   # The sheets, checked and sorted: run on a model, it needs nothing else.
   class Program
@@ -18,18 +28,27 @@ module Bake::Baking
       trace = Trace.new(rules, traced)
       model.members.each { |member| trace.start(member) }
       index = MemberIndex.new(model.members)
+      placed = {} of Int32 => Array({Domain::Member, JSON::Any})
       steps.each do |step|
-        index.candidates(step.rule).each { |member| apply(step, member, trace, index) if step.rule.matches?(member) }
+        if parent = step.parent
+          placed[parent]?.try(&.each { |member, entry| set(step, member, entry, trace) })
+        elsif step.action.set?
+          index.annotated_with(step.name_id).each { |member| set(step, member, nil, trace) if step.rule.matches?(member) }
+        else
+          index.candidates(step.rule).each { |member| build(step, member, trace, index, placed) if step.rule.matches?(member) }
+        end
       end
 
       Result.new(model, trace)
     end
 
-    private def apply(step : Step, member : Domain::Member, trace : Trace, index : MemberIndex) : Nil
-      declaration = step.declaration
-      if declaration.property == Compiler::ADD
-        member.add(step.name)
+    private def build(step : Step, member : Domain::Member, trace : Trace, index : MemberIndex, placed : Hash(Int32, Array({Domain::Member, JSON::Any}))) : Nil
+      if step.action.add?
+        return unless step.targets.empty? || step.targets.includes?(member.kind_id)
+
+        entry = member.add(step.name, step.multiple)
         index.annotated(member, step.name_id)
+        (placed[step.sequence] ||= [] of {Domain::Member, JSON::Any}) << {member, entry}
       else
         member.remove(step.name)
         index.unannotated(member, step.name_id)
@@ -37,8 +56,24 @@ module Bake::Baking
 
       return unless trace.recording?
 
-      paths = step.rule.selectors.each_index.select { |at| step.rule.selectors[at].matches?(member) }.to_a
-      trace.log(member, TraceEntry.new(Compiler::VERBS[declaration.property], declaration.value, step.rule, step.order, paths))
+      verb = Compiler::VERBS[step.declaration.property]
+      trace.log(member, TraceEntry.new(verb, step.declaration.value.text, step.rule, step.order, paths(step, member), nil, step.multiple))
+    end
+
+    # A property set on an annotation: the very one an `add` block's add
+    # placed, or every one the rule's element names.
+    private def set(step : Step, member : Domain::Member, entry : JSON::Any?, trace : Trace) : Nil
+      property = step.property.not_nil!
+      value = step.value.not_nil!
+      return unless entry ? member.set(entry, property, value) : member.set(step.name, property, value)
+      return unless trace.recording?
+
+      subject = "#{Domain::Naming.kebab(step.name)}.#{property}"
+      trace.log(member, TraceEntry.new(Trace::SET, subject, step.rule, step.order, paths(step, member), step.declaration.value.to_s, step.multiple))
+    end
+
+    private def paths(step : Step, member : Domain::Member) : Array(Int32)
+      step.rule.selectors.each_index.select { |at| step.rule.selectors[at].matches?(member) }.to_a
     end
   end
 end

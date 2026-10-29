@@ -1,10 +1,11 @@
 # Symbols
 
 The tokenizer's symbols, declared once in `Bake::Symbols` and matched longest
-first (`::` is never two `:`). Names, strings and comments are read separately,
-and so is an order: `!` up to `{`, `}`, `;`, the next `!` or the line's end is
-one `Order` token, split by `OrderParser`. Anything else is an
-`unexpected character`. Meaning: [specs.md](specs.md);
+first (`::` is never two `:`, `*=` never `*` and `=`). Names, strings, numbers
+and comments are read separately, and so are two longer tokens: an order (`!`
+up to `{`, `}`, `;`, the next `!` or the line's end, split by `OrderParser`)
+and inline JSON (a `{` whose first token is a string, up to its matching `}`).
+Anything else is an `unexpected character`. Meaning: [specs.md](specs.md);
 placement: [bake.ebnf](bake.ebnf).
 
 | Symbol  | Token kind                    | Used for                                                                                   |
@@ -15,14 +16,17 @@ placement: [bake.ebnf](bake.ebnf).
 | `(` `)` | `LeftParen`, `RightParen`     | arguments, slot positions                                                                  |
 | `[` `]` | `LeftBracket`, `RightBracket` | property filters                                                                           |
 | `;`     | `Semicolon`                   | ends a declaration                                                                         |
-| `,`     | `Comma`                       | selector lists, arguments                                                                  |
+| `,`     | `Comma`                       | lists: selectors, setting values, arguments                                                |
 | `.`     | `Dot`                         | an annotation filter                                                                       |
 | `#`     | `Hash`                        | a name filter                                                                              |
 | `>`     | `Greater`                     | the direct-child combinator                                                                |
 | `*`     | `Star`                        | any element                                                                                |
 | `&`     | `Ampersand`                   | the parent selector in nested rules                                                        |
-| `\|`    | `Pipe`                        | alternatives in a definition: `target: property \| parameter`                              |
+| `=`     | `Equal`                       | a field filter's value: `[name=order]`                                                     |
+| `^=`    | `PrefixEqual`                 | a field that starts with: `[name^="Get"]`                                                  |
+| `$=`    | `SuffixEqual`                 | a field that ends with: `[name$=description]`                                              |
+| `*=`    | `SubstringEqual`              | a field that contains: `[name*=total]`                                                     |
 | `?`     | `Question`                    | an optional prop or slot                                                                   |
 
-Grammar symbols not yet here (`^=`, `$=`, `*=`, `#(`, `$`, `@`, `~`, `+`) join
+Grammar symbols not yet here (`#(`, `$`, `@`, `~`, `+`) join
 when a fixture needs them.

@@ -1,0 +1,4 @@
+$ bake --why-not ':method#approve' query
+[red bold]why not[/] → [yellow bold]method Order.Approve[/]
+  [magenta]query[/]
+    [gray]M±B+0000[/] :method[[name^="Get"]] → [cyan italic]expected [/][cyan italic bold][[name^="Get"]][/][cyan italic] but name is [/][cyan italic bold]"Approve"[/] → [gray link]main.bake:14:3[/]

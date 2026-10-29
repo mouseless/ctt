@@ -82,8 +82,12 @@ specs/00-basics/901-unclosed-rule/
   that group. New groups take the next free number; gaps stay. Refer to
   fixtures by name. Errors live with the feature they break, `9xx-` prefixed.
 
-Shapes still to come (annotation properties, relations, pages) are recorded
-here as fixtures need them.
+**Sheet style**, in fixtures, the sample and the docs' examples: a block with
+more than one declaration puts each on its own line, as CSS does; a block with
+one stays on one line (`entity { target: type }`). Lists are comma-separated.
+
+Shapes still to come (relations, pages) are recorded here as fixtures need
+them.
 
 ## Working on this repo
 

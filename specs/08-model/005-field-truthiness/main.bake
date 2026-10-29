@@ -1,0 +1,25 @@
+define metamodel { src: "./schema.json"; }
+define model {
+  "types": [
+    { "name": "Base", "abstract": true, "rank": 0, "note": "" },
+    { "name": "Order", "rank": 3, "note": "sold" },
+    { "name": "Draft" }
+  ]
+}
+
+define annotation {
+  abstract-type { target: type; }
+  ranked { target: type; }
+  noted { target: type; }
+  third { target: type; }
+  concrete { target: type; }
+}
+
+annotations {
+  /* false, 0, "" and a missing field are all falsy */
+  :type[abstract] { add: abstract-type }
+  :type[rank] { add: ranked }
+  :type[note] { add: noted }
+  :type[rank=3] { add: third }
+  :type[abstract=false] { add: concrete }
+}

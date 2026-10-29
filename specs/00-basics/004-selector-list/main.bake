@@ -2,7 +2,7 @@ define metamodel { src: "../../model.schema.json"; }
 define model { src: "./model.json"; }
 
 define annotation {
-  marked { target: type | method }
+  marked { target: type, method }
 }
 
 annotations {

@@ -16,8 +16,11 @@ module Bake::Parsing
       ">"  => TokenKind::Greater,
       "*"  => TokenKind::Star,
       "&"  => TokenKind::Ampersand,
-      "|"  => TokenKind::Pipe,
       "?"  => TokenKind::Question,
+      "="  => TokenKind::Equal,
+      "^=" => TokenKind::PrefixEqual,
+      "$=" => TokenKind::SuffixEqual,
+      "*=" => TokenKind::SubstringEqual,
     }
 
     LONGEST_FIRST = TABLE.keys.sort_by { |text| -text.size }

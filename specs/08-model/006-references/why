@@ -1,0 +1,12 @@
+$ bake --why-not ':parameter' edited
+why not -> parameter Order.Update.note
+  edited
+    (every rule adding edited hits)
+why not -> parameter Order.Cancel.note
+  edited
+    M±B+0000 :parameter[method#update] -> expected [method#update] but its method is method Order.Cancel -> main.bake:27:3
+
+$ bake --why-not ':type#draft' derived-entity
+why not -> type Draft
+  derived-entity
+    M±B+0000 :type[base.entity] -> expected [base.entity] but it has no base -> main.bake:26:3

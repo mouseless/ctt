@@ -34,11 +34,17 @@ the selector.
 ```css
 import "./theme/*";
 config { order { components: theme base; } }
-export { model: "obj/model.baked.json"; pages: "pages/{name}.page.json"; }
+export {
+  model: "obj/model.baked.json";
+  pages: "pages/{name}.page.json";
+}
 
 define model      { src: "./model.json"; }
 define metamodel  { src: "./model.schema.json"; }
-define plugin     { run: "node ./plugins/text.js"; functions: plural; }
+define plugin {
+  run: "node ./plugins/text.js";
+  functions: plural;
+}
 define annotation { name { ... } }
 define relation   { role { ... } }
 define component  { name { ... } }
@@ -196,7 +202,8 @@ A metamodel shaped like C# (abridged; every kind's `name` is a string):
 which is short for `[id=cancel]`. Its full id joins its owners' ids and its own
 with `.`: `Order.Cancel.note`. References and a relation's `of` name full ids;
 a full id naming two members (overloads) is a build error where it's named,
-while duplicates alone are fine. A member without a name is a build error.
+while duplicates alone are fine; one naming no member leaves the reference
+absent. A member without a name is a build error.
 
 **Fields.** Every other field of a member is data: filtered with `[...]`, read
 with `.name` in expressions, exported as read. The metamodel's other fields
@@ -519,7 +526,10 @@ members, edits them or removes them.
 ```css
 define annotation {
   updater { target: method; }
-  ui-route { target: type; path: string?; }
+  ui-route {
+    target: type;
+    path: string?;
+  }
 }
 
 annotations {
@@ -529,17 +539,28 @@ annotations {
 ```
 
 - The element names the annotation to edit; a selector without one selects the
-  member, where `add:` and `remove:` place annotations.
-- `multiple` decides what `add` does: it replaces on a single annotation and
-  appends on a multiple one.
-- `target` lists the kinds it can be on, several joined by `|`. A role is an
-  annotation with an `opposite`, and `define relation` takes the same
-  properties.
+  member, where `add:` and `remove:` place annotations. An edit changes every
+  instance of the annotation on the matching members, and only members that
+  have it.
+- `add: ui-route { path: "orders"; }` adds and then configures exactly the
+  annotation it added; the block runs in the configure phase. If a later
+  build removed or replaced that annotation, the block configures nothing.
+- `multiple` (or `multiple: true`) decides what `add` does: it replaces on a
+  single annotation and appends on a multiple one. `remove` drops every
+  instance.
+- `target` lists the kinds it can be on, separated by commas, and acts as a
+  kind filter `add` brings along: `#order { add: ui-route; }` places it only on
+  a type named `Order`. A rule whose kind filter names no target kind is a
+  build error. A role is an annotation with an `opposite`, and
+  `define relation` takes the same properties.
 - An annotation declares its properties the way a component declares props
   (`path: string?;`), with the same types and nullability; `target`, `multiple`
-  and `opposite` are reserved for the declaration itself.
+  and `opposite` are reserved for the declaration itself. A value must match
+  its property's type, `null` only where it is nullable, and an `add` that
+  leaves a non-nullable property unset is a build error. A bare name is never a
+  value: quote text (`path: "orders"`).
 - In the model, an annotation is `{ "name": "UiRoute", "path": "orders" }`, in
-  the member's `annotations`.
+  the member's `annotations`; a property never set is absent.
 
 ## Relations
 
@@ -552,8 +573,14 @@ define annotation {
 }
 
 define relation {
-  query { opposite: locatable; target: type; }   /* omit opposite for a one-way role */
-  locatable { opposite: query; target: type; }
+  query {
+    opposite: locatable;   /* omit opposite for a one-way role */
+    target: type;
+  }
+  locatable {
+    opposite: query;
+    target: type;
+  }
 }
 
 relations {
@@ -935,6 +962,10 @@ as on errors.
 - A layer placed `before:` or `after:` a name no axis has: a warning; the entry
   goes last.
 - A role whose `opposite` doesn't name it back.
+- An annotation property it doesn't declare, a value of the wrong type, `null`
+  on a non-nullable property, or an `add` leaving one unset.
+- A rule whose kind filter names no kind its annotation targets.
+- An `x-ref` naming no kind.
 - A component element or slot in `annotations` or `relations`.
 - A `slots` path that doesn't end in a slot.
 - A declaration other than `add` or `remove` in a rule that ends at a slot.
@@ -959,7 +990,10 @@ those buttons.
 ```css
 define metamodel { src: "./model.schema.json"; }
 define model { src: "./model.json"; }
-define plugin { run: "node ./plugins/naming.js"; functions: plural, is-command; }
+define plugin {
+  run: "node ./plugins/naming.js";
+  functions: plural, is-command;
+}
 
 define annotation {
   updater { target: method; }
@@ -967,8 +1001,14 @@ define annotation {
 }
 
 define relation {
-  query { opposite: locatable; target: type; }
-  locatable { opposite: query; target: type; }
+  query {
+    opposite: locatable;
+    target: type;
+  }
+  locatable {
+    opposite: query;
+    target: type;
+  }
 }
 
 define layer {
@@ -1017,7 +1057,7 @@ as in [Order](#order).
 
 ```css
 define annotation {
-  ui-description { target: property | parameter; }
+  ui-description { target: property, parameter; }
 }
 
 annotations !infra {

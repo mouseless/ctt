@@ -1,0 +1,14 @@
+define metamodel { src: "../../model.schema.json"; }
+define model { src: "./model.json"; }
+
+define annotation {
+  ui-route {
+    target: type;
+    path: string;
+  }
+}
+
+annotations {
+  /* routes are plural */
+  ui-route:type#order { path: "orders"; }
+}

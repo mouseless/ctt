@@ -14,21 +14,18 @@ Prototyping; no PRs yet.
 
 Every eval run adds its agent's spec gaps to the list below.
 
-**Pick up here:** work order step 1, what's left of the foundation.
+**Pick up here:** work order step 1, the coverage check against baked.
 
 ## Work order
 
-- [ ] 1. Foundation, what's left (the stages, `define model` and
-  `define metamodel`, `export`, `--lib` and `--timings` are built):
-  1. `x-ref` references and full ids, with the first filter or expression
-     that reads one (likely step 2)
-- [ ] 2. Annotation properties: declared, set, filtered (`[…]`,
-  `:annotation(…)`), exported; today an annotation is only a name
-- [ ] 3. `relations`: annotations with `of`, both ends written
-- [ ] 4. Plugins: JSON-RPC, `describe`, cache, the Crystal test plugin
-- [ ] 5. `slots`, `components`, the `pages` and `locale` exports, JSON values,
+- [ ] 1. Coverage check against baked: go through baked's existing C#
+  conventions, write each as a sheet with today's syntax, and mark what's
+  covered; every gap becomes a task or a spec question here
+- [ ] 2. `relations`: annotations with `of`, both ends written
+- [ ] 3. Plugins: JSON-RPC, `describe`, cache, the Crystal test plugin
+- [ ] 4. `slots`, `components`, the `pages` and `locale` exports, JSON values,
   `array` and `object` prop types
-- [ ] 6. The heavy probe
+- [ ] 5. The heavy probe
 
 ## Packages (decided, not soon)
 
@@ -72,9 +69,11 @@ Every eval run adds its agent's spec gaps to the list below.
   7. the EBNF header's `add:button { ... }` example contradicts `block-decl`
   8. which components and slots are built in (`page-title`, `button`, page's
      `::title`) is unsaid
-  9. whether a bare name is a legal prop value (`title: x`)
-  10. what `!global max` and `!global absolutemax` resolve to
-  11. "query page" can't be expressed without a `plural()` (work order 4)
+  9. what `!global max` and `!global absolutemax` resolve to
+  10. "query page" can't be expressed without a `plural()` (work order 3)
+- [ ] `--why-not` doesn't know targets: a member outside an annotation's
+  targets that matches the selector reads as "every rule hits"; say the kind
+  is no target instead
 - [ ] `:is()` in full (the probe's agent used it with orders)
 - [ ] `!default`, with the first edits: parsed, says "not supported yet"
 - [ ] Parser: grows fixture by fixture per [docs/bake.ebnf](docs/bake.ebnf);

@@ -120,14 +120,19 @@ Prepare gathers what the sheets name and compiles the rules.
   hold children, and what the defaults are.
 - **`Model`** keeps the JSON as read and wraps each member's object in a
   `Member`. Nothing is copied, so editing a member edits the JSON that is later
-  exported.
-- **`Compiler`** checks every rule and turns each declaration into a `Step`,
-  placed by its order (see `Layers` below), and sorts them into a `Program`.
+  exported. It also resolves references: each `x-ref` field's full id becomes
+  the member it names, which `[field ...]` filters follow (`Member#related`).
+- **`Compiler`** compiles each `define annotation` into an `AnnotationType`
+  (targets, `multiple`, typed properties), checks every rule against them and
+  the metamodel, and turns each declaration into a `Step` that adds, removes
+  or sets a property, placed by its order (see `Layers` below). Steps are
+  sorted into a `Program`.
 
 ### Run
 
 `Program#run` applies the steps one by one, in order, so each sees what the
-earlier ones did. It returns a `Result`: the edited model, ready to export.
+earlier ones did. A set from an `add` block configures the very annotation
+that `add` placed. It returns a `Result`: the edited model, ready to export.
 
 When `--why` or `--why-not` is asked, it also records every change in a
 `Trace`, with the rule and order behind it. The answers are built from that
