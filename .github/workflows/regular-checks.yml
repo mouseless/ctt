@@ -84,8 +84,10 @@ jobs:
           key: kcov-${{ env.KCOV_VERSION }}-ubuntu-${{ steps.release.outputs.version }}
       - name: Test w/ Coverage
         # The specs are built into one binary that kcov runs; its exit code is
-        # the specs' own, so a failing spec fails this step.
+        # the specs' own, so a failing spec fails this step. bin/ is ignored by
+        # git, so a fresh checkout lacks it.
         run: |
+          mkdir -p bin
           crystal build spec/*_spec.cr -o bin/specs
           kcov --include-path="$PWD/src" .coverage bin/specs
       - name: Code Coverage Summary Report
