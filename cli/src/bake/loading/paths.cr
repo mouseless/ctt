@@ -6,6 +6,7 @@ module Bake::Loading
 
     # Where the path could be, first choice first.
     def self.candidates(text : String, folder : Path, libs : Array(Path)) : Array(Path)
+      return [Path[text].expand] if Path[text].absolute?
       return [(folder / text).expand] if relative?(text)
 
       libs.map { |dir| (dir / text).expand }

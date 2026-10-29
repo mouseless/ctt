@@ -3,7 +3,7 @@ require "./filter"
 module Bake::Filters
   struct AnnotationFilter < Filter
     def matches?(member : Domain::Member) : Bool
-      member.annotation_names.any? { |existing| Domain::Naming.matches?(name, existing) }
+      member.annotation_ids.includes?(id)
     end
 
     def failure(member : Domain::Member) : Miss

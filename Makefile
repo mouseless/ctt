@@ -32,7 +32,7 @@ build:
 test:
 	@(cd $(IMPL) && crystal spec)
 bench:
-	@(cd $(IMPL) && crystal run --release bench/parse_bench.cr)
+	@(cd $(IMPL) && crystal run --release bench/parse_bench.cr && crystal run --release bench/run_bench.cr && crystal run --release bench/why_bench.cr)
 run: $(BAKE)
 ifeq ($(SHOW)$(ARGS),)
 	@if [ -t 0 ]; then \

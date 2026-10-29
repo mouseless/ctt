@@ -37,7 +37,7 @@ module Bake::Baking
           declared = @layers.resolve(order, declaration.order)
           phase = phase(declaration)
           name = Domain::Naming.pascal(declaration.value)
-          steps << Step.new(rule, declaration, name, @layers.value(declared, phase), @layers.name(declared, phase), steps.size)
+          steps << Step.new(rule, declaration, name, Domain::Names.id(name), @layers.value(declared, phase), @layers.name(declared, phase), steps.size)
         end
       end
     end

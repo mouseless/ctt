@@ -55,6 +55,15 @@ describe Bake::CLI do
     ENV.delete("BAKE_LIB")
   end
 
+  it "reads an absolute src path as is" do
+    schema = (CLI_FIXTURES / "model.schema.json").expand
+    cwd = project_with(%(define metamodel { src: "#{schema}"; }\nannotations {\n  :type { }\n}\n))
+
+    actual = cli([] of String, cwd)
+
+    actual.code.should eq(0)
+  end
+
   it "says a bare import is looked up in the search paths" do
     cwd = project_with(%(import "acme/theme";\n))
 

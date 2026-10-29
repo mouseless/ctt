@@ -1,7 +1,8 @@
 module Bake::Syntax
   record Selector, compounds : Array(Compound), text : String do
+    # Right to left: the member itself first, its owners only on a hit.
     def matches?(member : Domain::Member) : Bool
-      failure(member).nil?
+      compounds.last.matches?(member) && unmatched_owner(compounds.size - 2, member.owner).nil?
     end
 
     def failure(member : Domain::Member) : Filters::Miss?

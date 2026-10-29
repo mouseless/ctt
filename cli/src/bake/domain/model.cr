@@ -6,8 +6,12 @@ module Bake::Domain
 
     getter json : Hash(String, JSON::Any)
     getter roots : Array(Member)
+    # Every member, owners before their children.
+    getter members : Array(Member)
 
     def initialize(@json : Hash(String, JSON::Any), @roots : Array(Member))
+      @members = roots.flat_map(&.self_and_descendants)
+      @members.each_with_index { |member, index| member.index = index }
     end
 
     def self.empty : Model
@@ -52,10 +56,6 @@ module Bake::Domain
     # Each default is copied, so no two members share an array.
     private def self.fill(object : Hash(String, JSON::Any), kind : Kind) : Nil
       kind.defaults.each { |field, value| object[field] ||= JSON.parse(value.to_json) }
-    end
-
-    def members : Array(Member)
-      roots.flat_map(&.self_and_descendants)
     end
 
     def to_json_any : JSON::Any

@@ -181,18 +181,22 @@ structure, not tuning.
 
 Already in place:
 
-- The model is parsed once and never copied.
+- **Interned names.** Every name becomes a number (`Names`), names that find
+  each other sharing one, so matching compares numbers instead of strings.
+- **A member index.** For each rule, `MemberIndex` picks the members that could
+  match: by the most specific part of the selector's last compound (an id, then
+  an annotation, then a kind), or the members below an owner named by id,
+  whichever is fewer. Annotation buckets follow the run as rules add and remove.
+- **Right-to-left matching.** A selector checks the member itself first, and
+  its owners only on a hit; matching never builds the explanation a miss gets
+  in `--why-not`.
+- The model is parsed once and never copied, and its member list is built once.
 - The trace is recorded only when asked for.
-- Each stage is timed on its own.
+- Each stage is timed on its own; `make bench` measures parsing, a run, and
+  `--why` and `--why-not` on 10,000 rules.
 
 Still to come ([PLAN.md](../PLAN.md)):
 
-- **Interned names.** Prepare will turn every name into a number, so matching
-  compares numbers instead of strings.
-- **A rule index.** Rules will be grouped by the most specific part of their
-  selector (an id, then an annotation, then a kind), so a member is only checked
-  against rules that could match it, the way browsers handle CSS. Matching will
-  run right to left, looking at owners only after the member itself matches.
 - **Plugins in parallel.** Plugins will start right after parsing, while the
   model loads, and calls will go in batches.
 - **Reuse between runs.** A member's result depends only on the member, the

@@ -3,7 +3,7 @@ require "./filter"
 module Bake::Filters
   struct NameFilter < Filter
     def matches?(member : Domain::Member) : Bool
-      Domain::Naming.matches?(name, member.name)
+      member.name_id == id
     end
 
     def failure(member : Domain::Member) : Miss

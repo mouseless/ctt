@@ -20,9 +20,7 @@ Every eval run adds its agent's spec gaps to the list below.
 
 - [ ] 1. Foundation, what's left (the stages, `define model` and
   `define metamodel`, `export`, `--lib` and `--timings` are built):
-  1. speed by design: interned names and the rule index
-     ([docs/architecture.md](docs/architecture.md))
-  2. `x-ref` references and full ids, with the first filter or expression
+  1. `x-ref` references and full ids, with the first filter or expression
      that reads one (likely step 2)
 - [ ] 2. Annotation properties: declared, set, filtered (`[…]`,
   `:annotation(…)`), exported; today an annotation is only a name
@@ -88,8 +86,9 @@ Every eval run adds its agent's spec gaps to the list below.
   `.pascal()`, `.title()`, `.sentence()`, `.upper()`, `.lower()` (specified)
 - [ ] Performance: any run under 100 ms on the reference machine (i9-11900H, 8
   cores / 16 threads, 32 GB) for a mid-size project (size to pin down).
-  `make bench` parses at about 4 µs per rule, linear; baking and emitting join
-  it as they grow
+  `make bench` parses at about 4 µs per rule, linear, and runs 1,000 rules on
+  11,000 members in about 2 ms (10,000 rules: 20 ms); writing joins as it
+  grows
 - [ ] Incremental evaluation: a node whose member, reaching rules and owners'
   results are unchanged reuses its result and skips its subtree
 

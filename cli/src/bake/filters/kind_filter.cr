@@ -2,10 +2,11 @@ require "./filter"
 
 module Bake::Filters
   struct KindFilter < Filter
-    ANY = "member"
+    ANY    = "member"
+    ANY_ID = Domain::Names.id(ANY)
 
     def matches?(member : Domain::Member) : Bool
-      name == ANY || member.kind.keyword == name
+      id == ANY_ID || member.kind_id == id
     end
 
     def failure(member : Domain::Member) : Miss
