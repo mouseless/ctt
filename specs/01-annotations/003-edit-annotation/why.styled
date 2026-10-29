@@ -12,3 +12,16 @@ $ bake --why ':type'
     [gray strike]         "order" from the model[/]
 [green bold]why[/] → [yellow bold]type Product[/]
   [gray](no rules hit)[/]
+
+$ bake --why-not ':type' ui-route.path
+[red bold]why not[/] → [yellow bold]type Customer[/]
+  [magenta]ui-route.path[/]
+    [gray]M~B+0000[/] ui-route:type#order → [cyan italic]expected name to be [/][cyan italic bold]#order[/][cyan italic] but it is [/][cyan italic bold]#customer[/] → [gray link]main.bake:13:3[/]
+    [gray]M~B+0000[/] ui-route:type#product → [cyan italic]expected name to be [/][cyan italic bold]#product[/][cyan italic] but it is [/][cyan italic bold]#customer[/] → [gray link]main.bake:16:3[/]
+[red bold]why not[/] → [yellow bold]type Order[/]
+  [magenta]ui-route.path[/]
+    [gray]M~B+0000[/] ui-route:type#product → [cyan italic]expected name to be [/][cyan italic bold]#product[/][cyan italic] but it is [/][cyan italic bold]#order[/] → [gray link]main.bake:16:3[/]
+[red bold]why not[/] → [yellow bold]type Product[/]
+  [magenta]ui-route.path[/]
+    [gray]M~B+0000[/] ui-route:type#order → [cyan italic]expected name to be [/][cyan italic bold]#order[/][cyan italic] but it is [/][cyan italic bold]#product[/] → [gray link]main.bake:13:3[/]
+    [gray]M~B+0000[/] ui-route:type#product → [cyan italic]expected annotations to include [/][cyan italic bold].ui-route[/][cyan italic] but it has none[/] → [gray link]main.bake:16:3[/]

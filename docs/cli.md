@@ -56,8 +56,11 @@ bake [<entry.bake>] [--mode dev|prod] [--color auto|always|never]
 then what it overrode, struck, most recent first. `--why-not` asks why the
 members didn't get `<name>` (an annotation; roles and components later) and
 lists the rules that add it and miss, each with what it expected and what the
-member has. With `--show-every-miss` and no name, it lists every rule's misses,
-grouped by the annotation each one places.
+member has. For an annotation's property, `<name>` is `ui-route.path`: the rules
+that set it and miss, including one whose selector matches a member without the
+annotation, since there is nothing to configure there. With `--show-every-miss`
+and no name, it lists every rule's misses, grouped by the annotation each one
+places.
 
 ```text
 $ bake --why ':method#cancel'
@@ -91,7 +94,8 @@ why not -> method Order.Approve
 - A multiple annotation keeps every add: each line since its last removal
   stands, and only older ones are struck.
 - Members with nothing to show say `(no rules hit)`, `(every rule hits)`,
-  `(every rule adding <name> hits)` or `(no rule adds <name>)`.
+  `(every rule adding <name> hits)`, `(no rule adds <name>)`, and for a
+  property `(every rule setting <name> hits)` or `(no rule sets <name>)`.
 
 ## Styling
 

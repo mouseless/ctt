@@ -5,7 +5,9 @@ module Bake::Baking
   # annotation keeps every add.
   record TraceEntry, verb : String, subject : String, rule : Syntax::Rule?, order : String?, paths : Array(Int32), value : String?,
     multiple : Bool = false
-  record TracedRule, rule : Syntax::Rule, order : String
+  # `order` is the rule's own, by its first declaration; `configure` where
+  # its property sets sit.
+  record TracedRule, rule : Syntax::Rule, order : String, configure : String
 
   # Every change per member, recorded only when `recording?`.
   class Trace

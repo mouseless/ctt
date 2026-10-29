@@ -46,11 +46,64 @@ module Bake::Output
     end
 
     private def asked(member : Domain::Member, subject : String) : Array(String)
+      return asked_property(member, subject) if subject.includes?('.')
+
       rules = @trace.rules.select { |traced| places?(traced.rule, subject, only_adds: true) }
       misses = rules.flat_map { |traced| misses(traced, member) }
       misses = [INDENT + @paint.gray(no_misses(subject, rules))] if misses.empty?
 
       [INDENT + @paint.style(subject, :magenta)] + misses.map { |line| INDENT + line }
+    end
+
+    # `ui-route.path`: the rules that set the property and miss. An element
+    # rule whose selector matches still misses a member without the
+    # named, since there is nothing to configure.
+    private def asked_property(member : Domain::Member, subject : String) : Array(String)
+      named, property = subject.split('.', 2)
+      rules = @trace.rules.select { |traced| sets?(traced.rule, named, property) }
+      misses = rules.flat_map do |traced|
+        traced = traced.copy_with(order: traced.configure)
+        found = misses(traced, member)
+        next found unless found.empty? && edits?(traced.rule, named)
+        next found if Filters::AnnotationFilter.new(named, traced.rule.position).matches?(member)
+
+        [missing(traced, member, named)]
+      end
+      misses = [INDENT + @paint.gray(no_setters(subject, rules))] if misses.empty?
+
+      [INDENT + @paint.style(subject, :magenta)] + misses.map { |line| INDENT + line }
+    end
+
+    private def sets?(rule : Syntax::Rule, named : String, property : String) : Bool
+      return rule.declarations.any?(&.property.==(property)) if edits?(rule, named)
+
+      rule.declarations.any? do |declaration|
+        declaration.property == Baking::Compiler::ADD && same?(declaration.value.text, named) &&
+          declaration.block.any?(&.property.==(property))
+      end
+    end
+
+    # The rule names the named as its element, to configure it.
+    private def edits?(rule : Syntax::Rule, named : String) : Bool
+      rule.selectors.first.compounds.last.element.try { |element| same?(element, named) } || false
+    end
+
+    private def same?(name : String, other : String) : Bool
+      Domain::Names.id(name) == Domain::Names.id(other)
+    end
+
+    private def missing(traced : Baking::TracedRule, member : Domain::Member, named : String) : String
+      rule = traced.rule
+      failure = Filters::AnnotationFilter.new(named, rule.position).failure(member)
+
+      INDENT + [@paint.gray(traced.order), paths(rule, rule.selectors.each_index.to_a), @paint.arrow, expectation(failure),
+                @paint.arrow, @paint.link(@paint.gray(rule.position.to_s), rule.position)].join(GAP)
+    end
+
+    private def no_setters(subject : String, rules : Array(Baking::TracedRule)) : String
+      return "(no rule sets #{subject})" if rules.empty?
+
+      "(every rule setting #{subject} hits)"
     end
 
     private def every_miss(member : Domain::Member) : Array(String)
@@ -94,11 +147,14 @@ module Bake::Output
       rule = traced.rule
       where = @paint.link(@paint.gray(rule.position.to_s), rule.position)
       rule.misses(member).map do |index, failure|
-        expected = failure.segments.chunk_while { |a, b| a[1] == b[1] }.join do |run|
-          @paint.style(run.join(&.[0]), :cyan, bold: run.first[1], italic: true)
-        end
+        INDENT + [@paint.gray(traced.order), paths(rule, [index]), @paint.arrow, expectation(failure), @paint.arrow, where].join(GAP)
+      end
+    end
 
-        INDENT + [@paint.gray(traced.order), paths(rule, [index]), @paint.arrow, expected, @paint.arrow, where].join(GAP)
+    # The expectation in cyan italics, its values bold.
+    private def expectation(failure : Filters::Miss) : String
+      failure.segments.chunk_while { |a, b| a[1] == b[1] }.join do |run|
+        @paint.style(run.join(&.[0]), :cyan, bold: run.first[1], italic: true)
       end
     end
 

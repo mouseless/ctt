@@ -79,7 +79,7 @@ module Bake::Baking
       target.rules.each do |rule|
         check(rule)
         order = @layers.resolve(base, rule.order)
-        rules << TracedRule.new(rule, @layers.name(order, phase(rule.declarations.first?)))
+        rules << TracedRule.new(rule, @layers.name(order, phase(rule.declarations.first?)), @layers.name(order, Layers::CONFIGURE))
         if edited = element(rule)
           rule.declarations.each { |declaration| configure(rule, edited, declaration, order, steps) }
         else

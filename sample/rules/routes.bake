@@ -1,0 +1,19 @@
+annotations {
+  /* customers have a page */
+  :type#customer {
+    add: ui-route { path: "customers"; }
+  }
+
+  /* orders have a titled page */
+  :type#order {
+    add: ui-route {
+      path: "orders";
+      title: "Orders";
+    }
+  }
+}
+
+annotations !theme {
+  /* the theme names every entity's page */
+  ui-route:type.entity { title: "Records"; }
+}

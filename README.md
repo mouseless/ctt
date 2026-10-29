@@ -13,7 +13,7 @@ the model, its metamodel and what to export:
 make build
 cli/bin/bake                   # bakes main.bake in the current folder
 cli/bin/bake app/main.bake     # or the entry sheet given
-make run                       # a menu of sample/ runs: bake, why, why-not, why-not-every-miss, error, warning
+make run                       # a menu of sample/ runs: bake, why, why-not, why-not-every-miss, why-property, why-not-property, error, warning
 make run SHOW=why COLOR=never  # or one directly
 ```
 

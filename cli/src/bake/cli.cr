@@ -21,7 +21,7 @@ module Bake
 
     STAGE_WRITE = "write"
     FILE_MODE   = File::Permissions.new(0o666)
-    SUBJECT     = /\A[a-z][a-z0-9]*(?:-[a-z0-9]+)*\z/
+    SUBJECT     = /\A[a-z][a-z0-9]*(?:-[a-z0-9]+)*(?:\.[a-z][a-z0-9]*(?:-[a-z0-9]+)*)?\z/
 
     class UsageError < Exception; end
 

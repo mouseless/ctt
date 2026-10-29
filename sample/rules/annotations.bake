@@ -4,4 +4,9 @@ define annotation {
   dangerous { target: method }
   command { target: method }
   ui-description { target: property, parameter }
+  ui-route {
+    target: type;
+    path: string;
+    title: string?;
+  }
 }
