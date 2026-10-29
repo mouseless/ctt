@@ -1,7 +1,6 @@
 module Bake::Parsing
   class SheetParser
     DEFINE  = "define"
-    LAYER   = "layer"
     IMPORT  = "import"
     CONFIG  = "config"
     EXPORT  = "export"
@@ -14,12 +13,11 @@ module Bake::Parsing
       definitions = [] of Syntax::AnnotationDefinition
       items = [] of Syntax::Target | Syntax::Import | Syntax::ConfigBlock | Syntax::ExportBlock | Syntax::LayerEntry | Syntax::Source
       until cursor.at_end?
-        if cursor.word?(DEFINE) && cursor.peek.kind.name? && cursor.peek.text == LAYER
-          items.concat(@parsers.layers.parse)
-        elsif cursor.word?(DEFINE)
+        if cursor.word?(DEFINE)
           case defined = @parsers.defines.parse
           in Syntax::Source                      then items << defined
           in Array(Syntax::AnnotationDefinition) then definitions.concat(defined)
+          in Array(Syntax::LayerEntry)           then items.concat(defined)
           end
         elsif cursor.word?(IMPORT)
           items << parse_import

@@ -20,11 +20,9 @@ Every eval run adds its agent's spec gaps to the list below.
 
 - [ ] 1. Foundation, what's left (the stages, `define model` and
   `define metamodel`, `export`, `--lib` and `--timings` are built):
-  1. one body rule: `define annotation` and `define layer` still parse their
-     own bodies; `setting-term` absorbs `member-def`'s forms
-  2. speed by design: interned names and the rule index
+  1. speed by design: interned names and the rule index
      ([docs/architecture.md](docs/architecture.md))
-  3. `x-ref` references and full ids, with the first filter or expression
+  2. `x-ref` references and full ids, with the first filter or expression
      that reads one (likely step 2)
 - [ ] 2. Annotation properties: declared, set, filtered (`[…]`,
   `:annotation(…)`), exported; today an annotation is only a name
@@ -67,19 +65,18 @@ Every eval run adds its agent's spec gaps to the list below.
 - [ ] Gaps from `evals/grammar-probe`, 2026-10-29:
   1. unimplemented syntax fails three ways (unexpected character, a parse
      error, "unknown pseudo-class ':is'"); all should say "not supported yet"
-  2. nullable annotation props (`path: string?`) fail to parse (work order 3)
-  3. "unknown annotation 'entityy'" has no "did you mean" hint
-  4. a `#name` that matches no member is silent; warn
-  5. `--why-not` lists only adding rules, so a later removal never shows; point
+  2. "unknown annotation 'entityy'" has no "did you mean" hint
+  3. a `#name` that matches no member is silent; warn
+  4. `--why-not` lists only adding rules, so a later removal never shows; point
      to `--why` there
-  6. plain `--why-not` can't tell which path of a list a line is about
-  7. "nothing matches …" isn't in `docs/cli.md`
-  8. the EBNF header's `add:button { ... }` example contradicts `block-decl`
-  9. which components and slots are built in (`page-title`, `button`, page's
+  5. plain `--why-not` can't tell which path of a list a line is about
+  6. "nothing matches …" isn't in `docs/cli.md`
+  7. the EBNF header's `add:button { ... }` example contradicts `block-decl`
+  8. which components and slots are built in (`page-title`, `button`, page's
      `::title`) is unsaid
-  10. whether a bare name is a legal prop value (`title: x`)
-  11. what `!global max` and `!global absolutemax` resolve to
-  12. "query page" can't be expressed without a `plural()` (work order 5)
+  9. whether a bare name is a legal prop value (`title: x`)
+  10. what `!global max` and `!global absolutemax` resolve to
+  11. "query page" can't be expressed without a `plural()` (work order 4)
 - [ ] `:is()` in full (the probe's agent used it with orders)
 - [ ] `!default`, with the first edits: parsed, says "not supported yet"
 - [ ] Parser: grows fixture by fixture per [docs/bake.ebnf](docs/bake.ebnf);

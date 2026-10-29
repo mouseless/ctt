@@ -58,17 +58,17 @@ module Bake::Baking
     end
 
     private def place(entry : Syntax::LayerEntry) : Nil
-      list = entry.axis == Parsing::LayerParser::TIER ? @tiers : @levels
+      list = entry.axis == Parsing::DefineParser::TIER ? @tiers : @levels
       list.delete(entry.name)
       target = entry.target
       at = entry.target_position
       case entry.placement
       when "first"
         list.unshift(entry.name)
-      when Parsing::LayerParser::BEFORE, Parsing::LayerParser::AFTER
+      when Parsing::DefineParser::BEFORE, Parsing::DefineParser::AFTER
         index = target.try { |name| list.index(name) }
         if index
-          list.insert(entry.placement == Parsing::LayerParser::BEFORE ? index : index + 1, entry.name)
+          list.insert(entry.placement == Parsing::DefineParser::BEFORE ? index : index + 1, entry.name)
         else
           @warnings << Diagnostics::Diagnostic.at(at, Diagnostics::Diagnostic::WARNING, "no layer '#{target}'; '#{entry.name}' goes last") if at
           list << entry.name

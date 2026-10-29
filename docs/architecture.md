@@ -76,6 +76,9 @@ flowchart LR
 - Two things are read whole as one token and split later: an order
   (`!theme max-5`) and inline JSON (a `{` that starts with a string).
 - The symbols the tokenizer knows are listed in [symbols.md](symbols.md).
+- Every `define`, `config` and `export` block has the same body, read by
+  `ConfigParser`: settings, nested entries and bare entries. `DefineParser`
+  then decides what a define's settings mean (annotations, layers, a model).
 - There is one parser class per construct. They share a `TokenCursor` and find
   each other through `ParserRegistry`, which creates each one when it's first
   needed:
@@ -86,14 +89,13 @@ flowchart TB
     ParserRegistry -->|holds| SheetParser
     ParserRegistry -->|holds| DefineParser
     ParserRegistry -->|holds| ConfigParser
-    ParserRegistry -->|holds| LayerParser
     ParserRegistry -->|holds| RuleParser
     ParserRegistry -->|holds| SelectorParser
     ParserRegistry -->|holds| DeclarationParser
     ParserRegistry -->|holds| OrderParser
     SheetParser -->|calls| DefineParser
     SheetParser -->|calls| ConfigParser
-    SheetParser -->|calls| LayerParser
+    DefineParser -->|calls| ConfigParser
     SheetParser -->|calls| RuleParser
     SheetParser -->|calls| OrderParser
     RuleParser -->|calls| SelectorParser
