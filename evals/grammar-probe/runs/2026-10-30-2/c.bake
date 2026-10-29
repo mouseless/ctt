@@ -1,0 +1,48 @@
+define annotation {
+  updater { target: method; }
+  query { target: type; }
+}
+
+define component {
+  page-title {
+    actions: slots;
+  }
+
+  button {
+    label: string?;
+    variant: string?;
+  }
+}
+
+define layer {
+  tier { theme { after: main; } }
+}
+
+annotations {
+  /* commands change state */
+  :method.command { add: updater; }
+  /* every entity gets a query page */
+  :type.entity { add: query; }
+}
+
+/* parser rejects $ expressions here (c.bake:29:54)
+slots {
+  page.query ::title page-title:type::actions { add: $type.methods:is(.updater); }
+}
+*/
+
+components {
+  page.query ::title ::actions(:method.updater) {
+    add: button;
+    /* wanted, but the parser rejects $: add: button { label: l($member.name.title()); } */
+  }
+
+  page.query ::title ::actions > button:method.updater {
+    variant: "primary" !theme;
+  }
+
+  /* dangerous actions must stand out, over the theme */
+  page.query ::title ::actions > button:method.dangerous {
+    variant: "danger" !theme max;
+  }
+}

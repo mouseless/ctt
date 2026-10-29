@@ -79,11 +79,12 @@ The model is given as plain text (as in `model.json`). The agent writes:
 
 ## Runs
 
-| Date       | Model    | Tokens | Tools | Time  | A                                                       | B      | C                     | D                    |
-| ---------- | -------- | ------ | ----- | ----- | ------------------------------------------------------- | ------ | --------------------- | -------------------- |
-| 2026-10-28 | Opus 5.5 | 56,694 | 3     | 76 s  | 24 of 24 members, after rewriting orders and `:is()`    | 9 of 9 | correct               | —                    |
-| 2026-10-29 | Opus 5.5 | 88,685 | 21    | 221 s | 24 of 24 members, unchanged                             | 9 of 9 | written, not bakeable | both found and fixed |
-| 2026-10-30 | Opus 5.5 | 79,500 | 19    | 208 s | 24 of 24 members, unchanged (it dropped `:is()` itself) | 9 of 9 | written, not bakeable | both found and fixed |
+| Date         | Model    | Tokens | Tools | Time  | A                                                       | B      | C                     | D                    |
+| ------------ | -------- | ------ | ----- | ----- | ------------------------------------------------------- | ------ | --------------------- | -------------------- |
+| 2026-10-28   | Opus 5.5 | 56,694 | 3     | 76 s  | 24 of 24 members, after rewriting orders and `:is()`    | 9 of 9 | correct               | —                    |
+| 2026-10-29   | Opus 5.5 | 88,685 | 21    | 221 s | 24 of 24 members, unchanged                             | 9 of 9 | written, not bakeable | both found and fixed |
+| 2026-10-30   | Opus 5.5 | 79,500 | 19    | 208 s | 24 of 24 members, unchanged (it dropped `:is()` itself) | 9 of 9 | written, not bakeable | both found and fixed |
+| 2026-10-30-2 | Opus 5.5 | 71,654 | 19    | 117 s | 24 of 24 members, unchanged (dropped `:is()` itself)    | 9 of 9 | written, not bakeable | both found and fixed |
 
 2026-10-28: sheets in `runs/2026-10-28/rules/`. The documents were about 10,000
 tokens and its output about 15,000; the rest is agent overhead. It used orders
@@ -102,3 +103,9 @@ about 38 s (times include the hand-off between turns). A's first try used
 `:is()`; bake said "not supported yet" and the agent switched to comma lists.
 C stops at `$` again. Its 12 gaps are in [PLAN.md](../../PLAN.md).
 
+2026-10-30-2: rerun after `;` became required and required properties moved to
+the end of the run, replies capped in length. Per task: A 62,979 tokens, 8
+tools, 29 s; B 1,400, 1, about 18 s; C 4,500, 6, about 48 s; D 2,800, 4,
+about 22 s. The agent wrote every `;` unprompted; B's `item-2` snippet came
+out invalid, as the key now says. C newly hit `@action?;`: "unexpected
+character '@'" though the grammar allows it.

@@ -1,0 +1,17 @@
+define annotation {
+  entity { target: type; }
+  command { target: method; }
+  dangerous { target: method; }
+  ui-description { target: property, parameter; }
+}
+
+annotations {
+  #customer, #order, #order-line { add: entity; }
+
+  :type.entity :method#approve,
+  :type.entity :method#cancel,
+  :type.entity :method#delete { add: command; }
+  :type.entity :method#delete { add: dangerous; }
+
+  :property#description, :parameter#note { add: ui-description; }
+}

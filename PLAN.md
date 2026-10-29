@@ -20,7 +20,8 @@ check against baked.
 **Quick wins first**, from the 2026-10-30 probe:
 
 - [ ] one "not supported yet" for every unbuilt construct (`$` expressions,
-  slot selectors, `define component` …), as `:is()` already says (probe gap 2)
+  `@` emits, slot selectors, `define component` …), as `:is()` already says
+  (probe gap 2; `@action?;` seen in the 2026-10-30-2 rerun)
 - [ ] a "Not built yet" section in [docs/specs.md](docs/specs.md) listing
   them, kept current (probe gap 1)
 - [ ] discuss probe gap 11: a warning when rules depend on another target's
