@@ -2,7 +2,7 @@ module Bake::Output
   class Explainer
     INDENT    = "  "
     GAP       = " "
-    NO_ORDER  = " " * 9
+    NO_ORDER  = " " * 8
     NO_HITS   = "(no rules hit)"
     ANSWERS   = { {"why", Colorize::ColorANSI::Green}, {"why not", Colorize::ColorANSI::Red} }
     EVERY_HIT = "(every rule hits)"
@@ -57,6 +57,7 @@ module Bake::Output
       placed.each do |name|
         misses = @trace.rules.select { |traced| places?(traced.rule, name) }.flat_map { |traced| misses(traced, member) }
         next if misses.empty?
+
         lines << INDENT + @paint.style(name, :magenta)
         lines.concat(misses.map { |line| INDENT + line })
       end
@@ -74,7 +75,8 @@ module Bake::Output
 
     private def places?(rule : Syntax::Rule, name : String, only_adds = false) : Bool
       rule.declarations.any? do |declaration|
-        next false if only_adds && declaration.property != Baking::Baker::ADD
+        next false if only_adds && declaration.property != Baking::Compiler::ADD
+
         Domain::Naming.pascal(declaration.value) == Domain::Naming.pascal(name)
       end
     end
@@ -116,6 +118,7 @@ module Bake::Output
     private def winner(entry : Baking::TraceEntry) : String
       rule = entry.rule
       return NO_ORDER + GAP + @paint.gray(entry.verb) unless rule
+
       symbol, color = VERBS[entry.verb]? || {entry.verb, Colorize::ColorANSI::Default}
       parts = [@paint.gray(entry.order.to_s), @paint.style(symbol, color), paths(rule, entry.paths)]
       rule.reason.try { |reason| parts << @paint.arrow << @paint.aside(reason) }
@@ -127,6 +130,7 @@ module Bake::Output
     private def overridden(entry : Baking::TraceEntry) : String
       rule = entry.rule
       return @paint.struck(INDENT * 2, [{NO_ORDER + GAP + entry.verb, nil}]) unless rule
+
       symbol = VERBS[entry.verb]?.try(&.[0]) || entry.verb
       arrow = GAP + @paint.arrow + GAP
       reason = rule.reason.try { |text| arrow + (@paint.enabled? ? text : %("#{text}")) }

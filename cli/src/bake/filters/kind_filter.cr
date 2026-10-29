@@ -2,8 +2,7 @@ require "./filter"
 
 module Bake::Filters
   struct KindFilter < Filter
-    ANY   = "member"
-    KINDS = Domain::MemberKind.names.map(&.downcase).to_set << ANY
+    ANY = "member"
 
     def matches?(member : Domain::Member) : Bool
       name == ANY || member.kind.keyword == name

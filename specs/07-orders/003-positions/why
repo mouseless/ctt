@@ -1,11 +1,11 @@
 $ bake --why ':type'
 why -> type Customer
   entity
-    BBA+4999 +++ :type#customer -> main.bake:10:3
-  ~~BBA+4984 --- :type -> main.bake:9:3~~
-  ~~BBA-4985 +++ :type -> main.bake:12:3~~
+    M±B+4999 +++ :type#customer -> main.bake:12:3
+  ~~M±B+4984 --- :type -> main.bake:11:3~~
+  ~~M±B-4985 +++ :type -> main.bake:14:3~~
 why -> type Order
   entity
-    BBA+4984 --- :type -> main.bake:9:3
-  ~~BBA+0010 +++ :type#order -> main.bake:11:3~~
-  ~~BBA-4985 +++ :type -> main.bake:12:3~~
+    M±B+4984 --- :type -> main.bake:11:3
+  ~~M±B+0010 +++ :type#order -> main.bake:13:3~~
+  ~~M±B-4985 +++ :type -> main.bake:14:3~~

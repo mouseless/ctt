@@ -20,6 +20,7 @@ module Bake::Parsing
     Pipe
     Question
     Order
+    Json
     EndOfFile
   end
 

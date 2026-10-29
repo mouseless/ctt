@@ -71,6 +71,18 @@ rather than another language's conventions.
   from another folder is named from the shared parent (`Syntax::Rule`). Group
   files by concern, and don't repeat a folder's name in its main type's file
   (`domain/model.cr`, not `model/model.cr`).
+- Blank lines, the minimum that keeps code readable (the formatter keeps them
+  but never adds any):
+  - before a result: a method's last expression, or an unconditional `return`
+    ending a branch, when more than one statement comes before it;
+  - after a guard (`return … if`, `raise`, `next`, `break`, a `fail`) unless
+    a guard of the same kind or an `end` follows, so a `return` and a `raise`
+    read as two steps. A guard has no blank line before it: it checks what the
+    lines above set up;
+  - after a multi-line `end` or `}` unless another closer follows.
+- Constants that belong together share a prefix naming their group
+  (`MODE_DEV`, `MODE_PROD`; `EXIT_SUCCESS`), and a blank line sets each group
+  apart.
 - A class or struct with no body goes on one line,
   `class ConfigError < Error; end`. Methods have no one-line form: the
   formatter expands `def x; …; end`, and Crystal has no `def x = …`.

@@ -1,34 +1,51 @@
 module Bake::Domain
+  # A member of a kind, wrapping its own JSON object: edits change the JSON,
+  # which is what the model exports.
   class Member
-    getter kind : MemberKind
-    getter name : String
+    NAME        = "name"
+    ANNOTATIONS = "annotations"
+
+    getter kind : Kind
+    getter json : Hash(String, JSON::Any)
     getter owner : Member?
-    getter annotations = [] of Annotation
     getter children = [] of Member
 
-    def initialize(@kind : MemberKind, @name : String, @owner : Member? = nil)
+    def initialize(@kind : Kind, @json : Hash(String, JSON::Any), @owner : Member? = nil)
+    end
+
+    def name : String
+      json[NAME].as_s
     end
 
     def label : String
-      "#{kind.keyword} #{path}"
+      "#{kind.keyword} #{full_id}"
     end
 
-    def path : String
-      owner_path = owner.try(&.path)
-      owner_path ? "#{owner_path}.#{name}" : name
+    # The owners' ids and this member's own, joined by '.'.
+    def full_id : String
+      owner_id = owner.try(&.full_id)
+      owner_id ? "#{owner_id}.#{name}" : name
     end
 
-    def add(new_annotation : Annotation) : Nil
-      remove(new_annotation.name)
-      annotations << new_annotation
+    def annotation_names : Array(String)
+      annotations.map { |entry| entry[NAME].as_s }
+    end
+
+    def add(name : String) : Nil
+      remove(name)
+      annotations << JSON::Any.new({NAME => JSON::Any.new(name)})
     end
 
     def remove(name : String) : Nil
-      annotations.reject! { |existing| existing.name == name }
+      annotations.reject! { |entry| entry[NAME].as_s == name }
     end
 
     def self_and_descendants : Array(Member)
       [self] + children.flat_map(&.self_and_descendants)
+    end
+
+    private def annotations : Array(JSON::Any)
+      json[ANNOTATIONS].as_a
     end
   end
 end

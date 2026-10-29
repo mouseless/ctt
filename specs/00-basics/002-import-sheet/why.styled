@@ -1,0 +1,6 @@
+$ bake --why ':type#customer'
+[green bold]why[/] → [yellow bold]type Customer[/]
+  [magenta]entity[/]
+    [gray]M±B+0000[/] [green]+++[/] :type#customer → [cyan italic]customers are entities[/] → [gray link]entities.bake:8:3[/]
+  [magenta]audited[/]
+    [gray]M±B+0000[/] [green]+++[/] :type.entity → [cyan italic]entities are audited[/] → [gray link]main.bake:8:3[/]

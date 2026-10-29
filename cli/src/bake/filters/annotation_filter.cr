@@ -3,15 +3,17 @@ require "./filter"
 module Bake::Filters
   struct AnnotationFilter < Filter
     def matches?(member : Domain::Member) : Bool
-      member.annotations.any? { |existing| Domain::Naming.matches?(name, existing.name) }
+      member.annotation_names.any? { |existing| Domain::Naming.matches?(name, existing) }
     end
 
     def failure(member : Domain::Member) : Miss
       miss = Miss.new.text("expected annotations to include ").value(to_s).text(" but it has ")
-      return miss.text("none") if member.annotations.empty?
-      member.annotations.each_with_index do |existing, index|
+      names = member.annotation_names
+      return miss.text("none") if names.empty?
+
+      names.each_with_index do |existing, index|
         miss.text(", ") unless index.zero?
-        miss.value(".#{Domain::Naming.kebab(existing.name)}")
+        miss.value(".#{Domain::Naming.kebab(existing)}")
       end
 
       miss

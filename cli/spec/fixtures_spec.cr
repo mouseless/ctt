@@ -1,37 +1,7 @@
 require "./spec_helper"
 
-SPECS_ROOT = Path[__DIR__].parent.parent / "specs"
-# Pending until the redesign's foundation (PLAN.md, work order step 2).
-IGNORED_FIXTURES = Set{
-  "00-basics/001-add-annotation",
-  "00-basics/003-member-paths",
-  "00-basics/004-selector-list",
-  "00-basics/902-unknown-annotation",
-  "01-annotations/001-missing-annotation",
-  "06-import/001-later-sheet-wins",
-  "06-import/002-folder-glob",
-  "06-import/003-nested-glob",
-  "06-import/004-imported-once",
-  "07-orders/001-later-tier-wins",
-  "07-orders/002-override-level",
-  "07-orders/003-positions",
-  "07-orders/004-inherited-order",
-  "07-orders/005-define-layer",
-  "07-orders/006-config-default",
-  "07-orders/007-global",
-  "07-orders/008-unknown-neighbour",
-  "07-orders/902-unknown-layer",
-  "08-model/001-model-src",
-  "08-model/002-other-metamodel",
-  "08-model/003-merged-models",
-  "08-model/901-missing-model",
-  "08-model/902-invalid-model",
-  "08-model/903-unnamed-type",
-  "08-model/904-unknown-kind",
-  "09-export/001-export-model",
-  "09-export/901-unknown-export",
-  "09-export/902-export-in-import",
-}
+SPECS_ROOT       = Path[__DIR__].parent.parent / "specs"
+IGNORED_FIXTURES = Set(String).new
 
 ENTRY_SHEET = Bake::Project::ENTRY
 
@@ -49,12 +19,12 @@ def error_case?(dir : Path) : Bool
   File.exists?(dir / "error")
 end
 
-def project_in(dir : Path, emit : Set(String) = Set(String).new) : Bake::Project
-  Bake::Project.new((dir / ENTRY_SHEET).to_s, emit)
+def project_in(dir : Path) : Bake::Project
+  Bake::Project.new((dir / ENTRY_SHEET).to_s)
 end
 
-def run_case(dir : Path, emit : Set(String) = Set(String).new) : Bake::Baking::Run
-  project_in(dir, emit).run(relative_to: dir.to_s)
+def run_case(dir : Path) : Bake::Baking::Result
+  project_in(dir).run(relative_to: dir.to_s)
 end
 
 def expected_files(dir : Path) : Hash(String, JSON::Any)
@@ -68,8 +38,9 @@ end
 # An export's file in out/, whatever path the sheet's export names.
 EXPORT_FILES = {"model" => "model.json"}
 
-def exports_for(expected : Hash(String, JSON::Any)) : Set(String)
-  EXPORT_FILES.select { |_, file| expected.has_key?(file) }.keys.to_set
+# What the run exports, for each file the case expects.
+def exports(run : Bake::Baking::Result, expected : Hash(String, JSON::Any)) : Hash(String, JSON::Any?)
+  EXPORT_FILES.select { |_, file| expected.has_key?(file) }.to_h { |name, file| {file, run.export(name)} }
 end
 
 WHY_COMMAND = /\A\$ bake (--why|--why-not) '([^']*)'(?: (\S+))?\z/
@@ -87,6 +58,7 @@ end
 def why_runs(dir : Path, file : String = "why") : Array(WhyRun)
   path = dir / file
   return [] of WhyRun unless File.exists?(path)
+
   runs = [] of WhyRun
   command = nil.as(Regex::MatchData?)
   lines = [] of String
@@ -99,6 +71,7 @@ def why_runs(dir : Path, file : String = "why") : Array(WhyRun)
       lines << line
     end
   end
+
   runs << why_run(command, lines) if command
 
   runs
@@ -133,9 +106,8 @@ describe "Fixtures" do
   case_dirs.reject { |dir| error_case?(dir) }.each do |dir|
     fixture(dir) do
       expected = expected_files(dir)
-      project = project_in(dir, exports_for(expected))
 
-      actual = project.run(relative_to: dir.to_s).files
+      actual = exports(run_case(dir), expected)
 
       actual.should eq(expected)
     end

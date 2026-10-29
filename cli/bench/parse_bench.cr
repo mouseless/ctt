@@ -6,6 +6,7 @@ def sheet(rules : Int32) : String
     rules.times do |index|
       io << "  /* rule #{index} */\n  :type.entity :method#delete-#{index} { add: dangerous }\n"
     end
+
     io << "}\n"
   end
 end

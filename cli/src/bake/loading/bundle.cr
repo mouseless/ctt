@@ -8,23 +8,31 @@ module Bake::Loading
     getter layers = [] of Syntax::LayerEntry
     getter targets = [] of Syntax::Target
     getter settings = [] of {Syntax::Setting, Path}
+    getter sources = [] of {Syntax::Source, Path}
+    getter exports = [] of Syntax::Setting
     getter sheet_count = 0
+    getter parse_time = Time::Span.zero
 
-    def self.load(entry : String, relative_to : String = Dir.current) : Bundle
-      bundle = new(Path[relative_to].expand)
+    SEARCHED = "in the search paths (--lib, BAKE_LIB)"
+
+    def self.load(entry : String, relative_to : String = Dir.current, libs : Array(Path) = [] of Path) : Bundle
+      bundle = new(Path[relative_to].expand, libs)
       bundle.read(Path[entry].expand)
 
       bundle
     end
 
-    def initialize(@base : Path)
+    def initialize(@base : Path, @libs : Array(Path))
       @read = Set(Path).new
     end
 
     protected def read(path : Path) : Nil
       @read << path
       @sheet_count += 1
-      sheet = Parsing::Parser.parse(File.read(path), path.relative_to(@base).to_posix.to_s)
+      text = File.read(path)
+      started = Time.instant
+      sheet = Parsing::Parser.parse(text, path.relative_to(@base).to_posix.to_s)
+      @parse_time += Time.instant - started
       @definitions.concat(sheet.annotations)
       sheet.items.each do |item|
         case item
@@ -32,8 +40,17 @@ module Bake::Loading
         in Syntax::LayerEntry  then @layers << item
         in Syntax::ConfigBlock then item.settings.each { |setting| @settings << {setting, path.parent} }
         in Syntax::Import      then import(item, path.parent)
+        in Syntax::Source      then @sources << {item, path.parent}
+        in Syntax::ExportBlock then export(item, path)
         end
       end
+    end
+
+    # Only the entry sheet, read first, exports.
+    private def export(block : Syntax::ExportBlock, sheet : Path) : Nil
+      raise Diagnostics::SheetError.new(block.position, "only the entry sheet exports") unless sheet == @read.first
+
+      @exports.concat(block.settings)
     end
 
     private def import(item : Syntax::Import, folder : Path) : Nil
@@ -41,9 +58,13 @@ module Bake::Loading
     end
 
     private def sheets_for(item : Syntax::Import, folder : Path) : Array(Path)
-      path = (folder / with_extension(item.path)).expand
-      return Dir.glob(path.to_s).sort!.map { |match| Path[match] } if item.path.includes?(ANY)
-      raise Diagnostics::SheetError.new(item.position, "no sheet '#{item.path}'") unless File.file?(path)
+      text = with_extension(item.path)
+      return Paths.glob(text, folder, @libs) if item.path.includes?(ANY)
+
+      path = Paths.resolve(text, folder, @libs)
+      unless path && File.file?(path)
+        raise Diagnostics::SheetError.new(item.position, "no sheet '#{item.path}'#{Paths.relative?(item.path) ? "" : " #{SEARCHED}"}")
+      end
 
       [path]
     end

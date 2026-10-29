@@ -63,13 +63,13 @@ grouped by the annotation each one places.
 $ bake --why ':method#cancel'
 why -> method Order.Cancel
   dangerous
-    BOA+0000 --- :type#order :method#cancel -> "can be reopened" -> rules/overrides.bake:3:3
-  ~~BBA+0000 +++ :type.entity :method#cancel -> rules/domain.bake:14:3~~
+    M±O+0000 --- :type#order :method#cancel -> "can be reopened" -> rules/overrides.bake:3:3
+  ~~M±B+0000 +++ :type.entity :method#cancel -> rules/domain.bake:14:3~~
 
 $ bake --why-not ':method#approve' dangerous
 why not -> method Order.Approve
   dangerous
-    BBA+0000 :type.entity :method#delete -> expected name to be #delete but it is #approve -> rules/domain.bake:14:3
+    M±B+0000 :type.entity :method#delete -> expected name to be #delete but it is #approve -> rules/domain.bake:14:3
 ```
 
 - A heading says which question it answers, then the member; the value or the
@@ -91,8 +91,9 @@ why not -> method Order.Approve
 ## Styling
 
 A stream is styled when it is a terminal, `TERM` isn't `dumb` and `NO_COLOR` is
-unset; `--color always|never` overrides. Plain output carries the same text,
-ASCII only, with symbols where style would carry meaning.
+unset; `--color always|never` overrides. Plain output carries the same text
+without styling, with symbols where style would carry meaning; it is ASCII
+except for the build phase's `±` in order names.
 
 | Part                                | Styled             | Plain   |
 | ----------------------------------- | ------------------ | ------- |

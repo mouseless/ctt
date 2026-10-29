@@ -1,0 +1,9 @@
+define annotation {
+  entity { target: type }
+  audited { target: type }
+}
+
+annotations {
+  /* customers are entities */
+  :type#customer { add: entity }
+}

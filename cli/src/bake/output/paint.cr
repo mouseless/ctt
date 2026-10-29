@@ -32,6 +32,7 @@ module Bake::Output
 
     def style(text : String, fore : Colorize::ColorANSI = :default, *, bold = false, italic = false, strike = false) : String
       return text unless @enabled
+
       styled = text.colorize.fore(fore)
       styled = styled.bold if bold
       styled = styled.italic if italic
@@ -50,6 +51,7 @@ module Bake::Output
 
     def link(shown : String, file : String, line : Int32?, column : Int32?) : String
       return shown unless @enabled
+
       url = @link_format
         .gsub("{host}", System.hostname)
         .gsub("{path}", URI.encode_path((@base / file).expand.to_s))

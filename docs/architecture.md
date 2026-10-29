@@ -1,102 +1,84 @@
 # Architecture
 
-How the CLI in `cli/` is built, at a high level. Details are in the code;
-behaviour is in [specs.md](specs.md), the command line in [cli.md](cli.md).
-Types live in one namespace per concern, each a folder of `cli/src/bake/`:
-`Parsing`, `Syntax`, `Filters`, `Domain`, `Loading`, `Baking`, `Diagnostics` and
-`Output`, with `CLI`, `Project`, `Position` and `Error` at the root.
+How the `bake` command in `cli/` is built. What the language does is in
+[specs.md](specs.md), and how the command is run in [cli.md](cli.md); this page
+is about the code.
 
-## Stages
+In one sentence: bake reads sheets and a JSON model, applies the sheets' rules
+to the model, and writes JSON.
 
-Four layers, each with its own seam, so a `Program` and a `Model` built in
-memory run without any syntax, and each stage can be timed on its own
-(`--timings`):
+## The four stages
+
+Every run goes through the same four stages, in order:
 
 ```mermaid
 flowchart LR
-    T["sheets"] --> P["Parse<br/>(tokens, syntax tree)"]
-    P --> R["Prepare<br/>(imports, model, metamodel,<br/>plugins, names, selectors, order)"]
+    T["sheets"] --> P["Parse"]
+    P --> R["Prepare"]
     R --> G["Program"]
     R --> M["Model"]
     G --> U["Run"]
     M --> U
-    U --> X["Result<br/>(model, pages, locale, trace)"]
-    X --> W["Write<br/>(files, or stdout)"]
+    U --> X["Result"]
+    X --> W["Write"]
 ```
 
-| Stage   | In → out                                                                                                          | Side effects    |
-| ------- | ----------------------------------------------------------------------------------------------------------------- | --------------- |
-| Parse   | text → tokens → syntax tree, per sheet                                                                            | none            |
-| Prepare | follow imports; read model and metamodel; start plugins; resolve every name; compile selectors; sort declarations | disk, processes |
-| Run     | `program.run(model)` → `Result`                                                                                   | plugin calls    |
-| Write   | `Result` → the export files, or `--why` and `--json` on stdout                                                    | disk, stdout    |
+| Stage   | What it does                                            | Touches          |
+| ------- | ------------------------------------------------------- | ---------------- |
+| Parse   | turns each sheet's text into a syntax tree              | nothing          |
+| Prepare | reads everything the sheets name and checks it          | disk, processes  |
+| Run     | applies the rules to the model                          | plugins          |
+| Write   | writes the exports, or answers `--why` and `--why-not`  | disk, stdout     |
 
-- Every name error is found in Prepare; Run never fails on a name.
-- No streaming between stages: orders are global, so nothing is final before
-  the last declaration, and `--why` needs the whole trace. Write serializes
-  each export straight to its file.
-- The code is being moved to this shape ([PLAN.md](../PLAN.md), work order
-  step 2); the sections below describe it as it is.
+Why it's split this way:
 
-**Speed by design.** Choices of shape, made from the first version:
+- **Errors come early.** Prepare checks every name (annotations, kinds, tiers,
+  exports), so Run never stops halfway on a typo.
+- **Each stage can be used alone.** A `Program` and a `Model` built in memory
+  run without any sheet text, which is how a test or another tool can drive
+  bake directly.
+- **Each stage can be timed.** `--timings` prints how long each took, so a
+  slowdown points at one stage.
+- **Nothing streams.** A rule late in the order can change what an early one
+  did, so nothing is final until Run ends; Write starts after it.
 
-- Names are interned in Prepare, so matching compares integers; the kebab to
-  Pascal mapping runs once per name.
-- A rule index buckets rules by the most selective part of their last compound
-  (an id, then an annotation, then a kind), as browsers do with CSS; matching
-  runs right to left, walking owners only on a hit.
-- The model is parsed once and never copied: members wrap their JSON objects.
-- Plugins start right after parsing, in parallel with loading the model, and
-  calls go in batches.
-- The trace is recorded only for `--why` and `--why-not`.
+## Stage by stage
 
-## Today's pipeline
-
-An entry sheet in, files out; the sheets name everything else.
+`Project` drives the stages: `#prepare` runs Parse and Prepare, `#run` runs the
+rest, and both record their time. The CLI builds a `Project` from the entry
+sheet, and the spec runner builds one per corpus case, so tests run exactly
+like real projects.
 
 ```mermaid
 flowchart LR
-    E["main.bake"] --> L["Bundle.load<br/>(imports, depth-first)"]
-    L --> S["Settings<br/>(config blocks)"]
-    L --> B["Bake.run"]
-    S --> M[Model JSON] --> B
-    B --> O["model.baked.json"]
+    E["main.bake"] --> B["Bundle"]
+    B --> S["Settings"]
+    B --> O["Sources"]
+    B --> X["Exports"]
+    B --> C["Compiler"]
+    S --> C
+    O --> C
+    C --> P["Program"]
+    O --> M["Model"]
+    P --> Z["Result"]
+    M --> Z
+    Z --> W["CLI"]
 ```
 
-- `Project` is an entry sheet. `CLI` builds one from its argument or
-  `main.bake`; the corpus runner builds one per case. Both call `Project#run`,
-  so fixtures run like projects.
-- `Bundle.load` parses the entry sheet and every sheet it imports, each once,
-  into definitions, targets and config blocks in import order.
-- `Settings` folds the config blocks, last one winning, over defaults relative
-  to the entry sheet, and checks names.
-- `CLI` takes arguments, output streams and a working folder and returns an exit
-  code, so specs drive it directly; `cli/src/cli.cr` only calls it.
-- Errors share `Bake::Error`: `SheetError` carries file:line:col, `ModelError`
-  just the model file.
+### Parse
 
-Parsing, in `Bundle.load`, and baking, in `Bake.run`:
+`Tokenizer` turns a sheet into tokens, and the parsers turn tokens into a
+`Sheet`: rules, selectors, declarations and definitions.
 
-```mermaid
-flowchart LR
-    S[sheet text] --> T[Tokenizer] --> P[Parser] --> AST["Sheet<br/>(Rule, Selector, Compound, Filter)"]
-    J[model JSON] --> M["Model<br/>(Member tree)"]
-    AST --> K[Baker]
-    M --> K
-    K --> TR[Trace]
-    K --> M2[baked Model]
-    TR --> E["Explainer<br/>(--why, --why-not)"]
-    M2 --> E
-```
-
-- `Tokenizer` makes a flat list of one-shape `Token`s. Symbols are declared once
-  in `Symbols`, longest match first ([symbols.md](symbols.md)). Each token keeps
-  whether whitespace preceded it (the descendant combinator, the `: ` rule) and
-  the comment before it (a rule's reason). An order (`!theme max-5`) is one
-  token, split later by `OrderParser`.
-- Parsing is recursive descent, one class per construct, sharing a `TokenCursor`
-  and wired lazily by `ParserRegistry`, so mutually dependent parsers never
-  depend on creation order. It reads only tokens, never the text.
+- A token remembers whether whitespace came before it, since that matters in
+  selectors (`a b` versus `a.b`), and the comment before it, which becomes a
+  rule's reason.
+- Two things are read whole as one token and split later: an order
+  (`!theme max-5`) and inline JSON (a `{` that starts with a string).
+- The symbols the tokenizer knows are listed in [symbols.md](symbols.md).
+- There is one parser class per construct. They share a `TokenCursor` and find
+  each other through `ParserRegistry`, which creates each one when it's first
+  needed:
 
 ```mermaid
 flowchart TB
@@ -120,25 +102,99 @@ flowchart TB
     DeclarationParser -->|calls| OrderParser
 ```
 
-- Each `Filter` knows how to match a member and why it doesn't, so `--why-not`
-  reuses matching.
-- `Layers` holds the tiers and levels after every `define layer`, resolves an
-  order inherited down config → target → rule → declaration, and turns it into
-  a sortable value and a name (`-BBA+0000`). Placement problems become
-  warnings.
-- `Baker` collects every declaration as an edit with its order, sorts them by
-  value, then by where they were written, and applies them in turn, so each
-  sees what earlier ones did. It logs every change with its rule and order
-  into the `Trace`. `Run` emits files and answers `--why` from that trace, so
-  explanations can't drift from the run.
-- Output goes through `Paint`, styled or plain: errors and warnings are
-  `Diagnostic`s, and `Explainer` builds `--why` from parts, so both forms come
-  from one text. The CLI picks styled per stream.
+### Prepare
 
-## Performance
+Prepare gathers what the sheets name and compiles the rules.
 
-Any run must finish under 100 ms on the reference machine for a mid-size
-project, so evaluation is shaped for memoization: a node's result depends only
-on its member, the rules reaching it and its owners' results; if none changed,
-it reuses its result and skips its subtree. The current evaluator recomputes
-everything but keeps those seams (rules per member, owners before children).
+- **`Bundle`** reads the entry sheet and every sheet it imports, each only
+  once, in import order. It parses each one as it goes.
+- **`Paths`** finds a path written in a sheet: next to the sheet when it starts
+  with `./`, `../` or `/`, otherwise in the search paths (`--lib`, `BAKE_LIB`).
+- **`Settings`** and **`Exports`** collect `config` and the entry sheet's
+  `export`, the last value winning, and reject unknown names.
+- **`Sources`** loads the model. It reads the last `define metamodel`, then
+  every `define model` (files, globs or inline JSON), merged by id (`Merge`).
+- **`Metamodel`** reads the JSON Schema: which `$defs` are kinds, which fields
+  hold children, and what the defaults are.
+- **`Model`** keeps the JSON as read and wraps each member's object in a
+  `Member`. Nothing is copied, so editing a member edits the JSON that is later
+  exported.
+- **`Compiler`** checks every rule and turns each declaration into a `Step`,
+  placed by its order (see `Layers` below), and sorts them into a `Program`.
+
+### Run
+
+`Program#run` applies the steps one by one, in order, so each sees what the
+earlier ones did. It returns a `Result`: the edited model, ready to export.
+
+When `--why` or `--why-not` is asked, it also records every change in a
+`Trace`, with the rule and order behind it. The answers are built from that
+trace, so an explanation always matches what the run did. Without those flags
+nothing is recorded.
+
+### Write
+
+The CLI is the last stage. It writes each export to the path the entry sheet
+gives, or prints the answers to `--why` and `--why-not`. `CLI` takes its
+arguments, output streams and working folder as parameters and returns an exit
+code, so specs call it directly; `cli/src/cli.cr` only starts it.
+
+## Pieces used across stages
+
+- **`Filter`s** match a member (`:type`, `.entity`, `#order`) and can also say
+  why a member doesn't match. `--why-not` reuses them, so its answers come from
+  the same code as matching.
+- **`Layers`** holds the tiers and levels, resolves an order inherited from
+  config down to a declaration, and turns it into a number to sort by and a
+  name for output (`M±B+0000`). A layer placed next to one that doesn't exist
+  becomes a warning.
+- **Errors** are all a `Bake::Error`: `SheetError` points at a file, line and
+  column, and `ModelError` at a file only.
+- **Output** goes through `Paint`, which renders the same text styled for a
+  terminal or plain for everything else. `Diagnostic` formats errors and
+  warnings; `Explainer` builds the `--why` and `--why-not` answers.
+
+## Where things live
+
+Each folder of `cli/src/bake/` is one namespace:
+
+| Folder         | Holds                                                  |
+| -------------- | ------------------------------------------------------ |
+| `parsing/`     | the tokenizer and the parsers                          |
+| `syntax/`      | what parsing produces: sheets, rules, selectors        |
+| `loading/`     | Prepare's reading: sheets, paths, settings, sources    |
+| `domain/`      | the metamodel, model, members and naming               |
+| `filters/`     | selector filters                                       |
+| `baking/`      | the compiler, program, layers, trace and result        |
+| `diagnostics/` | errors, warnings and "did you mean" hints              |
+| `output/`      | styling and `--why` answers                            |
+
+`CLI`, `Project`, `Position` and `Error` sit at the root.
+
+## Speed
+
+The target is any run under 100 ms on the reference machine for a mid-size
+project. The code is shaped for that from the start; these choices are about
+structure, not tuning.
+
+Already in place:
+
+- The model is parsed once and never copied.
+- The trace is recorded only when asked for.
+- Each stage is timed on its own.
+
+Still to come ([PLAN.md](../PLAN.md)):
+
+- **Interned names.** Prepare will turn every name into a number, so matching
+  compares numbers instead of strings.
+- **A rule index.** Rules will be grouped by the most specific part of their
+  selector (an id, then an annotation, then a kind), so a member is only checked
+  against rules that could match it, the way browsers handle CSS. Matching will
+  run right to left, looking at owners only after the member itself matches.
+- **Plugins in parallel.** Plugins will start right after parsing, while the
+  model loads, and calls will go in batches.
+- **Reuse between runs.** A member's result depends only on the member, the
+  rules that reach it and its owners' results. When none of those change, the
+  result can be reused and its subtree skipped. Today everything is recomputed,
+  but the code keeps that shape: rules are found per member, and owners come
+  before children.

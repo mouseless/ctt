@@ -1,0 +1,9 @@
+/* themes come after the main rules; overrides come last in each tier */
+define layer {
+  tier {
+    theme { after: main; }
+  }
+  level {
+    override { at: last; }
+  }
+}

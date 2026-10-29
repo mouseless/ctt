@@ -1,12 +1,12 @@
 $ bake --why ':column#total'
 [green bold]why[/] → [yellow bold]column Sales.Orders.Total[/]
   [magenta]money[/]
-    [gray]BBA+0000[/] [green]+++[/] :table#orders :column#total → [cyan italic]totals are money[/] → [gray link]main.bake:21:3[/]
+    [gray]M±B+0000[/] [green]+++[/] :table#orders :column#total → [cyan italic]totals are money[/] → [gray link]main.bake:21:3[/]
 
 $ bake --why ':table'
 [green bold]why[/] → [yellow bold]table Sales.Orders[/]
   [magenta]audited[/]
-    [gray]BBA+0000[/] [green]+++[/] :module#sales :table → [gray link]main.bake:22:3[/]
+    [gray]M±B+0000[/] [green]+++[/] :module#sales :table → [gray link]main.bake:22:3[/]
 [green bold]why[/] → [yellow bold]table Sales.Customers[/]
   [magenta]audited[/]
-    [gray]BBA+0000[/] [green]+++[/] :module#sales :table → [gray link]main.bake:22:3[/]
+    [gray]M±B+0000[/] [green]+++[/] :module#sales :table → [gray link]main.bake:22:3[/]

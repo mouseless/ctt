@@ -1,0 +1,10 @@
+/* Tiers and levels the order cases share. */
+define layer {
+  tier {
+    theme { after: main; }
+  }
+  level {
+    infra { at: first; }
+    override { at: last; }
+  }
+}

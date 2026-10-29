@@ -1,0 +1,6 @@
+define metamodel { src: "../../model.schema.json"; }
+define model {
+  "types": [
+    { "name": "Customer" },
+  ]
+}

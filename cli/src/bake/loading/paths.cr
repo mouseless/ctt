@@ -1,0 +1,33 @@
+module Bake::Loading
+  # A path in a sheet: relative to the sheet when it starts with ./, ../ or /,
+  # otherwise looked up in the search paths, in order.
+  module Paths
+    RELATIVE = {"./", "../", "/"}
+
+    # Where the path could be, first choice first.
+    def self.candidates(text : String, folder : Path, libs : Array(Path)) : Array(Path)
+      return [(folder / text).expand] if relative?(text)
+
+      libs.map { |dir| (dir / text).expand }
+    end
+
+    def self.resolve(text : String, folder : Path, libs : Array(Path)) : Path?
+      candidates(text, folder, libs).find { |path| File.exists?(path) }
+    end
+
+    # Every file a glob matches, in path order, from the first place it
+    # matches anything.
+    def self.glob(text : String, folder : Path, libs : Array(Path)) : Array(Path)
+      candidates(text, folder, libs).each do |pattern|
+        matches = Dir.glob(pattern.to_s).sort!
+        return matches.map { |match| Path[match] } unless matches.empty?
+      end
+
+      [] of Path
+    end
+
+    def self.relative?(text : String) : Bool
+      RELATIVE.any? { |prefix| text.starts_with?(prefix) }
+    end
+  end
+end

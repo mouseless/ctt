@@ -24,7 +24,7 @@ def scratch_dir : Path
 end
 
 # A copy of a case, two folders deep like in specs/, next to the files cases
-# share (the metamodel).
+# share (the metamodel, the order cases' layers).
 def project_from(fixture : String) : Path
   root = scratch_dir
   project = root / "group" / "case"
@@ -35,7 +35,7 @@ def project_from(fixture : String) : Path
   project
 end
 
-SHARED_FILES = ["model.schema.json"]
+SHARED_FILES = ["model.schema.json", "layers.bake"]
 
 def project_with(sheet : String) : Path
   project = scratch_dir
@@ -63,6 +63,7 @@ def style(text : String, names : Array(String), base : Path) : String
       linked = true
       next
     end
+
     styled = case name
              when "bold"    then styled.bold
              when "dim"     then styled.mode(:dim)
@@ -80,6 +81,7 @@ def style(text : String, names : Array(String), base : Path) : String
 
   shown = styled.toggle(true).to_s
   return shown unless linked
+
   file = (base / text.match!(LOCATION)[1]).expand
 
   "\e]8;;file://#{System.hostname}#{URI.encode_path(file.to_s)}\e\\#{shown}\e]8;;\e\\"

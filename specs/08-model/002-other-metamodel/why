@@ -1,12 +1,12 @@
 $ bake --why ':column#total'
 why -> column Sales.Orders.Total
   money
-    BBA+0000 +++ :table#orders :column#total -> "totals are money" -> main.bake:21:3
+    M±B+0000 +++ :table#orders :column#total -> "totals are money" -> main.bake:21:3
 
 $ bake --why ':table'
 why -> table Sales.Orders
   audited
-    BBA+0000 +++ :module#sales :table -> main.bake:22:3
+    M±B+0000 +++ :module#sales :table -> main.bake:22:3
 why -> table Sales.Customers
   audited
-    BBA+0000 +++ :module#sales :table -> main.bake:22:3
+    M±B+0000 +++ :module#sales :table -> main.bake:22:3

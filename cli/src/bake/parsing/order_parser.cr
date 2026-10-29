@@ -22,6 +22,7 @@ module Bake::Parsing
           default = true
         else
           cursor.fail(token, "one order is enough; this is the second") if order
+
           order = OrderParser.spec(token.text, token.position.copy_with(column: token.position.column + 1))
           cursor.fail(token, "expected an order after '!'") unless order
         end
@@ -39,6 +40,7 @@ module Bake::Parsing
         word = match[0]
         position = start.copy_with(column: start.column + match.begin)
         raise Diagnostics::SheetError.new(position, "a position ends an order") if offset
+
         found = word.match(POSITION)
         if word == GLOBAL && words.empty? && !global
           global = true
@@ -48,6 +50,7 @@ module Bake::Parsing
           words << Syntax::OrderWord.new(word, position)
         end
       end
+
       return nil if words.empty? && !global && offset.nil?
 
       Syntax::OrderSpec.new(global, words, offset, start)

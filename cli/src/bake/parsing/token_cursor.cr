@@ -26,6 +26,7 @@ module Bake::Parsing
 
     def accept?(kind : TokenKind) : Bool
       return false unless current.kind == kind
+
       advance
 
       true
@@ -80,7 +81,11 @@ module Bake::Parsing
     end
 
     def fail(token : Token, problem : String) : NoReturn
-      raise Diagnostics::SheetError.new(token.position, problem)
+      fail_at(token.position, problem)
+    end
+
+    def fail_at(position : Position, problem : String) : NoReturn
+      raise Diagnostics::SheetError.new(position, problem)
     end
   end
 end

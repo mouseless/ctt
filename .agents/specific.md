@@ -43,6 +43,7 @@ Each case is a folder, run as a bare `bake` in it, like a real project:
 
 ```text
 specs/model.schema.json      the C#-shaped metamodel most cases share
+specs/layers.bake            the tiers and levels the order cases share
 specs/00-basics/001-plain-page/
   main.bake                  the entry sheet; defines the model, metamodel
   model.json                 the model it defines
@@ -60,10 +61,11 @@ specs/00-basics/901-unclosed-rule/
   `out/model.json`, `out/pages/<name>.page.json`, `out/locale.json`. So a case
   needs no `export` block; writing to export paths has its own cases and CLI
   specs.
-- Cases share `specs/model.schema.json` through
-  `define metamodel { src: "../../model.schema.json"; }`; a CLI spec copying a
-  case copies it along (`SHARED_FILES`). Cases in `08-model` use their own,
-  unrelated metamodels, so nothing about the C# shape gets hard-coded.
+- Shared files sit at the corpus root, reached with `../../`: the metamodel
+  through `define metamodel { src: "../../model.schema.json"; }`, sheets
+  through `import "../../layers";`. A CLI spec copying a case copies them
+  along (`SHARED_FILES`). Cases in `08-model` use their own, unrelated
+  metamodels, so nothing about the C# shape gets hard-coded.
 - `why`: `$ bake --why <selector>` or `$ bake --why-not <selector> <name>` (or
   `--show-every-miss` for the name) lines, each followed by its plain output
   (ASCII, no colour, strikethrough as `~~…~~`).
@@ -74,11 +76,11 @@ specs/00-basics/901-unclosed-rule/
   line.
 - Groups, in teaching order: `00-basics`, `01-annotations`, `02-relations`,
   `03-slots`, `04-components`, `05-config`, `06-import`, `07-orders`,
-  `08-model`, `09-export`. A fixture
-  MUST NOT use syntax no earlier group introduced; a case needing a later
-  feature moves to that group. New groups take the next free number; gaps
-  stay. Refer to fixtures by name. Errors live with the feature they break,
-  `9xx-` prefixed.
+  `08-model`, `09-export`. `00-basics` introduces a plain import, so any case
+  can share sheets; `06-import` covers the details. A fixture MUST NOT use
+  syntax no earlier group introduced; a case needing a later feature moves to
+  that group. New groups take the next free number; gaps stay. Refer to
+  fixtures by name. Errors live with the feature they break, `9xx-` prefixed.
 
 Shapes still to come (annotation properties, relations, pages) are recorded
 here as fixtures need them.

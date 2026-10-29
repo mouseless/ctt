@@ -1,6 +1,6 @@
 $ bake --why ':type#customer'
 [green bold]why[/] → [yellow bold]type Customer[/]
   [magenta]entity[/]
-    [gray]TBA+0000[/] [green]+++[/] :type#customer → [gray link]main.bake:12:3[/]
-    [gray strike]???+0005 --- :type → between business and theme → [/][gray strike link]main.bake:10:3[/]
-    [gray strike]BBA+0000 +++ :type → [/][gray strike link]main.bake:11:3[/]
+    [gray]T±B+0000[/] [green]+++[/] :type#customer → [gray link]main.bake:14:3[/]
+    [gray strike]???+0005 --- :type → between main and theme → [/][gray strike link]main.bake:12:3[/]
+    [gray strike]M±B+0000 +++ :type → [/][gray strike link]main.bake:13:3[/]

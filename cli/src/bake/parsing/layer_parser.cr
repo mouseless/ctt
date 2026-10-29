@@ -19,6 +19,7 @@ module Bake::Parsing
       cursor.until_closed(open) do
         axis = cursor.expect_name
         cursor.fail(axis, "expected '#{TIER}' or '#{LEVEL}', found '#{axis.text}'") unless {TIER, LEVEL}.includes?(axis.text)
+
         axis_open = cursor.expect(TokenKind::LeftBrace, "{")
         cursor.until_closed(axis_open) { entries << parse_entry(axis.text) }
       end
@@ -29,10 +30,13 @@ module Bake::Parsing
     private def parse_entry(axis : String) : Syntax::LayerEntry
       name = cursor.expect_name
       cursor.fail(name, "'#{name.text}' is reserved for positions") if RESERVED.includes?(name.text)
+
       unless cursor.current.kind.left_brace?
         cursor.end_statement
+
         return Syntax::LayerEntry.new(axis, name.text, name.position, nil, nil, nil)
       end
+
       open = cursor.advance
       placement = nil.as(String?)
       target = nil.as(Token?)
@@ -43,6 +47,7 @@ module Bake::Parsing
         case property.text
         when AT
           cursor.fail(value, "expected first or last, found '#{value.text}'") unless ENDS.includes?(value.text)
+
           placement = value.text
         when BEFORE, AFTER
           placement = property.text
@@ -50,6 +55,7 @@ module Bake::Parsing
         else
           cursor.fail(property, "unknown placement '#{property.text}'; use #{AT}, #{BEFORE} or #{AFTER}")
         end
+
         cursor.end_statement
       end
 

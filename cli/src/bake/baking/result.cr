@@ -1,24 +1,20 @@
 module Bake::Baking
-  class Run
+  # What a run made, in memory: Write turns it into files, or answers --why
+  # and --why-not from it.
+  class Result
     WHY     = "--why"
     WHY_NOT = "--why-not"
+    MODEL   = "model"
+    EXPORTS = [MODEL, "pages", "locale"]
 
     getter model : Domain::Model
-    getter sheet_count : Int32
-    getter output : Path
-    getter warnings : Array(Diagnostics::Diagnostic)
 
-    def initialize(@model : Domain::Model, @trace : Trace, @sheet_count : Int32, @emit : Set(String), @output : Path, @warnings : Array(Diagnostics::Diagnostic))
+    def initialize(@model : Domain::Model, @trace : Trace)
     end
 
-    def files : Hash(String, JSON::Any)
-      files = {} of String => JSON::Any
-      @emit.each do |option|
-        raise NotImplementedError.new("emit #{option}") unless option == "model"
-        files[OPT_IN_FILES[option]] = @model.to_json_any
-      end
-
-      files
+    # What an export writes; nil for one this run can't produce yet.
+    def export(name : String) : JSON::Any?
+      @model.to_json_any if name == MODEL
     end
 
     def why(selector : String, paint : Output::Paint = Output::Paint.plain) : String

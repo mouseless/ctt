@@ -4,12 +4,14 @@ module Bake::Baking
   # Tiers and levels, in order, and how a resolved order turns into a sortable
   # value and a name.
   class Layers
-    TIERS      = ["business", "theme"]
-    LEVELS     = ["infra", "base", "override"]
-    EXTENSIONS = ["add", "edit"]
-    BUILT_IN   = ResolvedOrder.new("business", "base", 0, false)
-    SLOT_SPAN  = 10_000_i64
-    UNPLACED   = "???"
+    TIERS     = ["main"]
+    LEVELS    = ["base"]
+    BUILD     = "build"
+    CONFIGURE = "configure"
+    PHASES    = {BUILD => '±', CONFIGURE => '~'}
+    BUILT_IN  = ResolvedOrder.new("main", "base", 0, false)
+    SLOT_SPAN = 10_000_i64
+    UNPLACED  = "???"
 
     getter tiers : Array(String) = TIERS.dup
     getter levels : Array(String) = LEVELS.dup
@@ -21,6 +23,7 @@ module Bake::Baking
 
     def resolve(base : ResolvedOrder, spec : Syntax::OrderSpec?) : ResolvedOrder
       return base unless spec
+
       tier, level = base.tier, base.level
       spec.words.each do |word|
         if tiers.includes?(word.text)
@@ -35,21 +38,23 @@ module Bake::Baking
       ResolvedOrder.new(tier, level, spec.offset || base.offset, base.global || spec.global)
     end
 
-    # Slots run tier, then add before edit, then level, 10,000 apart, with the
-    # first tier's middle level edit at zero. A global order is its offset.
-    def value(order : ResolvedOrder, extension : String) : Int64
+    # Slots run tier, then phase, then level, 10,000 apart, with the first
+    # tier's middle level configure at zero. A global order is its offset.
+    def value(order : ResolvedOrder, phase : String) : Int64
       return order.offset.to_i64 if order.global
+
       size = levels.size
-      index = tiers.index!(order.tier) * 2 * size + EXTENSIONS.index!(extension) * size + levels.index!(order.level)
+      index = tiers.index!(order.tier) * 2 * size + PHASES.keys.index!(phase) * size + levels.index!(order.level)
       zero = size + (size - 1) // 2
 
       (index - zero).to_i64 * SLOT_SPAN + order.offset
     end
 
-    def name(run : String, order : ResolvedOrder, extension : String) : String
-      letters = order.global ? UNPLACED : "#{order.tier[0].upcase}#{order.level[0].upcase}#{extension[0].upcase}"
+    # Most significant first, as orders sort: tier, phase, level, offset.
+    def name(order : ResolvedOrder, phase : String) : String
+      letters = order.global ? UNPLACED : "#{order.tier[0].upcase}#{PHASES[phase]}#{order.level[0].upcase}"
 
-      "#{run}#{letters}#{"%+05d" % order.offset}"
+      "#{letters}#{"%+05d" % order.offset}"
     end
 
     private def place(entry : Syntax::LayerEntry) : Nil

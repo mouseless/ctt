@@ -9,6 +9,7 @@ module Bake::Parsing
       value = cursor.expect_name
       order, default = @parsers.orders.parse
       cursor.fail(property, "'!default' is not supported yet") if default
+
       cursor.end_statement
 
       Syntax::Declaration.new(property.text, value.text, property.position, value.position, order)

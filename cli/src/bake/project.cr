@@ -1,25 +1,48 @@
 module Bake
+  # The stages before Write: everything an entry sheet names, read, checked
+  # and compiled, then run.
+  record Prepared, program : Baking::Program, model : Domain::Model, exports : Loading::Exports, sheet_count : Int32
+
   class Project
-    ENTRY = "main.bake"
+    ENTRY         = "main.bake"
+    STAGE_PARSE   = "parse"
+    STAGE_PREPARE = "prepare"
+    STAGE_RUN     = "run"
 
     getter entry : String
-    getter emit : Set(String)
+    getter libs : Array(Path)
+    getter timings = {} of String => Time::Span
 
-    def initialize(@entry : String, @emit : Set(String) = Set(String).new)
+    def initialize(@entry : String, @libs : Array(Path) = [] of Path)
     end
 
-    def run(relative_to : String = Dir.current) : Baking::Run
-      bundle = Loading::Bundle.load(entry, relative_to)
-      settings = Loading::Settings.new(bundle.settings, Path[entry].expand.parent)
+    def run(relative_to : String = Dir.current, traced : Bool = false) : Baking::Result
+      prepared = prepare(relative_to)
 
-      Bake.run(bundle, model(settings, Path[relative_to].expand), settings, emit)
+      run(prepared, traced)
     end
 
-    private def model(settings : Loading::Settings, base : Path) : Domain::Model
-      return Domain::Model.read(settings.model, settings.model.relative_to(base).to_posix.to_s) if File.exists?(settings.model)
-      settings.model_value.try { |value| raise Diagnostics::SheetError.new(value.position, "no model '#{value.text}'") }
+    def run(prepared : Prepared, traced : Bool = false) : Baking::Result
+      started = Time.instant
+      result = prepared.program.run(prepared.model, traced)
+      @timings[STAGE_RUN] = Time.instant - started
 
-      Domain::Model.new([] of Domain::Member)
+      result
+    end
+
+    # Parse is every sheet's tokens and syntax; the rest of reading,
+    # checking and compiling is Prepare.
+    def prepare(relative_to : String = Dir.current) : Prepared
+      started = Time.instant
+      bundle = Loading::Bundle.load(entry, relative_to, libs)
+      settings = Loading::Settings.new(bundle.settings)
+      metamodel, model = Loading::Sources.new(bundle.sources, Path[relative_to].expand, libs).load
+      exports = Loading::Exports.new(bundle.exports, Path[entry].expand.parent)
+      program = Baking::Compiler.new(bundle, metamodel, Baking::Layers.new(bundle.layers), settings.orders).compile
+      @timings[STAGE_PARSE] = bundle.parse_time
+      @timings[STAGE_PREPARE] = Time.instant - started - bundle.parse_time
+
+      Prepared.new(program, model, exports, bundle.sheet_count)
     end
   end
 end

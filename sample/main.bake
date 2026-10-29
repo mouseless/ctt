@@ -1,5 +1,8 @@
-config {
-  emit: model;
+define metamodel { src: "../specs/model.schema.json"; }
+define model { src: "./model.json"; }
+
+export {
+  model: ".baked/model.baked.json";
 }
 
-import "rules/*";
+import "./rules/*";

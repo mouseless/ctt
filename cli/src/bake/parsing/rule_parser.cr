@@ -9,8 +9,10 @@ module Bake::Parsing
       while cursor.accept?(TokenKind::Comma)
         selectors << @parsers.selectors.parse
       end
+
       order, default = @parsers.orders.parse
       cursor.fail(first, "'!default' goes on declarations") if default
+
       open = cursor.expect(TokenKind::LeftBrace, "{")
       declarations = [] of Syntax::Declaration
       cursor.until_closed(open) { declarations << @parsers.declarations.parse }

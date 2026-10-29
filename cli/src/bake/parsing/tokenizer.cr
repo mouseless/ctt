@@ -7,6 +7,8 @@ module Bake::Parsing
     DASH          = '-'
     ORDER_MARK    = '!'
     ORDER_ENDS    = {'{', '}', ';', '!', '\n'}
+    JSON_OPEN     = '{'
+    JSON_CLOSE    = '}'
 
     def initialize(source : String, @file : String)
       @chars = source.chars
@@ -54,6 +56,7 @@ module Bake::Parsing
           advance
         end
       end
+
       COMMENT_CLOSE.size.times { advance }
       @comment = text.strip
     end
@@ -65,6 +68,7 @@ module Bake::Parsing
       return token(TokenKind::Name, read_name, start) if char.ascii_lowercase?
       return token(TokenKind::Text, read_text(start), start) if char == QUOTE
       return token(TokenKind::Order, read_order, start) if char == ORDER_MARK
+      return token(TokenKind::Json, read_json(start), start) if json_start?
 
       symbol = Symbols.longest(@chars, @index) || raise Diagnostics::SheetError.new(start, "unexpected character '#{char}'")
       symbol.size.times { advance }
@@ -78,6 +82,7 @@ module Bake::Parsing
         while peek == DASH
           dashes = peek(1) == DASH ? 2 : 1
           break unless peek(dashes).try { |char| char.ascii_lowercase? || char.ascii_number? }
+
           dashes.times { io << DASH; advance }
           read_segment(io)
         end
@@ -102,12 +107,65 @@ module Bake::Parsing
       end
     end
 
+    # A '{' whose first token is a string opens JSON, read whole to its
+    # matching '}' and parsed later; no other block starts with a string.
+    private def json_start? : Bool
+      return false unless peek == JSON_OPEN
+
+      offset = 1
+      while peek(offset).try(&.whitespace?)
+        offset += 1
+      end
+
+      peek(offset) == QUOTE
+    end
+
+    private def read_json(start : Position) : String
+      depth = 0
+      String.build do |io|
+        loop do
+          char = peek || raise Diagnostics::SheetError.new(start, "unclosed '{'")
+          if char == QUOTE
+            io << read_quoted
+            next
+          end
+
+          io << char
+          advance
+          depth += 1 if char == JSON_OPEN
+          depth -= 1 if char == JSON_CLOSE
+          break if depth.zero?
+        end
+      end
+    end
+
+    # A JSON string as written, escapes and quotes included.
+    private def read_quoted : String
+      String.build do |io|
+        io << QUOTE
+        advance
+        until peek == QUOTE
+          char = peek || return io.to_s
+          io << char
+          advance
+          if char == ESCAPE && (escaped = peek)
+            io << escaped
+            advance
+          end
+        end
+
+        io << QUOTE
+        advance
+      end
+    end
+
     private def read_text(start : Position) : String
       advance
       text = String.build do |io|
         until peek == QUOTE
           char = peek
           raise Diagnostics::SheetError.new(start, "unclosed string") if char.nil? || char == '\n'
+
           advance
           if char == ESCAPE
             io << (peek || raise Diagnostics::SheetError.new(start, "unclosed string"))
@@ -117,6 +175,7 @@ module Bake::Parsing
           end
         end
       end
+
       advance
 
       text
@@ -141,6 +200,7 @@ module Bake::Parsing
       else
         @column += 1
       end
+
       @index += 1
     end
 

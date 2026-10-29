@@ -57,7 +57,7 @@ components  { selector { declarations } }
 | `slots`       | component, ending in a slot | the member each component renders | components       |
 | `components`  | component                   | the member it renders             | components       |
 
-The element is always what the target configures, and the filters always say
+The element is always what the target works on, and the filters always say
 which member. A selector without an element selects the member itself in domain
 targets; in UI targets it is `*`, any component rendering the member.
 
@@ -112,9 +112,9 @@ config {
 }
 ```
 
-| Setting | Default                    | Meaning                                                |
-| ------- | -------------------------- | ------------------------------------------------------ |
-| `order` | `business base` per target | each target's default tier and level ([Order](#order)) |
+| Setting | Default                | Meaning                                                |
+| ------- | ---------------------- | ------------------------------------------------------ |
+| `order` | `main base` per target | each target's default tier and level ([Order](#order)) |
 
 - The last one in import order wins, per target.
 - An unknown setting is a build error with a "did you mean" hint.
@@ -522,7 +522,7 @@ define annotation {
   ui-route { target: type; path: string?; }
 }
 
-annotations !business {
+annotations {
   :method:is-command { add: updater; }                  /* member selected: add */
   ui-route:type.entity { path: plural($type.name); }    /* the annotation on a member: edit */
 }
@@ -814,9 +814,10 @@ components {
 ## Order
 
 **One sort.** Declarations of every target in a run sort together, by order
-and then by where they were written. Every target defaults to `business base`,
-so ordering targets against each other is up to the sheets. With all four
-targets in one run, this lets UI rules see what domain rules did:
+and then by where they were written. Every target defaults to `main base`, so
+ordering targets against each other is up to the sheets. With all four targets
+in one run and a `theme` tier after `main`, this lets UI rules see what domain
+rules did:
 
 ```css
 config {
@@ -829,33 +830,34 @@ config {
 
 Filters never see component values.
 
-**Layers.** Declarations apply by tier, then add before edit, then level, then
-position; every tier runs its adds and its edits before the next tier starts.
-Tiers and levels are layers, defined like CSS's, as a matrix:
+**Layers.** Declarations apply by tier, then phase (build before configure),
+then level, then position; every tier builds and configures before the next
+tier starts.
+Tiers and levels are layers, defined like CSS's, as a matrix. One tier, `main`,
+and one level, `base`, are built in; sheets add the rest:
 
 ```css
 define layer {
   tier {
-    business { at: first; }
-    theme { after: business; }
+    theme { after: main; }
   }
   level {
-    infra { at: first; }
-    base { after: infra; }
+    infra { before: base; }
     override { at: last; }
   }
 }
 ```
 
-- This definition is built in. Any sheet adds to either axis the same way,
-  applied in import order.
+- Any sheet adds to either axis, applied in import order. The built-in entries
+  can be placed like any other (`main { after: vendor; }`).
 - An entry is placed with `at: first`, `at: last`, `before: <name>` or
   `after: <name>`; with none it goes last. Placing an existing entry again
   moves it: the last placement wins. A `before:` or `after:` naming no entry
   warns and places it last.
-- Add or edit is never written; the declaration decides it. `add` and `remove`
-  are adds; every other declaration is an edit, the block after `add: x { ... }`
-  included. So a later tier's adds see the earlier tier's values.
+- The phase is never written; the declaration decides it. `add` and `remove`
+  build: they decide what exists. Every other declaration configures what
+  exists, the block after `add: x { ... }` included. So a later tier's builds
+  see the earlier tier's values.
 
 **Orders.** A `!` order goes before `{` on targets and rules, and at the end of
 declarations. Its parts are a tier, a level and a position, in that order,
@@ -871,19 +873,20 @@ config → target → rule → nested rule → declaration.
 | `!+10`, `!-10`                                         | from zero                           |
 | `!min+5`, `!max-5`, `!absolutemin+5`, `!absolutemax-5` | from a position                     |
 | `!theme override max-5`                                | all three                           |
-| `!global absolutemin`, `!global max`, `!global +5`     | ignores tier, add or edit and level |
+| `!global absolutemin`, `!global max`, `!global +5`     | ignores tier, phase and level       |
 
 - A position is `min`, `max`, `absolutemin` or `absolutemax`, with an optional
   signed offset written right after it, or a signed offset alone, from zero.
   The four words are reserved, so `max-5` is always max minus 5 and tier and
   level names may use dashes freely.
-- A slot is a tier, add or edit, and level. It spans 10,000: offsets run from
+- A slot is a tier, phase and level. It spans 10,000: offsets run from
   `absolutemin` (-5000) to `absolutemax` (+4999), and `min` and `max` sit 10
   inside them, leaving room for what must come first or last. An order past its
   slot's bounds is an error, caught as it is read: `absolutemin-5`,
   `absolutemax+5`, `min-11` and `max+11` never parse.
-- Slots are numbered 10,000 apart, with the edit slot of the first tier's
-  middle level (the lower of two) at zero: `business base` edit, built in.
+- Slots are numbered 10,000 apart, with the configure slot of the first tier's
+  middle level (the lower of two) at zero: `main base` edit, with only the
+  built-in layers.
   Global orders use the offset alone, across the full 32-bit range.
 - On equal orders, the later sheet in import order wins, then the later line.
 - `min`, `max`, `absolutemin`, `absolutemax`, `global` and `default` are
@@ -891,13 +894,15 @@ config → target → rule → nested rule → declaration.
 - `!default` is not an order: it makes a declaration assign only if the property
   is still empty. `default` is reserved for it, and it combines with an order,
   in either order: `title: x !default !theme max;`.
-- Declarations of one rule with different orders compile to separate edits;
-  same-order declarations stay one; a rule with adds and edits compiles to both.
+- Declarations of one rule with different orders compile to separate steps;
+  same-order declarations stay one; a rule that builds and configures compiles
+  to both.
 
-**Order names.** `--why` names an order by the first letters of its tier, level
-and add or edit, and its offset as four signed digits: `BBA+0000` is a business
-base add at zero, `TOE-4990` a theme override edit at `min`. A global order
-shows `???` for the letters.
+**Order names.** `--why` names an order most significant first, as orders sort:
+the tier's first letter, the phase (`±` build, `~` configure), the level's first
+letter, and the offset as four signed digits. `M±B+0000` is a main build at
+base level, at zero; `T~O-4990` a theme configure at override level, at `min`.
+A global order shows `???`.
 
 ## Grammar
 
@@ -966,7 +971,11 @@ define relation {
   locatable { opposite: query; target: type; }
 }
 
-annotations !business {
+define layer {
+  tier { theme { after: main; } }
+}
+
+annotations {
   /* commands that change state are updaters */
   :method:is-command { add: updater; }
 }
@@ -1001,7 +1010,8 @@ every member its default component (`column:property { add: text; }`) and adds
 the optional actions column where a table has actions
 (`data-table::actions { add; }`). Without it, the column and dialog content they
 edit would render missing-component placeholders, and the actions column rules
-would match nothing.
+would match nothing. Both also use a `theme` tier and an `infra` level, defined
+as in [Order](#order).
 
 **DescriptionProperty**
 

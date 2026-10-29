@@ -9,6 +9,7 @@ module Bake::Parsing
       while cursor.current.spaced && compound_start?
         compounds << parse_compound
       end
+
       cursor.fail(cursor.current, "'>' is not supported yet") if cursor.current.kind.greater?
 
       Syntax::Selector.new(compounds, cursor.text_since(start))
@@ -27,8 +28,10 @@ module Bake::Parsing
       filters = [] of Filters::Filter
       while filter_start?
         break if cursor.current.spaced && (element || !filters.empty?)
+
         filters << parse_filter
       end
+
       cursor.fail(start, "expected a selector, found #{cursor.describe(start)}") if element.nil? && filters.empty?
 
       Syntax::Compound.new(element, filters)
@@ -38,11 +41,11 @@ module Bake::Parsing
       marker = cursor.advance
       name = cursor.current
       cursor.fail(name, "expected a name right after '#{marker.text}'") if name.spaced || !name.kind.name?
+
       cursor.advance
 
       case marker.kind
       when .colon?
-        cursor.fail(marker, "unknown kind or pseudo-class ':#{name.text}'") unless Filters::KindFilter::KINDS.includes?(name.text)
         Filters::KindFilter.new(name.text, marker.position)
       when .hash?
         Filters::NameFilter.new(name.text, marker.position)

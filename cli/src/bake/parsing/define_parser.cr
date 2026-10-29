@@ -1,19 +1,45 @@
 module Bake::Parsing
   class DefineParser
-    SUPPORTED = "annotation"
+    ANNOTATION = "annotation"
+    MODEL      = "model"
+    METAMODEL  = "metamodel"
+    SOURCES    = {MODEL, METAMODEL}
+    SRC        = "src"
 
     def initialize(@parsers : ParserRegistry)
     end
 
-    def parse : Array(Syntax::AnnotationDefinition)
+    def parse : Array(Syntax::AnnotationDefinition) | Syntax::Source
       cursor.advance
       kind = cursor.expect_name
-      cursor.fail(kind, "'#{SheetParser::DEFINE} #{kind.text}' is not supported yet") unless kind.text == SUPPORTED
+      return parse_source(kind) if SOURCES.includes?(kind.text)
+
+      cursor.fail(kind, "'#{SheetParser::DEFINE} #{kind.text}' is not supported yet") unless kind.text == ANNOTATION
+
       open = cursor.expect(TokenKind::LeftBrace, "{")
       definitions = [] of Syntax::AnnotationDefinition
       cursor.until_closed(open) { definitions << parse_annotation }
 
       definitions
+    end
+
+    private def parse_source(kind : Token) : Syntax::Source
+      if cursor.current.kind.json?
+        json = cursor.advance
+
+        return Syntax::Source.new(kind.text, kind.position, nil, Syntax::SettingValue.new(json.text, json.position))
+      end
+
+      src = nil.as(Syntax::SettingValue?)
+      @parsers.configs.parse_body.each do |setting|
+        cursor.fail_at(setting.position, "unknown setting '#{setting.name}' in '#{SheetParser::DEFINE} #{kind.text}'; use #{SRC}") unless setting.name == SRC
+
+        src = setting.values.first
+      end
+
+      cursor.fail(kind, "'#{SheetParser::DEFINE} #{kind.text}' needs a #{SRC} or inline JSON") unless src
+
+      Syntax::Source.new(kind.text, kind.position, src, nil)
     end
 
     private def parse_annotation : Syntax::AnnotationDefinition

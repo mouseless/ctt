@@ -5,21 +5,29 @@ module Bake::Parsing
 
     def parse : Syntax::ConfigBlock
       cursor.advance
+
+      Syntax::ConfigBlock.new(parse_body)
+    end
+
+    # A block of settings, `{ ... }`, as every define, config and export has.
+    def parse_body : Array(Syntax::Setting)
       open = cursor.expect(TokenKind::LeftBrace, "{")
       settings = [] of Syntax::Setting
       cursor.until_closed(open) { settings << parse_setting }
 
-      Syntax::ConfigBlock.new(settings)
+      settings
     end
 
     private def parse_setting : Syntax::Setting
       name = cursor.expect_name
       return parse_block(name) if cursor.current.kind.left_brace?
+
       cursor.expect_assignment
       values = [parse_value]
       while cursor.accept?(TokenKind::Comma)
         values << parse_value
       end
+
       cursor.end_statement
 
       Syntax::Setting.new(name.text, name.position, values, [] of Syntax::Setting)
@@ -35,6 +43,7 @@ module Bake::Parsing
 
     private def parse_value : Syntax::SettingValue
       return text_value if cursor.current.kind.text?
+
       first = cursor.expect_name
       words = [first.text]
       while cursor.current.kind.name?

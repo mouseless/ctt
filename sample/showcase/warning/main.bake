@@ -1,6 +1,5 @@
-config {
-  model: "../../model.json";
-}
+define metamodel { src: "../../../specs/model.schema.json"; }
+define model { src: "../../model.json"; }
 
 define layer {
   tier {
