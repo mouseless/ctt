@@ -16,8 +16,8 @@ Every eval run adds its agent's spec gaps to the list below.
 
 **First:** confirm CI's coverage on the next push to `main`. Specs now run
 under kcov (fixed: no `bin/` in a fresh checkout; the group-write spec
-depended on the runner's umask). Never run yet: `kcov-merged/cobertura.xml`
-and the badge parsing.
+depended on the runner's umask; kcov's report is found, not assumed at
+`kcov-merged/`). Never run yet: the badge parsing.
 
 **Pick up here:** work order step 1, the checkpoint.
 
@@ -27,11 +27,42 @@ and the badge parsing.
   [docs/bake.ebnf](docs/bake.ebnf) and [docs/cli.md](docs/cli.md) to the
   design below; move the existing fixtures over (`config { model }` →
   `define model`, `emit` → `export`, order names without `-`/`+`, no
-  `trace.json`); confirm red, mark pending, stop for review
-- [ ] 2. Foundation: one body rule for `define`, `config` and `export`;
-  `define model` (merge, glob `src`, inline JSON); `define metamodel` (kinds,
-  children, `x-ref`, `default`, ids and full ids); `export`; one order across
-  targets; `--lib` and `BAKE_LIB`
+  `trace.json`); add the stages below to
+  [docs/architecture.md](docs/architecture.md); confirm red, mark pending,
+  stop for review
+- [ ] 2. Foundation, starting with the stages: one body rule for `define`,
+  `config` and `export`; `define model` (merge, glob `src`, inline JSON);
+  `define metamodel` (kinds, children, `x-ref`, `default`, ids and full ids);
+  `export`; one order across targets; `--lib` and `BAKE_LIB`
+
+**Stages.** Each a layer with its own seam, so a `Program` and `Model` built in
+memory run without any syntax:
+
+| Stage   | In → out                                                                                                                                | Side effects    |
+| ------- | --------------------------------------------------------------------------------------------------------------------------------------- | --------------- |
+| Parse   | text → tokens → syntax tree, per sheet                                                                                                  | none            |
+| Prepare | imports, model, metamodel, plugins and `describe`; every name resolved, selectors compiled, declarations sorted → `Program` and `Model` | disk, processes |
+| Run     | `program.run(model)` → `Result`: model, pages, locale keys, trace if asked                                                              | plugin calls    |
+| Write   | `Result` → files, or stdout for `--why` and `--json`                                                                                    | disk, stdout    |
+
+Every name error is found in Prepare. No streaming between stages (orders are
+global and `--why` needs the whole trace); Write serializes straight to each
+file. Today's gaps: no Prepare (the baker matches on syntax and compares
+strings), `Run` takes `emit` and the output path, and `Model` copies members
+out of a `JSON::Any` tree.
+
+**Speed by design**, from the first version; shape, not tuning:
+
+1. Names interned in Prepare; matching compares integers, and the kebab to
+   Pascal mapping runs once per name.
+2. A rule index: rules bucketed by the most selective part of their last
+   compound (id, then annotation, then kind), as browsers bucket CSS rules.
+3. Right-to-left matching; owners are walked only on a hit.
+4. One JSON parse, no copy: members wrap their `JSON::Any` objects.
+5. Plugins start right after parsing, in parallel with loading the model;
+   calls go in batches.
+6. Trace recorded only for `--why` and `--why-not`.
+7. `--timings` per stage on stderr, and a `make bench` per stage.
 - [ ] 3. Annotation properties: declared, set, filtered (`[…]`,
   `:annotation(…)`), exported; today an annotation is only a name
 - [ ] 4. `relations`: annotations with `of`, both ends written
@@ -151,9 +182,6 @@ and this section goes.
 
 ## Next
 
-- [ ] The rule index and evaluation order, in the first version but only once
-  a target needs it (every annotation indexed, live during adds, frozen for
-  edits)
 - [ ] Spec gaps, settled in phase 3 in [docs/specs.md](docs/specs.md). From
   `evals/grammar-probe`, 2026-10-28 (its order gaps are settled by the
   redesign):
