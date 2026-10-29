@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "types": { "type": "array", "items": { "$ref": "#/$defs/Type" }, "default": [] }
+  },
+  "$defs": {
+    "Type": {
+      "type": "object",
+      "required": ["name"],
+      "properties": {
+        "name": { "type": "string" },
+        "annotations": { "$ref": "bake:annotations" },
+        "properties": { "type": "array", "items": { "$ref": "#/$defs/Property" }, "default": [] },
+        "methods": { "type": "array", "items": { "$ref": "#/$defs/Method" }, "default": [] }
+      }
+    },
+    "Property": {
+      "type": "object",
+      "required": ["name"],
+      "properties": {
+        "name": { "type": "string" },
+        "annotations": { "$ref": "bake:annotations" }
+      }
+    },
+    "Method": {
+      "type": "object",
+      "required": ["name"],
+      "properties": {
+        "name": { "type": "string" },
+        "annotations": { "$ref": "bake:annotations" },
+        "parameters": { "type": "array", "items": { "$ref": "#/$defs/Parameter" }, "default": [] }
+      }
+    },
+    "Parameter": {
+      "type": "object",
+      "required": ["name"],
+      "properties": {
+        "name": { "type": "string" },
+        "annotations": { "$ref": "bake:annotations" }
+      }
+    }
+  }
+}

@@ -17,25 +17,27 @@
 
 /* Sheet */
 
-sheet           ::= ( import | config | define | target )*
+sheet           ::= ( import | config | export | define | target )*
 import          ::= "import" STRING ";"
 
-/* The ';' after the last setting before '}' is optional. */
 config          ::= "config" "{" settings "}"
+export          ::= "export" "{" settings "}"
+
+/* `define model` and `define metamodel` also take a JSON object as their
+   body, chosen when the first token after '{' is a STRING. */
+define          ::= "define" define-kind ( "{" settings "}" | JSON-OBJECT )
+define-kind     ::= "annotation" | "relation" | "component" | "layer"
+                  | "model" | "metamodel" | "plugin"
+
+/* One body for every define, config and export: settings and nested
+   entries. The ';' after the last setting before '}' is optional. */
 settings        ::= ( NAME "{" settings "}" | setting ";" )* setting?
-setting         ::= NAME ":" WS setting-term ( "," setting-term )*
-setting-term    ::= STRING | NAME+
-
-define          ::= "define" ( "annotation" | "relation" | "component" | "layer" )
-                    "{" definition* "}"
-
-/* The ';' after the last member before '}' is optional. */
-definition      ::= NAME "{" ( definition | member-def ";" )* member-def? "}"
-member-def      ::= NAME ":" WS def-value
-                  | def-term "?"?
+setting         ::= NAME ":" WS setting-value ( "," setting-value )*
+                  | setting-term "?"?
                   | "@" NAME "?"?
-def-value       ::= def-term ( "|" def-term )* "?"?
-def-term        ::= NAME ( "(" NAME ")" )? | literal
+setting-value   ::= setting-term ( "|" setting-term )* "?"?
+setting-term    ::= STRING | NUMBER | word+
+word            ::= NAME ( "(" NAME ")" )?
 
 target          ::= ( "annotations" | "relations" | "slots" | "components" )
                     order? "{" rule* "}"
@@ -83,8 +85,11 @@ slot            ::= "::" NAME ( "(" filter+ ")" )?
 
 /* Only `add` and `remove` may go without a value. */
 /* `!default` and an order combine in either order. */
-declaration     ::= NAME ( "." NAME )* ( ":" WS expr )?
+declaration     ::= NAME ( "." NAME )* ( ":" WS value )?
                     ( DEFAULT order? | order DEFAULT? )?
+
+/* A '[' or '{' right after the ':' is JSON; elsewhere '{' opens a block. */
+value           ::= JSON-ARRAY | JSON-OBJECT | expr
 
 /* `add` is reserved: it never names a component, so `add { ... }` and
    `add;` are always declarations. The order goes before '{', as on rules. */
@@ -115,6 +120,11 @@ NUMBER          ::= "-"? [0-9]+ ( "." [0-9]+ )?
 COMMENT         ::= "/*" ( [^*] | "*"+ [^*/] )* "*"+ "/"
 WS              ::= ( [#x20#x09#x0D#x0A] | COMMENT )+
 DEFAULT         ::= "!default"
+
+/* Strict JSON, per RFC 8259, read by a JSON parser. */
+JSON-OBJECT     ::= "{" ( STRING ":" JSON-VALUE ( "," STRING ":" JSON-VALUE )* )? "}"
+JSON-ARRAY      ::= "[" ( JSON-VALUE ( "," JSON-VALUE )* )? "]"
+JSON-VALUE      ::= JSON-OBJECT | JSON-ARRAY | STRING | NUMBER | "true" | "false" | "null"
 
 /* `l"Save changes"` is short for `l("Save changes")`: no space between the l
    and the quote. */

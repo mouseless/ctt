@@ -1,14 +1,14 @@
 $ bake --why ':method#delete'
 [green bold]why[/] → [yellow bold]method Customer.Delete[/]
   [magenta]dangerous[/]
-    [gray]-BBA+0000[/] [green]+++[/] :type.entity :method#delete → [cyan italic]deleting an entity can't be undone[/] → [gray link]main.bake:8:3[/]
+    [gray]BBA+0000[/] [green]+++[/] :type.entity :method#delete → [cyan italic]deleting an entity can't be undone[/] → [gray link]main.bake:11:3[/]
 [green bold]why[/] → [yellow bold]method Order.Delete[/]
   [gray](no rules hit)[/]
 
 $ bake --why ':type#customer'
 [green bold]why[/] → [yellow bold]type Customer[/]
   [magenta]entity[/]
-              [gray]from the model[/]
+             [gray]from the model[/]
 
 $ bake --why-not ':method#delete' dangerous
 [red bold]why not[/] → [yellow bold]method Customer.Delete[/]
@@ -16,7 +16,7 @@ $ bake --why-not ':method#delete' dangerous
     [gray](every rule adding dangerous hits)[/]
 [red bold]why not[/] → [yellow bold]method Order.Delete[/]
   [magenta]dangerous[/]
-    [gray]-BBA+0000[/] :type.entity :method#delete → [cyan italic]expected an owner to match [/][cyan italic bold]:type.entity[/][cyan italic] but none does[/] → [gray link]main.bake:8:3[/]
+    [gray]BBA+0000[/] :type.entity :method#delete → [cyan italic]expected an owner to match [/][cyan italic bold]:type.entity[/][cyan italic] but none does[/] → [gray link]main.bake:11:3[/]
 
 $ bake --why-not ':parameter#id' key
 [red bold]why not[/] → [yellow bold]parameter Customer.Delete.id[/]
@@ -24,10 +24,10 @@ $ bake --why-not ':parameter#id' key
     [gray](every rule adding key hits)[/]
 [red bold]why not[/] → [yellow bold]parameter Customer.Update.id[/]
   [magenta]key[/]
-    [gray]-BBA+0000[/] :type.entity :method#delete :parameter#id → [cyan italic]expected an owner to match [/][cyan italic bold]:method#delete[/][cyan italic] but none does[/] → [gray link]main.bake:17:3[/]
+    [gray]BBA+0000[/] :type.entity :method#delete :parameter#id → [cyan italic]expected an owner to match [/][cyan italic bold]:method#delete[/][cyan italic] but none does[/] → [gray link]main.bake:20:3[/]
 [red bold]why not[/] → [yellow bold]parameter Order.Delete.id[/]
   [magenta]key[/]
-    [gray]-BBA+0000[/] :type.entity :method#delete :parameter#id → [cyan italic]expected an owner to match [/][cyan italic bold]:type.entity[/][cyan italic] but none does[/] → [gray link]main.bake:17:3[/]
+    [gray]BBA+0000[/] :type.entity :method#delete :parameter#id → [cyan italic]expected an owner to match [/][cyan italic bold]:type.entity[/][cyan italic] but none does[/] → [gray link]main.bake:20:3[/]
 
 $ bake --why-not ':type#customer' secret
 [red bold]why not[/] → [yellow bold]type Customer[/]
@@ -37,9 +37,9 @@ $ bake --why-not ':type#customer' secret
 $ bake --why-not ':method#delete' --show-every-miss
 [red bold]why not[/] → [yellow bold]method Customer.Delete[/]
   [magenta]key[/]
-    [gray]-BBA+0000[/] :type.entity :method#delete :parameter#id → [cyan italic]expected kind to be [/][cyan italic bold]:parameter[/][cyan italic] but it is [/][cyan italic bold]:method[/] → [gray link]main.bake:17:3[/]
+    [gray]BBA+0000[/] :type.entity :method#delete :parameter#id → [cyan italic]expected kind to be [/][cyan italic bold]:parameter[/][cyan italic] but it is [/][cyan italic bold]:method[/] → [gray link]main.bake:20:3[/]
 [red bold]why not[/] → [yellow bold]method Order.Delete[/]
   [magenta]dangerous[/]
-    [gray]-BBA+0000[/] :type.entity :method#delete → [cyan italic]expected an owner to match [/][cyan italic bold]:type.entity[/][cyan italic] but none does[/] → [gray link]main.bake:8:3[/]
+    [gray]BBA+0000[/] :type.entity :method#delete → [cyan italic]expected an owner to match [/][cyan italic bold]:type.entity[/][cyan italic] but none does[/] → [gray link]main.bake:11:3[/]
   [magenta]key[/]
-    [gray]-BBA+0000[/] :type.entity :method#delete :parameter#id → [cyan italic]expected kind to be [/][cyan italic bold]:parameter[/][cyan italic] but it is [/][cyan italic bold]:method[/] → [gray link]main.bake:17:3[/]
+    [gray]BBA+0000[/] :type.entity :method#delete :parameter#id → [cyan italic]expected kind to be [/][cyan italic bold]:parameter[/][cyan italic] but it is [/][cyan italic bold]:method[/] → [gray link]main.bake:20:3[/]

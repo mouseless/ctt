@@ -1,0 +1,10 @@
+{
+  "entities": [
+    {
+      "name": "Customer",
+      "table": "customers",
+      "annotations": [{ "name": "Audited" }],
+      "fields": [{ "name": "Name" }]
+    }
+  ]
+}

@@ -1,1 +1,1 @@
-import "bse";
+import "./bse";

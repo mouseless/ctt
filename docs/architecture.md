@@ -6,7 +6,51 @@ Types live in one namespace per concern, each a folder of `cli/src/bake/`:
 `Parsing`, `Syntax`, `Filters`, `Domain`, `Loading`, `Baking`, `Diagnostics` and
 `Output`, with `CLI`, `Project`, `Position` and `Error` at the root.
 
-## The pipeline
+## Stages
+
+Four layers, each with its own seam, so a `Program` and a `Model` built in
+memory run without any syntax, and each stage can be timed on its own
+(`--timings`):
+
+```mermaid
+flowchart LR
+    T["sheets"] --> P["Parse<br/>(tokens, syntax tree)"]
+    P --> R["Prepare<br/>(imports, model, metamodel,<br/>plugins, names, selectors, order)"]
+    R --> G["Program"]
+    R --> M["Model"]
+    G --> U["Run"]
+    M --> U
+    U --> X["Result<br/>(model, pages, locale, trace)"]
+    X --> W["Write<br/>(files, or stdout)"]
+```
+
+| Stage   | In → out                                                                                                          | Side effects    |
+| ------- | ----------------------------------------------------------------------------------------------------------------- | --------------- |
+| Parse   | text → tokens → syntax tree, per sheet                                                                            | none            |
+| Prepare | follow imports; read model and metamodel; start plugins; resolve every name; compile selectors; sort declarations | disk, processes |
+| Run     | `program.run(model)` → `Result`                                                                                   | plugin calls    |
+| Write   | `Result` → the export files, or `--why` and `--json` on stdout                                                    | disk, stdout    |
+
+- Every name error is found in Prepare; Run never fails on a name.
+- No streaming between stages: orders are global, so nothing is final before
+  the last declaration, and `--why` needs the whole trace. Write serializes
+  each export straight to its file.
+- The code is being moved to this shape ([PLAN.md](../PLAN.md), work order
+  step 2); the sections below describe it as it is.
+
+**Speed by design.** Choices of shape, made from the first version:
+
+- Names are interned in Prepare, so matching compares integers; the kebab to
+  Pascal mapping runs once per name.
+- A rule index buckets rules by the most selective part of their last compound
+  (an id, then an annotation, then a kind), as browsers do with CSS; matching
+  runs right to left, walking owners only on a hit.
+- The model is parsed once and never copied: members wrap their JSON objects.
+- Plugins start right after parsing, in parallel with loading the model, and
+  calls go in batches.
+- The trace is recorded only for `--why` and `--why-not`.
+
+## Today's pipeline
 
 An entry sheet in, files out; the sheets name everything else.
 
@@ -16,8 +60,7 @@ flowchart LR
     L --> S["Settings<br/>(config blocks)"]
     L --> B["Bake.run"]
     S --> M[Model JSON] --> B
-    B --> P["*.page.json"]
-    B -. opt-in .-> O["model.baked.json<br/>slots.baked.json<br/>trace.json"]
+    B --> O["model.baked.json"]
 ```
 
 - `Project` is an entry sheet. `CLI` builds one from its argument or

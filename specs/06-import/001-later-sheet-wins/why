@@ -1,5 +1,5 @@
 $ bake --why ':type#order'
 why -> type Order
   entity
-    -BBA+0000 --- :type#order -> rules/b-cleanup.bake:2:3
-  ~~-BBA+0000 +++ :type -> rules/a-base.bake:6:3~~
+    BBA+0000 --- :type#order -> rules/b-cleanup.bake:2:3
+  ~~BBA+0000 +++ :type -> rules/a-base.bake:6:3~~

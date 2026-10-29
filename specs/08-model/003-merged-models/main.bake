@@ -1,0 +1,37 @@
+define metamodel {
+  "properties": {
+    "entities": { "type": "array", "items": { "$ref": "#/$defs/Entity" } }
+  },
+  "$defs": {
+    "Entity": {
+      "properties": {
+        "name": { "type": "string" },
+        "annotations": { "$ref": "bake:annotations" },
+        "table": { "type": "string" },
+        "fields": { "type": "array", "items": { "$ref": "#/$defs/Field" } }
+      }
+    },
+    "Field": {
+      "properties": {
+        "name": { "type": "string" },
+        "annotations": { "$ref": "bake:annotations" }
+      }
+    }
+  }
+}
+
+define model { src: "./models/*.json"; }
+define model {
+  "entities": [
+    { "name": "Customer", "fields": [{ "name": "Phone" }] },
+    { "name": "Order" }
+  ]
+}
+
+define annotation {
+  tracked { target: entity }
+}
+
+annotations {
+  :entity#customer { add: tracked }
+}

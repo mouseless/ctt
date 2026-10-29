@@ -1,0 +1,10 @@
+{
+  "entities": [
+    {
+      "name": "Customer",
+      "table": "clients",
+      "annotations": [{ "name": "Cached" }],
+      "fields": [{ "name": "Email" }]
+    }
+  ]
+}

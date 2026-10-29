@@ -1,3 +1,5 @@
 config {
-  modle: "model.json";
+  ordr {
+    annotations: theme base;
+  }
 }

@@ -1,16 +1,20 @@
 # Baked Rule Sheets (.bake) — Language Specification
 
-v6 · 2026-10-28
+v7 · 2026-10-29
 
 ## Overview
 
 A baked rule sheet (`.bake`) is a CSS-like file that compiles at build time into
-the generator's conventions and replaces C# conventions entirely; C# only
-registers helper functions. A sheet expresses annotations, relations, slots and
-components as selectors and declarations.
+the generator's conventions and replaces C# conventions entirely. A sheet
+expresses annotations, relations, slots and components as selectors and
+declarations over a model, data whose shape a metamodel describes.
 
-- C# stays the source of truth for imperative logic: predicates, functions and
-  `apply:` bodies are registered in C# and called by name.
+- Bake reads JSON and writes JSON; JSON is the IR between bake and builds.
+  Turning a .NET assembly or Vue components into JSON or sheets is the job of
+  dumps outside the language.
+- Functions come from plugins, external processes a sheet names
+  ([Plugins](#plugins)). There is no imperative escape hatch: what rules and
+  functions can't express stays in the generator.
 - All names are kebab-case. A name finds a model name case-insensitively with
   its dashes dropped: `#customer` finds `Customer`, `#order-line` finds
   `OrderLine`, `#id` finds `id`. Names written into the model are PascalCase,
@@ -22,15 +26,19 @@ components as selectors and declarations.
 
 A run starts from one entry sheet, `main.bake` in the current folder unless the
 command line names another; sheets are its only input. A sheet is a list of
-imports, config blocks, declaration blocks and target blocks, in any order.
+imports, config and export blocks, definitions and target blocks, in any order.
 Each target holds rules, and each rule is a selector with declarations; there
 are no member conditions, since member kinds and other member filters live in
 the selector.
 
 ```css
-import "theme/*";
-config { model: "obj/model.json"; }
+import "./theme/*";
+config { order { components: theme base; } }
+export { model: "obj/model.baked.json"; pages: "pages/{name}.page.json"; }
 
+define model      { src: "./model.json"; }
+define metamodel  { src: "./model.schema.json"; }
+define plugin     { run: "node ./plugins/text.js"; functions: plural; }
 define annotation { name { ... } }
 define relation   { role { ... } }
 define component  { name { ... } }
@@ -53,6 +61,19 @@ The element is always what the target configures, and the filters always say
 which member. A selector without an element selects the member itself in domain
 targets; in UI targets it is `*`, any component rendering the member.
 
+**Runs.** A run applies whatever targets its sheets hold and writes what they
+export ([Export](#export)); it knows nothing of domain or UI. The usual setup
+is two runs chained by the user: one with `annotations` and `relations`
+exporting the model, and one reading that model with `slots` and `components`
+exporting pages.
+
+**Block bodies.** Every `define`, `config` and `export` block has the same body:
+settings (`name: value;`) and nested entries (`name { ... }`); the block's kind
+decides which are allowed. Any `define` also takes `src:`, reading its entries
+from a JSON file (the shape is settled with the first dump that writes one).
+`define model` and `define metamodel` also take inline JSON
+([Model](#model)).
+
 ## Imports
 
 `import` reads another sheet where it stands, anywhere in a sheet. As in
@@ -60,13 +81,16 @@ Crystal's `require`, the `.bake` extension is left out, and `*` and `**` import
 a folder's sheets:
 
 ```css
-import "base";        /* base.bake */
-import "theme/*";     /* every sheet in theme/, in path order */
-import "theme/**";    /* every sheet below theme/, in path order */
+import "./base";          /* base.bake, next to this sheet */
+import "./theme/*";       /* every sheet in theme/, in path order */
+import "./theme/**";      /* every sheet below theme/, in path order */
+import "@acme/theme/**";  /* from a search path */
 ```
 
-- Paths are relative to the importing sheet. Writing the `.bake` extension is
-  allowed but not needed.
+- **Paths.** A path starting with `./`, `../` or `/` is relative to the
+  importing sheet, or absolute. Any other path is looked up in the search paths
+  (`--lib`, `BAKE_LIB`; see [cli.md](cli.md)), in order. The same holds for
+  every `src:`. Writing the `.bake` extension is allowed but not needed.
 - Sheet order is import order, depth-first: an imported sheet's contents apply
   where its `import` stands.
 - A sheet already imported is skipped, so a sheet imported twice applies once,
@@ -82,27 +106,169 @@ import "theme/**";    /* every sheet below theme/, in path order */
 
 ```css
 config {
-  model: "obj/model.json";
-  out: "out/";
-  emit: model, trace;
   order {
     components: theme base;
   }
 }
 ```
 
-| Setting | Default                    | Meaning                                                  |
-| ------- | -------------------------- | -------------------------------------------------------- |
-| `model` | `"model.json"`             | the model JSON; a missing default file is an empty model |
-| `out`   | `".baked/"`                | where files are written                                  |
-| `emit`  | none                       | opt-in files besides pages: `model`, `slots`, `trace`    |
-| `order` | `business base` per target | each target's default tier and level ([Order](#order))   |
+| Setting | Default                    | Meaning                                                |
+| ------- | -------------------------- | ------------------------------------------------------ |
+| `order` | `business base` per target | each target's default tier and level ([Order](#order)) |
 
-- For each setting, the last one in import order wins; `order` does so per
-  target.
-- Paths are relative to the sheet that sets them; defaults are relative to the
-  entry sheet's folder.
+- The last one in import order wins, per target.
 - An unknown setting is a build error with a "did you mean" hint.
+
+## Model
+
+`define model` gives a run its model, JSON data; `define metamodel` gives the
+model's shape, as a JSON Schema. Neither has a default: without
+`define model` a run's model is empty, and a `define model` without a
+`define metamodel` is a build error.
+
+```css
+define metamodel { src: "./model.schema.json"; }
+define model { src: "./model.json"; }
+define model { src: "./models/*.json"; }
+define model { "types": [{ "name": "Audit" }] }
+```
+
+- `src` reads a file, or every file a glob matches, in path order.
+- A body whose first token is a quoted key is the JSON itself, inline. Inline
+  JSON is strict: quoted keys, no comments, no trailing commas.
+- Bake never reads either as language: both go to a JSON parser. The model is
+  not validated against the metamodel.
+- Several `define model` blocks merge in import order, deeply, by id: members
+  with the same id under the same owner merge, the later one winning per field;
+  child arrays merge the same way; `annotations` append; new members are added.
+- `define metamodel` never merges: the last one in import order wins whole.
+
+**Reading the metamodel.** Bake reads a handful of keywords and ignores the
+rest; `type`, `required`, `enum`, `allOf` and the like stay for editors and
+other tools.
+
+| In the metamodel                                                          | Means                                             |
+| ------------------------------------------------------------------------- | ------------------------------------------------- |
+| a `$def` whose `annotations` property is `{ "$ref": "bake:annotations" }` | a kind, named after the `$def`: `Type` is `:type` |
+| a property of the root or of a kind: an array of `$ref`s to a kind        | children: what a space and `:has()` walk          |
+| `x-ref` on a property, naming a kind                                      | a reference: the value is a member's full id      |
+| `default`                                                                 | filled in on load where the value is missing      |
+| any other `$def`                                                          | plain data, carried along                         |
+| a `$ref` outside the document, other than `bake:annotations`              | build error: not supported yet                    |
+
+- `bake:annotations` is built in: an array of annotations, each a `name` and
+  the properties its definition declares; it defaults to `[]`.
+- Only kinds hold annotations. A kind named like something bake reserves
+  (`member`, a pseudo-class such as `has` or `first`) is a build error.
+
+A metamodel shaped like C# (abridged; every kind's `name` is a string):
+
+```json
+{
+  "properties": {
+    "types": { "type": "array", "items": { "$ref": "#/$defs/Type" }, "default": [] }
+  },
+  "$defs": {
+    "Type": {
+      "properties": {
+        "name": { "type": "string" },
+        "annotations": { "$ref": "bake:annotations" },
+        "properties": { "type": "array", "items": { "$ref": "#/$defs/Property" }, "default": [] },
+        "methods": { "type": "array", "items": { "$ref": "#/$defs/Method" }, "default": [] },
+        "base": { "type": "string", "x-ref": "Type" },
+        "abstract": { "type": "boolean", "default": false }
+      }
+    },
+    "Property": { "properties": { "name": { … }, "annotations": { "$ref": "bake:annotations" } } },
+    "Method": {
+      "properties": {
+        "name": { … },
+        "annotations": { "$ref": "bake:annotations" },
+        "parameters": { "type": "array", "items": { "$ref": "#/$defs/Parameter" }, "default": [] }
+      }
+    },
+    "Parameter": { "properties": { "name": { … }, "annotations": { "$ref": "bake:annotations" } } }
+  }
+}
+```
+
+**Ids.** A member's id is its `name`: `#cancel` is short for `:id(cancel)`,
+which is short for `[id=cancel]`. Its full id joins its owners' ids and its own
+with `.`: `Order.Cancel.note`. References and a relation's `of` name full ids;
+a full id naming two members (overloads) is a build error where it's named,
+while duplicates alone are fine. A member without a name is a build error.
+
+**Fields.** Every other field of a member is data: filtered with `[...]`, read
+with `.name` in expressions, exported as read. The metamodel's other fields
+(`primitive` on a type, say) mean nothing to bake.
+
+## Export
+
+`export` says what a run writes, and where. Only the entry sheet exports:
+
+```css
+export {
+  model: "obj/model.baked.json";
+  pages: "pages/{name}.page.json";
+  locale: "obj/locale.json";
+}
+```
+
+| Export   | Writes                                                                        |
+| -------- | ----------------------------------------------------------------------------- |
+| `model`  | the model after `annotations` and `relations`: as read, defaults filled in    |
+| `pages`  | one file per page `slots` and `components` built; `{name}` is the page's name |
+| `locale` | a sorted JSON array of every key `l(...)` hit in the run                      |
+
+- Paths are relative to the entry sheet. The last one per export wins.
+- `export` in an imported sheet is a build error; so is an unknown export, with
+  a "did you mean" hint.
+- A run without `export` writes nothing.
+- A page's name is the kebab-case id of the member it renders (`orders`).
+
+## Plugins
+
+A plugin is a process that serves functions to a run:
+
+```css
+define plugin {
+  run: "node ./plugins/text.js --locale tr";
+  functions: plural, has-icon;
+}
+```
+
+- `run` is a command, split on whitespace by bake, never by a shell; double
+  quotes keep a part together. A program whose name has a `/` is relative to
+  the sheet, any other is found on `PATH`. The process starts in the sheet's
+  folder, so its arguments read relative to the sheet as well.
+- `functions` lists, by name, the functions this project uses. Each must be
+  one the plugin describes; others it describes stay hidden.
+- A listed name shared with anything built in (`l`, a pseudo-class, a kind, a
+  text conversion) or with another plugin's function is a build error.
+- Functions are deterministic: a result is cached by function and arguments
+  for as long as its plugin's process lives (one run, or all of `--watch`).
+- A function returning a boolean is also a filter, the member passed first:
+  `:has-icon` calls `has-icon($member)`, `:in-module("sales")` calls
+  `in-module($member, "sales")`.
+- Plugins start right after parsing, in parallel with loading the model. One
+  that fails to start, to describe itself or to answer fails the run.
+
+**Protocol.** JSON-RPC 2.0, one message per line: requests on the plugin's
+stdin, responses on its stdout. Its stderr is a log, passed through.
+
+```text
+→ {"jsonrpc":"2.0","id":1,"method":"describe"}
+← {"jsonrpc":"2.0","id":1,"result":{"functions":[{"name":"plural","params":["string"],"returns":"string"}]}}
+→ {"jsonrpc":"2.0","id":2,"method":"call","params":{"function":"plural","args":["Order"]}}
+← {"jsonrpc":"2.0","id":2,"result":"Orders"}
+```
+
+- `describe` lists every function with its parameter and return types:
+  `string`, `number`, `boolean`, `array`, `object`, `member`, `members`, `any`,
+  each nullable with a trailing `?`. Every listed function and every call site
+  is checked against them at build time, whether a rule matches or not.
+- `call` passes a member as its own JSON object, without child arrays, with
+  its full id in `$id`. A JSON-RPC error fails the run at the call's rule.
 
 ## Compound selectors
 
@@ -113,26 +279,31 @@ The parts:
 
 - `element` — what the target configures: annotation, role end or component;
   `*` = any; omitted = `*`
-- `:type`, `:property`, `:method`, `:parameter`, `:member` — member kind filter
-  (`:member` = any kind)
+- `:kind` — member kind filter, with the kinds the metamodel defines (`:type`,
+  `:method`, ...); `:member` = any kind
 - `.annotation` — member has the annotation, own role included; short for
   `:annotation(name)`
 - `:annotation(name filters)` — has the annotation, filtered by its own
   properties: `:annotation(ui-data[label])`; pairs with
   `:relation(role filters)`
-- `#name` — member name, shorthand for `[name=...]`; `#(expr)` computes it
-- `[prop op value]`, `[prop]` — member property filter with `=`, `^=`, `$=`,
-  `*=`; bare `[prop]` = present or true. A value is a string, matched as
-  written, or a kebab name, matched after the PascalCase mapping:
-  `[name$="Description"]` and `[name$=description]` are the same filter
-- `[prop filters]` — a property whose value is a member, filtered like one:
-  `[method#update]` is a parameter whose `method` is `update`, `[type.entity]` a
-  member whose `type` is an entity; one level only, no nested brackets
-- `:has(...)` — has a descendant member in the ownership tree (type → method →
-  parameter)
+- `#name` — member id, short for `:id(name)` and `[id=name]`; `#(expr)`
+  computes it
+- `[field op value]`, `[field]` — member field filter with `=`, `^=`, `$=`,
+  `*=`. A value is a string, matched as written, or a kebab name, matched after
+  the PascalCase mapping: `[name$="Description"]` and `[name$=description]`
+  are the same filter. Bare `[field]` is true when the field is truthy, as in
+  JavaScript: missing, `null`, `false`, `0` and `""` are falsy; `[]` and `{}`
+  are truthy
+- `[field filters]` — a field whose value is a member (a reference, or an
+  owner), filtered like one: `[method#update]` is a parameter whose `method` is
+  `update`, `[type.entity]` a member whose `type` is an entity; one level only,
+  no nested brackets
+- `:has(...)` — has a descendant member, following the metamodel's children
 - `:relation(role filters ...)` — has a related member playing `role`; a space
   inside means the next hop
-- `:is(...)`, `:not(...)`, `:predicate(args)` — or, not, registered predicates
+- `:is(...)`, `:not(...)` — or, not
+- `:function(args)` — a plugin function returning a boolean, the member passed
+  first
 - `::slot` — a slot of the component (component paths only)
 - `::slot(filters)` — the slot's positions, filtered by member and by `:first`,
   `:last`, `:nth(n)`
@@ -143,15 +314,15 @@ How the parts combine:
   `::slot`, position filters inside `::slot(...)`.
 - Order is free within a part. `.a.b` and several brackets mean and;
   `:is(.a, .b)` means or.
-- `:has()` follows ownership only; relations are reached only through
+- `:has()` follows children only; relations are reached only through
   `:relation()`, one written hop at a time, so nothing walks in circles.
 - Positional filters count within what the rest of the parentheses matched:
   `::actions(:method.updater:last)` is the last updater.
 - Inside brackets, `.` stays an annotation filter; there is no dot navigation in
   selectors.
-- Filters only ever see members: kinds, annotations, names, member properties,
-  relations and registered predicates (an external `:has-icon` checks the
-  member's icon annotation). Component values are never filterable.
+- Filters only ever see members: kinds, annotations, ids, fields, relations and
+  plugin functions (`:has-icon` checks the member's icon annotation). Component
+  values are never filterable.
 
 ```css
 input:parameter#note[method#update]
@@ -169,8 +340,8 @@ own slot; `data-table ::columns` would mean any `::columns` below a data-table.
 
 ## Member paths and grouping
 
-A rule's member comes from its selector. Domain targets walk member ownership
-with spaces; UI targets filter the member each component renders.
+A rule's member comes from its selector. Domain targets walk the metamodel's
+children with spaces; UI targets filter the member each component renders.
 
 ```css
 annotations {
@@ -194,7 +365,7 @@ where the outer compound lands at the end:
 
 - `$member` is the member of the selector's last compound, or the member a
   selected position holds.
-- Registered predicates are ordinary filters anywhere in a path:
+- Plugin functions are ordinary filters anywhere in a path:
   `:method:is-command`.
 
 ## Component paths
@@ -361,12 +532,14 @@ annotations !business {
   member, where `add:` and `remove:` place annotations.
 - `multiple` decides what `add` does: it replaces on a single annotation and
   appends on a multiple one.
-- `target` lists the member kinds it can be on, several joined by `|`. A role is
-  an annotation with an `opposite`, and `define relation` takes the same
+- `target` lists the kinds it can be on, several joined by `|`. A role is an
+  annotation with an `opposite`, and `define relation` takes the same
   properties.
 - An annotation declares its properties the way a component declares props
   (`path: string?;`), with the same types and nullability; `target`, `multiple`
   and `opposite` are reserved for the declaration itself.
+- In the model, an annotation is `{ "name": "UiRoute", "path": "orders" }`, in
+  the member's `annotations`.
 
 ## Relations
 
@@ -393,6 +566,12 @@ relations {
 - Multiplicity is declared once on the role: `add` replaces the other end on a
   single role and appends on a multiple one.
 - A role whose `opposite` doesn't name it back is a build error.
+- In the model, a role is an annotation whose `of` holds the other end's full
+  id, of any kind. Bake writes both ends: after the rule above, `Orders`
+  carries `{ "name": "Query", "of": "Order" }` and `Order` carries
+  `{ "name": "Locatable", "of": "Orders" }`.
+- Relations are not references: a reference (`x-ref`) is model data that rules
+  only read, reached by its field (`$type.base`, `[base.entity]`).
 
 ## Component declarations
 
@@ -449,16 +628,17 @@ define component {
 
 - `name: type;` is a prop or slot; `name { ... }` inside a component is a nested
   component.
-- Prop types are `string`, `number` and `boolean`; a trailing `?` makes one
-  nullable. A non-nullable prop that no rule sets is a build error.
+- Prop types are `string`, `number`, `boolean`, `array` and `object`; a
+  trailing `?` makes one nullable. A non-nullable prop that no rule sets is a
+  build error.
 - Slot types: `slot` (any component), `slot(button)` (typed), `slots` (list of
   any components), `slots(column)` (typed list); a trailing `?` makes a slot
   optional.
 - A nested name shadows a top-level one inside its outer component, as in C#:
   inside `button`, `dialog` is `button--dialog`. Outside, `dialog` is the
   top-level one; write `button--dialog` for the nested one.
-- `define` blocks hold declarations only (`name { ... }`); rule targets like
-  `components` hold selector rules. Mixing them is a build error.
+- `define` blocks hold definitions only (`name { ... }` and settings); rule
+  targets like `components` hold selector rules. Mixing them is a build error.
 - Two unnamed slots are reserved. `slot;` / `slot?;` is the content slot (long
   form `content: slot;`), always single and untyped: Vue's unnamed `<slot />`,
   written `::content` in selectors. `@action;` / `@action?;` is the action slot
@@ -482,16 +662,15 @@ element selects the member itself (or `*`, any component rendering it, in UI
 targets). `add` and `remove` take the thing to place as their value; every other
 declaration edits a property of something that already exists.
 
-| Declaration                           | Effect                                                                                                  |
-| ------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| `add: <thing>`                        | place one: replaces on a single annotation, role, slot or component location, appends on a multiple one |
-| `add;`                                | on a typed slot, place the slot's own type                                                              |
-| `add { ... }`                         | on a typed slot, place the slot's own type, then edit it                                                |
-| `add: <thing> { ... }`                | add, then edit what was added                                                                           |
-| `remove: <thing>`                     | delete if present                                                                                       |
-| `prop: <expr>`, `prop.nested: <expr>` | edit a property                                                                                         |
-| `prop: <expr> !default`               | edit only if still empty                                                                                |
-| `apply: helper;`                      | run a registered C# body                                                                                |
+| Declaration                             | Effect                                                                                                  |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `add: <thing>`                          | place one: replaces on a single annotation, role, slot or component location, appends on a multiple one |
+| `add;`                                  | on a typed slot, place the slot's own type                                                              |
+| `add { ... }`                           | on a typed slot, place the slot's own type, then edit it                                                |
+| `add: <thing> { ... }`                  | add, then edit what was added                                                                           |
+| `remove: <thing>`                       | delete if present                                                                                       |
+| `prop: <value>`, `prop.nested: <value>` | edit a property                                                                                         |
+| `prop: <value> !default`                | edit only if still empty                                                                                |
 
 | Target        | `<thing>`         | Example                                              |
 | ------------- | ----------------- | ---------------------------------------------------- |
@@ -538,12 +717,16 @@ So `page.query { ::title { ::actions { ... } } }` equals
 
 ## Expressions
 
-Values are literals, `+` concatenation, functions (`l()` and registered ones)
-and $ expressions built from a few roots with `.` navigation, the `@` and `~`
-shorthands, text conversions and `:is()` filtering.
+Values are literals, JSON arrays and objects, `+` concatenation, functions
+(`l()` and plugin functions) and $ expressions built from a few roots with `.`
+navigation, the `@` and `~` shorthands, text conversions and `:is()` filtering.
 
 - **Literals**: strings in double quotes only (`"text"`), numbers (`12`, `-3`,
   `1.5`), `true`, `false`, and `null` to clear a property (`icon: null;`).
+- **JSON values**: a `[` or `{` right after a declaration's `:` opens a JSON
+  array or object, strict JSON: `page-sizes: [5, 10, 25];`,
+  `options: { "sortable": true };`. A `{` after a value (`add: button { ... }`)
+  or a bare `add` opens a block instead.
 - **Text conversions**: `.kebab()`, `.snake()`, `.camel()`, `.pascal()`,
   `.constant()`, `.title()`, `.sentence()`, `.upper()` and `.lower()` convert a
   text value: `$member.name.title()` turns `GetUsers` into `Get Users`, and
@@ -552,7 +735,8 @@ shorthands, text conversions and `:is()` filtering.
   `$member@ui-data.title` reads the annotation's `title` property,
   `$member@ui-data.title.upper()` converts it.
 - **Localized text**: `l(<expr>)` makes a value a localization key, as in
-  `l($member.name)`; `l"Save changes"` is short for `l("Save changes")`.
+  `l($member.name)`; `l"Save changes"` is short for `l("Save changes")`. Every
+  key hit goes to the `locale` export.
 - **Names**: bare words the compiler resolves and checks at build time: kinds,
   roles, annotations, components and functions. `true`, `false` and `null` are
   reserved and never names.
@@ -570,7 +754,7 @@ shorthands, text conversions and `:is()` filtering.
 
 | Form               | Meaning                                               | Example                                             |
 | ------------------ | ----------------------------------------------------- | --------------------------------------------------- |
-| `.name`            | read a value or collection                            | `$type.name`, `$type.methods`, `$member.parameters` |
+| `.name`            | read a field or collection                            | `$type.name`, `$type.methods`, `$member.parameters` |
 | `.annotations(x)`  | an annotation and its properties                      | `$member.annotations(data-table).page-size`         |
 | `@x`               | short for `.annotations(x)`                           | `$member@data-table.page-size`                      |
 | `.relations(role)` | the member(s) on the other end playing the role       | `$type.relations(locatable)`                        |
@@ -629,14 +813,25 @@ components {
 
 ## Order
 
-**Two runs.** The domain run applies `annotations` and `relations`; then the UI
-run applies `slots` and `components` to the finished model. UI rules always see
-every annotation and relation with its final values, and nothing flows back:
-filters never see component values.
+**One sort.** Declarations of every target in a run sort together, by order
+and then by where they were written. Every target defaults to `business base`,
+so ordering targets against each other is up to the sheets. With all four
+targets in one run, this lets UI rules see what domain rules did:
 
-**Layers.** Within a run, declarations apply by tier, then add before edit, then
-level, then position; every tier runs its adds and its edits before the next
-tier starts. Tiers and levels are layers, defined like CSS's, as a matrix:
+```css
+config {
+  order {
+    slots: theme base;
+    components: theme base;
+  }
+}
+```
+
+Filters never see component values.
+
+**Layers.** Declarations apply by tier, then add before edit, then level, then
+position; every tier runs its adds and its edits before the next tier starts.
+Tiers and levels are layers, defined like CSS's, as a matrix:
 
 ```css
 define layer {
@@ -668,15 +863,15 @@ separated by spaces and each optional; everything after `!` up to `{`, `;` or
 the next `!` is the order. A deeper order inherits the parts it doesn't give:
 config → target → rule → nested rule → declaration.
 
-| Order                                                  | Meaning                                               |
-| ------------------------------------------------------ | ----------------------------------------------------- |
-| `!theme`, `!override`, `!theme override`               | tier, level or both                                   |
-| `!min`, `!max`                                         | 10 inside the slot's bounds                           |
-| `!absolutemin`, `!absolutemax`                         | the slot's bounds                                     |
-| `!+10`, `!-10`                                         | from zero                                             |
-| `!min+5`, `!max-5`, `!absolutemin+5`, `!absolutemax-5` | from a position                                       |
-| `!theme override max-5`                                | all three                                             |
-| `!global absolutemin`, `!global max`, `!global +5`     | ignores tier, add or edit and level; stays in its run |
+| Order                                                  | Meaning                             |
+| ------------------------------------------------------ | ----------------------------------- |
+| `!theme`, `!override`, `!theme override`               | tier, level or both                 |
+| `!min`, `!max`                                         | 10 inside the slot's bounds         |
+| `!absolutemin`, `!absolutemax`                         | the slot's bounds                   |
+| `!+10`, `!-10`                                         | from zero                           |
+| `!min+5`, `!max-5`, `!absolutemin+5`, `!absolutemax-5` | from a position                     |
+| `!theme override max-5`                                | all three                           |
+| `!global absolutemin`, `!global max`, `!global +5`     | ignores tier, add or edit and level |
 
 - A position is `min`, `max`, `absolutemin` or `absolutemax`, with an optional
   signed offset written right after it, or a signed offset alone, from zero.
@@ -699,11 +894,10 @@ config → target → rule → nested rule → declaration.
 - Declarations of one rule with different orders compile to separate edits;
   same-order declarations stay one; a rule with adds and edits compiles to both.
 
-**Order names.** Traces and `--why` name an order by its run, `-` for domain
-and `+` for UI, the first letters of its tier, level and add or edit, and its
-offset as four signed digits: `-BBA+0000` is a business base add at zero,
-`+TOE-4990` a theme override edit at `min`. A global order shows `???` for the
-letters.
+**Order names.** `--why` names an order by the first letters of its tier, level
+and add or edit, and its offset as four signed digits: `BBA+0000` is a business
+base add at zero, `TOE-4990` a theme override edit at `min`. A global order
+shows `???` for the letters.
 
 ## Grammar
 
@@ -717,11 +911,19 @@ its reason. Warnings use the same format; a dev build (`--mode dev`, the
 default) reports them and goes on, a prod build (`--mode prod`) fails on them
 as on errors.
 
-- Unknown annotation, role, component, slot, kind, tier, level, predicate,
-  function, helper, setting, `emit` or target name.
-- An `import` naming no file.
-- A `model` naming no file; a model that isn't valid JSON, or has a member
-  without a name.
+- Unknown annotation, role, component, slot, kind, tier, level, function,
+  setting, export or target name.
+- An `import` or a `src` naming no file.
+- A model file that isn't valid JSON, or a member without a name.
+- A `define model` without a `define metamodel`.
+- A metamodel `$ref` outside the document, other than `bake:annotations`.
+- A kind named like something bake reserves (`member`, a pseudo-class).
+- A full id naming two members, where a reference or an `of` names it.
+- `export` in an imported sheet.
+- A plugin that fails to start, to describe itself or to answer a call; a
+  listed function it doesn't describe; a listed function sharing a name with
+  anything built in or another plugin's function; a call whose arguments don't
+  match the described types.
 - An order past its slot's bounds.
 - A tier or level named `min`, `max`, `absolutemin`, `absolutemax`, `global` or
   `default`.
@@ -750,6 +952,10 @@ plural, query types list their updater methods as action buttons, and label
 those buttons.
 
 ```css
+define metamodel { src: "./model.schema.json"; }
+define model { src: "./model.json"; }
+define plugin { run: "node ./plugins/naming.js"; functions: plural, is-command; }
+
 define annotation {
   updater { target: method; }
   entity { target: type; }
@@ -840,7 +1046,6 @@ components {
   data-table:method {
     rows: 5;
     paginator: true;
-    apply: reload-on-action-events;
   }
 
   data-table:method action-column {
@@ -849,7 +1054,6 @@ components {
     exportable: false;
   }
 
-  data-table::actions button { apply: scope-publish-event; }
   data-table::actions remote-action:method.ui-action { params: $fetch.parent("row") !+10; }
 
   data-table::columns(.ui-data) > column {
@@ -869,10 +1073,6 @@ components {
     hidden: true;
   }
 
-  data-table::columns(:property:relation(locatable)) > column::content > * {
-    apply: locatable-label-data;
-  }
-
   /* button defaults inside data tables */
   data-table action-column > button,
   data-table::columns ::open > button {
@@ -883,11 +1083,11 @@ components {
 }
 ```
 
-DataTableDefaults now covers everything except the export schema, which waits on
-generic annotation names. Three `apply:` helpers remain: reload-on events, event
-scoping and the locatable label lookup; `:has-icon` is a registered predicate
-checking the member's icon annotation. `$member.return-type` is an assumed
-navigation.
+DataTableDefaults now covers everything except the export schema and three
+imperative parts that have no sheet form yet: reloading on action events, event
+scoping and the locatable label lookup. They wait for rules and plugin
+functions that can express them. `:has-icon` is a plugin function checking the
+member's icon annotation; `$member.return-type` is a reference.
 
 ## Open questions
 
@@ -895,14 +1095,6 @@ navigation.
 - Naming in navigation: kebab-case like everything else; a future `-` operator
   would need spaces around it; lookup would match case-insensitively without
   dashes (`url` finds `URL`). To confirm.
-- Components from `.vue`: once schemas give way to regular props,
-  `define component` could be generated from `.vue` files (typed `defineProps`,
-  `<slot name>`), given a typed-slot marker and nesting by folder
-  (`Button/Dialog.vue` = `button--dialog`). To confirm.
-- Generic annotations such as `ComponentGenerator<DataTable>` have no name form
-  yet.
-- Imperative parts (the `ReloadOn` loop, event renaming) stay `apply:` helpers;
-  is that the intended boundary?
 - Scoped slot props: Vue slots hand data to their content (`#body="{ data }"`).
   Could slot props replace the `$fetch.parent("row.")` /
   `$fetch.parent("data.")` strings, and how would a sheet name them?

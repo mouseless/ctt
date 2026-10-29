@@ -7,34 +7,39 @@ out, nothing running. What the language does is in [specs.md](specs.md).
 
 ```text
 bake [<entry.bake>] [--mode dev|prod] [--color auto|always|never]
+     [--lib <dir>]... [--timings]
      [--why <selector>] [--why-not <selector> <name>] [--show-every-miss]
 ```
 
 - The entry sheet is `main.bake` in the current folder unless one is given; it
-  imports the rest, and everything else comes from `config` (model, output,
-  emits, default orders).
-- Output goes to `.baked/` next to the entry sheet, or `config`'s `out`: pages
-  by default, and `emit` adds `model.baked.json`, `slots.baked.json` and
-  `trace.json`.
+  imports the rest, and the sheets say everything else: the model and
+  metamodel, plugins, what to export and where.
+- Files go where the entry sheet's `export` says, relative to it; without
+  `export`, nothing is written.
 - `--why` and `--why-not` answer questions about the run and write no files.
+- Search paths, for imports and `src:` paths that don't start with `./`, `../`
+  or `/`: every `--lib`, in order, then `BAKE_LIB`, split like `PATH`.
 
 | Option                        | Meaning                                                            |
 | ----------------------------- | ------------------------------------------------------------------ |
 | `<entry.bake>`                | the entry sheet; `main.bake` by default                            |
 | `--mode dev\|prod`            | dev (default) reports warnings and goes on; prod fails on them     |
 | `--color auto\|always\|never` | styled output; auto styles a terminal                              |
+| `--lib <dir>`                 | a search path; repeats                                             |
+| `--timings`                   | each stage's time on stderr: parse, prepare, run, write            |
 | `--why <selector>`            | each value's history on the members the selector matches           |
 | `--why-not <selector> <name>` | why those members didn't get `<name>`                              |
 | `--show-every-miss`           | lets `--why-not` go without a name and list every rule that misses |
 | `-h`, `--help`                | the usage                                                          |
 
 `--why` and `--why-not` repeat; their answers are separated by a blank line.
+`--why ':member'` answers for every member: a whole run's trace.
 
 ## Streams and exit codes
 
 - Stdout is data only, deterministic: `wrote …` per file, or the answers.
 - Stderr carries diagnostics, then a summary: `baked 3 sheets into 1 file in
-  1.1 ms`, or why nothing was emitted.
+  1.1 ms`, or `; nothing exported (export adds model, pages, locale)`.
 - Diagnostics share one format, `file:line:col: severity: message`, with a "did
   you mean" hint where a name is close. Warnings come first; `--mode prod`
   prints them as errors and stops before writing.
@@ -58,13 +63,13 @@ grouped by the annotation each one places.
 $ bake --why ':method#cancel'
 why -> method Order.Cancel
   dangerous
-    -BOA+0000 --- :type#order :method#cancel -> "can be reopened" -> rules/overrides.bake:3:3
-  ~~-BBA+0000 +++ :type.entity :method#cancel -> rules/domain.bake:14:3~~
+    BOA+0000 --- :type#order :method#cancel -> "can be reopened" -> rules/overrides.bake:3:3
+  ~~BBA+0000 +++ :type.entity :method#cancel -> rules/domain.bake:14:3~~
 
 $ bake --why-not ':method#approve' dangerous
 why not -> method Order.Approve
   dangerous
-    -BBA+0000 :type.entity :method#delete -> expected name to be #delete but it is #approve -> rules/domain.bake:14:3
+    BBA+0000 :type.entity :method#delete -> expected name to be #delete but it is #approve -> rules/domain.bake:14:3
 ```
 
 - A heading says which question it answers, then the member; the value or the

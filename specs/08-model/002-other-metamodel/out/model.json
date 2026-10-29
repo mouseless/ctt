@@ -1,0 +1,20 @@
+{
+  "modules": [
+    {
+      "name": "Sales",
+      "annotations": [],
+      "tables": [
+        {
+          "name": "Orders",
+          "annotations": [{ "name": "Audited" }],
+          "schema": "dbo",
+          "columns": [
+            { "name": "Id", "annotations": [], "type": "int" },
+            { "name": "Total", "annotations": [{ "name": "Money" }], "type": "decimal" }
+          ]
+        },
+        { "name": "Customers", "annotations": [{ "name": "Audited" }], "schema": "crm", "columns": [] }
+      ]
+    }
+  ]
+}

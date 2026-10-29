@@ -1,5 +1,5 @@
 $ bake --why ':type#order'
 [green bold]why[/] → [yellow bold]type Order[/]
   [magenta]entity[/]
-    [gray]-BBA+0000[/] [red]---[/] :type#order → [gray link]rules/b-cleanup.bake:2:3[/]
-    [gray strike]-BBA+0000 +++ :type → [/][gray strike link]rules/a-base.bake:6:3[/]
+    [gray]BBA+0000[/] [red]---[/] :type#order → [gray link]rules/b-cleanup.bake:2:3[/]
+    [gray strike]BBA+0000 +++ :type → [/][gray strike link]rules/a-base.bake:6:3[/]

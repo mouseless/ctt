@@ -1,1 +1,4 @@
-import "rules/*";
+define metamodel { src: "../../model.schema.json"; }
+define model { src: "./model.json"; }
+
+import "./rules/*";

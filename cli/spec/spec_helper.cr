@@ -23,12 +23,19 @@ def scratch_dir : Path
   dir
 end
 
+# A copy of a case, two folders deep like in specs/, next to the files cases
+# share (the metamodel).
 def project_from(fixture : String) : Path
-  project = scratch_dir / "project"
+  root = scratch_dir
+  project = root / "group" / "case"
+  Dir.mkdir_p(project.parent)
   FileUtils.cp_r((CLI_FIXTURES / fixture).to_s, project.to_s)
+  SHARED_FILES.each { |file| FileUtils.cp((CLI_FIXTURES / file).to_s, (root / file).to_s) }
 
   project
 end
+
+SHARED_FILES = ["model.schema.json"]
 
 def project_with(sheet : String) : Path
   project = scratch_dir

@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "modules": { "type": "array", "items": { "$ref": "#/$defs/Module" }, "default": [] }
+  },
+  "$defs": {
+    "Module": {
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "annotations": { "$ref": "bake:annotations" },
+        "tables": { "type": "array", "items": { "$ref": "#/$defs/Table" }, "default": [] }
+      }
+    },
+    "Table": {
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "annotations": { "$ref": "bake:annotations" },
+        "schema": { "type": "string", "default": "dbo" },
+        "columns": { "type": "array", "items": { "$ref": "#/$defs/Column" }, "default": [] }
+      }
+    },
+    "Column": {
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "annotations": { "$ref": "bake:annotations" },
+        "type": { "$ref": "#/$defs/SqlType" }
+      }
+    },
+    "SqlType": { "type": "string", "enum": ["int", "decimal", "text"] }
+  }
+}

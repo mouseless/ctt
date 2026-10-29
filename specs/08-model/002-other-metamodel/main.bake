@@ -1,0 +1,23 @@
+define metamodel { src: "./schema.json"; }
+define model {
+  "modules": [
+    {
+      "name": "Sales",
+      "tables": [
+        { "name": "Orders", "columns": [{ "name": "Id", "type": "int" }, { "name": "Total", "type": "decimal" }] },
+        { "name": "Customers", "schema": "crm" }
+      ]
+    }
+  ]
+}
+
+define annotation {
+  money { target: column }
+  audited { target: table }
+}
+
+annotations {
+  /* totals are money */
+  :table#orders :column#total { add: money }
+  :module#sales :table { add: audited }
+}
