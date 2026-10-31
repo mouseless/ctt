@@ -27,7 +27,7 @@ flowchart LR
 | ------- | ------------------------------------------------------- | ---------------- |
 | Parse   | turns each sheet's text into a syntax tree              | nothing          |
 | Prepare | reads everything the sheets name and checks it          | disk, processes  |
-| Run     | applies the rules to the model                          | plugins          |
+| Run     | applies the rules to the model                          | the plugin       |
 | Write   | writes the exports, or answers `--why` and `--why-not`  | disk, stdout     |
 
 Why it's split this way:
@@ -203,8 +203,10 @@ Already in place:
 
 Still to come ([PLAN.md](../PLAN.md)):
 
-- **Plugins in parallel.** Plugins will start right after parsing, while the
-  model loads, and calls will go in batches.
+- **The plugin in parallel.** One JSON-RPC link to one process: in host mode
+  bake starts the plugin right after parsing, while the model loads; in guest
+  mode the parent registers before the run. Both sides answer asynchronously,
+  by id, and results are cached for the run.
 - **Reuse between runs.** A member's result depends only on the member, the
   rules that reach it and its owners' results. When none of those change, the
   result can be reused and its subtree skipped. Today everything is recomputed,

@@ -21,5 +21,13 @@ make run SHOW=why COLOR=never  # or one directly
 
 - [docs/specs.md](docs/specs.md): the language
 - [docs/bake.ebnf](docs/bake.ebnf): the grammar, W3C EBNF
-- [docs/cli.md](docs/cli.md): running `bake`, `--why` and `--why-not`
+- [docs/cli.md](docs/cli.md): running `bake`: `run`, `check` and `inspect`
 - [docs/architecture.md](docs/architecture.md): how it's built
+
+## License
+
+Copyright (C) 2026 Mouseless - GC Brains. [AGPL-3.0-only](LICENSE).
+
+Running bake in a build puts no obligations on your project, and what it
+generates is yours. The license applies when you change bake: share your
+changes, including when users reach your changed bake over a network.

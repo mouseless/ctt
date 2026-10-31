@@ -17,7 +17,32 @@ Every eval run adds its agent's spec gaps to the list below.
 **Pick up here:** the quick wins below, then work order step 1, the coverage
 check against baked.
 
-**Quick wins first**, from the 2026-10-30 probe:
+**Quick wins first.** The 2026-10-31 commands, per [docs/cli.md](docs/cli.md),
+easiest first:
+
+- [ ] `run` as the default command: `bake run [<entry.bake>]`, `bake` alone
+  the same
+- [ ] `--dry`: a run that writes nothing
+- [ ] `--functions`, `--guest` (and `BAKE_GUEST`), `--timeout`,
+  `--skip-functions`: parsed, each saying "not supported yet"
+- [ ] `bake inspect <selector> [<name>] [--why] [--why-not]`, replacing
+  `--why`, `--why-not` and `--show-every-miss`. One selector and one name
+  serve both flags, and together the flags give both answers. The name
+  narrows `--why` too, to that annotation's or property's history
+  (`bake inspect ':method#cancel' dangerous --why`,
+  `bake inspect ':type#order' ui-route.path --why`). `'*'` is every member;
+  neither flag is a usage error. Then everything naming the old options: the
+  hints in the code, the fixtures' `$ bake` lines, `make run`'s `SHOWS`, the
+  `make run` line in `README.md` and the probe's README
+- [ ] a full id as inspect's target (`Order.Cancel`)
+- [ ] a rule's location as inspect's target with `--why`
+  (`bake inspect rules/base.bake:8:3 --why`): the members it hit and what each
+  declaration won or lost to, from the trace; `--why-not` on a rule comes with
+  "every rule is expected to hit" below
+- [ ] `bake check`: parse and prepare without loading the model
+- [ ] `--format json`, then `--agent` (and `BAKE_AGENT`)
+
+Then the 2026-10-30 probe's:
 
 - [ ] one "not supported yet" for every unbuilt construct (`$` expressions,
   `@` emits, slot selectors, `define component` …), as `:is()` already says
@@ -61,7 +86,8 @@ check against baked.
   interfaces, generics, flags) and whether selectors need more than `[...]`
   filters for it (assignability, attribute arguments).
 - [ ] 2. `relations`: annotations with `of`, both ends written
-- [ ] 3. Plugins: JSON-RPC, `describe`, cache, the Crystal test plugin
+- [ ] 3. Functions, per [docs/specs.md](docs/specs.md#functions): host mode
+  with the Crystal test plugin, guest mode, `--timeout`, the per-run cache
 - [ ] 4. `slots`, `components`, the `pages` and `locale` exports, JSON values,
   `array` and `object` prop types
 - [ ] 5. The heavy probe
@@ -79,26 +105,6 @@ check against baked.
      generator interprets, or plugin logic
   3. how the UI reads API facts: from an exported model (pipelined runs) or
      from the API tree
-
-## Packages (decided, not soon)
-
-- NuGet: the binary in `runtimes/<rid>/native` behind a dotnet tool `bake`,
-  with `bake dump-model`: assemblies → `model.json`, shipping
-  `model.schema.json`, maybe an `annotations.bake` from attribute classes.
-  How attributes map to annotations is settled with the dump; generic
-  attributes aren't needed (`ComponentGenerator<…>` goes once bake ships).
-- npm: the binary via per-platform `optionalDependencies` behind a `bake` bin,
-  with `bake dump-components`: `.vue` → `components.bake` or `.json`, cached
-  per file; and the plugin helper.
-- Each wrapper passes its package folders as `--lib`; everything but its dump
-  command goes to the native binary, which has no subcommands.
-- Open: how `.vue` marks typed and list slots (proposal: a JSDoc tag in
-  `defineSlots`, `/** @bake slots(column) */`, if vue-component-meta passes
-  slot tags; untagged is `slot?`), emits from `defineEmits`, nesting by folder
-  (`Button/Dialog.vue` = `button--dialog`); an MSBuild target running bake on
-  build; a Vite plugin or watch.
-- Undecided: an `annotations` definitions export (e.g. for code generation);
-  no use case yet.
 
 ## Next
 
@@ -152,14 +158,15 @@ check against baked.
   4 and 2026-10-30 12):
   1. a rule, the selector list with its `{ ... }`, must hit at least one
      member, else a build error in both modes, at the rule: `':type#x' hits no
-     member`, with `hint: bake --why-miss rules/base.bake:8:3`
+     member`, with `hint: bake inspect rules/base.bake:8:3 --why-not`
   2. a selector of a list that hits nothing while the rule hits is a warning
      (so an error in `--mode prod`): `':type#order-lines' hits no member`;
      it catches a typo the rule's other selectors hide
   3. a hit with no effect (adding what's there, removing what's gone) still
      counts; whether it also warns or informs is undecided
-  4. `--why-miss <file:line>`: a new option explaining one rule against every
-     member it could reach, each with its expectation
+  4. `bake inspect <file:line:col> --why-not`, a rule as the target, explains
+     it against every member it could reach, each with its expectation
+     (decided 2026-10-31, replacing a `--why-miss` option)
   5. `!optional` marks a rule, and its selectors, that may miss, inherited like
      an order from any level (target, rule, nested rule), so a package's sheet
      can opt out whole; `optional` becomes a reserved word, as `default` is. No
@@ -192,15 +199,14 @@ check against baked.
 
 ## Tooling (next)
 
-What's built is in [docs/cli.md](docs/cli.md); this is what isn't.
+What's decided is in [docs/cli.md](docs/cli.md); this is what isn't.
 
-**For agents:** `--json` everywhere with meaningful exit codes; `--query
+**For agents:** `--format json` everywhere with meaningful exit codes; `--query
 <selector>`; `--lint` (unmatched rules, always-losing declarations, `!override`
 overuse); a diff between two rule sets; comment reasons in every message.
 
 **Decided.**
 
-- Day one still missing: `--json`.
 - `l(…)` for computed keys, `l"…"` for `l("…")`; `$` is only the run context.
 - Any `config` setting can be per mode (syntax open); every warning (required
   slot with no component, a layer placed after nothing) is an error in
@@ -228,12 +234,67 @@ is the heavy probe, step 2 of the strategy.
 - [ ] Crystal style rules in [.agents/generic.md](.agents/generic.md) as decided
 - [ ] CI on windows, with the first release
 - [ ] `--query`, `--lint`, rule-set diff
-- [ ] `--watch`: rerun on any sheet or model change; plugins stay warm
-- [ ] `packages/dotnet/` and `packages/npm/`: wrappers, dumps and the Node
-  plugin helper (see Packages)
 - [ ] Wireframe, inspector panel, language server
-- [ ] Ask the user: should `--show-every-miss` also group property setters
-  (`ui-route.path`, `ui-route.title`) under each annotation? Not needed yet
+- [ ] Ask the user: should `--why-not` without a name also group property
+  setters (`ui-route.path`, `ui-route.title`) under each annotation? Not needed
+  yet
+
+## Packages (decided 2026-10-31, later)
+
+- [ ] `packages/dotnet/` and `packages/npm/`, as below
+- [ ] Function results cached between runs, if a run's calls cost too much.
+  Each function then needs a version that invalidates its entries: Node, the
+  functions module's hash (misses its imports); .NET, the assembly's MVID
+  (changes with any code in it). Keys with members hash their JSON. Batching
+  calls per phase is the other way to cut IPC cost; inverting the plugin
+  direction speeds up nothing by itself
+
+Two tools, no libraries: a dotnet tool and an npm package, each a `bake`
+command over the binary. Each runs bake in guest mode with the project's
+functions, the host answering calls asynchronously by request id, and dumps
+metadata: assemblies to `model.json` in .NET, Vue components to
+`components.bake` in npm. Build integration and watch mode (MSBuild targets, a
+Vite plugin) belong to the caller; baked provides them for its users.
+
+- Both tools use guest mode, one IPC link each: the tool loads the functions
+  and starts bake. Host mode stays for the binary run directly and for the
+  Crystal test plugin. `--functions` takes one source; merging an app's
+  functions with baked's is baked's job.
+- License: AGPL-3.0-only ([LICENSE](LICENSE)). A project that only starts the
+  command keeps its own license, baked included. Functions load into the
+  tool's process, so they must be AGPL-compatible (MIT is).
+
+baked (MIT) never lists bake as a dependency, keeping AGPL out of its package
+graph, where scanners and legal teams would flag it. It installs the version
+it pins on first use (skipped once there) and runs it directly:
+`dotnet tool install Baked.Tools --version <v> --tool-path obj/…` on the first
+build, `npm install --prefix node_modules/.cache/bake/<v> bake@<v>` on the
+first run. Checked with SDK 10.0.114 and npm 12.0.1: a tool package can't be a
+`PackageReference`; a `PackageDownload` in a package's targets is never
+restored; `dotnet tool exec` costs about 2 s per run and `npm exec` 260–400
+ms, against an installed binary's few ms.
+
+- **.NET:** `Baked.Tools`, a dotnet tool, command `bake` (`dotnet bake` local,
+  `bake` global), the binaries inside it.
+  - `--functions "MyApp.BakeFunctions, bin/MyApp.dll"` names a static class of
+    static functions and its assembly, loaded in its own `AssemblyLoadContext`
+    with the deps.json resolver; no marker attribute, so the app never
+    references bake. Plain types only (string, number, bool, JSON).
+  - The model dump reads assemblies with `System.Reflection.Metadata`, from a
+    list of assemblies and filters, shipping `model.schema.json`. Open: the
+    options' shape, what the filters select, whether it is its own command or
+    part of a run, and how attributes map to annotations. Generic attributes
+    aren't needed (`ComponentGenerator<…>` goes once bake ships).
+- **npm:** a package exposing `bake`; platform binaries ship as per-platform
+  optional dependencies, as esbuild does.
+  - `--functions <file>` imports a JS module and registers its exports.
+  - The component dump writes `components.bake` from Vue component metadata;
+    the file is committed. Open: how `.vue` marks typed and list slots
+    (proposal: a JSDoc tag in `defineSlots`, `/** @bake slots(column) */`, if
+    vue-component-meta passes slot tags; untagged is `slot?`), emits from
+    `defineEmits`, nesting by folder (`Button/Dialog.vue` = `button--dialog`).
+- Undecided: an `annotations` definitions export (e.g. for code generation);
+  no use case yet.
 
 ## Outside this repo
 

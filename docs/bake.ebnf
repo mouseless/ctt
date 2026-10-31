@@ -27,7 +27,7 @@ export          ::= "export" "{" settings "}"
    body, chosen when the first token after '{' is a STRING. */
 define          ::= "define" define-kind ( "{" settings "}" | JSON-OBJECT )
 define-kind     ::= "annotation" | "relation" | "component" | "layer"
-                  | "model" | "metamodel" | "plugin"
+                  | "model" | "metamodel"
 
 /* One body for every define, config and export: settings and nested
    entries. Every setting ends with ';', the last one too; a nested entry's

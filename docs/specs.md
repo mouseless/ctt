@@ -12,9 +12,10 @@ declarations over a model, data whose shape a metamodel describes.
 - Bake reads JSON and writes JSON; JSON is the IR between bake and builds.
   Turning a .NET assembly or Vue components into JSON or sheets is the job of
   dumps outside the language.
-- Functions come from plugins, external processes a sheet names
-  ([Plugins](#plugins)). There is no imperative escape hatch: what rules and
-  functions can't express stays in the generator.
+- Functions come from the standard library or from one plugin, an external
+  process the command line names ([Functions](#functions)); sheets never
+  define them. There is no imperative escape hatch: what rules and functions
+  can't express stays in the generator.
 - All names are kebab-case. A name finds a model name case-insensitively with
   its dashes dropped: `#customer` finds `Customer`, `#order-line` finds
   `OrderLine`, `#id` finds `id`. Names written into the model are PascalCase,
@@ -41,10 +42,6 @@ export {
 
 define model      { src: "./model.json"; }
 define metamodel  { src: "./model.schema.json"; }
-define plugin {
-  run: "node ./plugins/text.js";
-  functions: plural;
-}
 define annotation { name { ... } }
 define relation   { role { ... } }
 define component  { name { ... } }
@@ -233,47 +230,50 @@ export {
 - A run without `export` writes nothing.
 - A page's name is the kebab-case id of the member it renders (`orders`).
 
-## Plugins
+## Functions
 
-A plugin is a process that serves functions to a run:
+Not built yet. Rules call functions by name: `plural($type.name)`, or
+`:has-icon` as a filter. A name resolves to the standard library (`l`, the
+text conversions) or to the run's plugin, before the run starts.
 
-```css
-define plugin {
-  run: "node ./plugins/text.js --locale tr";
-  functions: plural, has-icon;
-}
-```
-
-- `run` is a command, split on whitespace by bake, never by a shell; double
-  quotes keep a part together. A program whose name has a `/` is relative to
-  the sheet, any other is found on `PATH`. The process starts in the sheet's
-  folder, so its arguments read relative to the sheet as well.
-- `functions` lists, by name, the functions this project uses. Each must be
-  one the plugin describes; others it describes stay hidden.
-- A listed name shared with anything built in (`l`, a pseudo-class, a kind, a
-  text conversion) or with another plugin's function is a build error.
+- Sheets never define functions or name a plugin; the command line does
+  ([cli.md](cli.md)). A run has at most one plugin.
+- A function name comes from the rules alone, so `bake check` resolves them
+  without the model. One that resolves to nothing is a build error; so is a
+  plugin function named like a built-in one: nothing is overridden.
+- Functions have no signatures: wrong arguments fail at the call, during the
+  run, at the call's rule.
+- A function used as a filter passes when its result is truthy, the member
+  passed first: `:has-icon` calls `has-icon($member)`, `:in-module("sales")`
+  calls `in-module($member, "sales")`.
 - Functions are deterministic: a result is cached by function and arguments
-  for as long as its plugin's process lives (one run, or all of `--watch`).
-- A function returning a boolean is also a filter, the member passed first:
-  `:has-icon` calls `has-icon($member)`, `:in-module("sales")` calls
-  `in-module($member, "sales")`.
-- Plugins start right after parsing, in parallel with loading the model. One
-  that fails to start, to describe itself or to answer fails the run.
+  for the run. One the plugin marks `no-cache` is called every time.
 
-**Protocol.** JSON-RPC 2.0, one message per line: requests on the plugin's
-stdin, responses on its stdout. Its stderr is a log, passed through.
+**Plugin modes.** A plugin is a process, joined to bake one of two ways:
+
+- **Host:** `--functions "<command>"`. Bake starts the command, split on
+  whitespace, never by a shell, and asks it to `describe` its functions.
+- **Guest:** a parent process starts bake with `--guest` (or `BAKE_GUEST=1`)
+  and registers its functions; bake calls them back. One run per process: the
+  parent starts bake again to re-bake. Bake's stdout is then the protocol
+  only; what it would print there goes to the parent.
+
+`--timeout <ms>` (500 by default) bounds `describe` or registration and every
+call; going past it fails the run.
+
+**Protocol.** JSON-RPC 2.0 over stdin and stdout, each message framed as in
+LSP: a `Content-Length` header, a blank line, the JSON. Both sides answer
+asynchronously, matching responses by id, since either may be waiting on the
+other. The plugin's stderr is a log, passed through.
 
 ```text
 → {"jsonrpc":"2.0","id":1,"method":"describe"}
-← {"jsonrpc":"2.0","id":1,"result":{"functions":[{"name":"plural","params":["string"],"returns":"string"}]}}
+← {"jsonrpc":"2.0","id":1,"result":{"functions":[{"name":"plural"},{"name":"now","no-cache":true}]}}
 → {"jsonrpc":"2.0","id":2,"method":"call","params":{"function":"plural","args":["Order"]}}
 ← {"jsonrpc":"2.0","id":2,"result":"Orders"}
 ```
 
-- `describe` lists every function with its parameter and return types:
-  `string`, `number`, `boolean`, `array`, `object`, `member`, `members`, `any`,
-  each nullable with a trailing `?`. Every listed function and every call site
-  is checked against them at build time, whether a rule matches or not.
+- In guest mode the parent sends the same list in a `register` request.
 - `call` passes a member as its own JSON object, without child arrays, with
   its full id in `$id`. A JSON-RPC error fails the run at the call's rule.
 
@@ -309,8 +309,8 @@ The parts:
 - `:relation(role filters ...)` — has a related member playing `role`; a space
   inside means the next hop
 - `:is(...)`, `:not(...)` — or, not
-- `:function(args)` — a plugin function returning a boolean, the member passed
-  first
+- `:function(args)` — a function as a filter, passing when its result is
+  truthy, the member passed first
 - `::slot` — a slot of the component (component paths only)
 - `::slot(filters)` — the slot's positions, filtered by member and by `:first`,
   `:last`, `:nth(n)`
@@ -954,10 +954,10 @@ as on errors.
 - A kind named like something bake reserves (`member`, a pseudo-class).
 - A full id naming two members, where a reference or an `of` names it.
 - `export` in an imported sheet.
-- A plugin that fails to start, to describe itself or to answer a call; a
-  listed function it doesn't describe; a listed function sharing a name with
-  anything built in or another plugin's function; a call whose arguments don't
-  match the described types.
+- A function name that resolves to nothing, or a plugin function named like a
+  built-in one.
+- A plugin that fails to start, to describe or register its functions, or to
+  answer a call, within the timeout; a call that fails.
 - An order past its slot's bounds.
 - A tier or level named `min`, `max`, `absolutemin`, `absolutemax`, `global` or
   `default`.
@@ -993,10 +993,8 @@ those buttons.
 ```css
 define metamodel { src: "./model.schema.json"; }
 define model { src: "./model.json"; }
-define plugin {
-  run: "node ./plugins/naming.js";
-  functions: plural, is-command;
-}
+/* plural and is-command come from a plugin:
+   bake --functions "node ./plugins/naming.js" */
 
 define annotation {
   updater { target: method; }
