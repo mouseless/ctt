@@ -27,6 +27,8 @@ easiest first:
   "every rule is expected to hit" below
 - [ ] `bake check`: parse and prepare without loading the model
 - [ ] `--agent` (and `BAKE_AGENT`)
+- [ ] ask the user: `nothing matches …` prints unstyled even when styled
+  (`10-output/007-nothing-matches`); gray like the other notes?
 
 Then the 2026-10-30 probe's:
 

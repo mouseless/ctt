@@ -28,7 +28,7 @@ flowchart LR
 | Parse   | turns each sheet's text into a syntax tree              | nothing          |
 | Prepare | reads everything the sheets name and checks it          | disk, processes  |
 | Run     | applies the rules to the model                          | the plugin       |
-| Write   | writes the exports, or answers `--why` and `--why-not`  | disk, stdout     |
+| Write   | writes the exports, or answers `inspect`                | disk, stdout     |
 
 Why it's split this way:
 
@@ -134,17 +134,17 @@ Prepare gathers what the sheets name and compiles the rules.
 earlier ones did. A set from an `add` block configures the very annotation
 that `add` placed. It returns a `Result`: the edited model, ready to export.
 
-When `--why` or `--why-not` is asked, it also records every change in a
-`Trace`, with the rule and order behind it. The answers are built from that
-trace, so an explanation always matches what the run did. Without those flags
-nothing is recorded.
+For `inspect`, it also records every change in a `Trace`, with the rule and
+order behind it. The answers are built from that trace, so an explanation
+always matches what the run did. Other commands record nothing.
 
 ### Write
 
 The CLI is the last stage. It writes each export to the path the entry sheet
-gives, or prints the answers to `--why` and `--why-not`. `CLI` takes its
-arguments, output streams and working folder as parameters and returns an exit
-code, so specs call it directly; `cli/src/cli.cr` only starts it.
+gives, or prints `inspect`'s answers, as text or, with `--format json`, as one
+document. `CLI` takes its arguments, output streams and working folder as
+parameters and returns an exit code, so specs call it directly;
+`cli/src/cli.cr` only starts it.
 
 ## Pieces used across stages
 
