@@ -20,6 +20,7 @@ module Bake
 
     ENV_LINK_FORMAT = "BAKE_HYPERLINK"
     ENV_LIBS        = "BAKE_LIB"
+    ENV_GUEST       = "BAKE_GUEST"
 
     STAGE_WRITE = "write"
     FILE_MODE   = File::Permissions.new(0o666)
@@ -40,6 +41,7 @@ module Bake
       @libs = [] of String
       @timings = false
       @dry = false
+      @unsupported = [] of String
       @parser = build_parser
     end
 
@@ -50,6 +52,8 @@ module Bake
       check_subjects
       check_choice("--mode", "mode", @mode, [MODE_DEV, MODE_PROD])
       check_choice("--color", "setting", @color, [COLOR_AUTO, COLOR_ALWAYS, COLOR_NEVER])
+      @unsupported << ENV_GUEST if ENV[ENV_GUEST]?.presence
+      return fail("error: '#{@unsupported.first}' is not supported yet") unless @unsupported.empty?
 
       bake(project)
     rescue error : UsageError
@@ -81,6 +85,10 @@ module Bake
         options.on("--timings", "Print each stage's time on stderr: parse, prepare, run, write") { @timings = true }
         options.on("--mode MODE", "dev (default) reports warnings, prod fails on them") { |mode| @mode = mode }
         options.on("--color WHEN", "Style output: auto (default, on a terminal), always or never") { |color| @color = color }
+        options.on("--functions COMMAND", "Start COMMAND as the plugin serving functions (not supported yet)") { @unsupported << "--functions" }
+        options.on("--guest", "Take functions from the parent process, as #{ENV_GUEST}=1 does (not supported yet)") { @unsupported << "--guest" }
+        options.on("--timeout MS", "The plugin's limit per answer, 500 by default (not supported yet)") { @unsupported << "--timeout" }
+        options.on("--skip-functions", "With check, leave function names unchecked (not supported yet)") { @unsupported << "--skip-functions" }
         options.on("-h", "--help", "Show this help") { @help = true }
         options.invalid_option { |option| raise UsageError.new("Unknown option: #{option}") }
         options.missing_option { |option| raise UsageError.new("Missing value for #{option}") }

@@ -11,7 +11,8 @@ bake check [<entry.bake>] [--skip-functions] [options]
 bake inspect <target> [<name>] [--why] [--why-not] [options]
 ```
 
-Not built yet: `check`, `inspect` and every option marked *new*. Until
+Not built yet: `check`, `inspect` and every option marked *new*; the function
+options and `BAKE_GUEST` are accepted and say they're not supported yet. Until
 `inspect` lands, `--why <selector>`, `--why-not <selector> <name>` and
 `--show-every-miss` on `bake run` stand in for it.
 
