@@ -1,0 +1,6 @@
+{
+  "types": [
+    { "name": "Customer", "properties": [{ "name": "Name" }] },
+    { "name": "Order" }
+  ]
+}

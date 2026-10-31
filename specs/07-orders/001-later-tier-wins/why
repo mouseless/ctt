@@ -1,5 +1,0 @@
-$ bake --why ':type#order'
-why -> type Order
-  entity
-    T±B+0000 --- :type#order -> "themes keep orders plain" -> main.bake:12:3
-  ~~M±B+0000 +++ :type -> main.bake:13:3~~

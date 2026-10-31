@@ -1,0 +1,51 @@
+[
+  {
+    "question": "why-not",
+    "selector": ":type",
+    "name": "audited",
+    "members": [
+      {
+        "member": "Customer",
+        "names": [
+          {
+            "name": "audited",
+            "rules": 1,
+            "misses": []
+          }
+        ]
+      },
+      {
+        "member": "Order",
+        "names": [
+          {
+            "name": "audited",
+            "misses": [
+              {
+                "expected": "expected annotations to include .entity but it has none",
+                "rule": {
+                  "line": 11
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "member": "Product",
+        "names": [
+          {
+            "name": "audited",
+            "misses": [
+              {
+                "expected": "expected annotations to include .entity but it has .aggregate-root, .cached",
+                "rule": {
+                  "line": 11
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+]

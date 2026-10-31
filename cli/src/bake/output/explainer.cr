@@ -1,77 +1,67 @@
 module Bake::Output
+  # Builds the answers to --why and --why-not from a run's trace.
   class Explainer
-    INDENT    = "  "
-    GAP       = " "
-    NO_ORDER  = " " * 8
-    NO_HITS   = "(no rules hit)"
-    ANSWERS   = { {"why", Colorize::ColorANSI::Green}, {"why not", Colorize::ColorANSI::Red} }
-    EVERY_HIT = "(every rule hits)"
-    LIST      = ", "
-    VERBS     = {"added" => {"+++", Colorize::ColorANSI::Green}, "removed" => {"---", Colorize::ColorANSI::Red}}
+    WHY     = "why"
+    WHY_NOT = "why-not"
+    REMOVED = "removed"
 
-    def initialize(@model : Domain::Model, @trace : Baking::Trace, @paint : Paint = Paint.plain)
+    def initialize(@model : Domain::Model, @trace : Baking::Trace)
     end
 
-    # Each value's history, winner first, overridden ones struck below it.
-    # Every add of a multiple annotation stands, until a removal.
-    def why(selector : Syntax::Selector) : String
-      lines = [] of String
-      matching(selector).each do |member|
-        lines << heading(member, ANSWERS.first)
-        history = @trace.entries(member).group_by(&.subject)
-        lines << INDENT + @paint.gray(NO_HITS) if history.empty?
-        history.each do |subject, entries|
-          lines << INDENT + @paint.style(subject, :magenta)
+    # Each value's history, newest first. Every add of a multiple annotation
+    # stands, until a removal.
+    def why(selector : Syntax::Selector) : Answer
+      members = matching(selector).map do |member|
+        values = @trace.entries(member).group_by(&.subject).map do |subject, entries|
           standing = standing(entries)
-          entries.reverse.each_with_index do |entry, index|
-            lines << (index < standing ? INDENT * 2 + winner(entry) : overridden(entry))
-          end
+          ValueHistory.new(subject, entries.reverse.map_with_index { |entry, index| HistoryLine.new(index < standing, entry) })
         end
+
+        MemberAnswer.new(member, values, [] of NameMisses)
       end
 
-      answer(lines, selector)
+      Answer.new(WHY, selector, nil, members)
     end
 
-    # Why each member didn't get `subject`: the rules that add it and miss, under
-    # its name. Without `subject`, every rule's misses, under the annotation
-    # each one places.
-    def why_not(selector : Syntax::Selector, subject : String? = nil) : String
-      lines = [] of String
-      matching(selector).each do |member|
-        lines << heading(member, ANSWERS.last)
-        lines.concat(subject ? asked(member, subject) : every_miss(member))
+    # Why each member didn't get `subject`: the rules that add it and miss.
+    # Without `subject`, every rule's misses, by the annotation each one
+    # places.
+    def why_not(selector : Syntax::Selector, subject : String? = nil) : Answer
+      members = matching(selector).map do |member|
+        names = subject ? [asked(member, subject)] : every_miss(member)
+
+        MemberAnswer.new(member, [] of ValueHistory, names)
       end
 
-      answer(lines, selector)
+      Answer.new(WHY_NOT, selector, subject, members)
     end
 
-    private def asked(member : Domain::Member, subject : String) : Array(String)
+    private def asked(member : Domain::Member, subject : String) : NameMisses
       return asked_property(member, subject) if subject.includes?('.')
 
       rules = @trace.rules.select { |traced| places?(traced.rule, subject, only_adds: true) }
-      misses = rules.flat_map { |traced| misses(traced, member) }
-      misses = [INDENT + @paint.gray(no_misses(subject, rules))] if misses.empty?
 
-      [INDENT + @paint.style(subject, :magenta)] + misses.map { |line| INDENT + line }
+      NameMisses.new(subject, rules.size, rules.flat_map { |traced| misses(traced, member) })
     end
 
     # `ui-route.path`: the rules that set the property and miss. An element
     # rule whose selector matches still misses a member without the
-    # named, since there is nothing to configure.
-    private def asked_property(member : Domain::Member, subject : String) : Array(String)
+    # annotation, since there is nothing to configure.
+    private def asked_property(member : Domain::Member, subject : String) : NameMisses
       named, property = subject.split('.', 2)
       rules = @trace.rules.select { |traced| sets?(traced.rule, named, property) }
       misses = rules.flat_map do |traced|
         traced = traced.copy_with(order: traced.configure)
         found = misses(traced, member)
         next found unless found.empty? && edits?(traced.rule, named)
-        next found if Filters::AnnotationFilter.new(named, traced.rule.position).matches?(member)
 
-        [missing(traced, member, named)]
+        filter = Filters::AnnotationFilter.new(named, traced.rule.position)
+        next found if filter.matches?(member)
+
+        [MissLine.new(traced.rule, traced.order, traced.rule.selectors.each_index.to_a, filter.failure(member))]
       end
-      misses = [INDENT + @paint.gray(no_setters(subject, rules))] if misses.empty?
 
-      [INDENT + @paint.style(subject, :magenta)] + misses.map { |line| INDENT + line }
+      NameMisses.new(subject, rules.size, misses)
     end
 
     private def sets?(rule : Syntax::Rule, named : String, property : String) : Bool
@@ -83,7 +73,7 @@ module Bake::Output
       end
     end
 
-    # The rule names the named as its element, to configure it.
+    # The rule names the annotation as its element, to configure it.
     private def edits?(rule : Syntax::Rule, named : String) : Bool
       rule.selectors.first.compounds.last.element.try { |element| same?(element, named) } || false
     end
@@ -92,40 +82,14 @@ module Bake::Output
       Domain::Names.id(name) == Domain::Names.id(other)
     end
 
-    private def missing(traced : Baking::TracedRule, member : Domain::Member, named : String) : String
-      rule = traced.rule
-      failure = Filters::AnnotationFilter.new(named, rule.position).failure(member)
-
-      INDENT + [@paint.gray(traced.order), paths(rule, rule.selectors.each_index.to_a), @paint.arrow, expectation(failure),
-                @paint.arrow, @paint.link(@paint.gray(rule.position.to_s), rule.position)].join(GAP)
-    end
-
-    private def no_setters(subject : String, rules : Array(Baking::TracedRule)) : String
-      return "(no rule sets #{subject})" if rules.empty?
-
-      "(every rule setting #{subject} hits)"
-    end
-
-    private def every_miss(member : Domain::Member) : Array(String)
-      lines = [] of String
+    # Only the names with misses.
+    private def every_miss(member : Domain::Member) : Array(NameMisses)
       placed = @trace.rules.flat_map { |traced| traced.rule.declarations.map { |declaration| Domain::Naming.kebab(Domain::Naming.pascal(declaration.value.text)) } }.uniq
-      placed.each do |name|
-        misses = @trace.rules.select { |traced| places?(traced.rule, name) }.flat_map { |traced| misses(traced, member) }
-        next if misses.empty?
-
-        lines << INDENT + @paint.style(name, :magenta)
-        lines.concat(misses.map { |line| INDENT + line })
+      placed.compact_map do |name|
+        rules = @trace.rules.select { |traced| places?(traced.rule, name) }
+        misses = rules.flat_map { |traced| misses(traced, member) }
+        NameMisses.new(name, rules.size, misses) unless misses.empty?
       end
-
-      lines.empty? ? [INDENT + @paint.gray(EVERY_HIT)] : lines
-    end
-
-    # "why -> type Customer", the answer's kind green or red so the two read
-    # apart at a glance.
-    private def heading(member : Domain::Member, answer : {String, Colorize::ColorANSI}) : String
-      word, color = answer
-
-      [@paint.style(word, color, bold: true), @paint.arrow, @paint.style(member.label, :yellow, bold: true)].join(GAP)
     end
 
     private def places?(rule : Syntax::Rule, name : String, only_adds = false) : Bool
@@ -136,53 +100,8 @@ module Bake::Output
       end
     end
 
-    private def no_misses(subject : String?, rules : Array(Baking::TracedRule)) : String
-      return EVERY_HIT unless subject
-      return "(no rule adds #{subject})" if rules.empty?
-
-      "(every rule adding #{subject} hits)"
-    end
-
-    private def misses(traced : Baking::TracedRule, member : Domain::Member) : Array(String)
-      rule = traced.rule
-      where = @paint.link(@paint.gray(rule.position.to_s), rule.position)
-      rule.misses(member).map do |index, failure|
-        INDENT + [@paint.gray(traced.order), paths(rule, [index]), @paint.arrow, expectation(failure), @paint.arrow, where].join(GAP)
-      end
-    end
-
-    # The expectation in cyan italics, its values bold.
-    private def expectation(failure : Filters::Miss) : String
-      failure.segments.chunk_while { |a, b| a[1] == b[1] }.join do |run|
-        @paint.style(run.join(&.[0]), :cyan, bold: run.first[1], italic: true)
-      end
-    end
-
-    # The rule's selectors: the active ones as is, the rest of the list gray,
-    # with a comma gray unless it sits between two active ones.
-    private def paths(rule : Syntax::Rule, active : Array(Int32)) : String
-      pieces = [] of {String, Bool}
-      rule.selectors.each_with_index do |selector, index|
-        pieces << {LIST, !(active.includes?(index - 1) && active.includes?(index))} if index > 0
-        pieces << {selector.text, !active.includes?(index)}
-      end
-
-      pieces.chunk_while { |a, b| a[1] == b[1] }.join do |run|
-        text = run.join(&.[0])
-        run.first[1] ? @paint.gray(text) : text
-      end
-    end
-
-    private def winner(entry : Baking::TraceEntry) : String
-      rule = entry.rule
-      return NO_ORDER + GAP + from_model(entry) unless rule
-
-      symbol, color = VERBS[entry.verb]? || {entry.value || entry.verb, Colorize::ColorANSI::Green}
-      parts = [@paint.gray(entry.order.to_s), @paint.style(symbol, color), paths(rule, entry.paths)]
-      rule.reason.try { |reason| parts << @paint.arrow << @paint.aside(reason) }
-      parts << @paint.arrow << @paint.link(@paint.gray(rule.position.to_s), rule.position)
-
-      parts.join(GAP)
+    private def misses(traced : Baking::TracedRule, member : Domain::Member) : Array(MissLine)
+      traced.rule.misses(member).map { |index, failure| MissLine.new(traced.rule, traced.order, [index], failure) }
     end
 
     # How many of the newest entries still stand: one, or for a multiple
@@ -191,38 +110,12 @@ module Bake::Output
       return 1 unless entries.any?(&.multiple)
 
       newest_first = entries.reverse
-      removal = newest_first.index { |entry| entry.verb == VERBS.keys.last }
+      removal = newest_first.index { |entry| entry.verb == REMOVED }
       removal ? removal + 1 : newest_first.size
-    end
-
-    # "from the model", after the value when it is a property's.
-    private def from_model(entry : Baking::TraceEntry) : String
-      verb = @paint.gray(entry.verb)
-      entry.value.try { |value| return "#{@paint.style(value, :green)}#{GAP}#{verb}" }
-
-      verb
-    end
-
-    private def overridden(entry : Baking::TraceEntry) : String
-      rule = entry.rule
-      return @paint.struck(INDENT * 2, [{NO_ORDER + GAP + [entry.value, entry.verb].compact.join(GAP), nil}]) unless rule
-
-      symbol = VERBS[entry.verb]?.try(&.[0]) || entry.value || entry.verb
-      arrow = GAP + @paint.arrow + GAP
-      reason = rule.reason.try { |text| arrow + (@paint.enabled? ? text : %("#{text}")) }
-
-      @paint.struck(INDENT * 2, [
-        {"#{entry.order}#{GAP}#{symbol}#{GAP}#{rule.text}#{reason}#{arrow}", nil},
-        {rule.position.to_s, rule.position},
-      ] of {String, Position?})
     end
 
     private def matching(selector : Syntax::Selector) : Array(Domain::Member)
       @model.members.select { |member| selector.matches?(member) }
-    end
-
-    private def answer(lines : Array(String), selector : Syntax::Selector) : String
-      lines.empty? ? "nothing matches #{selector.text}" : lines.join("\n")
     end
   end
 end

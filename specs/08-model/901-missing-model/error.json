@@ -1,0 +1,7 @@
+{
+  "file": "main.bake",
+  "line": 2,
+  "column": 21,
+  "severity": "error",
+  "message": "no file './domain.json'"
+}

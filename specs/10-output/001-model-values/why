@@ -1,0 +1,27 @@
+$ bake inspect ':type' --why
+why -> type Customer
+  ui-route
+             from the model
+  ui-route.path
+             "customer" from the model
+why -> type Order
+  ui-route
+             from the model
+  ui-route.path
+    M~B+0000 "orders" ui-route:type#order -> "routes are plural" -> main.bake:13:3
+  ~~         "order" from the model~~
+why -> type Product
+  (no rules hit)
+
+$ bake inspect ':type' ui-route.path --why-not
+why not -> type Customer
+  ui-route.path
+    M~B+0000 ui-route:type#order -> expected name to be #order but it is #customer -> main.bake:13:3
+    M~B+0000 ui-route:type#product -> expected name to be #product but it is #customer -> main.bake:16:3
+why not -> type Order
+  ui-route.path
+    M~B+0000 ui-route:type#product -> expected name to be #product but it is #order -> main.bake:16:3
+why not -> type Product
+  ui-route.path
+    M~B+0000 ui-route:type#order -> expected name to be #order but it is #product -> main.bake:13:3
+    M~B+0000 ui-route:type#product -> expected annotations to include .ui-route but it has none -> main.bake:16:3

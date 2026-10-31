@@ -1,0 +1,70 @@
+[
+  {
+    "question": "why",
+    "selector": ":column#total",
+    "name": null,
+    "members": [
+      {
+        "member": "Sales.Orders.Total",
+        "kind": "column",
+        "values": [
+          {
+            "name": "money",
+            "history": [
+              {
+                "standing": true,
+                "change": "added",
+                "rule": {
+                  "line": 21
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "question": "why",
+    "selector": ":table",
+    "name": null,
+    "members": [
+      {
+        "member": "Sales.Orders",
+        "kind": "table",
+        "values": [
+          {
+            "name": "audited",
+            "history": [
+              {
+                "standing": true,
+                "change": "added",
+                "rule": {
+                  "line": 22
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "member": "Sales.Customers",
+        "kind": "table",
+        "values": [
+          {
+            "name": "audited",
+            "history": [
+              {
+                "standing": true,
+                "change": "added",
+                "rule": {
+                  "line": 22
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+]

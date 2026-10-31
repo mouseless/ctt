@@ -17,14 +17,26 @@ module Bake::Baking
       @model.to_json_any if name == MODEL
     end
 
-    def why(selector : String, paint : Output::Paint = Output::Paint.plain) : String
-      Output::Explainer.new(@model, @trace, paint).why(Parsing::Parser.parse_selector(selector, WHY))
+    def ask_why(selector : String) : Output::Answer
+      explainer.why(Parsing::Parser.parse_selector(selector, WHY))
     end
 
     # Why the members the selector matches didn't get `subject`; every miss when
     # `subject` is nil.
+    def ask_why_not(selector : String, subject : String? = nil) : Output::Answer
+      explainer.why_not(Parsing::Parser.parse_selector(selector, WHY_NOT), subject)
+    end
+
+    def why(selector : String, paint : Output::Paint = Output::Paint.plain) : String
+      Output::AnswerText.new(paint).render(ask_why(selector))
+    end
+
     def why_not(selector : String, subject : String? = nil, paint : Output::Paint = Output::Paint.plain) : String
-      Output::Explainer.new(@model, @trace, paint).why_not(Parsing::Parser.parse_selector(selector, WHY_NOT), subject)
+      Output::AnswerText.new(paint).render(ask_why_not(selector, subject))
+    end
+
+    private def explainer : Output::Explainer
+      Output::Explainer.new(@model, @trace)
     end
   end
 end

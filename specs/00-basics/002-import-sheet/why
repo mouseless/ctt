@@ -1,6 +1,0 @@
-$ bake --why ':type#customer'
-why -> type Customer
-  entity
-    M±B+0000 +++ :type#customer -> "customers are entities" -> entities.bake:8:3
-  audited
-    M±B+0000 +++ :type.entity -> "entities are audited" -> main.bake:8:3

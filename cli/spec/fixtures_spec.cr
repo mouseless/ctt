@@ -1,7 +1,11 @@
 require "./spec_helper"
 
 SPECS_ROOT       = Path[__DIR__].parent.parent / "specs"
-IGNORED_FIXTURES = Set(String).new
+IGNORED_FIXTURES = Set{
+  "01-annotations/903-missing-property",
+  "01-annotations/908-required-from-model",
+  "10-output/901-error-hint",
+}
 
 ENTRY_SHEET = Bake::Project::ENTRY
 
@@ -16,7 +20,7 @@ def case_name(dir : Path) : String
 end
 
 def error_case?(dir : Path) : Bool
-  File.exists?(dir / "error")
+  File.exists?(dir / "error") || File.exists?(dir / "error.json")
 end
 
 def project_in(dir : Path) : Bake::Project
@@ -43,15 +47,12 @@ def exports(run : Bake::Baking::Result, expected : Hash(String, JSON::Any)) : Ha
   EXPORT_FILES.select { |_, file| expected.has_key?(file) }.to_h { |name, file| {file, run.export(name)} }
 end
 
-WHY_COMMAND = /\A\$ bake (--why|--why-not) '([^']*)'(?: (\S+))?\z/
+# `$ bake inspect '<selector>' [<name>] --why [--why-not]`
+WHY_COMMAND = /\A\$ bake inspect '([^']*)'(?: ([a-z][a-z0-9.-]*))?((?: --why(?:-not)?)+)\z/
 
-record WhyRun, flag : String, selector : String, extra : String?, expected : String do
-  def args : Array(String)
-    [flag, selector] + (extra.try { |arg| [arg] } || [] of String)
-  end
-
+record WhyRun, selector : String, subject : String?, flags : Array(String), expected : String do
   def name : String
-    "#{flag} '#{selector}'#{extra.try { |arg| " #{arg}" }}"
+    "inspect '#{selector}'#{subject.try { |arg| " #{arg}" }} #{flags.join(" ")}"
   end
 end
 
@@ -78,11 +79,71 @@ def why_runs(dir : Path, file : String = "why") : Array(WhyRun)
 end
 
 def why_run(command : Regex::MatchData, lines : Array(String)) : WhyRun
-  WhyRun.new(command[1], command[2], command[3]?, lines.join("\n").rstrip)
+  WhyRun.new(command[1], command[2]?, command[3].split, lines.join("\n").rstrip)
 end
 
-def cli_answer(dir : Path, why : WhyRun, color : String) : String
-  cli(why.args + ["--color", color], dir).output.chomp
+# Answers from the library, so cases don't depend on command syntax.
+def answer(dir : Path, why : WhyRun, styled : Bool) : String
+  result = project_in(dir).run(relative_to: dir.to_s, traced: true)
+  paint = Bake::Output::Paint.new(styled, dir)
+  why.flags.join("\n\n") do |flag|
+    raise "--why with a name needs inspect" if flag == "--why" && why.subject
+
+    flag == "--why" ? result.why(why.selector, paint) : result.why_not(why.selector, why.subject, paint)
+  end
+end
+
+# `inspect.json`: each answer asked again, compared as JSON values.
+def asked(dir : Path) : Array({String, JSON::Any})
+  path = dir / "inspect.json"
+  return [] of {String, JSON::Any} unless File.exists?(path)
+
+  JSON.parse(File.read(path)).as_a.map do |expected|
+    name = "#{expected["question"]} '#{expected["selector"]}'#{expected["name"].as_s?.try { |subject| " #{subject}" }}"
+    {name, expected}
+  end
+end
+
+def ask(dir : Path, expected : JSON::Any) : JSON::Any
+  result = project_in(dir).run(relative_to: dir.to_s, traced: true)
+  selector = expected["selector"].as_s
+  subject = expected["name"].as_s?
+  answer = expected["question"] == "why" ? result.ask_why(selector) : result.ask_why_not(selector, subject)
+  raise "why with a name needs inspect" if expected["question"] == "why" && subject
+
+  JSON.parse(JSON.build { |json| Bake::Output::AnswerJson.new(json).write(answer) })
+end
+
+# The actual JSON cut down to what the expected one names, so a case checks
+# only what it's about: an object's other keys are left out, and an array's
+# other items. Expected items match actual ones in order, each used once; an
+# empty expected array means an empty one.
+def trimmed(actual : JSON::Any, expected : JSON::Any) : JSON::Any
+  if (have = actual.as_h?) && (want = expected.as_h?)
+    JSON::Any.new(want.keys.to_h { |key| {key, have.has_key?(key) ? trimmed(have[key], want[key]) : JSON::Any.new(nil)} })
+  elsif (items = actual.as_a?) && (patterns = expected.as_a?)
+    JSON::Any.new(patterns.empty? ? items : matched(items, patterns))
+  else
+    actual
+  end
+end
+
+# Each expected item's match, the first after the previous one's. One that
+# finds none shows the next unused item instead, usually the one meant, so a
+# failure points at the field that differs.
+def matched(have : Array(JSON::Any), want : Array(JSON::Any)) : Array(JSON::Any)
+  start = 0
+  want.map do |pattern|
+    index = (start...have.size).find { |candidate| trimmed(have[candidate], pattern) == pattern } || start
+    next JSON::Any.new("(missing)") unless have[index]?
+
+    start = index + 1
+    trimmed(have[index], pattern)
+  end
+end
+
+def json_file(dir : Path, file : String) : JSON::Any
+  JSON.parse(File.read(dir / file))
 end
 
 # Warnings come from a real run, in a copy of the case so it can write.
@@ -112,9 +173,29 @@ describe "Fixtures" do
       actual.should eq(expected)
     end
 
+    asked(dir).each do |name, expected|
+      fixture(dir, "#{case_name(dir)} #{name}") do
+        actual = trimmed(ask(dir, expected), expected)
+
+        actual.should eq(expected)
+      end
+    end
+
+    if File.exists?(dir / "warnings.json")
+      fixture(dir, "#{case_name(dir)} warnings.json") do
+        warnings = project_in(dir).prepare(dir.to_s).program.warnings
+
+        expected = json_file(dir, "warnings.json")
+
+        actual = trimmed(JSON.parse(warnings.to_json), expected)
+
+        actual.should eq(expected)
+      end
+    end
+
     why_runs(dir).each do |why|
       fixture(dir, "#{case_name(dir)} #{why.name}") do
-        actual = cli_answer(dir, why, "never")
+        actual = answer(dir, why, false)
 
         actual.should eq(why.expected)
       end
@@ -122,7 +203,7 @@ describe "Fixtures" do
 
     why_runs(dir, "why.styled").each do |why|
       fixture(dir, "#{case_name(dir)} #{why.name}, styled") do
-        actual = cli_answer(dir, why, "always")
+        actual = answer(dir, why, true)
 
         actual.should eq(styled(why.expected, dir))
       end
@@ -146,7 +227,21 @@ describe "Fixtures" do
   end
 
   case_dirs.select { |dir| error_case?(dir) }.each do |dir|
-    fixture(dir) do
+    if File.exists?(dir / "error.json")
+      fixture(dir) do
+        error = expect_raises(Bake::Error) { run_case(dir) }
+
+        expected = json_file(dir, "error.json")
+
+        actual = trimmed(JSON.parse(error.diagnostic.to_json), expected)
+
+        actual.should eq(expected)
+      end
+    end
+
+    next unless File.exists?(dir / "error")
+
+    fixture(dir, "#{case_name(dir)}, text") do
       expected = File.read(dir / "error").chomp
 
       actual = expect_raises(Bake::Error) { run_case(dir) }

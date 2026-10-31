@@ -1,0 +1,10 @@
+define metamodel { src: "../../model.schema.json"; }
+define model { src: "./model.json"; }
+
+define annotation {
+  marked { target: type, method; }
+}
+
+annotations {
+  :type#customer, :method#cancel { add: marked; }
+}

@@ -1,0 +1,107 @@
+[
+  {
+    "question": "why",
+    "selector": ":type#customer",
+    "name": null,
+    "members": [
+      {
+        "member": "Customer",
+        "values": [
+          {
+            "name": "marked",
+            "history": [
+              {
+                "standing": true,
+                "change": "added",
+                "paths": [
+                  0
+                ],
+                "rule": {
+                  "line": 9,
+                  "selectors": [
+                    ":type#customer",
+                    ":method#cancel"
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "question": "why",
+    "selector": ":method#cancel",
+    "name": null,
+    "members": [
+      {
+        "member": "Order.Cancel",
+        "values": [
+          {
+            "name": "marked",
+            "history": [
+              {
+                "standing": true,
+                "change": "added",
+                "paths": [
+                  1
+                ],
+                "rule": {
+                  "line": 9,
+                  "selectors": [
+                    ":type#customer",
+                    ":method#cancel"
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "question": "why-not",
+    "selector": ":method#approve",
+    "name": "marked",
+    "members": [
+      {
+        "member": "Order.Approve",
+        "names": [
+          {
+            "name": "marked",
+            "misses": [
+              {
+                "expected": "expected kind to be :type but it is :method",
+                "paths": [
+                  0
+                ],
+                "rule": {
+                  "line": 9,
+                  "selectors": [
+                    ":type#customer",
+                    ":method#cancel"
+                  ]
+                }
+              },
+              {
+                "expected": "expected name to be #cancel but it is #approve",
+                "paths": [
+                  1
+                ],
+                "rule": {
+                  "line": 9,
+                  "selectors": [
+                    ":type#customer",
+                    ":method#cancel"
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+]

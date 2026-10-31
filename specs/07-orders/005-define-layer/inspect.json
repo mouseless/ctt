@@ -1,0 +1,69 @@
+[
+  {
+    "question": "why",
+    "selector": ":type",
+    "name": null,
+    "members": [
+      {
+        "member": "Customer",
+        "values": [
+          {
+            "name": "entity",
+            "history": [
+              {
+                "standing": true,
+                "change": "added",
+                "rule": {
+                  "line": 17,
+                  "order": "T±B+0000"
+                }
+              },
+              {
+                "standing": false,
+                "change": "removed",
+                "rule": {
+                  "line": 18,
+                  "order": "A±B+0000"
+                }
+              },
+              {
+                "standing": false,
+                "change": "added",
+                "rule": {
+                  "line": 19,
+                  "order": "M±B+0000"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "member": "Order",
+        "values": [
+          {
+            "name": "entity",
+            "history": [
+              {
+                "standing": true,
+                "change": "removed",
+                "rule": {
+                  "line": 18,
+                  "order": "A±B+0000"
+                }
+              },
+              {
+                "standing": false,
+                "change": "added",
+                "rule": {
+                  "line": 19,
+                  "order": "M±B+0000"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+]

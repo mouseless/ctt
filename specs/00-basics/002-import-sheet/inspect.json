@@ -1,0 +1,38 @@
+[
+  {
+    "question": "why",
+    "selector": ":type#customer",
+    "name": null,
+    "members": [
+      {
+        "member": "Customer",
+        "values": [
+          {
+            "name": "entity",
+            "history": [
+              {
+                "standing": true,
+                "change": "added",
+                "rule": {
+                  "line": 8
+                }
+              }
+            ]
+          },
+          {
+            "name": "audited",
+            "history": [
+              {
+                "standing": true,
+                "change": "added",
+                "rule": {
+                  "line": 8
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+]

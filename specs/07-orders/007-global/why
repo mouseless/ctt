@@ -1,6 +1,0 @@
-$ bake --why ':type#customer'
-why -> type Customer
-  entity
-    T±B+0000 +++ :type#customer -> main.bake:14:3
-  ~~???+0005 --- :type -> "between main and theme" -> main.bake:12:3~~
-  ~~M±B+0000 +++ :type -> main.bake:13:3~~

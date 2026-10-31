@@ -159,8 +159,11 @@ code, so specs call it directly; `cli/src/cli.cr` only starts it.
 - **Errors** are all a `Bake::Error`: `SheetError` points at a file, line and
   column, and `ModelError` at a file only.
 - **Output** goes through `Paint`, which renders the same text styled for a
-  terminal or plain for everything else. `Diagnostic` formats errors and
-  warnings; `Explainer` builds the `--why` and `--why-not` answers.
+  terminal or plain for everything else. `Explainer` builds the `--why` and
+  `--why-not` answers as records (`Answer`); `AnswerText` lays them out as
+  text and `AnswerJson` as JSON, so both carry the same data. `Diagnostic`
+  formats errors and warnings, as text or JSON, and `JsonDocument` gathers
+  everything `--format json` prints.
 
 ## Where things live
 

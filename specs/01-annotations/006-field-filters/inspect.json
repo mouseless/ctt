@@ -1,0 +1,25 @@
+[
+  {
+    "question": "why-not",
+    "selector": ":method#approve",
+    "name": "query",
+    "members": [
+      {
+        "member": "Order.Approve",
+        "names": [
+          {
+            "name": "query",
+            "misses": [
+              {
+                "expected": "expected [name^=\"Get\"] but name is \"Approve\"",
+                "rule": {
+                  "line": 14
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+]

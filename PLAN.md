@@ -20,11 +20,28 @@ check against baked.
 **Quick wins first.** The 2026-10-31 commands, per [docs/cli.md](docs/cli.md),
 easiest first:
 
-- [x] `run` as the default command: `bake run [<entry.bake>]`, `bake` alone
-  the same
+- [x] `run` as the default command, `bake` alone the same
+- [ ] the entry sheet before the command (decided 2026-10-31):
+  `bake [<entry>] [<command>]`, as `bake app/main.bake inspect …`; a folder
+  means its `main.bake` (`bake .`, `bake app run`)
 - [x] `--dry`: a run that writes nothing
 - [x] `--functions`, `--guest` (and `BAKE_GUEST`), `--timeout`,
   `--skip-functions`: parsed, each saying "not supported yet"
+- [x] `--format json` and the corpus on it (decided 2026-10-31), so a format
+  change no longer rewrites every case. Checkpoint: the shape in
+  [docs/cli.md](docs/cli.md#json), for review. Then:
+  1. [x] answers as data: the explainer builds answer records, rendered as
+     text or JSON; today's transcripts must render unchanged
+  2. [x] `--format json`: files, `dry`, diagnostics and answers
+  3. [x] the fixture runner calls the library, not the CLI, so cases don't
+     depend on command syntax
+  4. [x] every case to JSON, generated from the text-verified answers:
+     `inspect.json` (a list of answers), `warnings.json`, `error.json`; the
+     text and `.styled` files go
+  5. [x] `specs/10-output/` keeps text and `.styled` transcripts covering every
+     layout element once: struck lines, model values, properties, comma
+     lists, each `(…)` note, expectations, both questions together, nothing
+     matching, diagnostics with hints, links
 - [ ] `bake inspect <selector> [<name>] [--why] [--why-not]`, replacing
   `--why`, `--why-not` and `--show-every-miss`. One selector and one name
   serve both flags, and together the flags give both answers. The name
@@ -33,14 +50,20 @@ easiest first:
   `bake inspect ':type#order' ui-route.path --why`). `'*'` is every member;
   neither flag is a usage error. Then everything naming the old options: the
   hints in the code, the fixtures' `$ bake` lines, `make run`'s `SHOWS`, the
-  `make run` line in `README.md` and the probe's README
+  `make run` line in `README.md` and the probe's README. Checkpoint
+  (2026-10-31): fixtures, specs and docs rewritten and red against the old
+  code; the hint cases in `IGNORED_FIXTURES` and 11 CLI specs pending. The
+  narrowed `--why` and both flags together go into `10-output` (text) and
+  `inspect.json` (data) as inspect lands. A name
+  narrows `--why` as `--why-not`: `ui-route` to the annotation alone,
+  `ui-route.path` to the property
 - [ ] a full id as inspect's target (`Order.Cancel`)
 - [ ] a rule's location as inspect's target with `--why`
   (`bake inspect rules/base.bake:8:3 --why`): the members it hit and what each
   declaration won or lost to, from the trace; `--why-not` on a rule comes with
   "every rule is expected to hit" below
 - [ ] `bake check`: parse and prepare without loading the model
-- [ ] `--format json`, then `--agent` (and `BAKE_AGENT`)
+- [ ] `--agent` (and `BAKE_AGENT`)
 
 Then the 2026-10-30 probe's:
 

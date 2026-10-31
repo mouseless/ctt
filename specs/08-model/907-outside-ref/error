@@ -1,1 +1,0 @@
-schema.json: error: 'common.json#/$defs/Base' is outside the metamodel, which is not supported yet

@@ -1,0 +1,6 @@
+$ bake inspect ':type#nope' --why
+nothing matches :type#nope
+
+$ bake inspect ':type#customer' --why-not
+why not -> type Customer
+  (every rule hits)

@@ -6,9 +6,9 @@ out, nothing running. What the language does is in [specs.md](specs.md).
 ## Commands
 
 ```text
-bake [run] [<entry.bake>] [--dry] [options]
-bake check [<entry.bake>] [--skip-functions] [options]
-bake inspect <target> [<name>] [--why] [--why-not] [options]
+bake [<entry>] [run] [--dry] [options]
+bake [<entry>] check [--skip-functions] [options]
+bake [<entry>] inspect <target> [<name>] [--why] [--why-not] [options]
 ```
 
 Not built yet: `check`, `inspect` and every option marked *new*; the function
@@ -16,11 +16,15 @@ options and `BAKE_GUEST` are accepted and say they're not supported yet. Until
 `inspect` lands, `--why <selector>`, `--why-not <selector> <name>` and
 `--show-every-miss` on `bake run` stand in for it.
 
-- `bake` means `bake run`: it bakes the entry sheet, `main.bake` in the
-  current folder unless one is given. The sheets say everything else: the
-  model and metamodel, what to export and where. Files go where the entry
-  sheet's `export` says, relative to it; without `export`, nothing is written.
-  `--dry` runs in full and writes nothing.
+- The entry sheet, if given, comes before the command. A folder means the
+  `main.bake` in it, and none means the current folder: `bake`, `bake .`,
+  `bake run` and `bake ./main.bake run` are the same, and so for every
+  command. A command's name always reads as the command; `./run` names a
+  folder called `run`.
+- `bake` means `bake run`: it bakes the entry sheet. The sheets say everything
+  else: the model and metamodel, what to export and where. Files go where the
+  entry sheet's `export` says, relative to it; without `export`, nothing is
+  written. `--dry` runs in full and writes nothing.
 - `bake check` parses and checks the sheets, loading the metamodel but not
   the model, fast enough for an agent or an editor to run on every change.
   Function names are checked against the standard library, plus the plugin's
@@ -32,12 +36,12 @@ options and `BAKE_GUEST` are accepted and say they're not supported yet. Until
 
 | Option                        | Meaning                                                           |
 | ----------------------------- | ----------------------------------------------------------------- |
-| `<entry.bake>`                | the entry sheet; `main.bake` by default                           |
+| `<entry>`                     | the entry sheet, or a folder with `main.bake`; `.` by default     |
 | `--mode dev\|prod`            | dev (default) reports warnings and goes on; prod fails on them    |
 | `--color auto\|always\|never` | styled output; auto styles a terminal                             |
 | `--lib <dir>`                 | a search path; repeats                                            |
 | `--timings`                   | each stage's time on stderr: parse, prepare, run, write           |
-| `--format text\|json`         | *new*: text (default) or one JSON document                        |
+| `--format text\|json`         | text (default) or one JSON document                               |
 | `--agent`                     | *new*: the options for running under an agent (`--format json`…)  |
 | `--functions "<command>"`     | *new*: the plugin to start for functions ([host mode][functions]) |
 | `--guest`                     | *new*: a parent registers the functions ([guest mode][functions]) |
@@ -55,9 +59,8 @@ options and `BAKE_GUEST` are accepted and say they're not supported yet. Until
 - Stdout is data only, deterministic: `wrote …` per file (`would write …`
   with `--dry`), or the answers. In guest mode it carries the protocol, and
   that data goes to the parent.
-- `--format json` prints one JSON document on stdout when the command ends:
-  the files written, the diagnostics and inspect's answers. Exit codes don't
-  change.
+- `--format json` prints one JSON document on stdout when the command ends
+  ([JSON](#json)); exit codes don't change.
 - Stderr carries diagnostics, then a summary: `baked 3 sheets into 1 file in
   1.1 ms`, or `; nothing exported (export adds model, pages, locale)`.
 - Diagnostics share one format, `file:line:col: severity: message`, with a "did
@@ -133,6 +136,50 @@ why not -> method Order.Approve
 - Members with nothing to show say `(no rules hit)`, `(every rule hits)`,
   `(every rule adding <name> hits)`, `(no rule adds <name>)`, and for a
   property `(every rule setting <name> hits)` or `(no rule sets <name>)`.
+
+## JSON
+
+`--format json` prints one document on stdout, the same data as text without
+its layout; stderr is left to `--timings` and usage errors.
+
+```json
+{
+  "files": ["obj/model.baked.json"],
+  "dry": false,
+  "diagnostics": [
+    {"file": "main.bake", "line": 8, "column": 20, "severity": "warning",
+     "message": "no layer 'compliance'; 'audit' goes last", "hint": null}
+  ],
+  "answers": [
+    {"question": "why", "selector": ":method#delete", "name": null, "members": [
+      {"member": "Customer.Delete", "kind": "method", "values": [
+        {"name": "dangerous", "history": [
+          {"standing": true, "change": "added", "value": null, "paths": [0],
+           "rule": {"file": "main.bake", "line": 11, "column": 3, "order": "M±B+0000",
+                    "selectors": [":type.entity :method#delete"],
+                    "reason": "deleting an entity can't be undone"}}]}]},
+      {"member": "Order.Delete", "kind": "method", "values": []}]},
+    {"question": "why-not", "selector": ":method#delete", "name": "dangerous", "members": [
+      {"member": "Order.Delete", "kind": "method", "names": [
+        {"name": "dangerous", "rules": 1, "misses": [
+          {"paths": [0], "expected": "expected an owner to match :type.entity but none does",
+           "rule": {"file": "main.bake", "line": 11, "column": 3, "order": "M±B+0000",
+                    "selectors": [":type.entity :method#delete"], "reason": "deleting an entity can't be undone"}}]}]}]}
+  ]
+}
+```
+
+- `files` lists what was written, or with `dry` what would be.
+- A history is newest first; `standing` is false where text strikes a line.
+  `change` is `added`, `removed`, `set` (a property, its `value` as JSON) or
+  `from-model`, which has no `rule`.
+- `paths` index the rule's `selectors`: the ones that matched, or that a miss
+  is about.
+- `rules` counts the rules that add or set the name, so no misses with `rules`
+  at 0 reads `(no rule adds …)` in text, and above 0 `(every rule … hits)`.
+  Without a name, `names` lists only the names with misses.
+- A member with no history has empty `values`; a selector matching nothing has
+  empty `members`.
 
 ## Styling
 

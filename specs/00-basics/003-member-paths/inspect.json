@@ -1,0 +1,200 @@
+[
+  {
+    "question": "why",
+    "selector": ":method#delete",
+    "name": null,
+    "members": [
+      {
+        "member": "Customer.Delete",
+        "values": [
+          {
+            "name": "dangerous",
+            "history": [
+              {
+                "standing": true,
+                "change": "added",
+                "rule": {
+                  "line": 11
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "member": "Order.Delete",
+        "values": []
+      }
+    ]
+  },
+  {
+    "question": "why",
+    "selector": ":type#customer",
+    "name": null,
+    "members": [
+      {
+        "member": "Customer",
+        "values": [
+          {
+            "name": "entity",
+            "history": [
+              {
+                "standing": true,
+                "change": "from-model"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "question": "why-not",
+    "selector": ":method#delete",
+    "name": "dangerous",
+    "members": [
+      {
+        "member": "Customer.Delete",
+        "names": [
+          {
+            "name": "dangerous",
+            "rules": 1,
+            "misses": []
+          }
+        ]
+      },
+      {
+        "member": "Order.Delete",
+        "names": [
+          {
+            "name": "dangerous",
+            "misses": [
+              {
+                "expected": "expected an owner to match :type.entity but none does",
+                "rule": {
+                  "line": 11
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "question": "why-not",
+    "selector": ":parameter#id",
+    "name": "key",
+    "members": [
+      {
+        "member": "Customer.Delete.id",
+        "names": [
+          {
+            "name": "key",
+            "rules": 1,
+            "misses": []
+          }
+        ]
+      },
+      {
+        "member": "Customer.Update.id",
+        "names": [
+          {
+            "name": "key",
+            "misses": [
+              {
+                "expected": "expected an owner to match :method#delete but none does",
+                "rule": {
+                  "line": 20
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "member": "Order.Delete.id",
+        "names": [
+          {
+            "name": "key",
+            "misses": [
+              {
+                "expected": "expected an owner to match :type.entity but none does",
+                "rule": {
+                  "line": 20
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "question": "why-not",
+    "selector": ":type#customer",
+    "name": "secret",
+    "members": [
+      {
+        "member": "Customer",
+        "names": [
+          {
+            "name": "secret",
+            "rules": 0,
+            "misses": []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "question": "why-not",
+    "selector": ":method#delete",
+    "name": null,
+    "members": [
+      {
+        "member": "Customer.Delete",
+        "names": [
+          {
+            "name": "key",
+            "misses": [
+              {
+                "expected": "expected kind to be :parameter but it is :method",
+                "rule": {
+                  "line": 20
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "member": "Order.Delete",
+        "names": [
+          {
+            "name": "dangerous",
+            "misses": [
+              {
+                "expected": "expected an owner to match :type.entity but none does",
+                "rule": {
+                  "line": 11
+                }
+              }
+            ]
+          },
+          {
+            "name": "key",
+            "misses": [
+              {
+                "expected": "expected kind to be :parameter but it is :method",
+                "rule": {
+                  "line": 20
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+]

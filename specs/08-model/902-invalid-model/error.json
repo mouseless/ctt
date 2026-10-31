@@ -1,0 +1,7 @@
+{
+  "file": "domain.json",
+  "line": 2,
+  "column": 13,
+  "severity": "error",
+  "message": "unexpected token '}'"
+}

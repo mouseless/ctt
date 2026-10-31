@@ -48,38 +48,51 @@ specs/00-basics/001-plain-page/
   main.bake                  the entry sheet; defines the model, metamodel
   model.json                 the model it defines
   out/pages/orders.page.json exactly what the run exports, by export name
-  why, why.styled            optional --why / --why-not transcript
-  warnings, warnings.styled  optional; the run's warnings, one per line
+  inspect.json               optional; answers, as `--format json` gives them
+  warnings.json              optional; the run's warnings, as diagnostics
 
 specs/00-basics/901-unclosed-rule/
   main.bake
-  error, error.styled        the expected Bake::Error message
+  error.json                 the expected error, as a diagnostic
 ```
 
-- A case has `out/` or `error`, not both. `out/` holds what the run exports,
-  compared with its in-memory result whatever paths the sheet's `export` names:
-  `out/model.json`, `out/pages/<name>.page.json`, `out/locale.json`. So a case
-  needs no `export` block; writing to export paths has its own cases and CLI
-  specs.
+- Cases hold data, never layout, so a change to how bake prints touches only
+  `10-output` ([docs/cli.md](../docs/cli.md#json) has the JSON shape).
+- A case has `out/` or `error.json`, not both. `out/` holds what the run
+  exports, compared with its in-memory result whatever paths the sheet's
+  `export` names: `out/model.json`, `out/pages/<name>.page.json`,
+  `out/locale.json`. So a case needs no `export` block; writing to export paths
+  has its own cases and CLI specs.
 - Shared files sit at the corpus root, reached with `../../`: the metamodel
   through `define metamodel { src: "../../model.schema.json"; }`, sheets
   through `import "../../layers";`. A CLI spec copying a case copies them
   along (`SHARED_FILES`). Cases in `08-model` use their own, unrelated
   metamodels, so nothing about the C# shape gets hard-coded.
-- `why`: `$ bake --why <selector>` or `$ bake --why-not <selector> <name>` (or
-  `--show-every-miss` for the name) lines, each followed by its plain output
-  (ASCII, no colour, strikethrough as `~~…~~`).
-- A `.styled` twin holds the same text in markup (`[red bold]error:[/]`, `[[`
-  for a literal `[`, `link` for a location's hyperlink), rendered to ANSI and
-  compared with `--color always`.
-- JSON is compared as values (key order ignored, array order not); `why` line by
+- `inspect.json` is a list of answers; the runner asks each one again from the
+  library (its `question`, `selector` and `name`), not through the CLI.
+- Expected JSON in `inspect.json`, `warnings.json` and `error.json` is a subset,
+  recursively: a key left out isn't checked, and an array's expected items each
+  match an actual one, in order, each used once; `[]` means empty. A case keeps
+  what it's about: every answer its `member`s, value names, `standing`,
+  `change`, a non-null `value`, `rule.line` and a miss's `expected`, plus
+  `rules` where there are no misses. Orders only in `07-orders`, `rule.file` in
+  `06-import`, `paths` and `selectors` in `004-selector-list`, `reason` in
+  `001-add-annotation`, `kind` in `08-model`. A diagnostic keeps all but a null
+  `hint`. `out/` stays exact.
+- `10-output` is the layout: text transcripts covering each element once, with
+  neither `out/` nor JSON. `why` holds `$ bake inspect '<selector>' [<name>]
+  --why [--why-not]` lines, each followed by its plain output (ASCII, no
+  colour, strikethrough as `~~…~~`); `warnings` and `error` the plain text. A
+  `.styled` twin holds the same text in markup (`[red bold]error:[/]`, `[[`
+  for a literal `[`, `link` for a location's hyperlink), rendered to ANSI.
+- JSON is compared as values (key order ignored, array order not); text line by
   line.
 - Groups, in teaching order: `00-basics`, `01-annotations`, `02-relations`,
   `03-slots`, `04-components`, `05-config`, `06-import`, `07-orders`,
-  `08-model`, `09-export`. `00-basics` introduces a plain import, so any case
-  can share sheets; `06-import` covers the details. A fixture MUST NOT use
-  syntax no earlier group introduced; a case needing a later feature moves to
-  that group. New groups take the next free number; gaps stay. Refer to
+  `08-model`, `09-export`, `10-output`. `00-basics` introduces a plain import,
+  so any case can share sheets; `06-import` covers the details. A fixture MUST
+  NOT use syntax no earlier group introduced; a case needing a later feature
+  moves to that group. New groups take the next free number; gaps stay. Refer to
   fixtures by name. Errors live with the feature they break, `9xx-` prefixed.
 
 **Sheet style**, in fixtures, the sample and the docs' examples: a block with

@@ -1,0 +1,7 @@
+{
+  "file": "main.bake",
+  "line": 6,
+  "column": 11,
+  "severity": "error",
+  "message": "unknown type 'strng'; did you mean 'string'?"
+}

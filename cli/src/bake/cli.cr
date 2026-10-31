@@ -11,6 +11,9 @@ module Bake
 
     COMMAND_RUN = "run"
 
+    FORMAT_TEXT = "text"
+    FORMAT_JSON = "json"
+
     COLOR_AUTO   = "auto"
     COLOR_ALWAYS = "always"
     COLOR_NEVER  = "never"
@@ -29,6 +32,7 @@ module Bake
     class UsageError < Exception; end
 
     @parser : OptionParser
+    @document : Output::JsonDocument?
 
     def initialize(@args : Array(String), @output : IO = STDOUT, @errors : IO = STDERR, @cwd : String = Dir.current)
       @entries = [] of String
@@ -41,6 +45,7 @@ module Bake
       @libs = [] of String
       @timings = false
       @dry = false
+      @format = FORMAT_TEXT
       @unsupported = [] of String
       @parser = build_parser
     end
@@ -52,13 +57,23 @@ module Bake
       check_subjects
       check_choice("--mode", "mode", @mode, [MODE_DEV, MODE_PROD])
       check_choice("--color", "setting", @color, [COLOR_AUTO, COLOR_ALWAYS, COLOR_NEVER])
+      check_choice("--format", "format", @format, [FORMAT_TEXT, FORMAT_JSON])
       @unsupported << ENV_GUEST if ENV[ENV_GUEST]?.presence
       return fail("error: '#{@unsupported.first}' is not supported yet") unless @unsupported.empty?
+
+      @document = Output::JsonDocument.new(@dry) if @format == FORMAT_JSON
 
       bake(project)
     rescue error : UsageError
       usage(error.message)
     rescue error : Error
+      @document.try do |document|
+        document.diagnostic(error.diagnostic)
+        @output.puts document.to_json
+
+        return EXIT_BAKE_ERROR
+      end
+
       fail(error.diagnostic.render(paint(@errors)))
     rescue error : NotImplementedError
       fail("not implemented yet: #{error.message.try(&.lchop("Not Implemented: "))}")
@@ -84,6 +99,7 @@ module Bake
         options.on("--dry", "Run in full but write nothing; say what would be written") { @dry = true }
         options.on("--timings", "Print each stage's time on stderr: parse, prepare, run, write") { @timings = true }
         options.on("--mode MODE", "dev (default) reports warnings, prod fails on them") { |mode| @mode = mode }
+        options.on("--format FORMAT", "Print text (default) or one JSON document") { |format| @format = format }
         options.on("--color WHEN", "Style output: auto (default, on a terminal), always or never") { |color| @color = color }
         options.on("--functions COMMAND", "Start COMMAND as the plugin serving functions (not supported yet)") { @unsupported << "--functions" }
         options.on("--guest", "Take functions from the parent process, as #{ENV_GUEST}=1 does (not supported yet)") { @unsupported << "--guest" }
@@ -167,9 +183,18 @@ module Bake
     private def bake(project : Project) : Int32
       started = Time.instant
       prepared = project.prepare(@cwd)
-      return EXIT_BAKE_ERROR unless report(prepared.program.warnings)
+      unless report(prepared.program.warnings)
+        @document.try { |document| return finish(document, EXIT_BAKE_ERROR) }
+
+        return EXIT_BAKE_ERROR
+      end
 
       result = project.run(prepared, traced: !@questions.empty?)
+      @document.try do |document|
+        @questions.each { |flag, selector, subject| document.answer(ask(result, flag, selector, subject)) }
+        return finish(document, EXIT_SUCCESS) unless @questions.empty?
+      end
+
       unless @questions.empty?
         @output.puts @questions.map { |flag, selector, subject| answer(result, flag, selector, subject) }.join("\n\n")
 
@@ -179,6 +204,8 @@ module Bake
       written = Time.instant
       write(result, prepared.exports.paths)
       @errors.puts timings(project.timings.merge({STAGE_WRITE => Time.instant - written})) if @timings
+      @document.try { |document| return finish(document, EXIT_SUCCESS) }
+
       @errors.puts summary(prepared.sheet_count, prepared.exports.paths.size, Time.instant - started)
 
       EXIT_SUCCESS
@@ -205,15 +232,22 @@ module Bake
       "#{number} #{noun}#{number == 1 ? "" : "s"}"
     end
 
-    # Prints warnings; in prod they are errors, and the run stops.
+    # Prints warnings, or puts them in the JSON document; in prod they are
+    # errors, and the run stops.
     private def report(warnings : Array(Diagnostics::Diagnostic)) : Bool
       prod = @mode == MODE_PROD
       warnings.each do |warning|
         shown = prod ? warning.copy_with(severity: Diagnostics::Diagnostic::ERROR) : warning
+        next @document.try(&.diagnostic(shown)) if @document
+
         @errors.puts shown.render(paint(@errors))
       end
 
       !prod || warnings.empty?
+    end
+
+    private def ask(result : Baking::Result, flag : String, selector : String, subject : String?) : Output::Answer
+      flag == Baking::Result::WHY ? result.ask_why(selector) : result.ask_why_not(selector, subject)
     end
 
     private def answer(result : Baking::Result, flag : String, selector : String, subject : String?) : String
@@ -221,11 +255,23 @@ module Bake
       flag == Baking::Result::WHY ? result.why(selector, paint) : result.why_not(selector, subject, paint)
     end
 
+    private def finish(document : Output::JsonDocument, code : Int32) : Int32
+      @output.puts document.to_json
+
+      code
+    end
+
+    # Each export to its file, said on stdout, or in the JSON document.
     private def write(result : Baking::Result, paths : Hash(String, Path)) : Nil
       paths.each do |name, target|
         content = result.export(name) || raise NotImplementedError.new("export #{name}")
         path = target.to_s
         write_file(path, content.to_pretty_json + "\n") unless @dry
+        if document = @document
+          document.file(shown(path))
+          next
+        end
+
         paint = paint(@output)
         @output.puts "#{paint.style(@dry ? "would write" : "wrote", :green)} #{paint.link(shown(path), shown(path), nil, nil)}"
       end

@@ -1,0 +1,2 @@
+[bold link]main.bake:13:3:[/] [red bold]error:[/] type Order's ui-route has no path, which isn't nullable
+[cyan]hint:[/] bake inspect ':type#order' ui-route.path --why-not

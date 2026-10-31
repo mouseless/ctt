@@ -18,6 +18,17 @@ module Bake::Diagnostics
       hint.try { |text| io << '\n' << HINT << ' ' << text }
     end
 
+    def to_json(json : JSON::Builder) : Nil
+      json.object do
+        json.field "file", file
+        json.field "line", line
+        json.field "column", column
+        json.field "severity", severity
+        json.field "message", problem
+        json.field "hint", hint
+      end
+    end
+
     def render(paint : Output::Paint) : String
       color = severity == ERROR ? Colorize::ColorANSI::Red : Colorize::ColorANSI::Yellow
       where = paint.link(paint.style("#{location}:", bold: true), file, line, column)

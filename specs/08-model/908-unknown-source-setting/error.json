@@ -1,0 +1,7 @@
+{
+  "file": "main.bake",
+  "line": 1,
+  "column": 16,
+  "severity": "error",
+  "message": "unknown setting 'source' in 'define model'; use src"
+}

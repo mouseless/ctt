@@ -1,0 +1,43 @@
+[
+  {
+    "question": "why",
+    "selector": ":type#customer",
+    "name": null,
+    "members": [
+      {
+        "member": "Customer",
+        "values": [
+          {
+            "name": "entity",
+            "history": [
+              {
+                "standing": true,
+                "change": "added",
+                "rule": {
+                  "line": 14,
+                  "order": "T±B+0000"
+                }
+              },
+              {
+                "standing": false,
+                "change": "removed",
+                "rule": {
+                  "line": 12,
+                  "order": "???+0005"
+                }
+              },
+              {
+                "standing": false,
+                "change": "added",
+                "rule": {
+                  "line": 13,
+                  "order": "M±B+0000"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+]
