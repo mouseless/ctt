@@ -9,6 +9,8 @@ module Bake
     MODE_DEV  = "dev"
     MODE_PROD = "prod"
 
+    COMMAND_RUN = "run"
+
     COLOR_AUTO   = "auto"
     COLOR_ALWAYS = "always"
     COLOR_NEVER  = "never"
@@ -41,7 +43,7 @@ module Bake
     end
 
     def run : Int32
-      @parser.parse(take_subjects(@args))
+      @parser.parse(take_subjects(take_command(@args)))
       return help if @help
 
       check_subjects
@@ -59,7 +61,7 @@ module Bake
 
     private def build_parser : OptionParser
       OptionParser.new do |options|
-        options.banner = "Usage: bake [<entry.bake>] [--mode dev|prod] [--color auto|always|never] [--lib <dir>]... [--timings] [--why <selector>] [--why-not <selector> <name>]\n" +
+        options.banner = "Usage: bake [run] [<entry.bake>] [--mode dev|prod] [--color auto|always|never] [--lib <dir>]... [--timings] [--why <selector>] [--why-not <selector> <name>]\n" +
                          "Bakes the entry sheet, #{Project::ENTRY} by default, and every sheet it imports."
         options.on("--why SELECTOR", "Explain what set each value of the nodes the selector matches; writes no files") do |selector|
           @questions << {Baking::Result::WHY, selector, nil}
@@ -82,6 +84,11 @@ module Bake
         options.missing_option { |option| raise UsageError.new("Missing value for #{option}") }
         options.unknown_args { |before_dash, after_dash| @entries.concat(before_dash + after_dash) }
       end
+    end
+
+    # `bake` means `bake run`, the only command so far.
+    private def take_command(args : Array(String)) : Array(String)
+      args.first? == COMMAND_RUN ? args[1..] : args
     end
 
     # `--why-not` takes a second value, the name it asks about, which

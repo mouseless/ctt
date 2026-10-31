@@ -19,6 +19,24 @@ describe Bake::CLI do
     actual.output.should eq("why -> type Customer\n  entity\n    M±B+0000 +++ :type -> 001-export-model/main.bake:13:3\n")
   end
 
+  it "runs with the run command, as with none" do
+    cwd = project_from("09-export/001-export-model")
+
+    actual = cli(["run"], cwd)
+
+    actual.code.should eq(0)
+    actual.output.should eq("wrote obj/model.baked.json\n")
+  end
+
+  it "reads the entry sheet given after the run command" do
+    cwd = project_from("09-export/001-export-model")
+
+    actual = cli(["run", "main.bake"], cwd)
+
+    actual.code.should eq(0)
+    actual.output.should eq("wrote obj/model.baked.json\n")
+  end
+
   it "reports a mistyped setting with exit code 1" do
     cwd = CLI_FIXTURES / "05-config" / "901-unknown-setting"
 

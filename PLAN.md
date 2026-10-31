@@ -20,7 +20,7 @@ check against baked.
 **Quick wins first.** The 2026-10-31 commands, per [docs/cli.md](docs/cli.md),
 easiest first:
 
-- [ ] `run` as the default command: `bake run [<entry.bake>]`, `bake` alone
+- [x] `run` as the default command: `bake run [<entry.bake>]`, `bake` alone
   the same
 - [ ] `--dry`: a run that writes nothing
 - [ ] `--functions`, `--guest` (and `BAKE_GUEST`), `--timeout`,

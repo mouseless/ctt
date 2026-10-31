@@ -11,9 +11,9 @@ bake check [<entry.bake>] [--skip-functions] [options]
 bake inspect <target> [<name>] [--why] [--why-not] [options]
 ```
 
-Not built yet: the commands themselves and every option marked *new*. Today a
-plain `bake` runs, and `--why <selector>`, `--why-not <selector> <name>` and
-`--show-every-miss` stand in for `inspect`.
+Not built yet: `check`, `inspect` and every option marked *new*. Until
+`inspect` lands, `--why <selector>`, `--why-not <selector> <name>` and
+`--show-every-miss` on `bake run` stand in for it.
 
 - `bake` means `bake run`: it bakes the entry sheet, `main.bake` in the
   current folder unless one is given. The sheets say everything else: the
