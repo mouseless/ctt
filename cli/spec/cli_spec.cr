@@ -37,6 +37,35 @@ describe Bake::CLI do
     actual.output.should eq("wrote obj/model.baked.json\n")
   end
 
+  it "writes nothing with --dry, saying what it would write" do
+    cwd = project_from("09-export/001-export-model")
+
+    actual = cli(["run", "--dry"], cwd)
+
+    actual.code.should eq(0)
+    actual.output.should eq("would write obj/model.baked.json\n")
+    File.exists?(cwd / "obj").should be_false
+  end
+
+  it "fails with --dry as without it" do
+    cwd = CLI_FIXTURES / "05-config" / "901-unknown-setting"
+
+    actual = cli(["run", "--dry"], cwd)
+
+    actual.code.should eq(1)
+    actual.output.should eq("")
+    actual.errors.should eq("main.bake:2:3: error: unknown setting 'ordr'; did you mean 'order'?\n")
+  end
+
+  it "fails on a warning with --dry and --mode prod" do
+    cwd = project_from("07-orders/008-unknown-neighbour")
+
+    actual = cli(["run", "--dry", "--mode", "prod"], cwd)
+
+    actual.code.should eq(1)
+    actual.errors.should eq("main.bake:8:20: error: no layer 'compliance'; 'audit' goes last\n")
+  end
+
   it "reports a mistyped setting with exit code 1" do
     cwd = CLI_FIXTURES / "05-config" / "901-unknown-setting"
 

@@ -41,7 +41,7 @@ Not built yet: `check`, `inspect` and every option marked *new*. Until
 | `--functions "<command>"`     | *new*: the plugin to start for functions ([host mode][functions]) |
 | `--guest`                     | *new*: a parent registers the functions ([guest mode][functions]) |
 | `--timeout <ms>`              | *new*: the plugin's limit per answer; 500 by default              |
-| `--dry`                       | *new*, `run`: write nothing                                       |
+| `--dry`                       | `run`: write nothing, saying what it would write                  |
 | `--skip-functions`            | *new*, `check`: leave function names unchecked                    |
 | `-h`, `--help`                | the usage                                                         |
 
@@ -51,8 +51,9 @@ Not built yet: `check`, `inspect` and every option marked *new*. Until
 
 ## Streams and exit codes
 
-- Stdout is data only, deterministic: `wrote …` per file, or the answers. In
-  guest mode it carries the protocol, and that data goes to the parent.
+- Stdout is data only, deterministic: `wrote …` per file (`would write …`
+  with `--dry`), or the answers. In guest mode it carries the protocol, and
+  that data goes to the parent.
 - `--format json` prints one JSON document on stdout when the command ends:
   the files written, the diagnostics and inspect's answers. Exit codes don't
   change.

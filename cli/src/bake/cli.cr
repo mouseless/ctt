@@ -39,6 +39,7 @@ module Bake
       @help = false
       @libs = [] of String
       @timings = false
+      @dry = false
       @parser = build_parser
     end
 
@@ -61,7 +62,7 @@ module Bake
 
     private def build_parser : OptionParser
       OptionParser.new do |options|
-        options.banner = "Usage: bake [run] [<entry.bake>] [--mode dev|prod] [--color auto|always|never] [--lib <dir>]... [--timings] [--why <selector>] [--why-not <selector> <name>]\n" +
+        options.banner = "Usage: bake [run] [<entry.bake>] [--mode dev|prod] [--color auto|always|never] [--lib <dir>]... [--timings] [--dry] [--why <selector>] [--why-not <selector> <name>]\n" +
                          "Bakes the entry sheet, #{Project::ENTRY} by default, and every sheet it imports."
         options.on("--why SELECTOR", "Explain what set each value of the nodes the selector matches; writes no files") do |selector|
           @questions << {Baking::Result::WHY, selector, nil}
@@ -76,6 +77,7 @@ module Bake
         end
 
         options.on("--lib DIR", "Search DIR for imports and src paths not starting with ./, ../ or /; repeats, before #{ENV_LIBS}") { |dir| @libs << dir }
+        options.on("--dry", "Run in full but write nothing; say what would be written") { @dry = true }
         options.on("--timings", "Print each stage's time on stderr: parse, prepare, run, write") { @timings = true }
         options.on("--mode MODE", "dev (default) reports warnings, prod fails on them") { |mode| @mode = mode }
         options.on("--color WHEN", "Style output: auto (default, on a terminal), always or never") { |color| @color = color }
@@ -215,9 +217,9 @@ module Bake
       paths.each do |name, target|
         content = result.export(name) || raise NotImplementedError.new("export #{name}")
         path = target.to_s
-        write_file(path, content.to_pretty_json + "\n")
+        write_file(path, content.to_pretty_json + "\n") unless @dry
         paint = paint(@output)
-        @output.puts "#{paint.style("wrote", :green)} #{paint.link(shown(path), shown(path), nil, nil)}"
+        @output.puts "#{paint.style(@dry ? "would write" : "wrote", :green)} #{paint.link(shown(path), shown(path), nil, nil)}"
       end
     end
 

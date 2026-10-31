@@ -22,7 +22,7 @@ easiest first:
 
 - [x] `run` as the default command: `bake run [<entry.bake>]`, `bake` alone
   the same
-- [ ] `--dry`: a run that writes nothing
+- [x] `--dry`: a run that writes nothing
 - [ ] `--functions`, `--guest` (and `BAKE_GUEST`), `--timeout`,
   `--skip-functions`: parsed, each saying "not supported yet"
 - [ ] `bake inspect <selector> [<name>] [--why] [--why-not]`, replacing
