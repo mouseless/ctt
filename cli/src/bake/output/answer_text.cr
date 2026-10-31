@@ -31,6 +31,7 @@ module Bake::Output
       lines << INDENT + @paint.gray(NO_HITS) if member.values.empty?
       member.values.each do |value|
         lines << INDENT + @paint.style(value.name, :magenta)
+        lines << INDENT * 2 + @paint.gray(NO_HITS) if value.lines.empty?
         value.lines.each do |line|
           lines << (line.standing ? INDENT * 2 + winner(line.entry) : overridden(line.entry))
         end

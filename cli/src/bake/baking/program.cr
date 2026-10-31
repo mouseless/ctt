@@ -57,7 +57,7 @@ module Bake::Baking
           missing = (required[name]? || next).find { |property| !entry.as_h.has_key?(property) } || next
           kebab = Domain::Naming.kebab(name)
           problem = "#{member.label}'s #{kebab} has no #{missing}, which isn't nullable"
-          hint = "bake --why-not '#{member.selector}' #{kebab}.#{missing}"
+          hint = "bake inspect '#{member.selector}' #{kebab}.#{missing} --why-not"
           origin = origins[entry.as_h.object_id]?
 
           raise Diagnostics::SheetError.new(origin, problem, hint) if origin

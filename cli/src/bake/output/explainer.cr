@@ -8,19 +8,28 @@ module Bake::Output
     def initialize(@model : Domain::Model, @trace : Baking::Trace)
     end
 
-    # Each value's history, newest first. Every add of a multiple annotation
-    # stands, until a removal.
-    def why(selector : Syntax::Selector) : Answer
+    # Each value's history, newest first; only `subject`'s when given, empty
+    # where the member has none. Every add of a multiple annotation stands,
+    # until a removal.
+    def why(selector : Syntax::Selector, subject : String? = nil) : Answer
       members = matching(selector).map do |member|
-        values = @trace.entries(member).group_by(&.subject).map do |subject, entries|
-          standing = standing(entries)
-          ValueHistory.new(subject, entries.reverse.map_with_index { |entry, index| HistoryLine.new(index < standing, entry) })
-        end
+        entries = @trace.entries(member)
+        values = if subject
+                   [history(subject, entries.select(&.subject.==(subject)))]
+                 else
+                   entries.group_by(&.subject).map { |name, own| history(name, own) }
+                 end
 
         MemberAnswer.new(member, values, [] of NameMisses)
       end
 
-      Answer.new(WHY, selector, nil, members)
+      Answer.new(WHY, selector, subject, members)
+    end
+
+    private def history(name : String, entries : Array(Baking::TraceEntry)) : ValueHistory
+      standing = standing(entries)
+
+      ValueHistory.new(name, entries.reverse.map_with_index { |entry, index| HistoryLine.new(index < standing, entry) })
     end
 
     # Why each member didn't get `subject`: the rules that add it and miss.

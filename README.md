@@ -9,12 +9,33 @@ the model with its annotations, or one `.page.json` per page. A run starts from
 one entry sheet, `main.bake` by default, which imports the others and defines
 the model, its metamodel and what to export:
 
-```sh
-make build
-cli/bin/bake                   # bakes main.bake in the current folder
-cli/bin/bake app/main.bake     # or the entry sheet given
-make run                       # a menu of sample/ runs: bake, why, why-not, why-not-every-miss, why-property, why-not-property, error, warning
-make run SHOW=why COLOR=never  # or one directly
+```text
+$ bake --help
+Usage: bake [<entry>] [run] [options]
+       bake [<entry>] inspect <selector> [<name>] [--why] [--why-not] [options]
+       bake [<entry>] check [options] (not supported yet)
+The entry is a sheet, or a folder with main.bake; the current folder by default.
+
+Every command:
+        --lib DIR                    Search DIR for imports and src paths not starting with ./, ../ or /; repeats, before BAKE_LIB
+        --mode MODE                  dev (default) reports warnings, prod fails on them
+        --format FORMAT              Print text (default) or one JSON document
+        --color WHEN                 Style output: auto (default, on a terminal), always or never
+        --timings                    Print each stage's time on stderr: parse, prepare, run, write
+        --functions COMMAND          Start COMMAND as the plugin serving functions (not supported yet)
+        --guest                      Take functions from the parent process, as BAKE_GUEST=1 does (not supported yet)
+        --timeout MS                 The plugin's limit per answer, 500 by default (not supported yet)
+    -h, --help                       Show this help
+
+run:
+        --dry                        Run in full but write nothing; say what would be written
+
+inspect:
+        --why                        Each value's history on the members the selector matches, or only <name>'s
+        --why-not                    Why those members didn't get <name>, or every rule that misses them
+
+check:
+        --skip-functions             Leave function names unchecked (not supported yet)
 ```
 
 ## Documentation
@@ -23,6 +44,17 @@ make run SHOW=why COLOR=never  # or one directly
 - [docs/bake.ebnf](docs/bake.ebnf): the grammar, W3C EBNF
 - [docs/cli.md](docs/cli.md): running `bake`: `run`, `check` and `inspect`
 - [docs/architecture.md](docs/architecture.md): how it's built
+
+## Development
+
+```sh
+make build                         # builds cli/bin/bake
+make test                          # the specs, the /specs corpus included
+cli/bin/bake                       # bakes main.bake in the current folder
+cli/bin/bake app run               # or app/main.bake
+make run                           # a menu of sample/ runs: bake, inspect, inspect-property, why-not-every-miss, error, warning
+make run SHOW=inspect COLOR=never  # or one directly
+```
 
 ## License
 

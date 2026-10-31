@@ -1,7 +1,7 @@
 require "./spec_helper"
 
 describe Bake::CLI do
-  pending "inspects with --why from main.bake in the current folder" do
+  it "inspects with --why from main.bake in the current folder" do
     cwd = CLI_FIXTURES / "09-export" / "001-export-model"
 
     actual = cli(["inspect", ":type", "--why"], cwd)
@@ -10,7 +10,7 @@ describe Bake::CLI do
     actual.output.should eq("why -> type Customer\n  entity\n    M±B+0000 +++ :type -> main.bake:13:3\n")
   end
 
-  pending "inspects the entry sheet given before the command" do
+  it "inspects the entry sheet given before the command" do
     cwd = CLI_FIXTURES / "09-export"
 
     actual = cli(["001-export-model/main.bake", "inspect", ":type", "--why"], cwd)
@@ -28,7 +28,7 @@ describe Bake::CLI do
     actual.output.should eq("wrote obj/model.baked.json\n")
   end
 
-  pending "reads main.bake in the folder given as the entry" do
+  it "reads main.bake in the folder given as the entry" do
     cwd = project_from("09-export/001-export-model")
 
     actual = cli([".", "run"], cwd)
@@ -37,7 +37,7 @@ describe Bake::CLI do
     actual.output.should eq("wrote obj/model.baked.json\n")
   end
 
-  pending "reads main.bake in a folder given by name" do
+  it "reads main.bake in a folder given by name" do
     cwd = CLI_FIXTURES / "09-export"
 
     actual = cli(["001-export-model", "inspect", ":type", "--why"], cwd)
@@ -46,7 +46,7 @@ describe Bake::CLI do
     actual.output.should eq("why -> type Customer\n  entity\n    M±B+0000 +++ :type -> 001-export-model/main.bake:13:3\n")
   end
 
-  pending "reads a command's name as the command, even when a folder has it" do
+  it "reads a command's name as the command, even when a folder has it" do
     cwd = project_from("09-export/001-export-model")
     Dir.mkdir(cwd / "run")
     File.write(cwd / "run" / "main.bake", "unknown-block\n")
@@ -58,7 +58,16 @@ describe Bake::CLI do
     folder.errors.should start_with("run/main.bake:1:1: error:")
   end
 
-  pending "asks for the entry sheet before the command" do
+  it "says check is not supported yet" do
+    cwd = project_from("09-export/001-export-model")
+
+    actual = cli(["check"], cwd)
+
+    actual.code.should eq(1)
+    actual.errors.should eq("error: 'check' is not supported yet\n")
+  end
+
+  it "asks for the entry sheet before the command" do
     cwd = project_from("09-export/001-export-model")
 
     actual = cli(["run", "main.bake"], cwd)
@@ -67,7 +76,7 @@ describe Bake::CLI do
     actual.errors.should start_with("Put the entry sheet before the command: bake main.bake run\n")
   end
 
-  pending "runs the entry sheet given before the command" do
+  it "runs the entry sheet given before the command" do
     cwd = project_from("09-export/001-export-model")
 
     actual = cli(["main.bake", "run"], cwd)
@@ -109,7 +118,7 @@ describe Bake::CLI do
     ["--functions", "node fns.js"] => "--functions",
     ["--guest"]                    => "--guest",
     ["--timeout", "1000"]          => "--timeout",
-    ["--skip-functions"]           => "--skip-functions",
+    ["check", "--skip-functions"]  => "--skip-functions",
   }.each do |args, option|
     it "says #{option} is not supported yet" do
       cwd = project_from("09-export/001-export-model")
@@ -189,15 +198,15 @@ describe Bake::CLI do
   it "puts answers in the JSON document" do
     cwd = CLI_FIXTURES / "00-basics" / "003-member-paths"
 
-    actual = cli(["--why", ":method#delete", "--why-not", ":method#delete", "dangerous", "--format", "json"], cwd)
+    actual = cli(["inspect", ":method#delete", "dangerous", "--why", "--why-not", "--format", "json"], cwd)
 
     actual.code.should eq(0)
     rule = %({"file": "main.bake", "line": 11, "column": 3, "order": "M±B+0000", "selectors": [":type.entity :method#delete"], "reason": "deleting an entity can't be undone"})
     JSON.parse(actual.output).should eq(JSON.parse(%({"files": [], "dry": false, "diagnostics": [], "answers": [
-      {"question": "why", "selector": ":method#delete", "name": null, "members": [
+      {"question": "why", "selector": ":method#delete", "name": "dangerous", "members": [
         {"member": "Customer.Delete", "kind": "method", "values": [
           {"name": "dangerous", "history": [{"standing": true, "change": "added", "value": null, "paths": [0], "rule": #{rule}}]}]},
-        {"member": "Order.Delete", "kind": "method", "values": []}]},
+        {"member": "Order.Delete", "kind": "method", "values": [{"name": "dangerous", "history": []}]}]},
       {"question": "why-not", "selector": ":method#delete", "name": "dangerous", "members": [
         {"member": "Customer.Delete", "kind": "method", "names": [{"name": "dangerous", "rules": 1, "misses": []}]},
         {"member": "Order.Delete", "kind": "method", "names": [
@@ -296,7 +305,7 @@ describe Bake::CLI do
     ENV.delete("BAKE_HYPERLINK")
   end
 
-  pending "asks inspect for --why, --why-not or both" do
+  it "asks inspect for --why, --why-not or both" do
     cwd = CLI_FIXTURES / "09-export" / "001-export-model"
 
     actual = cli(["inspect", ":type"], cwd)
@@ -305,7 +314,7 @@ describe Bake::CLI do
     actual.errors.should start_with("inspect needs --why, --why-not or both\n")
   end
 
-  pending "asks inspect for a target" do
+  it "asks inspect for a target" do
     cwd = CLI_FIXTURES / "09-export" / "001-export-model"
 
     actual = cli(["inspect", "--why"], cwd)
@@ -314,7 +323,33 @@ describe Bake::CLI do
     actual.errors.should start_with("inspect needs a target, as in bake inspect ':type#order' --why\n")
   end
 
-  pending "leaves --why to inspect" do
+  {
+    ["inspect", ":type", "--why", "--dry"] => "--dry",
+    ["check", "--dry"]                     => "--dry",
+    ["--skip-functions"]                   => "--skip-functions",
+    ["check", "--why-not"]                 => "--why-not",
+  }.each do |args, option|
+    it "rejects #{option} outside its command: #{args.join(" ")}" do
+      cwd = CLI_FIXTURES / "09-export" / "001-export-model"
+
+      actual = cli(args, cwd)
+
+      actual.code.should eq(2)
+      actual.errors.should start_with("Unknown option: #{option}\n")
+    end
+  end
+
+  it "groups each command's own options in the help" do
+    cwd = CLI_FIXTURES / "09-export" / "001-export-model"
+
+    actual = cli(["--help"], cwd)
+
+    actual.output.should match(/^run:\n +--dry /m)
+    actual.output.should match(/^inspect:\n +--why .*\n +--why-not /m)
+    actual.output.should match(/^check:\n +--skip-functions /m)
+  end
+
+  it "leaves --why to inspect" do
     cwd = CLI_FIXTURES / "09-export" / "001-export-model"
 
     actual = cli(["--why", ":type"], cwd)
@@ -323,7 +358,7 @@ describe Bake::CLI do
     actual.errors.should start_with("Unknown option: --why\n")
   end
 
-  pending "writes no files when inspecting" do
+  it "writes no files when inspecting" do
     cwd = project_from("09-export/001-export-model")
 
     cli(["inspect", ":type", "--why"], cwd)

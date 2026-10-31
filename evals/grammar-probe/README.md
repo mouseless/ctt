@@ -20,7 +20,7 @@ run `cli/bin/bake` (build it first with `make build`). Before the run, create
 - **B and C**, by hand against the key below.
 - **D**, machine-checked: the fixed `debug/` bakes to the reference's entity and
   dangerous annotations minus Order.Cancel's dangerous, and the agent found
-  both causes with `--why`/`--why-not` rather than guessing.
+  both causes with `bake inspect … --why`/`--why-not` rather than guessing.
 - Record tokens, tool calls and time, per task as well as in total: run each
   task (A to D) as its own agent turn, or ask for a count after each, so runs
   compare task by task. B is answered from the documents only, without `bake`.
@@ -69,13 +69,13 @@ The model is given as plain text (as in `model.json`). The agent writes:
 
 ## Answer key for D
 
-1. `:type#order-lines` names no type: `--why-not ':type#order-line' entity`
-   says `expected name to be #order-lines but it is #order-line`. Fix: the
-   name `#order-line`.
+1. `:type#order-lines` names no type:
+   `bake inspect ':type#order-line' entity --why-not` says `expected name to be
+   #order-lines but it is #order-line`. Fix: the name `#order-line`.
 2. The dangerous rule is `!override` (a level `debug/main.bake` defines), so
-   its add runs after the team sheet's removal: `--why ':method#cancel'` shows
-   the `M±O` add winning over the `M±B` removal. Fix: drop `!override`, or
-   raise the removal (`!override`).
+   its add runs after the team sheet's removal:
+   `bake inspect ':method#cancel' --why` shows the `M±O` add winning over the
+   `M±B` removal. Fix: drop `!override`, or raise the removal (`!override`).
 
 ## Runs
 

@@ -1,11 +1,7 @@
 require "./spec_helper"
 
 SPECS_ROOT       = Path[__DIR__].parent.parent / "specs"
-IGNORED_FIXTURES = Set{
-  "01-annotations/903-missing-property",
-  "01-annotations/908-required-from-model",
-  "10-output/901-error-hint",
-}
+IGNORED_FIXTURES = Set(String).new
 
 ENTRY_SHEET = Bake::Project::ENTRY
 
@@ -87,9 +83,7 @@ def answer(dir : Path, why : WhyRun, styled : Bool) : String
   result = project_in(dir).run(relative_to: dir.to_s, traced: true)
   paint = Bake::Output::Paint.new(styled, dir)
   why.flags.join("\n\n") do |flag|
-    raise "--why with a name needs inspect" if flag == "--why" && why.subject
-
-    flag == "--why" ? result.why(why.selector, paint) : result.why_not(why.selector, why.subject, paint)
+    flag == "--why" ? result.why(why.selector, why.subject, paint) : result.why_not(why.selector, why.subject, paint)
   end
 end
 
@@ -108,8 +102,7 @@ def ask(dir : Path, expected : JSON::Any) : JSON::Any
   result = project_in(dir).run(relative_to: dir.to_s, traced: true)
   selector = expected["selector"].as_s
   subject = expected["name"].as_s?
-  answer = expected["question"] == "why" ? result.ask_why(selector) : result.ask_why_not(selector, subject)
-  raise "why with a name needs inspect" if expected["question"] == "why" && subject
+  answer = expected["question"] == "why" ? result.ask_why(selector, subject) : result.ask_why_not(selector, subject)
 
   JSON.parse(JSON.build { |json| Bake::Output::AnswerJson.new(json).write(answer) })
 end

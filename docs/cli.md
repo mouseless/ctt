@@ -7,14 +7,12 @@ out, nothing running. What the language does is in [specs.md](specs.md).
 
 ```text
 bake [<entry>] [run] [--dry] [options]
-bake [<entry>] check [--skip-functions] [options]
 bake [<entry>] inspect <target> [<name>] [--why] [--why-not] [options]
+bake [<entry>] check [--skip-functions] [options]
 ```
 
-Not built yet: `check`, `inspect` and every option marked *new*; the function
-options and `BAKE_GUEST` are accepted and say they're not supported yet. Until
-`inspect` lands, `--why <selector>`, `--why-not <selector> <name>` and
-`--show-every-miss` on `bake run` stand in for it.
+Not built yet: `check` and every option marked *new*; `check`, the function
+options and `BAKE_GUEST` are accepted and say they're not supported yet.
 
 - The entry sheet, if given, comes before the command. A folder means the
   `main.bake` in it, and none means the current folder: `bake`, `bake .`,
@@ -34,21 +32,24 @@ options and `BAKE_GUEST` are accepted and say they're not supported yet. Until
 - Search paths, for imports and `src:` paths that don't start with `./`, `../`
   or `/`: every `--lib`, in order, then `BAKE_LIB`, split like `PATH`.
 
-| Option                        | Meaning                                                           |
-| ----------------------------- | ----------------------------------------------------------------- |
-| `<entry>`                     | the entry sheet, or a folder with `main.bake`; `.` by default     |
-| `--mode dev\|prod`            | dev (default) reports warnings and goes on; prod fails on them    |
-| `--color auto\|always\|never` | styled output; auto styles a terminal                             |
-| `--lib <dir>`                 | a search path; repeats                                            |
-| `--timings`                   | each stage's time on stderr: parse, prepare, run, write           |
-| `--format text\|json`         | text (default) or one JSON document                               |
-| `--agent`                     | *new*: the options for running under an agent (`--format json`…)  |
-| `--functions "<command>"`     | *new*: the plugin to start for functions ([host mode][functions]) |
-| `--guest`                     | *new*: a parent registers the functions ([guest mode][functions]) |
-| `--timeout <ms>`              | *new*: the plugin's limit per answer; 500 by default              |
-| `--dry`                       | `run`: write nothing, saying what it would write                  |
-| `--skip-functions`            | *new*, `check`: leave function names unchecked                    |
-| `-h`, `--help`                | the usage                                                         |
+| Option                        | Command   | Meaning                                                           |
+| ----------------------------- | --------- | ----------------------------------------------------------------- |
+| `<entry>`                     | every     | the entry sheet, or a folder with `main.bake`; `.` by default     |
+| `--mode dev\|prod`            | every     | dev (default) reports warnings and goes on; prod fails on them    |
+| `--color auto\|always\|never` | every     | styled output; auto styles a terminal                             |
+| `--lib <dir>`                 | every     | a search path; repeats                                            |
+| `--timings`                   | every     | each stage's time on stderr: parse, prepare, run, write           |
+| `--format text\|json`         | every     | text (default) or one JSON document                               |
+| `--agent`                     | every     | *new*: the options for running under an agent (`--format json`…)  |
+| `--functions "<command>"`     | every     | *new*: the plugin to start for functions ([host mode][functions]) |
+| `--guest`                     | every     | *new*: a parent registers the functions ([guest mode][functions]) |
+| `--timeout <ms>`              | every     | *new*: the plugin's limit per answer; 500 by default              |
+| `-h`, `--help`                | every     | the usage                                                         |
+| `--dry`                       | `run`     | write nothing, saying what it would write                         |
+| `--why`, `--why-not`          | `inspect` | the questions it answers ([inspect](#inspect))                    |
+| `--skip-functions`            | `check`   | *new*: leave function names unchecked                             |
+
+An option only one command takes is unknown to the others.
 
 `BAKE_AGENT=1` and `BAKE_GUEST=1` do what `--agent` and `--guest` do.
 
@@ -140,7 +141,8 @@ why not -> method Order.Approve
 ## JSON
 
 `--format json` prints one document on stdout, the same data as text without
-its layout; stderr is left to `--timings` and usage errors.
+its layout; stderr is left to `--timings` and usage errors. For
+`bake inspect ':method#delete' dangerous --why --why-not --format json`:
 
 ```json
 {
@@ -151,14 +153,15 @@ its layout; stderr is left to `--timings` and usage errors.
      "message": "no layer 'compliance'; 'audit' goes last", "hint": null}
   ],
   "answers": [
-    {"question": "why", "selector": ":method#delete", "name": null, "members": [
+    {"question": "why", "selector": ":method#delete", "name": "dangerous", "members": [
       {"member": "Customer.Delete", "kind": "method", "values": [
         {"name": "dangerous", "history": [
           {"standing": true, "change": "added", "value": null, "paths": [0],
            "rule": {"file": "main.bake", "line": 11, "column": 3, "order": "M±B+0000",
                     "selectors": [":type.entity :method#delete"],
                     "reason": "deleting an entity can't be undone"}}]}]},
-      {"member": "Order.Delete", "kind": "method", "values": []}]},
+      {"member": "Order.Delete", "kind": "method", "values": [
+        {"name": "dangerous", "history": []}]}]},
     {"question": "why-not", "selector": ":method#delete", "name": "dangerous", "members": [
       {"member": "Order.Delete", "kind": "method", "names": [
         {"name": "dangerous", "rules": 1, "misses": [
@@ -178,8 +181,8 @@ its layout; stderr is left to `--timings` and usage errors.
 - `rules` counts the rules that add or set the name, so no misses with `rules`
   at 0 reads `(no rule adds …)` in text, and above 0 `(every rule … hits)`.
   Without a name, `names` lists only the names with misses.
-- A member with no history has empty `values`; a selector matching nothing has
-  empty `members`.
+- A member with no history has empty `values`, or with a name one value whose
+  `history` is empty; a selector matching nothing has empty `members`.
 
 ## Styling
 

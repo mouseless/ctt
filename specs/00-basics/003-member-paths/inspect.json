@@ -196,5 +196,38 @@
         ]
       }
     ]
+  },
+  {
+    "question": "why",
+    "selector": ":method#delete",
+    "name": "dangerous",
+    "members": [
+      {
+        "member": "Customer.Delete",
+        "values": [
+          {
+            "name": "dangerous",
+            "history": [
+              {
+                "standing": true,
+                "change": "added",
+                "rule": {
+                  "line": 11
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "member": "Order.Delete",
+        "values": [
+          {
+            "name": "dangerous",
+            "history": []
+          }
+        ]
+      }
+    ]
   }
 ]

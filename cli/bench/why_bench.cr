@@ -43,8 +43,8 @@ end
 project = Bake::Project.new((folder / "main.bake").to_s)
 prepared = project.prepare(folder.to_s)
 result = project.run(prepared, traced: true)
-measure("--why ':type#type4 :method#method4'") { result.why(":type#type4 :method#method4") }
-measure("--why ':method'") { result.why(":method") }
-measure("--why-not ':type#type1 :method#method1' dangerous") { result.why_not(":type#type1 :method#method1", "dangerous") }
-measure("--why-not ':type#type3' dangerous") { result.why_not(":type#type3", "dangerous") }
-measure("--why-not ':type#type1' --show-every-miss") { result.why_not(":type#type1") }
+measure("inspect ':type#type4 :method#method4' --why") { result.why(":type#type4 :method#method4") }
+measure("inspect ':method' --why") { result.why(":method") }
+measure("inspect ':type#type1 :method#method1' dangerous --why-not") { result.why_not(":type#type1 :method#method1", "dangerous") }
+measure("inspect ':type#type3' dangerous --why-not") { result.why_not(":type#type3", "dangerous") }
+measure("inspect ':type#type1' --why-not") { result.why_not(":type#type1") }

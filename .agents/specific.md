@@ -110,11 +110,13 @@ them.
   a name once it's green. Work group by group, simplest first; confirm
   `make test` turns exactly that group green.
 - `make run` rebuilds `cli/bin/bake` if needed and runs it once in `sample/`:
-  on a terminal, a menu of behaviours (`bake`, `why`, `why-not`,
-  `why-not-every-miss`, `why-property`, `why-not-property`, `error`,
+  on a terminal, a menu of behaviours (`bake`, `inspect` and
+  `inspect-property` asking both questions, `why-not-every-miss`, `error`,
   `warning`; the last two in `sample/showcase/`), styled or plain; otherwise
-  `make run SHOW=why COLOR=never ARGS=…`, or a plain bake. Grow the sample with
-  every feature.
+  `make run SHOW=inspect COLOR=never ARGS=…`, or a plain bake. Grow the sample
+  with every feature.
+- `README.md` quotes `bake --help` verbatim; paste it again whenever an option
+  or the usage changes.
 - `.github/workflows/regular-checks.yml`, on pushes and pull requests to
   `main`: Build (format check, release build), Test (the specs as one binary
   under kcov) and Coverage (job summary; fails below `MIN_COVERAGE`, 95).

@@ -43,3 +43,18 @@ why not -> method Order.Delete
     M±B+0000 :type.entity :method#delete -> expected an owner to match :type.entity but none does -> main.bake:11:3
   key
     M±B+0000 :type.entity :method#delete :parameter#id -> expected kind to be :parameter but it is :method -> main.bake:20:3
+
+$ bake inspect ':method#delete' dangerous --why --why-not
+why -> method Customer.Delete
+  dangerous
+    M±B+0000 +++ :type.entity :method#delete -> "deleting an entity can't be undone" -> main.bake:11:3
+why -> method Order.Delete
+  dangerous
+    (no rules hit)
+
+why not -> method Customer.Delete
+  dangerous
+    (every rule adding dangerous hits)
+why not -> method Order.Delete
+  dangerous
+    M±B+0000 :type.entity :method#delete -> expected an owner to match :type.entity but none does -> main.bake:11:3

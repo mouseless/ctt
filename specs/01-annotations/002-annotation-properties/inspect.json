@@ -95,5 +95,54 @@
         ]
       }
     ]
+  },
+  {
+    "question": "why",
+    "selector": ":type#order",
+    "name": "ui-route",
+    "members": [
+      {
+        "member": "Order",
+        "values": [
+          {
+            "name": "ui-route",
+            "history": [
+              {
+                "standing": true,
+                "change": "added",
+                "rule": {
+                  "line": 16
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "question": "why",
+    "selector": ":type#order",
+    "name": "ui-route.path",
+    "members": [
+      {
+        "member": "Order",
+        "values": [
+          {
+            "name": "ui-route.path",
+            "history": [
+              {
+                "standing": true,
+                "change": "set",
+                "value": "orders",
+                "rule": {
+                  "line": 16
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
   }
 ]
