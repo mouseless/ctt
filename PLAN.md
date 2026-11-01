@@ -20,7 +20,6 @@ check against baked.
 **Quick wins first.** The 2026-10-31 commands, per [docs/cli.md](docs/cli.md),
 easiest first:
 
-- [ ] a full id as inspect's target (`Order.Cancel`)
 - [ ] a rule's location as inspect's target with `--why`
   (`bake inspect rules/base.bake:8:3 --why`): the members it hit and what each
   declaration won or lost to, from the trace; `--why-not` on a rule comes with
@@ -221,6 +220,8 @@ is the heavy probe, step 2 of the strategy.
 
 - [ ] Crystal style rules in [.agents/generic.md](.agents/generic.md) as decided
 - [ ] CI on windows, with the first release
+- [ ] With the first release, a public docs URL at the end of `bake --help`,
+  so the JSON shape and the rest are a link away from the binary
 - [ ] `--query`, `--lint`, rule-set diff
 - [ ] Wireframe, inspector panel, language server
 - [ ] Ask the user: should `--why-not` without a name also group property

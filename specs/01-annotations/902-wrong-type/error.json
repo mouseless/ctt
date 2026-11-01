@@ -1,7 +1,9 @@
 {
-  "file": "main.bake",
-  "line": 15,
-  "column": 13,
-  "severity": "error",
-  "message": "'rank' takes a number, not a string"
+  "expected": {
+    "file": "main.bake",
+    "line": 15,
+    "column": 13,
+    "severity": "error",
+    "message": "'rank' takes a number, not a string"
+  }
 }

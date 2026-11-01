@@ -1,8 +1,9 @@
 {
-  "file": "model.json",
-  "line": null,
-  "column": null,
-  "severity": "error",
-  "message": "type Order's ui-route has no path, which isn't nullable",
-  "hint": "bake inspect ':type#order' ui-route.path --why-not"
+  "expected": {
+    "file": "model.json",
+    "line": null,
+    "column": null,
+    "severity": "error",
+    "message": "type Order's ui-route has no path, which isn't nullable"
+  }
 }

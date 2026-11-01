@@ -1,7 +1,9 @@
 {
-  "file": "main.bake",
-  "line": 2,
-  "column": 3,
-  "severity": "error",
-  "message": "unknown setting 'ordr'; did you mean 'order'?"
+  "expected": {
+    "file": "main.bake",
+    "line": 2,
+    "column": 3,
+    "severity": "error",
+    "message": "unknown setting 'ordr'; did you mean 'order'?"
+  }
 }

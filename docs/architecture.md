@@ -178,7 +178,7 @@ Each folder of `cli/src/bake/` is one namespace:
 | `filters/`     | selector filters                                       |
 | `baking/`      | the compiler, program, layers, trace and result        |
 | `diagnostics/` | errors, warnings and "did you mean" hints              |
-| `output/`      | styling and `--why` answers                            |
+| `output/`      | styling, answers and next steps as text or JSON        |
 
 `CLI`, `Project`, `Position` and `Error` sit at the root.
 

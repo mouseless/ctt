@@ -1,0 +1,10 @@
+$ bake inspect 'customer.name' --why
+nothing matches customer.name
+[cyan]hint:[/] bake inspect 'customer.name' --id --why
+
+$ bake inspect 'customer.name' --id --why
+[green bold]why[/] → [yellow bold]property customer.name[/]
+  [gray](no rules hit)[/]
+
+$ bake inspect 'customer.nope' --why
+nothing matches customer.nope

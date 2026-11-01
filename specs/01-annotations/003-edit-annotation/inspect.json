@@ -1,131 +1,135 @@
 [
   {
-    "question": "why",
-    "selector": ":type",
-    "name": null,
-    "members": [
+    "command": "bake inspect ':type' --why",
+    "expected": [
       {
-        "member": "Customer",
-        "values": [
+        "members": [
           {
-            "name": "ui-route",
-            "history": [
+            "member": "Customer",
+            "values": [
               {
-                "standing": true,
-                "change": "from-model"
-              }
-            ]
-          },
-          {
-            "name": "ui-route.path",
-            "history": [
-              {
-                "standing": true,
-                "change": "from-model",
-                "value": "customer"
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "member": "Order",
-        "values": [
-          {
-            "name": "ui-route",
-            "history": [
-              {
-                "standing": true,
-                "change": "from-model"
-              }
-            ]
-          },
-          {
-            "name": "ui-route.path",
-            "history": [
-              {
-                "standing": true,
-                "change": "set",
-                "value": "orders",
-                "rule": {
-                  "line": 13
-                }
+                "name": "ui-route",
+                "history": [
+                  {
+                    "standing": true,
+                    "change": "from-model"
+                  }
+                ]
               },
               {
-                "standing": false,
-                "change": "from-model",
-                "value": "order"
+                "name": "ui-route.path",
+                "history": [
+                  {
+                    "standing": true,
+                    "change": "from-model",
+                    "value": "customer"
+                  }
+                ]
               }
             ]
+          },
+          {
+            "member": "Order",
+            "values": [
+              {
+                "name": "ui-route",
+                "history": [
+                  {
+                    "standing": true,
+                    "change": "from-model"
+                  }
+                ]
+              },
+              {
+                "name": "ui-route.path",
+                "history": [
+                  {
+                    "standing": true,
+                    "change": "set",
+                    "value": "orders",
+                    "rule": {
+                      "line": 13
+                    }
+                  },
+                  {
+                    "standing": false,
+                    "change": "from-model",
+                    "value": "order"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "member": "Product",
+            "values": []
           }
         ]
-      },
-      {
-        "member": "Product",
-        "values": []
       }
     ]
   },
   {
-    "question": "why-not",
-    "selector": ":type",
-    "name": "ui-route.path",
-    "members": [
+    "command": "bake inspect ':type' ui-route.path --why-not",
+    "expected": [
       {
-        "member": "Customer",
-        "names": [
+        "members": [
           {
-            "name": "ui-route.path",
-            "misses": [
+            "member": "Customer",
+            "names": [
               {
-                "expected": "expected name to be #order but it is #customer",
-                "rule": {
-                  "line": 13
-                }
-              },
-              {
-                "expected": "expected name to be #product but it is #customer",
-                "rule": {
-                  "line": 16
-                }
+                "name": "ui-route.path",
+                "misses": [
+                  {
+                    "expected": "expected name to be #order but it is #customer",
+                    "rule": {
+                      "line": 13
+                    }
+                  },
+                  {
+                    "expected": "expected name to be #product but it is #customer",
+                    "rule": {
+                      "line": 16
+                    }
+                  }
+                ]
               }
             ]
-          }
-        ]
-      },
-      {
-        "member": "Order",
-        "names": [
+          },
           {
-            "name": "ui-route.path",
-            "misses": [
+            "member": "Order",
+            "names": [
               {
-                "expected": "expected name to be #product but it is #order",
-                "rule": {
-                  "line": 16
-                }
+                "name": "ui-route.path",
+                "misses": [
+                  {
+                    "expected": "expected name to be #product but it is #order",
+                    "rule": {
+                      "line": 16
+                    }
+                  }
+                ]
               }
             ]
-          }
-        ]
-      },
-      {
-        "member": "Product",
-        "names": [
+          },
           {
-            "name": "ui-route.path",
-            "misses": [
+            "member": "Product",
+            "names": [
               {
-                "expected": "expected name to be #order but it is #product",
-                "rule": {
-                  "line": 13
-                }
-              },
-              {
-                "expected": "expected annotations to include .ui-route but it has none",
-                "rule": {
-                  "line": 16
-                }
+                "name": "ui-route.path",
+                "misses": [
+                  {
+                    "expected": "expected name to be #order but it is #product",
+                    "rule": {
+                      "line": 13
+                    }
+                  },
+                  {
+                    "expected": "expected annotations to include .ui-route but it has none",
+                    "rule": {
+                      "line": 16
+                    }
+                  }
+                ]
               }
             ]
           }

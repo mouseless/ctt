@@ -1,7 +1,9 @@
 {
-  "file": "main.bake",
-  "line": 3,
-  "column": 5,
-  "severity": "error",
-  "message": "'max' is reserved for positions"
+  "expected": {
+    "file": "main.bake",
+    "line": 3,
+    "column": 5,
+    "severity": "error",
+    "message": "'max' is reserved for positions"
+  }
 }

@@ -45,6 +45,19 @@ markdown link, never as code.
 - **After a broad rewrite, rename or migration, audit for leftovers** before
   reporting done: grep the tree for the old pattern and cross-check
   [PLAN.md](../PLAN.md).
+- **Try every change on the real binary** once the suite passes: build it and
+  run it where a user would, error paths and exit codes included. In-process
+  specs never touch the binary, the terminal or the streams.
+- **Prove new test machinery fails.** After changing how specs compare
+  (a matcher, a runner, a generated fixture), break a case on purpose and see
+  it go red, then restore it.
+- **Before proposing a task or a design, search the docs and
+  [PLAN.md](../PLAN.md) for an earlier decision** and build on it; never
+  re-propose what's settled.
+- **"What do you think" or "first give me…" means propose and stop;** act
+  only after the answer.
+- **Writing for another repo or reader** (a backlog item, a note): only what
+  that reader needs, as simply as possible, none of this repo's internals.
 - **For "what if X isn't there", prefer absence propagating over a new hard
   restriction.** Fail hard only on structure or syntax, not on data that may
   simply be absent.
@@ -90,6 +103,20 @@ rather than another language's conventions.
 - A class or struct with no body goes on one line,
   `class ConfigError < Error; end`. Methods have no one-line form: the
   formatter expands `def x; …; end`, and Crystal has no `def x = …`.
+
+## Crystal gotchas
+
+Checked with the compiler; each one has bitten here.
+
+- `OptionParser#parse` consumes the array it's given: record what you need in
+  the handlers, not by reading the arguments afterwards.
+- A variable reused across `if`/`elsif` branches keeps every type it had, so
+  `want` holding a `Hash` in one branch and an `Array` in the next is a union
+  in both; give each branch its own names.
+- `x.try { … } || fallback` also runs the fallback when the block returns
+  `nil`, as a `JSON::Builder` write does; use `if`/`else`.
+- `File.write` creates `0o644` files unless `perm:` says otherwise; pass it
+  where the user must be able to overwrite them.
 
 ## Parking (ending a session)
 

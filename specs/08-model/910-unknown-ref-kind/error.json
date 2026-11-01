@@ -1,7 +1,9 @@
 {
-  "file": "schema.json",
-  "line": null,
-  "column": null,
-  "severity": "error",
-  "message": "x-ref 'Typ' names no kind"
+  "expected": {
+    "file": "schema.json",
+    "line": null,
+    "column": null,
+    "severity": "error",
+    "message": "x-ref 'Typ' names no kind"
+  }
 }

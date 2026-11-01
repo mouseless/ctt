@@ -1,9 +1,11 @@
-[
-  {
-    "file": "main.bake",
-    "line": 8,
-    "column": 20,
-    "severity": "warning",
-    "message": "no layer 'compliance'; 'audit' goes last"
-  }
-]
+{
+  "expected": [
+    {
+      "file": "main.bake",
+      "line": 8,
+      "column": 20,
+      "severity": "warning",
+      "message": "no layer 'compliance'; 'audit' goes last"
+    }
+  ]
+}

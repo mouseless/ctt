@@ -11,8 +11,8 @@ module Bake::Output
     # Each value's history, newest first; only `subject`'s when given, empty
     # where the member has none. Every add of a multiple annotation stands,
     # until a removal.
-    def why(selector : Syntax::Selector, subject : String? = nil) : Answer
-      members = matching(selector).map do |member|
+    def why(target : String, id : Bool, members : Array(Domain::Member), subject : String? = nil) : Answer
+      answers = members.map do |member|
         entries = @trace.entries(member)
         values = if subject
                    [history(subject, entries.select(&.subject.==(subject)))]
@@ -23,7 +23,7 @@ module Bake::Output
         MemberAnswer.new(member, values, [] of NameMisses)
       end
 
-      Answer.new(WHY, selector, subject, members)
+      Answer.new(WHY, target, id, subject, answers)
     end
 
     private def history(name : String, entries : Array(Baking::TraceEntry)) : ValueHistory
@@ -35,14 +35,14 @@ module Bake::Output
     # Why each member didn't get `subject`: the rules that add it and miss.
     # Without `subject`, every rule's misses, by the annotation each one
     # places.
-    def why_not(selector : Syntax::Selector, subject : String? = nil) : Answer
-      members = matching(selector).map do |member|
+    def why_not(target : String, id : Bool, members : Array(Domain::Member), subject : String? = nil) : Answer
+      answers = members.map do |member|
         names = subject ? [asked(member, subject)] : every_miss(member)
 
         MemberAnswer.new(member, [] of ValueHistory, names)
       end
 
-      Answer.new(WHY_NOT, selector, subject, members)
+      Answer.new(WHY_NOT, target, id, subject, answers)
     end
 
     private def asked(member : Domain::Member, subject : String) : NameMisses
@@ -121,10 +121,6 @@ module Bake::Output
       newest_first = entries.reverse
       removal = newest_first.index { |entry| entry.verb == REMOVED }
       removal ? removal + 1 : newest_first.size
-    end
-
-    private def matching(selector : Syntax::Selector) : Array(Domain::Member)
-      @model.members.select { |member| selector.matches?(member) }
     end
   end
 end

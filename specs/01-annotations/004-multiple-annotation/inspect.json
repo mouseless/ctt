@@ -1,81 +1,83 @@
 [
   {
-    "question": "why",
-    "selector": ":type#order",
-    "name": null,
-    "members": [
+    "command": "bake inspect ':type#order' --why",
+    "expected": [
       {
-        "member": "Order",
-        "values": [
+        "members": [
           {
-            "name": "tag",
-            "history": [
+            "member": "Order",
+            "values": [
               {
-                "standing": true,
-                "change": "added",
-                "rule": {
-                  "line": 19
-                }
+                "name": "tag",
+                "history": [
+                  {
+                    "standing": true,
+                    "change": "added",
+                    "rule": {
+                      "line": 19
+                    }
+                  },
+                  {
+                    "standing": true,
+                    "change": "added",
+                    "rule": {
+                      "line": 18
+                    }
+                  }
+                ]
               },
               {
-                "standing": true,
-                "change": "added",
-                "rule": {
-                  "line": 18
-                }
-              }
-            ]
-          },
-          {
-            "name": "owner",
-            "history": [
-              {
-                "standing": true,
-                "change": "added",
-                "rule": {
-                  "line": 23
-                }
+                "name": "owner",
+                "history": [
+                  {
+                    "standing": true,
+                    "change": "added",
+                    "rule": {
+                      "line": 23
+                    }
+                  },
+                  {
+                    "standing": false,
+                    "change": "added",
+                    "rule": {
+                      "line": 22
+                    }
+                  }
+                ]
               },
               {
-                "standing": false,
-                "change": "added",
-                "rule": {
-                  "line": 22
-                }
-              }
-            ]
-          },
-          {
-            "name": "tag.label",
-            "history": [
-              {
-                "standing": true,
-                "change": "set",
-                "value": "billing",
-                "rule": {
-                  "line": 19
-                }
+                "name": "tag.label",
+                "history": [
+                  {
+                    "standing": true,
+                    "change": "set",
+                    "value": "billing",
+                    "rule": {
+                      "line": 19
+                    }
+                  },
+                  {
+                    "standing": true,
+                    "change": "set",
+                    "value": "sales",
+                    "rule": {
+                      "line": 18
+                    }
+                  }
+                ]
               },
               {
-                "standing": true,
-                "change": "set",
-                "value": "sales",
-                "rule": {
-                  "line": 18
-                }
-              }
-            ]
-          },
-          {
-            "name": "owner.team",
-            "history": [
-              {
-                "standing": true,
-                "change": "set",
-                "value": "finance",
-                "rule": {
-                  "line": 23
-                }
+                "name": "owner.team",
+                "history": [
+                  {
+                    "standing": true,
+                    "change": "set",
+                    "value": "finance",
+                    "rule": {
+                      "line": 23
+                    }
+                  }
+                ]
               }
             ]
           }

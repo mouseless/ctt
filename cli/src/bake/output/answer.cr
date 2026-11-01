@@ -18,6 +18,9 @@ module Bake::Output
   # One member's answer: its `values` for why, its `names` for why-not.
   record MemberAnswer, member : Domain::Member, values : Array(ValueHistory), names : Array(NameMisses)
 
-  # `name` is the name asked about; nil for every value, or every miss.
-  record Answer, question : String, selector : Syntax::Selector, name : String?, members : Array(MemberAnswer)
+  # `target` is what was asked about, a selector, or a full id when `id`;
+  # `name` the name asked about, nil for every value, or every miss. `hint` is
+  # a next step when nothing matched.
+  record Answer, question : String, target : String, id : Bool, name : String?, members : Array(MemberAnswer),
+    hint : Diagnostics::NextStep? = nil
 end

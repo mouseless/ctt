@@ -1,7 +1,9 @@
 {
-  "file": "main.bake",
-  "line": 4,
-  "column": 16,
-  "severity": "error",
-  "message": "unknown annotation 'entty'"
+  "expected": {
+    "file": "main.bake",
+    "line": 4,
+    "column": 16,
+    "severity": "error",
+    "message": "unknown annotation 'entty'"
+  }
 }

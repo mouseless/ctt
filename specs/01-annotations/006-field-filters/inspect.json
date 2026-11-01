@@ -1,20 +1,22 @@
 [
   {
-    "question": "why-not",
-    "selector": ":method#approve",
-    "name": "query",
-    "members": [
+    "command": "bake inspect ':method#approve' query --why-not",
+    "expected": [
       {
-        "member": "Order.Approve",
-        "names": [
+        "members": [
           {
-            "name": "query",
-            "misses": [
+            "member": "Order.Approve",
+            "names": [
               {
-                "expected": "expected [name^=\"Get\"] but name is \"Approve\"",
-                "rule": {
-                  "line": 14
-                }
+                "name": "query",
+                "misses": [
+                  {
+                    "expected": "expected [name^=\"Get\"] but name is \"Approve\"",
+                    "rule": {
+                      "line": 14
+                    }
+                  }
+                ]
               }
             ]
           }

@@ -1,12 +1,16 @@
 module Bake::Diagnostics
   # `hint` is a next step to try, printed on its own line as git does.
-  record Diagnostic, file : String, line : Int32?, column : Int32?, severity : String, problem : String, hint : String? = nil do
+  record Diagnostic, file : String, line : Int32?, column : Int32?, severity : String, problem : String, hint : NextStep? = nil do
     ERROR   = "error"
     WARNING = "warning"
     HINT    = "hint:"
 
-    def self.at(position : Position, severity : String, problem : String, hint : String? = nil) : Diagnostic
+    def self.at(position : Position, severity : String, problem : String, hint : NextStep? = nil) : Diagnostic
       new(position.file, position.line, position.column, severity, problem, hint)
+    end
+
+    def hint_text : String?
+      hint.try { |step| Output::NextStepText.render(step) }
     end
 
     def location : String
@@ -15,7 +19,7 @@ module Bake::Diagnostics
 
     def to_s(io : IO) : Nil
       io << location << ": " << severity << ": " << problem
-      hint.try { |text| io << '\n' << HINT << ' ' << text }
+      hint_text.try { |text| io << '\n' << HINT << ' ' << text }
     end
 
     def to_json(json : JSON::Builder) : Nil
@@ -25,7 +29,7 @@ module Bake::Diagnostics
         json.field "column", column
         json.field "severity", severity
         json.field "message", problem
-        json.field "hint", hint
+        json.field "hint", hint_text
       end
     end
 
@@ -33,7 +37,7 @@ module Bake::Diagnostics
       color = severity == ERROR ? Colorize::ColorANSI::Red : Colorize::ColorANSI::Yellow
       where = paint.link(paint.style("#{location}:", bold: true), file, line, column)
       text = "#{where} #{paint.style("#{severity}:", color, bold: true)} #{problem}"
-      hint.try { |next_step| return "#{text}\n#{paint.style(HINT, :cyan)} #{next_step}" }
+      hint_text.try { |next_step| return "#{text}\n#{paint.style(HINT, :cyan)} #{next_step}" }
 
       text
     end

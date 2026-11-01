@@ -31,18 +31,21 @@ module Bake::Domain
       "#{kind.keyword} #{full_id}"
     end
 
-    # A selector finding this member, owners first: `:type#order :method#cancel`.
-    def selector : String
-      own = ":#{kind.keyword}##{Naming.kebab(name)}"
-      owner.try { |above| return "#{above.selector} #{own}" }
+    # The names joined by '.' as the model writes them, unescaped: what its
+    # references name.
+    def path : String
+      owner_path = owner.try(&.path)
 
-      own
+      owner_path ? "#{owner_path}.#{name}" : name
     end
 
-    # The owners' ids and this member's own, joined by '.'.
+    # The owners' ids and this member's own, joined by '.'; a '.' inside a
+    # name is written `\.`, and a '\' as `\\`, so the id stays unambiguous.
     def full_id : String
+      own = name.gsub('\\', "\\\\").gsub('.', "\\.")
       owner_id = owner.try(&.full_id)
-      owner_id ? "#{owner_id}.#{name}" : name
+
+      owner_id ? "#{owner_id}.#{own}" : own
     end
 
     def annotation_names : Array(String)

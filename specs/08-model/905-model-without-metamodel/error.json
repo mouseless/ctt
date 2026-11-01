@@ -1,7 +1,9 @@
 {
-  "file": "main.bake",
-  "line": 1,
-  "column": 8,
-  "severity": "error",
-  "message": "'define model' needs a 'define metamodel'"
+  "expected": {
+    "file": "main.bake",
+    "line": 1,
+    "column": 8,
+    "severity": "error",
+    "message": "'define model' needs a 'define metamodel'"
+  }
 }

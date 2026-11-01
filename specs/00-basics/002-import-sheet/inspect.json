@@ -1,33 +1,35 @@
 [
   {
-    "question": "why",
-    "selector": ":type#customer",
-    "name": null,
-    "members": [
+    "command": "bake inspect ':type#customer' --why",
+    "expected": [
       {
-        "member": "Customer",
-        "values": [
+        "members": [
           {
-            "name": "entity",
-            "history": [
+            "member": "Customer",
+            "values": [
               {
-                "standing": true,
-                "change": "added",
-                "rule": {
-                  "line": 8
-                }
-              }
-            ]
-          },
-          {
-            "name": "audited",
-            "history": [
+                "name": "entity",
+                "history": [
+                  {
+                    "standing": true,
+                    "change": "added",
+                    "rule": {
+                      "line": 8
+                    }
+                  }
+                ]
+              },
               {
-                "standing": true,
-                "change": "added",
-                "rule": {
-                  "line": 8
-                }
+                "name": "audited",
+                "history": [
+                  {
+                    "standing": true,
+                    "change": "added",
+                    "rule": {
+                      "line": 8
+                    }
+                  }
+                ]
               }
             ]
           }

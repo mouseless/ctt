@@ -1,87 +1,93 @@
 [
   {
-    "question": "why",
-    "selector": ":type",
-    "name": null,
-    "members": [
+    "command": "bake inspect ':type' --why",
+    "expected": [
       {
-        "member": "Customer",
-        "values": [
+        "members": [
           {
-            "name": "entity",
-            "history": [
+            "member": "Customer",
+            "values": [
               {
-                "standing": true,
-                "change": "added",
-                "rule": {
-                  "line": 10,
-                  "reason": "customers are entities"
-                }
+                "name": "entity",
+                "history": [
+                  {
+                    "standing": true,
+                    "change": "added",
+                    "rule": {
+                      "line": 10,
+                      "reason": "customers are entities"
+                    }
+                  }
+                ]
               }
             ]
-          }
-        ]
-      },
-      {
-        "member": "Order",
-        "values": []
-      }
-    ]
-  },
-  {
-    "question": "why-not",
-    "selector": ":type#order",
-    "name": "entity",
-    "members": [
-      {
-        "member": "Order",
-        "names": [
+          },
           {
-            "name": "entity",
-            "misses": [
-              {
-                "expected": "expected name to be #customer but it is #order",
-                "rule": {
-                  "line": 10,
-                  "reason": "customers are entities"
-                }
-              }
-            ]
+            "member": "Order",
+            "values": []
           }
         ]
       }
     ]
   },
   {
-    "question": "why",
-    "selector": "*",
-    "name": null,
-    "members": [
+    "command": "bake inspect ':type#order' entity --why-not",
+    "expected": [
       {
-        "member": "Customer",
-        "values": [
+        "members": [
           {
-            "name": "entity",
-            "history": [
+            "member": "Order",
+            "names": [
               {
-                "standing": true,
-                "change": "added",
-                "rule": {
-                  "line": 10,
-                  "reason": "customers are entities"
-                }
+                "name": "entity",
+                "misses": [
+                  {
+                    "expected": "expected name to be #customer but it is #order",
+                    "rule": {
+                      "line": 10,
+                      "reason": "customers are entities"
+                    }
+                  }
+                ]
               }
             ]
           }
         ]
-      },
+      }
+    ]
+  },
+  {
+    "command": "bake inspect '*' --why",
+    "expected": [
       {
-        "member": "Customer.Name",
-        "values": []
-      },
-      {
-        "member": "Order",
-        "values": []
+        "members": [
+          {
+            "member": "Customer",
+            "values": [
+              {
+                "name": "entity",
+                "history": [
+                  {
+                    "standing": true,
+                    "change": "added",
+                    "rule": {
+                      "line": 10,
+                      "reason": "customers are entities"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "member": "Customer.Name",
+            "values": []
+          },
+          {
+            "member": "Order",
+            "values": []
+          }
+        ]
       }
     ]
   }

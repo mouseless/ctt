@@ -12,14 +12,14 @@ the model, its metamodel and what to export:
 ```text
 $ bake --help
 Usage: bake [<entry>] [run] [options]
-       bake [<entry>] inspect <selector> [<name>] [--why] [--why-not] [options]
+       bake [<entry>] inspect <target> [<name>] [--id] [--why] [--why-not] [options]
        bake [<entry>] check [options] (not supported yet)
 The entry is a sheet, or a folder with main.bake; the current folder by default.
 
 Every command:
         --lib DIR                    Search DIR for imports and src paths not starting with ./, ../ or /; repeats, before BAKE_LIB
         --mode MODE                  dev (default) reports warnings, prod fails on them
-        --format FORMAT              Print text (default) or one JSON document
+        --format FORMAT              Print text (default), or one JSON document with files, dry, diagnostics and answers
         --color WHEN                 Style output: auto (default, on a terminal), always or never
         --timings                    Print each stage's time on stderr: parse, prepare, run, write
         --functions COMMAND          Start COMMAND as the plugin serving functions (not supported yet)
@@ -31,8 +31,9 @@ run:
         --dry                        Run in full but write nothing; say what would be written
 
 inspect:
-        --why                        Each value's history on the members the selector matches, or only <name>'s
+        --why                        Each value's history on the members <target> names, or only <name>'s
         --why-not                    Why those members didn't get <name>, or every rule that misses them
+        --id                         Read <target> as a full id, as headings print it, not a selector
 
 check:
         --skip-functions             Leave function names unchecked (not supported yet)

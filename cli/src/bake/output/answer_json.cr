@@ -9,9 +9,11 @@ module Bake::Output
     def write(answer : Answer) : Nil
       @json.object do
         @json.field "question", answer.question
-        @json.field "selector", answer.selector.text
+        @json.field "target", answer.target
+        @json.field "id", answer.id
         @json.field "name", answer.name
         @json.field("members") { @json.array { answer.members.each { |member| member_json(member, answer.question) } } }
+        @json.field "hint", answer.hint.try { |step| NextStepText.render(step) }
       end
     end
 

@@ -1,22 +1,24 @@
 [
   {
-    "question": "why",
-    "selector": ":column#total",
-    "name": null,
-    "members": [
+    "command": "bake inspect ':column#total' --why",
+    "expected": [
       {
-        "member": "Sales.Orders.Total",
-        "kind": "column",
-        "values": [
+        "members": [
           {
-            "name": "money",
-            "history": [
+            "member": "Sales.Orders.Total",
+            "kind": "column",
+            "values": [
               {
-                "standing": true,
-                "change": "added",
-                "rule": {
-                  "line": 21
-                }
+                "name": "money",
+                "history": [
+                  {
+                    "standing": true,
+                    "change": "added",
+                    "rule": {
+                      "line": 21
+                    }
+                  }
+                ]
               }
             ]
           }
@@ -25,41 +27,43 @@
     ]
   },
   {
-    "question": "why",
-    "selector": ":table",
-    "name": null,
-    "members": [
+    "command": "bake inspect ':table' --why",
+    "expected": [
       {
-        "member": "Sales.Orders",
-        "kind": "table",
-        "values": [
+        "members": [
           {
-            "name": "audited",
-            "history": [
+            "member": "Sales.Orders",
+            "kind": "table",
+            "values": [
               {
-                "standing": true,
-                "change": "added",
-                "rule": {
-                  "line": 22
-                }
+                "name": "audited",
+                "history": [
+                  {
+                    "standing": true,
+                    "change": "added",
+                    "rule": {
+                      "line": 22
+                    }
+                  }
+                ]
               }
             ]
-          }
-        ]
-      },
-      {
-        "member": "Sales.Customers",
-        "kind": "table",
-        "values": [
+          },
           {
-            "name": "audited",
-            "history": [
+            "member": "Sales.Customers",
+            "kind": "table",
+            "values": [
               {
-                "standing": true,
-                "change": "added",
-                "rule": {
-                  "line": 22
-                }
+                "name": "audited",
+                "history": [
+                  {
+                    "standing": true,
+                    "change": "added",
+                    "rule": {
+                      "line": 22
+                    }
+                  }
+                ]
               }
             ]
           }

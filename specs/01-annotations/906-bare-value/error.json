@@ -1,7 +1,9 @@
 {
-  "file": "main.bake",
-  "line": 12,
-  "column": 33,
-  "severity": "error",
-  "message": "expected a value, found 'orders'; quote text, as in \"orders\""
+  "expected": {
+    "file": "main.bake",
+    "line": 12,
+    "column": 33,
+    "severity": "error",
+    "message": "expected a value, found 'orders'; quote text, as in \"orders\""
+  }
 }

@@ -1,28 +1,30 @@
 [
   {
-    "question": "why",
-    "selector": ":type#customer",
-    "name": null,
-    "members": [
+    "command": "bake inspect ':type#customer' --why",
+    "expected": [
       {
-        "member": "Customer",
-        "values": [
+        "members": [
           {
-            "name": "marked",
-            "history": [
+            "member": "Customer",
+            "values": [
               {
-                "standing": true,
-                "change": "added",
-                "paths": [
-                  0
-                ],
-                "rule": {
-                  "line": 9,
-                  "selectors": [
-                    ":type#customer",
-                    ":method#cancel"
-                  ]
-                }
+                "name": "marked",
+                "history": [
+                  {
+                    "standing": true,
+                    "change": "added",
+                    "paths": [
+                      0
+                    ],
+                    "rule": {
+                      "line": 9,
+                      "selectors": [
+                        ":type#customer",
+                        ":method#cancel"
+                      ]
+                    }
+                  }
+                ]
               }
             ]
           }
@@ -31,29 +33,31 @@
     ]
   },
   {
-    "question": "why",
-    "selector": ":method#cancel",
-    "name": null,
-    "members": [
+    "command": "bake inspect ':method#cancel' --why",
+    "expected": [
       {
-        "member": "Order.Cancel",
-        "values": [
+        "members": [
           {
-            "name": "marked",
-            "history": [
+            "member": "Order.Cancel",
+            "values": [
               {
-                "standing": true,
-                "change": "added",
-                "paths": [
-                  1
-                ],
-                "rule": {
-                  "line": 9,
-                  "selectors": [
-                    ":type#customer",
-                    ":method#cancel"
-                  ]
-                }
+                "name": "marked",
+                "history": [
+                  {
+                    "standing": true,
+                    "change": "added",
+                    "paths": [
+                      1
+                    ],
+                    "rule": {
+                      "line": 9,
+                      "selectors": [
+                        ":type#customer",
+                        ":method#cancel"
+                      ]
+                    }
+                  }
+                ]
               }
             ]
           }
@@ -62,41 +66,43 @@
     ]
   },
   {
-    "question": "why-not",
-    "selector": ":method#approve",
-    "name": "marked",
-    "members": [
+    "command": "bake inspect ':method#approve' marked --why-not",
+    "expected": [
       {
-        "member": "Order.Approve",
-        "names": [
+        "members": [
           {
-            "name": "marked",
-            "misses": [
+            "member": "Order.Approve",
+            "names": [
               {
-                "expected": "expected kind to be :type but it is :method",
-                "paths": [
-                  0
-                ],
-                "rule": {
-                  "line": 9,
-                  "selectors": [
-                    ":type#customer",
-                    ":method#cancel"
-                  ]
-                }
-              },
-              {
-                "expected": "expected name to be #cancel but it is #approve",
-                "paths": [
-                  1
-                ],
-                "rule": {
-                  "line": 9,
-                  "selectors": [
-                    ":type#customer",
-                    ":method#cancel"
-                  ]
-                }
+                "name": "marked",
+                "misses": [
+                  {
+                    "expected": "expected kind to be :type but it is :method",
+                    "paths": [
+                      0
+                    ],
+                    "rule": {
+                      "line": 9,
+                      "selectors": [
+                        ":type#customer",
+                        ":method#cancel"
+                      ]
+                    }
+                  },
+                  {
+                    "expected": "expected name to be #cancel but it is #approve",
+                    "paths": [
+                      1
+                    ],
+                    "rule": {
+                      "line": 9,
+                      "selectors": [
+                        ":type#customer",
+                        ":method#cancel"
+                      ]
+                    }
+                  }
+                ]
               }
             ]
           }

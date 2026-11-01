@@ -1,0 +1,25 @@
+define metamodel { src: "./schema.json"; }
+define model {
+  "types": [
+    {
+      "name": "Order.Line",
+      "annotations": [{ "name": "Entity" }],
+      "methods": [{ "name": "Cancel" }]
+    },
+    { "name": "Special", "base": "Order.Line" }
+  ]
+}
+
+define annotation {
+  entity { target: type; }
+  derived-entity { target: type; }
+  line-type { target: type; }
+}
+
+annotations {
+  /* a reference names a member as the model writes it, dots and all */
+  :type[base.entity] { add: derived-entity; }
+
+  /* a selector escapes a dot in a name with \, as CSS does */
+  :type#order\.line { add: line-type; }
+}

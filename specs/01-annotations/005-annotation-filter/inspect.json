@@ -1,46 +1,48 @@
 [
   {
-    "question": "why-not",
-    "selector": ":type",
-    "name": "main-route",
-    "members": [
+    "command": "bake inspect ':type' main-route --why-not",
+    "expected": [
       {
-        "member": "Customer",
-        "names": [
+        "members": [
           {
-            "name": "main-route",
-            "misses": [
+            "member": "Customer",
+            "names": [
               {
-                "expected": "expected [path=\"orders\"] on .ui-route but path is \"customers\"",
-                "rule": {
-                  "line": 16
-                }
+                "name": "main-route",
+                "misses": [
+                  {
+                    "expected": "expected [path=\"orders\"] on .ui-route but path is \"customers\"",
+                    "rule": {
+                      "line": 16
+                    }
+                  }
+                ]
               }
             ]
-          }
-        ]
-      },
-      {
-        "member": "Order",
-        "names": [
+          },
           {
-            "name": "main-route",
-            "rules": 1,
-            "misses": []
-          }
-        ]
-      },
-      {
-        "member": "Product",
-        "names": [
-          {
-            "name": "main-route",
-            "misses": [
+            "member": "Order",
+            "names": [
               {
-                "expected": "expected annotations to include .ui-route but it has none",
-                "rule": {
-                  "line": 16
-                }
+                "name": "main-route",
+                "rules": 1,
+                "misses": []
+              }
+            ]
+          },
+          {
+            "member": "Product",
+            "names": [
+              {
+                "name": "main-route",
+                "misses": [
+                  {
+                    "expected": "expected annotations to include .ui-route but it has none",
+                    "rule": {
+                      "line": 16
+                    }
+                  }
+                ]
               }
             ]
           }

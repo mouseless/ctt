@@ -1,64 +1,66 @@
 [
   {
-    "question": "why",
-    "selector": ":type",
-    "name": null,
-    "members": [
+    "command": "bake inspect ':type' --why",
+    "expected": [
       {
-        "member": "Customer",
-        "values": [
+        "members": [
           {
-            "name": "entity",
-            "history": [
+            "member": "Customer",
+            "values": [
               {
-                "standing": true,
-                "change": "added",
-                "rule": {
-                  "line": 17,
-                  "order": "T±B+0000"
-                }
-              },
-              {
-                "standing": false,
-                "change": "removed",
-                "rule": {
-                  "line": 18,
-                  "order": "A±B+0000"
-                }
-              },
-              {
-                "standing": false,
-                "change": "added",
-                "rule": {
-                  "line": 19,
-                  "order": "M±B+0000"
-                }
+                "name": "entity",
+                "history": [
+                  {
+                    "standing": true,
+                    "change": "added",
+                    "rule": {
+                      "line": 17,
+                      "order": "T±B+0000"
+                    }
+                  },
+                  {
+                    "standing": false,
+                    "change": "removed",
+                    "rule": {
+                      "line": 18,
+                      "order": "A±B+0000"
+                    }
+                  },
+                  {
+                    "standing": false,
+                    "change": "added",
+                    "rule": {
+                      "line": 19,
+                      "order": "M±B+0000"
+                    }
+                  }
+                ]
               }
             ]
-          }
-        ]
-      },
-      {
-        "member": "Order",
-        "values": [
+          },
           {
-            "name": "entity",
-            "history": [
+            "member": "Order",
+            "values": [
               {
-                "standing": true,
-                "change": "removed",
-                "rule": {
-                  "line": 18,
-                  "order": "A±B+0000"
-                }
-              },
-              {
-                "standing": false,
-                "change": "added",
-                "rule": {
-                  "line": 19,
-                  "order": "M±B+0000"
-                }
+                "name": "entity",
+                "history": [
+                  {
+                    "standing": true,
+                    "change": "removed",
+                    "rule": {
+                      "line": 18,
+                      "order": "A±B+0000"
+                    }
+                  },
+                  {
+                    "standing": false,
+                    "change": "added",
+                    "rule": {
+                      "line": 19,
+                      "order": "M±B+0000"
+                    }
+                  }
+                ]
               }
             ]
           }

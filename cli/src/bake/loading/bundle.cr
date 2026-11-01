@@ -13,7 +13,7 @@ module Bake::Loading
     getter sheet_count = 0
     getter parse_time = Time::Span.zero
 
-    SEARCHED = "in the search paths (--lib, BAKE_LIB)"
+    SEARCHED = "in the search paths"
 
     def self.load(entry : String, relative_to : String = Dir.current, libs : Array(Path) = [] of Path) : Bundle
       bundle = new(Path[relative_to].expand, libs)
@@ -63,7 +63,8 @@ module Bake::Loading
 
       path = Paths.resolve(text, folder, @libs)
       unless path && File.file?(path)
-        raise Diagnostics::SheetError.new(item.position, "no sheet '#{item.path}'#{Paths.relative?(item.path) ? "" : " #{SEARCHED}"}")
+        raise Diagnostics::SheetError.new(item.position, "no sheet '#{item.path}'") if Paths.relative?(item.path)
+        raise Diagnostics::SheetError.new(item.position, "no sheet '#{item.path}' #{SEARCHED}", Diagnostics::AddSearchPath.new)
       end
 
       [path]

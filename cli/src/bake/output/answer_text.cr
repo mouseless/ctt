@@ -15,7 +15,7 @@ module Bake::Output
     end
 
     def render(answer : Answer) : String
-      return "nothing matches #{answer.selector.text}" if answer.members.empty?
+      return nothing(answer) if answer.members.empty?
 
       lines = [] of String
       answer.members.each do |member|
@@ -24,6 +24,14 @@ module Bake::Output
       end
 
       lines.join("\n")
+    end
+
+    # "nothing matches …", with a next step when there is one.
+    private def nothing(answer : Answer) : String
+      text = "nothing matches #{answer.target}"
+      answer.hint.try { |step| return "#{text}\n#{@paint.style(Diagnostics::Diagnostic::HINT, :cyan)} #{NextStepText.render(step)}" }
+
+      text
     end
 
     # The winner first, overridden lines struck below it.

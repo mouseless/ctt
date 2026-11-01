@@ -12,4 +12,12 @@ describe Bake::Parsing::Tokenizer do
 
     actual.should eq(["item-2", "h1--level-3"])
   end
+
+  it "reads an escaped character as part of the name" do
+    source = %q(order\.line order\#line \.hidden)
+
+    actual = names(source)
+
+    actual.should eq(["order.line", "order#line", ".hidden"])
+  end
 end

@@ -17,10 +17,11 @@ module Bake::Domain
       resolve_references
     end
 
-    # A reference names a full id; one naming two members (overloads) is an
-    # error, one naming nothing stays unresolved.
+    # A reference names a member's path, as the model writes it; one naming
+    # two members (overloads) is an error, one naming nothing stays
+    # unresolved.
     private def resolve_references : Nil
-      by_id = members.group_by(&.full_id)
+      by_id = members.group_by(&.path)
       members.each do |member|
         member.kind.references.each_key do |field|
           id = member.json[field]?.try(&.as_s?) || next

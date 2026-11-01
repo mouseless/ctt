@@ -1,30 +1,32 @@
 [
   {
-    "question": "why",
-    "selector": ":type#order",
-    "name": null,
-    "members": [
+    "command": "bake inspect ':type#order' --why",
+    "expected": [
       {
-        "member": "Order",
-        "values": [
+        "members": [
           {
-            "name": "entity",
-            "history": [
+            "member": "Order",
+            "values": [
               {
-                "standing": true,
-                "change": "removed",
-                "rule": {
-                  "line": 11,
-                  "order": "T±O+0000"
-                }
-              },
-              {
-                "standing": false,
-                "change": "added",
-                "rule": {
-                  "line": 12,
-                  "order": "T±B+4989"
-                }
+                "name": "entity",
+                "history": [
+                  {
+                    "standing": true,
+                    "change": "removed",
+                    "rule": {
+                      "line": 11,
+                      "order": "T±O+0000"
+                    }
+                  },
+                  {
+                    "standing": false,
+                    "change": "added",
+                    "rule": {
+                      "line": 12,
+                      "order": "T±B+4989"
+                    }
+                  }
+                ]
               }
             ]
           }

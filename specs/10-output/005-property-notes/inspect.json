@@ -1,0 +1,167 @@
+[
+  {
+    "command": "bake inspect ':type#order' --why",
+    "match": "exact",
+    "expected": [
+      {
+        "question": "why",
+        "target": ":type#order",
+        "id": false,
+        "name": null,
+        "members": [
+          {
+            "member": "Order",
+            "kind": "type",
+            "values": [
+              {
+                "name": "ui-route",
+                "history": [
+                  {
+                    "standing": true,
+                    "change": "added",
+                    "value": null,
+                    "paths": [
+                      0
+                    ],
+                    "rule": {
+                      "file": "main.bake",
+                      "line": 16,
+                      "column": 3,
+                      "order": "M±B+0000",
+                      "selectors": [
+                        ":type#order"
+                      ],
+                      "reason": "orders get a route"
+                    }
+                  }
+                ]
+              },
+              {
+                "name": "ui-route.path",
+                "history": [
+                  {
+                    "standing": true,
+                    "change": "set",
+                    "value": "orders",
+                    "paths": [
+                      0
+                    ],
+                    "rule": {
+                      "file": "main.bake",
+                      "line": 16,
+                      "column": 3,
+                      "order": "M~B+0000",
+                      "selectors": [
+                        ":type#order"
+                      ],
+                      "reason": "orders get a route"
+                    }
+                  }
+                ]
+              },
+              {
+                "name": "ui-route.rank",
+                "history": [
+                  {
+                    "standing": true,
+                    "change": "set",
+                    "value": 2,
+                    "paths": [
+                      0
+                    ],
+                    "rule": {
+                      "file": "main.bake",
+                      "line": 16,
+                      "column": 3,
+                      "order": "M~B+0000",
+                      "selectors": [
+                        ":type#order"
+                      ],
+                      "reason": "orders get a route"
+                    }
+                  }
+                ]
+              },
+              {
+                "name": "ui-route.hidden",
+                "history": [
+                  {
+                    "standing": true,
+                    "change": "set",
+                    "value": false,
+                    "paths": [
+                      0
+                    ],
+                    "rule": {
+                      "file": "main.bake",
+                      "line": 16,
+                      "column": 3,
+                      "order": "M~B+0000",
+                      "selectors": [
+                        ":type#order"
+                      ],
+                      "reason": "orders get a route"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "hint": null
+      }
+    ]
+  },
+  {
+    "command": "bake inspect ':type#order' ui-route.path --why-not",
+    "match": "exact",
+    "expected": [
+      {
+        "question": "why-not",
+        "target": ":type#order",
+        "id": false,
+        "name": "ui-route.path",
+        "members": [
+          {
+            "member": "Order",
+            "kind": "type",
+            "names": [
+              {
+                "name": "ui-route.path",
+                "rules": 1,
+                "misses": []
+              }
+            ]
+          }
+        ],
+        "hint": null
+      }
+    ]
+  },
+  {
+    "command": "bake inspect ':type#order' ui-route.title --why-not",
+    "match": "exact",
+    "expected": [
+      {
+        "question": "why-not",
+        "target": ":type#order",
+        "id": false,
+        "name": "ui-route.title",
+        "members": [
+          {
+            "member": "Order",
+            "kind": "type",
+            "names": [
+              {
+                "name": "ui-route.title",
+                "rules": 0,
+                "misses": []
+              }
+            ]
+          }
+        ],
+        "hint": null
+      }
+    ]
+  }
+]

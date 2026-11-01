@@ -24,11 +24,13 @@ module Bake
     OPTION_DRY            = "--dry"
     OPTION_WHY            = "--why"
     OPTION_WHY_NOT        = "--why-not"
+    OPTION_ID             = "--id"
     OPTION_SKIP_FUNCTIONS = "--skip-functions"
     SCOPED_OPTIONS        = {
       OPTION_DRY            => COMMAND_RUN,
       OPTION_WHY            => COMMAND_INSPECT,
       OPTION_WHY_NOT        => COMMAND_INSPECT,
+      OPTION_ID             => COMMAND_INSPECT,
       OPTION_SKIP_FUNCTIONS => COMMAND_CHECK,
     }
 
@@ -52,6 +54,7 @@ module Bake
       @subject = nil.as(String?)
       @why = false
       @why_not = false
+      @id = false
       @scoped = [] of String
       @mode = MODE_DEV
       @color = COLOR_AUTO
@@ -97,13 +100,13 @@ module Bake
     private def build_parser : OptionParser
       OptionParser.new do |options|
         options.banner = "Usage: bake [<entry>] [run] [options]\n" +
-                         "       bake [<entry>] inspect <selector> [<name>] [--why] [--why-not] [options]\n" +
+                         "       bake [<entry>] inspect <target> [<name>] [--id] [--why] [--why-not] [options]\n" +
                          "       bake [<entry>] check [options] (not supported yet)\n" +
                          "The entry is a sheet, or a folder with #{Project::ENTRY}; the current folder by default.\n\n" +
                          "Every command:"
         options.on("--lib DIR", "Search DIR for imports and src paths not starting with ./, ../ or /; repeats, before #{ENV_LIBS}") { |dir| @libs << dir }
         options.on("--mode MODE", "dev (default) reports warnings, prod fails on them") { |mode| @mode = mode }
-        options.on("--format FORMAT", "Print text (default) or one JSON document") { |format| @format = format }
+        options.on("--format FORMAT", "Print text (default), or one JSON document with files, dry, diagnostics and answers") { |format| @format = format }
         options.on("--color WHEN", "Style output: auto (default, on a terminal), always or never") { |color| @color = color }
         options.on("--timings", "Print each stage's time on stderr: parse, prepare, run, write") { @timings = true }
         options.on("--functions COMMAND", "Start COMMAND as the plugin serving functions (not supported yet)") { @unsupported << "--functions" }
@@ -113,8 +116,9 @@ module Bake
         options.separator("\n#{COMMAND_RUN}:")
         options.on(OPTION_DRY, "Run in full but write nothing; say what would be written") { scoped(OPTION_DRY) { @dry = true } }
         options.separator("\n#{COMMAND_INSPECT}:")
-        options.on(OPTION_WHY, "Each value's history on the members the selector matches, or only <name>'s") { scoped(OPTION_WHY) { @why = true } }
+        options.on(OPTION_WHY, "Each value's history on the members <target> names, or only <name>'s") { scoped(OPTION_WHY) { @why = true } }
         options.on(OPTION_WHY_NOT, "Why those members didn't get <name>, or every rule that misses them") { scoped(OPTION_WHY_NOT) { @why_not = true } }
+        options.on(OPTION_ID, "Read <target> as a full id, as headings print it, not a selector") { scoped(OPTION_ID) { @id = true } }
         options.separator("\n#{COMMAND_CHECK}:")
         options.on(OPTION_SKIP_FUNCTIONS, "Leave function names unchecked (not supported yet)") { scoped(OPTION_SKIP_FUNCTIONS) { @unsupported << OPTION_SKIP_FUNCTIONS } }
         options.invalid_option { |option| raise UsageError.new("Unknown option: #{option}") }
@@ -261,8 +265,8 @@ module Bake
     private def inspect(result : Baking::Result) : Int32
       target = @target.not_nil!
       answers = [] of Output::Answer
-      answers << result.ask_why(target, @subject) if @why
-      answers << result.ask_why_not(target, @subject) if @why_not
+      answers << result.ask_why(target, @subject, id: @id) if @why
+      answers << result.ask_why_not(target, @subject, id: @id) if @why_not
       @document.try do |document|
         answers.each { |answer| document.answer(answer) }
 

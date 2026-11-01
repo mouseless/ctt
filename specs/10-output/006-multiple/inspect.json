@@ -1,0 +1,169 @@
+[
+  {
+    "command": "bake inspect ':type#order' --why",
+    "match": "exact",
+    "expected": [
+      {
+        "question": "why",
+        "target": ":type#order",
+        "id": false,
+        "name": null,
+        "members": [
+          {
+            "member": "Order",
+            "kind": "type",
+            "values": [
+              {
+                "name": "tag",
+                "history": [
+                  {
+                    "standing": true,
+                    "change": "added",
+                    "value": null,
+                    "paths": [
+                      0
+                    ],
+                    "rule": {
+                      "file": "main.bake",
+                      "line": 19,
+                      "column": 3,
+                      "order": "M±B+0000",
+                      "selectors": [
+                        ":type#order"
+                      ],
+                      "reason": null
+                    }
+                  },
+                  {
+                    "standing": true,
+                    "change": "added",
+                    "value": null,
+                    "paths": [
+                      0
+                    ],
+                    "rule": {
+                      "file": "main.bake",
+                      "line": 18,
+                      "column": 3,
+                      "order": "M±B+0000",
+                      "selectors": [
+                        ":type#order"
+                      ],
+                      "reason": "a multiple annotation appends"
+                    }
+                  }
+                ]
+              },
+              {
+                "name": "owner",
+                "history": [
+                  {
+                    "standing": true,
+                    "change": "added",
+                    "value": null,
+                    "paths": [
+                      0
+                    ],
+                    "rule": {
+                      "file": "main.bake",
+                      "line": 23,
+                      "column": 3,
+                      "order": "M±B+0000",
+                      "selectors": [
+                        ":type#order"
+                      ],
+                      "reason": null
+                    }
+                  },
+                  {
+                    "standing": false,
+                    "change": "added",
+                    "value": null,
+                    "paths": [
+                      0
+                    ],
+                    "rule": {
+                      "file": "main.bake",
+                      "line": 22,
+                      "column": 3,
+                      "order": "M±B+0000",
+                      "selectors": [
+                        ":type#order"
+                      ],
+                      "reason": "a single one replaces"
+                    }
+                  }
+                ]
+              },
+              {
+                "name": "tag.label",
+                "history": [
+                  {
+                    "standing": true,
+                    "change": "set",
+                    "value": "billing",
+                    "paths": [
+                      0
+                    ],
+                    "rule": {
+                      "file": "main.bake",
+                      "line": 19,
+                      "column": 3,
+                      "order": "M~B+0000",
+                      "selectors": [
+                        ":type#order"
+                      ],
+                      "reason": null
+                    }
+                  },
+                  {
+                    "standing": true,
+                    "change": "set",
+                    "value": "sales",
+                    "paths": [
+                      0
+                    ],
+                    "rule": {
+                      "file": "main.bake",
+                      "line": 18,
+                      "column": 3,
+                      "order": "M~B+0000",
+                      "selectors": [
+                        ":type#order"
+                      ],
+                      "reason": "a multiple annotation appends"
+                    }
+                  }
+                ]
+              },
+              {
+                "name": "owner.team",
+                "history": [
+                  {
+                    "standing": true,
+                    "change": "set",
+                    "value": "finance",
+                    "paths": [
+                      0
+                    ],
+                    "rule": {
+                      "file": "main.bake",
+                      "line": 23,
+                      "column": 3,
+                      "order": "M~B+0000",
+                      "selectors": [
+                        ":type#order"
+                      ],
+                      "reason": null
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "hint": null
+      }
+    ]
+  }
+]

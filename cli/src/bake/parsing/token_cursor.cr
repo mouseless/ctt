@@ -72,8 +72,23 @@ module Bake::Parsing
       String.build do |io|
         @tokens[start...@index].each_with_index do |token, offset|
           io << ' ' if offset > 0 && token.spaced
-          token.kind.text? ? token.text.inspect(io) : io << token.text
+          if token.kind.text?
+            token.text.inspect(io)
+          elsif token.kind.name?
+            escaped(io, token.text)
+          else
+            io << token.text
+          end
         end
+      end
+    end
+
+    # A name as a sheet writes it: a character a plain name can't hold gets
+    # its `\` back.
+    private def escaped(io : IO, name : String) : Nil
+      name.each_char do |char|
+        io << Tokenizer::ESCAPE unless char.ascii_lowercase? || char.ascii_number? || char == Tokenizer::DASH
+        io << char
       end
     end
 

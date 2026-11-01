@@ -1,7 +1,9 @@
 {
-  "file": "main.bake",
-  "line": 10,
-  "column": 10,
-  "severity": "error",
-  "message": "unknown tier or level 'them'; did you mean 'theme'?"
+  "expected": {
+    "file": "main.bake",
+    "line": 10,
+    "column": 10,
+    "severity": "error",
+    "message": "unknown tier or level 'them'; did you mean 'theme'?"
+  }
 }

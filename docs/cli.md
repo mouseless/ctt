@@ -1,107 +1,127 @@
 # CLI
 
-How `bake` is run and what it prints, for people and agents first: text in, text
-out, nothing running. What the language does is in [specs.md](specs.md).
+How to run `bake` and read what it prints. What the language does is in
+[specs.md](specs.md).
+
+```sh
+bake                                        # bake main.bake in this folder
+bake app                                    # bake app/main.bake
+bake --dry                                  # do everything but write files
+bake inspect Order.Cancel --id --why        # why Order.Cancel has its values
+bake inspect ':type' entity --why-not       # why some types aren't entities
+bake inspect '*' --why --why-not > all.log  # everything, for every member
+```
 
 ## Commands
 
 ```text
 bake [<entry>] [run] [--dry] [options]
-bake [<entry>] inspect <target> [<name>] [--why] [--why-not] [options]
+bake [<entry>] inspect <target> [<name>] [--id] [--why] [--why-not] [options]
 bake [<entry>] check [--skip-functions] [options]
 ```
 
-Not built yet: `check` and every option marked *new*; `check`, the function
-options and `BAKE_GUEST` are accepted and say they're not supported yet.
+- **`run`** (the default) bakes the entry sheet and writes the files its
+  `export` names, relative to it. No `export`, no files. `--dry` runs the same
+  but writes nothing.
+- **`inspect`** explains a run and writes nothing ([inspect](#inspect)).
+- **`check`** will parse and check the sheets without loading the model, fast
+  enough to run on every change. Not built yet.
 
-- The entry sheet, if given, comes before the command. A folder means the
-  `main.bake` in it, and none means the current folder: `bake`, `bake .`,
-  `bake run` and `bake ./main.bake run` are the same, and so for every
-  command. A command's name always reads as the command; `./run` names a
-  folder called `run`.
-- `bake` means `bake run`: it bakes the entry sheet. The sheets say everything
-  else: the model and metamodel, what to export and where. Files go where the
-  entry sheet's `export` says, relative to it; without `export`, nothing is
-  written. `--dry` runs in full and writes nothing.
-- `bake check` parses and checks the sheets, loading the metamodel but not
-  the model, fast enough for an agent or an editor to run on every change.
-  Function names are checked against the standard library, plus the plugin's
-  with `--functions`; `--skip-functions` leaves them unchecked.
-- `bake inspect` answers questions about a run and writes no files
-  ([inspect](#inspect)).
-- Search paths, for imports and `src:` paths that don't start with `./`, `../`
-  or `/`: every `--lib`, in order, then `BAKE_LIB`, split like `PATH`.
+**The entry** comes first, before the command. It's a sheet, or a folder
+holding `main.bake`; without one, bake uses the current folder. So `bake`,
+`bake .`, `bake run` and `bake ./main.bake run` all do the same. A word that
+names a command is always the command: write `./run` for a folder called
+`run`.
 
-| Option                        | Command   | Meaning                                                           |
-| ----------------------------- | --------- | ----------------------------------------------------------------- |
-| `<entry>`                     | every     | the entry sheet, or a folder with `main.bake`; `.` by default     |
-| `--mode dev\|prod`            | every     | dev (default) reports warnings and goes on; prod fails on them    |
-| `--color auto\|always\|never` | every     | styled output; auto styles a terminal                             |
-| `--lib <dir>`                 | every     | a search path; repeats                                            |
-| `--timings`                   | every     | each stage's time on stderr: parse, prepare, run, write           |
-| `--format text\|json`         | every     | text (default) or one JSON document                               |
-| `--agent`                     | every     | *new*: the options for running under an agent (`--format json`…)  |
-| `--functions "<command>"`     | every     | *new*: the plugin to start for functions ([host mode][functions]) |
-| `--guest`                     | every     | *new*: a parent registers the functions ([guest mode][functions]) |
-| `--timeout <ms>`              | every     | *new*: the plugin's limit per answer; 500 by default              |
-| `-h`, `--help`                | every     | the usage                                                         |
-| `--dry`                       | `run`     | write nothing, saying what it would write                         |
-| `--why`, `--why-not`          | `inspect` | the questions it answers ([inspect](#inspect))                    |
-| `--skip-functions`            | `check`   | *new*: leave function names unchecked                             |
+**Search paths** are where bake looks for an import or `src:` path that doesn't
+start with `./`, `../` or `/`: each `--lib` in order, then `BAKE_LIB` (split
+like `PATH`).
 
-An option only one command takes is unknown to the others.
+## Options
 
-`BAKE_AGENT=1` and `BAKE_GUEST=1` do what `--agent` and `--guest` do.
+| Option                        | For       | What it does                                       |
+| ----------------------------- | --------- | -------------------------------------------------- |
+| `--mode dev\|prod`            | all       | dev (default) reports warnings; prod fails on them |
+| `--format text\|json`         | all       | text (default), or one [JSON](#json) document      |
+| `--color auto\|always\|never` | all       | colours; auto colours a terminal                   |
+| `--lib <dir>`                 | all       | adds a search path; repeats                        |
+| `--timings`                   | all       | prints each stage's time on stderr                 |
+| `-h`, `--help`                | all       | prints the usage                                   |
+| `--dry`                       | `run`     | writes nothing, saying what it would write         |
+| `--why`, `--why-not`          | `inspect` | the questions to answer                            |
+| `--id`                        | `inspect` | reads the target as a full id, not a selector      |
+| `--skip-functions`            | `check`   | leaves function names unchecked; not built yet     |
+
+An option meant for one command is unknown to the others.
+
+Not built yet; all but `--agent` are accepted and say so:
+
+| Option                    | What it will do                                                 |
+| ------------------------- | --------------------------------------------------------------- |
+| `--functions "<command>"` | starts a plugin for functions ([host mode][functions])          |
+| `--guest`, `BAKE_GUEST=1` | takes functions from a parent process ([guest mode][functions]) |
+| `--timeout <ms>`          | the plugin's time limit per answer; 500 by default              |
+| `--agent`, `BAKE_AGENT=1` | presets for running under an agent, such as `--format json`     |
 
 [functions]: specs.md#functions
 
-## Streams and exit codes
+## Output and exit codes
 
-- Stdout is data only, deterministic: `wrote …` per file (`would write …`
-  with `--dry`), or the answers. In guest mode it carries the protocol, and
-  that data goes to the parent.
-- `--format json` prints one JSON document on stdout when the command ends
-  ([JSON](#json)); exit codes don't change.
-- Stderr carries diagnostics, then a summary: `baked 3 sheets into 1 file in
-  1.1 ms`, or `; nothing exported (export adds model, pages, locale)`.
-- Diagnostics share one format, `file:line:col: severity: message`, with a "did
-  you mean" hint where a name is close. Some add a second line with a command
-  to run next, as git does:
-  `hint: bake inspect ':type#order' ui-route.path --why-not`.
-  Warnings come first; `--mode prod` prints them as errors and stops before
-  writing.
+**Stdout** holds only the result: `wrote <file>` per file (`would write` with
+`--dry`), or inspect's answers. The same input always prints the same output.
+In guest mode stdout is the plugin protocol, so the result goes to the parent.
 
-| Exit | When                                                                 |
-| ---- | -------------------------------------------------------------------- |
-| 0    | the run succeeded, warnings or not in dev                            |
-| 1    | a build error, a file that couldn't be written, or a warning in prod |
-| 2    | a usage error: an unknown option or value, a missing entry sheet     |
+**Stderr** holds problems first, then a summary:
+
+```text
+main.bake:2:3: error: unknown setting 'ordr'; did you mean 'order'?
+baked 3 sheets into 1 file in 1.1 ms
+```
+
+- Every problem reads `file:line:col: severity: message`, with "did you mean"
+  when a name is close.
+- Some add a next step, as git does:
+  `hint: bake inspect 'Order' ui-route.path --id --why-not`, or
+  `hint: add a search path with --lib or BAKE_LIB`.
+- Warnings come first. With `--mode prod` they're errors, and nothing is
+  written.
+- A run with nothing to export says `nothing exported (export adds model,
+  pages, locale)`.
+
+| Exit | Meaning                                                         |
+| ---- | --------------------------------------------------------------- |
+| 0    | success, with or without warnings in dev                        |
+| 1    | a build error, a file bake couldn't write, or a warning in prod |
+| 2    | a usage error: an unknown option or value, no entry sheet       |
 
 ## inspect
 
-`bake inspect <target> [<name>]` answers about the members the target names:
+`bake inspect <target> [<name>]` explains what happened to some members.
 
-- The target is a full id (`Order.Cancel`, starting with a letter), a selector
-  (`':method#cancel'`), `'*'` for every member (quoted for the shell), or a
-  rule's location (`rules/base.bake:8:3`): `--why` shows the members it hit
-  and what each declaration won or lost to, `--why-not` the members it missed
-  and why.
-- `--why` shows each value's history, `--why-not` why the members didn't get
-  something; both together give both answers, `--why`'s first, separated by
-  a blank line. Neither is a usage error.
-- One target and one name serve both flags. `<name>` narrows both to one
-  annotation or property, `--why` to its history; without it, `--why` shows
-  every value and `--why-not` every miss. A full trace is
-  `bake inspect '*' --why --why-not > inspect.log`.
+**The target** says which members:
 
-`--why` shows each value's history like devtools' styles pane: the winner first,
-then what it overrode, struck, most recent first. `--why-not` asks why the
-members didn't get `<name>` (an annotation; roles and components later) and
-lists the rules that add it and miss, each with what it expected and what the
-member has. For an annotation's property, `<name>` is `ui-route.path`: the rules
-that set it and miss, including one whose selector matches a member without the
-annotation, since there is nothing to configure there. Without a name, it lists
-every rule's misses, grouped by the annotation each one places.
+- a selector, as in a sheet: `':method#cancel'`;
+- with `--id`, a full id, as headings print it: `Order`, `Order.Cancel`,
+  `Customer.Delete.id`: the owners' names and the member's own, as the model
+  writes them, joined by `.`, with a `.` inside a name written `\.` (every
+  member with that id, overloads included);
+- `'*'` for every member (quote it, or the shell expands it);
+- a rule's location, `rules/base.bake:8:3`: what it hit, or why it hit
+  nothing. Not built yet.
+
+**The questions:**
+
+- `--why` shows each value's history: what set it, and what it overrode.
+- `--why-not` shows why a member didn't get something: each rule that would
+  have added it, and what that rule expected.
+- Give both to get both answers, `--why`'s first.
+
+When nothing matches, or the target doesn't parse, but it is a member's full
+id, bake suggests `--id`: `hint: bake inspect 'Order.Cancel' --id --why`.
+
+**The name** narrows the answer to one annotation (`dangerous`) or one
+property (`ui-route.path`), for both questions. Without it, `--why` shows every
+value and `--why-not` every miss.
 
 ```text
 $ bake inspect ':method#cancel' --why
@@ -116,104 +136,159 @@ why not -> method Order.Approve
     M±B+0000 :type.entity :method#delete -> expected name to be #delete but it is #approve -> rules/domain.bake:14:3
 ```
 
-- A heading says which question it answers, then the member; the value or the
-  asked name sits below it, and the lines below that.
-- Columns line up: the order name leads every line in a fixed-width column, as
-  in baked's inspect (model values leave it blank: `from the model`), `+++` and
-  `---` mark what was added and removed, and the file:line:col ends the line.
-- An arrow sets off each part after the path: the reason or the expectation,
-  then the location.
-- Each selector of a comma list is its own path. `--why-not` gives each miss
-  its own line; styled output grays the paths a line isn't about, in `--why`
-  the ones that didn't match.
-- An expectation reads `expected <kind|name|annotations|an owner> … but …`,
-  with values in sheet syntax (`:method`, `#approve`, `.entity`,
-  `[path="orders"]`), so they can be copied into a selector.
-- An annotation's property is its own value, `ui-route.path`, and its lines
-  show the value where `+++` would be: `M~B+0000 "orders" :type#order -> …`.
-  A value from the model reads `"order" from the model`.
-- A multiple annotation keeps every add: each line since its last removal
-  stands, and only older ones are struck.
-- Members with nothing to show say `(no rules hit)`, `(every rule hits)`,
-  `(every rule adding <name> hits)`, `(no rule adds <name>)`, and for a
-  property `(every rule setting <name> hits)` or `(no rule sets <name>)`.
+How to read it:
+
+- Each member gets a heading (`why -> method Order.Cancel`), then each value
+  or name, then its lines.
+- A line starts with the rule's order (`M±O+0000`, as in baked's inspect) and
+  ends with the rule's location. An arrow sets off the parts in between: the
+  rule's reason (its comment) or what it expected.
+- In `--why`, the winner comes first. Older lines it overrode are struck
+  through (`~~…~~` in plain text). `+++` means added, `---` removed.
+- A property shows its value instead of `+++`: `M~B+0000 "orders" …`. A
+  value from the model has no order and reads `"order" from the model`.
+- A multiple annotation keeps every add since its last removal; only older
+  lines are struck.
+- `--why-not` for a property also lists a rule whose selector matches but
+  finds no annotation to set it on.
+- An expectation reads `expected … but …`, with values in sheet syntax
+  (`:method`, `#approve`, `.entity`), so you can copy them into a selector.
+- When a rule has a comma list of selectors, each selector is its own path,
+  and each miss gets its own line. Styled output grays the paths a line isn't
+  about.
+- With nothing to show, a note says why: `(no rules hit)`,
+  `(every rule hits)`, `(every rule adding dangerous hits)`,
+  `(no rule adds dangerous)`, and for a property
+  `(every rule setting ui-route.path hits)` or `(no rule sets ui-route.path)`.
 
 ## JSON
 
-`--format json` prints one document on stdout, the same data as text without
-its layout; stderr is left to `--timings` and usage errors. For
-`bake inspect ':method#delete' dangerous --why --why-not --format json`:
+`--format json` prints one JSON document on stdout instead of text: the same
+data, without the layout. Stderr then only carries `--timings` and usage
+errors.
 
 ```json
 {
   "files": ["obj/model.baked.json"],
   "dry": false,
   "diagnostics": [
-    {"file": "main.bake", "line": 8, "column": 20, "severity": "warning",
-     "message": "no layer 'compliance'; 'audit' goes last", "hint": null}
+    {
+      "file": "main.bake",
+      "line": 8,
+      "column": 20,
+      "severity": "warning",
+      "message": "no layer 'compliance'; 'audit' goes last",
+      "hint": null
+    }
   ],
-  "answers": [
-    {"question": "why", "selector": ":method#delete", "name": "dangerous", "members": [
-      {"member": "Customer.Delete", "kind": "method", "values": [
-        {"name": "dangerous", "history": [
-          {"standing": true, "change": "added", "value": null, "paths": [0],
-           "rule": {"file": "main.bake", "line": 11, "column": 3, "order": "M±B+0000",
-                    "selectors": [":type.entity :method#delete"],
-                    "reason": "deleting an entity can't be undone"}}]}]},
-      {"member": "Order.Delete", "kind": "method", "values": [
-        {"name": "dangerous", "history": []}]}]},
-    {"question": "why-not", "selector": ":method#delete", "name": "dangerous", "members": [
-      {"member": "Order.Delete", "kind": "method", "names": [
-        {"name": "dangerous", "rules": 1, "misses": [
-          {"paths": [0], "expected": "expected an owner to match :type.entity but none does",
-           "rule": {"file": "main.bake", "line": 11, "column": 3, "order": "M±B+0000",
-                    "selectors": [":type.entity :method#delete"], "reason": "deleting an entity can't be undone"}}]}]}]}
-  ]
+  "answers": []
 }
 ```
 
-- `files` lists what was written, or with `dry` what would be.
-- A history is newest first; `standing` is false where text strikes a line.
-  `change` is `added`, `removed`, `set` (a property, its `value` as JSON) or
-  `from-model`, which has no `rule`.
-- `paths` index the rule's `selectors`: the ones that matched, or that a miss
-  is about.
-- `rules` counts the rules that add or set the name, so no misses with `rules`
-  at 0 reads `(no rule adds …)` in text, and above 0 `(every rule … hits)`.
-  Without a name, `names` lists only the names with misses.
-- A member with no history has empty `values`, or with a name one value whose
-  `history` is empty; a selector matching nothing has empty `members`.
+- `files` lists the files written, or with `dry` the ones that would be.
+- `diagnostics` holds the problems text prints on stderr; `hint` is the next
+  step, or null.
+- `answers` holds one answer per question `inspect` was asked.
 
-## Styling
+**A `--why` answer**, from `bake inspect Customer.Delete dangerous --id --why`:
 
-A stream is styled when it is a terminal, `TERM` isn't `dumb` and `NO_COLOR` is
-unset; `--color always|never` overrides. Plain output carries the same text
-without styling, with symbols where style would carry meaning; it is ASCII
-except for the build phase's `±` in order names.
+```json
+{
+  "question": "why",
+  "target": "Customer.Delete",
+  "id": true,
+  "name": "dangerous",
+  "members": [
+    {
+      "member": "Customer.Delete",
+      "kind": "method",
+      "values": [
+        {
+          "name": "dangerous",
+          "history": [
+            {
+              "standing": true,
+              "change": "added",
+              "value": null,
+              "paths": [0],
+              "rule": {
+                "file": "main.bake",
+                "line": 11,
+                "column": 3,
+                "order": "M±B+0000",
+                "selectors": [":type.entity :method#delete"],
+                "reason": "deleting an entity can't be undone"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "hint": null
+}
+```
 
-| Part                                | Styled             | Plain   |
-| ----------------------------------- | ------------------ | ------- |
-| `why` / `why not`, leading a member | green / red, bold  | as is   |
-| member (`type Customer`)            | yellow, bold       | as is   |
-| value or asked name (`entity`)      | magenta            | as is   |
-| order name                          | gray               | as is   |
-| file:line:col                       | gray, a link       | as is   |
-| `+++` / `---` (added / removed)     | green / red        | as is   |
-| reason                              | cyan italic        | quoted  |
-| an overridden line                  | gray, struck       | `~~…~~` |
-| `(no rules hit)` and the like       | gray               | as is   |
-| an arrow before a part              | `→`                | `->`    |
-| `--why-not`'s expectation           | cyan italic        | as is   |
-| its values (`:type`, `#order`)      | cyan italic, bold  | as is   |
-| a diagnostic's `file:line:col:`     | bold, a link       | as is   |
-| `error:` / `warning:`               | red / yellow, bold | as is   |
-| `wrote` / a written file            | green / a link     | as is   |
-| `baked` / its timing and hint       | green, bold / gray | as is   |
+- `id` says the target was read as a full id; `hint` is the suggested next
+  step when nothing matched, else null.
+- A `history` is newest first. `standing` is false where text strikes a line.
+- `change` is `added`, `removed`, `set` (a property, with its `value`) or
+  `from-model` (no `rule`).
+- `paths` point into the rule's `selectors`: the ones that matched.
+- A member with no history has empty `values`; asked about a name, it has one
+  value with an empty `history`.
 
-Plain output opens a struck line's `~~` inside its indent, so it lines up with
-its neighbours.
+**A `--why-not` answer**, from
+`bake inspect Order.Delete dangerous --id --why-not`:
 
-**Links.** Styled output makes every location a terminal hyperlink (OSC 8),
-`file://{host}{path}` by default. `BAKE_HYPERLINK` sets another format with
-`{host}`, `{path}`, `{line}` and `{column}`, as ripgrep's `--hyperlink-format`
-does: `vscode://file{path}:{line}:{column}` opens the exact spot.
+```json
+{
+  "question": "why-not",
+  "target": "Order.Delete",
+  "id": true,
+  "name": "dangerous",
+  "members": [
+    {
+      "member": "Order.Delete",
+      "kind": "method",
+      "names": [
+        {
+          "name": "dangerous",
+          "rules": 1,
+          "misses": [
+            {
+              "paths": [0],
+              "expected": "expected an owner to match :type.entity but none does",
+              "rule": {
+                "file": "main.bake",
+                "line": 11,
+                "column": 3,
+                "order": "M±B+0000",
+                "selectors": [":type.entity :method#delete"],
+                "reason": "deleting an entity can't be undone"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "hint": null
+}
+```
+
+- `rules` counts the rules that add or set the name. No misses with `rules`
+  at 0 means no rule adds it; above 0, every rule hits.
+- `paths` point at the selectors the miss is about.
+- Without a name, `names` lists only the names with misses.
+- A target naming nothing gives empty `members`.
+
+## Colour and links
+
+Output is coloured on a terminal, unless `TERM` is `dumb` or `NO_COLOR` is set;
+`--color always|never` overrides. Plain output keeps the meaning without
+colour: `->` for `→`, `~~…~~` around overridden lines, quotes around reasons.
+
+Coloured output makes every location a terminal link, `file://{host}{path}` by
+default. `BAKE_HYPERLINK` sets another format with `{host}`, `{path}`, `{line}`
+and `{column}`: `vscode://file{path}:{line}:{column}` opens the exact spot.

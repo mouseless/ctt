@@ -1,7 +1,9 @@
 {
-  "file": "model.json",
-  "line": null,
-  "column": null,
-  "severity": "error",
-  "message": "'Order' names 2 members"
+  "expected": {
+    "file": "model.json",
+    "line": null,
+    "column": null,
+    "severity": "error",
+    "message": "'Order' names 2 members"
+  }
 }

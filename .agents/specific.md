@@ -48,7 +48,7 @@ specs/00-basics/001-plain-page/
   main.bake                  the entry sheet; defines the model, metamodel
   model.json                 the model it defines
   out/pages/orders.page.json exactly what the run exports, by export name
-  inspect.json               optional; answers, as `--format json` gives them
+  inspect.json               optional; inspect commands and their answers
   warnings.json              optional; the run's warnings, as diagnostics
 
 specs/00-basics/901-unclosed-rule/
@@ -68,23 +68,29 @@ specs/00-basics/901-unclosed-rule/
   through `import "../../layers";`. A CLI spec copying a case copies them
   along (`SHARED_FILES`). Cases in `08-model` use their own, unrelated
   metamodels, so nothing about the C# shape gets hard-coded.
-- `inspect.json` is a list of answers; the runner asks each one again from the
-  library (its `question`, `selector` and `name`), not through the CLI.
-- Expected JSON in `inspect.json`, `warnings.json` and `error.json` is a subset,
-  recursively: a key left out isn't checked, and an array's expected items each
-  match an actual one, in order, each used once; `[]` means empty. A case keeps
-  what it's about: every answer its `member`s, value names, `standing`,
-  `change`, a non-null `value`, `rule.line` and a miss's `expected`, plus
-  `rules` where there are no misses. Orders only in `07-orders`, `rule.file` in
-  `06-import`, `paths` and `selectors` in `004-selector-list`, `reason` in
-  `001-add-annotation`, `kind` in `08-model`. A diagnostic keeps all but a null
-  `hint`. `out/` stays exact.
-- `10-output` is the layout: text transcripts covering each element once, with
-  neither `out/` nor JSON. `why` holds `$ bake inspect '<selector>' [<name>]
-  --why [--why-not]` lines, each followed by its plain output (ASCII, no
-  colour, strikethrough as `~~…~~`); `warnings` and `error` the plain text. A
-  `.styled` twin holds the same text in markup (`[red bold]error:[/]`, `[[`
-  for a literal `[`, `link` for a location's hyperlink), rendered to ANSI.
+- `inspect.json` is a list of entries: a `command` (`bake inspect ':type' entity
+  --why-not`, as a `$` line writes it), the `expected` answers, one per
+  question, `--why`'s first. The runner splits the command as a shell would and
+  asks the library, not the CLI. `warnings.json` and `error.json` hold the
+  `expected` diagnostics.
+- `expected` is a subset, unless the entry says `"match": "exact"`, recursively:
+  a key left out isn't checked, and an array's expected items each match an
+  actual one, in order, each used once; `[]` means empty. A case keeps what it's
+  about: every answer its `member`s, value names, `standing`, `change`, a
+  non-null `value`, `rule.line` and a miss's `expected`, plus `rules` where
+  there are no misses. Orders only in `07-orders`, `rule.file` in `06-import`,
+  `paths` and `selectors` in `004-selector-list`, `reason` in
+  `001-add-annotation`, `kind` in `08-model`. A diagnostic leaves out `hint`:
+  next steps are the command line's wording, covered by `10-output` and
+  `cli_spec`. `out/` stays exact.
+- `10-output` is the layout: text transcripts covering each element once, and an
+  `inspect.json` with every JSON field, matched `exact`, no `out/`.
+  `inspect.txt` holds `$ bake inspect '<target>' [<name>] [--id] --why
+  [--why-not]` lines, each followed by its plain output (ASCII, no colour,
+  strikethrough as `~~…~~`); `warnings.txt` and `error.txt` the plain text. Each
+  has a `.styled.txt` twin holding the same text in markup (`[red
+  bold]error:[/]`, `[[` for a literal `[`, `link` for a location's hyperlink),
+  rendered to ANSI.
 - JSON is compared as values (key order ignored, array order not); text line by
   line.
 - Groups, in teaching order: `00-basics`, `01-annotations`, `02-relations`,
@@ -105,6 +111,13 @@ them.
 
 ## Working on this repo
 
+- The library never names a command or an option: a diagnostic says what
+  happened, and its next step is data (`Diagnostics::NextStep`) that
+  `Output::NextStepText` words for the command line.
+- `cli/spec/cli_spec.cr` covers the command line only: arguments, commands,
+  options, exit codes, streams, files written, environment variables, and the
+  envelope it wraps output in (the JSON document, styling). What an answer or
+  an export holds belongs to the corpus, never to a CLI spec.
 - `make test` runs the suite, one spec per case, named by its path.
   `IGNORED_FIXTURES` in `cli/spec/fixtures_spec.cr` marks cases pending; remove
   a name once it's green. Work group by group, simplest first; confirm
@@ -115,6 +128,9 @@ them.
   `warning`; the last two in `sample/showcase/`), styled or plain; otherwise
   `make run SHOW=inspect COLOR=never ARGS=…`, or a plain bake. Grow the sample
   with every feature.
+- One-off Crystal scripts (generating fixtures, say) go in `cli/` as
+  `require "./src/bake"`, run with `crystal run`, then get deleted; from the
+  scratch folder the compiler can't require the repo's files.
 - `README.md` quotes `bake --help` verbatim; paste it again whenever an option
   or the usage changes.
 - `.github/workflows/regular-checks.yml`, on pushes and pull requests to
@@ -134,4 +150,5 @@ See [.agents/generic.md](generic.md). Here: `make test`, `make format`,
 file, and a run of the grammar probe (`evals/grammar-probe/README.md`): first
 bring its setup up to date with the syntax, then give each task to a fresh
 agent as its own turn, recording tokens, tool calls and time per task, and add
-its gaps to [PLAN.md](../PLAN.md).
+its gaps to [PLAN.md](../PLAN.md). Skip it while the probe's reshape (in
+[PLAN.md](../PLAN.md)) is pending: a run before it measures retired tasks.

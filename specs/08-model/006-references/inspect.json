@@ -1,32 +1,34 @@
 [
   {
-    "question": "why-not",
-    "selector": ":parameter",
-    "name": "edited",
-    "members": [
+    "command": "bake inspect ':parameter' edited --why-not",
+    "expected": [
       {
-        "member": "Order.Update.note",
-        "kind": "parameter",
-        "names": [
+        "members": [
           {
-            "name": "edited",
-            "rules": 1,
-            "misses": []
-          }
-        ]
-      },
-      {
-        "member": "Order.Cancel.note",
-        "kind": "parameter",
-        "names": [
-          {
-            "name": "edited",
-            "misses": [
+            "member": "Order.Update.note",
+            "kind": "parameter",
+            "names": [
               {
-                "expected": "expected [method#update] but its method is method Order.Cancel",
-                "rule": {
-                  "line": 27
-                }
+                "name": "edited",
+                "rules": 1,
+                "misses": []
+              }
+            ]
+          },
+          {
+            "member": "Order.Cancel.note",
+            "kind": "parameter",
+            "names": [
+              {
+                "name": "edited",
+                "misses": [
+                  {
+                    "expected": "expected [method#update] but its method is method Order.Cancel",
+                    "rule": {
+                      "line": 27
+                    }
+                  }
+                ]
               }
             ]
           }
@@ -35,22 +37,24 @@
     ]
   },
   {
-    "question": "why-not",
-    "selector": ":type#draft",
-    "name": "derived-entity",
-    "members": [
+    "command": "bake inspect ':type#draft' derived-entity --why-not",
+    "expected": [
       {
-        "member": "Draft",
-        "kind": "type",
-        "names": [
+        "members": [
           {
-            "name": "derived-entity",
-            "misses": [
+            "member": "Draft",
+            "kind": "type",
+            "names": [
               {
-                "expected": "expected [base.entity] but it has no base",
-                "rule": {
-                  "line": 26
-                }
+                "name": "derived-entity",
+                "misses": [
+                  {
+                    "expected": "expected [base.entity] but it has no base",
+                    "rule": {
+                      "line": 26
+                    }
+                  }
+                ]
               }
             ]
           }

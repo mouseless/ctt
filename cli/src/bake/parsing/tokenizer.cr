@@ -65,7 +65,7 @@ module Bake::Parsing
       start = position
       char = peek
       return token(TokenKind::EndOfFile, "", start) unless char
-      return token(TokenKind::Name, read_name, start) if char.ascii_lowercase?
+      return token(TokenKind::Name, read_name, start) if char.ascii_lowercase? || char == ESCAPE
       return token(TokenKind::Text, read_text(start), start) if char == QUOTE
       return token(TokenKind::Number, read_number, start) if char.ascii_number? || (char == DASH && peek(1).try(&.ascii_number?))
       return token(TokenKind::Order, read_order, start) if char == ORDER_MARK
@@ -82,7 +82,7 @@ module Bake::Parsing
         read_segment(io)
         while peek == DASH
           dashes = peek(1) == DASH ? 2 : 1
-          break unless peek(dashes).try { |char| char.ascii_lowercase? || char.ascii_number? }
+          break unless peek(dashes).try { |char| char.ascii_lowercase? || char.ascii_number? || char == ESCAPE }
 
           dashes.times { io << DASH; advance }
           read_segment(io)
@@ -90,8 +90,17 @@ module Bake::Parsing
       end
     end
 
+    # `\` makes the next character part of the name, whatever it is, as in
+    # CSS: `order\.line` is the name `order.line`.
     private def read_segment(io : IO) : Nil
-      while (char = peek) && (char.ascii_lowercase? || char.ascii_number?)
+      while (char = peek)
+        if char == ESCAPE && (escaped = peek(1))
+          advance
+          char = escaped
+        elsif !(char.ascii_lowercase? || char.ascii_number?)
+          break
+        end
+
         io << char
         advance
       end
