@@ -1,3 +1,9 @@
+define layer {
+  tier {
+    derived { after: main; }
+  }
+}
+
 define annotation {
   entity {
     target: type;
@@ -13,6 +19,7 @@ annotations {
   :type#order { add: entity { route: "orders"; } }
   :type#order-line { add: entity { route: "order-lines"; } }
   entity:type[name^=order] { rank: 1; }
-  :type:annotation(entity[rank]) :method#delete { add: dangerous; }
+  /* rank is set in main's configure phase, so this builds in a later tier */
+  :type:annotation(entity[rank]) :method#delete !derived { add: dangerous; }
   :property[name$=description], :parameter[method#approve], :parameter[method#cancel] { add: ui-description; }
 }

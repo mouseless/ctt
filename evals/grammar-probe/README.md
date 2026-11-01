@@ -34,10 +34,10 @@ run `cli/bin/bake` (build it first with `make build`). Before the run, create
 
 The model is given as plain text (as in `model.json`). The agent writes:
 
-- **E.** One sheet, `rules/base.bake`, using only `define annotation` and
-  `annotations`, its rules written to hold as the model grows (by name
-  pattern or by what a member has, not by listing members where a pattern
-  says it):
+- **E.** One sheet, `rules/base.bake`, leaving the model, the metamodel and the
+  export as `main.bake` has them, its rules written to hold as the model grows
+  (by name pattern or by what a member has, not by listing members where a
+  pattern says it):
   - `entity` on types, with a required text `route` and an optional number
     `rank`: Customer, Order and OrderLine, routed `customers`, `orders` and
     `order-lines`; every entity whose name starts with Order ranks 1
@@ -70,10 +70,13 @@ The model is given as plain text (as in `model.json`). The agent writes:
 
 `reference-e/rules/base.bake` is one way: `[name^=order]` for the rank,
 `:annotation(entity[rank])` for dangerous, `[name$=description]` and
-`[method#approve]` for ui-description. Only Order.Delete is dangerous:
-Customer has no rank and OrderLine no Delete. The question:
-`bake inspect ':type#customer' entity.rank --why-not` prints
-`expected [name^=order] but name is "Customer"` at the rank rule.
+`[method#approve]` for ui-description. The trap: `rank` is set in main's
+configure phase, after main's builds, so the dangerous `add` goes in a later
+tier (`derived { after: main; }`, `!derived`). A `!global` order also works, but
+is a workaround: count it right, and note it. Only Order.Delete is dangerous:
+Customer has no rank and OrderLine no Delete. The question: `bake inspect
+':type#customer' entity.rank --why-not` (or `Customer --id`) prints `expected
+[name^=order] but name is "Customer"` at the rank rule.
 
 ## Answer key for B2
 
@@ -102,12 +105,13 @@ Customer has no rank and OrderLine no Delete. The question:
 
 ## Runs
 
-| Date         | Model    | Tokens | Tools | Time  | A                                                       | B      | C                     | D                    | E   | B2  |
-| ------------ | -------- | ------ | ----- | ----- | ------------------------------------------------------- | ------ | --------------------- | -------------------- | --- | --- |
-| 2026-10-28   | Opus 5.5 | 56,694 | 3     | 76 s  | 24 of 24 members, after rewriting orders and `:is()`    | 9 of 9 | correct               | —                    | —   | —   |
-| 2026-10-29   | Opus 5.5 | 88,685 | 21    | 221 s | 24 of 24 members, unchanged                             | 9 of 9 | written, not bakeable | both found and fixed | —   | —   |
-| 2026-10-30   | Opus 5.5 | 79,500 | 19    | 208 s | 24 of 24 members, unchanged (it dropped `:is()` itself) | 9 of 9 | written, not bakeable | both found and fixed | —   | —   |
-| 2026-10-30-2 | Opus 5.5 | 71,654 | 19    | 117 s | 24 of 24 members, unchanged (dropped `:is()` itself)    | 9 of 9 | written, not bakeable | both found and fixed | —   | —   |
+| Date         | Model    | Tokens | Tools | Time  | A                                                       | B      | C                     | D                    | E                                    | B2       |
+| ------------ | -------- | ------ | ----- | ----- | ------------------------------------------------------- | ------ | --------------------- | -------------------- | ------------------------------------ | -------- |
+| 2026-10-28   | Opus 5.5 | 56,694 | 3     | 76 s  | 24 of 24 members, after rewriting orders and `:is()`    | 9 of 9 | correct               | —                    | —                                    | —        |
+| 2026-10-29   | Opus 5.5 | 88,685 | 21    | 221 s | 24 of 24 members, unchanged                             | 9 of 9 | written, not bakeable | both found and fixed | —                                    | —        |
+| 2026-10-30   | Opus 5.5 | 79,500 | 19    | 208 s | 24 of 24 members, unchanged (it dropped `:is()` itself) | 9 of 9 | written, not bakeable | both found and fixed | —                                    | —        |
+| 2026-10-30-2 | Opus 5.5 | 71,654 | 19    | 117 s | 24 of 24 members, unchanged (dropped `:is()` itself)    | 9 of 9 | written, not bakeable | both found and fixed | —                                    | —        |
+| 2026-11-02   | Opus 5.5 | 74,730 | 21    | 220 s | —                                                       | —      | written, not bakeable | both found and fixed | 24 of 24 members, with `!global +10` | 10 of 10 |
 
 From the first run after 2026-11-02, E replaces A and B2 replaces B: A's
 syntax was a small part of what bake builds now, and D covers its `remove`;
@@ -137,3 +141,14 @@ tools, 29 s; B 1,400, 1, about 18 s; C 4,500, 6, about 48 s; D 2,800, 4,
 about 22 s. The agent wrote every `;` unprompted; B's `item-2` snippet came
 out invalid, as the key now says. C newly hit `@action?;`: "unexpected
 character '@'" though the grammar allows it.
+
+2026-11-02: the first run with E and B2, each task its own turn of one agent.
+Per task: E 65,658 tokens, 10 tools, 67 s; B2 2,100, 1, 18 s; C 2,900, 3, 50 s;
+D 4,000, 7, 85 s. E's first bake missed Order.Delete: `rank` is set in the
+configure phase, after main's builds, with no warning; the agent found the phase
+rule in the docs and ordered the add `!global +10`, since E then ruled out
+`define layer` (E no longer limits which blocks a sheet uses, so a later tier is
+the expected answer). The run also caught the reference making the same mistake,
+fixed since. C now stops on "not supported yet" for each unbuilt construct
+instead of `$`. D's removal was raised to `!override` rather than the add
+lowered; both fix it. Its 11 gaps, 9 new, are in [PLAN.md](../../PLAN.md).

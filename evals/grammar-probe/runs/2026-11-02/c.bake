@@ -1,0 +1,43 @@
+define layer {
+  tier { theme { after: main; } }
+  level { override { at: last; } }
+}
+
+define annotation {
+  query { target: type; }
+  updater { target: method; }
+  dangerous { target: method; }
+}
+
+define component {
+  page {
+    title: slot(page-title)?;
+    slot;
+  }
+  page-title {
+    actions: slots;
+  }
+  button {
+    label: string?;
+    variant: string?;
+    @action?;
+  }
+}
+
+slots {
+  /* updaters show up as title actions */
+  page.query ::title page-title::actions { add: $type.methods:is(.updater); }
+}
+
+components {
+  page.query::title { add; }
+
+  page.query ::title ::actions(:method.updater) {
+    add: button { label: l($member.name.title()); }
+  }
+
+  page.query ::title ::actions > button:method.updater { variant: "primary" !theme; }
+
+  /* dangerous actions must stand out */
+  page.query ::title ::actions > button:method.dangerous { variant: "danger" !theme override; }
+}

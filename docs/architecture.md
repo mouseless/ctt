@@ -104,6 +104,13 @@ flowchart TB
     DeclarationParser -->|calls| OrderParser
 ```
 
+A syntax error doesn't stop the parse. `ParserRegistry#recovering` wraps each
+statement and declaration: it keeps the error and moves the cursor past the
+next `;` or block (`TokenCursor#recover`). `#keeping` wraps checks on what's
+already read, such as a `define` entry or a misplaced `!default`: it keeps the
+error and skips nothing. Only the tokenizer's errors, an unclosed string or
+comment, end a sheet.
+
 ### Prepare
 
 Prepare gathers what the sheets name and compiles the rules.
@@ -135,8 +142,9 @@ earlier ones did. A set from an `add` block configures the very annotation
 that `add` placed. It returns a `Result`: the edited model, ready to export.
 
 For `inspect`, it also records every change in a `Trace`, with the rule and
-order behind it. The answers are built from that trace, so an explanation
-always matches what the run did. Other commands record nothing.
+order behind it, and a property's value as JSON. The answers are built from that
+trace, so an explanation always matches what the run did. Other commands record
+nothing.
 
 ### Write
 

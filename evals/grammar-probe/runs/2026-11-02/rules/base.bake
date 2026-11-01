@@ -1,0 +1,28 @@
+define annotation {
+  entity {
+    target: type;
+    route: string;
+    rank: number?;
+  }
+  dangerous { target: method; }
+  ui-description { target: property, parameter; }
+}
+
+annotations {
+  :type#customer { add: entity { route: "customers"; } }
+  :type#order { add: entity { route: "orders"; } }
+  :type#order-line { add: entity { route: "order-lines"; } }
+
+  /* entities named Order... rank first */
+  entity:type[name^="Order"] { rank: 1; }
+
+  /* deleting a ranked entity can't be undone */
+  :type:annotation(entity[rank]) :method#delete !global +10 { add: dangerous; }
+
+  /* free text gets a description field */
+  :property[name$=description],
+  :method#approve :parameter,
+  :method#cancel :parameter {
+    add: ui-description;
+  }
+}

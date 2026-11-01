@@ -150,7 +150,9 @@ them.
   or the usage changes.
 - `.github/workflows/regular-checks.yml`, on pushes and pull requests to
   `main`: Build (format check, release build), Test (the specs as one binary
-  under kcov) and Coverage (job summary; fails below `MIN_COVERAGE`, 95).
+  under kcov) and Coverage (job summary with each file's missed lines; fails
+  below `MIN_COVERAGE`, 95). The Test job finds every `*_spec.cr`, subfolders
+  included; a spec glob that misses one drops it silently.
 - `evals/` holds AI evaluations of bake from its docs alone; each `README.md`
   says how to run and score it and keeps a table of runs. Every run adds its
   spec gaps to [PLAN.md](../PLAN.md).

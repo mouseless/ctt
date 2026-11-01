@@ -1,0 +1,4 @@
+define metamodel { src: "../../../../specs/model.schema.json"; }
+define model { src: "../../model.json"; }
+
+import "./c";
