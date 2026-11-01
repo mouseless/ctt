@@ -1,4 +1,4 @@
-require "../diagnostics/sheet_error"
+require "../diagnostics/errors"
 
 module Bake::Parsing
   include ErrorMacros

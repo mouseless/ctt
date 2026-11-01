@@ -1,12 +1,4 @@
 module Bake
-  class Error < Exception
-    getter diagnostic : Diagnostics::Diagnostic
-
-    def initialize(@diagnostic : Diagnostics::Diagnostic)
-      super(diagnostic.to_s)
-    end
-  end
-
   # The macros every error is defined with, one line each, in its folder's
   # `errors.cr`; `include ErrorMacros` in a namespace makes them callable
   # there. The message is any expression of the params, and an optional
@@ -52,5 +44,13 @@ module Bake
         {% if block %}{{block.body}}{% end %}
       end
     end
+  end
+
+  include ErrorMacros
+
+  # Every bake error carries a diagnostic: where, how bad, and what. For a
+  # base, `message:` is what its parent takes; `Exception` takes text.
+  plain_error Error, Exception, @diagnostic : Diagnostics::Diagnostic, message: @diagnostic.to_s do
+    getter diagnostic : Diagnostics::Diagnostic
   end
 end
