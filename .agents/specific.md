@@ -121,11 +121,12 @@ them.
 - The library never names a command or an option: a diagnostic says what
   happened, and its next step is data (`Diagnostics::NextStep`) that
   `Output::NextStepText` words for the command line.
-- `cli/spec/cli/` covers the command line only, one file per command and
-  `common_spec.cr` for what every command shares: arguments, commands,
+- `cli/spec/cli/` covers the command line only, a file per command (`run`,
+  `inspect`, `check`) and one per shared concern (`arguments`, `format`,
+  `agent`, `search_paths`, `functions`, `diagnostics`): arguments, commands,
   options, exit codes, streams, files written, environment variables, and the
-  envelope it wraps output in (the JSON document, styling). What an answer or
-  an export holds belongs to the corpus, never to a CLI spec.
+  envelope it wraps output in (the JSON document, styling). What an answer or an
+  export holds belongs to the corpus, never to a CLI spec.
 - `make test` runs the suite, one spec per case, named by its path.
   `IGNORED_FIXTURES` in `cli/spec/fixtures_spec.cr` marks cases pending; remove
   a name once it's green. Work group by group, simplest first; confirm
@@ -138,6 +139,9 @@ them.
 - One-off Crystal scripts (generating fixtures, say) go in `cli/` as
   `require "./src/bake"`, run with `crystal run`, then get deleted; from the
   scratch folder the compiler can't require the repo's files.
+- Under an agent (`CLAUDECODE` and the like), bake prints YAML by itself: run
+  it with `BAKE_AGENT=0` to see what people see. The spec helper clears those
+  variables, and `make run` sets `BAKE_AGENT=0`.
 - `README.md` quotes `bake --help` verbatim; paste it again whenever an option
   or the usage changes.
 - `.github/workflows/regular-checks.yml`, on pushes and pull requests to

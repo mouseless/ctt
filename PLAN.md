@@ -17,12 +17,7 @@ Every eval run adds its agent's spec gaps to the list below.
 **Pick up here:** the quick wins below, then work order step 1, the coverage
 check against baked.
 
-**Quick wins first.** The 2026-10-31 commands, per [docs/cli.md](docs/cli.md),
-easiest first:
-
-- [ ] `--agent` (and `BAKE_AGENT`)
-
-Then the 2026-10-30 probe's:
+**Quick wins first**, from the 2026-10-30 probe:
 
 - [ ] one "not supported yet" for every unbuilt construct (`$` expressions,
   `@` emits, slot selectors, `define component` …), as `:is()` already says
@@ -139,7 +134,7 @@ Then the 2026-10-30 probe's:
      member, else a build error in both modes, at the rule: `':type#x' hits no
      member`, with `hint: bake inspect rules/base.bake:8:3 --why-not`
   2. a selector of a list that hits nothing while the rule hits is a warning
-     (so an error in `--mode prod`): `':type#order-lines' hits no member`;
+     (so an error in `--mode production`): `':type#order-lines' hits no member`;
      it catches a typo the rule's other selectors hide
   3. a hit with no effect (adding what's there, removing what's gone) still
      counts; whether it also warns or informs is undecided
@@ -189,7 +184,7 @@ overuse); a diff between two rule sets; comment reasons in every message.
 - `l(…)` for computed keys, `l"…"` for `l("…")`; `$` is only the run context.
 - Any `config` setting can be per mode (syntax open); every warning (required
   slot with no component, a layer placed after nothing) is an error in
-  `--mode prod`.
+  `--mode production`.
 
 ## AI benchmark (draft)
 

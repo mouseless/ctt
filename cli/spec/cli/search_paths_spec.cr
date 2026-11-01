@@ -1,0 +1,47 @@
+require "../spec_helper"
+
+describe "bake search paths" do
+  it "imports a bare path from a --lib folder" do
+    cwd = project_with(%(import "acme/theme";\nannotations {\n  :type { add: entity; }\n}\n))
+    search = scratch_dir
+    Dir.mkdir_p(search / "acme")
+    File.write(search / "acme" / "theme.bake", "define annotation {\n  entity { target: type; }\n}\n")
+    File.write(search / "acme" / "model.schema.json", File.read(CLI_FIXTURES / "model.schema.json"))
+    File.write(cwd / "main.bake", %(define metamodel { src: "acme/model.schema.json"; }\n) + File.read(cwd / "main.bake"))
+
+    actual = cli(["--lib", search.to_s], cwd)
+
+    actual.code.should eq(0)
+  end
+
+  it "searches BAKE_LIB after --lib" do
+    cwd = project_with(%(import "acme/theme";\n))
+    first, second = scratch_dir, scratch_dir
+    Dir.mkdir_p(second / "acme")
+    File.write(second / "acme" / "theme.bake", "unknown-block\n")
+    ENV["BAKE_LIB"] = [first, second].join(Process::PATH_DELIMITER)
+
+    actual = cli([] of String, cwd)
+
+    actual.errors.should start_with("#{Path[second / "acme" / "theme.bake"].relative_to(cwd)}:1:1: error:")
+  ensure
+    ENV.delete("BAKE_LIB")
+  end
+
+  it "reads an absolute src path as is" do
+    schema = (CLI_FIXTURES / "model.schema.json").expand
+    cwd = project_with(%(define metamodel { src: "#{schema}"; }\nannotations {\n  :type { }\n}\n))
+
+    actual = cli([] of String, cwd)
+
+    actual.code.should eq(0)
+  end
+
+  it "hints where to add a search path when a bare import finds nothing" do
+    cwd = project_with(%(import "acme/theme";\n))
+
+    actual = cli([] of String, cwd)
+
+    actual.errors.should eq("main.bake:1:8: error: no sheet 'acme/theme' in the search paths\nhint: add a search path with --lib or BAKE_LIB\n")
+  end
+end

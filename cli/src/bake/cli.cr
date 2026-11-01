@@ -6,8 +6,9 @@ module Bake
     EXIT_BAKE_ERROR  = 1
     EXIT_USAGE_ERROR = 2
 
-    MODE_DEV  = "dev"
-    MODE_PROD = "prod"
+    MODE_DEV     = "development"
+    MODE_PROD    = "production"
+    MODE_ALIASES = {"dev" => MODE_DEV, "prod" => MODE_PROD}
 
     COMMAND_RUN     = "run"
     COMMAND_CHECK   = "check"
@@ -38,7 +39,17 @@ module Bake
 
     ENV_LINK_FORMAT = "BAKE_HYPERLINK"
     ENV_LIBS        = "BAKE_LIB"
+    ENV_NO_COLOR    = "NO_COLOR"
     ENV_GUEST       = "BAKE_GUEST"
+    ENV_AGENT       = "BAKE_AGENT"
+    ENV_ANY_AGENT   = "AGENT"
+    # The variables agents set for themselves today: Claude Code, Cursor,
+    # Gemini CLI, Codex and Cline.
+    ENV_AGENTS = ["CLAUDECODE", "CURSOR_AGENT", "GEMINI_CLI", "CODEX_SANDBOX", "CLINE_ACTIVE"]
+    AGENT_OFF  = "0"
+
+    HELP_WIDTH  = 80
+    HELP_COLUMN = 37
 
     STAGE_WRITE = "write"
     FILE_MODE   = File::Permissions.new(0o666)
@@ -57,12 +68,13 @@ module Bake
       @id = false
       @scoped = [] of String
       @mode = MODE_DEV
-      @color = COLOR_AUTO
+      @color = nil.as(String?)
+      @agent = false
       @help = false
       @libs = [] of String
       @timings = false
       @dry = false
-      @format = FORMAT_TEXT
+      @format = nil.as(String?)
       @unsupported = [] of String
       @parser = build_parser
     end
@@ -72,14 +84,16 @@ module Bake
       return help if @help
 
       arrange
+      @mode = MODE_ALIASES[@mode]? || @mode
       check_choice("--mode", "mode", @mode, [MODE_DEV, MODE_PROD])
-      check_choice("--color", "setting", @color, [COLOR_AUTO, COLOR_ALWAYS, COLOR_NEVER])
+      apply_agent
+      check_choice("--color", "setting", color, [COLOR_AUTO, COLOR_ALWAYS, COLOR_NEVER])
       @format = FORMAT_YAML if @format == FORMAT_YML
-      check_choice("--format", "format", @format, [FORMAT_TEXT, FORMAT_JSON, FORMAT_YAML])
+      check_choice("--format", "format", format, [FORMAT_TEXT, FORMAT_JSON, FORMAT_YAML])
       @unsupported << ENV_GUEST if ENV[ENV_GUEST]?.presence
       raise UnsupportedError.new(@unsupported.first) unless @unsupported.empty?
 
-      @document = Output::Document.new(@dry) unless @format == FORMAT_TEXT
+      @document = Output::Document.new(@dry) unless format == FORMAT_TEXT
 
       bake(project)
     rescue error : UsageError
@@ -111,31 +125,71 @@ module Bake
     private def build_parser : OptionParser
       OptionParser.new do |options|
         options.banner = "Usage: bake [<entry>] [run] [options]\n" +
-                         "       bake [<entry>] inspect <target> [<name>] [--id] [--why] [--why-not] [options]\n" +
+                         "       bake [<entry>] inspect <target> [<name>] [options]\n" +
                          "       bake [<entry>] check [options]\n" +
-                         "The entry is a sheet, or a folder with #{Project::ENTRY}; the current folder by default.\n\n" +
+                         "The entry is a sheet, or a folder with #{Project::ENTRY}; the current folder\n" +
+                         "by default.\n\n" +
                          "Every command:"
-        options.on("--lib DIR", "Search DIR for imports and src paths not starting with ./, ../ or /; repeats, before #{ENV_LIBS}") { |dir| @libs << dir }
-        options.on("--mode MODE", "dev (default) reports warnings, prod fails on them") { |mode| @mode = mode }
-        options.on("--format FORMAT", "Print text (default), or one json or yaml (yml) document with files, dry, diagnostics and answers") { |format| @format = format }
-        options.on("--color WHEN", "Style output: auto (default, on a terminal), always or never") { |color| @color = color }
-        options.on("--timings", "Print each stage's time on stderr: parse, prepare, run, write") { @timings = true }
-        options.on("--functions COMMAND", "Start COMMAND as the plugin serving functions (not supported yet)") { @unsupported << "--functions" }
-        options.on("--guest", "Take functions from the parent process, as #{ENV_GUEST}=1 does (not supported yet)") { @unsupported << "--guest" }
-        options.on("--timeout MS", "The plugin's limit per answer, 500 by default (not supported yet)") { @unsupported << "--timeout" }
-        options.on("-h", "--help", "Show this help") { @help = true }
+        options.on("--lib DIR", described("Search DIR for imports and src paths not starting with ./, ../ or /; repeats, before #{ENV_LIBS}")) { |dir| @libs << dir }
+        options.on("--mode development|production", described("Production fails on warnings; dev and prod for short (default: development)")) { |mode| @mode = mode }
+        options.on("--format text|json|yaml", described("Text, or one document with files, dry, diagnostics and answers; yml for yaml (default: text)")) { |format| @format = format }
+        options.on("--color auto|always|never", described("Style output; auto styles a terminal (default: auto)")) { |color| @color = color }
+        options.on("--agent", described("Run for an agent: --format yaml --color never, unless given; see Environment")) { @agent = true }
+        options.on("--timings", described("Print each stage's time on stderr: parse, prepare, run, write")) { @timings = true }
+        options.on("--functions COMMAND", described("Start COMMAND as the plugin serving functions (not supported yet)")) { @unsupported << "--functions" }
+        options.on("--guest", described("Take functions from the parent process, as #{ENV_GUEST}=1 does (not supported yet)")) { @unsupported << "--guest" }
+        options.on("--timeout MS", described("The plugin's limit per answer, 500 by default (not supported yet)")) { @unsupported << "--timeout" }
+        options.on("-h", "--help", described("Show this help")) { @help = true }
         options.separator("\n#{COMMAND_RUN}:")
-        options.on(OPTION_DRY, "Run in full but write nothing; say what would be written") { scoped(OPTION_DRY) { @dry = true } }
+        options.on(OPTION_DRY, described("Run in full but write nothing; say what would be written")) { scoped(OPTION_DRY) { @dry = true } }
         options.separator("\n#{COMMAND_INSPECT}:")
-        options.on(OPTION_WHY, "Each value's history on the members <target> names, or only <name>'s") { scoped(OPTION_WHY) { @why = true } }
-        options.on(OPTION_WHY_NOT, "Why those members didn't get <name>, or every rule that misses them") { scoped(OPTION_WHY_NOT) { @why_not = true } }
-        options.on(OPTION_ID, "Read <target> as a full id, as headings print it, not a selector") { scoped(OPTION_ID) { @id = true } }
+        options.on(OPTION_WHY, described("Each value's history on the members <target> names, or only <name>'s")) { scoped(OPTION_WHY) { @why = true } }
+        options.on(OPTION_WHY_NOT, described("Why those members didn't get <name>, or every rule that misses them")) { scoped(OPTION_WHY_NOT) { @why_not = true } }
+        options.on(OPTION_ID, described("Read <target> as a full id, as headings print it, not a selector")) { scoped(OPTION_ID) { @id = true } }
         options.separator("\n#{COMMAND_CHECK}:")
-        options.on(OPTION_SKIP_FUNCTIONS, "Leave function names unchecked (not supported yet)") { scoped(OPTION_SKIP_FUNCTIONS) { @unsupported << OPTION_SKIP_FUNCTIONS } }
+        options.on(OPTION_SKIP_FUNCTIONS, described("Leave function names unchecked (not supported yet)")) { scoped(OPTION_SKIP_FUNCTIONS) { @unsupported << OPTION_SKIP_FUNCTIONS } }
+        options.separator(environment)
         options.invalid_option { |option| raise UnknownOptionError.new(option) }
         options.missing_option { |option| raise MissingValueError.new(option) }
         options.unknown_args { |before_dash, after_dash| @positionals.concat(before_dash + after_dash) }
       end
+    end
+
+    # A help description broken into lines that fit the help's width;
+    # OptionParser puts the later ones under the description column.
+    private def described(text : String) : String
+      lines = [""]
+      text.split(' ').each do |word|
+        lines << "" if !lines.last.empty? && lines.last.size + 1 + word.size > HELP_WIDTH - HELP_COLUMN
+        lines[-1] = lines.last.empty? ? word : "#{lines.last} #{word}"
+      end
+
+      lines.join('\n')
+    end
+
+    # The variables bake reads, after the options, as a man page's
+    # ENVIRONMENT section.
+    private def environment : String
+      variables = {
+        ENV_LIBS              => "Search paths after --lib, split like PATH",
+        ENV_LINK_FORMAT       => "How locations link, with {host}, {path}, {line} and {column}",
+        ENV_AGENT             => "1 turns --agent on, 0 keeps it off",
+        ENV_ANY_AGENT         => "Set by an agent, with its name: turns --agent on",
+        ENV_AGENTS.join(", ") => "Set by those agents: turn --agent on",
+        ENV_GUEST             => "1 is --guest (not supported yet)",
+        ENV_NO_COLOR          => "Any value: no colours, as --color never",
+      }
+
+      "\nEnvironment:\n" + variables.join('\n') { |name, text| variable(name, text) }
+    end
+
+    # Laid out as OptionParser lays out an option.
+    private def variable(name : String, text : String) : String
+      head = "    #{name}"
+      text = described(text).gsub('\n', "\n" + " " * HELP_COLUMN)
+      return "#{head}\n#{" " * HELP_COLUMN}#{text}" if head.size >= HELP_COLUMN - 1
+
+      head.ljust(HELP_COLUMN) + text
     end
 
     # An option only one command takes, recorded so another command can
@@ -176,6 +230,33 @@ module Bake
       raise EntryCountError.new(rest.size + 1)
     end
 
+    # `--agent`'s preset fills in what the command line didn't say: YAML,
+    # the cheapest to read, and no colour codes.
+    private def apply_agent : Nil
+      return unless @agent || agent?
+
+      @format ||= FORMAT_YAML
+      @color ||= COLOR_NEVER
+    end
+
+    # Under an agent: BAKE_AGENT=1, the `AGENT` variable an agent sets with its
+    # name (the agents.md proposal), or an agent's own variable. BAKE_AGENT=0
+    # says no.
+    private def agent? : Bool
+      setting = ENV[ENV_AGENT]?.presence
+      return setting != AGENT_OFF if setting
+
+      ([ENV_ANY_AGENT] + ENV_AGENTS).any? { |name| ENV[name]?.presence }
+    end
+
+    private def format : String
+      @format || FORMAT_TEXT
+    end
+
+    private def color : String
+      @color || COLOR_AUTO
+    end
+
     private def check_choice(option : String, noun : String, value : String, choices : Array(String)) : Nil
       return if choices.includes?(value)
 
@@ -185,10 +266,10 @@ module Bake
     # Styled when the stream is a terminal that isn't dumb and NO_COLOR is
     # unset, or when --color says so.
     private def paint(io : IO) : Output::Paint
-      enabled = case @color
+      enabled = case color
                 when COLOR_ALWAYS then true
                 when COLOR_NEVER  then false
-                else                   io.tty? && ENV["TERM"]? != "dumb" && !ENV.has_key?("NO_COLOR")
+                else                   io.tty? && ENV["TERM"]? != "dumb" && !ENV.has_key?(ENV_NO_COLOR)
                 end
 
       Output::Paint.new(enabled, Path[@cwd], ENV[ENV_LINK_FORMAT]? || Output::Paint::DEFAULT_LINK)
@@ -323,7 +404,7 @@ module Bake
 
     private def print(document : Output::Document) : Nil
       json = document.to_json
-      @output.puts @format == FORMAT_YAML ? Output::Yaml.render(JSON.parse(json)) : json
+      @output.puts format == FORMAT_YAML ? Output::Yaml.render(JSON.parse(json)) : json
     end
 
     private def finish(document : Output::Document, code : Int32) : Int32

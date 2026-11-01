@@ -457,7 +457,7 @@ the default isn't wanted.
 | Cardinality | No component at the path                                                     | Example               |
 | ----------- | ---------------------------------------------------------------------------- | --------------------- |
 | optional    | slot renders empty                                                           | —                     |
-| required    | a missing-component placeholder; warning in dev builds, error in prod builds | `data-panel::content` |
+| required    | a missing-component placeholder; warning in development builds, error in production builds | `data-panel::content` |
 | list        | slot renders empty                                                           | `page-title::actions` |
 
 **Slot types.** Every UI building block is a component, schemas included. A
@@ -963,8 +963,9 @@ its reason. Bake goes on past a mistake, so one build reports them all. After a
 syntax error it skips to the next `;` or block and reads on, and other sheets
 are read too; only an unclosed string or comment ends its sheet. With any syntax
 error, bake stops before checking what the sheets mean. Warnings use the same
-format: a dev build (`--mode dev`, the default) reports them and goes on, and a
-prod build (`--mode prod`) fails on them, as on errors.
+format: a development build (`--mode development`, the default) reports them and
+goes on, and a production build (`--mode production`) fails on them, as on
+errors.
 
 - An unknown annotation, role, component, slot, kind, tier, level, function,
   setting, export or target name.
@@ -999,8 +1000,8 @@ prod build (`--mode prod`) fails on them, as on errors.
 - `add` on a component with no unnamed slot that fits (`button { add: dialog;
   }`: button's only unnamed slot takes actions). An element-less compound skips
   such components instead.
-- A required slot with no component at its path: a warning; dev builds render a
-  missing-component placeholder.
+- A required slot with no component at its path: a warning; development builds
+  render a missing-component placeholder.
 - A non-nullable prop that no rule sets on a placed component.
 - Nested brackets (`[method[type#order]]`).
 - `$path()` outside `components`.

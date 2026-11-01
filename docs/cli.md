@@ -26,7 +26,7 @@ bake [<entry>] check [--skip-functions] [options]
 - **`inspect`** explains a run and writes nothing ([inspect](#inspect)).
 - **`check`** parses and checks the sheets, metamodel included, without loading
   the model or running the rules: fast enough to run on every change. Like a
-  run, it reports warnings, fails on them with `--mode prod`, and writes
+  run, it reports warnings, fails on them with `--mode production`, and writes
   nothing; stderr ends with `checked 6 sheets in 1.3 ms`.
 
 **The entry** comes first, before the command. It's a sheet, or a folder
@@ -41,29 +41,36 @@ like `PATH`).
 
 ## Options
 
-| Option                        | For       | What it does                                          |
-| ----------------------------- | --------- | ----------------------------------------------------- |
-| `--mode dev\|prod`            | all       | dev (default) reports warnings; prod fails on them    |
-| `--format text\|json\|yaml`   | all       | text (default), or one [JSON](#json) or YAML document |
-| `--color auto\|always\|never` | all       | colours; auto colours a terminal                      |
-| `--lib <dir>`                 | all       | adds a search path; repeats                           |
-| `--timings`                   | all       | prints each stage's time on stderr                    |
-| `-h`, `--help`                | all       | prints the usage                                      |
-| `--dry`                       | `run`     | writes nothing, saying what it would write            |
-| `--why`, `--why-not`          | `inspect` | the questions to answer                               |
-| `--id`                        | `inspect` | reads the target as a full id, not a selector         |
-| `--skip-functions`            | `check`   | leaves function names unchecked; not built yet        |
+| Option                           | For       | What it does                                                                                 |
+| -------------------------------- | --------- | -------------------------------------------------------------------------------------------- |
+| `--mode development\|production` | all       | development (default) reports warnings; production fails on them; `dev` and `prod` for short |
+| `--format text\|json\|yaml`      | all       | text (default), or one [JSON](#json) or YAML document                                        |
+| `--color auto\|always\|never`    | all       | colours; auto colours a terminal                                                             |
+| `--lib <dir>`                    | all       | adds a search path; repeats                                                                  |
+| `--timings`                      | all       | prints each stage's time on stderr                                                           |
+| `--agent`                        | all       | `--format yaml --color never`, unless given otherwise ([agents](#agents))                    |
+| `-h`, `--help`                   | all       | prints the usage                                                                             |
+| `--dry`                          | `run`     | writes nothing, saying what it would write                                                   |
+| `--why`, `--why-not`             | `inspect` | the questions to answer                                                                      |
+| `--id`                           | `inspect` | reads the target as a full id, not a selector                                                |
+| `--skip-functions`               | `check`   | leaves function names unchecked; not built yet                                               |
 
 An option meant for one command is unknown to the others.
 
-Not built yet; all but `--agent` are accepted and say so:
+### Agents
+
+`--agent` turns on by itself under an agent: with `BAKE_AGENT=1`, with `AGENT`
+set (the variable an agent sets with its name, as the agents.md proposal has
+it), or with an agent's own variable: `CLAUDECODE`, `CURSOR_AGENT`,
+`GEMINI_CLI`, `CODEX_SANDBOX` or `CLINE_ACTIVE`. `BAKE_AGENT=0` turns it off.
+
+Not built yet; each is accepted and says so:
 
 | Option                    | What it will do                                                 |
 | ------------------------- | --------------------------------------------------------------- |
 | `--functions "<command>"` | starts a plugin for functions ([host mode][functions])          |
 | `--guest`, `BAKE_GUEST=1` | takes functions from a parent process ([guest mode][functions]) |
 | `--timeout <ms>`          | the plugin's time limit per answer; 500 by default              |
-| `--agent`, `BAKE_AGENT=1` | presets for running under an agent, such as `--format json`     |
 
 [functions]: specs.md#functions
 
@@ -87,7 +94,7 @@ baked 3 sheets into 1 file in 1.1 ms
 - Some add a next step, as git does:
   `hint: bake inspect 'Order' ui-route.path --id --why-not`, or
   `hint: add a search path with --lib or BAKE_LIB`.
-- Warnings come first. With `--mode prod` they're errors, and nothing is
+- Warnings come first. With `--mode production` they're errors, and nothing is
   written.
 - A run with nothing to export says `nothing exported (export adds model,
   pages, locale)`.

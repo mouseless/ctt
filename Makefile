@@ -51,13 +51,13 @@ ifeq ($(SHOW)$(ARGS),)
 		color=always; [[ $$styled == [nN]* ]] && color=never; \
 		printf '\n== make run SHOW=%s COLOR=%s\n' $$show $$color; \
 		case $$show in $(foreach show,$(SHOWS),$(show)$(close) args=($(SHOW_$(show)));;) esac; \
-		cd $(SAMPLE) && ../$(BAKE) "$${args[@]}" --color $$color; \
+		cd $(SAMPLE) && BAKE_AGENT=0 ../$(BAKE) "$${args[@]}" --color $$color; \
 	else \
 		$(MAKE) --no-print-directory run SHOW=bake; \
 	fi
 else
 	$(if $(filter $(or $(SHOW),bake),$(SHOWS)),,$(error SHOW must be one of: $(SHOWS)))
-	@(cd $(SAMPLE) && ../$(BAKE) $(SHOW_$(or $(SHOW),bake)) --color $(COLOR) $(ARGS))
+	@(cd $(SAMPLE) && BAKE_AGENT=0 ../$(BAKE) $(SHOW_$(or $(SHOW),bake)) --color $(COLOR) $(ARGS))
 endif
 
 $(BAKE): $(SOURCES)

@@ -7,6 +7,10 @@ require "../src/bake"
 
 CLI_FIXTURES = Path[__DIR__].parent.parent / "specs"
 
+# Specs run the same inside an agent as outside: none of the variables that
+# switch on --agent are set unless a spec sets them.
+(Bake::CLI::ENV_AGENTS + [Bake::CLI::ENV_AGENT, Bake::CLI::ENV_ANY_AGENT]).each { |name| ENV.delete(name) }
+
 record CliResult, code : Int32, output : String, errors : String
 
 def cli(args : Array(String), cwd : Path) : CliResult
