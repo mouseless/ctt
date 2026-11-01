@@ -19,12 +19,8 @@ check against baked.
 
 **Quick wins first**, from the 2026-10-30 probe:
 
-- [ ] one "not supported yet" for every unbuilt construct (`$` expressions,
-  `@` emits, slot selectors, `define component` …), as `:is()` already says
-  (probe gap 2; `@action?;` seen in the 2026-10-30-2 rerun)
-- [ ] a "Not built yet" section in [docs/specs.md](docs/specs.md) listing
-  them, kept current (probe gap 1)
-- [ ] discuss probe gap 11: a warning when rules depend on another target's
+- [ ] discuss the 2026-10-30 probe gap on import order deciding between
+  targets at `main base`: a warning when rules depend on another target's
   results at the same order, or only a line in the docs
 - [ ] merge the probe gaps that repeat across runs into single entries, each
   with how many runs hit it
@@ -92,44 +88,37 @@ check against baked.
   3. `l"…"` as one token (longest match); `compound` can be empty in the
      production
 - [ ] Gaps from `evals/grammar-probe`, 2026-10-29:
-  1. unimplemented syntax fails three ways (unexpected character, a parse
-     error, "unknown pseudo-class ':is'"); all should say "not supported yet"
-  2. "unknown annotation 'entityy'" has no "did you mean" hint
-  3. a `#name` that matches no member is silent; warn
-  4. `--why-not` lists only adding rules, so a later removal never shows; point
+  1. "unknown annotation 'entityy'" has no "did you mean" hint
+  2. a `#name` that matches no member is silent; warn
+  3. `--why-not` lists only adding rules, so a later removal never shows; point
      to `--why` there
-  5. plain `--why-not` can't tell which path of a list a line is about
-  6. the EBNF header's `add:button { ... }` example contradicts `block-decl`
-  7. which components and slots are built in (`page-title`, `button`, page's
+  4. plain `--why-not` can't tell which path of a list a line is about
+  5. the EBNF header's `add:button { ... }` example contradicts `block-decl`
+  6. which components and slots are built in (`page-title`, `button`, page's
      `::title`) is unsaid
-  8. what `!global max` and `!global absolutemax` resolve to
-  9. "query page" can't be expressed without a `plural()` (work order 3)
+  7. what `!global max` and `!global absolutemax` resolve to
+  8. "query page" can't be expressed without a `plural()` (work order 3)
 - [ ] Gaps from `evals/grammar-probe`, 2026-10-30:
-  1. the docs don't mark what isn't built yet (`:is()`, `$` expressions,
-     `define component`, `slots`, `components`, slot selectors); only bake's
-     errors tell
-  2. those errors still differ: `:is()` says "not supported yet", but `$` is
-     "unexpected character" and `page.query ::title` "expected '{', found '::'"
-  3. whether `#delete` alone matches any kind is unsaid
-  4. that a `remove` in a later sheet undoes an `add` at the same order is only
+  1. whether `#delete` alone matches any kind is unsaid
+  2. that a `remove` in a later sheet undoes an `add` at the same order is only
      implied
-  5. that filters see annotations added earlier in the same phase is only
+  3. that filters see annotations added earlier in the same phase is only
      implied
-  6. exported members get `"annotations": []`; no example shows it
-  7. what `.title` without parentheses reads on a plain string is unsaid
-  8. that `[method#update]` reaches an owner by its kind's name isn't stated as
+  4. exported members get `"annotations": []`; no example shows it
+  5. what `.title` without parentheses reads on a plain string is unsaid
+  6. that `[method#update]` reaches an owner by its kind's name isn't stated as
      a rule
-  9. what a bare name means as a component prop value is unsaid (annotation
+  7. what a bare name means as a component prop value is unsaid (annotation
      properties reject it)
-  10. which members get a page, and what makes a query page without a
+  8. which members get a page, and what makes a query page without a
       `plural()`, is unsaid
-  11. with everything at `main base`, import order decides between targets;
+  9. with everything at `main base`, import order decides between targets;
       the docs never warn about it
-  12. a misspelled `#name` is silent (known: warn on a `#name` that matches no
+  10. a misspelled `#name` is silent (known: warn on a `#name` that matches no
       member)
 - [ ] Every rule is expected to hit (decided 2026-10-30), replacing the
-  planned warning for a `#name` that matches no member (probe gaps 2026-10-29
-  4 and 2026-10-30 12):
+  planned warning for a `#name` that matches no member (the probe gap both
+  runs found: a misspelled `#name` is silent):
   1. a rule, the selector list with its `{ ... }`, must hit at least one
      member, else a build error in both modes, at the rule: `':type#x' hits no
      member`, with `hint: bake inspect rules/base.bake:8:3 --why-not`
@@ -155,7 +144,6 @@ check against baked.
   targets that matches the selector reads as "every rule hits"; say the kind
   is no target instead
 - [ ] `:is()` in full (the probe's agent used it with orders)
-- [ ] `!default`, with the first edits: parsed, says "not supported yet"
 - [ ] Parser: grows fixture by fixture per [docs/bake.ebnf](docs/bake.ebnf);
   unsupported syntax says "not supported yet"
 - [ ] Trace: per rule and node, hit or the first failing part; per declaration,

@@ -21,6 +21,10 @@ Docs, each owning one kind of fact, in precedence order:
 Settle a spec ambiguity in its owning doc with the code change; don't patch
 around it.
 
+`docs/specs.md` lists what isn't built yet, and that list changes with the
+code: building a construct takes it off; anything unbuilt says "not supported
+yet" when a sheet uses it.
+
 **Cold start:** [PLAN.md](../PLAN.md), then
 [docs/architecture.md](../docs/architecture.md). The repo is
 `github.com/cihandeniz/bake`, private; no PRs yet.

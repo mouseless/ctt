@@ -19,6 +19,10 @@ module Bake::Parsing
     Star
     Ampersand
     Question
+    Dollar
+    At
+    Plus
+    Tilde
     Equal
     PrefixEqual
     SuffixEqual

@@ -8,6 +8,8 @@ module Bake::Parsing
     end
 
     def parse : Syntax::Declaration
+      raise NestedRuleError.new(cursor.current.position) if nested_rule?
+
       property = cursor.expect_name
       path = [property.text]
       while cursor.accept?(TokenKind::Dot)
@@ -16,6 +18,7 @@ module Bake::Parsing
 
       cursor.expect_assignment
       value = parse_value
+      unbuilt_after_value
       order, default = @parsers.orders.parse
       raise Diagnostics::NotSupportedError.new(property.position, "!default") if default
 
@@ -30,8 +33,38 @@ module Bake::Parsing
       Syntax::Declaration.new(path.join('.'), value, property.position, order, block)
     end
 
+    # A declaration starts with its property's name; a selector there, or a
+    # name opening a block, starts a nested rule.
+    private def nested_rule? : Bool
+      !cursor.current.kind.name? || cursor.peek.kind.left_brace?
+    end
+
+    # Values bake doesn't build yet: `$` expressions, function calls, `l"…"`
+    # and JSON.
+    private def unbuilt_value(token : Token) : Nil
+      raise Diagnostics::NotSupportedError.new(token.position, "$") if token.kind.dollar?
+      raise Diagnostics::NotSupportedError.new(token.position, "[…]") if token.kind.left_bracket?
+      raise Diagnostics::NotSupportedError.new(token.position, "{…}") if token.kind.left_brace? || (token.kind.json? && token.text.starts_with?('{'))
+      raise Diagnostics::NotSupportedError.new(token.position, "[…]") if token.kind.json?
+      return unless token.kind.name?
+      raise Diagnostics::NotSupportedError.new(token.position, "#{token.text}()") if attached_to?(cursor.peek, TokenKind::LeftParen)
+      raise Diagnostics::NotSupportedError.new(token.position, "l\"…\"") if token.text == "l" && attached_to?(cursor.peek, TokenKind::Text)
+    end
+
+    # After a value: `+` concatenation and `.title()` conversions.
+    private def unbuilt_after_value : Nil
+      current = cursor.current
+      raise Diagnostics::NotSupportedError.new(current.position, "+") if current.kind.plus?
+      raise Diagnostics::NotSupportedError.new(current.position, ".#{cursor.peek.text}()") if current.kind.dot? && !current.spaced
+    end
+
+    private def attached_to?(token : Token, kind : TokenKind) : Bool
+      token.kind == kind && !token.spaced
+    end
+
     private def parse_value : Syntax::Value
       token = cursor.current
+      unbuilt_value(token)
       kind = case token.kind
              when .text?   then Syntax::ValueKind::Text
              when .number? then Syntax::ValueKind::Number

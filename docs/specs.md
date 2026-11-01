@@ -33,6 +33,28 @@ a metamodel (a JSON Schema) describes its shape.
   `data-table` is `DataTable`.
 - A comment right before a rule becomes that rule's reason in diagnostics.
 
+## Not built yet
+
+This document specifies the whole language; bake builds part of it so far.
+Everything below says "not supported yet" when a sheet uses it, and this list is
+kept current.
+
+| Area         | Not built yet                                                                                              |
+| ------------ | ---------------------------------------------------------------------------------------------------------- |
+| Targets      | `relations`, `slots`, `components`, with `define relation` and `define component`                          |
+| Selectors    | `>`, `::slot` and positions, `:is()`, `:not()`, `:has()`, `:relation()`, functions as filters, `#(…)`      |
+| Nesting      | a rule inside a rule, `&`                                                                                  |
+| Values       | `$` expressions (with `@`, `~` and `:is()`), function calls, `l()` and `l"…"`, `+`, text conversions, JSON |
+| Declarations | `!default`                                                                                                 |
+| Exports      | `pages`, `locale`                                                                                          |
+| Functions    | all of [Functions](#functions): plugins, host and guest mode                                               |
+
+Built: imports, `config`, `define annotation`, `define layer`, `define model`
+and `define metamodel`, the `annotations` target (adding, removing and editing
+annotations and their properties), selectors made of elements, kinds,
+`.annotation`, `:annotation(…)`, `#name`, field filters and references, spaces
+between compounds and comma lists, orders, and the `model` export.
+
 ## Sheet structure
 
 A run starts from one entry sheet, `main.bake` in the current folder unless the

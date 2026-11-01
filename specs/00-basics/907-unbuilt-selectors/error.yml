@@ -1,0 +1,5 @@
+expected:
+- { line: 8, column: 8, message: "'#(…)' is not supported yet" }
+- { line: 10, column: 5, message: a rule inside a rule is not supported yet }
+- { line: 13, column: 5, message: a rule inside a rule is not supported yet }
+- { line: 16, column: 5, message: a rule inside a rule is not supported yet }

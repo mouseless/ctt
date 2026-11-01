@@ -12,6 +12,7 @@ module Bake::Parsing
   sheet_error MissingOrderError, message: "expected an order after '!'"
   sheet_error NameAfterMarkerError, marker : String, message: "expected a name right after '#{marker}'"
   sheet_error NestedBracketsError, message: "brackets don't nest; filter one level at a time"
+  sheet_error NestedRuleError, message: "a rule inside a rule is not supported yet"
   sheet_error PastBoundsError, word : String, message: "'#{word}' is past the slot's bounds"
   sheet_error PlacementValueError, name : String, message: "expected '#{name}: ...'"
   sheet_error PositionLastError, message: "a position ends an order"

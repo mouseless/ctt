@@ -40,6 +40,8 @@ module Bake::Parsing
     private def parse_filter : Filters::Filter
       marker = cursor.advance
       return parse_field(marker) if marker.kind.left_bracket?
+      raise Diagnostics::NotSupportedError.new(marker.position, "::#{cursor.current.text}") if marker.kind.double_colon?
+      raise Diagnostics::NotSupportedError.new(marker.position, "#(…)") if marker.kind.hash? && attached?(TokenKind::LeftParen)
 
       name = expect_attached_name(marker)
       return parse_pseudo(marker, name) if marker.kind.colon? && attached?(TokenKind::LeftParen)
@@ -139,7 +141,7 @@ module Bake::Parsing
     private def filter_start? : Bool
       kind = cursor.current.kind
 
-      kind.colon? || kind.hash? || kind.dot? || kind.left_bracket?
+      kind.colon? || kind.hash? || kind.dot? || kind.left_bracket? || kind.double_colon?
     end
 
     private def cursor : TokenCursor

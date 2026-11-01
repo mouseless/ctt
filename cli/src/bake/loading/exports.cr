@@ -12,6 +12,7 @@ module Bake::Loading
       settings.each do |setting|
         checking do
           raise UnknownExportError.new(setting.position, setting.name) unless Baking::Result::EXPORTS.includes?(setting.name)
+          raise Diagnostics::NotSupportedError.new(setting.position, setting.name) unless setting.name == Baking::Result::MODEL
 
           @paths[setting.name] = folder / setting.values.first.text
         end

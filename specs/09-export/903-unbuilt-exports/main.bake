@@ -1,0 +1,7 @@
+define metamodel { src: "../../model.schema.json"; }
+
+export {
+  model: "obj/model.baked.json";
+  pages: "pages/{name;}.page.json";
+  locale: "obj/locale.json";
+}

@@ -118,8 +118,6 @@ module Bake
       end
 
       fail(failure.errors.join('\n', &.diagnostic.render(paint(@errors))))
-    rescue error : NotImplementedError
-      fail("not implemented yet: #{error.message.try(&.lchop("Not Implemented: "))}")
     end
 
     private def build_parser : OptionParser
@@ -416,7 +414,7 @@ module Bake
     # Each export to its file, said on stdout, or in the JSON document.
     private def write(result : Baking::Result, paths : Hash(String, Path)) : Nil
       paths.each do |name, target|
-        content = result.export(name) || raise NotImplementedError.new("export #{name}")
+        content = result.export(name).not_nil!
         path = target.to_s
         write_file(path, content.to_pretty_json + "\n") unless @dry
         if document = @document
