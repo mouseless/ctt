@@ -1,0 +1,12 @@
+define metamodel { src: "../../model.schema.json"; }
+define model { "types": [{ "name": "Customer" }] }
+
+define annotation {
+  entity { target: type; }
+  cached { target: type; }
+}
+
+annotations {
+  :type.entity { add: cached; }
+  :type { add: entity; }
+}

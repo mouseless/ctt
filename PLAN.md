@@ -19,9 +19,6 @@ check against baked.
 
 **Quick wins first**, from the 2026-10-30 probe:
 
-- [ ] discuss the 2026-10-30 probe gap on import order deciding between
-  targets at `main base`: a warning when rules depend on another target's
-  results at the same order, or only a line in the docs
 - [ ] merge the probe gaps that repeat across runs into single entries, each
   with how many runs hit it
 - [ ] reshape the probe in `evals/grammar-probe/README.md` so its table moves
@@ -112,9 +109,7 @@ check against baked.
      properties reject it)
   8. which members get a page, and what makes a query page without a
       `plural()`, is unsaid
-  9. with everything at `main base`, import order decides between targets;
-      the docs never warn about it
-  10. a misspelled `#name` is silent (known: warn on a `#name` that matches no
+  9. a misspelled `#name` is silent (known: warn on a `#name` that matches no
       member)
 - [ ] Every rule is expected to hit (decided 2026-10-30), replacing the
   planned warning for a `#name` that matches no member (the probe gap both

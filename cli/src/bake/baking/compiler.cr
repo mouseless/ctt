@@ -23,6 +23,7 @@ module Bake::Baking
 
     @types : Hash(String, Domain::AnnotationType)
     @kinds : Set(String)
+    @reads = {} of Position => Hash(Int32, Filters::AnnotationFilter)
 
     def initialize(@bundle : Loading::Bundle, @metamodel : Domain::Metamodel?, @layers : Layers, @defaults : Hash(String, Syntax::OrderSpec))
       @kinds = (@metamodel.try(&.keywords) || [] of String).to_set
@@ -40,7 +41,40 @@ module Bake::Baking
         {type.pascal, type.properties.compact_map { |name, property| name unless property.nullable }}
       end
 
-      Program.new(steps, rules, @layers.warnings, required)
+      Program.new(steps, rules, @layers.warnings + order_warnings(steps), required)
+    end
+
+    # A rule reading an annotation that a rule in the same order slot adds
+    # later never sees it: only where the two are written decides, so warn
+    # at the filter. Different orders, or the adder first, are as meant.
+    private def order_warnings(steps : Array(Step)) : Array(Diagnostics::Diagnostic)
+      adds = steps.select(&.action.add?).group_by(&.key)
+      warned = Set({Position, Int32}).new
+      steps.compact_map do |step|
+        later = adds[step.key]?.try(&.find { |add| add.sequence > step.sequence && add.rule != step.rule && reads(step.rule)[add.name_id]? })
+        next unless later && warned.add?({step.rule.position, later.name_id})
+
+        filter = reads(step.rule)[later.name_id]
+        Diagnostics::Diagnostic.at(filter.position, Diagnostics::Diagnostic::WARNING,
+          "reads .#{filter.name}, which #{later.rule.position} adds later at the same order; give one of them an order")
+      end
+    end
+
+    # The annotations a rule's selectors read, by id: `.entity` and
+    # `:annotation(entity …)`, in any compound and inside references.
+    private def reads(rule : Syntax::Rule) : Hash(Int32, Filters::AnnotationFilter)
+      @reads[rule.position] ||= begin
+        found = {} of Int32 => Filters::AnnotationFilter
+        rule.selectors.each { |selector| selector.compounds.each { |compound| collect_reads(compound.filters, found) } }
+        found
+      end
+    end
+
+    private def collect_reads(filters : Array(Filters::Filter), found : Hash(Int32, Filters::AnnotationFilter)) : Nil
+      filters.each do |filter|
+        found[filter.id] ||= filter if filter.is_a?(Filters::AnnotationFilter)
+        collect_reads(filter.filters.map(&.as(Filters::Filter)), found) if filter.is_a?(Filters::ReferenceFilter)
+      end
     end
 
     private def annotation_type(definition : Syntax::AnnotationDefinition) : Domain::AnnotationType

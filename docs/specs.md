@@ -96,10 +96,9 @@ member. Without an element, a selector selects the member itself in domain
 targets, and `*` (any component rendering the member) in UI targets.
 
 **Runs.** A run applies whatever targets its sheets hold, and writes what they
-export ([Export](#export)); it knows nothing of domain or UI. The usual setup is
-two runs, chained by the user: one with `annotations` and `relations` that
-exports the model, then one that reads that model with `slots` and `components`
-and exports pages.
+export ([Export](#export)); it knows nothing of domain or UI. One run holds
+every target: UI rules see what domain rules did when they sort later, in a
+later tier ([Order](#order)).
 
 **Block bodies.** Every `define`, `config` and `export` block has the same body:
 settings (`name: value;`) and nested entries (`name { ... }`). The block's kind
@@ -900,6 +899,12 @@ config {
 
 Filters never see component values.
 
+A rule that reads an annotation another rule adds in the same order slot,
+written after it, never sees it: only where the two are written would decide.
+Bake warns at the filter, `reads .entity, which rules/domain.bake:9:3 adds later
+at the same order`; give one of them an order. Different orders, or the adder
+written first, work as meant.
+
 **Layers.** Declarations apply by tier, then phase (build before configure),
 then level, then position; each tier builds and configures before the next tier
 starts. Tiers and levels are layers, defined like CSS's, as a matrix. One tier,
@@ -1007,6 +1012,8 @@ errors.
   `default`.
 - A layer placed `before:` or `after:` a name no axis has: a warning, and the
   entry goes last.
+- A rule reading an annotation that a rule in the same order slot adds later: a
+  warning.
 - A role whose `opposite` doesn't name it back.
 - An annotation property it doesn't declare, a value of the wrong type, or
   `null` on a non-nullable property.
