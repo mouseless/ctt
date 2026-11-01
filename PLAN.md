@@ -14,20 +14,7 @@ Prototyping; no PRs yet.
 
 Every eval run adds its agent's spec gaps to the list below.
 
-**Pick up here:** the quick wins below, then work order step 1, the coverage
-check against baked.
-
-**Quick wins first**, from the 2026-10-30 probe:
-
-- [ ] merge the probe gaps that repeat across runs into single entries, each
-  with how many runs hit it
-- [ ] reshape the probe in `evals/grammar-probe/README.md` so its table moves
-  with the tool: a task E for what's built since it was written (annotation
-  properties, `:annotation(...)`, field filters, references, `--why-not` on a
-  property), with an answer key; retire A (E covers it, D its `remove`);
-  rotate B to B2, new snippets on today's syntax (B stays the one task without
-  `bake`); keep C and D as the comparable thread. Old columns stay with `—`,
-  and a line under the table says which run retired what, and why
+**Pick up here:** work order step 1, the coverage check against baked.
 
 ## Work order
 
@@ -76,41 +63,36 @@ check against baked.
 
 ## Next
 
-- [ ] Spec gaps, settled in phase 3 in [docs/specs.md](docs/specs.md). From
-  `evals/grammar-probe`, 2026-10-28 (its order gaps are settled by the
-  redesign):
-  1. brackets nest through a pseudo (`[method:has([type#order])]`); nested
+- [ ] Probe gaps, from the `evals/grammar-probe` runs of 2026-10-28, -29 and
+  -30, most hit first; spec gaps settle in phase 3 in
+  [docs/specs.md](docs/specs.md):
+  1. a misspelled `#name` is silent (2 runs; settled by "every rule is expected
+     to hit" below)
+  2. what `.title` without parentheses reads on text (2 runs)
+  3. a query page can't be expressed without `plural()`, and which members get
+     a page is unsaid (2 runs; work order 3)
+  4. "unknown annotation 'entityy'" has no "did you mean" hint
+  5. brackets nest through a pseudo (`[method:has([type#order])]`); nested
      brackets are a build error in the spec but a parse error in the grammar
-  2. `.title` without parentheses on text
-  3. `l"…"` as one token (longest match); `compound` can be empty in the
+  6. `l"…"` as one token (longest match); `compound` can be empty in the
      production
-- [ ] Gaps from `evals/grammar-probe`, 2026-10-29:
-  1. "unknown annotation 'entityy'" has no "did you mean" hint
-  2. a `#name` that matches no member is silent; warn
-  3. `--why-not` lists only adding rules, so a later removal never shows; point
+  7. `--why-not` lists only adding rules, so a later removal never shows; point
      to `--why` there
-  4. plain `--why-not` can't tell which path of a list a line is about
-  5. the EBNF header's `add:button { ... }` example contradicts `block-decl`
-  6. which components and slots are built in (`page-title`, `button`, page's
-     `::title`) is unsaid
-  7. what `!global max` and `!global absolutemax` resolve to
-  8. "query page" can't be expressed without a `plural()` (work order 3)
-- [ ] Gaps from `evals/grammar-probe`, 2026-10-30:
-  1. whether `#delete` alone matches any kind is unsaid
-  2. that a `remove` in a later sheet undoes an `add` at the same order is only
-     implied
-  3. that filters see annotations added earlier in the same phase is only
-     implied
-  4. exported members get `"annotations": []`; no example shows it
-  5. what `.title` without parentheses reads on a plain string is unsaid
-  6. that `[method#update]` reaches an owner by its kind's name isn't stated as
-     a rule
-  7. what a bare name means as a component prop value is unsaid (annotation
-     properties reject it)
-  8. which members get a page, and what makes a query page without a
-      `plural()`, is unsaid
-  9. a misspelled `#name` is silent (known: warn on a `#name` that matches no
-      member)
+  8. plain `--why-not` can't tell which path of a list a line is about
+  9. the EBNF header's `add:button { ... }` example contradicts `block-decl`
+  10. which components and slots are built in (`page-title`, `button`, page's
+      `::title`) is unsaid
+  11. what `!global max` and `!global absolutemax` resolve to
+  12. whether `#delete` alone matches any kind is unsaid
+  13. that a `remove` in a later sheet undoes an `add` at the same order is only
+      implied
+  14. that filters see annotations added earlier in the same phase is only
+      implied
+  15. exported members get `"annotations": []`; no example shows it
+  16. that `[method#update]` reaches an owner by its kind's name isn't stated
+      as a rule
+  17. what a bare name means as a component prop value is unsaid (annotation
+      properties reject it)
 - [ ] Every rule is expected to hit (decided 2026-10-30), replacing the
   planned warning for a `#name` that matches no member (the probe gap both
   runs found: a misspelled `#name` is silent):

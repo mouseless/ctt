@@ -1,0 +1,18 @@
+define annotation {
+  entity {
+    target: type;
+    route: string;
+    rank: number?;
+  }
+  dangerous { target: method; }
+  ui-description { target: property, parameter; }
+}
+
+annotations {
+  :type#customer { add: entity { route: "customers"; } }
+  :type#order { add: entity { route: "orders"; } }
+  :type#order-line { add: entity { route: "order-lines"; } }
+  entity:type[name^=order] { rank: 1; }
+  :type:annotation(entity[rank]) :method#delete { add: dangerous; }
+  :property[name$=description], :parameter[method#approve], :parameter[method#cancel] { add: ui-description; }
+}

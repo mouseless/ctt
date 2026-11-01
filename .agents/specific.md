@@ -165,5 +165,5 @@ See [.agents/generic.md](generic.md). Here: `make test`, `make format`,
 file, and a run of the grammar probe (`evals/grammar-probe/README.md`): first
 bring its setup up to date with the syntax, then give each task to a fresh
 agent as its own turn, recording tokens, tool calls and time per task, and add
-its gaps to [PLAN.md](../PLAN.md). Skip it while the probe's reshape (in
-[PLAN.md](../PLAN.md)) is pending: a run before it measures retired tasks.
+its gaps to [PLAN.md](../PLAN.md). When bake builds something a task can't
+reach, add it to a task or rotate one, as E and B2 did.

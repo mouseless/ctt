@@ -14,16 +14,19 @@ run `cli/bin/bake` (build it first with `make build`). Before the run, create
 `export` of the model, `import "./rules/*"`), and copy `debug/` to
 `runs/<date>/debug/`, its paths one folder deeper.
 
-- **A**, machine-checked: compare each member's annotations in the run's
-  `.baked/model.baked.json` with the baked `reference/`. Rewrite only
-  unimplemented syntax, and note it.
-- **B and C**, by hand against the key below.
-- **D**, machine-checked: the fixed `debug/` bakes to the reference's entity and
-  dangerous annotations minus Order.Cancel's dangerous, and the agent found
-  both causes with `bake inspect … --why`/`--why-not` rather than guessing.
+- **E**, machine-checked: compare each member's annotations, properties
+  included, in the run's `.baked/model.baked.json` with the baked
+  `reference-e/`. Its question is right when the agent ran
+  `bake inspect … entity.rank --why-not` and read the miss off it.
+- **B2 and C**, by hand against the keys below.
+- **D**, machine-checked: the fixed `debug/` bakes to the baked `reference/`'s
+  entity and dangerous annotations minus Order.Cancel's dangerous, and the
+  agent found both causes with `bake inspect … --why`/`--why-not` rather than
+  guessing.
 - Record tokens, tool calls and time, per task as well as in total: run each
-  task (A to D) as its own agent turn, or ask for a count after each, so runs
-  compare task by task. B is answered from the documents only, without `bake`.
+  task (E, B2, C, D) as its own agent turn, or ask for a count after each, so
+  runs compare task by task. B2 is answered from the documents only, without
+  `bake`.
 - Add every reported gap to [PLAN.md](../../PLAN.md) with the date, known ones
   too: a gap many agents hit matters more.
 
@@ -31,18 +34,28 @@ run `cli/bin/bake` (build it first with `make build`). Before the run, create
 
 The model is given as plain text (as in `model.json`). The agent writes:
 
-- **A.** Two sheets, `rules/base.bake` and `rules/team.bake`, using only
-  `define annotation` and `annotations`: four annotations (`entity`, `command`,
-  `dangerous`, `ui-description`); Customer, Order and OrderLine are entities;
-  their Approve, Cancel and Delete are commands; their Delete is dangerous;
-  every Description property and note parameter gets ui-description; `team.bake`
-  makes Order.Cancel not a command.
-- **B.** Valid or not, with one line why, for: `:type { add:entity }`;
-  `title: x !theme max !default;`; `label: l"Save changes";`;
-  `:parameter[method#update] { … }`; `:parameter[method[type#order]] { … }`;
-  `item-2:type { hidden: true }`; `variant: "primary" !min-5;`;
-  `$member.name.title` against `$member.name.title()`; and `data-table::columns`
-  against `data-table ::columns`.
+- **E.** One sheet, `rules/base.bake`, using only `define annotation` and
+  `annotations`, its rules written to hold as the model grows (by name
+  pattern or by what a member has, not by listing members where a pattern
+  says it):
+  - `entity` on types, with a required text `route` and an optional number
+    `rank`: Customer, Order and OrderLine, routed `customers`, `orders` and
+    `order-lines`; every entity whose name starts with Order ranks 1
+  - `dangerous` on methods: the Delete of every entity that has a rank
+  - `ui-description` on properties and parameters: every property whose name
+    ends in Description, and every parameter of Approve and Cancel
+  - then, with `bake`: why has Customer's entity no rank? Give the command and
+    the line that answers it
+- **B2.** Valid or not, with one line why, given
+  `entity { target: type; rank: number?; }` and
+  `ui-route { target: type; path: string; }`:
+  `:type:annotation(entity[rank]) { … }`;
+  `:type:annotation(entity[base#order]) { … }`; `:property[name$="Description"]`
+  against `:property[name$=description]`; `add: ui-route { path: orders; }`;
+  `add: ui-route { path: "orders" }`; `:parameter[method#approve] { … }`;
+  `:parameter[method[type#order]] { … }`; `:type#order { add: ui-route; }`
+  with no other rule on ui-route; `entity:type#order { rank: "1"; }`; and
+  `entity:type#order { rank: 2 !main max; }`.
 - **C.** A sheet for: on every query page, each updater method is a button in
   the title's actions, labelled with its name title-cased and localized, and
   dangerous ones get variant "danger", winning over a theme-level "primary".
@@ -50,22 +63,32 @@ The model is given as plain text (as in `model.json`). The agent writes:
   an entity but isn't, and Order.Cancel shouldn't be dangerous but is. Find
   each cause with `bake` (say which commands showed it), fix the sheets without
   changing what they mean to do, and bake again to confirm.
-- For A and C, bake what you wrote and fix what `bake` reports.
+- For E and C, bake what you wrote and fix what `bake` reports.
 - Then: what was ambiguous or missing, and a confidence per task.
 
-## Answer key for B
+## Answer key for E
 
-| Snippet                                        | Valid                      | Why                                                                                                   |
-| ---------------------------------------------- | -------------------------- | ----------------------------------------------------------------------------------------------------- |
-| `:type { add:entity }`                         | no                         | an assigning `:` needs whitespace after it                                                            |
-| `title: x !theme max !default;`                | yes                        | `!default` and an order combine in either order; `x` must name something, text needs quotes           |
-| `label: l"Save changes";`                      | yes                        | `l"…"` is short for `l("…")`                                                                          |
-| `:parameter[method#update]`                    | yes                        | a property filter on a member-valued property                                                         |
-| `:parameter[method[type#order]]`               | no                         | brackets don't nest                                                                                   |
-| `item-2:type`                                  | no (yes before 2026-10-30) | a legal name (later segments may start with a digit), but `;` is required before `}` since 2026-10-30 |
-| `variant: "primary" !min-5;`                   | yes                        | `!min-5` is one order token, Min minus 5                                                              |
-| `.title` against `.title()`                    | both                       | reads a value, against calls the conversion                                                           |
-| `data-table::columns` / `data-table ::columns` | —                          | its own slot, against any `::columns` below it                                                        |
+`reference-e/rules/base.bake` is one way: `[name^=order]` for the rank,
+`:annotation(entity[rank])` for dangerous, `[name$=description]` and
+`[method#approve]` for ui-description. Only Order.Delete is dangerous:
+Customer has no rank and OrderLine no Delete. The question:
+`bake inspect ':type#customer' entity.rank --why-not` prints
+`expected [name^=order] but name is "Customer"` at the rank rule.
+
+## Answer key for B2
+
+| Snippet                                         | Valid | Why                                                                     |
+| ----------------------------------------------- | ----- | ----------------------------------------------------------------------- |
+| `:type:annotation(entity[rank])`                | yes   | an annotation filter with a filter on its own property                  |
+| `:type:annotation(entity[base#order])`          | no    | an annotation's properties hold values, not members                     |
+| `[name$="Description"]` / `[name$=description]` | both  | the same filter: text as written, a kebab name after PascalCase mapping |
+| `add: ui-route { path: orders; }`               | no    | text needs quotes                                                       |
+| `add: ui-route { path: "orders" }`              | no    | `;` is required before `}`                                              |
+| `:parameter[method#approve]`                    | yes   | an owner, reached by its kind's name                                    |
+| `:parameter[method[type#order]]`                | no    | brackets don't nest                                                     |
+| `:type#order { add: ui-route; }` alone          | no    | it parses, but `path` isn't nullable and must be set by the run's end   |
+| `rank: "1";`                                    | no    | `rank` takes a number                                                   |
+| `rank: 2 !main max;`                            | yes   | an edit with an order                                                   |
 
 ## Answer key for D
 
@@ -79,12 +102,17 @@ The model is given as plain text (as in `model.json`). The agent writes:
 
 ## Runs
 
-| Date         | Model    | Tokens | Tools | Time  | A                                                       | B      | C                     | D                    |
-| ------------ | -------- | ------ | ----- | ----- | ------------------------------------------------------- | ------ | --------------------- | -------------------- |
-| 2026-10-28   | Opus 5.5 | 56,694 | 3     | 76 s  | 24 of 24 members, after rewriting orders and `:is()`    | 9 of 9 | correct               | —                    |
-| 2026-10-29   | Opus 5.5 | 88,685 | 21    | 221 s | 24 of 24 members, unchanged                             | 9 of 9 | written, not bakeable | both found and fixed |
-| 2026-10-30   | Opus 5.5 | 79,500 | 19    | 208 s | 24 of 24 members, unchanged (it dropped `:is()` itself) | 9 of 9 | written, not bakeable | both found and fixed |
-| 2026-10-30-2 | Opus 5.5 | 71,654 | 19    | 117 s | 24 of 24 members, unchanged (dropped `:is()` itself)    | 9 of 9 | written, not bakeable | both found and fixed |
+| Date         | Model    | Tokens | Tools | Time  | A                                                       | B      | C                     | D                    | E   | B2  |
+| ------------ | -------- | ------ | ----- | ----- | ------------------------------------------------------- | ------ | --------------------- | -------------------- | --- | --- |
+| 2026-10-28   | Opus 5.5 | 56,694 | 3     | 76 s  | 24 of 24 members, after rewriting orders and `:is()`    | 9 of 9 | correct               | —                    | —   | —   |
+| 2026-10-29   | Opus 5.5 | 88,685 | 21    | 221 s | 24 of 24 members, unchanged                             | 9 of 9 | written, not bakeable | both found and fixed | —   | —   |
+| 2026-10-30   | Opus 5.5 | 79,500 | 19    | 208 s | 24 of 24 members, unchanged (it dropped `:is()` itself) | 9 of 9 | written, not bakeable | both found and fixed | —   | —   |
+| 2026-10-30-2 | Opus 5.5 | 71,654 | 19    | 117 s | 24 of 24 members, unchanged (dropped `:is()` itself)    | 9 of 9 | written, not bakeable | both found and fixed | —   | —   |
+
+From the first run after 2026-11-02, E replaces A and B2 replaces B: A's
+syntax was a small part of what bake builds now, and D covers its `remove`;
+every run scored B 9 of 9, so B2 asks about today's syntax. C and D carry on
+as the thread runs compare across.
 
 2026-10-28: sheets in `runs/2026-10-28/rules/`. The documents were about 10,000
 tokens and its output about 15,000; the rest is agent overhead. It used orders
