@@ -27,6 +27,9 @@ run `cli/bin/bake` (build it first with `make build`). Before the run, create
   task (E, B2, C, D) as its own agent turn, or ask for a count after each, so
   runs compare task by task. B2 is answered from the documents only, without
   `bake`.
+- Search the agent's transcript for reads outside the three documents and its
+  run folder (`reference/`, `reference-e/`, this README, other runs, `cli/src`,
+  `specs/`); any hit voids the run.
 - Add every reported gap to [PLAN.md](../../PLAN.md) with the date, known ones
   too: a gap many agents hit matters more.
 
