@@ -31,12 +31,13 @@ module Bake
     end
 
     # Parse is every sheet's tokens and syntax; the rest of reading,
-    # checking and compiling is Prepare.
-    def prepare(relative_to : String = Dir.current) : Prepared
+    # checking and compiling is Prepare. Without `with_model`, as `check`
+    # does, the model isn't read.
+    def prepare(relative_to : String = Dir.current, with_model : Bool = true) : Prepared
       started = Time.instant
       bundle = Loading::Bundle.load(entry, relative_to, libs)
       settings = Loading::Settings.new(bundle.settings)
-      metamodel, model = Loading::Sources.new(bundle.sources, Path[relative_to].expand, libs).load
+      metamodel, model = Loading::Sources.new(bundle.sources, Path[relative_to].expand, libs).load(with_model)
       exports = Loading::Exports.new(bundle.exports, Path[entry].expand.parent)
       program = Baking::Compiler.new(bundle, metamodel, Baking::Layers.new(bundle.layers), settings.orders).compile
       @timings[STAGE_PARSE] = bundle.parse_time

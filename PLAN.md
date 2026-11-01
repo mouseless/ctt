@@ -20,7 +20,6 @@ check against baked.
 **Quick wins first.** The 2026-10-31 commands, per [docs/cli.md](docs/cli.md),
 easiest first:
 
-- [ ] `bake check`: parse and prepare without loading the model
 - [ ] `--agent` (and `BAKE_AGENT`)
 
 Then the 2026-10-30 probe's:

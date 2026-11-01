@@ -13,7 +13,7 @@ the model, its metamodel and what to export:
 $ bake --help
 Usage: bake [<entry>] [run] [options]
        bake [<entry>] inspect <target> [<name>] [--id] [--why] [--why-not] [options]
-       bake [<entry>] check [options] (not supported yet)
+       bake [<entry>] check [options]
 The entry is a sheet, or a folder with main.bake; the current folder by default.
 
 Every command:

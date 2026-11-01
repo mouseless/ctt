@@ -82,8 +82,8 @@ specs/00-basics/901-unclosed-rule/
   `rules` where there are no misses. Orders only in `07-orders`, `rule.file` in
   `06-import`, `paths` and `selectors` in `004-selector-list`, `reason` in
   `001-add-annotation`, `kind` in `08-model`. A diagnostic leaves out `hint`:
-  next steps are the command line's wording, covered by `10-output` and
-  `cli_spec`.
+  next steps are the command line's wording, covered by `10-output` and the CLI
+  specs.
 - `10-output` is the layout: text transcripts covering each element once, and an
   `inspect.yml` with every answer field, matched `exact`, no `export.yml`.
   `inspect.txt` holds `$ bake inspect '<target>' [<name>] [--id] --why
@@ -121,7 +121,8 @@ them.
 - The library never names a command or an option: a diagnostic says what
   happened, and its next step is data (`Diagnostics::NextStep`) that
   `Output::NextStepText` words for the command line.
-- `cli/spec/cli_spec.cr` covers the command line only: arguments, commands,
+- `cli/spec/cli/` covers the command line only, one file per command and
+  `common_spec.cr` for what every command shares: arguments, commands,
   options, exit codes, streams, files written, environment variables, and the
   envelope it wraps output in (the JSON document, styling). What an answer or
   an export holds belongs to the corpus, never to a CLI spec.

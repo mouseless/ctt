@@ -77,7 +77,6 @@ module Bake
       @format = FORMAT_YAML if @format == FORMAT_YML
       check_choice("--format", "format", @format, [FORMAT_TEXT, FORMAT_JSON, FORMAT_YAML])
       @unsupported << ENV_GUEST if ENV[ENV_GUEST]?.presence
-      @unsupported << COMMAND_CHECK if @command == COMMAND_CHECK
       raise UnsupportedError.new(@unsupported.first) unless @unsupported.empty?
 
       @document = Output::Document.new(@dry) unless @format == FORMAT_TEXT
@@ -104,7 +103,7 @@ module Bake
       OptionParser.new do |options|
         options.banner = "Usage: bake [<entry>] [run] [options]\n" +
                          "       bake [<entry>] inspect <target> [<name>] [--id] [--why] [--why-not] [options]\n" +
-                         "       bake [<entry>] check [options] (not supported yet)\n" +
+                         "       bake [<entry>] check [options]\n" +
                          "The entry is a sheet, or a folder with #{Project::ENTRY}; the current folder by default.\n\n" +
                          "Every command:"
         options.on("--lib DIR", "Search DIR for imports and src paths not starting with ./, ../ or /; repeats, before #{ENV_LIBS}") { |dir| @libs << dir }
@@ -207,18 +206,20 @@ module Bake
       dirs.map { |dir| Path[resolve(dir)].expand }
     end
 
+    # Each command runs the stages it needs, and stops there.
     private def bake(project : Project) : Int32
-      started = Time.instant
-      prepared = project.prepare(@cwd)
-      unless report(prepared.program.warnings)
-        @document.try { |document| return finish(document, EXIT_BAKE_ERROR) }
-
-        return EXIT_BAKE_ERROR
+      case @command
+      when COMMAND_CHECK   then check_command(project)
+      when COMMAND_INSPECT then inspect_command(project)
+      else                      run_command(project)
       end
+    end
 
-      result = project.run(prepared, traced: @command == COMMAND_INSPECT)
-      return inspect(result) if @command == COMMAND_INSPECT
-
+    # Parse, prepare, run, write.
+    private def run_command(project : Project) : Int32
+      started = Time.instant
+      prepared = prepare(project) || return failure
+      result = project.run(prepared)
       written = Time.instant
       write(result, prepared.exports.paths)
       @errors.puts timings(project.timings.merge({STAGE_WRITE => Time.instant - written})) if @timings
@@ -227,6 +228,53 @@ module Bake
       @errors.puts summary(prepared.sheet_count, prepared.exports.paths.size, Time.instant - started)
 
       EXIT_SUCCESS
+    end
+
+    # Parse and prepare, without the model: nothing runs or is written.
+    private def check_command(project : Project) : Int32
+      started = Time.instant
+      prepared = prepare(project, with_model: false) || return failure
+      @errors.puts timings(project.timings) if @timings
+      @document.try { |document| return finish(document, EXIT_SUCCESS) }
+
+      @errors.puts "#{paint(@errors).style("checked", :green, bold: true)} #{count(prepared.sheet_count, "sheet")} #{paint(@errors).gray("in #{milliseconds(Time.instant - started)}")}"
+
+      EXIT_SUCCESS
+    end
+
+    # Parse, prepare, and run with the trace; nothing is written. `--why`'s
+    # answer comes first, then `--why-not`'s.
+    private def inspect_command(project : Project) : Int32
+      prepared = prepare(project) || return failure
+      result = project.run(prepared, traced: true)
+      @errors.puts timings(project.timings) if @timings
+      target = @target.not_nil!
+      answers = [] of Output::Answer
+      answers << result.ask_why(target, @subject, id: @id) if @why
+      answers << result.ask_why_not(target, @subject, id: @id) if @why_not
+      @document.try do |document|
+        answers.each { |answer| document.answer(answer) }
+
+        return finish(document, EXIT_SUCCESS)
+      end
+
+      text = Output::AnswerText.new(paint(@output))
+      @output.puts answers.join("\n\n") { |answer| text.render(answer) }
+
+      EXIT_SUCCESS
+    end
+
+    # Prepare, reporting warnings; nil when they fail the build, in prod.
+    private def prepare(project : Project, with_model : Bool = true) : Prepared?
+      prepared = project.prepare(@cwd, with_model: with_model)
+
+      prepared if report(prepared.program.warnings)
+    end
+
+    private def failure : Int32
+      @document.try { |document| return finish(document, EXIT_BAKE_ERROR) }
+
+      EXIT_BAKE_ERROR
     end
 
     # "parse 0.4 ms, prepare 0.3 ms, run 0.1 ms, write 0.2 ms"
@@ -262,24 +310,6 @@ module Bake
       end
 
       !prod || warnings.empty?
-    end
-
-    # `--why`'s answer first, then `--why-not`'s; never writes.
-    private def inspect(result : Baking::Result) : Int32
-      target = @target.not_nil!
-      answers = [] of Output::Answer
-      answers << result.ask_why(target, @subject, id: @id) if @why
-      answers << result.ask_why_not(target, @subject, id: @id) if @why_not
-      @document.try do |document|
-        answers.each { |answer| document.answer(answer) }
-
-        return finish(document, EXIT_SUCCESS)
-      end
-
-      text = Output::AnswerText.new(paint(@output))
-      @output.puts answers.join("\n\n") { |answer| text.render(answer) }
-
-      EXIT_SUCCESS
     end
 
     private def print(document : Output::Document) : Nil

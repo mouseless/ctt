@@ -5,10 +5,16 @@ module Bake::Loading
     def initialize(@sources : Array({Syntax::Source, Path}), @base : Path, @libs : Array(Path))
     end
 
-    def load : {Domain::Metamodel?, Domain::Model}
+    # Without `with_model`, only the metamodel loads; a `define model`
+    # still needs a `define metamodel`.
+    def load(with_model : Bool = true) : {Domain::Metamodel?, Domain::Model}
       metamodel = self.metamodel
+      return {metamodel, model(metamodel)} if with_model
 
-      {metamodel, model(metamodel)}
+      first = @sources.find { |source, _| source.kind == Parsing::DefineParser::MODEL }
+      raise ModelWithoutMetamodelError.new(first[0].position) if first && !metamodel
+
+      {metamodel, Domain::Model.empty}
     end
 
     # Every `define model` in import order, each file of a glob in path order,

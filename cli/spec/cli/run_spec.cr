@@ -1,0 +1,130 @@
+require "../spec_helper"
+
+describe "bake run" do
+  it "runs with the run command, as with none" do
+    cwd = project_from("09-export/001-export-model")
+
+    actual = cli(["run"], cwd)
+
+    actual.code.should eq(0)
+    actual.output.should eq("wrote obj/model.baked.json\n")
+  end
+
+  it "runs the entry sheet given before the command" do
+    cwd = project_from("09-export/001-export-model")
+
+    actual = cli(["main.bake", "run"], cwd)
+
+    actual.code.should eq(0)
+    actual.output.should eq("wrote obj/model.baked.json\n")
+  end
+
+  it "writes nothing with --dry, saying what it would write" do
+    cwd = project_from("09-export/001-export-model")
+
+    actual = cli(["run", "--dry"], cwd)
+
+    actual.code.should eq(0)
+    actual.output.should eq("would write obj/model.baked.json\n")
+    File.exists?(cwd / "obj").should be_false
+  end
+
+  it "fails with --dry as without it" do
+    cwd = CLI_FIXTURES / "05-config" / "901-unknown-setting"
+
+    actual = cli(["run", "--dry"], cwd)
+
+    actual.code.should eq(1)
+    actual.output.should eq("")
+    actual.errors.should eq("main.bake:2:3: error: unknown setting 'ordr'; did you mean 'order'?\n")
+  end
+
+  it "fails on a warning with --dry and --mode prod" do
+    cwd = project_from("07-orders/008-unknown-neighbour")
+
+    actual = cli(["run", "--dry", "--mode", "prod"], cwd)
+
+    actual.code.should eq(1)
+    actual.errors.should eq("main.bake:8:20: error: no layer 'compliance'; 'audit' goes last\n")
+  end
+
+  it "says dry in the JSON document" do
+    cwd = project_from("09-export/001-export-model")
+
+    actual = cli(["--format", "json", "--dry"], cwd)
+
+    JSON.parse(actual.output)["dry"].should eq(JSON::Any.new(true))
+    File.exists?(cwd / "obj").should be_false
+  end
+
+  it "writes each export to its path, relative to the entry sheet" do
+    cwd = project_from("09-export/001-export-model")
+
+    actual = cli([] of String, cwd)
+
+    actual.output.should eq("wrote obj/model.baked.json\n")
+    File.exists?(cwd / "obj" / "model.baked.json").should be_true
+  end
+
+  it "creates files the group can write, so people sharing a project can rerun it" do
+    cwd = project_from("09-export/001-export-model")
+    # Bake asks for 0o666 and the umask decides; a shared setup uses 002, while
+    # CI runners default to 022.
+    umask = LibC.umask(0o002)
+
+    begin
+      cli([] of String, cwd)
+    ensure
+      LibC.umask(umask)
+    end
+
+    actual = File.info(cwd / "obj" / "model.baked.json").permissions
+    actual.includes?(File::Permissions::GroupWrite).should be_true
+  end
+
+  it "reports a file it can't write instead of crashing" do
+    cwd = project_from("09-export/001-export-model")
+    Dir.mkdir(cwd / "obj")
+    File.chmod(cwd / "obj", 0o555)
+
+    actual = cli([] of String, cwd)
+
+    File.chmod(cwd / "obj", 0o755)
+    actual.code.should eq(1)
+    actual.errors.should eq("obj/model.baked.json: error: can't write the file: Permission denied\n")
+  end
+
+  it "summarizes a run on stderr" do
+    cwd = project_from("09-export/001-export-model")
+
+    actual = cli([] of String, cwd)
+
+    actual.errors.should match(/\Abaked 1 sheet into 1 file in \d+\.\d ms\n\z/)
+  end
+
+  it "prints each stage's time with --timings" do
+    cwd = project_from("09-export/001-export-model")
+
+    actual = cli(["--timings"], cwd)
+
+    actual.errors.lines.first.should match(/\Aparse \d+\.\d ms, prepare \d+\.\d ms, run \d+\.\d ms, write \d+\.\d ms\z/)
+  end
+
+  it "styles a successful run on a terminal" do
+    cwd = project_from("09-export/001-export-model")
+
+    actual = cli(["--color", "always"], cwd)
+
+    actual.output.should eq(styled("[green]wrote[/] [link]obj/model.baked.json[/]\n", cwd))
+    summary = Regex.escape(styled("[green bold]baked[/] 1 sheet into 1 file ", cwd))
+    actual.errors.should match(/\A#{summary}\e\[90min \d+\.\d ms\e\[39m\n\z/)
+  end
+
+  it "says so when a run exports nothing" do
+    cwd = project_with("define annotation {\n  entity { target: type; }\n}\n")
+
+    actual = cli([] of String, cwd)
+
+    actual.errors.should match(/\Abaked 1 sheet into 0 files in \d+\.\d ms; nothing exported \(export adds model, pages, locale\)\n\z/)
+  end
+end

@@ -1,33 +1,6 @@
-require "./spec_helper"
+require "../spec_helper"
 
-describe Bake::CLI do
-  it "inspects with --why from main.bake in the current folder" do
-    cwd = CLI_FIXTURES / "09-export" / "001-export-model"
-
-    actual = cli(["inspect", ":type", "--why"], cwd)
-
-    actual.code.should eq(0)
-    actual.output.should eq("why -> type Customer\n  entity\n    M±B+0000 +++ :type -> main.bake:13:3\n")
-  end
-
-  it "inspects the entry sheet given before the command" do
-    cwd = CLI_FIXTURES / "09-export"
-
-    actual = cli(["001-export-model/main.bake", "inspect", ":type", "--why"], cwd)
-
-    actual.code.should eq(0)
-    actual.output.should eq("why -> type Customer\n  entity\n    M±B+0000 +++ :type -> 001-export-model/main.bake:13:3\n")
-  end
-
-  it "runs with the run command, as with none" do
-    cwd = project_from("09-export/001-export-model")
-
-    actual = cli(["run"], cwd)
-
-    actual.code.should eq(0)
-    actual.output.should eq("wrote obj/model.baked.json\n")
-  end
-
+describe "bake, any command" do
   it "reads main.bake in the folder given as the entry" do
     cwd = project_from("09-export/001-export-model")
 
@@ -58,15 +31,6 @@ describe Bake::CLI do
     folder.errors.should start_with("run/main.bake:1:1: error:")
   end
 
-  it "says check is not supported yet" do
-    cwd = project_from("09-export/001-export-model")
-
-    actual = cli(["check"], cwd)
-
-    actual.code.should eq(1)
-    actual.errors.should eq("error: 'check' is not supported yet\n")
-  end
-
   it "asks for the entry sheet before the command" do
     cwd = project_from("09-export/001-export-model")
 
@@ -74,44 +38,6 @@ describe Bake::CLI do
 
     actual.code.should eq(2)
     actual.errors.should start_with("Put the entry sheet before the command: bake main.bake run\n")
-  end
-
-  it "runs the entry sheet given before the command" do
-    cwd = project_from("09-export/001-export-model")
-
-    actual = cli(["main.bake", "run"], cwd)
-
-    actual.code.should eq(0)
-    actual.output.should eq("wrote obj/model.baked.json\n")
-  end
-
-  it "writes nothing with --dry, saying what it would write" do
-    cwd = project_from("09-export/001-export-model")
-
-    actual = cli(["run", "--dry"], cwd)
-
-    actual.code.should eq(0)
-    actual.output.should eq("would write obj/model.baked.json\n")
-    File.exists?(cwd / "obj").should be_false
-  end
-
-  it "fails with --dry as without it" do
-    cwd = CLI_FIXTURES / "05-config" / "901-unknown-setting"
-
-    actual = cli(["run", "--dry"], cwd)
-
-    actual.code.should eq(1)
-    actual.output.should eq("")
-    actual.errors.should eq("main.bake:2:3: error: unknown setting 'ordr'; did you mean 'order'?\n")
-  end
-
-  it "fails on a warning with --dry and --mode prod" do
-    cwd = project_from("07-orders/008-unknown-neighbour")
-
-    actual = cli(["run", "--dry", "--mode", "prod"], cwd)
-
-    actual.code.should eq(1)
-    actual.errors.should eq("main.bake:8:20: error: no layer 'compliance'; 'audit' goes last\n")
   end
 
   {
@@ -188,15 +114,6 @@ describe Bake::CLI do
     actual.output.should eq(cli(["--format", "yaml", "--dry"], cwd).output)
   end
 
-  it "says dry in the JSON document" do
-    cwd = project_from("09-export/001-export-model")
-
-    actual = cli(["--format", "json", "--dry"], cwd)
-
-    JSON.parse(actual.output)["dry"].should eq(JSON::Any.new(true))
-    File.exists?(cwd / "obj").should be_false
-  end
-
   it "asks for a format it knows" do
     cwd = CLI_FIXTURES / "09-export" / "001-export-model"
 
@@ -226,17 +143,6 @@ describe Bake::CLI do
     document["diagnostics"][0]["severity"].should eq("error")
     document["diagnostics"][0]["hint"].as_s.should start_with("bake ")
     document["files"].should eq(JSON.parse("[]"))
-    actual.errors.should eq("")
-  end
-
-  it "puts inspect's answers in the JSON document, one per question" do
-    cwd = CLI_FIXTURES / "00-basics" / "003-member-paths"
-
-    actual = cli(["inspect", ":method#delete", "dangerous", "--why", "--why-not", "--format", "json"], cwd)
-
-    actual.code.should eq(0)
-    answers = JSON.parse(actual.output)["answers"].as_a
-    answers.map(&.["question"]).should eq(["why", "why-not"])
     actual.errors.should eq("")
   end
 
@@ -331,33 +237,6 @@ describe Bake::CLI do
     ENV.delete("BAKE_HYPERLINK")
   end
 
-  it "hints at --id when a target that doesn't parse is a member's full id" do
-    cwd = CLI_FIXTURES / "00-basics" / "003-member-paths"
-
-    actual = cli(["inspect", "Customer.Delete", "--why"], cwd)
-
-    actual.code.should eq(1)
-    actual.errors.should eq("target:1:1: error: unexpected character 'C'\nhint: bake inspect 'Customer.Delete' --id --why\n")
-  end
-
-  it "asks inspect for --why, --why-not or both" do
-    cwd = CLI_FIXTURES / "09-export" / "001-export-model"
-
-    actual = cli(["inspect", ":type"], cwd)
-
-    actual.code.should eq(2)
-    actual.errors.should start_with("inspect needs --why, --why-not or both\n")
-  end
-
-  it "asks inspect for a target" do
-    cwd = CLI_FIXTURES / "09-export" / "001-export-model"
-
-    actual = cli(["inspect", "--why"], cwd)
-
-    actual.code.should eq(2)
-    actual.errors.should start_with("inspect needs a target, as in bake inspect ':type#order' --why\n")
-  end
-
   {
     ["inspect", ":type", "--why", "--dry"] => "--dry",
     ["check", "--dry"]                     => "--dry",
@@ -385,23 +264,6 @@ describe Bake::CLI do
     actual.output.should match(/^check:\n +--skip-functions /m)
   end
 
-  it "leaves --why to inspect" do
-    cwd = CLI_FIXTURES / "09-export" / "001-export-model"
-
-    actual = cli(["--why", ":type"], cwd)
-
-    actual.code.should eq(2)
-    actual.errors.should start_with("Unknown option: --why\n")
-  end
-
-  it "writes no files when inspecting" do
-    cwd = project_from("09-export/001-export-model")
-
-    cli(["inspect", ":type", "--why"], cwd)
-
-    File.exists?(cwd / "obj").should be_false
-  end
-
   it "asks for a mode it knows" do
     cwd = CLI_FIXTURES / "09-export" / "001-export-model"
 
@@ -418,76 +280,5 @@ describe Bake::CLI do
 
     actual.code.should eq(2)
     actual.errors.should start_with("--color: unknown setting 'sometimes'; use auto, always or never\n")
-  end
-
-  it "writes each export to its path, relative to the entry sheet" do
-    cwd = project_from("09-export/001-export-model")
-
-    actual = cli([] of String, cwd)
-
-    actual.output.should eq("wrote obj/model.baked.json\n")
-    File.exists?(cwd / "obj" / "model.baked.json").should be_true
-  end
-
-  it "creates files the group can write, so people sharing a project can rerun it" do
-    cwd = project_from("09-export/001-export-model")
-    # Bake asks for 0o666 and the umask decides; a shared setup uses 002, while
-    # CI runners default to 022.
-    umask = LibC.umask(0o002)
-
-    begin
-      cli([] of String, cwd)
-    ensure
-      LibC.umask(umask)
-    end
-
-    actual = File.info(cwd / "obj" / "model.baked.json").permissions
-    actual.includes?(File::Permissions::GroupWrite).should be_true
-  end
-
-  it "reports a file it can't write instead of crashing" do
-    cwd = project_from("09-export/001-export-model")
-    Dir.mkdir(cwd / "obj")
-    File.chmod(cwd / "obj", 0o555)
-
-    actual = cli([] of String, cwd)
-
-    File.chmod(cwd / "obj", 0o755)
-    actual.code.should eq(1)
-    actual.errors.should eq("obj/model.baked.json: error: can't write the file: Permission denied\n")
-  end
-
-  it "summarizes a run on stderr" do
-    cwd = project_from("09-export/001-export-model")
-
-    actual = cli([] of String, cwd)
-
-    actual.errors.should match(/\Abaked 1 sheet into 1 file in \d+\.\d ms\n\z/)
-  end
-
-  it "prints each stage's time with --timings" do
-    cwd = project_from("09-export/001-export-model")
-
-    actual = cli(["--timings"], cwd)
-
-    actual.errors.lines.first.should match(/\Aparse \d+\.\d ms, prepare \d+\.\d ms, run \d+\.\d ms, write \d+\.\d ms\z/)
-  end
-
-  it "styles a successful run on a terminal" do
-    cwd = project_from("09-export/001-export-model")
-
-    actual = cli(["--color", "always"], cwd)
-
-    actual.output.should eq(styled("[green]wrote[/] [link]obj/model.baked.json[/]\n", cwd))
-    summary = Regex.escape(styled("[green bold]baked[/] 1 sheet into 1 file ", cwd))
-    actual.errors.should match(/\A#{summary}\e\[90min \d+\.\d ms\e\[39m\n\z/)
-  end
-
-  it "says so when a run exports nothing" do
-    cwd = project_with("define annotation {\n  entity { target: type; }\n}\n")
-
-    actual = cli([] of String, cwd)
-
-    actual.errors.should match(/\Abaked 1 sheet into 0 files in \d+\.\d ms; nothing exported \(export adds model, pages, locale\)\n\z/)
   end
 end

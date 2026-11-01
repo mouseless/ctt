@@ -24,8 +24,10 @@ bake [<entry>] check [--skip-functions] [options]
   `export` names, relative to it. No `export`, no files. `--dry` runs the same
   but writes nothing.
 - **`inspect`** explains a run and writes nothing ([inspect](#inspect)).
-- **`check`** will parse and check the sheets without loading the model, fast
-  enough to run on every change. Not built yet.
+- **`check`** parses and checks the sheets, metamodel included, without loading
+  the model or running the rules: fast enough to run on every change. Like a
+  run, it reports warnings, fails on them with `--mode prod`, and writes
+  nothing; stderr ends with `checked 6 sheets in 1.3 ms`.
 
 **The entry** comes first, before the command. It's a sheet, or a folder
 holding `main.bake`; without one, bake uses the current folder. So `bake`,
