@@ -84,13 +84,14 @@ jobs:
           key: kcov-${{ env.KCOV_VERSION }}-ubuntu-${{ steps.release.outputs.version }}
       - name: Test w/ Coverage
         # The specs are built into one binary that kcov runs; its exit code is
-        # the specs' own, so a failing spec fails this step. bin/ is ignored by
+        # the specs' own, so a failing spec fails this step. find reaches the
+        # specs in subfolders, as `crystal spec` does. bin/ is ignored by
         # git, so a fresh checkout lacks it. kcov names its report folder after
         # the binary and also writes an empty merged one, so the report that
         # lists classes is copied to a fixed path.
         run: |
           mkdir -p bin
-          crystal build spec/*_spec.cr -o bin/specs
+          crystal build $(find spec -name '*_spec.cr' | sort) -o bin/specs
           kcov --include-path="$PWD/src" .coverage bin/specs
           report=$(find .coverage -name cobertura.xml -exec grep -l '<class ' {} + | head -1)
           test -n "$report" || { echo "kcov recorded no source file under $PWD/src"; exit 1; }
@@ -117,6 +118,23 @@ jobs:
           percent=$(awk -v rate="$(attribute line-rate)" 'BEGIN { printf "%.1f", rate * 100 }')
           printf '## Coverage\n\n%s%% of lines (%s of %s), minimum %s%%\n' \
             "$percent" "$(attribute lines-covered)" "$(attribute lines-valid)" "$MIN_COVERAGE" >> $GITHUB_STEP_SUMMARY
+          python3 - >> $GITHUB_STEP_SUMMARY <<'EOF'
+          import xml.etree.ElementTree as tree
+          rows = []
+          for file in tree.parse("cobertura.xml").iter("class"):
+              missed = sorted(int(line.get("number")) for line in file.iter("line") if line.get("hits") == "0")
+              if missed:
+                  ranges, start = [], missed[0]
+                  for previous, number in zip(missed, missed[1:] + [None]):
+                      if number != previous + 1:
+                          ranges.append(str(start) if start == previous else f"{start}-{previous}")
+                          start = number
+                  rows.append((len(missed), file.get("filename"), ", ".join(ranges)))
+          if rows:
+              print("\n| Missed | File | Lines |\n| --- | --- | --- |")
+              for count, name, ranges in sorted(rows, reverse=True):
+                  print(f"| {count} | `{name}` | {ranges} |")
+          EOF
           awk -v percent="$percent" -v min="$MIN_COVERAGE" 'BEGIN { exit percent < min }' || {
             echo "! Coverage ${percent}% is below ${MIN_COVERAGE}% !" >> $GITHUB_STEP_SUMMARY
             exit 1
