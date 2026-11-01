@@ -20,6 +20,8 @@ module Bake::Baking
     # Each value's history on the members the target names, a selector or,
     # when `id`, a full id; only `subject`'s when given.
     def ask_why(target : String, subject : String? = nil, *, id : Bool = false) : Output::Answer
+      location(target, id).try { |at| return explainer.why_rule(target, rule_at(at), subject) }
+
       question = Output::Explainer::WHY
       hinted(explainer.why(target, id, members(target, subject, question, id), subject))
     end
@@ -27,6 +29,8 @@ module Bake::Baking
     # Why the members the target names didn't get `subject`; every miss when
     # `subject` is nil.
     def ask_why_not(target : String, subject : String? = nil, *, id : Bool = false) : Output::Answer
+      location(target, id).try { |at| raise Diagnostics::NotSupportedError.new(at, "why-not on a rule") }
+
       question = Output::Explainer::WHY_NOT
       hinted(explainer.why_not(target, id, members(target, subject, question, id), subject))
     end
@@ -37,6 +41,22 @@ module Bake::Baking
 
     def why_not(target : String, subject : String? = nil, paint : Output::Paint = Output::Paint.plain, *, id : Bool = false) : String
       Output::AnswerText.new(paint).render(ask_why_not(target, subject, id: id))
+    end
+
+    # `file:line:column`, a rule's location: what a selector, whose kinds start
+    # with a letter, never ends with. Never one with `id`.
+    private def location(target : String, id : Bool) : Position?
+      return nil if id
+
+      rest, _, column = target.rpartition(':')
+      file, _, line = rest.rpartition(':')
+      return nil if file.empty?
+
+      line.to_i?.try { |row| column.to_i?.try { |col| Position.new(file, row, col) } }
+    end
+
+    private def rule_at(at : Position) : Syntax::Rule
+      @trace.rules.find(&.rule.position.==(at)).try(&.rule) || raise NoRuleError.new(at)
     end
 
     # A full id names every member with it, overloads included. A target that

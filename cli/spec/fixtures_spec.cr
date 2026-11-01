@@ -160,9 +160,17 @@ describe "Fixtures" do
 
     inspections(dir).each do |asked, expectation|
       fixture(dir, "#{case_name(dir)} #{asked.command}") do
-        actual = matching(answers_json(dir, asked), expectation)
+        if error = expectation["error"]?
+          raised = expect_raises(Bake::Error) { answers(dir, asked) }
 
-        actual.should eq(expectation["expected"])
+          actual = trimmed(JSON.parse(raised.diagnostic.to_json), error)
+
+          actual.should eq(error)
+        else
+          actual = matching(answers_json(dir, asked), expectation)
+
+          actual.should eq(expectation["expected"])
+        end
       end
     end
 

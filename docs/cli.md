@@ -106,8 +106,9 @@ baked 3 sheets into 1 file in 1.1 ms
   writes them, joined by `.`, with a `.` inside a name written `\.` (every
   member with that id, overloads included);
 - `'*'` for every member (quote it, or the shell expands it);
-- a rule's location, `rules/base.bake:8:3`: what it hit, or why it hit
-  nothing. Not built yet.
+- a rule's location, `rules/base.bake:8:3`: with `--why`, each member it touched
+  and the history of each value it touched, so its lines show winning or struck
+  under what beat them. With `--why-not`, why it hit nothing; not built yet.
 
 **The questions:**
 

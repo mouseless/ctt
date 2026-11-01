@@ -11,3 +11,30 @@
         - standing: false
           change: added
           rule: { line: 13, order: M±B+0000 }
+- command: bake inspect 'main.bake:13:3' --why
+  expected:
+  - members:
+    - member: Customer
+      values:
+      - name: entity
+        history:
+        - { standing: true, change: added, rule: { line: 13 } }
+    - member: Order
+      values:
+      - name: entity
+        history:
+        - { standing: true, change: removed, rule: { line: 12 } }
+        - { standing: false, change: added, rule: { line: 13 } }
+- command: bake inspect 'main.bake:12:3' --why
+  expected:
+  - members:
+    - member: Order
+      values:
+      - name: entity
+        history:
+        - { standing: true, change: removed, rule: { line: 12 } }
+        - { standing: false, change: added, rule: { line: 13 } }
+- command: bake inspect 'main.bake:5:1' --why
+  error: { file: main.bake, line: 5, column: 1, message: no rule starts here }
+- command: bake inspect 'main.bake:13:3' --why-not
+  error: { file: main.bake, line: 13, column: 3, message: "'why-not on a rule' is not supported yet" }

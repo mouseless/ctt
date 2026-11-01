@@ -20,10 +20,6 @@ check against baked.
 **Quick wins first.** The 2026-10-31 commands, per [docs/cli.md](docs/cli.md),
 easiest first:
 
-- [ ] a rule's location as inspect's target with `--why`
-  (`bake inspect rules/base.bake:8:3 --why`): the members it hit and what each
-  declaration won or lost to, from the trace; `--why-not` on a rule comes with
-  "every rule is expected to hit" below
 - [ ] `bake check`: parse and prepare without loading the model
 - [ ] `--agent` (and `BAKE_AGENT`)
 

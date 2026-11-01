@@ -26,6 +26,21 @@ module Bake::Output
       Answer.new(WHY, target, id, subject, answers)
     end
 
+    # The members a rule touched, each with the full history of every value
+    # it touched, so its lines show winning or struck under what beat them;
+    # only `subject`'s when given.
+    def why_rule(target : String, rule : Syntax::Rule, subject : String? = nil) : Answer
+      members = @model.members.compact_map do |member|
+        entries = @trace.entries(member)
+        names = entries.select(&.rule.==(rule)).map(&.subject).uniq.select { |name| subject.nil? || name == subject }
+        next if names.empty?
+
+        MemberAnswer.new(member, names.map { |name| history(name, entries.select(&.subject.==(name))) }, [] of NameMisses)
+      end
+
+      Answer.new(WHY, target, false, subject, members)
+    end
+
     private def history(name : String, entries : Array(Baking::TraceEntry)) : ValueHistory
       standing = standing(entries)
 
