@@ -22,7 +22,7 @@ module Bake::Parsing
       block = [] of Syntax::Declaration
       if cursor.current.kind.left_brace?
         open = cursor.advance
-        cursor.until_closed(open) { block << parse }
+        cursor.until_closed(open) { @parsers.recovering { block << parse } }
       else
         cursor.end_statement
       end

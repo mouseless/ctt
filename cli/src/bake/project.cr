@@ -36,14 +36,23 @@ module Bake
     def prepare(relative_to : String = Dir.current, with_model : Bool = true) : Prepared
       started = Time.instant
       bundle = Loading::Bundle.load(entry, relative_to, libs)
+      fail(bundle.errors)
       settings = Loading::Settings.new(bundle.settings)
       metamodel, model = Loading::Sources.new(bundle.sources, Path[relative_to].expand, libs).load(with_model)
       exports = Loading::Exports.new(bundle.exports, Path[entry].expand.parent)
-      program = Baking::Compiler.new(bundle, metamodel, Baking::Layers.new(bundle.layers), settings.orders).compile
+      compiler = Baking::Compiler.new(bundle, metamodel, Baking::Layers.new(bundle.layers), settings.orders)
+      program = compiler.compile
       @timings[STAGE_PARSE] = bundle.parse_time
       @timings[STAGE_PREPARE] = Time.instant - started - bundle.parse_time
+      fail(settings.errors + exports.errors + compiler.errors)
 
       Prepared.new(program, model, exports, bundle.sheet_count)
+    end
+
+    # Every error prepare collected: one raises as is, more as one `Errors`.
+    private def fail(errors : Array(Error)) : Nil
+      raise errors.first if errors.size == 1
+      raise Errors.new(errors) unless errors.empty?
     end
   end
 end

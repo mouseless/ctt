@@ -1,7 +1,11 @@
+require "../diagnostics/collecting"
+
 module Bake::Baking
   # Prepare's last step: checks every rule against the definitions and the
   # metamodel, and places every declaration by its order, into a Program.
   class Compiler
+    include Diagnostics::Collecting
+
     ANNOTATIONS = "annotations"
     ADD         = "add"
     REMOVE      = "remove"
@@ -29,7 +33,7 @@ module Bake::Baking
     def compile : Program
       steps = [] of Step
       rules = [] of TracedRule
-      @bundle.targets.each { |target| collect(target, steps, rules) }
+      @bundle.targets.each { |target| checking { collect(target, steps, rules) } }
       steps.sort_by! { |step| {step.key, step.sequence} }
 
       required = @types.each_value.to_h do |type|
@@ -48,7 +52,7 @@ module Bake::Baking
         when TARGET   then targets = target_kinds(setting)
         when MULTIPLE then multiple = setting.values.first?.try(&.text) != "false"
         when OPPOSITE then nil
-        else               properties[setting.name] = property(setting)
+        else               checking { properties[setting.name] = property(setting) }
         end
       end
 
@@ -58,14 +62,16 @@ module Bake::Baking
     # The kinds an annotation may sit on, known to the metamodel when there
     # is one.
     private def target_kinds(setting : Syntax::Setting) : Array(String)
-      setting.values.map do |value|
-        kind = value.text
-        unless @metamodel.nil? || @kinds.includes?(kind)
-          raise UnknownKindError.new(value.position, kind, @kinds)
-        end
+      kinds = [] of String
+      setting.values.each do |value|
+        checking do
+          raise UnknownKindError.new(value.position, value.text, @kinds) unless @metamodel.nil? || @kinds.includes?(value.text)
 
-        kind
+          kinds << value.text
+        end
       end
+
+      kinds
     end
 
     private def property(setting : Syntax::Setting) : Domain::Property
@@ -80,15 +86,18 @@ module Bake::Baking
       raise Diagnostics::NotSupportedError.new(target.position, target.kind) unless target.kind == ANNOTATIONS
 
       base = @layers.resolve(@layers.resolve(Layers::BUILT_IN, @defaults[target.kind]?), target.order)
-      target.rules.each do |rule|
-        check(rule)
-        order = @layers.resolve(base, rule.order)
-        rules << TracedRule.new(rule, @layers.name(order, phase(rule.declarations.first?)), @layers.name(order, Layers::CONFIGURE))
-        if edited = element(rule)
-          rule.declarations.each { |declaration| configure(rule, edited, declaration, order, steps) }
-        else
-          rule.declarations.each { |declaration| place(rule, declaration, order, steps) }
-        end
+      target.rules.each { |rule| checking { compile_rule(rule, base, steps, rules) } }
+    end
+
+    # A rule's checks first; then each declaration on its own, so one wrong
+    # declaration doesn't hide another.
+    private def compile_rule(rule : Syntax::Rule, base : ResolvedOrder, steps : Array(Step), rules : Array(TracedRule)) : Nil
+      check(rule)
+      order = @layers.resolve(base, rule.order)
+      rules << TracedRule.new(rule, @layers.name(order, phase(rule.declarations.first?)), @layers.name(order, Layers::CONFIGURE))
+      edited = element(rule)
+      rule.declarations.each do |declaration|
+        checking { edited ? configure(rule, edited, declaration, order, steps) : place(rule, declaration, order, steps) }
       end
     end
 

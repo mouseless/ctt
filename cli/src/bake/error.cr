@@ -53,4 +53,9 @@ module Bake
   plain_error Error, Exception, @diagnostic : Diagnostics::Diagnostic, message: @diagnostic.to_s do
     getter diagnostic : Diagnostics::Diagnostic
   end
+
+  # Every error a stage collected, when there is more than one.
+  plain_error Errors, Exception, @errors : Array(Error), message: @errors.join('\n', &.message) do
+    getter errors : Array(Error)
+  end
 end

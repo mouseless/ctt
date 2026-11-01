@@ -95,6 +95,15 @@ module Bake
       end
 
       fail(error.diagnostic.render(paint(@errors)))
+    rescue failure : Errors
+      @document.try do |document|
+        failure.errors.each { |error| document.diagnostic(error.diagnostic) }
+        print(document)
+
+        return EXIT_BAKE_ERROR
+      end
+
+      fail(failure.errors.join('\n', &.diagnostic.render(paint(@errors))))
     rescue error : NotImplementedError
       fail("not implemented yet: #{error.message.try(&.lchop("Not Implemented: "))}")
     end

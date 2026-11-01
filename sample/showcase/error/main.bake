@@ -6,4 +6,10 @@ import "../../rules/*";
 annotations {
   /* a typo in the order: them for theme */
   :type#order :method#approve !them { add: dangerous; }
+
+  /* a typo in the annotation: dangeros for dangerous */
+  :type#order :method#cancel { add: dangeros; }
+
+  /* a kind the metamodel doesn't have */
+  :function#approve { add: dangerous; }
 }

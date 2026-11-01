@@ -8,9 +8,21 @@ module Bake::Parsing
     getter rules : RuleParser { RuleParser.new(self) }
     getter selectors : SelectorParser { SelectorParser.new(self) }
     getter declarations : DeclarationParser { DeclarationParser.new(self) }
+    getter errors = [] of Error
 
     def initialize(tokens : Array(Token))
       @cursor = TokenCursor.new(tokens)
+    end
+
+    # Parses one statement or block; a syntax error in it is kept, and
+    # parsing goes on after it, always at least one token further.
+    def recovering(&) : Nil
+      start = @cursor.index
+      yield
+    rescue error : Diagnostics::SheetError
+      @errors << error
+      @cursor.recover
+      @cursor.advance if @cursor.index == start
     end
   end
 end

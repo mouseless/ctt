@@ -81,7 +81,9 @@ baked 3 sheets into 1 file in 1.1 ms
 ```
 
 - Every problem reads `file:line:col: severity: message`, with "did you mean"
-  when a name is close.
+  when a name is close. Bake lists every error it finds, one per line. Syntax
+  errors come first: with any, bake stops before checking what the sheets
+  mean.
 - Some add a next step, as git does:
   `hint: bake inspect 'Order' ui-route.path --id --why-not`, or
   `hint: add a search path with --lib or BAKE_LIB`.

@@ -15,7 +15,7 @@ module Bake::Parsing
     def parse_body : Array(Syntax::Setting)
       open = cursor.expect(TokenKind::LeftBrace, "{")
       settings = [] of Syntax::Setting
-      cursor.until_closed(open) { settings << parse_setting }
+      cursor.until_closed(open) { @parsers.recovering { settings << parse_setting } }
 
       settings
     end
@@ -39,7 +39,7 @@ module Bake::Parsing
     private def parse_block(name : Token) : Syntax::Setting
       open = cursor.advance
       settings = [] of Syntax::Setting
-      cursor.until_closed(open) { settings << parse_setting }
+      cursor.until_closed(open) { @parsers.recovering { settings << parse_setting } }
 
       Syntax::Setting.new(name.text, name.position, [] of Syntax::SettingValue, settings)
     end

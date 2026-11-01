@@ -1,0 +1,3 @@
+expected:
+- { file: main.bake, line: 4, column: 16, message: unknown annotation 'entty' }
+- { file: main.bake, line: 5, column: 18, message: unknown annotation 'dangeros' }

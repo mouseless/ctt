@@ -959,9 +959,12 @@ the syntax only; what each construct means is this document's.
 ## Build errors
 
 Every mistake below fails the build, pointing at the rule and, when it has one,
-its reason. Warnings use the same format: a dev build (`--mode dev`, the
-default) reports them and goes on, and a prod build (`--mode prod`) fails on
-them, as on errors.
+its reason. Bake goes on past a mistake, so one build reports them all. After a
+syntax error it skips to the next `;` or block and reads on, and other sheets
+are read too; only an unclosed string or comment ends its sheet. With any syntax
+error, bake stops before checking what the sheets mean. Warnings use the same
+format: a dev build (`--mode dev`, the default) reports them and goes on, and a
+prod build (`--mode prod`) fails on them, as on errors.
 
 - An unknown annotation, role, component, slot, kind, tier, level, function,
   setting, export or target name.

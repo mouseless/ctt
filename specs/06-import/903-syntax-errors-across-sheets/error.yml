@@ -1,0 +1,3 @@
+expected:
+- { file: main.bake, line: 6, column: 15, message: "expected ':', found 'entity'" }
+- { file: rules.bake, line: 2, column: 18, message: "expected a value, found ';'" }

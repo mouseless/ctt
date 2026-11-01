@@ -61,6 +61,22 @@ module Bake::Parsing
       raise ExpectedError.new(current.position, "';'", describe(current))
     end
 
+    # After a syntax error, skips to where parsing can start again: past the
+    # next `;` or `{ ... }` block at this depth, or up to the `}` closing the
+    # enclosing block, which its parser then reads.
+    def recover : Nil
+      depth = 0
+      until at_end?
+        kind = current.kind
+        return if kind.right_brace? && depth.zero?
+
+        advance
+        depth += 1 if kind.left_brace?
+        depth -= 1 if kind.right_brace?
+        return if depth.zero? && (kind.semicolon? || kind.right_brace?)
+      end
+    end
+
     def until_closed(open : Token, &) : Nil
       until accept?(TokenKind::RightBrace)
         raise UnclosedError.new(open.position, open.text) if at_end?

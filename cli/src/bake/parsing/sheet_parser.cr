@@ -13,27 +13,31 @@ module Bake::Parsing
       definitions = [] of Syntax::AnnotationDefinition
       items = [] of Syntax::Target | Syntax::Import | Syntax::ConfigBlock | Syntax::ExportBlock | Syntax::LayerEntry | Syntax::Source
       until cursor.at_end?
-        if cursor.word?(DEFINE)
-          case defined = @parsers.defines.parse
-          in Syntax::Source                      then items << defined
-          in Array(Syntax::AnnotationDefinition) then definitions.concat(defined)
-          in Array(Syntax::LayerEntry)           then items.concat(defined)
-          end
-        elsif cursor.word?(IMPORT)
-          items << parse_import
-        elsif cursor.word?(CONFIG)
-          items << @parsers.configs.parse
-        elsif cursor.word?(EXPORT)
-          start = cursor.advance
-          items << Syntax::ExportBlock.new(@parsers.configs.parse_body, start.position)
-        elsif target_start?
-          items << parse_target
-        else
-          raise ExpectedError.new(cursor.current.position, "'#{IMPORT}', '#{CONFIG}', '#{EXPORT}', '#{DEFINE}' or a target (#{TARGETS.join(", ")})", cursor.describe(cursor.current))
-        end
+        @parsers.recovering { parse_item(definitions, items) }
       end
 
       Syntax::Sheet.new(definitions, items)
+    end
+
+    private def parse_item(definitions : Array(Syntax::AnnotationDefinition), items : Array(Syntax::Target | Syntax::Import | Syntax::ConfigBlock | Syntax::ExportBlock | Syntax::LayerEntry | Syntax::Source)) : Nil
+      if cursor.word?(DEFINE)
+        case defined = @parsers.defines.parse
+        in Syntax::Source                      then items << defined
+        in Array(Syntax::AnnotationDefinition) then definitions.concat(defined)
+        in Array(Syntax::LayerEntry)           then items.concat(defined)
+        end
+      elsif cursor.word?(IMPORT)
+        items << parse_import
+      elsif cursor.word?(CONFIG)
+        items << @parsers.configs.parse
+      elsif cursor.word?(EXPORT)
+        start = cursor.advance
+        items << Syntax::ExportBlock.new(@parsers.configs.parse_body, start.position)
+      elsif target_start?
+        items << parse_target
+      else
+        raise ExpectedError.new(cursor.current.position, "'#{IMPORT}', '#{CONFIG}', '#{EXPORT}', '#{DEFINE}' or a target (#{TARGETS.join(", ")})", cursor.describe(cursor.current))
+      end
     end
 
     private def parse_import : Syntax::Import
@@ -53,7 +57,7 @@ module Bake::Parsing
 
       open = cursor.expect(TokenKind::LeftBrace, "{")
       rules = [] of Syntax::Rule
-      cursor.until_closed(open) { rules << @parsers.rules.parse }
+      cursor.until_closed(open) { @parsers.recovering { rules << @parsers.rules.parse } }
 
       Syntax::Target.new(kind.text, kind.position, order, rules)
     end

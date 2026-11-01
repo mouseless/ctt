@@ -1,0 +1,2 @@
+[bold link]main.bake:4:16:[/] [red bold]error:[/] unknown annotation 'entty'
+[bold link]main.bake:5:18:[/] [red bold]error:[/] unknown annotation 'dangeros'

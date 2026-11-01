@@ -16,12 +16,13 @@ ARGS ?=
 # runs one directly, and so does make run alone without a terminal (SHOW=bake).
 SHOW ?=
 COLOR ?= auto
-SHOWS := bake inspect inspect-property why-not-every-miss nothing-matches error warning
+SHOWS := bake check inspect inspect-property why-not-every-miss nothing-matches error warning
 # make run's menu: bake, or a group picked from its own submenu.
-MENU := bake inspect error
+MENU := bake check inspect error
 MENU_inspect := inspect inspect-property why-not-every-miss nothing-matches
 MENU_error := error warning
 SHOW_bake :=
+SHOW_check := check
 SHOW_inspect := inspect ':type\#order :method' dangerous --why --why-not
 SHOW_inspect-property := inspect ':type' ui-route.title --why --why-not
 SHOW_why-not-every-miss := inspect ':method\#approve' --why-not

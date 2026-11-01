@@ -124,6 +124,17 @@ def matched(have : Array(JSON::Any), want : Array(JSON::Any)) : Array(JSON::Any)
   end
 end
 
+# The diagnostics a failing case raises: its one error, or every error the
+# stage collected.
+def failure(dir : Path) : Array(Bake::Diagnostics::Diagnostic)
+  run_case(dir)
+  raise "expected the run to fail"
+rescue error : Bake::Error
+  [error.diagnostic]
+rescue errors : Bake::Errors
+  errors.errors.map(&.diagnostic)
+end
+
 # An expectation file, YAML read as the JSON values it holds.
 def expectations(dir : Path, file : String) : JSON::Any
   JSON.parse(YAML.parse(File.read(dir / file)).to_json)
@@ -221,12 +232,14 @@ describe "Fixtures" do
   case_dirs.select { |dir| error_case?(dir) }.each do |dir|
     if File.exists?(dir / "error.yml")
       fixture(dir) do
-        error = expect_raises(Bake::Error) { run_case(dir) }
         expectation = expectations(dir, "error.yml")
+        expected = expectation["expected"]
+        diagnostics = JSON.parse(failure(dir).to_json).as_a
+        diagnostics.size.should eq(expected.as_a?.try(&.size) || 1)
 
-        actual = matching(JSON.parse(error.diagnostic.to_json), expectation)
+        actual = matching(expected.as_a? ? JSON::Any.new(diagnostics) : diagnostics.first, expectation)
 
-        actual.should eq(expectation["expected"])
+        actual.should eq(expected)
       end
     end
 
@@ -235,9 +248,9 @@ describe "Fixtures" do
     fixture(dir, "#{case_name(dir)}, text") do
       expected = File.read(dir / "error.txt").chomp
 
-      actual = expect_raises(Bake::Error) { run_case(dir) }
+      actual = failure(dir).join('\n')
 
-      actual.message.should eq(expected)
+      actual.should eq(expected)
     end
 
     fixture(dir, "#{case_name(dir)}, styled") do

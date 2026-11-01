@@ -131,10 +131,10 @@ them.
   a name once it's green. Work group by group, simplest first; confirm
   `make test` turns exactly that group green.
 - `make run` rebuilds `cli/bin/bake` if needed and runs it once in `sample/`: on
-  a terminal, a menu (`bake`, then `inspect` and `error`, each with a submenu;
-  `MENU` in the `Makefile`), styled or plain; otherwise `make run SHOW=inspect
-  COLOR=never ARGS=…` (any name in `SHOWS`), or a plain bake. Grow the sample
-  with every feature.
+  a terminal, a menu (`bake`, `check`, then `inspect` and `error`, each with a
+  submenu; `MENU` in the `Makefile`), styled or plain; otherwise `make run
+  SHOW=inspect COLOR=never ARGS=…` (any name in `SHOWS`), or a plain bake. Grow
+  the sample with every feature.
 - One-off Crystal scripts (generating fixtures, say) go in `cli/` as
   `require "./src/bake"`, run with `crystal run`, then get deleted; from the
   scratch folder the compiler can't require the repo's files.

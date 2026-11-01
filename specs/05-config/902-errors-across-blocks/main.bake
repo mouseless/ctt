@@ -1,0 +1,11 @@
+define metamodel { src: "../../model.schema.json"; }
+
+config {
+  ordr {
+    annotations: main base;
+  }
+}
+
+annotations {
+  :type { add: entty; }
+}

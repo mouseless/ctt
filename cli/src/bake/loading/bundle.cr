@@ -1,6 +1,10 @@
+require "../diagnostics/collecting"
+
 module Bake::Loading
   # Everything an entry sheet reads, in import order.
   class Bundle
+    include Diagnostics::Collecting
+
     EXTENSION = ".bake"
     ANY       = "*"
     ANY_DEPTH = "**"
@@ -29,7 +33,8 @@ module Bake::Loading
       @sheet_count += 1
       text = File.read(path)
       started = Time.instant
-      sheet = Parsing::Parser.parse(text, path.relative_to(@base).to_posix.to_s)
+      sheet, errors = Parsing::Parser.parse_all(text, path.relative_to(@base).to_posix.to_s)
+      @errors.concat(errors)
       @parse_time += Time.instant - started
       @definitions.concat(sheet.annotations)
       sheet.items.each do |item|
@@ -37,9 +42,9 @@ module Bake::Loading
         in Syntax::Target      then @targets << item
         in Syntax::LayerEntry  then @layers << item
         in Syntax::ConfigBlock then item.settings.each { |setting| @settings << {setting, path.parent} }
-        in Syntax::Import      then import(item, path.parent)
+        in Syntax::Import      then checking { import(item, path.parent) }
         in Syntax::Source      then @sources << {item, path.parent}
-        in Syntax::ExportBlock then export(item, path)
+        in Syntax::ExportBlock then checking { export(item, path) }
         end
       end
     end
