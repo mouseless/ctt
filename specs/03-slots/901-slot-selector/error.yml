@@ -1,1 +1,3 @@
-expected: { line: 4, column: 8, message: "'::title' is not supported yet" }
+expected:
+- { line: 3, column: 1, message: "'components' is not supported yet" }
+- { line: 4, column: 8, message: "'::title' is not supported yet" }

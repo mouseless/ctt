@@ -58,7 +58,10 @@ module Bake::Baking
     end
 
     private def place(entry : Syntax::LayerEntry) : Nil
-      list = entry.axis == Parsing::DefineParser::TIER ? @tiers : @levels
+      tier = entry.axis == Parsing::DefineParser::TIER
+      list, other = tier ? {@tiers, @levels} : {@levels, @tiers}
+      raise LayerAxisError.new(entry.position, entry.name, tier ? Parsing::DefineParser::LEVEL : Parsing::DefineParser::TIER) if other.includes?(entry.name)
+
       list.delete(entry.name)
       target = entry.target
       at = entry.target_position

@@ -76,13 +76,14 @@ module Bake::Output
       rules = @trace.rules.select { |traced| sets?(traced.rule, named, property) }
       misses = rules.flat_map do |traced|
         traced = traced.copy_with(order: traced.configure)
-        found = misses(traced, member)
+        found = misses(traced, member, configure: true)
         next found unless found.empty? && edits?(traced.rule, named)
 
         filter = Filters::AnnotationFilter.new(named, traced.rule.position)
-        next found if filter.matches?(member)
+        failure = @trace.lacking(traced.rule, member) { filter.failure(member) unless filter.matches?(member) }
+        next found unless failure
 
-        [MissLine.new(traced.rule, traced.order, traced.rule.selectors.each_index.to_a, filter.failure(member))]
+        [MissLine.new(traced.rule, traced.order, traced.rule.selectors.each_index.to_a, failure)]
       end
 
       NameMisses.new(subject, rules.size, misses)
@@ -124,8 +125,10 @@ module Bake::Output
       end
     end
 
-    private def misses(traced : Baking::TracedRule, member : Domain::Member) : Array(MissLine)
-      traced.rule.misses(member).map { |index, failure| MissLine.new(traced.rule, traced.order, [index], failure) }
+    # As the rule found the member when it ran.
+    private def misses(traced : Baking::TracedRule, member : Domain::Member, configure : Bool = false) : Array(MissLine)
+      found = @trace.misses(traced.rule, configure, member) || traced.rule.misses(member)
+      found.map { |index, failure| MissLine.new(traced.rule, traced.order, [index], failure) }
     end
 
     # How many of the newest entries still stand: one, or for a multiple

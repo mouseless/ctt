@@ -1,0 +1,9 @@
+expected:
+  model:
+    types:
+    - name: Order
+      annotations:
+      - { name: Entity, rank: 1 }
+      - { name: Tag }
+      methods:
+      - { name: Delete, annotations: [] }

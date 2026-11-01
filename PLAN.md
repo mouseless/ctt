@@ -64,9 +64,9 @@ Every eval run adds its agent's spec gaps to the list below.
 ## Next
 
 - [ ] Probe gaps, from the `evals/grammar-probe` runs of 2026-10-28, -29, -30
-  and 2026-11-02, most hit first; spec gaps settle in phase 3 in
+  and 2026-11-02 (two), most hit first; spec gaps settle in phase 3 in
   [docs/specs.md](docs/specs.md):
-  1. a misspelled `#name` is silent (3 runs; settled by "every rule is expected
+  1. a misspelled `#name` is silent (4 runs; settled by "every rule is expected
      to hit" below)
   2. what `.title` without parentheses reads on text (2 runs)
   3. a query page can't be expressed without `plural()`, and which members get
@@ -81,7 +81,8 @@ Every eval run adds its agent's spec gaps to the list below.
   8. plain `--why-not` can't tell which path of a list a line is about
   9. the EBNF header's `add:button { ... }` example contradicts `block-decl`
   10. which components and slots are built in (`page-title`, `button`, page's
-      `::title`) is unsaid (2 runs)
+      `::title`) is unsaid (3 runs), and whether `::title` is page's own slot or
+      any title slot below it
   11. what `!global max` and `!global absolutemax` resolve to
   12. whether `#delete` alone matches any kind is unsaid
   13. that a `remove` in a later sheet undoes an `add` at the same order is only
@@ -90,29 +91,29 @@ Every eval run adds its agent's spec gaps to the list below.
       implied
   15. exported members get `"annotations": []`; no example shows it
   16. that `[method#update]` reaches an owner by its kind's name isn't stated
-      as a rule
+      as a rule (2 runs)
   17. what a bare name means as a component prop value is unsaid (annotation
       properties reject it)
-  18. `--why-not` judges a rule against the final model: a build that missed at
-      its time (it read `rank` before the configure phase set it) shows as
-      `(every rule adding dangerous hits)`; judge each rule against the member
-      as it was when the rule ran
-  19. no warning when a build reads a property that a configure sets later in
-      the same tier (`:annotation(entity[rank])` before `rank: 1`); the
-      same-order warning covers only annotations added later
-  20. how to order a build after a configure without `define layer` is unsaid;
-      the agent inferred `!global +10` from the slot numbers
-  21. no example of a bare field test inside `:annotation()` (`entity[rank]`),
-      nor that `[rank]` is truthiness, so `rank: 0` fails it
-  22. whether a filter on a property the annotation doesn't declare is a build
-      error or never matches is unsaid
-  23. which error a bare name as a value gives is unsaid
-  24. that a one-word order (`!main`) is a tier or a level by which axis holds
-      the name is only implied
-  25. "the later sheet wins" makes fixes depend on file names under `./rules/*`;
-      the docs don't say when to use a position instead
-  26. with any syntax error, a rule reports only its first unbuilt construct,
-      and unbuilt targets (`slots`, `components`) go unreported
+  18. a rule reports only its first unbuilt construct: `'::title' is not
+      supported yet` hides the `l()` and `$` after it
+  19. whether `check` catches a non-nullable property no rule sets, or only a
+      run does, is unsaid
+  20. whether `^=`, `$=` and `*=` compare text case-sensitively is unsaid
+  21. that an order after a comma list (`a, b !override { … }`) is the whole
+      rule's, not the last selector's, isn't stated
+  22. whether writing the default tier (`!main`) changes anything is unsaid
+- [ ] Open spec questions, moved from [docs/specs.md](docs/specs.md):
+  - `group-by` in slots is left out until a real case appears.
+  - Naming in navigation: kebab-case like everything else, so a future `-`
+    operator would need spaces around it, and lookup would match
+    case-insensitively without dashes (`url` finds `URL`). To confirm.
+  - Scoped slot props: Vue slots hand data to their content (`#body="{ data
+    }"`). Could slot props replace the `$fetch.parent("row.")` and
+    `$fetch.parent("data.")` strings, and how would a sheet name them?
+  - Composites: with list slots (the action column's items slot is `slots;`),
+    several components share a slot directly, as the data-table actions column
+    does with its buttons. Is a composite still needed anywhere, or was it only
+    a workaround for single slots?
 - [ ] Every rule is expected to hit (decided 2026-10-30), replacing the
   planned warning for a `#name` that matches no member (the probe gap both
   runs found: a misspelled `#name` is silent):

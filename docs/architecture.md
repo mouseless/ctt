@@ -133,7 +133,8 @@ Prepare gathers what the sheets name and compiles the rules.
   (targets, `multiple`, typed properties), checks every rule against them and
   the metamodel, and turns each declaration into a `Step` that adds, removes
   or sets a property, placed by its order (see `Layers` below). Steps are
-  sorted into a `Program`.
+  sorted into a `Program`. The sorted steps also give the order warnings: a
+  rule reading an annotation or property that's only placed after it runs.
 
 ### Run
 
@@ -142,9 +143,11 @@ earlier ones did. A set from an `add` block configures the very annotation
 that `add` placed. It returns a `Result`: the edited model, ready to export.
 
 For `inspect`, it also records every change in a `Trace`, with the rule and
-order behind it, and a property's value as JSON. The answers are built from that
-trace, so an explanation always matches what the run did. Other commands record
-nothing.
+order behind it, and a property's value as JSON. Before the first step of a
+rule whose match can change during the run (it reads annotations, or edits
+one), it also records how that rule found every member then. The answers are
+built from that trace, so an explanation always matches what the run did, and
+`--why-not` judges a rule as it ran. Other commands record nothing.
 
 ### Write
 

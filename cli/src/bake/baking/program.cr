@@ -11,7 +11,7 @@ module Bake::Baking
   # add a block's set belongs to, `key` what steps sort by.
   record Step, rule : Syntax::Rule, declaration : Syntax::Declaration, action : Action, name : String, name_id : Int32,
     multiple : Bool, targets : Array(Int32), property : String?, value : JSON::Any?, parent : Int32?, key : Int64, order : String,
-    sequence : Int32
+    tier : String?, sequence : Int32
 
   # The sheets, checked and sorted: run on a model, it needs nothing else.
   class Program
@@ -34,6 +34,7 @@ module Bake::Baking
       placed = {} of Int32 => Array({Domain::Member, JSON::Any})
       origins = {} of UInt64 => Position
       steps.each do |step|
+        trace.snapshot(step, model.members)
         if parent = step.parent
           placed[parent]?.try(&.each { |member, entry| set(step, member, entry, trace) })
         elsif step.action.set?

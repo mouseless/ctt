@@ -1,0 +1,29 @@
+define metamodel { src: "../../model.schema.json"; }
+define model { "types": [{ "name": "Order", "methods": [{ "name": "Delete" }] }] }
+
+define layer {
+  tier {
+    late { after: main; }
+  }
+}
+
+define annotation {
+  entity {
+    target: type;
+    rank: number?;
+  }
+  dangerous { target: method; }
+  tag {
+    target: type;
+    label: string?;
+  }
+}
+
+annotations {
+  :type { add: entity; }
+  /* deleting a ranked entity can't be undone */
+  :type:annotation(entity[rank]) :method { add: dangerous; }
+  entity:type { rank: 1; }
+  tag:type { label: "order"; }
+  :type !late { add: tag; }
+}

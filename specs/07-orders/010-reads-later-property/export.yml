@@ -1,0 +1,8 @@
+expected:
+  model:
+    types:
+    - name: Order
+      annotations:
+      - { name: Entity, route: order }
+      methods:
+      - { name: Delete, annotations: [] }

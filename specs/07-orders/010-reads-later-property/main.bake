@@ -1,0 +1,18 @@
+define metamodel { src: "../../model.schema.json"; }
+define model { "types": [{ "name": "Order", "methods": [{ "name": "Delete" }] }] }
+
+define annotation {
+  entity {
+    target: type;
+    route: string?;
+    rank: number?;
+  }
+  dangerous { target: method; }
+}
+
+annotations {
+  :type:annotation(entity[rank]) :method { add: dangerous; }
+  entity:type:annotation(entity[route]) { rank: 1; }
+  :type { add: entity { route: "orders"; } }
+  entity:type { route: "order"; }
+}

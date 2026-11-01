@@ -112,6 +112,7 @@ Customer has no rank and OrderLine no Delete. The question: `bake inspect
 | 2026-10-30   | Opus 5.5 | 79,500 | 19    | 208 s | 24 of 24 members, unchanged (it dropped `:is()` itself) | 9 of 9 | written, not bakeable | both found and fixed | —                                    | —        |
 | 2026-10-30-2 | Opus 5.5 | 71,654 | 19    | 117 s | 24 of 24 members, unchanged (dropped `:is()` itself)    | 9 of 9 | written, not bakeable | both found and fixed | —                                    | —        |
 | 2026-11-02   | Opus 5.5 | 74,730 | 21    | 220 s | —                                                       | —      | written, not bakeable | both found and fixed | 24 of 24 members, with `!global +10` | 10 of 10 |
+| 2026-11-02-2 | Opus 5.5 | 74,074 | 35    | 353 s | —                                                       | —      | written, not bakeable | both found and fixed | 24 of 24 members, a later tier       | 10 of 10 |
 
 From the first run after 2026-11-02, E replaces A and B2 replaces B: A's
 syntax was a small part of what bake builds now, and D covers its `remove`;
@@ -152,3 +153,12 @@ the expected answer). The run also caught the reference making the same mistake,
 fixed since. C now stops on "not supported yet" for each unbuilt construct
 instead of `$`. D's removal was raised to `!override` rather than the add
 lowered; both fix it. Its 11 gaps, 9 new, are in [PLAN.md](../../PLAN.md).
+
+2026-11-02-2: rerun after `--why-not` began judging rules as they ran, a warning
+for builds reading configured values, and E no longer limiting which blocks a
+sheet uses. Per task: E 64,276 tokens, 6 tools, 46 s; B2 2,000, 7, 69 s; C
+3,400, 9, 101 s; D 4,500, 13, 137 s. E used a later tier for dangerous on the
+first try, with no warning to fix. C now hears about `slots` and `components`
+too. D moved `!override` from the add to the removal. A check of the transcript
+found no reads outside the three docs and the run folder. Its 7 gaps, 4 new, are
+in [PLAN.md](../../PLAN.md).

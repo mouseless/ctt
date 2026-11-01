@@ -125,7 +125,8 @@ baked 3 sheets into 1 file in 1.1 ms
 
 - `--why` shows each value's history: what set it, and what it overrode.
 - `--why-not` shows why a member didn't get something: each rule that would
-  have added it, and what that rule expected.
+  have added it, and what that rule expected, judged as the member was when
+  the rule ran, not as it ends up.
 - Give both to get both answers, `--why`'s first.
 
 When nothing matches, or the target doesn't parse, but it is a member's full

@@ -1,0 +1,13 @@
+define metamodel { src: "../../model.schema.json"; }
+
+slots {
+  page ::title { add: $type.methods; }
+}
+
+relations {
+  :type { add: owner; }
+}
+
+components {
+  button { label: "Save"; }
+}

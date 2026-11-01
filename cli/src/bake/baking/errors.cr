@@ -6,6 +6,8 @@ module Bake::Baking
   sheet_error AnnotationNotLastError, message: "an annotation goes on the last compound, the member it sits on"
   sheet_error BareNameError, text : String, message: "expected a value, found '#{text}'; quote text, as in \"#{text}\""
 
+  sheet_error LayerAxisError, name : String, axis : String, message: "'#{name}' is already a #{axis}; a layer is a tier or a level, not both"
+
   # A non-nullable property still unset when the run ends, reported where
   # the annotation came from: a rule, or else the model's file.
   located_error MissingPropertyError, member : Domain::Member, named : String, property : String,

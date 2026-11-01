@@ -5,6 +5,7 @@ module Bake::Parsing
     CONFIG  = "config"
     EXPORT  = "export"
     TARGETS = {"annotations", "relations", "slots", "components"}
+    BUILT   = {"annotations"}
 
     def initialize(@parsers : ParserRegistry)
     end
@@ -35,7 +36,8 @@ module Bake::Parsing
         start = cursor.advance
         items << Syntax::ExportBlock.new(@parsers.configs.parse_body, start.position)
       elsif target_start?
-        items << parse_target
+        target = parse_target
+        items << target if BUILT.includes?(target.kind)
       else
         raise ExpectedError.new(cursor.current.position, "'#{IMPORT}', '#{CONFIG}', '#{EXPORT}', '#{DEFINE}' or a target (#{TARGETS.join(", ")})", cursor.describe(cursor.current))
       end
@@ -53,6 +55,7 @@ module Bake::Parsing
 
     private def parse_target : Syntax::Target
       kind = cursor.advance
+      @parsers.keeping { raise Diagnostics::NotSupportedError.new(kind.position, kind.text) unless BUILT.includes?(kind.text) }
       order, default = @parsers.orders.parse
       @parsers.keeping { raise DefaultPlacementError.new(kind.position) if default }
 

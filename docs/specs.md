@@ -32,6 +32,9 @@ a metamodel (a JSON Schema) describes its shape.
   PascalCase, without an `Attribute` suffix: `add: entity` adds `Entity`, and
   `data-table` is `DataTable`.
 - A comment right before a rule becomes that rule's reason in diagnostics.
+- The syntax is [bake.ebnf](bake.ebnf), in W3C EBNF; what each construct means
+  is this document's. [examples.md](examples.md) rewrites real baked features as
+  sheets.
 
 ## Not built yet
 
@@ -328,8 +331,10 @@ The parts:
 - `.annotation`: the member has the annotation, its own role included. Short for
   `:annotation(name)`.
 - `:annotation(name filters)`: has the annotation, filtered by its own
-  properties: `:annotation(ui-data[label])`. Pairs with `:relation(role
-  filters)`.
+  properties: `:annotation(ui-data[label])`, `:annotation(entity[rank])`. A bare
+  `[property]` is truthiness, as for fields below: `rank: 0` fails
+  `entity[rank]`. A property the annotation doesn't declare is an error. Pairs
+  with `:relation(role filters)`.
 - `#name`: the member's id, short for `:id(name)` and `[id=name]`. `#(expr)`
   computes it.
 - `[field op value]`, `[field]`: a member field, with `=`, `^=`, `$=` or `*=`. A
@@ -598,7 +603,8 @@ annotations {
   annotation, the model's included, must have each non-nullable property set.
   Otherwise the build fails, pointing to that property as the next thing to
   inspect.
-- A bare name is never a value: quote text (`path: "orders"`).
+- A bare name is never a value: quote text (`path: "orders"`). `path: orders;`
+  fails with `expected a value, found 'orders'; quote text, as in "orders"`.
 - In the model, an annotation is `{ "name": "UiRoute", "path": "orders" }`, in
   the member's `annotations`; a property never set is absent.
 
@@ -792,7 +798,8 @@ call (`l()` or a plugin function), or a `$` expression: a few roots, navigated
 with `.`, the `@` and `~` shorthands, text conversions and `:is()` filtering.
 
 - **Literals**: strings in double quotes only (`"text"`), numbers (`12`, `-3`,
-  `1.5`), `true`, `false`, and `null` to clear a property (`icon: null;`).
+  `1.5`), `true`, `false`, and `null` to clear a property (`icon: null;`);
+  `remove:` removes a thing (`remove: button;`).
 - **JSON values**: a `[` or `{` right after a declaration's `:` opens a JSON
   array or object, as strict JSON: `page-sizes: [5, 10, 25];`, `options: {
   "sortable": true };`. A `{` after a value (`add: button { ... }`) or a bare
@@ -813,7 +820,6 @@ with `.`, the `@` and `~` shorthands, text conversions and `:is()` filtering.
 - **`$` expressions**: `$` starts an expression rooted in the run context, and
   the root is whatever that context holds: a model value (`$member`, `$type`,
   `$types`, `$path(...)`) or a builder (`$fetch`, `$exec`).
-- `remove:` removes a thing (`remove: button;`); `null` only empties a property.
 
 | Root              | Value                                                            |
 | ----------------- | ---------------------------------------------------------------- |
@@ -860,10 +866,8 @@ components {
 }
 ```
 
-- An emit is an action slot. The reserved one is `@action;` (`action:
-  slot(action);`, also `slot(action);`), written `::action`; other emits are
-  declared the same way, as in `@click?;` for `click: slot(action)?;`.
-- `action` is a family: `slot(action)` takes `remote-action`, `local-action` (a
+- An emit is an action slot ([Component declarations](#component-declarations)).
+  `action` is a family: `slot(action)` takes `remote-action`, `local-action` (a
   composable), `composite-action` (combines two actions) or `publish-action`
   (publishes to the page context, or as an event).
 - Data is a family too: `inline-data`, `remote-data`, `parent-data`. Any prop is
@@ -897,13 +901,15 @@ config {
 }
 ```
 
-Filters never see component values.
-
 A rule that reads an annotation another rule adds in the same order slot,
 written after it, never sees it: only where the two are written would decide.
 Bake warns at the filter, `reads .entity, which rules/domain.bake:9:3 adds later
-at the same order`; give one of them an order. Different orders, or the adder
-written first, work as meant.
+at the same order`; give one of them an order. The same goes for a property
+another rule sets (`:annotation(entity[rank])`), and for a build reading a
+property that a configure in its tier sets, since the tier's configures run
+after its builds: `reads entity.rank, which rules/base.bake:4:3 sets after this
+build, in the configure phase; build it in a later tier`. Different orders, or
+the writer first, work as meant.
 
 **Layers.** Declarations apply by tier, then phase (build before configure),
 then level, then position; each tier builds and configures before the next tier
@@ -931,13 +937,26 @@ define layer {
 - The phase is never written; the declaration decides it. `add` and `remove`
   build: they decide what exists. Every other declaration configures what
   exists, the block after `add: x { ... }` included. So a later tier's builds
-  see the earlier tier's values.
+  see the earlier tier's values, and a build that reads a configured value goes
+  in a later tier:
+
+```css
+define layer { tier { derived { after: main; } } }
+
+annotations {
+  entity:type[name^=order] { rank: 1; }
+  /* rank is configured in main, so this builds after it */
+  :type:annotation(entity[rank]) :method#delete !derived { add: dangerous; }
+}
+```
 
 **Orders.** A `!` order goes before `{` on targets and rules, and at the end of
 declarations. Its parts are a tier, a level and a position, in that order,
 separated by spaces and each optional; everything after `!`, up to `{`, `;` or
 the next `!`, is the order. A deeper order inherits the parts it doesn't give:
-config, then target, rule, nested rule, declaration.
+config, then target, rule, nested rule, declaration. A name is a tier or a level
+by the axis that defines it, so `!main` is a tier and `!override` a level; a
+name on both axes is an error.
 
 | Order                                                  | Meaning                             |
 | ------------------------------------------------------ | ----------------------------------- |
@@ -963,6 +982,9 @@ config, then target, rule, nested rule, declaration.
   built-in layers. Global orders use the offset alone, across the full 32-bit
   range.
 - On equal orders, the later sheet in import order wins, then the later line.
+  With a glob import, that's file names: when a rule must win over another, give
+  it the order that says so (`!override`, `!+10`) rather than lean on where the
+  file sorts.
 - `min`, `max`, `absolutemin`, `absolutemax`, `global` and `default` are
   reserved; a tier or level can't take those names.
 - `!default` isn't an order: it makes a declaration assign only if the property
@@ -977,11 +999,6 @@ orders sort: the tier's first letter, the phase (`±` build, `~` configure), the
 level's first letter, and the offset as four signed digits. `M±B+0000` is a main
 build at base level, at zero; `T~O-4990` a theme configure at override level, at
 `min`. A global order shows `???`.
-
-## Grammar
-
-The syntax is defined in [bake.ebnf](bake.ebnf), in W3C EBNF notation. It owns
-the syntax only; what each construct means is this document's.
 
 ## Build errors
 
@@ -1013,8 +1030,13 @@ build (`--mode production`) fails on them, as on errors.
   `default`.
 - A layer placed `before:` or `after:` a name no axis has: a warning, and the
   entry goes last.
-- A rule reading an annotation that a rule in the same order slot adds later: a
-  warning.
+- A rule reading an annotation that a rule in the same order slot adds later,
+  or a property that one sets later: a warning. So is a build reading a property
+  that a configure in its tier sets, since configures run after the tier's
+  builds.
+- A name defined as both a tier and a level.
+- A `:annotation(name [property])` filter on a property the annotation doesn't
+  declare.
 - A role whose `opposite` doesn't name it back.
 - An annotation property it doesn't declare, a value of the wrong type, or
   `null` on a non-nullable property.
@@ -1095,113 +1117,3 @@ components {
   }
 }
 ```
-
-## Real configurations
-
-Two existing baked features, rewritten as sheets. Both assume a base sheet that
-gives every member its default component (`column:property { add: text; }`) and
-adds the optional actions column where a table has actions (`data-table::actions
-{ add; }`). Without it, the column and dialog content they edit would render
-missing-component placeholders, and the actions column rules would match
-nothing. Both also use a `theme` tier and an `infra` level, defined as in
-[Order](#order).
-
-**DescriptionProperty**
-
-```css
-define annotation {
-  ui-description { target: property, parameter; }
-}
-
-annotations !infra {
-  :property[name$=description],
-  :parameter[name$=description] {
-    add: ui-description;
-  }
-}
-
-components {
-  field:property.ui-description { wide: true; }
-
-  data-table::columns(.ui-description) > column !theme { add: dialog; }
-
-  dialog.ui-description::open > button {
-    icon: "pi pi-eye";
-    label: l($member.name.title());
-  }
-
-  :parameter.ui-description { add: textarea; }
-  input-group:parameter.ui-description { wide: true; }
-
-  dialog:property::content > * { data: $fetch.parent() !default; }
-}
-```
-
-**DataTableDefaults**
-
-```css
-slots {
-  /* assumed navigation to the listed item type */
-  data-table:method::columns { add: $member.return-type.properties:is(.ui-data); }
-}
-
-components {
-  data-table:method {
-    rows: 5;
-    paginator: true;
-  }
-
-  data-table:method action-column {
-    frozen: true;
-    align-right: true;
-    exportable: false;
-  }
-
-  data-table::actions remote-action:method.ui-action { params: $fetch.parent("row") !+10; }
-
-  data-table::columns(.ui-data) > column {
-    title: l($member@ui-data.label);
-    exportable: true;
-  }
-
-  data-table::columns(.ui-data) > column::content > * {
-    data: $fetch.parent("row." + $member@ui-data.prop) !default !theme max;
-  }
-
-  data-table::columns(.ui-data) > column::footer-template > * {
-    data: $fetch.parent("data." + $member@ui-data.prop) !default !theme max;
-  }
-
-  page#($member~locatable.name) data-table::columns(:property:relation(locatable)) > column {
-    hidden: true;
-  }
-
-  /* button defaults inside data tables */
-  data-table action-column > button,
-  data-table::columns ::open > button {
-    variant: "text" !+10;
-    rounded: true !+10;
-    &:has-icon { label: "" !+10; }
-  }
-}
-```
-
-DataTableDefaults now covers everything except the export schema and three
-imperative parts with no sheet form yet: reloading on action events, event
-scoping, and the locatable label lookup. They wait for rules and plugin
-functions that can express them. `:has-icon` is a plugin function checking the
-member's icon annotation; `$member.return-type` is a reference.
-
-## Open questions
-
-- `group-by` in slots is left out until a real case appears.
-- Naming in navigation: kebab-case like everything else, so a future `-`
-  operator would need spaces around it, and lookup would match
-  case-insensitively without dashes (`url` finds `URL`). To confirm.
-- Scoped slot props: Vue slots hand data to their content (`#body="{ data }"`).
-  Could slot props replace the `$fetch.parent("row.")` and
-  `$fetch.parent("data.")` strings, and how would a sheet name them?
-- Composites: with list slots (the action column's items slot is `slots;`),
-  several components share a slot directly, as the data-table actions column
-  does with its buttons. Is a composite still needed anywhere, or was it only a
-  workaround for single slots?

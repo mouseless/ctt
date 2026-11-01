@@ -1,0 +1,13 @@
+define metamodel { src: "../../model.schema.json"; }
+
+define annotation {
+  entity {
+    target: type;
+    rank: number?;
+  }
+  ranked { target: type; }
+}
+
+annotations {
+  :type:annotation(entity[rnak]) { add: ranked; }
+}

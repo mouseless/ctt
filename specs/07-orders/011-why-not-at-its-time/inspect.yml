@@ -1,0 +1,20 @@
+- command: bake inspect ':method' dangerous --why-not
+  expected:
+  - members:
+    - member: Order.Delete
+      names:
+      - name: dangerous
+        rules: 1
+        misses:
+        - expected: "expected an owner to match :type:annotation(entity[rank]) but none does"
+          rule: { line: 25 }
+- command: bake inspect ':type' tag.label --why-not
+  expected:
+  - members:
+    - member: Order
+      names:
+      - name: tag.label
+        rules: 1
+        misses:
+        - expected: "expected annotations to include .tag but it has .entity"
+          rule: { line: 27 }

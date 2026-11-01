@@ -146,8 +146,8 @@ them.
 - Under an agent (`CLAUDECODE` and the like), bake prints YAML by itself: run
   it with `BAKE_AGENT=0` to see what people see. The spec helper clears those
   variables, and `make run` sets `BAKE_AGENT=0`.
-- `README.md` quotes `bake --help` verbatim; paste it again whenever an option
-  or the usage changes.
+- `README.md` shows a small sample and its real output; rerun it when that
+  output changes.
 - `.github/workflows/regular-checks.yml`, on pushes and pull requests to
   `main`: Build (format check, release build), Test (the specs as one binary
   under kcov) and Coverage (job summary with each file's missed lines; fails
