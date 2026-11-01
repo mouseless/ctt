@@ -28,7 +28,7 @@ module Bake::Parsing
       case kind.text
       when ANNOTATION then annotations(@parsers.configs.parse_body)
       when LAYER      then layers(@parsers.configs.parse_body)
-      else                 cursor.fail(kind, "'#{SheetParser::DEFINE} #{kind.text}' is not supported yet")
+      else                 raise Diagnostics::NotSupportedError.new(kind.position, "#{SheetParser::DEFINE} #{kind.text}")
       end
     end
 
@@ -41,12 +41,12 @@ module Bake::Parsing
 
       src = nil.as(Syntax::SettingValue?)
       @parsers.configs.parse_body.each do |setting|
-        cursor.fail_at(setting.position, "unknown setting '#{setting.name}' in '#{SheetParser::DEFINE} #{kind.text}'; use #{SRC}") unless setting.name == SRC
+        raise SourceSettingError.new(setting.position, setting.name, kind.text) unless setting.name == SRC
 
         src = setting.values.first
       end
 
-      cursor.fail(kind, "'#{SheetParser::DEFINE} #{kind.text}' needs a #{SRC} or inline JSON") unless src
+      raise SourceNeededError.new(kind.position, kind.text) unless src
 
       Syntax::Source.new(kind.text, kind.position, src, nil)
     end
@@ -55,7 +55,7 @@ module Bake::Parsing
     # its properties.
     private def annotations(settings : Array(Syntax::Setting)) : Array(Syntax::AnnotationDefinition)
       settings.map do |entry|
-        cursor.fail_at(entry.position, "expected an annotation, as in '#{entry.name} { ... }'") unless entry.values.empty?
+        raise AnnotationEntryError.new(entry.position, entry.name) unless entry.values.empty?
 
         Syntax::AnnotationDefinition.new(entry.name, entry.position, entry.settings)
       end
@@ -64,29 +64,29 @@ module Bake::Parsing
     # `tier { theme { after: main; } }`, `level { override; }`.
     private def layers(settings : Array(Syntax::Setting)) : Array(Syntax::LayerEntry)
       settings.flat_map do |axis|
-        cursor.fail_at(axis.position, "expected '#{TIER}' or '#{LEVEL}', found '#{axis.name}'") unless {TIER, LEVEL}.includes?(axis.name)
+        raise ExpectedError.new(axis.position, "'#{TIER}' or '#{LEVEL}'", "'#{axis.name}'") unless {TIER, LEVEL}.includes?(axis.name)
 
         axis.settings.map { |entry| layer(axis.name, entry) }
       end
     end
 
     private def layer(axis : String, entry : Syntax::Setting) : Syntax::LayerEntry
-      cursor.fail_at(entry.position, "'#{entry.name}' is reserved for positions") if RESERVED.includes?(entry.name)
+      raise ReservedLayerError.new(entry.position, entry.name) if RESERVED.includes?(entry.name)
 
       placement = nil.as(String?)
       target = nil.as(Syntax::SettingValue?)
       entry.settings.each do |property|
-        value = property.values.first? || cursor.fail_at(property.position, "expected '#{property.name}: ...'")
+        value = property.values.first? || raise PlacementValueError.new(property.position, property.name)
         case property.name
         when AT
-          cursor.fail_at(value.position, "expected first or last, found '#{value.text}'") unless ENDS.includes?(value.text)
+          raise ExpectedError.new(value.position, ENDS.join(" or "), "'#{value.text}'") unless ENDS.includes?(value.text)
 
           placement = value.text
         when BEFORE, AFTER
           placement = property.name
           target = value
         else
-          cursor.fail_at(property.position, "unknown placement '#{property.name}'; use #{AT}, #{BEFORE} or #{AFTER}")
+          raise UnknownPlacementError.new(property.position, property.name)
         end
       end
 

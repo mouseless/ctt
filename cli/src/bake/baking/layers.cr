@@ -31,7 +31,7 @@ module Bake::Baking
         elsif levels.includes?(word.text)
           level = word.text
         else
-          raise Diagnostics::SheetError.new(word.position, "unknown tier or level '#{word.text}'#{Diagnostics::Hint.for(word.text, tiers + levels)}")
+          raise UnknownLayerError.new(word.position, word.text, tiers + levels)
         end
       end
 

@@ -51,7 +51,7 @@ module Bake::Parsing
       COMMENT_OPEN.size.times { advance }
       text = String.build do |io|
         until at?(COMMENT_CLOSE)
-          char = peek || raise Diagnostics::SheetError.new(start, "unclosed comment")
+          char = peek || raise UnclosedCommentError.new(start)
           io << char
           advance
         end
@@ -71,7 +71,7 @@ module Bake::Parsing
       return token(TokenKind::Order, read_order, start) if char == ORDER_MARK
       return token(TokenKind::Json, read_json(start), start) if json_start?
 
-      symbol = Symbols.longest(@chars, @index) || raise Diagnostics::SheetError.new(start, "unexpected character '#{char}'")
+      symbol = Symbols.longest(@chars, @index) || raise UnexpectedCharacterError.new(start, char)
       symbol.size.times { advance }
 
       token(Symbols::TABLE[symbol], symbol, start)
@@ -158,7 +158,7 @@ module Bake::Parsing
       depth = 0
       String.build do |io|
         loop do
-          char = peek || raise Diagnostics::SheetError.new(start, "unclosed '{'")
+          char = peek || raise UnclosedError.new(start, "{")
           if char == QUOTE
             io << read_quoted
             next
@@ -198,11 +198,11 @@ module Bake::Parsing
       text = String.build do |io|
         until peek == QUOTE
           char = peek
-          raise Diagnostics::SheetError.new(start, "unclosed string") if char.nil? || char == '\n'
+          raise UnclosedStringError.new(start) if char.nil? || char == '\n'
 
           advance
           if char == ESCAPE
-            io << (peek || raise Diagnostics::SheetError.new(start, "unclosed string"))
+            io << (peek || raise UnclosedStringError.new(start))
             advance
           else
             io << char

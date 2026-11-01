@@ -2,8 +2,6 @@ module Bake::Loading
   # The metamodel and model the sheets define: the last metamodel wins, and
   # without a model the run's model is empty.
   class Sources
-    WHERE = / at line \d+, column \d+\z/
-
     def initialize(@sources : Array({Syntax::Source, Path}), @base : Path, @libs : Array(Path))
     end
 
@@ -19,7 +17,7 @@ module Bake::Loading
       models = @sources.select { |source, _| source.kind == Parsing::DefineParser::MODEL }
       return Domain::Model.empty if models.empty?
 
-      metamodel || raise Diagnostics::SheetError.new(models.first[0].position, "'define model' needs a 'define metamodel'")
+      metamodel || raise ModelWithoutMetamodelError.new(models.first[0].position)
       merged = nil.as(JSON::Any?)
       first = nil.as(String?)
       models.each do |source, folder|
@@ -53,7 +51,7 @@ module Bake::Loading
 
     # The file shown in errors, its text and, for inline JSON, where it starts.
     private def read(source : Syntax::Source, folder : Path) : {String, String, Position?}
-      documents(source, folder).first? || raise Diagnostics::SheetError.new(source.position, "no file for 'define #{source.kind}'")
+      documents(source, folder).first? || raise MissingSourceFileError.new(source.position, source.kind)
     end
 
     # A glob `src` reads every file it matches, in path order; nothing is fine.
@@ -66,7 +64,7 @@ module Bake::Loading
       return Paths.glob(src.text, folder, @libs).map { |file| document(file) } if src.text.includes?(Bundle::ANY)
 
       path = Paths.resolve(src.text, folder, @libs)
-      raise Diagnostics::SheetError.new(src.position, "no file '#{src.text}'") unless path && File.file?(path)
+      raise MissingFileError.new(src.position, src.text) unless path && File.file?(path)
 
       [document(path)]
     end
@@ -84,7 +82,7 @@ module Bake::Loading
         line += origin.line - 1
       end
 
-      raise Diagnostics::SheetError.new(Position.new(shown, line, column), error.message.to_s.sub(WHERE, ""))
+      raise Diagnostics::InvalidJsonError.new(Position.new(shown, line, column), error.message.to_s)
     end
   end
 end

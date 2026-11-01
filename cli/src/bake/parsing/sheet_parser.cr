@@ -29,7 +29,7 @@ module Bake::Parsing
         elsif target_start?
           items << parse_target
         else
-          cursor.fail(cursor.current, "expected '#{IMPORT}', '#{CONFIG}', '#{EXPORT}', '#{DEFINE}' or a target (#{TARGETS.join(", ")}), found #{cursor.describe(cursor.current)}")
+          raise ExpectedError.new(cursor.current.position, "'#{IMPORT}', '#{CONFIG}', '#{EXPORT}', '#{DEFINE}' or a target (#{TARGETS.join(", ")})", cursor.describe(cursor.current))
         end
       end
 
@@ -38,7 +38,7 @@ module Bake::Parsing
 
     private def parse_import : Syntax::Import
       cursor.advance
-      cursor.fail(cursor.current, "expected a path in quotes, found #{cursor.describe(cursor.current)}") unless cursor.current.kind.text?
+      raise ExpectedError.new(cursor.current.position, "a path in quotes", cursor.describe(cursor.current)) unless cursor.current.kind.text?
 
       path = cursor.advance
       cursor.expect(TokenKind::Semicolon, ";")
@@ -49,7 +49,7 @@ module Bake::Parsing
     private def parse_target : Syntax::Target
       kind = cursor.advance
       order, default = @parsers.orders.parse
-      cursor.fail(kind, "'!default' goes on declarations") if default
+      raise DefaultPlacementError.new(kind.position) if default
 
       open = cursor.expect(TokenKind::LeftBrace, "{")
       rules = [] of Syntax::Rule

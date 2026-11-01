@@ -2,8 +2,6 @@ module Bake::Domain
   # The run's data: the JSON as read, defaults filled in, its members found
   # through the metamodel's kinds and children.
   class Model
-    WHERE = / at line \d+, column \d+\z/
-
     getter json : Hash(String, JSON::Any)
     getter roots : Array(Member)
     # Every member, owners before their children.
@@ -26,7 +24,7 @@ module Bake::Domain
         member.kind.references.each_key do |field|
           id = member.json[field]?.try(&.as_s?) || next
           found = by_id[id]? || next
-          raise ArgumentError.new("'#{id}' names #{found.size} members") if found.size > 1
+          raise AmbiguousReferenceError.new(id, found.size) if found.size > 1
 
           member.references[field] = found.first
         end
@@ -40,7 +38,7 @@ module Bake::Domain
     def self.read(text : String, shown : String, metamodel : Metamodel) : Model
       from_json(JSON.parse(text), metamodel)
     rescue error : JSON::ParseException
-      raise Diagnostics::SheetError.new(Position.new(shown, error.line_number, error.column_number), error.message.to_s.sub(WHERE, ""))
+      raise Diagnostics::InvalidJsonError.new(Position.new(shown, error.line_number, error.column_number), error.message.to_s)
     rescue error : ArgumentError
       raise Diagnostics::ModelError.new(shown, error.message.to_s)
     end
@@ -54,7 +52,7 @@ module Bake::Domain
     private def self.member(kind : Kind, json : JSON::Any, metamodel : Metamodel, owner : Member?) : Member
       object = json.as_h
       unless object[Member::NAME]?.try(&.as_s?)
-        raise ArgumentError.new("every #{kind.keyword} needs a name")
+        raise UnnamedMemberError.new(kind.keyword)
       end
 
       object[Member::ANNOTATIONS] ||= JSON::Any.new([] of JSON::Any)

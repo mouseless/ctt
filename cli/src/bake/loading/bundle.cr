@@ -13,8 +13,6 @@ module Bake::Loading
     getter sheet_count = 0
     getter parse_time = Time::Span.zero
 
-    SEARCHED = "in the search paths"
-
     def self.load(entry : String, relative_to : String = Dir.current, libs : Array(Path) = [] of Path) : Bundle
       bundle = new(Path[relative_to].expand, libs)
       bundle.read(Path[entry].expand)
@@ -48,7 +46,7 @@ module Bake::Loading
 
     # Only the entry sheet, read first, exports.
     private def export(block : Syntax::ExportBlock, sheet : Path) : Nil
-      raise Diagnostics::SheetError.new(block.position, "only the entry sheet exports") unless sheet == @read.first
+      raise ExportInImportError.new(block.position) unless sheet == @read.first
 
       @exports.concat(block.settings)
     end
@@ -63,8 +61,7 @@ module Bake::Loading
 
       path = Paths.resolve(text, folder, @libs)
       unless path && File.file?(path)
-        raise Diagnostics::SheetError.new(item.position, "no sheet '#{item.path}'") if Paths.relative?(item.path)
-        raise Diagnostics::SheetError.new(item.position, "no sheet '#{item.path}' #{SEARCHED}", Diagnostics::AddSearchPath.new)
+        raise MissingSheetError.new(item.position, item.path, searched: !Paths.relative?(item.path))
       end
 
       [path]

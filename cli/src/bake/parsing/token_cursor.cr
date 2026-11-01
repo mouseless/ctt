@@ -37,33 +37,33 @@ module Bake::Parsing
     end
 
     def expect(kind : TokenKind, text : String) : Token
-      fail(current, "expected '#{text}', found #{describe(current)}") unless current.kind == kind
+      raise ExpectedError.new(current.position, "'#{text}'", describe(current)) unless current.kind == kind
 
       advance
     end
 
     def expect_name : Token
-      fail(current, "expected a name, found #{describe(current)}") unless current.kind.name?
+      raise ExpectedError.new(current.position, "a name", describe(current)) unless current.kind.name?
 
       advance
     end
 
     def expect_assignment : Nil
       colon = expect(TokenKind::Colon, ":")
-      fail(colon, "expected whitespace after ':'") unless current.spaced
+      raise SpaceAfterColonError.new(colon.position) unless current.spaced
     end
 
     # Every setting and declaration ends with ';', the last one in a block too.
     def end_statement : Nil
       return if accept?(TokenKind::Semicolon)
 
-      fail(current, "expected ';' before '}'") if current.kind.right_brace?
-      fail(current, "expected ';', found #{describe(current)}")
+      raise SemicolonBeforeBraceError.new(current.position) if current.kind.right_brace?
+      raise ExpectedError.new(current.position, "';'", describe(current))
     end
 
     def until_closed(open : Token, &) : Nil
       until accept?(TokenKind::RightBrace)
-        fail(open, "unclosed '#{open.text}'") if at_end?
+        raise UnclosedError.new(open.position, open.text) if at_end?
         yield
       end
     end
@@ -94,14 +94,6 @@ module Bake::Parsing
 
     def describe(token : Token) : String
       token.kind.end_of_file? ? "end of file" : "'#{token.text}'"
-    end
-
-    def fail(token : Token, problem : String) : NoReturn
-      fail_at(token.position, problem)
-    end
-
-    def fail_at(position : Position, problem : String) : NoReturn
-      raise Diagnostics::SheetError.new(position, problem)
     end
   end
 end

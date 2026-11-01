@@ -15,13 +15,13 @@ module Bake::Loading
       when ORDER
         setting.settings.each { |target| apply_order(target) }
       else
-        raise Diagnostics::SheetError.new(setting.position, "unknown setting '#{setting.name}'#{Diagnostics::Hint.for(setting.name, NAMES)}")
+        raise UnknownSettingError.new(setting.position, setting.name)
       end
     end
 
     private def apply_order(target : Syntax::Setting) : Nil
       unless Parsing::SheetParser::TARGETS.includes?(target.name)
-        raise Diagnostics::SheetError.new(target.position, "unknown target '#{target.name}'#{Diagnostics::Hint.for(target.name, Parsing::SheetParser::TARGETS)}")
+        raise UnknownTargetError.new(target.position, target.name)
       end
 
       value = target.values.first

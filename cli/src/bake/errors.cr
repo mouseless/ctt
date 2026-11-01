@@ -1,0 +1,27 @@
+require "./error"
+
+module Bake
+  class CLI
+    include ErrorMacros
+
+    # A command line bake can't run: printed with the usage, exit code 2.
+    plain_error UsageError, Exception, problem : String, message: problem
+
+    plain_error EntryAfterCommandError, UsageError, entry : String, command : String, message: "Put the entry sheet before the command: bake #{entry} #{command}"
+    plain_error EntryCountError, UsageError, count : Int32, message: "Pass one entry sheet, not #{count}"
+    plain_error InspectArgumentsError, UsageError, count : Int32, message: "inspect takes a target and a name, not #{count} arguments"
+    plain_error InspectQuestionError, UsageError, message: "inspect needs --why, --why-not or both"
+    plain_error InspectTargetError, UsageError, message: "inspect needs a target, as in bake inspect ':type#order' --why"
+    plain_error MissingValueError, UsageError, option : String, message: "Missing value for #{option}"
+    plain_error NoEntryError, UsageError, message: "No #{Project::ENTRY} here; pass an entry sheet"
+    plain_error NoEntryInFolderError, UsageError, folder : String, message: "No #{Project::ENTRY} in '#{folder}'"
+    plain_error NoSheetError, UsageError, given : String, message: "No sheet '#{given}'"
+    plain_error UnknownChoiceError, UsageError, option : String, noun : String, value : String, choices : Array(String), message: "#{option}: unknown #{noun} '#{value}'; use #{choices[...-1].join(", ")} or #{choices.last}"
+    plain_error UnknownOptionError, UsageError, option : String, message: "Unknown option: #{option}"
+
+    # An option or command the docs promise but bake doesn't build yet:
+    # exit code 1.
+    plain_error UnsupportedError, Exception, name : String, message: "error: '#{name}' is not supported yet"
+    located_error WriteError, reason : String, message: "can't write the file: #{reason}"
+  end
+end

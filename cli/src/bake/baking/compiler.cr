@@ -61,7 +61,7 @@ module Bake::Baking
       setting.values.map do |value|
         kind = value.text
         unless @metamodel.nil? || @kinds.includes?(kind)
-          fail(value.position, "unknown kind '#{kind}'#{Diagnostics::Hint.for(kind, @kinds)}")
+          raise UnknownKindError.new(value.position, kind, @kinds)
         end
 
         kind
@@ -69,15 +69,15 @@ module Bake::Baking
     end
 
     private def property(setting : Syntax::Setting) : Domain::Property
-      value = setting.values.first? || fail(setting.position, "'#{setting.name}' needs a type, as in '#{setting.name}: string'")
+      value = setting.values.first? || raise MissingTypeError.new(setting.position, setting.name)
       type = value.text
-      fail(value.position, "unknown type '#{type}'#{Diagnostics::Hint.for(type, TYPES)}") unless TYPES.includes?(type)
+      raise UnknownTypeError.new(value.position, type) unless TYPES.includes?(type)
 
       Domain::Property.new(type, value.optional)
     end
 
     private def collect(target : Syntax::Target, steps : Array(Step), rules : Array(TracedRule)) : Nil
-      fail(target.position, "'#{target.kind}' is not supported yet") unless target.kind == ANNOTATIONS
+      raise Diagnostics::NotSupportedError.new(target.position, target.kind) unless target.kind == ANNOTATIONS
 
       base = @layers.resolve(@layers.resolve(Layers::BUILT_IN, @defaults[target.kind]?), target.order)
       target.rules.each do |rule|
@@ -100,7 +100,7 @@ module Bake::Baking
       check_targets(rule, type) if action.add?
       parent = steps.size
       steps << step(rule, declaration, action, type, nil, nil, nil, declared, Layers::BUILD, steps.size)
-      fail(declaration.position, "'#{REMOVE}' takes no block") if action.remove? && !declaration.block.empty?
+      raise RemoveBlockError.new(declaration.position) if action.remove? && !declaration.block.empty?
 
       declaration.block.each do |nested|
         value = value_for(type, nested)
@@ -117,7 +117,7 @@ module Bake::Baking
       rule.selectors.each do |selector|
         kinds = selector.compounds.last.filters.select { |filter| filter.is_a?(Filters::KindFilter) && filter.name != Filters::KindFilter::ANY }
         wrong = kinds.find { |filter| !type.targets.includes?(filter.name) } || next
-        fail(wrong.position, "'#{type.name}' goes on #{type.targets.join(" or ")}, not #{wrong.name}")
+        raise WrongTargetError.new(wrong.position, type.name, type.targets, wrong.name)
       end
     end
 
@@ -125,7 +125,7 @@ module Bake::Baking
     # property of the annotation the element names.
     private def configure(rule : Syntax::Rule, type : Domain::AnnotationType, declaration : Syntax::Declaration, order : ResolvedOrder, steps : Array(Step)) : Nil
       if VERBS.has_key?(declaration.property)
-        fail(declaration.position, "'#{declaration.property}' goes on the member, not on '#{type.name}'; drop the element to place an annotation")
+        raise VerbOnElementError.new(declaration.position, declaration.property, type.name)
       end
 
       value = value_for(type, declaration)
@@ -138,11 +138,11 @@ module Bake::Baking
     private def element(rule : Syntax::Rule) : Domain::AnnotationType?
       lasts = rule.selectors.map(&.compounds.last)
       names = lasts.map(&.element).uniq
-      fail(rule.position, "every selector of the list must edit the same annotation, or none") if names.size > 1
+      raise MixedEditsError.new(rule.position) if names.size > 1
 
       name = names.first || return nil
       compound = lasts.first
-      @types[name]? || fail(compound.position, "unknown annotation '#{name}'#{Diagnostics::Hint.for(name, @types.keys)}")
+      @types[name]? || raise UnknownAnnotationError.new(compound.position, name, @types.keys)
     end
 
     private def step(rule : Syntax::Rule, declaration : Syntax::Declaration, action : Action, type : Domain::AnnotationType,
@@ -155,26 +155,26 @@ module Bake::Baking
     # The annotation an `add` or `remove` names.
     private def annotation_for(declaration : Syntax::Declaration) : Domain::AnnotationType
       unless VERBS.has_key?(declaration.property)
-        fail(declaration.position, "'#{declaration.property}' can't be set on a member; use add or remove to place an annotation")
+        raise PropertyOnMemberError.new(declaration.position, declaration.property)
       end
 
       value = declaration.value
-      fail(value.position, "expected an annotation, found #{value}") if value.literal?
+      raise Parsing::ExpectedError.new(value.position, "an annotation", value.to_s) if value.literal?
 
-      @types[value.text]? || fail(value.position, "unknown annotation '#{value.text}'")
+      @types[value.text]? || raise UnknownAnnotationError.new(value.position, value.text)
     end
 
     # A property's value, checked against its declared type.
     private def value_for(type : Domain::AnnotationType, declaration : Syntax::Declaration) : JSON::Any
       property = type.properties[declaration.property]? ||
-                 fail(declaration.position, "'#{type.name}' has no property '#{declaration.property}'#{Diagnostics::Hint.for(declaration.property, type.properties.keys)}")
+                 raise UnknownPropertyError.new(declaration.position, type.name, declaration.property, type.properties.keys)
       value = declaration.value
-      fail(value.position, "expected a value, found '#{value.text}'; quote text, as in \"#{value.text}\"") if value.kind.name?
-      fail(value.position, "'#{declaration.property}' can't be null") if value.kind.null? && !property.nullable
+      raise BareNameError.new(value.position, value.text) if value.kind.name?
+      raise NotNullableError.new(value.position, declaration.property) if value.kind.null? && !property.nullable
 
       given = LITERALS[value.kind]?
       if given && given != property.type
-        fail(value.position, "'#{declaration.property}' takes a #{property.type}, not a #{given}")
+        raise WrongValueTypeError.new(value.position, declaration.property, property.type, given)
       end
 
       value.to_json_any
@@ -190,7 +190,7 @@ module Bake::Baking
       rule.selectors.each do |selector|
         check_kinds(selector)
         selector.compounds[0...-1].each do |compound|
-          compound.element.try { fail(compound.position, "an annotation goes on the last compound, the member it sits on") }
+          compound.element.try { raise AnnotationNotLastError.new(compound.position) }
         end
       end
     end
@@ -206,12 +206,8 @@ module Bake::Baking
         next unless filter.is_a?(Filters::KindFilter)
         next if filter.name == Filters::KindFilter::ANY || @kinds.includes?(filter.name)
 
-        fail(filter.position, "unknown kind '#{filter.name}'#{Diagnostics::Hint.for(filter.name, @kinds)}")
+        raise UnknownKindError.new(filter.position, filter.name, @kinds)
       end
-    end
-
-    private def fail(position : Position, problem : String) : NoReturn
-      raise Diagnostics::SheetError.new(position, problem)
     end
   end
 end

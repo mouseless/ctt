@@ -10,14 +10,14 @@ module Bake::Parsing
         compounds << parse_compound
       end
 
-      cursor.fail(cursor.current, "'>' is not supported yet") if cursor.current.kind.greater?
+      raise Diagnostics::NotSupportedError.new(cursor.current.position, ">") if cursor.current.kind.greater?
 
       Syntax::Selector.new(compounds, cursor.text_since(start))
     end
 
     def parse_alone : Syntax::Selector
       selector = parse
-      cursor.fail(cursor.current, "unexpected #{cursor.describe(cursor.current)} after the selector") unless cursor.at_end?
+      raise AfterSelectorError.new(cursor.current.position, cursor.describe(cursor.current)) unless cursor.at_end?
 
       selector
     end
@@ -32,7 +32,7 @@ module Bake::Parsing
         filters << parse_filter
       end
 
-      cursor.fail(start, "expected a selector, found #{cursor.describe(start)}") if element.nil? && filters.empty?
+      raise ExpectedError.new(start.position, "a selector", cursor.describe(start)) if element.nil? && filters.empty?
 
       Syntax::Compound.new(element, filters, start.position)
     end
@@ -56,14 +56,14 @@ module Bake::Parsing
 
     # `:annotation(name [filters])`; other pseudo-classes come later.
     private def parse_pseudo(marker : Token, name : Token) : Filters::Filter
-      cursor.fail(marker, "':#{name.text}()' is not supported yet") unless name.text == Filters::AnnotationFilter::PSEUDO
+      raise Diagnostics::NotSupportedError.new(marker.position, ":#{name.text}()") unless name.text == Filters::AnnotationFilter::PSEUDO
 
       cursor.advance
       named = cursor.expect_name
       filters = [] of Filters::FieldFilter
       while cursor.current.kind.left_bracket?
         filter = parse_field(cursor.advance)
-        cursor.fail_at(filter.position, "an annotation's properties hold values, not members") unless filter.is_a?(Filters::FieldFilter)
+        raise PropertyFilterError.new(filter.position) unless filter.is_a?(Filters::FieldFilter)
 
         filters << filter
       end
@@ -86,7 +86,7 @@ module Bake::Parsing
 
       operator = cursor.current
       unless Filters::FieldFilter::OPERATORS.includes?(operator.text)
-        cursor.fail(operator, "expected '=', '^=', '$=', '*=' or ']', found #{cursor.describe(operator)}")
+        raise ExpectedError.new(operator.position, "'=', '^=', '$=', '*=' or ']'", cursor.describe(operator))
       end
 
       cursor.advance
@@ -95,7 +95,7 @@ module Bake::Parsing
              when .text?   then Syntax::ValueKind::Text
              when .number? then Syntax::ValueKind::Number
              when .name?   then Parsing::DeclarationParser::LITERALS[value.text]? || Syntax::ValueKind::Name
-             else               cursor.fail(value, "expected a value after '#{operator.text}', found #{cursor.describe(value)}")
+             else               raise ExpectedError.new(value.position, "a value after '#{operator.text}'", cursor.describe(value))
              end
       cursor.advance
       cursor.expect(TokenKind::RightBracket, "]")
@@ -107,7 +107,7 @@ module Bake::Parsing
     private def parse_reference(open : Token, field : Token) : Filters::ReferenceFilter
       filters = [] of Filters::Filter
       while filter_start?
-        cursor.fail(cursor.current, "brackets don't nest; filter one level at a time") if cursor.current.kind.left_bracket?
+        raise NestedBracketsError.new(cursor.current.position) if cursor.current.kind.left_bracket?
 
         filters << parse_filter
       end
@@ -119,7 +119,7 @@ module Bake::Parsing
 
     private def expect_attached_name(marker : Token) : Token
       name = cursor.current
-      cursor.fail(name, "expected a name right after '#{marker.text}'") if name.spaced || !name.kind.name?
+      raise NameAfterMarkerError.new(name.position, marker.text) if name.spaced || !name.kind.name?
 
       cursor.advance
     end

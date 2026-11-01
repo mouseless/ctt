@@ -11,7 +11,7 @@ module Bake::Parsing
       end
 
       order, default = @parsers.orders.parse
-      cursor.fail(first, "'!default' goes on declarations") if default
+      raise DefaultPlacementError.new(first.position) if default
 
       open = cursor.expect(TokenKind::LeftBrace, "{")
       declarations = [] of Syntax::Declaration

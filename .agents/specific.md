@@ -112,6 +112,12 @@ them.
 
 ## Working on this repo
 
+- Every error comes through a macro of `ErrorMacros` (`error.cr`), which each
+  `errors.cr` includes, as C# `using static` would: `sheet_error Name, params…,
+  message: "…"` takes a position first, `located_error` a position or a file,
+  `plain_error Name, Base, …` none. `message:` is any expression of the params;
+  `hint:` and a `do … end` body (a constant, a helper) are optional. Only the
+  bases, `SheetError` and `ModelError`, are classes.
 - The library never names a command or an option: a diagnostic says what
   happened, and its next step is data (`Diagnostics::NextStep`) that
   `Output::NextStepText` words for the command line.

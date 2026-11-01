@@ -46,7 +46,7 @@ module Bake::Domain
       properties(schema).each do |field, property|
         property[DEFAULT]?.try { |value| defaults[field] = value }
         property[X_REF]?.try(&.as_s?).try do |target|
-          raise ArgumentError.new("x-ref '#{target}' names no kind") unless names.includes?(target)
+          raise UnknownRefKindError.new(target) unless names.includes?(target)
 
           references[field] = target
         end
@@ -68,7 +68,7 @@ module Bake::Domain
       ref = schema[REF]?.try(&.as_s?)
       return nil if ref.nil? || ref == ANNOTATIONS
 
-      raise ArgumentError.new("'#{ref}' is outside the metamodel, which is not supported yet") unless ref.starts_with?(LOCAL)
+      raise OutsideRefError.new(ref) unless ref.starts_with?(LOCAL)
 
       ref.lchop(LOCAL)
     end

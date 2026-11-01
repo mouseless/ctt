@@ -78,6 +78,11 @@ rather than another language's conventions.
   its own file, named after it. One-line `record`s and plain enums live in
   their area's file, such as a token record next to its kind enum in
   `token.cr`. `require` loads files, not types.
+- Errors are classes, one per distinct error, holding their own message (`raise
+  UnknownExportError.new(position, name)`, never a message built at the raise).
+  A folder's errors share its `errors.cr`, in alphabetical order, the one
+  exception to a file per type. A base class it defines comes first, and it
+  requires the ones it extends from elsewhere, since files load alphabetically.
 - A folder is a namespace, as in Crystal's standard library:
   `src/app/parsing/rule_parser.cr` holds `App::Parsing::RuleParser`, opened in
   compact form (`module App::Parsing`) so files gain no indentation. A type

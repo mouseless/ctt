@@ -7,7 +7,7 @@ module Bake::Loading
     def initialize(settings : Array(Syntax::Setting), folder : Path)
       settings.each do |setting|
         unless Baking::Result::EXPORTS.includes?(setting.name)
-          raise Diagnostics::SheetError.new(setting.position, "unknown export '#{setting.name}'#{Diagnostics::Hint.for(setting.name, Baking::Result::EXPORTS)}")
+          raise UnknownExportError.new(setting.position, setting.name)
         end
 
         @paths[setting.name] = folder / setting.values.first.text

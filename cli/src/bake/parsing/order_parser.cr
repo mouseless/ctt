@@ -21,10 +21,10 @@ module Bake::Parsing
         if token.text.strip == DEFAULT
           default = true
         else
-          cursor.fail(token, "one order is enough; this is the second") if order
+          raise SecondOrderError.new(token.position) if order
 
           order = OrderParser.spec(token.text, token.position.copy_with(column: token.position.column + 1))
-          cursor.fail(token, "expected an order after '!'") unless order
+          raise MissingOrderError.new(token.position) unless order
         end
       end
 
@@ -39,7 +39,7 @@ module Bake::Parsing
       text.scan(WORD) do |match|
         word = match[0]
         position = start.copy_with(column: start.column + match.begin)
-        raise Diagnostics::SheetError.new(position, "a position ends an order") if offset
+        raise PositionLastError.new(position) if offset
 
         found = word.match(POSITION)
         if word == GLOBAL && words.empty? && !global
@@ -59,7 +59,7 @@ module Bake::Parsing
     private def self.offset_of(word : String, found : Regex::MatchData, global : Bool, position : Position) : Int32
       anchor = found[1]?.try { |name| (global ? GLOBAL_ANCHORS : ANCHORS)[name] } || 0_i64
       value = anchor + (found[2]?.try(&.to_i64) || 0_i64)
-      raise Diagnostics::SheetError.new(position, "'#{word}' is past the slot's bounds") unless (global ? WHOLE : SLOT).includes?(value)
+      raise PastBoundsError.new(position, word) unless (global ? WHOLE : SLOT).includes?(value)
 
       value.to_i32
     end

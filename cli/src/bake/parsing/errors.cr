@@ -1,0 +1,30 @@
+require "../diagnostics/sheet_error"
+
+module Bake::Parsing
+  include ErrorMacros
+
+  sheet_error AfterSelectorError, found : String, message: "unexpected #{found} after the selector"
+  sheet_error AnnotationEntryError, name : String, message: "expected an annotation, as in '#{name} { ... }'"
+  sheet_error DefaultPlacementError, message: "'!default' goes on declarations"
+
+  # "expected a name, found '}'": what the grammar wanted, and what it got.
+  sheet_error ExpectedError, expected : String, found : String, message: "expected #{expected}, found #{found}"
+  sheet_error MissingOrderError, message: "expected an order after '!'"
+  sheet_error NameAfterMarkerError, marker : String, message: "expected a name right after '#{marker}'"
+  sheet_error NestedBracketsError, message: "brackets don't nest; filter one level at a time"
+  sheet_error PastBoundsError, word : String, message: "'#{word}' is past the slot's bounds"
+  sheet_error PlacementValueError, name : String, message: "expected '#{name}: ...'"
+  sheet_error PositionLastError, message: "a position ends an order"
+  sheet_error PropertyFilterError, message: "an annotation's properties hold values, not members"
+  sheet_error ReservedLayerError, name : String, message: "'#{name}' is reserved for positions"
+  sheet_error SecondOrderError, message: "one order is enough; this is the second"
+  sheet_error SemicolonBeforeBraceError, message: "expected ';' before '}'"
+  sheet_error SourceNeededError, kind : String, message: "'define #{kind}' needs a src or inline JSON"
+  sheet_error SourceSettingError, setting : String, kind : String, message: "unknown setting '#{setting}' in 'define #{kind}'; use src"
+  sheet_error SpaceAfterColonError, message: "expected whitespace after ':'"
+  sheet_error UnclosedCommentError, message: "unclosed comment"
+  sheet_error UnclosedError, opener : String, message: "unclosed '#{opener}'"
+  sheet_error UnclosedStringError, message: "unclosed string"
+  sheet_error UnexpectedCharacterError, char : Char, message: "unexpected character '#{char}'"
+  sheet_error UnknownPlacementError, name : String, message: "unknown placement '#{name}'; use at, before or after"
+end

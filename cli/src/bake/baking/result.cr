@@ -49,7 +49,7 @@ module Bake::Baking
       rescue error : Diagnostics::SheetError
         raise error if by_full_id(target).empty?
 
-        raise Diagnostics::SheetError.new(error.position, error.diagnostic.problem, Diagnostics::AskInspect.new(target, subject, question, id: true))
+        raise error.with_hint(Diagnostics::AskInspect.new(target, subject, question, id: true))
       end
 
       @model.members.select { |member| selector.matches?(member) }

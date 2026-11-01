@@ -157,7 +157,8 @@ parameters and returns an exit code, so specs call it directly;
   name for output (`M±B+0000`). A layer placed next to one that doesn't exist
   becomes a warning.
 - **Errors** are all a `Bake::Error`: `SheetError` points at a file, line and
-  column, and `ModelError` at a file only.
+  column, and `ModelError` at a file only. Each error is its own class holding
+  its message, in its folder's `errors.cr`.
 - **Output** goes through `Paint`, which renders the same text styled for a
   terminal or plain for everything else. `Explainer` builds the `--why` and
   `--why-not` answers as records (`Answer`); `AnswerText` lays them out as

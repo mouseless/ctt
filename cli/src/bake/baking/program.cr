@@ -55,13 +55,8 @@ module Bake::Baking
         member.annotations.each do |entry|
           name = entry[Domain::Member::NAME].as_s
           missing = (required[name]? || next).find { |property| !entry.as_h.has_key?(property) } || next
-          kebab = Domain::Naming.kebab(name)
-          problem = "#{member.label}'s #{kebab} has no #{missing}, which isn't nullable"
-          hint = Diagnostics::AskInspect.new(member.full_id, "#{kebab}.#{missing}", "why-not", id: true)
-          origin = origins[entry.as_h.object_id]?
 
-          raise Diagnostics::SheetError.new(origin, problem, hint) if origin
-          raise Diagnostics::ModelError.new(model.source, problem, hint)
+          raise MissingPropertyError.new(origins[entry.as_h.object_id]? || model.source, member, Domain::Naming.kebab(name), missing)
         end
       end
     end

@@ -43,8 +43,6 @@ module Bake
     STAGE_WRITE = "write"
     FILE_MODE   = File::Permissions.new(0o666)
 
-    class UsageError < Exception; end
-
     @parser : OptionParser
     @document : Output::Document?
 
@@ -80,13 +78,15 @@ module Bake
       check_choice("--format", "format", @format, [FORMAT_TEXT, FORMAT_JSON, FORMAT_YAML])
       @unsupported << ENV_GUEST if ENV[ENV_GUEST]?.presence
       @unsupported << COMMAND_CHECK if @command == COMMAND_CHECK
-      return fail("error: '#{@unsupported.first}' is not supported yet") unless @unsupported.empty?
+      raise UnsupportedError.new(@unsupported.first) unless @unsupported.empty?
 
       @document = Output::Document.new(@dry) unless @format == FORMAT_TEXT
 
       bake(project)
     rescue error : UsageError
       usage(error.message)
+    rescue error : UnsupportedError
+      fail(error.message)
     rescue error : Error
       @document.try do |document|
         document.diagnostic(error.diagnostic)
@@ -124,8 +124,8 @@ module Bake
         options.on(OPTION_ID, "Read <target> as a full id, as headings print it, not a selector") { scoped(OPTION_ID) { @id = true } }
         options.separator("\n#{COMMAND_CHECK}:")
         options.on(OPTION_SKIP_FUNCTIONS, "Leave function names unchecked (not supported yet)") { scoped(OPTION_SKIP_FUNCTIONS) { @unsupported << OPTION_SKIP_FUNCTIONS } }
-        options.invalid_option { |option| raise UsageError.new("Unknown option: #{option}") }
-        options.missing_option { |option| raise UsageError.new("Missing value for #{option}") }
+        options.invalid_option { |option| raise UnknownOptionError.new(option) }
+        options.missing_option { |option| raise MissingValueError.new(option) }
         options.unknown_args { |before_dash, after_dash| @positionals.concat(before_dash + after_dash) }
       end
     end
@@ -150,28 +150,28 @@ module Bake
     # An option another command owns is unknown to this one.
     private def reject_foreign : Nil
       foreign = @scoped.find { |option| SCOPED_OPTIONS[option] != @command }
-      raise UsageError.new("Unknown option: #{foreign}") if foreign
+      raise UnknownOptionError.new(foreign) if foreign
     end
 
     private def inspect_arguments(rest : Array(String)) : Nil
-      raise UsageError.new("inspect needs a target, as in bake inspect ':type#order' #{OPTION_WHY}") if rest.empty?
-      raise UsageError.new("inspect takes a target and a name, not #{rest.size} arguments") if rest.size > 2
-      raise UsageError.new("inspect needs #{OPTION_WHY}, #{OPTION_WHY_NOT} or both") unless @why || @why_not
+      raise InspectTargetError.new if rest.empty?
+      raise InspectArgumentsError.new(rest.size) if rest.size > 2
+      raise InspectQuestionError.new unless @why || @why_not
 
       @target, @subject = rest[0], rest[1]?
     end
 
     private def reject_extra(rest : Array(String)) : Nil
       return if rest.empty?
-      raise UsageError.new("Put the entry sheet before the command: bake #{rest.first} #{@command}") if @entry.nil? && rest.size == 1
+      raise EntryAfterCommandError.new(rest.first, @command) if @entry.nil? && rest.size == 1
 
-      raise UsageError.new("Pass one entry sheet, not #{rest.size + 1}")
+      raise EntryCountError.new(rest.size + 1)
     end
 
     private def check_choice(option : String, noun : String, value : String, choices : Array(String)) : Nil
       return if choices.includes?(value)
 
-      raise UsageError.new("#{option}: unknown #{noun} '#{value}'; use #{choices[...-1].join(", ")} or #{choices.last}")
+      raise UnknownChoiceError.new(option, noun, value, choices)
     end
 
     # Styled when the stream is a terminal that isn't dumb and NO_COLOR is
@@ -193,8 +193,8 @@ module Bake
       folder = Dir.exists?(entry)
       entry = File.join(entry, Project::ENTRY) if folder
       unless File.file?(entry)
-        raise UsageError.new("No #{Project::ENTRY} here; pass an entry sheet") unless given
-        raise UsageError.new(folder ? "No #{Project::ENTRY} in '#{given}'" : "No sheet '#{given}'")
+        raise NoEntryError.new unless given
+        raise folder ? NoEntryInFolderError.new(given) : NoSheetError.new(given)
       end
 
       Project.new(entry, search_paths)
@@ -313,7 +313,7 @@ module Bake
       Dir.mkdir_p(File.dirname(path))
       File.write(path, text, perm: FILE_MODE)
     rescue error : File::Error
-      raise Error.new(Diagnostics::Diagnostic.new(shown(path), nil, nil, Diagnostics::Diagnostic::ERROR, "can't write the file: #{error.os_error.try(&.message) || error.message}"))
+      raise WriteError.new(shown(path), error.os_error.try(&.message) || error.message.to_s)
     end
 
     private def help : Int32

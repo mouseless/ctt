@@ -17,7 +17,7 @@ module Bake::Parsing
       cursor.expect_assignment
       value = parse_value
       order, default = @parsers.orders.parse
-      cursor.fail(property, "'!default' is not supported yet") if default
+      raise Diagnostics::NotSupportedError.new(property.position, "!default") if default
 
       block = [] of Syntax::Declaration
       if cursor.current.kind.left_brace?
@@ -36,7 +36,7 @@ module Bake::Parsing
              when .text?   then Syntax::ValueKind::Text
              when .number? then Syntax::ValueKind::Number
              when .name?   then LITERALS[token.text]? || Syntax::ValueKind::Name
-             else               cursor.fail(token, "expected a value, found #{cursor.describe(token)}")
+             else               raise ExpectedError.new(token.position, "a value", cursor.describe(token))
              end
       cursor.advance
 
