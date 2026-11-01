@@ -1,5 +1,6 @@
 $ bake inspect 'customer.name' --why
-nothing matches customer.name
+why -> customer.name
+  (nothing matches)
 hint: bake inspect 'customer.name' --id --why
 
 $ bake inspect 'customer.name' --id --why
@@ -7,4 +8,5 @@ why -> property customer.name
   (no rules hit)
 
 $ bake inspect 'customer.nope' --why
-nothing matches customer.nope
+why -> customer.nope
+  (nothing matches)

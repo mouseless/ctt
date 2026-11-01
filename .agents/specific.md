@@ -123,11 +123,10 @@ them.
   `IGNORED_FIXTURES` in `cli/spec/fixtures_spec.cr` marks cases pending; remove
   a name once it's green. Work group by group, simplest first; confirm
   `make test` turns exactly that group green.
-- `make run` rebuilds `cli/bin/bake` if needed and runs it once in `sample/`:
-  on a terminal, a menu of behaviours (`bake`, `inspect` and
-  `inspect-property` asking both questions, `why-not-every-miss`, `error`,
-  `warning`; the last two in `sample/showcase/`), styled or plain; otherwise
-  `make run SHOW=inspect COLOR=never ARGS=…`, or a plain bake. Grow the sample
+- `make run` rebuilds `cli/bin/bake` if needed and runs it once in `sample/`: on
+  a terminal, a menu (`bake`, then `inspect` and `error`, each with a submenu;
+  `MENU` in the `Makefile`), styled or plain; otherwise `make run SHOW=inspect
+  COLOR=never ARGS=…` (any name in `SHOWS`), or a plain bake. Grow the sample
   with every feature.
 - One-off Crystal scripts (generating fixtures, say) go in `cli/` as
   `require "./src/bake"`, run with `crystal run`, then get deleted; from the

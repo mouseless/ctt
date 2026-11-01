@@ -156,8 +156,8 @@ How to read it:
 - When a rule has a comma list of selectors, each selector is its own path,
   and each miss gets its own line. Styled output grays the paths a line isn't
   about.
-- With nothing to show, a note says why: `(no rules hit)`,
-  `(every rule hits)`, `(every rule adding dangerous hits)`,
+- With nothing to show, a note says why: `(nothing matches)` under the target,
+  `(no rules hit)`, `(every rule hits)`, `(every rule adding dangerous hits)`,
   `(no rule adds dangerous)`, and for a property
   `(every rule setting ui-route.path hits)` or `(no rule sets ui-route.path)`.
 

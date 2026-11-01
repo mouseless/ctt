@@ -26,8 +26,6 @@ easiest first:
   "every rule is expected to hit" below
 - [ ] `bake check`: parse and prepare without loading the model
 - [ ] `--agent` (and `BAKE_AGENT`)
-- [ ] ask the user: `nothing matches …` prints unstyled even when styled
-  (`10-output/007-nothing-matches`); gray like the other notes?
 
 Then the 2026-10-30 probe's:
 
@@ -111,12 +109,11 @@ Then the 2026-10-30 probe's:
   4. `--why-not` lists only adding rules, so a later removal never shows; point
      to `--why` there
   5. plain `--why-not` can't tell which path of a list a line is about
-  6. "nothing matches …" isn't in `docs/cli.md`
-  7. the EBNF header's `add:button { ... }` example contradicts `block-decl`
-  8. which components and slots are built in (`page-title`, `button`, page's
+  6. the EBNF header's `add:button { ... }` example contradicts `block-decl`
+  7. which components and slots are built in (`page-title`, `button`, page's
      `::title`) is unsaid
-  9. what `!global max` and `!global absolutemax` resolve to
-  10. "query page" can't be expressed without a `plural()` (work order 3)
+  8. what `!global max` and `!global absolutemax` resolve to
+  9. "query page" can't be expressed without a `plural()` (work order 3)
 - [ ] Gaps from `evals/grammar-probe`, 2026-10-30:
   1. the docs don't mark what isn't built yet (`:is()`, `$` expressions,
      `define component`, `slots`, `components`, slot selectors); only bake's

@@ -1,5 +1,6 @@
 $ bake inspect ':type#nope' --why
-nothing matches :type#nope
+why -> :type#nope
+  (nothing matches)
 
 $ bake inspect ':type#customer' --why-not
 why not -> type Customer

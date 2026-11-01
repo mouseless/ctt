@@ -1,5 +1,6 @@
 $ bake inspect 'customer.name' --why
-nothing matches customer.name
+[green bold]why[/] → [yellow bold]customer.name[/]
+  [gray](nothing matches)[/]
 [cyan]hint:[/] bake inspect 'customer.name' --id --why
 
 $ bake inspect 'customer.name' --id --why
@@ -7,4 +8,5 @@ $ bake inspect 'customer.name' --id --why
   [gray](no rules hit)[/]
 
 $ bake inspect 'customer.nope' --why
-nothing matches customer.nope
+[green bold]why[/] → [yellow bold]customer.nope[/]
+  [gray](nothing matches)[/]

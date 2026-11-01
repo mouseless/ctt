@@ -53,8 +53,7 @@ make build                         # builds cli/bin/bake
 make test                          # the specs, the /specs corpus included
 cli/bin/bake                       # bakes main.bake in the current folder
 cli/bin/bake app run               # or app/main.bake
-make run                           # a menu of sample/ runs: bake, inspect, inspect-property, why-not-every-miss, error, warning
-make run SHOW=inspect COLOR=never  # or one directly
+make run                           # a menu of sample/ runs
 ```
 
 ## License

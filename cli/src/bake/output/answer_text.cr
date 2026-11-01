@@ -6,6 +6,7 @@ module Bake::Output
     GAP       = " "
     NO_ORDER  = " " * 8
     NO_HITS   = "(no rules hit)"
+    NOTHING   = "(nothing matches)"
     EVERY_HIT = "(every rule hits)"
     HEADINGS  = {Explainer::WHY => {"why", Colorize::ColorANSI::Green}, Explainer::WHY_NOT => {"why not", Colorize::ColorANSI::Red}}
     LIST      = ", "
@@ -19,16 +20,17 @@ module Bake::Output
 
       lines = [] of String
       answer.members.each do |member|
-        lines << heading(member.member, HEADINGS[answer.question])
+        lines << heading(member.member.label, HEADINGS[answer.question])
         answer.question == Explainer::WHY ? values(member, lines) : names(member, answer.name, lines)
       end
 
       lines.join("\n")
     end
 
-    # "nothing matches …", with a next step when there is one.
+    # The target's heading over "(nothing matches)", like any member's, with a
+    # next step when there is one.
     private def nothing(answer : Answer) : String
-      text = "nothing matches #{answer.target}"
+      text = "#{heading(answer.target, HEADINGS[answer.question])}\n#{INDENT}#{@paint.gray(NOTHING)}"
       answer.hint.try { |step| return "#{text}\n#{@paint.style(Diagnostics::Diagnostic::HINT, :cyan)} #{NextStepText.render(step)}" }
 
       text
@@ -72,10 +74,10 @@ module Bake::Output
 
     # "why -> type Customer", the answer's kind green or red so the two read
     # apart at a glance.
-    private def heading(member : Domain::Member, answer : {String, Colorize::ColorANSI}) : String
+    private def heading(label : String, answer : {String, Colorize::ColorANSI}) : String
       word, color = answer
 
-      [@paint.style(word, color, bold: true), @paint.arrow, @paint.style(member.label, :yellow, bold: true)].join(GAP)
+      [@paint.style(word, color, bold: true), @paint.arrow, @paint.style(label, :yellow, bold: true)].join(GAP)
     end
 
     private def miss_line(miss : MissLine) : String

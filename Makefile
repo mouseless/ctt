@@ -16,11 +16,16 @@ ARGS ?=
 # runs one directly, and so does make run alone without a terminal (SHOW=bake).
 SHOW ?=
 COLOR ?= auto
-SHOWS := bake inspect inspect-property why-not-every-miss error warning
+SHOWS := bake inspect inspect-property why-not-every-miss nothing-matches error warning
+# make run's menu: bake, or a group picked from its own submenu.
+MENU := bake inspect error
+MENU_inspect := inspect inspect-property why-not-every-miss nothing-matches
+MENU_error := error warning
 SHOW_bake :=
 SHOW_inspect := inspect ':type\#order :method' dangerous --why --why-not
 SHOW_inspect-property := inspect ':type' ui-route.title --why --why-not
 SHOW_why-not-every-miss := inspect ':method\#approve' --why-not
+SHOW_nothing-matches := inspect ':type\#nope' --why
 SHOW_error := showcase/error/main.bake
 SHOW_warning := showcase/warning/main.bake
 close := )
@@ -37,7 +42,9 @@ run: $(BAKE)
 ifeq ($(SHOW)$(ARGS),)
 	@if [ -t 0 ]; then \
 		PS3=$$'\nrun (number): '; \
-		select show in $(SHOWS); do [[ -n $$show ]] && break; done; \
+		select show in $(MENU); do [[ -n $$show ]] && break; done; \
+		[[ -z $$show ]] && exit 0; \
+		case $$show in $(foreach group,inspect error,$(group)$(close) printf '\n'; select show in $(MENU_$(group)); do [[ -n $$show ]] && break; done;;) esac; \
 		[[ -z $$show ]] && exit 0; \
 		read -rp 'styled? [Y/n] ' styled; \
 		color=always; [[ $$styled == [nN]* ]] && color=never; \
