@@ -1,8 +1,8 @@
 module Bake::Baking
   # One change to a member; `paths` are the selectors of the rule's list that
   # matched it when the change was made.
-  # `value` is a property's value as a sheet writes it; `multiple` says the
-  # annotation keeps every add.
+  # `value` is a property's value as JSON, from a sheet or the model;
+  # `multiple` says the annotation keeps every add.
   record TraceEntry, verb : String, subject : String, rule : Syntax::Rule?, order : String?, paths : Array(Int32), value : String?,
     multiple : Bool = false
   # `order` is the rule's own, by its first declaration; `configure` where

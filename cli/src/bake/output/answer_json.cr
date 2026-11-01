@@ -80,13 +80,11 @@ module Bake::Output
       end
     end
 
-    # A value as a sheet or the model writes it, which is JSON for literals.
+    # Trace values are JSON, from a sheet's literals or the model.
     private def json_value(text : String?) : Nil
       return @json.null unless text
 
       JSON.parse(text).to_json(@json)
-    rescue JSON::ParseException
-      @json.string(text.to_s)
     end
   end
 end

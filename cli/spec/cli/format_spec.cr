@@ -77,4 +77,14 @@ describe "bake --format" do
     document["files"].should eq(JSON.parse("[]"))
     actual.errors.should eq("")
   end
+
+  it "puts every error in the JSON document" do
+    cwd = CLI_FIXTURES / "00-basics" / "905-several-errors"
+
+    actual = cli(["--format", "json"], cwd)
+
+    actual.code.should eq(1)
+    messages = JSON.parse(actual.output)["diagnostics"].as_a.map(&.["message"].as_s)
+    messages.should eq(["unknown annotation 'entty'", "unknown annotation 'dangeros'"])
+  end
 end

@@ -1,0 +1,1 @@
+expected: { line: 4, column: 3, message: "expected an annotation, as in 'entity { ... }'" }

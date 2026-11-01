@@ -1,0 +1,22 @@
+define metamodel { src: "../../model.schema.json"; }
+
+define annotation {
+  ui-route {
+    target: type;
+    path: string?;
+    title: string?;
+  }
+  entity { target: type; }
+}
+
+annotations {
+  ui-route:type { path: "a" !; }
+  ui-route:type { path: "b" !+5 main; }
+  ui-route:type { path: "c" !main max !theme; }
+  ui-route:type { path: "d" title: "e"; }
+  :type# { add: entity; }
+  :type[name ~ x] { add: entity; }
+  :type[base[name=order]] { add: entity; }
+  :type:annotation(ui-route[base#order]) { add: entity; }
+  :type !default { add: entity; }
+}

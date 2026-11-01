@@ -90,7 +90,7 @@ module Bake::Baking
       return unless trace.recording?
 
       subject = "#{Domain::Naming.kebab(step.name)}.#{property}"
-      trace.log(member, TraceEntry.new(Trace::SET, subject, step.rule, step.order, paths(step, member), step.declaration.value.to_s, step.multiple))
+      trace.log(member, TraceEntry.new(Trace::SET, subject, step.rule, step.order, paths(step, member), step.declaration.value.to_json_any.to_json, step.multiple))
     end
 
     private def paths(step : Step, member : Domain::Member) : Array(Int32)

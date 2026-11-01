@@ -48,6 +48,24 @@ describe "bake inspect" do
     actual.errors.should start_with("inspect needs --why, --why-not or both\n")
   end
 
+  it "takes a target and a name, no more" do
+    cwd = CLI_FIXTURES / "09-export" / "001-export-model"
+
+    actual = cli(["inspect", ":type", "entity", "extra", "--why"], cwd)
+
+    actual.code.should eq(2)
+    actual.errors.should start_with("inspect takes a target and a name, not 3 arguments\n")
+  end
+
+  it "takes one selector as the target" do
+    cwd = CLI_FIXTURES / "09-export" / "001-export-model"
+
+    actual = cli(["inspect", ":type {", "--why"], cwd)
+
+    actual.code.should eq(1)
+    actual.errors.should eq("target:1:7: error: unexpected '{' after the selector\n")
+  end
+
   it "asks inspect for a target" do
     cwd = CLI_FIXTURES / "09-export" / "001-export-model"
 

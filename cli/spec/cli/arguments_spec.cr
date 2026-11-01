@@ -49,6 +49,34 @@ describe "bake arguments" do
     actual.errors.should start_with("No main.bake here; pass an entry sheet\n")
   end
 
+  it "asks for a main.bake in the folder given as the entry" do
+    cwd = scratch_dir
+    Dir.mkdir(cwd / "sub")
+
+    actual = cli(["sub"], cwd)
+
+    actual.code.should eq(2)
+    actual.errors.should start_with("No main.bake in 'sub'\n")
+  end
+
+  it "takes one entry sheet" do
+    cwd = CLI_FIXTURES / "09-export" / "001-export-model"
+
+    actual = cli(["main.bake", "main.bake"], cwd)
+
+    actual.code.should eq(2)
+    actual.errors.should start_with("Pass one entry sheet, not 2\n")
+  end
+
+  it "asks for an option's value" do
+    cwd = CLI_FIXTURES / "09-export" / "001-export-model"
+
+    actual = cli(["--format"], cwd)
+
+    actual.code.should eq(2)
+    actual.errors.should start_with("Missing value for --format\n")
+  end
+
   it "asks for an entry sheet that exists" do
     cwd = scratch_dir
 

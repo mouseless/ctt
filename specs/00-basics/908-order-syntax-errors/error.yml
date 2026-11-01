@@ -1,0 +1,10 @@
+expected:
+- { line: 13, column: 29, message: "expected an order after '!'" }
+- { line: 14, column: 33, message: a position ends an order }
+- { line: 15, column: 39, message: one order is enough; this is the second }
+- { line: 16, column: 29, message: "expected ';', found 'title'" }
+- { line: 17, column: 10, message: "expected a name right after '#'" }
+- { line: 18, column: 14, message: "expected '=', '^=', '$=', '*=' or ']', found '~'" }
+- { line: 19, column: 13, message: brackets don't nest; filter one level at a time }
+- { line: 20, column: 28, message: "an annotation's properties hold values, not members" }
+- { line: 21, column: 3, message: "'!default' goes on declarations" }

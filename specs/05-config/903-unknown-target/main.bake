@@ -1,0 +1,5 @@
+define metamodel { src: "../../model.schema.json"; }
+
+config {
+  order { annotation: main base; }
+}

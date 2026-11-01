@@ -1,0 +1,19 @@
+define metamodel { src: "../../model.schema.json"; }
+
+define annotation {
+  ui-route {
+    target: type;
+    path: string?;
+  }
+  entity { target: type; }
+  owner { target: type; name; }
+}
+
+annotations {
+  ui-route:type :method { path: "x"; }
+  ui-route:type, :type { path: "x"; }
+  :type { path: "x"; }
+  :type { remove: entity { path: "x"; } }
+  ui-route:type { add: entity; }
+  ui-route:type { path.name: "x"; }
+}

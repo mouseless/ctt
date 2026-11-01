@@ -1,0 +1,1 @@
+define metamodel { src: "./schemas/*.json"; }

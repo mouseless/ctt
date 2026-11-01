@@ -1,0 +1,7 @@
+define metamodel { src: "../../model.schema.json"; }
+
+define layer {
+  tier {
+    audit { after; }
+  }
+}

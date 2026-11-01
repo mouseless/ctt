@@ -1,0 +1,12 @@
+- command: bake inspect ':type' order-like --why --why-not
+  expected:
+  - members:
+    - member: SpecialOrder
+      names:
+      - name: order-like
+        rules: 1
+    - member: Receipt
+      names:
+      - name: order-like
+        misses:
+        - expected: 'expected [base:annotation(ui-route[path="orders"])] but its base is type Invoice'

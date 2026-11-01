@@ -16,11 +16,10 @@ module Bake::Syntax
     # The literal as JSON, the way the model holds it.
     def to_json_any : JSON::Any
       case kind
-      in .text?    then JSON::Any.new(text)
-      in .number?  then text.includes?('.') ? JSON::Any.new(text.to_f64) : JSON::Any.new(text.to_i64)
-      in .boolean? then JSON::Any.new(text == "true")
-      in .null?    then JSON::Any.new(nil)
-      in .name?    then JSON::Any.new(text)
+      in .text?, .name? then JSON::Any.new(text)
+      in .number?       then text.includes?('.') ? JSON::Any.new(text.to_f64) : JSON::Any.new(text.to_i64)
+      in .boolean?      then JSON::Any.new(text == "true")
+      in .null?         then JSON::Any.new(nil)
       end
     end
 

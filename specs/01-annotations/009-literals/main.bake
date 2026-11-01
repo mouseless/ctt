@@ -1,0 +1,20 @@
+define metamodel { src: "../../model.schema.json"; }
+define model {
+  "types": [{ "name": "Order", "annotations": [{ "name": "UiRoute", "title": "Orders" }] }]
+}
+
+define annotation {
+  ui-route {
+    target: type;
+    title: string?;
+    rank: number?;
+  }
+}
+
+annotations {
+  /* no title, and ranked before the rest */
+  ui-route:type#order {
+    title: null;
+    rank: -1.5;
+  }
+}
