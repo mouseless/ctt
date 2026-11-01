@@ -1,0 +1,29 @@
+- command: bake inspect ':type' --why
+  expected:
+  - members:
+    - member: Customer
+      values:
+      - name: entity
+        history:
+        - standing: true
+          change: added
+          rule: { line: 12, order: M±B+4999 }
+        - standing: false
+          change: removed
+          rule: { line: 11, order: M±B+4984 }
+        - standing: false
+          change: added
+          rule: { line: 14, order: M±B-4985 }
+    - member: Order
+      values:
+      - name: entity
+        history:
+        - standing: true
+          change: removed
+          rule: { line: 11, order: M±B+4984 }
+        - standing: false
+          change: added
+          rule: { line: 13, order: M±B+0010 }
+        - standing: false
+          change: added
+          rule: { line: 14, order: M±B-4985 }

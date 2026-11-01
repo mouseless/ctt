@@ -1,0 +1,35 @@
+- command: bake inspect ':type' --why
+  expected:
+  - members:
+    - member: Customer
+      values:
+      - name: entity
+        history:
+        - standing: true
+          change: added
+          rule: { line: 10, reason: customers are entities }
+    - member: Order
+      values: []
+- command: bake inspect ':type#order' entity --why-not
+  expected:
+  - members:
+    - member: Order
+      names:
+      - name: entity
+        misses:
+        - expected: "expected name to be #customer but it is #order"
+          rule: { line: 10, reason: customers are entities }
+- command: bake inspect '*' --why
+  expected:
+  - members:
+    - member: Customer
+      values:
+      - name: entity
+        history:
+        - standing: true
+          change: added
+          rule: { line: 10, reason: customers are entities }
+    - member: Customer.Name
+      values: []
+    - member: Order
+      values: []

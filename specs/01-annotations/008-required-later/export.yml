@@ -1,0 +1,9 @@
+match: exact
+expected:
+  model:
+    types:
+    - name: Order
+      annotations:
+      - { name: UiRoute, path: orders }
+      properties: []
+      methods: []

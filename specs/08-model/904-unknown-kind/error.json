@@ -1,9 +1,0 @@
-{
-  "expected": {
-    "file": "main.bake",
-    "line": 8,
-    "column": 3,
-    "severity": "error",
-    "message": "unknown kind 'type'"
-  }
-}

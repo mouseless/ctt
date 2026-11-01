@@ -1,9 +1,0 @@
-{
-  "expected": {
-    "file": "domain.json",
-    "line": null,
-    "column": null,
-    "severity": "error",
-    "message": "every type needs a name"
-  }
-}

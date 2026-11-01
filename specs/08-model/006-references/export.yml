@@ -1,0 +1,31 @@
+match: exact
+expected:
+  model:
+    types:
+    - name: Order
+      annotations:
+      - { name: Entity }
+      methods:
+      - name: Update
+        annotations: []
+        parameters:
+        - name: note
+          annotations:
+          - { name: Edited }
+      - name: Cancel
+        annotations: []
+        parameters:
+        - name: note
+          annotations: []
+    - name: SpecialOrder
+      base: Order
+      annotations:
+      - { name: DerivedEntity }
+    - name: Draft
+      base: Missing
+      annotations: []
+      methods:
+      - name: Find
+        returns: Order
+        annotations:
+        - { name: FindsOrder }

@@ -1,0 +1,6 @@
+expected:
+  file: schema.json
+  line: null
+  column: null
+  severity: error
+  message: "'common.json#/$defs/Base' is outside the metamodel, which is not supported yet"

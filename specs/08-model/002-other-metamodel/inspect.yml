@@ -1,0 +1,30 @@
+- command: bake inspect ':column#total' --why
+  expected:
+  - members:
+    - member: Sales.Orders.Total
+      kind: column
+      values:
+      - name: money
+        history:
+        - standing: true
+          change: added
+          rule: { line: 21 }
+- command: bake inspect ':table' --why
+  expected:
+  - members:
+    - member: Sales.Orders
+      kind: table
+      values:
+      - name: audited
+        history:
+        - standing: true
+          change: added
+          rule: { line: 22 }
+    - member: Sales.Customers
+      kind: table
+      values:
+      - name: audited
+        history:
+        - standing: true
+          change: added
+          rule: { line: 22 }

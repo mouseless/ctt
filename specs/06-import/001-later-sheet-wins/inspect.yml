@@ -1,0 +1,13 @@
+- command: bake inspect ':type#order' --why
+  expected:
+  - members:
+    - member: Order
+      values:
+      - name: entity
+        history:
+        - standing: true
+          change: removed
+          rule: { line: 2, file: rules/b-cleanup.bake }
+        - standing: false
+          change: added
+          rule: { line: 6, file: rules/a-base.bake }

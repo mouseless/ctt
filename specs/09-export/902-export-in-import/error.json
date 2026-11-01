@@ -1,9 +1,0 @@
-{
-  "expected": {
-    "file": "outputs.bake",
-    "line": 1,
-    "column": 1,
-    "severity": "error",
-    "message": "only the entry sheet exports"
-  }
-}

@@ -39,18 +39,18 @@ like `PATH`).
 
 ## Options
 
-| Option                        | For       | What it does                                       |
-| ----------------------------- | --------- | -------------------------------------------------- |
-| `--mode dev\|prod`            | all       | dev (default) reports warnings; prod fails on them |
-| `--format text\|json`         | all       | text (default), or one [JSON](#json) document      |
-| `--color auto\|always\|never` | all       | colours; auto colours a terminal                   |
-| `--lib <dir>`                 | all       | adds a search path; repeats                        |
-| `--timings`                   | all       | prints each stage's time on stderr                 |
-| `-h`, `--help`                | all       | prints the usage                                   |
-| `--dry`                       | `run`     | writes nothing, saying what it would write         |
-| `--why`, `--why-not`          | `inspect` | the questions to answer                            |
-| `--id`                        | `inspect` | reads the target as a full id, not a selector      |
-| `--skip-functions`            | `check`   | leaves function names unchecked; not built yet     |
+| Option                        | For       | What it does                                          |
+| ----------------------------- | --------- | ----------------------------------------------------- |
+| `--mode dev\|prod`            | all       | dev (default) reports warnings; prod fails on them    |
+| `--format text\|json\|yaml`   | all       | text (default), or one [JSON](#json) or YAML document |
+| `--color auto\|always\|never` | all       | colours; auto colours a terminal                      |
+| `--lib <dir>`                 | all       | adds a search path; repeats                           |
+| `--timings`                   | all       | prints each stage's time on stderr                    |
+| `-h`, `--help`                | all       | prints the usage                                      |
+| `--dry`                       | `run`     | writes nothing, saying what it would write            |
+| `--why`, `--why-not`          | `inspect` | the questions to answer                               |
+| `--id`                        | `inspect` | reads the target as a full id, not a selector         |
+| `--skip-functions`            | `check`   | leaves function names unchecked; not built yet        |
 
 An option meant for one command is unknown to the others.
 
@@ -164,7 +164,8 @@ How to read it:
 ## JSON
 
 `--format json` prints one JSON document on stdout instead of text: the same
-data, without the layout. Stderr then only carries `--timings` and usage
+data, without the layout. `--format yaml` (or `yml`) prints the same data as
+YAML, shorter to read. Stderr then only carries `--timings` and usage
 errors.
 
 ```json

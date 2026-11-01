@@ -1,5 +1,0 @@
-{
-  "types": [
-    { "name": "Order", "annotations": [{ "name": "UiRoute", "path": "orders" }], "properties": [], "methods": [] }
-  ]
-}

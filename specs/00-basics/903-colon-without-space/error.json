@@ -1,9 +1,0 @@
-{
-  "expected": {
-    "file": "main.bake",
-    "line": 6,
-    "column": 14,
-    "severity": "error",
-    "message": "expected whitespace after ':'"
-  }
-}

@@ -1,0 +1,6 @@
+expected:
+  file: main.bake
+  line: 1
+  column: 13
+  severity: error
+  message: "unclosed '{'"

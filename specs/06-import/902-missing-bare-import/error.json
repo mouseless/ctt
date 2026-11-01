@@ -1,9 +1,0 @@
-{
-  "expected": {
-    "file": "main.bake",
-    "line": 1,
-    "column": 8,
-    "severity": "error",
-    "message": "no sheet 'acme/theme' in the search paths"
-  }
-}

@@ -1,9 +1,0 @@
-{
-  "expected": {
-    "file": "main.bake",
-    "line": 12,
-    "column": 3,
-    "severity": "error",
-    "message": "'ui-route' goes on type, not method"
-  }
-}

@@ -1,0 +1,65 @@
+- command: bake inspect ':type#order' --why
+  expected:
+  - members:
+    - member: Order
+      values:
+      - name: ui-route
+        history:
+        - standing: true
+          change: added
+          rule: { line: 16 }
+      - name: ui-route.path
+        history:
+        - standing: true
+          change: set
+          value: orders
+          rule: { line: 16 }
+      - name: ui-route.rank
+        history:
+        - standing: true
+          change: set
+          value: 2
+          rule: { line: 16 }
+      - name: ui-route.hidden
+        history:
+        - standing: true
+          change: set
+          value: false
+          rule: { line: 16 }
+- command: bake inspect ':type#order' ui-route.path --why-not
+  expected:
+  - members:
+    - member: Order
+      names:
+      - name: ui-route.path
+        rules: 1
+        misses: []
+- command: bake inspect ':type#order' ui-route.title --why-not
+  expected:
+  - members:
+    - member: Order
+      names:
+      - name: ui-route.title
+        rules: 0
+        misses: []
+- command: bake inspect ':type#order' ui-route --why
+  expected:
+  - members:
+    - member: Order
+      values:
+      - name: ui-route
+        history:
+        - standing: true
+          change: added
+          rule: { line: 16 }
+- command: bake inspect ':type#order' ui-route.path --why
+  expected:
+  - members:
+    - member: Order
+      values:
+      - name: ui-route.path
+        history:
+        - standing: true
+          change: set
+          value: orders
+          rule: { line: 16 }

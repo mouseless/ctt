@@ -154,6 +154,40 @@ describe Bake::CLI do
     File.exists?(cwd / "obj" / "model.baked.json").should be_true
   end
 
+  it "prints the document as YAML with --format yaml, short lists inline" do
+    cwd = project_from("09-export/001-export-model")
+
+    actual = cli(["--format", "yaml", "--dry"], cwd)
+
+    actual.code.should eq(0)
+    actual.output.should eq("files: [obj/model.baked.json]\ndry: true\ndiagnostics: []\nanswers: []\n")
+  end
+
+  {
+    {"10-output/001-model-values", ["inspect", ":type", "--why", "--why-not"]},
+    {"10-output/004-annotation-notes", ["inspect", ":method#delete", "dangerous", "--why", "--why-not"]},
+    {"08-model/007-dotted-names", ["inspect", "Order\\.Line", "--id", "--why"]},
+    {"07-orders/008-unknown-neighbour", [] of String},
+  }.each do |fixture, args|
+    it "writes YAML holding exactly the JSON's data: #{fixture} #{args.join(" ")}" do
+      cwd = project_from(fixture)
+      args += ["--dry"] if args.empty?
+
+      json = cli(args + ["--format", "json"], cwd).output
+      yaml = cli(args + ["--format", "yaml"], cwd).output
+
+      JSON.parse(YAML.parse(yaml).to_json).should eq(JSON.parse(json))
+    end
+  end
+
+  it "takes yml for yaml" do
+    cwd = project_from("09-export/001-export-model")
+
+    actual = cli(["--format", "yml", "--dry"], cwd)
+
+    actual.output.should eq(cli(["--format", "yaml", "--dry"], cwd).output)
+  end
+
   it "says dry in the JSON document" do
     cwd = project_from("09-export/001-export-model")
 
@@ -169,7 +203,7 @@ describe Bake::CLI do
     actual = cli(["--format", "xml"], cwd)
 
     actual.code.should eq(2)
-    actual.errors.should start_with("--format: unknown format 'xml'; use text or json\n")
+    actual.errors.should start_with("--format: unknown format 'xml'; use text, json or yaml\n")
   end
 
   it "puts warnings in the JSON document" do

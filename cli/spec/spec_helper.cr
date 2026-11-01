@@ -2,6 +2,7 @@ require "spec"
 require "colorize"
 require "file_utils"
 require "uri"
+require "yaml"
 require "../src/bake"
 
 CLI_FIXTURES = Path[__DIR__].parent.parent / "specs"

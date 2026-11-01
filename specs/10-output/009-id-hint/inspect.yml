@@ -1,0 +1,30 @@
+- command: bake inspect 'customer.name' --why
+  match: exact
+  expected:
+  - question: why
+    target: customer.name
+    id: false
+    name: null
+    members: []
+    hint: bake inspect 'customer.name' --id --why
+- command: bake inspect 'customer.name' --id --why
+  match: exact
+  expected:
+  - question: why
+    target: customer.name
+    id: true
+    name: null
+    members:
+    - member: customer.name
+      kind: property
+      values: []
+    hint: null
+- command: bake inspect 'customer.nope' --why
+  match: exact
+  expected:
+  - question: why
+    target: customer.nope
+    id: false
+    name: null
+    members: []
+    hint: null

@@ -1,0 +1,14 @@
+match: exact
+expected:
+  model:
+    types:
+    - name: Customer
+      annotations:
+      - { name: Entity }
+      - { name: Audited }
+      properties: []
+      methods: []
+    - name: Order
+      annotations: []
+      properties: []
+      methods: []

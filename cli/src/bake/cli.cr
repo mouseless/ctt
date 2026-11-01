@@ -16,6 +16,8 @@ module Bake
 
     FORMAT_TEXT = "text"
     FORMAT_JSON = "json"
+    FORMAT_YAML = "yaml"
+    FORMAT_YML  = "yml"
 
     COLOR_AUTO   = "auto"
     COLOR_ALWAYS = "always"
@@ -44,7 +46,7 @@ module Bake
     class UsageError < Exception; end
 
     @parser : OptionParser
-    @document : Output::JsonDocument?
+    @document : Output::Document?
 
     def initialize(@args : Array(String), @output : IO = STDOUT, @errors : IO = STDERR, @cwd : String = Dir.current)
       @positionals = [] of String
@@ -74,12 +76,13 @@ module Bake
       arrange
       check_choice("--mode", "mode", @mode, [MODE_DEV, MODE_PROD])
       check_choice("--color", "setting", @color, [COLOR_AUTO, COLOR_ALWAYS, COLOR_NEVER])
-      check_choice("--format", "format", @format, [FORMAT_TEXT, FORMAT_JSON])
+      @format = FORMAT_YAML if @format == FORMAT_YML
+      check_choice("--format", "format", @format, [FORMAT_TEXT, FORMAT_JSON, FORMAT_YAML])
       @unsupported << ENV_GUEST if ENV[ENV_GUEST]?.presence
       @unsupported << COMMAND_CHECK if @command == COMMAND_CHECK
       return fail("error: '#{@unsupported.first}' is not supported yet") unless @unsupported.empty?
 
-      @document = Output::JsonDocument.new(@dry) if @format == FORMAT_JSON
+      @document = Output::Document.new(@dry) unless @format == FORMAT_TEXT
 
       bake(project)
     rescue error : UsageError
@@ -87,7 +90,7 @@ module Bake
     rescue error : Error
       @document.try do |document|
         document.diagnostic(error.diagnostic)
-        @output.puts document.to_json
+        print(document)
 
         return EXIT_BAKE_ERROR
       end
@@ -106,7 +109,7 @@ module Bake
                          "Every command:"
         options.on("--lib DIR", "Search DIR for imports and src paths not starting with ./, ../ or /; repeats, before #{ENV_LIBS}") { |dir| @libs << dir }
         options.on("--mode MODE", "dev (default) reports warnings, prod fails on them") { |mode| @mode = mode }
-        options.on("--format FORMAT", "Print text (default), or one JSON document with files, dry, diagnostics and answers") { |format| @format = format }
+        options.on("--format FORMAT", "Print text (default), or one json or yaml (yml) document with files, dry, diagnostics and answers") { |format| @format = format }
         options.on("--color WHEN", "Style output: auto (default, on a terminal), always or never") { |color| @color = color }
         options.on("--timings", "Print each stage's time on stderr: parse, prepare, run, write") { @timings = true }
         options.on("--functions COMMAND", "Start COMMAND as the plugin serving functions (not supported yet)") { @unsupported << "--functions" }
@@ -279,8 +282,13 @@ module Bake
       EXIT_SUCCESS
     end
 
-    private def finish(document : Output::JsonDocument, code : Int32) : Int32
-      @output.puts document.to_json
+    private def print(document : Output::Document) : Nil
+      json = document.to_json
+      @output.puts @format == FORMAT_YAML ? Output::Yaml.render(JSON.parse(json)) : json
+    end
+
+    private def finish(document : Output::Document, code : Int32) : Int32
+      print(document)
 
       code
     end

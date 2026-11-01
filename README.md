@@ -19,7 +19,7 @@ The entry is a sheet, or a folder with main.bake; the current folder by default.
 Every command:
         --lib DIR                    Search DIR for imports and src paths not starting with ./, ../ or /; repeats, before BAKE_LIB
         --mode MODE                  dev (default) reports warnings, prod fails on them
-        --format FORMAT              Print text (default), or one JSON document with files, dry, diagnostics and answers
+        --format FORMAT              Print text (default), or one json or yaml (yml) document with files, dry, diagnostics and answers
         --color WHEN                 Style output: auto (default, on a terminal), always or never
         --timings                    Print each stage's time on stderr: parse, prepare, run, write
         --functions COMMAND          Start COMMAND as the plugin serving functions (not supported yet)

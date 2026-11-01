@@ -1,0 +1,6 @@
+expected:
+  file: main.bake
+  line: 2
+  column: 23
+  severity: error
+  message: "expected ';' before '}'"

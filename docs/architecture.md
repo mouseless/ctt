@@ -162,8 +162,9 @@ parameters and returns an exit code, so specs call it directly;
   terminal or plain for everything else. `Explainer` builds the `--why` and
   `--why-not` answers as records (`Answer`); `AnswerText` lays them out as
   text and `AnswerJson` as JSON, so both carry the same data. `Diagnostic`
-  formats errors and warnings, as text or JSON, and `JsonDocument` gathers
-  everything `--format json` prints.
+  formats errors and warnings, as text or JSON. `Document` gathers everything
+  `--format json` or `yaml` prints, and `Yaml` writes that data as YAML, with
+  no library.
 
 ## Where things live
 
@@ -178,7 +179,7 @@ Each folder of `cli/src/bake/` is one namespace:
 | `filters/`     | selector filters                                       |
 | `baking/`      | the compiler, program, layers, trace and result        |
 | `diagnostics/` | errors, warnings and "did you mean" hints              |
-| `output/`      | styling, answers and next steps as text or JSON        |
+| `output/`      | styling, answers and next steps as text, JSON or YAML  |
 
 `CLI`, `Project`, `Position` and `Error` sit at the root.
 

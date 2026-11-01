@@ -1,0 +1,20 @@
+match: exact
+expected:
+  model:
+    types:
+    - name: Customer
+      annotations:
+      - { name: Marked }
+      properties: []
+      methods: []
+    - name: Order
+      annotations: []
+      properties: []
+      methods:
+      - name: Approve
+        annotations: []
+        parameters: []
+      - name: Cancel
+        annotations:
+        - { name: Marked }
+        parameters: []

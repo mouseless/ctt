@@ -16,7 +16,7 @@ def case_name(dir : Path) : String
 end
 
 def error_case?(dir : Path) : Bool
-  File.exists?(dir / "error.txt") || File.exists?(dir / "error.json")
+  File.exists?(dir / "error.txt") || File.exists?(dir / "error.yml")
 end
 
 def project_in(dir : Path) : Bake::Project
@@ -27,20 +27,9 @@ def run_case(dir : Path) : Bake::Baking::Result
   project_in(dir).run(relative_to: dir.to_s)
 end
 
-def expected_files(dir : Path) : Hash(String, JSON::Any)
-  out_dir = dir / "out"
-
-  Dir.glob((out_dir / "**" / "*").to_s)
-    .select { |path| File.file?(path) }
-    .to_h { |path| {Path[path].relative_to(out_dir).to_posix.to_s, JSON.parse(File.read(path))} }
-end
-
-# An export's file in out/, whatever path the sheet's export names.
-EXPORT_FILES = {"model" => "model.json"}
-
-# What the run exports, for each file the case expects.
-def exports(run : Bake::Baking::Result, expected : Hash(String, JSON::Any)) : Hash(String, JSON::Any?)
-  EXPORT_FILES.select { |_, file| expected.has_key?(file) }.to_h { |name, file| {file, run.export(name)} }
+# What the run exports, for each export `export.yml` expects.
+def exports(run : Bake::Baking::Result, expected : JSON::Any) : JSON::Any
+  JSON::Any.new(expected.as_h.keys.to_h { |name| {name, run.export(name) || JSON::Any.new(nil)} })
 end
 
 # One inspect command, as cases write it: `bake inspect '<target>' [<name>]
@@ -86,12 +75,11 @@ def rendered(dir : Path, asked : Inquiry, styled : Bool) : String
   answers(dir, asked).join("\n\n") { |answer| text.render(answer) }
 end
 
-# `inspect.json`: entries of a command, how to match, and what's expected.
+# `inspect.yml`: entries of a command, how to match, and what's expected.
 def inspections(dir : Path) : Array({Inquiry, JSON::Any})
-  path = dir / "inspect.json"
-  return [] of {Inquiry, JSON::Any} unless File.exists?(path)
+  return [] of {Inquiry, JSON::Any} unless File.exists?(dir / "inspect.yml")
 
-  JSON.parse(File.read(path)).as_a.map { |entry| {inquiry(entry["command"].as_s), entry} }
+  expectations(dir, "inspect.yml").as_a.map { |entry| {inquiry(entry["command"].as_s), entry} }
 end
 
 def answers_json(dir : Path, asked : Inquiry) : JSON::Any
@@ -136,8 +124,9 @@ def matched(have : Array(JSON::Any), want : Array(JSON::Any)) : Array(JSON::Any)
   end
 end
 
-def json_file(dir : Path, file : String) : JSON::Any
-  JSON.parse(File.read(dir / file))
+# An expectation file, YAML read as the JSON values it holds.
+def expectations(dir : Path, file : String) : JSON::Any
+  JSON.parse(YAML.parse(File.read(dir / file)).to_json)
 end
 
 # Warnings come from a real run, in a copy of the case so it can write.
@@ -159,12 +148,14 @@ end
 
 describe "Fixtures" do
   case_dirs.reject { |dir| error_case?(dir) }.each do |dir|
-    fixture(dir) do
-      expected = expected_files(dir)
+    if File.exists?(dir / "export.yml")
+      fixture(dir) do
+        expectation = expectations(dir, "export.yml")
 
-      actual = exports(run_case(dir), expected)
+        actual = matching(exports(run_case(dir), expectation["expected"]), expectation)
 
-      actual.should eq(expected)
+        actual.should eq(expectation["expected"])
+      end
     end
 
     inspections(dir).each do |asked, expectation|
@@ -175,10 +166,10 @@ describe "Fixtures" do
       end
     end
 
-    if File.exists?(dir / "warnings.json")
-      fixture(dir, "#{case_name(dir)} warnings.json") do
+    if File.exists?(dir / "warnings.yml")
+      fixture(dir, "#{case_name(dir)} warnings.yml") do
         warnings = project_in(dir).prepare(dir.to_s).program.warnings
-        expectation = json_file(dir, "warnings.json")
+        expectation = expectations(dir, "warnings.yml")
 
         actual = matching(JSON.parse(warnings.to_json), expectation)
 
@@ -220,10 +211,10 @@ describe "Fixtures" do
   end
 
   case_dirs.select { |dir| error_case?(dir) }.each do |dir|
-    if File.exists?(dir / "error.json")
+    if File.exists?(dir / "error.yml")
       fixture(dir) do
         error = expect_raises(Bake::Error) { run_case(dir) }
-        expectation = json_file(dir, "error.json")
+        expectation = expectations(dir, "error.yml")
 
         actual = matching(JSON.parse(error.diagnostic.to_json), expectation)
 

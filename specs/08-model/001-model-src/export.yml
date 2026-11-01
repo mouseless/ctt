@@ -1,0 +1,9 @@
+match: exact
+expected:
+  model:
+    types:
+    - name: Customer
+      annotations:
+      - { name: Entity }
+      properties: []
+      methods: []

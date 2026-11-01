@@ -1,0 +1,19 @@
+match: exact
+expected:
+  model:
+    entities:
+    - name: Customer
+      table: clients
+      annotations:
+      - { name: Audited }
+      - { name: Cached }
+      - { name: Tracked }
+      fields:
+      - name: Name
+        annotations: []
+      - name: Email
+        annotations: []
+      - name: Phone
+        annotations: []
+    - name: Order
+      annotations: []
