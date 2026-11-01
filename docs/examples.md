@@ -1,8 +1,71 @@
 # Examples
 
-Two existing baked features, rewritten as sheets in the language of
-[specs.md](specs.md); neither bakes yet, since `slots` and `components` aren't
-built. Both assume a base sheet that
+Sheets in the language of [specs.md](specs.md); none bakes yet, since `slots`,
+`components` and `relations` aren't built.
+
+## Every target
+
+One sheet using every target: entities get the query type named after their
+plural, query types list their updater methods as action buttons, and those
+buttons get labels.
+
+```css
+define metamodel { src: "./model.schema.json"; }
+define model { src: "./model.json"; }
+/* plural and is-command come from a plugin:
+   bake --functions "node ./plugins/naming.js" */
+
+define annotation {
+  updater { target: method; }
+  entity { target: type; }
+}
+
+define relation {
+  query {
+    opposite: locatable;
+    target: type;
+  }
+  locatable {
+    opposite: query;
+    target: type;
+  }
+}
+
+define layer {
+  tier { theme { after: main; } }
+}
+
+annotations {
+  /* commands that change state are updaters */
+  :method:is-command { add: updater; }
+}
+
+relations {
+  query:type.entity { add: $types:is(#(plural($type.name))); }
+}
+
+slots {
+  /* updaters show up as title actions */
+  page.query ::title page-title:type::actions { add: $type.methods:is(.updater); }
+}
+
+components {
+  page.query ::title ::actions(:method.updater) {
+    add: button {
+      label: l($member.name.title());
+    }
+  }
+
+  page.query ::title ::actions > button:method.updater {
+    variant: "primary" !theme max;
+    tooltip: $path(page).member.name + " / " + $member.name !default;
+  }
+}
+```
+
+## Real baked features
+
+Two existing baked features, rewritten as sheets. Both assume a base sheet that
 gives every member its default component (`column:property { add: text; }`) and
 adds the optional actions column where a table has actions (`data-table::actions
 { add; }`). Without it, the column and dialog content they edit would render
@@ -10,7 +73,7 @@ missing-component placeholders, and the actions column rules would match
 nothing. Both also use a `theme` tier and an `infra` level, defined as in
 [Order](specs.md#order).
 
-## DescriptionProperty
+### DescriptionProperty
 
 ```css
 define annotation {
@@ -41,7 +104,7 @@ components {
 }
 ```
 
-## DataTableDefaults
+### DataTableDefaults
 
 ```css
 slots {

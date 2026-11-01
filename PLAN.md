@@ -41,8 +41,9 @@ Every eval run adds its agent's spec gaps to the list below.
   interfaces, generics, flags) and whether selectors need more than `[...]`
   filters for it (assignability, attribute arguments).
 - [ ] 2. `relations`: annotations with `of`, both ends written
-- [ ] 3. Functions, per [docs/specs.md](docs/specs.md#functions): host mode
-  with the Crystal test plugin, guest mode, `--timeout`, the per-run cache
+- [ ] 3. Functions, per [docs/specs.md](docs/specs.md#functions) and
+  [docs/plugins.md](docs/plugins.md): host mode with the Crystal test plugin,
+  guest mode, `--timeout`, the per-run cache
 - [ ] 4. `slots`, `components`, the `pages` and `locale` exports, JSON values,
   `array` and `object` prop types
 - [ ] 5. The heavy probe

@@ -33,8 +33,8 @@ a metamodel (a JSON Schema) describes its shape.
   `data-table` is `DataTable`.
 - A comment right before a rule becomes that rule's reason in diagnostics.
 - The syntax is [bake.ebnf](bake.ebnf), in W3C EBNF; what each construct means
-  is this document's. [examples.md](examples.md) rewrites real baked features as
-  sheets.
+  is this document's. [examples.md](examples.md) has a sheet using every target,
+  and real baked features rewritten as sheets.
 
 ## Not built yet
 
@@ -277,7 +277,8 @@ filter, `:has-icon`. A name means a standard-library function (`l`, the text
 conversions) or one of the run's plugin, decided before the run starts.
 
 - Sheets never define functions or name a plugin; the command line does
-  ([cli.md](cli.md)). A run has at most one plugin.
+  ([cli.md](cli.md)). A run has at most one plugin, joined to bake as described
+  in [plugins.md](plugins.md).
 - Function names come from the rules alone, so `bake check` resolves them
   without the model. A name that means nothing is a build error; so is a plugin
   function named like a built-in one, since nothing is overridden.
@@ -288,34 +289,6 @@ conversions) or one of the run's plugin, decided before the run starts.
   calls `in-module($member, "sales")`.
 - Functions are deterministic: a result is cached by function and arguments for
   the run. One the plugin marks `no-cache` is called every time.
-
-**Plugin modes.** A plugin is a process, joined to bake in one of two ways:
-
-- **Host:** `--functions "<command>"`. Bake starts the command, split on
-  whitespace (never by a shell), and asks it to `describe` its functions.
-- **Guest:** a parent process starts bake with `--guest` (or `BAKE_GUEST=1`) and
-  registers its functions; bake calls them back. One run per process: the parent
-  starts bake again to re-bake. Bake's stdout is then the protocol only; what it
-  would print there goes to the parent.
-
-`--timeout <ms>` (500 by default) limits `describe` or registration, and every
-call; going past it fails the run.
-
-**Protocol.** JSON-RPC 2.0 over stdin and stdout, each message framed as in LSP:
-a `Content-Length` header, a blank line, the JSON. Both sides answer
-asynchronously, matching responses by id, since either may be waiting on the
-other. The plugin's stderr is a log, passed through.
-
-```text
-→ {"jsonrpc":"2.0","id":1,"method":"describe"}
-← {"jsonrpc":"2.0","id":1,"result":{"functions":[{"name":"plural"},{"name":"now","no-cache":true}]}}
-→ {"jsonrpc":"2.0","id":2,"method":"call","params":{"function":"plural","args":["Order"]}}
-← {"jsonrpc":"2.0","id":2,"result":"Orders"}
-```
-
-- In guest mode the parent sends the same list in a `register` request.
-- `call` passes a member as its own JSON object, without child arrays, with its
-  full id in `$id`. A JSON-RPC error fails the run at the call's rule.
 
 ## Compound selectors
 
@@ -1057,63 +1030,3 @@ build (`--mode production`) fails on them, as on errors.
 - A non-nullable prop that no rule sets on a placed component.
 - Nested brackets (`[method[type#order]]`).
 - `$path()` outside `components`.
-
-## Example sheet
-
-One sheet using every target: entities get the query type named after their
-plural, query types list their updater methods as action buttons, and those
-buttons get labels.
-
-```css
-define metamodel { src: "./model.schema.json"; }
-define model { src: "./model.json"; }
-/* plural and is-command come from a plugin:
-   bake --functions "node ./plugins/naming.js" */
-
-define annotation {
-  updater { target: method; }
-  entity { target: type; }
-}
-
-define relation {
-  query {
-    opposite: locatable;
-    target: type;
-  }
-  locatable {
-    opposite: query;
-    target: type;
-  }
-}
-
-define layer {
-  tier { theme { after: main; } }
-}
-
-annotations {
-  /* commands that change state are updaters */
-  :method:is-command { add: updater; }
-}
-
-relations {
-  query:type.entity { add: $types:is(#(plural($type.name))); }
-}
-
-slots {
-  /* updaters show up as title actions */
-  page.query ::title page-title:type::actions { add: $type.methods:is(.updater); }
-}
-
-components {
-  page.query ::title ::actions(:method.updater) {
-    add: button {
-      label: l($member.name.title());
-    }
-  }
-
-  page.query ::title ::actions > button:method.updater {
-    variant: "primary" !theme max;
-    tooltip: $path(page).member.name + " / " + $member.name !default;
-  }
-}
-```

@@ -72,7 +72,7 @@ Not built yet; each is accepted and says so:
 | `--guest`, `BAKE_GUEST=1` | takes functions from a parent process ([guest mode][functions]) |
 | `--timeout <ms>`          | the plugin's time limit per answer; 500 by default              |
 
-[functions]: specs.md#functions
+[functions]: plugins.md#modes
 
 ## Output and exit codes
 
