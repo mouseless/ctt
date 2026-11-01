@@ -1,0 +1,5 @@
+expected:
+- { line: 1, column: 20, message: "unknown setting 'path' in 'define metamodel'; use src" }
+- { line: 2, column: 8, message: "'define model' needs a src or inline JSON" }
+- { line: 5, column: 1, message: "expected ';', found 'annotations'" }
+- { line: 6, column: 23, message: "expected ';' before '}'" }

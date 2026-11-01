@@ -20,7 +20,9 @@ module Bake::Parsing
     def initialize(@parsers : ParserRegistry)
     end
 
-    def parse : Array(Syntax::AnnotationDefinition) | Array(Syntax::LayerEntry) | Syntax::Source
+    # A body is read whole before its settings are checked, so an error in
+    # them is kept and the rest of the body still counts.
+    def parse : Array(Syntax::AnnotationDefinition) | Array(Syntax::LayerEntry) | Syntax::Source | Nil
       cursor.advance
       kind = cursor.expect_name
       return parse_source(kind) if SOURCES.includes?(kind.text)
@@ -32,42 +34,44 @@ module Bake::Parsing
       end
     end
 
-    private def parse_source(kind : Token) : Syntax::Source
+    private def parse_source(kind : Token) : Syntax::Source?
       if cursor.current.kind.json?
         json = cursor.advance
 
         return Syntax::Source.new(kind.text, kind.position, nil, Syntax::SettingValue.new(json.text, json.position))
       end
 
-      src = nil.as(Syntax::SettingValue?)
-      @parsers.configs.parse_body.each do |setting|
-        raise SourceSettingError.new(setting.position, setting.name, kind.text) unless setting.name == SRC
+      settings = @parsers.configs.parse_body
+      unknown = settings.reject { |setting| setting.name == SRC }
+      unknown.each { |setting| @parsers.keeping { raise SourceSettingError.new(setting.position, setting.name, kind.text) } }
+      src = settings.reverse.find { |setting| setting.name == SRC }.try(&.values.first)
+      @parsers.keeping { raise SourceNeededError.new(kind.position, kind.text) } unless src || !unknown.empty?
 
-        src = setting.values.first
-      end
-
-      raise SourceNeededError.new(kind.position, kind.text) unless src
-
-      Syntax::Source.new(kind.text, kind.position, src, nil)
+      Syntax::Source.new(kind.text, kind.position, src, nil) if src
     end
 
     # `entity { target: type; }`: each entry is an annotation, its settings
     # its properties.
     private def annotations(settings : Array(Syntax::Setting)) : Array(Syntax::AnnotationDefinition)
-      settings.map do |entry|
-        raise AnnotationEntryError.new(entry.position, entry.name) unless entry.values.empty?
+      settings.compact_map do |entry|
+        next Syntax::AnnotationDefinition.new(entry.name, entry.position, entry.settings) if entry.values.empty?
 
-        Syntax::AnnotationDefinition.new(entry.name, entry.position, entry.settings)
+        @parsers.keeping { raise AnnotationEntryError.new(entry.position, entry.name) }
       end
     end
 
     # `tier { theme { after: main; } }`, `level { override; }`.
     private def layers(settings : Array(Syntax::Setting)) : Array(Syntax::LayerEntry)
-      settings.flat_map do |axis|
-        raise ExpectedError.new(axis.position, "'#{TIER}' or '#{LEVEL}'", "'#{axis.name}'") unless {TIER, LEVEL}.includes?(axis.name)
+      entries = [] of Syntax::LayerEntry
+      settings.each do |axis|
+        @parsers.keeping do
+          raise ExpectedError.new(axis.position, "'#{TIER}' or '#{LEVEL}'", "'#{axis.name}'") unless {TIER, LEVEL}.includes?(axis.name)
 
-        axis.settings.map { |entry| layer(axis.name, entry) }
+          axis.settings.each { |entry| @parsers.keeping { entries << layer(axis.name, entry) } }
+        end
       end
+
+      entries
     end
 
     private def layer(axis : String, entry : Syntax::Setting) : Syntax::LayerEntry

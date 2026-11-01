@@ -25,6 +25,7 @@ module Bake::Parsing
         in Syntax::Source                      then items << defined
         in Array(Syntax::AnnotationDefinition) then definitions.concat(defined)
         in Array(Syntax::LayerEntry)           then items.concat(defined)
+        in Nil
         end
       elsif cursor.word?(IMPORT)
         items << parse_import
@@ -45,7 +46,7 @@ module Bake::Parsing
       raise ExpectedError.new(cursor.current.position, "a path in quotes", cursor.describe(cursor.current)) unless cursor.current.kind.text?
 
       path = cursor.advance
-      cursor.expect(TokenKind::Semicolon, ";")
+      @parsers.keeping { cursor.expect(TokenKind::Semicolon, ";") }
 
       Syntax::Import.new(path.text, path.position)
     end
@@ -53,7 +54,7 @@ module Bake::Parsing
     private def parse_target : Syntax::Target
       kind = cursor.advance
       order, default = @parsers.orders.parse
-      raise DefaultPlacementError.new(kind.position) if default
+      @parsers.keeping { raise DefaultPlacementError.new(kind.position) if default }
 
       open = cursor.expect(TokenKind::LeftBrace, "{")
       rules = [] of Syntax::Rule

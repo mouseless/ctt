@@ -1,4 +1,5 @@
 expected:
+- { line: 12, column: 1, message: "'!default' goes on declarations" }
 - { line: 13, column: 29, message: "expected an order after '!'" }
 - { line: 14, column: 33, message: a position ends an order }
 - { line: 15, column: 39, message: one order is enough; this is the second }

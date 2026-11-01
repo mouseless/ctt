@@ -1,0 +1,3 @@
+define annotation {
+  entity { target: type; }
+}

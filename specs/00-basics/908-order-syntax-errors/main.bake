@@ -9,7 +9,7 @@ define annotation {
   entity { target: type; }
 }
 
-annotations {
+annotations !default {
   ui-route:type { path: "a" !; }
   ui-route:type { path: "b" !+5 main; }
   ui-route:type { path: "c" !main max !theme; }

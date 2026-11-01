@@ -1,0 +1,7 @@
+define metamodel { path: "../../model.schema.json"; }
+define model { }
+import "./rules.bake"
+
+annotations {
+  :type { add: entity }
+}

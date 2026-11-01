@@ -1,1 +1,4 @@
-expected: { line: 5, column: 13, message: "expected 'after: ...'" }
+expected:
+- { line: 5, column: 13, message: "expected 'after: ...'" }
+- { line: 6, column: 14, message: "unknown placement 'beside'; use at, before or after" }
+- { line: 11, column: 11, message: "'max' is reserved for positions" }

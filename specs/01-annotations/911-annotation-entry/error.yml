@@ -1,1 +1,4 @@
-expected: { line: 4, column: 3, message: "expected an annotation, as in 'entity { ... }'" }
+expected:
+- { line: 4, column: 3, message: "expected an annotation, as in 'entity { ... }'" }
+- { line: 6, column: 3, message: "expected an annotation, as in 'tagged { ... }'" }
+- { line: 10, column: 3, message: "expected an annotation, as in 'owner { ... }'" }

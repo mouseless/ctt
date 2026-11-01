@@ -16,6 +16,14 @@ module Bake::Parsing
 
     # Parses one statement or block; a syntax error in it is kept, and
     # parsing goes on after it, always at least one token further.
+    # Checks what's already read; an error in it is kept, and nothing is
+    # skipped, since the statement after it is still whole.
+    def keeping(&) : Nil
+      yield
+    rescue error : Diagnostics::SheetError
+      @errors << error
+    end
+
     def recovering(&) : Nil
       start = @cursor.index
       yield

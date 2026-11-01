@@ -1,7 +1,0 @@
-define metamodel { src: "../../model.schema.json"; }
-
-define layer {
-  tier {
-    review { beside: main; }
-  }
-}
