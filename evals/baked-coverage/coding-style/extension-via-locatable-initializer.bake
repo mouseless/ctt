@@ -1,0 +1,35 @@
+/* CodingStyle.ExtensionViaLocatableInitializer: a type initialized from a
+   locatable extends it. The generated assembly is C#. */
+
+// waits for: relations, field names (G1), :not(), :has(), >, counting (G10),
+// lists in expressions (G12)
+// relations {
+//   locatable-extension:type[is-class]:not([is-abstract]):has(> :property.id-property) !infra +20 {
+//     add: $type.method-groups:is(.initializer).methods:is([is-default]).parameters.parameter-type:is(.locatable);
+//   }
+// }
+annotations {
+  // waits for: relations, copying an annotation (G13), $ expressions
+  // :type:relation(locatable-extension) :property !infra +20 {
+  //   add: id-property {
+  //     route-name: $type~locatable-extension.properties:is(.id-property)@id-property.route-name;
+  //   }
+  // }
+  // namespace:type:relation(locatable-extension) !infra +20 {
+  //   value: $type~locatable-extension@namespace.value;
+  // }
+  // :type:relation(locatable-extension) !infra +20 { add: bindable; }
+
+  // waits for: relations, source attributes only (G14)
+  // :type:relation(locatable-extension .locatable) !infra +20 { add: locatable; }
+
+  // waits for: relations, the REST API sheet (api-controller), functions (G7),
+  // expressions in JSON values (G6)
+  // /* ExtensionsUnderLocatablesConvention, ExtensionsAreServedUnderLocatableRoutesConvention */
+  // api-controller:type:relation(locatable-extension) !max {
+  //   group-name: plural($type~locatable-extension.name);
+  // }
+  // api-action:type:relation(locatable-extension) :method-group:not(.initializer) !max {
+  //   route-parts: [plural($type~locatable-extension.name), $member@api-action.name];
+  // }
+}

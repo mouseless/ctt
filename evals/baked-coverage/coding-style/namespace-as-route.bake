@@ -1,0 +1,9 @@
+/* CodingStyle.NamespaceAsRoute: all API. */
+annotations {
+  // waits for: functions (G7), API route parameters (G11)
+  // /* UseNamespaceForBaseRouteConvention: the namespace's segments go before
+  //    every action's route, and route parameters move along */
+  // api-action:type[namespace]:annotation(namespace[value]) :method-group !max {
+  //   route-parts: concat(split($type@namespace.value, "."), $member@api-action.route-parts);
+  // }
+}

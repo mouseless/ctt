@@ -1,0 +1,9 @@
+/* CodingStyle.SuffixBasedClient: client interfaces are mocked in tests; the
+   generated assembly and the mocks are runtime. */
+annotations {
+  // waits for: field names (G1)
+  // :type[is-interface][name$=client] !infra { add: client; }
+
+  // waits for: the REST API sheet (api-controller)
+  // :type[name$=client] !max { remove: api-controller; }
+}

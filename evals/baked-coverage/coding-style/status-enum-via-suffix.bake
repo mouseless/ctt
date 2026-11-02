@@ -1,0 +1,19 @@
+/* CodingStyle.StatusEnumViaSuffix: Severities as a severity on each enum
+   value; the UI gathers them into its severities JSON. The domain index is a
+   speed-up bake doesn't need. */
+annotations {
+  // waits for: field names (G1), numeric comparisons (G8)
+  // :type[is-enum][name$=status] :enum-value[value>=100][value<200] { add: severity { level: "info"; } }
+  // :type[is-enum][name$=status] :enum-value[value>=200][value<300] { add: severity { level: "success"; } }
+  // :type[is-enum][name$=status] :enum-value[value>=400][value<500] { add: severity { level: "warn"; } }
+  // :type[is-enum][name$=status] :enum-value[value>=500][value<600] { add: severity { level: "danger"; } }
+
+  // waits for: field names (G1), :is(), a referenced member's fields (G9);
+  // skipping a nullable is two hops (G5) through an array reference (G2)
+  // :property:is(
+  //   [property-type[is-enum][name$=status]],
+  //   [property-type[generic-type-definition#nullable\<t\>][generic-type-arguments[is-enum][name$=status]]]
+  // ) {
+  //   add: status;
+  // }
+}

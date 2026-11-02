@@ -1,0 +1,19 @@
+/* Ux.ActionsAsDataPanels: an action among a page's contents is a data panel
+   titled by its name; a GET action's parameters are its inputs, labeled
+   floating on. */
+
+// waits for: components, slots, lists in expressions (G12), $ expressions
+// components {
+//   ::contents > content:method-group { add: data-panel; }
+//   data-panel:method-group::title { add: inline-data; }
+//   data-panel::inputs > input > *:parameter {
+//     label.mode: "float";
+//     label.variant: "on";
+//     label.text: l($member.name.title()) !default;
+//   }
+// }
+// slots {
+//   data-panel:method-group:annotation(api-action[method="GET"])::inputs {
+//     add: $member.methods:is([is-default]).parameters;
+//   }
+// }

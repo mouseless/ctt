@@ -206,6 +206,11 @@
 //     early-wrap-actions-at: number?;
 //   }
 //
+//   avatar {
+//     icon: string?;
+//     size: string?;
+//   }
+//
 //   number { }
 //   money { }
 //   rate { }

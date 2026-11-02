@@ -1,0 +1,70 @@
+/* Theme.Default adds the Theme base, after Business. */
+define layer {
+  tier {
+    theme { }
+  }
+}
+
+/* Theme.Default, types. Pages come from routes, the theme's option: each
+   has a path, title, description, icon and a page builder, a menu or a type
+   or method with its page component (U12). */
+
+// waits for: field names (G1), :has(), >, expressions in JSON values (G6),
+// a computed key (G11)
+// /* a dynamic route's [id] param is the id property's route name */
+// annotations {
+//   ui-route:type:annotation(ui-route[path*="[id]"]):has(> :property.id-property) !infra {
+//     params.($member.properties:is(.id-property)@id-property.route-name): $member.properties:is(.id-property)@id-property.route-name;
+//   }
+// }
+
+// waits for: components, routes (U12)
+// components {
+//   page:type { add: simple-page; }        /* or tabbed-page, as its route says */
+//   :is(simple-page, tabbed-page):type::title !min { add: page-title; }
+//   page-title:type !min {
+//     data: l($route.title);
+//     description: l($route.description);
+//   }
+//   page page-title:type::icon { add: avatar; }   /* when the route has an icon */
+//   page page-title::icon > avatar {
+//     icon: $route.icon !default;
+//     size: "large" !default;
+//   }
+// }
+
+// waits for: components, slots, :not()
+// components {
+//   ::contents > content !min { key: $member.name.kebab(); }
+//   nav-link:type.ui-route !min { path: $member@ui-route.path; }
+// }
+// slots {
+//   page-title:type::actions !min {
+//     add: $member.method-groups:is(.ui-action):not(.initializer, :annotation(api-action[method="GET"]));
+//   }
+// }
+
+// waits for: grouping positions (U6), counting (G10)
+// /* with more than one tab, a tab is titled by its group name */
+// components {
+//   tabbed-page::tabs > tab !global max { title: l($item.key.replace("-", "_").title()) !default; }
+//   tabbed-page::tabs > tab !min { id: $item.key; }
+// }
+
+// waits for: data built from a list (U4)
+// /* an enum's data is its values, each labeled Type.Value, localized */
+// components {
+//   *:type[is-enum] !min {
+//     data: $member.enum-values.each({ "label": l($type.name + "." + $item.name), "value": $item.name.camel() });
+//   }
+// }
+
+// waits for: components, lists in expressions (G12)
+// components {
+//   fieldset:type !min {
+//     title-prop: $member.properties:is(.label).first()@ui-data.prop;
+//   }
+// }
+
+// waits for: a component's values (U3, U9): a page title localizes its title
+// when its data needs it

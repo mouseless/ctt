@@ -1,0 +1,31 @@
+/* CodingStyle.RichEntity. The NHibernate instantiator is runtime. */
+annotations {
+  // waits for: field names (G1), :has(), >, comparing with the rule's own
+  // member (G4), reading a full id; IEntityContext<> is matched by name
+  // /* a type taking an IEntityContext of itself is an entity */
+  // :type:has(> :constructor > :parameter[parameter-type#(
+  //   "IEntityContext<" + $member.full-id + ">"
+  // )]) !infra {
+  //   add: entity;
+  // }
+
+  :type.entity !infra {
+    add: bindable;
+    add: locatable;
+  }
+
+  // waits for: field names (G1), :has(), >, :not()
+  // /* an entity's initializer is an action when one of its methods binds */
+  // :type.entity :method-group.initializer:has(
+  //   > :method[is-public]:not([is-static], [is-special-name], :has(> :parameter:not([parameter-type.bindable])))
+  // ) !infra +30 {
+  //   add: api-action;
+  // }
+
+  // waits for: functions, expressions in JSON values (G6)
+  // /* EntityInitializerIsPostConvention: configures what +30 added */
+  // api-action:type.entity :method-group.initializer !infra {
+  //   method: "POST";
+  //   route-parts: [plural($type.name)];
+  // }
+}

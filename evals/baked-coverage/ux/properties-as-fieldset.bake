@@ -1,0 +1,24 @@
+/* Ux.PropertiesAsFieldset: a type with data properties shows them first, as
+   a fieldset; a locatable's field shows its label. */
+
+// waits for: slots, components, ordering positions (U2), a false literal and
+// ui-data's visible defaulting to true (G8, Q4)
+// slots {
+//   simple-page:type:has(> :property.ui-data)::contents !-10 { add: $member; }
+//   fieldset:type::fields {
+//     add: $member.properties:is(.ui-data):not(:annotation(ui-data[visible=false]));
+//   }
+// }
+// components {
+//   simple-page::contents > content:type { add: fieldset; }
+// }
+
+// waits for: components, a label property of the property's type (G12)
+// components {
+//   field:property.ui-data[property-type.locatable]::content > * {
+//     data: $fetch.parent("data." + $path(field).member@ui-data.prop + "." + $path(field).member.property-type.properties:is(.label).first()@ui-data.prop) !default;
+//   }
+//   field:property.ui-data::content > * !theme max {
+//     data: $fetch.parent("data." + $path(field).member@ui-data.prop) !default;
+//   }
+// }

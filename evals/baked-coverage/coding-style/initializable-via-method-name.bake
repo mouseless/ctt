@@ -1,0 +1,21 @@
+/* CodingStyle.InitializableViaMethodName; the initializer names option is
+   the selector list. TargetUsingInitializerConvention writes C#, so it stays
+   in baked. */
+annotations {
+  :method-group#with !infra { add: initializer; }
+
+  // waits for: field names (G1), :not(), :has(), >
+  // :type.service[is-class]:not([is-abstract]):has(> :method-group#with) !infra {
+  //   add: transient;
+  // }
+
+  // waits for: the REST API sheet; AddInitializerParametersToQueryConvention
+  // moves the initializer's parameters to the query string of every action
+  // of a transient, non-locatable type
+
+  // waits for: functions (G7), removing an item from a list
+  // /* RemoveInitializerNameFromRouteConvention */
+  // api-action:type.transient :method-group.initializer !global absolutemax {
+  //   route-parts: remove-item($member@api-action.route-parts, $member.name);
+  // }
+}

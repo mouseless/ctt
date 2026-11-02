@@ -1,0 +1,26 @@
+/* Ux.ListIsDataTable: an action returning a list shows as a data table in a
+   panel or container, a column per data property of the item type, and an
+   actions column for the item type's UI actions shown in lists. */
+
+// waits for: components, slots, field names (G1), element name patterns
+// (U8), a referenced member's fields (G9), lists in expressions (G12),
+// ordering positions (U2)
+// components {
+//   :is(data-panel, data-container):method-group:has(> :method[is-default][return-type[interfaces#i-enumerable]]) {
+//     add: data-table;
+//   }
+// }
+// slots {
+//   data-table:method-group::columns !-10 {
+//     add: $member.methods:is([is-default]).return-type.generic-type-arguments.first().properties:is(.ui-data):not(:annotation(ui-data[visible=false]));
+//   }
+//   data-table:method-group::actions { add; }
+//   data-table:method-group::actions > column::content {
+//     add: $member.methods:is([is-default]).return-type.generic-type-arguments.first().method-groups:is(.ui-action):not(:annotation(ui-action[hide-in-lists]), .initializer, :annotation(api-action[method="GET"]));
+//   }
+// }
+// components {
+//   data-table:method-group !-10 {
+//     data-key: $member.methods:is([is-default]).return-type.generic-type-arguments.first().properties:is(.id-property)@id-property.route-name !default;
+//   }
+// }

@@ -1,0 +1,49 @@
+/* CodingStyle.QueryViaPluralName. The options are the names in the
+   selectors: By, searchText, take, skip, sort. The domain index is a
+   speed-up bake doesn't need. */
+
+// waits for: relations, $ expressions, functions
+// relations {
+//   /* a locatable's query is its plural, in its namespace, unless that
+//      already queries something */
+//   query:type.locatable !infra +30 {
+//     add: $type.namespace.types:is(#(plural($type.name))):not(.query);
+//   }
+// }
+
+annotations {
+  /* AutoHttpMethodConvention: By, FirstBy and SingleBy actions get */
+  api-action:annotation(api-action[name^=by]),
+  api-action:annotation(api-action[name^=first-by]),
+  api-action:annotation(api-action[name^=single-by]) !infra -10 {
+    method: "GET";
+  }
+
+  // waits for: relations, functions (G7)
+  // /* RemoveFromRouteConvention: By drops from a query's By... routes */
+  // api-action:type.query :method-group[name$=by] !infra {
+  //   route-parts: remove-words($member@api-action.route-parts, "By");
+  //   name: remove-words($member@api-action.name, "By");
+  // }
+
+  // waits for: relations
+  // :type.query :method-group#by !infra +40 { add: query-method; }
+
+  // waits for: field names (G1), :not(), :has(), >
+  // query-method:method-group:not(:has(> :method[is-default] > :parameter:not([is-optional]))) !infra {
+  //   all-parameters-are-optional: true;
+  // }
+  // query-method:method-group:has(> :method[is-default] > :parameter#search-text) !infra {
+  //   primary-parameter-name: "searchText";
+  // }
+
+  :method-group.query-method :method :parameter#take !infra +40 {
+    add: paging { role-option: "take"; }
+  }
+  :method-group.query-method :method :parameter#skip !infra +40 {
+    add: paging { role-option: "skip"; }
+  }
+  :method-group.query-method :method :parameter#sort !infra +40 {
+    add: sorting;
+  }
+}

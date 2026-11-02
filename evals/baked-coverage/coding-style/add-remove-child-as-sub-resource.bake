@@ -1,0 +1,25 @@
+/* CodingStyle.AddRemoveChildAsSubResource: all API. */
+annotations {
+  // waits for: counting route parts (G10), functions (G7)
+  // /* DELETE, and POST Add..., Create... or New..., below a parent: the
+  //    child's name is plural */
+  // api-action:annotation(api-action[method="DELETE"]),
+  // api-action:annotation(api-action[method="POST"][name^=add]),
+  // api-action:annotation(api-action[method="POST"][name^=create]),
+  // api-action:annotation(api-action[method="POST"][name^=new]) !infra {
+  //   route-parts: replace-item($member@api-action.route-parts, $member@api-action.name, plural($member@api-action.name));
+  //   name: plural($member@api-action.name);
+  // }
+  // api-action:method-group !infra {
+  //   route-parts: remove-words($member@api-action.route-parts, "Add", "Create", "New");
+  //   name: remove-words($member@api-action.name, "Add", "Create", "New");
+  // }
+
+  // waits for: field names (G1), counting (G10), API parameter facts
+  // /* OnlyLocatableParameterIsInRouteForDeleteChildConvention: a DELETE's
+  //    only parameter, a locatable, goes in the route at position 3 */
+  // api-parameter:method-group:annotation(api-action[method="DELETE"]) > :method[is-default] > :parameter[parameter-type.locatable] !infra {
+  //   from: "route";
+  //   route-position: 3;
+  // }
+}

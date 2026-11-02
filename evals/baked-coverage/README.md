@@ -11,13 +11,16 @@ this folder goes.
 
 It is a case, run by `make test` as `baked-coverage`:
 
-- [main.bake](main.bake) imports a sheet per section:
-  [domain-metadata.bake](domain-metadata.bake), [rest-api.bake](rest-api.bake)
-  and [ui.bake](ui.bake), with the shared layers and annotations in
-  [abstractions.bake](abstractions.bake).
-- In each section, a rule bake runs today is live; any other is commented out
-  with `//`, saying what it waits for (a gap or question below, or an unbuilt
-  part of the spec). Features not written yet are listed at the end.
+- [main.bake](main.bake) reads like baked's `MonolithRecipe`: after
+  [abstractions.bake](abstractions.bake) (Baked.Abstractions' attributes) and
+  [components.bake](components.bake) (what the Vue dump writes), it imports a
+  sheet per baked feature in the order baked registers them, in folders as
+  baked's (`coding-style/rich-entity.bake` is `CodingStyle/RichEntity`).
+  Features with nothing for a sheet, or not written yet, are comments where
+  they would register.
+- In a feature's sheet, a rule bake runs today is live; any other is commented
+  out with `//`, saying what it waits for (a gap or question below, or an
+  unbuilt part of the spec).
 - [export.yml](export.yml) is what the live rules give: every member's
   annotations, as baked's conventions would place them. It is a subset match,
   so a member expecting some annotations doesn't catch an extra one.
@@ -47,13 +50,11 @@ It is a case, run by `make test` as `baked-coverage`:
 
 ## Baked's conventions
 
-The features each section covers are listed at the end of its sheet.
-
-| Kind            | Sheet                                        | Size                                                  | Bake target                              |
-| --------------- | -------------------------------------------- | ----------------------------------------------------- | ---------------------------------------- |
-| Domain metadata | [domain-metadata.bake](domain-metadata.bake) | about 70 `Set*`/`Add*Attribute` calls                 | `annotations`, `relations`               |
-| REST API        | [rest-api.bake](rest-api.bake)               | about 60 `IDomainModelConvention<…>` classes          | an API vocabulary on the tree mechanism? |
-| UI              | [ui.bake](ui.bake)                           | about 270 `Add*`/`Edit*Component` and `*Schema` calls | `slots`, `components`                    |
+| Kind            | Folders                                                | Size                                                  | Bake target                              |
+| --------------- | ------------------------------------------------------ | ----------------------------------------------------- | ---------------------------------------- |
+| Domain metadata | `business/`, `coding-style/`, `orm/`, `authorization/` | about 70 `Set*`/`Add*Attribute` calls                 | `annotations`, `relations`               |
+| REST API        | `binding/`, and the coding styles' API rules           | about 60 `IDomainModelConvention<…>` classes          | an API vocabulary on the tree mechanism? |
+| UI              | `ux/`, `theme/`                                        | about 270 `Add*`/`Edit*Component` and `*Schema` calls | `slots`, `components`                    |
 
 What the conventions' predicates read, most used first: attributes
 (`Has`/`TryGet`/`Get`, 300+), name suffixes and prefixes (`EndsWith`,
@@ -94,13 +95,14 @@ The input is the .NET dump, assumed to exist: baked's domain model as
 
 ## Mapping
 
-- **Order.** baked's order matrix is bake's layers, one to one, and both sort
-  the same way: base (tier), then extension (phase), then level. `Business` is
-  the built-in `main` tier and `Theme` a `theme` tier after it; `Infra`,
-  `Defaults` and `Override` are the levels `infra`, `base` and `override`;
-  `Add` and `Configure` are the build and configure phases, never written.
-  `Order.At.Infra + 30` is `!infra +30`, `Order.At.Global.Min` is
-  `!global min`.
+- **Order.** baked's order matrix is bake's layers, by baked's names and
+  defined where baked adds them: DomainAssemblies the `business` tier, the
+  `infra`, `defaults` and `override` levels and `business defaults` as the
+  fallback; Default theme the `theme` tier; Theme `theme defaults` as the
+  components' fallback. Both sort the same way: base (tier), then extension
+  (phase), then level. `Add` and `Configure` are the build and configure
+  phases, never written. `Order.At.Infra + 30` is `!infra +30`,
+  `Order.At.Global.Min` is `!global min`.
 - **Options.** A feature's options (suffixes, method and parameter names) are
   the literals in its selectors. An app changes one with its own rule at a
   later level, removing what the package's added.
@@ -148,15 +150,15 @@ Ordered by how many waiting rules each holds back across the sheets, shown in
 brackets; a rule waiting on several counts under each, and the numbers stay as
 the sheets cite them.
 
-- **G1** [30] (bug) `[is-public]` doesn't find `isPublic`: field filters look up
+- **G1** [31] (bug) `[is-public]` doesn't find `isPublic`: field filters look up
   the sheet's spelling, against the naming rule.
 - **G7** [13] Functions beyond case conversions: `plural`, removing a word from
   text and from each item of a list (`RemoveFromRouteConvention`), removing an
   item from a list (`RemoveInitializerNameFromRouteConvention`), a namespace
   relative to its assembly's base. Which are standard and which plugin.
-- **G12** [11] Lists in expressions: `.name` or `.parameters` on a list, as in
+- **G12** [12] Lists in expressions: `.name` or `.parameters` on a list, as in
   an initializer's single parameter's type, has no meaning yet.
-- **G10** [10] Counting: CommandViaMethodName needs a type with exactly one
+- **G10** [11] Counting: CommandViaMethodName needs a type with exactly one
   potential action, and its group-name convention one with a single action.
   `:has()` says at least one.
 - **G2** [8] References in arrays (`interfaces`, `genericTypeArguments`): bake
@@ -167,13 +169,13 @@ the sheets cite them.
   `IEntityContext<itself>`; a resource's initializer takes one parameter named
   and typed like its id property. What `$member` and `$type` mean inside
   `:has()` is unsaid.
-- **G6** [4] Expressions inside JSON values: `route-parts:
+- **G6** [5] Expressions inside JSON values: `route-parts:
   [plural($type.name)];`.
 - **G9** [4] A reference filter tests the referenced member's kind, id and
   annotations, never its fields, and brackets don't nest:
   `[property-type[is-enum]]`, the most common check in baked (`IsEnum`,
   `Is<string>()`, `SkipNullable()`), can't be written.
-- **G11** [3] API values that aren't members: an action's parameters are a
+- **G11** [4] API values that aren't members: an action's parameters are a
   dictionary, and LocateViaId edits entries that match no method parameter
   (`target`, the id, `throwNotFound`, locator services), by computed keys
   (`childId`). The API vocabulary of work order 8 is their likely home.
@@ -215,8 +217,9 @@ What the UI sheet needs from the spec of slots and components (work order 5).
   such as `ui-data`'s `order`; a slot fills in the order `add` gives.
 - **U3** A component's values are never read: a data table's `data-key` is its
   first frozen column's key. Written from the members instead.
-- **U4** Data built from an object's entries: a nav link's params, one parent
-  data per `ui-route` param.
+- **U4** Data built from a list or an object's entries: a nav link's params,
+  one parent data per `ui-route` param; an enum's options, one label and value
+  per enum value.
 - **U5** A single slot's position filter, after a `slots` rule drilled it to
   another member: the spec hints to move it to the owner, but
   `column::content(:type.ui-route)` filters the drilled type, not the
@@ -237,3 +240,12 @@ What the UI sheet needs from the spec of slots and components (work order 5).
   page's own method, told from its other actions by its name, `back`.
 - **U11** Excluding by an ancestor: ActionsAsButtons' icons skip buttons
   inside a form page; `:not()` filters members, not where a component sits.
+- **U12** Routes: baked's pages come from routes, its theme's option, not from
+  members. A route has a path (`/parents/[id]`, the page file's path), a
+  title, description and icon, a section, a parent, side menu and header
+  entries, and a page builder: a menu listing other routes, or a type or
+  method with its page component. Bake names a page after its member and has
+  no routes.
+- **U13** Reactions: a fieldset reloads when `update` is published, a data
+  table on its action column's events, a paginator when the page context
+  changes.

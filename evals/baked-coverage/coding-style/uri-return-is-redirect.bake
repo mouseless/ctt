@@ -1,0 +1,14 @@
+/* CodingStyle.UriReturnIsRedirect: a Uri return is a redirect. The
+   redirect's response attribute, return type and result renderer are C#, so
+   they stay in baked. */
+annotations {
+  // waits for: field names (G1), :has(), >, a Task<Uri> return: an array
+  // reference (G2), API parameter facts
+  // api-action:method-group:has(> :method[is-default][return-type#uri]) !infra {
+  //   method: "GET";      /* without parameters */
+  // }
+  // api-action:method-group:has(> :method[is-default][return-type#uri]) !infra -10 {
+  //   method: "POST";     /* with parameters, as a form */
+  //   use-form: true;
+  // }
+}

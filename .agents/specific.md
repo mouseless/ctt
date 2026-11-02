@@ -118,7 +118,9 @@ specs/00-basics/901-unclosed-rule/
 **Sheet style**, in fixtures, the sample and the docs' examples: a block with
 more than one declaration puts each on its own line, as CSS does; a block with
 one stays on one line (`entity { target: type; }`). Every setting and
-declaration ends with `;`, the last one too. Lists are comma-separated.
+declaration ends with `;`, the last one too. Lists are comma-separated. A
+comment gets a blank line before it, unless it follows a `{`, a blank line or
+another comment; a rule's reason stays right above its rule.
 
 Shapes still to come (relations, pages) are recorded here as fixtures need
 them.

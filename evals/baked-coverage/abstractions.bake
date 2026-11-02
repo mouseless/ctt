@@ -1,16 +1,3 @@
-/* baked's order matrix as layers: the Business base is the built-in main
-   tier, its Defaults level the built-in base level. Add and Configure, baked's
-   extensions, are bake's build and configure phases, never written. */
-define layer {
-  tier {
-    theme { after: main; }
-  }
-  level {
-    infra { before: base; }
-    override { after: base; }
-  }
-}
-
 /* Attributes from Baked.Abstractions and the features, as baked's
    conventions place them. A method attribute goes on the method group. */
 define annotation {

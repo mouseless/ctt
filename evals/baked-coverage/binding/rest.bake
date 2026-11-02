@@ -1,9 +1,3 @@
-/* baked's REST API conventions; what's .NET-specific stays in baked. The
-   CodingStyle features' API conventions are with their features, in
-   domain-metadata.bake. An action's return type, and whether it is async or
-   void, are the model's; parameters that are method parameters carry their
-   API facts as api-parameter. */
-
 /* Binding.Rest. InitApiModelConvention's target parameter, the Consumes,
    Produces, MappedMethod and revalidation attributes, the documentation as
    Swagger descriptions, tag descriptions and examples are C# and Swagger,
@@ -58,12 +52,3 @@ annotations {
   //   name: remove-words($member@api-action.name, "Get", "Update", "Change", "Set", "Delete", "Remove", "Clear");
   // }
 }
-
-/* RestApi: ConfigureActionConvention<T> is how an app edits one action; in
-   bake that is a rule of the app's (api-action:type#parents
-   :method-group#by { ... }). The API model, contract resolver and JSON
-   converters are runtime. */
-
-/* RestApi.Conventions.UseDocumentationAsDescriptionConvention: XML
-   documentation as Swagger text, tag descriptions and examples; the
-   documentation is the model's, the rest Swagger, so it stays in baked. */

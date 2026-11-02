@@ -1,0 +1,28 @@
+/* Ux.EnumParameterIsSelect; the option maxMemberCountForSelectButton, 3, is
+   the count in each rule. An input's content is its parameter's type (the drill
+   above), so these filter the enum. */
+
+// waits for: components, field names (G1), counting enum values (G10)
+// components {
+//   input::content(:type[is-enum]:count(:enum-value, max: 3)) { add: select-button; }
+//   input::content(:type[is-enum]:count(:enum-value, min: 4)) { add: select; }
+//   input::content(:type[is-enum].flags:count(:enum-value, max: 3)) !+1 { add: multi-select-button; }
+//   input::content(:type[is-enum].flags:count(:enum-value, min: 4)) !+1 { add: multi-select; }
+//
+//   input > :is(select, select-button, multi-select, multi-select-button):type[is-enum] {
+//     option-label: "label";
+//     option-value: "value";
+//   }
+//   input > :is(select, select-button, multi-select, multi-select-button):type[is-enum].flags {
+//     localize-option-labels: true;
+//   }
+// }
+
+// waits for: components, field names (G1), a referenced member's fields
+// (G9), lists in expressions (G12)
+// /* a required enum in the query or route defaults to its first value */
+// components {
+//   input:parameter.required[parameter-type[is-enum]]:is(:annotation(api-parameter[from="query"]), :annotation(api-parameter[from="route"])) !+20 {
+//     default: $member.parameter-type.enum-values.first().name.camel();
+//   }
+// }

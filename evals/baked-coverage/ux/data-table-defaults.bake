@@ -1,0 +1,48 @@
+/* Ux.DataTableDefaults. The export options go once bake ships (they read
+   ComponentGenerator<DataTable>, see PLAN.md). */
+
+// waits for: components, $ expressions, comparing members (G4)
+// components {
+//   data-table:method-group {
+//     rows: 5;
+//     paginator: true;
+//   }
+//   data-table::columns > column:property.ui-data {
+//     title: l($member@ui-data.label);
+//     exportable: true;
+//   }
+//   /* on a locatable's own page, a column pointing back to it hides */
+//   page:type data-table column:property[property-type#($path(page).member.name)][property-type.locatable] {
+//     hidden: true;
+//   }
+//   data-table::columns > column:property.ui-data::content > * !theme max {
+//     data: $fetch.parent("row." + $path(column).member@ui-data.prop) !default;
+//   }
+//   data-table::footer-template column:property.ui-data::content > * !theme max {
+//     data: $fetch.parent("data." + $path(column).member@ui-data.prop) !default;
+//   }
+//   data-table::actions remote-action:method-group.ui-action !+10 {
+//     params: $fetch.parent("row");
+//   }
+//   data-table::actions > column {
+//     frozen: true;
+//     align-right: true;
+//     exportable: false;
+//   }
+//   data-table::actions button,
+//   data-table::columns ::open > button !+10 {
+//     variant: "text";
+//     rounded: true;
+//   }
+// }
+
+// waits for: components, a label property of the property's type (G12)
+// components {
+//   data-table::columns > column:property[property-type.locatable]::content > * {
+//     data: $fetch.parent("row." + $path(column).member@ui-data.prop + "." + $path(column).member.property-type.properties:is(.label).first()@ui-data.prop) !default;
+//   }
+// }
+
+// waits for: a component's values (U3): a button with an icon has no label;
+// a publish event named after its method takes its type's name first, under
+// a data table's actions; a data table reloads on its action column's events

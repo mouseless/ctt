@@ -1,0 +1,63 @@
+/* Business.DomainAssemblies. Which types enter the model, the build levels
+   and the default overload are the dump's; logging, file providers, Swagger
+   and service registration are runtime. */
+
+/* baked's convention order matrix: the Business base, the Infra, Defaults
+   and Override levels, and Business.Defaults as the fallback. Its Add and
+   Configure extensions are bake's build and configure phases, never
+   written. */
+define layer {
+  tier {
+    business { }
+  }
+  level {
+    infra { }
+    defaults { }
+    override { }
+  }
+}
+
+config {
+  order {
+    annotations: business defaults;
+    relations: business defaults;
+  }
+}
+annotations {
+  /* every member starts in the default group */
+  :type, :property, :method-group, :method :parameter !global min {
+    add: group;
+  }
+
+  // waits for: a function (G7), the assembly's base namespace
+  // /* the namespace below the assembly's base namespace */
+  // :type !infra {
+  //   add: namespace {
+  //     value: relative-namespace($type);
+  //   }
+  // }
+
+  // waits for: field names (G1), :not(), :has(), array references (G2)
+  // /* public reference types of the domain are services, records excluded */
+  // :type[is-public][method-groups]:not(
+  //   [is-value-type],
+  //   [is-generic-type-parameter],
+  //   [is-generic-method-parameter],
+  //   [is-generic-type-definition],
+  //   [interfaces#i-enumerable],
+  //   :has(:method-group[name="<Clone>$"])
+  // ) !infra {
+  //   add: service;
+  // }
+
+  // waits for: field names (G1), :has(), >, :not()
+  // /* methods declared, or first declared, outside a service */
+  // :method-group:has(> :method[is-default][declaring-type]:not([declaring-type.service])) !infra {
+  //   add: external;
+  // }
+
+  // waits for: filters into plain data (G5)
+  // :method-group:has(> :method[is-default][base-definition ...]) !infra {
+  //   add: external;
+  // }
+}

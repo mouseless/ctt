@@ -1,0 +1,17 @@
+/* Ux.LabelsAreFrozen: labels come first, frozen, and key the rows. */
+annotations {
+  ui-data:property.label !infra { order: -10; }
+}
+
+// waits for: components; data-key reads the first frozen column, a
+// component's value (U3), so it is written from the members instead,
+// waiting for lists in expressions (G12)
+// components {
+//   column:property.label {
+//     frozen: true;
+//     min-width: true;
+//   }
+//   data-table:method-group {
+//     data-key: $member.methods:is([is-default]).return-type.properties:is(.label).name.camel() !default;
+//   }
+// }

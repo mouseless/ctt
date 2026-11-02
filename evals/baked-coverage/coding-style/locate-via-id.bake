@@ -1,0 +1,19 @@
+/* CodingStyle.LocateViaId: no domain metadata. The locatable template (JSON
+   converters, a locatable context), the MVC validation provider, the
+   initialization filter and every lookup are C#, so they stay in baked; the
+   domain index is a speed-up. What shapes the API is below. */
+annotations {
+  // waits for: functions (G7), expressions in JSON values (G6)
+  // /* TargetFromLocatorConvention: a locatable's actions route below it */
+  // api-action:type.locatable :method-group:not(.initializer) !max -10 {
+  //   route-parts: [plural($type.name), $member@api-action.name];
+  // }
+
+  // waits for: API parameters that aren't members (G11)
+  // ReplaceTargetWithIdParameterConvention: a transient locatable's actions
+  // take its id from the route, at position 1, instead of a target;
+  // TargetFromLocatorConvention adds a hard-coded throwNotFound;
+  // LookupLocatableParameter(s)Convention turn locatable parameters into ids
+  // (child becomes childId, in the route or query); AddLocateActionConvention
+  // adds a Locate action, the KDL's locate-route, for the types an app names
+}

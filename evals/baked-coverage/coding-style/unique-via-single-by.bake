@@ -1,0 +1,7 @@
+/* CodingStyle.UniqueViaSingleBy */
+annotations {
+  // waits for: relations, comparing with the rule's own member (G4)
+  // :type.entity:relation(query:has(> :method-group#("single-by-" + $member.name.kebab()))) :property !infra +30 {
+  //   add: unique;
+  // }
+}

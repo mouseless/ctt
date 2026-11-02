@@ -1,0 +1,16 @@
+/* Ux.RoutedTypesAsNavLinks: a column showing a routed type, or a routed
+   type's label, links to it, with the route's params from the row. */
+
+// waits for: components, the drill above
+// components {
+//   column::content(:type.ui-route) { add: nav-link; }
+//   column:property.label[type.ui-route]::content !+10 { add: nav-link; }
+// }
+
+// waits for: building data from an object's entries (U4)
+// /* for each of ui-route's params, param: "row." + prop */
+// components {
+//   column:property[type.ui-route] nav-link {
+//     params: $fetch.parent-each($type@ui-route.params, "row.");
+//   }
+// }

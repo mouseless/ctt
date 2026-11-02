@@ -1,0 +1,51 @@
+/* Ux.ActionsAsButtons; the option maxParameterCountForConfirm, 3, is the
+   count below. UI actions are buttons; a routed one redirects, others open a
+   dialog when they take parameters or delete; deletes and short forms
+   confirm. */
+
+// waits for: components, :not(), :has(), >, counting (G10, U7)
+// components {
+//   *::actions(.ui-action) { add: button; }
+//   *::actions > button:method-group.ui-route {
+//     action: $exec.local("use-redirect", options: $fetch.inline($member@ui-route.path));
+//   }
+//   page form-page remote-action:method-group:annotation(ui-action[route-path-back]) {
+//     post-action: $exec.local("use-redirect", options: $fetch.inline($member@ui-action.route-path-back));
+//   }
+//   *::actions > button:method-group:not(.ui-route):is(:has(> :method[is-default] > :parameter), :annotation(api-action[method="DELETE"]))::dialog-options {
+//     add;
+//   }
+//   *::actions > button:method-group:is(:count(:parameter, max: 3), :annotation(api-action[method="DELETE"])) > dialog {
+//     mode: "Confirm";
+//   }
+//   button > dialog { add: text; }
+//   button > dialog > text { data: $fetch.computed("use-localization", l"Are you sure?"); }
+//   button:method-group:has(> :method[is-default] > :parameter) > dialog::form { add: simple-form; }
+//   ::submit > button { severity: "primary"; }
+//   ::submit > button:method-group:annotation(api-action[method="DELETE"]) { severity: "danger"; }
+//   form-page::submit > button { label: l"Save"; }
+//   button > dialog::cancel { add; }
+//   ::cancel > button {
+//     label: l"Cancel";
+//     variant: "text";
+//     ::action { remove; }
+//   }
+//   *::actions > button:method-group.ui-action:annotation(api-action[method="DELETE"]) { icon: "pi pi-trash"; }
+//   *::actions > button:method-group.ui-action:is(:annotation(api-action[method="PATCH"]), :annotation(api-action[method="PUT"])) { icon: "pi pi-pencil"; }
+//   *::actions > button:method-group.ui-action:annotation(api-action[method="POST"]):is([name^=add], [name^=create], [name^=new]) { icon: "pi pi-plus"; }
+// }
+
+// waits for: excluding by an ancestor (U11): the icons skip buttons inside a
+// form page
+
+// waits for: a named position (U10): a form page's title gets a back button
+// for its own method, labeled Back, redirecting back
+// components {
+//   form-page page-title::actions(back) {
+//     add: button {
+//       label: l"Back";
+//       variant: "text";
+//       action: $exec.local("use-redirect-back");
+//     }
+//   }
+// }
