@@ -1,0 +1,121 @@
+# Sheets
+
+## Sheet structure
+
+A run starts from one entry sheet, `main.bake` in the current folder unless the
+command line names another, and sheets are its only input. A sheet holds
+imports, config and export blocks, definitions and target blocks, in any order.
+Each target holds rules, and each rule is a selector with declarations. There
+are no `if`s: kinds and other member filters live in the selector.
+
+```css
+import "./theme/*";
+config { order { components: theme base; } }
+export {
+  model: "obj/model.baked.json";
+  pages: "pages/{name;}.page.json";
+}
+
+define model      { src: "./model.json"; }
+define metamodel  { src: "./model.schema.json"; }
+define annotation { name { ... } }
+define relation   { role { ... } }
+define component  { name { ... } }
+define layer      { tier { ... } level { ... } }
+
+annotations { selector { declarations; } }
+relations   { selector { declarations; } }
+slots       { selector { declarations; } }
+components  { selector { declarations; } }
+```
+
+| Target        | Element in the selector     | Filters                           | A space walks    |
+| ------------- | --------------------------- | --------------------------------- | ---------------- |
+| `annotations` | annotation (`ui-route`)     | the member it sits on             | member ownership |
+| `relations`   | role end (`query`)          | the member                        | member ownership |
+| `slots`       | component, ending in a slot | the member each component renders | components       |
+| `components`  | component                   | the member it renders             | components       |
+
+The element is always what the target works on, and the filters always say which
+member. Without an element, a selector selects the member itself in domain
+targets, and `*` (any component rendering the member) in UI targets.
+
+**Runs.** A run applies whatever targets its sheets hold, and writes what they
+export ([Export](sheets.md#export)); it knows nothing of domain or UI. One run
+holds every target: UI rules see what domain rules did when they sort later, in
+a later tier ([Order](order.md)).
+
+**Block bodies.** Every `define`, `config` and `export` block has the same body:
+settings (`name: value;`) and nested entries (`name { ... }`). The block's kind
+decides which are allowed. Any `define` also takes `src:`, reading its entries
+from a JSON file (the shape is settled with the first dump that writes one).
+`define model` and `define metamodel` also take inline JSON ([Model](model.md)).
+
+## Imports
+
+`import` reads another sheet right where it stands, anywhere in a sheet. As in
+Crystal's `require`, the `.bake` extension is left out, and `*` and `**` import
+a folder's sheets:
+
+```css
+import "./base";          /* base.bake, next to this sheet */
+import "./theme/*";       /* every sheet in theme/, in path order */
+import "./theme/**";      /* every sheet below theme/, in path order */
+import "@acme/theme/**";  /* from a search path */
+```
+
+- **Paths.** A path starting with `./`, `../` or `/` is relative to the
+  importing sheet, or absolute. Any other path is looked up in the search paths
+  (`--lib`, `BAKE_LIB`; see [cli.md](../cli.md)), in order. Every `src:` works
+  the same way. Writing the `.bake` extension is allowed but not needed.
+- Sheets apply in import order, depth first: an imported sheet's contents apply
+  where its `import` stands.
+- A sheet is read once: imported twice, it applies at its first import, so
+  import cycles end by themselves.
+- A path naming no file is a build error; a glob matching nothing imports
+  nothing.
+- Every sheet is read before any rule runs, so a `define` is visible from every
+  sheet, wherever it stands.
+
+## Config
+
+`config` holds a run's settings, in any sheet:
+
+```css
+config {
+  order {
+    components: theme base;
+  }
+}
+```
+
+| Setting | Default                | Meaning                                                |
+| ------- | ---------------------- | ------------------------------------------------------ |
+| `order` | `main base` per target | each target's default tier and level ([Order](order.md)) |
+
+- The last one in import order wins, per target.
+- An unknown setting is a build error, with a "did you mean" hint.
+
+## Export
+
+`export` says what a run writes, and where. Only the entry sheet exports:
+
+```css
+export {
+  model: "obj/model.baked.json";
+  pages: "pages/{name;}.page.json";
+  locale: "obj/locale.json";
+}
+```
+
+| Export   | Writes                                                                        |
+| -------- | ----------------------------------------------------------------------------- |
+| `model`  | the model after `annotations` and `relations`: as read, defaults filled in    |
+| `pages`  | one file per page `slots` and `components` built; `{name}` is the page's name |
+| `locale` | a sorted JSON array of every key `l(...)` hit in the run                      |
+
+- Paths are relative to the entry sheet. The last one per export wins.
+- `export` in an imported sheet is a build error; so is an unknown export, with
+  a "did you mean" hint.
+- A run without `export` writes nothing.
+- A page's name is the kebab-case id of the member it renders (`orders`).

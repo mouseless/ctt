@@ -55,7 +55,7 @@ why -> method Order.Delete
 
 ## Documentation
 
-- [docs/specs.md](docs/specs.md): the language
+- [docs/specs/](docs/specs/README.md): the language, by topic
 - [docs/bake.ebnf](docs/bake.ebnf): the grammar, W3C EBNF
 - [docs/examples.md](docs/examples.md): real baked features as sheets
 - [docs/cli.md](docs/cli.md): running `bake`: `run`, `check` and `inspect`

@@ -1,0 +1,57 @@
+# Build errors
+
+Every mistake below fails the build, pointing at the rule and, when it has one,
+its reason. Bake goes on past a mistake, so one build reports them all. After a
+syntax error it skips to the next `;` or block and reads on; a mistake found
+once a statement is read whole (a `define` entry, an `import` missing its `;`, a
+misplaced `!default`) skips nothing. Other sheets are read too; only an unclosed
+string or comment ends its sheet. With any syntax error, bake stops before
+checking what the sheets mean. Warnings use the same format: a development build
+(`--mode development`, the default) reports them and goes on, and a production
+build (`--mode production`) fails on them, as on errors.
+
+- An unknown annotation, role, component, slot, kind, tier, level, function,
+  setting, export or target name.
+- An `import` or a `src` naming no file.
+- A model file that isn't valid JSON, or a member without a name.
+- A `define model` without a `define metamodel`.
+- A metamodel `$ref` outside the document, other than `bake:annotations`.
+- A kind named like something bake reserves (`member`, a pseudo-class).
+- A reference or an `of` naming two members.
+- `export` in an imported sheet.
+- A function name that means nothing, or a plugin function named like a built-in
+  one.
+- A plugin that fails to start, to describe or register its functions, or to
+  answer a call within the timeout; a call that fails.
+- An order past its slot's bounds.
+- A tier or level named `min`, `max`, `absolutemin`, `absolutemax`, `global` or
+  `default`.
+- A layer placed `before:` or `after:` a name no axis has: a warning, and the
+  entry goes last.
+- A rule reading an annotation that a rule in the same order slot adds later,
+  or a property that one sets later: a warning. So is a build reading a property
+  that a configure in its tier sets, since configures run after the tier's
+  builds.
+- A name defined as both a tier and a level.
+- A `:annotation(name [property])` filter on a property the annotation doesn't
+  declare.
+- A role whose `opposite` doesn't name it back.
+- An annotation property it doesn't declare, a value of the wrong type, or
+  `null` on a non-nullable property.
+- An annotation still missing a non-nullable property when the run ends.
+- A rule whose kind filter names no kind its annotation targets.
+- An `x-ref` naming no kind.
+- A component element or slot in `annotations` or `relations`.
+- A `slots` path that doesn't end in a slot.
+- A declaration other than `add` or `remove` in a rule that ends at a slot.
+- A short component name that's still ambiguous, without its `outer--` prefix.
+- `> element` after a typed slot naming a type the slot can't hold.
+- `add: <component>` on a typed slot naming another component.
+- `add` on a component with no unnamed slot that fits (`button { add: dialog;
+  }`: button's only unnamed slot takes actions). An element-less compound skips
+  such components instead.
+- A required slot with no component at its path: a warning; development builds
+  render a missing-component placeholder.
+- A non-nullable prop that no rule sets on a placed component.
+- Nested brackets (`[method[type#order]]`).
+- `$path()` outside `components`.

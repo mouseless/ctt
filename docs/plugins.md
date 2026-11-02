@@ -1,7 +1,8 @@
 # Plugins
 
 Not built yet. How a plugin serves a run's functions; what functions are to a
-sheet is in [specs.md](specs.md#functions), and the options in [cli.md](cli.md).
+sheet is in [specs/functions.md](specs/functions.md), and the options in
+[cli.md](cli.md).
 
 ## Modes
 

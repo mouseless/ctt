@@ -1,7 +1,7 @@
 # CLI
 
 How to run `bake` and read what it prints. What the language does is in
-[specs.md](specs.md).
+[specs/](specs/README.md).
 
 ```sh
 bake                                        # bake main.bake in this folder
@@ -20,9 +20,9 @@ bake [<entry>] inspect <target> [<name>] [--id] [--why] [--why-not] [options]
 bake [<entry>] check [--skip-functions] [options]
 ```
 
-- **`run`** (the default) bakes the entry sheet and writes the files its
-  `export` names, relative to it. No `export`, no files. `--dry` runs the same
-  but writes nothing.
+- **`run`** (the default) bakes the entry sheet and writes what its
+  [`export`](specs/sheets.md#export) names. `--dry` runs the same but writes
+  nothing.
 - **`inspect`** explains a run and writes nothing ([inspect](#inspect)).
 - **`check`** parses and checks the sheets, metamodel included, without loading
   the model or running the rules: fast enough to run on every change. Like a
@@ -88,9 +88,8 @@ baked 3 sheets into 1 file in 1.1 ms
 ```
 
 - Every problem reads `file:line:col: severity: message`, with "did you mean"
-  when a name is close. Bake lists every error it finds, one per line. Syntax
-  errors come first: with any, bake stops before checking what the sheets
-  mean.
+  when a name is close, one per line. Bake lists every error it finds
+  ([which, and how](specs/errors.md)).
 - Some add a next step, as git does:
   `hint: bake inspect 'Order' ui-route.path --id --why-not`, or
   `hint: add a search path with --lib or BAKE_LIB`.
@@ -112,10 +111,9 @@ baked 3 sheets into 1 file in 1.1 ms
 **The target** says which members:
 
 - a selector, as in a sheet: `':method#cancel'`;
-- with `--id`, a full id, as headings print it: `Order`, `Order.Cancel`,
-  `Customer.Delete.id`: the owners' names and the member's own, as the model
-  writes them, joined by `.`, with a `.` inside a name written `\.` (every
-  member with that id, overloads included);
+- with `--id`, a [full id](specs/model.md), as headings print it:
+  `Order`, `Order.Cancel`, `Customer.Delete.id` (every member with that id,
+  overloads included);
 - `'*'` for every member (quote it, or the shell expands it);
 - a rule's location, `rules/base.bake:8:3`: with `--why`, each member it touched
   and the history of each value it touched, so its lines show winning or struck

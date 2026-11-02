@@ -1,7 +1,7 @@
 /* Baked Rule Sheets (.bake) grammar, in W3C EBNF notation.
 
    Syntax only. What a construct means, which target allows it, whether a
-   name exists and what a slot can hold live in specs.md and are checked
+   name exists and what a slot can hold live in specs/ and are checked
    after parsing.
 
    Rules above <?TOKENS?> are syntax; rules below it are tokens. Between

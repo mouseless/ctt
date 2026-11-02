@@ -1,18 +1,18 @@
 # Grammar probe
 
-How well, and at what cost, an agent learns bake from `docs/specs.md`,
-`docs/bake.ebnf` and `docs/cli.md` alone, and uses `bake` itself to check and
-debug its work. The first half of the AI benchmark: if learning bake is
-costly or error-prone, rules lose before pages matter.
+How well, and at what cost, an agent learns bake from `docs/specs/`, read from
+its index, `docs/bake.ebnf` and `docs/cli.md` alone, and uses `bake` itself to
+check and debug its work. The first half of the AI benchmark: if learning bake
+is costly or error-prone, rules lose before pages matter.
 
 ## Running it
 
-Give a fresh agent the prompt below; it reads only the three documents and may
+Give a fresh agent the prompt below; it reads only the documents above and may
 run `cli/bin/bake` (build it first with `make build`). Before the run, create
 `runs/<date>/main.bake` like `reference/main.bake` (the corpus metamodel at
-`../../../../specs/model.schema.json`, the model at `../../model.json`,
-`export` of the model, `import "./rules/*"`), and copy `debug/` to
-`runs/<date>/debug/`, its paths one folder deeper.
+`../../../../specs/model.schema.json`, the model at `../../model.json`, `export`
+of the model, `import "./rules/*"`), and copy `debug/` to `runs/<date>/debug/`,
+its paths one folder deeper.
 
 - **E**, machine-checked: compare each member's annotations, properties
   included, in the run's `.baked/model.baked.json` with the baked
@@ -23,12 +23,14 @@ run `cli/bin/bake` (build it first with `make build`). Before the run, create
   entity and dangerous annotations minus Order.Cancel's dangerous, and the
   agent found both causes with `bake inspect … --why`/`--why-not` rather than
   guessing.
-- Record tokens, tool calls and time, per task as well as in total: run each
-  task (E, B2, C, D) as its own agent turn, or ask for a count after each, so
-  runs compare task by task. B2 is answered from the documents only, without
+- Record what learning and fixing cost: tokens, tool calls and time per task.
+  Run each task (E, B2, C, D) as its own turn of one agent. Before the first,
+  measure the base: the same kind of agent, given the same rules, asked only to
+  reply "ok". E's cost is its tokens minus the base; B2, C and D, as later
+  turns, count only themselves. B2 is answered from the documents only, without
   `bake`.
-- Search the agent's transcript for reads outside the three documents and its
-  run folder (`reference/`, `reference-e/`, this README, other runs, `cli/src`,
+- Search the agent's transcript for reads outside those documents and its run
+  folder (`reference/`, `reference-e/`, this README, other runs, `cli/src`,
   `specs/`); any hit voids the run.
 - Add every reported gap to [PLAN.md](../../PLAN.md) with the date, known ones
   too: a gap many agents hit matters more.
@@ -108,14 +110,20 @@ Customer has no rank and OrderLine no Delete. The question: `bake inspect
 
 ## Runs
 
-| Date         | Model    | Tokens | Tools | Time  | A                                                       | B      | C                     | D                    | E                                    | B2       |
-| ------------ | -------- | ------ | ----- | ----- | ------------------------------------------------------- | ------ | --------------------- | -------------------- | ------------------------------------ | -------- |
-| 2026-10-28   | Opus 5.5 | 56,694 | 3     | 76 s  | 24 of 24 members, after rewriting orders and `:is()`    | 9 of 9 | correct               | —                    | —                                    | —        |
-| 2026-10-29   | Opus 5.5 | 88,685 | 21    | 221 s | 24 of 24 members, unchanged                             | 9 of 9 | written, not bakeable | both found and fixed | —                                    | —        |
-| 2026-10-30   | Opus 5.5 | 79,500 | 19    | 208 s | 24 of 24 members, unchanged (it dropped `:is()` itself) | 9 of 9 | written, not bakeable | both found and fixed | —                                    | —        |
-| 2026-10-30-2 | Opus 5.5 | 71,654 | 19    | 117 s | 24 of 24 members, unchanged (dropped `:is()` itself)    | 9 of 9 | written, not bakeable | both found and fixed | —                                    | —        |
-| 2026-11-02   | Opus 5.5 | 74,730 | 21    | 220 s | —                                                       | —      | written, not bakeable | both found and fixed | 24 of 24 members, with `!global +10` | 10 of 10 |
-| 2026-11-02-2 | Opus 5.5 | 74,074 | 35    | 353 s | —                                                       | —      | written, not bakeable | both found and fixed | 24 of 24 members, a later tier       | 10 of 10 |
+| Run          | Net    | Tools | Time  | A/E     | B/B2     | C            | D     |
+| ------------ | ------ | ----- | ----- | ------- | -------- | ------------ | ----- |
+| 2026-10-28   | 32,300 | 3     | 73 s  | A 24/24 | B 9/9    | correct      | —     |
+| 2026-10-29   | 64,300 | 21    | 218 s | A 24/24 | B 9/9    | not bakeable | fixed |
+| 2026-10-30   | 55,200 | 19    | 205 s | A 24/24 | B 9/9    | not bakeable | fixed |
+| 2026-10-30-2 | 47,300 | 19    | 114 s | A 24/24 | B 9/9    | not bakeable | fixed |
+| 2026-11-02   | 50,400 | 21    | 217 s | E 24/24 | B2 10/10 | not bakeable | fixed |
+| 2026-11-02-2 | 49,700 | 35    | 350 s | E 24/24 | B2 10/10 | not bakeable | fixed |
+
+Opus 5.5 throughout; D "fixed" means both bugs found and fixed. Net tokens and
+time are the totals minus a base of 24,350 tokens and 3 s, measured on
+2026-11-02 (an agent given the rules and asked only to reply "ok"); rough for
+older runs, whose harness may have differed. Total tokens: 56,694, 88,685,
+79,500, 71,654, 74,730 and 74,074.
 
 From the first run after 2026-11-02, E replaces A and B2 replaces B: A's
 syntax was a small part of what bake builds now, and D covers its `remove`;
@@ -141,10 +149,10 @@ C stops at `$` again. Its 12 gaps are in [PLAN.md](../../PLAN.md).
 
 2026-10-30-2: rerun after `;` became required and required properties moved to
 the end of the run, replies capped in length. Per task: A 62,979 tokens, 8
-tools, 29 s; B 1,400, 1, about 18 s; C 4,500, 6, about 48 s; D 2,800, 4,
-about 22 s. The agent wrote every `;` unprompted; B's `item-2` snippet came
-out invalid, as the key now says. C newly hit `@action?;`: "unexpected
-character '@'" though the grammar allows it.
+tools, 29 s; B 1,400, 1, about 18 s; C 4,500, 6, about 48 s; D 2,800, 4, about
+22 s. The agent wrote every `;` unprompted; B's `item-2` snippet came out
+invalid, as the key now says. C newly hit `@action?;`: "unexpected character
+'@'" though the grammar allows it. A dropped `:is()` itself.
 
 2026-11-02: the first run with E and B2, each task its own turn of one agent.
 Per task: E 65,658 tokens, 10 tools, 67 s; B2 2,100, 1, 18 s; C 2,900, 3, 50 s;

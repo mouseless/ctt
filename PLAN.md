@@ -5,7 +5,7 @@ Prototyping; no PRs yet.
 **Strategy.** The spec isn't finished; that's known.
 
 1. **Redesign:** bring the built code to the design in
-   [docs/specs.md](docs/specs.md) (the spec and fixtures already are), then
+   [docs/specs/](docs/specs/README.md) (the spec and fixtures already are), then
    build the new features on it, enough for the AI benchmark.
 2. **The heavy probe:** an agent generates real Vue pages for a fixed backend
    API, once with bake and once without; its result steers what's next.
@@ -41,7 +41,7 @@ Every eval run adds its agent's spec gaps to the list below.
   interfaces, generics, flags) and whether selectors need more than `[...]`
   filters for it (assignability, attribute arguments).
 - [ ] 2. `relations`: annotations with `of`, both ends written
-- [ ] 3. Functions, per [docs/specs.md](docs/specs.md#functions) and
+- [ ] 3. Functions, per [docs/specs/functions.md](docs/specs/functions.md) and
   [docs/plugins.md](docs/plugins.md): host mode with the Crystal test plugin,
   guest mode, `--timeout`, the per-run cache
 - [ ] 4. `slots`, `components`, the `pages` and `locale` exports, JSON values,
@@ -66,7 +66,7 @@ Every eval run adds its agent's spec gaps to the list below.
 
 - [ ] Probe gaps, from the `evals/grammar-probe` runs of 2026-10-28, -29, -30
   and 2026-11-02 (two), most hit first; spec gaps settle in phase 3 in
-  [docs/specs.md](docs/specs.md):
+  [docs/specs/](docs/specs/README.md):
   1. a misspelled `#name` is silent (4 runs; settled by "every rule is expected
      to hit" below)
   2. what `.title` without parentheses reads on text (2 runs)
@@ -103,7 +103,7 @@ Every eval run adds its agent's spec gaps to the list below.
   21. that an order after a comma list (`a, b !override { … }`) is the whole
       rule's, not the last selector's, isn't stated
   22. whether writing the default tier (`!main`) changes anything is unsaid
-- [ ] Open spec questions, moved from [docs/specs.md](docs/specs.md):
+- [ ] Open spec questions, moved from [docs/specs/](docs/specs/README.md):
   - `group-by` in slots is left out until a real case appears.
   - Naming in navigation: kebab-case like everything else, so a future `-`
     operator would need spaces around it, and lookup would match
