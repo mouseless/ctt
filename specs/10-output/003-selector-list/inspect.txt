@@ -1,15 +1,15 @@
 $ bake inspect ':type#customer' --why
 why -> type Customer
   marked
-    M±B+0000 +++ :type#customer, :method#cancel -> main.bake:9:3
+    M±B+0000 +++ :type#customer -> main.bake:9:3
 
 $ bake inspect ':method#cancel' --why
 why -> method Order.Cancel
   marked
-    M±B+0000 +++ :type#customer, :method#cancel -> main.bake:9:3
+    M±B+0000 +++ :method#cancel -> main.bake:9:3
 
 $ bake inspect ':method#approve' marked --why-not
 why not -> method Order.Approve
   marked
-    M±B+0000 :type#customer, :method#cancel -> expected kind to be :type but it is :method -> main.bake:9:3
-    M±B+0000 :type#customer, :method#cancel -> expected name to be #cancel but it is #approve -> main.bake:9:3
+    M±B+0000 :type#customer -> expected kind to be :type but it is :method -> main.bake:9:3
+    M±B+0000 :method#cancel -> expected name to be #cancel but it is #approve -> main.bake:9:3

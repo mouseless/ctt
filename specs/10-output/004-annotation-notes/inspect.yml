@@ -58,12 +58,14 @@
       names:
       - name: dangerous
         rules: 1
+        removal: null
         misses: []
     - member: Order.Delete
       kind: method
       names:
       - name: dangerous
         rules: 1
+        removal: null
         misses:
         - paths: [0]
           expected: expected an owner to match :type.entity but none does
@@ -88,12 +90,14 @@
       names:
       - name: key
         rules: 1
+        removal: null
         misses: []
     - member: Customer.Update.id
       kind: parameter
       names:
       - name: key
         rules: 1
+        removal: null
         misses:
         - paths: [0]
           expected: expected an owner to match :method#delete but none does
@@ -109,6 +113,7 @@
       names:
       - name: key
         rules: 1
+        removal: null
         misses:
         - paths: [0]
           expected: expected an owner to match :type.entity but none does
@@ -133,6 +138,7 @@
       names:
       - name: secret
         rules: 0
+        removal: null
         misses: []
     hint: null
 - command: bake inspect ':method#delete' --why-not
@@ -148,6 +154,7 @@
       names:
       - name: key
         rules: 1
+        removal: null
         misses:
         - paths: [0]
           expected: expected kind to be :parameter but it is :method
@@ -163,6 +170,7 @@
       names:
       - name: dangerous
         rules: 1
+        removal: null
         misses:
         - paths: [0]
           expected: expected an owner to match :type.entity but none does
@@ -175,6 +183,7 @@
             reason: deleting an entity can't be undone
       - name: key
         rules: 1
+        removal: null
         misses:
         - paths: [0]
           expected: expected kind to be :parameter but it is :method
@@ -226,12 +235,14 @@
       names:
       - name: dangerous
         rules: 1
+        removal: null
         misses: []
     - member: Order.Delete
       kind: method
       names:
       - name: dangerous
         rules: 1
+        removal: null
         misses:
         - paths: [0]
           expected: expected an owner to match :type.entity but none does

@@ -70,7 +70,9 @@ slot.
 **Members at slots.** A member drills down through single slots until a list
 slot, where each entry carries its own member, or until an `add` in `slots`
 replaces it; below that point the new member drills on the same way. A list slot
-is empty by default. No rule ever wires one slot to another.
+is empty by default, so a `components` rule on its positions
+(`::actions(:method.updater)`) matches nothing until a `slots` rule fills it. No
+rule ever wires one slot to another.
 
 **`slots` paths** are component paths ending in a slot. The owner's filters say
 whose slot, and `(...)` picks positions, so the same method can get different

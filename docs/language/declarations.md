@@ -7,6 +7,11 @@ that's the member itself (or `*`, any component rendering it, in UI targets).
 `add` and `remove` take the thing to place as their value; every other
 declaration edits a property of something that already exists.
 
+A bare name is a name bake checks (an annotation, a component, a kind), never a
+value: quote text. This holds for annotation properties and component props
+alike: `path: orders;` fails with `expected a value, found 'orders'; quote text,
+as in "orders"`.
+
 | Declaration                             | Effect                                                                                                  |
 | --------------------------------------- | ------------------------------------------------------------------------------------------------------- |
 | `add: <thing>`                          | place one: replaces on a single annotation, role, slot or component location, appends on a multiple one |

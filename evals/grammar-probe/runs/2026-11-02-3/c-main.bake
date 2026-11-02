@@ -1,0 +1,8 @@
+define metamodel { src: "../../../../specs/model.schema.json"; }
+define model { src: "../../model.json"; }
+
+export {
+  pages: ".baked/pages/{name;}.page.json";
+}
+
+import "./c";

@@ -61,6 +61,7 @@
       names:
       - name: marked
         rules: 1
+        removal: null
         misses:
         - paths: [0]
           expected: expected kind to be :type but it is :method

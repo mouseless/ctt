@@ -21,7 +21,7 @@ annotations {
 - The element names the annotation to edit. Without one, the selector selects
   the member, where `add:` and `remove:` place annotations. An edit changes
   every instance of the annotation on the matching members, and only on members
-  that have it.
+  that have it, so `entity[name^=order]` needs no `:type`.
 - `add: ui-route { path: "orders"; }` adds and then configures exactly the
   annotation it added; the block runs in the configure phase. If a later build
   removed or replaced that annotation, the block configures nothing.
@@ -33,15 +33,14 @@ annotations {
   on a type named `Order`. A rule whose kind filter names no target kind is a
   build error. A role is an annotation with an `opposite`, and `define relation`
   takes the same properties.
-- An annotation declares its properties the way a component declares props
-  (`path: string?;`), with the same types and nullability; `target`, `multiple`
-  and `opposite` are reserved for the declaration itself. A value must match its
-  property's type, and `null` is allowed only where the property is nullable.
+- An annotation declares its properties as `name: type;`: `string`, `number`,
+  `boolean`, `array` or `object`, with a trailing `?` for nullable (`path:
+  string?;`). `target`, `multiple` and `opposite` are reserved for the
+  declaration itself. A value must match its property's type, and `null` is
+  allowed only where the property is nullable.
 - An `add` may leave a property to a later rule, but by the end of the run every
   annotation, the model's included, must have each non-nullable property set.
-  Otherwise the build fails, pointing to that property as the next thing to
-  inspect.
-- A bare name is never a value: quote text (`path: "orders"`). `path: orders;`
-  fails with `expected a value, found 'orders'; quote text, as in "orders"`.
+  Otherwise the run fails, pointing to that property as the next thing to
+  inspect; `bake check` doesn't run the rules, so only a run catches it.
 - In the model, an annotation is `{ "name": "UiRoute", "path": "orders" }`, in
   the member's `annotations`; a property never set is absent.

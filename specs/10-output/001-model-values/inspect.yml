@@ -68,6 +68,7 @@
       names:
       - name: ui-route.path
         rules: 2
+        removal: null
         misses:
         - paths: [0]
           expected: "expected name to be #order but it is #customer"
@@ -92,6 +93,7 @@
       names:
       - name: ui-route.path
         rules: 2
+        removal: null
         misses:
         - paths: [0]
           expected: "expected name to be #product but it is #order"
@@ -107,6 +109,7 @@
       names:
       - name: ui-route.path
         rules: 2
+        removal: null
         misses:
         - paths: [0]
           expected: "expected name to be #order but it is #product"

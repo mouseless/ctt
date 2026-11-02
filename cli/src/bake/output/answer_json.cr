@@ -58,6 +58,16 @@ module Bake::Output
         @json.field "name", name.name
         @json.field "rules", name.rules
         @json.field("misses") { @json.array { name.misses.each { |miss| miss_json(miss) } } }
+        @json.field("removal") do
+          if removal = name.removal
+            @json.object do
+              @json.field "change", CHANGES[removal.verb]? || removal.verb
+              @json.field("rule") { rule_json(removal.rule.not_nil!, removal.order.to_s) }
+            end
+          else
+            @json.null
+          end
+        end
       end
     end
 

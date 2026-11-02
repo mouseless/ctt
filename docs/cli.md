@@ -167,11 +167,13 @@ How to read it:
   lines are struck.
 - `--why-not` for a property also lists a rule whose selector matches but
   finds no annotation to set it on.
+- When every rule adding an annotation hit, but a later rule removed it,
+  `--why-not` shows that removal (`---`) instead of a note.
 - An expectation reads `expected … but …`, with values in sheet syntax
   (`:method`, `#approve`, `.entity`), so you can copy them into a selector.
 - When a rule has a comma list of selectors, each selector is its own path,
   and each miss gets its own line. Styled output grays the paths a line isn't
-  about.
+  about; plain output leaves them out.
 - With nothing to show, a note says why: `(nothing matches)` under the target,
   `(no rules hit)`, `(every rule hits)`, `(every rule adding dangerous hits)`,
   `(no rule adds dangerous)`, and for a property
@@ -296,6 +298,8 @@ errors.
 
 - `rules` counts the rules that add or set the name. No misses with `rules`
   at 0 means no rule adds it; above 0, every rule hits.
+- `removal` is the rule that took the annotation off after every adding rule
+  hit, with its `change` and `rule`; otherwise null.
 - `paths` point at the selectors the miss is about.
 - Without a name, `names` lists only the names with misses.
 - A target naming nothing gives empty `members`.

@@ -59,7 +59,11 @@ module Bake::Output
 
       member.names.each do |name|
         lines << INDENT + @paint.style(name.name, :magenta)
-        lines << INDENT * 2 + @paint.gray(note(name)) if name.misses.empty?
+        if removal = name.removal
+          lines << INDENT * 2 + winner(removal)
+        elsif name.misses.empty?
+          lines << INDENT * 2 + @paint.gray(note(name))
+        end
         name.misses.each { |miss| lines << INDENT * 2 + miss_line(miss) }
       end
     end
@@ -95,8 +99,13 @@ module Bake::Output
     end
 
     # The rule's selectors: the active ones as is, the rest of the list gray,
-    # with a comma gray unless it sits between two active ones.
+    # with a comma gray unless it sits between two active ones. Plain text
+    # has no gray, so it prints only the active ones.
     private def paths(rule : Syntax::Rule, active : Array(Int32)) : String
+      unless @paint.enabled? || active.empty?
+        return active.map { |index| rule.selectors[index].text }.join(LIST)
+      end
+
       pieces = [] of {String, Bool}
       rule.selectors.each_with_index do |selector, index|
         pieces << {LIST, !(active.includes?(index - 1) && active.includes?(index))} if index > 0

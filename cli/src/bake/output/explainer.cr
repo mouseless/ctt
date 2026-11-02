@@ -64,8 +64,16 @@ module Bake::Output
       return asked_property(member, subject) if subject.includes?('.')
 
       rules = @trace.rules.select { |traced| places?(traced.rule, subject, only_adds: true) }
+      misses = rules.flat_map { |traced| misses(traced, member) }
 
-      NameMisses.new(subject, rules.size, rules.flat_map { |traced| misses(traced, member) })
+      NameMisses.new(subject, rules.size, misses, (removal(member, subject) if misses.empty? && !rules.empty?))
+    end
+
+    # The last removal, when the member ends without the annotation.
+    private def removal(member : Domain::Member, subject : String) : Baking::TraceEntry?
+      return if member.annotation_ids.includes?(Domain::Names.id(subject))
+
+      @trace.entries(member).reverse.find { |entry| entry.verb == REMOVED && same?(entry.subject, subject) }
     end
 
     # `ui-route.path`: the rules that set the property and miss. An element

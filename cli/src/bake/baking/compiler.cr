@@ -234,7 +234,7 @@ module Bake::Baking
       value = declaration.value
       raise Parsing::ExpectedError.new(value.position, "an annotation", value.to_s) if value.literal?
 
-      @types[value.text]? || raise UnknownAnnotationError.new(value.position, value.text)
+      @types[value.text]? || raise UnknownAnnotationError.new(value.position, value.text, @types.keys)
     end
 
     # A property's value, checked against its declared type.

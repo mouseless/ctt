@@ -20,13 +20,24 @@ components {
   never match partially.
 - Every compound filters the member its own component renders; positions filter
   the member they hold.
-- `page` and `layout` are roots: they always exist and are never added. Every
+- No component is built in. `page` and `layout` are roots: they always exist and
+  are never added, but their props and slots, like every component's, come from
+  `define component`, usually written by a dump of the Vue components. Every
   other component is placed into a slot.
+- `page::title` is page's own slot; `page ::title`, with a space, is any
+  `::title` below a page.
 - An element-less compound is `*`: every component rendering the member. `add`
   there skips components without a fitting unnamed slot; edits apply to all of
   them.
 - A path not starting with `page` matches anywhere:
   `field:property.ui-description { ... }`.
+
+**Nested component types** go by their short name: `column` is
+`DataTable.Column`. Inside a path, the short name resolves from the enclosing
+component, the way C# resolves a nested type in its outer class. Elsewhere a
+top-level component wins, then a nested one if only one component has it. When
+it's still ambiguous, prefix the outer name with `--`: `data-table--column`.
+Kebab names never contain `--`, so the boundary is clear.
 
 In a rule that ends at a component, `add:` places into its best-fitting unnamed
 slot, while every other declaration configures the component itself:

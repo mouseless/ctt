@@ -21,7 +21,7 @@ with `.`, the `@` and `~` shorthands, text conversions and `:is()` filtering.
   `$member.name.kebab()` into `get-users` and `$member.name.constant()` into
   `GET_USERS`. The parentheses make it a conversion: `$member@ui-data.title`
   reads the annotation's `title` property, while `$member@ui-data.title.upper()`
-  converts it.
+  converts it. Text has no fields, so `$member.name.title` is a build error.
 - **Localized text**: `l(<expr>)` makes a value a localization key, as in
   `l($member.name)`; `l"Save changes"` is short for `l("Save changes")`. Every
   key hit goes to the `locale` export.

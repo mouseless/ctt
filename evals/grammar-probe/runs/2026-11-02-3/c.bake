@@ -1,0 +1,43 @@
+define annotation {
+  query { target: type; }
+  updater { target: method; }
+  dangerous { target: method; }
+}
+
+define component {
+  page { title: slot(page-title)?; }
+  page-title { actions: slots; }
+  button {
+    icon: string?;
+    label: string?;
+    variant: string?;
+    @action;
+  }
+}
+
+/* UI rules run in theme, after the domain rules that add updater and dangerous */
+define layer {
+  tier { theme { after: main; } }
+  level { override { at: last; } }
+}
+config { order { slots: theme base; components: theme base; } }
+
+slots {
+  /* a query page's title lists its updaters */
+  page.query page-title::actions { add: $type.methods:is(.updater); }
+}
+
+components {
+  /* each updater is a button labelled with its title-cased, localized name */
+  page.query ::title ::actions(:method.updater) {
+    add: button { label: l($member.name.title()); }
+  }
+
+  /* theme default */
+  page.query ::title ::actions > button:method.updater { variant: "primary"; }
+
+  /* dangerous updaters warn, over the theme's primary */
+  page.query ::title ::actions > button:method.updater.dangerous !override {
+    variant: "danger";
+  }
+}

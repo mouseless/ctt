@@ -118,6 +118,7 @@ Customer has no rank and OrderLine no Delete. The question: `bake inspect
 | 2026-10-30-2 | 47,300 | 19    | 114 s | A 24/24 | B 9/9    | not bakeable | fixed |
 | 2026-11-02   | 50,400 | 21    | 217 s | E 24/24 | B2 10/10 | not bakeable | fixed |
 | 2026-11-02-2 | 49,700 | 35    | 350 s | E 24/24 | B2 10/10 | not bakeable | fixed |
+| 2026-11-02-3 | 40,800 | 47    | 385 s | E 24/24 | B2 10/10 | not bakeable | fixed |
 
 Opus 5.5 throughout; D "fixed" means both bugs found and fixed. Net tokens and
 time are the totals minus a base of 24,350 tokens and 3 s, measured on
@@ -173,3 +174,11 @@ first try, with no warning to fix. C now hears about `slots` and `components`
 too. D moved `!override` from the add to the removal. A check of the transcript
 found no reads outside the three docs and the run folder. Its 7 gaps, 4 new, are
 in [PLAN.md](../../PLAN.md).
+
+2026-11-02-3: the first run on the spec split into `docs/language/`, read from
+its index. Per task: E 26,983 net tokens, 8 tools, 45 s; B2 1,900, 9, 70 s; C
+8,200, 13, 117 s; D 3,700, 17, 153 s. Net cost fell 18%: E read only the topics
+it needed, while C read the slots and components files it now has to. More,
+smaller reads cost tool calls and time. E baked clean on the first try with a
+later tier. Its gaps are in [PLAN.md](../../PLAN.md); one, annotation property
+types listed only in `components.md`, was fixed the same day.

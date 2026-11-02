@@ -65,12 +65,13 @@ annotations {
 ```
 
 **Orders.** A `!` order goes before `{` on targets and rules, and at the end of
-declarations. Its parts are a tier, a level and a position, in that order,
-separated by spaces and each optional; everything after `!`, up to `{`, `;` or
-the next `!`, is the order. A deeper order inherits the parts it doesn't give:
-config, then target, rule, nested rule, declaration. A name is a tier or a level
-by the axis that defines it, so `!main` is a tier and `!override` a level; a
-name on both axes is an error.
+declarations. On a rule with a comma list, the order before `{` is the whole
+rule's: `a, b !override { ... }` orders both. Its parts are a tier, a level and
+a position, in that order, separated by spaces and each optional; everything
+after `!`, up to `{`, `;` or the next `!`, is the order. A deeper order inherits
+the parts it doesn't give: config, then target, rule, nested rule, declaration.
+A name is a tier or a level by the axis that defines it, so `!main` is a tier
+and `!override` a level; a name on both axes is an error.
 
 | Order                                                  | Meaning                             |
 | ------------------------------------------------------ | ----------------------------------- |
@@ -94,7 +95,9 @@ name on both axes is an error.
 - Slots are numbered 10,000 apart, with the configure slot of the first tier's
   middle level (the lower of two) at zero: `main base` edit, with only the
   built-in layers. Global orders use the offset alone, across the full 32-bit
-  range.
+  range, and their positions sit at its ends: `!global absolutemax` is the very
+  last, `!global max` 10 before it, so it runs after every order that isn't
+  global.
 - On equal orders, the later sheet in import order wins, then the later line.
   With a glob import, that's file names: when a rule must win over another, give
   it the order that says so (`!override`, `!+10`) rather than lean on where the

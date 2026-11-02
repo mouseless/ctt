@@ -64,60 +64,8 @@ Every eval run adds its agent's spec gaps to the list below.
 
 ## Next
 
-- [ ] Probe gaps, from the `evals/grammar-probe` runs of 2026-10-28, -29, -30
-  and 2026-11-02 (two), most hit first; spec gaps settle in phase 3 in
-  [docs/language/](docs/language/README.md):
-  1. a misspelled `#name` is silent (4 runs; settled by "every rule is expected
-     to hit" below)
-  2. what `.title` without parentheses reads on text (2 runs)
-  3. a query page can't be expressed without `plural()`, and which members get
-     a page is unsaid (2 runs; work order 3)
-  4. "unknown annotation 'entityy'" has no "did you mean" hint
-  5. brackets nest through a pseudo (`[method:has([type#order])]`); nested
-     brackets are a build error in the spec but a parse error in the grammar
-  6. `l"…"` as one token (longest match); `compound` can be empty in the
-     production
-  7. `--why-not` lists only adding rules, so a later removal never shows; point
-     to `--why` there
-  8. plain `--why-not` can't tell which path of a list a line is about
-  9. the EBNF header's `add:button { ... }` example contradicts `block-decl`
-  10. which components and slots are built in (`page-title`, `button`, page's
-      `::title`) is unsaid (3 runs), and whether `::title` is page's own slot or
-      any title slot below it
-  11. what `!global max` and `!global absolutemax` resolve to
-  12. whether `#delete` alone matches any kind is unsaid
-  13. that a `remove` in a later sheet undoes an `add` at the same order is only
-      implied
-  14. that filters see annotations added earlier in the same phase is only
-      implied
-  15. exported members get `"annotations": []`; no example shows it
-  16. that `[method#update]` reaches an owner by its kind's name isn't stated
-      as a rule (2 runs)
-  17. what a bare name means as a component prop value is unsaid (annotation
-      properties reject it)
-  18. a rule reports only its first unbuilt construct: `'::title' is not
-      supported yet` hides the `l()` and `$` after it
-  19. whether `check` catches a non-nullable property no rule sets, or only a
-      run does, is unsaid
-  20. whether `^=`, `$=` and `*=` compare text case-sensitively is unsaid
-  21. that an order after a comma list (`a, b !override { … }`) is the whole
-      rule's, not the last selector's, isn't stated
-  22. whether writing the default tier (`!main`) changes anything is unsaid
-- [ ] Open spec questions, moved from [docs/language/](docs/language/README.md):
-  - `group-by` in slots is left out until a real case appears.
-  - Naming in navigation: kebab-case like everything else, so a future `-`
-    operator would need spaces around it, and lookup would match
-    case-insensitively without dashes (`url` finds `URL`). To confirm.
-  - Scoped slot props: Vue slots hand data to their content (`#body="{ data
-    }"`). Could slot props replace the `$fetch.parent("row.")` and
-    `$fetch.parent("data.")` strings, and how would a sheet name them?
-  - Composites: with list slots (the action column's items slot is `slots;`),
-    several components share a slot directly, as the data-table actions column
-    does with its buttons. Is a composite still needed anywhere, or was it only
-    a workaround for single slots?
-- [ ] Every rule is expected to hit (decided 2026-10-30), replacing the
-  planned warning for a `#name` that matches no member (the probe gap both
-  runs found: a misspelled `#name` is silent):
+- [ ] Every rule is expected to hit (decided 2026-10-30), so a misspelled
+  `#name` stops being silent, the probe gap 4 runs hit:
   1. a rule, the selector list with its `{ ... }`, must hit at least one
      member, else a build error in both modes, at the rule: `':type#x' hits no
      member`, with `hint: bake inspect rules/base.bake:8:3 --why-not`
@@ -136,6 +84,24 @@ Every eval run adds its agent's spec gaps to the list below.
      selector meant to miss goes in a rule of its own
   6. fixtures that miss on purpose (`003-edit-annotation`'s `Product` rule)
      take `!optional`
+- [ ] Probe gap left from the `evals/grammar-probe` runs: a query page can't be
+  expressed without `plural()`, and which members get a page is unsaid (2 runs;
+  settles with functions and pages, work orders 3 and 4)
+- [ ] Enum types for annotation properties and component props (`variant:
+  primary | danger | text;`): a bare keyword from the list is then a value,
+  checked against it, so a typo still fails.
+- [ ] Open spec questions, moved from [docs/language/](docs/language/README.md):
+  - `group-by` in slots is left out until a real case appears.
+  - Naming in navigation: kebab-case like everything else, so a future `-`
+    operator would need spaces around it, and lookup would match
+    case-insensitively without dashes (`url` finds `URL`). To confirm.
+  - Scoped slot props: Vue slots hand data to their content (`#body="{ data
+    }"`). Could slot props replace the `$fetch.parent("row.")` and
+    `$fetch.parent("data.")` strings, and how would a sheet name them?
+  - Composites: with list slots (the action column's items slot is `slots;`),
+    several components share a slot directly, as the data-table actions column
+    does with its buttons. Is a composite still needed anywhere, or was it only
+    a workaround for single slots?
 - [ ] A short agent guide (2,000–3,000 tokens) shipped with the packages, so
   each session doesn't pay for reading all of `docs/`; measure it with a probe
   run using the guide instead of the three documents

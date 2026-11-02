@@ -75,6 +75,7 @@
       names:
       - name: ui-route.path
         rules: 1
+        removal: null
         misses: []
     hint: null
 - command: bake inspect ':type#order' ui-route.title --why-not
@@ -90,5 +91,6 @@
       names:
       - name: ui-route.title
         rules: 0
+        removal: null
         misses: []
     hint: null

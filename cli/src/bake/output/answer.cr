@@ -13,7 +13,9 @@ module Bake::Output
   record MissLine, rule : Syntax::Rule, order : String, paths : Array(Int32), miss : Filters::Miss
 
   # The misses for one name; `rules` counts the rules that add or set it.
-  record NameMisses, name : String, rules : Int32, misses : Array(MissLine)
+  # `removal` is the rule that took the annotation off when every adding
+  # rule hit.
+  record NameMisses, name : String, rules : Int32, misses : Array(MissLine), removal : Baking::TraceEntry? = nil
 
   # One member's answer: its `values` for why, its `names` for why-not.
   record MemberAnswer, member : Domain::Member, values : Array(ValueHistory), names : Array(NameMisses)
