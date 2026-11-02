@@ -21,29 +21,29 @@ annotations {
 
   // waits for: relations, functions (G7)
   // /* RemoveFromRouteConvention: By drops from a query's By... routes */
-  // api-action:type.query :method-group[name$=by] !infra {
+  // :type.query api-action:method[name$=by] !infra {
   //   route-parts: remove-words($member@api-action.route-parts, "By");
   //   name: remove-words($member@api-action.name, "By");
   // }
 
   // waits for: relations
-  // :type.query :method-group#by !infra +40 { add: query-method; }
+  // :type.query :method#by !infra +40 { add: query-method; }
 
   // waits for: field names (G1), :not(), :has(), >
-  // query-method:method-group:not(:has(> :method[is-default] > :parameter:not([is-optional]))) !infra {
+  // query-method:method:not(:has(> :parameter:not([is-optional]))) !infra {
   //   all-parameters-are-optional: true;
   // }
-  // query-method:method-group:has(> :method[is-default] > :parameter#search-text) !infra {
+  // query-method:method:has(> :parameter#search-text) !infra {
   //   primary-parameter-name: "searchText";
   // }
 
-  :method-group.query-method :method :parameter#take !infra +40 {
+  :method.query-method :parameter#take !infra +40 {
     add: paging { role-option: "take"; }
   }
-  :method-group.query-method :method :parameter#skip !infra +40 {
+  :method.query-method :parameter#skip !infra +40 {
     add: paging { role-option: "skip"; }
   }
-  :method-group.query-method :method :parameter#sort !infra +40 {
+  :method.query-method :parameter#sort !infra +40 {
     add: sorting;
   }
 }

@@ -1,0 +1,10 @@
+/* Override.Domain.CacheSamples: the first tab's first two contents are
+   narrow. */
+
+// waits for: components, grouping positions (U6)
+// components {
+//   tabbed-page:type#cache-samples::tabs(:first) > tab::contents(:nth(1)),
+//   tabbed-page:type#cache-samples::tabs(:first) > tab::contents(:nth(2)) !override {
+//     narrow: true;
+//   }
+// }

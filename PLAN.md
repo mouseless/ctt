@@ -14,16 +14,14 @@ Prototyping; no PRs yet.
 
 Every eval run adds its agent's spec gaps to the list below.
 
-**Pick up here:** work order step 1, the coverage check in
-[evals/baked-coverage/](evals/baked-coverage/README.md): domain metadata, the
-REST API and the Ux features are written. Next, Theme.Default, Theme, Ui and
-Caching; then the playground's overrides (`Baked.Playground.Application`:
-`Override/*`, `Theme/Custom`) as the app's own sheet, checked against its
-generated pages, locales and KDLs.
+**Pick up here:** work order step 2, the spec for annotations and relations: the
+gaps and questions the coverage check
+([evals/baked-coverage/](evals/baked-coverage/README.md)) found, ordered there
+by how many waiting rules each holds back.
 
 ## Work order
 
-- [ ] 1. Coverage check against baked (`../baked`, v1.10.1): every convention
+- [x] 1. Coverage check against baked (`../baked`, v1.10.1): every convention
   as sheets, per [evals/baked-coverage/](evals/baked-coverage/README.md)
 - [ ] 2. Spec for annotations and relations: settle in
   [docs/language/](docs/language/README.md) what step 1 finds for them, so

@@ -54,7 +54,7 @@ It is a case, run by `make test` as `baked-coverage`:
 | --------------- | ------------------------------------------------------ | ----------------------------------------------------- | ---------------------------------------- |
 | Domain metadata | `business/`, `coding-style/`, `orm/`, `authorization/` | about 70 `Set*`/`Add*Attribute` calls                 | `annotations`, `relations`               |
 | REST API        | `binding/`, and the coding styles' API rules           | about 60 `IDomainModelConvention<…>` classes          | an API vocabulary on the tree mechanism? |
-| UI              | `ux/`, `theme/`                                        | about 270 `Add*`/`Edit*Component` and `*Schema` calls | `slots`, `components`                    |
+| UI              | `ux/`, `theme/`, `caching/`                            | about 270 `Add*`/`Edit*Component` and `*Schema` calls | `slots`, `components`                    |
 
 What the conventions' predicates read, most used first: attributes
 (`Has`/`TryGet`/`Get`, 300+), name suffixes and prefixes (`EndsWith`,
@@ -79,19 +79,20 @@ The input is the .NET dump, assumed to exist: baked's domain model as
   is what follows its namespace: `#parent` finds it, and `[namespace#orm]` and
   `:namespace#orm :type` select by namespace. Types with no namespace in that
   form, keywords and their nullables, sit at the root.
-- `MethodGroup` is baked's `MethodModel`, the methods of one name, and holds
-  the method attributes; `Method` is one overload, with `isDefault` for the
-  group's `DefaultOverload`. Both, and `Constructor`, are kinds, so spaces walk
-  to parameters: baked's parameter conventions visit every overload's.
+- `Method` is baked's `MethodModel` and its default overload in one member:
+  the group's name, annotations and documentation, the default overload's
+  fields and parameters, so `:method.initializer[is-public]` and
+  `:method > :parameter` read as they say. The other overloads are plain data
+  (`overloads`), not members: nothing reads them, and their parameters get no
+  annotations, where baked's parameter conventions visit every overload's.
 - An enum's values are members of an `EnumValue` kind, with their `value`:
   baked's `TypeModel` doesn't hold them, its conventions read them by
   reflection.
 - Parameters and properties carry `isNullable`: a `Nullable<T>`, or a
   reference type the source marks nullable. Baked reads it by reflection
   (`NullabilityInfoContext`).
-- A type outside the domain has no `constructors`, `properties` or
-  `methodGroups`, not empty ones: `[method-groups]` is baked's
-  `TryGetMembers`.
+- A type outside the domain has no `constructors`, `properties` or `methods`,
+  not empty ones: `[methods]` is baked's `TryGetMembers`.
 
 ## Mapping
 
@@ -143,6 +144,25 @@ comes from:
 So bake's output covers the KDLs but for what G11 holds: an action's
 parameters and actions that aren't members.
 
+## The pages check
+
+baked's generated UI (`ui/playground/.baked/`), against the sheets:
+
+- **Components.** The pages, layouts and `app.json` use 50 component types;
+  [components.bake](components.bake) declares every one, with every prop they
+  set. Besides type and schema, a descriptor carries `data` (22), `action`
+  (5) and `reactions` (3): data and actions as the sheets bind them, and
+  reactions (U13).
+- **Locale.** `locale.en.json` and `locale.tr.json` hold the same 251 keys:
+  142 route titles and descriptions (U12), 30 enum values (`Type.Value`,
+  U14), and 79 the sheets' `l(...)` calls hit: method names, titles,
+  sections, fixed texts, export file names and footer labels.
+- **Pages.** Each page is a route's (U12); within one, what a value comes
+  from is the feature that writes it, as `parents/[id].page.json` shows: the
+  title's actions (Update, Delete, with RemoveChild dropped and AddChild
+  moved by the playground), its fields, GetChildren as a data panel, and
+  AddChild as a side content.
+
 ## Gaps
 
 What the sheets need that the spec lacks; each waiting rule names its own.
@@ -150,40 +170,45 @@ Ordered by how many waiting rules each holds back across the sheets, shown in
 brackets; a rule waiting on several counts under each, and the numbers stay as
 the sheets cite them.
 
-- **G1** [31] (bug) `[is-public]` doesn't find `isPublic`: field filters look up
+- **G1** [36] (bug) `[is-public]` doesn't find `isPublic`: field filters look up
   the sheet's spelling, against the naming rule.
-- **G7** [13] Functions beyond case conversions: `plural`, removing a word from
+- **G7** [14] Functions beyond case conversions: `plural`, removing a word from
   text and from each item of a list (`RemoveFromRouteConvention`), removing an
   item from a list (`RemoveInitializerNameFromRouteConvention`), a namespace
-  relative to its assembly's base. Which are standard and which plugin.
-- **G12** [12] Lists in expressions: `.name` or `.parameters` on a list, as in
+  relative to its assembly's base. An action's route, its parts kebab-cased and
+  joined with its route parameters at their positions. Which are standard and
+  which plugin.
+- **G12** [13] Lists in expressions: `.name` or `.parameters` on a list, as in
   an initializer's single parameter's type, has no meaning yet.
 - **G10** [11] Counting: CommandViaMethodName needs a type with exactly one
   potential action, and its group-name convention one with a single action.
   `:has()` says at least one.
-- **G2** [8] References in arrays (`interfaces`, `genericTypeArguments`): bake
+- **G2** [9] References in arrays (`interfaces`, `genericTypeArguments`): bake
   ignores an `x-ref` on array items and resolves a single value only, and a
   filter on an array field has no "any" meaning yet; `[interfaces#i-enumerable]`
   needs both.
-- **G4** [5] Comparing members: an entity is a type whose constructor takes
-  `IEntityContext<itself>`; a resource's initializer takes one parameter named
-  and typed like its id property. What `$member` and `$type` mean inside
-  `:has()` is unsaid.
-- **G6** [5] Expressions inside JSON values: `route-parts:
-  [plural($type.name)];`.
-- **G9** [4] A reference filter tests the referenced member's kind, id and
-  annotations, never its fields, and brackets don't nest:
-  `[property-type[is-enum]]`, the most common check in baked (`IsEnum`,
-  `Is<string>()`, `SkipNullable()`), can't be written.
-- **G11** [4] API values that aren't members: an action's parameters are a
+- **G11** [8] API values that aren't members: an action's parameters are a
   dictionary, and LocateViaId edits entries that match no method parameter
   (`target`, the id, `throwNotFound`, locator services), by computed keys
   (`childId`). The API vocabulary of work order 8 is their likely home.
-- **G5** [2] Filters into plain data, two hops: `[base-definition]` is an
+- **G4** [6] Comparing members: an entity is a type whose constructor takes
+  `IEntityContext<itself>`; a resource's initializer takes one parameter named
+  and typed like its id property. What `$member` and `$type` mean inside
+  `:has()` is unsaid.
+- **G6** [6] Expressions inside JSON values: `route-parts:
+  [plural($type.name)];`.
+- **G9** [5] A reference filter tests the referenced member's kind, id and
+  annotations, never its fields, and brackets don't nest:
+  `[property-type[is-enum]]`, the most common check in baked (`IsEnum`,
+  `Is<string>()`, `SkipNullable()`), can't be written.
+- **G5** [4] Filters into plain data, two hops: `[base-definition]` is an
   object, and `External` reads its `declaringType`'s annotation.
-- **G8** [2] Literal comparisons in filters: a status enum's value between 100
+- **G8** [3] Literal comparisons in filters: a status enum's value between 100
   and 199 is an info (numbers), and a `ui-data` that isn't visible is
   `[visible=false]`, which the grammar doesn't allow (booleans).
+- **G15** [3] Assertions: a rule failing the build, as baked's conventions
+  throw: a GET, DELETE or TRACE action with a body, a dialog with neither form
+  nor content, an entity without a context.
 - **G13** [2] Copying an annotation from another member: a locatable extension's
   properties take its locatable's `IdProperty`, whatever its properties.
 - **G3** [1] Assignability walks `baseType` transitively; bake has no transitive
@@ -191,6 +216,9 @@ the sheets cite them.
 - **G14** [1] Source attributes apart from placed ones: baked's
   `CustomAttributes` holds only what the source declares, and some conventions
   read only those; in bake both are one `annotations` list.
+- **G16** [1] Member paths in `:is()`: an app names a member through its owners
+  (`ReportPageSample.With`'s parameters); `input:is(:type#x :method#with
+  :parameter)` is CSS's `:is(.a .b)`, unsaid.
 
 ## Questions
 
@@ -241,11 +269,20 @@ What the UI sheet needs from the spec of slots and components (work order 5).
 - **U11** Excluding by an ancestor: ActionsAsButtons' icons skip buttons
   inside a form page; `:not()` filters members, not where a component sits.
 - **U12** Routes: baked's pages come from routes, its theme's option, not from
-  members. A route has a path (`/parents/[id]`, the page file's path), a
-  title, description and icon, a section, a parent, side menu and header
-  entries, and a page builder: a menu listing other routes, or a type or
-  method with its page component. Bake names a page after its member and has
-  no routes.
+  members. A route has a path (`/parents/[id]`, the page file's path), a title,
+  description and icon, a section, a parent, side menu and header entries, and a
+  page builder: a menu listing other routes, or a type or method with its page
+  component. Bake names a page after its member and has no routes. Routes also
+  build the app (`app.json`: an error page with safe links, an inline error) and
+  the default layout's side menu and header, so bake needs an `app` root besides
+  `page` and `layout`, and routes to select (`$routes` in theme/default.bake).
 - **U13** Reactions: a fieldset reloads when `update` is published, a data
   table on its action column's events, a paginator when the page context
-  changes.
+  changes; baked has reload and show, on an event or when a value changes.
+- **U14** Locale keys for a runtime lookup: a tag localizes an enum's text in
+  the browser by a prefix (`EntityStatus.Active`), so its keys reach the
+  locale files only because baked builds the enum's data anyway. Bake's
+  `locale` export holds the keys rules hit.
+- **U15** A component extending another: `PageSize` is a `Select` and
+  `MyText` a `Text`, each rendered by its own Vue component with the base's
+  props and some of its own; `define component` has no form for it.

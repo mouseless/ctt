@@ -10,7 +10,10 @@
 //   }
 // }
 // components {
-//   simple-page::contents > content:type { add: fieldset; }
+//   simple-page::contents > content:type {
+//     key: "fields";
+//     add: fieldset;
+//   }
 // }
 
 // waits for: components, a label property of the property's type (G12)

@@ -1,0 +1,27 @@
+/* Override.Domain.Entity */
+annotations {
+  :type#entity :property#unique !override { add: label; }
+
+  :type#entity :property#dynamic,
+  :type#entity :property#guid,
+  :type#entity :property#time-only,
+  :type#entity :property#enum,
+  :type#entity :property#flags-enum !override {
+    remove: ui-data;
+  }
+
+  :type#entity :method#update-string,
+  :type#entity :method#lock-and-increment-int32 !theme override {
+    remove: ui-action;
+  }
+}
+
+// waits for: API values that aren't members (G11): a Locate action, and the
+// entity's remote data through it
+
+// waits for: slots, :is()
+// slots {
+//   *:method[type#entity]::inputs(:parameter:is(#dynamic, #guid, #timeonly, #date-time, #throw-error, #use-transaction)) !override {
+//     remove;
+//   }
+// }

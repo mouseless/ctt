@@ -2,7 +2,7 @@
    conventions place them. A method attribute goes on the method group. */
 define annotation {
   group {
-    target: type, property, method-group, parameter;
+    target: type, property, method, parameter;
     names: object?;
   }
   namespace {
@@ -10,7 +10,7 @@ define annotation {
     value: string;
   }
   service { target: type; }
-  external { target: method-group; }
+  external { target: method; }
   scoped { target: type; }
   transient { target: type; }
   singleton { target: type; }
@@ -23,9 +23,9 @@ define annotation {
   }
   entity { target: type; }
   bindable { target: type; }
-  initializer { target: method-group; }
+  initializer { target: method; }
   query-method {
-    target: method-group;
+    target: method;
     all-parameters-are-optional: boolean?;
     primary-parameter-name: string?;
   }
@@ -35,7 +35,7 @@ define annotation {
   }
   sorting { target: parameter; }
   command { target: type; }
-  command-method { target: method-group; }
+  command-method { target: method; }
   unique { target: property; }
   resource { target: type; }
   client { target: type; }
@@ -43,9 +43,9 @@ define annotation {
   required { target: parameter; }
   column { target: property; }
   foreign-key { target: property; }
-  allow-anonymous { target: type, method-group; }
+  allow-anonymous { target: type, method; }
   require-user {
-    target: type, method-group;
+    target: type, method;
     claims: array?;
     override: boolean?;
   }
@@ -60,11 +60,12 @@ define annotation {
     group-name: string?;
   }
   api-action {
-    target: method-group;
+    target: method;
     name: string?;
     method: string?;
     route-parts: array?;
     use-form: boolean?;
+    use-request-class-for-body: boolean?;
   }
   api-parameter {
     target: parameter;
@@ -83,16 +84,24 @@ define annotation {
     order: number?;
   }
   ui-route {
-    target: type, method-group;
+    target: type, method;
     path: string;
     params: object?;
   }
   ui-action {
-    target: method-group;
+    target: method;
     hide-in-lists: boolean?;
     route-path-back: string?;
   }
   ui-description { target: property, parameter; }
+  client-cache {
+    target: method;
+    type: string;
+  }
+  custom {
+    target: type, property, method, parameter;
+    value: string?;
+  }
   flags { target: type; }
 
   /* becomes the role below with relations; it may stand alone, as baked's

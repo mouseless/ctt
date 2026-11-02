@@ -14,30 +14,30 @@
 // annotations {
 //   ui-data:property.list-of !infra { visible: false; }
 //   /* baked clears these from a component convention, so for every use */
-//   ui-data:type.list-property :property.ui-data:not(.list-of) { label: null; }
+//   :type.list-property ui-data:property.ui-data:not(.list-of) { label: null; }
 // }
 
 // waits for: components, slots, field names (G1), relations, lists in
 // expressions (G12), ordering positions (U2)
 // components {
-//   data-panel:method-group:has(> :method[is-default][return-type:relation(list-property)]) {
+//   data-panel:method[return-type:relation(list-property)] {
 //     add: data-table;
 //   }
-//   data-table:method-group:has(> :method[is-default][return-type:relation(list-property)]) {
-//     items-prop: $member.methods:is([is-default]).return-type~list-property.name.camel();
+//   data-table:method[return-type:relation(list-property)] {
+//     items-prop: $member.return-type~list-property.name.camel();
 //   }
-//   data-table:method-group:has(> :method[is-default][return-type:relation(list-property)])::footer-template { add; }
+//   data-table:method[return-type:relation(list-property)]::footer-template { add; }
 //   data-table::footer-template column !+10 {
 //     title: null;
 //     exportable: null;
 //   }
 // }
 // slots {
-//   data-table:method-group:has(> :method[is-default][return-type:relation(list-property)])::columns !-10 {
-//     add: $member.methods:is([is-default]).return-type~list-property.property-type.generic-type-arguments.first().properties:is(.ui-data):not(:annotation(ui-data[visible=false]));
+//   data-table:method[return-type:relation(list-property)]::columns !-10 {
+//     add: $member.return-type~list-property.property-type.generic-type-arguments.first().properties:is(.ui-data):not(:annotation(ui-data[visible=false]));
 //   }
-//   data-table:method-group::footer-template > footer::columns {
-//     add: $member.methods:is([is-default]).return-type.properties:is(.ui-data):not(:annotation(ui-data[visible=false]), .list-of);
+//   data-table:method::footer-template > footer::columns {
+//     add: $member.return-type.properties:is(.ui-data):not(:annotation(ui-data[visible=false]), .list-of);
 //   }
 // }
 // /* the actions column and data key, as ListIsDataTable's, from the list's

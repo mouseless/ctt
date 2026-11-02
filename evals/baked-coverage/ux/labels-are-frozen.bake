@@ -11,7 +11,7 @@ annotations {
 //     frozen: true;
 //     min-width: true;
 //   }
-//   data-table:method-group {
-//     data-key: $member.methods:is([is-default]).return-type.properties:is(.label).name.camel() !default;
+//   data-table:method {
+//     data-key: $member.return-type.properties:is(.label).name.camel() !default;
 //   }
 // }

@@ -4,12 +4,12 @@
    option, and so does the KDL's anonymous and required-claims. */
 annotations {
   // waits for: :not()
-  // :type.allow-anonymous :method-group:not(.require-user) !infra {
+  // :type.allow-anonymous :method:not(.require-user) !infra {
   //   add: allow-anonymous;
   // }
 
   // waits for: :not(), copying an annotation (G13)
-  // :type.require-user :method-group:not(.require-user) !infra {
+  // :type.require-user :method:not(.require-user) !infra {
   //   add: require-user {
   //     claims: $type@require-user.claims;
   //     override: $type@require-user.override;

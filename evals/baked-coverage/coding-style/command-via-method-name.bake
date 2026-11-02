@@ -5,14 +5,14 @@ annotations {
   // waits for: field names (G1), :not(), :has(), >, :is(), a method declared
   // by the rule's own type (G4), exactly one potential action (G10)
   // /* a type whose single action is Execute or Process is a command */
-  // :type[method-groups]:not(.transient.locatable):has(
-  //   > :method-group:is(#execute, #process):not(.initializer):has(> :method[is-default][is-public]:not([is-static], [is-special-name]))
+  // :type[methods]:not(.transient.locatable):has(
+  //   > :method:is(#execute, #process):not(.initializer)[is-public]:not([is-static], [is-special-name])
   // ) !infra +40 {
   //   add: command;
   // }
 
-  :type.command :method-group#execute,
-  :type.command :method-group#process !infra +40 {
+  :type.command :method#execute,
+  :type.command :method#process !infra +40 {
     add: command-method;
   }
 
@@ -20,7 +20,7 @@ annotations {
   // /* a transient command whose own initializer doesn't bind has no
   //    controller */
   // :type.command.transient:has(
-  //   > :method-group.initializer > :method[is-default]:not(:has(> :parameter:not([parameter-type.bindable])))
+  //   > :method.initializer:not(:has(> :parameter:not([parameter-type.bindable])))
   // ) !infra +40 {
   //   remove: api-controller;
   // }
@@ -28,11 +28,11 @@ annotations {
   // waits for: functions (G7)
   // /* UseClassNameInsteadOfActionNamesConvention, and Execute, Process, Sync
   //    and Create leave the route */
-  // api-action:method-group.command-method !infra -10 {
+  // api-action:method.command-method !infra -10 {
   //   route-parts: remove-item($member@api-action.route-parts, $member@api-action.name);
   //   name: $type.name;
   // }
-  // api-action:method-group.command-method !infra {
+  // api-action:method.command-method !infra {
   //   route-parts: remove-words($member@api-action.route-parts, "Execute", "Process", "Sync", "Create");
   //   name: remove-words($member@api-action.name, "Execute", "Process", "Sync", "Create");
   // }

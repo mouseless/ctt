@@ -2,10 +2,10 @@
    the selector list. TargetUsingInitializerConvention writes C#, so it stays
    in baked. */
 annotations {
-  :method-group#with !infra { add: initializer; }
+  :method#with !infra { add: initializer; }
 
   // waits for: field names (G1), :not(), :has(), >
-  // :type.service[is-class]:not([is-abstract]):has(> :method-group#with) !infra {
+  // :type.service[is-class]:not([is-abstract]):has(> :method#with) !infra {
   //   add: transient;
   // }
 
@@ -15,7 +15,7 @@ annotations {
 
   // waits for: functions (G7), removing an item from a list
   // /* RemoveInitializerNameFromRouteConvention */
-  // api-action:type.transient :method-group.initializer !global absolutemax {
+  // :type.transient api-action:method.initializer !global absolutemax {
   //   route-parts: remove-item($member@api-action.route-parts, $member.name);
   // }
 }

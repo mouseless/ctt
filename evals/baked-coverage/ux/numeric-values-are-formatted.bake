@@ -6,7 +6,7 @@
 //   column:property:is([property-type#int], [property-type#int\?], [property-type#long], [property-type#long\?], [property-type#double], [property-type#double\?], [property-type#decimal], [property-type#decimal\?]) {
 //     align-right: true;
 //   }
-//   *::content(:is(#int, #int\?, #long, #long\?)) { add: number; }
-//   *::content(:is(#decimal, #decimal\?)) { add: money; }
-//   *::content(:is(#double, #double\?)) { add: rate; }
+//   :property::content(:is(#int, #int\?, #long, #long\?)) { add: number; }
+//   :property::content(:is(#decimal, #decimal\?)) { add: money; }
+//   :property::content(:is(#double, #double\?)) { add: rate; }
 // }

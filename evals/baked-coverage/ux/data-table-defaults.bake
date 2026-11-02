@@ -3,7 +3,7 @@
 
 // waits for: components, $ expressions, comparing members (G4)
 // components {
-//   data-table:method-group {
+//   data-table:method {
 //     rows: 5;
 //     paginator: true;
 //   }
@@ -21,7 +21,7 @@
 //   data-table::footer-template column:property.ui-data::content > * !theme max {
 //     data: $fetch.parent("data." + $path(column).member@ui-data.prop) !default;
 //   }
-//   data-table::actions remote-action:method-group.ui-action !+10 {
+//   data-table::actions remote-action:method.ui-action !+10 {
 //     params: $fetch.parent("row");
 //   }
 //   data-table::actions > column {

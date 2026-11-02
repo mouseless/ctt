@@ -14,17 +14,16 @@ annotations {
     add: locatable;
   }
 
-  // waits for: field names (G1), :has(), >, :not()
-  // /* an entity's initializer is an action when one of its methods binds */
-  // :type.entity :method-group.initializer:has(
-  //   > :method[is-public]:not([is-static], [is-special-name], :has(> :parameter:not([parameter-type.bindable])))
-  // ) !infra +30 {
+  // waits for: field names (G1), :not(), :has(), >; baked takes any
+  // overload, the others are plain data (G5)
+  // /* an entity's initializer is an action when its method binds */
+  // :type.entity :method.initializer[is-public]:not([is-static], [is-special-name], :has(> :parameter:not([parameter-type.bindable]))) !infra +30 {
   //   add: api-action;
   // }
 
   // waits for: functions, expressions in JSON values (G6)
   // /* EntityInitializerIsPostConvention: configures what +30 added */
-  // api-action:type.entity :method-group.initializer !infra {
+  // :type.entity api-action:method.initializer !infra {
   //   method: "POST";
   //   route-parts: [plural($type.name)];
   // }

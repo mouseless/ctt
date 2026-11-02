@@ -1,0 +1,24 @@
+/* Override.Domain.FormSample */
+annotations {
+  :type#form-sample ui-action:method#new-parent !override { route-path-back: "/form-sample"; }
+  :type#parent ui-action:method[name*=child] !override { hide-in-lists: true; }
+  :type#form-sample :method#get-parents,
+  :type#form-sample :method#get-parents-role !infra {
+    add: query-method;
+  }
+}
+
+// waits for: components
+// components {
+//   remote-action:type#form-sample :method#clear-parents !override {
+//     post-action: $exec.publish("parent:update", empty: true);
+//   }
+//   form-page:type#form-sample :method#new-parent !override {
+//     validations: [{ "name": "useFormSampleValidation" }];
+//   }
+//   form-page:method#new-parent[type#form-sample] input-group !override { wide: true; }
+// }
+
+// waits for: ordering positions (U2): the name input group moves to the top
+
+// waits for: reactions (U13): GetParentsRole's table reloads on parent:update

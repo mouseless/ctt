@@ -109,19 +109,13 @@
                     }
                   ],
                   "properties": [],
-                  "methodGroups": [
+                  "methods": [
                     {
                       "name": "ToString",
-                      "methods": [
-                        {
-                          "name": "ToString",
-                          "isDefault": true,
-                          "isPublic": true,
-                          "isVirtual": true,
-                          "returnType": "string",
-                          "declaringType": "object"
-                        }
-                      ]
+                      "isPublic": true,
+                      "isVirtual": true,
+                      "returnType": "string",
+                      "declaringType": "object"
                     }
                   ]
                 },
@@ -133,7 +127,7 @@
                   "baseType": "object",
                   "constructors": [],
                   "properties": [],
-                  "methodGroups": []
+                  "methods": []
                 }
               ]
             },
@@ -165,6 +159,11 @@
                       "isAutoProperty": true
                     },
                     {
+                      "name": "Surname",
+                      "propertyType": "Baked.Playground.Orm.LocatableLabel",
+                      "isPublic": true
+                    },
+                    {
                       "name": "Status",
                       "propertyType": "Baked.Playground.Orm.EntityStatus?",
                       "isPublic": true,
@@ -178,84 +177,91 @@
                       "isNullable": true
                     }
                   ],
-                  "methodGroups": [
+                  "methods": [
                     {
                       "name": "With",
-                      "methods": [
+                      "isPublic": true,
+                      "returnType": "Baked.Playground.Orm.Parent",
+                      "declaringType": "Baked.Playground.Orm.Parent",
+                      "parameters": [
                         {
-                          "name": "With",
-                          "isDefault": true,
-                          "isPublic": true,
-                          "returnType": "Baked.Playground.Orm.Parent",
-                          "declaringType": "Baked.Playground.Orm.Parent",
-                          "parameters": [
-                            {
-                              "name": "name",
-                              "parameterType": "string"
-                            }
-                          ]
+                          "name": "name",
+                          "parameterType": "string"
                         }
                       ]
                     },
                     {
                       "name": "Update",
-                      "methods": [
+                      "isPublic": true,
+                      "returnType": "void",
+                      "declaringType": "Baked.Playground.Orm.Parent",
+                      "parameters": [
                         {
-                          "name": "Update",
-                          "isDefault": true,
-                          "isPublic": true,
-                          "returnType": "void",
-                          "declaringType": "Baked.Playground.Orm.Parent",
-                          "parameters": [
-                            {
-                              "name": "name",
-                              "parameterType": "string",
-                              "isOptional": true,
-                              "isNullable": true,
-                              "defaultValue": null
-                            },
-                            {
-                              "name": "surname",
-                              "parameterType": "string",
-                              "isOptional": true,
-                              "isNullable": true,
-                              "defaultValue": null
-                            },
-                            {
-                              "name": "description",
-                              "parameterType": "string",
-                              "isOptional": true,
-                              "isNullable": true,
-                              "defaultValue": null
-                            }
-                          ]
+                          "name": "name",
+                          "parameterType": "string",
+                          "isOptional": true,
+                          "isNullable": true,
+                          "defaultValue": null
+                        },
+                        {
+                          "name": "surname",
+                          "parameterType": "string",
+                          "isOptional": true,
+                          "isNullable": true,
+                          "defaultValue": null
+                        },
+                        {
+                          "name": "description",
+                          "parameterType": "string",
+                          "isOptional": true,
+                          "isNullable": true,
+                          "defaultValue": null
+                        }
+                      ]
+                    },
+                    {
+                      "name": "GetChildren",
+                      "isPublic": true,
+                      "returnType": "System.Collections.Generic.List<Baked.Playground.Orm.Child>",
+                      "declaringType": "Baked.Playground.Orm.Parent",
+                      "parameters": []
+                    },
+                    {
+                      "name": "AddChild",
+                      "isPublic": true,
+                      "returnType": "void",
+                      "declaringType": "Baked.Playground.Orm.Parent",
+                      "parameters": [
+                        {
+                          "name": "name",
+                          "parameterType": "string"
+                        }
+                      ]
+                    },
+                    {
+                      "name": "RemoveChild",
+                      "isPublic": true,
+                      "returnType": "void",
+                      "declaringType": "Baked.Playground.Orm.Parent",
+                      "parameters": [
+                        {
+                          "name": "child",
+                          "parameterType": "Baked.Playground.Orm.Child"
                         }
                       ]
                     },
                     {
                       "name": "Delete",
-                      "methods": [
-                        {
-                          "name": "Delete",
-                          "isDefault": true,
-                          "isPublic": true,
-                          "returnType": "void",
-                          "declaringType": "Baked.Playground.Orm.Parent"
-                        }
-                      ]
+                      "isPublic": true,
+                      "returnType": "void",
+                      "declaringType": "Baked.Playground.Orm.Parent"
                     },
                     {
                       "name": "ToString",
-                      "methods": [
-                        {
-                          "name": "ToString",
-                          "isDefault": true,
-                          "isPublic": true,
-                          "isVirtual": true,
-                          "returnType": "string",
-                          "declaringType": "object"
-                        }
-                      ]
+                      "isPublic": true,
+                      "isVirtual": true,
+                      "returnType": "string",
+                      "declaringType": "object"
                     }
                   ]
                 },
@@ -277,48 +283,42 @@
                     }
                   ],
                   "properties": [],
-                  "methodGroups": [
+                  "methods": [
                     {
                       "name": "By",
-                      "methods": [
+                      "isPublic": true,
+                      "returnType": "System.Collections.Generic.List<Baked.Playground.Orm.Parent>",
+                      "declaringType": "Baked.Playground.Orm.Parents",
+                      "parameters": [
                         {
-                          "name": "By",
-                          "isDefault": true,
-                          "isPublic": true,
-                          "returnType": "System.Collections.Generic.List<Baked.Playground.Orm.Parent>",
-                          "declaringType": "Baked.Playground.Orm.Parents",
-                          "parameters": [
-                            {
-                              "name": "name",
-                              "parameterType": "string",
-                              "isOptional": true,
-                              "defaultValue": null
-                            },
-                            {
-                              "name": "asc",
-                              "parameterType": "bool",
-                              "isOptional": true,
-                              "defaultValue": false
-                            },
-                            {
-                              "name": "desc",
-                              "parameterType": "bool",
-                              "isOptional": true,
-                              "defaultValue": false
-                            },
-                            {
-                              "name": "take",
-                              "parameterType": "int?",
-                              "isOptional": true,
-                              "defaultValue": null
-                            },
-                            {
-                              "name": "skip",
-                              "parameterType": "int?",
-                              "isOptional": true,
-                              "defaultValue": null
-                            }
-                          ]
+                          "name": "name",
+                          "parameterType": "string",
+                          "isOptional": true,
+                          "defaultValue": null
+                        },
+                        {
+                          "name": "asc",
+                          "parameterType": "bool",
+                          "isOptional": true,
+                          "defaultValue": false
+                        },
+                        {
+                          "name": "desc",
+                          "parameterType": "bool",
+                          "isOptional": true,
+                          "defaultValue": false
+                        },
+                        {
+                          "name": "take",
+                          "parameterType": "int?",
+                          "isOptional": true,
+                          "defaultValue": null
+                        },
+                        {
+                          "name": "skip",
+                          "parameterType": "int?",
+                          "isOptional": true,
+                          "defaultValue": null
                         }
                       ]
                     }
@@ -331,19 +331,13 @@
                   "baseType": "object",
                   "constructors": [],
                   "properties": [],
-                  "methodGroups": [
+                  "methods": [
                     {
                       "name": "<Clone>$",
-                      "methods": [
-                        {
-                          "name": "<Clone>$",
-                          "isDefault": true,
-                          "isPublic": true,
-                          "isVirtual": true,
-                          "returnType": "Baked.Playground.Orm.ParentDto",
-                          "declaringType": "Baked.Playground.Orm.ParentDto"
-                        }
-                      ]
+                      "isPublic": true,
+                      "isVirtual": true,
+                      "returnType": "Baked.Playground.Orm.ParentDto",
+                      "declaringType": "Baked.Playground.Orm.ParentDto"
                     }
                   ]
                 },

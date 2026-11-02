@@ -4,7 +4,7 @@ annotations {
   // waits for: field names (G1), :not(), :has(), >, counting (G10), comparing
   // members (G4)
   // :type.service.transient[is-class]:not([is-abstract]):has(> :property.id-property):has(
-  //   > :method-group.initializer > :method[is-default]:has(> :parameter#($type.properties:is(.id-property).name.camel()))
+  //   > :method.initializer:has(> :parameter#($type.properties:is(.id-property).name.camel()))
   // ) !infra +10 {
   //   add: resource;
   //   add: bindable;
@@ -12,12 +12,12 @@ annotations {
   // }
 
   // waits for: field names (G1), :has(), >, assignability (G3)
-  // locatable:type.resource:has(> :method-group.initializer > :method[is-default][return-type#task]) !infra +10 {
+  // locatable:type.resource:has(> :method.initializer[return-type#task]) !infra +10 {
   //   is-async: true;
   // }
 
   // waits for: field names (G1), :has(), >
-  // :type.resource:has(> :property[is-public]) :method-group.initializer:has(> :method[is-default][is-public]) !infra +20 {
+  // :type.resource:has(> :property[is-public]) :method.initializer[is-public] !infra +20 {
   //   add: api-action;
   // }
 

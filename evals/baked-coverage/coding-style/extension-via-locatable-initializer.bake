@@ -5,7 +5,7 @@
 // lists in expressions (G12)
 // relations {
 //   locatable-extension:type[is-class]:not([is-abstract]):has(> :property.id-property) !infra +20 {
-//     add: $type.method-groups:is(.initializer).methods:is([is-default]).parameters.parameter-type:is(.locatable);
+//     add: $type.methods:is(.initializer).parameters.parameter-type:is(.locatable);
 //   }
 // }
 annotations {
@@ -29,7 +29,7 @@ annotations {
   // api-controller:type:relation(locatable-extension) !max {
   //   group-name: plural($type~locatable-extension.name);
   // }
-  // api-action:type:relation(locatable-extension) :method-group:not(.initializer) !max {
+  // :type:relation(locatable-extension) api-action:method:not(.initializer) !max {
   //   route-parts: [plural($type~locatable-extension.name), $member@api-action.name];
   // }
 }

@@ -1,0 +1,7 @@
+/* Caching.ScopedMemory: a method the source caches per user has its remote
+   data cached in the browser too. The cache itself is runtime. */
+
+// waits for: components
+// components {
+//   remote-data:method:annotation(client-cache[type="user"]) { client-cache: "user"; }
+// }

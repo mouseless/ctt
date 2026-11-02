@@ -4,8 +4,8 @@
 
 // waits for: components, slots, lists in expressions (G12), $ expressions
 // components {
-//   ::contents > content:method-group { add: data-panel; }
-//   data-panel:method-group::title { add: inline-data; }
+//   ::contents > content:method { add: data-panel; }
+//   data-panel:method::title { add: inline-data; }
 //   data-panel::inputs > input > *:parameter {
 //     label.mode: "float";
 //     label.variant: "on";
@@ -13,7 +13,7 @@
 //   }
 // }
 // slots {
-//   data-panel:method-group:annotation(api-action[method="GET"])::inputs {
-//     add: $member.methods:is([is-default]).parameters;
+//   data-panel:method:annotation(api-action[method="GET"])::inputs {
+//     add: $member.parameters;
 //   }
 // }

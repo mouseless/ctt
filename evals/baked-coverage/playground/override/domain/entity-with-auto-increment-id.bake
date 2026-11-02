@@ -1,0 +1,8 @@
+/* Override.Domain.EntityWithAutoIncrementId: its id's mapping, which the KDL's id type and
+   generator come from. */
+annotations {
+  :type#entity-with-auto-increment-id id-property:property !override {
+    user-type: "IdIntUserType";
+    identifier-generator: "IdentityGenerator";
+  }
+}

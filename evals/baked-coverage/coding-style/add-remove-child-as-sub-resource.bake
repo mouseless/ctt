@@ -10,7 +10,7 @@ annotations {
   //   route-parts: replace-item($member@api-action.route-parts, $member@api-action.name, plural($member@api-action.name));
   //   name: plural($member@api-action.name);
   // }
-  // api-action:method-group !infra {
+  // api-action:method !infra {
   //   route-parts: remove-words($member@api-action.route-parts, "Add", "Create", "New");
   //   name: remove-words($member@api-action.name, "Add", "Create", "New");
   // }
@@ -18,7 +18,7 @@ annotations {
   // waits for: field names (G1), counting (G10), API parameter facts
   // /* OnlyLocatableParameterIsInRouteForDeleteChildConvention: a DELETE's
   //    only parameter, a locatable, goes in the route at position 3 */
-  // api-parameter:method-group:annotation(api-action[method="DELETE"]) > :method[is-default] > :parameter[parameter-type.locatable] !infra {
+  // :method:annotation(api-action[method="DELETE"]) > api-parameter:parameter[parameter-type.locatable] !infra {
   //   from: "route";
   //   route-position: 3;
   // }

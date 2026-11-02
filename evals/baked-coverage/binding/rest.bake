@@ -6,7 +6,7 @@ annotations {
   // waits for: field names (G1), :not(), :has(), >
   // /* a service class with a public instance method is a controller, in a
   //    group of its own name (the KDL's file) */
-  // :type.service[is-class]:not([is-abstract], [is-generic-type]):has(> :method-group > :method[is-default][is-public]:not([is-static], [is-special-name])) !infra +10 {
+  // :type.service[is-class]:not([is-abstract], [is-generic-type]):has(> :method[is-public]:not([is-static], [is-special-name])) !infra +10 {
   //   add: api-controller { group-name: $type.name; }
   // }
 
@@ -14,7 +14,7 @@ annotations {
   // expressions in JSON values (G6)
   // /* a public instance method whose parameters all bind is an action,
   //    routed below its type */
-  // :method-group:not(.external, .initializer):has(> :method[is-default][is-public]:not([is-static], [is-special-name], :has(> :parameter:not([parameter-type.bindable])))) !max {
+  // :method:not(.external, .initializer)[is-public]:not([is-static], [is-special-name], :has(> :parameter:not([parameter-type.bindable]))) !max {
   //   add: api-action {
   //     name: $member.name;
   //     route-parts: [$type.name, $member.name];
@@ -22,7 +22,9 @@ annotations {
   // }
 
   // waits for: field names (G1)
-  // :method :parameter[parameter-type.bindable] !max { add: api-parameter; }
+  // :method :parameter[parameter-type.bindable] !max {
+  //   add: api-parameter { name: $member.name; }
+  // }
 
   /* AutoHttpMethodConvention */
   api-action:annotation(api-action[name^=get]) !infra { method: "GET"; }
@@ -40,14 +42,14 @@ annotations {
 
   // waits for: :not()
   // /* GetAndDeleteAcceptsOnlyQueryConvention */
-  // api-parameter:method-group:annotation(api-action[method="GET"]) :parameter:not(:annotation(api-parameter[from="route"])),
-  // api-parameter:method-group:annotation(api-action[method="DELETE"]) :parameter:not(:annotation(api-parameter[from="route"])) !infra {
+  // :method:annotation(api-action[method="GET"]) api-parameter:parameter:not(:annotation(api-parameter[from="route"])),
+  // :method:annotation(api-action[method="DELETE"]) api-parameter:parameter:not(:annotation(api-parameter[from="route"])) !infra {
   //   from: "query";
   // }
 
   // waits for: functions (G7)
   // /* RemoveFromRouteConvention, three times */
-  // api-action:method-group !infra {
+  // api-action:method !infra {
   //   route-parts: remove-words($member@api-action.route-parts, "Get", "Update", "Change", "Set", "Delete", "Remove", "Clear");
   //   name: remove-words($member@api-action.name, "Get", "Update", "Change", "Set", "Delete", "Remove", "Clear");
   // }

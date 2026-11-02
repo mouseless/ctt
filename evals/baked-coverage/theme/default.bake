@@ -35,12 +35,12 @@ define layer {
 
 // waits for: components, slots, :not()
 // components {
-//   ::contents > content !min { key: $member.name.kebab(); }
+//   ::contents > content:method !min { key: $member.name.kebab(); }
 //   nav-link:type.ui-route !min { path: $member@ui-route.path; }
 // }
 // slots {
 //   page-title:type::actions !min {
-//     add: $member.method-groups:is(.ui-action):not(.initializer, :annotation(api-action[method="GET"]));
+//     add: $member.methods:is(.ui-action):not(.initializer, :annotation(api-action[method="GET"]));
 //   }
 // }
 
@@ -68,3 +68,332 @@ define layer {
 
 // waits for: a component's values (U3, U9): a page title localizes its title
 // when its data needs it
+
+/* Theme.Default, properties. A property's component goes by its type: the
+   drill (theme/theme.bake) puts the type at the content, so these filter the
+   position. */
+annotations {
+  ui-data:property.id-property !infra { visible: false; }
+}
+
+// waits for: field names (G1), text conversions, $ expressions
+// annotations {
+//   :property[is-public] !infra -10 {
+//     add: ui-data {
+//       prop: $member.name.camel();
+//       label: $member.name.title();
+//     }
+//   }
+// }
+
+// waits for: components, slots; a nullable enum, primitive or locatable
+// struct is Nullable<T>, its argument read through G2 and G9
+// components {
+//   :property::content(:is(#string, #guid, #guid\?, #mail-address, .locatable, .primitive)) !min { add: text; }
+//   :property::content(:type[is-enum]) !min { add: tag; }
+//   :property::content(:is(#uri)) !min { add: text-link; }
+//   :property::content(:is(#bool, #bool\?)) !min { add: check; }
+//   :property::content(:is(#date-only, #date-only\?)) !min { add: date { format: "dd-MM-yyyy"; } }
+//   :property::content(:is(#date-time, #date-time\?)) !min { add: date { format: "dd-MM-yyyy HH:mm:ss"; } }
+// }
+
+// waits for: components, field names (G1), locale keys hit for a runtime
+// lookup (U14): baked builds the enum's data only so its Type.Value keys
+// reach the locale files
+// components {
+//   tag:type[is-enum] !min {
+//     localization-prefix: $member.name;
+//     localize-text: true;
+//   }
+// }
+
+// waits for: components, $ expressions, text conversions
+// components {
+//   column:property.ui-data !min { key: $member@ui-data.prop; }
+//   field:property !min {
+//     key: $member.name.camel();
+//     label: l($member.name.title());
+//   }
+//   dialog:property !min { header: l($member.name.title()); }
+// }
+
+/* Theme.Default, methods. A method's remote data and action go to its API
+   route: the action's route parts, kebab-cased and joined, with its route
+   parameters at their positions (route(), G7). */
+annotations {
+  :method.api-action !theme absolutemin { add: ui-action; }
+}
+
+// waits for: assertions (G15): a GET, DELETE or TRACE remote action with a
+// body fails the build
+
+// waits for: components, functions (G7), data kinds (U9)
+// components {
+//   *:method::data !min { add: remote-data; }
+//   remote-data:method !min {
+//     path: route($member@api-action);
+//     query: $fetch.computed("use-route", "query");
+//   }
+//   remote-data:method:has(> :parameter) !min {
+//     query: $fetch.composite($fetch.computed("use-route", "query"), $fetch.parent("parameters"));
+//   }
+//   remote-data:type.locatable :method { params: $fetch.computed("use-route", "params"); }
+//
+//   *:method.ui-action::action !min { add: remote-action; }
+//   remote-action:method !min {
+//     path: route($member@api-action);
+//     method: $member@api-action.method;
+//     post-action: $exec.publish($member.name.kebab(), data: $fetch.response());
+//   }
+//   remote-action:method[return-type#void] !min {
+//     post-action: $exec.publish($member.name.kebab());
+//   }
+//   remote-action:method:has(> :parameter) { body: $fetch.model(); }
+// }
+
+// waits for: components, comparing members (G4), data kinds (U9)
+// /* a locatable's actions on its own page take their params from the route */
+// components {
+//   page:type :is(simple-page, tabbed-page, form-page) remote-action:method[type#($path(page).member.name)].locatable {
+//     params: $fetch.computed("use-route", "params");
+//   }
+// }
+
+// waits for: components, routes (U12)
+// components {
+//   page:method { add: form-page; }   /* as its route says */
+//   form-page:method !min {
+//     ::title { add: page-title; }
+//     ::action { add: remote-action; }
+//   }
+//   page-title:method {
+//     data: l($route.title);
+//     description: l($route.description);
+//   }
+// }
+
+// waits for: components
+// components {
+//   data-panel:method !min {
+//     title: l($member.name);
+//     localize-title: true;
+//   }
+//   data-container::actions > button !min { size: "small"; }
+// }
+
+// waits for: components, data kinds (U9), composites (work order 5)
+// /* a data table's data is its method's; inline or computed data, where a
+//    rule adds one, wins over remote */
+// components {
+//   data-table:method::data !min { add: remote-data; }
+//   data-table:method::actions > column !min {
+//     key: "actions";
+//     ::content { add: composite; }
+//   }
+//   data-table:method !min {
+//     export-options.csv-separator: ";";
+//     export-options.file-name: l($member.name + ".ExportFileName");
+//   }
+//   data-table:method::footer-template > footer !min {
+//     label: l($member.name + ".FooterLabel");
+//   }
+// }
+
+// waits for: components, :not(), :has(), >, assertions (G15)
+// /* a button is titled by its method; with a form in its dialog it only
+//    publishes, as the form submits. A dialog shows the method's form, or
+//    its content when there is none (one of them, or the build fails), with a
+//    submit button for content */
+// components {
+//   button:method !min { label: l($member.name.title()); }
+//   button:method:not(.ui-route):has(> :parameter) !min {
+//     action: $exec.publish($member.name.kebab(), empty: true);
+//   }
+//   button:method > dialog !min { header: l($member.name.title()); }
+//   button:method:not(:has(> :parameter)) > dialog::submit !min { add; }
+// }
+
+// waits for: components, slots, :not(), lists in expressions (G12)
+// /* a non-GET action among the contents is a simple form, titled, with its
+//    parameters as inputs */
+// components {
+//   ::contents > content:method:not(:annotation(api-action[method="GET"])) { add: simple-form; }
+//   simple-form:method !min { ::action { add: remote-action; } }
+//   ::contents > content > simple-form:method { title: l($member.name.title()); }
+// }
+// slots {
+//   simple-form:method::inputs !min {
+//     add: $member.parameters;
+//   }
+// }
+
+// waits for: grouping positions (U6)
+// /* a form page's sections group its parameters by their Section group
+//    name, each a list of input groups */
+// slots {
+//   form-page:method::sections !min {
+//     add: group-by($member.parameters, $item@group.names.section);
+//   }
+//   form-page::sections > section::input-groups { add: $item.items; }
+// }
+// components {
+//   form-page::sections > section !min {
+//     key: $item.key;
+//     label: l($item.key.title());
+//   }
+// }
+
+/* Theme.Default, parameters. An input's component goes by its parameter's
+   type: the drill puts the type at the input's content, so these filter the
+   position, and a select gets its type's data, an enum's options, from the
+   type rule above. */
+
+// waits for: $ expressions
+// /* a parameter's input group is its own, by default */
+// annotations {
+//   :method group:parameter { names.input-group: $member.name; }
+// }
+
+// waits for: components, slots, grouping positions (U6)
+// /* a form page's input group holds its parameter's input */
+// slots {
+//   form-page::sections > section::input-groups > input-group:parameter.api-parameter::inputs !min { add: $member; }
+// }
+// components {
+//   input-group:parameter.api-parameter !min { key: $member@group.names.input-group; }
+// }
+
+// waits for: components, field names (G1), :is(), :not()
+// components {
+//   input:parameter.api-parameter !min { name: $member@api-parameter.name; }
+//   input:parameter.api-parameter:not([is-nullable]) { required: true; }
+//   input:parameter.api-parameter { default: $member.default-value; }
+//   input:parameter.api-parameter[parameter-type[is-enum]] { default: $member.default-value.camel(); }
+//   input:parameter:is([parameter-type#int], [parameter-type#int\?], [parameter-type#long], [parameter-type#long\?], [parameter-type#short], [parameter-type#short\?], [parameter-type#decimal], [parameter-type#decimal\?], [parameter-type#double], [parameter-type#double\?], [parameter-type#float], [parameter-type#float\?]) {
+//     numeric: true;
+//   }
+// }
+
+// waits for: components, an element-less edit of a prop not every
+// component has (U1)
+// components {
+//   simple-form::inputs > input > *,
+//   form-page input > * {
+//     label.show-optionality: true;
+//   }
+// }
+
+// waits for: components
+// components {
+//   input::content(:is(#string, .primitive)) !min { add: input-text; }
+//   input::content(:is(#int, #int\?, #long, #long\?)) !min { add: input-number; }
+//   input::content(:is(#decimal, #decimal\?)) !min { add: input-money; }
+//   input::content(:is(#double, #double\?)) !min { add: input-rate; }
+//   input::content(:is(#bool, #bool\?)) !min { add: input-checkbox; }
+//   input::content(:is(#uri)) !min { add: input-url; }
+//   input::content(:is(#mail-address)) !min { add: input-mail-address; }
+//   input::content(:is(#date-only, #date-only\?)) !min {
+//     add: input-date {
+//       format: "dd/mm/yy";
+//       use-picker: true;
+//     }
+//   }
+// }
+
+// waits for: components, field names (G1), :is()
+// components {
+//   input:parameter[parameter-type#bool\?]:is(:annotation(api-parameter[from="body"]), :annotation(api-parameter[from="form"])) > input-checkbox {
+//     indeterminate: true;
+//   }
+//   input:parameter[is-nullable] > select { show-clear: true; }
+//   input:parameter[is-nullable] > select-button { allow-empty: true; }
+// }
+
+// waits for: components, :not(), a false literal (G8)
+// /* a required select in a data panel, with no default, selects its first
+//    option itself */
+// components {
+//   data-panel::inputs > input:parameter:not([is-nullable], [default-value]) !global max {
+//     default-self-managed: true;
+//     > :is(select, select-button) { auto-select-first: true; }
+//   }
+// }
+
+// waits for: a component's values (U3, U9): a label without text goes; a
+// select button's label goes unless in place (ifta); a select localizes its
+// options when its data needs it; a select with no data fails the build
+// (G15)
+
+/* Theme.Default, the app, layouts and pages: all built from the routes,
+   written here against a $routes root they would need (U12). severities.json
+   is the UI's to gather from the model's severity annotations; the component
+   exports are runtime. */
+
+// waits for: routes and an app root (U12), components, expressions in JSON
+// values (G6), data kinds (U9)
+// components {
+//   app::error {
+//     add: error-page {
+//       error-infos: {
+//         "403": { "title": l"Access Denied", "message": l"You do not have the permission to view the address or data specified.", "showSafeLinks": true },
+//         "404": { "title": l"Page Not Found", "message": l"The page you want to view is either deleted or outdated.", "showSafeLinks": true },
+//         "500": { "title": l"Unexpected Error", "message": l"Please contact system administrator." },
+//         "999": { "title": l"Application Error", "message": l"Please contact system administrator." }
+//       };
+//       data: $fetch.computed("use-error");
+//     }
+//   }
+//   app::inline-error {
+//     add: message {
+//       icon: "pi pi-exclamation-circle";
+//       severity: "error";
+//     }
+//   }
+// }
+// slots {
+//   error-page::safe-links { add: $routes:is([error-safe-link]); }
+// }
+// components {
+//   error-page::safe-links > * { add: card-link; }
+// }
+
+// waits for: routes (U12), components, slots, data kinds (U9)
+// /* the default layout: a side menu of the routes marked for it, and a
+//    header with every enabled route; and a modal layout */
+// components {
+//   layout#default {
+//     ::side-menu { add: side-menu { data: $fetch.computed("use-route"); } }
+//     ::header { add: header { data: $fetch.computed("use-route"); } }
+//   }
+//   side-menu::menu > item {
+//     route: $member.path;
+//     icon: $member.icon;
+//     title: l($member.side-menu-title);
+//   }
+//   header::sitemap > item {
+//     route: $member.path;
+//     title: l($member.header-title);
+//     icon: $member.icon;
+//     parent-route: $member.parent-path;
+//   }
+// }
+// slots {
+//   side-menu::menu { add: $routes:is([side-menu]); }
+//   header::sitemap { add: $routes:not([disabled]); }
+// }
+
+// waits for: routes (U12), components, slots, grouping positions (U6)
+// /* a menu page links its child routes as cards; the index links every
+//    side-menu route; with sections, each is titled and the links filter */
+// components {
+//   page:route { add: menu-page; }         /* as its route says */
+//   menu-page::sections > section > filterable { add: card-link; }
+//   card-link:route {
+//     route: $member.path;
+//     title: l($member.title);
+//     icon: $member.icon;
+//     description: l($member.description);
+//     disabled-reason: l($member.disabled-reason);
+//   }
+// }
+

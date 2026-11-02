@@ -4,7 +4,7 @@
 // waits for: slots, components, :not(), lists in expressions (G12)
 // slots {
 //   tabbed-page:type.transient:not(.locatable)::inputs {
-//     add: $member.method-groups:is(.initializer).methods:is([is-default]).parameters;
+//     add: $member.methods:is(.initializer).parameters;
 //   }
 // }
 // components {

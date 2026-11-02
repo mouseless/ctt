@@ -71,13 +71,10 @@ expected:
             constructors:
             - name: .ctor
               annotations: []
-            methodGroups:
+            methods:
             - name: ToString
               annotations:
               - { name: Group }
-              methods:
-              - name: ToString
-                annotations: []
           - name: AbstractContext
             annotations:
             - { name: Group }
@@ -87,6 +84,7 @@ expected:
           - name: Parent
             annotations:
             - { name: Group }
+            - { name: UiRoute, path: "/parents/[id]" }
             constructors:
             - name: .ctor
               annotations: []
@@ -97,6 +95,10 @@ expected:
             - name: Name
               annotations:
               - { name: Group }
+            - name: Surname
+              annotations:
+              - { name: Group }
+              - { name: Label }
             - name: Status
               annotations:
               - { name: Group }
@@ -104,47 +106,52 @@ expected:
               annotations:
               - { name: Group }
               - { name: UiDescription }
-            methodGroups:
+            methods:
             - name: With
               annotations:
               - { name: Group }
               - { name: Initializer }
-              methods:
-              - name: With
-                annotations: []
-                parameters:
-                - name: name
-                  annotations:
-                  - { name: Group }
+              parameters:
+              - name: name
+                annotations:
+                - { name: Group }
             - name: Update
               annotations:
               - { name: Group }
-              methods:
-              - name: Update
-                annotations: []
-                parameters:
-                - name: name
-                  annotations:
-                  - { name: Group }
-                - name: surname
-                  annotations:
-                  - { name: Group }
-                - name: description
-                  annotations:
-                  - { name: Group }
-                  - { name: UiDescription }
+              parameters:
+              - name: name
+                annotations:
+                - { name: Group }
+              - name: surname
+                annotations:
+                - { name: Group }
+              - name: description
+                annotations:
+                - { name: Group }
+                - { name: UiDescription }
+            - name: GetChildren
+              annotations:
+              - { name: Group }
+            - name: AddChild
+              annotations:
+              - { name: Group }
+              parameters:
+              - name: name
+                annotations:
+                - { name: Group }
+            - name: RemoveChild
+              annotations:
+              - { name: Group }
+              parameters:
+              - name: child
+                annotations:
+                - { name: Group }
             - name: Delete
               annotations:
               - { name: Group }
-              methods:
-              - name: Delete
-                annotations: []
             - name: ToString
               annotations:
               - { name: Group }
-              methods:
-              - name: ToString
-                annotations: []
           - name: Parents
             annotations:
             - { name: Group }
@@ -154,39 +161,33 @@ expected:
               parameters:
               - name: _context
                 annotations: []
-            methodGroups:
+            methods:
             - name: By
               annotations:
               - { name: Group }
-              methods:
-              - name: By
-                annotations: []
-                parameters:
-                - name: name
-                  annotations:
-                  - { name: Group }
-                - name: asc
-                  annotations:
-                  - { name: Group }
-                - name: desc
-                  annotations:
-                  - { name: Group }
-                - name: take
-                  annotations:
-                  - { name: Group }
-                - name: skip
-                  annotations:
-                  - { name: Group }
+              parameters:
+              - name: name
+                annotations:
+                - { name: Group }
+              - name: asc
+                annotations:
+                - { name: Group }
+              - name: desc
+                annotations:
+                - { name: Group }
+              - name: take
+                annotations:
+                - { name: Group }
+              - name: skip
+                annotations:
+                - { name: Group }
           - name: ParentDto
             annotations:
             - { name: Group }
-            methodGroups:
+            methods:
             - name: "<Clone>$"
               annotations:
               - { name: Group }
-              methods:
-              - name: "<Clone>$"
-                annotations: []
           - name: EntityStatus
             annotations:
             - { name: Group }

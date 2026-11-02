@@ -6,23 +6,23 @@
 // waits for: components, :not(), :has(), >, counting (G10, U7)
 // components {
 //   *::actions(.ui-action) { add: button; }
-//   *::actions > button:method-group.ui-route {
+//   *::actions > button:method.ui-route {
 //     action: $exec.local("use-redirect", options: $fetch.inline($member@ui-route.path));
 //   }
-//   page form-page remote-action:method-group:annotation(ui-action[route-path-back]) {
+//   page form-page remote-action:method:annotation(ui-action[route-path-back]) {
 //     post-action: $exec.local("use-redirect", options: $fetch.inline($member@ui-action.route-path-back));
 //   }
-//   *::actions > button:method-group:not(.ui-route):is(:has(> :method[is-default] > :parameter), :annotation(api-action[method="DELETE"]))::dialog-options {
+//   *::actions > button:method:not(.ui-route):is(:has(> :parameter), :annotation(api-action[method="DELETE"]))::dialog-options {
 //     add;
 //   }
-//   *::actions > button:method-group:is(:count(:parameter, max: 3), :annotation(api-action[method="DELETE"])) > dialog {
+//   *::actions > button:method:is(:count(:parameter, max: 3), :annotation(api-action[method="DELETE"])) > dialog {
 //     mode: "Confirm";
 //   }
 //   button > dialog { add: text; }
 //   button > dialog > text { data: $fetch.computed("use-localization", l"Are you sure?"); }
-//   button:method-group:has(> :method[is-default] > :parameter) > dialog::form { add: simple-form; }
+//   button:method:has(> :parameter) > dialog::form { add: simple-form; }
 //   ::submit > button { severity: "primary"; }
-//   ::submit > button:method-group:annotation(api-action[method="DELETE"]) { severity: "danger"; }
+//   ::submit > button:method:annotation(api-action[method="DELETE"]) { severity: "danger"; }
 //   form-page::submit > button { label: l"Save"; }
 //   button > dialog::cancel { add; }
 //   ::cancel > button {
@@ -30,9 +30,9 @@
 //     variant: "text";
 //     ::action { remove; }
 //   }
-//   *::actions > button:method-group.ui-action:annotation(api-action[method="DELETE"]) { icon: "pi pi-trash"; }
-//   *::actions > button:method-group.ui-action:is(:annotation(api-action[method="PATCH"]), :annotation(api-action[method="PUT"])) { icon: "pi pi-pencil"; }
-//   *::actions > button:method-group.ui-action:annotation(api-action[method="POST"]):is([name^=add], [name^=create], [name^=new]) { icon: "pi pi-plus"; }
+//   *::actions > button:method.ui-action:annotation(api-action[method="DELETE"]) { icon: "pi pi-trash"; }
+//   *::actions > button:method.ui-action:is(:annotation(api-action[method="PATCH"]), :annotation(api-action[method="PUT"])) { icon: "pi pi-pencil"; }
+//   *::actions > button:method.ui-action:annotation(api-action[method="POST"]):is([name^=add], [name^=create], [name^=new]) { icon: "pi pi-plus"; }
 // }
 
 // waits for: excluding by an ancestor (U11): the icons skip buttons inside a

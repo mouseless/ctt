@@ -1,0 +1,19 @@
+/* Override.Domain.OverrideSamples */
+annotations {
+  :type#override-samples api-action:method#update-route { method: "POST"; }
+
+  :type#override-samples :method#parameter api-parameter:parameter#parameter {
+    name: "id";
+    from: "route";
+    route-position: 2;
+  }
+
+  :type#override-samples api-action:method#request-class { use-request-class-for-body: false; }
+}
+
+// waits for: JSON values
+// annotations {
+//   :type#override-samples api-action:method#update-route {
+//     route-parts: ["override-samples", "override", "update-route"];
+//   }
+// }

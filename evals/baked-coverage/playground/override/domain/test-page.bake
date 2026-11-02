@@ -1,0 +1,16 @@
+/* Override.Domain.TestPage: a tabbed page of its own, at test-page, with
+   one tab holding GetData as narrow text. */
+
+// waits for: routes (U12), components, slots
+// components {
+//   page:type#test-page !override { add: tabbed-page { path: "test-page"; } }
+//   tabbed-page:type#test-page > page-title !override { data: "Test Page"; }
+//   tabbed-page:type#test-page::tabs > tab !override { id: "default"; }
+//   ::contents > content:method#get-data[type#test-page] !override {
+//     narrow: true;
+//     add: text { max-length: 20; }
+//   }
+// }
+// slots {
+//   tabbed-page:type#test-page::tabs > tab::contents !override { add: $member.methods:is(#get-data); }
+// }

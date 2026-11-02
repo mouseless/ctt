@@ -24,8 +24,7 @@ import "./business/domain-assemblies";
 // sheets replace; Domain.Configuration and Domain.Conventions: the
 // convention engine; see Mapping in README.md
 
-// Cachings: a method's ClientCache sets client-cache on its remote data,
-// with the UI (not written yet)
+import "./caching/*";
 
 // alphabetical, as baked registers them; FlagsEnum, an NHibernate type and a
 // JSON converter, is runtime
@@ -45,11 +44,35 @@ import "./orm/auto-map";
 // alphabetical, as baked registers them
 import "./ux/*";
 
+// Theme itself: the component convention API (Add*Schema, Edit*Component
+// and the rest), what sheets replace, and the route and page builders (U12)
 import "./theme/theme";
 import "./theme/default";
 
-// Theme.Default, not written yet: properties, methods, parameters, the app,
-// layouts and pages; Ui
+// Ui: the UI layer, descriptors and reactions (U13), runtime
 
-/* the app's own, as Program.cs adds them: Theme.Custom and the overrides
-   (not written yet) */
+/* the app's own: Theme.Custom, which Program.cs names as the theme, then the
+   overrides, as OverrideFeature adds them */
+import "./playground/theme/custom";
+
+// Override.DataAccess.Mappings: NHibernate column overrides, runtime
+import "./playground/override/domain/authentication-samples";
+import "./playground/override/domain/cache-samples";
+import "./playground/override/domain/child";
+import "./playground/override/domain/form-sample";
+import "./playground/override/domain/custom-attribute";
+import "./playground/override/domain/documentation-samples";
+import "./playground/override/domain/entity";
+import "./playground/override/domain/entity-with-assigned-id";
+import "./playground/override/domain/entity-with-assigned-guid-id";
+import "./playground/override/domain/entity-with-auto-increment-id";
+import "./playground/override/domain/exception-samples";
+import "./playground/override/domain/i-locatable";
+import "./playground/override/domain/override-samples";
+import "./playground/override/domain/parent";
+import "./playground/override/domain/report-page-sample";
+import "./playground/override/domain/route-sample";
+import "./playground/override/domain/test-page";
+
+// Override.RestApi: Swagger documents and security; Override.Runtime:
+// services; Override.Ui: a plugin in app.json (U12)

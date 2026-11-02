@@ -1,0 +1,13 @@
+/* Override.Domain.Child. baked's condition is `Is<Child>() && A || B`, so an
+   IParentInterface property hides on any type; mimicked. */
+annotations {
+  // waits for: field names (G1)
+  // :type#child ui-data:property[property-type#parent-wrapper],
+  // ui-data:property[property-type#i-parent-interface] !override {
+  //   visible: false;
+  // }
+
+  :type#child :method !theme override { remove: ui-action; }
+}
+
+// waits for: API values that aren't members (G11): a Locate action

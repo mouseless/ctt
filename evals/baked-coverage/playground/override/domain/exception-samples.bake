@@ -1,0 +1,4 @@
+/* Override.Domain.ExceptionSamples */
+annotations {
+  :type#exception-samples :method#throw api-parameter:parameter#handled { from: "query"; }
+}

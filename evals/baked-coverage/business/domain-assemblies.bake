@@ -25,7 +25,7 @@ config {
 }
 annotations {
   /* every member starts in the default group */
-  :type, :property, :method-group, :method :parameter !global min {
+  :type, :property, :method, :method :parameter !global min {
     add: group;
   }
 
@@ -39,25 +39,25 @@ annotations {
 
   // waits for: field names (G1), :not(), :has(), array references (G2)
   // /* public reference types of the domain are services, records excluded */
-  // :type[is-public][method-groups]:not(
+  // :type[is-public][methods]:not(
   //   [is-value-type],
   //   [is-generic-type-parameter],
   //   [is-generic-method-parameter],
   //   [is-generic-type-definition],
   //   [interfaces#i-enumerable],
-  //   :has(:method-group[name="<Clone>$"])
+  //   :has(:method[name="<Clone>$"])
   // ) !infra {
   //   add: service;
   // }
 
   // waits for: field names (G1), :has(), >, :not()
   // /* methods declared, or first declared, outside a service */
-  // :method-group:has(> :method[is-default][declaring-type]:not([declaring-type.service])) !infra {
+  // :method[declaring-type]:not([declaring-type.service]) !infra {
   //   add: external;
   // }
 
   // waits for: filters into plain data (G5)
-  // :method-group:has(> :method[is-default][base-definition ...]) !infra {
+  // :method[base-definition ...] !infra {
   //   add: external;
   // }
 }

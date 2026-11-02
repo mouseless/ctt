@@ -1,0 +1,21 @@
+/* Override.Domain.Parent: Surname labels a parent; RemoveChild is no UI
+   action; AddChild moves from the title's actions to a side content. */
+annotations {
+  :type#parent :property#surname !override { add: label; }
+  :type#parent :method#remove-child !theme override { remove: ui-action; }
+}
+
+// waits for: API values that aren't members (G11): a Locate action, and the
+// entity's remote data through it
+
+// waits for: slots, components
+// slots {
+//   page-title:type#parent::actions(#add-child) !override { remove; }
+//   simple-page:type#parent::contents !override { add: $member.methods:is(#add-child); }
+// }
+// components {
+//   ::contents > content:method#add-child[type#parent] !override { side: true; }
+// }
+
+// waits for: reactions (U13): the fieldset reloads on update, GetChildren's
+// table on add-child

@@ -15,6 +15,7 @@ config {
 // waits for: slots, field names (G1), $ expressions
 // slots {
 //   column:property::content,
-//   field:property::content { add: $member.property-type; }
+//   field:property::content,
+//   dialog:property::content { add: $member.property-type; }
 //   input:parameter::content { add: $member.parameter-type; }
 // }

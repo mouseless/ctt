@@ -5,7 +5,7 @@
 annotations {
   // waits for: functions (G7), expressions in JSON values (G6)
   // /* TargetFromLocatorConvention: a locatable's actions route below it */
-  // api-action:type.locatable :method-group:not(.initializer) !max -10 {
+  // :type.locatable api-action:method:not(.initializer) !max -10 {
   //   route-parts: [plural($type.name), $member@api-action.name];
   // }
 

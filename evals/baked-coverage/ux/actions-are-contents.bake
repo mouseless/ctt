@@ -4,14 +4,14 @@
 // waits for: slots, $ expressions, :not()
 // slots {
 //   simple-page:type::contents {
-//     add: $member.method-groups:is(:annotation(api-action[method="GET"]):not(.initializer));
+//     add: $member.methods:is(:annotation(api-action[method="GET"]):not(.initializer));
 //   }
 // }
 
 // waits for: grouping positions (U6), lists in expressions (G12)
 // slots {
 //   tabbed-page:type::tabs {
-//     add: group-by($member.method-groups:is(:annotation(api-action[method="GET"]):not(.initializer)), $item@group.names.tab.kebab());
+//     add: group-by($member.methods:is(:annotation(api-action[method="GET"]):not(.initializer)), $item@group.names.tab.kebab());
 //   }
 //   tabbed-page::tabs > tab::contents { add: $member.items; }
 // }

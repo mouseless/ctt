@@ -1,0 +1,48 @@
+/* Baked.Playground.Application's Theme.Custom: Default with the playground's
+   routes (U12), and these rules after Default's, as Custom's configure runs
+   last. Its LoginPage and three RoutedPages are pages with no member, and its
+   side menu footer a language switcher (U12). A type is named by its name:
+   the playground has one of each. */
+
+annotations {
+  /* SetTypeRoute, SetMethodRoute */
+  :type#entity { add: ui-route { path: "/entities/[id]"; } }
+  :type#parent { add: ui-route { path: "/parents/[id]"; } }
+  :type#form-sample :method#new-parent { add: ui-route { path: "/form-sample/parents/new"; } }
+}
+
+// waits for: components
+// /* CSV export settings */
+// components {
+//   data-table:method {
+//     export-options.button-label: l"Export as CSV";
+//     export-options.formatter: "useCsvFormatter";
+//     export-options.append-parameters: true;
+//     export-options.parameter-separator: "_";
+//     export-options.parameter-formatter: "useLocaleParameterFormatter";
+//   }
+// }
+
+// waits for: components, field names (G1)
+// /* a string-returning action shows as text, the app's own my-text in a data
+//    panel */
+// components {
+//   data-panel:method[return-type#string] { add: text; }
+//   data-panel:method[return-type#string] > text { add: my-text; }
+//   text:method { max-length: 100; }
+//   my-text:method { something-extra: "this is extra!"; }
+// }
+
+// waits for: components, data built from a list (U4)
+// /* two enums keep their names unlocalized */
+// components {
+//   *:type:is(#cache-key, #row-count) {
+//     data: $member.enum-values.each({ "label": $item.name, "value": $item.name.camel() });
+//   }
+// }
+
+// waits for: routes and an app root (U12)
+// /* the error page's 503, with a custom message */
+// components {
+//   app error-page { error-infos.503: { "title": "Service Unavailable", "message": "The service is currently unavailable. Please try again later.", "customMessage": true }; }
+// }
