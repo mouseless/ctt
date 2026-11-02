@@ -182,8 +182,47 @@ relations, in [evals/baked-coverage/](evals/baked-coverage/README.md#gaps).
   - splitting the model into several files saves nothing in a cold run:
     building members costs more than parsing. It pays with a process that
     stays up between runs (watch, guest mode) and incremental evaluation
-- [ ] Incremental evaluation: a node whose member, reaching rules and owners'
-  results are unchanged reuses its result and skips its subtree
+  - `:has()`, which the domain sheets lean on: evaluate its argument once,
+    bottom-up, through the index, and mark the owners its combinator allows
+    (the parent for `>`, every owner up to the subject for a space): about
+    matches times depth, not candidates times subtree. `:not(:has())` is that
+    set's complement. Cache the set per argument, invalid once an annotation
+    or field it reads changes: the annotation buckets' versions say so, as
+    rules already know what they read for the order warnings
+  - `:is()`: each alternative in its own index bucket, a rule's candidates
+    their union; a member path inside it matches right to left against the
+    owners, as any selector. Bloom filters, as browsers use for both, don't
+    pay on a tree this shallow
+  - the playground, once built, is guessed at 30 to 70 ms (about 3,000
+    members, 400 rules, 15 pages); measure it with `--timings` on a full dump
+  - share subtrees within a run: a method renders the same button and dialog
+    on many pages. A subtree's result depends only on its member, its root
+    component, and a few yes/no questions about the path above it: each rule
+    reaching inside splits, right to left, into an inside part and a context
+    part (`data-table::actions button` asks "under data-table::actions?").
+    Those questions are known when rules compile; key a cache on (member,
+    root, the answers, any `$path(...)` value read, position filters' answers)
+    and copy a subtree whose key was seen. Servo's style sharing cache does
+    the same with its "revalidation selectors"
+  - shared fragments in the output: a subtree whose key occurs more than once
+    is written once (`shared/parent-delete-a3f9.json`, named from member,
+    root and key) and referenced from pages, so pages shrink and a change to
+    one method rewrites one small file. Automatic, by key, never by an
+    unchecked name: a name would promise sameness a context rule can break.
+    Needs baked's page format to take a reference (see Outside this repo)
+- [ ] Incremental evaluation, between runs: record what each node read (its
+  own data, owners, children, references, relations, global sets like
+  `$types`, function results) and what it produced; next run, reuse a node
+  whose reads all kept their fingerprint, recompute the rest. Early cutoff: a
+  recomputed node with the same result leaves its readers reused. In stages,
+  coarse to fine:
+  - per file: one hash of all inputs skips the run; one hash per export file
+    leaves an unchanged file unwritten, so its readers skip it
+  - per page: the table kept for pages only, in a process that stays up
+    (watch, guest mode); pages are the expensive output
+  - per member: the full table, only if the two above aren't fast enough
+  The dump helps: one model file per assembly, rewritten only when its MVID
+  changes
 
 ## Tooling (next)
 
