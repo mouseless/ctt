@@ -1,0 +1,164 @@
+expected:
+  model:
+    types:
+    - name: object
+      annotations:
+      - { name: Group }
+    - name: string
+      annotations:
+      - { name: Group }
+    - name: bool
+      annotations:
+      - { name: Group }
+    - name: int
+      annotations:
+      - { name: Group }
+    - name: "int?"
+      annotations:
+      - { name: Group }
+    - name: void
+      annotations:
+      - { name: Group }
+    namespaces:
+    - name: System
+      annotations: []
+      namespaces:
+      - name: Collections
+        annotations: []
+        namespaces:
+        - name: Generic
+          annotations: []
+          types:
+          - name: "List<Baked.Playground.Orm.Parent>"
+            annotations:
+            - { name: Group }
+          - name: "List<T>"
+            annotations:
+            - { name: Group }
+        types:
+        - name: IEnumerable
+          annotations:
+          - { name: Group }
+      types:
+      - name: "Nullable<T>"
+        annotations:
+        - { name: Group }
+    - name: Baked
+      annotations: []
+      namespaces:
+      - name: Orm
+        annotations: []
+        types:
+        - name: "IEntityContext<Baked.Playground.Orm.Parent>"
+          annotations:
+          - { name: Group }
+        - name: "IEntityContext<TEntity>"
+          annotations:
+          - { name: Group }
+        - name: "IQueryContext<Baked.Playground.Orm.Parent>"
+          annotations:
+          - { name: Group }
+      - name: Playground
+        annotations: []
+        namespaces:
+        - name: Lifetime
+          annotations: []
+          types:
+          - name: ScopedContext
+            annotations:
+            - { name: Group }
+            constructors:
+            - name: .ctor
+              annotations: []
+            methodGroups:
+            - name: ToString
+              annotations:
+              - { name: Group }
+              methods:
+              - name: ToString
+                annotations: []
+          - name: AbstractContext
+            annotations:
+            - { name: Group }
+        - name: Orm
+          annotations: []
+          types:
+          - name: Parent
+            annotations:
+            - { name: Group }
+            constructors:
+            - name: .ctor
+              annotations: []
+              parameters:
+              - name: _context
+                annotations: []
+            properties:
+            - name: Name
+              annotations:
+              - { name: Group }
+            methodGroups:
+            - name: With
+              annotations:
+              - { name: Initializer }
+              - { name: Group }
+              methods:
+              - name: With
+                annotations: []
+                parameters:
+                - name: name
+                  annotations:
+                  - { name: Group }
+            - name: Delete
+              annotations:
+              - { name: Group }
+              methods:
+              - name: Delete
+                annotations: []
+            - name: ToString
+              annotations:
+              - { name: Group }
+              methods:
+              - name: ToString
+                annotations: []
+          - name: Parents
+            annotations:
+            - { name: Group }
+            constructors:
+            - name: .ctor
+              annotations: []
+              parameters:
+              - name: _context
+                annotations: []
+            methodGroups:
+            - name: By
+              annotations:
+              - { name: Group }
+              methods:
+              - name: By
+                annotations: []
+                parameters:
+                - name: name
+                  annotations:
+                  - { name: Group }
+                - name: asc
+                  annotations:
+                  - { name: Group }
+                - name: desc
+                  annotations:
+                  - { name: Group }
+                - name: take
+                  annotations:
+                  - { name: Group }
+                - name: skip
+                  annotations:
+                  - { name: Group }
+          - name: ParentDto
+            annotations:
+            - { name: Group }
+            methodGroups:
+            - name: "<Clone>$"
+              annotations:
+              - { name: Group }
+              methods:
+              - name: "<Clone>$"
+                annotations: []

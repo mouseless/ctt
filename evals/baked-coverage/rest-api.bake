@@ -1,0 +1,4 @@
+/* baked's REST API conventions; what's .NET-specific stays in baked. */
+
+// not written yet: Binding.Rest, RestApi, RestApi.Conventions, and the
+// action and parameter conventions inside CodingStyle features

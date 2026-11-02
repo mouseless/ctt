@@ -29,7 +29,9 @@ a metamodel (a JSON Schema) describes its shape.
   `OrderLine`, `#id` finds `id`. Names bake writes into the model are
   PascalCase, without an `Attribute` suffix: `add: entity` adds `Entity`, and
   `data-table` is `DataTable`.
-- A comment right before a rule becomes that rule's reason in diagnostics.
+- Comments are CSS's `/* ... */`, or `//` up to the line's end. A comment right
+  before a rule becomes that rule's reason in diagnostics; consecutive `//`
+  lines make one.
 - The syntax is [bake.ebnf](../bake.ebnf), in W3C EBNF; what each construct
   means is these files'. [examples.md](../examples.md) has a sheet using
   every target, and real baked features rewritten as sheets.

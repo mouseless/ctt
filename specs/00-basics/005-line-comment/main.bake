@@ -1,0 +1,16 @@
+define metamodel { src: "../../model.schema.json"; }
+define model { src: "./model.json"; }
+
+// skipped as whitespace is, up to the line's end
+define annotation {
+  entity { target: type; } // after a definition
+}
+
+annotations {
+  // customers are entities
+  :type#customer { add: entity; } // after a rule
+
+  // a rule commented out, its reason and all
+  // /* orders are entities too */
+  // :type#order { add: entity; }
+}

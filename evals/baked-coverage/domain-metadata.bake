@@ -1,0 +1,145 @@
+/* baked's domain metadata conventions. Rules that run today are live; the
+   rest are commented out, each saying what it waits for (gaps and questions
+   are in README.md). */
+
+/* Business.DomainAssemblies. Which types enter the model, the build levels
+   and the default overload are the dump's; logging, file providers, Swagger
+   and service registration are runtime. */
+annotations {
+  /* every member starts in the default group */
+  :type, :property, :method-group, :method :parameter !global min {
+    add: group;
+  }
+
+  // waits for: a function (G7), the assembly's base namespace
+  // /* the namespace below the assembly's base namespace */
+  // :type !infra {
+  //   add: namespace {
+  //     value: relative-namespace($type);
+  //   }
+  // }
+
+  // waits for: field names (G1), :not(), :has(), array references (G2)
+  // /* public reference types of the domain are services, records excluded */
+  // :type[is-public][method-groups]:not(
+  //   [is-value-type],
+  //   [is-generic-type-parameter],
+  //   [is-generic-method-parameter],
+  //   [is-generic-type-definition],
+  //   [interfaces#i-enumerable],
+  //   :has(:method-group[name="<Clone>$"])
+  // ) !infra {
+  //   add: service;
+  // }
+
+  // waits for: field names (G1), :has(), >, :not()
+  // /* methods declared, or first declared, outside a service */
+  // :method-group:has(> :method[is-default][declaring-type]:not([declaring-type.service])) !infra {
+  //   add: external;
+  // }
+  // waits for: filters into plain data (G5)
+  // :method-group:has(> :method[is-default][base-definition ...]) !infra {
+  //   add: external;
+  // }
+}
+
+/* CodingStyle.ScopedViaSuffix; the suffixes option is the selector list. */
+annotations {
+  // waits for: field names (G1), :not()
+  // :type.service[is-class]:not([is-abstract])[name$=context] !infra {
+  //   add: scoped;
+  // }
+}
+
+/* CodingStyle.RichEntity. The NHibernate instantiator is runtime. */
+annotations {
+  // waits for: field names (G1), :has(), >, comparing with the rule's own
+  // member (G4), reading a full id; IEntityContext<> is matched by name
+  // /* a type taking an IEntityContext of itself is an entity */
+  // :type:has(> :constructor > :parameter[parameter-type#(
+  //   "IEntityContext<" + $member.full-id + ">"
+  // )]) !infra {
+  //   add: entity;
+  // }
+
+  :type.entity !infra {
+    add: bindable;
+    add: locatable;
+  }
+
+  // waits for: field names (G1), :has(), >, :not()
+  // /* an entity's initializer is an action when one of its methods binds */
+  // :type.entity :method-group.initializer:has(
+  //   > :method[is-public]:not([is-static], [is-special-name], :has(> :parameter:not([parameter-type.bindable])))
+  // ) !infra +30 {
+  //   add: api-action;
+  // }
+
+  // waits for: functions, expressions in JSON values (G6)
+  // /* EntityInitializerIsPostConvention: configures what +30 added */
+  // api-action:type.entity :method-group.initializer !infra {
+  //   method: "POST";
+  //   route-parts: [plural($type.name)];
+  // }
+}
+
+/* CodingStyle.QueryViaPluralName. The options are the names in the
+   selectors: By, searchText, take, skip, sort. The domain index is a
+   speed-up bake doesn't need. */
+
+// waits for: relations, $ expressions, functions
+// relations {
+//   /* a locatable's query is its plural, in its namespace, unless that
+//      already queries something */
+//   query:type.locatable !infra +30 {
+//     add: $type.namespace.types:is(#(plural($type.name))):not(.query);
+//   }
+// }
+
+annotations {
+  /* AutoHttpMethodConvention: By, FirstBy and SingleBy actions get */
+  api-action:annotation(api-action[name^=by]),
+  api-action:annotation(api-action[name^=first-by]),
+  api-action:annotation(api-action[name^=single-by]) !infra -10 {
+    method: "GET";
+  }
+
+  // waits for: relations, functions (G7)
+  // /* RemoveFromRouteConvention: By drops from a query's By... routes */
+  // api-action:type.query :method-group[name$=by] !infra {
+  //   route-parts: remove-words($member@api-action.route-parts, "By");
+  //   name: remove-words($member@api-action.name, "By");
+  // }
+
+  // waits for: relations
+  // :type.query :method-group#by !infra +40 { add: query-method; }
+
+  // waits for: field names (G1), :not(), :has(), >
+  // query-method:method-group:not(:has(> :method[is-default] > :parameter:not([is-optional]))) !infra {
+  //   all-parameters-are-optional: true;
+  // }
+  // query-method:method-group:has(> :method[is-default] > :parameter#search-text) !infra {
+  //   primary-parameter-name: "searchText";
+  // }
+
+  :method-group.query-method :method :parameter#take !infra +40 {
+    add: paging { role-option: "take"; }
+  }
+  :method-group.query-method :method :parameter#skip !infra +40 {
+    add: paging { role-option: "skip"; }
+  }
+  :method-group.query-method :method :parameter#sort !infra +40 {
+    add: sorting;
+  }
+}
+
+// not written yet: AddRemoveChildAsSubResource, CommandViaMethodName,
+// ExtensionViaLocatableInitializer, FlagsEnum, InitializableViaMethodName,
+// LocateViaId, NameBasedLabel, NamespaceAsRoute, ObjectAsJson,
+// PrimitiveViaParsable, RecordsAreDtos, RemainingServicesAreSingleton,
+// ResourceViaIdInitializer, StatusEnumViaSuffix, SuffixBasedClient,
+// TypeBasedId, UniqueViaSingleBy, UriReturnIsRedirect, UseBuiltInTypes,
+// UseNullableTypes (CodingStyle); Business; Orm.AutoMap;
+// Authorization.ClaimBased; Domain.Configuration, Domain.Conventions;
+// Caching.InMemory, Caching.ScopedMemory; Database and its providers;
+// Lifetime.Application, .Instance, .Scope; RateLimiter.Concurrency

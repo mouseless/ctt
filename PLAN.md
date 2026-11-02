@@ -14,46 +14,73 @@ Prototyping; no PRs yet.
 
 Every eval run adds its agent's spec gaps to the list below.
 
-**Pick up here:** work order step 1, the coverage check against baked.
+**Pick up here:** work order step 1, the remaining features of the coverage
+check in [evals/baked-coverage/](evals/baked-coverage/README.md).
 
 ## Work order
 
-- [ ] 1. Coverage check against baked (`../baked`, v1.10.1): every existing
-  convention, all three kinds, written as a sheet with today's syntax and
-  marked covered, partial or gap. Results go to `evals/baked-coverage/`
-  (a `README.md` with one row per baked feature: the sheet, the status, what's
-  missing); every gap becomes a task or a spec question here. Read each
-  feature's C# and its test spec, so sheets match behaviour, not names.
-
-  | Kind            | Where in `core/src/Baked`                                                                                                     | Size                                                  | Bake target                                       |
-  | --------------- | ----------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- | ------------------------------------------------- |
-  | Domain metadata | `CodingStyle/*` (22 features), `Business/DomainAssemblies`, `Orm/AutoMap`, `Authorization/ClaimBased`, `Domain/Configuration` | about 70 `Set*`/`Add*Attribute` calls                 | `annotations`, `relations`                        |
-  | UI              | `Ux/*` (17 features), `Theme/Default`                                                                                         | about 270 `Add*`/`Edit*Component` and `*Schema` calls | `slots`, `components`                             |
-  | REST API        | `Binding/Rest`, `CodingStyle/*` action and parameter conventions                                                              | about 60 `IDomainModelConvention<…>` classes          | an API vocabulary on the tree mechanism (step 6)? |
-
-  What the conventions' predicates read, most used first: attributes
-  (`Has`/`TryGet`/`Get`, 300+), name suffixes and prefixes (`EndsWith`,
-  `StartsWith`, `Contains`), a method's default overload, its parameters and
-  return type, `IsAssignableTo` (the type hierarchy), `IsEnum`, nullability,
-  generic type arguments, `IsPublic`/`IsStatic`/`IsAbstract`, default values.
-  So the check also settles what the .NET dump's metamodel must carry
-  (overloads, return and parameter types as `x-ref`s, base types and
-  interfaces, generics, flags) and whether selectors need more than `[...]`
-  filters for it (assignability, attribute arguments).
-- [ ] 2. `relations`: annotations with `of`, both ends written
-- [ ] 3. Functions, per [docs/language/functions.md](docs/language/functions.md)
-  and [docs/plugins.md](docs/plugins.md): host mode with the Crystal test
-  plugin, guest mode, `--timeout`, the per-run cache
-- [ ] 4. `slots`, `components`, the `pages` and `locale` exports, JSON values,
+- [ ] 1. Coverage check against baked (`../baked`, v1.10.1): every convention
+  as sheets, per [evals/baked-coverage/](evals/baked-coverage/README.md)
+- [ ] 2. Coverage gaps: settle what step 1 finds, so more of its sheets go
+  live. Built-in functions must be enough here; plugin functions come after
+  the heavy probe.
+  1. the field-name bug: field and reference filters look a field up by the
+     sheet's spelling, so `[is-public]` never finds `isPublic`, against the
+     naming rule in [docs/language/](docs/language/README.md); the corpus has
+     only one-word fields
+  2. the gaps and questions in the check's
+     [README](evals/baked-coverage/README.md#gaps)
+  3. enum types for annotation properties and component props (`variant:
+     primary | danger | text;`): a bare keyword from the list is then a value,
+     checked against it, so a typo still fails
+  4. the open spec questions:
+     - Casing of what bake writes into the model: annotation names are
+       PascalCase, their property keys kebab-case, the dump's fields camelCase.
+       camelCase reads best in JSON; maybe a `config` setting (2026-11-02).
+     - `group-by` in slots is left out until a real case appears.
+     - Naming in navigation: kebab-case like everything else, so a future `-`
+       operator would need spaces around it, and lookup would match
+       case-insensitively without dashes (`url` finds `URL`). To confirm.
+     - Scoped slot props: Vue slots hand data to their content (`#body="{ data
+       }"`). Could slot props replace the `$fetch.parent("row.")` and
+       `$fetch.parent("data.")` strings, and how would a sheet name them?
+     - Composites: with list slots (the action column's items slot is `slots;`),
+       several components share a slot directly, as the data-table actions
+       column does with its buttons. Is a composite still needed anywhere, or
+       was it only a workaround for single slots?
+- [ ] 3. Improvements:
+  1. `inspect` answers one question: what hit (decided 2026-11-02). `--why`
+     and `--why-not` blur it today: `--why` on an annotation a member lacks
+     says "(no rules hit)", which reads as if it had it, and a removed
+     annotation shows in both, so whether the member has it is hard to tell.
+     - A bare `inspect` lists what hit, today's `--why`.
+     - `--misses` adds the misses, today's `--why` and `--why-not` together;
+       a member nothing hit lists only its misses, so in practice it is
+       today's `--why-not`.
+     - Each annotation shows whether the member has it, `+` or `-` (or a check
+       and a cross), so the answer is seen at once.
+     - `--why` and `--why-not` go; so do they from [docs/cli.md](docs/cli.md),
+       the corpus's `inspect.yml` and `inspect.txt` commands, the CLI specs,
+       the grammar probe's setup and the items below that name them.
+  2. probe gaps left from the `evals/grammar-probe` runs:
+     1. a query page can't be expressed without `plural()`, and which members
+        get a page is unsaid (2 runs; settles with the built-in functions of
+        step 2 and the pages of step 5)
+     2. `[rank]` is truthiness, so `rank: 0` fails it; there's no filter for
+        "the property is set" (2 runs)
+- [ ] 4. `relations`: annotations with `of`, both ends written. A role may
+  stand alone where baked's attribute does (`locatable` before a query is
+  found), and its opposite may not (`query`) (decided 2026-11-02)
+- [ ] 5. `slots`, `components`, the `pages` and `locale` exports, JSON values,
   `array` and `object` prop types
-- [ ] 5. The heavy probe
-- [ ] 6. Generalize slots and components into one tree mechanism, after
+- [ ] 6. The heavy probe
+- [ ] 7. Generalize slots and components into one tree mechanism, after
   relations, slots and components are built (decided 2026-10-30): typed
   nodes with props and slots, rules placing them at paths, one JSON export per
   root. UI becomes the first vocabulary (`page`, `layout`, the data and action
   families move into UI definitions; no hard-coded roots or `.page.json`); an
   API vocabulary (controllers, actions, parameters) and a database one would
-  follow without new mechanisms. Keep step 4 neutral where it's cheap (roots
+  follow without new mechanisms. Keep step 5 neutral where it's cheap (roots
   and exports declared, not built in). Open:
   1. naming: nodes are components in the UI, but controller, action and
      parameter in the API, where those words are also annotations today
@@ -84,27 +111,10 @@ Every eval run adds its agent's spec gaps to the list below.
      selector meant to miss goes in a rule of its own
   6. fixtures that miss on purpose (`003-edit-annotation`'s `Product` rule)
      take `!optional`
-- [ ] Probe gaps left from the `evals/grammar-probe` runs:
-  1. a query page can't be expressed without `plural()`, and which members get
-     a page is unsaid (2 runs; settles with functions and pages, work orders 3
-     and 4)
-  2. `[rank]` is truthiness, so `rank: 0` fails it; there's no filter for "the
-     property is set" (2 runs)
-- [ ] Enum types for annotation properties and component props (`variant:
-  primary | danger | text;`): a bare keyword from the list is then a value,
-  checked against it, so a typo still fails.
-- [ ] Open spec questions, moved from [docs/language/](docs/language/README.md):
-  - `group-by` in slots is left out until a real case appears.
-  - Naming in navigation: kebab-case like everything else, so a future `-`
-    operator would need spaces around it, and lookup would match
-    case-insensitively without dashes (`url` finds `URL`). To confirm.
-  - Scoped slot props: Vue slots hand data to their content (`#body="{ data
-    }"`). Could slot props replace the `$fetch.parent("row.")` and
-    `$fetch.parent("data.")` strings, and how would a sheet name them?
-  - Composites: with list slots (the action column's items slot is `slots;`),
-    several components share a slot directly, as the data-table actions column
-    does with its buttons. Is a composite still needed anywhere, or was it only
-    a workaround for single slots?
+- [ ] Functions, to extend bake after the heavy probe, per
+  [docs/language/functions.md](docs/language/functions.md) and
+  [docs/plugins.md](docs/plugins.md): host mode with the Crystal test plugin,
+  guest mode, `--timeout`, the per-run cache
 - [ ] A short agent guide (2,000–3,000 tokens) shipped with the packages, so
   each session doesn't pay for reading all of `docs/`; measure it with a probe
   run using the guide instead of the three documents
@@ -123,7 +133,22 @@ Every eval run adds its agent's spec gaps to the list below.
   cores / 16 threads, 32 GB) for a mid-size project (size to pin down).
   `make bench` parses at about 4 µs per rule, linear, and runs 1,000 rules on
   11,000 members in about 2 ms (10,000 rules: 20 ms); writing joins as it
-  grows
+  grows. Measured 2026-11-02 in the sandbox (4 CPUs, not the reference
+  machine), release build, on a dump-shaped model of 3,000 types and about
+  100,000 members (4.5 MB), five rules:
+  1. about 410 ms: prepare 230 (of which `JSON.parse` 35, building the model
+     190), run 55, write 130 for a 40 MB pretty-printed export. Loading and
+     writing the model dominate, not rules; `make bench` builds its members
+     in memory, so it needs a dump-sized model file to see this
+  2. `make build` is a debug build, about 4 times slower: measure with
+     `--release`
+  3. writing: compact output, and exports split into files so their readers
+     can hash them and skip unchanged ones, as baked does
+  4. nested namespaces cost about 15% against flat types (deeper owner
+     chains, deeper indentation)
+  5. splitting the model into several files saves nothing in a cold run:
+     building members costs more than parsing. It pays with a process that
+     stays up between runs (watch, guest mode) and incremental evaluation
 - [ ] Incremental evaluation: a node whose member, reaching rules and owners'
   results are unchanged reuses its result and skips its subtree
 

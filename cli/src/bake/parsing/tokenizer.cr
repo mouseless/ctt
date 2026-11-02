@@ -2,6 +2,7 @@ module Bake::Parsing
   class Tokenizer
     COMMENT_OPEN  = "/*"
     COMMENT_CLOSE = "*/"
+    COMMENT_LINE  = "//"
     QUOTE         = '"'
     ESCAPE        = '\\'
     DASH          = '-'
@@ -17,6 +18,7 @@ module Bake::Parsing
       @column = 1
       @spaced = false
       @comment = nil.as(String?)
+      @line_comment = false
     end
 
     def tokens : Array(Token)
@@ -32,6 +34,7 @@ module Bake::Parsing
     private def skip_space : Nil
       @spaced = false
       @comment = nil
+      @line_comment = false
       loop do
         char = peek
         if char && char.whitespace?
@@ -39,6 +42,9 @@ module Bake::Parsing
           @spaced = true
         elsif at?(COMMENT_OPEN)
           read_comment
+          @spaced = true
+        elsif at?(COMMENT_LINE)
+          read_line_comment
           @spaced = true
         else
           return
@@ -59,6 +65,22 @@ module Bake::Parsing
 
       COMMENT_CLOSE.size.times { advance }
       @comment = text.strip
+      @line_comment = false
+    end
+
+    # Up to the line's end; consecutive ones join into one comment.
+    private def read_line_comment : Nil
+      COMMENT_LINE.size.times { advance }
+      text = String.build do |io|
+        while (char = peek) && char != '\n'
+          io << char
+          advance
+        end
+      end
+
+      previous = @comment if @line_comment
+      @comment = previous ? "#{previous}\n#{text.strip}" : text.strip
+      @line_comment = true
     end
 
     private def read_token : Token
@@ -110,7 +132,7 @@ module Bake::Parsing
     private def read_order : String
       advance
       String.build do |io|
-        while (char = peek) && !ORDER_ENDS.includes?(char)
+        while (char = peek) && !ORDER_ENDS.includes?(char) && !at?(COMMENT_LINE)
           io << char
           advance
         end

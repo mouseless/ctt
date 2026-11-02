@@ -165,6 +165,12 @@ them.
 - `evals/` holds AI evaluations of bake from its docs alone; each `README.md`
   says how to run and score it and keeps a table of runs. Every run adds its
   spec gaps to [PLAN.md](../PLAN.md).
+- `evals/baked-coverage/` is baked's conventions as sheets, run by `make test`
+  as one more case, `baked-coverage` (`BAKED_COVERAGE` in
+  `cli/spec/fixtures_spec.cr`). Rules bake runs today are live and checked by
+  its `export.yml`; the rest is commented out with `//`, saying what it waits
+  for. Building a construct means uncommenting what now runs. The folder goes
+  once `specs/` holds it all.
 - `make init` (alias `make fix-owners`) runs a setup script from
   `cihandeniz/config-files` with `sudo`, pinned by commit and SHA256; bump both
   together.

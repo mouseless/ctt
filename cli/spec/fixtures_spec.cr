@@ -3,15 +3,23 @@ require "./spec_helper"
 SPECS_ROOT       = Path[__DIR__].parent.parent / "specs"
 IGNORED_FIXTURES = Set(String).new
 
+# TEMP: baked's conventions as sheets, run like a case until the corpus holds
+# them (evals/baked-coverage/README.md). Remove with the folder: this, its
+# push in `case_dirs` and its name in `case_name`.
+BAKED_COVERAGE = Path[__DIR__].parent.parent / "evals" / "baked-coverage"
+
 ENTRY_SHEET = Bake::Project::ENTRY
 
 def case_dirs : Array(Path)
   Dir.glob((SPECS_ROOT / "**" / ENTRY_SHEET).to_s)
     .map { |entry| Path[entry].parent }
     .sort!
+    .push(BAKED_COVERAGE) # TEMP
 end
 
 def case_name(dir : Path) : String
+  return "baked-coverage" if dir == BAKED_COVERAGE # TEMP
+
   dir.relative_to(SPECS_ROOT).to_posix.to_s
 end
 

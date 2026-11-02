@@ -20,4 +20,21 @@ describe Bake::Parsing::Tokenizer do
 
     actual.should eq(["order.line", "order#line", ".hidden"])
   end
+
+  it "reads line comments before a token as its reason, as a block comment" do
+    source = "/* replaced */\n// a reason\n// on two lines\nentity"
+
+    actual = Bake::Parsing::Tokenizer.new(source, "spec").tokens.first
+
+    actual.text.should eq("entity")
+    actual.comment.should eq("a reason\non two lines")
+  end
+
+  it "ends an order at a line comment" do
+    source = "!infra // a note\n{"
+
+    actual = Bake::Parsing::Tokenizer.new(source, "spec").tokens.map(&.text)
+
+    actual.should eq(["infra ", "{", ""])
+  end
 end

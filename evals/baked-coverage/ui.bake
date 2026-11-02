@@ -1,0 +1,10 @@
+/* baked's UI conventions. */
+
+// not written yet: Ux.ActionsAreContents, ActionsAsButtons,
+// ActionsAsDataPanels, DataTableDefaults, DescriptionProperty,
+// EnumParameterIsSelect, FormInputsAreIftaLabel,
+// InitializerParametersAreInPageTitle, LabelsAreFrozen, ListIsDataTable,
+// NumericValuesAreFormatted, ObjectWithListIsDataTable,
+// PanelParametersAreStateful, PropertiesAsFieldset,
+// QueryActionAsDataContainer, RoutedTypesAsNavLinks; Theme, Theme.Default;
+// Ui

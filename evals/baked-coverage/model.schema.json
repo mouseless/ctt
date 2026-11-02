@@ -1,0 +1,374 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "baked's domain model (Baked.Domain.Model, v1.10.1) as the .NET dump would write it. Field names are baked's, camelCase. Deviations from baked's classes are marked with $comment.",
+  "type": "object",
+  "properties": {
+    "namespaces": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Namespace"
+      },
+      "default": []
+    },
+    "types": {
+      "$comment": "types whose C#-friendly full name has no namespace: keywords (string, int), nullable keywords (int?)",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Type"
+      },
+      "default": []
+    }
+  },
+  "$defs": {
+    "Namespace": {
+      "$comment": "Not a class in baked. One member per namespace segment, nested, so a type's full id is its C#-friendly full name (Baked.Playground.Orm.Parent) while its own id stays its name (#parent).",
+      "type": "object",
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "annotations": {
+          "$ref": "bake:annotations"
+        },
+        "namespaces": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Namespace"
+          },
+          "default": []
+        },
+        "types": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Type"
+          },
+          "default": []
+        }
+      }
+    },
+    "Type": {
+      "$comment": "TypeModel and its build levels. Every type the domain references is here; non-domain ones (string, List<Baked.Playground.Orm.Parent>) stop at the metadata level, so they have no constructors, properties or methodGroups: those arrays have no default, and [method-groups] is baked's TryGetMembers. Its namespace is its owner, so the namespace field is the owner filter: [namespace#orm].",
+      "type": "object",
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "$comment": "the C#-friendly full name after the namespace, as baked's CSharpFriendlyFullName prints it: Parent, List<T>, List<Baked.Playground.Orm.Parent>, int?",
+          "type": "string"
+        },
+        "fullName": {
+          "$comment": "Type.FullName, from reflection: List`1[[...]]",
+          "type": "string"
+        },
+        "isPublic": {
+          "type": "boolean",
+          "default": false
+        },
+        "isAbstract": {
+          "type": "boolean",
+          "default": false
+        },
+        "isValueType": {
+          "type": "boolean",
+          "default": false
+        },
+        "isSealed": {
+          "type": "boolean",
+          "default": false
+        },
+        "isClass": {
+          "type": "boolean",
+          "default": false
+        },
+        "isInterface": {
+          "type": "boolean",
+          "default": false
+        },
+        "isArray": {
+          "type": "boolean",
+          "default": false
+        },
+        "isEnum": {
+          "type": "boolean",
+          "default": false
+        },
+        "isGenericType": {
+          "type": "boolean",
+          "default": false
+        },
+        "isGenericTypeDefinition": {
+          "type": "boolean",
+          "default": false
+        },
+        "isGenericTypeParameter": {
+          "type": "boolean",
+          "default": false
+        },
+        "isGenericMethodParameter": {
+          "type": "boolean",
+          "default": false
+        },
+        "containsGenericParameters": {
+          "type": "boolean",
+          "default": false
+        },
+        "elementType": {
+          "type": "string",
+          "x-ref": "Type"
+        },
+        "genericTypeDefinition": {
+          "type": "string",
+          "x-ref": "Type"
+        },
+        "genericTypeArguments": {
+          "$comment": "an array of references: bake specifies x-ref on a single value only",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "x-ref": "Type"
+          },
+          "default": []
+        },
+        "baseType": {
+          "type": "string",
+          "x-ref": "Type"
+        },
+        "interfaces": {
+          "$comment": "every interface, inherited ones and generic definitions included (Type.GetInterfaces)",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "x-ref": "Type"
+          },
+          "default": []
+        },
+        "annotations": {
+          "$comment": "CustomAttributes: each attribute's name without the Attribute suffix, plus its properties",
+          "$ref": "bake:annotations"
+        },
+        "constructors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Constructor"
+          }
+        },
+        "properties": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Property"
+          }
+        },
+        "documentation": {
+          "type": "string"
+        },
+        "methodGroups": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/MethodGroup"
+          }
+        }
+      }
+    },
+    "Constructor": {
+      "$comment": "ConstructorModel. A kind here, though baked's has no attributes, so a space can walk to its parameters. Named .ctor, as ConstructorInfo is.",
+      "type": "object",
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "annotations": {
+          "$ref": "bake:annotations"
+        },
+        "isPublic": {
+          "type": "boolean",
+          "default": false
+        },
+        "isFamily": {
+          "type": "boolean",
+          "default": false
+        },
+        "parameters": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Parameter"
+          },
+          "default": []
+        }
+      }
+    },
+    "Property": {
+      "$comment": "PropertyModel",
+      "type": "object",
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "annotations": {
+          "$ref": "bake:annotations"
+        },
+        "propertyType": {
+          "type": "string",
+          "x-ref": "Type"
+        },
+        "isPublic": {
+          "type": "boolean",
+          "default": false
+        },
+        "isVirtual": {
+          "type": "boolean",
+          "default": false
+        },
+        "isAutoProperty": {
+          "type": "boolean",
+          "default": false
+        },
+        "documentation": {
+          "type": "string"
+        }
+      }
+    },
+    "MethodGroup": {
+      "$comment": "MethodModel: the methods of one name, which is where baked's method attributes go",
+      "type": "object",
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "annotations": {
+          "$ref": "bake:annotations"
+        },
+        "documentation": {
+          "type": "string"
+        },
+        "methods": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Method"
+          },
+          "default": []
+        }
+      }
+    },
+    "Method": {
+      "$comment": "MethodOverloadModel: one method, an overload of its group. Baked's has no attributes, but it is a kind so a space walks to its parameters; baked's parameter conventions visit every overload's.",
+      "type": "object",
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "annotations": {
+          "$ref": "bake:annotations"
+        },
+        "isDefault": {
+          "$comment": "replaces MethodModel.DefaultOverload; the dump's DefaultOverloadSelector picks it",
+          "type": "boolean",
+          "default": false
+        },
+        "isPublic": {
+          "type": "boolean",
+          "default": false
+        },
+        "isFamily": {
+          "type": "boolean",
+          "default": false
+        },
+        "isVirtual": {
+          "type": "boolean",
+          "default": false
+        },
+        "isStatic": {
+          "type": "boolean",
+          "default": false
+        },
+        "isSpecialName": {
+          "type": "boolean",
+          "default": false
+        },
+        "parameters": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Parameter"
+          },
+          "default": []
+        },
+        "returnType": {
+          "type": "string",
+          "x-ref": "Type"
+        },
+        "declaringType": {
+          "type": "string",
+          "x-ref": "Type"
+        },
+        "baseDefinition": {
+          "$ref": "#/$defs/BaseDefinition"
+        },
+        "documentation": {
+          "type": "string"
+        }
+      }
+    },
+    "BaseDefinition": {
+      "$comment": "MethodOverloadModel.BaseDefinition, as plain data: the overridden method is on a type the dump may not build members for",
+      "type": "object",
+      "properties": {
+        "declaringType": {
+          "type": "string",
+          "x-ref": "Type"
+        },
+        "isPublic": {
+          "type": "boolean",
+          "default": false
+        },
+        "isVirtual": {
+          "type": "boolean",
+          "default": false
+        }
+      }
+    },
+    "Parameter": {
+      "$comment": "ParameterModel",
+      "type": "object",
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "annotations": {
+          "$ref": "bake:annotations"
+        },
+        "parameterType": {
+          "type": "string",
+          "x-ref": "Type"
+        },
+        "isOptional": {
+          "type": "boolean",
+          "default": false
+        },
+        "defaultValue": {
+          "$comment": "any JSON value"
+        },
+        "documentation": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

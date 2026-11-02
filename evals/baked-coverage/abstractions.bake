@@ -1,0 +1,68 @@
+/* baked's order matrix as layers: the Business base is the built-in main
+   tier, its Defaults level the built-in base level. Add and Configure, baked's
+   extensions, are bake's build and configure phases, never written. */
+define layer {
+  tier {
+    theme { after: main; }
+  }
+  level {
+    infra { before: base; }
+    override { after: base; }
+  }
+}
+
+/* Attributes from Baked.Abstractions and the features, as baked's
+   conventions place them. A method attribute goes on the method group. */
+define annotation {
+  group {
+    target: type, property, method-group, parameter;
+    names: object?;
+  }
+  namespace {
+    target: type;
+    value: string;
+  }
+  service { target: type; }
+  external { target: method-group; }
+  scoped { target: type; }
+  entity { target: type; }
+  bindable { target: type; }
+  initializer { target: method-group; }
+  query-method {
+    target: method-group;
+    all-parameters-are-optional: boolean?;
+    primary-parameter-name: string?;
+  }
+  paging {
+    target: parameter;
+    role-option: string;
+  }
+  sorting { target: parameter; }
+  api-action {
+    target: method-group;
+    name: string?;
+    method: string?;
+    route-parts: array?;
+  }
+
+  /* becomes the role below with relations; it may stand alone, as baked's
+     Locatable does before a query is found */
+  locatable {
+    target: type;
+    is-async: boolean?;
+  }
+}
+
+// Locatable.QueryType and Query.LocatableType are one relation; a query
+// always has its locatable.
+// define relation {
+//   locatable {
+//     target: type;
+//     opposite: query;
+//     is-async: boolean?;
+//   }
+//   query {
+//     target: type;
+//     opposite: locatable;
+//   }
+// }
