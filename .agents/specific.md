@@ -27,6 +27,13 @@ Each `docs/language/` file starts with what of it isn't built yet, and that
 changes with the code: building a construct takes it off; anything unbuilt says
 "not supported yet" when a sheet uses it.
 
+`docs/language/README.md` is the index readers start from: a topic table,
+grouped, saying when to read each file, so an agent reads only what its task
+needs. A new topic gets its own file and a row there; keep each file whole on
+its own, and link instead of repeating another topic. `docs/cli.md` owns what
+the command prints (inspect output, order names), the language files what sheets
+mean.
+
 **Cold start:** [PLAN.md](../PLAN.md), then
 [docs/architecture.md](../docs/architecture.md). The repo is
 `github.com/cihandeniz/bake`, private; no PRs yet.
