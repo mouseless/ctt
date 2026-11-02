@@ -6,7 +6,8 @@ why -> type Customer
 $ bake inspect ':method#cancel' --why
 why -> method Order.Cancel
   marked
-    M±B+0000 +++ :method#cancel -> main.bake:9:3
+    M±B+0010 --- :method#cancel -> main.bake:10:3
+  ~~M±B+0000 +++ :method#cancel -> main.bake:9:3~~
 
 $ bake inspect ':method#approve' marked --why-not
 why not -> method Order.Approve

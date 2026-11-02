@@ -6,7 +6,8 @@ $ bake inspect ':type#customer' --why
 $ bake inspect ':method#cancel' --why
 [green bold]why[/] → [yellow bold]method Order.Cancel[/]
   [magenta]marked[/]
-    [gray]M±B+0000[/] [green]+++[/] [gray]:type#customer, [/]:method#cancel → [gray link]main.bake:9:3[/]
+    [gray]M±B+0010[/] [red]---[/] :method#cancel → [gray link]main.bake:10:3[/]
+    [gray strike]M±B+0000 +++ :type#customer, :method#cancel → [/][gray strike link]main.bake:9:3[/]
 
 $ bake inspect ':method#approve' marked --why-not
 [red bold]why not[/] → [yellow bold]method Order.Approve[/]

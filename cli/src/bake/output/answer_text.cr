@@ -146,8 +146,10 @@ module Bake::Output
       arrow = GAP + @paint.arrow + GAP
       reason = rule.reason.try { |text| arrow + (@paint.enabled? ? text : %("#{text}")) }
 
+      selectors = @paint.enabled? || entry.paths.empty? ? rule.text : entry.paths.map { |index| rule.selectors[index].text }.join(LIST)
+
       @paint.struck(INDENT * 2, [
-        {"#{entry.order}#{GAP}#{symbol}#{GAP}#{rule.text}#{reason}#{arrow}", nil},
+        {"#{entry.order}#{GAP}#{symbol}#{GAP}#{selectors}#{reason}#{arrow}", nil},
         {rule.position.to_s, rule.position},
       ] of {String, Position?})
     end

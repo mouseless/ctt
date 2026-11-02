@@ -37,6 +37,17 @@
       - name: marked
         history:
         - standing: true
+          change: removed
+          value: null
+          paths: [0]
+          rule:
+            file: main.bake
+            line: 10
+            column: 3
+            order: M±B+0010
+            selectors: [":method#cancel"]
+            reason: null
+        - standing: false
           change: added
           value: null
           paths: [1]

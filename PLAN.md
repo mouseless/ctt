@@ -65,7 +65,7 @@ Every eval run adds its agent's spec gaps to the list below.
 ## Next
 
 - [ ] Every rule is expected to hit (decided 2026-10-30), so a misspelled
-  `#name` stops being silent, the probe gap 4 runs hit:
+  `#name` stops being silent, the probe gap 5 runs hit:
   1. a rule, the selector list with its `{ ... }`, must hit at least one
      member, else a build error in both modes, at the rule: `':type#x' hits no
      member`, with `hint: bake inspect rules/base.bake:8:3 --why-not`
@@ -84,9 +84,12 @@ Every eval run adds its agent's spec gaps to the list below.
      selector meant to miss goes in a rule of its own
   6. fixtures that miss on purpose (`003-edit-annotation`'s `Product` rule)
      take `!optional`
-- [ ] Probe gap left from the `evals/grammar-probe` runs: a query page can't be
-  expressed without `plural()`, and which members get a page is unsaid (2 runs;
-  settles with functions and pages, work orders 3 and 4)
+- [ ] Probe gaps left from the `evals/grammar-probe` runs:
+  1. a query page can't be expressed without `plural()`, and which members get
+     a page is unsaid (2 runs; settles with functions and pages, work orders 3
+     and 4)
+  2. `[rank]` is truthiness, so `rank: 0` fails it; there's no filter for "the
+     property is set" (2 runs)
 - [ ] Enum types for annotation properties and component props (`variant:
   primary | danger | text;`): a bare keyword from the list is then a value,
   checked against it, so a typo still fails.
