@@ -25,6 +25,15 @@ define annotation {
   service { target: type; }
   external { target: method-group; }
   scoped { target: type; }
+  transient { target: type; }
+  singleton { target: type; }
+  label { target: property; }
+  primitive { target: type; }
+  status { target: property; }
+  severity {
+    target: enum-value;
+    level: string;
+  }
   entity { target: type; }
   bindable { target: type; }
   initializer { target: method-group; }

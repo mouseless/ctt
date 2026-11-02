@@ -163,16 +163,17 @@
                       "propertyType": "string",
                       "isPublic": true,
                       "isAutoProperty": true
+                    },
+                    {
+                      "name": "Status",
+                      "propertyType": "Baked.Playground.Orm.EntityStatus?",
+                      "isPublic": true,
+                      "isAutoProperty": true
                     }
                   ],
                   "methodGroups": [
                     {
                       "name": "With",
-                      "annotations": [
-                        {
-                          "name": "Initializer"
-                        }
-                      ],
                       "methods": [
                         {
                           "name": "With",
@@ -302,6 +303,45 @@
                         }
                       ]
                     }
+                  ]
+                },
+                {
+                  "name": "EntityStatus",
+                  "isPublic": true,
+                  "isValueType": true,
+                  "isEnum": true,
+                  "isSealed": true,
+                  "enumValues": [
+                    {
+                      "name": "Default",
+                      "value": 0
+                    },
+                    {
+                      "name": "Info",
+                      "value": 100
+                    },
+                    {
+                      "name": "Success",
+                      "value": 200
+                    },
+                    {
+                      "name": "Warning",
+                      "value": 400
+                    },
+                    {
+                      "name": "Error",
+                      "value": 500
+                    }
+                  ]
+                },
+                {
+                  "name": "EntityStatus?",
+                  "isPublic": true,
+                  "isValueType": true,
+                  "isGenericType": true,
+                  "genericTypeDefinition": "System.Nullable<T>",
+                  "genericTypeArguments": [
+                    "Baked.Playground.Orm.EntityStatus"
                   ]
                 }
               ]

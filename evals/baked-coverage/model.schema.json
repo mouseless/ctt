@@ -170,6 +170,31 @@
           "items": {
             "$ref": "#/$defs/MethodGroup"
           }
+        },
+        "enumValues": {
+          "$comment": "not in baked's TypeModel, which reads them by reflection (Enum.GetValues); an enum's values, in declaration order",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EnumValue"
+          }
+        }
+      }
+    },
+    "EnumValue": {
+      "$comment": "Not a class in baked: one value of an enum, a kind so rules can place annotations on it",
+      "type": "object",
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "annotations": {
+          "$ref": "bake:annotations"
+        },
+        "value": {
+          "type": "number"
         }
       }
     },

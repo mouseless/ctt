@@ -83,6 +83,70 @@ annotations {
   // }
 }
 
+/* CodingStyle.InitializableViaMethodName; the initializer names option is
+   the selector list. TargetUsingInitializerConvention writes C#, so it stays
+   in baked. */
+annotations {
+  :method-group#with !infra { add: initializer; }
+
+  // waits for: field names (G1), :not(), :has(), >
+  // :type.service[is-class]:not([is-abstract]):has(> :method-group#with) !infra {
+  //   add: transient;
+  // }
+
+  // waits for: the REST API sheet; AddInitializerParametersToQueryConvention
+  // moves the initializer's parameters to the query string of every action
+  // of a transient, non-locatable type
+
+  // waits for: functions (G7), removing an item from a list
+  // /* RemoveInitializerNameFromRouteConvention */
+  // api-action:type.transient :method-group.initializer !global absolutemax {
+  //   route-parts: remove-item($member@api-action.route-parts, $member.name);
+  // }
+}
+
+/* CodingStyle.RemainingServicesAreSingleton */
+annotations {
+  // waits for: field names (G1), :not(), :has(), >
+  // :type.service[is-class]:not([is-abstract], .transient, .scoped, :has(> :property[is-public])) !max {
+  //   add: singleton;
+  // }
+}
+
+/* CodingStyle.NameBasedLabel; the property names option is the :is() list. */
+annotations {
+  // waits for: field names (G1), :is()
+  // :property[is-public]:is([property-type#string], [property-type.primitive]):is(#display, #label, #name, #title) !infra +10 {
+  //   add: label;
+  // }
+}
+
+/* CodingStyle.StatusEnumViaSuffix: Severities as a severity on each enum
+   value; the UI gathers them into its severities JSON. The domain index is a
+   speed-up bake doesn't need. */
+annotations {
+  // waits for: field names (G1), numeric comparisons (G8)
+  // :type[is-enum][name$=status] :enum-value[value>=100][value<200] { add: severity { level: "info"; } }
+  // :type[is-enum][name$=status] :enum-value[value>=200][value<300] { add: severity { level: "success"; } }
+  // :type[is-enum][name$=status] :enum-value[value>=400][value<500] { add: severity { level: "warn"; } }
+  // :type[is-enum][name$=status] :enum-value[value>=500][value<600] { add: severity { level: "danger"; } }
+
+  // waits for: field names (G1), :is(), a referenced member's fields (G9);
+  // skipping a nullable is two hops (G5) through an array reference (G2)
+  // :property:is(
+  //   [property-type[is-enum][name$=status]],
+  //   [property-type[generic-type-definition#nullable\<t\>][generic-type-arguments[is-enum][name$=status]]]
+  // ) {
+  //   add: status;
+  // }
+}
+
+/* CodingStyle.RecordsAreDtos */
+annotations {
+  // waits for: :has(), >
+  // :type:has(> :method-group[name="<Clone>$"]) !infra { add: bindable; }
+}
+
 /* CodingStyle.QueryViaPluralName. The options are the names in the
    selectors: By, searchText, take, skip, sort. The domain index is a
    speed-up bake doesn't need. */
@@ -133,13 +197,14 @@ annotations {
   }
 }
 
+/* CodingStyle.FlagsEnum: an NHibernate type and a JSON converter, runtime
+   only; nothing for a sheet. */
+
 // not written yet: AddRemoveChildAsSubResource, CommandViaMethodName,
-// ExtensionViaLocatableInitializer, FlagsEnum, InitializableViaMethodName,
-// LocateViaId, NameBasedLabel, NamespaceAsRoute, ObjectAsJson,
-// PrimitiveViaParsable, RecordsAreDtos, RemainingServicesAreSingleton,
-// ResourceViaIdInitializer, StatusEnumViaSuffix, SuffixBasedClient,
-// TypeBasedId, UniqueViaSingleBy, UriReturnIsRedirect, UseBuiltInTypes,
-// UseNullableTypes (CodingStyle); Business; Orm.AutoMap;
+// ExtensionViaLocatableInitializer, LocateViaId, NamespaceAsRoute,
+// ObjectAsJson, PrimitiveViaParsable, ResourceViaIdInitializer,
+// SuffixBasedClient, TypeBasedId, UniqueViaSingleBy, UriReturnIsRedirect,
+// UseBuiltInTypes, UseNullableTypes (CodingStyle); Business; Orm.AutoMap;
 // Authorization.ClaimBased; Domain.Configuration, Domain.Conventions;
 // Caching.InMemory, Caching.ScopedMemory; Database and its providers;
 // Lifetime.Application, .Instance, .Scope; RateLimiter.Concurrency

@@ -96,11 +96,14 @@ expected:
             - name: Name
               annotations:
               - { name: Group }
+            - name: Status
+              annotations:
+              - { name: Group }
             methodGroups:
             - name: With
               annotations:
-              - { name: Initializer }
               - { name: Group }
+              - { name: Initializer }
               methods:
               - name: With
                 annotations: []
@@ -162,3 +165,20 @@ expected:
               methods:
               - name: "<Clone>$"
                 annotations: []
+          - name: EntityStatus
+            annotations:
+            - { name: Group }
+            enumValues:
+            - name: Default
+              annotations: []
+            - name: Info
+              annotations: []
+            - name: Success
+              annotations: []
+            - name: Warning
+              annotations: []
+            - name: Error
+              annotations: []
+          - name: "EntityStatus?"
+            annotations:
+            - { name: Group }
