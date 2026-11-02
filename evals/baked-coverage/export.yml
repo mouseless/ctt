@@ -4,6 +4,7 @@ expected:
     - name: object
       annotations:
       - { name: Group }
+      - { name: Bindable }
     - name: string
       annotations:
       - { name: Group }
@@ -99,6 +100,10 @@ expected:
             - name: Status
               annotations:
               - { name: Group }
+            - name: Description
+              annotations:
+              - { name: Group }
+              - { name: UiDescription }
             methodGroups:
             - name: With
               annotations:
@@ -111,6 +116,23 @@ expected:
                 - name: name
                   annotations:
                   - { name: Group }
+            - name: Update
+              annotations:
+              - { name: Group }
+              methods:
+              - name: Update
+                annotations: []
+                parameters:
+                - name: name
+                  annotations:
+                  - { name: Group }
+                - name: surname
+                  annotations:
+                  - { name: Group }
+                - name: description
+                  annotations:
+                  - { name: Group }
+                  - { name: UiDescription }
             - name: Delete
               annotations:
               - { name: Group }
@@ -182,3 +204,9 @@ expected:
           - name: "EntityStatus?"
             annotations:
             - { name: Group }
+      - name: Business
+        annotations: []
+        types:
+        - name: Id
+          annotations:
+          - { name: Group }

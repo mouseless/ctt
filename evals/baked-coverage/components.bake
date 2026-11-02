@@ -1,0 +1,212 @@
+/* The components the UI sheet uses, as the Vue dump would write them; read
+   from baked's schema records (Baked/Ui). A prop any rule may bind to data
+   is still its plain type here. Grows with each UI feature written. */
+
+// waits for: define component
+// define component {
+//   data-table {
+//     columns: slots(column);
+//     data-key: string?;
+//     items-prop: string?;
+//     paginator: boolean?;
+//     rows: number?;
+//     rows-when-loading: number?;
+//     scroll-height: string?;
+//     data-length-context-key: string?;
+//     virtual-scroller-options: object?;
+//     export-options: object?;
+//     footer-template: slot(footer)?;
+//     actions: slot(column)?;
+//
+//     column {
+//       key: string;
+//       title: string?;
+//       align-right: boolean?;
+//       min-width: boolean?;
+//       exportable: boolean?;
+//       frozen: boolean?;
+//       hidden: boolean?;
+//       slot;
+//     }
+//
+//     footer {
+//       label: string;
+//       columns: slots(column);
+//     }
+//   }
+//
+//   data-panel {
+//     title: string;
+//     collapsed: boolean?;
+//     localize-title: boolean?;
+//     toggleable: boolean?;
+//     inputs: slots(input);
+//     slot;
+//   }
+//
+//   input {
+//     name: string;
+//     required: boolean?;
+//     default-self-managed: boolean?;
+//     default: string?;
+//     numeric: boolean?;
+//     query-bound: boolean?;
+//     slot;
+//   }
+//
+//   simple-form {
+//     title: string?;
+//     message: slot?;
+//     inputs: slots(input);
+//     submit: slot(button);
+//     horizontal: boolean?;
+//     show-validation-summary: boolean?;
+//   }
+//
+//   select {
+//     auto-select-first: boolean?;
+//     filter: boolean?;
+//     label: object?;
+//     localize-option-labels: boolean?;
+//     option-label: string?;
+//     option-value: string?;
+//     show-clear: boolean?;
+//     stateful: boolean?;
+//     target-prop: string?;
+//   }
+//
+//   select-button {
+//     allow-empty: boolean?;
+//     auto-select-first: boolean?;
+//     label: object?;
+//     localize-option-labels: boolean?;
+//     option-label: string?;
+//     option-value: string?;
+//     stateful: boolean?;
+//     target-prop: string?;
+//   }
+//
+//   nav-link {
+//     path: string;
+//     icon: string?;
+//     query: object?;
+//     params: object?;
+//     label-prop: string?;
+//     max-length: number?;
+//     summary: slot?;
+//   }
+//
+//   simple-page {
+//     path: string;
+//     layout: string?;
+//     title: slot;
+//     contents: slots(content);
+//   }
+//
+//   tabbed-page {
+//     path: string;
+//     layout: string?;
+//     title: slot;
+//     inputs: slots(input);
+//     tabs: slots(tab);
+//   }
+//
+//   tab {
+//     id: string;
+//     title: string?;
+//     full-screen: boolean?;
+//     icon: slot?;
+//     contents: slots(content);
+//   }
+//
+//   content {
+//     key: string;
+//     narrow: boolean?;
+//     side: boolean?;
+//     slot;
+//   }
+//
+//   fieldset {
+//     title-prop: string;
+//     fields: slots(field);
+//
+//     field {
+//       key: string;
+//       label: string;
+//       wide: boolean?;
+//       slot;
+//     }
+//   }
+//
+//   multi-select {
+//     label: object?;
+//     localize-option-labels: boolean?;
+//     max-selected-labels: number?;
+//     option-label: string?;
+//     option-value: string?;
+//     show-clear: boolean?;
+//     show-toggle-all: boolean?;
+//     stateful: boolean?;
+//     target-prop: string?;
+//   }
+//
+//   multi-select-button {
+//     allow-empty: boolean?;
+//     label: object?;
+//     localize-option-labels: boolean?;
+//     option-label: string?;
+//     option-value: string?;
+//     stateful: boolean?;
+//     target-prop: string?;
+//   }
+//
+//   button {
+//     icon: string?;
+//     label: string?;
+//     variant: string?;
+//     severity: string?;
+//     rounded: boolean?;
+//     size: string?;
+//     @action?;
+//     dialog-options: slot(dialog)?;
+//
+//     dialog {
+//       mode: string?;
+//       header: string;
+//       dismissable-mask: boolean?;
+//       slot?;
+//       form: slot?;
+//       submit: slot(button)?;
+//       cancel: slot(button)?;
+//     }
+//   }
+//
+//   text {
+//     max-length: number?;
+//     prop: string?;
+//   }
+//
+//   textarea { }
+//
+//   data-container {
+//     inputs: slots(input);
+//     slot;
+//     actions: slots?;
+//   }
+//
+//   paginator { }
+//
+//   page-title {
+//     title-prop: string?;
+//     localize-title: boolean?;
+//     icon: slot?;
+//     info-fields: slots(field)?;
+//     description: string?;
+//     actions: slots;
+//     early-wrap-actions-at: number?;
+//   }
+//
+//   number { }
+//   money { }
+//   rate { }
+// }

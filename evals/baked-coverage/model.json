@@ -169,6 +169,13 @@
                       "propertyType": "Baked.Playground.Orm.EntityStatus?",
                       "isPublic": true,
                       "isAutoProperty": true
+                    },
+                    {
+                      "name": "Description",
+                      "propertyType": "string",
+                      "isPublic": true,
+                      "isAutoProperty": true,
+                      "isNullable": true
                     }
                   ],
                   "methodGroups": [
@@ -185,6 +192,41 @@
                             {
                               "name": "name",
                               "parameterType": "string"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Update",
+                      "methods": [
+                        {
+                          "name": "Update",
+                          "isDefault": true,
+                          "isPublic": true,
+                          "returnType": "void",
+                          "declaringType": "Baked.Playground.Orm.Parent",
+                          "parameters": [
+                            {
+                              "name": "name",
+                              "parameterType": "string",
+                              "isOptional": true,
+                              "isNullable": true,
+                              "defaultValue": null
+                            },
+                            {
+                              "name": "surname",
+                              "parameterType": "string",
+                              "isOptional": true,
+                              "isNullable": true,
+                              "defaultValue": null
+                            },
+                            {
+                              "name": "description",
+                              "parameterType": "string",
+                              "isOptional": true,
+                              "isNullable": true,
+                              "defaultValue": null
                             }
                           ]
                         }
@@ -344,6 +386,22 @@
                     "Baked.Playground.Orm.EntityStatus"
                   ]
                 }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Business",
+          "types": [
+            {
+              "name": "Id",
+              "isPublic": true,
+              "isValueType": true,
+              "isSealed": true,
+              "interfaces": [
+                "System.IParsable<Baked.Business.Id>",
+                "System.IParsable<TSelf>",
+                "System.IEquatable<Baked.Business.Id>"
               ]
             }
           ]

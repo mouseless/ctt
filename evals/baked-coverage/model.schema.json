@@ -245,6 +245,11 @@
           "type": "string",
           "x-ref": "Type"
         },
+        "isNullable": {
+          "$comment": "not in baked's model, which reads it by reflection: a Nullable<T>, or a reference type the source marks nullable (NullabilityInfoContext)",
+          "type": "boolean",
+          "default": false
+        },
         "isPublic": {
           "type": "boolean",
           "default": false
@@ -382,6 +387,11 @@
         "parameterType": {
           "type": "string",
           "x-ref": "Type"
+        },
+        "isNullable": {
+          "$comment": "not in baked's model, which reads it by reflection: a Nullable<T>, or a reference type the source marks nullable (NullabilityInfoContext)",
+          "type": "boolean",
+          "default": false
         },
         "isOptional": {
           "type": "boolean",

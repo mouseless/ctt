@@ -14,40 +14,33 @@ Prototyping; no PRs yet.
 
 Every eval run adds its agent's spec gaps to the list below.
 
-**Pick up here:** work order step 1, the remaining features of the coverage
-check in [evals/baked-coverage/](evals/baked-coverage/README.md).
+**Pick up here:** work order step 1, the coverage check in
+[evals/baked-coverage/](evals/baked-coverage/README.md): domain metadata, the
+REST API and the Ux features are written. Next, Theme.Default, Theme, Ui and
+Caching; then the playground's overrides (`Baked.Playground.Application`:
+`Override/*`, `Theme/Custom`) as the app's own sheet, checked against its
+generated pages, locales and KDLs.
 
 ## Work order
 
 - [ ] 1. Coverage check against baked (`../baked`, v1.10.1): every convention
   as sheets, per [evals/baked-coverage/](evals/baked-coverage/README.md)
-- [ ] 2. Coverage gaps: settle what step 1 finds, so more of its sheets go
-  live. Built-in functions must be enough here; plugin functions come after
-  the heavy probe.
-  1. the field-name bug: field and reference filters look a field up by the
-     sheet's spelling, so `[is-public]` never finds `isPublic`, against the
-     naming rule in [docs/language/](docs/language/README.md); the corpus has
-     only one-word fields
-  2. the gaps and questions in the check's
+- [ ] 2. Spec for annotations and relations: settle in
+  [docs/language/](docs/language/README.md) what step 1 finds for them, so
+  every domain and REST rule can be written to run. Built-in functions must be
+  enough; plugin functions come after the heavy probe.
+  1. the gaps and questions in the check's
      [README](evals/baked-coverage/README.md#gaps)
-  3. enum types for annotation properties and component props (`variant:
-     primary | danger | text;`): a bare keyword from the list is then a value,
-     checked against it, so a typo still fails
-  4. the open spec questions:
+  2. enum types for annotation properties (`variant: primary | danger |
+     text;`): a bare keyword from the list is then a value, checked against
+     it, so a typo still fails
+  3. the open spec questions:
      - Casing of what bake writes into the model: annotation names are
        PascalCase, their property keys kebab-case, the dump's fields camelCase.
        camelCase reads best in JSON; maybe a `config` setting (2026-11-02).
-     - `group-by` in slots is left out until a real case appears.
      - Naming in navigation: kebab-case like everything else, so a future `-`
        operator would need spaces around it, and lookup would match
        case-insensitively without dashes (`url` finds `URL`). To confirm.
-     - Scoped slot props: Vue slots hand data to their content (`#body="{ data
-       }"`). Could slot props replace the `$fetch.parent("row.")` and
-       `$fetch.parent("data.")` strings, and how would a sheet name them?
-     - Composites: with list slots (the action column's items slot is `slots;`),
-       several components share a slot directly, as the data-table actions
-       column does with its buttons. Is a composite still needed anywhere, or
-       was it only a workaround for single slots?
 - [ ] 3. Improvements:
   1. `inspect` answers one question: what hit (decided 2026-11-02). `--why`
      and `--why-not` blur it today: `--why` on an annotation a member lacks
@@ -65,22 +58,63 @@ check in [evals/baked-coverage/](evals/baked-coverage/README.md).
   2. probe gaps left from the `evals/grammar-probe` runs:
      1. a query page can't be expressed without `plural()`, and which members
         get a page is unsaid (2 runs; settles with the built-in functions of
-        step 2 and the pages of step 5)
+        step 2 and the pages of step 6)
      2. `[rank]` is truthiness, so `rank: 0` fails it; there's no filter for
         "the property is set" (2 runs)
-- [ ] 4. `relations`: annotations with `of`, both ends written. A role may
-  stand alone where baked's attribute does (`locatable` before a query is
-  found), and its opposite may not (`query`) (decided 2026-11-02)
-- [ ] 5. `slots`, `components`, the `pages` and `locale` exports, JSON values,
-  `array` and `object` prop types
-- [ ] 6. The heavy probe
-- [ ] 7. Generalize slots and components into one tree mechanism, after
+- [ ] 4. Build relations and what step 2 settled, and test every annotation
+  with real runs:
+  1. first the field-name bug: field and reference filters look a field up by
+     the sheet's spelling, so `[is-public]` never finds `isPublic`, against
+     the naming rule; the corpus has only one-word fields
+  2. `relations`: annotations with `of`, both ends written. A role may stand
+     alone where baked's attribute does (`locatable` before a query is found),
+     and its opposite may not (`query`) (decided 2026-11-02)
+  3. every rule of the check's domain and REST sheets live, its `export.yml`
+     holding baked's result for the model slice, and bake's output carrying
+     every value of the playground's KDL exports
+- [ ] 5. Spec for slots and components: settle what step 1 finds for the UI,
+  as step 2 does for annotations. baked is heading the same way (its PBIs
+  "Simplify Component Schemas" and "Provide PT", 2026-11-02): no schema and
+  component distinction, inline data as the literal itself, slots as real Vue
+  slots with single components among them, drilled automatically, required
+  ones with or without a default, and pass-through (PT) from a component to
+  the parts under it (`TabbedPage` to `Tab`). Take that as given:
+  1. enum types for component props
+  2. the open spec questions:
+     - `group-by` in slots is left out until a real case appears: the
+       coverage check found one, a tabbed page's tabs (U6 in its README).
+     - Scoped slot props: Vue slots hand data to their content (`#body="{ data
+       }"`). Could slot props replace the `$fetch.parent("row.")` and
+       `$fetch.parent("data.")` strings, and how would a sheet name them?
+     - Composites: with list slots (the action column's items slot is
+       `slots;`), several components share a slot directly, as the
+       data-table actions column does with its buttons. Is a composite still
+       needed anywhere, or was it only a workaround for single slots?
+     - Typed slots aren't a Vue thing, nor any UI framework's: a component's
+       own sub-parts are configured through it, what PrimeVue calls
+       pass-through (PT). baked agrees: a data table's columns, a form's
+       inputs, a page's tabs and contents are records inside their owner's
+       schema, holding a real component only in their content. So is a typed
+       slot (`data-table::columns`, `dialog::open`) really a part, a PT-like
+       nested definition configured through its owner, with only untyped
+       slots being slots? (2026-11-02; baked's PT PBI says yes)
+     - A required slot with a default component, next to the
+       missing-component placeholder.
+     - The coverage check drills a column's, field's and input's content to
+       its member's type with a `slots` rule, for baked's property-then-type
+       component lookup; should that drill be automatic, as baked's will be?
+- [ ] 6. Build `slots`, `components`, the `pages` and `locale` exports, JSON
+  values, `array` and `object` prop types, and test the UI sheet with real
+  runs, as step 4 does: the exports write the playground's `*.page.json` and
+  `locale.*.json` (baked's `ui/playground/.baked/`), in baked's new shape
+- [ ] 7. The heavy probe
+- [ ] 8. Generalize slots and components into one tree mechanism, after
   relations, slots and components are built (decided 2026-10-30): typed
   nodes with props and slots, rules placing them at paths, one JSON export per
   root. UI becomes the first vocabulary (`page`, `layout`, the data and action
   families move into UI definitions; no hard-coded roots or `.page.json`); an
   API vocabulary (controllers, actions, parameters) and a database one would
-  follow without new mechanisms. Keep step 5 neutral where it's cheap (roots
+  follow without new mechanisms. Keep step 6 neutral where it's cheap (roots
   and exports declared, not built in). Open:
   1. naming: nodes are components in the UI, but controller, action and
      parameter in the API, where those words are also annotations today
@@ -186,6 +220,9 @@ is the heavy probe, step 2 of the strategy.
 
 ## Later
 
+- [ ] When baked adopts bake, simplify what the coverage check mimics on
+  purpose ([evals/baked-coverage/](evals/baked-coverage/README.md#scope)):
+  state conventions overwrite, such as an action's name, and side effects
 - [ ] Crystal style rules in [.agents/generic.md](.agents/generic.md) as decided
 - [ ] CI on windows, with the first release
 - [ ] With the first release, a public docs URL at the end of `bake --help`,

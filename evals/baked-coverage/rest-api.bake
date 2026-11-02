@@ -1,4 +1,69 @@
-/* baked's REST API conventions; what's .NET-specific stays in baked. */
+/* baked's REST API conventions; what's .NET-specific stays in baked. The
+   CodingStyle features' API conventions are with their features, in
+   domain-metadata.bake. An action's return type, and whether it is async or
+   void, are the model's; parameters that are method parameters carry their
+   API facts as api-parameter. */
 
-// not written yet: Binding.Rest, RestApi, RestApi.Conventions, and the
-// action and parameter conventions inside CodingStyle features
+/* Binding.Rest. InitApiModelConvention's target parameter, the Consumes,
+   Produces, MappedMethod and revalidation attributes, the documentation as
+   Swagger descriptions, tag descriptions and examples are C# and Swagger,
+   so they stay in baked. */
+annotations {
+  // waits for: field names (G1), :not(), :has(), >
+  // /* a service class with a public instance method is a controller, in a
+  //    group of its own name (the KDL's file) */
+  // :type.service[is-class]:not([is-abstract], [is-generic-type]):has(> :method-group > :method[is-default][is-public]:not([is-static], [is-special-name])) !infra +10 {
+  //   add: api-controller { group-name: $type.name; }
+  // }
+
+  // waits for: field names (G1), :not(), :has(), >, $ expressions,
+  // expressions in JSON values (G6)
+  // /* a public instance method whose parameters all bind is an action,
+  //    routed below its type */
+  // :method-group:not(.external, .initializer):has(> :method[is-default][is-public]:not([is-static], [is-special-name], :has(> :parameter:not([parameter-type.bindable])))) !max {
+  //   add: api-action {
+  //     name: $member.name;
+  //     route-parts: [$type.name, $member.name];
+  //   }
+  // }
+
+  // waits for: field names (G1)
+  // :method :parameter[parameter-type.bindable] !max { add: api-parameter; }
+
+  /* AutoHttpMethodConvention */
+  api-action:annotation(api-action[name^=get]) !infra { method: "GET"; }
+  api-action:annotation(api-action[name^=update]),
+  api-action:annotation(api-action[name^=change]),
+  api-action:annotation(api-action[name^=set]) !infra { method: "PATCH"; }
+  api-action:annotation(api-action[name^=delete]),
+  api-action:annotation(api-action[name^=remove]),
+  api-action:annotation(api-action[name^=clear]) !infra { method: "DELETE"; }
+
+  // waits for: :is(); written later, it wins over PATCH at the same order
+  // api-action:annotation(api-action:is([name=update], [name=change], [name=set])) !infra {
+  //   method: "PUT";
+  // }
+
+  // waits for: :not()
+  // /* GetAndDeleteAcceptsOnlyQueryConvention */
+  // api-parameter:method-group:annotation(api-action[method="GET"]) :parameter:not(:annotation(api-parameter[from="route"])),
+  // api-parameter:method-group:annotation(api-action[method="DELETE"]) :parameter:not(:annotation(api-parameter[from="route"])) !infra {
+  //   from: "query";
+  // }
+
+  // waits for: functions (G7)
+  // /* RemoveFromRouteConvention, three times */
+  // api-action:method-group !infra {
+  //   route-parts: remove-words($member@api-action.route-parts, "Get", "Update", "Change", "Set", "Delete", "Remove", "Clear");
+  //   name: remove-words($member@api-action.name, "Get", "Update", "Change", "Set", "Delete", "Remove", "Clear");
+  // }
+}
+
+/* RestApi: ConfigureActionConvention<T> is how an app edits one action; in
+   bake that is a rule of the app's (api-action:type#parents
+   :method-group#by { ... }). The API model, contract resolver and JSON
+   converters are runtime. */
+
+/* RestApi.Conventions.UseDocumentationAsDescriptionConvention: XML
+   documentation as Swagger text, tag descriptions and examples; the
+   documentation is the model's, the rest Swagger, so it stays in baked. */

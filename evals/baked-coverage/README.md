@@ -30,10 +30,20 @@ It is a case, run by `make test` as `baked-coverage`:
   registration, NHibernate, Swagger, parts of API generation) stay in baked.
 - Relations and slots aren't in baked; sheets use them where they make a
   convention smaller.
+- Sheets mimic baked as it is, quirks included: an HTTP method chosen by the
+  action's name, which commands overwrite with their class name, or a footer
+  clearing `UiData.Label` for every use. Simplifying comes when baked adopts
+  bake (2026-11-02).
 - The KDL exports in the playground's `.baked/` folder are the acceptance check
   for the REST and data-access attributes: baked will write them from bake's
   JSON output with its own export configuration, so every value a KDL shows
   must be computable from bake's annotations and the model.
+- The UI's acceptance check is baked's generated UI in
+  `ui/playground/.baked/`: its `*.page.json` and `locale.*.json` are to come
+  straight out of bake's `pages` and `locale` exports, so every value in them
+  must come from a rule. Content, not shape: baked's PBIs reshape the pages
+  (no schema and component distinction, real slots, literal inline data). The
+  layouts and `app.json` are checked the same way.
 
 ## Baked's conventions
 
@@ -75,6 +85,9 @@ The input is the .NET dump, assumed to exist: baked's domain model as
 - An enum's values are members of an `EnumValue` kind, with their `value`:
   baked's `TypeModel` doesn't hold them, its conventions read them by
   reflection.
+- Parameters and properties carry `isNullable`: a `Nullable<T>`, or a
+  reference type the source marks nullable. Baked reads it by reflection
+  (`NullabilityInfoContext`).
 - A type outside the domain has no `constructors`, `properties` or
   `methodGroups`, not empty ones: `[method-groups]` is baked's
   `TryGetMembers`.
@@ -99,38 +112,84 @@ The input is the .NET dump, assumed to exist: baked's domain model as
 - **Data shaped for a reader** stays on the members it describes, for the
   reader to gather: StatusEnumViaSuffix's `Severities` dictionary is a
   `severity` on each enum value, which the UI turns into its severities JSON.
+- **Component resolution.** baked tries a property's component, then its
+  type's. In a sheet, a `slots` rule drills a column's or input's content to
+  the property's type; type-level rules filter that position
+  (`column::content(:type.ui-route)`), property-level ones the owner
+  (`column:property.label::content`), sorting later so they win.
 - **Out of the model.** Which types enter it, build levels, binding flags and
   the default overload selector are the dump's options; the domain index is a
   speed-up bake doesn't need.
 
+## The KDL check
+
+Each value the playground's KDL exports show, and what in bake's output it
+comes from:
+
+| KDL                                  | From                                                                    |
+| ------------------------------------ | ----------------------------------------------------------------------- |
+| `@api-controller`                    | `api-controller`; the file is its `group-name`                          |
+| `locate-route`                       | a Locate action an app adds per type: not a member (G11)                |
+| `@api-action route`                  | `api-action`'s method and route parts, with each route parameter       |
+|                                      | at its position; the id of a locatable's action isn't a member (G11)    |
+| `@api-action required-claims`        | `require-user`'s claims on the method group, and baked's base claims    |
+| `@api-parameter required, in, name`  | `api-parameter` on the parameter                                        |
+| `@entity`, `@column`, `@foreign-key` | `entity`, `column`, `foreign-key`                                       |
+| `@unique`                            | `unique`                                                                |
+| `@id type, generator`                | `id-property`'s user type and generator, which an app sets per entity   |
+
+So bake's output covers the KDLs but for what G11 holds: an action's
+parameters and actions that aren't members.
+
 ## Gaps
 
 What the sheets need that the spec lacks; each waiting rule names its own.
+Ordered by how many waiting rules each holds back across the sheets, shown in
+brackets; a rule waiting on several counts under each, and the numbers stay as
+the sheets cite them.
 
-- **G1** (bug) `[is-public]` doesn't find `isPublic`: field filters look up
+- **G1** [30] (bug) `[is-public]` doesn't find `isPublic`: field filters look up
   the sheet's spelling, against the naming rule.
-- **G2** References in arrays (`interfaces`, `genericTypeArguments`): bake
+- **G7** [13] Functions beyond case conversions: `plural`, removing a word from
+  text and from each item of a list (`RemoveFromRouteConvention`), removing an
+  item from a list (`RemoveInitializerNameFromRouteConvention`), a namespace
+  relative to its assembly's base. Which are standard and which plugin.
+- **G12** [11] Lists in expressions: `.name` or `.parameters` on a list, as in
+  an initializer's single parameter's type, has no meaning yet.
+- **G10** [10] Counting: CommandViaMethodName needs a type with exactly one
+  potential action, and its group-name convention one with a single action.
+  `:has()` says at least one.
+- **G2** [8] References in arrays (`interfaces`, `genericTypeArguments`): bake
   ignores an `x-ref` on array items and resolves a single value only, and a
-  filter on an array field has no "any" meaning yet;
-  `[interfaces#i-enumerable]` needs both.
-- **G3** Assignability walks `baseType` transitively; bake has no transitive
-  field filter. Not hit yet; `IsAssignableTo` is common in baked.
-- **G4** Comparing a referenced member with the rule's own: an entity is a
-  type whose constructor takes `IEntityContext<itself>`. What `$member` means
-  inside `:has()` is unsaid.
-- **G5** Filters into plain data, two hops: `[base-definition]` is an object,
-  and `External` reads its `declaringType`'s annotation.
-- **G6** Expressions inside JSON values: `route-parts: [plural($type.name)];`.
-- **G7** Functions beyond case conversions: `plural`, removing a word from text
-  and from each item of a list (`RemoveFromRouteConvention`), removing an item
-  from a list (`RemoveInitializerNameFromRouteConvention`), a namespace relative
-  to its assembly's base. Which are standard and which plugin.
-- **G8** Numeric comparisons in filters: a status enum's value between 100
-  and 199 is an info.
-- **G9** A reference filter tests the referenced member's kind, id and
+  filter on an array field has no "any" meaning yet; `[interfaces#i-enumerable]`
+  needs both.
+- **G4** [5] Comparing members: an entity is a type whose constructor takes
+  `IEntityContext<itself>`; a resource's initializer takes one parameter named
+  and typed like its id property. What `$member` and `$type` mean inside
+  `:has()` is unsaid.
+- **G6** [4] Expressions inside JSON values: `route-parts:
+  [plural($type.name)];`.
+- **G9** [4] A reference filter tests the referenced member's kind, id and
   annotations, never its fields, and brackets don't nest:
   `[property-type[is-enum]]`, the most common check in baked (`IsEnum`,
   `Is<string>()`, `SkipNullable()`), can't be written.
+- **G11** [3] API values that aren't members: an action's parameters are a
+  dictionary, and LocateViaId edits entries that match no method parameter
+  (`target`, the id, `throwNotFound`, locator services), by computed keys
+  (`childId`). The API vocabulary of work order 8 is their likely home.
+- **G5** [2] Filters into plain data, two hops: `[base-definition]` is an
+  object, and `External` reads its `declaringType`'s annotation.
+- **G8** [2] Literal comparisons in filters: a status enum's value between 100
+  and 199 is an info (numbers), and a `ui-data` that isn't visible is
+  `[visible=false]`, which the grammar doesn't allow (booleans).
+- **G13** [2] Copying an annotation from another member: a locatable extension's
+  properties take its locatable's `IdProperty`, whatever its properties.
+- **G3** [1] Assignability walks `baseType` transitively; bake has no transitive
+  field filter. Not hit yet; `IsAssignableTo` is common in baked.
+- **G14** [1] Source attributes apart from placed ones: baked's
+  `CustomAttributes` holds only what the source declares, and some conventions
+  read only those; in bake both are one `annotations` list.
+
 ## Questions
 
 - **Q3** `#` names a type such as `List<T>` or `int?` only with escapes
@@ -143,3 +202,38 @@ What the sheets need that the spec lacks; each waiting rule names its own.
 - **Q6** A type's full id escapes the dots in its own name, so `inspect`
   prints `IEntityContext<Baked\.Playground\.Orm\.Parent>`; labels could print
   the path, unescaped, as references do (with the `inspect` work).
+
+## UI questions
+
+What the UI sheet needs from the spec of slots and components (work order 5).
+
+- **U1** An element-less edit of a prop not every component declares:
+  FormInputsAreIftaLabel sets `label` on whatever component renders an input.
+  Skipped where the prop is missing, as `add` skips components without a
+  fitting slot?
+- **U2** Positions in an order: columns and inputs sort by an orderable key,
+  such as `ui-data`'s `order`; a slot fills in the order `add` gives.
+- **U3** A component's values are never read: a data table's `data-key` is its
+  first frozen column's key. Written from the members instead.
+- **U4** Data built from an object's entries: a nav link's params, one parent
+  data per `ui-route` param.
+- **U5** A single slot's position filter, after a `slots` rule drilled it to
+  another member: the spec hints to move it to the owner, but
+  `column::content(:type.ui-route)` filters the drilled type, not the
+  column's property.
+- **U6** Grouping positions by a value: a tabbed page has a tab per group
+  name its GET actions carry (`Group`'s Tab), each holding those actions. The
+  real case `group-by` in slots was left out for.
+- **U7** Counting a member's children in a filter: an enum with up to three
+  values is a select button, more a select (written `:count()`, see G10).
+- **U8** Element name patterns: ListIsDataTable places its data table in any
+  `*-panel` or `*-container`; segments never match partially, so the sheet
+  lists them, `:is(data-panel, data-container)`.
+- **U9** Data kinds the spec doesn't name: page, model and response context
+  data, computed data (`use-localization`), and composite data, baked's `+=`
+  adding to what a prop already holds. Inline data needs none: baked will
+  inline it as the literal itself.
+- **U10** A named position: a form page's title gets a back button for the
+  page's own method, told from its other actions by its name, `back`.
+- **U11** Excluding by an ancestor: ActionsAsButtons' icons skip buttons
+  inside a form page; `:not()` filters members, not where a component sits.

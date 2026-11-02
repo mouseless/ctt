@@ -47,12 +47,66 @@ define annotation {
     role-option: string;
   }
   sorting { target: parameter; }
+  command { target: type; }
+  command-method { target: method-group; }
+  unique { target: property; }
+  resource { target: type; }
+  client { target: type; }
+  not-null { target: parameter; }
+  required { target: parameter; }
+  column { target: property; }
+  foreign-key { target: property; }
+  allow-anonymous { target: type, method-group; }
+  require-user {
+    target: type, method-group;
+    claims: array?;
+    override: boolean?;
+  }
+  id-property {
+    target: property;
+    route-name: string;
+    user-type: string?;
+    identifier-generator: string?;
+  }
+  api-controller {
+    target: type;
+    group-name: string?;
+  }
   api-action {
     target: method-group;
     name: string?;
     method: string?;
     route-parts: array?;
+    use-form: boolean?;
   }
+  api-parameter {
+    target: parameter;
+    from: string?;
+    name: string?;
+    route-position: number?;
+    required: boolean?;
+  }
+
+  /* Theme.Default's attributes */
+  ui-data {
+    target: property;
+    prop: string;
+    label: string?;
+    visible: boolean?;
+    order: number?;
+  }
+  ui-route {
+    target: type, method-group;
+    path: string;
+    params: object?;
+  }
+  ui-action {
+    target: method-group;
+    hide-in-lists: boolean?;
+    route-path-back: string?;
+  }
+  ui-description { target: property, parameter; }
+  flags { target: type; }
 
   /* becomes the role below with relations; it may stand alone, as baked's
      Locatable does before a query is found */
@@ -73,5 +127,16 @@ define annotation {
 //   query {
 //     target: type;
 //     opposite: locatable;
+//   }
+//   /* LocatableExtension.LocatableType, one way */
+//   locatable-extension { target: type; }
+//   /* ObjectWithList.ListPropertyName */
+//   list-property {
+//     target: type;
+//     opposite: list-of;
+//   }
+//   list-of {
+//     target: property;
+//     opposite: list-property;
 //   }
 // }

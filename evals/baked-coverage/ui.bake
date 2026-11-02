@@ -1,10 +1,416 @@
-/* baked's UI conventions. */
+/* baked's UI conventions. Attribute conventions sort in main, as baked's
+   Business base; component and schema ones in theme, as its Theme base. */
+config {
+  order {
+    slots: theme base;
+    components: theme base;
+  }
+}
 
-// not written yet: Ux.ActionsAreContents, ActionsAsButtons,
-// ActionsAsDataPanels, DataTableDefaults, DescriptionProperty,
-// EnumParameterIsSelect, FormInputsAreIftaLabel,
-// InitializerParametersAreInPageTitle, LabelsAreFrozen, ListIsDataTable,
-// NumericValuesAreFormatted, ObjectWithListIsDataTable,
-// PanelParametersAreStateful, PropertiesAsFieldset,
-// QueryActionAsDataContainer, RoutedTypesAsNavLinks; Theme, Theme.Default;
-// Ui
+/* baked's component resolution: a property's component first, else its
+   type's. A column's, field's or input's content shows the type, so a
+   type-level rule filters the position and a property-level one the owner,
+   sorting later so its add replaces the type's. */
+// waits for: slots, field names (G1), $ expressions
+// slots {
+//   column:property::content,
+//   field:property::content { add: $member.property-type; }
+//   input:parameter::content { add: $member.parameter-type; }
+// }
+
+/* Ux.PanelParametersAreStateful */
+// waits for: components
+// components {
+//   data-panel::inputs > input > select,
+//   data-panel::inputs > input > select-button {
+//     stateful: true;
+//   }
+// }
+
+/* Ux.FormInputsAreIftaLabel: a form's inputs label in place, unless a label
+   text is already set. */
+// waits for: components, $ expressions, text conversions, an element-less
+// edit of a prop not every component has (U1)
+// components {
+//   simple-form::inputs > input > *:parameter,
+//   form-page input > *:parameter {
+//     label.mode: "ifta";
+//     label.variant: null;
+//     label.text: l($member.name.title()) !default;
+//   }
+// }
+
+/* Ux.NumericValuesAreFormatted; a nullable keyword type is a name of its
+   own, int?, so skipping nullables is one more name. */
+// waits for: components, field names (G1), :is()
+// components {
+//   column:property:is([property-type#int], [property-type#int\?], [property-type#long], [property-type#long\?], [property-type#double], [property-type#double\?], [property-type#decimal], [property-type#decimal\?]) {
+//     align-right: true;
+//   }
+//   *::content(:is(#int, #int\?, #long, #long\?)) { add: number; }
+//   *::content(:is(#decimal, #decimal\?)) { add: money; }
+//   *::content(:is(#double, #double\?)) { add: rate; }
+// }
+
+/* Ux.LabelsAreFrozen: labels come first, frozen, and key the rows. */
+annotations {
+  ui-data:property.label !infra { order: -10; }
+}
+// waits for: components; data-key reads the first frozen column, a
+// component's value (U3), so it is written from the members instead,
+// waiting for lists in expressions (G12)
+// components {
+//   column:property.label {
+//     frozen: true;
+//     min-width: true;
+//   }
+//   data-table:method-group {
+//     data-key: $member.methods:is([is-default]).return-type.properties:is(.label).name.camel() !default;
+//   }
+// }
+
+/* Ux.ActionsAsDataPanels: an action among a page's contents is a data panel
+   titled by its name; a GET action's parameters are its inputs, labeled
+   floating on. */
+// waits for: components, slots, lists in expressions (G12), $ expressions
+// components {
+//   ::contents > content:method-group { add: data-panel; }
+//   data-panel:method-group::title { add: inline-data; }
+//   data-panel::inputs > input > *:parameter {
+//     label.mode: "float";
+//     label.variant: "on";
+//     label.text: l($member.name.title()) !default;
+//   }
+// }
+// slots {
+//   data-panel:method-group:annotation(api-action[method="GET"])::inputs {
+//     add: $member.methods:is([is-default]).parameters;
+//   }
+// }
+
+/* Ux.RoutedTypesAsNavLinks: a column showing a routed type, or a routed
+   type's label, links to it, with the route's params from the row. */
+// waits for: components, the drill above
+// components {
+//   column::content(:type.ui-route) { add: nav-link; }
+//   column:property.label[type.ui-route]::content !+10 { add: nav-link; }
+// }
+// waits for: building data from an object's entries (U4)
+// /* for each of ui-route's params, param: "row." + prop */
+// components {
+//   column:property[type.ui-route] nav-link {
+//     params: $fetch.parent-each($type@ui-route.params, "row.");
+//   }
+// }
+
+/* Ux.ActionsAreContents: a page's GET actions, initializers aside, are its
+   contents; on a tabbed page each goes in the tab its group names. */
+// waits for: slots, $ expressions, :not()
+// slots {
+//   simple-page:type::contents {
+//     add: $member.method-groups:is(:annotation(api-action[method="GET"]):not(.initializer));
+//   }
+// }
+// waits for: grouping positions (U6), lists in expressions (G12)
+// slots {
+//   tabbed-page:type::tabs {
+//     add: group-by($member.method-groups:is(:annotation(api-action[method="GET"]):not(.initializer)), $item@group.names.tab.kebab());
+//   }
+//   tabbed-page::tabs > tab::contents { add: $member.items; }
+// }
+
+/* Ux.InitializerParametersAreInPageTitle: a transient's tabbed page takes
+   its initializer's parameters, bound to the query, labeled floating on. */
+// waits for: slots, components, :not(), lists in expressions (G12)
+// slots {
+//   tabbed-page:type.transient:not(.locatable)::inputs {
+//     add: $member.method-groups:is(.initializer).methods:is([is-default]).parameters;
+//   }
+// }
+// components {
+//   tabbed-page::inputs > input { query-bound: true; }
+//   tabbed-page::inputs > input > *:parameter {
+//     label.mode: "float";
+//     label.variant: "on";
+//     label.text: l($member.name.title()) !default;
+//   }
+// }
+
+/* Ux.EnumParameterIsSelect; the option maxMemberCountForSelectButton, 3, is
+   the count in each rule. An input's content is its parameter's type (the drill
+   above), so these filter the enum. */
+// waits for: components, field names (G1), counting enum values (G10)
+// components {
+//   input::content(:type[is-enum]:count(:enum-value, max: 3)) { add: select-button; }
+//   input::content(:type[is-enum]:count(:enum-value, min: 4)) { add: select; }
+//   input::content(:type[is-enum].flags:count(:enum-value, max: 3)) !+1 { add: multi-select-button; }
+//   input::content(:type[is-enum].flags:count(:enum-value, min: 4)) !+1 { add: multi-select; }
+//
+//   input > :is(select, select-button, multi-select, multi-select-button):type[is-enum] {
+//     option-label: "label";
+//     option-value: "value";
+//   }
+//   input > :is(select, select-button, multi-select, multi-select-button):type[is-enum].flags {
+//     localize-option-labels: true;
+//   }
+// }
+// waits for: components, field names (G1), a referenced member's fields
+// (G9), lists in expressions (G12)
+// /* a required enum in the query or route defaults to its first value */
+// components {
+//   input:parameter.required[parameter-type[is-enum]]:is(:annotation(api-parameter[from="query"]), :annotation(api-parameter[from="route"])) !+20 {
+//     default: $member.parameter-type.enum-values.first().name.camel();
+//   }
+// }
+
+/* Ux.PropertiesAsFieldset: a type with data properties shows them first, as
+   a fieldset; a locatable's field shows its label. */
+// waits for: slots, components, ordering positions (U2), a false literal and
+// ui-data's visible defaulting to true (G8, Q4)
+// slots {
+//   simple-page:type:has(> :property.ui-data)::contents !-10 { add: $member; }
+//   fieldset:type::fields {
+//     add: $member.properties:is(.ui-data):not(:annotation(ui-data[visible=false]));
+//   }
+// }
+// components {
+//   simple-page::contents > content:type { add: fieldset; }
+// }
+// waits for: components, a label property of the property's type (G12)
+// components {
+//   field:property.ui-data[property-type.locatable]::content > * {
+//     data: $fetch.parent("data." + $path(field).member@ui-data.prop + "." + $path(field).member.property-type.properties:is(.label).first()@ui-data.prop) !default;
+//   }
+//   field:property.ui-data::content > * !theme max {
+//     data: $fetch.parent("data." + $path(field).member@ui-data.prop) !default;
+//   }
+// }
+
+/* Ux.ListIsDataTable: an action returning a list shows as a data table in a
+   panel or container, a column per data property of the item type, and an
+   actions column for the item type's UI actions shown in lists. */
+// waits for: components, slots, field names (G1), element name patterns
+// (U8), a referenced member's fields (G9), lists in expressions (G12),
+// ordering positions (U2)
+// components {
+//   :is(data-panel, data-container):method-group:has(> :method[is-default][return-type[interfaces#i-enumerable]]) {
+//     add: data-table;
+//   }
+// }
+// slots {
+//   data-table:method-group::columns !-10 {
+//     add: $member.methods:is([is-default]).return-type.generic-type-arguments.first().properties:is(.ui-data):not(:annotation(ui-data[visible=false]));
+//   }
+//   data-table:method-group::actions { add; }
+//   data-table:method-group::actions > column::content {
+//     add: $member.methods:is([is-default]).return-type.generic-type-arguments.first().method-groups:is(.ui-action):not(:annotation(ui-action[hide-in-lists]), .initializer, :annotation(api-action[method="GET"]));
+//   }
+// }
+// components {
+//   data-table:method-group !-10 {
+//     data-key: $member.methods:is([is-default]).return-type.generic-type-arguments.first().properties:is(.id-property)@id-property.route-name !default;
+//   }
+// }
+
+/* Ux.DataTableDefaults. The export options go once bake ships (they read
+   ComponentGenerator<DataTable>, see PLAN.md). */
+// waits for: components, $ expressions, comparing members (G4)
+// components {
+//   data-table:method-group {
+//     rows: 5;
+//     paginator: true;
+//   }
+//   data-table::columns > column:property.ui-data {
+//     title: l($member@ui-data.label);
+//     exportable: true;
+//   }
+//   /* on a locatable's own page, a column pointing back to it hides */
+//   page:type data-table column:property[property-type#($path(page).member.name)][property-type.locatable] {
+//     hidden: true;
+//   }
+//   data-table::columns > column:property.ui-data::content > * !theme max {
+//     data: $fetch.parent("row." + $path(column).member@ui-data.prop) !default;
+//   }
+//   data-table::footer-template column:property.ui-data::content > * !theme max {
+//     data: $fetch.parent("data." + $path(column).member@ui-data.prop) !default;
+//   }
+//   data-table::actions remote-action:method-group.ui-action !+10 {
+//     params: $fetch.parent("row");
+//   }
+//   data-table::actions > column {
+//     frozen: true;
+//     align-right: true;
+//     exportable: false;
+//   }
+//   data-table::actions button,
+//   data-table::columns ::open > button !+10 {
+//     variant: "text";
+//     rounded: true;
+//   }
+// }
+// waits for: components, a label property of the property's type (G12)
+// components {
+//   data-table::columns > column:property[property-type.locatable]::content > * {
+//     data: $fetch.parent("row." + $path(column).member@ui-data.prop + "." + $path(column).member.property-type.properties:is(.label).first()@ui-data.prop) !default;
+//   }
+// }
+// waits for: a component's values (U3): a button with an icon has no label;
+// a publish event named after its method takes its type's name first, under
+// a data table's actions; a data table reloads on its action column's events
+
+/* Ux.DescriptionProperty: description properties and parameters are wide,
+   and a description column opens it in a dialog. */
+annotations {
+  /* a parameter's name is camelCase: baked pascalizes it first */
+  :property[name$=description],
+  :method :parameter[name$=description],
+  :method :parameter[name="description"] !infra {
+    add: ui-description;
+  }
+}
+// waits for: components, $ expressions
+// components {
+//   fieldset::fields > field:property.ui-description { wide: true; }
+//   form-page input-group:parameter.ui-description { wide: true; }
+//   input:parameter.ui-description::content !+10 { add: textarea; }
+//   data-table::columns > column:property.ui-description::content !+10 { add: dialog; }
+//   dialog:property.ui-description::open > button {
+//     icon: "pi pi-eye";
+//     label: l($member.name.title());
+//   }
+//   dialog:property::content > * { data: $fetch.parent() !default; }
+// }
+
+/* Ux.ActionsAsButtons; the option maxParameterCountForConfirm, 3, is the
+   count below. UI actions are buttons; a routed one redirects, others open a
+   dialog when they take parameters or delete; deletes and short forms
+   confirm. */
+// waits for: components, :not(), :has(), >, counting (G10, U7)
+// components {
+//   *::actions(.ui-action) { add: button; }
+//   *::actions > button:method-group.ui-route {
+//     action: $exec.local("use-redirect", options: $fetch.inline($member@ui-route.path));
+//   }
+//   page form-page remote-action:method-group:annotation(ui-action[route-path-back]) {
+//     post-action: $exec.local("use-redirect", options: $fetch.inline($member@ui-action.route-path-back));
+//   }
+//   *::actions > button:method-group:not(.ui-route):is(:has(> :method[is-default] > :parameter), :annotation(api-action[method="DELETE"]))::dialog-options {
+//     add;
+//   }
+//   *::actions > button:method-group:is(:count(:parameter, max: 3), :annotation(api-action[method="DELETE"])) > dialog {
+//     mode: "Confirm";
+//   }
+//   button > dialog { add: text; }
+//   button > dialog > text { data: $fetch.computed("use-localization", l"Are you sure?"); }
+//   button:method-group:has(> :method[is-default] > :parameter) > dialog::form { add: simple-form; }
+//   ::submit > button { severity: "primary"; }
+//   ::submit > button:method-group:annotation(api-action[method="DELETE"]) { severity: "danger"; }
+//   form-page::submit > button { label: l"Save"; }
+//   button > dialog::cancel { add; }
+//   ::cancel > button {
+//     label: l"Cancel";
+//     variant: "text";
+//     ::action { remove; }
+//   }
+//   *::actions > button:method-group.ui-action:annotation(api-action[method="DELETE"]) { icon: "pi pi-trash"; }
+//   *::actions > button:method-group.ui-action:is(:annotation(api-action[method="PATCH"]), :annotation(api-action[method="PUT"])) { icon: "pi pi-pencil"; }
+//   *::actions > button:method-group.ui-action:annotation(api-action[method="POST"]):is([name^=add], [name^=create], [name^=new]) { icon: "pi pi-plus"; }
+// }
+// waits for: excluding by an ancestor (U11): the icons skip buttons inside a
+// form page
+// waits for: a named position (U10): a form page's title gets a back button
+// for its own method, labeled Back, redirecting back
+// components {
+//   form-page page-title::actions(back) {
+//     add: button {
+//       label: l"Back";
+//       variant: "text";
+//       action: $exec.local("use-redirect-back");
+//     }
+//   }
+// }
+
+/* Ux.QueryActionAsDataContainer; the option pageSizeOptions is the list
+   below. A query action is a data container, holding its parameters as
+   inputs; under a panel, paging and sorting stay in the container and the
+   rest go to the panel. */
+// waits for: components, slots, lists in expressions (G12)
+// components {
+//   ::contents > content:method-group.query-method !-10 { add: data-container; }
+//   data-panel:method-group.query-method { add: data-container; }
+//   input:parameter.paging !+10 {
+//     required: true;
+//     numeric: true;
+//   }
+//   data-container data-table { virtual-scroller-options: null; }
+//   data-container data-table:method-group:has(> :method[is-default] > :parameter:annotation(paging[role-option="skip"])) !+10 {
+//     paginator: null;
+//     data-length-context-key: $type.name + ":" + $member.name + ":length";
+//   }
+//   input:parameter:annotation(paging[role-option="skip"])::content !+10 { add: paginator; }
+//   input:parameter:annotation(paging[role-option="take"])::content !+10 { add: select; }
+//   input:parameter:annotation(paging[role-option="take"]) > select !+10 {
+//     data: [10, 20, 50, 100];
+//     show-clear: null;
+//     stateful: true;
+//     action: $exec.publish(page-context-key: $type.name + ":" + $path(input).member.method.name + ":take", data: $fetch.model());
+//   }
+// }
+// slots {
+//   data-container:method-group::inputs { add: $member.methods:is([is-default]).parameters; }
+//   data-panel:method-group.query-method::inputs(:parameter.paging),
+//   data-panel:method-group.query-method::inputs(:parameter.sorting) !+10 {
+//     remove;
+//   }
+//   data-panel data-container::inputs(:parameter:not(.paging, .sorting)) !+10 { remove; }
+// }
+// waits for: data kinds beyond the spec (U9): a paginator reads its length
+// and take from the page context and reloads when they change, taking 10
+// when no take parameter; the container's remote data adds the container
+// parameters to its query; the take select overrides its component name
+
+/* Ux.ObjectWithListIsDataTable: an object whose first visible data
+   property is a list shows as a data table of that list, its other data
+   properties in the footer. */
+// waits for: relations, field names (G1), :not(), :has(), >, a referenced
+// member's fields (G9), array references (G2)
+// relations {
+//   list-property:type !infra {
+//     add: $type.properties:is(:annotation(ui-data):not(:annotation(ui-data[visible=false]))[property-type[interfaces#i-enumerable]]:not([property-type#string])).first();
+//   }
+// }
+// waits for: relations
+// annotations {
+//   ui-data:property.list-of !infra { visible: false; }
+//   /* baked clears these from a component convention, so for every use */
+//   ui-data:type.list-property :property.ui-data:not(.list-of) { label: null; }
+// }
+// waits for: components, slots, field names (G1), relations, lists in
+// expressions (G12), ordering positions (U2)
+// components {
+//   data-panel:method-group:has(> :method[is-default][return-type:relation(list-property)]) {
+//     add: data-table;
+//   }
+//   data-table:method-group:has(> :method[is-default][return-type:relation(list-property)]) {
+//     items-prop: $member.methods:is([is-default]).return-type~list-property.name.camel();
+//   }
+//   data-table:method-group:has(> :method[is-default][return-type:relation(list-property)])::footer-template { add; }
+//   data-table::footer-template column !+10 {
+//     title: null;
+//     exportable: null;
+//   }
+// }
+// slots {
+//   data-table:method-group:has(> :method[is-default][return-type:relation(list-property)])::columns !-10 {
+//     add: $member.methods:is([is-default]).return-type~list-property.property-type.generic-type-arguments.first().properties:is(.ui-data):not(:annotation(ui-data[visible=false]));
+//   }
+//   data-table:method-group::footer-template > footer::columns {
+//     add: $member.methods:is([is-default]).return-type.properties:is(.ui-data):not(:annotation(ui-data[visible=false]), .list-of);
+//   }
+// }
+// /* the actions column and data key, as ListIsDataTable's, from the list's
+//    item type */
+
+// not written yet: Theme, Theme.Default; Ui; Caching.InMemory
+// and Caching.ScopedMemory (a method's ClientCache sets client-cache on its
+// remote data)
