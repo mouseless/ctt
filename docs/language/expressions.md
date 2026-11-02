@@ -1,5 +1,9 @@
 # Expressions
 
+Not built yet: everything but literals. `$` expressions (with `@`, `~` and
+`:is()`), function calls, `l()` and `l"…"`, `+`, text conversions and JSON
+values say "not supported yet".
+
 A value is a literal, a JSON array or object, a `+` concatenation, a function
 call (`l()` or a plugin function), or a `$` expression: a few roots, navigated
 with `.`, the `@` and `~` shorthands, text conversions and `:is()` filtering.

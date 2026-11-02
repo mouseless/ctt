@@ -1,8 +1,8 @@
 # Architecture
 
 How the `bake` command in `cli/` is built. What the language does is in
-[specs/](specs/README.md), and how the command is run in [cli.md](cli.md); this
-page is about the code.
+[language/](language/README.md), and how the command is run in [cli.md](cli.md);
+this page is about the code.
 
 In one sentence: bake reads sheets and a JSON model, applies the sheets' rules
 to the model, and writes JSON.

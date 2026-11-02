@@ -11,10 +11,11 @@ JSON out; it never loads C#.
 
 Docs, each owning one kind of fact, in precedence order:
 
-- [docs/specs/](../docs/specs/README.md): behaviour, over this file, one file
-  per topic.
+- [docs/language/](../docs/language/README.md): behaviour, over this file, one
+  file per topic.
 - [docs/bake.ebnf](../docs/bake.ebnf): syntax, in W3C EBNF (railroad tools read
-  it). Syntax changes edit it first; it and `specs/` never restate each other.
+  it). Syntax changes edit it first; it and `language/` never restate each
+  other.
 - [docs/symbols.md](../docs/symbols.md): the tokenizer's symbols.
 - [docs/cli.md](../docs/cli.md): the command line and its output.
 - [docs/architecture.md](../docs/architecture.md): how it's built.
@@ -22,9 +23,9 @@ Docs, each owning one kind of fact, in precedence order:
 Settle a spec ambiguity in its owning doc with the code change; don't patch
 around it.
 
-`docs/specs/README.md` lists what isn't built yet, and that list changes with
-the code: building a construct takes it off; anything unbuilt says "not
-supported yet" when a sheet uses it.
+Each `docs/language/` file starts with what of it isn't built yet, and that
+changes with the code: building a construct takes it off; anything unbuilt says
+"not supported yet" when a sheet uses it.
 
 **Cold start:** [PLAN.md](../PLAN.md), then
 [docs/architecture.md](../docs/architecture.md). The repo is

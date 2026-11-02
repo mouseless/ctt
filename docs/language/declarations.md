@@ -1,5 +1,7 @@
 # Declarations
 
+Not built yet: `!default`, and rules nested inside rules.
+
 Declarations apply to what the rule's selector selects; without an element,
 that's the member itself (or `*`, any component rendering it, in UI targets).
 `add` and `remove` take the thing to place as their value; every other

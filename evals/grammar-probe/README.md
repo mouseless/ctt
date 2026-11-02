@@ -1,9 +1,9 @@
 # Grammar probe
 
-How well, and at what cost, an agent learns bake from `docs/specs/`, read from
-its index, `docs/bake.ebnf` and `docs/cli.md` alone, and uses `bake` itself to
-check and debug its work. The first half of the AI benchmark: if learning bake
-is costly or error-prone, rules lose before pages matter.
+How well, and at what cost, an agent learns bake from `docs/language/`, read
+from its index, `docs/bake.ebnf` and `docs/cli.md` alone, and uses `bake` itself
+to check and debug its work. The first half of the AI benchmark: if learning
+bake is costly or error-prone, rules lose before pages matter.
 
 ## Running it
 

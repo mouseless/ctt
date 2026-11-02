@@ -2,7 +2,7 @@
 
 | File                               | Answers                                    | Changes                               |
 | ---------------------------------- | ------------------------------------------ | ------------------------------------- |
-| [specs/](specs/README.md)          | What does the language do? By topic.       | Rarely — it's the behavior contract.  |
+| [language/](language/README.md)    | What does the language do? By topic.       | Rarely — it's the behavior contract.  |
 | [bake.ebnf](bake.ebnf)             | What is valid syntax?                      | When the syntax changes.              |
 | [symbols.md](symbols.md)           | Which symbols does the tokenizer know?     | When a symbol is added.               |
 | [cli.md](cli.md)                   | How is `bake` run, and what does it print? | When an option or the output changes. |

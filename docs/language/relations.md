@@ -1,5 +1,8 @@
 # Relations
 
+Not built yet: the `relations` target and `define relation`; using them says
+"not supported yet".
+
 Roles are annotations: `define relation` declares them, and `relations` sets who
 plays the other end.
 

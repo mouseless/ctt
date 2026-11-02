@@ -1,5 +1,8 @@
 # Selectors
 
+Not built yet: `>`, `::slot` and positions, `:is()`, `:not()`, `:has()`,
+`:relation()`, functions as filters, `#(…)`, and grouping with `&`.
+
 ## Compound selectors
 
 A compound selects one thing and filters it, in this order: element, filters,

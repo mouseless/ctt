@@ -1,5 +1,7 @@
 # Sheets
 
+Not built yet: the `pages` and `locale` exports.
+
 ## Sheet structure
 
 A run starts from one entry sheet, `main.bake` in the current folder unless the
@@ -89,8 +91,8 @@ config {
 }
 ```
 
-| Setting | Default                | Meaning                                                |
-| ------- | ---------------------- | ------------------------------------------------------ |
+| Setting | Default                | Meaning                                                  |
+| ------- | ---------------------- | -------------------------------------------------------- |
 | `order` | `main base` per target | each target's default tier and level ([Order](order.md)) |
 
 - The last one in import order wins, per target.

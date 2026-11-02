@@ -1,6 +1,6 @@
 # Examples
 
-Sheets in the language of [specs/](specs/README.md); none bakes yet, since
+Sheets in the language of [language/](language/README.md); none bakes yet, since
 `slots`, `components` and `relations` aren't built.
 
 ## Every target
@@ -71,7 +71,7 @@ adds the optional actions column where a table has actions (`data-table::actions
 { add; }`). Without it, the column and dialog content they edit would render
 missing-component placeholders, and the actions column rules would match
 nothing. Both also use a `theme` tier and an `infra` level, defined as in
-[Order](specs/order.md).
+[Order](language/order.md).
 
 ### DescriptionProperty
 

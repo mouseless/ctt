@@ -107,9 +107,3 @@ name on both axes is an error.
 - Declarations of one rule with different orders compile to separate steps, and
   same-order declarations stay one; a rule that builds and configures compiles
   to both.
-
-**Order names.** `bake inspect` names an order most significant part first, as
-orders sort: the tier's first letter, the phase (`±` build, `~` configure), the
-level's first letter, and the offset as four signed digits. `M±B+0000` is a main
-build at base level, at zero; `T~O-4990` a theme configure at override level, at
-`min`. A global order shows `???`.

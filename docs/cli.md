@@ -1,7 +1,7 @@
 # CLI
 
 How to run `bake` and read what it prints. What the language does is in
-[specs/](specs/README.md).
+[language/](language/README.md).
 
 ```sh
 bake                                        # bake main.bake in this folder
@@ -21,7 +21,7 @@ bake [<entry>] check [--skip-functions] [options]
 ```
 
 - **`run`** (the default) bakes the entry sheet and writes what its
-  [`export`](specs/sheets.md#export) names. `--dry` runs the same but writes
+  [`export`](language/sheets.md#export) names. `--dry` runs the same but writes
   nothing.
 - **`inspect`** explains a run and writes nothing ([inspect](#inspect)).
 - **`check`** parses and checks the sheets, metamodel included, without loading
@@ -89,7 +89,7 @@ baked 3 sheets into 1 file in 1.1 ms
 
 - Every problem reads `file:line:col: severity: message`, with "did you mean"
   when a name is close, one per line. Bake lists every error it finds
-  ([which, and how](specs/errors.md)).
+  ([which, and how](language/errors.md)).
 - Some add a next step, as git does:
   `hint: bake inspect 'Order' ui-route.path --id --why-not`, or
   `hint: add a search path with --lib or BAKE_LIB`.
@@ -111,7 +111,7 @@ baked 3 sheets into 1 file in 1.1 ms
 **The target** says which members:
 
 - a selector, as in a sheet: `':method#cancel'`;
-- with `--id`, a [full id](specs/model.md), as headings print it:
+- with `--id`, a [full id](language/model.md), as headings print it:
   `Order`, `Order.Cancel`, `Customer.Delete.id` (every member with that id,
   overloads included);
 - `'*'` for every member (quote it, or the shell expands it);
@@ -154,6 +154,11 @@ How to read it:
 - A line starts with the rule's order (`M±O+0000`, as in baked's inspect) and
   ends with the rule's location. An arrow sets off the parts in between: the
   rule's reason (its comment) or what it expected.
+- An order reads most significant part first, as [orders](language/order.md)
+  sort: the tier's first letter, the phase (`±` build, `~` configure), the
+  level's first letter, and the offset as four signed digits. `M±B+0000` is a
+  main build at base level, at zero; `T~O-4990` a theme configure at override
+  level, at `min`. A global order shows `???`.
 - In `--why`, the winner comes first. Older lines it overrode are struck
   through (`~~…~~` in plain text). `+++` means added, `---` removed.
 - A property shows its value instead of `+++`: `M~B+0000 "orders" …`. A

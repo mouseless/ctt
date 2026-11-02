@@ -2,11 +2,11 @@
 
 The tokenizer's symbols, declared once in `Bake::Symbols` and matched longest
 first (`::` is never two `:`, `*=` never `*` and `=`). Names, strings, numbers
-and comments are read separately, and so are two longer tokens: an order (`!`
-up to `{`, `}`, `;`, the next `!` or the line's end, split by `OrderParser`)
-and inline JSON (a `{` whose first token is a string, up to its matching `}`).
-Anything else is an `unexpected character`. Meaning: [specs/](specs/README.md);
-placement: [bake.ebnf](bake.ebnf).
+and comments are read separately, and so are two longer tokens: an order (`!` up
+to `{`, `}`, `;`, the next `!` or the line's end, split by `OrderParser`) and
+inline JSON (a `{` whose first token is a string, up to its matching `}`).
+Anything else is an `unexpected character`. Meaning:
+[language/](language/README.md); placement: [bake.ebnf](bake.ebnf).
 
 | Symbol  | Token kind                    | Used for                                                                                                |
 | ------- | ----------------------------- | ------------------------------------------------------------------------------------------------------- |
