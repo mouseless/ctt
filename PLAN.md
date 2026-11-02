@@ -14,135 +14,136 @@ Prototyping; no PRs yet.
 
 Every eval run adds its agent's spec gaps to the list below.
 
-**Pick up here:** work order step 2, the spec for annotations and relations: the
-gaps and questions the coverage check
-([evals/baked-coverage/](evals/baked-coverage/README.md)) found, ordered there
-by how many waiting rules each holds back.
+**Pick up here:** the work order's baked coverage gaps for annotations and
+relations, in [evals/baked-coverage/](evals/baked-coverage/README.md#gaps).
 
 ## Work order
 
-- [x] 1. Coverage check against baked (`../baked`, v1.10.1): every convention
-  as sheets, per [evals/baked-coverage/](evals/baked-coverage/README.md)
-- [ ] 2. Spec for annotations and relations: settle in
-  [docs/language/](docs/language/README.md) what step 1 finds for them, so
-  every domain and REST rule can be written to run. Built-in functions must be
-  enough; plugin functions come after the heavy probe.
-  1. the gaps and questions in the check's
-     [README](evals/baked-coverage/README.md#gaps)
-  2. enum types for annotation properties (`variant: primary | danger |
-     text;`): a bare keyword from the list is then a value, checked against
-     it, so a typo still fails
-  3. the open spec questions:
-     - Casing of what bake writes into the model: annotation names are
-       PascalCase, their property keys kebab-case, the dump's fields camelCase.
-       camelCase reads best in JSON; maybe a `config` setting (2026-11-02).
-     - Naming in navigation: kebab-case like everything else, so a future `-`
-       operator would need spaces around it, and lookup would match
-       case-insensitively without dashes (`url` finds `URL`). To confirm.
-- [ ] 3. Improvements:
-  1. `inspect` answers one question: what hit (decided 2026-11-02). `--why`
-     and `--why-not` blur it today: `--why` on an annotation a member lacks
-     says "(no rules hit)", which reads as if it had it, and a removed
-     annotation shows in both, so whether the member has it is hard to tell.
-     - A bare `inspect` lists what hit, today's `--why`.
-     - `--misses` adds the misses, today's `--why` and `--why-not` together;
-       a member nothing hit lists only its misses, so in practice it is
-       today's `--why-not`.
-     - Each annotation shows whether the member has it, `+` or `-` (or a check
-       and a cross), so the answer is seen at once.
-     - `--why` and `--why-not` go; so do they from [docs/cli.md](docs/cli.md),
-       the corpus's `inspect.yml` and `inspect.txt` commands, the CLI specs,
-       the grammar probe's setup and the items below that name them.
-  2. probe gaps left from the `evals/grammar-probe` runs:
-     1. a query page can't be expressed without `plural()`, and which members
-        get a page is unsaid (2 runs; settles with the built-in functions of
-        step 2 and the pages of step 6)
-     2. `[rank]` is truthiness, so `rank: 0` fails it; there's no filter for
-        "the property is set" (2 runs)
-- [ ] 4. Build relations and what step 2 settled, and test every annotation
-  with real runs:
-  1. first the field-name bug: field and reference filters look a field up by
-     the sheet's spelling, so `[is-public]` never finds `isPublic`, against
-     the naming rule; the corpus has only one-word fields
-  2. `relations`: annotations with `of`, both ends written. A role may stand
-     alone where baked's attribute does (`locatable` before a query is found),
-     and its opposite may not (`query`) (decided 2026-11-02)
-  3. every rule of the check's domain and REST sheets live, its `export.yml`
-     holding baked's result for the model slice, and bake's output carrying
-     every value of the playground's KDL exports
-- [ ] 5. Spec for slots and components: settle what step 1 finds for the UI,
-  as step 2 does for annotations. baked is heading the same way (its PBIs
-  "Simplify Component Schemas" and "Provide PT", 2026-11-02): no schema and
-  component distinction, inline data as the literal itself, slots as real Vue
-  slots with single components among them, drilled automatically, required
-  ones with or without a default, and pass-through (PT) from a component to
-  the parts under it (`TabbedPage` to `Tab`). Take that as given:
-  1. enum types for component props
-  2. the open spec questions:
-     - `group-by` in slots is left out until a real case appears: the
-       coverage check found one, a tabbed page's tabs (U6 in its README).
-     - Scoped slot props: Vue slots hand data to their content (`#body="{ data
-       }"`). Could slot props replace the `$fetch.parent("row.")` and
-       `$fetch.parent("data.")` strings, and how would a sheet name them?
-     - Composites: with list slots (the action column's items slot is
-       `slots;`), several components share a slot directly, as the
-       data-table actions column does with its buttons. Is a composite still
-       needed anywhere, or was it only a workaround for single slots?
-     - Typed slots aren't a Vue thing, nor any UI framework's: a component's
-       own sub-parts are configured through it, what PrimeVue calls
-       pass-through (PT). baked agrees: a data table's columns, a form's
-       inputs, a page's tabs and contents are records inside their owner's
-       schema, holding a real component only in their content. So is a typed
-       slot (`data-table::columns`, `dialog::open`) really a part, a PT-like
-       nested definition configured through its owner, with only untyped
-       slots being slots? (2026-11-02; baked's PT PBI says yes)
-     - A required slot with a default component, next to the
-       missing-component placeholder.
-     - The coverage check drills a column's, field's and input's content to
-       its member's type with a `slots` rule, for baked's property-then-type
-       component lookup; should that drill be automatic, as baked's will be?
-- [ ] 6. Build `slots`, `components`, the `pages` and `locale` exports, JSON
+- [ ] Baked coverage gaps, annotations and relations: settle in
+  [docs/language/](docs/language/README.md) what the coverage check found for
+  them, so every domain and REST rule of
+  [evals/baked-coverage/](evals/baked-coverage/README.md) can be written to run.
+  Built-in functions must be enough; plugin functions come after the heavy
+  probe.
+  - the gaps (G2 to G16; G1 is a bug, fixed when building relations) and
+    questions (Q3 to Q6) in its [README](evals/baked-coverage/README.md#gaps),
+    ordered there by how many waiting rules each holds back
+  - enum types for annotation properties (`variant: primary | danger |
+    text;`): a bare keyword from the list is then a value, checked against
+    it, so a typo still fails
+  - the open spec questions:
+    - Casing of what bake writes into the model: annotation names are
+      PascalCase, their property keys kebab-case, the dump's fields camelCase.
+      camelCase reads best in JSON; maybe a `config` setting (2026-11-02).
+    - Naming in navigation: kebab-case like everything else, so a future `-`
+      operator would need spaces around it, and lookup would match
+      case-insensitively without dashes (`url` finds `URL`). To confirm.
+- [ ] Improvements:
+  - `inspect` answers one question: what hit (decided 2026-11-02). `--why`
+    and `--why-not` blur it today: `--why` on an annotation a member lacks
+    says "(no rules hit)", which reads as if it had it, and a removed
+    annotation shows in both, so whether the member has it is hard to tell.
+    - A bare `inspect` lists what hit, today's `--why`.
+    - `--misses` adds the misses, today's `--why` and `--why-not` together;
+      a member nothing hit lists only its misses, so in practice it is
+      today's `--why-not`.
+    - Each annotation shows whether the member has it, `+` or `-` (or a check
+      and a cross), so the answer is seen at once.
+    - `--why` and `--why-not` go; so do they from [docs/cli.md](docs/cli.md),
+      the corpus's `inspect.yml` and `inspect.txt` commands, the CLI specs,
+      the grammar probe's setup and the items below that name them.
+  - probe gaps left from the `evals/grammar-probe` runs:
+    - a query page can't be expressed without `plural()`, and which members get
+      a page is unsaid (2 runs; settles with the built-in functions of the
+      annotations gaps and the pages export)
+    - `[rank]` is truthiness, so `rank: 0` fails it; there's no filter for
+      "the property is set" (2 runs)
+- [ ] Build relations and what the annotations gaps settled, and test every
+  annotation with real runs:
+  - first the field-name bug: field and reference filters look a field up by
+    the sheet's spelling, so `[is-public]` never finds `isPublic`, against
+    the naming rule; the corpus has only one-word fields
+  - `relations`: annotations with `of`, both ends written. A role may stand
+    alone where baked's attribute does (`locatable` before a query is found),
+    and its opposite may not (`query`) (decided 2026-11-02)
+  - every rule of the check's domain and REST sheets live, its `export.yml`
+    holding baked's result for the model slice, and bake's output carrying
+    every value of the playground's KDL exports
+- [ ] Baked coverage gaps, slots and components: settle the UI questions (U1 to
+  U15) in the coverage check's
+  [README](evals/baked-coverage/README.md#ui-questions), as for annotations
+  above. baked is heading the same way (its PBIs "Simplify Component Schemas"
+  and "Provide PT", 2026-11-02): no schema and component distinction, inline
+  data as the literal itself, slots as real Vue slots with single components
+  among them, drilled automatically, required ones with or without a default,
+  and pass-through (PT) from a component to the parts under it (`TabbedPage` to
+  `Tab`). Take that as given:
+  - enum types for component props
+  - the open spec questions:
+    - `group-by` in slots is left out until a real case appears: the
+      coverage check found one, a tabbed page's tabs (U6 in its README).
+    - Scoped slot props: Vue slots hand data to their content (`#body="{ data
+      }"`). Could slot props replace the `$fetch.parent("row.")` and
+      `$fetch.parent("data.")` strings, and how would a sheet name them?
+    - Composites: with list slots (the action column's items slot is
+      `slots;`), several components share a slot directly, as the
+      data-table actions column does with its buttons. Is a composite still
+      needed anywhere, or was it only a workaround for single slots?
+    - Typed slots aren't a Vue thing, nor any UI framework's: a component's
+      own sub-parts are configured through it, what PrimeVue calls
+      pass-through (PT). baked agrees: a data table's columns, a form's
+      inputs, a page's tabs and contents are records inside their owner's
+      schema, holding a real component only in their content. So is a typed
+      slot (`data-table::columns`, `dialog::open`) really a part, a PT-like
+      nested definition configured through its owner, with only untyped
+      slots being slots? (2026-11-02; baked's PT PBI says yes)
+    - A required slot with a default component, next to the
+      missing-component placeholder.
+    - The coverage check drills a column's, field's and input's content to
+      its member's type with a `slots` rule, for baked's property-then-type
+      component lookup; should that drill be automatic, as baked's will be?
+- [ ] Build `slots`, `components`, the `pages` and `locale` exports, JSON
   values, `array` and `object` prop types, and test the UI sheet with real
-  runs, as step 4 does: the exports write the playground's `*.page.json` and
+  runs, as for annotations: the exports write the playground's `*.page.json` and
   `locale.*.json` (baked's `ui/playground/.baked/`), in baked's new shape
-- [ ] 7. The heavy probe
-- [ ] 8. Generalize slots and components into one tree mechanism, after
-  relations, slots and components are built (decided 2026-10-30): typed
-  nodes with props and slots, rules placing them at paths, one JSON export per
-  root. UI becomes the first vocabulary (`page`, `layout`, the data and action
-  families move into UI definitions; no hard-coded roots or `.page.json`); an
-  API vocabulary (controllers, actions, parameters) and a database one would
-  follow without new mechanisms. Keep step 6 neutral where it's cheap (roots
-  and exports declared, not built in). Open:
-  1. naming: nodes are components in the UI, but controller, action and
-     parameter in the API, where those words are also annotations today
-  2. .NET-specific API details (binding, route constraints): plain props the
-     generator interprets, or plugin logic
-  3. how the UI reads API facts: from an exported model (pipelined runs) or
-     from the API tree
+- [ ] The heavy probe
+- [ ] Generalize slots and components into one tree mechanism, after relations,
+  slots and components are built (decided 2026-10-30): typed nodes with props
+  and slots, rules placing them at paths, one JSON export per root. UI becomes
+  the first vocabulary (`page`, `layout`, the data and action families move into
+  UI definitions; no hard-coded roots or `.page.json`); an API vocabulary
+  (controllers, actions, parameters) and a database one would follow without new
+  mechanisms. Keep building them neutral where it's cheap (roots and exports
+  declared, not built in). Open:
+  - naming: nodes are components in the UI, but controller, action and
+    parameter in the API, where those words are also annotations today
+  - .NET-specific API details (binding, route constraints): plain props the
+    generator interprets, or plugin logic
+  - how the UI reads API facts: from an exported model (pipelined runs) or
+    from the API tree
 
 ## Next
 
 - [ ] Every rule is expected to hit (decided 2026-10-30), so a misspelled
   `#name` stops being silent, the probe gap 5 runs hit:
-  1. a rule, the selector list with its `{ ... }`, must hit at least one
-     member, else a build error in both modes, at the rule: `':type#x' hits no
-     member`, with `hint: bake inspect rules/base.bake:8:3 --why-not`
-  2. a selector of a list that hits nothing while the rule hits is a warning
-     (so an error in `--mode production`): `':type#order-lines' hits no member`;
-     it catches a typo the rule's other selectors hide
-  3. a hit with no effect (adding what's there, removing what's gone) still
-     counts; whether it also warns or informs is undecided
-  4. `bake inspect <file:line:col> --why-not`, a rule as the target, explains
-     it against every member it could reach, each with its expectation
-     (decided 2026-10-31, replacing a `--why-miss` option)
-  5. `!optional` marks a rule, and its selectors, that may miss, inherited like
-     an order from any level (target, rule, nested rule), so a package's sheet
-     can opt out whole; `optional` becomes a reserved word, as `default` is. No
-     per-selector `!optional`: an order ends at `{`, not at a comma, so a
-     selector meant to miss goes in a rule of its own
-  6. fixtures that miss on purpose (`003-edit-annotation`'s `Product` rule)
-     take `!optional`
+  - a rule, the selector list with its `{ ... }`, must hit at least one
+    member, else a build error in both modes, at the rule: `':type#x' hits no
+    member`, with `hint: bake inspect rules/base.bake:8:3 --why-not`
+  - a selector of a list that hits nothing while the rule hits is a warning
+    (so an error in `--mode production`): `':type#order-lines' hits no member`;
+    it catches a typo the rule's other selectors hide
+  - a hit with no effect (adding what's there, removing what's gone) still
+    counts; whether it also warns or informs is undecided
+  - `bake inspect <file:line:col> --why-not`, a rule as the target, explains
+    it against every member it could reach, each with its expectation
+    (decided 2026-10-31, replacing a `--why-miss` option)
+  - `!optional` marks a rule, and its selectors, that may miss, inherited like
+    an order from any level (target, rule, nested rule), so a package's sheet
+    can opt out whole; `optional` becomes a reserved word, as `default` is. No
+    per-selector `!optional`: an order ends at `{`, not at a comma, so a
+    selector meant to miss goes in a rule of its own
+  - fixtures that miss on purpose (`003-edit-annotation`'s `Product` rule)
+    take `!optional`
 - [ ] Functions, to extend bake after the heavy probe, per
   [docs/language/functions.md](docs/language/functions.md) and
   [docs/plugins.md](docs/plugins.md): host mode with the Crystal test plugin,
@@ -168,19 +169,19 @@ by how many waiting rules each holds back.
   grows. Measured 2026-11-02 in the sandbox (4 CPUs, not the reference
   machine), release build, on a dump-shaped model of 3,000 types and about
   100,000 members (4.5 MB), five rules:
-  1. about 410 ms: prepare 230 (of which `JSON.parse` 35, building the model
-     190), run 55, write 130 for a 40 MB pretty-printed export. Loading and
-     writing the model dominate, not rules; `make bench` builds its members
-     in memory, so it needs a dump-sized model file to see this
-  2. `make build` is a debug build, about 4 times slower: measure with
-     `--release`
-  3. writing: compact output, and exports split into files so their readers
-     can hash them and skip unchanged ones, as baked does
-  4. nested namespaces cost about 15% against flat types (deeper owner
-     chains, deeper indentation)
-  5. splitting the model into several files saves nothing in a cold run:
-     building members costs more than parsing. It pays with a process that
-     stays up between runs (watch, guest mode) and incremental evaluation
+  - about 410 ms: prepare 230 (of which `JSON.parse` 35, building the model
+    190), run 55, write 130 for a 40 MB pretty-printed export. Loading and
+    writing the model dominate, not rules; `make bench` builds its members
+    in memory, so it needs a dump-sized model file to see this
+  - `make build` is a debug build, about 4 times slower: measure with
+    `--release`
+  - writing: compact output, and exports split into files so their readers
+    can hash them and skip unchanged ones, as baked does
+  - nested namespaces cost about 15% against flat types (deeper owner
+    chains, deeper indentation)
+  - splitting the model into several files saves nothing in a cold run:
+    building members costs more than parsing. It pays with a process that
+    stays up between runs (watch, guest mode) and incremental evaluation
 - [ ] Incremental evaluation: a node whose member, reaching rules and owners'
   results are unchanged reuses its result and skips its subtree
 

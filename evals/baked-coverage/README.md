@@ -190,7 +190,8 @@ the sheets cite them.
 - **G11** [8] API values that aren't members: an action's parameters are a
   dictionary, and LocateViaId edits entries that match no method parameter
   (`target`, the id, `throwNotFound`, locator services), by computed keys
-  (`childId`). The API vocabulary of work order 8 is their likely home.
+  (`childId`). The API vocabulary of PLAN.md's tree mechanism is their likely
+  home.
 - **G4** [6] Comparing members: an entity is a type whose constructor takes
   `IEntityContext<itself>`; a resource's initializer takes one parameter named
   and typed like its id property. What `$member` and `$type` mean inside
@@ -235,7 +236,8 @@ the sheets cite them.
 
 ## UI questions
 
-What the UI sheet needs from the spec of slots and components (work order 5).
+What the UI sheet needs from the spec of slots and components (PLAN.md's
+baked coverage gaps for slots and components).
 
 - **U1** An element-less edit of a prop not every component declares:
   FormInputsAreIftaLabel sets `label` on whatever component renders an input.

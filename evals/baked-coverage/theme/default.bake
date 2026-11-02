@@ -181,7 +181,7 @@ annotations {
 //   data-container::actions > button !min { size: "small"; }
 // }
 
-// waits for: components, data kinds (U9), composites (work order 5)
+// waits for: components, data kinds (U9), composites (PLAN.md's slots and components gaps)
 // /* a data table's data is its method's; inline or computed data, where a
 //    rule adds one, wins over remote */
 // components {

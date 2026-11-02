@@ -14,7 +14,8 @@ Three places hold durable knowledge, each a different kind of fact:
 - [PLAN.md](../PLAN.md): the living *what's left*, read on every cold start;
   work comes from here. Actionable work only, never a changelog: tick a task
   when done, add one when found, drop finished ones once they don't help a
-  cold start.
+  cold start. Tasks and their sub-items are unnumbered; refer to one by its
+  name, so adding or dropping a task renumbers nothing.
 
 These are working files; never link them from a README or docs site.
 
