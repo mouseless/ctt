@@ -15,7 +15,7 @@ annotations {
 // /* CSV export settings */
 // components {
 //   data-table:method {
-//     export-options.button-label: l"Export as CSV";
+//     export-options.button-label: l`Export as CSV`;
 //     export-options.formatter: "useCsvFormatter";
 //     export-options.append-parameters: true;
 //     export-options.parameter-separator: "_";
@@ -37,7 +37,7 @@ annotations {
 // /* two enums keep their names unlocalized */
 // components {
 //   *:type:is(#cache-key, #row-count) {
-//     data: $member.enum-values.each({ "label": $item.name, "value": $item.name.camel() });
+//     data: c(member).enum-values.each({ "label": c(item).name, "value": c(item).name.camel() });
 //   }
 // }
 

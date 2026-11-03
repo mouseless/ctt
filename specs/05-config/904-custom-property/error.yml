@@ -1,0 +1,4 @@
+expected:
+  line: 2
+  column: 3
+  message: "'--base-namespace' is not supported yet"

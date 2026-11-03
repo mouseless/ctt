@@ -13,7 +13,7 @@ define layer {
 // /* a dynamic route's [id] param is the id property's route name */
 // annotations {
 //   ui-route:type:annotation(ui-route[path*="[id]"]):has(> :property.id-property) !infra {
-//     params.($member.properties:is(.id-property)@id-property.route-name): $member.properties:is(.id-property)@id-property.route-name;
+//     params.(c(member).properties:is(.id-property).a(id-property).route-name): c(member).properties:is(.id-property).a(id-property).route-name;
 //   }
 // }
 
@@ -22,46 +22,46 @@ define layer {
 //   page:type { add: simple-page; }        /* or tabbed-page, as its route says */
 //   :is(simple-page, tabbed-page):type::title !min { add: page-title; }
 //   page-title:type !min {
-//     data: l($route.title);
-//     description: l($route.description);
+//     data: l(c(route).title);
+//     description: l(c(route).description);
 //   }
 //   page page-title:type::icon { add: avatar; }   /* when the route has an icon */
 //   page page-title::icon > avatar {
-//     icon: $route.icon !default;
+//     icon: c(route).icon !default;
 //     size: "large" !default;
 //   }
 // }
 
 // waits for: components, slots, :not()
 // components {
-//   ::contents > content:method !min { key: $member.name.kebab(); }
-//   nav-link:type.ui-route !min { path: $member@ui-route.path; }
+//   ::contents > content:method !min { key: c(member).name.kebab(); }
+//   nav-link:type.ui-route !min { path: c(member).a(ui-route).path; }
 // }
 // slots {
 //   page-title:type::actions !min {
-//     add: $member.methods:is(.ui-action):not(.initializer, :annotation(api-action[method="GET"]));
+//     add: c(member).methods:is(.ui-action):not(.initializer, :annotation(api-action[method="GET"]));
 //   }
 // }
 
 // waits for: grouping positions (U6), counting (G10)
 // /* with more than one tab, a tab is titled by its group name */
 // components {
-//   tabbed-page::tabs > tab !global max { title: l($item.key.replace("-", "_").title()) !default; }
-//   tabbed-page::tabs > tab !min { id: $item.key; }
+//   tabbed-page::tabs > tab !global max { title: l(c(item).key.replace("-", "_").title()) !default; }
+//   tabbed-page::tabs > tab !min { id: c(item).key; }
 // }
 
 // waits for: data built from a list (U4)
 // /* an enum's data is its values, each labeled Type.Value, localized */
 // components {
 //   *:type[is-enum] !min {
-//     data: $member.enum-values.each({ "label": l($type.name + "." + $item.name), "value": $item.name.camel() });
+//     data: c(member).enum-values.each({ "label": l(c(type).name + "." + c(item).name), "value": c(item).name.camel() });
 //   }
 // }
 
 // waits for: components, lists in expressions (G12)
 // components {
 //   fieldset:type !min {
-//     title-prop: $member.properties:is(.label).first()@ui-data.prop;
+//     title-prop: c(member).properties:is(.label).first().a(ui-data).prop;
 //   }
 // }
 
@@ -76,12 +76,12 @@ define layer {
 //   ui-data:property.id-property !infra { visible: false; }
 // }
 
-// waits for: text conversions, $ expressions
+// waits for: text conversions, context reads
 // annotations {
 //   :property[is-public] !infra -10 {
 //     add: ui-data {
-//       prop: $member.name.camel();
-//       label: $member.name.title();
+//       prop: c(member).name.camel();
+//       label: c(member).name.title();
 //     }
 //   }
 // }
@@ -101,24 +101,24 @@ define layer {
 // builds the enum's data only so its Type.Value keys reach the locale files
 // components {
 //   tag:type[is-enum] !min {
-//     localization-prefix: $member.name;
+//     localization-prefix: c(member).name;
 //     localize-text: true;
 //   }
 // }
 
-// waits for: components, $ expressions, text conversions
+// waits for: components, context reads, text conversions
 // components {
-//   column:property.ui-data !min { key: $member@ui-data.prop; }
+//   column:property.ui-data !min { key: c(member).a(ui-data).prop; }
 //   field:property !min {
-//     key: $member.name.camel();
-//     label: l($member.name.title());
+//     key: c(member).name.camel();
+//     label: l(c(member).name.title());
 //   }
-//   dialog:property !min { header: l($member.name.title()); }
+//   dialog:property !min { header: l(c(member).name.title()); }
 // }
 
 /* Theme.Default, methods. A method's remote data and action go to its API
    route: the action's route parts, kebab-cased and joined, with its route
-   parameters at their positions (route(), G7). */
+   parameters at their positions, by baked's plugin function route. */
 // waits for: an api-action (binding/rest.bake)
 // annotations {
 //   :method.api-action !theme absolutemin { add: ui-action; }
@@ -127,35 +127,57 @@ define layer {
 // waits for: assertions (G15): a GET, DELETE or TRACE remote action with a
 // body fails the build
 
-// waits for: components, functions (G7), data kinds (U9)
+// waits for: components, baked's plugin function route, data kinds (U9)
 // components {
 //   *:method::data !min { add: remote-data; }
 //   remote-data:method !min {
-//     path: route($member@api-action);
-//     query: $fetch.computed("use-route", "query");
+//     path: route(c(member).a(api-action));
+//     query: computed-data {
+//       composable: "use-route";
+//       options: "query";
+//     }
 //   }
 //   remote-data:method:has(> :parameter) !min {
-//     query: $fetch.composite($fetch.computed("use-route", "query"), $fetch.parent("parameters"));
+//     query: composite-data {
+//       parts: computed-data {
+//         composable: "use-route";
+//         options: "query";
+//       }, context-data {
+//         key: "parent";
+//         prop: "parameters";
+//       }
+//     }
 //   }
-//   remote-data:type.locatable :method { params: $fetch.computed("use-route", "params"); }
+//   remote-data:type.locatable :method {
+//     params: computed-data {
+//       composable: "use-route";
+//       options: "params";
+//     }
+//   }
 //
 //   *:method.ui-action::action !min { add: remote-action; }
 //   remote-action:method !min {
-//     path: route($member@api-action);
-//     method: $member@api-action.method;
-//     post-action: $exec.publish($member.name.kebab(), data: $fetch.response());
+//     path: route(c(member).a(api-action));
+//     method: c(member).a(api-action).method;
+//     post-action: publish-action {
+//       event: c(member).name.kebab();
+//       data: context-data { key: "response"; }
+//     }
 //   }
 //   remote-action:method[return-type#void] !min {
-//     post-action: $exec.publish($member.name.kebab());
+//     post-action: publish-action { event: c(member).name.kebab(); }
 //   }
-//   remote-action:method:has(> :parameter) { body: $fetch.model(); }
+//   remote-action:method:has(> :parameter) { body: context-data { key: "model"; } }
 // }
 
 // waits for: components, comparing members (G4), data kinds (U9)
 // /* a locatable's actions on its own page take their params from the route */
 // components {
-//   page:type :is(simple-page, tabbed-page, form-page) remote-action:method[type#($path(page).member.name)].locatable {
-//     params: $fetch.computed("use-route", "params");
+//   page:type :is(simple-page, tabbed-page, form-page) remote-action:method[type#(c(path, page).member.name)].locatable {
+//     params: computed-data {
+//       composable: "use-route";
+//       options: "params";
+//     }
 //   }
 // }
 
@@ -167,15 +189,15 @@ define layer {
 //     ::action { add: remote-action; }
 //   }
 //   page-title:method {
-//     data: l($route.title);
-//     description: l($route.description);
+//     data: l(c(route).title);
+//     description: l(c(route).description);
 //   }
 // }
 
 // waits for: components
 // components {
 //   data-panel:method !min {
-//     title: l($member.name);
+//     title: l(c(member).name);
 //     localize-title: true;
 //   }
 //   data-container::actions > button !min { size: "small"; }
@@ -192,10 +214,10 @@ define layer {
 //   }
 //   data-table:method !min {
 //     export-options.csv-separator: ";";
-//     export-options.file-name: l($member.name + ".ExportFileName");
+//     export-options.file-name: l(c(member).name + ".ExportFileName");
 //   }
 //   data-table:method::footer-template > footer !min {
-//     label: l($member.name + ".FooterLabel");
+//     label: l(c(member).name + ".FooterLabel");
 //   }
 // }
 
@@ -205,11 +227,14 @@ define layer {
 //    its content when there is none (one of them, or the build fails), with a
 //    submit button for content */
 // components {
-//   button:method !min { label: l($member.name.title()); }
+//   button:method !min { label: l(c(member).name.title()); }
 //   button:method:not(.ui-route):has(> :parameter) !min {
-//     action: $exec.publish($member.name.kebab(), empty: true);
+//     action: publish-action {
+//       event: c(member).name.kebab();
+//       empty: true;
+//     }
 //   }
-//   button:method > dialog !min { header: l($member.name.title()); }
+//   button:method > dialog !min { header: l(c(member).name.title()); }
 //   button:method:not(:has(> :parameter)) > dialog::submit !min { add; }
 // }
 
@@ -219,11 +244,11 @@ define layer {
 // components {
 //   ::contents > content:method:not(:annotation(api-action[method="GET"])) { add: simple-form; }
 //   simple-form:method !min { ::action { add: remote-action; } }
-//   ::contents > content > simple-form:method { title: l($member.name.title()); }
+//   ::contents > content > simple-form:method { title: l(c(member).name.title()); }
 // }
 // slots {
 //   simple-form:method::inputs !min {
-//     add: $member.parameters;
+//     add: c(member).parameters;
 //   }
 // }
 
@@ -232,14 +257,14 @@ define layer {
 //    name, each a list of input groups */
 // slots {
 //   form-page:method::sections !min {
-//     add: group-by($member.parameters, $item@group.names.section);
+//     add: group-by(c(member).parameters, c(item).a(group).names.section);
 //   }
-//   form-page::sections > section::input-groups { add: $item.items; }
+//   form-page::sections > section::input-groups { add: c(item).items; }
 // }
 // components {
 //   form-page::sections > section !min {
-//     key: $item.key;
-//     label: l($item.key.title());
+//     key: c(item).key;
+//     label: l(c(item).key.title());
 //   }
 // }
 
@@ -248,27 +273,27 @@ define layer {
    position, and a select gets its type's data, an enum's options, from the
    type rule above. */
 
-// waits for: $ expressions
+// waits for: context reads
 // /* a parameter's input group is its own, by default */
 // annotations {
-//   :method group:parameter { names.input-group: $member.name; }
+//   :method group:parameter { names.input-group: c(member).name; }
 // }
 
 // waits for: components, slots, grouping positions (U6)
 // /* a form page's input group holds its parameter's input */
 // slots {
-//   form-page::sections > section::input-groups > input-group:parameter.api-parameter::inputs !min { add: $member; }
+//   form-page::sections > section::input-groups > input-group:parameter.api-parameter::inputs !min { add: c(member); }
 // }
 // components {
-//   input-group:parameter.api-parameter !min { key: $member@group.names.input-group; }
+//   input-group:parameter.api-parameter !min { key: c(member).a(group).names.input-group; }
 // }
 
 // waits for: components, :is(), :not()
 // components {
-//   input:parameter.api-parameter !min { name: $member@api-parameter.name; }
+//   input:parameter.api-parameter !min { name: c(member).a(api-parameter).name; }
 //   input:parameter.api-parameter:not([is-nullable]) { required: true; }
-//   input:parameter.api-parameter { default: $member.default-value; }
-//   input:parameter.api-parameter[parameter-type[is-enum]] { default: $member.default-value.camel(); }
+//   input:parameter.api-parameter { default: c(member).default-value; }
+//   input:parameter.api-parameter[parameter-type[is-enum]] { default: c(member).default-value.camel(); }
 //   input:parameter:is([parameter-type#int], [parameter-type#int\?], [parameter-type#long], [parameter-type#long\?], [parameter-type#short], [parameter-type#short\?], [parameter-type#decimal], [parameter-type#decimal\?], [parameter-type#double], [parameter-type#double\?], [parameter-type#float], [parameter-type#float\?]) {
 //     numeric: true;
 //   }
@@ -325,7 +350,7 @@ define layer {
 // (G15)
 
 /* Theme.Default, the app, layouts and pages: all built from the routes,
-   written here against a $routes root they would need (U12). severities.json
+   written here against a c(routes) root they would need (U12). severities.json
    is the UI's to gather from the model's severity annotations; the component
    exports are runtime. */
 
@@ -335,12 +360,12 @@ define layer {
 //   app::error {
 //     add: error-page {
 //       error-infos: {
-//         "403": { "title": l"Access Denied", "message": l"You do not have the permission to view the address or data specified.", "showSafeLinks": true },
-//         "404": { "title": l"Page Not Found", "message": l"The page you want to view is either deleted or outdated.", "showSafeLinks": true },
-//         "500": { "title": l"Unexpected Error", "message": l"Please contact system administrator." },
-//         "999": { "title": l"Application Error", "message": l"Please contact system administrator." }
+//         "403": { "title": l`Access Denied`, "message": l`You do not have the permission to view the address or data specified.`, "showSafeLinks": true },
+//         "404": { "title": l`Page Not Found`, "message": l`The page you want to view is either deleted or outdated.`, "showSafeLinks": true },
+//         "500": { "title": l`Unexpected Error`, "message": l`Please contact system administrator.` },
+//         "999": { "title": l`Application Error`, "message": l`Please contact system administrator.` }
 //       };
-//       data: $fetch.computed("use-error");
+//       data: computed-data { composable: "use-error"; }
 //     }
 //   }
 //   app::inline-error {
@@ -351,7 +376,7 @@ define layer {
 //   }
 // }
 // slots {
-//   error-page::safe-links { add: $routes:is([error-safe-link]); }
+//   error-page::safe-links { add: c(routes):is([error-safe-link]); }
 // }
 // components {
 //   error-page::safe-links > * { add: card-link; }
@@ -362,24 +387,24 @@ define layer {
 //    header with every enabled route; and a modal layout */
 // components {
 //   layout#default {
-//     ::side-menu { add: side-menu { data: $fetch.computed("use-route"); } }
-//     ::header { add: header { data: $fetch.computed("use-route"); } }
+//     ::side-menu { add: side-menu { data: computed-data { composable: "use-route"; } } }
+//     ::header { add: header { data: computed-data { composable: "use-route"; } } }
 //   }
 //   side-menu::menu > item {
-//     route: $member.path;
-//     icon: $member.icon;
-//     title: l($member.side-menu-title);
+//     route: c(member).path;
+//     icon: c(member).icon;
+//     title: l(c(member).side-menu-title);
 //   }
 //   header::sitemap > item {
-//     route: $member.path;
-//     title: l($member.header-title);
-//     icon: $member.icon;
-//     parent-route: $member.parent-path;
+//     route: c(member).path;
+//     title: l(c(member).header-title);
+//     icon: c(member).icon;
+//     parent-route: c(member).parent-path;
 //   }
 // }
 // slots {
-//   side-menu::menu { add: $routes:is([side-menu]); }
-//   header::sitemap { add: $routes:not([disabled]); }
+//   side-menu::menu { add: c(routes):is([side-menu]); }
+//   header::sitemap { add: c(routes):not([disabled]); }
 // }
 
 // waits for: routes (U12), components, slots, grouping positions (U6)
@@ -389,11 +414,11 @@ define layer {
 //   page:route { add: menu-page; }         /* as its route says */
 //   menu-page::sections > section > filterable { add: card-link; }
 //   card-link:route {
-//     route: $member.path;
-//     title: l($member.title);
-//     icon: $member.icon;
-//     description: l($member.description);
-//     disabled-reason: l($member.disabled-reason);
+//     route: c(member).path;
+//     title: l(c(member).title);
+//     icon: c(member).icon;
+//     description: l(c(member).description);
+//     disabled-reason: l(c(member).disabled-reason);
 //   }
 // }
 

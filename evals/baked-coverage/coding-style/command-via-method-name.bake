@@ -26,23 +26,22 @@ annotations {
   //   remove: api-controller;
   // }
 
-  // waits for: functions (G7)
+  // waits for: functions
   // /* UseClassNameInsteadOfActionNamesConvention, and Execute, Process, Sync
   //    and Create leave the route */
   // api-action:method.command-method !infra -10 {
-  //   route-parts: remove-item($member@api-action.route-parts, $member@api-action.name);
-  //   name: $type.name;
+  //   route-parts: c(member).a(api-action).route-parts.without(c(member).a(api-action).name);
+  //   name: c(type).name;
   // }
   // api-action:method.command-method !infra {
-  //   route-parts: remove-words($member@api-action.route-parts, "Execute", "Process", "Sync", "Create");
-  //   name: remove-words($member@api-action.name, "Execute", "Process", "Sync", "Create");
+  //   route-parts: c(member).a(api-action).route-parts.map(c(item).words().without("Execute", "Process", "Sync", "Create").join()).filter(c(item));
+  //   name: c(member).a(api-action).name.words().without("Execute", "Process", "Sync", "Create").join();
   // }
 
-  // waits for: the REST API sheet (api-controller), functions (G7), counting
-  // (G10)
+  // waits for: the REST API sheet (api-controller), functions, counting (G10)
   // /* UseRootPathAsGroupNameForSingleMethodNonLocatablesConvention */
   // api-controller:type.command:not(.locatable) !infra {
-  //   group-name: first($member@api-controller.actions).route-parts.first().pascal();
+  //   group-name: c(member).a(api-controller).actions.first().route-parts.first().pascal();
   // }
 
   // waits for: G10, array references (G2), API parameter facts (the

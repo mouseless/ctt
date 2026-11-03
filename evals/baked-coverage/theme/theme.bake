@@ -12,10 +12,10 @@ config {
    type-level rule filters the position and a property-level one the owner,
    sorting later so its add replaces the type's. */
 
-// waits for: slots, $ expressions
+// waits for: slots, context reads
 // slots {
 //   column:property::content,
 //   field:property::content,
-//   dialog:property::content { add: $member.property-type; }
-//   input:parameter::content { add: $member.parameter-type; }
+//   dialog:property::content { add: c(member).property-type; }
+//   input:parameter::content { add: c(member).parameter-type; }
 // }

@@ -13,9 +13,9 @@
 //   :type#override-samples api-action:method#request-class { use-request-class-for-body: false; }
 // }
 
-// waits for: JSON values
+// waits for: lists
 // annotations {
 //   :type#override-samples api-action:method#update-route {
-//     route-parts: ["override-samples", "override", "update-route"];
+//     route-parts: "override-samples", "override", "update-route";
 //   }
 // }

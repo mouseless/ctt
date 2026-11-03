@@ -1,18 +1,19 @@
 /* CodingStyle.AddRemoveChildAsSubResource: all API. */
 annotations {
-  // waits for: counting route parts (G10), functions (G7)
+  // waits for: counting route parts (G10), functions, baked's plugin function
+  // replace-item
   // /* DELETE, and POST Add..., Create... or New..., below a parent: the
   //    child's name is plural */
   // api-action:annotation(api-action[method="DELETE"]),
   // api-action:annotation(api-action[method="POST"][name^=add]),
   // api-action:annotation(api-action[method="POST"][name^=create]),
   // api-action:annotation(api-action[method="POST"][name^=new]) !infra {
-  //   route-parts: replace-item($member@api-action.route-parts, $member@api-action.name, plural($member@api-action.name));
-  //   name: plural($member@api-action.name);
+  //   route-parts: replace-item(c(member).a(api-action).route-parts, c(member).a(api-action).name, c(member).a(api-action).name.plural());
+  //   name: c(member).a(api-action).name.plural();
   // }
   // api-action:method !infra {
-  //   route-parts: remove-words($member@api-action.route-parts, "Add", "Create", "New");
-  //   name: remove-words($member@api-action.name, "Add", "Create", "New");
+  //   route-parts: c(member).a(api-action).route-parts.map(c(item).words().without("Add", "Create", "New").join()).filter(c(item));
+  //   name: c(member).a(api-action).name.words().without("Add", "Create", "New").join();
   // }
 
   // waits for: counting (G10), API parameter facts

@@ -25,8 +25,8 @@ as in "orders"`.
 | Target        | `<thing>`         | Example                                              |
 | ------------- | ----------------- | ---------------------------------------------------- |
 | `annotations` | annotation        | `add: updater;`, `add: ui-route { path: "orders"; }` |
-| `relations`   | member expression | `add: $types:is(#order);`                            |
-| `slots`       | member expression | `add: $type.methods:is(.updater);`                   |
+| `relations`   | member expression | `add: c(types):is(#order);`                          |
+| `slots`       | member expression | `add: c(type).methods:is(.updater);`                 |
 | `components`  | component         | `add: button { variant: "primary"; }`                |
 
 **Nested blocks.** Two forms edit inside a rule, following CSS nesting:
@@ -39,7 +39,7 @@ as in "orders"`.
 ```css
 page.query ::title ::actions {
   add: button {
-    label: l($member.name.title());   /* edits the button just added */
+    label: l(c(member).name.title());   /* edits the button just added */
   }
 }
 

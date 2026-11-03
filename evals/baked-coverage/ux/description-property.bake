@@ -9,7 +9,7 @@ annotations {
   }
 }
 
-// waits for: components, $ expressions
+// waits for: components, context reads
 // components {
 //   fieldset::fields > field:property.ui-description { wide: true; }
 //   form-page input-group:parameter.ui-description { wide: true; }
@@ -17,7 +17,7 @@ annotations {
 //   data-table::columns > column:property.ui-description::content !+10 { add: dialog; }
 //   dialog:property.ui-description::open > button {
 //     icon: "pi pi-eye";
-//     label: l($member.name.title());
+//     label: l(c(member).name.title());
 //   }
-//   dialog:property::content > * { data: $fetch.parent() !default; }
+//   dialog:property::content > * { data: context-data !default { key: "parent"; } }
 // }

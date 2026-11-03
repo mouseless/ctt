@@ -1,28 +1,37 @@
 /* Ux.DataTableDefaults. The export options go once bake ships (they read
    ComponentGenerator<DataTable>, see PLAN.md). */
 
-// waits for: components, $ expressions, comparing members (G4)
+// waits for: components, context reads, comparing members (G4)
 // components {
 //   data-table:method {
 //     rows: 5;
 //     paginator: true;
 //   }
 //   data-table::columns > column:property.ui-data {
-//     title: l($member@ui-data.label);
+//     title: l(c(member).a(ui-data).label);
 //     exportable: true;
 //   }
 //   /* on a locatable's own page, a column pointing back to it hides */
-//   page:type data-table column:property[property-type#($path(page).member.name)][property-type.locatable] {
+//   page:type data-table column:property[property-type#(c(path, page).member.name)][property-type.locatable] {
 //     hidden: true;
 //   }
 //   data-table::columns > column:property.ui-data::content > * !theme max {
-//     data: $fetch.parent("row." + $path(column).member@ui-data.prop) !default;
+//     data: context-data !default {
+//       key: "parent";
+//       prop: "row." + c(path, column).member.a(ui-data).prop;
+//     }
 //   }
 //   data-table::footer-template column:property.ui-data::content > * !theme max {
-//     data: $fetch.parent("data." + $path(column).member@ui-data.prop) !default;
+//     data: context-data !default {
+//       key: "parent";
+//       prop: "data." + c(path, column).member.a(ui-data).prop;
+//     }
 //   }
 //   data-table::actions remote-action:method.ui-action !+10 {
-//     params: $fetch.parent("row");
+//     params: context-data {
+//       key: "parent";
+//       prop: "row";
+//     }
 //   }
 //   data-table::actions > column {
 //     frozen: true;
@@ -39,7 +48,10 @@
 // waits for: components, a label property of the property's type (G12)
 // components {
 //   data-table::columns > column:property[property-type.locatable]::content > * {
-//     data: $fetch.parent("row." + $path(column).member@ui-data.prop + "." + $path(column).member.property-type.properties:is(.label).first()@ui-data.prop) !default;
+//     data: context-data !default {
+//       key: "parent";
+//       prop: "row." + c(path, column).member.a(ui-data).prop + "." + c(path, column).member.property-type.properties:is(.label).first().a(ui-data).prop;
+//     }
 //   }
 // }
 

@@ -23,6 +23,6 @@
 // /* a required enum in the query or route defaults to its first value */
 // components {
 //   input:parameter.required[parameter-type[is-enum]]:is(:annotation(api-parameter[from="query"]), :annotation(api-parameter[from="route"])) !+20 {
-//     default: $member.parameter-type.enum-values.first().name.camel();
+//     default: c(member).parameter-type.enum-values.first().name.camel();
 //   }
 // }

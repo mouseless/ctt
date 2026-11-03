@@ -34,6 +34,7 @@ define-kind     ::= "annotation" | "relation" | "component" | "layer"
    '}' takes none. */
 settings        ::= ( NAME "{" settings "}" | setting ";" )*
 setting         ::= NAME ":" WS setting-value ( "," setting-value )*
+                  | CUSTOM-NAME ":" WS setting-value
                   | setting-term "?"?
                   | "@" NAME "?"?
 /* Commas separate a list's values; spaces join the parts of one value
@@ -91,26 +92,34 @@ slot            ::= "::" NAME ( "(" filter+ ")" )?
 declaration     ::= NAME ( "." NAME )* ( ":" WS value )?
                     ( DEFAULT order? | order DEFAULT? )?
 
-/* A '[' or '{' right after the ':' is JSON; elsewhere '{' opens a block. */
-value           ::= JSON-ARRAY | JSON-OBJECT | expr
+/* A '{' right after the ':' is JSON; elsewhere '{' opens a block. Commas make
+   a list, as CSS writes one; it takes no brackets. */
+value           ::= JSON-OBJECT | expr ( "," expr )*
 
 /* `add` is reserved: it never names a component, so `add { ... }` and
-   `add;` are always declarations. The order goes before '{', as on rules. */
-block-decl      ::= "add" ( ":" WS expr )? order? "{" body "}"
+   `add;` are always declarations. The order goes before '{', as on rules. A
+   slot given a component and a block, `action: remote-action { ... }`, is
+   short for `::action { add: remote-action { ... } }`; a list slot takes
+   several, separated by commas: `parts: a { ... }, b { ... }`. */
+block-decl      ::= ( "add" ( ":" WS expr )? | NAME ":" WS ( placed "," )* NAME ) order? "{" body "}"
+placed          ::= NAME order? ( "{" body "}" )?
 
 /* Expressions */
 
 expr            ::= term ( "+" term )*
-term            ::= literal | NAME | call | context
+term            ::= ( literal | NAME | call | path | variable ) postfix*
 literal         ::= STRING | LOCALIZED | NUMBER | "true" | "false" | "null"
 call            ::= NAME arguments
 
-/* `$path` is the one root whose argument is a selector. */
-context         ::= ( "$path(" selector ")" | "$" NAME arguments? ) postfix*
-/* `.name` reads a value; `.name()` calls one, such as a text conversion:
-   `$member.name.title()`. */
-postfix         ::= "." NAME arguments? | "@" NAME | "~" NAME
-                  | ":is(" selector-list ")"
+/* `c(path, …)` is the one call whose argument is a selector; `c`, `ctx` and
+   `context` are one function. */
+path            ::= ( "c" | "ctx" | "context" ) "(" "path" "," selector ")"
+/* `var(--name)` reads a value a `config` sets, as CSS reads a custom
+   property. */
+variable        ::= "var(" CUSTOM-NAME ")"
+/* `.name` reads a value; `.name()` calls a function on it, the value first:
+   `c(member).name.title()` is `title(c(member).name)`. */
+postfix         ::= "." NAME arguments? | ":is(" selector-list ")"
 arguments       ::= "(" ( arg ( "," arg )* )? ")"
 arg             ::= ( NAME ":" WS )? expr
 
@@ -121,6 +130,8 @@ arg             ::= ( NAME ":" WS )? expr
 NAME            ::= ( [a-z] | ESCAPED ) ( [a-z0-9] | ESCAPED )*
                     ( ( "-" | "--" ) ( [a-z0-9] | ESCAPED )+ )*
 ESCAPED         ::= #x5C [^#x0A]
+/* A custom property, as in CSS: `--base-namespace`. */
+CUSTOM-NAME     ::= "--" NAME
 STRING          ::= '"' ( [^"#x5C] | #x5C [^#x0A] )* '"'
 NUMBER          ::= "-"? [0-9]+ ( "." [0-9]+ )?
 COMMENT         ::= "/*" ( [^*] | "*"+ [^*/] )* "*"+ "/"
@@ -133,9 +144,11 @@ JSON-OBJECT     ::= "{" ( STRING ":" JSON-VALUE ( "," STRING ":" JSON-VALUE )* )
 JSON-ARRAY      ::= "[" ( JSON-VALUE ( "," JSON-VALUE )* )? "]"
 JSON-VALUE      ::= JSON-OBJECT | JSON-ARRAY | STRING | NUMBER | "true" | "false" | "null"
 
-/* `l"Save changes"` is short for `l("Save changes")`: no space between the l
-   and the quote. */
-LOCALIZED       ::= "l" STRING
+/* `l`Save changes`` is short for `l("Save changes")`, as a JavaScript
+   tagged template: no space between the l and the backtick. A template is
+   plain text, with no `${…}`. */
+LOCALIZED       ::= ( "l" | "l10n" | "localize" ) TEMPLATE
+TEMPLATE        ::= "`" ( [^`#x5C] | #x5C [^#x0A] )* "`"
 
 /* A position word with its offset is one token: `max-5` is max minus 5,
    never a name, since the words are reserved. A position past its slot's

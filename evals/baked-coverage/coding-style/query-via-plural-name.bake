@@ -2,12 +2,12 @@
    selectors: By, searchText, take, skip, sort. The domain index is a
    speed-up bake doesn't need. */
 
-// waits for: relations, $ expressions, functions
+// waits for: relations, context reads, functions
 // relations {
 //   /* a locatable's query is its plural, in its namespace, unless that
 //      already queries something */
 //   query:type.locatable !infra +30 {
-//     add: $type.namespace.types:is(#(plural($type.name))):not(.query);
+//     add: c(type).namespace.types:is(#(c(type).name.plural())):not(.query);
 //   }
 // }
 
@@ -20,11 +20,11 @@ annotations {
   //   method: "GET";
   // }
 
-  // waits for: relations, functions (G7)
+  // waits for: relations, functions
   // /* RemoveFromRouteConvention: By drops from a query's By... routes */
   // :type.query api-action:method[name$=by] !infra {
-  //   route-parts: remove-words($member@api-action.route-parts, "By");
-  //   name: remove-words($member@api-action.name, "By");
+  //   route-parts: c(member).a(api-action).route-parts.map(c(item).words().without("By").join()).filter(c(item));
+  //   name: c(member).a(api-action).name.words().without("By").join();
   // }
 
   // waits for: relations

@@ -11,15 +11,15 @@
 // }
 // slots {
 //   data-table:method::columns !-10 {
-//     add: $member.return-type.generic-type-arguments.first().properties:is(.ui-data):not(:annotation(ui-data[visible=false]));
+//     add: c(member).return-type.generic-type-arguments.first().properties:is(.ui-data):not(:annotation(ui-data[visible=false]));
 //   }
 //   data-table:method::actions { add; }
 //   data-table:method::actions > column::content {
-//     add: $member.return-type.generic-type-arguments.first().methods:is(.ui-action):not(:annotation(ui-action[hide-in-lists]), .initializer, :annotation(api-action[method="GET"]));
+//     add: c(member).return-type.generic-type-arguments.first().methods:is(.ui-action):not(:annotation(ui-action[hide-in-lists]), .initializer, :annotation(api-action[method="GET"]));
 //   }
 // }
 // components {
 //   data-table:method !-10 {
-//     data-key: $member.return-type.generic-type-arguments.first().properties:is(.id-property)@id-property.route-name !default;
+//     data-key: c(member).return-type.generic-type-arguments.first().properties:is(.id-property).a(id-property).route-name !default;
 //   }
 // }

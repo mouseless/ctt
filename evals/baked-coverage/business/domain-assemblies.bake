@@ -29,11 +29,13 @@ annotations {
     add: group;
   }
 
-  // waits for: a function (G7), the assembly's base namespace
-  // /* the namespace below the assembly's base namespace */
+  // waits for: functions, custom properties
+  // /* the namespace below the base namespace, the app's --base-namespace
+  //    (main.bake); outside it, the whole namespace. A type right in the base
+  //    keeps its namespace, where baked writes "" */
   // :type !infra {
   //   add: namespace {
-  //     value: relative-namespace($type);
+  //     value: c(type).namespace.full-id.replace(var(--base-namespace) + ".", "");
   //   }
   // }
 

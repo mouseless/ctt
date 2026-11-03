@@ -1,13 +1,13 @@
 /* Ux.FormInputsAreIftaLabel: a form's inputs label in place, unless a label
    text is already set. */
 
-// waits for: components, $ expressions, text conversions, an element-less
+// waits for: components, context reads, text conversions, an element-less
 // edit of a prop not every component has (U1)
 // components {
 //   simple-form::inputs > input > *:parameter,
 //   form-page input > *:parameter {
 //     label.mode: "ifta";
 //     label.variant: null;
-//     label.text: l($member.name.title()) !default;
+//     label.text: l(c(member).name.title()) !default;
 //   }
 // }

@@ -8,11 +8,11 @@ the default isn't wanted.
 
 **Cardinality** comes from the component that declares the slot:
 
-| Cardinality | No component at the path                                                     | Example               |
-| ----------- | ---------------------------------------------------------------------------- | --------------------- |
-| optional    | slot renders empty                                                           | —                     |
+| Cardinality | No component at the path                                                                   | Example               |
+| ----------- | ------------------------------------------------------------------------------------------ | --------------------- |
+| optional    | slot renders empty                                                                         | —                     |
 | required    | a missing-component placeholder; warning in development builds, error in production builds | `data-panel::content` |
-| list        | slot renders empty                                                           | `page-title::actions` |
+| list        | slot renders empty                                                                         | `page-title::actions` |
 
 **Slot types.** Every UI building block is a component, schemas included. A
 plain `slot` takes any component (`data-panel::content`); a slot typed with a
@@ -80,7 +80,7 @@ members on different pages.
 
 ```css
 slots {
-  data-table:method::columns { add: $member.return-type.properties:is(.ui-data); }
+  data-table:method::columns { add: c(member).return-type.properties:is(.ui-data); }
   page#orders data-table:method::columns(#notes) { remove; }
 }
 ```

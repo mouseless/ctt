@@ -39,6 +39,10 @@ It is a case, run by `make test` as `baked-coverage`:
   action's name, which commands overwrite with their class name, or a footer
   clearing `UiData.Label` for every use. Simplifying comes when baked adopts
   bake (2026-11-02).
+- REST-specific computations are baked's plugin functions, which sheets call by
+  name: an action's `route`, and `replace-item` on route parts
+  ([functions](../../docs/language/functions.md): what belongs to one framework
+  is a plugin function). The rest uses the standard library.
 - The KDL exports in the playground's `.baked/` folder are the acceptance check
   for the REST and data-access attributes: baked will write them from bake's
   JSON output with its own export configuration, so every value a KDL shows
@@ -174,12 +178,6 @@ Ordered by how many waiting rules each holds back across the sheets, shown in
 brackets; a rule waiting on several counts under each, and the numbers stay as
 the sheets cite them.
 
-- **G7** [14] Functions beyond case conversions: `plural`, removing a word from
-  text and from each item of a list (`RemoveFromRouteConvention`), removing an
-  item from a list (`RemoveInitializerNameFromRouteConvention`), a namespace
-  relative to its assembly's base. An action's route, its parts kebab-cased and
-  joined with its route parameters at their positions. Which are standard and
-  which plugin.
 - **G12** [13] Lists in expressions: `.name` or `.parameters` on a list, as in
   an initializer's single parameter's type, has no meaning yet.
 - **G10** [11] Counting: CommandViaMethodName needs a type with exactly one
@@ -196,10 +194,11 @@ the sheets cite them.
   home.
 - **G4** [6] Comparing members: an entity is a type whose constructor takes
   `IEntityContext<itself>`; a resource's initializer takes one parameter named
-  and typed like its id property. What `$member` and `$type` mean inside
+  and typed like its id property. What `c(member)` and `c(type)` mean inside
   `:has()` is unsaid.
-- **G6** [6] Expressions inside JSON values: `route-parts:
-  [plural($type.name)];`.
+- **G6** [2] Expressions inside JSON objects: an error page's `error-infos`,
+  each a JSON object of localized texts. Lists take expressions, written as CSS
+  writes lists.
 - **G9** [5] A reference filter tests the referenced member's kind, id and
   annotations, never its fields, and brackets don't nest:
   `[property-type[is-enum]]`, the most common check in baked (`IsEnum`,
@@ -279,7 +278,7 @@ baked coverage gaps for slots and components).
   component. Bake names a page after its member and has no routes. Routes also
   build the app (`app.json`: an error page with safe links, an inline error) and
   the default layout's side menu and header, so bake needs an `app` root besides
-  `page` and `layout`, and routes to select (`$routes` in theme/default.bake).
+  `page` and `layout`, and routes to select (`c(routes)` in theme/default.bake).
 - **U13** Reactions: a fieldset reloads when `update` is published, a data
   table on its action column's events, a paginator when the page context
   changes; baked has reload and show, on an event or when a value changes.

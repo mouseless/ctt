@@ -11,6 +11,6 @@
 // /* for each of ui-route's params, param: "row." + prop */
 // components {
 //   column:property[type.ui-route] nav-link {
-//     params: $fetch.parent-each($type@ui-route.params, "row.");
+//     params: parent-each-data(c(type).a(ui-route).params, "row.");
 //   }
 // }

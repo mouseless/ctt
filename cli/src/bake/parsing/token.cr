@@ -2,6 +2,8 @@ module Bake::Parsing
   enum TokenKind
     Name
     Text
+    Template
+    CustomProperty
     Number
     LeftBrace
     RightBrace
@@ -19,7 +21,6 @@ module Bake::Parsing
     Star
     Ampersand
     Question
-    Dollar
     At
     Plus
     Tilde

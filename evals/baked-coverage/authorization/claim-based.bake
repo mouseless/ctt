@@ -11,8 +11,8 @@ annotations {
   // waits for: :not(), copying an annotation (G13)
   // :type.require-user :method:not(.require-user) !infra {
   //   add: require-user {
-  //     claims: $type@require-user.claims;
-  //     override: $type@require-user.override;
+  //     claims: c(type).a(require-user).claims;
+  //     override: c(type).a(require-user).override;
   //   }
   // }
 }

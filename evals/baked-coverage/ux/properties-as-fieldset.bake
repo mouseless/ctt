@@ -4,9 +4,9 @@
 // waits for: slots, components, ordering positions (U2), a false literal and
 // ui-data's visible defaulting to true (G8, Q4)
 // slots {
-//   simple-page:type:has(> :property.ui-data)::contents !-10 { add: $member; }
+//   simple-page:type:has(> :property.ui-data)::contents !-10 { add: c(member); }
 //   fieldset:type::fields {
-//     add: $member.properties:is(.ui-data):not(:annotation(ui-data[visible=false]));
+//     add: c(member).properties:is(.ui-data):not(:annotation(ui-data[visible=false]));
 //   }
 // }
 // components {
@@ -19,9 +19,15 @@
 // waits for: components, a label property of the property's type (G12)
 // components {
 //   field:property.ui-data[property-type.locatable]::content > * {
-//     data: $fetch.parent("data." + $path(field).member@ui-data.prop + "." + $path(field).member.property-type.properties:is(.label).first()@ui-data.prop) !default;
+//     data: context-data !default {
+//       key: "parent";
+//       prop: "data." + c(path, field).member.a(ui-data).prop + "." + c(path, field).member.property-type.properties:is(.label).first().a(ui-data).prop;
+//     }
 //   }
 //   field:property.ui-data::content > * !theme max {
-//     data: $fetch.parent("data." + $path(field).member@ui-data.prop) !default;
+//     data: context-data !default {
+//       key: "parent";
+//       prop: "data." + c(path, field).member.a(ui-data).prop;
+//     }
 //   }
 // }

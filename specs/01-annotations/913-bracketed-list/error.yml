@@ -1,0 +1,4 @@
+expected:
+  line: 11
+  column: 25
+  message: a list takes no brackets; separate its values with commas

@@ -3,7 +3,7 @@
 annotations {
   // waits for: :not(), :has(), >, counting (G10), comparing members (G4)
   // :type.service.transient[is-class]:not([is-abstract]):has(> :property.id-property):has(
-  //   > :method.initializer:has(> :parameter#($type.properties:is(.id-property).name.camel()))
+  //   > :method.initializer:has(> :parameter#(c(type).properties:is(.id-property).name.camel()))
   // ) !infra +10 {
   //   add: resource;
   //   add: bindable;
@@ -20,9 +20,9 @@ annotations {
   //   add: api-action;
   // }
 
-  // waits for: the REST API sheet (api-controller), functions (G7)
+  // waits for: the REST API sheet (api-controller), functions
   // /* ResourceUnderPluralGroupConvention; ResourceInitializerIsGetConvention */
   // api-controller:type.locatable !infra {
-  //   group-name: plural($member@api-controller.group-name);
+  //   group-name: c(member).a(api-controller).group-name.plural();
   // }
 }

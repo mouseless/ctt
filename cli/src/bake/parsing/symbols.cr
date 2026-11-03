@@ -17,7 +17,6 @@ module Bake::Parsing
       "*"  => TokenKind::Star,
       "&"  => TokenKind::Ampersand,
       "?"  => TokenKind::Question,
-      "$"  => TokenKind::Dollar,
       "@"  => TokenKind::At,
       "+"  => TokenKind::Plus,
       "~"  => TokenKind::Tilde,

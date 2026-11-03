@@ -29,6 +29,9 @@ a metamodel (a JSON Schema) describes its shape.
   `OrderLine`, `#id` finds `id`. Names bake writes into the model are
   PascalCase, without an `Attribute` suffix: `add: entity` adds `Entity`, and
   `data-table` is `DataTable`.
+- Words come from CSS where it has one for the thing, otherwise from
+  JavaScript, kebab-cased (`lastIndexOf` would be `last-index-of`). Bake names
+  only what neither has.
 - Comments are CSS's `/* ... */`, or `//` up to the line's end. A comment right
   before a rule becomes that rule's reason in diagnostics; consecutive `//`
   lines make one.
@@ -42,17 +45,17 @@ Read what your task needs; each file stands alone. The language is specified
 whole, but bake builds part of it so far: a file with unbuilt parts starts by
 naming them, and a sheet using one gets "not supported yet".
 
-| Group   | File                               | Covers                                           | Read it for                     |
-| ------- | ---------------------------------- | ------------------------------------------------ | ------------------------------- |
-| Basics  | [sheets.md](sheets.md)             | sheet structure, imports, config, export         | any sheet                       |
-|         | [model.md](model.md)               | the model and metamodel, ids, fields, references | defining or reading the model   |
-| Rules   | [selectors.md](selectors.md)       | compounds, filters, member paths                 | any rule                        |
-|         | [declarations.md](declarations.md) | add, remove, edits, nested blocks                | any rule                        |
-|         | [order.md](order.md)               | layers, phases, orders                           | rules that depend on each other |
-| Targets | [annotations.md](annotations.md)   | defining and placing annotations                 | the `annotations` target        |
-|         | [relations.md](relations.md)       | roles and the `relations` target                 | not built                       |
-|         | [slots.md](slots.md)               | slots, their positions, the `slots` target       | not built                       |
-|         | [components.md](components.md)     | component paths and declarations, data, actions  | not built                       |
-| Values  | [expressions.md](expressions.md)   | literal values; `$` expressions (not built)      | values in declarations          |
-|         | [functions.md](functions.md)       | functions                                        | not built                       |
-| Results | [errors.md](errors.md)             | build errors and warnings                        | reading what bake reports       |
+| Group   | File                               | Covers                                              | Read it for                     |
+| ------- | ---------------------------------- | --------------------------------------------------- | ------------------------------- |
+| Basics  | [sheets.md](sheets.md)             | sheet structure, imports, config, export            | any sheet                       |
+|         | [model.md](model.md)               | the model and metamodel, ids, fields, references    | defining or reading the model   |
+| Rules   | [selectors.md](selectors.md)       | compounds, filters, member paths                    | any rule                        |
+|         | [declarations.md](declarations.md) | add, remove, edits, nested blocks                   | any rule                        |
+|         | [order.md](order.md)               | layers, phases, orders                              | rules that depend on each other |
+| Targets | [annotations.md](annotations.md)   | defining and placing annotations                    | the `annotations` target        |
+|         | [relations.md](relations.md)       | roles and the `relations` target                    | not built                       |
+|         | [slots.md](slots.md)               | slots, their positions, the `slots` target          | not built                       |
+|         | [components.md](components.md)     | component paths and declarations, data, actions     | not built                       |
+| Values  | [expressions.md](expressions.md)   | literal values; context, calls, `var()` (not built) | values in declarations          |
+|         | [functions.md](functions.md)       | functions                                           | not built                       |
+| Results | [errors.md](errors.md)             | build errors and warnings                           | reading what bake reports       |

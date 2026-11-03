@@ -3,10 +3,10 @@
    initialization filter and every lookup are C#, so they stay in baked; the
    domain index is a speed-up. What shapes the API is below. */
 annotations {
-  // waits for: functions (G7), expressions in JSON values (G6)
+  // waits for: functions, lists
   // /* TargetFromLocatorConvention: a locatable's actions route below it */
   // :type.locatable api-action:method:not(.initializer) !max -10 {
-  //   route-parts: [plural($type.name), $member@api-action.name];
+  //   route-parts: c(type).name.plural(), c(member).a(api-action).name;
   // }
 
   // waits for: API parameters that aren't members (G11)

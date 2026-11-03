@@ -12,5 +12,5 @@
 //   }
 // }
 // slots {
-//   tabbed-page:type#test-page::tabs > tab::contents !override { add: $member.methods:is(#get-data); }
+//   tabbed-page:type#test-page::tabs > tab::contents !override { add: c(member).methods:is(#get-data); }
 // }

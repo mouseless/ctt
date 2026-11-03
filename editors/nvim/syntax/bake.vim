@@ -31,11 +31,17 @@ exe 'syn match bakeProperty /' . s:name . '\%(\.' . s:name . '\)*\ze:\%(\s\|$\)/
 
 " Expressions.
 exe 'syn match bakeFunction /' . s:name . '\ze(/'
-exe 'syn match bakeVariable /\$' . s:name . '\%([.@~]' . s:name . '\)*/'
 exe 'syn match bakeVariable /@' . s:name . '/'
-syn match bakeFunction /\<l\ze"/
+exe 'syn match bakeVariable /--' . s:name . '/'
+syn match bakeFunction /\<\%(l\|l10n\|localize\)\ze`/
 syn keyword bakeBoolean true false null
 syn match bakeNumber /\%([a-z0-9-]\)\@1<!-\?\d\+\%(\.\d\+\)\?\>/
+
+" Values: after a ':' and a space, up to ';', '{' or '}'. There a '.name' is
+" a field and '.name(' a call, never an annotation filter.
+exe 'syn match bakeChain /\.' . s:name . '/ contained'
+exe 'syn match bakeMethod /\.' . s:name . '\ze(/ contained'
+syn region bakeValue start=/:\s/ end=/\ze[;{}]/ contains=bakeChain,bakeMethod,bakeElement,bakeFunction,bakeVariable,bakeString,bakeNumber,bakeBoolean,bakeOperator,bakeOrder,bakeDefault,bakeComment,bakePseudo,bakeId
 
 " Statements.
 syn match bakeStatement /^\s*\zs\%(import\|config\|export\|define\)\>/
@@ -47,6 +53,7 @@ syn match bakeOrder /!\%(default\>\)\@!\%([^{};!/]\|\/\/\@!\)*/
 syn match bakeDefault /!default\>/
 
 syn region bakeString start=/"/ skip=/\\./ end=/"/ contains=bakeEscape oneline
+syn region bakeString start=/`/ skip=/\\./ end=/`/ contains=bakeEscape oneline
 syn match bakeEscape /\\./ contained
 
 syn keyword bakeTodo TODO FIXME XXX NOTE contained
@@ -75,5 +82,7 @@ hi def link bakeProperty   Identifier
 hi def link bakeOperator   Operator
 hi def link bakeFunction   Function
 hi def link bakeVariable   Special
+hi def link bakeChain      Identifier
+hi def link bakeMethod     Function
 
 let b:current_syntax = "bake"

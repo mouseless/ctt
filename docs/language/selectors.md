@@ -91,7 +91,7 @@ nesting; the outer compound lands where the `&` is, at the end:
 }
 ```
 
-- `$member` is the member of the selector's last compound, or the member a
+- `c(member)` is the member of the selector's last compound, or the member a
   selected position holds.
 - Plugin functions are ordinary filters, anywhere in a path:
   `:method:is-command`.

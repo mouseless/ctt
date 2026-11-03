@@ -4,7 +4,7 @@ annotations {
   // full id; IEntityContext<> is matched by name
   // /* a type taking an IEntityContext of itself is an entity */
   // :type:has(> :constructor > :parameter[parameter-type#(
-  //   "IEntityContext<" + $member.full-id + ">"
+  //   "IEntityContext<" + c(member).full-id + ">"
   // )]) !infra {
   //   add: entity;
   // }
@@ -22,10 +22,10 @@ annotations {
   //   add: api-action;
   // }
 
-  // waits for: functions, expressions in JSON values (G6)
+  // waits for: functions, lists
   // /* EntityInitializerIsPostConvention: configures what +30 added */
   // :type.entity api-action:method.initializer !infra {
   //   method: "POST";
-  //   route-parts: [plural($type.name)];
+  //   route-parts: c(type).name.plural();
   // }
 }

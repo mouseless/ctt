@@ -13,10 +13,13 @@ annotations {
 // waits for: components
 // components {
 //   remote-action:type#form-sample :method#clear-parents !override {
-//     post-action: $exec.publish("parent:update", empty: true);
+//     post-action: publish-action {
+//       event: "parent:update";
+//       empty: true;
+//     }
 //   }
 //   form-page:type#form-sample :method#new-parent !override {
-//     validations: [{ "name": "useFormSampleValidation" }];
+//     validations: { "name": "useFormSampleValidation" };
 //   }
 //   form-page:method#new-parent[type#form-sample] input-group !override { wide: true; }
 // }

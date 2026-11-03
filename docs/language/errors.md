@@ -54,4 +54,5 @@ build (`--mode production`) fails on them, as on errors.
   render a missing-component placeholder.
 - A non-nullable prop that no rule sets on a placed component.
 - Nested brackets (`[method[type#order]]`).
-- `$path()` outside `components`.
+- A list in brackets (`path: ["a", "b"];`); lists take commas only.
+- `c(path, …)` outside `components`.

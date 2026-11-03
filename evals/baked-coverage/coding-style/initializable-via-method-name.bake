@@ -13,9 +13,9 @@ annotations {
   // moves the initializer's parameters to the query string of every action
   // of a transient, non-locatable type
 
-  // waits for: functions (G7), removing an item from a list
+  // waits for: functions
   // /* RemoveInitializerNameFromRouteConvention */
   // :type.transient api-action:method.initializer !global absolutemax {
-  //   route-parts: remove-item($member@api-action.route-parts, $member.name);
+  //   route-parts: c(member).a(api-action).route-parts.without(c(member).name);
   // }
 }

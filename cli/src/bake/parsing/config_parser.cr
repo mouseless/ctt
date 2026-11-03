@@ -21,6 +21,9 @@ module Bake::Parsing
     end
 
     private def parse_setting : Syntax::Setting
+      current = cursor.current
+      raise Diagnostics::NotSupportedError.new(current.position, current.text) if current.kind.custom_property?
+
       name = cursor.expect_name
       return parse_block(name) if cursor.current.kind.left_brace?
       return parse_bare(name) unless cursor.current.kind.colon?

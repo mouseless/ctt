@@ -13,6 +13,6 @@
 //     min-width: true;
 //   }
 //   data-table:method {
-//     data-key: $member.return-type.properties:is(.label).name.camel() !default;
+//     data-key: c(member).return-type.properties:is(.label).name.camel() !default;
 //   }
 // }

@@ -4,6 +4,7 @@ module Bake::Parsing
     COMMENT_CLOSE = "*/"
     COMMENT_LINE  = "//"
     QUOTE         = '"'
+    BACKTICK      = '`'
     ESCAPE        = '\\'
     DASH          = '-'
     ORDER_MARK    = '!'
@@ -88,7 +89,9 @@ module Bake::Parsing
       char = peek
       return token(TokenKind::EndOfFile, "", start) unless char
       return token(TokenKind::Name, read_name, start) if char.ascii_lowercase? || char == ESCAPE
-      return token(TokenKind::Text, read_text(start), start) if char == QUOTE
+      return token(TokenKind::Text, read_text(start, QUOTE), start) if char == QUOTE
+      return token(TokenKind::Template, read_text(start, BACKTICK), start) if char == BACKTICK
+      return token(TokenKind::CustomProperty, read_custom_property, start) if custom_property_start?
       return token(TokenKind::Number, read_number, start) if char.ascii_number? || (char == DASH && peek(1).try(&.ascii_number?))
       return token(TokenKind::Order, read_order, start) if char == ORDER_MARK
       return token(TokenKind::Json, read_json(start), start) if json_start?
@@ -97,6 +100,17 @@ module Bake::Parsing
       symbol.size.times { advance }
 
       token(Symbols::TABLE[symbol], symbol, start)
+    end
+
+    # `--base-namespace`, as CSS writes a custom property.
+    private def custom_property_start? : Bool
+      peek == DASH && peek(1) == DASH && !!peek(2).try { |char| char.ascii_lowercase? || char == ESCAPE }
+    end
+
+    private def read_custom_property : String
+      2.times { advance }
+
+      "#{DASH}#{DASH}#{read_name}"
     end
 
     private def read_name : String
@@ -215,10 +229,11 @@ module Bake::Parsing
       end
     end
 
-    private def read_text(start : Position) : String
+    # A string, or a template between backticks: `l`Save``.
+    private def read_text(start : Position, closing : Char) : String
       advance
       text = String.build do |io|
-        until peek == QUOTE
+        until peek == closing
           char = peek
           raise UnclosedStringError.new(start) if char.nil? || char == '\n'
 

@@ -23,7 +23,7 @@ define relation {
 }
 
 relations {
-  query:type.entity { add: $types:is(#(plural($type.name))); }
+  query:type.entity { add: c(types):is(#(plural(c(type).name))); }
 }
 ```
 
@@ -37,4 +37,4 @@ relations {
   `{ "name": "Query", "of": "Order" }` and `Order` carries `{ "name":
   "Locatable", "of": "Orders" }`.
 - Relations aren't references: a reference (`x-ref`) is model data that rules
-  only read, reached by its field (`$type.base`, `[base.entity]`).
+  only read, reached by its field (`c(type).base`, `[base.entity]`).

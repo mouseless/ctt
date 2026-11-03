@@ -10,9 +10,9 @@ unnamed slots) to add, or at a component to edit.
 
 ```css
 components {
-  page.query ::title ::actions(:method.updater) { add: button; }                    /* positions: add */
-  page.query ::title ::actions > button:method.updater { label: l($member.name); }  /* component: edit */
-  :parameter.ui-description { add: textarea; }                                      /* any renderer: its content slot */
+  page.query ::title ::actions(:method.updater) { add: button; }                      /* positions: add */
+  page.query ::title ::actions > button:method.updater { label: l(c(member).name); }  /* component: edit */
+  :parameter.ui-description { add: textarea; }                                        /* any renderer: its content slot */
 }
 ```
 
@@ -151,41 +151,46 @@ define component {
 - `@name;` declares an emit, short for `name: slot(action);`; `@name?;` makes it
   optional (`name: slot(action)?;`). The reserved emit is `@action;`. Only the
   declaration uses `@`; rules and selectors use the plain name (`name:
-  $exec.remote(...)`, `::name`).
+  remote-action { ... }`, `::name`).
 
 ## Data and actions
 
-Any prop can take dynamic data, and actions are bound to emits. Both work two
-ways: build in place with a `$` builder, or drill into the slot and configure
-the data or action like a component.
+Any slot takes a component two ways: in place, written on the slot, or by a rule
+reaching it. A prop is a slot too, so dynamic data works the same way, and a
+literal is inline data.
 
 ```css
 components {
-  /* build in place */
-  dialog:property::content > * { data: $fetch.parent(); }
-  button:method.ui-action { action: $exec.remote(params: $fetch.parent("row")); }
+  /* in place */
+  button:method.ui-action {
+    label: "Run";
+    action: remote-action {
+      params: context-data {
+        key: "parent";
+        prop: "row";
+      }
+    }
+  }
 
-  /* or drill and configure like a component */
-  button:method.ui-action > remote-action { params: $fetch.parent("row"); }
-  button:method.ui-action::label > inline-data { value: "Run"; }
+  /* or by a rule */
+  button:method.ui-action::action { add: remote-action; }
+  button:method.ui-action > remote-action {
+    params: context-data {
+      key: "parent";
+      prop: "row";
+    }
+  }
 }
 ```
 
-- An emit is an action slot ([Component
-  declarations](#component-declarations)). `action` is a family:
-  `slot(action)` takes `remote-action`, `local-action` (a composable),
-  `composite-action` (combines two actions) or `publish-action` (publishes to
-  the page context, or as an event).
-- Data is a family too: `inline-data`, `remote-data`, `parent-data`. Any prop is
-  also a slot of the data family, so `::label > inline-data` configures the data
-  behind `label`.
-- Builders mirror the families: `$exec.remote(...)`, `$exec.local(...)`,
-  `$exec.composite(a, b)`, `$exec.publish(...)`; `$fetch.inline(...)`,
-  `$fetch.remote(...)`, `$fetch.parent(...)`.
-- Builder arguments are positional or named: `$fetch.inline("test")`,
-  `$exec.remote(params: $fetch.parent("row"))`.
-- Assigning a builder is short for adding into the slot: `action:
-  $exec.remote(...)` equals `::action { add: remote-action { ... } }`, and
-  `label: $fetch.inline("Run")` equals `::label { add: inline-data { ... } }`.
-  It works for any slot, the reserved ones included (`content: ...`, `action:
-  ...`), and it's the one place a slot is written like a prop.
+- `slot: component { ... }` is short for `::slot { add: component { ... } }`, for
+  any slot: named, a prop, or a reserved one (`content: ...`, `action: ...`).
+  Without a block, `slot: component;` adds it as it is. A list slot takes
+  several, separated by commas as any list: `parts: a { ... }, b { ... }`. A
+  rule reaching the slot configures the same component (`::slot > component {
+  ... }`).
+- A literal on a prop is the data itself: `label: "Run";`.
+- Data and action components (`remote-data`, `context-data`, `remote-action`,
+  `publish-action`, ...) come from the dump, like any other; the language names
+  none. An emit is a slot of the dump's `action` family ([Component
+  declarations](#component-declarations)).

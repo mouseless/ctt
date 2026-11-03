@@ -1,9 +1,11 @@
 expected:
-- { line: 11, column: 25, message: "'$' is not supported yet" }
+- { line: 11, column: 25, message: "'c()' is not supported yet" }
 - { line: 12, column: 25, message: "'plural()' is not supported yet" }
-- { line: 13, column: 25, message: "'l\"…\"' is not supported yet" }
+- { line: 13, column: 25, message: "'l`…`' is not supported yet" }
 - { line: 14, column: 25, message: "'l()' is not supported yet" }
 - { line: 15, column: 29, message: "'+' is not supported yet" }
-- { line: 16, column: 25, message: "'[…]' is not supported yet" }
+- { line: 16, column: 33, message: "'…, …' is not supported yet" }
 - { line: 17, column: 33, message: "'.title()' is not supported yet" }
 - { line: 18, column: 25, message: "'{…}' is not supported yet" }
+- { line: 19, column: 25, message: "'localize`…`' is not supported yet" }
+- { line: 20, column: 25, message: "'var()' is not supported yet" }

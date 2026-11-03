@@ -23,6 +23,11 @@ Docs, each owning one kind of fact, in precedence order:
 Settle a spec ambiguity in its owning doc with the code change; don't patch
 around it.
 
+Naming a language construct: CSS's word if CSS has one, else JavaScript's,
+kebab-cased; bake invents only what neither has (the user's rule, in
+[docs/language/README.md](../docs/language/README.md)). Check this before
+proposing any new function, filter or keyword.
+
 Each `docs/language/` file starts with what of it isn't built yet, and that
 changes with the code: building a construct takes it off; anything unbuilt says
 "not supported yet" when a sheet uses it.

@@ -5,6 +5,7 @@ module Bake::Parsing
 
   sheet_error AfterSelectorError, found : String, message: "unexpected #{found} after the selector"
   sheet_error AnnotationEntryError, name : String, message: "expected an annotation, as in '#{name} { ... }'"
+  sheet_error BracketedListError, message: "a list takes no brackets; separate its values with commas"
   sheet_error DefaultPlacementError, message: "'!default' goes on declarations"
 
   # "expected a name, found '}'": what the grammar wanted, and what it got.

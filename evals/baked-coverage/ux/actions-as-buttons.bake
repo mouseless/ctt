@@ -7,10 +7,16 @@
 // components {
 //   *::actions(.ui-action) { add: button; }
 //   *::actions > button:method.ui-route {
-//     action: $exec.local("use-redirect", options: $fetch.inline($member@ui-route.path));
+//     action: local-action {
+//       composable: "use-redirect";
+//       options: c(member).a(ui-route).path;
+//     }
 //   }
 //   page form-page remote-action:method:annotation(ui-action[route-path-back]) {
-//     post-action: $exec.local("use-redirect", options: $fetch.inline($member@ui-action.route-path-back));
+//     post-action: local-action {
+//       composable: "use-redirect";
+//       options: c(member).a(ui-action).route-path-back;
+//     }
 //   }
 //   *::actions > button:method:not(.ui-route):is(:has(> :parameter), :annotation(api-action[method="DELETE"]))::dialog-options {
 //     add;
@@ -19,14 +25,19 @@
 //     mode: "Confirm";
 //   }
 //   button > dialog { add: text; }
-//   button > dialog > text { data: $fetch.computed("use-localization", l"Are you sure?"); }
+//   button > dialog > text {
+//     data: computed-data {
+//       composable: "use-localization";
+//       options: l`Are you sure?`;
+//     }
+//   }
 //   button:method:has(> :parameter) > dialog::form { add: simple-form; }
 //   ::submit > button { severity: "primary"; }
 //   ::submit > button:method:annotation(api-action[method="DELETE"]) { severity: "danger"; }
-//   form-page::submit > button { label: l"Save"; }
+//   form-page::submit > button { label: l`Save`; }
 //   button > dialog::cancel { add; }
 //   ::cancel > button {
-//     label: l"Cancel";
+//     label: l`Cancel`;
 //     variant: "text";
 //     ::action { remove; }
 //   }
@@ -43,9 +54,9 @@
 // components {
 //   form-page page-title::actions(back) {
 //     add: button {
-//       label: l"Back";
+//       label: l`Back`;
 //       variant: "text";
-//       action: $exec.local("use-redirect-back");
+//       action: local-action { composable: "use-redirect-back"; }
 //     }
 //   }
 // }

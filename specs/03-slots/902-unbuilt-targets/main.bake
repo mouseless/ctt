@@ -1,7 +1,7 @@
 define metamodel { src: "../../model.schema.json"; }
 
 slots {
-  page ::title { add: $type.methods; }
+  page ::title { add: c(type).methods; }
 }
 
 relations {

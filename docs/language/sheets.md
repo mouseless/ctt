@@ -1,6 +1,7 @@
 # Sheets
 
-Not built yet: the `pages` and `locale` exports.
+Not built yet: the `pages` and `locale` exports, and custom properties in
+`config`.
 
 ## Sheet structure
 
@@ -97,6 +98,23 @@ config {
 
 - The last one in import order wins, per target.
 - An unknown setting is a build error, with a "did you mean" hint.
+
+Besides settings, `config` holds the sheets' own values, as CSS custom
+properties: a name starting with `--`, set to a literal, and read in any
+expression with `var()` ([expressions](expressions.md)):
+
+```css
+config {
+  --base-namespace: "Baked.Playground";
+}
+
+annotations {
+  :type { add: namespace { value: var(--base-namespace); } }
+}
+```
+
+- Any `--` name is allowed; the last one set in import order wins.
+- `var()` of a name no `config` sets is a build error.
 
 ## Export
 

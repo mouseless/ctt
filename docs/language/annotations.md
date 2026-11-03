@@ -13,8 +13,8 @@ define annotation {
 }
 
 annotations {
-  :method:is-command { add: updater; }                  /* member selected: add */
-  ui-route:type.entity { path: plural($type.name); }    /* the annotation on a member: edit */
+  :method:is-command { add: updater; }                   /* member selected: add */
+  ui-route:type.entity { path: c(type).name.plural(); }  /* the annotation on a member: edit */
 }
 ```
 

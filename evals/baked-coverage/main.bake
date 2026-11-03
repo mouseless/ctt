@@ -1,6 +1,12 @@
 define metamodel { src: "./model.schema.json"; }
 define model { src: "./model.json"; }
 
+// waits for: custom properties
+// /* the playground's DomainAssemblies(baseNamespace: "Baked.Playground") */
+// config {
+//   --base-namespace: "Baked.Playground";
+// }
+
 /* Baked.Abstractions' attributes, and the components the Vue dump writes */
 import "./abstractions";
 import "./components";

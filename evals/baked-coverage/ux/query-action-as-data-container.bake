@@ -14,19 +14,22 @@
 //   data-container data-table { virtual-scroller-options: null; }
 //   data-container data-table:method:has(> :parameter:annotation(paging[role-option="skip"])) !+10 {
 //     paginator: null;
-//     data-length-context-key: $type.name + ":" + $member.name + ":length";
+//     data-length-context-key: c(type).name + ":" + c(member).name + ":length";
 //   }
 //   input:parameter:annotation(paging[role-option="skip"])::content !+10 { add: paginator; }
 //   input:parameter:annotation(paging[role-option="take"])::content !+10 { add: select; }
 //   input:parameter:annotation(paging[role-option="take"]) > select !+10 {
-//     data: [10, 20, 50, 100];
+//     data: 10, 20, 50, 100;
 //     show-clear: null;
 //     stateful: true;
-//     action: $exec.publish(page-context-key: $type.name + ":" + $path(input).member.method.name + ":take", data: $fetch.model());
+//     action: publish-action {
+//       page-context-key: c(type).name + ":" + c(path, input).member.method.name + ":take";
+//       data: context-data { key: "model"; }
+//     }
 //   }
 // }
 // slots {
-//   data-container:method::inputs { add: $member.parameters; }
+//   data-container:method::inputs { add: c(member).parameters; }
 //   data-panel:method.query-method::inputs(:parameter.paging),
 //   data-panel:method.query-method::inputs(:parameter.sorting) !+10 {
 //     remove;
