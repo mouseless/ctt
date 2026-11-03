@@ -18,28 +18,28 @@
 //       options: c(member).a(ui-action).route-path-back;
 //     }
 //   }
-//   *::actions > button:method:not(.ui-route):is(:has(> :parameter), :annotation(api-action[method="DELETE"]))::dialog-options {
-//     add;
+//   *::actions > button:method:not(.ui-route):is(:has(> :parameter), :annotation(api-action[method="DELETE"])) {
+//     dialog-options: dialog;
 //   }
 //   *::actions > button:method:is(:count(:parameter, max: 3), :annotation(api-action[method="DELETE"])) > dialog {
 //     mode: "Confirm";
 //   }
-//   button > dialog { add: text; }
+//   button > dialog { content: text; }
 //   button > dialog > text {
 //     data: computed-data {
 //       composable: "use-localization";
 //       options: l`Are you sure?`;
 //     }
 //   }
-//   button:method:has(> :parameter) > dialog::form { add: simple-form; }
+//   button:method:has(> :parameter) > dialog { form: simple-form; }
 //   ::submit > button { severity: "primary"; }
 //   ::submit > button:method:annotation(api-action[method="DELETE"]) { severity: "danger"; }
 //   form-page::submit > button { label: l`Save`; }
-//   button > dialog::cancel { add; }
+//   button > dialog { cancel: button; }
 //   ::cancel > button {
 //     label: l`Cancel`;
 //     variant: "text";
-//     ::action { remove; }
+//     action: none;
 //   }
 //   *::actions > button:method.ui-action:annotation(api-action[method="DELETE"]) { icon: "pi pi-trash"; }
 //   *::actions > button:method.ui-action:is(:annotation(api-action[method="PATCH"]), :annotation(api-action[method="PUT"])) { icon: "pi pi-pencil"; }

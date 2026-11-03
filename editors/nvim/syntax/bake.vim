@@ -24,17 +24,16 @@ syn match bakeId /#(/me=e-1
 exe 'syn match bakeField /\[\zs' . s:name . '/'
 syn match bakeOperator /[\^$*]\?=/
 exe 'syn match bakeAttrValue /\%([\^$*]\?=\)\@<=' . s:name . '/'
-syn match bakeOperator /[>,&*+]/
+syn match bakeOperator /[>,&*]/
 
 " Declarations and settings: a name, a ':' and whitespace.
 exe 'syn match bakeProperty /' . s:name . '\%(\.' . s:name . '\)*\ze:\%(\s\|$\)/'
 
 " Expressions.
 exe 'syn match bakeFunction /' . s:name . '\ze(/'
-exe 'syn match bakeVariable /@' . s:name . '/'
 exe 'syn match bakeVariable /--' . s:name . '/'
 syn match bakeFunction /\<\%(l\|l10n\|localize\)\ze`/
-syn keyword bakeBoolean true false null
+syn keyword bakeBoolean true false none
 syn match bakeNumber /\%([a-z0-9-]\)\@1<!-\?\d\+\%(\.\d\+\)\?\>/
 
 " Values: after a ':' and a space, up to ';', '{' or '}'. There a '.name' is

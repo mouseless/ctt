@@ -21,8 +21,6 @@ module Bake::Parsing
     Star
     Ampersand
     Question
-    At
-    Plus
     Tilde
     Equal
     PrefixEqual

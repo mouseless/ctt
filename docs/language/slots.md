@@ -17,26 +17,21 @@ the default isn't wanted.
 **Slot types.** Every UI building block is a component, schemas included. A
 plain `slot` takes any component (`data-panel::content`); a slot typed with a
 component takes only that one (`dialog::open` takes a `button`). Selecting a
-slot selects its positions, where only `add` and `remove` apply. A slot has no
-properties of its own: to edit what sits there, end the path at the component
-(`> button`).
+slot selects its positions, where only `add` and `remove` apply, on lists. A
+single slot is set on its owner, like any prop. A slot has no properties of its
+own: to edit what sits there, end the path at the component (`> button`).
 
-| Slot                                    | In `components`                                       |
-| --------------------------------------- | ----------------------------------------------------- |
-| typed list (`data-table::columns`)      | implied for each entry; the entries come from `slots` |
-| typed single, required (`dialog::open`) | implied, always there                                 |
-| typed single, optional                  | `add;` to show it, `remove;` to drop it               |
-| generic `slot` (`data-panel::content`)  | `add: <component>;`                                   |
+| Slot                                    | In `components`                                                      |
+| --------------------------------------- | -------------------------------------------------------------------- |
+| typed list (`data-table::columns`)      | implied for each entry; the entries come from `slots`                |
+| typed single, required (`dialog::open`) | implied, always there                                                |
+| typed single, optional                  | `dialog-options: dialog;` shows it, `dialog-options: none;` drops it |
+| generic `slot` (`data-panel::content`)  | `content: <component>;`                                              |
 
-`add` takes a value only where the type is open. On a typed slot, `add { ... }`
-sets the new component's properties (`button::dialog-options { add { mode:
-"Dialog"; } }`); on a generic slot, `add: button { ... }` does. Naming a typed
-slot's own type (`add: dialog { ... }` on `::dialog-options`) is allowed but
-redundant, and gets a linter hint; naming another type is a build error.
-
-A family slot (`slot(action)`, or the data slot behind a prop) is open within
-its family: `add` names the kind (`::action { add: remote-action; }`), so a bare
-`add;` isn't enough there.
+A single slot is set with the component it takes, and its block configures it:
+`button { dialog-options: dialog { mode: "Dialog"; } }`. A typed slot takes only
+its type; naming another is a build error. A family slot (`slot(action)`, or the
+data behind a prop) takes any of its family: `button { action: remote-action; }`.
 
 **Positions and content.** `::slot` selects the slot's positions, and
 `::slot(filters)` narrows them. The component at a position is a child of the
@@ -52,9 +47,10 @@ slot.
 | `data-table action-column > button`    | buttons directly in that column's items slot                 |
 | `data-table::actions button`           | every button below, nested dialogs included                  |
 
-- A rule ending at a slot only places: `add` and `remove`, with the new
-  component's properties inside `add { ... }`. Any other declaration there is a
-  build error; to edit, end at the component.
+- A rule ending at a list slot only places: `add` and `remove`, with the new
+  component's properties inside `add: x { ... }`. Any other declaration there,
+  or a rule ending at a single slot, is a build error; to set a single slot,
+  end at its owner, and to edit, end at the component.
 - `remove` differs by target. In `slots` it drops positions with their members;
   in `components` it drops only the component at a position, and the position
   stays (empty, or a missing-component placeholder on a required slot).

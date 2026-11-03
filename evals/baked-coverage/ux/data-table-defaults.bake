@@ -18,13 +18,13 @@
 //   data-table::columns > column:property.ui-data::content > * !theme max {
 //     data: context-data !default {
 //       key: "parent";
-//       prop: "row." + c(path, column).member.a(ui-data).prop;
+//       prop: "row." c(path, column).member.a(ui-data).prop;
 //     }
 //   }
 //   data-table::footer-template column:property.ui-data::content > * !theme max {
 //     data: context-data !default {
 //       key: "parent";
-//       prop: "data." + c(path, column).member.a(ui-data).prop;
+//       prop: "data." c(path, column).member.a(ui-data).prop;
 //     }
 //   }
 //   data-table::actions remote-action:method.ui-action !+10 {
@@ -50,7 +50,7 @@
 //   data-table::columns > column:property[property-type.locatable]::content > * {
 //     data: context-data !default {
 //       key: "parent";
-//       prop: "row." + c(path, column).member.a(ui-data).prop + "." + c(path, column).member.property-type.properties:is(.label).first().a(ui-data).prop;
+//       prop: "row." c(path, column).member.a(ui-data).prop "." c(path, column).member.property-type.properties:is(.label).first().a(ui-data).prop;
 //     }
 //   }
 // }

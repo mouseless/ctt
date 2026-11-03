@@ -5,25 +5,25 @@
 
 // waits for: components, slots, lists in expressions (G12)
 // components {
-//   ::contents > content:method.query-method !-10 { add: data-container; }
-//   data-panel:method.query-method { add: data-container; }
+//   ::contents > content:method.query-method !-10 { content: data-container; }
+//   data-panel:method.query-method { content: data-container; }
 //   input:parameter.paging !+10 {
 //     required: true;
 //     numeric: true;
 //   }
-//   data-container data-table { virtual-scroller-options: null; }
+//   data-container data-table { virtual-scroller-options: none; }
 //   data-container data-table:method:has(> :parameter:annotation(paging[role-option="skip"])) !+10 {
-//     paginator: null;
-//     data-length-context-key: c(type).name + ":" + c(member).name + ":length";
+//     paginator: none;
+//     data-length-context-key: c(type).name ":" c(member).name ":length";
 //   }
-//   input:parameter:annotation(paging[role-option="skip"])::content !+10 { add: paginator; }
-//   input:parameter:annotation(paging[role-option="take"])::content !+10 { add: select; }
+//   input:parameter:annotation(paging[role-option="skip"]) !+10 { content: paginator; }
+//   input:parameter:annotation(paging[role-option="take"]) !+10 { content: select; }
 //   input:parameter:annotation(paging[role-option="take"]) > select !+10 {
 //     data: 10, 20, 50, 100;
-//     show-clear: null;
+//     show-clear: none;
 //     stateful: true;
 //     action: publish-action {
-//       page-context-key: c(type).name + ":" + c(path, input).member.method.name + ":take";
+//       page-context-key: c(type).name ":" c(path, input).member.method.name ":take";
 //       data: context-data { key: "model"; }
 //     }
 //   }

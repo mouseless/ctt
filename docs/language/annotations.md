@@ -36,7 +36,7 @@ annotations {
 - An annotation declares its properties as `name: type;`: `string`, `number`,
   `boolean`, `array` or `object`, with a trailing `?` for nullable (`path:
   string?;`). `target`, `multiple` and `opposite` are reserved for the
-  declaration itself. A value must match its property's type, and `null` is
+  declaration itself. A value must match its property's type, and `none` is
   allowed only where the property is nullable.
 - An `add` may leave a property to a later rule, but by the end of the run every
   annotation, the model's included, must have each non-nullable property set.

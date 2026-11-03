@@ -71,7 +71,7 @@ such as building a REST route, is a plugin function.
   reachable:
 
   ```
-  c(type).methods.map(method, c(method).parameters.map(c(method).name + c(item).name))
+  c(type).methods.map(method, c(method).parameters.map(c(method).name "." c(item).name))
   ```
 
 - `filter` keeps an item when the expression is truthy, as `[field]` is:

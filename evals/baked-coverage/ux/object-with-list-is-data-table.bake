@@ -14,22 +14,22 @@
 // annotations {
 //   ui-data:property.list-of !infra { visible: false; }
 //   /* baked clears these from a component convention, so for every use */
-//   :type.list-property ui-data:property.ui-data:not(.list-of) { label: null; }
+//   :type.list-property ui-data:property.ui-data:not(.list-of) { label: none; }
 // }
 
 // waits for: components, slots, relations, lists in expressions (G12), ordering
 // positions (U2)
 // components {
 //   data-panel:method[return-type:relation(list-property)] {
-//     add: data-table;
+//     content: data-table;
 //   }
 //   data-table:method[return-type:relation(list-property)] {
 //     items-prop: c(member).return-type.r(list-property).name.camel();
 //   }
-//   data-table:method[return-type:relation(list-property)]::footer-template { add; }
+//   data-table:method[return-type:relation(list-property)] { footer-template: footer; }
 //   data-table::footer-template column !+10 {
-//     title: null;
-//     exportable: null;
+//     title: none;
+//     exportable: none;
 //   }
 // }
 // slots {

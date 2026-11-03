@@ -19,7 +19,7 @@ annotations {
 //     }
 //   }
 //   form-page:type#form-sample :method#new-parent !override {
-//     validations: { "name": "useFormSampleValidation" };
+//     validations: { "name": "useFormSampleValidation" }
 //   }
 //   form-page:method#new-parent[type#form-sample] input-group !override { wide: true; }
 // }

@@ -13,8 +13,8 @@ annotations {
 // components {
 //   fieldset::fields > field:property.ui-description { wide: true; }
 //   form-page input-group:parameter.ui-description { wide: true; }
-//   input:parameter.ui-description::content !+10 { add: textarea; }
-//   data-table::columns > column:property.ui-description::content !+10 { add: dialog; }
+//   input:parameter.ui-description !+10 { content: textarea; }
+//   data-table::columns > column:property.ui-description !+10 { content: dialog; }
 //   dialog:property.ui-description::open > button {
 //     icon: "pi pi-eye";
 //     label: l(c(member).name.title());

@@ -3,12 +3,12 @@
 
 // waits for: routes (U12), components, slots
 // components {
-//   page:type#test-page !override { add: tabbed-page { path: "test-page"; } }
+//   page:type#test-page !override { content: tabbed-page { path: "test-page"; } }
 //   tabbed-page:type#test-page > page-title !override { data: "Test Page"; }
 //   tabbed-page:type#test-page::tabs > tab !override { id: "default"; }
 //   ::contents > content:method#get-data[type#test-page] !override {
 //     narrow: true;
-//     add: text { max-length: 20; }
+//     content: text { max-length: 20; }
 //   }
 // }
 // slots {

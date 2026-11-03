@@ -242,8 +242,7 @@ baked coverage gaps for slots and components).
 
 - **U1** An element-less edit of a prop not every component declares:
   FormInputsAreIftaLabel sets `label` on whatever component renders an input.
-  Skipped where the prop is missing, as `add` skips components without a
-  fitting slot?
+  Skipped where the prop is missing?
 - **U2** Positions in an order: columns and inputs sort by an orderable key,
   such as `ui-data`'s `order`; a slot fills in the order `add` gives.
 - **U3** A component's values are never read: a data table's `data-key` is its

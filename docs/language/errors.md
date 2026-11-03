@@ -37,19 +37,18 @@ build (`--mode production`) fails on them, as on errors.
   declare.
 - A role whose `opposite` doesn't name it back.
 - An annotation property it doesn't declare, a value of the wrong type, or
-  `null` on a non-nullable property.
+  `none` on a non-nullable property.
 - An annotation still missing a non-nullable property when the run ends.
 - A rule whose kind filter names no kind its annotation targets.
 - An `x-ref` naming no kind.
 - A component element or slot in `annotations` or `relations`.
 - A `slots` path that doesn't end in a slot.
-- A declaration other than `add` or `remove` in a rule that ends at a slot.
+- A declaration other than `add` or `remove` in a rule that ends at a list slot,
+  or any rule ending at a single slot: a single slot is set on its owner.
 - A short component name that's still ambiguous, without its `outer--` prefix.
 - `> element` after a typed slot naming a type the slot can't hold.
-- `add: <component>` on a typed slot naming another component.
-- `add` on a component with no unnamed slot that fits (`button { add: dialog;
-  }`: button's only unnamed slot takes actions). An element-less compound skips
-  such components instead.
+- A typed slot given another component (`dialog-options: button;`).
+- Numbers or names side by side (`page-sizes: 5 10;`): only texts join.
 - A required slot with no component at its path: a warning; development builds
   render a missing-component placeholder.
 - A non-nullable prop that no rule sets on a placed component.

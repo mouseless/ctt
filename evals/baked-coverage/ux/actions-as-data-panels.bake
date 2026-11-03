@@ -4,8 +4,8 @@
 
 // waits for: components, slots, lists in expressions (G12), context reads
 // components {
-//   ::contents > content:method { add: data-panel; }
-//   data-panel:method::title { add: inline-data; }
+//   ::contents > content:method { content: data-panel; }
+//   data-panel:method { title: l(c(member).name); }
 //   data-panel::inputs > input > *:parameter {
 //     label.mode: "float";
 //     label.variant: "on";

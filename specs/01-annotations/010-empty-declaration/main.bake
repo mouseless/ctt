@@ -1,0 +1,18 @@
+define metamodel { src: "../../model.schema.json"; }
+define model { "types": [{ "name": "Order" }] }
+
+define annotation {
+  ui-route {
+    target: type;
+    path: string;
+  }
+  entity { target: type; }
+}
+
+annotations {
+  /* a ';' after a '}' is an empty declaration, skipped as CSS does */
+  :type#order {
+    add: ui-route { path: "orders"; };
+    add: entity;;
+  }
+}

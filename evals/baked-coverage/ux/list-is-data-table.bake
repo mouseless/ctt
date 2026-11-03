@@ -6,7 +6,7 @@
 // member's fields (G9), lists in expressions (G12), ordering positions (U2)
 // components {
 //   :is(data-panel, data-container):method[return-type[interfaces#i-enumerable]] {
-//     add: data-table;
+//     content: data-table;
 //   }
 // }
 // slots {

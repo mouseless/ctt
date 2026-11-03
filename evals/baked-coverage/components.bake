@@ -61,7 +61,7 @@
 //     submit: slot(button);
 //     horizontal: boolean?;
 //     show-validation-summary: boolean?;
-//     @action?;
+//     action: slot(action)?;
 //   }
 //
 //   form-page {
@@ -72,7 +72,7 @@
 //     sections: slots(section);
 //     show-validation-summary: boolean?;
 //     validations: array?;
-//     @action;
+//     action: slot(action);
 //
 //     section {
 //       key: string;
@@ -195,7 +195,7 @@
 //     severity: string?;
 //     rounded: boolean?;
 //     size: string?;
-//     @action?;
+//     action: slot(action)?;
 //     dialog-options: slot(dialog)?;
 //
 //     dialog {
@@ -311,7 +311,7 @@
 //     severity: string?;
 //     icon: string?;
 //     localize-message: boolean?;
-//     @action?;
+//     action: slot(action)?;
 //   }
 //
 //   default-layout {

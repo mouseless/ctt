@@ -3,4 +3,4 @@ expected:
   line: 12
   column: 33
   severity: error
-  message: "'path' can't be null"
+  message: "'path' can't be none"

@@ -19,13 +19,13 @@ define layer {
 
 // waits for: components, routes (U12)
 // components {
-//   page:type { add: simple-page; }        /* or tabbed-page, as its route says */
-//   :is(simple-page, tabbed-page):type::title !min { add: page-title; }
+//   page:type { content: simple-page; }   /* or tabbed-page, as its route says */
+//   :is(simple-page, tabbed-page):type !min { title: page-title; }
 //   page-title:type !min {
 //     data: l(c(route).title);
 //     description: l(c(route).description);
 //   }
-//   page page-title:type::icon { add: avatar; }   /* when the route has an icon */
+//   page page-title:type { icon: avatar; }   /* when the route has an icon */
 //   page page-title::icon > avatar {
 //     icon: c(route).icon !default;
 //     size: "large" !default;
@@ -54,7 +54,7 @@ define layer {
 // /* an enum's data is its values, each labeled Type.Value, localized */
 // components {
 //   *:type[is-enum] !min {
-//     data: c(member).enum-values.each({ "label": l(c(type).name + "." + c(item).name), "value": c(item).name.camel() });
+//     data: c(member).enum-values.each({ "label": l(c(type).name "." c(item).name), "value": c(item).name.camel() });
 //   }
 // }
 
@@ -129,7 +129,7 @@ define layer {
 
 // waits for: components, baked's plugin function route, data kinds (U9)
 // components {
-//   *:method::data !min { add: remote-data; }
+//   *:method !min { data: remote-data; }
 //   remote-data:method !min {
 //     path: route(c(member).a(api-action));
 //     query: computed-data {
@@ -155,7 +155,7 @@ define layer {
 //     }
 //   }
 //
-//   *:method.ui-action::action !min { add: remote-action; }
+//   *:method.ui-action !min { action: remote-action; }
 //   remote-action:method !min {
 //     path: route(c(member).a(api-action));
 //     method: c(member).a(api-action).method;
@@ -183,10 +183,10 @@ define layer {
 
 // waits for: components, routes (U12)
 // components {
-//   page:method { add: form-page; }   /* as its route says */
+//   page:method { content: form-page; }   /* as its route says */
 //   form-page:method !min {
-//     ::title { add: page-title; }
-//     ::action { add: remote-action; }
+//     title: page-title;
+//     action: remote-action;
 //   }
 //   page-title:method {
 //     data: l(c(route).title);
@@ -207,17 +207,17 @@ define layer {
 // /* a data table's data is its method's; inline or computed data, where a
 //    rule adds one, wins over remote */
 // components {
-//   data-table:method::data !min { add: remote-data; }
+//   data-table:method !min { data: remote-data; }
 //   data-table:method::actions > column !min {
 //     key: "actions";
-//     ::content { add: composite; }
+//     content: composite;
 //   }
 //   data-table:method !min {
 //     export-options.csv-separator: ";";
-//     export-options.file-name: l(c(member).name + ".ExportFileName");
+//     export-options.file-name: l(c(member).name ".ExportFileName");
 //   }
 //   data-table:method::footer-template > footer !min {
-//     label: l(c(member).name + ".FooterLabel");
+//     label: l(c(member).name ".FooterLabel");
 //   }
 // }
 
@@ -235,15 +235,15 @@ define layer {
 //     }
 //   }
 //   button:method > dialog !min { header: l(c(member).name.title()); }
-//   button:method:not(:has(> :parameter)) > dialog::submit !min { add; }
+//   button:method:not(:has(> :parameter)) > dialog !min { submit: button; }
 // }
 
 // waits for: components, slots, :not(), lists in expressions (G12)
 // /* a non-GET action among the contents is a simple form, titled, with its
 //    parameters as inputs */
 // components {
-//   ::contents > content:method:not(:annotation(api-action[method="GET"])) { add: simple-form; }
-//   simple-form:method !min { ::action { add: remote-action; } }
+//   ::contents > content:method:not(:annotation(api-action[method="GET"])) { content: simple-form; }
+//   simple-form:method !min { action: remote-action; }
 //   ::contents > content > simple-form:method { title: l(c(member).name.title()); }
 // }
 // slots {
@@ -357,19 +357,19 @@ define layer {
 // waits for: routes and an app root (U12), components, expressions in JSON
 // values (G6), data kinds (U9)
 // components {
-//   app::error {
-//     add: error-page {
+//   app {
+//     error: error-page {
 //       error-infos: {
 //         "403": { "title": l`Access Denied`, "message": l`You do not have the permission to view the address or data specified.`, "showSafeLinks": true },
 //         "404": { "title": l`Page Not Found`, "message": l`The page you want to view is either deleted or outdated.`, "showSafeLinks": true },
 //         "500": { "title": l`Unexpected Error`, "message": l`Please contact system administrator.` },
 //         "999": { "title": l`Application Error`, "message": l`Please contact system administrator.` }
-//       };
+//       }
 //       data: computed-data { composable: "use-error"; }
 //     }
 //   }
-//   app::inline-error {
-//     add: message {
+//   app {
+//     inline-error: message {
 //       icon: "pi pi-exclamation-circle";
 //       severity: "error";
 //     }
@@ -379,7 +379,7 @@ define layer {
 //   error-page::safe-links { add: c(routes):is([error-safe-link]); }
 // }
 // components {
-//   error-page::safe-links > * { add: card-link; }
+//   error-page::safe-links > * { content: card-link; }
 // }
 
 // waits for: routes (U12), components, slots, data kinds (U9)
@@ -387,8 +387,8 @@ define layer {
 //    header with every enabled route; and a modal layout */
 // components {
 //   layout#default {
-//     ::side-menu { add: side-menu { data: computed-data { composable: "use-route"; } } }
-//     ::header { add: header { data: computed-data { composable: "use-route"; } } }
+//     side-menu: side-menu { data: computed-data { composable: "use-route"; } }
+//     header: header { data: computed-data { composable: "use-route"; } }
 //   }
 //   side-menu::menu > item {
 //     route: c(member).path;
@@ -411,8 +411,8 @@ define layer {
 // /* a menu page links its child routes as cards; the index links every
 //    side-menu route; with sections, each is titled and the links filter */
 // components {
-//   page:route { add: menu-page; }         /* as its route says */
-//   menu-page::sections > section > filterable { add: card-link; }
+//   page:route { content: menu-page; }   /* as its route says */
+//   menu-page::sections > section > filterable { content: card-link; }
 //   card-link:route {
 //     route: c(member).path;
 //     title: l(c(member).title);

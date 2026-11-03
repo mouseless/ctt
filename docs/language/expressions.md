@@ -1,16 +1,21 @@
 # Expressions
 
 Not built yet: everything but literals. Context reads, function calls,
-localized text, `var()`, `+`, lists and JSON objects say "not supported yet".
+localized text, `var()`, joined texts, lists and JSON objects say "not supported
+yet".
 
-A value is a literal, a JSON object, a `+` concatenation, or a call: a function,
-reading the run's context or a sheet's value, then navigated with `.`. Calls and
-`.` are all an expression has; there are no other symbols. Several values,
-separated by commas, make a list.
+A value is a literal, a JSON object, or a call: a function, reading the run's
+context or a sheet's value, then navigated with `.`. Calls and `.` are all an
+expression has; there are no other symbols. Texts side by side join into one,
+and several values separated by commas make a list.
 
 - **Literals**: strings in double quotes only (`"text"`), numbers (`12`, `-3`,
-  `1.5`), `true`, `false`, and `null` to clear a property (`icon: null;`);
-  `remove:` removes a thing (`remove: button;`).
+  `1.5`), `true`, `false`, and `none` to clear a value (`icon: none;`), as CSS
+  writes `content: none`.
+- **Joining**: texts written side by side join into one, as CSS's `content`
+  does: `prop: "row." c(member).a(ui-data).prop;`. Only texts join (strings,
+  templates, calls giving text); numbers or names side by side are a build
+  error, so a forgotten comma in a list fails.
 - **Lists**: values separated by commas, as CSS writes `font-family`:
   `page-sizes: 5, 10, 25;`, `route-parts: c(type).name.plural(), "items";`. A
   list property given one value holds a list of one. A list takes no brackets;
@@ -34,7 +39,7 @@ separated by commas, make a list.
 - **Sheet values**: `var(--name)` reads a value a `config` sets, as CSS reads a
   custom property: `var(--base-namespace)` ([sheets](sheets.md#config)).
 - **Names**: bare words the compiler resolves and checks at build time: kinds,
-  roles, annotations, components and functions. `true`, `false` and `null` are
+  roles, annotations, components and functions. `true`, `false` and `none` are
   reserved and never names.
 
 ## Context, annotations and relations

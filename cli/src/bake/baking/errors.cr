@@ -17,7 +17,7 @@ module Bake::Baking
   sheet_error MissingTypeError, name : String, message: "'#{name}' needs a type, as in '#{name}: string'"
   sheet_error MixedEditsError, message: "every selector of the list must edit the same annotation, or none"
   sheet_error NoRuleError, message: "no rule starts here"
-  sheet_error NotNullableError, property : String, message: "'#{property}' can't be null"
+  sheet_error NotNullableError, property : String, message: "'#{property}' can't be none"
   sheet_error PropertyOnMemberError, property : String, message: "'#{property}' can't be set on a member; use add or remove to place an annotation"
   sheet_error RemoveBlockError, message: "'remove' takes no block"
 

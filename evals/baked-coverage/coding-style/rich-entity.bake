@@ -4,7 +4,7 @@ annotations {
   // full id; IEntityContext<> is matched by name
   // /* a type taking an IEntityContext of itself is an entity */
   // :type:has(> :constructor > :parameter[parameter-type#(
-  //   "IEntityContext<" + c(member).full-id + ">"
+  //   "IEntityContext<" c(member).full-id ">"
   // )]) !infra {
   //   add: entity;
   // }

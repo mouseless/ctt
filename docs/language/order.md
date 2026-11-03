@@ -48,11 +48,13 @@ define layer {
   <name>`; with none, it goes last. Placing an existing entry again moves it:
   the last placement wins. A `before:` or `after:` naming no entry warns, and
   places the entry last.
-- The phase is never written; the declaration decides it. `add` and `remove`
-  build: they decide what exists. Every other declaration configures what
-  exists, the block after `add: x { ... }` included. So a later tier's builds
-  see the earlier tier's values, and a build that reads a configured value goes
-  in a later tier:
+- The phase is never written; the declaration decides it. Declarations that
+  place or take away build: they decide what exists. These are `add`, `remove`,
+  and a prop given a component or a slot given `none` (`action: remote-action`,
+  `action: none`). Every other declaration configures what exists, the block
+  after a placement (`add: x { ... }`, `action: x { ... }`) included. So a later
+  tier's builds see the earlier tier's values, and a build that reads a
+  configured value goes in a later tier:
 
 ```css
 define layer { tier { derived { after: main; } } }

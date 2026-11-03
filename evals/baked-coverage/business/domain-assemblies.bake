@@ -35,7 +35,7 @@ annotations {
   //    keeps its namespace, where baked writes "" */
   // :type !infra {
   //   add: namespace {
-  //     value: c(type).namespace.full-id.replace(var(--base-namespace) + ".", "");
+  //     value: c(type).namespace.full-id.replace(var(--base-namespace) ".", "");
   //   }
   // }
 

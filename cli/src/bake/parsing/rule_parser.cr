@@ -15,7 +15,7 @@ module Bake::Parsing
 
       open = cursor.expect(TokenKind::LeftBrace, "{")
       declarations = [] of Syntax::Declaration
-      cursor.until_closed(open) { @parsers.recovering { declarations << @parsers.declarations.parse } }
+      cursor.until_closed(open) { @parsers.recovering { declarations << @parsers.declarations.parse unless cursor.accept?(TokenKind::Semicolon) } }
 
       Syntax::Rule.new(selectors, declarations, first.position, first.comment, order)
     end

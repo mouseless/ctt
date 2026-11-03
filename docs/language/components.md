@@ -5,14 +5,14 @@ Not built yet: the `components` target and `define component`.
 ## Component paths
 
 In `components`, a path reads from the outside in, starting at the root
-component `page`. A rule ends at a slot's positions or at a component (its
-unnamed slots) to add, or at a component to edit.
+component `page`. A rule ends at a list slot's positions to add or remove, or
+at a component to set its props, slots included.
 
 ```css
 components {
   page.query ::title ::actions(:method.updater) { add: button; }                      /* positions: add */
-  page.query ::title ::actions > button:method.updater { label: l(c(member).name); }  /* component: edit */
-  :parameter.ui-description { add: textarea; }                                        /* any renderer: its content slot */
+  page.query ::title ::actions > button:method.updater { label: l(c(member).name); }  /* component: set */
+  :parameter.ui-description { content: textarea; }                                    /* any renderer: its content */
 }
 ```
 
@@ -26,9 +26,8 @@ components {
   other component is placed into a slot.
 - `page::title` is page's own slot; `page ::title`, with a space, is any
   `::title` below a page.
-- An element-less compound is `*`: every component rendering the member. `add`
-  there skips components without a fitting unnamed slot; edits apply to all of
-  them.
+- An element-less compound is `*`: every component rendering the member, and
+  what it sets applies to all of them.
 - A path not starting with `page` matches anywhere:
   `field:property.ui-description { ... }`.
 
@@ -39,18 +38,15 @@ top-level component wins, then a nested one if only one component has it. When
 it's still ambiguous, prefix the outer name with `--`: `data-table--column`.
 Kebab names never contain `--`, so the boundary is clear.
 
-In a rule that ends at a component, `add:` places into its best-fitting unnamed
-slot, while every other declaration configures the component itself:
+In a rule that ends at a component, every declaration sets one of its props,
+the slots included; the unnamed slots go by their reserved names:
 
 ```css
 data-panel:method.updater {
-  add: simple-form;   /* into the data-panel's content slot */
-  collapsed: true;    /* the data-panel itself */
+  content: simple-form;
+  collapsed: true;
 }
 ```
-
-With an element named, a component with no fitting unnamed slot is a build
-error; an element-less compound skips such components silently.
 
 **A fully explicit path**, from the page root down to one parameter's textarea:
 
@@ -107,7 +103,7 @@ define component {
     icon: string?;
     label: string?;
     variant: string?;
-    @action;
+    action: slot(action)?;
     dialog-options: slot(dialog)?;
 
     dialog {
@@ -121,47 +117,40 @@ define component {
 }
 ```
 
-- `name: type;` is a prop or a slot; `name { ... }` inside a component is a
-  nested component.
-- Prop types are `string`, `number`, `boolean`, `array` and `object`; a trailing
-  `?` makes one nullable. A non-nullable prop that no rule sets is a build
-  error.
-- Slot types are `slot` (any component), `slot(button)` (typed), `slots` (a list
-  of any components) and `slots(column)` (a typed list); a trailing `?` makes a
-  slot optional.
+- `name: type;` is a prop; `name { ... }` inside a component is a nested
+  component.
+- A prop holds data, typed `string`, `number`, `boolean`, `array` or `object`,
+  or components, typed `slot` (any component), `slot(button)` (typed), `slots`
+  (a list of any components) or `slots(column)` (a typed list). A prop holding
+  components is a slot, reached in selectors with `::name`. A trailing `?` makes
+  a prop optional; a required data prop that no rule sets is a build error, and
+  a required slot is a warning ([Slots](slots.md)).
 - A nested name shadows a top-level one inside its outer component, as in C#:
   inside `button`, `dialog` is `button--dialog`. Outside, `dialog` is the
   top-level one; write `button--dialog` for the nested one.
 - `define` blocks hold definitions only (`name { ... }` and settings); rule
   targets like `components` hold selector rules. Mixing them is a build error.
-- `content` and `action` are reserved slot names, for the two unnamed slots:
-  - `slot;` or `slot?;` is the content slot (long form `content: slot;`), always
-    single and untyped: Vue's unnamed `<slot />`, written `::content` in
-    selectors.
-  - `@action;` or `@action?;` is the action slot (long form `action:
-    slot(action);`; `slot(action);` also works, but `@action;` is preferred),
-    written `::action`.
+- `content` and `action` are reserved names, for the two unnamed slots:
+  `content: slot;` (short `slot;`) is Vue's unnamed `<slot />`, single and
+  untyped; `action: slot(action);` is the unnamed action. In selectors they're
+  `::content` and `::action`.
 - `>` from a component reaches components in any of its slots, so `button >
   remote-action` finds the action and `data-panel > data-table` the content;
   `::name` binds one slot (`column::content > *`). Plain descent passes through
   every slot.
-- `add` on a component places into the unnamed slot that fits, and a family
-  match beats the untyped `content`: `button { add: remote-action; }` goes to
-  `action`.
-- `@name;` declares an emit, short for `name: slot(action);`; `@name?;` makes it
-  optional (`name: slot(action)?;`). The reserved emit is `@action;`. Only the
-  declaration uses `@`; rules and selectors use the plain name (`name:
-  remote-action { ... }`, `::name`).
+- An emit is a slot typed with the dump's action family: `submit:
+  slot(action);`, optional with `?`. Rules set it like any slot (`submit:
+  remote-action { ... }`) and selectors reach it as `::submit`.
 
 ## Data and actions
 
-Any slot takes a component two ways: in place, written on the slot, or by a rule
-reaching it. A prop is a slot too, so dynamic data works the same way, and a
-literal is inline data.
+A slot is set like any prop, in place, and a rule reaching it can configure
+what's there. Dynamic data works the same way, since data comes from the dump's
+data components; a literal is inline data.
 
 ```css
 components {
-  /* in place */
+  /* set in place */
   button:method.ui-action {
     label: "Run";
     action: remote-action {
@@ -172,25 +161,22 @@ components {
     }
   }
 
-  /* or by a rule */
-  button:method.ui-action::action { add: remote-action; }
-  button:method.ui-action > remote-action {
-    params: context-data {
-      key: "parent";
-      prop: "row";
-    }
-  }
+  /* configured by a rule reaching it */
+  button:method.ui-action > remote-action { method: "POST"; }
 }
 ```
 
-- `slot: component { ... }` is short for `::slot { add: component { ... } }`, for
-  any slot: named, a prop, or a reserved one (`content: ...`, `action: ...`).
-  Without a block, `slot: component;` adds it as it is. A list slot takes
-  several, separated by commas as any list: `parts: a { ... }, b { ... }`. A
-  rule reaching the slot configures the same component (`::slot > component {
-  ... }`).
+- `slot: component { ... }` sets a single slot, replacing what an earlier rule
+  set, and configures the component it placed; `slot: component;` sets it as it
+  is. A list slot takes a list, separated by commas as any list: `parts: a {
+  ... }, b { ... }`.
+- `slot: none;` empties a slot, as `name: none;` clears any prop.
+- To add to a list slot from several rules, each rule ends at the slot and adds:
+  `data-table:method::actions { add: button; }`. `add:` and `remove:` work only
+  on lists: a list slot's positions, and a member's annotations.
 - A literal on a prop is the data itself: `label: "Run";`.
+- A rule reaching a slot hits what's there however it got there, set in place
+  or added, as long as it runs after the placement ([Order](order.md)).
 - Data and action components (`remote-data`, `context-data`, `remote-action`,
   `publish-action`, ...) come from the dump, like any other; the language names
-  none. An emit is a slot of the dump's `action` family ([Component
-  declarations](#component-declarations)).
+  none.

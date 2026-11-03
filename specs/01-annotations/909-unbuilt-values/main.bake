@@ -12,10 +12,10 @@ annotations {
   ui-route:type { path: plural("order"); }
   ui-route:type { path: l`Orders`; }
   ui-route:type { path: l("orders"); }
-  ui-route:type { path: "a" + "b"; }
+  ui-route:type { path: "a" "b"; }
   ui-route:type { path: "orders", "admin"; }
   ui-route:type { path: "orders".title(); }
-  ui-route:type { path: { "path": "orders" }; }
+  ui-route:type { path: { "path": "orders" } }
   ui-route:type { path: localize`Orders`; }
   ui-route:type { path: var(--base); }
 }

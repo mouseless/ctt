@@ -58,7 +58,7 @@ components {
 
   page.query ::title ::actions > button:method.updater {
     variant: "primary" !theme max;
-    tooltip: c(path, page).member.name + " / " + c(member).name !default;
+    tooltip: c(path, page).member.name " / " c(member).name !default;
   }
 }
 ```
@@ -66,9 +66,9 @@ components {
 ## Real baked features
 
 Two existing baked features, rewritten as sheets. Both assume a base sheet that
-gives every member its default component (`column:property { add: text; }`) and
-adds the optional actions column where a table has actions (`data-table::actions
-{ add; }`). Without it, the column and dialog content they edit would render
+gives every member its default component (`column:property { content: text;
+}`) and sets the optional actions column where a table has actions
+(`data-table:method { actions: action-column; }`). Without it, the column and dialog content they edit would render
 missing-component placeholders, and the actions column rules would match
 nothing. Both also use a `theme` tier and an `infra` level, defined as in
 [Order](language/order.md).
@@ -90,14 +90,14 @@ annotations !infra {
 components {
   field:property.ui-description { wide: true; }
 
-  data-table::columns(.ui-description) > column !theme { add: dialog; }
+  data-table::columns(.ui-description) > column !theme { content: dialog; }
 
   dialog.ui-description::open > button {
     icon: "pi pi-eye";
     label: l(c(member).name.title());
   }
 
-  :parameter.ui-description { add: textarea; }
+  :parameter.ui-description { content: textarea; }
   input-group:parameter.ui-description { wide: true; }
 
   dialog:property::content > * { data: context-data !default { key: "parent"; } }
@@ -139,14 +139,14 @@ components {
   data-table::columns(.ui-data) > column::content > * {
     data: context-data !default !theme max {
       key: "parent";
-      prop: "row." + c(member).a(ui-data).prop;
+      prop: "row." c(member).a(ui-data).prop;
     }
   }
 
   data-table::columns(.ui-data) > column::footer-template > * {
     data: context-data !default !theme max {
       key: "parent";
-      prop: "data." + c(member).a(ui-data).prop;
+      prop: "data." c(member).a(ui-data).prop;
     }
   }
 

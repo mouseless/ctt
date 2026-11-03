@@ -12,7 +12,7 @@
 // components {
 //   simple-page::contents > content:type {
 //     key: "fields";
-//     add: fieldset;
+//     content: fieldset;
 //   }
 // }
 
@@ -21,13 +21,13 @@
 //   field:property.ui-data[property-type.locatable]::content > * {
 //     data: context-data !default {
 //       key: "parent";
-//       prop: "data." + c(path, field).member.a(ui-data).prop + "." + c(path, field).member.property-type.properties:is(.label).first().a(ui-data).prop;
+//       prop: "data." c(path, field).member.a(ui-data).prop "." c(path, field).member.property-type.properties:is(.label).first().a(ui-data).prop;
 //     }
 //   }
 //   field:property.ui-data::content > * !theme max {
 //     data: context-data !default {
 //       key: "parent";
-//       prop: "data." + c(path, field).member.a(ui-data).prop;
+//       prop: "data." c(path, field).member.a(ui-data).prop;
 //     }
 //   }
 // }

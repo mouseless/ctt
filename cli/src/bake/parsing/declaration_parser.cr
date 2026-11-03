@@ -2,10 +2,13 @@ module Bake::Parsing
   # `property: value;`, with an order, and after `add: x` a block of
   # declarations editing what it added.
   class DeclarationParser
-    LITERALS = {"true" => Syntax::ValueKind::Boolean, "false" => Syntax::ValueKind::Boolean, "null" => Syntax::ValueKind::Null}
+    LITERALS = {"true" => Syntax::ValueKind::Boolean, "false" => Syntax::ValueKind::Boolean, "none" => Syntax::ValueKind::Null}
 
     # The names of `l`, which a template follows: ``l`Save` ``.
     LOCALIZE = {"l", "l10n", "localize"}
+
+    # Tokens that start a value: one right after another joins them.
+    VALUE_STARTS = {TokenKind::Text, TokenKind::Template, TokenKind::Number, TokenKind::Name}
 
     def initialize(@parsers : ParserRegistry)
     end
@@ -28,7 +31,7 @@ module Bake::Parsing
       block = [] of Syntax::Declaration
       if cursor.current.kind.left_brace?
         open = cursor.advance
-        cursor.until_closed(open) { @parsers.recovering { block << parse } }
+        cursor.until_closed(open) { @parsers.recovering { block << parse unless cursor.accept?(TokenKind::Semicolon) } }
       else
         cursor.end_statement
       end
@@ -51,12 +54,18 @@ module Bake::Parsing
       raise Diagnostics::NotSupportedError.new(token.position, "#{token.text}`…`") if LOCALIZE.includes?(token.text) && attached_to?(cursor.peek, TokenKind::Template)
     end
 
-    # After a value: `+` concatenation, `.title()` conversions and lists.
+    # After a value: texts side by side, `.title()` conversions and lists.
     private def unbuilt_after_value : Nil
       current = cursor.current
-      raise Diagnostics::NotSupportedError.new(current.position, "+") if current.kind.plus?
+      raise Diagnostics::NotSupportedError.new(current.position, "… …") if VALUE_STARTS.includes?(current.kind) && !next_declaration?(current)
       raise Diagnostics::NotSupportedError.new(current.position, "…, …") if current.kind.comma?
       raise Diagnostics::NotSupportedError.new(current.position, ".#{cursor.peek.text}()") if current.kind.dot? && !current.spaced
+    end
+
+    # `title: …` after a value missing its ';' starts the next declaration, not
+    # a second text.
+    private def next_declaration?(token : Token) : Bool
+      token.kind.name? && attached_to?(cursor.peek, TokenKind::Colon)
     end
 
     private def attached_to?(token : Token, kind : TokenKind) : Bool

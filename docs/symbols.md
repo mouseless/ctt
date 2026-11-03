@@ -29,8 +29,6 @@ Anything else is an `unexpected character`. Meaning:
 | `$=`    | `SuffixEqual`                 | a field that ends with: `[name$=description]`                                              |
 | `*=`    | `SubstringEqual`              | a field that contains: `[name*=total]`                                                     |
 | `?`     | `Question`                    | an optional prop or slot                                                                   |
-| `@`     | `At`                          | an emit in a component: `@action;` (not built yet)                                         |
-| `+`     | `Plus`                        | joins values: `"a" + "b"` (not built yet)                                                  |
 | `~`     | `Tilde`                       | none yet; read so a CSS habit (`[name ~= x]`) gets a clear error                           |
 
 Grammar symbols not yet here (`#(`) join when a fixture needs them.

@@ -27,8 +27,8 @@ annotations {
 // /* a string-returning action shows as text, the app's own my-text in a data
 //    panel */
 // components {
-//   data-panel:method[return-type#string] { add: text; }
-//   data-panel:method[return-type#string] > text { add: my-text; }
+//   data-panel:method[return-type#string] { content: text; }
+//   data-panel:method[return-type#string] > text { content: my-text; }
 //   text:method { max-length: 100; }
 //   my-text:method { something-extra: "this is extra!"; }
 // }

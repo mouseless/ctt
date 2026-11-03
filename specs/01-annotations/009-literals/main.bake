@@ -14,7 +14,7 @@ define annotation {
 annotations {
   /* no title, and ranked before the rest */
   ui-route:type#order {
-    title: null;
+    title: none;
     rank: -1.5;
   }
 }
