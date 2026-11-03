@@ -9,8 +9,7 @@ define layer {
    has a path, title, description, icon and a page builder, a menu or a type
    or method with its page component (U12). */
 
-// waits for: field names (G1), :has(), >, expressions in JSON values (G6),
-// a computed key (G11)
+// waits for: :has(), >, expressions in JSON values (G6), a computed key (G11)
 // /* a dynamic route's [id] param is the id property's route name */
 // annotations {
 //   ui-route:type:annotation(ui-route[path*="[id]"]):has(> :property.id-property) !infra {
@@ -72,11 +71,12 @@ define layer {
 /* Theme.Default, properties. A property's component goes by its type: the
    drill (theme/theme.bake) puts the type at the content, so these filter the
    position. */
-annotations {
-  ui-data:property.id-property !infra { visible: false; }
-}
+// waits for: ui-data (the rule below)
+// annotations {
+//   ui-data:property.id-property !infra { visible: false; }
+// }
 
-// waits for: field names (G1), text conversions, $ expressions
+// waits for: text conversions, $ expressions
 // annotations {
 //   :property[is-public] !infra -10 {
 //     add: ui-data {
@@ -97,9 +97,8 @@ annotations {
 //   :property::content(:is(#date-time, #date-time\?)) !min { add: date { format: "dd-MM-yyyy HH:mm:ss"; } }
 // }
 
-// waits for: components, field names (G1), locale keys hit for a runtime
-// lookup (U14): baked builds the enum's data only so its Type.Value keys
-// reach the locale files
+// waits for: components, locale keys hit for a runtime lookup (U14): baked
+// builds the enum's data only so its Type.Value keys reach the locale files
 // components {
 //   tag:type[is-enum] !min {
 //     localization-prefix: $member.name;
@@ -120,9 +119,10 @@ annotations {
 /* Theme.Default, methods. A method's remote data and action go to its API
    route: the action's route parts, kebab-cased and joined, with its route
    parameters at their positions (route(), G7). */
-annotations {
-  :method.api-action !theme absolutemin { add: ui-action; }
-}
+// waits for: an api-action (binding/rest.bake)
+// annotations {
+//   :method.api-action !theme absolutemin { add: ui-action; }
+// }
 
 // waits for: assertions (G15): a GET, DELETE or TRACE remote action with a
 // body fails the build
@@ -263,7 +263,7 @@ annotations {
 //   input-group:parameter.api-parameter !min { key: $member@group.names.input-group; }
 // }
 
-// waits for: components, field names (G1), :is(), :not()
+// waits for: components, :is(), :not()
 // components {
 //   input:parameter.api-parameter !min { name: $member@api-parameter.name; }
 //   input:parameter.api-parameter:not([is-nullable]) { required: true; }
@@ -300,7 +300,7 @@ annotations {
 //   }
 // }
 
-// waits for: components, field names (G1), :is()
+// waits for: components, :is()
 // components {
 //   input:parameter[parameter-type#bool\?]:is(:annotation(api-parameter[from="body"]), :annotation(api-parameter[from="form"])) > input-checkbox {
 //     indeterminate: true;

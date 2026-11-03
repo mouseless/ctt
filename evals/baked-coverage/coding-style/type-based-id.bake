@@ -5,7 +5,7 @@
 annotations {
   :namespace#baked :namespace#business :type#id !infra +10 { remove: primitive; }
 
-  // waits for: field names (G1), text conversions, $ expressions
+  // waits for: text conversions, $ expressions
   // :property[property-type#id] !global min {
   //   add: id-property { route-name: $member.name.camel(); }
   // }

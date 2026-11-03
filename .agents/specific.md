@@ -171,8 +171,18 @@ them.
   as one more case, `baked-coverage` (`BAKED_COVERAGE` in
   `cli/spec/fixtures_spec.cr`). Rules bake runs today are live and checked by
   its `export.yml`; the rest is commented out with `//`, saying what it waits
-  for. Building a construct means uncommenting what now runs. The folder goes
-  once `specs/` holds it all.
+  for. Every live rule hits a member of its `model.json`, the user's rule: one
+  that can't yet stays commented, or the slice grows by the playground members
+  it names (from `../baked`). Until bake checks it ([PLAN.md](../PLAN.md), every
+  rule is expected to hit), check by hand with a one-off script reopening
+  `Baking::Program` to record each step's matched rule. Building a construct
+  means uncommenting what now runs. The folder goes once `specs/` holds it all.
+- `editors/nvim/` is a temporary Neovim syntax for the user to review, regex
+  only: a keyword or symbol added to [docs/bake.ebnf](../docs/bake.ebnf) goes
+  into `syntax/bake.vim` too. Check it headlessly with `nvim --headless
+  --clean -n`, printing `synIDattr(synID(…))` per token, and
+  `NVIM_LOG_FILE` in the scratch folder: in the sandbox nvim otherwise writes
+  `nvim.log` into the repo.
 - `make init` (alias `make fix-owners`) runs a setup script from
   `cihandeniz/config-files` with `sudo`, pinned by commit and SHA256; bump both
   together.

@@ -1,7 +1,7 @@
 /* CodingStyle.RichEntity. The NHibernate instantiator is runtime. */
 annotations {
-  // waits for: field names (G1), :has(), >, comparing with the rule's own
-  // member (G4), reading a full id; IEntityContext<> is matched by name
+  // waits for: :has(), >, comparing with the rule's own member (G4), reading a
+  // full id; IEntityContext<> is matched by name
   // /* a type taking an IEntityContext of itself is an entity */
   // :type:has(> :constructor > :parameter[parameter-type#(
   //   "IEntityContext<" + $member.full-id + ">"
@@ -9,13 +9,14 @@ annotations {
   //   add: entity;
   // }
 
-  :type.entity !infra {
-    add: bindable;
-    add: locatable;
-  }
+  // waits for: an entity (the rule above)
+  // :type.entity !infra {
+  //   add: bindable;
+  //   add: locatable;
+  // }
 
-  // waits for: field names (G1), :not(), :has(), >; baked takes any
-  // overload, the others are plain data (G5)
+  // waits for: :not(), :has(), >; baked takes any overload, the others are
+  // plain data (G5)
   // /* an entity's initializer is an action when its method binds */
   // :type.entity :method.initializer[is-public]:not([is-static], [is-special-name], :has(> :parameter:not([parameter-type.bindable]))) !infra +30 {
   //   add: api-action;

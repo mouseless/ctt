@@ -2,8 +2,8 @@
    property is a list shows as a data table of that list, its other data
    properties in the footer. */
 
-// waits for: relations, field names (G1), :not(), :has(), >, a referenced
-// member's fields (G9), array references (G2)
+// waits for: relations, :not(), :has(), >, a referenced member's fields (G9),
+// array references (G2)
 // relations {
 //   list-property:type !infra {
 //     add: $type.properties:is(:annotation(ui-data):not(:annotation(ui-data[visible=false]))[property-type[interfaces#i-enumerable]]:not([property-type#string])).first();
@@ -17,8 +17,8 @@
 //   :type.list-property ui-data:property.ui-data:not(.list-of) { label: null; }
 // }
 
-// waits for: components, slots, field names (G1), relations, lists in
-// expressions (G12), ordering positions (U2)
+// waits for: components, slots, relations, lists in expressions (G12), ordering
+// positions (U2)
 // components {
 //   data-panel:method[return-type:relation(list-property)] {
 //     add: data-table;

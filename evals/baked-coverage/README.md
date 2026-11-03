@@ -18,9 +18,11 @@ It is a case, run by `make test` as `baked-coverage`:
   baked's (`coding-style/rich-entity.bake` is `CodingStyle/RichEntity`).
   Features with nothing for a sheet, or not written yet, are comments where
   they would register.
-- In a feature's sheet, a rule bake runs today is live; any other is commented
-  out with `//`, saying what it waits for (a gap or question below, or an
-  unbuilt part of the spec).
+- In a feature's sheet, a rule bake runs today is live, and every live rule
+  hits at least one member of [model.json](model.json). Any other is commented
+  out with `//`, saying what it waits for: a gap or question below, an unbuilt
+  part of the spec, an annotation only a waiting rule places, or a member the
+  slice lacks.
 - [export.yml](export.yml) is what the live rules give: every member's
   annotations, as baked's conventions would place them. It is a subset match,
   so a member expecting some annotations doesn't catch an extra one.
@@ -69,7 +71,9 @@ the check also settles whether selectors need more than `[...]` filters
 The input is the .NET dump, assumed to exist: baked's domain model as
 [model.schema.json](model.schema.json) describes it, each deviation marked with
 `$comment`. [model.json](model.json) is a slice of the playground (`Parent`,
-`Parents`, `ScopedContext` and the types they reference).
+`Parents`, `ScopedContext` and the types they reference), plus the members live
+rules name from `Entity`, `Child`, `FormSample`, `Class`, `ILocatable` and
+`IGitHubClient`, those types holding only these.
 
 - A type's full id is baked's `CSharpFriendlyFullName`, valid C# as baked
   prints it into generated code: `Baked.Playground.Orm.Parent`, `List<T>` for
@@ -170,8 +174,6 @@ Ordered by how many waiting rules each holds back across the sheets, shown in
 brackets; a rule waiting on several counts under each, and the numbers stay as
 the sheets cite them.
 
-- **G1** [36] (bug) `[is-public]` doesn't find `isPublic`: field filters look up
-  the sheet's spelling, against the naming rule.
 - **G7** [14] Functions beyond case conversions: `plural`, removing a word from
   text and from each item of a list (`RemoveFromRouteConvention`), removing an
   item from a list (`RemoveInitializerNameFromRouteConvention`), a namespace

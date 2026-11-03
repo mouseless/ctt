@@ -1,0 +1,14 @@
+# Neovim
+
+Temporary syntax highlighting for `.bake` sheets, kept in the repo only. It is
+regex, written from [bake.ebnf](../../docs/bake.ebnf): it colours tokens without
+parsing, so an element and a plain value can look alike.
+
+To use it, add the folder to the runtimepath in `init.lua`:
+
+```lua
+vim.opt.runtimepath:append(vim.fn.expand("~/Repositories/cihandeniz/bake/editors/nvim"))
+```
+
+With lazy.nvim, which resets the runtimepath, add it as a plugin instead:
+`{ dir = "~/Repositories/cihandeniz/bake/editors/nvim" }`.

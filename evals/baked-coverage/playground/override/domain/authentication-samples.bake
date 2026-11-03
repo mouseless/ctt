@@ -1,4 +1,6 @@
 /* Override.Domain.AuthenticationSamples */
-annotations {
-  :type#authentication-samples api-action:method#form-post-authenticate { use-form: true; }
-}
+// waits for: an api-action (binding/rest.bake), and AuthenticationSamples in
+// model.json
+// annotations {
+//   :type#authentication-samples api-action:method#form-post-authenticate { use-form: true; }
+// }

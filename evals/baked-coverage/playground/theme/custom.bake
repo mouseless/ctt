@@ -23,7 +23,7 @@ annotations {
 //   }
 // }
 
-// waits for: components, field names (G1)
+// waits for: components
 // /* a string-returning action shows as text, the app's own my-text in a data
 //    panel */
 // components {

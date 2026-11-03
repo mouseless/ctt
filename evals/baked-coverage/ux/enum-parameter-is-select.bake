@@ -2,7 +2,7 @@
    the count in each rule. An input's content is its parameter's type (the drill
    above), so these filter the enum. */
 
-// waits for: components, field names (G1), counting enum values (G10)
+// waits for: components, counting enum values (G10)
 // components {
 //   input::content(:type[is-enum]:count(:enum-value, max: 3)) { add: select-button; }
 //   input::content(:type[is-enum]:count(:enum-value, min: 4)) { add: select; }
@@ -18,8 +18,8 @@
 //   }
 // }
 
-// waits for: components, field names (G1), a referenced member's fields
-// (G9), lists in expressions (G12)
+// waits for: components, a referenced member's fields (G9), lists in
+// expressions (G12)
 // /* a required enum in the query or route defaults to its first value */
 // components {
 //   input:parameter.required[parameter-type[is-enum]]:is(:annotation(api-parameter[from="query"]), :annotation(api-parameter[from="route"])) !+20 {

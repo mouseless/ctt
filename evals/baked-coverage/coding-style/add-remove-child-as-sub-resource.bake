@@ -15,7 +15,7 @@ annotations {
   //   name: remove-words($member@api-action.name, "Add", "Create", "New");
   // }
 
-  // waits for: field names (G1), counting (G10), API parameter facts
+  // waits for: counting (G10), API parameter facts
   // /* OnlyLocatableParameterIsInRouteForDeleteChildConvention: a DELETE's
   //    only parameter, a locatable, goes in the route at position 3 */
   // :method:annotation(api-action[method="DELETE"]) > api-parameter:parameter[parameter-type.locatable] !infra {

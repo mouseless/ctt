@@ -18,7 +18,7 @@ module Bake::Filters
     end
 
     def matches?(object : Hash(String, JSON::Any)) : Bool
-      actual = object[name]?
+      actual = Domain::Naming.field(object, name)
       expected = self.expected
       return truthy?(actual) unless expected
 
@@ -39,7 +39,7 @@ module Bake::Filters
     def failure(object : Hash(String, JSON::Any), on : String?) : Miss
       miss = Miss.new.text("expected ").value(to_s)
       on.try { |owner| miss.text(" on ").value(owner) }
-      actual = object[name]?
+      actual = Domain::Naming.field(object, name)
 
       miss.text(" but #{name} is ").value(actual ? actual.to_json : "missing")
     end

@@ -2,8 +2,8 @@
    list and the selector list. Swagger examples are runtime; the class docs
    as a Swagger summary are C# text, so they stay in baked. */
 annotations {
-  // waits for: field names (G1), :not(), :has(), >, :is(), a method declared
-  // by the rule's own type (G4), exactly one potential action (G10)
+  // waits for: :not(), :has(), >, :is(), a method declared by the rule's own
+  // type (G4), exactly one potential action (G10)
   // /* a type whose single action is Execute or Process is a command */
   // :type[methods]:not(.transient.locatable):has(
   //   > :method:is(#execute, #process):not(.initializer)[is-public]:not([is-static], [is-special-name])
@@ -11,10 +11,11 @@ annotations {
   //   add: command;
   // }
 
-  :type.command :method#execute,
-  :type.command :method#process !infra +40 {
-    add: command-method;
-  }
+  // waits for: a command (the rule above)
+  // :type.command :method#execute,
+  // :type.command :method#process !infra +40 {
+  //   add: command-method;
+  // }
 
   // waits for: the REST API sheet, which adds api-controller
   // /* a transient command whose own initializer doesn't bind has no

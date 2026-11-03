@@ -25,9 +25,9 @@ relations, in [evals/baked-coverage/](evals/baked-coverage/README.md#gaps).
   [evals/baked-coverage/](evals/baked-coverage/README.md) can be written to run.
   Built-in functions must be enough; plugin functions come after the heavy
   probe.
-  - the gaps (G2 to G16; G1 is a bug, fixed when building relations) and
-    questions (Q3 to Q6) in its [README](evals/baked-coverage/README.md#gaps),
-    ordered there by how many waiting rules each holds back
+  - the gaps (G2 to G16) and questions (Q3 to Q6) in its
+    [README](evals/baked-coverage/README.md#gaps), ordered there by how many
+    waiting rules each holds back
   - enum types for annotation properties (`variant: primary | danger |
     text;`): a bare keyword from the list is then a value, checked against
     it, so a typo still fails
@@ -60,9 +60,6 @@ relations, in [evals/baked-coverage/](evals/baked-coverage/README.md#gaps).
       "the property is set" (2 runs)
 - [ ] Build relations and what the annotations gaps settled, and test every
   annotation with real runs:
-  - first the field-name bug: field and reference filters look a field up by
-    the sheet's spelling, so `[is-public]` never finds `isPublic`, against
-    the naming rule; the corpus has only one-word fields
   - `relations`: annotations with `of`, both ends written. A role may stand
     alone where baked's attribute does (`locatable` before a query is found),
     and its opposite may not (`query`) (decided 2026-11-02)

@@ -1,8 +1,8 @@
 /* CodingStyle.ExtensionViaLocatableInitializer: a type initialized from a
    locatable extends it. The generated assembly is C#. */
 
-// waits for: relations, field names (G1), :not(), :has(), >, counting (G10),
-// lists in expressions (G12)
+// waits for: relations, :not(), :has(), >, counting (G10), lists in expressions
+// (G12)
 // relations {
 //   locatable-extension:type[is-class]:not([is-abstract]):has(> :property.id-property) !infra +20 {
 //     add: $type.methods:is(.initializer).parameters.parameter-type:is(.locatable);

@@ -4,7 +4,7 @@
 annotations {
   :method#with !infra { add: initializer; }
 
-  // waits for: field names (G1), :not(), :has(), >
+  // waits for: :not(), :has(), >
   // :type.service[is-class]:not([is-abstract]):has(> :method#with) !infra {
   //   add: transient;
   // }

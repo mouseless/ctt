@@ -1,6 +1,6 @@
 /* CodingStyle.NameBasedLabel; the property names option is the :is() list. */
 annotations {
-  // waits for: field names (G1), :is()
+  // waits for: :is()
   // :property[is-public]:is([property-type#string], [property-type.primitive]):is(#display, #label, #name, #title) !infra +10 {
   //   add: label;
   // }

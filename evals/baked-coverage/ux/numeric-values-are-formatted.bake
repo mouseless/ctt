@@ -1,7 +1,7 @@
 /* Ux.NumericValuesAreFormatted; a nullable keyword type is a name of its
    own, int?, so skipping nullables is one more name. */
 
-// waits for: components, field names (G1), :is()
+// waits for: components, :is()
 // components {
 //   column:property:is([property-type#int], [property-type#int\?], [property-type#long], [property-type#long\?], [property-type#double], [property-type#double\?], [property-type#decimal], [property-type#decimal\?]) {
 //     align-right: true;

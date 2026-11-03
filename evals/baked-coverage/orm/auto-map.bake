@@ -1,7 +1,7 @@
 /* Orm.AutoMap: an entity's auto properties are columns, and a column of an
    entity type is a foreign key. The automapping itself is NHibernate. */
-annotations {
-  // waits for: field names (G1)
-  // :type.entity :property[is-auto-property] !infra { add: column; }
-  // :type.entity :property.column[property-type.entity] !infra { add: foreign-key; }
-}
+// waits for: an entity (coding-style/rich-entity.bake)
+// annotations {
+//   :type.entity :property[is-auto-property] !infra { add: column; }
+//   :type.entity :property.column[property-type.entity] !infra { add: foreign-key; }
+// }

@@ -12,12 +12,13 @@
 // }
 
 annotations {
-  /* AutoHttpMethodConvention: By, FirstBy and SingleBy actions get */
-  api-action:annotation(api-action[name^=by]),
-  api-action:annotation(api-action[name^=first-by]),
-  api-action:annotation(api-action[name^=single-by]) !infra -10 {
-    method: "GET";
-  }
+  // waits for: an api-action (binding/rest.bake)
+  // /* AutoHttpMethodConvention: By, FirstBy and SingleBy actions get */
+  // api-action:annotation(api-action[name^=by]),
+  // api-action:annotation(api-action[name^=first-by]),
+  // api-action:annotation(api-action[name^=single-by]) !infra -10 {
+  //   method: "GET";
+  // }
 
   // waits for: relations, functions (G7)
   // /* RemoveFromRouteConvention: By drops from a query's By... routes */
@@ -29,7 +30,7 @@ annotations {
   // waits for: relations
   // :type.query :method#by !infra +40 { add: query-method; }
 
-  // waits for: field names (G1), :not(), :has(), >
+  // waits for: :not(), :has(), >
   // query-method:method:not(:has(> :parameter:not([is-optional]))) !infra {
   //   all-parameters-are-optional: true;
   // }

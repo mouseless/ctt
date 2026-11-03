@@ -62,6 +62,35 @@ expected:
       - name: Playground
         annotations: []
         namespaces:
+        - name: Business
+          annotations: []
+          types:
+          - name: Class
+            annotations:
+            - { name: Group }
+            - { name: Custom, value: "FROM CONVENTION" }
+            methods:
+            - name: Method
+              annotations:
+              - { name: Group }
+              - { name: Custom, value: "FROM CONVENTION" }
+        - name: CodingStyle
+          annotations: []
+          namespaces:
+          - name: LocateViaId
+            annotations: []
+            types:
+            - name: ILocatable
+              annotations:
+              - { name: Group }
+              - { name: Locatable }
+        - name: Communication
+          annotations: []
+          types:
+          - name: IGitHubClient
+            annotations:
+            - { name: Group }
+            - { name: Client }
         - name: Lifetime
           annotations: []
           types:
@@ -205,6 +234,91 @@ expected:
           - name: "EntityStatus?"
             annotations:
             - { name: Group }
+          - name: Entity
+            annotations:
+            - { name: Group }
+            - { name: UiRoute, path: "/entities/[id]" }
+            properties:
+            - name: Unique
+              annotations:
+              - { name: Group }
+              - { name: Label }
+            - name: Dynamic
+              annotations:
+              - { name: Group }
+            methods:
+            - name: UpdateString
+              annotations:
+              - { name: Group }
+              parameters:
+              - name: string
+                annotations:
+                - { name: Group }
+          - name: Child
+            annotations:
+            - { name: Group }
+            methods:
+            - name: Update
+              annotations:
+              - { name: Group }
+              parameters:
+              - name: name
+                annotations:
+                - { name: Group }
+              - name: parent
+                annotations:
+                - { name: Group }
+              - name: parentWrapper
+                annotations:
+                - { name: Group }
+        - name: Theme
+          annotations: []
+          types:
+          - name: FormSample
+            annotations:
+            - { name: Group }
+            methods:
+            - name: NewParent
+              annotations:
+              - { name: Group }
+              - { name: UiRoute, path: "/form-sample/parents/new" }
+              parameters:
+              - name: surname
+                annotations:
+                - { name: Group }
+              - name: name
+                annotations:
+                - { name: Group }
+              - name: role
+                annotations:
+                - { name: Group }
+              - name: status
+                annotations:
+                - { name: Group }
+              - name: description
+                annotations:
+                - { name: Group }
+                - { name: UiDescription }
+            - name: GetParents
+              annotations:
+              - { name: Group }
+              - { name: QueryMethod }
+              parameters:
+              - name: name
+                annotations:
+                - { name: Group }
+              - name: sort
+                annotations:
+                - { name: Group }
+                - { name: Sorting }
+              - name: take
+                annotations:
+                - { name: Group }
+                - { name: Paging, role-option: "take" }
+              - name: skip
+                annotations:
+                - { name: Group }
+                - { name: Paging, role-option: "skip" }
       - name: Business
         annotations: []
         types:

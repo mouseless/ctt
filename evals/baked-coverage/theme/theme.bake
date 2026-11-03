@@ -12,7 +12,7 @@ config {
    type-level rule filters the position and a property-level one the owner,
    sorting later so its add replaces the type's. */
 
-// waits for: slots, field names (G1), $ expressions
+// waits for: slots, $ expressions
 // slots {
 //   column:property::content,
 //   field:property::content,

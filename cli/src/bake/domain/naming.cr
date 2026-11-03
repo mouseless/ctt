@@ -8,8 +8,15 @@ module Bake::Domain
       pascal.gsub(/(?<=[a-z0-9])([A-Z])/, "-\\1").downcase
     end
 
-    def self.matches?(kebab : String, name : String) : Bool
-      kebab.delete('-').compare(name, case_insensitive: true).zero?
+    # What names that find each other share: `order-line` and `OrderLine`
+    # are both `orderline`.
+    def self.key(name : String) : String
+      name.delete('-').downcase
+    end
+
+    # A field by a sheet's name: `is-public` finds `isPublic`.
+    def self.field(object : Hash(String, JSON::Any), name : String) : JSON::Any?
+      object[name]? || object.find { |field, _| key(field) == key(name) }.try(&.[1])
     end
   end
 end

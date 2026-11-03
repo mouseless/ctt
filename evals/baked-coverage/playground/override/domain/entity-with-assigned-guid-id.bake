@@ -1,8 +1,10 @@
 /* Override.Domain.EntityWithAssignedGuidId: its id's mapping, which the KDL's id type and
    generator come from. */
-annotations {
-  :type#entity-with-assigned-guid-id id-property:property !override {
-    user-type: "IdGuidUserType";
-    identifier-generator: "Assigned";
-  }
-}
+// waits for: an id-property (coding-style/type-based-id.bake), and
+// EntityWithAssignedGuidId in model.json
+// annotations {
+//   :type#entity-with-assigned-guid-id id-property:property !override {
+//     user-type: "IdGuidUserType";
+//     identifier-generator: "Assigned";
+//   }
+// }

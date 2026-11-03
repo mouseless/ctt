@@ -1,0 +1,24 @@
+define metamodel { src: "./schema.json"; }
+define model {
+  "types": [
+    {
+      "name": "Order",
+      "isPublic": true,
+      "annotations": [{ "name": "Entity" }]
+    },
+    { "name": "SpecialOrder", "baseType": "Order" },
+    { "name": "Draft", "isPublic": false }
+  ]
+}
+
+define annotation {
+  entity { target: type; }
+  public { target: type; }
+  derived-entity { target: type; }
+}
+
+annotations {
+  /* a field's name follows the naming rule, as any name does */
+  :type[is-public] { add: public; }
+  :type[base-type.entity] { add: derived-entity; }
+}

@@ -14,8 +14,8 @@ module Bake::Domain
     getter annotation_ids : Array(Int32)
     # The member's place in the model, so candidates keep the model's order.
     property index = 0
-    # Members this one's `x-ref` fields name, by field.
-    getter references = {} of String => Member
+    # Members this one's `x-ref` fields name, by the field's name id.
+    getter references = {} of Int32 => Member
 
     def initialize(@kind : Kind, @json : Hash(String, JSON::Any), @owner : Member? = nil)
       @name_id = Names.id(name)
@@ -88,11 +88,12 @@ module Bake::Domain
     # What `[field ...]` filters: the member a reference names, or the
     # nearest owner of that kind.
     def related(field : String) : Member?
-      references[field]?.try { |target| return target }
+      id = Names.id(field)
+      references[id]?.try { |target| return target }
 
       owner = self.owner
       while current = owner
-        return current if current.kind.keyword == field
+        return current if current.kind_id == id
 
         owner = current.owner
       end

@@ -2,9 +2,8 @@
    panel or container, a column per data property of the item type, and an
    actions column for the item type's UI actions shown in lists. */
 
-// waits for: components, slots, field names (G1), element name patterns
-// (U8), a referenced member's fields (G9), lists in expressions (G12),
-// ordering positions (U2)
+// waits for: components, slots, element name patterns (U8), a referenced
+// member's fields (G9), lists in expressions (G12), ordering positions (U2)
 // components {
 //   :is(data-panel, data-container):method[return-type[interfaces#i-enumerable]] {
 //     add: data-table;

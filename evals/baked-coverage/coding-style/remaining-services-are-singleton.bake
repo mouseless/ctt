@@ -1,6 +1,6 @@
 /* CodingStyle.RemainingServicesAreSingleton */
 annotations {
-  // waits for: field names (G1), :not(), :has(), >
+  // waits for: :not(), :has(), >
   // :type.service[is-class]:not([is-abstract], .transient, .scoped, :has(> :property[is-public])) !max {
   //   add: singleton;
   // }

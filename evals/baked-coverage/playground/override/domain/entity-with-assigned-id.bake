@@ -1,8 +1,10 @@
 /* Override.Domain.EntityWithAssignedId: its id's mapping, which the KDL's id type and
    generator come from. */
-annotations {
-  :type#entity-with-assigned-id id-property:property !override {
-    user-type: "IdStringUserType";
-    identifier-generator: "Assigned";
-  }
-}
+// waits for: an id-property (coding-style/type-based-id.bake), and
+// EntityWithAssignedId in model.json
+// annotations {
+//   :type#entity-with-assigned-id id-property:property !override {
+//     user-type: "IdStringUserType";
+//     identifier-generator: "Assigned";
+//   }
+// }

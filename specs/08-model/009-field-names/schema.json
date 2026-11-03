@@ -1,0 +1,15 @@
+{
+  "properties": {
+    "types": { "type": "array", "items": { "$ref": "#/$defs/Type" } }
+  },
+  "$defs": {
+    "Type": {
+      "properties": {
+        "name": { "type": "string" },
+        "annotations": { "$ref": "bake:annotations" },
+        "isPublic": { "type": "boolean" },
+        "baseType": { "type": "string", "x-ref": "Type" }
+      }
+    }
+  }
+}

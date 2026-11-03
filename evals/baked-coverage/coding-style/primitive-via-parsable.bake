@@ -2,8 +2,7 @@
    primitive. Its user type, JSON converters, Swagger mapping and generated
    assembly are runtime and C#. */
 annotations {
-  // waits for: field names (G1), :not(), array references (G2), naming
-  // IParsable<TSelf> (Q3)
+  // waits for: :not(), array references (G2), naming IParsable<TSelf> (Q3)
   // :type[is-value-type][namespace][interfaces#i-parsable\<t-self\>]:not([is-enum], :namespace#system :type) !infra {
   //   add: primitive;
   // }

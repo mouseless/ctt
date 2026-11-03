@@ -3,15 +3,15 @@
    Swagger descriptions, tag descriptions and examples are C# and Swagger,
    so they stay in baked. */
 annotations {
-  // waits for: field names (G1), :not(), :has(), >
+  // waits for: :not(), :has(), >
   // /* a service class with a public instance method is a controller, in a
   //    group of its own name (the KDL's file) */
   // :type.service[is-class]:not([is-abstract], [is-generic-type]):has(> :method[is-public]:not([is-static], [is-special-name])) !infra +10 {
   //   add: api-controller { group-name: $type.name; }
   // }
 
-  // waits for: field names (G1), :not(), :has(), >, $ expressions,
-  // expressions in JSON values (G6)
+  // waits for: :not(), :has(), >, $ expressions, expressions in JSON values
+  // (G6)
   // /* a public instance method whose parameters all bind is an action,
   //    routed below its type */
   // :method:not(.external, .initializer)[is-public]:not([is-static], [is-special-name], :has(> :parameter:not([parameter-type.bindable]))) !max {
@@ -21,19 +21,20 @@ annotations {
   //   }
   // }
 
-  // waits for: field names (G1)
+  // waits for: $ expressions
   // :method :parameter[parameter-type.bindable] !max {
   //   add: api-parameter { name: $member.name; }
   // }
 
-  /* AutoHttpMethodConvention */
-  api-action:annotation(api-action[name^=get]) !infra { method: "GET"; }
-  api-action:annotation(api-action[name^=update]),
-  api-action:annotation(api-action[name^=change]),
-  api-action:annotation(api-action[name^=set]) !infra { method: "PATCH"; }
-  api-action:annotation(api-action[name^=delete]),
-  api-action:annotation(api-action[name^=remove]),
-  api-action:annotation(api-action[name^=clear]) !infra { method: "DELETE"; }
+  // waits for: an api-action (the action rule above)
+  // /* AutoHttpMethodConvention */
+  // api-action:annotation(api-action[name^=get]) !infra { method: "GET"; }
+  // api-action:annotation(api-action[name^=update]),
+  // api-action:annotation(api-action[name^=change]),
+  // api-action:annotation(api-action[name^=set]) !infra { method: "PATCH"; }
+  // api-action:annotation(api-action[name^=delete]),
+  // api-action:annotation(api-action[name^=remove]),
+  // api-action:annotation(api-action[name^=clear]) !infra { method: "DELETE"; }
 
   // waits for: :is(); written later, it wins over PATCH at the same order
   // api-action:annotation(api-action:is([name=update], [name=change], [name=set])) !infra {

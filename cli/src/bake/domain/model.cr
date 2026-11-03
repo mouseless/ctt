@@ -26,7 +26,7 @@ module Bake::Domain
           found = by_id[id]? || next
           raise AmbiguousReferenceError.new(id, found.size) if found.size > 1
 
-          member.references[field] = found.first
+          member.references[Names.id(field)] = found.first
         end
       end
     end

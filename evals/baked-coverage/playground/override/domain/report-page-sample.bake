@@ -2,7 +2,7 @@
    admin token on its report API; selects for some parameters; narrowed and
    collapsed contents. */
 
-// waits for: field names (G1), :has(), >, a Task<T> return (G5)
+// waits for: :has(), >, a Task<T> return (G5)
 // annotations {
 //   :type#report-page-sample group:method[return-type#string] !override {
 //     names.tab: "single-value";

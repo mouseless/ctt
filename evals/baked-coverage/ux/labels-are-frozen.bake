@@ -1,7 +1,8 @@
 /* Ux.LabelsAreFrozen: labels come first, frozen, and key the rows. */
-annotations {
-  ui-data:property.label !infra { order: -10; }
-}
+// waits for: ui-data (theme/default.bake)
+// annotations {
+//   ui-data:property.label !infra { order: -10; }
+// }
 
 // waits for: components; data-key reads the first frozen column, a
 // component's value (U3), so it is written from the members instead,

@@ -95,6 +95,56 @@
           "name": "Playground",
           "namespaces": [
             {
+              "name": "Business",
+              "types": [
+                {
+                  "name": "Class",
+                  "isPublic": true,
+                  "isClass": true,
+                  "baseType": "Baked.Playground.Business.Abstract",
+                  "interfaces": [
+                    "Baked.Playground.Business.IInterface"
+                  ],
+                  "methods": [
+                    {
+                      "name": "Method",
+                      "isPublic": true,
+                      "returnType": "void",
+                      "declaringType": "Baked.Playground.Business.Class",
+                      "parameters": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "CodingStyle",
+              "namespaces": [
+                {
+                  "name": "LocateViaId",
+                  "types": [
+                    {
+                      "name": "ILocatable",
+                      "isPublic": true,
+                      "isInterface": true,
+                      "isAbstract": true
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "Communication",
+              "types": [
+                {
+                  "name": "IGitHubClient",
+                  "isPublic": true,
+                  "isInterface": true,
+                  "isAbstract": true
+                }
+              ]
+            },
+            {
               "name": "Lifetime",
               "types": [
                 {
@@ -378,6 +428,171 @@
                   "genericTypeDefinition": "System.Nullable<T>",
                   "genericTypeArguments": [
                     "Baked.Playground.Orm.EntityStatus"
+                  ]
+                },
+                {
+                  "name": "Entity",
+                  "isPublic": true,
+                  "isClass": true,
+                  "baseType": "object",
+                  "properties": [
+                    {
+                      "name": "Unique",
+                      "propertyType": "string",
+                      "isNullable": true,
+                      "isPublic": true,
+                      "isAutoProperty": true
+                    },
+                    {
+                      "name": "Dynamic",
+                      "propertyType": "object",
+                      "isNullable": true,
+                      "isPublic": true,
+                      "isAutoProperty": true
+                    }
+                  ],
+                  "methods": [
+                    {
+                      "name": "UpdateString",
+                      "isPublic": true,
+                      "returnType": "void",
+                      "declaringType": "Baked.Playground.Orm.Entity",
+                      "parameters": [
+                        {
+                          "name": "string",
+                          "parameterType": "string",
+                          "isOptional": true,
+                          "isNullable": true,
+                          "defaultValue": null
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "Child",
+                  "isPublic": true,
+                  "isClass": true,
+                  "baseType": "object",
+                  "methods": [
+                    {
+                      "name": "Update",
+                      "isPublic": true,
+                      "returnType": "void",
+                      "declaringType": "Baked.Playground.Orm.Child",
+                      "parameters": [
+                        {
+                          "name": "name",
+                          "parameterType": "string",
+                          "isOptional": true,
+                          "isNullable": true,
+                          "defaultValue": null
+                        },
+                        {
+                          "name": "parent",
+                          "parameterType": "Baked.Playground.Orm.Parent",
+                          "isOptional": true,
+                          "isNullable": true,
+                          "defaultValue": null
+                        },
+                        {
+                          "name": "parentWrapper",
+                          "parameterType": "Baked.Playground.Orm.ParentWrapper",
+                          "isOptional": true,
+                          "isNullable": true,
+                          "defaultValue": null
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "Theme",
+              "types": [
+                {
+                  "name": "FormSample",
+                  "isPublic": true,
+                  "isClass": true,
+                  "baseType": "object",
+                  "methods": [
+                    {
+                      "name": "NewParent",
+                      "isPublic": true,
+                      "returnType": "void",
+                      "declaringType": "Baked.Playground.Theme.FormSample",
+                      "parameters": [
+                        {
+                          "name": "surname",
+                          "parameterType": "string"
+                        },
+                        {
+                          "name": "name",
+                          "parameterType": "string",
+                          "isOptional": true,
+                          "isNullable": true,
+                          "defaultValue": null
+                        },
+                        {
+                          "name": "role",
+                          "parameterType": "Baked.Playground.Orm.Role?",
+                          "isOptional": true,
+                          "isNullable": true,
+                          "defaultValue": null
+                        },
+                        {
+                          "name": "status",
+                          "parameterType": "Baked.Playground.Orm.ActiveStatus?",
+                          "isOptional": true,
+                          "isNullable": true,
+                          "defaultValue": null
+                        },
+                        {
+                          "name": "description",
+                          "parameterType": "string",
+                          "isOptional": true,
+                          "isNullable": true,
+                          "defaultValue": null
+                        }
+                      ]
+                    },
+                    {
+                      "name": "GetParents",
+                      "isPublic": true,
+                      "returnType": "System.Collections.Generic.List<Baked.Playground.Orm.Parent>",
+                      "declaringType": "Baked.Playground.Theme.FormSample",
+                      "parameters": [
+                        {
+                          "name": "name",
+                          "parameterType": "string",
+                          "isOptional": true,
+                          "isNullable": true,
+                          "defaultValue": null
+                        },
+                        {
+                          "name": "sort",
+                          "parameterType": "Baked.Sort?",
+                          "isOptional": true,
+                          "isNullable": true,
+                          "defaultValue": null
+                        },
+                        {
+                          "name": "take",
+                          "parameterType": "int?",
+                          "isOptional": true,
+                          "isNullable": true,
+                          "defaultValue": 10
+                        },
+                        {
+                          "name": "skip",
+                          "parameterType": "int?",
+                          "isOptional": true,
+                          "isNullable": true,
+                          "defaultValue": 0
+                        }
+                      ]
+                    }
                   ]
                 }
               ]

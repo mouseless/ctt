@@ -5,7 +5,7 @@ module Bake::Domain
     @@ids = {} of String => Int32
 
     def self.id(name : String) : Int32
-      key = name.delete('-').downcase
+      key = Naming.key(name)
       @@ids[key] ||= @@ids.size
     end
   end

@@ -37,7 +37,7 @@ annotations {
   //   }
   // }
 
-  // waits for: field names (G1), :not(), :has(), array references (G2)
+  // waits for: :not(), :has(), array references (G2)
   // /* public reference types of the domain are services, records excluded */
   // :type[is-public][methods]:not(
   //   [is-value-type],
@@ -50,7 +50,7 @@ annotations {
   //   add: service;
   // }
 
-  // waits for: field names (G1), :has(), >, :not()
+  // waits for: :has(), >, :not()
   // /* methods declared, or first declared, outside a service */
   // :method[declaring-type]:not([declaring-type.service]) !infra {
   //   add: external;

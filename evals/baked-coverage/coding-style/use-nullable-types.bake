@@ -1,12 +1,12 @@
 /* CodingStyle.UseNullableTypes. The dump gives isNullable, which baked reads
    by reflection; default value renderers are C#. */
 annotations {
-  // waits for: field names (G1), array references (G2)
+  // waits for: array references (G2)
   // :type[generic-type-definition#nullable\<t\>][generic-type-arguments.bindable] !infra min {
   //   add: bindable;
   // }
 
-  // waits for: field names (G1), :not()
+  // waits for: :not()
   // :method :parameter:not([is-nullable]) !infra min { add: not-null; }
   // :method :parameter:not([is-optional], [is-nullable]) !infra { add: required; }
 
