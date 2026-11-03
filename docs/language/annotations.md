@@ -1,5 +1,7 @@
 # Annotations
 
+Not built yet: property defaults (`visible: true;`).
+
 `define annotation` declares annotations, and `annotations` puts them on
 members, edits them or removes them.
 
@@ -38,6 +40,10 @@ annotations {
   string?;`). `target`, `multiple` and `opposite` are reserved for the
   declaration itself. A value must match its property's type, and `none` is
   allowed only where the property is nullable.
+- A literal in place of the type declares a default, its type the literal's:
+  `visible: true;` is a boolean, and `order: 0;` a number, set when the
+  annotation is added and changed by any later rule. The added annotation holds
+  it, as a C# attribute's initializer would.
 - An `add` may leave a property to a later rule, but by the end of the run every
   annotation, the model's included, must have each non-nullable property set.
   Otherwise the run fails, pointing to that property as the next thing to

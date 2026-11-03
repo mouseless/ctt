@@ -27,8 +27,8 @@ as in "orders"`.
 | Target        | `<thing>`         | Example                                              |
 | ------------- | ----------------- | ---------------------------------------------------- |
 | `annotations` | annotation        | `add: updater;`, `add: ui-route { path: "orders"; }` |
-| `relations`   | member expression | `add: c(types):is(#order);`                          |
-| `slots`       | member expression | `add: c(type).methods:is(.updater);`                 |
+| `relations`   | member expression | `add: c(types).filter(c(item).name.eq("Order"));`    |
+| `slots`       | member expression | `add: c(type).methods.filter(a(updater));`           |
 | `components`  | component         | `add: button { variant: "primary"; }`                |
 
 **Endings.** A declaration ends with `;`, unless it ends with `}`: `label:

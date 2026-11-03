@@ -37,7 +37,7 @@ annotations {
 // /* two enums keep their names unlocalized */
 // components {
 //   *:type:is(#cache-key, #row-count) {
-//     data: c(member).enum-values.each({ "label": c(item).name, "value": c(item).name.camel() });
+//     data: c(member).enum-values.map({ "label": c(item).name, "value": c(item).name.camel() });
 //   }
 // }
 

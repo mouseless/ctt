@@ -5,6 +5,8 @@ module Bake::Filters
   # as in JavaScript. On a member's fields, or on an annotation's.
   struct FieldFilter < Filter
     OPERATORS = {"=", "^=", "$=", "*="}
+    # `[value>=100]`, numbers only; not built yet.
+    RANGES = {"<", "<=", ">", ">="}
 
     getter operator : String?
     getter expected : Syntax::Value?

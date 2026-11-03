@@ -51,6 +51,14 @@ such as building a REST route, is a plugin function.
 | `map(expr)`     | each item through it    | `parts.map(c(item).lowercase())`: `"a", "b"` |
 | `filter(expr)`  | the items it's true for | `c(type).methods.filter(c(item).is-public)`  |
 
+| Comparing               | Gives               | Example                        |
+| ----------------------- | ------------------- | ------------------------------ |
+| `eq(x)`                 | equal               | `a(ui-data).visible.eq(false)` |
+| `gt(x)`, `gte(x)`       | greater, or equal   | `c(item).value.gte(100)`       |
+| `lt(x)`, `lte(x)`       | less, or equal      | `c(item).value.lt(200)`        |
+| `not(x)`                | the opposite        | `not(a(initializer))`          |
+| `and(x...)`, `or(x...)` | all, or any, truthy | `and(a(ui-data), a(label))`    |
+
 - The case conversions are `kebab`, `snake`, `camel`, `pascal`, `constant`,
   `title`, `sentence`, `uppercase` and `lowercase`. `l()` is in
   [expressions](expressions.md).
@@ -75,4 +83,5 @@ such as building a REST route, is a plugin function.
   ```
 
 - `filter` keeps an item when the expression is truthy, as `[field]` is:
-  `.filter(c(item))` drops empty texts.
+  `.filter(c(item))` drops empty texts. Comparisons give `true` or `false`, and
+  read either way: `eq(a, b)` is `a.eq(b)`.

@@ -2,7 +2,7 @@
    titled by its name; a GET action's parameters are its inputs, labeled
    floating on. */
 
-// waits for: components, slots, lists in expressions (G12), context reads
+// waits for: components, slots, lists in expressions, context reads
 // components {
 //   ::contents > content:method { content: data-panel; }
 //   data-panel:method { title: l(c(member).name); }

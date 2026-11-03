@@ -2,7 +2,7 @@
    value; the UI gathers them into its severities JSON. The domain index is a
    speed-up bake doesn't need. */
 annotations {
-  // waits for: numeric comparisons (G8)
+  // waits for: range operators
   // :type[is-enum][name$=status] :enum-value[value>=100][value<200] { add: severity { level: "info"; } }
   // :type[is-enum][name$=status] :enum-value[value>=200][value<300] { add: severity { level: "success"; } }
   // :type[is-enum][name$=status] :enum-value[value>=400][value<500] { add: severity { level: "warn"; } }

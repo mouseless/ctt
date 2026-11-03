@@ -49,6 +49,8 @@ build (`--mode production`) fails on them, as on errors.
 - `> element` after a typed slot naming a type the slot can't hold.
 - A typed slot given another component (`dialog-options: button;`).
 - Numbers or names side by side (`page-sizes: 5 10;`): only texts join.
+- A list of more than one item where one value is expected, at the rule, naming
+  the member.
 - A required slot with no component at its path: a warning; development builds
   render a missing-component placeholder.
 - A non-nullable prop that no rule sets on a placed component.

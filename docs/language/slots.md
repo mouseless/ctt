@@ -76,7 +76,7 @@ members on different pages.
 
 ```css
 slots {
-  data-table:method::columns { add: c(member).return-type.properties:is(.ui-data); }
+  data-table:method::columns { add: c(member).return-type.properties.filter(a(ui-data)); }
   page#orders data-table:method::columns(#notes) { remove; }
 }
 ```

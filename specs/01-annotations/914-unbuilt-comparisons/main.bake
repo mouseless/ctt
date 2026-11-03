@@ -1,0 +1,10 @@
+define metamodel { src: "../../model.schema.json"; }
+
+define annotation {
+  ranked { target: type; }
+}
+
+annotations {
+  :type[rank>=3] { add: ranked; }
+  :type[rank<5] { add: ranked; }
+}

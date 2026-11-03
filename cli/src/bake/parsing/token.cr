@@ -18,6 +18,9 @@ module Bake::Parsing
     Dot
     Hash
     Greater
+    GreaterEqual
+    Less
+    LessEqual
     Star
     Ampersand
     Question

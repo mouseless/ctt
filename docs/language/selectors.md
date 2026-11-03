@@ -1,7 +1,8 @@
 # Selectors
 
 Not built yet: `>`, `::slot` and positions, `:is()`, `:not()`, `:has()`,
-`:relation()`, functions as filters, `#(…)`, and grouping with `&`.
+`:relation()`, functions as filters, `#(…)`, grouping with `&`, and the range
+operators `<`, `<=`, `>` and `>=`.
 
 ## Compound selectors
 
@@ -24,11 +25,14 @@ The parts:
 - `#name`: the member's id, short for `:id(name)` and `[id=name]`. `#(expr)`
   computes it.
 - `[field op value]`, `[field]`: a member field, with `=`, `^=`, `$=` or `*=`. A
-  value is a string, matched as written, case and all, or a kebab name, matched
-  after the PascalCase mapping: `[name$="Description"]` and
-  `[name$=description]` are the same filter. Bare `[field]` is true when the
+  value is a string, matched as written, case and all, a kebab name, matched
+  after the PascalCase mapping, a number or `true`/`false`:
+  `[name$="Description"]` and `[name$=description]` are the same filter, and
+  `[rank=3]`, `[abstract=false]` compare values. Bare `[field]` is true when the
   field is truthy, as in JavaScript: missing, `null`, `false`, `0` and `""` are
   falsy; `[]` and `{}` are truthy.
+- `<`, `<=`, `>` and `>=` compare a number field, as CSS's media queries write
+  ranges: `[value>=100][value<200]`. A missing or non-number field fails them.
 - `[field filters]`: a field whose value is a member (a reference, or an owner),
   filtered like one: `[method#update]` is a parameter whose `method` is
   `update`, `[type.entity]` a member whose `type` is an entity. An owner is a

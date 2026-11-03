@@ -39,6 +39,9 @@ It is a case, run by `make test` as `baked-coverage`:
   action's name, which commands overwrite with their class name, or a footer
   clearing `UiData.Label` for every use. Simplifying comes when baked adopts
   bake (2026-11-02).
+- `label`, `id-property` and `initializer` are annotations in baked, but the
+  sheets reach "the member playing that part" as a relation, `c(type).r(label)`,
+  rather than filtering a type's members for it.
 - REST-specific computations are baked's plugin functions, which sheets call by
   name: an action's `route`, and `replace-item` on route parts
   ([functions](../../docs/language/functions.md): what belongs to one framework
@@ -178,8 +181,6 @@ Ordered by how many waiting rules each holds back across the sheets, shown in
 brackets; a rule waiting on several counts under each, and the numbers stay as
 the sheets cite them.
 
-- **G12** [13] Lists in expressions: `.name` or `.parameters` on a list, as in
-  an initializer's single parameter's type, has no meaning yet.
 - **G10** [11] Counting: CommandViaMethodName needs a type with exactly one
   potential action, and its group-name convention one with a single action.
   `:has()` says at least one.
@@ -205,9 +206,6 @@ the sheets cite them.
   `Is<string>()`, `SkipNullable()`), can't be written.
 - **G5** [4] Filters into plain data, two hops: `[base-definition]` is an
   object, and `External` reads its `declaringType`'s annotation.
-- **G8** [3] Literal comparisons in filters: a status enum's value between 100
-  and 199 is an info (numbers), and a `ui-data` that isn't visible is
-  `[visible=false]`, which the grammar doesn't allow (booleans).
 - **G15** [3] Assertions: a rule failing the build, as baked's conventions
   throw: a GET, DELETE or TRACE action with a body, a dialog with neither form
   nor content, an entity without a context.
@@ -226,8 +224,6 @@ the sheets cite them.
 
 - **Q3** `#` names a type such as `List<T>` or `int?` only with escapes
   (`#list\<t\>`). Enough, given packages select by annotations and fields?
-- **Q4** Annotation property defaults (`Locatable.IsAsync = false`,
-  `QueryMethod.AllParametersAreOptional = false`): written `boolean?` for now.
 - **Q5** A namespace segment matches anywhere: `[namespace#orm]` hits both
   `Baked.Orm` and `Baked.Playground.Orm`. One namespace exactly needs the
   chain, `:namespace#baked > :namespace#playground > :namespace#orm`, so `>`.

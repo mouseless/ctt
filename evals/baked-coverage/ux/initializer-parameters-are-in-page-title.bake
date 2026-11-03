@@ -1,10 +1,10 @@
 /* Ux.InitializerParametersAreInPageTitle: a transient's tabbed page takes
    its initializer's parameters, bound to the query, labeled floating on. */
 
-// waits for: slots, components, :not(), lists in expressions (G12)
+// waits for: slots, components, :not(), lists in expressions, relations
 // slots {
 //   tabbed-page:type.transient:not(.locatable)::inputs {
-//     add: c(member).methods:is(.initializer).parameters;
+//     add: c(member).r(initializer).parameters;
 //   }
 // }
 // components {

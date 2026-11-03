@@ -11,7 +11,7 @@ annotations {
 // waits for: slots, components
 // slots {
 //   page-title:type#parent::actions(#add-child) !override { remove; }
-//   simple-page:type#parent::contents !override { add: c(member).methods:is(#add-child); }
+//   simple-page:type#parent::contents !override { add: c(member).methods.filter(c(item).name.eq("AddChild")); }
 // }
 // components {
 //   ::contents > content:method#add-child[type#parent] !override { side: true; }

@@ -13,7 +13,7 @@ define layer {
 // /* a dynamic route's [id] param is the id property's route name */
 // annotations {
 //   ui-route:type:annotation(ui-route[path*="[id]"]):has(> :property.id-property) !infra {
-//     params.(c(member).properties:is(.id-property).a(id-property).route-name): c(member).properties:is(.id-property).a(id-property).route-name;
+//     params.(c(member).r(id-property).a(id-property).route-name): c(member).r(id-property).a(id-property).route-name;
 //   }
 // }
 
@@ -39,7 +39,7 @@ define layer {
 // }
 // slots {
 //   page-title:type::actions !min {
-//     add: c(member).methods:is(.ui-action):not(.initializer, :annotation(api-action[method="GET"]));
+//     add: c(member).methods.filter(and(a(ui-action), not(a(initializer)), not(a(api-action).method.eq("GET"))));
 //   }
 // }
 
@@ -54,14 +54,14 @@ define layer {
 // /* an enum's data is its values, each labeled Type.Value, localized */
 // components {
 //   *:type[is-enum] !min {
-//     data: c(member).enum-values.each({ "label": l(c(type).name "." c(item).name), "value": c(item).name.camel() });
+//     data: c(member).enum-values.map({ "label": l(c(type).name "." c(item).name), "value": c(item).name.camel() });
 //   }
 // }
 
-// waits for: components, lists in expressions (G12)
+// waits for: components, lists in expressions, relations (label)
 // components {
 //   fieldset:type !min {
-//     title-prop: c(member).properties:is(.label).first().a(ui-data).prop;
+//     title-prop: c(member).r(label).a(ui-data).prop;
 //   }
 // }
 
@@ -238,7 +238,7 @@ define layer {
 //   button:method:not(:has(> :parameter)) > dialog !min { submit: button; }
 // }
 
-// waits for: components, slots, :not(), lists in expressions (G12)
+// waits for: components, slots, :not(), lists in expressions
 // /* a non-GET action among the contents is a simple form, titled, with its
 //    parameters as inputs */
 // components {
@@ -334,7 +334,7 @@ define layer {
 //   input:parameter[is-nullable] > select-button { allow-empty: true; }
 // }
 
-// waits for: components, :not(), a false literal (G8)
+// waits for: components, :not()
 // /* a required select in a data panel, with no default, selects its first
 //    option itself */
 // components {
@@ -376,7 +376,7 @@ define layer {
 //   }
 // }
 // slots {
-//   error-page::safe-links { add: c(routes):is([error-safe-link]); }
+//   error-page::safe-links { add: c(routes).filter(c(item).error-safe-link); }
 // }
 // components {
 //   error-page::safe-links > * { content: card-link; }
@@ -403,8 +403,8 @@ define layer {
 //   }
 // }
 // slots {
-//   side-menu::menu { add: c(routes):is([side-menu]); }
-//   header::sitemap { add: c(routes):not([disabled]); }
+//   side-menu::menu { add: c(routes).filter(c(item).side-menu); }
+//   header::sitemap { add: c(routes).filter(not(c(item).disabled)); }
 // }
 
 // waits for: routes (U12), components, slots, grouping positions (U6)

@@ -41,12 +41,12 @@ annotations {
 }
 
 relations {
-  query:type.entity { add: c(types):is(#(plural(c(type).name))); }
+  query:type.entity { add: c(types).filter(c(item).name.eq(c(type).name.plural())); }
 }
 
 slots {
   /* updaters show up as title actions */
-  page.query ::title page-title:type::actions { add: c(type).methods:is(.updater); }
+  page.query ::title page-title:type::actions { add: c(type).methods.filter(a(updater)); }
 }
 
 components {
@@ -109,7 +109,7 @@ components {
 ```css
 slots {
   /* assumed navigation to the listed item type */
-  data-table:method::columns { add: c(member).return-type.properties:is(.ui-data); }
+  data-table:method::columns { add: c(member).return-type.properties.filter(a(ui-data)); }
 }
 
 components {

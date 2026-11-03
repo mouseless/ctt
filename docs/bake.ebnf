@@ -81,8 +81,8 @@ inner-filter    ::= pseudo | "." NAME | "#" NAME | "#(" expr ")"
 pseudo          ::= ":" NAME ( "(" pseudo-argument ")" )?
 pseudo-argument ::= selector-list | compound | NUMBER | arg ( "," arg )*
 
-attr-op         ::= "=" | "^=" | "$=" | "*="
-attr-value      ::= STRING | NAME
+attr-op         ::= "=" | "^=" | "$=" | "*=" | "<" | "<=" | ">" | ">="
+attr-value      ::= STRING | NUMBER | NAME
 slot            ::= "::" NAME ( "(" filter+ ")" )?
 
 /* Declarations */
@@ -120,7 +120,7 @@ path            ::= ( "c" | "ctx" | "context" ) "(" "path" "," selector ")"
 variable        ::= "var(" CUSTOM-NAME ")"
 /* `.name` reads a value; `.name()` calls a function on it, the value first:
    `c(member).name.title()` is `title(c(member).name)`. */
-postfix         ::= "." NAME arguments? | ":is(" selector-list ")"
+postfix         ::= "." NAME arguments?
 arguments       ::= "(" ( arg ( "," arg )* )? ")"
 arg             ::= ( NAME ":" WS )? expr
 

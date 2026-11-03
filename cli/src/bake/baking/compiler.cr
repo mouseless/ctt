@@ -142,9 +142,16 @@ module Bake::Baking
     private def property(setting : Syntax::Setting) : Domain::Property
       value = setting.values.first? || raise MissingTypeError.new(setting.position, setting.name)
       type = value.text
+      raise Diagnostics::NotSupportedError.new(setting.position, "#{setting.name}: #{type}") if default?(value)
       raise UnknownTypeError.new(value.position, type) unless TYPES.includes?(type)
 
       Domain::Property.new(type, value.optional)
+    end
+
+    # `visible: true;`, `order: 0;`: a literal declares the property's type
+    # and its default.
+    private def default?(value : Syntax::SettingValue) : Bool
+      value.literal || {"true", "false"}.includes?(value.text)
     end
 
     private def collect(target : Syntax::Target, steps : Array(Step), rules : Array(TracedRule)) : Nil

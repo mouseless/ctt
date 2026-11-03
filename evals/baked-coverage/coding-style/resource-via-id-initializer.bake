@@ -3,7 +3,7 @@
 annotations {
   // waits for: :not(), :has(), >, counting (G10), comparing members (G4)
   // :type.service.transient[is-class]:not([is-abstract]):has(> :property.id-property):has(
-  //   > :method.initializer:has(> :parameter#(c(type).properties:is(.id-property).name.camel()))
+  //   > :method.initializer:has(> :parameter#(c(type).r(id-property).name.camel()))
   // ) !infra +10 {
   //   add: resource;
   //   add: bindable;

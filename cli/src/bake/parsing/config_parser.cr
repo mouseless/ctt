@@ -57,7 +57,7 @@ module Bake::Parsing
     # A value is a string or words (`theme base`, one value in two parts),
     # with a trailing '?' for optional; commas separate a list's values.
     private def parse_value : Syntax::SettingValue
-      return text_value if cursor.current.kind.text?
+      return literal_value if cursor.current.kind.text? || cursor.current.kind.number?
 
       first = cursor.expect_name
       words = [first.text]
@@ -70,10 +70,10 @@ module Bake::Parsing
       Syntax::SettingValue.new(words.join(' '), first.position, optional)
     end
 
-    private def text_value : Syntax::SettingValue
+    private def literal_value : Syntax::SettingValue
       token = cursor.advance
 
-      Syntax::SettingValue.new(token.text, token.position)
+      Syntax::SettingValue.new(token.text, token.position, literal: true)
     end
 
     private def cursor : TokenCursor

@@ -63,24 +63,32 @@ function takes one; examples use the short ones.
 | `c(item)`           | the current item, inside `map()` and `filter()`                  |
 | `c(path, selector)` | nearest ancestor segment matching the selector (components only) |
 
-| Form            | Meaning                                               | Example                                 |
-| --------------- | ----------------------------------------------------- | --------------------------------------- |
-| `.name`         | read a field or collection                            | `c(type).name`, `c(type).methods`       |
-| `.kind`         | the nearest owner of that kind, as in filters         | `c(type).namespace`                     |
-| `.full-id`      | the member's full id as text, as a reference names it | `c(type).namespace.full-id`             |
-| `.a(x)`         | an annotation and its properties                      | `c(member).a(data-table).page-size`     |
-| `.r(role)`      | the member(s) on the other end playing the role       | `c(type).r(locatable)`                  |
-| `:is(selector)` | keep items matching the selector; `,` = or            | `c(type).methods:is(.updater)`          |
-| `.f(args)`      | a function called on the value                        | `c(type).name.plural()`                 |
-| `.member`       | on a path segment, the member it renders              | `c(path, page).member.name`             |
-| `#(<expr>)`     | inside a selector, a name computed from an expression | `c(types):is(#(c(type).name.plural()))` |
+| Form       | Meaning                                               | Example                             |
+| ---------- | ----------------------------------------------------- | ----------------------------------- |
+| `.name`    | read a field or collection                            | `c(type).name`, `c(type).methods`   |
+| `.kind`    | the nearest owner of that kind, as in filters         | `c(type).namespace`                 |
+| `.full-id` | the member's full id as text, as a reference names it | `c(type).namespace.full-id`         |
+| `.a(x)`    | an annotation and its properties                      | `c(member).a(data-table).page-size` |
+| `.r(role)` | the member(s) on the other end playing the role       | `c(type).r(locatable)`              |
+| `.f(args)` | a function called on the value                        | `c(type).name.plural()`             |
+| `.member`  | on a path segment, the member it renders              | `c(path, page).member.name`         |
 
 - A role reads four ways. `.role` in a selector is the member's own role.
   `:relation(role)` in a selector, and `.r(role)` in an expression, are the
   other end. A role as the element in `relations` (`query:type.entity`) is that
   end, to set. `.a(role)` is the annotation itself.
-- `.r()` returns one member or a list, depending on the role's multiplicity;
-  `:is()` on a single value returns it or nothing.
+- `.r()` returns one member or a list, depending on the role's multiplicity.
+- On a list, `.field`, `.a()` and `.r()` read each item and join the results
+  into one list, as a selector works on a set:
+  `c(member).r(initializer).parameters` is every initializer's parameters.
+  Functions take the list itself: `.first()`, `.join()`, `.length`.
+- Where one value is expected, a function of text or a declaration's value, a
+  list of one item is that item and an empty list is nothing; more than one is
+  an error at the rule, naming the member.
+- Inside `map` and `filter`, `a()` and `r()` written without a value read the
+  current item, as CSS's `attr()` reads the element a rule applies to:
+  `c(type).methods.filter(a(initializer))`. Selectors stay out of expressions;
+  `filter` with the [comparisons](functions.md) does their job.
 - `.full-id` joins the member's and its owners' names with `.`, unescaped:
   `Baked.Playground.Orm.Parent`, the text a reference holds.
-- Example: `c(type).r(child):is(#address)`.
+- Example: `c(type).r(child).filter(a(entity)).first().name`.

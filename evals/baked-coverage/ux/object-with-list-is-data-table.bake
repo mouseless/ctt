@@ -6,7 +6,7 @@
 // array references (G2)
 // relations {
 //   list-property:type !infra {
-//     add: c(type).properties:is(:annotation(ui-data):not(:annotation(ui-data[visible=false]))[property-type[interfaces#i-enumerable]]:not([property-type#string])).first();
+//     add: c(type).properties.filter(and(a(ui-data).visible, c(item).property-type.interfaces.name.filter(c(item).eq("IEnumerable")).length, not(c(item).property-type.name.eq("string")))).first();
 //   }
 // }
 
@@ -17,7 +17,7 @@
 //   :type.list-property ui-data:property.ui-data:not(.list-of) { label: none; }
 // }
 
-// waits for: components, slots, relations, lists in expressions (G12), ordering
+// waits for: components, slots, relations, lists in expressions, ordering
 // positions (U2)
 // components {
 //   data-panel:method[return-type:relation(list-property)] {
@@ -34,10 +34,10 @@
 // }
 // slots {
 //   data-table:method[return-type:relation(list-property)]::columns !-10 {
-//     add: c(member).return-type.r(list-property).property-type.generic-type-arguments.first().properties:is(.ui-data):not(:annotation(ui-data[visible=false]));
+//     add: c(member).return-type.r(list-property).property-type.generic-type-arguments.first().properties.filter(a(ui-data).visible);
 //   }
 //   data-table:method::footer-template > footer::columns {
-//     add: c(member).return-type.properties:is(.ui-data):not(:annotation(ui-data[visible=false]), .list-of);
+//     add: c(member).return-type.properties.filter(and(a(ui-data).visible, not(a(list-of))));
 //   }
 // }
 // /* the actions column and data key, as ListIsDataTable's, from the list's

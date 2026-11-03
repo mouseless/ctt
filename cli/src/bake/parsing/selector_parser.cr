@@ -87,6 +87,7 @@ module Bake::Parsing
       return parse_reference(open, field) if filter_start?
 
       operator = cursor.current
+      raise Diagnostics::NotSupportedError.new(operator.position, operator.text) if Filters::FieldFilter::RANGES.includes?(operator.text)
       unless Filters::FieldFilter::OPERATORS.includes?(operator.text)
         raise ExpectedError.new(operator.position, "'=', '^=', '$=', '*=' or ']'", cursor.describe(operator))
       end

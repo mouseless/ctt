@@ -45,12 +45,12 @@
 //   }
 // }
 
-// waits for: components, a label property of the property's type (G12)
+// waits for: components, relations (label)
 // components {
 //   data-table::columns > column:property[property-type.locatable]::content > * {
 //     data: context-data !default {
 //       key: "parent";
-//       prop: "row." c(path, column).member.a(ui-data).prop "." c(path, column).member.property-type.properties:is(.label).first().a(ui-data).prop;
+//       prop: "row." c(path, column).member.a(ui-data).prop "." c(path, column).member.property-type.r(label).a(ui-data).prop;
 //     }
 //   }
 // }

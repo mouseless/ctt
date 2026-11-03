@@ -7,7 +7,7 @@
 //   /* a locatable's query is its plural, in its namespace, unless that
 //      already queries something */
 //   query:type.locatable !infra +30 {
-//     add: c(type).namespace.types:is(#(c(type).name.plural())):not(.query);
+//     add: c(type).namespace.types.filter(and(c(item).name.eq(c(type).name.plural()), not(a(query))));
 //   }
 // }
 

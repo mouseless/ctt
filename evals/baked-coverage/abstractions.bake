@@ -26,6 +26,8 @@ define annotation {
   initializer { target: method; }
   query-method {
     target: method;
+    // waits for: annotation property defaults; baked's is false
+    // all-parameters-are-optional: false;
     all-parameters-are-optional: boolean?;
     primary-parameter-name: string?;
   }
@@ -80,6 +82,9 @@ define annotation {
     target: property;
     prop: string;
     label: string?;
+    // waits for: annotation property defaults; baked's are true and 0
+    // visible: true;
+    // order: 0;
     visible: boolean?;
     order: number?;
   }
@@ -108,6 +113,8 @@ define annotation {
      Locatable does before a query is found */
   locatable {
     target: type;
+    // waits for: annotation property defaults; baked's is false
+    // is-async: false;
     is-async: boolean?;
   }
 }
@@ -118,7 +125,7 @@ define annotation {
 //   locatable {
 //     target: type;
 //     opposite: query;
-//     is-async: boolean?;
+//     is-async: false;
 //   }
 //   query {
 //     target: type;

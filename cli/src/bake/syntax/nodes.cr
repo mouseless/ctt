@@ -5,7 +5,7 @@ module Bake::Syntax
   record ConfigBlock, settings : Array(Setting)
   record ExportBlock, settings : Array(Setting), position : Position
   record Setting, name : String, position : Position, values : Array(SettingValue), settings : Array(Setting), optional : Bool = false
-  record SettingValue, text : String, position : Position, optional : Bool = false
+  record SettingValue, text : String, position : Position, optional : Bool = false, literal : Bool = false
   record Source, kind : String, position : Position, src : SettingValue?, json : SettingValue?
   record AnnotationDefinition, name : String, position : Position, settings : Array(Setting)
   record Declaration, property : String, value : Value, position : Position, order : OrderSpec?, block : Array(Declaration)

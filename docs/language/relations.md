@@ -23,7 +23,7 @@ define relation {
 }
 
 relations {
-  query:type.entity { add: c(types):is(#(plural(c(type).name))); }
+  query:type.entity { add: c(types).filter(c(item).name.eq(c(type).name.plural())); }
 }
 ```
 

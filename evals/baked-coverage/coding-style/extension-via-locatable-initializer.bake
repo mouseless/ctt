@@ -2,17 +2,16 @@
    locatable extends it. The generated assembly is C#. */
 
 // waits for: relations, :not(), :has(), >, counting (G10), lists in expressions
-// (G12)
 // relations {
 //   locatable-extension:type[is-class]:not([is-abstract]):has(> :property.id-property) !infra +20 {
-//     add: c(type).methods:is(.initializer).parameters.parameter-type:is(.locatable);
+//     add: c(type).r(initializer).parameters.parameter-type.filter(a(locatable));
 //   }
 // }
 annotations {
   // waits for: relations, copying an annotation (G13), context reads
   // :type:relation(locatable-extension) :property !infra +20 {
   //   add: id-property {
-  //     route-name: c(type).r(locatable-extension).properties:is(.id-property).a(id-property).route-name;
+  //     route-name: c(type).r(locatable-extension).r(id-property).a(id-property).route-name;
   //   }
   // }
   // namespace:type:relation(locatable-extension) !infra +20 {

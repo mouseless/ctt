@@ -3,7 +3,7 @@
    inputs; under a panel, paging and sorting stay in the container and the
    rest go to the panel. */
 
-// waits for: components, slots, lists in expressions (G12)
+// waits for: components, slots, lists in expressions
 // components {
 //   ::contents > content:method.query-method !-10 { content: data-container; }
 //   data-panel:method.query-method { content: data-container; }
