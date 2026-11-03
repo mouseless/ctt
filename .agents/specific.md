@@ -197,8 +197,10 @@ them.
 
 See [.agents/generic.md](generic.md). Here: `make test`, `make format`,
 [PLAN.md](../PLAN.md), [docs/architecture.md](../docs/architecture.md), this
-file, and a run of the grammar probe (`evals/grammar-probe/README.md`): first
-bring its setup up to date with the syntax, then give each task to a fresh
-agent as its own turn, recording tokens, tool calls and time per task, and add
-its gaps to [PLAN.md](../PLAN.md). When bake builds something a task can't
-reach, add it to a task or rotate one, as E and B2 did.
+file, and, when built behaviour a task can reach changed since its last run, a
+run of the grammar probe (`evals/grammar-probe/README.md`): first bring its
+setup up to date with the syntax, then give each task to a fresh agent as its
+own turn, recording tokens, tool calls and time per task, and add its gaps to
+[PLAN.md](../PLAN.md). When bake builds something a task can't reach, add it to
+a task or rotate one, as E and B2 did. A parking without a run says why in
+[PLAN.md](../PLAN.md).

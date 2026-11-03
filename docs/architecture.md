@@ -75,6 +75,8 @@ flowchart LR
   rule's reason.
 - Two things are read whole as one token and split later: an order
   (`!theme max-5`) and inline JSON (a `{` that starts with a string).
+  Templates (``l`Save` ``) are read like strings, and custom properties
+  (`--base-namespace`) like names, each a token kind of its own.
 - The symbols the tokenizer knows are listed in [symbols.md](symbols.md).
 - Every `define`, `config` and `export` block has the same body, read by
   `ConfigParser`: settings, nested entries and bare entries. `DefineParser`

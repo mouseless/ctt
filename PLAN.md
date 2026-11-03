@@ -15,7 +15,8 @@ Prototyping; no PRs yet.
 Every eval run adds its agent's spec gaps to the list below.
 
 **Pick up here:** the work order's baked coverage gaps for annotations and
-relations, in [evals/baked-coverage/](evals/baked-coverage/README.md#gaps).
+relations, from G10 on, in
+[evals/baked-coverage/](evals/baked-coverage/README.md#gaps).
 
 ## Work order
 
@@ -89,6 +90,8 @@ relations, in [evals/baked-coverage/](evals/baked-coverage/README.md#gaps).
     `>` and `:is()` (see `:is()` in full, under Next)
   - the coverage check's rules that then run uncommented, each hitting a
     member of its `model.json`, and its `export.yml` extended
+  - then a grammar probe run, its setup brought up to the new syntax: the
+    2026-11-04 parking skipped it, since nothing a task can reach had changed
 - [ ] Build relations, and test every annotation with real runs:
   - `#(expr)` in selectors, which relation rules need (a locatable's query is
     the type named its plural)
@@ -193,9 +196,6 @@ relations, in [evals/baked-coverage/](evals/baked-coverage/README.md#gaps).
 - [ ] Trace: per rule and node, hit or the first failing part; per declaration,
   won or lost to which rule, with file:line, order and reason. Annotations done
 - [ ] Per-mode `config` values
-- [ ] Text conversions: `.kebab()`, `.snake()`, `.constant()`, `.camel()`,
-  `.pascal()`, `.title()`, `.sentence()`, `.uppercase()`, `.lowercase()`
-  (specified)
 - [ ] Performance: any run under 100 ms on the reference machine (i9-11900H, 8
   cores / 16 threads, 32 GB) for a mid-size project (size to pin down).
   `make bench` parses at about 4 µs per rule, linear, and runs 1,000 rules on
