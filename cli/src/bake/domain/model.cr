@@ -55,7 +55,6 @@ module Bake::Domain
         raise UnnamedMemberError.new(kind.keyword)
       end
 
-      object[Member::ANNOTATIONS] ||= JSON::Any.new([] of JSON::Any)
       fill(object, kind)
       member = Member.new(kind, object, owner)
       member.children.concat(children(object, kind, metamodel, member))
@@ -75,7 +74,9 @@ module Bake::Domain
       kind.defaults.each { |field, value| object[field] ||= JSON.parse(value.to_json) }
     end
 
+    # The model as exported: annotations back in the model's shape.
     def to_json_any : JSON::Any
+      members.each(&.finish)
       JSON::Any.new(json)
     end
   end

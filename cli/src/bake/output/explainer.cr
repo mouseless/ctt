@@ -71,7 +71,7 @@ module Bake::Output
 
     # The last removal, when the member ends without the annotation.
     private def removal(member : Domain::Member, subject : String) : Baking::TraceEntry?
-      return if member.annotation_ids.includes?(Domain::Names.id(subject))
+      return if member.annotated?(Domain::Names.id(subject))
 
       @trace.entries(member).reverse.find { |entry| entry.verb == REMOVED && same?(entry.subject, subject) }
     end

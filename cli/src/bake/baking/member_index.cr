@@ -9,7 +9,7 @@ module Bake::Baking
     def initialize(@members : Array(Domain::Member))
       @by_name = members.group_by(&.name_id)
       @by_kind = members.group_by(&.kind_id)
-      members.each { |member| member.annotation_ids.each { |id| annotated(member, id) } }
+      members.each { |member| member.annotations.each { |entry| annotated(member, entry.id) } }
     end
 
     def annotated(member : Domain::Member, id : Int32) : Nil

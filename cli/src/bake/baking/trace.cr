@@ -59,12 +59,10 @@ module Bake::Baking
       return unless recording?
 
       member.annotations.each do |entry|
-        name = Domain::Naming.kebab(entry[Domain::Member::NAME].as_s)
+        name = Domain::Naming.kebab(entry.name)
         log(member, TraceEntry.new(FROM_MODEL, name, nil, nil, [] of Int32, nil))
-        entry.as_h.each do |property, value|
-          next if property == Domain::Member::NAME
-
-          log(member, TraceEntry.new(FROM_MODEL, "#{name}.#{property}", nil, nil, [] of Int32, value.to_json))
+        entry.properties.each do |property, value|
+          log(member, TraceEntry.new(FROM_MODEL, "#{name}.#{Domain::Naming.kebab(property)}", nil, nil, [] of Int32, value.to_json))
         end
       end
     end

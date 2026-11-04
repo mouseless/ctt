@@ -13,16 +13,16 @@ module Bake::Filters
     end
 
     def matches?(member : Domain::Member) : Bool
-      return member.annotation_ids.includes?(id) if filters.empty?
+      return member.annotated?(id) if filters.empty?
 
-      entries(member).any? { |entry| filters.all?(&.matches?(entry.as_h)) }
+      member.annotations(id).any? { |entry| filters.all?(&.matches?(entry.properties)) }
     end
 
     def failure(member : Domain::Member) : Miss
-      entry = entries(member).first?
+      entry = member.annotations(id).first?
       return missing(member) unless entry
 
-      filters.find { |filter| !filter.matches?(entry.as_h) }.not_nil!.failure(entry.as_h, ".#{name}")
+      filters.find { |filter| !filter.matches?(entry.properties) }.not_nil!.failure(entry.properties, ".#{name}")
     end
 
     def to_s(io : IO) : Nil
@@ -31,14 +31,6 @@ module Bake::Filters
       io << ':' << PSEUDO << '(' << name
       filters.each(&.to_s(io))
       io << ')'
-    end
-
-    # The member's annotations with this name; ids and entries line up.
-    private def entries(member : Domain::Member) : Array(JSON::Any)
-      entries = [] of JSON::Any
-      member.annotations.each_with_index { |entry, at| entries << entry if member.annotation_ids[at] == id }
-
-      entries
     end
 
     private def missing(member : Domain::Member) : Miss

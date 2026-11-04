@@ -1,9 +1,13 @@
 module Bake::Domain
+  # One annotation on a member: its name as the model keys it, that name's
+  # id, and its properties, the live object an edit changes.
+  record Annotation, name : String, id : Int32, properties : Hash(String, JSON::Any)
+
   # A member of a kind, wrapping its own JSON object: edits change the JSON,
   # which is what the model exports.
   class Member
     NAME        = "name"
-    ANNOTATIONS = "annotations"
+    ANNOTATIONS = "$annotations"
 
     getter kind : Kind
     getter json : Hash(String, JSON::Any)
@@ -11,7 +15,7 @@ module Bake::Domain
     getter children = [] of Member
     getter name_id : Int32
     getter kind_id : Int32
-    getter annotation_ids : Array(Int32)
+    getter annotations : Array(Annotation)
     # The member's place in the model, so candidates keep the model's order.
     property index = 0
     # Members this one's `x-ref` fields name, by the field's name id.
@@ -20,7 +24,7 @@ module Bake::Domain
     def initialize(@kind : Kind, @json : Hash(String, JSON::Any), @owner : Member? = nil)
       @name_id = Names.id(name)
       @kind_id = Names.id(kind.keyword)
-      @annotation_ids = annotation_names.map { |existing| Names.id(existing) }
+      @annotations = read_annotations
     end
 
     def name : String
@@ -49,40 +53,66 @@ module Bake::Domain
     end
 
     def annotation_names : Array(String)
-      annotations.map { |entry| entry[NAME].as_s }
+      annotations.map(&.name)
+    end
+
+    def annotated?(id : Int32) : Bool
+      annotations.any? { |entry| entry.id == id }
+    end
+
+    def annotations(id : Int32) : Array(Annotation)
+      annotations.select { |entry| entry.id == id }
     end
 
     # Replaces an annotation of the same name, unless it is multiple; returns
     # the one added.
-    def add(name : String, multiple : Bool = false) : JSON::Any
+    def add(name : String, multiple : Bool = false) : Annotation
       remove(name) unless multiple
-      entry = JSON::Any.new({NAME => JSON::Any.new(name)})
-      annotations << entry
-      annotation_ids << Names.id(name)
+      added = Annotation.new(name, Names.id(name), {} of String => JSON::Any)
+      stored = JSON::Any.new(added.properties)
+      map = (json[ANNOTATIONS] ||= JSON::Any.new({} of String => JSON::Any)).as_h
+      map[name] = multiple ? JSON::Any.new(list(map[name]?) << stored) : stored
+      annotations << added
 
-      entry
+      added
     end
 
     def remove(name : String) : Nil
-      annotations.reject! { |entry| entry[NAME].as_s == name }
-      annotation_ids.delete(Names.id(name))
+      id = Names.id(name)
+      annotations.reject! { |entry| entry.id == id }
+      map = json[ANNOTATIONS]?.try(&.as_h) || return
+      map.reject! { |key, _| Names.id(key) == id }
+      json.delete(ANNOTATIONS) if map.empty?
     end
 
     # Sets a property on every annotation with that name; false when the
     # member has none.
     def set(name : String, property : String, value : JSON::Any) : Bool
-      entries = annotations.select { |existing| existing[NAME].as_s == name }
-      entries.each { |entry| entry.as_h[property] = value }
+      found = annotations(Names.id(name))
+      found.each { |entry| entry.properties[Naming.camel(property)] = value }
 
-      !entries.empty?
+      !found.empty?
     end
 
     # Sets a property on this very annotation, if the member still has it.
-    def set(entry : JSON::Any, property : String, value : JSON::Any) : Bool
-      return false unless annotations.any?(&.as_h.same?(entry.as_h))
+    def set(entry : Annotation, property : String, value : JSON::Any) : Bool
+      return false unless annotations.any?(&.properties.same?(entry.properties))
 
-      entry.as_h[property] = value
+      entry.properties[Naming.camel(property)] = value
       true
+    end
+
+    # Back to the model's shape for export: an annotation with no property
+    # set is `true`.
+    def finish : Nil
+      json[ANNOTATIONS]?.try &.as_h.transform_values! do |value|
+        list = value.as_a?
+        list ? JSON::Any.new(list.map { |item| finished(item) }) : finished(value)
+      end
+    end
+
+    private def finished(value : JSON::Any) : JSON::Any
+      value.as_h?.try(&.empty?) ? JSON::Any.new(true) : value
     end
 
     # What `[field ...]` filters: the member a reference names, or the
@@ -103,8 +133,24 @@ module Bake::Domain
       [self] + children.flat_map(&.self_and_descendants)
     end
 
-    def annotations : Array(JSON::Any)
-      json[ANNOTATIONS].as_a
+    # Each instance of each annotation, its properties the live object in the
+    # model's `$annotations`: `true` there is read as no properties.
+    private def read_annotations : Array(Annotation)
+      map = json[ANNOTATIONS]?.try(&.as_h?) || return [] of Annotation
+      map.keys.flat_map do |name|
+        value = map[name]
+        instances = list(value).map { |item| item.as_h? || {} of String => JSON::Any }
+        stored = instances.map { |properties| JSON::Any.new(properties) }
+        map[name] = value.as_a? ? JSON::Any.new(stored) : stored.first
+        instances.map { |properties| Annotation.new(name, Names.id(name), properties) }
+      end
+    end
+
+    # A multiple annotation's instances; a single one is a list of one.
+    private def list(value : JSON::Any?) : Array(JSON::Any)
+      return [] of JSON::Any unless value
+
+      value.as_a? || [value]
     end
   end
 end

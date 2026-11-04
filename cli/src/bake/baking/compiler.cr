@@ -37,7 +37,7 @@ module Bake::Baking
       steps.sort_by! { |step| {step.key, step.sequence} }
 
       required = @types.each_value.to_h do |type|
-        {type.pascal, type.properties.compact_map { |name, property| name unless property.nullable }}
+        {type.key, type.properties.compact_map { |name, property| name unless property.nullable }}
       end
 
       Program.new(steps, rules, @layers.warnings + order_warnings(steps) + phase_warnings(steps), required)
@@ -227,7 +227,7 @@ module Bake::Baking
 
     private def step(rule : Syntax::Rule, declaration : Syntax::Declaration, action : Action, type : Domain::AnnotationType,
                      property : String?, value : JSON::Any?, parent : Int32?, order : ResolvedOrder, phase : String, sequence : Int32) : Step
-      Step.new(rule, declaration, action, type.pascal, Domain::Names.id(type.pascal), type.multiple, type.targets.map { |kind| Domain::Names.id(kind) },
+      Step.new(rule, declaration, action, type.key, Domain::Names.id(type.key), type.multiple, type.targets.map { |kind| Domain::Names.id(kind) },
         property, value, parent,
         @layers.value(order, phase), @layers.name(order, phase), order.global ? nil : order.tier, sequence)
     end

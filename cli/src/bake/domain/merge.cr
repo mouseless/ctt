@@ -1,7 +1,7 @@
 module Bake::Domain
   # Folds one model's JSON into another's, deeply, by id: the later wins per
-  # field, child arrays merge by id the same way, annotations append, and new
-  # members are added.
+  # field, child arrays merge by id the same way, annotations by name (a
+  # multiple one appending), and new members are added.
   module Merge
     def self.merge(base : JSON::Any, patch : JSON::Any, metamodel : Metamodel) : Nil
       fold(base.as_h, patch.as_h, metamodel.root, metamodel)
@@ -11,7 +11,7 @@ module Bake::Domain
       children = kind.children.to_h
       patch.each do |field, value|
         if field == Member::ANNOTATIONS
-          base[field] = JSON::Any.new(items(base[field]?) + items(value))
+          base[field] = JSON::Any.new(annotations(base[field]?, value))
         elsif child = children[field]?
           base[field] = JSON::Any.new(members(items(base[field]?), items(value), metamodel.kinds[child], metamodel))
         else
@@ -30,6 +30,17 @@ module Bake::Domain
       end
 
       base
+    end
+
+    # By name: a list (a multiple annotation) appends, anything else replaces.
+    private def self.annotations(base : JSON::Any?, patch : JSON::Any) : Hash(String, JSON::Any)
+      merged = base.try(&.as_h?).try(&.dup) || {} of String => JSON::Any
+      patch.as_h.each do |name, value|
+        existing = merged[name]?.try(&.as_a?)
+        merged[name] = existing && value.as_a? ? JSON::Any.new(existing + value.as_a) : value
+      end
+
+      merged
     end
 
     private def self.items(value : JSON::Any?) : Array(JSON::Any)

@@ -31,7 +31,7 @@ module Bake::Baking
       trace = Trace.new(rules, traced)
       model.members.each { |member| trace.start(member) }
       index = MemberIndex.new(model.members)
-      placed = {} of Int32 => Array({Domain::Member, JSON::Any})
+      placed = {} of Int32 => Array({Domain::Member, Domain::Annotation})
       origins = {} of UInt64 => Position
       steps.each do |step|
         trace.snapshot(step, model.members)
@@ -54,23 +54,22 @@ module Bake::Baking
     private def check_required(model : Domain::Model, origins : Hash(UInt64, Position)) : Nil
       model.members.each do |member|
         member.annotations.each do |entry|
-          name = entry[Domain::Member::NAME].as_s
-          missing = (required[name]? || next).find { |property| !entry.as_h.has_key?(property) } || next
+          missing = (required[entry.name]? || next).find { |property| !entry.properties.has_key?(Domain::Naming.camel(property)) } || next
 
-          raise MissingPropertyError.new(origins[entry.as_h.object_id]? || model.source, member, Domain::Naming.kebab(name), missing)
+          raise MissingPropertyError.new(origins[entry.properties.object_id]? || model.source, member, Domain::Naming.kebab(entry.name), missing)
         end
       end
     end
 
     private def build(step : Step, member : Domain::Member, trace : Trace, index : MemberIndex,
-                      placed : Hash(Int32, Array({Domain::Member, JSON::Any})), origins : Hash(UInt64, Position)) : Nil
+                      placed : Hash(Int32, Array({Domain::Member, Domain::Annotation})), origins : Hash(UInt64, Position)) : Nil
       if step.action.add?
         return unless step.targets.empty? || step.targets.includes?(member.kind_id)
 
         entry = member.add(step.name, step.multiple)
         index.annotated(member, step.name_id)
-        (placed[step.sequence] ||= [] of {Domain::Member, JSON::Any}) << {member, entry}
-        origins[entry.as_h.object_id] = step.rule.position
+        (placed[step.sequence] ||= [] of {Domain::Member, Domain::Annotation}) << {member, entry}
+        origins[entry.properties.object_id] = step.rule.position
       else
         member.remove(step.name)
         index.unannotated(member, step.name_id)
@@ -84,7 +83,7 @@ module Bake::Baking
 
     # A property set on an annotation: the very one an `add` block's add
     # placed, or every one the rule's element names.
-    private def set(step : Step, member : Domain::Member, entry : JSON::Any?, trace : Trace) : Nil
+    private def set(step : Step, member : Domain::Member, entry : Domain::Annotation?, trace : Trace) : Nil
       property = step.property.not_nil!
       value = step.value.not_nil!
       return unless entry ? member.set(entry, property, value) : member.set(step.name, property, value)

@@ -4,6 +4,12 @@ module Bake::Domain
       kebab.split('-', remove_empty: true).map(&.capitalize).join
     end
 
+    def self.camel(kebab : String) : String
+      pascal = pascal(kebab)
+
+      pascal.empty? ? pascal : pascal[0].downcase + pascal[1..]
+    end
+
     def self.kebab(pascal : String) : String
       pascal.gsub(/(?<=[a-z0-9])([A-Z])/, "-\\1").downcase
     end

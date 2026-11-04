@@ -10,7 +10,7 @@ module Bake::Domain
     ITEMS       = "items"
     DEFAULT     = "default"
     X_REF       = "x-ref"
-    FIELD       = "annotations"
+    FIELD       = "$annotations"
     ROOT        = "(root)"
 
     getter root : Kind

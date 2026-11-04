@@ -18,7 +18,6 @@ IGNORED_FIXTURES = Set{
   "01-annotations/004-multiple-annotation",
   "01-annotations/005-annotation-filter",
   "01-annotations/006-field-filters",
-  "01-annotations/007-target",
   "01-annotations/008-required-later",
   "01-annotations/009-literals",
   "01-annotations/010-empty-declaration",
