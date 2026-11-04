@@ -5,4 +5,5 @@ type#nope
 $ bake inspect annotations 'type#customer' --misses
 type Customer
 + entity
-    M±B+0000 +++ type#customer -> "customers are entities" -> main.bake:10:3
+    M±B+0000 +++ type#customer -> main.bake:10:3
+                 i customers are entities

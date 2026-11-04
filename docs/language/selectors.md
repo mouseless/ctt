@@ -68,7 +68,10 @@ method:attr(name ^= "Get")        /* long form, spaces allowed */
   not `order`. For one name, `[name="Order"]` is exact text, case and all, while
   `#order` goes by the name rule.
 - `[field]` is truthiness, as in JavaScript: missing, `null`, `false`, `0` and
-  `""` fail; `[]` and `{}` pass.
+  `""` fail; `[]` and `{}` pass. So a boolean reads as itself, `[abstract]`,
+  `[is-enum]`; presence, CSS's meaning, wouldn't do, since the metamodel's
+  defaults fill every field in and every member would match. To count `0` as
+  set, list it: `.entity([rank]), .entity([rank=0])`.
 - `<`, `<=`, `>`, `>=` compare numbers; a missing or non-number field fails.
 
 **References.** A field holding a member, a reference or an owner, is filtered

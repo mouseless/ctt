@@ -8,7 +8,8 @@ type Order
 + ui-route
     ##INIT## +++
 + ui-route.path
-    M~B+0000 ~~~ "orders" type#order::ui-route -> "routes are plural" -> main.bake:13:3
+    M~B+0000 ~~~ "orders" type#order::ui-route -> main.bake:13:3
+                 i routes are plural
   X ##INIT## ~~~ "order" X
 type Product
   (no rules hit; --misses shows why)
@@ -16,15 +17,26 @@ type Product
 $ bake inspect annotations 'type::ui-route' path --misses
 type Customer
 + ui-route.path
-    M~B+0000 ... type#product::ui-route -> expected name to be #product but it is #customer -> main.bake:16:3
-    M~B+0000 ... type#order::ui-route -> expected name to be #order but it is #customer -> main.bake:13:3
+    M~B+0000 ... type#product::ui-route -> main.bake:16:3
+                 i products have no route to edit
+                 ! expected name to be #product but it is #customer
+    M~B+0000 ... type#order::ui-route -> main.bake:13:3
+                 i routes are plural
+                 ! expected name to be #order but it is #customer
     ##INIT## ~~~ "customer"
 type Order
 + ui-route.path
-    M~B+0000 ... type#product::ui-route -> expected name to be #product but it is #order -> main.bake:16:3
-    M~B+0000 ~~~ "orders" type#order::ui-route -> "routes are plural" -> main.bake:13:3
+    M~B+0000 ... type#product::ui-route -> main.bake:16:3
+                 i products have no route to edit
+                 ! expected name to be #product but it is #order
+    M~B+0000 ~~~ "orders" type#order::ui-route -> main.bake:13:3
+                 i routes are plural
   X ##INIT## ~~~ "order" X
 type Product
 - ui-route.path
-    M~B+0000 ... type#product::ui-route -> expected annotations to include .ui-route but it has none -> main.bake:16:3
-    M~B+0000 ... type#order::ui-route -> expected name to be #order but it is #product -> main.bake:13:3
+    M~B+0000 ... type#product::ui-route -> main.bake:16:3
+                 i products have no route to edit
+                 ! expected annotations to include .ui-route but it has none
+    M~B+0000 ... type#order::ui-route -> main.bake:13:3
+                 i routes are plural
+                 ! expected name to be #order but it is #product

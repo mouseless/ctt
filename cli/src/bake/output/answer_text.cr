@@ -9,13 +9,20 @@ module Bake::Output
     INIT    = "##INIT##"
     NO_HITS = "(no rules hit; --misses shows why)"
     # After a hit that changed nothing: a removal with nothing to remove.
-    UNCHANGED = "(nothing changed)"
+    UNCHANGED = "nothing changed"
     # With misses: a member no rule tries.
     UNTRIED = "(no rules hit or missed)"
     NOTHING = "(nothing matches)"
     LIST    = ", "
     EDIT    = "~~~"
     MISSED  = "..."
+    # A line's messages go under it, lined up with its selector, each after
+    # its mark: `i` for the rule's reason, `!` for what went wrong. The marks
+    # carry the colour, and the text is gray italics, so the rule's line stays
+    # the brightest.
+    MESSAGE = INDENT * 2 + " " * (INIT.size + GAP.size * 2 + MISSED.size)
+    INFO    = "i"
+    WARNING = "!"
     HAS     = {true => {"+", Colorize::ColorANSI::Green}, false => {"-", Colorize::ColorANSI::Red}}
     VERBS   = {Explainer::ADDED => {"+++", Colorize::ColorANSI::Green}, Explainer::REMOVED => {"---", Colorize::ColorANSI::Red}}
 
@@ -73,18 +80,35 @@ module Bake::Output
     private def miss_line(miss : MissLine) : String
       rule = miss.rule
 
-      [order(miss.order), @paint.gray(MISSED), paths(rule, miss.paths), @paint.arrow, expectation(miss.miss), @paint.arrow,
-       @paint.link(@paint.gray(rule.position.to_s), rule.position)].join(GAP)
+      line = [order(miss.order), @paint.gray(MISSED), paths(rule, miss.paths), @paint.arrow, location(rule)].join(GAP)
+
+      [line, reason(rule), warning(expectation(miss.miss))].compact.join('\n')
+    end
+
+    private def location(rule : Syntax::Rule) : String
+      @paint.link(@paint.gray(rule.position.to_s), rule.position)
+    end
+
+    private def reason(rule : Syntax::Rule) : String?
+      rule.reason.try { |text| MESSAGE + @paint.style(INFO, :cyan, bold: true) + GAP + @paint.style(text, :dark_gray, italic: true) }
+    end
+
+    private def warning(text : String) : String
+      MESSAGE + @paint.style(WARNING, :yellow, bold: true) + GAP + text
+    end
+
+    private def unchanged(entry : Baking::TraceEntry) : String?
+      warning(@paint.style(UNCHANGED, :dark_gray, italic: true)) if entry.unchanged
     end
 
     private def order(text : String) : String
       @paint.style(text, :dark_gray, bold: true)
     end
 
-    # The expectation in cyan italics, its values bold.
+    # The expectation in gray italics, its values bold.
     private def expectation(failure : Filters::Miss) : String
       failure.segments.chunk_while { |a, b| a[1] == b[1] }.join do |run|
-        @paint.style(run.join(&.[0]), :cyan, bold: run.first[1], italic: true)
+        @paint.style(run.join(&.[0]), :dark_gray, bold: run.first[1], italic: true)
       end
     end
 
@@ -125,12 +149,9 @@ module Bake::Output
       parts = [order(entry.order || INIT), marker(entry)]
       rule = entry.rule || return parts.join(GAP)
 
-      parts << paths(rule, entry.paths)
-      rule.reason.try { |reason| parts << @paint.arrow << @paint.aside(reason) }
-      parts << @paint.arrow << @paint.link(@paint.gray(rule.position.to_s), rule.position)
-      parts << @paint.gray(UNCHANGED) if entry.unchanged
+      parts << paths(rule, entry.paths) << @paint.arrow << location(rule)
 
-      parts.join(GAP)
+      [parts.join(GAP), reason(rule), unchanged(entry)].compact.join('\n')
     end
 
     private def overridden(entry : Baking::TraceEntry) : String
@@ -139,20 +160,14 @@ module Bake::Output
       return @paint.struck(INDENT * 2, [{INIT + GAP + symbol, nil}]) unless rule
 
       arrow = GAP + @paint.arrow + GAP
-      reason = rule.reason.try { |text| arrow + (@paint.enabled? ? text : %("#{text}")) }
-
       selectors = @paint.enabled? || entry.paths.empty? ? rule.text : entry.paths.map { |index| rule.selectors[index].text }.join(LIST)
-
       segments = [
-        {"#{entry.order}#{GAP}#{symbol}#{GAP}#{selectors}#{reason}#{arrow}", nil},
+        {"#{entry.order}#{GAP}#{symbol}#{GAP}#{selectors}#{arrow}", nil},
         {rule.position.to_s, rule.position},
       ] of {String, Position?}
-      # Plain text keeps the note inside the strike's marks; styled, it
-      # stays readable after the struck line.
-      return @paint.struck(INDENT * 2, segments) unless entry.unchanged
-      return @paint.struck(INDENT * 2, segments << {GAP + UNCHANGED, nil}) unless @paint.enabled?
 
-      @paint.struck(INDENT * 2, segments) + GAP + @paint.gray(UNCHANGED)
+      # Only the line is struck: its messages stay readable under it.
+      [@paint.struck(INDENT * 2, segments), reason(rule), unchanged(entry)].compact.join('\n')
     end
   end
 end

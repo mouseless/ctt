@@ -43,20 +43,14 @@ corpus, sheets and code.
     - a query page can't be expressed without `plural()`, and which members get
       a page is unsaid (2 runs; settles with the built-in functions of the
       annotations gaps and the pages export)
-    - `[rank]` is truthiness, so `rank: 0` fails it; there's no filter for "the
-      property is set" (3 runs)
-    - a miss shows what its rule expected, not the rule's reason, so a comment
-      saying why a rule exists never shows on a miss (2026-11-04-2)
-    - whether `slots` rules run before `nodes` rules sharing their order slot
-      (both `theme base`) is unsaid; a sheet relying on it falls back on file
-      order (2026-11-04-2)
   - to review, decided alone on 2026-11-04: the wording of the unbuilt-block
     warning (`'slots' is not supported yet; skipped`), the unknown-kind error
     (`…; did you mean 'table'? The metamodel's kinds are module, table and
     column`) and `--limit`'s usage error (`--limit takes a number of lines above
     0, not '0'`); and a field cleared with `none` (`rank: none;`) reading
     `action: remove` and `---` in inspect, by its effect, not `edit`, as the
-    sheet writes it
+    sheet writes it; and `! nothing changed` as a warning line under a hit that
+    changed nothing, as the docs call it often the bug
   - unbuilt blocks (`relations`, `slots`, `nodes`, `define relation`, `define
     node`) warn and are skipped (2026-11-04), so enrich sheets bake beside
     compose ones; each turns back into a real block as it's built

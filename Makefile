@@ -22,6 +22,8 @@ SHOWS := bake check inspect misses property every-name rule id-hint help help-to
 MENU := bake check inspect help error
 MENU_inspect := inspect misses property every-name rule id-hint
 MENU_help := help help-topic
+# Shows whose output has no styling, so the menu doesn't ask.
+UNSTYLED := help help-topic
 MENU_error := error warning
 SHOW_bake :=
 SHOW_check := check
@@ -57,8 +59,11 @@ ifeq ($(SHOW)$(ARGS),)
 		[[ -z $$show ]] && exit 0; \
 		case $$show in $(foreach group,inspect help error,$(group)$(close) printf '\n'; select show in $(MENU_$(group)); do [[ -n $$show ]] && break; done;;) esac; \
 		[[ -z $$show ]] && exit 0; \
-		read -rp 'styled? [Y/n] ' styled; \
-		color=always; [[ $$styled == [nN]* ]] && color=never; \
+		color=never; \
+		if [[ ! " $(UNSTYLED) " =~ " $$show " ]]; then \
+			read -rp 'styled? [Y/n] ' styled; \
+			color=always; [[ $$styled == [nN]* ]] && color=never; \
+		fi; \
 		case $$show in $(foreach show,$(SHOWS),$(show)$(close) args=($(SHOW_$(show)));;) esac; \
 		shown=bake; for arg in "$${args[@]}"; do [[ $$arg =~ ^[A-Za-z0-9._/:=-]+$$ ]] && shown+=" $$arg" || shown+=" '$$arg'"; done; \
 		printf '\n== make run SHOW=%s COLOR=%s\n$$ %s\n' $$show $$color "$$shown"; \

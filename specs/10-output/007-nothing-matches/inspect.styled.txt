@@ -5,4 +5,5 @@ $ bake inspect annotations 'type#nope'
 $ bake inspect annotations 'type#customer' --misses
 [light-blue]type Customer[/]
 [green]+[/] [magenta]entity[/]
-    [gray bold]M±B+0000[/] [green]+++[/] type#customer → [cyan italic]customers are entities[/] → [gray link]main.bake:10:3[/]
+    [gray bold]M±B+0000[/] [green]+++[/] type#customer → [gray link]main.bake:10:3[/]
+                 [cyan bold]i[/] [gray italic]customers are entities[/]

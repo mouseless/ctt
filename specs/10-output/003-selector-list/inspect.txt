@@ -12,5 +12,7 @@ method Order.Cancel
 $ bake inspect annotations 'method#approve::marked' --misses
 method Order.Approve
 - marked
-    M±B+0000 ... type#customer -> expected kind to be type but it is method -> main.bake:9:3
-    M±B+0000 ... method#cancel -> expected name to be #cancel but it is #approve -> main.bake:9:3
+    M±B+0000 ... type#customer -> main.bake:9:3
+                 ! expected kind to be type but it is method
+    M±B+0000 ... method#cancel -> main.bake:9:3
+                 ! expected name to be #cancel but it is #approve

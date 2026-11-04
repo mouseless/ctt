@@ -9,16 +9,19 @@ def inspected(selector : String, limit : Int32) : Bake::Output::Answer
 end
 
 describe "bake inspect's limit" do
-  it "stops an answer at its limit of lines, and says so" do
+  it "stops an answer at its limit of lines, a rule's messages not counted, and says so" do
     actual = Bake::Output::AnswerText.new.render(inspected("parameter#id::key", 2))
 
     actual.should eq(<<-TEXT)
       parameter Customer.Delete.id
       + key
-          M±B+0000 +++ type.entity method#delete parameter#id -> "an entity's delete takes its key" -> main.bake:20:3
+          M±B+0000 +++ type.entity method#delete parameter#id -> main.bake:20:3
+                       i an entity's delete takes its key
       parameter Customer.Update.id
       - key
-          M±B+0000 ... type.entity method#delete parameter#id -> expected an owner to match method#delete but none does -> main.bake:20:3
+          M±B+0000 ... type.entity method#delete parameter#id -> main.bake:20:3
+                       i an entity's delete takes its key
+                       ! expected an owner to match method#delete but none does
       (stopped at 2 lines; narrow the selector or raise --limit)
       TEXT
   end

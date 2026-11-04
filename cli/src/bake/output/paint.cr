@@ -25,12 +25,6 @@ module Bake::Output
       @enabled ? ARROW : PLAIN_ARROW
     end
 
-    # A rule's reason: cyan italic, or in quotes when plain, where nothing else
-    # sets it apart.
-    def aside(text : String) : String
-      @enabled ? style(text, :cyan, italic: true) : %("#{text}")
-    end
-
     def style(text : String, fore : Colorize::ColorANSI = :default, *, bold = false, italic = false, strike = false) : String
       return text unless @enabled
 

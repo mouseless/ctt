@@ -28,25 +28,32 @@ A pseudo-element names one annotation, even on members lacking it:
 $ bake inspect annotations Order.Cancel --id
 method Order.Cancel                     ← the member: kind, full id
 + command                               ← a name: + it has it, - it doesn't
-    M±B+0000 +++ type.entity method#cancel -> "state changes on entities are commands" -> rules/domain.bake:9:3
+    M±B+0000 +++ type.entity method#cancel -> rules/domain.bake:9:3
+                 i state changes on entities are commands
 - dangerous
-    M±O+0000 --- type#order method#cancel -> "can be reopened" -> rules/overrides.bake:3:3
-  X M±B+0000 +++ type.entity method#cancel -> "can't be undone" -> rules/domain.bake:14:3 X
+    M±O+0000 --- type#order method#cancel -> rules/overrides.bake:3:3
+                 i can be reopened
+  X M±B+0000 +++ type.entity method#cancel -> rules/domain.bake:14:3 X
+  │              i can't be undone
   └ struck: overridden by the line above it
 ```
 
 Lines are newest first; the top one won. Each reads:
 
 ```text
-M±O+0000 --- type#order method#cancel -> "can be reopened" -> rules/overrides.bake:3:3
-│        │   │                           │                    └ where the rule is
-│        │   │                           └ its reason: the comment above it
+M±O+0000 --- type#order method#cancel -> rules/overrides.bake:3:3
+│        │   │                           └ where the rule is
 │        │   └ its selector
 │        └ +++ added  --- removed  ~~~ edited  ... missed
 └ when it ran: its order (below)
+             i can be reopened           ← the rule's reason: the comment above it
+             ! nothing changed           ← what went wrong
 ```
 
-An edit shows the value it gave, a miss what the rule expected, in selector
+Under its line, a rule says why it exists after an `i`, and what went wrong
+after a `!`. On a terminal only the marks have colour, `i` cyan and `!` yellow;
+their text is gray italics, values bold, so the rule's line stays the brightest.
+An edit shows the value it gave; a miss says what the rule expected, in selector
 syntax:
 
 ```text
@@ -57,22 +64,24 @@ type Order
   X M~B+0000 ~~~ "order" type.entity::ui-route -> rules/domain.bake:8:3 X
   X ##INIT## ~~~ "ord" X                ← what the model had
 
-$ bake inspect annotations 'method#approve::dangerous' --misses
-method Order.Approve
-- dangerous
-    M±B+0000 ... type.entity method#delete -> expected name to be #delete but it is #approve -> rules/domain.bake:14:3
+$ bake inspect annotations 'type#order-line::entity' --misses
+type OrderLine
+- entity
+    M±B+0000 ... type#order-lines -> rules/base.bake:8:3
+                 i everything persisted is an entity
+                 ! expected name to be #order-lines but it is #order-line
 ```
 
 A miss is judged as the member was when its rule ran, not as it ends up.
 
-| Note                                 | Means                                                          |
+| Line or note                         | Means                                                          |
 | ------------------------------------ | -------------------------------------------------------------- |
 | `(nothing matches)`                  | the selector matched no member                                 |
 | `(no rules hit; --misses shows why)` | no lines yet                                                   |
 | `(no rules hit or missed)`           | with `--misses`: no rule tries this member                     |
 | `(no rule adds dangerous)`           | with `--misses`: it lacks it, no rule tries                    |
 | `(no rule edits ui-route.path)`      | the same, for a property                                       |
-| `… (nothing changed)`, ending a line | it hit, but changed nothing: often a removal ordered too early |
+| `! nothing changed`                  | it hit, but changed nothing: often a removal ordered too early |
 
 ## Reading an order
 
@@ -110,6 +119,8 @@ line.
 + tag[1].label
 (stopped at 1000 lines; narrow the selector or raise --limit)
 ```
+
+The limit counts a rule's lines, not the messages under them.
 
 - Each selector of a comma list gets its own miss line; plain output shows only
   the one a line is about.

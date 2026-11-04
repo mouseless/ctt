@@ -47,10 +47,12 @@ wrote .baked/model.baked.json
 $ bake inspect annotations 'method#delete::dangerous'
 method Customer.Delete
 + dangerous
-    M±B+0000 +++ type.entity method#delete -> "deleting an entity can't be undone" -> rules/domain.bake:11:3
+    M±B+0000 +++ type.entity method#delete -> rules/domain.bake:11:3
+                 i deleting an entity can't be undone
 method Order.Delete
 + dangerous
-    M±B+0000 +++ type.entity method#delete -> "deleting an entity can't be undone" -> rules/domain.bake:11:3
+    M±B+0000 +++ type.entity method#delete -> rules/domain.bake:11:3
+                 i deleting an entity can't be undone
 ```
 
 `bake --help` lists every option, and `bake help` the docs, carried in the

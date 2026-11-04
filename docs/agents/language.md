@@ -103,6 +103,10 @@ properties, a list for a multiple one:
 | `type::entity`                   | ends at the annotation, to edit it              |
 | `method::tag([label="a"])`       | only the instances passing the filters          |
 
+`[field]` is truthiness so a boolean reads as itself (`[abstract]`): the
+metamodel's defaults fill every field in, so presence would match every member.
+To count `0` as set, list it: `type.entity([rank]), type.entity([rank=0])`.
+
 ## Declarations
 
 A rule ending at a member:

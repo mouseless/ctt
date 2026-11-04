@@ -1,16 +1,22 @@
 $ bake inspect annotations 'type#order'
 type Order
 + note
-    M~B+0000 ~~~ "shipped" type#order -> "a rule ending at a member sets its fields" -> main.bake:11:3
+    M~B+0000 ~~~ "shipped" type#order -> main.bake:11:3
+                 i a rule ending at a member sets its fields
   X ##INIT## ~~~ "sold" X
 + rank
-    M~B+0000 ~~~ 1 type#order -> "a rule ending at a member sets its fields" -> main.bake:11:3
+    M~B+0000 ~~~ 1 type#order -> main.bake:11:3
+                 i a rule ending at a member sets its fields
 
 $ bake inspect annotations 'type#draft' --misses
 type Draft
 - rank
     M~B+0000 --- type#draft -> main.bake:15:3
-    M~B+0000 ... type#order -> expected name to be #order but it is #draft -> main.bake:11:3
+    M~B+0000 ... type#order -> main.bake:11:3
+                 i a rule ending at a member sets its fields
+                 ! expected name to be #order but it is #draft
   X ##INIT## ~~~ 2 X
 - note
-    M~B+0000 ... type#order -> expected name to be #order but it is #draft -> main.bake:11:3
+    M~B+0000 ... type#order -> main.bake:11:3
+                 i a rule ending at a member sets its fields
+                 ! expected name to be #order but it is #draft

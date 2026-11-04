@@ -40,6 +40,10 @@ config {
 }
 ```
 
+No target runs before another: at equal orders, a `slots` and a `nodes` rule, or
+any two, go by sheet and line, like every declaration. A sheet that needs one
+first gives its target an order in `config`, as above.
+
 ## Layers
 
 Tiers and levels are layers, defined as a matrix, like CSS's. `main` and `base`

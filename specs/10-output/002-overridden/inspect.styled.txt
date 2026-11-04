@@ -1,5 +1,6 @@
 $ bake inspect annotations 'type#order'
 [light-blue]type Order[/]
 [red]-[/] [magenta]entity[/]
-    [gray bold]T±B+0000[/] [red]---[/] type#order → [cyan italic]themes keep orders plain[/] → [gray link]main.bake:12:3[/]
+    [gray bold]T±B+0000[/] [red]---[/] type#order → [gray link]main.bake:12:3[/]
+                 [cyan bold]i[/] [gray italic]themes keep orders plain[/]
     [gray strike]M±B+0000 +++ type → [/][gray strike link]main.bake:13:3[/]
