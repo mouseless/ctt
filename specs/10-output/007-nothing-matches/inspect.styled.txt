@@ -1,9 +1,8 @@
 $ bake inspect annotations 'type#nope'
-[bold]type#nope[/]
+[light-blue]type#nope[/]
   [gray](nothing matches)[/]
 
 $ bake inspect annotations 'type#customer' --misses
-[bold]type Customer[/]
+[light-blue]type Customer[/]
 [green]+[/] [magenta]entity[/]
     [gray bold]M±B+0000[/] [green]+++[/] type#customer → [cyan italic]customers are entities[/] → [gray link]main.bake:10:3[/]
-    [gray](every rule adding entity hits)[/]

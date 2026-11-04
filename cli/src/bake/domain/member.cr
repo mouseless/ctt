@@ -81,17 +81,19 @@ module Bake::Domain
       remove(name) { true }
     end
 
-    # Drops the instances of the annotation the block picks.
-    def remove(name : String, & : Annotation -> Bool) : Nil
+    # Drops the instances of the annotation the block picks; returns them.
+    def remove(name : String, & : Annotation -> Bool) : Array(Annotation)
       id = Names.id(name)
       dropped = annotations(id).select { |entry| yield entry }
       annotations.reject! { |entry| dropped.includes?(entry) }
-      map = json[ANNOTATIONS]?.try(&.as_h) || return
+      map = json[ANNOTATIONS]?.try(&.as_h) || return dropped
       map.each_key.select { |key| Names.id(key) == id }.to_a.each do |key|
         left = list(map[key]).reject { |item| dropped.any?(&.properties.same?(item.as_h)) }
         left.empty? ? map.delete(key) : (map[key] = map[key].as_a? ? JSON::Any.new(left) : left.first)
       end
       json.delete(ANNOTATIONS) if map.empty?
+
+      dropped
     end
 
     # Sets a property on the instances the block picks; returns them.

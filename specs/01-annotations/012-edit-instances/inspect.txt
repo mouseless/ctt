@@ -1,0 +1,11 @@
+$ bake inspect annotations 'method#delete::api-action' --misses
+method Order.Delete
++ api-action
+    M±B+0000 ... method#get -> expected name to be #get but it is #delete -> main.bake:48:3
+    ##INIT## +++
++ api-action[0].method
+    ##INIT## ~~~ "DELETE"
+    (no rule sets api-action[0].method)
++ api-action[0].route
+    M~B+0000 ~~~ "drop" method#delete::api-action -> main.bake:45:3
+  X M~B+0000 ~~~ "remove" method#delete::api-action -> "a later set on the same instance overrides the earlier one" -> main.bake:44:3 X

@@ -16,17 +16,22 @@ ARGS ?=
 # runs one directly, and so does make run alone without a terminal (SHOW=bake).
 SHOW ?=
 COLOR ?= auto
-SHOWS := bake check inspect inspect-property every-miss nothing-matches error warning
+SHOWS := bake check inspect misses property every-name rule id-hint error warning
 # make run's menu: bake, or a group picked from its own submenu.
 MENU := bake check inspect error
-MENU_inspect := inspect inspect-property every-miss nothing-matches
+MENU_inspect := inspect misses property every-name rule id-hint
 MENU_error := error warning
 SHOW_bake :=
 SHOW_check := check
-SHOW_inspect := inspect annotations 'type\#order method::dangerous' --misses
-SHOW_inspect-property := inspect annotations 'type::ui-route' title --misses
-SHOW_every-miss := inspect annotations 'method\#approve' --misses
-SHOW_nothing-matches := inspect annotations 'type\#nope'
+# inspect, on the sample: what a member got, struck lines and instances; misses
+# and a removal; one property; every name of a full id, cut by --limit; what a
+# rule touched; a selector that's a full id.
+SHOW_inspect := inspect annotations 'type\#order'
+SHOW_misses := inspect annotations 'method::dangerous' --misses
+SHOW_property := inspect annotations 'type::ui-route' title --misses
+SHOW_every-name := inspect annotations 'Order.Approve' --id --misses --limit 10
+SHOW_rule := inspect rules/routes.bake:18:3
+SHOW_id-hint := inspect annotations 'Order.Cancel'
 SHOW_error := showcase/error/main.bake
 SHOW_warning := showcase/warning/main.bake
 close := )
@@ -49,14 +54,16 @@ ifeq ($(SHOW)$(ARGS),)
 		[[ -z $$show ]] && exit 0; \
 		read -rp 'styled? [Y/n] ' styled; \
 		color=always; [[ $$styled == [nN]* ]] && color=never; \
-		printf '\n== make run SHOW=%s COLOR=%s\n' $$show $$color; \
 		case $$show in $(foreach show,$(SHOWS),$(show)$(close) args=($(SHOW_$(show)));;) esac; \
+		shown=bake; for arg in "$${args[@]}"; do [[ $$arg =~ ^[A-Za-z0-9._/:=-]+$$ ]] && shown+=" $$arg" || shown+=" '$$arg'"; done; \
+		printf '\n== make run SHOW=%s COLOR=%s\n$$ %s\n' $$show $$color "$$shown"; \
 		cd $(SAMPLE) && BAKE_AGENT=0 ../$(BAKE) "$${args[@]}" --color $$color; \
 	else \
 		$(MAKE) --no-print-directory run SHOW=bake; \
 	fi
 else
 	$(if $(filter $(or $(SHOW),bake),$(SHOWS)),,$(error SHOW must be one of: $(SHOWS)))
+	@printf '%s\n' "$$ $(strip bake $(SHOW_$(or $(SHOW),bake)) $(ARGS))"
 	@(cd $(SAMPLE) && BAKE_AGENT=0 ../$(BAKE) $(SHOW_$(or $(SHOW),bake)) --color $(COLOR) $(ARGS))
 endif
 

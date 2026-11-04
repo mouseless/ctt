@@ -13,7 +13,6 @@ $ bake inspect annotations 'type#order::ui-route' path --misses
 type Order
 + ui-route.path
     M~B+0000 ~~~ "orders" type#order -> "orders get a route" -> main.bake:16:3
-    (every rule setting ui-route.path hits)
 
 $ bake inspect annotations 'type#order::ui-route' title --misses
 type Order

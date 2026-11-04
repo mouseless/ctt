@@ -67,7 +67,7 @@ module Bake::Output
     # The hits and, with misses, the rules that missed, sorted by where each
     # ran, newest first.
     private def answer(member : Domain::Member, name : String, entries : Array(Baking::TraceEntry), misses : Bool) : NameAnswer
-      lines = history(entries)
+      lines = history(name, entries)
       valued = name.includes?('.') || field?(name)
       return NameAnswer.new(name, has?(member, name), nil, lines, valued) unless misses
 
@@ -78,8 +78,8 @@ module Bake::Output
     end
 
     # The newest first; overridden ones no longer stand.
-    private def history(entries : Array(Baking::TraceEntry)) : Array(Line)
-      standing = standing(entries)
+    private def history(name : String, entries : Array(Baking::TraceEntry)) : Array(Line)
+      standing = standing(name, entries)
 
       entries.reverse.map_with_index { |entry, index| HistoryLine.new(index < standing, entry).as(Line) }
     end
@@ -126,7 +126,8 @@ module Bake::Output
       candidates = if pseudo.nil?
                      @trace.rules.flat_map { |traced| added(traced.rule) + fields(traced.rule) }.uniq
                    elsif property.nil?
-                     @trace.rules.flat_map { |traced| set_properties(traced.rule, pseudo) }.uniq.map { |own| "#{pseudo}.#{own}" }
+                     instanced = instanced?(member, pseudo)
+                     @trace.rules.flat_map { |traced| set_properties(traced.rule, pseudo, instanced) }.uniq.map { |own| "#{pseudo}.#{own}" }
                    else
                      [] of String
                    end
@@ -153,9 +154,11 @@ module Bake::Output
       @trace.rules.any? { |traced| fields(traced.rule).any? { |own| same?(own, name) } }
     end
 
-    # The properties a rule sets on the annotation `named`.
-    private def set_properties(rule : Syntax::Rule, named : String) : Array(String)
+    # The properties a rule sets on the annotation `named`: by editing it,
+    # or unless `edits_only`, in the block of an add placing it.
+    private def set_properties(rule : Syntax::Rule, named : String, edits_only : Bool = false) : Array(String)
       return rule.declarations.map(&.property).reject { |property| Baking::Compiler::VERBS.has_key?(property) } if edits?(rule, named)
+      return [] of String if edits_only
 
       rule.declarations.flat_map do |declaration|
         next [] of String unless declaration.property == Baking::Compiler::ADD && same?(declaration.value.text, named)
@@ -176,11 +179,15 @@ module Bake::Output
 
     # `ui-route.path`: the rules that set the property and miss. An edit
     # whose selector matches still misses a member without the annotation,
-    # since there is nothing to configure.
+    # since there is nothing to configure. An instance's property,
+    # `tag[0].label`, counts only edits: an add would have placed an
+    # instance of its own, a miss its annotation's line already shows.
     private def property_misses(member : Domain::Member, name : String) : {Int32, Array(Line)}
       named, property = name.split('.', 2)
+      instance = named.matches?(INSTANCE)
       named = named.sub(INSTANCE, "")
-      rules = @trace.rules.select { |traced| set_properties(traced.rule, named).any? { |own| same?(own, property) } }
+      instance ||= instanced?(member, named)
+      rules = @trace.rules.select { |traced| set_properties(traced.rule, named, instance).any? { |own| same?(own, property) } }
       found = rules.flat_map do |traced|
         traced = traced.copy_with(order: traced.configure)
         missed = misses(traced, member, configure: true)
@@ -194,6 +201,11 @@ module Bake::Output
       end
 
       {rules.size, found}
+    end
+
+    # The member holds the annotation as instances, each set on its own.
+    private def instanced?(member : Domain::Member, named : String) : Bool
+      member.multiple?(Domain::Naming.camel(named))
     end
 
     # The rule ends at the annotation, `::name`, to configure it.
@@ -228,9 +240,10 @@ module Bake::Output
     end
 
     # How many of the newest entries still stand: one, or for a multiple
-    # annotation every one since its last removal, that removal included.
-    private def standing(entries : Array(Baking::TraceEntry)) : Int32
-      return 1 unless entries.any?(&.multiple)
+    # annotation's own line every add since its last removal, that removal
+    # included. Its properties are per instance, so the newest set wins.
+    private def standing(name : String, entries : Array(Baking::TraceEntry)) : Int32
+      return 1 if name.includes?('.') || entries.none?(&.multiple)
 
       newest_first = entries.reverse
       removal = newest_first.index { |entry| entry.verb == REMOVED }

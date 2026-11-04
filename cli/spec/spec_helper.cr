@@ -53,7 +53,7 @@ end
 # rendered here into the ANSI codes a colour terminal gets. `[[` and `]]` are
 # literal brackets. `link` makes a `file:line:col` location, relative to
 # `base`, a terminal hyperlink to the file.
-STYLED_SPAN = /\[([a-z ]+)\](.*?)\[\/\]/
+STYLED_SPAN = /\[([a-z -]+)\](.*?)\[\/\]/
 LOCATION    = /\A(.+?)(?::\d+:\d+)?:?\z/
 
 def styled(markup : String, base : Path) : String
@@ -70,17 +70,18 @@ def style(text : String, names : Array(String), base : Path) : String
     end
 
     styled = case name
-             when "bold"    then styled.bold
-             when "dim"     then styled.mode(:dim)
-             when "italic"  then styled.italic
-             when "strike"  then styled.mode(:strikethrough)
-             when "gray"    then styled.fore(:dark_gray)
-             when "red"     then styled.fore(:red)
-             when "green"   then styled.fore(:green)
-             when "yellow"  then styled.fore(:yellow)
-             when "magenta" then styled.fore(:magenta)
-             when "cyan"    then styled.fore(:cyan)
-             else                raise "Unknown style '#{name}'"
+             when "bold"       then styled.bold
+             when "dim"        then styled.mode(:dim)
+             when "italic"     then styled.italic
+             when "strike"     then styled.mode(:strikethrough)
+             when "gray"       then styled.fore(:dark_gray)
+             when "red"        then styled.fore(:red)
+             when "green"      then styled.fore(:green)
+             when "yellow"     then styled.fore(:yellow)
+             when "magenta"    then styled.fore(:magenta)
+             when "cyan"       then styled.fore(:cyan)
+             when "light-blue" then styled.fore(:light_blue)
+             else                   raise "Unknown style '#{name}'"
              end
   end
 

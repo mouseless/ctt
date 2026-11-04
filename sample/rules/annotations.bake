@@ -9,4 +9,9 @@ define annotation {
     path: string;
     title: string?;
   }
+  tag {
+    target: type;
+    multiple;
+    label: string;
+  }
 }

@@ -7,11 +7,13 @@ module Bake::Output
     # What stands in the order's column for what the model already had: the
     # initial value, as wide as an order.
     INIT    = "##INIT##"
-    NO_HITS = "(no rules hit)"
+    NO_HITS = "(no rules hit; --misses shows why)"
+    # With misses: a member no rule tries.
+    UNTRIED = "(no rules hit or missed)"
     NOTHING = "(nothing matches)"
     LIST    = ", "
     SET     = "~~~"
-    MISSED  = "xxx"
+    MISSED  = "..."
     HAS     = {true => {"+", Colorize::ColorANSI::Green}, false => {"-", Colorize::ColorANSI::Red}}
     VERBS   = {Explainer::ADDED => {"+++", Colorize::ColorANSI::Green}, Explainer::REMOVED => {"---", Colorize::ColorANSI::Red}}
 
@@ -24,7 +26,7 @@ module Bake::Output
       lines = [] of String
       answer.members.each do |member|
         lines << heading(member.member.label)
-        lines << INDENT + @paint.gray(NO_HITS) if member.names.empty?
+        lines << INDENT + @paint.gray(answer.question.misses ? UNTRIED : NO_HITS) if member.names.empty?
         member.names.each { |name| name_lines(name, lines) }
       end
       answer.stopped.try { |limit| lines << @paint.gray("(stopped at #{limit} #{limit == 1 ? "line" : "lines"}; narrow the selector or raise --limit)") }
@@ -42,12 +44,13 @@ module Bake::Output
     end
 
     private def heading(label : String) : String
-      @paint.style(label, bold: true)
+      @paint.style(label, :light_blue)
     end
 
     # The name after its sign, then its lines: the winner first, what it
-    # overrode struck below it, misses where their rules ran. Asked for
-    # misses, a name without any ends with a note.
+    # overrode struck below it, misses where their rules ran. A note only
+    # where no line can say why: no rule adds or sets the name, or without
+    # misses, nothing hit it.
     private def name_lines(name : NameAnswer, lines : Array(String)) : Nil
       sign, color = HAS[name.has]
       lines << "#{@paint.style(sign, color)}#{GAP}#{@paint.style(name.name, :magenta)}"
@@ -58,18 +61,10 @@ module Bake::Output
         end
       end
 
-      if rules = name.rules
-        lines << INDENT * 2 + @paint.gray(note(name, rules)) if name.lines.none?(MissLine)
-      elsif name.lines.empty?
+      if name.rules == 0
+        lines << INDENT * 2 + @paint.gray("(no rule #{name.valued ? "sets" : "adds"} #{name.name})")
+      elsif name.rules.nil? && name.lines.empty?
         lines << INDENT * 2 + @paint.gray(NO_HITS)
-      end
-    end
-
-    private def note(name : NameAnswer, rules : Int32) : String
-      if name.valued
-        rules.zero? ? "(no rule sets #{name.name})" : "(every rule setting #{name.name} hits)"
-      else
-        rules.zero? ? "(no rule adds #{name.name})" : "(every rule adding #{name.name} hits)"
       end
     end
 

@@ -5,7 +5,7 @@ hint: bake inspect annotations 'customer.name' --id
 
 $ bake inspect annotations 'customer.name' --id
 property customer.name
-  (no rules hit)
+  (no rules hit; --misses shows why)
 
 $ bake inspect annotations 'customer.nope'
 customer.nope

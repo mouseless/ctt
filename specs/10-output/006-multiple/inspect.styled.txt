@@ -1,5 +1,5 @@
 $ bake inspect annotations 'type#order'
-[bold]type Order[/]
+[light-blue]type Order[/]
 [green]+[/] [magenta]tag[/]
     [gray bold]M±B+0000[/] [green]+++[/] type#order → [gray link]main.bake:19:3[/]
     [gray bold]M±B+0000[/] [green]+++[/] type#order → [cyan italic]a multiple annotation appends[/] → [gray link]main.bake:18:3[/]

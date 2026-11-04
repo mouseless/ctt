@@ -3,7 +3,7 @@ method Customer.Delete
 + dangerous
     M±B+0000 +++ type.entity method#delete -> "deleting an entity can't be undone" -> main.bake:11:3
 method Order.Delete
-  (no rules hit)
+  (no rules hit; --misses shows why)
 
 $ bake inspect annotations 'type#customer'
 type Customer
@@ -14,22 +14,20 @@ $ bake inspect annotations 'method#delete::dangerous' --misses
 method Customer.Delete
 + dangerous
     M±B+0000 +++ type.entity method#delete -> "deleting an entity can't be undone" -> main.bake:11:3
-    (every rule adding dangerous hits)
 method Order.Delete
 - dangerous
-    M±B+0000 xxx type.entity method#delete -> expected an owner to match type.entity but none does -> main.bake:11:3
+    M±B+0000 ... type.entity method#delete -> expected an owner to match type.entity but none does -> main.bake:11:3
 
 $ bake inspect annotations 'parameter#id::key' --misses
 parameter Customer.Delete.id
 + key
     M±B+0000 +++ type.entity method#delete parameter#id -> "an entity's delete takes its key" -> main.bake:20:3
-    (every rule adding key hits)
 parameter Customer.Update.id
 - key
-    M±B+0000 xxx type.entity method#delete parameter#id -> expected an owner to match method#delete but none does -> main.bake:20:3
+    M±B+0000 ... type.entity method#delete parameter#id -> expected an owner to match method#delete but none does -> main.bake:20:3
 parameter Order.Delete.id
 - key
-    M±B+0000 xxx type.entity method#delete parameter#id -> expected an owner to match type.entity but none does -> main.bake:20:3
+    M±B+0000 ... type.entity method#delete parameter#id -> expected an owner to match type.entity but none does -> main.bake:20:3
 
 $ bake inspect annotations 'type#customer::secret' --misses
 type Customer
@@ -40,11 +38,10 @@ $ bake inspect annotations 'method#delete' --misses
 method Customer.Delete
 + dangerous
     M±B+0000 +++ type.entity method#delete -> "deleting an entity can't be undone" -> main.bake:11:3
-    (every rule adding dangerous hits)
 - key
-    M±B+0000 xxx type.entity method#delete parameter#id -> expected kind to be parameter but it is method -> main.bake:20:3
+    M±B+0000 ... type.entity method#delete parameter#id -> expected kind to be parameter but it is method -> main.bake:20:3
 method Order.Delete
 - dangerous
-    M±B+0000 xxx type.entity method#delete -> expected an owner to match type.entity but none does -> main.bake:11:3
+    M±B+0000 ... type.entity method#delete -> expected an owner to match type.entity but none does -> main.bake:11:3
 - key
-    M±B+0000 xxx type.entity method#delete parameter#id -> expected kind to be parameter but it is method -> main.bake:20:3
+    M±B+0000 ... type.entity method#delete parameter#id -> expected kind to be parameter but it is method -> main.bake:20:3

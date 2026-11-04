@@ -6,4 +6,3 @@ $ bake inspect annotations 'type#customer' --misses
 type Customer
 + entity
     M±B+0000 +++ type#customer -> "customers are entities" -> main.bake:10:3
-    (every rule adding entity hits)

@@ -16,10 +16,9 @@ describe "bake inspect's limit" do
       parameter Customer.Delete.id
       + key
           M±B+0000 +++ type.entity method#delete parameter#id -> "an entity's delete takes its key" -> main.bake:20:3
-          (every rule adding key hits)
       parameter Customer.Update.id
       - key
-          M±B+0000 xxx type.entity method#delete parameter#id -> expected an owner to match method#delete but none does -> main.bake:20:3
+          M±B+0000 ... type.entity method#delete parameter#id -> expected an owner to match method#delete but none does -> main.bake:20:3
       (stopped at 2 lines; narrow the selector or raise --limit)
       TEXT
   end

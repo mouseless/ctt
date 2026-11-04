@@ -1,0 +1,8 @@
+annotations {
+  /* a multiple annotation keeps every add */
+  type.entity { add: tag { label: "persisted"; } }
+  type#order { add: tag { label: "sales"; } }
+
+  /* an edit picks the instances it changes */
+  type::tag([label="sales"]) { label: "revenue"; }
+}

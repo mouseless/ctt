@@ -154,7 +154,7 @@ method Order.Cancel
 $ bake inspect annotations 'method#approve::dangerous' --misses
 method Order.Approve
 - dangerous
-    M±B+0000 xxx type.entity method#delete -> expected name to be #delete but it is #approve -> rules/domain.bake:14:3
+    M±B+0000 ... type.entity method#delete -> expected name to be #delete but it is #approve -> rules/domain.bake:14:3
 
 $ bake inspect annotations 'type#order::ui-route' path
 type Order
@@ -168,8 +168,8 @@ type Order
 Take the first answer above, top to bottom.
 
 **1. The heading.** `method Order.Cancel` is the member: its kind, then its full
-id. It starts at column 0, bold on a terminal. Give the full id back with `--id`
-to ask about only this member.
+id. It starts at column 0, light blue on a terminal. Give the full id back with
+`--id` to ask about only this member.
 
 **2. The name.** `- dangerous` is what the lines below are about, an annotation
 or a property, at column 2. The sign before it says how the run ended: `+` the
@@ -195,33 +195,34 @@ M±O+0000 --- type#order method#cancel -> "can be reopened" -> rules/overrides.b
 | `+++`  | added it   | green  |
 | `---`  | removed it | red    |
 | `~~~`  | set it     | yellow |
-| `xxx`  | missed it  | gray   |
+| `...`  | missed it  | gray   |
 
 A `~~~` line puts the value it set right after the marker: `~~~ "orders"`. On a
-terminal the order is bold gray, so a gray `xxx` still stands apart from it.
+terminal the order is bold gray.
 
 **4. Struck lines.** The first line is the one that won. Each older line it
 overrode is struck through, and in plain text it reads `X … X` instead, two
 columns to the left. In the first answer, the remove won over the add.
 
 **5. Misses.** With `--misses`, rules that would have added or set the name but
-didn't join the lines, each where it ran, marked `xxx`. In place of a reason, a
+didn't join the lines, each where it ran, marked `...`. In place of a reason, a
 miss says what the rule expected: `expected name to be #delete but it is
 #approve`. That's judged as the member was when the rule ran, not as it ends
 up, and the values are in sheet syntax (`method`, `#approve`, `.entity`), so you
 can copy them into a selector.
 
-**6. Notes.** When there's nothing to show, a note in parentheses says why:
+**6. Notes.** A note in parentheses says why where no line can:
 
-| Note                                 | Means                               |
-| ------------------------------------ | ----------------------------------- |
-| `(nothing matches)`                  | the selector matched no member      |
-| `(no rules hit)`                     | a member or name with no lines      |
-| `(every rule adding dangerous hits)` | with `--misses`: nothing missed     |
-| `(no rule adds dangerous)`           | with `--misses`: no rule even tries |
+| Note                                 | Means                                                   |
+| ------------------------------------ | ------------------------------------------------------- |
+| `(nothing matches)`                  | the selector matched no member                          |
+| `(no rules hit; --misses shows why)` | a member or name with no lines                          |
+| `(no rules hit or missed)`           | with `--misses`: a member no rule tries                 |
+| `(no rule adds dangerous)`           | with `--misses`: the member lacks it, and no rule tries |
 
-For a property they read `(every rule setting ui-route.path hits)` and `(no rule
-sets ui-route.path)`.
+For a property, the last reads `(no rule sets ui-route.path)`. A name whose
+rules all hit gets no note: its lines already say why it has it, or what took it
+away.
 
 ### Reading an order
 

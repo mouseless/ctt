@@ -1,0 +1,3 @@
+$ bake inspect annotations 'type#customer' --misses
+[light-blue]type Customer[/]
+  [gray](no rules hit or missed)[/]

@@ -102,8 +102,9 @@ module Bake::Baking
         (placed[step.sequence] ||= [] of {Domain::Member, Domain::Annotation}) << {member, entry}
         origins[entry.properties.object_id] = step.rule.position
       else
-        member.remove(step.name) { |entry| step.picks?(entry) }
+        dropped = member.remove(step.name) { |entry| step.picks?(entry) }
         index.unannotated(member, step.name_id) unless member.annotated?(step.name_id)
+        return if dropped.empty?
       end
 
       return unless trace.recording?

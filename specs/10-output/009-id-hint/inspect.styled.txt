@@ -1,12 +1,12 @@
 $ bake inspect annotations 'customer.name'
-[bold]customer.name[/]
+[light-blue]customer.name[/]
   [gray](nothing matches)[/]
 [cyan]hint:[/] bake inspect annotations 'customer.name' --id
 
 $ bake inspect annotations 'customer.name' --id
-[bold]property customer.name[/]
-  [gray](no rules hit)[/]
+[light-blue]property customer.name[/]
+  [gray](no rules hit; --misses shows why)[/]
 
 $ bake inspect annotations 'customer.nope'
-[bold]customer.nope[/]
+[light-blue]customer.nope[/]
   [gray](nothing matches)[/]

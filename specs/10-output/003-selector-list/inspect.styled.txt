@@ -1,16 +1,16 @@
 $ bake inspect annotations 'type#customer'
-[bold]type Customer[/]
+[light-blue]type Customer[/]
 [green]+[/] [magenta]marked[/]
     [gray bold]M±B+0000[/] [green]+++[/] type#customer[gray], method#cancel[/] → [gray link]main.bake:9:3[/]
 
 $ bake inspect annotations 'method#cancel'
-[bold]method Order.Cancel[/]
+[light-blue]method Order.Cancel[/]
 [red]-[/] [magenta]marked[/]
     [gray bold]M±B+0010[/] [red]---[/] method#cancel → [gray link]main.bake:10:3[/]
     [gray strike]M±B+0000 +++ type#customer, method#cancel → [/][gray strike link]main.bake:9:3[/]
 
 $ bake inspect annotations 'method#approve::marked' --misses
-[bold]method Order.Approve[/]
+[light-blue]method Order.Approve[/]
 [red]-[/] [magenta]marked[/]
-    [gray bold]M±B+0000[/] [gray]xxx[/] type#customer[gray], method#cancel[/] → [cyan italic]expected kind to be [/][cyan italic bold]type[/][cyan italic] but it is [/][cyan italic bold]method[/] → [gray link]main.bake:9:3[/]
-    [gray bold]M±B+0000[/] [gray]xxx[/] [gray]type#customer, [/]method#cancel → [cyan italic]expected name to be [/][cyan italic bold]#cancel[/][cyan italic] but it is [/][cyan italic bold]#approve[/] → [gray link]main.bake:9:3[/]
+    [gray bold]M±B+0000[/] [gray]...[/] type#customer[gray], method#cancel[/] → [cyan italic]expected kind to be [/][cyan italic bold]type[/][cyan italic] but it is [/][cyan italic bold]method[/] → [gray link]main.bake:9:3[/]
+    [gray bold]M±B+0000[/] [gray]...[/] [gray]type#customer, [/]method#cancel → [cyan italic]expected name to be [/][cyan italic bold]#cancel[/][cyan italic] but it is [/][cyan italic bold]#approve[/] → [gray link]main.bake:9:3[/]

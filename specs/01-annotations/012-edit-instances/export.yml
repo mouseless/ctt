@@ -10,9 +10,9 @@ expected:
       methods:
       - name: Get
         $annotations:
-          apiAction: [{ method: GET, route: get }]
+          apiAction: [{ method: GET, route: get }, { method: PUT, route: put }]
         parameters: []
       - name: Delete
         $annotations:
-          apiAction: [{ method: DELETE }]
+          apiAction: [{ method: DELETE, route: drop }]
         parameters: []

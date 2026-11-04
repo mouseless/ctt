@@ -1,5 +1,5 @@
 $ bake inspect annotations 'type#order'
-[bold]type Order[/]
+[light-blue]type Order[/]
 [green]+[/] [magenta]ui-route[/]
     [gray bold]M±B+0000[/] [green]+++[/] type#order → [cyan italic]orders get a route[/] → [gray link]main.bake:16:3[/]
 [green]+[/] [magenta]ui-route.path[/]
@@ -10,12 +10,11 @@ $ bake inspect annotations 'type#order'
     [gray bold]M~B+0000[/] [yellow]~~~[/] [green]false[/] type#order → [cyan italic]orders get a route[/] → [gray link]main.bake:16:3[/]
 
 $ bake inspect annotations 'type#order::ui-route' path --misses
-[bold]type Order[/]
+[light-blue]type Order[/]
 [green]+[/] [magenta]ui-route.path[/]
     [gray bold]M~B+0000[/] [yellow]~~~[/] [green]"orders"[/] type#order → [cyan italic]orders get a route[/] → [gray link]main.bake:16:3[/]
-    [gray](every rule setting ui-route.path hits)[/]
 
 $ bake inspect annotations 'type#order::ui-route' title --misses
-[bold]type Order[/]
+[light-blue]type Order[/]
 [red]-[/] [magenta]ui-route.title[/]
     [gray](no rule sets ui-route.title)[/]
