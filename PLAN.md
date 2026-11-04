@@ -14,12 +14,154 @@ Prototyping; no PRs yet.
 
 Every eval run adds its agent's spec gaps to the list below.
 
-**Pick up here:** the work order's baked coverage gaps for annotations and
-relations, from G10 on, in
+**Pick up here:** the enrich and build redesign, first in the work order,
+through the specs and everything else; then `inspect`'s one question; then the
+baked coverage gaps for annotations and relations, from G10 on, in
 [evals/baked-coverage/](evals/baked-coverage/README.md#gaps).
 
 ## Work order
 
+- [ ] Enrich and build redesign (settled 2026-11-04): write it into
+  [docs/language/](docs/language/README.md), [docs/bake.ebnf](docs/bake.ebnf),
+  the corpus, the coverage sheets, the sample and the code before anything
+  below.
+  - Migration, a checkpoint for review after each of the first two steps:
+    - the spec: [docs/bake.ebnf](docs/bake.ebnf) first,
+      [docs/symbols.md](docs/symbols.md) (`..`), every
+      [docs/language/](docs/language/README.md) file the design touches
+      (`components.md` becomes `nodes.md`), [docs/cli.md](docs/cli.md) and
+      [docs/examples.md](docs/examples.md)
+    - the corpus and sheets: every fixture and its `inspect.yml` and
+      `inspect.txt` commands rewritten, new cases for what's new, red against
+      the old code, then pending in `IGNORED_FIXTURES`; the same rewrite for
+      `evals/baked-coverage/`, `sample/`, the README sample, `editors/nvim/` and
+      the grammar probe's setup
+    - the code, TDD, simplest group first: tokenizer (`..`, quoted values), the
+      kind as element, `.x(...)`, `:attr()` and its nesting (G9), `::x(...)`
+      edits and `&::x`, field sets with `id` and `name` read-only, `#x` by the
+      name rule only, "not supported yet" for `..`, `relations`, `slots` and
+      `nodes`, then inspect's explanations of the new filters
+    - wrap-up: grep for leftovers (`:type`, `:annotation(` in sheets,
+      `components`, bare filter values); drop what the design solves: G9 from
+      the coverage README, with the rules waiting only on it uncommented, any
+      other gap or question it answers, PLAN.md items made moot, and dead code
+      (the kebab mapping of filter values, the element-less compound, the kind
+      as a pseudo in enrich, `:id()`); then
+      [docs/architecture.md](docs/architecture.md), the real binary, and a
+      grammar probe run
+  - Bake is a transformation language working in two phases, each with two
+    structures: enrich, annotations and relations on the input model's fixed
+    tree, then build, slots and nodes making the output tree. `define node` is
+    to the output what `define metamodel` is to the input. Nothing flows back:
+    node values are never filterable. The phases are no built-in run order:
+    [order.md](docs/language/order.md)'s one sort stays, and orders decide.
+  - Component becomes node: the `nodes` target, `define node`. Slot and
+    annotation keep their names.
+  - The element is the node type of the tree a phase walks: in enrich, the
+    member's kind (`type`, `method`), in build, the node (`data-table`). `*` is
+    any, and every compound has an element or `*`, so the element-less compound
+    goes, and with it its two meanings. `:type` becomes `type`, `:member`
+    becomes `*`. In build the kind stays a filter, `:method`, positions included
+    (`::actions(:method.updater)`).
+  - Nodes inherit their member's id, fields and annotations, as an HTML element
+    has its id, attributes and classes: `button:method[name^="Get"]`,
+    `button:method.api-action([method="GET"])`. A node's own props are never
+    filterable.
+  - Filter values: strings always quoted, matched as written
+    (`[name$="Description"]`); bare are only numbers, `true`/`false` and enum
+    keywords, so kebab names as filter values go. Brackets always test the
+    subject's fields, wherever they stand in the compound. `:attr()` is their
+    long form, `:attr(name ^= "Get")`, `:attr(rank)`, and nests where brackets
+    can't: `:attr(property-type :attr(is-enum))` (G9).
+  - `#name` stays, matched by the name rule, so it's no longer `[id=name]`,
+    which is exact text; `:id()` goes, `#(expr)` stays.
+  - Annotations: `.x` has it, `.x(compound)` has an instance matching the
+    compound, several brackets inside meaning one instance passing all:
+    `method.api-action([method="GET"][name^="get"])`. `:annotation()` stays as
+    the long form. A bare condition inside the parentheses
+    (`.api-action(method="GET")`) was rejected: the parentheses always hold a
+    compound.
+  - An annotation is a part of its member, as a slot is of a node:
+    `method::api-action([method="GET"]) { name: "get"; }` edits the matching
+    instances. `.entity` filters, `::entity` selects to edit.
+  - A rule ending at a member: `add` and `remove` change its annotations
+    (`remove: entity;`, never `entity: none;`, which clears a field), `add: x {
+    ... }` configures the instance it added, and every other declaration sets a
+    field of the member; only `id` and `name` are read-only. Editing an existing
+    annotation goes through its part, written whole (`type::entity { rank: 1;
+    }`) or nested (`type#order { &::entity { rank: 1; } }`).
+  - Relations: roles are plain annotations, and a relation has no name of its
+    own. `define relation` groups relations by the kind they start from: `define
+    relation { type { locatable: query; label; } }`. A setting links two
+    annotations, its left end on the block's kind; a bare entry is one-way, from
+    a kind with no annotation to an annotated member, so `Order.Name` gets
+    `label` and is `.label`, but can't navigate back to its type (both ends
+    annotated, `labelled: label;`, can: the user's choice). `opposite` goes.
+    Each end is named by the annotation on the other: `..query` on `Order`
+    reaches `Orders`, `..locatable` on `Orders` reaches `Order`. `..x` has the
+    relation, `..x(compound)` filters the other end, and a hop goes inside:
+    `type..query(..default-method)`; `type..query..default-method` is both on
+    the type. `:relation()` stays as the long form, `.r()` in expressions.
+    Relations as model fields, read like `x-ref` fields, were rejected as
+    confusing.
+  - A `relations` rule is written from either end, its part named by the
+    annotation the added member gets: `relations { type.entity::query { add:
+    ...; } }` selects `Order`, its expression returns `Orders`. It places both
+    annotations if missing and links them; an annotation rule can still place
+    one alone. The target says what a part is: `::query` in `annotations` is the
+    annotation, in `relations` the link, as `slots` and `nodes` share paths.
+  - A part's `remove;` drops only what its parentheses pick:
+    `method::api-action([method="GET"]) { remove; }` drops, on every method,
+    the api-action instances whose method is GET; `method#get { remove:
+    api-action; }` drops every api-action of the methods named get.
+  - A link is removed as a slot position is: the part's parentheses pick it,
+    `remove;` drops it (`relations { type#order::query(#orders) { remove; }
+    }`). Nodes inherit their member's relations too, with its id, fields and
+    annotations: `data-table:type..query(.paginated)`.
+  - `get` in the standard library: `c(types).get("Order")`, the member named so,
+    as exact text; none gives nothing, several are an error. An override by
+    name: `type#orders::locatable !max { add: c(types).get("Order"); }`.
+  - Multiplicity: `multiple` follows the end that holds many, `type { parent:
+    child multiple; }`, so `.r(child)` on a parent is a list and `.r(parent)` on
+    a child one member; `add` replaces on a single end and appends on a multiple
+    one.
+  - `:nth(n)` counts from 1, as CSS's `:nth-child()` and the `nth(n)` function
+    do; `[0]` in a property path is `:nth(1)`.
+  - An annotation links to one other only, and no comma lists
+    (`locatable: query, locator;` was rejected); a second link takes another
+    annotation. A repeated key in `define relation` is an error, not an
+    overwrite.
+- [ ] `inspect` answers one question, right after the redesign: what hit
+  (decided 2026-11-02; shaped 2026-11-04). `--why` and `--why-not` blur it
+  today: `--why` on an annotation a member lacks says "(no rules hit)", which
+  reads as if it had it, and a removed annotation shows in both.
+  - A bare `inspect` lists what hit; `--misses` adds the misses. `--why` and
+    `--why-not` go, from [docs/cli.md](docs/cli.md), the corpus's `inspect.yml`
+    and `inspect.txt` commands, the CLI specs, the grammar probe's setup and the
+    items below that name them.
+  - The target block is an argument, as in a sheet: `bake inspect annotations
+    'method#cancel::dangerous'`, `relations 'type#order::query'`, `slots …`,
+    `nodes …`. A rule's location needs none; `--id` works with `annotations` and
+    `relations` only.
+  - The selector's part names the annotation, and the name argument is left for
+    a property: `bake inspect annotations 'type#order::ui-route' path`. In
+    inspect a part names what to explain, so it also works on a member that
+    lacks it.
+  - Headings lose `why ->`. A member reads `method Order.Cancel`. A node reads
+    its path from the root, without members, then its member:
+    `page#orders::content > data-panel::content > data-table, method
+    Orders.List`. A slot's positions read as members, `property Order.Name`.
+  - Layout: the heading at column 0, each name at column 2 with `+` or `-`
+    before it (whether the member has it at the end), its lines at column 4.
+  - A line's marker after the order: `+++` added, `---` removed, `~~~` set (its
+    value follows), `xxx` missed, yellow on a terminal. A struck line in plain
+    text gets `X ` before its order and ` X` after its location, instead of
+    `~~…~~`; styled output keeps the gray strikethrough.
+  - One instance of a `multiple` annotation reads `api-action[0].method`,
+    counted from 0 as in JavaScript; a single annotation shows no index.
+  - JSON and YAML: one `history` holds hits and misses, a miss with `"change":
+    "missed"` and its `expected`; each name says `"has": true` or `false`.
+  - Answers for relations, slots and nodes come with those targets.
 - [ ] Baked coverage gaps, annotations and relations: settle in
   [docs/language/](docs/language/README.md) what the coverage check found for
   them, so every domain and REST rule of
@@ -35,8 +177,6 @@ relations, from G10 on, in
     text;`): a bare keyword from the list is then a value, checked against
     it, so a typo still fails
   - the open spec questions:
-    - Where `:nth(n)` counts from: the spec doesn't say; `nth(n)`, the
-      function, counts from 1, as CSS's `:nth-child()` does.
     - Casing of what bake writes into the model: annotation names are
       PascalCase, their property keys kebab-case, the dump's fields camelCase.
       camelCase reads best in JSON; maybe a `config` setting (2026-11-02).
@@ -44,19 +184,6 @@ relations, from G10 on, in
       operator would need spaces around it, and lookup would match
       case-insensitively without dashes (`url` finds `URL`). To confirm.
 - [ ] Improvements:
-  - `inspect` answers one question: what hit (decided 2026-11-02). `--why`
-    and `--why-not` blur it today: `--why` on an annotation a member lacks
-    says "(no rules hit)", which reads as if it had it, and a removed
-    annotation shows in both, so whether the member has it is hard to tell.
-    - A bare `inspect` lists what hit, today's `--why`.
-    - `--misses` adds the misses, today's `--why` and `--why-not` together;
-      a member nothing hit lists only its misses, so in practice it is
-      today's `--why-not`.
-    - Each annotation shows whether the member has it, `+` or `-` (or a check
-      and a cross), so the answer is seen at once.
-    - `--why` and `--why-not` go; so do they from [docs/cli.md](docs/cli.md),
-      the corpus's `inspect.yml` and `inspect.txt` commands, the CLI specs,
-      the grammar probe's setup and the items below that name them.
   - probe gaps left from the `evals/grammar-probe` runs:
     - a query page can't be expressed without `plural()`, and which members get
       a page is unsaid (2 runs; settles with the built-in functions of the
@@ -95,12 +222,13 @@ relations, from G10 on, in
 - [ ] Build relations, and test every annotation with real runs:
   - `#(expr)` in selectors, which relation rules need (a locatable's query is
     the type named its plural)
-  - `relations`: annotations with `of`, both ends written. A role may stand
-    alone where baked's attribute does (`locatable` before a query is found),
-    and its opposite may not (`query`) (decided 2026-11-02)
+  - `relations`: links between two annotations, per the redesign above. A
+    role may stand alone where baked's attribute does (`locatable` before a
+    query is found), and its opposite may not (`query`) (decided 2026-11-02)
   - `label`, `id-property` and `initializer` are annotations in baked, but the
     coverage sheets reach them as roles (`c(type).r(label)`), so the member
-    playing the part needs no filtering: define them as relations there
+    playing the part needs no filtering: define them as one-way relations there
+    (`type { label; }`)
   - every rule of the check's domain and REST sheets live, its `export.yml`
     holding baked's result for the model slice, and bake's output carrying
     every value of the playground's KDL exports
