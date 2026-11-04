@@ -268,8 +268,57 @@ Still to come ([PLAN.md](../PLAN.md)):
   bake starts the plugin right after parsing, while the model loads; in guest
   mode the parent registers before the run. Both sides answer asynchronously, by
   id, and results are cached for the run.
+- **Measured** (2026-11-02, in the sandbox: 4 CPUs, not the reference machine;
+  release build). `make bench` parses at about 4 µs per rule, linear, and runs
+  1,000 rules on 11,000 members in about 2 ms (10,000 rules: 20 ms). A
+  dump-shaped model of 3,000 types and about 100,000 members (4.5 MB) with five
+  rules takes about 410 ms: prepare 230 (`JSON.parse` 35, building the model
+  190), run 55, write 130 for a 40 MB pretty-printed export. Loading and writing
+  the model dominate, not rules; `make bench` builds its members in memory, so
+  it needs a dump-sized model file to see this. `make build` is a debug build,
+  about 4 times slower: measure with `--release`. Nested namespaces cost about
+  15% against flat types. Splitting the model into several files saves nothing
+  in a cold run, since building members costs more than parsing; it pays in a
+  process that stays up (watch, guest mode) and with incremental evaluation. The
+  playground, once built, is guessed at 30 to 70 ms (about 3,000 members, 400
+  rules, 15 pages): measure it with `--timings` on a full dump.
+- **Writing:** compact output, and exports split into files so their readers can
+  hash them and skip unchanged ones, as baked does.
+- **`:has()`**, which the domain sheets lean on: evaluate its argument once,
+  bottom-up, through the index, and mark the owners its combinator allows (the
+  parent for `>`, every owner up to the subject for a space): about matches
+  times depth, not candidates times subtree. `:not(:has())` is that set's
+  complement. Cache the set per argument, invalid once an annotation or field it
+  reads changes: the annotation buckets' versions say so, as rules already know
+  what they read for the order warnings.
+- **`:is()`:** each alternative in its own index bucket, a rule's candidates
+  their union; a member path inside it matches right to left against the owners.
+  Bloom filters, as browsers use for both, don't pay on a tree this shallow.
+- **Shared subtrees within a run:** a method renders the same button and dialog
+  on many pages. A subtree's result depends only on its member, its root node,
+  and a few yes/no questions about the path above it: each rule reaching inside
+  splits, right to left, into an inside part and a context part
+  (`data-table::actions button` asks "under data-table::actions?"). Those
+  questions are known when rules compile; key a cache on (member, root, the
+  answers, any `c(path, …)` value read, position filters' answers) and copy a
+  subtree whose key was seen, as Servo's style sharing cache does with its
+  "revalidation selectors". In the output, a subtree whose key occurs more than
+  once is written once (`shared/parent-delete-a3f9.json`, named from member,
+  root and key) and referenced from pages; automatic, by key, never by an
+  unchecked name, which would promise sameness a context rule can break. Needs
+  baked's page format to take a reference.
 - **Reuse between runs.** A member's result depends only on the member, the
   rules that reach it and its owners' results. When none of those change, the
   result can be reused and its subtree skipped. Today everything is recomputed,
   but the code keeps that shape: rules are found per member, and owners come
   before children.
+- **Incremental evaluation,** between runs: record what each node read (its own
+  data, owners, children, references, relations, global sets like `c(types)`,
+  function results) and what it produced; next run, reuse a node whose reads all
+  kept their fingerprint, recompute the rest. Early cutoff: a recomputed node
+  with the same result leaves its readers reused. In stages, coarse to fine: per
+  file, one hash of all inputs skips the run, and one hash per export file
+  leaves an unchanged file unwritten; per page, in a process that stays up,
+  since pages are the expensive output; per member, the full table, only if the
+  two above aren't fast enough. The dump helps: one model file per assembly,
+  rewritten only when its MVID changes.

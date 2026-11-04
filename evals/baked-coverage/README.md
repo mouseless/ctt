@@ -286,3 +286,30 @@ baked coverage gaps for slots and components).
 - **U15** A component extending another: `PageSize` is a `Select` and `MyText` a
   `Text`, each rendered by its own Vue component with the base's props and some
   of its own; `define node` has no form for it.
+
+### Open spec questions
+
+From the slots and nodes work, beside the UI questions above:
+
+- `group-by` in slots is left out until a real case appears: the coverage check
+  found one, a tabbed page's tabs (U6 above).
+- Scoped slot props: Vue slots hand data to their content (`#body="{ data }"`).
+  Could slot props replace the parent context data's `prop: "row."` and `prop:
+  "data."` strings, and how would a sheet name them?
+- Composites: with list slots (the action column's items slot is `slots;`),
+  several components share a slot directly, as the data-table actions column
+  does with its buttons. Is a composite still needed anywhere, or was it only a
+  workaround for single slots?
+- Typed slots aren't a Vue thing, nor any UI framework's: a component's own
+  sub-parts are configured through it, what PrimeVue calls pass-through (PT).
+  baked agrees: a data table's columns, a form's inputs, a page's tabs and
+  contents are records inside their owner's schema, holding a real component
+  only in their content. So is a typed slot (`data-table::columns`,
+  `dialog::open`) really a part, a PT-like nested definition configured through
+  its owner, with only untyped slots being slots? (2026-11-02; baked's PT PBI
+  says yes)
+- A required slot with a default component, next to the missing-component
+  placeholder.
+- The coverage check drills a column's, field's and input's content to its
+  member's type with a `slots` rule, for baked's property-then-type component
+  lookup; should that drill be automatic, as baked's will be?

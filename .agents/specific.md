@@ -28,16 +28,13 @@ kebab-cased; bake invents only what neither has (the user's rule, in
 [docs/language/README.md](../docs/language/README.md)). Check this before
 proposing any new function, filter or keyword.
 
-Each `docs/language/` file starts with what of it isn't built yet, and that
-changes with the code: building a construct takes it off; anything unbuilt says
-"not supported yet" when a sheet uses it.
-
-`docs/language/README.md` is the index readers start from: a topic table,
-grouped, saying when to read each file, so an agent reads only what its task
-needs. A new topic gets its own file and a row there; keep each file whole on
-its own, and link instead of repeating another topic. `docs/cli.md` owns what
-the command prints (inspect output, order names), the language files what sheets
-mean.
+Each `docs/language/` file opens with what of it isn't built yet; building a
+construct takes it off, and anything unbuilt says "not supported yet" (a whole
+unbuilt block warns and is skipped). `docs/language/README.md` is the index: a
+topic table saying when to read each file, so an agent reads only what its task
+needs. A new topic gets its own file and a row there; each file stands alone and
+links rather than repeats. `docs/cli.md` owns what the command prints, the
+language files what sheets mean.
 
 **Cold start:** [PLAN.md](../PLAN.md), then
 [docs/architecture.md](../docs/architecture.md). The repo is
@@ -128,6 +125,12 @@ follows. Lists are comma-separated. A comment gets a blank line before it,
 unless it follows a `{`, a blank line or another comment; a rule's reason stays
 right above its rule.
 
+**Words**, in docs, output and code: a rule adds, removes or edits; a slot is
+filled, a node placed. "Set" is only for a `config` value or an environment
+variable, never for what a rule does, since add and set mean other things in
+baked. Inspect's JSON follows: `action` is the intention (`add`, `remove`,
+`edit`, `init`), `result` what came of it (`applied`, `unchanged`, `missed`).
+
 Shapes still to come (relations, pages) are recorded here as fixtures need
 them.
 
@@ -155,8 +158,9 @@ them.
 - `make run` rebuilds `cli/bin/bake` if needed and runs it once in `sample/`: on
   a terminal, a menu (`bake`, `check`, then `inspect` and `error`, each with a
   submenu; `MENU` in the `Makefile`), styled or plain; otherwise `make run
-  SHOW=inspect COLOR=never ARGS=…` (any name in `SHOWS`), or a plain bake. Grow
-  the sample with every feature.
+  SHOW=inspect COLOR=never ARGS=…` (any name in `SHOWS`), or a plain bake. Each
+  run first prints its `$ bake …` command. Grow the sample with every feature;
+  keep a submenu under 7 shows, each covering several features.
 - One-off Crystal scripts (generating fixtures, say) go in `cli/` as
   `require "./src/bake"`, run with `crystal run`, then get deleted; from the
   scratch folder the compiler can't require the repo's files.
@@ -165,30 +169,25 @@ them.
   variables, and `make run` sets `BAKE_AGENT=0`.
 - `README.md` shows a small sample and its real output; rerun it when that
   output changes.
-- `.github/workflows/regular-checks.yml`, on pushes and pull requests to
-  `main`: Build (format check, release build), Test (the specs as one binary
-  under kcov) and Coverage (job summary with each file's missed lines; fails
-  below `MIN_COVERAGE`, 95). The Test job finds every `*_spec.cr`, subfolders
-  included; a spec glob that misses one drops it silently.
-- `evals/` holds AI evaluations of bake from its docs alone; each `README.md`
-  says how to run and score it and keeps a table of runs. Every run adds its
-  spec gaps to [PLAN.md](../PLAN.md).
+- CI (`.github/workflows/regular-checks.yml`): format check, release build, the
+  specs under kcov, failing below `MIN_COVERAGE` (95). It finds every
+  `*_spec.cr`, subfolders included.
+- [evals/](../evals/README.md) holds AI evaluations of bake from its docs alone;
+  every run adds its spec gaps to [PLAN.md](../PLAN.md).
 - `evals/baked-coverage/` is baked's conventions as sheets, run by `make test`
-  as one more case, `baked-coverage` (`BAKED_COVERAGE` in
-  `cli/spec/fixtures_spec.cr`). Rules bake runs today are live and checked by
-  its `export.yml`; the rest is commented out with `//`, saying what it waits
-  for. Every live rule hits a member of its `model.json`, the user's rule: one
-  that can't yet stays commented, or the slice grows by the playground members
-  it names (from `../baked`). Until bake checks it ([PLAN.md](../PLAN.md), every
-  rule is expected to hit), check by hand with a one-off script reopening
-  `Baking::Program` to record each step's matched rule. Building a construct
-  means uncommenting what now runs. The folder goes once `specs/` holds it all.
-- `editors/nvim/` is a temporary Neovim syntax for the user to review, regex
-  only: a keyword or symbol added to [docs/bake.ebnf](../docs/bake.ebnf) goes
-  into `syntax/bake.vim` too. Check it headlessly with `nvim --headless
-  --clean -n`, printing `synIDattr(synID(…))` per token, and
-  `NVIM_LOG_FILE` in the scratch folder: in the sandbox nvim otherwise writes
-  `nvim.log` into the repo.
+  as one more case (`BAKED_COVERAGE` in `cli/spec/fixtures_spec.cr`). Rules bake
+  runs today are live and checked by its `export.yml`; the rest is commented out
+  with `//`, saying what it waits for; building a construct means uncommenting
+  what now runs. Every live rule hits a member of its `model.json` (the user's
+  rule): one that can't yet stays commented, or the slice grows by the
+  playground members it names (from `../baked`). Until bake checks that, check
+  by hand with a one-off script reopening `Baking::Program`. The folder goes
+  once `specs/` holds it all.
+- `editors/nvim/` is a temporary, regex-only Neovim syntax: a keyword or symbol
+  added to [docs/bake.ebnf](../docs/bake.ebnf) goes into `syntax/bake.vim` too.
+  Check it with `nvim --headless --clean -n`, printing `synIDattr(synID(…))` per
+  token, `NVIM_LOG_FILE` in the scratch folder (else nvim writes `nvim.log` into
+  the repo).
 - `make init` (alias `make fix-owners`) runs a setup script from
   `cihandeniz/config-files` with `sudo`, pinned by commit and SHA256; bump both
   together.
@@ -197,10 +196,8 @@ them.
 
 See [.agents/generic.md](generic.md). Here: `make test`, `make format`,
 [PLAN.md](../PLAN.md), [docs/architecture.md](../docs/architecture.md), this
-file, and, when built behaviour a task can reach changed since its last run, a
-run of the grammar probe (`evals/grammar-probe/README.md`): first bring its
-setup up to date with the syntax, then give each task to a fresh agent as its
-own turn, recording tokens, tool calls and time per task, and add its gaps to
-[PLAN.md](../PLAN.md). When bake builds something a task can't reach, add it to
-a task or rotate one, as E and B2 did. A parking without a run says why in
+file, and, when built behaviour a task can reach changed since the last run, a
+[grammar probe](../evals/grammar-probe/README.md) run per its README, its gaps
+added to [PLAN.md](../PLAN.md). When bake builds something no task reaches,
+extend or rotate a task, as E and B2 did. A parking without a run says why in
 [PLAN.md](../PLAN.md).

@@ -1,0 +1,26 @@
+# Evals
+
+AI evaluations of bake, from its docs alone. Each folder's `README.md` says how
+to run and score it and keeps a table of runs:
+
+- [grammar-probe/](grammar-probe/README.md): how well, and at what cost, an
+  agent learns bake and uses `bake` to check and debug its work.
+- [baked-coverage/](baked-coverage/README.md): baked's conventions as sheets,
+  run as one more case of the suite.
+
+## The AI benchmark (draft)
+
+Does an AI build UI better writing rules baked into `.page.json`, or writing
+`.vue` directly? Same agent, same requirements, the same fixed backend API, and
+real Vue pages at the end of both arms; run once `nodes` emits pages: the heavy
+probe.
+
+- **Arms.** Rules: `docs/` in, sheets out, bake emits pages. Direct: the
+  component library in, `.vue` out.
+- **Tasks.** First build of a few pages; cross-cutting changes ("every dangerous
+  action confirms"); local changes; a model change.
+- **Measures.** Tokens, tool calls, time; correctness against a reference;
+  consistency across pages; lines touched per change.
+- **Expectation.** Rules cost more up front (about 10,000 tokens to learn) and
+  less per cross-cutting or model change.
+- [grammar-probe/](grammar-probe/README.md) is its first half.

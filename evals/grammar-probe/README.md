@@ -8,7 +8,12 @@ bake is costly or error-prone, rules lose before pages matter.
 ## Running it
 
 Give a fresh agent the prompt below; it reads only the documents above and may
-run `cli/bin/bake` (build it first with `make build`). Before the run, create
+run `cli/bin/bake` (build it first with `make build`). Its rules, given with
+every task: read only `docs/language/README.md` and the files it links,
+`docs/bake.ebnf` and `docs/cli.md`; run `cli/bin/bake`; work only in its run
+folder; read nothing else (no other runs, `reference/`, this README, `cli/src`
+or `specs/`, which `main.bake` points at); reply in under 300 words; and the
+model as `model.json` holds it, pasted in. Before the run, create
 `runs/<date>/main.bake` like `reference/main.bake` (the corpus metamodel at
 `../../../../specs/model.schema.json`, the model at `../../model.json`, `export`
 of the model, `import "./rules/*"`), and copy `debug/` to `runs/<date>/debug/`,
@@ -135,65 +140,21 @@ was a small part of what bake builds now, and D covers its `remove`; every run
 scored B 9 of 9, so B2 asks about today's syntax. C and D carry on as the thread
 runs compare across.
 
-2026-10-28: sheets in `runs/2026-10-28/rules/`. The documents were about 10,000
-tokens and its output about 15,000; the rest is agent overhead. It used orders
-and `:is()` unprompted and found nine spec gaps ([PLAN.md](../../PLAN.md)).
+Lessons from the runs before 2026-11-04:
 
-2026-10-29: the first run with `bake` and task D. It baked A clean on the first
-try, found both D bugs with `--why-not` and `--why`, and fixed them minimally. C
-stops at `$`, an unexpected character rather than "not supported yet". Its 13
-gaps are in [PLAN.md](../../PLAN.md).
-
-2026-10-30: the first run on the redesigned syntax (`define model`, `define
-metamodel`, `export`, `M±B` order names), each task its own turn of one agent;
-per task, from the harness's running totals: A 65,000 tokens, 8 tools, 36 s; B
-3,000, 1, about 50 s; C 7,500, 6, about 83 s; D 4,000, 4, about 38 s (times
-include the hand-off between turns). A's first try used `:is()`; bake said "not
-supported yet" and the agent switched to comma lists. C stops at `$` again. Its
-12 gaps are in [PLAN.md](../../PLAN.md).
-
-2026-10-30-2: rerun after `;` became required and required properties moved to
-the end of the run, replies capped in length. Per task: A 62,979 tokens, 8
-tools, 29 s; B 1,400, 1, about 18 s; C 4,500, 6, about 48 s; D 2,800, 4, about
-22 s. The agent wrote every `;` unprompted; B's `item-2` snippet came out
-invalid, as the key now says. C newly hit `@action?;`: "unexpected character
-'@'" though the grammar allows it. A dropped `:is()` itself.
-
-2026-11-02: the first run with E and B2, each task its own turn of one agent.
-Per task: E 65,658 tokens, 10 tools, 67 s; B2 2,100, 1, 18 s; C 2,900, 3, 50 s;
-D 4,000, 7, 85 s. E's first bake missed Order.Delete: `rank` is set in the
-configure phase, after main's builds, with no warning; the agent found the phase
-rule in the docs and ordered the add `!global +10`, since E then ruled out
-`define layer` (E no longer limits which blocks a sheet uses, so a later tier is
-the expected answer). The run also caught the reference making the same mistake,
-fixed since. C now stops on "not supported yet" for each unbuilt construct
-instead of `$`. D's removal was raised to `!override` rather than the add
-lowered; both fix it. Its 11 gaps, 9 new, are in [PLAN.md](../../PLAN.md).
-
-2026-11-02-2: rerun after `--why-not` began judging rules as they ran, a warning
-for builds reading configured values, and E no longer limiting which blocks a
-sheet uses. Per task: E 64,276 tokens, 6 tools, 46 s; B2 2,000, 7, 69 s; C
-3,400, 9, 101 s; D 4,500, 13, 137 s. E used a later tier for dangerous on the
-first try, with no warning to fix. C now hears about `slots` and `components`
-too. D moved `!override` from the add to the removal. A check of the transcript
-found no reads outside the three docs and the run folder. Its 7 gaps, 4 new, are
-in [PLAN.md](../../PLAN.md).
-
-2026-11-02-3: the first run on the spec split into `docs/language/`, read from
-its index. Per task: E 26,983 net tokens, 8 tools, 45 s; B2 1,900, 9, 70 s; C
-8,200, 13, 117 s; D 3,700, 17, 153 s. Net cost fell 18%: E read only the topics
-it needed, while C read the slots and components files it now has to. More,
-smaller reads cost tool calls and time. E baked clean on the first try with a
-later tier. Its gaps are in [PLAN.md](../../PLAN.md); one, annotation property
-types listed only in `components.md`, was fixed the same day.
-
-2026-11-02-4: rerun after a pass over every probe gap (about a dozen spec
-sentences, three output fixes). Per task: E 28,241 net tokens, 8 tools, 50 s; B2
-1,700, 9, 74 s; C 7,600, 12, 113 s; D 3,800, 15, 143 s. Much like run 3: E baked
-clean on the first try with a later tier, and B2 scored 10 of 10 again. D raised
-the removal with `!override +10`. It found that struck lines in plain output
-still printed a whole comma list; fixed the same day. Its other gaps are in
-[PLAN.md](../../PLAN.md).
+- Agents write correct basic syntax from the docs alone (A and B perfect from
+  the first run), so E and B2 replaced them on 2026-11-02 to probe today's
+  syntax; C and D carry on as the thread runs compare across.
+- The trap in E, `rank` set in the configure phase after main's builds, is found
+  once the docs say it and bake warns: first with `!global +10` (a workaround),
+  since then with a later tier on the first try.
+- D's two bugs have been found with inspect in every run since `bake` was given;
+  the removal gets raised (`!override`, `!override +10`) more often than the add
+  lowered.
+- Splitting the spec into topic files cut net cost 18% (2026-11-02-3), as the
+  agent reads only the topics it needs, at the price of more, smaller reads.
+- C stops on whatever isn't built; each run has moved that point (from `$` as an
+  unexpected character to "not supported yet" per construct).
 
 2026-11-04: the first run on the enrich and compose redesign and `inspect`'s one
 question (`bake inspect annotations …`, `--misses`). Per task: E 33,797 net

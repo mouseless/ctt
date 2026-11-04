@@ -46,6 +46,13 @@ corpus, sheets and code.
     - whether `slots` rules run before `nodes` rules sharing their order slot
       (both `theme base`) is unsaid; a sheet relying on it falls back on file
       order (2026-11-04-2)
+  - to review, decided alone on 2026-11-04: the wording of the unbuilt-block
+    warning (`'slots' is not supported yet; skipped`), the unknown-kind error
+    (`…; did you mean 'table'? The metamodel's kinds are module, table and
+    column`) and `--limit`'s usage error (`--limit takes a number of lines above
+    0, not '0'`); and a field cleared with `none` (`rank: none;`) reading
+    `action: remove` and `---` in inspect, by its effect, not `edit`, as the
+    sheet writes it
   - unbuilt blocks (`relations`, `slots`, `nodes`, `define relation`, `define
     node`) warn and are skipped (2026-11-04), so enrich sheets bake beside
     compose ones; each turns back into a real block as it's built
@@ -110,8 +117,7 @@ corpus, sheets and code.
     `>` and `:is()` (see `:is()` in full, under Next)
   - the coverage check's rules that then run uncommented, each hitting a
     member of its `model.json`, and its `export.yml` extended
-  - then a grammar probe run, its setup brought up to the new syntax: the
-    2026-11-04 parking skipped it, since nothing a task can reach had changed
+  - then a grammar probe run, its setup brought up to the new syntax
 - [ ] Build relations, and test every annotation with real runs:
   - `relations`: links between two annotations, per
     [relations.md](docs/language/relations.md). A role may stand alone where
@@ -133,35 +139,14 @@ corpus, sheets and code.
   without a default, and pass-through (PT) from a component to the parts under
   it (`TabbedPage` to `Tab`). Take that as given:
   - enum types for component props
-  - the open spec questions:
-    - `group-by` in slots is left out until a real case appears: the
-      coverage check found one, a tabbed page's tabs (U6 in its README).
-    - Scoped slot props: Vue slots hand data to their content (`#body="{ data
-      }"`). Could slot props replace the parent context data's
-      `prop: "row."` and `prop: "data."` strings, and how would a sheet name
-      them?
-    - Composites: with list slots (the action column's items slot is
-      `slots;`), several components share a slot directly, as the
-      data-table actions column does with its buttons. Is a composite still
-      needed anywhere, or was it only a workaround for single slots?
-    - Typed slots aren't a Vue thing, nor any UI framework's: a component's
-      own sub-parts are configured through it, what PrimeVue calls
-      pass-through (PT). baked agrees: a data table's columns, a form's
-      inputs, a page's tabs and contents are records inside their owner's
-      schema, holding a real component only in their content. So is a typed
-      slot (`data-table::columns`, `dialog::open`) really a part, a PT-like
-      nested definition configured through its owner, with only untyped
-      slots being slots? (2026-11-02; baked's PT PBI says yes)
-    - A required slot with a default component, next to the
-      missing-component placeholder.
-    - The coverage check drills a column's, field's and input's content to
-      its member's type with a `slots` rule, for baked's property-then-type
-      component lookup; should that drill be automatic, as baked's will be?
+  - the open spec questions, in its
+    [README](evals/baked-coverage/README.md#open-spec-questions)
 - [ ] Build `slots`, `nodes`, the `pages` and `locale` exports, JSON values,
   `array` and `object` prop types, and test the UI sheet with real runs, as for
   annotations: the exports write the playground's `*.page.json` and
   `locale.*.json` (baked's `ui/playground/.baked/`), in baked's new shape
-- [ ] The heavy probe
+- [ ] The heavy probe, the AI benchmark drafted in
+  [evals/README.md](evals/README.md)
 - [ ] Generalize slots and nodes into one tree mechanism, after relations, slots
   and nodes are built (decided 2026-10-30): typed nodes with props and slots,
   rules placing them at paths, one JSON export per root. UI becomes the first
@@ -227,102 +212,11 @@ corpus, sheets and code.
   won or lost to which rule, with file:line, order and reason. Annotations done
 - [ ] Per-mode `config` values
 - [ ] Performance: any run under 100 ms on the reference machine (i9-11900H, 8
-  cores / 16 threads, 32 GB) for a mid-size project (size to pin down).
-  `make bench` parses at about 4 µs per rule, linear, and runs 1,000 rules on
-  11,000 members in about 2 ms (10,000 rules: 20 ms); writing joins as it
-  grows. Measured 2026-11-02 in the sandbox (4 CPUs, not the reference
-  machine), release build, on a dump-shaped model of 3,000 types and about
-  100,000 members (4.5 MB), five rules:
-  - about 410 ms: prepare 230 (of which `JSON.parse` 35, building the model
-    190), run 55, write 130 for a 40 MB pretty-printed export. Loading and
-    writing the model dominate, not rules; `make bench` builds its members
-    in memory, so it needs a dump-sized model file to see this
-  - `make build` is a debug build, about 4 times slower: measure with
-    `--release`
-  - writing: compact output, and exports split into files so their readers
-    can hash them and skip unchanged ones, as baked does
-  - nested namespaces cost about 15% against flat types (deeper owner
-    chains, deeper indentation)
-  - splitting the model into several files saves nothing in a cold run:
-    building members costs more than parsing. It pays with a process that
-    stays up between runs (watch, guest mode) and incremental evaluation
-  - `:has()`, which the domain sheets lean on: evaluate its argument once,
-    bottom-up, through the index, and mark the owners its combinator allows
-    (the parent for `>`, every owner up to the subject for a space): about
-    matches times depth, not candidates times subtree. `:not(:has())` is that
-    set's complement. Cache the set per argument, invalid once an annotation
-    or field it reads changes: the annotation buckets' versions say so, as
-    rules already know what they read for the order warnings
-  - `:is()`: each alternative in its own index bucket, a rule's candidates
-    their union; a member path inside it matches right to left against the
-    owners, as any selector. Bloom filters, as browsers use for both, don't
-    pay on a tree this shallow
-  - the playground, once built, is guessed at 30 to 70 ms (about 3,000
-    members, 400 rules, 15 pages); measure it with `--timings` on a full dump
-  - share subtrees within a run: a method renders the same button and dialog
-    on many pages. A subtree's result depends only on its member, its root
-    component, and a few yes/no questions about the path above it: each rule
-    reaching inside splits, right to left, into an inside part and a context
-    part (`data-table::actions button` asks "under data-table::actions?").
-    Those questions are known when rules compile; key a cache on (member,
-    root, the answers, any `c(path, ...)` value read, position filters' answers)
-    and copy a subtree whose key was seen. Servo's style sharing cache does
-    the same with its "revalidation selectors"
-  - shared fragments in the output: a subtree whose key occurs more than once
-    is written once (`shared/parent-delete-a3f9.json`, named from member,
-    root and key) and referenced from pages, so pages shrink and a change to
-    one method rewrites one small file. Automatic, by key, never by an
-    unchecked name: a name would promise sameness a context rule can break.
-    Needs baked's page format to take a reference (see Outside this repo)
-- [ ] Incremental evaluation, between runs: record what each node read (its
-  own data, owners, children, references, relations, global sets like
-  `c(types)`, function results) and what it produced; next run, reuse a node
-  whose reads all kept their fingerprint, recompute the rest. Early cutoff: a
-  recomputed node with the same result leaves its readers reused. In stages,
-  coarse to fine:
-  - per file: one hash of all inputs skips the run; one hash per export file
-    leaves an unchanged file unwritten, so its readers skip it
-  - per page: the table kept for pages only, in a process that stays up
-    (watch, guest mode); pages are the expensive output
-  - per member: the full table, only if the two above aren't fast enough
-  The dump helps: one model file per assembly, rewritten only when its MVID
-  changes
-
-## Tooling (next)
-
-What's decided is in [docs/cli.md](docs/cli.md); this is what isn't.
-
-**For agents:** `--format json` everywhere with meaningful exit codes; `--query
-<selector>`; `--lint` (unmatched rules, always-losing declarations, `!override`
-overuse); a diff between two rule sets; comment reasons in every message.
-
-**Decided.**
-
-- `l(…)` for computed keys, ``l`…` `` for `l("…")`.
-- Expressions have only calls and `.` chaining: `c()` reads the run's context,
-  `a()` an annotation, `r()` a relation, each also `ctx`/`context`,
-  `anno`/`annotations`, `rel`/`relations`; `var(--x)` a `config` value
-  (decided 2026-11-03).
-- Any `config` setting can be per mode (syntax open); every warning (required
-  slot with no component, a layer placed after nothing) is an error in
-  `--mode production`.
-
-## AI benchmark (draft)
-
-Does an AI build UI better writing rules baked into `.page.json`, or writing
-`.vue` directly? Same agent, same requirements, the same fixed backend API, and
-real Vue pages at the end of both arms; run once `nodes` emits pages. This is
-the heavy probe, step 2 of the strategy.
-
-- **Arms.** Rules: `docs/` in, sheets out, bake emits pages. Direct: the
-  component library in, `.vue` out.
-- **Tasks.** First build of a few pages; cross-cutting changes ("every dangerous
-  action confirms"); local changes; a model change.
-- **Measures.** Tokens, tool calls, time; correctness against a reference;
-  consistency across pages; lines touched per change.
-- **Expectation.** Rules cost more up front (about 10,000 tokens to learn) and
-  less per cross-cutting or model change.
-- Lives in `evals/`; `grammar-probe/` is its first half.
+  cores / 16 threads, 32 GB) for a mid-size project (size to pin down);
+  measurements and the ideas still to try are in
+  [docs/architecture.md](docs/architecture.md#speed)
+- [ ] Incremental evaluation between runs, coarse to fine: per file, per page,
+  per member ([docs/architecture.md](docs/architecture.md#speed))
 
 ## Later
 
@@ -337,68 +231,19 @@ the heavy probe, step 2 of the strategy.
 - [ ] CI on windows, with the first release
 - [ ] With the first release, a public docs URL at the end of `bake --help`,
   so the JSON shape and the rest are a link away from the binary
-- [ ] `--query`, `--lint`, rule-set diff
+- [ ] For agents: `--query <selector>`; `--lint` (unmatched rules, always-losing
+  declarations, `!override` overuse); a diff between two rule sets; a rule's
+  reason (its comment) in every message about it
 - [ ] Wireframe, inspector panel, language server
 - [ ] Ask the user: should `inspect --misses` without a pseudo-element also list
   property setters (`ui-route.path`, `ui-route.title`) under each annotation?
   Not needed yet
 
-## Packages (decided 2026-10-31, later)
+## Packages (later)
 
-- [ ] `packages/dotnet/` and `packages/npm/`, as below
-- [ ] Function results cached between runs, if a run's calls cost too much.
-  Each function then needs a version that invalidates its entries: Node, the
-  functions module's hash (misses its imports); .NET, the assembly's MVID
-  (changes with any code in it). Keys with members hash their JSON. Batching
-  calls per phase is the other way to cut IPC cost; inverting the plugin
-  direction speeds up nothing by itself
-
-Two tools, no libraries: a dotnet tool and an npm package, each a `bake`
-command over the binary. Each runs bake in guest mode with the project's
-functions, the host answering calls asynchronously by request id, and dumps
-metadata: assemblies to `model.json` in .NET, Vue components to
-`components.bake` in npm. Build integration and watch mode (MSBuild targets, a
-Vite plugin) belong to the caller; baked provides them for its users.
-
-- Both tools use guest mode, one IPC link each: the tool loads the functions
-  and starts bake. Host mode stays for the binary run directly and for the
-  Crystal test plugin. `--functions` takes one source; merging an app's
-  functions with baked's is baked's job.
-- License: AGPL-3.0-only ([LICENSE](LICENSE)). A project that only starts the
-  command keeps its own license, baked included. Functions load into the
-  tool's process, so they must be AGPL-compatible (MIT is).
-
-baked (MIT) never lists bake as a dependency, keeping AGPL out of its package
-graph, where scanners and legal teams would flag it. It installs the version
-it pins on first use (skipped once there) and runs it directly:
-`dotnet tool install Baked.Tools --version <v> --tool-path obj/…` on the first
-build, `npm install --prefix node_modules/.cache/bake/<v> bake@<v>` on the
-first run. Checked with SDK 10.0.114 and npm 12.0.1: a tool package can't be a
-`PackageReference`; a `PackageDownload` in a package's targets is never
-restored; `dotnet tool exec` costs about 2 s per run and `npm exec` 260–400
-ms, against an installed binary's few ms.
-
-- **.NET:** `Baked.Tools`, a dotnet tool, command `bake` (`dotnet bake` local,
-  `bake` global), the binaries inside it.
-  - `--functions "MyApp.BakeFunctions, bin/MyApp.dll"` names a static class of
-    static functions and its assembly, loaded in its own `AssemblyLoadContext`
-    with the deps.json resolver; no marker attribute, so the app never
-    references bake. Plain types only (string, number, bool, JSON).
-  - The model dump reads assemblies with `System.Reflection.Metadata`, from a
-    list of assemblies and filters, shipping `model.schema.json`. Open: the
-    options' shape, what the filters select, whether it is its own command or
-    part of a run, and how attributes map to annotations. Generic attributes
-    aren't needed (`ComponentGenerator<…>` goes once bake ships).
-- **npm:** a package exposing `bake`; platform binaries ship as per-platform
-  optional dependencies, as esbuild does.
-  - `--functions <file>` imports a JS module and registers its exports.
-  - The component dump writes `components.bake` from Vue component metadata;
-    the file is committed. Open: how `.vue` marks typed and list slots
-    (proposal: a JSDoc tag in `defineSlots`, `/** @bake slots(column) */`, if
-    vue-component-meta passes slot tags; untagged is `slot?`), emits from
-    `defineEmits`, nesting by folder (`Button/Dialog.vue` = `button--dialog`).
-- Undecided: an `annotations` definitions export (e.g. for code generation);
-  no use case yet.
+- [ ] `packages/dotnet/` and `packages/npm/`, per
+  [docs/packages.md](docs/packages.md) (decided 2026-10-31), with function
+  results cached between runs if a run's calls cost too much
 
 ## Outside this repo
 
