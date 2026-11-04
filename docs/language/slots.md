@@ -7,6 +7,15 @@ A slot is a node's named place for other nodes, declared in `define node`. Slots
 resolve on their own; the `slots` target only decides which members fill a slot
 when the default isn't wanted.
 
+```text
+page-title                         a node
+└─ ::actions                       a list slot page-title declares
+   ├─ Order.Approve                a position: the member filling it (slots)
+   │  └─ button                    the node rendering it (nodes)
+   └─ Order.Cancel
+      └─ button
+```
+
 ## Cardinality
 
 It comes from the node that declares the slot:

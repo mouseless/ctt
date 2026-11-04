@@ -10,6 +10,12 @@ checking what the sheets mean. Warnings use the same format: a development build
 (`--mode development`, the default) reports them and goes on, and a production
 build (`--mode production`) fails on them, as on errors.
 
+```text
+$ bake
+main.bake:4:15: error: unknown annotation 'entty'
+main.bake:5:17: error: unknown annotation 'dangeros'
+```
+
 - An unknown annotation, node, slot, kind, tier, level, function, setting,
   export, target or define kind name.
 - An `import` or a `src` naming no file.

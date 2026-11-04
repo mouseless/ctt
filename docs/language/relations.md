@@ -43,6 +43,12 @@ define relation {
 
 Each end is named by the annotation on the other end:
 
+```mermaid
+flowchart LR
+    O["Order<br>carries locatable"] -- "..query, .r(query)" --> Q["Orders<br>carries query"]
+    Q -- "..locatable, .r(locatable)" --> O
+```
+
 ```css
 type..query(.paginated)    /* on Order: its query, Orders, is paginated */
 type..locatable(.entity)   /* on Orders: its locatable, Order, is an entity */

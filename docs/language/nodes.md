@@ -6,6 +6,21 @@ warning.
 Nodes make the output tree; in a UI, they're its components. `define node`
 declares them, and `nodes` places and configures them.
 
+```text
+page#orders                                 a root: always there
+└─ ::content                                a slot
+   └─ data-panel                            a node
+      └─ ::content
+         └─ data-table                      rendering method Orders.List
+            ├─ ::columns
+            │  ├─ column                    rendering property Order.Name
+            │  └─ column                    rendering property Order.Total
+            └─ ::actions
+               └─ action-column
+                  └─ ::items
+                     └─ button              rendering method Order.Cancel
+```
+
 ## Defining
 
 ```css

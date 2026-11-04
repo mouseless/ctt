@@ -6,17 +6,24 @@ A rule sheet (`.bake`) is a CSS-like file that says how a code generator should
 treat a model: which members get which annotations, which pages show what. It
 runs at build time.
 
-Bake is a transformation language working in two phases, each with two
-structures:
-
-- **Enrich:** `annotations` and `relations` work on the input model, a fixed
-  tree of members. Annotations put typed data on members, and relations link
-  members through their annotations.
-- **Compose:** `slots` and `nodes` make the output tree. Slots decide which
-  members fill a node's places, and nodes decide what renders each one.
+```mermaid
+flowchart LR
+    MM["metamodel<br>a JSON Schema"] --> E
+    M["model<br>JSON"] --> E
+    subgraph E["enrich: the input model, a fixed tree of members"]
+        A["annotations<br>typed data on members"] --> R["relations<br>links between annotations"]
+    end
+    E --> XM["model export"]
+    E --> C
+    subgraph C["compose: the output tree"]
+        S["slots<br>which members fill a node's places"] --> N["nodes<br>what renders each one"]
+    end
+    DN["define node"] --> C
+    C --> XP["pages and locale exports"]
+```
 
 `define metamodel` gives the input's shape, as `define node` gives the output's.
-Nothing flows back: a node's values are never filterable. The phases are no
+Nothing flows back: a node's values are never filterable. The arrows are no
 built-in run order; orders decide ([Order](order.md)).
 
 ```css
@@ -27,8 +34,7 @@ annotations {
 ```
 
 A selector picks members or nodes, as CSS picks elements; its declarations add,
-edit or remove annotations, relations, slot positions and nodes. The model is
-JSON data, and a metamodel (a JSON Schema) describes its shape.
+edit or remove annotations, relations, slot positions and nodes.
 
 - Bake reads JSON and writes JSON; JSON is what passes between bake and builds.
   Turning code or components into JSON or sheets is the job of dumps, outside

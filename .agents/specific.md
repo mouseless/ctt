@@ -18,6 +18,10 @@ Docs, each owning one kind of fact, in precedence order:
   other.
 - [docs/symbols.md](../docs/symbols.md): the tokenizer's symbols.
 - [docs/cli.md](../docs/cli.md): the command line and its output.
+- [docs/inspect.md](../docs/inspect.md): `inspect`'s answers, as text.
+- [docs/agents/](../docs/agents/): the agent version of a doc that has one
+  ([language.md](../docs/agents/language.md), [cli.md](../docs/agents/cli.md),
+  [inspect.md](../docs/agents/inspect.md)).
 - [docs/architecture.md](../docs/architecture.md): how it's built.
 
 Settle a spec ambiguity in its owning doc with the code change; don't patch
@@ -33,8 +37,19 @@ construct takes it off, and anything unbuilt says "not supported yet" (a whole
 unbuilt block warns and is skipped). `docs/language/README.md` is the index: a
 topic table saying when to read each file, so an agent reads only what its task
 needs. A new topic gets its own file and a row there; each file stands alone and
-links rather than repeats. `docs/cli.md` owns what the command prints, the
-language files what sheets mean.
+links rather than repeats. `docs/cli.md` owns what the command prints,
+`docs/inspect.md` what `inspect` answers, the language files what sheets mean.
+
+`docs/agents/` holds the agent version of a doc where agents need other content:
+YAML instead of text, essentials instead of prose. The human doc then carries
+nothing only agents use, the agent doc only what agents need, condensed, and the
+two change together. The language spec stays the one contract;
+`docs/agents/language.md` is its short form, built constructs only, with its own
+syntax summary in place of the EBNF: building a construct adds it there, checked
+by running its examples. Human docs favour samples and visuals (ASCII or mermaid
+diagrams) over prose, never dropping a rule; agent docs skip visuals, and fence
+sheets as ```` ```bake ````, where human docs use ```` ```css ```` for its
+highlighting. Split another doc only with the user's go.
 
 **Cold start:** [PLAN.md](../PLAN.md), then
 [docs/architecture.md](../docs/architecture.md). The repo is
@@ -72,7 +87,8 @@ specs/00-basics/901-unclosed-rule/
 ```
 
 - Cases hold data, never layout, so a change to how bake prints touches only
-  `10-output` ([docs/cli.md](../docs/cli.md#json) has the JSON shape).
+  `10-output` ([docs/agents/cli.md](../docs/agents/cli.md) and
+  [docs/agents/inspect.md](../docs/agents/inspect.md) have the data's shape).
 - Expectations are YAML (`.yml`, as `shard.yml`), read as the JSON values they
   hold. A case has `export.yml` or `error.yml`, not both. `export.yml` holds
   what the run exports, by export name (`model`, later `pages`, `locale`),

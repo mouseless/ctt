@@ -1,23 +1,22 @@
 # Grammar probe
 
-How well, and at what cost, an agent learns bake from `docs/language/`, read
-from its index, `docs/bake.ebnf` and `docs/cli.md` alone, and uses `bake` itself
-to check and debug its work. The first half of the AI benchmark: if learning
-bake is costly or error-prone, rules lose before pages matter.
+How well, and at what cost, an agent learns bake from `docs/` alone, starting at
+`docs/README.md` and following its links, and uses `bake` itself to check and
+debug its work. The first half of the AI benchmark: if learning bake is costly
+or error-prone, rules lose before pages matter.
 
 ## Running it
 
 Give a fresh agent the prompt below; it reads only the documents above and may
 run `cli/bin/bake` (build it first with `make build`). Its rules, given with
-every task: read only `docs/language/README.md` and the files it links,
-`docs/bake.ebnf` and `docs/cli.md`; run `cli/bin/bake`; work only in its run
-folder; read nothing else (no other runs, `reference/`, this README, `cli/src`
-or `specs/`, which `main.bake` points at); reply in under 300 words; and the
-model as `model.json` holds it, pasted in. Before the run, create
-`runs/<date>/main.bake` like `reference/main.bake` (the corpus metamodel at
-`../../../../specs/model.schema.json`, the model at `../../model.json`, `export`
-of the model, `import "./rules/*"`), and copy `debug/` to `runs/<date>/debug/`,
-its paths one folder deeper.
+every task: read only `docs/README.md` and the docs it links, and theirs; run
+`cli/bin/bake`; work only in its run folder; read nothing else (no other runs,
+`reference/`, this README, `cli/src` or `specs/`, which `main.bake` points at);
+reply in under 300 words; and the model as `model.json` holds it, pasted in.
+Before the run, create `runs/<date>/main.bake` like `reference/main.bake` (the
+corpus metamodel at `../../../../specs/model.schema.json`, the model at
+`../../model.json`, `export` of the model, `import "./rules/*"`), and copy
+`debug/` to `runs/<date>/debug/`, its paths one folder deeper.
 
 - **E**, machine-checked: compare each member's annotations, properties
   included, in the run's `.baked/model.baked.json` with the baked
@@ -34,6 +33,10 @@ its paths one folder deeper.
   reply "ok". E's cost is its tokens minus the base; B2, C and D, as later
   turns, count only themselves. B2 is answered from the documents only, without
   `bake`.
+- Record which docs the agent read, and their size. Its prompt names none: the
+  agents table in `docs/README.md` says what to read first, when needed and
+  never. A "never" doc read shows the table failed, a gap in the docs, without
+  voiding the run.
 - Search the agent's transcript for reads outside those documents and its run
   folder (`reference/`, `reference-e/`, this README, other runs, `cli/src`,
   `specs/`); any hit voids the run.

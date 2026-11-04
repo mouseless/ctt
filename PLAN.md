@@ -28,9 +28,12 @@ corpus, sheets and code.
     while tool calls and time halved, since the agent reads whole files in a few
     big reads, and the three documents grew 38% in a week (about 18,300 to
     25,200 tokens; `docs/cli.md` 3,400 to 5,100, `selectors.md` 1,050 to 2,000):
-    - move `inspect` out of `docs/cli.md` into its own `docs/inspect.md`, about
-      half of `cli.md`, linked from `cli.md` and the language README, so a task
-      that only runs `bake` skips it
+    - [x] agent versions of the docs (2026-11-04): `docs/agents/language.md`,
+      `cli.md` and `inspect.md`, about 1,050, 270 and 450 words, listed in a
+      collapsed agents table in `docs/README.md`. The human `docs/cli.md` (575
+      words) and `docs/inspect.md` (790) are text only, trimmed to samples and
+      diagrams. The probe names no doc but `docs/README.md`: whether its agent
+      finds `docs/agents/` alone shows in what it reads
     - note which topic files each probe task reads, and trim or split the ones
       every task reads whole but uses a part of
     - record each document's size in tokens with every probe run, so growth
@@ -199,9 +202,9 @@ corpus, sheets and code.
   [docs/language/functions.md](docs/language/functions.md) and
   [docs/plugins.md](docs/plugins.md): host mode with the Crystal test plugin,
   guest mode, `--timeout`, the per-run cache
-- [ ] A short agent guide (2,000–3,000 tokens) shipped with the packages, so
-  each session doesn't pay for reading all of `docs/`; measure it with a probe
-  run using the guide instead of the three documents
+- [ ] The agent guide, `docs/agents/language.md` (2026-11-04, about 1,050
+  words): measure it with the next probe run, whose agent finds it alone from
+  `docs/README.md`; ship `docs/agents/` with the packages
 - [ ] `inspect --misses` doesn't know targets: a member outside an annotation's
   targets that matches the selector reads as "every rule hits"; say the kind is
   no target instead

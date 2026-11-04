@@ -8,6 +8,15 @@ context or a sheet's value, then navigated with `.`. Calls and `.` are all an
 expression has; there are no other symbols. Texts side by side join into one,
 and several values separated by commas make a list.
 
+```text
+c(type).methods.filter(a(initializer)).first().name
+│       │       │                      │       └ a field of the result
+│       │       │                      └ a function on the list
+│       │       └ a function; a() reads each item
+│       └ a field: here, a list of members
+└ a context root
+```
+
 - **Literals**: strings in double quotes only (`"text"`), numbers (`12`, `-3`,
   `1.5`), `true`, `false`, and `none` to clear a value (`icon: none;`), as CSS
   writes `content: none`.
