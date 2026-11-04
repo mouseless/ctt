@@ -206,9 +206,6 @@ the sheets cite them.
 - **G6** [2] Expressions inside JSON objects: an error page's `error-infos`,
   each a JSON object of localized texts. Lists take expressions, written as CSS
   writes lists.
-- **G9** Settled: brackets nest, so `[property-type[is-enum]]`, the most common
-  check in baked (`IsEnum`, `Is<string>()`), reads a referenced member's fields.
-  `SkipNullable()` is the dump's `underlyingType` (Mapping).
 - **G5** [4] Filters into plain data, two hops: `[base-definition]` is an
   object, and `External` reads its `declaringType`'s annotation.
 - **G15** [3] Assertions: a rule failing the build, as baked's conventions

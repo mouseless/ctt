@@ -57,7 +57,7 @@ module Bake::Baking
         return @by_annotation[marker.id]? || [] of Domain::Member
       end
 
-      kind = filters.find { |filter| filter.is_a?(Filters::KindFilter) && filter.id != Filters::KindFilter::ANY_ID }
+      kind = filters.find(&.is_a?(Filters::KindFilter))
       kind.try { |filter| @by_kind[filter.id]? || [] of Domain::Member }
     end
   end

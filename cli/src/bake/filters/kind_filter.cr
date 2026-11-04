@@ -1,12 +1,17 @@
 require "./filter"
 
 module Bake::Filters
+  # The member's kind: the element in enrich targets (`type`), a pseudo-class
+  # in compose ones (`:method`).
   struct KindFilter < Filter
-    ANY    = "member"
-    ANY_ID = Domain::Names.id(ANY)
+    getter? pseudo : Bool
+
+    def initialize(name : String, position : Position, @pseudo : Bool = false)
+      super(name, position)
+    end
 
     def matches?(member : Domain::Member) : Bool
-      id == ANY_ID || member.kind_id == id
+      member.kind_id == id
     end
 
     def failure(member : Domain::Member) : Miss
@@ -14,6 +19,7 @@ module Bake::Filters
     end
 
     def to_s(io : IO) : Nil
+      io << ':' if pseudo?
       io << name
     end
   end

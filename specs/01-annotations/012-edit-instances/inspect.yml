@@ -1,0 +1,9 @@
+- command: bake inspect 'method#get' api-action --why
+  expected:
+  - members:
+    - member: Order.Get
+      values:
+      - name: api-action
+        history:
+        - change: removed
+          rule: { line: 35 }

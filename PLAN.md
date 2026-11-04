@@ -14,176 +14,27 @@ Prototyping; no PRs yet.
 
 Every eval run adds its agent's spec gaps to the list below.
 
-**Pick up here:** the enrich and compose redesign, first in the work order,
-through the specs and everything else; then `inspect`'s one question; then the
+**Pick up here:** `inspect`'s one question, first in the work order; then the
 baked coverage gaps for annotations and relations, from G10 on, in
-[evals/baked-coverage/](evals/baked-coverage/README.md#gaps).
+[evals/baked-coverage/](evals/baked-coverage/README.md#gaps). The enrich and
+compose redesign is done (2026-11-04): spec, corpus, sheets and code.
 
 ## Work order
 
-- [ ] Enrich and compose redesign (settled 2026-11-04): write it into
-  [docs/language/](docs/language/README.md), [docs/bake.ebnf](docs/bake.ebnf),
-  the corpus, the coverage sheets, the sample and the code before anything
-  below.
-  - Migration, a checkpoint for review after each of the first two steps (both
-    written and reviewed 2026-11-04; the code done the same day, every case
-    green; the wrap-up is next):
-    - the spec: [docs/bake.ebnf](docs/bake.ebnf) first,
-      [docs/symbols.md](docs/symbols.md) (`..`), every
-      [docs/language/](docs/language/README.md) file the design touches
-      (`components.md` becomes `nodes.md`), [docs/cli.md](docs/cli.md) and
-      [docs/examples.md](docs/examples.md)
-    - the corpus and sheets: every fixture rewritten, `inspect.yml` and
-      `inspect.txt` only in their selectors (their shape and `inspect`'s
-      problems wait for the `inspect` task), new cases for what's new, red
-      against the old code, then pending in `IGNORED_FIXTURES`; the same rewrite
-      for `evals/baked-coverage/`, `sample/`, the README sample, `editors/nvim/`
-      and the grammar probe's setup
-    - the code, TDD, simplest group first: tokenizer (`..`, quoted values), the
-      kind as element, `.x(...)`, nested brackets and `:attr()` (G9), `::x(...)`
-      edits and `&::x`, field sets with `id` and `name` read-only, `#x` by the
-      name rule only, "not supported yet" for `..`, `relations`, `slots` and
-      `nodes`, then inspect's explanations of the new filters
-    - wrap-up: grep for leftovers (`:type`, `:annotation(` in sheets,
-      `components`, bare filter values); drop what the design solves: G9
-      (settled) from the coverage README, with the rules waiting only on nested
-      brackets uncommented, any other gap or question it answers, PLAN.md items
-      made moot, and dead code (the kebab mapping of filter values, the
-      element-less compound, the kind as a pseudo in enrich, `:id()`); then
-      [docs/architecture.md](docs/architecture.md) for the systemic changes (the
-      enrich and compose phases, the kind as element, pseudo-elements, the
-      model's `$annotations` and `$relations` maps and `Member`'s live
-      `Annotation` records, nested brackets), the real binary, and a grammar
-      probe run
-  - Bake is a transformation language working in two phases, each with two
-    structures: enrich, annotations and relations on the input model's fixed
-    tree, then compose, slots and nodes making the output tree. `define node` is
-    to the output what `define metamodel` is to the input. Nothing flows back:
-    node values are never filterable. The phases are no built-in run order:
-    [order.md](docs/language/order.md)'s one sort stays, and orders decide.
-  - Component becomes node: the `nodes` target, `define node`. Slot and
-    annotation keep their names.
-  - The element is the node type of the tree a phase walks: in enrich, the
-    member's kind (`type`, `method`), in compose, the node (`data-table`). `*`
-    is any, and leaving the element out means `*`, as in CSS, in every target,
-    so the element-less compound loses its two meanings. `:type` becomes `type`,
-    `:member` becomes `*`. In compose the kind stays a filter, `:method`,
-    positions included (`::actions(:method.updater)`).
-  - Nodes inherit their member's id, fields and annotations, as an HTML element
-    has its id, attributes and classes: `button:method[name^="Get"]`,
-    `button:method.api-action([method="GET"])`. A node's own props are never
-    filterable.
-  - Filter values: strings always quoted, matched as written
-    (`[name$="Description"]`); bare are only numbers, `true`/`false` and enum
-    keywords, so kebab names as filter values go. Brackets always test the
-    subject's fields, wherever they stand in the compound, and nest:
-    `[property-type[is-enum]]` reads a referenced member's field (G9, settled).
-    `:attr()` is their long form, `:attr(name ^= "Get")`, `:attr(rank)`.
-  - `or()` returns its first truthy argument, else its last, and `and()` its
-    first falsy one, else its last, as JavaScript's `||` and `&&`: `or()` is a
-    fallback too. Baked's `SkipNullable()`: the dump writes `underlyingType` on
-    nullables only, as .NET's `Nullable.GetUnderlyingType`, so a selector reads
-    `:is([x], [underlying-type[x]])` and an expression
-    `or(c(type).underlying-type, c(type))`.
-  - `#name` stays, matched by the name rule, so it's no longer `[id=name]`,
-    which is exact text; `:id()` goes, `#(expr)` stays.
-  - Annotations: `.x` has it, `.x(compound)` has an instance matching the
-    compound, several brackets inside meaning one instance passing all:
-    `method.api-action([method="GET"][name^="get"])`. `:annotation()` stays as
-    the long form. A bare condition inside the parentheses
-    (`.api-action(method="GET")`) was rejected: the parentheses always hold a
-    compound.
-  - An annotation is a part of its member, as a slot is of a node:
-    `method::api-action([method="GET"]) { name: "get"; }` edits the matching
-    instances. `.entity` filters, `::entity` selects to edit.
-  - A rule ending at a member: `add` and `remove` change its annotations
-    (`remove: entity;`, never `entity: none;`, which clears a field), `add: x {
-    ... }` configures the instance it added, and every other declaration sets a
-    field of the member; only `id` and `name` are read-only. Editing an existing
-    annotation goes through its part, written whole (`type::entity { rank: 1;
-    }`) or nested (`type#order { &::entity { rank: 1; } }`).
-  - Relations: roles are plain annotations, and a relation has no name of its
-    own. `define relation` groups relations by the kind they start from: `define
-    relation { type { locatable: query; label; } }`. A setting links two
-    annotations, its left end on the block's kind; a bare entry is one-way, from
-    a kind with no annotation to an annotated member, so `Order.Name` gets
-    `label` and is `.label`, but can't navigate back to its type (both ends
-    annotated, `labelled: label;`, can: the user's choice). `opposite` goes.
-    Each end is named by the annotation on the other: `..query` on `Order`
-    reaches `Orders`, `..locatable` on `Orders` reaches `Order`. `..x` has the
-    relation, `..x(compound)` filters the other end, and a hop goes inside:
-    `type..query(..default-method)`; `type..query..default-method` is both on
-    the type. `:relation()` stays as the long form, `.r()` in expressions.
-    Relations as model fields, read like `x-ref` fields, were rejected as
-    confusing.
-  - A `relations` rule is written from either end, its part named by the
-    annotation the added member gets: `relations { type.entity::query { add:
-    ...; } }` selects `Order`, its expression returns `Orders`. It places both
-    annotations if missing and links them; an annotation rule can still place
-    one alone. The target says what a part is: `::query` in `annotations` is the
-    annotation, in `relations` the link, as `slots` and `nodes` share paths.
-  - In `relations`, a single end is also set on the member, as a single slot
-    on its owner: `type.entity { query: c(types).get("Orders"); }` replaces,
-    `query: none;` unlinks, `child: a, b;` sets a multiple end's list; a
-    member's declarations there name only relation ends. `remove: <expression>`
-    drops every link to the members it gives, of any relation on a member, of
-    one on `::query`.
-  - In the model, annotations and links are maps keyed by name in camelCase,
-    under bake's own `$`-keys, so nothing collides with a model field:
-    `"$annotations": { "entity": true, "uiRoute": { "path": "orders" } }`
-    (`true` with no property set, a list for a multiple annotation) and
-    `"$relations": { "query": "Orders" }` (named by the other end's annotation,
-    holding its full id; a list on a multiple end). The kind marker is
-    `"$annotations": { "$ref": "bake:annotations" }`; `$relations` needs no
-    declaration; both are absent while a member has none. A one-way link sits on
-    the end it starts from. Lists of records with `$name`, and `of`, were
-    dropped; annotations have no order between them. Every key bake writes is
-    camelCase, an annotation's properties included: `route-parts` is
-    `"routeParts"`.
-  - What `::name` selects is a pseudo-element, CSS's word, where all three cases
-    are meant (the grammar, [docs/symbols.md](docs/symbols.md), `selectors.md`,
-    `declarations.md`, `cli.md`); elsewhere each case is named: annotation,
-    links, slot.
-  - A part's `remove;` drops only what its parentheses pick:
-    `method::api-action([method="GET"]) { remove; }` drops, on every method,
-    the api-action instances whose method is GET; `method#get { remove:
-    api-action; }` drops every api-action of the methods named get.
-  - A link is removed as a slot position is: the part's parentheses pick it,
-    `remove;` drops it (`relations { type#order::query(#orders) { remove; }
-    }`). Nodes inherit their member's relations too, with its id, fields and
-    annotations: `data-table:type..query(.paginated)`.
-  - A custom property may hold a list (`--command-names: "Execute",
-    "Process";`), and `#(expr)` given a list matches any of its items, as exact
-    text: `method#(var(--command-names))`. It makes baked's coding-style options
-    configurable: a package sets the default, an app's later `config` overrides
-    it. Suffix options (`[name$=…]`) still can't, as a field filter's value
-    isn't an expression.
-  - A package marks its custom properties `!default`, Sass's word and the one
-    declarations already use: `--command-names: "Execute", "Process" !default;`
-    sets only what no sheet has set yet, so an app's `config` overrides it
-    wherever it stands, above the imports or below them.
-  - `get` in the standard library: `c(types).get("Order")`, the member named so,
-    as exact text; none gives nothing, several are an error. An override by
-    name: `type#orders::locatable !max { add: c(types).get("Order"); }`.
-  - Multiplicity: `multiple` follows the end that holds many, `type { parent:
-    child multiple; }`, so `.r(child)` on a parent is a list and `.r(parent)` on
-    a child one member; `add` replaces on a single end and appends on a multiple
-    one.
-  - `:nth(n)` counts from 1, as CSS's `:nth-child()` and the `nth(n)` function
-    do; `[0]` in a property path is `:nth(1)`.
-  - An annotation links to one other only, and no comma lists
-    (`locatable: query, locator;` was rejected); a second link takes another
-    annotation. A repeated key in `define relation` is an error, not an
-    overwrite.
-- [ ] `inspect` answers one question, right after the redesign: implement
+- [ ] `inspect` answers one question: implement
   [docs/cli.md](docs/cli.md#inspect), which holds what was decided (2026-11-02,
-  shaped 2026-11-04): the target block as an argument, a part naming the
-  annotation, a bare `inspect` listing hits and `--misses` adding misses, the
-  headings, signs and markers, `X … X` for struck lines, instance indexes, and
-  one `history` with `has` in JSON and YAML. `--why` and `--why-not` go, from
-  the corpus's `inspect.yml` and `inspect.txt`, the CLI specs, the grammar
-  probe's setup and the items below that name them. Answers for relations,
-  slots and nodes come with those targets.
+  shaped 2026-11-04): the target block as an argument, a pseudo-element naming
+  the annotation, a bare `inspect` listing hits and `--misses` adding misses,
+  the headings, signs and markers, `X … X` for struck lines, instance indexes,
+  and one `history` with `has` in JSON and YAML. `--why` and `--why-not` go,
+  from the corpus's `inspect.yml` and `inspect.txt`, the CLI specs, the grammar
+  probe's setup and the items below that name them. Answers for relations, slots
+  and nodes come with those targets. Two things the code shows today: a multiple
+  annotation's instances share one history (the `api-action[0]` indexes fix
+  that), and setting a member's field isn't traced, so whether inspect explains
+  fields is still open. Then the grammar probe run the redesign changed (its
+  setup is already on the new syntax), held until the redesign and inspect
+  settle.
 - [ ] Baked coverage gaps, annotations and relations: settle in
   [docs/language/](docs/language/README.md) what the coverage check found for
   them, so every domain and REST rule of
@@ -191,7 +42,7 @@ baked coverage gaps for annotations and relations, from G10 on, in
   Built-in functions must be enough, but for REST-specific ones (a route,
   route-part edits), which are baked's plugin functions (decided 2026-11-03);
   plugin functions come after the heavy probe.
-  - the gaps (G2 to G16; G7, G8 and G12 settled in
+  - the gaps (G2 to G16; G7, G8, G9 and G12 settled in
     [docs/language/](docs/language/README.md)) and questions (Q5, Q6; Q3 and Q4
     settled) in its [README](evals/baked-coverage/README.md#gaps), ordered there
     by how many waiting rules each holds back
@@ -199,6 +50,9 @@ baked coverage gaps for annotations and relations, from G10 on, in
     text;`): a bare keyword from the list is then a value, checked against
     it, so a typo still fails
   - the open spec questions:
+    - Suffix options can't read a custom property, as name options do
+      (`#(var(--command-names))`): a field filter's value isn't an expression,
+      so `[name$="Scoped"]` stays a literal an app overrides by its own rule.
     - Naming in navigation: kebab-case like everything else, so a future `-`
       operator would need spaces around it, and lookup would match
       case-insensitively without dashes (`url` finds `URL`). To confirm.
@@ -214,10 +68,10 @@ baked coverage gaps for annotations and relations, from G10 on, in
   rules run without relations.
   - the expression language of [expressions.md](docs/language/expressions.md),
     whole but for what needs a later task: `.r()` (relations), the component
-    reads `c(path, …)` and `.member` and in-place `slot: component { … }`
-    (components), and expressions inside JSON objects (G6, still open). So:
-    `c(member)`, `c(type)`, `c(types)` and `c(item)`, calls and `.` chaining,
-    fields, `.full-id` and owners by kind, `a()`, navigation over sets with the
+    reads `c(path, …)` and `.member` and in-place `slot: node { … }` (nodes),
+    and expressions inside JSON objects (G6, still open). So: `c(member)`,
+    `c(type)`, `c(types)` and `c(item)`, calls and `.` chaining, fields,
+    `.full-id` and owners by kind, `a()`, navigation over sets with the
     one-value rule, texts joined side by side, comma lists, `none`, ``l`…` ``,
     `map` and `filter`, and `var()` with custom properties in `config`
   - `#(expr)`, selector syntax for the computed `#name`
@@ -240,9 +94,10 @@ baked coverage gaps for annotations and relations, from G10 on, in
   - then a grammar probe run, its setup brought up to the new syntax: the
     2026-11-04 parking skipped it, since nothing a task can reach had changed
 - [ ] Build relations, and test every annotation with real runs:
-  - `relations`: links between two annotations, per the redesign above. A
-    role may stand alone where baked's attribute does (`locatable` before a
-    query is found), and its opposite may not (`query`) (decided 2026-11-02)
+  - `relations`: links between two annotations, per
+    [relations.md](docs/language/relations.md). A role may stand alone where
+    baked's attribute does (`locatable` before a query is found), and its
+    opposite may not (`query`) (decided 2026-11-02)
   - `label`, `id-property` and `initializer` are annotations in baked, but the
     coverage sheets reach them as roles (`c(type).r(label)`), so the member
     playing the part needs no filtering: define them as one-way relations there
@@ -250,15 +105,14 @@ baked coverage gaps for annotations and relations, from G10 on, in
   - every rule of the check's domain and REST sheets live, its `export.yml`
     holding baked's result for the model slice, and bake's output carrying
     every value of the playground's KDL exports
-- [ ] Baked coverage gaps, slots and components: settle the UI questions (U1 to
-  U15) in the coverage check's
-  [README](evals/baked-coverage/README.md#ui-questions), as for annotations
-  above. baked is heading the same way (its PBIs "Simplify Component Schemas"
-  and "Provide PT", 2026-11-02): no schema and component distinction, inline
-  data as the literal itself, slots as real Vue slots with single components
-  among them, drilled automatically, required ones with or without a default,
-  and pass-through (PT) from a component to the parts under it (`TabbedPage` to
-  `Tab`). Take that as given:
+- [ ] Baked coverage gaps, slots and nodes: settle the UI questions (U1 to U15)
+  in the coverage check's [README](evals/baked-coverage/README.md#ui-questions),
+  as for annotations above. baked is heading the same way (its PBIs "Simplify
+  Component Schemas" and "Provide PT", 2026-11-02): no schema and component
+  distinction, inline data as the literal itself, slots as real Vue slots with
+  single components among them, drilled automatically, required ones with or
+  without a default, and pass-through (PT) from a component to the parts under
+  it (`TabbedPage` to `Tab`). Take that as given:
   - enum types for component props
   - the open spec questions:
     - `group-by` in slots is left out until a real case appears: the
@@ -284,21 +138,20 @@ baked coverage gaps for annotations and relations, from G10 on, in
     - The coverage check drills a column's, field's and input's content to
       its member's type with a `slots` rule, for baked's property-then-type
       component lookup; should that drill be automatic, as baked's will be?
-- [ ] Build `slots`, `components`, the `pages` and `locale` exports, JSON
-  values, `array` and `object` prop types, and test the UI sheet with real
-  runs, as for annotations: the exports write the playground's `*.page.json` and
+- [ ] Build `slots`, `nodes`, the `pages` and `locale` exports, JSON values,
+  `array` and `object` prop types, and test the UI sheet with real runs, as for
+  annotations: the exports write the playground's `*.page.json` and
   `locale.*.json` (baked's `ui/playground/.baked/`), in baked's new shape
 - [ ] The heavy probe
-- [ ] Generalize slots and components into one tree mechanism, after relations,
-  slots and components are built (decided 2026-10-30): typed nodes with props
-  and slots, rules placing them at paths, one JSON export per root. UI becomes
-  the first vocabulary (`page`, `layout`, the data and action families move into
-  UI definitions; no hard-coded roots or `.page.json`); an API vocabulary
+- [ ] Generalize slots and nodes into one tree mechanism, after relations, slots
+  and nodes are built (decided 2026-10-30): typed nodes with props and slots,
+  rules placing them at paths, one JSON export per root. UI becomes the first
+  vocabulary (`page`, `layout`, the data and action families move into UI
+  definitions; no hard-coded roots or `.page.json`); an API vocabulary
   (controllers, actions, parameters) and a database one would follow without new
   mechanisms. Keep building them neutral where it's cheap (roots and exports
-  declared, not built in). Open:
-  - naming: nodes are components in the UI, but controller, action and
-    parameter in the API, where those words are also annotations today
+  declared, not built in); the compose phase and the name node already set the
+  frame (2026-11-04). Open:
   - .NET-specific API details (binding, route constraints): plain props the
     generator interprets, or plugin logic
   - how the UI reads API facts: from an exported model (pipelined runs) or
@@ -320,12 +173,12 @@ baked coverage gaps for annotations and relations, from G10 on, in
     `entity` field) fails the export, naming both
 - [ ] Every rule is expected to hit (decided 2026-10-30), so a misspelled
   `#name` stops being silent, the probe gap 5 runs hit:
-  - a rule, the selector list with its `{ ... }`, must hit at least one
-    member, else a build error in both modes, at the rule: `':type#x' hits no
-    member`, with `hint: bake inspect rules/base.bake:8:3 --why-not`
-  - a selector of a list that hits nothing while the rule hits is a warning
-    (so an error in `--mode production`): `':type#order-lines' hits no member`;
-    it catches a typo the rule's other selectors hide
+  - a rule, the selector list with its `{ ... }`, must hit at least one member,
+    else a build error in both modes, at the rule: `'type#x' hits no member`,
+    with `hint: bake inspect rules/base.bake:8:3 --why-not`
+  - a selector of a list that hits nothing while the rule hits is a warning (so
+    an error in `--mode production`): `'type#order-lines' hits no member`; it
+    catches a typo the rule's other selectors hide
   - a hit with no effect (adding what's there, removing what's gone) still
     counts; whether it also warns or informs is undecided
   - `bake inspect <file:line:col> --why-not`, a rule as the target, explains
@@ -439,8 +292,8 @@ overuse); a diff between two rule sets; comment reasons in every message.
 
 Does an AI build UI better writing rules baked into `.page.json`, or writing
 `.vue` directly? Same agent, same requirements, the same fixed backend API, and
-real Vue pages at the end of both arms; run once `components` emits pages. This
-is the heavy probe, step 2 of the strategy.
+real Vue pages at the end of both arms; run once `nodes` emits pages. This is
+the heavy probe, step 2 of the strategy.
 
 - **Arms.** Rules: `docs/` in, sheets out, bake emits pages. Direct: the
   component library in, `.vue` out.

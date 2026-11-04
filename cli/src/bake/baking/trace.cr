@@ -34,7 +34,7 @@ module Bake::Baking
       at = step.rule.position
       return unless recording? && @changing.includes?(at) && @snapshots.add?({at, configure})
 
-      edited = Filters::AnnotationFilter.new(Domain::Naming.kebab(step.name), at) if configure && step.parent.nil?
+      edited = Filters::AnnotationFilter.new(step.subject, at) if configure && step.parent.nil?
       members.each do |member|
         @misses[{at, configure, member}] = step.rule.misses(member)
         @lacking[{at, member}] = edited.failure(member) if edited && !edited.matches?(member)

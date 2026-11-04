@@ -1,0 +1,3 @@
+expected:
+- { line: 8, column: 3, message: "write the kind as the element, 'type', not ':type'" }
+- { line: 9, column: 9, message: "write the kind as the element, 'type', not ':type'" }

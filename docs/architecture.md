@@ -7,6 +7,11 @@ this page is about the code.
 In one sentence: bake reads sheets and a JSON model, applies the sheets' rules
 to the model, and writes JSON.
 
+The language has two phases: enrich (`annotations`, `relations`) works on the
+model's members, and compose (`slots`, `nodes`) builds an output tree. The code
+builds the `annotations` target; the other targets parse, and say "not supported
+yet".
+
 ## The four stages
 
 Every run goes through the same four stages, in order:
@@ -78,6 +83,18 @@ flowchart LR
   Templates (``l`Save` ``) are read like strings, and custom properties
   (`--base-namespace`) like names, each a token kind of its own.
 - The symbols the tokenizer knows are listed in [symbols.md](symbols.md).
+- A compound is a list of filters, and maybe a pseudo-element at its end
+  (`Syntax::PseudoElement`, `::name(filters)`). The element is the member's
+  kind, so `SelectorParser` turns it into a `KindFilter` (`*` adds none); a kind
+  written as a pseudo-class (`:type`) keeps a flag, which the compiler refuses
+  in enrich targets. Brackets nest: a reference filter holds any filters,
+  brackets included, and `:attr()` is read by the same code, closed by `)`
+  instead of `]`.
+- A nested `&::name { ... }` becomes a rule of its own: the parent's selectors
+  ending at that pseudo-element (`Selector#ending_at`), inheriting the parent's
+  order (`Rule#outer`). `RuleParser#parse` returns the rule and those after it.
+- `ParserRegistry#composing` marks a compose target's rules, where a
+  pseudo-element is a slot, not built yet.
 - Every `define`, `config` and `export` block has the same body, read by
   `ConfigParser`: settings, nested entries and bare entries. `DefineParser`
   then decides what a define's settings mean (annotations, layers, a model).
@@ -125,24 +142,34 @@ Prepare gathers what the sheets name and compiles the rules.
   `export`, the last value winning, and reject unknown names.
 - **`Sources`** loads the model. It reads the last `define metamodel`, then
   every `define model` (files, globs or inline JSON), merged by id (`Merge`).
-- **`Metamodel`** reads the JSON Schema: which `$defs` are kinds, which fields
-  hold children, and what the defaults are.
+- **`Metamodel`** reads the JSON Schema: which `$defs` are kinds (those with a
+  `$annotations` property), which fields hold children, every field a kind
+  declares, and what the defaults are.
 - **`Model`** keeps the JSON as read and wraps each member's object in a
   `Member`. Nothing is copied, so editing a member edits the JSON that is later
   exported. It also resolves references: each `x-ref` field's full id becomes
   the member it names, which `[field ...]` filters follow (`Member#related`).
+- A member's annotations live in its `$annotations` map, keyed in camelCase, a
+  list for a multiple one. `Member` reads each instance into an `Annotation`
+  record holding the live properties object, `true` read as an empty one, so
+  edits change the model in place; the export writes an empty one back as
+  `true`, and drops an empty map.
 - **`Compiler`** compiles each `define annotation` into an `AnnotationType`
   (targets, `multiple`, typed properties), checks every rule against them and
-  the metamodel, and turns each declaration into a `Step` that adds, removes
-  or sets a property, placed by its order (see `Layers` below). Steps are
-  sorted into a `Program`. The sorted steps also give the order warnings: a
-  rule reading an annotation or property that's only placed after it runs.
+  the metamodel, and turns each declaration into a `Step` that adds, removes or
+  sets a property, or sets a member's field, placed by its order (see `Layers`
+  below). A rule ending at a pseudo-element edits that annotation: its steps
+  carry the pseudo-element, which picks the instances they change. Steps are
+  sorted into a `Program`. The sorted steps also give the order warnings: a rule
+  reading an annotation, a property or a field that's only placed or set after
+  it runs.
 
 ### Run
 
 `Program#run` applies the steps one by one, in order, so each sees what the
-earlier ones did. A set from an `add` block configures the very annotation
-that `add` placed. It returns a `Result`: the edited model, ready to export.
+earlier ones did. A set from an `add` block configures the very annotation that
+`add` placed; an edit's set or `remove;` works on the instances its
+pseudo-element picks. It returns a `Result`: the edited model, ready to export.
 
 For `inspect`, it also records every change in a `Trace`, with the rule and
 order behind it, and a property's value as JSON. Before the first step of a
@@ -161,10 +188,11 @@ parameters and returns an exit code, so specs call it directly;
 
 ## Pieces used across stages
 
-- **`Filter`s** match a member (`:type`, `.entity`, `#order`, `[name$=x]`,
-  `:annotation(ui-route[path])`, `[base.entity]` through a reference) and can
-  also say why a member doesn't match. `--why-not` reuses them, so its answers
-  come from the same code as matching.
+- **`Filter`s** match a member (`type`, `.entity`, `#order`,
+  `[name$="Description"]`, `.ui-route([path])`, `[base.entity]` and
+  `[property-type[is-enum]]` through a reference) and can also say why a member
+  doesn't match. `--why-not` reuses them, so its answers come from the same code
+  as matching.
 - **`Layers`** holds the tiers and levels, resolves an order inherited from
   config down to a declaration, and turns it into a number to sort by and a
   name for output (`M±B+0000`). A layer placed next to one that doesn't exist

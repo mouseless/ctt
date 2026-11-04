@@ -11,5 +11,5 @@ annotations {
   type#order method#cancel { add: dangeros; }
 
   /* a kind the metamodel doesn't have */
-  :function#approve { add: dangerous; }
+  function#approve { add: dangerous; }
 }

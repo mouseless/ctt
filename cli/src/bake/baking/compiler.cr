@@ -12,7 +12,8 @@ module Bake::Baking
 
     TARGET   = "target"
     MULTIPLE = "multiple"
-    OPPOSITE = "opposite"
+    # How messages name a member of no particular kind.
+    ANY_KIND = "member"
     TYPES    = ["string", "number", "boolean", "array", "object"]
     LITERALS = {
       Syntax::ValueKind::Text    => "string",
@@ -133,7 +134,6 @@ module Bake::Baking
         case setting.name
         when TARGET   then targets = target_kinds(setting)
         when MULTIPLE then multiple = setting.values.first?.try(&.text) != "false"
-        when OPPOSITE then nil
         else               checking { properties[setting.name] = property(setting) }
         end
       end
@@ -256,7 +256,7 @@ module Bake::Baking
       return if type.targets.empty?
 
       rule.selectors.each do |selector|
-        kinds = selector.compounds.last.filters.select { |filter| filter.is_a?(Filters::KindFilter) && filter.name != Filters::KindFilter::ANY }
+        kinds = selector.compounds.last.filters.select(&.is_a?(Filters::KindFilter))
         wrong = kinds.find { |filter| !type.targets.includes?(filter.name) } || next
         raise WrongTargetError.new(wrong.position, type.name, type.targets, wrong.name)
       end
@@ -324,7 +324,7 @@ module Bake::Baking
 
     # The kind a compound names, as messages say it: `type`, or `member`.
     private def kind_of(compound : Syntax::Compound) : String
-      compound.filters.find(&.is_a?(Filters::KindFilter)).try(&.name) || Filters::KindFilter::ANY
+      compound.filters.find(&.is_a?(Filters::KindFilter)).try(&.name) || ANY_KIND
     end
 
     # `:annotation(entity[rank])` filters on properties the sheets declare;
@@ -338,7 +338,7 @@ module Bake::Baking
       end
     end
 
-    # Kinds come from the metamodel; `:member` is any kind.
+    # Kinds come from the metamodel; `*` is any, and needs no filter.
     private def check_kinds(selector : Syntax::Selector) : Nil
       selector.compounds.each { |compound| check_kinds(compound.filters) }
     end
@@ -348,7 +348,8 @@ module Bake::Baking
         check_kinds(filter.filters) if filter.is_a?(Filters::ReferenceFilter)
         check_properties(filter) if filter.is_a?(Filters::AnnotationFilter)
         next unless filter.is_a?(Filters::KindFilter)
-        next if filter.name == Filters::KindFilter::ANY || @kinds.includes?(filter.name)
+        raise KindPseudoError.new(filter.position, filter.name) if filter.pseudo? && @kinds.includes?(filter.name)
+        next if @kinds.includes?(filter.name)
 
         raise UnknownKindError.new(filter.position, filter.name, @kinds)
       end

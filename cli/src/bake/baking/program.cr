@@ -14,6 +14,11 @@ module Bake::Baking
   record Step, rule : Syntax::Rule, declaration : Syntax::Declaration, action : Action, name : String, name_id : Int32,
     multiple : Bool, targets : Array(Int32), property : String?, value : JSON::Any?, parent : Int32?, key : Int64, order : String,
     tier : String?, sequence : Int32, part : Syntax::PseudoElement? = nil do
+    # The annotation as sheets and answers write it: `ui-route`.
+    def subject : String
+      Domain::Naming.kebab(name)
+    end
+
     # Whether the step works on this instance: an edit's `::name(filters)`
     # picks some, anything else takes all.
     def picks?(entry : Domain::Annotation) : Bool
@@ -88,18 +93,18 @@ module Bake::Baking
       return unless trace.recording?
 
       verb = Compiler::VERBS[step.declaration.property]
-      trace.log(member, TraceEntry.new(verb, step.declaration.value.text, step.rule, step.order, paths(step, member), nil, step.multiple))
+      trace.log(member, TraceEntry.new(verb, step.subject, step.rule, step.order, paths(step, member), nil, step.multiple))
     end
 
     # A property set on an annotation: the very one an `add` block's add
-    # placed, or every one the rule's element names.
+    # placed, or the instances of the one a rule's `::name` edits.
     private def set(step : Step, member : Domain::Member, entry : Domain::Annotation?, trace : Trace) : Nil
       property = step.property.not_nil!
       value = step.value.not_nil!
       return unless entry ? member.set(entry, property, value) : member.set(step.name, property, value) { |found| step.picks?(found) }
       return unless trace.recording?
 
-      subject = "#{Domain::Naming.kebab(step.name)}.#{property}"
+      subject = "#{step.subject}.#{property}"
       trace.log(member, TraceEntry.new(Trace::SET, subject, step.rule, step.order, paths(step, member), step.declaration.value.to_json_any.to_json, step.multiple))
     end
 

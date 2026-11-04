@@ -6,6 +6,7 @@ module Bake::Baking
   sheet_error BareNameError, text : String, message: "expected a value, found '#{text}'; quote text, as in \"#{text}\""
 
   sheet_error IdFieldError, message: "'name' is the member's id and can't be set"
+  sheet_error KindPseudoError, kind : String, message: "write the kind as the element, '#{kind}', not ':#{kind}'"
   sheet_error LayerAxisError, name : String, axis : String, message: "'#{name}' is already a #{axis}; a layer is a tier or a level, not both"
 
   # A non-nullable property still unset when the run ends, reported where

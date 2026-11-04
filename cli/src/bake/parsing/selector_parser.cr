@@ -88,7 +88,7 @@ module Bake::Parsing
 
       case marker.kind
       when .colon?
-        Filters::KindFilter.new(name.text, marker.position)
+        Filters::KindFilter.new(name.text, marker.position, pseudo: true)
       when .hash?
         Filters::NameFilter.new(name.text, marker.position)
       else
