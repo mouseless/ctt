@@ -3,6 +3,8 @@ module Bake::Baking
     Add
     Remove
     Set
+    # A member's own field, `name` here the field's.
+    Field
   end
 
   # One declaration of one rule, placed by its order: `name` is the
@@ -43,6 +45,8 @@ module Bake::Baking
         trace.snapshot(step, model.members)
         if parent = step.parent
           placed[parent]?.try(&.each { |member, entry| set(step, member, entry, trace) })
+        elsif step.action.field?
+          index.candidates(step.rule).each { |member| member.set_field(step.name, step.value.not_nil!) if step.rule.matches?(member) }
         elsif step.action.set?
           index.annotated_with(step.name_id).each { |member| set(step, member, nil, trace) if step.rule.matches?(member) }
         else

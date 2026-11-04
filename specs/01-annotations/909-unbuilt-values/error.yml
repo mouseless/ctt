@@ -6,6 +6,6 @@ expected:
 - { line: 15, column: 30, message: "'… …' is not supported yet" }
 - { line: 16, column: 34, message: "'…, …' is not supported yet" }
 - { line: 17, column: 34, message: "'.title()' is not supported yet" }
-- { line: 18, column: 25, message: "'{…}' is not supported yet" }
+- { line: 18, column: 26, message: "'{…}' is not supported yet" }
 - { line: 19, column: 26, message: "'localize`…`' is not supported yet" }
 - { line: 20, column: 26, message: "'var()' is not supported yet" }

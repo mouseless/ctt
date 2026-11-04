@@ -56,7 +56,7 @@ module Bake::Domain
         reference(property)
       end
 
-      Kind.new(name, children, references, defaults)
+      Kind.new(name, children, references, defaults, properties(schema).keys)
     end
 
     private def self.properties(schema : JSON::Any) : Hash(String, JSON::Any)

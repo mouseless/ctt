@@ -178,12 +178,32 @@ module Bake::Baking
     private def configure(rule : Syntax::Rule, type : Domain::AnnotationType, declaration : Syntax::Declaration, order : ResolvedOrder, steps : Array(Step)) : Nil
       declared = @layers.resolve(order, declaration.order)
       part = rule.pseudo_element
-      if declaration.property == REMOVE && declaration.value.kind.empty?
+      if VERBS.has_key?(declaration.property)
+        unless declaration.property == REMOVE && declaration.value.kind.empty?
+          raise VerbOnAnnotationError.new(declaration.position, declaration.property, type.name, declaration.value.text, kind_of(rule.selectors.first.compounds.last))
+        end
+
         steps << step(rule, declaration, Action::Remove, type, nil, nil, nil, declared, Layers::BUILD, steps.size, part)
       else
         value = value_for(type, declaration)
         steps << step(rule, declaration, Action::Set, type, declaration.property, value, nil, declared, Layers::CONFIGURE, steps.size, part)
       end
+    end
+
+    # `type#order { note: "shipped"; }`: a member's own field, in the
+    # configure phase.
+    private def field(rule : Syntax::Rule, declaration : Syntax::Declaration, order : ResolvedOrder, steps : Array(Step)) : Nil
+      value = declaration.value
+      raise BareNameError.new(value.position, value.text) if value.kind.name?
+      raise IdFieldError.new(declaration.position) if Domain::Naming.key(declaration.property) == Domain::Member::NAME
+      rule.selectors.each do |selector|
+        name = kind_of(selector.compounds.last)
+        kind = @metamodel.try(&.kind(name)) || next
+        raise UnknownFieldError.new(declaration.position, name, declaration.property) unless kind.field(declaration.property)
+      end
+
+      configured = @layers.resolve(order, declaration.order)
+      steps << step(rule, declaration, Action::Field, declaration.property, false, [] of String, nil, value.to_json_any, nil, configured, Layers::CONFIGURE, steps.size)
     end
 
     # The annotation a rule's `::name` edits.
@@ -194,7 +214,10 @@ module Bake::Baking
     end
 
     # `add` or `remove` builds; the block after `add` configures what it added.
+    # Any other declaration sets a field of the member.
     private def place(rule : Syntax::Rule, declaration : Syntax::Declaration, order : ResolvedOrder, steps : Array(Step)) : Nil
+      return field(rule, declaration, order, steps) unless VERBS.has_key?(declaration.property)
+
       type = annotation_for(declaration)
       declared = @layers.resolve(order, declaration.order)
       action = declaration.property == ADD ? Action::Add : Action::Remove
@@ -222,20 +245,24 @@ module Bake::Baking
       end
     end
 
+    # A step on an annotation of that type.
     private def step(rule : Syntax::Rule, declaration : Syntax::Declaration, action : Action, type : Domain::AnnotationType,
                      property : String?, value : JSON::Any?, parent : Int32?, order : ResolvedOrder, phase : String, sequence : Int32,
                      part : Syntax::PseudoElement? = nil) : Step
-      Step.new(rule, declaration, action, type.key, Domain::Names.id(type.key), type.multiple, type.targets.map { |kind| Domain::Names.id(kind) },
+      step(rule, declaration, action, type.key, type.multiple, type.targets, property, value, parent, order, phase, sequence, part)
+    end
+
+    # A step, placed by its order in its phase.
+    private def step(rule : Syntax::Rule, declaration : Syntax::Declaration, action : Action, name : String, multiple : Bool,
+                     targets : Array(String), property : String?, value : JSON::Any?, parent : Int32?, order : ResolvedOrder,
+                     phase : String, sequence : Int32, part : Syntax::PseudoElement? = nil) : Step
+      Step.new(rule, declaration, action, name, Domain::Names.id(name), multiple, targets.map { |kind| Domain::Names.id(kind) },
         property, value, parent,
         @layers.value(order, phase), @layers.name(order, phase), order.global ? nil : order.tier, sequence, part)
     end
 
     # The annotation an `add` or `remove` names.
     private def annotation_for(declaration : Syntax::Declaration) : Domain::AnnotationType
-      unless VERBS.has_key?(declaration.property)
-        raise PropertyOnMemberError.new(declaration.position, declaration.property)
-      end
-
       value = declaration.value
       raise Parsing::ExpectedError.new(value.position, "an annotation", value.to_s) if value.literal?
 
@@ -264,8 +291,23 @@ module Bake::Baking
       declaration.nil? || VERBS.has_key?(declaration.property) ? Layers::BUILD : Layers::CONFIGURE
     end
 
+    # A pseudo-element ends a selector, the same in every selector of a list.
     private def check(rule : Syntax::Rule) : Nil
-      rule.selectors.each { |selector| check_kinds(selector) }
+      names = rule.selectors.map(&.compounds.last.pseudo_element.try(&.name)).uniq
+      raise MixedEditsError.new(rule.position) if names.size > 1
+
+      rule.selectors.each do |selector|
+        check_kinds(selector)
+        last = selector.compounds.last
+        selector.compounds[0...-1].each do |compound|
+          compound.pseudo_element.try { |part| raise PseudoElementNotLastError.new(part.position, part.name, last.to_s, kind_of(last)) }
+        end
+      end
+    end
+
+    # The kind a compound names, as messages say it: `type`, or `member`.
+    private def kind_of(compound : Syntax::Compound) : String
+      compound.filters.find(&.is_a?(Filters::KindFilter)).try(&.name) || Filters::KindFilter::ANY
     end
 
     # `:annotation(entity[rank])` filters on properties the sheets declare;

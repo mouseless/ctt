@@ -116,6 +116,12 @@ module Bake::Domain
       true
     end
 
+    # Sets one of the member's fields, by a sheet's name; `none` removes it.
+    def set_field(name : String, value : JSON::Any) : Nil
+      field = kind.field(name) || Naming.camel(name)
+      value.raw.nil? ? json.delete(field) : (json[field] = value)
+    end
+
     # Back to the model's shape for export: an annotation with no property
     # set is `true`.
     def finish : Nil

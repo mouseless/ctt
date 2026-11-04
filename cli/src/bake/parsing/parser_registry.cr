@@ -9,13 +9,21 @@ module Bake::Parsing
     getter selectors : SelectorParser { SelectorParser.new(self) }
     getter declarations : DeclarationParser { DeclarationParser.new(self) }
     getter errors = [] of Error
+    # Inside a compose target, where `::name` is a slot; not built yet.
+    getter? composing = false
 
     def initialize(tokens : Array(Token))
       @cursor = TokenCursor.new(tokens)
     end
 
-    # Parses one statement or block; a syntax error in it is kept, and
-    # parsing goes on after it, always at least one token further.
+    # Parses a target's rules, knowing whether it composes.
+    def composing(flag : Bool, &) : Nil
+      @composing = flag
+      yield
+    ensure
+      @composing = false
+    end
+
     # Checks what's already read; an error in it is kept, and nothing is
     # skipped, since the statement after it is still whole.
     def keeping(&) : Nil
@@ -24,6 +32,8 @@ module Bake::Parsing
       @errors << error
     end
 
+    # Parses one statement or block; a syntax error in it is kept, and
+    # parsing goes on after it, always at least one token further.
     def recovering(&) : Nil
       start = @cursor.index
       yield

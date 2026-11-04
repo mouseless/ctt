@@ -2,14 +2,6 @@ require "./spec_helper"
 
 SPECS_ROOT       = Path[__DIR__].parent.parent / "specs"
 IGNORED_FIXTURES = Set{
-  "00-basics/907-unbuilt-selectors",
-  "00-basics/908-order-syntax-errors",
-  "01-annotations/909-unbuilt-values",
-  "01-annotations/910-misplaced-declarations",
-  "03-slots/901-slot-selector",
-  "03-slots/902-unbuilt-targets",
-  "08-model/010-set-fields",
-  "08-model/011-nested-reference",
   "baked-coverage",
 }
 

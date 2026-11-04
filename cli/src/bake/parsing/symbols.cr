@@ -12,6 +12,7 @@ module Bake::Parsing
       ";"  => TokenKind::Semicolon,
       ","  => TokenKind::Comma,
       "."  => TokenKind::Dot,
+      ".." => TokenKind::DotDot,
       "#"  => TokenKind::Hash,
       ">"  => TokenKind::Greater,
       ">=" => TokenKind::GreaterEqual,

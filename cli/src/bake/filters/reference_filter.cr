@@ -1,8 +1,9 @@
 require "./filter"
 
 module Bake::Filters
-  # `[base.entity]`, `[method#update]`: the member a field references, or the
-  # nearest owner of that kind, filtered like a member.
+  # `[base.entity]`, `[method#update]`, `[property-type[is-enum]]`: the member
+  # a field references, or the nearest owner of that kind, filtered like a
+  # member, brackets included.
   struct ReferenceFilter < Filter
     getter filters : Array(Filter)
 

@@ -5,6 +5,7 @@ module Bake::Baking
 
   sheet_error BareNameError, text : String, message: "expected a value, found '#{text}'; quote text, as in \"#{text}\""
 
+  sheet_error IdFieldError, message: "'name' is the member's id and can't be set"
   sheet_error LayerAxisError, name : String, axis : String, message: "'#{name}' is already a #{axis}; a layer is a tier or a level, not both"
 
   # A non-nullable property still unset when the run ends, reported where
@@ -14,17 +15,22 @@ module Bake::Baking
     hint: Diagnostics::AskInspect.new(member.full_id, "#{named}.#{property}", "why-not", id: true)
 
   sheet_error MissingTypeError, name : String, message: "'#{name}' needs a type, as in '#{name}: string'"
+  sheet_error MixedEditsError, message: "every selector of the list must edit the same annotation, or none"
   sheet_error NoRuleError, message: "no rule starts here"
   sheet_error NotNullableError, property : String, message: "'#{property}' can't be none"
-  sheet_error PropertyOnMemberError, property : String, message: "'#{property}' can't be set on a member; use add or remove to place an annotation"
+  sheet_error PseudoElementNotLastError, part : String, last : String, kind : String,
+    message: "'::#{part}' can only end a selector; move it after '#{last}' to edit the #{kind}'s #{part}"
   sheet_error RemoveBlockError, message: "'remove' takes no block"
 
   # An annotation unknown to the run; a hint only where a name is offered.
   sheet_error UnknownAnnotationError, name : String, candidates : Enumerable(String) = [] of String, message: "unknown annotation '#{name}'#{Diagnostics::Hint.for(name, candidates)}"
+  sheet_error UnknownFieldError, kind : String, field : String, message: "'#{kind}' has no field '#{field}'"
   sheet_error UnknownKindError, kind : String, kinds : Enumerable(String), message: "unknown kind '#{kind}'#{Diagnostics::Hint.for(kind, kinds)}"
   sheet_error UnknownLayerError, name : String, names : Enumerable(String), message: "unknown tier or level '#{name}'#{Diagnostics::Hint.for(name, names)}"
   sheet_error UnknownPropertyError, named : String, property : String, properties : Enumerable(String), message: "'#{named}' has no property '#{property}'#{Diagnostics::Hint.for(property, properties)}"
   sheet_error UnknownTypeError, type : String, message: "unknown type '#{type}'#{Diagnostics::Hint.for(type, Compiler::TYPES)}"
+  sheet_error VerbOnAnnotationError, verb : String, part : String, named : String, kind : String,
+    message: "'#{verb}' can't go on an annotation; drop '::#{part}' to #{verb} '#{named}' #{verb == Compiler::ADD ? "to" : "from"} the #{kind}"
   sheet_error WrongTargetError, named : String, targets : Array(String), kind : String, message: "'#{named}' goes on #{targets.join(" or ")}, not #{kind}"
   sheet_error WrongValueTypeError, property : String, type : String, given : String, message: "'#{property}' takes a #{type}, not a #{given}"
 end

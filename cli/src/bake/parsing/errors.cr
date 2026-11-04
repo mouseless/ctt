@@ -6,13 +6,12 @@ module Bake::Parsing
   sheet_error AfterSelectorError, found : String, message: "unexpected #{found} after the selector"
   sheet_error AnnotationEntryError, name : String, message: "expected an annotation, as in '#{name} { ... }'"
   sheet_error BracketedListError, message: "a list takes no brackets; separate its values with commas"
-  sheet_error DefaultPlacementError, message: "'!default' goes on declarations"
+  sheet_error DefaultPlacementError, message: "'!default' goes on declarations and custom properties"
 
   # "expected a name, found '}'": what the grammar wanted, and what it got.
   sheet_error ExpectedError, expected : String, found : String, message: "expected #{expected}, found #{found}"
   sheet_error MissingOrderError, message: "expected an order after '!'"
   sheet_error NameAfterMarkerError, marker : String, message: "expected a name right after '#{marker}'"
-  sheet_error NestedBracketsError, message: "brackets don't nest; filter one level at a time"
   sheet_error NestedRuleError, message: "a rule inside a rule is not supported yet"
   sheet_error PastBoundsError, word : String, message: "'#{word}' is past the slot's bounds"
   sheet_error PlacementValueError, name : String, message: "expected '#{name}: ...'"

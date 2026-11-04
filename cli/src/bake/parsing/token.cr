@@ -16,6 +16,7 @@ module Bake::Parsing
     Semicolon
     Comma
     Dot
+    DotDot
     Hash
     Greater
     GreaterEqual

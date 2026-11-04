@@ -36,7 +36,8 @@ module Bake::Parsing
         filters << parse_filter
       end
 
-      pseudo_element = parse_pseudo_element if cursor.current.kind.double_colon? && !cursor.current.spaced
+      alone = element.nil? && filters.empty?
+      pseudo_element = parse_pseudo_element if cursor.current.kind.double_colon? && (alone || !cursor.current.spaced)
       raise ExpectedError.new(start.position, "a selector", cursor.describe(start)) if element.nil? && filters.empty? && pseudo_element.nil?
 
       Syntax::Compound.new(filters, start.position, pseudo_element)
@@ -46,6 +47,7 @@ module Bake::Parsing
     def parse_pseudo_element : Syntax::PseudoElement
       marker = cursor.advance
       name = expect_attached_name(marker)
+      raise Diagnostics::NotSupportedError.new(marker.position, "::#{name.text}") if @parsers.composing?
 
       Syntax::PseudoElement.new(name.text, marker.position, instance_filters)
     end
@@ -81,6 +83,7 @@ module Bake::Parsing
       raise Diagnostics::NotSupportedError.new(marker.position, "#(…)") if marker.kind.hash? && attached?(TokenKind::LeftParen)
 
       name = expect_attached_name(marker)
+      raise Diagnostics::NotSupportedError.new(marker.position, "..#{name.text}") if marker.kind.dot_dot?
       return parse_pseudo(marker, name) if marker.kind.colon? && attached?(TokenKind::LeftParen)
 
       case marker.kind
@@ -142,12 +145,10 @@ module Bake::Parsing
       Filters::FieldFilter.new(field.text, open.position, operator.text, Syntax::Value.new(kind, value.text, value.position))
     end
 
-    # One level only: no brackets inside brackets.
+    # The referenced member's filters, brackets included: `[base[is-public]]`.
     private def parse_reference(open : Token, field : Token, close : TokenKind) : Filters::ReferenceFilter
       filters = [] of Filters::Filter
       while filter_start?
-        raise NestedBracketsError.new(cursor.current.position) if cursor.current.kind.left_bracket?
-
         filters << parse_filter
       end
 
@@ -182,7 +183,7 @@ module Bake::Parsing
     private def filter_start? : Bool
       kind = cursor.current.kind
 
-      kind.colon? || kind.hash? || kind.dot? || kind.left_bracket?
+      kind.colon? || kind.hash? || kind.dot? || kind.dot_dot? || kind.left_bracket?
     end
 
     private def cursor : TokenCursor

@@ -4,8 +4,10 @@ module Bake::Parsing
     IMPORT  = "import"
     CONFIG  = "config"
     EXPORT  = "export"
-    TARGETS = {"annotations", "relations", "slots", "components"}
+    TARGETS = {"annotations", "relations", "slots", "nodes"}
     BUILT   = {"annotations"}
+    # Compose targets, where a pseudo-element is a slot.
+    COMPOSE = {"slots", "nodes"}
 
     def initialize(@parsers : ParserRegistry)
     end
@@ -61,7 +63,9 @@ module Bake::Parsing
 
       open = cursor.expect(TokenKind::LeftBrace, "{")
       rules = [] of Syntax::Rule
-      cursor.until_closed(open) { @parsers.recovering { rules.concat(@parsers.rules.parse) } }
+      @parsers.composing(COMPOSE.includes?(kind.text)) do
+        cursor.until_closed(open) { @parsers.recovering { rules.concat(@parsers.rules.parse) } }
+      end
 
       Syntax::Target.new(kind.text, kind.position, order, rules)
     end
