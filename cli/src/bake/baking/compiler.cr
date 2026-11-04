@@ -163,7 +163,7 @@ module Bake::Baking
     # declaration doesn't hide another.
     private def compile_rule(rule : Syntax::Rule, base : ResolvedOrder, steps : Array(Step), rules : Array(TracedRule)) : Nil
       check(rule)
-      order = @layers.resolve(base, rule.order)
+      order = @layers.resolve(@layers.resolve(base, rule.outer), rule.order)
       edited = edited(rule)
       rules << TracedRule.new(rule, @layers.name(order, phase(rule.declarations.first?)), @layers.name(order, Layers::CONFIGURE),
         !reads(rule).empty? || !edited.nil?)
@@ -174,10 +174,16 @@ module Bake::Baking
 
     # `type#order::ui-route { path: "orders"; }`: every declaration sets a
     # property of the annotation the rule ends at.
+    # `remove;` there drops the instances its parentheses pick.
     private def configure(rule : Syntax::Rule, type : Domain::AnnotationType, declaration : Syntax::Declaration, order : ResolvedOrder, steps : Array(Step)) : Nil
-      value = value_for(type, declaration)
-      configured = @layers.resolve(order, declaration.order)
-      steps << step(rule, declaration, Action::Set, type, declaration.property, value, nil, configured, Layers::CONFIGURE, steps.size)
+      declared = @layers.resolve(order, declaration.order)
+      part = rule.pseudo_element
+      if declaration.property == REMOVE && declaration.value.kind.empty?
+        steps << step(rule, declaration, Action::Remove, type, nil, nil, nil, declared, Layers::BUILD, steps.size, part)
+      else
+        value = value_for(type, declaration)
+        steps << step(rule, declaration, Action::Set, type, declaration.property, value, nil, declared, Layers::CONFIGURE, steps.size, part)
+      end
     end
 
     # The annotation a rule's `::name` edits.
@@ -217,10 +223,11 @@ module Bake::Baking
     end
 
     private def step(rule : Syntax::Rule, declaration : Syntax::Declaration, action : Action, type : Domain::AnnotationType,
-                     property : String?, value : JSON::Any?, parent : Int32?, order : ResolvedOrder, phase : String, sequence : Int32) : Step
+                     property : String?, value : JSON::Any?, parent : Int32?, order : ResolvedOrder, phase : String, sequence : Int32,
+                     part : Syntax::PseudoElement? = nil) : Step
       Step.new(rule, declaration, action, type.key, Domain::Names.id(type.key), type.multiple, type.targets.map { |kind| Domain::Names.id(kind) },
         property, value, parent,
-        @layers.value(order, phase), @layers.name(order, phase), order.global ? nil : order.tier, sequence)
+        @layers.value(order, phase), @layers.name(order, phase), order.global ? nil : order.tier, sequence, part)
     end
 
     # The annotation an `add` or `remove` names.

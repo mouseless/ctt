@@ -22,6 +22,11 @@ module Bake::Parsing
         path << cursor.expect_name.text
       end
 
+      if property.text == Baking::Compiler::REMOVE && cursor.current.kind.semicolon?
+        cursor.end_statement
+        return Syntax::Declaration.new(property.text, Syntax::Value.new(Syntax::ValueKind::Empty, "", property.position), property.position, nil, [] of Syntax::Declaration)
+      end
+
       cursor.expect_assignment
       value = parse_value
       unbuilt_after_value

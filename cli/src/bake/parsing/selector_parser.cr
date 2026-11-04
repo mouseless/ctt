@@ -40,13 +40,32 @@ module Bake::Parsing
       Syntax::Compound.new(filters, start.position, pseudo_element)
     end
 
-    # `::name`; its parentheses come later.
-    private def parse_pseudo_element : Syntax::PseudoElement
+    # `::name`, or `::name(filters)` picking instances by their properties.
+    def parse_pseudo_element : Syntax::PseudoElement
       marker = cursor.advance
       name = expect_attached_name(marker)
-      raise Diagnostics::NotSupportedError.new(marker.position, "::#{name.text}()") if attached?(TokenKind::LeftParen)
+      filters = [] of Filters::FieldFilter
+      if attached?(TokenKind::LeftParen)
+        cursor.advance
+        filters = parse_properties
+        cursor.expect(TokenKind::RightParen, ")")
+      end
 
-      Syntax::PseudoElement.new(name.text, marker.position)
+      Syntax::PseudoElement.new(name.text, marker.position, filters)
+    end
+
+    # `[method="GET"][name]`: an annotation's own properties, as
+    # `:annotation()` and `::name()` take them.
+    private def parse_properties : Array(Filters::FieldFilter)
+      filters = [] of Filters::FieldFilter
+      while cursor.current.kind.left_bracket?
+        filter = parse_field(cursor.advance)
+        raise PropertyFilterError.new(filter.position) unless filter.is_a?(Filters::FieldFilter)
+
+        filters << filter
+      end
+
+      filters
     end
 
     private def parse_filter : Filters::Filter
@@ -73,14 +92,7 @@ module Bake::Parsing
 
       cursor.advance
       named = cursor.expect_name
-      filters = [] of Filters::FieldFilter
-      while cursor.current.kind.left_bracket?
-        filter = parse_field(cursor.advance)
-        raise PropertyFilterError.new(filter.position) unless filter.is_a?(Filters::FieldFilter)
-
-        filters << filter
-      end
-
+      filters = parse_properties
       cursor.expect(TokenKind::RightParen, ")")
 
       Filters::AnnotationFilter.new(named.text, marker.position, filters)

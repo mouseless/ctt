@@ -20,7 +20,6 @@ IGNORED_FIXTURES = Set{
   "01-annotations/009-literals",
   "01-annotations/010-empty-declaration",
   "01-annotations/011-annotation-instance",
-  "01-annotations/012-edit-instances",
   "01-annotations/013-attr-filter",
   "01-annotations/014-name-and-id",
   "01-annotations/901-unknown-property",

@@ -11,7 +11,13 @@ module Bake::Baking
   # add a block's set belongs to, `key` what steps sort by.
   record Step, rule : Syntax::Rule, declaration : Syntax::Declaration, action : Action, name : String, name_id : Int32,
     multiple : Bool, targets : Array(Int32), property : String?, value : JSON::Any?, parent : Int32?, key : Int64, order : String,
-    tier : String?, sequence : Int32
+    tier : String?, sequence : Int32, part : Syntax::PseudoElement? = nil do
+    # Whether the step works on this instance: an edit's `::name(filters)`
+    # picks some, anything else takes all.
+    def picks?(entry : Domain::Annotation) : Bool
+      part.try(&.picks?(entry.properties)) != false
+    end
+  end
 
   # The sheets, checked and sorted: run on a model, it needs nothing else.
   class Program
@@ -71,8 +77,8 @@ module Bake::Baking
         (placed[step.sequence] ||= [] of {Domain::Member, Domain::Annotation}) << {member, entry}
         origins[entry.properties.object_id] = step.rule.position
       else
-        member.remove(step.name)
-        index.unannotated(member, step.name_id)
+        member.remove(step.name) { |entry| step.picks?(entry) }
+        index.unannotated(member, step.name_id) unless member.annotated?(step.name_id)
       end
 
       return unless trace.recording?
@@ -86,7 +92,7 @@ module Bake::Baking
     private def set(step : Step, member : Domain::Member, entry : Domain::Annotation?, trace : Trace) : Nil
       property = step.property.not_nil!
       value = step.value.not_nil!
-      return unless entry ? member.set(entry, property, value) : member.set(step.name, property, value)
+      return unless entry ? member.set(entry, property, value) : member.set(step.name, property, value) { |found| step.picks?(found) }
       return unless trace.recording?
 
       subject = "#{Domain::Naming.kebab(step.name)}.#{property}"

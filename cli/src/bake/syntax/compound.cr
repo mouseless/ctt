@@ -1,7 +1,12 @@
 module Bake::Syntax
   # `::name` at a compound's end; the target says what it is: in
   # `annotations`, the annotation a rule edits.
-  record PseudoElement, name : String, position : Position
+  record PseudoElement, name : String, position : Position, filters : Array(Filters::FieldFilter) = [] of Filters::FieldFilter do
+    # Whether one instance passes the filters inside the parentheses.
+    def picks?(properties : Hash(String, JSON::Any)) : Bool
+      filters.all?(&.matches?(properties))
+    end
+  end
 
   record Compound, filters : Array(Filters::Filter), position : Position, pseudo_element : PseudoElement? = nil do
     def matches?(member : Domain::Member) : Bool

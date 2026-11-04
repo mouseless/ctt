@@ -61,7 +61,7 @@ module Bake::Parsing
 
       open = cursor.expect(TokenKind::LeftBrace, "{")
       rules = [] of Syntax::Rule
-      cursor.until_closed(open) { @parsers.recovering { rules << @parsers.rules.parse } }
+      cursor.until_closed(open) { @parsers.recovering { rules.concat(@parsers.rules.parse) } }
 
       Syntax::Target.new(kind.text, kind.position, order, rules)
     end

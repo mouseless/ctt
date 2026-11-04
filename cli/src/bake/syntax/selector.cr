@@ -1,5 +1,13 @@
 module Bake::Syntax
   record Selector, compounds : Array(Compound), text : String do
+    # The same selector, ending at a pseudo-element: what `&::name` nests.
+    def ending_at(part : PseudoElement) : Selector
+      compounds = self.compounds.dup
+      compounds[-1] = compounds[-1].copy_with(pseudo_element: part)
+
+      copy_with(compounds: compounds, text: "#{text}::#{part.name}")
+    end
+
     # Right to left: the member itself first, its owners only on a hit.
     def matches?(member : Domain::Member) : Bool
       compounds.last.matches?(member) && unmatched_owner(compounds.size - 2, member.owner).nil?

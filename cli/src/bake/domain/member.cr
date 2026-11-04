@@ -78,17 +78,31 @@ module Bake::Domain
     end
 
     def remove(name : String) : Nil
+      remove(name) { true }
+    end
+
+    # Drops the instances of the annotation the block picks.
+    def remove(name : String, & : Annotation -> Bool) : Nil
       id = Names.id(name)
-      annotations.reject! { |entry| entry.id == id }
+      dropped = annotations(id).select { |entry| yield entry }
+      annotations.reject! { |entry| dropped.includes?(entry) }
       map = json[ANNOTATIONS]?.try(&.as_h) || return
-      map.reject! { |key, _| Names.id(key) == id }
+      map.each_key.select { |key| Names.id(key) == id }.to_a.each do |key|
+        left = list(map[key]).reject { |item| dropped.any?(&.properties.same?(item.as_h)) }
+        left.empty? ? map.delete(key) : (map[key] = map[key].as_a? ? JSON::Any.new(left) : left.first)
+      end
       json.delete(ANNOTATIONS) if map.empty?
     end
 
     # Sets a property on every annotation with that name; false when the
     # member has none.
     def set(name : String, property : String, value : JSON::Any) : Bool
-      found = annotations(Names.id(name))
+      set(name, property, value) { true }
+    end
+
+    # Sets a property on the instances the block picks; false when none.
+    def set(name : String, property : String, value : JSON::Any, & : Annotation -> Bool) : Bool
+      found = annotations(Names.id(name)).select { |entry| yield entry }
       found.each { |entry| entry.properties[Naming.camel(property)] = value }
 
       !found.empty?
