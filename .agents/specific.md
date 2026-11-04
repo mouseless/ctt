@@ -59,10 +59,11 @@ highlighting. Split another doc only with the user's go.
 
 ## Stack
 
-Crystal 1.22, no dependencies. `cli/` is a self-contained shard: `src/bake.cr`
-the library, `src/bake/` its types (one folder and namespace per concern, with
-`CLI`, `Project`, `Position` and `Error` at the root), `src/cli.cr` the binary,
-`spec/` the tests, `bench/` the benchmark. `specs/` at the root is the
+Crystal 1.22, no dependencies. `cli/` is a shard: `src/bake.cr` the library,
+`src/bake/` its types (one folder and namespace per concern, with `CLI`, `Help`,
+`Project`, `Position` and `Error` at the root), `src/cli.cr` the binary, `spec/`
+the tests, `bench/` the benchmark. It compiles `docs/` into the binary for `bake
+help` (`Help`), so it builds only inside the repo. `specs/` at the root is the
 language's contract. The root `Makefile` runs everything.
 
 ### The `/specs` corpus
@@ -164,7 +165,7 @@ them.
   happened, and its next step is data (`Diagnostics::NextStep`) that
   `Output::NextStepText` words for the command line.
 - `cli/spec/cli/` covers the command line only, a file per command (`run`,
-  `inspect`, `check`) and one per shared concern (`arguments`, `format`,
+  `inspect`, `check`, `help`) and one per shared concern (`arguments`, `format`,
   `agent`, `search_paths`, `functions`, `diagnostics`): arguments, commands,
   options, exit codes, streams, files written, environment variables, and the
   envelope it wraps output in (the JSON document, styling). What an answer or an
@@ -173,12 +174,13 @@ them.
   `IGNORED_FIXTURES` in `cli/spec/fixtures_spec.cr` marks cases pending; remove
   a name once it's green. Work group by group, simplest first; confirm
   `make test` turns exactly that group green.
-- `make run` rebuilds `cli/bin/bake` if needed and runs it once in `sample/`: on
-  a terminal, a menu (`bake`, `check`, then `inspect` and `error`, each with a
-  submenu; `MENU` in the `Makefile`), styled or plain; otherwise `make run
-  SHOW=inspect COLOR=never ARGS=…` (any name in `SHOWS`), or a plain bake. Each
-  run first prints its `$ bake …` command. Grow the sample with every feature;
-  keep a submenu under 7 shows, each covering several features.
+- `make run` rebuilds `cli/bin/bake` if its sources or `docs/` changed and runs
+  it once in `sample/`: on a terminal, a menu (`bake`, `check`, then `inspect`,
+  `help` and `error`, each with a submenu; `MENU` in the `Makefile`), styled or
+  plain; otherwise `make run SHOW=inspect COLOR=never ARGS=…` (any name in
+  `SHOWS`), or a plain bake. Each run first prints its `$ bake …` command. Grow
+  the sample with every feature; keep a submenu under 7 shows, each covering
+  several features.
 - One-off Crystal scripts (generating fixtures, say) go in `cli/` as
   `require "./src/bake"`, run with `crystal run`, then get deleted; from the
   scratch folder the compiler can't require the repo's files.

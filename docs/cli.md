@@ -6,11 +6,13 @@ bake app                               # bake app/main.bake
 bake ./theme.bake                      # bake another entry sheet
 bake --dry                             # everything but writing files
 bake check                             # check the sheets only: fast, for every change
-bake inspect annotations Order --id    # what Order got, and why (inspect.md)
+bake inspect annotations Order --id    # what Order got, and why
 bake --mode production                 # fail on warnings, for CI
+bake help selectors                    # a doc, from the binary
 ```
 
 ```text
+bake help [<topic>]
 bake [<entry>] [run] [--dry] [options]
 bake [<entry>] inspect <target> <selector> [<property>] [--id] [--misses] [--limit <n>] [options]
 bake [<entry>] check [--skip-functions] [options]
@@ -23,6 +25,7 @@ bake [<entry>] check [--skip-functions] [options]
 - `check` parses and checks the sheets and metamodel without loading the model
   or running rules.
 - `inspect` explains a run ([inspect.md](inspect.md)).
+- `help` prints a doc, carried in the binary; alone, it lists them.
 - A command word is always the command: `./run` for a folder named `run`.
 - Imports and `src:` paths not starting with `./`, `../` or `/` are looked up
   in each `--lib`, then `BAKE_LIB` (split like `PATH`).

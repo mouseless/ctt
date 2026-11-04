@@ -220,6 +220,14 @@ only starts it.
   same data. `Diagnostic` formats errors and warnings, as text or JSON.
   `Document` gathers everything `--format json` or `yaml` prints, and `Yaml`
   writes that data as YAML, with no library.
+- **`Help`** carries the docs for `bake help`: the Crystal macro `read_file`
+  reads them from `docs/` when bake compiles, so the docs stay the only copy and
+  the binary needs no files. Each topic has its human doc and, where
+  `docs/agents/` has one, an agent's version, picked by the same detection as
+  `--agent`. Links are rewritten as the text prints: one to a carried doc
+  becomes the `bake help` command showing it, any other keeps its text. With no
+  topic, people get the topic list, and agents the agents table of
+  `docs/README.md`, cut to the rows naming a carried doc.
 
 ## Where things live
 
@@ -236,7 +244,7 @@ Each folder of `cli/src/bake/` is one namespace:
 | `diagnostics/` | errors, warnings and "did you mean" hints              |
 | `output/`      | styling, answers and next steps as text, JSON or YAML  |
 
-`CLI`, `Project`, `Position` and `Error` sit at the root.
+`CLI`, `Help`, `Project`, `Position` and `Error` sit at the root.
 
 ## Speed
 

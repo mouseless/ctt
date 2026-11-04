@@ -32,12 +32,13 @@ corpus, sheets and code.
       `cli.md` and `inspect.md`, about 1,050, 270 and 450 words, listed in a
       collapsed agents table in `docs/README.md`. The human `docs/cli.md` (575
       words) and `docs/inspect.md` (790) are text only, trimmed to samples and
-      diagrams. The probe names no doc but `docs/README.md`: whether its agent
-      finds `docs/agents/` alone shows in what it reads
-    - note which topic files each probe task reads, and trim or split the ones
-      every task reads whole but uses a part of
-    - record each document's size in tokens with every probe run, so growth
-      shows beside cost
+      diagrams. The binary carries them all (`bake help`), and the probe's agent
+      may learn only from it: whether `bake help` alone leads it to the agent
+      docs shows in what it prints
+    - note which `bake help` topics each probe task prints, and trim or split
+      the ones every task prints whole but uses a part of
+    - record each topic's size in tokens with every probe run, so growth shows
+      beside cost
   - probe gaps left from the `evals/grammar-probe` runs:
     - a query page can't be expressed without `plural()`, and which members get
       a page is unsaid (2 runs; settles with the built-in functions of the
@@ -203,8 +204,9 @@ corpus, sheets and code.
   [docs/plugins.md](docs/plugins.md): host mode with the Crystal test plugin,
   guest mode, `--timeout`, the per-run cache
 - [ ] The agent guide, `docs/agents/language.md` (2026-11-04, about 1,050
-  words): measure it with the next probe run, whose agent finds it alone from
-  `docs/README.md`; ship `docs/agents/` with the packages
+  words): measure it with the next probe run, whose agent learns bake from
+  `bake help` alone. The binary carries every doc an agent reads (`bake help`,
+  2026-11-04), so the packages need nothing more
 - [ ] `inspect --misses` doesn't know targets: a member outside an annotation's
   targets that matches the selector reads as "every rule hits"; say the kind is
   no target instead

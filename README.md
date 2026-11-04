@@ -53,7 +53,8 @@ method Order.Delete
     M±B+0000 +++ type.entity method#delete -> "deleting an entity can't be undone" -> rules/domain.bake:11:3
 ```
 
-`bake --help` lists every option.
+`bake --help` lists every option, and `bake help` the docs, carried in the
+binary.
 
 ## Documentation
 

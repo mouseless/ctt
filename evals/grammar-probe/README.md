@@ -1,22 +1,22 @@
 # Grammar probe
 
-How well, and at what cost, an agent learns bake from `docs/` alone, starting at
-`docs/README.md` and following its links, and uses `bake` itself to check and
-debug its work. The first half of the AI benchmark: if learning bake is costly
-or error-prone, rules lose before pages matter.
+How well, and at what cost, an agent learns bake from the binary alone, through
+`bake help`, and uses `bake` itself to check and debug its work. The first half
+of the AI benchmark: if learning bake is costly or error-prone, rules lose
+before pages matter.
 
 ## Running it
 
-Give a fresh agent the prompt below; it reads only the documents above and may
-run `cli/bin/bake` (build it first with `make build`). Its rules, given with
-every task: read only `docs/README.md` and the docs it links, and theirs; run
-`cli/bin/bake`; work only in its run folder; read nothing else (no other runs,
-`reference/`, this README, `cli/src` or `specs/`, which `main.bake` points at);
-reply in under 300 words; and the model as `model.json` holds it, pasted in.
-Before the run, create `runs/<date>/main.bake` like `reference/main.bake` (the
-corpus metamodel at `../../../../specs/model.schema.json`, the model at
-`../../model.json`, `export` of the model, `import "./rules/*"`), and copy
-`debug/` to `runs/<date>/debug/`, its paths one folder deeper.
+Give a fresh agent the prompt below; it may run `cli/bin/bake` (build it first
+with `make build`) and nothing else teaches it bake. Its rules, given with every
+task: learn bake only from `cli/bin/bake help`; run `cli/bin/bake`; work only in
+its run folder; read no file outside it (not `docs/`, other runs, `reference/`,
+this README, `cli/src` or `specs/`, which `main.bake` points at); reply in under
+300 words; and the model as `model.json` holds it, pasted in. Before the run,
+create `runs/<date>/main.bake` like `reference/main.bake` (the corpus metamodel
+at `../../../../specs/model.schema.json`, the model at `../../model.json`,
+`export` of the model, `import "./rules/*"`), and copy `debug/` to
+`runs/<date>/debug/`, its paths one folder deeper.
 
 - **E**, machine-checked: compare each member's annotations, properties
   included, in the run's `.baked/model.baked.json` with the baked
@@ -31,14 +31,14 @@ corpus metamodel at `../../../../specs/model.schema.json`, the model at
   Run each task (E, B2, C, D) as its own turn of one agent. Before the first,
   measure the base: the same kind of agent, given the same rules, asked only to
   reply "ok". E's cost is its tokens minus the base; B2, C and D, as later
-  turns, count only themselves. B2 is answered from the documents only, without
-  `bake`.
-- Record which docs the agent read, and their size. Its prompt names none: the
-  agents table in `docs/README.md` says what to read first, when needed and
-  never. A "never" doc read shows the table failed, a gap in the docs, without
+  turns, count only themselves. B2 is answered from `bake help` only, without
+  baking anything.
+- Record which `bake help` topics the agent printed, and their size. Its prompt
+  names none: `bake help` alone says what to read first, when needed and never.
+  A "never" topic printed shows the table failed, a gap in the docs, without
   voiding the run.
-- Search the agent's transcript for reads outside those documents and its run
-  folder (`reference/`, `reference-e/`, this README, other runs, `cli/src`,
+- Search the agent's transcript for any file read outside its run folder
+  (`docs/`, `reference/`, `reference-e/`, this README, other runs, `cli/src`,
   `specs/`); any hit voids the run.
 - Add every reported gap to [PLAN.md](../../PLAN.md) with the date, known ones
   too: a gap many agents hit matters more.

@@ -13,7 +13,8 @@ module Bake
     COMMAND_RUN     = "run"
     COMMAND_CHECK   = "check"
     COMMAND_INSPECT = "inspect"
-    COMMANDS        = {COMMAND_RUN, COMMAND_CHECK, COMMAND_INSPECT}
+    COMMAND_HELP    = "help"
+    COMMANDS        = {COMMAND_RUN, COMMAND_CHECK, COMMAND_INSPECT, COMMAND_HELP}
 
     FORMAT_TEXT = "text"
     FORMAT_JSON = "json"
@@ -62,6 +63,7 @@ module Bake
       @entry = nil.as(String?)
       @command = COMMAND_RUN
       @question = nil.as(Output::Question?)
+      @topic = nil.as(String?)
       @misses = false
       @id = false
       @limit = Output::Explainer::LIMIT
@@ -86,6 +88,8 @@ module Bake
       @mode = MODE_ALIASES[@mode]? || @mode
       check_choice("--mode", "mode", @mode, [MODE_DEV, MODE_PROD])
       apply_agent
+      return help_command if @command == COMMAND_HELP
+
       check_choice("--color", "setting", color, [COLOR_AUTO, COLOR_ALWAYS, COLOR_NEVER])
       @format = FORMAT_YAML if @format == FORMAT_YML
       check_choice("--format", "format", format, [FORMAT_TEXT, FORMAT_JSON, FORMAT_YAML])
@@ -124,6 +128,7 @@ module Bake
         options.banner = "Usage: bake [<entry>] [run] [options]\n" +
                          "       bake [<entry>] inspect <target> <selector> [<property>] [options]\n" +
                          "       bake [<entry>] check [options]\n" +
+                         "       bake help [<topic>]\n" +
                          "The entry is a sheet, or a folder with #{Project::ENTRY}; the current folder\n" +
                          "by default.\n\n" +
                          "Every command:"
@@ -209,7 +214,18 @@ module Bake
       @entry = rest.shift unless rest.empty? || COMMANDS.includes?(rest.first)
       @command = rest.shift if COMMANDS.includes?(rest.first?)
       reject_foreign
-      @command == COMMAND_INSPECT ? inspect_arguments(rest) : reject_extra(rest)
+      case @command
+      when COMMAND_INSPECT then inspect_arguments(rest)
+      when COMMAND_HELP    then help_arguments(rest)
+      else                      reject_extra(rest)
+      end
+    end
+
+    # `[<topic>]`: one of the docs bake carries.
+    private def help_arguments(rest : Array(String)) : Nil
+      raise HelpArgumentsError.new(rest.size) if rest.size > 1
+
+      @topic = rest.first?.tap { |topic| raise UnknownTopicError.new(topic) if topic && !Help.find(topic) }
     end
 
     # An option another command owns is unknown to this one.
@@ -441,6 +457,13 @@ module Bake
 
     private def help : Int32
       @output.puts @parser
+
+      EXIT_SUCCESS
+    end
+
+    # A doc, the agent's version under an agent.
+    private def help_command : Int32
+      @output.print Help.new(@agent || agent?).render(@topic)
 
       EXIT_SUCCESS
     end

@@ -15,16 +15,16 @@
 <details>
 <summary><b>For agents</b>: what to read, and what not to</summary>
 
-| Read           | File                                                                                     | For                                                 |
-| -------------- | ---------------------------------------------------------------------------------------- | --------------------------------------------------- |
-| first          | [agents/language.md](agents/language.md)                                                 | writing any sheet: what bake runs, syntax too       |
-| first          | [agents/cli.md](agents/cli.md)                                                           | running bake, and the YAML it prints                |
-| when needed    | [agents/inspect.md](agents/inspect.md)                                                   | a rule that doesn't do what you expect              |
-| when needed    | one topic of [language/](language/README.md)                                             | a detail `agents/language.md` leaves out            |
-| never          | [cli.md](cli.md), [inspect.md](inspect.md)                                               | people: the same, as text                           |
-| never, for now | [examples.md](examples.md)                                                               | sheets using targets bake doesn't build yet         |
-| never          | [bake.ebnf](bake.ebnf), [symbols.md](symbols.md)                                         | the full grammar; `agents/language.md` has it short |
-| never          | [architecture.md](architecture.md), [plugins.md](plugins.md), [packages.md](packages.md) | building bake itself, not using it                  |
+| Read           | File                                                                                     | For                                                                     |
+| -------------- | ---------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| first          | [agents/language.md](agents/language.md)                                                 | writing any sheet: what bake runs, syntax too                           |
+| first          | [agents/cli.md](agents/cli.md)                                                           | running bake, and the YAML it prints                                    |
+| when needed    | [agents/inspect.md](agents/inspect.md)                                                   | a rule that doesn't do what you expect                                  |
+| when needed    | one topic of [language/](language/README.md)                                             | a detail [agents/language.md](agents/language.md) leaves out            |
+| never          | [cli.md](cli.md), [inspect.md](inspect.md)                                               | people: the same, as text                                               |
+| never, for now | [examples.md](examples.md)                                                               | sheets using targets bake doesn't build yet                             |
+| never          | [bake.ebnf](bake.ebnf), [symbols.md](symbols.md)                                         | the full grammar; [agents/language.md](agents/language.md) has it short |
+| never          | [architecture.md](architecture.md), [plugins.md](plugins.md), [packages.md](packages.md) | building bake itself, not using it                                      |
 
 The language's topics describe unbuilt parts too; bake says "not supported yet"
 for those, so don't plan sheets around them.

@@ -9,17 +9,19 @@ SETUP_SCRIPT_SHA256 := 672571d8412c65d8dbeb429346c25e5a4a751398814c33411cfb9f345
 SETUP_SCRIPT := .tmp/scripts/setup-claudedev-sandbox.sh
 IMPL := cli
 BAKE := $(IMPL)/bin/bake
-SOURCES := $(shell find $(IMPL)/src -name .claude -prune -o -name '*.cr' -print) $(IMPL)/shard.yml
+# The docs count too: bake help carries them in the binary.
+SOURCES := $(shell find $(IMPL)/src -name .claude -prune -o -name '*.cr' -print) $(IMPL)/shard.yml $(shell find docs -name '*.md')
 SAMPLE := sample
 ARGS ?=
 # make run: a menu on a terminal; make run SHOW=<one of SHOWS> COLOR=auto|always|never
 # runs one directly, and so does make run alone without a terminal (SHOW=bake).
 SHOW ?=
 COLOR ?= auto
-SHOWS := bake check inspect misses property every-name rule id-hint error warning
+SHOWS := bake check inspect misses property every-name rule id-hint help help-topic error warning
 # make run's menu: bake, or a group picked from its own submenu.
-MENU := bake check inspect error
+MENU := bake check inspect help error
 MENU_inspect := inspect misses property every-name rule id-hint
+MENU_help := help help-topic
 MENU_error := error warning
 SHOW_bake :=
 SHOW_check := check
@@ -32,6 +34,9 @@ SHOW_property := inspect annotations 'type::ui-route' title --misses
 SHOW_every-name := inspect annotations 'Order.Approve' --id --misses --limit 10
 SHOW_rule := inspect rules/routes.bake:18:3
 SHOW_id-hint := inspect annotations 'Order.Cancel'
+# help, as people get it: the topics, and one with its links as commands.
+SHOW_help := help
+SHOW_help-topic := help sheets
 SHOW_error := showcase/error/main.bake
 SHOW_warning := showcase/warning/main.bake
 close := )
@@ -50,7 +55,7 @@ ifeq ($(SHOW)$(ARGS),)
 		PS3=$$'\nrun (number): '; \
 		select show in $(MENU); do [[ -n $$show ]] && break; done; \
 		[[ -z $$show ]] && exit 0; \
-		case $$show in $(foreach group,inspect error,$(group)$(close) printf '\n'; select show in $(MENU_$(group)); do [[ -n $$show ]] && break; done;;) esac; \
+		case $$show in $(foreach group,inspect help error,$(group)$(close) printf '\n'; select show in $(MENU_$(group)); do [[ -n $$show ]] && break; done;;) esac; \
 		[[ -z $$show ]] && exit 0; \
 		read -rp 'styled? [Y/n] ' styled; \
 		color=always; [[ $$styled == [nN]* ]] && color=never; \

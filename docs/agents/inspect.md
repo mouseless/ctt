@@ -5,8 +5,8 @@ member, and with `--misses`, what didn't and why. Under an agent it prints YAML
 by itself ([cli.md](cli.md)).
 
 - `<target>`: `annotations` (the only one built).
-- `<selector>`: a sheet selector (`'method#cancel'`), `'*'` for every member,
-  or with `--id` a [full id](../language/model.md) (`Order.Cancel`). A
+- `<selector>`: a sheet selector (`'method#cancel'`), `'*'` for every member, or
+  with `--id` a [full id](../language/model.md), `Order.Cancel`. A
   pseudo-element picks one annotation, even on a member lacking it:
   `'method#cancel::dangerous'`. A rule's location instead of target and
   selector, `bake inspect rules/base.bake:8:3`, answers for what that rule
