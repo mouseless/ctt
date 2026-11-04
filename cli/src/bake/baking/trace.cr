@@ -9,7 +9,7 @@ module Bake::Baking
   record TraceEntry, verb : String, subject : String, rule : Syntax::Rule?, order : String?, paths : Array(Int32), value : String?,
     multiple : Bool = false, rank : Int32 = -1, instance : UInt64? = nil, unchanged : Bool = false
   # `order` is the rule's own, by its first declaration; `configure` where
-  # its property sets sit. `changing` says whether it matches can change
+  # its property edits sit. `changing` says whether it matches can change
   # during the run: its selectors read annotations, or it edits one.
   record TracedRule, rule : Syntax::Rule, order : String, configure : String, changing : Bool = false
 
@@ -18,7 +18,7 @@ module Bake::Baking
   # they ran.
   class Trace
     FROM_MODEL = "from the model"
-    SET        = "set"
+    EDITED     = "edited"
 
     getter rules : Array(TracedRule)
     getter? recording : Bool
@@ -39,7 +39,7 @@ module Bake::Baking
       return unless recording?
 
       @rank = rank
-      @ranks[{step.rule.position, step.action.set?}] ||= rank
+      @ranks[{step.rule.position, step.action.edit?}] ||= rank
     end
 
     # Where the rule first ran in the build or configure phase; -1 if never.
@@ -52,7 +52,7 @@ module Bake::Baking
     # lacks the annotation: misses answer from these, not the final model.
     # Members are keyed by index, the same in the run and its replay.
     def snapshot(step : Step) : Nil
-      configure = step.action.set?
+      configure = step.action.edit?
       at = step.rule.position
       return if @watched.empty? || !@changing.includes?(at) || !@snapshots.add?({at, configure})
 

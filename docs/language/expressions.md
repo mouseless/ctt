@@ -1,8 +1,7 @@
 # Expressions
 
-Not built yet: everything but literals. Context reads, function calls,
-localized text, `var()`, joined texts, lists and JSON objects say "not supported
-yet".
+Not built yet: everything but literals. Context reads, function calls, localized
+text, `var()`, joined texts, lists and JSON objects say "not supported yet".
 
 A value is a literal, a JSON object, or a call: a function, reading the run's
 context or a sheet's value, then navigated with `.`. Calls and `.` are all an
@@ -22,8 +21,8 @@ and several values separated by commas make a list.
   `[` starting a value is a build error. Inside a call, commas separate the
   arguments, so a list is always a whole value.
 - **JSON objects**: a `{` right after a declaration's `:` opens a JSON object,
-  as strict JSON, arrays inside it included: `options: { "sortable": true };`.
-  A `{` after a value (`add: button { ... }`) or a bare `add` opens a block
+  as strict JSON, arrays inside it included: `options: { "sortable": true };`. A
+  `{` after a value (`add: button { ... }`) or a bare `add` opens a block
   instead.
 - **Calls**: `f(x, a)` calls a function, standard or plugin; `x.f(a)` is the
   same call written on its first argument, so calls chain:
@@ -77,7 +76,7 @@ function takes one; examples use the short ones.
 - A relation end reads three ways. `.query` in a selector is the member's own
   annotation: it is a query. `..query` and `:relation(query)` in a selector, and
   `.r(query)` in an expression, are the linked member carrying it. `.a(query)`
-  is the annotation itself. In `relations`, `::query` sets it
+  is the annotation itself. In `relations`, `::query` fills it
   ([Relations](relations.md)).
 - `.r()` returns one member or a list, depending on the end's multiplicity.
 - On a list, `.field`, `.a()` and `.r()` read each item and join the results

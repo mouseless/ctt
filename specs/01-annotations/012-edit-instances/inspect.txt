@@ -6,7 +6,7 @@ method Order.Delete
     ##INIT## +++
 + api-action[0].method
     ##INIT## ~~~ "DELETE"
-    (no rule sets api-action[0].method)
+    (no rule edits api-action[0].method)
 + api-action[0].route
     M~B+0000 ~~~ "drop" method#delete::api-action -> main.bake:45:3
   X M~B+0000 ~~~ "remove" method#delete::api-action -> "a later set on the same instance overrides the earlier one" -> main.bake:44:3 X

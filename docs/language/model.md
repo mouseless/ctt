@@ -38,9 +38,9 @@ other tools.
 | a `$ref` outside the document, other than `bake:annotations`              | build error: not supported yet                   |
 
 - `bake:annotations` is built in: an object keyed by each annotation's name in
-  camelCase, holding its properties, `true` when it has none set, or a list of
-  those for a multiple annotation: `{ "entity": true, "uiRoute": { "path":
-  "orders" } }`. Like `$relations`, it's absent while the member has none.
+  camelCase, holding its properties, `true` when it has none, or a list of those
+  for a multiple annotation: `{ "entity": true, "uiRoute": { "path": "orders" }
+  }`. Like `$relations`, it's absent while the member has none.
 - Every kind also holds `$relations`, its links ([Relations](relations.md)),
   without the metamodel declaring it; it's absent until the member has one.
 - Bake's own keys start with `$`, so no field of the model can collide with
@@ -97,7 +97,7 @@ and all. A member without a name is a build error.
   annotation `line`.
 
 **Fields.** Every other field of a member is data: filtered with `[...]`, read
-with `.name` in expressions, and set by a rule ending at the member
+with `.name` in expressions, and edited by a rule ending at the member
 ([Declarations](declarations.md)); only `name`, the id, is read-only. They're
 exported as the run leaves them. The metamodel's other fields (`primitive` on a
 type, say) mean nothing to bake.

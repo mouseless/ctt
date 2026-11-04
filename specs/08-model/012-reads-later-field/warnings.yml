@@ -1,2 +1,2 @@
 expected:
-- { line: 10, column: 7, severity: warning, message: "reads rank, which main.bake:11:3 sets after this build, in the configure phase; build it in a later tier" }
+- { line: 10, column: 7, severity: warning, message: "reads rank, which main.bake:11:3 edits after this build, in the configure phase; build it in a later tier" }

@@ -68,13 +68,13 @@ module Bake::Output
     # ran, newest first.
     private def answer(member : Domain::Member, name : String, entries : Array(Baking::TraceEntry), misses : Bool) : NameAnswer
       lines = history(name, entries)
-      valued = name.includes?('.') || field?(name)
-      return NameAnswer.new(name, has?(member, name), nil, lines, valued) unless misses
+      edited = name.includes?('.') || field?(name)
+      return NameAnswer.new(name, has?(member, name), nil, lines, edited) unless misses
 
       rules, missed = misses_of(member, name)
       merged = (lines + missed).each_with_index.to_a.sort_by! { |line, index| {-rank(line), index} }.map(&.[0])
 
-      NameAnswer.new(name, has?(member, name), rules, merged, valued)
+      NameAnswer.new(name, has?(member, name), rules, merged, edited)
     end
 
     # The newest first; overridden ones no longer stand.

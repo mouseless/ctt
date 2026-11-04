@@ -17,9 +17,9 @@ module Bake::Output
 
   # One name: whether the member has it when the run ends, how many rules add
   # or set it (counted only when misses are asked for), and its lines, newest
-  # first. `valued` says rules set it, a property or a field, rather than add
+  # first. `edited` says rules edit it, a property or a field, rather than add
   # it.
-  record NameAnswer, name : String, has : Bool, rules : Int32?, lines : Array(Line), valued : Bool = false
+  record NameAnswer, name : String, has : Bool, rules : Int32?, lines : Array(Line), edited : Bool = false
 
   record MemberAnswer, member : Domain::Member, names : Array(NameAnswer)
 

@@ -53,14 +53,14 @@ define node {
   | `slots`         | a list of any nodes |
   | `slots(column)` | a list of `column`s |
 
-- A trailing `?` makes a prop optional. A required data prop that no rule sets
+- A trailing `?` makes a prop optional. A required data prop that no rule edits
   is a build error; a required slot is a warning.
 - `content` and `action` are reserved, for the two unnamed slots: `content:
   slot;` (short `slot;`) is Vue's unnamed `<slot />`, single and untyped;
   `action: slot(action);` is the unnamed action. Selectors reach them as
   `::content` and `::action`.
 - An emit is a slot typed with the dump's action family: `submit:
-  slot(action);`, optional with `?`. Rules set it like any slot and reach it as
+  slot(action);`, optional with `?`. Rules fill it like any slot and reach it as
   `::submit`.
 - `define` blocks hold definitions only; rule targets like `nodes` hold rules.
   Mixing them is a build error.
@@ -88,7 +88,7 @@ A path reads from the outside in, starting at the root `page`:
 ```css
 nodes {
   page.query ::title ::actions(:method.updater) { add: button; }   /* positions: add */
-  page.query ::title ::actions > button:method.updater { label: l(c(member).name); }  /* node: set */
+  page.query ::title ::actions > button:method.updater { label: l(c(member).name); }  /* node: edit */
   :parameter.ui-description { content: textarea; }                /* any node rendering it */
   field:property.ui-description { wide: true; }                   /* anywhere */
 }
@@ -102,7 +102,7 @@ nodes {
   finds the action, `data-panel > data-table` the content. `::name` binds one
   slot: `column::content > *`.
 - Leaving the element out means `*`: every node rendering the member, and what
-  the rule sets applies to all of them.
+  the rule edits applies to all of them.
 - A path not starting with `page` matches anywhere.
 
 The fully explicit form, from the page root down to one parameter's textarea,
@@ -137,9 +137,9 @@ button:method[name^="Get"].api-action([method="GET"])   /* every filter tests th
 
 A node's own props are never filterable.
 
-## Setting props
+## Editing props
 
-A rule ending at a node sets its props, slots included; the unnamed slots go by
+A rule ending at a node edits its props, slots included; the unnamed slots go by
 their reserved names:
 
 ```css
@@ -152,8 +152,8 @@ nodes {
 ```
 
 - A literal on a prop is the data itself: `label: "Run";`.
-- `slot: node { ... }` sets a single slot, replacing what an earlier rule set,
-  and configures the node it placed; `slot: node;` sets it as it is.
+- `slot: node { ... }` fills a single slot, replacing what an earlier rule
+  placed, and configures the node it placed; `slot: node;` places it as it is.
 - A list slot given a list takes it whole, separated by commas: `parts: a { ...
   }, b { ... }`. To add from several rules, each ends at the slot and adds:
   `data-table:method::actions { add: button; }`.
@@ -161,12 +161,12 @@ nodes {
 
 ## Data and actions
 
-Dynamic data comes from the dump's data nodes, so it's set like any slot, in
+Dynamic data comes from the dump's data nodes, so it's filled like any slot, in
 place, and a rule reaching it can configure what's there:
 
 ```css
 nodes {
-  /* set in place */
+  /* placed in place */
   button:method.ui-action {
     label: "Run";
     action: remote-action {
@@ -182,8 +182,8 @@ nodes {
 }
 ```
 
-- A rule reaching a slot hits what's there however it got there, set in place or
-  added, as long as it runs after the placement ([Order](order.md)).
+- A rule reaching a slot hits what's there however it got there, placed in place
+  or added, as long as it runs after the placement ([Order](order.md)).
 - Data and action nodes (`remote-data`, `context-data`, `remote-action`,
   `publish-action`, ...) come from the dump, like any other; the language names
   none.

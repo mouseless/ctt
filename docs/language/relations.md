@@ -87,8 +87,8 @@ relations {
 - The target says what `::query` is: the links in `relations`, the annotation in
   `annotations`.
 
-A single end can also be set on the member, as a single slot is set on its
-owner:
+A single end can also be filled on the member, as a single slot is filled from
+its owner:
 
 ```css
 relations {
@@ -99,7 +99,7 @@ relations {
 ```
 
 In `relations`, a member's declarations name only relation ends; its fields are
-set in `annotations`.
+edited in `annotations`.
 
 ## Unlinking
 

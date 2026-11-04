@@ -29,7 +29,7 @@ node; a slot typed with a node takes only that one:
 | typed single, optional                  | `dialog-options: dialog;` shows it, `dialog-options: none;` drops it |
 | generic `slot` (`data-panel::content`)  | `content: <node>;`                                                   |
 
-A single slot is set on its owner, with the node it takes, and its block
+A single slot is filled from its owner, with the node it takes, and its block
 configures it:
 
 ```css
@@ -62,7 +62,7 @@ node at a position is a child of the slot.
 
 - A rule ending at a list slot only places: `add` and `remove`, with the new
   node's props inside `add: x { ... }`. Any other declaration there, or a rule
-  ending at a single slot, is a build error; to set a single slot, end at its
+  ending at a single slot, is a build error; to fill a single slot, end at its
   owner, and to edit, end at the node.
 - `(...)` picks between positions, so it belongs on list slots. On a single slot
   the one position carries the owner's member, and a filter there gets a linter

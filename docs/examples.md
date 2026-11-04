@@ -62,11 +62,11 @@ nodes {
 
 Two existing baked features, rewritten as sheets. Both assume a base sheet that
 gives every member its default node (`column:property { content: text; }`) and
-sets the optional actions column where a table has actions (`data-table:method {
-actions: action-column; }`). Without it, the column and dialog content they edit
-would render missing-component placeholders, and the actions column rules would
-match nothing. Both also use a `theme` tier and an `infra` level, defined as in
-[Order](language/order.md).
+fills the optional actions column where a table has actions (`data-table:method
+{ actions: action-column; }`). Without it, the column and dialog content they
+edit would render missing-component placeholders, and the actions column rules
+would match nothing. Both also use a `theme` tier and an `infra` level, defined
+as in [Order](language/order.md).
 
 ### DescriptionProperty
 

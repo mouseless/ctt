@@ -139,10 +139,10 @@ annotation: `bake inspect annotations 'type#order::ui-route' path`. Without a
 pseudo-element, the answer covers every annotation; without a property, every
 value of the pseudo-element.
 
-**The answer** lists what hit: each value's history, what set it and what it
-overrode. `--misses` adds each rule that would have added or set it but didn't,
-and what that rule expected, judged as the member was when the rule ran, not as
-it ends up.
+**The answer** lists what hit: each value's history, what edited it and what it
+overrode. `--misses` adds each rule that would have added or edited it but
+didn't, and what that rule expected, judged as the member was when the rule ran,
+not as it ends up.
 
 ```text
 $ bake inspect annotations 'method#cancel'
@@ -194,19 +194,20 @@ M±O+0000 --- type#order method#cancel -> "can be reopened" -> rules/overrides.b
 | ------ | ---------- | ------ |
 | `+++`  | added it   | green  |
 | `---`  | removed it | red    |
-| `~~~`  | set it     | yellow |
+| `~~~`  | edited it  | yellow |
 | `...`  | missed it  | gray   |
 
-A `~~~` line puts the value it set right after the marker: `~~~ "orders"`. On a
+A `~~~` line puts the value it gave right after the marker: `~~~ "orders"`. On a
 terminal the order is bold gray.
 
 **4. Struck lines.** The first line is the one that won. Each older line it
 overrode is struck through, and in plain text it reads `X … X` instead, two
 columns to the left. In the first answer, the remove won over the add.
 
-**5. Misses.** With `--misses`, rules that would have added or set the name but
-didn't join the lines, each where it ran, marked `...`. In place of a reason, a
-miss says what the rule expected: `expected name to be #delete but it is
+**5. Misses.** With `--misses`, rules that would have added or edited the name
+but didn't join the lines, each where it ran, marked `...`. In place of a
+reason, a miss says what the rule expected: `expected name to be #delete but it
+is
 #approve`. That's judged as the member was when the rule ran, not as it ends
 up, and the values are in sheet syntax (`method`, `#approve`, `.entity`), so you
 can copy them into a selector.
@@ -220,7 +221,7 @@ can copy them into a selector.
 | `(no rules hit or missed)`           | with `--misses`: a member no rule tries                 |
 | `(no rule adds dangerous)`           | with `--misses`: the member lacks it, and no rule tries |
 
-For a property, the last reads `(no rule sets ui-route.path)`. A name whose
+For a property, the last reads `(no rule edits ui-route.path)`. A name whose
 rules all hit gets no note: its lines already say why it has it, or what took it
 away.
 
@@ -234,7 +235,7 @@ left to right, most significant first, as orders sort:
 M ± B +0000
 │ │ │ └─ the position: an offset from zero, four signed digits
 │ │ └─── the level's first letter: B for base, O for override
-│ └───── the phase: ± build (add, remove), ~ configure (set a value)
+│ └───── the phase: ± build (add, remove), ~ configure (edit a value)
 └─────── the tier's first letter: M for main, T for theme
 ```
 
@@ -263,7 +264,7 @@ order wins, then the later line.
 
 ### Details
 
-- **Fields.** A rule that sets a member's own field (`type#order { note:
+- **Fields.** A rule that edits a member's own field (`type#order { note:
   "shipped"; }`) shows it as a name under the member, with `~~~` lines like a
   property's: `+ note`.
 - **Values from the model.** What the model already had reads like a rule's
@@ -285,7 +286,7 @@ order wins, then the later line.
   its own path, and each miss gets its own line. Styled output grays the paths a
   line isn't about; plain output leaves them out.
 - **Property misses.** With `--misses`, a property also lists a rule whose
-  selector matches but finds no annotation to set it on.
+  selector matches but finds no annotation to edit.
 - **Long answers.** An answer stops at 1000 lines, hits and misses counted
   together, and ends with `(stopped at 1000 lines; narrow the selector or
   raise --limit)`. A name cut short gets no note. `--limit <n>` moves the
@@ -412,9 +413,9 @@ errors.
 - A `history` is one list, newest first: the hits and, with `misses`, the
   misses, each where its rule ran. `standing` is false where text strikes a
   line, and on every miss.
-- With `misses`, each name also counts its `rules`: how many add or set it, what
-  the notes say.
-- `action` is what the line meant to do: `add` or `remove` an annotation, `set`
+- With `misses`, each name also counts its `rules`: how many add or edit it,
+  what the notes say.
+- `action` is what the line meant to do: `add` or `remove` an annotation, `edit`
   a property or a field (with its `value`), or `init` for what the model already
   had (no `rule`).
 - `result` is what came of it: `applied`, `unchanged` (it hit, but changed

@@ -29,7 +29,7 @@
         has: true
         history:
         - standing: true
-          action: set
+          action: edit
           result: applied
           value: orders
           paths: [0]
@@ -44,7 +44,7 @@
         has: true
         history:
         - standing: true
-          action: set
+          action: edit
           result: applied
           value: 2
           paths: [0]
@@ -59,7 +59,7 @@
         has: true
         history:
         - standing: true
-          action: set
+          action: edit
           result: applied
           value: false
           paths: [0]
@@ -88,7 +88,7 @@
         rules: 1
         history:
         - standing: true
-          action: set
+          action: edit
           result: applied
           value: orders
           paths: [0]

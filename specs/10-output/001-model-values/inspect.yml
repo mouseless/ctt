@@ -44,7 +44,7 @@
         has: true
         history:
         - standing: true
-          action: set
+          action: edit
           result: applied
           value: orders
           paths: [0]
@@ -82,7 +82,7 @@
         rules: 2
         history:
         - standing: false
-          action: set
+          action: edit
           result: missed
           expected: 'expected name to be #product but it is #customer'
           paths: [0]
@@ -94,7 +94,7 @@
             selectors: ['type#product::ui-route']
             reason: products have no route to edit
         - standing: false
-          action: set
+          action: edit
           result: missed
           expected: 'expected name to be #order but it is #customer'
           paths: [0]
@@ -119,7 +119,7 @@
         rules: 2
         history:
         - standing: false
-          action: set
+          action: edit
           result: missed
           expected: 'expected name to be #product but it is #order'
           paths: [0]
@@ -131,7 +131,7 @@
             selectors: ['type#product::ui-route']
             reason: products have no route to edit
         - standing: true
-          action: set
+          action: edit
           result: applied
           value: orders
           paths: [0]
@@ -156,7 +156,7 @@
         rules: 2
         history:
         - standing: false
-          action: set
+          action: edit
           result: missed
           expected: expected annotations to include .ui-route but it has none
           paths: [0]
@@ -168,7 +168,7 @@
             selectors: ['type#product::ui-route']
             reason: products have no route to edit
         - standing: false
-          action: set
+          action: edit
           result: missed
           expected: 'expected name to be #order but it is #product'
           paths: [0]

@@ -26,21 +26,21 @@
       - name: tag[0].label
         history:
         - standing: true
-          action: set
+          action: edit
           result: applied
           value: sales
           rule: {line: 18}
       - name: tag[1].label
         history:
         - standing: true
-          action: set
+          action: edit
           result: applied
           value: billing
           rule: {line: 19}
       - name: owner.team
         history:
         - standing: true
-          action: set
+          action: edit
           result: applied
           value: finance
           rule: {line: 23}

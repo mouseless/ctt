@@ -68,7 +68,7 @@
         has: true
         history:
         - standing: true
-          action: set
+          action: edit
           result: applied
           value: sales
           paths: [0]
@@ -83,7 +83,7 @@
         has: true
         history:
         - standing: true
-          action: set
+          action: edit
           result: applied
           value: billing
           paths: [0]
@@ -98,7 +98,7 @@
         has: true
         history:
         - standing: true
-          action: set
+          action: edit
           result: applied
           value: finance
           paths: [0]

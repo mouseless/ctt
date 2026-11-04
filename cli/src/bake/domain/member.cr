@@ -96,8 +96,8 @@ module Bake::Domain
       dropped
     end
 
-    # Sets a property on the instances the block picks; returns them.
-    def set(name : String, property : String, value : JSON::Any, & : Annotation -> Bool) : Array(Annotation)
+    # Edits a property on the instances the block picks; returns them.
+    def edit(name : String, property : String, value : JSON::Any, & : Annotation -> Bool) : Array(Annotation)
       found = annotations(Names.id(name)).select { |entry| yield entry }
       found.each { |entry| entry.properties[Naming.camel(property)] = value }
 
@@ -109,16 +109,16 @@ module Bake::Domain
       !json[ANNOTATIONS]?.try(&.[name]?).try(&.as_a?).nil?
     end
 
-    # Sets a property on this very annotation, if the member still has it.
-    def set(entry : Annotation, property : String, value : JSON::Any) : Bool
+    # Edits a property on this very annotation, if the member still has it.
+    def edit(entry : Annotation, property : String, value : JSON::Any) : Bool
       return false unless annotations.any?(&.properties.same?(entry.properties))
 
       entry.properties[Naming.camel(property)] = value
       true
     end
 
-    # Sets one of the member's fields, by a sheet's name; `none` removes it.
-    def set_field(name : String, value : JSON::Any) : Nil
+    # Edits one of the member's fields, by a sheet's name; `none` removes it.
+    def edit_field(name : String, value : JSON::Any) : Nil
       field = field_key(name)
       value.raw.nil? ? json.delete(field) : (json[field] = value)
     end

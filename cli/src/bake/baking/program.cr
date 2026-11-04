@@ -2,7 +2,7 @@ module Bake::Baking
   enum Action
     Add
     Remove
-    Set
+    Edit
     # A member's own field, `name` here the field's.
     Field
   end
@@ -10,7 +10,7 @@ module Bake::Baking
   # One declaration of one rule, placed by its order: `name` is the
   # annotation as written into the model, `multiple` whether adding it
   # appends, `targets` the kinds it may sit on (any when empty), `parent` the
-  # add a block's set belongs to, `key` what steps sort by.
+  # add a block's edit belongs to, `key` what steps sort by.
   record Step, rule : Syntax::Rule, declaration : Syntax::Declaration, action : Action, name : String, name_id : Int32,
     multiple : Bool, targets : Array(Int32), property : String?, value : JSON::Any?, parent : Int32?, key : Int64, order : String,
     tier : String?, sequence : Int32, part : Syntax::PseudoElement? = nil do
@@ -31,7 +31,7 @@ module Bake::Baking
     getter steps : Array(Step)
     getter rules : Array(TracedRule)
     getter warnings : Array(Diagnostics::Diagnostic)
-    # Each annotation's non-nullable properties, which must be set by the end.
+    # Each annotation's non-nullable properties, which must have a value by the end.
     getter required : Hash(String, Array(String))
 
     def initialize(@steps : Array(Step), @rules : Array(TracedRule), @warnings : Array(Diagnostics::Diagnostic),
@@ -67,11 +67,11 @@ module Bake::Baking
         trace.reach(step, rank)
         trace.snapshot(step)
         if parent = step.parent
-          placed[parent]?.try(&.each { |member, entry| set(step, member, entry, trace) })
+          placed[parent]?.try(&.each { |member, entry| edit(step, member, entry, trace) })
         elsif step.action.field?
-          index.candidates(step.rule).each { |member| set_field(step, member, trace) if step.rule.matches?(member) }
-        elsif step.action.set?
-          index.annotated_with(step.name_id).each { |member| set(step, member, nil, trace) if step.rule.matches?(member) }
+          index.candidates(step.rule).each { |member| edit_field(step, member, trace) if step.rule.matches?(member) }
+        elsif step.action.edit?
+          index.annotated_with(step.name_id).each { |member| edit(step, member, nil, trace) if step.rule.matches?(member) }
         else
           index.candidates(step.rule).each { |member| build(step, member, trace, index, placed, origins) if step.rule.matches?(member) }
         end
@@ -113,37 +113,37 @@ module Bake::Baking
       trace.log(member, TraceEntry.new(verb, step.subject, step.rule, step.order, paths(step, member), nil, step.multiple, unchanged: unchanged))
     end
 
-    # A property set on an annotation: the very one an `add` block's add
+    # A property edited on an annotation: the very one an `add` block's add
     # placed, or the instances of the one a rule's `::name` edits.
-    private def set(step : Step, member : Domain::Member, entry : Domain::Annotation?, trace : Trace) : Nil
+    private def edit(step : Step, member : Domain::Member, entry : Domain::Annotation?, trace : Trace) : Nil
       property = step.property.not_nil!
       value = step.value.not_nil!
       instances = if entry
-                    member.set(entry, property, value) ? [entry] : [] of Domain::Annotation
+                    member.edit(entry, property, value) ? [entry] : [] of Domain::Annotation
                   else
-                    member.set(step.name, property, value) { |found| step.picks?(found) }
+                    member.edit(step.name, property, value) { |found| step.picks?(found) }
                   end
       return unless trace.recording?
 
       subject = "#{step.subject}.#{property}"
       text = step.declaration.value.to_json_any.to_json
       instances.each do |instance|
-        trace.log(member, TraceEntry.new(Trace::SET, subject, step.rule, step.order, paths(step, member), text, step.multiple, instance: instance.properties.object_id))
+        trace.log(member, TraceEntry.new(Trace::EDITED, subject, step.rule, step.order, paths(step, member), text, step.multiple, instance: instance.properties.object_id))
       end
     end
 
     # A member's own field; `none` removes it. The first change to a field
     # the model gave logs the model's value under it.
-    private def set_field(step : Step, member : Domain::Member, trace : Trace) : Nil
+    private def edit_field(step : Step, member : Domain::Member, trace : Trace) : Nil
       value = step.value.not_nil!
       if trace.recording?
         before = member.field(step.name)
         trace.start_field(member, step.name, before) if before
       end
-      member.set_field(step.name, value)
+      member.edit_field(step.name, value)
       return unless trace.recording?
 
-      verb = value.raw.nil? ? Compiler::VERBS[Compiler::REMOVE] : Trace::SET
+      verb = value.raw.nil? ? Compiler::VERBS[Compiler::REMOVE] : Trace::EDITED
       trace.log(member, TraceEntry.new(verb, step.name, step.rule, step.order, paths(step, member), (value.to_json unless value.raw.nil?)))
     end
 

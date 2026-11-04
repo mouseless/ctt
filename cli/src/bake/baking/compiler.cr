@@ -60,37 +60,37 @@ module Bake::Baking
       end
     end
 
-    # A rule reading a property or a field that's set after it never sees
+    # A rule reading a property or a field that's edited after it never sees
     # the value: a build when a configure in its tier sets it, since phases
     # are never written, or any rule when one in the same order slot,
     # written after it, does. Warned at the filter, naming the first such
-    # setter.
+    # editor.
     private def phase_warnings(steps : Array(Step)) : Array(Diagnostics::Diagnostic)
-      sets = steps.select { |step| step.action.set? && step.property }
+      edits = steps.select { |step| step.action.edit? && step.property }
       warned = Set({Position, Int32, String}).new
       fields = steps.select(&.action.field?)
       warnings = [] of Diagnostics::Diagnostic
       steps.each do |step|
         property_reads(step.rule).each do |filter, property|
-          setter = sets.find { |set| set.rule != step.rule && set.name_id == filter.id && set.property == property && unseen?(step, set) }
-          next unless setter && warned.add?({step.rule.position, filter.id, property})
+          editor = edits.find { |edit| edit.rule != step.rule && edit.name_id == filter.id && edit.property == property && unseen?(step, edit) }
+          next unless editor && warned.add?({step.rule.position, filter.id, property})
 
-          warnings << unseen_warning(filter.position, "#{filter.name}.#{property}", step, setter)
+          warnings << unseen_warning(filter.position, "#{filter.name}.#{property}", step, editor)
         end
         field_reads(step.rule).each do |filter|
-          setter = fields.find { |set| set.rule != step.rule && set.name_id == filter.id && unseen?(step, set) }
-          next unless setter && warned.add?({step.rule.position, filter.id, ""})
+          editor = fields.find { |edit| edit.rule != step.rule && edit.name_id == filter.id && unseen?(step, edit) }
+          next unless editor && warned.add?({step.rule.position, filter.id, ""})
 
-          warnings << unseen_warning(filter.position, filter.name, step, setter)
+          warnings << unseen_warning(filter.position, filter.name, step, editor)
         end
       end
 
       warnings
     end
 
-    private def unseen_warning(at : Position, read : String, step : Step, setter : Step) : Diagnostics::Diagnostic
-      text = "reads #{read}, which #{setter.rule.position} sets"
-      Diagnostics::Diagnostic.at(at, Diagnostics::Diagnostic::WARNING, setter.key == step.key ? "#{text} later at the same order; give one of them an order" : "#{text} after this build, in the configure phase; build it in a later tier")
+    private def unseen_warning(at : Position, read : String, step : Step, editor : Step) : Diagnostics::Diagnostic
+      text = "reads #{read}, which #{editor.rule.position} edits"
+      Diagnostics::Diagnostic.at(at, Diagnostics::Diagnostic::WARNING, editor.key == step.key ? "#{text} later at the same order; give one of them an order" : "#{text} after this build, in the configure phase; build it in a later tier")
     end
 
     # The member fields a rule's selectors read: `[rank]`, `[name^="Get"]`.
@@ -98,10 +98,10 @@ module Bake::Baking
       rule.selectors.flat_map { |selector| selector.compounds.flat_map { |compound| compound.filters.compact_map(&.as?(Filters::FieldFilter)) } }
     end
 
-    private def unseen?(reader : Step, setter : Step) : Bool
-      return setter.sequence > reader.sequence if setter.key == reader.key
+    private def unseen?(reader : Step, editor : Step) : Bool
+      return editor.sequence > reader.sequence if editor.key == reader.key
 
-      !reader.action.set? && !reader.tier.nil? && reader.tier == setter.tier
+      !reader.action.edit? && !reader.tier.nil? && reader.tier == editor.tier
     end
 
     # The properties a rule's `:annotation(name [field])` filters read.
@@ -203,7 +203,7 @@ module Bake::Baking
         steps << step(rule, declaration, Action::Remove, type, nil, nil, nil, declared, Layers::BUILD, steps.size, part)
       else
         value = value_for(type, declaration)
-        steps << step(rule, declaration, Action::Set, type, declaration.property, value, nil, declared, Layers::CONFIGURE, steps.size, part)
+        steps << step(rule, declaration, Action::Edit, type, declaration.property, value, nil, declared, Layers::CONFIGURE, steps.size, part)
       end
     end
 
@@ -246,7 +246,7 @@ module Bake::Baking
       declaration.block.each do |nested|
         value = value_for(type, nested)
         configured = @layers.resolve(declared, nested.order)
-        steps << step(rule, nested, Action::Set, type, nested.property, value, parent, configured, Layers::CONFIGURE, steps.size)
+        steps << step(rule, nested, Action::Edit, type, nested.property, value, parent, configured, Layers::CONFIGURE, steps.size)
       end
     end
 

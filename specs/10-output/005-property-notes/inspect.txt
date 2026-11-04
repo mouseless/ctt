@@ -17,4 +17,4 @@ type Order
 $ bake inspect annotations 'type#order::ui-route' title --misses
 type Order
 - ui-route.title
-    (no rule sets ui-route.title)
+    (no rule edits ui-route.title)

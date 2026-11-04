@@ -17,7 +17,7 @@
       - name: ui-route.path
         history:
         - standing: true
-          action: set
+          action: edit
           result: applied
           value: orders
           rule: {line: 13}
@@ -31,11 +31,11 @@
       names:
       - name: ui-route.path
         history:
-        - action: set
+        - action: edit
           result: missed
           expected: 'expected name to be #product but it is #customer'
           rule: {line: 16}
-        - action: set
+        - action: edit
           result: missed
           expected: 'expected name to be #order but it is #customer'
           rule: {line: 13}
@@ -43,7 +43,7 @@
       names:
       - name: ui-route.path
         history:
-        - action: set
+        - action: edit
           result: missed
           expected: 'expected name to be #product but it is #order'
           rule: {line: 16}
@@ -51,11 +51,11 @@
       names:
       - name: ui-route.path
         history:
-        - action: set
+        - action: edit
           result: missed
           expected: expected annotations to include .ui-route but it has none
           rule: {line: 16}
-        - action: set
+        - action: edit
           result: missed
           expected: 'expected name to be #order but it is #product'
           rule: {line: 13}

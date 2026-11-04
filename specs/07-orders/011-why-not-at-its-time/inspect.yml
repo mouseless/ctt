@@ -18,7 +18,7 @@
       - name: tag.label
         rules: 1
         history:
-        - action: set
+        - action: edit
           result: missed
           expected: expected annotations to include .tag but it has .entity
           rule: {line: 27}

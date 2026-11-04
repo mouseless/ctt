@@ -12,21 +12,21 @@
       - name: ui-route.path
         history:
         - standing: true
-          action: set
+          action: edit
           result: applied
           value: orders
           rule: {line: 16}
       - name: ui-route.rank
         history:
         - standing: true
-          action: set
+          action: edit
           result: applied
           value: 2
           rule: {line: 16}
       - name: ui-route.hidden
         history:
         - standing: true
-          action: set
+          action: edit
           result: applied
           value: false
           rule: {line: 16}
@@ -61,7 +61,7 @@
       - name: ui-route.path
         history:
         - standing: true
-          action: set
+          action: edit
           result: applied
           value: orders
           rule: {line: 16}

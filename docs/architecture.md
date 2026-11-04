@@ -40,8 +40,8 @@ Why it's split this way:
 - **Errors come early.** Prepare checks every name (annotations, kinds, tiers,
   exports), so Run never stops halfway on a typo.
 - **Each stage can be used alone.** A `Program` and a `Model` built in memory
-  run without any sheet text, which is how a test or another tool can drive
-  bake directly.
+  run without any sheet text, which is how a test or another tool can drive bake
+  directly.
 - **Each stage can be timed.** `--timings` prints how long each took, so a
   slowdown points at one stage.
 - **Nothing streams.** A rule late in the order can change what an early one
@@ -51,8 +51,8 @@ Why it's split this way:
 
 `Project` drives the stages: `#prepare` runs Parse and Prepare, `#run` runs the
 rest, and both record their time. The CLI builds a `Project` from the entry
-sheet, and the spec runner builds one per corpus case, so tests run exactly
-like real projects.
+sheet, and the spec runner builds one per corpus case, so tests run exactly like
+real projects.
 
 ```mermaid
 flowchart LR
@@ -78,9 +78,9 @@ flowchart LR
 - A token remembers whether whitespace came before it, since that matters in
   selectors (`a b` versus `a.b`), and the comment before it, which becomes a
   rule's reason.
-- Two things are read whole as one token and split later: an order
-  (`!theme max-5`) and inline JSON (a `{` that starts with a string).
-  Templates (``l`Save` ``) are read like strings, and custom properties
+- Two things are read whole as one token and split later: an order (`!theme
+  max-5`) and inline JSON (a `{` that starts with a string). Templates
+  (``l`Save` ``) are read like strings, and custom properties
   (`--base-namespace`) like names, each a token kind of its own.
 - The symbols the tokenizer knows are listed in [symbols.md](symbols.md).
 - A compound is a list of filters, and maybe a pseudo-element at its end
@@ -96,8 +96,8 @@ flowchart LR
 - `ParserRegistry#composing` marks a compose target's rules, where a
   pseudo-element is a slot, not built yet.
 - Every `define`, `config` and `export` block has the same body, read by
-  `ConfigParser`: settings, nested entries and bare entries. `DefineParser`
-  then decides what a define's settings mean (annotations, layers, a model).
+  `ConfigParser`: settings, nested entries and bare entries. `DefineParser` then
+  decides what a define's settings mean (annotations, layers, a model).
 - There is one parser class per construct. They share a `TokenCursor` and find
   each other through `ParserRegistry`, which creates each one when it's first
   needed:
@@ -124,18 +124,18 @@ flowchart TB
 ```
 
 A syntax error doesn't stop the parse. `ParserRegistry#recovering` wraps each
-statement and declaration: it keeps the error and moves the cursor past the
-next `;` or block (`TokenCursor#recover`). `#keeping` wraps checks on what's
-already read, such as a `define` entry or a misplaced `!default`: it keeps the
-error and skips nothing. Only the tokenizer's errors, an unclosed string or
-comment, end a sheet.
+statement and declaration: it keeps the error and moves the cursor past the next
+`;` or block (`TokenCursor#recover`). `#keeping` wraps checks on what's already
+read, such as a `define` entry or a misplaced `!default`: it keeps the error and
+skips nothing. Only the tokenizer's errors, an unclosed string or comment, end a
+sheet.
 
 ### Prepare
 
 Prepare gathers what the sheets name and compiles the rules.
 
-- **`Bundle`** reads the entry sheet and every sheet it imports, each only
-  once, in import order. It parses each one as it goes.
+- **`Bundle`** reads the entry sheet and every sheet it imports, each only once,
+  in import order. It parses each one as it goes.
 - **`Paths`** finds a path written in a sheet: next to the sheet when it starts
   with `./`, `../` or `/`, otherwise in the search paths (`--lib`, `BAKE_LIB`).
 - **`Settings`** and **`Exports`** collect `config` and the entry sheet's
@@ -157,30 +157,30 @@ Prepare gathers what the sheets name and compiles the rules.
 - **`Compiler`** compiles each `define annotation` into an `AnnotationType`
   (targets, `multiple`, typed properties), checks every rule against them and
   the metamodel, and turns each declaration into a `Step` that adds, removes or
-  sets a property, or sets a member's field, placed by its order (see `Layers`
+  edits a property, or edits a member's field, placed by its order (see `Layers`
   below). A rule ending at a pseudo-element edits that annotation: its steps
   carry the pseudo-element, which picks the instances they change. Steps are
   sorted into a `Program`. The sorted steps also give the order warnings: a rule
-  reading an annotation, a property or a field that's only placed or set after
-  it runs.
+  reading an annotation, a property or a field that's only placed or edited
+  after it runs.
 
 ### Run
 
 `Program#run` applies the steps one by one, in order, so each sees what the
-earlier ones did. A set from an `add` block configures the very annotation that
-`add` placed; an edit's set or `remove;` works on the instances its
+earlier ones did. An edit from an `add` block configures the very annotation
+that `add` placed; an edit's value or `remove;` works on the instances its
 pseudo-element picks. It returns a `Result`: the edited model, ready to export.
 
 For `inspect`, it also records every change in a `Trace`: annotations added and
-removed, properties and fields set, each with the rule and order behind it, the
-step that made it, the instance it's on, and a value as JSON. It keeps where
+removed, properties and fields edited, each with the rule and order behind it,
+the step that made it, the instance it's on, and a value as JSON. It keeps where
 each rule first ran in each phase, so a miss sorts among the hits by when its
 rule ran, and a copy of the model as it was before the run. A miss judges a rule
 as it ran: for `--misses`, `Replay` runs the program again on that copy and,
 before the first step of each rule whose match can change during the run (it
 reads annotations, or edits one), records how the rule found the members asked
-about. Recording every member there would cost rules × members, out of memory
-at 10,000 rules on 11,000 members. The answer is built from these, so an
+about. Recording every member there would cost rules × members, out of memory at
+10,000 rules on 11,000 members. The answer is built from these, so an
 explanation always matches what the run did. Other commands record nothing.
 
 ### Write
@@ -199,9 +199,9 @@ only starts it.
   doesn't match. `inspect --misses` reuses them, so its answers come from the
   same code as matching.
 - **`Layers`** holds the tiers and levels, resolves an order inherited from
-  config down to a declaration, and turns it into a number to sort by and a
-  name for output (`M±B+0000`). A layer placed next to one that doesn't exist
-  becomes a warning.
+  config down to a declaration, and turns it into a number to sort by and a name
+  for output (`M±B+0000`). A layer placed next to one that doesn't exist becomes
+  a warning.
 - **Errors** are all a `Bake::Error`: `SheetError` points at a file, line and
   column, and `ModelError` at a file only. Each error is its own class holding
   its message, in its folder's `errors.cr`.
@@ -249,8 +249,8 @@ Already in place:
   owners only on a hit; matching never builds the explanation a miss gets in
   `inspect --misses`.
 - The model is parsed once and never copied, and its member list is built once.
-- The trace is recorded only when asked for, and misses are judged only for
-  the members asked about, in a replay.
+- The trace is recorded only when asked for, and misses are judged only for the
+  members asked about, in a replay.
 - An answer stops at 1000 lines (`--limit`), and what's past it isn't built.
 - Each stage is timed on its own; `make bench` measures parsing, a run, and
   `inspect`, with and without misses, on 10,000 rules.
@@ -259,8 +259,8 @@ Still to come ([PLAN.md](../PLAN.md)):
 
 - **The plugin in parallel.** One JSON-RPC link to one process: in host mode
   bake starts the plugin right after parsing, while the model loads; in guest
-  mode the parent registers before the run. Both sides answer asynchronously,
-  by id, and results are cached for the run.
+  mode the parent registers before the run. Both sides answer asynchronously, by
+  id, and results are cached for the run.
 - **Reuse between runs.** A member's result depends only on the member, the
   rules that reach it and its owners' results. When none of those change, the
   result can be reused and its subtree skipped. Today everything is recomputed,

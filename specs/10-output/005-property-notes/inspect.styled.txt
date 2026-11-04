@@ -17,4 +17,4 @@ $ bake inspect annotations 'type#order::ui-route' path --misses
 $ bake inspect annotations 'type#order::ui-route' title --misses
 [light-blue]type Order[/]
 [red]-[/] [magenta]ui-route.title[/]
-    [gray](no rule sets ui-route.title)[/]
+    [gray](no rule edits ui-route.title)[/]

@@ -3,13 +3,13 @@ module Bake::Output
   class AnswerJson
     # What a line meant to do, by the trace's verb; `init` is what the model
     # already had.
-    ACTIONS = {Explainer::ADDED => "add", Explainer::REMOVED => "remove", Baking::Trace::SET => "set", Baking::Trace::FROM_MODEL => "init"}
+    ACTIONS = {Explainer::ADDED => "add", Explainer::REMOVED => "remove", Baking::Trace::EDITED => "edit", Baking::Trace::FROM_MODEL => "init"}
     # What came of it.
     APPLIED   = "applied"
     UNCHANGED = "unchanged"
     MISSED    = "missed"
     ADD       = "add"
-    SET       = "set"
+    EDIT      = "edit"
 
     def initialize(@json : JSON::Builder)
     end
@@ -63,12 +63,12 @@ module Bake::Output
       end
     end
 
-    # A miss would have added the name, or set it when it's a property or a
-    # field.
+    # A miss would have added the name, or edited it when it's a property or
+    # a field.
     private def line_json(line : MissLine, name : NameAnswer) : Nil
       @json.object do
         @json.field "standing", false
-        @json.field "action", name.valued ? SET : ADD
+        @json.field "action", name.edited ? EDIT : ADD
         @json.field "result", MISSED
         @json.field "expected", line.miss.segments.join(&.[0])
         @json.field "paths", line.paths

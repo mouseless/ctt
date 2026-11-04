@@ -6,12 +6,12 @@
       - name: note
         has: true
         history:
-        - {standing: true, action: set, result: applied, value: shipped, rule: {line: 11}}
+        - {standing: true, action: edit, result: applied, value: shipped, rule: {line: 11}}
         - {standing: false, action: init, result: applied, value: sold}
       - name: rank
         has: true
         history:
-        - {standing: true, action: set, result: applied, value: 1, rule: {line: 11}}
+        - {standing: true, action: edit, result: applied, value: 1, rule: {line: 11}}
 - command: bake inspect annotations 'type#draft' --misses
   expected:
   - members:
@@ -22,7 +22,7 @@
         rules: 2
         history:
         - {standing: true, action: remove, result: applied, rule: {line: 15}}
-        - {action: set, result: missed, expected: 'expected name to be #order but it is #draft', rule: {line: 11}}
+        - {action: edit, result: missed, expected: 'expected name to be #order but it is #draft', rule: {line: 11}}
         - {standing: false, action: init, result: applied, value: 2}
       - name: note
         has: false

@@ -1,4 +1,4 @@
 expected:
 - { line: 14, column: 7, severity: warning, message: "reads .entity, which main.bake:16:3 adds later at the same order; give one of them an order" }
-- { line: 14, column: 7, severity: warning, message: "reads entity.rank, which main.bake:15:3 sets after this build, in the configure phase; build it in a later tier" }
-- { line: 15, column: 7, severity: warning, message: "reads entity.route, which main.bake:16:3 sets later at the same order; give one of them an order" }
+- { line: 14, column: 7, severity: warning, message: "reads entity.rank, which main.bake:15:3 edits after this build, in the configure phase; build it in a later tier" }
+- { line: 15, column: 7, severity: warning, message: "reads entity.route, which main.bake:16:3 edits later at the same order; give one of them an order" }

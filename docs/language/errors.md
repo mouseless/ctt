@@ -28,9 +28,9 @@ build (`--mode production`) fails on them, as on errors.
   `default`.
 - A layer placed `before:` or `after:` a name no axis has: a warning, and the
   entry goes last.
-- A rule reading an annotation that a rule in the same order slot adds later,
-  or a property that one sets later: a warning. So is a build reading a property
-  that a configure in its tier sets, since configures run after the tier's
+- A rule reading an annotation that a rule in the same order slot adds later, or
+  a property that one edits later: a warning. So is a build reading a property
+  that a configure in its tier edits, since configures run after the tier's
   builds.
 - A name defined as both a tier and a level.
 - An annotation filter or pseudo-element (`.x([p])`, `:annotation(x[p])`,
@@ -38,7 +38,7 @@ build (`--mode production`) fails on them, as on errors.
 - A `define relation` entry listing more than one annotation (`locatable: query,
   locator;`), a key repeated there, or an annotation in two relations.
 - Text in a filter without quotes (`[name^=get]`): text is always quoted.
-- A declaration setting a member's `name`, its id, or a field its kind doesn't
+- A declaration editing a member's `name`, its id, or a field its kind doesn't
   declare.
 - An annotation property it doesn't declare, a value of the wrong type, or
   `none` on a non-nullable property.
@@ -49,7 +49,7 @@ build (`--mode production`) fails on them, as on errors.
   `slots` or `nodes`, where it's `:kind`.
 - A `slots` path that doesn't end in a slot.
 - A declaration other than `add` or `remove` in a rule that ends at a list slot,
-  or any rule ending at a single slot: a single slot is set on its owner.
+  or any rule ending at a single slot: a single slot is filled from its owner.
 - A short node name that's still ambiguous, without its `outer--` prefix.
 - `> element` after a typed slot naming a type the slot can't hold.
 - A typed slot given another node (`dialog-options: button;`).
@@ -58,6 +58,6 @@ build (`--mode production`) fails on them, as on errors.
   the member.
 - A required slot with no node at its path: a warning; development builds render
   a missing-component placeholder.
-- A non-nullable prop that no rule sets on a placed node.
+- A non-nullable prop that no rule edits on a placed node.
 - A list in brackets (`path: ["a", "b"];`); lists take commas only.
 - `c(path, …)` outside `nodes`.

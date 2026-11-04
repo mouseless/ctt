@@ -14,7 +14,7 @@ module Bake::Output
     UNTRIED = "(no rules hit or missed)"
     NOTHING = "(nothing matches)"
     LIST    = ", "
-    SET     = "~~~"
+    EDIT    = "~~~"
     MISSED  = "..."
     HAS     = {true => {"+", Colorize::ColorANSI::Green}, false => {"-", Colorize::ColorANSI::Red}}
     VERBS   = {Explainer::ADDED => {"+++", Colorize::ColorANSI::Green}, Explainer::REMOVED => {"---", Colorize::ColorANSI::Red}}
@@ -64,7 +64,7 @@ module Bake::Output
       end
 
       if name.rules == 0
-        lines << INDENT * 2 + @paint.gray("(no rule #{name.valued ? "sets" : "adds"} #{name.name})")
+        lines << INDENT * 2 + @paint.gray("(no rule #{name.edited ? "edits" : "adds"} #{name.name})")
       elsif name.rules.nil? && name.lines.empty?
         lines << INDENT * 2 + @paint.gray(NO_HITS)
       end
@@ -111,8 +111,8 @@ module Bake::Output
     # `+++`, `---`, or `~~~` and the value it set. The model's annotation
     # reads as added.
     private def marker(entry : Baking::TraceEntry) : String
-      symbol, color = VERBS[verb(entry)]? || {SET, Colorize::ColorANSI::Yellow}
-      value = entry.value.try { |text| @paint.style(text, :green) } if symbol == SET
+      symbol, color = VERBS[verb(entry)]? || {EDIT, Colorize::ColorANSI::Yellow}
+      value = entry.value.try { |text| @paint.style(text, :green) } if symbol == EDIT
 
       [@paint.style(symbol, color), value].compact.join(GAP)
     end
@@ -135,7 +135,7 @@ module Bake::Output
 
     private def overridden(entry : Baking::TraceEntry) : String
       rule = entry.rule
-      symbol = VERBS[verb(entry)]?.try(&.[0]) || [SET, entry.value].compact.join(GAP)
+      symbol = VERBS[verb(entry)]?.try(&.[0]) || [EDIT, entry.value].compact.join(GAP)
       return @paint.struck(INDENT * 2, [{INIT + GAP + symbol, nil}]) unless rule
 
       arrow = GAP + @paint.arrow + GAP

@@ -19,10 +19,10 @@ A rule that reads an annotation another rule adds in the same order slot,
 written after it, never sees it: only where the two are written would decide.
 Bake warns at the filter, `reads .entity, which rules/domain.bake:9:3 adds later
 at the same order`; give one of them an order. The same goes for a property
-another rule sets (`.entity([rank])`) or a field (`[abstract]`), and for a build
-reading a property that a configure in its tier sets, since the tier's
+another rule edits (`.entity([rank])`) or a field (`[abstract]`), and for a
+build reading a property that a configure in its tier edits, since the tier's
 configures run after its builds: `reads entity.rank, which rules/base.bake:4:3
-sets after this build, in the configure phase; build it in a later tier`.
+edits after this build, in the configure phase; build it in a later tier`.
 Different orders, or the writer first, work as meant.
 
 **Layers.** Declarations apply by tier, then phase (build before configure),
