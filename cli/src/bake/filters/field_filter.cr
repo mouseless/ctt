@@ -1,8 +1,9 @@
 require "./filter"
 
 module Bake::Filters
-  # `[name$=description]`, or a bare `[field]`, true when the field is truthy
-  # as in JavaScript. On a member's fields, or on an annotation's.
+  # `[name$="Description"]`, or a bare `[field]`, true when the field is
+  # truthy as in JavaScript. On a member's fields, or on an annotation's.
+  # Text is matched as written.
   struct FieldFilter < Filter
     OPERATORS = {"=", "^=", "$=", "*="}
     # `[value>=100]`, numbers only; not built yet.
@@ -26,10 +27,10 @@ module Bake::Filters
 
       text = actual.try(&.as_s?)
       case operator
-      when "^=" then !!text.try(&.starts_with?(wanted(expected)))
-      when "$=" then !!text.try(&.ends_with?(wanted(expected)))
-      when "*=" then !!text.try(&.includes?(wanted(expected)))
-      else           expected.literal? && !expected.kind.text? ? actual == expected.to_json_any : text == wanted(expected)
+      when "^=" then !!text.try(&.starts_with?(expected.text))
+      when "$=" then !!text.try(&.ends_with?(expected.text))
+      when "*=" then !!text.try(&.includes?(expected.text))
+      else           expected.kind.text? ? text == expected.text : actual == expected.to_json_any
       end
     end
 
@@ -50,11 +51,6 @@ module Bake::Filters
       io << '[' << name
       expected.try { |value| io << operator << value }
       io << ']'
-    end
-
-    # Text as written; a kebab name as the model writes it.
-    private def wanted(expected : Syntax::Value) : String
-      expected.kind.name? ? Domain::Naming.pascal(expected.text) : expected.text
     end
 
     private def truthy?(value : JSON::Any?) : Bool
