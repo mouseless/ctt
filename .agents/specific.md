@@ -87,7 +87,7 @@ specs/00-basics/901-unclosed-rule/
   through `import "../../layers";`. A CLI spec copying a case copies them
   along (`SHARED_FILES`). Cases in `08-model` use their own, unrelated
   metamodels, so nothing about the C# shape gets hard-coded.
-- `inspect.yml` is a list of entries: a `command` (`bake inspect ':type' entity
+- `inspect.yml` is a list of entries: a `command` (`bake inspect 'type' entity
   --why-not`, as a `$` line writes it), the `expected` answers, one per
   question, `--why`'s first. The runner splits the command as a shell would and
   asks the library, not the CLI. `warnings.yml` and `error.yml` hold the
@@ -113,7 +113,7 @@ specs/00-basics/901-unclosed-rule/
 - Data is compared as values (key order ignored, array order not); text line by
   line.
 - Groups, in teaching order: `00-basics`, `01-annotations`, `02-relations`,
-  `03-slots`, `04-components`, `05-config`, `06-import`, `07-orders`,
+  `03-slots`, `04-nodes`, `05-config`, `06-import`, `07-orders`,
   `08-model`, `09-export`, `10-output`. `00-basics` introduces a plain import,
   so any case can share sheets; `06-import` covers the details. A fixture MUST
   NOT use syntax no earlier group introduced; a case needing a later feature

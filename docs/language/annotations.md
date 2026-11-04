@@ -53,7 +53,8 @@ annotations {
   places it only on a type named `Order`. An `add` whose rule's element names no
   kind the annotation targets is a build error.
 - Every other declaration in a member's rule sets one of its fields
-  ([Declarations](declarations.md)).
+  ([Declarations](declarations.md)). So `entity: none;` doesn't remove an
+  annotation; it clears a field named `entity`. `remove: entity;` does.
 
 ## Editing
 

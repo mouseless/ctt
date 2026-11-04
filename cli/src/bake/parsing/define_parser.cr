@@ -7,7 +7,10 @@ module Bake::Parsing
     MODEL      = "model"
     METAMODEL  = "metamodel"
     SOURCES    = {MODEL, METAMODEL}
-    SRC        = "src"
+    # Kinds the language defines that bake doesn't build yet.
+    UNBUILT = {"relation", "node"}
+    KINDS   = [ANNOTATION, LAYER, MODEL, METAMODEL] + UNBUILT.to_a
+    SRC     = "src"
 
     TIER     = "tier"
     LEVEL    = "level"
@@ -30,7 +33,10 @@ module Bake::Parsing
       case kind.text
       when ANNOTATION then annotations(@parsers.configs.parse_body)
       when LAYER      then layers(@parsers.configs.parse_body)
-      else                 raise Diagnostics::NotSupportedError.new(kind.position, "#{SheetParser::DEFINE} #{kind.text}")
+      else
+        raise UnknownDefineError.new(kind.position, kind.text, KINDS) unless UNBUILT.includes?(kind.text)
+
+        raise Diagnostics::NotSupportedError.new(kind.position, "#{SheetParser::DEFINE} #{kind.text}")
       end
     end
 

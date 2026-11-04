@@ -27,5 +27,6 @@ module Bake::Parsing
   sheet_error UnclosedError, opener : String, message: "unclosed '#{opener}'"
   sheet_error UnclosedStringError, message: "unclosed string"
   sheet_error UnexpectedCharacterError, char : Char, message: "unexpected character '#{char}'"
+  sheet_error UnknownDefineError, kind : String, kinds : Enumerable(String), message: "unknown define kind '#{kind}'#{Diagnostics::Hint.for(kind, kinds)}"
   sheet_error UnknownPlacementError, name : String, message: "unknown placement '#{name}'; use at, before or after"
 end

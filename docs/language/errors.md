@@ -11,7 +11,7 @@ checking what the sheets mean. Warnings use the same format: a development build
 build (`--mode production`) fails on them, as on errors.
 
 - An unknown annotation, node, slot, kind, tier, level, function, setting,
-  export or target name.
+  export, target or define kind name.
 - An `import` or a `src` naming no file.
 - A model file that isn't valid JSON, or a member without a name.
 - A `define model` without a `define metamodel`.

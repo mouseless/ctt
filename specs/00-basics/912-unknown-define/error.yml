@@ -1,0 +1,4 @@
+expected:
+- { line: 3, column: 8, message: "unknown define kind 'component'" }
+- { line: 7, column: 8, message: "unknown define kind 'annotaion'; did you mean 'annotation'?" }
+- { line: 11, column: 8, message: "'define node' is not supported yet" }
