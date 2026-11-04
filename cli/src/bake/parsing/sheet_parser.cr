@@ -19,7 +19,7 @@ module Bake::Parsing
         @parsers.recovering { parse_item(definitions, items) }
       end
 
-      Syntax::Sheet.new(definitions, items)
+      Syntax::Sheet.new(definitions, items, @parsers.warnings)
     end
 
     private def parse_item(definitions : Array(Syntax::AnnotationDefinition), items : Array(Syntax::Target | Syntax::Import | Syntax::ConfigBlock | Syntax::ExportBlock | Syntax::LayerEntry | Syntax::Source)) : Nil
@@ -55,17 +55,23 @@ module Bake::Parsing
       Syntax::Import.new(path.text, path.position)
     end
 
+    # A target bake doesn't build yet is still parsed, so its syntax errors
+    # show, then skipped with a warning.
     private def parse_target : Syntax::Target
       kind = cursor.advance
-      @parsers.keeping { raise Diagnostics::NotSupportedError.new(kind.position, kind.text) unless BUILT.includes?(kind.text) }
+      built = BUILT.includes?(kind.text)
+      @parsers.skipped(kind.position, kind.text) unless built
       order, default = @parsers.orders.parse
       @parsers.keeping { raise DefaultPlacementError.new(kind.position) if default }
 
       open = cursor.expect(TokenKind::LeftBrace, "{")
       rules = [] of Syntax::Rule
-      @parsers.composing(COMPOSE.includes?(kind.text)) do
-        cursor.until_closed(open) { @parsers.recovering { rules.concat(@parsers.rules.parse) } }
+      parse = -> do
+        @parsers.composing(COMPOSE.includes?(kind.text)) do
+          cursor.until_closed(open) { @parsers.recovering { rules.concat(@parsers.rules.parse) } }
+        end
       end
+      built ? parse.call : @parsers.unbuilt { parse.call }
 
       Syntax::Target.new(kind.text, kind.position, order, rules)
     end

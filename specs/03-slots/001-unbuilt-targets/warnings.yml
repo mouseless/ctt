@@ -1,0 +1,7 @@
+match: exact
+expected:
+- { file: main.bake, line: 3, column: 8, severity: warning, message: "'define node' is not supported yet; skipped", hint: null }
+- { file: main.bake, line: 7, column: 8, severity: warning, message: "'define relation' is not supported yet; skipped", hint: null }
+- { file: main.bake, line: 11, column: 1, severity: warning, message: "'slots' is not supported yet; skipped", hint: null }
+- { file: main.bake, line: 15, column: 1, severity: warning, message: "'relations' is not supported yet; skipped", hint: null }
+- { file: main.bake, line: 19, column: 1, severity: warning, message: "'nodes' is not supported yet; skipped", hint: null }

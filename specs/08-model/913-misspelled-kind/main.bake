@@ -1,0 +1,9 @@
+define metamodel { src: "./schema.json"; }
+
+define annotation {
+  audited { target: table; }
+}
+
+annotations {
+  tabel { add: audited; }
+}

@@ -77,6 +77,18 @@ module Bake::Parsing
       end
     end
 
+    # Past the `}` closing `open`, nested blocks included, reading nothing.
+    def skip_block(open : Token) : Nil
+      depth = 1
+      until depth.zero?
+        raise UnclosedError.new(open.position, open.text) if at_end?
+
+        kind = advance.kind
+        depth += 1 if kind.left_brace?
+        depth -= 1 if kind.right_brace?
+      end
+    end
+
     def until_closed(open : Token, &) : Nil
       until accept?(TokenKind::RightBrace)
         raise UnclosedError.new(open.position, open.text) if at_end?

@@ -9,6 +9,7 @@ module Bake::Parsing
     getter selectors : SelectorParser { SelectorParser.new(self) }
     getter declarations : DeclarationParser { DeclarationParser.new(self) }
     getter errors = [] of Error
+    getter warnings = [] of Diagnostics::Diagnostic
     # Inside a compose target, where `::name` is a slot; not built yet.
     getter? composing = false
 
@@ -22,6 +23,25 @@ module Bake::Parsing
       yield
     ensure
       @composing = false
+    end
+
+    # A block bake doesn't build yet, `what` naming it: a warning, and the
+    # block is left out, so the rest of the run still bakes.
+    def skipped(at : Position, what : String) : Nil
+      @warnings << Diagnostics::Diagnostic.at(at, Diagnostics::Diagnostic::WARNING, "'#{what}' is not supported yet; skipped")
+    end
+
+    # Runs the block, dropping the "not supported yet" errors it raises: what
+    # a skipped block holds has its one warning.
+    def unbuilt(&) : Nil
+      before = @errors.size
+      begin
+        yield
+      ensure
+        kept = @errors[before..].reject(Diagnostics::NotSupportedError)
+        @errors.truncate(0, before)
+        @errors.concat(kept)
+      end
     end
 
     # Checks what's already read; an error in it is kept, and nothing is

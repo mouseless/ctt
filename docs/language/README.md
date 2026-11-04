@@ -57,7 +57,10 @@ JSON data, and a metamodel (a JSON Schema) describes its shape.
 
 Read what your task needs; each file stands alone. The language is specified
 whole, but bake builds part of it so far: a file with unbuilt parts starts by
-naming them, and a sheet using one gets "not supported yet".
+naming them, and a sheet using one gets "not supported yet". A whole block bake
+doesn't build yet, a `relations`, `slots` or `nodes` target or a `define
+relation` or `define node`, is a warning instead: it's skipped, so the sheets
+around it still bake. Its syntax is still checked.
 
 | Group   | File                               | Covers                                                | Read it for                     |
 | ------- | ---------------------------------- | ----------------------------------------------------- | ------------------------------- |

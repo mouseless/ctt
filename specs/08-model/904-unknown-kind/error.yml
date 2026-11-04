@@ -3,4 +3,4 @@ expected:
   line: 8
   column: 3
   severity: error
-  message: unknown kind 'type'
+  message: "unknown kind 'type'; the metamodel's kinds are module, table and column"

@@ -1,7 +1,8 @@
 # Relations
 
 Not built yet: the `relations` target, `define relation`, and reading relations
-(`..x`, `:relation()`, `.r()`); using them says "not supported yet".
+(`..x`, `:relation()`, `.r()`). The two blocks are skipped with a warning;
+reading relations says "not supported yet".
 
 A relation links members through their annotations; it has no name of its own.
 `define relation` declares which annotations link, and `relations` links

@@ -1,6 +1,7 @@
 # Nodes
 
-Not built yet: the `nodes` target and `define node`.
+Not built yet: the `nodes` target and `define node`, both skipped with a
+warning.
 
 Nodes make the output tree; in a UI, they're its components. `define node`
 declares them, and `nodes` places and configures them.

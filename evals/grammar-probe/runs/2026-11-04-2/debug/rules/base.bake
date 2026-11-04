@@ -1,0 +1,12 @@
+define annotation {
+  entity { target: type; }
+  dangerous { target: method; }
+}
+
+annotations {
+  /* everything persisted is an entity */
+  type#customer, type#order, type#order-line { add: entity; }
+
+  /* deleting or cancelling an entity can't be undone */
+  type.entity method#delete, type.entity method#cancel !override { add: dangerous; }
+}

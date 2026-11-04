@@ -14,17 +14,46 @@ Prototyping; no PRs yet.
 
 Every eval run adds its agent's spec gaps to the list below.
 
-**Pick up here:** the grammar probe run, first in the work order; then the baked
-coverage gaps for annotations and relations, from G10 on, in
-[evals/baked-coverage/](evals/baked-coverage/README.md#gaps). The enrich and
-compose redesign and `inspect`'s one question are done (2026-11-04): spec,
+**Pick up here:** the improvements, first in the work order: the probe gaps and
+cutting the probe's cost. Then the grammar probe run again, on the reference
+machine; then the baked coverage gaps for annotations and relations, from G10
+on, in [evals/baked-coverage/](evals/baked-coverage/README.md#gaps). The enrich
+and compose redesign and `inspect`'s one question are done (2026-11-04): spec,
 corpus, sheets and code.
 
 ## Work order
 
-- [ ] The grammar probe run the redesign and `inspect` changed: its setup is on
-  the new syntax and commands
-  ([evals/grammar-probe/](evals/grammar-probe/README.md)).
+- [ ] Improvements, before the next probe run:
+  - cost cutting, from the 2026-11-04 runs: net tokens rose to about 50,000
+    while tool calls and time halved, since the agent reads whole files in a few
+    big reads, and the three documents grew 38% in a week (about 18,300 to
+    25,200 tokens; `docs/cli.md` 3,400 to 5,100, `selectors.md` 1,050 to 2,000):
+    - move `inspect` out of `docs/cli.md` into its own `docs/inspect.md`, about
+      half of `cli.md`, linked from `cli.md` and the language README, so a task
+      that only runs `bake` skips it
+    - note which topic files each probe task reads, and trim or split the ones
+      every task reads whole but uses a part of
+    - record each document's size in tokens with every probe run, so growth
+      shows beside cost
+  - probe gaps left from the `evals/grammar-probe` runs:
+    - a query page can't be expressed without `plural()`, and which members get
+      a page is unsaid (2 runs; settles with the built-in functions of the
+      annotations gaps and the pages export)
+    - `[rank]` is truthiness, so `rank: 0` fails it; there's no filter for "the
+      property is set" (3 runs)
+    - a miss shows what its rule expected, not the rule's reason, so a comment
+      saying why a rule exists never shows on a miss (2026-11-04-2)
+    - whether `slots` rules run before `nodes` rules sharing their order slot
+      (both `theme base`) is unsaid; a sheet relying on it falls back on file
+      order (2026-11-04-2)
+  - unbuilt blocks (`relations`, `slots`, `nodes`, `define relation`, `define
+    node`) warn and are skipped (2026-11-04), so enrich sheets bake beside
+    compose ones; each turns back into a real block as it's built
+- [ ] The grammar probe run the redesign and `inspect` changed
+  ([evals/grammar-probe/](evals/grammar-probe/README.md)): two runs on
+  2026-11-04, the second after fixing the first's gaps. Not over: after the
+  improvements above, fix every probe gap left and rerun, on the reference
+  machine.
 - [ ] Baked coverage gaps, annotations and relations: settle in
   [docs/language/](docs/language/README.md) what the coverage check found for
   them, so every domain and REST rule of
@@ -53,30 +82,6 @@ corpus, sheets and code.
   order's label in inspect: `???+0005` keeps four digits, but a global offset
   spans 32 bits (`!global max` would print `???+2147483637`), so it needs its
   own eight-character form, something like `########`.
-- [ ] Improvements:
-  - probe gaps left from the `evals/grammar-probe` runs:
-    - a query page can't be expressed without `plural()`, and which members get
-      a page is unsaid (2 runs; settles with the built-in functions of the
-      annotations gaps and the pages export)
-    - `[rank]` is truthiness, so `rank: 0` fails it; there's no filter for
-      "the property is set" (2 runs)
-    - `bake.ebnf`'s `COMMENT` has only `/* … */`, while the language README and
-      bake also take `//` to the line's end (2026-11-04)
-    - `bake.ebnf`'s `body` makes a declaration's `;` optional (`declaration
-      ";"?`), while bake and declarations.md require it before `}`; the agent
-      trusted the grammar and missed B2's item 5 (2026-11-04)
-    - a removal that ran before the add, with nothing to remove yet, no longer
-      shows in inspect, since a remove that drops nothing isn't logged: D's
-      too-early removal read as absent, and the agent had to infer it
-      (2026-11-04)
-    - `^=` matches case, as the docs say, but nothing says whether "starts with
-      Order" should also match `Orderly`: no word-boundary match (2026-11-04)
-    - kind names (`property`, `parameter`) come from the metamodel, which the
-      documents can't show, so a reader can't confirm them without it
-      (2026-11-04)
-    - a compose sheet can't sit under `rules/` beside enrich sheets while nodes
-      and slots aren't built: its "not supported yet" stops the whole run, so C
-      needed an entry sheet of its own (2026-11-04)
 - [ ] Build what annotations need before relations, and test it with real
   runs: what the annotations gaps settled, so the coverage check's annotation
   rules run without relations.

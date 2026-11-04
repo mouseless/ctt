@@ -1,5 +1,7 @@
 module Bake::Syntax
-  record Sheet, annotations : Array(AnnotationDefinition), items : Array(Target | Import | ConfigBlock | ExportBlock | LayerEntry | Source)
+  # `warnings` are what parsing skipped: blocks bake doesn't build yet.
+  record Sheet, annotations : Array(AnnotationDefinition), items : Array(Target | Import | ConfigBlock | ExportBlock | LayerEntry | Source),
+    warnings : Array(Diagnostics::Diagnostic) = [] of Diagnostics::Diagnostic
   record Target, kind : String, position : Position, order : OrderSpec?, rules : Array(Rule)
   record Import, path : String, position : Position
   record ConfigBlock, settings : Array(Setting)

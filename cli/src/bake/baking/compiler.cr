@@ -41,7 +41,7 @@ module Bake::Baking
         {type.key, type.properties.compact_map { |name, property| name unless property.nullable }}
       end
 
-      Program.new(steps, rules, @layers.warnings + order_warnings(steps) + phase_warnings(steps), required)
+      Program.new(steps, rules, @bundle.warnings + @layers.warnings + order_warnings(steps) + phase_warnings(steps), required)
     end
 
     # A rule reading an annotation that a rule in the same order slot adds

@@ -1,7 +1,7 @@
 # Slots
 
-Not built yet: the `slots` target. Its paths are node paths, as in
-[nodes.md](nodes.md#node-paths).
+Not built yet: the `slots` target, skipped with a warning. Its paths are node
+paths, as in [nodes.md](nodes.md#node-paths).
 
 A slot is a node's named place for other nodes, declared in `define node`. Slots
 resolve on their own; the `slots` target only decides which members fill a slot

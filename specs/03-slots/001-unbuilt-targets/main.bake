@@ -1,5 +1,13 @@
 define metamodel { src: "../../model.schema.json"; }
 
+define node {
+  button { label: string?; }
+}
+
+define relation {
+  owner { from: type; to: type; }
+}
+
 slots {
   page ::title { add: c(type).methods; }
 }

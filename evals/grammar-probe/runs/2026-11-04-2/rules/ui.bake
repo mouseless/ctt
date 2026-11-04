@@ -1,0 +1,54 @@
+define annotation {
+  query { target: type; }
+  updater { target: method; }
+}
+
+define layer {
+  tier {
+    /* compose reads dangerous, which base.bake adds in derived */
+    theme { after: derived; }
+  }
+  level {
+    override { at: last; }
+  }
+}
+
+config {
+  order {
+    slots: theme base;
+    nodes: theme base;
+  }
+}
+
+define node {
+  page {
+    title: slot(page-title)?;
+  }
+
+  page-title {
+    actions: slots(button);
+  }
+
+  button {
+    label: string?;
+    variant: string?;
+  }
+}
+
+slots {
+  // a query page lists its updaters in the title's actions
+  page.query ::title ::actions { add: c(type).methods.filter(a(updater)); }
+}
+
+nodes {
+  // each updater is a button, labelled with its title-cased name
+  page.query ::title ::actions(:method.updater) {
+    add: button { label: l(c(member).name.title()); }
+  }
+
+  // the theme's default look for title actions
+  page.query ::title ::actions > button:method.updater { variant: "primary"; }
+
+  // dangerous actions must stand out, whatever the theme says
+  page.query ::title ::actions > button:method.updater.dangerous !override { variant: "danger"; }
+}

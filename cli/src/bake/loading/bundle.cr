@@ -14,6 +14,8 @@ module Bake::Loading
     getter settings = [] of {Syntax::Setting, Path}
     getter sources = [] of {Syntax::Source, Path}
     getter exports = [] of Syntax::Setting
+    # What parsing skipped, as warnings.
+    getter warnings = [] of Diagnostics::Diagnostic
     getter sheet_count = 0
     getter parse_time = Time::Span.zero
 
@@ -35,6 +37,7 @@ module Bake::Loading
       started = Time.instant
       sheet, errors = Parsing::Parser.parse_all(text, path.relative_to(@base).to_posix.to_s)
       @errors.concat(errors)
+      @warnings.concat(sheet.warnings)
       @parse_time += Time.instant - started
       @definitions.concat(sheet.annotations)
       sheet.items.each do |item|

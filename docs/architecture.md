@@ -130,6 +130,13 @@ read, such as a `define` entry or a misplaced `!default`: it keeps the error and
 skips nothing. Only the tokenizer's errors, an unclosed string or comment, end a
 sheet.
 
+A block bake doesn't build yet, a `relations`, `slots` or `nodes` target or a
+`define relation` or `define node`, is a warning, not an error
+(`ParserRegistry#skipped`). A target is still parsed, so its syntax errors show,
+with its "not supported yet" errors dropped (`#unbuilt`); a define is skipped to
+its `}` (`TokenCursor#skip_block`). The sheet carries the warnings, and the
+program reports them with its own.
+
 ### Prepare
 
 Prepare gathers what the sheets name and compiles the rules.

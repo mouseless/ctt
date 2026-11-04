@@ -28,7 +28,18 @@ module Bake::Baking
   # An annotation unknown to the run; a hint only where a name is offered.
   sheet_error UnknownAnnotationError, name : String, candidates : Enumerable(String) = [] of String, message: "unknown annotation '#{name}'#{Diagnostics::Hint.for(name, candidates)}"
   sheet_error UnknownFieldError, kind : String, field : String, message: "'#{kind}' has no field '#{field}'"
-  sheet_error UnknownKindError, kind : String, kinds : Enumerable(String), message: "unknown kind '#{kind}'#{Diagnostics::Hint.for(kind, kinds)}"
+  # An unknown kind, with the metamodel's kinds listed: a reader without the
+  # metamodel learns them from one `bake check`.
+  sheet_error UnknownKindError, kind : String, kinds : Enumerable(String), message: UnknownKindError.text(kind, kinds.to_a) do
+    def self.text(kind : String, kinds : Array(String)) : String
+      text = "unknown kind '#{kind}'"
+      hint = Diagnostics::Hint.for(kind, kinds)
+      return text + hint if kinds.empty?
+
+      listed = kinds.size == 1 ? "only kind is #{kinds.first}" : "kinds are #{kinds[...-1].join(", ")} and #{kinds.last}"
+      hint.empty? ? "#{text}; the metamodel's #{listed}" : "#{text}#{hint} The metamodel's #{listed}"
+    end
+  end
   sheet_error UnknownLayerError, name : String, names : Enumerable(String), message: "unknown tier or level '#{name}'#{Diagnostics::Hint.for(name, names)}"
   sheet_error UnknownPropertyError, named : String, property : String, properties : Enumerable(String), message: "'#{named}' has no property '#{property}'#{Diagnostics::Hint.for(property, properties)}"
   sheet_error UnknownTypeError, type : String, message: "unknown type '#{type}'#{Diagnostics::Hint.for(type, Compiler::TYPES)}"

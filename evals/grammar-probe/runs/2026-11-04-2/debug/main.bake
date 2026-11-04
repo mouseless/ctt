@@ -1,0 +1,14 @@
+define metamodel { src: "../../../../../specs/model.schema.json"; }
+define model { src: "../../../model.json"; }
+
+export {
+  model: ".baked/model.baked.json";
+}
+
+define layer {
+  level {
+    override { at: last; }
+  }
+}
+
+import "./rules/*";

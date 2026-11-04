@@ -121,6 +121,7 @@ OrderLine no Delete. The question: `bake inspect annotations
 | 2026-11-02-3 | 40,800 | 47    | 385 s | E 24/24 | B2 10/10 | not bakeable | fixed |
 | 2026-11-02-4 | 41,400 | 44    | 380 s | E 24/24 | B2 10/10 | not bakeable | fixed |
 | 2026-11-04   | 53,800 | 22    | 226 s | E 24/24 | B2 9/10  | not bakeable | fixed |
+| 2026-11-04-2 | 50,700 | 22    | 198 s | E 24/24 | B2 10/10 | skipped      | fixed |
 
 Opus 5.5 throughout; D "fixed" means both bugs found and fixed. Net tokens and
 time are the totals minus a base of 24,350 tokens and 3 s, measured on
@@ -206,5 +207,17 @@ in an entry sheet of its own, and stops on "not supported yet". D found both
 causes with `inspect --misses` and moved `!override` to the removal; the
 too-early removal no longer showed, as a remove that drops nothing isn't logged,
 so the agent inferred it from the add's order. A check of the transcript found
-no reads outside the three docs and the run folder. Its 6 gaps are in
-[PLAN.md](../../PLAN.md).
+no reads outside the three docs and the run folder. Its 6 gaps were fixed the
+same day, one a false alarm (`//` is in the grammar).
+
+2026-11-04-2: rerun after the first run's gaps were fixed: the grammar's `;`,
+the docs on `^=` and kind names, unbuilt blocks skipped with a warning, and a
+removal with nothing to remove shown as `(nothing changed)`. Base 21,774 tokens,
+3 s. Per task: E 33,745 net tokens, 11 tools, 59 s; B2 2,400, 1, 35 s; C 11,000,
+6, 71 s; D 3,500, 4, 33 s. B2 scored 10 of 10, citing the sharpened sentence on
+`;`. C put its sheet under `rules/` beside E's; bake skipped its `define node`,
+`slots` and `nodes` with a warning each, and E's rules still baked ("skipped":
+syntax checked, nothing run). D read the too-early removal off inspect, `--- …
+(nothing changed)` under the `M±O` add, and raised it with `!override +10`. A
+check of the transcript found no reads outside the three docs and the run
+folder. Its gaps are in [PLAN.md](../../PLAN.md).

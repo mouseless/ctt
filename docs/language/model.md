@@ -45,6 +45,10 @@ other tools.
   without the metamodel declaring it; it's absent until the member has one.
 - Bake's own keys start with `$`, so no field of the model can collide with
   them.
+- Kind names are the metamodel's, so a selector names a kind as its `$def` does:
+  `type`, `property`. An unknown kind fails, listing the ones there are:
+  `unknown kind 'tabel'; did you mean 'table'? The metamodel's kinds are module,
+  table and column`.
 - Only kinds hold annotations and links. A kind named like something bake
   reserves (`member`, or a pseudo-class such as `has` or `first`) is a build
   error.
