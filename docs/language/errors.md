@@ -10,14 +10,14 @@ checking what the sheets mean. Warnings use the same format: a development build
 (`--mode development`, the default) reports them and goes on, and a production
 build (`--mode production`) fails on them, as on errors.
 
-- An unknown annotation, role, component, slot, kind, tier, level, function,
-  setting, export or target name.
+- An unknown annotation, node, slot, kind, tier, level, function, setting,
+  export or target name.
 - An `import` or a `src` naming no file.
 - A model file that isn't valid JSON, or a member without a name.
 - A `define model` without a `define metamodel`.
 - A metamodel `$ref` outside the document, other than `bake:annotations`.
 - A kind named like something bake reserves (`member`, a pseudo-class).
-- A reference or an `of` naming two members.
+- A reference or a link's `to` naming two members.
 - `export` in an imported sheet.
 - A function name that means nothing, or a plugin function named like a built-in
   one.
@@ -33,27 +33,31 @@ build (`--mode production`) fails on them, as on errors.
   that a configure in its tier sets, since configures run after the tier's
   builds.
 - A name defined as both a tier and a level.
-- A `:annotation(name [property])` filter on a property the annotation doesn't
-  declare.
-- A role whose `opposite` doesn't name it back.
+- An annotation filter or part (`.x([p])`, `:annotation(x[p])`, `::x([p])`) on a
+  property the annotation doesn't declare.
+- A `define relation` entry listing more than one annotation (`locatable: query,
+  locator;`), a key repeated there, or an annotation in two relations.
+- Text in a filter without quotes (`[name^=get]`): text is always quoted.
+- A declaration setting a member's `name`, its id.
 - An annotation property it doesn't declare, a value of the wrong type, or
   `none` on a non-nullable property.
 - An annotation still missing a non-nullable property when the run ends.
-- A rule whose kind filter names no kind its annotation targets.
+- An `add` whose rule's element names no kind the annotation targets.
 - An `x-ref` naming no kind.
-- A component element or slot in `annotations` or `relations`.
+- A node as an element in `annotations` or `relations`, or a kind as one in
+  `slots` or `nodes`, where it's `:kind`.
 - A `slots` path that doesn't end in a slot.
 - A declaration other than `add` or `remove` in a rule that ends at a list slot,
   or any rule ending at a single slot: a single slot is set on its owner.
-- A short component name that's still ambiguous, without its `outer--` prefix.
+- A short node name that's still ambiguous, without its `outer--` prefix.
 - `> element` after a typed slot naming a type the slot can't hold.
-- A typed slot given another component (`dialog-options: button;`).
+- A typed slot given another node (`dialog-options: button;`).
 - Numbers or names side by side (`page-sizes: 5 10;`): only texts join.
 - A list of more than one item where one value is expected, at the rule, naming
   the member.
-- A required slot with no component at its path: a warning; development builds
-  render a missing-component placeholder.
-- A non-nullable prop that no rule sets on a placed component.
-- Nested brackets (`[method[type#order]]`).
+- A required slot with no node at its path: a warning; development builds render
+  a missing-component placeholder.
+- A non-nullable prop that no rule sets on a placed node.
+- Brackets directly inside brackets (`[method[type#order]]`); `:attr()` nests.
 - A list in brackets (`path: ["a", "b"];`); lists take commas only.
-- `c(path, …)` outside `components`.
+- `c(path, …)` outside `nodes`.

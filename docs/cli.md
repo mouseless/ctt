@@ -4,19 +4,19 @@ How to run `bake` and read what it prints. What the language does is in
 [language/](language/README.md).
 
 ```sh
-bake                                        # bake main.bake in this folder
-bake app                                    # bake app/main.bake
-bake --dry                                  # do everything but write files
-bake inspect Order.Cancel --id --why        # why Order.Cancel has its values
-bake inspect ':type' entity --why-not       # why some types aren't entities
-bake inspect '*' --why --why-not > all.log  # everything, for every member
+bake                                              # bake main.bake in this folder
+bake app                                          # bake app/main.bake
+bake --dry                                        # do everything but write files
+bake inspect annotations Order.Cancel --id        # what Order.Cancel got, and why
+bake inspect annotations 'type::entity' --misses  # why some types aren't entities
+bake inspect annotations '*' --misses > all.log   # everything, for every member
 ```
 
 ## Commands
 
 ```text
 bake [<entry>] [run] [--dry] [options]
-bake [<entry>] inspect <target> [<name>] [--id] [--why] [--why-not] [options]
+bake [<entry>] inspect <target> <selector> [<property>] [--id] [--misses] [options]
 bake [<entry>] check [--skip-functions] [options]
 ```
 
@@ -51,8 +51,8 @@ like `PATH`).
 | `--agent`                        | all       | `--format yaml --color never`, unless given otherwise ([agents](#agents))                    |
 | `-h`, `--help`                   | all       | prints the usage                                                                             |
 | `--dry`                          | `run`     | writes nothing, saying what it would write                                                   |
-| `--why`, `--why-not`             | `inspect` | the questions to answer                                                                      |
-| `--id`                           | `inspect` | reads the target as a full id, not a selector                                                |
+| `--misses`                       | `inspect` | adds what missed to what hit                                                                 |
+| `--id`                           | `inspect` | reads the selector as a full id                                                              |
 | `--skip-functions`               | `check`   | leaves function names unchecked; not built yet                                               |
 
 An option meant for one command is unknown to the others.
@@ -90,9 +90,9 @@ baked 3 sheets into 1 file in 1.1 ms
 - Every problem reads `file:line:col: severity: message`, with "did you mean"
   when a name is close, one per line. Bake lists every error it finds
   ([which, and how](language/errors.md)).
-- Some add a next step, as git does:
-  `hint: bake inspect 'Order' ui-route.path --id --why-not`, or
-  `hint: add a search path with --lib or BAKE_LIB`.
+- Some add a next step, as git does: `hint: bake inspect annotations
+  'Order::ui-route' path --id --misses`, or `hint: add a search path with --lib
+  or BAKE_LIB`.
 - Warnings come first. With `--mode production` they're errors, and nothing is
   written.
 - A run with nothing to export says `nothing exported (export adds model,
@@ -106,78 +106,117 @@ baked 3 sheets into 1 file in 1.1 ms
 
 ## inspect
 
-`bake inspect <target> [<name>]` explains what happened to some members.
+`bake inspect <target> <selector> [<property>]` explains what happened: what hit
+some members, and with `--misses`, what didn't.
 
-**The target** says which members:
+**The target** is the target block the selector belongs to, as in a sheet:
+`annotations`, `relations`, `slots` or `nodes`. It says which tree the selector
+walks and what a part means: `type#order::query` is the annotation with
+`annotations`, the link with `relations`. Only `annotations` is built yet; the
+others say "not supported yet".
 
-- a selector, as in a sheet: `':method#cancel'`;
-- with `--id`, a [full id](language/model.md), as headings print it:
-  `Order`, `Order.Cancel`, `Customer.Delete.id` (every member with that id,
-  overloads included);
+**The selector** says which members:
+
+- a selector, as in a sheet: `'method#cancel'`. A part names what to explain:
+  `'method#cancel::dangerous'` is the `dangerous` annotation, and in `inspect`
+  it names it even on a member that lacks it;
+- with `--id`, a [full id](language/model.md), as headings print it, with an
+  optional part: `Order`, `Order.Cancel::dangerous`, `Customer.Delete.id` (every
+  member with that id, overloads included); `--id` works with `annotations` and
+  `relations`;
 - `'*'` for every member (quote it, or the shell expands it);
-- a rule's location, `rules/base.bake:8:3`: with `--why`, each member it touched
-  and the history of each value it touched, so its lines show winning or struck
-  under what beat them. With `--why-not`, why it hit nothing; not built yet.
+- a rule's location, `rules/base.bake:8:3`, which needs no target: each member
+  it touched and the history of each value it touched, so its lines show winning
+  or struck under what beat them. With `--misses`, why it hit nothing; not built
+  yet.
 
-**The questions:**
+When nothing matches, or the selector doesn't parse, but it is a member's full
+id, bake suggests `--id`: `hint: bake inspect annotations 'Order.Cancel' --id`.
 
-- `--why` shows each value's history: what set it, and what it overrode.
-- `--why-not` shows why a member didn't get something: each rule that would
-  have added it, and what that rule expected, judged as the member was when
-  the rule ran, not as it ends up.
-- Give both to get both answers, `--why`'s first.
+**The property** narrows the answer to one property of the part's annotation:
+`bake inspect annotations 'type#order::ui-route' path`. Without a part, the
+answer covers every annotation; without a property, every value of the part.
 
-When nothing matches, or the target doesn't parse, but it is a member's full
-id, bake suggests `--id`: `hint: bake inspect 'Order.Cancel' --id --why`.
-
-**The name** narrows the answer to one annotation (`dangerous`) or one
-property (`ui-route.path`), for both questions. Without it, `--why` shows every
-value and `--why-not` every miss.
+**The answer** lists what hit: each value's history, what set it and what it
+overrode. `--misses` adds each rule that would have added or set it but didn't,
+and what that rule expected, judged as the member was when the rule ran, not as
+it ends up.
 
 ```text
-$ bake inspect ':method#cancel' --why
-why -> method Order.Cancel
-  dangerous
-    M±O+0000 --- :type#order :method#cancel -> "can be reopened" -> rules/overrides.bake:3:3
-  ~~M±B+0000 +++ :type.entity :method#cancel -> rules/domain.bake:14:3~~
+$ bake inspect annotations 'method#cancel'
+method Order.Cancel
+- dangerous
+    M±O+0000 --- type#order method#cancel -> "can be reopened" -> rules/overrides.bake:3:3
+  X M±B+0000 +++ type.entity method#cancel -> rules/domain.bake:14:3 X
 
-$ bake inspect ':method#approve' dangerous --why-not
-why not -> method Order.Approve
-  dangerous
-    M±B+0000 :type.entity :method#delete -> expected name to be #delete but it is #approve -> rules/domain.bake:14:3
+$ bake inspect annotations 'method#approve::dangerous' --misses
+method Order.Approve
+- dangerous
+    M±B+0000 xxx type.entity method#delete -> expected name to be #delete but it is #approve -> rules/domain.bake:14:3
+
+$ bake inspect annotations 'type#order::ui-route' path
+type Order
++ ui-route.path
+    M~O+0000 ~~~ "orders" type#order::ui-route -> rules/overrides.bake:3:3
+  X M~B+0000 ~~~ "order" type.entity::ui-route -> rules/domain.bake:8:3 X
 ```
 
 How to read it:
 
-- Each member gets a heading (`why -> method Order.Cancel`), then each value
-  or name, then its lines.
-- A line starts with the rule's order (`M±O+0000`, as in baked's inspect) and
-  ends with the rule's location. An arrow sets off the parts in between: the
-  rule's reason (its comment) or what it expected.
+- Each member gets a heading at column 0, its kind and full id (`method
+  Order.Cancel`). Each value or name follows at column 2, with `+` or `-` in the
+  two columns before it: whether the member has it when the run ends. Its lines
+  follow at column 4.
+- A line starts with the rule's order (`M±O+0000`, as in baked's inspect), then
+  a marker, and ends with the rule's location. An arrow sets off the parts in
+  between: the rule's reason (its comment) or what it expected.
+- The marker: `+++` added, `---` removed, `~~~` set, with the value after it,
+  and `xxx` missed, yellow on a terminal. A value from the model has no order
+  and reads `"order" from the model`.
 - An order reads most significant part first, as [orders](language/order.md)
   sort: the tier's first letter, the phase (`±` build, `~` configure), the
   level's first letter, and the offset as four signed digits. `M±B+0000` is a
   main build at base level, at zero; `T~O-4990` a theme configure at override
   level, at `min`. A global order shows `???`.
-- In `--why`, the winner comes first. Older lines it overrode are struck
-  through (`~~…~~` in plain text). `+++` means added, `---` removed.
-- A property shows its value instead of `+++`: `M~B+0000 "orders" …`. A
-  value from the model has no order and reads `"order" from the model`.
-- A multiple annotation keeps every add since its last removal; only older
-  lines are struck.
-- `--why-not` for a property also lists a rule whose selector matches but
-  finds no annotation to set it on.
-- When every rule adding an annotation hit, but a later rule removed it,
-  `--why-not` shows that removal (`---`) instead of a note.
+- The winner comes first. Older lines it overrode are struck through: in plain
+  text, `X ` before the order and ` X` after the location.
+- A multiple annotation keeps every add since its last removal; only older lines
+  are struck. One instance reads with its index, counted from 0 as in
+  JavaScript: `api-action[0].method`. A single annotation has none.
+- With `--misses`, a property also lists a rule whose selector matches but finds
+  no annotation to set it on.
 - An expectation reads `expected … but …`, with values in sheet syntax
-  (`:method`, `#approve`, `.entity`), so you can copy them into a selector.
+  (`method`, `#approve`, `.entity`), so you can copy them into a selector.
 - When a rule has a comma list of selectors, each selector is its own path,
   and each miss gets its own line. Styled output grays the paths a line isn't
   about; plain output leaves them out.
-- With nothing to show, a note says why: `(nothing matches)` under the target,
-  `(no rules hit)`, `(every rule hits)`, `(every rule adding dangerous hits)`,
-  `(no rule adds dangerous)`, and for a property
-  `(every rule setting ui-route.path hits)` or `(no rule sets ui-route.path)`.
+- With nothing to show, a note says why: `(nothing matches)` under the heading,
+  `(no rules hit)`, and with `--misses` `(every rule hits)`, `(every rule adding
+  dangerous hits)`, `(no rule adds dangerous)`, and for a property `(every rule
+  setting ui-route.path hits)` or `(no rule sets ui-route.path)`.
+
+**Nodes and slots**, with `slots` and `nodes`, aren't built yet. A node has no
+name of its own, since one member renders in many places, so its heading is its
+path from the page root, in selector syntax and without members, then the member
+it renders. A slot's positions read as members:
+
+```text
+$ bake inspect nodes 'page#orders data-table:method'
+page#orders::content > data-panel::content > data-table, method Orders.List
++ rows
+    T~B+0000 ~~~ 20 data-table -> rules/theme.bake:4:3
+  X M~B+0000 ~~~ 10 data-table:method -> rules/ui.bake:20:3 X
+
+$ bake inspect slots 'page#orders data-table:method::columns'
+page#orders::content > data-panel::content > data-table::columns, method Orders.List
++ property Order.Name
+    M±B+0000 +++ data-table:method::columns -> rules/slots.bake:3:3
+- property Order.Notes
+    M±B+0000 --- page#orders data-table:method::columns(#notes) -> rules/slots.bake:9:3
+  X M±B+0000 +++ data-table:method::columns -> rules/slots.bake:3:3 X
+```
+
+The path is copyable: given back as the selector, it answers for that one node.
 
 ## JSON
 
@@ -207,23 +246,26 @@ errors.
 - `files` lists the files written, or with `dry` the ones that would be.
 - `diagnostics` holds the problems text prints on stderr; `hint` is the next
   step, or null.
-- `answers` holds one answer per question `inspect` was asked.
+- `answers` holds `inspect`'s answer, a list of one.
 
-**A `--why` answer**, from `bake inspect Customer.Delete dangerous --id --why`:
+**An answer**, from `bake inspect annotations 'Customer.Delete::dangerous' --id
+--misses`:
 
 ```json
 {
-  "question": "why",
-  "target": "Customer.Delete",
+  "target": "annotations",
+  "selector": "Customer.Delete::dangerous",
   "id": true,
-  "name": "dangerous",
+  "property": null,
+  "misses": true,
   "members": [
     {
       "member": "Customer.Delete",
       "kind": "method",
-      "values": [
+      "names": [
         {
           "name": "dangerous",
+          "has": true,
           "history": [
             {
               "standing": true,
@@ -235,56 +277,22 @@ errors.
                 "line": 11,
                 "column": 3,
                 "order": "M±B+0000",
-                "selectors": [":type.entity :method#delete"],
+                "selectors": ["type.entity method#delete"],
                 "reason": "deleting an entity can't be undone"
               }
-            }
-          ]
-        }
-      ]
-    }
-  ],
-  "hint": null
-}
-```
-
-- `id` says the target was read as a full id; `hint` is the suggested next
-  step when nothing matched, else null.
-- A `history` is newest first. `standing` is false where text strikes a line.
-- `change` is `added`, `removed`, `set` (a property, with its `value`) or
-  `from-model` (no `rule`).
-- `paths` point into the rule's `selectors`: the ones that matched.
-- A member with no history has empty `values`; asked about a name, it has one
-  value with an empty `history`.
-
-**A `--why-not` answer**, from
-`bake inspect Order.Delete dangerous --id --why-not`:
-
-```json
-{
-  "question": "why-not",
-  "target": "Order.Delete",
-  "id": true,
-  "name": "dangerous",
-  "members": [
-    {
-      "member": "Order.Delete",
-      "kind": "method",
-      "names": [
-        {
-          "name": "dangerous",
-          "rules": 1,
-          "misses": [
+            },
             {
+              "standing": false,
+              "change": "missed",
+              "expected": "expected name to be #delete but it is #remove",
               "paths": [0],
-              "expected": "expected an owner to match :type.entity but none does",
               "rule": {
                 "file": "main.bake",
-                "line": 11,
+                "line": 14,
                 "column": 3,
                 "order": "M±B+0000",
-                "selectors": [":type.entity :method#delete"],
-                "reason": "deleting an entity can't be undone"
+                "selectors": ["type.entity method#remove"],
+                "reason": null
               }
             }
           ]
@@ -296,19 +304,25 @@ errors.
 }
 ```
 
-- `rules` counts the rules that add or set the name. No misses with `rules`
-  at 0 means no rule adds it; above 0, every rule hits.
-- `removal` is the rule that took the annotation off after every adding rule
-  hit, with its `change` and `rule`; otherwise null.
-- `paths` point at the selectors the miss is about.
-- Without a name, `names` lists only the names with misses.
-- A target naming nothing gives empty `members`.
+- `id` says the selector was read as a full id, and `misses` whether misses were
+  asked for; `hint` is the suggested next step when nothing matched, else null.
+- `has` is the text's `+` or `-`: whether the member has the name when the run
+  ends.
+- A `history` holds hits and misses, newest first. `standing` is false where
+  text strikes a line, and on every miss.
+- `change` is `added`, `removed`, `set` (a property, with its `value`),
+  `from-model` (no `rule`) or `missed` (with its `expected`).
+- `paths` point into the rule's `selectors`: the ones that matched, or the ones
+  a miss is about.
+- A member with no history has empty `names`; asked about a part, it has one
+  name with an empty `history`.
+- A selector naming nothing gives empty `members`.
 
 ## Colour and links
 
 Output is coloured on a terminal, unless `TERM` is `dumb` or `NO_COLOR` is set;
-`--color always|never` overrides. Plain output keeps the meaning without
-colour: `->` for `→`, `~~…~~` around overridden lines, quotes around reasons.
+`--color always|never` overrides. Plain output keeps the meaning without colour:
+`->` for `→`, `X … X` around overridden lines, quotes around reasons.
 
 Coloured output makes every location a terminal link, `file://{host}{path}` by
 default. `BAKE_HYPERLINK` sets another format with `{host}`, `{path}`, `{line}`

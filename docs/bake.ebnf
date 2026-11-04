@@ -11,7 +11,7 @@
    - Between two compounds, whitespace is the descendant combinator:
      `page.query ::title` is not `page.query::title`.
    - A ':' that assigns is followed by whitespace; a ':' that starts a
-     pseudo-class or kind never is. `add: button { ... }` is a declaration,
+     pseudo-class never is. `add: button { ... }` is a declaration,
      `add:button { ... }` a rule, and `rows:5;` an error. Named arguments
      follow the same rule (`params: ...`). */
 
@@ -26,7 +26,7 @@ export          ::= "export" "{" settings "}"
 /* `define model` and `define metamodel` also take a JSON object as their
    body, chosen when the first token after '{' is a STRING. */
 define          ::= "define" define-kind ( "{" settings "}" | JSON-OBJECT )
-define-kind     ::= "annotation" | "relation" | "component" | "layer"
+define-kind     ::= "annotation" | "relation" | "node" | "layer"
                   | "model" | "metamodel"
 
 /* One body for every define, config and export: settings and nested
@@ -42,7 +42,7 @@ setting-value   ::= setting-term "?"?
 setting-term    ::= STRING | NUMBER | word+
 word            ::= NAME ( "(" NAME ")" )?
 
-target          ::= ( "annotations" | "relations" | "slots" | "components" )
+target          ::= ( "annotations" | "relations" | "slots" | "nodes" )
                     order? "{" rule* "}"
 rule            ::= selector-list order? "{" body "}"
 
@@ -62,28 +62,45 @@ selector-list   ::= selector ( "," selector )*
 selector        ::= ">"? compound ( combinator compound )*
 combinator      ::= WS | WS? ">" WS?
 
-/* A compound is never empty. */
-compound        ::= ( element "&"? | "&" )? filter* slot?
+/* A compound is never empty. Its element is the node type of the tree the
+   target walks: a member's kind in `annotations` and `relations`, a node in
+   `slots` and `nodes`. Left out, it is `*`. */
+compound        ::= ( element "&"? | "&" )? filter* part?
 element         ::= NAME | "*"
 filter          ::= inner-filter
-                  | "[" NAME ( attr-op attr-value | inner-filter* ) "]"
+                  | "[" attribute "]"
 
-/* Inside brackets: no nested brackets. */
-inner-filter    ::= pseudo | "." NAME | "#" NAME | "#(" expr ")"
+/* `.x` is an annotation, `..x` a relation's other end; the parentheses hold
+   filters on that instance or that member. Inside brackets, no brackets
+   directly: parentheses may hold them, and `:attr()` nests. */
+inner-filter    ::= pseudo
+                  | ( "." | ".." ) NAME ( "(" compound ")" )?
+                  | "#" NAME | "#(" expr ")"
+
+/* A field compared to a value, or a reference field filtered as a member. */
+attribute       ::= NAME ( attr-op attr-value | inner-filter* )
 
 /* Which argument a pseudo takes depends on its name:
      :has, :is, :not                selector-list
-     :relation                      selector
-     :annotation                    compound
+     :annotation, :relation         compound
+     :attr                          attribute
      :nth                           NUMBER
      :first, :last, member kinds    none
-     a registered predicate         arg ( "," arg )* */
+     a registered predicate         arg ( "," arg )*
+   Member kinds are pseudos in `slots` and `nodes` only (`button:method`). */
 pseudo          ::= ":" NAME ( "(" pseudo-argument ")" )?
-pseudo-argument ::= selector-list | compound | NUMBER | arg ( "," arg )*
+pseudo-argument ::= selector-list | compound | attribute | NUMBER
+                  | arg ( "," arg )*
 
 attr-op         ::= "=" | "^=" | "$=" | "*=" | "<" | "<=" | ">" | ">="
+/* Text is always a STRING; a NAME is `true` or `false`. */
 attr-value      ::= STRING | NUMBER | NAME
-slot            ::= "::" NAME ( "(" filter+ ")" )?
+
+/* A part of what the compound selects: an annotation (`method::api-action`)
+   in `annotations`, a relation's links (`type::query`) in `relations`, a
+   slot (`data-table::columns`) in `slots` and `nodes`. The parentheses pick
+   instances, links or positions. */
+part            ::= "::" NAME ( "(" filter+ ")" )?
 
 /* Declarations */
 
@@ -96,11 +113,11 @@ declaration     ::= NAME ( "." NAME )* ( ":" WS value )?
    a list, as CSS writes one; it takes no brackets. */
 value           ::= JSON-OBJECT | expr ( "," expr )*
 
-/* `add` is reserved: it never names a component, so `add { ... }` and
-   `add;` are always declarations. The order goes before '{', as on rules. A
-   slot given a component and a block, `action: remote-action { ... }`, is
-   short for `::action { add: remote-action { ... } }`; a list slot takes
-   several, separated by commas: `parts: a { ... }, b { ... }`. */
+/* `add` is reserved: it never names a node, so `add { ... }` and `add;` are
+   always declarations. The order goes before '{', as on rules. A slot given a
+   node and a block, `action: remote-action { ... }`, is short for
+   `::action { add: remote-action { ... } }`; a list slot takes several,
+   separated by commas: `parts: a { ... }, b { ... }`. */
 block-decl      ::= ( "add" ( ":" WS expr )? | NAME ":" WS ( placed "," )* NAME ) order? "{" body "}"
 placed          ::= NAME order? ( "{" body "}" )?
 

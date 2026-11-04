@@ -2,15 +2,15 @@
 
 **One sort.** The declarations of every target in a run sort together, by order,
 then by where they were written. Every target defaults to `main base`, so
-ordering targets against each other is up to the sheets. With all four targets
-in one run and a `theme` tier after `main`, UI rules can see what domain rules
-did:
+ordering targets against each other is up to the sheets: the two phases, enrich
+and compose, are no built-in order. With all four targets in one run and a
+`theme` tier after `main`, compose rules can see what enrich rules did:
 
 ```css
 config {
   order {
     slots: theme base;
-    components: theme base;
+    nodes: theme base;
   }
 }
 ```
@@ -19,11 +19,11 @@ A rule that reads an annotation another rule adds in the same order slot,
 written after it, never sees it: only where the two are written would decide.
 Bake warns at the filter, `reads .entity, which rules/domain.bake:9:3 adds later
 at the same order`; give one of them an order. The same goes for a property
-another rule sets (`:annotation(entity[rank])`), and for a build reading a
-property that a configure in its tier sets, since the tier's configures run
-after its builds: `reads entity.rank, which rules/base.bake:4:3 sets after this
-build, in the configure phase; build it in a later tier`. Different orders, or
-the writer first, work as meant.
+another rule sets (`.entity([rank])`) or a field (`[abstract]`), and for a build
+reading a property that a configure in its tier sets, since the tier's
+configures run after its builds: `reads entity.rank, which rules/base.bake:4:3
+sets after this build, in the configure phase; build it in a later tier`.
+Different orders, or the writer first, work as meant.
 
 **Layers.** Declarations apply by tier, then phase (build before configure),
 then level, then position; each tier builds and configures before the next tier
@@ -50,7 +50,7 @@ define layer {
   places the entry last.
 - The phase is never written; the declaration decides it. Declarations that
   place or take away build: they decide what exists. These are `add`, `remove`,
-  and a prop given a component or a slot given `none` (`action: remote-action`,
+  and a prop given a node or a slot given `none` (`action: remote-action`,
   `action: none`). Every other declaration configures what exists, the block
   after a placement (`add: x { ... }`, `action: x { ... }`) included. So a later
   tier's builds see the earlier tier's values, and a build that reads a
@@ -60,9 +60,9 @@ define layer {
 define layer { tier { derived { after: main; } } }
 
 annotations {
-  entity:type[name^=order] { rank: 1; }
+  type[name^="Order"]::entity { rank: 1; }
   /* rank is configured in main, so this builds after it */
-  :type:annotation(entity[rank]) :method#delete !derived { add: dangerous; }
+  type.entity([rank]) method#delete !derived { add: dangerous; }
 }
 ```
 

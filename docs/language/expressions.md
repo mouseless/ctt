@@ -39,8 +39,8 @@ and several values separated by commas make a list.
 - **Sheet values**: `var(--name)` reads a value a `config` sets, as CSS reads a
   custom property: `var(--base-namespace)` ([sheets](sheets.md#config)).
 - **Names**: bare words the compiler resolves and checks at build time: kinds,
-  roles, annotations, components and functions. `true`, `false` and `none` are
-  reserved and never names.
+  annotations, nodes and functions. `true`, `false` and `none` are reserved and
+  never names.
 
 ## Context, annotations and relations
 
@@ -48,20 +48,20 @@ Four functions start or step through most expressions. Each has a short, a
 medium and a long name, all the same function and all reserved, so no plugin
 function takes one; examples use the short ones.
 
-| Short | Medium | Long          | Reads                                      |
-| ----- | ------ | ------------- | ------------------------------------------ |
-| `c`   | `ctx`  | `context`     | the run's context, by root (below)         |
-| `a`   | `anno` | `annotations` | `.a(x)`: an annotation and its properties  |
-| `r`   | `rel`  | `relations`   | `.r(role)`: the member(s) on the other end |
-| `l`   | `l10n` | `localize`    | a localization key (above)                 |
+| Short | Medium | Long          | Reads                                     |
+| ----- | ------ | ------------- | ----------------------------------------- |
+| `c`   | `ctx`  | `context`     | the run's context, by root (below)        |
+| `a`   | `anno` | `annotations` | `.a(x)`: an annotation and its properties |
+| `r`   | `rel`  | `relations`   | `.r(x)`: the member(s) linked through `x` |
+| `l`   | `l10n` | `localize`    | a localization key (above)                |
 
-| Root                | Value                                                            |
-| ------------------- | ---------------------------------------------------------------- |
-| `c(member)`         | the member the rule runs for                                     |
-| `c(type)`           | its owning type, or itself when it is a type                     |
-| `c(types)`          | every type in the domain model                                   |
-| `c(item)`           | the current item, inside `map()` and `filter()`                  |
-| `c(path, selector)` | nearest ancestor segment matching the selector (components only) |
+| Root                | Value                                                       |
+| ------------------- | ----------------------------------------------------------- |
+| `c(member)`         | the member the rule runs for                                |
+| `c(type)`           | its owning type, or itself when it is a type                |
+| `c(types)`          | every type in the domain model                              |
+| `c(item)`           | the current item, inside `map()` and `filter()`             |
+| `c(path, selector)` | nearest ancestor segment matching the selector (nodes only) |
 
 | Form       | Meaning                                               | Example                             |
 | ---------- | ----------------------------------------------------- | ----------------------------------- |
@@ -69,15 +69,16 @@ function takes one; examples use the short ones.
 | `.kind`    | the nearest owner of that kind, as in filters         | `c(type).namespace`                 |
 | `.full-id` | the member's full id as text, as a reference names it | `c(type).namespace.full-id`         |
 | `.a(x)`    | an annotation and its properties                      | `c(member).a(data-table).page-size` |
-| `.r(role)` | the member(s) on the other end playing the role       | `c(type).r(locatable)`              |
+| `.r(x)`    | the member(s) linked to it, carrying the annotation x | `c(type).r(query)`                  |
 | `.f(args)` | a function called on the value                        | `c(type).name.plural()`             |
 | `.member`  | on a path segment, the member it renders              | `c(path, page).member.name`         |
 
-- A role reads four ways. `.role` in a selector is the member's own role.
-  `:relation(role)` in a selector, and `.r(role)` in an expression, are the
-  other end. A role as the element in `relations` (`query:type.entity`) is that
-  end, to set. `.a(role)` is the annotation itself.
-- `.r()` returns one member or a list, depending on the role's multiplicity.
+- A relation end reads three ways. `.query` in a selector is the member's own
+  annotation: it is a query. `..query` and `:relation(query)` in a selector, and
+  `.r(query)` in an expression, are the linked member carrying it. `.a(query)`
+  is the annotation itself. In `relations`, `::query` sets it
+  ([Relations](relations.md)).
+- `.r()` returns one member or a list, depending on the end's multiplicity.
 - On a list, `.field`, `.a()` and `.r()` read each item and join the results
   into one list, as a selector works on a set:
   `c(member).r(initializer).parameters` is every initializer's parameters.

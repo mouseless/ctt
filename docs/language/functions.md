@@ -47,6 +47,7 @@ such as building a REST route, is a plugin function.
 | `first()`       | the first item          | `parts.first()`: `"A"`                       |
 | `last()`        | the last item           | `parts.last()`: `"B"`                        |
 | `nth(n)`        | the nth item, from 1    | `parts.nth(2)`: `"B"`                        |
+| `get(name)`     | the item named so       | `c(types).get("Order")`                      |
 | `without(x...)` | the rest, in order      | `parts.without("A")`: `"B"`                  |
 | `map(expr)`     | each item through it    | `parts.map(c(item).lowercase())`: `"a", "b"` |
 | `filter(expr)`  | the items it's true for | `c(type).methods.filter(c(item).is-public)`  |
@@ -62,16 +63,19 @@ such as building a REST route, is a plugin function.
 - The case conversions are `kebab`, `snake`, `camel`, `pascal`, `constant`,
   `title`, `sentence`, `uppercase` and `lowercase`. `l()` is in
   [expressions](expressions.md).
-- A name's words are where its case changes, or a `-`, `_` or space comes;
-  the case conversions, `words`, `plural` and `singular` all split this way.
-  The split and the English rules follow the .NET library Humanizer, irregular
-  and uncountable words included (`Person`, `People`; `Information`), so names
-  match what .NET code built with it gives.
+- A name's words are where its case changes, or a `-`, `_` or space comes; the
+  case conversions, `words`, `plural` and `singular` all split this way. The
+  English rules include irregular and uncountable words (`Person`, `People`;
+  `Information`).
 - `join`'s separator may be left out: `join()` puts the items side by side.
 - `without` compares whole items, exactly, and keeps the rest in order,
   repeats included: `.without("")` drops empty texts.
 - `first`, `last` and `nth` of an empty list, or `nth` past its end, give
   nothing, as a missing field does.
+- `get` reads a list of members, such as `c(types)`, `c(type).methods` or
+  `c(member).parameters`, as a dictionary by name, as JavaScript's `Map.get`
+  finds a key: it finds the member whose `name` is the text, exactly. None gives
+  nothing, and more than one is an error at the rule, naming them.
 - A list's `.length` is its item count, read as a field.
 - Inside `map` and `filter`, `c(item)` is the current item. With two arguments,
   the first names it: `c(type).methods.map(method, c(method).name)`. A nested

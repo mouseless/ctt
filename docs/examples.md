@@ -1,7 +1,7 @@
 # Examples
 
 Sheets in the language of [language/](language/README.md); none bakes yet, since
-`slots`, `components` and `relations` aren't built.
+`slots`, `nodes` and `relations` aren't built.
 
 ## Every target
 
@@ -18,17 +18,12 @@ define model { src: "./model.json"; }
 define annotation {
   updater { target: method; }
   entity { target: type; }
+  locatable { target: type; }
+  query { target: type; }
 }
 
 define relation {
-  query {
-    opposite: locatable;
-    target: type;
-  }
-  locatable {
-    opposite: query;
-    target: type;
-  }
+  type { locatable: query; }
 }
 
 define layer {
@@ -37,11 +32,11 @@ define layer {
 
 annotations {
   /* commands that change state are updaters */
-  :method:is-command { add: updater; }
+  method:is-command { add: updater; }
 }
 
 relations {
-  query:type.entity { add: c(types).filter(c(item).name.eq(c(type).name.plural())); }
+  type.entity::query { add: c(types).filter(c(item).name.eq(c(type).name.plural())); }
 }
 
 slots {
@@ -49,7 +44,7 @@ slots {
   page.query ::title page-title:type::actions { add: c(type).methods.filter(a(updater)); }
 }
 
-components {
+nodes {
   page.query ::title ::actions(:method.updater) {
     add: button {
       label: l(c(member).name.title());
@@ -66,11 +61,11 @@ components {
 ## Real baked features
 
 Two existing baked features, rewritten as sheets. Both assume a base sheet that
-gives every member its default component (`column:property { content: text;
-}`) and sets the optional actions column where a table has actions
-(`data-table:method { actions: action-column; }`). Without it, the column and dialog content they edit would render
-missing-component placeholders, and the actions column rules would match
-nothing. Both also use a `theme` tier and an `infra` level, defined as in
+gives every member its default node (`column:property { content: text; }`) and
+sets the optional actions column where a table has actions (`data-table:method {
+actions: action-column; }`). Without it, the column and dialog content they edit
+would render missing-component placeholders, and the actions column rules would
+match nothing. Both also use a `theme` tier and an `infra` level, defined as in
 [Order](language/order.md).
 
 ### DescriptionProperty
@@ -81,13 +76,13 @@ define annotation {
 }
 
 annotations !infra {
-  :property[name$=description],
-  :parameter[name$=description] {
+  property[name$="Description"],
+  parameter[name$="Description"] {
     add: ui-description;
   }
 }
 
-components {
+nodes {
   field:property.ui-description { wide: true; }
 
   data-table::columns(.ui-description) > column !theme { content: dialog; }
@@ -112,7 +107,7 @@ slots {
   data-table:method::columns { add: c(member).return-type.properties.filter(a(ui-data)); }
 }
 
-components {
+nodes {
   data-table:method {
     rows: 5;
     paginator: true;
@@ -150,7 +145,7 @@ components {
     }
   }
 
-  page#(c(member).r(locatable).name) data-table::columns(:property:relation(locatable)) > column {
+  page#(c(member).r(locatable).name) data-table::columns(:property..locatable) > column {
     hidden: true;
   }
 

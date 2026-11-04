@@ -14,14 +14,14 @@ Prototyping; no PRs yet.
 
 Every eval run adds its agent's spec gaps to the list below.
 
-**Pick up here:** the enrich and build redesign, first in the work order,
+**Pick up here:** the enrich and compose redesign, first in the work order,
 through the specs and everything else; then `inspect`'s one question; then the
 baked coverage gaps for annotations and relations, from G10 on, in
 [evals/baked-coverage/](evals/baked-coverage/README.md#gaps).
 
 ## Work order
 
-- [ ] Enrich and build redesign (settled 2026-11-04): write it into
+- [ ] Enrich and compose redesign (settled 2026-11-04): write it into
   [docs/language/](docs/language/README.md), [docs/bake.ebnf](docs/bake.ebnf),
   the corpus, the coverage sheets, the sample and the code before anything
   below.
@@ -31,11 +31,12 @@ baked coverage gaps for annotations and relations, from G10 on, in
       [docs/language/](docs/language/README.md) file the design touches
       (`components.md` becomes `nodes.md`), [docs/cli.md](docs/cli.md) and
       [docs/examples.md](docs/examples.md)
-    - the corpus and sheets: every fixture and its `inspect.yml` and
-      `inspect.txt` commands rewritten, new cases for what's new, red against
-      the old code, then pending in `IGNORED_FIXTURES`; the same rewrite for
-      `evals/baked-coverage/`, `sample/`, the README sample, `editors/nvim/` and
-      the grammar probe's setup
+    - the corpus and sheets: every fixture rewritten, `inspect.yml` and
+      `inspect.txt` only in their selectors (their shape and `inspect`'s
+      problems wait for the `inspect` task), new cases for what's new, red
+      against the old code, then pending in `IGNORED_FIXTURES`; the same rewrite
+      for `evals/baked-coverage/`, `sample/`, the README sample, `editors/nvim/`
+      and the grammar probe's setup
     - the code, TDD, simplest group first: tokenizer (`..`, quoted values), the
       kind as element, `.x(...)`, `:attr()` and its nesting (G9), `::x(...)`
       edits and `&::x`, field sets with `id` and `name` read-only, `#x` by the
@@ -51,18 +52,18 @@ baked coverage gaps for annotations and relations, from G10 on, in
       grammar probe run
   - Bake is a transformation language working in two phases, each with two
     structures: enrich, annotations and relations on the input model's fixed
-    tree, then build, slots and nodes making the output tree. `define node` is
+    tree, then compose, slots and nodes making the output tree. `define node` is
     to the output what `define metamodel` is to the input. Nothing flows back:
     node values are never filterable. The phases are no built-in run order:
     [order.md](docs/language/order.md)'s one sort stays, and orders decide.
   - Component becomes node: the `nodes` target, `define node`. Slot and
     annotation keep their names.
   - The element is the node type of the tree a phase walks: in enrich, the
-    member's kind (`type`, `method`), in build, the node (`data-table`). `*` is
-    any, and every compound has an element or `*`, so the element-less compound
-    goes, and with it its two meanings. `:type` becomes `type`, `:member`
-    becomes `*`. In build the kind stays a filter, `:method`, positions included
-    (`::actions(:method.updater)`).
+    member's kind (`type`, `method`), in compose, the node (`data-table`). `*`
+    is any, and leaving the element out means `*`, as in CSS, in every target,
+    so the element-less compound loses its two meanings. `:type` becomes `type`,
+    `:member` becomes `*`. In compose the kind stays a filter, `:method`,
+    positions included (`::actions(:method.updater)`).
   - Nodes inherit their member's id, fields and annotations, as an HTML element
     has its id, attributes and classes: `button:method[name^="Get"]`,
     `button:method.api-action([method="GET"])`. A node's own props are never
@@ -110,6 +111,19 @@ baked coverage gaps for annotations and relations, from G10 on, in
     annotations if missing and links them; an annotation rule can still place
     one alone. The target says what a part is: `::query` in `annotations` is the
     annotation, in `relations` the link, as `slots` and `nodes` share paths.
+  - In `relations`, a single end is also set on the member, as a single slot
+    on its owner: `type.entity { query: c(types).get("Orders"); }` replaces,
+    `query: none;` unlinks, `child: a, b;` sets a multiple end's list; a
+    member's declarations there name only relation ends. `remove: <expression>`
+    drops every link to the members it gives, of any relation on a member, of
+    one on `::query`.
+  - Links live in the member's `relations`, which every kind holds without the
+    metamodel declaring it, one entry per link, `{ "name": "Query", "to":
+    "Orders" }`, named by the other end's annotation; annotations stay plain
+    records, with no `of`. A one-way link sits on the end it starts from.
+  - Only the grammar, [docs/symbols.md](docs/symbols.md) and the `::` entry of
+    `selectors.md` use an umbrella word ("part") for what `::name` selects;
+    every other place names the case: annotation, links, slot.
   - A part's `remove;` drops only what its parentheses pick:
     `method::api-action([method="GET"]) { remove; }` drops, on every method,
     the api-action instances whose method is GET; `method#get { remove:
@@ -131,37 +145,15 @@ baked coverage gaps for annotations and relations, from G10 on, in
     (`locatable: query, locator;` was rejected); a second link takes another
     annotation. A repeated key in `define relation` is an error, not an
     overwrite.
-- [ ] `inspect` answers one question, right after the redesign: what hit
-  (decided 2026-11-02; shaped 2026-11-04). `--why` and `--why-not` blur it
-  today: `--why` on an annotation a member lacks says "(no rules hit)", which
-  reads as if it had it, and a removed annotation shows in both.
-  - A bare `inspect` lists what hit; `--misses` adds the misses. `--why` and
-    `--why-not` go, from [docs/cli.md](docs/cli.md), the corpus's `inspect.yml`
-    and `inspect.txt` commands, the CLI specs, the grammar probe's setup and the
-    items below that name them.
-  - The target block is an argument, as in a sheet: `bake inspect annotations
-    'method#cancel::dangerous'`, `relations 'type#order::query'`, `slots …`,
-    `nodes …`. A rule's location needs none; `--id` works with `annotations` and
-    `relations` only.
-  - The selector's part names the annotation, and the name argument is left for
-    a property: `bake inspect annotations 'type#order::ui-route' path`. In
-    inspect a part names what to explain, so it also works on a member that
-    lacks it.
-  - Headings lose `why ->`. A member reads `method Order.Cancel`. A node reads
-    its path from the root, without members, then its member:
-    `page#orders::content > data-panel::content > data-table, method
-    Orders.List`. A slot's positions read as members, `property Order.Name`.
-  - Layout: the heading at column 0, each name at column 2 with `+` or `-`
-    before it (whether the member has it at the end), its lines at column 4.
-  - A line's marker after the order: `+++` added, `---` removed, `~~~` set (its
-    value follows), `xxx` missed, yellow on a terminal. A struck line in plain
-    text gets `X ` before its order and ` X` after its location, instead of
-    `~~…~~`; styled output keeps the gray strikethrough.
-  - One instance of a `multiple` annotation reads `api-action[0].method`,
-    counted from 0 as in JavaScript; a single annotation shows no index.
-  - JSON and YAML: one `history` holds hits and misses, a miss with `"change":
-    "missed"` and its `expected`; each name says `"has": true` or `false`.
-  - Answers for relations, slots and nodes come with those targets.
+- [ ] `inspect` answers one question, right after the redesign: implement
+  [docs/cli.md](docs/cli.md#inspect), which holds what was decided (2026-11-02,
+  shaped 2026-11-04): the target block as an argument, a part naming the
+  annotation, a bare `inspect` listing hits and `--misses` adding misses, the
+  headings, signs and markers, `X … X` for struck lines, instance indexes, and
+  one `history` with `has` in JSON and YAML. `--why` and `--why-not` go, from
+  the corpus's `inspect.yml` and `inspect.txt`, the CLI specs, the grammar
+  probe's setup and the items below that name them. Answers for relations,
+  slots and nodes come with those targets.
 - [ ] Baked coverage gaps, annotations and relations: settle in
   [docs/language/](docs/language/README.md) what the coverage check found for
   them, so every domain and REST rule of
@@ -179,7 +171,8 @@ baked coverage gaps for annotations and relations, from G10 on, in
   - the open spec questions:
     - Casing of what bake writes into the model: annotation names are
       PascalCase, their property keys kebab-case, the dump's fields camelCase.
-      camelCase reads best in JSON; maybe a `config` setting (2026-11-02).
+      camelCase reads best in JSON; maybe a `config` setting (2026-11-02). The
+      flattened export already writes its keys in camelCase.
     - Naming in navigation: kebab-case like everything else, so a future `-`
       operator would need spaces around it, and lookup would match
       case-insensitively without dashes (`url` finds `URL`). To confirm.
@@ -288,6 +281,18 @@ baked coverage gaps for annotations and relations, from G10 on, in
 
 ## Next
 
+- [ ] Flatten the model export (decided 2026-11-04), an option on the export:
+  `export { model { path: "obj/model.json"; flatten: true; } }`. Without it the
+  model is written as today, with `annotations` and `relations` lists. With it,
+  both lists go and each entry becomes a key of its member, so a reader that
+  knows nothing of bake gets a plain model:
+  - an annotation is a key holding its properties, `"uiRoute": { "path":
+    "orders" }`, or `true` without any; a multiple one is a list
+  - a relation end is a key holding the other end's full id, `"query":
+    "Orders"`; a multiple end is a list of them
+  - keys are camelCase, as the dump's fields are
+  - a key clashing with a field of the member (an `entity` annotation and an
+    `entity` field) fails the export, naming both
 - [ ] Every rule is expected to hit (decided 2026-10-30), so a misspelled
   `#name` stops being silent, the probe gap 5 runs hit:
   - a rule, the selector list with its `{ ... }`, must hit at least one
@@ -424,6 +429,10 @@ is the heavy probe, step 2 of the strategy.
 
 ## Later
 
+- [ ] Any JSON Schema as a metamodel: kinds and reference fields declared under
+  `define metamodel` instead of `bake:annotations` and `x-ref` in the schema
+  (sketch: `type { base: type; } method;`), the schema then coming by `src:`
+  only
 - [ ] When baked adopts bake, simplify what the coverage check mimics on
   purpose ([evals/baked-coverage/](evals/baked-coverage/README.md#scope)):
   state conventions overwrite, such as an action's name, and side effects

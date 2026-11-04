@@ -13,7 +13,7 @@ are no `if`s: kinds and other member filters live in the selector.
 
 ```css
 import "./theme/*";
-config { order { components: theme base; } }
+config { order { nodes: theme base; } }
 export {
   model: "obj/model.baked.json";
   pages: "pages/{name;}.page.json";
@@ -22,31 +22,34 @@ export {
 define model      { src: "./model.json"; }
 define metamodel  { src: "./model.schema.json"; }
 define annotation { name { ... } }
-define relation   { role { ... } }
-define component  { name { ... } }
+define relation   { kind { ... } }
+define node       { name { ... } }
 define layer      { tier { ... } level { ... } }
 
 annotations { selector { declarations; } }
 relations   { selector { declarations; } }
 slots       { selector { declarations; } }
-components  { selector { declarations; } }
+nodes       { selector { declarations; } }
 ```
 
-| Target        | Element in the selector     | Filters                           | A space walks    |
-| ------------- | --------------------------- | --------------------------------- | ---------------- |
-| `annotations` | annotation (`ui-route`)     | the member it sits on             | member ownership |
-| `relations`   | role end (`query`)          | the member                        | member ownership |
-| `slots`       | component, ending in a slot | the member each component renders | components       |
-| `components`  | component                   | the member it renders             | components       |
+| Phase   | Target        | Element in the selector | A part (`::x`)     | A space walks    |
+| ------- | ------------- | ----------------------- | ------------------ | ---------------- |
+| enrich  | `annotations` | the member's kind       | an annotation      | member ownership |
+| enrich  | `relations`   | the member's kind       | a relation's links | member ownership |
+| compose | `slots`       | a node                  | a slot             | nodes            |
+| compose | `nodes`       | a node                  | a slot             | nodes            |
 
-The element is always what the target works on, and the filters always say which
-member. Without an element, a selector selects the member itself in domain
-targets, and `*` (any component rendering the member) in UI targets.
+The element is the node type of the tree the target walks: in enrich, the input
+model's members (`type`, `method`); in compose, the output tree's nodes
+(`data-table`). `*` is any, and leaving the element out means `*`, as in CSS. A
+node inherits the id, fields, annotations and relations of the member it
+renders, as an HTML element has its id, attributes and classes, so the same
+filters work in both phases ([Selectors](selectors.md)).
 
 **Runs.** A run applies whatever targets its sheets hold, and writes what they
 export ([Export](sheets.md#export)); it knows nothing of domain or UI. One run
-holds every target: UI rules see what domain rules did when they sort later, in
-a later tier ([Order](order.md)).
+holds every target: compose rules see what enrich rules did when they sort
+later, in a later tier ([Order](order.md)).
 
 **Block bodies.** Every `define`, `config` and `export` block has the same body:
 settings (`name: value;`) and nested entries (`name { ... }`). The block's kind
@@ -87,7 +90,7 @@ import "@acme/theme/**";  /* from a search path */
 ```css
 config {
   order {
-    components: theme base;
+    nodes: theme base;
   }
 }
 ```
@@ -109,7 +112,7 @@ config {
 }
 
 annotations {
-  :type { add: namespace { value: var(--base-namespace); } }
+  type { add: namespace { value: var(--base-namespace); } }
 }
 ```
 
@@ -128,11 +131,11 @@ export {
 }
 ```
 
-| Export   | Writes                                                                        |
-| -------- | ----------------------------------------------------------------------------- |
-| `model`  | the model after `annotations` and `relations`: as read, defaults filled in    |
-| `pages`  | one file per page `slots` and `components` built; `{name}` is the page's name |
-| `locale` | a sorted JSON array of every key `l(...)` hit in the run                      |
+| Export   | Writes                                                                     |
+| -------- | -------------------------------------------------------------------------- |
+| `model`  | the model after `annotations` and `relations`: as read, defaults filled in |
+| `pages`  | one file per page `slots` and `nodes` built; `{name}` is the page's name   |
+| `locale` | a sorted JSON array of every key `l(...)` hit in the run                   |
 
 - Paths are relative to the entry sheet. The last one per export wins.
 - `export` in an imported sheet is a build error; so is an unknown export, with

@@ -1,13 +1,15 @@
 # bake
 
-Baked Rule Sheets (`.bake`): a CSS-like language for code generator conventions.
-Selectors pick domain members and the components rendering them; declarations
-add, edit or remove annotations, relations, slots and components.
+Baked Rule Sheets (`.bake`): a CSS-like transformation language for code
+generator conventions. A run works in two phases. It enriches an input model,
+putting annotations and relations on its members, and it composes an output tree
+from them, placing nodes in slots. Selectors pick members and nodes, as CSS
+picks elements; declarations add, edit or remove what each phase places.
 
 The implementation, in Crystal, applies sheets to a JSON model and exports JSON:
-the model with its annotations, or one `.page.json` per page. A run starts from
-one entry sheet, `main.bake` by default, which imports the others and defines
-the model, its metamodel and what to export:
+the enriched model, or one `.page.json` per page. A run starts from one entry
+sheet, `main.bake` by default, which imports the others and defines the model,
+its metamodel and what to export:
 
 `main.bake`:
 
@@ -32,23 +34,23 @@ define annotation {
 
 annotations {
   /* everything persisted is an entity */
-  :type#customer, :type#order { add: entity; }
+  type#customer, type#order { add: entity; }
 
   /* deleting an entity can't be undone */
-  :type.entity :method#delete { add: dangerous; }
+  type.entity method#delete { add: dangerous; }
 }
 ```
 
 ```text
 $ bake
 wrote .baked/model.baked.json
-$ bake inspect ':method#delete' dangerous --why
+$ bake inspect 'method#delete' dangerous --why
 why -> method Customer.Delete
   dangerous
-    M±B+0000 +++ :type.entity :method#delete -> "deleting an entity can't be undone" -> rules/domain.bake:11:3
+    M±B+0000 +++ type.entity method#delete -> "deleting an entity can't be undone" -> rules/domain.bake:11:3
 why -> method Order.Delete
   dangerous
-    M±B+0000 +++ :type.entity :method#delete -> "deleting an entity can't be undone" -> rules/domain.bake:11:3
+    M±B+0000 +++ type.entity method#delete -> "deleting an entity can't be undone" -> rules/domain.bake:11:3
 ```
 
 `bake --help` lists every option.
