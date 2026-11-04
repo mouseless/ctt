@@ -1,8 +1,9 @@
 expected:
 - { line: 9, column: 25, message: "'name' needs a type, as in 'name: string'" }
-- { line: 13, column: 3, message: "an annotation goes on the last compound, the member it sits on" }
+- { line: 13, column: 7, message: "'::ui-route' can only end a selector; move it after 'method' to edit the method's ui-route" }
 - { line: 14, column: 3, message: "every selector of the list must edit the same annotation, or none" }
-- { line: 15, column: 11, message: "'path' can't be set on a member; use add or remove to place an annotation" }
-- { line: 16, column: 11, message: "'remove' takes no block" }
-- { line: 17, column: 19, message: "'add' goes on the member, not on 'ui-route'; drop the element to place an annotation" }
-- { line: 18, column: 19, message: "'ui-route' has no property 'path.name'" }
+- { line: 15, column: 10, message: "'type' has no field 'path'" }
+- { line: 16, column: 10, message: "'remove' takes no block" }
+- { line: 17, column: 20, message: "'add' can't go on an annotation; drop '::ui-route' to add 'entity' to the type" }
+- { line: 18, column: 20, message: "'ui-route' has no property 'path.name'" }
+- { line: 19, column: 10, message: "'name' is the member's id and can't be set" }

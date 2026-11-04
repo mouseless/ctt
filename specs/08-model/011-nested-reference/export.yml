@@ -1,0 +1,16 @@
+match: exact
+expected:
+  model:
+    types:
+    - name: OrderStatus
+      isEnum: true
+    - name: Money
+    - name: Order
+      properties:
+      - name: Status
+        propertyType: OrderStatus
+        $annotations:
+          enumProperty: true
+          longForm: true
+      - name: Total
+        propertyType: Money

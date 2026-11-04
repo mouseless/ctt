@@ -6,7 +6,7 @@
 // relations {
 //   /* a locatable's query is its plural, in its namespace, unless that
 //      already queries something */
-//   query:type.locatable !infra +30 {
+//   type.locatable::query !infra +30 {
 //     add: c(type).namespace.types.filter(and(c(item).name.eq(c(type).name.plural()), not(a(query))));
 //   }
 // }
@@ -14,37 +14,37 @@
 annotations {
   // waits for: an api-action (binding/rest.bake)
   // /* AutoHttpMethodConvention: By, FirstBy and SingleBy actions get */
-  // api-action:annotation(api-action[name^=by]),
-  // api-action:annotation(api-action[name^=first-by]),
-  // api-action:annotation(api-action[name^=single-by]) !infra -10 {
+  // ::api-action([name^="By"]),
+  // ::api-action([name^="FirstBy"]),
+  // ::api-action([name^="SingleBy"]) !infra -10 {
   //   method: "GET";
   // }
 
   // waits for: relations, functions
   // /* RemoveFromRouteConvention: By drops from a query's By... routes */
-  // :type.query api-action:method[name$=by] !infra {
+  // type.query method[name$="By"]::api-action !infra {
   //   route-parts: c(member).a(api-action).route-parts.map(c(item).words().without("By").join()).filter(c(item));
   //   name: c(member).a(api-action).name.words().without("By").join();
   // }
 
   // waits for: relations
-  // :type.query :method#by !infra +40 { add: query-method; }
+  // type.query method#by !infra +40 { add: query-method; }
 
   // waits for: :not(), :has(), >
-  // query-method:method:not(:has(> :parameter:not([is-optional]))) !infra {
+  // method:not(:has(> parameter:not([is-optional])))::query-method !infra {
   //   all-parameters-are-optional: true;
   // }
-  // query-method:method:has(> :parameter#search-text) !infra {
+  // method:has(> parameter#search-text)::query-method !infra {
   //   primary-parameter-name: "searchText";
   // }
 
-  :method.query-method :parameter#take !infra +40 {
+  method.query-method parameter#take !infra +40 {
     add: paging { role-option: "take"; }
   }
-  :method.query-method :parameter#skip !infra +40 {
+  method.query-method parameter#skip !infra +40 {
     add: paging { role-option: "skip"; }
   }
-  :method.query-method :parameter#sort !infra +40 {
+  method.query-method parameter#sort !infra +40 {
     add: sorting;
   }
 }

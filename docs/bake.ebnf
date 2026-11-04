@@ -34,7 +34,7 @@ define-kind     ::= "annotation" | "relation" | "node" | "layer"
    '}' takes none. */
 settings        ::= ( NAME "{" settings "}" | setting ";" )*
 setting         ::= NAME ":" WS setting-value ( "," setting-value )*
-                  | CUSTOM-NAME ":" WS setting-value
+                  | CUSTOM-NAME ":" WS setting-value ( "," setting-value )* DEFAULT?
                   | setting-term "?"?
 /* Commas separate a list's values; spaces join the parts of one value
    (`theme base`). */
@@ -65,20 +65,20 @@ combinator      ::= WS | WS? ">" WS?
 /* A compound is never empty. Its element is the node type of the tree the
    target walks: a member's kind in `annotations` and `relations`, a node in
    `slots` and `nodes`. Left out, it is `*`. */
-compound        ::= ( element "&"? | "&" )? filter* part?
+compound        ::= ( element "&"? | "&" )? filter* pseudo-element?
 element         ::= NAME | "*"
 filter          ::= inner-filter
                   | "[" attribute "]"
 
 /* `.x` is an annotation, `..x` a relation's other end; the parentheses hold
-   filters on that instance or that member. Inside brackets, no brackets
-   directly: parentheses may hold them, and `:attr()` nests. */
+   filters on that instance or that member. */
 inner-filter    ::= pseudo
                   | ( "." | ".." ) NAME ( "(" compound ")" )?
                   | "#" NAME | "#(" expr ")"
 
-/* A field compared to a value, or a reference field filtered as a member. */
-attribute       ::= NAME ( attr-op attr-value | inner-filter* )
+/* A field compared to a value, or a reference field filtered as a member,
+   brackets included: `[property-type[is-enum]]`. */
+attribute       ::= NAME ( attr-op attr-value | filter* )
 
 /* Which argument a pseudo takes depends on its name:
      :has, :is, :not                selector-list
@@ -96,11 +96,11 @@ attr-op         ::= "=" | "^=" | "$=" | "*=" | "<" | "<=" | ">" | ">="
 /* Text is always a STRING; a NAME is `true` or `false`. */
 attr-value      ::= STRING | NUMBER | NAME
 
-/* A part of what the compound selects: an annotation (`method::api-action`)
+/* A pseudo-element of what the compound selects: an annotation (`method::api-action`)
    in `annotations`, a relation's links (`type::query`) in `relations`, a
    slot (`data-table::columns`) in `slots` and `nodes`. The parentheses pick
    instances, links or positions. */
-part            ::= "::" NAME ( "(" filter+ ")" )?
+pseudo-element  ::= "::" NAME ( "(" filter+ ")" )?
 
 /* Declarations */
 

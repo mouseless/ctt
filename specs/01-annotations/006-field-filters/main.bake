@@ -10,8 +10,8 @@ define annotation {
 
 annotations {
   /* long texts get a description editor */
-  :property[name$=description] { add: ui-description; }
-  :method[name^="Get"] { add: query; }
-  :property[name*=total] { add: money; }
-  :type[name=order] { add: root; }
+  property[name$="Description"] { add: ui-description; }
+  method[name^="Get"] { add: query; }
+  property[name*="Total"] { add: money; }
+  type[name="Order"] { add: root; }
 }

@@ -1,4 +1,4 @@
-- command: bake inspect ':type#order' --why
+- command: bake inspect 'type#order' --why
   expected:
   - members:
     - member: Order
@@ -11,7 +11,7 @@
         - standing: false
           change: added
           rule: { line: 12, order: M±B+0000 }
-- command: bake inspect ':type#order' entity --why-not
+- command: bake inspect 'type#order' entity --why-not
   expected:
   - members:
     - member: Order

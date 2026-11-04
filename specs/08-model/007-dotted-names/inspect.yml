@@ -1,4 +1,4 @@
-- command: bake inspect ':type' --why
+- command: bake inspect 'type' --why
   expected:
   - members:
     - member: Order\.Line
@@ -13,7 +13,7 @@
           paths: [0]
           rule:
             line: 24
-            selectors: [":type#order\\.line"]
+            selectors: ["type#order\\.line"]
     - member: Special
       values:
       - name: derived-entity

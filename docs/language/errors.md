@@ -33,12 +33,13 @@ build (`--mode production`) fails on them, as on errors.
   that a configure in its tier sets, since configures run after the tier's
   builds.
 - A name defined as both a tier and a level.
-- An annotation filter or part (`.x([p])`, `:annotation(x[p])`, `::x([p])`) on a
-  property the annotation doesn't declare.
+- An annotation filter or pseudo-element (`.x([p])`, `:annotation(x[p])`,
+  `::x([p])`) on a property the annotation doesn't declare.
 - A `define relation` entry listing more than one annotation (`locatable: query,
   locator;`), a key repeated there, or an annotation in two relations.
 - Text in a filter without quotes (`[name^=get]`): text is always quoted.
-- A declaration setting a member's `name`, its id.
+- A declaration setting a member's `name`, its id, or a field its kind doesn't
+  declare.
 - An annotation property it doesn't declare, a value of the wrong type, or
   `none` on a non-nullable property.
 - An annotation still missing a non-nullable property when the run ends.
@@ -58,6 +59,5 @@ build (`--mode production`) fails on them, as on errors.
 - A required slot with no node at its path: a warning; development builds render
   a missing-component placeholder.
 - A non-nullable prop that no rule sets on a placed node.
-- Brackets directly inside brackets (`[method[type#order]]`); `:attr()` nests.
 - A list in brackets (`path: ["a", "b"];`); lists take commas only.
 - `c(path, …)` outside `nodes`.

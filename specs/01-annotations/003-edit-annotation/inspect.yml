@@ -1,4 +1,4 @@
-- command: bake inspect ':type' --why
+- command: bake inspect 'type' --why
   expected:
   - members:
     - member: Customer
@@ -23,7 +23,7 @@
         - { standing: false, change: from-model, value: order }
     - member: Product
       values: []
-- command: bake inspect ':type' ui-route.path --why-not
+- command: bake inspect 'type' ui-route.path --why-not
   expected:
   - members:
     - member: Customer

@@ -2,7 +2,7 @@
   "types": [
     {
       "name": "Customer",
-      "annotations": [{ "name": "Entity" }],
+      "$annotations": { "entity": true },
       "methods": [
         { "name": "Delete", "parameters": [{ "name": "id" }] },
         { "name": "Update", "parameters": [{ "name": "id" }] }

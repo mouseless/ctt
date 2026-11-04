@@ -3,7 +3,7 @@
    above), so these filter the enum. */
 
 // waits for: components, counting enum values (G10)
-// components {
+// nodes {
 //   input::content(:type[is-enum]:count(:enum-value, max: 3)) { add: select-button; }
 //   input::content(:type[is-enum]:count(:enum-value, min: 4)) { add: select; }
 //   input::content(:type[is-enum].flags:count(:enum-value, max: 3)) !+1 { add: multi-select-button; }
@@ -18,11 +18,11 @@
 //   }
 // }
 
-// waits for: components, a referenced member's fields (G9), lists in
+// waits for: components, nested brackets, lists in
 // expressions
 // /* a required enum in the query or route defaults to its first value */
-// components {
-//   input:parameter.required[parameter-type[is-enum]]:is(:annotation(api-parameter[from="query"]), :annotation(api-parameter[from="route"])) !+20 {
+// nodes {
+//   input:parameter.required[parameter-type[is-enum]]:is(.api-parameter([from="query"]), .api-parameter([from="route"])) !+20 {
 //     default: c(member).parameter-type.enum-values.first().name.camel();
 //   }
 // }

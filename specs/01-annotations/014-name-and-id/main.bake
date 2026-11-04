@@ -1,0 +1,17 @@
+define metamodel { src: "../../model.schema.json"; }
+define model { "types": [{ "name": "OrderLine" }] }
+
+define annotation {
+  by-id { target: type; }
+  by-text { target: type; }
+  by-wrong-case { target: type; }
+}
+
+annotations {
+  /* an id goes by the name rule */
+  type#order-line { add: by-id; }
+
+  /* text in a filter is matched as written, case and all */
+  type[name="OrderLine"] { add: by-text; }
+  type[name="orderline"] { add: by-wrong-case; }
+}

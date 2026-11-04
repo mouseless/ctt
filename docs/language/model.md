@@ -19,8 +19,9 @@ define model { "types": [{ "name": "Audit" }] }
   validated against the metamodel.
 - Several `define model` blocks merge in import order, deeply, by id. Members
   with the same id under the same owner merge, the later one winning per field;
-  child arrays merge the same way, `annotations` and `relations` append, and new
-  members are added.
+  child arrays merge the same way, and new members are added. `$annotations` and
+  `$relations` merge by key: a single annotation or end is replaced, a multiple
+  one appends.
 - `define metamodel` never merges: the last one in import order wins whole.
 
 **Reading the metamodel.** Bake reads a handful of keywords and ignores the
@@ -29,17 +30,21 @@ other tools.
 
 | In the metamodel                                                          | Means                                            |
 | ------------------------------------------------------------------------- | ------------------------------------------------ |
-| a `$def` whose `annotations` property is `{ "$ref": "bake:annotations" }` | a kind, named after the `$def`: `Type` is `type` |
+| a `$def` whose `$annotations` property is `{ "$ref": "bake:annotations" }` | a kind, named after the `$def`: `Type` is `type` |
 | a property of the root or of a kind: an array of `$ref`s to a kind        | children: what a space and `:has()` walk         |
 | `x-ref` on a property, naming a kind                                      | a reference: the value is a member's path        |
 | `default`                                                                 | filled in on load where the value is missing     |
 | any other `$def`                                                          | plain data, carried along                        |
 | a `$ref` outside the document, other than `bake:annotations`              | build error: not supported yet                   |
 
-- `bake:annotations` is built in: an array of annotations, each a `name` plus
-  the properties its definition declares. It defaults to `[]`.
-- Every kind also holds `relations`, its links ([Relations](relations.md)),
-  without the metamodel declaring it: built in, defaulting to `[]`.
+- `bake:annotations` is built in: an object keyed by each annotation's name in
+  camelCase, holding its properties, `true` when it has none set, or a list of
+  those for a multiple annotation: `{ "entity": true, "uiRoute": { "path":
+  "orders" } }`. Like `$relations`, it's absent while the member has none.
+- Every kind also holds `$relations`, its links ([Relations](relations.md)),
+  without the metamodel declaring it; it's absent until the member has one.
+- Bake's own keys start with `$`, so no field of the model can collide with
+  them.
 - Only kinds hold annotations and links. A kind named like something bake
   reserves (`member`, or a pseudo-class such as `has` or `first`) is a build
   error.
@@ -56,22 +61,22 @@ string):
     "Type": {
       "properties": {
         "name": { "type": "string" },
-        "annotations": { "$ref": "bake:annotations" },
+        "$annotations": { "$ref": "bake:annotations" },
         "properties": { "type": "array", "items": { "$ref": "#/$defs/Property" }, "default": [] },
         "methods": { "type": "array", "items": { "$ref": "#/$defs/Method" }, "default": [] },
         "base": { "type": "string", "x-ref": "Type" },
         "abstract": { "type": "boolean", "default": false }
       }
     },
-    "Property": { "properties": { "name": { … }, "annotations": { "$ref": "bake:annotations" } } },
+    "Property": { "properties": { "name": { … }, "$annotations": { "$ref": "bake:annotations" } } },
     "Method": {
       "properties": {
         "name": { … },
-        "annotations": { "$ref": "bake:annotations" },
+        "$annotations": { "$ref": "bake:annotations" },
         "parameters": { "type": "array", "items": { "$ref": "#/$defs/Parameter" }, "default": [] }
       }
     },
-    "Parameter": { "properties": { "name": { … }, "annotations": { "$ref": "bake:annotations" } } }
+    "Parameter": { "properties": { "name": { … }, "$annotations": { "$ref": "bake:annotations" } } }
   }
 }
 ```

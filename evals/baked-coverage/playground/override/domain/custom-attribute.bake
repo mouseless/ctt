@@ -1,9 +1,9 @@
 /* Override.Domain.CustomAttribute */
 annotations {
-  :type#class,
-  :type#record :property#text,
-  :type#class :method#method,
-  :type#method-samples :method#built-in-type-parameters :parameter#string !override {
+  type#class,
+  type#record property#text,
+  type#class method#method,
+  type#method-samples method#built-in-type-parameters parameter#string !override {
     add: custom { value: "FROM CONVENTION"; }
   }
 }

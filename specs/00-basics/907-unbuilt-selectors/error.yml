@@ -1,5 +1,7 @@
 expected:
-- { line: 8, column: 8, message: "'#(…)' is not supported yet" }
+- { line: 8, column: 7, message: "'#(…)' is not supported yet" }
 - { line: 10, column: 5, message: a rule inside a rule is not supported yet }
 - { line: 13, column: 5, message: a rule inside a rule is not supported yet }
 - { line: 16, column: 5, message: a rule inside a rule is not supported yet }
+- { line: 18, column: 7, message: "'..query' is not supported yet" }
+- { line: 19, column: 7, message: "':relation()' is not supported yet" }

@@ -2,15 +2,15 @@
    and a description column opens it in a dialog. */
 annotations {
   /* a parameter's name is camelCase: baked pascalizes it first */
-  :property[name$=description],
-  :method :parameter[name$=description],
-  :method :parameter[name="description"] !infra {
+  property[name$="Description"],
+  method parameter[name$="Description"],
+  method parameter[name="description"] !infra {
     add: ui-description;
   }
 }
 
 // waits for: components, context reads
-// components {
+// nodes {
 //   fieldset::fields > field:property.ui-description { wide: true; }
 //   form-page input-group:parameter.ui-description { wide: true; }
 //   input:parameter.ui-description !+10 { content: textarea; }

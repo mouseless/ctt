@@ -2,10 +2,10 @@
    panel or container, a column per data property of the item type, and an
    actions column for the item type's UI actions shown in lists. */
 
-// waits for: components, slots, element name patterns (U8), a referenced
-// member's fields (G9), lists in expressions, relations (id-property),
+// waits for: components, slots, element name patterns (U8), nested
+// brackets, lists in expressions, relations (id-property),
 // ordering positions (U2)
-// components {
+// nodes {
 //   :is(data-panel, data-container):method[return-type[interfaces#i-enumerable]] {
 //     content: data-table;
 //   }
@@ -19,7 +19,7 @@
 //     add: c(member).return-type.generic-type-arguments.first().methods.filter(and(a(ui-action), not(a(ui-action).hide-in-lists), not(a(initializer)), not(a(api-action).method.eq("GET"))));
 //   }
 // }
-// components {
+// nodes {
 //   data-table:method !-10 {
 //     data-key: c(member).return-type.generic-type-arguments.first().r(id-property).a(id-property).route-name !default;
 //   }

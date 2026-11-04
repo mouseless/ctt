@@ -1,0 +1,15 @@
+{
+  "properties": {
+    "types": { "type": "array", "items": { "$ref": "#/$defs/Type" } }
+  },
+  "$defs": {
+    "Type": {
+      "properties": {
+        "name": { "type": "string" },
+        "$annotations": { "$ref": "bake:annotations" },
+        "note": { "type": "string" },
+        "rank": { "type": "number" }
+      }
+    }
+  }
+}

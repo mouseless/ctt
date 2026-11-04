@@ -7,7 +7,7 @@
 //     add: c(member).r(initializer).parameters;
 //   }
 // }
-// components {
+// nodes {
 //   tabbed-page::inputs > input { query-bound: true; }
 //   tabbed-page::inputs > input > *:parameter {
 //     label.mode: "float";

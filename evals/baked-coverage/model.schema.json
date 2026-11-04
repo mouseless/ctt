@@ -30,7 +30,7 @@
         "name": {
           "type": "string"
         },
-        "annotations": {
+        "$annotations": {
           "$ref": "bake:annotations"
         },
         "namespaces": {
@@ -146,8 +146,8 @@
           },
           "default": []
         },
-        "annotations": {
-          "$comment": "CustomAttributes: each attribute's name without the Attribute suffix, plus its properties",
+        "$annotations": {
+          "$comment": "CustomAttributes: each attribute keyed by its camelCase name without the Attribute suffix, holding its properties",
           "$ref": "bake:annotations"
         },
         "constructors": {
@@ -190,7 +190,7 @@
         "name": {
           "type": "string"
         },
-        "annotations": {
+        "$annotations": {
           "$ref": "bake:annotations"
         },
         "value": {
@@ -208,7 +208,7 @@
         "name": {
           "type": "string"
         },
-        "annotations": {
+        "$annotations": {
           "$ref": "bake:annotations"
         },
         "isPublic": {
@@ -238,7 +238,7 @@
         "name": {
           "type": "string"
         },
-        "annotations": {
+        "$annotations": {
           "$ref": "bake:annotations"
         },
         "propertyType": {
@@ -277,7 +277,7 @@
         "name": {
           "type": "string"
         },
-        "annotations": {
+        "$annotations": {
           "$ref": "bake:annotations"
         },
         "isPublic": {
@@ -407,7 +407,7 @@
         "name": {
           "type": "string"
         },
-        "annotations": {
+        "$annotations": {
           "$ref": "bake:annotations"
         },
         "parameterType": {

@@ -7,5 +7,5 @@ config {
 }
 
 annotations {
-  :type { add: entty; }
+  type { add: entty; }
 }

@@ -3,7 +3,7 @@ annotations {
   // waits for: functions, API route parameters (G11)
   // /* UseNamespaceForBaseRouteConvention: the namespace's segments go before
   //    every action's route, and route parameters move along */
-  // :type[namespace]:annotation(namespace[value]) api-action:method !max {
+  // type[namespace].namespace([value]) method::api-action !max {
   //   route-parts: c(type).a(namespace).value.split(".").concat(c(member).a(api-action).route-parts);
   // }
 }

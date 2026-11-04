@@ -39,9 +39,10 @@ JSON data, and a metamodel (a JSON Schema) describes its shape.
   generator.
 - Every name in a sheet is kebab-case, and finds a model name case-insensitively
   with its dashes dropped: `#customer` finds `Customer`, `#order-line` finds
-  `OrderLine`, `#id` finds `id`. Names bake writes into the model are
-  PascalCase, without an `Attribute` suffix: `add: entity` adds `Entity`, and
-  `data-table` is `DataTable`.
+  `OrderLine`, `#id` finds `id`. Every key bake writes into the model is
+  camelCase: `add: ui-route` adds `uiRoute`, and its `route-parts` property is
+  `routeParts`. Node names it writes are PascalCase: `data-table` is
+  `DataTable`.
 - Words come from CSS where it has one for the thing, otherwise from
   JavaScript, kebab-cased (`lastIndexOf` would be `last-index-of`). Bake names
   only what neither has.

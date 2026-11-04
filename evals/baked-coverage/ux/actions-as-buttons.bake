@@ -4,7 +4,7 @@
    confirm. */
 
 // waits for: components, :not(), :has(), >, counting (G10, U7)
-// components {
+// nodes {
 //   *::actions(.ui-action) { add: button; }
 //   *::actions > button:method.ui-route {
 //     action: local-action {
@@ -12,16 +12,16 @@
 //       options: c(member).a(ui-route).path;
 //     }
 //   }
-//   page form-page remote-action:method:annotation(ui-action[route-path-back]) {
+//   page form-page remote-action:method.ui-action([route-path-back]) {
 //     post-action: local-action {
 //       composable: "use-redirect";
 //       options: c(member).a(ui-action).route-path-back;
 //     }
 //   }
-//   *::actions > button:method:not(.ui-route):is(:has(> :parameter), :annotation(api-action[method="DELETE"])) {
+//   *::actions > button:method:not(.ui-route):is(:has(> :parameter), .api-action([method="DELETE"])) {
 //     dialog-options: dialog;
 //   }
-//   *::actions > button:method:is(:count(:parameter, max: 3), :annotation(api-action[method="DELETE"])) > dialog {
+//   *::actions > button:method:is(:count(:parameter, max: 3), .api-action([method="DELETE"])) > dialog {
 //     mode: "Confirm";
 //   }
 //   button > dialog { content: text; }
@@ -33,7 +33,7 @@
 //   }
 //   button:method:has(> :parameter) > dialog { form: simple-form; }
 //   ::submit > button { severity: "primary"; }
-//   ::submit > button:method:annotation(api-action[method="DELETE"]) { severity: "danger"; }
+//   ::submit > button:method.api-action([method="DELETE"]) { severity: "danger"; }
 //   form-page::submit > button { label: l`Save`; }
 //   button > dialog { cancel: button; }
 //   ::cancel > button {
@@ -41,9 +41,9 @@
 //     variant: "text";
 //     action: none;
 //   }
-//   *::actions > button:method.ui-action:annotation(api-action[method="DELETE"]) { icon: "pi pi-trash"; }
-//   *::actions > button:method.ui-action:is(:annotation(api-action[method="PATCH"]), :annotation(api-action[method="PUT"])) { icon: "pi pi-pencil"; }
-//   *::actions > button:method.ui-action:annotation(api-action[method="POST"]):is([name^=add], [name^=create], [name^=new]) { icon: "pi pi-plus"; }
+//   *::actions > button:method.ui-action.api-action([method="DELETE"]) { icon: "pi pi-trash"; }
+//   *::actions > button:method.ui-action:is(.api-action([method="PATCH"]), .api-action([method="PUT"])) { icon: "pi pi-pencil"; }
+//   *::actions > button:method.ui-action.api-action([method="POST"]):is([name^="Add"], [name^="Create"], [name^="New"]) { icon: "pi pi-plus"; }
 // }
 
 // waits for: excluding by an ancestor (U11): the icons skip buttons inside a
@@ -51,7 +51,7 @@
 
 // waits for: a named position (U10): a form page's title gets a back button
 // for its own method, labeled Back, redirecting back
-// components {
+// nodes {
 //   form-page page-title::actions(back) {
 //     add: button {
 //       label: l`Back`;

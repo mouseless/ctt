@@ -2,326 +2,301 @@ expected:
   model:
     types:
     - name: object
-      annotations:
-      - { name: Group }
-      - { name: Bindable }
+      $annotations:
+        group: true
+        bindable: true
     - name: string
-      annotations:
-      - { name: Group }
+      $annotations:
+        group: true
     - name: bool
-      annotations:
-      - { name: Group }
+      $annotations:
+        group: true
     - name: int
-      annotations:
-      - { name: Group }
+      $annotations:
+        group: true
     - name: "int?"
-      annotations:
-      - { name: Group }
+      $annotations:
+        group: true
     - name: void
-      annotations:
-      - { name: Group }
+      $annotations:
+        group: true
     namespaces:
     - name: System
-      annotations: []
       namespaces:
       - name: Collections
-        annotations: []
         namespaces:
         - name: Generic
-          annotations: []
           types:
           - name: "List<Baked.Playground.Orm.Parent>"
-            annotations:
-            - { name: Group }
+            $annotations:
+              group: true
           - name: "List<T>"
-            annotations:
-            - { name: Group }
+            $annotations:
+              group: true
         types:
         - name: IEnumerable
-          annotations:
-          - { name: Group }
+          $annotations:
+            group: true
       types:
       - name: "Nullable<T>"
-        annotations:
-        - { name: Group }
+        $annotations:
+          group: true
     - name: Baked
-      annotations: []
       namespaces:
       - name: Orm
-        annotations: []
         types:
         - name: "IEntityContext<Baked.Playground.Orm.Parent>"
-          annotations:
-          - { name: Group }
+          $annotations:
+            group: true
         - name: "IEntityContext<TEntity>"
-          annotations:
-          - { name: Group }
+          $annotations:
+            group: true
         - name: "IQueryContext<Baked.Playground.Orm.Parent>"
-          annotations:
-          - { name: Group }
+          $annotations:
+            group: true
       - name: Playground
-        annotations: []
         namespaces:
         - name: Business
-          annotations: []
           types:
           - name: Class
-            annotations:
-            - { name: Group }
-            - { name: Custom, value: "FROM CONVENTION" }
+            $annotations:
+              group: true
+              custom: { value: FROM CONVENTION }
             methods:
             - name: Method
-              annotations:
-              - { name: Group }
-              - { name: Custom, value: "FROM CONVENTION" }
+              $annotations:
+                group: true
+                custom: { value: FROM CONVENTION }
         - name: CodingStyle
-          annotations: []
           namespaces:
           - name: LocateViaId
-            annotations: []
             types:
             - name: ILocatable
-              annotations:
-              - { name: Group }
-              - { name: Locatable }
+              $annotations:
+                group: true
+                locatable: true
         - name: Communication
-          annotations: []
           types:
           - name: IGitHubClient
-            annotations:
-            - { name: Group }
-            - { name: Client }
+            $annotations:
+              group: true
+              client: true
         - name: Lifetime
-          annotations: []
           types:
           - name: ScopedContext
-            annotations:
-            - { name: Group }
+            $annotations:
+              group: true
             constructors:
             - name: .ctor
-              annotations: []
             methods:
             - name: ToString
-              annotations:
-              - { name: Group }
+              $annotations:
+                group: true
           - name: AbstractContext
-            annotations:
-            - { name: Group }
+            $annotations:
+              group: true
         - name: Orm
-          annotations: []
           types:
           - name: Parent
-            annotations:
-            - { name: Group }
-            - { name: UiRoute, path: "/parents/[id]" }
+            $annotations:
+              group: true
+              uiRoute: { path: /parents/[id] }
             constructors:
             - name: .ctor
-              annotations: []
               parameters:
               - name: _context
-                annotations: []
             properties:
             - name: Name
-              annotations:
-              - { name: Group }
+              $annotations:
+                group: true
             - name: Surname
-              annotations:
-              - { name: Group }
-              - { name: Label }
+              $annotations:
+                group: true
+                label: true
             - name: Status
-              annotations:
-              - { name: Group }
+              $annotations:
+                group: true
             - name: Description
-              annotations:
-              - { name: Group }
-              - { name: UiDescription }
+              $annotations:
+                group: true
+                uiDescription: true
             methods:
             - name: With
-              annotations:
-              - { name: Group }
-              - { name: Initializer }
+              $annotations:
+                group: true
               parameters:
               - name: name
-                annotations:
-                - { name: Group }
+                $annotations:
+                  group: true
             - name: Update
-              annotations:
-              - { name: Group }
+              $annotations:
+                group: true
               parameters:
               - name: name
-                annotations:
-                - { name: Group }
+                $annotations:
+                  group: true
               - name: surname
-                annotations:
-                - { name: Group }
+                $annotations:
+                  group: true
               - name: description
-                annotations:
-                - { name: Group }
-                - { name: UiDescription }
+                $annotations:
+                  group: true
+                  uiDescription: true
             - name: GetChildren
-              annotations:
-              - { name: Group }
+              $annotations:
+                group: true
             - name: AddChild
-              annotations:
-              - { name: Group }
+              $annotations:
+                group: true
               parameters:
               - name: name
-                annotations:
-                - { name: Group }
+                $annotations:
+                  group: true
             - name: RemoveChild
-              annotations:
-              - { name: Group }
+              $annotations:
+                group: true
               parameters:
               - name: child
-                annotations:
-                - { name: Group }
+                $annotations:
+                  group: true
             - name: Delete
-              annotations:
-              - { name: Group }
+              $annotations:
+                group: true
             - name: ToString
-              annotations:
-              - { name: Group }
+              $annotations:
+                group: true
           - name: Parents
-            annotations:
-            - { name: Group }
+            $annotations:
+              group: true
             constructors:
             - name: .ctor
-              annotations: []
               parameters:
               - name: _context
-                annotations: []
             methods:
             - name: By
-              annotations:
-              - { name: Group }
+              $annotations:
+                group: true
               parameters:
               - name: name
-                annotations:
-                - { name: Group }
+                $annotations:
+                  group: true
               - name: asc
-                annotations:
-                - { name: Group }
+                $annotations:
+                  group: true
               - name: desc
-                annotations:
-                - { name: Group }
+                $annotations:
+                  group: true
               - name: take
-                annotations:
-                - { name: Group }
+                $annotations:
+                  group: true
               - name: skip
-                annotations:
-                - { name: Group }
+                $annotations:
+                  group: true
           - name: ParentDto
-            annotations:
-            - { name: Group }
+            $annotations:
+              group: true
             methods:
             - name: "<Clone>$"
-              annotations:
-              - { name: Group }
+              $annotations:
+                group: true
           - name: EntityStatus
-            annotations:
-            - { name: Group }
+            $annotations:
+              group: true
             enumValues:
             - name: Default
-              annotations: []
             - name: Info
-              annotations: []
             - name: Success
-              annotations: []
             - name: Warning
-              annotations: []
             - name: Error
-              annotations: []
           - name: "EntityStatus?"
-            annotations:
-            - { name: Group }
+            $annotations:
+              group: true
           - name: Entity
-            annotations:
-            - { name: Group }
-            - { name: UiRoute, path: "/entities/[id]" }
+            $annotations:
+              group: true
+              uiRoute: { path: /entities/[id] }
             properties:
             - name: Unique
-              annotations:
-              - { name: Group }
-              - { name: Label }
+              $annotations:
+                group: true
+                label: true
             - name: Dynamic
-              annotations:
-              - { name: Group }
+              $annotations:
+                group: true
             methods:
             - name: UpdateString
-              annotations:
-              - { name: Group }
+              $annotations:
+                group: true
               parameters:
               - name: string
-                annotations:
-                - { name: Group }
+                $annotations:
+                  group: true
           - name: Child
-            annotations:
-            - { name: Group }
+            $annotations:
+              group: true
             methods:
             - name: Update
-              annotations:
-              - { name: Group }
+              $annotations:
+                group: true
               parameters:
               - name: name
-                annotations:
-                - { name: Group }
+                $annotations:
+                  group: true
               - name: parent
-                annotations:
-                - { name: Group }
+                $annotations:
+                  group: true
               - name: parentWrapper
-                annotations:
-                - { name: Group }
+                $annotations:
+                  group: true
         - name: Theme
-          annotations: []
           types:
           - name: FormSample
-            annotations:
-            - { name: Group }
+            $annotations:
+              group: true
             methods:
             - name: NewParent
-              annotations:
-              - { name: Group }
-              - { name: UiRoute, path: "/form-sample/parents/new" }
+              $annotations:
+                group: true
+                uiRoute: { path: /form-sample/parents/new }
               parameters:
               - name: surname
-                annotations:
-                - { name: Group }
+                $annotations:
+                  group: true
               - name: name
-                annotations:
-                - { name: Group }
+                $annotations:
+                  group: true
               - name: role
-                annotations:
-                - { name: Group }
+                $annotations:
+                  group: true
               - name: status
-                annotations:
-                - { name: Group }
+                $annotations:
+                  group: true
               - name: description
-                annotations:
-                - { name: Group }
-                - { name: UiDescription }
+                $annotations:
+                  group: true
+                  uiDescription: true
             - name: GetParents
-              annotations:
-              - { name: Group }
-              - { name: QueryMethod }
+              $annotations:
+                group: true
+                queryMethod: true
               parameters:
               - name: name
-                annotations:
-                - { name: Group }
+                $annotations:
+                  group: true
               - name: sort
-                annotations:
-                - { name: Group }
-                - { name: Sorting }
+                $annotations:
+                  group: true
+                  sorting: true
               - name: take
-                annotations:
-                - { name: Group }
-                - { name: Paging, role-option: "take" }
+                $annotations:
+                  group: true
+                  paging: { roleOption: take }
               - name: skip
-                annotations:
-                - { name: Group }
-                - { name: Paging, role-option: "skip" }
+                $annotations:
+                  group: true
+                  paging: { roleOption: skip }
       - name: Business
-        annotations: []
         types:
         - name: Id
-          annotations:
-          - { name: Group }
+          $annotations:
+            group: true

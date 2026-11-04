@@ -2,7 +2,7 @@
    one tab holding GetData as narrow text. */
 
 // waits for: routes (U12), components, slots
-// components {
+// nodes {
 //   page:type#test-page !override { content: tabbed-page { path: "test-page"; } }
 //   tabbed-page:type#test-page > page-title !override { data: "Test Page"; }
 //   tabbed-page:type#test-page::tabs > tab !override { id: "default"; }

@@ -1,0 +1,29 @@
+define metamodel { src: "../../model.schema.json"; }
+define model {
+  "types": [
+    { "name": "Order", "$annotations": { "tag": [{ "label": "sales", "team": "billing" }] } },
+    {
+      "name": "Invoice",
+      "$annotations": { "tag": [{ "label": "sales" }, { "label": "other", "team": "billing" }] }
+    }
+  ]
+}
+
+define annotation {
+  tag {
+    target: type;
+    multiple;
+    label: string;
+    team: string?;
+  }
+  sales-billing { target: type; }
+  long-form { target: type; }
+}
+
+annotations {
+  /* one instance must pass both filters */
+  type.tag([label="sales"][team="billing"]) { add: sales-billing; }
+
+  /* the long form says the same */
+  type:annotation(tag[label="sales"][team="billing"]) { add: long-form; }
+}

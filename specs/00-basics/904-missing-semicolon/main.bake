@@ -1,3 +1,3 @@
 annotations {
-  :type { add: entity }
+  type { add: entity }
 }

@@ -1,0 +1,9 @@
+define metamodel { src: "../../model.schema.json"; }
+
+define annotation {
+  root { target: type; }
+}
+
+annotations {
+  type[name=order] { add: root; }
+}

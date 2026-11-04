@@ -1,0 +1,21 @@
+define metamodel { src: "../../model.schema.json"; }
+define model {
+  "types": [
+    {
+      "name": "Order",
+      "properties": [{ "name": "Description" }, { "name": "Total" }],
+      "methods": [{ "name": "GetLines" }, { "name": "Approve" }]
+    }
+  ]
+}
+
+define annotation {
+  query { target: method; }
+  described { target: property; }
+}
+
+annotations {
+  /* the long form of brackets, spaces allowed */
+  method:attr(name ^= "Get") { add: query; }
+  property:attr(name $= "Description") { add: described; }
+}

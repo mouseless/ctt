@@ -3,28 +3,23 @@ expected:
   model:
     types:
     - name: Customer
-      annotations:
-      - { name: Entity }
+      $annotations:
+        entity: true
       properties: []
       methods:
       - name: Delete
-        annotations:
-        - { name: Dangerous }
+        $annotations:
+          dangerous: true
         parameters:
         - name: id
-          annotations:
-          - { name: Key }
+          $annotations:
+            key: true
       - name: Update
-        annotations: []
         parameters:
         - name: id
-          annotations: []
     - name: Order
-      annotations: []
       properties: []
       methods:
       - name: Delete
-        annotations: []
         parameters:
         - name: id
-          annotations: []

@@ -1,27 +1,32 @@
-/* CodingStyle.CommandViaMethodName; the method names option is the :is()
-   list and the selector list. Swagger examples are runtime; the class docs
-   as a Swagger summary are C# text, so they stay in baked. */
+/* CodingStyle.CommandViaMethodName; the method names option is
+   --command-names. Swagger examples are runtime; the class docs as a Swagger
+   summary are C# text, so they stay in baked. */
+
+// waits for: custom properties
+// config {
+//   --command-names: "Execute", "Process" !default;
+// }
+
 annotations {
-  // waits for: :not(), :has(), >, :is(), a method declared by the rule's own
+  // waits for: :not(), :has(), >, #(…), a method declared by the rule's own
   // type (G4), exactly one potential action (G10)
   // /* a type whose single action is Execute or Process is a command */
-  // :type[methods]:not(.transient.locatable):has(
-  //   > :method:is(#execute, #process):not(.initializer)[is-public]:not([is-static], [is-special-name])
+  // type[methods]:not(.transient.locatable):has(
+  //   > method#(var(--command-names)):not(.initializer)[is-public]:not([is-static], [is-special-name])
   // ) !infra +40 {
   //   add: command;
   // }
 
-  // waits for: a command (the rule above)
-  // :type.command :method#execute,
-  // :type.command :method#process !infra +40 {
+  // waits for: a command (the rule above), #(…)
+  // type.command method#(var(--command-names)) !infra +40 {
   //   add: command-method;
   // }
 
   // waits for: the REST API sheet, which adds api-controller
   // /* a transient command whose own initializer doesn't bind has no
   //    controller */
-  // :type.command.transient:has(
-  //   > :method.initializer:not(:has(> :parameter:not([parameter-type.bindable])))
+  // type.command.transient:has(
+  //   > method.initializer:not(:has(> parameter:not([parameter-type.bindable])))
   // ) !infra +40 {
   //   remove: api-controller;
   // }
@@ -29,18 +34,18 @@ annotations {
   // waits for: functions
   // /* UseClassNameInsteadOfActionNamesConvention, and Execute, Process, Sync
   //    and Create leave the route */
-  // api-action:method.command-method !infra -10 {
+  // method.command-method::api-action !infra -10 {
   //   route-parts: c(member).a(api-action).route-parts.without(c(member).a(api-action).name);
   //   name: c(type).name;
   // }
-  // api-action:method.command-method !infra {
+  // method.command-method::api-action !infra {
   //   route-parts: c(member).a(api-action).route-parts.map(c(item).words().without("Execute", "Process", "Sync", "Create").join()).filter(c(item));
   //   name: c(member).a(api-action).name.words().without("Execute", "Process", "Sync", "Create").join();
   // }
 
   // waits for: the REST API sheet (api-controller), functions, counting (G10)
   // /* UseRootPathAsGroupNameForSingleMethodNonLocatablesConvention */
-  // api-controller:type.command:not(.locatable) !infra {
+  // type.command:not(.locatable)::api-controller !infra {
   //   group-name: c(member).a(api-controller).actions.first().route-parts.first().pascal();
   // }
 

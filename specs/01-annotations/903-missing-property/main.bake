@@ -10,5 +10,5 @@ define annotation {
 }
 
 annotations {
-  :type { add: ui-route; }
+  type { add: ui-route; }
 }

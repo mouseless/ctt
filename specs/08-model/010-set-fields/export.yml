@@ -1,0 +1,8 @@
+match: exact
+expected:
+  model:
+    types:
+    - name: Order
+      note: shipped
+      rank: 1
+    - name: Draft

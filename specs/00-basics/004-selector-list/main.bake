@@ -6,5 +6,5 @@ define annotation {
 }
 
 annotations {
-  :type#customer, :method#cancel { add: marked; }
+  type#customer, method#cancel { add: marked; }
 }

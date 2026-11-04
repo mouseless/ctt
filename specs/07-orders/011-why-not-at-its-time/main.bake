@@ -20,10 +20,10 @@ define annotation {
 }
 
 annotations {
-  :type { add: entity; }
+  type { add: entity; }
   /* deleting a ranked entity can't be undone */
-  :type:annotation(entity[rank]) :method { add: dangerous; }
-  entity:type { rank: 1; }
-  tag:type { label: "order"; }
-  :type !late { add: tag; }
+  type:annotation(entity[rank]) method { add: dangerous; }
+  type::entity { rank: 1; }
+  type::tag { label: "order"; }
+  type !late { add: tag; }
 }

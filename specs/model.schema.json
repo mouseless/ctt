@@ -10,7 +10,7 @@
       "required": ["name"],
       "properties": {
         "name": { "type": "string" },
-        "annotations": { "$ref": "bake:annotations" },
+        "$annotations": { "$ref": "bake:annotations" },
         "properties": { "type": "array", "items": { "$ref": "#/$defs/Property" }, "default": [] },
         "methods": { "type": "array", "items": { "$ref": "#/$defs/Method" }, "default": [] }
       }
@@ -20,7 +20,7 @@
       "required": ["name"],
       "properties": {
         "name": { "type": "string" },
-        "annotations": { "$ref": "bake:annotations" }
+        "$annotations": { "$ref": "bake:annotations" }
       }
     },
     "Method": {
@@ -28,7 +28,7 @@
       "required": ["name"],
       "properties": {
         "name": { "type": "string" },
-        "annotations": { "$ref": "bake:annotations" },
+        "$annotations": { "$ref": "bake:annotations" },
         "parameters": { "type": "array", "items": { "$ref": "#/$defs/Parameter" }, "default": [] }
       }
     },
@@ -37,7 +37,7 @@
       "required": ["name"],
       "properties": {
         "name": { "type": "string" },
-        "annotations": { "$ref": "bake:annotations" }
+        "$annotations": { "$ref": "bake:annotations" }
       }
     }
   }

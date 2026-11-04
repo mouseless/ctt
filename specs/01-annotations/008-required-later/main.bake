@@ -10,6 +10,6 @@ define annotation {
 
 annotations {
   /* an add may leave a required property to a later rule */
-  :type#order { add: ui-route; }
-  ui-route:type { path: "orders"; }
+  type#order { add: ui-route; }
+  type::ui-route { path: "orders"; }
 }

@@ -9,5 +9,5 @@ define annotation {
 }
 
 annotations {
-  :type:annotation(entity[rnak]) { add: ranked; }
+  type:annotation(entity[rnak]) { add: ranked; }
 }

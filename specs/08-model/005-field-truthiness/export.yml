@@ -6,18 +6,18 @@ expected:
       abstract: true
       rank: 0
       note: ""
-      annotations:
-      - { name: AbstractType }
+      $annotations:
+        abstractType: true
     - name: Order
       rank: 3
       note: sold
       abstract: false
-      annotations:
-      - { name: Ranked }
-      - { name: Noted }
-      - { name: Third }
-      - { name: Concrete }
+      $annotations:
+        ranked: true
+        noted: true
+        third: true
+        concrete: true
     - name: Draft
       abstract: false
-      annotations:
-      - { name: Concrete }
+      $annotations:
+        concrete: true

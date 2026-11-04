@@ -1,4 +1,4 @@
-- command: bake inspect ':type' main-route --why-not
+- command: bake inspect 'type' main-route --why-not
   expected:
   - members:
     - member: Customer

@@ -6,7 +6,7 @@ define metamodel {
     "Entity": {
       "properties": {
         "name": { "type": "string" },
-        "annotations": { "$ref": "bake:annotations" },
+        "$annotations": { "$ref": "bake:annotations" },
         "table": { "type": "string" },
         "fields": { "type": "array", "items": { "$ref": "#/$defs/Field" } }
       }
@@ -14,7 +14,7 @@ define metamodel {
     "Field": {
       "properties": {
         "name": { "type": "string" },
-        "annotations": { "$ref": "bake:annotations" }
+        "$annotations": { "$ref": "bake:annotations" }
       }
     }
   }
@@ -33,5 +33,5 @@ define annotation {
 }
 
 annotations {
-  :entity#customer { add: tracked; }
+  entity#customer { add: tracked; }
 }

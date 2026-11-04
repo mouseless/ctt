@@ -1,6 +1,6 @@
 expected:
   file: main.bake
   line: 12
-  column: 33
+  column: 32
   severity: error
   message: "'path' can't be none"

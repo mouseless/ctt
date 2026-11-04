@@ -1,4 +1,4 @@
-- command: bake inspect ':method#delete' --why
+- command: bake inspect 'method#delete' --why
   expected:
   - members:
     - member: Customer.Delete
@@ -10,7 +10,7 @@
           rule: { line: 11 }
     - member: Order.Delete
       values: []
-- command: bake inspect ':type#customer' --why
+- command: bake inspect 'type#customer' --why
   expected:
   - members:
     - member: Customer
@@ -18,7 +18,7 @@
       - name: entity
         history:
         - { standing: true, change: from-model }
-- command: bake inspect ':method#delete' dangerous --why-not
+- command: bake inspect 'method#delete' dangerous --why-not
   expected:
   - members:
     - member: Customer.Delete
@@ -30,9 +30,9 @@
       names:
       - name: dangerous
         misses:
-        - expected: expected an owner to match :type.entity but none does
+        - expected: expected an owner to match type.entity but none does
           rule: { line: 11 }
-- command: bake inspect ':parameter#id' key --why-not
+- command: bake inspect 'parameter#id' key --why-not
   expected:
   - members:
     - member: Customer.Delete.id
@@ -44,15 +44,15 @@
       names:
       - name: key
         misses:
-        - expected: expected an owner to match :method#delete but none does
+        - expected: expected an owner to match method#delete but none does
           rule: { line: 20 }
     - member: Order.Delete.id
       names:
       - name: key
         misses:
-        - expected: expected an owner to match :type.entity but none does
+        - expected: expected an owner to match type.entity but none does
           rule: { line: 20 }
-- command: bake inspect ':type#customer' secret --why-not
+- command: bake inspect 'type#customer' secret --why-not
   expected:
   - members:
     - member: Customer
@@ -60,26 +60,26 @@
       - name: secret
         rules: 0
         misses: []
-- command: bake inspect ':method#delete' --why-not
+- command: bake inspect 'method#delete' --why-not
   expected:
   - members:
     - member: Customer.Delete
       names:
       - name: key
         misses:
-        - expected: expected kind to be :parameter but it is :method
+        - expected: expected kind to be parameter but it is method
           rule: { line: 20 }
     - member: Order.Delete
       names:
       - name: dangerous
         misses:
-        - expected: expected an owner to match :type.entity but none does
+        - expected: expected an owner to match type.entity but none does
           rule: { line: 11 }
       - name: key
         misses:
-        - expected: expected kind to be :parameter but it is :method
+        - expected: expected kind to be parameter but it is method
           rule: { line: 20 }
-- command: bake inspect ':method#delete' dangerous --why
+- command: bake inspect 'method#delete' dangerous --why
   expected:
   - members:
     - member: Customer.Delete

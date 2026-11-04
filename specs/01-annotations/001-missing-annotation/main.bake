@@ -8,5 +8,5 @@ define annotation {
 
 annotations {
   /* entities are audited */
-  :type.entity { add: audited; }
+  type.entity { add: audited; }
 }

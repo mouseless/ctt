@@ -1,28 +1,29 @@
 # Declarations
 
-Not built yet: `!default`, and rules nested inside rules other than `&::part`.
+Not built yet: `!default`, and rules nested inside rules other than `&::x`.
 
-Declarations apply to what the rule's selector ends at: a member, a part (an
-annotation, a relation's links, a slot) or a node. `add` and `remove` put things
-into lists and take them out: a member's annotations, a relation's links, a list
-slot's positions. Every other declaration sets one value, a member's field, an
-annotation's property or a node's prop (slots included), replacing what an
-earlier rule set; `none` clears it. A member's `name`, its id, is read-only.
+Declarations apply to what the rule's selector ends at: a member, a
+pseudo-element (an annotation, a relation's links, a slot) or a node. `add` and
+`remove` put things into lists and take them out: a member's annotations, a
+relation's links, a list slot's positions. Every other declaration sets one
+value, a member's field, an annotation's property or a node's prop (slots
+included), replacing what an earlier rule set; `none` clears it. A member's
+`name`, its id, is read-only.
 
 A bare name is a name bake checks (an annotation, a node, a kind), never a
 value: quote text. This holds for fields, annotation properties and node props
 alike: `path: orders;` fails with `expected a value, found 'orders'; quote text,
 as in "orders"`.
 
-| Declaration                             | Effect                                                            |
-| --------------------------------------- | ----------------------------------------------------------------- |
-| `add: <thing>`                          | add to a list; on a single annotation of that name, replace it    |
-| `add: <thing> { ... }`                  | add, then set what was added                                      |
-| `remove: <thing>`, `remove;`            | take it out of the list if present; `remove;` what the part picks |
-| `prop: <value>`, `prop.nested: <value>` | set a value, replacing                                            |
-| `slot: <node> { ... }`                  | set a slot, then set what was placed                              |
-| `prop: none`                            | clear it                                                          |
-| `prop: <value> !default`                | set only if still empty                                           |
+| Declaration                             | Effect                                                                      |
+| --------------------------------------- | --------------------------------------------------------------------------- |
+| `add: <thing>`                          | add to a list; on a single annotation of that name, replace it              |
+| `add: <thing> { ... }`                  | add, then set what was added                                                |
+| `remove: <thing>`, `remove;`            | take it out of the list if present; `remove;` what the pseudo-element picks |
+| `prop: <value>`, `prop.nested: <value>` | set a value, replacing                                                      |
+| `slot: <node> { ... }`                  | set a slot, then set what was placed                                        |
+| `prop: none`                            | clear it                                                                    |
+| `prop: <value> !default`                | set only if still empty                                                     |
 
 | Target        | `<thing>`         | Example                                              |
 | ------------- | ----------------- | ---------------------------------------------------- |
@@ -60,12 +61,12 @@ needs values set before edits.
 **Nested selectors.** A nested rule's selector is relative to its parent, as in
 CSS nesting:
 
-| Nested                                         | Equals                                                           |
-| ---------------------------------------------- | ---------------------------------------------------------------- |
-| `parent { child { } }`                         | `parent child` (any depth)                                       |
-| `parent { > child { } }`                       | `parent > child`                                                 |
-| `parent { &.x { } }`, `parent { &::part { } }` | `parent.x`, `parent::part` (same compound)                       |
-| `outer { path & { } }`                         | `path outer` (outer compound at the end, for grouping by member) |
+| Nested                                      | Equals                                                           |
+| ------------------------------------------- | ---------------------------------------------------------------- |
+| `parent { child { } }`                      | `parent child` (any depth)                                       |
+| `parent { > child { } }`                    | `parent > child`                                                 |
+| `parent { &.x { } }`, `parent { &::x { } }` | `parent.x`, `parent::x` (same compound)                          |
+| `outer { path & { } }`                      | `path outer` (outer compound at the end, for grouping by member) |
 
 So `page.query { ::title { ::actions { ... } } }` equals `page.query ::title
 ::actions { ... }`; `slots` paths nest the same way, as in `data-table {

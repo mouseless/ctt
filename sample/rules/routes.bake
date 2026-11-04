@@ -1,11 +1,11 @@
 annotations {
   /* customers have a page */
-  :type#customer {
+  type#customer {
     add: ui-route { path: "customers"; }
   }
 
   /* orders have a titled page */
-  :type#order {
+  type#order {
     add: ui-route {
       path: "orders";
       title: "Orders";
@@ -15,5 +15,5 @@ annotations {
 
 annotations !theme {
   /* the theme names every entity's page */
-  ui-route:type.entity { title: "Records"; }
+  type.entity::ui-route { title: "Records"; }
 }

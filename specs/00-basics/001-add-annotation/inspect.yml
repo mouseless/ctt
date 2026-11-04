@@ -1,4 +1,4 @@
-- command: bake inspect ':type' --why
+- command: bake inspect 'type' --why
   expected:
   - members:
     - member: Customer
@@ -10,7 +10,7 @@
           rule: { line: 10, reason: customers are entities }
     - member: Order
       values: []
-- command: bake inspect ':type#order' entity --why-not
+- command: bake inspect 'type#order' entity --why-not
   expected:
   - members:
     - member: Order

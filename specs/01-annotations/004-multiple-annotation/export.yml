@@ -3,9 +3,8 @@ expected:
   model:
     types:
     - name: Order
-      annotations:
-      - { name: Tag, label: sales }
-      - { name: Tag, label: billing }
-      - { name: Owner, team: finance }
+      $annotations:
+        tag: [{ label: sales }, { label: billing }]
+        owner: { team: finance }
       properties: []
       methods: []

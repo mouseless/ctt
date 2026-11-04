@@ -1,8 +1,8 @@
-- command: bake inspect ':method#delete' --why
+- command: bake inspect 'method#delete' --why
   match: exact
   expected:
   - question: why
-    target: ":method#delete"
+    target: "method#delete"
     id: false
     name: null
     members:
@@ -20,17 +20,17 @@
             line: 11
             column: 3
             order: M±B+0000
-            selectors: [":type.entity :method#delete"]
+            selectors: ["type.entity method#delete"]
             reason: deleting an entity can't be undone
     - member: Order.Delete
       kind: method
       values: []
     hint: null
-- command: bake inspect ':type#customer' --why
+- command: bake inspect 'type#customer' --why
   match: exact
   expected:
   - question: why
-    target: ":type#customer"
+    target: "type#customer"
     id: false
     name: null
     members:
@@ -45,11 +45,11 @@
           paths: []
           rule: null
     hint: null
-- command: bake inspect ':method#delete' dangerous --why-not
+- command: bake inspect 'method#delete' dangerous --why-not
   match: exact
   expected:
   - question: why-not
-    target: ":method#delete"
+    target: "method#delete"
     id: false
     name: dangerous
     members:
@@ -68,20 +68,20 @@
         removal: null
         misses:
         - paths: [0]
-          expected: expected an owner to match :type.entity but none does
+          expected: expected an owner to match type.entity but none does
           rule:
             file: main.bake
             line: 11
             column: 3
             order: M±B+0000
-            selectors: [":type.entity :method#delete"]
+            selectors: ["type.entity method#delete"]
             reason: deleting an entity can't be undone
     hint: null
-- command: bake inspect ':parameter#id' key --why-not
+- command: bake inspect 'parameter#id' key --why-not
   match: exact
   expected:
   - question: why-not
-    target: ":parameter#id"
+    target: "parameter#id"
     id: false
     name: key
     members:
@@ -100,13 +100,13 @@
         removal: null
         misses:
         - paths: [0]
-          expected: expected an owner to match :method#delete but none does
+          expected: expected an owner to match method#delete but none does
           rule:
             file: main.bake
             line: 20
             column: 3
             order: M±B+0000
-            selectors: [":type.entity :method#delete :parameter#id"]
+            selectors: ["type.entity method#delete parameter#id"]
             reason: an entity's delete takes its key
     - member: Order.Delete.id
       kind: parameter
@@ -116,20 +116,20 @@
         removal: null
         misses:
         - paths: [0]
-          expected: expected an owner to match :type.entity but none does
+          expected: expected an owner to match type.entity but none does
           rule:
             file: main.bake
             line: 20
             column: 3
             order: M±B+0000
-            selectors: [":type.entity :method#delete :parameter#id"]
+            selectors: ["type.entity method#delete parameter#id"]
             reason: an entity's delete takes its key
     hint: null
-- command: bake inspect ':type#customer' secret --why-not
+- command: bake inspect 'type#customer' secret --why-not
   match: exact
   expected:
   - question: why-not
-    target: ":type#customer"
+    target: "type#customer"
     id: false
     name: secret
     members:
@@ -141,11 +141,11 @@
         removal: null
         misses: []
     hint: null
-- command: bake inspect ':method#delete' --why-not
+- command: bake inspect 'method#delete' --why-not
   match: exact
   expected:
   - question: why-not
-    target: ":method#delete"
+    target: "method#delete"
     id: false
     name: null
     members:
@@ -157,13 +157,13 @@
         removal: null
         misses:
         - paths: [0]
-          expected: expected kind to be :parameter but it is :method
+          expected: expected kind to be parameter but it is method
           rule:
             file: main.bake
             line: 20
             column: 3
             order: M±B+0000
-            selectors: [":type.entity :method#delete :parameter#id"]
+            selectors: ["type.entity method#delete parameter#id"]
             reason: an entity's delete takes its key
     - member: Order.Delete
       kind: method
@@ -173,33 +173,33 @@
         removal: null
         misses:
         - paths: [0]
-          expected: expected an owner to match :type.entity but none does
+          expected: expected an owner to match type.entity but none does
           rule:
             file: main.bake
             line: 11
             column: 3
             order: M±B+0000
-            selectors: [":type.entity :method#delete"]
+            selectors: ["type.entity method#delete"]
             reason: deleting an entity can't be undone
       - name: key
         rules: 1
         removal: null
         misses:
         - paths: [0]
-          expected: expected kind to be :parameter but it is :method
+          expected: expected kind to be parameter but it is method
           rule:
             file: main.bake
             line: 20
             column: 3
             order: M±B+0000
-            selectors: [":type.entity :method#delete :parameter#id"]
+            selectors: ["type.entity method#delete parameter#id"]
             reason: an entity's delete takes its key
     hint: null
-- command: bake inspect ':method#delete' dangerous --why --why-not
+- command: bake inspect 'method#delete' dangerous --why --why-not
   match: exact
   expected:
   - question: why
-    target: ":method#delete"
+    target: "method#delete"
     id: false
     name: dangerous
     members:
@@ -217,7 +217,7 @@
             line: 11
             column: 3
             order: M±B+0000
-            selectors: [":type.entity :method#delete"]
+            selectors: ["type.entity method#delete"]
             reason: deleting an entity can't be undone
     - member: Order.Delete
       kind: method
@@ -226,7 +226,7 @@
         history: []
     hint: null
   - question: why-not
-    target: ":method#delete"
+    target: "method#delete"
     id: false
     name: dangerous
     members:
@@ -245,12 +245,12 @@
         removal: null
         misses:
         - paths: [0]
-          expected: expected an owner to match :type.entity but none does
+          expected: expected an owner to match type.entity but none does
           rule:
             file: main.bake
             line: 11
             column: 3
             order: M±B+0000
-            selectors: [":type.entity :method#delete"]
+            selectors: ["type.entity method#delete"]
             reason: deleting an entity can't be undone
     hint: null

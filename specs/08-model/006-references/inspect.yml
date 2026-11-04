@@ -1,4 +1,4 @@
-- command: bake inspect ':parameter' edited --why-not
+- command: bake inspect 'parameter' edited --why-not
   expected:
   - members:
     - member: Order.Update.note
@@ -14,7 +14,7 @@
         misses:
         - expected: "expected [method#update] but its method is method Order.Cancel"
           rule: { line: 27 }
-- command: bake inspect ':type#draft' derived-entity --why-not
+- command: bake inspect 'type#draft' derived-entity --why-not
   expected:
   - members:
     - member: Draft

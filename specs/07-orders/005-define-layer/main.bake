@@ -14,7 +14,7 @@ define annotation {
 }
 
 annotations {
-  :type#customer !theme { add: entity; }
-  :type !audit { remove: entity; }
-  :type { add: entity; }
+  type#customer !theme { add: entity; }
+  type !audit { remove: entity; }
+  type { add: entity; }
 }

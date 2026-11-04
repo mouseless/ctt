@@ -1,8 +1,8 @@
-- command: bake inspect ':type' --why
+- command: bake inspect 'type' --why
   match: exact
   expected:
   - question: why
-    target: ":type"
+    target: "type"
     id: false
     name: null
     members:
@@ -44,7 +44,7 @@
             line: 13
             column: 3
             order: M~B+0000
-            selectors: [ui-route:type#order]
+            selectors: [type#order::ui-route]
             reason: routes are plural
         - standing: false
           change: from-model
@@ -55,11 +55,11 @@
       kind: type
       values: []
     hint: null
-- command: bake inspect ':type' ui-route.path --why-not
+- command: bake inspect 'type' ui-route.path --why-not
   match: exact
   expected:
   - question: why-not
-    target: ":type"
+    target: "type"
     id: false
     name: ui-route.path
     members:
@@ -77,7 +77,7 @@
             line: 13
             column: 3
             order: M~B+0000
-            selectors: [ui-route:type#order]
+            selectors: [type#order::ui-route]
             reason: routes are plural
         - paths: [0]
           expected: "expected name to be #product but it is #customer"
@@ -86,7 +86,7 @@
             line: 16
             column: 3
             order: M~B+0000
-            selectors: [ui-route:type#product]
+            selectors: [type#product::ui-route]
             reason: products have no route to edit
     - member: Order
       kind: type
@@ -102,7 +102,7 @@
             line: 16
             column: 3
             order: M~B+0000
-            selectors: [ui-route:type#product]
+            selectors: [type#product::ui-route]
             reason: products have no route to edit
     - member: Product
       kind: type
@@ -118,7 +118,7 @@
             line: 13
             column: 3
             order: M~B+0000
-            selectors: [ui-route:type#order]
+            selectors: [type#order::ui-route]
             reason: routes are plural
         - paths: [0]
           expected: expected annotations to include .ui-route but it has none
@@ -127,6 +127,6 @@
             line: 16
             column: 3
             order: M~B+0000
-            selectors: [ui-route:type#product]
+            selectors: [type#product::ui-route]
             reason: products have no route to edit
     hint: null

@@ -2,20 +2,20 @@
 // waits for: an api-action and an api-parameter (binding/rest.bake), and
 // OverrideSamples in model.json
 // annotations {
-//   :type#override-samples api-action:method#update-route { method: "POST"; }
+//   type#override-samples method#update-route::api-action { method: "POST"; }
 //
-//   :type#override-samples :method#parameter api-parameter:parameter#parameter {
+//   type#override-samples method#parameter parameter#parameter::api-parameter {
 //     name: "id";
 //     from: "route";
 //     route-position: 2;
 //   }
 //
-//   :type#override-samples api-action:method#request-class { use-request-class-for-body: false; }
+//   type#override-samples method#request-class::api-action { use-request-class-for-body: false; }
 // }
 
 // waits for: lists
 // annotations {
-//   :type#override-samples api-action:method#update-route {
+//   type#override-samples method#update-route::api-action {
 //     route-parts: "override-samples", "override", "update-route";
 //   }
 // }

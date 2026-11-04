@@ -8,14 +8,14 @@ define annotation {
 }
 
 annotations {
-  ui-route:type { path: c(type).name; }
-  ui-route:type { path: plural("order"); }
-  ui-route:type { path: l`Orders`; }
-  ui-route:type { path: l("orders"); }
-  ui-route:type { path: "a" "b"; }
-  ui-route:type { path: "orders", "admin"; }
-  ui-route:type { path: "orders".title(); }
-  ui-route:type { path: { "path": "orders" } }
-  ui-route:type { path: localize`Orders`; }
-  ui-route:type { path: var(--base); }
+  type::ui-route { path: c(type).name; }
+  type::ui-route { path: plural("order"); }
+  type::ui-route { path: l`Orders`; }
+  type::ui-route { path: l("orders"); }
+  type::ui-route { path: "a" "b"; }
+  type::ui-route { path: "orders", "admin"; }
+  type::ui-route { path: "orders".title(); }
+  type::ui-route { path: { "path": "orders" } }
+  type::ui-route { path: localize`Orders`; }
+  type::ui-route { path: var(--base); }
 }

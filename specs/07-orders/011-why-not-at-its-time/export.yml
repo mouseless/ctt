@@ -2,8 +2,8 @@ expected:
   model:
     types:
     - name: Order
-      annotations:
-      - { name: Entity, rank: 1 }
-      - { name: Tag }
+      $annotations:
+        entity: { rank: 1 }
+        tag: true
       methods:
-      - { name: Delete, annotations: [] }
+      - { name: Delete }

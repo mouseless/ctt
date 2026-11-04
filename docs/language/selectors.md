@@ -47,7 +47,13 @@ case-insensitive, dashes dropped.
 type#order                        /* Order */
 type#order-line                   /* OrderLine */
 type#(c(member).name.plural())    /* computed */
+method#(var(--command-names))     /* any of a list */
+type#("List<T>")                  /* a name with symbols, as the model writes it */
 ```
+
+A computed id is model text, so it matches exactly: `#("Order")` finds `Order`,
+and `#("List<T>")` names a generic without escapes. Given a list, it matches a
+member whose id is any of its items.
 
 ## Fields
 
@@ -87,10 +93,12 @@ parameter[method#update]          /* a parameter of a method named update */
 method[type.entity]               /* a method of an entity */
 ```
 
-No bracket goes directly inside a bracket; `:attr()` nests instead:
+Brackets nest, so a referenced member's fields are filtered the same way:
 
 ```css
-property:attr(property-type :attr(is-enum))   /* a property whose type is an enum */
+property[property-type[is-enum]]              /* a property whose type is an enum */
+property:is([property-type[is-enum]], [property-type[underlying-type[is-enum]]])
+                                              /* the same, nullable or not */
 ```
 
 ## Annotations
@@ -139,7 +147,8 @@ method:is-command                 /* a plugin function, passed the member */
 
 ## Annotations, links and slots with `::`
 
-`::name` selects a part of the matched thing, and the target says which:
+`::name` is a pseudo-element, as in CSS: it selects something the matched thing
+holds, and the target says what:
 
 ```css
 annotations { method::api-action { ... } }      /* the method's api-action */
@@ -176,8 +185,8 @@ A node's own props are never filterable.
 - Order is free within a compound: brackets always test the subject, wherever
   they stand. `.a.b` and several brackets mean "and"; `:is(.a, .b)` means "or".
 - Parentheses after a name filter what that name reaches: an annotation
-  instance, a linked member, a part's instances or positions, a referenced
-  member in `:attr()`.
+  instance, a linked member, a pseudo-element's instances or positions, a
+  referenced member in `:attr()`.
 - Relations are reached only through `..` and `:relation()`, one written hop at
   a time, so nothing walks in circles.
 - Inside brackets, `.` is still an annotation filter; selectors have no dot

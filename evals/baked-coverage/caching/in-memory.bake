@@ -2,6 +2,6 @@
    remote data cached in the browser too. The cache itself is runtime. */
 
 // waits for: components
-// components {
-//   remote-data:method:annotation(client-cache[type="application"]) { client-cache: "application"; }
+// nodes {
+//   remote-data:method.client-cache([type="application"]) { client-cache: "application"; }
 // }

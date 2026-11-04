@@ -1,4 +1,4 @@
 /* Override.Domain.ILocatable */
 annotations {
-  :type#i-locatable !override { add: locatable; }
+  type#i-locatable !override { add: locatable; }
 }

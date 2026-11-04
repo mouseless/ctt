@@ -2,14 +2,14 @@
    type's label, links to it, with the route's params from the row. */
 
 // waits for: components, the drill above
-// components {
+// nodes {
 //   column::content(:type.ui-route) { add: nav-link; }
 //   column:property.label[type.ui-route] !+10 { content: nav-link; }
 // }
 
 // waits for: building data from an object's entries (U4)
 // /* for each of ui-route's params, param: "row." prop */
-// components {
+// nodes {
 //   column:property[type.ui-route] nav-link {
 //     params: parent-each-data(c(type).a(ui-route).params, "row.");
 //   }

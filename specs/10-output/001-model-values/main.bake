@@ -10,8 +10,8 @@ define annotation {
 
 annotations {
   /* routes are plural */
-  ui-route:type#order { path: "orders"; }
+  type#order::ui-route { path: "orders"; }
 
   /* products have no route to edit */
-  ui-route:type#product { path: "products"; }
+  type#product::ui-route { path: "products"; }
 }

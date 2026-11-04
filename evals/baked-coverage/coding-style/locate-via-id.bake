@@ -5,7 +5,7 @@
 annotations {
   // waits for: functions, lists
   // /* TargetFromLocatorConvention: a locatable's actions route below it */
-  // :type.locatable api-action:method:not(.initializer) !max -10 {
+  // type.locatable method:not(.initializer)::api-action !max -10 {
   //   route-parts: c(type).name.plural(), c(member).a(api-action).name;
   // }
 

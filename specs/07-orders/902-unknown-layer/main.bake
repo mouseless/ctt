@@ -7,5 +7,5 @@ define annotation {
 }
 
 annotations {
-  :type !them { add: entity; }
+  type !them { add: entity; }
 }

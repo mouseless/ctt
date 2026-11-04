@@ -3,14 +3,14 @@ annotations {
   // waits for: :has(), >, comparing with the rule's own member (G4), reading a
   // full id; IEntityContext<> is matched by name
   // /* a type taking an IEntityContext of itself is an entity */
-  // :type:has(> :constructor > :parameter[parameter-type#(
+  // type:has(> constructor > parameter[parameter-type#(
   //   "IEntityContext<" c(member).full-id ">"
   // )]) !infra {
   //   add: entity;
   // }
 
   // waits for: an entity (the rule above)
-  // :type.entity !infra {
+  // type.entity !infra {
   //   add: bindable;
   //   add: locatable;
   // }
@@ -18,13 +18,13 @@ annotations {
   // waits for: :not(), :has(), >; baked takes any overload, the others are
   // plain data (G5)
   // /* an entity's initializer is an action when its method binds */
-  // :type.entity :method.initializer[is-public]:not([is-static], [is-special-name], :has(> :parameter:not([parameter-type.bindable]))) !infra +30 {
+  // type.entity method.initializer[is-public]:not([is-static], [is-special-name], :has(> parameter:not([parameter-type.bindable]))) !infra +30 {
   //   add: api-action;
   // }
 
   // waits for: functions, lists
   // /* EntityInitializerIsPostConvention: configures what +30 added */
-  // :type.entity api-action:method.initializer !infra {
+  // type.entity method.initializer::api-action !infra {
   //   method: "POST";
   //   route-parts: c(type).name.plural();
   // }

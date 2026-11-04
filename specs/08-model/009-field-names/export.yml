@@ -4,13 +4,12 @@ expected:
     types:
     - name: Order
       isPublic: true
-      annotations:
-      - { name: Entity }
-      - { name: Public }
+      $annotations:
+        entity: true
+        public: true
     - name: SpecialOrder
       baseType: Order
-      annotations:
-      - { name: DerivedEntity }
+      $annotations:
+        derivedEntity: true
     - name: Draft
       isPublic: false
-      annotations: []

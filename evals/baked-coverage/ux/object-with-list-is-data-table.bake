@@ -2,38 +2,38 @@
    property is a list shows as a data table of that list, its other data
    properties in the footer. */
 
-// waits for: relations, :not(), :has(), >, a referenced member's fields (G9),
+// waits for: relations, :not(), :has(), >, nested brackets,
 // array references (G2)
 // relations {
-//   list-property:type !infra {
+//   type::list-property !infra {
 //     add: c(type).properties.filter(and(a(ui-data).visible, c(item).property-type.interfaces.name.filter(c(item).eq("IEnumerable")).length, not(c(item).property-type.name.eq("string")))).first();
 //   }
 // }
 
 // waits for: relations
 // annotations {
-//   ui-data:property.list-of !infra { visible: false; }
+//   property.list-of::ui-data !infra { visible: false; }
 //   /* baked clears these from a component convention, so for every use */
-//   :type.list-property ui-data:property.ui-data:not(.list-of) { label: none; }
+//   type.list-property property.ui-data:not(.list-of)::ui-data { label: none; }
 // }
 
 // waits for: components, slots, relations, lists in expressions, ordering
 // positions (U2)
-// components {
-//   data-panel:method[return-type:relation(list-property)] {
+// nodes {
+//   data-panel:method[return-type..list-property] {
 //     content: data-table;
 //   }
-//   data-table:method[return-type:relation(list-property)] {
+//   data-table:method[return-type..list-property] {
 //     items-prop: c(member).return-type.r(list-property).name.camel();
 //   }
-//   data-table:method[return-type:relation(list-property)] { footer-template: footer; }
+//   data-table:method[return-type..list-property] { footer-template: footer; }
 //   data-table::footer-template column !+10 {
 //     title: none;
 //     exportable: none;
 //   }
 // }
 // slots {
-//   data-table:method[return-type:relation(list-property)]::columns !-10 {
+//   data-table:method[return-type..list-property]::columns !-10 {
 //     add: c(member).return-type.r(list-property).property-type.generic-type-arguments.first().properties.filter(a(ui-data).visible);
 //   }
 //   data-table:method::footer-template > footer::columns {

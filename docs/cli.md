@@ -111,19 +111,19 @@ some members, and with `--misses`, what didn't.
 
 **The target** is the target block the selector belongs to, as in a sheet:
 `annotations`, `relations`, `slots` or `nodes`. It says which tree the selector
-walks and what a part means: `type#order::query` is the annotation with
-`annotations`, the link with `relations`. Only `annotations` is built yet; the
-others say "not supported yet".
+walks and what a pseudo-element means: `type#order::query` is the annotation
+with `annotations`, the link with `relations`. Only `annotations` is built yet;
+the others say "not supported yet".
 
 **The selector** says which members:
 
-- a selector, as in a sheet: `'method#cancel'`. A part names what to explain:
-  `'method#cancel::dangerous'` is the `dangerous` annotation, and in `inspect`
-  it names it even on a member that lacks it;
+- a selector, as in a sheet: `'method#cancel'`. A pseudo-element names what to
+  explain: `'method#cancel::dangerous'` is the `dangerous` annotation, and in
+  `inspect` it names it even on a member that lacks it;
 - with `--id`, a [full id](language/model.md), as headings print it, with an
-  optional part: `Order`, `Order.Cancel::dangerous`, `Customer.Delete.id` (every
-  member with that id, overloads included); `--id` works with `annotations` and
-  `relations`;
+  optional pseudo-element: `Order`, `Order.Cancel::dangerous`,
+  `Customer.Delete.id` (every member with that id, overloads included); `--id`
+  works with `annotations` and `relations`;
 - `'*'` for every member (quote it, or the shell expands it);
 - a rule's location, `rules/base.bake:8:3`, which needs no target: each member
   it touched and the history of each value it touched, so its lines show winning
@@ -133,9 +133,10 @@ others say "not supported yet".
 When nothing matches, or the selector doesn't parse, but it is a member's full
 id, bake suggests `--id`: `hint: bake inspect annotations 'Order.Cancel' --id`.
 
-**The property** narrows the answer to one property of the part's annotation:
-`bake inspect annotations 'type#order::ui-route' path`. Without a part, the
-answer covers every annotation; without a property, every value of the part.
+**The property** narrows the answer to one property of the pseudo-element's
+annotation: `bake inspect annotations 'type#order::ui-route' path`. Without a
+pseudo-element, the answer covers every annotation; without a property, every
+value of the pseudo-element.
 
 **The answer** lists what hit: each value's history, what set it and what it
 overrode. `--misses` adds each rule that would have added or set it but didn't,
@@ -314,8 +315,8 @@ errors.
   `from-model` (no `rule`) or `missed` (with its `expected`).
 - `paths` point into the rule's `selectors`: the ones that matched, or the ones
   a miss is about.
-- A member with no history has empty `names`; asked about a part, it has one
-  name with an empty `history`.
+- A member with no history has empty `names`; asked about a pseudo-element, it
+  has one name with an empty `history`.
 - A selector naming nothing gives empty `members`.
 
 ## Colour and links

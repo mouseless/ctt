@@ -5,14 +5,16 @@ define annotation {
 }
 
 annotations {
-  :type#(name) { add: entity; }
-  :type {
-    :method { add: entity; }
+  type#(name) { add: entity; }
+  type {
+    method { add: entity; }
   }
-  :type {
+  type {
     &.cached { add: entity; }
   }
-  :type {
+  type {
     entity { add: entity; }
   }
+  type..query { add: entity; }
+  type:relation(query) { add: entity; }
 }

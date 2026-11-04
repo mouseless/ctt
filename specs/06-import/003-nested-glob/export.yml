@@ -3,11 +3,10 @@ expected:
   model:
     types:
     - name: Customer
-      annotations:
-      - { name: Entity }
+      $annotations:
+        entity: true
       properties: []
       methods: []
     - name: Order
-      annotations: []
       properties: []
       methods: []

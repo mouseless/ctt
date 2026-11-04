@@ -1,7 +1,7 @@
-$ bake inspect ':type#nope' --why
-[green bold]why[/] → [yellow bold]:type#nope[/]
+$ bake inspect 'type#nope' --why
+[green bold]why[/] → [yellow bold]type#nope[/]
   [gray](nothing matches)[/]
 
-$ bake inspect ':type#customer' --why-not
+$ bake inspect 'type#customer' --why-not
 [red bold]why not[/] → [yellow bold]type Customer[/]
   [gray](every rule hits)[/]

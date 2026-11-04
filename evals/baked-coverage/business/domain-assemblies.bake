@@ -25,7 +25,7 @@ config {
 }
 annotations {
   /* every member starts in the default group */
-  :type, :property, :method, :method :parameter !global min {
+  type, property, method, method parameter !global min {
     add: group;
   }
 
@@ -33,7 +33,7 @@ annotations {
   // /* the namespace below the base namespace, the app's --base-namespace
   //    (main.bake); outside it, the whole namespace. A type right in the base
   //    keeps its namespace, where baked writes "" */
-  // :type !infra {
+  // type !infra {
   //   add: namespace {
   //     value: c(type).namespace.full-id.replace(var(--base-namespace) ".", "");
   //   }
@@ -41,25 +41,25 @@ annotations {
 
   // waits for: :not(), :has(), array references (G2)
   // /* public reference types of the domain are services, records excluded */
-  // :type[is-public][methods]:not(
+  // type[is-public][methods]:not(
   //   [is-value-type],
   //   [is-generic-type-parameter],
   //   [is-generic-method-parameter],
   //   [is-generic-type-definition],
   //   [interfaces#i-enumerable],
-  //   :has(:method[name="<Clone>$"])
+  //   :has(method[name="<Clone>$"])
   // ) !infra {
   //   add: service;
   // }
 
   // waits for: :has(), >, :not()
   // /* methods declared, or first declared, outside a service */
-  // :method[declaring-type]:not([declaring-type.service]) !infra {
+  // method[declaring-type]:not([declaring-type.service]) !infra {
   //   add: external;
   // }
 
   // waits for: filters into plain data (G5)
-  // :method[base-definition ...] !infra {
+  // method[base-definition ...] !infra {
   //   add: external;
   // }
 }

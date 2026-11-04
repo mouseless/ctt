@@ -6,7 +6,7 @@
     "Type": {
       "properties": {
         "name": { "type": "string" },
-        "annotations": { "$ref": "bake:annotations" },
+        "$annotations": { "$ref": "bake:annotations" },
         "base": { "type": "string", "x-ref": "Typ" }
       }
     }

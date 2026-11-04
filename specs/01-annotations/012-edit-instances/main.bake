@@ -1,0 +1,42 @@
+define metamodel { src: "../../model.schema.json"; }
+define model {
+  "types": [
+    {
+      "name": "Order",
+      "$annotations": { "entity": true },
+      "methods": [
+        {
+          "name": "Get",
+          "$annotations": { "apiAction": [{ "method": "GET" }, { "method": "POST" }] }
+        },
+        { "name": "Delete", "$annotations": { "apiAction": [{ "method": "DELETE" }] } }
+      ]
+    }
+  ]
+}
+
+define annotation {
+  api-action {
+    target: method;
+    multiple;
+    method: string;
+    route: string?;
+  }
+  entity {
+    target: type;
+    rank: number?;
+  }
+  dangerous { target: type; }
+}
+
+annotations {
+  /* only the instances the parentheses pick */
+  method::api-action([method="GET"]) { route: "get"; }
+  method::api-action([method="POST"]) { remove; }
+
+  /* a member's rule edits an annotation through a nested part */
+  type#order {
+    add: dangerous;
+    &::entity { rank: 1; }
+  }
+}

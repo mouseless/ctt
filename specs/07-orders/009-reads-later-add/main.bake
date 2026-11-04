@@ -7,6 +7,6 @@ define annotation {
 }
 
 annotations {
-  :type.entity { add: cached; }
-  :type { add: entity; }
+  type.entity { add: cached; }
+  type { add: entity; }
 }

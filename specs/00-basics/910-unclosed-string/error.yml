@@ -1,1 +1,1 @@
-expected: { line: 11, column: 25, message: unclosed string }
+expected: { line: 11, column: 26, message: unclosed string }

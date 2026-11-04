@@ -25,7 +25,8 @@ baked coverage gaps for annotations and relations, from G10 on, in
   [docs/language/](docs/language/README.md), [docs/bake.ebnf](docs/bake.ebnf),
   the corpus, the coverage sheets, the sample and the code before anything
   below.
-  - Migration, a checkpoint for review after each of the first two steps:
+  - Migration, a checkpoint for review after each of the first two steps (both
+    written 2026-11-04; the second awaits review):
     - the spec: [docs/bake.ebnf](docs/bake.ebnf) first,
       [docs/symbols.md](docs/symbols.md) (`..`), every
       [docs/language/](docs/language/README.md) file the design touches
@@ -38,16 +39,16 @@ baked coverage gaps for annotations and relations, from G10 on, in
       for `evals/baked-coverage/`, `sample/`, the README sample, `editors/nvim/`
       and the grammar probe's setup
     - the code, TDD, simplest group first: tokenizer (`..`, quoted values), the
-      kind as element, `.x(...)`, `:attr()` and its nesting (G9), `::x(...)`
+      kind as element, `.x(...)`, nested brackets and `:attr()` (G9), `::x(...)`
       edits and `&::x`, field sets with `id` and `name` read-only, `#x` by the
       name rule only, "not supported yet" for `..`, `relations`, `slots` and
       `nodes`, then inspect's explanations of the new filters
     - wrap-up: grep for leftovers (`:type`, `:annotation(` in sheets,
-      `components`, bare filter values); drop what the design solves: G9 from
-      the coverage README, with the rules waiting only on it uncommented, any
-      other gap or question it answers, PLAN.md items made moot, and dead code
-      (the kebab mapping of filter values, the element-less compound, the kind
-      as a pseudo in enrich, `:id()`); then
+      `components`, bare filter values); drop what the design solves: G9
+      (settled) from the coverage README, with the rules waiting only on nested
+      brackets uncommented, any other gap or question it answers, PLAN.md items
+      made moot, and dead code (the kebab mapping of filter values, the
+      element-less compound, the kind as a pseudo in enrich, `:id()`); then
       [docs/architecture.md](docs/architecture.md), the real binary, and a
       grammar probe run
   - Bake is a transformation language working in two phases, each with two
@@ -71,9 +72,15 @@ baked coverage gaps for annotations and relations, from G10 on, in
   - Filter values: strings always quoted, matched as written
     (`[name$="Description"]`); bare are only numbers, `true`/`false` and enum
     keywords, so kebab names as filter values go. Brackets always test the
-    subject's fields, wherever they stand in the compound. `:attr()` is their
-    long form, `:attr(name ^= "Get")`, `:attr(rank)`, and nests where brackets
-    can't: `:attr(property-type :attr(is-enum))` (G9).
+    subject's fields, wherever they stand in the compound, and nest:
+    `[property-type[is-enum]]` reads a referenced member's field (G9, settled).
+    `:attr()` is their long form, `:attr(name ^= "Get")`, `:attr(rank)`.
+  - `or()` returns its first truthy argument, else its last, and `and()` its
+    first falsy one, else its last, as JavaScript's `||` and `&&`: `or()` is a
+    fallback too. Baked's `SkipNullable()`: the dump writes `underlyingType` on
+    nullables only, as .NET's `Nullable.GetUnderlyingType`, so a selector reads
+    `:is([x], [underlying-type[x]])` and an expression
+    `or(c(type).underlying-type, c(type))`.
   - `#name` stays, matched by the name rule, so it's no longer `[id=name]`,
     which is exact text; `:id()` goes, `#(expr)` stays.
   - Annotations: `.x` has it, `.x(compound)` has an instance matching the
@@ -117,13 +124,22 @@ baked coverage gaps for annotations and relations, from G10 on, in
     member's declarations there name only relation ends. `remove: <expression>`
     drops every link to the members it gives, of any relation on a member, of
     one on `::query`.
-  - Links live in the member's `relations`, which every kind holds without the
-    metamodel declaring it, one entry per link, `{ "name": "Query", "to":
-    "Orders" }`, named by the other end's annotation; annotations stay plain
-    records, with no `of`. A one-way link sits on the end it starts from.
-  - Only the grammar, [docs/symbols.md](docs/symbols.md) and the `::` entry of
-    `selectors.md` use an umbrella word ("part") for what `::name` selects;
-    every other place names the case: annotation, links, slot.
+  - In the model, annotations and links are maps keyed by name in camelCase,
+    under bake's own `$`-keys, so nothing collides with a model field:
+    `"$annotations": { "entity": true, "uiRoute": { "path": "orders" } }`
+    (`true` with no property set, a list for a multiple annotation) and
+    `"$relations": { "query": "Orders" }` (named by the other end's annotation,
+    holding its full id; a list on a multiple end). The kind marker is
+    `"$annotations": { "$ref": "bake:annotations" }`; `$relations` needs no
+    declaration; both are absent while a member has none. A one-way link sits on
+    the end it starts from. Lists of records with `$name`, and `of`, were
+    dropped; annotations have no order between them. Every key bake writes is
+    camelCase, an annotation's properties included: `route-parts` is
+    `"routeParts"`.
+  - What `::name` selects is a pseudo-element, CSS's word, where all three cases
+    are meant (the grammar, [docs/symbols.md](docs/symbols.md), `selectors.md`,
+    `declarations.md`, `cli.md`); elsewhere each case is named: annotation,
+    links, slot.
   - A part's `remove;` drops only what its parentheses pick:
     `method::api-action([method="GET"]) { remove; }` drops, on every method,
     the api-action instances whose method is GET; `method#get { remove:
@@ -132,6 +148,16 @@ baked coverage gaps for annotations and relations, from G10 on, in
     `remove;` drops it (`relations { type#order::query(#orders) { remove; }
     }`). Nodes inherit their member's relations too, with its id, fields and
     annotations: `data-table:type..query(.paginated)`.
+  - A custom property may hold a list (`--command-names: "Execute",
+    "Process";`), and `#(expr)` given a list matches any of its items, as exact
+    text: `method#(var(--command-names))`. It makes baked's coding-style options
+    configurable: a package sets the default, an app's later `config` overrides
+    it. Suffix options (`[name$=…]`) still can't, as a field filter's value
+    isn't an expression.
+  - A package marks its custom properties `!default`, Sass's word and the one
+    declarations already use: `--command-names: "Execute", "Process" !default;`
+    sets only what no sheet has set yet, so an app's `config` overrides it
+    wherever it stands, above the imports or below them.
   - `get` in the standard library: `c(types).get("Order")`, the member named so,
     as exact text; none gives nothing, several are an error. An override by
     name: `type#orders::locatable !max { add: c(types).get("Order"); }`.
@@ -162,17 +188,13 @@ baked coverage gaps for annotations and relations, from G10 on, in
   route-part edits), which are baked's plugin functions (decided 2026-11-03);
   plugin functions come after the heavy probe.
   - the gaps (G2 to G16; G7, G8 and G12 settled in
-    [docs/language/](docs/language/README.md)) and questions (Q3, Q5, Q6; Q4
+    [docs/language/](docs/language/README.md)) and questions (Q5, Q6; Q3 and Q4
     settled) in its [README](evals/baked-coverage/README.md#gaps), ordered there
     by how many waiting rules each holds back
   - enum types for annotation properties (`variant: primary | danger |
     text;`): a bare keyword from the list is then a value, checked against
     it, so a typo still fails
   - the open spec questions:
-    - Casing of what bake writes into the model: annotation names are
-      PascalCase, their property keys kebab-case, the dump's fields camelCase.
-      camelCase reads best in JSON; maybe a `config` setting (2026-11-02). The
-      flattened export already writes its keys in camelCase.
     - Naming in navigation: kebab-case like everything else, so a future `-`
       operator would need spaces around it, and lookup would match
       case-insensitively without dashes (`url` finds `URL`). To confirm.
@@ -194,9 +216,10 @@ baked coverage gaps for annotations and relations, from G10 on, in
     fields, `.full-id` and owners by kind, `a()`, navigation over sets with the
     one-value rule, texts joined side by side, comma lists, `none`, ``l`…` ``,
     `map` and `filter`, and `var()` with custom properties in `config`
-  - `#(expr)` is selector syntax, the computed `#name`
-    ([selectors.md](docs/language/selectors.md)), not part of expressions; only
-    relation and slot rules use it, so it's built with relations
+  - `#(expr)`, selector syntax for the computed `#name`
+    ([selectors.md](docs/language/selectors.md)), a list matching any of its
+    items: the coding styles' name options read a custom property through it
+    (`method#(var(--initializer-names))`), so it's built with the annotations
   - the standard library of [functions.md](docs/language/functions.md),
     comparisons included. `plural`, `singular` and the word split are ported
     from Humanizer 3.0.10 (MIT, baked's version), its copyright and licence
@@ -213,8 +236,6 @@ baked coverage gaps for annotations and relations, from G10 on, in
   - then a grammar probe run, its setup brought up to the new syntax: the
     2026-11-04 parking skipped it, since nothing a task can reach had changed
 - [ ] Build relations, and test every annotation with real runs:
-  - `#(expr)` in selectors, which relation rules need (a locatable's query is
-    the type named its plural)
   - `relations`: links between two annotations, per the redesign above. A
     role may stand alone where baked's attribute does (`locatable` before a
     query is found), and its opposite may not (`query`) (decided 2026-11-02)
@@ -282,10 +303,10 @@ baked coverage gaps for annotations and relations, from G10 on, in
 ## Next
 
 - [ ] Flatten the model export (decided 2026-11-04), an option on the export:
-  `export { model { path: "obj/model.json"; flatten: true; } }`. Without it the
-  model is written as today, with `annotations` and `relations` lists. With it,
-  both lists go and each entry becomes a key of its member, so a reader that
-  knows nothing of bake gets a plain model:
+  `export { model { path: "obj/model.json"; flatten: true; } }`, never the
+  default. Without it the model keeps `$annotations` and `$relations`. With it,
+  both go and their keys become keys of the member, so a reader that knows
+  nothing of bake gets a plain model:
   - an annotation is a key holding its properties, `"uiRoute": { "path":
     "orders" }`, or `true` without any; a multiple one is a list
   - a relation end is a key holding the other end's full id, `"query":

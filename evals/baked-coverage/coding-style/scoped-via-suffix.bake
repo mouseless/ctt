@@ -1,7 +1,7 @@
 /* CodingStyle.ScopedViaSuffix; the suffixes option is the selector list. */
 annotations {
   // waits for: :not()
-  // :type.service[is-class]:not([is-abstract])[name$=context] !infra {
+  // type.service[is-class]:not([is-abstract])[name$="Context"] !infra {
   //   add: scoped;
   // }
 }

@@ -11,8 +11,8 @@ define annotation {
 }
 
 annotations {
-  :type:annotation(entity[rank]) :method { add: dangerous; }
-  entity:type:annotation(entity[route]) { rank: 1; }
-  :type { add: entity { route: "orders"; } }
-  entity:type { route: "order"; }
+  type:annotation(entity[rank]) method { add: dangerous; }
+  type:annotation(entity[route])::entity { rank: 1; }
+  type { add: entity { route: "orders"; } }
+  type::entity { route: "order"; }
 }

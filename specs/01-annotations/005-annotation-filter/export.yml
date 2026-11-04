@@ -3,18 +3,17 @@ expected:
   model:
     types:
     - name: Customer
-      annotations:
-      - { name: UiRoute, path: customers, hidden: true }
-      - { name: MenuLess }
+      $annotations:
+        uiRoute: { path: customers, hidden: true }
+        menuLess: true
       properties: []
       methods: []
     - name: Order
-      annotations:
-      - { name: UiRoute, path: orders, hidden: false }
-      - { name: MainRoute }
+      $annotations:
+        uiRoute: { path: orders, hidden: false }
+        mainRoute: true
       properties: []
       methods: []
     - name: Product
-      annotations: []
       properties: []
       methods: []

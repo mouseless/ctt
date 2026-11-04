@@ -1,4 +1,4 @@
-- command: bake inspect ':type' audited --why-not
+- command: bake inspect 'type' audited --why-not
   expected:
   - members:
     - member: Customer

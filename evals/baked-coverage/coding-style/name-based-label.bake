@@ -1,7 +1,13 @@
-/* CodingStyle.NameBasedLabel; the property names option is the :is() list. */
+/* CodingStyle.NameBasedLabel; the property names option is --label-names. */
+
+// waits for: custom properties
+// config {
+//   --label-names: "Display", "Label", "Name", "Title" !default;
+// }
+
 annotations {
-  // waits for: :is()
-  // :property[is-public]:is([property-type#string], [property-type.primitive]):is(#display, #label, #name, #title) !infra +10 {
+  // waits for: :is(), #(…)
+  // property[is-public]:is([property-type#string], [property-type.primitive])#(var(--label-names)) !infra +10 {
   //   add: label;
   // }
 }

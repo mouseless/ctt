@@ -3,8 +3,8 @@ expected:
   model:
     types:
     - name: Order
-      annotations:
-      - { name: UiRoute, path: orders }
-      - { name: Entity }
+      $annotations:
+        uiRoute: { path: orders }
+        entity: true
       properties: []
       methods: []

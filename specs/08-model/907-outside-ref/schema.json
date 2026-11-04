@@ -2,7 +2,7 @@
   "$defs": {
     "Type": {
       "properties": {
-        "annotations": { "$ref": "bake:annotations" },
+        "$annotations": { "$ref": "bake:annotations" },
         "base": { "$ref": "common.json#/$defs/Base" }
       }
     }

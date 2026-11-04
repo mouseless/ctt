@@ -1,8 +1,8 @@
 /* Override.Domain.Parent: Surname labels a parent; RemoveChild is no UI
    action; AddChild moves from the title's actions to a side content. */
 annotations {
-  :type#parent :property#surname !override { add: label; }
-  :type#parent :method#remove-child !theme override { remove: ui-action; }
+  type#parent property#surname !override { add: label; }
+  type#parent method#remove-child !theme override { remove: ui-action; }
 }
 
 // waits for: API values that aren't members (G11): a Locate action, and the
@@ -13,7 +13,7 @@ annotations {
 //   page-title:type#parent::actions(#add-child) !override { remove; }
 //   simple-page:type#parent::contents !override { add: c(member).methods.filter(c(item).name.eq("AddChild")); }
 // }
-// components {
+// nodes {
 //   ::contents > content:method#add-child[type#parent] !override { side: true; }
 // }
 

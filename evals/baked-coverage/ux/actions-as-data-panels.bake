@@ -3,7 +3,7 @@
    floating on. */
 
 // waits for: components, slots, lists in expressions, context reads
-// components {
+// nodes {
 //   ::contents > content:method { content: data-panel; }
 //   data-panel:method { title: l(c(member).name); }
 //   data-panel::inputs > input > *:parameter {
@@ -13,7 +13,7 @@
 //   }
 // }
 // slots {
-//   data-panel:method:annotation(api-action[method="GET"])::inputs {
+//   data-panel:method.api-action([method="GET"])::inputs {
 //     add: c(member).parameters;
 //   }
 // }

@@ -3,7 +3,7 @@
     {
       "name": "Customer",
       "table": "customers",
-      "annotations": [{ "name": "Audited" }],
+      "$annotations": { "audited": true },
       "fields": [{ "name": "Name" }]
     }
   ]

@@ -17,9 +17,9 @@ define annotation {
 
 annotations {
   /* false, 0, "" and a missing field are all falsy */
-  :type[abstract] { add: abstract-type; }
-  :type[rank] { add: ranked; }
-  :type[note] { add: noted; }
-  :type[rank=3] { add: third; }
-  :type[abstract=false] { add: concrete; }
+  type[abstract] { add: abstract-type; }
+  type[rank] { add: ranked; }
+  type[note] { add: noted; }
+  type[rank=3] { add: third; }
+  type[abstract=false] { add: concrete; }
 }

@@ -3,5 +3,5 @@ define annotation {
 }
 
 annotations {
-  :type !max+11 { add: entity; }
+  type !max+11 { add: entity; }
 }

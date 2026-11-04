@@ -3,7 +3,7 @@
     {
       "name": "Customer",
       "table": "clients",
-      "annotations": [{ "name": "Cached" }],
+      "$annotations": { "cached": true },
       "fields": [{ "name": "Email" }]
     }
   ]

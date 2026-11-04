@@ -1,4 +1,4 @@
 annotations {
   /* a cancelled order can be reopened */
-  :type#order :method#cancel { remove: dangerous; }
+  type#order method#cancel { remove: dangerous; }
 }

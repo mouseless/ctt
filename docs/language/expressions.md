@@ -37,7 +37,8 @@ and several values separated by commas make a list.
   written as a JavaScript tagged template. A template is plain text, with no
   `${…}`. Every key hit goes to the `locale` export.
 - **Sheet values**: `var(--name)` reads a value a `config` sets, as CSS reads a
-  custom property: `var(--base-namespace)` ([sheets](sheets.md#config)).
+  custom property: `var(--base-namespace)` ([sheets](sheets.md#config)). A
+  custom property set to a list reads as a list.
 - **Names**: bare words the compiler resolves and checks at build time: kinds,
   annotations, nodes and functions. `true`, `false` and `none` are reserved and
   never names.

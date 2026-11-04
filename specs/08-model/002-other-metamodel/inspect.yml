@@ -1,4 +1,4 @@
-- command: bake inspect ':column#total' --why
+- command: bake inspect 'column#total' --why
   expected:
   - members:
     - member: Sales.Orders.Total
@@ -9,7 +9,7 @@
         - standing: true
           change: added
           rule: { line: 21 }
-- command: bake inspect ':table' --why
+- command: bake inspect 'table' --why
   expected:
   - members:
     - member: Sales.Orders

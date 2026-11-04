@@ -9,7 +9,7 @@
 //     add: c(member).properties.filter(a(ui-data).visible);
 //   }
 // }
-// components {
+// nodes {
 //   simple-page::contents > content:type {
 //     key: "fields";
 //     content: fieldset;
@@ -17,7 +17,7 @@
 // }
 
 // waits for: components, relations (label)
-// components {
+// nodes {
 //   field:property.ui-data[property-type.locatable]::content > * {
 //     data: context-data !default {
 //       key: "parent";

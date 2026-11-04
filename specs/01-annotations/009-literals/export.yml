@@ -3,7 +3,7 @@ expected:
   model:
     types:
     - name: Order
-      annotations:
-      - { name: UiRoute, title: null, rank: -1.5 }
+      $annotations:
+        uiRoute: { title: null, rank: -1.5 }
       properties: []
       methods: []

@@ -32,12 +32,12 @@ slots       { selector { declarations; } }
 nodes       { selector { declarations; } }
 ```
 
-| Phase   | Target        | Element in the selector | A part (`::x`)     | A space walks    |
-| ------- | ------------- | ----------------------- | ------------------ | ---------------- |
-| enrich  | `annotations` | the member's kind       | an annotation      | member ownership |
-| enrich  | `relations`   | the member's kind       | a relation's links | member ownership |
-| compose | `slots`       | a node                  | a slot             | nodes            |
-| compose | `nodes`       | a node                  | a slot             | nodes            |
+| Phase   | Target        | Element in the selector | A pseudo-element (`::x`) | A space walks    |
+| ------- | ------------- | ----------------------- | ------------------------ | ---------------- |
+| enrich  | `annotations` | the member's kind       | an annotation            | member ownership |
+| enrich  | `relations`   | the member's kind       | a relation's links       | member ownership |
+| compose | `slots`       | a node                  | a slot                   | nodes            |
+| compose | `nodes`       | a node                  | a slot                   | nodes            |
 
 The element is the node type of the tree the target walks: in enrich, the input
 model's members (`type`, `method`); in compose, the output tree's nodes
@@ -103,20 +103,26 @@ config {
 - An unknown setting is a build error, with a "did you mean" hint.
 
 Besides settings, `config` holds the sheets' own values, as CSS custom
-properties: a name starting with `--`, set to a literal, and read in any
-expression with `var()` ([expressions](expressions.md)):
+properties: a name starting with `--`, set to a literal or a comma-separated
+list of them, and read in any expression with `var()`
+([expressions](expressions.md)):
 
 ```css
 config {
   --base-namespace: "Baked.Playground";
+  --command-names: "Execute", "Process" !default;
 }
 
 annotations {
   type { add: namespace { value: var(--base-namespace); } }
+  method#(var(--command-names)) { add: command; }
 }
 ```
 
 - Any `--` name is allowed; the last one set in import order wins.
+- `!default` sets a value only if no sheet has set it yet, as in Sass. A
+  package's sheet marks its defaults so, and an app's `config` then overrides
+  them wherever it stands, above the imports or below them.
 - `var()` of a name no `config` sets is a build error.
 
 ## Export

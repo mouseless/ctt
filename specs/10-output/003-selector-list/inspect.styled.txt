@@ -1,16 +1,16 @@
-$ bake inspect ':type#customer' --why
+$ bake inspect 'type#customer' --why
 [green bold]why[/] → [yellow bold]type Customer[/]
   [magenta]marked[/]
-    [gray]M±B+0000[/] [green]+++[/] :type#customer[gray], :method#cancel[/] → [gray link]main.bake:9:3[/]
+    [gray]M±B+0000[/] [green]+++[/] type#customer[gray], method#cancel[/] → [gray link]main.bake:9:3[/]
 
-$ bake inspect ':method#cancel' --why
+$ bake inspect 'method#cancel' --why
 [green bold]why[/] → [yellow bold]method Order.Cancel[/]
   [magenta]marked[/]
-    [gray]M±B+0010[/] [red]---[/] :method#cancel → [gray link]main.bake:10:3[/]
-    [gray strike]M±B+0000 +++ :type#customer, :method#cancel → [/][gray strike link]main.bake:9:3[/]
+    [gray]M±B+0010[/] [red]---[/] method#cancel → [gray link]main.bake:10:3[/]
+    [gray strike]M±B+0000 +++ type#customer, method#cancel → [/][gray strike link]main.bake:9:3[/]
 
-$ bake inspect ':method#approve' marked --why-not
+$ bake inspect 'method#approve' marked --why-not
 [red bold]why not[/] → [yellow bold]method Order.Approve[/]
   [magenta]marked[/]
-    [gray]M±B+0000[/] :type#customer[gray], :method#cancel[/] → [cyan italic]expected kind to be [/][cyan italic bold]:type[/][cyan italic] but it is [/][cyan italic bold]:method[/] → [gray link]main.bake:9:3[/]
-    [gray]M±B+0000[/] [gray]:type#customer, [/]:method#cancel → [cyan italic]expected name to be [/][cyan italic bold]#cancel[/][cyan italic] but it is [/][cyan italic bold]#approve[/] → [gray link]main.bake:9:3[/]
+    [gray]M±B+0000[/] type#customer[gray], method#cancel[/] → [cyan italic]expected kind to be [/][cyan italic bold]type[/][cyan italic] but it is [/][cyan italic bold]method[/] → [gray link]main.bake:9:3[/]
+    [gray]M±B+0000[/] [gray]type#customer, [/]method#cancel → [cyan italic]expected name to be [/][cyan italic bold]#cancel[/][cyan italic] but it is [/][cyan italic bold]#approve[/] → [gray link]main.bake:9:3[/]

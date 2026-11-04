@@ -1,6 +1,6 @@
 expected:
   file: main.bake
   line: 12
-  column: 27
+  column: 26
   severity: error
   message: "'ui-route' has no property 'pth'; did you mean 'path'?"

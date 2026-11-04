@@ -3,11 +3,10 @@ expected:
   model:
     types:
     - name: Customer
-      annotations: []
       properties: []
       methods: []
     - name: Order
-      annotations:
-      - { name: UiRoute, path: orders, rank: 2, hidden: false }
+      $annotations:
+        uiRoute: { path: orders, rank: 2, hidden: false }
       properties: []
       methods: []

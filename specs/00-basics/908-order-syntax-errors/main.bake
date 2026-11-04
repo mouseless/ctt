@@ -10,13 +10,13 @@ define annotation {
 }
 
 annotations !default {
-  ui-route:type { path: "a" !; }
-  ui-route:type { path: "b" !+5 main; }
-  ui-route:type { path: "c" !main max !theme; }
-  ui-route:type { path: "d" title: "e"; }
-  :type# { add: entity; }
-  :type[name ~ x] { add: entity; }
-  :type[base[name=order]] { add: entity; }
-  :type:annotation(ui-route[base#order]) { add: entity; }
-  :type !default { add: entity; }
+  type::ui-route { path: "a" !; }
+  type::ui-route { path: "b" !+5 main; }
+  type::ui-route { path: "c" !main max !theme; }
+  type::ui-route { path: "d" title: "e"; }
+  type# { add: entity; }
+  type[name ~ x] { add: entity; }
+  type[base[name="Order"]] { add: entity; }
+  type:annotation(ui-route[base#order]) { add: entity; }
+  type !default { add: entity; }
 }

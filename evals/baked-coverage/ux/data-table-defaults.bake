@@ -2,7 +2,7 @@
    ComponentGenerator<DataTable>, see PLAN.md). */
 
 // waits for: components, context reads, comparing members (G4)
-// components {
+// nodes {
 //   data-table:method {
 //     rows: 5;
 //     paginator: true;
@@ -46,7 +46,7 @@
 // }
 
 // waits for: components, relations (label)
-// components {
+// nodes {
 //   data-table::columns > column:property[property-type.locatable]::content > * {
 //     data: context-data !default {
 //       key: "parent";

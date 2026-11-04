@@ -8,7 +8,7 @@ define annotation {
 
 annotations {
   /* deleting an entity can't be undone */
-  :type.entity :method#delete { add: dangerous; }
+  type.entity method#delete { add: dangerous; }
 }
 
 define annotation {
@@ -17,5 +17,5 @@ define annotation {
 
 annotations {
   /* an entity's delete takes its key */
-  :type.entity :method#delete :parameter#id { add: key; }
+  type.entity method#delete parameter#id { add: key; }
 }

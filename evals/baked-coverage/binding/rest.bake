@@ -6,14 +6,14 @@ annotations {
   // waits for: :not(), :has(), >
   // /* a service class with a public instance method is a controller, in a
   //    group of its own name (the KDL's file) */
-  // :type.service[is-class]:not([is-abstract], [is-generic-type]):has(> :method[is-public]:not([is-static], [is-special-name])) !infra +10 {
+  // type.service[is-class]:not([is-abstract], [is-generic-type]):has(> method[is-public]:not([is-static], [is-special-name])) !infra +10 {
   //   add: api-controller { group-name: c(type).name; }
   // }
 
   // waits for: :not(), :has(), >, context reads, lists
   // /* a public instance method whose parameters all bind is an action,
   //    routed below its type */
-  // :method:not(.external, .initializer)[is-public]:not([is-static], [is-special-name], :has(> :parameter:not([parameter-type.bindable]))) !max {
+  // method:not(.external, .initializer)[is-public]:not([is-static], [is-special-name], :has(> parameter:not([parameter-type.bindable]))) !max {
   //   add: api-action {
   //     name: c(member).name;
   //     route-parts: c(type).name, c(member).name;
@@ -21,35 +21,35 @@ annotations {
   // }
 
   // waits for: context reads
-  // :method :parameter[parameter-type.bindable] !max {
+  // method parameter[parameter-type.bindable] !max {
   //   add: api-parameter { name: c(member).name; }
   // }
 
   // waits for: an api-action (the action rule above)
   // /* AutoHttpMethodConvention */
-  // api-action:annotation(api-action[name^=get]) !infra { method: "GET"; }
-  // api-action:annotation(api-action[name^=update]),
-  // api-action:annotation(api-action[name^=change]),
-  // api-action:annotation(api-action[name^=set]) !infra { method: "PATCH"; }
-  // api-action:annotation(api-action[name^=delete]),
-  // api-action:annotation(api-action[name^=remove]),
-  // api-action:annotation(api-action[name^=clear]) !infra { method: "DELETE"; }
+  // ::api-action([name^="Get"]) !infra { method: "GET"; }
+  // ::api-action([name^="Update"]),
+  // ::api-action([name^="Change"]),
+  // ::api-action([name^="Set"]) !infra { method: "PATCH"; }
+  // ::api-action([name^="Delete"]),
+  // ::api-action([name^="Remove"]),
+  // ::api-action([name^="Clear"]) !infra { method: "DELETE"; }
 
   // waits for: :is(); written later, it wins over PATCH at the same order
-  // api-action:annotation(api-action:is([name=update], [name=change], [name=set])) !infra {
+  // ::api-action(:is([name="Update"], [name="Change"], [name="Set"])) !infra {
   //   method: "PUT";
   // }
 
   // waits for: :not()
   // /* GetAndDeleteAcceptsOnlyQueryConvention */
-  // :method:annotation(api-action[method="GET"]) api-parameter:parameter:not(:annotation(api-parameter[from="route"])),
-  // :method:annotation(api-action[method="DELETE"]) api-parameter:parameter:not(:annotation(api-parameter[from="route"])) !infra {
+  // method.api-action([method="GET"]) parameter:not(.api-parameter([from="route"]))::api-parameter,
+  // method.api-action([method="DELETE"]) parameter:not(.api-parameter([from="route"]))::api-parameter !infra {
   //   from: "query";
   // }
 
   // waits for: functions
   // /* RemoveFromRouteConvention, three times */
-  // api-action:method !infra {
+  // method::api-action !infra {
   //   route-parts: c(member).a(api-action).route-parts.map(c(item).words().without("Get", "Update", "Change", "Set", "Delete", "Remove", "Clear").join()).filter(c(item));
   //   name: c(member).a(api-action).name.words().without("Get", "Update", "Change", "Set", "Delete", "Remove", "Clear").join();
   // }

@@ -1,0 +1,6 @@
+expected:
+  file: main.bake
+  line: 8
+  column: 13
+  severity: error
+  message: "expected a value, found 'order'; quote text, as in \"order\""

@@ -1,5 +1,5 @@
 define metamodel { src: "../../model.schema.json"; }
 
-components {
+nodes {
   page ::title { add: button; }
 }

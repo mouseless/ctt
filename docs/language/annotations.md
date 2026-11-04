@@ -88,9 +88,19 @@ type#order {
 
 ## In the model
 
-An annotation is a record in the member's `annotations`, named in PascalCase; a
-property never set is absent:
+A member's annotations are keyed by name under `$annotations`, and their
+properties by name, all in camelCase: `route-parts` is `"routeParts"`. Each
+holds its properties, `true` when none is set, or a list of those for a multiple
+annotation; a property never set is absent, and so is `$annotations` on a member
+with none:
 
 ```json
-{ "name": "UiRoute", "path": "orders" }
+{
+  "name": "Order",
+  "$annotations": {
+    "entity": true,
+    "uiRoute": { "path": "orders" },
+    "tag": [{ "label": "sales" }, { "label": "billing" }]
+  }
+}
 ```

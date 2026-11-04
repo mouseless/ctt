@@ -3,29 +3,25 @@ expected:
   model:
     types:
     - name: Order
-      annotations:
-      - { name: Entity }
+      $annotations:
+        entity: true
       methods:
       - name: Update
-        annotations: []
         parameters:
         - name: note
-          annotations:
-          - { name: Edited }
+          $annotations:
+            edited: true
       - name: Cancel
-        annotations: []
         parameters:
         - name: note
-          annotations: []
     - name: SpecialOrder
       base: Order
-      annotations:
-      - { name: DerivedEntity }
+      $annotations:
+        derivedEntity: true
     - name: Draft
       base: Missing
-      annotations: []
       methods:
       - name: Find
         returns: Order
-        annotations:
-        - { name: FindsOrder }
+        $annotations:
+          findsOrder: true

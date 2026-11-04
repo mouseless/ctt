@@ -10,10 +10,11 @@ define annotation {
 }
 
 annotations {
-  ui-route:type :method { path: "x"; }
-  ui-route:type, :type { path: "x"; }
-  :type { path: "x"; }
-  :type { remove: entity { path: "x"; } }
-  ui-route:type { add: entity; }
-  ui-route:type { path.name: "x"; }
+  type::ui-route method { path: "x"; }
+  type::ui-route, type { path: "x"; }
+  type { path: "x"; }
+  type { remove: entity { path: "x"; } }
+  type::ui-route { add: entity; }
+  type::ui-route { path.name: "x"; }
+  type { name: "x"; }
 }

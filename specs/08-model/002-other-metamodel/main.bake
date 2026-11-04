@@ -18,6 +18,6 @@ define annotation {
 
 annotations {
   /* totals are money */
-  :table#orders :column#total { add: money; }
-  :module#sales :table { add: audited; }
+  table#orders column#total { add: money; }
+  module#sales table { add: audited; }
 }

@@ -2,5 +2,5 @@ define metamodel { src: "../../model.schema.json"; }
 
 /* the rest is a comment
 annotations {
-  :type { add: entity; }
+  type { add: entity; }
 }

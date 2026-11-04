@@ -1,11 +1,18 @@
 /* CodingStyle.InitializableViaMethodName; the initializer names option is
-   the selector list. TargetUsingInitializerConvention writes C#, so it stays
-   in baked. */
+   --initializer-names. TargetUsingInitializerConvention writes C#, so it
+   stays in baked. */
+
+// waits for: custom properties
+// config {
+//   --initializer-names: "With" !default;
+// }
+
 annotations {
-  :method#with !infra { add: initializer; }
+  // waits for: #(…), custom properties
+  // method#(var(--initializer-names)) !infra { add: initializer; }
 
   // waits for: :not(), :has(), >
-  // :type.service[is-class]:not([is-abstract]):has(> :method#with) !infra {
+  // type.service[is-class]:not([is-abstract]):has(> method#with) !infra {
   //   add: transient;
   // }
 
@@ -15,7 +22,7 @@ annotations {
 
   // waits for: functions
   // /* RemoveInitializerNameFromRouteConvention */
-  // :type.transient api-action:method.initializer !global absolutemax {
+  // type.transient method.initializer::api-action !global absolutemax {
   //   route-parts: c(member).a(api-action).route-parts.without(c(member).name);
   // }
 }

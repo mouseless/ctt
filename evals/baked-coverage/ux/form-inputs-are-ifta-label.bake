@@ -3,7 +3,7 @@
 
 // waits for: components, context reads, text conversions, an element-less
 // edit of a prop not every component has (U1)
-// components {
+// nodes {
 //   simple-form::inputs > input > *:parameter,
 //   form-page input > *:parameter {
 //     label.mode: "ifta";

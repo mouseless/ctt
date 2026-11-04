@@ -2,8 +2,8 @@
    from baked's schema records (Baked/Ui). A prop any rule may bind to data
    is still its plain type here. Grows with each UI feature written. */
 
-// waits for: define component
-// define component {
+// waits for: define node
+// define node {
 //   data-table {
 //     columns: slots(column);
 //     data-key: string?;

@@ -5,6 +5,6 @@ define annotation {
 }
 
 annotations {
-  :type[rank>=3] { add: ranked; }
-  :type[rank<5] { add: ranked; }
+  type[rank>=3] { add: ranked; }
+  type[rank<5] { add: ranked; }
 }

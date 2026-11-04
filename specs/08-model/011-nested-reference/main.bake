@@ -1,0 +1,27 @@
+define metamodel { src: "./schema.json"; }
+define model {
+  "types": [
+    { "name": "OrderStatus", "isEnum": true },
+    { "name": "Money" },
+    {
+      "name": "Order",
+      "properties": [
+        { "name": "Status", "propertyType": "OrderStatus" },
+        { "name": "Total", "propertyType": "Money" }
+      ]
+    }
+  ]
+}
+
+define annotation {
+  enum-property { target: property; }
+  long-form { target: property; }
+}
+
+annotations {
+  /* brackets nest: the referenced member's own field */
+  property[property-type[is-enum]] { add: enum-property; }
+
+  /* the long form says the same */
+  property:attr(property-type :attr(is-enum)) { add: long-form; }
+}

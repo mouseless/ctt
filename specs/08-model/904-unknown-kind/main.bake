@@ -5,5 +5,5 @@ define annotation {
 }
 
 annotations {
-  :type { add: audited; }
+  type { add: audited; }
 }

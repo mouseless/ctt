@@ -109,8 +109,8 @@ define annotation {
   }
   flags { target: type; }
 
-  /* becomes the role below with relations; it may stand alone, as baked's
-     Locatable does before a query is found */
+  /* an end of the relation below; it may stand alone, as baked's Locatable
+     does before a query is found */
   locatable {
     target: type;
     // waits for: annotation property defaults; baked's is false
@@ -121,25 +121,18 @@ define annotation {
 
 // Locatable.QueryType and Query.LocatableType are one relation; a query
 // always has its locatable.
-// define relation {
-//   locatable {
-//     target: type;
-//     opposite: query;
-//     is-async: false;
-//   }
-//   query {
-//     target: type;
-//     opposite: locatable;
-//   }
-//   /* LocatableExtension.LocatableType, one way */
+// define annotation {
+//   query { target: type; }
 //   locatable-extension { target: type; }
-//   /* ObjectWithList.ListPropertyName */
-//   list-property {
-//     target: type;
-//     opposite: list-of;
-//   }
-//   list-of {
-//     target: property;
-//     opposite: list-property;
+//   list-property { target: type; }
+//   list-of { target: property; }
+// }
+// define relation {
+//   type {
+//     locatable: query;
+//     /* LocatableExtension.LocatableType, one way */
+//     locatable-extension;
+//     /* ObjectWithList.ListPropertyName */
+//     list-property: list-of;
 //   }
 // }

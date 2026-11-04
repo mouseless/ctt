@@ -1,4 +1,4 @@
-- command: bake inspect ':type#order' --why
+- command: bake inspect 'type#order' --why
   expected:
   - members:
     - member: Order
@@ -26,7 +26,7 @@
           change: set
           value: false
           rule: { line: 16 }
-- command: bake inspect ':type#order' ui-route.path --why-not
+- command: bake inspect 'type#order' ui-route.path --why-not
   expected:
   - members:
     - member: Order
@@ -34,7 +34,7 @@
       - name: ui-route.path
         rules: 1
         misses: []
-- command: bake inspect ':type#order' ui-route.title --why-not
+- command: bake inspect 'type#order' ui-route.title --why-not
   expected:
   - members:
     - member: Order
@@ -42,7 +42,7 @@
       - name: ui-route.title
         rules: 0
         misses: []
-- command: bake inspect ':type#order' ui-route --why
+- command: bake inspect 'type#order' ui-route --why
   expected:
   - members:
     - member: Order
@@ -52,7 +52,7 @@
         - standing: true
           change: added
           rule: { line: 16 }
-- command: bake inspect ':type#order' ui-route.path --why
+- command: bake inspect 'type#order' ui-route.path --why
   expected:
   - members:
     - member: Order

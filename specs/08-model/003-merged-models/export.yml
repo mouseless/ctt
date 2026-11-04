@@ -4,16 +4,12 @@ expected:
     entities:
     - name: Customer
       table: clients
-      annotations:
-      - { name: Audited }
-      - { name: Cached }
-      - { name: Tracked }
+      $annotations:
+        audited: true
+        cached: true
+        tracked: true
       fields:
       - name: Name
-        annotations: []
       - name: Email
-        annotations: []
       - name: Phone
-        annotations: []
     - name: Order
-      annotations: []

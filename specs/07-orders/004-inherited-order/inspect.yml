@@ -1,4 +1,4 @@
-- command: bake inspect ':type#order' --why
+- command: bake inspect 'type#order' --why
   expected:
   - members:
     - member: Order

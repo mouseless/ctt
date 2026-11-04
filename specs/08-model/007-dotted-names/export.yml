@@ -3,13 +3,12 @@ expected:
   model:
     types:
     - name: Order.Line
-      annotations:
-      - { name: Entity }
-      - { name: LineType }
+      $annotations:
+        entity: true
+        lineType: true
       methods:
       - name: Cancel
-        annotations: []
     - name: Special
       base: Order.Line
-      annotations:
-      - { name: DerivedEntity }
+      $annotations:
+        derivedEntity: true

@@ -5,8 +5,8 @@ define annotation {
 
 annotations {
   /* everything persisted is an entity */
-  :type#customer, :type#order, :type#order-lines { add: entity; }
+  type#customer, type#order, type#order-lines { add: entity; }
 
   /* deleting or cancelling an entity can't be undone */
-  :type.entity :method#delete, :type.entity :method#cancel !override { add: dangerous; }
+  type.entity method#delete, type.entity method#cancel !override { add: dangerous; }
 }

@@ -1,8 +1,8 @@
 define metamodel { src: "../006-references/schema.json"; }
 define model {
   "types": [
-    { "name": "Order", "annotations": [{ "name": "UiRoute", "path": "orders" }] },
-    { "name": "Invoice", "annotations": [{ "name": "UiRoute", "path": "invoices" }] },
+    { "name": "Order", "$annotations": { "uiRoute": { "path": "orders" } } },
+    { "name": "Invoice", "$annotations": { "uiRoute": { "path": "invoices" } } },
     { "name": "SpecialOrder", "base": "Order" },
     { "name": "Receipt", "base": "Invoice" }
   ]
@@ -18,5 +18,5 @@ define annotation {
 
 annotations {
   /* a base routed to orders makes an order */
-  :type[base:annotation(ui-route[path="orders"])] { add: order-like; }
+  type[base:annotation(ui-route[path="orders"])] { add: order-like; }
 }

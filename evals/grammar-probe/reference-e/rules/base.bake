@@ -15,11 +15,11 @@ define annotation {
 }
 
 annotations {
-  :type#customer { add: entity { route: "customers"; } }
-  :type#order { add: entity { route: "orders"; } }
-  :type#order-line { add: entity { route: "order-lines"; } }
-  entity:type[name^=order] { rank: 1; }
+  type#customer { add: entity { route: "customers"; } }
+  type#order { add: entity { route: "orders"; } }
+  type#order-line { add: entity { route: "order-lines"; } }
+  type[name^="Order"]::entity { rank: 1; }
   /* rank is set in main's configure phase, so this builds in a later tier */
-  :type:annotation(entity[rank]) :method#delete !derived { add: dangerous; }
-  :property[name$=description], :parameter[method#approve], :parameter[method#cancel] { add: ui-description; }
+  type.entity([rank]) method#delete !derived { add: dangerous; }
+  property[name$="Description"], parameter[method#approve], parameter[method#cancel] { add: ui-description; }
 }

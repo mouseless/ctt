@@ -11,7 +11,7 @@ define annotation {
 
 annotations {
   /* a ';' after a '}' is an empty declaration, skipped as CSS does */
-  :type#order {
+  type#order {
     add: ui-route { path: "orders"; };
     add: entity;;
   }

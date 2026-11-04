@@ -1,6 +1,6 @@
 define metamodel { src: "../../model.schema.json"; }
 define model {
-  "types": [{ "name": "Order", "annotations": [{ "name": "UiRoute", "title": "Orders" }] }]
+  "types": [{ "name": "Order", "$annotations": { "uiRoute": { "title": "Orders" } } }]
 }
 
 define annotation {
@@ -13,7 +13,7 @@ define annotation {
 
 annotations {
   /* no title, and ranked before the rest */
-  ui-route:type#order {
+  type#order::ui-route {
     title: none;
     rank: -1.5;
   }

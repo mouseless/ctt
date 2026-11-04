@@ -1,17 +1,17 @@
-- command: bake inspect ':type#nope' --why
+- command: bake inspect 'type#nope' --why
   match: exact
   expected:
   - question: why
-    target: ":type#nope"
+    target: "type#nope"
     id: false
     name: null
     members: []
     hint: null
-- command: bake inspect ':type#customer' --why-not
+- command: bake inspect 'type#customer' --why-not
   match: exact
   expected:
   - question: why-not
-    target: ":type#customer"
+    target: "type#customer"
     id: false
     name: null
     members:

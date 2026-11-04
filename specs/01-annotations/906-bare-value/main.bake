@@ -9,5 +9,5 @@ define annotation {
 }
 
 annotations {
-  :type { add: ui-route { path: orders; } }
+  type { add: ui-route { path: orders; } }
 }

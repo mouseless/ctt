@@ -107,8 +107,9 @@ and `!override` a level; a name on both axes is an error.
 - `min`, `max`, `absolutemin`, `absolutemax`, `global` and `default` are
   reserved; a tier or level can't take those names.
 - `!default` isn't an order: it makes a declaration assign only if the property
-  is still empty. `default` is reserved for it, and it combines with an order,
-  either way round: `title: x !default !theme max;`.
+  is still empty, and a custom property in `config` only if no sheet has set it
+  ([Config](sheets.md#config)). `default` is reserved for it, and it combines
+  with an order, either way round: `title: x !default !theme max;`.
 - Declarations of one rule with different orders compile to separate steps, and
   same-order declarations stay one; a rule that builds and configures compiles
   to both.

@@ -11,5 +11,5 @@ define layer {
 import "../../rules/*";
 
 annotations !audit {
-  :type#order :method#approve { add: dangerous; }
+  type#order method#approve { add: dangerous; }
 }

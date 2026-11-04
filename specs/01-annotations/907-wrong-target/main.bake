@@ -9,5 +9,5 @@ define annotation {
 }
 
 annotations {
-  :method { add: ui-route { path: "orders"; } }
+  method { add: ui-route { path: "orders"; } }
 }

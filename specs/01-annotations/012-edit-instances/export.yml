@@ -1,0 +1,18 @@
+match: exact
+expected:
+  model:
+    types:
+    - name: Order
+      $annotations:
+        entity: { rank: 1 }
+        dangerous: true
+      properties: []
+      methods:
+      - name: Get
+        $annotations:
+          apiAction: [{ method: GET, route: get }]
+        parameters: []
+      - name: Delete
+        $annotations:
+          apiAction: [{ method: DELETE }]
+        parameters: []

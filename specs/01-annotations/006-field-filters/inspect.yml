@@ -1,4 +1,4 @@
-- command: bake inspect ':method#approve' query --why-not
+- command: bake inspect 'method#approve' query --why-not
   expected:
   - members:
     - member: Order.Approve

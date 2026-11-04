@@ -1,7 +1,7 @@
 {
   "types": [
-    { "name": "Customer", "annotations": [{ "name": "Entity" }] },
+    { "name": "Customer", "$annotations": { "entity": true } },
     { "name": "Order" },
-    { "name": "Product", "annotations": [{ "name": "AggregateRoot" }, { "name": "Cached" }] }
+    { "name": "Product", "$annotations": { "aggregateRoot": true, "cached": true } }
   ]
 }

@@ -1,4 +1,4 @@
-- command: bake inspect ':type' order-like --why --why-not
+- command: bake inspect 'type' order-like --why --why-not
   expected:
   - members:
     - member: SpecialOrder

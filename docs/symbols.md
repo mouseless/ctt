@@ -12,10 +12,10 @@ character`. Meaning: [language/](language/README.md); placement:
 
 | Symbol  | Token kind                    | Used for                                                                           |
 | ------- | ----------------------------- | ---------------------------------------------------------------------------------- |
-| `::`    | `DoubleColon`                 | a part: `data-table::columns`, `method::api-action`, `type::query`                 |
+| `::`    | `DoubleColon`                 | a pseudo-element: `data-table::columns`, `method::api-action`, `type::query`       |
 | `:`     | `Colon`                       | a pseudo-class when a name follows directly, an assignment when whitespace follows |
 | `{` `}` | `LeftBrace`, `RightBrace`     | blocks                                                                             |
-| `(` `)` | `LeftParen`, `RightParen`     | arguments, and the filters of an annotation, a relation or a part                  |
+| `(` `)` | `LeftParen`, `RightParen`     | arguments, and the filters of an annotation, a relation or a pseudo-element        |
 | `[` `]` | `LeftBracket`, `RightBracket` | field filters                                                                      |
 | `;`     | `Semicolon`                   | ends a declaration                                                                 |
 | `,`     | `Comma`                       | lists: selectors, setting values, arguments                                        |

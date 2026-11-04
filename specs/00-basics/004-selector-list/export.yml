@@ -3,18 +3,16 @@ expected:
   model:
     types:
     - name: Customer
-      annotations:
-      - { name: Marked }
+      $annotations:
+        marked: true
       properties: []
       methods: []
     - name: Order
-      annotations: []
       properties: []
       methods:
       - name: Approve
-        annotations: []
         parameters: []
       - name: Cancel
-        annotations:
-        - { name: Marked }
+        $annotations:
+          marked: true
         parameters: []

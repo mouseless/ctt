@@ -5,9 +5,9 @@ slots {
 }
 
 relations {
-  :type { add: owner; }
+  type { add: owner; }
 }
 
-components {
+nodes {
   button { label: "Save"; }
 }

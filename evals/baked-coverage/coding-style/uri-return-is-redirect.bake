@@ -4,10 +4,10 @@
 annotations {
   // waits for: :has(), >, a Task<Uri> return: an array reference (G2), API
   // parameter facts
-  // api-action:method[return-type#uri] !infra {
+  // method[return-type#uri]::api-action !infra {
   //   method: "GET";      /* without parameters */
   // }
-  // api-action:method[return-type#uri] !infra -10 {
+  // method[return-type#uri]::api-action !infra -10 {
   //   method: "POST";     /* with parameters, as a form */
   //   use-form: true;
   // }

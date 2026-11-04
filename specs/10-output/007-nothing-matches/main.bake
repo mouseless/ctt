@@ -7,5 +7,5 @@ define annotation {
 
 annotations {
   /* customers are entities */
-  :type#customer { add: entity; }
+  type#customer { add: entity; }
 }

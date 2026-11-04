@@ -3,18 +3,17 @@ expected:
   model:
     types:
     - name: Customer
-      annotations:
-      - { name: Entity }
-      - { name: Audited }
+      $annotations:
+        entity: true
+        audited: true
       properties: []
       methods: []
     - name: Order
-      annotations: []
       properties: []
       methods: []
     - name: Product
-      annotations:
-      - { name: AggregateRoot }
-      - { name: Cached }
+      $annotations:
+        aggregateRoot: true
+        cached: true
       properties: []
       methods: []

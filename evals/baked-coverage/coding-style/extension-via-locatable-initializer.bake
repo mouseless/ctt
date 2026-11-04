@@ -3,31 +3,31 @@
 
 // waits for: relations, :not(), :has(), >, counting (G10), lists in expressions
 // relations {
-//   locatable-extension:type[is-class]:not([is-abstract]):has(> :property.id-property) !infra +20 {
+//   type[is-class]:not([is-abstract]):has(> property.id-property)::locatable-extension !infra +20 {
 //     add: c(type).r(initializer).parameters.parameter-type.filter(a(locatable));
 //   }
 // }
 annotations {
   // waits for: relations, copying an annotation (G13), context reads
-  // :type:relation(locatable-extension) :property !infra +20 {
+  // type..locatable-extension property !infra +20 {
   //   add: id-property {
   //     route-name: c(type).r(locatable-extension).r(id-property).a(id-property).route-name;
   //   }
   // }
-  // namespace:type:relation(locatable-extension) !infra +20 {
+  // type..locatable-extension::namespace !infra +20 {
   //   value: c(type).r(locatable-extension).a(namespace).value;
   // }
-  // :type:relation(locatable-extension) !infra +20 { add: bindable; }
+  // type..locatable-extension !infra +20 { add: bindable; }
 
   // waits for: relations, source attributes only (G14)
-  // :type:relation(locatable-extension .locatable) !infra +20 { add: locatable; }
+  // type..locatable-extension(.locatable) !infra +20 { add: locatable; }
 
   // waits for: relations, the REST API sheet (api-controller), functions, lists
   // /* ExtensionsUnderLocatablesConvention, ExtensionsAreServedUnderLocatableRoutesConvention */
-  // api-controller:type:relation(locatable-extension) !max {
+  // type..locatable-extension::api-controller !max {
   //   group-name: c(type).r(locatable-extension).name.plural();
   // }
-  // :type:relation(locatable-extension) api-action:method:not(.initializer) !max {
+  // type..locatable-extension method:not(.initializer)::api-action !max {
   //   route-parts: c(type).r(locatable-extension).name.plural(), c(member).a(api-action).name;
   // }
 }

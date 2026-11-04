@@ -9,7 +9,7 @@ define annotation {
 
 annotations {
   /* between main and theme */
-  :type !global +5 { remove: entity; }
-  :type { add: entity; }
-  :type#customer !theme { add: entity; }
+  type !global +5 { remove: entity; }
+  type { add: entity; }
+  type#customer !theme { add: entity; }
 }

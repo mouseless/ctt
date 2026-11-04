@@ -1,8 +1,8 @@
-- command: bake inspect ':type#order' --why
+- command: bake inspect 'type#order' --why
   match: exact
   expected:
   - question: why
-    target: ":type#order"
+    target: "type#order"
     id: false
     name: null
     members:
@@ -20,7 +20,7 @@
             line: 12
             column: 3
             order: T±B+0000
-            selectors: [":type#order"]
+            selectors: ["type#order"]
             reason: themes keep orders plain
         - standing: false
           change: added
@@ -31,6 +31,6 @@
             line: 13
             column: 3
             order: M±B+0000
-            selectors: [":type"]
+            selectors: ["type"]
             reason: null
     hint: null

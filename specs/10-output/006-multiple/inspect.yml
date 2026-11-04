@@ -1,8 +1,8 @@
-- command: bake inspect ':type#order' --why
+- command: bake inspect 'type#order' --why
   match: exact
   expected:
   - question: why
-    target: ":type#order"
+    target: "type#order"
     id: false
     name: null
     members:
@@ -20,7 +20,7 @@
             line: 19
             column: 3
             order: M±B+0000
-            selectors: [":type#order"]
+            selectors: ["type#order"]
             reason: null
         - standing: true
           change: added
@@ -31,7 +31,7 @@
             line: 18
             column: 3
             order: M±B+0000
-            selectors: [":type#order"]
+            selectors: ["type#order"]
             reason: a multiple annotation appends
       - name: owner
         history:
@@ -44,7 +44,7 @@
             line: 23
             column: 3
             order: M±B+0000
-            selectors: [":type#order"]
+            selectors: ["type#order"]
             reason: null
         - standing: false
           change: added
@@ -55,7 +55,7 @@
             line: 22
             column: 3
             order: M±B+0000
-            selectors: [":type#order"]
+            selectors: ["type#order"]
             reason: a single one replaces
       - name: tag.label
         history:
@@ -68,7 +68,7 @@
             line: 19
             column: 3
             order: M~B+0000
-            selectors: [":type#order"]
+            selectors: ["type#order"]
             reason: null
         - standing: true
           change: set
@@ -79,7 +79,7 @@
             line: 18
             column: 3
             order: M~B+0000
-            selectors: [":type#order"]
+            selectors: ["type#order"]
             reason: a multiple annotation appends
       - name: owner.team
         history:
@@ -92,6 +92,6 @@
             line: 23
             column: 3
             order: M~B+0000
-            selectors: [":type#order"]
+            selectors: ["type#order"]
             reason: null
     hint: null

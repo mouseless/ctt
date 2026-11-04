@@ -13,7 +13,7 @@ define annotation {
 
 annotations {
   /* orders get a route */
-  :type#order {
+  type#order {
     add: ui-route {
       path: "orders";
       rank: 2;

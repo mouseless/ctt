@@ -3,10 +3,10 @@
    generator come from it; the persistence overrides, JSON converters and
    Swagger mapping are runtime and C#. */
 annotations {
-  :namespace#baked :namespace#business :type#id !infra +10 { remove: primitive; }
+  namespace#baked namespace#business type#id !infra +10 { remove: primitive; }
 
   // waits for: text conversions, context reads
-  // :property[property-type#id] !global min {
+  // property[property-type#id] !global min {
   //   add: id-property { route-name: c(member).name.camel(); }
   // }
 }

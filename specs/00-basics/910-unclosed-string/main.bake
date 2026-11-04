@@ -8,4 +8,4 @@ define annotation {
 }
 
 annotations {
-  ui-route:type { path: "orders\
+  type::ui-route { path: "orders\

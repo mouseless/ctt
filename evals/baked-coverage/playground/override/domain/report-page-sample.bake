@@ -4,17 +4,17 @@
 
 // waits for: :has(), >, a Task<T> return (G5)
 // annotations {
-//   :type#report-page-sample group:method[return-type#string] !override {
+//   type#report-page-sample method[return-type#string]::group !override {
 //     names.tab: "single-value";
 //   }
-//   :type#report-page-sample group:method[return-type[interfaces#i-enumerable]] !override {
+//   type#report-page-sample method[return-type[interfaces#i-enumerable]]::group !override {
 //     names.tab: "data-table";
 //   }
 // }
 
 // waits for: components, member paths in :is() (G16), grouping positions
 // (U6), a named position (U10)
-// components {
+// nodes {
 //   remote-data:type#report-page-sample :method !override {
 //     headers: { "Authorization": "token-admin-ui" }
 //   }

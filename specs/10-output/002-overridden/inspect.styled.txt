@@ -1,5 +1,5 @@
-$ bake inspect ':type#order' --why
+$ bake inspect 'type#order' --why
 [green bold]why[/] → [yellow bold]type Order[/]
   [magenta]entity[/]
-    [gray]T±B+0000[/] [red]---[/] :type#order → [cyan italic]themes keep orders plain[/] → [gray link]main.bake:12:3[/]
-    [gray strike]M±B+0000 +++ :type → [/][gray strike link]main.bake:13:3[/]
+    [gray]T±B+0000[/] [red]---[/] type#order → [cyan italic]themes keep orders plain[/] → [gray link]main.bake:12:3[/]
+    [gray strike]M±B+0000 +++ type → [/][gray strike link]main.bake:13:3[/]

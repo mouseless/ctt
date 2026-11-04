@@ -6,14 +6,14 @@
 
 annotations {
   /* SetTypeRoute, SetMethodRoute */
-  :type#entity { add: ui-route { path: "/entities/[id]"; } }
-  :type#parent { add: ui-route { path: "/parents/[id]"; } }
-  :type#form-sample :method#new-parent { add: ui-route { path: "/form-sample/parents/new"; } }
+  type#entity { add: ui-route { path: "/entities/[id]"; } }
+  type#parent { add: ui-route { path: "/parents/[id]"; } }
+  type#form-sample method#new-parent { add: ui-route { path: "/form-sample/parents/new"; } }
 }
 
 // waits for: components
 // /* CSV export settings */
-// components {
+// nodes {
 //   data-table:method {
 //     export-options.button-label: l`Export as CSV`;
 //     export-options.formatter: "useCsvFormatter";
@@ -26,7 +26,7 @@ annotations {
 // waits for: components
 // /* a string-returning action shows as text, the app's own my-text in a data
 //    panel */
-// components {
+// nodes {
 //   data-panel:method[return-type#string] { content: text; }
 //   data-panel:method[return-type#string] > text { content: my-text; }
 //   text:method { max-length: 100; }
@@ -35,7 +35,7 @@ annotations {
 
 // waits for: components, data built from a list (U4)
 // /* two enums keep their names unlocalized */
-// components {
+// nodes {
 //   *:type:is(#cache-key, #row-count) {
 //     data: c(member).enum-values.map({ "label": c(item).name, "value": c(item).name.camel() });
 //   }
@@ -43,6 +43,6 @@ annotations {
 
 // waits for: routes and an app root (U12)
 // /* the error page's 503, with a custom message */
-// components {
+// nodes {
 //   app error-page { error-infos.503: { "title": "Service Unavailable", "message": "The service is currently unavailable. Please try again later.", "customMessage": true }; }
 // }

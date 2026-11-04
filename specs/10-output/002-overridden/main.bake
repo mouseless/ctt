@@ -9,6 +9,6 @@ define annotation {
 
 annotations {
   /* themes keep orders plain */
-  :type#order !theme { remove: entity; }
-  :type { add: entity; }
+  type#order !theme { remove: entity; }
+  type { add: entity; }
 }

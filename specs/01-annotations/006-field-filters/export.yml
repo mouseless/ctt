@@ -3,30 +3,28 @@ expected:
   model:
     types:
     - name: Order
-      annotations:
-      - { name: Root }
+      $annotations:
+        root: true
       properties:
       - name: Description
-        annotations:
-        - { name: UiDescription }
+        $annotations:
+          uiDescription: true
       - name: Total
-        annotations:
-        - { name: Money }
+        $annotations:
+          money: true
       - name: SubTotal
-        annotations:
-        - { name: Money }
+        $annotations:
+          money: true
       methods:
       - name: GetLines
-        annotations:
-        - { name: Query }
+        $annotations:
+          query: true
         parameters: []
       - name: Approve
-        annotations: []
         parameters: []
     - name: Customer
-      annotations: []
       properties:
       - name: ShortDescription
-        annotations:
-        - { name: UiDescription }
+        $annotations:
+          uiDescription: true
       methods: []

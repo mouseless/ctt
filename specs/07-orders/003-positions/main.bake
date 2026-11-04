@@ -8,8 +8,8 @@ define annotation {
 }
 
 annotations {
-  :type !max-5 { remove: entity; }
-  :type#customer !absolutemax { add: entity; }
-  :type#order !+10 { add: entity; }
-  :type !min+5 { add: entity; }
+  type !max-5 { remove: entity; }
+  type#customer !absolutemax { add: entity; }
+  type#order !+10 { add: entity; }
+  type !min+5 { add: entity; }
 }

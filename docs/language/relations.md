@@ -117,39 +117,33 @@ on `::query`, only that relation's. `remove;` drops what the parentheses pick.
 
 ## In the model
 
-Links go in the member's `relations`, apart from its annotations, which stay
-plain records. After the rules above:
+Links go in the member's `$relations`, keyed by the other end's annotation in
+camelCase, each holding that end's full id, or a list of them on a multiple end.
+After the rules above:
 
 ```json
 {
   "types": [
     {
       "name": "Order",
-      "annotations": [{ "name": "Entity" }, { "name": "Locatable" }],
-      "relations": [
-        { "name": "Query", "to": "Orders" },
-        { "name": "Label", "to": "Order.Name" }
-      ],
-      "properties": [
-        { "name": "Name", "annotations": [{ "name": "Label" }] }
-      ]
+      "$annotations": { "entity": true, "locatable": true },
+      "$relations": { "query": "Orders", "label": "Order.Name" },
+      "properties": [{ "name": "Name", "$annotations": { "label": true } }]
     },
     {
       "name": "Orders",
-      "annotations": [{ "name": "Query" }],
-      "relations": [{ "name": "Locatable", "to": "Order" }]
+      "$annotations": { "query": true },
+      "$relations": { "locatable": "Order" }
     }
   ]
 }
 ```
 
-- An entry reads as a selector does: `Query` on `Order` is `..query` on `Order`,
-  named by the other end's annotation, and `to` holds that end's full id.
-- Each link is one entry, so a multiple end has several, and `add` appends one.
+- A key reads as a selector does: `query` on `Order` is `..query` on `Order`.
 - A one-way link sits only on the end it starts from; the other end gets its
   annotation alone.
-- Every kind holds links, without the metamodel declaring them
-  ([Model](model.md)).
+- Every kind holds links, without the metamodel declaring them; `$relations` is
+  absent until a member has one ([Model](model.md)).
 
 Relations aren't references: a reference (`x-ref`) is model data that rules only
 read, reached by its field (`c(type).base`, `[base.entity]`).

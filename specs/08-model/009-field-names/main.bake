@@ -4,7 +4,7 @@ define model {
     {
       "name": "Order",
       "isPublic": true,
-      "annotations": [{ "name": "Entity" }]
+      "$annotations": { "entity": true }
     },
     { "name": "SpecialOrder", "baseType": "Order" },
     { "name": "Draft", "isPublic": false }
@@ -19,6 +19,6 @@ define annotation {
 
 annotations {
   /* a field's name follows the naming rule, as any name does */
-  :type[is-public] { add: public; }
-  :type[base-type.entity] { add: derived-entity; }
+  type[is-public] { add: public; }
+  type[base-type.entity] { add: derived-entity; }
 }

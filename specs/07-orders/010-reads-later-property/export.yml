@@ -2,7 +2,7 @@ expected:
   model:
     types:
     - name: Order
-      annotations:
-      - { name: Entity, route: order }
+      $annotations:
+        entity: { route: order }
       methods:
-      - { name: Delete, annotations: [] }
+      - { name: Delete }

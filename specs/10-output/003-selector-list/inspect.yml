@@ -1,8 +1,8 @@
-- command: bake inspect ':type#customer' --why
+- command: bake inspect 'type#customer' --why
   match: exact
   expected:
   - question: why
-    target: ":type#customer"
+    target: "type#customer"
     id: false
     name: null
     members:
@@ -20,14 +20,14 @@
             line: 9
             column: 3
             order: M±B+0000
-            selectors: [":type#customer", ":method#cancel"]
+            selectors: ["type#customer", "method#cancel"]
             reason: null
     hint: null
-- command: bake inspect ':method#cancel' --why
+- command: bake inspect 'method#cancel' --why
   match: exact
   expected:
   - question: why
-    target: ":method#cancel"
+    target: "method#cancel"
     id: false
     name: null
     members:
@@ -45,7 +45,7 @@
             line: 10
             column: 3
             order: M±B+0010
-            selectors: [":method#cancel"]
+            selectors: ["method#cancel"]
             reason: null
         - standing: false
           change: added
@@ -56,14 +56,14 @@
             line: 9
             column: 3
             order: M±B+0000
-            selectors: [":type#customer", ":method#cancel"]
+            selectors: ["type#customer", "method#cancel"]
             reason: null
     hint: null
-- command: bake inspect ':method#approve' marked --why-not
+- command: bake inspect 'method#approve' marked --why-not
   match: exact
   expected:
   - question: why-not
-    target: ":method#approve"
+    target: "method#approve"
     id: false
     name: marked
     members:
@@ -75,13 +75,13 @@
         removal: null
         misses:
         - paths: [0]
-          expected: expected kind to be :type but it is :method
+          expected: expected kind to be type but it is method
           rule:
             file: main.bake
             line: 9
             column: 3
             order: M±B+0000
-            selectors: [":type#customer", ":method#cancel"]
+            selectors: ["type#customer", "method#cancel"]
             reason: null
         - paths: [1]
           expected: "expected name to be #cancel but it is #approve"
@@ -90,6 +90,6 @@
             line: 9
             column: 3
             order: M±B+0000
-            selectors: [":type#customer", ":method#cancel"]
+            selectors: ["type#customer", "method#cancel"]
             reason: null
     hint: null

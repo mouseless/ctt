@@ -8,9 +8,9 @@ define annotation {
 
 annotations {
   // customers are entities
-  :type#customer { add: entity; } // after a rule
+  type#customer { add: entity; } // after a rule
 
   // a rule commented out, its reason and all
   // /* orders are entities too */
-  // :type#order { add: entity; }
+  // type#order { add: entity; }
 }

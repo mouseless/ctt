@@ -15,10 +15,10 @@ define annotation {
 
 annotations {
   /* a multiple annotation appends */
-  :type#order { add: tag { label: "sales"; } }
-  :type#order { add: tag { label: "billing"; } }
+  type#order { add: tag { label: "sales"; } }
+  type#order { add: tag { label: "billing"; } }
 
   /* a single one replaces */
-  :type#order { add: owner { team: "core"; } }
-  :type#order { add: owner { team: "finance"; } }
+  type#order { add: owner { team: "core"; } }
+  type#order { add: owner { team: "finance"; } }
 }

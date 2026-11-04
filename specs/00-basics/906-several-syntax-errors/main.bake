@@ -1,6 +1,6 @@
 define metamodel { src: "../../model.schema.json"; }
 
 annotations {
-  :type { add entity; }
-  :method { add: ; }
+  type { add entity; }
+  method { add: ; }
 }

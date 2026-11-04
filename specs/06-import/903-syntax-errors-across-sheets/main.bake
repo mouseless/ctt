@@ -3,5 +3,5 @@ import "./rules";
 define metamodel { src: "../../model.schema.json"; }
 
 annotations {
-  :type { add entity; }
+  type { add entity; }
 }

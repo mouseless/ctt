@@ -2,8 +2,8 @@
    a resource. The locator template and initializer lookups are C#. */
 annotations {
   // waits for: :not(), :has(), >, counting (G10), comparing members (G4)
-  // :type.service.transient[is-class]:not([is-abstract]):has(> :property.id-property):has(
-  //   > :method.initializer:has(> :parameter#(c(type).r(id-property).name.camel()))
+  // type.service.transient[is-class]:not([is-abstract]):has(> property.id-property):has(
+  //   > method.initializer:has(> parameter#(c(type).r(id-property).name.camel()))
   // ) !infra +10 {
   //   add: resource;
   //   add: bindable;
@@ -11,18 +11,18 @@ annotations {
   // }
 
   // waits for: :has(), >, assignability (G3)
-  // locatable:type.resource:has(> :method.initializer[return-type#task]) !infra +10 {
+  // type.resource:has(> method.initializer[return-type#task])::locatable !infra +10 {
   //   is-async: true;
   // }
 
   // waits for: :has(), >
-  // :type.resource:has(> :property[is-public]) :method.initializer[is-public] !infra +20 {
+  // type.resource:has(> property[is-public]) method.initializer[is-public] !infra +20 {
   //   add: api-action;
   // }
 
   // waits for: the REST API sheet (api-controller), functions
   // /* ResourceUnderPluralGroupConvention; ResourceInitializerIsGetConvention */
-  // api-controller:type.locatable !infra {
+  // type.locatable::api-controller !infra {
   //   group-name: c(member).a(api-controller).group-name.plural();
   // }
 }

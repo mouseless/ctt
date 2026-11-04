@@ -1,4 +1,4 @@
-- command: bake inspect ':type#customer' --why
+- command: bake inspect 'type#customer' --why
   expected:
   - members:
     - member: Customer
@@ -10,8 +10,8 @@
           paths: [0]
           rule:
             line: 9
-            selectors: [":type#customer", ":method#cancel"]
-- command: bake inspect ':method#cancel' --why
+            selectors: ["type#customer", "method#cancel"]
+- command: bake inspect 'method#cancel' --why
   expected:
   - members:
     - member: Order.Cancel
@@ -23,21 +23,21 @@
           paths: [1]
           rule:
             line: 9
-            selectors: [":type#customer", ":method#cancel"]
-- command: bake inspect ':method#approve' marked --why-not
+            selectors: ["type#customer", "method#cancel"]
+- command: bake inspect 'method#approve' marked --why-not
   expected:
   - members:
     - member: Order.Approve
       names:
       - name: marked
         misses:
-        - expected: expected kind to be :type but it is :method
+        - expected: expected kind to be type but it is method
           paths: [0]
           rule:
             line: 9
-            selectors: [":type#customer", ":method#cancel"]
+            selectors: ["type#customer", "method#cancel"]
         - expected: "expected name to be #cancel but it is #approve"
           paths: [1]
           rule:
             line: 9
-            selectors: [":type#customer", ":method#cancel"]
+            selectors: ["type#customer", "method#cancel"]

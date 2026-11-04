@@ -1,1 +1,1 @@
-expected: { line: 12, column: 26, message: "'entity' has no property 'rnak'; did you mean 'rank'?" }
+expected: { line: 12, column: 25, message: "'entity' has no property 'rnak'; did you mean 'rank'?" }

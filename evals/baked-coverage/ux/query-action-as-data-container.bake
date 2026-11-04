@@ -4,7 +4,7 @@
    rest go to the panel. */
 
 // waits for: components, slots, lists in expressions
-// components {
+// nodes {
 //   ::contents > content:method.query-method !-10 { content: data-container; }
 //   data-panel:method.query-method { content: data-container; }
 //   input:parameter.paging !+10 {
@@ -12,13 +12,13 @@
 //     numeric: true;
 //   }
 //   data-container data-table { virtual-scroller-options: none; }
-//   data-container data-table:method:has(> :parameter:annotation(paging[role-option="skip"])) !+10 {
+//   data-container data-table:method:has(> :parameter.paging([role-option="skip"])) !+10 {
 //     paginator: none;
 //     data-length-context-key: c(type).name ":" c(member).name ":length";
 //   }
-//   input:parameter:annotation(paging[role-option="skip"]) !+10 { content: paginator; }
-//   input:parameter:annotation(paging[role-option="take"]) !+10 { content: select; }
-//   input:parameter:annotation(paging[role-option="take"]) > select !+10 {
+//   input:parameter.paging([role-option="skip"]) !+10 { content: paginator; }
+//   input:parameter.paging([role-option="take"]) !+10 { content: select; }
+//   input:parameter.paging([role-option="take"]) > select !+10 {
 //     data: 10, 20, 50, 100;
 //     show-clear: none;
 //     stateful: true;

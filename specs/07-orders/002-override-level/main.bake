@@ -8,6 +8,6 @@ define annotation {
 }
 
 annotations {
-  :type#order !override { remove: entity; }
-  :type { add: entity; }
+  type#order !override { remove: entity; }
+  type { add: entity; }
 }

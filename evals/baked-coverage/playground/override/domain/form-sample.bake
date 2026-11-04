@@ -1,17 +1,17 @@
 /* Override.Domain.FormSample */
 annotations {
   // waits for: a ui-action (theme/default.bake)
-  // :type#form-sample ui-action:method#new-parent !override { route-path-back: "/form-sample"; }
-  // :type#parent ui-action:method[name*=child] !override { hide-in-lists: true; }
+  // type#form-sample method#new-parent::ui-action !override { route-path-back: "/form-sample"; }
+  // type#parent method[name*="Child"]::ui-action !override { hide-in-lists: true; }
 
-  :type#form-sample :method#get-parents,
-  :type#form-sample :method#get-parents-role !infra {
+  type#form-sample method#get-parents,
+  type#form-sample method#get-parents-role !infra {
     add: query-method;
   }
 }
 
 // waits for: components
-// components {
+// nodes {
 //   remote-action:type#form-sample :method#clear-parents !override {
 //     post-action: publish-action {
 //       event: "parent:update";

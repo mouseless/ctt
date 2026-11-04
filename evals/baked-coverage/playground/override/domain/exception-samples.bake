@@ -2,5 +2,5 @@
 // waits for: an api-parameter (binding/rest.bake), and ExceptionSamples in
 // model.json
 // annotations {
-//   :type#exception-samples :method#throw api-parameter:parameter#handled { from: "query"; }
+//   type#exception-samples method#throw parameter#handled::api-parameter { from: "query"; }
 // }

@@ -12,12 +12,14 @@ let s:name = '\%([a-z]\|\\.\)\%([a-z0-9-]\|\\.\)*'
 
 " Later definitions win when two matches start at the same place.
 
-" Elements: a name a filter or slot follows directly, or a block.
-exe 'syn match bakeElement /' . s:name . '\ze\%(::\|:[a-z]\|[.#[&]\|\s*[{!]\)/'
+" Elements: a name a filter or part follows directly, or a block, a list or
+" a combinator; in enrich targets a kind (`type method#delete`).
+exe 'syn match bakeElement /' . s:name . '\ze\%(::\|:[a-z]\|[.#[&]\|\s*[{!,>]\)/'
 
 " Selector parts.
 exe 'syn match bakePseudo /:\@<!:' . s:name . '/'
 exe 'syn match bakeSlot /::' . s:name . '/'
+exe 'syn match bakeRelation /\.\.' . s:name . '/'
 exe 'syn match bakeAnnotation /\.' . s:name . '/'
 exe 'syn match bakeId /#' . s:name . '/'
 syn match bakeId /#(/me=e-1
@@ -44,8 +46,8 @@ syn region bakeValue start=/:\s/ end=/\ze[;{}]/ contains=bakeChain,bakeMethod,ba
 
 " Statements.
 syn match bakeStatement /^\s*\zs\%(import\|config\|export\|define\)\>/
-syn match bakeDefineKind /\%(\<define\s\+\)\@<=\%(annotation\|relation\|component\|layer\|model\|metamodel\)\>/
-syn match bakeTarget /^\s*\zs\%(annotations\|relations\|slots\|components\)\ze\s*[!{]/
+syn match bakeDefineKind /\%(\<define\s\+\)\@<=\%(annotation\|relation\|node\|layer\|model\|metamodel\)\>/
+syn match bakeTarget /^\s*\zs\%(annotations\|relations\|slots\|nodes\)\ze\s*[!{]/
 
 " Orders: `!` up to `{`, `}`, `;`, the next `!`, a `//` or the line's end.
 syn match bakeOrder /!\%(default\>\)\@!\%([^{};!/]\|\/\/\@!\)*/
@@ -74,6 +76,7 @@ hi def link bakeElement    Tag
 hi def link bakePseudo     Keyword
 hi def link bakeSlot       Label
 hi def link bakeAnnotation Type
+hi def link bakeRelation   Type
 hi def link bakeId         Constant
 hi def link bakeField      Identifier
 hi def link bakeAttrValue  String

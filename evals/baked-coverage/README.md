@@ -86,16 +86,16 @@ rules name from `Entity`, `Child`, `FormSample`, `Class`, `ILocatable` and
   prints it into generated code: `Baked.Playground.Orm.Parent`, `List<T>` for
   a definition, `List<Baked.Playground.Orm.Parent>`, `string`, `int?`. A
   reference holds that text.
-- So namespaces are a kind, one member per segment, nested, and a type's name
-  is what follows its namespace: `#parent` finds it, and `[namespace#orm]` and
-  `:namespace#orm :type` select by namespace. Types with no namespace in that
+- So namespaces are a kind, one member per segment, nested, and a type's name is
+  what follows its namespace: `#parent` finds it, and `[namespace#orm]` and
+  `namespace#orm type` select by namespace. Types with no namespace in that
   form, keywords and their nullables, sit at the root.
-- `Method` is baked's `MethodModel` and its default overload in one member:
-  the group's name, annotations and documentation, the default overload's
-  fields and parameters, so `:method.initializer[is-public]` and
-  `:method > :parameter` read as they say. The other overloads are plain data
-  (`overloads`), not members: nothing reads them, and their parameters get no
-  annotations, where baked's parameter conventions visit every overload's.
+- `Method` is baked's `MethodModel` and its default overload in one member: the
+  group's name, annotations and documentation, the default overload's fields and
+  parameters, so `method.initializer[is-public]` and `method > parameter` read
+  as they say. The other overloads are plain data (`overloads`), not members:
+  nothing reads them, and their parameters get no annotations, where baked's
+  parameter conventions visit every overload's.
 - An enum's values are members of an `EnumValue` kind, with their `value`:
   baked's `TypeModel` doesn't hold them, its conventions read them by
   reflection.
@@ -115,9 +115,15 @@ rules name from `Entity`, `Child`, `FormSample`, `Class`, `ILocatable` and
   (phase), then level. `Add` and `Configure` are the build and configure
   phases, never written. `Order.At.Infra + 30` is `!infra +30`,
   `Order.At.Global.Min` is `!global min`.
-- **Options.** A feature's options (suffixes, method and parameter names) are
-  the literals in its selectors. An app changes one with its own rule at a
+- **Options.** A feature's name options are custom properties its sheet sets
+  `!default` (`--command-names`), read with `#(var(…))`; an app's `config`
+  overrides them. Suffixes stay literals in its selectors, since a field
+  filter's value isn't an expression: an app changes one with its own rule at a
   later level, removing what the package's added.
+- **Nullables.** As .NET's `Nullable.GetUnderlyingType`, the dump writes
+  `underlyingType` on a nullable, a reference to the type it wraps, and nothing
+  on other types. `SkipNullable()` is `:is([x], [underlying-type[x]])` in a
+  selector and `or(c(type).underlying-type, c(type))` in an expression.
 - **Attributes.** Attribute classes are `define annotation`; a pair of
   attributes pointing at each other (`Locatable.QueryType`,
   `Query.LocatableType`) is one `define relation`. baked decides what may
@@ -200,10 +206,9 @@ the sheets cite them.
 - **G6** [2] Expressions inside JSON objects: an error page's `error-infos`,
   each a JSON object of localized texts. Lists take expressions, written as CSS
   writes lists.
-- **G9** [5] A reference filter tests the referenced member's kind, id and
-  annotations, never its fields, and brackets don't nest:
-  `[property-type[is-enum]]`, the most common check in baked (`IsEnum`,
-  `Is<string>()`, `SkipNullable()`), can't be written.
+- **G9** Settled: brackets nest, so `[property-type[is-enum]]`, the most common
+  check in baked (`IsEnum`, `Is<string>()`), reads a referenced member's fields.
+  `SkipNullable()` is the dump's `underlyingType` (Mapping).
 - **G5** [4] Filters into plain data, two hops: `[base-definition]` is an
   object, and `External` reads its `declaringType`'s annotation.
 - **G15** [3] Assertions: a rule failing the build, as baked's conventions
@@ -222,11 +227,11 @@ the sheets cite them.
 
 ## Questions
 
-- **Q3** `#` names a type such as `List<T>` or `int?` only with escapes
-  (`#list\<t\>`). Enough, given packages select by annotations and fields?
+- **Q3** Settled: a type such as `List<T>` or `int?` is named as the model
+  writes it, `#("List<T>")`, exact text, instead of escapes (`#list\<t\>`).
 - **Q5** A namespace segment matches anywhere: `[namespace#orm]` hits both
-  `Baked.Orm` and `Baked.Playground.Orm`. One namespace exactly needs the
-  chain, `:namespace#baked > :namespace#playground > :namespace#orm`, so `>`.
+  `Baked.Orm` and `Baked.Playground.Orm`. One namespace exactly needs the chain,
+  `namespace#baked > namespace#playground > namespace#orm`, so `>`.
 - **Q6** A type's full id escapes the dots in its own name, so `inspect`
   prints `IEntityContext<Baked\.Playground\.Orm\.Parent>`; labels could print
   the path, unescaped, as references do (with the `inspect` work).
@@ -281,6 +286,6 @@ baked coverage gaps for slots and components).
   the browser by a prefix (`EntityStatus.Active`), so its keys reach the
   locale files only because baked builds the enum's data anyway. Bake's
   `locale` export holds the keys rules hit.
-- **U15** A component extending another: `PageSize` is a `Select` and
-  `MyText` a `Text`, each rendered by its own Vue component with the base's
-  props and some of its own; `define component` has no form for it.
+- **U15** A component extending another: `PageSize` is a `Select` and `MyText` a
+  `Text`, each rendered by its own Vue component with the base's props and some
+  of its own; `define node` has no form for it.

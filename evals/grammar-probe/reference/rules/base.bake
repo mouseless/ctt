@@ -6,8 +6,8 @@ define annotation {
 }
 
 annotations {
-  :type#customer, :type#order, :type#order-line { add: entity; }
-  :type.entity :method#approve, :type.entity :method#cancel, :type.entity :method#delete { add: command; }
-  :type.entity :method#delete { add: dangerous; }
-  :type :property#description, :method :parameter#note { add: ui-description; }
+  type#customer, type#order, type#order-line { add: entity; }
+  type.entity method#approve, type.entity method#cancel, type.entity method#delete { add: command; }
+  type.entity method#delete { add: dangerous; }
+  type property#description, method parameter#note { add: ui-description; }
 }
