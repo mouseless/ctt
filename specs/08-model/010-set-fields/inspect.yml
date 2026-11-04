@@ -21,7 +21,7 @@
         has: false
         rules: 2
         history:
-        - {standing: true, action: remove, result: applied, rule: {line: 15}}
+        - {standing: true, action: edit, result: applied, value: null, rule: {line: 15}}
         - {action: edit, result: missed, expected: 'expected name to be #order but it is #draft', rule: {line: 11}}
         - {standing: false, action: init, result: applied, value: 2}
       - name: note

@@ -5,6 +5,17 @@ module Bake::Baking
 
   sheet_error BareNameError, text : String, message: "expected a value, found '#{text}'; quote text, as in \"#{text}\""
 
+  sheet_error ChildrenFieldError, field : String, message: "'#{field}' holds the member's children and can't be set"
+
+  # A field's value against the metamodel's JSON Schema types: "'rank' takes
+  # an integer, not 1.5".
+  sheet_error FieldTypeError, field : String, types : Array(String), given : String,
+    message: "'#{field}' takes #{types.map { |type| FieldTypeError.article(type) }.join(" or ")}, not #{given}" do
+    def self.article(type : String) : String
+      "#{type.starts_with?(/[aeiou]/) ? "an" : "a"} #{type}"
+    end
+  end
+
   sheet_error IdFieldError, message: "'name' is the member's id and can't be set"
   sheet_error KindPseudoError, kind : String, message: "write the kind as the element, '#{kind}', not ':#{kind}'"
   sheet_error LayerAxisError, name : String, axis : String, message: "'#{name}' is already a #{axis}; a layer is a tier or a level, not both"
@@ -23,6 +34,7 @@ module Bake::Baking
   sheet_error NotNullableError, property : String, message: "'#{property}' can't be none"
   sheet_error PseudoElementNotLastError, part : String, last : String, kind : String,
     message: "'::#{part}' can only end a selector; move it after '#{last}' to edit the #{kind}'s #{part}"
+  sheet_error ReferenceFieldError, field : String, message: "'#{field}' references another member and can't be set"
   sheet_error RemoveBlockError, message: "'remove' takes no block"
 
   # An annotation unknown to the run; a hint only where a name is offered.

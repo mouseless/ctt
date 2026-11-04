@@ -33,8 +33,8 @@ replaced, a multiple one appends.
 
 ## The metamodel
 
-Bake reads a handful of keywords and ignores the rest; `type`, `required`,
-`enum`, `allOf` and the like are left for editors and other tools.
+Bake reads a handful of keywords and ignores the rest; `required`, `enum`,
+`allOf` and the like are left for editors and other tools.
 
 | In the metamodel                                                           | Means                                            |
 | -------------------------------------------------------------------------- | ------------------------------------------------ |
@@ -42,6 +42,7 @@ Bake reads a handful of keywords and ignores the rest; `type`, `required`,
 | a property of the root or of a kind: an array of `$ref`s to a kind         | children: what a space and `:has()` walk         |
 | `x-ref` on a property, naming a kind                                       | a reference: the value is a member's path        |
 | `default`                                                                  | filled in on load where the value is missing     |
+| `type` on a kind's property: one JSON type, or a list of them              | what a rule may set the field to (below)         |
 | any other `$def`                                                           | plain data, carried along                        |
 | a `$ref` outside the document, other than `bake:annotations`               | build error: not supported yet                   |
 
@@ -121,6 +122,9 @@ types
 
 Every other field of a member is data: filtered with `[...]`, read with `.name`
 in expressions, and edited by a rule ending at the member
-([Declarations](declarations.md)); only `name`, the id, is read-only. Fields are
-exported as the run leaves them. The metamodel's other fields (`primitive` on a
-type, say) mean nothing to bake.
+([Declarations](declarations.md)); `name`, the id, children and references are
+the model's structure, read-only. Fields are exported as the run leaves them.
+The metamodel's other fields (`primitive` on a type, say) mean nothing to bake.
+A field the metamodel gives a `type` takes only a value of that type, and `none`
+only where it lists `null`: `"rank": { "type": ["number", "null"] }`. An
+`integer` takes a whole number. Without a `type`, a field takes any value.

@@ -14,51 +14,26 @@ Prototyping; no PRs yet.
 
 Every eval run adds its agent's spec gaps to the list below.
 
-**Pick up here:** the improvements, first in the work order: the probe gaps and
-cutting the probe's cost. Then the grammar probe run again, on the reference
-machine; then the baked coverage gaps for annotations and relations, from G10
-on, in [evals/baked-coverage/](evals/baked-coverage/README.md#gaps). The enrich
-and compose redesign and `inspect`'s one question are done (2026-11-04): spec,
+**Pick up here:** the grammar probe run, on the reference machine, the first
+since the docs split for agents and `bake help` (2026-11-04). Then the baked
+coverage gaps for annotations and relations, from G10 on, in
+[evals/baked-coverage/](evals/baked-coverage/README.md#gaps). The enrich and
+compose redesign and `inspect`'s one question are done (2026-11-04): spec,
 corpus, sheets and code.
 
 ## Work order
 
-- [ ] Improvements, before the next probe run:
-  - cost cutting, from the 2026-11-04 runs: net tokens rose to about 50,000
-    while tool calls and time halved, since the agent reads whole files in a few
-    big reads, and the three documents grew 38% in a week (about 18,300 to
-    25,200 tokens; `docs/cli.md` 3,400 to 5,100, `selectors.md` 1,050 to 2,000):
-    - [x] agent versions of the docs (2026-11-04): `docs/agents/language.md`,
-      `cli.md` and `inspect.md`, about 1,050, 270 and 450 words, listed in a
-      collapsed agents table in `docs/README.md`. The human `docs/cli.md` (575
-      words) and `docs/inspect.md` (790) are text only, trimmed to samples and
-      diagrams. The binary carries them all (`bake help`), and the probe's agent
-      may learn only from it: whether `bake help` alone leads it to the agent
-      docs shows in what it prints
-    - note which `bake help` topics each probe task prints, and trim or split
-      the ones every task prints whole but uses a part of
-    - record each topic's size in tokens with every probe run, so growth shows
-      beside cost
-  - probe gaps left from the `evals/grammar-probe` runs:
-    - a query page can't be expressed without `plural()`, and which members get
-      a page is unsaid (2 runs; settles with the built-in functions of the
-      annotations gaps and the pages export)
-  - to review, decided alone on 2026-11-04: the wording of the unbuilt-block
-    warning (`'slots' is not supported yet; skipped`), the unknown-kind error
-    (`…; did you mean 'table'? The metamodel's kinds are module, table and
-    column`) and `--limit`'s usage error (`--limit takes a number of lines above
-    0, not '0'`); and a field cleared with `none` (`rank: none;`) reading
-    `action: remove` and `---` in inspect, by its effect, not `edit`, as the
-    sheet writes it; and `! nothing changed` as a warning line under a hit that
-    changed nothing, as the docs call it often the bug
-  - unbuilt blocks (`relations`, `slots`, `nodes`, `define relation`, `define
-    node`) warn and are skipped (2026-11-04), so enrich sheets bake beside
-    compose ones; each turns back into a real block as it's built
-- [ ] The grammar probe run the redesign and `inspect` changed
-  ([evals/grammar-probe/](evals/grammar-probe/README.md)): two runs on
-  2026-11-04, the second after fixing the first's gaps. Not over: after the
-  improvements above, fix every probe gap left and rerun, on the reference
-  machine.
+- [ ] The grammar probe run
+  ([evals/grammar-probe/](evals/grammar-probe/README.md)), after the 2026-11-04
+  changes: the agent docs, `bake help` as the agent's only source, and a rule's
+  messages on lines of their own under it. Two runs on 2026-11-04 cost about
+  50,000 net tokens each, as the agent read whole files and the docs had grown
+  38% in a week. This run:
+  - measure a new base: the prompt's rules changed
+  - note which `bake help` topics each task prints, and their size in tokens, so
+    growth shows beside cost
+  - trim or split a topic every task prints whole but uses a part of
+  - add its gaps here, fix them, and rerun
 - [ ] Baked coverage gaps, annotations and relations: settle in
   [docs/language/](docs/language/README.md) what the coverage check found for
   them, so every domain and REST rule of
@@ -143,6 +118,9 @@ corpus, sheets and code.
   `array` and `object` prop types, and test the UI sheet with real runs, as for
   annotations: the exports write the playground's `*.page.json` and
   `locale.*.json` (baked's `ui/playground/.baked/`), in baked's new shape
+  - a probe gap (2 runs): a query page can't be expressed without `plural()`,
+    and which members get a page is unsaid; it settles with the built-in
+    functions and this export
 - [ ] The heavy probe, the AI benchmark drafted in
   [evals/README.md](evals/README.md)
 - [ ] Generalize slots and nodes into one tree mechanism, after relations, slots

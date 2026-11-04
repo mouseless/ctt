@@ -151,7 +151,8 @@ Prepare gathers what the sheets name and compiles the rules.
   every `define model` (files, globs or inline JSON), merged by id (`Merge`).
 - **`Metamodel`** reads the JSON Schema: which `$defs` are kinds (those with a
   `$annotations` property), which fields hold children, every field a kind
-  declares, and what the defaults are.
+  declares, what the defaults are, and the JSON types a field's `type` lists,
+  which a rule's edit must match.
 - **`Model`** keeps the JSON as read and wraps each member's object in a
   `Member`. Nothing is copied, so editing a member edits the JSON that is later
   exported. It also resolves references: each `x-ref` field's full id becomes

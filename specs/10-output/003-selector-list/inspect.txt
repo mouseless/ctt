@@ -1,18 +1,21 @@
 $ bake inspect annotations 'type#customer'
 type Customer
 + marked
-    M±B+0000 +++ type#customer -> main.bake:9:3
+    M±B+0000 +++ type#customer -> main.bake:10:3
+                 i customers and cancels are marked
 
 $ bake inspect annotations 'method#cancel'
 method Order.Cancel
 - marked
-    M±B+0010 --- method#cancel -> main.bake:10:3
-  X M±B+0000 +++ method#cancel -> main.bake:9:3 X
+    M±B+0010 --- method#cancel -> main.bake:11:3
+  X M±B+0000 +++ method#cancel -> main.bake:10:3 X
+                 i customers and cancels are marked
 
 $ bake inspect annotations 'method#approve::marked' --misses
 method Order.Approve
 - marked
-    M±B+0000 ... type#customer -> main.bake:9:3
+    M±B+0000 ... type#customer -> main.bake:10:3
+                 i customers and cancels are marked
                  ! expected kind to be type but it is method
-    M±B+0000 ... method#cancel -> main.bake:9:3
+             ... method#cancel
                  ! expected name to be #cancel but it is #approve

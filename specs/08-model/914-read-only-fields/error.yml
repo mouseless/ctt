@@ -1,0 +1,3 @@
+expected:
+- { line: 5, column: 16, message: "'methods' holds the member's children and can't be set" }
+- { line: 6, column: 16, message: "'base' references another member and can't be set" }

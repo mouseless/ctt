@@ -63,12 +63,13 @@ annotations {
 
 ## Model and metamodel
 
-The metamodel is a JSON Schema. A `$def` with
-`"$annotations": { "$ref": "bake:annotations" }` is a kind, named in kebab-case
-(`Type` is `type`); an array of `$ref`s to kinds holds children; `x-ref` on a
-property makes it a reference to a member of that kind; `default` fills in
-missing values. Everything else is ignored. A member's id is its `name`; its
-full id joins its owners' ids with `.`: `Order.Cancel.note`.
+The metamodel is a JSON Schema. A `$def` with `"$annotations": { "$ref":
+"bake:annotations" }` is a kind, named in kebab-case (`Type` is `type`); an
+array of `$ref`s to kinds holds children; `x-ref` on a property makes it a
+reference to a member of that kind; `default` fills in missing values; `type`
+limits what a rule may set a field to, `none` only where it lists `null`.
+Everything else is ignored. A member's id is its `name`; its full id joins its
+owners' ids with `.`: `Order.Cancel.note`.
 
 Annotations live in a member's `$annotations`, camelCase, `true` without
 properties, a list for a multiple one:
@@ -85,23 +86,23 @@ properties, a list for a multiple one:
 
 ## Selectors
 
-| Selector                         | Matches                                         |
-| -------------------------------- | ----------------------------------------------- |
-| `type`, `*`                      | a kind, any member; no element means `*`        |
-| `#order`                         | id, by the name rule                            |
-| `.entity`                        | has the annotation                              |
-| `.tag([label="a"][team="b"])`    | has one instance passing every filter inside    |
-| `:annotation(tag[label="a"])`    | the same, long form                             |
-| `[name="Order"]`                 | field equals, exact text, case and all          |
-| `[name^="Get"]`, `$=`, `*=`      | starts with, ends with, contains (characters)   |
-| `[abstract=false]`, `[rank=3]`   | numbers and booleans bare                       |
-| `[rank]`                         | truthy: not missing, null, false, 0 or ""       |
-| `:attr(name ^= "Get")`           | the same as brackets, spaces allowed            |
-| `[base.entity]`, `[base[rank]]`  | a reference or owner (`[type#order]`) filtered  |
-| `type.entity method#delete`      | a space: a member under another                 |
-| `a, b`                           | either; each selector its own path in `inspect` |
-| `type::entity`                   | ends at the annotation, to edit it              |
-| `method::tag([label="a"])`       | only the instances passing the filters          |
+| Selector                        | Matches                                         |
+| ------------------------------- | ----------------------------------------------- |
+| `type`, `*`                     | a kind, any member; no element means `*`        |
+| `#order`                        | id, by the name rule                            |
+| `.entity`                       | has the annotation                              |
+| `.tag([label="a"][team="b"])`   | has one instance passing every filter inside    |
+| `:annotation(tag[label="a"])`   | the same, long form                             |
+| `[name="Order"]`                | field equals, exact text, case and all          |
+| `[name^="Get"]`, `$=`, `*=`     | starts with, ends with, contains (characters)   |
+| `[abstract=false]`, `[rank=3]`  | numbers and booleans bare                       |
+| `[rank]`                        | truthy: not missing, null, false, 0 or ""       |
+| `:attr(name ^= "Get")`          | the same as brackets, spaces allowed            |
+| `[base.entity]`, `[base[rank]]` | a reference or owner (`[type#order]`) filtered  |
+| `type.entity method#delete`     | a space: a member under another                 |
+| `a, b`                          | either; each selector its own path in `inspect` |
+| `type::entity`                  | ends at the annotation, to edit it              |
+| `method::tag([label="a"])`      | only the instances passing the filters          |
 
 `[field]` is truthiness so a boolean reads as itself (`[abstract]`): the
 metamodel's defaults fill every field in, so presence would match every member.
@@ -111,13 +112,13 @@ To count `0` as set, list it: `type.entity([rank]), type.entity([rank=0])`.
 
 A rule ending at a member:
 
-| Declaration                      | Effect                                                    |
-| -------------------------------- | --------------------------------------------------------- |
-| `add: entity;`                   | add; replaces a single one, appends to a multiple one     |
-| `add: ui-route { path: "o"; }`   | add, then edit exactly that instance                      |
-| `remove: tag;`                   | remove every instance                                     |
-| `note: "x";`, `note: none;`      | edit or clear one of the member's fields (not `name`)     |
-| `&::entity { rank: 1; }`         | nested: edit an annotation of the same member             |
+| Declaration                    | Effect                                                              |
+| ------------------------------ | ------------------------------------------------------------------- |
+| `add: entity;`                 | add; replaces a single one, appends to a multiple one               |
+| `add: ui-route { path: "o"; }` | add, then edit exactly that instance                                |
+| `remove: tag;`                 | remove every instance                                               |
+| `note: "x";`, `note: none;`    | edit a field, or set it to null; not `name`, children or references |
+| `&::entity { rank: 1; }`       | nested: edit an annotation of the same member                       |
 
 A rule ending at `::annotation` edits it: `path: "orders";`, `rank: none;`
 (nullable only), or `remove;` for the instances its parentheses pick. Values are

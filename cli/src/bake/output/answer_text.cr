@@ -63,11 +63,15 @@ module Bake::Output
     private def name_lines(name : NameAnswer, lines : Array(String)) : Nil
       sign, color = HAS[name.has]
       lines << "#{@paint.style(sign, color)}#{GAP}#{@paint.style(name.name, :magenta)}"
+      # A rule missing on several of its selectors gives its order, location
+      # and reason once, at its first miss.
+      previous = nil.as(Position?)
       name.lines.each do |line|
         lines << case line
         in HistoryLine then line.standing ? INDENT * 2 + winner(line.entry) : overridden(line.entry)
-        in MissLine    then INDENT * 2 + miss_line(line)
+        in MissLine    then INDENT * 2 + miss_line(line, line.rule.position == previous)
         end
+        previous = line.as?(MissLine).try(&.rule.position)
       end
 
       if name.rules == 0
@@ -77,8 +81,14 @@ module Bake::Output
       end
     end
 
-    private def miss_line(miss : MissLine) : String
+    private def miss_line(miss : MissLine, again : Bool) : String
       rule = miss.rule
+
+      if again
+        line = [" " * INIT.size, @paint.gray(MISSED), paths(rule, miss.paths)].join(GAP)
+
+        return [line, warning(expectation(miss.miss))].join('\n')
+      end
 
       line = [order(miss.order), @paint.gray(MISSED), paths(rule, miss.paths), @paint.arrow, location(rule)].join(GAP)
 

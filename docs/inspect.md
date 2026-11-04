@@ -122,8 +122,9 @@ line.
 
 The limit counts a rule's lines, not the messages under them.
 
-- Each selector of a comma list gets its own miss line; plain output shows only
-  the one a line is about.
+- Each selector of a comma list gets its own miss line and warning; the rule's
+  order, location and reason show once, on the first. Plain output shows only
+  the selector a line is about.
 - With `--misses`, names that only missed follow the rest.
 
 ## Nodes and slots

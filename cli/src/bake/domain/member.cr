@@ -117,10 +117,10 @@ module Bake::Domain
       true
     end
 
-    # Edits one of the member's fields, by a sheet's name; `none` removes it.
+    # Edits one of the member's fields, by a sheet's name; `none` sets it to
+    # null, as on an annotation's property.
     def edit_field(name : String, value : JSON::Any) : Nil
-      field = field_key(name)
-      value.raw.nil? ? json.delete(field) : (json[field] = value)
+      json[field_key(name)] = value
     end
 
     # A field's value, by a sheet's name; nil when the member has none.

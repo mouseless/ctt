@@ -13,8 +13,11 @@ module Bake::Baking
     TARGET   = "target"
     MULTIPLE = "multiple"
     # How messages name a member of no particular kind.
-    ANY_KIND = "member"
-    TYPES    = ["string", "number", "boolean", "array", "object"]
+    ANY_KIND     = "member"
+    TYPES        = ["string", "number", "boolean", "array", "object"]
+    JSON_NULL    = "null"
+    JSON_INTEGER = "integer"
+
     LITERALS = {
       Syntax::ValueKind::Text    => "string",
       Syntax::ValueKind::Number  => "number",
@@ -216,11 +219,36 @@ module Bake::Baking
       rule.selectors.each do |selector|
         name = kind_of(selector.compounds.last)
         kind = @metamodel.try(&.kind(name)) || next
-        raise UnknownFieldError.new(declaration.position, name, declaration.property) unless kind.field(declaration.property)
+        field = kind.field(declaration.property) || raise UnknownFieldError.new(declaration.position, name, declaration.property)
+        raise ChildrenFieldError.new(declaration.position, declaration.property) if kind.children.any? { |child| child[0] == field }
+        raise ReferenceFieldError.new(declaration.position, declaration.property) if kind.references.has_key?(field)
+
+        kind.types[field]?.try { |types| check_field_type(declaration, types) }
       end
 
       configured = @layers.resolve(order, declaration.order)
       steps << step(rule, declaration, Action::Field, declaration.property, false, [] of String, nil, value.to_json_any, nil, configured, Layers::CONFIGURE, steps.size)
+    end
+
+    # A field's value against the metamodel's `type`: `none` only where it
+    # lists null, and a number for an integer only when it's whole.
+    private def check_field_type(declaration : Syntax::Declaration, types : Array(String)) : Nil
+      value = declaration.value
+      if value.kind.null?
+        raise NotNullableError.new(value.position, declaration.property) unless types.includes?(JSON_NULL)
+
+        return
+      end
+
+      given = LITERALS[value.kind]? || return
+      return if types.includes?(given)
+
+      whole = value.to_json_any.raw.is_a?(Int)
+      return if given == LITERALS[Syntax::ValueKind::Number] && types.includes?(JSON_INTEGER) && whole
+
+      shown = given == LITERALS[Syntax::ValueKind::Number] && types.includes?(JSON_INTEGER) ? value.text : FieldTypeError.article(given)
+
+      raise FieldTypeError.new(value.position, declaration.property, types - [JSON_NULL], shown)
     end
 
     # The annotation a rule's `::name` edits.

@@ -6,3 +6,4 @@ expected:
       note: shipped
       rank: 1
     - name: Draft
+      rank: null

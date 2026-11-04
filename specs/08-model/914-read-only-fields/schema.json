@@ -1,0 +1,21 @@
+{
+  "properties": {
+    "types": { "type": "array", "items": { "$ref": "#/$defs/Type" } }
+  },
+  "$defs": {
+    "Type": {
+      "properties": {
+        "name": { "type": "string" },
+        "$annotations": { "$ref": "bake:annotations" },
+        "methods": { "type": "array", "items": { "$ref": "#/$defs/Method" } },
+        "base": { "type": "string", "x-ref": "Type" }
+      }
+    },
+    "Method": {
+      "properties": {
+        "name": { "type": "string" },
+        "$annotations": { "$ref": "bake:annotations" }
+      }
+    }
+  }
+}

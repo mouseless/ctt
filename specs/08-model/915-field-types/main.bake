@@ -1,0 +1,12 @@
+define metamodel { src: "./schema.json"; }
+define model { "types": [{ "name": "Order" }] }
+
+annotations {
+  type#order {
+    abstract: "yes";
+    rank: 1.5;
+    note: none;
+    summary: none;
+    data: 2;
+  }
+}

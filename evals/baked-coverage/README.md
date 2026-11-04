@@ -193,7 +193,9 @@ the sheets cite them.
 - **G2** [9] References in arrays (`interfaces`, `genericTypeArguments`): bake
   ignores an `x-ref` on array items and resolves a single value only, and a
   filter on an array field has no "any" meaning yet; `[interfaces#i-enumerable]`
-  needs both.
+  needs both. Like `baseType`, such a list is then read-only to rules (since
+  2026-11-05 a reference can't be set); until then a rule can still overwrite
+  it.
 - **G11** [8] API values that aren't members: an action's parameters are a
   dictionary, and LocateViaId edits entries that match no method parameter
   (`target`, the id, `throwNotFound`, locator services), by computed keys

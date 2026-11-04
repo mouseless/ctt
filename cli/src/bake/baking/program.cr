@@ -132,8 +132,8 @@ module Bake::Baking
       end
     end
 
-    # A member's own field; `none` removes it. The first change to a field
-    # the model gave logs the model's value under it.
+    # A member's own field; `none` sets it to null. The first change to a
+    # field the model gave logs the model's value under it.
     private def edit_field(step : Step, member : Domain::Member, trace : Trace) : Nil
       value = step.value.not_nil!
       if trace.recording?
@@ -143,8 +143,7 @@ module Bake::Baking
       member.edit_field(step.name, value)
       return unless trace.recording?
 
-      verb = value.raw.nil? ? Compiler::VERBS[Compiler::REMOVE] : Trace::EDITED
-      trace.log(member, TraceEntry.new(verb, step.name, step.rule, step.order, paths(step, member), (value.to_json unless value.raw.nil?)))
+      trace.log(member, TraceEntry.new(Trace::EDITED, step.name, step.rule, step.order, paths(step, member), value.to_json))
     end
 
     private def paths(step : Step, member : Domain::Member) : Array(Int32)

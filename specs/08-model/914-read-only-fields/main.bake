@@ -1,0 +1,7 @@
+define metamodel { src: "./schema.json"; }
+define model { "types": [{ "name": "Order" }, { "name": "Customer" }] }
+
+annotations {
+  type#order { methods: none; }
+  type#order { base: "Customer"; }
+}

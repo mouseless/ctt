@@ -52,8 +52,8 @@ multiple, tag        add { label: "a" }  then add { label: "b" }  →  [{ label:
   places it only on a type named `Order`. An `add` whose rule's element names no
   kind the annotation targets is a build error.
 - Every other declaration in a member's rule edits one of its fields
-  ([Declarations](declarations.md)): `entity: none;` clears a field named
-  `entity`, while `remove: entity;` removes the annotation.
+  ([Declarations](declarations.md)): `entity: none;` sets a field named `entity`
+  to null, while `remove: entity;` removes the annotation.
 
 ## Editing
 

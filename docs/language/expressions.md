@@ -18,8 +18,8 @@ c(type).methods.filter(a(initializer)).first().name
 ```
 
 - **Literals**: strings in double quotes only (`"text"`), numbers (`12`, `-3`,
-  `1.5`), `true`, `false`, and `none` to clear a value (`icon: none;`), as CSS
-  writes `content: none`.
+  `1.5`), `true`, `false`, and `none`, which sets a value to null (`icon:
+  none;`), as CSS writes `content: none`, and empties a slot or a relation end.
 - **Joining**: texts written side by side join into one, as CSS's `content`
   does: `prop: "row." c(member).a(ui-data).prop;`. Only texts join (strings,
   templates, calls giving text); numbers or names side by side are a build

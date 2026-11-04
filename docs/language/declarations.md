@@ -11,7 +11,7 @@ annotations {
     add: ui-route { path: "orders"; }   /* add to a list, then edit what was added */
     remove: draft;                      /* take out of a list */
     note: "persisted";                  /* edit one value, replacing */
-    summary: none;                      /* clear it */
+    summary: none;                      /* set it to null */
   }
 }
 ```
@@ -20,7 +20,8 @@ annotations {
   annotations, a relation's links, a list slot's positions.
 - Every other declaration edits one value, a member's field, an annotation's
   property or a node's prop (slots included), replacing what an earlier rule
-  gave it. A member's `name`, its id, is read-only.
+  gave it. A member's `name`, its id, its children and its references are
+  read-only ([Model](model.md#fields)).
 - A bare name is a name bake checks (an annotation, a node, a kind), never a
   value: quote text. For fields, properties and props alike, `path: orders;`
   fails with `expected a value, found 'orders'; quote text, as in "orders"`.
@@ -32,7 +33,7 @@ annotations {
 | `remove: <thing>`, `remove;`            | take it out of the list if present; `remove;` what the pseudo-element picks |
 | `prop: <value>`, `prop.nested: <value>` | edit a value, replacing                                                     |
 | `slot: <node> { ... }`                  | fill a slot, then edit what was placed                                      |
-| `prop: none`                            | clear it                                                                    |
+| `prop: none`                            | set it to null; on a slot or a relation end, empty it                       |
 | `prop: <value> !default`                | edit only if still empty                                                    |
 
 | Target        | `<thing>`         | Example                                              |

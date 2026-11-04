@@ -44,8 +44,9 @@ main.bake:5:17: error: unknown annotation 'dangeros'
 - A `define relation` entry listing more than one annotation (`locatable: query,
   locator;`), a key repeated there, or an annotation in two relations.
 - Text in a filter without quotes (`[name^=get]`): text is always quoted.
-- A declaration editing a member's `name`, its id, or a field its kind doesn't
-  declare.
+- A declaration editing a member's `name`, its id, its children or a reference,
+  or a field its kind doesn't declare; a field's value of a type its metamodel
+  `type` doesn't list, or `none` where it doesn't list `null`.
 - An annotation property it doesn't declare, a value of the wrong type, or
   `none` on a non-nullable property.
 - An annotation still missing a non-nullable property when the run ends.

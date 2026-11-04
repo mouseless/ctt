@@ -1,6 +1,6 @@
 module Bake::Domain
   # The model's shape, read from a JSON Schema: only `$defs`, local `$ref`s,
-  # `default` and the built-in annotations schema mean anything here.
+  # `default`, `type` and the built-in annotations schema mean anything here.
   class Metamodel
     DEFS        = "$defs"
     REF         = "$ref"
@@ -9,6 +9,7 @@ module Bake::Domain
     PROPERTIES  = "properties"
     ITEMS       = "items"
     DEFAULT     = "default"
+    TYPE        = "type"
     X_REF       = "x-ref"
     FIELD       = "$annotations"
     ROOT        = "(root)"
@@ -43,8 +44,10 @@ module Bake::Domain
       children = [] of {String, String}
       references = {} of String => String
       defaults = {} of String => JSON::Any
+      types = {} of String => Array(String)
       properties(schema).each do |field, property|
         property[DEFAULT]?.try { |value| defaults[field] = value }
+        property[TYPE]?.try { |type| types[field] = type.as_a?.try(&.compact_map(&.as_s?)) || [type.as_s? || next] }
         property[X_REF]?.try(&.as_s?).try do |target|
           raise UnknownRefKindError.new(target) unless names.includes?(target)
 
@@ -56,7 +59,7 @@ module Bake::Domain
         reference(property)
       end
 
-      Kind.new(name, children, references, defaults, properties(schema).keys)
+      Kind.new(name, children, references, defaults, properties(schema).keys, types)
     end
 
     private def self.properties(schema : JSON::Any) : Hash(String, JSON::Any)

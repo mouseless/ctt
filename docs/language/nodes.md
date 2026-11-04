@@ -173,7 +173,7 @@ nodes {
 - A list slot given a list takes it whole, separated by commas: `parts: a { ...
   }, b { ... }`. To add from several rules, each ends at the slot and adds:
   `data-table:method::actions { add: button; }`.
-- `slot: none;` empties a slot, as `name: none;` clears any prop.
+- `slot: none;` empties a slot, while `name: none;` sets a data prop to null.
 
 ## Data and actions
 
