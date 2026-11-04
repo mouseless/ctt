@@ -5,6 +5,7 @@
       names:
       - name: query
         history:
-        - change: missed
+        - action: add
+          result: missed
           expected: expected [name^="Get"] but name is "Approve"
           rule: {line: 14}

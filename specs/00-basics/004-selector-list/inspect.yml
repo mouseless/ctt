@@ -6,7 +6,8 @@
       - name: marked
         history:
         - standing: true
-          change: added
+          action: add
+          result: applied
           paths: [0]
           rule:
             line: 9
@@ -19,7 +20,8 @@
       - name: marked
         history:
         - standing: true
-          change: added
+          action: add
+          result: applied
           paths: [1]
           rule:
             line: 9
@@ -31,13 +33,15 @@
       names:
       - name: marked
         history:
-        - change: missed
+        - action: add
+          result: missed
           expected: expected kind to be type but it is method
           paths: [0]
           rule:
             line: 9
             selectors: [type#customer, method#cancel]
-        - change: missed
+        - action: add
+          result: missed
           expected: 'expected name to be #cancel but it is #approve'
           paths: [1]
           rule:

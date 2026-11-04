@@ -6,8 +6,10 @@
       - name: entity
         history:
         - standing: true
-          change: removed
+          action: remove
+          result: applied
           rule: {line: 17, order: T±B+0000}
         - standing: false
-          change: added
+          action: add
+          result: applied
           rule: {line: 18, order: M±B+0000}

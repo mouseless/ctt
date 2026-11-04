@@ -5,11 +5,12 @@
       names:
       - name: entity
         history:
-        - {standing: true, change: from-model}
+        - {standing: true, action: init, result: applied}
       - name: line-type
         history:
         - standing: true
-          change: added
+          action: add
+          result: applied
           paths: [0]
           rule:
             line: 24
@@ -19,7 +20,8 @@
       - name: derived-entity
         history:
         - standing: true
-          change: added
+          action: add
+          result: applied
           rule: {line: 21}
 - command: bake inspect annotations 'Order\.Line.Cancel' --id
   expected:

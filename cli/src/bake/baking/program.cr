@@ -94,6 +94,7 @@ module Bake::Baking
 
     private def build(step : Step, member : Domain::Member, trace : Trace, index : MemberIndex,
                       placed : Hash(Int32, Array({Domain::Member, Domain::Annotation})), origins : Hash(UInt64, Position)) : Nil
+      unchanged = false
       if step.action.add?
         return unless step.targets.empty? || step.targets.includes?(member.kind_id)
 
@@ -102,15 +103,14 @@ module Bake::Baking
         (placed[step.sequence] ||= [] of {Domain::Member, Domain::Annotation}) << {member, entry}
         origins[entry.properties.object_id] = step.rule.position
       else
-        dropped = member.remove(step.name) { |entry| step.picks?(entry) }
+        unchanged = member.remove(step.name) { |entry| step.picks?(entry) }.empty?
         index.unannotated(member, step.name_id) unless member.annotated?(step.name_id)
-        return if dropped.empty?
       end
 
       return unless trace.recording?
 
       verb = Compiler::VERBS[step.declaration.property]
-      trace.log(member, TraceEntry.new(verb, step.subject, step.rule, step.order, paths(step, member), nil, step.multiple))
+      trace.log(member, TraceEntry.new(verb, step.subject, step.rule, step.order, paths(step, member), nil, step.multiple, unchanged: unchanged))
     end
 
     # A property set on an annotation: the very one an `add` block's add

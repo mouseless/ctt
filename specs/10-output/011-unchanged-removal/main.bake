@@ -1,0 +1,24 @@
+define metamodel { src: "../../model.schema.json"; }
+define model {
+  "types": [
+    { "name": "Order", "methods": [{ "name": "Cancel" }] }
+  ]
+}
+
+define layer {
+  level {
+    override { at: last; }
+  }
+}
+
+define annotation {
+  dangerous { target: method; }
+}
+
+annotations {
+  /* the add is an override, so it runs after the removal */
+  method#cancel !override { add: dangerous; }
+
+  /* a cancelled order can be reopened */
+  method#cancel { remove: dangerous; }
+}

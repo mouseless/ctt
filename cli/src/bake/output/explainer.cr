@@ -241,12 +241,12 @@ module Bake::Output
 
     # How many of the newest entries still stand: one, or for a multiple
     # annotation's own line every add since its last removal, that removal
-    # included. Its properties are per instance, so the newest set wins.
+    # included; a removal that changed nothing doesn't count. Its properties are per instance, so the newest set wins.
     private def standing(name : String, entries : Array(Baking::TraceEntry)) : Int32
       return 1 if name.includes?('.') || entries.none?(&.multiple)
 
       newest_first = entries.reverse
-      removal = newest_first.index { |entry| entry.verb == REMOVED }
+      removal = newest_first.index { |entry| entry.verb == REMOVED && !entry.unchanged }
       removal ? removal + 1 : newest_first.size
     end
   end

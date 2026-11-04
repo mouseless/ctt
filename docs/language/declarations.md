@@ -32,9 +32,11 @@ as in "orders"`.
 | `slots`       | member expression | `add: c(type).methods.filter(a(updater));`           |
 | `nodes`       | node              | `add: button { variant: "primary"; }`                |
 
-**Endings.** A declaration ends with `;`, unless it ends with `}`: `label:
-"Run";`, `add: button { ... }`, `options: { "sortable": true }`. A `;` after a
-`}` is allowed and ignored, as CSS skips an empty declaration.
+**Endings.** A declaration ends with `;`, the last one in a block too: `add:
+ui-route { path: "orders"; }`, never `{ path: "orders" }`. Only a declaration
+that itself ends with `}` needs none: a block, `add: button { ... }`, or a JSON
+object, `options: { "sortable": true }`. A `;` after a `}` is allowed and
+ignored, as CSS skips an empty declaration.
 
 **Nested blocks.** Two forms edit inside a rule, following CSS nesting:
 

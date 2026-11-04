@@ -58,7 +58,10 @@ member whose id is any of its items.
 ## Fields
 
 Brackets test a field of the member. Text is always quoted and matched as
-written, case and all; numbers and `true`/`false` are bare.
+written, case and all; numbers and `true`/`false` are bare. `^=`, `$=` and `*=`
+compare characters, not words: `[name^="Order"]` matches `OrderLine` and
+`Orderly` alike, and not `order`. For one name exactly, write `[name="Order"]`
+or `#order`.
 
 ```css
 method[name^="Get"]               /* starts with */

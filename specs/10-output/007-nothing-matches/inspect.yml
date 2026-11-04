@@ -25,7 +25,8 @@
         rules: 1
         history:
         - standing: true
-          change: added
+          action: add
+          result: applied
           value: null
           paths: [0]
           rule:

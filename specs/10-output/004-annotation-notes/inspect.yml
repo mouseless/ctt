@@ -14,7 +14,8 @@
         has: true
         history:
         - standing: true
-          change: added
+          action: add
+          result: applied
           value: null
           paths: [0]
           rule:
@@ -44,7 +45,8 @@
         has: true
         history:
         - standing: true
-          change: from-model
+          action: init
+          result: applied
           value: null
           paths: []
           rule: null
@@ -66,7 +68,8 @@
         rules: 1
         history:
         - standing: true
-          change: added
+          action: add
+          result: applied
           value: null
           paths: [0]
           rule:
@@ -84,7 +87,8 @@
         rules: 1
         history:
         - standing: false
-          change: missed
+          action: add
+          result: missed
           expected: expected an owner to match type.entity but none does
           paths: [0]
           rule:
@@ -112,7 +116,8 @@
         rules: 1
         history:
         - standing: true
-          change: added
+          action: add
+          result: applied
           value: null
           paths: [0]
           rule:
@@ -130,7 +135,8 @@
         rules: 1
         history:
         - standing: false
-          change: missed
+          action: add
+          result: missed
           expected: expected an owner to match method#delete but none does
           paths: [0]
           rule:
@@ -148,7 +154,8 @@
         rules: 1
         history:
         - standing: false
-          change: missed
+          action: add
+          result: missed
           expected: expected an owner to match type.entity but none does
           paths: [0]
           rule:
@@ -193,7 +200,8 @@
         rules: 1
         history:
         - standing: true
-          change: added
+          action: add
+          result: applied
           value: null
           paths: [0]
           rule:
@@ -208,7 +216,8 @@
         rules: 1
         history:
         - standing: false
-          change: missed
+          action: add
+          result: missed
           expected: expected kind to be parameter but it is method
           paths: [0]
           rule:
@@ -226,7 +235,8 @@
         rules: 1
         history:
         - standing: false
-          change: missed
+          action: add
+          result: missed
           expected: expected an owner to match type.entity but none does
           paths: [0]
           rule:
@@ -241,7 +251,8 @@
         rules: 1
         history:
         - standing: false
-          change: missed
+          action: add
+          result: missed
           expected: expected kind to be parameter but it is method
           paths: [0]
           rule:

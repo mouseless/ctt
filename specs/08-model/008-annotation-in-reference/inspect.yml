@@ -8,4 +8,4 @@
       names:
       - name: order-like
         history:
-        - {change: missed, expected: 'expected [base:annotation(ui-route[path="orders"])] but its base is type Invoice'}
+        - {action: add, result: missed, expected: 'expected [base:annotation(ui-route[path="orders"])] but its base is type Invoice'}

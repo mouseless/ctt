@@ -5,7 +5,8 @@
       names:
       - name: api-action
         history:
-        - change: removed
+        - action: remove
+          result: applied
           rule: {line: 35}
 - command: bake inspect annotations 'method#get::api-action' route
   expected:
@@ -14,7 +15,7 @@
       names:
       - name: api-action[0].route
         history:
-        - {change: set, value: get, rule: {line: 34}}
+        - {action: set, result: applied, value: get, rule: {line: 34}}
 - command: bake inspect annotations 'method#delete::api-action' route
   expected:
   - members:
@@ -22,8 +23,8 @@
       names:
       - name: api-action[0].route
         history:
-        - {standing: true, change: set, value: drop, rule: {line: 45}}
-        - {standing: false, change: set, value: remove, rule: {line: 44}}
+        - {standing: true, action: set, result: applied, value: drop, rule: {line: 45}}
+        - {standing: false, action: set, result: applied, value: remove, rule: {line: 44}}
 - command: bake inspect annotations 'method#delete::api-action' --misses
   expected:
   - members:
@@ -31,7 +32,7 @@
       names:
       - name: api-action
         history:
-        - {change: missed, expected: 'expected name to be #get but it is #delete', rule: {line: 48}}
+        - {action: add, result: missed, expected: 'expected name to be #get but it is #delete', rule: {line: 48}}
 - command: bake inspect annotations 'method#delete::api-action' route --misses
   expected:
   - members:

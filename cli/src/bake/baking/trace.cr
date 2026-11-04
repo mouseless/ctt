@@ -4,9 +4,10 @@ module Bake::Baking
   # `value` is a property's value as JSON, from a sheet or the model;
   # `multiple` says the annotation keeps every add, `instance` which of its
   # instances the change is on; `rank` is the step that made the change, -1
-  # for the model.
+  # for the model. `unchanged` is a hit that changed nothing: a removal with
+  # nothing to remove.
   record TraceEntry, verb : String, subject : String, rule : Syntax::Rule?, order : String?, paths : Array(Int32), value : String?,
-    multiple : Bool = false, rank : Int32 = -1, instance : UInt64? = nil
+    multiple : Bool = false, rank : Int32 = -1, instance : UInt64? = nil, unchanged : Bool = false
   # `order` is the rule's own, by its first declaration; `configure` where
   # its property sets sit. `changing` says whether it matches can change
   # during the run: its selectors read annotations, or it edits one.

@@ -6,5 +6,6 @@
       - name: entity
         history:
         - standing: true
-          change: added
+          action: add
+          result: applied
           rule: {line: 11, reason: customers are entities}

@@ -2,6 +2,7 @@ $ bake inspect annotations 'method#delete::api-action' --misses
 method Order.Delete
 + api-action
     M±B+0000 ... method#get -> expected name to be #get but it is #delete -> main.bake:48:3
+    M±B+0000 --- method::api-action([method="POST"]) -> main.bake:35:3 (nothing changed)
     ##INIT## +++
 + api-action[0].method
     ##INIT## ~~~ "DELETE"

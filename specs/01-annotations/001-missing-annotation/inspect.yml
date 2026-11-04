@@ -8,13 +8,15 @@
       names:
       - name: audited
         history:
-        - change: missed
+        - action: add
+          result: missed
           expected: expected annotations to include .entity but it has none
           rule: {line: 11}
     - member: Product
       names:
       - name: audited
         history:
-        - change: missed
+        - action: add
+          result: missed
           expected: expected annotations to include .entity but it has .aggregate-root, .cached
           rule: {line: 11}

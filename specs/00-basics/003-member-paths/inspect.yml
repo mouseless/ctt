@@ -6,7 +6,8 @@
       - name: dangerous
         history:
         - standing: true
-          change: added
+          action: add
+          result: applied
           rule: {line: 11}
     - member: Order.Delete
       names: []
@@ -17,7 +18,7 @@
       names:
       - name: entity
         history:
-        - {standing: true, change: from-model}
+        - {standing: true, action: init, result: applied}
 - command: bake inspect annotations 'method#delete::dangerous' --misses
   expected:
   - members:
@@ -28,7 +29,8 @@
       names:
       - name: dangerous
         history:
-        - change: missed
+        - action: add
+          result: missed
           expected: expected an owner to match type.entity but none does
           rule: {line: 11}
 - command: bake inspect annotations 'parameter#id::key' --misses
@@ -41,14 +43,16 @@
       names:
       - name: key
         history:
-        - change: missed
+        - action: add
+          result: missed
           expected: expected an owner to match method#delete but none does
           rule: {line: 20}
     - member: Order.Delete.id
       names:
       - name: key
         history:
-        - change: missed
+        - action: add
+          result: missed
           expected: expected an owner to match type.entity but none does
           rule: {line: 20}
 - command: bake inspect annotations 'type#customer::secret' --misses
@@ -64,19 +68,22 @@
       names:
       - name: key
         history:
-        - change: missed
+        - action: add
+          result: missed
           expected: expected kind to be parameter but it is method
           rule: {line: 20}
     - member: Order.Delete
       names:
       - name: dangerous
         history:
-        - change: missed
+        - action: add
+          result: missed
           expected: expected an owner to match type.entity but none does
           rule: {line: 11}
       - name: key
         history:
-        - change: missed
+        - action: add
+          result: missed
           expected: expected kind to be parameter but it is method
           rule: {line: 20}
 - command: bake inspect annotations 'method#delete::dangerous'
@@ -87,7 +94,8 @@
       - name: dangerous
         history:
         - standing: true
-          change: added
+          action: add
+          result: applied
           rule: {line: 11}
     - member: Order.Delete
       names:
@@ -101,7 +109,8 @@
       - name: key
         history:
         - standing: true
-          change: added
+          action: add
+          result: applied
           rule: {line: 20}
 - command: bake inspect annotations 'Customer.Nope' --id
   expected:

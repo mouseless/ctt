@@ -6,34 +6,41 @@
       - name: tag
         history:
         - standing: true
-          change: added
+          action: add
+          result: applied
           rule: {line: 19}
         - standing: true
-          change: added
+          action: add
+          result: applied
           rule: {line: 18}
       - name: owner
         history:
         - standing: true
-          change: added
+          action: add
+          result: applied
           rule: {line: 23}
         - standing: false
-          change: added
+          action: add
+          result: applied
           rule: {line: 22}
       - name: tag[0].label
         history:
         - standing: true
-          change: set
+          action: set
+          result: applied
           value: sales
           rule: {line: 18}
       - name: tag[1].label
         history:
         - standing: true
-          change: set
+          action: set
+          result: applied
           value: billing
           rule: {line: 19}
       - name: owner.team
         history:
         - standing: true
-          change: set
+          action: set
+          result: applied
           value: finance
           rule: {line: 23}

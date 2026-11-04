@@ -95,10 +95,10 @@ specs/00-basics/901-unclosed-rule/
 - `expected` is a subset, unless the file or entry says `match: exact`,
   recursively: a key left out isn't checked, and an array's expected items each
   match an actual one, in order, each used once; `[]` means empty. A case keeps
-  what it's about: every answer its `member`s, names, `standing`, `change`, a
-  non-null `value`, `rule.line` and a miss's `expected`, plus `rules` where
-  there are no misses. Orders only in `07-orders`, `rule.file` in `06-import`,
-  `paths` and `selectors` in `004-selector-list`, `reason` in
+  what it's about: every answer its `member`s, names, `standing`, `action`,
+  `result`, a non-null `value`, `rule.line` and a miss's `expected`, plus
+  `rules` where there are no misses. Orders only in `07-orders`, `rule.file` in
+  `06-import`, `paths` and `selectors` in `004-selector-list`, `reason` in
   `001-add-annotation`, `kind` in `08-model`. A diagnostic leaves out `hint`:
   next steps are the command line's wording, covered by `10-output` and the CLI
   specs.

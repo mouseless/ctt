@@ -6,7 +6,8 @@
       - name: entity
         history:
         - standing: true
-          change: added
+          action: add
+          result: applied
           rule: {line: 10, reason: customers are entities}
     - member: Order
       names: []
@@ -17,7 +18,8 @@
       names:
       - name: entity
         history:
-        - change: missed
+        - action: add
+          result: missed
           expected: 'expected name to be #customer but it is #order'
           rule: {line: 10, reason: customers are entities}
 - command: bake inspect annotations '*'
@@ -28,7 +30,8 @@
       - name: entity
         history:
         - standing: true
-          change: added
+          action: add
+          result: applied
           rule: {line: 10, reason: customers are entities}
     - member: Customer.Name
       names: []

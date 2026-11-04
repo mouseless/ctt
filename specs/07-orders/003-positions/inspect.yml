@@ -6,24 +6,30 @@
       - name: entity
         history:
         - standing: true
-          change: added
+          action: add
+          result: applied
           rule: {line: 12, order: M±B+4999}
         - standing: false
-          change: removed
+          action: remove
+          result: applied
           rule: {line: 11, order: M±B+4984}
         - standing: false
-          change: added
+          action: add
+          result: applied
           rule: {line: 14, order: M±B-4985}
     - member: Order
       names:
       - name: entity
         history:
         - standing: true
-          change: removed
+          action: remove
+          result: applied
           rule: {line: 11, order: M±B+4984}
         - standing: false
-          change: added
+          action: add
+          result: applied
           rule: {line: 13, order: M±B+0010}
         - standing: false
-          change: added
+          action: add
+          result: applied
           rule: {line: 14, order: M±B-4985}

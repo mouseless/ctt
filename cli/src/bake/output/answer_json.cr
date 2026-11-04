@@ -1,8 +1,15 @@
 module Bake::Output
   # Writes an answer as JSON: the data `AnswerText` lays out as text.
   class AnswerJson
-    CHANGES = {Baking::Trace::FROM_MODEL => "from-model"}
-    MISSED  = "missed"
+    # What a line meant to do, by the trace's verb; `init` is what the model
+    # already had.
+    ACTIONS = {Explainer::ADDED => "add", Explainer::REMOVED => "remove", Baking::Trace::SET => "set", Baking::Trace::FROM_MODEL => "init"}
+    # What came of it.
+    APPLIED   = "applied"
+    UNCHANGED = "unchanged"
+    MISSED    = "missed"
+    ADD       = "add"
+    SET       = "set"
 
     def initialize(@json : JSON::Builder)
     end
@@ -34,15 +41,16 @@ module Bake::Output
         @json.field "name", name.name
         @json.field "has", name.has
         name.rules.try { |rules| @json.field "rules", rules }
-        @json.field("history") { @json.array { name.lines.each { |line| line_json(line) } } }
+        @json.field("history") { @json.array { name.lines.each { |line| line_json(line, name) } } }
       end
     end
 
-    private def line_json(line : HistoryLine) : Nil
+    private def line_json(line : HistoryLine, name : NameAnswer) : Nil
       entry = line.entry
       @json.object do
         @json.field "standing", line.standing
-        @json.field "change", CHANGES[entry.verb]? || entry.verb
+        @json.field "action", ACTIONS[entry.verb]
+        @json.field "result", entry.unchanged ? UNCHANGED : APPLIED
         @json.field("value") { json_value(entry.value) }
         @json.field "paths", entry.paths
         @json.field("rule") do
@@ -55,10 +63,13 @@ module Bake::Output
       end
     end
 
-    private def line_json(line : MissLine) : Nil
+    # A miss would have added the name, or set it when it's a property or a
+    # field.
+    private def line_json(line : MissLine, name : NameAnswer) : Nil
       @json.object do
         @json.field "standing", false
-        @json.field "change", MISSED
+        @json.field "action", name.valued ? SET : ADD
+        @json.field "result", MISSED
         @json.field "expected", line.miss.segments.join(&.[0])
         @json.field "paths", line.paths
         @json.field("rule") { rule_json(line.rule, line.order) }

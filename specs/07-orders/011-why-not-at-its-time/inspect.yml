@@ -6,7 +6,8 @@
       - name: dangerous
         rules: 1
         history:
-        - change: missed
+        - action: add
+          result: missed
           expected: expected an owner to match type:annotation(entity[rank]) but none does
           rule: {line: 25}
 - command: bake inspect annotations 'type::tag' label --misses
@@ -17,6 +18,7 @@
       - name: tag.label
         rules: 1
         history:
-        - change: missed
+        - action: set
+          result: missed
           expected: expected annotations to include .tag but it has .entity
           rule: {line: 27}

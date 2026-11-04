@@ -10,7 +10,8 @@
       names:
       - name: edited
         history:
-        - change: missed
+        - action: add
+          result: missed
           expected: expected [method#update] but its method is method Order.Cancel
           rule: {line: 27}
 - command: bake inspect annotations 'type#draft::derived-entity' --misses
@@ -21,6 +22,7 @@
       names:
       - name: derived-entity
         history:
-        - change: missed
+        - action: add
+          result: missed
           expected: expected [base.entity] but it has no base
           rule: {line: 26}

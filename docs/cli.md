@@ -270,6 +270,10 @@ order wins, then the later line.
   line, with `##INIT##`, the initial value, in the order's place:
   `##INIT## +++` for an annotation, `##INIT## ~~~ "order"` for a property's or
   a field's value. Nothing follows the value: no selector, reason or location.
+- **Hits that change nothing.** A removal that finds nothing to remove still
+  shows, ending with `(nothing changed)`: it ran before what it meant to remove
+  was added, or its parentheses picked no instance. Often that's the bug: a
+  removal ordered too early.
 - **Order of names.** Names come in the order they first changed. With
   `--misses`, names that only missed follow, in the order rules place them.
 - **Multiple annotations.** A multiple annotation's own line keeps every add
@@ -364,7 +368,8 @@ errors.
           "history": [
             {
               "standing": true,
-              "change": "added",
+              "action": "add",
+              "result": "applied",
               "value": null,
               "paths": [0],
               "rule": {
@@ -378,7 +383,8 @@ errors.
             },
             {
               "standing": false,
-              "change": "missed",
+              "action": "add",
+              "result": "missed",
               "expected": "expected name to be #delete but it is #remove",
               "paths": [0],
               "rule": {
@@ -408,8 +414,11 @@ errors.
   line, and on every miss.
 - With `misses`, each name also counts its `rules`: how many add or set it, what
   the notes say.
-- `change` is `added`, `removed`, `set` (a property, with its `value`),
-  `from-model` (no `rule`) or `missed` (with its `expected`).
+- `action` is what the line meant to do: `add` or `remove` an annotation, `set`
+  a property or a field (with its `value`), or `init` for what the model already
+  had (no `rule`).
+- `result` is what came of it: `applied`, `unchanged` (it hit, but changed
+  nothing: a removal with nothing to remove) or `missed` (with its `expected`).
 - `paths` point into the rule's `selectors`: the ones that matched, or the ones
   a miss is about.
 - A member with no history has empty `names`; asked about a pseudo-element, it

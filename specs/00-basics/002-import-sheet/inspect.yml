@@ -6,10 +6,12 @@
       - name: entity
         history:
         - standing: true
-          change: added
+          action: add
+          result: applied
           rule: {line: 8}
       - name: audited
         history:
         - standing: true
-          change: added
+          action: add
+          result: applied
           rule: {line: 8}

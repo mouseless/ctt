@@ -5,7 +5,8 @@
       names:
       - name: main-route
         history:
-        - change: missed
+        - action: add
+          result: missed
           expected: expected [path="orders"] on .ui-route but path is "customers"
           rule: {line: 16}
     - member: Order
@@ -15,6 +16,7 @@
       names:
       - name: main-route
         history:
-        - change: missed
+        - action: add
+          result: missed
           expected: expected annotations to include .ui-route but it has none
           rule: {line: 16}

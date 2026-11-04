@@ -1,0 +1,5 @@
+$ bake inspect annotations 'method#cancel::dangerous'
+[light-blue]method Order.Cancel[/]
+[green]+[/] [magenta]dangerous[/]
+    [gray bold]M±O+0000[/] [green]+++[/] method#cancel → [cyan italic]the add is an override, so it runs after the removal[/] → [gray link]main.bake:20:3[/]
+    [gray strike]M±B+0000 --- method#cancel → a cancelled order can be reopened → [/][gray strike link]main.bake:23:3[/] [gray](nothing changed)[/]

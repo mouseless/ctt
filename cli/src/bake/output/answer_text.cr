@@ -8,6 +8,8 @@ module Bake::Output
     # initial value, as wide as an order.
     INIT    = "##INIT##"
     NO_HITS = "(no rules hit; --misses shows why)"
+    # After a hit that changed nothing: a removal with nothing to remove.
+    UNCHANGED = "(nothing changed)"
     # With misses: a member no rule tries.
     UNTRIED = "(no rules hit or missed)"
     NOTHING = "(nothing matches)"
@@ -126,6 +128,7 @@ module Bake::Output
       parts << paths(rule, entry.paths)
       rule.reason.try { |reason| parts << @paint.arrow << @paint.aside(reason) }
       parts << @paint.arrow << @paint.link(@paint.gray(rule.position.to_s), rule.position)
+      parts << @paint.gray(UNCHANGED) if entry.unchanged
 
       parts.join(GAP)
     end
@@ -140,10 +143,16 @@ module Bake::Output
 
       selectors = @paint.enabled? || entry.paths.empty? ? rule.text : entry.paths.map { |index| rule.selectors[index].text }.join(LIST)
 
-      @paint.struck(INDENT * 2, [
+      segments = [
         {"#{entry.order}#{GAP}#{symbol}#{GAP}#{selectors}#{reason}#{arrow}", nil},
         {rule.position.to_s, rule.position},
-      ] of {String, Position?})
+      ] of {String, Position?}
+      # Plain text keeps the note inside the strike's marks; styled, it
+      # stays readable after the struck line.
+      return @paint.struck(INDENT * 2, segments) unless entry.unchanged
+      return @paint.struck(INDENT * 2, segments << {GAP + UNCHANGED, nil}) unless @paint.enabled?
+
+      @paint.struck(INDENT * 2, segments) + GAP + @paint.gray(UNCHANGED)
     end
   end
 end

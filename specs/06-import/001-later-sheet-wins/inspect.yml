@@ -6,8 +6,10 @@
       - name: entity
         history:
         - standing: true
-          change: removed
+          action: remove
+          result: applied
           rule: {line: 2, file: rules/b-cleanup.bake}
         - standing: false
-          change: added
+          action: add
+          result: applied
           rule: {line: 6, file: rules/a-base.bake}

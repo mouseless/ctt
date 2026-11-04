@@ -6,24 +6,28 @@
       - name: ui-route
         history:
         - standing: true
-          change: added
+          action: add
+          result: applied
           rule: {line: 16}
       - name: ui-route.path
         history:
         - standing: true
-          change: set
+          action: set
+          result: applied
           value: orders
           rule: {line: 16}
       - name: ui-route.rank
         history:
         - standing: true
-          change: set
+          action: set
+          result: applied
           value: 2
           rule: {line: 16}
       - name: ui-route.hidden
         history:
         - standing: true
-          change: set
+          action: set
+          result: applied
           value: false
           rule: {line: 16}
 - command: bake inspect annotations 'type#order::ui-route' path --misses
@@ -46,7 +50,8 @@
       - name: ui-route
         history:
         - standing: true
-          change: added
+          action: add
+          result: applied
           rule: {line: 16}
 - command: bake inspect annotations 'type#order::ui-route' path
   expected:
@@ -56,6 +61,7 @@
       - name: ui-route.path
         history:
         - standing: true
-          change: set
+          action: set
+          result: applied
           value: orders
           rule: {line: 16}

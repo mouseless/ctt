@@ -51,10 +51,11 @@ rule            ::= selector-list order? "{" body "}"
    names are defined in sheets. `!default` is DEFAULT, never an order. */
 order           ::= "!" ( NAME+ POSITION? | POSITION )
 
-/* A declaration ends with ';', the last one too, unless it ends with '}':
-   `{ add: updater; }`, `add: button { ... }`, `options: { "a": 1 }`. A ';'
-   after a '}' is an empty declaration, skipped. */
-body            ::= ( rule | block-decl | declaration ";"? | ";" )*
+/* A declaration ends with ';', the last one in a block too: `{ add: updater; }`.
+   Only what ends with '}' needs none: a block, `add: button { ... }`, or a
+   JSON object, `options: { "a": 1 }`. A ';' after a '}' is an empty
+   declaration, skipped. */
+body            ::= ( rule | block-decl | declaration ";" | json-declaration | ";" )*
 
 /* Selectors */
 
@@ -106,12 +107,14 @@ pseudo-element  ::= "::" NAME ( "(" filter+ ")" )?
 
 /* Only `add` and `remove` may go without a value. */
 /* `!default` and an order combine in either order. */
-declaration     ::= NAME ( "." NAME )* ( ":" WS value )?
-                    ( DEFAULT order? | order DEFAULT? )?
+declaration     ::= NAME ( "." NAME )* ( ":" WS expr ( "," expr )* )? suffix?
 
-/* A '{' right after the ':' is JSON; elsewhere '{' opens a block. Commas make
-   a list, as CSS writes one; it takes no brackets. */
-value           ::= JSON-OBJECT | expr ( "," expr )*
+/* A '{' right after the ':' is JSON; elsewhere '{' opens a block. It ends the
+   declaration at its '}', unless an order or `!default` follows, which then
+   takes the ';'. Commas make a list, as CSS writes one; it takes no
+   brackets. */
+json-declaration ::= NAME ( "." NAME )* ":" WS JSON-OBJECT ( suffix ";" )?
+suffix          ::= DEFAULT order? | order DEFAULT?
 
 /* `add` is reserved: it never names a node, so `add { ... }` and `add;` are
    always declarations. The order goes before '{', as on rules. A slot given a

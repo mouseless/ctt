@@ -14,7 +14,8 @@
         has: true
         history:
         - standing: true
-          change: added
+          action: add
+          result: applied
           value: null
           paths: [0]
           rule:
@@ -25,7 +26,8 @@
             selectors: [type#order]
             reason: null
         - standing: true
-          change: added
+          action: add
+          result: applied
           value: null
           paths: [0]
           rule:
@@ -39,7 +41,8 @@
         has: true
         history:
         - standing: true
-          change: added
+          action: add
+          result: applied
           value: null
           paths: [0]
           rule:
@@ -50,7 +53,8 @@
             selectors: [type#order]
             reason: null
         - standing: false
-          change: added
+          action: add
+          result: applied
           value: null
           paths: [0]
           rule:
@@ -64,7 +68,8 @@
         has: true
         history:
         - standing: true
-          change: set
+          action: set
+          result: applied
           value: sales
           paths: [0]
           rule:
@@ -78,7 +83,8 @@
         has: true
         history:
         - standing: true
-          change: set
+          action: set
+          result: applied
           value: billing
           paths: [0]
           rule:
@@ -92,7 +98,8 @@
         has: true
         history:
         - standing: true
-          change: set
+          action: set
+          result: applied
           value: finance
           paths: [0]
           rule:
