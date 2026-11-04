@@ -9,4 +9,5 @@ annotations {
   /* customers and cancels are marked */
   type#customer, method#cancel { add: marked; }
   method#cancel !+10 { remove: marked; }
+  method#reject { add: marked; }
 }

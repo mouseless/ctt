@@ -14,6 +14,8 @@ $ bake inspect annotations 'method#cancel'
 $ bake inspect annotations 'method#approve::marked' --misses
 [light-blue]method Order.Approve[/]
 [red]-[/] [magenta]marked[/]
+    [gray bold]M±B+0000[/] [gray]...[/] method#reject → [gray link]main.bake:12:3[/]
+                 [yellow bold]![/] [gray italic]expected name to be [/][gray italic bold]#reject[/][gray italic] but it is [/][gray italic bold]#approve[/]
     [gray bold]M±B+0000[/] [gray]...[/] type#customer[gray], method#cancel[/] → [gray link]main.bake:10:3[/]
                  [cyan bold]i[/] [gray italic]customers and cancels are marked[/]
                  [yellow bold]![/] [gray italic]expected kind to be [/][gray italic bold]type[/][gray italic] but it is [/][gray italic bold]method[/]

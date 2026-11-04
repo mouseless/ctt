@@ -14,6 +14,8 @@ method Order.Cancel
 $ bake inspect annotations 'method#approve::marked' --misses
 method Order.Approve
 - marked
+    M±B+0000 ... method#reject -> main.bake:12:3
+                 ! expected name to be #reject but it is #approve
     M±B+0000 ... type#customer -> main.bake:10:3
                  i customers and cancels are marked
                  ! expected kind to be type but it is method

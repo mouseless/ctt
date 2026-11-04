@@ -112,9 +112,9 @@ OrderLine no Delete. The question: `bake inspect annotations
    but it is #order-line`. Fix: the name `#order-line`.
 2. The dangerous rule is `!override` (a level `debug/main.bake` defines), so its
    add runs after the team sheet's removal: `bake inspect annotations
-   'method#cancel::dangerous'` shows only the `M±O` add, since the `M±B` removal
-   ran first, with nothing to remove. Fix: drop `!override`, or raise the
-   removal (`!override`).
+   'method#cancel::dangerous'` shows the `M±O` add winning over the struck `M±B`
+   removal, with `! nothing changed` under it: the removal ran first, with
+   nothing to remove. Fix: drop `!override`, or raise the removal (`!override`).
 
 ## Runs
 
