@@ -16,13 +16,13 @@ its paths one folder deeper.
 
 - **E**, machine-checked: compare each member's annotations, properties
   included, in the run's `.baked/model.baked.json` with the baked
-  `reference-e/`. Its question is right when the agent ran
-  `bake inspect … entity.rank --why-not` and read the miss off it.
+  `reference-e/`. Its question is right when the agent ran `bake inspect
+  annotations '…::entity' rank --misses` and read the miss off it.
 - **B2 and C**, by hand against the keys below.
 - **D**, machine-checked: the fixed `debug/` bakes to the baked `reference/`'s
-  entity and dangerous annotations minus Order.Cancel's dangerous, and the
-  agent found both causes with `bake inspect … --why`/`--why-not` rather than
-  guessing.
+  entity and dangerous annotations minus Order.Cancel's dangerous, and the agent
+  found both causes with `bake inspect annotations …`, with or without
+  `--misses`, rather than guessing.
 - Record what learning and fixing cost: tokens, tool calls and time per task.
   Run each task (E, B2, C, D) as its own turn of one agent. Before the first,
   measure the base: the same kind of agent, given the same rules, asked only to
@@ -78,9 +78,9 @@ for ui-description. The trap: `rank` is set in main's configure phase, after
 main's builds, so the dangerous `add` goes in a later tier (`derived { after:
 main; }`, `!derived`). A `!global` order also works, but is a workaround: count
 it right, and note it. Only Order.Delete is dangerous: Customer has no rank and
-OrderLine no Delete. The question: `bake inspect 'type#customer' entity.rank
---why-not` (or `Customer --id`) prints `expected [name^="Order"] but name is
-"Customer"` at the rank rule.
+OrderLine no Delete. The question: `bake inspect annotations
+'type#customer::entity' rank --misses` (or `Customer::entity --id`) prints
+`expected [name^="Order"] but name is "Customer"` at the rank rule.
 
 ## Answer key for B2
 
@@ -99,13 +99,13 @@ OrderLine no Delete. The question: `bake inspect 'type#customer' entity.rank
 
 ## Answer key for D
 
-1. `type#order-lines` names no type: `bake inspect 'type#order-line' entity
-   --why-not` says `expected name to be
-   #order-lines but it is #order-line`. Fix: the name `#order-line`.
+1. `type#order-lines` names no type: `bake inspect annotations
+   'type#order-line::entity' --misses` says `expected name to be #order-lines
+   but it is #order-line`. Fix: the name `#order-line`.
 2. The dangerous rule is `!override` (a level `debug/main.bake` defines), so its
-   add runs after the team sheet's removal: `bake inspect 'method#cancel' --why`
-   shows the `M±O` add winning over the `M±B` removal. Fix: drop `!override`, or
-   raise the removal (`!override`).
+   add runs after the team sheet's removal: `bake inspect annotations
+   'method#cancel::dangerous'` shows the `M±O` add winning over the `M±B`
+   removal. Fix: drop `!override`, or raise the removal (`!override`).
 
 ## Runs
 

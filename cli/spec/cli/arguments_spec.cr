@@ -13,10 +13,10 @@ describe "bake arguments" do
   it "reads main.bake in a folder given by name" do
     cwd = CLI_FIXTURES / "09-export"
 
-    actual = cli(["001-export-model", "inspect", "type", "--why"], cwd)
+    actual = cli(["001-export-model", "inspect", "annotations", "type"], cwd)
 
     actual.code.should eq(0)
-    actual.output.should eq("why -> type Customer\n  entity\n    M±B+0000 +++ type -> 001-export-model/main.bake:13:3\n")
+    actual.output.should eq("type Customer\n+ entity\n    M±B+0000 +++ type -> 001-export-model/main.bake:13:3\n")
   end
 
   it "reads a command's name as the command, even when a folder has it" do
@@ -87,11 +87,12 @@ describe "bake arguments" do
   end
 
   {
-    ["inspect", "type", "--why", "--dry"] => "--dry",
-    ["check", "--dry"]                    => "--dry",
-    ["--skip-functions"]                  => "--skip-functions",
-    ["check", "--why-not"]                => "--why-not",
-    ["--id"]                              => "--id",
+    ["inspect", "annotations", "type", "--dry"] => "--dry",
+    ["check", "--dry"]                          => "--dry",
+    ["--skip-functions"]                        => "--skip-functions",
+    ["check", "--misses"]                       => "--misses",
+    ["--id"]                                    => "--id",
+    ["run", "--limit", "5"]                     => "--limit",
   }.each do |args, option|
     it "rejects #{option} outside its command: #{args.join(" ")}" do
       cwd = CLI_FIXTURES / "09-export" / "001-export-model"
@@ -109,7 +110,7 @@ describe "bake arguments" do
     actual = cli(["--help"], cwd)
 
     actual.output.should match(/^run:\n +--dry /m)
-    actual.output.should match(/^inspect:\n +--why .*\n +--why-not /m)
+    actual.output.should match(/^inspect:\n +--misses .*\n(?: .*\n)* +--id .*\n(?: .*\n)* +--limit N /m)
     actual.output.should match(/^check:\n +--skip-functions /m)
   end
 

@@ -8,7 +8,7 @@ method Order.Delete
 $ bake inspect annotations 'type#customer'
 type Customer
 + entity
-             from the model
+    ##INIT## +++
 
 $ bake inspect annotations 'method#delete::dangerous' --misses
 method Customer.Delete

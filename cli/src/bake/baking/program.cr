@@ -39,19 +39,37 @@ module Bake::Baking
     end
 
     # Each step sees what earlier ones did. The trace is recorded only when
-    # asked, for --why and --why-not.
+    # asked, for inspect, which then keeps a copy of the model as it was, to
+    # replay for misses.
     def run(model : Domain::Model, traced : Bool = false) : Result
+      before = model.copy if traced
       trace = Trace.new(rules, traced)
+      execute(model, trace)
+
+      Result.new(model, trace, before.try { |copy| Replay.new(self, copy) })
+    end
+
+    # The run again on `model`, recording how changing rules found the
+    # members at `indexes` when each ran.
+    def replay(model : Domain::Model, indexes : Array(Int32)) : Trace
+      trace = Trace.new(rules, false, indexes.map { |index| model.members[index] })
+      execute(model, trace)
+
+      trace
+    end
+
+    private def execute(model : Domain::Model, trace : Trace) : Nil
       model.members.each { |member| trace.start(member) }
       index = MemberIndex.new(model.members)
       placed = {} of Int32 => Array({Domain::Member, Domain::Annotation})
       origins = {} of UInt64 => Position
-      steps.each do |step|
-        trace.snapshot(step, model.members)
+      steps.each_with_index do |step, rank|
+        trace.reach(step, rank)
+        trace.snapshot(step)
         if parent = step.parent
           placed[parent]?.try(&.each { |member, entry| set(step, member, entry, trace) })
         elsif step.action.field?
-          index.candidates(step.rule).each { |member| member.set_field(step.name, step.value.not_nil!) if step.rule.matches?(member) }
+          index.candidates(step.rule).each { |member| set_field(step, member, trace) if step.rule.matches?(member) }
         elsif step.action.set?
           index.annotated_with(step.name_id).each { |member| set(step, member, nil, trace) if step.rule.matches?(member) }
         else
@@ -60,8 +78,6 @@ module Bake::Baking
       end
 
       check_required(model, origins)
-
-      Result.new(model, trace)
     end
 
     # Every annotation has its non-nullable properties by the end; a missing
@@ -101,11 +117,33 @@ module Bake::Baking
     private def set(step : Step, member : Domain::Member, entry : Domain::Annotation?, trace : Trace) : Nil
       property = step.property.not_nil!
       value = step.value.not_nil!
-      return unless entry ? member.set(entry, property, value) : member.set(step.name, property, value) { |found| step.picks?(found) }
+      instances = if entry
+                    member.set(entry, property, value) ? [entry] : [] of Domain::Annotation
+                  else
+                    member.set(step.name, property, value) { |found| step.picks?(found) }
+                  end
       return unless trace.recording?
 
       subject = "#{step.subject}.#{property}"
-      trace.log(member, TraceEntry.new(Trace::SET, subject, step.rule, step.order, paths(step, member), step.declaration.value.to_json_any.to_json, step.multiple))
+      text = step.declaration.value.to_json_any.to_json
+      instances.each do |instance|
+        trace.log(member, TraceEntry.new(Trace::SET, subject, step.rule, step.order, paths(step, member), text, step.multiple, instance: instance.properties.object_id))
+      end
+    end
+
+    # A member's own field; `none` removes it. The first change to a field
+    # the model gave logs the model's value under it.
+    private def set_field(step : Step, member : Domain::Member, trace : Trace) : Nil
+      value = step.value.not_nil!
+      if trace.recording?
+        before = member.field(step.name)
+        trace.start_field(member, step.name, before) if before
+      end
+      member.set_field(step.name, value)
+      return unless trace.recording?
+
+      verb = value.raw.nil? ? Compiler::VERBS[Compiler::REMOVE] : Trace::SET
+      trace.log(member, TraceEntry.new(verb, step.name, step.rule, step.order, paths(step, member), (value.to_json unless value.raw.nil?)))
     end
 
     private def paths(step : Step, member : Domain::Member) : Array(Int32)

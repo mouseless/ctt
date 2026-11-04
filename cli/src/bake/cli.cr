@@ -25,15 +25,15 @@ module Bake
     COLOR_NEVER  = "never"
 
     OPTION_DRY            = "--dry"
-    OPTION_WHY            = "--why"
-    OPTION_WHY_NOT        = "--why-not"
+    OPTION_MISSES         = "--misses"
     OPTION_ID             = "--id"
+    OPTION_LIMIT          = "--limit"
     OPTION_SKIP_FUNCTIONS = "--skip-functions"
     SCOPED_OPTIONS        = {
       OPTION_DRY            => COMMAND_RUN,
-      OPTION_WHY            => COMMAND_INSPECT,
-      OPTION_WHY_NOT        => COMMAND_INSPECT,
+      OPTION_MISSES         => COMMAND_INSPECT,
       OPTION_ID             => COMMAND_INSPECT,
+      OPTION_LIMIT          => COMMAND_INSPECT,
       OPTION_SKIP_FUNCTIONS => COMMAND_CHECK,
     }
 
@@ -61,11 +61,10 @@ module Bake
       @positionals = [] of String
       @entry = nil.as(String?)
       @command = COMMAND_RUN
-      @target = nil.as(String?)
-      @subject = nil.as(String?)
-      @why = false
-      @why_not = false
+      @question = nil.as(Output::Question?)
+      @misses = false
       @id = false
+      @limit = Output::Explainer::LIMIT
       @scoped = [] of String
       @mode = MODE_DEV
       @color = nil.as(String?)
@@ -123,7 +122,7 @@ module Bake
     private def build_parser : OptionParser
       OptionParser.new do |options|
         options.banner = "Usage: bake [<entry>] [run] [options]\n" +
-                         "       bake [<entry>] inspect <target> [<name>] [options]\n" +
+                         "       bake [<entry>] inspect <target> <selector> [<property>] [options]\n" +
                          "       bake [<entry>] check [options]\n" +
                          "The entry is a sheet, or a folder with #{Project::ENTRY}; the current folder\n" +
                          "by default.\n\n" +
@@ -141,9 +140,9 @@ module Bake
         options.separator("\n#{COMMAND_RUN}:")
         options.on(OPTION_DRY, described("Run in full but write nothing; say what would be written")) { scoped(OPTION_DRY) { @dry = true } }
         options.separator("\n#{COMMAND_INSPECT}:")
-        options.on(OPTION_WHY, described("Each value's history on the members <target> names, or only <name>'s")) { scoped(OPTION_WHY) { @why = true } }
-        options.on(OPTION_WHY_NOT, described("Why those members didn't get <name>, or every rule that misses them")) { scoped(OPTION_WHY_NOT) { @why_not = true } }
-        options.on(OPTION_ID, described("Read <target> as a full id, as headings print it, not a selector")) { scoped(OPTION_ID) { @id = true } }
+        options.on(OPTION_MISSES, described("Add the rules that missed, and what each expected, to what hit")) { scoped(OPTION_MISSES) { @misses = true } }
+        options.on(OPTION_ID, described("Read <selector> as a full id, as headings print it")) { scoped(OPTION_ID) { @id = true } }
+        options.on("#{OPTION_LIMIT} N", described("Stop the answer at N lines (default: #{Output::Explainer::LIMIT})")) { |count| scoped(OPTION_LIMIT) { @limit = limit(count) } }
         options.separator("\n#{COMMAND_CHECK}:")
         options.on(OPTION_SKIP_FUNCTIONS, described("Leave function names unchecked (not supported yet)")) { scoped(OPTION_SKIP_FUNCTIONS) { @unsupported << OPTION_SKIP_FUNCTIONS } }
         options.separator(environment)
@@ -192,12 +191,18 @@ module Bake
 
     # An option only one command takes, recorded so another command can
     # refuse it.
+    private def limit(count : String) : Int32
+      count.to_i?.try { |lines| return lines if lines > 0 }
+
+      raise LimitError.new(count)
+    end
+
     private def scoped(option : String, &) : Nil
       @scoped << option
       yield
     end
 
-    # `[<entry>] [<command>] [<target> [<name>]]`: a command's name always
+    # `[<entry>] [<command>] [<arguments>]`: a command's name always
     # reads as the command; anything else before it is the entry.
     private def arrange : Nil
       rest = @positionals.dup
@@ -213,12 +218,17 @@ module Bake
       raise UnknownOptionError.new(foreign) if foreign
     end
 
+    # `<target> <selector> [<property>]`, or a rule's location alone, which
+    # needs no target.
     private def inspect_arguments(rest : Array(String)) : Nil
       raise InspectTargetError.new if rest.empty?
-      raise InspectArgumentsError.new(rest.size) if rest.size > 2
-      raise InspectQuestionError.new unless @why || @why_not
 
-      @target, @subject = rest[0], rest[1]?
+      target = rest.shift unless rest.first.matches?(Baking::Result::LOCATION)
+      raise InspectTargetFirstError.new if target && !Baking::Result::TARGETS.includes?(target)
+      raise InspectSelectorError.new(target.to_s) if rest.empty?
+      raise InspectArgumentsError.new(rest.size + (target ? 1 : 0)) if rest.size > 2
+
+      @question = Output::Question.new(target, rest[0], rest[1]?, @id, @misses)
     end
 
     private def reject_extra(rest : Array(String)) : Nil
@@ -330,24 +340,19 @@ module Bake
       EXIT_SUCCESS
     end
 
-    # Parse, prepare, and run with the trace; nothing is written. `--why`'s
-    # answer comes first, then `--why-not`'s.
+    # Parse, prepare, and run with the trace; nothing is written.
     private def inspect_command(project : Project) : Int32
       prepared = prepare(project) || return failure
       result = project.run(prepared, traced: true)
       @errors.puts timings(project.timings) if @timings
-      target = @target.not_nil!
-      answers = [] of Output::Answer
-      answers << result.ask_why(target, @subject, id: @id) if @why
-      answers << result.ask_why_not(target, @subject, id: @id) if @why_not
+      answer = result.inspect(@question.not_nil!, @limit)
       @document.try do |document|
-        answers.each { |answer| document.answer(answer) }
+        document.answer(answer)
 
         return finish(document, EXIT_SUCCESS)
       end
 
-      text = Output::AnswerText.new(paint(@output))
-      @output.puts answers.join("\n\n") { |answer| text.render(answer) }
+      @output.puts Output::AnswerText.new(paint(@output)).render(answer)
 
       EXIT_SUCCESS
     end

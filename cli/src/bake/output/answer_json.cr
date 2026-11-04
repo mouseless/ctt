@@ -2,37 +2,39 @@ module Bake::Output
   # Writes an answer as JSON: the data `AnswerText` lays out as text.
   class AnswerJson
     CHANGES = {Baking::Trace::FROM_MODEL => "from-model"}
+    MISSED  = "missed"
 
     def initialize(@json : JSON::Builder)
     end
 
     def write(answer : Answer) : Nil
+      question = answer.question
       @json.object do
-        @json.field "question", answer.question
-        @json.field "target", answer.target
-        @json.field "id", answer.id
-        @json.field "name", answer.name
-        @json.field("members") { @json.array { answer.members.each { |member| member_json(member, answer.question) } } }
+        @json.field "target", question.target
+        @json.field "selector", question.selector
+        @json.field "id", question.id
+        @json.field "property", question.property
+        @json.field "misses", question.misses
+        @json.field("members") { @json.array { answer.members.each { |member| member_json(member) } } }
+        @json.field "truncated", true if answer.stopped
         @json.field "hint", answer.hint.try { |step| NextStepText.render(step) }
       end
     end
 
-    private def member_json(member : MemberAnswer, question : String) : Nil
+    private def member_json(member : MemberAnswer) : Nil
       @json.object do
         @json.field "member", member.member.full_id
         @json.field "kind", member.member.kind.keyword
-        if question == Explainer::WHY
-          @json.field("values") { @json.array { member.values.each { |value| value_json(value) } } }
-        else
-          @json.field("names") { @json.array { member.names.each { |name| name_json(name) } } }
-        end
+        @json.field("names") { @json.array { member.names.each { |name| name_json(name) } } }
       end
     end
 
-    private def value_json(value : ValueHistory) : Nil
+    private def name_json(name : NameAnswer) : Nil
       @json.object do
-        @json.field "name", value.name
-        @json.field("history") { @json.array { value.lines.each { |line| line_json(line) } } }
+        @json.field "name", name.name
+        @json.field "has", name.has
+        name.rules.try { |rules| @json.field "rules", rules }
+        @json.field("history") { @json.array { name.lines.each { |line| line_json(line) } } }
       end
     end
 
@@ -53,29 +55,13 @@ module Bake::Output
       end
     end
 
-    private def name_json(name : NameMisses) : Nil
+    private def line_json(line : MissLine) : Nil
       @json.object do
-        @json.field "name", name.name
-        @json.field "rules", name.rules
-        @json.field("misses") { @json.array { name.misses.each { |miss| miss_json(miss) } } }
-        @json.field("removal") do
-          if removal = name.removal
-            @json.object do
-              @json.field "change", CHANGES[removal.verb]? || removal.verb
-              @json.field("rule") { rule_json(removal.rule.not_nil!, removal.order.to_s) }
-            end
-          else
-            @json.null
-          end
-        end
-      end
-    end
-
-    private def miss_json(miss : MissLine) : Nil
-      @json.object do
-        @json.field "paths", miss.paths
-        @json.field "expected", miss.miss.segments.join(&.[0])
-        @json.field("rule") { rule_json(miss.rule, miss.order) }
+        @json.field "standing", false
+        @json.field "change", MISSED
+        @json.field "expected", line.miss.segments.join(&.[0])
+        @json.field "paths", line.paths
+        @json.field("rule") { rule_json(line.rule, line.order) }
       end
     end
 

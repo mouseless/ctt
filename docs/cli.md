@@ -16,7 +16,7 @@ bake inspect annotations '*' --misses > all.log   # everything, for every member
 
 ```text
 bake [<entry>] [run] [--dry] [options]
-bake [<entry>] inspect <target> <selector> [<property>] [--id] [--misses] [options]
+bake [<entry>] inspect <target> <selector> [<property>] [--id] [--misses] [--limit <n>] [options]
 bake [<entry>] check [--skip-functions] [options]
 ```
 
@@ -53,6 +53,7 @@ like `PATH`).
 | `--dry`                          | `run`     | writes nothing, saying what it would write                                                   |
 | `--misses`                       | `inspect` | adds what missed to what hit                                                                 |
 | `--id`                           | `inspect` | reads the selector as a full id                                                              |
+| `--limit <n>`                    | `inspect` | stops the answer at `n` lines, 1000 by default                                               |
 | `--skip-functions`               | `check`   | leaves function names unchecked; not built yet                                               |
 
 An option meant for one command is unknown to the others.
@@ -264,8 +265,10 @@ order wins, then the later line.
 - **Fields.** A rule that sets a member's own field (`type#order { note:
   "shipped"; }`) shows it as a name under the member, with `~~~` lines like a
   property's: `+ note`.
-- **Values from the model.** A value the model already had has no order and no
-  marker: it reads `"order" from the model`.
+- **Values from the model.** What the model already had reads like a rule's
+  line, with `##INIT##`, the initial value, in the order's place:
+  `##INIT## +++` for an annotation, `##INIT## ~~~ "order"` for a property's or
+  a field's value. Nothing follows the value: no selector, reason or location.
 - **Order of names.** Names come in the order they first changed. With
   `--misses`, names that only missed follow, in the order rules place them.
 - **Multiple annotations.** A multiple annotation's own line keeps every add
@@ -278,6 +281,10 @@ order wins, then the later line.
   line isn't about; plain output leaves them out.
 - **Property misses.** With `--misses`, a property also lists a rule whose
   selector matches but finds no annotation to set it on.
+- **Long answers.** An answer stops at 1000 lines, hits and misses counted
+  together, and ends with `(stopped at 1000 lines; narrow the selector or
+  raise --limit)`. A name cut short gets no note. `--limit <n>` moves the
+  stop.
 
 ### Nodes and slots
 
@@ -407,6 +414,8 @@ errors.
 - A member with no history has empty `names`; asked about a pseudo-element, it
   has one name with an empty `history`.
 - A selector naming nothing gives empty `members`.
+- `truncated: true` appears only when the answer stopped at `--limit`'s lines,
+  leaving the rest out.
 
 ## Colour and links
 

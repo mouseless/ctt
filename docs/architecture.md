@@ -171,28 +171,33 @@ earlier ones did. A set from an `add` block configures the very annotation that
 `add` placed; an edit's set or `remove;` works on the instances its
 pseudo-element picks. It returns a `Result`: the edited model, ready to export.
 
-For `inspect`, it also records every change in a `Trace`, with the rule and
-order behind it, and a property's value as JSON. Before the first step of a
-rule whose match can change during the run (it reads annotations, or edits
-one), it also records how that rule found every member then. The answers are
-built from that trace, so an explanation always matches what the run did, and
-`--why-not` judges a rule as it ran. Other commands record nothing.
+For `inspect`, it also records every change in a `Trace`: annotations added and
+removed, properties and fields set, each with the rule and order behind it, the
+step that made it, the instance it's on, and a value as JSON. It keeps where
+each rule first ran in each phase, so a miss sorts among the hits by when its
+rule ran, and a copy of the model as it was before the run. A miss judges a rule
+as it ran: for `--misses`, `Replay` runs the program again on that copy and,
+before the first step of each rule whose match can change during the run (it
+reads annotations, or edits one), records how the rule found the members asked
+about. Recording every member there would cost rules × members, out of memory
+at 10,000 rules on 11,000 members. The answer is built from these, so an
+explanation always matches what the run did. Other commands record nothing.
 
 ### Write
 
 The CLI is the last stage. It writes each export to the path the entry sheet
-gives, or prints `inspect`'s answers, as text or, with `--format json`, as one
+gives, or prints `inspect`'s answer, as text or, with `--format json`, as one
 document. `CLI` takes its arguments, output streams and working folder as
-parameters and returns an exit code, so specs call it directly;
-`cli/src/cli.cr` only starts it.
+parameters and returns an exit code, so specs call it directly; `cli/src/cli.cr`
+only starts it.
 
 ## Pieces used across stages
 
 - **`Filter`s** match a member (`type`, `.entity`, `#order`,
   `[name$="Description"]`, `.ui-route([path])`, `[base.entity]` and
   `[property-type[is-enum]]` through a reference) and can also say why a member
-  doesn't match. `--why-not` reuses them, so its answers come from the same code
-  as matching.
+  doesn't match. `inspect --misses` reuses them, so its answers come from the
+  same code as matching.
 - **`Layers`** holds the tiers and levels, resolves an order inherited from
   config down to a declaration, and turns it into a number to sort by and a
   name for output (`M±B+0000`). A layer placed next to one that doesn't exist
@@ -201,12 +206,13 @@ parameters and returns an exit code, so specs call it directly;
   column, and `ModelError` at a file only. Each error is its own class holding
   its message, in its folder's `errors.cr`.
 - **Output** goes through `Paint`, which renders the same text styled for a
-  terminal or plain for everything else. `Explainer` builds the `--why` and
-  `--why-not` answers as records (`Answer`); `AnswerText` lays them out as
-  text and `AnswerJson` as JSON, so both carry the same data. `Diagnostic`
-  formats errors and warnings, as text or JSON. `Document` gathers everything
-  `--format json` or `yaml` prints, and `Yaml` writes that data as YAML, with
-  no library.
+  terminal or plain for everything else. `Explainer` answers `inspect`'s
+  `Question` as records (`Answer`): per member, each name with whether the
+  member has it and one list of lines, hits and misses, newest first.
+  `AnswerText` lays it out as text and `AnswerJson` as JSON, so both carry the
+  same data. `Diagnostic` formats errors and warnings, as text or JSON.
+  `Document` gathers everything `--format json` or `yaml` prints, and `Yaml`
+  writes that data as YAML, with no library.
 
 ## Where things live
 
@@ -239,13 +245,15 @@ Already in place:
   match: by the most specific part of the selector's last compound (an id, then
   an annotation, then a kind), or the members below an owner named by id,
   whichever is fewer. Annotation buckets follow the run as rules add and remove.
-- **Right-to-left matching.** A selector checks the member itself first, and
-  its owners only on a hit; matching never builds the explanation a miss gets
-  in `--why-not`.
+- **Right-to-left matching.** A selector checks the member itself first, and its
+  owners only on a hit; matching never builds the explanation a miss gets in
+  `inspect --misses`.
 - The model is parsed once and never copied, and its member list is built once.
-- The trace is recorded only when asked for.
+- The trace is recorded only when asked for, and misses are judged only for
+  the members asked about, in a replay.
+- An answer stops at 1000 lines (`--limit`), and what's past it isn't built.
 - Each stage is timed on its own; `make bench` measures parsing, a run, and
-  `--why` and `--why-not` on 10,000 rules.
+  `inspect`, with and without misses, on 10,000 rules.
 
 Still to come ([PLAN.md](../PLAN.md)):
 

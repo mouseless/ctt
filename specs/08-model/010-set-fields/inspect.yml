@@ -1,0 +1,29 @@
+- command: bake inspect annotations 'type#order'
+  expected:
+  - members:
+    - member: Order
+      names:
+      - name: note
+        has: true
+        history:
+        - {standing: true, change: set, value: shipped, rule: {line: 11}}
+        - {standing: false, change: from-model, value: sold}
+      - name: rank
+        has: true
+        history:
+        - {standing: true, change: set, value: 1, rule: {line: 11}}
+- command: bake inspect annotations 'type#draft' --misses
+  expected:
+  - members:
+    - member: Draft
+      names:
+      - name: rank
+        has: false
+        rules: 2
+        history:
+        - {standing: true, change: removed, rule: {line: 15}}
+        - {change: missed, expected: 'expected name to be #order but it is #draft', rule: {line: 11}}
+        - {standing: false, change: from-model, value: 2}
+      - name: note
+        has: false
+        rules: 1

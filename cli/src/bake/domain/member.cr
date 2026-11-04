@@ -94,18 +94,17 @@ module Bake::Domain
       json.delete(ANNOTATIONS) if map.empty?
     end
 
-    # Sets a property on every annotation with that name; false when the
-    # member has none.
-    def set(name : String, property : String, value : JSON::Any) : Bool
-      set(name, property, value) { true }
-    end
-
-    # Sets a property on the instances the block picks; false when none.
-    def set(name : String, property : String, value : JSON::Any, & : Annotation -> Bool) : Bool
+    # Sets a property on the instances the block picks; returns them.
+    def set(name : String, property : String, value : JSON::Any, & : Annotation -> Bool) : Array(Annotation)
       found = annotations(Names.id(name)).select { |entry| yield entry }
       found.each { |entry| entry.properties[Naming.camel(property)] = value }
 
-      !found.empty?
+      found
+    end
+
+    # Whether the model holds the annotation as a list, every add kept.
+    def multiple?(name : String) : Bool
+      !json[ANNOTATIONS]?.try(&.[name]?).try(&.as_a?).nil?
     end
 
     # Sets a property on this very annotation, if the member still has it.
@@ -118,8 +117,17 @@ module Bake::Domain
 
     # Sets one of the member's fields, by a sheet's name; `none` removes it.
     def set_field(name : String, value : JSON::Any) : Nil
-      field = kind.field(name) || Naming.camel(name)
+      field = field_key(name)
       value.raw.nil? ? json.delete(field) : (json[field] = value)
+    end
+
+    # A field's value, by a sheet's name; nil when the member has none.
+    def field(name : String) : JSON::Any?
+      json[field_key(name)]?.try { |value| value unless value.raw.nil? }
+    end
+
+    private def field_key(name : String) : String
+      kind.field(name) || Naming.camel(name)
     end
 
     # Back to the model's shape for export: an annotation with no property

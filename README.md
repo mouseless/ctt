@@ -44,12 +44,12 @@ annotations {
 ```text
 $ bake
 wrote .baked/model.baked.json
-$ bake inspect 'method#delete' dangerous --why
-why -> method Customer.Delete
-  dangerous
+$ bake inspect annotations 'method#delete::dangerous'
+method Customer.Delete
++ dangerous
     M±B+0000 +++ type.entity method#delete -> "deleting an entity can't be undone" -> rules/domain.bake:11:3
-why -> method Order.Delete
-  dangerous
+method Order.Delete
++ dangerous
     M±B+0000 +++ type.entity method#delete -> "deleting an entity can't be undone" -> rules/domain.bake:11:3
 ```
 

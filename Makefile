@@ -16,17 +16,17 @@ ARGS ?=
 # runs one directly, and so does make run alone without a terminal (SHOW=bake).
 SHOW ?=
 COLOR ?= auto
-SHOWS := bake check inspect inspect-property why-not-every-miss nothing-matches error warning
+SHOWS := bake check inspect inspect-property every-miss nothing-matches error warning
 # make run's menu: bake, or a group picked from its own submenu.
 MENU := bake check inspect error
-MENU_inspect := inspect inspect-property why-not-every-miss nothing-matches
+MENU_inspect := inspect inspect-property every-miss nothing-matches
 MENU_error := error warning
 SHOW_bake :=
 SHOW_check := check
-SHOW_inspect := inspect 'type\#order method' dangerous --why --why-not
-SHOW_inspect-property := inspect 'type' ui-route.title --why --why-not
-SHOW_why-not-every-miss := inspect 'method\#approve' --why-not
-SHOW_nothing-matches := inspect 'type\#nope' --why
+SHOW_inspect := inspect annotations 'type\#order method::dangerous' --misses
+SHOW_inspect-property := inspect annotations 'type::ui-route' title --misses
+SHOW_every-miss := inspect annotations 'method\#approve' --misses
+SHOW_nothing-matches := inspect annotations 'type\#nope'
 SHOW_error := showcase/error/main.bake
 SHOW_warning := showcase/warning/main.bake
 close := )
@@ -38,7 +38,7 @@ build:
 test:
 	@(cd $(IMPL) && crystal spec)
 bench:
-	@(cd $(IMPL) && crystal run --release bench/parse_bench.cr && crystal run --release bench/run_bench.cr && crystal run --release bench/why_bench.cr)
+	@(cd $(IMPL) && crystal run --release bench/parse_bench.cr && crystal run --release bench/run_bench.cr && crystal run --release bench/inspect_bench.cr)
 run: $(BAKE)
 ifeq ($(SHOW)$(ARGS),)
 	@if [ -t 0 ]; then \

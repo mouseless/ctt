@@ -3,10 +3,11 @@ require "uri"
 
 module Bake::Output
   # Styles text for a terminal, or leaves it plain: strikethrough becomes
-  # `~~…~~` and links disappear.
+  # `X … X` and links disappear.
   class Paint
     DEFAULT_LINK = "file://{host}{path}"
-    STRIKE       = "~~"
+    STRIKE_OPEN  = "X "
+    STRIKE_CLOSE = " X"
     ARROW        = "→"
     PLAIN_ARROW  = "->"
 
@@ -62,10 +63,10 @@ module Bake::Output
     end
 
     # A struck line after its indent; a segment with a position links it.
-    # Plain output puts the opening `~~` inside the indent, so the line stays
+    # Plain output puts the opening `X ` inside the indent, so the line stays
     # aligned with its neighbours.
     def struck(indent : String, segments : Array({String, Position?})) : String
-      return indent[...-STRIKE.size] + STRIKE + segments.join(&.[0]) + STRIKE unless @enabled
+      return indent[...-STRIKE_OPEN.size] + STRIKE_OPEN + segments.join(&.[0]) + STRIKE_CLOSE unless @enabled
 
       indent + segments.join do |text, position|
         shown = style(text, :dark_gray, strike: true)

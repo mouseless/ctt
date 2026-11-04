@@ -8,12 +8,12 @@ module Bake::Output
       end
     end
 
-    # The target is quoted for the shell: a selector's `#`, a full id's `\`.
+    # The selector is quoted for the shell: a selector's `#`, a full id's `\`.
     private def self.inspect(step : Diagnostics::AskInspect) : String
-      parts = ["bake inspect", "'#{step.target}'"]
-      step.name.try { |name| parts << name }
+      parts = ["bake inspect", step.target, "'#{step.selector}'"]
+      step.property.try { |property| parts << property }
       parts << "--id" if step.id
-      parts << "--#{step.question}"
+      parts << "--misses" if step.misses
 
       parts.join(' ')
     end

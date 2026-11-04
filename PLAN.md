@@ -14,27 +14,17 @@ Prototyping; no PRs yet.
 
 Every eval run adds its agent's spec gaps to the list below.
 
-**Pick up here:** `inspect`'s one question, first in the work order; then the
-baked coverage gaps for annotations and relations, from G10 on, in
+**Pick up here:** the grammar probe run, first in the work order; then the baked
+coverage gaps for annotations and relations, from G10 on, in
 [evals/baked-coverage/](evals/baked-coverage/README.md#gaps). The enrich and
-compose redesign is done (2026-11-04): spec, corpus, sheets and code.
+compose redesign and `inspect`'s one question are done (2026-11-04): spec,
+corpus, sheets and code.
 
 ## Work order
 
-- [ ] `inspect` answers one question: implement
-  [docs/cli.md](docs/cli.md#inspect), which holds what was decided (2026-11-02,
-  shaped 2026-11-04): the target block as an argument, a pseudo-element naming
-  the annotation, a bare `inspect` listing hits and `--misses` adding misses,
-  the headings, signs and markers, `X … X` for struck lines, instance indexes,
-  and one `history` with `has` in JSON and YAML. `--why` and `--why-not` go,
-  from the corpus's `inspect.yml` and `inspect.txt`, the CLI specs, the grammar
-  probe's setup and the items below that name them. Answers for relations, slots
-  and nodes come with those targets. Two things the code shows today: a multiple
-  annotation's instances share one history (the `api-action[0]` indexes fix
-  that), and setting a member's field isn't traced, though inspect explains
-  fields (decided 2026-11-04, [docs/cli.md](docs/cli.md#details)), so field sets
-  get traced too. Then the grammar probe run the redesign changed (its setup is
-  already on the new syntax), held until the redesign and inspect settle.
+- [ ] The grammar probe run the redesign and `inspect` changed: its setup is on
+  the new syntax and commands
+  ([evals/grammar-probe/](evals/grammar-probe/README.md)).
 - [ ] Baked coverage gaps, annotations and relations: settle in
   [docs/language/](docs/language/README.md) what the coverage check found for
   them, so every domain and REST rule of
@@ -56,6 +46,13 @@ compose redesign is done (2026-11-04): spec, corpus, sheets and code.
     - Naming in navigation: kebab-case like everything else, so a future `-`
       operator would need spaces around it, and lookup would match
       case-insensitively without dashes (`url` finds `URL`). To confirm.
+- [ ] Global orders against baked's: in bake, `!global min` runs before every
+  order that isn't global and `!global max` after every one
+  ([order](docs/language/order.md)). Check that baked's global min and max do
+  the same, before and after anything, and align bake if not. Then a global
+  order's label in inspect: `???+0005` keeps four digits, but a global offset
+  spans 32 bits (`!global max` would print `???+2147483637`), so it needs its
+  own eight-character form, something like `########`.
 - [ ] Improvements:
   - probe gaps left from the `evals/grammar-probe` runs:
     - a query page can't be expressed without `plural()`, and which members get
@@ -175,15 +172,15 @@ compose redesign is done (2026-11-04): spec, corpus, sheets and code.
   `#name` stops being silent, the probe gap 5 runs hit:
   - a rule, the selector list with its `{ ... }`, must hit at least one member,
     else a build error in both modes, at the rule: `'type#x' hits no member`,
-    with `hint: bake inspect rules/base.bake:8:3 --why-not`
+    with `hint: bake inspect rules/base.bake:8:3 --misses`
   - a selector of a list that hits nothing while the rule hits is a warning (so
     an error in `--mode production`): `'type#order-lines' hits no member`; it
     catches a typo the rule's other selectors hide
   - a hit with no effect (adding what's there, removing what's gone) still
     counts; whether it also warns or informs is undecided
-  - `bake inspect <file:line:col> --why-not`, a rule as the target, explains
-    it against every member it could reach, each with its expectation
-    (decided 2026-10-31, replacing a `--why-miss` option)
+  - `bake inspect <file:line:col> --misses`, a rule's location, explains it
+    against every member it could reach, each with its expectation (decided
+    2026-10-31, replacing a `--why-miss` option)
   - `!optional` marks a rule, and its selectors, that may miss, inherited like
     an order from any level (target, rule, nested rule), so a package's sheet
     can opt out whole; `optional` becomes a reserved word, as `default` is. No
@@ -198,9 +195,9 @@ compose redesign is done (2026-11-04): spec, corpus, sheets and code.
 - [ ] A short agent guide (2,000–3,000 tokens) shipped with the packages, so
   each session doesn't pay for reading all of `docs/`; measure it with a probe
   run using the guide instead of the three documents
-- [ ] `--why-not` doesn't know targets: a member outside an annotation's
-  targets that matches the selector reads as "every rule hits"; say the kind
-  is no target instead
+- [ ] `inspect --misses` doesn't know targets: a member outside an annotation's
+  targets that matches the selector reads as "every rule hits"; say the kind is
+  no target instead
 - [ ] `:is()` in full (the probe's agent used it with orders)
 - [ ] Parser: grows fixture by fixture per [docs/bake.ebnf](docs/bake.ebnf);
   unsupported syntax says "not supported yet"
@@ -320,9 +317,9 @@ the heavy probe, step 2 of the strategy.
   so the JSON shape and the rest are a link away from the binary
 - [ ] `--query`, `--lint`, rule-set diff
 - [ ] Wireframe, inspector panel, language server
-- [ ] Ask the user: should `--why-not` without a name also group property
-  setters (`ui-route.path`, `ui-route.title`) under each annotation? Not needed
-  yet
+- [ ] Ask the user: should `inspect --misses` without a pseudo-element also list
+  property setters (`ui-route.path`, `ui-route.title`) under each annotation?
+  Not needed yet
 
 ## Packages (decided 2026-10-31, later)
 

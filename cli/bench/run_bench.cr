@@ -10,7 +10,7 @@ def model_json(types : Int32) : String
           types.times do |type|
             json.object do
               json.field("name", "Type#{type}")
-              json.field("annotations") { json.array { json.object { json.field("name", "Entity") } if type.even? } }
+              json.field("$annotations") { json.object { json.field("entity", true) } } if type.even?
               json.field("methods") { json.array { 10.times { |method| json.object { json.field("name", "Method#{method}") } } } }
             end
           end
@@ -27,7 +27,7 @@ def sheet(rules : Int32, types : Int32) : String
     io << %(define metamodel { src: "#{SCHEMA}"; }\n\n)
     io << "define annotation {\n  entity { target: type; }\n  dangerous { target: method; }\n}\n\nannotations {\n"
     rules.times do |index|
-      io << "  :type.entity#type#{index % types} :method#method#{index % 10} { add: dangerous; }\n"
+      io << "  type.entity#type#{index % types} method#method#{index % 10} { add: dangerous; }\n"
     end
     io << "}\n"
   end

@@ -87,26 +87,26 @@ specs/00-basics/901-unclosed-rule/
   through `import "../../layers";`. A CLI spec copying a case copies them
   along (`SHARED_FILES`). Cases in `08-model` use their own, unrelated
   metamodels, so nothing about the C# shape gets hard-coded.
-- `inspect.yml` is a list of entries: a `command` (`bake inspect 'type' entity
-  --why-not`, as a `$` line writes it), the `expected` answers, one per
-  question, `--why`'s first. The runner splits the command as a shell would and
-  asks the library, not the CLI. `warnings.yml` and `error.yml` hold the
-  `expected` diagnostics.
+- `inspect.yml` is a list of entries: a `command` (`bake inspect annotations
+  'type::entity' --misses`, as a `$` line writes it) and the `expected` answer,
+  a list of one. The runner splits the command as a shell would and asks the
+  library, not the CLI. `warnings.yml` and `error.yml` hold the `expected`
+  diagnostics.
 - `expected` is a subset, unless the file or entry says `match: exact`,
   recursively: a key left out isn't checked, and an array's expected items each
   match an actual one, in order, each used once; `[]` means empty. A case keeps
-  what it's about: every answer its `member`s, value names, `standing`,
-  `change`, a non-null `value`, `rule.line` and a miss's `expected`, plus
-  `rules` where there are no misses. Orders only in `07-orders`, `rule.file` in
-  `06-import`, `paths` and `selectors` in `004-selector-list`, `reason` in
+  what it's about: every answer its `member`s, names, `standing`, `change`, a
+  non-null `value`, `rule.line` and a miss's `expected`, plus `rules` where
+  there are no misses. Orders only in `07-orders`, `rule.file` in `06-import`,
+  `paths` and `selectors` in `004-selector-list`, `reason` in
   `001-add-annotation`, `kind` in `08-model`. A diagnostic leaves out `hint`:
   next steps are the command line's wording, covered by `10-output` and the CLI
   specs.
 - `10-output` is the layout: text transcripts covering each element once, and an
   `inspect.yml` with every answer field, matched `exact`, no `export.yml`.
-  `inspect.txt` holds `$ bake inspect '<target>' [<name>] [--id] --why
-  [--why-not]` lines, each followed by its plain output (ASCII, no colour,
-  strikethrough as `~~…~~`); `warnings.txt` and `error.txt` the plain text. Each
+  `inspect.txt` holds `$ bake inspect <target> '<selector>' [<property>] [--id]
+  [--misses]` lines, each followed by its plain output (ASCII, no colour,
+  strikethrough as `X … X`); `warnings.txt` and `error.txt` the plain text. Each
   has a `.styled.txt` twin holding the same text in markup (`[red
   bold]error:[/]`, `[[` for a literal `[`, `link` for a location's hyperlink),
   rendered to ANSI.

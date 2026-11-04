@@ -1,0 +1,34 @@
+require "./spec_helper"
+
+INSPECT_CASE = Path[__DIR__].parent.parent / "specs" / "10-output" / "004-annotation-notes"
+
+def inspected(selector : String, limit : Int32) : Bake::Output::Answer
+  question = Bake::Output::Question.new(Bake::Baking::Result::ANNOTATIONS, selector, misses: true)
+
+  Bake::Project.new((INSPECT_CASE / "main.bake").to_s).run(relative_to: INSPECT_CASE.to_s, traced: true).inspect(question, limit: limit)
+end
+
+describe "bake inspect's limit" do
+  it "stops an answer at its limit of lines, and says so" do
+    actual = Bake::Output::AnswerText.new.render(inspected("parameter#id::key", 2))
+
+    actual.should eq(<<-TEXT)
+      parameter Customer.Delete.id
+      + key
+          M±B+0000 +++ type.entity method#delete parameter#id -> "an entity's delete takes its key" -> main.bake:20:3
+          (every rule adding key hits)
+      parameter Customer.Update.id
+      - key
+          M±B+0000 xxx type.entity method#delete parameter#id -> expected an owner to match method#delete but none does -> main.bake:20:3
+      (stopped at 2 lines; narrow the selector or raise --limit)
+      TEXT
+  end
+
+  it "says in JSON whether it stopped" do
+    cut = JSON.parse(JSON.build { |json| Bake::Output::AnswerJson.new(json).write(inspected("parameter#id::key", 2)) })
+    whole = JSON.parse(JSON.build { |json| Bake::Output::AnswerJson.new(json).write(inspected("parameter#id::key", 1000)) })
+
+    {cut["truncated"], cut["members"].as_a.size}.should eq({true, 2})
+    {whole["truncated"]?, whole["members"].as_a.size}.should eq({nil, 3})
+  end
+end

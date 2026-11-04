@@ -1,16 +1,19 @@
 module Bake::Output
-  # Lays an answer out as text, styled or plain, the way --why and --why-not
-  # print it.
+  # Lays an answer out as text, styled or plain: each member's heading, its
+  # names with `+` or `-`, and their lines.
   class AnswerText
-    INDENT    = "  "
-    GAP       = " "
-    NO_ORDER  = " " * 8
-    NO_HITS   = "(no rules hit)"
-    NOTHING   = "(nothing matches)"
-    EVERY_HIT = "(every rule hits)"
-    HEADINGS  = {Explainer::WHY => {"why", Colorize::ColorANSI::Green}, Explainer::WHY_NOT => {"why not", Colorize::ColorANSI::Red}}
-    LIST      = ", "
-    VERBS     = {"added" => {"+++", Colorize::ColorANSI::Green}, Explainer::REMOVED => {"---", Colorize::ColorANSI::Red}}
+    INDENT = "  "
+    GAP    = " "
+    # What stands in the order's column for what the model already had: the
+    # initial value, as wide as an order.
+    INIT    = "##INIT##"
+    NO_HITS = "(no rules hit)"
+    NOTHING = "(nothing matches)"
+    LIST    = ", "
+    SET     = "~~~"
+    MISSED  = "xxx"
+    HAS     = {true => {"+", Colorize::ColorANSI::Green}, false => {"-", Colorize::ColorANSI::Red}}
+    VERBS   = {Explainer::ADDED => {"+++", Colorize::ColorANSI::Green}, Explainer::REMOVED => {"---", Colorize::ColorANSI::Red}}
 
     def initialize(@paint : Paint = Paint.plain)
     end
@@ -20,75 +23,65 @@ module Bake::Output
 
       lines = [] of String
       answer.members.each do |member|
-        lines << heading(member.member.label, HEADINGS[answer.question])
-        answer.question == Explainer::WHY ? values(member, lines) : names(member, answer.name, lines)
+        lines << heading(member.member.label)
+        lines << INDENT + @paint.gray(NO_HITS) if member.names.empty?
+        member.names.each { |name| name_lines(name, lines) }
       end
+      answer.stopped.try { |limit| lines << @paint.gray("(stopped at #{limit} #{limit == 1 ? "line" : "lines"}; narrow the selector or raise --limit)") }
 
       lines.join("\n")
     end
 
-    # The target's heading over "(nothing matches)", like any member's, with a
-    # next step when there is one.
+    # The selector's heading over "(nothing matches)", like any member's, with
+    # a next step when there is one.
     private def nothing(answer : Answer) : String
-      text = "#{heading(answer.target, HEADINGS[answer.question])}\n#{INDENT}#{@paint.gray(NOTHING)}"
+      text = "#{heading(answer.question.selector)}\n#{INDENT}#{@paint.gray(NOTHING)}"
       answer.hint.try { |step| return "#{text}\n#{@paint.style(Diagnostics::Diagnostic::HINT, :cyan)} #{NextStepText.render(step)}" }
 
       text
     end
 
-    # The winner first, overridden lines struck below it.
-    private def values(member : MemberAnswer, lines : Array(String)) : Nil
-      lines << INDENT + @paint.gray(NO_HITS) if member.values.empty?
-      member.values.each do |value|
-        lines << INDENT + @paint.style(value.name, :magenta)
-        lines << INDENT * 2 + @paint.gray(NO_HITS) if value.lines.empty?
-        value.lines.each do |line|
-          lines << (line.standing ? INDENT * 2 + winner(line.entry) : overridden(line.entry))
+    private def heading(label : String) : String
+      @paint.style(label, bold: true)
+    end
+
+    # The name after its sign, then its lines: the winner first, what it
+    # overrode struck below it, misses where their rules ran. Asked for
+    # misses, a name without any ends with a note.
+    private def name_lines(name : NameAnswer, lines : Array(String)) : Nil
+      sign, color = HAS[name.has]
+      lines << "#{@paint.style(sign, color)}#{GAP}#{@paint.style(name.name, :magenta)}"
+      name.lines.each do |line|
+        lines << case line
+        in HistoryLine then line.standing ? INDENT * 2 + winner(line.entry) : overridden(line.entry)
+        in MissLine    then INDENT * 2 + miss_line(line)
         end
+      end
+
+      if rules = name.rules
+        lines << INDENT * 2 + @paint.gray(note(name, rules)) if name.lines.none?(MissLine)
+      elsif name.lines.empty?
+        lines << INDENT * 2 + @paint.gray(NO_HITS)
       end
     end
 
-    # The misses under each name; asked about one name, a note when there are
-    # none.
-    private def names(member : MemberAnswer, asked : String?, lines : Array(String)) : Nil
-      if !asked && member.names.empty?
-        lines << INDENT + @paint.gray(EVERY_HIT)
-
-        return
-      end
-
-      member.names.each do |name|
-        lines << INDENT + @paint.style(name.name, :magenta)
-        if removal = name.removal
-          lines << INDENT * 2 + winner(removal)
-        elsif name.misses.empty?
-          lines << INDENT * 2 + @paint.gray(note(name))
-        end
-        name.misses.each { |miss| lines << INDENT * 2 + miss_line(miss) }
-      end
-    end
-
-    private def note(name : NameMisses) : String
-      if name.name.includes?('.')
-        name.rules.zero? ? "(no rule sets #{name.name})" : "(every rule setting #{name.name} hits)"
+    private def note(name : NameAnswer, rules : Int32) : String
+      if name.valued
+        rules.zero? ? "(no rule sets #{name.name})" : "(every rule setting #{name.name} hits)"
       else
-        name.rules.zero? ? "(no rule adds #{name.name})" : "(every rule adding #{name.name} hits)"
+        rules.zero? ? "(no rule adds #{name.name})" : "(every rule adding #{name.name} hits)"
       end
-    end
-
-    # "why -> type Customer", the answer's kind green or red so the two read
-    # apart at a glance.
-    private def heading(label : String, answer : {String, Colorize::ColorANSI}) : String
-      word, color = answer
-
-      [@paint.style(word, color, bold: true), @paint.arrow, @paint.style(label, :yellow, bold: true)].join(GAP)
     end
 
     private def miss_line(miss : MissLine) : String
       rule = miss.rule
 
-      [@paint.gray(miss.order), paths(rule, miss.paths), @paint.arrow, expectation(miss.miss), @paint.arrow,
+      [order(miss.order), @paint.gray(MISSED), paths(rule, miss.paths), @paint.arrow, expectation(miss.miss), @paint.arrow,
        @paint.link(@paint.gray(rule.position.to_s), rule.position)].join(GAP)
+    end
+
+    private def order(text : String) : String
+      @paint.style(text, :dark_gray, bold: true)
     end
 
     # The expectation in cyan italics, its values bold.
@@ -118,31 +111,35 @@ module Bake::Output
       end
     end
 
-    private def winner(entry : Baking::TraceEntry) : String
-      rule = entry.rule
-      return NO_ORDER + GAP + from_model(entry) unless rule
+    # `+++`, `---`, or `~~~` and the value it set. The model's annotation
+    # reads as added.
+    private def marker(entry : Baking::TraceEntry) : String
+      symbol, color = VERBS[verb(entry)]? || {SET, Colorize::ColorANSI::Yellow}
+      value = entry.value.try { |text| @paint.style(text, :green) } if symbol == SET
 
-      symbol, color = VERBS[entry.verb]? || {entry.value || entry.verb, Colorize::ColorANSI::Green}
-      parts = [@paint.gray(entry.order.to_s), @paint.style(symbol, color), paths(rule, entry.paths)]
+      [@paint.style(symbol, color), value].compact.join(GAP)
+    end
+
+    private def verb(entry : Baking::TraceEntry) : String
+      entry.verb == Baking::Trace::FROM_MODEL && entry.value.nil? ? Explainer::ADDED : entry.verb
+    end
+
+    private def winner(entry : Baking::TraceEntry) : String
+      parts = [order(entry.order || INIT), marker(entry)]
+      rule = entry.rule || return parts.join(GAP)
+
+      parts << paths(rule, entry.paths)
       rule.reason.try { |reason| parts << @paint.arrow << @paint.aside(reason) }
       parts << @paint.arrow << @paint.link(@paint.gray(rule.position.to_s), rule.position)
 
       parts.join(GAP)
     end
 
-    # "from the model", after the value when it is a property's.
-    private def from_model(entry : Baking::TraceEntry) : String
-      verb = @paint.gray(entry.verb)
-      entry.value.try { |value| return "#{@paint.style(value, :green)}#{GAP}#{verb}" }
-
-      verb
-    end
-
     private def overridden(entry : Baking::TraceEntry) : String
       rule = entry.rule
-      return @paint.struck(INDENT * 2, [{NO_ORDER + GAP + [entry.value, entry.verb].compact.join(GAP), nil}]) unless rule
+      symbol = VERBS[verb(entry)]?.try(&.[0]) || [SET, entry.value].compact.join(GAP)
+      return @paint.struck(INDENT * 2, [{INIT + GAP + symbol, nil}]) unless rule
 
-      symbol = VERBS[entry.verb]?.try(&.[0]) || entry.value || entry.verb
       arrow = GAP + @paint.arrow + GAP
       reason = rule.reason.try { |text| arrow + (@paint.enabled? ? text : %("#{text}")) }
 

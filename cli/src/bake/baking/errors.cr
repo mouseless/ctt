@@ -13,11 +13,13 @@ module Bake::Baking
   # the annotation came from: a rule, or else the model's file.
   located_error MissingPropertyError, member : Domain::Member, named : String, property : String,
     message: "#{member.label}'s #{named} has no #{property}, which isn't nullable",
-    hint: Diagnostics::AskInspect.new(member.full_id, "#{named}.#{property}", "why-not", id: true)
+    hint: Diagnostics::AskInspect.new(Result::ANNOTATIONS, "#{member.full_id}::#{named}", property, id: true, misses: true)
 
   sheet_error MissingTypeError, name : String, message: "'#{name}' needs a type, as in '#{name}: string'"
   sheet_error MixedEditsError, message: "every selector of the list must edit the same annotation, or none"
   sheet_error NoRuleError, message: "no rule starts here"
+  # A target block inspect can't answer for yet.
+  located_error NotBuiltTargetError, target : String, message: "'inspect #{target}' is not supported yet"
   sheet_error NotNullableError, property : String, message: "'#{property}' can't be none"
   sheet_error PseudoElementNotLastError, part : String, last : String, kind : String,
     message: "'::#{part}' can only end a selector; move it after '#{last}' to edit the #{kind}'s #{part}"

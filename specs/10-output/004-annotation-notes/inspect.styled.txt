@@ -8,7 +8,7 @@ $ bake inspect annotations 'method#delete'
 $ bake inspect annotations 'type#customer'
 [bold]type Customer[/]
 [green]+[/] [magenta]entity[/]
-             [gray]from the model[/]
+    [gray bold]##INIT##[/] [green]+++[/]
 
 $ bake inspect annotations 'method#delete::dangerous' --misses
 [bold]method Customer.Delete[/]

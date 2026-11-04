@@ -1,12 +1,7 @@
 require "./spec_helper"
 
 SPECS_ROOT       = Path[__DIR__].parent.parent / "specs"
-IGNORED_FIXTURES = Set{
-  "10-output/901-error-hint",
-}
-# Every inspect example, until inspect answers one question (PLAN.md).
-IGNORED_INSPECTIONS = true
-
+IGNORED_FIXTURES = Set(String).new
 # TEMP: baked's conventions as sheets, run like a case until the corpus holds
 # them (evals/baked-coverage/README.md). Remove with the folder: this, its
 # push in `case_dirs` and its name in `case_name`.
@@ -44,27 +39,26 @@ def exports(run : Bake::Baking::Result, expected : JSON::Any) : JSON::Any
   JSON::Any.new(expected.as_h.keys.to_h { |name| {name, run.export(name) || JSON::Any.new(nil)} })
 end
 
-# One inspect command, as cases write it: `bake inspect '<target>' [<name>]
-# [--id] --why [--why-not]`, split as a shell would.
-record Inquiry, command : String, target : String, subject : String?, id : Bool, questions : Array(String)
-
-QUESTIONS = ["--why", "--why-not"]
+# One inspect command, as cases write it: `bake inspect <target> '<selector>'
+# [<property>] [--id] [--misses]`, split as a shell would; a rule's location
+# takes no target.
+record Inquiry, command : String, question : Bake::Output::Question
 
 def inquiry(command : String) : Inquiry
   words = Process.parse_arguments(command)
   raise "Not an inspect command: #{command}" unless words[0, 2] == ["bake", "inspect"]
 
   flags, positionals = words[2..].partition(&.starts_with?("--"))
-  Inquiry.new(command, positionals[0], positionals[1]?, flags.includes?("--id"), QUESTIONS.select { |flag| flags.includes?(flag) })
+  target = positionals.shift unless positionals[0].matches?(/:\d+:\d+\z/)
+  question = Bake::Output::Question.new(target, positionals[0], positionals[1]?, flags.includes?("--id"), flags.includes?("--misses"))
+
+  Inquiry.new(command, question)
 end
 
-# Each question's answer from the library, `--why`'s first as the CLI prints
-# them, so cases don't depend on the CLI.
-def answers(dir : Path, asked : Inquiry) : Array(Bake::Output::Answer)
-  result = project_in(dir).run(relative_to: dir.to_s, traced: true)
-  asked.questions.map do |flag|
-    flag == "--why" ? result.ask_why(asked.target, asked.subject, id: asked.id) : result.ask_why_not(asked.target, asked.subject, id: asked.id)
-  end
+# The answer from the library, as the CLI prints it, so cases don't depend on
+# the CLI.
+def answer(dir : Path, asked : Inquiry) : Bake::Output::Answer
+  project_in(dir).run(relative_to: dir.to_s, traced: true).inspect(asked.question)
 end
 
 # A `.txt` transcript: `$ <command>` lines, each followed by its output.
@@ -84,7 +78,7 @@ end
 def rendered(dir : Path, asked : Inquiry, styled : Bool) : String
   text = Bake::Output::AnswerText.new(Bake::Output::Paint.new(styled, dir))
 
-  answers(dir, asked).join("\n\n") { |answer| text.render(answer) }
+  text.render(answer(dir, asked))
 end
 
 # `inspect.yml`: entries of a command, how to match, and what's expected.
@@ -95,7 +89,7 @@ def inspections(dir : Path) : Array({Inquiry, JSON::Any})
 end
 
 def answers_json(dir : Path, asked : Inquiry) : JSON::Any
-  JSON.parse(JSON.build { |json| json.array { answers(dir, asked).each { |answer| Bake::Output::AnswerJson.new(json).write(answer) } } })
+  JSON.parse(JSON.build { |json| json.array { Bake::Output::AnswerJson.new(json).write(answer(dir, asked)) } })
 end
 
 # An expectation checks only what `expected` names, unless its `match` says
@@ -161,8 +155,8 @@ def copy_of(dir : Path) : Path
   project_from(case_name(dir))
 end
 
-def fixture(dir : Path, name : String = case_name(dir), inspection : Bool = false, &block : Path ->)
-  if IGNORED_FIXTURES.includes?(case_name(dir)) || (inspection && IGNORED_INSPECTIONS)
+def fixture(dir : Path, name : String = case_name(dir), &block : Path ->)
+  if IGNORED_FIXTURES.includes?(case_name(dir))
     pending(name) { }
   else
     it(name) { block.call(dir) }
@@ -182,9 +176,9 @@ describe "Fixtures" do
     end
 
     inspections(dir).each do |asked, expectation|
-      fixture(dir, "#{case_name(dir)} #{asked.command}", inspection: true) do
+      fixture(dir, "#{case_name(dir)} #{asked.command}") do
         if error = expectation["error"]?
-          raised = expect_raises(Bake::Error) { answers(dir, asked) }
+          raised = expect_raises(Bake::Error) { answer(dir, asked) }
 
           actual = trimmed(JSON.parse(raised.diagnostic.to_json), error)
 
@@ -209,7 +203,7 @@ describe "Fixtures" do
     end
 
     transcripts(dir, "inspect.txt").each do |asked, expected|
-      fixture(dir, "#{case_name(dir)} #{asked.command}, text", inspection: true) do
+      fixture(dir, "#{case_name(dir)} #{asked.command}, text") do
         actual = rendered(dir, asked, false)
 
         actual.should eq(expected)
@@ -217,7 +211,7 @@ describe "Fixtures" do
     end
 
     transcripts(dir, "inspect.styled.txt").each do |asked, expected|
-      fixture(dir, "#{case_name(dir)} #{asked.command}, styled", inspection: true) do
+      fixture(dir, "#{case_name(dir)} #{asked.command}, styled") do
         actual = rendered(dir, asked, true)
 
         actual.should eq(styled(expected, dir))

@@ -8,6 +8,8 @@ module Bake::Domain
     getter members : Array(Member)
     # The file the model came from, for errors about its data.
     property source = ""
+    # What read it, so it can be read again as a copy.
+    property metamodel : Metamodel? = nil
 
     def initialize(@json : Hash(String, JSON::Any), @roots : Array(Member))
       @members = roots.flat_map(&.self_and_descendants)
@@ -46,7 +48,15 @@ module Bake::Domain
     def self.from_json(json : JSON::Any, metamodel : Metamodel) : Model
       root = json.as_h
       fill(root, metamodel.root)
-      new(root, children(root, metamodel.root, metamodel, nil))
+      new(root, children(root, metamodel.root, metamodel, nil)).tap(&.metamodel=(metamodel))
+    end
+
+    # The model as it stands, read again: the same members at the same
+    # indexes, sharing nothing.
+    def copy : Model
+      read = metamodel || return Model.empty
+
+      Model.from_json(JSON.parse(json.to_json), read).tap(&.source=(source))
     end
 
     private def self.member(kind : Kind, json : JSON::Any, metamodel : Metamodel, owner : Member?) : Member
