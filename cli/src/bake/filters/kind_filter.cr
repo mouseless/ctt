@@ -10,11 +10,11 @@ module Bake::Filters
     end
 
     def failure(member : Domain::Member) : Miss
-      Miss.new.text("expected kind to be ").value(to_s).text(" but it is ").value(":#{member.kind.keyword}")
+      Miss.new.text("expected kind to be ").value(to_s).text(" but it is ").value(member.kind.keyword)
     end
 
     def to_s(io : IO) : Nil
-      io << ':' << name
+      io << name
     end
   end
 end

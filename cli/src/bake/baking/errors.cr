@@ -3,7 +3,6 @@ require "../diagnostics/errors"
 module Bake::Baking
   include ErrorMacros
 
-  sheet_error AnnotationNotLastError, message: "an annotation goes on the last compound, the member it sits on"
   sheet_error BareNameError, text : String, message: "expected a value, found '#{text}'; quote text, as in \"#{text}\""
 
   sheet_error LayerAxisError, name : String, axis : String, message: "'#{name}' is already a #{axis}; a layer is a tier or a level, not both"
@@ -15,7 +14,6 @@ module Bake::Baking
     hint: Diagnostics::AskInspect.new(member.full_id, "#{named}.#{property}", "why-not", id: true)
 
   sheet_error MissingTypeError, name : String, message: "'#{name}' needs a type, as in '#{name}: string'"
-  sheet_error MixedEditsError, message: "every selector of the list must edit the same annotation, or none"
   sheet_error NoRuleError, message: "no rule starts here"
   sheet_error NotNullableError, property : String, message: "'#{property}' can't be none"
   sheet_error PropertyOnMemberError, property : String, message: "'#{property}' can't be set on a member; use add or remove to place an annotation"
@@ -27,7 +25,6 @@ module Bake::Baking
   sheet_error UnknownLayerError, name : String, names : Enumerable(String), message: "unknown tier or level '#{name}'#{Diagnostics::Hint.for(name, names)}"
   sheet_error UnknownPropertyError, named : String, property : String, properties : Enumerable(String), message: "'#{named}' has no property '#{property}'#{Diagnostics::Hint.for(property, properties)}"
   sheet_error UnknownTypeError, type : String, message: "unknown type '#{type}'#{Diagnostics::Hint.for(type, Compiler::TYPES)}"
-  sheet_error VerbOnElementError, verb : String, named : String, message: "'#{verb}' goes on the member, not on '#{named}'; drop the element to place an annotation"
   sheet_error WrongTargetError, named : String, targets : Array(String), kind : String, message: "'#{named}' goes on #{targets.join(" or ")}, not #{kind}"
   sheet_error WrongValueTypeError, property : String, type : String, given : String, message: "'#{property}' takes a #{type}, not a #{given}"
 end

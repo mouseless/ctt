@@ -4,6 +4,11 @@ module Bake::Syntax
       selectors.map(&.text).join(", ")
     end
 
+    # Where the rule ends: its selectors' last `::name`, if any.
+    def pseudo_element : PseudoElement?
+      selectors.first.compounds.last.pseudo_element
+    end
+
     def matches?(member : Domain::Member) : Bool
       selectors.any?(&.matches?(member))
     end

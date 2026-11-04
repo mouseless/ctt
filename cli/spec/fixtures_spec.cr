@@ -2,7 +2,6 @@ require "./spec_helper"
 
 SPECS_ROOT       = Path[__DIR__].parent.parent / "specs"
 IGNORED_FIXTURES = Set{
-  "00-basics/001-add-annotation",
   "00-basics/002-import-sheet",
   "00-basics/003-member-paths",
   "00-basics/004-selector-list",
@@ -14,7 +13,6 @@ IGNORED_FIXTURES = Set{
   "00-basics/908-order-syntax-errors",
   "01-annotations/001-missing-annotation",
   "01-annotations/002-annotation-properties",
-  "01-annotations/003-edit-annotation",
   "01-annotations/004-multiple-annotation",
   "01-annotations/005-annotation-filter",
   "01-annotations/006-field-filters",

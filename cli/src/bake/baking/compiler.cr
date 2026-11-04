@@ -164,12 +164,27 @@ module Bake::Baking
     private def compile_rule(rule : Syntax::Rule, base : ResolvedOrder, steps : Array(Step), rules : Array(TracedRule)) : Nil
       check(rule)
       order = @layers.resolve(base, rule.order)
-      edited = element(rule)
+      edited = edited(rule)
       rules << TracedRule.new(rule, @layers.name(order, phase(rule.declarations.first?)), @layers.name(order, Layers::CONFIGURE),
         !reads(rule).empty? || !edited.nil?)
       rule.declarations.each do |declaration|
         checking { edited ? configure(rule, edited, declaration, order, steps) : place(rule, declaration, order, steps) }
       end
+    end
+
+    # `type#order::ui-route { path: "orders"; }`: every declaration sets a
+    # property of the annotation the rule ends at.
+    private def configure(rule : Syntax::Rule, type : Domain::AnnotationType, declaration : Syntax::Declaration, order : ResolvedOrder, steps : Array(Step)) : Nil
+      value = value_for(type, declaration)
+      configured = @layers.resolve(order, declaration.order)
+      steps << step(rule, declaration, Action::Set, type, declaration.property, value, nil, configured, Layers::CONFIGURE, steps.size)
+    end
+
+    # The annotation a rule's `::name` edits.
+    private def edited(rule : Syntax::Rule) : Domain::AnnotationType?
+      part = rule.pseudo_element || return nil
+
+      @types[part.name]? || raise UnknownAnnotationError.new(part.position, part.name, @types.keys)
     end
 
     # `add` or `remove` builds; the block after `add` configures what it added.
@@ -199,30 +214,6 @@ module Bake::Baking
         wrong = kinds.find { |filter| !type.targets.includes?(filter.name) } || next
         raise WrongTargetError.new(wrong.position, type.name, type.targets, wrong.name)
       end
-    end
-
-    # `ui-route:type#order { path: "orders"; }`: every declaration sets a
-    # property of the annotation the element names.
-    private def configure(rule : Syntax::Rule, type : Domain::AnnotationType, declaration : Syntax::Declaration, order : ResolvedOrder, steps : Array(Step)) : Nil
-      if VERBS.has_key?(declaration.property)
-        raise VerbOnElementError.new(declaration.position, declaration.property, type.name)
-      end
-
-      value = value_for(type, declaration)
-      configured = @layers.resolve(order, declaration.order)
-      steps << step(rule, declaration, Action::Set, type, declaration.property, value, nil, configured, Layers::CONFIGURE, steps.size)
-    end
-
-    # The annotation a rule edits: its selectors' last element, the same in
-    # every selector of the list.
-    private def element(rule : Syntax::Rule) : Domain::AnnotationType?
-      lasts = rule.selectors.map(&.compounds.last)
-      names = lasts.map(&.element).uniq
-      raise MixedEditsError.new(rule.position) if names.size > 1
-
-      name = names.first || return nil
-      compound = lasts.first
-      @types[name]? || raise UnknownAnnotationError.new(compound.position, name, @types.keys)
     end
 
     private def step(rule : Syntax::Rule, declaration : Syntax::Declaration, action : Action, type : Domain::AnnotationType,
@@ -267,12 +258,7 @@ module Bake::Baking
     end
 
     private def check(rule : Syntax::Rule) : Nil
-      rule.selectors.each do |selector|
-        check_kinds(selector)
-        selector.compounds[0...-1].each do |compound|
-          compound.element.try { raise AnnotationNotLastError.new(compound.position) }
-        end
-      end
+      rule.selectors.each { |selector| check_kinds(selector) }
     end
 
     # `:annotation(entity[rank])` filters on properties the sheets declare;

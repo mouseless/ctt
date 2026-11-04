@@ -24,23 +24,34 @@ module Bake::Parsing
 
     private def parse_compound : Syntax::Compound
       start = cursor.current
-      element = element_start? ? cursor.advance.text : nil
+      element = element_start? ? cursor.advance : nil
       filters = [] of Filters::Filter
+      # In enrich targets the element is the member's kind; `*` is any.
+      filters << Filters::KindFilter.new(element.text, element.position) if element && element.kind.name?
       while filter_start?
         break if cursor.current.spaced && (element || !filters.empty?)
 
         filters << parse_filter
       end
 
-      raise ExpectedError.new(start.position, "a selector", cursor.describe(start)) if element.nil? && filters.empty?
+      pseudo_element = parse_pseudo_element if cursor.current.kind.double_colon? && !cursor.current.spaced
+      raise ExpectedError.new(start.position, "a selector", cursor.describe(start)) if element.nil? && filters.empty? && pseudo_element.nil?
 
-      Syntax::Compound.new(element, filters, start.position)
+      Syntax::Compound.new(filters, start.position, pseudo_element)
+    end
+
+    # `::name`; its parentheses come later.
+    private def parse_pseudo_element : Syntax::PseudoElement
+      marker = cursor.advance
+      name = expect_attached_name(marker)
+      raise Diagnostics::NotSupportedError.new(marker.position, "::#{name.text}()") if attached?(TokenKind::LeftParen)
+
+      Syntax::PseudoElement.new(name.text, marker.position)
     end
 
     private def parse_filter : Filters::Filter
       marker = cursor.advance
       return parse_field(marker) if marker.kind.left_bracket?
-      raise Diagnostics::NotSupportedError.new(marker.position, "::#{cursor.current.text}") if marker.kind.double_colon?
       raise Diagnostics::NotSupportedError.new(marker.position, "#(…)") if marker.kind.hash? && attached?(TokenKind::LeftParen)
 
       name = expect_attached_name(marker)
@@ -132,7 +143,7 @@ module Bake::Parsing
     end
 
     private def compound_start? : Bool
-      element_start? || filter_start?
+      element_start? || filter_start? || cursor.current.kind.double_colon?
     end
 
     private def element_start? : Bool
@@ -142,7 +153,7 @@ module Bake::Parsing
     private def filter_start? : Bool
       kind = cursor.current.kind
 
-      kind.colon? || kind.hash? || kind.dot? || kind.left_bracket? || kind.double_colon?
+      kind.colon? || kind.hash? || kind.dot? || kind.left_bracket?
     end
 
     private def cursor : TokenCursor

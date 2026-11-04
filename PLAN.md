@@ -49,8 +49,11 @@ baked coverage gaps for annotations and relations, from G10 on, in
       brackets uncommented, any other gap or question it answers, PLAN.md items
       made moot, and dead code (the kebab mapping of filter values, the
       element-less compound, the kind as a pseudo in enrich, `:id()`); then
-      [docs/architecture.md](docs/architecture.md), the real binary, and a
-      grammar probe run
+      [docs/architecture.md](docs/architecture.md) for the systemic changes (the
+      enrich and compose phases, the kind as element, pseudo-elements, the
+      model's `$annotations` and `$relations` maps and `Member`'s live
+      `Annotation` records, nested brackets), the real binary, and a grammar
+      probe run
   - Bake is a transformation language working in two phases, each with two
     structures: enrich, annotations and relations on the input model's fixed
     tree, then compose, slots and nodes making the output tree. `define node` is

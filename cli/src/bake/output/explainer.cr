@@ -76,9 +76,9 @@ module Bake::Output
       @trace.entries(member).reverse.find { |entry| entry.verb == REMOVED && same?(entry.subject, subject) }
     end
 
-    # `ui-route.path`: the rules that set the property and miss. An element
-    # rule whose selector matches still misses a member without the
-    # annotation, since there is nothing to configure.
+    # `ui-route.path`: the rules that set the property and miss. An edit
+    # whose selector matches still misses a member without the annotation,
+    # since there is nothing to configure.
     private def asked_property(member : Domain::Member, subject : String) : NameMisses
       named, property = subject.split('.', 2)
       rules = @trace.rules.select { |traced| sets?(traced.rule, named, property) }
@@ -106,9 +106,9 @@ module Bake::Output
       end
     end
 
-    # The rule names the annotation as its element, to configure it.
+    # The rule ends at the annotation, `::name`, to configure it.
     private def edits?(rule : Syntax::Rule, named : String) : Bool
-      rule.selectors.first.compounds.last.element.try { |element| same?(element, named) } || false
+      rule.pseudo_element.try { |part| same?(part.name, named) } || false
     end
 
     private def same?(name : String, other : String) : Bool
