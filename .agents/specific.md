@@ -45,8 +45,10 @@ YAML instead of text, essentials instead of prose. The human doc then carries
 nothing only agents use, the agent doc only what agents need, condensed, and the
 two change together. The language spec stays the one contract;
 `docs/agents/language.md` is its short form, built constructs only, with its own
-syntax summary in place of the EBNF: building a construct adds it there, checked
-by running its examples. Human docs favour samples and visuals (ASCII or mermaid
+syntax summary in place of the EBNF: building a construct adds it there.
+`cli/spec/agent_docs_spec.cr` runs every agent doc's ```` ```bake ```` blocks,
+joined into one sheet, on the corpus metamodel and a small model, failing on any
+error or warning. Human docs favour samples and visuals (ASCII or mermaid
 diagrams) over prose, never dropping a rule; agent docs skip visuals, and fence
 sheets as ```` ```bake ````, where human docs use ```` ```css ```` for its
 highlighting. Split another doc only with the user's go.
