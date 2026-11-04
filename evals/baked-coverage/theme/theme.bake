@@ -3,7 +3,7 @@
 config {
   order {
     slots: theme defaults;
-    components: theme defaults;
+    nodes: theme defaults;
   }
 }
 

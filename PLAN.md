@@ -26,7 +26,8 @@ baked coverage gaps for annotations and relations, from G10 on, in
   the corpus, the coverage sheets, the sample and the code before anything
   below.
   - Migration, a checkpoint for review after each of the first two steps (both
-    written and reviewed 2026-11-04; the code is next):
+    written and reviewed 2026-11-04; the code done the same day, every case
+    green; the wrap-up is next):
     - the spec: [docs/bake.ebnf](docs/bake.ebnf) first,
       [docs/symbols.md](docs/symbols.md) (`..`), every
       [docs/language/](docs/language/README.md) file the design touches

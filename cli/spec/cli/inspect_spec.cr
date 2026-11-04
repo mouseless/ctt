@@ -1,7 +1,7 @@
 require "../spec_helper"
 
 describe "bake inspect" do
-  pending "inspects with --why from main.bake in the current folder" do
+  it "inspects with --why from main.bake in the current folder" do
     cwd = CLI_FIXTURES / "09-export" / "001-export-model"
 
     actual = cli(["inspect", "type", "--why"], cwd)
@@ -10,7 +10,7 @@ describe "bake inspect" do
     actual.output.should eq("why -> type Customer\n  entity\n    M±B+0000 +++ type -> main.bake:13:3\n")
   end
 
-  pending "inspects the entry sheet given before the command" do
+  it "inspects the entry sheet given before the command" do
     cwd = CLI_FIXTURES / "09-export"
 
     actual = cli(["001-export-model/main.bake", "inspect", "type", "--why"], cwd)
@@ -19,7 +19,7 @@ describe "bake inspect" do
     actual.output.should eq("why -> type Customer\n  entity\n    M±B+0000 +++ type -> 001-export-model/main.bake:13:3\n")
   end
 
-  pending "puts inspect's answers in the JSON document, one per question" do
+  it "puts inspect's answers in the JSON document, one per question" do
     cwd = CLI_FIXTURES / "00-basics" / "003-member-paths"
 
     actual = cli(["inspect", "method#delete", "dangerous", "--why", "--why-not", "--format", "json"], cwd)
@@ -30,7 +30,7 @@ describe "bake inspect" do
     actual.errors.should eq("")
   end
 
-  pending "hints at --id when a target that doesn't parse is a member's full id" do
+  it "hints at --id when a target that doesn't parse is a member's full id" do
     cwd = CLI_FIXTURES / "00-basics" / "003-member-paths"
 
     actual = cli(["inspect", "Customer.Delete", "--why"], cwd)
@@ -57,16 +57,16 @@ describe "bake inspect" do
     actual.errors.should start_with("inspect takes a target and a name, not 3 arguments\n")
   end
 
-  pending "takes one selector as the target" do
+  it "takes one selector as the target" do
     cwd = CLI_FIXTURES / "09-export" / "001-export-model"
 
     actual = cli(["inspect", "type {", "--why"], cwd)
 
     actual.code.should eq(1)
-    actual.errors.should eq("target:1:7: error: unexpected '{' after the selector\n")
+    actual.errors.should eq("target:1:6: error: unexpected '{' after the selector\n")
   end
 
-  pending "asks inspect for a target" do
+  it "asks inspect for a target" do
     cwd = CLI_FIXTURES / "09-export" / "001-export-model"
 
     actual = cli(["inspect", "--why"], cwd)
@@ -92,7 +92,7 @@ describe "bake inspect" do
     File.exists?(cwd / "obj").should be_false
   end
 
-  pending "prints each stage it runs with --timings: parse, prepare, run" do
+  it "prints each stage it runs with --timings: parse, prepare, run" do
     cwd = CLI_FIXTURES / "09-export" / "001-export-model"
 
     actual = cli(["inspect", "type", "--why", "--timings"], cwd)

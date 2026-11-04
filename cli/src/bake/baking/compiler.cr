@@ -59,25 +59,42 @@ module Bake::Baking
       end
     end
 
-    # A rule reading a property that's set after it never sees the value: a
-    # build when a configure in its tier sets it, since phases are never
-    # written, or any rule when one in the same order slot, written after
-    # it, does. Warned at the filter, naming the first such setter.
+    # A rule reading a property or a field that's set after it never sees
+    # the value: a build when a configure in its tier sets it, since phases
+    # are never written, or any rule when one in the same order slot,
+    # written after it, does. Warned at the filter, naming the first such
+    # setter.
     private def phase_warnings(steps : Array(Step)) : Array(Diagnostics::Diagnostic)
       sets = steps.select { |step| step.action.set? && step.property }
       warned = Set({Position, Int32, String}).new
+      fields = steps.select(&.action.field?)
       warnings = [] of Diagnostics::Diagnostic
       steps.each do |step|
         property_reads(step.rule).each do |filter, property|
           setter = sets.find { |set| set.rule != step.rule && set.name_id == filter.id && set.property == property && unseen?(step, set) }
           next unless setter && warned.add?({step.rule.position, filter.id, property})
 
-          read = "reads #{filter.name}.#{property}, which #{setter.rule.position} sets"
-          warnings << Diagnostics::Diagnostic.at(filter.position, Diagnostics::Diagnostic::WARNING, setter.key == step.key ? "#{read} later at the same order; give one of them an order" : "#{read} after this build, in the configure phase; build it in a later tier")
+          warnings << unseen_warning(filter.position, "#{filter.name}.#{property}", step, setter)
+        end
+        field_reads(step.rule).each do |filter|
+          setter = fields.find { |set| set.rule != step.rule && set.name_id == filter.id && unseen?(step, set) }
+          next unless setter && warned.add?({step.rule.position, filter.id, ""})
+
+          warnings << unseen_warning(filter.position, filter.name, step, setter)
         end
       end
 
       warnings
+    end
+
+    private def unseen_warning(at : Position, read : String, step : Step, setter : Step) : Diagnostics::Diagnostic
+      text = "reads #{read}, which #{setter.rule.position} sets"
+      Diagnostics::Diagnostic.at(at, Diagnostics::Diagnostic::WARNING, setter.key == step.key ? "#{text} later at the same order; give one of them an order" : "#{text} after this build, in the configure phase; build it in a later tier")
+    end
+
+    # The member fields a rule's selectors read: `[rank]`, `[name^="Get"]`.
+    private def field_reads(rule : Syntax::Rule) : Array(Filters::FieldFilter)
+      rule.selectors.flat_map { |selector| selector.compounds.flat_map { |compound| compound.filters.compact_map(&.as?(Filters::FieldFilter)) } }
     end
 
     private def unseen?(reader : Step, setter : Step) : Bool

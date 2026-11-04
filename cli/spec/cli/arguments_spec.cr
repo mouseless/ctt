@@ -1,7 +1,7 @@
 require "../spec_helper"
 
 describe "bake arguments" do
-  pending "reads main.bake in the folder given as the entry" do
+  it "reads main.bake in the folder given as the entry" do
     cwd = project_from("09-export/001-export-model")
 
     actual = cli([".", "run"], cwd)
@@ -10,7 +10,7 @@ describe "bake arguments" do
     actual.output.should eq("wrote obj/model.baked.json\n")
   end
 
-  pending "reads main.bake in a folder given by name" do
+  it "reads main.bake in a folder given by name" do
     cwd = CLI_FIXTURES / "09-export"
 
     actual = cli(["001-export-model", "inspect", "type", "--why"], cwd)
@@ -19,7 +19,7 @@ describe "bake arguments" do
     actual.output.should eq("why -> type Customer\n  entity\n    M±B+0000 +++ type -> 001-export-model/main.bake:13:3\n")
   end
 
-  pending "reads a command's name as the command, even when a folder has it" do
+  it "reads a command's name as the command, even when a folder has it" do
     cwd = project_from("09-export/001-export-model")
     Dir.mkdir(cwd / "run")
     File.write(cwd / "run" / "main.bake", "unknown-block\n")

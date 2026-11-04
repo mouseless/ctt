@@ -1,7 +1,7 @@
 require "../spec_helper"
 
 describe "bake check" do
-  pending "checks the sheets without writing, summarizing on stderr" do
+  it "checks the sheets without writing, summarizing on stderr" do
     cwd = project_from("09-export/001-export-model")
 
     actual = cli(["check"], cwd)
@@ -32,7 +32,7 @@ describe "bake check" do
     run.code.should eq(1)
   end
 
-  pending "prints check's document with --format json" do
+  it "prints check's document with --format json" do
     cwd = project_from("09-export/001-export-model")
 
     actual = cli(["check", "--format", "json"], cwd)

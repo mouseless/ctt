@@ -11,7 +11,7 @@ module Bake
     plain_error EntryCountError, UsageError, count : Int32, message: "Pass one entry sheet, not #{count}"
     plain_error InspectArgumentsError, UsageError, count : Int32, message: "inspect takes a target and a name, not #{count} arguments"
     plain_error InspectQuestionError, UsageError, message: "inspect needs --why, --why-not or both"
-    plain_error InspectTargetError, UsageError, message: "inspect needs a target, as in bake inspect ':type#order' --why"
+    plain_error InspectTargetError, UsageError, message: "inspect needs a target, as in bake inspect 'type#order' --why"
     plain_error MissingValueError, UsageError, option : String, message: "Missing value for #{option}"
     plain_error NoEntryError, UsageError, message: "No #{Project::ENTRY} here; pass an entry sheet"
     plain_error NoEntryInFolderError, UsageError, folder : String, message: "No #{Project::ENTRY} in '#{folder}'"

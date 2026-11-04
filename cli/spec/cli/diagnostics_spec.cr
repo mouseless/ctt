@@ -10,7 +10,7 @@ describe "bake diagnostics" do
     actual.errors.should eq("main.bake:2:3: error: unknown setting 'ordr'; did you mean 'order'?\n")
   end
 
-  pending "fails on a warning with --mode production" do
+  it "fails on a warning with --mode production" do
     cwd = project_from("07-orders/008-unknown-neighbour")
 
     actual = cli(["--mode", "production"], cwd)
@@ -30,7 +30,7 @@ describe "bake diagnostics" do
     ENV.delete("BAKE_HYPERLINK")
   end
 
-  pending "takes prod for production and dev for development" do
+  it "takes prod for production and dev for development" do
     cwd = project_from("07-orders/008-unknown-neighbour")
 
     prod = cli(["--mode", "prod"], cwd)

@@ -1,7 +1,7 @@
 require "../spec_helper"
 
 describe "bake --format" do
-  pending "prints one JSON document with --format json" do
+  it "prints one JSON document with --format json" do
     cwd = project_from("09-export/001-export-model")
 
     actual = cli(["--format", "json"], cwd)
@@ -12,7 +12,7 @@ describe "bake --format" do
     File.exists?(cwd / "obj" / "model.baked.json").should be_true
   end
 
-  pending "prints the document as YAML with --format yaml, short lists inline" do
+  it "prints the document as YAML with --format yaml, short lists inline" do
     cwd = project_from("09-export/001-export-model")
 
     actual = cli(["--format", "yaml", "--dry"], cwd)
@@ -28,9 +28,6 @@ describe "bake --format" do
     {"07-orders/008-unknown-neighbour", [] of String},
   }.each do |fixture, args|
     name = "writes YAML holding exactly the JSON's data: #{fixture} #{args.join(" ")}"
-    # pending until the code reads annotations' $name (PLAN.md, the redesign)
-    next pending(name) { } if {"10-output/004-annotation-notes", "08-model/007-dotted-names"}.includes?(fixture)
-
     it name do
       cwd = project_from(fixture)
       args += ["--dry"] if args.empty?
@@ -59,7 +56,7 @@ describe "bake --format" do
     actual.errors.should start_with("--format: unknown format 'xml'; use text, json or yaml\n")
   end
 
-  pending "puts warnings in the JSON document" do
+  it "puts warnings in the JSON document" do
     cwd = project_from("07-orders/008-unknown-neighbour")
 
     actual = cli(["--format", "json"], cwd)
@@ -69,7 +66,7 @@ describe "bake --format" do
     actual.errors.should eq("")
   end
 
-  pending "puts an error in the JSON document, with exit code 1" do
+  it "puts an error in the JSON document, with exit code 1" do
     cwd = project_from("01-annotations/903-missing-property")
 
     actual = cli(["--format", "json"], cwd)
@@ -82,7 +79,7 @@ describe "bake --format" do
     actual.errors.should eq("")
   end
 
-  pending "puts every error in the JSON document" do
+  it "puts every error in the JSON document" do
     cwd = CLI_FIXTURES / "00-basics" / "905-several-errors"
 
     actual = cli(["--format", "json"], cwd)

@@ -1,7 +1,7 @@
 require "../spec_helper"
 
 describe "bake --agent" do
-  pending "prints YAML with --agent" do
+  it "prints YAML with --agent" do
     cwd = project_from("09-export/001-export-model")
 
     actual = cli(["--agent", "--dry"], cwd)
@@ -9,7 +9,7 @@ describe "bake --agent" do
     actual.output.should eq("files: [obj/model.baked.json]\ndry: true\ndiagnostics: []\nanswers: []\n")
   end
 
-  pending "takes BAKE_AGENT=1 for --agent" do
+  it "takes BAKE_AGENT=1 for --agent" do
     cwd = project_from("09-export/001-export-model")
     ENV["BAKE_AGENT"] = "1"
 
@@ -28,7 +28,7 @@ describe "bake --agent" do
     JSON.parse(actual.output)["dry"].should eq(JSON::Any.new(true))
   end
 
-  pending "takes the AGENT variable an agent sets for --agent" do
+  it "takes the AGENT variable an agent sets for --agent" do
     cwd = project_from("09-export/001-export-model")
     ENV["AGENT"] = "claude-code"
 
@@ -39,7 +39,7 @@ describe "bake --agent" do
     ENV.delete("AGENT")
   end
 
-  pending "detects an agent by its own variable" do
+  it "detects an agent by its own variable" do
     cwd = project_from("09-export/001-export-model")
     ENV["CLAUDECODE"] = "1"
 
@@ -50,7 +50,7 @@ describe "bake --agent" do
     ENV.delete("CLAUDECODE")
   end
 
-  pending "detects no agent with BAKE_AGENT=0" do
+  it "detects no agent with BAKE_AGENT=0" do
     cwd = project_from("09-export/001-export-model")
     ENV["CLAUDECODE"] = "1"
     ENV["BAKE_AGENT"] = "0"

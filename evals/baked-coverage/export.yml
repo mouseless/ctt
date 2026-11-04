@@ -100,7 +100,7 @@ expected:
           - name: Parent
             $annotations:
               group: true
-              uiRoute: { path: /parents/[id] }
+              uiRoute: { path: "/parents/[id]" }
             constructors:
             - name: .ctor
               parameters:
@@ -214,7 +214,7 @@ expected:
           - name: Entity
             $annotations:
               group: true
-              uiRoute: { path: /entities/[id] }
+              uiRoute: { path: "/entities/[id]" }
             properties:
             - name: Unique
               $annotations:
@@ -257,7 +257,7 @@ expected:
             - name: NewParent
               $annotations:
                 group: true
-                uiRoute: { path: /form-sample/parents/new }
+                uiRoute: { path: "/form-sample/parents/new" }
               parameters:
               - name: surname
                 $annotations:
