@@ -1,5 +1,5 @@
-$ bake inspect 'type#order' --why
-why -> type Order
-  entity
+$ bake inspect annotations 'type#order'
+type Order
+- entity
     T±B+0000 --- type#order -> "themes keep orders plain" -> main.bake:12:3
-  ~~M±B+0000 +++ type -> main.bake:13:3~~
+  X M±B+0000 +++ type -> main.bake:13:3 X

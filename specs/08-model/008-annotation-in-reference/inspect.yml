@@ -1,12 +1,11 @@
-- command: bake inspect 'type' order-like --why --why-not
+- command: bake inspect annotations 'type::order-like' --misses
   expected:
   - members:
     - member: SpecialOrder
       names:
-      - name: order-like
-        rules: 1
+      - {name: order-like, rules: 1}
     - member: Receipt
       names:
       - name: order-like
-        misses:
-        - expected: 'expected [base:annotation(ui-route[path="orders"])] but its base is type Invoice'
+        history:
+        - {change: missed, expected: 'expected [base:annotation(ui-route[path="orders"])] but its base is type Invoice'}

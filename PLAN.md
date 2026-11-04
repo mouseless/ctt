@@ -31,10 +31,10 @@ compose redesign is done (2026-11-04): spec, corpus, sheets and code.
   probe's setup and the items below that name them. Answers for relations, slots
   and nodes come with those targets. Two things the code shows today: a multiple
   annotation's instances share one history (the `api-action[0]` indexes fix
-  that), and setting a member's field isn't traced, so whether inspect explains
-  fields is still open. Then the grammar probe run the redesign changed (its
-  setup is already on the new syntax), held until the redesign and inspect
-  settle.
+  that), and setting a member's field isn't traced, though inspect explains
+  fields (decided 2026-11-04, [docs/cli.md](docs/cli.md#details)), so field sets
+  get traced too. Then the grammar probe run the redesign changed (its setup is
+  already on the new syntax), held until the redesign and inspect settle.
 - [ ] Baked coverage gaps, annotations and relations: settle in
   [docs/language/](docs/language/README.md) what the coverage check found for
   them, so every domain and REST rule of

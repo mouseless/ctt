@@ -1,15 +1,17 @@
-- command: bake inspect 'type#order' --why
+- command: bake inspect annotations 'type#order'
   match: exact
   expected:
-  - question: why
-    target: "type#order"
+  - target: annotations
+    selector: type#order
     id: false
-    name: null
+    property: null
+    misses: false
     members:
     - member: Order
       kind: type
-      values:
+      names:
       - name: ui-route
+        has: true
         history:
         - standing: true
           change: added
@@ -20,9 +22,10 @@
             line: 16
             column: 3
             order: M±B+0000
-            selectors: ["type#order"]
+            selectors: [type#order]
             reason: orders get a route
       - name: ui-route.path
+        has: true
         history:
         - standing: true
           change: set
@@ -33,9 +36,10 @@
             line: 16
             column: 3
             order: M~B+0000
-            selectors: ["type#order"]
+            selectors: [type#order]
             reason: orders get a route
       - name: ui-route.rank
+        has: true
         history:
         - standing: true
           change: set
@@ -46,9 +50,10 @@
             line: 16
             column: 3
             order: M~B+0000
-            selectors: ["type#order"]
+            selectors: [type#order]
             reason: orders get a route
       - name: ui-route.hidden
+        has: true
         history:
         - standing: true
           change: set
@@ -59,38 +64,51 @@
             line: 16
             column: 3
             order: M~B+0000
-            selectors: ["type#order"]
+            selectors: [type#order]
             reason: orders get a route
     hint: null
-- command: bake inspect 'type#order' ui-route.path --why-not
+- command: bake inspect annotations 'type#order::ui-route' path --misses
   match: exact
   expected:
-  - question: why-not
-    target: "type#order"
+  - target: annotations
+    selector: type#order::ui-route
     id: false
-    name: ui-route.path
+    property: path
+    misses: true
     members:
     - member: Order
       kind: type
       names:
       - name: ui-route.path
+        has: true
         rules: 1
-        removal: null
-        misses: []
+        history:
+        - standing: true
+          change: set
+          value: orders
+          paths: [0]
+          rule:
+            file: main.bake
+            line: 16
+            column: 3
+            order: M~B+0000
+            selectors: [type#order]
+            reason: orders get a route
     hint: null
-- command: bake inspect 'type#order' ui-route.title --why-not
+- command: bake inspect annotations 'type#order::ui-route' title --misses
   match: exact
   expected:
-  - question: why-not
-    target: "type#order"
+  - target: annotations
+    selector: type#order::ui-route
     id: false
-    name: ui-route.title
+    property: title
+    misses: true
     members:
     - member: Order
       kind: type
       names:
       - name: ui-route.title
+        has: false
         rules: 0
-        removal: null
-        misses: []
+        history: []
     hint: null

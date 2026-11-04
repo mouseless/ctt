@@ -1,12 +1,12 @@
-$ bake inspect 'customer.name' --why
-[green bold]why[/] → [yellow bold]customer.name[/]
+$ bake inspect annotations 'customer.name'
+[bold]customer.name[/]
   [gray](nothing matches)[/]
-[cyan]hint:[/] bake inspect 'customer.name' --id --why
+[cyan]hint:[/] bake inspect annotations 'customer.name' --id
 
-$ bake inspect 'customer.name' --id --why
-[green bold]why[/] → [yellow bold]property customer.name[/]
+$ bake inspect annotations 'customer.name' --id
+[bold]property customer.name[/]
   [gray](no rules hit)[/]
 
-$ bake inspect 'customer.nope' --why
-[green bold]why[/] → [yellow bold]customer.nope[/]
+$ bake inspect annotations 'customer.nope'
+[bold]customer.nope[/]
   [gray](nothing matches)[/]

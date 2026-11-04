@@ -1,15 +1,17 @@
-- command: bake inspect 'type#order' --why
+- command: bake inspect annotations 'type#order'
   match: exact
   expected:
-  - question: why
-    target: "type#order"
+  - target: annotations
+    selector: type#order
     id: false
-    name: null
+    property: null
+    misses: false
     members:
     - member: Order
       kind: type
-      values:
+      names:
       - name: entity
+        has: false
         history:
         - standing: true
           change: removed
@@ -20,7 +22,7 @@
             line: 12
             column: 3
             order: T±B+0000
-            selectors: ["type#order"]
+            selectors: [type#order]
             reason: themes keep orders plain
         - standing: false
           change: added
@@ -31,6 +33,6 @@
             line: 13
             column: 3
             order: M±B+0000
-            selectors: ["type"]
+            selectors: [type]
             reason: null
     hint: null

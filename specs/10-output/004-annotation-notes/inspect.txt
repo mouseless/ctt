@@ -1,60 +1,50 @@
-$ bake inspect 'method#delete' --why
-why -> method Customer.Delete
-  dangerous
+$ bake inspect annotations 'method#delete'
+method Customer.Delete
++ dangerous
     M±B+0000 +++ type.entity method#delete -> "deleting an entity can't be undone" -> main.bake:11:3
-why -> method Order.Delete
+method Order.Delete
   (no rules hit)
 
-$ bake inspect 'type#customer' --why
-why -> type Customer
-  entity
+$ bake inspect annotations 'type#customer'
+type Customer
++ entity
              from the model
 
-$ bake inspect 'method#delete' dangerous --why-not
-why not -> method Customer.Delete
-  dangerous
+$ bake inspect annotations 'method#delete::dangerous' --misses
+method Customer.Delete
++ dangerous
+    M±B+0000 +++ type.entity method#delete -> "deleting an entity can't be undone" -> main.bake:11:3
     (every rule adding dangerous hits)
-why not -> method Order.Delete
-  dangerous
-    M±B+0000 type.entity method#delete -> expected an owner to match type.entity but none does -> main.bake:11:3
+method Order.Delete
+- dangerous
+    M±B+0000 xxx type.entity method#delete -> expected an owner to match type.entity but none does -> main.bake:11:3
 
-$ bake inspect 'parameter#id' key --why-not
-why not -> parameter Customer.Delete.id
-  key
+$ bake inspect annotations 'parameter#id::key' --misses
+parameter Customer.Delete.id
++ key
+    M±B+0000 +++ type.entity method#delete parameter#id -> "an entity's delete takes its key" -> main.bake:20:3
     (every rule adding key hits)
-why not -> parameter Customer.Update.id
-  key
-    M±B+0000 type.entity method#delete parameter#id -> expected an owner to match method#delete but none does -> main.bake:20:3
-why not -> parameter Order.Delete.id
-  key
-    M±B+0000 type.entity method#delete parameter#id -> expected an owner to match type.entity but none does -> main.bake:20:3
+parameter Customer.Update.id
+- key
+    M±B+0000 xxx type.entity method#delete parameter#id -> expected an owner to match method#delete but none does -> main.bake:20:3
+parameter Order.Delete.id
+- key
+    M±B+0000 xxx type.entity method#delete parameter#id -> expected an owner to match type.entity but none does -> main.bake:20:3
 
-$ bake inspect 'type#customer' secret --why-not
-why not -> type Customer
-  secret
+$ bake inspect annotations 'type#customer::secret' --misses
+type Customer
+- secret
     (no rule adds secret)
 
-$ bake inspect 'method#delete' --why-not
-why not -> method Customer.Delete
-  key
-    M±B+0000 type.entity method#delete parameter#id -> expected kind to be parameter but it is method -> main.bake:20:3
-why not -> method Order.Delete
-  dangerous
-    M±B+0000 type.entity method#delete -> expected an owner to match type.entity but none does -> main.bake:11:3
-  key
-    M±B+0000 type.entity method#delete parameter#id -> expected kind to be parameter but it is method -> main.bake:20:3
-
-$ bake inspect 'method#delete' dangerous --why --why-not
-why -> method Customer.Delete
-  dangerous
+$ bake inspect annotations 'method#delete' --misses
+method Customer.Delete
++ dangerous
     M±B+0000 +++ type.entity method#delete -> "deleting an entity can't be undone" -> main.bake:11:3
-why -> method Order.Delete
-  dangerous
-    (no rules hit)
-
-why not -> method Customer.Delete
-  dangerous
     (every rule adding dangerous hits)
-why not -> method Order.Delete
-  dangerous
-    M±B+0000 type.entity method#delete -> expected an owner to match type.entity but none does -> main.bake:11:3
+- key
+    M±B+0000 xxx type.entity method#delete parameter#id -> expected kind to be parameter but it is method -> main.bake:20:3
+method Order.Delete
+- dangerous
+    M±B+0000 xxx type.entity method#delete -> expected an owner to match type.entity but none does -> main.bake:11:3
+- key
+    M±B+0000 xxx type.entity method#delete parameter#id -> expected kind to be parameter but it is method -> main.bake:20:3

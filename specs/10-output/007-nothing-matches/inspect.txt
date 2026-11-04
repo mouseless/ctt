@@ -1,7 +1,9 @@
-$ bake inspect 'type#nope' --why
-why -> type#nope
+$ bake inspect annotations 'type#nope'
+type#nope
   (nothing matches)
 
-$ bake inspect 'type#customer' --why-not
-why not -> type Customer
-  (every rule hits)
+$ bake inspect annotations 'type#customer' --misses
+type Customer
++ entity
+    M±B+0000 +++ type#customer -> "customers are entities" -> main.bake:10:3
+    (every rule adding entity hits)

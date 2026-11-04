@@ -1,26 +1,26 @@
-- command: bake inspect 'parameter' edited --why-not
+- command: bake inspect annotations 'parameter::edited' --misses
   expected:
   - members:
     - member: Order.Update.note
       kind: parameter
       names:
-      - name: edited
-        rules: 1
-        misses: []
+      - {name: edited, rules: 1}
     - member: Order.Cancel.note
       kind: parameter
       names:
       - name: edited
-        misses:
-        - expected: "expected [method#update] but its method is method Order.Cancel"
-          rule: { line: 27 }
-- command: bake inspect 'type#draft' derived-entity --why-not
+        history:
+        - change: missed
+          expected: expected [method#update] but its method is method Order.Cancel
+          rule: {line: 27}
+- command: bake inspect annotations 'type#draft::derived-entity' --misses
   expected:
   - members:
     - member: Draft
       kind: type
       names:
       - name: derived-entity
-        misses:
-        - expected: "expected [base.entity] but it has no base"
-          rule: { line: 26 }
+        history:
+        - change: missed
+          expected: expected [base.entity] but it has no base
+          rule: {line: 26}

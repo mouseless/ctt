@@ -1,30 +1,30 @@
-- command: bake inspect 'column#total' --why
+- command: bake inspect annotations 'column#total'
   expected:
   - members:
     - member: Sales.Orders.Total
       kind: column
-      values:
+      names:
       - name: money
         history:
         - standing: true
           change: added
-          rule: { line: 21 }
-- command: bake inspect 'table' --why
+          rule: {line: 21}
+- command: bake inspect annotations 'table'
   expected:
   - members:
     - member: Sales.Orders
       kind: table
-      values:
+      names:
       - name: audited
         history:
         - standing: true
           change: added
-          rule: { line: 22 }
+          rule: {line: 22}
     - member: Sales.Customers
       kind: table
-      values:
+      names:
       - name: audited
         history:
         - standing: true
           change: added
-          rule: { line: 22 }
+          rule: {line: 22}

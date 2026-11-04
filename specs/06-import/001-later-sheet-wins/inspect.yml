@@ -1,13 +1,13 @@
-- command: bake inspect 'type#order' --why
+- command: bake inspect annotations 'type#order'
   expected:
   - members:
     - member: Order
-      values:
+      names:
       - name: entity
         history:
         - standing: true
           change: removed
-          rule: { line: 2, file: rules/b-cleanup.bake }
+          rule: {line: 2, file: rules/b-cleanup.bake}
         - standing: false
           change: added
-          rule: { line: 6, file: rules/a-base.bake }
+          rule: {line: 6, file: rules/a-base.bake}

@@ -1,15 +1,17 @@
-- command: bake inspect 'type#order' --why
+- command: bake inspect annotations 'type#order'
   match: exact
   expected:
-  - question: why
-    target: "type#order"
+  - target: annotations
+    selector: type#order
     id: false
-    name: null
+    property: null
+    misses: false
     members:
     - member: Order
       kind: type
-      values:
+      names:
       - name: tag
+        has: true
         history:
         - standing: true
           change: added
@@ -20,7 +22,7 @@
             line: 19
             column: 3
             order: M±B+0000
-            selectors: ["type#order"]
+            selectors: [type#order]
             reason: null
         - standing: true
           change: added
@@ -31,9 +33,10 @@
             line: 18
             column: 3
             order: M±B+0000
-            selectors: ["type#order"]
+            selectors: [type#order]
             reason: a multiple annotation appends
       - name: owner
+        has: true
         history:
         - standing: true
           change: added
@@ -44,7 +47,7 @@
             line: 23
             column: 3
             order: M±B+0000
-            selectors: ["type#order"]
+            selectors: [type#order]
             reason: null
         - standing: false
           change: added
@@ -55,9 +58,24 @@
             line: 22
             column: 3
             order: M±B+0000
-            selectors: ["type#order"]
+            selectors: [type#order]
             reason: a single one replaces
-      - name: tag.label
+      - name: tag[0].label
+        has: true
+        history:
+        - standing: true
+          change: set
+          value: sales
+          paths: [0]
+          rule:
+            file: main.bake
+            line: 18
+            column: 3
+            order: M~B+0000
+            selectors: [type#order]
+            reason: a multiple annotation appends
+      - name: tag[1].label
+        has: true
         history:
         - standing: true
           change: set
@@ -68,20 +86,10 @@
             line: 19
             column: 3
             order: M~B+0000
-            selectors: ["type#order"]
+            selectors: [type#order]
             reason: null
-        - standing: true
-          change: set
-          value: sales
-          paths: [0]
-          rule:
-            file: main.bake
-            line: 18
-            column: 3
-            order: M~B+0000
-            selectors: ["type#order"]
-            reason: a multiple annotation appends
       - name: owner.team
+        has: true
         history:
         - standing: true
           change: set
@@ -92,6 +100,6 @@
             line: 23
             column: 3
             order: M~B+0000
-            selectors: ["type#order"]
+            selectors: [type#order]
             reason: null
     hint: null

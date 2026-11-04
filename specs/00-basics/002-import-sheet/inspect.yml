@@ -1,15 +1,15 @@
-- command: bake inspect 'type#customer' --why
+- command: bake inspect annotations 'type#customer'
   expected:
   - members:
     - member: Customer
-      values:
+      names:
       - name: entity
         history:
         - standing: true
           change: added
-          rule: { line: 8 }
+          rule: {line: 8}
       - name: audited
         history:
         - standing: true
           change: added
-          rule: { line: 8 }
+          rule: {line: 8}

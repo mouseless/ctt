@@ -1,108 +1,108 @@
-- command: bake inspect 'method#delete' --why
+- command: bake inspect annotations 'method#delete'
   expected:
   - members:
     - member: Customer.Delete
-      values:
+      names:
       - name: dangerous
         history:
         - standing: true
           change: added
-          rule: { line: 11 }
+          rule: {line: 11}
     - member: Order.Delete
-      values: []
-- command: bake inspect 'type#customer' --why
+      names: []
+- command: bake inspect annotations 'type#customer'
   expected:
   - members:
     - member: Customer
-      values:
+      names:
       - name: entity
         history:
-        - { standing: true, change: from-model }
-- command: bake inspect 'method#delete' dangerous --why-not
+        - {standing: true, change: from-model}
+- command: bake inspect annotations 'method#delete::dangerous' --misses
   expected:
   - members:
     - member: Customer.Delete
       names:
-      - name: dangerous
-        rules: 1
-        misses: []
+      - {name: dangerous, rules: 1}
     - member: Order.Delete
       names:
       - name: dangerous
-        misses:
-        - expected: expected an owner to match type.entity but none does
-          rule: { line: 11 }
-- command: bake inspect 'parameter#id' key --why-not
+        history:
+        - change: missed
+          expected: expected an owner to match type.entity but none does
+          rule: {line: 11}
+- command: bake inspect annotations 'parameter#id::key' --misses
   expected:
   - members:
     - member: Customer.Delete.id
       names:
-      - name: key
-        rules: 1
-        misses: []
+      - {name: key, rules: 1}
     - member: Customer.Update.id
       names:
       - name: key
-        misses:
-        - expected: expected an owner to match method#delete but none does
-          rule: { line: 20 }
+        history:
+        - change: missed
+          expected: expected an owner to match method#delete but none does
+          rule: {line: 20}
     - member: Order.Delete.id
       names:
       - name: key
-        misses:
-        - expected: expected an owner to match type.entity but none does
-          rule: { line: 20 }
-- command: bake inspect 'type#customer' secret --why-not
+        history:
+        - change: missed
+          expected: expected an owner to match type.entity but none does
+          rule: {line: 20}
+- command: bake inspect annotations 'type#customer::secret' --misses
   expected:
   - members:
     - member: Customer
       names:
-      - name: secret
-        rules: 0
-        misses: []
-- command: bake inspect 'method#delete' --why-not
+      - {name: secret, rules: 0}
+- command: bake inspect annotations 'method#delete' --misses
   expected:
   - members:
     - member: Customer.Delete
       names:
       - name: key
-        misses:
-        - expected: expected kind to be parameter but it is method
-          rule: { line: 20 }
+        history:
+        - change: missed
+          expected: expected kind to be parameter but it is method
+          rule: {line: 20}
     - member: Order.Delete
       names:
       - name: dangerous
-        misses:
-        - expected: expected an owner to match type.entity but none does
-          rule: { line: 11 }
+        history:
+        - change: missed
+          expected: expected an owner to match type.entity but none does
+          rule: {line: 11}
       - name: key
-        misses:
-        - expected: expected kind to be parameter but it is method
-          rule: { line: 20 }
-- command: bake inspect 'method#delete' dangerous --why
+        history:
+        - change: missed
+          expected: expected kind to be parameter but it is method
+          rule: {line: 20}
+- command: bake inspect annotations 'method#delete::dangerous'
   expected:
   - members:
     - member: Customer.Delete
-      values:
+      names:
       - name: dangerous
         history:
         - standing: true
           change: added
-          rule: { line: 11 }
+          rule: {line: 11}
     - member: Order.Delete
-      values:
+      names:
       - name: dangerous
         history: []
-- command: bake inspect 'Customer.Delete.id' --id --why
+- command: bake inspect annotations 'Customer.Delete.id' --id
   expected:
   - members:
     - member: Customer.Delete.id
-      values:
+      names:
       - name: key
         history:
         - standing: true
           change: added
-          rule: { line: 20 }
-- command: bake inspect 'Customer.Nope' --id --why
+          rule: {line: 20}
+- command: bake inspect annotations 'Customer.Nope' --id
   expected:
   - members: []

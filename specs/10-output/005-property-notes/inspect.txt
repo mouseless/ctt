@@ -1,20 +1,21 @@
-$ bake inspect 'type#order' --why
-why -> type Order
-  ui-route
+$ bake inspect annotations 'type#order'
+type Order
++ ui-route
     M±B+0000 +++ type#order -> "orders get a route" -> main.bake:16:3
-  ui-route.path
-    M~B+0000 "orders" type#order -> "orders get a route" -> main.bake:16:3
-  ui-route.rank
-    M~B+0000 2 type#order -> "orders get a route" -> main.bake:16:3
-  ui-route.hidden
-    M~B+0000 false type#order -> "orders get a route" -> main.bake:16:3
++ ui-route.path
+    M~B+0000 ~~~ "orders" type#order -> "orders get a route" -> main.bake:16:3
++ ui-route.rank
+    M~B+0000 ~~~ 2 type#order -> "orders get a route" -> main.bake:16:3
++ ui-route.hidden
+    M~B+0000 ~~~ false type#order -> "orders get a route" -> main.bake:16:3
 
-$ bake inspect 'type#order' ui-route.path --why-not
-why not -> type Order
-  ui-route.path
+$ bake inspect annotations 'type#order::ui-route' path --misses
+type Order
++ ui-route.path
+    M~B+0000 ~~~ "orders" type#order -> "orders get a route" -> main.bake:16:3
     (every rule setting ui-route.path hits)
 
-$ bake inspect 'type#order' ui-route.title --why-not
-why not -> type Order
-  ui-route.title
+$ bake inspect annotations 'type#order::ui-route' title --misses
+type Order
+- ui-route.title
     (no rule sets ui-route.title)

@@ -1,16 +1,16 @@
-$ bake inspect 'type#customer' --why
-why -> type Customer
-  marked
+$ bake inspect annotations 'type#customer'
+type Customer
++ marked
     M±B+0000 +++ type#customer -> main.bake:9:3
 
-$ bake inspect 'method#cancel' --why
-why -> method Order.Cancel
-  marked
+$ bake inspect annotations 'method#cancel'
+method Order.Cancel
+- marked
     M±B+0010 --- method#cancel -> main.bake:10:3
-  ~~M±B+0000 +++ method#cancel -> main.bake:9:3~~
+  X M±B+0000 +++ method#cancel -> main.bake:9:3 X
 
-$ bake inspect 'method#approve' marked --why-not
-why not -> method Order.Approve
-  marked
-    M±B+0000 type#customer -> expected kind to be type but it is method -> main.bake:9:3
-    M±B+0000 method#cancel -> expected name to be #cancel but it is #approve -> main.bake:9:3
+$ bake inspect annotations 'method#approve::marked' --misses
+method Order.Approve
+- marked
+    M±B+0000 xxx type#customer -> expected kind to be type but it is method -> main.bake:9:3
+    M±B+0000 xxx method#cancel -> expected name to be #cancel but it is #approve -> main.bake:9:3

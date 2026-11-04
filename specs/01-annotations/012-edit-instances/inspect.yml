@@ -1,9 +1,17 @@
-- command: bake inspect 'method#get' api-action --why
+- command: bake inspect annotations 'method#get::api-action'
   expected:
   - members:
     - member: Order.Get
-      values:
+      names:
       - name: api-action
         history:
         - change: removed
-          rule: { line: 35 }
+          rule: {line: 35}
+- command: bake inspect annotations 'method#get::api-action' route
+  expected:
+  - members:
+    - member: Order.Get
+      names:
+      - name: api-action[0].route
+        history:
+        - {change: set, value: get, rule: {line: 34}}

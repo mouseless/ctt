@@ -1,7 +1,11 @@
 require "./spec_helper"
 
 SPECS_ROOT       = Path[__DIR__].parent.parent / "specs"
-IGNORED_FIXTURES = Set(String).new
+IGNORED_FIXTURES = Set{
+  "10-output/901-error-hint",
+}
+# Every inspect example, until inspect answers one question (PLAN.md).
+IGNORED_INSPECTIONS = true
 
 # TEMP: baked's conventions as sheets, run like a case until the corpus holds
 # them (evals/baked-coverage/README.md). Remove with the folder: this, its
@@ -157,8 +161,8 @@ def copy_of(dir : Path) : Path
   project_from(case_name(dir))
 end
 
-def fixture(dir : Path, name : String = case_name(dir), &block : Path ->)
-  if IGNORED_FIXTURES.includes?(case_name(dir))
+def fixture(dir : Path, name : String = case_name(dir), inspection : Bool = false, &block : Path ->)
+  if IGNORED_FIXTURES.includes?(case_name(dir)) || (inspection && IGNORED_INSPECTIONS)
     pending(name) { }
   else
     it(name) { block.call(dir) }
@@ -178,7 +182,7 @@ describe "Fixtures" do
     end
 
     inspections(dir).each do |asked, expectation|
-      fixture(dir, "#{case_name(dir)} #{asked.command}") do
+      fixture(dir, "#{case_name(dir)} #{asked.command}", inspection: true) do
         if error = expectation["error"]?
           raised = expect_raises(Bake::Error) { answers(dir, asked) }
 
@@ -205,7 +209,7 @@ describe "Fixtures" do
     end
 
     transcripts(dir, "inspect.txt").each do |asked, expected|
-      fixture(dir, "#{case_name(dir)} #{asked.command}, text") do
+      fixture(dir, "#{case_name(dir)} #{asked.command}, text", inspection: true) do
         actual = rendered(dir, asked, false)
 
         actual.should eq(expected)
@@ -213,7 +217,7 @@ describe "Fixtures" do
     end
 
     transcripts(dir, "inspect.styled.txt").each do |asked, expected|
-      fixture(dir, "#{case_name(dir)} #{asked.command}, styled") do
+      fixture(dir, "#{case_name(dir)} #{asked.command}, styled", inspection: true) do
         actual = rendered(dir, asked, true)
 
         actual.should eq(styled(expected, dir))

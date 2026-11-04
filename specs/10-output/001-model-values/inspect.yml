@@ -1,15 +1,17 @@
-- command: bake inspect 'type' --why
+- command: bake inspect annotations 'type'
   match: exact
   expected:
-  - question: why
-    target: "type"
+  - target: annotations
+    selector: type
     id: false
-    name: null
+    property: null
+    misses: false
     members:
     - member: Customer
       kind: type
-      values:
+      names:
       - name: ui-route
+        has: true
         history:
         - standing: true
           change: from-model
@@ -17,6 +19,7 @@
           paths: []
           rule: null
       - name: ui-route.path
+        has: true
         history:
         - standing: true
           change: from-model
@@ -25,8 +28,9 @@
           rule: null
     - member: Order
       kind: type
-      values:
+      names:
       - name: ui-route
+        has: true
         history:
         - standing: true
           change: from-model
@@ -34,6 +38,7 @@
           paths: []
           rule: null
       - name: ui-route.path
+        has: true
         history:
         - standing: true
           change: set
@@ -44,7 +49,7 @@
             line: 13
             column: 3
             order: M~B+0000
-            selectors: [type#order::ui-route]
+            selectors: ['type#order::ui-route']
             reason: routes are plural
         - standing: false
           change: from-model
@@ -53,80 +58,112 @@
           rule: null
     - member: Product
       kind: type
-      values: []
+      names: []
     hint: null
-- command: bake inspect 'type' ui-route.path --why-not
+- command: bake inspect annotations 'type::ui-route' path --misses
   match: exact
   expected:
-  - question: why-not
-    target: "type"
+  - target: annotations
+    selector: type::ui-route
     id: false
-    name: ui-route.path
+    property: path
+    misses: true
     members:
     - member: Customer
       kind: type
       names:
       - name: ui-route.path
+        has: true
         rules: 2
-        removal: null
-        misses:
-        - paths: [0]
-          expected: "expected name to be #order but it is #customer"
-          rule:
-            file: main.bake
-            line: 13
-            column: 3
-            order: M~B+0000
-            selectors: [type#order::ui-route]
-            reason: routes are plural
-        - paths: [0]
-          expected: "expected name to be #product but it is #customer"
+        history:
+        - standing: false
+          change: missed
+          expected: 'expected name to be #product but it is #customer'
+          paths: [0]
           rule:
             file: main.bake
             line: 16
             column: 3
             order: M~B+0000
-            selectors: [type#product::ui-route]
+            selectors: ['type#product::ui-route']
             reason: products have no route to edit
+        - standing: false
+          change: missed
+          expected: 'expected name to be #order but it is #customer'
+          paths: [0]
+          rule:
+            file: main.bake
+            line: 13
+            column: 3
+            order: M~B+0000
+            selectors: ['type#order::ui-route']
+            reason: routes are plural
+        - standing: true
+          change: from-model
+          value: customer
+          paths: []
+          rule: null
     - member: Order
       kind: type
       names:
       - name: ui-route.path
+        has: true
         rules: 2
-        removal: null
-        misses:
-        - paths: [0]
-          expected: "expected name to be #product but it is #order"
+        history:
+        - standing: false
+          change: missed
+          expected: 'expected name to be #product but it is #order'
+          paths: [0]
           rule:
             file: main.bake
             line: 16
             column: 3
             order: M~B+0000
-            selectors: [type#product::ui-route]
+            selectors: ['type#product::ui-route']
             reason: products have no route to edit
-    - member: Product
-      kind: type
-      names:
-      - name: ui-route.path
-        rules: 2
-        removal: null
-        misses:
-        - paths: [0]
-          expected: "expected name to be #order but it is #product"
+        - standing: true
+          change: set
+          value: orders
+          paths: [0]
           rule:
             file: main.bake
             line: 13
             column: 3
             order: M~B+0000
-            selectors: [type#order::ui-route]
+            selectors: ['type#order::ui-route']
             reason: routes are plural
-        - paths: [0]
+        - standing: false
+          change: from-model
+          value: order
+          paths: []
+          rule: null
+    - member: Product
+      kind: type
+      names:
+      - name: ui-route.path
+        has: false
+        rules: 2
+        history:
+        - standing: false
+          change: missed
           expected: expected annotations to include .ui-route but it has none
+          paths: [0]
           rule:
             file: main.bake
             line: 16
             column: 3
             order: M~B+0000
-            selectors: [type#product::ui-route]
+            selectors: ['type#product::ui-route']
             reason: products have no route to edit
+        - standing: false
+          change: missed
+          expected: 'expected name to be #order but it is #product'
+          paths: [0]
+          rule:
+            file: main.bake
+            line: 13
+            column: 3
+            order: M~B+0000
+            selectors: ['type#order::ui-route']
+            reason: routes are plural
     hint: null

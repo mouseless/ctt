@@ -1,11 +1,11 @@
-- command: bake inspect 'type' --why
+- command: bake inspect annotations 'type'
   expected:
   - members:
     - member: Order\.Line
-      values:
+      names:
       - name: entity
         history:
-        - { standing: true, change: from-model }
+        - {standing: true, change: from-model}
       - name: line-type
         history:
         - standing: true
@@ -13,16 +13,16 @@
           paths: [0]
           rule:
             line: 24
-            selectors: ["type#order\\.line"]
+            selectors: [type#order\.line]
     - member: Special
-      values:
+      names:
       - name: derived-entity
         history:
         - standing: true
           change: added
-          rule: { line: 21 }
-- command: bake inspect 'Order\.Line.Cancel' --id --why
+          rule: {line: 21}
+- command: bake inspect annotations 'Order\.Line.Cancel' --id
   expected:
   - members:
     - member: Order\.Line.Cancel
-      values: []
+      names: []

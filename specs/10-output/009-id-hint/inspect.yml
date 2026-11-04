@@ -1,30 +1,33 @@
-- command: bake inspect 'customer.name' --why
+- command: bake inspect annotations 'customer.name'
   match: exact
   expected:
-  - question: why
-    target: customer.name
+  - target: annotations
+    selector: customer.name
     id: false
-    name: null
+    property: null
+    misses: false
     members: []
-    hint: bake inspect 'customer.name' --id --why
-- command: bake inspect 'customer.name' --id --why
+    hint: bake inspect annotations 'customer.name' --id
+- command: bake inspect annotations 'customer.name' --id
   match: exact
   expected:
-  - question: why
-    target: customer.name
+  - target: annotations
+    selector: customer.name
     id: true
-    name: null
+    property: null
+    misses: false
     members:
     - member: customer.name
       kind: property
-      values: []
+      names: []
     hint: null
-- command: bake inspect 'customer.nope' --why
+- command: bake inspect annotations 'customer.nope'
   match: exact
   expected:
-  - question: why
-    target: customer.nope
+  - target: annotations
+    selector: customer.nope
     id: false
-    name: null
+    property: null
+    misses: false
     members: []
     hint: null

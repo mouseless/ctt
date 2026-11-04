@@ -1,60 +1,50 @@
-$ bake inspect 'method#delete' --why
-[green bold]why[/] → [yellow bold]method Customer.Delete[/]
-  [magenta]dangerous[/]
-    [gray]M±B+0000[/] [green]+++[/] type.entity method#delete → [cyan italic]deleting an entity can't be undone[/] → [gray link]main.bake:11:3[/]
-[green bold]why[/] → [yellow bold]method Order.Delete[/]
+$ bake inspect annotations 'method#delete'
+[bold]method Customer.Delete[/]
+[green]+[/] [magenta]dangerous[/]
+    [gray bold]M±B+0000[/] [green]+++[/] type.entity method#delete → [cyan italic]deleting an entity can't be undone[/] → [gray link]main.bake:11:3[/]
+[bold]method Order.Delete[/]
   [gray](no rules hit)[/]
 
-$ bake inspect 'type#customer' --why
-[green bold]why[/] → [yellow bold]type Customer[/]
-  [magenta]entity[/]
+$ bake inspect annotations 'type#customer'
+[bold]type Customer[/]
+[green]+[/] [magenta]entity[/]
              [gray]from the model[/]
 
-$ bake inspect 'method#delete' dangerous --why-not
-[red bold]why not[/] → [yellow bold]method Customer.Delete[/]
-  [magenta]dangerous[/]
+$ bake inspect annotations 'method#delete::dangerous' --misses
+[bold]method Customer.Delete[/]
+[green]+[/] [magenta]dangerous[/]
+    [gray bold]M±B+0000[/] [green]+++[/] type.entity method#delete → [cyan italic]deleting an entity can't be undone[/] → [gray link]main.bake:11:3[/]
     [gray](every rule adding dangerous hits)[/]
-[red bold]why not[/] → [yellow bold]method Order.Delete[/]
-  [magenta]dangerous[/]
-    [gray]M±B+0000[/] type.entity method#delete → [cyan italic]expected an owner to match [/][cyan italic bold]type.entity[/][cyan italic] but none does[/] → [gray link]main.bake:11:3[/]
+[bold]method Order.Delete[/]
+[red]-[/] [magenta]dangerous[/]
+    [gray bold]M±B+0000[/] [gray]xxx[/] type.entity method#delete → [cyan italic]expected an owner to match [/][cyan italic bold]type.entity[/][cyan italic] but none does[/] → [gray link]main.bake:11:3[/]
 
-$ bake inspect 'parameter#id' key --why-not
-[red bold]why not[/] → [yellow bold]parameter Customer.Delete.id[/]
-  [magenta]key[/]
+$ bake inspect annotations 'parameter#id::key' --misses
+[bold]parameter Customer.Delete.id[/]
+[green]+[/] [magenta]key[/]
+    [gray bold]M±B+0000[/] [green]+++[/] type.entity method#delete parameter#id → [cyan italic]an entity's delete takes its key[/] → [gray link]main.bake:20:3[/]
     [gray](every rule adding key hits)[/]
-[red bold]why not[/] → [yellow bold]parameter Customer.Update.id[/]
-  [magenta]key[/]
-    [gray]M±B+0000[/] type.entity method#delete parameter#id → [cyan italic]expected an owner to match [/][cyan italic bold]method#delete[/][cyan italic] but none does[/] → [gray link]main.bake:20:3[/]
-[red bold]why not[/] → [yellow bold]parameter Order.Delete.id[/]
-  [magenta]key[/]
-    [gray]M±B+0000[/] type.entity method#delete parameter#id → [cyan italic]expected an owner to match [/][cyan italic bold]type.entity[/][cyan italic] but none does[/] → [gray link]main.bake:20:3[/]
+[bold]parameter Customer.Update.id[/]
+[red]-[/] [magenta]key[/]
+    [gray bold]M±B+0000[/] [gray]xxx[/] type.entity method#delete parameter#id → [cyan italic]expected an owner to match [/][cyan italic bold]method#delete[/][cyan italic] but none does[/] → [gray link]main.bake:20:3[/]
+[bold]parameter Order.Delete.id[/]
+[red]-[/] [magenta]key[/]
+    [gray bold]M±B+0000[/] [gray]xxx[/] type.entity method#delete parameter#id → [cyan italic]expected an owner to match [/][cyan italic bold]type.entity[/][cyan italic] but none does[/] → [gray link]main.bake:20:3[/]
 
-$ bake inspect 'type#customer' secret --why-not
-[red bold]why not[/] → [yellow bold]type Customer[/]
-  [magenta]secret[/]
+$ bake inspect annotations 'type#customer::secret' --misses
+[bold]type Customer[/]
+[red]-[/] [magenta]secret[/]
     [gray](no rule adds secret)[/]
 
-$ bake inspect 'method#delete' --why-not
-[red bold]why not[/] → [yellow bold]method Customer.Delete[/]
-  [magenta]key[/]
-    [gray]M±B+0000[/] type.entity method#delete parameter#id → [cyan italic]expected kind to be [/][cyan italic bold]parameter[/][cyan italic] but it is [/][cyan italic bold]method[/] → [gray link]main.bake:20:3[/]
-[red bold]why not[/] → [yellow bold]method Order.Delete[/]
-  [magenta]dangerous[/]
-    [gray]M±B+0000[/] type.entity method#delete → [cyan italic]expected an owner to match [/][cyan italic bold]type.entity[/][cyan italic] but none does[/] → [gray link]main.bake:11:3[/]
-  [magenta]key[/]
-    [gray]M±B+0000[/] type.entity method#delete parameter#id → [cyan italic]expected kind to be [/][cyan italic bold]parameter[/][cyan italic] but it is [/][cyan italic bold]method[/] → [gray link]main.bake:20:3[/]
-
-$ bake inspect 'method#delete' dangerous --why --why-not
-[green bold]why[/] → [yellow bold]method Customer.Delete[/]
-  [magenta]dangerous[/]
-    [gray]M±B+0000[/] [green]+++[/] type.entity method#delete → [cyan italic]deleting an entity can't be undone[/] → [gray link]main.bake:11:3[/]
-[green bold]why[/] → [yellow bold]method Order.Delete[/]
-  [magenta]dangerous[/]
-    [gray](no rules hit)[/]
-
-[red bold]why not[/] → [yellow bold]method Customer.Delete[/]
-  [magenta]dangerous[/]
+$ bake inspect annotations 'method#delete' --misses
+[bold]method Customer.Delete[/]
+[green]+[/] [magenta]dangerous[/]
+    [gray bold]M±B+0000[/] [green]+++[/] type.entity method#delete → [cyan italic]deleting an entity can't be undone[/] → [gray link]main.bake:11:3[/]
     [gray](every rule adding dangerous hits)[/]
-[red bold]why not[/] → [yellow bold]method Order.Delete[/]
-  [magenta]dangerous[/]
-    [gray]M±B+0000[/] type.entity method#delete → [cyan italic]expected an owner to match [/][cyan italic bold]type.entity[/][cyan italic] but none does[/] → [gray link]main.bake:11:3[/]
+[red]-[/] [magenta]key[/]
+    [gray bold]M±B+0000[/] [gray]xxx[/] type.entity method#delete parameter#id → [cyan italic]expected kind to be [/][cyan italic bold]parameter[/][cyan italic] but it is [/][cyan italic bold]method[/] → [gray link]main.bake:20:3[/]
+[bold]method Order.Delete[/]
+[red]-[/] [magenta]dangerous[/]
+    [gray bold]M±B+0000[/] [gray]xxx[/] type.entity method#delete → [cyan italic]expected an owner to match [/][cyan italic bold]type.entity[/][cyan italic] but none does[/] → [gray link]main.bake:11:3[/]
+[red]-[/] [magenta]key[/]
+    [gray bold]M±B+0000[/] [gray]xxx[/] type.entity method#delete parameter#id → [cyan italic]expected kind to be [/][cyan italic bold]parameter[/][cyan italic] but it is [/][cyan italic bold]method[/] → [gray link]main.bake:20:3[/]

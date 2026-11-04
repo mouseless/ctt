@@ -1,2 +1,2 @@
 main.bake:13:3: error: type Order's ui-route has no path, which isn't nullable
-hint: bake inspect 'Order' ui-route.path --id --why-not
+hint: bake inspect annotations 'Order::ui-route' path --id --misses

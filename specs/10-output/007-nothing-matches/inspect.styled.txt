@@ -1,7 +1,9 @@
-$ bake inspect 'type#nope' --why
-[green bold]why[/] → [yellow bold]type#nope[/]
+$ bake inspect annotations 'type#nope'
+[bold]type#nope[/]
   [gray](nothing matches)[/]
 
-$ bake inspect 'type#customer' --why-not
-[red bold]why not[/] → [yellow bold]type Customer[/]
-  [gray](every rule hits)[/]
+$ bake inspect annotations 'type#customer' --misses
+[bold]type Customer[/]
+[green]+[/] [magenta]entity[/]
+    [gray bold]M±B+0000[/] [green]+++[/] type#customer → [cyan italic]customers are entities[/] → [gray link]main.bake:10:3[/]
+    [gray](every rule adding entity hits)[/]

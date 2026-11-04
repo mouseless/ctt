@@ -1,50 +1,55 @@
-- command: bake inspect 'type' --why
+- command: bake inspect annotations 'type'
   expected:
   - members:
     - member: Customer
-      values:
+      names:
       - name: ui-route
         history:
-        - { standing: true, change: from-model }
+        - {standing: true, change: from-model}
       - name: ui-route.path
         history:
-        - { standing: true, change: from-model, value: customer }
+        - {standing: true, change: from-model, value: customer}
     - member: Order
-      values:
+      names:
       - name: ui-route
         history:
-        - { standing: true, change: from-model }
+        - {standing: true, change: from-model}
       - name: ui-route.path
         history:
         - standing: true
           change: set
           value: orders
-          rule: { line: 13 }
-        - { standing: false, change: from-model, value: order }
+          rule: {line: 13}
+        - {standing: false, change: from-model, value: order}
     - member: Product
-      values: []
-- command: bake inspect 'type' ui-route.path --why-not
+      names: []
+- command: bake inspect annotations 'type::ui-route' path --misses
   expected:
   - members:
     - member: Customer
       names:
       - name: ui-route.path
-        misses:
-        - expected: "expected name to be #order but it is #customer"
-          rule: { line: 13 }
-        - expected: "expected name to be #product but it is #customer"
-          rule: { line: 16 }
+        history:
+        - change: missed
+          expected: 'expected name to be #product but it is #customer'
+          rule: {line: 16}
+        - change: missed
+          expected: 'expected name to be #order but it is #customer'
+          rule: {line: 13}
     - member: Order
       names:
       - name: ui-route.path
-        misses:
-        - expected: "expected name to be #product but it is #order"
-          rule: { line: 16 }
+        history:
+        - change: missed
+          expected: 'expected name to be #product but it is #order'
+          rule: {line: 16}
     - member: Product
       names:
       - name: ui-route.path
-        misses:
-        - expected: "expected name to be #order but it is #product"
-          rule: { line: 13 }
-        - expected: expected annotations to include .ui-route but it has none
-          rule: { line: 16 }
+        history:
+        - change: missed
+          expected: expected annotations to include .ui-route but it has none
+          rule: {line: 16}
+        - change: missed
+          expected: 'expected name to be #order but it is #product'
+          rule: {line: 13}

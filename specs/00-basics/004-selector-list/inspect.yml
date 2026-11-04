@@ -1,8 +1,8 @@
-- command: bake inspect 'type#customer' --why
+- command: bake inspect annotations 'type#customer'
   expected:
   - members:
     - member: Customer
-      values:
+      names:
       - name: marked
         history:
         - standing: true
@@ -10,12 +10,12 @@
           paths: [0]
           rule:
             line: 9
-            selectors: ["type#customer", "method#cancel"]
-- command: bake inspect 'method#cancel' --why
+            selectors: [type#customer, method#cancel]
+- command: bake inspect annotations 'method#cancel'
   expected:
   - members:
     - member: Order.Cancel
-      values:
+      names:
       - name: marked
         history:
         - standing: true
@@ -23,21 +23,23 @@
           paths: [1]
           rule:
             line: 9
-            selectors: ["type#customer", "method#cancel"]
-- command: bake inspect 'method#approve' marked --why-not
+            selectors: [type#customer, method#cancel]
+- command: bake inspect annotations 'method#approve::marked' --misses
   expected:
   - members:
     - member: Order.Approve
       names:
       - name: marked
-        misses:
-        - expected: expected kind to be type but it is method
+        history:
+        - change: missed
+          expected: expected kind to be type but it is method
           paths: [0]
           rule:
             line: 9
-            selectors: ["type#customer", "method#cancel"]
-        - expected: "expected name to be #cancel but it is #approve"
+            selectors: [type#customer, method#cancel]
+        - change: missed
+          expected: 'expected name to be #cancel but it is #approve'
           paths: [1]
           rule:
             line: 9
-            selectors: ["type#customer", "method#cancel"]
+            selectors: [type#customer, method#cancel]

@@ -1,24 +1,23 @@
-- command: bake inspect 'type#order' --why
+- command: bake inspect annotations 'type#order'
   expected:
   - members:
     - member: Order
-      values:
+      names:
       - name: entity
         history:
         - standing: true
           change: removed
-          rule: { line: 11, order: M±O+0000 }
+          rule: {line: 11, order: M±O+0000}
         - standing: false
           change: added
-          rule: { line: 12, order: M±B+0000 }
-- command: bake inspect 'type#order' entity --why-not
+          rule: {line: 12, order: M±B+0000}
+- command: bake inspect annotations 'type#order::entity' --misses
   expected:
   - members:
     - member: Order
       names:
       - name: entity
         rules: 1
-        misses: []
-        removal:
-          change: removed
-          rule: { line: 11, order: M±O+0000 }
+        history:
+        - change: removed
+          rule: {line: 11, order: M±O+0000}

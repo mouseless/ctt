@@ -1,40 +1,50 @@
-- command: bake inspect 'type#order' --why
+- command: bake inspect annotations 'type#order'
   expected:
   - members:
     - member: Order
-      values:
+      names:
       - name: entity
         history:
         - standing: true
           change: removed
-          rule: { line: 12, order: T±B+0000 }
+          rule: {line: 12, order: T±B+0000}
         - standing: false
           change: added
-          rule: { line: 13, order: M±B+0000 }
-- command: bake inspect 'main.bake:13:3' --why
+          rule: {line: 13, order: M±B+0000}
+- command: bake inspect 'main.bake:13:3'
   expected:
   - members:
     - member: Customer
-      values:
+      names:
       - name: entity
         history:
-        - { standing: true, change: added, rule: { line: 13 } }
+        - standing: true
+          change: added
+          rule: {line: 13}
     - member: Order
-      values:
+      names:
       - name: entity
         history:
-        - { standing: true, change: removed, rule: { line: 12 } }
-        - { standing: false, change: added, rule: { line: 13 } }
-- command: bake inspect 'main.bake:12:3' --why
+        - standing: true
+          change: removed
+          rule: {line: 12}
+        - standing: false
+          change: added
+          rule: {line: 13}
+- command: bake inspect 'main.bake:12:3'
   expected:
   - members:
     - member: Order
-      values:
+      names:
       - name: entity
         history:
-        - { standing: true, change: removed, rule: { line: 12 } }
-        - { standing: false, change: added, rule: { line: 13 } }
-- command: bake inspect 'main.bake:5:1' --why
-  error: { file: main.bake, line: 5, column: 1, message: no rule starts here }
-- command: bake inspect 'main.bake:13:3' --why-not
-  error: { file: main.bake, line: 13, column: 3, message: "'why-not on a rule' is not supported yet" }
+        - standing: true
+          change: removed
+          rule: {line: 12}
+        - standing: false
+          change: added
+          rule: {line: 13}
+- command: bake inspect 'main.bake:5:1'
+  error: {file: main.bake, line: 5, column: 1, message: no rule starts here}
+- command: bake inspect 'main.bake:13:3' --misses
+  error: {file: main.bake, line: 13, column: 3, message: '''--misses on a rule'' is not supported yet'}

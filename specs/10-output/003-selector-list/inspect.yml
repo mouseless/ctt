@@ -1,15 +1,17 @@
-- command: bake inspect 'type#customer' --why
+- command: bake inspect annotations 'type#customer'
   match: exact
   expected:
-  - question: why
-    target: "type#customer"
+  - target: annotations
+    selector: type#customer
     id: false
-    name: null
+    property: null
+    misses: false
     members:
     - member: Customer
       kind: type
-      values:
+      names:
       - name: marked
+        has: true
         history:
         - standing: true
           change: added
@@ -20,21 +22,23 @@
             line: 9
             column: 3
             order: M±B+0000
-            selectors: ["type#customer", "method#cancel"]
+            selectors: [type#customer, method#cancel]
             reason: null
     hint: null
-- command: bake inspect 'method#cancel' --why
+- command: bake inspect annotations 'method#cancel'
   match: exact
   expected:
-  - question: why
-    target: "method#cancel"
+  - target: annotations
+    selector: method#cancel
     id: false
-    name: null
+    property: null
+    misses: false
     members:
     - member: Order.Cancel
       kind: method
-      values:
+      names:
       - name: marked
+        has: false
         history:
         - standing: true
           change: removed
@@ -45,7 +49,7 @@
             line: 10
             column: 3
             order: M±B+0010
-            selectors: ["method#cancel"]
+            selectors: [method#cancel]
             reason: null
         - standing: false
           change: added
@@ -56,40 +60,45 @@
             line: 9
             column: 3
             order: M±B+0000
-            selectors: ["type#customer", "method#cancel"]
+            selectors: [type#customer, method#cancel]
             reason: null
     hint: null
-- command: bake inspect 'method#approve' marked --why-not
+- command: bake inspect annotations 'method#approve::marked' --misses
   match: exact
   expected:
-  - question: why-not
-    target: "method#approve"
+  - target: annotations
+    selector: method#approve::marked
     id: false
-    name: marked
+    property: null
+    misses: true
     members:
     - member: Order.Approve
       kind: method
       names:
       - name: marked
+        has: false
         rules: 1
-        removal: null
-        misses:
-        - paths: [0]
+        history:
+        - standing: false
+          change: missed
           expected: expected kind to be type but it is method
+          paths: [0]
           rule:
             file: main.bake
             line: 9
             column: 3
             order: M±B+0000
-            selectors: ["type#customer", "method#cancel"]
+            selectors: [type#customer, method#cancel]
             reason: null
-        - paths: [1]
-          expected: "expected name to be #cancel but it is #approve"
+        - standing: false
+          change: missed
+          expected: 'expected name to be #cancel but it is #approve'
+          paths: [1]
           rule:
             file: main.bake
             line: 9
             column: 3
             order: M±B+0000
-            selectors: ["type#customer", "method#cancel"]
+            selectors: [type#customer, method#cancel]
             reason: null
     hint: null
