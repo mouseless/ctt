@@ -14,9 +14,9 @@ Prototyping; no PRs yet.
 
 Every eval run adds its agent's spec gaps to the list below.
 
-**Pick up here:** the grammar probe run, on the reference machine, the first
-since the docs split for agents and `bake help` (2026-11-04). Then the baked
-coverage gaps for annotations and relations, from G10 on, in
+**Pick up here:** the grammar probe runs of 2026-11-05 are in, cost down a
+quarter to a third and no gap left; only times on the reference machine remain.
+Then the baked coverage gaps for annotations and relations, from G10 on, in
 [evals/baked-coverage/](evals/baked-coverage/README.md#gaps). The enrich and
 compose redesign and `inspect`'s one question are done (2026-11-04): spec,
 corpus, sheets and code.
@@ -24,16 +24,15 @@ corpus, sheets and code.
 ## Work order
 
 - [ ] The grammar probe run
-  ([evals/grammar-probe/](evals/grammar-probe/README.md)), after the 2026-11-04
-  changes: the agent docs, `bake help` as the agent's only source, and a rule's
-  messages on lines of their own under it. Two runs on 2026-11-04 cost about
-  50,000 net tokens each, as the agent read whole files and the docs had grown
-  38% in a week. This run:
-  - measure a new base: the prompt's rules changed
-  - note which `bake help` topics each task prints, and their size in tokens, so
-    growth shows beside cost
-  - trim or split a topic every task prints whole but uses a part of
-  - add its gaps here, fix them, and rerun
+  ([evals/grammar-probe/](evals/grammar-probe/README.md)) of 2026-11-05, the
+  first learning from `bake help` alone: 34,500 net tokens, down 32% from about
+  50,700, nearly all in E. Base measured, topics and sizes recorded in its
+  README; no topic needs trimming, as none is printed whole by every task. Its
+  one gap, fixed the same day: the agent guide now says only a run, not `bake
+  check`, catches a missing non-nullable property (B2).
+  - rerun the same day in the sandbox (2026-11-05-2): every task as before,
+    42,000 net tokens, no new gap. Left: a run on the reference machine, for
+    times that compare
 - [ ] Baked coverage gaps, annotations and relations: settle in
   [docs/language/](docs/language/README.md) what the coverage check found for
   them, so every domain and REST rule of
@@ -152,7 +151,7 @@ corpus, sheets and code.
   - a key clashing with a field of the member (an `entity` annotation and an
     `entity` field) fails the export, naming both
 - [ ] Every rule is expected to hit (decided 2026-10-30), so a misspelled
-  `#name` stops being silent, the probe gap 5 runs hit:
+  `#name` stops being silent, the probe gap 7 runs hit:
   - a rule, the selector list with its `{ ... }`, must hit at least one member,
     else a build error in both modes, at the rule: `'type#x' hits no member`,
     with `hint: bake inspect rules/base.bake:8:3 --misses`

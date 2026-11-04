@@ -82,7 +82,8 @@ properties, a list for a multiple one:
   where the kind fits.
 - `multiple`: a member may hold several instances.
 - A property is `name: string | number | boolean | array | object`, `?` for
-  nullable. Every non-nullable property needs a value by the end of the run.
+  nullable. Every non-nullable property needs a value by the end of the run;
+  only a run checks it, as `bake check` doesn't run rules.
 
 ## Selectors
 

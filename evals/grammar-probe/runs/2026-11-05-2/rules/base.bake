@@ -1,0 +1,30 @@
+define annotation {
+  entity {
+    target: type;
+    route: string;
+    rank: number?;
+  }
+  dangerous { target: method; }
+  ui-description { target: property, parameter; }
+}
+
+define layer {
+  tier { derived { after: main; } }
+}
+
+annotations {
+  type#customer { add: entity { route: "customers"; } }
+  type#order { add: entity { route: "orders"; } }
+  type#order-line { add: entity { route: "order-lines"; } }
+
+  /* every Order-something entity ranks first */
+  type.entity[name^="Order"]::entity { rank: 1; }
+
+  /* rank is configured in main, so this builds after it; 0 counts as a rank */
+  type.entity([rank]) method#delete,
+  type.entity([rank=0]) method#delete !derived { add: dangerous; }
+
+  property[name$="Description"],
+  method#approve parameter,
+  method#cancel parameter { add: ui-description; }
+}

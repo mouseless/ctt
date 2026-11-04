@@ -130,13 +130,16 @@ OrderLine no Delete. The question: `bake inspect annotations
 | 2026-11-02-4 | 41,400 | 44    | 380 s | E 24/24 | B2 10/10 | not bakeable | fixed |
 | 2026-11-04   | 53,800 | 22    | 226 s | E 24/24 | B2 9/10  | not bakeable | fixed |
 | 2026-11-04-2 | 50,700 | 22    | 198 s | E 24/24 | B2 10/10 | skipped      | fixed |
+| 2026-11-05   | 34,500 | 26    | 337 s | E 24/24 | B2 10/10 | skipped      | fixed |
+| 2026-11-05-2 | 42,000 | 21    | 168 s | E 24/24 | B2 10/10 | skipped      | fixed |
 
 Opus 5.5 throughout; D "fixed" means both bugs found and fixed. Net tokens and
 time are the totals minus a base of 24,350 tokens and 3 s, measured on
-2026-11-02 (an agent given the rules and asked only to reply "ok"), and from
-2026-11-04 on of 21,772 tokens and 3 s, measured again; rough for older runs,
-whose harness may have differed. Total tokens: 56,694, 88,685, 79,500, 71,654,
-74,730 and 74,074.
+2026-11-02 (an agent given the rules and asked only to reply "ok"), from
+2026-11-04 on of 21,772 tokens and 3 s, measured again, and from 2026-11-05 on
+of 24,341 tokens and 4 s, the rules now pointing at `bake help`; rough for older
+runs, whose harness may have differed. Total tokens: 56,694, 88,685, 79,500,
+71,654, 74,730, 74,074, 58,857 and 66,373.
 
 From the first run after 2026-11-02, E replaces A and B2 replaces B: A's syntax
 was a small part of what bake builds now, and D covers its `remove`; every run
@@ -185,3 +188,35 @@ syntax checked, nothing run). D read the too-early removal off inspect, `--- …
 (nothing changed)` under the `M±O` add, and raised it with `!override +10`. A
 check of the transcript found no reads outside the three docs and the run
 folder. Its gaps are in [PLAN.md](../../PLAN.md).
+
+2026-11-05: the first run learning from the binary alone: the agent docs printed
+by `bake help`, no file of `docs/` allowed, and a rule's messages on lines of
+their own under it. Run in the sandbox (4 CPUs), not the reference machine, so
+times aren't comparable; tokens are. Base 24,341 tokens, 4 s. Per task: E 13,732
+net tokens, 8 tools, 58 s; B2 5,735, 2, 20 s; C 11,205, 6, 102 s; D 3,844, 10,
+161 s. Net cost fell 32%, almost all of it in E (about 33,700 to 13,700): the
+agent printed `bake help`, then `language`, `cli`, `inspect` and part of
+`order`, about 4,500 tokens of docs, and wrote the sheet in one go. B2 added
+`selectors` and `declarations`, C `slots`, `nodes`, `functions` and part of
+`annotations`, all "when needed" topics; no task printed a "never" one. E baked
+clean on the first try with a later tier and counted a rank of 0 with the docs'
+`[rank=0]`; its question was answered with the key's line. B2 scored 10 of 10. C
+wrote its UI sheet as an entry of its own, beside E's, and bake skipped its
+unbuilt blocks with a warning each. D found both causes with `inspect --misses`,
+the too-early removal by its `unchanged` result, and raised the removal with
+`!override +10`. A check of the transcript found no file read outside the run
+folder. Its gaps are in [PLAN.md](../../PLAN.md).
+
+2026-11-05-2: rerun after the first run's one gap was fixed (only a run, not
+`bake check`, catches a missing non-nullable property), with the same base and
+in the sandbox again. Per task: E 16,975 net tokens, 10 tools, 45 s; B2 5,693,
+2, 38 s; C 14,581, 5, 56 s; D 4,783, 4, 29 s. Every task scored as before. B2
+answered item 8 without doubt this time, citing the new line. E and C cost more
+than the first run, E printing part of `annotations` besides the same topics and
+C writing more of its UI sheet, so between runs of the same docs cost varies by
+a fifth or so. C put its sheet in `rules/`, so E's bake picked up its four
+skipped-block warnings, its output unchanged. D raised the removal with
+`!override max`, citing the docs' advice against leaning on file names. Its one
+remark, that a selector matching nothing and a removal that changes nothing are
+both silent without `inspect --misses`, is PLAN.md's "every rule is expected to
+hit". A check of the transcript found no file read outside the run folder.

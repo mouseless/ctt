@@ -1,0 +1,48 @@
+define annotation {
+  query { target: type; }
+  updater { target: method; }
+}
+
+define node {
+  page {
+    title: slot(page-title);
+  }
+
+  page-title {
+    actions: slots;
+  }
+
+  button {
+    label: string?;
+    variant: string?;
+  }
+}
+
+/* ui reads dangerous, built in derived; theme styles what ui placed */
+define layer {
+  tier {
+    ui { after: derived; }
+    theme { after: ui; }
+  }
+}
+
+/* fill the actions first, so buttons have positions to go in */
+slots !ui min {
+  page.query ::title ::actions { add: c(member).methods.filter(a(updater)); }
+}
+
+nodes !ui {
+  /* every updater is a button in the title's actions */
+  page.query ::title ::actions(:method.updater) {
+    add: button { label: l(c(member).name.title()); }
+  }
+}
+
+nodes !theme {
+  page.query ::title ::actions > button:method.updater { variant: "primary"; }
+
+  /* dangerous wins over the theme's primary */
+  page.query ::title ::actions > button:method.dangerous !override {
+    variant: "danger";
+  }
+}
