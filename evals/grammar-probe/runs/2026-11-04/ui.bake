@@ -1,0 +1,53 @@
+/* Entry sheet for the query-page actions; `bake ui.bake`. */
+define metamodel { src: "../../../../specs/model.schema.json"; }
+define model { src: "../../model.json"; }
+
+import "./rules/base";   /* entity, dangerous */
+
+define annotation {
+  query { target: type; }
+  updater { target: method; }
+}
+
+define layer {
+  tier { theme { at: last; } }   /* after every enrich tier, base's derived included */
+  level { override { at: last; } }
+}
+
+config {
+  order {
+    slots: theme base;
+    nodes: theme base;
+  }
+}
+
+define node {
+  page {
+    title: slot(page-title);
+  }
+  page-title {
+    actions: slots;
+  }
+  button {
+    label: string?;
+    variant: string?;
+  }
+}
+
+slots {
+  // a query page's title offers its updaters
+  page.query ::title ::actions { add: c(type).methods.filter(a(updater)); }
+}
+
+nodes {
+  // each updater is a button, labelled by its name
+  page.query ::title ::actions(:method.updater) {
+    add: button { label: l(c(member).name.title()); }
+  }
+
+  // the theme's default look
+  page.query ::title ::actions > button:method !theme { variant: "primary"; }
+
+  // dangerous actions must stand out, whatever the theme says
+  page.query ::title ::actions > button:method.dangerous !override { variant: "danger"; }
+}

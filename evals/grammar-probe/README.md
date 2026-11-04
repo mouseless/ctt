@@ -63,9 +63,9 @@ The model is given as plain text (as in `model.json`). The agent writes:
 - **C.** A sheet for: on every query page, each updater method is a button in
   the title's actions, labelled with its name title-cased and localized, and
   dangerous ones get variant "danger", winning over a theme-level "primary".
-- **D.** `runs/<date>/debug/` is a project with two bugs: OrderLine should be
-  an entity but isn't, and Order.Cancel shouldn't be dangerous but is. Find
-  each cause with `bake` (say which commands showed it), fix the sheets without
+- **D.** `runs/<date>/debug/` is a project with two bugs: OrderLine should be an
+  entity but isn't, and Order.Cancel shouldn't be dangerous but is. Find each
+  cause with `bake` (say which commands showed it), fix the sheets without
   changing what they mean to do, and bake again to confirm.
 - For E and C, bake what you wrote and fix what `bake` reports.
 - Then: what was ambiguous or missing, and a confidence per task.
@@ -104,8 +104,9 @@ OrderLine no Delete. The question: `bake inspect annotations
    but it is #order-line`. Fix: the name `#order-line`.
 2. The dangerous rule is `!override` (a level `debug/main.bake` defines), so its
    add runs after the team sheet's removal: `bake inspect annotations
-   'method#cancel::dangerous'` shows the `M±O` add winning over the `M±B`
-   removal. Fix: drop `!override`, or raise the removal (`!override`).
+   'method#cancel::dangerous'` shows only the `M±O` add, since the `M±B` removal
+   ran first, with nothing to remove. Fix: drop `!override`, or raise the
+   removal (`!override`).
 
 ## Runs
 
@@ -119,34 +120,36 @@ OrderLine no Delete. The question: `bake inspect annotations
 | 2026-11-02-2 | 49,700 | 35    | 350 s | E 24/24 | B2 10/10 | not bakeable | fixed |
 | 2026-11-02-3 | 40,800 | 47    | 385 s | E 24/24 | B2 10/10 | not bakeable | fixed |
 | 2026-11-02-4 | 41,400 | 44    | 380 s | E 24/24 | B2 10/10 | not bakeable | fixed |
+| 2026-11-04   | 53,800 | 22    | 226 s | E 24/24 | B2 9/10  | not bakeable | fixed |
 
 Opus 5.5 throughout; D "fixed" means both bugs found and fixed. Net tokens and
 time are the totals minus a base of 24,350 tokens and 3 s, measured on
-2026-11-02 (an agent given the rules and asked only to reply "ok"); rough for
-older runs, whose harness may have differed. Total tokens: 56,694, 88,685,
-79,500, 71,654, 74,730 and 74,074.
+2026-11-02 (an agent given the rules and asked only to reply "ok"), and from
+2026-11-04 on of 21,772 tokens and 3 s, measured again; rough for older runs,
+whose harness may have differed. Total tokens: 56,694, 88,685, 79,500, 71,654,
+74,730 and 74,074.
 
-From the first run after 2026-11-02, E replaces A and B2 replaces B: A's
-syntax was a small part of what bake builds now, and D covers its `remove`;
-every run scored B 9 of 9, so B2 asks about today's syntax. C and D carry on
-as the thread runs compare across.
+From the first run after 2026-11-02, E replaces A and B2 replaces B: A's syntax
+was a small part of what bake builds now, and D covers its `remove`; every run
+scored B 9 of 9, so B2 asks about today's syntax. C and D carry on as the thread
+runs compare across.
 
 2026-10-28: sheets in `runs/2026-10-28/rules/`. The documents were about 10,000
 tokens and its output about 15,000; the rest is agent overhead. It used orders
 and `:is()` unprompted and found nine spec gaps ([PLAN.md](../../PLAN.md)).
 
 2026-10-29: the first run with `bake` and task D. It baked A clean on the first
-try, found both D bugs with `--why-not` and `--why`, and fixed them minimally.
-C stops at `$`, an unexpected character rather than "not supported yet". Its 13
+try, found both D bugs with `--why-not` and `--why`, and fixed them minimally. C
+stops at `$`, an unexpected character rather than "not supported yet". Its 13
 gaps are in [PLAN.md](../../PLAN.md).
 
-2026-10-30: the first run on the redesigned syntax (`define model`,
-`define metamodel`, `export`, `M±B` order names), each task its own turn of
-one agent; per task, from the harness's running totals: A 65,000 tokens, 8
-tools, 36 s; B 3,000, 1, about 50 s; C 7,500, 6, about 83 s; D 4,000, 4,
-about 38 s (times include the hand-off between turns). A's first try used
-`:is()`; bake said "not supported yet" and the agent switched to comma lists.
-C stops at `$` again. Its 12 gaps are in [PLAN.md](../../PLAN.md).
+2026-10-30: the first run on the redesigned syntax (`define model`, `define
+metamodel`, `export`, `M±B` order names), each task its own turn of one agent;
+per task, from the harness's running totals: A 65,000 tokens, 8 tools, 36 s; B
+3,000, 1, about 50 s; C 7,500, 6, about 83 s; D 4,000, 4, about 38 s (times
+include the hand-off between turns). A's first try used `:is()`; bake said "not
+supported yet" and the agent switched to comma lists. C stops at `$` again. Its
+12 gaps are in [PLAN.md](../../PLAN.md).
 
 2026-10-30-2: rerun after `;` became required and required properties moved to
 the end of the run, replies capped in length. Per task: A 62,979 tokens, 8
@@ -189,4 +192,19 @@ sentences, three output fixes). Per task: E 28,241 net tokens, 8 tools, 50 s; B2
 clean on the first try with a later tier, and B2 scored 10 of 10 again. D raised
 the removal with `!override +10`. It found that struck lines in plain output
 still printed a whole comma list; fixed the same day. Its other gaps are in
+[PLAN.md](../../PLAN.md).
+
+2026-11-04: the first run on the enrich and compose redesign and `inspect`'s one
+question (`bake inspect annotations …`, `--misses`). Per task: E 33,797 net
+tokens, 10 tools, 54 s; B2 4,100, 3, 58 s; C 11,800, 5, 76 s; D 4,000, 4, 40 s.
+Fewer, larger reads: E read the topics it needed in four calls, so tools and
+time fell by about half. E baked clean on the first try with a later tier, and
+answered its question with the key's line. B2 missed item 5, the `;` before `}`,
+by trusting `bake.ebnf`, which makes it optional: a grammar bug, not the
+agent's. C wrote a theme tier, an override level, a slots rule and node rules,
+in an entry sheet of its own, and stops on "not supported yet". D found both
+causes with `inspect --misses` and moved `!override` to the removal; the
+too-early removal no longer showed, as a remove that drops nothing isn't logged,
+so the agent inferred it from the add's order. A check of the transcript found
+no reads outside the three docs and the run folder. Its 6 gaps are in
 [PLAN.md](../../PLAN.md).

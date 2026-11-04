@@ -60,6 +60,23 @@ corpus, sheets and code.
       annotations gaps and the pages export)
     - `[rank]` is truthiness, so `rank: 0` fails it; there's no filter for
       "the property is set" (2 runs)
+    - `bake.ebnf`'s `COMMENT` has only `/* … */`, while the language README and
+      bake also take `//` to the line's end (2026-11-04)
+    - `bake.ebnf`'s `body` makes a declaration's `;` optional (`declaration
+      ";"?`), while bake and declarations.md require it before `}`; the agent
+      trusted the grammar and missed B2's item 5 (2026-11-04)
+    - a removal that ran before the add, with nothing to remove yet, no longer
+      shows in inspect, since a remove that drops nothing isn't logged: D's
+      too-early removal read as absent, and the agent had to infer it
+      (2026-11-04)
+    - `^=` matches case, as the docs say, but nothing says whether "starts with
+      Order" should also match `Orderly`: no word-boundary match (2026-11-04)
+    - kind names (`property`, `parameter`) come from the metamodel, which the
+      documents can't show, so a reader can't confirm them without it
+      (2026-11-04)
+    - a compose sheet can't sit under `rules/` beside enrich sheets while nodes
+      and slots aren't built: its "not supported yet" stops the whole run, so C
+      needed an entry sheet of its own (2026-11-04)
 - [ ] Build what annotations need before relations, and test it with real
   runs: what the annotations gaps settled, so the coverage check's annotation
   rules run without relations.

@@ -1,0 +1,31 @@
+define annotation {
+  entity {
+    target: type;
+    route: string;
+    rank: number?;
+  }
+  dangerous { target: method; }
+  ui-description { target: property, parameter; }
+}
+
+/* dangerous reads entity.rank, configured in main; it builds after main */
+define layer { tier { derived { after: main; } } }
+
+annotations {
+  // routes are per entity: no pattern gives them yet
+  type#customer { add: entity { route: "customers"; } }
+  type#order { add: entity { route: "orders"; } }
+  type#order-line { add: entity { route: "order-lines"; } }
+
+  // the Order family comes first
+  type[name^="Order"]::entity { rank: 1; }
+
+  // deleting a ranked entity can't be undone
+  type.entity([rank]) method#delete !derived { add: dangerous; }
+
+  // descriptions are long text
+  property[name$="Description"] { add: ui-description; }
+
+  // approve and cancel notes are free text
+  method#approve parameter, method#cancel parameter { add: ui-description; }
+}
