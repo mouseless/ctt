@@ -32,7 +32,10 @@ at `../../../../specs/model.schema.json`, the model at `../../model.json`,
   measure the base: the same kind of agent, given the same rules, asked only to
   reply "ok". E's cost is its tokens minus the base; B2, C and D, as later
   turns, count only themselves. B2 is answered from `bake help` only, without
-  baking anything.
+  baking anything. Each turn's completion notice gives the agent's tokens so far
+  (`subagent_tokens`): a later turn's cost is the difference from the one
+  before. Its tool count and time are sometimes running totals too, so count
+  tools from the transcript, where each call may show twice.
 - Record which `bake help` topics the agent printed, and their size. Its prompt
   names none: `bake help` alone says what to read first, when needed and never.
   A "never" topic printed shows the table failed, a gap in the docs, without
@@ -40,8 +43,8 @@ at `../../../../specs/model.schema.json`, the model at `../../model.json`,
 - Search the agent's transcript for any file read outside its run folder
   (`docs/`, `reference/`, `reference-e/`, this README, other runs, `cli/src`,
   `specs/`); any hit voids the run.
-- Add every reported gap to [PLAN.md](../../PLAN.md) with the date, known ones
-  too: a gap many agents hit matters more.
+- Add every reported gap to [ROADMAP.md](../../ROADMAP.md) with the date, known
+  ones too: a gap many agents hit matters more.
 
 ## Prompt
 
@@ -187,7 +190,7 @@ removal with nothing to remove shown as `(nothing changed)`. Base 21,774 tokens,
 syntax checked, nothing run). D read the too-early removal off inspect, `--- …
 (nothing changed)` under the `M±O` add, and raised it with `!override +10`. A
 check of the transcript found no reads outside the three docs and the run
-folder. Its gaps are in [PLAN.md](../../PLAN.md).
+folder. Its gaps are in [ROADMAP.md](../../ROADMAP.md).
 
 2026-11-05: the first run learning from the binary alone: the agent docs printed
 by `bake help`, no file of `docs/` allowed, and a rule's messages on lines of
@@ -205,7 +208,7 @@ wrote its UI sheet as an entry of its own, beside E's, and bake skipped its
 unbuilt blocks with a warning each. D found both causes with `inspect --misses`,
 the too-early removal by its `unchanged` result, and raised the removal with
 `!override +10`. A check of the transcript found no file read outside the run
-folder. Its gaps are in [PLAN.md](../../PLAN.md).
+folder. Its gaps are in [ROADMAP.md](../../ROADMAP.md).
 
 2026-11-05-2: rerun after the first run's one gap was fixed (only a run, not
 `bake check`, catches a missing non-nullable property), with the same base and
@@ -218,5 +221,5 @@ a fifth or so. C put its sheet in `rules/`, so E's bake picked up its four
 skipped-block warnings, its output unchanged. D raised the removal with
 `!override max`, citing the docs' advice against leaning on file names. Its one
 remark, that a selector matching nothing and a removal that changes nothing are
-both silent without `inspect --misses`, is PLAN.md's "every rule is expected to
-hit". A check of the transcript found no file read outside the run folder.
+both silent without `inspect --misses`, is the roadmap's "Rules Must Hit". A
+check of the transcript found no file read outside the run folder.

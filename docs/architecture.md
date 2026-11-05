@@ -271,7 +271,7 @@ Already in place:
 - Each stage is timed on its own; `make bench` measures parsing, a run, and
   `inspect`, with and without misses, on 10,000 rules.
 
-Still to come ([PLAN.md](../PLAN.md)):
+Still to come ([ROADMAP.md](../ROADMAP.md)):
 
 - **The plugin in parallel.** One JSON-RPC link to one process: in host mode
   bake starts the plugin right after parsing, while the model loads; in guest

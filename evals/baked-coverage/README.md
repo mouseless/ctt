@@ -199,7 +199,7 @@ the sheets cite them.
 - **G11** [8] API values that aren't members: an action's parameters are a
   dictionary, and LocateViaId edits entries that match no method parameter
   (`target`, the id, `throwNotFound`, locator services), by computed keys
-  (`childId`). The API vocabulary of PLAN.md's tree mechanism is their likely
+  (`childId`). The API vocabulary of the roadmap's "One Tree" is their likely
   home.
 - **G4** [6] Comparing members: an entity is a type whose constructor takes
   `IEntityContext<itself>`; a resource's initializer takes one parameter named
@@ -237,8 +237,8 @@ the sheets cite them.
 
 ## UI questions
 
-What the UI sheet needs from the spec of slots and components (PLAN.md's
-baked coverage gaps for slots and components).
+What the UI sheet needs from the spec of slots and components (the roadmap's
+"Slot and Node Gaps").
 
 - **U1** An element-less edit of a prop not every component declares:
   FormInputsAreIftaLabel sets `label` on whatever component renders an input.

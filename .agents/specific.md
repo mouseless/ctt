@@ -1,6 +1,7 @@
 # bake
 
-Project conventions; general ones are in [.agents/generic.md](generic.md).
+Project conventions; general ones are in [.agents/generic.md](generic.md),
+Crystal's in [.agents/crystal.md](crystal.md).
 
 ## Project
 
@@ -34,11 +35,13 @@ proposing any new function, filter or keyword.
 
 Each `docs/language/` file opens with what of it isn't built yet; building a
 construct takes it off, and anything unbuilt says "not supported yet" (a whole
-unbuilt block warns and is skipped). `docs/language/README.md` is the index: a
-topic table saying when to read each file, so an agent reads only what its task
-needs. A new topic gets its own file and a row there; each file stands alone and
-links rather than repeats. `docs/cli.md` owns what the command prints,
-`docs/inspect.md` what `inspect` answers, the language files what sheets mean.
+unbuilt block warns and is skipped). The parser grows the same way, fixture by
+fixture per [docs/bake.ebnf](../docs/bake.ebnf), never ahead of a construct.
+`docs/language/README.md` is the index: a topic table saying when to read each
+file, so an agent reads only what its task needs. A new topic gets its own file
+and a row there; each file stands alone and links rather than repeats.
+`docs/cli.md` owns what the command prints, `docs/inspect.md` what `inspect`
+answers, the language files what sheets mean.
 
 `docs/agents/` holds the agent version of a doc where agents need other content:
 YAML instead of text, essentials instead of prose. The human doc then carries
@@ -193,7 +196,7 @@ them.
   specs under kcov, failing below `MIN_COVERAGE` (95). It finds every
   `*_spec.cr`, subfolders included.
 - [evals/](../evals/README.md) holds AI evaluations of bake from its docs alone;
-  every run adds its spec gaps to [PLAN.md](../PLAN.md).
+  every run adds its spec gaps to [ROADMAP.md](../ROADMAP.md).
 - `evals/baked-coverage/` is baked's conventions as sheets, run by `make test`
   as one more case (`BAKED_COVERAGE` in `cli/spec/fixtures_spec.cr`). Rules bake
   runs today are live and checked by its `export.yml`; the rest is commented out
@@ -215,9 +218,10 @@ them.
 ## Parking
 
 See [.agents/generic.md](generic.md). Here: `make test`, `make format`,
-[PLAN.md](../PLAN.md), [docs/architecture.md](../docs/architecture.md), this
-file, and, when built behaviour a task can reach changed since the last run, a
+[PLAN.md](../PLAN.md), [ROADMAP.md](../ROADMAP.md),
+[docs/architecture.md](../docs/architecture.md), this file, and, when built
+behaviour a task can reach changed since the last run, a
 [grammar probe](../evals/grammar-probe/README.md) run per its README, its gaps
-added to [PLAN.md](../PLAN.md). When bake builds something no task reaches,
-extend or rotate a task, as E and B2 did. A parking without a run says why in
-[PLAN.md](../PLAN.md).
+added to [ROADMAP.md](../ROADMAP.md). When bake builds something no task
+reaches, extend or rotate a task, as E and B2 did. A parking without a run says
+why in [PLAN.md](../PLAN.md).
