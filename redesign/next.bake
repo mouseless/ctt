@@ -19,22 +19,18 @@
 /* @define schema, @import and @export are keyed by side: a setting for the whole
    side (a file), a block keyed by kind. In a schema block, a kind is a block of
    its fields, each a JSON type, a kind (owned, nested), ref(kind) (a link, an
-   id) or flag: ? is optional, * a list, a literal a default, a | b an enum, any
-   any kind. A kind can be inline, named after its field. It writes the same
-   JSON Schema. */
+   id), rel(kind, role) (a relation, see relations/) or flag: ? is optional, * a
+   list, a literal a default, a | b an enum, any any kind. A kind can be inline,
+   named after its field. It writes the same JSON Schema. */
 @define schema {
   source: "./model.schema.json";
   source {
     type {
       entity: flag;
-      locatable: { of: ref(type)?; }?;   // present: a locatable; of: its query type, if any
-      query: { of: ref(type); }?;        // present: a query; of: the locatable it queries
-      label: ref(property)?;
+      locates: rel(type, locatable)? opposite(queried-by, query);  // a query locates its locatable, which is queried by it
+      label: rel(property, label)?;
     }
-    property {
-      label: flag;
-      ui-data: ui-data?;
-    }
+    property { ui-data: ui-data?; }
     method { initializer: flag; }
     ui-data {
       title: string?;
@@ -76,7 +72,7 @@
 
 @source {
   /* domain types with an id are entities */
-  type[namespace#domain]:has(> property#id) { entity: auto; }
+  type[namespace#domain]:has(property#id) { entity: auto; }
   type.entity method#(var(--initializer-names)) { initializer: auto; }
   type.entity property:not([is-static]) {
     ui-data: {
@@ -88,67 +84,51 @@
   type.entity property#id ui-data { visible: false; } // ::ui-data > ui-data says the same
   type#audit-log method.initializer { initializer: none; } // .initializer is short for [initializer]
 
-  /* auto marks a flag, node or ref present: a ref marked auto waits for a rule
-     to give it its target */
+  /* an entity is a locatable, marked on its own; its query is its plural, if
+     there's one: first() of no match is none, and a relation given none stays
+     unset. Setting queried-by also sets the query's locates, and flags both
+     ends, query and locatable */
   type.entity { locatable: auto; }
-  type.entity:has(> property#name) {
-    --label: "Name";
-    label: auto;
-  }
-
-  /* a locatable's query is optional; a query always points back at its
-     locatable. sibling() and get() give none when nothing matches, and a ref
-     given none stays unset, so a locatable without a query type just has no
-     query. var() inherits along the path the selector walked, refs included,
-     and variables have no phase: both phases see them. */
   type.locatable {
-    --left: context(type);
-    --right: sibling(plural(attr(name)));
-
-    locatable {
-      of: var(--right);
-      &::of .. type { query: { of: var(--left); } }
-    }
+    queried-by: first(select(:root type#(plural(attr(name)))));
   }
 
-  /* a label is the property --label names, flagged on its side too */
-  type.label {
-    label: get(attr(properties), var(--label));
-
-    &::label .. property { label: auto; }  // .. crosses the ref one step, as > steps into an owned node
+  /* an entity's label is its Name property, flagged label on its side */
+  type.entity {
+    label: first(select(property#name));
   }
 }
 
 @map {
   /* a map rule names an owner and the field it fills, as target rules do; its
-     value is source nodes, source(selectors), an expression like any other: map
+     value is source nodes, select(selectors), an expression like any other: map
      says which sources fill a field, target what they become. Selectors in
-     source() are a comma list, and rules filling one field merge, in order. An
+     select() are a comma list, and rules filling one field merge, in order. An
      entry is relative to the owner's source, as inside :has(): no combinator is
      a descendant, > a child; one starting with :root searches from the source's
      root. :root is the top node, so pages are its pages field, as the target
      schema says. A single field with no map takes its owner's source. ::x is
-     the field itself; > steps into an owned node and .. crosses a ref, both one
-     step, the compound after either filtering where it lands, as type >
-     query::of .. type.entity */
+     the field itself; > steps into an owned node and -> crosses a ref or a
+     relation, both one step, the compound after either filtering where it
+     lands, as type::locates -> type.entity */
   :root {
-    pages: source(type.query);    // every query type, as current.bake's page.query rules imply
+    pages: select(type.query);    // every query type, as current.bake's page.query rules imply
   }
 
   page.query page-title {
-    actions: source(
-      > query::of .. type > method.initializer,
+    actions: select(
+      ::locates -> * method.initializer,
       > method[is-public]    // the query's own methods, after
     );
   }
 
   page.query data-table::columns {
-    content: source(> query::of .. type > property[ui-data.visible]);
+    content: select(::locates -> * property[ui-data.visible]);
   }
 
   /* no notes column: a later rule takes it out. exclude() subtracts its source
      nodes from the field, where map rules otherwise add */
-  page.query data-table { columns: exclude(source(> query::of .. type > property#notes)); }
+  page.query data-table { columns: exclude(select(::locates -> * property#notes)); }
 }
 
 @target {
@@ -159,23 +139,24 @@
   }
 
   /* ::x(...) keeps the places whose node matches, without drilling: a list
-     keeps each matching item, and :first, :last and :nth(n) count within them.
+     keeps each matching item, and :first-child, :last-child and :nth-child(n
+     of S) count within them.
      content sets what a place holds, on any field (::x { content: v; } is the
      owner's x: v), so no kind has a content field. :source(...) filters a node
-     or position by its source, as source(...) gives source nodes. */
-  page.query::title > page-title::actions(:source(method.initializer)) {
+     or position by its source, as select(...) gives source nodes. */
+  page.query::title page-title::actions(:source(method.initializer)) {
     content: button { label: localize(title(attr(name))); }
   }
-  page.query::title > page-title::actions > button:source(method.initializer) {
+  page.query::title page-title::actions button:source(method.initializer) {
     variant: "primary" !theme max;
   }
 
-  data-table::columns > column {
-    title: attr(ui-data.title);
+  data-table::columns column {
+    title: attr(title of attr(ui-data));
     component: text;
   }
-  data-table::columns(.label) > column { frozen: true; }
-  data-table::columns(.label) > column::component > text { bold: true !default; }
+  data-table::columns(.label) column { frozen: true; }
+  data-table::columns(.label) column::component text { bold: true !default; }
 }
 
 @export {

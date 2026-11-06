@@ -1,0 +1,99 @@
+/* Settled: as to-one.bake, and
+   - locates: rel(type, locatable)? opposite(queried-by, query) is to-one's
+     relation with a way back: locates and rel() as in to-one, then
+     opposite(field, role?) names the field leading back, on the locatable,
+     and this end's role; the two bind, so writing either sets the other, and
+     changing or removing one unbinds the old far end
+   - rel()'s marker says the relation is optional (a type may locate
+     nothing); opposite() takes none, as binding sets the way back whenever
+     the relation is set; a locatable with no query is a mark a rule wrote
+   - a pair's writes sort as one list, by order, then specificity, then
+     position; the last wins and unbinds what earlier ones bound
+   - a role can stand alone: locatable is marked by a rule, with or without
+     a query
+   - roles only when named: opposite(parameter) gives the property no role,
+     so property..parameter is the way to tell it's bound
+   - :scope is the rule's own node and & the parent rule's, in a nested rule:
+     in method parameter, :scope is the parameter, & the type; attr()
+     with no node, and an expression inside select()'s selector, read
+     :scope; in a rule that isn't nested, & is :scope, as in CSS
+*/
+
+@define schema {
+  source: "./model.schema.json";
+  source {
+    type { note: string*; }
+    property { note: string*; }
+    parameter { note: string*; }
+  }
+}
+
+@import { source: "./model.json"; }
+
+@define schema {
+  source {
+    type {
+      locates: rel(type, locatable)? opposite(queried-by, query);
+    }
+    locatable { is-async: false; }
+    parameter { property: rel(property)? opposite(parameter); }
+  }
+}
+
+@source {
+  /* mark: a type with an id is a locatable */
+  type:has(property#id) {
+    locatable: auto;
+  }
+
+  /* set, from the locatable side: its query is its plural */
+  type.locatable {
+    queried-by: first(select(:root type#(plural(attr(name)))));
+  }
+
+  /* set, from the query side */
+  type#reports {
+    locates: first(select(:root type#report));
+  }
+
+  /* change, from the locatable side */
+  type#supplier {
+    queried-by: first(select(:root type#supplier-list));
+  }
+
+  /* change, from the query side */
+  type#accounts {
+    locates: first(select(:root type#ledger));
+  }
+
+  /* remove, from the locatable side */
+  type#vendor {
+    queried-by: none;
+  }
+
+  /* remove, from the query side */
+  type#clients {
+    locates: none;
+  }
+
+  /* usage */
+  type::queried-by -> type { note: "a query"; }
+  type..queried-by { note: "has a query"; }
+  type.query { note: "a query"; }
+  type::locates -> type { note: "a locatable"; }
+  type..locates { note: "locates a type"; }
+  type.locatable { note: "a locatable"; }
+  type#customer locatable { is-async: true; }
+  type::queried-by -> type::locates -> type { note: "back where it began"; }
+
+  /* without roles: a parameter bound to its type's property of that name */
+  type {
+    method parameter {
+      property: first(select(& property#(pascal(attr(name)))));
+    }
+  }
+
+  parameter::property -> property { note: "a parameter's property"; }
+  parameter..property { note: "has a property"; }
+  property..parameter { note: "has a parameter"; }
+}

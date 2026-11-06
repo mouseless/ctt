@@ -1,0 +1,83 @@
+/* Settled:
+   - label: rel(property, label)? declares a one-way to-one; ? optional, none
+     required, * a list; rel(any, …) relates to any kind, as a field's any
+     does, while * after -> in a selector matches whatever it lands on
+   - set with first(select(…)): select() finds source nodes relative to the
+     rule's node, as :has() does, with any selector, -> included; one starting
+     with :root searches from the root; first() picks one, none leaves it
+     unset
+   - change with a rule that wins: by order, then specificity (backlog), then
+     where it's written; remove with label: none
+   - the far end gets label while reached, or when a rule marks it: a flag,
+     or a node when a kind named label exists, built as auto would; a
+     required field without a default waits for a later rule, an error if
+     left empty
+   - the far end's field merges with the schema; another type is a build error
+   - stored under its names: the relation as a key on the owner holding the
+     far end's id ("label": "Order.Name"), the role as a key on the far end
+     ("label": "active", or an object when it's a node)
+   - roles are writable: a rule may mark one with no relation, and edit its
+     fields as any node's; a relation sets its role while it reaches, and
+     removing the relation leaves a mark a rule wrote; a rule's label: none
+     on a reached far end sorts with the relation's write, the last winning
+   - ::label -> crosses it, ..label has one, .label on the far end is one;
+     .label on the relation's side is an error, as .x is for flags and nodes
+   - a to-one given several nodes is an error at the rule, naming them; write
+     first() to pick one; a node of another kind is an error too
+   - rel(kind, role) gives the far end a role only when one is named; without
+     it the far end has none; a role may share the relation's name on another
+     kind (label: rel(property, label)?), not on the same kind, where the two
+     clash, a build error (extends: rel(type, base)?)
+*/
+
+@define schema {
+  source: "./model.schema.json";
+  source {
+    type { note: string*; }
+    property { note: string*; }
+  }
+}
+
+@import { source: "./model.json"; }
+
+@define schema {
+  source {
+    type {
+      label: rel(property, label)?;
+      extends: rel(type, base)?;
+    }
+    label { localized: true; }
+  }
+}
+
+@source {
+  /* set */
+  type {
+    label: first(select(property[property-type="string"]));
+  }
+
+  /* change */
+  type#audit-log {
+    label: first(select(property#code));
+  }
+
+  /* remove */
+  type#money {
+    label: none;
+  }
+
+  /* usage */
+  type::label -> property { note: "a label"; }
+  type..label { note: "has a label"; }
+  property.label { note: "a label"; }
+  type#audit-log property label { localized: false; }
+
+  /* same kind: the far end's role is named */
+  type#order {
+    extends: first(select(:root type#entity));
+  }
+
+  type::extends -> type { note: "a base"; }
+  type..extends { note: "has a base"; }
+  type.base { note: "a base"; }
+}

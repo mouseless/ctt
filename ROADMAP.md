@@ -115,6 +115,17 @@ Nested rules beyond `&::x` ([declarations.md](docs/language/declarations.md)):
 `parent { child { } }`, `> child`, `&.x`, and grouping with `&`
 (`outer { path & { } }`).
 
+## bake: Specificity
+
+Declarations with the same order go by their selector's specificity, as CSS's
+cascade does, and only then by where they were written
+([order.md](docs/language/order.md) says by where only, today). Specificity as
+CSS counts it: ids, then classes, attributes and pseudo-classes (`.x`, `[x]`,
+`..x`), then kinds; `:is()`, `:not()` and `:has()` count their most specific
+argument, and a nested rule counts its parent's, as `&` does. So an override
+like `type#audit-log { label: …; }` wins over `type { label: …; }` wherever it
+is written, without a level.
+
 ## bake: Annotation Rules Live
 
 With what the annotations gaps settled built, the coverage check's annotation
@@ -219,6 +230,12 @@ milestone: slots and nodes
 Kinds and reference fields declared under `define metamodel` instead of
 `bake:annotations` and `x-ref` in the schema (sketch:
 `type { base: type; } method;`), the schema then coming by `src:` only.
+Decided: `x-ref` goes; a reference is a `Ref`, a type bake provides as a
+built-in but defined in JSON Schema like any other, how one item of the model
+points at another. A relation is a `Rel` the same way, naming its target kind
+and its far end's role (`rel(property)`, `rel(type, base)`); it's stored under
+its name holding the far end's id, the role a key on the far end
+([relations.md](docs/language/relations.md)).
 
 ## bake: Flat Model Export
 
