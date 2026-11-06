@@ -7,8 +7,8 @@
    - rel()'s marker says the relation is optional (a type may locate
      nothing); opposite() takes none, as binding sets the way back whenever
      the relation is set; a locatable with no query is a mark a rule wrote
-   - a pair's writes sort as one list, by order, then specificity, then
-     position; the last wins and unbinds what earlier ones bound
+   - a pair's writes sort as one list, by order, then where they're written;
+     the last wins and unbinds what earlier ones bound
    - a role can stand alone: locatable is marked by a rule, with or without
      a query
    - roles only when named: opposite(parameter) gives the property no role,

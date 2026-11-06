@@ -6,8 +6,8 @@
      rule's node, as :has() does, with any selector, -> included; one starting
      with :root searches from the root; first() picks one, none leaves it
      unset
-   - change with a rule that wins: by order, then specificity (backlog), then
-     where it's written; remove with label: none
+   - change with a rule that wins: by order, then where it's written, so an
+     override comes after what it overrides; remove with label: none
    - the far end gets label while reached, or when a rule marks it: a flag,
      or a node when a kind named label exists, built as auto would; a
      required field without a default waits for a later rule, an error if
@@ -53,7 +53,7 @@
 @source {
   /* set */
   type {
-    label: first(select(property[property-type="string"]));
+    label: first(select(property[property-type#string]));
   }
 
   /* change */

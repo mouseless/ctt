@@ -1,11 +1,88 @@
 /* Tomorrow's syntax, completely redesigned to simplify into a source->target style.
-   Same input and output as current.bake. */
+   current.bake's sheet, plus what the new syntax adds: a locale source exported
+   per language, and pages in their namespace's folder. */
+
+/* Settled:
+   - top-level statements are at-rules, as in CSS: @require (sheets), @config,
+     @layer, @define, @import and @export (JSON), @source, @map, @target
+   - @define schema, @import and @export are keyed by side: source: "…" for a
+     whole side, a block for parts of it (kinds in a schema, selector rules in
+     an export); @define schema takes a file,
+     inline JSON Schema or the CSS-like syntax below; several merge as JSON,
+     objects by key, arrays by union
+   - a field names its kind for an owned node (title: page-title), ref(kind)
+     for a link a space never walks, rel() for a relation (see relations/);
+     a kind can be inline, named after its field
+   - flag is auto (stored active) or none; auto marks a flag, node or ref
+     present, a ref left auto an error
+   - a node field takes auto, { … } (built, then configured), kind or
+     kind { … } where it allows any, and none; the field's type decides the
+     phase: flags, nodes, refs and relations build, plain values configure
+   - every list field merges: each rule adds, a node given twice kept once,
+     exclude() takes out, none empties; a single value's last write wins
+   - selectors: .x is [x], for flags and nodes; [a.b] is short for [a[b]], a
+     field of a field, so [ui-data] and .ui-data are one; ..x is :rel(x); ::x
+     is field x itself, alone only for content or a list's positions; > steps
+     into an owned node and -> crosses a ref or relation, one step each, the
+     compound after filtering where it lands (* for any); a space walks owned
+     descendants, never across refs; ~ only reaches later siblings; a list's
+     positions are :first-child, :last-child, :nth-child(n of S)
+   - expressions: calls are prefix; select(selectors) gives source nodes in
+     model order, from :scope (the rule's node) or :root, & the parent rule's;
+     first() picks one, none when nothing matches; replace-all(), JavaScript's
+     replaceAll, joins replace(), which changes only the first match; get()
+     goes, as first(select(#…)) does its job; attr(name of node, fallback)
+     reads any node's field, of defaulting to :scope, nesting to walk; var()
+     inherits along the path the selector walked, refs included, a deeper value
+     overriding it, with no phase
+   - map rules name an owner and the field they fill, as target rules do,
+     with select() values, an entry relative to the owner's source, or from
+     :root; page-title { actions: … } fills every position,
+     ::actions(:source(…)) { content: … } some; content sets what any place
+     holds, so no kind has a content field; rules filling one field merge, a
+     source reached twice getting one position; :source(…) filters a node or
+     position by its source
+   - on a target node, attr(), .x and [x] read its source (page.query: a page
+     whose source is a query); target fields are never read: a value to pass
+     goes in a var, or onto the source in @source, and is read from there
+   - the locale is imported and exported like the model: one root on each side,
+     named by @config's locale setting, its languages right below it, each a
+     key-value object, "key": "value", * in a schema block for any key; the
+     target has the source's languages, and always the setting's default one
+     (en); localize(key) gives the key and adds it, with each language's value,
+     to the target, so the target holds only keys a winning declaration hit, an
+     overridden one adding nothing; a key missing from the source is its own
+     value in every language, with a warning, or one warning when the source
+     has no locale at all; a key-value entry's key reads as its name
+   - @export: source: "…" writes a whole side to one file; a block holds
+     selector rules setting file:, a whole path built with concat(…), which
+     joins texts as JavaScript's String concat does and lists as Array concat
+     does, read from the node's source, as target rules read; a file holds an
+     object made of what the selector picked: a node writes its fields, a field
+     (::x) itself under its key; a node in an any field carries its kind,
+     "$type": "data-table", as nothing else says what it holds, while a node
+     whose field names its kind carries none; type-key renames the key or turns
+     it off with none, inherited as file is. A page or a language is its own
+     file, and :root::types writes { "types": [ … ] }, the locale left out;
+     file is inherited, as in CSS, and file: none leaves a subtree out; a run
+     does only what its exports need, syntax checked whole, and with no export
+     nothing runs
+   - @import's target side brings static target JSON, merged by path with
+     what maps build, each node at its place in the target tree, target rules
+     running over both
+*/
 
 /* shared sheets: the theme tier, component defaults */
 @require "./theme/*";
 
 @config {
   --initializer-names: "With" !default;
+
+  locale {
+    source: locale;
+    target: locale;
+    default: en;
+  }
 }
 
 @layer {
@@ -17,7 +94,7 @@
 /* my-enum: member-a | member-b | member-c; */ // keep the enum style
 /* flag: auto | none; */ /* auto is stored active */ // this is a special hardcoded enum, that allows build/configure separation
 /* @define schema, @import and @export are keyed by side: a setting for the whole
-   side (a file), a block keyed by kind. In a schema block, a kind is a block of
+   side (a file), a block for its parts. In a schema block, a kind is a block of
    its fields, each a JSON type, a kind (owned, nested), ref(kind) (a link, an
    id), rel(kind, role) (a relation, see relations/) or flag: ? is optional, * a
    list, a literal a default, a | b an enum, any any kind. A kind can be inline,
@@ -25,10 +102,13 @@
 @define schema {
   source: "./model.schema.json";
   source {
+    locale: locale?;
+
     type {
       entity: flag;
       locates: rel(type, locatable)? opposite(queried-by, query);  // a query locates its locatable, which is queried by it
       label: rel(property, label)?;
+      dir: string?;
     }
     property { ui-data: ui-data?; }
     method { initializer: flag; }
@@ -36,10 +116,13 @@
       title: string?;
       visible: true;
     }
+    locale { *: language; }
+    language { *: string; }
   }
   // there could be a file here as well for nodes, exactly like the source's
   target {
     pages: page*;
+    locale: locale?;
 
     page {
       path: string;
@@ -65,10 +148,12 @@
       variant: string?;
     }
     text { bold: boolean?; }
+    locale { *: language; }
+    language { *: string; }
   }
 }
 
-@import { source: "./model.json", "./modules/*.json"; }    /* merged by id */
+@import { source: "./model.json", "./modules/*.json", "./locale.json"; }    /* merged by id */
 
 @source {
   /* domain types with an id are entities */
@@ -89,13 +174,20 @@
      unset. Setting queried-by also sets the query's locates, and flags both
      ends, query and locatable */
   type.entity { locatable: auto; }
-  type.locatable {
-    queried-by: first(select(:root type#(plural(attr(name)))));
+  namespace {
+    type.locatable {
+      queried-by: first(select(& type#(plural(attr(name)))));    // & is the namespace
+    }
   }
 
   /* an entity's label is its Name property, flagged label on its side */
   type.entity {
     label: first(select(property#name));
+  }
+
+  /* a type's folder is its namespace, dots made slashes */
+  type {
+    dir: replace-all(attr(name of attr(namespace)), ".", "/");
   }
 }
 
@@ -118,7 +210,7 @@
   page.query page-title {
     actions: select(
       ::locates -> * method.initializer,
-      > method[is-public]    // the query's own methods, after
+      method[is-public]    // the query's own methods, after
     );
   }
 
@@ -160,11 +252,17 @@
 }
 
 @export {
-  source: "out/model.json";
+  source {
+    :root::types {
+      file: "out/model.json";
+    }
+  }
   target {
-    page: "out/pages/" attr(path) ".page.json";
-
-    // i don't know this, maybe a special thing, or will be a melted into the source/target once it is mature enough
-    locale: "out/locale.json";
+    page {
+      file: concat("out/pages/", attr(dir), "/", kebab(attr(name)), ".page.json");
+    }
+    locale > language {
+      file: concat("out/locale.", attr(name), ".json");
+    }
   }
 }
