@@ -82,6 +82,10 @@ markdown link, never as code.
   re-propose what's settled.
 - **"What do you think" or "first give me…" means propose and stop;** act
   only after the answer.
+- **Short replies, no follow-up questions.** Answer in a few lines, one
+  example at most, then stop. Don't end with "should I…?" or "which one?"
+  unless truly blocked; no option tables, recaps or cost paragraphs unless
+  asked. Do what is clear and say so in a line.
 - **Writing for another repo or reader** (a backlog item, a note): only what
   that reader needs, as simply as possible, none of this repo's internals.
 - **For "what if X isn't there", prefer absence propagating over a new hard
