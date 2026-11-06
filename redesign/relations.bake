@@ -1,0 +1,284 @@
+/* Relations only, in next.bake's syntax: each pattern written the long way,
+   to settle the patterns before a shortcut, then walked. Schemas merge, so
+   each section defines its own. Each end has a role: the end holding a ref
+   has it as an inline kind holding that ref, named after the role and the kind
+   it reaches (label-property); an end holding none has it as a flag. So a
+   one-way relation is half of a two-way one, and each end says whether it's
+   optional. A role's { … } is its own node, so what the type gives it comes
+   through a variable. */
+
+@define schema {
+  source: "./model.schema.json";
+  source {
+    type { note: string?; }
+    property { note: string?; }
+  }
+}
+
+@import { source: "./model.json"; }
+
+// === ONE-WAY TO ONE === //
+@define schema {
+  source {
+    type { has-label: { label-property: ref(property)?; }?; }
+    property { label: flag; }
+  }
+}
+
+@source {
+  /* the end holding the ref gives the far end its role; :not() stops at an
+     end that has it, as in two-way */
+  type.has-label {
+    & > has-label::label-property .. property:not(.label) { label: auto; }
+  }
+
+  /* so a rule sets the ref's end only */
+  type#customer {
+    --label: get(attr(properties), "Name");
+
+    has-label: { label-property: var(--label); }
+  }
+
+  /* walk: forward only; the flag marks the far end */
+  type > has-label::label-property .. property { note: "a label"; }
+  type.has-label { note: "has a label"; }
+  property.label { note: "a label"; }
+}
+
+// --- SHORTCUT --- //
+/* proposal, same output: a role holding one ref takes that ref as its value,
+   evaluated on the owner, so no variable carries it in; and ::role .. crosses
+   that ref, so no > role::ref step. As a CSS shorthand sets its longhands.
+   The schema stays as above */
+@source {
+  type.has-label {
+    &::has-label .. property:not(.label) { label: auto; }
+  }
+
+  type#customer { has-label: get(attr(properties), "Name"); }
+
+  type::has-label .. property { note: "a label"; }
+  type.has-label { note: "has a label"; }
+  property.label { note: "a label"; }
+}
+
+// === END ONE-WAY TO ONE === //
+
+// === ONE-WAY TO MANY === //
+@define schema {
+  source {
+    type { has-keys: { key-properties: ref(property)*; }?; }
+    property { key: flag; }
+  }
+}
+
+@source {
+  /* the end holding the ref gives each far end its role; :not() stops at an
+     end that has it, as in two-way */
+  type.has-keys {
+    & > has-keys::key-properties .. property:not(.key) { key: auto; }
+  }
+
+  /* so a rule sets the ref's end only */
+  type#customer {
+    --keys:
+      get(attr(properties), "Id"),
+      get(attr(properties), "Code")
+    ;
+
+    has-keys: { key-properties: var(--keys); }
+  }
+
+  /* walk: crossing a list ref reaches each of its items; positions as
+     ::x(...) does; the flag marks the far end */
+  type > has-keys::key-properties .. property { note: "a key"; }
+  type > has-keys::key-properties(:first) .. property { note: "the first key"; }
+  type.has-keys { note: "has keys"; }
+  property.key { note: "a key"; }
+}
+
+// --- SHORTCUT --- //
+@source {
+  type.has-keys {
+    &::has-keys .. property:not(.key) { key: auto; }
+  }
+
+  type#customer {
+    has-keys:
+      get(attr(properties), "Id"),
+      get(attr(properties), "Code")
+    ;
+  }
+
+  type::has-keys .. property { note: "a key"; }
+  type::has-keys(:first) .. property { note: "the first key"; }
+  type.has-keys { note: "has keys"; }
+  property.key { note: "a key"; }
+}
+
+// === END ONE-WAY TO MANY === //
+
+// === ONE TO ONE === //
+/* two one-way to ones: a locatable may have a query, a query always has its
+   locatable */
+@define schema {
+  source {
+    type {
+      locatable: { query-type: ref(type)?; }?;
+      query: { locatable-type: ref(type); }?;
+    }
+  }
+}
+
+@source {
+  /* either end gives the other its role, pointing back; :not() stops at an
+     end that has it, so the two rules don't loop */
+  type.locatable {
+    --locatable: context(type);
+
+    & > locatable::query-type .. type:not(.query) {
+      query: { locatable-type: var(--locatable); }
+    }
+  }
+  type.query {
+    --query: context(type);
+
+    & > query::locatable-type .. type:not(.locatable) {
+      locatable: { query-type: var(--query); }
+    }
+  }
+
+  /* so a rule sets one end, from either side. sibling() gives none when
+     nothing matches, and a ref given none stays unset, so a locatable without
+     a query reaches nothing */
+  type#customer {
+    --query: sibling("Customers");
+
+    locatable: { query-type: var(--query); }
+  }
+  type#products {
+    --locatable: sibling("Product");
+
+    query: { locatable-type: var(--locatable); }
+  }
+
+  /* walk: either way, one step each */
+  type > locatable::query-type .. type { note: "a query"; }
+  type.query { note: "a query"; }
+  type > query::locatable-type .. type { note: "a locatable"; }
+  type.locatable { note: "a locatable"; }
+  type > locatable::query-type .. type > query::locatable-type .. type { note: "back where it began"; }
+}
+
+// --- SHORTCUT --- //
+@source {
+  type.locatable {
+    --locatable: context(type);
+
+    &::locatable .. type:not(.query) { query: var(--locatable); }
+  }
+  type.query {
+    --query: context(type);
+
+    &::query .. type:not(.locatable) { locatable: var(--query); }
+  }
+
+  type#customer { locatable: sibling("Customers"); }
+  type#products { query: sibling("Product"); }
+
+  type::locatable .. type { note: "a query"; }
+  type.query { note: "a query"; }
+  type::query .. type { note: "a locatable"; }
+  type.locatable { note: "a locatable"; }
+  type::locatable .. type::query .. type { note: "back where it began"; }
+}
+
+// === END ONE TO ONE === //
+
+// === ONE TO MANY === //
+/* a one-way to many and, from each of the many, a one-way to one back: a
+   whole may have no parts, a part always has its whole */
+@define schema {
+  source {
+    type {
+      whole: { part-types: ref(type)*; }?;
+      part: { whole-type: ref(type); }?;
+    }
+  }
+}
+
+@source {
+  /* either end gives the other its role, pointing back; :not() stops at an
+     end that has it. A part adds itself to its whole's list, building the
+     whole's role first if it has none. This assumes a list ref adds what each
+     rule gives, a node given twice kept once, as map rules merge */
+  type.whole {
+    --whole: context(type);
+
+    & > whole::part-types .. type:not(.part) {
+      part: { whole-type: var(--whole); }
+    }
+  }
+  type.part {
+    --part: context(type);
+
+    & > part::whole-type .. type:not(.whole) {
+      whole: { part-types: var(--part); }
+    }
+    & > part::whole-type .. type > whole { part-types: var(--part); }
+  }
+
+  /* so a rule sets one end, from either side */
+  type#order {
+    --parts:
+      sibling("OrderLine"),
+      sibling("OrderNote")
+    ;
+
+    whole: { part-types: var(--parts); }
+  }
+  type#invoice-line {
+    --whole: sibling("Invoice");
+
+    part: { whole-type: var(--whole); }
+  }
+
+  /* walk: from the whole to each part, from a part to its whole, and from a
+     part to every part of its whole */
+  type > whole::part-types .. type { note: "a part"; }
+  type.part { note: "a part"; }
+  type > part::whole-type .. type { note: "a whole"; }
+  type.whole { note: "a whole"; }
+  type > part::whole-type .. type > whole::part-types .. type { note: "a part, itself included"; }
+}
+
+// --- SHORTCUT --- //
+@source {
+  type.whole {
+    --whole: context(type);
+
+    &::whole .. type:not(.part) { part: var(--whole); }
+  }
+  type.part {
+    --part: context(type);
+
+    &::part .. type:not(.whole) { whole: var(--part); }
+    &::part .. type > whole { part-types: var(--part); }
+  }
+
+  type#order {
+    whole:
+      sibling("OrderLine"),
+      sibling("OrderNote")
+    ;
+  }
+  type#invoice-line { part: sibling("Invoice"); }
+
+  type::whole .. type { note: "a part"; }
+  type.part { note: "a part"; }
+  type::part .. type { note: "a whole"; }
+  type.whole { note: "a whole"; }
+  type::part .. type::whole .. type { note: "a part, itself included"; }
+}
+
+// === END ONE TO MANY === //

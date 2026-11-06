@@ -3,7 +3,8 @@
 The item in progress, from the language maturization milestone of
 [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** the first open task below, in
+**Pick up here:** the relations shortcut, first task below, at the define
+side in [redesign/relations.bake](redesign/relations.bake); then the rest in
 [redesign/next.bake](redesign/next.bake). No grammar probe: no built behaviour
 changed.
 
@@ -14,10 +15,27 @@ The source and target redesign, sketched in
 [redesign/current.bake](redesign/current.bake) is the same sheet in today's
 syntax, with the same input and output. Change both together.
 
-- [ ] settle a shortcut for two-way relations. Today, per relation: `--left` and
-      `--right` variables, the left node's `of` set to `--right`, then `&::of ..
-      type { query: { of: var(--left); } }`. Tried and dropped: inverse refs in
-      the schema (`ref(type)? query`), shared `* { of: … }` rules
+- [ ] settle a shortcut for relations, worked out in
+      [redesign/relations.bake](redesign/relations.bake): a section per
+      relation, its verbose form, then a `SHORTCUT` part proposing the same
+      output shorter. Decided (2026-11-06): relations are one-way, to one or to
+      many, or two-way, one to one or one to many; many to many is two one to
+      many through a node between, and a symmetric ref is a many to many on one
+      field. Each end has a role: the end holding a ref has it as an inline
+      kind holding that ref, named after the far role and kind (`has-label: {
+      label-property: ref(property)?; }?`, `has-keys` for a list); an end
+      holding none has it as a flag (`label: flag`). So one-way is half of
+      two-way, the far role then also holding a ref back, and each end says
+      whether it's optional. Either end of a two-way relation gives the other
+      its role through a rule per end, `:not()` stopping at an end that has it.
+      Tried and dropped: inverse refs in the schema (`ref(type)? query`),
+      shared `* { of: … }` rules, `closest(selector)` (variables are the way,
+      not specific functions). Proposed, not agreed: the `SHORTCUT` parts (a
+      one-ref role takes its ref as its value, `::role ..` crosses it), and
+      for the define side, `ref(property.label)` naming the far role, defining
+      it and replacing the completion rule; two-way's ref back stays open.
+      Open: whether source rules add to a list ref (a part adding itself to
+      its whole)
 - [ ] settle what `map` puts into a list. Decided: pages go into the root's
       `pages` (`:root { pages: … }`); no `add`/`remove`; `page-title { actions:
       button; }` places at every position,
