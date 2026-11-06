@@ -1,0 +1,189 @@
+/* Tomorrow's syntax, completely redesigned to simplify into a source->target style.
+   Same input and output as current.bake. */
+
+/* shared sheets: the theme tier, component defaults */
+@require "./theme/*";
+
+@config {
+  --initializer-names: "With" !default;
+}
+
+@layer {
+  tier {
+    theme { after: main; }
+  }
+}
+
+/* my-enum: member-a | member-b | member-c; */ // keep the enum style
+/* flag: auto | none; */ /* auto is stored active */ // this is a special hardcoded enum, that allows build/configure separation
+/* @define schema, @import and @export are keyed by side: a setting for the whole
+   side (a file), a block keyed by kind. In a schema block, a kind is a block of
+   its fields, each a JSON type, a kind (owned, nested), ref(kind) (a link, an
+   id) or flag: ? is optional, * a list, a literal a default, a | b an enum, any
+   any kind. A kind can be inline, named after its field. It writes the same
+   JSON Schema. */
+@define schema {
+  source: "./model.schema.json";
+  source {
+    type {
+      entity: flag;
+      locatable: { of: ref(type)?; }?;   // present: a locatable; of: its query type, if any
+      query: { of: ref(type); }?;        // present: a query; of: the locatable it queries
+      label: ref(property)?;
+    }
+    property {
+      label: flag;
+      ui-data: ui-data?;
+    }
+    method { initializer: flag; }
+    ui-data {
+      title: string?;
+      visible: true;
+    }
+  }
+  // there could be a file here as well for nodes, exactly like the source's
+  target {
+    pages: page*;
+
+    page {
+      path: string;
+      title: page-title;
+      component: any;
+    }
+    page-title {
+      text: string?;
+      actions: any*;
+    }
+    data-table {
+      rows: number?;
+      columns: column*;
+
+      column {
+        title: string?;
+        frozen: boolean?;
+        component: any;
+      }
+    }
+    button {
+      label: string?;
+      variant: string?;
+    }
+    text { bold: boolean?; }
+  }
+}
+
+@import { source: "./model.json", "./modules/*.json"; }    /* merged by id */
+
+@source {
+  /* domain types with an id are entities */
+  type[namespace#domain]:has(> property#id) { entity: auto; }
+  type.entity method#(var(--initializer-names)) { initializer: auto; }
+  type.entity property:not([is-static]) {
+    ui-data: {
+      title: localize(title(attr(name)));
+    }
+  }
+
+  /* ids stay out of tables */
+  type.entity property#id ui-data { visible: false; } // ::ui-data > ui-data says the same
+  type#audit-log method.initializer { initializer: none; } // .initializer is short for [initializer]
+
+  /* auto marks a flag, node or ref present: a ref marked auto waits for a rule
+     to give it its target */
+  type.entity { locatable: auto; }
+  type.entity:has(> property#name) {
+    --label: "Name";
+    label: auto;
+  }
+
+  /* a locatable's query is optional; a query always points back at its
+     locatable. sibling() and get() give none when nothing matches, and a ref
+     given none stays unset, so a locatable without a query type just has no
+     query. var() inherits along the path the selector walked, refs included,
+     and variables have no phase: both phases see them. */
+  type.locatable {
+    --left: context(type);
+    --right: sibling(plural(attr(name)));
+
+    locatable {
+      of: var(--right);
+      &::of .. type { query: { of: var(--left); } }
+    }
+  }
+
+  /* a label is the property --label names, flagged on its side too */
+  type.label {
+    label: get(attr(properties), var(--label));
+
+    &::label .. property { label: auto; }  // .. crosses the ref one step, as > steps into an owned node
+  }
+}
+
+@map {
+  /* a map rule names an owner and the field it fills, as target rules do; its
+     value is source nodes, source(selectors), an expression like any other: map
+     says which sources fill a field, target what they become. Selectors in
+     source() are a comma list, and rules filling one field merge, in order. An
+     entry is relative to the owner's source, as inside :has(): no combinator is
+     a descendant, > a child; one starting with :root searches from the source's
+     root. :root is the top node, so pages are its pages field, as the target
+     schema says. A single field with no map takes its owner's source. ::x is
+     the field itself; > steps into an owned node and .. crosses a ref, both one
+     step, the compound after either filtering where it lands, as type >
+     query::of .. type.entity */
+  :root {
+    pages: source(type.query);    // every query type, as current.bake's page.query rules imply
+  }
+
+  page.query page-title {
+    actions: source(
+      > query::of .. type > method.initializer,
+      > method[is-public]    // the query's own methods, after
+    );
+  }
+
+  page.query data-table::columns {
+    content: source(> query::of .. type > property[ui-data.visible]);
+  }
+
+  /* no notes column: a later rule takes it out. exclude() subtracts its source
+     nodes from the field, where map rules otherwise add */
+  page.query data-table { columns: exclude(source(> query::of .. type > property#notes)); }
+}
+
+@target {
+  page { path: kebab(attr(name)); }
+  page.query {
+    title: { text: localize(title(attr(name))); }
+    component: data-table { rows: 10; }
+  }
+
+  /* ::x(...) keeps the places whose node matches, without drilling: a list
+     keeps each matching item, and :first, :last and :nth(n) count within them.
+     content sets what a place holds, on any field (::x { content: v; } is the
+     owner's x: v), so no kind has a content field. :source(...) filters a node
+     or position by its source, as source(...) gives source nodes. */
+  page.query::title > page-title::actions(:source(method.initializer)) {
+    content: button { label: localize(title(attr(name))); }
+  }
+  page.query::title > page-title::actions > button:source(method.initializer) {
+    variant: "primary" !theme max;
+  }
+
+  data-table::columns > column {
+    title: attr(ui-data.title);
+    component: text;
+  }
+  data-table::columns(.label) > column { frozen: true; }
+  data-table::columns(.label) > column::component > text { bold: true !default; }
+}
+
+@export {
+  source: "out/model.json";
+  target {
+    page: "out/pages/" attr(path) ".page.json";
+
+    // i don't know this, maybe a special thing, or will be a melted into the source/target once it is mature enough
+    locale: "out/locale.json";
+  }
+}

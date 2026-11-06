@@ -11,6 +11,30 @@ without, and its result steers product maturization.
 Every eval run adds its agent's spec gaps to this backlog. The item in progress
 is in [PLAN.md](PLAN.md), not here.
 
+## bake: Annotation and Relation Gaps
+
+Settle in [docs/language/](docs/language/README.md) what the coverage check
+found for them, resuming at G10, so every domain and REST rule of
+[evals/baked-coverage/](evals/baked-coverage/README.md) can be written to run.
+Built-in functions must be enough, but for REST-specific ones (a route,
+route-part edits), which are baked's plugin functions (decided 2026-11-03);
+plugin functions come after the heavy probe.
+
+- the gaps (G2 to G16; G7, G8, G9 and G12 settled in
+  [docs/language/](docs/language/README.md)) and questions (Q5, Q6; Q3 and Q4
+  settled) in its [README](evals/baked-coverage/README.md#gaps), ordered there
+  by how many waiting rules each holds back
+- enum types for annotation properties (`variant: primary | danger | text;`): a
+  bare keyword from the list is then a value, checked against it, so a typo
+  still fails
+- the open spec questions:
+  - Suffix options can't read a custom property, as name options do
+    (`#(var(--command-names))`): a field filter's value isn't an expression, so
+    `[name$="Scoped"]` stays a literal an app overrides by its own rule.
+  - Naming in navigation: kebab-case like everything else, so a future `-`
+    operator would need spaces around it, and lookup would match
+    case-insensitively without dashes (`url` finds `URL`). To confirm.
+
 ## bake: Slot and Node Gaps
 
 Settle the UI questions (U1 to U15) in the coverage check's
