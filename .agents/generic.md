@@ -1,22 +1,21 @@
 # Generic
 
-Reusable as-is across any repo; a language's rules and the project's own live
-in their own files under `.agents/`.
+Reusable as-is across any repo; a language's rules and the project's own live in
+their own files under `.agents/`.
 
 ## Docs and tracking
 
 Three places hold durable knowledge, each a different kind of fact:
 
 - [AGENTS.md](../AGENTS.md) and `.agents/*.md`: how to work here.
-- The architecture doc: how it's built. Shape and decisions only, with a
-  diagram wherever structure is easier seen than read; it never restates the
-  behaviour spec, so features don't churn it. Rewrite sections in place.
+- The architecture doc: how it's built. Shape and decisions only, with a diagram
+  wherever structure is easier seen than read; it never restates the behaviour
+  spec, so features don't churn it. Rewrite sections in place.
 - [PLAN.md](../PLAN.md): the item in progress and where to pick it up, read on
   every cold start; work comes from here. When it's done, it's dropped and the
   next item moves in from the roadmap.
-- [ROADMAP.md](../ROADMAP.md): the backlog, every item not yet in progress.
-  Read it before picking the next item or proposing one; add an item when
-  found.
+- [ROADMAP.md](../ROADMAP.md): the backlog, every item not yet in progress. Read
+  it before picking the next item or proposing one; add an item when found.
 
 Both hold actionable work only, never a changelog. Refer to an item by its
 title, so adding or dropping one renumbers nothing.
@@ -39,53 +38,54 @@ milestone: <name>
 ---
 ```
 
-- An item for another repo names that repo; it is written for that repo's
-  reader (see "Writing for another repo or reader" below).
+- An item for another repo names that repo; it is written for that repo's reader
+  (see "Writing for another repo or reader" below).
 - The first group is the current milestone; items within a group run top to
   bottom, so the next item is the roadmap's first.
 
-Every `.md` file is hard-wrapped at 80 columns, filled greedily; fenced code,
-tables and headings are left alone. Reflow a whole paragraph when editing it.
-Tables ignore the width but are column-aligned: every cell padded to its
-column's widest, the `---` row matching. Refer to another `.md` file with a
-markdown link, never as code.
+Write three dots, `...`, never the `…` character. Every `.md` file is
+hard-wrapped at 80 columns, filled greedily; fenced code, tables and headings
+are left alone. Reflow a whole paragraph when editing it. Tables ignore the
+width but are column-aligned: every cell padded to its column's widest, the
+`---` row matching. Refer to another `.md` file with a markdown link, never as
+code.
 
 ## Working habits
 
-- **TDD, one case at a time:** the smallest next case, minimal code to pass
-  it, the full suite, then a real refactor before moving on. Report and let
-  the case's author weigh in first. Urgency never licenses a fix before a
-  failing test proves it's needed.
+- **TDD, one case at a time:** the smallest next case, minimal code to pass it,
+  the full suite, then a real refactor before moving on. Report and let the
+  case's author weigh in first. Urgency never licenses a fix before a failing
+  test proves it's needed.
 - **A redesign spanning several cases gets a checkpoint before any code:**
   rewrite spec, tests and docs, confirm red against the old code, mark every
   touched case pending so the suite is green, and stop for review. Track the
   milestone in [PLAN.md](../PLAN.md), not in spec comments.
-- **No failing specs at commit time.** Unimplemented cases are pending; drop
-  the entry once a case goes green. A case left unimplemented because
-  something is undecided says what in [ROADMAP.md](../ROADMAP.md).
-- **"reviewed" alone means: grep the touched files for `TODO` first.** The
-  user reviews with inline `# TODO ...` notes; address each, delete it, rerun
-  the suite, and say so if there are none. Before acting on a terse
-  instruction, check it doesn't silently undo something decided earlier in the
-  conversation; if it would, name the tension and ask.
+- **No failing specs at commit time.** Unimplemented cases are pending; drop the
+  entry once a case goes green. A case left unimplemented because something is
+  undecided says what in [ROADMAP.md](../ROADMAP.md).
+- **"reviewed" alone means: grep the touched files for `TODO` first.** The user
+  reviews with inline `# TODO ...` notes; address each, delete it, rerun the
+  suite, and say so if there are none. Before acting on a terse instruction,
+  check it doesn't silently undo something decided earlier in the conversation;
+  if it would, name the tension and ask.
 - **After a broad rewrite, rename or migration, audit for leftovers** before
   reporting done: grep the tree for the old pattern and cross-check
   [PLAN.md](../PLAN.md) and [ROADMAP.md](../ROADMAP.md).
 - **Try every change on the real binary** once the suite passes: build it and
   run it where a user would, error paths and exit codes included. In-process
   specs never touch the binary, the terminal or the streams.
-- **Prove new test machinery fails.** After changing how specs compare
-  (a matcher, a runner, a generated fixture), break a case on purpose and see
-  it go red, then restore it.
+- **Prove new test machinery fails.** After changing how specs compare (a
+  matcher, a runner, a generated fixture), break a case on purpose and see it go
+  red, then restore it.
 - **Before proposing a task or a design, search the docs and
   [ROADMAP.md](../ROADMAP.md) for an earlier decision** and build on it; never
   re-propose what's settled.
-- **"What do you think" or "first give me…" means propose and stop;** act
-  only after the answer.
-- **Short replies, no follow-up questions.** Answer in a few lines, one
-  example at most, then stop. Don't end with "should I…?" or "which one?"
-  unless truly blocked; no option tables, recaps or cost paragraphs unless
-  asked. Do what is clear and say so in a line.
+- **"What do you think" or "first give me..." means propose and stop;** act only
+  after the answer.
+- **Short replies, no follow-up questions.** Answer in a few lines, one example
+  at most, then stop. Don't end with "should I...?" or "which one?" unless truly
+  blocked; no option tables, recaps or cost paragraphs unless asked. Do what is
+  clear and say so in a line.
 - **Writing for another repo or reader** (a backlog item, a note): only what
   that reader needs, as simply as possible, none of this repo's internals.
 - **For "what if X isn't there", prefer absence propagating over a new hard
@@ -93,19 +93,19 @@ markdown link, never as code.
   simply be absent.
 - **Sandbox ownership:** the repo belongs to the user, so plain `git` may fail
   with "dubious ownership"; use `git -c safe.directory='*' <command>`, never a
-  persisted `git config` write (the permanent fix needs the user's `sudo`).
-  `gh` is unauthenticated: use the public REST API via `curl` for read-only
-  lookups, and for a private repo ask the user to paste what's needed.
+  persisted `git config` write (the permanent fix needs the user's `sudo`). `gh`
+  is unauthenticated: use the public REST API via `curl` for read-only lookups,
+  and for a private repo ask the user to paste what's needed.
 
 ## Parking (ending a session)
 
 1. Run the suite and the formatter's check; never park on red, and flag it
    clearly if it is.
-2. Update [PLAN.md](../PLAN.md): what's left of its item and where to pick up;
-   a finished item is dropped and the roadmap's first moves in. Add what was
-   found to [ROADMAP.md](../ROADMAP.md). An accepted tradeoff or known
-   limitation with no follow-up goes in the behaviour or architecture doc as a
-   plain fact instead.
+2. Update [PLAN.md](../PLAN.md): what's left of its item and where to pick up; a
+   finished item is dropped and the roadmap's first moves in. Add what was found
+   to [ROADMAP.md](../ROADMAP.md). An accepted tradeoff or known limitation with
+   no follow-up goes in the behaviour or architecture doc as a plain fact
+   instead.
 3. Update the architecture doc with any structural change: current shape only.
 4. Record durable conventions and decisions in the project's file, or in the
    language's or here if not project-specific. These files,
@@ -116,6 +116,6 @@ markdown link, never as code.
 ## Git
 
 Read-only `git` and `gh` commands are fine. Never run a `git` command that
-writes: the user handles all of git, so don't prepare commands or remind them
-of pending work. A `gh` command that writes is public the moment it runs:
-draft it and let the user apply it unless they've said otherwise.
+writes: the user handles all of git, so don't prepare commands or remind them of
+pending work. A `gh` command that writes is public the moment it runs: draft it
+and let the user apply it unless they've said otherwise.

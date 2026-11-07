@@ -39,17 +39,17 @@ child node, a reference or a relation builds; a plain value only configures
 | ------------------------------ | -------------------------------------------------- | --------- |
 | `mark`                         | `auto` or `true`, marked; `false`; `none`, cleared | build     |
 | `mark(string)`, ...            | a value of its type; `none`                        | build     |
-| a kind, a child node           | `auto`; `{ … }`, built, then configured; `none`    | build     |
-| `any`                          | `kind`, `kind { … }`; `none`                       | build     |
-| `ref(kind)`                    | a node: `first(select(…))`; `none`                 | build     |
-| `rel(kind, role)`              | nodes: `first(select(…))`, `select(…)`; `none`     | build     |
+| a kind, a child node           | `auto`; `{ ... }`, built, then configured; `none`  | build     |
+| `any`                          | `kind`, `kind { ... }`; `none`                     | build     |
+| `ref(kind)`                    | a node: `first(select(...))`; `none`               | build     |
+| `rel(kind, role)`              | nodes: `first(select(...))`, `select(...)`; `none` | build     |
 | plain: `string`, `number`, ... | a value of its type; `none` where it's optional    | configure |
 
 - A mark is for simple types only; `mark` alone is `mark(boolean)`.
 - `auto` marks a mark or a reference present; a child node is built as its
   schema gives it, its defaults filled in. A reference left `auto` is an error.
-- `{ … }` builds a child node, then configures it: the block applies only to the
-  node this declaration built.
+- `{ ... }` builds a child node, then configures it: the block applies only to
+  the node this declaration built.
 - A kind-typed attribute is a child node and builds by itself: the model's own
   children, `properties: property*`, included.
 - A single value's last write wins ([Layer](layer.md)).
@@ -104,8 +104,8 @@ replaces it.
 > [!IMPORTANT]
 >
 > **Gap: Owned node lists.** For a list of child nodes (`tag: tag*`): whether
-> each `{ … }` adds an item, what counts as given twice, how a rule edits or
-> removes some items, and whether a second `owner: { … }` on a single node
+> each `{ ... }` adds an item, what counts as given twice, how a rule edits or
+> removes some items, and whether a second `owner: { ... }` on a single node
 > configures it or replaces it.
 
 ## References
@@ -143,8 +143,8 @@ attribute of its own marking it.
 }
 ```
 
-- `rel(kind, role)` names the far end's kind and its role; `rel(any, …)` relates
-  to any kind. `?` makes it optional, none required, `*` a list.
+- `rel(kind, role)` names the far end's kind and its role; `rel(any, ...)`
+  relates to any kind. `?` makes it optional, none required, `*` a list.
 - `opposite(attribute, role)` names the attribute leading back, on the far end,
   and this end's role. The two bind: writing either sets the other, and changing
   or removing one unbinds the old far end. One with a way back to a list is

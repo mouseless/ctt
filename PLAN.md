@@ -33,7 +33,7 @@ keywords then syntax errors. The roadmap's items after this one build the rest.
 Every doc in `docs/` but [architecture.md](docs/architecture.md) and the agent
 docs is in the new syntax, all that's settled. A passage a gap holds back
 carries a GitHub alert in markdown, `> [!NOTE]`, a `>` line, then
-`> **Gap: <title>.** …` (`[!IMPORTANT]` for a key concept, `[!WARNING]` where
+`> **Gap: <title>.** ...` (`[!IMPORTANT]` for a key concept, `[!WARNING]` where
 the text around it guesses or keeps old syntax), or a `/* gap: <title> */`
 comment in the grammar, saying what it waits for. The language docs are one file
 per concept, linked from the README's concept table.
@@ -42,7 +42,7 @@ Each file is revised with the user, section by section, as the README was:
 
 - [x] [language/README.md](docs/language/README.md)
 - [x] [language/sheet.md](docs/language/sheet.md)
-- [ ] [language/model.md](docs/language/model.md)
+- [x] [language/model.md](docs/language/model.md)
 - [ ] [language/schema.md](docs/language/schema.md)
 - [ ] [language/import.md](docs/language/import.md)
 - [ ] [language/node.md](docs/language/node.md)
@@ -67,35 +67,34 @@ named. Each is settled in [redesign/](redesign/), then fixed in the docs where
 it stands, and dropped from here; in settling order:
 
 - [ ] **Kinds without `$annotations`:** what makes a `$defs` entry of a schema
-      file a kind, and the JSON Schema that `mark()`, `ref()`, `rel()`,
-      `opposite()`, `any`, `?`, `*` and enums write
+      file a kind, and the JSON Schema that `mark()`, `ref()`, `rel()`, `*` as a
+      key, `opposite()`, `any`, `?`, `*` and enums write
       ([schema.md](docs/language/schema.md))
-- [ ] **Nodes without a name:** a child node (`ui-data`) has no `name`: its id,
-      full id, `--id` path, and what `#x` matches on it
-      ([node.md](docs/language/node.md))
+- [ ] **Ids:** which attribute is a kind's id, always `name` today, and how a
+      child node without one (`ui-data`) is identified: its full id, `--id`
+      path, and what `#x` matches on it; the id attribute likely named in
+      `@config` ([node.md](docs/language/node.md))
 - [ ] **Storage:** key casing (camelCase today), and how `@import` merges child
       nodes and lists without ids ([attribute.md](docs/language/attribute.md),
       [model.md](docs/language/model.md))
 - [ ] **Writable fields:** what stays read-only beside `name` and the id, now
       that rules build the model's own children too
       ([attribute.md](docs/language/attribute.md))
-- [ ] **Owned node lists:** whether each `{ … }` adds an item to `tag: tag*`,
+- [ ] **Owned node lists:** whether each `{ ... }` adds an item to `tag: tag*`,
       what counts as given twice, how a rule edits or removes some items, and
-      whether a second `owner: { … }` on a single node configures it or replaces
-      it ([inspect.md](docs/inspect.md),
+      whether a second `owner: { ... }` on a single node configures it or
+      replaces it ([inspect.md](docs/inspect.md),
       [attribute.md](docs/language/attribute.md))
 - [ ] **Fields a kind lacks:** giving an attribute to a node whose kind lacks
       it, skipped or an error, as an annotation's `target:` skipped it
       ([attribute.md](docs/language/attribute.md),
       [errors.md](docs/language/errors.md))
 - [ ] **Inspect:** its `<property>` argument, words and marks now that rules
-      give attributes; its `<target>` is `source`, `map` or `target` ([cli.md](docs/cli.md),
-      [inspect.md](docs/inspect.md))
+      give attributes; its `<target>` is `source`, `map` or `target`
+      ([cli.md](docs/cli.md), [inspect.md](docs/inspect.md))
 - [ ] **Functions and expressions:** `map`, `filter` and `c(item)`, the
       comparisons ([rule.md](docs/language/rule.md),
       [bake.ebnf](docs/bake.ebnf))
-- [ ] **Locale setting:** what `locale` and its `default` are when `@config`
-      leaves them out ([model.md](docs/language/model.md))
 - [ ] **Kind names in output:** `"$type": "data-table"` against PascalCase node
       names (`DataTable`) ([export.md](docs/language/export.md))
 - [ ] **Nested kinds:** an inline kind's scope, and whether `data-table--column`

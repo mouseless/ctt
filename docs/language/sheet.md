@@ -116,6 +116,5 @@ make one:
 
 ---
 
-**See also:** each at-rule's own page: [Config](config.md), [Layer](layer.md),
-[Import](import.md), [Schema](schema.md), [Model](model.md), [Rule](rule.md),
-[Export](export.md).
+**Related:** [Config](config.md), [Layer](layer.md), [Import](import.md),
+[Schema](schema.md), [Model](model.md), [Rule](rule.md), [Export](export.md).

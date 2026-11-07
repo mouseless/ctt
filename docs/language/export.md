@@ -27,14 +27,14 @@
 > Only the entry sheet exports: `@export` in a required sheet is a build error
 > ([Sheet](sheet.md)), and a run with no `@export` does nothing.
 
-- The model is a prelude, `@export target { … }`, or an inner block, as above;
+- The model is a prelude, `@export target { ... }`, or an inner block, as above;
   the body is rules, always in braces.
 - Its rules set `file:`, a whole path, built with `concat()` and read from the
   node's source, as target rules read.
 - A file holds an object made of what the selector picked: a node writes its
   attributes, and an attribute (`::x`) itself under its key, so `:root::types`
-  writes `{ "types": [ … ] }`, the locale left out. A page or a language is its
-  own file.
+  writes `{ "types": [ ... ] }`, the locale left out. A page or a language is
+  its own file.
 - `file` is inherited, as in CSS, so `:root { file: "out/model.json"; }` writes
   a whole model to one file, and `file: none` leaves a subtree out.
 - A node in an `any` attribute carries its kind, `"$type": "data-table"`, as

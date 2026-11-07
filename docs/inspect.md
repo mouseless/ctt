@@ -119,8 +119,8 @@ line.
 ```text
 + note                                  ← a plain attribute
 + tag
-    M±B+0000 +++ type#order -> …        ← a list of child nodes: every add since
-    M±B+0000 +++ type.entity -> …         it was last emptied stands
+    M±B+0000 +++ type#order -> ...        ← a list of child nodes: every add since
+    M±B+0000 +++ type.entity -> ...         it was last emptied stands
 + tag[0].label                          ← their attributes, per item, from 0
 + tag[1].label
 (stopped at 1000 lines; narrow the selector or raise --limit)
@@ -158,6 +158,6 @@ page::component > data-panel::content > data-table::columns, method Orders.List
 + property Order.Name
     M±B+0000 +++ data-table:source(method)::columns -> rules/map.bake:3:3
 - property Order.Notes
-    M±B+0000 --- page:source(#orders) data-table { columns: exclude(…) } -> rules/map.bake:9:3
+    M±B+0000 --- page:source(#orders) data-table { columns: exclude(...) } -> rules/map.bake:9:3
   X M±B+0000 +++ data-table:source(method)::columns -> rules/map.bake:3:3 X
 ```

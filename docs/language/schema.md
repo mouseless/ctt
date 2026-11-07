@@ -23,9 +23,9 @@ have. It's imported from a JSON Schema file, or written in place:
 }
 ```
 
-- `@source schema { … }` and `@target schema { … }` take the block syntax below,
-  or inline JSON Schema when the first token is a string: the whole block is
-  then JSON.
+- `@source schema { ... }` and `@target schema { ... }` take the block syntax
+  below, or inline JSON Schema when the first token is a string: the whole block
+  is then JSON.
 - Several schemas merge as JSON, in require order, imported and written alike:
   objects by key, arrays by union. A block writes the same JSON Schema a file
   holds.
@@ -102,8 +102,8 @@ A schema of types and their members (abridged; every `name` is a string):
         "abstract": { "type": "boolean", "default": false }
       }
     },
-    "Property": { "properties": { "name": { … } } },
-    "Method": { "properties": { "name": { … } } }
+    "Property": { "properties": { "name": { ... } } },
+    "Method": { "properties": { "name": { ... } } }
   }
 }
 ```
@@ -118,6 +118,6 @@ A schema of types and their members (abridged; every `name` is a string):
 > [!IMPORTANT]
 >
 > **Gap: Kinds without `$annotations`.** What makes a `$defs` entry of a schema
-> file a kind, and the JSON Schema that `mark()`, `ref()`, `rel()`,
-> `opposite()`, `any`, `?`, `*` and enums write, so a file can say what a block
-> says; `x-ref` and `bake:annotations` go.
+> file a kind, and the JSON Schema that `mark()`, `ref()`, `rel()`, `*` as a
+> key, `opposite()`, `any`, `?`, `*` and enums write, so a file can say what a
+> block says; `x-ref` and `bake:annotations` go.

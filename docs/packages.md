@@ -24,7 +24,7 @@ caller; baked provides them for its users.
 baked (MIT) never lists bake as a dependency, keeping AGPL out of its package
 graph, where scanners and legal teams would flag it. It installs the version it
 pins on first use (skipped once there) and runs it directly: `dotnet tool
-install Baked.Tools --version <v> --tool-path obj/…` on the first build, `npm
+install Baked.Tools --version <v> --tool-path obj/...` on the first build, `npm
 install --prefix node_modules/.cache/bake/<v> bake@<v>` on the first run.
 Checked with SDK 10.0.114 and npm 12.0.1: a tool package can't be a
 `PackageReference`; a `PackageDownload` in a package's targets is never
@@ -41,7 +41,7 @@ against an installed binary's few ms.
     list of assemblies and filters, shipping `model.schema.json`. Open: the
     options' shape, what the filters select, whether it is its own command or
     part of a run, and how attributes map to marks and nodes. Generic attributes
-    aren't needed (`ComponentGenerator<…>` goes once bake ships).
+    aren't needed (`ComponentGenerator<...>` goes once bake ships).
 - **npm:** a package exposing `bake`; platform binaries ship as per-platform
   optional dependencies, as esbuild does.
   - `--functions <file>` imports a JS module and registers its exports.

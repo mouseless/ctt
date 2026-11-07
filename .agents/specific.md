@@ -41,9 +41,13 @@ fixture per [docs/bake.ebnf](../docs/bake.ebnf), never ahead of a construct.
 process as a diagram, the concept table and the sample sheet; each concept is
 its own file, linked from that table, and `bake help` carries one topic per
 concept. A new concept gets its own file and a row there; each file stands
-alone and links rather than repeats. Gaps still open in the redesign stand in
-the docs as GitHub alerts (`> [!NOTE]`, `[!IMPORTANT]`, `[!WARNING]`) titled
-`**Gap: <title>.**`, matching the gaps in [PLAN.md](../PLAN.md).
+alone and links rather than repeats, and ends with a `---` line, then
+`**Related:**` and links to the concepts it touches. A concept's details live in
+its own file only: another file names it and links there. Prose over bullets,
+an example for every rule, and an alert (`> [!WARNING]`, `[!IMPORTANT]`,
+`[!NOTE]`) for what must not be missed, "not built yet" included. Gaps still
+open in the redesign stand in the docs as alerts titled `**Gap: <title>.**`,
+matching the gaps in [PLAN.md](../PLAN.md).
 `docs/cli.md` owns what the command prints, `docs/inspect.md` what `inspect`
 answers, the language files what sheets mean.
 
@@ -106,10 +110,10 @@ specs/00-basics/901-unclosed-rule/
   so a case needs no `export` block, and writing files has its own CLI specs.
   Exports are `exact` today.
 - Shared files sit at the corpus root, reached with `../../`: the metamodel
-  through `define metamodel { src: "../../model.schema.json"; }`, sheets
-  through `import "../../layers";`. A CLI spec copying a case copies them
-  along (`SHARED_FILES`). Cases in `08-model` use their own, unrelated
-  metamodels, so nothing about the C# shape gets hard-coded.
+  through `define metamodel { src: "../../model.schema.json"; }`, sheets through
+  `import "../../layers";`. A CLI spec copying a case copies them along
+  (`SHARED_FILES`). Cases in `08-model` use their own, unrelated metamodels, so
+  nothing about the C# shape gets hard-coded.
 - `inspect.yml` is a list of entries: a `command` (`bake inspect annotations
   'type::entity' --misses`, as a `$` line writes it) and the `expected` answer,
   a list of one. The runner splits the command as a shell would and asks the
@@ -129,19 +133,19 @@ specs/00-basics/901-unclosed-rule/
   `inspect.yml` with every answer field, matched `exact`, no `export.yml`.
   `inspect.txt` holds `$ bake inspect <target> '<selector>' [<property>] [--id]
   [--misses]` lines, each followed by its plain output (ASCII, no colour,
-  strikethrough as `X … X`); `warnings.txt` and `error.txt` the plain text. Each
-  has a `.styled.txt` twin holding the same text in markup (`[red
+  strikethrough as `X ... X`); `warnings.txt` and `error.txt` the plain text.
+  Each has a `.styled.txt` twin holding the same text in markup (`[red
   bold]error:[/]`, `[[` for a literal `[`, `link` for a location's hyperlink),
   rendered to ANSI.
 - Data is compared as values (key order ignored, array order not); text line by
   line.
 - Groups, in teaching order: `00-basics`, `01-annotations`, `02-relations`,
-  `03-slots`, `04-nodes`, `05-config`, `06-import`, `07-orders`,
-  `08-model`, `09-export`, `10-output`. `00-basics` introduces a plain import,
-  so any case can share sheets; `06-import` covers the details. A fixture MUST
-  NOT use syntax no earlier group introduced; a case needing a later feature
-  moves to that group. New groups take the next free number; gaps stay. Refer to
-  fixtures by name. Errors live with the feature they break, `9xx-` prefixed.
+  `03-slots`, `04-nodes`, `05-config`, `06-import`, `07-orders`, `08-model`,
+  `09-export`, `10-output`. `00-basics` introduces a plain import, so any case
+  can share sheets; `06-import` covers the details. A fixture MUST NOT use
+  syntax no earlier group introduced; a case needing a later feature moves to
+  that group. New groups take the next free number; gaps stay. Refer to fixtures
+  by name. Errors live with the feature they break, `9xx-` prefixed.
 
 **Sheet style**, in fixtures, the sample and the docs' examples: a block with
 more than one declaration puts each on its own line, as CSS does; a block with
@@ -163,11 +167,12 @@ them.
 ## Working on this repo
 
 - Every error comes through a macro of `ErrorMacros` (`error.cr`), which each
-  `errors.cr` includes, as C# `using static` would: `sheet_error Name, params…,
-  message: "…"` takes a position first, `located_error` a position or a file,
-  `plain_error Name, Base, …` none. `message:` is any expression of the params;
-  `hint:` and a `do … end` body (a constant, a helper) are optional. Only the
-  bases, `SheetError` and `ModelError`, are classes.
+  `errors.cr` includes, as C# `using static` would:
+  `sheet_error Name, params..., message:
+  "..."` takes a position first, `located_error` a position or a file,
+  `plain_error Name, Base, ...` none. `message:` is any expression of the
+  params; `hint:` and a `do ... end` body (a constant, a helper) are optional.
+  Only the bases, `SheetError` and `ModelError`, are classes.
 - The library never names a command or an option: a diagnostic says what
   happened, and its next step is data (`Diagnostics::NextStep`) that
   `Output::NextStepText` words for the command line.
@@ -184,15 +189,15 @@ them.
 - `make run` rebuilds `cli/bin/bake` if its sources or `docs/` changed and runs
   it once in `sample/`: on a terminal, a menu (`bake`, `check`, then `inspect`,
   `help` and `error`, each with a submenu; `MENU` in the `Makefile`), styled or
-  plain; otherwise `make run SHOW=inspect COLOR=never ARGS=…` (any name in
-  `SHOWS`), or a plain bake. Each run first prints its `$ bake …` command. Grow
-  the sample with every feature; keep a submenu under 7 shows, each covering
-  several features.
+  plain; otherwise `make run SHOW=inspect COLOR=never ARGS=...` (any name in
+  `SHOWS`), or a plain bake. Each run first prints its `$ bake ...` command.
+  Grow the sample with every feature; keep a submenu under 7 shows, each
+  covering several features.
 - One-off Crystal scripts (generating fixtures, say) go in `cli/` as
   `require "./src/bake"`, run with `crystal run`, then get deleted; from the
   scratch folder the compiler can't require the repo's files.
-- Under an agent (`CLAUDECODE` and the like), bake prints YAML by itself: run
-  it with `BAKE_AGENT=0` to see what people see. The spec helper clears those
+- Under an agent (`CLAUDECODE` and the like), bake prints YAML by itself: run it
+  with `BAKE_AGENT=0` to see what people see. The spec helper clears those
   variables, and `make run` sets `BAKE_AGENT=0`.
 - `README.md` shows a small sample and its real output; rerun it when that
   output changes.
@@ -212,14 +217,14 @@ them.
   once `specs/` holds it all.
 - `editors/nvim/` is a temporary, regex-only Neovim syntax: a keyword or symbol
   added to [docs/bake.ebnf](../docs/bake.ebnf) goes into `syntax/bake.vim` too.
-  Check it with `nvim --headless --clean -n`, printing `synIDattr(synID(…))` per
-  token, `NVIM_LOG_FILE` in the scratch folder (else nvim writes `nvim.log` into
-  the repo).
+  Check it with `nvim --headless --clean -n`, printing `synIDattr(synID(...))`
+  per token, `NVIM_LOG_FILE` in the scratch folder (else nvim writes `nvim.log`
+  into the repo).
 - `redesign/` is the settled syntax redesign, outside the spec until the
   migration in [PLAN.md](../PLAN.md) moves it in: `next.bake` the target sheet,
   `current.bake` the sheet it started from in today's syntax, `relations/` a
-  sheet per relation shape, each opening with a `/* Settled: … */` list that is
-  the decision record. Settle a design point one gap at a time, check each
+  sheet per relation shape, each opening with a `/* Settled: ... */` list that
+  is the decision record. Settle a design point one gap at a time, check each
   sample against every settled rule before calling it done, and keep the sheets
   free of explanatory comments beyond that list and one-word labels.
 - `make init` (alias `make fix-owners`) runs a setup script from

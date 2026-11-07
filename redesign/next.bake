@@ -8,26 +8,26 @@
    - statements are at-rules, top-level only, as in CSS: @require (sheets),
      @config, @layer, @import, @source, @map, @target, @export
    - @import and @export take the model, source or target, as a prelude (@import
-     source { … }) or as inner blocks (@import { source { … } target { … } }).
+     source { ... }) or as inner blocks (@import { source { ... } target { ... } }).
      Only @import has a one-line form, its braces and colon dropped: @import
-     source schema "…"; is @import source { schema: "…"; }; every other at-rule
+     source schema "..."; is @import source { schema: "..."; }; every other at-rule
      holds its body in braces
-   - @import brings files: schema: "…"; and model: "…", "…";
+   - @import brings files: schema: "..."; and model: "...", "...";
    - @source and @target are each everything about their model: @source schema {
-     … } writes its schema in place, in the CSS-like syntax below, or as inline
+     ... } writes its schema in place, in the CSS-like syntax below, or as inline
      JSON Schema when its first token is a string, the whole block then JSON;
-     @source model { … } writes its data, only JSON; @source { … } holds the
+     @source model { ... } writes its data, only JSON; @source { ... } holds the
      rules transforming it. That body is rules, so schema and model go only in
      the prelude, never as inner blocks. Schemas merge as JSON, objects by key,
      arrays by union; models merge by id; imported and written alike
    - @map holds the rules that map source nodes into target fields
    - @config's order gives source, map and target rules each a default tier
-     and level, main base unless set: order { source: …; map: …; target: …; }
+     and level, main base unless set: order { source: ...; map: ...; target: ...; }
    - no stages: every rule, source, map or target, sorts in one list by
      layer, as today; a sheet puts target rules after source rules through
      their tiers, nothing hardcoded
    - an order on @source, @map or @target covers every rule inside: @source
-     !theme { … }
+     !theme { ... }
    - rules take no JSON: they give attributes values and build nodes, as CSS
      sets properties; inline JSON is only for a model or a schema
    - what rules build: a child node, an attribute whose type is a kind (or any
@@ -38,7 +38,7 @@
      after its attribute
    - mark takes auto, true, false or none: auto marks it, stored true, none
      clears it, leaving no key; mark(string) takes a string, given at build; a
-     child node takes auto, { … } (built, then configured), kind or kind { … }
+     child node takes auto, { ... } (built, then configured), kind or kind { ... }
      where it allows any, and none; a ref left auto is an error
    - every list field merges: each rule adds, a node given twice kept once,
      exclude() takes out, none empties; a single value's last write wins
@@ -46,7 +46,7 @@
      a field of a field, so [ui-data] and .ui-data are one; .x(filters) is
      [x[filters]], a child node or one item of a list passing every filter;
      every short filter has a long form, a pseudo-class, spaces allowed but not
-     needed: [x …] and .x are :attr(x …), ..x is :rel(x); functions never
+     needed: [x ...] and .x are :attr(x ...), ..x is :rel(x); functions never
      filter: a selector reads attributes, a function only gives a value; ..x is
      :rel(x); ::x is field x itself, alone only for content or a list's
      positions; > steps into a child and -> crosses a ref or relation, one step
@@ -58,17 +58,17 @@
      :scope (the rule's node) or :root, & the parent rule's; first() picks one,
      none when nothing matches; replace-all(), JavaScript's replaceAll, joins
      replace(), which changes only the first match; get() goes, as
-     first(select(#…)) does its job; attr(name of node, fallback) reads any
+     first(select(#...)) does its job; attr(name of node, fallback) reads any
      node's field, of defaulting to :scope, nesting to walk; var() inherits
      along the path the selector walked, refs included, a deeper value
      overriding it, with no phase; @config sets one for every node, a rule sets
      one on its nodes (--page-name: attr(name);), never exported, only for var()
    - map rules name an owner and the field they fill, as target rules do, with
      select() values, an entry relative to the owner's source, or from :root;
-     page-title { actions: … } fills every position, ::actions(:source(…)) {
-     content: … } some; content sets what any place holds, so no kind has a
+     page-title { actions: ... } fills every position, ::actions(:source(...)) {
+     content: ... } some; content sets what any place holds, so no kind has a
      content field; rules filling one field merge, a source reached twice
-     getting one position; :source(…) filters a node or position by its source
+     getting one position; :source(...) filters a node or position by its source
    - on a target node, attr(), .x and [x] read its source (page.query: a page
      whose source is a query); target fields are never read: a value to pass
      goes in a var, or onto the source in @source, and is read from there
@@ -76,21 +76,22 @@
      named by @config's locale setting, its languages right below it, each a
      key-value object, "key": "value", * in a schema block for any key; the
      target has the source's languages, and always the setting's default one
-     (en); localize(key) gives the key and adds it, with each language's value,
+     (en); with no locale setting, source and target are locale and default
+     en; localize(key) gives the key and adds it, with each language's value,
      to the target, so the target holds only keys a winning declaration hit, an
      overridden one adding nothing; a key missing from the source is its own
      value in every language, with a warning, or one warning when the source has
      no locale at all; a key-value entry's key reads as its name
    - @export holds selector rules setting file:, a whole path built with
-     concat(…), which joins texts as JavaScript's String concat does and lists
+     concat(...), which joins texts as JavaScript's String concat does and lists
      as Array concat does, read from the node's source, as target rules read; a
      file holds an object made of what the selector picked: a node writes its
      fields, a field (::x) itself under its key; a node in an any field carries
      its kind, "$type": "data-table", as nothing else says what it holds, while
      a node whose field names its kind carries none; type-key renames the key or
      turns it off with none, inherited as file is. A page or a language is its
-     own file, and :root::types writes { "types": [ … ] }, the locale left out;
-     file is inherited, as in CSS, so :root { file: "…"; } writes a whole model
+     own file, and :root::types writes { "types": [ ... ] }, the locale left out;
+     file is inherited, as in CSS, so :root { file: "..."; } writes a whole model
      to one file, and file: none leaves a subtree out; a run does only what its
      exports need, syntax checked whole, and with no export nothing runs
    - a target model imported or written in @target model is static target JSON,
@@ -149,7 +150,7 @@
   language { *: string; }
 }
 
-// there could be a file here as well for nodes, exactly like the source's: @import target schema "…";
+// there could be a file here as well for nodes, exactly like the source's: @import target schema "...";
 @target schema {
   pages: page*;
   locale: locale?;

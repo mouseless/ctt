@@ -10,7 +10,7 @@ and `crystal tool format --check` must pass before parking. Other rules are
 added here as the user decides them; until then, match the surrounding code
 rather than another language's conventions.
 
-- A type with behaviour (methods, or a `record` with a `do … end` block) gets
+- A type with behaviour (methods, or a `record` with a `do ... end` block) gets
   its own file, named after it. One-line `record`s and plain enums live in
   their area's file, such as a token record next to its kind enum in
   `token.cr`. `require` loads files, not types.
@@ -29,7 +29,7 @@ rather than another language's conventions.
   but never adds any):
   - before a result: a method's last expression, or an unconditional `return`
     ending a branch, when more than one statement comes before it;
-  - after a guard (`return … if`, `raise`, `next`, `break`, a `fail`) unless
+  - after a guard (`return ... if`, `raise`, `next`, `break`, a `fail`) unless
     a guard of the same kind or an `end` follows, so a `return` and a `raise`
     read as two steps. A guard has no blank line before it: it checks what the
     lines above set up;
@@ -43,7 +43,7 @@ rather than another language's conventions.
   (`entry`, `dir`, `marker`).
 - A class or struct with no body goes on one line,
   `class ConfigError < Error; end`. Methods have no one-line form: the
-  formatter expands `def x; …; end`, and Crystal has no `def x = …`.
+  formatter expands `def x; ...; end`, and Crystal has no `def x = ...`.
 
 ## Gotchas
 
@@ -54,7 +54,7 @@ Checked with the compiler; each one has bitten here.
 - A variable reused across `if`/`elsif` branches keeps every type it had, so
   `want` holding a `Hash` in one branch and an `Array` in the next is a union
   in both; give each branch its own names.
-- `x.try { … } || fallback` also runs the fallback when the block returns
+- `x.try { ... } || fallback` also runs the fallback when the block returns
   `nil`, as a `JSON::Builder` write does; use `if`/`else`.
 - `File.write` creates `0o644` files unless `perm:` says otherwise; pass it
   where the user must be able to overwrite them.

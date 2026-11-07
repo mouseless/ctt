@@ -75,11 +75,11 @@ milestone: language maturization
 
 The expression language of [rule.md](docs/language/rule.md#values),
 whole but for what needs a later item: `.r()` (relations), the component reads
-`c(path, …)` and `.member` and in-place `slot: node { … }` (nodes), and
+`c(path, ...)` and `.member` and in-place `slot: node { ... }` (nodes), and
 expressions inside JSON objects (G6, still open). So: `c(member)`, `c(type)`,
 `c(types)` and `c(item)`, calls and `.` chaining, fields, `.full-id` and owners
 by kind, `a()`, navigation over sets with the one-value rule, texts joined side
-by side, comma lists, `none`, ``l`…` ``, `map` and `filter`, and `var()` with
+by side, comma lists, `none`, ``l`...` ``, `map` and `filter`, and `var()` with
 custom properties in `config`.
 
 ## bake: Defaults
@@ -127,8 +127,8 @@ cascade does, and only then by where they were written
 CSS counts it: ids, then classes, attributes and pseudo-classes (`.x`, `[x]`,
 `..x`), then kinds; `:is()`, `:not()` and `:has()` count their most specific
 argument, and a nested rule counts its parent's, as `&` does. So an override
-like `type#audit-log { label: …; }` wins over `type { label: …; }` wherever it
-is written, without a level.
+like `type#audit-log { label: ...; }` wins over `type { label: ...; }` wherever
+it is written, without a level.
 
 ## bake: Annotation Rules Live
 
@@ -144,11 +144,10 @@ rules run without relations, tested with real runs:
 Build `relations` and test every annotation with real runs.
 
 - `relations`: links between two annotations, per
-  [attribute.md](docs/language/attribute.md#relations). A role may stand alone where
-  baked's attribute does (`locatable` before a query is found), and its
+  [attribute.md](docs/language/attribute.md#relations). A role may stand alone
+  where baked's attribute does (`locatable` before a query is found), and its
   opposite may not (`query`) (decided 2026-11-02)
-- reading relations: `..x` and `:relation()` in selectors, `.r()` in
-  expressions
+- reading relations: `..x` and `:relation()` in selectors, `.r()` in expressions
 - `label`, `id-property` and `initializer` are annotations in baked, but the
   coverage sheets reach them as roles (`c(type).r(label)`), so the member
   playing the part needs no filtering: define them as one-way relations there

@@ -83,5 +83,5 @@ hint: bake inspect source 'Order::ui-route' path --id --misses  ← a next step
 On a terminal, output is coloured and every location is a link, unless `TERM` is
 `dumb` or `NO_COLOR` is set; `--color` overrides. `BAKE_HYPERLINK` sets the
 link, `file://{host}{path}` by default: `vscode://file{path}:{line}:{column}`
-opens the exact spot. Without colour, `->` stands for `→` and `X … X` marks
+opens the exact spot. Without colour, `->` stands for `→` and `X ... X` marks
 struck lines.

@@ -39,9 +39,10 @@ from the schema ([Schema](schema.md)), and its attributes hold its values
 
 > [!IMPORTANT]
 >
-> **Gap: Nodes without a name.** A node without `name` is a build error today,
-> yet a child node a rule builds (`ui-data`) has none: its id, full id, `--id`
-> path, and what `#x` matches on it.
+> **Gap: Ids.** Which attribute is a kind's id: always `name` today, though a
+> schema may hold kinds identified by another (`key`, `path`). And a child node
+> a rule builds (`ui-data`) has none: its id, full id, `--id` path, and what
+> `#x` matches on it. The id attribute is likely named in `@config`.
 
 ## Target nodes
 

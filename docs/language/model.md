@@ -4,22 +4,35 @@
 >
 > Not built yet: the target model, and the locale.
 
-A model is JSON data, a tree of nodes ([Node](node.md)), shaped by a schema
-([Schema](schema.md)). A run reads the source model and builds the target model.
+A model is JSON data, a tree of nodes ([Node](node.md)) shaped by a schema
+([Schema](schema.md)). A run reads the source model and builds the target model
+from it:
 
-```css
-@import source model "./model.json", "./modules/*.json";
-@source model { "types": [{ "name": "Audit" }] }
+```json
+{
+  "types": [
+    {
+      "name": "Order",
+      "properties": [{ "name": "Total" }],
+      "methods": [{ "name": "Cancel" }]
+    }
+  ]
+}
 ```
 
-- A model comes from files ([Import](import.md)), or is written in place:
-  `@source model { … }` and `@target model { … }` hold strict JSON.
-- Without either, a model is empty, and a model with no schema is a build error.
-  The data isn't validated against the schema.
-- A target model imported or written in place is static target JSON, merged by
-  path with what map rules build, each node at its place in the target tree,
-  target rules running over both.
-- A model is exported as the run leaves it ([Export](export.md)).
+A model comes from files ([Import](import.md)), found by path as sheets are
+([Paths](sheet.md#paths)), or is written in place, as strict JSON:
+
+```css
+@import source model "./model.json";
+@source model { "types": [{ "name": "Audit" }] }
+@target model { "pages": [{ "path": "home", "title": "Home" }] }
+```
+
+Without either, a model is empty; a model with no schema is a build error. The
+data isn't validated against the schema. A target model written or imported is
+static: map rules add their nodes to it, by path, and target rules run over
+both. A model is written out as the run leaves it ([Export](export.md)).
 
 ## Merging
 
@@ -40,16 +53,26 @@ attribute; child lists merge the same way, and new nodes are added.
 
 ## Locale
 
-The locale is imported and exported like the model: one root in each model,
-named by `@config`'s `locale` setting, its languages right below it, each a
-key-value object (`"key": "value"`):
+The locale is part of each model: a root named by `@config`'s `locale` setting,
+its languages right below it, each a key-value object. It's imported with the
+source model, and written out with the target one. A source model with two keys:
+
+```json
+{
+  "types": [ ... ],
+  "locale": {
+    "en": { "Order": "Order", "Customer": "Customer" },
+    "fr": { "Order": "Commande", "Customer": "Client" }
+  }
+}
+```
 
 ```css
 @config {
   locale {
-    source: locale;
-    target: locale;
-    default: en;
+    source: locale;     /* the source model's root holding it, locale by default */
+    target: locale;     /* the target model's, locale by default */
+    default: en;        /* the language the target always has, en by default */
   }
 }
 
@@ -58,21 +81,42 @@ key-value object (`"key": "value"`):
   locale { *: language; }
   language { *: string; }
 }
-
-@import source model "./model.json", "./locale.json";
 ```
 
-- The target has the source's languages, and always the setting's `default` one
-  (`en`).
-- `localize(key)` gives the key and adds it, with each language's value, to the
-  target ([Rule](rule.md#values)). So the target holds only keys a winning
-  declaration hit; an overridden one adds nothing.
-- A key missing from the source is its own value in every language, with a
-  warning; a source with no locale at all gets one warning.
-- A key-value entry's key reads as its name: `locale > language` matches each
-  language, and `attr(name)` gives `en`.
+`localize(key)`, a function ([Rule](rule.md#functions)), gives the key and adds
+it, with each language's value, to the target's locale:
 
-> [!NOTE]
+```css
+@target {
+  page { title: localize(attr(name)); }   /* attr(name): its source's name */
+}
+```
+
+The target model after the run holds `Order` only:
+
+```json
+{
+  "pages": [{ "title": "Order" }],
+  "locale": {
+    "en": { "Order": "Order" },
+    "fr": { "Order": "Commande" }
+  }
+}
+```
+
+`Customer` is left out: no rule localized it, and a declaration that lost adds
+nothing either.
+
+> [!WARNING]
 >
-> **Gap: Locale setting.** What `locale` holds when `@config` leaves it out, or
-> leaves out its `default`; the redesign gives `en` as the default language.
+> A key missing from the source is its own value in every language, and bake
+> warns about it; a source with no locale at all gets one warning.
+
+A language is a key-value entry, whose key reads as its name: `locale >
+language` matches each one, and `attr(name)` gives `en`, as an export naming a
+file per language does ([Export](export.md)).
+
+---
+
+**Related:** [Schema](schema.md), [Node](node.md), [Import](import.md),
+[Export](export.md), [Config](config.md), [Functions](rule.md#functions).

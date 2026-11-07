@@ -28,12 +28,12 @@ flowchart LR
     X --> W["Write"]
 ```
 
-| Stage   | What it does                                            | Touches          |
-| ------- | ------------------------------------------------------- | ---------------- |
-| Parse   | turns each sheet's text into a syntax tree              | nothing          |
-| Prepare | reads everything the sheets name and checks it          | disk, processes  |
-| Run     | applies the rules to the model                          | the plugin       |
-| Write   | writes the exports, or answers `inspect`                | disk, stdout     |
+| Stage   | What it does                                   | Touches         |
+| ------- | ---------------------------------------------- | --------------- |
+| Parse   | turns each sheet's text into a syntax tree     | nothing         |
+| Prepare | reads everything the sheets name and checks it | disk, processes |
+| Run     | applies the rules to the model                 | the plugin      |
+| Write   | writes the exports, or answers `inspect`       | disk, stdout    |
 
 Why it's split this way:
 
@@ -234,16 +234,16 @@ only starts it.
 
 Each folder of `cli/src/bake/` is one namespace:
 
-| Folder         | Holds                                                  |
-| -------------- | ------------------------------------------------------ |
-| `parsing/`     | the tokenizer and the parsers                          |
-| `syntax/`      | what parsing produces: sheets, rules, selectors        |
-| `loading/`     | Prepare's reading: sheets, paths, settings, sources    |
-| `domain/`      | the metamodel, model, members and naming               |
-| `filters/`     | selector filters                                       |
-| `baking/`      | the compiler, program, layers, trace and result        |
-| `diagnostics/` | errors, warnings and "did you mean" hints              |
-| `output/`      | styling, answers and next steps as text, JSON or YAML  |
+| Folder         | Holds                                                 |
+| -------------- | ----------------------------------------------------- |
+| `parsing/`     | the tokenizer and the parsers                         |
+| `syntax/`      | what parsing produces: sheets, rules, selectors       |
+| `loading/`     | Prepare's reading: sheets, paths, settings, sources   |
+| `domain/`      | the metamodel, model, members and naming              |
+| `filters/`     | selector filters                                      |
+| `baking/`      | the compiler, program, layers, trace and result       |
+| `diagnostics/` | errors, warnings and "did you mean" hints             |
+| `output/`      | styling, answers and next steps as text, JSON or YAML |
 
 `CLI`, `Help`, `Project`, `Position` and `Error` sit at the root.
 
@@ -309,7 +309,7 @@ Still to come ([ROADMAP.md](../ROADMAP.md)):
   splits, right to left, into an inside part and a context part
   (`data-table::actions button` asks "under data-table::actions?"). Those
   questions are known when rules compile; key a cache on (member, root, the
-  answers, any `c(path, …)` value read, position filters' answers) and copy a
+  answers, any `c(path, ...)` value read, position filters' answers) and copy a
   subtree whose key was seen, as Servo's style sharing cache does with its
   "revalidation selectors". In the output, a subtree whose key occurs more than
   once is written once (`shared/parent-delete-a3f9.json`, named from member,

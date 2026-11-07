@@ -4,7 +4,7 @@
 >
 > Not built yet: map and target rules, skipped with a warning; in selectors `>`,
 > `->`, `~`, `::x` and positions, `:is()`, `:not()`, `:has()`, `:source()`,
-> `..x`, `:rel()`, `:scope`, `:root`, `#(…)`, `&` and `<`, `<=`, `>`, `>=`; in
+> `..x`, `:rel()`, `:scope`, `:root`, `#(...)`, `&` and `<`, `<=`, `>`, `>=`; in
 > declarations `!default`, nested rules and `content`; every value but literals;
 > functions.
 
@@ -20,7 +20,7 @@ There are no `if`s: kinds and other filters live in the selector.
 
 - Map and target rules see what the source rules did when they run after them,
   in a later tier ([Layer](layer.md)).
-- An order after the at-rule covers every rule inside: `@target !theme { … }`
+- An order after the at-rule covers every rule inside: `@target !theme { ... }`
   ([Layer](layer.md#orders)).
 - A run does only what its exports need: syntax is checked whole, and with no
   `@export` nothing runs.
@@ -116,7 +116,7 @@ type::keys(:first-child) -> property                /* the first key */
 - `::x(...)` keeps the positions whose node matches, without drilling.
 - A list's positions are its children: `:first-child`, `:last-child` and
   `:nth-child(n of S)` count within what the parentheses kept, from 1.
-- `:source(…)` filters a target node or position by its source.
+- `:source(...)` filters a target node or position by its source.
 
 **Scope.** `:scope` is the rule's own node, and `&` the parent rule's, in a
 nested rule: in `method parameter`, `:scope` is the parameter, `&` the type. In
@@ -146,7 +146,7 @@ properties. Inline JSON is only for a model or a schema ([Model](model.md),
 attribute: `::x { content: v; }` is the owner's `x: v`, and on a position it
 fills that position.
 
-**Nested rules.** A nested rule only selects: `type.entity { ui-route { … } }`
+**Nested rules.** A nested rule only selects: `type.entity { ui-route { ... } }`
 is `type.entity ui-route`, every match under the parent. Its selector is
 relative to its parent, as in CSS nesting:
 
@@ -179,8 +179,8 @@ does; its value is source nodes:
   `:root` searches from the source's root.
 - Rules filling one attribute merge, in order, a source reached twice getting
   one position. `exclude()` takes source nodes out; `none` empties it.
-- `page-title { actions: … }` fills every position;
-  `::actions(:source(…)) { content: … }` fills some.
+- `page-title { actions: ... }` fills every position;
+  `::actions(:source(...)) { content: ... }` fills some.
 - A single attribute with no map takes its owner's source.
 
 > [!WARNING]
@@ -204,7 +204,7 @@ does; its value is source nodes:
 }
 ```
 
-- A child node takes `auto`, `{ … }`, `kind` or `kind { … }` where it allows
+- A child node takes `auto`, `{ ... }`, `kind` or `kind { ... }` where it allows
   any, and `none`.
 - A path reads from the outside in. `page::title` is page's own attribute;
   `page ::title`, with a space, is any `::title` below a page. A path not
@@ -270,15 +270,16 @@ Functions are the standard library's; sheets never define them. Names are
 checked without the model, by `bake check`, and wrong arguments fail at the
 call.
 
-| On text                | Gives                   | Example                                     |
-| ---------------------- | ----------------------- | ------------------------------------------- |
-| `kebab(t)`, ...        | the text in that case   | `kebab("GetUsers")`: `"get-users"`          |
-| `plural(t)`            | its last word plural    | `plural("OrderLine")`: `"OrderLines"`       |
-| `singular(t)`          | its last word singular  | `singular("People")`: `"Person"`            |
-| `words(t)`             | its words               | `words("GetUsers")`: `"Get", "Users"`       |
-| `split(t, sep)`        | the parts between `sep` | `split("A.B", ".")`: `"A", "B"`             |
-| `replace(t, a, b)`     | the first `a` made `b`  | `replace("A.B.C", ".", "/")`: `"A/B.C"`     |
-| `replace-all(t, a, b)` | every `a` made `b`      | `replace-all("A.B.C", ".", "/")`: `"A/B/C"` |
+| On text                | Gives                                                                       | Example                                     |
+| ---------------------- | --------------------------------------------------------------------------- | ------------------------------------------- |
+| `kebab(t)`, ...        | the text in that case                                                       | `kebab("GetUsers")`: `"get-users"`          |
+| `plural(t)`            | its last word plural                                                        | `plural("OrderLine")`: `"OrderLines"`       |
+| `singular(t)`          | its last word singular                                                      | `singular("People")`: `"Person"`            |
+| `words(t)`             | its words                                                                   | `words("GetUsers")`: `"Get", "Users"`       |
+| `split(t, sep)`        | the parts between `sep`                                                     | `split("A.B", ".")`: `"A", "B"`             |
+| `replace(t, a, b)`     | the first `a` made `b`                                                      | `replace("A.B.C", ".", "/")`: `"A/B.C"`     |
+| `replace-all(t, a, b)` | every `a` made `b`                                                          | `replace-all("A.B.C", ".", "/")`: `"A/B/C"` |
+| `localize(key)`        | a localization key, added to the target's locale ([Model](model.md#locale)) | `localize("Orders")`                        |
 
 | On lists           | Gives                   | Example, `parts` holding `"A", "B"`                |
 | ------------------ | ----------------------- | -------------------------------------------------- |
