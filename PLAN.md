@@ -41,7 +41,7 @@ per concept, linked from the README's concept table.
 Each file is revised with the user, section by section, as the README was:
 
 - [x] [language/README.md](docs/language/README.md)
-- [ ] [language/sheet.md](docs/language/sheet.md)
+- [x] [language/sheet.md](docs/language/sheet.md)
 - [ ] [language/model.md](docs/language/model.md)
 - [ ] [language/schema.md](docs/language/schema.md)
 - [ ] [language/import.md](docs/language/import.md)
@@ -50,6 +50,7 @@ Each file is revised with the user, section by section, as the README was:
 - [ ] [language/rule.md](docs/language/rule.md)
 - [ ] [language/layer.md](docs/language/layer.md)
 - [ ] [language/export.md](docs/language/export.md)
+- [ ] [language/config.md](docs/language/config.md)
 - [ ] [language/errors.md](docs/language/errors.md)
 - [x] [bake.ebnf](docs/bake.ebnf)
 - [ ] [symbols.md](docs/symbols.md)
@@ -87,9 +88,6 @@ it stands, and dropped from here; in settling order:
       it, skipped or an error, as an annotation's `target:` skipped it
       ([attribute.md](docs/language/attribute.md),
       [errors.md](docs/language/errors.md))
-- [ ] **Where at-rules stand:** `@export` in a required sheet, and `@import`,
-      `@source schema` and `@source model` there
-      ([export.md](docs/language/export.md), [sheet.md](docs/language/sheet.md))
 - [ ] **Inspect:** its `<property>` argument, words and marks now that rules
       give attributes; its `<target>` is `source`, `map` or `target` ([cli.md](docs/cli.md),
       [inspect.md](docs/inspect.md))

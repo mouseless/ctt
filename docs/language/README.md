@@ -64,6 +64,7 @@ The concepts, each with its own page:
 | [rule](rule.md)           | transforms a model, or maps the source into the target          |
 | [layer](layer.md)         | which rule runs first, and which one wins                       |
 | [export](export.md)       | a model written to files                                        |
+| [config](config.md)       | a run's settings and custom properties                          |
 | [errors](errors.md)       | what bake reports when a sheet is wrong                         |
 
 The sheet behind the run:
@@ -134,6 +135,10 @@ rule `attr(name)` on a page reads its type's name, `Order`.
 > Bake only reads and writes JSON. A source model usually comes from a dump, a
 > tool that turns code or components into JSON. Dumps are outside the language;
 > a sheet only sees their JSON.
+
+Words come from CSS where it has one for the thing, otherwise from JavaScript,
+kebab-cased: `replace-all()` is JavaScript's `replaceAll`. Bake names only what
+neither has.
 
 The syntax is [bake.ebnf](../bake.ebnf), in W3C EBNF; what each construct means
 is in its concept's file, linked from the table above.

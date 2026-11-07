@@ -1,10 +1,12 @@
 # Rule
 
-Not built yet: map and target rules, skipped with a warning; in selectors `>`,
-`->`, `~`, `::x` and positions, `:is()`, `:not()`, `:has()`, `:source()`, `..x`,
-`:rel()`, `:scope`, `:root`, `#(…)`, `&` and `<`, `<=`, `>`, `>=`; in
-declarations `!default`, nested rules and `content`; every value but literals;
-functions.
+> [!WARNING]
+>
+> Not built yet: map and target rules, skipped with a warning; in selectors `>`,
+> `->`, `~`, `::x` and positions, `:is()`, `:not()`, `:has()`, `:source()`,
+> `..x`, `:rel()`, `:scope`, `:root`, `#(…)`, `&` and `<`, `<=`, `>`, `>=`; in
+> declarations `!default`, nested rules and `content`; every value but literals;
+> functions.
 
 A rule transforms a model, or maps the source into the target: a selector picks
 nodes, as CSS picks elements, and its declarations give their attributes values.
@@ -26,10 +28,10 @@ There are no `if`s: kinds and other filters live in the selector.
 ## Selectors
 
 ```text
-type.entity   method#delete[name^="Del"]
-│    │        │     │      └ attribute filter
-│    │        │     └ id
-│    │        └ element: a kind
+type.entity method#delete[name^="Del"]
+│    │      │     │      └ attribute filter
+│    │      │     └ id
+│    │      └ element: a kind
 │    └ mark or child node filter: [entity]
 └ element; a space walks down to a node under it
 ```
@@ -38,10 +40,17 @@ type.entity   method#delete[name^="Del"]
 element, means any: `.entity` is `*.entity`. `button:source(method)` is a button
 whose source is a method.
 
-**Ids.** `#name` goes by the name rule ([Sheet](sheet.md#names-and-comments)). A
-computed id, `#(…)`, is model text and matches exactly; given a list, it matches
-any item: `type#(plural(attr(name)))`, `method#(var(--initializer-names))`,
-`type#("List<T>")`.
+**Names.** Every name in a sheet is kebab-case, and finds a model name
+case-insensitively with its dashes dropped; `\` makes the next character part of
+a name, as in CSS:
+
+```css
+type#order-line                   /* OrderLine */
+type#order\.line                  /* Order.Line, a dot in its name */
+type#(plural(attr(name)))         /* computed: model text, matched exactly */
+method#(var(--initializer-names)) /* any of a list */
+type#("List<T>")                  /* symbols, as the model writes them */
+```
 
 **Attributes.**
 
@@ -231,11 +240,23 @@ title(attr(name of first(select(property#name))))
 - **`attr(name of node, fallback)`** reads any node's attribute; `of` defaults
   to `:scope`, and nesting walks: `attr(name of attr(namespace))`. On a target
   node it reads the source.
-- **`var(--name)`** reads a custom property, inherited along the path the
-  selector walked, refs included, a deeper value overriding it, with no phase.
-  `@config` sets one for every node ([Sheet](sheet.md#config)), and a rule sets
-  one on its nodes, `--page-name: attr(name);`, for the rules below them. A
-  custom property is never exported: it lives only for `var()`.
+- **`var(--name)`** reads a custom property, as in CSS: any name starting with
+  `--`, holding a value or a comma-separated list. It's inherited along the path
+  the selector walked, refs included, a deeper value overriding it, with no
+  phase. `@config` sets one for every node, the last one in require order
+  winning, and a rule sets one on its nodes, `--page-name: attr(name);`, for the
+  rules below them. A custom property is never exported: it lives only for
+  `var()`.
+
+  ```css
+  @config {
+    --base-namespace: "Baked.Playground";
+    --initializer-names: "With" !default;    /* unless a sheet set it already */
+  }
+  ```
+
+  `!default` sets it only if no sheet has yet, as in Sass, so a package marks
+  its defaults and an app's `@config` overrides them, wherever it stands.
 - **`localize(key)`** gives the key and adds it, with each language's value, to
   the target's locale ([Model](model.md#locale)).
 - **Texts** never join side by side: `concat("row.", attr(prop))` or `join()`

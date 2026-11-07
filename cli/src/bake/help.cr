@@ -22,6 +22,7 @@ module Bake
       Topic.new("rule", doc("language/rule.md"), nil),
       Topic.new("layer", doc("language/layer.md"), nil),
       Topic.new("export", doc("language/export.md"), nil),
+      Topic.new("config", doc("language/config.md"), nil),
       Topic.new("errors", doc("language/errors.md"), nil),
       Topic.new("cli", doc("cli.md"), doc("agents/cli.md")),
       Topic.new("inspect", doc("inspect.md"), doc("agents/inspect.md")),

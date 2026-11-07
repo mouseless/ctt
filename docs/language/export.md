@@ -1,8 +1,10 @@
 # Export
 
-Not built yet: the target model's export.
+> [!WARNING]
+>
+> Not built yet: the target model's export.
 
-`@export` says what a run writes, and where:
+`@export` says what a run writes, and where.
 
 ```css
 @export {
@@ -20,6 +22,13 @@ Not built yet: the target model's export.
 }
 ```
 
+> [!IMPORTANT]
+>
+> Only the entry sheet exports: `@export` in a required sheet is a build error
+> ([Sheet](sheet.md)), and a run with no `@export` does nothing.
+
+- The model is a prelude, `@export target { … }`, or an inner block, as above;
+  the body is rules, always in braces.
 - Its rules set `file:`, a whole path, built with `concat()` and read from the
   node's source, as target rules read.
 - A file holds an object made of what the selector picked: a node writes its
@@ -32,15 +41,9 @@ Not built yet: the target model's export.
   nothing else says what it holds; a node whose attribute names its kind carries
   none. `type-key` renames that key, or turns it off with `none`, inherited as
   `file` is.
-- Paths are relative to the entry sheet. A run does only what its exports need,
-  and with no `@export` nothing runs.
+- Paths are relative to the entry sheet. A run does only what its exports need.
 
 > [!NOTE]
 >
 > **Gap: Kind names in output.** `"$type": "data-table"` writes the kind
 > kebab-cased, where node names used to be written PascalCase (`DataTable`).
-
-> [!NOTE]
->
-> **Gap: Where at-rules stand.** Whether `@export` in a required sheet stays a
-> build error, as `export` is today.

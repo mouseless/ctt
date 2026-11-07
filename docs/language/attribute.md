@@ -1,6 +1,8 @@
 # Attribute
 
-Not built yet: defaults (`visible: true;`), lists, `exclude()`, relations.
+> [!WARNING]
+>
+> Not built yet: defaults (`visible: true;`), lists, `exclude()`, relations.
 
 An attribute is a node's named value. Its type, from the schema
 ([Schema](schema.md)), decides what a rule may give it, and when: a mark, a

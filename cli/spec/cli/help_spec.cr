@@ -18,7 +18,7 @@ describe "bake help" do
   end
 
   it "names the command alone when a link's text is a file name" do
-    actual = cli(["help", "import"], scratch_dir)
+    actual = cli(["help", "sheet"], scratch_dir)
 
     actual.output.should contain("see `bake help cli`")
   end

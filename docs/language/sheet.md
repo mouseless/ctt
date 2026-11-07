@@ -1,43 +1,54 @@
 # Sheet
 
-Not built yet: custom properties in `@config`.
-
 A sheet is a `.bake` file. A run starts from one entry sheet, `main.bake` unless
-the command line names another; sheets are its only input. Every statement is an
-at-rule, as in CSS, at the top level only, in any order:
+the command line names another, and reads every sheet it requires; sheets are
+its only input. Each statement is an at-rule, at the top level, in any order. A
+typical entry sheet:
 
-| At-rule                            | Holds                          | See                 |
-| ---------------------------------- | ------------------------------ | ------------------- |
-| `@require`                         | other sheets                   | below               |
-| `@config`                          | settings and custom properties | below               |
-| `@layer`                           | tiers and levels               | [Layer](layer.md)   |
-| `@import`                          | a model's files                | [Import](import.md) |
-| `@source schema`, `@target schema` | a schema, in place             | [Schema](schema.md) |
-| `@source model`, `@target model`   | a model's data, in place       | [Model](model.md)   |
-| `@source`, `@map`, `@target`       | rules                          | [Rule](rule.md)     |
-| `@export`                          | files to write                 | [Export](export.md) |
+```css
+/* other sheets: shared rules, a theme */
+@require "...";
 
-## Forms
+/* settings and custom properties */
+@config { ... }
 
-- `@import` and `@export` take the model as a prelude, `@import source { … }`,
-  or as inner blocks, `@import { source { … } target { … } }`.
-- `@source` and `@target` take `schema` and `model` only in the prelude: their
-  body is rules.
-- Only `@import` has a one-line form, its braces and colon dropped:
-  `@import source schema "…";` is `@import source { schema: "…"; }`. Every other
-  at-rule holds its body in braces.
+/* the source model: its shape and data, and what this sheet adds to the shape */
+@import source {
+  schema: "...";
+  model: "...";
+}
+@source schema { ... }
+
+/* the target model's shape, and what this sheet adds to it */
+@import target schema "...";
+@target schema { ... }
+
+/* the transformation: source rules, map rules, target rules */
+@source { ... }
+@map { ... }
+@target { ... }
+
+/* what the run writes */
+@export target { ... }
+```
+
+> [!IMPORTANT]
+>
+> Only the entry sheet exports: `@export` in a required sheet is a build error,
+> and a run with no `@export` does nothing. Every other at-rule may stand in any
+> sheet.
 
 ## Requires
 
 ```css
+@require "@acme/theme/**";  /* from a search path */
 @require "./base";          /* base.bake, next to this sheet */
 @require "./theme/*";       /* every sheet in theme/, in path order */
 @require "./theme/**";      /* every sheet below theme/, in path order */
-@require "@acme/theme/**";  /* from a search path */
 ```
 
 A require applies right where it stands, depth first, as Crystal's `require`
-does:
+does, and reads each sheet once, so cycles end by themselves:
 
 ```text
 main.bake
@@ -47,50 +58,64 @@ main.bake
 └─ @require "./base"         nothing: a sheet is read once, at its first require
 ```
 
-- Paths are found as `@import`'s are ([Import](import.md#paths)); `.bake` may be
-  written, but needn't be.
-- Read once means require cycles end by themselves.
-- Every sheet is read before any rule runs, so a schema is visible from every
-  sheet, wherever it stands.
+`.bake` may be left out. Every sheet is read before any rule runs, so what one
+sheet declares is visible from every other, wherever it stands.
 
-> [!NOTE]
->
-> **Gap: Where at-rules stand.** Whether a required sheet may hold `@import`,
-> `@source schema`, `@source model` and `@export`.
+### Search paths
 
-## Config
+A path that isn't relative or absolute, such as `@acme/theme`, is looked up in
+each `--lib` folder the command line gives, then in each folder of `BAKE_LIB`,
+split like `PATH`, in that order; the first match wins, see [cli.md](../cli.md).
+Packages of shared sheets and schemas live there, apart from the project, as
+JavaScript packages live in `node_modules` and an `import "lodash"` finds them
+there.
+
+```sh
+# one path
+bake --lib ./node_modules                  # @acme/theme is ./node_modules/@acme/theme.bake
+BAKE_LIB=~/bake-lib bake                   # or ~/bake-lib/@acme/theme.bake
+
+# multiple paths
+bake --lib ./node_modules --lib ./vendor   # tried in that order
+BAKE_LIB=~/bake-lib:/opt/bake bake         # several folders, split like PATH
+```
+
+## Paths
+
+`@require` and `@import` find files the same way:
 
 ```css
-@config {
-  order { source: theme base; }                /* a setting */
-  --base-namespace: "Baked.Playground";        /* a custom property */
-  --initializer-names: "With" !default;
+@require "@acme/theme";                     /* from a search path */
+@require "./rules/*";                       /* next to this sheet */
+
+@import source schema "@acme/model.json";   /* from a search path */
+@import source model "./modules/**";        /* every file below modules/ */
+```
+
+A path starting with `./`, `../` or `/` is relative to the sheet it's written
+in, or absolute; any other is looked up in the search paths
+([Requires](#search-paths)). A glob takes every file it matches, in path order,
+and matching nothing takes nothing; a path naming no file is a build error.
+
+## Comments
+
+Comments are CSS's `/* ... */`, or `//` up to the line's end. A comment right
+before a rule becomes that rule's reason in diagnostics; consecutive `//` lines
+make one:
+
+```css
+@source {
+  /* deleting an entity can't be undone */
+  type.entity method#delete { dangerous: auto; }
+
+  // ids stay out of tables,
+  // whatever the type
+  property#id { hidden: auto; }   // after a rule: just a comment
 }
 ```
 
-| Setting  | Default                                      | See                      |
-| -------- | -------------------------------------------- | ------------------------ |
-| `order`  | `main base` for `source`, `map` and `target` | [Layer](layer.md)        |
-| `locale` | none                                         | [Model](model.md#locale) |
+---
 
-- A setting's last value in require order wins. An unknown setting is a build
-  error, with a "did you mean" hint.
-- A custom property, as in CSS, is any name starting with `--`, set to a literal
-  or a comma-separated list of them, read with `var()` ([Rule](rule.md#values)).
-  The last one set in require order wins.
-- `!default` sets it only if no sheet has yet, as in Sass: a package's sheet
-  marks its defaults so, and an app's `@config` overrides them wherever it
-  stands.
-
-## Names and comments
-
-- Every name in a sheet is kebab-case, and finds a model name case-insensitively
-  with its dashes dropped: `#customer` finds `Customer`, `#order-line` finds
-  `OrderLine`. Every key bake writes is camelCase: `ui-route` writes `uiRoute`.
-- Words come from CSS where it has one for the thing, otherwise from JavaScript,
-  kebab-cased (`replaceAll` is `replace-all`). Bake names only what neither has.
-- Comments are CSS's `/* ... */`, or `//` up to the line's end. A comment right
-  before a rule becomes that rule's reason in diagnostics; consecutive `//`
-  lines make one.
-- In a sheet, `\` makes the next character part of a name, as in CSS:
-  `#order\.line` finds `Order.Line`.
+**See also:** each at-rule's own page: [Config](config.md), [Layer](layer.md),
+[Import](import.md), [Schema](schema.md), [Model](model.md), [Rule](rule.md),
+[Export](export.md).

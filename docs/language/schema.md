@@ -1,6 +1,8 @@
 # Schema
 
-Not built yet: `rel()` and `opposite()`, and target schemas.
+> [!WARNING]
+>
+> Not built yet: `rel()` and `opposite()`, and target schemas.
 
 A schema is a model's shape: its kinds, and the attributes each kind's nodes
 have. It's imported from a JSON Schema file, or written in place:

@@ -1,6 +1,10 @@
 # Packages
 
-Not built yet; decided 2026-10-31. How bake ships to .NET and npm projects.
+> [!WARNING]
+>
+> Not built yet; decided 2026-10-31.
+
+How bake ships to .NET and npm projects.
 
 Two tools, no libraries: a dotnet tool and an npm package, each a `bake` command
 over the binary. Each runs bake in guest mode with the project's functions, the

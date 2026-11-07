@@ -148,8 +148,8 @@ both.
 
 **`!default`** isn't an order: a declaration with it assigns only if the
 attribute is still empty, and a custom property in `@config` only if no sheet
-has set it ([Sheet](sheet.md#config)). It combines with an order either way
-round: `title: "x" !default !theme max;`.
+has set it ([Config](config.md)). It combines with an order either way round:
+`title: "x" !default !theme max;`.
 
 ## Reading what's written later
 

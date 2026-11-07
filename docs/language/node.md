@@ -25,9 +25,9 @@ from the schema ([Schema](schema.md)), and its attributes hold its values
 
 ## Ids
 
-- A node's id is its `name`. `#cancel` finds it by the name rule
-  ([Sheet](sheet.md#names-and-comments)), while `[name="Cancel"]` matches the
-  text exactly, case and all.
+- A node's id is its `name`. `#cancel` finds it by name
+  ([Rule](rule.md#selectors)), while `[name="Cancel"]` matches the text exactly,
+  case and all.
 - A full id joins the owners' ids and the node's own with `.`. A `.` inside a
   name is written `\.`, and a `\` as `\\`: `Order\.Line.Cancel` is method
   `Cancel` of type `Order.Line`.

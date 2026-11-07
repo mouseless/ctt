@@ -140,8 +140,11 @@ The limit counts a rule's lines, not the messages under them.
 
 ## The target
 
-Not built yet. A target node's heading will be its path from the root, then its
-source:
+> [!WARNING]
+>
+> Not built yet.
+
+A target node's heading will be its path from the root, then its source:
 
 ```text
 $ bake inspect target 'page:source(#orders) data-table:source(method)'

@@ -1,6 +1,8 @@
 # Model
 
-Not built yet: the target model, and the locale.
+> [!WARNING]
+>
+> Not built yet: the target model, and the locale.
 
 A model is JSON data, a tree of nodes ([Node](node.md)), shaped by a schema
 ([Schema](schema.md)). A run reads the source model and builds the target model.
