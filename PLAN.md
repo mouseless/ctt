@@ -3,7 +3,11 @@
 The item in progress, from the language maturization milestone of
 [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** the docs, at the first open file. The redesign is settled in
+**Pick up here:** the docs, at [language/schema.md](docs/language/schema.md),
+revised with the user section by section as the README, `sheet.md` and
+`model.md` were, per the docs conventions in
+[.agents/specific.md](.agents/specific.md); a gap the user settles on the way
+goes into `next.bake` and the docs at once. The redesign is settled in
 [redesign/next.bake](redesign/next.bake), whose opening comment lists what's
 settled; relations are settled in [redesign/relations/](redesign/relations/),
 each file opening with what's settled for its relation. No grammar probe: no
