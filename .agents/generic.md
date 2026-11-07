@@ -85,7 +85,10 @@ code.
 - **Short replies, no follow-up questions.** Answer in a few lines, one example
   at most, then stop. Don't end with "should I...?" or "which one?" unless truly
   blocked; no option tables, recaps or cost paragraphs unless asked. Do what is
-  clear and say so in a line.
+  clear and say so in a line. A done note is one line, or nothing: never list
+  what changed, as the user reads the diff, not the summary; reply only with
+  what needs the user's decision. In a design talk, ask one plain question at a
+  time, about the sample, not the mechanism.
 - **Writing for another repo or reader** (a backlog item, a note): only what
   that reader needs, as simply as possible, none of this repo's internals.
 - **For "what if X isn't there", prefer absence propagating over a new hard
