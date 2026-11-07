@@ -1,59 +1,80 @@
 # Examples
 
 Sheets in the language of [language/](language/README.md); none bakes yet, since
-`slots`, `nodes` and `relations` aren't built.
+`@map`, `@target` and relations aren't built.
 
-## Every target
+## Every at-rule
 
-One sheet using every target: entities get the query type named after their
-plural, query types list their updater methods as action buttons, and those
-buttons get labels.
+One sheet using every at-rule: types with an id are entities, each queried by
+the type named after its plural; a query's page lists its entity's updater
+methods as action buttons, and those buttons get labels.
 
 ```css
-define metamodel { src: "./model.schema.json"; }
-define model { src: "./model.json"; }
-/* plural and is-command come from a plugin:
-   bake --functions "node ./plugins/naming.js" */
-
-define annotation {
-  updater { target: method; }
-  entity { target: type; }
-  locatable { target: type; }
-  query { target: type; }
+@import source {
+  schema: "./model.schema.json";
+  model: "./model.json";
 }
 
-define relation {
-  type { locatable: query; }
+@source schema {
+  type {
+    entity: mark;
+    locates: rel(type, locatable)? opposite(queried-by, query);
+  }
+  method { updater: mark; }
 }
 
-define layer {
+@target schema {
+  pages: page*;
+
+  page {
+    path: string;
+    title: page-title;
+  }
+  page-title { actions: any*; }
+  button {
+    label: string?;
+    variant: string?;
+    tooltip: string?;
+  }
+}
+
+@layer {
   tier { theme { after: main; } }
 }
 
-annotations {
-  /* commands that change state are updaters */
-  method:is-command { add: updater; }
+@source {
+  /* types with an id are entities */
+  type:has(property#id) { entity: auto; }
+
+  /* methods that aren't getters change state: they're updaters */
+  method:not([name^="Get"]) { updater: auto; }
+
+  type.entity {
+    queried-by: first(select(:root type#(plural(attr(name)))));
+  }
 }
 
-relations {
-  type.entity::query { add: c(types).filter(c(item).name.eq(c(type).name.plural())); }
+@map {
+  :root { pages: select(type.query); }
+
+  /* the entity's updaters show up as title actions */
+  page.query page-title { actions: select(::locates -> * method.updater); }
 }
 
-slots {
-  /* updaters show up as title actions */
-  page.query ::title page-title:type::actions { add: c(type).methods.filter(a(updater)); }
-}
-
-nodes {
-  page.query ::title ::actions(:method.updater) {
-    add: button {
-      label: l(c(member).name.title());
-    }
+@target {
+  page.query {
+    path: kebab(attr(name));
+    title: auto;
+    --page-name: attr(name);
   }
 
-  page.query ::title ::actions > button:method.updater {
+  page.query::title page-title::actions(:source(method.updater)) {
+    content: button { label: localize(title(attr(name))); }
+  }
+
+  page.query::title page-title::actions button:source(method.updater) {
     variant: "primary" !theme max;
-    tooltip: c(path, page).member.name " / " c(member).name !default;
+    tooltip: concat(var(--page-name), " / ", attr(name)) !default;
   }
 }
 ```
@@ -61,106 +82,111 @@ nodes {
 ## Real baked features
 
 Two existing baked features, rewritten as sheets. Both assume a base sheet that
-gives every member its default node (`column:property { content: text; }`) and
-fills the optional actions column where a table has actions (`data-table:method
-{ actions: action-column; }`). Without it, the column and dialog content they
-edit would render missing-component placeholders, and the actions column rules
-would match nothing. Both also use a `theme` tier and an `infra` level, defined
-as in [Order](language/order.md).
+gives every node its default component
+(`column:source(property) { component: text; }`) and fills the optional actions
+column where a table has actions
+(`data-table:source(method) { actions: action-column; }`). Without it, the
+column and dialog content they edit would render missing-component placeholders,
+and the actions column rules would match nothing. Both also use a `theme` tier
+and an `infra` level, defined as in [Layer](language/layer.md).
 
 ### DescriptionProperty
 
 ```css
-define annotation {
-  ui-description { target: property, parameter; }
+@source schema {
+  property { ui-description: mark; }
+  parameter { ui-description: mark; }
 }
 
-annotations !infra {
+@source !infra {
   property[name$="Description"],
   parameter[name$="Description"] {
-    add: ui-description;
+    ui-description: auto;
   }
 }
 
-nodes {
-  field:property.ui-description { wide: true; }
+@target {
+  field.ui-description { wide: true; }
 
-  data-table::columns(.ui-description) > column !theme { content: dialog; }
+  data-table::columns(.ui-description) column !theme { component: dialog; }
 
   dialog.ui-description::open > button {
     icon: "pi pi-eye";
-    label: l(c(member).name.title());
+    label: localize(title(attr(name)));
   }
 
-  :parameter.ui-description { content: textarea; }
-  input-group:parameter.ui-description { wide: true; }
+  *:source(parameter.ui-description) { content: textarea; }
+  input-group:source(parameter.ui-description) { wide: true; }
 
-  dialog:property::content > * { data: context-data !default { key: "parent"; } }
+  dialog:source(property)::content > * { data: context-data !default { key: "parent"; } }
 }
 ```
 
 ### DataTableDefaults
 
 ```css
-slots {
-  /* assumed navigation to the listed item type */
-  data-table:method::columns { add: c(member).return-type.properties.filter(a(ui-data)); }
+@map {
+  /* return-type is a ref to the listed item type */
+  data-table:source(method)::columns {
+    content: select(::return-type -> * property.ui-data);
+  }
 }
 
-nodes {
-  data-table:method {
+@target {
+  data-table:source(method) {
     rows: 5;
     paginator: true;
   }
 
-  data-table:method action-column {
+  data-table:source(method) action-column {
     frozen: true;
     align-right: true;
     exportable: false;
   }
 
-  data-table::actions remote-action:method.ui-action {
+  data-table::actions remote-action:source(method.ui-action) {
     params: context-data !+10 {
       key: "parent";
       prop: "row";
     }
   }
 
-  data-table::columns(.ui-data) > column {
-    title: l(c(member).a(ui-data).label);
+  data-table::columns(.ui-data) column {
+    title: localize(attr(label of attr(ui-data)));
     exportable: true;
   }
 
-  data-table::columns(.ui-data) > column::content > * {
+  data-table::columns(.ui-data) column::component > * {
     data: context-data !default !theme max {
       key: "parent";
-      prop: "row." c(member).a(ui-data).prop;
+      prop: concat("row.", attr(prop of attr(ui-data)));
     }
   }
 
-  data-table::columns(.ui-data) > column::footer-template > * {
+  data-table::columns(.ui-data) column::footer-template > * {
     data: context-data !default !theme max {
       key: "parent";
-      prop: "data." c(member).a(ui-data).prop;
+      prop: concat("data.", attr(prop of attr(ui-data)));
     }
   }
 
-  page#(c(member).r(locatable).name) data-table::columns(:property..locatable) > column {
+  /* on a query's page, the columns pointing back to what it locates */
+  page.query data-table::columns(:source(property..locatable)) column {
     hidden: true;
   }
 
   /* button defaults inside data tables */
   data-table action-column > button,
-  data-table::columns ::open > button {
+  data-table::columns dialog::open > button {
     variant: "text" !+10;
     rounded: true !+10;
-    &:has-icon { label: "" !+10; }
+    &[icon] { label: "" !+10; }
   }
 }
 ```
 
 DataTableDefaults now covers everything except the export schema and three
 imperative parts with no sheet form yet: reloading on action events, event
-scoping, and the locatable label lookup. They wait for rules and plugin
-functions that can express them. `:has-icon` is a plugin function checking the
-member's icon annotation; `c(member).return-type` is a reference.
+scoping, and the locatable label lookup. They wait for rules and functions that
+can express them. `icon` is an attribute the dump writes, and `ui-data`,
+`ui-action` and `label` come from a domain sheet; `return-type` is a ref.

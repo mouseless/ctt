@@ -6,7 +6,7 @@ by itself ([cli.md](cli.md)).
 
 - `<target>`: `annotations` (the only one built).
 - `<selector>`: a sheet selector (`'method#cancel'`), `'*'` for every member, or
-  with `--id` a [full id](../language/model.md), `Order.Cancel`. A
+  with `--id` a [full id](../language/node.md#ids), `Order.Cancel`. A
   pseudo-element picks one annotation, even on a member lacking it:
   `'method#cancel::dangerous'`. A rule's location instead of target and
   selector, `bake inspect rules/base.bake:8:3`, answers for what that rule
@@ -83,4 +83,4 @@ answers:
 first letter (`M` main, `T` theme), the phase (`±` build, `~` configure), the
 level's first letter (`B` base, `O` override) and a signed position (`min` is
 `-4990`, `max` `+4989`). `???+0005` is `!global +5`. Equal orders: the later
-sheet in import order, then the later line ([order](../language/order.md)).
+sheet in import order, then the later line ([layer](../language/layer.md)).

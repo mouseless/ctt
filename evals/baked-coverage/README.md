@@ -44,7 +44,7 @@ It is a case, run by `make test` as `baked-coverage`:
   rather than filtering a type's members for it.
 - REST-specific computations are baked's plugin functions, which sheets call by
   name: an action's `route`, and `replace-item` on route parts
-  ([functions](../../docs/language/functions.md): what belongs to one framework
+  ([functions](../../docs/language/rule.md#functions): what belongs to one framework
   is a plugin function). The rest uses the standard library.
 - The KDL exports in the playground's `.baked/` folder are the acceptance check
   for the REST and data-access attributes: baked will write them from bake's

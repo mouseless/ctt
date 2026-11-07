@@ -10,20 +10,18 @@
      are its children, so :first-child, :last-child and :nth-child(n of S)
 */
 
-@define schema {
-  source: "./model.schema.json";
-  source {
-    type { note: string*; }
-    property { note: string*; }
-  }
+@import source {
+  schema: "./model.schema.json";
+  model: "./model.json";
 }
 
-@import { source: "./model.json"; }
+@source schema {
+  type { note: string*; }
+  property { note: string*; }
+}
 
-@define schema {
-  source {
-    type { keys: rel(property, key)*; }
-  }
+@source schema {
+  type { keys: rel(property, key)*; }
 }
 
 @source {

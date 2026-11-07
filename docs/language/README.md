@@ -1,84 +1,148 @@
 # Baked Rule Sheets (.bake) — Language Specification
 
-## Overview
+A rule sheet (`.bake`) is a CSS-like file that transforms a source model into a
+target model: what an application has into what a generator needs. Rules pick
+nodes as CSS picks elements, and a later rule overrides an earlier one.
 
-A rule sheet (`.bake`) is a CSS-like file that says how a code generator should
-treat a model: which members get which annotations, which pages show what. It
-runs at build time.
+A source model, one type:
 
-```mermaid
-flowchart LR
-    MM["metamodel<br>a JSON Schema"] --> E
-    M["model<br>JSON"] --> E
-    subgraph E["enrich: the input model, a fixed tree of members"]
-        A["annotations<br>typed data on members"] --> R["relations<br>links between annotations"]
-    end
-    E --> XM["model export"]
-    E --> C
-    subgraph C["compose: the output tree"]
-        S["slots<br>which members fill a node's places"] --> N["nodes<br>what renders each one"]
-    end
-    DN["define node"] --> C
-    C --> XP["pages and locale exports"]
-```
-
-`define metamodel` gives the input's shape, as `define node` gives the output's.
-Nothing flows back: a node's values are never filterable. The arrows are no
-built-in run order; orders decide ([Order](order.md)).
-
-```css
-annotations {
-  /* deleting an entity can't be undone */
-  type.entity method#delete { add: dangerous; }
+```json
+{
+  "types": [
+    {
+      "name": "Order",
+      "properties": [{ "name": "Id" }, { "name": "Total" }, { "name": "PlacedAt" }],
+      "methods": [{ "name": "Cancel" }, { "name": "Ship" }]
+    }
+  ]
 }
 ```
 
-A selector picks members or nodes, as CSS picks elements; its declarations add,
-edit or remove annotations, relations, slot positions and nodes.
+The target model built from it, a page with a table:
 
-- Bake reads JSON and writes JSON; JSON is what passes between bake and builds.
-  Turning code or components into JSON or sheets is the job of dumps, outside
-  the language.
-- Functions come from the standard library, or from one plugin the command line
-  names ([Functions](functions.md)); sheets never define them. There is no
-  imperative escape hatch: what rules and functions can't express stays in the
-  generator.
-- Every name in a sheet is kebab-case, and finds a model name case-insensitively
-  with its dashes dropped: `#customer` finds `Customer`, `#order-line` finds
-  `OrderLine`, `#id` finds `id`. Every key bake writes into the model is
-  camelCase: `add: ui-route` adds `uiRoute`, and its `route-parts` property is
-  `routeParts`. Node names it writes are PascalCase: `data-table` is
-  `DataTable`.
-- Words come from CSS where it has one for the thing, otherwise from
-  JavaScript, kebab-cased (`lastIndexOf` would be `last-index-of`). Bake names
-  only what neither has.
-- Comments are CSS's `/* ... */`, or `//` up to the line's end. A comment right
-  before a rule becomes that rule's reason in diagnostics; consecutive `//`
-  lines make one.
-- The syntax is [bake.ebnf](../bake.ebnf), in W3C EBNF; what each construct
-  means is these files'. [examples.md](../examples.md) has a sheet using
-  every target, and real baked features rewritten as sheets.
+```json
+{
+  "pages": [
+    {
+      "path": "orders",
+      "title": "Orders",
+      "table": {
+        "columns": [{ "title": "Total" }, { "title": "Placed At" }],
+        "actions": [{ "label": "Cancel" }, { "label": "Ship" }]
+      }
+    }
+  ]
+}
+```
 
-## Topics
+How a run gets from one to the other:
 
-Read what your task needs; each file stands alone. The language is specified
-whole, but bake builds part of it so far: a file with unbuilt parts starts by
-naming them, and a sheet using one gets "not supported yet". A whole block bake
-doesn't build yet, a `relations`, `slots` or `nodes` target or a `define
-relation` or `define node`, is a warning instead: it's skipped, so the sheets
-around it still bake. Its syntax is still checked.
+```mermaid
+flowchart LR
+    SM["source model<br>Order, its properties and methods"]
+    TM["target model<br>the orders page"]
+    subgraph sheet["the sheet, main.bake"]
+        I["import<br>model.schema.json, model.json"]
+        SR["source rules<br>Id is hidden"]
+        MR["map rules<br>Order to a page, properties to columns, methods to actions"]
+        TR["target rules<br>path, title, column titles, action labels"]
+        E["export<br>out/pages.json"]
+    end
+    I --> SM --> SR --> MR --> TR --> TM --> E
+```
 
-| Group   | File                               | Covers                                                | Read it for                     |
-| ------- | ---------------------------------- | ----------------------------------------------------- | ------------------------------- |
-| Basics  | [sheets.md](sheets.md)             | sheet structure, imports, config, export              | any sheet                       |
-|         | [model.md](model.md)               | the model and metamodel, ids, fields, references      | defining or reading the model   |
-| Rules   | [selectors.md](selectors.md)       | compounds, filters, member paths                      | any rule                        |
-|         | [declarations.md](declarations.md) | add, remove, edits, nested blocks                     | any rule                        |
-|         | [order.md](order.md)               | layers, phases, orders                                | rules that depend on each other |
-| Targets | [annotations.md](annotations.md)   | defining and placing annotations                      | the `annotations` target        |
-|         | [relations.md](relations.md)       | relations between annotations, the `relations` target | not built                       |
-|         | [slots.md](slots.md)               | slots, their positions, the `slots` target            | not built                       |
-|         | [nodes.md](nodes.md)               | node paths and declarations, data, actions            | not built                       |
-| Values  | [expressions.md](expressions.md)   | literal values; context, calls, `var()` (not built)   | values in declarations          |
-|         | [functions.md](functions.md)       | functions                                             | not built                       |
-| Results | [errors.md](errors.md)             | build errors and warnings                             | reading what bake reports       |
+The concepts, each with its own page:
+
+| Concept                   | What it is                                                      |
+| ------------------------- | --------------------------------------------------------------- |
+| [sheet](sheet.md)         | a `.bake` file, like the one below                              |
+| [model](model.md)         | JSON data, a tree of nodes: the source model in, the target out |
+| [schema](schema.md)       | a model's shape: what its nodes and their attributes may be     |
+| [import](import.md)       | a model's schema and data, from files                           |
+| [node](node.md)           | an item in a model: a type, a page                              |
+| [attribute](attribute.md) | a node's named value                                            |
+| [rule](rule.md)           | transforms a model, or maps the source into the target          |
+| [layer](layer.md)         | which rule runs first, and which one wins                       |
+| [export](export.md)       | a model written to files                                        |
+| [errors](errors.md)       | what bake reports when a sheet is wrong                         |
+
+The sheet behind the run:
+
+```css
+/* the source model and its shape, from the dump */
+@import source {
+  schema: "./model.schema.json";
+  model: "./model.json";
+}
+
+/* the target model's shape: pages, tables, columns, actions */
+@import target schema "./pages.schema.json";
+
+/* adds to the source schema */
+@source schema {
+  /* a property can be hidden, a mark this sheet adds */
+  property { hidden: mark; }
+}
+
+/* source rules: transform the source model */
+@source {
+  /* ids stay hidden */
+  property#id { hidden: auto; }
+}
+
+/* map rules: source nodes into target attributes */
+@map {
+  /* a page per type */
+  :root { pages: select(type); }
+
+  /* each page's table, its source the page's type */
+  page table {
+    /* a column per property that isn't hidden */
+    columns: select(property:not(.hidden));
+
+    /* an action per method */
+    actions: select(method);
+  }
+}
+
+/* target rules: transform the target model */
+@target {
+  /* a page is named after its type's plural, and has a table */
+  page {
+    path: kebab(plural(attr(name)));
+    title: title(plural(attr(name)));
+    table: auto;
+  }
+
+  /* columns and actions are titled after their property or method */
+  column { title: title(attr(name)); }
+  action { label: title(attr(name)); }
+}
+
+/* writes the target model out */
+@export target {
+  /* the whole target model, to one file */
+  :root { file: "out/pages.json"; }
+}
+```
+
+A target node remembers the source node a map rule made it from, so in a target
+rule `attr(name)` on a page reads its type's name, `Order`.
+
+> [!NOTE]
+>
+> Bake only reads and writes JSON. A source model usually comes from a dump, a
+> tool that turns code or components into JSON. Dumps are outside the language;
+> a sheet only sees their JSON.
+
+The syntax is [bake.ebnf](../bake.ebnf), in W3C EBNF; what each construct means
+is in its concept's file, linked from the table above.
+[examples.md](../examples.md) has bigger sheets, real baked features rewritten
+in the language.
+
+> [!WARNING]
+>
+> Not everything here is built yet. Each concept's file starts by naming what
+> isn't, and a sheet using an unbuilt part fails with "not supported yet". The
+> exception is a whole `@map` or `@target`: bake warns, skips it, and still runs
+> the rest of the sheet.

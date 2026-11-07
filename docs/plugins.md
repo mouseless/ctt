@@ -1,7 +1,7 @@
 # Plugins
 
 Not built yet. How a plugin serves a run's functions; what functions are to a
-sheet is in [language/functions.md](language/functions.md), and the options in
+sheet is in [language/rule.md](language/rule.md#functions), and the options in
 [cli.md](cli.md).
 
 ## Modes
@@ -20,8 +20,8 @@ call; going past it fails the run.
 
 ## Protocol
 
-JSON-RPC 2.0 over stdin and stdout, each message framed as in LSP:
-a `Content-Length` header, a blank line, the JSON. Both sides answer
+JSON-RPC 2.0 over stdin and stdout, each message framed as in LSP: a
+`Content-Length` header, a blank line, the JSON. Both sides answer
 asynchronously, matching responses by id, since either may be waiting on the
 other. The plugin's stderr is a log, passed through.
 
@@ -33,5 +33,5 @@ other. The plugin's stderr is a log, passed through.
 ```
 
 - In guest mode the parent sends the same list in a `register` request.
-- `call` passes a member as its own JSON object, without child arrays, with its
+- `call` passes a node as its own JSON object, without child lists, with its
   full id in `$id`. A JSON-RPC error fails the run at the call's rule.

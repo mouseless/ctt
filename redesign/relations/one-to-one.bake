@@ -19,25 +19,23 @@
      :scope; in a rule that isn't nested, & is :scope, as in CSS
 */
 
-@define schema {
-  source: "./model.schema.json";
-  source {
-    type { note: string*; }
-    property { note: string*; }
-    parameter { note: string*; }
-  }
+@import source {
+  schema: "./model.schema.json";
+  model: "./model.json";
 }
 
-@import { source: "./model.json"; }
+@source schema {
+  type { note: string*; }
+  property { note: string*; }
+  parameter { note: string*; }
+}
 
-@define schema {
-  source {
-    type {
-      locates: rel(type, locatable)? opposite(queried-by, query);
-    }
-    locatable { is-async: false; }
-    parameter { property: rel(property)? opposite(parameter); }
+@source schema {
+  type {
+    locates: rel(type, locatable)? opposite(queried-by, query);
   }
+  locatable { is-async: false; }
+  parameter { property: rel(property)? opposite(parameter); }
 }
 
 @source {

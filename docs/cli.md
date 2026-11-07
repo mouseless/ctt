@@ -6,9 +6,9 @@ bake app                               # bake app/main.bake
 bake ./theme.bake                      # bake another entry sheet
 bake --dry                             # everything but writing files
 bake check                             # check the sheets only: fast, for every change
-bake inspect annotations Order --id    # what Order got, and why
+bake inspect source Order --id         # what Order got, and why
 bake --mode production                 # fail on warnings, for CI
-bake help selectors                    # a doc, from the binary
+bake help rule                         # a doc, from the binary
 ```
 
 ```text
@@ -20,15 +20,20 @@ bake [<entry>] check [--skip-functions] [options]
       └ a sheet, or a folder holding main.bake; the current folder by default
 ```
 
-- `run`, the default, writes what the entry's
-  [`export`](language/sheets.md#export) names.
-- `check` parses and checks the sheets and metamodel without loading the model
+- `run`, the default, writes what the entry's [`@export`](language/export.md)
+  names.
+- `check` parses and checks the sheets and schemas without importing the model
   or running rules.
 - `inspect` explains a run ([inspect.md](inspect.md)).
 - `help` prints a doc, carried in the binary; alone, it lists them.
 - A command word is always the command: `./run` for a folder named `run`.
-- Imports and `src:` paths not starting with `./`, `../` or `/` are looked up
-  in each `--lib`, then `BAKE_LIB` (split like `PATH`).
+- `@require` and `@import` paths not starting with `./`, `../` or `/` are looked
+  up in each `--lib`, then `BAKE_LIB` (split like `PATH`).
+
+> [!WARNING]
+>
+> **Gap: Inspect.** `inspect`'s `<property>` argument, now that rules give
+> attributes; the examples here keep today's form until it's settled.
 
 ## Options
 
@@ -58,8 +63,8 @@ wrote obj/model.baked.json                                           ← stdout:
 baked 3 sheets into 1 file in 1.1 ms                                 ← stderr: a summary
 
 $ bake
-main.bake:13:3: error: type Order's ui-route has no path, which isn't nullable
-hint: bake inspect annotations 'Order::ui-route' path --id --misses  ← a next step
+main.bake:13:3: error: type Order's ui-route has no path, which is required
+hint: bake inspect source 'Order::ui-route' path --id --misses  ← a next step
 ```
 
 - Every problem reads `file:line:col: severity: message`, with "did you mean"
@@ -75,8 +80,8 @@ hint: bake inspect annotations 'Order::ui-route' path --id --misses  ← a next 
 
 ## Colour and links
 
-On a terminal, output is coloured and every location is a link, unless `TERM`
-is `dumb` or `NO_COLOR` is set; `--color` overrides. `BAKE_HYPERLINK` sets the
+On a terminal, output is coloured and every location is a link, unless `TERM` is
+`dumb` or `NO_COLOR` is set; `--color` overrides. `BAKE_HYPERLINK` sets the
 link, `file://{host}{path}` by default: `vscode://file{path}:{line}:{column}`
 opens the exact spot. Without colour, `->` stands for `→` and `X … X` marks
 struck lines.

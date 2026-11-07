@@ -15,7 +15,7 @@
    - the far end's field merges with the schema; another type is a build error
    - stored under its names: the relation as a key on the owner holding the
      far end's id ("label": "Order.Name"), the role as a key on the far end
-     ("label": "active", or an object when it's a node)
+     ("label": true, or an object when it's a node)
    - roles are writable: a rule may mark one with no relation, and edit its
      fields as any node's; a relation sets its role while it reaches, and
      removing the relation leaves a mark a rule wrote; a rule's label: none
@@ -30,24 +30,22 @@
      clash, a build error (extends: rel(type, base)?)
 */
 
-@define schema {
-  source: "./model.schema.json";
-  source {
-    type { note: string*; }
-    property { note: string*; }
-  }
+@import source {
+  schema: "./model.schema.json";
+  model: "./model.json";
 }
 
-@import { source: "./model.json"; }
+@source schema {
+  type { note: string*; }
+  property { note: string*; }
+}
 
-@define schema {
-  source {
-    type {
-      label: rel(property, label)?;
-      extends: rel(type, base)?;
-    }
-    label { localized: true; }
+@source schema {
+  type {
+    label: rel(property, label)?;
+    extends: rel(type, base)?;
   }
+  label { localized: true; }
 }
 
 @source {

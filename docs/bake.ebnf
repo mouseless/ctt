@@ -1,7 +1,7 @@
 /* Baked Rule Sheets (.bake) grammar, in W3C EBNF notation.
 
-   Syntax only. What a construct means, which target allows it, whether a
-   name exists and what a slot can hold live in language/ and are checked
+   Syntax only. What a construct means, which at-rule allows it, whether a
+   name exists and what an attribute can hold live in language/ and are checked
    after parsing.
 
    Rules above <?TOKENS?> are syntax; rules below it are tokens. Between
@@ -11,39 +11,72 @@
    - Between two compounds, whitespace is the descendant combinator:
      `page.query ::title` is not `page.query::title`.
    - A ':' that assigns is followed by whitespace; a ':' that starts a
-     pseudo-class never is. `add: button { ... }` is a declaration,
-     `add:button { ... }` a rule, and `rows:5;` an error. Named arguments
+     pseudo-class never is. `entity: auto;` is a declaration,
+     `entity:auto { ... }` a rule, and `rows:5;` an error. Named arguments
      follow the same rule (`params: ...`). */
 
 /* Sheet */
 
-sheet           ::= ( import | config | export | define | target )*
-import          ::= "import" STRING ";"
+/* Every statement is an at-rule, as in CSS, at the top level only. */
+sheet           ::= ( require | config | layer | import | model | map | export )*
+require         ::= "@require" STRING ";"
+config          ::= "@config" "{" settings "}"
+layer           ::= "@layer" "{" settings "}"
 
-config          ::= "config" "{" settings "}"
-export          ::= "export" "{" settings "}"
+/* @import and @export take the model as a prelude, `@import source { ... }`,
+   or as inner blocks, `@import { source { ... } target { ... } }`. Only
+   @import has a one-line form, its braces and colon dropped:
+   `@import source schema "./model.schema.json";`. */
+import          ::= "@import" ( model-name imports | "{" ( model-name imports )* "}" )
+imports         ::= "{" import-entry* "}" | import-name files
+import-entry    ::= import-name ":" WS files
+import-name     ::= "schema" | "model"
+files           ::= STRING ( "," STRING )* ";"
+export          ::= "@export" ( model-name exports | "{" ( model-name exports )* "}" )
+exports         ::= "{" rule* "}"
+model-name      ::= "source" | "target"
 
-/* `define model` and `define metamodel` also take a JSON object as their
-   body, chosen when the first token after '{' is a STRING. */
-define          ::= "define" define-kind ( "{" settings "}" | JSON-OBJECT )
-define-kind     ::= "annotation" | "relation" | "node" | "layer"
-                  | "model" | "metamodel"
+/* @source and @target are each everything about their model: its schema
+   (block syntax, or JSON Schema when the first token is a STRING, the whole
+   block then JSON), its data (JSON only) and its rules. Their body is rules, so `schema` and `model` go only
+   in the prelude. */
+/* An order after the at-rule covers every rule inside: `@source !theme { ... }`. */
+model           ::= ( "@source" | "@target" )
+                    ( "schema" ( "{" kind* "}" | JSON-OBJECT )
+                    | "model" JSON-OBJECT
+                    | order? "{" rule* "}" )
+map             ::= "@map" order? "{" rule* "}"
 
-/* One body for every define, config and export: settings and nested
-   entries. Every setting ends with ';', the last one too; a nested entry's
-   '}' takes none. */
+/* One body for @config and @layer: settings and nested entries. Every
+   setting ends with ';', the last one too; a nested entry's '}' takes
+   none. */
 settings        ::= ( NAME "{" settings "}" | setting ";" )*
 setting         ::= NAME ":" WS setting-value ( "," setting-value )*
                   | CUSTOM-NAME ":" WS setting-value ( "," setting-value )* DEFAULT?
-                  | setting-term "?"?
 /* Commas separate a list's values; spaces join the parts of one value
    (`theme base`). */
-setting-value   ::= setting-term "?"?
-setting-term    ::= STRING | NUMBER | word+
-word            ::= NAME ( "(" NAME ")" )?
+setting-value   ::= STRING | NUMBER | NAME+
 
-target          ::= ( "annotations" | "relations" | "slots" | "nodes" )
-                    order? "{" rule* "}"
+/* Schema */
+
+/* A kind is a block of its attributes; a kind written inside another is named
+   after its attribute (`column` for `columns: column*;`). `*` names any
+   key. */
+kind            ::= NAME "{" ( schema-entry | kind )* "}"
+schema-entry    ::= ( NAME | "*" ) ":" WS attribute-type ";"
+
+/* Plain: a simple JSON type, only configured. Built: a kind (a child node)
+   or `any`; `mark(type)`, a simple type only, `mark` alone being
+   `mark(boolean)`; `ref(kind)`; and `rel(kind, role)`. A literal is a default,
+   `a | b` an enum. `?` makes it optional and `*` a list.
+   `opposite(attribute, role)` names a relation's way back. */
+attribute-type  ::= type ( "|" type )* ( "?" | "*" )? opposite?
+type            ::= NAME ( "(" NAME ( "," NAME )? ")" )?
+                  | STRING | NUMBER | "true" | "false"
+opposite        ::= "opposite" "(" NAME ( "," NAME )? ")"
+
+/* Rules */
+
 rule            ::= selector-list order? "{" body "}"
 
 /* Parts are a tier, a level and a position, in that order, each optional:
@@ -51,98 +84,85 @@ rule            ::= selector-list order? "{" body "}"
    names are defined in sheets. `!default` is DEFAULT, never an order. */
 order           ::= "!" ( NAME+ POSITION? | POSITION )
 
-/* A declaration ends with ';', the last one in a block too: `{ add: updater; }`.
-   Only what ends with '}' needs none: a block, `add: button { ... }`, or a
-   JSON object, `options: { "a": 1 }`. A ';' after a '}' is an empty
-   declaration, skipped. */
-body            ::= ( rule | block-decl | declaration ";" | json-declaration | ";" )*
+/* A declaration ends with ';', the last one in a block too:
+   `{ entity: auto; }`. Only a node, ending with '}', needs none:
+   `ui-data: { ... }`. A ';' after a '}' is an empty declaration, skipped.
+   Rules take no JSON: it's only for a model or a schema. */
+body            ::= ( rule | declaration | ";" )*
+
+/* A custom property, `--page-name: attr(name);`, is for `var()` in the rules
+   below; it's never exported. */
+declaration     ::= ( NAME | CUSTOM-NAME ) ":" WS
+                    ( expr ( "," expr )* suffix? ";" | node ( "," node )* )
+
+/* A node, built, then configured by its block: `{ ... }` in an attribute that
+   names its kind, `data-table { ... }` in one that allows any. The order
+   goes before '{', as on rules. */
+node            ::= NAME? order? "{" body "}"
+
+suffix          ::= DEFAULT order? | order DEFAULT?
 
 /* Selectors */
 
 selector-list   ::= selector ( "," selector )*
+/* A selector inside `select()` or `:has()` is relative: none or a space
+   walks descendants, `>` steps to a child. */
 selector        ::= ">"? compound ( combinator compound )*
-combinator      ::= WS | WS? ">" WS?
+/* `>` steps into a child, `->` crosses a ref or a relation, `~`
+   reaches later siblings, a space walks owned descendants. */
+combinator      ::= WS | WS? ( ">" | "->" | "~" ) WS?
 
-/* A compound is never empty. Its element is the node type of the tree the
-   target walks: a member's kind in `annotations` and `relations`, a node in
-   `slots` and `nodes`. Left out, it is `*`. */
+/* A compound is never empty. Its element is a kind; left out, it is `*`. */
 compound        ::= ( element "&"? | "&" )? filter* pseudo-element?
 element         ::= NAME | "*"
-filter          ::= inner-filter
-                  | "[" attribute "]"
 
-/* `.x` is an annotation, `..x` a relation's other end; the parentheses hold
-   filters on that instance or that member. */
-inner-filter    ::= pseudo
-                  | ( "." | ".." ) NAME ( "(" compound ")" )?
-                  | "#" NAME | "#(" expr ")"
+/* `.x` is `[x]`, a mark or a child node; `..x` is `:rel(x)`. */
+/* `.x(filters)` is `[x[filters]]`: a child node, or one item of a list,
+   passing every filter. Every short filter has a long form, a pseudo-class:
+   `[x ...]` and `.x` are `:attr(x ...)`, `..x` is `:rel(x)`. */
+filter          ::= "." NAME ( "(" filter+ ")" )? | ".." NAME | "#" NAME | "#(" expr ")"
+                  | "[" attribute "]" | pseudo
 
-/* A field compared to a value, or a reference field filtered as a member,
-   brackets included: `[property-type[is-enum]]`. */
-attribute       ::= NAME ( attr-op attr-value | filter* )
-
-/* Which argument a pseudo takes depends on its name:
-     :has, :is, :not                selector-list
-     :annotation, :relation         compound
-     :attr                          attribute
-     :nth                           NUMBER
-     :first, :last, member kinds    none
-     a registered predicate         arg ( "," arg )*
-   Member kinds are pseudos in `slots` and `nodes` only (`button:method`). */
-pseudo          ::= ":" NAME ( "(" pseudo-argument ")" )?
-pseudo-argument ::= selector-list | compound | attribute | NUMBER
-                  | arg ( "," arg )*
-
+/* An attribute compared to a value, or an attribute holding a node, filtered as one,
+   brackets included: `[property-type[is-enum]]`. `[a.b]` is short for
+   `[a[b]]`. */
+attribute       ::= NAME ( "." NAME )* ( attr-op attr-value | filter* )
 attr-op         ::= "=" | "^=" | "$=" | "*=" | "<" | "<=" | ">" | ">="
 /* Text is always a STRING; a NAME is `true` or `false`. */
 attr-value      ::= STRING | NUMBER | NAME
 
-/* A pseudo-element of what the compound selects: an annotation (`method::api-action`)
-   in `annotations`, a relation's links (`type::query`) in `relations`, a
-   slot (`data-table::columns`) in `slots` and `nodes`. The parentheses pick
-   instances, links or positions. */
+/* Which argument a pseudo takes depends on its name:
+     :has, :is, :not, :source           selector-list
+     :attr                              attribute, spaces allowed
+     :rel                               NAME, read as a selector-list
+     :nth-child                         NUMBER, then `of` and a selector-list
+     :first-child, :last-child,
+     :root, :scope                      none */
+pseudo          ::= ":" NAME ( "(" pseudo-argument ")" )?
+pseudo-argument ::= selector-list | attribute | NUMBER ( "of" selector-list )?
+
+/* An attribute itself, alone only for `content` or a list's positions; the
+   parentheses keep the positions whose node matches. */
 pseudo-element  ::= "::" NAME ( "(" filter+ ")" )?
-
-/* Declarations */
-
-/* Only `add` and `remove` may go without a value. */
-/* `!default` and an order combine in either order. */
-declaration     ::= NAME ( "." NAME )* ( ":" WS expr ( "," expr )* )? suffix?
-
-/* A '{' right after the ':' is JSON; elsewhere '{' opens a block. It ends the
-   declaration at its '}', unless an order or `!default` follows, which then
-   takes the ';'. Commas make a list, as CSS writes one; it takes no
-   brackets. */
-json-declaration ::= NAME ( "." NAME )* ":" WS JSON-OBJECT ( suffix ";" )?
-suffix          ::= DEFAULT order? | order DEFAULT?
-
-/* `add` is reserved: it never names a node, so `add { ... }` and `add;` are
-   always declarations. The order goes before '{', as on rules. A slot given a
-   node and a block, `action: remote-action { ... }`, is short for
-   `::action { add: remote-action { ... } }`; a list slot takes several,
-   separated by commas: `parts: a { ... }, b { ... }`. */
-block-decl      ::= ( "add" ( ":" WS expr )? | NAME ":" WS ( placed "," )* NAME ) order? "{" body "}"
-placed          ::= NAME order? ( "{" body "}" )?
 
 /* Expressions */
 
-/* Texts side by side join into one, as CSS's `content` does. */
-expr            ::= term+
-term            ::= ( literal | NAME | call | path | variable ) postfix*
-literal         ::= STRING | LOCALIZED | NUMBER | "true" | "false" | "none"
+/* Calls are prefix: `title(attr(name))`. Texts never join side by side:
+   `concat()` or `join()` does. */
+expr            ::= term
+term            ::= literal | NAME | call | select | attr | variable
+literal         ::= STRING | NUMBER | "true" | "false" | "none"
+                  | "auto"
 call            ::= NAME arguments
-
-/* `c(path, …)` is the one call whose argument is a selector; `c`, `ctx` and
-   `context` are one function. */
-path            ::= ( "c" | "ctx" | "context" ) "(" "path" "," selector ")"
-/* `var(--name)` reads a value a `config` sets, as CSS reads a custom
-   property. */
-variable        ::= "var(" CUSTOM-NAME ")"
-/* `.name` reads a value; `.name()` calls a function on it, the value first:
-   `c(member).name.title()` is `title(c(member).name)`. */
-postfix         ::= "." NAME arguments?
 arguments       ::= "(" ( arg ( "," arg )* )? ")"
 arg             ::= ( NAME ":" WS )? expr
+
+/* The two calls whose arguments aren't expressions: `select()` takes
+   selectors, and `attr()` an attribute's name, `of` a node, then a fallback. */
+select          ::= "select" "(" selector-list ")"
+attr            ::= "attr" "(" NAME ( "of" expr )? ( "," expr )? ")"
+/* `var(--name)` reads a custom property, as CSS does. */
+variable        ::= "var(" CUSTOM-NAME ")"
 
 <?TOKENS?>
 
@@ -160,16 +180,13 @@ COMMENT         ::= "/*" ( [^*] | "*"+ [^*/] )* "*"+ "/"
 WS              ::= ( [#x20#x09#x0D#x0A] | COMMENT )+
 DEFAULT         ::= "!default"
 
+/* An at-keyword is one token, as in CSS: `@source`, never `@` and a name. */
+AT-KEYWORD      ::= "@" NAME
+
 /* Strict JSON, per RFC 8259, read by a JSON parser. */
 JSON-OBJECT     ::= "{" ( STRING ":" JSON-VALUE ( "," STRING ":" JSON-VALUE )* )? "}"
 JSON-ARRAY      ::= "[" ( JSON-VALUE ( "," JSON-VALUE )* )? "]"
 JSON-VALUE      ::= JSON-OBJECT | JSON-ARRAY | STRING | NUMBER | "true" | "false" | "null"
-
-/* `l`Save changes`` is short for `l("Save changes")`, as a JavaScript
-   tagged template: no space between the l and the backtick. A template is
-   plain text, with no `${…}`. */
-LOCALIZED       ::= ( "l" | "l10n" | "localize" ) TEMPLATE
-TEMPLATE        ::= "`" ( [^`#x5C] | #x5C [^#x0A] )* "`"
 
 /* A position word with its offset is one token: `max-5` is max minus 5,
    never a name, since the words are reserved. A position past its slot's

@@ -4,21 +4,21 @@ DOCS = Path[__DIR__].parent.parent.parent / "docs"
 
 describe "bake help" do
   it "prints a topic's doc" do
-    actual = cli(["help", "selectors"], scratch_dir)
+    actual = cli(["help", "rule"], scratch_dir)
 
     actual.code.should eq(0)
-    actual.output.should start_with("# Selectors\n")
+    actual.output.should start_with("# Rule\n")
   end
 
   it "turns a link to another doc into the command printing it" do
-    actual = cli(["help", "sheets"], scratch_dir)
+    actual = cli(["help", "rule"], scratch_dir)
 
-    actual.output.should contain("in a later tier (Order, `bake help order`)")
-    actual.output.should_not contain("(order.md)")
+    actual.output.should contain("in a later tier (Layer, `bake help layer`)")
+    actual.output.should_not contain("(layer.md)")
   end
 
   it "names the command alone when a link's text is a file name" do
-    actual = cli(["help", "sheets"], scratch_dir)
+    actual = cli(["help", "import"], scratch_dir)
 
     actual.output.should contain("see `bake help cli`")
   end
@@ -42,17 +42,17 @@ describe "bake help" do
   end
 
   it "prints a topic with no agent version to an agent too" do
-    actual = cli(["--agent", "help", "selectors"], scratch_dir)
+    actual = cli(["--agent", "help", "rule"], scratch_dir)
 
-    actual.output.should start_with("# Selectors\n")
+    actual.output.should start_with("# Rule\n")
   end
 
   it "lists the topics without one" do
     actual = cli(["help"], scratch_dir)
 
     actual.code.should eq(0)
-    actual.output.should contain("selectors")
-    actual.output.should contain("Selectors")
+    actual.output.should contain("attribute")
+    actual.output.should contain("Attribute")
   end
 
   it "tells an agent what to read first, when needed and never" do
@@ -65,10 +65,10 @@ describe "bake help" do
   end
 
   it "refuses an unknown topic, naming a close one" do
-    actual = cli(["help", "selector"], scratch_dir)
+    actual = cli(["help", "rules"], scratch_dir)
 
     actual.code.should eq(2)
-    actual.errors.should start_with("unknown help topic 'selector'; did you mean 'selectors'?\n")
+    actual.errors.should start_with("unknown help topic 'rules'; did you mean 'rule'?\n")
   end
 
   it "refuses more than one topic" do

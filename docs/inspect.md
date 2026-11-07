@@ -1,32 +1,38 @@
 # Inspect
 
-`bake inspect` explains a run: what hit a member, what it overrode, and with
+`bake inspect` explains a run: what hit a node, what it overrode, and with
 `--misses`, what didn't hit and why. It writes nothing.
 
+> [!WARNING]
+>
+> **Gap: Inspect.** Its `<property>` argument, its words and its marks (`+++`
+> added, `---` removed, `~~~` edited) now that rules give attributes `auto`,
+> `none` or a value; the answers here keep today's form until it's settled.
+
 ```sh
-bake inspect annotations 'method#cancel'                       # every annotation of cancel methods
-bake inspect annotations Order.Cancel --id                     # one member, by full id
-bake inspect annotations 'method#approve::dangerous' --misses  # why approve isn't dangerous
-bake inspect annotations 'type#order::ui-route' path           # one property's history
-bake inspect annotations '*' --misses > all.log                # everything, for every member
-bake inspect rules/base.bake:8:3                               # what one rule touched
+bake inspect source 'method#cancel'                       # every mark and node of cancel methods
+bake inspect source Order.Cancel --id                     # one node, by full id
+bake inspect source 'method#approve::dangerous' --misses  # why approve isn't dangerous
+bake inspect source 'type#order::ui-route' path           # one attribute's history
+bake inspect source '*' --misses > all.log                # everything, for every node
+bake inspect rules/base.bake:8:3                          # what one rule touched
 ```
 
 ```text
 bake inspect <target> <selector> [<property>] [--id] [--misses] [--limit <n>]
-             │        │           └ one property of the ::annotation
+             │        │           └ one attribute of the ::attribute
              │        └ a selector, a full id with --id, '*', or a rule's file:line:col
-             └ annotations (relations, slots and nodes aren't built yet)
+             └ source, map or target (map and target aren't built yet)
 ```
 
-A pseudo-element names one annotation, even on members lacking it:
+`::x` names one attribute, even on nodes lacking it:
 `'method#cancel::dangerous'`. Quote `'*'`, or the shell expands it.
 
 ## Reading an answer
 
 ```text
-$ bake inspect annotations Order.Cancel --id
-method Order.Cancel                     ← the member: kind, full id
+$ bake inspect source Order.Cancel --id
+method Order.Cancel                     ← the node: kind, full id
 + command                               ← a name: + it has it, - it doesn't
     M±B+0000 +++ type.entity method#cancel -> rules/domain.bake:9:3
                  i state changes on entities are commands
@@ -57,14 +63,14 @@ An edit shows the value it gave; a miss says what the rule expected, in selector
 syntax:
 
 ```text
-$ bake inspect annotations 'type#order::ui-route' path
+$ bake inspect source 'type#order::ui-route' path
 type Order
 + ui-route.path
-    M~O+0000 ~~~ "orders" type#order::ui-route -> rules/overrides.bake:3:3
-  X M~B+0000 ~~~ "order" type.entity::ui-route -> rules/domain.bake:8:3 X
+    M~O+0000 ~~~ "orders" type#order ui-route -> rules/overrides.bake:3:3
+  X M~B+0000 ~~~ "order" type.entity ui-route -> rules/domain.bake:8:3 X
   X ##INIT## ~~~ "ord" X                ← what the model had
 
-$ bake inspect annotations 'type#order-line::entity' --misses
+$ bake inspect source 'type#order-line::entity' --misses
 type OrderLine
 - entity
     M±B+0000 ... type#order-lines -> rules/base.bake:8:3
@@ -72,15 +78,15 @@ type OrderLine
                  ! expected name to be #order-lines but it is #order-line
 ```
 
-A miss is judged as the member was when its rule ran, not as it ends up.
+A miss is judged as the node was when its rule ran, not as it ends up.
 
 | Line or note                         | Means                                                          |
 | ------------------------------------ | -------------------------------------------------------------- |
-| `(nothing matches)`                  | the selector matched no member                                 |
+| `(nothing matches)`                  | the selector matched no node                                   |
 | `(no rules hit; --misses shows why)` | no lines yet                                                   |
-| `(no rules hit or missed)`           | with `--misses`: no rule tries this member                     |
+| `(no rules hit or missed)`           | with `--misses`: no rule tries this node                       |
 | `(no rule adds dangerous)`           | with `--misses`: it lacks it, no rule tries                    |
-| `(no rule edits ui-route.path)`      | the same, for a property                                       |
+| `(no rule edits ui-route.path)`      | the same, for a node's attribute                               |
 | `! nothing changed`                  | it hit, but changed nothing: often a removal ordered too early |
 
 ## Reading an order
@@ -89,7 +95,7 @@ A miss is judged as the member was when its rule ran, not as it ends up.
 M ± B +0000
 │ │ │ └─ position: from -4990 (min) to +4989 (max)
 │ │ └─── level's first letter: B base, O override
-│ └───── phase: ± build (add, remove), ~ configure (edit)
+│ └───── phase: ± build (marks, nodes, relations), ~ configure (values)
 └─────── tier's first letter: M main, T theme
 ```
 
@@ -99,26 +105,31 @@ line.
 
 | Order      | Written as            |
 | ---------- | --------------------- |
-| `M±B+0000` | nothing, an `add:`    |
+| `M±B+0000` | nothing, `auto`       |
 | `M~B+0000` | nothing, a value      |
 | `M±O+0000` | `!override`           |
 | `M~B+0010` | `!+10`                |
 | `T~O-4990` | `!theme override min` |
 | `???+0005` | `!global +5`          |
 
-[Order](language/order.md) has the rules behind it.
+[Layer](language/layer.md) has the rules behind it.
 
 ## More
 
 ```text
-+ note                                  ← a member's own field, edited like a property
++ note                                  ← a plain attribute
 + tag
-    M±B+0000 +++ type#order -> …        ← a multiple annotation: every add since
-    M±B+0000 +++ type.entity -> …         its last removal stands
-+ tag[0].label                          ← its properties, per instance, from 0
+    M±B+0000 +++ type#order -> …        ← a list of child nodes: every add since
+    M±B+0000 +++ type.entity -> …         it was last emptied stands
++ tag[0].label                          ← their attributes, per item, from 0
 + tag[1].label
 (stopped at 1000 lines; narrow the selector or raise --limit)
 ```
+
+> [!IMPORTANT]
+>
+> **Gap: Owned node lists.** How a list of child nodes adds, dedupes and drops
+> items, which these lines show.
 
 The limit counts a rule's lines, not the messages under them.
 
@@ -127,23 +138,23 @@ The limit counts a rule's lines, not the messages under them.
   the selector a line is about.
 - With `--misses`, names that only missed follow the rest.
 
-## Nodes and slots
+## The target
 
-Not built yet. A node's heading will be its path from the page root, then the
-member it renders:
+Not built yet. A target node's heading will be its path from the root, then its
+source:
 
 ```text
-$ bake inspect nodes 'page#orders data-table:method'
-page#orders::content > data-panel::content > data-table, method Orders.List
+$ bake inspect target 'page:source(#orders) data-table:source(method)'
+page::component > data-panel::content > data-table, method Orders.List
 + rows
     T~B+0000 ~~~ 20 data-table -> rules/theme.bake:4:3
-  X M~B+0000 ~~~ 10 data-table:method -> rules/ui.bake:20:3 X
+  X M~B+0000 ~~~ 10 data-table:source(method) -> rules/ui.bake:20:3 X
 
-$ bake inspect slots 'page#orders data-table:method::columns'
-page#orders::content > data-panel::content > data-table::columns, method Orders.List
+$ bake inspect map 'page:source(#orders) data-table:source(method)::columns'
+page::component > data-panel::content > data-table::columns, method Orders.List
 + property Order.Name
-    M±B+0000 +++ data-table:method::columns -> rules/slots.bake:3:3
+    M±B+0000 +++ data-table:source(method)::columns -> rules/map.bake:3:3
 - property Order.Notes
-    M±B+0000 --- page#orders data-table:method::columns(#notes) -> rules/slots.bake:9:3
-  X M±B+0000 +++ data-table:method::columns -> rules/slots.bake:3:3 X
+    M±B+0000 --- page:source(#orders) data-table { columns: exclude(…) } -> rules/map.bake:9:3
+  X M±B+0000 +++ data-table:source(method)::columns -> rules/map.bake:3:3 X
 ```

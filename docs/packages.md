@@ -36,24 +36,24 @@ against an installed binary's few ms.
   - The model dump reads assemblies with `System.Reflection.Metadata`, from a
     list of assemblies and filters, shipping `model.schema.json`. Open: the
     options' shape, what the filters select, whether it is its own command or
-    part of a run, and how attributes map to annotations. Generic attributes
+    part of a run, and how attributes map to marks and nodes. Generic attributes
     aren't needed (`ComponentGenerator<…>` goes once bake ships).
 - **npm:** a package exposing `bake`; platform binaries ship as per-platform
   optional dependencies, as esbuild does.
   - `--functions <file>` imports a JS module and registers its exports.
-  - The component dump writes `components.bake` from Vue component metadata; the
-    file is committed. Open: how `.vue` marks typed and list slots (proposal: a
-    JSDoc tag in `defineSlots`, `/** @bake slots(column) */`, if
-    vue-component-meta passes slot tags; untagged is `slot?`), emits from
-    `defineEmits`, nesting by folder (`Button/Dialog.vue` = `button--dialog`).
-- Undecided: an `annotations` definitions export (e.g. for code generation); no
-  use case yet.
+  - The component dump writes `components.bake`, a `@target schema`, from Vue
+    component metadata; the file is committed. Open: how `.vue` marks a field's
+    kind and a list (proposal: a JSDoc tag in `defineSlots`,
+    `/** @bake column* */`, if vue-component-meta passes slot tags; untagged is
+    `any?`), emits from `defineEmits`, nesting by folder (`Button/Dialog.vue` =
+    `button--dialog`).
+- Undecided: a source schema export (e.g. for code generation); no use case yet.
 
 ## Later
 
 Function results cached between runs, if a run's calls cost too much. Each
 function then needs a version that invalidates its entries: Node, the functions
 module's hash (misses its imports); .NET, the assembly's MVID (changes with any
-code in it). Keys with members hash their JSON. Batching calls per phase is the
+code in it). Keys with nodes hash their JSON. Batching calls per phase is the
 other way to cut IPC cost; inverting the plugin direction speeds up nothing by
 itself.

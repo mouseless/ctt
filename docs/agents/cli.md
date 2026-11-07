@@ -8,7 +8,7 @@ bake help [<topic>]
 ```
 
 - `run` (the default) bakes the entry and writes what its
-  [`export`](../language/sheets.md#export) names; `--dry` writes nothing.
+  [`export`](../language/export.md) names; `--dry` writes nothing.
 - `inspect` explains a run ([inspect.md](inspect.md)).
 - `help` prints a doc from the binary, its agent version under an agent;
   `bake help` alone says what to read.

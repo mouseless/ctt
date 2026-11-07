@@ -1,0 +1,46 @@
+# Export
+
+Not built yet: the target model's export.
+
+`@export` says what a run writes, and where:
+
+```css
+@export {
+  source {
+    :root::types { file: "out/model.json"; }
+  }
+  target {
+    page {
+      file: concat("out/pages/", attr(dir), "/", kebab(attr(name)), ".page.json");
+    }
+    locale > language {
+      file: concat("out/locale.", attr(name), ".json");
+    }
+  }
+}
+```
+
+- Its rules set `file:`, a whole path, built with `concat()` and read from the
+  node's source, as target rules read.
+- A file holds an object made of what the selector picked: a node writes its
+  attributes, and an attribute (`::x`) itself under its key, so `:root::types`
+  writes `{ "types": [ … ] }`, the locale left out. A page or a language is its
+  own file.
+- `file` is inherited, as in CSS, so `:root { file: "out/model.json"; }` writes
+  a whole model to one file, and `file: none` leaves a subtree out.
+- A node in an `any` attribute carries its kind, `"$type": "data-table"`, as
+  nothing else says what it holds; a node whose attribute names its kind carries
+  none. `type-key` renames that key, or turns it off with `none`, inherited as
+  `file` is.
+- Paths are relative to the entry sheet. A run does only what its exports need,
+  and with no `@export` nothing runs.
+
+> [!NOTE]
+>
+> **Gap: Kind names in output.** `"$type": "data-table"` writes the kind
+> kebab-cased, where node names used to be written PascalCase (`DataTable`).
+
+> [!NOTE]
+>
+> **Gap: Where at-rules stand.** Whether `@export` in a required sheet stays a
+> build error, as `export` is today.

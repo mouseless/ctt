@@ -13,7 +13,7 @@ JSON out; it never loads C#.
 Docs, each owning one kind of fact, in precedence order:
 
 - [docs/language/](../docs/language/README.md): behaviour, over this file, one
-  file per topic.
+  file per concept.
 - [docs/bake.ebnf](../docs/bake.ebnf): syntax, in W3C EBNF (railroad tools read
   it). Syntax changes edit it first; it and `language/` never restate each
   other.
@@ -37,9 +37,13 @@ Each `docs/language/` file opens with what of it isn't built yet; building a
 construct takes it off, and anything unbuilt says "not supported yet" (a whole
 unbuilt block warns and is skipped). The parser grows the same way, fixture by
 fixture per [docs/bake.ebnf](../docs/bake.ebnf), never ahead of a construct.
-`docs/language/README.md` is the index: a topic table saying when to read each
-file, so an agent reads only what its task needs. A new topic gets its own file
-and a row there; each file stands alone and links rather than repeats.
+`docs/language/README.md` opens with a sample source and target model, the
+process as a diagram, the concept table and the sample sheet; each concept is
+its own file, linked from that table, and `bake help` carries one topic per
+concept. A new concept gets its own file and a row there; each file stands
+alone and links rather than repeats. Gaps still open in the redesign stand in
+the docs as GitHub alerts (`> [!NOTE]`, `[!IMPORTANT]`, `[!WARNING]`) titled
+`**Gap: <title>.**`, matching the gaps in [PLAN.md](../PLAN.md).
 `docs/cli.md` owns what the command prints, `docs/inspect.md` what `inspect`
 answers, the language files what sheets mean.
 

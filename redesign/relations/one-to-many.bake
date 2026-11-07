@@ -8,21 +8,19 @@
      whole roles
 */
 
-@define schema {
-  source: "./model.schema.json";
-  source {
-    type { note: string*; }
-    property { note: string*; }
-  }
+@import source {
+  schema: "./model.schema.json";
+  model: "./model.json";
 }
 
-@import { source: "./model.json"; }
+@source schema {
+  type { note: string*; }
+  property { note: string*; }
+}
 
-@define schema {
-  source {
-    type {
-      parts: rel(type, part)* opposite(part-of, whole);
-    }
+@source schema {
+  type {
+    parts: rel(type, part)* opposite(part-of, whole);
   }
 }
 

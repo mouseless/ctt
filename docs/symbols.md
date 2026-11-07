@@ -1,35 +1,38 @@
 # Symbols
 
 The tokenizer's symbols, declared once in `Bake::Symbols` and matched longest
-first (`::` is never two `:`, `..` never two `.`, `*=` never `*` and `=`).
-Names, strings, templates (``l`…` ``), custom properties (`--name`), numbers and
-comments (`/* ... */`, and `//` to the line's end) are read separately, and so
-are two longer tokens: an order (`!` up to `{`, `}`, `;`, the next `!`, a `//`
-or the line's end, split by `OrderParser`) and inline JSON (a `{` whose first
-token is a string, up to its matching `}`). Anything else is an `unexpected
-character`. Meaning: [language/](language/README.md); placement:
-[bake.ebnf](bake.ebnf).
+first (`::` is never two `:`, `..` never two `.`, `->` never `-` and `>`, `*=`
+never `*` and `=`). Names, at-keywords (`@source`), strings, custom properties
+(`--name`), numbers and comments (`/* ... */`, and `//` to the line's end) are
+read separately, and so are two longer tokens: an order (`!` up to `{`, `}`,
+`;`, the next `!`, a `//` or the line's end, split by `OrderParser`) and inline
+JSON (a `{` whose first token is a string, up to its matching `}`). Anything
+else is an `unexpected character`. Meaning: [language/](language/README.md);
+placement: [bake.ebnf](bake.ebnf).
 
 | Symbol  | Token kind                    | Used for                                                                           |
 | ------- | ----------------------------- | ---------------------------------------------------------------------------------- |
-| `::`    | `DoubleColon`                 | a pseudo-element: `data-table::columns`, `method::api-action`, `type::query`       |
+| `::`    | `DoubleColon`                 | an attribute itself: `data-table::columns`, `type::locates`                        |
 | `:`     | `Colon`                       | a pseudo-class when a name follows directly, an assignment when whitespace follows |
-| `{` `}` | `LeftBrace`, `RightBrace`     | blocks                                                                             |
-| `(` `)` | `LeftParen`, `RightParen`     | arguments, and the filters of an annotation, a relation or a pseudo-element        |
-| `[` `]` | `LeftBracket`, `RightBracket` | field filters                                                                      |
+| `{` `}` | `LeftBrace`, `RightBrace`     | blocks, and a node: `ui-data: { ... }`                                             |
+| `(` `)` | `LeftParen`, `RightParen`     | arguments, and the filters of a pseudo-class or an attribute's positions           |
+| `[` `]` | `LeftBracket`, `RightBracket` | attribute filters                                                                  |
 | `;`     | `Semicolon`                   | ends a declaration                                                                 |
-| `,`     | `Comma`                       | lists: selectors, setting values, arguments                                        |
-| `.`     | `Dot`                         | an annotation filter: `.entity`                                                    |
-| `..`    | `DotDot`                      | a relation filter: `..query`                                                       |
+| `,`     | `Comma`                       | lists: selectors, values, arguments                                                |
+| `.`     | `Dot`                         | a mark or child node filter, `.entity`; an attribute of one, `[ui-data.visible]`   |
+| `..`    | `DotDot`                      | a relation filter: `..label`                                                       |
 | `#`     | `Hash`                        | a name filter                                                                      |
-| `>`     | `Greater`                     | the direct-child combinator                                                        |
-| `*`     | `Star`                        | any element                                                                        |
-| `&`     | `Ampersand`                   | the parent selector in nested rules                                                |
-| `=`     | `Equal`                       | a field filter's value: `[name="Order"]`                                           |
-| `^=`    | `PrefixEqual`                 | a field that starts with: `[name^="Get"]`                                          |
-| `$=`    | `SuffixEqual`                 | a field that ends with: `[name$="Description"]`                                    |
-| `*=`    | `SubstringEqual`              | a field that contains: `[name*="Total"]`                                           |
-| `?`     | `Question`                    | an optional prop or slot                                                           |
-| `~`     | `Tilde`                       | none yet; read so a CSS habit (`[name ~= x]`) gets a clear error                   |
+| `>`     | `Greater`                     | steps into a child                                                                 |
+| `->`    | `Arrow`                       | crosses a ref or a relation                                                        |
+| `~`     | `Tilde`                       | reaches later siblings                                                             |
+| `*`     | `Star`                        | any element, any key in a schema, and a list attribute: `page*`                    |
+| `&`     | `Ampersand`                   | the parent rule's node                                                             |
+| `\|`    | `Pipe`                        | an enum's values: `primary \| danger`                                              |
+| `=`     | `Equal`                       | an attribute filter's value: `[name="Order"]`                                      |
+| `^=`    | `PrefixEqual`                 | an attribute that starts with: `[name^="Get"]`                                     |
+| `$=`    | `SuffixEqual`                 | an attribute that ends with: `[name$="Description"]`                               |
+| `*=`    | `SubstringEqual`              | an attribute that contains: `[name*="Total"]`                                      |
+| `?`     | `Question`                    | an optional attribute                                                              |
 
-Grammar symbols not yet here (`#(`) join when a fixture needs them.
+Not read yet: `->` and `|`. Grammar symbols not yet here (`#(`) join when a
+fixture needs them.
