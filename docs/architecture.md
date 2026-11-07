@@ -82,7 +82,6 @@ flowchart LR
   max-5`) and inline JSON (a `{` that starts with a string). Templates
   (``l`Save` ``) are read like strings, and custom properties
   (`--base-namespace`) like names, each a token kind of its own.
-- The symbols the tokenizer knows are listed in [symbols.md](symbols.md).
 - A compound is a list of filters, and maybe a pseudo-element at its end
   (`Syntax::PseudoElement`, `::name(filters)`). The element is the member's
   kind, so `SelectorParser` turns it into a `KindFilter` (`*` adds none); a kind
@@ -122,6 +121,46 @@ flowchart TB
     RuleParser -->|calls| DeclarationParser
     DeclarationParser -->|calls| OrderParser
 ```
+
+#### Symbols
+
+The tokenizer's symbols are declared once, in `Bake::Symbols`, and matched
+longest first: `::` is never two `:`, `..` never two `.`, `*=` never `*` and
+`=`. Names, at-keywords, strings, custom properties, numbers and comments are
+read separately, as are orders and inline JSON, above. Anything else is an
+`unexpected character`. Where each goes is [bake.ebnf](bake.ebnf)'s:
+
+| Symbol  | Token kind                    | Used for                                                                           |
+| ------- | ----------------------------- | ---------------------------------------------------------------------------------- |
+| `::`    | `DoubleColon`                 | an attribute itself: `data-table::columns`, `type::locates`                        |
+| `:`     | `Colon`                       | a pseudo-class when a name follows directly, an assignment when whitespace follows |
+| `{` `}` | `LeftBrace`, `RightBrace`     | blocks, and a node: `ui-data: { ... }`                                             |
+| `(` `)` | `LeftParen`, `RightParen`     | arguments, and the filters of a pseudo-class or an attribute's positions           |
+| `[` `]` | `LeftBracket`, `RightBracket` | attribute filters                                                                  |
+| `;`     | `Semicolon`                   | ends a declaration                                                                 |
+| `,`     | `Comma`                       | lists: selectors, values, arguments                                                |
+| `.`     | `Dot`                         | a mark or child node filter, `.entity`; an attribute of one, `[ui-data.visible]`   |
+| `..`    | `DotDot`                      | a relation filter: `..label`                                                       |
+| `#`     | `Hash`                        | a name filter                                                                      |
+| `>`     | `Greater`                     | steps into a child; greater than, in a filter: `[rank>3]`                          |
+| `>=`    | `GreaterEqual`                | greater or equal, in a filter: `[rank>=3]`                                         |
+| `<`     | `Less`                        | less than, in a filter: `[rank<3]`                                                 |
+| `<=`    | `LessEqual`                   | less or equal, in a filter: `[rank<=3]`                                            |
+| `->`    | `Arrow`                       | crosses a ref or a relation                                                        |
+| `~`     | `Tilde`                       | reaches later siblings                                                             |
+| `*`     | `Star`                        | any element, any key in a schema, and a list attribute: `page*`                    |
+| `&`     | `Ampersand`                   | the parent rule's node                                                             |
+| `\|`    | `Pipe`                        | an enum's values: `primary \| danger`                                              |
+| `=`     | `Equal`                       | an attribute filter's value: `[name="Order"]`                                      |
+| `^=`    | `PrefixEqual`                 | an attribute that starts with: `[name^="Get"]`                                     |
+| `$=`    | `SuffixEqual`                 | an attribute that ends with: `[name$="Description"]`                               |
+| `*=`    | `SubstringEqual`              | an attribute that contains: `[name*="Total"]`                                      |
+| `?`     | `Question`                    | an optional attribute                                                              |
+
+> [!WARNING]
+>
+> Not read yet: `->` (`Arrow`, never `-` and `>`) and `|` (`Pipe`). Grammar
+> symbols not yet here (`#(`) join when a fixture needs them.
 
 A syntax error doesn't stop the parse. `ParserRegistry#recovering` wraps each
 statement and declaration: it keeps the error and moves the cursor past the next

@@ -17,7 +17,6 @@ Docs, each owning one kind of fact, in precedence order:
 - [docs/bake.ebnf](../docs/bake.ebnf): syntax, in W3C EBNF (railroad tools read
   it). Syntax changes edit it first; it and `language/` never restate each
   other.
-- [docs/symbols.md](../docs/symbols.md): the tokenizer's symbols.
 - [docs/cli.md](../docs/cli.md): the command line and its output.
 - [docs/inspect.md](../docs/inspect.md): `inspect`'s answers, as text.
 - [docs/agents/](../docs/agents/): the agent version of a doc that has one

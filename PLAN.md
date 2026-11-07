@@ -53,7 +53,6 @@ Each file is revised with the user, section by section, as the README was:
 - [ ] [language/config.md](docs/language/config.md)
 - [ ] [language/errors.md](docs/language/errors.md)
 - [x] [bake.ebnf](docs/bake.ebnf)
-- [ ] [symbols.md](docs/symbols.md)
 - [ ] [cli.md](docs/cli.md)
 - [ ] [inspect.md](docs/inspect.md)
 - [ ] [examples.md](docs/examples.md)
@@ -117,19 +116,23 @@ Together, case by case, TDD: rewrite a case in the new syntax, see it red, make
 it pass, refactor, then the next. The first case switches the parser: every case
 not yet rewritten, and `evals/baked-coverage/`, goes pending until its turn, and
 `agent_docs_spec.cr` until the agent docs move. Expected order, revised as it
-goes:
+goes, by concept:
 
-- [ ] `00-basics/001-add-annotation`, the smallest slice: `@define schema` with
-      a flag on a file schema, `@import`, `@source` giving `auto`, the flag
-      stored on the member
-- [ ] the rest of `00-basics`, then `06-import` and `05-config`: `@require`,
-      `@config`, syntax errors, unbuilt `@map` and `@target` warned and skipped
-- [ ] `08-model`: schema files, inline JSON, merging, kinds, references as
-      `ref()`, fields
-- [ ] `01-annotations`: owned nodes, their lists, `none`, values, filters
-- [ ] `07-orders`: `@layer`, orders on at-rules
-- [ ] `09-export`: `@export`'s source side
-- [ ] `10-output` and the CLI specs: `inspect` and the output's words
+- [ ] reorganize `specs/` first, in today's syntax: a group per concept, in the
+      README's order, each case moved to the concept it's about, every case
+      still green
+- [ ] the smallest slice (today's `00-basics/001-add-annotation`):
+      `@import source schema`, a mark in `@source schema`, `@source` giving
+      `auto`, the mark stored on the node
+- [ ] the rest of the sheet and config cases: `@require`, `@config`, syntax
+      errors, unbuilt `@map` and `@target` warned and skipped
+- [ ] model, schema and import cases: schema files, inline models, merging,
+      kinds, `ref()`, attributes
+- [ ] attribute and rule cases: marks, child nodes, their lists, `none`, values,
+      filters
+- [ ] layer cases: `@layer`, orders on at-rules
+- [ ] export cases: `@export`'s source side
+- [ ] `10-output` and the CLI specs: `inspect source` and the output's words
 
 ### Wrap up
 
