@@ -3,7 +3,17 @@ module Bake
   # files: a doc per topic, and an agent's version where docs/agents/ has one.
   # A link to another carried doc prints as the command that shows it.
   class Help
-    record Doc, path : String, text : String
+    # A doc's text, its frontmatter (the spec's reading order) left out.
+    struct Doc
+      FRONTMATTER = /\A---\n.*?^---\n\n?/m
+
+      getter path : String
+      getter text : String
+
+      def initialize(@path : String, text : String)
+        @text = text.sub(FRONTMATTER, "")
+      end
+    end
 
     record Topic, name : String, human : Doc, agent : Doc?
 

@@ -1,3 +1,7 @@
+---
+order: 1
+---
+
 # Sheet
 
 A sheet is a `.bake` file. A run starts from one entry sheet, `main.bake` unless

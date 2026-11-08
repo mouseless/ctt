@@ -48,10 +48,10 @@ Each file is revised with the user, section by section, as the README was:
 - [x] [language/sheet.md](docs/language/sheet.md)
 - [x] [language/tree.md](docs/language/tree.md)
 - [x] [language/schema.md](docs/language/schema.md)
-- [x] [language/import.md](docs/language/import.md)
 - [ ] [language/attribute.md](docs/language/attribute.md)
 - [ ] [language/rule.md](docs/language/rule.md): JSON values, revisited
 - [ ] [language/layer.md](docs/language/layer.md): its mermaid diagram in ASCII
+- [x] [language/import.md](docs/language/import.md)
 - [ ] [language/export.md](docs/language/export.md)
 - [ ] [language/config.md](docs/language/config.md)
 - [ ] [language/errors.md](docs/language/errors.md)

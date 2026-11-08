@@ -1,3 +1,7 @@
+---
+order: 10
+---
+
 # Build errors
 
 Every mistake below fails the build, pointing at the rule and, when it has one,

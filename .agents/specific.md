@@ -40,6 +40,10 @@ The name may change, so docs prose says it as little as possible: "the
 language" for the language, and a run or a build for what the tool does ("the
 run warns"), never "bake warns". Commands, `.bake` files and titles keep it.
 
+Each docs/language/ page opens with frontmatter, `order: N`, its place in the
+spec's reading order; keep it, the README's Key Concepts and `bake help`'s
+topics (cli/src/bake/help.cr) in the same order. `bake help` drops it.
+
 Docs prose writes "ID" and "ref ID" (a node's IDs joined with `.`, used by refs,
 relations and `inspect --id`), never "id" or "full id"; code keeps `id`.
 
