@@ -34,6 +34,11 @@ module Bake
 
     LINK         = /(\()?\[([^\]\n]+)\]\(([^)\s]+)\)(\))?/
     AGENTS_TABLE = /<details>.*?\n(\|.*?)\n\n(.*?)\n\n<\/details>/m
+    CODE_BLOCK   = /^( *)```\w*\n(.*?)^\1```\n/m
+    CSS_FENCE    = /^( *)```css$/m
+    ALERT        = /^> \[!(\w+)\]\n>\n((?:>[^\n]*\n)*)/m
+
+    ALERT_MARKS  = {"NOTE" => "i", "TIP" => "+", "IMPORTANT" => "*", "WARNING" => "!", "CAUTION" => "x"}
     COMMAND      = "bake help"
     USAGE        = "#{COMMAND} <topic>"
     FOLDER_INDEX = "/README.md"
@@ -56,7 +61,33 @@ module Bake
       topic = Help.find(name).not_nil!
       doc = @agent ? (topic.agent || topic.human) : topic.human
 
-      linked(doc)
+      text = linked(doc)
+      @agent ? as_bake(text) : marked(indented(text))
+    end
+
+    # Each alert unquoted, its type an ASCII mark starting its first line and
+    # its later lines aligned past it.
+    private def marked(text : String) : String
+      text.gsub(ALERT) do |_, found|
+        first, *rest = found[2].lines.map(&.lchop('>').strip)
+        mark = ALERT_MARKS.fetch(found[1], "!")
+
+        "#{mark} #{first}\n" + rest.join { |line| line.empty? ? "\n" : "  #{line}\n" }
+      end
+    end
+
+    # Each sheet fenced as bake, where a human doc says css for its
+    # highlighting.
+    private def as_bake(text : String) : String
+      text.gsub(CSS_FENCE) { |_, found| "#{found[1]}```bake" }
+    end
+
+    # Each code block's lines indented, its fences dropped, as a terminal
+    # shows code; one in a list item keeps the item's indent too.
+    private def indented(text : String) : String
+      text.gsub(CODE_BLOCK) do |_, found|
+        found[2].lines.join { |line| line.empty? ? "\n" : "    #{line}\n" }
+      end
     end
 
     # Each topic and its doc's title.
@@ -128,7 +159,7 @@ module Bake
         name = "<topic>"
       end
 
-      "`#{COMMAND} #{name}`"
+      "'#{COMMAND} #{name}'"
     end
 
     private def topic_at(path : String) : Topic?

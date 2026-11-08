@@ -10,8 +10,9 @@ bake help [<topic>]
 - `run` (the default) bakes the entry and writes what its
   [`export`](../language/export.md) names; `--dry` writes nothing.
 - `inspect` explains a run ([inspect.md](inspect.md)).
-- `help` prints a doc from the binary, its agent version under an agent;
-  `bake help` alone says what to read.
+- `help` prints a doc from the binary, its agent version under an agent, and
+  any sheet in it fenced as ```` ```bake ````; `bake help` alone says what to
+  read.
 - `check` checks the sheets and metamodel without loading the model or running
   rules: fast, for every change.
 - `<entry>`: a sheet, or a folder holding `main.bake`; the current folder by

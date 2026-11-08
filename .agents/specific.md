@@ -46,13 +46,14 @@ process as a diagram, the concept table and the sample sheet; each concept is
 its own file, linked from that table, and `bake help` carries one topic per
 concept. A new concept gets its own file and a row there; each file stands alone
 and links rather than repeats, and ends with a `---` line, then `**Related:**`
-and links to the concepts it touches. A concept's details live in its own file
-only: another file names it and links there. Prose over bullets, an example for
-every rule, and an alert (`> [!WARNING]`, `[!IMPORTANT]`, `[!NOTE]`) for what
-must not be missed, "not built yet" included. Gaps still open in the redesign
-stand in the docs as alerts titled `**Gap: <title>.**`, matching the gaps in
-[PLAN.md](../PLAN.md). `docs/cli.md` owns what the command prints,
-`docs/inspect.md` what `inspect` answers, the language files what sheets mean.
+and a bullet list of links to the concepts it touches. A concept's details live
+in its own file only: another file names it and links there. Prose over bullets,
+an example for every rule, and an alert (`> [!WARNING]`, `[!IMPORTANT]`,
+`[!NOTE]`) for what must not be missed, "not built yet" included. Gaps still
+open in the redesign stand in the docs as alerts titled `**Gap: <title>.**`,
+matching the gaps in [PLAN.md](../PLAN.md). `docs/cli.md` owns what the command
+prints, `docs/inspect.md` what `inspect` answers, the language files what sheets
+mean.
 
 `docs/agents/` holds the agent version of a doc where agents need other content:
 YAML instead of text, essentials instead of prose. The human doc then carries

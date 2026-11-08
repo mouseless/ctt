@@ -131,5 +131,11 @@ file per language does ([Export](export.md)).
 
 ---
 
-**Related:** [Schema](schema.md), [Node](node.md), [Import](import.md),
-[Export](export.md), [Config](config.md), [Functions](rule.md#functions).
+**Related:**
+
+- [Schema](schema.md)
+- [Node](node.md)
+- [Import](import.md)
+- [Export](export.md)
+- [Config](config.md)
+- [Functions](rule.md#functions)

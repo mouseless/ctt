@@ -133,5 +133,12 @@ make one:
 
 ---
 
-**Related:** [Config](config.md), [Layer](layer.md), [Import](import.md),
-[Schema](schema.md), [Tree](tree.md), [Rule](rule.md), [Export](export.md).
+**Related:**
+
+- [Config](config.md)
+- [Layer](layer.md)
+- [Import](import.md)
+- [Schema](schema.md)
+- [Tree](tree.md)
+- [Rule](rule.md)
+- [Export](export.md)

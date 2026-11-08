@@ -38,7 +38,7 @@ SHOW_rule := inspect rules/routes.bake:18:3
 SHOW_id-hint := inspect annotations 'Order.Cancel'
 # help, as people get it: the topics, and one with its links as commands.
 SHOW_help := help
-SHOW_help-topic := help sheets
+SHOW_help-topic := help sheet
 SHOW_error := showcase/error/main.bake
 SHOW_warning := showcase/warning/main.bake
 close := )
