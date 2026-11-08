@@ -28,10 +28,10 @@ layer           ::= "@layer" "{" settings "}"
    @import has a one-line form, its braces and colon dropped:
    `@import source schema "./model.schema.json";`. */
 import          ::= "@import" ( tree-name imports | "{" ( tree-name imports )* "}" )
-imports         ::= "{" import-entry* "}" | import-name files
-import-entry    ::= import-name ":" WS files
+imports         ::= "{" import-entry* "}" | import-name files ";"
+import-entry    ::= import-name ":" WS files ";"
 import-name     ::= "schema" | "tree"
-files           ::= STRING ( "," STRING )* ";"
+files           ::= STRING ( "," STRING )*
 export          ::= "@export" ( tree-name exports | "{" ( tree-name exports )* "}" )
 exports         ::= "{" rule* "}"
 tree-name       ::= "source" | "target"

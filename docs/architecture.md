@@ -239,9 +239,14 @@ only starts it.
   reads them from `docs/` when bake compiles, so the docs stay the only copy and
   the binary needs no files. Each topic has its human doc and, where
   `docs/agents/` has one, an agent's version, picked by the same detection as
-  `--agent`. Links are rewritten as the text prints: one to a carried doc
-  becomes the `bake help` command showing it, any other keeps its text. With no
-  topic, people get the topic list, and agents the agents table of
+  `--agent`. `Help#convert` rewrites a doc as it prints, a pass of regular
+  expressions over the markdown: a link to a carried doc becomes the
+  `bake help` command showing it, any other keeps its text; tables are
+  realigned, and paragraphs a command made too long refilled to 80 columns.
+  People also get code indented, alerts marked by type and collapsed blocks
+  shown open; agents get markdown, sheets fenced as `bake`.
+  `cli/spec/help_spec.cr` holds one sample doc and what each reader gets. With
+  no topic, people get the topic list, and agents the agents table of
   `docs/README.md`, cut to the rows naming a carried doc.
 
 ## Where things live

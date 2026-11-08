@@ -164,11 +164,11 @@ The target tree it builds, a page with a table:
 - [Sheet](sheet.md): a `.bake` file, like the one above
 - [Schema](schema.md): a tree's shape, what its nodes and attributes may be
 - [Tree](tree.md): JSON data made of nodes, the source in and the target out
-- [Import](import.md): a tree's schema and data, from files
 - [Node](node.md): an item in a tree, such as a type or a page
 - [Attribute](attribute.md): a node's named value
 - [Rule](rule.md): transforms a tree, or maps the source into the target
 - [Layer](layer.md): which rule runs first, and which one wins
+- [Import](import.md): a tree's schema and data, from files
 - [Export](export.md): a tree written to files
 - [Config](config.md): a run's settings and custom properties
 - [Errors](errors.md): what a run reports when a sheet is wrong

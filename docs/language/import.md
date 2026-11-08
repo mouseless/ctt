@@ -1,24 +1,64 @@
 # Import
 
-`@import` brings a tree's files: its schema and its data. Both go to a JSON
-parser, never the sheet parser.
+`@import` brings a tree's files, its schema and its data, read as JSON:
 
-```css
-@import source {
-  schema: "./model.schema.json";
-  tree: "./model.json", "./modules/*.json";
-}
+```text
+<import> =
+@import ──┬─ <tree-name> ── <imports> ─────────────────────┬──▶
+          ╰─ { ──┬────────────────────────────────┬── } ───╯
+                 ╰─┬── <tree-name> ── <imports> ──┤
+                   ▲                              ▼
+                   ╰──────────────────────────────╯
 
-@import target schema "./pages.schema.json";
+<tree-name> =
+──┬─ source ─┬──▶
+  ╰─ target ─╯
+
+<imports> =
+──┬─ <file-kind> ── <files> ── ; ──────────────────────────┬──▶
+  ╰─ { ──┬────────────────────────────────────────┬── } ───╯
+         ╰─┬── <file-kind> ── : ── <files> ── ; ──┤
+           ▲                                      ▼
+           ╰──────────────────────────────────────╯
+
+<file-kind> =
+──┬─ schema ─┬──▶
+  ╰─ tree ───╯
+
+<files> =
+──┬── <path> ──┬──▶
+  ▲            ▼
+  ╰───── , ────╯
 ```
 
-- `schema: "...";` and `tree: "...", "...";` each take files, found as
-  [Sheet](sheet.md#paths) says, a glob taking every file it matches. Several
-  merge: schemas as JSON ([Schema](schema.md)), trees by id
-  ([Tree](tree.md#merging)).
-- The tree is a prelude, `@import source { ... }`, or an inner block,
-  `@import { source { ... } target { ... } }`. One file list may stand alone,
-  its braces and colon dropped: `@import target schema "./pages.schema.json";`.
-  No other at-rule has a one-line form.
-- What's written in place instead, a schema or a tree, goes in
-  `@source schema`, `@source tree` and their target twins.
+```css
+@import source schema "./model.schema.json";
+@import source tree "./model.json", "./modules/*.json";
+
+@import target {
+  schema: "./pages.schema.json";
+  tree: "./pages.json";
+}
+
+@import {
+  source { schema: "./model.schema.json"; }
+  target { schema: "./pages.schema.json"; }
+}
+```
+
+A `<path>` is found as a [sheet's](sheet.md#paths) is, a glob taking every file
+it matches. Several files merge: schemas as [JSON](schema.md), trees
+[by id](tree.md#merging).
+
+A single file list can stand alone, its braces and colon dropped, as the first
+two lines do; no other at-rule has a one-line form. What's written in place
+instead, a [schema](schema.md) or a [tree](tree.md), goes in `@source schema`,
+`@source tree` and their target twins.
+
+---
+
+**Related:**
+
+- [Sheet](sheet.md)
+- [Schema](schema.md)
+- [Tree](tree.md)

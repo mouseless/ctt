@@ -3,9 +3,9 @@
 The item in progress, from the language maturization milestone of
 [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** the docs, at [language/schema.md](docs/language/schema.md),
-revised with the user section by section as the README, `sheet.md` and
-`tree.md` were, per the docs conventions in
+**Pick up here:** the docs, at [language/node.md](docs/language/node.md),
+revised with the user section by section as the README, `sheet.md`, `tree.md`,
+`schema.md` and `import.md` were, per the docs conventions in
 [.agents/specific.md](.agents/specific.md); a gap the user settles on the way
 goes into `next.bake` and the docs at once. The redesign is settled in
 [redesign/next.bake](redesign/next.bake), whose opening comment lists what's
@@ -47,8 +47,8 @@ Each file is revised with the user, section by section, as the README was:
 - [x] [language/README.md](docs/language/README.md)
 - [x] [language/sheet.md](docs/language/sheet.md)
 - [x] [language/tree.md](docs/language/tree.md)
-- [ ] [language/schema.md](docs/language/schema.md)
-- [ ] [language/import.md](docs/language/import.md)
+- [x] [language/schema.md](docs/language/schema.md)
+- [x] [language/import.md](docs/language/import.md)
 - [ ] [language/node.md](docs/language/node.md)
 - [ ] [language/attribute.md](docs/language/attribute.md)
 - [ ] [language/rule.md](docs/language/rule.md): JSON values, revisited
