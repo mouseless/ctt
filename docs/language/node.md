@@ -1,7 +1,7 @@
 # Node
 
-A node is an item in a model's tree: a type, a property, a page. Its kind comes
-from the schema ([Schema](schema.md)), and its attributes hold its values
+A node is an item in a tree: a type, a property, a page. Its kind comes from
+the schema ([Schema](schema.md)), and its attributes hold its values
 ([Attribute](attribute.md)).
 
 ```text
@@ -16,7 +16,7 @@ from the schema ([Schema](schema.md)), and its attributes hold its values
                └─ note        id note           full id Order.Cancel.note
 ```
 
-- `:root` is a model's top node; its attributes are the schema's top ones
+- `:root` is a tree's top node; its attributes are the schema's top ones
   (`types`, `pages`).
 - A selector names a node's kind as its element: `type`, `method`, `page`
   ([Rule](rule.md#selectors)).
@@ -31,7 +31,7 @@ from the schema ([Schema](schema.md)), and its attributes hold its values
 - A full id joins the owners' ids and the node's own with `.`. A `.` inside a
   name is written `\.`, and a `\` as `\\`: `Order\.Line.Cancel` is method
   `Cancel` of type `Order.Line`.
-- A ref names a node as the model writes it, unescaped: `Order.Line`. One naming
+- A ref names a node as the tree writes it, unescaped: `Order.Line`. One naming
   two nodes (overloads) is a build error where it's named; duplicates alone are
   fine. One naming no node leaves the ref absent.
 - `#order.line` is id `order` with the mark or child node `line`; `#order\.line`

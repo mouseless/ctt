@@ -12,7 +12,7 @@ methods as action buttons, and those buttons get labels.
 ```css
 @import source {
   schema: "./model.schema.json";
-  model: "./model.json";
+  tree: "./model.json";
 }
 
 @source schema {

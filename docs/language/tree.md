@@ -1,11 +1,11 @@
-# Model
+# Tree
 
 > [!WARNING]
 >
-> Not built yet: the target model, and the locale.
+> Not built yet: the target tree, and the locale.
 
-A model is JSON data, a tree of nodes ([Node](node.md)) shaped by a schema
-([Schema](schema.md)). A run reads the source model and builds the target model
+A tree is JSON data, its nodes ([Node](node.md)) shaped by a schema
+([Schema](schema.md)). A run reads the source tree and builds the target tree
 from it:
 
 ```json
@@ -20,23 +20,23 @@ from it:
 }
 ```
 
-A model comes from files ([Import](import.md)), found by path as sheets are
+A tree comes from files ([Import](import.md)), found by path as sheets are
 ([Paths](sheet.md#paths)), or is written in place, as strict JSON:
 
 ```css
-@import source model "./model.json";
-@source model { "types": [{ "name": "Audit" }] }
-@target model { "pages": [{ "path": "home", "title": "Home" }] }
+@import source tree "./model.json";
+@source tree { "types": [{ "name": "Audit" }] }
+@target tree { "pages": [{ "path": "home", "title": "Home" }] }
 ```
 
-Without either, a model is empty; a model with no schema is a build error. The
-data isn't validated against the schema. A target model written or imported is
+Without either, a tree is empty; a tree with no schema is a build error. The
+data isn't validated against the schema. A target tree written or imported is
 static: map rules add their nodes to it, by path, and target rules run over
-both. A model is written out as the run leaves it ([Export](export.md)).
+both. A tree is written out as the run leaves it ([Export](export.md)).
 
 ## Merging
 
-Several imports and in-place models merge in require order, deeply, by id:
+Several imports and in-place trees merge in require order, deeply, by id:
 
 ```text
 a.json    { "types": [{ "name": "Order", "note": "a" }] }
@@ -53,9 +53,9 @@ attribute; child lists merge the same way, and new nodes are added.
 
 ## Locale
 
-The locale is part of each model: a root named by `@config`'s `locale` setting,
+The locale is part of each tree: a root named by `@config`'s `locale` setting,
 its languages right below it, each a key-value object. It's imported with the
-source model, and written out with the target one. A source model with two keys:
+source tree, and written out with the target one. A source tree with two keys:
 
 ```json
 {
@@ -70,8 +70,8 @@ source model, and written out with the target one. A source model with two keys:
 ```css
 @config {
   locale {
-    source: locale;     /* the source model's root holding it, locale by default */
-    target: locale;     /* the target model's, locale by default */
+    source: locale;     /* the source tree's root holding it, locale by default */
+    target: locale;     /* the target tree's, locale by default */
     default: en;        /* the language the target always has, en by default */
   }
 }
@@ -92,7 +92,7 @@ it, with each language's value, to the target's locale:
 }
 ```
 
-The target model after the run holds `Order` only:
+The target tree after the run holds `Order` only:
 
 ```json
 {

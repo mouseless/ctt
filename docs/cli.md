@@ -22,8 +22,8 @@ bake [<entry>] check [--skip-functions] [options]
 
 - `run`, the default, writes what the entry's [`@export`](language/export.md)
   names.
-- `check` parses and checks the sheets and schemas without importing the model
-  or running rules.
+- `check` parses and checks the sheets and schemas without importing trees or
+  running rules.
 - `inspect` explains a run ([inspect.md](inspect.md)).
 - `help` prints a doc, carried in the binary; alone, it lists them.
 - A command word is always the command: `./run` for a folder named `run`.

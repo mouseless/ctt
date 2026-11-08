@@ -36,7 +36,7 @@ Each `docs/language/` file opens with what of it isn't built yet; building a
 construct takes it off, and anything unbuilt says "not supported yet" (a whole
 unbuilt block warns and is skipped). The parser grows the same way, fixture by
 fixture per [docs/bake.ebnf](../docs/bake.ebnf), never ahead of a construct.
-`docs/language/README.md` opens with a sample source and target model, the
+`docs/language/README.md` opens with a sample source and target tree, the
 process as a diagram, the concept table and the sample sheet; each concept is
 its own file, linked from that table, and `bake help` carries one topic per
 concept. A new concept gets its own file and a row there; each file stands

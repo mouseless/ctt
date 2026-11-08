@@ -3,23 +3,24 @@
    per language, and pages in their namespace's folder. */
 
 /* Settled:
-   - a run transforms a source model into a target model, each shaped by a
-     schema; "side" and "metamodel" go
+   - a run transforms a source tree into a target tree, each shaped by a
+     schema; "side", "model" and "metamodel" go; data files keep their names
+     (model.json, pages.json)
    - statements are at-rules, top-level only, as in CSS: @require (sheets),
      @config, @layer, @import, @source, @map, @target, @export
-   - @import and @export take the model, source or target, as a prelude (@import
+   - @import and @export take the tree, source or target, as a prelude (@import
      source { ... }) or as inner blocks (@import { source { ... } target { ... } }).
      Only @import has a one-line form, its braces and colon dropped: @import
      source schema "..."; is @import source { schema: "..."; }; every other at-rule
      holds its body in braces
-   - @import brings files: schema: "..."; and model: "...", "...";
-   - @source and @target are each everything about their model: @source schema {
+   - @import brings files: schema: "..."; and tree: "...", "...";
+   - @source and @target are each everything about their tree: @source schema {
      ... } writes its schema in place, in the CSS-like syntax below, or as inline
      JSON Schema when its first token is a string, the whole block then JSON;
-     @source model { ... } writes its data, only JSON; @source { ... } holds the
-     rules transforming it. That body is rules, so schema and model go only in
+     @source tree { ... } writes its data, only JSON; @source { ... } holds the
+     rules transforming it. That body is rules, so schema and tree go only in
      the prelude, never as inner blocks. Schemas merge as JSON, objects by key,
-     arrays by union; models merge by id; imported and written alike
+     arrays by union; trees merge by id; imported and written alike
    - @map holds the rules that map source nodes into target fields
    - @config's order gives source, map and target rules each a default tier
      and level, main base unless set: order { source: ...; map: ...; target: ...; }
@@ -29,7 +30,7 @@
    - an order on @source, @map or @target covers every rule inside: @source
      !theme { ... }
    - rules take no JSON: they give attributes values and build nodes, as CSS
-     sets properties; inline JSON is only for a model or a schema
+     sets properties; inline JSON is only for a tree or a schema
    - what rules build: a child node, an attribute whose type is a kind (or any
      kind), built by itself, a JSON Schema file's included; a mark, mark(type)
      for a simple type only, mark alone being mark(boolean); a ref, ref(kind); a
@@ -54,7 +55,7 @@
      walks descendants, never across refs; ~ only reaches later siblings; a
      list's positions are :first-child, :last-child, :nth-child(n of S)
    - expressions: calls are prefix; texts never join side by side, concat() or
-     join() does; select(selectors) gives source nodes in model order, from
+     join() does; select(selectors) gives source nodes in tree order, from
      :scope (the rule's node) or :root, & the parent rule's; first() picks one,
      none when nothing matches; replace-all(), JavaScript's replaceAll, joins
      replace(), which changes only the first match; get() goes, as
@@ -72,7 +73,7 @@
    - on a target node, attr(), .x and [x] read its source (page.query: a page
      whose source is a query); target fields are never read: a value to pass
      goes in a var, or onto the source in @source, and is read from there
-   - the locale is imported and exported like the model: one root in each model,
+   - the locale is imported and exported like the tree: one root in each tree,
      named by @config's locale setting, its languages right below it, each a
      key-value object, "key": "value", * in a schema block for any key; the
      target has the source's languages, and always the setting's default one
@@ -91,10 +92,10 @@
      a node whose field names its kind carries none; type-key renames the key or
      turns it off with none, inherited as file is. A page or a language is its
      own file, and :root::types writes { "types": [ ... ] }, the locale left out;
-     file is inherited, as in CSS, so :root { file: "..."; } writes a whole model
+     file is inherited, as in CSS, so :root { file: "..."; } writes a whole tree
      to one file, and file: none leaves a subtree out; a run does only what its
      exports need, syntax checked whole, and with no export nothing runs
-   - a target model imported or written in @target model is static target JSON,
+   - a target tree imported or written in @target tree is static target JSON,
      merged by path with what maps build, each node at its place in the target
      tree, target rules running over both
 */
@@ -122,7 +123,7 @@
 /* mark: auto | true | false | none; */ /* auto is stored true */ // this is a special hardcoded enum, that allows build/configure separation
 @import source {
   schema: "./model.schema.json";
-  model: "./model.json", "./modules/*.json", "./locale.json";    /* merged by id */
+  tree: "./model.json", "./modules/*.json", "./locale.json";     /* merged by id */
 }
 
 /* In a schema block, a kind is a block of its attributes: a plain one is a

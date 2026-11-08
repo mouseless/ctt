@@ -1,10 +1,10 @@
 # Baked Rule Sheets (.bake) — Language Specification
 
-A rule sheet (`.bake`) is a CSS-like file that transforms a source model into a
-target model: what an application has into what a generator needs. Rules pick
+A rule sheet (`.bake`) is a CSS-like file that transforms a source tree into a
+target tree: what an application has into what a generator needs. Rules pick
 nodes as CSS picks elements, and a later rule overrides an earlier one.
 
-A source model, one type:
+A source tree, one type:
 
 ```json
 {
@@ -18,7 +18,7 @@ A source model, one type:
 }
 ```
 
-The target model built from it, a page with a table:
+The target tree built from it, a page with a table:
 
 ```json
 {
@@ -39,44 +39,47 @@ How a run gets from one to the other:
 
 ```mermaid
 flowchart LR
-    SM["source model<br>Order, its properties and methods"]
-    TM["target model<br>the orders page"]
-    subgraph sheet["the sheet, main.bake"]
-        I["import<br>model.schema.json, model.json"]
-        SR["source rules<br>Id is hidden"]
-        MR["map rules<br>Order to a page, properties to columns, methods to actions"]
-        TR["target rules<br>path, title, column titles, action labels"]
-        E["export<br>out/pages.json"]
+    SF["source file"]
+    subgraph sheet["sheet"]
+        I["import"]
+        SM["source tree"]
+        SR["source rules"]
+        MR["map rules"]
+        TR["target rules"]
+        TM["target tree"]
+        E["export"]
     end
-    I --> SM --> SR --> MR --> TR --> TM --> E
+    TF["target file"]
+
+    SF --> I --> SM --> SR --> MR --> TR --> TM --> E --> TF
 ```
 
 The concepts, each with its own page:
 
-| Concept                   | What it is                                                      |
-| ------------------------- | --------------------------------------------------------------- |
-| [sheet](sheet.md)         | a `.bake` file, like the one below                              |
-| [model](model.md)         | JSON data, a tree of nodes: the source model in, the target out |
-| [schema](schema.md)       | a model's shape: what its nodes and their attributes may be     |
-| [import](import.md)       | a model's schema and data, from files                           |
-| [node](node.md)           | an item in a model: a type, a page                              |
-| [attribute](attribute.md) | a node's named value                                            |
-| [rule](rule.md)           | transforms a model, or maps the source into the target          |
-| [layer](layer.md)         | which rule runs first, and which one wins                       |
-| [export](export.md)       | a model written to files                                        |
-| [config](config.md)       | a run's settings and custom properties                          |
-| [errors](errors.md)       | what bake reports when a sheet is wrong                         |
+| Concept                   | What it is                                                  |
+| ------------------------- | ----------------------------------------------------------- |
+| [sheet](sheet.md)         | a `.bake` file, like the one below                          |
+| [tree](tree.md)           | JSON data made of nodes: the source tree in, the target out |
+| [schema](schema.md)       | a tree's shape: what its nodes and their attributes may be  |
+| [import](import.md)       | a tree's schema and data, from files                        |
+| [node](node.md)           | an item in a tree: a type, a page                           |
+| [attribute](attribute.md) | a node's named value                                        |
+| [rule](rule.md)           | transforms a tree, or maps the source into the target       |
+| [layer](layer.md)         | which rule runs first, and which one wins                   |
+| [export](export.md)       | a tree written to files                                     |
+| [config](config.md)       | a run's settings and custom properties                      |
+| [errors](errors.md)       | what bake reports when a sheet is wrong                     |
 
 The sheet behind the run:
 
 ```css
-/* the source model and its shape, from the dump */
+/* the source tree and its shape, from the dump */
 @import source {
   schema: "./model.schema.json";
-  model: "./model.json";
+  tree: "./model.json";
 }
 
-/* the target model's shape: pages, tables, columns, actions */
+/* the target tree's shape: pages, tables, columns, actions */
 @import target schema "./pages.schema.json";
 
 /* adds to the source schema */
@@ -85,7 +88,7 @@ The sheet behind the run:
   property { hidden: mark; }
 }
 
-/* source rules: transform the source model */
+/* source rules: transform the source tree */
 @source {
   /* ids stay hidden */
   property#id { hidden: auto; }
@@ -106,7 +109,7 @@ The sheet behind the run:
   }
 }
 
-/* target rules: transform the target model */
+/* target rules: transform the target tree */
 @target {
   /* a page is named after its type's plural, and has a table */
   page {
@@ -120,9 +123,9 @@ The sheet behind the run:
   action { label: title(attr(name)); }
 }
 
-/* writes the target model out */
+/* writes the target tree out */
 @export target {
-  /* the whole target model, to one file */
+  /* the whole target tree, to one file */
   :root { file: "out/pages.json"; }
 }
 ```
@@ -132,7 +135,7 @@ rule `attr(name)` on a page reads its type's name, `Order`.
 
 > [!NOTE]
 >
-> Bake only reads and writes JSON. A source model usually comes from a dump, a
+> Bake only reads and writes JSON. A source tree usually comes from a dump, a
 > tool that turns code or components into JSON. Dumps are outside the language;
 > a sheet only sees their JSON.
 

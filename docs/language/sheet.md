@@ -12,14 +12,14 @@ typical entry sheet:
 /* settings and custom properties */
 @config { ... }
 
-/* the source model: its shape and data, and what this sheet adds to the shape */
+/* the source tree: its shape and data, and what this sheet adds to the shape */
 @import source {
   schema: "...";
-  model: "...";
+  tree: "...";
 }
 @source schema { ... }
 
-/* the target model's shape, and what this sheet adds to it */
+/* the target tree's shape, and what this sheet adds to it */
 @import target schema "...";
 @target schema { ... }
 
@@ -89,7 +89,7 @@ BAKE_LIB=~/bake-lib:/opt/bake bake         # several folders, split like PATH
 @require "./rules/*";                       /* next to this sheet */
 
 @import source schema "@acme/model.json";   /* from a search path */
-@import source model "./modules/**";        /* every file below modules/ */
+@import source tree "./modules/**";         /* every file below modules/ */
 ```
 
 A path starting with `./`, `../` or `/` is relative to the sheet it's written
@@ -117,4 +117,4 @@ make one:
 ---
 
 **Related:** [Config](config.md), [Layer](layer.md), [Import](import.md),
-[Schema](schema.md), [Model](model.md), [Rule](rule.md), [Export](export.md).
+[Schema](schema.md), [Tree](tree.md), [Rule](rule.md), [Export](export.md).

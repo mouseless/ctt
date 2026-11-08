@@ -16,10 +16,10 @@ main.bake:4:15: error: unknown attribute 'entty' on type
 main.bake:5:17: error: unknown attribute 'dangeros' on method
 ```
 
-- An unknown at-rule, model, attribute, kind, tier, level, function or setting.
+- An unknown at-rule, tree, attribute, kind, tier, level, function or setting.
 - A `@require`, or a path in `@import`, naming no file.
-- A model file that isn't valid JSON, or a node without a name.
-- A model with no schema.
+- A tree file that isn't valid JSON, or a node without a name.
+- A tree with no schema.
 - A schema `$ref` outside the document.
 - A kind named like something bake reserves (a pseudo-class).
 - A ref naming two nodes.

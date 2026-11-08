@@ -5,7 +5,7 @@ The item in progress, from the language maturization milestone of
 
 **Pick up here:** the docs, at [language/schema.md](docs/language/schema.md),
 revised with the user section by section as the README, `sheet.md` and
-`model.md` were, per the docs conventions in
+`tree.md` were, per the docs conventions in
 [.agents/specific.md](.agents/specific.md); a gap the user settles on the way
 goes into `next.bake` and the docs at once. The redesign is settled in
 [redesign/next.bake](redesign/next.bake), whose opening comment lists what's
@@ -46,7 +46,7 @@ Each file is revised with the user, section by section, as the README was:
 
 - [x] [language/README.md](docs/language/README.md)
 - [x] [language/sheet.md](docs/language/sheet.md)
-- [x] [language/model.md](docs/language/model.md)
+- [x] [language/tree.md](docs/language/tree.md)
 - [ ] [language/schema.md](docs/language/schema.md)
 - [ ] [language/import.md](docs/language/import.md)
 - [ ] [language/node.md](docs/language/node.md)
@@ -79,9 +79,9 @@ it stands, and dropped from here; in settling order:
       `@config` ([node.md](docs/language/node.md))
 - [ ] **Storage:** key casing (camelCase today), and how `@import` merges child
       nodes and lists without ids ([attribute.md](docs/language/attribute.md),
-      [model.md](docs/language/model.md))
+      [tree.md](docs/language/tree.md))
 - [ ] **Writable fields:** what stays read-only beside `name` and the id, now
-      that rules build the model's own children too
+      that rules build the tree's own children too
       ([attribute.md](docs/language/attribute.md))
 - [ ] **Owned node lists:** whether each `{ ... }` adds an item to `tag: tag*`,
       what counts as given twice, how a rule edits or removes some items, and
@@ -130,7 +130,7 @@ goes, by concept:
       `auto`, the mark stored on the node
 - [ ] the rest of the sheet and config cases: `@require`, `@config`, syntax
       errors, unbuilt `@map` and `@target` warned and skipped
-- [ ] model, schema and import cases: schema files, inline models, merging,
+- [ ] tree, schema and import cases: schema files, inline trees, merging,
       kinds, `ref()`, attributes
 - [ ] attribute and rule cases: marks, child nodes, their lists, `none`, values,
       filters
@@ -144,7 +144,7 @@ goes, by concept:
       [cli.md](docs/agents/cli.md) and [inspect.md](docs/agents/inspect.md), in
       the new syntax, from the settled human docs
 - [ ] remove [redesign/](redesign/) once all of it lives in the spec
-- [ ] audit for leftovers: grep the tree for the old syntax (`define`,
+- [ ] audit for leftovers: grep the repo for the old syntax (`define`,
       `annotations {`, `c(`, `..query` as a relation, `source(`, `sibling(`,
       `context(`, `get(`, `:first`) and for `Gap:` alerts and `gap:` comments,
       and cross-check [ROADMAP.md](ROADMAP.md)

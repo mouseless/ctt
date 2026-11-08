@@ -68,7 +68,7 @@ type Order
 + ui-route.path
     M~O+0000 ~~~ "orders" type#order ui-route -> rules/overrides.bake:3:3
   X M~B+0000 ~~~ "order" type.entity ui-route -> rules/domain.bake:8:3 X
-  X ##INIT## ~~~ "ord" X                ← what the model had
+  X ##INIT## ~~~ "ord" X                ← what the tree had
 
 $ bake inspect source 'type#order-line::entity' --misses
 type OrderLine

@@ -8,15 +8,15 @@
 > declarations `!default`, nested rules and `content`; every value but literals;
 > functions.
 
-A rule transforms a model, or maps the source into the target: a selector picks
+A rule transforms a tree, or maps the source into the target: a selector picks
 nodes, as CSS picks elements, and its declarations give their attributes values.
 There are no `if`s: kinds and other filters live in the selector.
 
 | At-rule   | Its rules                                | Walk       |
 | --------- | ---------------------------------------- | ---------- |
-| `@source` | transform the source model               | the source |
+| `@source` | transform the source tree                | the source |
 | `@map`    | fill target attributes with source nodes | the target |
-| `@target` | transform the target model               | the target |
+| `@target` | transform the target tree                | the target |
 
 - Map and target rules see what the source rules did when they run after them,
   in a later tier ([Layer](layer.md)).
@@ -36,20 +36,20 @@ type.entity method#delete[name^="Del"]
 └ element; a space walks down to a node under it
 ```
 
-**Elements.** The element is a kind of the model the rule walks. `*`, or no
+**Elements.** The element is a kind of the tree the rule walks. `*`, or no
 element, means any: `.entity` is `*.entity`. `button:source(method)` is a button
 whose source is a method.
 
-**Names.** Every name in a sheet is kebab-case, and finds a model name
+**Names.** Every name in a sheet is kebab-case, and finds a name in the tree
 case-insensitively with its dashes dropped; `\` makes the next character part of
 a name, as in CSS:
 
 ```css
 type#order-line                   /* OrderLine */
 type#order\.line                  /* Order.Line, a dot in its name */
-type#(plural(attr(name)))         /* computed: model text, matched exactly */
+type#(plural(attr(name)))         /* computed: tree text, matched exactly */
 method#(var(--initializer-names)) /* any of a list */
-type#("List<T>")                  /* symbols, as the model writes them */
+type#("List<T>")                  /* symbols, as the tree writes them */
 ```
 
 **Attributes.**
@@ -120,7 +120,7 @@ type::keys(:first-child) -> property                /* the first key */
 
 **Scope.** `:scope` is the rule's own node, and `&` the parent rule's, in a
 nested rule: in `method parameter`, `:scope` is the parameter, `&` the type. In
-a rule that isn't nested, `&` is `:scope`, as in CSS. `:root` is the model's top
+a rule that isn't nested, `&` is `:scope`, as in CSS. `:root` is the tree's top
 node.
 
 **Combining.** Order is free within a compound; `.a.b` and several brackets mean
@@ -139,7 +139,7 @@ type { ui-route: { path: "orders"; }; }      /* a ; after } is allowed and ignor
 ```
 
 Rules take no JSON: they give attributes values and build nodes, as CSS sets
-properties. Inline JSON is only for a model or a schema ([Model](model.md),
+properties. Inline JSON is only for a tree or a schema ([Tree](tree.md),
 [Schema](schema.md)).
 
 **Content.** `content` gives what any place holds, so no kind has a `content`
@@ -233,7 +233,7 @@ title(attr(name of first(select(property#name))))
 - **Lists**: values separated by commas, as CSS writes `font-family`:
   `page-sizes: 5, 10, 25;`. A list takes no brackets; `[` starting a value is a
   build error.
-- **`select(selectors)`** gives source nodes in model order, as
+- **`select(selectors)`** gives source nodes in tree order, as
   `querySelectorAll` does, relative to `:scope`; `:root` and `&` start
   elsewhere. On a target node it starts from the source. `first()` picks one,
   none when nothing matches; `exclude()` takes nodes out of a list.
@@ -258,7 +258,7 @@ title(attr(name of first(select(property#name))))
   `!default` sets it only if no sheet has yet, as in Sass, so a package marks
   its defaults and an app's `@config` overrides them, wherever it stands.
 - **`localize(key)`** gives the key and adds it, with each language's value, to
-  the target's locale ([Model](model.md#locale)).
+  the target's locale ([Tree](tree.md#locale)).
 - **Texts** never join side by side: `concat("row.", attr(prop))` or `join()`
   does.
 - **Names** are bare words the compiler checks: kinds, enum values and
@@ -267,19 +267,18 @@ title(attr(name of first(select(property#name))))
 ## Functions
 
 Functions are the standard library's; sheets never define them. Names are
-checked without the model, by `bake check`, and wrong arguments fail at the
-call.
+checked without the tree, by `bake check`, and wrong arguments fail at the call.
 
-| On text                | Gives                                                                       | Example                                     |
-| ---------------------- | --------------------------------------------------------------------------- | ------------------------------------------- |
-| `kebab(t)`, ...        | the text in that case                                                       | `kebab("GetUsers")`: `"get-users"`          |
-| `plural(t)`            | its last word plural                                                        | `plural("OrderLine")`: `"OrderLines"`       |
-| `singular(t)`          | its last word singular                                                      | `singular("People")`: `"Person"`            |
-| `words(t)`             | its words                                                                   | `words("GetUsers")`: `"Get", "Users"`       |
-| `split(t, sep)`        | the parts between `sep`                                                     | `split("A.B", ".")`: `"A", "B"`             |
-| `replace(t, a, b)`     | the first `a` made `b`                                                      | `replace("A.B.C", ".", "/")`: `"A/B.C"`     |
-| `replace-all(t, a, b)` | every `a` made `b`                                                          | `replace-all("A.B.C", ".", "/")`: `"A/B/C"` |
-| `localize(key)`        | a localization key, added to the target's locale ([Model](model.md#locale)) | `localize("Orders")`                        |
+| On text                | Gives                                                                     | Example                                     |
+| ---------------------- | ------------------------------------------------------------------------- | ------------------------------------------- |
+| `kebab(t)`, ...        | the text in that case                                                     | `kebab("GetUsers")`: `"get-users"`          |
+| `plural(t)`            | its last word plural                                                      | `plural("OrderLine")`: `"OrderLines"`       |
+| `singular(t)`          | its last word singular                                                    | `singular("People")`: `"Person"`            |
+| `words(t)`             | its words                                                                 | `words("GetUsers")`: `"Get", "Users"`       |
+| `split(t, sep)`        | the parts between `sep`                                                   | `split("A.B", ".")`: `"A", "B"`             |
+| `replace(t, a, b)`     | the first `a` made `b`                                                    | `replace("A.B.C", ".", "/")`: `"A/B.C"`     |
+| `replace-all(t, a, b)` | every `a` made `b`                                                        | `replace-all("A.B.C", ".", "/")`: `"A/B/C"` |
+| `localize(key)`        | a localization key, added to the target's locale ([Tree](tree.md#locale)) | `localize("Orders")`                        |
 
 | On lists           | Gives                   | Example, `parts` holding `"A", "B"`                |
 | ------------------ | ----------------------- | -------------------------------------------------- |

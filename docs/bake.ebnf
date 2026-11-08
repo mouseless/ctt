@@ -18,32 +18,32 @@
 /* Sheet */
 
 /* Every statement is an at-rule, as in CSS, at the top level only. */
-sheet           ::= ( require | config | layer | import | model | map | export )*
+sheet           ::= ( require | config | layer | import | tree | map | export )*
 require         ::= "@require" STRING ";"
 config          ::= "@config" "{" settings "}"
 layer           ::= "@layer" "{" settings "}"
 
-/* @import and @export take the model as a prelude, `@import source { ... }`,
+/* @import and @export take the tree as a prelude, `@import source { ... }`,
    or as inner blocks, `@import { source { ... } target { ... } }`. Only
    @import has a one-line form, its braces and colon dropped:
    `@import source schema "./model.schema.json";`. */
-import          ::= "@import" ( model-name imports | "{" ( model-name imports )* "}" )
+import          ::= "@import" ( tree-name imports | "{" ( tree-name imports )* "}" )
 imports         ::= "{" import-entry* "}" | import-name files
 import-entry    ::= import-name ":" WS files
-import-name     ::= "schema" | "model"
+import-name     ::= "schema" | "tree"
 files           ::= STRING ( "," STRING )* ";"
-export          ::= "@export" ( model-name exports | "{" ( model-name exports )* "}" )
+export          ::= "@export" ( tree-name exports | "{" ( tree-name exports )* "}" )
 exports         ::= "{" rule* "}"
-model-name      ::= "source" | "target"
+tree-name       ::= "source" | "target"
 
-/* @source and @target are each everything about their model: its schema
+/* @source and @target are each everything about their tree: its schema
    (block syntax, or JSON Schema when the first token is a STRING, the whole
-   block then JSON), its data (JSON only) and its rules. Their body is rules, so `schema` and `model` go only
+   block then JSON), its data (JSON only) and its rules. Their body is rules, so `schema` and `tree` go only
    in the prelude. */
 /* An order after the at-rule covers every rule inside: `@source !theme { ... }`. */
-model           ::= ( "@source" | "@target" )
+tree            ::= ( "@source" | "@target" )
                     ( "schema" ( "{" kind* "}" | JSON-OBJECT )
-                    | "model" JSON-OBJECT
+                    | "tree" JSON-OBJECT
                     | order? "{" rule* "}" )
 map             ::= "@map" order? "{" rule* "}"
 
@@ -87,7 +87,7 @@ order           ::= "!" ( NAME+ POSITION? | POSITION )
 /* A declaration ends with ';', the last one in a block too:
    `{ entity: auto; }`. Only a node, ending with '}', needs none:
    `ui-data: { ... }`. A ';' after a '}' is an empty declaration, skipped.
-   Rules take no JSON: it's only for a model or a schema. */
+   Rules take no JSON: it's only for a tree or a schema. */
 body            ::= ( rule | declaration | ";" )*
 
 /* A custom property, `--page-name: attr(name);`, is for `var()` in the rules

@@ -10,7 +10,7 @@
 
 @import source {
   schema: "./model.schema.json";
-  model: "./model.json";
+  tree: "./model.json";
 }
 
 @source schema {

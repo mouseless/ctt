@@ -2,7 +2,7 @@
 
 > [!WARNING]
 >
-> Not built yet: the target model's export.
+> Not built yet: the target tree's export.
 
 `@export` says what a run writes, and where.
 
@@ -27,7 +27,7 @@
 > Only the entry sheet exports: `@export` in a required sheet is a build error
 > ([Sheet](sheet.md)), and a run with no `@export` does nothing.
 
-- The model is a prelude, `@export target { ... }`, or an inner block, as above;
+- The tree is a prelude, `@export target { ... }`, or an inner block, as above;
   the body is rules, always in braces.
 - Its rules set `file:`, a whole path, built with `concat()` and read from the
   node's source, as target rules read.
@@ -36,7 +36,7 @@
   writes `{ "types": [ ... ] }`, the locale left out. A page or a language is
   its own file.
 - `file` is inherited, as in CSS, so `:root { file: "out/model.json"; }` writes
-  a whole model to one file, and `file: none` leaves a subtree out.
+  a whole tree to one file, and `file: none` leaves a subtree out.
 - A node in an `any` attribute carries its kind, `"$type": "data-table"`, as
   nothing else says what it holds; a node whose attribute names its kind carries
   none. `type-key` renames that key, or turns it off with `none`, inherited as

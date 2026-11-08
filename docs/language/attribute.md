@@ -50,7 +50,7 @@ child node, a reference or a relation builds; a plain value only configures
   schema gives it, its defaults filled in. A reference left `auto` is an error.
 - `{ ... }` builds a child node, then configures it: the block applies only to
   the node this declaration built.
-- A kind-typed attribute is a child node and builds by itself: the model's own
+- A kind-typed attribute is a child node and builds by itself: the tree's own
   children, `properties: property*`, included.
 - A single value's last write wins ([Layer](layer.md)).
 - A bare name is a name bake checks (a kind, `auto`, `none`, an enum's value),
@@ -61,7 +61,7 @@ child node, a reference or a relation builds; a plain value only configures
 > [!IMPORTANT]
 >
 > **Gap: Writable fields.** What stays read-only beside `name` and the id, now
-> that rules build the model's own children too.
+> that rules build the tree's own children too.
 
 > [!NOTE]
 >
@@ -177,12 +177,12 @@ relation's side is an error.
   attribute is optional. A JSON Schema `type` limits it the same way, `none`
   only where it lists `null`.
 - A rule may leave a required attribute to a later rule, but by the end of the
-  run every node, the model's included, needs a value for each required
+  run every node, the tree's own included, needs a value for each required
   attribute without a default. Otherwise the run fails, pointing to that
   attribute as the next thing to inspect; `bake check` doesn't run the rules, so
   only a run catches it.
 
-## In the model
+## In the tree
 
 Every attribute is a key of its node, in camelCase (`ui-route` is `uiRoute`);
 one given `none` leaves no key:
