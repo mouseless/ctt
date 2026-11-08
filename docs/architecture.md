@@ -162,14 +162,14 @@ Prepare gathers what the sheets name and compiles the rules.
 - **`Settings`** and **`Exports`** collect `config` and the entry sheet's
   `export`, the last value winning, and reject unknown names.
 - **`Sources`** loads the model. It reads the last `define metamodel`, then
-  every `define model` (files, globs or inline JSON), merged by id (`Merge`).
+  every `define model` (files, globs or inline JSON), merged by ID (`Merge`).
 - **`Metamodel`** reads the JSON Schema: which `$defs` are kinds (those with a
   `$annotations` property), which fields hold children, every field a kind
   declares, what the defaults are, and the JSON types a field's `type` lists,
   which a rule's edit must match.
 - **`Model`** keeps the JSON as read and wraps each member's object in a
   `Member`. Nothing is copied, so editing a member edits the JSON that is later
-  exported. It also resolves references: each `x-ref` field's full id becomes
+  exported. It also resolves references: each `x-ref` field's ref ID becomes
   the member it names, which `[field ...]` filters follow (`Member#related`).
 - A member's annotations live in its `$annotations` map, keyed in camelCase, a
   list for a multiple one. `Member` reads each instance into an `Annotation`
@@ -277,8 +277,8 @@ Already in place:
 - **Interned names.** Every name becomes a number (`Names`), names that find
   each other sharing one, so matching compares numbers instead of strings.
 - **A member index.** For each rule, `MemberIndex` picks the members that could
-  match: by the most specific part of the selector's last compound (an id, then
-  an annotation, then a kind), or the members below an owner named by id,
+  match: by the most specific part of the selector's last compound (an ID, then
+  an annotation, then a kind), or the members below an owner named by ID,
   whichever is fewer. Annotation buckets follow the run as rules add and remove.
 - **Right-to-left matching.** A selector checks the member itself first, and its
   owners only on a hit; matching never builds the explanation a miss gets in
@@ -295,7 +295,7 @@ Still to come ([ROADMAP.md](../ROADMAP.md)):
 - **The plugin in parallel.** One JSON-RPC link to one process: in host mode
   bake starts the plugin right after parsing, while the model loads; in guest
   mode the parent registers before the run. Both sides answer asynchronously, by
-  id, and results are cached for the run.
+  ID, and results are cached for the run.
 - **Measured** (2026-11-02, in the sandbox: 4 CPUs, not the reference machine;
   release build). `make bench` parses at about 4 µs per rule, linear, and runs
   1,000 rules on 11,000 members in about 2 ms (10,000 rules: 20 ms). A

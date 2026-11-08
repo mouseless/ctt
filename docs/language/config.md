@@ -14,20 +14,27 @@ is explained where it belongs; this page gathers them all.
     map: theme base;
     target: theme base;
   }
+  id {
+    source: id;
+    target: id;
+  }
   locale {
     source: locale;
     target: locale;
     default: en;
   }
-  --initializer-names: "With" !default;
+  custom {
+    --initializer-names: "With" !default;
+  }
 }
 ```
 
 | Entry    | Default                                        | Explained in               |
 | -------- | ---------------------------------------------- | -------------------------- |
 | `order`  | `main base` for `source`, `map` and `target`   | [Layer](layer.md#at-rules) |
+| `id`     | `id` for `source` and `target`                 | [Tree](tree.md#id)         |
 | `locale` | `source: locale; target: locale; default: en;` | [Rule](rule.md#locale)     |
-| `--name` | none                                           | [Rule](rule.md#values)     |
+| `custom` | none                                           | [Rule](rule.md#values)     |
 
 A setting's last value in require order wins; an unknown one is a build error,
 with a "did you mean" hint.

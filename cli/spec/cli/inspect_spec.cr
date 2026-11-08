@@ -30,7 +30,7 @@ describe "bake inspect" do
     actual.errors.should eq("")
   end
 
-  it "hints at --id when a selector that doesn't parse is a member's full id" do
+  it "hints at --id when a selector that doesn't parse is a member's ref ID" do
     cwd = CLI_FIXTURES / "00-basics" / "003-member-paths"
 
     actual = cli(["inspect", "annotations", "Customer.Delete"], cwd)

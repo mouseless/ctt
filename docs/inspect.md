@@ -11,7 +11,7 @@
 
 ```sh
 bake inspect source 'method#cancel'                       # every mark and node of cancel methods
-bake inspect source Order.Cancel --id                     # one node, by full id
+bake inspect source Order.Cancel --id                     # one node, by ref ID
 bake inspect source 'method#approve::dangerous' --misses  # why approve isn't dangerous
 bake inspect source 'type#order::ui-route' path           # one attribute's history
 bake inspect source '*' --misses > all.log                # everything, for every node
@@ -21,7 +21,7 @@ bake inspect rules/base.bake:8:3                          # what one rule touche
 ```text
 bake inspect <target> <selector> [<property>] [--id] [--misses] [--limit <n>]
              │        │           └ one attribute of the ::attribute
-             │        └ a selector, a full id with --id, '*', or a rule's file:line:col
+             │        └ a selector, a ref ID with --id, '*', or a rule's file:line:col
              └ source, map or target (map and target aren't built yet)
 ```
 
@@ -32,7 +32,7 @@ bake inspect <target> <selector> [<property>] [--id] [--misses] [--limit <n>]
 
 ```text
 $ bake inspect source Order.Cancel --id
-method Order.Cancel                     ← the node: kind, full id
+method Order.Cancel                     ← the node: kind, ref ID
 + command                               ← a name: + it has it, - it doesn't
     M±B+0000 +++ type.entity method#cancel -> rules/domain.bake:9:3
                  i state changes on entities are commands

@@ -88,7 +88,7 @@ configured value goes in a later tier:
 @layer { tier { derived { after: main; } } }
 
 @source {
-  type[name^="Order"] { rank: 1; }
+  type[id^="Order"] { rank: 1; }
   /* rank is configured in main, so this builds after it */
   type[rank] method#delete !derived { dangerous: auto; }
 }
@@ -101,12 +101,12 @@ An export asks for a node; its list attributes ask the map rules for source
 nodes, and each becomes a node the target rules hit; then its attributes are
 asked in turn:
 
-| Attribute                 | Built                                       |
-| ------------------------- | ------------------------------------------- |
-| a primitive               | never: target rules configure it            |
-| a required, concrete kind | by itself, its owner's source unless mapped |
-| an optional or `any` kind | only when a rule asks: `auto`, a kind       |
-| a list                    | empty, map rules adding its items           |
+| Attribute                 | Built                                        |
+| ------------------------- | -------------------------------------------- |
+| a primitive               | never: target rules configure it             |
+| a required, concrete kind | by itself, its parent's source unless mapped |
+| an optional or `any` kind | only when a rule asks: `auto`, a kind        |
+| a list                    | empty, map rules adding its items            |
 
 A required attribute no rule fills is an error.
 
@@ -165,9 +165,9 @@ steps, and same-order ones to one; a rule that builds and configures compiles to
 both.
 
 **`!default`** isn't an order: a declaration with it assigns only if the
-attribute is still empty, and a custom property in `@config` only if no sheet
-has set it ([Config](config.md)). It combines with an order either way round:
-`title: "x" !default !theme max;`.
+attribute is still empty, and a custom property in `@config`'s `custom` only if
+no sheet has set it ([Rule](rule.md#values)). It combines with an order
+either way round: `title: "x" !default !theme max;`.
 
 ## Reading what's written later
 

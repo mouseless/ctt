@@ -31,11 +31,11 @@ A source tree, one type:
 {
   "types": [
     {
-      "name": "Order",
+      "id": "Order",
       "properties": [
-        { "name": "Id" },
-        { "name": "Total" },
-        { "name": "PlacedAt" }
+        { "id": "Id" },
+        { "id": "Total" },
+        { "id": "PlacedAt" }
       ]
     }
   ]
@@ -53,13 +53,13 @@ A source tree, one type:
   "$defs": {
     "Type": {
       "properties": {
-        "name": { "type": "string" },
+        "id": { "type": "string" },
         "properties": { "type": "array", "items": { "$ref": "#/$defs/Property" } }
       }
     },
     "Property": {
       "properties": {
-        "name": { "type": "string" }
+        "id": { "type": "string" }
       }
     }
   }
@@ -98,10 +98,10 @@ The sheet that runs on it:
   page { component: query-page; }
 
   /* a query page is titled after its type's plural */
-  query-page { title: plural(attr(name)); }
+  query-page { title: plural(attr(id)); }
 
   /* a column is titled after its property */
-  column { title: title(attr(name)); }
+  column { title: title(attr(id)); }
 }
 
 @target schema {
@@ -164,7 +164,6 @@ The target tree it builds, a page with a table:
 - [Sheet](sheet.md): a `.bake` file, like the one above
 - [Schema](schema.md): a tree's shape, what its nodes and attributes may be
 - [Tree](tree.md): JSON data made of nodes, the source in and the target out
-- [Node](node.md): an item in a tree, such as a type or a page
 - [Attribute](attribute.md): a node's named value
 - [Rule](rule.md): transforms a tree, or maps the source into the target
 - [Layer](layer.md): which rule runs first, and which one wins

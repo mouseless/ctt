@@ -57,12 +57,12 @@ child node, a reference or a relation builds; a primitive only configures
 - A bare name is a name bake checks (a kind, `auto`, `none`), never text: quote
   text, an enum's member included. `path: orders;` fails with `expected a value, found
   'orders'; quote text, as in "orders"`.
-- A node's `name` and its id are read-only.
+- A node's ID is read-only.
 
 > [!IMPORTANT]
 >
-> **Gap: Writable fields.** What stays read-only beside `name` and the id, now
-> that rules build the tree's own children too.
+> **Gap: Writable fields.** What stays read-only beside the ID, now that rules
+> build the tree's own children too.
 
 > [!NOTE]
 >
@@ -111,9 +111,14 @@ replaces it.
 
 ## References
 
-A reference links to a node, holding its id: `->` crosses it
-(`type::base -> type`), and a filter follows it, brackets nesting
+A reference links to a node, holding its [ref ID](tree.md#ref-id): `->` crosses
+it (`type::base -> type`), and a filter follows it, brackets nesting
 (`type[base.entity]`). A space never walks it.
+
+A ref's value is escaped as a ref ID is, so `Order\.Line.Cancel` can't clash
+with `Order.Line.Cancel`. One naming two nodes, as overloads do, is a build
+error where it's named; duplicates alone are fine. One naming no node leaves the
+ref absent.
 
 ## Relations
 
@@ -139,7 +144,7 @@ attribute of its own marking it.
 
   /* from the far end: setting queried-by also sets the query's locates */
   type.locatable {
-    queried-by: first(select(:root type#(plural(attr(name)))));
+    queried-by: first(select(:root type#(plural(attr(id)))));
   }
 }
 ```
@@ -194,10 +199,10 @@ one given `none` leaves no key:
 | `mark(string)`, ... | its value                                       |
 | `json`              | its JSON, as written                            |
 | child node          | its object; a list of them as an array          |
-| `ref`               | the node's full id, `"base": "Order"`           |
-| `rel`               | the far end's full id, or an array on a to-many |
+| `ref`               | the node's ref ID, `"base": "Order"`            |
+| `rel`               | the far end's ref ID, or an array on a to-many  |
 | role                | `"label": true`, or an object when it's a node  |
 
 > [!IMPORTANT]
 >
-> **Gap: Storage.** How lists of child nodes are written and merged.
+> **Gap: Storage.** Key casing, camelCase today.

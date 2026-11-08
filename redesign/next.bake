@@ -69,6 +69,16 @@
      string or brackets, accepted nowhere else (settled 2026-11-08: inline
      data is free-form JSON); there's no array or object type: a list is *,
      structured data a kind, free-form data json
+   - a kind's id attribute is set per tree in @config, id { source: name; },
+     id on both unless set; a kind needn't have it, nor a node a value for
+     it, the language generating a random one for its ref ID; a ref holds the
+     ref ID, escaped (Order\.Line.Cancel), so it never clashes. Trees merge by
+     it: list items with the same id under the same owner merge, an item without one is added as new; a single child
+     node merges as an object, by key (settled 2026-11-08)
+   - every node holds its parent in an attribute named after the parent's
+     kind, undeclared, so a filter can test it: parameter[method#update]; a
+     kind declaring an attribute by that name keeps its own, losing its parent
+     (settled 2026-11-08: without it, nothing filters by owner)
    - what rules build: a child node, an attribute whose type is a kind (or any
      kind), built by itself, a JSON Schema file's included; a mark, mark(type)
      for a primitive only, mark alone being mark(boolean); a ref, ref(kind); a
@@ -102,7 +112,8 @@
      first(select(#...)) does its job; attr(name of node, fallback) reads any
      node's field, of defaulting to :scope, nesting to walk; var() inherits
      along the path the selector walked, refs included, a deeper value
-     overriding it, with no phase; @config sets one for every node, a rule sets
+     overriding it, with no phase; @config's custom block sets one for every
+     node (settled 2026-11-08: @config { custom { --x: v; } }), a rule sets
      one on its nodes (--page-name: attr(name);), never exported, only for var()
    - map rules name an owner and the field they fill, as target rules do, with
      select() values, an entry relative to the owner's source, or from :root;
@@ -110,8 +121,9 @@
      content: ... } some; content sets what any place holds, so no kind has a
      content field; rules filling one field merge, a source reached twice
      getting one position; :source(...) filters a node or position by its source
-   - on a target node, attr(), .x and [x] read its source (page.query: a page
-     whose source is a query); target fields are never read: a value to pass
+   - on a target node, attr(), #x, .x and [x] read its source (page.query: a
+     page whose source is a query; page#orders: one whose source is Orders,
+     settled 2026-11-08); target fields are never read: a value to pass
      goes in a var, or onto the source in @source, and is read from there
    - the locale is imported and exported like the tree: one root in each tree,
      named by @config's locale setting, its languages right below it, each a
@@ -122,10 +134,12 @@
      to the target, so the target holds only keys a winning declaration hit, an
      overridden one adding nothing; a key missing from the source is its own
      value in every language, with a warning, or one warning when the source has
-     no locale at all; a key-value entry's key reads as its name
+     no locale at all; a key-value entry's key reads as its tree's id
+     attribute, whichever @config's id names (settled 2026-11-08)
    - @export holds selector rules setting file:, a whole path built with
      concat(...), which joins texts as JavaScript's String concat does and lists
-     as Array concat does, read from the node's source, as target rules read; a
+     as Array concat does, read from the node itself, the target being fixed
+     by export (settled 2026-11-08: no source needed then); a
      file holds an object made of what the selector picked: a node writes its
      fields, a field (::x) itself under its key; a node in an any field carries
      its kind, "$type": "data-table", as nothing else says what it holds, while
@@ -137,19 +151,26 @@
      exports need, syntax checked whole, and with no export nothing runs
    - a target tree imported or written in @target tree is static target JSON,
      merged by path with what maps build, each node at its place in the target
-     tree, target rules running over both
+     tree, target rules running over both; such a node has no source attached,
+     so selectors match it by kind alone (settled 2026-11-08)
 */
 
 /* shared sheets: the theme tier, component defaults */
 @require "./theme/*";
 
 @config {
-  --initializer-names: "With" !default;
+  id {
+    source: name;               // model.json names its nodes
+  }
 
   locale {
     source: locale;
     target: locale;
     default: en;
+  }
+
+  custom {
+    --initializer-names: "With" !default;
   }
 }
 

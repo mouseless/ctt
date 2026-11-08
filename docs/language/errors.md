@@ -39,9 +39,9 @@ main.bake:5:17: error: unknown attribute 'dangeros' on method
 - A role sharing the relation's name on the same kind
   (`extends: rel(type, extends)?`), or a far end's attribute of another type
   than the schema's.
-- Text in a filter without quotes (`[name^=get]`): text is always quoted.
-- A declaration editing a node's `name`, its id, its children or a ref, or a
-  attribute its kind doesn't declare; a value of a type its attribute doesn't
+- Text in a filter without quotes (`[id^=get]`): text is always quoted.
+- A declaration editing a node's ID, its children or a ref, or an attribute its
+  kind doesn't declare; a value of a type its attribute doesn't
   take, or `none` where the attribute isn't optional.
 - A ref left `auto`.
 - A required attribute without a default still empty when the run ends.

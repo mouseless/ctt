@@ -32,7 +32,7 @@ module Bake::Domain
     end
 
     def label : String
-      "#{kind.keyword} #{full_id}"
+      "#{kind.keyword} #{ref_id}"
     end
 
     # The names joined by '.' as the model writes them, unescaped: what its
@@ -45,9 +45,9 @@ module Bake::Domain
 
     # The owners' ids and this member's own, joined by '.'; a '.' inside a
     # name is written `\.`, and a '\' as `\\`, so the id stays unambiguous.
-    def full_id : String
+    def ref_id : String
       own = name.gsub('\\', "\\\\").gsub('.', "\\.")
-      owner_id = owner.try(&.full_id)
+      owner_id = owner.try(&.ref_id)
 
       owner_id ? "#{owner_id}.#{own}" : own
     end

@@ -8,7 +8,7 @@ How bake ships to .NET and npm projects.
 
 Two tools, no libraries: a dotnet tool and an npm package, each a `bake` command
 over the binary. Each runs bake in guest mode with the project's functions, the
-host answering calls asynchronously by request id, and dumps metadata:
+host answering calls asynchronously by request ID, and dumps metadata:
 assemblies to `model.json` in .NET, Vue components to `components.bake` in npm.
 Build integration and watch mode (MSBuild targets, a Vite plugin) belong to the
 caller; baked provides them for its users.

@@ -43,7 +43,7 @@ annotations {
 - `import "./x"` reads `x.bake` where it stands; `*` is a folder's sheets, `**`
   every sheet below, in path order. A sheet is read once. A path not starting
   with `./`, `../` or `/` is looked up in `--lib`, then `BAKE_LIB`.
-- `define metamodel` (last wins) and `define model` (several merge by id) take
+- `define metamodel` (last wins) and `define model` (several merge by ID) take
   `src:` (a file or glob) or inline JSON: `define model { "types": [...] }`.
 - `export` (entry sheet only) names where the model goes; without it, nothing
   is written.
@@ -68,8 +68,8 @@ The metamodel is a JSON Schema. A `$def` with `"$annotations": { "$ref":
 array of `$ref`s to kinds holds children; `x-ref` on a property makes it a
 reference to a member of that kind; `default` fills in missing values; `type`
 limits what a rule may set a field to, `none` only where it lists `null`.
-Everything else is ignored. A member's id is its `name`; its full id joins its
-owners' ids with `.`: `Order.Cancel.note`.
+Everything else is ignored. A member's ID is its `name`; its ref ID joins its
+owners' IDs with `.`: `Order.Cancel.note`.
 
 Annotations live in a member's `$annotations`, camelCase, `true` without
 properties, a list for a multiple one:
@@ -90,7 +90,7 @@ properties, a list for a multiple one:
 | Selector                        | Matches                                         |
 | ------------------------------- | ----------------------------------------------- |
 | `type`, `*`                     | a kind, any member; no element means `*`        |
-| `#order`                        | id, by the name rule                            |
+| `#order`                        | ID, by the name rule                            |
 | `.entity`                       | has the annotation                              |
 | `.tag([label="a"][team="b"])`   | has one instance passing every filter inside    |
 | `:annotation(tag[label="a"])`   | the same, long form                             |

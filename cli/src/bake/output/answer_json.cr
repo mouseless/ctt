@@ -30,7 +30,7 @@ module Bake::Output
 
     private def member_json(member : MemberAnswer) : Nil
       @json.object do
-        @json.field "member", member.member.full_id
+        @json.field "member", member.member.ref_id
         @json.field "kind", member.member.kind.keyword
         @json.field("names") { @json.array { member.names.each { |name| name_json(name) } } }
       end

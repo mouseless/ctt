@@ -5,7 +5,7 @@ Sheets in the language of [language/](language/README.md); none bakes yet, since
 
 ## Every at-rule
 
-One sheet using every at-rule: types with an id are entities, each queried by
+One sheet using every at-rule: types with an ID are entities, each queried by
 the type named after its plural; a query's page lists its entity's updater
 methods as action buttons, and those buttons get labels.
 

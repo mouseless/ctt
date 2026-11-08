@@ -6,7 +6,7 @@ by itself ([cli.md](cli.md)).
 
 - `<target>`: `annotations` (the only one built).
 - `<selector>`: a sheet selector (`'method#cancel'`), `'*'` for every member, or
-  with `--id` a [full id](../language/node.md#ids), `Order.Cancel`. A
+  with `--id` a [ref ID](../language/tree.md#ref-id), `Order.Cancel`. A
   pseudo-element picks one annotation, even on a member lacking it:
   `'method#cancel::dangerous'`. A rule's location instead of target and
   selector, `bake inspect rules/base.bake:8:3`, answers for what that rule
@@ -58,7 +58,7 @@ answers:
   hint: null
 ```
 
-- `member`: the full id, for `--id`. `name`: an annotation, a property
+- `member`: the ref ID, for `--id`. `name`: an annotation, a property
   (`ui-route.path`, per instance `tag[0].label`) or a field. `has`: whether the
   member has it after the run.
 - `history`: newest first. The first `standing: true` entry won; an entry it

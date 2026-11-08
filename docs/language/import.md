@@ -48,7 +48,7 @@
 
 A `<path>` is found as a [sheet's](sheet.md#paths) is, a glob taking every file
 it matches. Several files merge: schemas as [JSON](schema.md), trees
-[by id](tree.md#merging).
+[by ID](tree.md#merging).
 
 A single file list can stand alone, its braces and colon dropped, as the first
 two lines do; no other at-rule has a one-line form. What's written in place

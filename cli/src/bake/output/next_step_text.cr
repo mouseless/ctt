@@ -8,7 +8,7 @@ module Bake::Output
       end
     end
 
-    # The selector is quoted for the shell: a selector's `#`, a full id's `\`.
+    # The selector is quoted for the shell: a selector's `#`, a ref ID's `\`.
     private def self.inspect(step : Diagnostics::AskInspect) : String
       parts = ["bake inspect", step.target, "'#{step.selector}'"]
       step.property.try { |property| parts << property }

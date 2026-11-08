@@ -51,7 +51,7 @@ bake [<entry>] check [--skip-functions] [options]
 | `-h`, `--help`                   | all       | prints every option                                          |
 | `--dry`                          | `run`     | writes nothing, saying what it would write                   |
 | `--misses`                       | `inspect` | adds what missed to what hit                                 |
-| `--id`                           | `inspect` | reads the selector as a full id                              |
+| `--id`                           | `inspect` | reads the selector as a ref ID                               |
 | `--limit <n>`                    | `inspect` | stops the answer at `n` lines, 1000 by default               |
 | `--skip-functions`               | `check`   | leaves function names unchecked; not built yet               |
 | `--functions "<command>"`        | all       | starts a [plugin](plugins.md#modes) for functions; not built |

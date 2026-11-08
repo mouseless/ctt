@@ -28,7 +28,7 @@ There are no `if`s: kinds and other filters live in the selector.
 ## Selectors
 
 ```text
-type.entity method#delete[name^="Del"]
+type.entity method#delete[id^="Del"]
 │    │      │     │      └ attribute filter
 │    │      │     └ id
 │    │      └ element: a kind
@@ -47,7 +47,7 @@ a name, as in CSS:
 ```css
 type#order-line                   /* OrderLine */
 type#order\.line                  /* Order.Line, a dot in its name */
-type#(plural(attr(name)))         /* computed: tree text, matched exactly */
+type#(plural(attr(id)))           /* computed: tree text, matched exactly */
 method#(var(--initializer-names)) /* any of a list */
 type#("List<T>")                  /* symbols, as the tree writes them */
 ```
@@ -55,16 +55,16 @@ type#("List<T>")                  /* symbols, as the tree writes them */
 **Attributes.**
 
 ```css
-method[name^="Get"]               /* starts with */
-property[name$="Description"]     /* ends with */
-type[name*="Order"]               /* contains */
-type[name="Order"]                /* is, exactly: case and all */
+method[id^="Get"]                 /* starts with */
+property[id$="Description"]       /* ends with */
+type[id*="Order"]                 /* contains */
+type[id="Order"]                  /* is, exactly: case and all */
 type[abstract=false]              /* numbers and booleans are bare */
 type[rank]                        /* truthy */
 [value>=100][value<200]           /* a range, as media queries write it */
 type.entity                       /* has the mark, as [entity] */
 property[ui-data.visible]         /* its child node's attribute: [ui-data[visible]] */
-parameter[method#update]          /* its owner: a parameter of update */
+parameter[method#update]          /* its parent: a parameter of update */
 property[property-type[is-enum]]  /* across a ref */
 ```
 
@@ -79,7 +79,7 @@ property[property-type[is-enum]]  /* across a ref */
   item of a list, passing every filter, as in
   `method.api-action([method="GET"])`.
 - Every short filter has a long form, a pseudo-class, spaces allowed but not
-  needed: `[name^="Get"]` is `:attr(name ^= "Get")`, `.entity` is
+  needed: `[id^="Get"]` is `:attr(id ^= "Get")`, `.entity` is
   `:attr(entity)`, `..label` is `:rel(label)`.
 
 **Relations.** `..x` has the relation, as `:rel(x)`; `.role` on the far end is
@@ -124,8 +124,8 @@ a rule that isn't nested, `&` is `:scope`, as in CSS. `:root` is the tree's top
 node.
 
 **Combining.** Order is free within a compound; `.a.b` and several brackets mean
-"and", `:is(.a, .b)` "or". On a target node, `.x` and `[x]` read its source, and
-its own attributes are never filterable.
+"and", `:is(.a, .b)` "or". On a target node, `#x`, `.x` and `[x]` read its
+source, and its own attributes are never filterable.
 
 > [!IMPORTANT]
 >
@@ -161,7 +161,7 @@ data-table { value: { "rows": 10 }; }                     /* error: value isn't 
 ```
 
 **Content.** `content` gives what any place holds, so no kind has a `content`
-attribute: `::x { content: v; }` is the owner's `x: v`, and on a position it
+attribute: `::x { content: v; }` is its node's `x: v`, and on a position it
 fills that position.
 
 **Nested rules.** A nested rule only selects: `type.entity { ui-route { ... } }`
@@ -177,7 +177,7 @@ relative to its parent, as in CSS nesting:
 
 ## Map rules
 
-A map rule names a target owner and the attribute it fills, as a target rule
+A map rule names a target node and the attribute of it to fill, as a target rule
 does; its value is source nodes:
 
 ```css
@@ -193,13 +193,13 @@ does; its value is source nodes:
 }
 ```
 
-- `select()`'s selectors are relative to the owner's source; one starting with
-  `:root` searches from the source's root.
+- `select()`'s selectors are relative to the target node's source; one starting
+  with `:root` searches from the source's root.
 - Rules filling one attribute merge, in order, a source reached twice getting
   one position. `exclude()` takes source nodes out; `none` empties it.
 - `page-title { actions: ... }` fills every position;
   `::actions(:source(...)) { content: ... }` fills some.
-- A single attribute with no map takes its owner's source.
+- A single child node with no map takes its parent's source.
 
 Map and target rules take turns as the target is drilled, an export asking for
 it node by node ([Layer](layer.md#drilling)).
@@ -208,13 +208,13 @@ it node by node ([Layer](layer.md#drilling)).
 
 ```css
 @target {
-  page { path: kebab(attr(name)); }
+  page { path: kebab(attr(id)); }
   page.query {
-    title: { text: localize(title(attr(name))); }
+    title: { text: localize(title(attr(id))); }
     component: data-table { rows: 10; }
   }
   page.query::title page-title::actions(:source(method.initializer)) {
-    content: button { label: localize(title(attr(name))); }
+    content: button { label: localize(title(attr(id))); }
   }
   data-table::columns(.label) data-table--column { frozen: true; }
 }
@@ -235,10 +235,10 @@ it node by node ([Layer](layer.md#drilling)).
 A value is a literal or a call. Calls are prefix and nest:
 
 ```text
-title(attr(name of first(select(property#name))))
-│     │         │  │     └ source nodes, by selector
-│     │         │  └ one of them, none when nothing matches
-│     │         └ the node to read, :scope when left out
+title(attr(id of first(select(property#name))))
+│     │       │  │     └ source nodes, by selector
+│     │       │  └ one of them, none when nothing matches
+│     │       └ the node to read, :scope when left out
 │     └ an attribute of a node
 └ a function of the result
 ```
@@ -254,20 +254,23 @@ title(attr(name of first(select(property#name))))
   elsewhere. On a target node it starts from the source. `first()` picks one,
   none when nothing matches; `exclude()` takes nodes out of a list.
 - **`attr(name of node, fallback)`** reads any node's attribute; `of` defaults
-  to `:scope`, and nesting walks: `attr(name of attr(namespace))`. On a target
+  to `:scope`, and nesting walks: `attr(id of attr(namespace))`. On a target
   node it reads the source.
 - **`var(--name)`** reads a custom property, as in CSS: any name starting with
   `--`, holding a value or a comma-separated list. It's inherited along the path
   the selector walked, refs included, a deeper value overriding it, with no
-  phase. `@config` sets one for every node, the last one in require order
-  winning, and a rule sets one on its nodes, `--page-name: attr(name);`, for the
-  rules below them. A custom property is never exported: it lives only for
-  `var()`.
+  phase. `@config`'s `custom` sets one for every node, the last one in require
+  order winning, and a rule sets one on its nodes, `--page-name: attr(id);`,
+  for the rules below them. A custom property is never exported: it lives only
+  for `var()`. On a target, where a node's own attributes are never read, it's
+  how a value passes down, or the value goes onto the source in a source rule.
 
   ```css
   @config {
-    --base-namespace: "Baked.Playground";
-    --initializer-names: "With" !default;    /* unless a sheet set it already */
+    custom {
+      --base-namespace: "Baked.Playground";
+      --initializer-names: "With" !default;  /* unless a sheet set it already */
+    }
   }
   ```
 
@@ -360,7 +363,7 @@ with each language's value, to the target's locale:
 
 ```css
 @target {
-  page { title: localize(attr(name)); }   /* attr(name): its source's name */
+  page { title: localize(attr(id)); }     /* attr(id): its source's ID */
 }
 ```
 
@@ -384,9 +387,9 @@ nothing either.
 > A key missing from the source is its own value in every language, and the run
 > warns about it; a source with no locale at all gets one warning.
 
-A language is a key-value entry, whose key reads as its name: `locale >
-language` matches each one, and `attr(name)` gives `en`, as an
-[export](export.md) naming a file per language does.
+A language is a key-value entry, whose key reads as its tree's [ID](tree.md#id)
+attribute: `locale > language` matches each one, and `attr(id)` gives `en` with
+the default config, as an [export](export.md) naming a file per language does.
 
 > [!NOTE]
 >

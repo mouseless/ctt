@@ -40,6 +40,9 @@ The name may change, so docs prose says it as little as possible: "the
 language" for the language, and a run or a build for what the tool does ("the
 run warns"), never "bake warns". Commands, `.bake` files and titles keep it.
 
+Docs prose writes "ID" and "ref ID" (a node's IDs joined with `.`, used by refs,
+relations and `inspect --id`), never "id" or "full id"; code keeps `id`.
+
 Naming a language construct: CSS's word if CSS has one, else JavaScript's,
 kebab-cased; bake invents only what neither has (the user's rule, in
 [docs/language/README.md](../docs/language/README.md)). Check this before

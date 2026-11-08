@@ -26,7 +26,7 @@ call; going past it fails the run.
 
 JSON-RPC 2.0 over stdin and stdout, each message framed as in LSP: a
 `Content-Length` header, a blank line, the JSON. Both sides answer
-asynchronously, matching responses by id, since either may be waiting on the
+asynchronously, matching responses by ID, since either may be waiting on the
 other. The plugin's stderr is a log, passed through.
 
 ```text
@@ -38,4 +38,4 @@ other. The plugin's stderr is a log, passed through.
 
 - In guest mode the parent sends the same list in a `register` request.
 - `call` passes a node as its own JSON object, without child lists, with its
-  full id in `$id`. A JSON-RPC error fails the run at the call's rule.
+  ref ID in `$id`. A JSON-RPC error fails the run at the call's rule.

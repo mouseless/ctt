@@ -113,7 +113,7 @@ opposite ── ( ── NAME ── <role> ── ) ──▶
 
 ```css
 type {
-  name: string;              /* a primitive */
+  id: string;                /* a primitive */
   dir: string?;              /* optional */
   aliases: string*;          /* a list */
   visible: true;             /* a default */
@@ -135,7 +135,7 @@ type {
 
 | Multiplier | Means                | As                  |
 | ---------- | -------------------- | ------------------- |
-| none       | one, required        | `name: string;`     |
+| none       | one, required        | `id: string;`       |
 | `?`        | none or one          | `dir: string?;`     |
 | `*`        | a list, none or more | `aliases: string*;` |
 
@@ -217,7 +217,7 @@ A kind holding an inline kind, as a file, `Column` being `data-table--column`:
 }
 ```
 
-A schema of types and their members (abridged; every `name` is a string):
+A schema of types and their members (abridged; every `id` is a string):
 
 ```json
 {
@@ -227,14 +227,14 @@ A schema of types and their members (abridged; every `name` is a string):
   "$defs": {
     "Type": {
       "properties": {
-        "name": { "type": "string" },
+        "id": { "type": "string" },
         "properties": { "type": "array", "items": { "$ref": "#/$defs/Property" }, "default": [] },
         "methods": { "type": "array", "items": { "$ref": "#/$defs/Method" }, "default": [] },
         "abstract": { "type": "boolean", "default": false }
       }
     },
-    "Property": { "properties": { "name": { ... } } },
-    "Method": { "properties": { "name": { ... } } }
+    "Property": { "properties": { "id": { ... } } },
+    "Method": { "properties": { "id": { ... } } }
   }
 }
 ```
@@ -245,6 +245,5 @@ A schema of types and their members (abridged; every `name` is a string):
 
 - [Tree](tree.md)
 - [Attribute](attribute.md)
-- [Node](node.md)
 - [Import](import.md)
 - [Rule](rule.md)

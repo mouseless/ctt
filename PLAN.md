@@ -3,7 +3,7 @@
 The item in progress, from the language maturization milestone of
 [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** the docs, at [language/node.md](docs/language/node.md),
+**Pick up here:** the docs, at [language/attribute.md](docs/language/attribute.md),
 revised with the user section by section as the README, `sheet.md`, `tree.md`,
 `schema.md` and `import.md` were, per the docs conventions in
 [.agents/specific.md](.agents/specific.md); a gap the user settles on the way
@@ -49,7 +49,6 @@ Each file is revised with the user, section by section, as the README was:
 - [x] [language/tree.md](docs/language/tree.md)
 - [x] [language/schema.md](docs/language/schema.md)
 - [x] [language/import.md](docs/language/import.md)
-- [ ] [language/node.md](docs/language/node.md)
 - [ ] [language/attribute.md](docs/language/attribute.md)
 - [ ] [language/rule.md](docs/language/rule.md): JSON values, revisited
 - [ ] [language/layer.md](docs/language/layer.md): its mermaid diagram in ASCII
@@ -69,14 +68,9 @@ Found by migrating the docs; each stands as a quote or comment in the files
 named. Each is settled in [redesign/](redesign/), then fixed in the docs where
 it stands, and dropped from here; in settling order:
 
-- [ ] **Ids:** which attribute is a kind's id, always `name` today, and how a
-      child node without one (`ui-data`) is identified: its full id, `--id`
-      path, and what `#x` matches on it; the id attribute likely named in
-      `@config` ([node.md](docs/language/node.md))
-- [ ] **Storage:** key casing (camelCase today), and how `@import` merges child
-      nodes and lists without ids ([attribute.md](docs/language/attribute.md),
-      [tree.md](docs/language/tree.md))
-- [ ] **Writable fields:** what stays read-only beside `name` and the id, now
+- [ ] **Storage:** key casing, camelCase today
+      ([attribute.md](docs/language/attribute.md))
+- [ ] **Writable fields:** what stays read-only beside the ID, now
       that rules build the tree's own children too
       ([attribute.md](docs/language/attribute.md))
 - [ ] **Owned node lists:** whether each `{ ... }` adds an item to `tag: tag*`,
@@ -99,10 +93,6 @@ it stands, and dropped from here; in settling order:
 - [ ] **Schema export:** writing a tree's schema, source or target, merged, as
       a JSON Schema file: how `@export` names it, and how the `$` types and
       inline kinds are written ([export.md](docs/language/export.md))
-- [ ] **Ids on target nodes:** whether `#x` on a target node reads its source's
-      name, as `.x` and `[x]` do ([node.md](docs/language/node.md))
-- [ ] **Roots:** `page` and `layout`, always there, against `:root`'s
-      `pages: page*` filled by a map ([node.md](docs/language/node.md))
 - [ ] [ROADMAP.md](ROADMAP.md) and the coverage check's gaps
       ([evals/baked-coverage/](evals/baked-coverage/README.md#gaps)): each item
       in the new terms, dropping what the redesign settles (likely "Any JSON

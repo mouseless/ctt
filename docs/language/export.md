@@ -16,7 +16,7 @@
       file: concat("out/pages/", attr(dir), "/", kebab(attr(name)), ".page.json");
     }
     locale > language {
-      file: concat("out/locale.", attr(name), ".json");
+      file: concat("out/locale.", attr(id), ".json");
     }
   }
 }
@@ -29,8 +29,8 @@
 
 - The tree is a prelude, `@export target { ... }`, or an inner block, as above;
   the body is rules, always in braces.
-- Its rules set `file:`, a whole path, built with `concat()` and read from the
-  node's source, as target rules read.
+- Its rules set `file:`, a whole path, built with `concat()`. They read only the
+  exported tree, never a target node's attached source.
 - A file holds an object made of what the selector picked: a node writes its
   attributes, and an attribute (`::x`) itself under its key, so `:root::types`
   writes `{ "types": [ ... ] }`, the locale left out. A page or a language is

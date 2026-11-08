@@ -146,7 +146,7 @@ module Bake
         options.on(OPTION_DRY, described("Run in full but write nothing; say what would be written")) { scoped(OPTION_DRY) { @dry = true } }
         options.separator("\n#{COMMAND_INSPECT}:")
         options.on(OPTION_MISSES, described("Add the rules that missed, and what each expected, to what hit")) { scoped(OPTION_MISSES) { @misses = true } }
-        options.on(OPTION_ID, described("Read <selector> as a full id, as headings print it")) { scoped(OPTION_ID) { @id = true } }
+        options.on(OPTION_ID, described("Read <selector> as a ref ID, as headings print it")) { scoped(OPTION_ID) { @id = true } }
         options.on("#{OPTION_LIMIT} N", described("Stop the answer at N lines (default: #{Output::Explainer::LIMIT})")) { |count| scoped(OPTION_LIMIT) { @limit = limit(count) } }
         options.separator("\n#{COMMAND_CHECK}:")
         options.on(OPTION_SKIP_FUNCTIONS, described("Leave function names unchecked (not supported yet)")) { scoped(OPTION_SKIP_FUNCTIONS) { @unsupported << OPTION_SKIP_FUNCTIONS } }
