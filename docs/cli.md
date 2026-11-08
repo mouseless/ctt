@@ -26,8 +26,9 @@ bake [<entry>] check [--skip-functions] [options]
   running rules.
 - `inspect` explains a run ([inspect.md](inspect.md)).
 - `help` prints a doc, carried in the binary; alone, it lists them. A link to
-  another doc becomes the command printing it, code is indented, and an alert
-  starts with a mark for its type: `i` a note, `*` important, `!` a warning.
+  another doc becomes the command printing it, code is indented, an alert
+  starts with a mark for its type (`i` a note, `*` important, `!` a warning),
+  and a paragraph a command made too long is refilled to 80 columns.
 - A command word is always the command: `./run` for a folder named `run`.
 - `@require` and `@import` paths not starting with `./`, `../` or `/` are looked
   up in each `--lib`, then `BAKE_LIB` (split like `PATH`).

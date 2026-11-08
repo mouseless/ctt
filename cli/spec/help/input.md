@@ -1,0 +1,65 @@
+# Sample
+
+A link in parentheses gives its command after a comma ([Layer](layer.md)); one
+in a sentence, as [Sheet](sheet.md#paths) is, gives it in parentheses. A link
+whose text names a file is the command alone: see [cli.md](../cli.md), and
+[language/](README.md). Any other keeps its text: [bake.ebnf](../bake.ebnf), a
+[section](#tables) and a [site](https://example.com).
+
+## Tables
+
+| Concept         | What it is |
+| --------------- | ---------- |
+| [tree](tree.md) | JSON data  |
+| plain           | no link    |
+
+## Code
+
+```css
+@source {
+  type { entity: auto; }
+
+  method { dangerous: auto; }
+}
+```
+
+- A list item whose link, [Layer](layer.md), takes it past the line's end once
+  it is a command.
+- A list item:
+
+  ```json
+  { "types": [] }
+  ```
+
+## Alerts
+
+> [!NOTE]
+>
+> A note, its second line
+> aligned past the mark.
+
+> [!TIP]
+>
+> A tip.
+
+> [!IMPORTANT]
+>
+> An important point, whose link to [Layer](layer.md) takes it past the line's
+> end once it is a command.
+
+> [!WARNING]
+>
+> A warning.
+>
+> Its second paragraph.
+
+> [!CAUTION]
+>
+> A caution.
+
+---
+
+**Related:**
+
+- [Rule](rule.md)
+- [Functions](rule.md#functions)

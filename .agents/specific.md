@@ -188,6 +188,10 @@ them.
   options, exit codes, streams, files written, environment variables, and the
   envelope it wraps output in (the JSON document, styling). What an answer or an
   export holds belongs to the corpus, never to a CLI spec.
+- How `bake help` converts a doc (links, tables, code, alerts) is
+  `cli/spec/help_spec.cr`'s: it converts `cli/spec/help/input.md`, a sample
+  using each conversion once, and compares the whole with `people.txt` and
+  `agent.md`. A new conversion adds its case to all three.
 - `make test` runs the suite, one spec per case, named by its path.
   `IGNORED_FIXTURES` in `cli/spec/fixtures_spec.cr` marks cases pending; remove
   a name once it's green. Work group by group, simplest first; confirm

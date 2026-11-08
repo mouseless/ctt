@@ -36,9 +36,14 @@ module Bake
     AGENTS_TABLE = /<details>.*?\n(\|.*?)\n\n(.*?)\n\n<\/details>/m
     CODE_BLOCK   = /^( *)```\w*\n(.*?)^\1```\n/m
     CSS_FENCE    = /^( *)```css$/m
+    TABLE        = /^\|[^\n]*\|\n\|[- |]+\|\n(?:\|[^\n]*\|\n)*/m
     ALERT        = /^> \[!(\w+)\]\n>\n((?:>[^\n]*\n)*)/m
 
-    ALERT_MARKS  = {"NOTE" => "i", "TIP" => "+", "IMPORTANT" => "*", "WARNING" => "!", "CAUTION" => "x"}
+    ALERT_MARKS = {"NOTE" => "i", "TIP" => "+", "IMPORTANT" => "*", "WARNING" => "!", "CAUTION" => "x"}
+
+    WIDTH        = 80
+    LIST_ITEM    = /^ *(?:[-*]|\d+\.) /
+    WORD         = /(?:'#{COMMAND} [^']*'|\S)+/
     COMMAND      = "bake help"
     USAGE        = "#{COMMAND} <topic>"
     FOLDER_INDEX = "/README.md"
@@ -59,10 +64,74 @@ module Bake
       return @agent ? agent_index : index unless name
 
       topic = Help.find(name).not_nil!
-      doc = @agent ? (topic.agent || topic.human) : topic.human
 
-      text = linked(doc)
+      convert(@agent ? (topic.agent || topic.human) : topic.human)
+    end
+
+    # A doc as its reader gets it: links as the commands printing them,
+    # tables realigned, and for people, code and alerts as plain text.
+    def convert(doc : Doc) : String
+      text = wrapped(realigned(linked(doc)))
+
       @agent ? as_bake(text) : marked(indented(text))
+    end
+
+    # Each paragraph, list item and quoted one refilled to WIDTH, where a link
+    # turned into its command made a line longer; code, tables and headings
+    # stay as they are.
+    private def wrapped(text : String) : String
+      result = [] of String
+      paragraph = [] of String
+      fenced = false
+      text.split('\n').each do |line|
+        if fenced || line.lstrip.starts_with?("```") || !prose?(line)
+          result.concat(refilled(paragraph))
+          paragraph.clear
+          fenced = !fenced if line.lstrip.starts_with?("```")
+          result << line
+          next
+        end
+
+        if paragraph.any? && (line.lchop("> ").matches?(LIST_ITEM) || line.starts_with?("> ") != paragraph.first.starts_with?("> "))
+          result.concat(refilled(paragraph))
+          paragraph.clear
+        end
+        paragraph << line
+      end
+      result.concat(refilled(paragraph))
+
+      result.join('\n')
+    end
+
+    private def prose?(line : String) : Bool
+      body = line.lchop("> ")
+
+      !body.empty? && body != ">" && !body.starts_with?('|') && !body.starts_with?('#') &&
+        !body.starts_with?("---") && !body.starts_with?("[!") && !body.starts_with?('<')
+    end
+
+    # A paragraph's words filled greedily, its first line keeping its list
+    # marker and the rest aligned past it; one that fits stays as written,
+    # and a command is never broken.
+    private def refilled(paragraph : Array(String)) : Array(String)
+      return paragraph.dup if paragraph.all? { |line| line.size <= WIDTH }
+
+      quote = paragraph.first.starts_with?("> ") ? "> " : ""
+      text = paragraph.join(' ') { |line| line.lchop(quote) }
+      marker = text[LIST_ITEM]? || ""
+      prefix, hang = quote + marker, quote + " " * marker.size
+      lines = [] of String
+      line = nil
+      text.lchop(marker).scan(WORD) do |word|
+        longer = line ? "#{line} #{word[0]}" : "#{prefix}#{word[0]}"
+        if line && longer.size > WIDTH
+          lines << line
+          longer = "#{hang}#{word[0]}"
+        end
+        line = longer
+      end
+
+      lines << line.not_nil!
     end
 
     # Each alert unquoted, its type an ASCII mark starting its first line and
@@ -109,6 +178,16 @@ module Bake
       rows = rows.map { |row| linked(row, Path["."]) }.select { |row| row.split(" | ")[1].includes?(COMMAND) }
 
       "#{USAGE}\n\n#{aligned([head] + rows)}\n\n#{linked(table[2], Path["."])}\n\n#{topic_list}\n"
+    end
+
+    # Each table aligned again, as links turned into commands change its
+    # cells' widths.
+    private def realigned(text : String) : String
+      text.gsub(TABLE) do |table|
+        head, _, *rows = table.lines
+
+        "#{aligned([head] + rows)}\n"
+      end
     end
 
     # A markdown table, its cells padded to each column's widest.

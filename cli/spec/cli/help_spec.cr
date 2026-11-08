@@ -10,59 +10,6 @@ describe "bake help" do
     actual.output.should start_with("# Rule\n")
   end
 
-  it "turns a link to another doc into the command printing it" do
-    actual = cli(["help", "rule"], scratch_dir)
-
-    actual.output.should contain("in a later tier (Layer, 'bake help layer')")
-    actual.output.should_not contain("(layer.md)")
-  end
-
-  it "names the command alone when a link's text is a file name" do
-    actual = cli(["help", "sheet"], scratch_dir)
-
-    actual.output.should contain("see 'bake help cli'")
-  end
-
-  it "keeps only the text of a link to a doc bake doesn't carry" do
-    actual = cli(["help", "language"], scratch_dir)
-
-    actual.output.should contain("The syntax is bake.ebnf, in W3C EBNF")
-  end
-
-  it "indents a code block, dropping its fences" do
-    actual = cli(["help", "tree"], scratch_dir)
-
-    actual.output.should contain("as strict JSON:\n\n    @import source tree \"./model.json\";\n")
-    actual.output.should_not contain("```")
-  end
-
-  it "indents a code block in a list item past the item's text" do
-    actual = cli(["help", "schema"], scratch_dir)
-
-    actual.output.should contain("\n      data-table {\n")
-    actual.output.should_not contain("```")
-  end
-
-  it "marks an alert by its type, with no bar" do
-    actual = cli(["help", "tree"], scratch_dir)
-
-    actual.output.should contain("\n! Not built yet: the target tree, and the locale.\n\n")
-    actual.output.should_not contain("[!WARNING]")
-  end
-
-  it "aligns an alert's later lines past its mark" do
-    actual = cli(["help", "tree"], scratch_dir)
-
-    actual.output.should contain("in every language, and bake\n  warns about it;")
-  end
-
-  it "fences a sheet as bake for an agent, where the human doc says css" do
-    actual = cli(["--agent", "help", "tree"], scratch_dir)
-
-    actual.output.should contain("```bake\n@import source tree \"./model.json\";\n")
-    actual.output.should_not contain("```css")
-  end
-
   it "prints the agent version under an agent" do
     actual = cli(["--agent", "help", "language"], scratch_dir)
 
