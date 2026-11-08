@@ -1,0 +1,232 @@
+---
+order: 6
+---
+
+# Cross-link
+
+> [!WARNING]
+>
+> Not built yet: `rel()` and `opposite()`.
+
+References and relations are [attributes](attribute.md) that link a node to
+others across the tree. A reference points one way, at one node; a relation may
+bind both of its ends, and mark the far end with a role. They decide what a
+[selector](rule.md#selectors) can cross or match. Rules give them in the
+[build phase](layer.md#phases), before any configure:
+
+```text
+<cross-link> =
+──┬─ <ref> ─┬──▶
+  ╰─ <rel> ─╯
+```
+
+## References
+
+`KIND` is a kind's [name](sheet.md#names):
+
+```text
+<ref> =
+ref ── ( ── KIND ── ) ──▶
+```
+
+```css
+@source schema {
+  type { sort-by: ref(property)?; }
+}
+```
+
+A reference links to a node, holding its [ref ID](tree.md#ref-id), and takes a
+node, `first(select(...))`, or `none`; left `auto`, it's an error. `->` crosses
+it (`type::sort-by -> property`), and a filter follows it, brackets nesting
+(`type[sort-by[id^="Created"]]`). A space never walks it.
+
+A ref's value is escaped as a ref ID is, so `Order\.Line.Cancel` can't clash
+with `Order.Line.Cancel`. One naming two nodes, as overloads do, is a build
+error where it's named; duplicates alone are fine. One naming no node leaves the
+ref absent.
+
+### Example
+
+```css
+@source tree {
+  "types": [
+    { "id": "Order", "properties": [{ "id": "Id" }] }
+  ]
+}
+
+@source {
+  type#order { sort-by: first(select(property#id)); }
+}
+```
+
+The tree stores a reference as the node's ref ID, e.g. `"sortBy": "Order.Id"`.
+
+<details>
+<summary>JSON Schema</summary>
+
+```json
+{
+  "$defs": {
+    "Type": {
+      "properties": {
+        "sortBy": { "$ref": "#/$defs/$Ref", "$kind": "Property" }
+      }
+    }
+  }
+}
+```
+
+</details>
+
+## Relations
+
+`NAME` is an attribute's [name](sheet.md#names), and `ROLE` a relation's far-end
+role:
+
+```text
+<rel> =
+rel ── ( ──┬─ KIND ─┬── <role> ── ) ──┬────────────────┬──▶
+           ╰─ any ──╯                 ╰─ <opposite> ───╯
+
+<opposite> =
+opposite ── ( ── NAME ── <role> ── ) ──▶
+
+<role> =
+──┬────────────────┬──▶
+  ╰─ , ── ROLE ────╯
+```
+
+A relation links a node to others, and its far end may get a role, an attribute
+of its own marking it. `rel(kind, role)` names the far end's kind, or `any`, and
+its role; `opposite(attribute, role)` names the attribute leading back, on the
+far end, and this end's role:
+
+```css
+@source schema {
+  type {
+    label: rel(property, label)?;                                /* one-way to-one */
+    keys: rel(property, key)*;                                   /* one-way to-many */
+    locates: rel(type, locatable) opposite(queried-by, query)?;  /* one-to-one */
+    parts: rel(type, part) opposite(part-of, whole)*;            /* one-to-many */
+  }
+  parameter { property: rel(property) opposite(parameter)?; }    /* no roles */
+  label { localized: true; }                                     /* a role with attributes */
+}
+```
+
+A relation takes nodes, `select(...)`, or one, `first(select(...))`, or `none`.
+The two ends of an opposite bind: writing either sets the other, and changing or
+removing one unbinds the old far end. One with a way back to a list is
+one-to-many: a part has one whole, so adding it to another whole's list, or
+writing its `part-of`, moves it.
+
+A to-one given several nodes is an error at the rule, naming them; write
+`first()` to pick one. A node of another kind is an error too. `first()` of no
+match is none, and a relation given none stays unset. A pair's writes sort as
+one list, by order, then where they're written; the last wins and unbinds what
+earlier ones bound.
+
+### Roles
+
+The far end gets its role while the relation reaches it, or when a rule marks
+it: a mark, or a child node when a kind named after the role exists, e.g.
+`label { localized: true; }`. A role is writable: a rule may mark one with no
+relation, and edit its attributes as any node's; removing the relation leaves a
+mark a rule wrote.
+
+```css
+@source {
+  property#code { label: auto; }               /* marked, with no relation */
+  property.label label { localized: false; }   /* a role that's a node, edited */
+}
+```
+
+A role exists only when named: `opposite(parameter)` gives the property no role,
+so `property..parameter` is the way to tell it's bound. A role may share the
+relation's name on another kind, as `label: rel(property, label)?` does, but not
+on the same kind: `base: rel(type, base)?` is a build error.
+
+### Reading
+
+`::x ->` crosses a relation, `..x` has one, and `.role` on the far end is one;
+`.x` on the relation's side is an error:
+
+```css
+type::label -> property   /* the property a type's label points to */
+type..label               /* a type that has a label */
+property.label            /* a property that is a label */
+```
+
+### Example
+
+```css
+@source tree {
+  "types": [
+    {
+      "id": "Order",
+      "properties": [{ "id": "Id" }, { "id": "Name" }, { "id": "Code" }]
+    },
+    { "id": "Orders" }
+  ]
+}
+
+@source {
+  type#order { label: first(select(property#name)); }  /* set */
+  type#order { label: first(select(property#code)); }  /* change */
+  type#order { keys: select(property#id); }
+
+  /* from the far end: this also sets Orders' locates */
+  type#order { queried-by: first(select(:root type#orders)); }
+}
+```
+
+The tree stores a relation as the far end's ref ID, e.g.
+`"label": "Order.Code"`, or an array of them on a to-many. The far end stores
+its role as `true`, or an object when the role is a node.
+
+<details>
+<summary>JSON Schema</summary>
+
+The first three relations above:
+
+```json
+{
+  "$defs": {
+    "Type": {
+      "properties": {
+        "label": {
+          "$ref": "#/$defs/$Rel",
+          "$kind": "Property",
+          "$role": "label"
+        },
+        "keys": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/$Rel",
+            "$kind": "Property",
+            "$role": "key"
+          }
+        },
+        "locates": {
+          "$ref": "#/$defs/$Rel",
+          "$kind": "Type",
+          "$role": "locatable",
+          "$opposite": ["queried-by", "query"]
+        }
+      },
+      "required": ["keys"]
+    }
+  }
+}
+```
+
+</details>
+
+---
+
+**Related:**
+
+- [Attribute](attribute.md)
+- [Extension](extension.md)
+- [Tree](tree.md)
+- [Rule](rule.md)

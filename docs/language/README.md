@@ -165,6 +165,9 @@ The target tree it builds, a page with a table:
 - [Schema](schema.md): a tree's shape, what its nodes and attributes may be
 - [Tree](tree.md): JSON data made of nodes, the source in and the target out
 - [Attribute](attribute.md): a node's named value
+- [Extension](extension.md): marks and child nodes, extending the tree
+- [Cross-link](cross-link.md): references and relations, linking nodes across
+  the tree
 - [Rule](rule.md): transforms a tree, or maps the source into the target
 - [Layer](layer.md): which rule runs first, and which one wins
 - [Import](import.md): a tree's schema and data, from files

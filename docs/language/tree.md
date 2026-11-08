@@ -9,7 +9,8 @@ order: 3
 > Not built yet: the target tree.
 
 A tree is JSON data shaped by a [schema](schema.md). A run reads the source tree
-and builds the target tree from it:
+and builds the target tree from it; [rules](rule.md) transform both, and an
+[export](export.md) writes them out:
 
 ```json
 {
@@ -54,9 +55,9 @@ run leaves it.
 ## ID
 
 A node's ID is its `id` attribute, unless [config](config.md) names another,
-per tree. A selector's `#cancel` finds a node by its ID, matched as
-[names](rule.md#selectors) are, while `[id="Cancel"]` matches the text exactly,
-case and all.
+per tree, and it's read-only. A selector's `#cancel` finds a node by its ID,
+matched as [names](rule.md#selectors) are, while `[id="Cancel"]` matches the
+text exactly, case and all.
 
 > [!NOTE]
 >

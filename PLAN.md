@@ -3,15 +3,9 @@
 The item in progress, from the language maturization milestone of
 [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** the docs, at [language/attribute.md](docs/language/attribute.md),
-revised with the user section by section as the README, `sheet.md`, `tree.md`,
-`schema.md` and `import.md` were, per the docs conventions in
-[.agents/specific.md](.agents/specific.md); a gap the user settles on the way
-goes into `next.bake` and the docs at once. The redesign is settled in
-[redesign/next.bake](redesign/next.bake), whose opening comment lists what's
-settled; relations are settled in [redesign/relations/](redesign/relations/),
-each file opening with what's settled for its relation. No grammar probe: no
-built behaviour changed.
+**Pick up here:** the user's review of
+[language/rule.md](docs/language/rule.md), then the checklist below. Settled
+points go into [redesign/next.bake](redesign/next.bake) and the docs at once.
 
 ## bake: CSS-ify Schema Syntax
 
@@ -46,10 +40,12 @@ Each file is revised with the user, section by section, as the README was:
 
 - [x] [language/README.md](docs/language/README.md)
 - [x] [language/sheet.md](docs/language/sheet.md)
-- [x] [language/tree.md](docs/language/tree.md)
 - [x] [language/schema.md](docs/language/schema.md)
-- [ ] [language/attribute.md](docs/language/attribute.md)
-- [ ] [language/rule.md](docs/language/rule.md): JSON values, revisited
+- [x] [language/tree.md](docs/language/tree.md)
+- [x] [language/attribute.md](docs/language/attribute.md)
+- [x] [language/extension.md](docs/language/extension.md)
+- [x] [language/cross-link.md](docs/language/cross-link.md)
+- [ ] [language/rule.md](docs/language/rule.md): revised, awaiting review
 - [ ] [language/layer.md](docs/language/layer.md): its mermaid diagram in ASCII
 - [x] [language/import.md](docs/language/import.md)
 - [ ] [language/export.md](docs/language/export.md)
@@ -68,20 +64,6 @@ Found by migrating the docs; each stands as a quote or comment in the files
 named. Each is settled in [redesign/](redesign/), then fixed in the docs where
 it stands, and dropped from here; in settling order:
 
-- [ ] **Storage:** key casing, camelCase today
-      ([attribute.md](docs/language/attribute.md))
-- [ ] **Writable fields:** what stays read-only beside the ID, now
-      that rules build the tree's own children too
-      ([attribute.md](docs/language/attribute.md))
-- [ ] **Owned node lists:** whether each `{ ... }` adds an item to `tag: tag*`,
-      what counts as given twice, how a rule edits or removes some items, and
-      whether a second `owner: { ... }` on a single node configures it or
-      replaces it ([inspect.md](docs/inspect.md),
-      [attribute.md](docs/language/attribute.md))
-- [ ] **Fields a kind lacks:** giving an attribute to a node whose kind lacks
-      it, skipped or an error, as an annotation's `target:` skipped it
-      ([attribute.md](docs/language/attribute.md),
-      [errors.md](docs/language/errors.md))
 - [ ] **Inspect:** its `<property>` argument, words and marks now that rules
       give attributes; its `<target>` is `source`, `map` or `target`
       ([cli.md](docs/cli.md), [inspect.md](docs/inspect.md))

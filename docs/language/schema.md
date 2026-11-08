@@ -6,11 +6,13 @@ order: 2
 
 > [!WARNING]
 >
-> Not built yet: `rel()` and `opposite()`, `json`, unions, a schema file's `$`
-> types and their arguments, and target schemas.
+> Not built yet: target schemas.
 
 A schema is a tree's shape: its kinds, and the attributes each kind's nodes
-have, written in place:
+have. This page covers kinds and schema files, leaving attribute types to
+[Attribute](attribute.md), [Extension](extension.md) and
+[Cross-link](cross-link.md). In a sheet, `@source schema` and `@target schema`
+write one in place:
 
 ```text
 <schema> =
@@ -36,8 +38,9 @@ have, written in place:
 }
 ```
 
-`JSON-SCHEMA` is inline JSON Schema, the block then starting with a string;
-either form writes the same JSON Schema a [schema file](#json-schema) holds.
+A block holds [attributes](attribute.md) and [kinds](#kind). `JSON-SCHEMA` is
+inline JSON Schema, the block then starting with a string; either form writes
+the same JSON Schema a [schema file](#json-schema) holds.
 
 > [!NOTE]
 >
@@ -46,156 +49,43 @@ either form writes the same JSON Schema a [schema file](#json-schema) holds.
 > ```
 >
 > A schema can also be [imported](import.md) from a file, the block above then
-> adding to it. Several schemas merge as JSON, in require order, imported and
-> written alike: objects by key, arrays by union.
+> adding to it. Several schemas, imported or written, merge as JSON in require
+> order: objects by key, arrays by union.
 
-## Block
+## Kind
 
-A kind is a block of its [attributes](attribute.md) and inline kinds. Below,
-`NAME` is a [name](sheet.md#names), `KIND` a kind's, `ROLE` a relation's far-end
-role, and `STRING` and `NUMBER` literals as JSON writes them:
+A kind is a name and its block, `NAME` being a [name](sheet.md#names):
 
 ```text
 <kind> =
 NAME ── <schema-block> ──▶
-
-<attribute> =
-──┬─ NAME ─┬── : ── <type> ──┬───────┬── ; ──▶
-  ╰─ * ────╯                 ├─ ? ───┤
-                             ╰─ * ───╯
-
-<type> =
-──┬─┬─ <primitive> ─┬─┬──▶
-  ▲ ├─ json ────────┤ ▼
-  │ ├─ <literal> ───┤ │
-  │ ╰─ <built> ─────╯ │
-  ╰────── | ──────────╯
-
-<primitive> =
-──┬─ string ──┬──▶
-  ├─ number ──┤
-  ├─ integer ─┤
-  ╰─ boolean ─╯
-
-<literal> =
-──┬─ STRING ─┬──▶
-  ├─ NUMBER ─┤
-  ├─ true ───┤
-  ╰─ false ──╯
-
-<built> =
-──┬─ <mark> ─┬──▶
-  ├─ KIND ───┤
-  ├─ any ────┤
-  ├─ <ref> ──┤
-  ╰─ <rel> ──╯
-
-<mark> =
-mark ──┬─────────────────────────┬──▶
-       ╰─ ( ── <primitive> ── ) ─╯
-
-<ref> =
-ref ── ( ── KIND ── ) ──▶
-
-<rel> =
-rel ── ( ── KIND ── <role> ── ) ──┬────────────────┬──▶
-                                  ╰─ <opposite> ───╯
-
-<opposite> =
-opposite ── ( ── NAME ── <role> ── ) ──▶
-
-<role> =
-──┬────────────────┬──▶
-  ╰─ , ── ROLE ────╯
 ```
 
-> [!NOTE]
->
-> A `<built>` type decides what exists, and so what a
-> [selector](rule.md#selectors) can match; any other type only holds a value.
-> Each tier [builds, then configures](layer.md#phases).
-
 ```css
-type {
-  id: string;                /* a primitive */
-  dir: string?;              /* optional */
-  aliases: string*;          /* a list */
-  visible: true;             /* a default */
-  size: number | "auto";     /* a union */
-  severity: "low" | "high";  /* an enum */
-  settings: json?;           /* any JSON */
-  entity: mark;              /* a mark */
-  route: mark(string)?;      /* a mark holding a value */
-  ui-data: ui-data?;         /* a child node */
-  extras: any*;              /* nodes of any kind */
-  sort-by: ref(property)?;   /* a link to a node */
-  extends: rel(type, base)?; /* a relation */
-  locates: rel(type, locatable) opposite(queried-by, query)?;  /* with its way back */
-  labels: label-set?;        /* an inline kind, below */
+data-table {
+  columns: column*;
 
-  label-set { *: string; }   /* any key */
+  column { title: string; }
 }
 ```
 
-| Multiplier | Means                | As                  |
-| ---------- | -------------------- | ------------------- |
-| none       | one, required        | `id: string;`       |
-| `?`        | none or one          | `dir: string?;`     |
-| `*`        | a list, none or more | `aliases: string*;` |
+A kind can be written inline, inside the kind holding it, as `column` is above.
+It then belongs to that kind, and rules name it after both, e.g.
+`data-table--column`, so another kind's `column` is a different one.
 
-As a name, `*` stands for any key, for key-value objects, as in `label-set`
-above.
-
-A kind can be written inline, inside the kind holding it, as `label-set` is
-above. It then belongs to that kind: inside the block it's `label-set`, while
-rules name it after both, `type--label-set`, so another kind's inline
-`label-set` is a different kind.
-
-Attributes at a block's top level belong to the root:
-`@target schema { pages: page*; }` gives `:root` its `pages`.
+Attributes at a block's top level belong to the root, as `pages` does in the
+`@target` schema at the top.
 
 ## JSON Schema
 
-A schema file is a [JSON Schema](https://json-schema.org/) document, saying what
-a block says. Every `$def` is a kind, named after it, `Type` being `type`, and
-one nested in a kind's `$defs` is that kind's inline kind, `DataTable`'s
-`Column` being `data-table--column`.
+A schema file is a [JSON Schema](https://json-schema.org/) document that says
+what a block says.
 
-The language's own types are the exception: `$defs` it knows by name, prefixed
-with `$`, never kinds themselves. A property refers to any of them by `$ref`,
-and arguments go beside it, in keywords prefixed the same way:
+Every `$def` is read as a kind, and one nested in a kind's `$defs` as its inline
+kind. The document's own properties are the root's attributes, and
+[Attribute](attribute.md) shows how each type is written.
 
-| Block                         | In the file                                                                |
-| ----------------------------- | -------------------------------------------------------------------------- |
-| a kind, `type`                | `{ "$ref": "#/$defs/Type" }`                                               |
-| an inline kind                | a `$def` inside its kind's, `{ "$ref": "#/$defs/DataTable/$defs/Column" }` |
-| `string`, ...                 | `{ "type": "string" }`, ...                                                |
-| `json`                        | `{ "type": ["object", "array", "string", "number", "boolean", "null"] }`   |
-| `mark`                        | `{ "$ref": "#/$defs/$Mark" }`                                              |
-| `mark(string)`                | `{ "$ref": "#/$defs/$Mark", "type": "string" }`                            |
-| `any`                         | `{ "$ref": "#/$defs/$Any" }`                                               |
-| `ref(type)`                   | `{ "$ref": "#/$defs/$Ref", "$kind": "Type" }`                              |
-| `rel(property, key)`          | `{ "$ref": "#/$defs/$Rel", "$kind": "Property", "$role": "key" }`          |
-| `opposite(queried-by, query)` | `"$opposite": ["queried-by", "query"]`, beside a `$Rel`                    |
-| `a \| b`                      | `{ "anyOf": [ ... ] }`                                                     |
-| `"a" \| "b"`                  | `{ "enum": ["a", "b"] }`                                                   |
-| a literal default             | `"default": true`, beside the type                                         |
-| `?`                           | left out of the kind's `required`                                          |
-| `*`                           | `{ "type": "array", "items": { ... } }`                                    |
-| `*` as a key                  | `"additionalProperties": { ... }`                                          |
-
-A `default` is filled in on load where a value is missing, and a property
-holding a list of kinds holds children, what a space and `:has()` walk. Any
-other keyword, `format` or `allOf` say, is left for editors and other tools, and
-a `$ref` outside the document is a build error, not supported yet.
-
-> [!NOTE]
->
-> The `$` types belong to the language, so a file needn't define them in its
-> `$defs`. A file also read by other JSON Schema tools defines them itself, for
-> those tools; the language reads them by name either way.
-
-A kind holding an inline kind, as a file, `Column` being `data-table--column`:
+The `data-table` kind above, as a file:
 
 ```json
 {
@@ -210,10 +100,9 @@ A kind holding an inline kind, as a file, `Column` being `data-table--column`:
       "$defs": {
         "Column": {
           "properties": {
-            "title": { "type": "string" },
-            "component": { "$ref": "#/$defs/$Any" }
+            "title": { "type": "string" }
           },
-          "required": ["component"]
+          "required": ["title"]
         }
       }
     }
@@ -221,7 +110,7 @@ A kind holding an inline kind, as a file, `Column` being `data-table--column`:
 }
 ```
 
-A schema of types and their members (abridged; every `id` is a string):
+A schema of types and their members, abridged:
 
 ```json
 {

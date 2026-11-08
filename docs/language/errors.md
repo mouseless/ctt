@@ -1,5 +1,5 @@
 ---
-order: 10
+order: 12
 ---
 
 # Build errors
@@ -44,9 +44,10 @@ main.bake:5:17: error: unknown attribute 'dangeros' on method
   (`extends: rel(type, extends)?`), or a far end's attribute of another type
   than the schema's.
 - Text in a filter without quotes (`[id^=get]`): text is always quoted.
-- A declaration editing a node's ID, its children or a ref, or an attribute its
-  kind doesn't declare; a value of a type its attribute doesn't
-  take, or `none` where the attribute isn't optional.
+- A declaration editing a node's ID, or an attribute its kind doesn't declare; a
+  value of a type its attribute doesn't take, or `none` where the attribute
+  isn't optional.
+- A list item given an ID another item of the list already has.
 - A ref left `auto`.
 - A required attribute without a default still empty when the run ends.
 - A to-one given several nodes, at the rule, naming them, or a node of another

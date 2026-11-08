@@ -1,10 +1,11 @@
 ---
-order: 7
+order: 9
 ---
 
 # Import
 
-`@import` brings a tree's files, its schema and its data, read as JSON:
+`@import` brings a tree's files, its schema and its data, read as JSON. Writing
+them in place instead is on [Schema](schema.md) and [Tree](tree.md):
 
 ```text
 <import> =
@@ -55,9 +56,7 @@ it matches. Several files merge: schemas as [JSON](schema.md), trees
 [by ID](tree.md#merging).
 
 A single file list can stand alone, its braces and colon dropped, as the first
-two lines do; no other at-rule has a one-line form. What's written in place
-instead, a [schema](schema.md) or a [tree](tree.md), goes in `@source schema`,
-`@source tree` and their target twins.
+two lines do; no other at-rule has a one-line form.
 
 ---
 

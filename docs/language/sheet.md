@@ -42,6 +42,10 @@ typical entry sheet:
 > and a run with no `@export` does nothing. Every other at-rule may stand in any
 > sheet.
 
+This page covers requires, paths, comments and names. The other at-rules have
+pages of their own: [Config](config.md), [Import](import.md),
+[Schema](schema.md), [Tree](tree.md), [Rule](rule.md) and [Export](export.md).
+
 ## Requires
 
 ```text

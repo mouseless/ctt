@@ -27,6 +27,8 @@ module Bake
       Topic.new("schema", doc("language/schema.md"), nil),
       Topic.new("tree", doc("language/tree.md"), nil),
       Topic.new("attribute", doc("language/attribute.md"), nil),
+      Topic.new("extension", doc("language/extension.md"), nil),
+      Topic.new("cross-link", doc("language/cross-link.md"), nil),
       Topic.new("rule", doc("language/rule.md"), nil),
       Topic.new("layer", doc("language/layer.md"), nil),
       Topic.new("import", doc("language/import.md"), nil),

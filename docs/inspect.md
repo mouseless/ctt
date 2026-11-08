@@ -126,11 +126,6 @@ line.
 (stopped at 1000 lines; narrow the selector or raise --limit)
 ```
 
-> [!IMPORTANT]
->
-> **Gap: Owned node lists.** How a list of child nodes adds, dedupes and drops
-> items, which these lines show.
-
 The limit counts a rule's lines, not the messages under them.
 
 - Each selector of a comma list gets its own miss line and warning; the rule's

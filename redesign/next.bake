@@ -41,9 +41,6 @@
    - opposite() follows its rel(...) directly, and the multiplier comes
      last: rel(type, locatable) opposite(queried-by, query)? (settled
      2026-11-08: only a relation has an opposite)
-   - opposite() follows its rel(...) directly, and the multiplier comes
-     last: rel(type, locatable) opposite(queried-by, query)? (settled
-     2026-11-08: only a relation has an opposite)
    - | is a union, TypeScript's way, of kinds, primitives or literals; an
      enum is a union of string literals, "primary" | "secondary", given in
      rules as a string; a bare name is always a kind, a primitive or a
@@ -73,8 +70,21 @@
      id on both unless set; a kind needn't have it, nor a node a value for
      it, the language generating a random one for its ref ID; a ref holds the
      ref ID, escaped (Order\.Line.Cancel), so it never clashes. Trees merge by
-     it: list items with the same id under the same owner merge, an item without one is added as new; a single child
-     node merges as an object, by key (settled 2026-11-08)
+     it: list items with the same id under the same parent merge, an item
+     without one is added as new; a single child node merges as an object, by
+     key (settled 2026-11-08)
+   - every attribute is writable but the id (settled 2026-11-08)
+   - child nodes: a second { ... } on a single one renews it with a new id,
+     dropping what the tree held for it; rules' values stay, renewal coming
+     before any rule builds or configures its attributes; in a
+     list each { ... } adds an item, its id generated when left out, so two
+     alike stay two, and one id given twice is a build error; a rule edits an
+     item by selecting it (tag#new { ... }), and exclude() takes items out
+     (settled 2026-11-08)
+   - a kebab-case name finds a tree key case-insensitively, dashes dropped;
+     an export always writes keys camelCase (settled 2026-11-08)
+   - giving a node an attribute its kind lacks is an error, even from a rule
+     matching several kinds, as #order does (settled 2026-11-08)
    - every node holds its parent in an attribute named after the parent's
      kind, undeclared, so a filter can test it: parameter[method#update]; a
      kind declaring an attribute by that name keeps its own, losing its parent

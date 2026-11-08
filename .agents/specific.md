@@ -40,6 +40,11 @@ The name may change, so docs prose says it as little as possible: "the
 language" for the language, and a run or a build for what the tool does ("the
 run warns"), never "bake warns". Commands, `.bake` files and titles keep it.
 
+`schema.md` holds the schema block, kinds and the JSON Schema file; values
+and lists live in `attribute.md`, marks and child nodes in `extension.md`,
+references and relations in `cross-link.md`, a section per type with its railroad, what rules give it, then
+`### In the tree` and `### JSON Schema` samples.
+
 Each docs/language/ page opens with frontmatter, `order: N`, its place in the
 spec's reading order; keep it, the README's Key Concepts and `bake help`'s
 topics (cli/src/bake/help.cr) in the same order. `bake help` drops it.
