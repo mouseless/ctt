@@ -89,6 +89,13 @@ custom properties in `config`.
 - `!default` on a declaration, editing only if still empty
   ([rule.md](docs/language/rule.md#declarations))
 
+## bake: JSON Values
+
+The `json` type and its literal values, braces whose first token is a string or
+brackets, accepted only on an attribute typed `json`
+([rule.md](docs/language/rule.md#declarations)), for baked's free-form inline
+data.
+
 ## bake: Standard Library
 
 The functions of [rule.md](docs/language/rule.md#functions), comparisons

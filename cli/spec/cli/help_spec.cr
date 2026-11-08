@@ -19,7 +19,7 @@ describe "bake help" do
   it "prints the human version otherwise" do
     actual = cli(["help", "language"], scratch_dir)
 
-    actual.output.should start_with("# Baked Rule Sheets")
+    actual.output.should start_with("# Language Specification\n")
   end
 
   it "prints a topic with no agent version to an agent too" do

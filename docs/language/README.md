@@ -1,41 +1,17 @@
-# Baked Rule Sheets (.bake) — Language Specification
+# Language Specification
 
 A rule sheet (`.bake`) is a CSS-like file that transforms a source tree into a
 target tree: what an application has into what a generator needs. Rules pick
 nodes as CSS picks elements, and a later rule overrides an earlier one.
 
-A source tree, one type:
+> [!WARNING]
+>
+> Not everything here is built yet. Each doc starts by naming what isn't, and a
+> sheet using an unbuilt part fails with "not supported yet". The exception is a
+> whole `@map` or `@target`: the run warns, skips it, and still runs the rest of
+> the sheet.
 
-```json
-{
-  "types": [
-    {
-      "name": "Order",
-      "properties": [{ "name": "Id" }, { "name": "Total" }, { "name": "PlacedAt" }],
-      "methods": [{ "name": "Cancel" }, { "name": "Ship" }]
-    }
-  ]
-}
-```
-
-The target tree built from it, a page with a table:
-
-```json
-{
-  "pages": [
-    {
-      "path": "orders",
-      "title": "Orders",
-      "table": {
-        "columns": [{ "title": "Total" }, { "title": "Placed At" }],
-        "actions": [{ "label": "Cancel" }, { "label": "Ship" }]
-      }
-    }
-  ]
-}
-```
-
-How a run gets from one to the other:
+How a run gets from a source tree to a target tree:
 
 ```text
               ┌─ sheet ───────────────────────────┐
@@ -49,103 +25,112 @@ target file ◀─┼─┼─ export ◀─ tree ◀─ rules ◀─┘  │ �
               └───────────────────────────────────┘
 ```
 
-The concepts, each with its own page:
+A source tree, one type:
 
-| Concept                   | What it is                                                  |
-| ------------------------- | ----------------------------------------------------------- |
-| [sheet](sheet.md)         | a `.bake` file, like the one below                          |
-| [tree](tree.md)           | JSON data made of nodes: the source tree in, the target out |
-| [schema](schema.md)       | a tree's shape: what its nodes and their attributes may be  |
-| [import](import.md)       | a tree's schema and data, from files                        |
-| [node](node.md)           | an item in a tree: a type, a page                           |
-| [attribute](attribute.md) | a node's named value                                        |
-| [rule](rule.md)           | transforms a tree, or maps the source into the target       |
-| [layer](layer.md)         | which rule runs first, and which one wins                   |
-| [export](export.md)       | a tree written to files                                     |
-| [config](config.md)       | a run's settings and custom properties                      |
-| [errors](errors.md)       | what bake reports when a sheet is wrong                     |
+```json
+{
+  "types": [
+    {
+      "name": "Order",
+      "properties": [
+        { "name": "Id" },
+        { "name": "Total" },
+        { "name": "PlacedAt" }
+      ]
+    }
+  ]
+}
+```
 
-The sheet behind the run:
+The sheet that runs on it:
 
 ```css
-/* the source tree and its shape, from the dump */
-@import source {
-  schema: "./model.schema.json";
-  tree: "./model.json";
-}
-
-/* the target tree's shape: pages, tables, columns, actions */
+@import source schema "./model.schema.json";
 @import target schema "./pages.schema.json";
 
-/* adds to the source schema */
+@import source tree "./model.json";
+
 @source schema {
-  /* a property can be hidden, a mark this sheet adds */
-  property { hidden: mark; }
+  property { hidden: mark; } /* extends with a hidden mark on properties */
 }
 
-/* source rules: transform the source tree */
 @source {
   /* ids stay hidden */
   property#id { hidden: auto; }
 }
 
-/* map rules: source nodes into target attributes */
 @map {
   /* a page per type */
   :root { pages: select(type); }
 
-  /* each page's table, its source the page's type */
-  page table {
-    /* a column per property that isn't hidden */
-    columns: select(property:not(.hidden));
-
-    /* an action per method */
-    actions: select(method);
-  }
+  /* each query page's table, its source the page's type */
+  query-page table { columns: select(property:not(.hidden)); }
 }
 
-/* target rules: transform the target tree */
 @target {
-  /* a page is named after its type's plural, and has a table */
-  page {
-    path: kebab(plural(attr(name)));
-    title: title(plural(attr(name)));
-    table: auto;
-  }
+  /* every page is a query page */
+  page { component: query-page; }
 
-  /* columns and actions are titled after their property or method */
+  /* a query page is titled after its type's plural */
+  query-page { title: plural(attr(name)); }
+
+  /* a column is titled after its property */
   column { title: title(attr(name)); }
-  action { label: title(attr(name)); }
 }
 
-/* writes the target tree out */
+@target schema {
+  query-page {
+    title: string;
+    table: table;
+  }
+  table { columns: column*; }
+  column { title: string; }
+}
+
 @export target {
-  /* the whole target tree, to one file */
   :root { file: "out/pages.json"; }
 }
 ```
 
-A target node remembers the source node a map rule made it from, so in a target
-rule `attr(name)` on a page reads its type's name, `Order`.
+The target tree it builds, a page with a table:
 
-> [!NOTE]
->
-> Bake only reads and writes JSON. A source tree usually comes from a dump, a
-> tool that turns code or components into JSON. Dumps are outside the language;
-> a sheet only sees their JSON.
+```json
+{
+  "pages": [
+    {
+      "component": {
+        "$type": "query-page",
+        "title": "Orders",
+        "table": {
+          "columns": [
+            { "title": "Total" },
+            { "title": "Placed At" }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+## Key Concepts
+
+- [Sheet](sheet.md): a `.bake` file, like the one above
+- [Tree](tree.md): JSON data made of nodes, the source in and the target out
+- [Schema](schema.md): a tree's shape, what its nodes and attributes may be
+- [Import](import.md): a tree's schema and data, from files
+- [Node](node.md): an item in a tree, such as a type or a page
+- [Attribute](attribute.md): a node's named value
+- [Rule](rule.md): transforms a tree, or maps the source into the target
+- [Layer](layer.md): which rule runs first, and which one wins
+- [Export](export.md): a tree written to files
+- [Config](config.md): a run's settings and custom properties
+- [Errors](errors.md): what a run reports when a sheet is wrong
+- [Syntax](../bake.ebnf): the grammar, in W3C EBNF
+- [Examples](../examples.md): bigger sheets, real baked features rewritten
+
+## About the Syntax
 
 Words come from CSS where it has one for the thing, otherwise from JavaScript,
-kebab-cased: `replace-all()` is JavaScript's `replaceAll`. Bake names only what
-neither has.
-
-The syntax is [bake.ebnf](../bake.ebnf), in W3C EBNF; what each construct means
-is in its concept's file, linked from the table above.
-[examples.md](../examples.md) has bigger sheets, real baked features rewritten
-in the language.
-
-> [!WARNING]
->
-> Not everything here is built yet. Each concept's file starts by naming what
-> isn't, and a sheet using an unbuilt part fails with "not supported yet". The
-> exception is a whole `@map` or `@target`: bake warns, skips it, and still runs
-> the rest of the sheet.
+kebab-cased: `replace-all()` is JavaScript's `replaceAll`. The language invents
+a name only where neither has one.

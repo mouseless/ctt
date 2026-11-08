@@ -32,6 +32,10 @@ Docs, each owning one kind of fact, in precedence order:
 Settle a spec ambiguity in its owning doc with the code change; don't patch
 around it.
 
+The name may change, so docs prose says it as little as possible: "the
+language" for the language, and a run or a build for what the tool does ("the
+run warns"), never "bake warns". Commands, `.bake` files and titles keep it.
+
 Naming a language construct: CSS's word if CSS has one, else JavaScript's,
 kebab-cased; bake invents only what neither has (the user's rule, in
 [docs/language/README.md](../docs/language/README.md)). Check this before
@@ -41,19 +45,20 @@ Each `docs/language/` file opens with what of it isn't built yet; building a
 construct takes it off, and anything unbuilt says "not supported yet" (a whole
 unbuilt block warns and is skipped). The parser grows the same way, fixture by
 fixture per [docs/bake.ebnf](../docs/bake.ebnf), never ahead of a construct.
-`docs/language/README.md` opens with a sample source and target tree, the
-process as a diagram, the concept table and the sample sheet; each concept is
-its own file, linked from that table, and `bake help` carries one topic per
-concept. A new concept gets its own file and a row there; each file stands alone
-and links rather than repeats, and ends with a `---` line, then `**Related:**`
-and a bullet list of links to the concepts it touches. A concept's details live
-in its own file only: another file names it and links there. Prose over bullets,
-an example for every rule, and an alert (`> [!WARNING]`, `[!IMPORTANT]`,
-`[!NOTE]`) for what must not be missed, "not built yet" included. Gaps still
-open in the redesign stand in the docs as alerts titled `**Gap: <title>.**`,
-matching the gaps in [PLAN.md](../PLAN.md). `docs/cli.md` owns what the command
-prints, `docs/inspect.md` what `inspect` answers, the language files what sheets
-mean.
+`docs/language/README.md` opens with the not-built warning, the process as a
+diagram, then a source tree, the sheet run on it and the target tree it builds,
+then a Key Concepts section, a bullet per page; docs prose calls them docs or
+pages, never concepts; each concept is its own file, linked from that table, and
+`bake help` carries one topic per concept. A new concept gets its own file and a
+row there; each file stands alone and links rather than repeats, and ends with a
+`---` line, then `**Related:**` and a bullet list of links to the concepts it
+touches. A concept's details live in its own file only: another file names it
+and links there. Prose over bullets, an example for every rule, and an alert (`>
+[!WARNING]`, `[!IMPORTANT]`, `[!NOTE]`) for what must not be missed, "not built
+yet" included. Gaps still open in the redesign stand in the docs as alerts
+titled `**Gap: <title>.**`, matching the gaps in [PLAN.md](../PLAN.md).
+`docs/cli.md` owns what the command prints, `docs/inspect.md` what `inspect`
+answers, the language files what sheets mean.
 
 `docs/agents/` holds the agent version of a doc where agents need other content:
 YAML instead of text, essentials instead of prose. The human doc then carries
@@ -159,7 +164,8 @@ one stays on one line (`entity { target: type; }`). Every setting and
 declaration ends with `;`, the last one too, unless it ends with `}`, where none
 follows. Lists are comma-separated. A comment gets a blank line before it,
 unless it follows a `{`, a blank line or another comment; a rule's reason stays
-right above its rule.
+right above its rule. The README's sample carries only rule reasons, as
+`inspect` shows them; no comments on at-rules, schemas or declarations.
 
 **Words**, in docs, output and code: a rule adds, removes or edits; a slot is
 filled, a node placed. "Set" is only for a `config` value or an environment

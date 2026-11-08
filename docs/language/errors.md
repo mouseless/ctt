@@ -48,7 +48,9 @@ main.bake:5:17: error: unknown attribute 'dangeros' on method
 - A to-one given several nodes, at the rule, naming them, or a node of another
   kind.
 - `.x` on a relation's side, where it's `..x`.
+- `:has()` or `~` on a target node.
 - A list in brackets (`path: ["a", "b"];`); lists take commas only.
+- JSON given to an attribute not typed `json`.
 - A list of more than one item where one value is expected, at the rule, naming
   the node.
 
@@ -56,8 +58,3 @@ main.bake:5:17: error: unknown attribute 'dangeros' on method
 >
 > **Gap: Fields a kind lacks.** Whether setting an attribute on a node whose
 > kind lacks it is an error or skipped, as an annotation's `target:` skipped it.
-
-> [!WARNING]
->
-> **Gap: A required node left empty.** A required node attribute with no node:
-> an error, as above, or a warning with a missing-component placeholder.

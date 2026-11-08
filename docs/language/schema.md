@@ -2,7 +2,7 @@
 
 > [!WARNING]
 >
-> Not built yet: `rel()` and `opposite()`, and target schemas.
+> Not built yet: `rel()` and `opposite()`, `json`, and target schemas.
 
 A schema is a tree's shape: its kinds, and the attributes each kind's nodes
 have. It's imported from a JSON Schema file, or written in place:
@@ -38,6 +38,7 @@ A kind is a block of its attributes, each `name: type;`
 | Type                                                        | Means                                                |
 | ----------------------------------------------------------- | ---------------------------------------------------- |
 | `string`, `number`, `integer`, `boolean`, `array`, `object` | a plain value, only configured                       |
+| `json`                                                      | any JSON, configured with a literal                  |
 | `mark(type)`, a simple type                                 | a value rules build: `mark` alone is `mark(boolean)` |
 | a kind (`title: page-title;`)                               | a child node, built                                  |
 | `any`                                                       | a child node of any kind, built                      |

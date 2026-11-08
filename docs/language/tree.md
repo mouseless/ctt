@@ -122,7 +122,7 @@ nothing either.
 
 > [!WARNING]
 >
-> A key missing from the source is its own value in every language, and bake
+> A key missing from the source is its own value in every language, and the run
 > warns about it; a source with no locale at all gets one warning.
 
 A language is a key-value entry, whose key reads as its name: `locale >

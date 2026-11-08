@@ -223,6 +223,14 @@ the sheets cite them.
 - **G16** [1] Member paths in `:is()`: an app names a member through its owners
   (`ReportPageSample.With`'s parameters); `input:is(:type#x :method#with
   :parameter)` is CSS's `:is(.a .b)`, unsaid.
+- **G17** [0] Kind families: `any` can't be narrowed, and a kind can't carry a
+  mark or an interface, so nothing groups kinds (a page's component, every
+  panel; U8, U15). Needed: a named union a field can refer to, of kinds and
+  simple types alike, `inline-data: string | json | boolean | number;` and
+  `data: inline-data | remote-data | computed-data | composite-data;`, or kinds
+  extending a base. A schema block's `a | b` is an enum of bare names today, so
+  a union of kinds written the same way would collide with it. (2026-11-08, from
+  the redesign)
 
 ## Questions
 

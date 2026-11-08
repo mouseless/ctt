@@ -5,8 +5,8 @@
 > Not built yet: map and target rules, skipped with a warning; in selectors `>`,
 > `->`, `~`, `::x` and positions, `:is()`, `:not()`, `:has()`, `:source()`,
 > `..x`, `:rel()`, `:scope`, `:root`, `#(...)`, `&` and `<`, `<=`, `>`, `>=`; in
-> declarations `!default`, nested rules and `content`; every value but literals;
-> functions.
+> declarations `!default`, nested rules, `content` and JSON values; every value
+> but literals; functions.
 
 A rule transforms a tree, or maps the source into the target: a selector picks
 nodes, as CSS picks elements, and its declarations give their attributes values.
@@ -127,6 +127,17 @@ node.
 "and", `:is(.a, .b)` "or". On a target node, `.x` and `[x]` read its source, and
 its own attributes are never filterable.
 
+> [!IMPORTANT]
+>
+> `:has()` and `~` are for source nodes only. A target node is matched once,
+> when it's built, against its path and its source; what grows around it later
+> must not change that. On a target node they're a build error;
+> `:source(:has(...))` tests its source instead.
+>
+> Settled on 2026-11-08 for performance alone: a target node never re-matched
+> keeps the target drill a single pass. Revisit if a sheet truly needs to test
+> the target's own structure.
+
 ## Declarations
 
 A declaration is `attribute: value;`; what the value does depends on the
@@ -140,7 +151,14 @@ type { ui-route: { path: "orders"; }; }      /* a ; after } is allowed and ignor
 
 Rules take no JSON: they give attributes values and build nodes, as CSS sets
 properties. Inline JSON is only for a tree or a schema ([Tree](tree.md),
-[Schema](schema.md)).
+[Schema](schema.md)), and for an attribute typed `json`, whose value is literal
+JSON: braces whose first token is a string, or brackets.
+
+```css
+inline-data { value: { "rows": 10, "frozen": true }; }   /* value: json */
+inline-data { value: [1, 2, 3]; }
+data-table { value: { "rows": 10 }; }                     /* error: value isn't json */
+```
 
 **Content.** `content` gives what any place holds, so no kind has a `content`
 attribute: `::x { content: v; }` is the owner's `x: v`, and on a position it
@@ -183,10 +201,19 @@ does; its value is source nodes:
   `::actions(:source(...)) { content: ... }` fills some.
 - A single attribute with no map takes its owner's source.
 
-> [!WARNING]
->
-> **Gap: A required node left empty.** A required attribute with no node: an
-> error, as relations say, or a missing-component placeholder and a warning.
+The target is built as exports ask for it, so map and target rules take turns.
+An export asks for a node; its list attributes ask the map rules for source
+nodes, and each becomes a node the target rules hit; then its attributes are
+asked in turn:
+
+| Attribute                 | Built                                       |
+| ------------------------- | ------------------------------------------- |
+| a plain value             | never: target rules configure it            |
+| a required, concrete kind | by itself, its owner's source unless mapped |
+| an optional or `any` kind | only when a rule asks: `auto`, a kind       |
+| a list                    | empty, map rules adding its items           |
+
+A required attribute no rule fills is an error.
 
 ## Target rules
 
@@ -210,7 +237,7 @@ does; its value is source nodes:
   `page ::title`, with a space, is any `::title` below a page. A path not
   starting at `:root` matches anywhere.
 - A rule reaching a node hits what's there however it got there, built in place
-  or by another rule, as long as it runs after the build. Data and action kinds
+  or by another rule, whenever it's built. Data and action kinds
   (`context-data`, `remote-action`, ...) come from the dump, like any other; the
   language names none.
 
@@ -232,7 +259,7 @@ title(attr(name of first(select(property#name))))
   value to null, and empties a list.
 - **Lists**: values separated by commas, as CSS writes `font-family`:
   `page-sizes: 5, 10, 25;`. A list takes no brackets; `[` starting a value is a
-  build error.
+  build error, unless the attribute is typed `json`.
 - **`select(selectors)`** gives source nodes in tree order, as
   `querySelectorAll` does, relative to `:scope`; `:root` and `&` start
   elsewhere. On a target node it starts from the source. `first()` picks one,

@@ -51,7 +51,7 @@ Each file is revised with the user, section by section, as the README was:
 - [ ] [language/import.md](docs/language/import.md)
 - [ ] [language/node.md](docs/language/node.md)
 - [ ] [language/attribute.md](docs/language/attribute.md)
-- [ ] [language/rule.md](docs/language/rule.md)
+- [ ] [language/rule.md](docs/language/rule.md): JSON values, revisited
 - [ ] [language/layer.md](docs/language/layer.md): its mermaid diagram in ASCII
 - [ ] [language/export.md](docs/language/export.md)
 - [ ] [language/config.md](docs/language/config.md)
@@ -104,9 +104,6 @@ it stands, and dropped from here; in settling order:
       stays ([schema.md](docs/language/schema.md))
 - [ ] **Ids on target nodes:** whether `#x` on a target node reads its source's
       name, as `.x` and `[x]` do ([node.md](docs/language/node.md))
-- [ ] **A required node left empty:** an error, as to-one says, or a warning
-      with a placeholder ([errors.md](docs/language/errors.md),
-      [rule.md](docs/language/rule.md))
 - [ ] **Roots:** `page` and `layout`, always there, against `:root`'s
       `pages: page*` filled by a map ([node.md](docs/language/node.md))
 - [ ] [ROADMAP.md](ROADMAP.md) and the coverage check's gaps

@@ -43,7 +43,9 @@ With a `theme` tier after `main`, target rules see what source rules did:
 
 No at-rule runs before another: at equal orders, a `@map` and a `@target` rule,
 or any two, go by sheet and line, like every declaration. A sheet that needs one
-first gives its at-rule an order in `@config`, as above.
+first gives its at-rule an order in `@config`, as above. Map and target rules
+still take turns, but that comes from how the target is built, drilled as
+exports ask for it ([Rule](rule.md#map-rules)), not from order.
 
 ## Layers
 

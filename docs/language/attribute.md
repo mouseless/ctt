@@ -2,7 +2,8 @@
 
 > [!WARNING]
 >
-> Not built yet: defaults (`visible: true;`), lists, `exclude()`, relations.
+> Not built yet: defaults (`visible: true;`), lists, `exclude()`, relations,
+> `json`.
 
 An attribute is a node's named value. Its type, from the schema
 ([Schema](schema.md)), decides what a rule may give it, and when: a mark, a
@@ -191,6 +192,7 @@ one given `none` leaves no key:
 | ------------------- | ----------------------------------------------- |
 | `mark`              | `"entity": true`                                |
 | `mark(string)`, ... | its value                                       |
+| `json`              | its JSON, as written                            |
 | child node          | its object; a list of them as an array          |
 | `ref`               | the node's full id, `"base": "Order"`           |
 | `rel`               | the far end's full id, or an array on a to-many |

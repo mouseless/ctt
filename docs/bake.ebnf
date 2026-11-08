@@ -87,13 +87,15 @@ order           ::= "!" ( NAME+ POSITION? | POSITION )
 /* A declaration ends with ';', the last one in a block too:
    `{ entity: auto; }`. Only a node, ending with '}', needs none:
    `ui-data: { ... }`. A ';' after a '}' is an empty declaration, skipped.
-   Rules take no JSON: it's only for a tree or a schema. */
+   Rules take no JSON but an attribute typed `json`, whose value is literal
+   JSON: braces whose first token is a STRING, or brackets. `{}` is a node. */
 body            ::= ( rule | declaration | ";" )*
 
 /* A custom property, `--page-name: attr(name);`, is for `var()` in the rules
    below; it's never exported. */
 declaration     ::= ( NAME | CUSTOM-NAME ) ":" WS
-                    ( expr ( "," expr )* suffix? ";" | node ( "," node )* )
+                    ( expr ( "," expr )* suffix? ";" | node ( "," node )*
+                    | ( JSON-OBJECT | JSON-ARRAY ) suffix? ";" )
 
 /* A node, built, then configured by its block: `{ ... }` in an attribute that
    names its kind, `data-table { ... }` in one that allows any. The order
