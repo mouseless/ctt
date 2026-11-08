@@ -239,16 +239,6 @@ A schema of types and their members (abridged; every `name` is a string):
 }
 ```
 
-A selector names a kind as its `$def` does, kebab-cased: `type`, `property`. An
-unknown kind fails, listing the ones there are:
-
-```text
-unknown kind 'tabel'; did you mean 'table'? The schema's kinds are module, table and column
-```
-
-A kind named like something the language reserves, a pseudo-class such as `has`
-or `root`, is a build error.
-
 ---
 
 **Related:**
