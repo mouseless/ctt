@@ -34,12 +34,30 @@
      node the target rules hit; a required field of a concrete kind is built
      by itself, taking its owner's source unless a map rule maps it, while an
      optional or any field is built only when a rule asks (auto, a kind); a
-     list starts empty, map rules adding its items; plain values are
+     list starts empty, map rules adding its items; primitives are
      configured by target rules; a required field left without a value is an
      error. So map and target rules take turns, from drilling's nature, not
      from order, which still sorts every declaration as no stages says
-   - in a schema file, a kind's property written {} is any, a child node of
-     any kind (settled 2026-11-08)
+   - opposite() follows its rel(...) directly, and the multiplier comes
+     last: rel(type, locatable) opposite(queried-by, query)? (settled
+     2026-11-08: only a relation has an opposite)
+   - opposite() follows its rel(...) directly, and the multiplier comes
+     last: rel(type, locatable) opposite(queried-by, query)? (settled
+     2026-11-08: only a relation has an opposite)
+   - | is a union, TypeScript's way, of kinds, primitives or literals; an
+     enum is a union of string literals, "primary" | "secondary", given in
+     rules as a string; a bare name is always a kind, a primitive or a
+     reserved word (auto, none, true, false) (settled 2026-11-08)
+   - in a schema file, every $def is a kind, named after it (Type is type),
+     one nested in a kind's $defs its inline kind (DataTable's Column is
+     data-table--column), but the language's own types: $defs it knows by name,
+     prefixed with $: $Mark, $Ref, $Rel and $Any, never kinds themselves; a
+     property refers to one as to a kind, "$ref": "#/$defs/$Ref", arguments
+     beside it in $-prefixed keywords ($kind, $role, $opposite; mark(type)'s
+     type is the standard type); the rest is standard JSON Schema: anyOf a
+     union, enum an enum, default a default, a property left out of required
+     optional, an array a list, additionalProperties * as a key, json every
+     JSON type listed (settled 2026-11-08)
    - :has() and ~ are source side only: a target node is matched once, at its
      build, against its path and its source, so on a target node they're a
      build error; :source(:has(...)) tests its source instead (settled
@@ -49,13 +67,16 @@
      sets properties; inline JSON is only for a tree, a schema, or the value
      of an attribute typed json: literal JSON, braces whose first token is a
      string or brackets, accepted nowhere else (settled 2026-11-08: inline
-     data is free-form JSON)
+     data is free-form JSON); there's no array or object type: a list is *,
+     structured data a kind, free-form data json
    - what rules build: a child node, an attribute whose type is a kind (or any
      kind), built by itself, a JSON Schema file's included; a mark, mark(type)
-     for a simple type only, mark alone being mark(boolean); a ref, ref(kind); a
-     relation, rel(kind, role) (see relations/). Every other attribute, a plain
-     simple type, is never built, only configured. A kind can be inline, named
-     after its attribute
+     for a primitive only, mark alone being mark(boolean); a ref, ref(kind); a
+     relation, rel(kind, role) (see relations/). Every other attribute, a primitive,
+     is never built, only configured. A kind can be inline, belonging to
+     the kind holding it: data-table's inline column is data-table--column,
+     a kind apart from any other column, named so in rules (settled
+     2026-11-08: baked has such pairs; no better name without magic)
    - mark takes auto, true, false or none: auto marks it, stored true, none
      clears it, leaving no key; mark(string) takes a string, given at build; a
      child node takes auto, { ... } (built, then configured), kind or kind { ... }
@@ -138,25 +159,25 @@
   }
 }
 
-/* my-enum: member-a | member-b | member-c; */ // keep the enum style
+/* my-enum: "member-a" | "member-b" | "member-c"; */ // an enum, TypeScript's way
 /* mark: auto | true | false | none; */ /* auto is stored true */ // this is a special hardcoded enum, that allows build/configure separation
 @import source {
   schema: "./model.schema.json";
   tree: "./model.json", "./modules/*.json", "./locale.json";     /* merged by id */
 }
 
-/* In a schema block, a kind is a block of its attributes: a plain one is a
-   simple JSON type, never built; a kind (a child node), mark(type), ref(kind)
+/* In a schema block, a kind is a block of its attributes: a primitive one is
+   never built; a kind (a child node), mark(type), ref(kind)
    (a link, an id) and rel(kind, role) (a relation, see relations/) are
    built. ? is optional, * a
-   list, a literal a default, a | b an enum. A kind can be inline, named after
-   its attribute. It writes the same JSON Schema. */
+   list, a literal a default, a | b a union, of literals an enum. A kind can be inline, data-table's
+   column being data-table--column. It writes the same JSON Schema. */
 @source schema {
   locale: locale?;
 
   type {
     entity: mark;
-    locates: rel(type, locatable)? opposite(queried-by, query);  // a query locates its locatable, which is queried by it
+    locates: rel(type, locatable) opposite(queried-by, query)?;  // a query locates its locatable, which is queried by it
     label: rel(property, label)?;
     dir: string?;
   }
@@ -291,12 +312,12 @@
     variant: "primary" !theme max;
   }
 
-  data-table::columns column {
+  data-table::columns data-table--column {
     title: attr(title of attr(ui-data));
     component: text;
   }
-  data-table::columns(.label) column { frozen: true; }
-  data-table::columns(.label) column::component text { bold: true !default; }
+  data-table::columns(.label) data-table--column { frozen: true; }
+  data-table::columns(.label) data-table--column::component text { bold: true !default; }
 }
 
 @export {

@@ -1,5 +1,5 @@
 /* Settled: as to-one.bake, and
-   - locates: rel(type, locatable)? opposite(queried-by, query) is to-one's
+   - locates: rel(type, locatable) opposite(queried-by, query)? is to-one's
      relation with a way back: locates and rel() as in to-one, then
      opposite(field, role?) names the field leading back, on the locatable,
      and this end's role; the two bind, so writing either sets the other, and
@@ -32,10 +32,10 @@
 
 @source schema {
   type {
-    locates: rel(type, locatable)? opposite(queried-by, query);
+    locates: rel(type, locatable) opposite(queried-by, query)?;
   }
   locatable { is-async: false; }
-  parameter { property: rel(property)? opposite(parameter); }
+  parameter { property: rel(property) opposite(parameter)?; }
 }
 
 @source {

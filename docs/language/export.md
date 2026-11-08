@@ -47,3 +47,9 @@
 >
 > **Gap: Kind names in output.** `"$type": "data-table"` writes the kind
 > kebab-cased, where node names used to be written PascalCase (`DataTable`).
+
+> [!NOTE]
+>
+> **Gap: Schema export.** Writing a tree's schema out as a JSON Schema file,
+> source or target, imported and written schemas merged: how `@export` names
+> it, and how the `$` types and inline kinds are written.

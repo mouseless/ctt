@@ -150,7 +150,7 @@ The target tree it builds, a page with a table:
   "$defs": {
     "Page": {
       "properties": {
-        "component": {}
+        "component": { "$ref": "#/$defs/$Any" }
       }
     }
   }
@@ -162,8 +162,8 @@ The target tree it builds, a page with a table:
 ## Key Concepts
 
 - [Sheet](sheet.md): a `.bake` file, like the one above
-- [Tree](tree.md): JSON data made of nodes, the source in and the target out
 - [Schema](schema.md): a tree's shape, what its nodes and attributes may be
+- [Tree](tree.md): JSON data made of nodes, the source in and the target out
 - [Import](import.md): a tree's schema and data, from files
 - [Node](node.md): an item in a tree, such as a type or a page
 - [Attribute](attribute.md): a node's named value

@@ -14,8 +14,8 @@ module Bake
     TOPICS = [
       Topic.new("language", doc("language/README.md"), doc("agents/language.md")),
       Topic.new("sheet", doc("language/sheet.md"), nil),
-      Topic.new("tree", doc("language/tree.md"), nil),
       Topic.new("schema", doc("language/schema.md"), nil),
+      Topic.new("tree", doc("language/tree.md"), nil),
       Topic.new("import", doc("language/import.md"), nil),
       Topic.new("node", doc("language/node.md"), nil),
       Topic.new("attribute", doc("language/attribute.md"), nil),

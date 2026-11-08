@@ -229,9 +229,9 @@ the sheets cite them.
   simple types alike, `inline-data: string | json | boolean | number;` and
   `data: inline-data | remote-data | computed-data | composite-data;`. Decided
   2026-11-08: unions, not inheritance; a schema file writes one as `anyOf` of
-  `$ref`s. A schema block's `a | b` is an enum of bare names today, so a union
-  of kinds written the same way would collide with it. (2026-11-08, from the
-  redesign)
+  `$ref`s. In a schema block, `|` is a union, TypeScript's way, an enum being a
+  union of string literals, so `data-table | text` is a union of kinds (settled
+  2026-11-08). (2026-11-08, from the redesign)
 
 ## Questions
 

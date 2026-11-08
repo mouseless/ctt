@@ -41,7 +41,8 @@ typical entry sheet:
 ## Requires
 
 ```text
-@require ── "path" ── ; ──▶
+<require> =
+@require ── <path> ── ; ──▶
 ```
 
 ```css
@@ -68,11 +69,10 @@ sheet declares is visible from every other, wherever it stands.
 ### Search paths
 
 A path that isn't relative or absolute, such as `@acme/theme`, is looked up in
-each `--lib` folder the command line gives, then in each folder of `BAKE_LIB`,
-split like `PATH`, in that order; the first match wins, see [cli.md](../cli.md).
-Packages of shared sheets and schemas live there, apart from the project, as
-JavaScript packages live in `node_modules` and an `import "lodash"` finds them
-there.
+each `--lib` folder the [command line](../cli.md) gives, then in each folder of
+`BAKE_LIB`, split like `PATH`, in that order; the first match wins. Packages of
+shared sheets and schemas live there, apart from the project, as JavaScript
+packages live in `node_modules` and an `import "lodash"` finds them there.
 
 ```sh
 # one path
@@ -87,11 +87,12 @@ BAKE_LIB=~/bake-lib:/opt/bake bake         # several folders, split like PATH
 ## Paths
 
 ```text
-"──┬─ ./ ───┬──┬─┬─ name ─┬─┬──"──▶
-   ├─ ../ ──┤  ▲ ├─ .. ───┤ ▼
-   ├─ / ────┤  │ ├─ * ────┤ │
-   ╰────────╯  │ ╰─ ** ───╯ │
-               ╰──── / ─────╯
+<path> =
+"──┬─ ./ ───┬──┬─┬─ FILE-NAME ─┬─┬──"──▶
+   ├─ ../ ──┤  ▲ ├─ .. ────────┤ ▼
+   ├─ / ────┤  │ ├─ * ─────────┤ │
+   ╰────────╯  │ ╰─ ** ────────╯ │
+               ╰─────── / ───────╯
 ```
 
 `@require` and `@import` find files the same way:
@@ -105,15 +106,16 @@ BAKE_LIB=~/bake-lib:/opt/bake bake         # several folders, split like PATH
 ```
 
 A path starting with `./`, `../` or `/` is relative to the sheet it's written
-in, or absolute; any other is looked up in the search paths
-([Requires](#search-paths)). A glob takes every file it matches, in path order,
-and matching nothing takes nothing; a path naming no file is a build error.
+in, or absolute; any other is looked up in the [search paths](#search-paths). A
+glob takes every file it matches, in path order, and matching nothing takes
+nothing; a path naming no file is a build error.
 
 ## Comments
 
 ```text
-──┬─ /* ── text ── */ ───────┬──▶
-  ╰─ // ── text ── line end ─╯
+<comment> =
+──┬─ /* ── TEXT ── */ ───────┬──▶
+  ╰─ // ── TEXT ── line end ─╯
 ```
 
 Comments are CSS's `/* ... */`, or `//` up to the line's end. A comment right
@@ -129,6 +131,18 @@ make one:
   // whatever the type
   property#id { hidden: auto; }   // after a rule: just a comment
 }
+```
+
+## Names
+
+A name is kebab-case: lowercase words of letters and digits, joined by `-` or
+`--`, the first word starting with a letter. A `\` makes the next character part
+of a name, as in CSS:
+
+```css
+order-line           /* words joined by - */
+data-table--column   /* and by -- */
+order\.line          /* a dot inside a name */
 ```
 
 ---

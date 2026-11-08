@@ -1,5 +1,5 @@
 /* Settled: as to-one.bake, to-many.bake and one-to-one.bake, and
-   - parts: rel(type, part)* opposite(part-of, whole) is to-many's relation
+   - parts: rel(type, part) opposite(part-of, whole)* is to-many's relation
      with a way back: part-of, on each part, holds its one whole
    - the list merges as to-many's does, each item bound to its part-of; a
      part has one whole, so adding it to another whole's list, or writing its
@@ -20,7 +20,7 @@
 
 @source schema {
   type {
-    parts: rel(type, part)* opposite(part-of, whole);
+    parts: rel(type, part) opposite(part-of, whole)*;
   }
 }
 

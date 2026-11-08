@@ -45,7 +45,7 @@ No at-rule runs before another: at equal orders, a `@map` and a `@target` rule,
 or any two, go by sheet and line, like every declaration. A sheet that needs one
 first gives its at-rule an order in `@config`, as above. Map and target rules
 still take turns, but that comes from how the target is built, drilled as
-exports ask for it ([Rule](rule.md#map-rules)), not from order.
+exports ask for it ([Drilling](#drilling)), not from order.
 
 ## Layers
 
@@ -79,7 +79,7 @@ exists, and configures edit what exists:
 | Phase     | Declarations                                                                                |
 | --------- | ------------------------------------------------------------------------------------------- |
 | build     | a mark, a child node, a reference or a relation given a value, `auto` or `none`; a map rule |
-| configure | a plain value, the block after a built node (`ui-route: { ... }`) included                  |
+| configure | a primitive, the block after a built node (`ui-route: { ... }`) included                    |
 
 So a later tier's builds see an earlier tier's values, and a build that reads a
 configured value goes in a later tier:
@@ -93,6 +93,22 @@ configured value goes in a later tier:
   type[rank] method#delete !derived { dangerous: auto; }
 }
 ```
+
+## Drilling
+
+The target is built as exports ask for it, so map and target rules take turns.
+An export asks for a node; its list attributes ask the map rules for source
+nodes, and each becomes a node the target rules hit; then its attributes are
+asked in turn:
+
+| Attribute                 | Built                                       |
+| ------------------------- | ------------------------------------------- |
+| a primitive               | never: target rules configure it            |
+| a required, concrete kind | by itself, its owner's source unless mapped |
+| an optional or `any` kind | only when a rule asks: `auto`, a kind       |
+| a list                    | empty, map rules adding its items           |
+
+A required attribute no rule fills is an error.
 
 ## Orders
 

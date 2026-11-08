@@ -17,11 +17,15 @@ Docs, each owning one kind of fact, in precedence order:
 - [docs/bake.ebnf](../docs/bake.ebnf): syntax, in W3C EBNF (railroad tools read
   it). Syntax changes edit it first; it and `language/` never restate each
   other, but for ASCII railroads drawn from it: one per keyword, in its
-  concept's file, redrawn with any change to it. A railroad starts at its first
-  token, or `──` when it opens on a branch, and ends with `──▶`; its corners
-  are round (`╭ ╮ ╰ ╯`). Only a loop has arrows: `▲` on its left vertical, where
-  it climbs back, and `▼` on its right, where it leaves, each right under the
-  main line.
+  concept's file, before the samples it explains, redrawn with any change to it.
+  A railroad starts at its first token, or `──` when it opens on a branch, and
+  ends with `──▶`. Each is named on its first line, `<kind> =`, and refers to
+  others by name in angle brackets, as CSS's value definition syntax does;
+  keywords stay bare, and what the writer fills in is uppercase, as in
+  [docs/bake.ebnf](../docs/bake.ebnf) (`NAME`, `KIND`, `STRING`), spelled out in
+  `sheet.md`'s Names; its corners are round (`╭ ╮ ╰ ╯`). Only a loop has arrows:
+  `▲` on its left vertical, where it climbs back, and `▼` on its right, where it
+  leaves, each right under the main line.
 - [docs/cli.md](../docs/cli.md): the command line and its output.
 - [docs/inspect.md](../docs/inspect.md): `inspect`'s answers, as text.
 - [docs/agents/](../docs/agents/): the agent version of a doc that has one
@@ -53,10 +57,12 @@ pages, never concepts; each concept is its own file, linked from that table, and
 row there; each file stands alone and links rather than repeats, and ends with a
 `---` line, then `**Related:**` and a bullet list of links to the concepts it
 touches. A concept's details live in its own file only: another file names it
-and links there. Prose over bullets, an example for every rule, and an alert (`>
-[!WARNING]`, `[!IMPORTANT]`, `[!NOTE]`) for what must not be missed, "not built
-yet" included. Gaps still open in the redesign stand in the docs as alerts
-titled `**Gap: <title>.**`, matching the gaps in [PLAN.md](../PLAN.md).
+and links there. A link sits on the word it explains,
+`[selector](rule.md#selectors)`, never as a parenthesis after it
+(`([Rule](rule.md))`). Prose over bullets, an example for every rule, and an
+alert (`> [!WARNING]`, `[!IMPORTANT]`, `[!NOTE]`) for what must not be missed,
+"not built yet" included. Gaps still open in the redesign stand in the docs as
+alerts titled `**Gap: <title>.**`, matching the gaps in [PLAN.md](../PLAN.md).
 `docs/cli.md` owns what the command prints, `docs/inspect.md` what `inspect`
 answers, the language files what sheets mean.
 

@@ -26,7 +26,7 @@ is explained where it belongs; this page gathers them all.
 | Entry    | Default                                        | Explained in               |
 | -------- | ---------------------------------------------- | -------------------------- |
 | `order`  | `main base` for `source`, `map` and `target`   | [Layer](layer.md#at-rules) |
-| `locale` | `source: locale; target: locale; default: en;` | [Tree](tree.md#locale)     |
+| `locale` | `source: locale; target: locale; default: en;` | [Rule](rule.md#locale)     |
 | `--name` | none                                           | [Rule](rule.md#values)     |
 
 A setting's last value in require order wins; an unknown one is a build error,

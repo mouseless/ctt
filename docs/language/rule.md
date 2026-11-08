@@ -201,19 +201,8 @@ does; its value is source nodes:
   `::actions(:source(...)) { content: ... }` fills some.
 - A single attribute with no map takes its owner's source.
 
-The target is built as exports ask for it, so map and target rules take turns.
-An export asks for a node; its list attributes ask the map rules for source
-nodes, and each becomes a node the target rules hit; then its attributes are
-asked in turn:
-
-| Attribute                 | Built                                       |
-| ------------------------- | ------------------------------------------- |
-| a plain value             | never: target rules configure it            |
-| a required, concrete kind | by itself, its owner's source unless mapped |
-| an optional or `any` kind | only when a rule asks: `auto`, a kind       |
-| a list                    | empty, map rules adding its items           |
-
-A required attribute no rule fills is an error.
+Map and target rules take turns as the target is drilled, an export asking for
+it node by node ([Layer](layer.md#drilling)).
 
 ## Target rules
 
@@ -227,7 +216,7 @@ A required attribute no rule fills is an error.
   page.query::title page-title::actions(:source(method.initializer)) {
     content: button { label: localize(title(attr(name))); }
   }
-  data-table::columns(.label) column { frozen: true; }
+  data-table::columns(.label) data-table--column { frozen: true; }
 }
 ```
 
@@ -285,27 +274,28 @@ title(attr(name of first(select(property#name))))
   `!default` sets it only if no sheet has yet, as in Sass, so a package marks
   its defaults and an app's `@config` overrides them, wherever it stands.
 - **`localize(key)`** gives the key and adds it, with each language's value, to
-  the target's locale ([Tree](tree.md#locale)).
+  the target's [locale](#locale).
 - **Texts** never join side by side: `concat("row.", attr(prop))` or `join()`
   does.
-- **Names** are bare words the compiler checks: kinds, enum values and
-  functions. `true`, `false`, `auto` and `none` are reserved.
+- **Names** are bare words the compiler checks: kinds and functions. `true`,
+  `false`, `auto` and `none` are reserved. An enum's member is a string:
+  `variant: "primary";`.
 
 ## Functions
 
 Functions are the standard library's; sheets never define them. Names are
 checked without the tree, by `bake check`, and wrong arguments fail at the call.
 
-| On text                | Gives                                                                     | Example                                     |
-| ---------------------- | ------------------------------------------------------------------------- | ------------------------------------------- |
-| `kebab(t)`, ...        | the text in that case                                                     | `kebab("GetUsers")`: `"get-users"`          |
-| `plural(t)`            | its last word plural                                                      | `plural("OrderLine")`: `"OrderLines"`       |
-| `singular(t)`          | its last word singular                                                    | `singular("People")`: `"Person"`            |
-| `words(t)`             | its words                                                                 | `words("GetUsers")`: `"Get", "Users"`       |
-| `split(t, sep)`        | the parts between `sep`                                                   | `split("A.B", ".")`: `"A", "B"`             |
-| `replace(t, a, b)`     | the first `a` made `b`                                                    | `replace("A.B.C", ".", "/")`: `"A/B.C"`     |
-| `replace-all(t, a, b)` | every `a` made `b`                                                        | `replace-all("A.B.C", ".", "/")`: `"A/B/C"` |
-| `localize(key)`        | a localization key, added to the target's locale ([Tree](tree.md#locale)) | `localize("Orders")`                        |
+| On text                | Gives                                                       | Example                                     |
+| ---------------------- | ----------------------------------------------------------- | ------------------------------------------- |
+| `kebab(t)`, ...        | the text in that case                                       | `kebab("GetUsers")`: `"get-users"`          |
+| `plural(t)`            | its last word plural                                        | `plural("OrderLine")`: `"OrderLines"`       |
+| `singular(t)`          | its last word singular                                      | `singular("People")`: `"Person"`            |
+| `words(t)`             | its words                                                   | `words("GetUsers")`: `"Get", "Users"`       |
+| `split(t, sep)`        | the parts between `sep`                                     | `split("A.B", ".")`: `"A", "B"`             |
+| `replace(t, a, b)`     | the first `a` made `b`                                      | `replace("A.B.C", ".", "/")`: `"A/B.C"`     |
+| `replace-all(t, a, b)` | every `a` made `b`                                          | `replace-all("A.B.C", ".", "/")`: `"A/B/C"` |
+| `localize(key)`        | a localization key, added to the target's [locale](#locale) | `localize("Orders")`                        |
 
 | On lists           | Gives                   | Example, `parts` holding `"A", "B"`                |
 | ------------------ | ----------------------- | -------------------------------------------------- |
@@ -323,6 +313,80 @@ checked without the tree, by `bake check`, and wrong arguments fail at the call.
 - `concat` joins texts as JavaScript's `String.concat` does, and lists as
   `Array.concat` does; `join(parts)` puts the items side by side.
 - `first`, `last` and `nth` of an empty list, or past its end, give none.
+
+### Locale
+
+```text
+<locale> =
+locale ── { ──┬────────────────────────────────────┬── } ──▶
+              ╰─┬─┬─ source ──┬── : ── NAME ── ; ──┤
+                ▲ ├─ target ──┤                    ▼
+                │ ╰─ default ─╯                    │
+                ╰──────────────────────────────────╯
+```
+
+The locale is part of each tree: a root named by `@config`'s `locale` setting,
+its languages right below it, each a key-value object. It's imported with the
+source tree, and written out with the target one. A source tree with two keys:
+
+```json
+{
+  "types": [ ... ],
+  "locale": {
+    "en": { "Order": "Order", "Customer": "Customer" },
+    "fr": { "Order": "Commande", "Customer": "Client" }
+  }
+}
+```
+
+```css
+@config {
+  locale {
+    source: locale;     /* the source tree's root holding it, locale by default */
+    target: locale;     /* the target tree's, locale by default */
+    default: en;        /* the language the target always has, en by default */
+  }
+}
+
+@source schema {
+  locale: locale?;
+  locale { *: language; }
+  language { *: string; }
+}
+```
+
+`localize(key)` gives the key and adds it,
+with each language's value, to the target's locale:
+
+```css
+@target {
+  page { title: localize(attr(name)); }   /* attr(name): its source's name */
+}
+```
+
+The target tree after the run holds `Order` only:
+
+```json
+{
+  "pages": [{ "title": "Order" }],
+  "locale": {
+    "en": { "Order": "Order" },
+    "fr": { "Order": "Commande" }
+  }
+}
+```
+
+`Customer` is left out: no rule localized it, and a declaration that lost adds
+nothing either.
+
+> [!WARNING]
+>
+> A key missing from the source is its own value in every language, and the run
+> warns about it; a source with no locale at all gets one warning.
+
+A language is a key-value entry, whose key reads as its name: `locale >
+language` matches each one, and `attr(name)` gives `en`, as an
+[export](export.md) naming a file per language does.
 
 > [!NOTE]
 >

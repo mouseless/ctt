@@ -7,7 +7,7 @@
 
 An attribute is a node's named value. Its type, from the schema
 ([Schema](schema.md)), decides what a rule may give it, and when: a mark, a
-child node, a reference or a relation builds; a plain value only configures
+child node, a reference or a relation builds; a primitive only configures
 ([Layer](layer.md#phases)).
 
 ```css
@@ -18,7 +18,7 @@ child node, a reference or a relation builds; a plain value only configures
     ui-route: ui-route?;             /* a child node */
     base: ref(type)?;                /* a reference */
     keys: rel(property, key)*;       /* a relation, to many */
-    dir: string?;                    /* plain */
+    dir: string?;                    /* a primitive */
   }
   ui-route {
     path: string;
@@ -36,17 +36,17 @@ child node, a reference or a relation builds; a plain value only configures
 }
 ```
 
-| Type                           | Takes                                              | Phase     |
-| ------------------------------ | -------------------------------------------------- | --------- |
-| `mark`                         | `auto` or `true`, marked; `false`; `none`, cleared | build     |
-| `mark(string)`, ...            | a value of its type; `none`                        | build     |
-| a kind, a child node           | `auto`; `{ ... }`, built, then configured; `none`  | build     |
-| `any`                          | `kind`, `kind { ... }`; `none`                     | build     |
-| `ref(kind)`                    | a node: `first(select(...))`; `none`               | build     |
-| `rel(kind, role)`              | nodes: `first(select(...))`, `select(...)`; `none` | build     |
-| plain: `string`, `number`, ... | a value of its type; `none` where it's optional    | configure |
+| Type                               | Takes                                              | Phase     |
+| ---------------------------------- | -------------------------------------------------- | --------- |
+| `mark`                             | `auto` or `true`, marked; `false`; `none`, cleared | build     |
+| `mark(string)`, ...                | a value of its type; `none`                        | build     |
+| a kind, a child node               | `auto`; `{ ... }`, built, then configured; `none`  | build     |
+| `any`                              | `kind`, `kind { ... }`; `none`                     | build     |
+| `ref(kind)`                        | a node: `first(select(...))`; `none`               | build     |
+| `rel(kind, role)`                  | nodes: `first(select(...))`, `select(...)`; `none` | build     |
+| primitive: `string`, `number`, ... | a value of its type; `none` where it's optional    | configure |
 
-- A mark is for simple types only; `mark` alone is `mark(boolean)`.
+- A mark is for primitives only; `mark` alone is `mark(boolean)`.
 - `auto` marks a mark or a reference present; a child node is built as its
   schema gives it, its defaults filled in. A reference left `auto` is an error.
 - `{ ... }` builds a child node, then configures it: the block applies only to
@@ -54,8 +54,8 @@ child node, a reference or a relation builds; a plain value only configures
 - A kind-typed attribute is a child node and builds by itself: the tree's own
   children, `properties: property*`, included.
 - A single value's last write wins ([Layer](layer.md)).
-- A bare name is a name bake checks (a kind, `auto`, `none`, an enum's value),
-  never text: quote text. `path: orders;` fails with `expected a value, found
+- A bare name is a name bake checks (a kind, `auto`, `none`), never text: quote
+  text, an enum's member included. `path: orders;` fails with `expected a value, found
   'orders'; quote text, as in "orders"`.
 - A node's `name` and its id are read-only.
 
@@ -125,10 +125,10 @@ attribute of its own marking it.
   type {
     label: rel(property, label)?;                                /* one-way to-one */
     keys: rel(property, key)*;                                   /* one-way to-many */
-    locates: rel(type, locatable)? opposite(queried-by, query);  /* one-to-one */
-    parts: rel(type, part)* opposite(part-of, whole);            /* one-to-many */
+    locates: rel(type, locatable) opposite(queried-by, query)?;  /* one-to-one */
+    parts: rel(type, part) opposite(part-of, whole)*;            /* one-to-many */
   }
-  parameter { property: rel(property)? opposite(parameter); }    /* no roles */
+  parameter { property: rel(property) opposite(parameter)?; }    /* no roles */
   label { localized: true; }                                     /* a role with attributes */
 }
 
