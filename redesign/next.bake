@@ -38,6 +38,8 @@
      configured by target rules; a required field left without a value is an
      error. So map and target rules take turns, from drilling's nature, not
      from order, which still sorts every declaration as no stages says
+   - in a schema file, a kind's property written {} is any, a child node of
+     any kind (settled 2026-11-08)
    - :has() and ~ are source side only: a target node is matched once, at its
      build, against its path and its source, so on a target node they're a
      build error; :source(:has(...)) tests its source instead (settled

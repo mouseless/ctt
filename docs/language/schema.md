@@ -85,6 +85,7 @@ Bake reads a handful of keywords and ignores the rest; `required`, `enum`,
 | a property of the root or of a kind: an array of `$ref`s to a kind | children: what a space and `:has()` walk     |
 | `default`                                                          | filled in on load where the value is missing |
 | `type` on a kind's property: one JSON type, or a list of them      | what a rule may give the attribute           |
+| `{}` as a kind's property                                          | `any`: a child node of any kind              |
 | a `$ref` outside the document                                      | build error: not supported yet               |
 
 A schema of types and their members (abridged; every `name` is a string):
@@ -120,5 +121,5 @@ A schema of types and their members (abridged; every `name` is a string):
 >
 > **Gap: Kinds without `$annotations`.** What makes a `$defs` entry of a schema
 > file a kind, and the JSON Schema that `mark()`, `ref()`, `rel()`, `*` as a
-> key, `opposite()`, `any`, `?`, `*` and enums write, so a file can say what a
-> block says; `x-ref` and `bake:annotations` go.
+> key, `opposite()`, `?`, `*` and enums write, so a file can say what a block
+> says; `x-ref` and `bake:annotations` go.

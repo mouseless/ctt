@@ -71,7 +71,7 @@ it stands, and dropped from here; in settling order:
 
 - [ ] **Kinds without `$annotations`:** what makes a `$defs` entry of a schema
       file a kind, and the JSON Schema that `mark()`, `ref()`, `rel()`, `*` as a
-      key, `opposite()`, `any`, `?`, `*` and enums write
+      key, `opposite()`, `?`, `*` and enums write (`any` is `{}`)
       ([schema.md](docs/language/schema.md))
 - [ ] **Ids:** which attribute is a kind's id, always `name` today, and how a
       child node without one (`ui-data`) is identified: its full id, `--id`

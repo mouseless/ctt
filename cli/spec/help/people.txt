@@ -15,6 +15,14 @@ a section and a site.
 
 ## Code
 
+  The same, collapsed: `sample.bake`
+
+      @source { type { entity: auto; } }
+
+  And again: `other.bake`
+
+      @source { method { dangerous: auto; } }
+
     @source {
       type { entity: auto; }
 

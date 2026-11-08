@@ -42,6 +42,32 @@ A source tree, one type:
 }
 ```
 
+<details>
+<summary>Its schema, <code>model.schema.json</code>, before the sheet adds to it</summary>
+
+```json
+{
+  "properties": {
+    "types": { "type": "array", "items": { "$ref": "#/$defs/Type" } }
+  },
+  "$defs": {
+    "Type": {
+      "properties": {
+        "name": { "type": "string" },
+        "properties": { "type": "array", "items": { "$ref": "#/$defs/Property" } }
+      }
+    },
+    "Property": {
+      "properties": {
+        "name": { "type": "string" }
+      }
+    }
+  }
+}
+```
+
+</details>
+
 The sheet that runs on it:
 
 ```css
@@ -112,6 +138,26 @@ The target tree it builds, a page with a table:
   ]
 }
 ```
+
+<details>
+<summary>Its schema, <code>pages.schema.json</code>, before the sheet adds to it</summary>
+
+```json
+{
+  "properties": {
+    "pages": { "type": "array", "items": { "$ref": "#/$defs/Page" } }
+  },
+  "$defs": {
+    "Page": {
+      "properties": {
+        "component": {}
+      }
+    }
+  }
+}
+```
+
+</details>
 
 ## Key Concepts
 

@@ -15,6 +15,24 @@ whose text names a file is the command alone: see [cli.md](../cli.md), and
 
 ## Code
 
+<details>
+<summary>The same, collapsed: <code>sample.bake</code></summary>
+
+```css
+@source { type { entity: auto; } }
+```
+
+</details>
+
+<details>
+<summary>And again: <code>other.bake</code></summary>
+
+```css
+@source { method { dangerous: auto; } }
+```
+
+</details>
+
 ```css
 @source {
   type { entity: auto; }

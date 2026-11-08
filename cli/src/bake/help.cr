@@ -36,6 +36,7 @@ module Bake
     AGENTS_TABLE = /<details>.*?\n(\|.*?)\n\n(.*?)\n\n<\/details>/m
     CODE_BLOCK   = /^( *)```\w*\n(.*?)^\1```\n/m
     CSS_FENCE    = /^( *)```css$/m
+    DETAILS      = /^<details>\n<summary>([^\n]*)<\/summary>\n\n(.*?)\n<\/details>\n/m
     TABLE        = /^\|[^\n]*\|\n\|[- |]+\|\n(?:\|[^\n]*\|\n)*/m
     ALERT        = /^> \[!(\w+)\]\n>\n((?:>[^\n]*\n)*)/m
 
@@ -73,7 +74,17 @@ module Bake
     def convert(doc : Doc) : String
       text = wrapped(realigned(linked(doc)))
 
-      @agent ? as_bake(text) : marked(indented(text))
+      @agent ? as_bake(text) : untagged(marked(indented(text)))
+    end
+
+    # Each collapsed block shown open and indented, its tags dropped and its
+    # summary a line.
+    private def untagged(text : String) : String
+      text.gsub(DETAILS) do |_, found|
+        summary = found[1].gsub(/<\/?code>/, '`')
+
+        "  #{summary}\n\n" + found[2].lines.join { |line| line.empty? ? "\n" : "  #{line}\n" }
+      end
     end
 
     # Each paragraph, list item and quoted one refilled to WIDTH, where a link

@@ -15,6 +15,24 @@ site.
 
 ## Code
 
+<details>
+<summary>The same, collapsed: <code>sample.bake</code></summary>
+
+```bake
+@source { type { entity: auto; } }
+```
+
+</details>
+
+<details>
+<summary>And again: <code>other.bake</code></summary>
+
+```bake
+@source { method { dangerous: auto; } }
+```
+
+</details>
+
 ```bake
 @source {
   type { entity: auto; }
