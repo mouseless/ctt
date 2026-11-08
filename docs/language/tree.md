@@ -29,6 +29,11 @@ A tree comes from files ([Import](import.md)), found by path as sheets are
 @target tree { "pages": [{ "path": "home", "title": "Home" }] }
 ```
 
+```text
+──┬─ @source ─┬── tree ── { JSON } ──▶
+  ╰─ @target ─╯
+```
+
 Without either, a tree is empty; a tree with no schema is a build error. The
 data isn't validated against the schema. A target tree written or imported is
 static: map rules add their nodes to it, by path, and target rules run over
@@ -52,6 +57,14 @@ attribute; child lists merge the same way, and new nodes are added.
 > **Gap: Storage.** How child nodes and lists without ids merge.
 
 ## Locale
+
+```text
+locale ── { ──┬────────────────────────────────────┬── } ──▶
+              ╰─┬─┬─ source ──┬── : ── name ── ; ──┤
+                ▲ ├─ target ──┤                    ▼
+                │ ╰─ default ─╯                    │
+                ╰──────────────────────────────────╯
+```
 
 The locale is part of each tree: a root named by `@config`'s `locale` setting,
 its languages right below it, each a key-value object. It's imported with the

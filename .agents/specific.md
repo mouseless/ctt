@@ -16,7 +16,12 @@ Docs, each owning one kind of fact, in precedence order:
   file per concept.
 - [docs/bake.ebnf](../docs/bake.ebnf): syntax, in W3C EBNF (railroad tools read
   it). Syntax changes edit it first; it and `language/` never restate each
-  other.
+  other, but for ASCII railroads drawn from it: one per keyword, in its
+  concept's file, redrawn with any change to it. A railroad starts at its first
+  token, or `──` when it opens on a branch, and ends with `──▶`; its corners
+  are round (`╭ ╮ ╰ ╯`). Only a loop has arrows: `▲` on its left vertical, where
+  it climbs back, and `▼` on its right, where it leaves, each right under the
+  main line.
 - [docs/cli.md](../docs/cli.md): the command line and its output.
 - [docs/inspect.md](../docs/inspect.md): `inspect`'s answers, as text.
 - [docs/agents/](../docs/agents/): the agent version of a doc that has one
@@ -39,16 +44,15 @@ fixture per [docs/bake.ebnf](../docs/bake.ebnf), never ahead of a construct.
 `docs/language/README.md` opens with a sample source and target tree, the
 process as a diagram, the concept table and the sample sheet; each concept is
 its own file, linked from that table, and `bake help` carries one topic per
-concept. A new concept gets its own file and a row there; each file stands
-alone and links rather than repeats, and ends with a `---` line, then
-`**Related:**` and links to the concepts it touches. A concept's details live in
-its own file only: another file names it and links there. Prose over bullets,
-an example for every rule, and an alert (`> [!WARNING]`, `[!IMPORTANT]`,
-`[!NOTE]`) for what must not be missed, "not built yet" included. Gaps still
-open in the redesign stand in the docs as alerts titled `**Gap: <title>.**`,
-matching the gaps in [PLAN.md](../PLAN.md).
-`docs/cli.md` owns what the command prints, `docs/inspect.md` what `inspect`
-answers, the language files what sheets mean.
+concept. A new concept gets its own file and a row there; each file stands alone
+and links rather than repeats, and ends with a `---` line, then `**Related:**`
+and links to the concepts it touches. A concept's details live in its own file
+only: another file names it and links there. Prose over bullets, an example for
+every rule, and an alert (`> [!WARNING]`, `[!IMPORTANT]`, `[!NOTE]`) for what
+must not be missed, "not built yet" included. Gaps still open in the redesign
+stand in the docs as alerts titled `**Gap: <title>.**`, matching the gaps in
+[PLAN.md](../PLAN.md). `docs/cli.md` owns what the command prints,
+`docs/inspect.md` what `inspect` answers, the language files what sheets mean.
 
 `docs/agents/` holds the agent version of a doc where agents need other content:
 YAML instead of text, essentials instead of prose. The human doc then carries
@@ -58,10 +62,12 @@ two change together. The language spec stays the one contract;
 syntax summary in place of the EBNF: building a construct adds it there.
 `cli/spec/agent_docs_spec.cr` runs every agent doc's ```` ```bake ```` blocks,
 joined into one sheet, on the corpus metamodel and a small model, failing on any
-error or warning. Human docs favour samples and visuals (ASCII or mermaid
-diagrams) over prose, never dropping a rule; agent docs skip visuals, and fence
-sheets as ```` ```bake ````, where human docs use ```` ```css ```` for its
-highlighting. Split another doc only with the user's go.
+error or warning. Human docs favour samples and visuals over prose, never
+dropping a rule: ASCII diagrams, as `bake help` prints them as they are and
+mermaid can't turn a flow back or point an arrow against its layout. Agent docs
+skip visuals, and fence sheets as ```` ```bake ````, where human docs use
+```` ```css ```` for its highlighting. Split another doc only with the user's
+go.
 
 **Cold start:** [PLAN.md](../PLAN.md), then
 [docs/architecture.md](../docs/architecture.md). The repo is

@@ -40,6 +40,10 @@ typical entry sheet:
 
 ## Requires
 
+```text
+@require ── "path" ── ; ──▶
+```
+
 ```css
 @require "@acme/theme/**";  /* from a search path */
 @require "./base";          /* base.bake, next to this sheet */
@@ -82,6 +86,14 @@ BAKE_LIB=~/bake-lib:/opt/bake bake         # several folders, split like PATH
 
 ## Paths
 
+```text
+"──┬─ ./ ───┬──┬─┬─ name ─┬─┬──"──▶
+   ├─ ../ ──┤  ▲ ├─ .. ───┤ ▼
+   ├─ / ────┤  │ ├─ * ────┤ │
+   ╰────────╯  │ ╰─ ** ───╯ │
+               ╰──── / ─────╯
+```
+
 `@require` and `@import` find files the same way:
 
 ```css
@@ -98,6 +110,11 @@ in, or absolute; any other is looked up in the search paths
 and matching nothing takes nothing; a path naming no file is a build error.
 
 ## Comments
+
+```text
+──┬─ /* ── text ── */ ───────┬──▶
+  ╰─ // ── text ── line end ─╯
+```
 
 Comments are CSS's `/* ... */`, or `//` up to the line's end. A comment right
 before a rule becomes that rule's reason in diagnostics; consecutive `//` lines

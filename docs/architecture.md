@@ -16,16 +16,9 @@ yet".
 
 Every run goes through the same four stages, in order:
 
-```mermaid
-flowchart LR
-    T["sheets"] --> P["Parse"]
-    P --> R["Prepare"]
-    R --> G["Program"]
-    R --> M["Model"]
-    G --> U["Run"]
-    M --> U
-    U --> X["Result"]
-    X --> W["Write"]
+```text
+sheets ─▶ Parse ─▶ Prepare ─┬─▶ Program ─┬─▶ Run ─▶ Result ─▶ Write
+                            ╰─▶ Model ───╯
 ```
 
 | Stage   | What it does                                   | Touches         |
@@ -54,20 +47,12 @@ rest, and both record their time. The CLI builds a `Project` from the entry
 sheet, and the spec runner builds one per corpus case, so tests run exactly like
 real projects.
 
-```mermaid
-flowchart LR
-    E["main.bake"] --> B["Bundle"]
-    B --> S["Settings"]
-    B --> O["Sources"]
-    B --> X["Exports"]
-    B --> C["Compiler"]
-    S --> C
-    O --> C
-    C --> P["Program"]
-    O --> M["Model"]
-    P --> Z["Result"]
-    M --> Z
-    Z --> W["CLI"]
+```text
+main.bake ─▶ Bundle ─┬─▶ Settings ──┬─▶ Compiler ─▶ Program ─┬─▶ Result ─▶ CLI
+                     ├──────────────┤                        │
+                     ├─▶ Sources ─┬─╯                        │
+                     │            ╰─▶ Model ─────────────────╯
+                     ╰─▶ Exports
 ```
 
 ### Parse
@@ -101,25 +86,15 @@ flowchart LR
   each other through `ParserRegistry`, which creates each one when it's first
   needed:
 
-```mermaid
-flowchart TB
-    Parser -->|builds| ParserRegistry
-    ParserRegistry -->|holds| SheetParser
-    ParserRegistry -->|holds| DefineParser
-    ParserRegistry -->|holds| ConfigParser
-    ParserRegistry -->|holds| RuleParser
-    ParserRegistry -->|holds| SelectorParser
-    ParserRegistry -->|holds| DeclarationParser
-    ParserRegistry -->|holds| OrderParser
-    SheetParser -->|calls| DefineParser
-    SheetParser -->|calls| ConfigParser
-    DefineParser -->|calls| ConfigParser
-    SheetParser -->|calls| RuleParser
-    SheetParser -->|calls| OrderParser
-    RuleParser -->|calls| SelectorParser
-    RuleParser -->|calls| OrderParser
-    RuleParser -->|calls| DeclarationParser
-    DeclarationParser -->|calls| OrderParser
+```text
+Parser ── builds ─▶ ParserRegistry ── holds one of each ─▶ every parser below
+
+SheetParser ─┬─▶ DefineParser ─▶ ConfigParser
+             ├─▶ ConfigParser
+             ├─▶ RuleParser ─┬─▶ SelectorParser
+             │               ├─▶ DeclarationParser ─▶ OrderParser
+             │               ╰─▶ OrderParser
+             ╰─▶ OrderParser
 ```
 
 #### Symbols

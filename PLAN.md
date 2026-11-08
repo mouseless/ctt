@@ -52,7 +52,7 @@ Each file is revised with the user, section by section, as the README was:
 - [ ] [language/node.md](docs/language/node.md)
 - [ ] [language/attribute.md](docs/language/attribute.md)
 - [ ] [language/rule.md](docs/language/rule.md)
-- [ ] [language/layer.md](docs/language/layer.md)
+- [ ] [language/layer.md](docs/language/layer.md): its mermaid diagram in ASCII
 - [ ] [language/export.md](docs/language/export.md)
 - [ ] [language/config.md](docs/language/config.md)
 - [ ] [language/errors.md](docs/language/errors.md)
@@ -143,6 +143,8 @@ goes, by concept:
 - [ ] the agent docs, [language.md](docs/agents/language.md),
       [cli.md](docs/agents/cli.md) and [inspect.md](docs/agents/inspect.md), in
       the new syntax, from the settled human docs
+- [ ] every keyword of [bake.ebnf](docs/bake.ebnf) has its ASCII railroad in
+      its concept's file in [docs/language/](docs/language/README.md)
 - [ ] remove [redesign/](redesign/) once all of it lives in the spec
 - [ ] audit for leftovers: grep the repo for the old syntax (`define`,
       `annotations {`, `c(`, `..query` as a relation, `source(`, `sibling(`,

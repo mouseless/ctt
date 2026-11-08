@@ -37,21 +37,16 @@ The target tree built from it, a page with a table:
 
 How a run gets from one to the other:
 
-```mermaid
-flowchart LR
-    SF["source file"]
-    subgraph sheet["sheet"]
-        I["import"]
-        SM["source tree"]
-        SR["source rules"]
-        MR["map rules"]
-        TR["target rules"]
-        TM["target tree"]
-        E["export"]
-    end
-    TF["target file"]
-
-    SF --> I --> SM --> SR --> MR --> TR --> TM --> E --> TF
+```text
+              ┌─ sheet ───────────────────────────┐
+              │ ┌─ source ──────────────────────┐ │
+source file ──┼─┼▶ import ─▶ tree ─▶ rules ──┐  │ │
+              │ └────────────────────────────┼──┘ │
+              │                             map   │
+              │ ┌─ target ───────────────────┼──┐ │
+target file ◀─┼─┼─ export ◀─ tree ◀─ rules ◀─┘  │ │
+              │ └───────────────────────────────┘ │
+              └───────────────────────────────────┘
 ```
 
 The concepts, each with its own page:
