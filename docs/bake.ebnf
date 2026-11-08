@@ -12,8 +12,7 @@
      `page.query ::title` is not `page.query::title`.
    - A ':' that assigns is followed by whitespace; a ':' that starts a
      pseudo-class never is. `entity: auto;` is a declaration,
-     `entity:auto { ... }` a rule, and `rows:5;` an error. Named arguments
-     follow the same rule (`params: ...`). */
+     `entity:auto { ... }` a rule, and `rows:5;` an error. */
 
 /* Sheet */
 
@@ -40,8 +39,8 @@ tree-name       ::= "source" | "target"
 
 /* @source and @target are each everything about their tree: its schema
    (block syntax, or JSON Schema when the first token is a STRING, the whole
-   block then JSON), its data (JSON only) and its rules. Their body is rules, so `schema` and `tree` go only
-   in the prelude. */
+   block then JSON), its data (JSON only) and its rules. Their body is rules,
+   so `schema` and `tree` go only in the prelude. */
 /* An order after the at-rule covers every rule inside: `@source !theme { ... }`. */
 tree            ::= ( "@source" | "@target" )
                     ( "schema" ( "{" ( schema-entry | kind )* "}" | JSON-OBJECT )
@@ -67,13 +66,12 @@ setting-value   ::= STRING | NUMBER | NAME+
 kind            ::= NAME "{" ( schema-entry | kind )* "}"
 schema-entry    ::= ( NAME | "*" ) ":" WS attribute-type ";"
 
-/* Primitive: string, number, integer or boolean, only configured. Built: a kind (a child node)
-   or `any`; `mark(type)`, a primitive only, `mark` alone being
-   `mark(boolean)`; `ref(kind)`; and `rel(kind, role)`. A literal is a default,
-   `a | b` a union, and a union of STRINGs an enum. `?` makes it optional and
-   `*` a list.
-   `opposite(attribute, role)`, right after a `rel(...)`, names its way back,
-   the multiplier coming last. */
+/* Primitive: string, number, integer or boolean, only configured. Built: a
+   kind (a child node) or `any`; `mark(type)`, a primitive only, `mark` alone
+   being `mark(boolean)`; `ref(kind)`; and `rel(kind, role)`. A literal is a
+   default, `a | b` a union, and a union of STRINGs an enum. `?` makes it
+   optional and `*` a list. `opposite(attribute, role)`, right after a
+   `rel(...)`, names its way back, the multiplier coming last. */
 attribute-type  ::= type ( "|" type )* ( "?" | "*" )?
 type            ::= NAME ( "(" NAME ( "," NAME )? ")" opposite? )?
                   | STRING | NUMBER | "true" | "false"
@@ -95,7 +93,7 @@ order           ::= "!" ( NAME+ POSITION? | POSITION )
    JSON: braces whose first token is a STRING, or brackets. `{}` is a node. */
 body            ::= ( rule | declaration | ";" )*
 
-/* A custom property, `--page-name: attr(name);`, is for `var()` in the rules
+/* A custom property, `--page-name: attr(id);`, is for `var()` in the rules
    below; it's never exported. */
 declaration     ::= ( NAME | CUSTOM-NAME ) ":" WS
                     ( expr ( "," expr )* suffix? ";" | node ( "," node )*
@@ -111,14 +109,15 @@ suffix          ::= DEFAULT order? | order DEFAULT?
 /* Selectors */
 
 selector-list   ::= selector ( "," selector )*
-/* A selector inside `select()` or `:has()` is relative: none or a space
-   walks descendants, `>` steps to a child. */
+/* A selector inside `select()`, `:has()` or a nested rule is relative: none
+   or a space walks descendants, `>` steps to a child. */
 selector        ::= ">"? compound ( combinator compound )*
 /* `>` steps into a child, `->` crosses a ref or a relation, `~`
-   reaches later siblings, a space walks owned descendants. */
+   reaches later siblings, a space walks descendants. */
 combinator      ::= WS | WS? ( ">" | "->" | "~" ) WS?
 
-/* A compound is never empty. Its element is a kind; left out, it is `*`. */
+/* A compound is never empty. Its element is a kind; left out, it is `*`.
+   `&` stands in one compound of a selector at most. */
 compound        ::= ( element "&"? | "&" )? filter* pseudo-element?
 element         ::= NAME | "*"
 
@@ -134,16 +133,21 @@ filter          ::= "." NAME ( "(" filter+ ")" )? | ".." NAME | "#" NAME | "#(" 
    `[a[b]]`. */
 attribute       ::= NAME ( "." NAME )* ( attr-op attr-value | filter* )
 attr-op         ::= "=" | "^=" | "$=" | "*=" | "<" | "<=" | ">" | ">="
-/* Text is always a STRING; a NAME is `true` or `false`. */
-attr-value      ::= STRING | NUMBER | NAME
+/* Text is always a STRING; a NAME is `true` or `false`; `( expr )` computes
+   the value, as `#( expr )` does a name. */
+attr-value      ::= STRING | NUMBER | NAME | "(" expr ")"
 
 /* Which argument a pseudo takes depends on its name:
-     :has, :is, :not, :source           selector-list
+     :has, :is, :not                    selector-list
      :attr                              attribute, spaces allowed
      :rel                               NAME, read as a selector-list
+     :kind                              NAME
      :nth-child                         NUMBER, then `of` and a selector-list
      :first-child, :last-child,
-     :root, :scope                      none */
+     :root, :scope, a kind's name       none
+   A kind's name is short for `:kind(NAME)`, on a target node only; a
+   pseudo-class of bake's own wins it, so `:kind(root)` reaches a kind named
+   `root`. */
 pseudo          ::= ":" NAME ( "(" pseudo-argument ")" )?
 pseudo-argument ::= selector-list | attribute | NUMBER ( "of" selector-list )?
 
@@ -153,15 +157,14 @@ pseudo-element  ::= "::" NAME ( "(" filter+ ")" )?
 
 /* Expressions */
 
-/* Calls are prefix: `title(attr(name))`. Texts never join side by side:
+/* Calls are prefix: `title(attr(id))`. Texts never join side by side:
    `concat()` or `join()` does. */
 expr            ::= term
 term            ::= literal | NAME | call | select | attr | variable
 literal         ::= STRING | NUMBER | "true" | "false" | "none"
                   | "auto"
 call            ::= NAME arguments
-arguments       ::= "(" ( arg ( "," arg )* )? ")"
-arg             ::= ( NAME ":" WS )? expr
+arguments       ::= "(" ( expr ( "," expr )* )? ")"
 
 /* The two calls whose arguments aren't expressions: `select()` takes
    selectors, and `attr()` an attribute's name, `of` a node, then a fallback. */

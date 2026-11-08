@@ -49,7 +49,7 @@ type {
 As a name, `*` stands for any key, for key-value objects, as in `label-set`
 above.
 
-Each section below shows what a [rule](rule.md#declarations) can give that type.
+Each section below shows what a [rule](declaration.md) can give that type.
 
 A required attribute without a default needs a value by the end of the run, or
 the run fails, pointing to it.
@@ -74,7 +74,7 @@ when the rule matches nodes of several kinds, e.g. `#order`.
 ```
 
 The tree stores each attribute under its key, and leaves out one given `none`.
-A rule's kebab-case name finds a key as [names](rule.md#selectors) do, case
+A rule's kebab-case name finds a key as [names](selector.md) do, case
 aside and dashes dropped, while an export always writes camelCase, e.g.
 `uiData` for `ui-data`.
 
@@ -132,7 +132,7 @@ type {
 ```
 
 These types only configure: rules give them values in the
-[configure phase](layer.md#phases), after the builds. Each takes a value of its
+[configure phase](declaration.md#phases), after the builds. Each takes a value of its
 type, and `none` only where it's optional.
 
 A literal alone is a default: `visible` stays `true` until a rule changes it.
@@ -140,7 +140,7 @@ A literal alone is a default: `visible` stays `true` until a rule changes it.
 `|` joins types into a union, and an enum joins strings the same way. Rules give
 an enum's member as a string, e.g. `severity: "high";`.
 
-`json` takes literal JSON, as [declarations](rule.md#declarations) write it.
+`json` takes literal JSON, as [declarations](declaration.md) write it.
 
 ### Example
 
@@ -188,7 +188,7 @@ A `default` is filled in on load where a value is missing.
 
 A single value's last write wins ([Layer](layer.md)), but a list is a set: each
 rule adds to it, in order, and a value given twice is kept once.
-[`exclude()`](rule.md#selecting-nodes) takes values out, and `none` empties the
+[`exclude()`](function.md#exclude) takes values out, and `none` empties the
 list, so `none` then a value replaces it.
 
 ```css

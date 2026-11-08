@@ -11,8 +11,8 @@ order: 6
 References and relations are [attributes](attribute.md) that link a node to
 others across the tree. A reference points one way, at one node; a relation may
 bind both of its ends, and mark the far end with a role. They decide what a
-[selector](rule.md#selectors) can cross or match. Rules give them in the
-[build phase](layer.md#phases), before any configure:
+[selector](selector.md) can cross or match. Rules give them in the
+[build phase](declaration.md#phases), before any configure:
 
 ```text
 <cross-link> =

@@ -1,5 +1,5 @@
 ---
-order: 11
+order: 15
 ---
 
 # Config
@@ -33,12 +33,12 @@ is explained where it belongs; this page gathers them all.
 }
 ```
 
-| Entry    | Default                                        | Explained in               |
-| -------- | ---------------------------------------------- | -------------------------- |
-| `order`  | `main base` for `source`, `map` and `target`   | [Layer](layer.md#at-rules) |
-| `id`     | `id` for `source` and `target`                 | [Tree](tree.md#id)         |
-| `locale` | `source: locale; target: locale; default: en;` | [Rule](rule.md#locale)     |
-| `custom` | none                                           | [Rule](rule.md#values)     |
+| Entry    | Default                                        | Explained in                              |
+| -------- | ---------------------------------------------- | ----------------------------------------- |
+| `order`  | `main base` for `source`, `map` and `target`   | [Layer](layer.md#at-rules)                |
+| `id`     | `id` for `source` and `target`                 | [Tree](tree.md#id)                        |
+| `locale` | `source: locale; target: locale; default: en;` | [Function](function.md#locale)            |
+| `custom` | none                                           | [Function](function.md#var)               |
 
 A setting's last value in require order wins; an unknown one is a build error,
 with a "did you mean" hint.

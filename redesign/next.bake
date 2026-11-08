@@ -57,9 +57,9 @@
      JSON type listed (settled 2026-11-08)
    - :has() and ~ are source side only: a target node is matched once, at its
      build, against its path and its source, so on a target node they're a
-     build error; :source(:has(...)) tests its source instead (settled
-     2026-11-08, for performance alone: no re-matching keeps the drill a
-     single pass; revisit if a sheet truly needs the target's own structure)
+     build error (settled 2026-11-08, for performance alone: no re-matching
+     keeps the drill a single pass; revisit if a sheet truly needs the
+     target's own structure)
    - rules take no JSON: they give attributes values and build nodes, as CSS
      sets properties; inline JSON is only for a tree, a schema, or the value
      of an attribute typed json: literal JSON, braces whose first token is a
@@ -113,7 +113,8 @@
      positions; > steps into a child and -> crosses a ref or relation, one step
      each, the compound after filtering where it lands (* for any); a space
      walks descendants, never across refs; ~ only reaches later siblings; a
-     list's positions are :first-child, :last-child, :nth-child(n of S)
+     list's positions are :first-child, :last-child, :nth-child(n of S); &
+     stands in any compound of a selector, once (settled 2026-11-08)
    - expressions: calls are prefix; texts never join side by side, concat() or
      join() does; select(selectors) gives source nodes in tree order, from
      :scope (the rule's node) or :root, & the parent rule's; first() picks one,
@@ -121,16 +122,23 @@
      replace(), which changes only the first match; get() goes, as
      first(select(#...)) does its job; attr(name of node, fallback) reads any
      node's field, of defaulting to :scope, nesting to walk; var() inherits
-     along the path the selector walked, refs included, a deeper value
-     overriding it, with no phase; @config's custom block sets one for every
+     down the tree only, as in CSS, refs and relations passing nothing on, a
+     deeper value overriding it, with no phase (settled 2026-11-09); no
+     expressions: a text function or attr() given a list applies to each item,
+     an attribute filter's operand may be computed, [route=(attr(route))], as
+     #(...) is, conditions are rules, and numbers wait for a sheet needing them
+     (settled 2026-11-09); @config's custom block sets one for every
      node (settled 2026-11-08: @config { custom { --x: v; } }), a rule sets
      one on its nodes (--page-name: attr(name);), never exported, only for var()
    - map rules name an owner and the field they fill, as target rules do, with
      select() values, an entry relative to the owner's source, or from :root;
-     page-title { actions: ... } fills every position, ::actions(:source(...)) {
+     page-title { actions: ... } fills every position, ::actions(:method) {
      content: ... } some; content sets what any place holds, so no kind has a
      content field; rules filling one field merge, a source reached twice
-     getting one position; :source(...) filters a node or position by its source
+     getting one position; a kind filter, :method, short for :kind(method),
+     matches a target node or position by its source's kind, never a source
+     node, select() included; bake's own pseudo-classes win the short form,
+     :kind(root) reaching a kind named root (settled 2026-11-09)
    - on a target node, attr(), #x, .x and [x] read its source (page.query: a
      page whose source is a query; page#orders: one whose source is Orders,
      settled 2026-11-08); target fields are never read: a value to pass
@@ -334,12 +342,12 @@
      keeps each matching item, and :first-child, :last-child and :nth-child(n
      of S) count within them.
      content sets what a place holds, on any field (::x { content: v; } is the
-     owner's x: v), so no kind has a content field. :source(...) filters a node
-     or position by its source, as select(...) gives source nodes. */
-  page.query::title page-title::actions(:source(method.initializer)) {
+     owner's x: v), so no kind has a content field. A kind filter, :method,
+     matches a target node or position by its source's kind. */
+  page.query::title page-title::actions(:method.initializer) {
     content: button { label: localize(title(attr(name))); }
   }
-  page.query::title page-title::actions button:source(method.initializer) {
+  page.query::title page-title::actions button:method.initializer {
     variant: "primary" !theme max;
   }
 

@@ -1,50 +1,51 @@
 # bake
 
 Baked Rule Sheets (`.bake`): a CSS-like transformation language for code
-generator conventions. A run works in two phases. It enriches an input model,
-putting annotations and relations on its members, and it composes an output tree
-from them, placing nodes in slots. Selectors pick members and nodes, as CSS
-picks elements; declarations add, edit or remove what each phase places.
+generator conventions. A run imports a source tree, shaped by its schema, and
+rules extend it, putting marks, child nodes and cross-links on its nodes. Map
+and target rules then build a target tree from it. Selectors pick nodes, as CSS
+picks elements, and declarations give their attributes values.
 
-The implementation, in Crystal, applies sheets to a JSON model and exports JSON:
-the enriched model, or one `.page.json` per page. A run starts from one entry
-sheet, `main.bake` by default, which imports the others and defines the model,
-its metamodel and what to export:
+The implementation, in Crystal, applies sheets to JSON trees and exports JSON.
+A run starts from one entry sheet, `main.bake` by default, which requires the
+others, imports the source tree and says what to export:
 
 `main.bake`:
 
 ```css
-define metamodel { src: "./model.schema.json"; }
-define model { src: "./model.json"; }
+@require "./rules/*";
 
-export {
-  model: ".baked/model.baked.json";
+@import source {
+  schema: "./model.schema.json";
+  tree: "./model.json";
 }
 
-import "./rules/*";
+@export source {
+  :root { file: ".baked/model.baked.json"; }
+}
 ```
 
 `rules/domain.bake`:
 
 ```css
-define annotation {
-  entity { target: type; }
-  dangerous { target: method; }
+@source schema {
+  type { entity: mark; }
+  method { dangerous: mark; }
 }
 
-annotations {
+@source {
   /* everything persisted is an entity */
-  type#customer, type#order { add: entity; }
+  type#customer, type#order { entity: auto; }
 
   /* deleting an entity can't be undone */
-  type.entity method#delete { add: dangerous; }
+  type.entity method#delete { dangerous: auto; }
 }
 ```
 
 ```text
 $ bake
 wrote .baked/model.baked.json
-$ bake inspect annotations 'method#delete::dangerous'
+$ bake inspect source 'method#delete::dangerous'
 method Customer.Delete
 + dangerous
     M±B+0000 +++ type.entity method#delete -> rules/domain.bake:11:3

@@ -142,17 +142,17 @@ The limit counts a rule's lines, not the messages under them.
 A target node's heading will be its path from the root, then its source:
 
 ```text
-$ bake inspect target 'page:source(#orders) data-table:source(method)'
+$ bake inspect target 'page#orders data-table:method'
 page::component > data-panel::content > data-table, method Orders.List
 + rows
     T~B+0000 ~~~ 20 data-table -> rules/theme.bake:4:3
-  X M~B+0000 ~~~ 10 data-table:source(method) -> rules/ui.bake:20:3 X
+  X M~B+0000 ~~~ 10 data-table:method -> rules/ui.bake:20:3 X
 
-$ bake inspect map 'page:source(#orders) data-table:source(method)::columns'
+$ bake inspect map 'page#orders data-table:method::columns'
 page::component > data-panel::content > data-table::columns, method Orders.List
 + property Order.Name
-    M±B+0000 +++ data-table:source(method)::columns -> rules/map.bake:3:3
+    M±B+0000 +++ data-table:method::columns -> rules/map.bake:3:3
 - property Order.Notes
-    M±B+0000 --- page:source(#orders) data-table { columns: exclude(...) } -> rules/map.bake:9:3
-  X M±B+0000 +++ data-table:source(method)::columns -> rules/map.bake:3:3 X
+    M±B+0000 --- page#orders data-table { columns: exclude(...) } -> rules/map.bake:9:3
+  X M±B+0000 +++ data-table:method::columns -> rules/map.bake:3:3 X
 ```

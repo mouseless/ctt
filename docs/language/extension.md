@@ -5,7 +5,7 @@ order: 5
 # Extension
 
 Marks and child nodes are [attributes](attribute.md) that extend the tree, and
-so decide what a [selector](rule.md#selectors) can match.
+so decide what a [selector](selector.md) can match.
 
 `KIND` is a kind's [name](sheet.md#names):
 
@@ -38,7 +38,7 @@ mark ──┬──────────────────────
 
 `mark` alone is `mark(boolean)`: `auto` or `true` marks it, `false` unmarks it,
 and `none` clears it. `mark(string)` takes a string, and `mark(number)` a
-number. Rules give marks in the [build phase](layer.md#phases), so a rule in a
+number. Rules give marks in the [build phase](declaration.md#phases), so a rule in a
 later tier can already select `.entity`.
 
 ### Example

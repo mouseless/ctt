@@ -4,7 +4,7 @@ The item in progress, from the language maturization milestone of
 [ROADMAP.md](ROADMAP.md).
 
 **Pick up here:** the user's review of
-[language/rule.md](docs/language/rule.md), then the checklist below. Settled
+[language/layer.md](docs/language/layer.md), then the checklist below. Settled
 points go into [redesign/next.bake](redesign/next.bake) and the docs at once.
 
 ## bake: CSS-ify Schema Syntax
@@ -45,7 +45,11 @@ Each file is revised with the user, section by section, as the README was:
 - [x] [language/attribute.md](docs/language/attribute.md)
 - [x] [language/extension.md](docs/language/extension.md)
 - [x] [language/cross-link.md](docs/language/cross-link.md)
-- [ ] [language/rule.md](docs/language/rule.md): revised, awaiting review
+- [x] [language/rule.md](docs/language/rule.md)
+- [x] [language/selector.md](docs/language/selector.md)
+- [x] [language/declaration.md](docs/language/declaration.md)
+- [x] [language/function.md](docs/language/function.md)
+- [x] [language/mapping.md](docs/language/mapping.md)
 - [ ] [language/layer.md](docs/language/layer.md): its mermaid diagram in ASCII
 - [x] [language/import.md](docs/language/import.md)
 - [ ] [language/export.md](docs/language/export.md)
@@ -67,9 +71,16 @@ it stands, and dropped from here; in settling order:
 - [ ] **Inspect:** its `<property>` argument, words and marks now that rules
       give attributes; its `<target>` is `source`, `map` or `target`
       ([cli.md](docs/cli.md), [inspect.md](docs/inspect.md))
-- [ ] **Functions and expressions:** `map`, `filter` and `c(item)`, the
-      comparisons ([rule.md](docs/language/rule.md),
-      [bake.ebnf](docs/bake.ebnf))
+- [ ] **`:has()` on a target:** with `:source()` gone, whether `:has()` on a
+      target node reads its source, as `#x`, `.x` and `[x]` do, or stays a
+      build error with no stand-in ([selector.md](docs/language/selector.md))
+- [ ] **Scope in computed filters:** in `#(...)` and a computed operand,
+      `[route=(attr(route))]`, whether `:scope` is the node being tested or the
+      rule's node; inside `select()` it's the rule's
+      ([selector.md](docs/language/selector.md))
+- [ ] **Lists through text functions:** a text function given a list applies to
+      each item; whether `words()` or `split()` given a list flattens the
+      result ([function.md](docs/language/function.md))
 - [ ] **Kind names in output:** `"$type": "data-table"` against PascalCase node
       names (`DataTable`) ([export.md](docs/language/export.md))
 - [ ] **Schema export:** writing a tree's schema, source or target, merged, as

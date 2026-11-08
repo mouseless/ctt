@@ -45,6 +45,13 @@ and lists live in `attribute.md`, marks and child nodes in `extension.md`,
 references and relations in `cross-link.md`, a section per type with its railroad, what rules give it, then
 `### In the tree` and `### JSON Schema` samples.
 
+Rules span five pages: `rule.md` (the at-rules, blocks, nesting),
+`selector.md`, `declaration.md` (values, phases, building child nodes),
+`function.md` (calls, a section per function headed in backticks, e.g.
+`` ## `select()` ``, each with its railroad and example; `var()` holding custom
+properties and `localize()` the locale) and `mapping.md` (map and target rules,
+drilling).
+
 Each docs/language/ page opens with frontmatter, `order: N`, its place in the
 spec's reading order; keep it, the README's Key Concepts and `bake help`'s
 topics (cli/src/bake/help.cr) in the same order. `bake help` drops it.

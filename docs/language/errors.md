@@ -1,5 +1,5 @@
 ---
-order: 12
+order: 16
 ---
 
 # Build errors
@@ -25,7 +25,6 @@ main.bake:5:17: error: unknown attribute 'dangeros' on method
 - A tree file that isn't valid JSON, or a node without a name.
 - A tree with no schema.
 - A schema `$ref` outside the document.
-- A kind named like something bake reserves (a pseudo-class).
 - A ref naming two nodes.
 - `@export` in a required sheet.
 - A function name that means nothing, or a call that fails.
@@ -54,12 +53,9 @@ main.bake:5:17: error: unknown attribute 'dangeros' on method
   kind.
 - `.x` on a relation's side, where it's `..x`.
 - `:has()` or `~` on a target node.
+- `&` twice in a selector.
+- A kind filter on a source node, `select()` included.
 - A list in brackets (`path: ["a", "b"];`); lists take commas only.
 - JSON given to an attribute not typed `json`.
 - A list of more than one item where one value is expected, at the rule, naming
   the node.
-
-> [!NOTE]
->
-> **Gap: Fields a kind lacks.** Whether setting an attribute on a node whose
-> kind lacks it is an error or skipped, as an annotation's `target:` skipped it.

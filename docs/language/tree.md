@@ -26,7 +26,7 @@ and builds the target tree from it; [rules](rule.md) transform both, and an
 
 The top object is the tree's `:root`, as CSS's `:root` is a document's top
 element. It holds the attributes at its schema's top level, `types` above, and a
-[selector](rule.md#selectors) names it `:root`.
+[selector](selector.md) names it `:root`.
 
 A tree is written in place, as strict JSON:
 
@@ -56,7 +56,7 @@ run leaves it.
 
 A node's ID is its `id` attribute, unless [config](config.md) names another,
 per tree, and it's read-only. A selector's `#cancel` finds a node by its ID,
-matched as [names](rule.md#selectors) are, while `[id="Cancel"]` matches the
+matched as [names](selector.md) are, while `[id="Cancel"]` matches the
 text exactly, case and all.
 
 > [!NOTE]
@@ -88,13 +88,13 @@ and one is never exported, except as the value of an exported ref or relation.
 ## Parent
 
 Every node holds its parent, in an attribute named after the parent's kind, so a
-[filter](rule.md#selectors) can test it: `parameter[method#update]` is a
+[filter](selector.md) can test it: `parameter[method#update]` is a
 parameter of method `update`. A kind whose schema declares an attribute by that
 name keeps its own, and its nodes don't hold their parent.
 
 ## Target tree
 
-[Map rules](rule.md#map-rules) build the target tree from the source tree,
+[Map rules](mapping.md#map-rules) build the target tree from the source tree,
 attaching each target node they build to its source node.
 
 When the target node is a single item, not a list, it gets its parent's source

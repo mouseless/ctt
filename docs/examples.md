@@ -68,11 +68,11 @@ methods as action buttons, and those buttons get labels.
     --page-name: attr(name);
   }
 
-  page.query::title page-title::actions(:source(method.updater)) {
+  page.query::title page-title::actions(:method.updater) {
     content: button { label: localize(title(attr(name))); }
   }
 
-  page.query::title page-title::actions button:source(method.updater) {
+  page.query::title page-title::actions button:method.updater {
     variant: "primary" !theme max;
     tooltip: concat(var(--page-name), " / ", attr(name)) !default;
   }
@@ -83,9 +83,9 @@ methods as action buttons, and those buttons get labels.
 
 Two existing baked features, rewritten as sheets. Both assume a base sheet that
 gives every node its default component
-(`column:source(property) { component: text; }`) and fills the optional actions
+(`column:property { component: text; }`) and fills the optional actions
 column where a table has actions
-(`data-table:source(method) { actions: action-column; }`). Without it, the
+(`data-table:method { actions: action-column; }`). Without it, the
 column and dialog content they edit would render missing-component placeholders,
 and the actions column rules would match nothing. Both also use a `theme` tier
 and an `infra` level, defined as in [Layer](language/layer.md).
@@ -115,10 +115,10 @@ and an `infra` level, defined as in [Layer](language/layer.md).
     label: localize(title(attr(name)));
   }
 
-  *:source(parameter.ui-description) { content: textarea; }
-  input-group:source(parameter.ui-description) { wide: true; }
+  *:parameter.ui-description { content: textarea; }
+  input-group:parameter.ui-description { wide: true; }
 
-  dialog:source(property)::content > * { data: context-data !default { key: "parent"; } }
+  dialog:property::content > * { data: context-data !default { key: "parent"; } }
 }
 ```
 
@@ -127,24 +127,24 @@ and an `infra` level, defined as in [Layer](language/layer.md).
 ```css
 @map {
   /* return-type is a ref to the listed item type */
-  data-table:source(method)::columns {
+  data-table:method::columns {
     content: select(::return-type -> * property.ui-data);
   }
 }
 
 @target {
-  data-table:source(method) {
+  data-table:method {
     rows: 5;
     paginator: true;
   }
 
-  data-table:source(method) action-column {
+  data-table:method action-column {
     frozen: true;
     align-right: true;
     exportable: false;
   }
 
-  data-table::actions remote-action:source(method.ui-action) {
+  data-table::actions remote-action:method.ui-action {
     params: context-data !+10 {
       key: "parent";
       prop: "row";
@@ -171,7 +171,7 @@ and an `infra` level, defined as in [Layer](language/layer.md).
   }
 
   /* on a query's page, the columns pointing back to what it locates */
-  page.query data-table::columns(:source(property..locatable)) column {
+  page.query data-table::columns(:property..locatable) column {
     hidden: true;
   }
 
