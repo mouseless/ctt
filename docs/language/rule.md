@@ -29,7 +29,8 @@ and nested rules:
 <block> =
 { ──┬───────────────────────┬── } ──▶
     ╰─┬─┬─ <declaration> ─┬─┤
-      ▲ ╰─ <rule> ────────╯ ▼
+      ▲ ├─ <rule> ────────┤ ▼
+      │ ╰─ ; ─────────────╯ │
       ╰─────────────────────╯
 ```
 
@@ -59,7 +60,8 @@ Map and target rules see the source tree once every source rule has run
 a target node's source, so on a node with none, written in place or imported,
 they never match, and its kind alone selects it
 ([Transformation](transformation.md#in-place-and-imported-nodes)). A run
-checks the syntax whole, and with no `@export` nothing runs.
+checks the syntax whole, and with no `@export` builds nothing, `bake inspect`
+aside.
 
 ## Nested rules
 

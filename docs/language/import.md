@@ -1,5 +1,9 @@
 # Import
 
+> [!WARNING]
+>
+> Not built yet: target trees and schemas ([Schema](schema.md)).
+
 `@import` brings a tree's files, its schema and its data, read as JSON. Writing
 them in place instead is on [Schema](schema.md) and [Tree](tree.md):
 

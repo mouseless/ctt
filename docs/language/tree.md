@@ -51,10 +51,10 @@ run leaves it.
 
 ## ID
 
-A node's ID is its `id` attribute, unless [`@config`](config.md)'s
-`source-id` or `target-id` names another, and it's read-only. A selector's `#cancel` finds a node by its ID,
-matched as [names](selector.md) are, while `[id="Cancel"]` matches the
-text exactly, case and all.
+A node's ID is its `id` attribute, unless [`@config`](config.md)'s `source-id`
+or `target-id` names another, and it's [read-only](errors.md#id-edited). A
+selector's `#cancel` finds a node by its ID, matched as [names](selector.md)
+are, while `[id="Cancel"]` matches the text exactly, case and all.
 
 > [!NOTE]
 >

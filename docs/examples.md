@@ -10,6 +10,8 @@ the type named after its plural; a query's page lists its entity's updater
 methods as action buttons, and those buttons get labels.
 
 ```css
+@require "./base.bake";          /* shared rules, in sheets of their own */
+
 @config { source-id: "name"; }   /* model.json names its nodes */
 
 @import source {
@@ -66,7 +68,6 @@ methods as action buttons, and those buttons get labels.
 @target {
   page.query {
     path: kebab(attr(name));
-    title: auto;
     --page-name: attr(name);
   }
 
@@ -174,17 +175,12 @@ actions column rules would match nothing. Both also use a `theme` tier and an
     }
   }
 
-  /* on a query's page, the columns pointing back to what it locates */
-  page.query data-table::columns(:property..locatable) column {
-    hidden: true;
-  }
-
   /* button defaults inside data tables */
   data-table action-column > button,
   data-table::columns dialog::open > button {
     variant: "text" !+10;
     rounded: true !+10;
-    &[icon] { label: "" !+10; }
+    &:method[ui-action.icon] { label: "" !+10; }   /* the source's icon */
   }
 }
 ```
@@ -192,5 +188,12 @@ actions column rules would match nothing. Both also use a `theme` tier and an
 DataTableDefaults now covers everything except the export schema and three
 imperative parts with no sheet form yet: reloading on action events, event
 scoping, and the locatable label lookup. They wait for rules and functions that
-can express them. `icon` is an attribute the dump writes, and `ui-data`,
-`ui-action` and `label` come from a domain sheet; `return-type` is a ref.
+can express them. `ui-data`, `ui-action` (an action's `icon` among its
+attributes) and `label` come from a domain sheet; `return-type` is a ref.
+
+> [!NOTE]
+>
+> **Gap: Comparing nodes.** DataTableDefaults also hides, on a query's page, the
+> columns pointing back to what the query locates. That compares a column's
+> property with the page's source, which waits for the coverage check's G4
+> ([evals/baked-coverage/](../evals/baked-coverage/README.md#gaps)).

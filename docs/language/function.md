@@ -6,7 +6,8 @@
 
 A [value](declaration.md#values) can call a function. Functions are the
 standard library's, and sheets never define them; `bake check` checks their
-names without the tree, and wrong arguments fail at the call:
+names without the tree, and wrong arguments [fail](errors.md#call-failed) at the
+call:
 
 ```text
 <call> =
@@ -270,8 +271,8 @@ first ── ( ── <value> ── ) ──▶
 ```
 
 `first()` gives a list's first item, none when it's empty. Where one value is
-expected, a list must hold one item, or the build fails; `first()` takes one of
-many:
+expected, a list must hold one item, or the build
+[fails](errors.md#too-many-values); `first()` takes one of many:
 
 ```css
 first(split("A.B", "."))   /* "A" */
@@ -369,18 +370,10 @@ nothing either.
 
 ### Locale
 
-```text
-<locale> =
-locale ── { ──┬────────────────────────────────────┬── } ──▶
-              ╰─┬─┬─ source ──┬── : ── NAME ── ; ──┤
-                ▲ ├─ target ──┤                    ▼
-                │ ╰─ default ─╯                    │
-                ╰──────────────────────────────────╯
-```
-
-The locale is part of each tree: a root named by `@config`'s `source-locale` and
-`target-locale`, its languages right below it, each a key-value object. It's
-imported with the source tree, and written out with the target one.
+The locale is part of each tree: a root named by [`@config`](config.md)'s
+`source-locale` and `target-locale`, its languages right below it, each a
+key-value object. It's imported with the source tree, and written out with the
+target one.
 
 ```css
 @config {
@@ -398,7 +391,8 @@ imported with the source tree, and written out with the target one.
 
 A language is a key-value entry, whose key reads as its tree's [ID](tree.md#id)
 attribute: `locale > language` matches each one, and `attr(id)` gives `en` with
-the default config, as an [export](export.md) naming a file per language does.
+the default config. An export naming a file per language waits on the target's
+languages having a source, [Export](export.md)'s Sourceless target nodes gap.
 
 ---
 

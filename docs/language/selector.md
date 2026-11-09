@@ -237,8 +237,8 @@ A list's positions are its children: `:first-child`, `:last-child` and
 that isn't nested, `&` is `:scope`, as in CSS. `:root` is the tree's top node.
 
 A nested rule's selector starts at the parent's node, a `>` stepping to a child
-only. `&` may stand in any compound of a selector, once, and puts the parent's
-selector there:
+only. `&` may stand in any compound of a selector,
+[once](errors.md#double-ampersand), and puts the parent's selector there:
 
 ```css
 type.entity {
@@ -255,8 +255,8 @@ type.entity {
 A target rule's filters read the node's [attached source](tree.md#target-tree),
 `#x`, `.x` and `[x]` alike, and a kind filter its source's kind, e.g.
 `button:method.initializer`. A target node's own attributes are never
-filterable. A source node, `select()` included, takes no kind filter: its
-element names its kind.
+filterable. A source node, `select()` included, takes [no kind
+filter](errors.md#kind-filter-on-source): its element names its kind.
 
 > [!IMPORTANT]
 >

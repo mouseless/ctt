@@ -3,14 +3,8 @@
    per language, and pages in their namespace's folder. */
 
 /* Settled, not in the docs yet:
-   - static target JSON, imported or written in @target tree, merges by path
-     with what maps build, each node at its place in the target tree
-   - there's no array or object type: a list is *, structured data a kind,
-     free-form data json
    - a $def is named after its key, kebab-cased: Type is type
    - var() has no phase
-   - a value to pass to a target node goes in a var, or onto the source in
-     @source, and is read from there; target attributes are never read
    - reasons: the target is built whole as an export's rules select on the
      built tree; only a relation has an opposite; :has() and ~ are source side
      only for performance alone, no re-matching keeping the target build a
@@ -34,7 +28,7 @@
   }
 }
 
-/* my-enum: "member-a" | "member-b" | "member-c"; */ // an enum, TypeScript's way
+/* my-enum: "value-a" | "value-b" | "value-c"; */ // an enum, TypeScript's way
 /* mark: auto | true | false | none; */ /* auto is stored true */ // this is a special hardcoded enum, that allows build/configure separation
 @import source {
   schema: "./model.schema.json";
@@ -151,12 +145,8 @@
     pages: select(type.query);    // every query type, as current.bake's page.query rules imply
   }
 
-  page.query page-title {
-    actions: select(
-      ::locates -> * method.initializer,
-      method[is-public]    // the query's own methods, after
-    );
-  }
+  page.query page-title { actions: select(::locates -> * method.initializer); }
+  page.query page-title { actions: select(method[is-public]); }    // the query's own methods, after
 
   page.query data-table::columns {
     content: select(::locates -> * property[ui-data.visible]);
@@ -174,7 +164,7 @@
     component: data-table { rows: 10; }
   }
 
-  /* ::x(...) keeps the places whose node matches, without descending: a list
+  /* ::x(...) keeps the positions whose node matches, without descending: a list
      keeps each matching item, and :first-child, :last-child and :nth-child(n
      of S) count within them.
      content sets what a place holds, on any field (::x { content: v; } is the

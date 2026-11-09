@@ -49,12 +49,12 @@ pass-through (PT) from a component to the parts under it (`TabbedPage` to
   a global order's label in inspect: `M±B+0000` keeps four digits, but a
   global offset spans 32 bits (`!global max` would print `+2147483637`), so it
   needs its own eight-character form, something like `########`
-- `inspect --misses` doesn't know which kinds have an attribute. A rule whose
-  selector names no kind (`#cancel { entity: auto; }`, `entity` a mark of
-  types only) matches a method `Order.Cancel` too, and the build skips it
-  without a trace, so its answer reads `(no rules hit or missed)`. Say the
-  attribute isn't the node's instead, under the rule's line:
-  `! entity is on type, not method`
+- `inspect --misses` doesn't say why a kind was skipped. A rule whose selector
+  names no kind (`#cancel { entity: auto; }`, `entity` a mark of types only)
+  skips a method `Order.Cancel` by design
+  ([attribute.md](docs/language/attribute.md)), so its answer reads
+  `(no rules hit or missed)`. Say the attribute isn't the node's instead, under
+  the rule's line: `! entity is on type, not method`
 
 ---
 

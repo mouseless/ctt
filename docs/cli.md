@@ -14,7 +14,7 @@ bake help rule                         # a doc, from the binary
 ```text
 bake help [<topic>]
 bake [<entry>] [run] [--dry] [options]
-bake [<entry>] inspect <target> <selector> [--id] [--misses] [--limit <n>] [options]
+bake [<entry>] inspect <pass> <selector> [--id] [--misses] [--limit <n>] [options]
 bake [<entry>] check [--skip-functions] [options]
       │
       └ a sheet, or a folder holding main.bake; the current folder by default
@@ -62,8 +62,8 @@ wrote .baked/pages.json                                                         
 baked 3 sheets into 1 file in 1.1 ms                                                      ← stderr: a summary
 
 $ bake
-main.bake:13:3: error: page Orders has no path, which is required [required-missing]
-hint: bake inspect target 'page#orders::path' --misses  ← a next step
+main.bake:13:3: error: page Order has no path, which is required [required-missing]
+hint: bake inspect target 'page#order::path' --misses  ← a next step
 ```
 
 Every problem reads `file:line:col: severity: message [code]`, as gcc and clang

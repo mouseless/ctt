@@ -115,7 +115,7 @@ The `data-table` kind above, as a file:
 }
 ```
 
-A schema of types and their members, abridged:
+A schema of types, their properties and methods, abridged:
 
 ```json
 {

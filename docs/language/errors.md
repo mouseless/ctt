@@ -1,7 +1,7 @@
 # Errors
 
-Every mistake below fails the build, pointing at the rule and, when it has one,
-its reason; a warning uses the same format. A development build
+Every error below fails the build, pointing at the rule and, when it has one,
+its reason; a warning, marked as one, uses the same format. A development build
 (`--mode development`, the default) reports warnings and goes on, and a
 production build (`--mode production`) fails on them, as on errors. Bake goes
 on past a mistake, so one build reports them all, each with its code:
@@ -69,7 +69,8 @@ type { sort-by: first(select(property#id)); }
 
 ## `bracket-list`
 
-A list in brackets: lists take commas only.
+A list in brackets: lists take commas only. On a list attribute not typed
+`json`, brackets are this error, not `type-mismatch`.
 
 ```css
 type { aliases: ["Sale", "Purchase"]; }
@@ -180,7 +181,7 @@ type#order { id: "Purchase"; }
 ```
 
 ```text
-main.bake:1:14: error: 'id' is the node's ID and can't be set [id-edited]
+main.bake:1:14: error: 'id' is the node's ID and can't be given [id-edited]
 ```
 
 Change the ID in the tree it comes from, or give it as a rule builds the node,
@@ -289,8 +290,9 @@ type..label { rank: 1; }
 
 ## `missing-file`
 
-A `@require`, or a path in `@import`, naming no file. Paths are relative to the
-sheet.
+A `@require`, or a path in `@import`, naming no file. A path starting with
+`./`, `../` or `/` is relative to the sheet; any other is looked up in each
+`--lib`, then `BAKE_LIB` ([Sheet](sheet.md#paths)).
 
 ```css
 @require "./theme.bake";
@@ -337,7 +339,7 @@ A required `any`, or an item of a list of `any`, no target rule gives a kind
 ```
 
 ```text
-main.bake:2:10: error: page Orders' component has no kind [missing-kind]
+main.bake:2:10: error: page Order's component has no kind [missing-kind]
 ```
 
 Give it one in a target rule:
@@ -408,6 +410,21 @@ Give it a value, or make it optional in its schema, `path: string?;`:
 page { path: kebab(attr(id)); }
 ```
 
+## `not-supported`
+
+A part of the language not built yet, as each page's warning lists. A whole
+`@map` or `@target` is a warning instead: the run skips it and runs the rest.
+
+```css
+@source { type { title: plural(attr(id)); } }
+```
+
+```text
+main.bake:1:25: error: 'plural()' is not supported yet [not-supported]
+```
+
+Leave the part out until it's built; the page's warning says what isn't.
+
 ## `order-out-of-bounds`
 
 An order past its level's bounds, -5000 to +5000.
@@ -420,8 +437,8 @@ type { rank: 1 !max+11; }
 main.bake:1:16: error: 'max+11' is past the level's bounds, -5000 to +5000 [order-out-of-bounds]
 ```
 
-Stay inside the level; to come after all of it, use a later level or tier
-([Layer](layer.md)):
+Stay inside the level, up to its bounds; to come after all of it, use a later
+level or tier instead ([Layer](layer.md)):
 
 ```css
 type { rank: 1 !absolutemax; }
@@ -467,7 +484,7 @@ target, a required attribute no rule fills.
 ```
 
 ```text
-main.bake:2:10: error: page Orders has no path, which is required [required-missing]
+main.bake:2:10: error: page Order has no path, which is required [required-missing]
 ```
 
 Give it in a rule, or a default in its schema:
@@ -486,7 +503,7 @@ A tier or a level named `min`, `max`, `absolutemin`, `absolutemax`, `global` or
 ```
 
 ```text
-main.bake:1:17: error: 'max' is reserved for positions [reserved-layer-name]
+main.bake:1:17: error: 'max' is reserved for offsets [reserved-layer-name]
 ```
 
 Rename it:
@@ -590,7 +607,7 @@ page { path: "orders", "sales"; }
 ```
 
 ```text
-main.bake:1:14: error: path takes one value, not 2, on page Orders [too-many-values]
+main.bake:1:14: error: path takes one value, not 2, on page Order [too-many-values]
 ```
 
 Give one value, `first()` picking one of a list:
@@ -601,8 +618,8 @@ page { path: "orders"; }
 
 ## `type-mismatch`
 
-A value of a type its attribute doesn't take, JSON given to an attribute not
-typed `json` included.
+A value of a type its attribute doesn't take, JSON given to a single-value
+attribute not typed `json` included.
 
 ```css
 type { rank: "high"; }
@@ -620,8 +637,9 @@ type { rank: 3; }
 
 ## `unknown-attribute`
 
-A declaration or an attribute filter naming an attribute the node's kind doesn't
-declare.
+A declaration or an attribute filter naming an attribute the kind its selector
+names doesn't declare. A selector naming no kind, `#order` or `*`, skips the
+nodes lacking it instead.
 
 ```css
 type { entty: auto; }
@@ -675,6 +693,21 @@ Quote it:
 ```css
 method[id^="Get"] { dangerous: auto; }
 ```
+
+## `write-failed`
+
+A file the run couldn't write, such as an export into a folder it may not write
+to. The message gives the system's reason.
+
+```css
+@export target tree "pages.json";
+```
+
+```text
+main.bake:1:21: error: can't write .baked/pages.json: permission denied [write-failed]
+```
+
+Make `out-dir` writable, or set it elsewhere ([Config](config.md)).
 
 ## `wrong-kind`
 

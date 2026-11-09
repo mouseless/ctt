@@ -35,7 +35,7 @@ typical entry sheet:
 > [!IMPORTANT]
 >
 > Every at-rule may stand in any sheet, `@export` included, and a run with no
-> `@export` does nothing.
+> `@export` builds nothing, `bake inspect` aside.
 
 This page covers requires, paths, comments and names. The other at-rules have
 pages of their own: [Config](config.md), [Layer](layer.md), [Import](import.md),

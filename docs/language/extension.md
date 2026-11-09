@@ -1,5 +1,9 @@
 # Extension
 
+> [!WARNING]
+>
+> Not built yet: `any` and lists of child nodes ([Attribute](attribute.md)).
+
 Marks and child nodes are [attributes](attribute.md) that extend the tree, and
 so decide what a [selector](selector.md) can match.
 

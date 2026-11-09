@@ -79,7 +79,8 @@ overrides the earlier.
 
 > [!IMPORTANT]
 >
-> Any sheet can export, and a run with no `@export` does nothing.
+> Any sheet can export, and a run with no `@export` builds nothing,
+> `bake inspect` aside.
 
 > [!NOTE]
 >
@@ -98,14 +99,15 @@ overrides the earlier.
 ```
 
 Every export path is relative to [`@config`](config.md)'s `out-dir`, `./.baked`
-next to the entry sheet unless set, and stays inside it: no `.`, `..`, leading
-`/` or glob, unlike an [import's](sheet.md#paths):
+next to the entry sheet unless set, and [stays inside
+it](errors.md#invalid-export-path): no `.`, `..`, leading `/` or glob, unlike an
+[import's](sheet.md#paths):
 
 ```css
 @config { out-dir: "./out"; }
 
 @export source tree "model.json";        /* ./out/model.json */
-@export target tree "../pages.json";     /* error */
+@export target tree "../pages.json";     /* error: invalid-export-path */
 ```
 
 ## Schema

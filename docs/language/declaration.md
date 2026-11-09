@@ -15,9 +15,9 @@ Below, `NAME` is an attribute's name, `CUSTOM-NAME` a custom property's, and
 
 ```text
 <declaration> =
-──┬─ NAME ────────┬── : ──┬─ <values> ──┬────────────┬──┬───────────┬── ; ─┬──▶
-  ╰─ CUSTOM-NAME ─╯       │             ╰─ !default ─╯  ╰─ <order> ─╯      │
-                          ╰─ <nodes> ──────────────────────────────────────╯
+──┬─ NAME ────────┬── : ──┬─ <values> ─┬──┬────────────┬──┬───────────┬── ; ─┬──▶
+  ╰─ CUSTOM-NAME ─╯       ├─ JSON ─────╯  ╰─ !default ─╯  ╰─ <order> ─╯      │
+                          ╰─ <nodes> ────────────────────────────────────────╯
 
 <nodes> =
 ──┬── <node> ──┬──▶
@@ -41,10 +41,11 @@ type { ui-route: { path: "orders" } }        /* error: missing ; */
 type { ui-route: { path: "orders"; }; }      /* a ; after } is allowed and ignored */
 ```
 
-Rules take no JSON: they give attributes values and build nodes, as CSS sets
-properties. Inline JSON is only for a [tree](tree.md) or a [schema](schema.md),
-and for an attribute typed `json`, whose value is literal JSON: braces whose
-first token is a string, or brackets.
+Rules give attributes values and build nodes, as CSS sets properties, and take
+JSON for one case only: an attribute typed `json`, whose value is literal JSON,
+braces whose first token is a string, or brackets, standing alone, never in a
+list. Otherwise inline JSON is only for a [tree](tree.md) or a
+[schema](schema.md).
 
 ```css
 inline-data { value: { "rows": 10, "frozen": true }; }   /* value: json */
@@ -54,17 +55,20 @@ data-table { value: { "rows": 10 }; }                    /* error: value isn't j
 
 ## Content
 
-`content` gives what any place holds:
+`content` gives what any place holds. On a rule selecting a node itself, it
+gives the place that node sits in, so the node is built as what `content` names,
+on the same source:
 
 ```css
 page::path { content: "orders"; }                  /* page { path: "orders"; } */
 page-title::actions(:method) { content: button; }  /* positions holding a method */
+*:parameter { content: textarea; }                 /* wherever a parameter sits */
 ```
 
 > [!TIP]
 >
 > A kind may still have a `content` attribute, as an imported schema might.
-> `content:` always means the place, so a rule sets the attribute through it,
+> `content:` always means the place, so a rule gives the attribute through it,
 > `page::content { content: "Hi"; }`, while `attr(content)`, `.content` and
 > `[content]` read it as any other.
 
@@ -80,8 +84,7 @@ page-title::actions(:method) { content: button; }  /* positions holding a method
 ──┬─ STRING ───┬──▶
   ├─ NUMBER ───┤
   ├─ NAME ─────┤
-  ├─ <call> ───┤
-  ╰─ JSON ─────╯
+  ╰─ <call> ───╯
 ```
 
 | Nonterminal | Defined in              |
@@ -91,11 +94,14 @@ page-title::actions(:method) { content: button; }  /* positions holding a method
 A value is a literal, a name or a [call](function.md). Strings take double
 quotes only, and never join side by side: `concat()` joins them.
 
-A name is a kind, or one of the reserved words `true`, `false`, `auto` and
-`none`, the last clearing an attribute.
+A name is a kind, one of the reserved words `true`, `false`, `auto` and `none`,
+the last clearing an attribute, or a built-in option's keyword, such as
+[export](export.md)'s `dialect: plain`. A schema's enum takes strings
+([Attribute](attribute.md#values)).
 
-Commas make a list, with no brackets, as CSS writes `font-family`, e.g.
-`page-sizes: 5, 10, 25;`.
+Commas make a list, with [no brackets](errors.md#bracket-list), as CSS writes
+`font-family`, e.g. `page-sizes: 5, 10, 25;`.
+
 
 ## Phases
 
@@ -151,14 +157,15 @@ type#order {
 
 ## Building child nodes
 
-A child node's `{ ... }` is short for two rules, one per [phase](#phases):
+On a node that doesn't have the child node yet, its `{ ... }` is short for two
+rules, one per [phase](#phases):
 
 ```css
 type#order {
   ui-data: { visible: false; }
 }
 
-/* says the same as */
+/* says the same, while type#order has no ui-data */
 type#order {
   ui-data: auto;                /* build: the node, with its ID */
   ui-data { visible: false; }   /* configure: its attributes */

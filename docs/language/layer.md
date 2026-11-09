@@ -59,25 +59,25 @@ axes is an [error](errors.md#layer-on-both-axes).
 
 ## Orders
 
-An order is a tier, a level and a position, in that order, each optional but
+An order is a tier, a level and an offset, in that order, each optional but
 one at least, separated by spaces, written after `!`. Below, `NAME` is a tier
 or a level, built in or `@layer`'s, and `NUMBER` a whole number:
 
 ```text
 <order> =
-! ──┬─┬─ global ─────────────┬──┬──────────────┬──┬──▶
-    │ ╰─ NAME ──┬──────────┬─╯  ╰─ <position> ─╯  │
-    │           ╰─ NAME ───╯                      │
-    ╰─ <position> ────────────────────────────────╯
-
-<position> =
-──┬─┬─ min ─────────┬──┬────────────┬─┬──▶
-  │ ├─ max ─────────┤  ╰─ <offset> ─╯ │
-  │ ├─ absolutemin ─┤                 │
-  │ ╰─ absolutemax ─╯                 │
-  ╰─ <offset> ────────────────────────╯
+! ──┬─┬─ global ─────────────┬──┬────────────┬──┬──▶
+    │ ╰─ NAME ──┬──────────┬─╯  ╰─ <offset> ─╯  │
+    │           ╰─ NAME ───╯                    │
+    ╰─ <offset> ────────────────────────────────╯
 
 <offset> =
+──┬─┬─ min ─────────┬──┬───────────┬─┬──▶
+  │ ├─ max ─────────┤  ╰─ <shift> ─╯ │
+  │ ├─ absolutemin ─┤                │
+  │ ╰─ absolutemax ─╯                │
+  ╰─ <shift> ────────────────────────╯
+
+<shift> =
 ──┬─ + ─┬── NUMBER ──▶
   ╰─ - ─╯
 ```
@@ -100,7 +100,7 @@ its end, before the `;`:
 | `!min`, `!max`                                         | 10 inside the level's bounds  |
 | `!absolutemin`, `!absolutemax`                         | the level's bounds            |
 | `!+10`, `!-10`                                         | from zero                     |
-| `!min+5`, `!max-5`, `!absolutemin+5`, `!absolutemax-5` | from a position               |
+| `!min+5`, `!max-5`, `!absolutemin+5`, `!absolutemax-5` | from an anchor                |
 | `!theme override max-5`                                | all three                     |
 | `!global absolutemin`, `!global max`, `!global +5`     | ignores tier, phase and level |
 
@@ -109,7 +109,8 @@ its end, before the `;`:
 > `!default` isn't an order: it assigns only if the attribute is still empty,
 > and comes before the order: `title: "x" !default !theme max;`.
 
-Within each level, positions run:
+Within each level, offsets run, `min`, `max`, `absolutemin` and `absolutemax`
+being its anchors:
 
 ```text
 absolutemin   min          0          max   absolutemax
@@ -117,9 +118,10 @@ absolutemin   min          0          max   absolutemax
 ```
 
 A name alone is a tier or a level by its axis: `!main`, `!override`. `min`,
-`max`, `absolutemin`, `absolutemax`, `global` and `default` are reserved, so
-`max-5` is max minus 5, never a name. An order past its level's bounds, such as
-`max+11`, is an [error](errors.md#order-out-of-bounds).
+`max`, `absolutemin`, `absolutemax`, `global` and `default` are
+[reserved](errors.md#reserved-layer-name), so `max-5` is max minus 5, never a
+name. An order past its level's bounds, such as `max+11`, is an
+[error](errors.md#order-out-of-bounds).
 
 ### Defaults
 
@@ -150,7 +152,7 @@ runs its levels in turn:
 ╰─▶ !global max
 ```
 
-A global order ignores tiers, phases and levels: its positions are the pass's
+A global order ignores tiers, phases and levels: its offsets are the pass's
 ends, `!global absolutemin` the very first and `!global min` 10 after it, and an
 offset alone counts from the first tier's middle level's configure zero, the
 lower of two middle levels.

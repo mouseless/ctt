@@ -117,7 +117,7 @@ far end, and this end's role:
 ```
 
 A relation takes nodes, `select(...)`, or one, `first(select(...))`, or `none`.
-The two ends of an opposite bind: writing either sets the other, and changing or
+The two ends of an opposite bind: writing either gives the other, and changing or
 removing one unbinds the old far end. One with a way back to a list is
 one-to-many: a part has one whole, so adding it to another whole's list, or
 writing its `part-of`, moves it.
@@ -174,11 +174,11 @@ property.label            /* a property that is a label */
 }
 
 @source {
-  type#order { label: first(select(property#name)); }  /* set */
+  type#order { label: first(select(property#name)); }  /* give */
   type#order { label: first(select(property#code)); }  /* change */
   type#order { keys: select(property#id); }
 
-  /* from the far end: this also sets Orders' locates */
+  /* from the far end: this also gives Orders' locates */
   type#order { queried-by: first(select(:root type#orders)); }
 }
 ```

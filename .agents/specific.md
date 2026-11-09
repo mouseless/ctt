@@ -46,8 +46,9 @@ run warns"), never "bake warns". Commands, `.bake` files and titles keep it.
 
 `schema.md` holds the schema block, kinds and the JSON Schema file; values
 and lists live in `attribute.md`, marks and child nodes in `extension.md`,
-references and relations in `cross-link.md`, a section per type with its railroad, what rules give it, then
-`### In the tree` and `### JSON Schema` samples.
+references and relations in `cross-link.md`, a section per type with its
+railroad, what rules give it, then an `### Example`, its JSON Schema in a
+collapsed `<details>` block.
 
 Rules span five pages: `rule.md` (the at-rules, blocks, nesting), `selector.md`,
 `declaration.md` (values, phases, building child nodes), `function.md` (calls, a
@@ -83,19 +84,20 @@ fixture per [docs/bake.ebnf](../docs/bake.ebnf), never ahead of a construct.
 `docs/language/README.md` opens with the not-built warning, the process as a
 diagram, then a source tree, the sheet run on it and the target tree it builds,
 then a Key Concepts section, a bullet per page; docs prose calls them docs or
-pages, never concepts; each concept is its own file, linked from that table, and
+pages, never concepts; each concept is its own file, linked from that list, and
 `bake help` carries one topic per concept. A new concept gets its own file and a
-row there; each file stands alone and links rather than repeats, and ends with a
-`---` line, then `**Related:**` and a bullet list of links to the concepts it
-touches. A concept's details live in its own file only: another file names it
-and links there. A link sits on the word it explains, `[selector](selector.md)`,
-never as a parenthesis after it (`([Rule](rule.md))`). Prose over bullets, an
-example for every rule, and an alert (`> [!WARNING]`, `[!IMPORTANT]`, `[!NOTE]`)
-for what must not be missed, "not built yet" included. Gaps still open in the
-redesign stand in the docs as alerts titled `**Gap: <title>.**`, and in the
-grammar as `/* gap: <title> */` comments, matching the gaps in
-[PLAN.md](../PLAN.md). `docs/cli.md` owns what the command prints,
-`docs/inspect.md` what `inspect` answers, the language files what sheets mean.
+bullet there; each file stands alone and links rather than repeats, and ends
+with a `---` line, then `**Related:**` and a bullet list of links to the
+concepts it touches. A concept's details live in its own file only: another file
+names it and links there. A link sits on the word it explains,
+`[selector](selector.md)`, never as a parenthesis after it
+(`([Rule](rule.md))`). Prose over bullets, an example for every rule, and an
+alert (`> [!WARNING]`, `[!IMPORTANT]`, `[!NOTE]`) for what must not be missed,
+"not built yet" included. Gaps still open in the redesign stand in the docs as
+alerts titled `**Gap: <title>.**`, and in the grammar as `/* gap: <title> */`
+comments, matching the gaps in [PLAN.md](../PLAN.md). `docs/cli.md` owns what
+the command prints, `docs/inspect.md` what `inspect` answers, the language files
+what sheets mean.
 
 `docs/agents/` holds the agent version of a doc where agents need other content:
 YAML instead of text, essentials instead of prose. The human doc then carries
@@ -204,11 +206,13 @@ unless it follows a `{`, a blank line or another comment; a rule's reason stays
 right above its rule. The README's sample carries only rule reasons, as
 `inspect` shows them; no comments on at-rules, schemas or declarations.
 
-**Words**, in docs, output and code: a rule adds, removes or edits; a slot is
-filled, a node placed. "Set" is only for a `config` value or an environment
-variable, never for what a rule does, since add and set mean other things in
-baked. Inspect's JSON follows: `action` is the intention (`add`, `remove`,
-`edit`, `init`), `result` what came of it (`applied`, `unchanged`, `missed`).
+**Words**, in docs, output and code: a rule gives an attribute a value, building
+(`auto`, a node, a link, `none`) or configuring (a primitive); a map rule fills
+a target attribute with source nodes. "Set" is only for a setting, a custom
+property or an environment variable, never for what a rule gives, since set
+means another thing in baked. Inspect's JSON today: `action` is the intention
+(`add`, `remove`, `edit`, `init`), `result` what came of it (`applied`,
+`unchanged`, `missed`); the migration renames them after inspect's marks.
 
 Shapes still to come (relations, pages) are recorded here as fixtures need
 them.

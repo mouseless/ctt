@@ -22,7 +22,7 @@ the docs yet.
 
 Scope: the spec is rewritten whole, as it specifies the whole language today;
 the code moves only what it builds today to the new syntax: at-rules,
-`@define schema`, `@import`, `@source` with flags and owned nodes, orders and
+`@source schema`, `@import`, `@source` with flags and owned nodes, orders and
 the source export. `@map`, `@target`, `rel()`, expressions and the locale and
 target exports stay "not supported yet", an unbuilt block warned and skipped as
 now. No dual syntax: the parser switches at the first migrated case, the old
@@ -51,6 +51,9 @@ dropped from here; in settling order:
 - [ ] **Child nodes by ID:** on a list of child nodes, `auto` an error, a
       string adding an item with that ID, and `exclude()` taking one out by its
       ID ([declaration.md](docs/language/declaration.md))
+- [ ] **Comparing nodes:** a filter comparing a node with the rule's source, as
+      DataTableDefaults' columns pointing back to what a query locates; the
+      coverage check's G4 ([examples.md](docs/examples.md))
 - [ ] **`auto` on `any`:** whether a target rule's `auto` on an optional
       `any` asks for it, another target rule then required to name its kind
       ([transformation.md](docs/language/transformation.md))
@@ -78,8 +81,9 @@ goes, by concept:
       kinds, `ref()`, attributes
 - [ ] attribute and rule cases: marks, child nodes, their lists, `none`, values,
       filters
-- [ ] layer cases: `@layer`, orders on at-rules, a level's positions
-      from -5000 to +5000 (`OrderParser::SLOT`), `!default` only before an order,
+- [ ] layer cases: `@layer`, orders on at-rules, a level's offsets
+      from -5000 to +5000 (`OrderParser::SLOT`, renamed after offsets), `!default`
+      only before an order,
       no `order` in `@config`: an at-rule's default is `main base`
 - [ ] export cases: `@export`'s source side, in any sheet, each its own,
       the last one writing a file winning, paths inside `@config`'s `out-dir`

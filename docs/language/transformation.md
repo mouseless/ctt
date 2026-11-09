@@ -34,8 +34,8 @@ before any [export](export.md) runs, each node in the
 Each step's declarations sort by [order](layer.md#run-flow). Target rules read
 only the source, never a target value, so no build waits on a configure, and a
 node's tiers needn't take turns as the source's do. The result is the same as
-building the whole target first and configuring it after; per node, each
-subtree is finished when the build leaves it, which
+running every build of the target first and every configure after; per node,
+each subtree is finished when the build leaves it, which
 [speed](../speed.md#target-build) relies on.
 
 `:root` is attached to the source tree's root, so a target with no map rules is
@@ -121,7 +121,7 @@ Never built: target rules configure it, once the node's children are done.
 
 Built by itself, its source the parent's unless a map rule maps another, as if
 `select(:scope)` filled it ([Tree](tree.md#target-tree)); the README's `table`
-is its query page's `Order`.
+takes its query page's source, `Order`.
 
 ```css
 @target schema {
@@ -252,8 +252,10 @@ A target node written in place or imported, with `@target tree` or
 `@import target tree`, has no source ([Tree](tree.md#target-tree)), and is built
 as any other. Map rules fill its attributes with source nodes where its schema
 allows, each child they add attached to its own source; a single child node no
-map rule fills has no source either. Target rules hit it too, but a selector
-filtering on the source, `#x`, `.x` or `[x]`, never matches it:
+map rule fills has no source either, and a `select()` on it searches from the
+source's root, as if it started with `:root`. It merges with what map rules
+build by ID, as trees merge ([Tree](tree.md#merging)). Target rules hit it too,
+but a selector filtering on the source, `#x`, `.x` or `[x]`, never matches it:
 
 ```css
 @target schema {
@@ -270,7 +272,7 @@ filtering on the source, `#x`, `.x` or `[x]`, never matches it:
 }
 
 @map {
-  menu { items: select(type.query); }   /* sourced items, a sourceless menu */
+  menu { items: select(type.query); }   /* from the source's root */
 }
 
 @target {

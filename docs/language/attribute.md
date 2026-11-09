@@ -53,11 +53,12 @@ above.
 Each section below shows what a [rule](declaration.md) can give that type.
 
 A required attribute without a default needs a value by the end of the run, or
-the run fails, pointing to it.
+the run [fails](errors.md#required-missing), pointing to it.
 
-Giving a node an attribute its kind lacks is a [build
-error](errors.md#unknown-attribute), even when the rule matches nodes of several
-kinds, e.g. `#order`.
+A rule whose selector names a kind, `type#order`, may give only that kind's
+attributes; any other is a [build error](errors.md#unknown-attribute). One
+naming no kind, `#order` or `*`, gives each attribute only to the nodes whose
+kind has it and skips the rest, as CSS ignores a property that doesn't apply.
 
 ### Example
 
@@ -133,14 +134,14 @@ type {
 }
 ```
 
-These types only configure: rules give them values in the
-[configure phase](declaration.md#phases), after the builds. Each takes a value of its
-type, and `none` only where it's optional.
+These types only configure: rules give them values in the [configure
+phase](declaration.md#phases), after the builds. Each takes a value of its type,
+and `none` only where it's [optional](errors.md#not-optional).
 
 A literal alone is a default: `visible` stays `true` until a rule changes it.
 
 `|` joins types into a union, and an enum joins strings the same way. Rules give
-an enum's member as a string, e.g. `severity: "high";`.
+an enum's value as a string, e.g. `severity: "high";`.
 
 `json` takes literal JSON, as [declarations](declaration.md) write it.
 

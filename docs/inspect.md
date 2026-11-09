@@ -9,12 +9,12 @@ bake inspect source Order.Cancel --id                     # one node, by ref ID
 bake inspect source 'method#approve::dangerous' --misses  # why approve isn't dangerous
 bake inspect source 'type#order ui-route::path'           # one attribute's history
 bake inspect source '*' --misses > all.log                # everything, for every node
-bake inspect rules/base.bake:8:3                          # what one rule touched
+bake inspect source rules/base.bake:8:3                   # what one rule touched
 ```
 
 ```text
-bake inspect <target> <selector> [--id] [--misses] [--limit <n>]
-             │        └ a selector, a ref ID with --id, '*', or a rule's file:line:col
+bake inspect <pass> <selector> [--id] [--misses] [--limit <n>]
+             │      └ a selector, a ref ID with --id, '*', or a rule's file:line:col
              └ source, map or target (map and target aren't built yet)
 ```
 
@@ -44,7 +44,7 @@ Lines are newest first; the top one won. Each reads:
 M±O+0000 --- type#order method#cancel -> rules/overrides.bake:3:3
 │        │   │                           └ where the rule is
 │        │   └ its selector
-│        └ +++ built  --- none  ~~~ configured  ... missed
+│        └ +++ built or mapped  --- none or excluded  ~~~ configured  ... missed
 └ when it ran: its order (below)
              i can be reopened           ← the rule's reason: the comment above it
              ! nothing changed           ← what went wrong
@@ -69,7 +69,7 @@ type OrderLine
 - entity
     M±B+0000 ... type#order-lines -> rules/base.bake:8:3
                  i everything persisted is an entity
-                 ! expected name to be #order-lines but it is #order-line
+                 ! expected ID to be #order-lines but it is #order-line
 ```
 
 A miss is judged as the node was when its rule ran, not as it ends up.
@@ -86,14 +86,14 @@ A miss is judged as the node was when its rule ran, not as it ends up.
 
 ```text
 M ± B +0000
-│ │ │ └─ position: from -4990 (min) to +4990 (max)
+│ │ │ └─ offset: from -5000 (absolutemin) to +5000 (absolutemax)
 │ │ └─── level's first letter: B base, O override
 │ └───── phase: ± build (marks, nodes, relations), ~ configure (values)
 └─────── tier's first letter: M main, T theme
 ```
 
 Compared left to right: a later tier always wins, then configure over build,
-then the later level, then the higher position; equal orders go by sheet, then
+then the later level, then the higher offset; equal orders go by sheet, then
 line.
 
 | Order      | Written as            |
@@ -144,6 +144,6 @@ page::component > data-panel::content > data-table::columns, method Orders.List
 + property Order.Name
     M±B+0000 +++ data-table:method::columns -> rules/map.bake:3:3
 - property Order.Notes
-    M±B+0000 --- page#orders data-table { columns: exclude(...) } -> rules/map.bake:9:3
+    M±B+0000 --- page#orders data-table -> rules/map.bake:9:3
   X M±B+0000 +++ data-table:method::columns -> rules/map.bake:3:3 X
 ```
