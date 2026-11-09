@@ -2,179 +2,22 @@
    current.bake's sheet, plus what the new syntax adds: a locale source exported
    per language, and pages in their namespace's folder. */
 
-/* Settled:
-   - a run transforms a source tree into a target tree, each shaped by a
-     schema; "side", "model" and "metamodel" go; data files keep their names
-     (model.json, pages.json)
-   - statements are at-rules, top-level only, as in CSS: @require (sheets),
-     @config, @layer, @import, @source, @map, @target, @export
-   - @import and @export take the tree, source or target, as a prelude (@import
-     source { ... }) or as inner blocks (@import { source { ... } target { ... } }).
-     Only @import has a one-line form, its braces and colon dropped: @import
-     source schema "..."; is @import source { schema: "..."; }; every other at-rule
-     holds its body in braces
-   - @import brings files: schema: "..."; and tree: "...", "...";
-   - @source and @target are each everything about their tree: @source schema {
-     ... } writes its schema in place, in the CSS-like syntax below, or as inline
-     JSON Schema when its first token is a string, the whole block then JSON;
-     @source tree { ... } writes its data, only JSON; @source { ... } holds the
-     rules transforming it. That body is rules, so schema and tree go only in
-     the prelude, never as inner blocks. Schemas merge as JSON, objects by key,
-     arrays by union; trees merge by id; imported and written alike
-   - @map holds the rules that map source nodes into target fields
-   - @config's order gives source, map and target rules each a default tier
-     and level, main base unless set: order { source: ...; map: ...; target: ...; }
-   - two passes: every source rule runs first, in order, building the source
-     tree to the end; then map and target rules build the target tree depth
-     first, over a source tree that no longer changes (settled 2026-11-09,
-     replacing "no stages"; how orders sort map and target rules within the
-     depth-first build is open)
-   - an order on @source, @map or @target covers every rule inside: @source
-     !theme { ... }
-   - the target is built on demand, as exports ask for it: an export asks for a node,
-     a list field asks the map rules for its source nodes, each becoming a
-     node the target rules hit; a required field of a concrete kind is built
-     by itself, taking its owner's source unless a map rule maps it, while an
-     optional or any field is built only when a rule asks (auto, a kind); a
-     list starts empty, map rules adding its items; primitives are
-     configured by target rules; a required field left without a value is an
-     error. So map and target rules take turns, from the on-demand build's nature
-   - opposite() follows its rel(...) directly, and the multiplier comes
-     last: rel(type, locatable) opposite(queried-by, query)? (settled
-     2026-11-08: only a relation has an opposite)
-   - | is a union, TypeScript's way, of kinds, primitives or literals; an
-     enum is a union of string literals, "primary" | "secondary", given in
-     rules as a string; a bare name is always a kind, a primitive or a
-     reserved word (auto, none, true, false) (settled 2026-11-08)
-   - in a schema file, every $def is a kind, named after it (Type is type),
-     one nested in a kind's $defs its inline kind (DataTable's Column is
-     data-table--column), but the language's own types: $defs it knows by name,
-     prefixed with $: $Mark, $Ref, $Rel and $Any, never kinds themselves; a
-     property refers to one as to a kind, "$ref": "#/$defs/$Ref", arguments
-     beside it in $-prefixed keywords ($kind, $role, $opposite; mark(type)'s
-     type is the standard type); the rest is standard JSON Schema: anyOf a
-     union, enum an enum, default a default, a property left out of required
-     optional, an array a list, additionalProperties * as a key, json every
-     JSON type listed (settled 2026-11-08)
-   - :has() and ~ are source side only: a target node is matched once, at its
-     build, against its path and its source, so on a target node they're a
-     build error (settled 2026-11-08, for performance alone: no re-matching
-     keeps the target build a single pass; revisit if a sheet truly needs the
-     target's own structure)
-   - rules take no JSON: they give attributes values and build nodes, as CSS
-     sets properties; inline JSON is only for a tree, a schema, or the value
-     of an attribute typed json: literal JSON, braces whose first token is a
-     string or brackets, accepted nowhere else (settled 2026-11-08: inline
-     data is free-form JSON); there's no array or object type: a list is *,
-     structured data a kind, free-form data json
-   - a kind's id attribute is set per tree in @config, id { source: name; },
-     id on both unless set; a kind needn't have it, nor a node a value for
-     it, the language generating a random one for its ref ID; a ref holds the
-     ref ID, escaped (Order\.Line.Cancel), so it never clashes. Trees merge by
-     it: list items with the same id under the same parent merge, an item
-     without one is added as new; a single child node merges as an object, by
-     key (settled 2026-11-08)
-   - every attribute is writable but the id (settled 2026-11-08)
-   - child nodes: a second { ... } on a single one renews it with a new id,
-     dropping what the tree held for it; rules' values stay, renewal coming
-     before any rule builds or configures its attributes; in a
-     list each { ... } adds an item, its id generated when left out, so two
-     alike stay two, and one id given twice is a build error; a rule edits an
-     item by selecting it (tag#new { ... }), and exclude() takes items out
-     (settled 2026-11-08)
-   - a kebab-case name finds a tree key case-insensitively, dashes dropped;
-     an export always writes keys camelCase (settled 2026-11-08)
-   - giving a node an attribute its kind lacks is an error, even from a rule
-     matching several kinds, as #order does (settled 2026-11-08)
-   - every node holds its parent in an attribute named after the parent's
-     kind, undeclared, so a filter can test it: parameter[method#update]; a
-     kind declaring an attribute by that name keeps its own, losing its parent
-     (settled 2026-11-08: without it, nothing filters by owner)
-   - what rules build: a child node, an attribute whose type is a kind (or any
-     kind), built by itself, a JSON Schema file's included; a mark, mark(type)
-     for a primitive only, mark alone being mark(boolean); a ref, ref(kind); a
-     relation, rel(kind, role) (see relations/). Every other attribute, a primitive,
-     is never built, only configured. A kind can be inline, belonging to
-     the kind holding it: data-table's inline column is data-table--column,
-     a kind apart from any other column, named so in rules (settled
-     2026-11-08: baked has such pairs; no better name without magic)
-   - mark takes auto, true, false or none: auto marks it, stored true, none
-     clears it, leaving no key; mark(string) takes a string, given at build; a
-     child node takes auto, { ... } (built, then configured), kind or kind { ... }
-     where it allows any, and none; a ref left auto is an error
-   - every list field merges: each rule adds, a node given twice kept once,
-     exclude() takes out, none empties; a single value's last write wins
-   - selectors: .x is [x], for marks and child nodes; [a.b] is short for [a[b]],
-     a field of a field, so [ui-data] and .ui-data are one; .x(filters) is
-     [x[filters]], a child node or one item of a list passing every filter;
-     every short filter has a long form, a pseudo-class, spaces allowed but not
-     needed: [x ...] and .x are :attr(x ...), ..x is :rel(x); functions never
-     filter: a selector reads attributes, a function only gives a value; ..x is
-     :rel(x); ::x is field x itself, alone only for content or a list's
-     positions; > steps into a child and -> crosses a ref or relation, one step
-     each, the compound after filtering where it lands (* for any); a space
-     walks descendants, never across refs; ~ only reaches later siblings; a
-     list's positions are :first-child, :last-child, :nth-child(n of S); &
-     stands in any compound of a selector, once (settled 2026-11-08)
-   - expressions: calls are prefix; texts never join side by side, concat() or
-     join() does; select(selectors) gives source nodes in tree order, from
-     :scope (the rule's node) or :root, & the parent rule's; first() picks one,
-     none when nothing matches; replace-all(), JavaScript's replaceAll, joins
-     replace(), which changes only the first match; get() goes, as
-     first(select(#...)) does its job; attr(name of node, fallback) reads any
-     node's field, of defaulting to :scope, nesting to walk; var() inherits
-     down the tree only, as in CSS, refs and relations passing nothing on, a
-     deeper value overriding it, with no phase (settled 2026-11-09); no
-     expressions: a text function or attr() given a list applies to each item,
-     an attribute filter's operand may be computed, [route=(attr(route))], as
-     #(...) is, conditions are rules, and numbers wait for a sheet needing them
-     (settled 2026-11-09); @config's custom block sets one for every
-     node (settled 2026-11-08: @config { custom { --x: v; } }), a rule sets
-     one on its nodes (--page-name: attr(name);), never exported, only for var()
-   - map rules name an owner and the field they fill, as target rules do, with
-     select() values, an entry relative to the owner's source, or from :root;
-     page-title { actions: ... } fills every position, ::actions(:method) {
-     content: ... } some; content sets what any place holds, so no kind has a
-     content field; rules filling one field merge, a source reached twice
-     getting one position; a kind filter, :method, short for :kind(method),
-     matches a target node or position by its source's kind, never a source
-     node, select() included; bake's own pseudo-classes win the short form,
-     :kind(root) reaching a kind named root (settled 2026-11-09)
-   - on a target node, attr(), #x, .x and [x] read its source (page.query: a
-     page whose source is a query; page#orders: one whose source is Orders,
-     settled 2026-11-08); target fields are never read: a value to pass
-     goes in a var, or onto the source in @source, and is read from there
-   - the locale is imported and exported like the tree: one root in each tree,
-     named by @config's locale setting, its languages right below it, each a
-     key-value object, "key": "value", * in a schema block for any key; the
-     target has the source's languages, and always the setting's default one
-     (en); with no locale setting, source and target are locale and default
-     en; localize(key) gives the key and adds it, with each language's value,
-     to the target, so the target holds only keys a winning declaration hit, an
-     overridden one adding nothing; a key missing from the source is its own
-     value in every language, with a warning, or one warning when the source has
-     no locale at all; a key-value entry's key reads as its tree's id
-     attribute, whichever @config's id names (settled 2026-11-08)
-   - @export holds selector rules setting file:, a whole path built with
-     concat(...), which joins texts as JavaScript's String concat does and lists
-     as Array concat does, read from the node itself, the target being fixed
-     by export (settled 2026-11-08: no source needed then); a
-     file holds an object made of what the selector picked: a node writes its
-     fields, a field (::x) itself under its key; a node in an any field carries
-     its kind, "$type": "data-table", as nothing else says what it holds, while
-     a node whose field names its kind carries none; type-key renames the key or
-     turns it off with none, inherited as file is. A page or a language is its
-     own file, and :root::types writes { "types": [ ... ] }, the locale left out;
-     file is inherited, as in CSS, so :root { file: "..."; } writes a whole tree
-     to one file, and file: none leaves a subtree out; a run does only what its
-     exports need, syntax checked whole, and with no export nothing runs
-   - a target tree imported or written in @target tree is static target JSON,
-     merged by path with what maps build, each node at its place in the target
-     tree, target rules running over both; such a node has no source attached,
-     so selectors match it by kind alone (settled 2026-11-08)
-   - @layer places an entry by its index: first, last, after(name) or
-     before(name): tier { theme { index: after(main); } }; defining an entry
-     again is allowed, the last definition winning (settled 2026-11-09)
+/* Settled, not in the docs yet:
+   - static target JSON, imported or written in @target tree, merges by path
+     with what maps build, each node at its place in the target tree
+   - there's no array or object type: a list is *, structured data a kind,
+     free-form data json
+   - a $def is named after its key, kebab-cased: Type is type
+   - var() has no phase
+   - a value to pass to a target node goes in a var, or onto the source in
+     @source, and is read from there; target attributes are never read
+   - reasons: the target is built whole as an export's rules select on the
+     built tree; only a relation has an opposite; :has() and ~ are source side
+     only for performance alone, no re-matching keeping the target build a
+     single pass (revisit if a sheet truly needs the target's own structure);
+     inline data is free-form JSON; inline kinds (data-table--column), as
+     baked has such pairs, with no better name without magic; numbers and
+     operators wait for a sheet needing them
 */
 
 /* shared sheets: the theme tier, component defaults */
@@ -363,13 +206,14 @@
   data-table::columns(.label) data-table--column::component text { bold: true !default; }
 }
 
-@export {
-  source {
-    :root::types {
-      file: "out/model.json";
-    }
-  }
-  target {
+@export source schema "./out/model.schema.json";
+@export source tree {
+  :root::types { file: "./out/model.json"; }
+}
+
+@export target {
+  schema: "./out/pages.schema.json";
+  tree {
     page {
       file: concat("out/pages/", attr(dir), "/", kebab(attr(name)), ".page.json");
     }

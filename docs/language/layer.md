@@ -58,15 +58,16 @@ name on both axes is an error.
 
 ## Orders
 
-An order is a tier, a level and a position, in that order, each optional and
-separated by spaces, written after `!`. Below, `TIER` and `LEVEL` are names
-`@layer` defines, and `NUMBER` a whole number:
+An order is a tier, a level and a position, in that order, each optional but
+one at least, separated by spaces, written after `!`. Below, `NAME` is a tier
+or a level, built in or `@layer`'s, and `NUMBER` a whole number:
 
 ```text
 <order> =
-! ──┬─┬────────┬──┬─────────┬─┬──┬──────────────┬──▶
-    │ ╰─ TIER ─╯  ╰─ LEVEL ─╯ │  ╰─ <position> ─╯
-    ╰─ global ────────────────╯
+! ──┬─┬─ global ─────────────┬──┬──────────────┬──┬──▶
+    │ ╰─ NAME ──┬──────────┬─╯  ╰─ <position> ─╯  │
+    │           ╰─ NAME ───╯                      │
+    ╰─ <position> ────────────────────────────────╯
 
 <position> =
 ──┬─┬─ min ─────────┬──┬────────────┬─┬──▶

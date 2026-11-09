@@ -16,6 +16,10 @@ NAME ── ( ──┬──────────────────┬
               ╰───── , ─────╯
 ```
 
+| Nonterminal | Defined in                           |
+| ----------- | ------------------------------------ |
+| `<value>`   | [Declaration](declaration.md#values) |
+
 Calls are prefix and nest:
 
 ```text
@@ -42,6 +46,10 @@ each item, e.g. `kebab(words("GetUsers"))` gives `"get", "users"`.
 <select> =
 select ── ( ── <selectors> ── ) ──▶
 ```
+
+| Nonterminal   | Defined in              |
+| ------------- | ----------------------- |
+| `<selectors>` | [Selector](selector.md) |
 
 `select()` gives source nodes in tree order, as `querySelectorAll` does,
 relative to `:scope`; `:root` and `&` start elsewhere. On a target node it

@@ -113,9 +113,7 @@ The sheet that runs on it:
   column { title: string; }
 }
 
-@export target {
-  :root { file: "out/pages.json"; }
-}
+@export target tree "pages.json";
 ```
 
 The target tree it builds, a page with a table:
@@ -125,7 +123,7 @@ The target tree it builds, a page with a table:
   "pages": [
     {
       "component": {
-        "$type": "query-page",
+        "$type": "QueryPage",
         "title": "Orders",
         "table": {
           "columns": [
@@ -173,8 +171,7 @@ The target tree it builds, a page with a table:
 - [Selector](selector.md): which nodes a rule picks
 - [Declaration](declaration.md): what a rule gives them, built or configured
 - [Function](function.md): calls, a section per function
-- [Target](target.md): map and target rules, and how the target is built on
-  demand
+- [Target](target.md): map and target rules, and how the target is built
 - [Export](export.md): a tree written to files
 - [Layer](layer.md): which rule runs first, and which one wins
 - [Transformation](transformation.md): how a run builds the source tree, then

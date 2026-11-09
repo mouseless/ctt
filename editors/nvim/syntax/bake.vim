@@ -47,13 +47,18 @@ syn match bakeNumber /\%([a-z0-9-]\)\@1<!-\?\d\+\%(\.\d\+\)\?\>/
 " select() keep their colours.
 syn region bakeValue start=/:\s/ end=/\ze[;{}]/ contains=bakeWord,bakeScope,bakeFunction,bakeVariable,bakeString,bakeNumber,bakeBoolean,bakeType,bakeOperator,bakeOrder,bakeDefault,bakeComment,bakePseudo,bakeSlot,bakeRelation,bakeAnnotation,bakeId,bakeField
 
-" At-rules, and the word naming their model or part: `@import source`,
-" `@source schema`, and `source`, `target` as inner blocks.
+" At-rules, and the word naming their tree or part: `@import source`,
+" `@source schema`, `@export source tree`, and `source`, `target` as inner
+" blocks.
 syn match bakeStatement /^\s*\zs@\%(require\|config\|layer\|import\|source\|map\|target\|export\)\>/
 syn match bakeDefineKind /\%(@\%(import\|export\)\s\+\)\@<=\%(source\|target\)\>/
-syn match bakeDefineKind /\%(@\%(source\|target\)\s\+\)\@<=\%(schema\|model\)\>/
-syn match bakeDefineKind /^\s*\zs\%(source\|target\)\ze\s*[{"]/
-syn match bakeDefineKind /\%(@import\s\+\%(source\|target\)\s\+\)\@<=\%(schema\|model\)\>/
+syn match bakeDefineKind /\%(@\%(source\|target\)\s\+\)\@<=\%(schema\|tree\)\>/
+syn match bakeDefineKind /^\s*\zs\%(source\|target\)\ze\%(\s*[{"]\|\s\+\%(schema\|tree\)\>\)/
+syn match bakeDefineKind /\%(@\%(import\|export\)\s\+\%(source\|target\)\s\+\)\@<=\%(schema\|tree\)\>/
+" Inside a block: `source tree {`, `tree { ... }` holding export rules, and
+" `schema { ... }` holding a schema export's options.
+syn match bakeDefineKind /\%(^\s*\%(source\|target\)\s\+\)\@<=\%(schema\|tree\)\>/
+syn match bakeDefineKind /^\s*\zs\%(tree\|schema\)\ze\s*{/
 
 " Orders: `!` up to `{`, `}`, `;`, the next `!`, a `//` or the line's end.
 syn match bakeOrder /!\%(default\>\)\@!\%([^{};!/]\|\/\/\@!\)*/

@@ -25,7 +25,9 @@ Docs, each owning one kind of fact, in precedence order:
   [docs/bake.ebnf](../docs/bake.ebnf) (`NAME`, `KIND`, `STRING`), spelled out in
   `sheet.md`'s Names; its corners are round (`╭ ╮ ╰ ╯`). Only a loop has arrows:
   `▲` on its left vertical, where it climbs back, and `▼` on its right, where it
-  leaves, each right under the main line.
+  leaves, each right under the main line. A nonterminal defined elsewhere is
+  linked in a table right below the railroad, `| Nonterminal | Defined in |`,
+  never in prose; in `function.md`, only `<call>`'s and `select()`'s have one.
 - [docs/cli.md](../docs/cli.md): the command line and its output.
 - [docs/inspect.md](../docs/inspect.md): `inspect`'s answers, as text.
 - [docs/agents/](../docs/agents/): the agent version of a doc that has one
@@ -45,13 +47,12 @@ and lists live in `attribute.md`, marks and child nodes in `extension.md`,
 references and relations in `cross-link.md`, a section per type with its railroad, what rules give it, then
 `### In the tree` and `### JSON Schema` samples.
 
-Rules span five pages: `rule.md` (the at-rules, blocks, nesting),
-`selector.md`, `declaration.md` (values, phases, building child nodes),
-`function.md` (calls, a section per function headed in backticks, e.g.
-`` ## `select()` ``, each with its railroad and example; `var()` holding custom
-properties and `localize()` the locale) and `target.md` (map and target rules,
-the on-demand build). `layer.md` orders them, and `transformation.md` holds the
-run's two passes.
+Rules span five pages: `rule.md` (the at-rules, blocks, nesting), `selector.md`,
+`declaration.md` (values, phases, building child nodes), `function.md` (calls, a
+section per function headed in backticks, e.g. `` ## `select()` ``, each with
+its railroad and example; `var()` holding custom properties and `localize()` the
+locale) and `target.md` (map and target rules, the depth-first build).
+`layer.md` orders them, and `transformation.md` holds the run's two passes.
 
 The README's Key Concepts and `bake help`'s topics (cli/src/bake/help.cr) keep
 the spec's reading order, the same in both.
@@ -264,10 +265,12 @@ them.
 - `redesign/` is the settled syntax redesign, outside the spec until the
   migration in [PLAN.md](../PLAN.md) moves it in: `next.bake` the target sheet,
   `current.bake` the sheet it started from in today's syntax, `relations/` a
-  sheet per relation shape, each opening with a `/* Settled: ... */` list that
-  is the decision record. Settle a design point one gap at a time, check each
-  sample against every settled rule before calling it done, and keep the sheets
-  free of explanatory comments beyond that list and one-word labels.
+  sheet per relation shape, each opening with what's settled but not in the
+  docs yet, `/* Settled, not in the docs yet: ... */`; a decision goes into the
+  docs, and a point leaves the list once they say it. Settle a design point
+  one gap at a time, check each sample against the docs before calling it done,
+  and keep the sheets free of explanatory comments beyond that list and
+  one-word labels.
 - `make init` (alias `make fix-owners`) runs a setup script from
   `cihandeniz/config-files` with `sudo`, pinned by commit and SHA256; bump both
   together.

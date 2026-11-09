@@ -32,6 +32,10 @@ them in place instead is on [Schema](schema.md) and [Tree](tree.md):
   ╰───── , ────╯
 ```
 
+| Nonterminal | Defined in              |
+| ----------- | ----------------------- |
+| `<path>`    | [Sheet](sheet.md#paths) |
+
 ```css
 @import source schema "./model.schema.json";
 @import source tree "./model.json", "./modules/*.json";
@@ -47,12 +51,11 @@ them in place instead is on [Schema](schema.md) and [Tree](tree.md):
 }
 ```
 
-A `<path>` is found as a [sheet's](sheet.md#paths) is, a glob taking every file
-it matches. Several files merge: schemas as [JSON](schema.md), trees
+Several files merge: schemas as [JSON](schema.md), trees
 [by ID](tree.md#merging).
 
 A single file list can stand alone, its braces and colon dropped, as the first
-two lines do; no other at-rule has a one-line form.
+two lines do; [`@export`](export.md) has the same form.
 
 ---
 

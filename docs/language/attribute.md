@@ -6,9 +6,7 @@
 > `exclude()`, and a schema file's `$` types.
 
 An attribute is a node's named value, declared in its [kind](schema.md#kind)'s
-block with its type. Below, `NAME` is a [name](sheet.md#names),
-[Extension](extension.md) defines `<extension>`, and
-[Cross-link](cross-link.md) `<cross-link>`:
+block with its type. Below, `NAME` is a [name](sheet.md#names):
 
 ```text
 <attribute> =
@@ -24,6 +22,13 @@ block with its type. Below, `NAME` is a [name](sheet.md#names),
   │ ╰─ <cross-link> ─╯ │
   ╰─────── | ──────────╯
 ```
+
+| Nonterminal    | Defined in                  |
+| -------------- | --------------------------- |
+| `<primitive>`  | [Values](#values)           |
+| `<literal>`    | [Values](#values)           |
+| `<extension>`  | [Extension](extension.md)   |
+| `<cross-link>` | [Cross-link](cross-link.md) |
 
 ```css
 type {

@@ -12,16 +12,24 @@ so decide what a [selector](selector.md) can match.
   ╰─ any ────╯
 ```
 
+| Nonterminal | Defined in      |
+| ----------- | --------------- |
+| `<mark>`    | [Marks](#marks) |
+
 ## Marks
 
 A mark extends a node so rules can select it as `.mark`, the way CSS selects a
-class. [Attribute](attribute.md#values) defines `<primitive>`:
+class:
 
 ```text
 <mark> =
 mark ──┬─────────────────────────┬──▶
        ╰─ ( ── <primitive> ── ) ─╯
 ```
+
+| Nonterminal   | Defined in                       |
+| ------------- | -------------------------------- |
+| `<primitive>` | [Attribute](attribute.md#values) |
 
 ```css
 @source schema {
@@ -137,7 +145,7 @@ ui-data` say the same.
 ```
 
 The tree stores a child node as its object, and one in an `any` attribute
-carries its kind, e.g. `{ "$type": "badge", "text": "entity" }`.
+carries its kind, e.g. `{ "$type": "Badge", "text": "entity" }`.
 
 <details>
 <summary>JSON Schema</summary>

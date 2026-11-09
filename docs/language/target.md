@@ -5,7 +5,7 @@
 > Not built yet: map and target rules, skipped with a warning.
 
 Map rules fill the target tree with source nodes, and target rules transform
-what they build. Exports [build the target on demand](#on-demand-build), so the
+what they build. The target is [built depth first](#depth-first-build), so the
 two take turns, the [tree](tree.md#target-tree) attaching each target node to
 its source.
 
@@ -24,7 +24,7 @@ these rules:
 
 ```css
 @target tree {
-  "pages": [{ "component": { "$type": "text" } }]
+  "pages": [{ "component": { "$type": "Text" } }]
 }
 
 @map {
@@ -46,10 +46,10 @@ build this target tree:
 ```json
 {
   "pages": [
-    { "component": { "$type": "text" } },
+    { "component": { "$type": "Text" } },
     {
       "component": {
-        "$type": "query-page",
+        "$type": "QueryPage",
         "title": "Orders"
       }
     }
@@ -106,12 +106,12 @@ got there, built in place or by another rule, whenever it's built. Data and
 action kinds (`context-data`, `remote-action`, ...) come from the dump, like any
 other; the language names none.
 
-## On-demand build
+## Depth-first build
 
-The target is built as exports ask for it, [depth first](transformation.md), so
-map and target rules take turns. An export asks for a node; its list attributes
-ask the map rules for source nodes, and each becomes a node the target rules
-hit; then its attributes are asked in turn:
+The target is built whole, depth first from its root, before any export runs
+([Transformation](transformation.md)), so map and target rules take turns. A
+node's list attributes ask the map rules for source nodes, and each becomes a
+node the target rules hit; then its attributes are built in turn:
 
 | Attribute                 | Built                                        |
 | ------------------------- | -------------------------------------------- |

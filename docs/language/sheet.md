@@ -34,9 +34,8 @@ typical entry sheet:
 
 > [!IMPORTANT]
 >
-> Only the entry sheet exports: `@export` in a required sheet is a build error,
-> and a run with no `@export` does nothing. Every other at-rule may stand in any
-> sheet.
+> Every at-rule may stand in any sheet, `@export` included, and a run with no
+> `@export` does nothing.
 
 This page covers requires, paths, comments and names. The other at-rules have
 pages of their own: [Config](config.md), [Layer](layer.md), [Import](import.md),
@@ -49,6 +48,10 @@ pages of their own: [Config](config.md), [Layer](layer.md), [Import](import.md),
 <require> =
 @require ── <path> ── ; ──▶
 ```
+
+| Nonterminal | Defined in      |
+| ----------- | --------------- |
+| `<path>`    | [Paths](#paths) |
 
 ```css
 @require "@acme/theme/**";  /* from a search path */

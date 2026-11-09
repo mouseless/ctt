@@ -22,6 +22,11 @@ write one in place:
       ╰───────────────────╯
 ```
 
+| Nonterminal   | Defined in                |
+| ------------- | ------------------------- |
+| `<attribute>` | [Attribute](attribute.md) |
+| `<kind>`      | [Kind](#kind)             |
+
 ```css
 @source schema {
   type { entity: mark; }
@@ -56,6 +61,10 @@ A kind is a name and its block, `NAME` being a [name](sheet.md#names):
 <kind> =
 NAME ── <schema-block> ──▶
 ```
+
+| Nonterminal      | Defined in        |
+| ---------------- | ----------------- |
+| `<schema-block>` | [Schema](#schema) |
 
 ```css
 data-table {

@@ -1,13 +1,5 @@
-/* Settled: as to-one.bake, and
-   - keys: rel(property, key)* declares a one-way to-many, its far end's role
-     key
-   - a list relation merges as every list does: each rule adds its nodes, in
-     order, a node given twice kept once; exclude() takes nodes out; none
-     empties it, so none then a value replaces it
-   - select() without first() gives every match, in tree order, as
-     querySelectorAll does, none adding nothing; a to-many takes any count
-   - ::keys(:first-child) -> crosses to the first only: a list's positions
-     are its children, so :first-child, :last-child and :nth-child(n of S)
+/* Settled, not in the docs yet:
+   - select() matching nothing adds nothing to a list
 */
 
 @import source {

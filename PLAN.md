@@ -3,9 +3,10 @@
 The item in progress, from the language maturization milestone of
 [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** [language/export.md](docs/language/export.md), then the
-checklist below. Settled points go into [redesign/next.bake](redesign/next.bake)
-and the docs at once.
+**Pick up here:** [language/config.md](docs/language/config.md), then the
+checklist below, transformation.md after the rest. Settled points go into the
+docs; [redesign/](redesign/) keeps only what they don't say yet. No grammar
+probe while only docs change; the wrap-up runs one.
 
 ## bake: CSS-ify Schema Syntax
 
@@ -15,8 +16,10 @@ The source and target redesign, sketched in
 today's syntax; `next.bake` adds a locale source exported per language and pages
 in their namespace's folder.
 
-The design is settled: [redesign/next.bake](redesign/next.bake) and each file in
-[redesign/relations/](redesign/relations/) open with what's settled.
+The design is settled and lives in the docs;
+[redesign/next.bake](redesign/next.bake) and
+[redesign/relations/](redesign/relations/) open with what's settled but not in
+the docs yet.
 
 Scope: the spec is rewritten whole, as it specifies the whole language today;
 the code moves only what it builds today to the new syntax: at-rules,
@@ -51,11 +54,11 @@ Each file is revised with the user, section by section, as the README was:
 - [x] [language/declaration.md](docs/language/declaration.md)
 - [x] [language/function.md](docs/language/function.md)
 - [x] [language/target.md](docs/language/target.md)
-- [ ] [language/export.md](docs/language/export.md)
+- [x] [language/export.md](docs/language/export.md)
 - [x] [language/layer.md](docs/language/layer.md)
 - [ ] [language/transformation.md](docs/language/transformation.md), new: the
       source tree built first, then the target depth first over it; the
-      on-demand build moves here from [target.md](docs/language/target.md),
+      depth-first build moves here from [target.md](docs/language/target.md),
       with its intro's sentence about it, so target.md no longer points ahead
 - [ ] [language/config.md](docs/language/config.md)
 - [ ] [language/errors.md](docs/language/errors.md): a section per error, as
@@ -72,8 +75,8 @@ Each file is revised with the user, section by section, as the README was:
 ### Gaps
 
 Found by migrating the docs; each stands as a quote or comment in the files
-named. Each is settled in [redesign/](redesign/), then fixed in the docs where
-it stands, and dropped from here; in settling order:
+named. Each is settled with the user, fixed in the docs where it stands, and
+dropped from here; in settling order:
 
 - [ ] **Depth-first build:** how map and target rules apply to a node as it's
       built, how orders sort them there, and the implementation plan, weighing
@@ -83,6 +86,10 @@ it stands, and dropped from here; in settling order:
       `order` altogether, now that the passes keep rule kinds apart
       ([transformation.md](docs/language/transformation.md),
       [layer.md](docs/language/layer.md), [config.md](docs/language/config.md))
+- [ ] **Sourceless target nodes:** what an export rule reads on a target node
+      with no source, such as the target locale's languages built by
+      `localize()` ([export.md](docs/language/export.md),
+      [function.md](docs/language/function.md))
 - [ ] **Inspect:** its `<property>` argument, words and marks now that rules
       give attributes; its `<target>` is `source`, `map` or `target`
       ([cli.md](docs/cli.md), [inspect.md](docs/inspect.md))
@@ -96,11 +103,6 @@ it stands, and dropped from here; in settling order:
 - [ ] **Lists through text functions:** a text function given a list applies to
       each item; whether `words()` or `split()` given a list flattens the
       result ([function.md](docs/language/function.md))
-- [ ] **Kind names in output:** `"$type": "data-table"` against PascalCase node
-      names (`DataTable`) ([export.md](docs/language/export.md))
-- [ ] **Schema export:** writing a tree's schema, source or target, merged, as
-      a JSON Schema file: how `@export` names it, and how the `$` types and
-      inline kinds are written ([export.md](docs/language/export.md))
 - [ ] [ROADMAP.md](ROADMAP.md) and the coverage check's gaps
       ([evals/baked-coverage/](evals/baked-coverage/README.md#gaps)): each item
       in the new terms, dropping what the redesign settles (likely "Any JSON
@@ -128,7 +130,8 @@ goes, by concept:
       filters
 - [ ] layer cases: `@layer`, orders on at-rules, a level's positions
       from -5000 to +5000 (`OrderParser::SLOT`), `!default` only before an order
-- [ ] export cases: `@export`'s source side
+- [ ] export cases: `@export`'s source side, in any sheet, each its own,
+      the last one writing a file winning, paths inside `@config`'s `out-dir`
 - [ ] error codes: every error and warning carries its code from
       [errors.md](docs/language/errors.md), in the output and in the corpus's
       diagnostics

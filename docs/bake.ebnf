@@ -23,21 +23,31 @@ config          ::= "@config" "{" ( custom | NAME "{" settings "}" | setting ";"
 /* `custom` holds the custom properties, set for every node. */
 custom          ::= "custom" "{" ( custom-setting ";" )* "}"
 /* An entry's index is first, last, or after() or before() another entry. */
-layer           ::= "@layer" "{" ( ( "tier" | "level" ) "{" layer-entry* "}" )* "}"
-layer-entry     ::= NAME "{" ( "index" ":" WS layer-index ";" )? "}"
-layer-index     ::= "first" | "last" | ( "after" | "before" ) "(" NAME ")"
+layer           ::= "@layer" "{" ( axis entries )* "}"
+axis            ::= "tier" | "level"
+entries         ::= "{" ( NAME "{" index? "}" )* "}"
+index           ::= "index" ":" WS ( "first" | "last" | ( "after" | "before" ) "(" NAME ")" ) ";"
 
 /* @import and @export take the tree as a prelude, `@import source { ... }`,
-   or as inner blocks, `@import { source { ... } target { ... } }`. Only
-   @import has a one-line form, its braces and colon dropped:
-   `@import source schema "./model.schema.json";`. */
+   or as inner blocks, `@import { source { ... } target { ... } }`. A single
+   entry has a one-line form, its braces and colon dropped:
+   `@import source schema "./model.schema.json";`. @export writes a schema
+   to a path or with options, and a tree to a path or by rules giving `file`;
+   its paths are inside @config's out-dir, with no `.`, `..`, leading `/` or
+   glob. */
 import          ::= "@import" ( tree-name imports | "{" ( tree-name imports )* "}" )
-imports         ::= "{" import-entry* "}" | import-name files ";"
-import-entry    ::= import-name ":" WS files ";"
-import-name     ::= "schema" | "tree"
+imports         ::= "{" import-entry* "}" | file-kind files ";"
+import-entry    ::= file-kind ":" WS files ";"
+file-kind       ::= "schema" | "tree"
 files           ::= STRING ( "," STRING )*
 export          ::= "@export" ( tree-name exports | "{" ( tree-name exports )* "}" )
-exports         ::= "{" rule* "}"
+exports         ::= "{" export-entry* "}" | file-kind out-path ";" | "schema" options
+                  | "tree" tree-rules
+export-entry    ::= file-kind ":" WS out-path ";" | "schema" options | "tree" tree-rules
+/* file, attributes and dialect. */
+options         ::= "{" declaration* "}"
+tree-rules      ::= "{" rule* "}"
+out-path        ::= STRING
 tree-name       ::= "source" | "target"
 
 /* @source and @target are each everything about their tree: its schema
@@ -83,9 +93,10 @@ opposite        ::= "opposite" "(" NAME ( "," NAME )? ")"
 
 rule            ::= selector-list order? "{" body "}"
 
-/* Parts are a tier, a level and a position, in that order, each optional:
-   `!theme override max-5`, `!+10`, `!global absolutemin`. Tier and level
-   names are defined in sheets. `!default` is DEFAULT, never an order. */
+/* Parts are a tier, a level and a position, in that order, each optional but
+   one at least: `!theme override max-5`, `!+10`, `!global absolutemin`. Tier
+   and level names are built in (main, base) or @layer's. `!default` is
+   DEFAULT, never an order. */
 order           ::= "!" ( "global" POSITION? | NAME NAME? POSITION? | POSITION )
 
 /* A declaration ends with ';', the last one in a block too:

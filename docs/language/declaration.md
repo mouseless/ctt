@@ -11,8 +11,7 @@ property, `--name`, for [`var()`](function.md#var). `!default` and
 an order go before the `;`.
 
 Below, `NAME` is an attribute's name, `CUSTOM-NAME` a custom property's, and
-`KIND` a kind's. [Values](#values) defines `<values>`, [Rule](rule.md)
-`<block>`, and [Layer](layer.md#orders) `<order>`:
+`KIND` a kind's:
 
 ```text
 <declaration> =
@@ -29,6 +28,12 @@ Below, `NAME` is an attribute's name, `CUSTOM-NAME` a custom property's, and
 ──┬──────────┬──┬───────────┬── <block> ──▶
   ╰─ KIND ───╯  ╰─ <order> ─╯
 ```
+
+| Nonterminal | Defined in               |
+| ----------- | ------------------------ |
+| `<values>`  | [Values](#values)        |
+| `<order>`   | [Layer](layer.md#orders) |
+| `<block>`   | [Rule](rule.md)          |
 
 ```css
 type { ui-route: { path: "orders"; } }       /* ; after every declaration, the last one too */
@@ -71,6 +76,10 @@ page-title::actions(:method) { content: button; }  /* positions holding a method
   ├─ <call> ───┤
   ╰─ JSON ─────╯
 ```
+
+| Nonterminal | Defined in              |
+| ----------- | ----------------------- |
+| `<call>`    | [Function](function.md) |
 
 A value is a literal, a name or a [call](function.md). Strings take double
 quotes only, and never join side by side: `concat()` joins them.

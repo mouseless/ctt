@@ -18,16 +18,16 @@ main.bake:5:17: error: unknown attribute 'dangeros' on method
 
 - An unknown at-rule, tree, attribute, kind, tier, level, function or setting.
 - A `@require`, or a path in `@import`, naming no file.
-- A tree file that isn't valid JSON, or a node without a name.
+- A tree file that isn't valid JSON.
+- An export path with `.`, `..`, a leading `/` or a glob.
 - A tree with no schema.
 - A schema `$ref` outside the document.
 - A ref naming two nodes.
-- `@export` in a required sheet.
 - A function name that means nothing, or a call that fails.
 - An order past its level's bounds.
 - A tier or level named `min`, `max`, `absolutemin`, `absolutemax`, `global` or
   `default`.
-- A layer's `index` `after()` or `before()` a name no axis has: a warning, and
+- A layer's `index` `after()` or `before()` naming no entry: a warning, and
   the entry goes last.
 - A rule reading a mark or a child node that a rule at the same order builds
   later, or an attribute that one edits later: a warning, at the filter, as the

@@ -18,8 +18,7 @@ type.entity method#delete[id^="Del"]
 ```
 
 A selector is compounds joined by combinators, and a compound is an element and
-its filters, `KIND` being a kind's [name](sheet.md#names). [Filters](#filters)
-defines `<filter>`, and [Pseudo-elements](#pseudo-elements) `<pseudo-element>`:
+its filters, `KIND` being a kind's [name](sheet.md#names):
 
 ```text
 <selectors> =
@@ -46,6 +45,11 @@ defines `<filter>`, and [Pseudo-elements](#pseudo-elements) `<pseudo-element>`:
   ╰─ & ───────────────╯    ╰──────────────╯
 ```
 
+| Nonterminal        | Defined in                          |
+| ------------------ | ----------------------------------- |
+| `<filter>`         | [Filters](#filters)                 |
+| `<pseudo-element>` | [Pseudo-elements](#pseudo-elements) |
+
 ```css
 type.entity method#delete { dangerous: auto; }   /* two compounds, a space between */
 type#order, type#line { entity: auto; }          /* two selectors */
@@ -69,8 +73,7 @@ Below, `ID` is a node's [ID](tree.md#id), `EXTENSION` a
 [mark](extension.md#marks)'s or [child node](extension.md#child-nodes)'s name,
 or a [role](cross-link.md#roles)'s, `RELATION` a
 [relation](cross-link.md#relations)'s, and `ATTRIBUTE` any attribute's.
-`NAME` and `ARGUMENT` are a pseudo-class's, as the table further down lists.
-[Declaration](declaration.md#values) defines `<value>`:
+`NAME` and `ARGUMENT` are a pseudo-class's, as the table further down lists:
 
 ```text
 <filter> =
@@ -113,6 +116,10 @@ or a [role](cross-link.md#roles)'s, `RELATION` a
 : ── NAME ──┬──────────────────────────┬──▶
             ╰─ ( ── ARGUMENT ── ) ─────╯
 ```
+
+| Nonterminal | Defined in                           |
+| ----------- | ------------------------------------ |
+| `<value>`   | [Declaration](declaration.md#values) |
 
 A name finds a name in the tree case-insensitively, its dashes dropped, so
 `#order-line` finds `OrderLine`; a [name](sheet.md#names) escapes a `.` as
@@ -204,6 +211,10 @@ circles.
 :: ── ATTRIBUTE ──┬─────────────────────────┬──▶
                   ╰─ ( ── <filters> ── ) ───╯
 ```
+
+| Nonterminal | Defined in          |
+| ----------- | ------------------- |
+| `<filters>` | [Filters](#filters) |
 
 `::x` is attribute `x` itself, as a CSS pseudo-element is a part of an element.
 Alone, it's only for [`content`](declaration.md#content) or a list's

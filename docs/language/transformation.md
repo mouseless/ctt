@@ -16,9 +16,9 @@ it.
 
 ## Target tree
 
-The target tree is built depth first, from what [exports](export.md) ask for:
-each node built, map rules giving it its source nodes and target rules its
-attributes, then its children in turn.
+The target tree is built whole, depth first from its root, before any
+[export](export.md) runs: each node built, map rules giving it its source nodes
+and target rules its attributes, then its children in turn.
 
 > [!NOTE]
 >

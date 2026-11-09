@@ -1,13 +1,3 @@
-/* Settled: as to-one.bake, to-many.bake and one-to-one.bake, and
-   - parts: rel(type, part) opposite(part-of, whole)* is to-many's relation
-     with a way back: part-of, on each part, holds its one whole
-   - the list merges as to-many's does, each item bound to its part-of; a
-     part has one whole, so adding it to another whole's list, or writing its
-     part-of, moves it, the last write unbinding the old whole
-   - the names stay apart on type: parts and part-of are relations, part and
-     whole roles
-*/
-
 @import source {
   schema: "./model.schema.json";
   tree: "./model.json";

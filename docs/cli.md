@@ -20,8 +20,8 @@ bake [<entry>] check [--skip-functions] [options]
       └ a sheet, or a folder holding main.bake; the current folder by default
 ```
 
-- `run`, the default, writes what the entry's [`@export`](language/export.md)
-  names.
+- `run`, the default, writes what the sheets' [`@export`](language/export.md)s
+  name.
 - `check` parses and checks the sheets and schemas without importing trees or
   running rules.
 - `inspect` explains a run ([inspect.md](inspect.md)).

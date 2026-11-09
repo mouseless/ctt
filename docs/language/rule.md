@@ -33,6 +33,12 @@ and nested rules:
       ╰─────────────────────╯
 ```
 
+| Nonterminal     | Defined in                    |
+| --------------- | ----------------------------- |
+| `<order>`       | [Layer](layer.md#orders)      |
+| `<selectors>`   | [Selector](selector.md)       |
+| `<declaration>` | [Declaration](declaration.md) |
+
 ```css
 @source {
   type.entity {
@@ -49,8 +55,8 @@ and nested rules:
 | `@target` | transform the target tree                | the target |
 
 Map and target rules see the source tree once every source rule has run
-([Transformation](transformation.md)). A run does only what its exports need:
-it checks the syntax whole, and with no `@export` nothing runs.
+([Transformation](transformation.md)). A run checks the syntax whole, and with
+no `@export` nothing runs.
 
 ## Nested rules
 

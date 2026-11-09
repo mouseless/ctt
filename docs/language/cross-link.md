@@ -16,6 +16,11 @@ bind both of its ends, and mark the far end with a role. They decide what a
   ╰─ <rel> ─╯
 ```
 
+| Nonterminal | Defined in                |
+| ----------- | ------------------------- |
+| `<ref>`     | [References](#references) |
+| `<rel>`     | [Relations](#relations)   |
+
 ## References
 
 `KIND` is a kind's [name](sheet.md#names):

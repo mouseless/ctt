@@ -34,7 +34,7 @@ A tree is written in place, as strict JSON:
 
 ```css
 @source tree { "types": [{ "id": "Audit" }] }
-@target tree { "pages": [{ "component": { "$type": "text" } }] }
+@target tree { "pages": [{ "component": { "$type": "Text" } }] }
 ```
 
 A tree can also be [imported](import.md) from files, found by
