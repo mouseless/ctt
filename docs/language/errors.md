@@ -513,20 +513,20 @@ Give the role another name:
 
 ## `source-only-selector`
 
-`:has()` or `~` on a target node; both read the source only.
+`~` on a target node; it reads the source only.
 
 ```css
-@target { page:has(table) { path: "x"; } }
+@target { button ~ button { variant: "x"; } }
 ```
 
 ```text
-main.bake:1:15: error: ':has()' reads the source only; it can't select a target node [source-only-selector]
+main.bake:1:18: error: '~' reads the source only; it can't select a target node [source-only-selector]
 ```
 
 Select on the source instead, such as a mark a source rule gives:
 
 ```css
-@target { page.entity { path: "x"; } }
+@target { button.updater { variant: "x"; } }
 ```
 
 ## `syntax-error`

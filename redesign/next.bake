@@ -6,7 +6,7 @@
    - a $def is named after its key, kebab-cased: Type is type
    - var() has no phase
    - reasons: the target is built whole as an export's rules select on the
-     built tree; only a relation has an opposite; :has() and ~ are source side
+     built tree; only a relation has an opposite; ~ is source side
      only for performance alone, no re-matching keeping the target build a
      single pass (revisit if a sheet truly needs the target's own structure);
      inline data is free-form JSON; inline kinds (data-table--column), as

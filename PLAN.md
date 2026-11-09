@@ -34,9 +34,6 @@ Found by migrating the docs; each stands as a quote or comment in the files
 named. Each is settled with the user, fixed in the docs where it stands, and
 dropped from here; in settling order:
 
-- [ ] **`:has()` on a target:** with `:source()` gone, whether `:has()` on a
-      target node reads its source, as `#x`, `.x` and `[x]` do, or stays a
-      build error with no stand-in ([selector.md](docs/language/selector.md))
 - [ ] **Scope in computed filters:** in `#(...)` and a computed operand,
       `[route=(attr(route))]`, whether `:scope` is the node being tested or the
       rule's node; inside `select()` it's the rule's

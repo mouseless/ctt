@@ -262,22 +262,17 @@ type.entity {
 ## On a target
 
 A target rule's filters read the node's [attached source](tree.md#target-tree),
-`#x`, `.x` and `[x]` alike, and a kind filter its source's kind, e.g.
-`button:method.initializer`. A target node's own attributes are never
-filterable. A source node, `select()` included, takes [no kind
-filter](errors.md#kind-filter-on-source): its element names its kind.
+`#x`, `.x`, `[x]` and `:has()` alike, and a kind filter its source's kind, e.g.
+`button:method.initializer` or `page:has(property#id)`. A target node's own
+attributes and children are never filterable. A source node, `select()`
+included, takes [no kind filter](errors.md#kind-filter-on-source): its element
+names its kind.
 
 > [!IMPORTANT]
 >
-> `:has()` and `~` are for source nodes only. A target node is matched once,
-> when it's built, against its path and its source; what grows around it later
-> must not change that. On a target node they're a build
-> [error](errors.md#source-only-selector).
-
-> [!NOTE]
->
-> **Gap: `:has()` on a target.** Whether `:has()` on a target node reads its
-> source, as `#x`, `.x` and `[x]` do, or stays a build error with no stand-in.
+> `~` is for source nodes only. A target node is matched once, when it's built,
+> against its path and its source; what grows around it later must not change
+> that. On a target node it's a build [error](errors.md#source-only-selector).
 
 ---
 
