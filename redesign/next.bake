@@ -206,19 +206,19 @@
   data-table::columns(.label) data-table--column::component text { bold: true !default; }
 }
 
-@export source schema "./out/model.schema.json";
+@export source schema "model.schema.json";
 @export source tree {
-  :root::types { file: "./out/model.json"; }
+  :root::types { file: "model.json"; }
 }
 
 @export target {
-  schema: "./out/pages.schema.json";
+  schema: "pages.schema.json";
   tree {
     page {
-      file: concat("out/pages/", attr(dir), "/", kebab(attr(name)), ".page.json");
+      file: concat("pages/", attr(dir), "/", kebab(attr(name)), ".page.json");
     }
     locale > language {
-      file: concat("out/locale.", attr(name), ".json");
+      file: concat("locale.", attr(name), ".json");
     }
   }
 }

@@ -80,7 +80,7 @@ dropped from here; in settling order:
 
 - [ ] **Depth-first build:** how map and target rules apply to a node as it's
       built, how orders sort them there, and the implementation plan, weighing
-      the speed work [architecture.md](docs/architecture.md) lists
+      the speed work [speed.md](docs/speed.md) lists
       ([transformation.md](docs/language/transformation.md))
 - [ ] **Default orders:** whether `@config`'s per at-rule `order` goes, or
       `order` altogether, now that the passes keep rule kinds apart
@@ -103,10 +103,9 @@ dropped from here; in settling order:
 - [ ] **Lists through text functions:** a text function given a list applies to
       each item; whether `words()` or `split()` given a list flattens the
       result ([function.md](docs/language/function.md))
-- [ ] [ROADMAP.md](ROADMAP.md) and the coverage check's gaps
-      ([evals/baked-coverage/](evals/baked-coverage/README.md#gaps)): each item
-      in the new terms, dropping what the redesign settles (likely "Any JSON
-      Schema" and "Flat Model Export")
+- [ ] the coverage check's gaps
+      ([evals/baked-coverage/](evals/baked-coverage/README.md#gaps)): each in
+      the new terms, dropping what the redesign settles
 
 ### Corpus and code
 

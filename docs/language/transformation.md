@@ -24,7 +24,8 @@ and target rules its attributes, then its children in turn.
 >
 > **Gap: Depth-first build.** How map and target rules apply to a node as it's
 > built, how orders sort them there, and the implementation plan, with the
-> speed work it allows.
+> speed work it allows: memoized subtrees and content-addressed exports
+> ([Speed](../speed.md)).
 
 > [!NOTE]
 >

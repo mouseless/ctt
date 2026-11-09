@@ -3,15 +3,15 @@
 Prototyping; no PRs yet.
 
 **Strategy.** Mature the language against baked's real conventions: settle the
-whole spec's gaps first, then build one target at a time (annotations and
-relations, then slots and nodes). The heavy probe closes that: an agent
+whole spec's gaps first, then build one tree at a time (the source's marks and
+relations, then the target). The heavy probe closes that: an agent
 generates real Vue pages for a fixed backend API, once with bake and once
 without, and its result steers product maturization.
 
 Every eval run adds its agent's spec gaps to this backlog. The item in progress
 is in [PLAN.md](PLAN.md), not here.
 
-## bake: Annotation and Relation Gaps
+## bake: Source Gaps
 
 Settle in [docs/language/](docs/language/README.md) what the coverage check
 found for them, resuming at G10, so every domain and REST rule of
@@ -24,38 +24,37 @@ plugin functions come after the heavy probe.
   [docs/language/](docs/language/README.md)) and questions (Q5, Q6; Q3 and Q4
   settled) in its [README](evals/baked-coverage/README.md#gaps), ordered there
   by how many waiting rules each holds back
-- enum types (`variant: "primary" | "danger" | "text";`), given in rules as a
+- enums, unions of literals (`variant: "primary" | "danger" | "text";`,
+  [attribute.md](docs/language/attribute.md#values)), given in rules as a
   string checked against the list, so a typo still fails
 
-## bake: Slot and Node Gaps
+## bake: Target Gaps
 
 Settle the UI questions (U1 to U15) in the coverage check's
-[README](evals/baked-coverage/README.md#ui-questions), as for annotations.
+[README](evals/baked-coverage/README.md#ui-questions), as for the source.
 baked is heading the same way (its PBIs "Simplify Component Schemas" and
 "Provide PT", 2026-11-02): no schema and component distinction, inline data as
 the literal itself, slots as real Vue slots with single components among them,
 built automatically, required ones with or without a default, and
 pass-through (PT) from a component to the parts under it (`TabbedPage` to
-`Tab`). Take that as given:
-
-- enum types for component props
-- the open spec questions, in its
-  [README](evals/baked-coverage/README.md#open-spec-questions)
+`Tab`). Take that as given, then settle the open spec questions in its
+[README](evals/baked-coverage/README.md#open-spec-questions).
 
 ## bake: Other Gaps
 
 - global orders against baked's: in bake, `!global min` runs before every order
   that isn't global and `!global max` after every one
-  ([layer](docs/language/layer.md)). Check that baked's global min and max do
-  the same, before and after anything, and align bake if not. Then a global
-  order's label in inspect: `???+0005` keeps four digits, but a global offset
-  spans 32 bits (`!global max` would print `???+2147483637`), so it needs its
-  own eight-character form, something like `########`
-- `inspect --misses` doesn't know targets. A rule whose selector names no kind
-  (`#cancel { add: entity; }`, `entity` on types only) matches a method
-  `Order.Cancel` too, and the build skips it without a trace, so its answer
-  reads `(no rules hit or missed)`. Say the kind is no target instead, under
-  the rule's line: `! entity goes on type, not method`
+  ([layer](docs/language/layer.md#run-flow)). Check that baked's global min
+  and max do the same, before and after anything, and align bake if not. Then
+  a global order's label in inspect: `M±B+0000` keeps four digits, but a
+  global offset spans 32 bits (`!global max` would print `+2147483637`), so it
+  needs its own eight-character form, something like `########`
+- `inspect --misses` doesn't know which kinds have an attribute. A rule whose
+  selector names no kind (`#cancel { entity: auto; }`, `entity` a mark of
+  types only) matches a method `Order.Cancel` too, and the build skips it
+  without a trace, so its answer reads `(no rules hit or missed)`. Say the
+  attribute isn't the node's instead, under the rule's line:
+  `! entity is on type, not method`
 
 ---
 
@@ -73,8 +72,9 @@ objects wait for G6.
 
 ## bake: Defaults
 
-- annotation property defaults (`visible: true;`, written when the annotation is
-  added)
+- attribute defaults in a schema (`visible: true;`,
+  [attribute.md](docs/language/attribute.md)), filled in when a child node is
+  built
 - `!default` on a declaration, editing only if still empty
   ([declaration.md](docs/language/declaration.md))
 
@@ -82,20 +82,19 @@ objects wait for G6.
 
 The `json` type and its literal values, braces whose first token is a string or
 brackets, accepted only on an attribute typed `json`
-([declaration.md](docs/language/declaration.md)), for baked's free-form inline
-data.
+([declaration.md](docs/language/declaration.md),
+[attribute.md](docs/language/attribute.md#values)), for baked's free-form
+inline data.
 
 ## bake: Standard Library
 
-The text and list functions of [function.md](docs/language/function.md).
-`plural`, `singular` and the word split are ported from Humanizer
-3.0.10 (MIT, baked's version), its copyright and licence notice kept in the
-file; a reference table generated by running Humanizer (`dotnet` and the
-package are on this machine) checks them, every playground name included.
-
-> [!NOTE] TODO
->
-> Revise functions to support most css and js has.
+The text and list functions of [function.md](docs/language/function.md), its
+set first revised to cover most of what CSS and JavaScript have, named the way
+the [syntax](docs/language/README.md#about-the-syntax) says. `plural`,
+`singular` and the word split are ported from Humanizer 3.0.10 (MIT, baked's
+version), its copyright and licence notice kept in the file; a reference table
+generated by running Humanizer (`dotnet` and the package are on this machine)
+checks them, every playground name included.
 
 ## bake: Selectors
 
@@ -112,9 +111,9 @@ What the domain and REST sheets lean on most
 
 ## bake: Nested Rules
 
-Nested rules beyond `&::x` ([rule.md](docs/language/rule.md#nested-rules)):
+Nested rules ([rule.md](docs/language/rule.md#nested-rules)):
 `parent { child { } }`, `> child`, and `&` in any compound, once, a kind before
-it narrowing it (`type&`).
+it narrowing it (`type&`) ([selector.md](docs/language/selector.md#scope)).
 
 ## bake: Specificity
 
@@ -127,93 +126,93 @@ argument, and a nested rule counts its parent's, as `&` does. So an override
 like `type#audit-log { label: ...; }` wins over `type { label: ...; }` wherever
 it is written, without a level.
 
-## bake: Annotation Rules Live
+## bake: Source Rules Live
 
-With what the annotations gaps settled built, the coverage check's annotation
-rules run without relations, tested with real runs:
+With what the source gaps settled built, the coverage check's source rules run
+but those needing relations, tested with real runs:
 
-- the coverage check's rules that then run uncommented, each hitting a member
-  of its `model.json`, and its `export.yml` extended
-- then a grammar probe run, its setup brought up to the new syntax
+- the coverage check's rules that then run uncommented, each hitting a node of
+  its `model.json`, and its `export.yml` extended
+- then a grammar probe run
 
 ## bake: Build Relations
 
-Build `relations` and test every annotation with real runs.
+Build `rel()` and `opposite()` and test every source rule with real runs.
 
-- `relations`: links between two annotations, per
-  [cross-link.md](docs/language/cross-link.md#relations). A role may stand alone
-  where baked's attribute does (`locatable` before a query is found), and its
-  opposite may not (`query`) (decided 2026-11-02)
-- reading relations: `..x` and `:relation()` in selectors, `.r()` in expressions
+- relations and their roles, per
+  [cross-link.md](docs/language/cross-link.md#relations)
+- reading them: `::x ->`, `..x` and `.role`
+  ([cross-link.md](docs/language/cross-link.md#reading)), and `:rel()`
+  ([selector.md](docs/language/selector.md))
 - `label`, `id-property` and `initializer` are annotations in baked, but the
-  coverage sheets reach them as roles (`c(type).r(label)`), so the member
-  playing the part needs no filtering: define them as one-way relations there
-  (`type { label; }`)
+  coverage sheets reach them as roles, so the node playing the part needs no
+  filtering: define them as one-way relations there
+  (`label: rel(property, label)?;`)
 - every rule of the check's domain and REST sheets live, its `export.yml`
   holding baked's result for the model slice, and bake's output carrying every
   value of the playground's KDL exports
-- done with its trace, as annotations have: per rule, hit or the first failing
+- done with its trace, as marks have: per rule, hit or the first failing
   part; per declaration, won or lost to which rule, with file:line, order and
-  reason; and `inspect relations` reading it
+  reason; and `inspect source` reading it
 
 ---
 
-milestone: annotations and relations
+milestone: source tree
 
 ---
 
-## bake: One Tree
+## bake: More Targets
 
-Generalize slots and nodes into one tree mechanism, once they're built (decided
-2026-10-30): typed nodes with props and slots, rules placing them at paths, one
-JSON export per root. UI becomes the first vocabulary (`page`, `layout`, the
-data and action families move into UI definitions; no hard-coded roots or
-`.page.json`); an API vocabulary (controllers, actions, parameters) and a
-database one would follow without new mechanisms. Keep building them neutral
-where it's cheap (roots and exports declared, not built in); the compose phase
-and the name node already set the frame (2026-11-04). Open:
+UI is the first target schema; an API one (controllers, actions, parameters)
+and a database one follow with no new mechanism, as the target is the sheet's
+own kinds and exports. Open:
 
-- .NET-specific API details (binding, route constraints): plain props the
+- .NET-specific API details (binding, route constraints): plain attributes the
   generator interprets, or plugin logic
-- how the UI reads API facts: from an exported model (pipelined runs) or from
-  the API tree
+- how the UI reads API facts: from an exported source tree (pipelined runs) or
+  from the API target
 
 ## bake: Rules Must Hit
 
 Every rule is expected to hit (decided 2026-10-30), so a misspelled `#name`
 stops being silent, the probe gap 7 runs hit:
 
-- a rule, the selector list with its `{ ... }`, must hit at least one member,
-  else a build error in both modes, at the rule: `'type#x' hits no member`,
+- a rule, the selector list with its `{ ... }`, must hit at least one node,
+  else a build error in both modes, at the rule: `'type#x' hits no node`,
   with `hint: bake inspect rules/base.bake:8:3 --misses`
 - a selector of a list that hits nothing while the rule hits is a warning (so
-  an error in `--mode production`): `'type#order-lines' hits no member`; it
+  an error in `--mode production`): `'type#order-lines' hits no node`; it
   catches a typo the rule's other selectors hide
 - a hit with no effect (adding what's there, removing what's gone) still
   counts; whether it also warns or informs is undecided
 - `bake inspect <file:line:col> --misses`, a rule's location, explains it
-  against every member it could reach, each with its expectation (decided
+  against every node it could reach, each with its expectation (decided
   2026-10-31, replacing a `--why-miss` option)
 - `!optional` marks a rule, and its selectors, that may miss, inherited like an
-  order from any level (target, rule, nested rule), so a package's sheet can
+  order from any level (at-rule, rule, nested rule), so a package's sheet can
   opt out whole; `optional` becomes a reserved word, as `default` is. No
   per-selector `!optional`: an order ends at `{`, not at a comma, so a selector
   meant to miss goes in a rule of its own
 - fixtures that miss on purpose (`003-edit-annotation`'s `Product` rule) take
   `!optional`
 
-## bake: Build Slots and Nodes
+## bake: Build the Target
 
-Build `slots`, `nodes`, the `pages` and `locale` exports, JSON values, `array`
-and `object` prop types, and test the UI sheet with real runs, as for
-annotations: the exports write the playground's `*.page.json` and
-`locale.*.json` (baked's `ui/playground/.baked/`), in baked's new shape.
+Build the target tree ([transformation.md](docs/language/transformation.md)):
+`@target schema`, `@map` and `@target` rules, and the target's export, and test
+the UI sheet with real runs, as for the source: the exports write the
+playground's `*.page.json` and `locale.*.json` (baked's
+`ui/playground/.baked/`), in baked's new shape.
 
 - a probe gap (2 runs): a query page can't be expressed without `plural()`, and
-  which members get a page is unsaid; it settles with the built-in functions
-  and this export
-- done with their trace, as for relations, per rule and node, and
-  `inspect slots` and `inspect nodes` reading it
+  which nodes get a page is unsaid; map rules and the standard library settle
+  it, so check the probe's task against them
+- done with their trace, as for relations, per rule and node, and `inspect map`
+  and `inspect target` reading it
+- built in the shape the speed work needs
+  ([speed.md](docs/speed.md)): selectors matched top-down
+  through one automaton, each node's context state and key known on entering
+  it, even before a cache uses them
 
 ## bake: Heavy Probe
 
@@ -221,49 +220,28 @@ The AI benchmark drafted in [evals/README.md](evals/README.md).
 
 ---
 
-milestone: slots and nodes
+milestone: target tree
 
 ---
 
-## bake: Any JSON Schema
+## bake: Schema Exports
 
-Kinds and reference fields declared under `define metamodel` instead of
-`bake:annotations` and `x-ref` in the schema (sketch:
-`type { base: type; } method;`), the schema then coming by `src:` only.
-Decided: `x-ref` goes; a reference is a `Ref`, a type bake provides as a
-built-in but defined in JSON Schema like any other, how one item of the model
-points at another. A relation is a `Rel` the same way, naming its target kind
-and its far end's role (`rel(property)`, `rel(type, base)`); it's stored under
-its name holding the far end's id, the role a key on the far end
-([cross-link.md](docs/language/cross-link.md#relations)).
-
-## bake: Flat Model Export
-
-An option on the export (decided 2026-11-04),
-`export { model { path: "obj/model.json"; flatten: true; } }`, never the
-default. Without it the model keeps `$annotations` and `$relations`. With it,
-both go and their keys become keys of the member, so a reader that knows
-nothing of bake gets a plain model:
-
-- an annotation is a key holding its properties,
-  `"uiRoute": { "path": "orders" }`, or `true` without any; a multiple one is a
-  list
-- a relation end is a key holding the other end's full id, `"query": "Orders"`;
-  a multiple end is a list of them
-- keys are camelCase, as the dump's fields are
-- a key clashing with a field of the member (an `entity` annotation and an
-  `entity` field) fails the export, naming both
+`@export source schema` and `@export target schema`, with `attributes` and
+`dialect` ([export.md](docs/language/export.md#schema)): `dialect: plain`
+writes marks as their value's type and links as strings, so a reader that knows
+nothing of bake gets a plain schema.
 
 ## bake: Performance
 
 Any run under 100 ms on the reference machine (i9-11900H, 8 cores / 16 threads,
 32 GB) for a mid-size project (size to pin down); measurements and the ideas
-still to try are in [docs/architecture.md](docs/architecture.md#speed).
+still to try are in [docs/speed.md](docs/speed.md), the target's memoized
+subtrees and content-addressed exports first.
 
 ## bake: Incremental Evaluation
 
-Between runs, coarse to fine: per file, per page, per member
-([docs/architecture.md](docs/architecture.md#speed)).
+Between runs, coarse to fine: per file, per page, per node
+([docs/speed.md](docs/speed.md#incremental-evaluation)).
 
 ---
 
@@ -322,9 +300,8 @@ comment) in every message about it.
 
 ## bake: Setters in Misses
 
-Ask the user: should `inspect --misses` without a pseudo-element also list
-property setters (`ui-route.path`, `ui-route.title`) under each annotation? Not
-needed yet.
+Ask the user: should `inspect --misses` without `::x` also list a child node's
+attributes (`ui-route`'s `path` and `title`) under it? Not needed yet.
 
 ---
 

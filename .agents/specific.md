@@ -34,6 +34,8 @@ Docs, each owning one kind of fact, in precedence order:
   ([language.md](../docs/agents/language.md), [cli.md](../docs/agents/cli.md),
   [inspect.md](../docs/agents/inspect.md)).
 - [docs/architecture.md](../docs/architecture.md): how it's built.
+- [docs/speed.md](../docs/speed.md): the target build's speed work, not built
+  yet.
 
 Settle a spec ambiguity in its owning doc with the code change; don't patch
 around it.
