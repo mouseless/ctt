@@ -134,11 +134,12 @@ type#`List<T>`                            /* symbols, as the tree writes them */
 method#(var(--initializer-names))         /* With, from a custom property */
 ```
 
-> [!NOTE]
+> [!TIP]
 >
-> **Gap: Scope in computed filters.** In `#(...)` and a computed operand,
-> whether `:scope` is the node being tested or the rule's node; inside
-> `select()` it's the rule's.
+> Inside `#(...)` and a computed operand, `:scope` is the node being tested, so
+> `attr()` and `var()` read it, in a rule's selector and in `select()` alike:
+> `method#(var(--initializer-names))` reads each method's own
+> `--initializer-names`, as it inherits it.
 
 An attribute filter compares an attribute to a value, or tests it:
 
@@ -157,9 +158,10 @@ property[property-type[is-enum]]  /* across a ref */
 ```
 
 Text is always quoted and compared as written, and `^=`, `$=` and `*=` compare
-characters, not words. `(...)` computes the operand, as `#(...)` does a name,
-e.g. `[route=(attr(route))]`. `<`, `<=`, `>` and `>=` compare numbers; a missing or
-non-number attribute fails. `[x]` is truthiness, as in JavaScript: missing,
+characters, not words. `(...)` computes the operand from the node being tested,
+as `#(...)` does a name, e.g. `property[label=(attr(name))]`, a property
+labelled with its own name. `<`, `<=`, `>` and `>=` compare numbers; a missing
+or non-number attribute fails. `[x]` is truthiness, as in JavaScript: missing,
 `null`, `false`, `0` and `""` fail, while `[]` and `{}` pass. Presence, CSS's
 meaning, wouldn't do, since the schema's defaults fill every attribute in.
 

@@ -34,10 +34,6 @@ Found by migrating the docs; each stands as a quote or comment in the files
 named. Each is settled with the user, fixed in the docs where it stands, and
 dropped from here; in settling order:
 
-- [ ] **Scope in computed filters:** in `#(...)` and a computed operand,
-      `[route=(attr(route))]`, whether `:scope` is the node being tested or the
-      rule's node; inside `select()` it's the rule's
-      ([selector.md](docs/language/selector.md))
 - [ ] **Lists through text functions:** a text function given a list applies to
       each item; whether `words()` or `split()` given a list flattens the
       result ([function.md](docs/language/function.md))
