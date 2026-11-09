@@ -8,8 +8,7 @@
 // }
 
 annotations {
-  // waits for: :not(), :has(), >, #(…), a method declared by the rule's own
-  // type (G4), exactly one potential action (G10)
+  // waits for: :not(), :has(), >, #(…)
   // /* a type whose single action is Execute or Process is a command */
   // type[methods]:not(.transient.locatable):has(
   //   > method#(var(--command-names)):not(.initializer)[is-public]:not([is-static], [is-special-name])
@@ -43,13 +42,13 @@ annotations {
   //   name: c(member).a(api-action).name.words().without("Execute", "Process", "Sync", "Create").join();
   // }
 
-  // waits for: the REST API sheet (api-controller), functions, counting (G10)
+  // waits for: the REST API sheet (api-controller), functions
   // /* UseRootPathAsGroupNameForSingleMethodNonLocatablesConvention */
   // type.command:not(.locatable)::api-controller !infra {
   //   group-name: c(member).a(api-controller).actions.first().route-parts.first().pascal();
   // }
 
-  // waits for: G10, array references (G2), API parameter facts (the
+  // waits for: array references, API parameter facts (the
   // invoked parameters are the REST layer's)
   // /* NoRequestBodyForSingleEnumerableParametersConvention: Sync is PUT,
   //    Create is PATCH, with a single enumerable parameter as the body */

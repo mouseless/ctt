@@ -168,8 +168,9 @@ meaning, wouldn't do, since the schema's defaults fill every attribute in.
 `.x` is `[x]`: a mark that's `true`, or a child node that's there. `[a.b]` is
 short for `[a[b]]`, and `.x(filters)` for `[x[filters]]`: a child node, or one
 item of a list, passing every filter, as in `method.api-action([method="GET"])`.
-`..x` has the relation `x`, `.role` on the far end is one, and `::x ->` crosses
-it ([Cross-link](cross-link.md#relations)).
+`..x` has the relation `x`, `[x[...]]` filters its far end, as across a ref,
+`.role` on the far end is one, and `::x ->` crosses it
+([Cross-link](cross-link.md#relations)).
 
 Functions never filter: a selector reads attributes, and a function only gives a
 value. Order is free within a compound; `.a.b` and several brackets mean "and",
@@ -192,6 +193,7 @@ its name:
 | `:has(...)`                   | selectors, relative to the node      | a node with a match under it                    |
 | `:kind(x)`, or `:x`           | a kind's name                        | a target node whose source is of that kind      |
 | `:first-child`, `:last-child` | nothing                              | a list's first or last position                 |
+| `:only-child`                 | nothing                              | a list's only position, first and last at once  |
 | `:nth-child(n of S)`          | a number, then `of` and selectors    | a list's nth position, from 1                   |
 | `:root`, `:scope`             | nothing                              | the tree's top node, the rule's own             |
 
@@ -238,8 +240,14 @@ locale::any { file: concat("locale.", part(key), ".json"); }   /* en, fr */
 ```
 
 `::x(...)` keeps the positions whose node matches, without descending into it.
-A list's positions are its children: `:first-child`, `:last-child` and
-`:nth-child(n of S)` count within what the parentheses kept.
+A list's positions are its children: `:first-child`, `:last-child`,
+`:only-child` and `:nth-child(n of S)` count within what the parentheses kept,
+e.g.:
+
+```css
+type:has(::methods(.potential-action:only-child))   /* exactly one potential action */
+type:has(::values(:nth-child(4)))                   /* four values or more */
+```
 
 ## Scope
 

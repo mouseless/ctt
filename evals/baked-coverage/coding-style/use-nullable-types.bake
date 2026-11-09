@@ -1,7 +1,7 @@
 /* CodingStyle.UseNullableTypes. The dump gives isNullable, which baked reads
    by reflection; default value renderers are C#. */
 annotations {
-  // waits for: array references (G2)
+  // waits for: array references
   // type[generic-type-definition#("Nullable<T>")][generic-type-arguments.bindable] !infra min {
   //   add: bindable;
   // }

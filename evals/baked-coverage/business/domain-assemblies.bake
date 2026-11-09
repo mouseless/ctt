@@ -39,7 +39,7 @@ annotations {
   //   }
   // }
 
-  // waits for: :not(), :has(), array references (G2)
+  // waits for: :not(), :has(), array references
   // /* public reference types of the domain are services, records excluded */
   // type[is-public][methods]:not(
   //   [is-value-type],
@@ -58,7 +58,8 @@ annotations {
   //   add: external;
   // }
 
-  // waits for: filters into plain data (G5)
+  // waits for: every $def read as a kind (the new syntax), so base-definition
+  // is a child node
   // method[base-definition ...] !infra {
   //   add: external;
   // }

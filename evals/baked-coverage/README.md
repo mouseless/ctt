@@ -187,34 +187,21 @@ Ordered by how many waiting rules each holds back across the sheets, shown in
 brackets; a rule waiting on several counts under each, and the numbers stay as
 the sheets cite them.
 
-- **G10** [11] Counting: CommandViaMethodName needs a type with exactly one
-  potential action, and its group-name convention one with a single action.
-  `:has()` says at least one.
-- **G2** [9] References in arrays (`interfaces`, `genericTypeArguments`): bake
-  ignores an `x-ref` on array items and resolves a single value only, and a
-  filter on an array field has no "any" meaning yet; `[interfaces#i-enumerable]`
-  needs both. Like `baseType`, such a list is then read-only to rules (since
-  2026-11-05 a reference can't be set); until then a rule can still overwrite
-  it.
-- **G11** [8] API values that aren't members: an action's parameters are a
-  dictionary, and LocateViaId edits entries that match no method parameter
-  (`target`, the id, `throwNotFound`, locator services), by computed keys
-  (`childId`). The API vocabulary of the roadmap's "One Tree" is their likely
-  home.
-- **G4** [6] Comparing members: an entity is a type whose constructor takes
-  `IEntityContext<itself>`; a resource's initializer takes one parameter named
-  and typed like its id property. What `c(member)` and `c(type)` mean inside
-  `:has()` is unsaid.
-- **G6** [2] Expressions inside JSON objects: an error page's `error-infos`,
-  each a JSON object of localized texts. Lists take expressions, written as CSS
-  writes lists.
-- **G5** [4] Filters into plain data, two hops: `[base-definition]` is an
-  object, and `External` reads its `declaringType`'s annotation.
 - **G15** [3] Assertions: a rule failing the build, as baked's conventions
   throw: a GET, DELETE or TRACE action with a body, a dialog with neither form
   nor content, an entity without a context.
 - **G13** [2] Copying an annotation from another member: a locatable extension's
   properties take its locatable's `IdProperty`, whatever its properties.
+- **G6** [1] An entry under a computed key: baked's default theme gives a type's
+  page route `Params[routeName] = routeName`, the key read from its id property
+  (DefaultThemeFeature.cs:59), while a declaration's name is always written out.
+  Narrowed 2026-11-10: the rest of G6, calls inside JSON, is gone, as such data
+  is a target kind whose rules give values with calls (an error page's
+  `error-infos`, its keys in backticks). Weighed: a `::any` rule giving `key:`
+  and `content:` (but `::any` matches only entries that exist, and `params`
+  starts empty); `params: json?` given `from-keys(keys)`, its object made
+  optional so each key holds itself (but it replaces the whole object rather
+  than adding one entry).
 - **G3** [1] Assignability walks `baseType` transitively; bake has no transitive
   field filter. Not hit yet; `IsAssignableTo` is common in baked.
 - **G14** [1] Source attributes apart from placed ones: baked's
@@ -236,7 +223,8 @@ the sheets cite them.
 ## Questions
 
 - **Q3** Settled: a type such as `List<T>` or `int?` is named as the model
-  writes it, `#("List<T>")`, exact text, instead of escapes (`#list\<t\>`).
+  writes it, in backticks, `` #`List<T>` ``, exact text, instead of escapes
+  (`#list\<t\>`).
 - **Q5** A namespace segment matches anywhere: `[namespace#orm]` hits both
   `Baked.Orm` and `Baked.Playground.Orm`. One namespace exactly needs the chain,
   `namespace#baked > namespace#playground > namespace#orm`, so `>`.
@@ -267,7 +255,9 @@ What the UI sheet needs from the spec of slots and components (the roadmap's
   name its GET actions carry (`Group`'s Tab), each holding those actions. The
   real case `group-by` in slots was left out for.
 - **U7** Counting a member's children in a filter: an enum with up to three
-  values is a select button, more a select (written `:count()`, see G10).
+  values is a select button, more a select. Settled 2026-11-09 with positions:
+  `:has(::values(:nth-child(4)))` has four or more, and `:only-child` exactly
+  one ([selector.md](../../docs/language/selector.md#pseudo-elements)).
 - **U8** Element name patterns: ListIsDataTable places its data table in any
   `*-panel` or `*-container`; segments never match partially, so the sheet
   lists them, `:is(data-panel, data-container)`.

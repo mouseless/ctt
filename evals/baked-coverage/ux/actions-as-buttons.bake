@@ -3,7 +3,7 @@
    dialog when they take parameters or delete; deletes and short forms
    confirm. */
 
-// waits for: components, :not(), :has(), >, counting (G10, U7)
+// waits for: components, :not(), :has(), >, counting (U7)
 // nodes {
 //   *::actions(.ui-action) { add: button; }
 //   *::actions > button:method.ui-route {

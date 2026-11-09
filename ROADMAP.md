@@ -14,13 +14,13 @@ is in [PLAN.md](PLAN.md), not here.
 ## bake: Source Gaps
 
 Settle in [docs/language/](docs/language/README.md) what the coverage check
-found for them, resuming at G10, so every domain and REST rule of
+found for them, resuming at G15, so every domain and REST rule of
 [evals/baked-coverage/](evals/baked-coverage/README.md) can be written to run.
 Built-in functions must be enough, but for REST-specific ones (a route,
 route-part edits), which are baked's plugin functions (decided 2026-11-03);
 plugin functions come after the heavy probe.
 
-- the gaps (G2 to G16; G7, G8, G9 and G12 settled in
+- the gaps (G3 to G16; G4, G5, G7, G8, G9, G10, G11 and G12 settled in
   [docs/language/](docs/language/README.md)) and questions (Q5, Q6; Q3 and Q4
   settled) in its [README](evals/baked-coverage/README.md#gaps), ordered there
   by how many waiting rules each holds back
@@ -171,6 +171,10 @@ own kinds and exports. Open:
   generator interprets, or plugin logic
 - how the UI reads API facts: from an exported source tree (pipelined runs) or
   from the API target
+- API values that aren't members, the coverage check's former G11: an action's
+  parameters hold entries no method parameter backs (LocateViaId's target id,
+  `throwNotFound`, a locatable `child` renamed `childId`), built by target
+  rules as nodes with no source
 
 ## bake: Rules Must Hit
 
@@ -302,6 +306,29 @@ comment) in every message about it.
 
 Ask the user: should `inspect --misses` without `::x` also list a child node's
 attributes (`ui-route`'s `path` and `title`) under it? Not needed yet.
+
+## bake: Rule's Node in Filters
+
+A known limit, settled 2026-11-09 while closing PLAN's Comparing nodes gap.
+Inside a filter, `attr()` and `var()` read the node being tested, so a map
+rule's `select()` can't compare a source node with the rule's node or its target
+ancestors. The case: baked's `DataTableDefaultsUxFeature.cs` hides, on an
+entity's page, a column whose property's type is that entity (the `customer`
+column of an orders table on Customer's page). Hiding works today, a target rule
+reading a custom property its page sets
+([examples.md](docs/examples.md#datatabledefaults)); dropping the column in a
+map rule doesn't. The coverage check's UniqueViaSingleBy hits the same limit in
+a source rule: a property is unique when its entity's query has a method
+`SingleBy<Name>`, reached across a relation.
+
+Weighed and turned down: `&` keeping the rule's node inside a filter (it
+re-scopes `&`), a `target()` function (it suggests reading target values, and
+means nothing in a source rule), a mark from a source rule (a mark is on the
+property, shared by every page). None breaks the single-pass build; all read
+only the source.
+
+When a sheet needs it: a function giving the rule's node, read through `attr(...
+of ...)`, named after what it gives so it means the same in source rules.
 
 ## bake: Pipelined Runs
 

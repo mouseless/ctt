@@ -34,15 +34,6 @@ Found by migrating the docs; each stands as a quote or comment in the files
 named. Each is settled with the user, fixed in the docs where it stands, and
 dropped from here; in settling order:
 
-- [ ] **Comparing nodes:** a filter comparing a node with the rule's source, as
-      DataTableDefaults' columns pointing back to what a query locates; the
-      coverage check's G4 ([examples.md](docs/examples.md)). Inside a filter,
-      `attr()` and `var()` read the node being tested, so a `select()` has no
-      way to reach the rule's node or its source
-      ([selector.md](docs/language/selector.md))
-- [ ] **`auto` on `any`:** whether a target rule's `auto` on an optional
-      `any` asks for it, another target rule then required to name its kind
-      ([transformation.md](docs/language/transformation.md))
 - [ ] the coverage check's gaps
       ([evals/baked-coverage/](evals/baked-coverage/README.md#gaps)): each in
       the new terms, dropping what the redesign settles

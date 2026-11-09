@@ -1,6 +1,6 @@
 /* CodingStyle.AddRemoveChildAsSubResource: all API. */
 annotations {
-  // waits for: counting route parts (G10), functions, baked's plugin function
+  // waits for: functions, baked's plugin function
   // replace-item
   // /* DELETE, and POST Add..., Create... or New..., below a parent: the
   //    child's name is plural */
@@ -16,7 +16,7 @@ annotations {
   //   name: c(member).a(api-action).name.words().without("Add", "Create", "New").join();
   // }
 
-  // waits for: counting (G10), API parameter facts
+  // waits for: API parameter facts
   // /* OnlyLocatableParameterIsInRouteForDeleteChildConvention: a DELETE's
   //    only parameter, a locatable, goes in the route at position 3 */
   // method.api-action([method="DELETE"]) > parameter[parameter-type.locatable]::api-parameter !infra {

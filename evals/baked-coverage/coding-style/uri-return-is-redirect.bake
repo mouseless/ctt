@@ -2,7 +2,7 @@
    redirect's response attribute, return type and result renderer are C#, so
    they stay in baked. */
 annotations {
-  // waits for: :has(), >, a Task<Uri> return: an array reference (G2), API
+  // waits for: :has(), >, a Task<Uri> return: an array reference, API
   // parameter facts
   // method[return-type#uri]::api-action !infra {
   //   method: "GET";      /* without parameters */

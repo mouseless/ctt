@@ -42,6 +42,23 @@ node, `first(select(...))`, or `none`; left `auto`, it's an
 a filter follows it, brackets nesting (`type[sort-by[id^="Created"]]`). A space
 never walks it.
 
+A list of references, `ref(type)*`, holds a ref ID per item: `->` crosses each,
+and a filter on it matches when one item passes, as on any list
+([Selector](selector.md#filters)):
+
+```css
+@source schema {
+  type {
+    interfaces: ref(type)*;
+    enumerable: mark;
+  }
+}
+
+@source {
+  type[interfaces#i-enumerable] { enumerable: auto; }   /* one of them is IEnumerable */
+}
+```
+
 A ref's value is escaped as a ref ID is, so `Order\.Line.Cancel` can't clash
 with `Order.Line.Cancel`. One naming two nodes, as overloads do, is a build
 [error](errors.md#ambiguous-ref) where it's named; duplicates alone are fine.
@@ -151,12 +168,14 @@ on the same kind: `base: rel(type, base)?` is a build
 
 ### Reading
 
-`::x ->` crosses a relation, `..x` has one, and `.role` on the far end is one;
-`.x` on the relation's side is an [error](errors.md#mark-on-relation):
+`::x ->` crosses a relation, `..x` has one, `[x[...]]` filters its far end, as a
+[reference's](#references) does, and `.role` on the far end is one; `.x` on the
+relation's side is an [error](errors.md#mark-on-relation):
 
 ```css
 type::label -> property   /* the property a type's label points to */
 type..label               /* a type that has a label */
+type[label[id^="N"]]      /* a type whose label starts with N */
 property.label            /* a property that is a label */
 ```
 

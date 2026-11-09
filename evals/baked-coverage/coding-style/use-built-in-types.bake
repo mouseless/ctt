@@ -2,12 +2,12 @@
    NHibernate's. Default value renderers, the TEXT column type, the enum
    converters and the schema filter are C# and runtime. */
 annotations {
-  // waits for: :is(), array references (G2), #(…)
+  // waits for: :is(), array references, #(…)
   // type:is([is-enum], #uri, #string, [interfaces#("IParsable<TSelf>")]) !infra min {
   //   add: bindable;
   // }
 
-  // waits for: array references (G2); the first generic argument, as any
+  // waits for: array references; the first generic argument, as any
   // argument
   // type[is-generic-type][interfaces#("IEnumerable<T>")][generic-type-arguments.bindable] !infra +20 {
   //   add: bindable;

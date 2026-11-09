@@ -2,7 +2,7 @@
    the count in each rule. An input's content is its parameter's type (the drill
    above), so these filter the enum. */
 
-// waits for: components, counting enum values (G10)
+// waits for: components
 // nodes {
 //   input::content(:type[is-enum]:count(:enum-value, max: 3)) { add: select-button; }
 //   input::content(:type[is-enum]:count(:enum-value, min: 4)) { add: select; }

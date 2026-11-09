@@ -3,7 +3,7 @@
    properties in the footer. */
 
 // waits for: relations, :not(), :has(), >, nested brackets,
-// array references (G2)
+// array references
 // relations {
 //   type::list-property !infra {
 //     add: c(type).properties.filter(and(a(ui-data).visible, c(item).property-type.interfaces.name.filter(c(item).eq("IEnumerable")).length, not(c(item).property-type.name.eq("string")))).first();

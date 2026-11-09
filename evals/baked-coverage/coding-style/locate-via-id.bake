@@ -9,7 +9,7 @@ annotations {
   //   route-parts: c(type).name.plural(), c(member).a(api-action).name;
   // }
 
-  // waits for: API parameters that aren't members (G11)
+  // waits for: API parameters that aren't members (the API target)
   // ReplaceTargetWithIdParameterConvention: a transient locatable's actions
   // take its id from the route, at position 1, instead of a target;
   // TargetFromLocatorConvention adds a hard-coded throwNotFound;

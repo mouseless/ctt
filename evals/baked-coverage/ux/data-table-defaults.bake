@@ -1,7 +1,7 @@
 /* Ux.DataTableDefaults. The export options go once bake ships (they read
    ComponentGenerator<DataTable>, see PLAN.md). */
 
-// waits for: components, context reads, comparing members (G4)
+// waits for: components, context reads
 // nodes {
 //   data-table:method {
 //     rows: 5;

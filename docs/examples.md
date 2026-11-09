@@ -220,6 +220,10 @@ actions column rules would match nothing. Both also use a `theme` tier and an
     exportable: true;
   }
 
+  /* on an entity's page, a column pointing back to it is hidden */
+  page { --page-type: attr(id); }
+  data-table::columns column[property-type=(var(--page-type))] { hidden: true; }
+
   data-table::columns(.ui-data) column::component > * {
     data: context-data !default !theme max {
       key: "parent";
@@ -249,14 +253,3 @@ imperative parts with no sheet form yet: reloading on action events, event
 scoping, and the locatable label lookup. They wait for rules and functions that
 can express them. `ui-data`, `ui-action` (an action's `icon` among its
 attributes) and `label` come from a domain sheet; `return-type` is a ref.
-
-> [!NOTE]
->
-> **Gap: Comparing nodes.** DataTableDefaults also hides, on a query's page,
-> the columns pointing back to what the query locates. That compares a
-> column's property with the page's source, which waits for the coverage
-> check's G4
-> ([evals/baked-coverage/](../evals/baked-coverage/README.md#gaps)): inside a
-> filter, `attr()` and `var()` read the node being tested
-> ([Selector](language/selector.md#filters)), so `select()` can't reach the
-> page.

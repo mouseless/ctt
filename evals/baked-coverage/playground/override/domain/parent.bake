@@ -5,7 +5,7 @@ annotations {
   type#parent method#remove-child !theme override { remove: ui-action; }
 }
 
-// waits for: API values that aren't members (G11): a Locate action, and the
+// waits for: API values that aren't members (the API target): a Locate action, and the
 // entity's remote data through it
 
 // waits for: slots, components

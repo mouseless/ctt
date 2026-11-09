@@ -329,8 +329,8 @@ Correct the name, or define the entry it names:
 
 ## `missing-kind`
 
-A required `any`, or an item of a list of `any`, no target rule gives a kind
-([Transformation](transformation.md#child-nodes)).
+A required `any`, an optional one given `auto`, or an item of a list of `any`,
+no target rule gives a kind ([Transformation](transformation.md#child-nodes)).
 
 ```css
 @target schema {

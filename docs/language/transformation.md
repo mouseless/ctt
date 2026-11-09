@@ -99,7 +99,7 @@ A node's attributes are built as its [schema](schema.md) says:
 | a required, concrete kind | by itself, its source the parent's unless mapped    |
 | a required `any`          | as the kind a target rule gives                     |
 | an optional kind          | only when a target rule gives it: `auto`, `{ ... }` |
-| an optional `any`         | only when a target rule gives it a kind             |
+| an optional `any`         | only when a target rule gives it a kind, or `auto`  |
 | a list                    | empty, map rules adding its items                   |
 | a list of `any`           | as a list, a target rule giving each item its kind  |
 
@@ -178,7 +178,8 @@ gives it a source, not the node.
 
 ### An optional `any`
 
-Built only when a target rule gives it a kind.
+Built only when a target rule gives it a kind, or `auto`, which asks for it and
+leaves the kind to another rule, as a required `any` does:
 
 ```css
 @target schema {
@@ -188,14 +189,10 @@ Built only when a target rule gives it a kind.
 
 @target {
   page.entity { aside: badge { text: "entity"; } }
+  page.query { aside: auto; }           /* a feature: there is an aside */
+  page.query { aside: badge !theme; }   /* a theme: which one */
 }
 ```
-
-> [!NOTE]
->
-> **Gap: `auto` on `any`.** A target rule giving an optional `any` `auto` could
-> ask for it without naming its kind, another target rule then required to name
-> one, else the error a required `any` gets.
 
 ### A list
 

@@ -160,7 +160,8 @@ attr-value      ::= STRING | NUMBER | NAME | "(" expr ")"
      :kind                              NAME
      :nth-child                         NUMBER, then `of` and a selector-list
      :first-child, :last-child,
-     :root, :scope, a kind's name       none
+     :only-child, :root, :scope,
+     a kind's name                      none
    A kind's name is short for `:kind(NAME)`, on a target node only; a
    pseudo-class of bake's own wins it, so `:kind(root)` reaches a kind named
    `root`. */
