@@ -1,8 +1,7 @@
 /* Ux.FormInputsAreIftaLabel: a form's inputs label in place, unless a label
    text is already set. */
 
-// waits for: components, context reads, text conversions, an element-less
-// edit of a prop not every component has (U1)
+// waits for: components, context reads, text conversions
 // nodes {
 //   simple-form::inputs > input > *:parameter,
 //   form-page input > *:parameter {

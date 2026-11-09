@@ -105,6 +105,24 @@ Give the function what its [section](function.md) says it takes, here text:
 type { title: title(attr(id)); }
 ```
 
+## `declared-error`
+
+A rule's [`error`](declaration.md#error) matched a node; the message is the
+rule's own, after the node it matched.
+
+```css
+method.api-action([method="GET"]):has(> parameter.from-body) {
+  error: "a GET action can't take a body";
+}
+```
+
+```text
+main.bake:2:3: error: method Orders.Get: a GET action can't take a body [declared-error]
+```
+
+Change the tree or the rules so that no node matches, here by dropping the GET
+action's body parameter.
+
 ## `double-ampersand`
 
 `&` twice in a selector: it stands for the parent rule's node once

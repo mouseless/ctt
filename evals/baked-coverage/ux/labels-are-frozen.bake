@@ -5,7 +5,7 @@
 // }
 
 // waits for: components; data-key reads the first frozen column, a
-// component's value (U3), so it is written from the members instead,
+// component's value, so it is written from the members instead,
 // waiting for lists in expressions and relations (label)
 // nodes {
 //   column:property.label {

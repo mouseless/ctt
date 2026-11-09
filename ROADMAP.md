@@ -14,14 +14,14 @@ is in [PLAN.md](PLAN.md), not here.
 ## bake: Source Gaps
 
 Settle in [docs/language/](docs/language/README.md) what the coverage check
-found for them, resuming at G15, so every domain and REST rule of
+found for them, resuming at G13, so every domain and REST rule of
 [evals/baked-coverage/](evals/baked-coverage/README.md) can be written to run.
 Built-in functions must be enough, but for REST-specific ones (a route,
 route-part edits), which are baked's plugin functions (decided 2026-11-03);
 plugin functions come after the heavy probe.
 
-- the gaps (G3 to G16; G4, G5, G7, G8, G9, G10, G11 and G12 settled in
-  [docs/language/](docs/language/README.md)) and questions (Q5, Q6; Q3 and Q4
+- the gaps (G3 to G16; G4, G5, G7, G8, G9, G10, G11, G12 and G15 settled in
+  [docs/language/](docs/language/README.md)) and questions (Q6; Q3, Q4 and Q5
   settled) in its [README](evals/baked-coverage/README.md#gaps), ordered there
   by how many waiting rules each holds back
 - enums, unions of literals (`variant: "primary" | "danger" | "text";`,
@@ -30,12 +30,12 @@ plugin functions come after the heavy probe.
 
 ## bake: Target Gaps
 
-Settle the UI questions (U1 to U15) in the coverage check's
-[README](evals/baked-coverage/README.md#ui-questions), as for the source.
-baked is heading the same way (its PBIs "Simplify Component Schemas" and
-"Provide PT", 2026-11-02): no schema and component distinction, inline data as
-the literal itself, slots as real Vue slots with single components among them,
-built automatically, required ones with or without a default, and
+Settle the UI questions (U1 to U15; U1, U3, U7, U9 and U14 settled) in the
+coverage check's [README](evals/baked-coverage/README.md#ui-questions), as for
+the source. baked is heading the same way (its PBIs "Simplify Component Schemas"
+and "Provide PT", 2026-11-02): no schema and component distinction, inline data
+as the literal itself, slots as real Vue slots with single components among
+them, built automatically, required ones with or without a default, and
 pass-through (PT) from a component to the parts under it (`TabbedPage` to
 `Tab`). Take that as given, then settle the open spec questions in its
 [README](evals/baked-coverage/README.md#open-spec-questions).

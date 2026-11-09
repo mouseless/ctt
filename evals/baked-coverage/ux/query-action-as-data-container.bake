@@ -37,7 +37,7 @@
 //   data-panel data-container::inputs(:parameter:not(.paging, .sorting)) !+10 { remove; }
 // }
 
-// waits for: data kinds beyond the spec (U9): a paginator reads its length
+// waits for: components: a paginator reads its length
 // and take from the page context and reloads when they change, taking 10
 // when no take parameter; the container's remote data adds the container
 // parameters to its query; the take select overrides its component name

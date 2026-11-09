@@ -55,6 +55,7 @@
 //   }
 // }
 
-// waits for: a component's values (U3): a button with an icon has no label;
+// waits for: writing from the members, as a component's values are never
+// read: a button with an icon has no label;
 // a publish event named after its method takes its type's name first, under
 // a data table's actions; a data table reloads on its action column's events

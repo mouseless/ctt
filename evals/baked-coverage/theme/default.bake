@@ -65,8 +65,8 @@ define layer {
 //   }
 // }
 
-// waits for: a component's values (U3, U9): a page title localizes its title
-// when its data needs it
+// waits for: writing from the members, as a component's values are never
+// read: a page title localizes its title when its data needs it
 
 /* Theme.Default, properties. A property's component goes by its type: the
    drill (theme/theme.bake) puts the type at the content, so these filter the
@@ -97,8 +97,8 @@ define layer {
 //   :property::content(:is(#date-time, #("DateTime?"))) !min { add: date { format: "dd-MM-yyyy HH:mm:ss"; } }
 // }
 
-// waits for: components, locale keys hit for a runtime lookup (U14): baked
-// builds the enum's data only so its Type.Value keys reach the locale files
+// waits for: components; the enum's Type.Value keys reach the locale files
+// through add(), whether or not its data is built
 // nodes {
 //   tag:type[is-enum] !min {
 //     localization-prefix: c(member).name;
@@ -124,10 +124,10 @@ define layer {
 //   method.api-action !theme absolutemin { add: ui-action; }
 // }
 
-// waits for: assertions (G15): a GET, DELETE or TRACE remote action with a
-// body fails the build
+// waits for: components: a GET, DELETE or TRACE remote action with a body
+// fails the build, an `error` declaration
 
-// waits for: components, baked's plugin function route, data kinds (U9)
+// waits for: components, baked's plugin function route
 // nodes {
 //   *:method !min { data: remote-data; }
 //   remote-data:method !min {
@@ -170,7 +170,7 @@ define layer {
 //   remote-action:method:has(> :parameter) { body: context-data { key: "model"; } }
 // }
 
-// waits for: components, data kinds (U9)
+// waits for: components
 // /* a locatable's actions on its own page take their params from the route */
 // nodes {
 //   page:type :is(simple-page, tabbed-page, form-page) remote-action:method[type#(c(path, page).member.name)].locatable {
@@ -203,7 +203,7 @@ define layer {
 //   data-container::actions > button !min { size: "small"; }
 // }
 
-// waits for: components, data kinds (U9), composites (PLAN.md's slots and components gaps)
+// waits for: components, composites (PLAN.md's slots and components gaps)
 // /* a data table's data is its method's; inline or computed data, where a
 //    rule adds one, wins over remote */
 // nodes {
@@ -221,7 +221,7 @@ define layer {
 //   }
 // }
 
-// waits for: components, :not(), :has(), >, assertions (G15)
+// waits for: components, :not(), :has(), >
 // /* a button is titled by its method; with a form in its dialog it only
 //    publishes, as the form submits. A dialog shows the method's form, or
 //    its content when there is none (one of them, or the build fails), with a
@@ -299,8 +299,7 @@ define layer {
 //   }
 // }
 
-// waits for: components, an element-less edit of a prop not every
-// component has (U1)
+// waits for: components
 // nodes {
 //   simple-form::inputs > input > *,
 //   form-page input > * {
@@ -344,17 +343,17 @@ define layer {
 //   }
 // }
 
-// waits for: a component's values (U3, U9): a label without text goes; a
+// waits for: writing from the members, as a component's values are never
+// read: a label without text goes; a
 // select button's label goes unless in place (ifta); a select localizes its
 // options when its data needs it; a select with no data fails the build
-// (G15)
 
 /* Theme.Default, the app, layouts and pages: all built from the routes,
    written here against a c(routes) root they would need (U12). severities.json
    is the UI's to gather from the model's severity annotations; the component
    exports are runtime. */
 
-// waits for: routes and an app root (U12), components, data kinds (U9)
+// waits for: routes and an app root (U12), components
 // nodes {
 //   app {
 //     error: error-page {
@@ -381,7 +380,7 @@ define layer {
 //   error-page::safe-links > * { content: card-link; }
 // }
 
-// waits for: routes (U12), components, slots, data kinds (U9)
+// waits for: routes (U12), components, slots
 // /* the default layout: a side menu of the routes marked for it, and a
 //    header with every enabled route; and a modal layout */
 // nodes {

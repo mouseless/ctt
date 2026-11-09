@@ -172,7 +172,7 @@ baked's generated UI (`ui/playground/.baked/`), against the sheets:
   reactions (U13).
 - **Locale.** `locale.en.json` and `locale.tr.json` hold the same 251 keys:
   142 route titles and descriptions (U12), 30 enum values (`Type.Value`,
-  U14), and 79 the sheets' `l(...)` calls hit: method names, titles,
+  added with `add()`), and 79 the sheets' `l(...)` calls hit: method names, titles,
   sections, fixed texts, export file names and footer labels.
 - **Pages.** Each page is a route's (U12); within one, what a value comes
   from is the feature that writes it, as `parents/[id].page.json` shows: the
@@ -187,11 +187,9 @@ Ordered by how many waiting rules each holds back across the sheets, shown in
 brackets; a rule waiting on several counts under each, and the numbers stay as
 the sheets cite them.
 
-- **G15** [3] Assertions: a rule failing the build, as baked's conventions
-  throw: a GET, DELETE or TRACE action with a body, a dialog with neither form
-  nor content, an entity without a context.
-- **G13** [2] Copying an annotation from another member: a locatable extension's
-  properties take its locatable's `IdProperty`, whatever its properties.
+- **G13** [2] Copying a child node from another node: a locatable extension's
+  properties take their locatable's `id-property`, whatever its attributes; no
+  rule gives a node a copy of another's child node.
 - **G6** [1] An entry under a computed key: baked's default theme gives a type's
   page route `Params[routeName] = routeName`, the key read from its id property
   (DefaultThemeFeature.cs:59), while a declaration's name is always written out.
@@ -202,48 +200,37 @@ the sheets cite them.
   starts empty); `params: json?` given `from-keys(keys)`, its object made
   optional so each key holds itself (but it replaces the whole object rather
   than adding one entry).
-- **G3** [1] Assignability walks `baseType` transitively; bake has no transitive
-  field filter. Not hit yet; `IsAssignableTo` is common in baked.
-- **G14** [1] Source attributes apart from placed ones: baked's
+- **G3** [1] Assignability walks the `base-type` ref transitively:
+  `type[base-type[base-type#x]]` takes a fixed number of hops, and no filter
+  follows a ref any number of times. Not hit yet; `IsAssignableTo` is common in
+  baked.
+- **G14** [1] Marks the tree gives apart from those rules give: baked's
   `CustomAttributes` holds only what the source declares, and some conventions
-  read only those; in bake both are one `annotations` list.
+  read only those; in the language a mark is one attribute, whoever gave it.
 - **G16** [1] Member paths in `:is()`: an app names a member through its owners
-  (`ReportPageSample.With`'s parameters); `input:is(:type#x :method#with
-  :parameter)` is CSS's `:is(.a .b)`, unsaid.
-- **G17** [0] Kind families: `any` can't be narrowed, and a kind can't carry a
-  mark or an interface, so nothing groups kinds (a page's component, every
-  panel; U8, U15). Needed: a named union a field can refer to, of kinds and
-  simple types alike, `inline-data: string | json | boolean | number;` and
-  `data: inline-data | remote-data | computed-data | composite-data;`. Decided
-  2026-11-08: unions, not inheritance; a schema file writes one as `anyOf` of
-  `$ref`s. In a schema block, `|` is a union, TypeScript's way, an enum being a
-  union of string literals, so `data-table | text` is a union of kinds (settled
-  2026-11-08). (2026-11-08, from the redesign)
+  (`ReportPageSample.With`'s parameters), `input:is(:type#report-page-sample
+  :method#with :parameter)`, CSS's `:is(.a .b)`, which
+  [selector.md](../../docs/language/selector.md) doesn't say `:is()` takes.
+- **G17** [0] Kind families: nothing groups kinds (a page's component, every
+  panel; U8, U15). Unions are in the docs, `a | b` of kinds and simple types
+  alike ([attribute.md](../../docs/language/attribute.md#values)), unions not
+  inheritance (decided 2026-11-08), but a named one a field can refer to isn't:
+  `inline-data: string | json | boolean | number;` and `data: inline-data |
+  remote-data | computed-data | composite-data;`.
 
 ## Questions
 
-- **Q3** Settled: a type such as `List<T>` or `int?` is named as the model
-  writes it, in backticks, `` #`List<T>` ``, exact text, instead of escapes
-  (`#list\<t\>`).
-- **Q5** A namespace segment matches anywhere: `[namespace#orm]` hits both
-  `Baked.Orm` and `Baked.Playground.Orm`. One namespace exactly needs the chain,
-  `namespace#baked > namespace#playground > namespace#orm`, so `>`.
-- **Q6** A type's full id escapes the dots in its own name, so `inspect`
-  prints `IEntityContext<Baked\.Playground\.Orm\.Parent>`; labels could print
-  the path, unescaped, as references do (with the `inspect` work).
+- **Q6** A type's ref ID escapes the dots in its own name, so `inspect` prints
+  `IEntityContext<Baked\.Playground\.Orm\.Parent>`; labels could print the path,
+  unescaped, as references do (with the `inspect` work).
 
 ## UI questions
 
 What the UI sheet needs from the spec of slots and components (the roadmap's
 "Slot and Node Gaps").
 
-- **U1** An element-less edit of a prop not every component declares:
-  FormInputsAreIftaLabel sets `label` on whatever component renders an input.
-  Skipped where the prop is missing?
 - **U2** Positions in an order: columns and inputs sort by an orderable key,
   such as `ui-data`'s `order`; a slot fills in the order `add` gives.
-- **U3** A component's values are never read: a data table's `data-key` is its
-  first frozen column's key. Written from the members instead.
 - **U4** Data built from a list or an object's entries: a nav link's params,
   one parent data per `ui-route` param; an enum's options, one label and value
   per enum value.
@@ -254,17 +241,9 @@ What the UI sheet needs from the spec of slots and components (the roadmap's
 - **U6** Grouping positions by a value: a tabbed page has a tab per group
   name its GET actions carry (`Group`'s Tab), each holding those actions. The
   real case `group-by` in slots was left out for.
-- **U7** Counting a member's children in a filter: an enum with up to three
-  values is a select button, more a select. Settled 2026-11-09 with positions:
-  `:has(::values(:nth-child(4)))` has four or more, and `:only-child` exactly
-  one ([selector.md](../../docs/language/selector.md#pseudo-elements)).
 - **U8** Element name patterns: ListIsDataTable places its data table in any
   `*-panel` or `*-container`; segments never match partially, so the sheet
   lists them, `:is(data-panel, data-container)`.
-- **U9** Data kinds the spec doesn't name: page, model and response context
-  data, computed data (`use-localization`), and composite data, baked's `+=`
-  adding to what a prop already holds. Inline data needs none: baked will
-  inline it as the literal itself.
 - **U10** A named position: a form page's title gets a back button for the
   page's own method, told from its other actions by its name, `back`.
 - **U11** Excluding by an ancestor: ActionsAsButtons' icons skip buttons
@@ -280,10 +259,6 @@ What the UI sheet needs from the spec of slots and components (the roadmap's
 - **U13** Reactions: a fieldset reloads when `update` is published, a data
   table on its action column's events, a paginator when the page context
   changes; baked has reload and show, on an event or when a value changes.
-- **U14** Locale keys for a runtime lookup: a tag localizes an enum's text in
-  the browser by a prefix (`EntityStatus.Active`), so its keys reach the
-  locale files only because baked builds the enum's data anyway. Bake's
-  `locale` export holds the keys rules hit.
 - **U15** A component extending another: `PageSize` is a `Select` and `MyText` a
   `Text`, each rendered by its own Vue component with the base's props and some
   of its own; `define node` has no form for it.

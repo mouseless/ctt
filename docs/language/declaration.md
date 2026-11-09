@@ -72,6 +72,20 @@ page-title::actions(:method) { content: button; }  /* positions holding a method
 > `page::content { content: "Hi"; }`, while `attr(content)`, `.content` and
 > `[content]` read it as any other.
 
+## Error
+
+`error` fails the build on every node its rule matches, with its text as the
+[message](errors.md#declared-error), as a convention that throws does:
+
+```css
+method.api-action([method="GET"]):has(> parameter.from-body) {
+  error: "a GET action can't take a body";
+}
+```
+
+It gives no attribute, so a kind's own `error` attribute is given through
+`content`, `page::error { content: "x"; }`, as with `content` itself.
+
 ## Values
 
 ```text
