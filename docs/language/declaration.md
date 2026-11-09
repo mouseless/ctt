@@ -110,7 +110,8 @@ configured value goes in a later tier:
 ### Build
 
 A build gives a mark, a child node, a reference or a relation a value, `auto` or
-`none`, and a built node its ID in its block. [Map rules](mapping.md) build too.
+`none`, and a built node its ID in its block. [Map rules](target.md#map-rules)
+build too.
 
 ```css
 type#order {

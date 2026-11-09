@@ -215,8 +215,8 @@ page-title::actions(:method.initializer)    /* positions holding an initializer 
 type::keys(:first-child) -> property        /* the first key */
 ```
 
-`::x(...)` keeps the positions whose node matches, without drilling. A list's
-positions are its children: `:first-child`, `:last-child` and
+`::x(...)` keeps the positions whose node matches, without descending into it.
+A list's positions are its children: `:first-child`, `:last-child` and
 `:nth-child(n of S)` count within what the parentheses kept.
 
 ## Scope

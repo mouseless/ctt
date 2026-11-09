@@ -26,12 +26,19 @@ attributes, then its children in turn.
 > built, how orders sort them there, and the implementation plan, with the
 > speed work it allows.
 
+> [!NOTE]
+>
+> **Gap: Default orders.** Source rules never meet map or target rules, and map
+> and target rules never write the same thing, so per at-rule defaults in
+> `@config`'s `order` may go, and maybe `order` itself, `main base` being built
+> in ([Layer](layer.md#defaults)).
+
 ---
 
 **Related:**
 
 - [Rule](rule.md)
-- [Mapping](mapping.md)
+- [Target](target.md)
 - [Layer](layer.md)
 - [Tree](tree.md)
 - [Export](export.md)

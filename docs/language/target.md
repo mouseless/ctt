@@ -1,12 +1,61 @@
-# Mapping
+# Target
 
 > [!WARNING]
 >
 > Not built yet: map and target rules, skipped with a warning.
 
 Map rules fill the target tree with source nodes, and target rules transform
-what they build. An export [drills](#drilling) the target, so the two take
-turns, the [tree](tree.md#target-tree) attaching each target node to its source.
+what they build. Exports [build the target on demand](#on-demand-build), so the
+two take turns, the [tree](tree.md#target-tree) attaching each target node to
+its source.
+
+From this source tree:
+
+```json
+{
+  "types": [
+    { "id": "Order", "query": true },
+    { "id": "Audit" }
+  ]
+}
+```
+
+these rules:
+
+```css
+@target tree {
+  "pages": [{ "component": { "$type": "text" } }]
+}
+
+@map {
+  /* a page per query type: only `Order` in the sample */
+  :root { pages: select(type.query); }
+}
+
+@target {
+  /* pages of query types become `query-page` */
+  page.query { component: query-page; }
+
+  /* title out of id: Order -> Orders */
+  query-page { title: plural(attr(id)); }
+}
+```
+
+build this target tree:
+
+```json
+{
+  "pages": [
+    { "component": { "$type": "text" } },
+    {
+      "component": {
+        "$type": "query-page",
+        "title": "Orders"
+      }
+    }
+  ]
+}
+```
 
 ## Map rules
 
@@ -57,12 +106,12 @@ got there, built in place or by another rule, whenever it's built. Data and
 action kinds (`context-data`, `remote-action`, ...) come from the dump, like any
 other; the language names none.
 
-## Drilling
+## On-demand build
 
-The target is built as exports ask for it, so map and target rules take turns.
-An export asks for a node; its list attributes ask the map rules for source
-nodes, and each becomes a node the target rules hit; then its attributes are
-asked in turn:
+The target is built as exports ask for it, [depth first](transformation.md), so
+map and target rules take turns. An export asks for a node; its list attributes
+ask the map rules for source nodes, and each becomes a node the target rules
+hit; then its attributes are asked in turn:
 
 | Attribute                 | Built                                        |
 | ------------------------- | -------------------------------------------- |

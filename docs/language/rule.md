@@ -9,7 +9,7 @@ A rule transforms a tree, or maps the source into the target: its
 [declarations](declaration.md) give their attributes values. There are no `if`s:
 kinds and other filters live in the selector. Values can call the standard
 library's [functions](function.md), and map and target rules have a page of
-their own, [Mapping](mapping.md).
+their own, [Target](target.md).
 
 `@source`, `@map` and `@target` hold the rules, an [order](layer.md#orders)
 after the at-rule covering every rule inside, and a block holds declarations
@@ -75,5 +75,5 @@ type.entity ui-data { visible: false; }
 - [Selector](selector.md)
 - [Declaration](declaration.md)
 - [Function](function.md)
-- [Mapping](mapping.md)
+- [Target](target.md)
 - [Layer](layer.md)

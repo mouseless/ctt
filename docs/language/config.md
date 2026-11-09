@@ -11,8 +11,8 @@ is explained where it belongs; this page gathers them all.
 @config {
   order {
     source: main base;
-    map: theme base;
-    target: theme base;
+    map: main base;
+    target: main base;
   }
   id {
     source: id;

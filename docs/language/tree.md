@@ -90,7 +90,7 @@ name keeps its own, and its nodes don't hold their parent.
 
 ## Target tree
 
-[Map rules](mapping.md#map-rules) build the target tree from the source tree,
+[Map rules](target.md#map-rules) build the target tree from the source tree,
 attaching each target node they build to its source node.
 
 When the target node is a single item, not a list, it gets its parent's source
@@ -102,54 +102,6 @@ Target rules select on these sources: their filters, `#x` included, and
 
 A sheet can also write target nodes in place or import them; those have no
 source node attached, so only their kind selects them.
-
-From this source tree:
-
-```json
-{
-  "types": [
-    { "id": "Order", "query": true },
-    { "id": "Audit" }
-  ]
-}
-```
-
-these rules:
-
-```css
-@target tree {
-  "pages": [{ "component": { "$type": "text" } }]
-}
-
-@map {
-  /* a page per query type: only `Order` in the sample */
-  :root { pages: select(type.query); }
-}
-
-@target {
-  /* pages of query types become `query-page` */
-  page.query { component: query-page; }
-
-  /* title out of id: Order -> Orders */
-  query-page { title: plural(attr(id)); }
-}
-```
-
-build this target tree:
-
-```json
-{
-  "pages": [
-    { "component": { "$type": "text" } },
-    {
-      "component": {
-        "$type": "query-page",
-        "title": "Orders"
-      }
-    }
-  ]
-}
-```
 
 ## Merging
 

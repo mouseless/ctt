@@ -49,8 +49,9 @@ Rules span five pages: `rule.md` (the at-rules, blocks, nesting),
 `selector.md`, `declaration.md` (values, phases, building child nodes),
 `function.md` (calls, a section per function headed in backticks, e.g.
 `` ## `select()` ``, each with its railroad and example; `var()` holding custom
-properties and `localize()` the locale) and `mapping.md` (map and target rules,
-drilling).
+properties and `localize()` the locale) and `target.md` (map and target rules,
+the on-demand build). `layer.md` orders them, and `transformation.md` holds the
+run's two passes.
 
 The README's Key Concepts and `bake help`'s topics (cli/src/bake/help.cr) keep
 the spec's reading order, the same in both.
@@ -76,7 +77,7 @@ row there; each file stands alone and links rather than repeats, and ends with a
 `---` line, then `**Related:**` and a bullet list of links to the concepts it
 touches. A concept's details live in its own file only: another file names it
 and links there. A link sits on the word it explains,
-`[selector](rule.md#selectors)`, never as a parenthesis after it
+`[selector](selector.md)`, never as a parenthesis after it
 (`([Rule](rule.md))`). Prose over bullets, an example for every rule, and an
 alert (`> [!WARNING]`, `[!IMPORTANT]`, `[!NOTE]`) for what must not be missed,
 "not built yet" included. Gaps still open in the redesign stand in the docs as

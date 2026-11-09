@@ -31,14 +31,14 @@
      depth-first build is open)
    - an order on @source, @map or @target covers every rule inside: @source
      !theme { ... }
-   - the target is drilled as exports ask for it: an export asks for a node,
+   - the target is built on demand, as exports ask for it: an export asks for a node,
      a list field asks the map rules for its source nodes, each becoming a
      node the target rules hit; a required field of a concrete kind is built
      by itself, taking its owner's source unless a map rule maps it, while an
      optional or any field is built only when a rule asks (auto, a kind); a
      list starts empty, map rules adding its items; primitives are
      configured by target rules; a required field left without a value is an
-     error. So map and target rules take turns, from drilling's nature
+     error. So map and target rules take turns, from the on-demand build's nature
    - opposite() follows its rel(...) directly, and the multiplier comes
      last: rel(type, locatable) opposite(queried-by, query)? (settled
      2026-11-08: only a relation has an opposite)
@@ -59,7 +59,7 @@
    - :has() and ~ are source side only: a target node is matched once, at its
      build, against its path and its source, so on a target node they're a
      build error (settled 2026-11-08, for performance alone: no re-matching
-     keeps the drill a single pass; revisit if a sheet truly needs the
+     keeps the target build a single pass; revisit if a sheet truly needs the
      target's own structure)
    - rules take no JSON: they give attributes values and build nodes, as CSS
      sets properties; inline JSON is only for a tree, a schema, or the value
@@ -342,7 +342,7 @@
     component: data-table { rows: 10; }
   }
 
-  /* ::x(...) keeps the places whose node matches, without drilling: a list
+  /* ::x(...) keeps the places whose node matches, without descending: a list
      keeps each matching item, and :first-child, :last-child and :nth-child(n
      of S) count within them.
      content sets what a place holds, on any field (::x { content: v; } is the

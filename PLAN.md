@@ -4,8 +4,8 @@ The item in progress, from the language maturization milestone of
 [ROADMAP.md](ROADMAP.md).
 
 **Pick up here:** [language/export.md](docs/language/export.md), then the
-checklist below; transformation.md comes last. Settled points go into
-[redesign/next.bake](redesign/next.bake) and the docs at once.
+checklist below. Settled points go into [redesign/next.bake](redesign/next.bake)
+and the docs at once.
 
 ## bake: CSS-ify Schema Syntax
 
@@ -40,19 +40,23 @@ Each file is revised with the user, section by section, as the README was:
 
 - [x] [language/README.md](docs/language/README.md)
 - [x] [language/sheet.md](docs/language/sheet.md)
-- [x] [language/schema.md](docs/language/schema.md)
 - [x] [language/tree.md](docs/language/tree.md)
+- [x] [language/schema.md](docs/language/schema.md)
 - [x] [language/attribute.md](docs/language/attribute.md)
 - [x] [language/extension.md](docs/language/extension.md)
 - [x] [language/cross-link.md](docs/language/cross-link.md)
+- [x] [language/import.md](docs/language/import.md)
 - [x] [language/rule.md](docs/language/rule.md)
 - [x] [language/selector.md](docs/language/selector.md)
 - [x] [language/declaration.md](docs/language/declaration.md)
 - [x] [language/function.md](docs/language/function.md)
-- [x] [language/mapping.md](docs/language/mapping.md)
-- [x] [language/layer.md](docs/language/layer.md)
-- [x] [language/import.md](docs/language/import.md)
+- [x] [language/target.md](docs/language/target.md)
 - [ ] [language/export.md](docs/language/export.md)
+- [x] [language/layer.md](docs/language/layer.md)
+- [ ] [language/transformation.md](docs/language/transformation.md), new: the
+      source tree built first, then the target depth first over it; the
+      on-demand build moves here from [target.md](docs/language/target.md),
+      with its intro's sentence about it, so target.md no longer points ahead
 - [ ] [language/config.md](docs/language/config.md)
 - [ ] [language/errors.md](docs/language/errors.md): a section per error, as
       `baked.mouseless.codes/errors` has, headed by its code: when it occurs and
@@ -64,9 +68,6 @@ Each file is revised with the user, section by section, as the README was:
 - [ ] [examples.md](docs/examples.md)
 - [ ] [plugins.md](docs/plugins.md)
 - [ ] [packages.md](docs/packages.md)
-- [ ] [language/transformation.md](docs/language/transformation.md), new: the
-      source tree built first, then the target depth first over it; drilling
-      moves here from [mapping.md](docs/language/mapping.md)
 
 ### Gaps
 
@@ -78,6 +79,10 @@ it stands, and dropped from here; in settling order:
       built, how orders sort them there, and the implementation plan, weighing
       the speed work [architecture.md](docs/architecture.md) lists
       ([transformation.md](docs/language/transformation.md))
+- [ ] **Default orders:** whether `@config`'s per at-rule `order` goes, or
+      `order` altogether, now that the passes keep rule kinds apart
+      ([transformation.md](docs/language/transformation.md),
+      [layer.md](docs/language/layer.md), [config.md](docs/language/config.md))
 - [ ] **Inspect:** its `<property>` argument, words and marks now that rules
       give attributes; its `<target>` is `source`, `map` or `target`
       ([cli.md](docs/cli.md), [inspect.md](docs/inspect.md))

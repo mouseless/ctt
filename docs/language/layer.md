@@ -3,7 +3,7 @@
 > [!WARNING]
 >
 > Not built yet: orders on map and target rules, as the rules themselves aren't
-> ([Mapping](mapping.md)).
+> ([Target](target.md)).
 
 Tiers and levels are layers, defined as a matrix, like CSS's; an
 [order](#orders) places each declaration in them. `main` and `base` are built
@@ -121,15 +121,15 @@ A name alone is a tier or a level by its axis: `!main`, `!override`. `min`,
 
 ### Defaults
 
-Source, map and target rules each have a default tier and level, `main base`
-unless [`@config`](config.md)'s `order` says otherwise:
+Source, map and target rules each have a default tier and level in
+[`@config`](config.md)'s `order`, `main base` unless set:
 
 ```css
 @config {
   order {
     source: main base;
-    map: theme base;
-    target: theme base;
+    map: main base;
+    target: main base;
   }
 }
 ```
@@ -160,7 +160,7 @@ runs its levels in turn:
 ╰─▶ !global max
 ```
 
-A global order ignores tiers, phases and levels: its positions are the run's
+A global order ignores tiers, phases and levels: its positions are the pass's
 ends, `!global absolutemin` the very first and `!global min` 10 after it, and an
 offset alone counts from the first tier's middle level's configure zero, the
 lower of two middle levels.
@@ -183,6 +183,6 @@ lower of two middle levels.
 
 - [Declaration](declaration.md)
 - [Rule](rule.md)
-- [Mapping](mapping.md)
+- [Target](target.md)
 - [Config](config.md)
 - [Sheet](sheet.md)

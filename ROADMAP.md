@@ -34,7 +34,7 @@ Settle the UI questions (U1 to U15) in the coverage check's
 baked is heading the same way (its PBIs "Simplify Component Schemas" and
 "Provide PT", 2026-11-02): no schema and component distinction, inline data as
 the literal itself, slots as real Vue slots with single components among them,
-drilled automatically, required ones with or without a default, and
+built automatically, required ones with or without a default, and
 pass-through (PT) from a component to the parts under it (`TabbedPage` to
 `Tab`). Take that as given:
 
