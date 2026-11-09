@@ -34,12 +34,10 @@ title(attr(id of first(select(property#name))))
 
 `select()` and `attr()` take more than values, and each function's railroad
 below gives its arguments. A text function or `attr()` given a list applies to
-each item, e.g. `kebab(words("GetUsers"))` gives `"get", "users"`.
-
-> [!NOTE]
->
-> **Gap: Lists through text functions.** Whether `words()` or `split()` given a
-> list flattens the result.
+each item, e.g. `kebab(words("GetUsers"))` gives `"get", "users"`. `words()` and
+`split()` given a list flatten what they give, as JavaScript's `flatMap` does,
+since lists never nest: on methods `GetUsers` and `SetName`, `words(attr(id of
+select(method)))` gives `"Get", "Users", "Set", "Name"`.
 
 ## `select()`
 

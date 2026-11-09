@@ -252,7 +252,11 @@ attributes) and `label` come from a domain sheet; `return-type` is a ref.
 
 > [!NOTE]
 >
-> **Gap: Comparing nodes.** DataTableDefaults also hides, on a query's page, the
-> columns pointing back to what the query locates. That compares a column's
-> property with the page's source, which waits for the coverage check's G4
-> ([evals/baked-coverage/](../evals/baked-coverage/README.md#gaps)).
+> **Gap: Comparing nodes.** DataTableDefaults also hides, on a query's page,
+> the columns pointing back to what the query locates. That compares a
+> column's property with the page's source, which waits for the coverage
+> check's G4
+> ([evals/baked-coverage/](../evals/baked-coverage/README.md#gaps)): inside a
+> filter, `attr()` and `var()` read the node being tested
+> ([Selector](language/selector.md#filters)), so `select()` can't reach the
+> page.

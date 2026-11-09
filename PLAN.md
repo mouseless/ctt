@@ -34,15 +34,12 @@ Found by migrating the docs; each stands as a quote or comment in the files
 named. Each is settled with the user, fixed in the docs where it stands, and
 dropped from here; in settling order:
 
-- [ ] **Lists through text functions:** a text function given a list applies to
-      each item; whether `words()` or `split()` given a list flattens the
-      result ([function.md](docs/language/function.md))
-- [ ] **Child nodes by ID:** on a list of child nodes, `auto` an error, a
-      string adding an item with that ID, and `exclude()` taking one out by its
-      ID ([declaration.md](docs/language/declaration.md))
 - [ ] **Comparing nodes:** a filter comparing a node with the rule's source, as
       DataTableDefaults' columns pointing back to what a query locates; the
-      coverage check's G4 ([examples.md](docs/examples.md))
+      coverage check's G4 ([examples.md](docs/examples.md)). Inside a filter,
+      `attr()` and `var()` read the node being tested, so a `select()` has no
+      way to reach the rule's node or its source
+      ([selector.md](docs/language/selector.md))
 - [ ] **`auto` on `any`:** whether a target rule's `auto` on an optional
       `any` asks for it, another target rule then required to name its kind
       ([transformation.md](docs/language/transformation.md))

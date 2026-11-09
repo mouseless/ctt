@@ -172,30 +172,30 @@ type#order {
 }
 ```
 
-**A single child node.** A second `{ ... }` renews the node with a new ID,
-dropping what the tree held for it. What rules give it stays, since the node is
-renewed before any rule builds or configures its attributes. To edit the node
-instead, a rule selects it, as above. `!default` builds it only if the attribute
-is still empty, leaving a node the tree or another rule gave:
+### A single child node
+
+A second `{ ... }` renews the node with a new ID, dropping what the tree held
+for it but not what rules give it, as renewing comes first. A rule selecting
+the node edits it instead, and `!default` builds it only while it's empty:
 
 ```css
-dialog::content > * { data: context-data !default { key: "parent"; } }
+type#order { ui-data: { title: "Order"; } }                              /* builds or renews it */
+type#order ui-data { title: "Order"; }                                   /* edits it */
+dialog::content > * { data: context-data !default { key: "parent"; } }   /* only if empty */
 ```
 
-**A list of child nodes.** Each `{ ... }` adds an item, e.g. to `tags: tag*`,
-and commas add several at once: `tags: { ... }, { ... }`. An ID left out is
-generated, so two alike items stay two, and one ID given twice is a [build
-error](errors.md#duplicate-id). A rule edits an item by selecting it, as in
-`type#order tag#new { text: "New"; }`, and [`exclude()`](function.md#exclude)
-takes one out.
+### A list of child nodes
 
-> [!NOTE]
->
-> **Gap: Child nodes by ID.** On a list of child nodes, `auto` would be an
-> error, a string would add an item with that ID, `methods: "NewMethod";`, and
-> `exclude()` would take one out by its ID, `methods: exclude("NewMethod");`.
-> An `any*` list has no kind for a string, so it would still need
-> `badge { id: "x"; }`.
+Each `{ ... }` adds an item, an ID left out generated, one given twice a [build
+error](errors.md#duplicate-id). A rule edits or [excludes](function.md#exclude)
+an item by selecting it; on a target, [map rules](target.md#map-rules) exclude
+theirs the same way:
+
+```css
+type#order { tags: { id: "new"; }, { text: "Sale"; } }   /* adds two */
+type#order tag#new { text: "New"; }                      /* edits one */
+type#order { tags: exclude(select(> tag#new)); }         /* takes it out */
+```
 
 ---
 
