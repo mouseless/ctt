@@ -63,7 +63,7 @@ nodes a `file`:
     page {
       file: concat("pages/", attr(dir), "/", kebab(attr(id)), ".page.json");
     }
-    locale::any { file: concat("locale.", part(key), ".json"); }
+    locale > language { file: concat("locale.", part(key), ".json"); }
   }
 }
 ```
@@ -108,11 +108,11 @@ imports and writes in place, merged, with what the sheets add. It's written as
 a [schema file](schema.md#json-schema) is, so importing it back gives the same
 schema. A path alone writes it all; a block takes options:
 
-| Attribute    | Value                                     | Unless set  |
-| ------------ | ----------------------------------------- | ----------- |
-| `file`       | a path                                    | not written |
-| `attributes` | `primitive`, `mark`, `node`, `ref`, `rel` | all five    |
-| `dialect`    | `native`, `plain`                         | `native`    |
+| Attribute    | Value                                             | Unless set  |
+| ------------ | ------------------------------------------------- | ----------- |
+| `file`       | a path                                            | not written |
+| `attributes` | `primitive`, `json`, `mark`, `node`, `ref`, `rel` | all six     |
+| `dialect`    | `native`, `plain`                                 | `native`    |
 
 ```css
 @export target schema {
@@ -122,12 +122,16 @@ schema. A path alone writes it all; a block takes options:
 }
 ```
 
-`dialect: plain` writes marks and refs as plain JSON Schema, a mark as its
-value's type and a ref as a string, for tools that don't know the `$` types:
+A union's value counts as the type it holds, and an enum's as `primitive`.
+
+`dialect: plain` writes the `$` types as plain JSON Schema, for tools that don't
+know them: a mark as its value's type, and a ref or relation as a string, its
+far end's ref ID:
 
 ```json
 "entity": { "type": "boolean" },
-"sortBy": { "type": "string" }
+"sortBy": { "type": "string" },
+"locates": { "type": "string" }
 ```
 
 ## Tree
@@ -143,11 +147,11 @@ On the target, its filters read each node's
 [attached source](tree.md#target-tree), as map and target rules do. A rule's
 options:
 
-| Attribute    | Value                                     | Unless set  |
-| ------------ | ----------------------------------------- | ----------- |
-| `file`       | a path                                    | not written |
-| `attributes` | `primitive`, `mark`, `node`, `ref`, `rel` | all five    |
-| `type-key`   | a key, `none`                             | `"$type"`   |
+| Attribute    | Value                                             | Unless set  |
+| ------------ | ------------------------------------------------- | ----------- |
+| `file`       | a path                                            | not written |
+| `attributes` | `primitive`, `json`, `mark`, `node`, `ref`, `rel` | all six     |
+| `type-key`   | a key, `none`                                     | `"$type"`   |
 
 ### File
 

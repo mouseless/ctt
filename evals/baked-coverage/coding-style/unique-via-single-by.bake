@@ -1,7 +1,6 @@
 /* CodingStyle.UniqueViaSingleBy */
 annotations {
-  // waits for: relations, the rule's node in a filter across a relation (the
-  // roadmap's Rule's Node in Filters)
+  // waits for: relations
   // type.entity..query(:has(> method#("single-by-" c(member).name.kebab()))) property !infra +30 {
   //   add: unique;
   // }

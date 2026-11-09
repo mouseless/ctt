@@ -157,6 +157,9 @@ order\.line          /* a dot inside a name */
 `any`                /* the name any, not the keyword */
 ```
 
+A custom property's name is a name after `--`, as in CSS, e.g.
+`--base-namespace`.
+
 ---
 
 **Related:**

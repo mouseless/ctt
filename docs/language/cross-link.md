@@ -50,7 +50,7 @@ and a filter on it matches when one item passes, as on any list
 @source schema {
   type {
     interfaces: ref(type)*;
-    enumerable: mark;
+    enumerable: mark?;
   }
 }
 
@@ -134,8 +134,8 @@ far end, and this end's role:
 ```
 
 A relation takes nodes, `select(...)`, or one, `first(select(...))`, or `none`.
-The two ends of an opposite bind: writing either gives the other, and changing or
-removing one unbinds the old far end. One with a way back to a list is
+The two ends of an opposite bind: writing either gives the other, and changing
+or removing one unbinds the old far end. One with a way back to a list is
 one-to-many: a part has one whole, so adding it to another whole's list, or
 writing its `part-of`, moves it.
 
@@ -162,9 +162,16 @@ mark a rule wrote.
 
 A role exists only when named: `opposite(parameter)` gives the property no role,
 so `property..parameter` is the way to tell it's bound. A role may share the
-relation's name on another kind, as `label: rel(property, label)?` does, but not
-on the same kind: `base: rel(type, base)?` is a build
-[error](errors.md#role-conflict).
+relation's name on another kind, as `label: rel(property, label)?` does, but two
+cases are a build [error](errors.md#role-conflict):
+
+```css
+@source schema {
+  type { base: rel(type, base)?; }          /* the role shares its relation's name, on type */
+  type { label: rel(property, label)?; }
+  property { label: string?; }              /* the far end already has a label of another type */
+}
+```
 
 ### Reading
 
@@ -233,7 +240,7 @@ The first three relations above:
           "$ref": "#/$defs/$Rel",
           "$kind": "Type",
           "$role": "locatable",
-          "$opposite": ["queried-by", "query"]
+          "$opposite": ["queriedBy", "query"]
         }
       },
       "required": ["keys"]

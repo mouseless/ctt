@@ -29,7 +29,7 @@ write one in place:
 
 ```css
 @source schema {
-  type { entity: mark; }
+  type { entity: mark?; }
 }
 
 @target schema {
@@ -86,9 +86,9 @@ Attributes at a block's top level belong to the root, as `pages` does in the
 A schema file is a [JSON Schema](https://json-schema.org/) document that says
 what a block says.
 
-Every `$def` is read as a kind, and one nested in a kind's `$defs` as its inline
-kind. The document's own properties are the root's attributes, and
-[Attribute](attribute.md) shows how each type is written.
+Every `$def` is read as a kind, but the language's own `$` ones, and one nested
+in a kind's `$defs` as its inline kind. The document's own properties are the
+root's attributes, and [Attribute](attribute.md) shows how each type is written.
 
 The `data-table` kind above, as a file:
 

@@ -82,8 +82,8 @@ or a level, built in or `@layer`'s, and `NUMBER` a whole number:
   ╰─ - ─╯
 ```
 
-An order goes on an at-rule or a rule before its `{`, and on a declaration at
-its end, before the `;`:
+An order goes on an at-rule or a rule before its `{`, on a declaration at its
+end, before the `;`, and on a node before its `{`:
 
 ```css
 @source !theme {
@@ -126,7 +126,8 @@ name. An order past its level's bounds, such as `max+11`, is an
 ### Defaults
 
 Each order takes the parts it leaves out from the one around it: a declaration
-from its rule, a rule from its at-rule, and an at-rule's are `main` and `base`.
+from its rule, a nested rule from its parent, a rule from its at-rule, and an
+at-rule's are `main` and `base`.
 In `@source !theme { type { rank: 1 !+10; } }`, `rank` is `!theme +10`, and a
 rule with no order anywhere is `!main base`.
 
@@ -136,7 +137,8 @@ Every declaration in a [pass](transformation.md) sorts into one list, by its
 [order](#orders), then by where it's written, and the later one wins. An order
 places a declaration by tier, then [phase](declaration.md#phases), then level:
 each tier builds, then configures, before the next tier starts, and each phase
-runs its levels in turn:
+runs its levels in turn. A declaration with no phase, a custom property or an
+`error`, sorts before its tier's builds:
 
 ```text
     !global min ─╮

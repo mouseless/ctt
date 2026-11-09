@@ -32,12 +32,8 @@ title(attr(id of first(select(property#name))))
 └ a function of the result
 ```
 
-`select()` and `attr()` take more than values, and each function's railroad
-below gives its arguments. A text function or `attr()` given a list applies to
-each item, e.g. `kebab(words("GetUsers"))` gives `"get", "users"`. `words()` and
-`split()` given a list flatten what they give, as JavaScript's `flatMap` does,
-since lists never nest: on methods `GetUsers` and `SetName`, `words(attr(id of
-select(method)))` gives `"Get", "Users", "Set", "Name"`.
+`select()`, `attr()`, `add()`, `part()` and `var()` take more than values, and
+each function's diagram below shows its arguments.
 
 ## `select()`
 
@@ -102,20 +98,20 @@ attr(id of select(property))   /* each property's ID */
 
 ```text
 <part> =
-part ── ( ──┬─ key ───┬── ) ──▶
-            ╰─ value ─╯
+part ── ( ──┬─ key ─────┬── ) ──▶
+            ╰─ content ─╯
 ```
 
 `part()` reads the attribute a rule stands on, its
 [pseudo-element](selector.md#pseudo-elements): `part(key)` its name, its key in
-the tree's JSON, and `part(value)` what it holds, on a target its source's. A
-rule selecting a node itself stands on the attribute the node sits in, as
-[`content`](declaration.md#content) does, so in a `locale` rule, `part(key)`
-gives `"locale"`:
+the tree's JSON, and `part(content)` what it holds, as `content:` gives it, on a
+target its source's. A rule selecting a node itself stands on the attribute the
+node sits in, as [`content`](declaration.md#content) does, so in a `locale`
+rule, `part(key)` gives `"locale"`:
 
 ```css
-locale::any { file: concat("locale.", part(key), ".json"); }   /* "en", "fr" */
-locale::any { content: from-keys(var(--locales), part(value)); }
+locale > language { file: concat("locale.", part(key), ".json"); }   /* "en", "fr": where each sits */
+locale::any { content: from-keys(var(--locale-keys), part(content)) !global max; }
 ```
 
 ## `var()`
@@ -131,7 +127,8 @@ holding a value or a list. A rule sets one on its nodes, e.g.
 
 Its descendants inherit it, as in CSS, unless they set their own; refs and
 relations pass nothing on. It's never exported; on a target, where a node's own
-attributes are never read, it passes values down.
+attributes are never read, it passes values down, to map and target rules alike,
+since both work on the target tree.
 
 ```css
 @config {
@@ -155,17 +152,36 @@ once, as JavaScript's `Set.add` does. It changes the list where it's set, so one
 set in [`@config`](config.md) collects from every rule:
 
 ```css
-@config { --locales: [] !default; }
+@config { --locale-keys: [] !default; }
 
 @target {
-  page { title: add(--locales, attr(id)); }   /* "Order", and --locales holds it */
+  page { title: add(--locale-keys, attr(id)); }   /* "Order", and --locale-keys holds it */
+}
+
+@source {
+  /* a key only the browser looks up: a custom property holds it, never exported */
+  type[is-enum] enum-value { --key: add(--locale-keys, concat(attr(id of attr(type)), ".", attr(id))); }
 }
 ```
 
-A rule reads the list as its [order](layer.md#run-flow) finds it, so one
-reading every `add()` comes after them all, as `!global max` does.
+A rule reads the list as its [order](layer.md#run-flow) finds it, so one reading
+every `add()` comes after them all, as `!global max` does. One set in `@config`
+is one list for the whole run, so a target rule also sees what source rules
+added, the source pass running first. On a custom property no sheet set, `add()`
+still gives its value, and adds it nowhere.
 
-## Case conversions
+## Text functions
+
+A text function takes a text and gives one. Given a list, it applies to each
+item, as `attr()` does; lists never nest, so `words()` and `split()` flatten, as
+JavaScript's `flatMap` does:
+
+```css
+kebab(words("GetUsers"))             /* "get", "users" */
+words(attr(id of select(method)))    /* GetUsers, SetName: "Get", "Users", "Set", "Name" */
+```
+
+### Case conversions
 
 ```text
 <case> =
@@ -189,7 +205,7 @@ title("OrderLine")      /* "Order Line" */
 constant("orderLine")   /* "ORDER_LINE" */
 ```
 
-## `plural()`
+### `plural()`
 
 ```text
 <plural> =
@@ -203,7 +219,7 @@ irregular and uncountable words included:
 plural("OrderLine")   /* "OrderLines" */
 ```
 
-## `singular()`
+### `singular()`
 
 ```text
 <singular> =
@@ -217,7 +233,7 @@ opposite:
 singular("People")   /* "Person" */
 ```
 
-## `words()`
+### `words()`
 
 ```text
 <words> =
@@ -230,7 +246,7 @@ words ── ( ── <value> ── ) ──▶
 words("GetUsers")   /* "Get", "Users" */
 ```
 
-## `split()`
+### `split()`
 
 ```text
 <split> =
@@ -243,7 +259,7 @@ split ── ( ── <value> ── , ── <value> ── ) ──▶
 split("A.B", ".")   /* "A", "B" */
 ```
 
-## `replace()`
+### `replace()`
 
 ```text
 <replace> =
@@ -256,7 +272,7 @@ replace ── ( ── <value> ── , ── <value> ── , ── <value> 
 replace("A.B.C", ".", "/")   /* "A/B.C" */
 ```
 
-## `replace-all()`
+### `replace-all()`
 
 ```text
 <replace-all> =
@@ -270,7 +286,15 @@ replace-all ── ( ── <value> ── , ── <value> ── , ── <val
 replace-all("A.B.C", ".", "/")   /* "A/B/C" */
 ```
 
-## `concat()`
+## List functions
+
+A list function takes a list whole, never item by item:
+
+```css
+concat("row.", split("a.b", "."))    /* "row.", "a", "b" */
+```
+
+### `concat()`
 
 ```text
 <concat> =
@@ -287,7 +311,7 @@ concat("row.", attr(id))         /* "row.Name" */
 concat(split("A.B", "."), "C")   /* "A", "B", "C" */
 ```
 
-## `join()`
+### `join()`
 
 ```text
 <join> =
@@ -303,7 +327,7 @@ join(split("A.B", "."), "/")   /* "A/B" */
 join(words("GetUsers"))        /* "GetUsers" */
 ```
 
-## `first()`
+### `first()`
 
 ```text
 <first> =
@@ -318,7 +342,7 @@ expected, a list must hold one item, or the build
 first(split("A.B", "."))   /* "A" */
 ```
 
-## `last()`
+### `last()`
 
 ```text
 <last> =
@@ -331,7 +355,7 @@ last ── ( ── <value> ── ) ──▶
 last(split("A.B", "."))   /* "B" */
 ```
 
-## `nth()`
+### `nth()`
 
 ```text
 <nth> =
@@ -344,7 +368,7 @@ nth ── ( ── <value> ── , ── <value> ── ) ──▶
 nth(split("A.B.C", "."), 2)   /* "B" */
 ```
 
-## `without()`
+### `without()`
 
 ```text
 <without> =
@@ -368,13 +392,14 @@ from-keys ── ( ── <value> ── , ── <value> ── ) ──▶
 
 `from-keys(keys, object)` builds an object from a list of keys, as JavaScript's
 `Object.fromEntries` builds one from pairs: each key holds the object's value,
-or the key itself when the object has none:
+or the key itself when the object has none. A node passes as its
+[JSON](declaration.md#from-json):
 
 ```css
-from-keys(var(--locales), attr(fr))
-/* --locales: "Order", "Invoice"
-   fr:        { "Order": "Commande", "Customer": "Client" }
-   gives:     { "Order": "Commande", "Invoice": "Invoice" } */
+from-keys(var(--locale-keys), attr(fr))
+/* --locale-keys: "Order", "Invoice"
+   fr:            { "Order": "Commande", "Customer": "Client" }
+   gives:         { "Order": "Commande", "Invoice": "Invoice" } */
 ```
 
 [Examples](../examples.md#locale) builds a target's locale this way.

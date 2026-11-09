@@ -112,7 +112,7 @@ rule's own, after the node it matched.
 
 ```css
 method.api-action([method="GET"]):has(> parameter.from-body) {
-  error: "a GET action can't take a body";
+  error: "a GET action can't take a body" !global max;
 }
 ```
 
@@ -613,7 +613,7 @@ page { path: "orders"; }
 ## `type-mismatch`
 
 A value of a type its attribute doesn't take, JSON given to a single-value
-attribute not typed `json` included.
+attribute neither typed `json` nor a node included.
 
 ```css
 type { rank: "high"; }
@@ -632,8 +632,9 @@ type { rank: 3; }
 ## `unknown-attribute`
 
 A declaration or an attribute filter naming an attribute the kind its selector
-names doesn't declare. A selector naming no kind, `#order` or `*`, skips the
-nodes lacking it instead.
+names doesn't declare; on a target, a filter is checked against its source's
+kind. A selector naming no kind, `#order` or `*`, skips the nodes lacking it
+instead.
 
 ```css
 type { entty: auto; }
@@ -652,8 +653,8 @@ type { entity: auto; }
 
 ## `unknown-name`
 
-An at-rule, a tree, a kind, a tier, a level, a function or a setting that
-nothing defines. The message names the closest known one.
+An at-rule, a kind, a tier, a level, a function or a setting that nothing
+defines. The message names the closest known one.
 
 ```css
 @sorce { type { entity: auto; } }

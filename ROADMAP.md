@@ -307,29 +307,6 @@ comment) in every message about it.
 Ask the user: should `inspect --misses` without `::x` also list a child node's
 attributes (`ui-route`'s `path` and `title`) under it? Not needed yet.
 
-## bake: Rule's Node in Filters
-
-A known limit, settled 2026-11-09 while closing PLAN's Comparing nodes gap.
-Inside a filter, `attr()` and `var()` read the node being tested, so a map
-rule's `select()` can't compare a source node with the rule's node or its target
-ancestors. The case: baked's `DataTableDefaultsUxFeature.cs` hides, on an
-entity's page, a column whose property's type is that entity (the `customer`
-column of an orders table on Customer's page). Hiding works today, a target rule
-reading a custom property its page sets
-([examples.md](docs/examples.md#datatabledefaults)); dropping the column in a
-map rule doesn't. The coverage check's UniqueViaSingleBy hits the same limit in
-a source rule: a property is unique when its entity's query has a method
-`SingleBy<Name>`, reached across a relation.
-
-Weighed and turned down: `&` keeping the rule's node inside a filter (it
-re-scopes `&`), a `target()` function (it suggests reading target values, and
-means nothing in a source rule), a mark from a source rule (a mark is on the
-property, shared by every page). None breaks the single-pass build; all read
-only the source.
-
-When a sheet needs it: a function giving the rule's node, read through `attr(...
-of ...)`, named after what it gives so it means the same in source rules.
-
 ## bake: Pipelined Runs
 
 One command bakes several entry sheets in turn, `bake model.bake api.bake

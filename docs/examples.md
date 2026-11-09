@@ -21,10 +21,10 @@ methods as action buttons, and those buttons get labels.
 
 @source schema {
   type {
-    entity: mark;
+    entity: mark?;
     locates: rel(type, locatable) opposite(queried-by, query)?;
   }
-  method { updater: mark; }
+  method { updater: mark?; }
 }
 
 @target schema {
@@ -92,28 +92,30 @@ shows in the diff, ready to translate.
 
 ```css
 /* locale.bake */
-@config { --locales: [] !default; }
+@config { --locale-keys: [] !default; }
 
 @source schema {
   locale: locale?;
-  locale { any: json; }
+  locale { any: language; }
+  language { any: string; }
 }
 
 @target schema {
-  locale: locale?;
-  locale { any: json; }
+  locale: locale;
+  locale { any: language; }
+  language { any: string; }
 }
 
 @map {
-  :root { locale: select(::locale); }
+  :root { locale: select(> locale); }
 }
 
 @target {
-  locale::any { content: from-keys(var(--locales), part(value)) !global max; }
+  locale::any { content: from-keys(var(--locale-keys), part(content)) !global max; }
 }
 
 @export target tree {
-  locale::any { file: concat("locale.", part(key), ".json"); }
+  locale > language { file: concat("locale.", part(key), ".json"); }
 }
 ```
 
@@ -123,7 +125,7 @@ An app requires it and adds the keys it uses, in source or target rules:
 @require "./locale.bake";
 
 @target {
-  page { title: add(--locales, attr(name)); }
+  page { title: add(--locale-keys, attr(name)); }
 }
 ```
 
@@ -141,7 +143,8 @@ The run writes `locale.fr.json`:
 
 [`add()`](language/function.md#add) collects the keys,
 [`from-keys()`](language/function.md#from-keys) cuts each language to them, and
-`!global max` waits for every page. A source with no locale writes nothing.
+`!global max` waits for every page. A source with no locale leaves the target's
+locale built but empty, so nothing is written.
 
 ## Real baked features
 
@@ -158,8 +161,8 @@ actions column rules would match nothing. Both also use a `theme` tier and an
 
 ```css
 @source schema {
-  property { ui-description: mark; }
-  parameter { ui-description: mark; }
+  property { ui-description: mark?; }
+  parameter { ui-description: mark?; }
 }
 
 @source !infra {
@@ -176,7 +179,7 @@ actions column rules would match nothing. Both also use a `theme` tier and an
 
   dialog.ui-description::open > button {
     icon: "pi pi-eye";
-    label: add(--locales, title(attr(name)));
+    label: add(--locale-keys, title(attr(name)));
   }
 
   *:parameter.ui-description { content: textarea; }
@@ -216,13 +219,13 @@ actions column rules would match nothing. Both also use a `theme` tier and an
   }
 
   data-table::columns(.ui-data) column {
-    title: add(--locales, attr(label of attr(ui-data)));
+    title: add(--locale-keys, attr(label of attr(ui-data)));
     exportable: true;
   }
 
   /* on an entity's page, a column pointing back to it is hidden */
-  page { --page-type: attr(id); }
-  data-table::columns column[property-type=(var(--page-type))] { hidden: true; }
+  page { --page-type: attr(name); }
+  data-table::columns column[property-type#(var(--page-type))] { hidden: true; }
 
   data-table::columns(.ui-data) column::component > * {
     data: context-data !default !theme max {
@@ -252,4 +255,5 @@ DataTableDefaults now covers everything except the export schema and three
 imperative parts with no sheet form yet: reloading on action events, event
 scoping, and the locatable label lookup. They wait for rules and functions that
 can express them. `ui-data`, `ui-action` (an action's `icon` among its
-attributes) and `label` come from a domain sheet; `return-type` is a ref.
+attributes) and `label` come from a domain sheet; `return-type` and
+`property-type` are refs.

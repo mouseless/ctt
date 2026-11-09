@@ -42,15 +42,15 @@ type { ui-route: { path: "orders"; }; }      /* a ; after } is allowed and ignor
 ```
 
 Rules give attributes values and build nodes, as CSS sets properties, and take
-JSON for one case only: an attribute typed `json`, whose value is literal JSON,
+JSON in two cases: an attribute typed `json`, whose value is literal JSON,
 braces whose first token is a string, or brackets, standing alone, never in a
-list. Otherwise inline JSON is only for a [tree](tree.md) or a
-[schema](schema.md).
+list; and a node, [built from it](#from-json). Otherwise inline JSON is only for
+a [tree](tree.md) or a [schema](schema.md).
 
 ```css
 inline-data { value: { "rows": 10, "frozen": true }; }   /* value: json */
 inline-data { value: [1, 2, 3]; }
-data-table { value: { "rows": 10 }; }                    /* error: value isn't json */
+data-table { rows: { "count": 10 }; }                    /* error: rows is a number */
 ```
 
 ## Content
@@ -79,12 +79,14 @@ page-title::actions(:method) { content: button; }  /* positions holding a method
 
 ```css
 method.api-action([method="GET"]):has(> parameter.from-body) {
-  error: "a GET action can't take a body";
+  error: "a GET action can't take a body" !global max;
 }
 ```
 
-It gives no attribute, so a kind's own `error` attribute is given through
-`content`, `page::error { content: "x"; }`, as with `content` itself.
+It checks at its [order](layer.md#orders), as any declaration runs, so
+`!global max` checks the tree every other rule left. It gives no attribute, so a
+kind's own `error` attribute is given through `content`, as with `content`
+itself: `page::error { content: "x"; }`.
 
 ## Values
 
@@ -143,11 +145,19 @@ configured value goes in a later tier:
 }
 ```
 
+A [custom property](function.md#var) has no phase: it's set before its tier's
+builds, read or not, so both phases see it, and one reading a value its tier
+configures [warns](errors.md#reads-later):
+
+```css
+type { --label: attr(rank); }   /* warns: rank is configured in main, after it */
+```
+
 ### Build
 
-A build gives a mark, a child node, a reference or a relation a value, `auto` or
-`none`, and a built node its ID in its block. [Map rules](target.md#map-rules)
-build too.
+A build gives a mark, a child node, a reference or a relation a value, `auto`
+(never a reference's) or `none`, and a built node its ID in its block. [Map
+rules](target.md#map-rules) build too.
 
 ```css
 type#order {
@@ -181,8 +191,8 @@ type#order {
 
 /* says the same, while type#order has no ui-data */
 type#order {
-  ui-data: auto;                /* build: the node, with its ID */
-  ui-data { visible: false; }   /* configure: its attributes */
+  ui-data: auto;                  /* build: the node, with its ID */
+  > ui-data { visible: false; }   /* configure: its attributes */
 }
 ```
 
@@ -209,6 +219,19 @@ theirs the same way:
 type#order { tags: { id: "new"; }, { text: "Sale"; } }   /* adds two */
 type#order tag#new { text: "New"; }                      /* edits one */
 type#order { tags: exclude(select(> tag#new)); }         /* takes it out */
+```
+
+### From JSON
+
+A JSON object given to a node's place, literal or what a function gives, adds
+the node in the build phase and sets its attributes from the JSON in the
+configure phase, as the tree reads JSON, checked against its kind. A node, in
+turn, reads as its JSON, never holding its [parent](tree.md#parent), wherever an
+object goes, a function's argument or a node's place:
+
+```css
+page { footer: { "text": "©" }; }                                        /* literal */
+locale::any { content: from-keys(var(--locale-keys), part(content)) !global max; }   /* computed */
 ```
 
 ---

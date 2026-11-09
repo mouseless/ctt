@@ -23,20 +23,24 @@ before any [export](export.md) runs, each node in the
 
 1. A node's kind is known on entering it, from its schema or from a target
    rule on its parent.
-2. The [map rules](target.md#map-rules) matching it give its attributes their
+2. Its [custom properties](function.md#var) are set, each before its tier's
+   builds, for its later rules and every node under it to read.
+3. The [map rules](target.md#map-rules) matching it give its attributes their
    source nodes, on any node at any depth, with a source or without.
-3. Its [target rules](target.md#target-rules) build: its child nodes, and their
+4. Its [target rules](target.md#target-rules) build: its child nodes, and their
    kinds. Each child node is then built the same way, its whole subtree before
    the next one.
-4. Its target rules configure its primitives, once its children are done, and
-   nothing comes back to it.
+5. Its target rules configure its primitives, once its children are done.
 
-Each step's declarations sort by [order](layer.md#run-flow). Target rules read
-only the source, never a target value, so no build waits on a configure, and a
-node's tiers needn't take turns as the source's do. The result is the same as
-running every build of the target first and every configure after; per node,
-each subtree is finished when the build leaves it, which
-[speed](../speed.md#target-build) relies on.
+Orders work as on the source: each tier builds, then configures, and
+`!global max` runs after everything ([Layer](layer.md#run-flow)). A custom
+property is set before its tier's builds, and an `error` checks where its order
+puts it.
+
+Target rules read only the fixed source and custom properties, never a target
+attribute, so the steps above give the same result node by node, which
+[speed](../speed.md#target-build) relies on. A rule ordered after other nodes'
+rules, such as `!global max`, runs once they're done.
 
 `:root` is attached to the source tree's root, so a target with no map rules is
 built on it alone: every single child node takes it, lists stay empty, and
@@ -102,6 +106,7 @@ A node's attributes are built as its [schema](schema.md) says:
 | an optional `any`         | only when a target rule gives it a kind, or `auto`  |
 | a list                    | empty, map rules adding its items                   |
 | a list of `any`           | as a list, a target rule giving each item its kind  |
+| any key, `any: ...`       | a key per key its source has, a primitive one empty |
 
 ### A primitive
 
@@ -121,7 +126,8 @@ Never built: target rules configure it, once the node's children are done.
 
 Built by itself, its source the parent's unless a map rule maps another, as if
 `select(:scope)` filled it ([Tree](tree.md#target-tree)); the README's `table`
-takes its query page's source, `Order`.
+takes its query page's source, `Order`. A map rule finding nothing leaves it
+built, with no source.
 
 ```css
 @target schema {
@@ -234,6 +240,30 @@ does; `::x(...)` picks the items by their source
   toolbar::actions(:method.initializer) { content: button; }
   toolbar::actions(:method:not(.initializer)) { content: link; }
   button { label: title(attr(id)); }
+}
+```
+
+### Any key
+
+A key per key its source has, each built as its type says, on its source's
+node under the same key, so `::any` matches them and
+[`part(key)`](function.md#part) gives each one's name. A key of a primitive type
+is never built, only configured, so it starts empty, and being required asks a
+value only of the keys rules give:
+
+```css
+@target schema {
+  locale: locale;
+  locale { any: language; }
+  language { any: string; }
+}
+
+@map {
+  :root { locale: select(> locale); }   /* the source's, with en and fr */
+}
+
+@target {
+  locale::any { content: part(content); }   /* en and fr, each a copy of its source's */
 }
 ```
 

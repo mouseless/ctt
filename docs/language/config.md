@@ -16,18 +16,14 @@ all. `CUSTOM-NAME` is a custom property's [name](sheet.md#names), `--` first:
                  ╰────────────────────╯
 
 <setting> =
-──┬─ <setting-name> ── : ── STRING ────────────┬──┬──────────────┬──▶
+──┬─ NAME ── : ── STRING ──────────────────────┬──┬──────────────┬──▶
   ╰─ CUSTOM-NAME ── : ── <custom-values> ──────╯  ╰─ !default ───╯
 
-<setting-name> =
-──┬─ source-id ────────┬──▶
-  ├─ target-id ────────┤
-  ╰─ out-dir ──────────╯
-
 <custom-values> =
-──┬──┬─ <literal> ─┬──┬──▶
-  ▲  ╰─ JSON ──────╯  ▼
-  ╰──────── , ────────╯
+──┬─┬── <literal> ──┬─┬──▶
+  │ ▲               ▼ │
+  │ ╰────── , ──────╯ │
+  ╰────── JSON ───────╯
 ```
 
 | Nonterminal | Defined in                       |
@@ -45,7 +41,7 @@ them, or JSON, braces or brackets, for a `json`-typed attribute to read through
   target-id: "id";
   out-dir: "./out";
   --initializer-names: "With" !default;   /* unless a sheet set it already */
-  --locales: [] !default;
+  --locale-keys: [] !default;
   --sample-data: [1, 2, 3];               /* only for a json attribute, via var() */
 }
 ```

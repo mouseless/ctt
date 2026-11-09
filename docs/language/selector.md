@@ -63,9 +63,10 @@ type.entity {
 
 The element is a kind of the tree the rule walks. `*`, or no element, means any:
 `.entity` is `*.entity`. `&` is the parent rule's node, as [scope](#scope) says,
-and a kind before it narrows it, e.g. `type&`.
-A selector inside `select()`, `:has()` or a nested rule is relative to the node
-it starts from, and may start with `>`.
+and a kind before it narrows it, e.g. `type&`. A selector inside `select()`,
+`:has()` or a nested rule is relative to the node it starts from, and may start
+with `>`, or with `::x`, that node's own attribute, e.g.
+`select(::locates -> type)`.
 
 ## Filters
 
@@ -134,12 +135,18 @@ type#`List<T>`                            /* symbols, as the tree writes them */
 method#(var(--initializer-names))         /* With, from a custom property */
 ```
 
-> [!TIP]
+> [!NOTE]
 >
-> Inside `#(...)` and a computed operand, `:scope` is the node being tested, so
-> `attr()` and `var()` read it, in a rule's selector and in `select()` alike:
-> `method#(var(--initializer-names))` reads each method's own
-> `--initializer-names`, as it inherits it.
+> Inside `#(...)` and a computed operand, `:scope` is still the rule's node, so
+> `attr()`, `var()`, `select()` and `part()` read it, not the node being tested,
+> and on a target its source, as `attr()` always does. In a rule's own selector,
+> the rule's node is the one it applies to, its last compound:
+>
+> ```css
+> type.entity {
+>   queried-by: first(select(:root type#(plural(attr(name)))));   /* Orders, for Order */
+> }
+> ```
 
 An attribute filter compares an attribute to a value, or tests it:
 
@@ -158,14 +165,14 @@ property[property-type[is-enum]]  /* across a ref */
 ```
 
 Text is always quoted and compared as written, and `^=`, `$=` and `*=` compare
-characters, not words. `(...)` computes the operand from the node being tested,
-as `#(...)` does a name, e.g. `property[label=(attr(name))]`, a property
+characters, not words. `(...)` computes the operand from the rule's node, as
+`#(...)` does a name, e.g. `property[label=(attr(name))] { ... }`, a property
 labelled with its own name. `<`, `<=`, `>` and `>=` compare numbers; a missing
 or non-number attribute fails. `[x]` is truthiness, as in JavaScript: missing,
 `null`, `false`, `0` and `""` fail, while `[]` and `{}` pass. Presence, CSS's
 meaning, wouldn't do, since the schema's defaults fill every attribute in.
 
-`.x` is `[x]`: a mark that's `true`, or a child node that's there. `[a.b]` is
+`.x` is `[x]`: a mark that's truthy, or a child node that's there. `[a.b]` is
 short for `[a[b]]`, and `.x(filters)` for `[x[filters]]`: a child node, or one
 item of a list, passing every filter, as in `method.api-action([method="GET"])`.
 `..x` has the relation `x`, `[x[...]]` filters its far end, as across a ref,
@@ -194,7 +201,8 @@ its name:
 | `:kind(x)`, or `:x`           | a kind's name                        | a target node whose source is of that kind      |
 | `:first-child`, `:last-child` | nothing                              | a list's first or last position                 |
 | `:only-child`                 | nothing                              | a list's only position, first and last at once  |
-| `:nth-child(n of S)`          | a number, then `of` and selectors    | a list's nth position, from 1                   |
+| `:nth-child(n of S)`          | a number, `of` selectors optional    | a list's nth position, from 1                   |
+| `:nth-last-child(n of S)`     | a number, `of` selectors optional    | a list's nth position, from its end             |
 | `:root`, `:scope`             | nothing                              | the tree's top node, the rule's own             |
 
 ## Combinators
@@ -223,8 +231,8 @@ circles.
 | `<filters>` | [Filters](#filters) |
 
 `::x` is attribute `x` as a part of its node, as a CSS pseudo-element is a part
-of an element. Alone, it's only for [`content`](declaration.md#content) or a
-list's positions; otherwise it starts a step:
+of an element. Alone, it's only for [`content`](declaration.md#content), an
+export's `file`, or a list's positions; otherwise it starts a step:
 
 ```css
 type::locates -> type                       /* the type a query locates */
@@ -232,21 +240,23 @@ page-title::actions(:method.initializer)    /* positions holding an initializer 
 type::keys(:first-child) -> property        /* the first key */
 ```
 
-`::any` is every attribute a node has, as `*` is every element, for key-value
-objects; [`part(key)`](function.md#part) gives each one's name:
+`::any` is every key a kind's `any` holds, as `*` is every element, for
+key-value objects, on a target its source's keys
+([Transformation](transformation.md#any-key)); [`part(key)`](function.md#part)
+gives each one's name:
 
 ```css
-locale::any { file: concat("locale.", part(key), ".json"); }   /* en, fr */
+locale::any { content: part(content); }   /* en and fr, each as its source has it */
 ```
 
 `::x(...)` keeps the positions whose node matches, without descending into it.
-A list's positions are its children: `:first-child`, `:last-child`,
-`:only-child` and `:nth-child(n of S)` count within what the parentheses kept,
-e.g.:
+After `::x`, `>` steps to the node a position holds, and a space reaches it or
+any node below it. A list's positions are its children, counted as CSS counts
+them: every position, or with `of S` only those matching `S`:
 
 ```css
-type:has(::methods(.potential-action:only-child))   /* exactly one potential action */
-type:has(::values(:nth-child(4)))                   /* four values or more */
+type::methods(:nth-child(1 of .potential-action):nth-last-child(1 of .potential-action))   /* the only potential action */
+type:has(::values(:nth-child(4)))                                                          /* four values or more */
 ```
 
 ## Scope
@@ -271,12 +281,19 @@ type.entity {
 
 ## On a target
 
-A target rule's filters read the node's [attached source](tree.md#target-tree),
-`#x`, `.x`, `[x]` and `:has()` alike, and a kind filter its source's kind, e.g.
-`button:method.initializer` or `page:has(property#id)`. A target node's own
-attributes and children are never filterable. A source node, `select()`
-included, takes [no kind filter](errors.md#kind-filter-on-source): its element
-names its kind.
+Every filter of a target rule reads the node's
+[attached source](tree.md#target-tree), never the target node:
+
+```css
+button:method.initializer          /* its source is an initializer method */
+page:has(property#id)              /* its source has an Id property */
+page-title::actions(:only-child)   /* the only position map rules filled */
+```
+
+A list's positions are the one part of the target a filter counts.
+
+A source node, `select()` included, takes
+[no kind filter](errors.md#kind-filter-on-source): its element names its kind.
 
 > [!IMPORTANT]
 >

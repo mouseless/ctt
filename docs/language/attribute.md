@@ -76,10 +76,11 @@ kind has it and skips the rest, as CSS ignores a property that doesn't apply.
 }
 ```
 
-The tree stores each attribute under its key, and leaves out one given `none`.
-A rule's kebab-case name finds a key as [names](selector.md) do, case
-aside and dashes dropped, while an export always writes camelCase, e.g.
-`uiData` for `ui-data`.
+The tree stores each attribute under its key, and leaves out one given `none`. A
+rule's kebab-case name finds a key as [names](selector.md) do, case aside and
+dashes dropped, while an export writes a name the schema declares in camelCase,
+e.g. `uiData` for `ui-data`. A key under `any` is data, kept as the tree holds
+it, from source to export, e.g. `Order` or `en-US`.
 
 <details>
 <summary>JSON Schema</summary>
@@ -136,7 +137,7 @@ type {
 
 These types only configure: rules give them values in the [configure
 phase](declaration.md#phases), after the builds. Each takes a value of its type,
-and `none` only where it's [optional](errors.md#not-optional).
+and `none` only where it's [optional](errors.md#not-optional) or a list.
 
 A literal alone is a default: `visible` stays `true` until a rule changes it.
 

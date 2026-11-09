@@ -19,7 +19,9 @@
 /* Every statement is an at-rule, as in CSS, at the top level only. Any other
    AT-KEYWORD parses, its block skipped, and is a build error with a "did you
    mean" hint, not a syntax error. */
-sheet           ::= ( require | config | layer | import | tree | map | export )*
+sheet           ::= ( require | config | layer | import | tree | map | export
+                    | other )*
+other           ::= AT-KEYWORD [^;{]* ( ";" | "{" body "}" )
 require         ::= "@require" STRING ";"
 /* Settings and custom properties, the latter set for every node. */
 config          ::= "@config" "{" ( setting ";" )* "}"
@@ -66,28 +68,31 @@ map             ::= "@map" order? "{" rule* "}"
    separate a custom property's values, and `!default` sets one only if no
    sheet has. */
 /* A setting's NAME is source-id, target-id or out-dir; any other parses, and
-   is a build error with a "did you mean" hint, not a syntax error. `[]` is an
-   empty list, for add() to fill. */
+   is a build error with a "did you mean" hint, not a syntax error. JSON stands
+   alone, never in a list; `[]` is an empty list, for add() to fill. */
 setting         ::= ( NAME ":" WS STRING
-                    | CUSTOM-NAME ":" WS custom-value ( "," custom-value )* ) DEFAULT?
-custom-value    ::= STRING | NUMBER | "true" | "false" | JSON-OBJECT | JSON-ARRAY
+                    | CUSTOM-NAME ":" WS ( literal-value ( "," literal-value )*
+                                         | JSON-OBJECT | JSON-ARRAY ) ) DEFAULT?
+literal-value   ::= STRING | NUMBER | "true" | "false"
 
 /* Schema */
 
 /* A kind is a block of its attributes; a kind written inside another belongs
    to it, and rules name it after both: `column` inside `data-table` is
-   `data-table--column`. `any` names any key, and `` `any` `` the key `any`. */
+   `data-table--column`. `any` names any key, a reserved word there, and
+   `` `any` `` the key `any`. */
 kind            ::= NAME "{" ( schema-entry | kind )* "}"
 schema-entry    ::= ( NAME | "any" ) ":" WS attribute-type ";"
 
-/* Primitive: string, number, integer or boolean, only configured. Built: a
-   kind (a child node) or `any`; `mark(type)`, a primitive only, `mark` alone
-   being `mark(boolean)`; `ref(kind)`; and `rel(kind, role)`. A literal is a
-   default, `a | b` a union, and a union of STRINGs an enum. `?` makes it
-   optional and `*` a list. `opposite(attribute, role)`, right after a
-   `rel(...)`, names its way back, the multiplier coming last. */
+/* Primitive: string, number, integer or boolean, only configured. Built: a kind
+   (a child node) or `any`; `mark(type)`, a primitive only, `mark` alone being
+   `mark(boolean)`, and a literal, `mark(false)` or `mark("x")`, its default,
+   typing it; `ref(kind)`; and `rel(kind, role)`. A literal is a default, `a |
+   b` a union, and a union of STRINGs an enum. `?` makes it optional and `*` a
+   list. `opposite(attribute, role)`, right after a `rel(...)`, names its way
+   back, the multiplier coming last. */
 attribute-type  ::= type ( "|" type )* ( "?" | "*" )?
-type            ::= NAME ( "(" NAME ( "," NAME )? ")" opposite? )?
+type            ::= NAME ( "(" ( NAME | STRING | NUMBER | "true" | "false" ) ( "," NAME )? ")" opposite? )?
                   | STRING | NUMBER | "true" | "false"
 opposite        ::= "opposite" "(" NAME ( "," NAME )? ")"
 
@@ -104,8 +109,9 @@ order           ::= "!" ( "global" OFFSET? | NAME NAME? OFFSET? | OFFSET )
 /* A declaration ends with ';', the last one in a block too:
    `{ entity: auto; }`. Only a node, ending with '}', needs none:
    `ui-data: { ... }`. A ';' after a '}' is an empty declaration, skipped.
-   Rules take no JSON but an attribute typed `json`, whose value is literal
-   JSON: braces whose first token is a STRING, or brackets. `{}` is a node. */
+   Rules take JSON for an attribute typed `json`, whose value is literal JSON:
+   braces whose first token is a STRING, or brackets; and for a node, built
+   from it. `{}` is a node. */
 body            ::= ( rule | declaration | ";" )*
 
 /* A custom property, `--page-name: attr(id);`, is for `var()` in the rules
@@ -117,7 +123,8 @@ declaration     ::= ( NAME | CUSTOM-NAME ) ":" WS
 /* A node, built, then configured by its block: `{ ... }` in an attribute that
    names its kind, `data-table { ... }` in one that allows any. `!default` and
    the order go before '{'; `!default` builds it only if the attribute is still
-   empty. */
+   empty. A JSON object, or a call giving one, builds a node as the tree reads
+   JSON. */
 node            ::= NAME? suffix? "{" body "}"
 
 suffix          ::= DEFAULT order? | order
@@ -126,7 +133,8 @@ suffix          ::= DEFAULT order? | order
 
 selector-list   ::= selector ( "," selector )*
 /* A selector inside `select()`, `:has()` or a nested rule is relative: none
-   or a space walks descendants, `>` steps to a child. */
+   or a space walks descendants, `>` steps to a child, and a first compound of
+   only `::x` is the starting node's own attribute. */
 selector        ::= ">"? compound ( combinator compound )*
 /* `>` steps into a child, `->` crosses a ref or a relation, `~`
    reaches later siblings, a space walks descendants. */
@@ -134,7 +142,9 @@ combinator      ::= WS | WS? ( ">" | "->" | "~" ) WS?
 
 /* A compound is never empty. Its element is a kind; left out, it is `*`.
    `&` stands in one compound of a selector at most. */
-compound        ::= ( element "&"? | "&" )? filter* pseudo-element?
+compound        ::= ( element "&"? | "&" ) filter* pseudo-element?
+                  | filter+ pseudo-element?
+                  | pseudo-element
 element         ::= NAME | "*"
 
 /* `.x` is `[x]`, a mark or a child node; `..x` is `:rel(x)`. */
@@ -158,7 +168,8 @@ attr-value      ::= STRING | NUMBER | NAME | "(" expr ")"
      :attr                              attribute, spaces allowed
      :rel                               NAME, read as a selector-list
      :kind                              NAME
-     :nth-child                         NUMBER, then `of` and a selector-list
+     :nth-child, :nth-last-child        NUMBER, then `of` and a selector-list,
+                                        optional
      :first-child, :last-child,
      :only-child, :root, :scope,
      a kind's name                      none
@@ -168,8 +179,9 @@ attr-value      ::= STRING | NUMBER | NAME | "(" expr ")"
 pseudo          ::= ":" NAME ( "(" pseudo-argument ")" )?
 pseudo-argument ::= selector-list | attribute | NUMBER ( "of" selector-list )?
 
-/* An attribute itself, alone only for `content` or a list's positions; the
-   parentheses keep the positions whose node matches. `::any` is every key. */
+/* An attribute itself, alone only for `content`, an export's `file` or a
+   list's positions; the parentheses keep the positions whose node matches.
+   `::any` is every key, `any` reserved there as in a schema. */
 pseudo-element  ::= "::" ( NAME | "any" ) ( "(" filter+ ")" )?
 
 /* Expressions */
@@ -177,20 +189,21 @@ pseudo-element  ::= "::" ( NAME | "any" ) ( "(" filter+ ")" )?
 /* Calls are prefix: `title(attr(id))`. Texts never join side by side:
    `concat()` or `join()` does. */
 expr            ::= term
-term            ::= literal | NAME | call | select | attr | add | variable
+term            ::= literal | NAME | call | select | attr | add | part | variable
 literal         ::= STRING | NUMBER | "true" | "false" | "none"
                   | "auto"
 call            ::= NAME arguments
 arguments       ::= "(" ( expr ( "," expr )* )? ")"
 
 /* The calls whose arguments aren't all expressions: `select()` takes
-   selectors, `attr()` an attribute's name, `of` a node, then a fallback, and
-   `add()` a custom property, then a value. */
+   selectors, `attr()` an attribute's name, `of` a node, then a fallback,
+   `add()` a custom property, then a value, and `part()` `key` or `content`. */
 select          ::= "select" "(" selector-list ")"
 attr            ::= "attr" "(" NAME ( "of" expr )? ( "," expr )? ")"
 add             ::= "add" "(" CUSTOM-NAME "," expr ")"
+part            ::= "part" "(" ( "key" | "content" ) ")"
 /* `var(--name)` reads a custom property, as CSS does. */
-variable        ::= "var(" CUSTOM-NAME ")"
+variable        ::= "var" "(" CUSTOM-NAME ")"
 
 <?TOKENS?>
 

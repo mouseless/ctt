@@ -53,10 +53,11 @@ collapsed `<details>` block.
 Rules span five pages: `rule.md` (the at-rules, blocks, nesting), `selector.md`,
 `declaration.md` (values, phases, building child nodes), `function.md` (calls, a
 section per function headed in backticks, e.g. `` ## `select()` ``, each with
-its railroad and example; `var()` holding custom properties and `localize()` the
-locale) and `target.md` (map and target rules). `layer.md` orders them, and
-`transformation.md` holds the run's two passes, the target's depth-first build
-and how each kind of child node is built.
+its railroad and example, text and list functions as `###` under a `## Text
+functions` and a `## List functions` stating their rule; `var()` and `add()`
+holding custom properties) and `target.md` (map and target rules). `layer.md`
+orders them, and `transformation.md` holds the run's two passes, the target's
+depth-first build and how each kind of child node is built.
 
 `errors.md` holds a section per error or warning, headed by its code in
 backticks and sorted by it, e.g. `` ## `unknown-name` ``: when it occurs, then

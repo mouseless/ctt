@@ -84,10 +84,17 @@ and one is never exported, except as the value of an exported ref or relation.
 
 ## Parent
 
-Every node holds its parent, in an attribute named after the parent's kind, so a
-[filter](selector.md) can test it: `parameter[method#update]` is a
-parameter of method `update`. A kind whose schema declares an attribute by that
-name keeps its own, and its nodes don't hold their parent.
+Every node holds its parent in a shadow attribute named after the parent's
+kind: a [filter](selector.md) tests it and `attr()` reads it, while the node's
+JSON and its export never hold it:
+
+```css
+parameter[method#update]   /* a parameter of method update */
+attr(id of attr(method))   /* on a parameter: its method's ID */
+```
+
+A kind whose schema declares an attribute by that name keeps its own, and its
+nodes don't hold their parent.
 
 ## Target tree
 

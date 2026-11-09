@@ -28,17 +28,19 @@ class:
 ```text
 <mark> =
 mark ──┬─────────────────────────┬──▶
-       ╰─ ( ── <primitive> ── ) ─╯
+       ├─ ( ── <primitive> ── ) ─┤
+       ╰─ ( ── <literal> ── ) ───╯
 ```
 
 | Nonterminal   | Defined in                       |
 | ------------- | -------------------------------- |
+| `<literal>`   | [Attribute](attribute.md#values) |
 | `<primitive>` | [Attribute](attribute.md#values) |
 
 ```css
 @source schema {
   type {
-    entity: mark;
+    entity: mark?;
     route: mark(string)?;
   }
 }
@@ -46,7 +48,17 @@ mark ──┬──────────────────────
 
 `mark` alone is `mark(boolean)`: `auto` or `true` marks it, `false` unmarks it,
 and `none` clears it. `mark(string)` takes a string, and `mark(number)` a
-number. Rules give marks in the [build phase](declaration.md#phases), so a rule in a
+number. A mark most nodes lack is optional, `mark?`: a required one needs a
+value by the run's end, as any required attribute does, unless a literal gives
+its default, and with it its type:
+
+```css
+entity: mark(false);       /* a boolean, false until marked */
+visible: mark(true);       /* a boolean, true until unmarked */
+route: mark("/");          /* a string, "/" until given another */
+```
+
+Rules give marks in the [build phase](declaration.md#phases), so a rule in a
 later tier can already select `.entity`.
 
 ### Example
@@ -76,9 +88,9 @@ value.
     "Type": {
       "properties": {
         "entity": { "$ref": "#/$defs/$Mark" },
-        "route": { "$ref": "#/$defs/$Mark", "type": "string" }
-      },
-      "required": ["entity"]
+        "route": { "$ref": "#/$defs/$Mark", "type": "string" },
+        "hidden": { "$ref": "#/$defs/$Mark", "default": false }
+      }
     }
   }
 }
@@ -86,7 +98,7 @@ value.
 
 `$Mark` is one of the language's own types, `$defs` it knows by name, prefixed
 with `$`, never kinds themselves. A property refers to one by `$ref`, with its
-arguments beside it in keywords prefixed the same way.
+type and default beside it as plain JSON Schema keywords, `type` and `default`.
 
 > [!NOTE]
 >
@@ -113,7 +125,7 @@ kind, or with `any`, which takes a node of any kind, the rule naming which:
 ```
 
 A kind-typed attribute takes `auto`, `{ ... }` or `none`; an `any` one takes
-`kind`, `kind { ... }` or `none`.
+`kind`, `kind { ... }`, `none`, or `auto`, leaving its kind to another rule.
 
 `auto` builds the child node as its kind gives it, defaults filled in. The
 tree's own children build the same way, e.g. `properties: property*`.
@@ -124,11 +136,11 @@ into it:
 ```css
 @source {
   /* ids stay out of tables */
-  type.entity property#id ui-data { visible: false; }
+  type.entity property#id > ui-data { visible: false; }
 }
 ```
 
-`type.entity property#id ui-data` and `type.entity property#id::ui-data >
+`type.entity property#id > ui-data` and `type.entity property#id::ui-data >
 ui-data` say the same.
 
 ### Example

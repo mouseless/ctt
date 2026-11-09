@@ -76,15 +76,16 @@ goes, by concept:
 - [ ] `sample/`, `evals/baked-coverage/` and the evals' setups in the new
       syntax; `README.md`'s sample and its real output rerun. The coverage
       sheets' rules take the answers settled 2026-11-09/10, whose numbers they
-      no longer cite: ref lists `ref(type)*` (G2); a custom property the outer
-      member sets, read in the filter (G4); every `$def` a kind, so plain data
-      is child nodes (G5); `:only-child` and `:nth-child(4)` for counts, not
+      no longer cite: ref lists `ref(type)*` (G2); `attr()` in a filter reading
+      the rule's node (G4); every `$def` a kind, so plain data is child nodes
+      (G5); `:nth-child(n of S)` and `:nth-last-child(n of S)` for counts, not
       `:count()` (G10, U7); API values as API target nodes (G11, in the
       roadmap's More Targets); calls in a target kind, not in JSON (G6's rest);
       `error:` for assertions (G15); edits skipping kinds without the attribute
       (U1); target values never read, so written from the members (U3); data
-      kinds as target schema kinds (U9); `add(--locales, ...)` for `l(...)` and
-      runtime lookup keys (U14); backticks for exact names, `` #`int?` `` (Q3)
+      kinds as target schema kinds (U9); `add(--locale-keys, ...)` for `l(...)`
+      and runtime lookup keys (U14); backticks for exact names, `` #`int?` ``
+      (Q3)
 - [ ] `editors/nvim/syntax/bake.vim` for the new keywords and symbols
 - [ ] [docs/architecture.md](docs/architecture.md) for any structural change,
       and [.agents/specific.md](.agents/specific.md)'s corpus and sheet style
