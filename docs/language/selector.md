@@ -262,7 +262,8 @@ element names its kind.
 >
 > `:has()` and `~` are for source nodes only. A target node is matched once,
 > when it's built, against its path and its source; what grows around it later
-> must not change that. On a target node they're a build error.
+> must not change that. On a target node they're a build
+> [error](errors.md#source-only-selector).
 
 > [!NOTE]
 >

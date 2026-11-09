@@ -37,14 +37,15 @@ ref ── ( ── KIND ── ) ──▶
 ```
 
 A reference links to a node, holding its [ref ID](tree.md#ref-id), and takes a
-node, `first(select(...))`, or `none`; left `auto`, it's an error. `->` crosses
-it (`type::sort-by -> property`), and a filter follows it, brackets nesting
-(`type[sort-by[id^="Created"]]`). A space never walks it.
+node, `first(select(...))`, or `none`; left `auto`, it's an
+[error](errors.md#auto-ref). `->` crosses it (`type::sort-by -> property`), and
+a filter follows it, brackets nesting (`type[sort-by[id^="Created"]]`). A space
+never walks it.
 
 A ref's value is escaped as a ref ID is, so `Order\.Line.Cancel` can't clash
 with `Order.Line.Cancel`. One naming two nodes, as overloads do, is a build
-error where it's named; duplicates alone are fine. One naming no node leaves the
-ref absent.
+[error](errors.md#ambiguous-ref) where it's named; duplicates alone are fine.
+One naming no node leaves the ref absent.
 
 ### Example
 
@@ -121,11 +122,11 @@ removing one unbinds the old far end. One with a way back to a list is
 one-to-many: a part has one whole, so adding it to another whole's list, or
 writing its `part-of`, moves it.
 
-A to-one given several nodes is an error at the rule, naming them; write
-`first()` to pick one. A node of another kind is an error too. `first()` of no
-match is none, and a relation given none stays unset. A pair's writes sort as
-one list, by order, then where they're written; the last wins and unbinds what
-earlier ones bound.
+A to-one given several nodes is an [error](errors.md#too-many-nodes) at the
+rule, naming them; write `first()` to pick one. A node of another kind is an
+[error](errors.md#wrong-kind) too. `first()` of no match is none, and a relation
+given none stays unset. A pair's writes sort as one list, by order, then where
+they're written; the last wins and unbinds what earlier ones bound.
 
 ### Roles
 
@@ -145,12 +146,13 @@ mark a rule wrote.
 A role exists only when named: `opposite(parameter)` gives the property no role,
 so `property..parameter` is the way to tell it's bound. A role may share the
 relation's name on another kind, as `label: rel(property, label)?` does, but not
-on the same kind: `base: rel(type, base)?` is a build error.
+on the same kind: `base: rel(type, base)?` is a build
+[error](errors.md#role-conflict).
 
 ### Reading
 
 `::x ->` crosses a relation, `..x` has one, and `.role` on the far end is one;
-`.x` on the relation's side is an error:
+`.x` on the relation's side is an [error](errors.md#mark-on-relation):
 
 ```css
 type::label -> property   /* the property a type's label points to */

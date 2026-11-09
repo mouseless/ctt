@@ -55,8 +55,9 @@ Each section below shows what a [rule](declaration.md) can give that type.
 A required attribute without a default needs a value by the end of the run, or
 the run fails, pointing to it.
 
-Giving a node an attribute its kind lacks is a [build error](errors.md), even
-when the rule matches nodes of several kinds, e.g. `#order`.
+Giving a node an attribute its kind lacks is a [build
+error](errors.md#unknown-attribute), even when the rule matches nodes of several
+kinds, e.g. `#order`.
 
 ### Example
 

@@ -172,8 +172,8 @@ instead, a rule selects it, as above.
 
 **A list of child nodes.** Each `{ ... }` adds an item, e.g. to `tags: tag*`,
 and commas add several at once: `tags: { ... }, { ... }`. An ID left out is
-generated, so two alike items stay two, and one ID given twice is a
-[build error](errors.md). A rule edits an item by selecting it, as in
+generated, so two alike items stay two, and one ID given twice is a [build
+error](errors.md#duplicate-id). A rule edits an item by selecting it, as in
 `type#order tag#new { text: "New"; }`, and [`exclude()`](function.md#exclude)
 takes one out.
 

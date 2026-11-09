@@ -116,7 +116,8 @@ BAKE_LIB=~/bake-lib:/opt/bake bake         # several folders, split like PATH
 A path starting with `./`, `../` or `/` is relative to the sheet it's written
 in, or absolute; any other is looked up in the [search paths](#search-paths). A
 glob takes every file it matches, in path order, and matching nothing takes
-nothing; a path naming no file is a build error.
+nothing; a path naming no file is a build
+[error](errors.md#missing-file).
 
 ## Comments
 

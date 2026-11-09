@@ -19,9 +19,8 @@
 /* Every statement is an at-rule, as in CSS, at the top level only. */
 sheet           ::= ( require | config | layer | import | tree | map | export )*
 require         ::= "@require" STRING ";"
-config          ::= "@config" "{" ( custom | NAME "{" settings "}" | setting ";" )* "}"
-/* `custom` holds the custom properties, set for every node. */
-custom          ::= "custom" "{" ( custom-setting ";" )* "}"
+/* Settings and custom properties, the latter set for every node. */
+config          ::= "@config" "{" ( setting ";" )* "}"
 /* An entry's index is first, last, or after() or before() another entry. */
 layer           ::= "@layer" "{" ( axis entries )* "}"
 axis            ::= "tier" | "level"
@@ -61,14 +60,16 @@ tree            ::= ( "@source" | "@target" )
                     | order? "{" rule* "}" )
 map             ::= "@map" order? "{" rule* "}"
 
-/* @config's body: settings and nested entries. Every setting ends with ';',
-   the last one too; a nested entry's '}' takes none. */
-settings        ::= ( NAME "{" settings "}" | setting ";" )*
-setting         ::= NAME ":" WS setting-value ( "," setting-value )*
-custom-setting  ::= CUSTOM-NAME ":" WS setting-value ( "," setting-value )* DEFAULT?
-/* Commas separate a list's values; spaces join the parts of one value
-   (`theme base`). */
-setting-value   ::= STRING | NUMBER | NAME+
+/* @config's body: every setting ends with ';', the last one too; commas
+   separate a custom property's values, and `!default` sets one only if no
+   sheet has. */
+setting         ::= ( setting-name ":" WS STRING
+                    | CUSTOM-NAME ":" WS custom-value ( "," custom-value )* ) DEFAULT?
+/* Any other name is an unknown setting, a build error with a "did you mean"
+   hint, not a syntax error. */
+setting-name    ::= "source-id" | "target-id" | "source-locale" | "target-locale"
+                  | "default-language" | "out-dir"
+custom-value    ::= STRING | NUMBER | "true" | "false" | JSON-OBJECT | JSON-ARRAY
 
 /* Schema */
 

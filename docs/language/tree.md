@@ -44,14 +44,15 @@ A tree can also be [imported](import.md) from files, found by
 @import source tree "./model.json";
 ```
 
-Without either, a tree is empty; a tree with no schema is a build error. The
+Without either, a tree is empty; a tree with no schema is a build
+[error](errors.md#missing-schema). The
 data isn't validated against the schema. A tree is [exported](export.md) as the
 run leaves it.
 
 ## ID
 
-A node's ID is its `id` attribute, unless [config](config.md) names another,
-per tree, and it's read-only. A selector's `#cancel` finds a node by its ID,
+A node's ID is its `id` attribute, unless [`@config`](config.md)'s
+`source-id` or `target-id` names another, and it's read-only. A selector's `#cancel` finds a node by its ID,
 matched as [names](selector.md) are, while `[id="Cancel"]` matches the
 text exactly, case and all.
 

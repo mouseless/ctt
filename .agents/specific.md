@@ -53,8 +53,16 @@ Rules span five pages: `rule.md` (the at-rules, blocks, nesting), `selector.md`,
 `declaration.md` (values, phases, building child nodes), `function.md` (calls, a
 section per function headed in backticks, e.g. `` ## `select()` ``, each with
 its railroad and example; `var()` holding custom properties and `localize()` the
-locale) and `target.md` (map and target rules, the depth-first build).
-`layer.md` orders them, and `transformation.md` holds the run's two passes.
+locale) and `target.md` (map and target rules). `layer.md` orders them, and
+`transformation.md` holds the run's two passes, the target's depth-first build
+and how each kind of child node is built.
+
+`errors.md` holds a section per error or warning, headed by its code in
+backticks and sorted by it, e.g. `` ## `unknown-name` ``: when it occurs, then
+faulty code, the message the run prints, pointing at the faulty token
+(`main.bake:1:8: error[unknown-attribute]: ...`), then the fix, as code where
+one fits, else prose. A doc naming an error links its section,
+`errors.md#unknown-name`, never the page; a new error gets its section.
 
 The README's Key Concepts and `bake help`'s topics (cli/src/bake/help.cr) keep
 the spec's reading order, the same in both.

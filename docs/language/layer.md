@@ -53,8 +53,9 @@ Any sheet adds to either axis, in require order, and can place the built-in
 entries too: `main { index: after(vendor); }`. Defining an entry again is
 allowed, and the last definition wins.
 
-An `after()` or `before()` naming no entry warns, and the entry goes last. A
-name on both axes is an error.
+An `after()` or `before()` naming no entry
+[warns](errors.md#missing-index-entry), and the entry goes last. A name on both
+axes is an [error](errors.md#layer-on-both-axes).
 
 ## Orders
 
@@ -118,7 +119,7 @@ absolutemin   min          0          max   absolutemax
 A name alone is a tier or a level by its axis: `!main`, `!override`. `min`,
 `max`, `absolutemin`, `absolutemax`, `global` and `default` are reserved, so
 `max-5` is max minus 5, never a name. An order past its level's bounds, such as
-`max+11`, is an error.
+`max+11`, is an [error](errors.md#order-out-of-bounds).
 
 ### Defaults
 
@@ -163,8 +164,8 @@ lower of two middle levels.
 > [!WARNING]
 >
 > A rule never sees what another rule writes later at the same order, nor a
-> build what a configure in its tier edits; the run [warns](errors.md) at the
-> filter.
+> build what a configure in its tier edits; the run
+> [warns](errors.md#reads-later) at the filter.
 
 ---
 

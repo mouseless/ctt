@@ -24,19 +24,8 @@
 @require "./theme/*";
 
 @config {
-  id {
-    source: name;               // model.json names its nodes
-  }
-
-  locale {
-    source: locale;
-    target: locale;
-    default: en;
-  }
-
-  custom {
-    --initializer-names: "With" !default;
-  }
+  source-id: "name";               // model.json names its nodes
+  --initializer-names: "With" !default;
 }
 
 @layer {

@@ -3,10 +3,9 @@
 The item in progress, from the language maturization milestone of
 [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** [language/config.md](docs/language/config.md), then the
-checklist below. Settled points go into the docs; [redesign/](redesign/) keeps
-only what they don't say yet. No grammar probe while only docs change; the
-wrap-up runs one.
+**Pick up here:** [cli.md](docs/cli.md), then the checklist below. Settled
+points go into the docs; [redesign/](redesign/) keeps only what they don't say
+yet. No grammar probe while only docs change; the wrap-up runs one.
 
 ## bake: CSS-ify Schema Syntax
 
@@ -58,8 +57,8 @@ Each file is revised with the user, section by section, as the README was:
 - [x] [language/layer.md](docs/language/layer.md)
 - [x] [language/transformation.md](docs/language/transformation.md), new: the
       source tree built first, then the target depth first over it
-- [ ] [language/config.md](docs/language/config.md)
-- [ ] [language/errors.md](docs/language/errors.md): a section per error, as
+- [x] [language/config.md](docs/language/config.md)
+- [x] [language/errors.md](docs/language/errors.md): a section per error, as
       `baked.mouseless.codes/errors` has, headed by its code: when it occurs and
       how to fix it, each with a sample; every doc then links the error's
       section, `errors.md#...`, never the page

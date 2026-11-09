@@ -108,7 +108,7 @@ var ── ( ── CUSTOM-NAME ── ) ──▶
 
 `var(--name)` reads a custom property, as in CSS: a name starting with `--`,
 holding a value or a list. A rule sets one on its nodes, e.g.
-`--page-name: attr(id);`, and `@config`'s `custom` on every node.
+`--page-name: attr(id);`, and [`@config`](config.md) on every node.
 
 Its descendants inherit it, as in CSS, unless they set their own; refs and
 relations pass nothing on. It's never exported; on a target, where a node's own
@@ -116,10 +116,8 @@ attributes are never read, it passes values down.
 
 ```css
 @config {
-  custom {
-    --base-namespace: "Baked.Playground";
-    --initializer-names: "With" !default;  /* unless a sheet set it already */
-  }
+  --base-namespace: "Baked.Playground";
+  --initializer-names: "With" !default;  /* unless a sheet set it already */
 }
 ```
 
@@ -366,7 +364,8 @@ nothing either.
 > [!WARNING]
 >
 > A key missing from the source is its own value in every language, and the run
-> warns about it; a source with no locale at all gets one warning.
+> [warns](errors.md#missing-translation) about it; a source with no locale at
+> all gets one warning.
 
 ### Locale
 
@@ -379,17 +378,15 @@ locale ── { ──┬──────────────────�
                 ╰──────────────────────────────────╯
 ```
 
-The locale is part of each tree: a root named by `@config`'s `locale` setting,
-its languages right below it, each a key-value object. It's imported with the
-source tree, and written out with the target one.
+The locale is part of each tree: a root named by `@config`'s `source-locale` and
+`target-locale`, its languages right below it, each a key-value object. It's
+imported with the source tree, and written out with the target one.
 
 ```css
 @config {
-  locale {
-    source: locale;     /* the source tree's root holding it, locale by default */
-    target: locale;     /* the target tree's, locale by default */
-    default: en;        /* the language the target always has, en by default */
-  }
+  source-locale: "locale";   /* the source tree's root holding it */
+  target-locale: "locale";   /* the target tree's */
+  default-language: "en";    /* the language the target always has */
 }
 
 @source schema {

@@ -1,62 +1,704 @@
-# Build errors
+# Errors
 
 Every mistake below fails the build, pointing at the rule and, when it has one,
-its reason. Bake goes on past a mistake, so one build reports them all. After a
-syntax error it skips to the next `;` or block and reads on; a mistake found
-once a statement is read whole (a schema entry, a `@require` missing its `;`, a
-misplaced `!default`) skips nothing. Other sheets are read too; only an unclosed
-string or comment ends its sheet. With any syntax error, bake stops before
-checking what the sheets mean. Warnings use the same format: a development build
-(`--mode development`, the default) reports them and goes on, and a production
-build (`--mode production`) fails on them, as on errors.
+its reason; a warning uses the same format. A development build
+(`--mode development`, the default) reports warnings and goes on, and a
+production build (`--mode production`) fails on them, as on errors. Bake goes
+on past a mistake, so one build reports them all, each with its code:
 
 ```text
 $ bake
-main.bake:4:15: error: unknown attribute 'entty' on type
-main.bake:5:17: error: unknown attribute 'dangeros' on method
+main.bake:4:15: error[unknown-attribute]: type has no attribute 'entty'; did you mean 'entity'?
+main.bake:5:17: error[unknown-attribute]: method has no attribute 'dangeros'; did you mean 'dangerous'?
 ```
 
-- An unknown at-rule, tree, attribute, kind, tier, level, function or setting.
-- A `@require`, or a path in `@import`, naming no file.
-- A tree file that isn't valid JSON.
-- An export path with `.`, `..`, a leading `/` or a glob.
-- A tree with no schema.
-- A schema `$ref` outside the document.
-- A ref naming two nodes.
-- A function name that means nothing, or a call that fails.
-- An order past its level's bounds.
-- A tier or level named `min`, `max`, `absolutemin`, `absolutemax`, `global` or
-  `default`.
-- A layer's `index` `after()` or `before()` naming no entry: a warning, and
-  the entry goes last.
-- A rule reading a mark or a child node that a rule at the same order builds
-  later, or an attribute that one edits later: a warning, at the filter, as the
-  rule never sees it. So is a build reading an attribute that a configure in its
-  tier edits, since configures run after the tier's builds:
+Each section below shows faulty code, the message it gets, and the fix.
 
-  ```text
-  reads .entity, which rules/domain.bake:9:3 marks later at the same order
-  reads rank, which rules/base.bake:4:3 edits after this build, in the configure phase; build it in a later tier
-  ```
-- A name defined as both a tier and a level.
-- An attribute filter on an attribute the node's kind doesn't declare.
-- A role sharing the relation's name on the same kind
-  (`extends: rel(type, extends)?`), or a far end's attribute of another type
-  than the schema's.
-- Text in a filter without quotes (`[id^=get]`): text is always quoted.
-- A declaration editing a node's ID, or an attribute its kind doesn't declare; a
-  value of a type its attribute doesn't take, or `none` where the attribute
-  isn't optional.
-- A list item given an ID another item of the list already has.
-- A ref left `auto`.
-- A required attribute without a default still empty when the run ends.
-- A to-one given several nodes, at the rule, naming them, or a node of another
-  kind.
-- `.x` on a relation's side, where it's `..x`.
-- `:has()` or `~` on a target node.
-- `&` twice in a selector.
-- A kind filter on a source node, `select()` included.
-- A list in brackets (`path: ["a", "b"];`); lists take commas only.
-- JSON given to an attribute not typed `json`.
-- A list of more than one item where one value is expected, at the rule, naming
-  the node.
+## `ambiguous-ref`
+
+A ref naming two nodes, as overloads do, where it's named; duplicates alone are
+fine ([Cross-link](cross-link.md#references)).
+
+```json
+{
+  "types": [
+    {
+      "id": "Order",
+      "methods": [{ "id": "Cancel" }, { "id": "Cancel" }],
+      "primaryAction": "Order.Cancel"
+    }
+  ]
+}
+```
+
+```text
+model.json:6:24: error[ambiguous-ref]: 'Order.Cancel' names 2 methods, so primary-action can't point at one
+```
+
+Give the nodes their own IDs, so the ref names one:
+
+```json
+{
+  "types": [
+    {
+      "id": "Order",
+      "methods": [{ "id": "Cancel" }, { "id": "CancelWithReason" }],
+      "primaryAction": "Order.Cancel"
+    }
+  ]
+}
+```
+
+## `auto-ref`
+
+A ref left `auto`: a ref needs the node it points at.
+
+```css
+type { sort-by: auto; }
+```
+
+```text
+main.bake:1:17: error[auto-ref]: 'sort-by' is a ref and needs its node, not auto
+```
+
+Give it a node:
+
+```css
+type { sort-by: first(select(property#id)); }
+```
+
+## `bracket-list`
+
+A list in brackets: lists take commas only.
+
+```css
+type { aliases: ["Sale", "Purchase"]; }
+```
+
+```text
+main.bake:1:17: error[bracket-list]: a list takes no brackets; separate its values with commas
+```
+
+Separate the values with commas:
+
+```css
+type { aliases: "Sale", "Purchase"; }
+```
+
+## `call-failed`
+
+A call that fails as it runs, such as a function given a value it can't take.
+The message names the call and the value.
+
+```css
+type { title: title(attr(rank)); }
+```
+
+```text
+main.bake:1:15: error[call-failed]: title() takes text, not rank's number 3
+```
+
+Give the function what its [section](function.md) says it takes, here text:
+
+```css
+type { title: title(attr(id)); }
+```
+
+## `double-ampersand`
+
+`&` twice in a selector: it stands for the parent rule's node once
+([Selector](selector.md#scope)).
+
+```css
+type { & > & { rank: 1; } }
+```
+
+```text
+main.bake:1:12: error[double-ampersand]: '&' stands once in a selector
+```
+
+Keep one `&`:
+
+```css
+type { & > method { rank: 1; } }
+```
+
+## `duplicate-id`
+
+A list item given an ID another item of the list already has.
+
+```css
+type#order { tags: { id: "new"; }, { id: "new"; }; }
+```
+
+```text
+main.bake:1:36: error[duplicate-id]: tags already has an item 'new'
+```
+
+Give each item its own ID, or leave it out to have one generated:
+
+```css
+type#order { tags: { id: "new"; }, { id: "sale"; }; }
+```
+
+## `external-ref`
+
+A schema `$ref` pointing outside its own document.
+
+```json
+{
+  "properties": {
+    "types": { "type": "array", "items": { "$ref": "other.json#/$defs/Type" } }
+  }
+}
+```
+
+```text
+model.schema.json:3:52: error[external-ref]: 'other.json#/$defs/Type' is outside this schema
+```
+
+Copy the definition into the document's `$defs`:
+
+```json
+{
+  "properties": {
+    "types": { "type": "array", "items": { "$ref": "#/$defs/Type" } }
+  },
+  "$defs": {
+    "Type": { "properties": { "id": { "type": "string" } } }
+  }
+}
+```
+
+## `id-edited`
+
+A declaration editing a node's ID. A node gets its ID only when it's built
+([Declaration](declaration.md#build)).
+
+```css
+type#order { id: "Purchase"; }
+```
+
+```text
+main.bake:1:14: error[id-edited]: 'id' is the node's ID and can't be set
+```
+
+Change the ID in the tree it comes from, or give it as a rule builds the node,
+`tags: { id: "new"; }`.
+
+## `invalid-export-path`
+
+An export path with `.`, `..`, a leading `/` or a glob. Export paths are inside
+`@config`'s `out-dir` ([Export](export.md#paths)).
+
+```css
+@export target tree "../pages.json";
+```
+
+```text
+main.bake:1:21: error[invalid-export-path]: '../pages.json' leaves out-dir
+```
+
+Name the file inside `out-dir`, and set `out-dir` ([Config](config.md)) to move
+every export:
+
+```css
+@export target tree "pages.json";
+```
+
+## `invalid-json`
+
+A tree file that isn't valid JSON, at the line and column where it stops being
+valid.
+
+```json
+{ "types": [{ "id": "Order" },] }
+```
+
+```text
+model.json:1:31: error[invalid-json]: unexpected ']'
+```
+
+Correct the file; a trailing comma, as here, is the usual cause:
+
+```json
+{ "types": [{ "id": "Order" }] }
+```
+
+## `kind-filter-on-source`
+
+A kind filter, such as `:method`, on a source node, `select()` included. Kind
+filters match a target node by its source's kind.
+
+```css
+@source { :method { dangerous: auto; } }
+```
+
+```text
+main.bake:1:11: error[kind-filter-on-source]: write the kind as the element, 'method', not ':method'
+```
+
+Name the kind as an element:
+
+```css
+@source { method { dangerous: auto; } }
+```
+
+## `layer-on-both-axes`
+
+A name defined as both a tier and a level.
+
+```css
+@layer {
+  tier { theme { index: last; } }
+  level { theme { index: last; } }
+}
+```
+
+```text
+main.bake:3:11: error[layer-on-both-axes]: 'theme' is already a tier; a layer is a tier or a level, not both
+```
+
+Rename one of them:
+
+```css
+@layer {
+  tier { theme { index: last; } }
+  level { styled { index: last; } }
+}
+```
+
+## `mark-on-relation`
+
+`.x` on a relation's side, where it's `..x`
+([Cross-link](cross-link.md#reading)).
+
+```css
+type.label { rank: 1; }
+```
+
+```text
+main.bake:1:5: error[mark-on-relation]: 'label' is a relation; '..label' selects a type that has one
+```
+
+Write `..x`:
+
+```css
+type..label { rank: 1; }
+```
+
+## `missing-file`
+
+A `@require`, or a path in `@import`, naming no file. Paths are relative to the
+sheet.
+
+```css
+@require "./theme.bake";
+```
+
+```text
+main.bake:1:10: error[missing-file]: no file './theme.bake'
+```
+
+Correct the path, relative to the sheet:
+
+```css
+@require "./theme/base.bake";
+```
+
+## `missing-index-entry`
+
+A warning: a layer's `index` `after()` or `before()` naming no entry. The entry
+goes last.
+
+```css
+@layer { tier { theme { index: after(mian); } } }
+```
+
+```text
+main.bake:1:38: warning[missing-index-entry]: no tier 'mian', so theme goes last; did you mean 'main'?
+```
+
+Correct the name, or define the entry it names:
+
+```css
+@layer { tier { theme { index: after(main); } } }
+```
+
+## `missing-kind`
+
+A required `any`, or an item of a list of `any`, no target rule gives a kind
+([Transformation](transformation.md#child-nodes)).
+
+```css
+@target schema {
+  page { component: any; }
+}
+```
+
+```text
+main.bake:2:10: error[missing-kind]: page Orders' component has no kind
+```
+
+Give it one in a target rule:
+
+```css
+@target { page { component: query-page; } }
+```
+
+## `missing-schema`
+
+A tree, imported or written in place, with no schema for it.
+
+```css
+@import source tree "./model.json";
+```
+
+```text
+main.bake:1:1: error[missing-schema]: the source tree has no schema
+```
+
+Import its schema, or write it in `@source schema` ([Schema](schema.md)):
+
+```css
+@import source schema "./model.schema.json";
+@import source tree "./model.json";
+```
+
+## `missing-translation`
+
+A warning: a key [`localize()`](function.md#localize) gives that the source's
+locale lacks in a language. It's its own value there; a source with no locale at
+all gets one warning.
+
+```css
+@target { query-page { title: localize(plural(attr(id))); } }
+```
+
+```text
+main.bake:1:31: warning[missing-translation]: 'Orders' has no 'tr' translation; it stays 'Orders'
+```
+
+Add the key to the source's locale, in every language:
+
+```json
+{
+  "locale": {
+    "en": { "Orders": "Orders" },
+    "tr": { "Orders": "Siparişler" }
+  }
+}
+```
+
+## `not-optional`
+
+`none` given to an attribute that isn't optional.
+
+```css
+page { path: none; }
+```
+
+```text
+main.bake:1:14: error[not-optional]: 'path' can't be none
+```
+
+Give it a value, or make it optional in its schema, `path: string?;`:
+
+```css
+page { path: kebab(attr(id)); }
+```
+
+## `order-out-of-bounds`
+
+An order past its level's bounds, -5000 to +5000.
+
+```css
+type { rank: 1 !max+11; }
+```
+
+```text
+main.bake:1:16: error[order-out-of-bounds]: 'max+11' is past the level's bounds, -5000 to +5000
+```
+
+Stay inside the level; to come after all of it, use a later level or tier
+([Layer](layer.md)):
+
+```css
+type { rank: 1 !absolutemax; }
+```
+
+## `reads-later`
+
+A warning: a rule reading a mark or a child node that a rule at the same order
+builds later, or an attribute that one edits later, as the rule never sees it.
+So is a build reading an attribute that a configure in its tier edits, since
+configures run after the tier's builds. It points at the filter.
+
+```css
+@source {
+  type.entity method#delete { dangerous: auto; }
+  type#order { entity: auto; }
+}
+```
+
+```text
+main.bake:2:7: warning[reads-later]: reads .entity, which main.bake:3:3 marks later at the same order
+```
+
+Give the reading rule a later order, or move it to a later tier
+([Layer](layer.md#run-flow)):
+
+```css
+@source {
+  type.entity method#delete !+10 { dangerous: auto; }
+  type#order { entity: auto; }
+}
+```
+
+## `required-missing`
+
+A required attribute, with no default, still empty when the run ends; on the
+target, a required attribute no rule fills.
+
+```css
+@target schema {
+  page { path: string; }
+}
+```
+
+```text
+main.bake:2:10: error[required-missing]: page Orders has no path, which is required
+```
+
+Give it in a rule, or a default in its schema:
+
+```css
+@target { page { path: kebab(attr(id)); } }
+```
+
+## `reserved-layer-name`
+
+A tier or a level named `min`, `max`, `absolutemin`, `absolutemax`, `global` or
+`default`, the words orders use ([Layer](layer.md#orders)).
+
+```css
+@layer { tier { max { index: last; } } }
+```
+
+```text
+main.bake:1:17: error[reserved-layer-name]: 'max' is reserved for positions
+```
+
+Rename it:
+
+```css
+@layer { tier { top { index: last; } } }
+```
+
+## `role-conflict`
+
+A role sharing its relation's name on the same kind, or a far end's attribute of
+another type than the schema's ([Cross-link](cross-link.md#roles)).
+
+```css
+@source schema {
+  type { base: rel(type, base)?; }
+}
+```
+
+```text
+main.bake:2:26: error[role-conflict]: 'base' is both the relation and its role on type
+```
+
+Give the role another name:
+
+```css
+@source schema {
+  type { base: rel(type, base-type)?; }
+}
+```
+
+## `source-only-selector`
+
+`:has()` or `~` on a target node; both read the source only.
+
+```css
+@target { page:has(table) { path: "x"; } }
+```
+
+```text
+main.bake:1:15: error[source-only-selector]: ':has()' reads the source only; it can't select a target node
+```
+
+Select on the source instead, such as a mark a source rule gives:
+
+```css
+@target { page.entity { path: "x"; } }
+```
+
+## `syntax-error`
+
+A sheet that doesn't parse. Bake skips to the next `;` or block and reads on; a
+mistake found once a statement is read whole (a schema entry, a `@require`
+missing its `;`, a misplaced `!default`) skips nothing, and only an unclosed
+string or comment ends its sheet. With any syntax error, bake stops before
+checking what the sheets mean.
+
+```css
+@source {
+  type { entity: auto }
+}
+```
+
+```text
+main.bake:2:23: error[syntax-error]: expected ';' before '}'
+```
+
+Write what the message expects where it points:
+
+```css
+@source {
+  type { entity: auto; }
+}
+```
+
+## `too-many-nodes`
+
+A to-one ref or relation given several nodes, at the rule, naming them.
+
+```css
+type { label: select(property); }
+```
+
+```text
+main.bake:1:15: error[too-many-nodes]: label takes one property, not 3: Order.Id, Order.Name, Order.Code
+```
+
+Pick one with `first()`:
+
+```css
+type { label: first(select(property)); }
+```
+
+## `too-many-values`
+
+A list of more than one item where one value is expected, at the rule, naming
+the node.
+
+```css
+page { path: "orders", "sales"; }
+```
+
+```text
+main.bake:1:14: error[too-many-values]: path takes one value, not 2, on page Orders
+```
+
+Give one value, `first()` picking one of a list:
+
+```css
+page { path: "orders"; }
+```
+
+## `type-mismatch`
+
+A value of a type its attribute doesn't take, JSON given to an attribute not
+typed `json` included.
+
+```css
+type { rank: "high"; }
+```
+
+```text
+main.bake:1:14: error[type-mismatch]: 'rank' takes a number, not a string
+```
+
+Give a value of the attribute's type ([Attribute](attribute.md)):
+
+```css
+type { rank: 3; }
+```
+
+## `unknown-attribute`
+
+A declaration or an attribute filter naming an attribute the node's kind doesn't
+declare.
+
+```css
+type { entty: auto; }
+```
+
+```text
+main.bake:1:8: error[unknown-attribute]: type has no attribute 'entty'; did you mean 'entity'?
+```
+
+Correct the spelling, or declare the attribute in the kind's
+[schema](attribute.md):
+
+```css
+type { entity: auto; }
+```
+
+## `unknown-name`
+
+An at-rule, a tree, a kind, a tier, a level, a function or a setting that
+nothing defines. The message names the closest known one.
+
+```css
+@sorce { type { entity: auto; } }
+```
+
+```text
+main.bake:1:1: error[unknown-name]: unknown at-rule '@sorce'; did you mean '@source'?
+```
+
+Correct the spelling, or define the name: a kind in a [schema](schema.md), a
+tier or a level in [`@layer`](layer.md):
+
+```css
+@source { type { entity: auto; } }
+```
+
+## `unquoted-text`
+
+Text in a filter without quotes: text is always quoted.
+
+```css
+method[id^=get] { dangerous: auto; }
+```
+
+```text
+main.bake:1:12: error[unquoted-text]: expected a value, found 'get'; quote text, as in "get"
+```
+
+Quote it:
+
+```css
+method[id^="Get"] { dangerous: auto; }
+```
+
+## `wrong-kind`
+
+A ref or a relation given a node of another kind.
+
+```css
+type { label: first(select(method)); }
+```
+
+```text
+main.bake:1:15: error[wrong-kind]: label takes a property, not method Order.Cancel
+```
+
+Select a node of the kind its schema names:
+
+```css
+type { label: first(select(property#name)); }
+```
+
+---
+
+**Related:**
+
+- [Sheet](sheet.md)
+- [Config](config.md)
+- [Layer](layer.md)
+- [Function](function.md)

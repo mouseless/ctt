@@ -242,8 +242,9 @@ does; `::x(...)` picks the items by their source
 
 > [!IMPORTANT]
 >
-> A required attribute no rule fills is an error, and so is a required `any`, or
-> an item of a list of `any`, no target rule gives a kind.
+> A required attribute no rule fills is an [error](errors.md#required-missing),
+> and so is a required `any`, or an item of a list of `any`, no target rule
+> gives a [kind](errors.md#missing-kind).
 
 ## In-place and imported nodes
 
