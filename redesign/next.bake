@@ -24,9 +24,11 @@
    - @map holds the rules that map source nodes into target fields
    - @config's order gives source, map and target rules each a default tier
      and level, main base unless set: order { source: ...; map: ...; target: ...; }
-   - no stages: every rule, source, map or target, sorts in one list by
-     layer, as today; a sheet puts target rules after source rules through
-     their tiers, nothing hardcoded
+   - two passes: every source rule runs first, in order, building the source
+     tree to the end; then map and target rules build the target tree depth
+     first, over a source tree that no longer changes (settled 2026-11-09,
+     replacing "no stages"; how orders sort map and target rules within the
+     depth-first build is open)
    - an order on @source, @map or @target covers every rule inside: @source
      !theme { ... }
    - the target is drilled as exports ask for it: an export asks for a node,
@@ -36,8 +38,7 @@
      optional or any field is built only when a rule asks (auto, a kind); a
      list starts empty, map rules adding its items; primitives are
      configured by target rules; a required field left without a value is an
-     error. So map and target rules take turns, from drilling's nature, not
-     from order, which still sorts every declaration as no stages says
+     error. So map and target rules take turns, from drilling's nature
    - opposite() follows its rel(...) directly, and the multiplier comes
      last: rel(type, locatable) opposite(queried-by, query)? (settled
      2026-11-08: only a relation has an opposite)
@@ -171,6 +172,9 @@
      merged by path with what maps build, each node at its place in the target
      tree, target rules running over both; such a node has no source attached,
      so selectors match it by kind alone (settled 2026-11-08)
+   - @layer places an entry by its index: first, last, after(name) or
+     before(name): tier { theme { index: after(main); } }; defining an entry
+     again is allowed, the last definition winning (settled 2026-11-09)
 */
 
 /* shared sheets: the theme tier, component defaults */
@@ -194,7 +198,7 @@
 
 @layer {
   tier {
-    theme { after: main; }
+    theme { index: after(main); }
   }
 }
 

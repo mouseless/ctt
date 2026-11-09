@@ -3,9 +3,9 @@
 The item in progress, from the language maturization milestone of
 [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** the user's review of
-[language/layer.md](docs/language/layer.md), then the checklist below. Settled
-points go into [redesign/next.bake](redesign/next.bake) and the docs at once.
+**Pick up here:** [language/export.md](docs/language/export.md), then the
+checklist below; transformation.md comes last. Settled points go into
+[redesign/next.bake](redesign/next.bake) and the docs at once.
 
 ## bake: CSS-ify Schema Syntax
 
@@ -50,17 +50,23 @@ Each file is revised with the user, section by section, as the README was:
 - [x] [language/declaration.md](docs/language/declaration.md)
 - [x] [language/function.md](docs/language/function.md)
 - [x] [language/mapping.md](docs/language/mapping.md)
-- [ ] [language/layer.md](docs/language/layer.md): its mermaid diagram in ASCII
+- [x] [language/layer.md](docs/language/layer.md)
 - [x] [language/import.md](docs/language/import.md)
 - [ ] [language/export.md](docs/language/export.md)
 - [ ] [language/config.md](docs/language/config.md)
-- [ ] [language/errors.md](docs/language/errors.md)
+- [ ] [language/errors.md](docs/language/errors.md): a section per error, as
+      `baked.mouseless.codes/errors` has, headed by its code: when it occurs and
+      how to fix it, each with a sample; every doc then links the error's
+      section, `errors.md#...`, never the page
 - [x] [bake.ebnf](docs/bake.ebnf)
 - [ ] [cli.md](docs/cli.md)
 - [ ] [inspect.md](docs/inspect.md)
 - [ ] [examples.md](docs/examples.md)
 - [ ] [plugins.md](docs/plugins.md)
 - [ ] [packages.md](docs/packages.md)
+- [ ] [language/transformation.md](docs/language/transformation.md), new: the
+      source tree built first, then the target depth first over it; drilling
+      moves here from [mapping.md](docs/language/mapping.md)
 
 ### Gaps
 
@@ -68,6 +74,10 @@ Found by migrating the docs; each stands as a quote or comment in the files
 named. Each is settled in [redesign/](redesign/), then fixed in the docs where
 it stands, and dropped from here; in settling order:
 
+- [ ] **Depth-first build:** how map and target rules apply to a node as it's
+      built, how orders sort them there, and the implementation plan, weighing
+      the speed work [architecture.md](docs/architecture.md) lists
+      ([transformation.md](docs/language/transformation.md))
 - [ ] **Inspect:** its `<property>` argument, words and marks now that rules
       give attributes; its `<target>` is `source`, `map` or `target`
       ([cli.md](docs/cli.md), [inspect.md](docs/inspect.md))
@@ -111,8 +121,12 @@ goes, by concept:
       kinds, `ref()`, attributes
 - [ ] attribute and rule cases: marks, child nodes, their lists, `none`, values,
       filters
-- [ ] layer cases: `@layer`, orders on at-rules
+- [ ] layer cases: `@layer`, orders on at-rules, a level's positions
+      from -5000 to +5000 (`OrderParser::SLOT`), `!default` only before an order
 - [ ] export cases: `@export`'s source side
+- [ ] error codes: every error and warning carries its code from
+      [errors.md](docs/language/errors.md), in the output and in the corpus's
+      diagnostics
 - [ ] `10-output` and the CLI specs: `inspect source` and the output's words
 
 ### Wrap up

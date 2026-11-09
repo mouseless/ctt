@@ -93,7 +93,7 @@ A miss is judged as the node was when its rule ran, not as it ends up.
 
 ```text
 M ± B +0000
-│ │ │ └─ position: from -4990 (min) to +4989 (max)
+│ │ │ └─ position: from -4990 (min) to +4990 (max)
 │ │ └─── level's first letter: B base, O override
 │ └───── phase: ± build (marks, nodes, relations), ~ configure (values)
 └─────── tier's first letter: M main, T theme

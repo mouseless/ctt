@@ -1,7 +1,3 @@
----
-order: 15
----
-
 # Config
 
 > [!WARNING]
@@ -35,7 +31,7 @@ is explained where it belongs; this page gathers them all.
 
 | Entry    | Default                                        | Explained in                              |
 | -------- | ---------------------------------------------- | ----------------------------------------- |
-| `order`  | `main base` for `source`, `map` and `target`   | [Layer](layer.md#at-rules)                |
+| `order`  | `main base` for `source`, `map` and `target`   | [Layer](layer.md#defaults)                |
 | `id`     | `id` for `source` and `target`                 | [Tree](tree.md#id)                        |
 | `locale` | `source: locale; target: locale; default: en;` | [Function](function.md#locale)            |
 | `custom` | none                                           | [Function](function.md#var)               |

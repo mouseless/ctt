@@ -1,7 +1,3 @@
----
-order: 1
----
-
 # Sample
 
 A link in parentheses gives its command after a comma ([Layer](layer.md)); one

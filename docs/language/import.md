@@ -1,7 +1,3 @@
----
-order: 13
----
-
 # Import
 
 `@import` brings a tree's files, its schema and its data, read as JSON. Writing

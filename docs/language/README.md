@@ -174,6 +174,8 @@ The target tree it builds, a page with a table:
 - [Function](function.md): calls, a section per function
 - [Mapping](mapping.md): map and target rules, and how the target is drilled
 - [Layer](layer.md): which rule runs first, and which one wins
+- [Transformation](transformation.md): how a run builds the source tree, then
+  the target
 - [Import](import.md): a tree's schema and data, from files
 - [Export](export.md): a tree written to files
 - [Config](config.md): a run's settings and custom properties

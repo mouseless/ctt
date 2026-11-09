@@ -52,9 +52,8 @@ Rules span five pages: `rule.md` (the at-rules, blocks, nesting),
 properties and `localize()` the locale) and `mapping.md` (map and target rules,
 drilling).
 
-Each docs/language/ page opens with frontmatter, `order: N`, its place in the
-spec's reading order; keep it, the README's Key Concepts and `bake help`'s
-topics (cli/src/bake/help.cr) in the same order. `bake help` drops it.
+The README's Key Concepts and `bake help`'s topics (cli/src/bake/help.cr) keep
+the spec's reading order, the same in both.
 
 Docs prose writes "ID" and "ref ID" (a node's IDs joined with `.`, used by refs,
 relations and `inspect --id`), never "id" or "full id"; code keeps `id`.

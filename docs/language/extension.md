@@ -1,7 +1,3 @@
----
-order: 5
----
-
 # Extension
 
 Marks and child nodes are [attributes](attribute.md) that extend the tree, and

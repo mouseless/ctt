@@ -1,7 +1,3 @@
----
-order: 7
----
-
 # Rule
 
 > [!WARNING]
@@ -52,9 +48,9 @@ and nested rules:
 | `@map`    | fill target attributes with source nodes | the target |
 | `@target` | transform the target tree                | the target |
 
-Map and target rules see what the source rules did when they run after them, in
-a later tier ([Layer](layer.md)). A run does only what its exports need: it
-checks the syntax whole, and with no `@export` nothing runs.
+Map and target rules see the source tree once every source rule has run
+([Transformation](transformation.md)). A run does only what its exports need:
+it checks the syntax whole, and with no `@export` nothing runs.
 
 ## Nested rules
 

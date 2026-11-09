@@ -1,7 +1,3 @@
----
-order: 16
----
-
 # Build errors
 
 Every mistake below fails the build, pointing at the rule and, when it has one,
@@ -28,15 +24,20 @@ main.bake:5:17: error: unknown attribute 'dangeros' on method
 - A ref naming two nodes.
 - `@export` in a required sheet.
 - A function name that means nothing, or a call that fails.
-- An order past its slot's bounds.
+- An order past its level's bounds.
 - A tier or level named `min`, `max`, `absolutemin`, `absolutemax`, `global` or
   `default`.
-- A layer placed `before:` or `after:` a name no axis has: a warning, and the
-  entry goes last.
-- A rule reading a mark or a child node that a rule in the same order slot
-  builds later, or an attribute that one edits later: a warning. So is a build
-  reading a attribute that a configure in its tier edits, since configures run
-  after the tier's builds.
+- A layer's `index` `after()` or `before()` a name no axis has: a warning, and
+  the entry goes last.
+- A rule reading a mark or a child node that a rule at the same order builds
+  later, or an attribute that one edits later: a warning, at the filter, as the
+  rule never sees it. So is a build reading an attribute that a configure in its
+  tier edits, since configures run after the tier's builds:
+
+  ```text
+  reads .entity, which rules/domain.bake:9:3 marks later at the same order
+  reads rank, which rules/base.bake:4:3 edits after this build, in the configure phase; build it in a later tier
+  ```
 - A name defined as both a tier and a level.
 - An attribute filter on an attribute the node's kind doesn't declare.
 - A role sharing the relation's name on the same kind

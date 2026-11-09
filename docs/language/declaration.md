@@ -1,7 +1,3 @@
----
-order: 9
----
-
 # Declaration
 
 > [!WARNING]
@@ -102,7 +98,7 @@ So a later tier's builds see an earlier tier's values, and a build that reads a
 configured value goes in a later tier:
 
 ```css
-@layer { tier { derived { after: main; } } }
+@layer { tier { derived { index: after(main); } } }
 
 @source {
   type[id^="Order"] { rank: 1; }

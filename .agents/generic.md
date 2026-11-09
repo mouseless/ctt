@@ -96,9 +96,13 @@ code.
   simply be absent.
 - **Sandbox ownership:** the repo belongs to the user, so plain `git` may fail
   with "dubious ownership"; use `git -c safe.directory='*' <command>`, never a
-  persisted `git config` write (the permanent fix needs the user's `sudo`). `gh`
-  is unauthenticated: use the public REST API via `curl` for read-only lookups,
-  and for a private repo ask the user to paste what's needed.
+  persisted `git config` write (the permanent fix needs the user's `sudo`).
+  Change files in place, so they stay the user's: rewrite the open file
+  (Python's `open(path, "w")`), never through a tool that writes a new file over
+  it, as `sed -i` and an editor tool's write may. A file you create, or one that
+  lost its group, goes to `claudedev`, group-writable (`chgrp claudedev`,
+  `chmod g+w`). `gh` is unauthenticated: use the public REST API via `curl` for
+  read-only lookups, and for a private repo ask the user to paste what's needed.
 
 ## Parking (ending a session)
 

@@ -1,7 +1,3 @@
----
-order: 10
----
-
 # Function
 
 > [!WARNING]
