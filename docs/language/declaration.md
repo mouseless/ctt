@@ -54,12 +54,19 @@ data-table { value: { "rows": 10 }; }                    /* error: value isn't j
 
 ## Content
 
-`content` gives what any place holds, so no kind has a `content` attribute:
+`content` gives what any place holds:
 
 ```css
 page::path { content: "orders"; }                  /* page { path: "orders"; } */
 page-title::actions(:method) { content: button; }  /* positions holding a method */
 ```
+
+> [!TIP]
+>
+> A kind may still have a `content` attribute, as an imported schema might.
+> `content:` always means the place, so a rule sets the attribute through it,
+> `page::content { content: "Hi"; }`, while `attr(content)`, `.content` and
+> `[content]` read it as any other.
 
 ## Values
 
@@ -169,6 +176,14 @@ generated, so two alike items stay two, and one ID given twice is a
 [build error](errors.md). A rule edits an item by selecting it, as in
 `type#order tag#new { text: "New"; }`, and [`exclude()`](function.md#exclude)
 takes one out.
+
+> [!NOTE]
+>
+> **Gap: Child nodes by ID.** On a list of child nodes, `auto` would be an
+> error, a string would add an item with that ID, `methods: "NewMethod";`, and
+> `exclude()` would take one out by its ID, `methods: exclude("NewMethod");`.
+> An `any*` list has no kind for a string, so it would still need
+> `badge { id: "x"; }`.
 
 ---
 

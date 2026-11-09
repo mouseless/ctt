@@ -122,22 +122,10 @@ A name alone is a tier or a level by its axis: `!main`, `!override`. `min`,
 
 ### Defaults
 
-Source, map and target rules each have a default tier and level in
-[`@config`](config.md)'s `order`, `main base` unless set:
-
-```css
-@config {
-  order {
-    source: main base;
-    map: main base;
-    target: main base;
-  }
-}
-```
-
 Each order takes the parts it leaves out from the one around it: a declaration
-from its rule, a rule from its at-rule, an at-rule from `@config`. In
-`@source !theme { type { rank: 1 !+10; } }`, `rank` is `!theme +10`.
+from its rule, a rule from its at-rule, and an at-rule's are `main` and `base`.
+In `@source !theme { type { rank: 1 !+10; } }`, `rank` is `!theme +10`, and a
+rule with no order anywhere is `!main base`.
 
 ## Run flow
 

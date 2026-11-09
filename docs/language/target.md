@@ -5,9 +5,9 @@
 > Not built yet: map and target rules, skipped with a warning.
 
 Map rules fill the target tree with source nodes, and target rules transform
-what they build. The target is [built depth first](#depth-first-build), so the
-two take turns, the [tree](tree.md#target-tree) attaching each target node to
-its source.
+what they build, the [tree](tree.md#target-tree) attaching each target node to
+its source. How the two build the target together is in
+[Transformation](transformation.md#target-tree).
 
 From this source tree:
 
@@ -106,38 +106,12 @@ got there, built in place or by another rule, whenever it's built. Data and
 action kinds (`context-data`, `remote-action`, ...) come from the dump, like any
 other; the language names none.
 
-## Depth-first build
-
-The target is built whole, depth first from its root, before any export runs
-([Transformation](transformation.md)), so map and target rules take turns. A
-node's list attributes ask the map rules for source nodes, and each becomes a
-node the target rules hit; then its attributes are built in turn:
-
-| Attribute                 | Built                                        |
-| ------------------------- | -------------------------------------------- |
-| a primitive               | never: target rules configure it             |
-| a required, concrete kind | by itself, its parent's source unless mapped |
-| an optional or `any` kind | only when a rule asks: `auto`, a kind        |
-| a list                    | empty, map rules adding its items            |
-
-A single child node no map rule fills is mapped to its parent's source, as if
-`select(:scope)` filled it ([Tree](tree.md#target-tree)):
-
-```css
-@map {
-  page { title: select(:scope); }   /* implied: the title's source is the page's */
-}
-```
-
-> [!IMPORTANT]
->
-> A required attribute no rule fills is an error.
-
 ---
 
 **Related:**
 
 - [Rule](rule.md)
 - [Tree](tree.md)
+- [Transformation](transformation.md)
 - [Export](export.md)
 - [Layer](layer.md)

@@ -101,7 +101,9 @@ Target rules select on these sources: their filters, `#x` included, and
 `attr()` read the source, never the target node.
 
 A sheet can also write target nodes in place or import them; those have no
-source node attached, so only their kind selects them.
+source node attached, so a selector filtering on the source never matches them,
+while map rules can still fill them
+([Transformation](transformation.md#in-place-and-imported-nodes)).
 
 ## Merging
 

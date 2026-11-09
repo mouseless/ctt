@@ -189,7 +189,7 @@
      keeps each matching item, and :first-child, :last-child and :nth-child(n
      of S) count within them.
      content sets what a place holds, on any field (::x { content: v; } is the
-     owner's x: v), so no kind has a content field. A kind filter, :method,
+     owner's x: v). A kind filter, :method,
      matches a target node or position by its source's kind. */
   page.query::title page-title::actions(:method.initializer) {
     content: button { label: localize(title(attr(name))); }

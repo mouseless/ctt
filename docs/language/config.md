@@ -9,11 +9,6 @@ is explained where it belongs; this page gathers them all.
 
 ```css
 @config {
-  order {
-    source: main base;
-    map: main base;
-    target: main base;
-  }
   id {
     source: id;
     target: id;
@@ -32,7 +27,6 @@ is explained where it belongs; this page gathers them all.
 
 | Entry     | Default                                        | Explained in                   |
 | --------- | ---------------------------------------------- | ------------------------------ |
-| `order`   | `main base` for `source`, `map` and `target`   | [Layer](layer.md#defaults)     |
 | `id`      | `id` for `source` and `target`                 | [Tree](tree.md#id)             |
 | `locale`  | `source: locale; target: locale; default: en;` | [Function](function.md#locale) |
 | `custom`  | none                                           | [Function](function.md#var)    |

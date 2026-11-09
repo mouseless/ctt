@@ -4,9 +4,9 @@ The item in progress, from the language maturization milestone of
 [ROADMAP.md](ROADMAP.md).
 
 **Pick up here:** [language/config.md](docs/language/config.md), then the
-checklist below, transformation.md after the rest. Settled points go into the
-docs; [redesign/](redesign/) keeps only what they don't say yet. No grammar
-probe while only docs change; the wrap-up runs one.
+checklist below. Settled points go into the docs; [redesign/](redesign/) keeps
+only what they don't say yet. No grammar probe while only docs change; the
+wrap-up runs one.
 
 ## bake: CSS-ify Schema Syntax
 
@@ -56,10 +56,8 @@ Each file is revised with the user, section by section, as the README was:
 - [x] [language/target.md](docs/language/target.md)
 - [x] [language/export.md](docs/language/export.md)
 - [x] [language/layer.md](docs/language/layer.md)
-- [ ] [language/transformation.md](docs/language/transformation.md), new: the
-      source tree built first, then the target depth first over it; the
-      depth-first build moves here from [target.md](docs/language/target.md),
-      with its intro's sentence about it, so target.md no longer points ahead
+- [x] [language/transformation.md](docs/language/transformation.md), new: the
+      source tree built first, then the target depth first over it
 - [ ] [language/config.md](docs/language/config.md)
 - [ ] [language/errors.md](docs/language/errors.md): a section per error, as
       `baked.mouseless.codes/errors` has, headed by its code: when it occurs and
@@ -78,14 +76,6 @@ Found by migrating the docs; each stands as a quote or comment in the files
 named. Each is settled with the user, fixed in the docs where it stands, and
 dropped from here; in settling order:
 
-- [ ] **Depth-first build:** how map and target rules apply to a node as it's
-      built, how orders sort them there, and the implementation plan, weighing
-      the speed work [speed.md](docs/speed.md) lists
-      ([transformation.md](docs/language/transformation.md))
-- [ ] **Default orders:** whether `@config`'s per at-rule `order` goes, or
-      `order` altogether, now that the passes keep rule kinds apart
-      ([transformation.md](docs/language/transformation.md),
-      [layer.md](docs/language/layer.md), [config.md](docs/language/config.md))
 - [ ] **Sourceless target nodes:** what an export rule reads on a target node
       with no source, such as the target locale's languages built by
       `localize()` ([export.md](docs/language/export.md),
@@ -103,6 +93,12 @@ dropped from here; in settling order:
 - [ ] **Lists through text functions:** a text function given a list applies to
       each item; whether `words()` or `split()` given a list flattens the
       result ([function.md](docs/language/function.md))
+- [ ] **Child nodes by ID:** on a list of child nodes, `auto` an error, a
+      string adding an item with that ID, and `exclude()` taking one out by its
+      ID ([declaration.md](docs/language/declaration.md))
+- [ ] **`auto` on `any`:** whether a target rule's `auto` on an optional
+      `any` asks for it, another target rule then required to name its kind
+      ([transformation.md](docs/language/transformation.md))
 - [ ] the coverage check's gaps
       ([evals/baked-coverage/](evals/baked-coverage/README.md#gaps)): each in
       the new terms, dropping what the redesign settles
@@ -128,7 +124,8 @@ goes, by concept:
 - [ ] attribute and rule cases: marks, child nodes, their lists, `none`, values,
       filters
 - [ ] layer cases: `@layer`, orders on at-rules, a level's positions
-      from -5000 to +5000 (`OrderParser::SLOT`), `!default` only before an order
+      from -5000 to +5000 (`OrderParser::SLOT`), `!default` only before an order,
+      no `order` in `@config`: an at-rule's default is `main base`
 - [ ] export cases: `@export`'s source side, in any sheet, each its own,
       the last one writing a file winning, paths inside `@config`'s `out-dir`
 - [ ] error codes: every error and warning carries its code from

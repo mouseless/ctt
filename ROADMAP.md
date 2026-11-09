@@ -303,6 +303,15 @@ comment) in every message about it.
 Ask the user: should `inspect --misses` without `::x` also list a child node's
 attributes (`ui-route`'s `path` and `title`) under it? Not needed yet.
 
+## bake: Pipelined Runs
+
+One command bakes several entry sheets in turn, `bake model.bake api.bake
+ui.bake`, each one's exports becoming the next one's imports. Exports are
+written as always; an `@import` naming the same file an earlier sheet
+`@export`ed takes its tree from memory instead of reading the file back. It
+answers [More Targets](#bake-more-targets)' question of how the UI reads API
+facts. Open: how `inspect` follows a node across sheets.
+
 ---
 
 milestone: later

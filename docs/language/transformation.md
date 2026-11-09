@@ -16,23 +16,268 @@ it.
 
 ## Target tree
 
-The target tree is built whole, depth first from its root, before any
-[export](export.md) runs: each node built, map rules giving it its source nodes
-and target rules its attributes, then its children in turn.
+The target tree is built only when something needs it, an `@export target` or
+[`bake inspect`](../inspect.md), and then whole, depth first from its root,
+before any [export](export.md) runs, each node in the
+[phases](declaration.md#phases) its attributes take:
+
+1. A node's kind is known on entering it, from its schema or from a target
+   rule on its parent.
+2. The [map rules](target.md#map-rules) matching it give its attributes their
+   source nodes, on any node at any depth, with a source or without.
+3. Its [target rules](target.md#target-rules) build: its child nodes, and their
+   kinds. Each child node is then built the same way, its whole subtree before
+   the next one.
+4. Its target rules configure its primitives, once its children are done, and
+   nothing comes back to it.
+
+Each step's declarations sort by [order](layer.md#run-flow). Target rules read
+only the source, never a target value, so no build waits on a configure, and a
+node's tiers needn't take turns as the source's do. The result is the same as
+building the whole target first and configuring it after; per node, each
+subtree is finished when the build leaves it, which
+[speed](../speed.md#target-build) relies on.
+
+`:root` is attached to the source tree's root, so a target with no map rules is
+built on it alone: every single child node takes it, lists stay empty, and
+target rules read it.
+
+The [README](README.md)'s sheet builds its target this way, the source on the
+left and each target node linked to its source. Entering `:root`:
+
+```text
+(root)  · · · · · · · · · · · · · :root   ← pages mapped to Order
+╰─ type Order
+   ├─ property Id .hidden
+   ├─ property Total
+   ╰─ property PlacedAt
+```
+
+Entering `table`, the query page not configured yet:
+
+```text
+(root)  · · · · · · · · · · · · · :root
+╰─ type Order · · · · · · · · ┬ · ╰─ page
+   │                          ├  · · ╰─ query-page
+   │                          ╰ · · · · ╰─ table   ← columns mapped
+   ├─ property Id .hidden
+   ├─ property Total
+   ╰─ property PlacedAt
+```
+
+Done, the query page configured last:
+
+```text
+(root)  · · · · · · · · · · · · · :root
+╰─ type Order · · · · · · · · ┬ · ╰─ page
+   │                          ├  · · ╰─ query-page "Orders"
+   │                          ╰ · · · · ╰─ table
+   ├─ property Id .hidden                  │
+   ├─ property Total · · · · · · · · · · · ├─ column "Total"
+   ╰─ property PlacedAt  · · · · · · · · · ╰─ column "Placed At"
+```
+
+The same build, step by step:
+
+```text
+:root                      map        pages: select(type)
+  page  Order              build      component: query-page
+    query-page  Order      build      table, required, by itself
+      table  Order         map        columns: select(property:not(.hidden))
+        column  Total      configure  title: title(attr(id))
+        column  PlacedAt   configure  title: title(attr(id))
+    query-page  Order      configure  title: plural(attr(id))
+```
+
+## Child nodes
+
+A node's attributes are built as its [schema](schema.md) says:
+
+| Attribute                 | Built                                               |
+| ------------------------- | --------------------------------------------------- |
+| a primitive               | never: target rules configure it                    |
+| a required, concrete kind | by itself, its source the parent's unless mapped    |
+| a required `any`          | as the kind a target rule gives                     |
+| an optional kind          | only when a target rule gives it: `auto`, `{ ... }` |
+| an optional `any`         | only when a target rule gives it a kind             |
+| a list                    | empty, map rules adding its items                   |
+| a list of `any`           | as a list, a target rule giving each item its kind  |
+
+### A primitive
+
+Never built: target rules configure it, once the node's children are done.
+
+```css
+@target schema {
+  page { path: string; }
+}
+
+@target {
+  page { path: kebab(attr(id)); }
+}
+```
+
+### A required kind
+
+Built by itself, its source the parent's unless a map rule maps another, as if
+`select(:scope)` filled it ([Tree](tree.md#target-tree)); the README's `table`
+is its query page's `Order`.
+
+```css
+@target schema {
+  page { header: header; }
+  header { text: string?; }
+}
+
+/* implied:
+@map {
+  page { header: select(:scope); }
+}
+*/
+
+@target {
+  header { text: title(attr(id)); }   /* reads the page's source */
+}
+```
+
+### A required `any`
+
+Built as the kind a target rule gives.
+
+```css
+@target schema {
+  page { component: any; }
+  query-page { title: string?; }
+}
+
+@target {
+  page { component: query-page; }
+}
+```
+
+### An optional kind
+
+Built only when a target rule gives it, `auto` or `{ ... }`; a map rule alone
+gives it a source, not the node.
+
+```css
+@target schema {
+  page { footer: footer?; }
+  footer { text: string?; }
+}
+
+@map {
+  page { footer: first(select(property#id)); }   /* a source, no footer yet */
+}
+
+@target {
+  page.query { footer: auto; }                   /* built, on the Id property */
+  footer { text: attr(id); }
+}
+```
+
+### An optional `any`
+
+Built only when a target rule gives it a kind.
+
+```css
+@target schema {
+  page { aside: any?; }
+  badge { text: string?; }
+}
+
+@target {
+  page.entity { aside: badge { text: "entity"; } }
+}
+```
 
 > [!NOTE]
 >
-> **Gap: Depth-first build.** How map and target rules apply to a node as it's
-> built, how orders sort them there, and the implementation plan, with the
-> speed work it allows: memoized subtrees and content-addressed exports
-> ([Speed](../speed.md)).
+> **Gap: `auto` on `any`.** A target rule giving an optional `any` `auto` could
+> ask for it without naming its kind, another target rule then required to name
+> one, else the error a required `any` gets.
 
-> [!NOTE]
+### A list
+
+Empty until map rules add its items, each a child node on its own source.
+
+```css
+@target schema {
+  table { columns: column*; }
+  column { title: string?; }
+}
+
+@map {
+  table { columns: select(property:not(.hidden)); }
+}
+
+@target {
+  column { title: title(attr(id)); }
+}
+```
+
+### A list of `any`
+
+As a list, each item needing its kind from a target rule, as a required `any`
+does; `::x(...)` picks the items by their source
+([Target](target.md#target-rules)).
+
+```css
+@target schema {
+  toolbar { actions: any*; }
+  button { label: string?; }
+  link { text: string?; }
+}
+
+@map {
+  toolbar { actions: select(method); }   /* an item per method */
+}
+
+@target {
+  toolbar::actions(:method.initializer) { content: button; }
+  toolbar::actions(:method:not(.initializer)) { content: link; }
+  button { label: title(attr(id)); }
+}
+```
+
+> [!IMPORTANT]
 >
-> **Gap: Default orders.** Source rules never meet map or target rules, and map
-> and target rules never write the same thing, so per at-rule defaults in
-> `@config`'s `order` may go, and maybe `order` itself, `main base` being built
-> in ([Layer](layer.md#defaults)).
+> A required attribute no rule fills is an error, and so is a required `any`, or
+> an item of a list of `any`, no target rule gives a kind.
+
+## In-place and imported nodes
+
+A target node written in place or imported, with `@target tree` or
+`@import target tree`, has no source ([Tree](tree.md#target-tree)), and is built
+as any other. Map rules fill its attributes with source nodes where its schema
+allows, each child they add attached to its own source; a single child node no
+map rule fills has no source either. Target rules hit it too, but a selector
+filtering on the source, `#x`, `.x` or `[x]`, never matches it:
+
+```css
+@target schema {
+  menu: menu?;
+  menu {
+    title: string?;
+    items: menu-item*;
+  }
+  menu-item { label: string?; }
+}
+
+@target tree {
+  "menu": { "title": "Main" }
+}
+
+@map {
+  menu { items: select(type.query); }   /* sourced items, a sourceless menu */
+}
+
+@target {
+  menu-item { label: plural(attr(id)); }   /* each item reads its type */
+  menu { title: "Menu"; }                  /* its kind selects it */
+  menu.entity { title: "Entities"; }       /* never: .entity reads a source */
+}
+```
 
 ---
 
