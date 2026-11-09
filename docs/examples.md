@@ -10,6 +10,8 @@ the type named after its plural; a query's page lists its entity's updater
 methods as action buttons, and those buttons get labels.
 
 ```css
+@config { source-id: "name"; }   /* model.json names its nodes */
+
 @import source {
   schema: "./model.schema.json";
   tree: "./model.json";
@@ -18,7 +20,7 @@ methods as action buttons, and those buttons get labels.
 @source schema {
   type {
     entity: mark;
-    locates: rel(type, locatable)? opposite(queried-by, query);
+    locates: rel(type, locatable) opposite(queried-by, query)?;
   }
   method { updater: mark; }
 }
@@ -39,7 +41,7 @@ methods as action buttons, and those buttons get labels.
 }
 
 @layer {
-  tier { theme { after: main; } }
+  tier { theme { index: after(main); } }
 }
 
 @source {
@@ -77,18 +79,20 @@ methods as action buttons, and those buttons get labels.
     tooltip: concat(var(--page-name), " / ", attr(name)) !default;
   }
 }
+
+@export target tree "pages.json";
 ```
 
 ## Real baked features
 
 Two existing baked features, rewritten as sheets. Both assume a base sheet that
-gives every node its default component
-(`column:property { component: text; }`) and fills the optional actions
-column where a table has actions
-(`data-table:method { actions: action-column; }`). Without it, the
-column and dialog content they edit would render missing-component placeholders,
-and the actions column rules would match nothing. Both also use a `theme` tier
-and an `infra` level, defined as in [Layer](language/layer.md).
+gives every node its default component (`column:property { component: text; }`)
+and fills the optional actions column where a table has actions
+(`data-table:method { actions: action-column; }`). Without it, the column and
+dialog content they edit would render missing-component placeholders, and the
+actions column rules would match nothing. Both also use a `theme` tier and an
+`infra` level, defined as in [Layer](language/layer.md), and name nodes by
+`name`, `@config { source-id: "name"; }`.
 
 ### DescriptionProperty
 

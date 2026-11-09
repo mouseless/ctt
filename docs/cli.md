@@ -14,30 +14,25 @@ bake help rule                         # a doc, from the binary
 ```text
 bake help [<topic>]
 bake [<entry>] [run] [--dry] [options]
-bake [<entry>] inspect <target> <selector> [<property>] [--id] [--misses] [--limit <n>] [options]
+bake [<entry>] inspect <target> <selector> [--id] [--misses] [--limit <n>] [options]
 bake [<entry>] check [--skip-functions] [options]
       │
       └ a sheet, or a folder holding main.bake; the current folder by default
 ```
 
-- `run`, the default, writes what the sheets' [`@export`](language/export.md)s
-  name.
-- `check` parses and checks the sheets and schemas without importing trees or
-  running rules.
-- `inspect` explains a run ([inspect.md](inspect.md)).
-- `help` prints a doc, carried in the binary; alone, it lists them. A link to
-  another doc becomes the command printing it, code is indented, a collapsed
-  block is shown open and indented, an alert starts with a mark for its type
-  (`i` a note, `*` important, `!` a warning), and a paragraph a command made too
-  long is refilled to 80 columns.
-- A command word is always the command: `./run` for a folder named `run`.
-- `@require` and `@import` paths not starting with `./`, `../` or `/` are looked
-  up in each `--lib`, then `BAKE_LIB` (split like `PATH`).
+`run`, the default, writes what the sheets' [`@export`](language/export.md)s
+name. `check` parses and checks the sheets and schemas without importing trees
+or running rules, and `inspect` explains a run ([inspect.md](inspect.md)). A
+command word is always the command: `./run` for a folder named `run`.
 
-> [!WARNING]
->
-> **Gap: Inspect.** `inspect`'s `<property>` argument, now that rules give
-> attributes; the examples here keep today's form until it's settled.
+`help` prints a doc, carried in the binary; alone, it lists them. A link to
+another doc becomes the command printing it, code is indented, a collapsed block
+is shown open and indented, an alert starts with a mark for its type (`i` a
+note, `*` important, `!` a warning), and a paragraph a command made too long is
+refilled to 80 columns.
+
+`@require` and `@import` paths not starting with `./`, `../` or `/` are looked
+up in each `--lib`, then `BAKE_LIB` (split like `PATH`).
 
 ## Options
 
@@ -62,19 +57,20 @@ bake [<entry>] check [--skip-functions] [options]
 
 ```text
 $ bake
-main.bake:8:20: warning: no layer 'compliance'; 'audit' goes last   ← stderr: problems first
-wrote obj/model.baked.json                                           ← stdout: the result
-baked 3 sheets into 1 file in 1.1 ms                                 ← stderr: a summary
+main.bake:8:36: warning: no tier 'compliance', so audit goes last [missing-index-entry]   ← stderr: problems first
+wrote .baked/pages.json                                                                   ← stdout: the result
+baked 3 sheets into 1 file in 1.1 ms                                                      ← stderr: a summary
 
 $ bake
-main.bake:13:3: error: type Order's ui-route has no path, which is required
-hint: bake inspect source 'Order::ui-route' path --id --misses  ← a next step
+main.bake:13:3: error: page Orders has no path, which is required [required-missing]
+hint: bake inspect target 'page#orders::path' --misses  ← a next step
 ```
 
-- Every problem reads `file:line:col: severity: message`, with "did you mean"
-  when a name is close. Bake reports every error it finds
-  ([errors](language/errors.md)); with any error, it writes nothing.
-- The same input always prints the same output.
+Every problem reads `file:line:col: severity: message [code]`, as gcc and clang
+print theirs, so an editor's quickfix list reads it; "did you mean" ends the
+message when a name is close, and the code names its section in
+[errors](language/errors.md). Bake reports every error it finds, and with any
+error it writes nothing. The same input always prints the same output.
 
 | Exit | Meaning                                                         |
 | ---- | --------------------------------------------------------------- |

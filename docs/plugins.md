@@ -10,14 +10,14 @@ How a plugin serves a run's functions; what functions are to a sheet is in
 
 ## Modes
 
-A plugin is a process, joined to bake in one of two ways:
+A plugin is a process, joined to bake in one of two ways. As a host,
+`--functions "<command>"`, bake starts the command, split on whitespace (never
+by a shell), and asks it to `describe` its functions.
 
-- **Host:** `--functions "<command>"`. Bake starts the command, split on
-  whitespace (never by a shell), and asks it to `describe` its functions.
-- **Guest:** a parent process starts bake with `--guest` (or `BAKE_GUEST=1`) and
-  registers its functions; bake calls them back. One run per process: the parent
-  starts bake again to re-bake. Bake's stdout is then the protocol only; what it
-  would print there goes to the parent.
+As a guest, a parent process starts bake with `--guest` (or `BAKE_GUEST=1`) and
+registers its functions, and bake calls them back. One run per process: the
+parent starts bake again to re-bake. Bake's stdout is then the protocol only;
+what it would print there goes to the parent.
 
 `--timeout <ms>` (500 by default) limits `describe` or registration, and every
 call; going past it fails the run.
@@ -36,6 +36,6 @@ other. The plugin's stderr is a log, passed through.
 ← {"jsonrpc":"2.0","id":2,"result":"Orders"}
 ```
 
-- In guest mode the parent sends the same list in a `register` request.
-- `call` passes a node as its own JSON object, without child lists, with its
-  ref ID in `$id`. A JSON-RPC error fails the run at the call's rule.
+In guest mode the parent sends the same list in a `register` request. `call`
+passes a node as its own JSON object, without child lists, with its ref ID in
+`$id`. A JSON-RPC error fails the run at the call's rule.

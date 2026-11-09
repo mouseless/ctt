@@ -8,8 +8,8 @@ on past a mistake, so one build reports them all, each with its code:
 
 ```text
 $ bake
-main.bake:4:15: error[unknown-attribute]: type has no attribute 'entty'; did you mean 'entity'?
-main.bake:5:17: error[unknown-attribute]: method has no attribute 'dangeros'; did you mean 'dangerous'?
+main.bake:4:15: error: type has no attribute 'entty'; did you mean 'entity'? [unknown-attribute]
+main.bake:5:17: error: method has no attribute 'dangeros'; did you mean 'dangerous'? [unknown-attribute]
 ```
 
 Each section below shows faulty code, the message it gets, and the fix.
@@ -32,7 +32,7 @@ fine ([Cross-link](cross-link.md#references)).
 ```
 
 ```text
-model.json:6:24: error[ambiguous-ref]: 'Order.Cancel' names 2 methods, so primary-action can't point at one
+model.json:6:24: error: 'Order.Cancel' names 2 methods, so primary-action can't point at one [ambiguous-ref]
 ```
 
 Give the nodes their own IDs, so the ref names one:
@@ -58,7 +58,7 @@ type { sort-by: auto; }
 ```
 
 ```text
-main.bake:1:17: error[auto-ref]: 'sort-by' is a ref and needs its node, not auto
+main.bake:1:17: error: 'sort-by' is a ref and needs its node, not auto [auto-ref]
 ```
 
 Give it a node:
@@ -76,7 +76,7 @@ type { aliases: ["Sale", "Purchase"]; }
 ```
 
 ```text
-main.bake:1:17: error[bracket-list]: a list takes no brackets; separate its values with commas
+main.bake:1:17: error: a list takes no brackets; separate its values with commas [bracket-list]
 ```
 
 Separate the values with commas:
@@ -95,7 +95,7 @@ type { title: title(attr(rank)); }
 ```
 
 ```text
-main.bake:1:15: error[call-failed]: title() takes text, not rank's number 3
+main.bake:1:15: error: title() takes text, not rank's number 3 [call-failed]
 ```
 
 Give the function what its [section](function.md) says it takes, here text:
@@ -114,7 +114,7 @@ type { & > & { rank: 1; } }
 ```
 
 ```text
-main.bake:1:12: error[double-ampersand]: '&' stands once in a selector
+main.bake:1:12: error: '&' stands once in a selector [double-ampersand]
 ```
 
 Keep one `&`:
@@ -132,7 +132,7 @@ type#order { tags: { id: "new"; }, { id: "new"; }; }
 ```
 
 ```text
-main.bake:1:36: error[duplicate-id]: tags already has an item 'new'
+main.bake:1:36: error: tags already has an item 'new' [duplicate-id]
 ```
 
 Give each item its own ID, or leave it out to have one generated:
@@ -154,7 +154,7 @@ A schema `$ref` pointing outside its own document.
 ```
 
 ```text
-model.schema.json:3:52: error[external-ref]: 'other.json#/$defs/Type' is outside this schema
+model.schema.json:3:52: error: 'other.json#/$defs/Type' is outside this schema [external-ref]
 ```
 
 Copy the definition into the document's `$defs`:
@@ -180,7 +180,7 @@ type#order { id: "Purchase"; }
 ```
 
 ```text
-main.bake:1:14: error[id-edited]: 'id' is the node's ID and can't be set
+main.bake:1:14: error: 'id' is the node's ID and can't be set [id-edited]
 ```
 
 Change the ID in the tree it comes from, or give it as a rule builds the node,
@@ -196,7 +196,7 @@ An export path with `.`, `..`, a leading `/` or a glob. Export paths are inside
 ```
 
 ```text
-main.bake:1:21: error[invalid-export-path]: '../pages.json' leaves out-dir
+main.bake:1:21: error: '../pages.json' leaves out-dir [invalid-export-path]
 ```
 
 Name the file inside `out-dir`, and set `out-dir` ([Config](config.md)) to move
@@ -216,7 +216,7 @@ valid.
 ```
 
 ```text
-model.json:1:31: error[invalid-json]: unexpected ']'
+model.json:1:31: error: unexpected ']' [invalid-json]
 ```
 
 Correct the file; a trailing comma, as here, is the usual cause:
@@ -235,7 +235,7 @@ filters match a target node by its source's kind.
 ```
 
 ```text
-main.bake:1:11: error[kind-filter-on-source]: write the kind as the element, 'method', not ':method'
+main.bake:1:11: error: write the kind as the element, 'method', not ':method' [kind-filter-on-source]
 ```
 
 Name the kind as an element:
@@ -256,7 +256,7 @@ A name defined as both a tier and a level.
 ```
 
 ```text
-main.bake:3:11: error[layer-on-both-axes]: 'theme' is already a tier; a layer is a tier or a level, not both
+main.bake:3:11: error: 'theme' is already a tier; a layer is a tier or a level, not both [layer-on-both-axes]
 ```
 
 Rename one of them:
@@ -278,7 +278,7 @@ type.label { rank: 1; }
 ```
 
 ```text
-main.bake:1:5: error[mark-on-relation]: 'label' is a relation; '..label' selects a type that has one
+main.bake:1:5: error: 'label' is a relation; '..label' selects a type that has one [mark-on-relation]
 ```
 
 Write `..x`:
@@ -297,7 +297,7 @@ sheet.
 ```
 
 ```text
-main.bake:1:10: error[missing-file]: no file './theme.bake'
+main.bake:1:10: error: no file './theme.bake' [missing-file]
 ```
 
 Correct the path, relative to the sheet:
@@ -316,7 +316,7 @@ goes last.
 ```
 
 ```text
-main.bake:1:38: warning[missing-index-entry]: no tier 'mian', so theme goes last; did you mean 'main'?
+main.bake:1:38: warning: no tier 'mian', so theme goes last; did you mean 'main'? [missing-index-entry]
 ```
 
 Correct the name, or define the entry it names:
@@ -337,7 +337,7 @@ A required `any`, or an item of a list of `any`, no target rule gives a kind
 ```
 
 ```text
-main.bake:2:10: error[missing-kind]: page Orders' component has no kind
+main.bake:2:10: error: page Orders' component has no kind [missing-kind]
 ```
 
 Give it one in a target rule:
@@ -355,7 +355,7 @@ A tree, imported or written in place, with no schema for it.
 ```
 
 ```text
-main.bake:1:1: error[missing-schema]: the source tree has no schema
+main.bake:1:1: error: the source tree has no schema [missing-schema]
 ```
 
 Import its schema, or write it in `@source schema` ([Schema](schema.md)):
@@ -376,7 +376,7 @@ all gets one warning.
 ```
 
 ```text
-main.bake:1:31: warning[missing-translation]: 'Orders' has no 'tr' translation; it stays 'Orders'
+main.bake:1:31: warning: 'Orders' has no 'tr' translation; it stays 'Orders' [missing-translation]
 ```
 
 Add the key to the source's locale, in every language:
@@ -399,7 +399,7 @@ page { path: none; }
 ```
 
 ```text
-main.bake:1:14: error[not-optional]: 'path' can't be none
+main.bake:1:14: error: 'path' can't be none [not-optional]
 ```
 
 Give it a value, or make it optional in its schema, `path: string?;`:
@@ -417,7 +417,7 @@ type { rank: 1 !max+11; }
 ```
 
 ```text
-main.bake:1:16: error[order-out-of-bounds]: 'max+11' is past the level's bounds, -5000 to +5000
+main.bake:1:16: error: 'max+11' is past the level's bounds, -5000 to +5000 [order-out-of-bounds]
 ```
 
 Stay inside the level; to come after all of it, use a later level or tier
@@ -442,7 +442,7 @@ configures run after the tier's builds. It points at the filter.
 ```
 
 ```text
-main.bake:2:7: warning[reads-later]: reads .entity, which main.bake:3:3 marks later at the same order
+main.bake:2:7: warning: reads .entity, which main.bake:3:3 marks later at the same order [reads-later]
 ```
 
 Give the reading rule a later order, or move it to a later tier
@@ -467,7 +467,7 @@ target, a required attribute no rule fills.
 ```
 
 ```text
-main.bake:2:10: error[required-missing]: page Orders has no path, which is required
+main.bake:2:10: error: page Orders has no path, which is required [required-missing]
 ```
 
 Give it in a rule, or a default in its schema:
@@ -486,7 +486,7 @@ A tier or a level named `min`, `max`, `absolutemin`, `absolutemax`, `global` or
 ```
 
 ```text
-main.bake:1:17: error[reserved-layer-name]: 'max' is reserved for positions
+main.bake:1:17: error: 'max' is reserved for positions [reserved-layer-name]
 ```
 
 Rename it:
@@ -507,7 +507,7 @@ another type than the schema's ([Cross-link](cross-link.md#roles)).
 ```
 
 ```text
-main.bake:2:26: error[role-conflict]: 'base' is both the relation and its role on type
+main.bake:2:26: error: 'base' is both the relation and its role on type [role-conflict]
 ```
 
 Give the role another name:
@@ -527,7 +527,7 @@ Give the role another name:
 ```
 
 ```text
-main.bake:1:15: error[source-only-selector]: ':has()' reads the source only; it can't select a target node
+main.bake:1:15: error: ':has()' reads the source only; it can't select a target node [source-only-selector]
 ```
 
 Select on the source instead, such as a mark a source rule gives:
@@ -551,7 +551,7 @@ checking what the sheets mean.
 ```
 
 ```text
-main.bake:2:23: error[syntax-error]: expected ';' before '}'
+main.bake:2:23: error: expected ';' before '}' [syntax-error]
 ```
 
 Write what the message expects where it points:
@@ -571,7 +571,7 @@ type { label: select(property); }
 ```
 
 ```text
-main.bake:1:15: error[too-many-nodes]: label takes one property, not 3: Order.Id, Order.Name, Order.Code
+main.bake:1:15: error: label takes one property, not 3: Order.Id, Order.Name, Order.Code [too-many-nodes]
 ```
 
 Pick one with `first()`:
@@ -590,7 +590,7 @@ page { path: "orders", "sales"; }
 ```
 
 ```text
-main.bake:1:14: error[too-many-values]: path takes one value, not 2, on page Orders
+main.bake:1:14: error: path takes one value, not 2, on page Orders [too-many-values]
 ```
 
 Give one value, `first()` picking one of a list:
@@ -609,7 +609,7 @@ type { rank: "high"; }
 ```
 
 ```text
-main.bake:1:14: error[type-mismatch]: 'rank' takes a number, not a string
+main.bake:1:14: error: 'rank' takes a number, not a string [type-mismatch]
 ```
 
 Give a value of the attribute's type ([Attribute](attribute.md)):
@@ -628,7 +628,7 @@ type { entty: auto; }
 ```
 
 ```text
-main.bake:1:8: error[unknown-attribute]: type has no attribute 'entty'; did you mean 'entity'?
+main.bake:1:8: error: type has no attribute 'entty'; did you mean 'entity'? [unknown-attribute]
 ```
 
 Correct the spelling, or declare the attribute in the kind's
@@ -648,7 +648,7 @@ nothing defines. The message names the closest known one.
 ```
 
 ```text
-main.bake:1:1: error[unknown-name]: unknown at-rule '@sorce'; did you mean '@source'?
+main.bake:1:1: error: unknown at-rule '@sorce'; did you mean '@source'? [unknown-name]
 ```
 
 Correct the spelling, or define the name: a kind in a [schema](schema.md), a
@@ -667,7 +667,7 @@ method[id^=get] { dangerous: auto; }
 ```
 
 ```text
-main.bake:1:12: error[unquoted-text]: expected a value, found 'get'; quote text, as in "get"
+main.bake:1:12: error: expected a value, found 'get'; quote text, as in "get" [unquoted-text]
 ```
 
 Quote it:
@@ -685,7 +685,7 @@ type { label: first(select(method)); }
 ```
 
 ```text
-main.bake:1:15: error[wrong-kind]: label takes a property, not method Order.Cancel
+main.bake:1:15: error: label takes a property, not method Order.Cancel [wrong-kind]
 ```
 
 Select a node of the kind its schema names:

@@ -60,9 +60,10 @@ and how each kind of child node is built.
 `errors.md` holds a section per error or warning, headed by its code in
 backticks and sorted by it, e.g. `` ## `unknown-name` ``: when it occurs, then
 faulty code, the message the run prints, pointing at the faulty token
-(`main.bake:1:8: error[unknown-attribute]: ...`), then the fix, as code where
-one fits, else prose. A doc naming an error links its section,
-`errors.md#unknown-name`, never the page; a new error gets its section.
+(`main.bake:1:8: error: ... [unknown-attribute]`, gcc's form, so editors'
+quickfix lists read it), then the fix, as code where one fits, else prose. A doc
+naming an error links its section, `errors.md#unknown-name`, never the page; a
+new error gets its section.
 
 The README's Key Concepts and `bake help`'s topics (cli/src/bake/help.cr) keep
 the spec's reading order, the same in both.
@@ -87,14 +88,14 @@ pages, never concepts; each concept is its own file, linked from that table, and
 row there; each file stands alone and links rather than repeats, and ends with a
 `---` line, then `**Related:**` and a bullet list of links to the concepts it
 touches. A concept's details live in its own file only: another file names it
-and links there. A link sits on the word it explains,
-`[selector](selector.md)`, never as a parenthesis after it
-(`([Rule](rule.md))`). Prose over bullets, an example for every rule, and an
-alert (`> [!WARNING]`, `[!IMPORTANT]`, `[!NOTE]`) for what must not be missed,
-"not built yet" included. Gaps still open in the redesign stand in the docs as
-alerts titled `**Gap: <title>.**`, matching the gaps in [PLAN.md](../PLAN.md).
-`docs/cli.md` owns what the command prints, `docs/inspect.md` what `inspect`
-answers, the language files what sheets mean.
+and links there. A link sits on the word it explains, `[selector](selector.md)`,
+never as a parenthesis after it (`([Rule](rule.md))`). Prose over bullets, an
+example for every rule, and an alert (`> [!WARNING]`, `[!IMPORTANT]`, `[!NOTE]`)
+for what must not be missed, "not built yet" included. Gaps still open in the
+redesign stand in the docs as alerts titled `**Gap: <title>.**`, and in the
+grammar as `/* gap: <title> */` comments, matching the gaps in
+[PLAN.md](../PLAN.md). `docs/cli.md` owns what the command prints,
+`docs/inspect.md` what `inspect` answers, the language files what sheets mean.
 
 `docs/agents/` holds the agent version of a doc where agents need other content:
 YAML instead of text, essentials instead of prose. The human doc then carries

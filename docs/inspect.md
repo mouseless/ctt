@@ -3,37 +3,31 @@
 `bake inspect` explains a run: what hit a node, what it overrode, and with
 `--misses`, what didn't hit and why. It writes nothing.
 
-> [!WARNING]
->
-> **Gap: Inspect.** Its `<property>` argument, its words and its marks (`+++`
-> added, `---` removed, `~~~` edited) now that rules give attributes `auto`,
-> `none` or a value; the answers here keep today's form until it's settled.
-
 ```sh
-bake inspect source 'method#cancel'                       # every mark and node of cancel methods
+bake inspect source 'method#cancel'                       # every attribute of cancel methods
 bake inspect source Order.Cancel --id                     # one node, by ref ID
 bake inspect source 'method#approve::dangerous' --misses  # why approve isn't dangerous
-bake inspect source 'type#order::ui-route' path           # one attribute's history
+bake inspect source 'type#order ui-route::path'           # one attribute's history
 bake inspect source '*' --misses > all.log                # everything, for every node
 bake inspect rules/base.bake:8:3                          # what one rule touched
 ```
 
 ```text
-bake inspect <target> <selector> [<property>] [--id] [--misses] [--limit <n>]
-             │        │           └ one attribute of the ::attribute
+bake inspect <target> <selector> [--id] [--misses] [--limit <n>]
              │        └ a selector, a ref ID with --id, '*', or a rule's file:line:col
              └ source, map or target (map and target aren't built yet)
 ```
 
 `::x` names one attribute, even on nodes lacking it:
-`'method#cancel::dangerous'`. Quote `'*'`, or the shell expands it.
+`'method#cancel::dangerous'`; a child node's attribute is the child node's,
+`'type#order ui-route::path'`. Quote `'*'`, or the shell expands it.
 
 ## Reading an answer
 
 ```text
 $ bake inspect source Order.Cancel --id
 method Order.Cancel                     ← the node: kind, ref ID
-+ command                               ← a name: + it has it, - it doesn't
++ command                               ← an attribute: + it has it, - it doesn't
     M±B+0000 +++ type.entity method#cancel -> rules/domain.bake:9:3
                  i state changes on entities are commands
 - dangerous
@@ -50,7 +44,7 @@ Lines are newest first; the top one won. Each reads:
 M±O+0000 --- type#order method#cancel -> rules/overrides.bake:3:3
 │        │   │                           └ where the rule is
 │        │   └ its selector
-│        └ +++ added  --- removed  ~~~ edited  ... missed
+│        └ +++ built  --- none  ~~~ configured  ... missed
 └ when it ran: its order (below)
              i can be reopened           ← the rule's reason: the comment above it
              ! nothing changed           ← what went wrong
@@ -59,13 +53,13 @@ M±O+0000 --- type#order method#cancel -> rules/overrides.bake:3:3
 Under its line, a rule says why it exists after an `i`, and what went wrong
 after a `!`. On a terminal only the marks have colour, `i` cyan and `!` yellow;
 their text is gray italics, values bold, so the rule's line stays the brightest.
-An edit shows the value it gave; a miss says what the rule expected, in selector
-syntax:
+A build is `auto`, a node or a link, `none` clears, and a configure shows the
+value it gave; a miss says what the rule expected, in selector syntax:
 
 ```text
-$ bake inspect source 'type#order::ui-route' path
-type Order
-+ ui-route.path
+$ bake inspect source 'type#order ui-route::path'
+type Order::ui-route
++ path
     M~O+0000 ~~~ "orders" type#order ui-route -> rules/overrides.bake:3:3
   X M~B+0000 ~~~ "order" type.entity ui-route -> rules/domain.bake:8:3 X
   X ##INIT## ~~~ "ord" X                ← what the tree had
@@ -85,9 +79,8 @@ A miss is judged as the node was when its rule ran, not as it ends up.
 | `(nothing matches)`                  | the selector matched no node                                   |
 | `(no rules hit; --misses shows why)` | no lines yet                                                   |
 | `(no rules hit or missed)`           | with `--misses`: no rule tries this node                       |
-| `(no rule adds dangerous)`           | with `--misses`: it lacks it, no rule tries                    |
-| `(no rule edits ui-route.path)`      | the same, for a node's attribute                               |
-| `! nothing changed`                  | it hit, but changed nothing: often a removal ordered too early |
+| `(no rule gives dangerous)`          | with `--misses`: it lacks it, no rule tries                    |
+| `! nothing changed`                  | it hit, but changed nothing: often a `none` ordered too early  |
 
 ## Reading an order
 
@@ -126,12 +119,10 @@ line.
 (stopped at 1000 lines; narrow the selector or raise --limit)
 ```
 
-The limit counts a rule's lines, not the messages under them.
-
-- Each selector of a comma list gets its own miss line and warning; the rule's
-  order, location and reason show once, on the first. Plain output shows only
-  the selector a line is about.
-- With `--misses`, names that only missed follow the rest.
+The limit counts a rule's lines, not the messages under them. Each selector of a
+comma list gets its own miss line and warning; the rule's order, location and
+reason show once, on the first. Plain output shows only the selector a line is
+about. With `--misses`, names that only missed follow the rest.
 
 ## The target
 

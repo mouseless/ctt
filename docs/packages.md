@@ -13,13 +13,14 @@ assemblies to `model.json` in .NET, Vue components to `components.bake` in npm.
 Build integration and watch mode (MSBuild targets, a Vite plugin) belong to the
 caller; baked provides them for its users.
 
-- Both tools use guest mode, one IPC link each: the tool loads the functions and
-  starts bake. Host mode stays for the binary run directly and for the Crystal
-  test plugin. `--functions` takes one source; merging an app's functions with
-  baked's is baked's job.
-- License: AGPL-3.0-only ([LICENSE](../LICENSE)). A project that only starts the
-  command keeps its own license, baked included. Functions load into the tool's
-  process, so they must be AGPL-compatible (MIT is).
+Both tools use guest mode, one IPC link each: the tool loads the functions and
+starts bake. Host mode stays for the binary run directly and for the Crystal
+test plugin. `--functions` takes one source; merging an app's functions with
+baked's is baked's job.
+
+The license is AGPL-3.0-only ([LICENSE](../LICENSE)). A project that only starts
+the command keeps its own license, baked included. Functions load into the
+tool's process, so they must be AGPL-compatible (MIT is).
 
 baked (MIT) never lists bake as a dependency, keeping AGPL out of its package
 graph, where scanners and legal teams would flag it. It installs the version it
@@ -31,27 +32,32 @@ Checked with SDK 10.0.114 and npm 12.0.1: a tool package can't be a
 restored; `dotnet tool exec` costs about 2 s per run and `npm exec` 260–400 ms,
 against an installed binary's few ms.
 
-- **.NET:** `Baked.Tools`, a dotnet tool, command `bake` (`dotnet bake` local,
-  `bake` global), the binaries inside it.
-  - `--functions "MyApp.BakeFunctions, bin/MyApp.dll"` names a static class of
-    static functions and its assembly, loaded in its own `AssemblyLoadContext`
-    with the deps.json resolver; no marker attribute, so the app never
-    references bake. Plain types only (string, number, bool, JSON).
-  - The model dump reads assemblies with `System.Reflection.Metadata`, from a
-    list of assemblies and filters, shipping `model.schema.json`. Open: the
-    options' shape, what the filters select, whether it is its own command or
-    part of a run, and how attributes map to marks and nodes. Generic attributes
-    aren't needed (`ComponentGenerator<...>` goes once bake ships).
-- **npm:** a package exposing `bake`; platform binaries ship as per-platform
-  optional dependencies, as esbuild does.
-  - `--functions <file>` imports a JS module and registers its exports.
-  - The component dump writes `components.bake`, a `@target schema`, from Vue
-    component metadata; the file is committed. Open: how `.vue` marks a field's
-    kind and a list (proposal: a JSDoc tag in `defineSlots`,
-    `/** @bake column* */`, if vue-component-meta passes slot tags; untagged is
-    `any?`), emits from `defineEmits`, nesting by folder (`Button/Dialog.vue` =
-    `button--dialog`).
-- Undecided: a source schema export (e.g. for code generation); no use case yet.
+## .NET
+
+`Baked.Tools` is a dotnet tool, command `bake` (`dotnet bake` local, `bake`
+global), the binaries inside it. `--functions "MyApp.BakeFunctions,
+bin/MyApp.dll"` names a static class of static functions and its assembly,
+loaded in its own `AssemblyLoadContext` with the deps.json resolver; no marker
+attribute, so the app never references bake. Plain types only: string, number,
+bool, JSON.
+
+The model dump reads assemblies with `System.Reflection.Metadata`, from a list
+of assemblies and filters, shipping `model.schema.json`. Open: the options'
+shape, what the filters select, whether it is its own command or part of a run,
+and how attributes map to marks and nodes. Generic attributes aren't needed
+(`ComponentGenerator<...>` goes once bake ships).
+
+## npm
+
+A package exposes `bake`; platform binaries ship as per-platform optional
+dependencies, as esbuild does. `--functions <file>` imports a JS module and
+registers its exports.
+
+The component dump writes `components.bake`, a `@target schema`, from Vue
+component metadata; the file is committed. Open: how `.vue` marks a field's kind
+and a list (proposal: a JSDoc tag in `defineSlots`, `/** @bake column* */`, if
+vue-component-meta passes slot tags; untagged is `any?`), emits from
+`defineEmits`, nesting by folder (`Button/Dialog.vue` = `button--dialog`).
 
 ## Later
 

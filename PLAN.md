@@ -3,9 +3,9 @@
 The item in progress, from the language maturization milestone of
 [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** [cli.md](docs/cli.md), then the checklist below. Settled
-points go into the docs; [redesign/](redesign/) keeps only what they don't say
-yet. No grammar probe while only docs change; the wrap-up runs one.
+**Pick up here:** the gaps below, then the corpus and code. Settled points go
+into the docs; [redesign/](redesign/) keeps only what they don't say yet. No
+grammar probe while only docs change; the wrap-up runs one.
 
 ## bake: CSS-ify Schema Syntax
 
@@ -28,47 +28,6 @@ target exports stay "not supported yet", an unbuilt block warned and skipped as
 now. No dual syntax: the parser switches at the first migrated case, the old
 keywords then syntax errors. The roadmap's items after this one build the rest.
 
-### Docs
-
-Every doc in `docs/` but [architecture.md](docs/architecture.md) and the agent
-docs is in the new syntax, all that's settled. A passage a gap holds back
-carries a GitHub alert in markdown, `> [!NOTE]`, a `>` line, then
-`> **Gap: <title>.** ...` (`[!IMPORTANT]` for a key concept, `[!WARNING]` where
-the text around it guesses or keeps old syntax), or a `/* gap: <title> */`
-comment in the grammar, saying what it waits for. The language docs are one file
-per concept, linked from the README's concept table.
-
-Each file is revised with the user, section by section, as the README was:
-
-- [x] [language/README.md](docs/language/README.md)
-- [x] [language/sheet.md](docs/language/sheet.md)
-- [x] [language/tree.md](docs/language/tree.md)
-- [x] [language/schema.md](docs/language/schema.md)
-- [x] [language/attribute.md](docs/language/attribute.md)
-- [x] [language/extension.md](docs/language/extension.md)
-- [x] [language/cross-link.md](docs/language/cross-link.md)
-- [x] [language/import.md](docs/language/import.md)
-- [x] [language/rule.md](docs/language/rule.md)
-- [x] [language/selector.md](docs/language/selector.md)
-- [x] [language/declaration.md](docs/language/declaration.md)
-- [x] [language/function.md](docs/language/function.md)
-- [x] [language/target.md](docs/language/target.md)
-- [x] [language/export.md](docs/language/export.md)
-- [x] [language/layer.md](docs/language/layer.md)
-- [x] [language/transformation.md](docs/language/transformation.md), new: the
-      source tree built first, then the target depth first over it
-- [x] [language/config.md](docs/language/config.md)
-- [x] [language/errors.md](docs/language/errors.md): a section per error, as
-      `baked.mouseless.codes/errors` has, headed by its code: when it occurs and
-      how to fix it, each with a sample; every doc then links the error's
-      section, `errors.md#...`, never the page
-- [x] [bake.ebnf](docs/bake.ebnf)
-- [ ] [cli.md](docs/cli.md)
-- [ ] [inspect.md](docs/inspect.md)
-- [ ] [examples.md](docs/examples.md)
-- [ ] [plugins.md](docs/plugins.md)
-- [ ] [packages.md](docs/packages.md)
-
 ### Gaps
 
 Found by migrating the docs; each stands as a quote or comment in the files
@@ -79,9 +38,6 @@ dropped from here; in settling order:
       with no source, such as the target locale's languages built by
       `localize()` ([export.md](docs/language/export.md),
       [function.md](docs/language/function.md))
-- [ ] **Inspect:** its `<property>` argument, words and marks now that rules
-      give attributes; its `<target>` is `source`, `map` or `target`
-      ([cli.md](docs/cli.md), [inspect.md](docs/inspect.md))
 - [ ] **`:has()` on a target:** with `:source()` gone, whether `:has()` on a
       target node reads its source, as `#x`, `.x` and `[x]` do, or stays a
       build error with no stand-in ([selector.md](docs/language/selector.md))

@@ -114,9 +114,10 @@ declaration     ::= ( NAME | CUSTOM-NAME ) ":" WS
                     | ( JSON-OBJECT | JSON-ARRAY ) suffix? ";" )
 
 /* A node, built, then configured by its block: `{ ... }` in an attribute that
-   names its kind, `data-table { ... }` in one that allows any. The order
-   goes before '{', as on rules. */
-node            ::= NAME? order? "{" body "}"
+   names its kind, `data-table { ... }` in one that allows any. `!default` and
+   the order go before '{'; `!default` builds it only if the attribute is still
+   empty. */
+node            ::= NAME? suffix? "{" body "}"
 
 suffix          ::= DEFAULT order? | order
 

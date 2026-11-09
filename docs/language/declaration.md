@@ -7,8 +7,8 @@
 
 A declaration in a [rule](rule.md) gives an attribute a value, its type
 deciding what the value can be ([Attribute](attribute.md)), or sets a custom
-property, `--name`, for [`var()`](function.md#var). `!default` and
-an order go before the `;`.
+property, `--name`, for [`var()`](function.md#var). `!default` and an order go
+before the `;`, or before a node's `{`.
 
 Below, `NAME` is an attribute's name, `CUSTOM-NAME` a custom property's, and
 `KIND` a kind's:
@@ -25,8 +25,8 @@ Below, `NAME` is an attribute's name, `CUSTOM-NAME` a custom property's, and
   ╰───── , ────╯
 
 <node> =
-──┬──────────┬──┬───────────┬── <block> ──▶
-  ╰─ KIND ───╯  ╰─ <order> ─╯
+──┬──────────┬──┬────────────┬──┬───────────┬── <block> ──▶
+  ╰─ KIND ───╯  ╰─ !default ─╯  ╰─ <order> ─╯
 ```
 
 | Nonterminal | Defined in               |
@@ -168,7 +168,12 @@ type#order {
 **A single child node.** A second `{ ... }` renews the node with a new ID,
 dropping what the tree held for it. What rules give it stays, since the node is
 renewed before any rule builds or configures its attributes. To edit the node
-instead, a rule selects it, as above.
+instead, a rule selects it, as above. `!default` builds it only if the attribute
+is still empty, leaving a node the tree or another rule gave:
+
+```css
+dialog::content > * { data: context-data !default { key: "parent"; } }
+```
 
 **A list of child nodes.** Each `{ ... }` adds an item, e.g. to `tags: tag*`,
 and commas add several at once: `tags: { ... }, { ... }`. An ID left out is
