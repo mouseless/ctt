@@ -146,12 +146,15 @@ make one:
 
 A name is kebab-case: lowercase words of letters and digits, joined by `-` or
 `--`, the first word starting with a letter. A `\` makes the next character part
-of a name, as in CSS:
+of a name, as in CSS, and backticks write one exactly as the tree does, never a
+keyword, as Kotlin and Swift escape theirs:
 
 ```css
 order-line           /* words joined by - */
 data-table--column   /* and by -- */
 order\.line          /* a dot inside a name */
+`List<T>`            /* exactly, symbols and case kept */
+`any`                /* the name any, not the keyword */
 ```
 
 ---

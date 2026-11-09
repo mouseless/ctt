@@ -65,9 +65,9 @@ map             ::= "@map" order? "{" rule* "}"
 /* @config's body: every setting ends with ';', the last one too; commas
    separate a custom property's values, and `!default` sets one only if no
    sheet has. */
-/* A setting's NAME is source-id, target-id, source-locale, target-locale,
-   default-language or out-dir; any other parses, and is a build error with a
-   "did you mean" hint, not a syntax error. */
+/* A setting's NAME is source-id, target-id or out-dir; any other parses, and
+   is a build error with a "did you mean" hint, not a syntax error. `[]` is an
+   empty list, for add() to fill. */
 setting         ::= ( NAME ":" WS STRING
                     | CUSTOM-NAME ":" WS custom-value ( "," custom-value )* ) DEFAULT?
 custom-value    ::= STRING | NUMBER | "true" | "false" | JSON-OBJECT | JSON-ARRAY
@@ -76,9 +76,9 @@ custom-value    ::= STRING | NUMBER | "true" | "false" | JSON-OBJECT | JSON-ARRA
 
 /* A kind is a block of its attributes; a kind written inside another belongs
    to it, and rules name it after both: `column` inside `data-table` is
-   `data-table--column`. `*` names any key. */
+   `data-table--column`. `any` names any key, and `` `any` `` the key `any`. */
 kind            ::= NAME "{" ( schema-entry | kind )* "}"
-schema-entry    ::= ( NAME | "*" ) ":" WS attribute-type ";"
+schema-entry    ::= ( NAME | "any" ) ":" WS attribute-type ";"
 
 /* Primitive: string, number, integer or boolean, only configured. Built: a
    kind (a child node) or `any`; `mark(type)`, a primitive only, `mark` alone
@@ -168,33 +168,38 @@ pseudo          ::= ":" NAME ( "(" pseudo-argument ")" )?
 pseudo-argument ::= selector-list | attribute | NUMBER ( "of" selector-list )?
 
 /* An attribute itself, alone only for `content` or a list's positions; the
-   parentheses keep the positions whose node matches. */
-pseudo-element  ::= "::" NAME ( "(" filter+ ")" )?
+   parentheses keep the positions whose node matches. `::any` is every key. */
+pseudo-element  ::= "::" ( NAME | "any" ) ( "(" filter+ ")" )?
 
 /* Expressions */
 
 /* Calls are prefix: `title(attr(id))`. Texts never join side by side:
    `concat()` or `join()` does. */
 expr            ::= term
-term            ::= literal | NAME | call | select | attr | variable
+term            ::= literal | NAME | call | select | attr | add | variable
 literal         ::= STRING | NUMBER | "true" | "false" | "none"
                   | "auto"
 call            ::= NAME arguments
 arguments       ::= "(" ( expr ( "," expr )* )? ")"
 
-/* The two calls whose arguments aren't expressions: `select()` takes
-   selectors, and `attr()` an attribute's name, `of` a node, then a fallback. */
+/* The calls whose arguments aren't all expressions: `select()` takes
+   selectors, `attr()` an attribute's name, `of` a node, then a fallback, and
+   `add()` a custom property, then a value. */
 select          ::= "select" "(" selector-list ")"
 attr            ::= "attr" "(" NAME ( "of" expr )? ( "," expr )? ")"
+add             ::= "add" "(" CUSTOM-NAME "," expr ")"
 /* `var(--name)` reads a custom property, as CSS does. */
 variable        ::= "var(" CUSTOM-NAME ")"
 
 <?TOKENS?>
 
 /* Only the first segment must start with a letter: `item-2`, `h1--level-3`. */
-/* `\` makes the next character part of a name, as in CSS: `order\.line`. */
+/* `\` makes the next character part of a name, as in CSS: `order\.line`.
+   Backticks write a name exactly as the tree does, never a keyword:
+   `` `OrderLine` ``, `` `List<T>` ``, `` `any` ``. */
 NAME            ::= ( [a-z] | ESCAPED ) ( [a-z0-9] | ESCAPED )*
                     ( ( "-" | "--" ) ( [a-z0-9] | ESCAPED )+ )*
+                  | "`" [^`#x0A]+ "`"
 ESCAPED         ::= #x5C [^#x0A]
 /* A custom property, as in CSS: `--base-namespace`. */
 CUSTOM-NAME     ::= "--" NAME

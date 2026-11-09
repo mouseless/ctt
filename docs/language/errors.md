@@ -367,31 +367,6 @@ Import its schema, or write it in `@source schema` ([Schema](schema.md)):
 @import source tree "./model.json";
 ```
 
-## `missing-translation`
-
-A warning: a key [`localize()`](function.md#localize) gives that the source's
-locale lacks in a language. It's its own value there; a source with no locale at
-all gets one warning.
-
-```css
-@target { query-page { title: localize(plural(attr(id))); } }
-```
-
-```text
-main.bake:1:31: warning: 'Orders' has no 'tr' translation; it stays 'Orders' [missing-translation]
-```
-
-Add the key to the source's locale, in every language:
-
-```json
-{
-  "locale": {
-    "en": { "Orders": "Orders" },
-    "tr": { "Orders": "Siparişler" }
-  }
-}
-```
-
 ## `not-optional`
 
 `none` given to an attribute that isn't optional.
@@ -447,9 +422,10 @@ type { rank: 1 !absolutemax; }
 ## `reads-later`
 
 A warning: a rule reading a mark or a child node that a rule at the same order
-builds later, or an attribute that one edits later, as the rule never sees it.
-So is a build reading an attribute that a configure in its tier edits, since
-configures run after the tier's builds. It points at the filter.
+builds later, an attribute that one edits later, or a custom property that an
+[`add()`](function.md#add) changes later, as the rule never sees it. So is a
+build reading an attribute that a configure in its tier edits, since configures
+run after the tier's builds. It points at the filter, or at the `var()`.
 
 ```css
 @source {

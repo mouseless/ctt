@@ -90,11 +90,11 @@ the source's root. Rules filling one attribute merge as any
 @target {
   page { path: kebab(attr(id)); }
   page.query {
-    title: { text: localize(title(attr(id))); }
+    title: { text: title(attr(id)); }
     component: data-table { rows: 10; }
   }
   page.query::title page-title::actions(:method.initializer) {
-    content: button { label: localize(title(attr(id))); }
+    content: button { label: title(attr(id)); }
   }
   data-table::columns(.label) data-table--column { frozen: true; }
 }

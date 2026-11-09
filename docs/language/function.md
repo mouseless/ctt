@@ -100,6 +100,26 @@ attr(label, attr(id))     /* its label, or its ID without one */
 attr(id of select(property))   /* each property's ID */
 ```
 
+## `part()`
+
+```text
+<part> =
+part ── ( ──┬─ key ───┬── ) ──▶
+            ╰─ value ─╯
+```
+
+`part()` reads the attribute a rule stands on, its
+[pseudo-element](selector.md#pseudo-elements): `part(key)` its name, its key in
+the tree's JSON, and `part(value)` what it holds, on a target its source's. A
+rule selecting a node itself stands on the attribute the node sits in, as
+[`content`](declaration.md#content) does, so in a `locale` rule, `part(key)`
+gives `"locale"`:
+
+```css
+locale::any { file: concat("locale.", part(key), ".json"); }   /* "en", "fr" */
+locale::any { content: from-keys(var(--locales), part(value)); }
+```
+
 ## `var()`
 
 ```text
@@ -124,6 +144,28 @@ attributes are never read, it passes values down.
 
 `!default` sets it only if no sheet has yet, as in Sass, so a package marks its
 defaults and an app's `@config` overrides them, wherever it stands.
+
+## `add()`
+
+```text
+<add> =
+add ── ( ── CUSTOM-NAME ── , ── <value> ── ) ──▶
+```
+
+`add(--name, value)` gives the value and adds it to a custom property's list,
+once, as JavaScript's `Set.add` does. It changes the list where it's set, so one
+set in [`@config`](config.md) collects from every rule:
+
+```css
+@config { --locales: [] !default; }
+
+@target {
+  page { title: add(--locales, attr(id)); }   /* "Order", and --locales holds it */
+}
+```
+
+A rule reads the list as its [order](layer.md#run-flow) finds it, so one
+reading every `add()` comes after them all, as `!global max` does.
 
 ## Case conversions
 
@@ -319,80 +361,25 @@ without ── ( ── <value> ──┬── , ── <value> ──┬──
 without(split("A.B", "."), "A")   /* "B" */
 ```
 
-## `localize()`
+## `from-keys()`
 
 ```text
-<localize> =
-localize ── ( ── <value> ── ) ──▶
+<from-keys> =
+from-keys ── ( ── <value> ── , ── <value> ── ) ──▶
 ```
 
-`localize(key)` gives the key and adds it, with each language's value, to the
-target's locale. For instance, a source tree with two keys:
-
-```json
-{
-  "types": [ ... ],
-  "locale": {
-    "en": { "Order": "Order", "Customer": "Customer" },
-    "fr": { "Order": "Commande", "Customer": "Client" }
-  }
-}
-```
-
-And a rule localizing each page's title:
+`from-keys(keys, object)` builds an object from a list of keys, as JavaScript's
+`Object.fromEntries` builds one from pairs: each key holds the object's value,
+or the key itself when the object has none:
 
 ```css
-@target {
-  page { title: localize(attr(id)); }     /* attr(id): its source's ID */
-}
+from-keys(var(--locales), attr(fr))
+/* --locales: "Order", "Invoice"
+   fr:        { "Order": "Commande", "Customer": "Client" }
+   gives:     { "Order": "Commande", "Invoice": "Invoice" } */
 ```
 
-The target tree after the run holds `Order` only:
-
-```json
-{
-  "pages": [{ "title": "Order" }],
-  "locale": {
-    "en": { "Order": "Order" },
-    "fr": { "Order": "Commande" }
-  }
-}
-```
-
-`Customer` is left out: no rule localized it, and a declaration that lost adds
-nothing either.
-
-> [!WARNING]
->
-> A key missing from the source is its own value in every language, and the run
-> [warns](errors.md#missing-translation) about it; a source with no locale at
-> all gets one warning.
-
-### Locale
-
-The locale is part of each tree: a root named by [`@config`](config.md)'s
-`source-locale` and `target-locale`, its languages right below it, each a
-key-value object. It's imported with the source tree, and written out with the
-target one.
-
-```css
-@config {
-  source-locale: "locale";   /* the source tree's root holding it */
-  target-locale: "locale";   /* the target tree's */
-  default-language: "en";    /* the language the target always has */
-}
-
-@source schema {
-  locale: locale?;
-  locale { *: language; }
-  language { *: string; }
-}
-```
-
-A language is a key-value entry, whose key reads as its tree's [ID](tree.md#id)
-attribute: `locale > language` matches each one, and `attr(id)` gives `en` with
-the default config. An export naming a file per language waits on the target's
-languages having a source, [Export](export.md)'s Sourceless target nodes gap.
+[Examples](../examples.md#locale) builds a target's locale this way.
 
 ---
 

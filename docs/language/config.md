@@ -22,9 +22,6 @@ all. `CUSTOM-NAME` is a custom property's [name](sheet.md#names), `--` first:
 <setting-name> =
 ──┬─ source-id ────────┬──▶
   ├─ target-id ────────┤
-  ├─ source-locale ────┤
-  ├─ target-locale ────┤
-  ├─ default-language ─┤
   ╰─ out-dir ──────────╯
 
 <custom-values> =
@@ -39,28 +36,25 @@ all. `CUSTOM-NAME` is a custom property's [name](sheet.md#names), `--` first:
 
 Every setting takes a string. A custom property takes any literal, a list of
 them, or JSON, braces or brackets, for a `json`-typed attribute to read through
-[`var()`](function.md#var).
+[`var()`](function.md#var); `[]` is an empty list, for
+[`add()`](function.md#add) to fill.
 
 ```css
 @config {
   source-id: "name";
   target-id: "id";
-  source-locale: "locale";
-  target-locale: "locale";
-  default-language: "en" !default;   /* unless a sheet set it already */
   out-dir: "./out";
-  --initializer-names: "With" !default;
-  --sample-data: [1, 2, 3];          /* only for a json attribute, via var() */
+  --initializer-names: "With" !default;   /* unless a sheet set it already */
+  --locales: [] !default;
+  --sample-data: [1, 2, 3];               /* only for a json attribute, via var() */
 }
 ```
 
-| Setting                          | Default                               | Explained in                   |
-| -------------------------------- | ------------------------------------- | ------------------------------ |
-| `source-id`, `target-id`         | `"id"`                                | [Tree](tree.md#id)             |
-| `source-locale`, `target-locale` | `"locale"`                            | [Function](function.md#locale) |
-| `default-language`               | `"en"`                                | [Function](function.md#locale) |
-| `out-dir`                        | `"./.baked"`, next to the entry sheet | [Export](export.md#paths)      |
-| `--name`, a custom property      | none                                  | [Function](function.md#var)    |
+| Setting                     | Default                               | Explained in                |
+| --------------------------- | ------------------------------------- | --------------------------- |
+| `source-id`, `target-id`    | `"id"`                                | [Tree](tree.md#id)          |
+| `out-dir`                   | `"./.baked"`, next to the entry sheet | [Export](export.md#paths)   |
+| `--name`, a custom property | none                                  | [Function](function.md#var) |
 
 A setting's last value in require order wins; one given `!default` is set only
 if no sheet has set it yet, as in Sass, so a package marks its defaults and an

@@ -11,7 +11,7 @@ block with its type. Below, `NAME` is a [name](sheet.md#names):
 ```text
 <attribute> =
 ──┬─ NAME ─┬── : ── <type> ──┬───────┬── ; ──▶
-  ╰─ * ────╯                 ├─ ? ───┤
+  ╰─ any ──╯                 ├─ ? ───┤
                              ╰─ * ───╯
 
 <type> =
@@ -37,7 +37,7 @@ type {
   aliases: string*;
   labels: label-set?;
 
-  label-set { *: string; }
+  label-set { any: string; }
 }
 ```
 
@@ -47,8 +47,8 @@ type {
 | `?`        | none or one          | `dir: string?;`     |
 | `*`        | a list, none or more | `aliases: string*;` |
 
-As a name, `*` stands for any key, for key-value objects, as in `label-set`
-above.
+As a name, `any` stands for any key, for key-value objects, as in `label-set`
+above; `` `any` `` names the key `any` ([Names](sheet.md#names)).
 
 Each section below shows what a [rule](declaration.md) can give that type.
 
@@ -143,7 +143,8 @@ A literal alone is a default: `visible` stays `true` until a rule changes it.
 `|` joins types into a union, and an enum joins strings the same way. Rules give
 an enum's value as a string, e.g. `severity: "high";`.
 
-`json` takes literal JSON, as [declarations](declaration.md) write it.
+`json` takes literal JSON, as [declarations](declaration.md) write it, or what
+a function gives, e.g. [`from-keys()`](function.md#from-keys).
 
 ### Example
 

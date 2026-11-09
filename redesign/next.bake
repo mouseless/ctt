@@ -14,8 +14,9 @@
      operators wait for a sheet needing them
 */
 
-/* shared sheets: the theme tier, component defaults */
+/* shared sheets: the theme tier, component defaults, the locale */
 @require "./theme/*";
+@require "./locale";
 
 @config {
   source-id: "name";               // model.json names its nodes
@@ -42,8 +43,6 @@
    list, a literal a default, a | b a union, of literals an enum. A kind can be inline, data-table's
    column being data-table--column. It writes the same JSON Schema. */
 @source schema {
-  locale: locale?;
-
   type {
     entity: mark;
     locates: rel(type, locatable) opposite(queried-by, query)?;  // a query locates its locatable, which is queried by it
@@ -56,14 +55,11 @@
     title: string?;
     visible: true;
   }
-  locale { *: language; }
-  language { *: string; }
 }
 
 // there could be a file here as well for nodes, exactly like the source's: @import target schema "...";
 @target schema {
   pages: page*;
-  locale: locale?;
 
   page {
     path: string;
@@ -89,8 +85,6 @@
     variant: string?;
   }
   text { bold: boolean?; }
-  locale { *: language; }
-  language { *: string; }
 }
 
 @source {
@@ -99,7 +93,7 @@
   type.entity method#(var(--initializer-names)) { initializer: auto; }
   type.entity property:not([is-static]) {
     ui-data: {
-      title: localize(title(attr(name)));
+      title: add(--locales, title(attr(name)));
     }
   }
 
@@ -160,7 +154,7 @@
 @target {
   page { path: kebab(attr(name)); }
   page.query {
-    title: { text: localize(title(attr(name))); }
+    title: { text: add(--locales, title(attr(name))); }
     component: data-table { rows: 10; }
   }
 
@@ -171,7 +165,7 @@
      owner's x: v). A kind filter, :method,
      matches a target node or position by its source's kind. */
   page.query::title page-title::actions(:method.initializer) {
-    content: button { label: localize(title(attr(name))); }
+    content: button { label: add(--locales, title(attr(name))); }
   }
   page.query::title page-title::actions button:method.initializer {
     variant: "primary" !theme max;
@@ -195,9 +189,6 @@
   tree {
     page {
       file: concat("pages/", attr(dir), "/", kebab(attr(name)), ".page.json");
-    }
-    locale > language {
-      file: concat("locale.", attr(name), ".json");
     }
   }
 }

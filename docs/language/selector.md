@@ -123,13 +123,15 @@ or a [role](cross-link.md#roles)'s, `RELATION` a
 
 A name finds a name in the tree case-insensitively, its dashes dropped, so
 `#order-line` finds `OrderLine`; a [name](sheet.md#names) escapes a `.` as
-`\.`. `#(...)` takes a value, matched exactly:
+`\.`, and backticks match it exactly. `#(...)` takes a computed value, matched
+exactly:
 
 ```css
-type#order-line       /* OrderLine */
-type#order\.line      /* Order.Line, a dot in its name */
-type#("OrderLine")    /* OrderLine only, matched exactly */
-type#("List<T>")      /* symbols, as the tree writes them */
+type#order-line                           /* OrderLine */
+type#order\.line                          /* Order.Line, a dot in its name */
+type#`OrderLine`                          /* OrderLine only, matched exactly */
+type#`List<T>`                            /* symbols, as the tree writes them */
+method#(var(--initializer-names))         /* With, from a custom property */
 ```
 
 > [!NOTE]
@@ -208,22 +210,29 @@ circles.
 
 ```text
 <pseudo-element> =
-:: ── ATTRIBUTE ──┬─────────────────────────┬──▶
-                  ╰─ ( ── <filters> ── ) ───╯
+:: ──┬─ ATTRIBUTE ─┬──┬─────────────────────────┬──▶
+     ╰─ any ───────╯  ╰─ ( ── <filters> ── ) ───╯
 ```
 
 | Nonterminal | Defined in          |
 | ----------- | ------------------- |
 | `<filters>` | [Filters](#filters) |
 
-`::x` is attribute `x` itself, as a CSS pseudo-element is a part of an element.
-Alone, it's only for [`content`](declaration.md#content) or a list's
-positions; otherwise it starts a step:
+`::x` is attribute `x` as a part of its node, as a CSS pseudo-element is a part
+of an element. Alone, it's only for [`content`](declaration.md#content) or a
+list's positions; otherwise it starts a step:
 
 ```css
 type::locates -> type                       /* the type a query locates */
 page-title::actions(:method.initializer)    /* positions holding an initializer */
 type::keys(:first-child) -> property        /* the first key */
+```
+
+`::any` is every attribute a node has, as `*` is every element, for key-value
+objects; [`part(key)`](function.md#part) gives each one's name:
+
+```css
+locale::any { file: concat("locale.", part(key), ".json"); }   /* en, fr */
 ```
 
 `::x(...)` keeps the positions whose node matches, without descending into it.

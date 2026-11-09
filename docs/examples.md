@@ -72,7 +72,7 @@ methods as action buttons, and those buttons get labels.
   }
 
   page.query::title page-title::actions(:method.updater) {
-    content: button { label: localize(title(attr(name))); }
+    content: button { label: title(attr(name)); }
   }
 
   page.query::title page-title::actions button:method.updater {
@@ -83,6 +83,65 @@ methods as action buttons, and those buttons get labels.
 
 @export target tree "pages.json";
 ```
+
+## Locale
+
+A shared sheet writing the target's locale, a file per language, each holding
+only the keys rules used: a key with no translation holds itself, so a new one
+shows in the diff, ready to translate.
+
+```css
+/* locale.bake */
+@config { --locales: [] !default; }
+
+@source schema {
+  locale: locale?;
+  locale { any: json; }
+}
+
+@target schema {
+  locale: locale?;
+  locale { any: json; }
+}
+
+@map {
+  :root { locale: select(::locale); }
+}
+
+@target {
+  locale::any { content: from-keys(var(--locales), part(value)) !global max; }
+}
+
+@export target tree {
+  locale::any { file: concat("locale.", part(key), ".json"); }
+}
+```
+
+An app requires it and adds the keys it uses, in source or target rules:
+
+```css
+@require "./locale.bake";
+
+@target {
+  page { title: add(--locales, attr(name)); }
+}
+```
+
+With pages `Order` and `Invoice`, and this source locale:
+
+```json
+{ "locale": { "fr": { "Order": "Commande", "Customer": "Client" } } }
+```
+
+The run writes `locale.fr.json`:
+
+```json
+{ "Order": "Commande", "Invoice": "Invoice" }
+```
+
+[`add()`](language/function.md#add) collects the keys,
+[`from-keys()`](language/function.md#from-keys) cuts each language to them, and
+`!global max` waits for every page. A source with no locale writes nothing.
 
 ## Real baked features
 
@@ -117,7 +176,7 @@ actions column rules would match nothing. Both also use a `theme` tier and an
 
   dialog.ui-description::open > button {
     icon: "pi pi-eye";
-    label: localize(title(attr(name)));
+    label: add(--locales, title(attr(name)));
   }
 
   *:parameter.ui-description { content: textarea; }
@@ -157,7 +216,7 @@ actions column rules would match nothing. Both also use a `theme` tier and an
   }
 
   data-table::columns(.ui-data) column {
-    title: localize(attr(label of attr(ui-data)));
+    title: add(--locales, attr(label of attr(ui-data)));
     exportable: true;
   }
 

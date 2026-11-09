@@ -34,10 +34,6 @@ Found by migrating the docs; each stands as a quote or comment in the files
 named. Each is settled with the user, fixed in the docs where it stands, and
 dropped from here; in settling order:
 
-- [ ] **Sourceless target nodes:** what an export rule reads on a target node
-      with no source, such as the target locale's languages built by
-      `localize()` ([export.md](docs/language/export.md),
-      [function.md](docs/language/function.md))
 - [ ] **`:has()` on a target:** with `:source()` gone, whether `:has()` on a
       target node reads its source, as `#x`, `.x` and `[x]` do, or stays a
       build error with no stand-in ([selector.md](docs/language/selector.md))
@@ -104,8 +100,8 @@ goes, by concept:
 - [ ] remove [redesign/](redesign/) once all of it lives in the spec
 - [ ] audit for leftovers: grep the repo for the old syntax (`define`,
       `annotations {`, `c(`, `..query` as a relation, `source(`, `sibling(`,
-      `context(`, `get(`, `:first`) and for `Gap:` alerts and `gap:` comments,
-      and cross-check [ROADMAP.md](ROADMAP.md)
+      `context(`, `get(`, `:first`, `localize`, `#("`) and for `Gap:` alerts and
+      `gap:` comments, and cross-check [ROADMAP.md](ROADMAP.md)
 - [ ] `sample/`, `evals/baked-coverage/` and the evals' setups in the new
       syntax; `README.md`'s sample and its real output rerun
 - [ ] `editors/nvim/syntax/bake.vim` for the new keywords and symbols

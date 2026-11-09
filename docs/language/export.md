@@ -63,9 +63,7 @@ nodes a `file`:
     page {
       file: concat("pages/", attr(dir), "/", kebab(attr(id)), ".page.json");
     }
-    locale > language {
-      file: concat("locale.", attr(id), ".json");   /* gap: no source */
-    }
+    locale::any { file: concat("locale.", part(key), ".json"); }
   }
 }
 ```
@@ -81,13 +79,6 @@ overrides the earlier.
 >
 > Any sheet can export, and a run with no `@export` builds nothing,
 > `bake inspect` aside.
-
-> [!NOTE]
->
-> **Gap: Sourceless target nodes.** Export rules read a target node's attached
-> source, but the target locale's languages, built by
-> [`localize()`](function.md#localize), have none, so `attr(id)` can't name
-> their files yet.
 
 ## Paths
 
