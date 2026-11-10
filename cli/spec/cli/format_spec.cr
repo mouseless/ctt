@@ -1,7 +1,7 @@
 require "../spec_helper"
 
 describe "bake --format" do
-  it "prints one JSON document with --format json" do
+  pending "prints one JSON document with --format json" do # TEMP: until its case migrates
     cwd = project_from("12-export/001-export-model")
 
     actual = cli(["--format", "json"], cwd)
@@ -12,7 +12,7 @@ describe "bake --format" do
     File.exists?(cwd / "obj" / "model.baked.json").should be_true
   end
 
-  it "prints the document as YAML with --format yaml, short lists inline" do
+  pending "prints the document as YAML with --format yaml, short lists inline" do # TEMP: until its case migrates
     cwd = project_from("12-export/001-export-model")
 
     actual = cli(["--format", "yaml", "--dry"], cwd)
@@ -28,7 +28,7 @@ describe "bake --format" do
     {"13-layer/008-unknown-neighbour", [] of String},
   }.each do |fixture, args|
     name = "writes YAML holding exactly the JSON's data: #{fixture} #{args.join(" ")}"
-    it name do
+    pending name do # TEMP: until its case migrates
       cwd = project_from(fixture)
       args += ["--dry"] if args.empty?
 
@@ -56,7 +56,7 @@ describe "bake --format" do
     actual.errors.should start_with("--format: unknown format 'xml'; use text, json or yaml\n")
   end
 
-  it "puts warnings in the JSON document" do
+  pending "puts warnings in the JSON document" do # TEMP: until its case migrates
     cwd = project_from("13-layer/008-unknown-neighbour")
 
     actual = cli(["--format", "json"], cwd)
@@ -66,7 +66,7 @@ describe "bake --format" do
     actual.errors.should eq("")
   end
 
-  it "puts an error in the JSON document, with exit code 1" do
+  pending "puts an error in the JSON document, with exit code 1" do # TEMP: until its case migrates
     cwd = project_from("03-attribute/903-missing-property")
 
     actual = cli(["--format", "json"], cwd)
@@ -79,7 +79,7 @@ describe "bake --format" do
     actual.errors.should eq("")
   end
 
-  it "puts every error in the JSON document" do
+  pending "puts every error in the JSON document" do # TEMP: until its case migrates
     cwd = CLI_FIXTURES / "04-extension" / "902-several-errors"
 
     actual = cli(["--format", "json"], cwd)

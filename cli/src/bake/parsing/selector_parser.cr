@@ -47,7 +47,6 @@ module Bake::Parsing
     def parse_pseudo_element : Syntax::PseudoElement
       marker = cursor.advance
       name = expect_attached_name(marker)
-      raise Diagnostics::NotSupportedError.new(marker.position, "::#{name.text}") if @parsers.composing?
 
       Syntax::PseudoElement.new(name.text, marker.position, instance_filters)
     end

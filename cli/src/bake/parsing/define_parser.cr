@@ -36,7 +36,7 @@ module Bake::Parsing
       else
         raise UnknownDefineError.new(kind.position, kind.text, KINDS) unless UNBUILT.includes?(kind.text)
 
-        @parsers.skipped(kind.position, "#{SheetParser::DEFINE} #{kind.text}")
+        @parsers.skipped(kind.position, "define #{kind.text}")
         cursor.skip_block(cursor.expect(TokenKind::LeftBrace, "{"))
         nil
       end

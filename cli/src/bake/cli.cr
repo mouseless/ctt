@@ -398,7 +398,7 @@ module Bake
     private def summary(sheets : Int32, files : Int32, elapsed : Time::Span) : String
       paint = paint(@errors)
       took = "in #{milliseconds(elapsed)}"
-      took += "; nothing exported (export adds #{Baking::Result::EXPORTS.join(", ")})" if files.zero?
+      took += "; nothing exported (#{Parsing::SheetParser::EXPORT} adds #{Baking::Result::SOURCE})" if files.zero?
 
       "#{paint.style("baked", :green, bold: true)} #{count(sheets, "sheet")} into #{count(files, "file")} #{paint.gray(took)}"
     end

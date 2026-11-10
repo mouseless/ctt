@@ -24,7 +24,7 @@ module Bake::Baking
   # the annotation came from: a rule, or else the model's file.
   located_error MissingPropertyError, member : Domain::Member, named : String, property : String,
     message: "#{member.label}'s #{named} has no #{property}, which isn't nullable",
-    hint: Diagnostics::AskInspect.new(Result::ANNOTATIONS, "#{member.ref_id}::#{named}", property, id: true, misses: true)
+    hint: Diagnostics::AskInspect.new(Result::SOURCE, "#{member.ref_id}::#{named}", property, id: true, misses: true)
 
   sheet_error MissingTypeError, name : String, message: "'#{name}' needs a type, as in '#{name}: string'"
   sheet_error MixedEditsError, message: "every selector of the list must edit the same annotation, or none"

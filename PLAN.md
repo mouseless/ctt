@@ -31,29 +31,36 @@ keywords then syntax errors. The roadmap's items after this one build the rest.
 ### Corpus and code
 
 Together, case by case, TDD: rewrite a case in the new syntax, see it red, make
-it pass, refactor, then the next. The first case switches the parser: every case
-not yet rewritten, and `evals/baked-coverage/`, goes pending until its turn, and
-`agent_docs_spec.cr` until the agent docs move. Expected order, revised as it
-goes, by concept:
+it pass, refactor, then the next; at most 5 cases a bulk, each reviewed. The
+first case switches the parser: every case not yet rewritten, and
+`evals/baked-coverage/`, goes pending until its turn, and `agent_docs_spec.cr`
+until the agent docs move. The cases build up in the language docs' flow, page
+by page, each case rewritten on what the earlier ones built:
 
 - [x] reorganize `specs/` first, in today's syntax: a group per concept, in the
       README's order, each case moved to the concept it's about, every case
       still green
-- [ ] the smallest slice (today's `04-extension/001-add-annotation`):
-      `@import source schema`, a mark in `@source schema`, `@source` giving
-      `auto`, the mark stored on the node
-- [ ] the rest of the sheet and config cases: `@require`, `@config`, syntax
-      errors, unbuilt `@map` and `@target` warned and skipped
-- [ ] tree, schema and import cases: schema files, inline trees, merging,
-      kinds, `ref()`, attributes
-- [ ] attribute and rule cases: marks, child nodes, their lists, `none`, values,
-      filters
-- [ ] layer cases: `@layer`, orders on at-rules, a level's offsets
-      from -5000 to +5000 (`OrderParser::SLOT`, renamed after offsets), `!default`
-      only before an order,
-      no `order` in `@config`: an at-rule's default is `main base`
-- [ ] export cases: `@export`'s source side, in any sheet, each its own,
-      the last one writing a file winning, paths inside `@config`'s `out-dir`
+- [x] the switch, `00-sheet/001-entry-sheet`: sheet.md's typical entry sheet,
+      every at-rule and its comments, a required sheet exporting the source tree
+      unchanged, the target side warned and skipped, `inspect source` on it.
+      Left for later cases: `MIGRATED` in `fixtures_spec.cr` lists the cases
+      that run; the other specs that still use the old syntax are `pending`,
+      tagged `# TEMP: until its case migrates`; `DefineParser` is unreachable,
+      kept for `@layer` and marks; the CLI's help and messages still say
+      `annotations`, `import` and `src`
+- [ ] the rest of sheet: requires in depth, paths, comments as reasons, names,
+      syntax errors
+- [ ] tree, schema and attribute: inline trees, merging, IDs, kinds, attributes
+- [ ] extension and cross-link: marks, child nodes, their lists, `ref()`
+- [ ] import: schema and tree files
+- [ ] rule, selector, declaration and function: `none`, values, filters
+- [ ] target: unbuilt `@map` and `@target` warned and skipped
+- [ ] export: `@export`'s source side, in any sheet, each its own, the last one
+      writing a file winning, paths inside `@config`'s `out-dir`
+- [ ] layer: `@layer`, orders on at-rules, a level's offsets from -5000 to
+      +5000 (`OrderParser::SLOT`, renamed after offsets), `!default` only before
+      an order, no `order` in `@config`: an at-rule's default is `main base`
+- [ ] config
 - [ ] error codes: every error and warning carries its code from
       [errors.md](docs/language/errors.md), in the output and in the corpus's
       diagnostics

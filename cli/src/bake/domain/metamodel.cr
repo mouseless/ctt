@@ -11,7 +11,6 @@ module Bake::Domain
     DEFAULT     = "default"
     TYPE        = "type"
     X_REF       = "x-ref"
-    FIELD       = "$annotations"
     ROOT        = "(root)"
 
     getter root : Kind
@@ -22,7 +21,7 @@ module Bake::Domain
 
     def self.from_json(json : JSON::Any) : Metamodel
       defs = json[DEFS]?.try(&.as_h?) || {} of String => JSON::Any
-      names = defs.select { |_, schema| kind?(schema) }.keys.to_set
+      names = defs.keys.select { |name| kind?(name) }.to_set
       kinds = names.to_h { |name| {name, kind(name, defs[name], names)} }
 
       new(kind(ROOT, json, names), kinds)
@@ -36,8 +35,9 @@ module Bake::Domain
       kinds.each_value.map(&.keyword).to_a
     end
 
-    private def self.kind?(schema : JSON::Any) : Bool
-      properties(schema)[FIELD]?.try { |field| field[REF]?.try(&.as_s?) } == ANNOTATIONS
+    # Every `$def` is a kind, but the language's own, named with a `$`.
+    private def self.kind?(name : String) : Bool
+      !name.starts_with?('$')
     end
 
     private def self.kind(name : String, schema : JSON::Any, names : Set(String)) : Kind

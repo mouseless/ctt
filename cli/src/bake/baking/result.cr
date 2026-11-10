@@ -11,15 +11,13 @@ module Bake::Baking
   # What a run made, in memory: Write turns it into files, or inspect answers
   # from it.
   class Result
-    MODEL   = "model"
-    EXPORTS = [MODEL, "pages", "locale"]
     # Where a selector that doesn't parse says the error is.
     SELECTOR = "selector"
     # Where a target that isn't built yet says the error is.
-    TARGET      = "target"
-    ANNOTATIONS = "annotations"
-    TARGETS     = [ANNOTATIONS, "relations", "slots", "nodes"]
-    PSEUDO      = "::"
+    TARGET  = "target"
+    SOURCE  = Parsing::ImportParser::SOURCE
+    TARGETS = [SOURCE, "map", Parsing::ImportParser::TARGET]
+    PSEUDO  = "::"
     # `file:line:column`, a rule's location: what a selector never ends with.
     LOCATION = /:\d+:\d+\z/
 
@@ -30,7 +28,7 @@ module Bake::Baking
 
     # What an export writes; nil for one this run can't produce yet.
     def export(name : String) : JSON::Any?
-      @model.to_json_any if name == MODEL
+      @model.to_json_any if name == SOURCE
     end
 
     # What hit the members the selector names and, with `misses`, what
@@ -43,7 +41,7 @@ module Bake::Baking
       end
 
       target = question.target
-      raise NotBuiltTargetError.new(TARGET, target.to_s) unless target == ANNOTATIONS
+      raise NotBuiltTargetError.new(TARGET, target.to_s) unless target == SOURCE
 
       pseudo, members = members(question)
       judged = @replay.try(&.trace(members)) if question.misses

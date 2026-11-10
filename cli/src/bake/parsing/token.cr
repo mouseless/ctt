@@ -1,6 +1,7 @@
 module Bake::Parsing
   enum TokenKind
     Name
+    AtKeyword
     Text
     Template
     CustomProperty

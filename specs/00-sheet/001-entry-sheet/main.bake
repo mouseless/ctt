@@ -1,0 +1,24 @@
+/* other sheets: shared rules, a theme */
+@require "./base";
+
+/* settings and custom properties */
+@config {}
+
+/* the source tree: its shape and data, and what this sheet adds to the shape */
+@import source {
+  schema: "../../model.schema.json";
+  tree: "./model.json";
+}
+@source schema {}
+
+/* the target tree's shape, and what this sheet adds to it */
+@import target schema "./pages.schema.json";
+@target schema {}
+
+/* the transformation: source rules, map rules, target rules */
+@source {}
+@map {}
+@target {}
+
+/* what the run writes */
+@export target {}

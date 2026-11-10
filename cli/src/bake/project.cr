@@ -44,7 +44,7 @@ module Bake
       program = compiler.compile
       @timings[STAGE_PARSE] = bundle.parse_time
       @timings[STAGE_PREPARE] = Time.instant - started - bundle.parse_time
-      fail(settings.errors + exports.errors + compiler.errors)
+      fail(settings.errors + compiler.errors)
 
       Prepared.new(program, model, exports, bundle.sheet_count)
     end

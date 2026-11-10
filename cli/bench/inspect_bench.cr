@@ -46,7 +46,7 @@ result = project.run(prepared, traced: true)
 text = Bake::Output::AnswerText.new
 
 def question(selector : String, misses = false) : Bake::Output::Question
-  Bake::Output::Question.new(Bake::Baking::Result::ANNOTATIONS, selector, misses: misses)
+  Bake::Output::Question.new(Bake::Baking::Result::SOURCE, selector, misses: misses)
 end
 
 {

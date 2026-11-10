@@ -1,0 +1,5 @@
+- command: bake inspect source 'type'
+  expected:
+  - members:
+    - member: Order
+      names: []

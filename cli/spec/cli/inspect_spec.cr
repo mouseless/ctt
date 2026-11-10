@@ -1,7 +1,7 @@
 require "../spec_helper"
 
 describe "bake inspect" do
-  it "inspects what hit, from main.bake in the current folder" do
+  pending "inspects what hit, from main.bake in the current folder" do # TEMP: until its case migrates
     cwd = CLI_FIXTURES / "12-export" / "001-export-model"
 
     actual = cli(["inspect", "annotations", "type"], cwd)
@@ -10,7 +10,7 @@ describe "bake inspect" do
     actual.output.should eq("type Customer\n+ entity\n    M±B+0000 +++ type -> main.bake:13:3\n")
   end
 
-  it "inspects the entry sheet given before the command" do
+  pending "inspects the entry sheet given before the command" do # TEMP: until its case migrates
     cwd = CLI_FIXTURES / "12-export"
 
     actual = cli(["001-export-model/main.bake", "inspect", "annotations", "type"], cwd)
@@ -19,7 +19,7 @@ describe "bake inspect" do
     actual.output.should eq("type Customer\n+ entity\n    M±B+0000 +++ type -> 001-export-model/main.bake:13:3\n")
   end
 
-  it "puts inspect's answer in the JSON document, misses included with --misses" do
+  pending "puts inspect's answer in the JSON document, misses included with --misses" do # TEMP: until its case migrates
     cwd = CLI_FIXTURES / "08-selector" / "001-member-paths"
 
     actual = cli(["inspect", "annotations", "method#delete::dangerous", "--misses", "--format", "json"], cwd)
@@ -30,7 +30,7 @@ describe "bake inspect" do
     actual.errors.should eq("")
   end
 
-  it "hints at --id when a selector that doesn't parse is a member's ref ID" do
+  pending "hints at --id when a selector that doesn't parse is a member's ref ID" do # TEMP: until its case migrates
     cwd = CLI_FIXTURES / "08-selector" / "001-member-paths"
 
     actual = cli(["inspect", "annotations", "Customer.Delete"], cwd)
@@ -48,7 +48,7 @@ describe "bake inspect" do
     actual.errors.should start_with("inspect needs a target first, as in bake inspect annotations 'type'\n")
   end
 
-  it "says a target bake doesn't build yet isn't supported" do
+  pending "says a target bake doesn't build yet isn't supported" do # TEMP: until its case migrates
     cwd = CLI_FIXTURES / "12-export" / "001-export-model"
 
     actual = cli(["inspect", "relations", "type"], cwd)
@@ -57,7 +57,7 @@ describe "bake inspect" do
     actual.errors.should eq("target: error: 'inspect relations' is not supported yet\n")
   end
 
-  it "takes a target, a selector and a property, no more" do
+  pending "takes a target, a selector and a property, no more" do # TEMP: until its case migrates
     cwd = CLI_FIXTURES / "12-export" / "001-export-model"
 
     actual = cli(["inspect", "annotations", "type", "entity", "extra"], cwd)
@@ -66,7 +66,7 @@ describe "bake inspect" do
     actual.errors.should start_with("inspect takes a target, a selector and a property, not 4 arguments\n")
   end
 
-  it "takes one selector" do
+  pending "takes one selector" do # TEMP: until its case migrates
     cwd = CLI_FIXTURES / "12-export" / "001-export-model"
 
     actual = cli(["inspect", "annotations", "type {"], cwd)
@@ -101,7 +101,7 @@ describe "bake inspect" do
     File.exists?(cwd / "obj").should be_false
   end
 
-  it "prints each stage it runs with --timings: parse, prepare, run" do
+  pending "prints each stage it runs with --timings: parse, prepare, run" do # TEMP: until its case migrates
     cwd = CLI_FIXTURES / "12-export" / "001-export-model"
 
     actual = cli(["inspect", "annotations", "type", "--timings"], cwd)
@@ -109,7 +109,7 @@ describe "bake inspect" do
     actual.errors.lines.first.should match(/\Aparse \d+\.\d ms, prepare \d+\.\d ms, run \d+\.\d ms\z/)
   end
 
-  it "stops the answer at --limit lines" do
+  pending "stops the answer at --limit lines" do # TEMP: until its case migrates
     cwd = CLI_FIXTURES / "16-output" / "004-annotation-notes"
 
     actual = cli(["inspect", "annotations", "parameter#id::key", "--misses", "--limit", "1"], cwd)

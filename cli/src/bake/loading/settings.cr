@@ -24,7 +24,7 @@ module Bake::Loading
     end
 
     private def apply_order(target : Syntax::Setting) : Nil
-      unless Parsing::SheetParser::TARGETS.includes?(target.name)
+      unless Baking::Result::TARGETS.includes?(target.name)
         raise UnknownTargetError.new(target.position, target.name)
       end
 

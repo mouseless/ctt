@@ -11,7 +11,7 @@ module Bake::Loading
       metamodel = self.metamodel
       return {metamodel, model(metamodel)} if with_model
 
-      first = @sources.find { |source, _| source.kind == Parsing::DefineParser::MODEL }
+      first = @sources.find { |source, _| source.kind == Parsing::ImportParser::TREE }
       raise ModelWithoutMetamodelError.new(first[0].position) if first && !metamodel
 
       {metamodel, Domain::Model.empty}
@@ -20,7 +20,7 @@ module Bake::Loading
     # Every `define model` in import order, each file of a glob in path order,
     # merged by id.
     private def model(metamodel : Domain::Metamodel?) : Domain::Model
-      models = @sources.select { |source, _| source.kind == Parsing::DefineParser::MODEL }
+      models = @sources.select { |source, _| source.kind == Parsing::ImportParser::TREE }
       return Domain::Model.empty if models.empty?
 
       metamodel || raise ModelWithoutMetamodelError.new(models.first[0].position)
@@ -44,7 +44,7 @@ module Bake::Loading
     end
 
     private def metamodel : Domain::Metamodel?
-      source, folder = @sources.reverse.find { |source, _| source.kind == Parsing::DefineParser::METAMODEL } || return nil
+      source, folder = @sources.reverse.find { |source, _| source.kind == Parsing::ImportParser::SCHEMA } || return nil
       shown, text, origin = read(source, folder)
       json = parse(text, shown, origin)
 

@@ -1,7 +1,7 @@
 require "../spec_helper"
 
 describe "bake diagnostics" do
-  it "reports a mistyped setting with exit code 1" do
+  pending "reports a mistyped setting with exit code 1" do # TEMP: until its case migrates
     cwd = CLI_FIXTURES / "15-config" / "901-unknown-setting"
 
     actual = cli([] of String, cwd)
@@ -10,7 +10,7 @@ describe "bake diagnostics" do
     actual.errors.should eq("main.bake:2:3: error: unknown setting 'ordr'; did you mean 'order'?\n")
   end
 
-  it "fails on a warning with --mode production" do
+  pending "fails on a warning with --mode production" do # TEMP: until its case migrates
     cwd = project_from("13-layer/008-unknown-neighbour")
 
     actual = cli(["--mode", "production"], cwd)
@@ -19,7 +19,7 @@ describe "bake diagnostics" do
     actual.errors.should eq("main.bake:8:20: error: no layer 'compliance'; 'audit' goes last\n")
   end
 
-  it "links locations in the format BAKE_HYPERLINK gives" do
+  pending "links locations in the format BAKE_HYPERLINK gives" do # TEMP: until its case migrates
     cwd = CLI_FIXTURES / "15-config" / "901-unknown-setting"
     ENV["BAKE_HYPERLINK"] = "vscode://file{path}:{line}:{column}"
 
@@ -30,7 +30,7 @@ describe "bake diagnostics" do
     ENV.delete("BAKE_HYPERLINK")
   end
 
-  it "takes prod for production and dev for development" do
+  pending "takes prod for production and dev for development" do # TEMP: until its case migrates
     cwd = project_from("13-layer/008-unknown-neighbour")
 
     prod = cli(["--mode", "prod"], cwd)

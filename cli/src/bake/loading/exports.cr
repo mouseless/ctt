@@ -1,22 +1,13 @@
-require "../diagnostics/collecting"
-
 module Bake::Loading
-  # What the entry sheet exports, and where: the last path per export wins,
-  # relative to the entry sheet.
+  # What the sheets export, and where: the last path per tree wins, relative
+  # to the out folder next to the entry sheet.
   class Exports
-    include Diagnostics::Collecting
+    OUT_DIR = ".baked"
 
     getter paths = {} of String => Path
 
-    def initialize(settings : Array(Syntax::Setting), folder : Path)
-      settings.each do |setting|
-        checking do
-          raise UnknownExportError.new(setting.position, setting.name) unless Baking::Result::EXPORTS.includes?(setting.name)
-          raise Diagnostics::NotSupportedError.new(setting.position, setting.name) unless setting.name == Baking::Result::MODEL
-
-          @paths[setting.name] = folder / setting.values.first.text
-        end
-      end
+    def initialize(exports : Array(Syntax::Export), folder : Path)
+      exports.each { |export| @paths[export.tree] = folder / OUT_DIR / export.path.text }
     end
   end
 end

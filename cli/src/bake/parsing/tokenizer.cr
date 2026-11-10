@@ -6,6 +6,7 @@ module Bake::Parsing
     QUOTE         = '"'
     BACKTICK      = '`'
     ESCAPE        = '\\'
+    AT            = '@'
     DASH          = '-'
     ORDER_MARK    = '!'
     ORDER_ENDS    = {'{', '}', ';', '!', '\n'}
@@ -89,6 +90,7 @@ module Bake::Parsing
       char = peek
       return token(TokenKind::EndOfFile, "", start) unless char
       return token(TokenKind::Name, read_name, start) if char.ascii_lowercase? || char == ESCAPE
+      return token(TokenKind::AtKeyword, read_at_keyword, start) if char == AT && peek(1).try(&.ascii_lowercase?)
       return token(TokenKind::Text, read_text(start, QUOTE), start) if char == QUOTE
       return token(TokenKind::Template, read_text(start, BACKTICK), start) if char == BACKTICK
       return token(TokenKind::CustomProperty, read_custom_property, start) if custom_property_start?
@@ -100,6 +102,13 @@ module Bake::Parsing
       symbol.size.times { advance }
 
       token(Symbols::TABLE[symbol], symbol, start)
+    end
+
+    # `@source`, a name after '@', as CSS writes an at-rule.
+    private def read_at_keyword : String
+      advance
+
+      "#{AT}#{read_name}"
     end
 
     # `--base-namespace`, as CSS writes a custom property.

@@ -1,83 +1,93 @@
 module Bake::Parsing
   class SheetParser
-    DEFINE  = "define"
-    IMPORT  = "import"
-    CONFIG  = "config"
-    EXPORT  = "export"
-    TARGETS = {"annotations", "relations", "slots", "nodes"}
-    BUILT   = {"annotations"}
-    # Compose targets, where a pseudo-element is a slot.
-    COMPOSE = {"slots", "nodes"}
+    REQUIRE  = "@require"
+    CONFIG   = "@config"
+    IMPORT   = "@import"
+    SOURCE   = "@source"
+    MAP      = "@map"
+    TARGET   = "@target"
+    EXPORT   = "@export"
+    AT_RULES = [REQUIRE, CONFIG, IMPORT, SOURCE, MAP, TARGET, EXPORT]
+    SCHEMA   = "schema"
 
     def initialize(@parsers : ParserRegistry)
     end
 
     def parse : Syntax::Sheet
-      definitions = [] of Syntax::AnnotationDefinition
-      items = [] of Syntax::Target | Syntax::Import | Syntax::ConfigBlock | Syntax::ExportBlock | Syntax::LayerEntry | Syntax::Source
+      items = [] of Syntax::Item
       until cursor.at_end?
-        @parsers.recovering { parse_item(definitions, items) }
+        @parsers.recovering { parse_item(items) }
       end
 
-      Syntax::Sheet.new(definitions, items, @parsers.warnings)
+      Syntax::Sheet.new([] of Syntax::AnnotationDefinition, items, @parsers.warnings)
     end
 
-    private def parse_item(definitions : Array(Syntax::AnnotationDefinition), items : Array(Syntax::Target | Syntax::Import | Syntax::ConfigBlock | Syntax::ExportBlock | Syntax::LayerEntry | Syntax::Source)) : Nil
-      if cursor.word?(DEFINE)
-        case defined = @parsers.defines.parse
-        in Syntax::Source                      then items << defined
-        in Array(Syntax::AnnotationDefinition) then definitions.concat(defined)
-        in Array(Syntax::LayerEntry)           then items.concat(defined)
-        in Nil
+    private def parse_item(items : Array(Syntax::Item)) : Nil
+      at_rule = cursor.current
+      raise ExpectedError.new(at_rule.position, "an at-rule (#{AT_RULES.join(", ")})", cursor.describe(at_rule)) unless at_rule.kind.at_keyword?
+
+      case at_rule.text
+      when REQUIRE then items << parse_require
+      when CONFIG  then items << @parsers.configs.parse
+      when IMPORT  then items.concat(@parsers.imports.parse_import)
+      when EXPORT  then items.concat(@parsers.imports.parse_export)
+      when SOURCE, MAP, TARGET
+        if schema?
+          parse_schema
+        elsif rules = parse_rules
+          items << rules
         end
-      elsif cursor.word?(IMPORT)
-        items << parse_import
-      elsif cursor.word?(CONFIG)
-        items << @parsers.configs.parse
-      elsif cursor.word?(EXPORT)
-        start = cursor.advance
-        items << Syntax::ExportBlock.new(@parsers.configs.parse_body, start.position)
-      elsif target_start?
-        target = parse_target
-        items << target if BUILT.includes?(target.kind)
       else
-        raise ExpectedError.new(cursor.current.position, "'#{IMPORT}', '#{CONFIG}', '#{EXPORT}', '#{DEFINE}' or a target (#{TARGETS.join(", ")})", cursor.describe(cursor.current))
+        raise ExpectedError.new(at_rule.position, "an at-rule (#{AT_RULES.join(", ")})", cursor.describe(at_rule))
       end
     end
 
-    private def parse_import : Syntax::Import
+    private def parse_require : Syntax::Require
       cursor.advance
       raise ExpectedError.new(cursor.current.position, "a path in quotes", cursor.describe(cursor.current)) unless cursor.current.kind.text?
 
       path = cursor.advance
       @parsers.keeping { cursor.expect(TokenKind::Semicolon, ";") }
 
-      Syntax::Import.new(path.text, path.position)
+      Syntax::Require.new(path.text, path.position)
     end
 
-    # A target bake doesn't build yet is still parsed, so its syntax errors
-    # show, then skipped with a warning.
-    private def parse_target : Syntax::Target
-      kind = cursor.advance
-      built = BUILT.includes?(kind.text)
-      @parsers.skipped(kind.position, kind.text) unless built
+    # `@source schema { ... }` adds to the source schema; nothing in it is
+    # built yet. A target schema is skipped whole.
+    private def parse_schema : Nil
+      at_rule = cursor.advance
+      cursor.advance
+      open = cursor.expect(TokenKind::LeftBrace, "{")
+      if at_rule.text == TARGET
+        @parsers.skipped(at_rule.position, "#{TARGET} #{SCHEMA}")
+        return cursor.skip_block(open)
+      end
+
+      cursor.until_closed(open) do
+        @parsers.recovering { raise Diagnostics::NotSupportedError.new(cursor.current.position, "#{SOURCE} #{SCHEMA}") }
+      end
+    end
+
+    # A block of rules. One bake doesn't build yet, `@map` or `@target`, is
+    # still parsed, so its syntax errors show, then skipped with a warning.
+    private def parse_rules : Syntax::Target?
+      at_rule = cursor.advance
+      built = at_rule.text == SOURCE
+      @parsers.skipped(at_rule.position, at_rule.text) unless built
       order, default = @parsers.orders.parse
-      @parsers.keeping { raise DefaultPlacementError.new(kind.position) if default }
+      @parsers.keeping { raise DefaultPlacementError.new(at_rule.position) if default }
 
       open = cursor.expect(TokenKind::LeftBrace, "{")
       rules = [] of Syntax::Rule
-      parse = -> do
-        @parsers.composing(COMPOSE.includes?(kind.text)) do
-          cursor.until_closed(open) { @parsers.recovering { rules.concat(@parsers.rules.parse) } }
-        end
-      end
+      parse = -> { cursor.until_closed(open) { @parsers.recovering { rules.concat(@parsers.rules.parse) } } }
       built ? parse.call : @parsers.unbuilt { parse.call }
 
-      Syntax::Target.new(kind.text, kind.position, order, rules)
+      Syntax::Target.new(at_rule.text.lchop, at_rule.position, order, rules) if built
     end
 
-    private def target_start? : Bool
-      cursor.current.kind.name? && TARGETS.includes?(cursor.current.text)
+    # `@source schema`, not `@source { ... }`.
+    private def schema? : Bool
+      cursor.peek.kind.name? && cursor.peek.text == SCHEMA
     end
 
     private def cursor : TokenCursor

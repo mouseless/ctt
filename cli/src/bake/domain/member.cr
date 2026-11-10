@@ -6,7 +6,7 @@ module Bake::Domain
   # A member of a kind, wrapping its own JSON object: edits change the JSON,
   # which is what the model exports.
   class Member
-    NAME        = "name"
+    NAME        = "id"
     ANNOTATIONS = "$annotations"
 
     getter kind : Kind

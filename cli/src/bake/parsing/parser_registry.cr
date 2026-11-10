@@ -4,25 +4,16 @@ module Bake::Parsing
     getter sheet : SheetParser { SheetParser.new(self) }
     getter defines : DefineParser { DefineParser.new(self) }
     getter configs : ConfigParser { ConfigParser.new(self) }
+    getter imports : ImportParser { ImportParser.new(self) }
     getter orders : OrderParser { OrderParser.new(self) }
     getter rules : RuleParser { RuleParser.new(self) }
     getter selectors : SelectorParser { SelectorParser.new(self) }
     getter declarations : DeclarationParser { DeclarationParser.new(self) }
     getter errors = [] of Error
     getter warnings = [] of Diagnostics::Diagnostic
-    # Inside a compose target, where `::name` is a slot; not built yet.
-    getter? composing = false
 
     def initialize(tokens : Array(Token))
       @cursor = TokenCursor.new(tokens)
-    end
-
-    # Parses a target's rules, knowing whether it composes.
-    def composing(flag : Bool, &) : Nil
-      @composing = flag
-      yield
-    ensure
-      @composing = false
     end
 
     # A block bake doesn't build yet, `what` naming it: a warning, and the
