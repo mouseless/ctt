@@ -217,7 +217,9 @@ playground's `*.page.json` and `locale.*.json` (baked's
   which nodes get a page is unsaid; map rules and the standard library settle
   it, so check the probe's task against them
 - done with their trace, as for relations, per rule and node, and `inspect map`
-  and `inspect target` reading it
+  and `inspect target` reading it, headed as
+  [inspect.md](docs/inspect.md#the-target) shows, the source line's parentheses
+  gray on a terminal
 - built in the shape the speed work needs
   ([speed.md](docs/speed.md)): selectors matched top-down
   through one automaton, each node's context state and key known on entering

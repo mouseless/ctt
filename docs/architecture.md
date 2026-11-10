@@ -226,10 +226,12 @@ resolves references: each `x-ref` field's ref ID becomes the node it names,
 which `[field ...]` filters follow (`Node#related`), as they do into a child
 node.
 
-A child node in a single attribute has no ID: its `Node` knows the attribute,
-and its ref ID is its owner's and that attribute's, `Order::ui-route`. A rule
-builds one with `Tree#build`, last in `nodes`, and a renewal or `none` detaches
-the old one, which keeps its place there, so a replay's indexes still match.
+A node's `Id` is given, or, where its kind declares no `id`, generated, hashed
+from its owner's ref ID, the attribute holding it and its index in a list:
+FNV-1a, finished by MurmurHash3's mix, so siblings' IDs differ from the first
+digit and inspect can show them short (`Id#shown`). A rule builds a child node
+with `Tree#build`, last in `nodes`, and a renewal or `none` detaches the old
+one, which keeps its place there, so a replay's indexes still match.
 
 `Compiler` checks every rule against the schema. It turns each declaration into
 a `Step`, placed by its order (`Layers`, below), and sorts the steps into a
@@ -369,7 +371,7 @@ Each folder of `cli/src/bake/` is one namespace:
 | `parsing/`     | the tokenizer and the parsers                         |
 | `syntax/`      | what parsing produces: sheets, rules, selectors       |
 | `loading/`     | Prepare's reading: sheets, paths, settings, sources   |
-| `domain/`      | the schema, tree, nodes and naming                    |
+| `domain/`      | the schema, tree, nodes, IDs and naming               |
 | `filters/`     | selector filters                                      |
 | `baking/`      | the compiler, program, layers, trace and result       |
 | `diagnostics/` | errors, warnings and "did you mean" hints             |

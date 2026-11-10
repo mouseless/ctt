@@ -2,7 +2,7 @@
 
 > [!WARNING]
 >
-> Not built yet: `any`, and rules writing lists of child nodes
+> Not built yet: `any`, lists of marks, and rules writing lists of child nodes
 > ([Declaration](declaration.md#a-list-of-child-nodes)).
 
 Marks and child nodes are [attributes](attribute.md) that extend the tree, and
@@ -43,14 +43,17 @@ mark ──┬──────────────────────
   type {
     entity: mark?;
     route: mark(string)?;
+    tags: mark(string)*;
   }
 }
 ```
 
-`mark` alone is `mark(true)`: `auto` or `true` marks it, `false` unmarks it,
-and `none` clears it. A literal gives a mark its default and its type, and
+`mark` alone is `mark(true)`: `auto` or `true` marks it, `false` unmarks it, and
+`none` clears it. A literal gives a mark its default and its type, and
 `mark(string)`, `mark(number)` and `mark(boolean)` a type with no default. A
-mark most nodes lack is optional, `mark?`, missing until a rule gives it.
+mark most nodes lack is optional, `mark?`, missing until a rule gives it, and
+`tags` above is a [list](attribute.md#lists) of them, which takes a type:
+`mark*` would hold `true` alone, so it's an [error](errors.md#invalid-type).
 Defaults and `auto` work as on any [attribute](attribute.md#values):
 
 | Declared            | On load | `auto` when missing | Missing at the end    |
@@ -94,6 +97,7 @@ value.
       "properties": {
         "entity": { "$ref": "#/$defs/$Mark" },
         "route": { "$ref": "#/$defs/$Mark", "type": "string" },
+        "tags": { "type": "array", "items": { "$ref": "#/$defs/$Mark", "type": "string" } },
         "hidden": { "$ref": "#/$defs/$Mark", "default": false }
       }
     }
@@ -130,8 +134,9 @@ kind, or with `any`, which takes a node of any kind, the rule naming which:
 }
 ```
 
-A kind-typed attribute takes `auto`, `{ ... }` or `none`; an `any` one takes
-`kind`, `kind { ... }`, `none`, or `auto`, leaving its kind to another rule.
+A kind-typed attribute takes `auto`, `{ ... }`, JSON, `empty` or `none`; an
+`any` one takes `kind`, `kind { ... }`, `none`, or `auto`, leaving its kind to
+another rule.
 
 `auto` builds the child node as its kind gives it, defaults filled in. The
 tree's own children build the same way, e.g. `properties: property*`.

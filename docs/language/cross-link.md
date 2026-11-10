@@ -177,7 +177,7 @@ cases are a build [error](errors.md#role-conflict):
 
 `::x ->` crosses a relation, `..x` has one, `[x[...]]` filters its far end, as a
 [reference's](#references) does, and `.role` on the far end is one; `.x` on the
-relation's side is an [error](errors.md#mark-on-relation):
+relation's side is an [error](errors.md#dot-filter):
 
 ```css
 type::label -> property   /* the property a type's label points to */

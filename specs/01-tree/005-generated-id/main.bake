@@ -1,0 +1,18 @@
+@import source schema "./source.schema.json";
+
+@source tree {
+  "parents": [
+    {
+      "id": "Parent",
+      "children": [
+        { "flag": false },
+        { "flag": false }
+      ]
+    }
+  ]
+}
+
+@source {
+  /* a child declares no id: the run generates one */
+  child { flag: true; }
+}

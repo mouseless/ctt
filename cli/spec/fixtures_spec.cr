@@ -23,6 +23,7 @@ MIGRATED = Set{
   "01-tree/002-ref-id",
   "01-tree/003-merging",
   "01-tree/004-unvalidated-data",
+  "01-tree/005-generated-id",
   "01-tree/901-missing-schema",
   "01-tree/902-id-edited",
   "02-schema/001-schema-block",

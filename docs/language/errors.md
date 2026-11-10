@@ -137,6 +137,29 @@ main.bake:2:3: error: method 'Orders.Get': a GET action can't take a body [decla
 Change the tree or the rules so that no node matches, here by dropping the GET
 action's body parameter.
 
+## `dot-filter`
+
+`.x` on primitive data, a primitive, a list of them or `json`, which `[x]`
+tests, or on a relation's side, which `..x` selects
+([Cross-link](cross-link.md#reading)).
+
+```css
+type.rank { note: "ranked"; }
+type.label { note: "labelled"; }
+```
+
+```text
+main.bake:1:5: error: 'rank' is a number; '[rank]' tests its value [dot-filter]
+main.bake:2:5: error: 'label' is a relation; '..label' selects a type that has one [dot-filter]
+```
+
+Write `[x]` or `..x`:
+
+```css
+type[rank] { note: "ranked"; }
+type..label { note: "labelled"; }
+```
+
 ## `double-ampersand`
 
 `&` twice in a selector: it stands for the parent rule's node once
@@ -258,6 +281,33 @@ Correct the file; a trailing comma, as here, is the usual cause:
 { "types": [{ "id": "Order" }] }
 ```
 
+## `invalid-type`
+
+A type the language refuses, in a schema block or file: a list of marks with no
+type, which could hold `true` alone, or an ID declared as anything but a string.
+
+```css
+@source schema { type { flags: mark*; } }
+```
+
+```text
+main.bake:1:32: error: 'flags' is a list of marks and needs a type [invalid-type]
+```
+
+```css
+@source schema { type { id: number; } }
+```
+
+```text
+main.bake:1:29: error: 'id' is the node's ID and must be a string [invalid-type]
+```
+
+Give the marks a type, and the ID a string:
+
+```css
+@source schema { type { flags: mark(string)*; id: string; } }
+```
+
 ## `kind-filter-on-source`
 
 A kind filter, such as `:method`, on a source node, `select()` included. Kind
@@ -299,25 +349,6 @@ Rename one of them:
   tier { theme { index: last; } }
   level { styled { index: last; } }
 }
-```
-
-## `mark-on-relation`
-
-`.x` on a relation's side, where it's `..x`
-([Cross-link](cross-link.md#reading)).
-
-```css
-type.label { rank: 1; }
-```
-
-```text
-main.bake:1:5: error: 'label' is a relation; '..label' selects a type that has one [mark-on-relation]
-```
-
-Write `..x`:
-
-```css
-type..label { rank: 1; }
 ```
 
 ## `missing-file`
@@ -609,29 +640,35 @@ page { path: "orders"; }
 
 ## `type-mismatch`
 
-A value of a type its attribute doesn't take, JSON given to a single-value
-attribute neither typed `json` nor a node included.
+A value of a type its attribute doesn't take, given by a rule or read from a
+tree, JSON given to a single-value attribute neither typed `json` nor a node
+included, or `empty` given to a boolean, an enum, a union or a single ref, which
+have no empty value.
 
 ```css
 type { rank: "high"; }
+type { severity: empty; }
 ```
 
 ```text
 main.bake:1:14: error: 'rank' takes a number, not a string [type-mismatch]
+main.bake:2:18: error: 'severity' is an enum and has no empty value [type-mismatch]
 ```
 
 Give a value of the attribute's type ([Attribute](attribute.md)):
 
 ```css
 type { rank: 3; }
+type { severity: "low"; }
 ```
 
 ## `unknown-attribute`
 
 A declaration or an attribute filter naming an attribute the kind its selector
-names doesn't declare; on a target, a filter is checked against its source's
-kind. A selector naming no kind, `#order` or `*`, skips the nodes lacking it
-instead.
+names doesn't declare, but for a filter on a shadow attribute, the
+[parent](tree.md#parent) or a generated [ID](tree.md#id); on a target, a filter
+is checked against its source's kind. A selector naming no kind, `#order` or
+`*`, skips the nodes lacking it instead.
 
 ```css
 type { entty: auto; }

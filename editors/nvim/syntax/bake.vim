@@ -39,7 +39,7 @@ exe 'syn match bakeProperty /' . s:name . '\%(\.' . s:name . '\)*\ze:\%(\s\|$\)/
 " Expressions.
 exe 'syn match bakeFunction /' . s:name . '\ze(/'
 exe 'syn match bakeVariable /--' . s:name . '/'
-syn keyword bakeBoolean true false none auto
+syn keyword bakeBoolean true false none auto empty
 syn keyword bakeType mark any string number integer boolean array object
 syn match bakeNumber /\%([a-z0-9-]\)\@1<!-\?\d\+\%(\.\d\+\)\?\>/
 

@@ -1,0 +1,27 @@
+- command: bake inspect source 'child'
+  expected:
+  - members:
+    - member: Parent.xb7ecd197897c9253
+      names:
+      - name: flag
+        history:
+        - standing: true
+          action: edit
+          result: applied
+          value: true
+          rule:
+            line: 17
+    - member: Parent.x562f2f596145ba5f
+      names:
+      - name: flag
+        history:
+        - standing: true
+          action: edit
+          result: applied
+          value: true
+          rule:
+            line: 17
+- command: bake inspect source 'Parent.xb7ecd1' --id
+  expected:
+  - members:
+    - member: Parent.xb7ecd197897c9253

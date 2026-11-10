@@ -2,8 +2,12 @@
 
 > [!WARNING]
 >
-> Not built yet: the target tree, a node's [parent](#parent) attribute, a list
-> item without an ID, and a single child node merging key by key.
+> Not built yet: the target tree, a node's [parent](#parent) attribute, a
+> single child node merging key by key, and on load: dropping undeclared
+> attributes, `null` as missing and type checks. Of IDs: `#x` and `--id` by a
+> 6-digit prefix only, a generated ID as a shadow attribute, list numbering, a
+> generated ID where a declared one is missing or defaulted, and an ID declared
+> as anything but a string refused.
 
 A tree is JSON data shaped by a [schema](schema.md). A run reads the source tree
 and builds the target tree from it; [rules](rule.md) transform both, and an
@@ -46,21 +50,79 @@ A tree can also be [imported](import.md) from files, found by
 ```
 
 Without either, a tree is empty; a tree with no schema is a build
-[error](errors.md#missing-schema). The
-data isn't validated against the schema. A tree is [exported](export.md) as the
-run leaves it.
+[error](errors.md#missing-schema). A tree is [exported](export.md) as the run
+leaves it.
+
+A tree loads through its schema. An attribute the schema doesn't declare is
+never read into it, so no selector, rule or merge sees it, and no export writes
+it; a value of a type its attribute doesn't take is a [build
+error](errors.md#type-mismatch), and a `null` is missing:
+
+```css
+@source tree { "types": [{ "id": "Order", "extra": "dropped" }] }  /* type declares no extra */
+@source tree { "types": [{ "id": "Order", "rank": "high" }] }      /* rank: number; an error */
+@source tree { "types": [{ "id": "Order", "rank": null }] }        /* no rank */
+```
 
 ## ID
 
-A node's ID is its `id` attribute, unless [`@config`](config.md)'s `source-id`
-or `target-id` names another, and it's [read-only](errors.md#id-edited). A
-selector's `#cancel` finds a node by its ID, matched as [names](selector.md)
-are, while `[id="Cancel"]` matches the text exactly, case and all.
+Every node has an ID, an attribute, `id` unless [`@config`](config.md)'s
+`source-id` or `target-id` names another.
 
-> [!NOTE]
->
-> A kind needn't have the ID attribute, nor a node a value for it; such a node
-> has no ID, and the language generates one for its ref ID.
+Where a node's kind declares ID, the tree or the rule building the node gives
+it; it must be a [string](errors.md#invalid-type), and it's
+[read-only](errors.md#id-edited).
+
+Any other node gets a generated ID: on a kind not declaring ID, or where a node
+has none, even if the schema requires it or gives it a default. It's `x` and 16
+hexadecimal digits, hashed from the node's owner's ref ID, if it has an owner,
+the attribute holding it and its number in a list.
+
+A list numbers each item as it's loaded or added, from 0, and never reuses a
+number until it's emptied, so a removal changes no other item's ID, while
+`:first-child` and the like read where an item stands now:
+
+```css
+type#order { tags: { text: "a"; }, { text: "b"; }; }       /* a 0, b 1 */
+type#order { tags: exclude(select(> tag:first-child)); }   /* a out; b keeps 1, now first */
+type#order { tags: { text: "c"; }; }                       /* c 2 */
+```
+
+A generated ID is unique among its siblings, and the same tree gives the same
+IDs. It's a shadow attribute, as the [parent](#parent) is: a filter tests it and
+`attr()` reads it, while no rule gives it and the node's JSON never holds it.
+Only an exported ref to such a node writes it, as its value, and as the node's
+ID when the node is exported too:
+
+```text
+:root
+└─ types
+  └─ Order       ID: Order               type declares id, given
+    └─ ui-route  ID: x23fd9a01c4e7b2d8   ui-route doesn't, generated
+```
+
+On a kind not declaring ID, an ID in the tree is [dropped](#tree), and one in a
+rule is unknown:
+
+```css
+@source tree { "types": [{ "id": "Order", "ui-route": { "id": "main" } }] }   /* dropped */
+
+@source {
+  ui-route#main { path: "main"; }   /* matches nothing */
+  ui-route { id: "main"; }          /* an unknown attribute */
+}
+```
+
+A selector's `#cancel` finds a node by its ID, a given one matched as
+[names](selector.md) are and a generated one by a prefix of 6 hex digits at
+least, case and all, while `[id="Cancel"]` matches an ID's text exactly:
+
+```css
+method#cancel            /* Cancel, cancel */
+method[id="Cancel"]      /* Cancel only */
+ui-route#x23fd9a         /* x23fd9a01c4e7b2d8 */
+ui-route[id^="x23fd9"]   /* the same, as text */
+```
 
 ### Ref ID
 
@@ -79,9 +141,10 @@ A ref ID joins the IDs of a node's ancestors and its own with `.`:
 > A `.` in an ID is escaped, `\.`, and a `\` too, `\\`: `Order\.Line.Cancel` is
 > method `Cancel` of type `Order.Line`.
 
-The language builds ref IDs for its own use: rules can't read or match one,
-and one is never exported, except as the value of an exported ref or relation.
-[`bake inspect`](../inspect.md)'s `--id` takes one.
+The language builds ref IDs for its own use: rules can't read or match one, and
+one is never exported, except as the value of an exported ref or relation.
+[`bake inspect`](../inspect.md)'s `--id` takes one, a generated ID shortened as
+`#` takes it, e.g. `Order.x23fd9a`; a prefix two siblings share names both.
 
 ## Parent
 
@@ -158,8 +221,8 @@ merged
 }
 ```
 
-List items merge by ID, the later one winning per attribute; an item without an
-ID is added as new. A single child node merges key by key.
+List items merge by ID, the later one winning per attribute; an item with no ID
+given is added as new. A single child node merges key by key.
 
 ---
 

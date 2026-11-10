@@ -1,15 +1,18 @@
 module Bake::Domain
   # A node of a kind, wrapping its own JSON object: edits change the JSON,
-  # which is what the tree exports. A child node in a single attribute,
-  # `attribute`, has no ID: it's known by its owner and that attribute.
+  # which is what the tree exports. Only a kind declaring `id` gives its
+  # nodes an ID; any other node gets one generated from its owner and its
+  # place there, `attribute`, and `item` in a list.
   class Node
     NAME = "id"
 
     getter kind : Kind
     getter json : Hash(String, JSON::Any)
     getter owner : Node?
-    # The owner's key holding this node, for one in a single attribute.
+    # The owner's key holding this node.
     getter attribute : String?
+    # Its index in that key's list, for a list item.
+    getter item : Int32?
     getter children = [] of Node
     getter name_id : Int32
     getter kind_id : Int32
@@ -19,57 +22,92 @@ module Bake::Domain
     getter references = {} of Int32 => Node
     # False once a rule renews or clears it: its owner no longer holds it.
     property? attached = true
+    # The nodes beside it, for a node with no owner: the tree's roots.
+    property roots = [] of Node
+    @generated : Id?
 
-    def initialize(@kind : Kind, @json : Hash(String, JSON::Any), @owner : Node? = nil, @attribute : String? = nil)
+    def initialize(
+      @kind : Kind,
+      @json : Hash(String, JSON::Any),
+      @owner : Node? = nil,
+      @attribute : String? = nil,
+      @item : Int32? = nil,
+    )
       @name_id = Names.id(name)
       @kind_id = Names.id(kind.keyword)
     end
 
-    # Its ID; a node in a single attribute has none.
+    # Its given ID, by the tree or a rule; "" when its kind declares none.
     def name : String
+      return "" unless kind.fields.includes?(NAME)
+
       json[NAME]?.try(&.as_s?) || ""
     end
 
-    # `type Order`; a node in a single attribute is its owner's part,
-    # `type Order::ui-route`.
-    def label : String
-      in_attribute { |owner, attribute| return "#{owner.label}::#{attribute}" }
+    # Its given ID, or else a generated one.
+    def id : Id
+      given = name
+      return Id.new(given) unless given.empty?
 
-      "#{kind.keyword} #{ref_id}"
+      @generated ||= begin
+        place = "#{owner.try(&.ref_id)}/#{attribute}"
+        item.try { |index| place += "/#{index}" }
+
+        Id.generate(place)
+      end
     end
 
-    # The names joined by '.' as the tree writes them, unescaped: what its
+    # `type Order`, `ui-route Order.x23fd9a`.
+    def label : String
+      "#{kind.keyword} #{shown_ref_id}"
+    end
+
+    # The IDs joined by '.' as the tree writes them, unescaped: what its
     # references name.
     def path : String
-      in_attribute { |owner, attribute| return "#{owner.path}::#{attribute}" }
       owner_path = owner.try(&.path)
 
-      owner_path ? "#{owner_path}.#{name}" : name
+      owner_path ? "#{owner_path}.#{id}" : id.text
     end
 
-    # The owners' ids and this node's own, joined by '.'; a '.' inside a
-    # name is written `\.`, and a '\' as `\\`, so the id stays unambiguous.
-    # A node in a single attribute is its owner's, `Order::ui-route`.
+    # The owners' IDs and this node's own, joined by '.' and escaped, so the
+    # ref ID stays unambiguous.
     def ref_id : String
-      in_attribute { |owner, attribute| return "#{owner.ref_id}::#{attribute}" }
-      own = name.gsub('\\', "\\\\").gsub('.', "\\.")
-      owner_id = owner.try(&.ref_id)
+      joined(owner.try(&.ref_id), id.escaped)
+    end
 
+    # The ref ID as people read it, each generated ID shortened.
+    def shown_ref_id : String
+      joined(owner.try(&.shown_ref_id), id.shown(siblings.map(&.id)))
+    end
+
+    # Whether a ref ID names it, any generated ID in it shortened to a
+    # prefix.
+    def named?(ref_id : String) : Bool
+      return true if ref_id == self.ref_id
+      rest, own = Id.split_last(ref_id)
+      return false unless id.written?(own)
+
+      if owner = self.owner
+        !rest.nil? && owner.named?(rest)
+      else
+        rest.nil?
+      end
+    end
+
+    private def joined(owner_id : String?, own : String) : String
       owner_id ? "#{owner_id}.#{own}" : own
+    end
+
+    private def siblings : Array(Node)
+      owner.try(&.children) || roots
     end
 
     # The child node an attribute holds, by a sheet's name.
     def child(name : String) : Node?
       key = field_key(name)
 
-      children.find { |child| child.attribute == key }
-    end
-
-    private def in_attribute(& : Node, String ->) : Nil
-      attribute = self.attribute || return
-      owner = self.owner || return
-
-      yield owner, Naming.kebab(attribute)
+      children.find { |child| child.attribute == key && child.item.nil? }
     end
 
     # Edits one of the node's fields, by a sheet's name; `none` leaves it

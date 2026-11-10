@@ -2,8 +2,8 @@
 
 > [!WARNING]
 >
-> Not built yet: `!default`, `content`, JSON values, lists, and every value but
-> literals, `auto`, `none` and a child node's `{ ... }`.
+> Not built yet: `!default`, `content`, JSON values, lists, `empty`, and every
+> value but literals, `auto`, `none` and a child node's `{ ... }`.
 
 A declaration in a [rule](rule.md) gives an attribute a value, its type
 deciding what the value can be ([Attribute](attribute.md)), or sets a custom
@@ -110,8 +110,9 @@ itself: `page::error { content: "x"; }`.
 A value is a literal, a name or a [call](function.md). Strings take double
 quotes only, and never join side by side: `concat()` joins them.
 
-A name is a kind, one of the reserved words `true`, `false`, `auto` and `none`,
-the last clearing an attribute, or a built-in option's keyword, such as
+A name is a kind, one of the reserved words `true`, `false`, `auto`, `none`,
+removing an attribute, and `empty`, giving it its type's [empty
+value](attribute.md#values), or a built-in option's keyword, such as
 [export](export.md)'s `dialect: plain`. A schema's enum takes strings
 ([Attribute](attribute.md#values)).
 
@@ -162,7 +163,7 @@ rules](target.md#map-rules) build too.
 ```css
 type#order {
   entity: auto;              /* a mark */
-  ui-data: { id: "main"; }   /* a child node, with its ID */
+  tags: { id: "new"; }       /* a list item, with its ID */
   ui-route: none;            /* a child node, cleared */
 }
 ```
@@ -198,9 +199,10 @@ type#order {
 
 ### A single child node
 
-A second `{ ... }` renews the node with a new ID, dropping what the tree held
-for it but not what rules give it, as renewing comes first. A rule selecting
-the node edits it instead, and `!default` builds it only while it's empty:
+A second `{ ... }` renews the node, dropping what the tree held for it but not
+what rules give it, as renewing comes first. A generated ID stays, and a given
+one is the block's. A rule selecting the node edits it instead, and `!default`
+builds it only while it's empty:
 
 ```css
 type#order { ui-data: { title: "Order"; } }                              /* builds or renews it */

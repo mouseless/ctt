@@ -107,7 +107,7 @@ module Bake::Baking
     end
 
     private def by_ref_id(ref_id : String) : Array(Domain::Node)
-      @tree.nodes.select { |node| node.attached? && node.ref_id == ref_id }
+      @tree.nodes.select { |node| node.attached? && node.named?(ref_id) }
     end
 
     private def explainer(judged : Trace? = nil) : Output::Explainer

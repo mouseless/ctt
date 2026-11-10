@@ -92,7 +92,7 @@ shows in the diff, ready to translate.
 
 ```css
 /* locale.bake */
-@config { --locale-keys: [] !default; }
+@config { --locale-keys: empty !default; }
 
 @source schema {
   locale: locale?;

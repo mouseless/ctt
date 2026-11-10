@@ -4,7 +4,8 @@
 >
 > Not built yet: `>`, `->`, `~`, `::x` and positions, `:is()`, `:not()`,
 > `:has()`, kind filters, `..x`, `:rel()`, `:scope`, `:root`, `#(...)`, computed
-> operands, `&` and `<`, `<=`, `>`, `>=`.
+> operands, `&`, `<`, `<=`, `>`, `>=`, `.x` on a ref and its
+> [error](errors.md#dot-filter) elsewhere.
 
 A selector picks the nodes a [rule](rule.md) applies to, as CSS picks elements:
 
@@ -71,10 +72,11 @@ with `>`, or with `::x`, that node's own attribute, e.g.
 ## Filters
 
 Below, `ID` is a node's [ID](tree.md#id), `EXTENSION` a
-[mark](extension.md#marks)'s or [child node](extension.md#child-nodes)'s name,
-or a [role](cross-link.md#roles)'s, `RELATION` a
-[relation](cross-link.md#relations)'s, and `ATTRIBUTE` any attribute's.
-`NAME` and `ARGUMENT` are a pseudo-class's, as the table further down lists:
+[mark](extension.md#marks)'s, [child node](extension.md#child-nodes)'s or
+[ref](cross-link.md#references)'s name, or a [role](cross-link.md#roles)'s,
+`RELATION` a [relation](cross-link.md#relations)'s, and `ATTRIBUTE` any
+attribute's. `NAME` and `ARGUMENT` are a pseudo-class's, as the table further
+down lists:
 
 ```text
 <filter> =
@@ -123,15 +125,17 @@ or a [role](cross-link.md#roles)'s, `RELATION` a
 | `<value>`   | [Declaration](declaration.md#values) |
 
 A name finds a name in the tree case-insensitively, its dashes dropped, so
-`#order-line` finds `OrderLine`; a [name](sheet.md#names) escapes a `.` as
-`\.`, and backticks match it exactly. `#(...)` takes a computed value, matched
-exactly:
+`#order-line` finds `OrderLine`; a [name](sheet.md#names) escapes a `.` as `\.`,
+and backticks match it exactly. `#(...)` takes a computed value, matched
+exactly, and a [generated ID](tree.md#id) is matched by a prefix of 6 hex digits
+at least, case and all:
 
 ```css
 type#order-line                           /* OrderLine */
 type#order\.line                          /* Order.Line, a dot in its name */
 type#`OrderLine`                          /* OrderLine only, matched exactly */
 type#`List<T>`                            /* symbols, as the tree writes them */
+ui-route#x23fd9a                          /* a generated ID, by a prefix of it */
 method#(var(--initializer-names))         /* With, from a custom property */
 ```
 
@@ -165,16 +169,36 @@ property[property-type[is-enum]]  /* across a ref */
 ```
 
 Text is always quoted and compared as written, and `^=`, `$=` and `*=` compare
-characters, not words. `(...)` computes the operand from the rule's node, as
-`#(...)` does a name, e.g. `property[label=(attr(name))] { ... }`, a property
-labelled with its own name. `<`, `<=`, `>` and `>=` compare numbers; a missing
-or non-number attribute fails. `[x]` is truthiness, as in JavaScript: missing,
-`null`, `false`, `0` and `""` fail, while `[]` and `{}` pass. Presence, CSS's
-meaning, wouldn't do, since the schema's defaults fill every attribute in.
+characters, not words. `<`, `<=`, `>` and `>=` compare numbers; a missing or
+non-number attribute fails.
 
-`.x` is `[x]`: a mark that's truthy, or a child node that's there. `[a.b]` is
-short for `[a[b]]`, and `.x(filters)` for `[x[filters]]`: a child node, or one
-item of a list, passing every filter, as in `method.api-action([method="GET"])`.
+`(...)` computes the operand from the rule's node, as `#(...)` does a name:
+
+```css
+property[label=(attr(name))]   /* a property labelled with its own name */
+```
+
+`[x]` is truthiness, as in JavaScript but for lists. Presence, CSS's meaning,
+wouldn't do, since the schema's defaults fill required attributes in:
+
+```css
+[x]   /* fails: missing, null, false, 0, "", an empty list */
+      /* passes: anything else, a child node with no attributes too */
+```
+
+`.x` is `[x]` on a mark, a child node or a ref; on primitive data, a primitive,
+a list of them or `json`, or on a relation it's an
+[error](errors.md#dot-filter). `.x(filters)` is `[x[filters]]`, and `[a.b]` is
+`[a[b]]`:
+
+```css
+type.entity                        /* a mark that's truthy */
+property.ui-data                   /* a child node that's there */
+property.owner                     /* a ref pointing at a node */
+method.api-action([method="GET"])  /* a child node, or one item of a list, passing */
+property.owner(.entity)            /* the node a ref points at, passing */
+```
+
 `..x` has the relation `x`, `[x[...]]` filters its far end, as across a ref,
 `.role` on the far end is one, and `::x ->` crosses it
 ([Cross-link](cross-link.md#relations)).

@@ -69,11 +69,11 @@ map             ::= "@map" order? "{" rule* "}"
    sheet has. */
 /* A setting's NAME is source-id, target-id or out-dir; any other parses, and
    is a build error with a "did you mean" hint, not a syntax error. JSON stands
-   alone, never in a list; `[]` is an empty list, for add() to fill. */
+   alone, never in a list; `empty` is an empty list, for add() to fill. */
 setting         ::= ( NAME ":" WS STRING
                     | CUSTOM-NAME ":" WS ( literal-value ( "," literal-value )*
                                          | JSON-OBJECT | JSON-ARRAY ) ) DEFAULT?
-literal-value   ::= STRING | NUMBER | "true" | "false"
+literal-value   ::= STRING | NUMBER | "true" | "false" | "empty"
 
 /* Schema */
 
@@ -147,9 +147,9 @@ compound        ::= ( element "&"? | "&" ) filter* pseudo-element?
                   | pseudo-element
 element         ::= NAME | "*"
 
-/* `.x` is `[x]`, a mark or a child node; `..x` is `:rel(x)`. */
-/* `.x(filters)` is `[x[filters]]`: a child node, or one item of a list,
-   passing every filter. Every short filter has a long form, a pseudo-class:
+/* `.x` is `[x]`, a mark, a child node or a ref; `..x` is `:rel(x)`. */
+/* `.x(filters)` is `[x[filters]]`: a child node, one item of a list, or the
+   node a ref points at, passing every filter. Every short filter has a long form, a pseudo-class:
    `[x ...]` and `.x` are `:attr(x ...)`, `..x` is `:rel(x)`. */
 filter          ::= "." NAME ( "(" filter+ ")" )? | ".." NAME | "#" NAME | "#(" expr ")"
                   | "[" attribute "]" | pseudo
@@ -191,7 +191,7 @@ pseudo-element  ::= "::" ( NAME | "any" ) ( "(" filter+ ")" )?
 expr            ::= term
 term            ::= literal | NAME | call | select | attr | add | part | variable
 literal         ::= STRING | NUMBER | "true" | "false" | "none"
-                  | "auto"
+                  | "auto" | "empty"
 call            ::= NAME arguments
 arguments       ::= "(" ( expr ( "," expr )* )? ")"
 

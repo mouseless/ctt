@@ -3,7 +3,7 @@
 > [!WARNING]
 >
 > Not built yet: `any` as a name, unions, `json`, lists of primitives and
-> rules writing lists, `exclude()`, and a schema file's `$` types.
+> rules writing lists, `exclude()`, `empty`, and a schema file's `$` types.
 
 An attribute is a node's named value, declared in its [kind](schema.md#kind)'s
 block with its type. Below, `NAME` is a [name](sheet.md#names):
@@ -154,6 +154,20 @@ A number works as a string does, and a boolean literal as any other literal:
 `auto` gives `hidden: false;` its `false`. A `none` after an `auto` cancels what
 the `auto` asked for.
 
+`empty` gives an attribute its type's empty value: `0` to a number, `""` to a
+string, `[]` to a list of any type, refs too, and `{}` to a child node or
+`json`. A boolean, an enum, a union and a single ref have none, so `empty` on
+one is an [error](errors.md#type-mismatch):
+
+```css
+type#order {
+  dir: empty;        /* "" */
+  aliases: empty;    /* [] */
+  labels: empty;     /* {} */
+  settings: empty;   /* {} */
+}
+```
+
 `|` joins types into a union, and an enum joins strings the same way. Rules give
 an enum's value as a string, e.g. `severity: "high";`.
 
@@ -207,15 +221,16 @@ lacks a value, and otherwise what `auto` gives.
 
 A single value's last write wins ([Layer](layer.md)), but a list is a set: each
 rule adds to it, in order, and a value given twice is kept once.
-[`exclude()`](function.md#exclude) takes values out, and `none` empties the
-list, so `none` then a value replaces it.
+[`exclude()`](function.md#exclude) takes values out, and `empty` empties the
+list, so `empty` then a value replaces it. `none` removes the list. A list's
+default is always empty, so `auto` on a removed list gives `[]`.
 
 ```css
 @source {
   type { aliases: "Purchase"; }             /* add */
   type { aliases: "Sale", "Purchase"; }     /* add; Purchase kept once */
   type { aliases: exclude("Sale"); }        /* take out */
-  type#money { aliases: none; }             /* empty */
+  type#money { aliases: empty; }            /* empty */
   type#money { aliases: "Cash"; }           /* then add */
 }
 ```

@@ -18,7 +18,7 @@
 - command: bake inspect source 'parent#renewed child'
   expected:
   - members:
-    - member: Renewed::child
+    - member: Renewed.x17e1f04b9c3781da
       kind: child
       names:
       - name: first
@@ -30,7 +30,7 @@
 - command: bake inspect source 'parent#auto child' --misses
   expected:
   - members:
-    - member: Auto::child
+    - member: Auto.x26bd9f37dacea8b9
       names:
       - name: first
         history:

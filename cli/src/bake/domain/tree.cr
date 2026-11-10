@@ -12,6 +12,7 @@ module Bake::Domain
     property schema : Schema? = nil
 
     def initialize(@json : Hash(String, JSON::Any), @roots : Array(Node))
+      roots.each(&.roots=(roots))
       @nodes = roots.flat_map(&.self_and_descendants)
       @nodes.each_with_index { |node, index| node.index = index }
       resolve_references
@@ -62,22 +63,18 @@ module Bake::Domain
       Tree.from_json(JSON.parse(json.to_json), read).tap(&.source=(source))
     end
 
-    # A list's item has an ID; a node in a single attribute, `attribute`,
-    # needn't.
+    # A node in its owner's `attribute`, the `item`th of a list.
     private def self.node(
       kind : Kind,
       json : JSON::Any,
       schema : Schema,
       owner : Node?,
-      attribute : String? = nil,
+      attribute : String?,
+      item : Int32? = nil,
     ) : Node
       object = json.as_h
-      if attribute.nil? && !object[Node::NAME]?.try(&.as_s?)
-        raise UnnamedNodeError.new(kind.keyword)
-      end
-
       fill(object, kind)
-      node = Node.new(kind, object, owner, attribute)
+      node = Node.new(kind, object, owner, attribute, item)
       node.children.concat(children(object, kind, schema, node))
 
       node
@@ -91,7 +88,7 @@ module Bake::Domain
     ) : Array(Node)
       listed = kind.children.flat_map do |field, child|
         items = object[field]?.try(&.as_a?) || [] of JSON::Any
-        items.map { |item| node(schema.kinds[child], item, schema, owner) }
+        items.map_with_index { |item, index| node(schema.kinds[child], item, schema, owner, field, index) }
       end
       single = kind.nodes.compact_map do |field, child|
         object[field]?.try(&.as_h?).try { |item| node(schema.kinds[child], JSON::Any.new(item), schema, owner, field) }
@@ -121,7 +118,7 @@ module Bake::Domain
       node.self_and_descendants.each(&.attached=(false))
       node.owner.try do |owner|
         owner.children.delete(node)
-        node.attribute.try { |attribute| owner.json.delete(attribute) }
+        node.attribute.try { |attribute| owner.json.delete(attribute) } unless node.item
       end
     end
 

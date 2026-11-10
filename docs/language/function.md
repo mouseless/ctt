@@ -152,7 +152,7 @@ once, as JavaScript's `Set.add` does. It changes the list where it's set, so one
 set in [`@config`](config.md) collects from every rule:
 
 ```css
-@config { --locale-keys: [] !default; }
+@config { --locale-keys: empty !default; }
 
 @target {
   page { title: add(--locale-keys, attr(id)); }   /* "Order", and --locale-keys holds it */

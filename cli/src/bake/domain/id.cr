@@ -1,0 +1,86 @@
+module Bake::Domain
+  # A node's ID: given by the tree or a rule, or generated from where the
+  # node is, `x` and 16 hex digits, the same tree giving the same IDs.
+  struct Id
+    GENERATED_PREFIX = "x"
+    GENERATED_DIGITS = 16
+    # Hex digits a generated ID shows at least.
+    GENERATED_SHOWN = 6
+
+    # FNV-1a's, then MurmurHash3's finishing mix.
+    HASH_OFFSET = 0xcbf29ce484222325_u64
+    HASH_PRIME  =      0x100000001b3_u64
+    HASH_MIX_1  = 0xff51afd7ed558ccd_u64
+    HASH_MIX_2  = 0xc4ceb9fe1a85ec53_u64
+
+    getter text : String
+    getter? generated : Bool
+
+    def initialize(@text : String, @generated : Bool = false)
+    end
+
+    # Hashed from a node's place: its owner's ref ID, attribute and index.
+    def self.generate(place : String) : Id
+      new(GENERATED_PREFIX + digest(place).to_s(16).rjust(GENERATED_DIGITS, '0'), generated: true)
+    end
+
+    # FNV-1a, finished by MurmurHash3's mix, so near places hash far apart.
+    private def self.digest(text : String) : UInt64
+      hash = HASH_OFFSET
+      text.each_byte { |byte| hash = (hash ^ byte) &* HASH_PRIME }
+      hash = (hash ^ (hash >> 33)) &* HASH_MIX_1
+      hash = (hash ^ (hash >> 33)) &* HASH_MIX_2
+
+      hash ^ (hash >> 33)
+    end
+
+    # A ref ID's last ID and what comes before it, at its last '.' not
+    # escaped.
+    def self.split_last(ref_id : String) : {String?, String}
+      cut = nil
+      escaping = false
+      ref_id.each_char_with_index do |char, index|
+        if escaping
+          escaping = false
+        elsif char == '\\'
+          escaping = true
+        elsif char == '.'
+          cut = index
+        end
+      end
+      return {nil, ref_id} unless cut
+
+      {ref_id[0, cut], ref_id[cut + 1..]}
+    end
+
+    # As a ref ID writes it: a '.' as `\.`, and a '\' as `\\`.
+    def escaped : String
+      text.gsub('\\', "\\\\").gsub('.', "\\.")
+    end
+
+    # As people read it: a generated ID cut to the shortest prefix no other
+    # generated ID among `siblings` shares, `GENERATED_SHOWN` digits at least.
+    def shown(siblings : Array(Id)) : String
+      return escaped unless generated?
+      others = siblings.select { |other| other.generated? && other != self }.map(&.text)
+      size = GENERATED_PREFIX.size + GENERATED_SHOWN
+      while size < text.size && others.any?(&.starts_with?(text[0, size]))
+        size += 1
+      end
+
+      text[0, size]
+    end
+
+    # Whether one ID of a ref ID, as written, is this one; a generated one by
+    # a prefix.
+    def written?(written : String) : Bool
+      return written == escaped unless generated?
+
+      written.size > GENERATED_PREFIX.size && text.starts_with?(written)
+    end
+
+    def to_s(io : IO) : Nil
+      io << text
+    end
+  end
+end

@@ -58,7 +58,7 @@ value it gave; a miss says what the rule expected, in selector syntax:
 
 ```text
 $ bake inspect source 'type#order ui-route::path'
-type Order::ui-route
+ui-route Order.x23fd9a
 + path
     M~O+0000 ~~~ "orders" type#order ui-route -> rules/overrides.bake:3:3
   X M~B+0000 ~~~ "order" type.entity ui-route -> rules/domain.bake:8:3 X
@@ -110,12 +110,18 @@ line.
 ## More
 
 ```text
+type Order
 + note                                  ← a plain attribute
-+ tag
++ tags
     M±B+0000 +++ type#order -> ...        ← a list of child nodes: every add since
     M±B+0000 +++ type.entity -> ...         it was last emptied stands
-+ tag[0].label                          ← their attributes, per item, from 0
-+ tag[1].label
+
+tag Order.sale                          ← an item with its ID given
++ label
+
+tag Order.x8c01e4                       ← one with a generated ID, shortened to the
++ label                                   shortest prefix unique among its
+                                          siblings, 6 digits at least
 (stopped at 1000 lines; narrow the selector or raise --limit)
 ```
 
@@ -130,20 +136,34 @@ about. With `--misses`, names that only missed follow the rest.
 >
 > Not built yet.
 
-A target node's heading will be its path from the root, then its source:
+A target node's heading is its path from the root, as a selector, and a map
+answer's attribute after it; its attached source node follows in parentheses.
+Each `#x` is a source node's ID, as in any target selector: the path names only
+given ones, and its last step always names its own source's, a generated one
+shortened as in [More](#more), 6 hex digits at least, e.g. `data-table#x5e7a01`:
 
 ```text
 $ bake inspect target 'page#orders data-table:method'
-page::component > data-panel::content > data-table, method Orders.List
+page#orders::component > data-panel::content > data-table#list
+  (method Orders.List)
 + rows
     T~B+0000 ~~~ 20 data-table -> rules/theme.bake:4:3
   X M~B+0000 ~~~ 10 data-table:method -> rules/ui.bake:20:3 X
 
 $ bake inspect map 'page#orders data-table:method::columns'
-page::component > data-panel::content > data-table::columns, method Orders.List
+page#orders::component > data-panel::content > data-table#list::columns
+  (method Orders.List)
 + property Order.Name
     M±B+0000 +++ data-table:method::columns -> rules/map.bake:3:3
 - property Order.Notes
     M±B+0000 --- page#orders data-table -> rules/map.bake:9:3
   X M±B+0000 +++ data-table:method::columns -> rules/map.bake:3:3 X
+```
+
+A path past 80 columns keeps its first step and its last two, `...` between
+them:
+
+```text
+page#orders::component > ... > tab::content > data-table#list
+  (method Orders.List)
 ```
