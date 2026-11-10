@@ -1,12 +1,12 @@
 module Bake::Loading
-  # The metamodel and model the sheets define: the last metamodel wins, and
-  # without a model the run's model is empty.
+  # The source schema and tree the sheets import: the last schema wins, and
+  # without a tree the run's tree is empty.
   class Sources
     def initialize(@sources : Array({Syntax::Source, Path}), @base : Path, @libs : Array(Path))
     end
 
-    # Without `with_model`, only the metamodel loads; a `define model`
-    # still needs a `define metamodel`.
+    # Without `with_model`, only the schema loads; a tree still needs a
+    # schema.
     def load(with_model : Bool = true) : {Domain::Metamodel?, Domain::Model}
       metamodel = self.metamodel
       return {metamodel, model(metamodel)} if with_model
@@ -17,7 +17,7 @@ module Bake::Loading
       {metamodel, Domain::Model.empty}
     end
 
-    # Every `define model` in import order, each file of a glob in path order,
+    # Every imported tree in require order, each file of a glob in path order,
     # merged by id.
     private def model(metamodel : Domain::Metamodel?) : Domain::Model
       models = @sources.select { |source, _| source.kind == Parsing::ImportParser::TREE }

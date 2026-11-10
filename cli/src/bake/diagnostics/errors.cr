@@ -23,6 +23,11 @@ module Bake::Diagnostics
   # A problem in the model's or metamodel's data, at the file it came from.
   located_error ModelError, problem : String, message: problem
 
+  # A name nothing defines, `what` saying what it names (an at-rule, a
+  # kind...), with the closest known one.
+  sheet_error UnknownNameError, what : String, name : String, names : Enumerable(String),
+    message: "unknown #{what} '#{name}'#{Hint.for(name, names)}"
+
   # A construct the language has but bake doesn't build yet.
   sheet_error NotSupportedError, what : String, message: "'#{what}' is not supported yet"
 end

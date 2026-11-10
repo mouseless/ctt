@@ -1,5 +1,5 @@
 module Bake::Parsing
-  # The one body every define, config and export block has: settings
+  # The body of `@config` and of an `@import` block: settings
   # (`name: value;`), nested entries (`name { ... }`) and bare entries
   # (`name;`, `name?;`).
   class ConfigParser

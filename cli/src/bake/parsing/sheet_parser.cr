@@ -38,7 +38,7 @@ module Bake::Parsing
           items << rules
         end
       else
-        raise ExpectedError.new(at_rule.position, "an at-rule (#{AT_RULES.join(", ")})", cursor.describe(at_rule))
+        raise Diagnostics::UnknownNameError.new(at_rule.position, "at-rule", at_rule.text, AT_RULES)
       end
     end
 

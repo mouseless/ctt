@@ -48,13 +48,16 @@ error macros) as the case comes back, and its message as errors.md words it:
       unchanged, the target side warned and skipped, `inspect source` on it.
       Left for later cases: `MIGRATED` in `fixtures_spec.cr` lists the cases
       that run; the other specs that still use the old syntax are `pending`,
-      tagged `# TEMP: until its case migrates`; `DefineParser` is unreachable,
-      kept for `@layer` and marks; the CLI's help and messages still say
-      `annotations`, `import` and `src`
-- [ ] the rest of sheet: requires in depth, paths, comments as reasons, names,
-      syntax errors
+      tagged `# TEMP: until its case migrates`; the CLI's help and messages
+      still say `annotations`, `import` and `src`; two loading errors still
+      say `define`, until their tree and import cases; the benches
+      (`cli/bench/`) write old sheets, until marks are built
+- [x] the rest of sheet: requires in depth, paths, comments as reasons,
+      syntax errors, unknown at-rules; names go with tree's IDs
 - [ ] tree, schema and attribute: inline trees, merging, IDs, kinds, attributes
 - [ ] extension and cross-link: marks, child nodes, their lists, `ref()`;
+      `define_parser_spec.cr`'s definition examples, pending, rewritten
+      against `@source schema`'s parser;
       `007-mark-across-sheets`, split from sheet's old `import-sheet`: a mark a
       required sheet adds, selected in the requiring one
 - [ ] import: schema and tree files
@@ -64,7 +67,9 @@ error macros) as the case comes back, and its message as errors.md words it:
       writing a file winning, paths inside `@config`'s `out-dir`
 - [ ] layer: `@layer`, orders on at-rules, a level's offsets from -5000 to
       +5000 (`OrderParser::SLOT`, renamed after offsets), `!default` only before
-      an order, no `order` in `@config`: an at-rule's default is `main base`
+      an order, no `order` in `@config`: an at-rule's default is `main base`;
+      `define_parser_spec.cr`'s layer examples (a bare entry, an unknown axis
+      or placement), pending, rewritten against `@layer`'s parser
 - [ ] config
 - [ ] `16-output` and the CLI specs: `inspect source` and the output's words
 

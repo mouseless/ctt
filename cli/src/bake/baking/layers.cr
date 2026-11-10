@@ -13,6 +13,13 @@ module Bake::Baking
     SLOT_SPAN = 10_000_i64
     UNPLACED  = "???"
 
+    AXIS_TIER  = "tier"
+    AXIS_LEVEL = "level"
+
+    PLACE_FIRST  = "first"
+    PLACE_BEFORE = "before"
+    PLACE_AFTER  = "after"
+
     getter tiers : Array(String) = TIERS.dup
     getter levels : Array(String) = LEVELS.dup
     getter warnings = [] of Diagnostics::Diagnostic
@@ -58,20 +65,20 @@ module Bake::Baking
     end
 
     private def place(entry : Syntax::LayerEntry) : Nil
-      tier = entry.axis == Parsing::DefineParser::TIER
+      tier = entry.axis == AXIS_TIER
       list, other = tier ? {@tiers, @levels} : {@levels, @tiers}
-      raise LayerAxisError.new(entry.position, entry.name, tier ? Parsing::DefineParser::LEVEL : Parsing::DefineParser::TIER) if other.includes?(entry.name)
+      raise LayerAxisError.new(entry.position, entry.name, tier ? AXIS_LEVEL : AXIS_TIER) if other.includes?(entry.name)
 
       list.delete(entry.name)
       target = entry.target
       at = entry.target_position
       case entry.placement
-      when "first"
+      when PLACE_FIRST
         list.unshift(entry.name)
-      when Parsing::DefineParser::BEFORE, Parsing::DefineParser::AFTER
+      when PLACE_BEFORE, PLACE_AFTER
         index = target.try { |name| list.index(name) }
         if index
-          list.insert(entry.placement == Parsing::DefineParser::BEFORE ? index : index + 1, entry.name)
+          list.insert(entry.placement == PLACE_BEFORE ? index : index + 1, entry.name)
         else
           @warnings << Diagnostics::Diagnostic.at(at, Diagnostics::Diagnostic::WARNING, "no layer '#{target}'; '#{entry.name}' goes last") if at
           list << entry.name

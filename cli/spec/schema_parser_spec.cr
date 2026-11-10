@@ -8,7 +8,9 @@ def layer_entries(source : String) : Array(Bake::Syntax::LayerEntry)
   Bake::Parsing::Parser.parse(source, "spec").items.compact_map(&.as?(Bake::Syntax::LayerEntry))
 end
 
-describe Bake::Parsing::DefineParser do
+# TEMP: DefineParser is gone; each example is rewritten against the parser
+# replacing it, `@layer`'s or `@source schema`'s, once that's built.
+describe "DefineParser" do
   pending "reads an annotation's properties, with a list and an optional type" do # TEMP: until its case migrates
     source = "define annotation {\n  ui-route { target: type, method; path: string?; }\n}\n"
 
