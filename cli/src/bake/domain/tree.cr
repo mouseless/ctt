@@ -79,8 +79,12 @@ module Bake::Domain
       object.each do |field, value|
         given = json_type(value) || next
         types = (kind.types[field]? || [] of String) - [JSON_NULL]
-        unless types.empty? || types.includes?(given) || (given == JSON_INTEGER && types.includes?(JSON_NUMBER))
-          found << {Naming.kebab(field), types, given}
+        found << {Naming.kebab(field), types, given} unless takes?(types, given)
+        kind.items[field]?.try do |item_types|
+          value.as_a?.try &.each do |item|
+            item_given = json_type(item) || next
+            found << {Naming.kebab(field), item_types, item_given} unless takes?(item_types, item_given)
+          end
         end
 
         held(kind, field, value, schema).each { |child, node| mismatches(node, child, schema, found) }
@@ -98,6 +102,12 @@ module Bake::Domain
       return [] of {Kind, Hash(String, JSON::Any)} unless name
 
       (value.as_a? || [value]).compact_map { |item| item.as_h?.try { |node| {schema.kinds[name], node} } }
+    end
+
+    # Whether types a schema lists take a JSON type: an integer is a number;
+    # no types take anything.
+    private def self.takes?(types : Array(String), given : String) : Bool
+      types.empty? || types.includes?(given) || (given == JSON_INTEGER && types.includes?(JSON_NUMBER))
     end
 
     private def self.json_type(value : JSON::Any) : String?
@@ -190,7 +200,7 @@ module Bake::Domain
     # copied, so no two nodes share an array.
     protected def self.fill(object : Hash(String, JSON::Any), kind : Kind) : Nil
       kind.defaults.each do |field, value|
-        next if field == Node::NAME
+        next if field == Node::ID_ATTRIBUTE
 
         object[field] ||= JSON.parse(value.to_json) if kind.required.has_key?(field)
       end

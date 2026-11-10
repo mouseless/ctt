@@ -1,0 +1,8 @@
+match: exact
+expected:
+  source:
+    nodes:
+    - id: Listed
+      aliases: [Tree, First, Second]
+      codes: [1, 2]
+      tags: []

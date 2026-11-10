@@ -4,7 +4,7 @@ module Bake::Domain
   # nodes an ID; any other node gets one generated from its owner and its
   # place there, `attribute`, and `item` in a list.
   class Node
-    NAME = "id"
+    ID_ATTRIBUTE = "id"
 
     getter kind : Kind
     getter json : Hash(String, JSON::Any)
@@ -14,7 +14,8 @@ module Bake::Domain
     # Its index in that key's list, for a list item.
     getter item : Int32?
     getter children = [] of Node
-    getter name_id : Int32
+    # Its given ID's, kept up as the block building the node gives one.
+    getter given_id_key : Int32
     getter kind_id : Int32
     # The node's place in the tree, so candidates keep the tree's order.
     property index = 0
@@ -33,20 +34,20 @@ module Bake::Domain
       @attribute : String? = nil,
       @item : Int32? = nil,
     )
-      @name_id = Names.id(name)
+      @given_id_key = Names.id(given_id)
       @kind_id = Names.id(kind.keyword)
     end
 
     # Its given ID, by the tree or a rule; "" when its kind declares none.
-    def name : String
-      return "" unless kind.fields.includes?(NAME)
+    def given_id : String
+      return "" unless kind.fields.includes?(ID_ATTRIBUTE)
 
-      json[NAME]?.try(&.as_s?) || ""
+      json[ID_ATTRIBUTE]?.try(&.as_s?) || ""
     end
 
     # Its given ID, or else a generated one.
     def id : Id
-      given = name
+      given = given_id
       return Id.new(given) unless given.empty?
 
       @generated ||= begin
@@ -125,6 +126,7 @@ module Bake::Domain
       else
         json[key] = value
       end
+      @given_id_key = Names.id(given_id) if key == ID_ATTRIBUTE
     end
 
     # A field's value, by a sheet's name; nil when the node has none.

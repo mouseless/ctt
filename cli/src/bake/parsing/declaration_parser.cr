@@ -6,6 +6,7 @@ module Bake::Parsing
       "true"  => Syntax::ValueKind::Boolean,
       "false" => Syntax::ValueKind::Boolean,
       "none"  => Syntax::ValueKind::Null,
+      "empty" => Syntax::ValueKind::Empty,
     }
 
     # Tokens that start a value: one right after another joins them.
@@ -26,14 +27,18 @@ module Bake::Parsing
       cursor.expect_assignment
       return parse_node(path.join('.'), property) if cursor.current.kind.left_brace?
 
-      value = parse_value
+      values = [parse_value]
       unbuilt_after_value
+      while cursor.accept?(TokenKind::Comma)
+        values << parse_value
+        unbuilt_after_value
+      end
       order, default = @parsers.order.parse
       raise Diagnostics::NotSupportedError.new(property.position, "!default") if default
 
       cursor.end_statement
 
-      Syntax::Declaration.new(path.join('.'), value, property.position, order, [] of Syntax::Declaration)
+      Syntax::Declaration.new(path.join('.'), values, property.position, order, [] of Syntax::Declaration)
     end
 
     # `ui-route: { path: "orders"; }`: a child node, its declarations in the
@@ -44,7 +49,7 @@ module Bake::Parsing
       cursor.until_closed(open) { @parsers.recovering { block << parse unless cursor.accept?(TokenKind::Semicolon) } }
       value = Syntax::Value.new(Syntax::ValueKind::Block, "{…}", open.position)
 
-      Syntax::Declaration.new(property, value, at.position, nil, block)
+      Syntax::Declaration.new(property, [value], at.position, nil, block)
     end
 
     # A declaration starts with its property's name; a selector there, or a
@@ -66,14 +71,13 @@ module Bake::Parsing
       end
     end
 
-    # After a value: texts side by side, `.title()` conversions and lists.
+    # After a value: texts side by side and `.title()` conversions.
     private def unbuilt_after_value : Nil
       current = cursor.current
       if VALUE_STARTS.includes?(current.kind) && !next_declaration?(current)
         raise Diagnostics::NotSupportedError.new(current.position, "… …")
       end
 
-      raise Diagnostics::NotSupportedError.new(current.position, "…, …") if current.kind.comma?
       if current.kind.dot? && !current.spaced
         raise Diagnostics::NotSupportedError.new(current.position, ".#{cursor.peek.text}()")
       end

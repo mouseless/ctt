@@ -1,0 +1,30 @@
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    child: child?;
+  }
+
+  child {
+    id: string?;
+    matched: boolean?;
+    marked: mark?;
+  }
+}
+
+@source tree {
+  "parents": [
+    { "id": "Parent" }
+  ]
+}
+
+@source {
+  /* the block building a child node gives it its ID */
+  parent { child: { id: "main"; } }
+
+  parent child#main { matched: true; }
+
+  /* the ID comes with the build, so a mark in the build phase finds it */
+  parent child#main { marked: auto; }
+}

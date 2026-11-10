@@ -32,12 +32,22 @@ module Bake
     #
     #   located_error WriteFailedError, path : String, reason : String, message: "can't write '#{path}': #{reason}"
     #   raise WriteFailedError.new(".baked/source.json", ".baked/source.json", "Permission denied")
+    #
+    # A base after `<` shares its code, as `sheet_error`'s does.
     macro located_error(name, *params, message, hint = nil, &block)
-      class {{name}} < ::Bake::Error
-        ::Bake::ErrorMacros.error_code({{name}})
+      {% base = name.is_a?(Call) ? name.args.first : "::Bake::Error".id %}
+      {% type = name.is_a?(Call) ? name.receiver : name %}
+      class {{type}} < {{base}}
+        {% unless name.is_a?(Call) %}::Bake::ErrorMacros.error_code({{type}}){% end %}
 
         def initialize(at : ::Bake::Position | String{% for param in params %}, {{param}}{% end %})
-          super(::Bake::Diagnostics::Diagnostic.error(at, {{message}}, {{hint}}, CODE))
+          {% if name.is_a?(Call) %}
+            # The base's own `initialize` takes its params, not a diagnostic.
+            @diagnostic = ::Bake::Diagnostics::Diagnostic.error(at, {{message}}, {{hint}}, CODE)
+            @message = @diagnostic.to_s
+          {% else %}
+            super(::Bake::Diagnostics::Diagnostic.error(at, {{message}}, {{hint}}, CODE))
+          {% end %}
         end
 
         {% if block %}{{block.body}}{% end %}

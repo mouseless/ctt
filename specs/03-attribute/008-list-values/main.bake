@@ -1,0 +1,28 @@
+@import source schema "./source.schema.json";
+
+@source schema {
+  node { codes: number*; }
+}
+
+@source tree {
+  "nodes": [
+    { "id": "Listed", "aliases": ["Tree"] }
+  ]
+}
+
+@source {
+  /* each rule adds to a list, in order */
+  node {
+    aliases: "First";
+    codes: 1;
+  }
+
+  /* a list's default is empty, wherever it's declared */
+  node { tags: auto; }
+
+  /* commas add several, and a value given twice is kept once */
+  node {
+    aliases: "Second", "First", "Tree";
+    codes: 2, 1;
+  }
+}

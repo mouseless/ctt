@@ -17,4 +17,6 @@
     integer: 1.5;
     number: "2";
   }
+
+  node { flag: empty; }
 }

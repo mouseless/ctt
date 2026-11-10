@@ -3,11 +3,9 @@
 > [!WARNING]
 >
 > Not built yet: the target tree, a node's [parent](#parent) attribute, a
-> single child node merging key by key, and on load: dropping undeclared
-> attributes, `null` as missing and type checks. Of IDs: `#x` and `--id` by a
-> 6-digit prefix only, a generated ID as a shadow attribute, list numbering, a
-> generated ID where a declared one is missing or defaulted, and an ID declared
-> as anything but a string refused.
+> single child node merging key by key, `source-id` and `target-id`, `attr()`
+> reading a generated ID, numbering items rules add, and exported refs to a
+> generated ID.
 
 A tree is JSON data shaped by a [schema](schema.md). A run reads the source tree
 and builds the target tree from it; [rules](rule.md) transform both, and an

@@ -64,6 +64,9 @@ module Bake::Output
       Answer.new(question, nodes)
     end
 
+    # A list's value once `empty` or `none` gave it, as a line records it.
+    EMPTIED = {"[]", "null"}
+
     # The hits and, with misses, the rules that missed, sorted by where each
     # ran, newest first. A mark or a child node is added, any other attribute
     # edited.
@@ -73,7 +76,7 @@ module Bake::Output
       entries : Array(Baking::TraceEntry),
       misses : Bool,
     ) : NameAnswer
-      lines = history(entries)
+      lines = history(entries, node.kind.field(name).try { |field| node.kind.items.has_key?(field) } || false)
       edited = !node.kind.mark?(name) && !node.kind.node?(name)
       return NameAnswer.new(name, has?(node, name), nil, lines, edited) unless misses
 
@@ -83,9 +86,13 @@ module Bake::Output
       NameAnswer.new(name, has?(node, name), rules, merged, edited)
     end
 
-    # The newest first; only it stands, the rest overridden.
-    private def history(entries : Array(Baking::TraceEntry)) : Array(Line)
-      entries.reverse.map_with_index { |entry, index| HistoryLine.new(index.zero?, entry).as(Line) }
+    # The newest first; only it stands, the rest overridden. On a list,
+    # every add since it was last emptied or removed stands, that too.
+    private def history(entries : Array(Baking::TraceEntry), list : Bool) : Array(Line)
+      newest = entries.reverse
+      last = list ? newest.index { |entry| EMPTIED.includes?(entry.value) } || newest.size - 1 : 0
+
+      newest.map_with_index { |entry, index| HistoryLine.new(index <= last, entry).as(Line) }
     end
 
     private def rank(line : Line) : Int32

@@ -7,7 +7,7 @@ module Bake::Filters
       own = node.id
       return own.written?(name) if own.generated?
 
-      node.name_id == id
+      node.given_id_key == id
     end
 
     def failure(node : Domain::Node) : Miss

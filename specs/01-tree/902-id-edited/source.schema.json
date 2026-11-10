@@ -1,0 +1,18 @@
+{
+  "properties": {
+    "nodes": { "type": "array", "items": { "$ref": "#/$defs/Node" } },
+    "unnamed": { "type": "array", "items": { "$ref": "#/$defs/Unnamed" } }
+  },
+  "$defs": {
+    "Node": {
+      "properties": {
+        "id": { "type": "string" }
+      }
+    },
+    "Unnamed": {
+      "properties": {
+        "flag": { "type": "boolean" }
+      }
+    }
+  }
+}

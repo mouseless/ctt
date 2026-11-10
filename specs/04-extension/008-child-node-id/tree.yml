@@ -1,0 +1,9 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: Parent
+      child:
+        id: main
+        matched: true
+        marked: true

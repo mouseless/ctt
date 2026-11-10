@@ -1,5 +1,8 @@
-@import source schema "../../source.schema.json";
+@import source schema "./source.schema.json";
 
 @source {
   node { id: "Edited"; }
+
+  /* a kind declaring no id has none to give */
+  unnamed { id: "Given"; }
 }

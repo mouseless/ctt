@@ -3,12 +3,11 @@
 The item in progress, from the language maturization milestone of
 [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** the corpus migration below, at lists on attributes; then lists
-of marks, `>` and nested rules, lists of child nodes, and cross-link, in bulks
-of at most five, each case with literal names. [redesign/](redesign/) keeps only
-what the docs don't say yet. No grammar probe at this parking: the migration is
-halfway, and old-syntax tasks would only report the switch; the wrap-up runs
-one.
+**Pick up here:** the corpus migration below, at lists of marks; then `>` and
+nested rules, lists of child nodes, and cross-link, in bulks of at most five,
+each case with literal names. [redesign/](redesign/) keeps only what the docs
+don't say yet. No grammar probe at this parking: the migration is halfway, and
+old-syntax tasks would only report the switch; the wrap-up runs one.
 
 ## bake: CSS-ify Schema Syntax
 
@@ -72,12 +71,10 @@ error macros) as the case comes back, and its message as errors.md words it:
       `02-schema/907-id-not-string`; the rest of IDs goes with lists of child
       nodes (numbering), cross-link (exported generated IDs), the target and
       `16-output` (the shown prefix growing on a clash)
-- [ ] lists on attributes ([attribute.md](docs/language/attribute.md#lists)):
-      list values (`aliases: string*`), comma values, a set, `exclude()`,
-      `select()`, `{ ... }`, `empty`
-      ([attribute.md](docs/language/attribute.md#values)) and the rest of
-      lists, as the docs say. A rule writing a list replaces
-      `ChildrenFieldError` ("holds the member's children and can't be set")
+- [x] lists on attributes: `03-attribute`'s `008-list-values`, `009-empty`,
+      `904-too-many-values` and `902-declaration-errors`' `empty` on a boolean.
+      `exclude()` and `select()` go with functions, `empty` on a child node with
+      lists of child nodes
 - [ ] lists on marks ([extension.md](docs/language/extension.md#marks)): `tags:
       mark(string)*`, a list given in the build phase; `mark*` an `invalid-type`
 - [ ] `>` and nested rules ([rule.md](docs/language/rule.md#nested-rules)):
@@ -102,7 +99,8 @@ error macros) as the case comes back, and its message as errors.md words it:
       `006-edit-instances`, its `inspect.txt` too (an item's lines together, a
       miss on an add, a removal that changed nothing, the tree's value and a
       struck edit on the same item). `::x(filters)` on positions isn't one of
-      them: it fills positions, for map and target rules
+      them: it fills positions, for map and target rules; `empty` on a child
+      node giving `{}` ([attribute.md](docs/language/attribute.md#values))
 - [ ] cross-link on IDs: `ref()`, a ref naming a node by its ID, read from a
       schema file as `"$ref": "#/$defs/$Ref", "$kind": ...`
       ([cross-link.md](docs/language/cross-link.md)) instead of today's `x-ref`
@@ -120,7 +118,10 @@ error macros) as the case comes back, and its message as errors.md words it:
       whole grammar; `09-declaration/904-misplaced-declarations` drops its `id`
       line, now `01-tree/902-id-edited`; `.x` only on a mark, a child node or a
       ref, primitive data (a primitive, a list of them, `json`) or a relation
-      `dot-filter` with a case: `MarkFilter` takes any attribute today
+      `dot-filter` with a case: `MarkFilter` takes any attribute today; calls,
+      `exclude()` and `select()` on lists
+      ([function.md](docs/language/function.md#exclude)), `exclude()` struck in
+      inspect as `---`
 - [ ] target: unbuilt `@map` and `@target` warned and skipped
 - [ ] export: `@export`'s source side, in any sheet, each its own, the last one
       writing a file winning, paths inside `@config`'s `out-dir`; `write-failed`
@@ -133,26 +134,31 @@ error macros) as the case comes back, and its message as errors.md words it:
       for what the deleted `layer_parser_spec.cr` checked: an entry with no
       index going last (`005-define-layer`), an unknown axis and an unknown
       index (`904-layer-placement`)
-- [ ] config
+- [ ] config: `source-id` and `target-id` naming the ID attribute
+      ([tree.md](docs/language/tree.md#id)); the code reads
+      `Domain::Node::ID_ATTRIBUTE`, always `id`, today
 - [ ] `16-output` and the CLI specs: `inspect source` and the output's words:
       "member" becomes "node" (the answer's `members` and `member`,
-      `Compiler::ANY_KIND`, the ref and children errors' messages); the CLI's
+      `SelectorChecker::ANY_KIND`, the ref and children errors' messages); the CLI's
       `<property>` argument now names an attribute, as `::x` does, so it goes or
       stays as a short form (settle it then); and whether `::x` on a node whose
       kind lacks `x` lists the rules giving it, as it does today, or says the
       kind has no `x`; a transcript, plain and styled, with generated IDs shown
       short (`ui-route Order.x23fd9a`), in headings and a ref's value alike, one
       sibling's grown past 6 digits by a clash, while JSON and YAML keep them
-      whole
+      whole; a list's lines in text: `empty` printed as `[]` and `none` as `~~~
+      null` today, to settle
 
 ### Before closing
 
 After the corpus and code, before the wrap-up: go over every page of
 [docs/language/](docs/language/README.md) and do what can be done before closing
-this item, refactorings and structure changes included, e.g. the build and
-configure separation ([declaration.md](docs/language/declaration.md#phases)),
-as the target's per-node phases need it
-([transformation.md](docs/language/transformation.md#target-tree)).
+this item, refactorings and structure changes included. E.g., the build and
+configure phases ([declaration.md](docs/language/declaration.md#phases)) run
+today as one list of steps sorted by tier, then phase (`Layers#value`), which
+the source needs; the target builds each node, its subtree, then configures it
+([transformation.md](docs/language/transformation.md#target-tree)), so `Program`
+needs the two phases apart, per node.
 
 ### Wrap up
 

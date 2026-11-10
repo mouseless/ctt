@@ -48,6 +48,7 @@ module Bake::Baking
     private def execute(tree : Domain::Tree, trace : Trace) : Nil
       index = NodeIndex.new(tree.nodes)
       requested = {} of {Domain::Node, String} => Position
+      errors = [] of Error
       steps.each_with_index do |step, rank|
         trace.reach(step, rank)
         trace.snapshot(step)
@@ -58,24 +59,29 @@ module Bake::Baking
             build_child(step, node, tree, index, trace)
           else
             target = step.via.try { |attribute| node.child(attribute) || next } || node
-            edit_field(step, target, trace, requested, node)
+            was = target.given_id_key
+            edit_field(step, target, trace, requested, errors, node)
+            index.rename(target, was) if target.given_id_key != was
           end
         end
       end
 
-      check_required(tree, requested)
+      check_required(tree, requested, errors)
     end
 
     # Every required attribute has a value by the end, and every one an
     # `auto` asked for, each missing one reported where it's declared or
     # asked for, all at once; a missing ID is generated, never missing.
-    private def check_required(tree : Domain::Tree, requested : Hash({Domain::Node, String}, Position)) : Nil
-      errors = [] of Error
+    private def check_required(
+      tree : Domain::Tree,
+      requested : Hash({Domain::Node, String}, Position),
+      errors : Array(Error),
+    ) : Nil
       tree.nodes.each do |node|
         next unless node.attached?
 
         node.kind.required.each do |field, at|
-          next if field == Domain::Node::NAME
+          next if field == Domain::Node::ID_ATTRIBUTE
 
           errors << RequiredMissingError.new(at, node, Domain::Naming.kebab(field)) unless node.field(field)
         end
@@ -99,11 +105,16 @@ module Bake::Baking
       node : Domain::Node,
       trace : Trace,
       requested : Hash({Domain::Node, String}, Position),
+      errors : Array(Error),
       matched : Domain::Node = node,
     ) : Nil
       field = node.kind.field(step.name) || return
       value = step.auto ? auto(step, node, field, requested) : step.value.not_nil!
       return unchanged(step, node, trace, matched) unless value
+
+      if (values = value.as_a?) && !node.kind.items.has_key?(field)
+        return errors << TooManyValuesError.new(step.declaration.value.position, step.name, values.size, node)
+      end
 
       requested.delete({node, field}) if value.raw.nil?
       if trace.recording?
@@ -111,13 +122,23 @@ module Bake::Baking
         trace.start_field(node, step.name, before) if before
       end
 
-      node.edit_field(step.name, value)
+      node.edit_field(step.name, added(node, field, value))
       return unless trace.recording?
 
       trace.log(
         node,
         TraceEntry.new(verb(step, value), step.name, step.rule, step.order, paths(step, matched), value.to_json),
       )
+    end
+
+    # A list is a set: what a step gives joins the values it holds, in
+    # order, each kept once; `empty` empties it, and `none` removes it.
+    private def added(node : Domain::Node, field : String, value : JSON::Any) : JSON::Any
+      return value unless node.kind.items.has_key?(field) && !value.raw.nil?
+      return value if value.as_a?.try(&.empty?)
+      held = node.json[field]?.try(&.as_a?) || [] of JSON::Any
+
+      JSON::Any.new(held | (value.as_a? || [value]))
     end
 
     # An `auto` that gave nothing: a hit that changed nothing.

@@ -51,9 +51,12 @@ MIGRATED = Set{
   "03-attribute/005-values",
   "03-attribute/006-default",
   "03-attribute/007-auto",
+  "03-attribute/008-list-values",
+  "03-attribute/009-empty",
   "03-attribute/901-required-missing",
   "03-attribute/902-declaration-errors",
   "03-attribute/903-unknown-type",
+  "03-attribute/904-too-many-values",
   "04-extension/001-mark",
   "04-extension/002-mark-filter",
   "04-extension/003-mark-across-sheets",
@@ -61,6 +64,7 @@ MIGRATED = Set{
   "04-extension/005-child-node",
   "04-extension/006-child-node-edit",
   "04-extension/007-child-node-filter",
+  "04-extension/008-child-node-id",
   "04-extension/901-unknown-mark",
 }
 # TEMP: baked's conventions as sheets, run like a case until the corpus holds

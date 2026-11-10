@@ -1,8 +1,8 @@
-@import source schema "../../source.schema.json";
+@import source schema "./source.schema.json";
 @import source tree "./source.json";
 
 @source tree {
   "nodes": [
-    { "id": "Mistyped", "flag": "yes" }
+    { "id": "Mistyped", "flag": "yes", "aliases": ["One", 2] }
   ]
 }

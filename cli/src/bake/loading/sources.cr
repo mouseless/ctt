@@ -92,19 +92,15 @@ module Bake::Loading
     end
 
     # A primitive, or a kind, the child node's: its kind's name, nil for a
-    # primitive. A list of primitives isn't built yet, and any other name
-    # nothing defines. The ID is a string.
+    # primitive or a list of them, and an error for any other name nothing
+    # defines. The ID is a string.
     private def check_type(schema : Domain::Schema, keyword : String?, attribute : Syntax::SchemaAttribute) : String?
-      if attribute.name == Domain::Node::NAME && (attribute.type != Domain::Schema::ID_TYPE || attribute.list || attribute.mark)
+      if attribute.name == Domain::Node::ID_ATTRIBUTE && (attribute.type != Domain::Schema::ID_TYPE || attribute.list || attribute.mark)
         raise Domain::InvalidTypeError.new(attribute.type_position, keyword || Domain::Schema::ROOT_SHOWN, attribute.name)
       end
 
       primitives = Parsing::SchemaBlockParser::PRIMITIVES
-      if primitives.includes?(attribute.type)
-        raise Diagnostics::NotSupportedError.new(attribute.type_position, "#{attribute.type}*") if attribute.list
-
-        return nil
-      end
+      return nil if primitives.includes?(attribute.type)
 
       schema.kind(attribute.type).try { |kind| return kind.name }
 
@@ -122,11 +118,12 @@ module Bake::Loading
       block.attributes.each do |attribute|
         collecting(errors) do
           node = check_type(schema, keyword, attribute)
-          types = node ? [] of String : [attribute.type]
+          items = [attribute.type] if attribute.list && !node
+          types = node ? [] of String : [items ? Domain::Schema::LIST_TYPE : attribute.type]
           types << Domain::Schema::OPTIONAL if attribute.optional
           required_at = attribute.optional ? nil : attribute.position
           default = attribute.list ? JSON::Any.new([] of JSON::Any) : attribute.default
-          schema.declare(keyword, attribute.name, types, required_at, default, attribute.mark, node, attribute.list)
+          schema.declare(keyword, attribute.name, types, required_at, default, attribute.mark, node, attribute.list, items)
         end
       end
 

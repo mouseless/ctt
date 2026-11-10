@@ -1,0 +1,15 @@
+@import source schema "../../source.schema.json";
+
+@source schema {
+  node { note: string?; }
+}
+
+@source tree {
+  "nodes": [
+    { "id": "Order" }
+  ]
+}
+
+@source {
+  node { note: "first", "second"; }
+}

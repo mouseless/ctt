@@ -18,6 +18,8 @@ module Bake::Domain
     OPTIONAL = "null"
     # The only type an ID takes.
     ID_TYPE = "string"
+    # A list's JSON type.
+    LIST_TYPE = "array"
 
     getter root : Kind
     getter kinds : Hash(String, Kind)
@@ -39,9 +41,9 @@ module Bake::Domain
     # An error per kind declaring an ID of a type but a string, at `file`.
     def invalid_ids(file : String) : Array(Error)
       ([root] + kinds.values).compact_map do |kind|
-        next unless ((kind.types[Node::NAME]? || [] of String) - [OPTIONAL, ID_TYPE]).any?
+        next unless ((kind.types[Node::ID_ATTRIBUTE]? || [] of String) - [OPTIONAL, ID_TYPE]).any?
 
-        InvalidTypeError.new(file, kind == root ? ROOT_SHOWN : kind.keyword, Node::NAME).as(Error)
+        InvalidTypeError.new(file, kind == root ? ROOT_SHOWN : kind.keyword, Node::ID_ATTRIBUTE).as(Error)
       end
     end
 
@@ -79,6 +81,7 @@ module Bake::Domain
       mark : Bool = false,
       node : String? = nil,
       list : Bool = false,
+      items : Array(String)? = nil,
     ) : Nil
       kind = keyword ? define(keyword) : root
       field = kind.field(name) || Naming.camel(name)
@@ -95,6 +98,7 @@ module Bake::Domain
         marks: marks,
         children: children,
         nodes: nodes,
+        items: items ? kind.items.merge({field => items}) : kind.items.reject(field),
       )
       keyword ? (@kinds[declared.name] = declared) : (@root = declared)
     end
@@ -118,6 +122,7 @@ module Bake::Domain
       references = {} of String => String
       defaults = {} of String => JSON::Any
       types = {} of String => Array(String)
+      items = {} of String => Array(String)
       properties(schema).each do |field, property|
         property[DEFAULT]?.try { |value| defaults[field] = value }
         property[TYPE]?.try { |type| types[field] = type.as_a?.try(&.compact_map(&.as_s?)) || [type.as_s? || next] }
@@ -127,15 +132,18 @@ module Bake::Domain
           references[field] = target
         end
 
-        target = property[ITEMS]?.try { |items| reference(items) }
+        target = property[ITEMS]?.try { |item| reference(item) }
         children << {field, target} if target && names.includes?(target)
+        property[ITEMS]?.try { |item| item[TYPE]? }.try { |type| items[field] = type.as_a?.try(&.compact_map(&.as_s?)) || [type.as_s? || next] }
+        # A list's default is always empty.
+        defaults[field] = JSON::Any.new([] of JSON::Any) if items.has_key?(field)
         reference(property).try { |single| nodes[field] = single if names.includes?(single) }
       end
 
       listed = schema[REQUIRED]?.try(&.as_a?) || [] of JSON::Any
       required = listed.compact_map(&.as_s?).to_h { |field| {field, file.as(Position | String)} }
 
-      Kind.new(name, children, references, defaults, properties(schema).keys, types, required, nodes: nodes)
+      Kind.new(name, children, references, defaults, properties(schema).keys, types, required, nodes: nodes, items: items)
     end
 
     private def self.properties(schema : JSON::Any) : Hash(String, JSON::Any)

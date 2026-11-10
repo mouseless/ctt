@@ -1,0 +1,10 @@
+- command: bake inspect source 'node::aliases'
+  expected:
+  - members:
+    - member: Listed
+      names:
+      - name: aliases
+        history:
+        - {standing: true, action: edit, result: applied, value: [Second, First, Tree], rule: {line: 24}}
+        - {standing: true, action: edit, result: applied, value: First, rule: {line: 15}}
+        - {standing: true, action: init, result: applied, value: [Tree]}

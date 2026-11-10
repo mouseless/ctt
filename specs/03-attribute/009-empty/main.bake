@@ -1,0 +1,32 @@
+@import source schema "../../source.schema.json";
+
+@source schema {
+  node {
+    aliases: string*;
+    codes: number*;
+    note: string?;
+    rank: number?;
+  }
+}
+
+@source tree {
+  "nodes": [
+    { "id": "Emptied", "aliases": ["Tree"], "codes": [1] }
+  ]
+}
+
+@source {
+  /* empty empties a list, so a value after it replaces it */
+  node { aliases: empty; }
+  node { aliases: "After"; }
+
+  /* none removes a list, and auto gives it back empty */
+  node { codes: none; }
+  node { codes: auto; }
+
+  /* any other type's empty value */
+  node {
+    note: empty;
+    rank: empty;
+  }
+}

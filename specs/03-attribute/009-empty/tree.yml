@@ -1,0 +1,10 @@
+match: exact
+expected:
+  source:
+    nodes:
+    - id: Emptied
+      aliases: [After]
+      codes: []
+      note: ""
+      rank: 0
+      children: []

@@ -3,29 +3,36 @@ require "../diagnostics/errors"
 module Bake::Baking
   include ErrorMacros
 
-  sheet_error BareNameError, text : String, message: "expected a value, found '#{text}'; quote text, as in \"#{text}\""
-
-  sheet_error ChildrenFieldError, field : String, message: "'#{field}' holds the member's children and can't be set"
-
-  sheet_error IdEditedError, message: "'#{Domain::Node::NAME}' is the node's ID and can't be given"
-  sheet_error KindPseudoError, kind : String, message: "write the kind as the element, '#{kind}', not ':#{kind}'"
-  sheet_error LayerAxisError, name : String, axis : String,
-    message: "'#{name}' is already a #{axis}; a layer is a tier or a level, not both"
-  sheet_error NoRuleError, message: "no rule starts here"
-  # A target block inspect can't answer for yet.
-  located_error NotBuiltTargetError, target : String, message: "'inspect #{target}' is not supported yet"
-  sheet_error ReferenceFieldError, field : String, message: "'#{field}' references another member and can't be set"
-  located_error RequiredMissingError, node : Domain::Node, attribute : String,
-    message: "#{node.kind.keyword} '#{node.ref_id}' needs a value for '#{attribute}'"
-
   # A field's value against the schema's JSON Schema types: "'rank' takes
-  # an integer, not 1.5", given by a rule or read from a tree.
+  # an integer, not 1.5", given by a rule or read from a tree; a base, so first.
   located_error TypeMismatchError, field : String, types : Array(String), given : String,
     message: "'#{field}' takes #{types.map { |type| TypeMismatchError.article(type) }.join(" or ")}, not #{given}" do
     def self.article(type : String) : String
       "#{type.starts_with?(/[aeiou]/) ? "an" : "a"} #{type}"
     end
   end
+
+  sheet_error BareNameError, text : String, message: "expected a value, found '#{text}'; quote text, as in \"#{text}\""
+
+  sheet_error ChildrenFieldError, field : String, message: "'#{field}' holds the member's children and can't be set"
+
+  sheet_error IdEditedError, message: "'#{Domain::Node::ID_ATTRIBUTE}' is the node's ID and can't be given"
+  sheet_error KindPseudoError, kind : String, message: "write the kind as the element, '#{kind}', not ':#{kind}'"
+  sheet_error LayerAxisError, name : String, axis : String,
+    message: "'#{name}' is already a #{axis}; a layer is a tier or a level, not both"
+  # `empty` on a type with no empty value: a boolean, an enum, a union, a
+  # single ref; it shares `TypeMismatchError`'s code.
+  located_error NoEmptyValueError < TypeMismatchError, field : String, type : String,
+    message: "'#{field}' is #{TypeMismatchError.article(type)} and has no empty value"
+  sheet_error NoRuleError, message: "no rule starts here"
+  # A target block inspect can't answer for yet.
+  located_error NotBuiltTargetError, target : String, message: "'inspect #{target}' is not supported yet"
+  # Several values where one is expected, at the first, naming the node.
+  located_error TooManyValuesError, field : String, count : Int32, node : Domain::Node,
+    message: "'#{field}' takes one value, not #{count}, on #{node.kind.keyword} '#{node.shown_ref_id}'"
+  sheet_error ReferenceFieldError, field : String, message: "'#{field}' references another member and can't be set"
+  located_error RequiredMissingError, node : Domain::Node, attribute : String,
+    message: "#{node.kind.keyword} '#{node.ref_id}' needs a value for '#{attribute}'"
 
   sheet_error UnknownAttributeError, kind : String, attribute : String, attributes : Enumerable(String),
     message: "#{kind} has no attribute '#{attribute}'#{Diagnostics::Hint.for(attribute, attributes)}"

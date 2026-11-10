@@ -242,21 +242,23 @@ A rule builds a child node with `Tree#build`, last in `nodes`, and a renewal or
 `none` detaches the old one, which keeps its place there, so a replay's indexes
 still match.
 
-`Compiler` checks every rule against the schema. It turns each declaration into
-a `Step`, placed by its order (`Layers`, below), and sorts the steps into a
-`Program`:
+`Compiler` checks every rule against the schema, `SelectorChecker` its
+selectors' kinds and filters, `ValueChecker` each declaration's values. It turns
+each declaration into a `Step`, placed by its order (`Layers`, below), and sorts
+the steps into a `Program`:
 
 ```text
 type#order { note: "sold"; }   ─▶   Step: edit note on what type#order finds, M~B+0000
 ```
 
-A step edits a node's field, gives a mark (a field in the kind's `marks`,
-given in the build phase), or builds, renews or clears a child node
-(`Action::Child`), its block's declarations editing that node (`Step#via`). A
-rule ending at a pseudo-element gives `content`, which isn't built yet.
+A step edits a node's field, gives a mark (a field in the kind's `marks`, given
+in the build phase), or builds, renews or clears a child node (`Action::Child`),
+its block's declarations editing that node (`Step#via`), the ID among them in
+the build phase, so build rules find the node by it. A rule ending at a
+pseudo-element gives `content`, which isn't built yet.
 
-The sorted steps also give the order warnings: a rule reading an attribute
-that's only given or edited after it runs.
+The sorted steps also give the order warnings (`OrderWarnings`): a rule reading
+an attribute that's only given or edited after it runs.
 
 ### Run
 
@@ -266,6 +268,12 @@ An `auto` step has no value: it gives a node lacking the field its default, or
 else asks for one, which a later `none` cancels. At the end, every required
 attribute a node lacks fails the run, at where it's declared, and every one an
 `auto` asked for, at the `auto`.
+
+A list of primitives (`Kind#items`) is a set: a step's values join it, each kept
+once, `empty` gives `[]`, which replaces it, and `none` removes it. Several
+values on any other attribute fail the run (`TooManyValuesError`), as a
+function's list can't be known before it runs. Inspect lets every line since a
+list was last emptied stand.
 
 For `inspect`, it also records every change in a `Trace`: fields edited, marks
 and child nodes added and removed, each with its rule and order, its step and

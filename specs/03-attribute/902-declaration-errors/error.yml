@@ -4,3 +4,4 @@ expected:
 - { code: type-mismatch, line: 16, column: 11, message: "'flag' takes a boolean, not a string" }
 - { code: type-mismatch, line: 17, column: 14, message: "'integer' takes an integer, not 1.5" }
 - { code: type-mismatch, line: 18, column: 13, message: "'number' takes a number, not a string" }
+- { code: type-mismatch, line: 21, column: 16, message: "'flag' is a boolean and has no empty value" }

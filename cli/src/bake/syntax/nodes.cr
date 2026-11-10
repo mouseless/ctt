@@ -26,8 +26,6 @@ module Bake::Syntax
     default : JSON::Any? = nil, mark : Bool = false, list : Bool = false
   # `type { ... }`
   record SchemaKind, name : String, position : Position, block : SchemaBlock
-  record Declaration, property : String, value : Value, position : Position, order : OrderSpec?,
-    block : Array(Declaration)
   record LayerEntry, axis : String, name : String, position : Position, placement : String?, target : String?,
     target_position : Position?
   record OrderWord, text : String, position : Position
