@@ -1,2 +1,2 @@
 @source {
-  type { abstract: true; }
+  node { flag: true; }

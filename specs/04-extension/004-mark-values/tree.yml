@@ -1,7 +1,7 @@
 match: exact
 expected:
   source:
-    types:
+    nodes:
     - id: Truthy
       defaultFalse: true
       defaultTrue: true
@@ -13,8 +13,7 @@ expected:
       bare: true
       textSelected: true
       numberSelected: true
-      properties: []
-      methods: []
+      children: []
     - id: Falsy
       defaultFalse: false
       defaultTrue: false
@@ -22,12 +21,10 @@ expected:
       defaultNumber: 0
       text: ""
       number: 0
-      properties: []
-      methods: []
+      children: []
     - id: Auto
       defaultFalse: false
       defaultTrue: true
       defaultText: tree
       defaultNumber: 42
-      properties: []
-      methods: []
+      children: []

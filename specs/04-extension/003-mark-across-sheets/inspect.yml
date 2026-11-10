@@ -1,4 +1,4 @@
-- command: bake inspect source 'type#marked'
+- command: bake inspect source 'node#marked'
   expected:
   - members:
     - member: Marked

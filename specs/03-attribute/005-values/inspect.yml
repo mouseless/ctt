@@ -1,4 +1,4 @@
-- command: bake inspect source 'type#edited'
+- command: bake inspect source 'node#edited'
   expected:
   - members:
     - member: Edited
@@ -10,7 +10,7 @@
       - name: number
         history:
         - {standing: true, action: edit, result: applied, value: -1.5, rule: {line: 20}}
-- command: bake inspect source 'type#cleared'
+- command: bake inspect source 'node#cleared'
   expected:
   - members:
     - member: Cleared

@@ -1,25 +1,25 @@
 @import source schema "../../source.schema.json";
 
 @source schema {
-  type {
+  node {
     required: string;
     optional: string?;
   }
 }
 
 @source tree {
-  "types": [
+  "nodes": [
     { "id": "Given" }
   ]
 }
 
 @source {
-  type#given {
+  node#given {
     optional: "value";
   }
 
   /* a required attribute may come from a later rule */
-  type {
+  node {
     required: "value";
   }
 }

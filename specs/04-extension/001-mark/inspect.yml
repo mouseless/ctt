@@ -1,4 +1,4 @@
-- command: bake inspect source 'type'
+- command: bake inspect source 'node'
   expected:
   - members:
     - member: Marked
@@ -11,7 +11,7 @@
           rule: {line: 18, reason: auto marks it}
     - member: Unmarked
       names: []
-- command: bake inspect source 'type#unmarked::marked' --misses
+- command: bake inspect source 'node#unmarked::marked' --misses
   expected:
   - members:
     - member: Unmarked

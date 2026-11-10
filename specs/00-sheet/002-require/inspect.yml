@@ -1,8 +1,8 @@
-- command: bake inspect source 'type#set-by-base'
+- command: bake inspect source 'node#set-by-base'
   expected:
   - members:
     - member: SetByBase
       names:
-      - name: abstract
+      - name: flag
         history:
         - {standing: true, action: edit, result: applied, value: true, rule: {line: 7, file: base.bake}}

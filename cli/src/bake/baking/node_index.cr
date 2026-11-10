@@ -1,17 +1,15 @@
 module Bake::Baking
-  # Nodes bucketed by id, kind and annotation, so a rule is checked only
-  # against nodes that could match it. Annotation buckets follow the run.
+  # Nodes bucketed by id and kind, so a rule is checked only against nodes
+  # that could match it. The buckets follow the child nodes rules build.
   class NodeIndex
     @by_name : Hash(Int32, Array(Domain::Node))
     @by_kind : Hash(Int32, Array(Domain::Node))
-    @by_annotation = {} of Int32 => Set(Domain::Node)
     @nodes : Array(Domain::Node)
 
     def initialize(nodes : Array(Domain::Node))
       @nodes = nodes.dup
       @by_name = nodes.group_by(&.name_id)
       @by_kind = nodes.group_by(&.kind_id)
-      nodes.each { |node| node.annotations.each { |entry| annotated(node, entry.id) } }
     end
 
     # A child node a rule built.
@@ -30,21 +28,8 @@ module Bake::Baking
       end
     end
 
-    def annotated(node : Domain::Node, id : Int32) : Nil
-      (@by_annotation[id] ||= Set(Domain::Node).new) << node
-    end
-
-    # The nodes with the annotation, in tree order.
-    def annotated_with(id : Int32) : Array(Domain::Node)
-      (@by_annotation[id]?.try(&.to_a) || [] of Domain::Node).sort_by!(&.index)
-    end
-
-    def unannotated(node : Domain::Node, id : Int32) : Nil
-      @by_annotation[id]?.try(&.delete(node))
-    end
-
     # Each selector of the rule narrows by the most selective part of its last
-    # compound (an id, then an annotation, then a kind), or to the nodes
+    # compound (an id, then a kind), or to the nodes
     # below an owner it names by id, whichever is smaller. In tree order, as
     # if every node were checked.
     def candidates(rule : Syntax::Rule) : Array(Domain::Node)
@@ -69,10 +54,6 @@ module Bake::Baking
       filters = compound.filters
       if name = filters.find(&.is_a?(Filters::NameFilter))
         return @by_name[name.id]? || [] of Domain::Node
-      end
-
-      if marker = filters.find(&.is_a?(Filters::AnnotationFilter))
-        return @by_annotation[marker.id]? || [] of Domain::Node
       end
 
       kind = filters.find(&.is_a?(Filters::KindFilter))

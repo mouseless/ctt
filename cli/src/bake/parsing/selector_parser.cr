@@ -45,37 +45,14 @@ module Bake::Parsing
       Syntax::Compound.new(filters, start.position, pseudo_element)
     end
 
-    # `::name`, or `::name(filters)` picking instances by their properties.
+    # `::name`, an attribute as a part of its node; `::name(filters)`, its
+    # positions, isn't built yet.
     def parse_pseudo_element : Syntax::PseudoElement
       marker = cursor.advance
       name = expect_attached_name(marker)
+      raise Diagnostics::NotSupportedError.new(marker.position, "::#{name.text}(…)") if attached?(TokenKind::LeftParen)
 
-      Syntax::PseudoElement.new(name.text, marker.position, instance_filters)
-    end
-
-    # `.name([...])`, `::name([...])`: the properties one instance must have.
-    private def instance_filters : Array(Filters::FieldFilter)
-      return [] of Filters::FieldFilter unless attached?(TokenKind::LeftParen)
-
-      cursor.advance
-      filters = parse_properties
-      cursor.expect(TokenKind::RightParen, ")")
-
-      filters
-    end
-
-    # `[method="GET"][name]`: an annotation's own properties, as
-    # `:annotation()` and `::name()` take them.
-    private def parse_properties : Array(Filters::FieldFilter)
-      filters = [] of Filters::FieldFilter
-      while cursor.current.kind.left_bracket?
-        filter = parse_field(cursor.advance)
-        raise PropertyFilterError.new(filter.position) unless filter.is_a?(Filters::FieldFilter)
-
-        filters << filter
-      end
-
-      filters
+      Syntax::PseudoElement.new(name.text, marker.position)
     end
 
     private def parse_filter : Filters::Filter
@@ -115,23 +92,13 @@ module Bake::Parsing
       Filters::ReferenceFilter.new(name.text, marker.position, filters)
     end
 
-    # `:annotation(name [filters])` and `:attr(...)`, the long form of
-    # brackets; other pseudo-classes come later.
+    # `:attr(...)`, the long form of brackets; other pseudo-classes come
+    # later.
     private def parse_pseudo(marker : Token, name : Token) : Filters::Filter
-      if name.text == ATTR
-        cursor.advance
-        return parse_field(marker, TokenKind::RightParen)
-      end
-      unless name.text == Filters::AnnotationFilter::PSEUDO
-        raise Diagnostics::NotSupportedError.new(marker.position, ":#{name.text}()")
-      end
+      raise Diagnostics::NotSupportedError.new(marker.position, ":#{name.text}()") unless name.text == ATTR
 
       cursor.advance
-      named = cursor.expect_name
-      filters = parse_properties
-      cursor.expect(TokenKind::RightParen, ")")
-
-      Filters::AnnotationFilter.new(named.text, marker.position, filters)
+      parse_field(marker, TokenKind::RightParen)
     end
 
     # `[field]`, `[field op value]` with quoted text, a number or a boolean,

@@ -1,37 +1,21 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
-  "required": ["types"],
+  "required": ["nodes"],
   "properties": {
-    "types": { "type": "array", "items": { "$ref": "#/$defs/Type" }, "default": [] }
+    "nodes": { "type": "array", "items": { "$ref": "#/$defs/Node" }, "default": [] }
   },
   "$defs": {
-    "Type": {
+    "Node": {
       "type": "object",
-      "required": ["id", "properties", "methods"],
+      "required": ["id", "children"],
       "properties": {
         "id": { "type": "string" },
-        "abstract": { "type": "boolean" },
-        "properties": { "type": "array", "items": { "$ref": "#/$defs/Property" }, "default": [] },
-        "methods": { "type": "array", "items": { "$ref": "#/$defs/Method" }, "default": [] }
+        "flag": { "type": "boolean" },
+        "children": { "type": "array", "items": { "$ref": "#/$defs/Child" }, "default": [] }
       }
     },
-    "Property": {
-      "type": "object",
-      "required": ["id"],
-      "properties": {
-        "id": { "type": "string" }
-      }
-    },
-    "Method": {
-      "type": "object",
-      "required": ["id", "parameters"],
-      "properties": {
-        "id": { "type": "string" },
-        "parameters": { "type": "array", "items": { "$ref": "#/$defs/Parameter" }, "default": [] }
-      }
-    },
-    "Parameter": {
+    "Child": {
       "type": "object",
       "required": ["id"],
       "properties": {

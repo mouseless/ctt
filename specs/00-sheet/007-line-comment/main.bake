@@ -6,9 +6,9 @@
 // skipped as whitespace is, up to the line's end
 @source {
   // a line comment is a reason too
-  type#commented { abstract: true; } // after a rule
+  node#commented { flag: true; } // after a rule
 
   // a rule commented out, its reason and all
   // /* its reason */
-  // type#commented-out { abstract: true; }
+  // node#commented-out { flag: true; }
 }

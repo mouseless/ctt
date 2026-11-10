@@ -1,7 +1,7 @@
 @import source schema "../../source.schema.json";
 
 @source tree {
-  "types": [
+  "nodes": [
     { "id": "Marked" },
     { "id": "Unmarked" }
   ]
@@ -11,7 +11,7 @@
 
 @source {
   /* reads the mark the required sheet gives */
-  type.marked-there {
+  node.marked-there {
     given-here: auto;
   }
 }

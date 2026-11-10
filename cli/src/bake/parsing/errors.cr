@@ -15,7 +15,6 @@ module Bake::Parsing
   sheet_error NestedRuleError, message: "a rule inside a rule is not supported yet"
   sheet_error PastBoundsError, word : String, message: "'#{word}' is past the slot's bounds"
   sheet_error PositionLastError, message: "a position ends an order"
-  sheet_error PropertyFilterError, message: "an annotation's properties hold values, not members"
   sheet_error SecondOrderError, message: "one order is enough; this is the second"
   sheet_error SemicolonBeforeBraceError < Diagnostics::SyntaxError, message: "expected ';' before '}'"
   sheet_error SpaceAfterColonError < Diagnostics::SyntaxError, message: "expected whitespace after ':'"

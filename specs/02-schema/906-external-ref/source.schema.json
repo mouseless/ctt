@@ -1,6 +1,6 @@
 {
   "$defs": {
-    "Type": {
+    "Node": {
       "properties": {
         "id": { "type": "string" },
         "external": { "$ref": "common.json#/$defs/Base" }

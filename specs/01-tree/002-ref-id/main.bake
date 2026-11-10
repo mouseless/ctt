@@ -1,10 +1,10 @@
 @import source schema "../../source.schema.json";
 
 @source tree {
-  "types": [
+  "nodes": [
     {
       "id": "Dotted.Name",
-      "methods": [
+      "children": [
         { "id": "Child" }
       ]
     },
@@ -14,5 +14,5 @@
 
 @source {
   /* a selector escapes a dot in an ID with \, as CSS does */
-  type#dotted\.name { abstract: true; }
+  node#dotted\.name { flag: true; }
 }

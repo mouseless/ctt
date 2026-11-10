@@ -1,4 +1,4 @@
-- command: bake inspect source 'type#all-given'
+- command: bake inspect source 'node#all-given'
   expected:
   - members:
     - member: AllGiven
@@ -18,7 +18,7 @@
       - name: boolean
         history:
         - {standing: true, action: edit, result: applied, value: false, rule: {line: 22}}
-- command: bake inspect source 'type#required-only' --misses
+- command: bake inspect source 'node#required-only' --misses
   expected:
   - members:
     - member: RequiredOnly
@@ -39,7 +39,7 @@
       - name: boolean
         history:
         - {action: edit, result: missed, expected: 'expected ID to be #all-given but it is #required-only', rule: {line: 22}}
-- command: bake inspect source 'type#all-given::required-text'
+- command: bake inspect source 'node#all-given::required-text'
   expected:
   - members:
     - member: AllGiven
@@ -47,7 +47,7 @@
       - name: required-text
         history:
         - {standing: true, action: edit, result: applied, value: value, rule: {line: 22}}
-- command: bake inspect source 'type#required-only::text' --misses
+- command: bake inspect source 'node#required-only::text' --misses
   expected:
   - members:
     - member: RequiredOnly

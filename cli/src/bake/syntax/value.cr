@@ -5,8 +5,6 @@ module Bake::Syntax
     Number
     Boolean
     Null
-    # `remove;`: no value at all.
-    Empty
     # `{ ... }`: a child node, its declarations the declaration's block.
     Block
   end
@@ -20,10 +18,10 @@ module Bake::Syntax
     # The literal as JSON, the way the tree holds it.
     def to_json_any : JSON::Any
       case kind
-      in .text?, .name?           then JSON::Any.new(text)
-      in .number?                 then text.includes?('.') ? JSON::Any.new(text.to_f64) : JSON::Any.new(text.to_i64)
-      in .boolean?                then JSON::Any.new(text == "true")
-      in .null?, .empty?, .block? then JSON::Any.new(nil)
+      in .text?, .name?  then JSON::Any.new(text)
+      in .number?        then text.includes?('.') ? JSON::Any.new(text.to_f64) : JSON::Any.new(text.to_i64)
+      in .boolean?       then JSON::Any.new(text == "true")
+      in .null?, .block? then JSON::Any.new(nil)
       end
     end
 

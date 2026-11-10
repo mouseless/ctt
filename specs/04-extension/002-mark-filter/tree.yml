@@ -1,17 +1,14 @@
 match: exact
 expected:
   source:
-    types:
+    nodes:
     - id: Filtered
       filtered: true
       given: true
-      properties: []
-      methods: []
+      children: []
     - id: Unmarked
-      properties: []
-      methods: []
+      children: []
     - id: OtherMarks
       other: true
       another: true
-      properties: []
-      methods: []
+      children: []

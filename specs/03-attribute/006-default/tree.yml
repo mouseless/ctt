@@ -2,20 +2,18 @@ match: exact
 expected:
   source:
     rootText: root
-    types:
+    nodes:
     - id: Defaults
       defaultText: default
       defaultNumber: 2.5
       defaultInteger: 3
       defaultTrue: true
       defaultFalse: false
-      properties: []
-      methods: []
+      children: []
     - id: Overridden
       defaultText: given
       defaultNumber: -1
       defaultInteger: 0
       defaultTrue: false
       defaultFalse: true
-      properties: []
-      methods: []
+      children: []

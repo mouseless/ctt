@@ -1,7 +1,7 @@
 match: exact
 expected:
   source:
-    types:
+    nodes:
     - id: Named
       isPublic: true
       isArchived: false

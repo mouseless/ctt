@@ -1,4 +1,4 @@
-- command: bake inspect source 'type#truthy'
+- command: bake inspect source 'node#truthy'
   expected:
   - members:
     - member: Truthy
@@ -22,7 +22,7 @@
       - name: number-selected
         history:
         - {standing: true, action: add, result: applied, rule: {line: 58}}
-- command: bake inspect source 'type#falsy'
+- command: bake inspect source 'node#falsy'
   expected:
   - members:
     - member: Falsy
@@ -45,7 +45,7 @@
       - name: number
         history:
         - {standing: true, action: edit, result: applied, value: 0, rule: {line: 37}}
-- command: bake inspect source 'type#falsy::number-selected' --misses
+- command: bake inspect source 'node#falsy::number-selected' --misses
   expected:
   - members:
     - member: Falsy

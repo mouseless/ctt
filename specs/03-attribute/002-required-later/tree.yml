@@ -1,9 +1,8 @@
 match: exact
 expected:
   source:
-    types:
+    nodes:
     - id: Given
       optional: value
       required: value
-      properties: []
-      methods: []
+      children: []

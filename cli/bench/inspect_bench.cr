@@ -1,10 +1,26 @@
 require "../src/bake"
 
 # inspect, with and without misses, on the run benchmark's largest case: 11,000 nodes,
-# 10,000 rules, every rule adding the same annotation.
-SCHEMA = File.expand_path("#{__DIR__}/../../specs/source.schema.json")
-TYPES  =  1_000
-RULES  = 10_000
+# 10,000 rules, every rule giving the same mark.
+TYPES =  1_000
+RULES = 10_000
+
+SCHEMA_JSON = <<-JSON
+  {
+    "required": ["types"],
+    "properties": { "types": { "type": "array", "items": { "$ref": "#/$defs/Type" }, "default": [] } },
+    "$defs": {
+      "Type": {
+        "required": ["id", "methods"],
+        "properties": {
+          "id": { "type": "string" },
+          "methods": { "type": "array", "items": { "$ref": "#/$defs/Method" }, "default": [] }
+        }
+      },
+      "Method": { "required": ["id"], "properties": { "id": { "type": "string" } } }
+    }
+  }
+  JSON
 
 def tree_json : String
   JSON.build do |json|
@@ -13,10 +29,10 @@ def tree_json : String
         json.array do
           TYPES.times do |type|
             json.object do
-              json.field("name", "Type#{type}")
-              json.field("$annotations") { json.object { json.field("entity", true) } } if type.even?
+              json.field("id", "Type#{type}")
+              json.field("entity", true) if type.even?
               json.field("methods") do
-                json.array { 10.times { |method| json.object { json.field("name", "Method#{method}") } } }
+                json.array { 10.times { |method| json.object { json.field("id", "Method#{method}") } } }
               end
             end
           end
@@ -28,11 +44,12 @@ end
 
 folder = Path[File.tempname("bake-bench")]
 Dir.mkdir_p(folder)
+File.write(folder / "schema.json", SCHEMA_JSON)
 File.write(folder / "source.json", tree_json)
 File.write(folder / "main.bake", String.build do |io|
-  io << %(define metamodel { src: "#{SCHEMA}"; }\ndefine model { src: "./source.json"; }\n\n)
-  io << "define annotation {\n  entity { target: type; }\n  dangerous { target: method; }\n}\n\nannotations {\n"
-  RULES.times { |index| io << "  type.entity#type#{index % TYPES} method#method#{index % 10} { add: dangerous; }\n" }
+  io << %(@import source {\n  schema: "./schema.json";\n  tree: "./source.json";\n}\n\n)
+  io << "@source schema {\n  type { entity: mark?; }\n  method { dangerous: mark?; }\n}\n\n@source {\n"
+  RULES.times { |index| io << "  type.entity#type#{index % TYPES} method#method#{index % 10} { dangerous: auto; }\n" }
   io << "}\n"
 end)
 
@@ -58,6 +75,6 @@ end
   {"type#type3::dangerous", true},
   {"type#type1", true},
 }.each do |selector, misses|
-  label = "inspect annotations '#{selector}'#{" --misses" if misses}"
+  label = "inspect source '#{selector}'#{" --misses" if misses}"
   measure(label) { text.render(result.inspect(question(selector, misses))) }
 end

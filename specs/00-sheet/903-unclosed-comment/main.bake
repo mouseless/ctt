@@ -2,5 +2,5 @@
 
 /* the rest is a comment
 @source {
-  type { abstract: true; }
+  node { flag: true; }
 }

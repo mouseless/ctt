@@ -152,17 +152,12 @@ module Bake::Output
       end
     end
 
-    # `+++`, `---`, or `~~~` and the value it set. The tree's annotation
-    # reads as added.
+    # `+++`, `---`, or `~~~` and the value it set.
     private def marker(entry : Baking::TraceEntry) : String
-      symbol, color = VERBS[verb(entry)]? || {EDIT, Colorize::ColorANSI::Yellow}
+      symbol, color = VERBS[entry.verb]? || {EDIT, Colorize::ColorANSI::Yellow}
       value = entry.value.try { |text| @paint.style(text, :green) } if symbol == EDIT
 
       [@paint.style(symbol, color), value].compact.join(GAP)
-    end
-
-    private def verb(entry : Baking::TraceEntry) : String
-      entry.verb == Baking::Trace::FROM_TREE && entry.value.nil? ? Explainer::ADDED : entry.verb
     end
 
     private def winner(entry : Baking::TraceEntry) : String
@@ -176,7 +171,7 @@ module Bake::Output
 
     private def overridden(entry : Baking::TraceEntry) : String
       rule = entry.rule
-      symbol = VERBS[verb(entry)]?.try(&.[0]) || [EDIT, entry.value].compact.join(GAP)
+      symbol = VERBS[entry.verb]?.try(&.[0]) || [EDIT, entry.value].compact.join(GAP)
       return @paint.struck(INDENT * 2, [{INIT + GAP + symbol, nil}]) unless rule
 
       arrow = GAP + @paint.arrow + GAP

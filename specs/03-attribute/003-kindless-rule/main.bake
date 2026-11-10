@@ -1,11 +1,11 @@
 @import source schema "../../source.schema.json";
 
 @source tree {
-  "types": [
+  "nodes": [
     { "id": "Shared" },
     {
       "id": "Owner",
-      "properties": [
+      "children": [
         { "id": "Shared" }
       ]
     }
@@ -13,8 +13,8 @@
 }
 
 @source {
-  /* #shared also finds a property, which has no abstract */
+  /* #shared also finds a child, which has no flag */
   #shared {
-    abstract: true;
+    flag: true;
   }
 }

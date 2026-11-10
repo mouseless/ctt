@@ -16,7 +16,7 @@ module Bake::Parsing
 
       {sheet, parsers.errors}
     rescue error : Diagnostics::SheetError
-      empty = Syntax::Sheet.new([] of Syntax::AnnotationDefinition, [] of Syntax::Item)
+      empty = Syntax::Sheet.new([] of Syntax::Item)
 
       {empty, [error.as(Error)]}
     end

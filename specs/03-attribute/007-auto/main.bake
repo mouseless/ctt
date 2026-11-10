@@ -1,7 +1,7 @@
 @import source schema "../../source.schema.json";
 
 @source schema {
-  type {
+  node {
     string-required: string;
     string-optional: string?;
     string-defaulted: "default";
@@ -20,7 +20,7 @@
 }
 
 @source tree {
-  "types": [
+  "nodes": [
     { "id": "Loaded" },
     { "id": "AutoEmpty" },
     {
@@ -45,14 +45,14 @@
 
 @source {
   /* empties what has a default, so auto finds it empty */
-  type#auto-empty {
+  node#auto-empty {
     string-defaulted: none;
     number-defaulted: none;
     boolean-defaulted: none;
   }
 
   /* auto on every attribute, empty */
-  type#auto-empty {
+  node#auto-empty {
     string-required: auto;
     string-optional: auto;
     string-defaulted: auto;
@@ -70,7 +70,7 @@
   }
 
   /* auto keeps every value */
-  type#kept {
+  node#kept {
     string-required: auto;
     string-optional: auto;
     string-defaulted: auto;
@@ -88,7 +88,7 @@
   }
 
   /* none cancels what auto asked of an optional attribute */
-  type#auto-empty {
+  node#auto-empty {
     string-optional: none;
     number-optional: none;
     integer-optional: none;
@@ -96,14 +96,14 @@
   }
 
   /* the required attributes, given where the tree has none */
-  type#loaded {
+  node#loaded {
     string-required: "value";
     number-required: 2;
     integer-required: 3;
     boolean-required: false;
   }
 
-  type#auto-empty {
+  node#auto-empty {
     string-required: "value";
     number-required: 2;
     integer-required: 3;

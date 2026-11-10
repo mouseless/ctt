@@ -1,12 +1,10 @@
 match: exact
 expected:
   source:
-    types:
+    nodes:
     - id: CommonOnly
-      abstract: true
-      properties: []
-      methods: []
+      flag: true
+      children: []
     - id: BaseWins
-      abstract: false
-      properties: []
-      methods: []
+      flag: false
+      children: []

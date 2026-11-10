@@ -8,7 +8,6 @@ module Bake::Loading
     EXTENSION = ".bake"
     ANY       = "*"
     ANY_DEPTH = "**"
-    getter definitions = [] of Syntax::AnnotationDefinition
     getter layers = [] of Syntax::LayerEntry
     getter targets = [] of Syntax::Target
     getter settings = [] of {Syntax::Setting, Path}
@@ -39,7 +38,6 @@ module Bake::Loading
       @errors.concat(errors)
       @warnings.concat(sheet.warnings)
       @parse_time += Time.instant - started
-      @definitions.concat(sheet.annotations)
       sheet.items.each do |item|
         case item
         in Syntax::Target      then @targets << item

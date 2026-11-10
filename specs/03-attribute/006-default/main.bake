@@ -3,7 +3,7 @@
 @source schema {
   root-text: "root";
 
-  type {
+  node {
     default-text: "default";
     default-number: 2.5;
     default-integer: 3;
@@ -13,7 +13,7 @@
 }
 
 @source tree {
-  "types": [
+  "nodes": [
     { "id": "Defaults" },
     { "id": "Overridden" }
   ]
@@ -21,7 +21,7 @@
 
 @source {
   /* a default stays until a rule changes it */
-  type#overridden {
+  node#overridden {
     default-text: "given";
     default-number: -1;
     default-integer: 0;

@@ -1,7 +1,7 @@
 @import source schema "../../source.schema.json";
 
 @source schema {
-  type {
+  node {
     filtered: mark?;
     other: mark?;
     another: mark?;
@@ -10,7 +10,7 @@
 }
 
 @source tree {
-  "types": [
+  "nodes": [
     { "id": "Filtered", "filtered": true },
     { "id": "Unmarked" },
     { "id": "OtherMarks", "other": true, "another": true }
@@ -19,7 +19,7 @@
 
 @source {
   /* .filtered selects the marked ones */
-  type.filtered {
+  node.filtered {
     given: auto;
   }
 }

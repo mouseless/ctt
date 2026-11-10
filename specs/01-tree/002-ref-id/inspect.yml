@@ -1,9 +1,9 @@
-- command: bake inspect source 'type'
+- command: bake inspect source 'node'
   expected:
   - members:
     - member: Dotted\.Name
       names:
-      - name: abstract
+      - name: flag
         history:
         - standing: true
           action: edit
@@ -11,7 +11,7 @@
           value: true
           rule:
             line: 17
-            selectors: [type#dotted\.name]
+            selectors: [node#dotted\.name]
 - command: bake inspect source 'Dotted\.Name.Child' --id
   expected:
   - members:

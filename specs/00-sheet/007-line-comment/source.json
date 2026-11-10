@@ -1,5 +1,5 @@
 {
-  "types": [
+  "nodes": [
     { "id": "Commented" },
     { "id": "CommentedOut" }
   ]

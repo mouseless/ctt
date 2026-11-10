@@ -133,9 +133,8 @@ module Bake::Domain
       end
     end
 
-    # The tree as exported: annotations back in the tree's shape.
+    # The tree as exported.
     def to_json_any : JSON::Any
-      nodes.each(&.finish)
       JSON::Any.new(json)
     end
   end

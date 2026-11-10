@@ -1,8 +1,8 @@
-- command: bake inspect source 'type#commented'
+- command: bake inspect source 'node#commented'
   expected:
   - members:
     - member: Commented
       names:
-      - name: abstract
+      - name: flag
         history:
         - {standing: true, action: edit, result: applied, value: true, rule: {line: 9, reason: a line comment is a reason too}}

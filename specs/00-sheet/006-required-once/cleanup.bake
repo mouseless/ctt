@@ -1,5 +1,5 @@
 @require "./main";
 
 @source {
-  type#cleanup-stays { abstract: false; }
+  node#cleanup-stays { flag: false; }
 }

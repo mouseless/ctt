@@ -1,12 +1,10 @@
 match: exact
 expected:
   source:
-    types:
+    nodes:
     - id: NestedSkipped
-      abstract: true
-      properties: []
-      methods: []
+      flag: true
+      children: []
     - id: LaterWins
-      abstract: false
-      properties: []
-      methods: []
+      flag: false
+      children: []

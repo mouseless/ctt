@@ -1,5 +1,5 @@
 {
-  "types": [
+  "nodes": [
     { "id": "List<T>" },
     { "id": "Plain" }
   ]

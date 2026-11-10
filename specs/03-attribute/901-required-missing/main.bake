@@ -1,7 +1,7 @@
 @import source schema "./source.schema.json";
 
 @source schema {
-  type {
+  node {
     missing: string;
     cleared: string;
     auto-on-required: string;
@@ -10,13 +10,13 @@
 }
 
 @source tree {
-  "types": [
+  "nodes": [
     { "id": "Empty", "cleared": "value" }
   ]
 }
 
 @source {
-  type {
+  node {
     cleared: none;
     auto-on-required: auto;
     auto-on-optional: auto;

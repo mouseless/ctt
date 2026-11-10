@@ -4,4 +4,4 @@ expected:
   line: 11
   column: 7
   severity: error
-  message: "type has no attribute 'knwn'; did you mean 'known'?"
+  message: "node has no attribute 'knwn'; did you mean 'known'?"

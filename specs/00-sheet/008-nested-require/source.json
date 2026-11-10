@@ -1,5 +1,5 @@
 {
-  "types": [
+  "nodes": [
     { "id": "CommonOnly" },
     { "id": "BaseWins" }
   ]

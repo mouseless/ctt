@@ -19,7 +19,7 @@ module Bake::Parsing
         @parsers.recovering { parse_item(items) }
       end
 
-      Syntax::Sheet.new([] of Syntax::AnnotationDefinition, items, @parsers.warnings)
+      Syntax::Sheet.new(items, @parsers.warnings)
     end
 
     # Each at-rule to its parser.

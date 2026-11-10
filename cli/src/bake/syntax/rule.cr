@@ -1,8 +1,6 @@
 module Bake::Syntax
-  # `outer` is the order of the rule a nested one sits in, which it inherits.
   record Rule, selectors : Array(Selector), declarations : Array(Declaration), position : Position, reason : String?,
-    order : OrderSpec?,
-    outer : OrderSpec? = nil do
+    order : OrderSpec? do
     def text : String
       selectors.map(&.text).join(", ")
     end

@@ -1,7 +1,7 @@
 @import source schema "../../source.schema.json";
 
 @source schema {
-  type {
+  node {
     declared: string?;
     integer: integer?;
     number: number?;
@@ -9,11 +9,11 @@
 }
 
 @source {
-  type { declard: "value"; }
-  method { abstract: true; }
+  node { declard: "value"; }
+  child { flag: true; }
 
-  type {
-    abstract: "yes";
+  node {
+    flag: "yes";
     integer: 1.5;
     number: "2";
   }

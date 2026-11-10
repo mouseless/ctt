@@ -1,9 +1,9 @@
-- command: bake inspect source 'type#later-wins'
+- command: bake inspect source 'node#later-wins'
   expected:
   - members:
     - member: LaterWins
       names:
-      - name: abstract
+      - name: flag
         history:
         - {standing: true, action: edit, result: applied, value: false, rule: {line: 2, file: sheets/b-cleanup.bake}}
         - {standing: false, action: edit, result: applied, value: true, rule: {line: 2, file: sheets/a-base.bake}}

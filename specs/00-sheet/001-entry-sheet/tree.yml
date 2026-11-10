@@ -1,7 +1,6 @@
 match: exact
 expected:
   source:
-    types:
+    nodes:
     - id: Unchanged
-      properties: []
-      methods: []
+      children: []

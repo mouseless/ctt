@@ -32,8 +32,8 @@ sheets ─▶ Parse ─▶ Prepare ─┬─▶ Program ─┬─▶ Run ─▶ 
 | Run     | applies the rules to the tree                  | the plugin      |
 | Write   | writes the exports, or answers `inspect`       | disk, stdout    |
 
-**Errors come early.** Prepare checks every name, kinds, attributes, annotations
-and tiers, so Run never stops halfway on a typo.
+**Errors come early.** Prepare checks every name, kinds, attributes and tiers,
+so Run never stops halfway on a typo.
 
 **Each stage can be used alone.** A `Program` and a `Tree` built in memory run
 without any sheet text: that's how a test or another tool drives bake directly.
@@ -231,52 +231,40 @@ and its ref ID is its owner's and that attribute's, `Order::ui-route`. A rule
 builds one with `Tree#build`, last in `nodes`, and a renewal or `none` detaches
 the old one, which keeps its place there, so a replay's indexes still match.
 
-A node's annotations live in its `$annotations` map, keyed in camelCase, a list
-for a multiple one. `Node` reads each instance into an `Annotation` record
-holding the live properties object, `true` read as an empty one, so edits change
-the tree in place. The export writes an empty one back as `true`, and drops an
-empty map.
-
-`Compiler` checks every rule against the schema and the annotation types
-(`AnnotationType`: targets, `multiple`, typed properties; none in the new
-syntax, where a mark is an attribute, until child nodes replace them). It turns
-each declaration into a `Step`, placed by its order (`Layers`, below), and sorts
-the steps into a `Program`:
+`Compiler` checks every rule against the schema. It turns each declaration into
+a `Step`, placed by its order (`Layers`, below), and sorts the steps into a
+`Program`:
 
 ```text
 type#order { note: "sold"; }   ─▶   Step: edit note on what type#order finds, M~B+0000
 ```
 
 A step edits a node's field, gives a mark (a field in the kind's `marks`,
-given in the build phase), builds, renews or clears a child node
-(`Action::Child`), its block's declarations editing that node (`Step#via`), or
-adds, removes or edits an annotation's property.
-A rule ending at a pseudo-element edits that annotation: its steps carry the
-pseudo-element, which picks the instances they change.
+given in the build phase), or builds, renews or clears a child node
+(`Action::Child`), its block's declarations editing that node (`Step#via`). A
+rule ending at a pseudo-element gives `content`, which isn't built yet.
 
-The sorted steps also give the order warnings: a rule reading an annotation, a
-property or a field that's only placed or edited after it runs.
+The sorted steps also give the order warnings: a rule reading an attribute
+that's only given or edited after it runs.
 
 ### Run
 
 `Program#run` applies the steps one by one, in order, so each sees what the
-earlier ones did. An edit from an `add` block configures the very annotation
-that `add` placed, and an edit's value or `remove;` works on the instances its
-pseudo-element picks. It returns a `Result`: the edited tree, ready to export.
+earlier ones did. It returns a `Result`: the edited tree, ready to export.
 An `auto` step has no value: it gives a node lacking the field its default, or
 else asks for one, which a later `none` cancels. At the end, every required
 attribute a node lacks fails the run, at where it's declared, and every one an
 `auto` asked for, at the `auto`.
 
-For `inspect`, it also records every change in a `Trace`: annotations added and
-removed, properties and fields edited, each with its rule and order, its step,
-its instance and its value as JSON. It keeps where each rule first ran in each
-phase, so a miss sorts among the hits by when its rule ran, and a copy of the
-tree as it was before the run. Other commands record nothing.
+For `inspect`, it also records every change in a `Trace`: fields edited, marks
+and child nodes added and removed, each with its rule and order, its step and
+its value as JSON. It keeps where each rule first ran, so a miss sorts among the
+hits by when its rule ran, and a copy of the tree as it was before the run.
+Other commands record nothing.
 
 A miss judges a rule as it ran. For `--misses`, `Replay` runs the program again
 on that copy and, before the first step of each rule whose match can change
-during the run (it reads annotations, or edits one), records how the rule found
+during the run (it reads attributes or child nodes), records how the rule found
 the nodes asked about. So an explanation always matches what the run did.
 
 Recording every node there instead would cost rules × nodes, out of memory at
@@ -298,13 +286,13 @@ it.
 A filter matches a node and can also say why one doesn't. `inspect --misses`
 reuses them, so its answers come from the same code as matching:
 
-| Filter                                      | Class              |
-| ------------------------------------------- | ------------------ |
-| `type`                                      | `KindFilter`       |
-| `#order`                                    | `NameFilter`       |
-| `[id$="Description"]`, `[note]`             | `FieldFilter`      |
-| `.entity`, `.ui-route([path])`              | `AnnotationFilter` |
-| `[base.entity]`, `[property-type[is-enum]]` | `ReferenceFilter`  |
+| Filter                                                           | Class             |
+| ---------------------------------------------------------------- | ----------------- |
+| `type`                                                           | `KindFilter`      |
+| `#order`                                                         | `NameFilter`      |
+| `[id$="Description"]`, `[note]`                                  | `FieldFilter`     |
+| `.entity`                                                        | `MarkFilter`      |
+| `.ui-route([path])`, `[base.entity]`, `[property-type[is-enum]]` | `ReferenceFilter` |
 
 ### Layers
 

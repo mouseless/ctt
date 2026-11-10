@@ -1,7 +1,7 @@
 @require "./common.bake";
 
 @source {
-  type#base-wins {
-    abstract: false;
+  node#base-wins {
+    flag: false;
   }
 }

@@ -1,7 +1,7 @@
 @import source schema "../../source.schema.json";
 
 @source schema {
-  type {
+  node {
     text: string?;
     number: number?;
     boolean: boolean?;
@@ -9,7 +9,7 @@
 }
 
 @source tree {
-  "types": [
+  "nodes": [
     { "id": "Edited", "text": "value" },
     { "id": "Cleared", "number": 2 }
   ]
@@ -17,13 +17,13 @@
 
 @source {
   /* none clears, and a number may be negative */
-  type#edited {
+  node#edited {
     text: none;
     number: -1.5;
     boolean: true;
   }
 
-  type#cleared {
+  node#cleared {
     number: none;
   }
 }

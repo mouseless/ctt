@@ -1,10 +1,10 @@
 {
-  "required": ["types"],
+  "required": ["nodes"],
   "properties": {
-    "types": { "type": "array", "items": { "$ref": "#/$defs/Type" }, "default": [] }
+    "nodes": { "type": "array", "items": { "$ref": "#/$defs/Node" }, "default": [] }
   },
   "$defs": {
-    "Type": {
+    "Node": {
       "required": ["id", "missingInFile"],
       "properties": {
         "id": { "type": "string" },

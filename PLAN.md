@@ -96,7 +96,9 @@ error macros) as the case comes back, and its message as errors.md words it:
       [config.md](docs/language/config.md),
       [function.md](docs/language/function.md#add) and
       [bake.ebnf](docs/bake.ebnf)), and attribute.md's "`none` empties the
-      list" changes; `auto` on a removed list gives an empty one. To settle
+      list" changes; `auto` on a removed list gives an empty one. A rule
+      writing a list replaces `ChildrenFieldError` ("holds the member's
+      children and can't be set"). To settle
       first: whether an empty list passes a filter (`[]` is truthy, so
       `[aliases]` matches it)
 - [ ] lists on marks. To settle first: what a list of marks is
@@ -153,7 +155,13 @@ error macros) as the case comes back, and its message as errors.md words it:
       index going last (`005-define-layer`), an unknown axis and an unknown
       index (`904-layer-placement`)
 - [ ] config
-- [ ] `16-output` and the CLI specs: `inspect source` and the output's words
+- [ ] `16-output` and the CLI specs: `inspect source` and the output's words:
+      "member" becomes "node" (the answer's `members` and `member`,
+      `Compiler::ANY_KIND`, the ref and children errors' messages); the CLI's
+      `<property>` argument now names an attribute, as `::x` does, so it goes
+      or stays as a short form (settle it then); and whether `::x` on a node
+      whose kind lacks `x` lists the rules giving it, as it does today, or
+      says the kind has no `x`
 
 ### Before closing
 
@@ -187,6 +195,8 @@ as the target's per-node phases need it
 - [ ] the agent docs, [language.md](docs/agents/language.md),
       [cli.md](docs/agents/cli.md) and [inspect.md](docs/agents/inspect.md), in
       the new syntax, from the settled human docs
+- [ ] add a `--human` flag to cancel `--agent` or make sure it's human mode even
+  if in an agent environment
 - [ ] every keyword of [bake.ebnf](docs/bake.ebnf) has its ASCII railroad in
       its concept's file in [docs/language/](docs/language/README.md)
 - [ ] the full ASCII railroad of the grammar, every named railroad together,
@@ -204,6 +214,5 @@ as the target's per-node phases need it
       [docs/language/](docs/language/README.md) and `specs/`: every case
       respects the spec, and every decision a case relies on, worth a reader
       knowing, is in the spec; each finding fixed in the case or the doc
+- [ ] a three persona inconcistency probe run
 - [ ] a grammar probe run, its gaps added to the roadmap
-- [ ] add a `--human` flag to cancel `--agent` or make sure it's human mode even
-  if in an agent environment

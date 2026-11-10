@@ -1,12 +1,12 @@
 @import source schema "../../source.schema.json";
 
 @source schema {
-  type {
+  node {
     known: mark?;
     given: mark?;
   }
 }
 
 @source {
-  type.knwn { given: auto; }
+  node.knwn { given: auto; }
 }

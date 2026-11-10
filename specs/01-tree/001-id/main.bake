@@ -1,16 +1,16 @@
 @import source schema "./source.schema.json";
 
 @source tree {
-  "types": [
+  "nodes": [
     { "id": "TwoWords" }
   ]
 }
 
 @source {
   /* an id goes by the name rule */
-  type#two-words { found: true; }
+  node#two-words { found: true; }
 
   /* text in a filter is matched as written, case and all */
-  type[id="TwoWords"] { exact: true; }
-  type[id="twowords"] { lowercase: true; }
+  node[id="TwoWords"] { exact: true; }
+  node[id="twowords"] { lowercase: true; }
 }

@@ -2,7 +2,7 @@ module Bake::Syntax
   # `warnings` are what parsing skipped: blocks bake doesn't build yet.
   alias Item = Target | Require | ConfigBlock | Export | LayerEntry | Source
 
-  record Sheet, annotations : Array(AnnotationDefinition), items : Array(Item),
+  record Sheet, items : Array(Item),
     warnings : Array(Diagnostics::Diagnostic) = [] of Diagnostics::Diagnostic
   record Target, kind : String, position : Position, order : OrderSpec?, rules : Array(Rule)
   # `@require "./base";`
@@ -26,7 +26,6 @@ module Bake::Syntax
     default : JSON::Any? = nil, mark : Bool = false, list : Bool = false
   # `type { ... }`
   record SchemaKind, name : String, position : Position, block : SchemaBlock
-  record AnnotationDefinition, name : String, position : Position, settings : Array(Setting)
   record Declaration, property : String, value : Value, position : Position, order : OrderSpec?,
     block : Array(Declaration)
   record LayerEntry, axis : String, name : String, position : Position, placement : String?, target : String?,

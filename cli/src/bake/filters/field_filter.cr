@@ -2,8 +2,7 @@ require "./filter"
 
 module Bake::Filters
   # `[name$="Description"]`, or a bare `[field]`, true when the field is
-  # truthy as in JavaScript. On a node's fields, or on an annotation's.
-  # Text is matched as written.
+  # truthy as in JavaScript. Text is matched as written.
   struct FieldFilter < Filter
     OPERATORS = {"=", "^=", "$=", "*="}
     # `[value>=100]`, numbers only; not built yet.
@@ -17,11 +16,7 @@ module Bake::Filters
     end
 
     def matches?(node : Domain::Node) : Bool
-      matches?(node.json)
-    end
-
-    def matches?(object : Hash(String, JSON::Any)) : Bool
-      actual = Domain::Naming.field(object, name)
+      actual = Domain::Naming.field(node.json, name)
       expected = self.expected
       return FieldFilter.truthy?(actual) unless expected
 
@@ -35,16 +30,9 @@ module Bake::Filters
     end
 
     def failure(node : Domain::Node) : Miss
-      failure(node.json, nil)
-    end
+      actual = Domain::Naming.field(node.json, name)
 
-    # `on` names the annotation whose properties these are.
-    def failure(object : Hash(String, JSON::Any), on : String?) : Miss
-      miss = Miss.new.text("expected ").value(to_s)
-      on.try { |owner| miss.text(" on ").value(owner) }
-      actual = Domain::Naming.field(object, name)
-
-      miss.text(" but #{name} is ").value(actual ? actual.to_json : "missing")
+      Miss.new.text("expected ").value(to_s).text(" but #{name} is ").value(actual ? actual.to_json : "missing")
     end
 
     def to_s(io : IO) : Nil

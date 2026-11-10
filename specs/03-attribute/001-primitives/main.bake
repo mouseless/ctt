@@ -1,7 +1,7 @@
 @import source schema "../../source.schema.json";
 
 @source schema {
-  type {
+  node {
     required-text: string;
     text: string?;
     number: number?;
@@ -11,7 +11,7 @@
 }
 
 @source tree {
-  "types": [
+  "nodes": [
     { "id": "AllGiven" },
     { "id": "RequiredOnly" }
   ]
@@ -19,7 +19,7 @@
 
 @source {
   /* every primitive given */
-  type#all-given {
+  node#all-given {
     required-text: "value";
     text: "value";
     number: 2.5;
@@ -27,7 +27,7 @@
     boolean: false;
   }
 
-  type#required-only {
+  node#required-only {
     required-text: "value";
   }
 }

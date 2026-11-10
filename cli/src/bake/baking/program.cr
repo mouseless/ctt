@@ -1,8 +1,5 @@
 module Bake::Baking
   enum Action
-    Add
-    Remove
-    Edit
     # A node's own field, `name` here the field's.
     Field
     # A mark, a field given in the build phase.
@@ -12,41 +9,20 @@ module Bake::Baking
   end
 
   # One declaration of one rule, placed by its order: `name` is the
-  # annotation as written into the tree, `multiple` whether adding it
-  # appends, `targets` the kinds it may sit on (any when empty), `parent` the
-  # add a block's edit belongs to, `key` what steps sort by. An `auto` step
-  # has no value: it's resolved per node when it runs. `via` is the child
-  # node a block's declaration edits, by its attribute on the rule's node.
+  # attribute it gives, `key` what steps sort by. An `auto` step has no
+  # value: it's resolved per node when it runs. `via` is the child node a
+  # block's declaration edits, by its attribute on the rule's node.
   record Step, rule : Syntax::Rule, declaration : Syntax::Declaration, action : Action, name : String, name_id : Int32,
-    multiple : Bool, targets : Array(Int32), property : String?, value : JSON::Any?, parent : Int32?, key : Int64,
-    order : String, tier : String?, sequence : Int32, part : Syntax::PseudoElement? = nil, auto : Bool = false,
-    via : String? = nil do
-    # The annotation as sheets and answers write it: `ui-route`.
-    def subject : String
-      Domain::Naming.kebab(name)
-    end
-
-    # Whether the step works on this instance: an edit's `::name(filters)`
-    # picks some, anything else takes all.
-    def picks?(entry : Domain::Annotation) : Bool
-      part.try(&.picks?(entry.properties)) != false
-    end
-  end
+    value : JSON::Any?, key : Int64, order : String, tier : String?, sequence : Int32, auto : Bool = false,
+    via : String? = nil
 
   # The sheets, checked and sorted: run on a tree, it needs nothing else.
   class Program
     getter steps : Array(Step)
     getter rules : Array(TracedRule)
     getter warnings : Array(Diagnostics::Diagnostic)
-    # Each annotation's non-nullable properties, which must have a value by the end.
-    getter required : Hash(String, Array(String))
 
-    def initialize(
-      @steps : Array(Step),
-      @rules : Array(TracedRule),
-      @warnings : Array(Diagnostics::Diagnostic),
-      @required : Hash(String, Array(String)) = {} of String => Array(String),
-    )
+    def initialize(@steps : Array(Step), @rules : Array(TracedRule), @warnings : Array(Diagnostics::Diagnostic))
     end
 
     # Each step sees what earlier ones did. The trace is recorded only when
@@ -70,49 +46,30 @@ module Bake::Baking
     end
 
     private def execute(tree : Domain::Tree, trace : Trace) : Nil
-      tree.nodes.each { |node| trace.start(node) }
       index = NodeIndex.new(tree.nodes)
-      placed = {} of Int32 => Array({Domain::Node, Domain::Annotation})
-      origins = {} of UInt64 => Position
       requested = {} of {Domain::Node, String} => Position
       steps.each_with_index do |step, rank|
         trace.reach(step, rank)
         trace.snapshot(step)
-        if parent = step.parent
-          placed[parent]?.try(&.each { |node, entry| edit(step, node, entry, trace) })
-        elsif step.action.child?
-          index.candidates(step.rule).each do |node|
-            build_child(step, node, tree, index, trace) if step.rule.matches?(node)
-          end
-        elsif step.action.field? || step.action.mark?
-          index.candidates(step.rule).each do |node|
-            next unless step.rule.matches?(node)
+        index.candidates(step.rule).each do |node|
+          next unless step.rule.matches?(node)
 
+          if step.action.child?
+            build_child(step, node, tree, index, trace)
+          else
             target = step.via.try { |attribute| node.child(attribute) || next } || node
             edit_field(step, target, trace, requested, node)
-          end
-        elsif step.action.edit?
-          index.annotated_with(step.name_id).each { |node| edit(step, node, nil, trace) if step.rule.matches?(node) }
-        else
-          index.candidates(step.rule).each do |node|
-            build(step, node, trace, index, placed, origins) if step.rule.matches?(node)
           end
         end
       end
 
-      check_required(tree, origins, requested)
+      check_required(tree, requested)
     end
 
     # Every required attribute has a value by the end, and every one an
     # `auto` asked for, each missing one reported where it's declared or
-    # asked for, all at once; every annotation has its non-nullable
-    # properties, a missing one failing where the annotation came from, the
-    # rule or the tree.
-    private def check_required(
-      tree : Domain::Tree,
-      origins : Hash(UInt64, Position),
-      requested : Hash({Domain::Node, String}, Position),
-    ) : Nil
+    # asked for, all at once.
+    private def check_required(tree : Domain::Tree, requested : Hash({Domain::Node, String}, Position)) : Nil
       errors = [] of Error
       tree.nodes.each do |node|
         next unless node.attached?
@@ -130,90 +87,6 @@ module Bake::Baking
 
       raise errors.first if errors.size == 1
       raise Errors.new(errors) unless errors.empty?
-
-      tree.nodes.each do |node|
-        node.annotations.each do |entry|
-          properties = required[entry.name]? || next
-          missing = properties.find { |property| !entry.properties.has_key?(Domain::Naming.camel(property)) } || next
-
-          raise MissingPropertyError.new(
-            origins[entry.properties.object_id]? || tree.source,
-            node,
-            Domain::Naming.kebab(entry.name),
-            missing,
-          )
-        end
-      end
-    end
-
-    private def build(
-      step : Step,
-      node : Domain::Node,
-      trace : Trace,
-      index : NodeIndex,
-      placed : Hash(Int32, Array({Domain::Node, Domain::Annotation})),
-      origins : Hash(UInt64, Position),
-    ) : Nil
-      unchanged = false
-      if step.action.add?
-        return unless step.targets.empty? || step.targets.includes?(node.kind_id)
-
-        entry = node.add(step.name, step.multiple)
-        index.annotated(node, step.name_id)
-        (placed[step.sequence] ||= [] of {Domain::Node, Domain::Annotation}) << {node, entry}
-        origins[entry.properties.object_id] = step.rule.position
-      else
-        unchanged = node.remove(step.name) { |entry| step.picks?(entry) }.empty?
-        index.unannotated(node, step.name_id) unless node.annotated?(step.name_id)
-      end
-
-      return unless trace.recording?
-
-      verb = Compiler::VERBS[step.declaration.property]
-      trace.log(
-        node,
-        TraceEntry.new(
-          verb,
-          step.subject,
-          step.rule,
-          step.order,
-          paths(step, node),
-          nil,
-          step.multiple,
-          unchanged: unchanged,
-        ),
-      )
-    end
-
-    # A property edited on an annotation: the very one an `add` block's add
-    # placed, or the instances of the one a rule's `::name` edits.
-    private def edit(step : Step, node : Domain::Node, entry : Domain::Annotation?, trace : Trace) : Nil
-      property = step.property.not_nil!
-      value = step.value.not_nil!
-      instances = if entry
-                    node.edit(entry, property, value) ? [entry] : [] of Domain::Annotation
-                  else
-                    node.edit(step.name, property, value) { |found| step.picks?(found) }
-                  end
-      return unless trace.recording?
-
-      subject = "#{step.subject}.#{property}"
-      text = step.declaration.value.to_json_any.to_json
-      instances.each do |instance|
-        trace.log(
-          node,
-          TraceEntry.new(
-            Trace::EDITED,
-            subject,
-            step.rule,
-            step.order,
-            paths(step, node),
-            text,
-            step.multiple,
-            instance: instance.properties.object_id,
-          ),
-        )
-      end
     end
 
     # A node's own field; `none` sets it to null. The first change to a

@@ -5,7 +5,7 @@
 
 @source {
   /* a backtick name keeps the tree's symbols */
-  type#`List<T>` {
-    abstract: true;
+  node#`List<T>` {
+    flag: true;
   }
 }

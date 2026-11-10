@@ -1,4 +1,4 @@
-- command: bake inspect source 'type'
+- command: bake inspect source 'node'
   expected:
   - members:
     - member: Unchanged

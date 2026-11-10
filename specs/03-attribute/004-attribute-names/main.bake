@@ -1,20 +1,20 @@
 @import source schema "./source.schema.json";
 
 @source schema {
-  type {
+  node {
     is-archived: boolean?;
   }
 }
 
 @source tree {
-  "types": [
+  "nodes": [
     { "id": "Named" }
   ]
 }
 
 @source {
   /* is-public finds isPublic, and is-archived is written isArchived */
-  type#named {
+  node#named {
     is-public: true;
     is-archived: false;
   }

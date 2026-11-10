@@ -64,7 +64,7 @@ module Bake::Baking
       @trace.rules.find(&.rule.position.==(at)).try(&.rule) || raise NoRuleError.new(at)
     end
 
-    # The annotation the pseudo-element names, and the nodes. A ref ID
+    # The attribute the pseudo-element names, and the nodes. A ref ID
     # names every node with it, overloads included. A selector that doesn't
     # parse but is a node's ref ID fails with a hint at `--id`.
     private def nodes(question : Output::Question) : {String?, Array(Domain::Node)}

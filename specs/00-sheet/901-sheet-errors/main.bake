@@ -3,9 +3,9 @@
 @require "./sheets/errors";
 
 @source {
-  type { abstract true; }
-  type { abstract:true; }
-  type { abstract: true }
+  node { flag true; }
+  node { flag:true; }
+  node { flag: true }
 }
 
 @component {
@@ -13,5 +13,5 @@
 }
 
 @sorce {
-  type { abstract: true; }
+  node { flag: true; }
 }

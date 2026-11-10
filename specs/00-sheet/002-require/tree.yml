@@ -1,11 +1,9 @@
 match: exact
 expected:
   source:
-    types:
+    nodes:
     - id: SetByBase
-      abstract: true
-      properties: []
-      methods: []
+      flag: true
+      children: []
     - id: Untouched
-      properties: []
-      methods: []
+      children: []

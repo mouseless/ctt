@@ -1,12 +1,10 @@
 match: exact
 expected:
   source:
-    types:
+    nodes:
     - id: Edited
       number: -1.5
       boolean: true
-      properties: []
-      methods: []
+      children: []
     - id: Cleared
-      properties: []
-      methods: []
+      children: []

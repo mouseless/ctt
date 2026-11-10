@@ -11,6 +11,11 @@ without, and its result steers product maturization.
 Every eval run adds its agent's spec gaps to this backlog. The item in progress
 is in [PLAN.md](PLAN.md), not here.
 
+## bake: CI on Windows
+
+Check bake on Windows in CI: the build and the suite run there too, and what
+breaks gets fixed.
+
 ## bake: Source Gaps
 
 Settle in [docs/language/](docs/language/README.md) what the coverage check
@@ -252,10 +257,6 @@ Between runs, coarse to fine: per file, per page, per node
 milestone: product maturization
 
 ---
-
-## bake: CI on Windows
-
-With the first release.
 
 ## bake: Public Docs URL
 

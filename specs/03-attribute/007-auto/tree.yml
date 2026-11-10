@@ -1,7 +1,7 @@
 match: exact
 expected:
   source:
-    types:
+    nodes:
     - id: Loaded
       stringRequired: value
       stringDefaulted: default
@@ -10,8 +10,7 @@ expected:
       integerRequired: 3
       booleanRequired: false
       booleanDefaulted: false
-      properties: []
-      methods: []
+      children: []
     - id: AutoEmpty
       stringRequired: value
       stringDefaulted: default
@@ -23,8 +22,7 @@ expected:
       booleanRequired: false
       booleanDefaulted: false
       booleanOptionalDefaulted: false
-      properties: []
-      methods: []
+      children: []
     - id: Kept
       stringRequired: tree
       stringOptional: tree
@@ -40,5 +38,4 @@ expected:
       booleanOptional: true
       booleanDefaulted: true
       booleanOptionalDefaulted: true
-      properties: []
-      methods: []
+      children: []

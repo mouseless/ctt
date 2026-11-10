@@ -1,13 +1,10 @@
 match: exact
 expected:
   source:
-    types:
+    nodes:
     - id: Dotted.Name
-      abstract: true
-      properties: []
-      methods:
+      flag: true
+      children:
       - id: Child
-        parameters: []
     - id: Back\Slash
-      properties: []
-      methods: []
+      children: []

@@ -1,8 +1,7 @@
 match: exact
 expected:
   source:
-    types:
+    nodes:
     - id: Given
       declaredLater: value
-      properties: []
-      methods: []
+      children: []

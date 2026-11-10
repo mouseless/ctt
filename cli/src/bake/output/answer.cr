@@ -1,7 +1,7 @@
 module Bake::Output
   # What inspect is asked: the target block a selector belongs to (nil for a
-  # rule's location), the selector or, when `id`, a ref ID, the property of
-  # its pseudo-element's annotation, and whether misses join the hits.
+  # rule's location), the selector or, when `id`, a ref ID, the attribute
+  # asked about, and whether misses join the hits.
   record Question, target : String?, selector : String, property : String? = nil, id : Bool = false,
     misses : Bool = false
 

@@ -155,8 +155,10 @@ specs/00-sheet/902-unclosed-rule/
 - Shared files sit at the corpus root, reached with `../../`: the source schema
   through `@import source schema "../../source.schema.json";`, sheets through
   `@require "../../layers";`. A CLI spec copying a case copies them along
-  (`SHARED_FILES`). Cases about schemas, attributes and references use their
-  own, unrelated schemas, so nothing about the C# shape gets hard-coded.
+  (`SHARED_FILES`). The shared schema is literal too: a root list
+  `nodes: node*`, a `node` with a boolean `flag` and `children: child*`, a
+  `child` with only its ID. Cases about schemas, attributes and references
+  use their own schemas.
 - A case writes what it can in place, so it has fewer files: its source tree as
   `@source tree { ... }`, and, from `02-schema/001-schema-block` on, its schema
   as a `@source schema` block over a JSON Schema file, nodes coming from the
@@ -168,8 +170,7 @@ specs/00-sheet/902-unclosed-rule/
 - A case's names are literal, not a domain: an attribute is named after what
   the case checks on it (`default-false: mark(false);`), a node after its use
   in the case (`Truthy`, `Falsy`), not `Order` or `entity`, and a kind after
-  its role (`parent` holding a `child`, or `node`), not the shared schema's
-  `type`, which only a case reading the shared schema uses.
+  its role (`parent` holding a `child`, or `node`), as the shared schema's are.
 - `inspect.yml` is a list of entries: a `command` (`bake inspect source
   'type#order' --misses`, as a `$` line writes it) and the `expected` answer,
   a list of one. The runner splits the command as a shell would and asks the
@@ -207,16 +208,16 @@ specs/00-sheet/902-unclosed-rule/
   goes to the concept it's about. `00-sheet` covers requiring sheets, so any
   case can share them. A fixture MUST NOT use syntax no earlier group
   introduced; a case needing a later feature moves to that group. A case before
-  `04-extension` shows what rules did with a primitive attribute, such as
-  `abstract`, never a mark. Refer to fixtures by name. Errors live with the
-  feature they break, `9xx-` prefixed.
+  `04-extension` shows what rules did with a primitive attribute, such as the
+  shared schema's `flag`, never a mark. Refer to fixtures by name. Errors live
+  with the feature they break, `9xx-` prefixed.
 
 **Sheet style**, in fixtures, the sample and the docs' examples: a sheet reads
 schema, then tree, then rules, a blank line between at-rules, but for one-line
 imports back to back. A block puts each declaration on its own line, indented,
 as CSS does, a single one too; a crowded sheet whose attention is elsewhere,
 such as an error case or many rules, keeps a one-declaration block on one line
-(`type { abstract: true; }`). Every setting and declaration ends with `;`, the
+(`node { flag: true; }`). Every setting and declaration ends with `;`, the
 last one too, unless it ends with `}`, where none follows. Lists are
 comma-separated. A comment gets a blank line before it, unless it follows a `{`,
 a blank line or another comment; a rule's reason stays right above its rule. The

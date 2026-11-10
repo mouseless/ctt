@@ -1,22 +1,15 @@
 require "../diagnostics/collecting"
 
 module Bake::Baking
-  # Prepare's last step: checks every rule against the definitions and the
-  # schema, and places every declaration by its order, into a Program.
+  # Prepare's last step: checks every rule against the schema, and places
+  # every declaration by its order, into a Program.
   class Compiler
     include Diagnostics::Collecting
 
-    ADD    = "add"
-    REMOVE = "remove"
-    # A mark's value that marks it, as `true` does.
-    AUTO  = "auto"
-    VERBS = {ADD => "added", REMOVE => "removed"}
-
-    TARGET   = "target"
-    MULTIPLE = "multiple"
+    # A value that gives an attribute its default, or marks a mark.
+    AUTO = "auto"
     # How messages name a node of no particular kind.
     ANY_KIND     = "member"
-    TYPES        = ["string", "number", "boolean", "array", "object"]
     JSON_NULL    = "null"
     JSON_INTEGER = "integer"
 
@@ -26,9 +19,7 @@ module Bake::Baking
       Syntax::ValueKind::Boolean => "boolean",
     }
 
-    @types : Hash(String, Domain::AnnotationType)
     @kinds : Set(String)
-    @reads = {} of Position => Hash(Int32, Filters::AnnotationFilter)
 
     def initialize(
       @bundle : Loading::Bundle,
@@ -37,7 +28,6 @@ module Bake::Baking
       @defaults : Hash(String, Syntax::OrderSpec),
     )
       @kinds = (@schema.try(&.keywords) || [] of String).to_set
-      @types = @bundle.definitions.to_h { |definition| {definition.name, annotation_type(definition)} }
     end
 
     # Steps apply by order, then in the order they were written.
@@ -47,66 +37,23 @@ module Bake::Baking
       @bundle.targets.each { |target| checking { collect(target, steps, rules) } }
       steps.sort_by! { |step| {step.key, step.sequence} }
 
-      required = @types.each_value.to_h do |type|
-        {type.key, type.properties.compact_map { |name, property| name unless property.nullable }}
-      end
-
-      Program.new(
-        steps,
-        rules,
-        @bundle.warnings + @layers.warnings + order_warnings(steps) + phase_warnings(steps),
-        required,
-      )
+      Program.new(steps, rules, @bundle.warnings + @layers.warnings + phase_warnings(steps))
     end
 
-    # A rule reading an annotation that a rule in the same order slot adds
-    # later never sees it: only where the two are written decides, so warn
-    # at the filter. Different orders, or the adder first, are as meant.
-    private def order_warnings(steps : Array(Step)) : Array(Diagnostics::Diagnostic)
-      adds = steps.select(&.action.add?).group_by(&.key)
-      warned = Set({Position, Int32}).new
-      steps.compact_map do |step|
-        later = adds[step.key]?.try do |same_order|
-          same_order.find do |add|
-            add.sequence > step.sequence && add.rule != step.rule && reads(step.rule)[add.name_id]?
-          end
-        end
-        next unless later && warned.add?({step.rule.position, later.name_id})
-
-        filter = reads(step.rule)[later.name_id]
-        Diagnostics::Diagnostic.at(
-          filter.position,
-          Diagnostics::Diagnostic::WARNING,
-          "reads '.#{filter.name}', which #{later.rule.position} adds later at the same order; " \
-          "give one of them an order",
-        )
-      end
-    end
-
-    # A rule reading a property or an attribute that's edited after it never
-    # sees the value: a build when a configure in its tier sets it, since
-    # phases are never written, or any rule when one in the same order slot,
-    # written after it, does. Warned at the filter, naming the first such
-    # editor.
+    # A rule reading an attribute that's edited after it never sees the
+    # value: a build when a configure in its tier sets it, since phases are
+    # never written, or any rule when one in the same order slot, written
+    # after it, does. Warned at the filter, naming the first such editor.
     private def phase_warnings(steps : Array(Step)) : Array(Diagnostics::Diagnostic)
-      edits = steps.select { |step| step.action.edit? && step.property }
-      warned = Set({Position, Int32, String}).new
+      warned = Set({Position, Int32}).new
       attribute_edits = steps.select { |step| step.action.field? || step.action.mark? }
       warnings = [] of Diagnostics::Diagnostic
       steps.each do |step|
-        property_reads(step.rule).each do |filter, property|
-          editor = edits.find do |edit|
-            edit.rule != step.rule && edit.name_id == filter.id && edit.property == property && unseen?(step, edit)
-          end
-          next unless editor && warned.add?({step.rule.position, filter.id, property})
-
-          warnings << unseen_warning(filter.position, "#{filter.name}.#{property}", step, editor)
-        end
         attribute_reads(step.rule).each do |filter|
           editor = attribute_edits.find do |edit|
             edit.rule != step.rule && edit.name_id == filter.id && unseen?(step, edit)
           end
-          next unless editor && warned.add?({step.rule.position, filter.id, ""})
+          next unless editor && warned.add?({step.rule.position, filter.id})
 
           warnings << unseen_warning(filter.position, filter.name, step, editor)
         end
@@ -141,76 +88,17 @@ module Bake::Baking
     private def unseen?(reader : Step, editor : Step) : Bool
       return editor.sequence > reader.sequence if editor.key == reader.key
 
-      !editor.action.mark? && !reader.action.edit? && !reader.tier.nil? && reader.tier == editor.tier
+      !editor.action.mark? && !reader.tier.nil? && reader.tier == editor.tier
     end
 
-    # The properties a rule's `:annotation(name [field])` filters read.
-    private def property_reads(rule : Syntax::Rule) : Array({Filters::AnnotationFilter, String})
-      reads(rule).values.flat_map { |filter| filter.filters.map { |field| {filter, field.name} } }
-    end
+    # Whether a rule's matches can change during the run: its selectors read
+    # attributes, or child nodes.
+    private def changing?(rule : Syntax::Rule) : Bool
+      return true unless attribute_reads(rule).empty?
 
-    # The annotations a rule's selectors read, by id: `.entity` and
-    # `:annotation(entity …)`, in any compound and inside references.
-    private def reads(rule : Syntax::Rule) : Hash(Int32, Filters::AnnotationFilter)
-      @reads[rule.position] ||= begin
-        found = {} of Int32 => Filters::AnnotationFilter
-        rule.selectors.each { |selector| selector.compounds.each { |compound| collect_reads(compound.filters, found) } }
-        found
+      rule.selectors.any? do |selector|
+        selector.compounds.any? { |compound| compound.filters.any?(&.is_a?(Filters::ReferenceFilter)) }
       end
-    end
-
-    private def collect_reads(filters : Array(Filters::Filter), found : Hash(Int32, Filters::AnnotationFilter)) : Nil
-      filters.each do |filter|
-        found[filter.id] ||= filter if filter.is_a?(Filters::AnnotationFilter)
-        collect_reads(filter.filters.map(&.as(Filters::Filter)), found) if filter.is_a?(Filters::ReferenceFilter)
-      end
-    end
-
-    private def annotation_type(definition : Syntax::AnnotationDefinition) : Domain::AnnotationType
-      targets = [] of String
-      multiple = false
-      properties = {} of String => Domain::Property
-      definition.settings.each do |setting|
-        case setting.name
-        when TARGET   then targets = target_kinds(setting)
-        when MULTIPLE then multiple = setting.values.first?.try(&.text) != "false"
-        else               checking { properties[setting.name] = property(setting) }
-        end
-      end
-
-      Domain::AnnotationType.new(definition.name, targets, multiple, properties)
-    end
-
-    # The kinds an annotation may sit on, known to the schema when there
-    # is one.
-    private def target_kinds(setting : Syntax::Setting) : Array(String)
-      kinds = [] of String
-      setting.values.each do |value|
-        checking do
-          unless @schema.nil? || @kinds.includes?(value.text)
-            raise UnknownKindError.new(value.position, value.text, @kinds)
-          end
-
-          kinds << value.text
-        end
-      end
-
-      kinds
-    end
-
-    private def property(setting : Syntax::Setting) : Domain::Property
-      value = setting.values.first? || raise MissingTypeError.new(setting.position, setting.name)
-      type = value.text
-      raise Diagnostics::NotSupportedError.new(setting.position, "#{setting.name}: #{type}") if default?(value)
-      raise UnknownTypeError.new(value.position, type) unless TYPES.includes?(type)
-
-      Domain::Property.new(type, value.optional)
-    end
-
-    # `visible: true;`, `order: 0;`: a literal declares the property's type
-    # and its default.
-    private def default?(value : Syntax::SettingValue) : Bool
-      value.literal || {"true", "false"}.includes?(value.text)
     end
 
     private def collect(target : Syntax::Target, steps : Array(Step), rules : Array(TracedRule)) : Nil
@@ -227,61 +115,10 @@ module Bake::Baking
       rules : Array(TracedRule),
     ) : Nil
       check(rule)
-      order = @layers.resolve(@layers.resolve(base, rule.outer), rule.order)
-      edited = edited(rule)
-      rules << TracedRule.new(
-        rule,
-        @layers.name(order, phase(rule, rule.declarations.first?)),
-        @layers.name(order, Layers::CONFIGURE),
-        !reads(rule).empty? || !edited.nil? || !attribute_reads(rule).empty?,
-      )
-      rule.declarations.each do |declaration|
-        checking do
-          edited ? configure(rule, edited, declaration, order, steps) : place(rule, declaration, order, steps)
-        end
-      end
-    end
-
-    # `type#order::ui-route { path: "orders"; }`: every declaration sets a
-    # property of the annotation the rule ends at.
-    # `remove;` there drops the instances its parentheses pick.
-    private def configure(
-      rule : Syntax::Rule,
-      type : Domain::AnnotationType,
-      declaration : Syntax::Declaration,
-      order : ResolvedOrder,
-      steps : Array(Step),
-    ) : Nil
-      declared = @layers.resolve(order, declaration.order)
-      part = rule.pseudo_element
-      if VERBS.has_key?(declaration.property)
-        unless declaration.property == REMOVE && declaration.value.kind.empty?
-          raise VerbOnAnnotationError.new(
-            declaration.position,
-            declaration.property,
-            type.name,
-            declaration.value.text,
-            kind_of(rule.selectors.first.compounds.last),
-          )
-        end
-
-        steps << step(rule, declaration, Action::Remove, type, nil, nil, nil, declared, Layers::BUILD, steps.size, part)
-      else
-        value = value_for(type, declaration)
-        steps << step(
-          rule,
-          declaration,
-          Action::Edit,
-          type,
-          declaration.property,
-          value,
-          nil,
-          declared,
-          Layers::CONFIGURE,
-          steps.size,
-          part,
-        )
-      end
+      order = @layers.resolve(base, rule.order)
+      first = @layers.name(order, phase(rule, rule.declarations.first?))
+      rules << TracedRule.new(rule, first, @layers.name(order, Layers::CONFIGURE), changing?(rule))
+      rule.declarations.each { |declaration| checking { field(rule, declaration, order, steps) } }
     end
 
     # `type#order { note: "shipped"; }`: a node's own field, in the
@@ -335,20 +172,7 @@ module Bake::Baking
       auto : Bool,
       via : String? = nil,
     ) : Step
-      step(
-        rule,
-        declaration,
-        action,
-        declaration.property,
-        false,
-        [] of String,
-        nil,
-        value,
-        nil,
-        order,
-        phase,
-        sequence,
-      ).copy_with(auto: auto, via: via)
+      step(rule, declaration, action, value, order, phase, sequence, auto, via)
     end
 
     # Whether a value is `auto`; any other bare name is text left unquoted.
@@ -457,194 +281,46 @@ module Bake::Baking
       raise TypeMismatchError.new(value.position, declaration.property, types - [JSON_NULL], shown)
     end
 
-    # The annotation a rule's `::name` edits.
-    private def edited(rule : Syntax::Rule) : Domain::AnnotationType?
-      part = rule.pseudo_element || return nil
-
-      @types[part.name]? || raise UnknownAnnotationError.new(part.position, part.name, @types.keys)
-    end
-
-    # `add` or `remove` builds; the block after `add` configures what it added.
-    # Any other declaration sets a field of the node.
-    private def place(
-      rule : Syntax::Rule,
-      declaration : Syntax::Declaration,
-      order : ResolvedOrder,
-      steps : Array(Step),
-    ) : Nil
-      return field(rule, declaration, order, steps) unless VERBS.has_key?(declaration.property)
-
-      type = annotation_for(declaration)
-      declared = @layers.resolve(order, declaration.order)
-      action = declaration.property == ADD ? Action::Add : Action::Remove
-      check_targets(rule, type) if action.add?
-      parent = steps.size
-      steps << step(rule, declaration, action, type, nil, nil, nil, declared, Layers::BUILD, steps.size)
-      raise RemoveBlockError.new(declaration.position) if action.remove? && !declaration.block.empty?
-
-      declaration.block.each do |nested|
-        value = value_for(type, nested)
-        configured = @layers.resolve(declared, nested.order)
-        steps << step(
-          rule,
-          nested,
-          Action::Edit,
-          type,
-          nested.property,
-          value,
-          parent,
-          configured,
-          Layers::CONFIGURE,
-          steps.size,
-        )
-      end
-    end
-
-    # A target is a kind filter `add` brings along; a rule asking for another
-    # kind can never place the annotation.
-    private def check_targets(rule : Syntax::Rule, type : Domain::AnnotationType) : Nil
-      return if type.targets.empty?
-
-      rule.selectors.each do |selector|
-        kinds = selector.compounds.last.filters.select(&.is_a?(Filters::KindFilter))
-        wrong = kinds.find { |filter| !type.targets.includes?(filter.name) } || next
-        raise WrongTargetError.new(wrong.position, type.name, type.targets, wrong.name)
-      end
-    end
-
-    # A step on an annotation of that type.
-    private def step(
-      rule : Syntax::Rule,
-      declaration : Syntax::Declaration,
-      action : Action,
-      type : Domain::AnnotationType,
-      property : String?,
-      value : JSON::Any?,
-      parent : Int32?,
-      order : ResolvedOrder,
-      phase : String,
-      sequence : Int32,
-      part : Syntax::PseudoElement? = nil,
-    ) : Step
-      step(
-        rule,
-        declaration,
-        action,
-        type.key,
-        type.multiple,
-        type.targets,
-        property,
-        value,
-        parent,
-        order,
-        phase,
-        sequence,
-        part,
-      )
-    end
-
     # A step, placed by its order in its phase.
     private def step(
       rule : Syntax::Rule,
       declaration : Syntax::Declaration,
       action : Action,
-      name : String,
-      multiple : Bool,
-      targets : Array(String),
-      property : String?,
       value : JSON::Any?,
-      parent : Int32?,
       order : ResolvedOrder,
       phase : String,
       sequence : Int32,
-      part : Syntax::PseudoElement? = nil,
+      auto : Bool,
+      via : String?,
     ) : Step
-      Step.new(
-        rule,
-        declaration,
-        action,
-        name,
-        Domain::Names.id(name),
-        multiple,
-        targets.map { |kind| Domain::Names.id(kind) },
-        property,
-        value,
-        parent,
-        @layers.value(order, phase),
-        @layers.name(order, phase),
-        order.global ? nil : order.tier,
-        sequence,
-        part,
-      )
+      name = declaration.property
+      Step.new(rule, declaration, action, name, Domain::Names.id(name), value, @layers.value(order, phase),
+        @layers.name(order, phase), order.global ? nil : order.tier, sequence, auto, via)
     end
 
-    # The annotation an `add` or `remove` names.
-    private def annotation_for(declaration : Syntax::Declaration) : Domain::AnnotationType
-      value = declaration.value
-      raise Parsing::ExpectedError.new(value.position, "an annotation", value.to_s) if value.literal?
-
-      @types[value.text]? || raise UnknownAnnotationError.new(value.position, value.text, @types.keys)
-    end
-
-    # A property's value, checked against its declared type.
-    private def value_for(type : Domain::AnnotationType, declaration : Syntax::Declaration) : JSON::Any
-      property = type.properties[declaration.property]? ||
-                 raise UnknownPropertyError.new(
-                   declaration.position,
-                   type.name,
-                   declaration.property,
-                   type.properties.keys,
-                 )
-      value = declaration.value
-      raise BareNameError.new(value.position, value.text) if value.kind.name?
-
-      given = LITERALS[value.kind]?
-      if given && given != property.type
-        raise WrongValueTypeError.new(value.position, declaration.property, property.type, given)
-      end
-
-      value.to_json_any
-    end
-
-    # `add`, `remove` and marks build what exists; every other declaration
+    # Marks and child nodes build what exists; every other declaration
     # configures it.
     private def phase(rule : Syntax::Rule, declaration : Syntax::Declaration?) : String
-      built = declaration.nil? || VERBS.has_key?(declaration.property) || marked(rule, declaration) ||
-              child_node(rule, declaration)
+      built = declaration.nil? || marked(rule, declaration) || child_node(rule, declaration)
 
       built ? Layers::BUILD : Layers::CONFIGURE
     end
 
-    # A pseudo-element ends a selector, the same in every selector of a list.
+    # A pseudo-element, an attribute as a part, only gives `content`, which
+    # isn't built yet; kinds come from the schema.
     private def check(rule : Syntax::Rule) : Nil
-      names = rule.selectors.map(&.compounds.last.pseudo_element.try(&.name)).uniq
-      raise MixedEditsError.new(rule.position) if names.size > 1
-
       rule.selectors.each do |selector|
-        check_kinds(selector)
-        last = selector.compounds.last
-        selector.compounds[0...-1].each do |compound|
-          compound.pseudo_element.try do |part|
-            raise PseudoElementNotLastError.new(part.position, part.name, last.to_s, kind_of(last))
-          end
+        selector.compounds.each do |compound|
+          part = compound.pseudo_element || next
+          raise Diagnostics::NotSupportedError.new(part.position, "::#{part.name}")
         end
+        check_kinds(selector)
       end
     end
 
     # The kind a compound names, as messages say it: `type`, or `member`.
     private def kind_of(compound : Syntax::Compound) : String
       compound.filters.find(&.is_a?(Filters::KindFilter)).try(&.name) || ANY_KIND
-    end
-
-    # `:annotation(entity[rank])` filters on properties the sheets declare;
-    # an annotation only the tree has can hold anything.
-    private def check_properties(filter : Filters::AnnotationFilter) : Nil
-      type = @types[filter.name]? || return
-      filter.filters.each do |field|
-        next if type.properties.has_key?(field.name)
-
-        raise UnknownPropertyError.new(field.position, type.name, field.name, type.properties.keys)
-      end
     end
 
     # Kinds come from the schema; `*` is any, and needs no filter.
@@ -676,7 +352,6 @@ module Bake::Baking
     private def check_kinds(filters : Array(Filters::Filter)) : Nil
       filters.each do |filter|
         check_kinds(filter.filters) if filter.is_a?(Filters::ReferenceFilter)
-        check_properties(filter) if filter.is_a?(Filters::AnnotationFilter)
         next unless filter.is_a?(Filters::KindFilter)
         raise KindPseudoError.new(filter.position, filter.name) if filter.pseudo? && @kinds.includes?(filter.name)
         next if @kinds.includes?(filter.name)

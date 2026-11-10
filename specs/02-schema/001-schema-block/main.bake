@@ -1,20 +1,20 @@
 @import source schema "../../source.schema.json";
 
 @source schema {
-  type {
+  node {
     declared: string?;
   }
 }
 
 @source tree {
-  "types": [
+  "nodes": [
     { "id": "Given" },
     { "id": "NotGiven" }
   ]
 }
 
 @source {
-  type#given {
+  node#given {
     declared: "value";
   }
 }

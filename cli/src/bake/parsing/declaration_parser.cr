@@ -1,6 +1,6 @@
 module Bake::Parsing
-  # `property: value;`, with an order, and after `add: x` a block of
-  # declarations editing what it added.
+  # `property: value;`, with an order, or a child node's block,
+  # `ui-route: { path: "orders"; }`.
   class DeclarationParser
     LITERALS = {
       "true"  => Syntax::ValueKind::Boolean,
@@ -23,17 +23,6 @@ module Bake::Parsing
         path << cursor.expect_name.text
       end
 
-      if property.text == Baking::Compiler::REMOVE && cursor.current.kind.semicolon?
-        cursor.end_statement
-        return Syntax::Declaration.new(
-          property.text,
-          Syntax::Value.new(Syntax::ValueKind::Empty, "", property.position),
-          property.position,
-          nil,
-          [] of Syntax::Declaration,
-        )
-      end
-
       cursor.expect_assignment
       return parse_node(path.join('.'), property) if cursor.current.kind.left_brace?
 
@@ -42,15 +31,9 @@ module Bake::Parsing
       order, default = @parsers.order.parse
       raise Diagnostics::NotSupportedError.new(property.position, "!default") if default
 
-      block = [] of Syntax::Declaration
-      if cursor.current.kind.left_brace?
-        open = cursor.advance
-        cursor.until_closed(open) { @parsers.recovering { block << parse unless cursor.accept?(TokenKind::Semicolon) } }
-      else
-        cursor.end_statement
-      end
+      cursor.end_statement
 
-      Syntax::Declaration.new(path.join('.'), value, property.position, order, block)
+      Syntax::Declaration.new(path.join('.'), value, property.position, order, [] of Syntax::Declaration)
     end
 
     # `ui-route: { path: "orders"; }`: a child node, its declarations in the

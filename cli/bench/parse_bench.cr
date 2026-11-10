@@ -2,9 +2,9 @@ require "../src/bake"
 
 def sheet(rules : Int32) : String
   String.build do |io|
-    io << "define annotation {\n  entity { target: type; }\n  dangerous { target: method; }\n}\n\nannotations {\n"
+    io << "@source {\n"
     rules.times do |index|
-      io << "  /* rule #{index} */\n  :type.entity :method#delete-#{index} { add: dangerous; }\n"
+      io << "  /* rule #{index} */\n  type.entity method#delete-#{index} { dangerous: auto; }\n"
     end
 
     io << "}\n"
