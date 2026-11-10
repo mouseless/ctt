@@ -8,7 +8,6 @@ module Bake::Parsing
     TARGET   = "@target"
     EXPORT   = "@export"
     AT_RULES = [REQUIRE, CONFIG, IMPORT, SOURCE, MAP, TARGET, EXPORT]
-    SCHEMA   = "schema"
 
     def initialize(@parsers : ParserRegistry)
     end
@@ -32,8 +31,10 @@ module Bake::Parsing
       when IMPORT  then items.concat(@parsers.imports.parse_import)
       when EXPORT  then items.concat(@parsers.imports.parse_export)
       when SOURCE, MAP, TARGET
-        if schema?
+        if followed_by?(ImportParser::SCHEMA)
           parse_schema
+        elsif followed_by?(ImportParser::TREE)
+          parse_tree.try { |tree| items << tree }
         elsif rules = parse_rules
           items << rules
         end
@@ -59,13 +60,30 @@ module Bake::Parsing
       cursor.advance
       open = cursor.expect(TokenKind::LeftBrace, "{")
       if at_rule.text == TARGET
-        @parsers.skipped(at_rule.position, "#{TARGET} #{SCHEMA}")
+        @parsers.skipped(at_rule.position, "#{TARGET} #{ImportParser::SCHEMA}")
         return cursor.skip_block(open)
       end
 
       cursor.until_closed(open) do
-        @parsers.recovering { raise Diagnostics::NotSupportedError.new(cursor.current.position, "#{SOURCE} #{SCHEMA}") }
+        @parsers.recovering { raise Diagnostics::NotSupportedError.new(cursor.current.position, "#{SOURCE} #{ImportParser::SCHEMA}") }
       end
+    end
+
+    # `@source tree { "types": [...] }`: a tree written in place, as JSON. The
+    # target tree's is skipped whole.
+    private def parse_tree : Syntax::Source?
+      at_rule = cursor.advance
+      cursor.advance
+      raise ExpectedError.new(cursor.current.position, "a tree as JSON", cursor.describe(cursor.current)) unless cursor.current.kind.json?
+
+      json = cursor.advance
+      if at_rule.text == TARGET
+        @parsers.skipped(at_rule.position, "#{TARGET} #{ImportParser::TREE}")
+
+        return nil
+      end
+
+      Syntax::Source.new(ImportParser::TREE, json.position, nil, Syntax::SettingValue.new(json.text, json.position))
     end
 
     # A block of rules. One bake doesn't build yet, `@map` or `@target`, is
@@ -91,9 +109,9 @@ module Bake::Parsing
       rules
     end
 
-    # `@source schema`, not `@source { ... }`.
-    private def schema? : Bool
-      cursor.peek.kind.name? && cursor.peek.text == SCHEMA
+    # `@source schema` or `@source tree`, not `@source { ... }`.
+    private def followed_by?(word : String) : Bool
+      cursor.peek.kind.name? && cursor.peek.text == word
     end
 
     private def cursor : TokenCursor

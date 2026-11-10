@@ -1,0 +1,9 @@
+{
+  "entities": [
+    {
+      "id": "Customer",
+      "table": "customers",
+      "fields": [{ "id": "Name" }]
+    }
+  ]
+}

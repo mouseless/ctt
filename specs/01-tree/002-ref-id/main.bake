@@ -1,0 +1,11 @@
+@import source schema "../../model.schema.json";
+@source tree {
+  "types": [
+    { "id": "Order.Line", "methods": [{ "id": "Cancel" }] }
+  ]
+}
+
+@source {
+  /* a selector escapes a dot in an ID with \, as CSS does */
+  type#order\.line { abstract: true; }
+}

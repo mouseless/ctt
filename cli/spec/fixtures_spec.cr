@@ -22,6 +22,9 @@ MIGRATED = Set{
   "00-sheet/908-unclosed-comment",
   "00-sheet/909-unclosed-string",
   "00-sheet/910-unknown-at-rule",
+  "01-tree/001-id",
+  "01-tree/002-ref-id",
+  "01-tree/003-merging",
 }
 # TEMP: baked's conventions as sheets, run like a case until the corpus holds
 # them (evals/baked-coverage/README.md). Remove with the folder: this, its

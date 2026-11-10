@@ -1,0 +1,19 @@
+- command: bake inspect source 'type'
+  expected:
+  - members:
+    - member: Order\.Line
+      names:
+      - name: abstract
+        history:
+        - standing: true
+          action: edit
+          result: applied
+          value: true
+          rule:
+            line: 10
+            selectors: [type#order\.line]
+- command: bake inspect source 'Order\.Line.Cancel' --id
+  expected:
+  - members:
+    - member: Order\.Line.Cancel
+      names: []

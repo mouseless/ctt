@@ -54,7 +54,8 @@ error macros) as the case comes back, and its message as errors.md words it:
       (`cli/bench/`) write old sheets, until marks are built
 - [x] the rest of sheet: requires in depth, paths, comments as reasons,
       syntax errors, unknown at-rules; names go with tree's IDs
-- [ ] tree, schema and attribute: inline trees, merging, IDs, kinds, attributes
+- [ ] tree, schema and attribute: inline trees, merging, IDs, kinds, attributes;
+      tree's three cases done (`001-id`, `002-ref-id`, `003-merging`)
 - [ ] extension and cross-link: marks, child nodes, their lists, `ref()`;
       `schema_parser_spec.cr`'s examples, pending, turning green with
       `@source schema`'s parser;

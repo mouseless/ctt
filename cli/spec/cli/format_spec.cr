@@ -24,7 +24,7 @@ describe "bake --format" do
   {
     {"16-output/001-model-values", ["inspect", "annotations", "type", "--misses"]},
     {"16-output/004-annotation-notes", ["inspect", "annotations", "method#delete::dangerous", "--misses"]},
-    {"01-tree/002-dotted-names", ["inspect", "annotations", "Order\\.Line", "--id"]},
+    {"05-cross-link/004-dotted-reference", ["inspect", "annotations", "Order\\.Line", "--id"]},
     {"13-layer/008-unknown-neighbour", [] of String},
   }.each do |fixture, args|
     name = "writes YAML holding exactly the JSON's data: #{fixture} #{args.join(" ")}"

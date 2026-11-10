@@ -1,0 +1,15 @@
+{
+  "properties": {
+    "types": { "type": "array", "items": { "$ref": "#/$defs/Type" } }
+  },
+  "$defs": {
+    "Type": {
+      "properties": {
+        "id": { "type": "string" },
+        "found": { "type": "boolean" },
+        "exact": { "type": "boolean" },
+        "lowercase": { "type": "boolean" }
+      }
+    }
+  }
+}

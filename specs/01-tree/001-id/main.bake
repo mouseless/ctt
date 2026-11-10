@@ -1,0 +1,11 @@
+@import source schema "./schema.json";
+@source tree { "types": [{ "id": "OrderLine" }] }
+
+@source {
+  /* an id goes by the name rule */
+  type#order-line { found: true; }
+
+  /* text in a filter is matched as written, case and all */
+  type[id="OrderLine"] { exact: true; }
+  type[id="orderline"] { lowercase: true; }
+}

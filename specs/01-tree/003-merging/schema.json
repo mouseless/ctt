@@ -1,0 +1,19 @@
+{
+  "properties": {
+    "entities": { "type": "array", "items": { "$ref": "#/$defs/Entity" } }
+  },
+  "$defs": {
+    "Entity": {
+      "properties": {
+        "id": { "type": "string" },
+        "table": { "type": "string" },
+        "fields": { "type": "array", "items": { "$ref": "#/$defs/Field" } }
+      }
+    },
+    "Field": {
+      "properties": {
+        "id": { "type": "string" }
+      }
+    }
+  }
+}

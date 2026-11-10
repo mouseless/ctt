@@ -1,0 +1,10 @@
+@import source {
+  schema: "./schema.json";
+  tree: "./trees/*.json";
+}
+@source tree {
+  "entities": [
+    { "id": "Customer", "fields": [{ "id": "Phone" }] },
+    { "id": "Order" }
+  ]
+}
