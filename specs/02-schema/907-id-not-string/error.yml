@@ -1,0 +1,7 @@
+expected:
+  code: invalid-type
+  file: main.bake
+  line: 4
+  column: 14
+  severity: error
+  message: "'id' is the node's ID and must be a string"

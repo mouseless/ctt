@@ -287,25 +287,28 @@ A type the language refuses, in a schema block or file: a list of marks with no
 type, which could hold `true` alone, or an ID declared as anything but a string.
 
 ```css
-@source schema { type { flags: mark*; } }
+@source schema {
+  type {
+    flags: mark*;
+    id: number;
+  }
+}
 ```
 
 ```text
-main.bake:1:32: error: 'flags' is a list of marks and needs a type [invalid-type]
-```
-
-```css
-@source schema { type { id: number; } }
-```
-
-```text
-main.bake:1:29: error: 'id' is the node's ID and must be a string [invalid-type]
+main.bake:3:12: error: 'flags' is a list of marks and needs a type [invalid-type]
+main.bake:4:9: error: 'id' is the node's ID and must be a string [invalid-type]
 ```
 
 Give the marks a type, and the ID a string:
 
 ```css
-@source schema { type { flags: mark(string)*; id: string; } }
+@source schema {
+  type {
+    flags: mark(string)*;
+    id: string;
+  }
+}
 ```
 
 ## `kind-filter-on-source`

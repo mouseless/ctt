@@ -74,8 +74,12 @@ module Bake::Loading
 
     # A primitive, or a kind, the child node's: its kind's name, nil for a
     # primitive. A list of primitives isn't built yet, and any other name
-    # nothing defines.
+    # nothing defines. The ID is a string.
     private def check_type(schema : Domain::Schema, attribute : Syntax::SchemaAttribute) : String?
+      if attribute.name == Domain::Node::NAME && (attribute.type != Domain::Schema::ID_TYPE || attribute.list || attribute.mark)
+        raise Domain::InvalidTypeError.new(attribute.type_position, attribute.name)
+      end
+
       primitives = Parsing::SchemaBlockParser::PRIMITIVES
       if primitives.includes?(attribute.type)
         raise Diagnostics::NotSupportedError.new(attribute.type_position, "#{attribute.type}*") if attribute.list

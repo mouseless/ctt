@@ -3,12 +3,12 @@
 The item in progress, from the language maturization milestone of
 [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** the corpus migration below, at the IDs' cases in `01-tree`
-(the rest of that item's "Left"); then lists, `>` and nested rules, lists of
-child nodes, and cross-link, in bulks of at most five, each case with literal
-names. [redesign/](redesign/) keeps only what the docs don't say yet. No grammar
-probe at this parking: the migration is halfway, and old-syntax tasks would only
-report the switch; the wrap-up runs one.
+**Pick up here:** the corpus migration below, at lists on attributes; then lists
+of marks, `>` and nested rules, lists of child nodes, and cross-link, in bulks
+of at most five, each case with literal names. [redesign/](redesign/) keeps only
+what the docs don't say yet. No grammar probe at this parking: the migration is
+halfway, and old-syntax tasks would only report the switch; the wrap-up runs
+one.
 
 ## bake: CSS-ify Schema Syntax
 
@@ -68,15 +68,10 @@ error macros) as the case comes back, and its message as errors.md words it:
       `003-mark-across-sheets` split from sheet's old `import-sheet`
 - [x] settle the spec gaps before the code: IDs, lists, `empty`, lists of marks
       and `.x` on a ref, all in the docs
-- [ ] IDs, cases in `01-tree`, as [tree.md](docs/language/tree.md#id) and
-      [inspect.md](docs/inspect.md#more) say. Built: `003-merging` (by ID only
-      where declared), `004-unvalidated-data` (undeclared attributes and `null`
-      dropped), `005-generated-id`, `006-missing-id`, `007-id-prefix`,
-      `008-shadow-id`, `009-nested-generated-id`, `903-tree-type-mismatch`,
-      `904-id-not-string`. Left: `id: number;` in a `@source schema` block an
-      `invalid-type` too (only a schema file checks it), with `02-schema`'s
-      cases; `004-unvalidated-data` renamed after what it now checks, a move
-      first; the shown prefix growing on a clash goes with `16-output`
+- [x] IDs, as [tree.md](docs/language/tree.md#id) says: `01-tree`'s cases and
+      `02-schema/907-id-not-string`; the rest of IDs goes with lists of child
+      nodes (numbering), cross-link (exported generated IDs), the target and
+      `16-output` (the shown prefix growing on a clash)
 - [ ] lists on attributes ([attribute.md](docs/language/attribute.md#lists)):
       list values (`aliases: string*`), comma values, a set, `exclude()`,
       `select()`, `{ ... }`, `empty`
@@ -114,7 +109,9 @@ error macros) as the case comes back, and its message as errors.md words it:
       (`Schema::X_REF`, `UnknownRefKindError`, the comments naming it,
       [docs/architecture.md](docs/architecture.md)); the `05-cross-link` cases,
       `002-annotation-in-reference` merging into `002-nested-ref`;
-      `04-extension/902-several-errors` back with them
+      `04-extension/902-several-errors` back with them; an exported ref to a
+      node with a generated ID writing it as its value, and as the node's ID
+      when the node is exported too ([tree.md](docs/language/tree.md#id))
 - [ ] import: schema and tree files
 - [ ] rule, selector, declaration and function: `none`, values, filters; their
       parsers split by the parser rule in
