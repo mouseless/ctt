@@ -12,9 +12,19 @@ module Bake::Baking
     end
   end
 
+  # A call that can't run as written; the base of every error with this code,
+  # so first.
+  abstract class CallFailedError < Diagnostics::SheetError
+    CODE = "call-failed"
+  end
+
   sheet_error BareNameError, text : String, message: "expected a value, found '#{text}'; quote text, as in \"#{text}\""
 
   sheet_error ChildrenFieldError, field : String, message: "'#{field}' holds the member's children and can't be set"
+
+  # `exclude()` on an attribute that isn't a list.
+  sheet_error ExcludeOnSingleError < CallFailedError, field : String,
+    message: "'exclude()' takes items out of a list, and '#{field}' isn't one"
 
   sheet_error IdEditedError, message: "'#{Domain::Node::ID_ATTRIBUTE}' is the node's ID and can't be given"
   sheet_error KindPseudoError, kind : String, message: "write the kind as the element, '#{kind}', not ':#{kind}'"

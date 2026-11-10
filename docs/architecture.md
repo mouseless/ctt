@@ -270,7 +270,8 @@ attribute a node lacks fails the run, at where it's declared, and every one an
 `auto` asked for, at the `auto`.
 
 A list of primitives (`Kind#items`) is a set: a step's values join it, each kept
-once, `empty` gives `[]`, which replaces it, and `none` removes it. Several
+once, an `exclude()` step (`Action::Function`, `Step#function`) takes its values
+out, `empty` gives `[]`, which replaces it, and `none` removes it. Several
 values on any other attribute fail the run (`TooManyValuesError`), as a
 function's list can't be known before it runs. Inspect lets every line since a
 list was last emptied stand.

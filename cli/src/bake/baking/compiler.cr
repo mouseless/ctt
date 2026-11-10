@@ -91,6 +91,10 @@ module Bake::Baking
 
         raise ReferenceFieldError.new(declaration.position, declaration.property) if kind.references.has_key?(field)
 
+        if value.kind.call?
+          raise ExcludeOnSingleError.new(value.position, declaration.property) unless kind.items.has_key?(field)
+        end
+
         (kind.items[field]? || kind.types[field]?).try { |types| ValueChecker.check(declaration, types) } unless auto
         emptied = ValueChecker.empty(kind, field, declaration) if value.kind.empty?
       end
@@ -98,6 +102,7 @@ module Bake::Baking
       configured = @layers.resolve(order, declaration.order)
       given = emptied || ValueChecker.given(declaration) unless auto
       action, phase = mark ? {Action::Mark, Layers::BUILD} : {Action::Field, Layers::CONFIGURE}
+      action = Action::Function if value.kind.call?
       steps << step(rule, declaration, action, given, configured, phase, steps.size, auto)
     end
 

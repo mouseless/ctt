@@ -65,6 +65,8 @@ MIGRATED = Set{
   "04-extension/006-child-node-edit",
   "04-extension/007-child-node-filter",
   "04-extension/008-child-node-id",
+  "10-function/001-exclude",
+  "10-function/902-exclude-errors",
   "04-extension/901-unknown-mark",
 }
 # TEMP: baked's conventions as sheets, run like a case until the corpus holds

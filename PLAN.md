@@ -118,10 +118,13 @@ error macros) as the case comes back, and its message as errors.md words it:
       whole grammar; `09-declaration/904-misplaced-declarations` drops its `id`
       line, now `01-tree/902-id-edited`; `.x` only on a mark, a child node or a
       ref, primitive data (a primitive, a list of them, `json`) or a relation
-      `dot-filter` with a case: `MarkFilter` takes any attribute today; calls,
-      `exclude()` and `select()` on lists
-      ([function.md](docs/language/function.md#exclude)), `exclude()` struck in
-      inspect as `---`
+      `dot-filter` with a case: `MarkFilter` takes any attribute today; calls
+      beyond `exclude()` (built on a list of values: one argument,
+      `DeclarationParser::FUNCTIONS`), `exclude(select(...))` with `select()`;
+      with the second function, one place for the standard library, a `Function`
+      per function holding its name, arguments and what it does, which the
+      parser asks for names (`DeclarationParser::FUNCTIONS`) and the run for
+      behaviour, replacing `Step::EXCLUDE` (TEMP)
 - [ ] target: unbuilt `@map` and `@target` warned and skipped
 - [ ] export: `@export`'s source side, in any sheet, each its own, the last one
       writing a file winning, paths inside `@config`'s `out-dir`; `write-failed`
@@ -139,15 +142,16 @@ error macros) as the case comes back, and its message as errors.md words it:
       `Domain::Node::ID_ATTRIBUTE`, always `id`, today
 - [ ] `16-output` and the CLI specs: `inspect source` and the output's words:
       "member" becomes "node" (the answer's `members` and `member`,
-      `SelectorChecker::ANY_KIND`, the ref and children errors' messages); the CLI's
-      `<property>` argument now names an attribute, as `::x` does, so it goes or
-      stays as a short form (settle it then); and whether `::x` on a node whose
-      kind lacks `x` lists the rules giving it, as it does today, or says the
-      kind has no `x`; a transcript, plain and styled, with generated IDs shown
-      short (`ui-route Order.x23fd9a`), in headings and a ref's value alike, one
-      sibling's grown past 6 digits by a clash, while JSON and YAML keep them
-      whole; a list's lines in text: `empty` printed as `[]` and `none` as `~~~
-      null` today, to settle
+      `SelectorChecker::ANY_KIND`, the ref and children errors' messages); the
+      CLI's `<property>` argument now names an attribute, as `::x` does, so it
+      goes or stays as a short form (settle it then); and whether `::x` on a
+      node whose kind lacks `x` lists the rules giving it, as it does today, or
+      says the kind has no `x`; a transcript, plain and styled, with generated
+      IDs shown short (`ui-route Order.x23fd9a`), in headings and a ref's value
+      alike, one sibling's grown past 6 digits by a clash, while JSON and YAML
+      keep them whole; a list's lines in text: `empty` printed as `[]` and
+      `none` as `~~~ null` today, to settle; an `exclude()` line printed as
+      `---` without the value it took out
 
 ### Before closing
 

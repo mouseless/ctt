@@ -103,21 +103,26 @@ type { aliases: "Sale", "Purchase"; }
 
 ## `call-failed`
 
-A call that fails as it runs, such as a function given a value it can't take.
-The message names the call and the value.
+A call that fails, such as a function given a value it can't take, as it runs,
+or `exclude()` on an attribute that isn't a list, as the rules are checked. The
+message names the call and the value.
 
 ```css
 type { title: title(attr(rank)); }
+type { note: exclude("Sale"); }
 ```
 
 ```text
 main.bake:1:15: error: 'title()' takes text, not the number 3 of 'rank' [call-failed]
+main.bake:2:14: error: 'exclude()' takes items out of a list, and 'note' isn't one [call-failed]
 ```
 
-Give the function what its [section](function.md) says it takes, here text:
+Give the function what its [section](function.md) says it takes, here text and
+a list:
 
 ```css
 type { title: title(attr(id)); }
+type { aliases: exclude("Sale"); }
 ```
 
 ## `declared-error`

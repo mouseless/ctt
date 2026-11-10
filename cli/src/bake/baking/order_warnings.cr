@@ -9,7 +9,7 @@ module Bake::Baking
 
     def warnings : Array(Diagnostics::Diagnostic)
       warned = Set({Position, Int32}).new
-      attribute_edits = @steps.select { |step| step.action.field? || step.action.mark? }
+      attribute_edits = @steps.select { |step| step.action.field? || step.action.mark? || step.action.function? }
       warnings = [] of Diagnostics::Diagnostic
       @steps.each do |step|
         OrderWarnings.attribute_reads(step.rule).each do |filter|

@@ -2,7 +2,7 @@
 
 > [!WARNING]
 >
-> Not built yet: every call.
+> Not built yet: every call but `exclude()` on a list of values.
 
 A [value](declaration.md#values) can call a function. Functions are the
 standard library's, and sheets never define them; `bake check` checks their

@@ -30,9 +30,11 @@ module Bake::Baking
       true
     end
 
-    # What a declaration gives: its value, or several as a list.
+    # What a declaration gives: its value, or several as a list; a call's
+    # arguments, for the step to run.
     def self.given(declaration : Syntax::Declaration) : JSON::Any
       values = declaration.values
+      values = values.first.args if values.first.kind.call?
       return values.first.to_json_any if values.size == 1
 
       JSON::Any.new(values.map(&.to_json_any))
@@ -53,7 +55,9 @@ module Bake::Baking
     # for a list: `none` anywhere, since it clears, and a number for an
     # integer only when it's whole.
     def self.check(declaration : Syntax::Declaration, types : Array(String)) : Nil
-      declaration.values.each { |value| check(declaration, value, types) }
+      declaration.values.each do |value|
+        value.kind.call? ? value.args.each { |arg| check(declaration, arg, types) } : check(declaration, value, types)
+      end
     end
 
     private def self.check(declaration : Syntax::Declaration, value : Syntax::Value, types : Array(String)) : Nil

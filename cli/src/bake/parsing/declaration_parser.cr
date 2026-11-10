@@ -9,6 +9,9 @@ module Bake::Parsing
       "empty" => Syntax::ValueKind::Empty,
     }
 
+    # The functions built so far; any other call isn't supported yet.
+    FUNCTIONS = {"exclude"}
+
     # Tokens that start a value: one right after another joins them.
     VALUE_STARTS = {TokenKind::Text, TokenKind::Number, TokenKind::Name}
 
@@ -66,7 +69,7 @@ module Bake::Parsing
       end
 
       return unless token.kind.name?
-      if attached_to?(cursor.peek, TokenKind::LeftParen)
+      if attached_to?(cursor.peek, TokenKind::LeftParen) && !FUNCTIONS.includes?(token.text)
         raise Diagnostics::NotSupportedError.new(token.position, "#{token.text}()")
       end
     end
@@ -96,6 +99,8 @@ module Bake::Parsing
     private def parse_value : Syntax::Value
       token = cursor.current
       unbuilt_value(token)
+      return parse_call if token.kind.name? && attached_to?(cursor.peek, TokenKind::LeftParen)
+
       kind = case token.kind
              when .text?   then Syntax::ValueKind::Text
              when .number? then Syntax::ValueKind::Number
@@ -105,6 +110,16 @@ module Bake::Parsing
       cursor.advance
 
       Syntax::Value.new(kind, token.text, token.position)
+    end
+
+    # `exclude("Sale")`: a function and its one argument.
+    private def parse_call : Syntax::Value
+      name = cursor.advance
+      cursor.advance
+      argument = parse_value
+      cursor.expect(TokenKind::RightParen, ")")
+
+      Syntax::Value.new(Syntax::ValueKind::Call, name.text, name.position, [argument])
     end
 
     private def cursor : TokenCursor

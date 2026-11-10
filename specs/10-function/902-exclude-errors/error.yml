@@ -1,0 +1,3 @@
+expected:
+- { code: call-failed, file: main.bake, line: 8, column: 16, message: "'exclude()' takes items out of a list, and 'flag' isn't one" }
+- { code: type-mismatch, file: main.bake, line: 9, column: 27, message: "'aliases' takes a string, not a number" }

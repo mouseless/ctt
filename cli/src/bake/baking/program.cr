@@ -1,21 +1,4 @@
 module Bake::Baking
-  enum Action
-    # A node's own field, `name` here the field's.
-    Field
-    # A mark, a field given in the build phase.
-    Mark
-    # A child node in a single attribute, built, renewed or cleared.
-    Child
-  end
-
-  # One declaration of one rule, placed by its order: `name` is the
-  # attribute it gives, `key` what steps sort by. An `auto` step has no
-  # value: it's resolved per node when it runs. `via` is the child node a
-  # block's declaration edits, by its attribute on the rule's node.
-  record Step, rule : Syntax::Rule, declaration : Syntax::Declaration, action : Action, name : String, name_id : Int32,
-    value : JSON::Any?, key : Int64, order : String, tier : String?, sequence : Int32, auto : Bool = false,
-    via : String? = nil
-
   # The sheets, checked and sorted: run on a tree, it needs nothing else.
   class Program
     getter steps : Array(Step)
@@ -122,7 +105,7 @@ module Bake::Baking
         trace.start_field(node, step.name, before) if before
       end
 
-      node.edit_field(step.name, added(node, field, value))
+      node.edit_field(step.name, added(step, node, field, value))
       return unless trace.recording?
 
       trace.log(
@@ -132,13 +115,16 @@ module Bake::Baking
     end
 
     # A list is a set: what a step gives joins the values it holds, in
-    # order, each kept once; `empty` empties it, and `none` removes it.
-    private def added(node : Domain::Node, field : String, value : JSON::Any) : JSON::Any
+    # order, each kept once, and `exclude()` takes values out; `empty`
+    # empties it, and `none` removes it.
+    private def added(step : Step, node : Domain::Node, field : String, value : JSON::Any) : JSON::Any
       return value unless node.kind.items.has_key?(field) && !value.raw.nil?
       return value if value.as_a?.try(&.empty?)
       held = node.json[field]?.try(&.as_a?) || [] of JSON::Any
+      values = value.as_a? || [value]
+      return JSON::Any.new(held - values) if step.function == Step::EXCLUDE
 
-      JSON::Any.new(held | (value.as_a? || [value]))
+      JSON::Any.new(held | values)
     end
 
     # An `auto` that gave nothing: a hit that changed nothing.
@@ -207,6 +193,7 @@ module Bake::Baking
     # value is an edit, as on a field. An `auto` that changed nothing, a
     # nil value, is an add on a mark or a child node.
     private def verb(step : Step, value : JSON::Any?) : String
+      return Output::Explainer::REMOVED if step.function == Step::EXCLUDE
       return Trace::EDITED unless step.action.mark? || step.action.child?
       return Output::Explainer::ADDED unless value
 

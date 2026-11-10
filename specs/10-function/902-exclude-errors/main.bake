@@ -1,0 +1,10 @@
+@import source schema "../../source.schema.json";
+
+@source schema {
+  node { aliases: string*; }
+}
+
+@source {
+  node { flag: exclude(true); }
+  node { aliases: exclude(1); }
+}
