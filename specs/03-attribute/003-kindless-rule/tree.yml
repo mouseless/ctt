@@ -1,0 +1,12 @@
+match: exact
+expected:
+  source:
+    types:
+    - id: Order
+      abstract: true
+      properties: []
+      methods: []
+    - id: Customer
+      properties:
+      - id: Order
+      methods: []

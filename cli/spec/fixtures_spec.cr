@@ -41,6 +41,11 @@ MIGRATED = Set{
   "02-schema/904-many-kinds",
   "02-schema/905-own-defs",
   "02-schema/906-external-ref",
+  "03-attribute/001-primitives",
+  "03-attribute/002-required-later",
+  "03-attribute/003-kindless-rule",
+  "03-attribute/004-attribute-names",
+  "03-attribute/005-values",
 }
 # TEMP: baked's conventions as sheets, run like a case until the corpus holds
 # them (evals/baked-coverage/README.md). Remove with the folder: this, its

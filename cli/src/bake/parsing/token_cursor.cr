@@ -77,6 +77,18 @@ module Bake::Parsing
       end
     end
 
+    # The rest of a statement, read but not kept: a block to its `}`, or up
+    # to and past its `;`.
+    def skip_statement : Nil
+      return skip_block(advance) if current.kind.left_brace?
+
+      until at_end? || current.kind.semicolon?
+        advance
+      end
+
+      expect(TokenKind::Semicolon, ";")
+    end
+
     # Past the `}` closing `open`, nested blocks included, reading nothing.
     def skip_block(open : Token) : Nil
       depth = 1

@@ -1,0 +1,21 @@
+- command: bake inspect source 'type#order'
+  expected:
+  - members:
+    - member: Order
+      names:
+      - name: title
+        history:
+        - {standing: true, action: edit, result: applied, rule: {line: 20}}
+        - {standing: false, action: init, result: applied, value: Orders}
+      - name: rank
+        history:
+        - {standing: true, action: edit, result: applied, value: -1.5, rule: {line: 20}}
+- command: bake inspect source 'type#draft'
+  expected:
+  - members:
+    - member: Draft
+      names:
+      - name: rank
+        history:
+        - {standing: true, action: edit, result: applied, rule: {line: 26}}
+        - {standing: false, action: init, result: applied, value: 2}

@@ -67,7 +67,7 @@ describe "bake --format" do
   end
 
   pending "puts an error in the JSON document, with exit code 1" do # TEMP: until its case migrates
-    cwd = project_from("03-attribute/903-missing-property")
+    cwd = project_from("03-attribute/901-required-missing")
 
     actual = cli(["--format", "json"], cwd)
 

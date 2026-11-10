@@ -1,0 +1,9 @@
+match: exact
+expected:
+  source:
+    types:
+    - id: Order
+      title: Orders
+      path: orders
+      properties: []
+      methods: []

@@ -1,0 +1,20 @@
+@import source schema "../../source.schema.json";
+
+@source tree {
+  "types": [
+    { "id": "Order" },
+    {
+      "id": "Customer",
+      "properties": [
+        { "id": "Order" }
+      ]
+    }
+  ]
+}
+
+@source {
+  /* #order also finds a property, which has no abstract */
+  #order {
+    abstract: true;
+  }
+}

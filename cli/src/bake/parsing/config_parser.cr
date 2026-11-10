@@ -1,7 +1,6 @@
 module Bake::Parsing
-  # The body of `@config` and of an `@import` block: settings
-  # (`name: value;`), nested entries (`name { ... }`) and bare entries
-  # (`name;`, `name?;`).
+  # `@config`'s body: settings (`name: value;`), nested entries
+  # (`name { ... }`) and bare entries (`name;`, `name?;`).
   class ConfigParser
     def initialize(@parsers : ParserRegistry)
     end

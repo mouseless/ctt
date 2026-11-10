@@ -1,0 +1,21 @@
+@import source schema "./source.schema.json";
+
+@source schema {
+  type {
+    is-archived: boolean?;
+  }
+}
+
+@source tree {
+  "types": [
+    { "id": "Order" }
+  ]
+}
+
+@source {
+  /* is-public finds isPublic, and is-archived is written isArchived */
+  type#order {
+    is-public: true;
+    is-archived: false;
+  }
+}

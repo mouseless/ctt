@@ -1,0 +1,33 @@
+@import source schema "../../source.schema.json";
+
+@source schema {
+  type {
+    path: string;
+    title: string?;
+    rank: number?;
+    count: integer?;
+    hidden: boolean?;
+  }
+}
+
+@source tree {
+  "types": [
+    { "id": "Order" },
+    { "id": "Customer" }
+  ]
+}
+
+@source {
+  /* orders get a route */
+  type#order {
+    path: "orders";
+    title: "Orders";
+    rank: 2.5;
+    count: 3;
+    hidden: false;
+  }
+
+  type#customer {
+    path: "customers";
+  }
+}

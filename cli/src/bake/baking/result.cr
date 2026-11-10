@@ -15,8 +15,8 @@ module Bake::Baking
     SELECTOR = "selector"
     # Where a target that isn't built yet says the error is.
     TARGET  = "target"
-    SOURCE  = Parsing::ImportParser::SOURCE
-    TARGETS = [SOURCE, "map", Parsing::ImportParser::TARGET]
+    SOURCE  = Parsing::TokenNonterminals::SOURCE
+    TARGETS = [SOURCE, "map", Parsing::TokenNonterminals::TARGET]
     PSEUDO  = "::"
     # `file:line:column`, a rule's location: what a selector never ends with.
     LOCATION = /:\d+:\d+\z/

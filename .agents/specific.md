@@ -7,8 +7,8 @@ Crystal's in [.agents/crystal.md](crystal.md).
 
 bake: Baked Rule Sheets (`.bake`), a CSS-like language compiled at build time
 into a code generator's conventions, replacing C# conventions. This repo holds
-the spec and the one implementation, in Crystal: sheets plus a JSON model in,
-JSON out; it never loads C#.
+the spec and the one implementation, in Crystal: sheets and a JSON source tree
+in, JSON out; it never loads C#.
 
 Docs, each owning one kind of fact, in precedence order:
 
@@ -41,11 +41,40 @@ Settle a spec ambiguity in its owning doc with the code change; don't patch
 around it.
 
 The name may change, so docs prose says it as little as possible: "the
-language" for the language, and a run or a build for what the tool does ("the
-run warns"), never "bake warns". Commands, `.bake` files and titles keep it.
+language", and a run or a build for what the tool does ("the run warns"), never
+"bake warns". Commands, `.bake` files and titles keep it. Docs prose writes "ID"
+and "ref ID" (a node's IDs joined with `.`), never "id" or "full id"; code keeps
+`id`.
 
-`schema.md` holds the schema block, kinds and the JSON Schema file; values
-and lists live in `attribute.md`, marks and child nodes in `extension.md`,
+Naming a language construct: CSS's word if CSS has one, else JavaScript's,
+kebab-cased; bake invents only what neither has (the user's rule, in
+[docs/language/README.md](../docs/language/README.md)). Check it before
+proposing a function, filter or keyword.
+
+`docs/language/README.md` opens with the not-built warning, the process as a
+diagram, a source tree, the sheet run on it and the target tree it builds, then
+Key Concepts, a bullet per page in reading order; `bake help`'s topics
+(`cli/src/bake/help.cr`) keep that order, a topic per page. Prose calls them
+docs or pages, never concepts. A new concept gets its page, its bullet and its
+topic.
+
+Each page stands alone. It opens with what of it isn't built yet, which building
+a construct takes off; anything unbuilt says "not supported yet", and a whole
+unbuilt block warns and is skipped. It holds its concept's details only, naming
+another and linking there, and ends with a `---` line, `**Related:**` and links
+to the pages it touches. The parser grows with the pages, case by case per
+[docs/bake.ebnf](../docs/bake.ebnf), never ahead of a construct.
+
+Pages are paragraphs, one context each, over bullets, and samples and visuals
+over prose, never dropping a rule: an example for every rule; ASCII diagrams, as
+`bake help` prints them as they are and mermaid can't turn a flow back; a link
+on the word it explains, `[selector](selector.md)`, never after it as
+`([Rule](rule.md))`; an alert (`> [!WARNING]`, `[!IMPORTANT]`, `[!NOTE]`) for
+what must not be missed, "not built yet" included. Sheets are fenced as ````
+```css ````, for its highlighting.
+
+`schema.md` holds the schema block, kinds and the JSON Schema file; values and
+lists live in `attribute.md`, marks and child nodes in `extension.md`,
 references and relations in `cross-link.md`, a section per type with its
 railroad, what rules give it, then an `### Example`, its JSON Schema in a
 collapsed `<details>` block.
@@ -67,53 +96,14 @@ quickfix lists read it), then the fix, as code where one fits, else prose. A doc
 naming an error links its section, `errors.md#unknown-name`, never the page; a
 new error gets its section.
 
-The README's Key Concepts and `bake help`'s topics (cli/src/bake/help.cr) keep
-the spec's reading order, the same in both.
-
-Docs prose writes "ID" and "ref ID" (a node's IDs joined with `.`, used by refs,
-relations and `inspect --id`), never "id" or "full id"; code keeps `id`.
-
-Naming a language construct: CSS's word if CSS has one, else JavaScript's,
-kebab-cased; bake invents only what neither has (the user's rule, in
-[docs/language/README.md](../docs/language/README.md)). Check this before
-proposing any new function, filter or keyword.
-
-Each `docs/language/` file opens with what of it isn't built yet; building a
-construct takes it off, and anything unbuilt says "not supported yet" (a whole
-unbuilt block warns and is skipped). The parser grows the same way, fixture by
-fixture per [docs/bake.ebnf](../docs/bake.ebnf), never ahead of a construct.
-`docs/language/README.md` opens with the not-built warning, the process as a
-diagram, then a source tree, the sheet run on it and the target tree it builds,
-then a Key Concepts section, a bullet per page; docs prose calls them docs or
-pages, never concepts; each concept is its own file, linked from that list, and
-`bake help` carries one topic per concept. A new concept gets its own file and a
-bullet there; each file stands alone and links rather than repeats, and ends
-with a `---` line, then `**Related:**` and a bullet list of links to the
-concepts it touches. A concept's details live in its own file only: another file
-names it and links there. A link sits on the word it explains,
-`[selector](selector.md)`, never as a parenthesis after it
-(`([Rule](rule.md))`). Prose over bullets, an example for every rule, and an
-alert (`> [!WARNING]`, `[!IMPORTANT]`, `[!NOTE]`) for what must not be missed,
-"not built yet" included. Gaps still open in the redesign stand in the docs as
-alerts titled `**Gap: <title>.**`, and in the grammar as `/* gap: <title> */`
-comments, matching the gaps in [PLAN.md](../PLAN.md). `docs/cli.md` owns what
-the command prints, `docs/inspect.md` what `inspect` answers, the language files
-what sheets mean.
-
-`docs/agents/` holds the agent version of a doc where agents need other content:
-YAML instead of text, essentials instead of prose. The human doc then carries
-nothing only agents use, the agent doc only what agents need, condensed, and the
-two change together. The language spec stays the one contract;
-`docs/agents/language.md` is its short form, built constructs only, with its own
-syntax summary in place of the EBNF: building a construct adds it there.
-`cli/spec/agent_docs_spec.cr` runs every agent doc's ```` ```bake ```` blocks,
-joined into one sheet, on the corpus metamodel and a small model, failing on any
-error or warning. Human docs favour samples and visuals over prose, never
-dropping a rule: ASCII diagrams, as `bake help` prints them as they are and
-mermaid can't turn a flow back or point an arrow against its layout. Agent docs
-skip visuals, and fence sheets as ```` ```bake ````, where human docs use
-```` ```css ```` for its highlighting. Split another doc only with the user's
-go.
+`docs/agents/` holds a doc's agent version where agents need other content: YAML
+instead of text, essentials instead of prose, no visuals, sheets fenced as ````
+```bake ````. The human doc carries nothing only agents use, and the two change
+together. `docs/agents/language.md` is the spec's short form, built constructs
+only, with its own syntax summary in place of the EBNF: building a construct
+adds it there. `cli/spec/agent_docs_spec.cr` runs each agent doc's ```` ```bake
+```` blocks, joined into one sheet, on the corpus schema and a small tree,
+failing on any error or warning. Split another doc only with the user's go.
 
 **Cold start:** [PLAN.md](../PLAN.md), then
 [docs/architecture.md](../docs/architecture.md). The repo is
@@ -170,8 +160,8 @@ specs/00-sheet/904-unclosed-rule/
   tree` comes with `01-tree`. A case's files and folders say what they hold: its
   source tree is `source.json`, its own schema `source.schema.json`; several
   trees go in `sources/`, required sheets in `sheets/`.
-- `inspect.yml` is a list of entries: a `command` (`bake inspect annotations
-  'type::entity' --misses`, as a `$` line writes it) and the `expected` answer,
+- `inspect.yml` is a list of entries: a `command` (`bake inspect source
+  'type#order' --misses`, as a `$` line writes it) and the `expected` answer,
   a list of one. The runner splits the command as a shell would and asks the
   library, not the CLI. `warnings.yml` and `error.yml` hold the `expected`
   diagnostics.
@@ -179,12 +169,15 @@ specs/00-sheet/904-unclosed-rule/
   recursively: a key left out isn't checked, and an array's expected items each
   match an actual one, in order, each used once; `[]` means empty. A case keeps
   what it's about: every answer its `member`s, names, `standing`, `action`,
-  `result`, a non-null `value`, `rule.line` and a miss's `expected`, plus
-  `rules` where there are no misses. Orders only in `13-layer`, `rule.file` in
-  `00-sheet`, `paths` and `selectors` in `002-selector-list`, `reason` in
-  `001-add-annotation`, `kind` in `02-schema` and `05-cross-link`. A diagnostic
-  leaves out `hint`: next steps are the command line's wording, covered by
-  `16-output` and the CLI specs.
+  `result`, a non-null `value`, `rule.line` and a miss's `expected`, plus, in a
+  `--misses` answer, a name's `rules` when no miss line shows what tried it
+  (`rules: 0` for none). Orders only in `13-layer`, `rule.file` in `00-sheet`,
+  `paths` and `selectors` in `002-selector-list`, `selectors` also in
+  `01-tree/002-ref-id` (a name escaped as written), `reason` in
+  `001-add-annotation` and `00-sheet/007-line-comment` (comments as reasons),
+  `kind` in `02-schema` and `05-cross-link`. A diagnostic leaves out `hint`:
+  next steps are the command line's wording, covered by `16-output` and the CLI
+  specs.
 - `16-output` is the layout: text transcripts covering each element once, and an
   `inspect.yml` with every answer field, matched `exact`, no `tree.yml`.
   `inspect.txt` holds `$ bake inspect <target> '<selector>' [<property>] [--id]
@@ -230,9 +223,6 @@ means another thing in baked. Inspect's JSON today: `action` is the intention
 (`add`, `remove`, `edit`, `init`), `result` what came of it (`applied`,
 `unchanged`, `missed`); the migration renames them after inspect's marks.
 
-Shapes still to come (relations, pages) are recorded here as fixtures need
-them.
-
 ## Working on this repo
 
 - Every error comes through a macro of `ErrorMacros` (`error.cr`), which each
@@ -263,9 +253,9 @@ them.
   using each conversion once, and compares the whole with `people.txt` and
   `agent.md`. A new conversion adds its case to all three.
 - `make test` runs the suite, one spec per case, named by its path.
-  `IGNORED_FIXTURES` in `cli/spec/fixtures_spec.cr` marks cases pending; remove
-  a name once it's green. Work group by group, simplest first; confirm
-  `make test` turns exactly that group green.
+  `IGNORED_FIXTURES` in `cli/spec/fixtures_spec.cr` marks a case pending, its
+  name removed once it's green; while the corpus migrates, `MIGRATED` there
+  lists the cases that run (TEMP).
 - `make run` rebuilds `cli/bin/bake` if its sources or `docs/` changed and runs
   it once in `sample/`: on a terminal, a menu (`bake`, `check`, then `inspect`,
   `help` and `error`, each with a submenu; `MENU` in the `Makefile`), styled or

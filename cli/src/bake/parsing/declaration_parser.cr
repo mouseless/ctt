@@ -27,7 +27,7 @@ module Bake::Parsing
       cursor.expect_assignment
       value = parse_value
       unbuilt_after_value
-      order, default = @parsers.orders.parse
+      order, default = @parsers.order.parse
       raise Diagnostics::NotSupportedError.new(property.position, "!default") if default
 
       block = [] of Syntax::Declaration

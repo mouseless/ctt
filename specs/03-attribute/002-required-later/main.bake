@@ -1,0 +1,25 @@
+@import source schema "../../source.schema.json";
+
+@source schema {
+  type {
+    path: string;
+    title: string?;
+  }
+}
+
+@source tree {
+  "types": [
+    { "id": "Order" }
+  ]
+}
+
+@source {
+  type#order {
+    title: "Orders";
+  }
+
+  /* a required attribute may come from a later rule */
+  type {
+    path: "orders";
+  }
+}

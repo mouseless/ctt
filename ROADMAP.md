@@ -189,6 +189,12 @@ stops being silent, the probe gap 7 runs hit:
   catches a typo the rule's other selectors hide
 - a hit with no effect (adding what's there, removing what's gone) still
   counts; whether it also warns or informs is undecided
+- a declaration whose attribute no node the rule hits has is a build error in
+  both modes, unless the rule is `!optional`: `'abstrct' fits no node #order
+  hits`. It catches a typo in a rule naming no kind, which can't be checked when
+  it compiles (decided 2026-11-10); a hit node whose kind lacks the attribute
+  stays skipped, as attribute.md says, so `#order` on a type and a property is
+  fine
 - `bake inspect <file:line:col> --misses`, a rule's location, explains it
   against every node it could reach, each with its expectation (decided
   2026-10-31, replacing a `--why-miss` option)

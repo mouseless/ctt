@@ -133,8 +133,12 @@ module Bake::Baking
     end
 
     # A node's own field; `none` sets it to null. The first change to a
-    # field the tree gave logs the tree's value under it.
+    # field the tree gave logs the tree's value under it. A node whose kind
+    # doesn't declare the field is skipped: only a rule naming no kind finds
+    # one, as one naming a kind is checked when it compiles.
     private def edit_field(step : Step, node : Domain::Node, trace : Trace) : Nil
+      return unless node.kind.field(step.name)
+
       value = step.value.not_nil!
       if trace.recording?
         before = node.field(step.name)

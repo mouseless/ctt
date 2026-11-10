@@ -93,25 +93,35 @@ order (`Rule#outer`). `RuleParser#parse` returns the rule and those after it:
 type { &::ui-route { path: "x"; } }   ─▶   type::ui-route { path: "x"; }
 ```
 
-There's one parser per construct. They share a `TokenCursor` and find each other
-through `ParserRegistry`, which creates each one when it's first needed:
+A nonterminal of [bake.ebnf](bake.ebnf), counted over the whole grammar, built
+or not, gets its own parser when it's an at-rule, or when two or more railroads
+read it and it's more than tokens. Any other nonterminal is a method of the
+parser reading it, named after it; one of tokens only that several parsers read
+is a method of `TokenNonterminals`, which they include. So a parser exists
+because the sheet or another parser calls it, and its parts move out only when
+the grammar gives them a second reader.
+
+The parsers share a `TokenCursor` and find each other through `ParserRegistry`,
+which creates each one when it's first needed:
 
 ```text
 Parser ── builds ─▶ ParserRegistry ── holds one of each ─▶ every parser below
 
-SheetParser ─┬─▶ ConfigParser                       @config { ... }
-             ├─▶ ImportParser ─▶ ConfigParser       @import, @export
-             ├─▶ SchemaParser                       @source schema { ... }
-             ├─▶ RuleParser ─┬─▶ SelectorParser     @source { ... }
-             │               ├─▶ DeclarationParser ─▶ OrderParser
-             │               ╰─▶ OrderParser
-             ╰─▶ OrderParser
+SheetParser ─┬─▶ RequireParser                       @require
+             ├─▶ ConfigParser                        @config
+             ├─▶ ImportParser                        @import
+             ├─▶ ExportParser                        @export
+             ├─▶ SchemaParser ─▶ SchemaBlockParser   @source schema
+             ├─▶ TreeParser                          @source tree
+             ╰─▶ RulesParser ─┬─▶ OrderParser        @source, @map, @target
+                              ╰─▶ RuleParser ─┬─▶ SelectorParser
+                                              ├─▶ DeclarationParser ─▶ OrderParser
+                                              ╰─▶ OrderParser
 ```
 
-`@import` and `@export` mirror each other, a tree's name, then a file kind and
-its path or a block of them, so `ImportParser` reads both. `ConfigParser` reads
-`@config`'s body and an `@import` block: settings, nested entries and bare
-entries. A tree written in place is inline JSON.
+`SchemaBlockParser` holds `<kind>` and `<attribute>`, as only a schema block
+reads them. Rule, selector, declaration, value, order and layer still follow the
+older split, until their groups migrate.
 
 #### Symbols
 

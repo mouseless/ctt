@@ -1,4 +1,5 @@
 module Bake::Parsing
+  # A sheet: its at-rules, each read by its parser, and its comments.
   class SheetParser
     REQUIRE  = "@require"
     CONFIG   = "@config"
@@ -21,91 +22,27 @@ module Bake::Parsing
       Syntax::Sheet.new([] of Syntax::AnnotationDefinition, items, @parsers.warnings)
     end
 
+    # Each at-rule to its parser.
     private def parse_item(items : Array(Syntax::Item)) : Nil
       at_rule = cursor.current
       raise ExpectedError.new(at_rule.position, "an at-rule (#{AT_RULES.join(", ")})", cursor.describe(at_rule)) unless at_rule.kind.at_keyword?
 
       case at_rule.text
-      when REQUIRE then items << parse_require
-      when CONFIG  then items << @parsers.configs.parse
-      when IMPORT  then items.concat(@parsers.imports.parse_import)
-      when EXPORT  then items.concat(@parsers.imports.parse_export)
+      when REQUIRE then items << @parsers.require.parse
+      when CONFIG  then items << @parsers.config.parse
+      when IMPORT  then items.concat(@parsers.import.parse)
+      when EXPORT  then items.concat(@parsers.export.parse)
       when SOURCE, MAP, TARGET
-        if followed_by?(ImportParser::SCHEMA)
-          parse_schema.try { |schema| items << schema }
-        elsif followed_by?(ImportParser::TREE)
-          parse_tree.try { |tree| items << tree }
-        elsif rules = parse_rules
+        if followed_by?(TokenNonterminals::SCHEMA)
+          @parsers.schema.parse.try { |schema| items << schema }
+        elsif followed_by?(TokenNonterminals::TREE)
+          @parsers.tree.parse.try { |tree| items << tree }
+        elsif rules = @parsers.rules.parse
           items << rules
         end
       else
         raise UnknownAtRuleError.new(at_rule.position, at_rule.text, AT_RULES)
       end
-    end
-
-    private def parse_require : Syntax::Require
-      cursor.advance
-      raise ExpectedError.new(cursor.current.position, "a path in quotes", cursor.describe(cursor.current)) unless cursor.current.kind.text?
-
-      path = cursor.advance
-      @parsers.keeping { cursor.expect(TokenKind::Semicolon, ";") }
-
-      Syntax::Require.new(path.text, path.position)
-    end
-
-    # `@source schema { ... }` adds to the source schema. A target schema is
-    # skipped whole.
-    private def parse_schema : Syntax::Source?
-      at_rule = cursor.advance
-      cursor.advance
-      if at_rule.text == TARGET
-        @parsers.skipped(at_rule.position, "#{TARGET} #{ImportParser::SCHEMA}")
-        cursor.skip_block(cursor.expect(TokenKind::LeftBrace, "{"))
-
-        return nil
-      end
-
-      Syntax::Source.new(ImportParser::SCHEMA, at_rule.position, nil, nil, @parsers.schemas.parse)
-    end
-
-    # `@source tree { "types": [...] }`: a tree written in place, as JSON. The
-    # target tree's is skipped whole.
-    private def parse_tree : Syntax::Source?
-      at_rule = cursor.advance
-      cursor.advance
-      raise ExpectedError.new(cursor.current.position, "a tree as JSON", cursor.describe(cursor.current)) unless cursor.current.kind.json?
-
-      json = cursor.advance
-      if at_rule.text == TARGET
-        @parsers.skipped(at_rule.position, "#{TARGET} #{ImportParser::TREE}")
-
-        return nil
-      end
-
-      Syntax::Source.new(ImportParser::TREE, at_rule.position, nil, Syntax::SettingValue.new(json.text, json.position))
-    end
-
-    # A block of rules. One bake doesn't build yet, `@map` or `@target`, is
-    # still parsed, so its syntax errors show, then skipped with a warning.
-    private def parse_rules : Syntax::Target?
-      at_rule = cursor.advance
-      built = at_rule.text == SOURCE
-      @parsers.skipped(at_rule.position, at_rule.text) unless built
-      order, default = @parsers.orders.parse
-      @parsers.keeping { raise DefaultPlacementError.new(at_rule.position) if default }
-
-      open = cursor.expect(TokenKind::LeftBrace, "{")
-      return Syntax::Target.new(at_rule.text.lchop, at_rule.position, order, parse_block(open)) if built
-
-      @parsers.unbuilt { parse_block(open) }
-    end
-
-    # The rules up to the `}` closing `open`.
-    private def parse_block(open : Token) : Array(Syntax::Rule)
-      rules = [] of Syntax::Rule
-      cursor.until_closed(open) { @parsers.recovering { rules.concat(@parsers.rules.parse) } }
-
-      rules
     end
 
     # `@source schema` or `@source tree`, not `@source { ... }`.

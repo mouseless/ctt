@@ -22,7 +22,7 @@ module Bake::Parsing
     end
 
     def self.parse_selector(source : String, file : String) : Syntax::Selector
-      registry(source, file).selectors.parse_alone
+      registry(source, file).selector.parse_alone
     end
 
     private def self.registry(source : String, file : String) : ParserRegistry

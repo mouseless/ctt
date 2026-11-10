@@ -1,0 +1,29 @@
+@import source schema "../../source.schema.json";
+
+@source schema {
+  type {
+    title: string?;
+    rank: number?;
+    hidden: boolean?;
+  }
+}
+
+@source tree {
+  "types": [
+    { "id": "Order", "title": "Orders" },
+    { "id": "Draft", "rank": 2 }
+  ]
+}
+
+@source {
+  /* no title, and ranked before the rest */
+  type#order {
+    title: none;
+    rank: -1.5;
+    hidden: true;
+  }
+
+  type#draft {
+    rank: none;
+  }
+}

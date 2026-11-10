@@ -1,0 +1,57 @@
+- command: bake inspect source 'type#order'
+  expected:
+  - members:
+    - member: Order
+      names:
+      - name: path
+        history:
+        - {standing: true, action: edit, result: applied, value: orders, rule: {line: 22}}
+      - name: title
+        history:
+        - {standing: true, action: edit, result: applied, value: Orders, rule: {line: 22}}
+      - name: rank
+        history:
+        - {standing: true, action: edit, result: applied, value: 2.5, rule: {line: 22}}
+      - name: count
+        history:
+        - {standing: true, action: edit, result: applied, value: 3, rule: {line: 22}}
+      - name: hidden
+        history:
+        - {standing: true, action: edit, result: applied, value: false, rule: {line: 22}}
+- command: bake inspect source 'type#customer' --misses
+  expected:
+  - members:
+    - member: Customer
+      names:
+      - name: path
+        history:
+        - {standing: true, action: edit, result: applied, value: customers, rule: {line: 30}}
+        - {action: edit, result: missed, expected: 'expected ID to be #order but it is #customer', rule: {line: 22}}
+      - name: title
+        history:
+        - {action: edit, result: missed, expected: 'expected ID to be #order but it is #customer', rule: {line: 22}}
+      - name: rank
+        history:
+        - {action: edit, result: missed, expected: 'expected ID to be #order but it is #customer', rule: {line: 22}}
+      - name: count
+        history:
+        - {action: edit, result: missed, expected: 'expected ID to be #order but it is #customer', rule: {line: 22}}
+      - name: hidden
+        history:
+        - {action: edit, result: missed, expected: 'expected ID to be #order but it is #customer', rule: {line: 22}}
+- command: bake inspect source 'type#order::path'
+  expected:
+  - members:
+    - member: Order
+      names:
+      - name: path
+        history:
+        - {standing: true, action: edit, result: applied, value: orders, rule: {line: 22}}
+- command: bake inspect source 'type#customer::title' --misses
+  expected:
+  - members:
+    - member: Customer
+      names:
+      - name: title
+        history:
+        - {action: edit, result: missed, expected: 'expected ID to be #order but it is #customer', rule: {line: 22}}

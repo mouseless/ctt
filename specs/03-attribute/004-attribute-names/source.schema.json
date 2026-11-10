@@ -1,0 +1,13 @@
+{
+  "properties": {
+    "types": { "type": "array", "items": { "$ref": "#/$defs/Type" } }
+  },
+  "$defs": {
+    "Type": {
+      "properties": {
+        "id": { "type": "string" },
+        "isPublic": { "type": "boolean" }
+      }
+    }
+  }
+}

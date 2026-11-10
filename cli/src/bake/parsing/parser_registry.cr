@@ -2,13 +2,18 @@ module Bake::Parsing
   class ParserRegistry
     getter cursor : TokenCursor
     getter sheet : SheetParser { SheetParser.new(self) }
-    getter configs : ConfigParser { ConfigParser.new(self) }
-    getter imports : ImportParser { ImportParser.new(self) }
-    getter schemas : SchemaParser { SchemaParser.new(self) }
-    getter orders : OrderParser { OrderParser.new(self) }
-    getter rules : RuleParser { RuleParser.new(self) }
-    getter selectors : SelectorParser { SelectorParser.new(self) }
-    getter declarations : DeclarationParser { DeclarationParser.new(self) }
+    getter require : RequireParser { RequireParser.new(self) }
+    getter config : ConfigParser { ConfigParser.new(self) }
+    getter import : ImportParser { ImportParser.new(self) }
+    getter export : ExportParser { ExportParser.new(self) }
+    getter schema : SchemaParser { SchemaParser.new(self) }
+    getter schema_block : SchemaBlockParser { SchemaBlockParser.new(self) }
+    getter tree : TreeParser { TreeParser.new(self) }
+    getter rules : RulesParser { RulesParser.new(self) }
+    getter order : OrderParser { OrderParser.new(self) }
+    getter rule : RuleParser { RuleParser.new(self) }
+    getter selector : SelectorParser { SelectorParser.new(self) }
+    getter declaration : DeclarationParser { DeclarationParser.new(self) }
     getter errors = [] of Error
     getter warnings = [] of Diagnostics::Diagnostic
 

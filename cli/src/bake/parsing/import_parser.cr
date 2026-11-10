@@ -1,87 +1,58 @@
+require "./token_nonterminals"
+
 module Bake::Parsing
-  # `@import` and `@export`, which mirror each other: a tree's name, then a
-  # file kind and its path, or a block of them. The target tree's are
-  # skipped, as it isn't built yet.
+  # `@import`: a tree's name, then a file kind and its path, or a block of
+  # them (`<imports>`). The target tree's is skipped, as it isn't built yet.
   class ImportParser
-    SOURCE     = "source"
-    TARGET     = "target"
-    TREES      = [SOURCE, TARGET]
-    SCHEMA     = "schema"
-    TREE       = "tree"
-    FILE_KINDS = [SCHEMA, TREE]
+    include TokenNonterminals
 
     def initialize(@parsers : ParserRegistry)
     end
 
-    def parse_import : Array(Syntax::Source)
-      at_rule = cursor.current
-
-      parse.map { |kind, path| Syntax::Source.new(kind, at_rule.position, path, nil) }
-    end
-
-    def parse_export : Array(Syntax::Export)
-      parse.compact_map do |kind, path|
-        next Syntax::Export.new(SOURCE, path) if kind == TREE
-
-        @parsers.keeping { raise Diagnostics::NotSupportedError.new(path.position, "#{SheetParser::EXPORT} #{SOURCE} #{SCHEMA}") }
-      end
-    end
-
-    # Each file kind and its path, none for the target tree.
-    private def parse : Array({String, Syntax::SettingValue})
+    def parse : Array(Syntax::Source)
       at_rule = cursor.advance
-      tree = cursor.expect_name
-      raise ExpectedError.new(tree.position, TREES.map { |name| "'#{name}'" }.join(" or "), "'#{tree.text}'") unless TREES.includes?(tree.text)
-
+      tree = read_tree_name
       if tree.text == TARGET
         @parsers.skipped(at_rule.position, "#{at_rule.text} #{TARGET}")
-        skip
+        cursor.skip_statement
 
-        return [] of {String, Syntax::SettingValue}
+        return [] of Syntax::Source
       end
 
-      return [file] unless cursor.current.kind.left_brace?
+      parse_imports.map { |kind, path| Syntax::Source.new(kind, at_rule.position, path, nil) }
+    end
 
-      @parsers.configs.parse_body.compact_map do |setting|
-        kind = Syntax::SettingValue.new(setting.name, setting.position)
-        path = setting.values.first?
-        next unless file_kind?(kind) && path && path.literal
+    # `<imports>`: `schema "./source.schema.json";`, or a block of
+    # `schema: "./source.schema.json";`.
+    private def parse_imports : Array({String, Syntax::SettingValue})
+      unless cursor.current.kind.left_brace?
+        kind = read_file_kind
+        files = parse_files
+        @parsers.keeping { cursor.expect(TokenKind::Semicolon, ";") }
 
-        {setting.name, path}
+        return [{kind.text, files}]
       end
-    end
 
-    # `schema "./source.schema.json";`
-    private def file : {String, Syntax::SettingValue}
-      kind = cursor.expect_name
-      raise ExpectedError.new(kind.position, FILE_KINDS.map { |name| "'#{name}'" }.join(" or "), "'#{kind.text}'") unless FILE_KINDS.includes?(kind.text)
-      raise ExpectedError.new(cursor.current.position, "a path in quotes", cursor.describe(cursor.current)) unless cursor.current.kind.text?
-
-      path = cursor.advance
-      @parsers.keeping { cursor.expect(TokenKind::Semicolon, ";") }
-
-      {kind.text, Syntax::SettingValue.new(path.text, path.position, literal: true)}
-    end
-
-    private def file_kind?(kind : Syntax::SettingValue) : Bool
-      return true if FILE_KINDS.includes?(kind.text)
-
-      @parsers.keeping { raise ExpectedError.new(kind.position, FILE_KINDS.map { |name| "'#{name}'" }.join(" or "), "'#{kind.text}'") }
-
-      false
-    end
-
-    # The rest of a statement or block, read but not kept.
-    private def skip : Nil
-      if cursor.current.kind.left_brace?
-        cursor.skip_block(cursor.advance)
-      else
-        until cursor.at_end? || cursor.current.kind.semicolon?
-          cursor.advance
+      open = cursor.advance
+      imports = [] of {String, Syntax::SettingValue}
+      cursor.until_closed(open) do
+        @parsers.recovering do
+          kind = read_file_kind
+          cursor.expect_assignment
+          files = parse_files
+          cursor.end_statement
+          imports << {kind.text, files}
         end
-
-        cursor.expect(TokenKind::Semicolon, ";")
       end
+
+      imports
+    end
+
+    # `<files>`: a path; a list of them isn't built yet.
+    private def parse_files : Syntax::SettingValue
+      path = read_path
+
+      Syntax::SettingValue.new(path.text, path.position, literal: true)
     end
 
     private def cursor : TokenCursor

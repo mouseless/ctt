@@ -1,0 +1,16 @@
+match: exact
+expected:
+  source:
+    types:
+    - id: Order
+      path: orders
+      title: Orders
+      rank: 2.5
+      count: 3
+      hidden: false
+      properties: []
+      methods: []
+    - id: Customer
+      path: customers
+      properties: []
+      methods: []

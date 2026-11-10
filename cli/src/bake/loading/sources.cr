@@ -11,7 +11,7 @@ module Bake::Loading
       schema = self.schema
       return {schema, tree(schema)} if with_tree
 
-      first = @sources.find { |source, _| source.kind == Parsing::ImportParser::TREE }
+      first = @sources.find { |source, _| source.kind == Parsing::TokenNonterminals::TREE }
       raise MissingSchemaError.new(first[0].position) if first && !schema
 
       {schema, Domain::Tree.empty}
@@ -20,7 +20,7 @@ module Bake::Loading
     # Every imported tree in require order, each file of a glob in path order,
     # merged by id.
     private def tree(schema : Domain::Schema?) : Domain::Tree
-      trees = @sources.select { |source, _| source.kind == Parsing::ImportParser::TREE }
+      trees = @sources.select { |source, _| source.kind == Parsing::TokenNonterminals::TREE }
       return Domain::Tree.empty if trees.empty?
 
       schema || raise MissingSchemaError.new(trees.first[0].position)
@@ -46,7 +46,7 @@ module Bake::Loading
     # The last imported schema, with what each written block adds to it, in
     # require order.
     private def schema : Domain::Schema?
-      schemas = @sources.select { |source, _| source.kind == Parsing::ImportParser::SCHEMA }
+      schemas = @sources.select { |source, _| source.kind == Parsing::TokenNonterminals::SCHEMA }
       return nil if schemas.empty?
 
       imported = schemas.reverse.find { |source, _| source.block.nil? }

@@ -55,30 +55,32 @@ error macros) as the case comes back, and its message as errors.md words it:
 - [x] the rest of sheet: requires in depth, paths, comments as reasons,
       syntax errors, unknown at-rules; names go with tree's IDs
 - [ ] tree, schema and attribute: inline trees, merging, IDs, kinds, attributes;
-      tree's three cases done (`001-id`, `002-ref-id`, `003-merging`);
-      schema's done, `@source schema` reading kinds and primitive attributes;
-      attribute cases for what the deleted `schema_parser_spec.cr` checked: a
-      required and an optional attribute together, a top-level attribute
-      reaching the root through a default, a list attribute; `` `any` `` naming
-      a key, not the keyword, with `any` (a backtick name is read as a plain
-      name today, a keyword where one fits)
+      tree's and schema's cases done, `@source schema` reading kinds and
+      primitive attributes; attribute's `001`–`005` done, its errors `901`–`907`
+      next (`902-wrong-type` merging into `906-type-mismatch`), then a default
+      (`version: "1";` in a schema block, the root's attribute); a list
+      attribute stays in attribute.md's warning
 - [ ] extension and cross-link: marks, child nodes, their lists, `ref()`;
       a schema written whole, its root holding the nodes (`types: type*`),
       beside `02-schema/002-written-schema`;
       `007-mark-across-sheets`, split from sheet's old `import-sheet`: a mark a
       required sheet adds, selected in the requiring one
 - [ ] import: schema and tree files
-- [ ] rule, selector, declaration and function: `none`, values, filters
-      `09-declaration/904-misplaced-declarations` drops its `id` line, now
-      `01-tree/902-id-edited`
+- [ ] rule, selector, declaration and function: `none`, values, filters; their
+      parsers split by the parser rule in
+      [docs/architecture.md](docs/architecture.md) (`SelectorParser`,
+      `FilterParser`, `DeclarationParser`, `ValueParser`), counted over the
+      whole grammar; `09-declaration/904-misplaced-declarations` drops its `id`
+      line, now `01-tree/902-id-edited`
 - [ ] target: unbuilt `@map` and `@target` warned and skipped
 - [ ] export: `@export`'s source side, in any sheet, each its own, the last one
       writing a file winning, paths inside `@config`'s `out-dir`
-- [ ] layer: `@layer`, orders on at-rules, a level's offsets from -5000 to
-      +5000 (`OrderParser::SLOT`, renamed after offsets), `!default` only before
-      an order, no `order` in `@config`: an at-rule's default is `main base`;
-      cases for what the deleted `layer_parser_spec.cr` checked: an entry with
-      no index going last (`005-define-layer`), an unknown axis and an unknown
+- [ ] layer: `LayerParser` and `OrderParser` by the parser rule; `@layer`,
+      orders on at-rules, a level's offsets from -5000 to +5000
+      (`OrderParser::SLOT`, renamed after offsets), `!default` only before an
+      order, no `order` in `@config`: an at-rule's default is `main base`; cases
+      for what the deleted `layer_parser_spec.cr` checked: an entry with no
+      index going last (`005-define-layer`), an unknown axis and an unknown
       index (`904-layer-placement`)
 - [ ] config
 - [ ] `16-output` and the CLI specs: `inspect source` and the output's words

@@ -6,12 +6,12 @@ module Bake::Parsing
     # The rule, then the `&::name { ... }` rules nested in it.
     def parse : Array(Syntax::Rule)
       first = cursor.current
-      selectors = [@parsers.selectors.parse]
+      selectors = [@parsers.selector.parse]
       while cursor.accept?(TokenKind::Comma)
-        selectors << @parsers.selectors.parse
+        selectors << @parsers.selector.parse
       end
 
-      order, default = @parsers.orders.parse
+      order, default = @parsers.order.parse
       @parsers.keeping { raise DefaultPlacementError.new(first.position) if default }
 
       declarations, nested = parse_body(selectors, order)
@@ -29,7 +29,7 @@ module Bake::Parsing
           next if cursor.accept?(TokenKind::Semicolon)
           next nested.concat(parse_part(selectors, order)) if part_start?
 
-          declarations << @parsers.declarations.parse
+          declarations << @parsers.declaration.parse
         end
       end
 
@@ -39,8 +39,8 @@ module Bake::Parsing
     # `&::name { ... }`: the parent's selectors, ending at that pseudo-element.
     private def parse_part(selectors : Array(Syntax::Selector), outer : Syntax::OrderSpec?) : Array(Syntax::Rule)
       first = cursor.advance
-      part = @parsers.selectors.parse_pseudo_element
-      order, _ = @parsers.orders.parse
+      part = @parsers.selector.parse_pseudo_element
+      order, _ = @parsers.order.parse
       ending = selectors.map(&.ending_at(part))
       declarations, nested = parse_body(ending, order)
 

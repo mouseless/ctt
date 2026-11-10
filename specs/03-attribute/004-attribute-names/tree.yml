@@ -1,0 +1,7 @@
+match: exact
+expected:
+  source:
+    types:
+    - id: Order
+      isPublic: true
+      isArchived: false
