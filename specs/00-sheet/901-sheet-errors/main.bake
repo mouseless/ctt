@@ -1,0 +1,17 @@
+@require "./missing";
+@require "acme/missing";
+@require "./sheets/errors";
+
+@source {
+  type { abstract true; }
+  type { abstract:true; }
+  type { abstract: true }
+}
+
+@component {
+  button { label: string?; }
+}
+
+@sorce {
+  type { abstract: true; }
+}

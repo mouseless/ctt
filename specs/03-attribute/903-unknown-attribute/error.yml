@@ -1,7 +1,0 @@
-expected:
-  code: unknown-attribute
-  file: main.bake
-  line: 8
-  column: 10
-  severity: error
-  message: "type has no attribute 'declard'; did you mean 'declared'?"

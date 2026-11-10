@@ -1,5 +1,0 @@
-@import source schema "../../source.schema.json";
-
-@source {
-  method { abstract: true; }
-}

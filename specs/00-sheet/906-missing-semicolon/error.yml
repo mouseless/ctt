@@ -1,7 +1,0 @@
-expected:
-  code: syntax-error
-  file: main.bake
-  line: 2
-  column: 25
-  severity: error
-  message: "expected ';' before '}'"

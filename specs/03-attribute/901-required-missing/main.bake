@@ -1,11 +1,24 @@
-@import source schema "../../source.schema.json";
+@import source schema "./source.schema.json";
 
 @source schema {
-  type { required: string; }
+  type {
+    missing: string;
+    cleared: string;
+    auto-on-required: string;
+    auto-on-optional: string?;
+  }
 }
 
 @source tree {
   "types": [
-    { "id": "Missing" }
+    { "id": "Empty", "cleared": "value" }
   ]
+}
+
+@source {
+  type {
+    cleared: none;
+    auto-on-required: auto;
+    auto-on-optional: auto;
+  }
 }

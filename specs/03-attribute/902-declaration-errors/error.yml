@@ -1,0 +1,6 @@
+expected:
+- { code: unknown-attribute, line: 12, column: 10, message: "type has no attribute 'declard'; did you mean 'declared'?" }
+- { code: unknown-attribute, line: 13, column: 12, message: "method has no attribute 'abstract'" }
+- { code: type-mismatch, line: 16, column: 15, message: "'abstract' takes a boolean, not a string" }
+- { code: type-mismatch, line: 17, column: 14, message: "'integer' takes an integer, not 1.5" }
+- { code: type-mismatch, line: 18, column: 13, message: "'number' takes a number, not a string" }

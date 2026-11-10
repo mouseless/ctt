@@ -1,7 +1,0 @@
-expected:
-  code: required-missing
-  file: source.schema.json
-  line: null
-  column: null
-  severity: error
-  message: type 'Missing' has no 'required', which is required

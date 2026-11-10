@@ -31,7 +31,7 @@ module Bake::Baking
   sheet_error ReferenceFieldError, field : String, message: "'#{field}' references another member and can't be set"
   sheet_error RemoveBlockError, message: "'remove' takes no block"
   located_error RequiredMissingError, node : Domain::Node, attribute : String,
-    message: "#{node.kind.keyword} '#{node.ref_id}' has no '#{attribute}', which is required"
+    message: "#{node.kind.keyword} '#{node.ref_id}' needs a value for '#{attribute}'"
 
   sheet_error TypeMismatchError, field : String, types : Array(String), given : String,
     message: "'#{field}' takes #{types.map { |type| TypeMismatchError.article(type) }.join(" or ")}, not #{given}" do

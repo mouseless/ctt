@@ -96,7 +96,7 @@ quickfix lists read it), then the fix, as code where one fits, else prose. A doc
 naming an error links its section, `errors.md#unknown-name`, never the page; a
 new error gets its section. A message quotes every name it takes from the sheet
 or the tree, an attribute, an ID, a path or a word written there, while a kind
-stays bare, reading as a noun: `type 'Order' has no 'path', which is required`.
+stays bare, reading as a noun: `type 'Order' needs a value for 'path'`.
 
 `docs/agents/` holds a doc's agent version where agents need other content: YAML
 instead of text, essentials instead of prose, no visuals, sheets fenced as ````
@@ -139,7 +139,7 @@ specs/00-sheet/002-require/
   inspect.yml                optional; inspect commands and their answers
   warnings.yml               optional; the run's warnings, as diagnostics
 
-specs/00-sheet/904-unclosed-rule/
+specs/00-sheet/902-unclosed-rule/
   main.bake
   error.yml                  the expected error, as a diagnostic
 ```

@@ -6,10 +6,19 @@
 > [`external-ref`](#external-ref) points at the file.
 
 Every error below fails the build, pointing at the rule and, when it has one,
-its reason; a warning, marked as one, uses the same format. A development build
-(`--mode development`, the default) reports warnings and goes on, and a
-production build (`--mode production`) fails on them, as on errors. Bake goes
-on past a mistake, so one build reports them all, each with its code:
+its reason. A warning uses the same format: a development build
+(`--mode development`, the default) reports it and goes on, and a production
+build (`--mode production`) fails on it.
+
+A build runs in stages, and stops after the first one with an error:
+
+1. reading the sheets: syntax, requires and at-rules
+2. loading the schema and tree, which stops at its first error
+3. checking the rules
+4. running them: required attributes
+
+In the other stages, Bake goes on past a mistake and reports every error at
+once, each with its code:
 
 ```text
 $ bake
@@ -466,7 +475,7 @@ fills.
 ```
 
 ```text
-main.bake:2:10: error: page 'Order' has no 'path', which is required [required-missing]
+main.bake:2:10: error: page 'Order' needs a value for 'path' [required-missing]
 ```
 
 Give it in a rule, or a default in its schema:

@@ -2,23 +2,19 @@
 
 @source schema {
   type {
+    declared: string?;
     integer: integer?;
     number: number?;
-    text: string?;
   }
 }
 
-@source tree {
-  "types": [
-    { "id": "Mismatched" }
-  ]
-}
-
 @source {
-  type#mismatched {
+  type { declard: "value"; }
+  method { abstract: true; }
+
+  type {
     abstract: "yes";
     integer: 1.5;
     number: "2";
-    text: none;
   }
 }

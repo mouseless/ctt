@@ -1,9 +1,0 @@
-@import source schema "../../source.schema.json";
-
-@component {
-  button { label: string?; }
-}
-
-@sorce {
-  type { abstract: true; }
-}

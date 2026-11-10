@@ -1,9 +1,0 @@
-@import source schema "../../source.schema.json";
-
-@source schema {
-  type { declared: string?; }
-}
-
-@source {
-  type { declard: "value"; }
-}

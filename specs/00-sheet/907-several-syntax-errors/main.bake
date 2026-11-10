@@ -1,4 +1,0 @@
-@source {
-  type { abstract true; }
-  type { abstract: ; }
-}

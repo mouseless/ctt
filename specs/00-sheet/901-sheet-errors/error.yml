@@ -1,0 +1,9 @@
+expected:
+- { code: syntax-error, file: main.bake, line: 6, column: 19, message: "expected ':', found 'true'" }
+- { code: syntax-error, file: main.bake, line: 7, column: 18, message: expected whitespace after ':' }
+- { code: syntax-error, file: main.bake, line: 8, column: 25, message: "expected ';' before '}'" }
+- { code: unknown-name, file: main.bake, line: 11, column: 1, message: "unknown at-rule '@component'" }
+- { code: unknown-name, file: main.bake, line: 15, column: 1, message: "unknown at-rule '@sorce'; did you mean '@source'?" }
+- { code: missing-file, file: main.bake, line: 1, column: 10, message: no file './missing' }
+- { code: missing-file, file: main.bake, line: 2, column: 10, message: no file 'acme/missing' in the search paths }
+- { code: syntax-error, file: sheets/errors.bake, line: 2, column: 20, message: "expected a value, found ';'" }

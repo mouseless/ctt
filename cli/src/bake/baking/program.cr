@@ -93,23 +93,28 @@ module Bake::Baking
     end
 
     # Every required attribute has a value by the end, and every one an
-    # `auto` asked for, failing where it's declared or asked for; every
-    # annotation has its non-nullable properties, a missing one failing
-    # where the annotation came from, the rule or the tree.
+    # `auto` asked for, each missing one reported where it's declared or
+    # asked for, all at once; every annotation has its non-nullable
+    # properties, a missing one failing where the annotation came from, the
+    # rule or the tree.
     private def check_required(
       tree : Domain::Tree,
       origins : Hash(UInt64, Position),
       requested : Hash({Domain::Node, String}, Position),
     ) : Nil
+      errors = [] of Error
       tree.nodes.each do |node|
         node.kind.required.each do |field, at|
-          raise RequiredMissingError.new(at, node, Domain::Naming.kebab(field)) unless node.field(field)
+          errors << RequiredMissingError.new(at, node, Domain::Naming.kebab(field)) unless node.field(field)
         end
       end
 
       requested.each do |(node, field), at|
-        raise RequiredMissingError.new(at, node, Domain::Naming.kebab(field)) unless node.field(field)
+        errors << RequiredMissingError.new(at, node, Domain::Naming.kebab(field)) unless node.field(field)
       end
+
+      raise errors.first if errors.size == 1
+      raise Errors.new(errors) unless errors.empty?
 
       tree.nodes.each do |node|
         node.annotations.each do |entry|

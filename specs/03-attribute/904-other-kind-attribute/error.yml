@@ -1,7 +1,0 @@
-expected:
-  code: unknown-attribute
-  file: main.bake
-  line: 4
-  column: 12
-  severity: error
-  message: "method has no attribute 'abstract'"

@@ -1,0 +1,15 @@
+{
+  "required": ["types"],
+  "properties": {
+    "types": { "type": "array", "items": { "$ref": "#/$defs/Type" }, "default": [] }
+  },
+  "$defs": {
+    "Type": {
+      "required": ["id", "missingInFile"],
+      "properties": {
+        "id": { "type": "string" },
+        "missingInFile": { "type": "string" }
+      }
+    }
+  }
+}

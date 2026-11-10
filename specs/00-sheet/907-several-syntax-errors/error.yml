@@ -1,3 +1,0 @@
-expected:
-- { code: syntax-error, line: 2, column: 19, message: "expected ':', found 'true'" }
-- { code: syntax-error, line: 3, column: 20, message: "expected a value, found ';'" }
