@@ -301,15 +301,6 @@ means another thing in baked. Inspect's JSON today: `action` is the intention
   Check it with `nvim --headless --clean -n`, printing `synIDattr(synID(...))`
   per token, `NVIM_LOG_FILE` in the scratch folder (else nvim writes `nvim.log`
   into the repo).
-- `redesign/` is the settled syntax redesign, outside the spec until the
-  migration in [PLAN.md](../PLAN.md) moves it in: `next.bake` the target sheet,
-  `current.bake` the sheet it started from in today's syntax, `relations/` a
-  sheet per relation shape, each opening with what's settled but not in the
-  docs yet, `/* Settled, not in the docs yet: ... */`; a decision goes into the
-  docs, and a point leaves the list once they say it. Settle a design point
-  one gap at a time, check each sample against the docs before calling it done,
-  and keep the sheets free of explanatory comments beyond that list and
-  one-word labels.
 - `make init` (alias `make fix-owners`) runs a setup script from
   `cihandeniz/config-files` with `sudo`, pinned by commit and SHA256; bump both
   together.

@@ -3,24 +3,17 @@
 The item in progress, from the language maturization milestone of
 [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** the corpus migration below, at lists of marks; then `>` and
-nested rules, lists of child nodes, and cross-link, in bulks of at most five,
-each case with literal names. [redesign/](redesign/) keeps only what the docs
-don't say yet. No grammar probe at this parking: the migration is halfway, and
+**Pick up here:** the corpus migration below, at `>` and nested rules; then
+lists of child nodes, and cross-link, in bulks of at most five, each case with
+literal names. No grammar probe at this parking: the migration is halfway, and
 old-syntax tasks would only report the switch; the wrap-up runs one.
 
 ## bake: CSS-ify Schema Syntax
 
-The source and target redesign, sketched in
-[redesign/next.bake](redesign/next.bake) (2026-11-05);
-[redesign/current.bake](redesign/current.bake) is the sheet it started from, in
-today's syntax; `next.bake` adds a locale source exported per language and pages
-in their namespace's folder.
-
-The design is settled and lives in the docs;
-[redesign/next.bake](redesign/next.bake) and
-[redesign/relations/](redesign/relations/) open with what's settled but not in
-the docs yet.
+The source and target redesign (2026-11-05), settled and in the docs but for the
+points under Before closing. The sheets it was sketched in, the target sheet
+`next.bake`, the sheet it started from, `current.bake`, and a sheet per relation
+shape, are in git history: `git show 5e0ceff:redesign/next.bake`.
 
 Scope: the spec is rewritten whole, as it specifies the whole language today;
 the code moves only what it builds today to the new syntax: at-rules,
@@ -75,8 +68,8 @@ error macros) as the case comes back, and its message as errors.md words it:
       `904-too-many-values` and `902-declaration-errors`' `empty` on a boolean.
       `exclude()` and `select()` go with functions, `empty` on a child node with
       lists of child nodes
-- [ ] lists on marks ([extension.md](docs/language/extension.md#marks)): `tags:
-      mark(string)*`, a list given in the build phase; `mark*` an `invalid-type`
+- [x] lists of marks: `04-extension/009-mark-list` (given in the build phase,
+      `.tags` failing on an empty list) and `903-bare-mark-list`
 - [ ] `>` and nested rules ([rule.md](docs/language/rule.md#nested-rules)):
       the `>` combinator, `parent { child { } }`, `> child`, and `&` in any
       compound, once, a kind before it narrowing it (`type&`)
@@ -155,14 +148,25 @@ error macros) as the case comes back, and its message as errors.md words it:
 
 ### Before closing
 
-After the corpus and code, before the wrap-up: go over every page of
-[docs/language/](docs/language/README.md) and do what can be done before closing
-this item, refactorings and structure changes included. E.g., the build and
-configure phases ([declaration.md](docs/language/declaration.md#phases)) run
-today as one list of steps sorted by tier, then phase (`Layers#value`), which
-the source needs; the target builds each node, its subtree, then configures it
-([transformation.md](docs/language/transformation.md#target-tree)), so `Program`
-needs the two phases apart, per node.
+- [ ] go over every page of [docs/language/](docs/language/README.md) and do
+      what can be done before closing this item, refactorings and structure
+      changes included
+- [ ] the settled points not in the docs yet: how a `$def`'s key names its kind,
+      kebab-cased (`Type` is `type`, `DataTable/$defs/Column` is
+      `data-table--column`), in
+      [schema.md](docs/language/schema.md#json-schema), only its samples show it
+      today; in [cross-link.md](docs/language/cross-link.md#roles), a far end's
+      attribute merging with a role's of the same type (role-conflict covers
+      only another type), and a rule's `label: none` on a reached far end
+      sorting with the relation's write, the last winning
+- [ ] which of the design's reasons the docs give a reader, as plain facts: the
+      target built whole, as an export's rules select on the built tree; only a
+      relation has an opposite; `~` on the source side only, for performance, no
+      re-matching keeping the target build a single pass (revisit if a sheet
+      truly needs the target's own structure); inline data free-form JSON;
+      inline kinds (`data-table--column`), as baked has such pairs, with no
+      better name without magic; numbers and operators waiting for a sheet
+      needing them
 
 ### Wrap up
 
@@ -197,7 +201,6 @@ needs the two phases apart, per node.
 - [ ] [docs/architecture.md](docs/architecture.md) for any structural change,
       and [.agents/specific.md](.agents/specific.md)'s corpus and sheet style
       sections
-- [ ] remove [redesign/](redesign/) once all of it lives in the spec
 - [ ] audit for leftovers: grep the repo for the old syntax (`define`,
       `annotations {`, `c(`, `..query` as a relation, `source(`, `sibling(`,
       `context(`, `get(`, `:first`, `localize`, `#("`) and for `Gap:` alerts and

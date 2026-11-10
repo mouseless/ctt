@@ -65,9 +65,11 @@ MIGRATED = Set{
   "04-extension/006-child-node-edit",
   "04-extension/007-child-node-filter",
   "04-extension/008-child-node-id",
+  "04-extension/009-mark-list",
   "10-function/001-exclude",
   "10-function/902-exclude-errors",
   "04-extension/901-unknown-mark",
+  "04-extension/903-bare-mark-list",
 }
 # TEMP: baked's conventions as sheets, run like a case until the corpus holds
 # them (evals/baked-coverage/README.md). Remove with the folder: this, its

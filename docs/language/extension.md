@@ -2,7 +2,7 @@
 
 > [!WARNING]
 >
-> Not built yet: `any`, lists of marks, and rules writing lists of child nodes
+> Not built yet: `any`, and rules writing lists of child nodes
 > ([Declaration](declaration.md#a-list-of-child-nodes)).
 
 Marks and child nodes are [attributes](attribute.md) that extend the tree, and

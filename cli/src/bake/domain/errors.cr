@@ -11,6 +11,16 @@ module Bake::Domain
 
   # A `$ref` pointing outside its schema's document, at the file.
   located_error ExternalRefError, ref : String, message: "'#{ref}' is outside this schema"
-  # A type the language refuses: an ID that isn't a string.
-  located_error InvalidTypeError, kind : String, field : String, message: "#{kind}'s ID '#{field}' must be a string"
+
+  # A type the language refuses; the base of every error with this code.
+  abstract class InvalidTypeError < Error
+    CODE = "invalid-type"
+  end
+
+  # An ID declared as anything but a string.
+  located_error IdTypeError < InvalidTypeError, kind : String, field : String,
+    message: "#{kind}'s ID '#{field}' must be a string"
+  # A list of marks with no type, which could only hold `true`.
+  located_error UntypedMarkListError < InvalidTypeError, field : String,
+    message: "'#{field}' is a list of marks and needs a type"
 end

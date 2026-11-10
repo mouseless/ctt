@@ -96,7 +96,10 @@ module Bake::Loading
     # defines. The ID is a string.
     private def check_type(schema : Domain::Schema, keyword : String?, attribute : Syntax::SchemaAttribute) : String?
       if attribute.name == Domain::Node::ID_ATTRIBUTE && (attribute.type != Domain::Schema::ID_TYPE || attribute.list || attribute.mark)
-        raise Domain::InvalidTypeError.new(attribute.type_position, keyword || Domain::Schema::ROOT_SHOWN, attribute.name)
+        raise Domain::IdTypeError.new(attribute.type_position, keyword || Domain::Schema::ROOT_SHOWN, attribute.name)
+      end
+      if attribute.mark && attribute.list && attribute.default
+        raise Domain::UntypedMarkListError.new(attribute.type_position, attribute.name)
       end
 
       primitives = Parsing::SchemaBlockParser::PRIMITIVES

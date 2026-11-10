@@ -1,0 +1,21 @@
+@import source schema "../../source.schema.json";
+
+@source schema {
+  node { tags: mark(string)*; }
+}
+
+@source tree {
+  "nodes": [
+    { "id": "Tagged" },
+    { "id": "Untagged" }
+  ]
+}
+
+@source {
+  /* a list of marks takes values as any list, given in the build phase */
+  node#tagged { tags: "sale", "new"; }
+  node#tagged { tags: "sale"; }
+
+  /* .tags passes on a list that isn't empty */
+  node.tags { flag: true; }
+}

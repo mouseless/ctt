@@ -64,7 +64,7 @@ module Bake::Parsing
     end
 
     # `<mark>`: `mark`, `mark(string)`, or `mark(false)` with its default;
-    # `mark` alone is `mark(true)`.
+    # `mark` alone is `mark(true)`. A list, `mark(string)*`, takes a type.
     private def parse_mark(name : Token) : Syntax::SchemaAttribute
       mark = cursor.advance
       type, position, default = MARK_TYPE, mark.position, MARK_DEFAULT.as(JSON::Any?)
@@ -83,9 +83,10 @@ module Bake::Parsing
       end
 
       optional = cursor.accept?(TokenKind::Question)
+      list = !optional && cursor.accept?(TokenKind::Star)
       cursor.end_statement
 
-      Syntax::SchemaAttribute.new(name.text, name.position, type, position, optional, default, mark: true)
+      Syntax::SchemaAttribute.new(name.text, name.position, type, position, optional, default, mark: true, list: list)
     end
 
     # The type a literal gives, and its value as JSON.

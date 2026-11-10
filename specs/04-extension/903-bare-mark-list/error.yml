@@ -1,0 +1,7 @@
+expected:
+  code: invalid-type
+  file: main.bake
+  line: 4
+  column: 17
+  severity: error
+  message: "'flags' is a list of marks and needs a type"

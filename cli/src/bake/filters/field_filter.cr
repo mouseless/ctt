@@ -55,6 +55,7 @@ module Bake::Filters
       when Int64      then raw != 0
       when Float64    then raw != 0
       when String     then !raw.empty?
+      when Array      then !raw.empty?
       else                 true
       end
     end

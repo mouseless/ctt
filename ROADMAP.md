@@ -220,6 +220,11 @@ playground's `*.page.json` and `locale.*.json` (baked's
   and `inspect target` reading it, headed as
   [inspect.md](docs/inspect.md#the-target) shows, the source line's parentheses
   gray on a terminal
+- the build and configure phases apart per node: the source runs them as one
+  list of steps sorted by tier, then phase (`Layers#value`); the target builds
+  each node, its subtree, then configures it
+  ([transformation.md](docs/language/transformation.md#target-tree)), so
+  `Program` needs them apart
 - built in the shape the speed work needs
   ([speed.md](docs/speed.md)): selectors matched top-down
   through one automaton, each node's context state and key known on entering

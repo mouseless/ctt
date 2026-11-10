@@ -43,7 +43,7 @@ module Bake::Domain
       ([root] + kinds.values).compact_map do |kind|
         next unless ((kind.types[Node::ID_ATTRIBUTE]? || [] of String) - [OPTIONAL, ID_TYPE]).any?
 
-        InvalidTypeError.new(file, kind == root ? ROOT_SHOWN : kind.keyword, Node::ID_ATTRIBUTE).as(Error)
+        IdTypeError.new(file, kind == root ? ROOT_SHOWN : kind.keyword, Node::ID_ATTRIBUTE).as(Error)
       end
     end
 
