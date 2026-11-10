@@ -32,7 +32,7 @@ module Bake::Parsing
       when EXPORT  then items.concat(@parsers.imports.parse_export)
       when SOURCE, MAP, TARGET
         if followed_by?(ImportParser::SCHEMA)
-          parse_schema
+          parse_schema.try { |schema| items << schema }
         elsif followed_by?(ImportParser::TREE)
           parse_tree.try { |tree| items << tree }
         elsif rules = parse_rules
@@ -53,20 +53,19 @@ module Bake::Parsing
       Syntax::Require.new(path.text, path.position)
     end
 
-    # `@source schema { ... }` adds to the source schema; nothing in it is
-    # built yet. A target schema is skipped whole.
-    private def parse_schema : Nil
+    # `@source schema { ... }` adds to the source schema. A target schema is
+    # skipped whole.
+    private def parse_schema : Syntax::Source?
       at_rule = cursor.advance
       cursor.advance
-      open = cursor.expect(TokenKind::LeftBrace, "{")
       if at_rule.text == TARGET
         @parsers.skipped(at_rule.position, "#{TARGET} #{ImportParser::SCHEMA}")
-        return cursor.skip_block(open)
+        cursor.skip_block(cursor.expect(TokenKind::LeftBrace, "{"))
+
+        return nil
       end
 
-      cursor.until_closed(open) do
-        @parsers.recovering { raise Diagnostics::NotSupportedError.new(cursor.current.position, "#{SOURCE} #{ImportParser::SCHEMA}") }
-      end
+      Syntax::Source.new(ImportParser::SCHEMA, at_rule.position, nil, nil, @parsers.schemas.parse)
     end
 
     # `@source tree { "types": [...] }`: a tree written in place, as JSON. The

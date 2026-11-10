@@ -3,7 +3,9 @@
     {
       "id": "Customer",
       "table": "clients",
-      "fields": [{ "id": "Email" }]
+      "fields": [
+        { "id": "Email" }
+      ]
     }
   ]
 }

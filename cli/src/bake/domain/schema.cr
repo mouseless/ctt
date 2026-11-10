@@ -12,6 +12,8 @@ module Bake::Domain
     X_REF      = "x-ref"
     ROOT       = "(root)"
 
+    OPTIONAL = "null"
+
     getter root : Kind
     getter kinds : Hash(String, Kind)
 
@@ -27,6 +29,20 @@ module Bake::Domain
       kinds = names.to_h { |name| {name, kind(name, defs[name], names)} }
 
       new(kind(ROOT, json, names), kinds)
+    end
+
+    def self.empty : Schema
+      new(Kind.new(ROOT, [] of {String, String}, {} of String => String, {} of String => JSON::Any), {} of String => Kind)
+    end
+
+    # Adds an attribute a sheet declares to a kind, by its keyword, or to the
+    # root with none; a kind new to the schema is added. The tree keys the
+    # attribute in camelCase.
+    def declare(keyword : String?, name : String, types : Array(String)) : Nil
+      kind = keyword ? kind(keyword) || Kind.new(Naming.pascal(keyword), [] of {String, String}, {} of String => String, {} of String => JSON::Any) : root
+      field = kind.field(name) || Naming.camel(name)
+      declared = kind.copy_with(fields: kind.fields | [field], types: kind.types.merge({field => types}))
+      keyword ? (@kinds[declared.name] = declared) : (@root = declared)
     end
 
     def kind(keyword : String) : Kind?

@@ -1,10 +1,17 @@
 @import source schema "./source.schema.json";
+
 @source tree {
   "modules": [
     {
       "id": "Sales",
       "tables": [
-        { "id": "Orders", "columns": [{ "id": "Id", "type": "int" }, { "id": "Total", "type": "decimal" }] },
+        {
+          "id": "Orders",
+          "columns": [
+            { "id": "Id", "type": "int" },
+            { "id": "Total", "type": "decimal" }
+          ]
+        },
         { "id": "Customers", "schema": "crm" }
       ]
     }
@@ -13,6 +20,11 @@
 
 @source {
   /* totals are money */
-  table#orders column#total { money: true; }
-  module#sales table { audited: true; }
+  table#orders column#total {
+    money: true;
+  }
+
+  module#sales table {
+    audited: true;
+  }
 }

@@ -2,9 +2,10 @@
 
 > [!WARNING]
 >
-> Not built yet: target schemas, kinds and attributes written in `@source
-> schema`, either as a block or as inline JSON Schema, and inline kinds, a kind
-> inside a kind or nested in its `$defs`.
+> Not built yet: target schemas; in `@source schema`, inline JSON Schema, inline
+> kinds (a kind inside a kind, or nested in its `$defs`) and attributes other
+> than primitives; and several imported schemas merging, the last one winning
+> instead.
 
 A schema is a tree's shape: its kinds, and the attributes each kind's nodes
 have. This page covers kinds and schema files, leaving attribute types to
@@ -31,7 +32,7 @@ write one in place:
 
 ```css
 @source schema {
-  type { entity: mark?; }
+  type { note: string?; }
 }
 
 @target schema {

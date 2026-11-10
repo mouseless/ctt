@@ -6,7 +6,7 @@
       names:
       - name: money
         history:
-        - {standing: true, action: edit, result: applied, value: true, rule: {line: 16}}
+        - {standing: true, action: edit, result: applied, value: true, rule: {line: 23}}
 - command: bake inspect source 'table'
   expected:
   - members:
@@ -15,10 +15,10 @@
       names:
       - name: audited
         history:
-        - {standing: true, action: edit, result: applied, value: true, rule: {line: 17}}
+        - {standing: true, action: edit, result: applied, value: true, rule: {line: 27}}
     - member: Sales.Customers
       kind: table
       names:
       - name: audited
         history:
-        - {standing: true, action: edit, result: applied, value: true, rule: {line: 17}}
+        - {standing: true, action: edit, result: applied, value: true, rule: {line: 27}}

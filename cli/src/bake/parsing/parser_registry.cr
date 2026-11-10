@@ -4,6 +4,7 @@ module Bake::Parsing
     getter sheet : SheetParser { SheetParser.new(self) }
     getter configs : ConfigParser { ConfigParser.new(self) }
     getter imports : ImportParser { ImportParser.new(self) }
+    getter schemas : SchemaParser { SchemaParser.new(self) }
     getter orders : OrderParser { OrderParser.new(self) }
     getter rules : RuleParser { RuleParser.new(self) }
     getter selectors : SelectorParser { SelectorParser.new(self) }

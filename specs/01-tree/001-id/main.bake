@@ -1,5 +1,10 @@
 @import source schema "./source.schema.json";
-@source tree { "types": [{ "id": "OrderLine" }] }
+
+@source tree {
+  "types": [
+    { "id": "OrderLine" }
+  ]
+}
 
 @source {
   /* an id goes by the name rule */

@@ -43,8 +43,20 @@ module Bake::Loading
       end
     end
 
+    # The last imported schema, with what each written block adds to it, in
+    # require order.
     private def schema : Domain::Schema?
-      source, folder = @sources.reverse.find { |source, _| source.kind == Parsing::ImportParser::SCHEMA } || return nil
+      schemas = @sources.select { |source, _| source.kind == Parsing::ImportParser::SCHEMA }
+      return nil if schemas.empty?
+
+      imported = schemas.reverse.find { |source, _| source.block.nil? }
+      schema = imported ? imported_schema(*imported) : Domain::Schema.empty
+      schemas.each { |source, _| source.block.try { |block| declare(schema, nil, block) } }
+
+      schema
+    end
+
+    private def imported_schema(source : Syntax::Source, folder : Path) : Domain::Schema
       text = read(source, folder)
       json = text.parse
 
@@ -52,6 +64,21 @@ module Bake::Loading
         Domain::Schema.from_json(json, text.shown)
       rescue error : ArgumentError
         raise Diagnostics::TreeError.new(text.shown, error.message.to_s)
+      end
+    end
+
+    # A block's attributes go on its kind, the root's at the top; a kind
+    # inside a kind isn't built yet.
+    private def declare(schema : Domain::Schema, keyword : String?, block : Syntax::SchemaBlock) : Nil
+      block.attributes.each do |attribute|
+        types = [attribute.type]
+        types << Domain::Schema::OPTIONAL if attribute.optional
+        schema.declare(keyword, attribute.name, types)
+      end
+      block.kinds.each do |kind|
+        raise Diagnostics::NotSupportedError.new(kind.position, "#{kind.name} { ... }") if keyword
+
+        declare(schema, kind.name, kind.block)
       end
     end
 

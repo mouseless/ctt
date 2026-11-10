@@ -56,11 +56,13 @@ error macros) as the case comes back, and its message as errors.md words it:
       syntax errors, unknown at-rules; names go with tree's IDs
 - [ ] tree, schema and attribute: inline trees, merging, IDs, kinds, attributes;
       tree's three cases done (`001-id`, `002-ref-id`, `003-merging`);
-      schema's done but `002-root-attribute`, which waits for `@source schema`
-      to read kinds and attributes
+      schema's done, `@source schema` reading kinds and primitive attributes;
+      attribute cases for what the deleted `schema_parser_spec.cr` checked: a
+      required and an optional attribute together, a top-level attribute
+      reaching the root through a default, a list attribute
 - [ ] extension and cross-link: marks, child nodes, their lists, `ref()`;
-      `schema_parser_spec.cr`'s examples, pending, turning green with
-      `@source schema`'s parser;
+      a schema written whole, its root holding the nodes (`types: type*`),
+      beside `02-schema/003-written-schema`;
       `007-mark-across-sheets`, split from sheet's old `import-sheet`: a mark a
       required sheet adds, selected in the requiring one
 - [ ] import: schema and tree files
@@ -71,15 +73,19 @@ error macros) as the case comes back, and its message as errors.md words it:
 - [ ] layer: `@layer`, orders on at-rules, a level's offsets from -5000 to
       +5000 (`OrderParser::SLOT`, renamed after offsets), `!default` only before
       an order, no `order` in `@config`: an at-rule's default is `main base`;
-      `layer_parser_spec.cr`'s examples, pending, turning green with `@layer`'s
-      parser
+      cases for what the deleted `layer_parser_spec.cr` checked: an entry with
+      no index going last (`005-define-layer`), an unknown axis and an unknown
+      index (`904-layer-placement`)
 - [ ] config
 - [ ] `16-output` and the CLI specs: `inspect source` and the output's words
 
 ### Wrap up
 
-- [ ] the unit specs not yet restructured, in the new vocabulary, as each was
-      when its cases passed by (`schema_parser_spec.cr`, `layer_parser_spec.cr`)
+- [ ] each case's `.yml` expectations (`tree.yml`, `error.yml`, `warnings.yml`,
+      `inspect.yml`) moved into an `expected/` folder in the case; the runner
+      and [.agents/specific.md](.agents/specific.md)'s corpus section follow
+- [ ] the unit specs: only what the corpus can't observe stays, in the new
+      vocabulary; the rest becomes cases
 - [ ] the agent docs, [language.md](docs/agents/language.md),
       [cli.md](docs/agents/cli.md) and [inspect.md](docs/agents/inspect.md), in
       the new syntax, from the settled human docs

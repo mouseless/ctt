@@ -9,10 +9,12 @@
   schema: "../../source.schema.json";
   tree: "./source.json";
 }
+
 @source schema {}
 
 /* the target tree's shape, and what this sheet adds to it */
 @import target schema "./pages.schema.json";
+
 @target schema {}
 
 /* the transformation: source rules, map rules, target rules */

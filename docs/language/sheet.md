@@ -133,12 +133,12 @@ make one:
 
 ```css
 @source {
-  /* deleting an entity can't be undone */
-  type.entity method#delete { dangerous: auto; }
+  /* a base type is only ever extended */
+  type#base { abstract: true; }
 
-  // ids stay out of tables,
-  // whatever the type
-  property#id { hidden: auto; }   // after a rule: just a comment
+  // drafts stay out of menus,
+  // whatever their module
+  type#draft { visible: false; }   // after a rule: just a comment
 }
 ```
 

@@ -23,10 +23,10 @@ It is a case, run by `make test` as `baked-coverage`:
   out with `//`, saying what it waits for: a gap or question below, an unbuilt
   part of the spec, an annotation only a waiting rule places, or a member the
   slice lacks.
-- [export.yml](export.yml) is what the live rules give: every member's
-  annotations, as baked's conventions would place them. It is a subset match,
-  so a member expecting some annotations doesn't catch an extra one.
-- As bake grows, uncomment what now runs and extend `export.yml`.
+- [tree.yml](tree.yml) is what the live rules give: every member's annotations,
+  as baked's conventions would place them. It is a subset match, so a member
+  expecting some annotations doesn't catch an extra one.
+- As bake grows, uncomment what now runs and extend `tree.yml`.
 
 ## Scope
 

@@ -26,10 +26,14 @@ MIGRATED = Set{
   "01-tree/002-ref-id",
   "01-tree/003-merging",
   "02-schema/001-kinds",
+  "02-schema/002-schema-block",
+  "02-schema/003-written-schema",
   "02-schema/901-unknown-kind",
   "02-schema/902-misspelled-kind",
   "02-schema/903-external-ref",
   "02-schema/904-many-kinds",
+  "02-schema/905-missing-semicolon",
+  "02-schema/906-own-defs",
 }
 # TEMP: baked's conventions as sheets, run like a case until the corpus holds
 # them (evals/baked-coverage/README.md). Remove with the folder: this, its
@@ -63,8 +67,8 @@ def run_case(dir : Path) : Bake::Baking::Result
   project_in(dir).run(relative_to: dir.to_s)
 end
 
-# What the run exports, for each export `export.yml` expects.
-def exports(run : Bake::Baking::Result, expected : JSON::Any) : JSON::Any
+# The trees as the run leaves them, each one `tree.yml` expects, by name.
+def trees(run : Bake::Baking::Result, expected : JSON::Any) : JSON::Any
   JSON::Any.new(expected.as_h.keys.to_h { |name| {name, run.export(name) || JSON::Any.new(nil)} })
 end
 
@@ -194,11 +198,11 @@ end
 
 describe "Fixtures" do
   case_dirs.reject { |dir| error_case?(dir) }.each do |dir|
-    if File.exists?(dir / "export.yml")
+    if File.exists?(dir / "tree.yml")
       fixture(dir) do
-        expectation = expectations(dir, "export.yml")
+        expectation = expectations(dir, "tree.yml")
 
-        actual = matching(exports(run_case(dir), expectation["expected"]), expectation)
+        actual = matching(trees(run_case(dir), expectation["expected"]), expectation)
 
         actual.should eq(expectation["expected"])
       end

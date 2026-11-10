@@ -143,7 +143,7 @@ specs/00-sheet/002-require/
   main.bake                  the entry sheet; imports the source schema, tree
   base.bake                  a sheet it requires
   source.json                the source tree it imports
-  export.yml                 what the run exports, by export name
+  tree.yml                   the trees as the run leaves them, by name
   inspect.yml                optional; inspect commands and their answers
   warnings.yml               optional; the run's warnings, as diagnostics
 
@@ -156,19 +156,20 @@ specs/00-sheet/904-unclosed-rule/
   `16-output` ([docs/agents/cli.md](../docs/agents/cli.md) and
   [docs/agents/inspect.md](../docs/agents/inspect.md) have the data's shape).
 - Expectations are YAML (`.yml`, as `shard.yml`), read as the JSON values they
-  hold. A case has `export.yml` or `error.yml`, not both. `export.yml` holds
-  what the run exports, by export name (`source`, later `target`), compared with
-  its in-memory result whatever paths the sheet's `@export` names; so a case
-  needs no `@export`, and writing files has its own CLI specs. Exports are
-  `exact` today.
+  hold. A case has `tree.yml` or `error.yml`, not both. `tree.yml` holds the
+  trees as the run leaves them, by name (`source`, later `target`), from its
+  in-memory result, whatever the sheet's `@export` writes; so a case needs no
+  `@export`, and writing files has its own CLI specs. Trees are `exact` today.
 - Shared files sit at the corpus root, reached with `../../`: the source schema
   through `@import source schema "../../source.schema.json";`, sheets through
   `@require "../../layers";`. A CLI spec copying a case copies them along
   (`SHARED_FILES`). Cases about schemas, attributes and references use their
   own, unrelated schemas, so nothing about the C# shape gets hard-coded.
-- A case's files and folders say what they hold: its source tree is
-  `source.json`, its own schema `source.schema.json`; several trees go in
-  `sources/`, required sheets in `sheets/`.
+- A case writes its source tree in place, `@source tree { ... }`, unless a file
+  is what it checks, so it has fewer files; `00-sheet` imports one, as `@source
+  tree` comes with `01-tree`. A case's files and folders say what they hold: its
+  source tree is `source.json`, its own schema `source.schema.json`; several
+  trees go in `sources/`, required sheets in `sheets/`.
 - `inspect.yml` is a list of entries: a `command` (`bake inspect annotations
   'type::entity' --misses`, as a `$` line writes it) and the `expected` answer,
   a list of one. The runner splits the command as a shell would and asks the
@@ -185,7 +186,7 @@ specs/00-sheet/904-unclosed-rule/
   leaves out `hint`: next steps are the command line's wording, covered by
   `16-output` and the CLI specs.
 - `16-output` is the layout: text transcripts covering each element once, and an
-  `inspect.yml` with every answer field, matched `exact`, no `export.yml`.
+  `inspect.yml` with every answer field, matched `exact`, no `tree.yml`.
   `inspect.txt` holds `$ bake inspect <target> '<selector>' [<property>] [--id]
   [--misses]` lines, each followed by its plain output (ASCII, no colour,
   strikethrough as `X ... X`); `warnings.txt` and `error.txt` the plain text.
@@ -207,14 +208,19 @@ specs/00-sheet/904-unclosed-rule/
   `abstract`, never a mark. Refer to fixtures by name. Errors live with the
   feature they break, `9xx-` prefixed.
 
-**Sheet style**, in fixtures, the sample and the docs' examples: a block with
-more than one declaration puts each on its own line, as CSS does; a block with
-one stays on one line (`entity { target: type; }`). Every setting and
-declaration ends with `;`, the last one too, unless it ends with `}`, where none
-follows. Lists are comma-separated. A comment gets a blank line before it,
-unless it follows a `{`, a blank line or another comment; a rule's reason stays
-right above its rule. The README's sample carries only rule reasons, as
-`inspect` shows them; no comments on at-rules, schemas or declarations.
+**Sheet style**, in fixtures, the sample and the docs' examples: a sheet reads
+schema, then tree, then rules, a blank line between at-rules, but for one-line
+imports back to back. A block puts each declaration on its own line, indented,
+as CSS does, a single one too; a crowded sheet whose attention is elsewhere,
+such as an error case or many rules, keeps a one-declaration block on one line
+(`type { abstract: true; }`). Every setting and declaration ends with `;`, the
+last one too, unless it ends with `}`, where none follows. Lists are
+comma-separated. A comment gets a blank line before it, unless it follows a `{`,
+a blank line or another comment; a rule's reason stays right above its rule. The
+README's sample carries only rule reasons, as `inspect` shows them; no comments
+on at-rules, schemas or declarations. JSON, in place or in a file, is laid out
+to read: a node holding a list opens it on lines of its own, one node per line,
+and a node with only attributes stays on one line (`{ "id": "Id" }`).
 
 **Words**, in docs, output and code: a rule gives an attribute a value, building
 (`auto`, a node, a link, `none`) or configuring (a primitive); a map rule fills
@@ -244,6 +250,9 @@ them.
 - The library never names a command or an option: a diagnostic says what
   happened, and its next step is data (`Diagnostics::NextStep`) that
   `Output::NextStepText` words for the command line.
+- Unit specs cover only what the corpus can't observe, such as the tokenizer's
+  details or how `bake help` converts a doc; what a case can check end to end is
+  a case.
 - `cli/spec/cli/` covers the command line only, a file per command (`run`,
   `inspect`, `check`, `help`) and one per shared concern (`arguments`, `format`,
   `agent`, `search_paths`, `functions`, `diagnostics`): arguments, commands,
@@ -280,7 +289,7 @@ them.
   every run adds its spec gaps to [ROADMAP.md](../ROADMAP.md).
 - `evals/baked-coverage/` is baked's conventions as sheets, run by `make test`
   as one more case (`BAKED_COVERAGE` in `cli/spec/fixtures_spec.cr`). Rules bake
-  runs today are live and checked by its `export.yml`; the rest is commented out
+  runs today are live and checked by its `tree.yml`; the rest is commented out
   with `//`, saying what it waits for; building a construct means uncommenting
   what now runs. Every live rule hits a member of its `model.json` (the user's
   rule): one that can't yet stays commented, or the slice grows by the

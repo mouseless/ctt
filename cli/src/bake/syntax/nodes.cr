@@ -12,7 +12,15 @@ module Bake::Syntax
   record Export, tree : String, path : SettingValue
   record Setting, name : String, position : Position, values : Array(SettingValue), settings : Array(Setting), optional : Bool = false
   record SettingValue, text : String, position : Position, optional : Bool = false, literal : Bool = false
-  record Source, kind : String, position : Position, src : SettingValue?, json : SettingValue?
+  # A source schema or tree: from a file (`src`), as JSON (`json`), or, for
+  # a schema, written as a block.
+  record Source, kind : String, position : Position, src : SettingValue?, json : SettingValue?, block : SchemaBlock? = nil
+  # What a schema block declares: its own attributes, and kinds.
+  record SchemaBlock, attributes : Array(SchemaAttribute), kinds : Array(SchemaKind)
+  # `note: string?;`
+  record SchemaAttribute, name : String, position : Position, type : String, optional : Bool
+  # `type { ... }`
+  record SchemaKind, name : String, position : Position, block : SchemaBlock
   record AnnotationDefinition, name : String, position : Position, settings : Array(Setting)
   record Declaration, property : String, value : Value, position : Position, order : OrderSpec?, block : Array(Declaration)
   record LayerEntry, axis : String, name : String, position : Position, placement : String?, target : String?, target_position : Position?

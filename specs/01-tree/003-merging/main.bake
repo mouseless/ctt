@@ -2,9 +2,15 @@
   schema: "./source.schema.json";
   tree: "./sources/*.json";
 }
+
 @source tree {
   "entities": [
-    { "id": "Customer", "fields": [{ "id": "Phone" }] },
+    {
+      "id": "Customer",
+      "fields": [
+        { "id": "Phone" }
+      ]
+    },
     { "id": "Order" }
   ]
 }

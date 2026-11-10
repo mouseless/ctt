@@ -10,7 +10,7 @@
           result: applied
           value: true
           rule:
-            line: 10
+            line: 16
             selectors: [type#order\.line]
 - command: bake inspect source 'Order\.Line.Cancel' --id
   expected:
