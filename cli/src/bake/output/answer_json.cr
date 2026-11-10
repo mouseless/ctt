@@ -1,9 +1,9 @@
 module Bake::Output
   # Writes an answer as JSON: the data `AnswerText` lays out as text.
   class AnswerJson
-    # What a line meant to do, by the trace's verb; `init` is what the model
+    # What a line meant to do, by the trace's verb; `init` is what the tree
     # already had.
-    ACTIONS = {Explainer::ADDED => "add", Explainer::REMOVED => "remove", Baking::Trace::EDITED => "edit", Baking::Trace::FROM_MODEL => "init"}
+    ACTIONS = {Explainer::ADDED => "add", Explainer::REMOVED => "remove", Baking::Trace::EDITED => "edit", Baking::Trace::FROM_TREE => "init"}
     # What came of it.
     APPLIED   = "applied"
     UNCHANGED = "unchanged"
@@ -22,17 +22,17 @@ module Bake::Output
         @json.field "id", question.id
         @json.field "property", question.property
         @json.field "misses", question.misses
-        @json.field("members") { @json.array { answer.members.each { |member| member_json(member) } } }
+        @json.field("members") { @json.array { answer.nodes.each { |found| node_json(found) } } }
         @json.field "truncated", true if answer.stopped
         @json.field "hint", answer.hint.try { |step| NextStepText.render(step) }
       end
     end
 
-    private def member_json(member : MemberAnswer) : Nil
+    private def node_json(found : NodeAnswer) : Nil
       @json.object do
-        @json.field "member", member.member.ref_id
-        @json.field "kind", member.member.kind.keyword
-        @json.field("names") { @json.array { member.names.each { |name| name_json(name) } } }
+        @json.field "member", found.node.ref_id
+        @json.field "kind", found.node.kind.keyword
+        @json.field("names") { @json.array { found.names.each { |name| name_json(name) } } }
       end
     end
 
@@ -87,7 +87,7 @@ module Bake::Output
       end
     end
 
-    # Trace values are JSON, from a sheet's literals or the model.
+    # Trace values are JSON, from a sheet's literals or the tree.
     private def json_value(text : String?) : Nil
       return @json.null unless text
 

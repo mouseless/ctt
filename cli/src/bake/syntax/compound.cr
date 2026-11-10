@@ -9,12 +9,12 @@ module Bake::Syntax
   end
 
   record Compound, filters : Array(Filters::Filter), position : Position, pseudo_element : PseudoElement? = nil do
-    def matches?(member : Domain::Member) : Bool
-      filters.all?(&.matches?(member))
+    def matches?(node : Domain::Node) : Bool
+      filters.all?(&.matches?(node))
     end
 
-    def failed_filter(member : Domain::Member) : Filters::Filter?
-      filters.find { |filter| !filter.matches?(member) }
+    def failed_filter(node : Domain::Node) : Filters::Filter?
+      filters.find { |filter| !filter.matches?(node) }
     end
 
     def to_s(io : IO) : Nil

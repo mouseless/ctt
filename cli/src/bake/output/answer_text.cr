@@ -1,16 +1,16 @@
 module Bake::Output
-  # Lays an answer out as text, styled or plain: each member's heading, its
+  # Lays an answer out as text, styled or plain: each node's heading, its
   # names with `+` or `-`, and their lines.
   class AnswerText
     INDENT = "  "
     GAP    = " "
-    # What stands in the order's column for what the model already had: the
+    # What stands in the order's column for what the tree already had: the
     # initial value, as wide as an order.
     INIT    = "##INIT##"
     NO_HITS = "(no rules hit; --misses shows why)"
     # After a hit that changed nothing: a removal with nothing to remove.
     UNCHANGED = "nothing changed"
-    # With misses: a member no rule tries.
+    # With misses: a node no rule tries.
     UNTRIED = "(no rules hit or missed)"
     NOTHING = "(nothing matches)"
     LIST    = ", "
@@ -30,20 +30,20 @@ module Bake::Output
     end
 
     def render(answer : Answer) : String
-      return nothing(answer) if answer.members.empty?
+      return nothing(answer) if answer.nodes.empty?
 
       lines = [] of String
-      answer.members.each do |member|
-        lines << heading(member.member.label)
-        lines << INDENT + @paint.gray(answer.question.misses ? UNTRIED : NO_HITS) if member.names.empty?
-        member.names.each { |name| name_lines(name, lines) }
+      answer.nodes.each do |found|
+        lines << heading(found.node.label)
+        lines << INDENT + @paint.gray(answer.question.misses ? UNTRIED : NO_HITS) if found.names.empty?
+        found.names.each { |name| name_lines(name, lines) }
       end
       answer.stopped.try { |limit| lines << @paint.gray("(stopped at #{limit} #{limit == 1 ? "line" : "lines"}; narrow the selector or raise --limit)") }
 
       lines.join("\n")
     end
 
-    # The selector's heading over "(nothing matches)", like any member's, with
+    # The selector's heading over "(nothing matches)", like any node's, with
     # a next step when there is one.
     private def nothing(answer : Answer) : String
       text = "#{heading(answer.question.selector)}\n#{INDENT}#{@paint.gray(NOTHING)}"
@@ -142,7 +142,7 @@ module Bake::Output
       end
     end
 
-    # `+++`, `---`, or `~~~` and the value it set. The model's annotation
+    # `+++`, `---`, or `~~~` and the value it set. The tree's annotation
     # reads as added.
     private def marker(entry : Baking::TraceEntry) : String
       symbol, color = VERBS[verb(entry)]? || {EDIT, Colorize::ColorANSI::Yellow}
@@ -152,7 +152,7 @@ module Bake::Output
     end
 
     private def verb(entry : Baking::TraceEntry) : String
-      entry.verb == Baking::Trace::FROM_MODEL && entry.value.nil? ? Explainer::ADDED : entry.verb
+      entry.verb == Baking::Trace::FROM_TREE && entry.value.nil? ? Explainer::ADDED : entry.verb
     end
 
     private def winner(entry : Baking::TraceEntry) : String

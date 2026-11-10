@@ -11,16 +11,16 @@ module Bake::Syntax
       selectors.first.compounds.last.pseudo_element
     end
 
-    def matches?(member : Domain::Member) : Bool
-      selectors.any?(&.matches?(member))
+    def matches?(node : Domain::Node) : Bool
+      selectors.any?(&.matches?(node))
     end
 
     # Each selector of a list is its own path, so each one that misses says
     # why, with its index in the list. A rule that matches has no misses.
-    def misses(member : Domain::Member) : Array({Int32, Filters::Miss})
-      return [] of {Int32, Filters::Miss} if matches?(member)
+    def misses(node : Domain::Node) : Array({Int32, Filters::Miss})
+      return [] of {Int32, Filters::Miss} if matches?(node)
 
-      selectors.each_with_index.compact_map { |selector, index| selector.failure(member).try { |miss| {index, miss} } }.to_a
+      selectors.each_with_index.compact_map { |selector, index| selector.failure(node).try { |miss| {index, miss} } }.to_a
     end
   end
 end

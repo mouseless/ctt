@@ -9,7 +9,7 @@ module Bake::Loading
     hint: (Diagnostics::AddSearchPath.new if searched)
 
   sheet_error MissingSourceFileError, kind : String, message: "no file for 'define #{kind}'"
-  sheet_error ModelWithoutMetamodelError, message: "'define model' needs a 'define metamodel'"
+  sheet_error TreeWithoutSchemaError, message: "'define model' needs a 'define metamodel'"
   sheet_error UnknownSettingError, name : String, message: "unknown setting '#{name}'#{Diagnostics::Hint.for(name, Settings::NAMES)}"
   sheet_error UnknownTargetError, name : String, message: "unknown target '#{name}'#{Diagnostics::Hint.for(name, Baking::Result::TARGETS)}"
 end

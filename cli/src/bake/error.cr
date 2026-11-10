@@ -54,7 +54,7 @@ module Bake
 
     # An error with no location, on another base:
     #
-    #   plain_error UnnamedMemberError, ArgumentError, kind : String, message: "every #{kind} needs a name"
+    #   plain_error UnnamedNodeError, ArgumentError, kind : String, message: "every #{kind} needs a name"
     macro plain_error(name, base, *params, message, &block)
       class {{name}} < {{base}}
         def initialize({{params.splat}})

@@ -12,15 +12,15 @@ module Bake::Filters
       super(name, position)
     end
 
-    def matches?(member : Domain::Member) : Bool
-      return member.annotated?(id) if filters.empty?
+    def matches?(node : Domain::Node) : Bool
+      return node.annotated?(id) if filters.empty?
 
-      member.annotations(id).any? { |entry| filters.all?(&.matches?(entry.properties)) }
+      node.annotations(id).any? { |entry| filters.all?(&.matches?(entry.properties)) }
     end
 
-    def failure(member : Domain::Member) : Miss
-      entry = member.annotations(id).first?
-      return missing(member) unless entry
+    def failure(node : Domain::Node) : Miss
+      entry = node.annotations(id).first?
+      return missing(node) unless entry
 
       filters.find { |filter| !filter.matches?(entry.properties) }.not_nil!.failure(entry.properties, ".#{name}")
     end
@@ -33,9 +33,9 @@ module Bake::Filters
       io << ')'
     end
 
-    private def missing(member : Domain::Member) : Miss
+    private def missing(node : Domain::Node) : Miss
       miss = Miss.new.text("expected annotations to include ").value(".#{name}").text(" but it has ")
-      names = member.annotation_names
+      names = node.annotation_names
       return miss.text("none") if names.empty?
 
       names.each_with_index do |existing, index|

@@ -8,8 +8,8 @@ module Bake::Filters
       @id = Domain::Names.id(name)
     end
 
-    abstract def matches?(member : Domain::Member) : Bool
-    abstract def failure(member : Domain::Member) : Miss
+    abstract def matches?(node : Domain::Node) : Bool
+    abstract def failure(node : Domain::Node) : Miss
     abstract def to_s(io : IO) : Nil
   end
 end

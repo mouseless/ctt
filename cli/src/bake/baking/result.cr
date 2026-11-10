@@ -1,10 +1,10 @@
 module Bake::Baking
-  # A traced run's program and its model as it was before, to run again for
-  # misses, watching only the members asked about: snapshotting every member
-  # for every changing rule would cost rules × members.
-  record Replay, program : Program, model : Domain::Model do
-    def trace(members : Array(Domain::Member)) : Trace
-      program.replay(model.copy, members.map(&.index))
+  # A traced run's program and its tree as it was before, to run again for
+  # misses, watching only the nodes asked about: snapshotting every node
+  # for every changing rule would cost rules × nodes.
+  record Replay, program : Program, tree : Domain::Tree do
+    def trace(nodes : Array(Domain::Node)) : Trace
+      program.replay(tree.copy, nodes.map(&.index))
     end
   end
 
@@ -21,18 +21,18 @@ module Bake::Baking
     # `file:line:column`, a rule's location: what a selector never ends with.
     LOCATION = /:\d+:\d+\z/
 
-    getter model : Domain::Model
+    getter tree : Domain::Tree
 
-    def initialize(@model : Domain::Model, @trace : Trace, @replay : Replay? = nil)
+    def initialize(@tree : Domain::Tree, @trace : Trace, @replay : Replay? = nil)
     end
 
     # What an export writes; nil for one this run can't produce yet.
     def export(name : String) : JSON::Any?
-      @model.to_json_any if name == SOURCE
+      @tree.to_json_any if name == SOURCE
     end
 
-    # What hit the members the selector names and, with `misses`, what
-    # didn't; for a rule's location, every member it touched.
+    # What hit the nodes the selector names and, with `misses`, what
+    # didn't; for a rule's location, every node it touched.
     def inspect(question : Output::Question, limit : Int32 = Output::Explainer::LIMIT) : Output::Answer
       if at = location(question.selector, question.id)
         raise Diagnostics::NotSupportedError.new(at, "--misses on a rule") if question.misses
@@ -43,9 +43,9 @@ module Bake::Baking
       target = question.target
       raise NotBuiltTargetError.new(TARGET, target.to_s) unless target == SOURCE
 
-      pseudo, members = members(question)
-      judged = @replay.try(&.trace(members)) if question.misses
-      hinted(explainer(judged).inspect(question, members, pseudo, limit))
+      pseudo, nodes = nodes(question)
+      judged = @replay.try(&.trace(nodes)) if question.misses
+      hinted(explainer(judged).inspect(question, nodes, pseudo, limit))
     end
 
     # `file:line:column`, a rule's location: what a selector, whose kinds start
@@ -64,10 +64,10 @@ module Bake::Baking
       @trace.rules.find(&.rule.position.==(at)).try(&.rule) || raise NoRuleError.new(at)
     end
 
-    # The annotation the pseudo-element names, and the members. A ref ID
-    # names every member with it, overloads included. A selector that doesn't
-    # parse but is a member's ref ID fails with a hint at `--id`.
-    private def members(question : Output::Question) : {String?, Array(Domain::Member)}
+    # The annotation the pseudo-element names, and the nodes. A ref ID
+    # names every node with it, overloads included. A selector that doesn't
+    # parse but is a node's ref ID fails with a hint at `--id`.
+    private def nodes(question : Output::Question) : {String?, Array(Domain::Node)}
       if question.id
         ref_id, _, pseudo = question.selector.partition(PSEUDO)
 
@@ -82,13 +82,13 @@ module Bake::Baking
         raise error.with_hint(id_hint(question))
       end
 
-      {selector.compounds.last.pseudo_element.try(&.name), @model.members.select { |member| selector.matches?(member) }}
+      {selector.compounds.last.pseudo_element.try(&.name), @tree.nodes.select { |node| selector.matches?(node) }}
     end
 
-    # Nothing matched a selector that is a member's ref ID: suggest `--id`.
+    # Nothing matched a selector that is a node's ref ID: suggest `--id`.
     private def hinted(answer : Output::Answer) : Output::Answer
       question = answer.question
-      return answer unless answer.members.empty? && !question.id && !by_ref_id(question.selector.partition(PSEUDO)[0]).empty?
+      return answer unless answer.nodes.empty? && !question.id && !by_ref_id(question.selector.partition(PSEUDO)[0]).empty?
 
       answer.copy_with(hint: id_hint(question))
     end
@@ -97,12 +97,12 @@ module Bake::Baking
       Diagnostics::AskInspect.new(question.target.to_s, question.selector, question.property, id: true, misses: question.misses)
     end
 
-    private def by_ref_id(ref_id : String) : Array(Domain::Member)
-      @model.members.select(&.ref_id.==(ref_id))
+    private def by_ref_id(ref_id : String) : Array(Domain::Node)
+      @tree.nodes.select(&.ref_id.==(ref_id))
     end
 
     private def explainer(judged : Trace? = nil) : Output::Explainer
-      Output::Explainer.new(@model, @trace, judged || @trace)
+      Output::Explainer.new(@tree, @trace, judged || @trace)
     end
   end
 end

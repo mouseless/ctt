@@ -2,7 +2,7 @@ require "../diagnostics/collecting"
 
 module Bake::Baking
   # Prepare's last step: checks every rule against the definitions and the
-  # metamodel, and places every declaration by its order, into a Program.
+  # schema, and places every declaration by its order, into a Program.
   class Compiler
     include Diagnostics::Collecting
 
@@ -12,7 +12,7 @@ module Bake::Baking
 
     TARGET   = "target"
     MULTIPLE = "multiple"
-    # How messages name a member of no particular kind.
+    # How messages name a node of no particular kind.
     ANY_KIND     = "member"
     TYPES        = ["string", "number", "boolean", "array", "object"]
     JSON_NULL    = "null"
@@ -28,8 +28,8 @@ module Bake::Baking
     @kinds : Set(String)
     @reads = {} of Position => Hash(Int32, Filters::AnnotationFilter)
 
-    def initialize(@bundle : Loading::Bundle, @metamodel : Domain::Metamodel?, @layers : Layers, @defaults : Hash(String, Syntax::OrderSpec))
-      @kinds = (@metamodel.try(&.keywords) || [] of String).to_set
+    def initialize(@bundle : Loading::Bundle, @schema : Domain::Schema?, @layers : Layers, @defaults : Hash(String, Syntax::OrderSpec))
+      @kinds = (@schema.try(&.keywords) || [] of String).to_set
       @types = @bundle.definitions.to_h { |definition| {definition.name, annotation_type(definition)} }
     end
 
@@ -96,7 +96,7 @@ module Bake::Baking
       Diagnostics::Diagnostic.at(at, Diagnostics::Diagnostic::WARNING, editor.key == step.key ? "#{text} later at the same order; give one of them an order" : "#{text} after this build, in the configure phase; build it in a later tier")
     end
 
-    # The member fields a rule's selectors read: `[rank]`, `[name^="Get"]`.
+    # The node fields a rule's selectors read: `[rank]`, `[name^="Get"]`.
     private def field_reads(rule : Syntax::Rule) : Array(Filters::FieldFilter)
       rule.selectors.flat_map { |selector| selector.compounds.flat_map { |compound| compound.filters.compact_map(&.as?(Filters::FieldFilter)) } }
     end
@@ -144,13 +144,13 @@ module Bake::Baking
       Domain::AnnotationType.new(definition.name, targets, multiple, properties)
     end
 
-    # The kinds an annotation may sit on, known to the metamodel when there
+    # The kinds an annotation may sit on, known to the schema when there
     # is one.
     private def target_kinds(setting : Syntax::Setting) : Array(String)
       kinds = [] of String
       setting.values.each do |value|
         checking do
-          raise UnknownKindError.new(value.position, value.text, @kinds) unless @metamodel.nil? || @kinds.includes?(value.text)
+          raise UnknownKindError.new(value.position, value.text, @kinds) unless @schema.nil? || @kinds.includes?(value.text)
 
           kinds << value.text
         end
@@ -210,15 +210,15 @@ module Bake::Baking
       end
     end
 
-    # `type#order { note: "shipped"; }`: a member's own field, in the
+    # `type#order { note: "shipped"; }`: a node's own field, in the
     # configure phase.
     private def field(rule : Syntax::Rule, declaration : Syntax::Declaration, order : ResolvedOrder, steps : Array(Step)) : Nil
       value = declaration.value
       raise BareNameError.new(value.position, value.text) if value.kind.name?
-      raise IdFieldError.new(declaration.position) if Domain::Naming.key(declaration.property) == Domain::Member::NAME
+      raise IdFieldError.new(declaration.position) if Domain::Naming.key(declaration.property) == Domain::Node::NAME
       rule.selectors.each do |selector|
         name = kind_of(selector.compounds.last)
-        kind = @metamodel.try(&.kind(name)) || next
+        kind = @schema.try(&.kind(name)) || next
         field = kind.field(declaration.property) || raise UnknownFieldError.new(declaration.position, name, declaration.property)
         raise ChildrenFieldError.new(declaration.position, declaration.property) if kind.children.any? { |child| child[0] == field }
         raise ReferenceFieldError.new(declaration.position, declaration.property) if kind.references.has_key?(field)
@@ -230,7 +230,7 @@ module Bake::Baking
       steps << step(rule, declaration, Action::Field, declaration.property, false, [] of String, nil, value.to_json_any, nil, configured, Layers::CONFIGURE, steps.size)
     end
 
-    # A field's value against the metamodel's `type`: `none` only where it
+    # A field's value against the schema's `type`: `none` only where it
     # lists null, and a number for an integer only when it's whole.
     private def check_field_type(declaration : Syntax::Declaration, types : Array(String)) : Nil
       value = declaration.value
@@ -259,7 +259,7 @@ module Bake::Baking
     end
 
     # `add` or `remove` builds; the block after `add` configures what it added.
-    # Any other declaration sets a field of the member.
+    # Any other declaration sets a field of the node.
     private def place(rule : Syntax::Rule, declaration : Syntax::Declaration, order : ResolvedOrder, steps : Array(Step)) : Nil
       return field(rule, declaration, order, steps) unless VERBS.has_key?(declaration.property)
 
@@ -356,7 +356,7 @@ module Bake::Baking
     end
 
     # `:annotation(entity[rank])` filters on properties the sheets declare;
-    # an annotation only the model has can hold anything.
+    # an annotation only the tree has can hold anything.
     private def check_properties(filter : Filters::AnnotationFilter) : Nil
       type = @types[filter.name]? || return
       filter.filters.each do |field|
@@ -366,7 +366,7 @@ module Bake::Baking
       end
     end
 
-    # Kinds come from the metamodel; `*` is any, and needs no filter.
+    # Kinds come from the schema; `*` is any, and needs no filter.
     private def check_kinds(selector : Syntax::Selector) : Nil
       selector.compounds.each { |compound| check_kinds(compound.filters) }
     end

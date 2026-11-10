@@ -4,11 +4,11 @@ How the `bake` command in `cli/` is built. What the language does is in
 [language/](language/README.md), and how the command is run in [cli.md](cli.md);
 this page is about the code.
 
-In one sentence: bake reads sheets and a JSON model, applies the sheets' rules
-to the model, and writes JSON.
+In one sentence: bake reads sheets and a JSON tree, applies the sheets' rules to
+the tree, and writes JSON.
 
 The language has two phases: enrich (`annotations`, `relations`) works on the
-model's members, and compose (`slots`, `nodes`) builds an output tree. The code
+tree's nodes, and compose (`slots`, `nodes`) builds an output tree. The code
 builds the `annotations` target; the other targets parse, and say "not supported
 yet".
 
@@ -18,22 +18,22 @@ Every run goes through the same four stages, in order:
 
 ```text
 sheets ─▶ Parse ─▶ Prepare ─┬─▶ Program ─┬─▶ Run ─▶ Result ─▶ Write
-                            ╰─▶ Model ───╯
+                            ╰─▶ Tree ────╯
 ```
 
 | Stage   | What it does                                   | Touches         |
 | ------- | ---------------------------------------------- | --------------- |
 | Parse   | turns each sheet's text into a syntax tree     | nothing         |
 | Prepare | reads everything the sheets name and checks it | disk, processes |
-| Run     | applies the rules to the model                 | the plugin      |
+| Run     | applies the rules to the tree                  | the plugin      |
 | Write   | writes the exports, or answers `inspect`       | disk, stdout    |
 
 Why it's split this way:
 
 - **Errors come early.** Prepare checks every name (annotations, kinds, tiers,
   exports), so Run never stops halfway on a typo.
-- **Each stage can be used alone.** A `Program` and a `Model` built in memory
-  run without any sheet text, which is how a test or another tool can drive bake
+- **Each stage can be used alone.** A `Program` and a `Tree` built in memory run
+  without any sheet text, which is how a test or another tool can drive bake
   directly.
 - **Nothing streams.** A rule late in the order can change what an early one
   did, so nothing is final until Run ends; Write starts after it.
@@ -49,7 +49,7 @@ real projects.
 main.bake ─▶ Bundle ─┬─▶ Settings ──┬─▶ Compiler ─▶ Program ─┬─▶ Result ─▶ CLI
                      ├──────────────┤                        │
                      ├─▶ Sources ─┬─╯                        │
-                     │            ╰─▶ Model ─────────────────╯
+                     │            ╰─▶ Tree ──────────────────╯
                      ╰─▶ Exports
 ```
 
@@ -66,8 +66,8 @@ main.bake ─▶ Bundle ─┬─▶ Settings ──┬─▶ Compiler ─▶ Pr
   (``l`Save` ``) are read like strings, and custom properties
   (`--base-namespace`) like names, each a token kind of its own.
 - A compound is a list of filters, and maybe a pseudo-element at its end
-  (`Syntax::PseudoElement`, `::name(filters)`). The element is the member's
-  kind, so `SelectorParser` turns it into a `KindFilter` (`*` adds none); a kind
+  (`Syntax::PseudoElement`, `::name(filters)`). The element is the node's kind,
+  so `SelectorParser` turns it into a `KindFilter` (`*` adds none); a kind
   written as a pseudo-class (`:type`) keeps a flag, which the compiler refuses
   in enrich targets. Brackets nest: a reference filter holds any filters,
   brackets included, and `:attr()` is read by the same code, closed by `)`
@@ -79,7 +79,7 @@ main.bake ─▶ Bundle ─┬─▶ Settings ──┬─▶ Compiler ─▶ Pr
   pseudo-element is a slot, not built yet.
 - Every `define`, `config` and `export` block has the same body, read by
   `ConfigParser`: settings, nested entries and bare entries. `DefineParser` then
-  decides what a define's settings mean (annotations, layers, a model).
+  decides what a define's settings mean (annotations, layers, a tree).
 - There is one parser class per construct. They share a `TokenCursor` and find
   each other through `ParserRegistry`, which creates each one when it's first
   needed:
@@ -157,27 +157,28 @@ Prepare gathers what the sheets name and compiles the rules.
   in import order. It parses each one as it goes.
 - **`Paths`** finds a path written in a sheet: next to the sheet when it starts
   with `./`, `../` or `/`, otherwise in the search paths (`--lib`, `BAKE_LIB`).
-- **`Settings`** and **`Exports`** collect `config` and the entry sheet's
-  `export`, the last value winning, and reject unknown names.
-- **`Sources`** loads the model. It reads the last `define metamodel`, then
-  every `define model` (files, globs or inline JSON), merged by ID (`Merge`).
-- **`Metamodel`** reads the JSON Schema: which `$defs` are kinds (those with a
-  `$annotations` property), which fields hold children, every field a kind
-  declares, what the defaults are, and the JSON types a field's `type` lists,
-  which a rule's edit must match.
-- **`Model`** keeps the JSON as read and wraps each member's object in a
-  `Member`. Nothing is copied, so editing a member edits the JSON that is later
-  exported. It also resolves references: each `x-ref` field's ref ID becomes
-  the member it names, which `[field ...]` filters follow (`Member#related`).
-- A member's annotations live in its `$annotations` map, keyed in camelCase, a
-  list for a multiple one. `Member` reads each instance into an `Annotation`
+- **`Settings`** and **`Exports`** collect `@config` and every sheet's
+  `@export`, the last value winning, and reject unknown names.
+- **`Sources`** loads the source tree. It reads the last imported schema, then
+  every tree, imported (files or globs) or written in place, merged by ID
+  (`Merge`).
+- **`Schema`** reads the JSON Schema: which `$defs` are kinds (all but the
+  language's own, named with a `$`), which fields hold children, every field a
+  kind declares, what the defaults are, and the JSON types a field's `type`
+  lists, which a rule's edit must match.
+- **`Tree`** keeps the JSON as read and wraps each node's object in a `Node`.
+  Nothing is copied, so editing a node edits the JSON that is later exported. It
+  also resolves references: each `x-ref` field's ref ID becomes the node it
+  names, which `[field ...]` filters follow (`Node#related`).
+- A node's annotations live in its `$annotations` map, keyed in camelCase, a
+  list for a multiple one. `Node` reads each instance into an `Annotation`
   record holding the live properties object, `true` read as an empty one, so
-  edits change the model in place; the export writes an empty one back as
-  `true`, and drops an empty map.
+  edits change the tree in place; the export writes an empty one back as `true`,
+  and drops an empty map.
 - **`Compiler`** compiles each `define annotation` into an `AnnotationType`
   (targets, `multiple`, typed properties), checks every rule against them and
-  the metamodel, and turns each declaration into a `Step` that adds, removes or
-  edits a property, or edits a member's field, placed by its order (see `Layers`
+  the schema, and turns each declaration into a `Step` that adds, removes or
+  edits a property, or edits a node's field, placed by its order (see `Layers`
   below). A rule ending at a pseudo-element edits that annotation: its steps
   carry the pseudo-element, which picks the instances they change. Steps are
   sorted into a `Program`. The sorted steps also give the order warnings: a rule
@@ -189,19 +190,19 @@ Prepare gathers what the sheets name and compiles the rules.
 `Program#run` applies the steps one by one, in order, so each sees what the
 earlier ones did. An edit from an `add` block configures the very annotation
 that `add` placed; an edit's value or `remove;` works on the instances its
-pseudo-element picks. It returns a `Result`: the edited model, ready to export.
+pseudo-element picks. It returns a `Result`: the edited tree, ready to export.
 
 For `inspect`, it also records every change in a `Trace`: annotations added and
 removed, properties and fields edited, each with the rule and order behind it,
 the step that made it, the instance it's on, and a value as JSON. It keeps where
 each rule first ran in each phase, so a miss sorts among the hits by when its
-rule ran, and a copy of the model as it was before the run. A miss judges a rule
+rule ran, and a copy of the tree as it was before the run. A miss judges a rule
 as it ran: for `--misses`, `Replay` runs the program again on that copy and,
 before the first step of each rule whose match can change during the run (it
-reads annotations, or edits one), records how the rule found the members asked
-about. Recording every member there would cost rules × members, out of memory at
-10,000 rules on 11,000 members. The answer is built from these, so an
-explanation always matches what the run did. Other commands record nothing.
+reads annotations, or edits one), records how the rule found the nodes asked
+about. Recording every node there would cost rules × nodes, out of memory at
+10,000 rules on 11,000 nodes. The answer is built from these, so an explanation
+always matches what the run did. Other commands record nothing.
 
 ### Write
 
@@ -213,9 +214,9 @@ only starts it.
 
 ## Pieces used across stages
 
-- **`Filter`s** match a member (`type`, `.entity`, `#order`,
+- **`Filter`s** match a node (`type`, `.entity`, `#order`,
   `[name$="Description"]`, `.ui-route([path])`, `[base.entity]` and
-  `[property-type[is-enum]]` through a reference) and can also say why a member
+  `[property-type[is-enum]]` through a reference) and can also say why a node
   doesn't match. `inspect --misses` reuses them, so its answers come from the
   same code as matching.
 - **`Layers`** holds the tiers and levels, resolves an order inherited from
@@ -223,16 +224,16 @@ only starts it.
   for output (`M±B+0000`). A layer placed next to one that doesn't exist becomes
   a warning.
 - **Errors** are all a `Bake::Error`: `SheetError` points at a file, line and
-  column, and `ModelError` at a file only. Each error is its own class holding
+  column, and `TreeError` at a file only. Each error is its own class holding
   its message, in its folder's `errors.cr`.
 - **Output** goes through `Paint`, which renders the same text styled for a
   terminal or plain for everything else. `Explainer` answers `inspect`'s
-  `Question` as records (`Answer`): per member, each name with whether the
-  member has it and one list of lines, hits and misses, newest first.
-  `AnswerText` lays it out as text and `AnswerJson` as JSON, so both carry the
-  same data. `Diagnostic` formats errors and warnings, as text or JSON.
-  `Document` gathers everything `--format json` or `yaml` prints, and `Yaml`
-  writes that data as YAML, with no library.
+  `Question` as records (`Answer`): per node, each name with whether the node
+  has it and one list of lines, hits and misses, newest first. `AnswerText` lays
+  it out as text and `AnswerJson` as JSON, so both carry the same data.
+  `Diagnostic` formats errors and warnings, as text or JSON. `Document` gathers
+  everything `--format json` or `yaml` prints, and `Yaml` writes that data as
+  YAML, with no library.
 - **`Help`** carries the docs for `bake help`: the Crystal macro `read_file`
   reads them from `docs/` when bake compiles, so the docs stay the only copy and
   the binary needs no files. Each topic has its human doc and, where
@@ -256,7 +257,7 @@ Each folder of `cli/src/bake/` is one namespace:
 | `parsing/`     | the tokenizer and the parsers                         |
 | `syntax/`      | what parsing produces: sheets, rules, selectors       |
 | `loading/`     | Prepare's reading: sheets, paths, settings, sources   |
-| `domain/`      | the metamodel, model, members and naming              |
+| `domain/`      | the schema, tree, nodes and naming                    |
 | `filters/`     | selector filters                                      |
 | `baking/`      | the compiler, program, layers, trace and result       |
 | `diagnostics/` | errors, warnings and "did you mean" hints             |

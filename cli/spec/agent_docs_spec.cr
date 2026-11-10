@@ -6,7 +6,7 @@ require "./spec_helper"
 # them the corpus schema, the tree below and an empty folder.
 AGENT_DOCS = Path[__DIR__].parent.parent / "docs" / "agents"
 
-AGENT_DOCS_MODEL = <<-JSON
+AGENT_DOCS_TREE = <<-JSON
   {
     "types": [
       { "name": "Order", "methods": [{ "name": "Delete" }, { "name": "Cancel" }] },
@@ -25,7 +25,7 @@ describe "agent docs" do
     pending "bakes the examples of #{Path[doc].basename}" do # TEMP: until its case migrates
       project = scratch_dir
       File.write(project / "main.bake", blocks.join("\n"))
-      File.write(project / "source.json", AGENT_DOCS_MODEL)
+      File.write(project / "source.json", AGENT_DOCS_TREE)
       FileUtils.cp((CLI_FIXTURES / "source.schema.json").to_s, (project / "source.schema.json").to_s)
       Dir.mkdir_p(project / "rules")
 

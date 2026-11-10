@@ -28,7 +28,7 @@ module Bake::Parsing
       start = cursor.current
       element = element_start? ? cursor.advance : nil
       filters = [] of Filters::Filter
-      # In enrich targets the element is the member's kind; `*` is any.
+      # In enrich targets the element is the node's kind; `*` is any.
       filters << Filters::KindFilter.new(element.text, element.position) if element && element.kind.name?
       while filter_start?
         break if cursor.current.spaced && (element || !filters.empty?)
@@ -113,7 +113,7 @@ module Bake::Parsing
     end
 
     # `[field]`, `[field op value]` with quoted text, a number or a boolean,
-    # or `[field filters]` on the member a field references. Inside
+    # or `[field filters]` on the node a field references. Inside
     # `:attr(...)` the same, closed by `)`.
     private def parse_field(open : Token, close : TokenKind = TokenKind::RightBracket) : Filters::Filter
       field = cursor.expect_name
@@ -144,7 +144,7 @@ module Bake::Parsing
       Filters::FieldFilter.new(field.text, open.position, operator.text, Syntax::Value.new(kind, value.text, value.position))
     end
 
-    # The referenced member's filters, brackets included: `[base[is-public]]`.
+    # The referenced node's filters, brackets included: `[base[is-public]]`.
     private def parse_reference(open : Token, field : Token, close : TokenKind) : Filters::ReferenceFilter
       filters = [] of Filters::Filter
       while filter_start?

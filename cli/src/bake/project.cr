@@ -1,7 +1,7 @@
 module Bake
   # The stages before Write: everything an entry sheet names, read, checked
   # and compiled, then run.
-  record Prepared, program : Baking::Program, model : Domain::Model, exports : Loading::Exports, sheet_count : Int32
+  record Prepared, program : Baking::Program, tree : Domain::Tree, exports : Loading::Exports, sheet_count : Int32
 
   class Project
     ENTRY         = "main.bake"
@@ -24,29 +24,29 @@ module Bake
 
     def run(prepared : Prepared, traced : Bool = false) : Baking::Result
       started = Time.instant
-      result = prepared.program.run(prepared.model, traced)
+      result = prepared.program.run(prepared.tree, traced)
       @timings[STAGE_RUN] = Time.instant - started
 
       result
     end
 
     # Parse is every sheet's tokens and syntax; the rest of reading,
-    # checking and compiling is Prepare. Without `with_model`, as `check`
-    # does, the model isn't read.
-    def prepare(relative_to : String = Dir.current, with_model : Bool = true) : Prepared
+    # checking and compiling is Prepare. Without `with_tree`, as `check`
+    # does, the tree isn't read.
+    def prepare(relative_to : String = Dir.current, with_tree : Bool = true) : Prepared
       started = Time.instant
       bundle = Loading::Bundle.load(entry, relative_to, libs)
       fail(bundle.errors)
       settings = Loading::Settings.new(bundle.settings)
-      metamodel, model = Loading::Sources.new(bundle.sources, Path[relative_to].expand, libs).load(with_model)
+      schema, tree = Loading::Sources.new(bundle.sources, Path[relative_to].expand, libs).load(with_tree)
       exports = Loading::Exports.new(bundle.exports, Path[entry].expand.parent)
-      compiler = Baking::Compiler.new(bundle, metamodel, Baking::Layers.new(bundle.layers), settings.orders)
+      compiler = Baking::Compiler.new(bundle, schema, Baking::Layers.new(bundle.layers), settings.orders)
       program = compiler.compile
       @timings[STAGE_PARSE] = bundle.parse_time
       @timings[STAGE_PREPARE] = Time.instant - started - bundle.parse_time
       fail(settings.errors + compiler.errors)
 
-      Prepared.new(program, model, exports, bundle.sheet_count)
+      Prepared.new(program, tree, exports, bundle.sheet_count)
     end
 
     # Every error prepare collected: one raises as is, more as one `Errors`.

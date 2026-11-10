@@ -20,8 +20,8 @@ module Bake::Diagnostics
     WHERE = / at line \d+, column \d+\z/
   end
 
-  # A problem in the model's or metamodel's data, at the file it came from.
-  located_error ModelError, problem : String, message: problem
+  # A problem in the tree's or schema's data, at the file it came from.
+  located_error TreeError, problem : String, message: problem
 
   # A name nothing defines, `what` saying what it names (an at-rule, a
   # kind...), with the closest known one.

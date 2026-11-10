@@ -15,7 +15,7 @@ module Bake::Syntax
       !kind.name?
     end
 
-    # The literal as JSON, the way the model holds it.
+    # The literal as JSON, the way the tree holds it.
     def to_json_any : JSON::Any
       case kind
       in .text?, .name?  then JSON::Any.new(text)

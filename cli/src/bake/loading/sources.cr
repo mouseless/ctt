@@ -5,53 +5,53 @@ module Bake::Loading
     def initialize(@sources : Array({Syntax::Source, Path}), @base : Path, @libs : Array(Path))
     end
 
-    # Without `with_model`, only the schema loads; a tree still needs a
+    # Without `with_tree`, only the schema loads; a tree still needs a
     # schema.
-    def load(with_model : Bool = true) : {Domain::Metamodel?, Domain::Model}
-      metamodel = self.metamodel
-      return {metamodel, model(metamodel)} if with_model
+    def load(with_tree : Bool = true) : {Domain::Schema?, Domain::Tree}
+      schema = self.schema
+      return {schema, tree(schema)} if with_tree
 
       first = @sources.find { |source, _| source.kind == Parsing::ImportParser::TREE }
-      raise ModelWithoutMetamodelError.new(first[0].position) if first && !metamodel
+      raise TreeWithoutSchemaError.new(first[0].position) if first && !schema
 
-      {metamodel, Domain::Model.empty}
+      {schema, Domain::Tree.empty}
     end
 
     # Every imported tree in require order, each file of a glob in path order,
     # merged by id.
-    private def model(metamodel : Domain::Metamodel?) : Domain::Model
-      models = @sources.select { |source, _| source.kind == Parsing::ImportParser::TREE }
-      return Domain::Model.empty if models.empty?
+    private def tree(schema : Domain::Schema?) : Domain::Tree
+      trees = @sources.select { |source, _| source.kind == Parsing::ImportParser::TREE }
+      return Domain::Tree.empty if trees.empty?
 
-      metamodel || raise ModelWithoutMetamodelError.new(models.first[0].position)
+      schema || raise TreeWithoutSchemaError.new(trees.first[0].position)
       merged = nil.as(JSON::Any?)
       first = nil.as(String?)
-      models.each do |source, folder|
+      trees.each do |source, folder|
         documents(source, folder).each do |shown, text, origin|
           json = parse(text, shown, origin)
           first ||= shown
-          merged ? Domain::Merge.merge(merged, json, metamodel) : (merged = json)
+          merged ? Domain::Merge.merge(merged, json, schema) : (merged = json)
         end
       end
 
-      return Domain::Model.empty unless merged
+      return Domain::Tree.empty unless merged
 
       begin
-        Domain::Model.from_json(merged, metamodel).tap(&.source=(first.to_s))
+        Domain::Tree.from_json(merged, schema).tap(&.source=(first.to_s))
       rescue error : ArgumentError
-        raise Diagnostics::ModelError.new(first.to_s, error.message.to_s)
+        raise Diagnostics::TreeError.new(first.to_s, error.message.to_s)
       end
     end
 
-    private def metamodel : Domain::Metamodel?
+    private def schema : Domain::Schema?
       source, folder = @sources.reverse.find { |source, _| source.kind == Parsing::ImportParser::SCHEMA } || return nil
       shown, text, origin = read(source, folder)
       json = parse(text, shown, origin)
 
       begin
-        Domain::Metamodel.from_json(json)
+        Domain::Schema.from_json(json)
       rescue error : ArgumentError
-        raise Diagnostics::ModelError.new(shown, error.message.to_s)
+        raise Diagnostics::TreeError.new(shown, error.message.to_s)
       end
     end
 

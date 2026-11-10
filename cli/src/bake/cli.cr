@@ -344,10 +344,10 @@ module Bake
       EXIT_SUCCESS
     end
 
-    # Parse and prepare, without the model: nothing runs or is written.
+    # Parse and prepare, without the tree: nothing runs or is written.
     private def check_command(project : Project) : Int32
       started = Time.instant
-      prepared = prepare(project, with_model: false) || return failure
+      prepared = prepare(project, with_tree: false) || return failure
       @errors.puts timings(project.timings) if @timings
       @document.try { |document| return finish(document, EXIT_SUCCESS) }
 
@@ -374,8 +374,8 @@ module Bake
     end
 
     # Prepare, reporting warnings; nil when they fail the build, in prod.
-    private def prepare(project : Project, with_model : Bool = true) : Prepared?
-      prepared = project.prepare(@cwd, with_model: with_model)
+    private def prepare(project : Project, with_tree : Bool = true) : Prepared?
+      prepared = project.prepare(@cwd, with_tree: with_tree)
 
       prepared if report(prepared.program.warnings)
     end

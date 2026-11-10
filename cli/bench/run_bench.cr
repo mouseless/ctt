@@ -1,8 +1,8 @@
 require "../src/bake"
 
-# A model of `types` types with 10 methods each, and `rules` rules adding an
+# A tree of `types` types with 10 methods each, and `rules` rules adding an
 # annotation to one method of one type each, the shape real conventions have.
-def model_json(types : Int32) : String
+def tree_json(types : Int32) : String
   JSON.build do |json|
     json.object do
       json.field("types") do
@@ -33,7 +33,7 @@ def sheet(rules : Int32, types : Int32) : String
   end
 end
 
-metamodel = Bake::Domain::Metamodel.from_json(JSON.parse(File.read(SCHEMA)))
+schema = Bake::Domain::Schema.from_json(JSON.parse(File.read(SCHEMA)))
 [{100, 100}, {1_000, 1_000}, {1_000, 10_000}].each do |types, rules|
   folder = Path[File.tempname("bake-bench")]
   Dir.mkdir_p(folder)
@@ -42,9 +42,9 @@ metamodel = Bake::Domain::Metamodel.from_json(JSON.parse(File.read(SCHEMA)))
   runs = 5
   elapsed = Time::Span.zero
   runs.times do
-    model = Bake::Domain::Model.from_json(JSON.parse(model_json(types)), metamodel)
+    tree = Bake::Domain::Tree.from_json(JSON.parse(tree_json(types)), schema)
     started = Time.instant
-    program.run(model)
+    program.run(tree)
     elapsed += Time.instant - started
   end
   printf "%6d types  %6d members  %6d rules  %9.2f ms per run\n", types, types * 11, rules, (elapsed / runs).total_milliseconds

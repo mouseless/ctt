@@ -125,6 +125,6 @@ describe "bake run" do
 
     actual = cli([] of String, cwd)
 
-    actual.errors.should match(/\Abaked 1 sheet into 0 files in \d+\.\d ms; nothing exported \(export adds model, pages, locale\)\n\z/)
+    actual.errors.should match(/\Abaked 1 sheet into 0 files in \d+\.\d ms; nothing exported \(export adds tree, pages, locale\)\n\z/)
   end
 end

@@ -7,7 +7,7 @@ module Bake::Baking
 
   sheet_error ChildrenFieldError, field : String, message: "'#{field}' holds the member's children and can't be set"
 
-  # A field's value against the metamodel's JSON Schema types: "'rank' takes
+  # A field's value against the schema's JSON Schema types: "'rank' takes
   # an integer, not 1.5".
   sheet_error FieldTypeError, field : String, types : Array(String), given : String,
     message: "'#{field}' takes #{types.map { |type| FieldTypeError.article(type) }.join(" or ")}, not #{given}" do
@@ -21,10 +21,10 @@ module Bake::Baking
   sheet_error LayerAxisError, name : String, axis : String, message: "'#{name}' is already a #{axis}; a layer is a tier or a level, not both"
 
   # A non-nullable property still unset when the run ends, reported where
-  # the annotation came from: a rule, or else the model's file.
-  located_error MissingPropertyError, member : Domain::Member, named : String, property : String,
-    message: "#{member.label}'s #{named} has no #{property}, which isn't nullable",
-    hint: Diagnostics::AskInspect.new(Result::SOURCE, "#{member.ref_id}::#{named}", property, id: true, misses: true)
+  # the annotation came from: a rule, or else the tree's file.
+  located_error MissingPropertyError, node : Domain::Node, named : String, property : String,
+    message: "#{node.label}'s #{named} has no #{property}, which isn't nullable",
+    hint: Diagnostics::AskInspect.new(Result::SOURCE, "#{node.ref_id}::#{named}", property, id: true, misses: true)
 
   sheet_error MissingTypeError, name : String, message: "'#{name}' needs a type, as in '#{name}: string'"
   sheet_error MixedEditsError, message: "every selector of the list must edit the same annotation, or none"
@@ -40,8 +40,8 @@ module Bake::Baking
   # An annotation unknown to the run; a hint only where a name is offered.
   sheet_error UnknownAnnotationError, name : String, candidates : Enumerable(String) = [] of String, message: "unknown annotation '#{name}'#{Diagnostics::Hint.for(name, candidates)}"
   sheet_error UnknownFieldError, kind : String, field : String, message: "'#{kind}' has no field '#{field}'"
-  # An unknown kind, with the metamodel's kinds listed: a reader without the
-  # metamodel learns them from one `bake check`.
+  # An unknown kind, with the schema's kinds listed: a reader without the
+  # schema learns them from one `bake check`.
   sheet_error UnknownKindError, kind : String, kinds : Enumerable(String), message: UnknownKindError.text(kind, kinds.to_a) do
     def self.text(kind : String, kinds : Array(String)) : String
       text = "unknown kind '#{kind}'"

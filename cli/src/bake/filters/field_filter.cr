@@ -2,7 +2,7 @@ require "./filter"
 
 module Bake::Filters
   # `[name$="Description"]`, or a bare `[field]`, true when the field is
-  # truthy as in JavaScript. On a member's fields, or on an annotation's.
+  # truthy as in JavaScript. On a node's fields, or on an annotation's.
   # Text is matched as written.
   struct FieldFilter < Filter
     OPERATORS = {"=", "^=", "$=", "*="}
@@ -16,8 +16,8 @@ module Bake::Filters
       super(name, position)
     end
 
-    def matches?(member : Domain::Member) : Bool
-      matches?(member.json)
+    def matches?(node : Domain::Node) : Bool
+      matches?(node.json)
     end
 
     def matches?(object : Hash(String, JSON::Any)) : Bool
@@ -34,8 +34,8 @@ module Bake::Filters
       end
     end
 
-    def failure(member : Domain::Member) : Miss
-      failure(member.json, nil)
+    def failure(node : Domain::Node) : Miss
+      failure(node.json, nil)
     end
 
     # `on` names the annotation whose properties these are.

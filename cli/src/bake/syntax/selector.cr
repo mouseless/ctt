@@ -8,22 +8,22 @@ module Bake::Syntax
       copy_with(compounds: compounds, text: "#{text}::#{part.name}")
     end
 
-    # Right to left: the member itself first, its owners only on a hit.
-    def matches?(member : Domain::Member) : Bool
-      compounds.last.matches?(member) && unmatched_owner(compounds.size - 2, member.owner).nil?
+    # Right to left: the node itself first, its owners only on a hit.
+    def matches?(node : Domain::Node) : Bool
+      compounds.last.matches?(node) && unmatched_owner(compounds.size - 2, node.owner).nil?
     end
 
-    def failure(member : Domain::Member) : Filters::Miss?
-      if filter = compounds.last.failed_filter(member)
-        return filter.failure(member)
+    def failure(node : Domain::Node) : Filters::Miss?
+      if filter = compounds.last.failed_filter(node)
+        return filter.failure(node)
       end
 
-      unmatched = unmatched_owner(compounds.size - 2, member.owner)
+      unmatched = unmatched_owner(compounds.size - 2, node.owner)
 
       unmatched && Filters::Miss.new.text("expected an owner to match ").value(unmatched.to_s).text(" but none does")
     end
 
-    private def unmatched_owner(index : Int32, candidate : Domain::Member?) : Compound?
+    private def unmatched_owner(index : Int32, candidate : Domain::Node?) : Compound?
       return nil if index < 0
 
       compound = compounds[index]

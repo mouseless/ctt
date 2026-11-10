@@ -239,7 +239,7 @@ them.
   last `Error` (`MissingFileError` is `missing-file`), or one it states right
   after its name; errors sharing a code extend the class stating it
   (`sheet_error ExpectedError < SyntaxError, ...`). Only the bases,
-  `SheetError`, `ModelError` and those stating a shared code, such as
+  `SheetError`, `TreeError` and those stating a shared code, such as
   `SyntaxError`, are classes.
 - The library never names a command or an option: a diagnostic says what
   happened, and its next step is data (`Diagnostics::NextStep`) that

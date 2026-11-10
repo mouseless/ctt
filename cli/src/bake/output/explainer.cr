@@ -9,9 +9,9 @@ module Bake::Output
     # A multiple annotation's instance index, `[0]` in `tag[0].label`.
     INSTANCE = /\[(\d+)\]\z/
 
-    # `judged` holds how changing rules found the members when they ran: a
+    # `judged` holds how changing rules found the nodes when they ran: a
     # replay's trace, when misses are asked for.
-    def initialize(@model : Domain::Model, @trace : Baking::Trace, @judged : Baking::Trace = @trace)
+    def initialize(@tree : Domain::Tree, @trace : Baking::Trace, @judged : Baking::Trace = @trace)
     end
 
     # Names come in the order they first changed, then the name asked about,
@@ -21,60 +21,60 @@ module Bake::Output
     #
     # It stops at `limit` lines: what's left isn't built, and a name cut short
     # loses its rule count, so it gets no note.
-    def inspect(question : Question, members : Array(Domain::Member), pseudo : String?, limit : Int32 = LIMIT) : Answer
+    def inspect(question : Question, nodes : Array(Domain::Node), pseudo : String?, limit : Int32 = LIMIT) : Answer
       property = question.property
       left = limit
-      answers = [] of MemberAnswer
-      members.each do |member|
+      answers = [] of NodeAnswer
+      nodes.each do |node|
         return Answer.new(question, answers, stopped: limit) if left <= 0
 
-        hits = @trace.entries(member).group_by { |entry| name_of(member, entry) }.select { |name, _| asked?(name, pseudo, property) }
+        hits = @trace.entries(node).group_by { |entry| name_of(node, entry) }.select { |name, _| asked?(name, pseudo, property) }
         names = hits.keys | asked_names(pseudo, property)
-        names |= missed_names(member, pseudo, property) if question.misses
+        names |= missed_names(node, pseudo, property) if question.misses
         kept = [] of NameAnswer
         names.each do |name|
           if left <= 0
-            answers << MemberAnswer.new(member, kept)
+            answers << NodeAnswer.new(node, kept)
             return Answer.new(question, answers, stopped: limit)
           end
 
-          found = answer(member, name, hits[name]? || [] of Baking::TraceEntry, question.misses)
+          found = answer(node, name, hits[name]? || [] of Baking::TraceEntry, question.misses)
           found = found.copy_with(lines: found.lines.first(left), rules: nil) if found.lines.size > left
           left -= found.lines.size
           kept << found
         end
-        answers << MemberAnswer.new(member, kept)
+        answers << NodeAnswer.new(node, kept)
       end
 
       Answer.new(question, answers)
     end
 
-    # The members a rule touched, each with the full history of every name it
+    # The nodes a rule touched, each with the full history of every name it
     # touched, so its lines show winning or struck under what beat them; only
     # `property`'s when given.
     def inspect_rule(question : Question, rule : Syntax::Rule) : Answer
-      members = @model.members.compact_map do |member|
-        entries = @trace.entries(member).group_by { |entry| name_of(member, entry) }
+      nodes = @tree.nodes.compact_map do |node|
+        entries = @trace.entries(node).group_by { |entry| name_of(node, entry) }
         names = entries.keys.select { |name| entries[name].any?(&.rule.==(rule)) && (question.property.nil? || name == question.property) }
         next if names.empty?
 
-        MemberAnswer.new(member, names.map { |name| answer(member, name, entries[name], false) })
+        NodeAnswer.new(node, names.map { |name| answer(node, name, entries[name], false) })
       end
 
-      Answer.new(question, members)
+      Answer.new(question, nodes)
     end
 
     # The hits and, with misses, the rules that missed, sorted by where each
     # ran, newest first.
-    private def answer(member : Domain::Member, name : String, entries : Array(Baking::TraceEntry), misses : Bool) : NameAnswer
+    private def answer(node : Domain::Node, name : String, entries : Array(Baking::TraceEntry), misses : Bool) : NameAnswer
       lines = history(name, entries)
       edited = name.includes?('.') || field?(name)
-      return NameAnswer.new(name, has?(member, name), nil, lines, edited) unless misses
+      return NameAnswer.new(name, has?(node, name), nil, lines, edited) unless misses
 
-      rules, missed = misses_of(member, name)
+      rules, missed = misses_of(node, name)
       merged = (lines + missed).each_with_index.to_a.sort_by! { |line, index| {-rank(line), index} }.map(&.[0])
 
-      NameAnswer.new(name, has?(member, name), rules, merged, edited)
+      NameAnswer.new(name, has?(node, name), rules, merged, edited)
     end
 
     # The newest first; overridden ones no longer stand.
@@ -93,12 +93,12 @@ module Bake::Output
 
     # `tag[0].label`: a multiple annotation's property, by where its instance
     # stands when the run ends; any other name as the trace has it.
-    private def name_of(member : Domain::Member, entry : Baking::TraceEntry) : String
+    private def name_of(node : Domain::Node, entry : Baking::TraceEntry) : String
       instance = entry.instance
       own, dot, property = entry.subject.partition('.')
       return entry.subject unless entry.multiple && instance && !dot.empty?
 
-      index = member.annotations(Domain::Names.id(own)).index { |found| found.properties.object_id == instance }
+      index = node.annotations(Domain::Names.id(own)).index { |found| found.properties.object_id == instance }
       index ? "#{own}[#{index}].#{property}" : entry.subject
     end
 
@@ -122,17 +122,17 @@ module Bake::Output
     # The names that only missed: annotations rules would have added and
     # fields they'd have set, or properties they'd have set on the one asked
     # about.
-    private def missed_names(member : Domain::Member, pseudo : String?, property : String?) : Array(String)
+    private def missed_names(node : Domain::Node, pseudo : String?, property : String?) : Array(String)
       candidates = if pseudo.nil?
                      @trace.rules.flat_map { |traced| added(traced.rule) + fields(traced.rule) }.uniq
                    elsif property.nil?
-                     instanced = instanced?(member, pseudo)
+                     instanced = instanced?(node, pseudo)
                      @trace.rules.flat_map { |traced| set_properties(traced.rule, pseudo, instanced) }.uniq.map { |own| "#{pseudo}.#{own}" }
                    else
                      [] of String
                    end
 
-      candidates.reject { |name| misses_of(member, name)[1].empty? }
+      candidates.reject { |name| misses_of(node, name)[1].empty? }
     end
 
     # The annotations a rule adds.
@@ -142,7 +142,7 @@ module Bake::Output
       rule.declarations.select(&.property.==(Baking::Compiler::ADD)).map { |declaration| Domain::Naming.kebab(Domain::Naming.pascal(declaration.value.text)) }
     end
 
-    # The member's own fields a rule sets: it ends at the member, and sets
+    # The node's own fields a rule sets: it ends at the node, and sets
     # rather than adds or removes.
     private def fields(rule : Syntax::Rule) : Array(String)
       return [] of String if rule.pseudo_element
@@ -167,34 +167,34 @@ module Bake::Output
       end
     end
 
-    # How many rules would add or set `name`, and those that missed the member.
-    private def misses_of(member : Domain::Member, name : String) : {Int32, Array(Line)}
-      return property_misses(member, name) if name.includes?('.')
+    # How many rules would add or set `name`, and those that missed the node.
+    private def misses_of(node : Domain::Node, name : String) : {Int32, Array(Line)}
+      return property_misses(node, name) if name.includes?('.')
 
       field = field?(name)
       rules = @trace.rules.select { |traced| (field ? fields(traced.rule) : added(traced.rule)).any? { |own| same?(own, name) } }
 
-      {rules.size, rules.flat_map { |traced| misses(traced, member, configure: false) }}
+      {rules.size, rules.flat_map { |traced| misses(traced, node, configure: false) }}
     end
 
     # `ui-route.path`: the rules that set the property and miss. An edit
-    # whose selector matches still misses a member without the annotation,
+    # whose selector matches still misses a node without the annotation,
     # since there is nothing to configure. An instance's property,
     # `tag[0].label`, counts only edits: an add would have placed an
     # instance of its own, a miss its annotation's line already shows.
-    private def property_misses(member : Domain::Member, name : String) : {Int32, Array(Line)}
+    private def property_misses(node : Domain::Node, name : String) : {Int32, Array(Line)}
       named, property = name.split('.', 2)
       instance = named.matches?(INSTANCE)
       named = named.sub(INSTANCE, "")
-      instance ||= instanced?(member, named)
+      instance ||= instanced?(node, named)
       rules = @trace.rules.select { |traced| set_properties(traced.rule, named, instance).any? { |own| same?(own, property) } }
       found = rules.flat_map do |traced|
         traced = traced.copy_with(order: traced.configure)
-        missed = misses(traced, member, configure: true)
+        missed = misses(traced, node, configure: true)
         next missed unless missed.empty? && edits?(traced.rule, named)
 
         filter = Filters::AnnotationFilter.new(named, traced.rule.position)
-        failure = @judged.lacking(traced.rule, member) { filter.failure(member) unless filter.matches?(member) }
+        failure = @judged.lacking(traced.rule, node) { filter.failure(node) unless filter.matches?(node) }
         next missed unless failure
 
         [MissLine.new(traced.rule, traced.order, traced.rule.selectors.each_index.to_a, failure, @trace.rank(traced.rule, true)).as(Line)]
@@ -203,9 +203,9 @@ module Bake::Output
       {rules.size, found}
     end
 
-    # The member holds the annotation as instances, each set on its own.
-    private def instanced?(member : Domain::Member, named : String) : Bool
-      member.multiple?(Domain::Naming.camel(named))
+    # The node holds the annotation as instances, each set on its own.
+    private def instanced?(node : Domain::Node, named : String) : Bool
+      node.multiple?(Domain::Naming.camel(named))
     end
 
     # The rule ends at the annotation, `::name`, to configure it.
@@ -213,21 +213,21 @@ module Bake::Output
       rule.pseudo_element.try { |part| same?(part.name, named) } || false
     end
 
-    # As the rule found the member when it ran.
-    private def misses(traced : Baking::TracedRule, member : Domain::Member, configure : Bool) : Array(Line)
-      found = @judged.misses(traced.rule, configure, member) || traced.rule.misses(member)
+    # As the rule found the node when it ran.
+    private def misses(traced : Baking::TracedRule, node : Domain::Node, configure : Bool) : Array(Line)
+      found = @judged.misses(traced.rule, configure, node) || traced.rule.misses(node)
       rank = @trace.rank(traced.rule, configure)
 
       found.map { |index, failure| MissLine.new(traced.rule, traced.order, [index], failure, rank).as(Line) }
     end
 
-    # Whether the member has the name when the run ends: the annotation, or
+    # Whether the node has the name when the run ends: the annotation, or
     # the annotation with the property set.
-    private def has?(member : Domain::Member, name : String) : Bool
-      return !member.field(name).nil? if field?(name)
+    private def has?(node : Domain::Node, name : String) : Bool
+      return !node.field(name).nil? if field?(name)
 
       named, _, property = name.partition('.')
-      entries = member.annotations(Domain::Names.id(named.sub(INSTANCE, "")))
+      entries = node.annotations(Domain::Names.id(named.sub(INSTANCE, "")))
       named.match(INSTANCE).try { |found| entries = [entries[found[1].to_i]?].compact }
       return !entries.empty? if property.empty?
 

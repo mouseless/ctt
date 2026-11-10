@@ -1,7 +1,7 @@
 require "./filter"
 
 module Bake::Filters
-  # The member's kind: the element in enrich targets (`type`), a pseudo-class
+  # The node's kind: the element in enrich targets (`type`), a pseudo-class
   # in compose ones (`:method`).
   struct KindFilter < Filter
     getter? pseudo : Bool
@@ -10,12 +10,12 @@ module Bake::Filters
       super(name, position)
     end
 
-    def matches?(member : Domain::Member) : Bool
-      member.kind_id == id
+    def matches?(node : Domain::Node) : Bool
+      node.kind_id == id
     end
 
-    def failure(member : Domain::Member) : Miss
-      Miss.new.text("expected kind to be ").value(to_s).text(" but it is ").value(member.kind.keyword)
+    def failure(node : Domain::Node) : Miss
+      Miss.new.text("expected kind to be ").value(to_s).text(" but it is ").value(node.kind.keyword)
     end
 
     def to_s(io : IO) : Nil

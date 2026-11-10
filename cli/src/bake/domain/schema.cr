@@ -1,7 +1,7 @@
 module Bake::Domain
-  # The model's shape, read from a JSON Schema: only `$defs`, local `$ref`s,
+  # The tree's shape, read from a JSON Schema: only `$defs`, local `$ref`s,
   # `default`, `type` and the built-in annotations schema mean anything here.
-  class Metamodel
+  class Schema
     DEFS        = "$defs"
     REF         = "$ref"
     LOCAL       = "#/$defs/"
@@ -19,7 +19,7 @@ module Bake::Domain
     def initialize(@root : Kind, @kinds : Hash(String, Kind))
     end
 
-    def self.from_json(json : JSON::Any) : Metamodel
+    def self.from_json(json : JSON::Any) : Schema
       defs = json[DEFS]?.try(&.as_h?) || {} of String => JSON::Any
       names = defs.keys.select { |name| kind?(name) }.to_set
       kinds = names.to_h { |name| {name, kind(name, defs[name], names)} }

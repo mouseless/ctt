@@ -3,12 +3,12 @@ module Bake::Baking
     Add
     Remove
     Edit
-    # A member's own field, `name` here the field's.
+    # A node's own field, `name` here the field's.
     Field
   end
 
   # One declaration of one rule, placed by its order: `name` is the
-  # annotation as written into the model, `multiple` whether adding it
+  # annotation as written into the tree, `multiple` whether adding it
   # appends, `targets` the kinds it may sit on (any when empty), `parent` the
   # add a block's edit belongs to, `key` what steps sort by.
   record Step, rule : Syntax::Rule, declaration : Syntax::Declaration, action : Action, name : String, name_id : Int32,
@@ -26,7 +26,7 @@ module Bake::Baking
     end
   end
 
-  # The sheets, checked and sorted: run on a model, it needs nothing else.
+  # The sheets, checked and sorted: run on a tree, it needs nothing else.
   class Program
     getter steps : Array(Step)
     getter rules : Array(TracedRule)
@@ -39,115 +39,115 @@ module Bake::Baking
     end
 
     # Each step sees what earlier ones did. The trace is recorded only when
-    # asked, for inspect, which then keeps a copy of the model as it was, to
+    # asked, for inspect, which then keeps a copy of the tree as it was, to
     # replay for misses.
-    def run(model : Domain::Model, traced : Bool = false) : Result
-      before = model.copy if traced
+    def run(tree : Domain::Tree, traced : Bool = false) : Result
+      before = tree.copy if traced
       trace = Trace.new(rules, traced)
-      execute(model, trace)
+      execute(tree, trace)
 
-      Result.new(model, trace, before.try { |copy| Replay.new(self, copy) })
+      Result.new(tree, trace, before.try { |copy| Replay.new(self, copy) })
     end
 
-    # The run again on `model`, recording how changing rules found the
-    # members at `indexes` when each ran.
-    def replay(model : Domain::Model, indexes : Array(Int32)) : Trace
-      trace = Trace.new(rules, false, indexes.map { |index| model.members[index] })
-      execute(model, trace)
+    # The run again on `tree`, recording how changing rules found the
+    # nodes at `indexes` when each ran.
+    def replay(tree : Domain::Tree, indexes : Array(Int32)) : Trace
+      trace = Trace.new(rules, false, indexes.map { |index| tree.nodes[index] })
+      execute(tree, trace)
 
       trace
     end
 
-    private def execute(model : Domain::Model, trace : Trace) : Nil
-      model.members.each { |member| trace.start(member) }
-      index = MemberIndex.new(model.members)
-      placed = {} of Int32 => Array({Domain::Member, Domain::Annotation})
+    private def execute(tree : Domain::Tree, trace : Trace) : Nil
+      tree.nodes.each { |node| trace.start(node) }
+      index = NodeIndex.new(tree.nodes)
+      placed = {} of Int32 => Array({Domain::Node, Domain::Annotation})
       origins = {} of UInt64 => Position
       steps.each_with_index do |step, rank|
         trace.reach(step, rank)
         trace.snapshot(step)
         if parent = step.parent
-          placed[parent]?.try(&.each { |member, entry| edit(step, member, entry, trace) })
+          placed[parent]?.try(&.each { |node, entry| edit(step, node, entry, trace) })
         elsif step.action.field?
-          index.candidates(step.rule).each { |member| edit_field(step, member, trace) if step.rule.matches?(member) }
+          index.candidates(step.rule).each { |node| edit_field(step, node, trace) if step.rule.matches?(node) }
         elsif step.action.edit?
-          index.annotated_with(step.name_id).each { |member| edit(step, member, nil, trace) if step.rule.matches?(member) }
+          index.annotated_with(step.name_id).each { |node| edit(step, node, nil, trace) if step.rule.matches?(node) }
         else
-          index.candidates(step.rule).each { |member| build(step, member, trace, index, placed, origins) if step.rule.matches?(member) }
+          index.candidates(step.rule).each { |node| build(step, node, trace, index, placed, origins) if step.rule.matches?(node) }
         end
       end
 
-      check_required(model, origins)
+      check_required(tree, origins)
     end
 
     # Every annotation has its non-nullable properties by the end; a missing
-    # one fails where the annotation came from, the rule or the model.
-    private def check_required(model : Domain::Model, origins : Hash(UInt64, Position)) : Nil
-      model.members.each do |member|
-        member.annotations.each do |entry|
+    # one fails where the annotation came from, the rule or the tree.
+    private def check_required(tree : Domain::Tree, origins : Hash(UInt64, Position)) : Nil
+      tree.nodes.each do |node|
+        node.annotations.each do |entry|
           missing = (required[entry.name]? || next).find { |property| !entry.properties.has_key?(Domain::Naming.camel(property)) } || next
 
-          raise MissingPropertyError.new(origins[entry.properties.object_id]? || model.source, member, Domain::Naming.kebab(entry.name), missing)
+          raise MissingPropertyError.new(origins[entry.properties.object_id]? || tree.source, node, Domain::Naming.kebab(entry.name), missing)
         end
       end
     end
 
-    private def build(step : Step, member : Domain::Member, trace : Trace, index : MemberIndex,
-                      placed : Hash(Int32, Array({Domain::Member, Domain::Annotation})), origins : Hash(UInt64, Position)) : Nil
+    private def build(step : Step, node : Domain::Node, trace : Trace, index : NodeIndex,
+                      placed : Hash(Int32, Array({Domain::Node, Domain::Annotation})), origins : Hash(UInt64, Position)) : Nil
       unchanged = false
       if step.action.add?
-        return unless step.targets.empty? || step.targets.includes?(member.kind_id)
+        return unless step.targets.empty? || step.targets.includes?(node.kind_id)
 
-        entry = member.add(step.name, step.multiple)
-        index.annotated(member, step.name_id)
-        (placed[step.sequence] ||= [] of {Domain::Member, Domain::Annotation}) << {member, entry}
+        entry = node.add(step.name, step.multiple)
+        index.annotated(node, step.name_id)
+        (placed[step.sequence] ||= [] of {Domain::Node, Domain::Annotation}) << {node, entry}
         origins[entry.properties.object_id] = step.rule.position
       else
-        unchanged = member.remove(step.name) { |entry| step.picks?(entry) }.empty?
-        index.unannotated(member, step.name_id) unless member.annotated?(step.name_id)
+        unchanged = node.remove(step.name) { |entry| step.picks?(entry) }.empty?
+        index.unannotated(node, step.name_id) unless node.annotated?(step.name_id)
       end
 
       return unless trace.recording?
 
       verb = Compiler::VERBS[step.declaration.property]
-      trace.log(member, TraceEntry.new(verb, step.subject, step.rule, step.order, paths(step, member), nil, step.multiple, unchanged: unchanged))
+      trace.log(node, TraceEntry.new(verb, step.subject, step.rule, step.order, paths(step, node), nil, step.multiple, unchanged: unchanged))
     end
 
     # A property edited on an annotation: the very one an `add` block's add
     # placed, or the instances of the one a rule's `::name` edits.
-    private def edit(step : Step, member : Domain::Member, entry : Domain::Annotation?, trace : Trace) : Nil
+    private def edit(step : Step, node : Domain::Node, entry : Domain::Annotation?, trace : Trace) : Nil
       property = step.property.not_nil!
       value = step.value.not_nil!
       instances = if entry
-                    member.edit(entry, property, value) ? [entry] : [] of Domain::Annotation
+                    node.edit(entry, property, value) ? [entry] : [] of Domain::Annotation
                   else
-                    member.edit(step.name, property, value) { |found| step.picks?(found) }
+                    node.edit(step.name, property, value) { |found| step.picks?(found) }
                   end
       return unless trace.recording?
 
       subject = "#{step.subject}.#{property}"
       text = step.declaration.value.to_json_any.to_json
       instances.each do |instance|
-        trace.log(member, TraceEntry.new(Trace::EDITED, subject, step.rule, step.order, paths(step, member), text, step.multiple, instance: instance.properties.object_id))
+        trace.log(node, TraceEntry.new(Trace::EDITED, subject, step.rule, step.order, paths(step, node), text, step.multiple, instance: instance.properties.object_id))
       end
     end
 
-    # A member's own field; `none` sets it to null. The first change to a
-    # field the model gave logs the model's value under it.
-    private def edit_field(step : Step, member : Domain::Member, trace : Trace) : Nil
+    # A node's own field; `none` sets it to null. The first change to a
+    # field the tree gave logs the tree's value under it.
+    private def edit_field(step : Step, node : Domain::Node, trace : Trace) : Nil
       value = step.value.not_nil!
       if trace.recording?
-        before = member.field(step.name)
-        trace.start_field(member, step.name, before) if before
+        before = node.field(step.name)
+        trace.start_field(node, step.name, before) if before
       end
-      member.edit_field(step.name, value)
+      node.edit_field(step.name, value)
       return unless trace.recording?
 
-      trace.log(member, TraceEntry.new(Trace::EDITED, step.name, step.rule, step.order, paths(step, member), value.to_json))
+      trace.log(node, TraceEntry.new(Trace::EDITED, step.name, step.rule, step.order, paths(step, node), value.to_json))
     end
 
-    private def paths(step : Step, member : Domain::Member) : Array(Int32)
-      step.rule.selectors.each_index.select { |at| step.rule.selectors[at].matches?(member) }.to_a
+    private def paths(step : Step, node : Domain::Node) : Array(Int32)
+      step.rule.selectors.each_index.select { |at| step.rule.selectors[at].matches?(node) }.to_a
     end
   end
 end

@@ -1,7 +1,7 @@
 module Bake::Domain
-  # A `$def` of the metamodel that holds annotations; `children` are its
+  # A `$def` of the schema that holds annotations; `children` are its
   # fields listing other kinds, `references` its fields holding another
-  # member's ref ID (`x-ref`), `defaults` fill missing fields on load,
+  # node's ref ID (`x-ref`), `defaults` fill missing fields on load,
   # `fields` are every property it declares, and `types` the JSON Schema
   # types of those that say.
   record Kind, name : String, children : Array({String, String}), references : Hash(String, String), defaults : Hash(String, JSON::Any),

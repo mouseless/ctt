@@ -1,27 +1,27 @@
 module Bake::Domain
-  # One annotation on a member: its name as the model keys it, that name's
+  # One annotation on a node: its name as the tree keys it, that name's
   # id, and its properties, the live object an edit changes.
   record Annotation, name : String, id : Int32, properties : Hash(String, JSON::Any)
 
-  # A member of a kind, wrapping its own JSON object: edits change the JSON,
-  # which is what the model exports.
-  class Member
+  # A node of a kind, wrapping its own JSON object: edits change the JSON,
+  # which is what the tree exports.
+  class Node
     NAME        = "id"
     ANNOTATIONS = "$annotations"
 
     getter kind : Kind
     getter json : Hash(String, JSON::Any)
-    getter owner : Member?
-    getter children = [] of Member
+    getter owner : Node?
+    getter children = [] of Node
     getter name_id : Int32
     getter kind_id : Int32
     getter annotations : Array(Annotation)
-    # The member's place in the model, so candidates keep the model's order.
+    # The node's place in the tree, so candidates keep the tree's order.
     property index = 0
-    # Members this one's `x-ref` fields name, by the field's name id.
-    getter references = {} of Int32 => Member
+    # Nodes this one's `x-ref` fields name, by the field's name id.
+    getter references = {} of Int32 => Node
 
-    def initialize(@kind : Kind, @json : Hash(String, JSON::Any), @owner : Member? = nil)
+    def initialize(@kind : Kind, @json : Hash(String, JSON::Any), @owner : Node? = nil)
       @name_id = Names.id(name)
       @kind_id = Names.id(kind.keyword)
       @annotations = read_annotations
@@ -35,7 +35,7 @@ module Bake::Domain
       "#{kind.keyword} #{ref_id}"
     end
 
-    # The names joined by '.' as the model writes them, unescaped: what its
+    # The names joined by '.' as the tree writes them, unescaped: what its
     # references name.
     def path : String
       owner_path = owner.try(&.path)
@@ -43,7 +43,7 @@ module Bake::Domain
       owner_path ? "#{owner_path}.#{name}" : name
     end
 
-    # The owners' ids and this member's own, joined by '.'; a '.' inside a
+    # The owners' ids and this node's own, joined by '.'; a '.' inside a
     # name is written `\.`, and a '\' as `\\`, so the id stays unambiguous.
     def ref_id : String
       own = name.gsub('\\', "\\\\").gsub('.', "\\.")
@@ -104,12 +104,12 @@ module Bake::Domain
       found
     end
 
-    # Whether the model holds the annotation as a list, every add kept.
+    # Whether the tree holds the annotation as a list, every add kept.
     def multiple?(name : String) : Bool
       !json[ANNOTATIONS]?.try(&.[name]?).try(&.as_a?).nil?
     end
 
-    # Edits a property on this very annotation, if the member still has it.
+    # Edits a property on this very annotation, if the node still has it.
     def edit(entry : Annotation, property : String, value : JSON::Any) : Bool
       return false unless annotations.any?(&.properties.same?(entry.properties))
 
@@ -117,13 +117,13 @@ module Bake::Domain
       true
     end
 
-    # Edits one of the member's fields, by a sheet's name; `none` sets it to
+    # Edits one of the node's fields, by a sheet's name; `none` sets it to
     # null, as on an annotation's property.
     def edit_field(name : String, value : JSON::Any) : Nil
       json[field_key(name)] = value
     end
 
-    # A field's value, by a sheet's name; nil when the member has none.
+    # A field's value, by a sheet's name; nil when the node has none.
     def field(name : String) : JSON::Any?
       json[field_key(name)]?.try { |value| value unless value.raw.nil? }
     end
@@ -132,7 +132,7 @@ module Bake::Domain
       kind.field(name) || Naming.camel(name)
     end
 
-    # Back to the model's shape for export: an annotation with no property
+    # Back to the tree's shape for export: an annotation with no property
     # set is `true`.
     def finish : Nil
       json[ANNOTATIONS]?.try &.as_h.transform_values! do |value|
@@ -145,9 +145,9 @@ module Bake::Domain
       value.as_h?.try(&.empty?) ? JSON::Any.new(true) : value
     end
 
-    # What `[field ...]` filters: the member a reference names, or the
+    # What `[field ...]` filters: the node a reference names, or the
     # nearest owner of that kind.
-    def related(field : String) : Member?
+    def related(field : String) : Node?
       id = Names.id(field)
       references[id]?.try { |target| return target }
 
@@ -159,12 +159,12 @@ module Bake::Domain
       end
     end
 
-    def self_and_descendants : Array(Member)
+    def self_and_descendants : Array(Node)
       [self] + children.flat_map(&.self_and_descendants)
     end
 
     # Each instance of each annotation, its properties the live object in the
-    # model's `$annotations`: `true` there is read as no properties.
+    # tree's `$annotations`: `true` there is read as no properties.
     private def read_annotations : Array(Annotation)
       map = json[ANNOTATIONS]?.try(&.as_h?) || return [] of Annotation
       map.keys.flat_map do |name|
