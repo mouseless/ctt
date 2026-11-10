@@ -1,1 +1,1 @@
-define metamodel { src: "./schema.json"; }
+@import source schema "./source.schema.json";

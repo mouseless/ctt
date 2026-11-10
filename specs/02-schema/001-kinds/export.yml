@@ -1,22 +1,19 @@
 match: exact
 expected:
-  model:
+  source:
     modules:
-    - name: Sales
+    - id: Sales
       tables:
-      - name: Orders
-        $annotations:
-          audited: true
+      - id: Orders
+        audited: true
         schema: dbo
         columns:
-        - name: Id
+        - id: Id
           type: int
-        - name: Total
-          $annotations:
-            money: true
+        - id: Total
+          money: true
           type: decimal
-      - name: Customers
-        $annotations:
-          audited: true
+      - id: Customers
+        audited: true
         schema: crm
         columns: []

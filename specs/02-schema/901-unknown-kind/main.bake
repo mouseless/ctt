@@ -1,9 +1,5 @@
-define metamodel { src: "./schema.json"; }
+@import source schema "./source.schema.json";
 
-define annotation {
-  audited { target: table; }
-}
-
-annotations {
-  type { add: audited; }
+@source {
+  type { audited: true; }
 }

@@ -1,17 +1,16 @@
 module Bake::Domain
   # The tree's shape, read from a JSON Schema: only `$defs`, local `$ref`s,
-  # `default`, `type` and the built-in annotations schema mean anything here.
+  # `default`, `type` and `x-ref` mean anything here.
   class Schema
-    DEFS        = "$defs"
-    REF         = "$ref"
-    LOCAL       = "#/$defs/"
-    ANNOTATIONS = "bake:annotations"
-    PROPERTIES  = "properties"
-    ITEMS       = "items"
-    DEFAULT     = "default"
-    TYPE        = "type"
-    X_REF       = "x-ref"
-    ROOT        = "(root)"
+    DEFS       = "$defs"
+    REF        = "$ref"
+    LOCAL      = "#/$defs/"
+    PROPERTIES = "properties"
+    ITEMS      = "items"
+    DEFAULT    = "default"
+    TYPE       = "type"
+    X_REF      = "x-ref"
+    ROOT       = "(root)"
 
     getter root : Kind
     getter kinds : Hash(String, Kind)
@@ -19,7 +18,10 @@ module Bake::Domain
     def initialize(@root : Kind, @kinds : Hash(String, Kind))
     end
 
-    def self.from_json(json : JSON::Any) : Schema
+    # `file` is where the JSON came from, for errors.
+    def self.from_json(json : JSON::Any, file : String) : Schema
+      external(json).try { |ref| raise ExternalRefError.new(file, ref) }
+
       defs = json[DEFS]?.try(&.as_h?) || {} of String => JSON::Any
       names = defs.keys.select { |name| kind?(name) }.to_set
       kinds = names.to_h { |name| {name, kind(name, defs[name], names)} }
@@ -66,12 +68,25 @@ module Bake::Domain
       schema[PROPERTIES]?.try(&.as_h?) || {} of String => JSON::Any
     end
 
-    # The `$def` a schema refers to, if it refers to one in this document.
+    # The first `$ref` anywhere in the document that points outside it.
+    private def self.external(json : JSON::Any) : String?
+      if object = json.as_h?
+        ref = object[REF]?.try(&.as_s?)
+        return ref if ref && !ref.starts_with?(LOCAL)
+
+        object.each_value { |value| external(value).try { |found| return found } }
+      elsif array = json.as_a?
+        array.each { |value| external(value).try { |found| return found } }
+      end
+
+      nil
+    end
+
+    # The `$def` a schema refers to, if it refers to one; every `$ref` is
+    # local by now.
     private def self.reference(schema : JSON::Any) : String?
       ref = schema[REF]?.try(&.as_s?)
-      return nil if ref.nil? || ref == ANNOTATIONS
-
-      raise OutsideRefError.new(ref) unless ref.starts_with?(LOCAL)
+      return nil unless ref
 
       ref.lchop(LOCAL)
     end

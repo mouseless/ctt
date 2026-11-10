@@ -1,4 +1,4 @@
-- command: bake inspect annotations 'column#total'
+- command: bake inspect source 'column#total'
   expected:
   - members:
     - member: Sales.Orders.Total
@@ -6,11 +6,8 @@
       names:
       - name: money
         history:
-        - standing: true
-          action: add
-          result: applied
-          rule: {line: 21}
-- command: bake inspect annotations 'table'
+        - {standing: true, action: edit, result: applied, value: true, rule: {line: 16}}
+- command: bake inspect source 'table'
   expected:
   - members:
     - member: Sales.Orders
@@ -18,16 +15,10 @@
       names:
       - name: audited
         history:
-        - standing: true
-          action: add
-          result: applied
-          rule: {line: 22}
+        - {standing: true, action: edit, result: applied, value: true, rule: {line: 17}}
     - member: Sales.Customers
       kind: table
       names:
       - name: audited
         history:
-        - standing: true
-          action: add
-          result: applied
-          rule: {line: 22}
+        - {standing: true, action: edit, result: applied, value: true, rule: {line: 17}}

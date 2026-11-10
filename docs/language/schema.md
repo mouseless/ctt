@@ -2,7 +2,9 @@
 
 > [!WARNING]
 >
-> Not built yet: target schemas.
+> Not built yet: target schemas, kinds and attributes written in `@source
+> schema`, either as a block or as inline JSON Schema, and inline kinds, a kind
+> inside a kind or nested in its `$defs`.
 
 A schema is a tree's shape: its kinds, and the attributes each kind's nodes
 have. This page covers kinds and schema files, leaving attribute types to

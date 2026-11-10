@@ -1,0 +1,11 @@
+{
+  "$defs": {
+    "Button": {},
+    "Card": {},
+    "Grid": {},
+    "Image": {},
+    "List": {},
+    "Table": {},
+    "Text": {}
+  }
+}

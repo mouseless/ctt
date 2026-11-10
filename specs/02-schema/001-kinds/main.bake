@@ -1,23 +1,18 @@
-define metamodel { src: "./schema.json"; }
-define model {
+@import source schema "./source.schema.json";
+@source tree {
   "modules": [
     {
-      "name": "Sales",
+      "id": "Sales",
       "tables": [
-        { "name": "Orders", "columns": [{ "name": "Id", "type": "int" }, { "name": "Total", "type": "decimal" }] },
-        { "name": "Customers", "schema": "crm" }
+        { "id": "Orders", "columns": [{ "id": "Id", "type": "int" }, { "id": "Total", "type": "decimal" }] },
+        { "id": "Customers", "schema": "crm" }
       ]
     }
   ]
 }
 
-define annotation {
-  money { target: column; }
-  audited { target: table; }
-}
-
-annotations {
+@source {
   /* totals are money */
-  table#orders column#total { add: money; }
-  module#sales table { add: audited; }
+  table#orders column#total { money: true; }
+  module#sales table { audited: true; }
 }

@@ -55,7 +55,9 @@ error macros) as the case comes back, and its message as errors.md words it:
 - [x] the rest of sheet: requires in depth, paths, comments as reasons,
       syntax errors, unknown at-rules; names go with tree's IDs
 - [ ] tree, schema and attribute: inline trees, merging, IDs, kinds, attributes;
-      tree's three cases done (`001-id`, `002-ref-id`, `003-merging`)
+      tree's three cases done (`001-id`, `002-ref-id`, `003-merging`);
+      schema's done but `002-root-attribute`, which waits for `@source schema`
+      to read kinds and attributes
 - [ ] extension and cross-link: marks, child nodes, their lists, `ref()`;
       `schema_parser_spec.cr`'s examples, pending, turning green with
       `@source schema`'s parser;

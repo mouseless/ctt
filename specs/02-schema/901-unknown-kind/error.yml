@@ -1,6 +1,7 @@
 expected:
+  code: unknown-name
   file: main.bake
-  line: 8
+  line: 4
   column: 3
   severity: error
-  message: "unknown kind 'type'; the metamodel's kinds are module, table and column"
+  message: "unknown kind 'type'; the schema's only kind is table"

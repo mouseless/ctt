@@ -27,9 +27,9 @@ module Bake::Loading
       merged = nil.as(JSON::Any?)
       first = nil.as(String?)
       trees.each do |source, folder|
-        documents(source, folder).each do |shown, text, origin|
-          json = parse(text, shown, origin)
-          first ||= shown
+        texts(source, folder).each do |text|
+          json = text.parse
+          first ||= text.shown
           merged ? Domain::Merge.merge(merged, json, schema) : (merged = json)
         end
       end
@@ -45,50 +45,38 @@ module Bake::Loading
 
     private def schema : Domain::Schema?
       source, folder = @sources.reverse.find { |source, _| source.kind == Parsing::ImportParser::SCHEMA } || return nil
-      shown, text, origin = read(source, folder)
-      json = parse(text, shown, origin)
+      text = read(source, folder)
+      json = text.parse
 
       begin
-        Domain::Schema.from_json(json)
+        Domain::Schema.from_json(json, text.shown)
       rescue error : ArgumentError
-        raise Diagnostics::TreeError.new(shown, error.message.to_s)
+        raise Diagnostics::TreeError.new(text.shown, error.message.to_s)
       end
     end
 
-    # The file shown in errors, its text and, for inline JSON, where it starts.
-    private def read(source : Syntax::Source, folder : Path) : {String, String, Position?}
-      documents(source, folder).first? || raise MissingSourceFileError.new(source.position, source.kind)
+    # The source's first text; a schema reads one.
+    private def read(source : Syntax::Source, folder : Path) : JsonText
+      texts(source, folder).first? || raise MissingSourceFileError.new(source.position, source.kind)
     end
 
     # A glob `src` reads every file it matches, in path order; nothing is fine.
-    private def documents(source : Syntax::Source, folder : Path) : Array({String, String, Position?})
+    private def texts(source : Syntax::Source, folder : Path) : Array(JsonText)
       if json = source.json
-        return [{json.position.file, json.text, json.position.as(Position?)}]
+        return [JsonText.new(json.position.file, json.text, json.position)]
       end
 
       src = source.src.not_nil!
-      return Paths.glob(src.text, folder, @libs).map { |file| document(file) } if src.text.includes?(Bundle::ANY)
+      return Paths.glob(src.text, folder, @libs).map { |file| file_text(file) } if src.text.includes?(Bundle::ANY)
 
       path = Paths.resolve(src.text, folder, @libs)
       raise MissingFileError.new(src.position, src.text) unless path && File.file?(path)
 
-      [document(path)]
+      [file_text(path)]
     end
 
-    private def document(path : Path) : {String, String, Position?}
-      {path.relative_to(@base).to_posix.to_s, File.read(path), nil.as(Position?)}
-    end
-
-    private def parse(text : String, shown : String, origin : Position?) : JSON::Any
-      JSON.parse(text)
-    rescue error : JSON::ParseException
-      line, column = error.line_number, error.column_number
-      if origin
-        column += origin.column - 1 if line == 1
-        line += origin.line - 1
-      end
-
-      raise Diagnostics::InvalidJsonError.new(Position.new(shown, line, column), error.message.to_s)
+    private def file_text(path : Path) : JsonText
+      JsonText.new(path.relative_to(@base).to_posix.to_s, File.read(path))
     end
   end
 end

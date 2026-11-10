@@ -1,5 +1,10 @@
 # Errors
 
+> [!WARNING]
+>
+> Not built yet: a line and column inside a schema file, so
+> [`external-ref`](#external-ref) points at the file.
+
 Every error below fails the build, pointing at the rule and, when it has one,
 its reason; a warning, marked as one, uses the same format. A development build
 (`--mode development`, the default) reports warnings and goes on, and a
@@ -654,7 +659,8 @@ type { entity: auto; }
 ## `unknown-name`
 
 An at-rule, a kind, a tier, a level, a function or a setting that nothing
-defines. The message names the closest known one.
+defines. The message names the closest known one, and for a kind also lists the
+schema's kinds, or the five closest of a schema with more.
 
 ```css
 @sorce { type { entity: auto; } }

@@ -25,6 +25,11 @@ MIGRATED = Set{
   "01-tree/001-id",
   "01-tree/002-ref-id",
   "01-tree/003-merging",
+  "02-schema/001-kinds",
+  "02-schema/901-unknown-kind",
+  "02-schema/902-misspelled-kind",
+  "02-schema/903-external-ref",
+  "02-schema/904-many-kinds",
 }
 # TEMP: baked's conventions as sheets, run like a case until the corpus holds
 # them (evals/baked-coverage/README.md). Remove with the folder: this, its

@@ -1,0 +1,5 @@
+@import source schema "./source.schema.json";
+
+@source {
+  slider { visible: true; }
+}

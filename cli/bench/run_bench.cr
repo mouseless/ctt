@@ -33,7 +33,7 @@ def sheet(rules : Int32, types : Int32) : String
   end
 end
 
-schema = Bake::Domain::Schema.from_json(JSON.parse(File.read(SCHEMA)))
+schema = Bake::Domain::Schema.from_json(JSON.parse(File.read(SCHEMA)), SCHEMA)
 [{100, 100}, {1_000, 1_000}, {1_000, 10_000}].each do |types, rules|
   folder = Path[File.tempname("bake-bench")]
   Dir.mkdir_p(folder)

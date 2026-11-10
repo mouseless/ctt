@@ -8,16 +8,15 @@
     "Module": {
       "type": "object",
       "properties": {
-        "name": { "type": "string" },
-        "$annotations": { "$ref": "bake:annotations" },
+        "id": { "type": "string" },
         "tables": { "type": "array", "items": { "$ref": "#/$defs/Table" }, "default": [] }
       }
     },
     "Table": {
       "type": "object",
       "properties": {
-        "name": { "type": "string" },
-        "$annotations": { "$ref": "bake:annotations" },
+        "id": { "type": "string" },
+        "audited": { "type": "boolean" },
         "schema": { "type": "string", "default": "dbo" },
         "columns": { "type": "array", "items": { "$ref": "#/$defs/Column" }, "default": [] }
       }
@@ -25,11 +24,10 @@
     "Column": {
       "type": "object",
       "properties": {
-        "name": { "type": "string" },
-        "$annotations": { "$ref": "bake:annotations" },
-        "type": { "$ref": "#/$defs/SqlType" }
+        "id": { "type": "string" },
+        "money": { "type": "boolean" },
+        "type": { "type": "string", "enum": ["int", "decimal", "text"] }
       }
-    },
-    "SqlType": { "type": "string", "enum": ["int", "decimal", "text"] }
+    }
   }
 }

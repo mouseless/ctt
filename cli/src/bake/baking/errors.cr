@@ -41,15 +41,32 @@ module Bake::Baking
   sheet_error UnknownAnnotationError, name : String, candidates : Enumerable(String) = [] of String, message: "unknown annotation '#{name}'#{Diagnostics::Hint.for(name, candidates)}"
   sheet_error UnknownFieldError, kind : String, field : String, message: "'#{kind}' has no field '#{field}'"
   # An unknown kind, with the schema's kinds listed: a reader without the
-  # schema learns them from one `bake check`.
-  sheet_error UnknownKindError, kind : String, kinds : Enumerable(String), message: UnknownKindError.text(kind, kinds.to_a) do
+  # schema learns them from one `bake check`. Past `LISTED`, the closest.
+  sheet_error UnknownKindError < Diagnostics::UnknownNameError, kind : String, kinds : Enumerable(String), message: UnknownKindError.text(kind, kinds.to_a) do
+    LISTED = 5
+
     def self.text(kind : String, kinds : Array(String)) : String
       text = "unknown kind '#{kind}'"
       hint = Diagnostics::Hint.for(kind, kinds)
       return text + hint if kinds.empty?
 
-      listed = kinds.size == 1 ? "only kind is #{kinds.first}" : "kinds are #{kinds[...-1].join(", ")} and #{kinds.last}"
-      hint.empty? ? "#{text}; the metamodel's #{listed}" : "#{text}#{hint} The metamodel's #{listed}"
+      listed = listed(kind, kinds)
+      hint.empty? ? "#{text}; the #{listed}" : "#{text}#{hint} The #{listed}"
+    end
+
+    # "schema's kinds are a, b and c"; past `LISTED`, the closest to `kind`,
+    # a tie kept in the schema's order.
+    private def self.listed(kind : String, kinds : Array(String)) : String
+      return "schema's only kind is #{kinds.first}" if kinds.size == 1
+      return "schema's kinds are #{joined(kinds)}" if kinds.size <= LISTED
+
+      closest = kinds.each_with_index.to_a.sort_by { |name, index| {Levenshtein.distance(kind, name), index} }
+
+      "closest kinds are #{joined(closest.first(LISTED).map(&.[0]))} (#{kinds.size} in all)"
+    end
+
+    private def self.joined(names : Array(String)) : String
+      "#{names[...-1].join(", ")} and #{names.last}"
     end
   end
   sheet_error UnknownLayerError, name : String, names : Enumerable(String), message: "unknown tier or level '#{name}'#{Diagnostics::Hint.for(name, names)}"
