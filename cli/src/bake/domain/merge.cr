@@ -1,6 +1,7 @@
 module Bake::Domain
-  # Folds one tree's JSON into another's, deeply, by id: the later wins per
-  # field, child arrays merge by id the same way, and new nodes are added.
+  # Folds one tree's JSON into another's, deeply, by ID: the later wins per
+  # field, child arrays merge by ID the same way, and new nodes, or nodes of a
+  # kind declaring no ID, are added.
   module Merge
     def self.merge(base : JSON::Any, patch : JSON::Any, schema : Schema) : Nil
       fold(base.as_h, patch.as_h, schema.root, schema)
@@ -29,7 +30,8 @@ module Bake::Domain
       schema : Schema,
     ) : Array(JSON::Any)
       patch.each do |item|
-        if same = base.find { |existing| id(existing) && id(existing) == id(item) }
+        own = id(item, kind)
+        if own && (same = base.find { |existing| id(existing, kind) == own })
           fold(same.as_h, item.as_h, kind, schema)
         else
           base << item
@@ -43,7 +45,10 @@ module Bake::Domain
       value.try(&.as_a?).try(&.dup) || [] of JSON::Any
     end
 
-    private def self.id(item : JSON::Any) : String?
+    # An item's given ID; on a kind not declaring it, an `id` is no ID.
+    private def self.id(item : JSON::Any, kind : Kind) : String?
+      return unless kind.fields.includes?(Node::NAME)
+
       item[Node::NAME]?.try(&.as_s?)
     end
   end

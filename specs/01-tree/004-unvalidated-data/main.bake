@@ -2,6 +2,7 @@
 
 @source tree {
   "nodes": [
-    { "id": "Unvalidated", "undeclared": "kept" }
+    { "id": "Undeclared", "undeclared": "dropped" },
+    { "id": "Null", "flag": null }
   ]
 }

@@ -14,6 +14,8 @@ module Bake::Domain
     ROOT       = "(root)"
 
     OPTIONAL = "null"
+    # The only type an ID takes.
+    ID_TYPE = "string"
 
     getter root : Kind
     getter kinds : Hash(String, Kind)
@@ -108,6 +110,9 @@ module Bake::Domain
       properties(schema).each do |field, property|
         property[DEFAULT]?.try { |value| defaults[field] = value }
         property[TYPE]?.try { |type| types[field] = type.as_a?.try(&.compact_map(&.as_s?)) || [type.as_s? || next] }
+        if field == Node::NAME && ((types[field]? || [] of String) - [OPTIONAL, ID_TYPE]).any?
+          raise InvalidTypeError.new(file, field)
+        end
         property[X_REF]?.try(&.as_s?).try do |target|
           raise UnknownRefKindError.new(target) unless names.includes?(target)
 

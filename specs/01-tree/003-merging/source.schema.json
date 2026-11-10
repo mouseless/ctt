@@ -7,12 +7,18 @@
       "properties": {
         "id": { "type": "string" },
         "overridden": { "type": "string" },
-        "fields": { "type": "array", "items": { "$ref": "#/$defs/Field" } }
+        "fields": { "type": "array", "items": { "$ref": "#/$defs/Field" } },
+        "unnamed": { "type": "array", "items": { "$ref": "#/$defs/Unnamed" } }
       }
     },
     "Field": {
       "properties": {
         "id": { "type": "string" }
+      }
+    },
+    "Unnamed": {
+      "properties": {
+        "text": { "type": "string" }
       }
     }
   }

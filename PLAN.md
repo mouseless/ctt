@@ -69,21 +69,14 @@ error macros) as the case comes back, and its message as errors.md words it:
 - [x] settle the spec gaps before the code: IDs, lists, `empty`, lists of marks
       and `.x` on a ref, all in the docs
 - [ ] IDs, cases in `01-tree`, as [tree.md](docs/language/tree.md#id) and
-      [inspect.md](docs/inspect.md#more) say. Built: `005-generated-id`,
-      `006-missing-id`, `007-id-prefix`, `008-shadow-id`,
-      `009-nested-generated-id` (`Domain::Id`; a given ID only where the kind
-      declares it, any other a generated one, never defaulted nor
-      `required-missing`; headings by kind and ref ID, shortened; `#x` and
-      `--id` by a prefix of 6 hex digits at least; `[id...]` reading a generated
-      ID). Left, bulk 2, loading through the schema: an attribute the schema
-      doesn't declare never read into the tree, so never merged by or exported:
-      `01-tree/004-unvalidated-data` expects it dropped, and `Merge.id` stops
-      matching on an undeclared `id`; a `null` in the tree read as missing; a
-      tree value of the wrong type a `type-mismatch` at the `@source tree` block
-      or the file (the JSON parser gives no per-value positions),
-      `903-tree-type-mismatch`; an ID declared as anything but `string` an
-      `invalid-type`, `904-id-not-string`. The shown prefix growing on a clash
-      goes with `16-output`
+      [inspect.md](docs/inspect.md#more) say. Built: `003-merging` (by ID only
+      where declared), `004-unvalidated-data` (undeclared attributes and `null`
+      dropped), `005-generated-id`, `006-missing-id`, `007-id-prefix`,
+      `008-shadow-id`, `009-nested-generated-id`, `903-tree-type-mismatch`,
+      `904-id-not-string`. Left: `id: number;` in a `@source schema` block an
+      `invalid-type` too (only a schema file checks it), with `02-schema`'s
+      cases; `004-unvalidated-data` renamed after what it now checks, a move
+      first; the shown prefix growing on a clash goes with `16-output`
 - [ ] lists on attributes ([attribute.md](docs/language/attribute.md#lists)):
       list values (`aliases: string*`), comma values, a set, `exclude()`,
       `select()`, `{ ... }`, `empty`
@@ -208,3 +201,11 @@ as the target's per-node phases need it
       knowing, is in the spec; each finding fixed in the case or the doc
 - [ ] a three persona inconcistency probe run
 - [ ] a grammar probe run, its gaps added to the roadmap
+- [ ] a perf test: `make bench` (`cli/bench/`) in the new syntax, on a tree of
+      thousands of nodes without given IDs in long lists, compared with the run
+      before this item: the load's type check and dropping of undeclared
+      attributes, generated IDs hashed per node (`Node#id`, memoized), `#x` that
+      may be a generated prefix narrowing by kind instead of the name index
+      (`NodeIndex`), and inspect's short IDs comparing each node with all its
+      siblings (`Id#shown`, quadratic in a list's length); a slowdown fixed or
+      recorded in [docs/speed.md](docs/speed.md)

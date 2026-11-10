@@ -2,6 +2,7 @@ match: exact
 expected:
   source:
     nodes:
-    - id: Unvalidated
-      undeclared: kept
+    - id: Undeclared
+      children: []
+    - id: "Null"
       children: []

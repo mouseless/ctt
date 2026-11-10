@@ -204,13 +204,16 @@ names, and `Exports` every sheet's [`@export`](language/export.md).
 
 ```text
 @import source schema ─▶ Schema ◀── Schema#declare ◀── @source schema { ... }
-@import source tree ──┬─▶ JsonText ─▶ Merge, by ID ─▶ Tree
+@import source tree ──┬─▶ JsonText ─▶ type check ─▶ Merge, by ID ─▶ Tree
 @source tree { ... } ─╯
 ```
 
 It starts from the imported schema, or `Schema.empty`, and applies each `@source
 schema` block with `Schema#declare`. Each tree file or inline JSON is a
 `JsonText`, which parses it and places a JSON error at its line and column.
+`Tree.mismatch` checks each text's values against the schema before the merge,
+so a wrong type points at its own file or block; the merge matches items by ID
+only where their kind declares it.
 
 `Schema` reads the JSON Schema: its kinds, which fields hold children, a list
 of them (`Kind#children`) or one (`Kind#nodes`), every field a kind declares,
@@ -220,11 +223,11 @@ requires, each with where it's declared. A block's kinds come in through
 `Schema#define`, every block's before any attribute, and its attributes through
 `Schema#declare`.
 
-`Tree` keeps the JSON as read and wraps each node's object in a `Node`. Nothing
-is copied, so editing a node edits the JSON that's later exported. It also
-resolves references: each `x-ref` field's ref ID becomes the node it names,
-which `[field ...]` filters follow (`Node#related`), as they do into a child
-node.
+`Tree` keeps the JSON as read, less what each kind doesn't declare and every
+`null`, and wraps each node's object in a `Node`. Nothing is copied, so editing
+a node edits the JSON that's later exported. It also resolves references: each
+`x-ref` field's ref ID becomes the node it names, which `[field ...]` filters
+follow (`Node#related`), as they do into a child node.
 
 A node's `Id` is given, or, where its kind declares no `id` or the node lacks
 one, generated, hashed from its owner's ref ID, the attribute holding it and its

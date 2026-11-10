@@ -19,8 +19,8 @@ module Bake::Baking
     message: "#{node.kind.keyword} '#{node.ref_id}' needs a value for '#{attribute}'"
 
   # A field's value against the schema's JSON Schema types: "'rank' takes
-  # an integer, not 1.5".
-  sheet_error TypeMismatchError, field : String, types : Array(String), given : String,
+  # an integer, not 1.5", given by a rule or read from a tree.
+  located_error TypeMismatchError, field : String, types : Array(String), given : String,
     message: "'#{field}' takes #{types.map { |type| TypeMismatchError.article(type) }.join(" or ")}, not #{given}" do
     def self.article(type : String) : String
       "#{type.starts_with?(/[aeiou]/) ? "an" : "a"} #{type}"

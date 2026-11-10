@@ -8,4 +8,7 @@ expected:
       - id: FromBase
       - id: FromPatch
       - id: FromInline
+      unnamed:
+      - text: base
+      - text: patch
     - id: InlineOnly

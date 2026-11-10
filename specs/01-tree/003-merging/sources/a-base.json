@@ -5,6 +5,9 @@
       "overridden": "base",
       "fields": [
         { "id": "FromBase" }
+      ],
+      "unnamed": [
+        { "id": "Same", "text": "base" }
       ]
     }
   ]

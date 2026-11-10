@@ -11,4 +11,6 @@ module Bake::Domain
 
   # A `$ref` pointing outside its schema's document, at the file.
   located_error ExternalRefError, ref : String, message: "'#{ref}' is outside this schema"
+  # A type the language refuses: an ID that isn't a string.
+  located_error InvalidTypeError, field : String, message: "'#{field}' is the node's ID and must be a string"
 end

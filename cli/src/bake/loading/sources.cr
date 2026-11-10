@@ -29,6 +29,9 @@ module Bake::Loading
       trees.each do |source, folder|
         texts(source, folder).each do |text|
           json = text.parse
+          Domain::Tree.mismatch(json, schema).try do |field, types, given|
+            raise Baking::TypeMismatchError.new(text.origin || text.shown, field, types, Baking::TypeMismatchError.article(given))
+          end
           first ||= text.shown
           merged ? Domain::Merge.merge(merged, json, schema) : (merged = json)
         end

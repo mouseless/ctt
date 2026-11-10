@@ -1,0 +1,7 @@
+expected:
+  code: type-mismatch
+  file: main.bake
+  line: 3
+  column: 14
+  severity: error
+  message: "'flag' takes a boolean, not a string"

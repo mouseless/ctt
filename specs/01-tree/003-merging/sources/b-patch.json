@@ -5,6 +5,9 @@
       "overridden": "patch",
       "fields": [
         { "id": "FromPatch" }
+      ],
+      "unnamed": [
+        { "id": "Same", "text": "patch" }
       ]
     }
   ]
