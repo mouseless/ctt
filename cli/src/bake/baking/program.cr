@@ -84,6 +84,9 @@ module Bake::Baking
     # one fails where the annotation came from, the rule or the tree.
     private def check_required(tree : Domain::Tree, origins : Hash(UInt64, Position)) : Nil
       tree.nodes.each do |node|
+        node.kind.required.each do |field, at|
+          raise RequiredMissingError.new(at, node, Domain::Naming.kebab(field)) unless node.field(field)
+        end
         node.annotations.each do |entry|
           missing = (required[entry.name]? || next).find { |property| !entry.properties.has_key?(Domain::Naming.camel(property)) } || next
 

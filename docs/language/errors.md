@@ -37,7 +37,7 @@ fine ([Cross-link](cross-link.md#references)).
 ```
 
 ```text
-source.json:6:24: error: 'Order.Cancel' names 2 methods, so primary-action can't point at one [ambiguous-ref]
+source.json:6:24: error: 'Order.Cancel' names 2 methods, so 'primary-action' can't point at one [ambiguous-ref]
 ```
 
 Give the nodes their own IDs, so the ref names one:
@@ -101,7 +101,7 @@ type { title: title(attr(rank)); }
 ```
 
 ```text
-main.bake:1:15: error: title() takes text, not rank's number 3 [call-failed]
+main.bake:1:15: error: 'title()' takes text, not the number 3 of 'rank' [call-failed]
 ```
 
 Give the function what its [section](function.md) says it takes, here text:
@@ -122,7 +122,7 @@ method.api-action([method="GET"]):has(> parameter.from-body) {
 ```
 
 ```text
-main.bake:2:3: error: method Orders.Get: a GET action can't take a body [declared-error]
+main.bake:2:3: error: method 'Orders.Get': a GET action can't take a body [declared-error]
 ```
 
 Change the tree or the rules so that no node matches, here by dropping the GET
@@ -156,7 +156,7 @@ type#order { tags: { id: "new"; }, { id: "new"; }; }
 ```
 
 ```text
-main.bake:1:36: error: tags already has an item 'new' [duplicate-id]
+main.bake:1:36: error: 'tags' already has an item 'new' [duplicate-id]
 ```
 
 Give each item its own ID, or leave it out to have one generated:
@@ -341,7 +341,7 @@ goes last.
 ```
 
 ```text
-main.bake:1:38: warning: no tier 'mian', so theme goes last; did you mean 'main'? [missing-index-entry]
+main.bake:1:38: warning: no tier 'mian', so 'theme' goes last; did you mean 'main'? [missing-index-entry]
 ```
 
 Correct the name, or define the entry it names:
@@ -362,7 +362,7 @@ no target rule gives a kind ([Transformation](transformation.md#child-nodes)).
 ```
 
 ```text
-main.bake:2:10: error: page Order's component has no kind [missing-kind]
+main.bake:2:10: error: 'component' of page 'Order' has no kind [missing-kind]
 ```
 
 Give it one in a target rule:
@@ -458,7 +458,7 @@ run after the tier's builds. It points at the filter, or at the `var()`.
 ```
 
 ```text
-main.bake:2:7: warning: reads .entity, which main.bake:3:3 marks later at the same order [reads-later]
+main.bake:2:7: warning: reads '.entity', which main.bake:3:3 marks later at the same order [reads-later]
 ```
 
 Give the reading rule a later order, or move it to a later tier
@@ -483,7 +483,7 @@ target, a required attribute no rule fills.
 ```
 
 ```text
-main.bake:2:10: error: page Order has no path, which is required [required-missing]
+main.bake:2:10: error: page 'Order' has no 'path', which is required [required-missing]
 ```
 
 Give it in a rule, or a default in its schema:
@@ -587,7 +587,7 @@ type { label: select(property); }
 ```
 
 ```text
-main.bake:1:15: error: label takes one property, not 3: Order.Id, Order.Name, Order.Code [too-many-nodes]
+main.bake:1:15: error: 'label' takes one property, not 3: 'Order.Id', 'Order.Name', 'Order.Code' [too-many-nodes]
 ```
 
 Pick one with `first()`:
@@ -606,7 +606,7 @@ page { path: "orders", "sales"; }
 ```
 
 ```text
-main.bake:1:14: error: path takes one value, not 2, on page Order [too-many-values]
+main.bake:1:14: error: 'path' takes one value, not 2, on page 'Order' [too-many-values]
 ```
 
 Give one value, `first()` picking one of a list:
@@ -658,9 +658,9 @@ type { entity: auto; }
 
 ## `unknown-name`
 
-An at-rule, a kind, a tier, a level, a function or a setting that nothing
-defines. The message names the closest known one, and for a kind also lists the
-schema's kinds, or the five closest of a schema with more.
+An at-rule, a kind, a type, a tier, a level, a function or a setting that
+nothing defines. The message names the closest known one, and for a kind also
+lists the schema's kinds, or the five closest of a schema with more.
 
 ```css
 @sorce { type { entity: auto; } }
@@ -705,7 +705,7 @@ to. The message gives the system's reason.
 ```
 
 ```text
-main.bake:1:21: error: can't write .baked/pages.json: permission denied [write-failed]
+main.bake:1:21: error: can't write '.baked/pages.json': permission denied [write-failed]
 ```
 
 Make `out-dir` writable, or set it elsewhere ([Config](config.md)).
@@ -719,7 +719,7 @@ type { label: first(select(method)); }
 ```
 
 ```text
-main.bake:1:15: error: label takes a property, not method Order.Cancel [wrong-kind]
+main.bake:1:15: error: 'label' takes a property, not method 'Order.Cancel' [wrong-kind]
 ```
 
 Select a node of the kind its schema names:

@@ -26,6 +26,6 @@ module Bake
     # An option or command the docs promise but bake doesn't build yet:
     # exit code 1.
     plain_error UnsupportedError, Exception, name : String, message: "error: '#{name}' is not supported yet"
-    located_error WriteError, reason : String, message: "can't write the file: #{reason}"
+    located_error WriteFailedError, path : String, reason : String, message: "can't write '#{path}': #{reason}"
   end
 end

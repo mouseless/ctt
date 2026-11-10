@@ -30,8 +30,8 @@ module Bake
 
     # An error at a sheet position, or at a file when there is none:
     #
-    #   located_error WriteError, reason : String, message: "can't write the file: #{reason}"
-    #   raise WriteError.new(".baked/source.json", "Permission denied")
+    #   located_error WriteFailedError, path : String, reason : String, message: "can't write '#{path}': #{reason}"
+    #   raise WriteFailedError.new(".baked/source.json", ".baked/source.json", "Permission denied")
     macro located_error(name, *params, message, hint = nil, &block)
       class {{name}} < ::Bake::Error
         ::Bake::ErrorMacros.error_code({{name}})

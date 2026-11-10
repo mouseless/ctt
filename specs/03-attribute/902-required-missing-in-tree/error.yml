@@ -1,6 +1,7 @@
 expected:
-  file: model.json
+  code: required-missing
+  file: source.schema.json
   line: null
   column: null
   severity: error
-  message: "type Order's ui-route has no path, which isn't nullable"
+  message: type 'Order' has no 'path', which is required

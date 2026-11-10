@@ -1,9 +1,7 @@
-define metamodel { src: "../../model.schema.json"; }
-define model { src: "./model.json"; }
+@import source schema "./source.schema.json";
 
-define annotation {
-  ui-route {
-    target: type;
-    path: string;
-  }
+@source tree {
+  "types": [
+    { "id": "Order" }
+  ]
 }

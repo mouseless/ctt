@@ -23,7 +23,7 @@ module Bake::Baking
   # A non-nullable property still unset when the run ends, reported where
   # the annotation came from: a rule, or else the tree's file.
   located_error MissingPropertyError, node : Domain::Node, named : String, property : String,
-    message: "#{node.label}'s #{named} has no #{property}, which isn't nullable",
+    message: "'#{named}' of #{node.kind.keyword} '#{node.ref_id}' has no '#{property}', which isn't nullable",
     hint: Diagnostics::AskInspect.new(Result::SOURCE, "#{node.ref_id}::#{named}", property, id: true, misses: true)
 
   sheet_error MissingTypeError, name : String, message: "'#{name}' needs a type, as in '#{name}: string'"
@@ -33,15 +33,17 @@ module Bake::Baking
   located_error NotBuiltTargetError, target : String, message: "'inspect #{target}' is not supported yet"
   sheet_error NotNullableError, property : String, message: "'#{property}' can't be none"
   sheet_error PseudoElementNotLastError, part : String, last : String, kind : String,
-    message: "'::#{part}' can only end a selector; move it after '#{last}' to edit the #{kind}'s #{part}"
+    message: "'::#{part}' can only end a selector; move it after '#{last}' to edit the #{kind}'s '#{part}'"
   sheet_error ReferenceFieldError, field : String, message: "'#{field}' references another member and can't be set"
   sheet_error RemoveBlockError, message: "'remove' takes no block"
+  located_error RequiredMissingError, node : Domain::Node, attribute : String, message: "#{node.kind.keyword} '#{node.ref_id}' has no '#{attribute}', which is required"
 
   # An annotation unknown to the run; a hint only where a name is offered.
   sheet_error UnknownAnnotationError, name : String, candidates : Enumerable(String) = [] of String, message: "unknown annotation '#{name}'#{Diagnostics::Hint.for(name, candidates)}"
-  sheet_error UnknownFieldError, kind : String, field : String, message: "'#{kind}' has no field '#{field}'"
   # An unknown kind, with the schema's kinds listed: a reader without the
   # schema learns them from one `bake check`. Past `LISTED`, the closest.
+  sheet_error UnknownAttributeError, kind : String, attribute : String, attributes : Enumerable(String),
+    message: "#{kind} has no attribute '#{attribute}'#{Diagnostics::Hint.for(attribute, attributes)}"
   sheet_error UnknownKindError < Diagnostics::UnknownNameError, kind : String, kinds : Enumerable(String), message: UnknownKindError.text(kind, kinds.to_a) do
     LISTED = 5
 

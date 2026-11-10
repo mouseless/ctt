@@ -1,3 +1,0 @@
-{
-  "types": [{ "name": "Order", "properties": [{ "name": "Lines" }], "$annotations": { "uiRoute": true } }]
-}

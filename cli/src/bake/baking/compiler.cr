@@ -59,7 +59,7 @@ module Bake::Baking
 
         filter = reads(step.rule)[later.name_id]
         Diagnostics::Diagnostic.at(filter.position, Diagnostics::Diagnostic::WARNING,
-          "reads .#{filter.name}, which #{later.rule.position} adds later at the same order; give one of them an order")
+          "reads '.#{filter.name}', which #{later.rule.position} adds later at the same order; give one of them an order")
       end
     end
 
@@ -92,7 +92,7 @@ module Bake::Baking
     end
 
     private def unseen_warning(at : Position, read : String, step : Step, editor : Step) : Diagnostics::Diagnostic
-      text = "reads #{read}, which #{editor.rule.position} edits"
+      text = "reads '#{read}', which #{editor.rule.position} edits"
       Diagnostics::Diagnostic.at(at, Diagnostics::Diagnostic::WARNING, editor.key == step.key ? "#{text} later at the same order; give one of them an order" : "#{text} after this build, in the configure phase; build it in a later tier")
     end
 
@@ -219,7 +219,7 @@ module Bake::Baking
       rule.selectors.each do |selector|
         name = kind_of(selector.compounds.last)
         kind = @schema.try(&.kind(name)) || next
-        field = kind.field(declaration.property) || raise UnknownFieldError.new(declaration.position, name, declaration.property)
+        field = kind.field(declaration.property) || raise UnknownAttributeError.new(declaration.position, name, declaration.property, kind.fields.map { |known| Domain::Naming.kebab(known) })
         raise ChildrenFieldError.new(declaration.position, declaration.property) if kind.children.any? { |child| child[0] == field }
         raise ReferenceFieldError.new(declaration.position, declaration.property) if kind.references.has_key?(field)
 

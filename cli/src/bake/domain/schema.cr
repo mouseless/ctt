@@ -8,6 +8,7 @@ module Bake::Domain
     PROPERTIES = "properties"
     ITEMS      = "items"
     DEFAULT    = "default"
+    REQUIRED   = "required"
     TYPE       = "type"
     X_REF      = "x-ref"
     ROOT       = "(root)"
@@ -26,9 +27,9 @@ module Bake::Domain
 
       defs = json[DEFS]?.try(&.as_h?) || {} of String => JSON::Any
       names = defs.keys.select { |name| kind?(name) }.to_set
-      kinds = names.to_h { |name| {name, kind(name, defs[name], names)} }
+      kinds = names.to_h { |name| {name, kind(name, defs[name], names, file)} }
 
-      new(kind(ROOT, json, names), kinds)
+      new(kind(ROOT, json, names, file), kinds)
     end
 
     def self.empty : Schema
@@ -37,11 +38,13 @@ module Bake::Domain
 
     # Adds an attribute a sheet declares to a kind, by its keyword, or to the
     # root with none; a kind new to the schema is added. The tree keys the
-    # attribute in camelCase.
-    def declare(keyword : String?, name : String, types : Array(String)) : Nil
+    # attribute in camelCase. `required_at` is where a required one is
+    # declared.
+    def declare(keyword : String?, name : String, types : Array(String), required_at : Position?) : Nil
       kind = keyword ? kind(keyword) || Kind.new(Naming.pascal(keyword), [] of {String, String}, {} of String => String, {} of String => JSON::Any) : root
       field = kind.field(name) || Naming.camel(name)
-      declared = kind.copy_with(fields: kind.fields | [field], types: kind.types.merge({field => types}))
+      required = required_at ? kind.required.merge({field => required_at.as(Position | String)}) : kind.required
+      declared = kind.copy_with(fields: kind.fields | [field], types: kind.types.merge({field => types}), required: required)
       keyword ? (@kinds[declared.name] = declared) : (@root = declared)
     end
 
@@ -58,7 +61,7 @@ module Bake::Domain
       !name.starts_with?('$')
     end
 
-    private def self.kind(name : String, schema : JSON::Any, names : Set(String)) : Kind
+    private def self.kind(name : String, schema : JSON::Any, names : Set(String), file : String) : Kind
       children = [] of {String, String}
       references = {} of String => String
       defaults = {} of String => JSON::Any
@@ -77,7 +80,9 @@ module Bake::Domain
         reference(property)
       end
 
-      Kind.new(name, children, references, defaults, properties(schema).keys, types)
+      required = (schema[REQUIRED]?.try(&.as_a?) || [] of JSON::Any).compact_map(&.as_s?).to_h { |field| {field, file.as(Position | String)} }
+
+      Kind.new(name, children, references, defaults, properties(schema).keys, types, required)
     end
 
     private def self.properties(schema : JSON::Any) : Hash(String, JSON::Any)

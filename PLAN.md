@@ -74,7 +74,9 @@ error macros) as the case comes back, and its message as errors.md words it:
       line, now `01-tree/902-id-edited`
 - [ ] target: unbuilt `@map` and `@target` warned and skipped
 - [ ] export: `@export`'s source side, in any sheet, each its own, the last one
-      writing a file winning, paths inside `@config`'s `out-dir`
+      writing a file winning, paths inside `@config`'s `out-dir`; `write-failed`
+      pointing at the `@export`'s path in the sheet, as errors.md shows, not at
+      the file
 - [ ] layer: `LayerParser` and `OrderParser` by the parser rule; `@layer`,
       orders on at-rules, a level's offsets from -5000 to +5000
       (`OrderParser::SLOT`, renamed after offsets), `!default` only before an

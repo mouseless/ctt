@@ -67,13 +67,24 @@ module Bake::Loading
       end
     end
 
+    # A primitive; a kind is a child node, not built yet, and any other name
+    # nothing defines.
+    private def check_type(schema : Domain::Schema, attribute : Syntax::SchemaAttribute) : Nil
+      primitives = Parsing::SchemaBlockParser::PRIMITIVES
+      return if primitives.includes?(attribute.type)
+      raise Diagnostics::NotSupportedError.new(attribute.type_position, attribute.type) if schema.kind(attribute.type)
+
+      raise UnknownTypeError.new(attribute.type_position, attribute.type, primitives + schema.keywords)
+    end
+
     # A block's attributes go on its kind, the root's at the top; a kind
     # inside a kind isn't built yet.
     private def declare(schema : Domain::Schema, keyword : String?, block : Syntax::SchemaBlock) : Nil
       block.attributes.each do |attribute|
+        check_type(schema, attribute)
         types = [attribute.type]
         types << Domain::Schema::OPTIONAL if attribute.optional
-        schema.declare(keyword, attribute.name, types)
+        schema.declare(keyword, attribute.name, types, attribute.optional ? nil : attribute.position)
       end
       block.kinds.each do |kind|
         raise Diagnostics::NotSupportedError.new(kind.position, "#{kind.name} { ... }") if keyword

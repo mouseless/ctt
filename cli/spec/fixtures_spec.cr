@@ -46,6 +46,11 @@ MIGRATED = Set{
   "03-attribute/003-kindless-rule",
   "03-attribute/004-attribute-names",
   "03-attribute/005-values",
+  "03-attribute/901-required-missing",
+  "03-attribute/902-required-missing-in-tree",
+  "03-attribute/903-unknown-attribute",
+  "03-attribute/904-other-kind-attribute",
+  "03-attribute/905-unknown-type",
 }
 # TEMP: baked's conventions as sheets, run like a case until the corpus holds
 # them (evals/baked-coverage/README.md). Remove with the folder: this, its

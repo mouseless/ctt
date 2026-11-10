@@ -12,4 +12,7 @@ module Bake::Loading
   sheet_error MissingSourceFileError, kind : String, message: "no file for 'define #{kind}'"
   sheet_error UnknownSettingError, name : String, message: "unknown setting '#{name}'#{Diagnostics::Hint.for(name, Settings::NAMES)}"
   sheet_error UnknownTargetError, name : String, message: "unknown target '#{name}'#{Diagnostics::Hint.for(name, Baking::Result::TARGETS)}"
+
+  sheet_error UnknownTypeError < Diagnostics::UnknownNameError, type : String, types : Enumerable(String),
+    message: "unknown type '#{type}'#{Diagnostics::Hint.for(type, types)}"
 end

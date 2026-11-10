@@ -452,7 +452,7 @@ module Bake
       Dir.mkdir_p(File.dirname(path))
       File.write(path, text, perm: FILE_MODE)
     rescue error : File::Error
-      raise WriteError.new(shown(path), error.os_error.try(&.message) || error.message.to_s)
+      raise WriteFailedError.new(shown(path), shown(path), error.os_error.try(&.message) || error.message.to_s)
     end
 
     private def help : Int32

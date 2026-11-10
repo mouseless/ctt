@@ -4,6 +4,8 @@ module Bake::Parsing
   class SchemaBlockParser
     # As JSON Schema names its types.
     PRIMITIVES = ["string", "number", "integer", "boolean"]
+    # The type words not built yet; any other name is a primitive or a kind.
+    UNBUILT_TYPES = ["json", "true", "false", "mark", "any", "ref", "rel"]
 
     def initialize(@parsers : ParserRegistry)
     end
@@ -35,20 +37,20 @@ module Bake::Parsing
       cursor.expect_assignment
       type = parse_type
       optional = cursor.accept?(TokenKind::Question)
-      raise Diagnostics::NotSupportedError.new(cursor.current.position, "#{type}*") if cursor.current.kind.star?
+      raise Diagnostics::NotSupportedError.new(cursor.current.position, "#{type.text}*") if cursor.current.kind.star?
 
       cursor.end_statement
 
-      Syntax::SchemaAttribute.new(name.text, name.position, type, optional)
+      Syntax::SchemaAttribute.new(name.text, name.position, type.text, type.position, optional)
     end
 
-    # `<type>`: a primitive; literals, unions, `json`, marks and kinds aren't
-    # built yet.
-    private def parse_type : String
+    # `<type>`: a name, a primitive or a kind, which loading tells apart;
+    # literals, unions, `json`, marks and cross-links aren't built yet.
+    private def parse_type : Token
       type = cursor.current
-      raise Diagnostics::NotSupportedError.new(type.position, type.text) unless type.kind.name? && PRIMITIVES.includes?(type.text)
+      raise Diagnostics::NotSupportedError.new(type.position, type.text) unless type.kind.name? && !UNBUILT_TYPES.includes?(type.text)
 
-      cursor.advance.text
+      cursor.advance
     end
 
     private def cursor : TokenCursor

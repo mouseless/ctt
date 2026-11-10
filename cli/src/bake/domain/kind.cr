@@ -2,10 +2,13 @@ module Bake::Domain
   # A `$def` of the schema that holds annotations; `children` are its
   # fields listing other kinds, `references` its fields holding another
   # node's ref ID (`x-ref`), `defaults` fill missing fields on load,
-  # `fields` are every property it declares, and `types` the JSON Schema
-  # types of those that say.
+  # `fields` are every property it declares, `types` the JSON Schema types
+  # of those that say, and `required` the fields a node must hold by the
+  # run's end, each with where it's declared: a sheet's position, or a
+  # schema file.
   record Kind, name : String, children : Array({String, String}), references : Hash(String, String), defaults : Hash(String, JSON::Any),
-    fields : Array(String) = [] of String, types : Hash(String, Array(String)) = {} of String => Array(String) do
+    fields : Array(String) = [] of String, types : Hash(String, Array(String)) = {} of String => Array(String),
+    required : Hash(String, Position | String) = {} of String => Position | String do
     # The field a sheet's name means: `is-public` is `isPublic`.
     def field(name : String) : String?
       fields.find { |field| Naming.key(field) == Naming.key(name) }
