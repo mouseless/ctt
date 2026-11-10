@@ -6,8 +6,8 @@
 
 /* the source tree: its shape and data, and what this sheet adds to the shape */
 @import source {
-  schema: "../../model.schema.json";
-  tree: "./model.json";
+  schema: "../../source.schema.json";
+  tree: "./source.json";
 }
 @source schema {}
 

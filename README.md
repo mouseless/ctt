@@ -16,8 +16,8 @@ others, imports the source tree and says what to export:
 @require "./rules/*";
 
 @import source {
-  schema: "./model.schema.json";
-  tree: "./model.json";
+  schema: "./source.schema.json";
+  tree: "./source.json";
 }
 
 @export source {

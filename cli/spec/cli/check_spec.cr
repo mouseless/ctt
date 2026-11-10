@@ -22,7 +22,7 @@ describe "bake check" do
   end
 
   pending "checks without loading the model" do # TEMP: until its case migrates
-    schema = (CLI_FIXTURES / "model.schema.json").expand
+    schema = (CLI_FIXTURES / "source.schema.json").expand
     cwd = project_with(%(define metamodel { src: "#{schema}"; }\ndefine model { src: "./missing.json"; }\n))
 
     checked = cli(["check"], cwd)

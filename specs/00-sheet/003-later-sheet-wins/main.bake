@@ -1,7 +1,7 @@
-@require "./rules/a-base";
-@require "./rules/b-cleanup";
+@require "./sheets/a-base";
+@require "./sheets/b-cleanup";
 
 @import source {
-  schema: "../../model.schema.json";
-  tree: "./model.json";
+  schema: "../../source.schema.json";
+  tree: "./source.json";
 }

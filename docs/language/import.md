@@ -41,8 +41,8 @@ them in place instead is on [Schema](schema.md) and [Tree](tree.md):
 | `<path>`    | [Sheet](sheet.md#paths) |
 
 ```css
-@import source schema "./model.schema.json";
-@import source tree "./model.json", "./modules/*.json";
+@import source schema "./source.schema.json";
+@import source tree "./source.json", "./modules/*.json";
 
 @import target {
   schema: "./pages.schema.json";
@@ -50,7 +50,7 @@ them in place instead is on [Schema](schema.md) and [Tree](tree.md):
 }
 
 @import {
-  source { schema: "./model.schema.json"; }
+  source { schema: "./source.schema.json"; }
   target { schema: "./pages.schema.json"; }
 }
 ```

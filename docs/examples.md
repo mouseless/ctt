@@ -12,11 +12,11 @@ methods as action buttons, and those buttons get labels.
 ```css
 @require "./base.bake";          /* shared rules, in sheets of their own */
 
-@config { source-id: "name"; }   /* model.json names its nodes */
+@config { source-id: "name"; }   /* source.json names its nodes */
 
 @import source {
-  schema: "./model.schema.json";
-  tree: "./model.json";
+  schema: "./source.schema.json";
+  tree: "./source.json";
 }
 
 @source schema {

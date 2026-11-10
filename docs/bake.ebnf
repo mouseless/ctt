@@ -34,7 +34,7 @@ index           ::= "index" ":" WS ( "first" | "last" | ( "after" | "before" ) "
 /* @import and @export take the tree as a prelude, `@import source { ... }`,
    or as inner blocks, `@import { source { ... } target { ... } }`. A single
    entry has a one-line form, its braces and colon dropped:
-   `@import source schema "./model.schema.json";`. @export writes a schema
+   `@import source schema "./source.schema.json";`. @export writes a schema
    to a path or with options, and a tree to a path or by rules giving `file`;
    its paths are inside @config's out-dir, with no `.`, `..`, leading `/` or
    glob. */

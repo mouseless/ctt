@@ -1,6 +1,6 @@
 @import source {
-  schema: "../../model.schema.json";
-  tree: "./model.json";
+  schema: "../../source.schema.json";
+  tree: "./source.json";
 } // after an at-rule
 
 // skipped as whitespace is, up to the line's end

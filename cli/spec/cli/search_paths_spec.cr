@@ -6,8 +6,8 @@ describe "bake search paths" do
     search = scratch_dir
     Dir.mkdir_p(search / "acme")
     File.write(search / "acme" / "theme.bake", "define annotation {\n  entity { target: type; }\n}\n")
-    File.write(search / "acme" / "model.schema.json", File.read(CLI_FIXTURES / "model.schema.json"))
-    File.write(cwd / "main.bake", %(define metamodel { src: "acme/model.schema.json"; }\n) + File.read(cwd / "main.bake"))
+    File.write(search / "acme" / "source.schema.json", File.read(CLI_FIXTURES / "source.schema.json"))
+    File.write(cwd / "main.bake", %(define metamodel { src: "acme/source.schema.json"; }\n) + File.read(cwd / "main.bake"))
 
     actual = cli(["--lib", search.to_s], cwd)
 
@@ -29,7 +29,7 @@ describe "bake search paths" do
   end
 
   pending "reads an absolute src path as is" do # TEMP: until its case migrates
-    schema = (CLI_FIXTURES / "model.schema.json").expand
+    schema = (CLI_FIXTURES / "source.schema.json").expand
     cwd = project_with(%(define metamodel { src: "#{schema}"; }\nannotations {\n  type { }\n}\n))
 
     actual = cli([] of String, cwd)

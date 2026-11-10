@@ -52,9 +52,9 @@ nodes a `file`:
 | `<declaration>` | [Declaration](declaration.md) |
 
 ```css
-@export source schema "model.schema.json";
+@export source schema "source.schema.json";
 @export source tree {
-  :root::types { file: "model.json"; }
+  :root::types { file: "source.json"; }
 }
 
 @export target {
@@ -97,7 +97,7 @@ it](errors.md#invalid-export-path): no `.`, `..`, leading `/` or glob, unlike an
 ```css
 @config { out-dir: "./out"; }
 
-@export source tree "model.json";        /* ./out/model.json */
+@export source tree "source.json";       /* ./out/source.json */
 @export target tree "../pages.json";     /* error: invalid-export-path */
 ```
 
@@ -159,7 +159,7 @@ A node writes its attributes, and an attribute, `::x`, itself under its key:
 
 ```css
 @export source tree {
-  :root::types { file: "model.json"; }                /* { "types": [ ... ] } */
+  :root::types { file: "source.json"; }                 /* { "types": [ ... ] } */
 }
 
 @export target tree {
@@ -175,7 +175,7 @@ A node writes its attributes, and an attribute, `::x`, itself under its key:
 ```css
 @export source tree {
   :root {
-    file: "model.json";
+    file: "source.json";
     attributes: exclude(rel);    /* everything but relations */
   }
 }

@@ -49,7 +49,7 @@ module Bake::Parsing
       end
     end
 
-    # `schema "./model.schema.json";`
+    # `schema "./source.schema.json";`
     private def file : {String, Syntax::SettingValue}
       kind = cursor.expect_name
       raise ExpectedError.new(kind.position, FILE_KINDS.map { |name| "'#{name}'" }.join(" or "), "'#{kind.text}'") unless FILE_KINDS.includes?(kind.text)

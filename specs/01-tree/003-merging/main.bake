@@ -1,6 +1,6 @@
 @import source {
-  schema: "./schema.json";
-  tree: "./trees/*.json";
+  schema: "./source.schema.json";
+  tree: "./sources/*.json";
 }
 @source tree {
   "entities": [

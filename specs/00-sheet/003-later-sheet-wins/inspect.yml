@@ -5,5 +5,5 @@
       names:
       - name: abstract
         history:
-        - {standing: true, action: edit, result: applied, value: false, rule: {line: 2, file: rules/b-cleanup.bake}}
-        - {standing: false, action: edit, result: applied, value: true, rule: {line: 2, file: rules/a-base.bake}}
+        - {standing: true, action: edit, result: applied, value: false, rule: {line: 2, file: sheets/b-cleanup.bake}}
+        - {standing: false, action: edit, result: applied, value: true, rule: {line: 2, file: sheets/a-base.bake}}

@@ -106,11 +106,11 @@ BAKE_LIB=~/bake-lib:/opt/bake bake         # several folders, split like PATH
 `@require` and `@import` find files the same way:
 
 ```css
-@require "@acme/theme";                     /* from a search path */
-@require "./rules/*";                       /* next to this sheet */
+@require "@acme/theme";                            /* from a search path */
+@require "./rules/*";                              /* next to this sheet */
 
-@import source schema "@acme/model.json";   /* from a search path */
-@import source tree "./modules/**";         /* every file below modules/ */
+@import source schema "@acme/source.schema.json";  /* from a search path */
+@import source tree "./modules/**";                /* every file below modules/ */
 ```
 
 A path starting with `./`, `../` or `/` is relative to the sheet it's written

@@ -20,7 +20,7 @@ def model_json(types : Int32) : String
   end
 end
 
-SCHEMA = File.expand_path("#{__DIR__}/../../specs/model.schema.json")
+SCHEMA = File.expand_path("#{__DIR__}/../../specs/source.schema.json")
 
 def sheet(rules : Int32, types : Int32) : String
   String.build do |io|

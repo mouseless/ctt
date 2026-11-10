@@ -1,4 +1,4 @@
-@import source schema "./schema.json";
+@import source schema "./source.schema.json";
 @source tree { "types": [{ "id": "OrderLine" }] }
 
 @source {

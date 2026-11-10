@@ -8,8 +8,8 @@ block, or a `define relation` or `define node`, warns and is skipped.
 ## A sheet
 
 ```bake
-define metamodel { src: "./model.schema.json"; }
-define model { src: "./model.json"; }
+define metamodel { src: "./source.schema.json"; }
+define model { src: "./source.json"; }
 export { model: ".baked/model.baked.json"; }
 import "./rules/*";
 

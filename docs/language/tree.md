@@ -42,7 +42,7 @@ A tree can also be [imported](import.md) from files, found by
 [path](sheet.md#paths) as sheets are:
 
 ```css
-@import source tree "./model.json";
+@import source tree "./source.json";
 ```
 
 Without either, a tree is empty; a tree with no schema is a build

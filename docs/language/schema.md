@@ -46,7 +46,7 @@ the same JSON Schema a [schema file](#json-schema) holds.
 > [!NOTE]
 >
 > ```css
-> @import source schema "./model.schema.json";
+> @import source schema "./source.schema.json";
 > ```
 >
 > A schema can also be [imported](import.md) from a file, the block above then

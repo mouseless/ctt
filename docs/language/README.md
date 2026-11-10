@@ -43,7 +43,7 @@ A source tree, one type:
 ```
 
 <details>
-<summary>Its schema, <code>model.schema.json</code>, before the sheet adds to it</summary>
+<summary>Its schema, <code>source.schema.json</code>, before the sheet adds to it</summary>
 
 ```json
 {
@@ -71,10 +71,10 @@ A source tree, one type:
 The sheet that runs on it:
 
 ```css
-@import source schema "./model.schema.json";
+@import source schema "./source.schema.json";
 @import target schema "./pages.schema.json";
 
-@import source tree "./model.json";
+@import source tree "./source.json";
 
 @source schema {
   property { hidden: mark?; } /* extends with a hidden mark on properties */

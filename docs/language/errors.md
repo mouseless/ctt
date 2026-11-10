@@ -32,7 +32,7 @@ fine ([Cross-link](cross-link.md#references)).
 ```
 
 ```text
-model.json:6:24: error: 'Order.Cancel' names 2 methods, so primary-action can't point at one [ambiguous-ref]
+source.json:6:24: error: 'Order.Cancel' names 2 methods, so primary-action can't point at one [ambiguous-ref]
 ```
 
 Give the nodes their own IDs, so the ref names one:
@@ -173,7 +173,7 @@ A schema `$ref` pointing outside its own document.
 ```
 
 ```text
-model.schema.json:3:52: error: 'other.json#/$defs/Type' is outside this schema [external-ref]
+source.schema.json:3:52: error: 'other.json#/$defs/Type' is outside this schema [external-ref]
 ```
 
 Copy the definition into the document's `$defs`:
@@ -235,7 +235,7 @@ valid.
 ```
 
 ```text
-model.json:1:31: error: unexpected ']' [invalid-json]
+source.json:1:31: error: unexpected ']' [invalid-json]
 ```
 
 Correct the file; a trailing comma, as here, is the usual cause:
@@ -371,7 +371,7 @@ Give it one in a target rule:
 A tree, imported or written in place, with no schema for it.
 
 ```css
-@import source tree "./model.json";
+@import source tree "./source.json";
 ```
 
 ```text
@@ -381,8 +381,8 @@ main.bake:1:1: error: the source tree has no schema [missing-schema]
 Import its schema, or write it in `@source schema` ([Schema](schema.md)):
 
 ```css
-@import source schema "./model.schema.json";
-@import source tree "./model.json";
+@import source schema "./source.schema.json";
+@import source tree "./source.json";
 ```
 
 ## `not-optional`

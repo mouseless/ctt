@@ -137,11 +137,12 @@ whether its sheet is awkward first.
 Each case is a folder, run as a bare `bake` in it, like a real project:
 
 ```text
-specs/model.schema.json      the C#-shaped metamodel most cases share
+specs/source.schema.json     the C#-shaped source schema most cases share
 specs/layers.bake            the tiers and levels the order cases share
-specs/04-extension/001-add-annotation/
-  main.bake                  the entry sheet; defines the model, metamodel
-  model.json                 the model it defines
+specs/00-sheet/002-require/
+  main.bake                  the entry sheet; imports the source schema, tree
+  base.bake                  a sheet it requires
+  source.json                the source tree it imports
   export.yml                 what the run exports, by export name
   inspect.yml                optional; inspect commands and their answers
   warnings.yml               optional; the run's warnings, as diagnostics
@@ -156,15 +157,18 @@ specs/00-sheet/904-unclosed-rule/
   [docs/agents/inspect.md](../docs/agents/inspect.md) have the data's shape).
 - Expectations are YAML (`.yml`, as `shard.yml`), read as the JSON values they
   hold. A case has `export.yml` or `error.yml`, not both. `export.yml` holds
-  what the run exports, by export name (`model`, later `pages`, `locale`),
-  compared with its in-memory result whatever paths the sheet's `export` names;
-  so a case needs no `export` block, and writing files has its own CLI specs.
-  Exports are `exact` today.
-- Shared files sit at the corpus root, reached with `../../`: the metamodel
-  through `define metamodel { src: "../../model.schema.json"; }`, sheets through
-  `import "../../layers";`. A CLI spec copying a case copies them along
-  (`SHARED_FILES`). Cases about the metamodel, fields and references use their
-  own, unrelated metamodels, so nothing about the C# shape gets hard-coded.
+  what the run exports, by export name (`source`, later `target`), compared with
+  its in-memory result whatever paths the sheet's `@export` names; so a case
+  needs no `@export`, and writing files has its own CLI specs. Exports are
+  `exact` today.
+- Shared files sit at the corpus root, reached with `../../`: the source schema
+  through `@import source schema "../../source.schema.json";`, sheets through
+  `@require "../../layers";`. A CLI spec copying a case copies them along
+  (`SHARED_FILES`). Cases about schemas, attributes and references use their
+  own, unrelated schemas, so nothing about the C# shape gets hard-coded.
+- A case's files and folders say what they hold: its source tree is
+  `source.json`, its own schema `source.schema.json`; several trees go in
+  `sources/`, required sheets in `sheets/`.
 - `inspect.yml` is a list of entries: a `command` (`bake inspect annotations
   'type::entity' --misses`, as a `$` line writes it) and the `expected` answer,
   a list of one. The runner splits the command as a shell would and asks the

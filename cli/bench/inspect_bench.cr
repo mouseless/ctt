@@ -2,7 +2,7 @@ require "../src/bake"
 
 # inspect, with and without misses, on the run benchmark's largest case: 11,000 members,
 # 10,000 rules, every rule adding the same annotation.
-SCHEMA = File.expand_path("#{__DIR__}/../../specs/model.schema.json")
+SCHEMA = File.expand_path("#{__DIR__}/../../specs/source.schema.json")
 TYPES  =  1_000
 RULES  = 10_000
 
@@ -26,9 +26,9 @@ end
 
 folder = Path[File.tempname("bake-bench")]
 Dir.mkdir_p(folder)
-File.write(folder / "model.json", model_json)
+File.write(folder / "source.json", model_json)
 File.write(folder / "main.bake", String.build do |io|
-  io << %(define metamodel { src: "#{SCHEMA}"; }\ndefine model { src: "./model.json"; }\n\n)
+  io << %(define metamodel { src: "#{SCHEMA}"; }\ndefine model { src: "./source.json"; }\n\n)
   io << "define annotation {\n  entity { target: type; }\n  dangerous { target: method; }\n}\n\nannotations {\n"
   RULES.times { |index| io << "  type.entity#type#{index % TYPES} method#method#{index % 10} { add: dangerous; }\n" }
   io << "}\n"
