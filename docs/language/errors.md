@@ -13,12 +13,13 @@ build (`--mode production`) fails on it.
 A build runs in stages, and stops after the first one with an error:
 
 1. reading the sheets: syntax, requires and at-rules
-2. loading the schema and tree, which stops at its first error
-3. checking the rules
-4. running them: required attributes
+2. loading the schema
+3. loading the tree
+4. checking the rules
+5. running them: required attributes
 
-In the other stages, Bake goes on past a mistake and reports every error at
-once, each with its code:
+Each stage goes on past a mistake and reports every error at once, each with
+its code:
 
 ```text
 $ bake
@@ -297,7 +298,7 @@ type, which could hold `true` alone, or an ID declared as anything but a string.
 
 ```text
 main.bake:3:12: error: 'flags' is a list of marks and needs a type [invalid-type]
-main.bake:4:9: error: 'id' is the node's ID and must be a string [invalid-type]
+main.bake:4:9: error: type's ID 'id' must be a string [invalid-type]
 ```
 
 Give the marks a type, and the ID a string:

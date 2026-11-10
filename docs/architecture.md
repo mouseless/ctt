@@ -211,9 +211,11 @@ names, and `Exports` every sheet's [`@export`](language/export.md).
 It starts from the imported schema, or `Schema.empty`, and applies each `@source
 schema` block with `Schema#declare`. Each tree file or inline JSON is a
 `JsonText`, which parses it and places a JSON error at its line and column.
-`Tree.mismatch` checks each text's values against the schema before the merge,
+`Tree.mismatches` checks each text's values against the schema before the merge,
 so a wrong type points at its own file or block; the merge matches items by ID
-only where their kind declares it.
+only where their kind declares it. Each step, the schema then the tree, collects
+every error it finds and stops the run after it (`Errors.fail`), so a broken
+schema never reads the tree.
 
 `Schema` reads the JSON Schema: its kinds, which fields hold children, a list
 of them (`Kind#children`) or one (`Kind#nodes`), every field a kind declares,

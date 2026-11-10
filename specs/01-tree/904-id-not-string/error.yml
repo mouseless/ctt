@@ -1,7 +1,0 @@
-expected:
-  code: invalid-type
-  file: source.schema.json
-  line: null
-  column: null
-  severity: error
-  message: "'id' is the node's ID and must be a string"

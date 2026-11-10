@@ -60,28 +60,30 @@ module Bake::Domain
       new(root, children(root, schema.root, schema, nil)).tap(&.schema=(schema))
     end
 
-    # The first value whose JSON type its attribute doesn't take: the
-    # attribute, the types it takes and the type given. A `null` is missing,
-    # and an attribute the kind doesn't declare is never read.
-    def self.mismatch(json : JSON::Any, schema : Schema) : {String, Array(String), String}?
-      mismatch(json.as_h? || return, schema.root, schema)
+    # Every value whose JSON type its attribute doesn't take: the attribute,
+    # the types it takes and the type given. A `null` is missing, and an
+    # attribute the kind doesn't declare is never read.
+    def self.mismatches(json : JSON::Any, schema : Schema) : Array({String, Array(String), String})
+      found = [] of {String, Array(String), String}
+      json.as_h?.try { |root| mismatches(root, schema.root, schema, found) }
+
+      found
     end
 
-    private def self.mismatch(
+    private def self.mismatches(
       object : Hash(String, JSON::Any),
       kind : Kind,
       schema : Schema,
-    ) : {String, Array(String), String}?
+      found : Array({String, Array(String), String}),
+    ) : Nil
       object.each do |field, value|
         given = json_type(value) || next
         types = (kind.types[field]? || [] of String) - [JSON_NULL]
         unless types.empty? || types.includes?(given) || (given == JSON_INTEGER && types.includes?(JSON_NUMBER))
-          return {Naming.kebab(field), types, given}
+          found << {Naming.kebab(field), types, given}
         end
 
-        held(kind, field, value, schema).each do |child, node|
-          mismatch(node, child, schema).try { |wrong| return wrong }
-        end
+        held(kind, field, value, schema).each { |child, node| mismatches(node, child, schema, found) }
       end
     end
 

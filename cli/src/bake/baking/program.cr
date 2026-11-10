@@ -87,8 +87,7 @@ module Bake::Baking
         errors << RequiredMissingError.new(at, node, Domain::Naming.kebab(field)) unless node.field(field)
       end
 
-      raise errors.first if errors.size == 1
-      raise Errors.new(errors) unless errors.empty?
+      Errors.fail(errors)
     end
 
     # A node's own field; `none` sets it to null. The first change to a

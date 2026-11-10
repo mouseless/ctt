@@ -31,7 +31,7 @@ MIGRATED = Set{
   "01-tree/901-missing-schema",
   "01-tree/902-id-edited",
   "01-tree/903-tree-type-mismatch",
-  "01-tree/904-id-not-string",
+  "01-tree/904-missing-tree-file",
   "02-schema/001-schema-block",
   "02-schema/002-written-schema",
   "02-schema/003-kinds",

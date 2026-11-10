@@ -75,5 +75,12 @@ module Bake
   # Every error a stage collected, when there is more than one.
   plain_error Errors, Exception, @errors : Array(Error), message: @errors.join('\n', &.message) do
     getter errors : Array(Error)
+
+    # Ends a stage that collected any: one raises as is, more as one
+    # `Errors`.
+    def self.fail(errors : Array(Error)) : Nil
+      raise errors.first if errors.size == 1
+      raise Errors.new(errors) unless errors.empty?
+    end
   end
 end

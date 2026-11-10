@@ -1,7 +1,3 @@
 expected:
-  code: type-mismatch
-  file: main.bake
-  line: 3
-  column: 14
-  severity: error
-  message: "'flag' takes a boolean, not a string"
+- { code: type-mismatch, file: source.json, line: null, column: null, message: "'flag' takes a boolean, not an integer" }
+- { code: type-mismatch, file: main.bake, line: 4, column: 14, message: "'flag' takes a boolean, not a string" }

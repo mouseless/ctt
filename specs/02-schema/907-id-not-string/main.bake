@@ -1,5 +1,5 @@
-@import source schema "../../source.schema.json";
+@import source schema "./source.schema.json";
 
 @source schema {
-  node { id: number; }
+  other { id: number; }
 }

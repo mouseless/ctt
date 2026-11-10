@@ -24,20 +24,21 @@ module Bake::Loading
       return Domain::Tree.empty if trees.empty?
 
       schema || raise MissingSchemaError.new(trees.first[0].position)
-      merged = nil.as(JSON::Any?)
-      first = nil.as(String?)
+      errors = [] of Error
+      read = [] of {JsonText, JSON::Any}
       trees.each do |source, folder|
-        texts(source, folder).each do |text|
-          json = text.parse
-          Domain::Tree.mismatch(json, schema).try do |field, types, given|
-            raise Baking::TypeMismatchError.new(text.origin || text.shown, field, types, Baking::TypeMismatchError.article(given))
-          end
-          first ||= text.shown
-          merged ? Domain::Merge.merge(merged, json, schema) : (merged = json)
+        (collecting(errors) { texts(source, folder) } || [] of JsonText).each do |text|
+          json = collecting(errors) { text.parse } || next
+          errors.concat(mismatches(text, json, schema))
+          read << {text, json}
         end
       end
+      Errors.fail(errors)
+      return Domain::Tree.empty if read.empty?
 
-      return Domain::Tree.empty unless merged
+      first = read.first[0].shown
+      merged = read.first[1]
+      read[1..].each { |_, json| Domain::Merge.merge(merged, json, schema) }
 
       begin
         Domain::Tree.from_json(merged, schema).tap(&.source=(first.to_s))
@@ -46,27 +47,45 @@ module Bake::Loading
       end
     end
 
+    # A text's values of a type their attribute doesn't take, each an error
+    # at the text.
+    private def mismatches(text : JsonText, json : JSON::Any, schema : Domain::Schema) : Array(Error)
+      Domain::Tree.mismatches(json, schema).map do |field, types, given|
+        Baking::TypeMismatchError.new(text.origin || text.shown, field, types, Baking::TypeMismatchError.article(given)).as(Error)
+      end
+    end
+
+    # Runs a step of loading, keeping its error so the next one still runs.
+    private def collecting(errors : Array(Error), & : -> T) : T? forall T
+      yield
+    rescue error : Error
+      errors << error
+      nil
+    end
+
     # The last imported schema, with what each written block adds to it, in
-    # require order.
+    # require order, every error in it reported at once.
     private def schema : Domain::Schema?
       schemas = @sources.select { |source, _| source.kind == Parsing::TokenNonterminals::SCHEMA }
       return nil if schemas.empty?
 
+      errors = [] of Error
       imported = schemas.reverse.find { |source, _| source.block.nil? }
-      schema = imported ? imported_schema(*imported) : Domain::Schema.empty
+      schema = imported ? imported_schema(*imported, errors) : Domain::Schema.empty
       blocks = schemas.compact_map { |source, _| source.block }
       blocks.each { |block| block.kinds.each { |kind| schema.define(kind.name) } }
-      blocks.each { |block| declare(schema, nil, block) }
+      blocks.each { |block| declare(schema, nil, block, errors) }
+      Errors.fail(errors)
 
       schema
     end
 
-    private def imported_schema(source : Syntax::Source, folder : Path) : Domain::Schema
+    private def imported_schema(source : Syntax::Source, folder : Path, errors : Array(Error)) : Domain::Schema
       text = read(source, folder)
       json = text.parse
 
       begin
-        Domain::Schema.from_json(json, text.shown)
+        Domain::Schema.from_json(json, text.shown).tap { |schema| errors.concat(schema.invalid_ids(text.shown)) }
       rescue error : ArgumentError
         raise Diagnostics::TreeError.new(text.shown, error.message.to_s)
       end
@@ -75,9 +94,9 @@ module Bake::Loading
     # A primitive, or a kind, the child node's: its kind's name, nil for a
     # primitive. A list of primitives isn't built yet, and any other name
     # nothing defines. The ID is a string.
-    private def check_type(schema : Domain::Schema, attribute : Syntax::SchemaAttribute) : String?
+    private def check_type(schema : Domain::Schema, keyword : String?, attribute : Syntax::SchemaAttribute) : String?
       if attribute.name == Domain::Node::NAME && (attribute.type != Domain::Schema::ID_TYPE || attribute.list || attribute.mark)
-        raise Domain::InvalidTypeError.new(attribute.type_position, attribute.name)
+        raise Domain::InvalidTypeError.new(attribute.type_position, keyword || Domain::Schema::ROOT_SHOWN, attribute.name)
       end
 
       primitives = Parsing::SchemaBlockParser::PRIMITIVES
@@ -94,20 +113,29 @@ module Bake::Loading
 
     # A block's attributes go on its kind, the root's at the top; a kind
     # inside a kind isn't built yet. A list starts empty.
-    private def declare(schema : Domain::Schema, keyword : String?, block : Syntax::SchemaBlock) : Nil
+    private def declare(
+      schema : Domain::Schema,
+      keyword : String?,
+      block : Syntax::SchemaBlock,
+      errors : Array(Error),
+    ) : Nil
       block.attributes.each do |attribute|
-        node = check_type(schema, attribute)
-        types = node ? [] of String : [attribute.type]
-        types << Domain::Schema::OPTIONAL if attribute.optional
-        required_at = attribute.optional ? nil : attribute.position
-        default = attribute.list ? JSON::Any.new([] of JSON::Any) : attribute.default
-        schema.declare(keyword, attribute.name, types, required_at, default, attribute.mark, node, attribute.list)
+        collecting(errors) do
+          node = check_type(schema, keyword, attribute)
+          types = node ? [] of String : [attribute.type]
+          types << Domain::Schema::OPTIONAL if attribute.optional
+          required_at = attribute.optional ? nil : attribute.position
+          default = attribute.list ? JSON::Any.new([] of JSON::Any) : attribute.default
+          schema.declare(keyword, attribute.name, types, required_at, default, attribute.mark, node, attribute.list)
+        end
       end
 
       block.kinds.each do |kind|
-        raise Diagnostics::NotSupportedError.new(kind.position, "#{kind.name} { ... }") if keyword
+        collecting(errors) do
+          raise Diagnostics::NotSupportedError.new(kind.position, "#{kind.name} { ... }") if keyword
 
-        declare(schema, kind.name, kind.block)
+          declare(schema, kind.name, kind.block, errors)
+        end
       end
     end
 

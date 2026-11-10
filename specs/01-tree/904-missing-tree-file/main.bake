@@ -1,0 +1,8 @@
+@import source schema "../../source.schema.json";
+@import source tree "./missing.json";
+
+@source tree {
+  "nodes": [
+    { "id": "Mistyped", "flag": "yes" }
+  ]
+}

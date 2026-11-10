@@ -12,6 +12,8 @@ module Bake::Domain
     TYPE       = "type"
     X_REF      = "x-ref"
     ROOT       = "(root)"
+    # The root as messages name it.
+    ROOT_SHOWN = ":root"
 
     OPTIONAL = "null"
     # The only type an ID takes.
@@ -32,6 +34,15 @@ module Bake::Domain
       kinds = names.to_h { |name| {name, kind(name, defs[name], names, file)} }
 
       new(kind(ROOT, json, names, file), kinds)
+    end
+
+    # An error per kind declaring an ID of a type but a string, at `file`.
+    def invalid_ids(file : String) : Array(Error)
+      ([root] + kinds.values).compact_map do |kind|
+        next unless ((kind.types[Node::NAME]? || [] of String) - [OPTIONAL, ID_TYPE]).any?
+
+        InvalidTypeError.new(file, kind == root ? ROOT_SHOWN : kind.keyword, Node::NAME).as(Error)
+      end
     end
 
     def self.empty : Schema
@@ -110,9 +121,6 @@ module Bake::Domain
       properties(schema).each do |field, property|
         property[DEFAULT]?.try { |value| defaults[field] = value }
         property[TYPE]?.try { |type| types[field] = type.as_a?.try(&.compact_map(&.as_s?)) || [type.as_s? || next] }
-        if field == Node::NAME && ((types[field]? || [] of String) - [OPTIONAL, ID_TYPE]).any?
-          raise InvalidTypeError.new(file, field)
-        end
         property[X_REF]?.try(&.as_s?).try do |target|
           raise UnknownRefKindError.new(target) unless names.includes?(target)
 
