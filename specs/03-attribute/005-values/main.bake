@@ -2,28 +2,28 @@
 
 @source schema {
   type {
-    title: string?;
-    rank: number?;
-    hidden: boolean?;
+    text: string?;
+    number: number?;
+    boolean: boolean?;
   }
 }
 
 @source tree {
   "types": [
-    { "id": "Order", "title": "Orders" },
-    { "id": "Draft", "rank": 2 }
+    { "id": "Edited", "text": "value" },
+    { "id": "Cleared", "number": 2 }
   ]
 }
 
 @source {
-  /* no title, and ranked before the rest */
-  type#order {
-    title: none;
-    rank: -1.5;
-    hidden: true;
+  /* none clears, and a number may be negative */
+  type#edited {
+    text: none;
+    number: -1.5;
+    boolean: true;
   }
 
-  type#draft {
-    rank: none;
+  type#cleared {
+    number: none;
   }
 }

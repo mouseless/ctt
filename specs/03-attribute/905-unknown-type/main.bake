@@ -1,5 +1,5 @@
 @import source schema "../../source.schema.json";
 
 @source schema {
-  type { path: strng; }
+  type { declared: strng; }
 }

@@ -1,8 +1,8 @@
 @source schema {
-  module {}
-  table {}
+  first {}
+  second {}
 }
 
 @source {
-  tabel { audited: true; }
+  secnd { given: true; }
 }

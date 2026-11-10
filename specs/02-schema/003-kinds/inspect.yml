@@ -1,24 +1,24 @@
-- command: bake inspect source 'column#total'
+- command: bake inspect source 'inner#selected'
   expected:
   - members:
-    - member: Sales.Orders.Total
-      kind: column
+    - member: Outer.KeepsDefault.Selected
+      kind: inner
       names:
-      - name: money
+      - name: given
         history:
         - {standing: true, action: edit, result: applied, value: true, rule: {line: 23}}
-- command: bake inspect source 'table'
+- command: bake inspect source 'middle'
   expected:
   - members:
-    - member: Sales.Orders
-      kind: table
+    - member: Outer.KeepsDefault
+      kind: middle
       names:
-      - name: audited
+      - name: given
         history:
         - {standing: true, action: edit, result: applied, value: true, rule: {line: 28}}
-    - member: Sales.Customers
-      kind: table
+    - member: Outer.GivenDefault
+      kind: middle
       names:
-      - name: audited
+      - name: given
         history:
         - {standing: true, action: edit, result: applied, value: true, rule: {line: 28}}

@@ -4,10 +4,10 @@
   },
   "$defs": {
     "Type": {
-      "required": ["id", "path"],
+      "required": ["id", "required"],
       "properties": {
         "id": { "type": "string" },
-        "path": { "type": "string" }
+        "required": { "type": "string" }
       }
     }
   }

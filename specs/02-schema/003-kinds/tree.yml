@@ -1,20 +1,20 @@
 match: exact
 expected:
   source:
-    modules:
-    - id: Sales
-      tables:
-      - id: Orders
-        audited: true
-        extra: 2
-        schema: dbo
-        columns:
-        - id: Id
-          type: int
-        - id: Total
-          money: true
-          type: decimal
-      - id: Customers
-        audited: true
-        schema: crm
-        columns: []
+    outers:
+    - id: Outer
+      middles:
+      - id: KeepsDefault
+        given: true
+        untyped: 2
+        defaulted: default
+        inners:
+        - id: Unselected
+          enumerated: a
+        - id: Selected
+          given: true
+          enumerated: b
+      - id: GivenDefault
+        given: true
+        defaulted: given
+        inners: []

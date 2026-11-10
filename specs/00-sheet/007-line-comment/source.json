@@ -1,6 +1,6 @@
 {
   "types": [
-    { "id": "Customer" },
-    { "id": "Order" }
+    { "id": "Commented" },
+    { "id": "CommentedOut" }
   ]
 }

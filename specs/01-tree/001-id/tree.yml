@@ -2,6 +2,6 @@ match: exact
 expected:
   source:
     types:
-    - id: OrderLine
+    - id: TwoWords
       found: true
       exact: true

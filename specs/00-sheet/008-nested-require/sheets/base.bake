@@ -1,7 +1,7 @@
 @require "./common.bake";
 
 @source {
-  type#order {
+  type#base-wins {
     abstract: false;
   }
 }

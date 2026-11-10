@@ -1,31 +1,31 @@
 @import source schema "../../source.schema.json";
 
 @source schema {
-  version: "1";
+  root-text: "root";
 
   type {
-    title: "Untitled";
-    rank: 2.5;
-    count: 3;
-    visible: true;
-    hidden: false;
+    default-text: "default";
+    default-number: 2.5;
+    default-integer: 3;
+    default-true: true;
+    default-false: false;
   }
 }
 
 @source tree {
   "types": [
-    { "id": "Order" },
-    { "id": "Draft" }
+    { "id": "Defaults" },
+    { "id": "Overridden" }
   ]
 }
 
 @source {
   /* a default stays until a rule changes it */
-  type#draft {
-    title: "Draft";
-    rank: -1;
-    count: 0;
-    visible: false;
-    hidden: true;
+  type#overridden {
+    default-text: "given";
+    default-number: -1;
+    default-integer: 0;
+    default-true: false;
+    default-false: true;
   }
 }

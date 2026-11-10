@@ -1,7 +1,7 @@
 @source schema {
-  table {}
+  declared {}
 }
 
 @source {
-  type { audited: true; }
+  other { given: true; }
 }

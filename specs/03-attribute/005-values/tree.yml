@@ -2,11 +2,11 @@ match: exact
 expected:
   source:
     types:
-    - id: Order
-      rank: -1.5
-      hidden: true
+    - id: Edited
+      number: -1.5
+      boolean: true
       properties: []
       methods: []
-    - id: Draft
+    - id: Cleared
       properties: []
       methods: []

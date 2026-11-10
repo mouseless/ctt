@@ -2,11 +2,11 @@ match: exact
 expected:
   source:
     types:
-    - id: Customer
+    - id: BaseOnly
       abstract: true
       properties: []
       methods: []
-    - id: Order
+    - id: LaterWins
       abstract: false
       properties: []
       methods: []

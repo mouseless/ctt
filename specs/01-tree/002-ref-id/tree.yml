@@ -2,11 +2,11 @@ match: exact
 expected:
   source:
     types:
-    - id: Order.Line
+    - id: Dotted.Name
       abstract: true
       properties: []
       methods:
-      - id: Cancel
+      - id: Child
         parameters: []
     - id: Back\Slash
       properties: []

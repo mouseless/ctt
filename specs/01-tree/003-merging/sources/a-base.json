@@ -1,10 +1,10 @@
 {
   "entities": [
     {
-      "id": "Customer",
-      "table": "customers",
+      "id": "Merged",
+      "overridden": "base",
       "fields": [
-        { "id": "Name" }
+        { "id": "FromBase" }
       ]
     }
   ]

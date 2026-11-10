@@ -8,13 +8,13 @@
 
 @source tree {
   "types": [
-    { "id": "Order" }
+    { "id": "Named" }
   ]
 }
 
 @source {
   /* is-public finds isPublic, and is-archived is written isArchived */
-  type#order {
+  type#named {
     is-public: true;
     is-archived: false;
   }

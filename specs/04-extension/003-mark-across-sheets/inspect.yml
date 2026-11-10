@@ -8,7 +8,7 @@
         - standing: true
           action: add
           result: applied
-          rule: {file: entities.bake, line: 10, reason: marks it for the requiring sheet}
+          rule: {file: sheets/marking.bake, line: 10, reason: marks it for the requiring sheet}
       - name: given-here
         history:
         - standing: true

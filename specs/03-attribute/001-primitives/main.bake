@@ -2,32 +2,32 @@
 
 @source schema {
   type {
-    path: string;
-    title: string?;
-    rank: number?;
-    count: integer?;
-    hidden: boolean?;
+    required-text: string;
+    text: string?;
+    number: number?;
+    integer: integer?;
+    boolean: boolean?;
   }
 }
 
 @source tree {
   "types": [
-    { "id": "Order" },
-    { "id": "Customer" }
+    { "id": "AllGiven" },
+    { "id": "RequiredOnly" }
   ]
 }
 
 @source {
-  /* orders get a route */
-  type#order {
-    path: "orders";
-    title: "Orders";
-    rank: 2.5;
-    count: 3;
-    hidden: false;
+  /* every primitive given */
+  type#all-given {
+    required-text: "value";
+    text: "value";
+    number: 2.5;
+    integer: 3;
+    boolean: false;
   }
 
-  type#customer {
-    path: "customers";
+  type#required-only {
+    required-text: "value";
   }
 }

@@ -1,3 +1,3 @@
 expected:
 - { code: syntax-error, file: main.bake, line: 4, column: 19, message: "expected ':', found 'true'" }
-- { code: syntax-error, file: rules.bake, line: 2, column: 26, message: "expected a value, found ';'" }
+- { code: syntax-error, file: rules.bake, line: 2, column: 20, message: "expected a value, found ';'" }

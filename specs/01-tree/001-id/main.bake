@@ -2,15 +2,15 @@
 
 @source tree {
   "types": [
-    { "id": "OrderLine" }
+    { "id": "TwoWords" }
   ]
 }
 
 @source {
   /* an id goes by the name rule */
-  type#order-line { found: true; }
+  type#two-words { found: true; }
 
   /* text in a filter is matched as written, case and all */
-  type[id="OrderLine"] { exact: true; }
-  type[id="orderline"] { lowercase: true; }
+  type[id="TwoWords"] { exact: true; }
+  type[id="twowords"] { lowercase: true; }
 }

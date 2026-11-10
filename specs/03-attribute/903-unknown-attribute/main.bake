@@ -1,9 +1,9 @@
 @import source schema "../../source.schema.json";
 
 @source schema {
-  type { path: string?; }
+  type { declared: string?; }
 }
 
 @source {
-  type { pth: "orders"; }
+  type { declard: "value"; }
 }

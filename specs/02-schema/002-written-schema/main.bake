@@ -1,12 +1,12 @@
 @source schema {
-  audit {
-    note: string?;
+  written {
+    declared: string?;
   }
 }
 
 @source {
-  /* runs only if the block above defined audit and its note */
-  audit {
-    note: "checked";
+  /* runs only if the block above defined written and its declared */
+  written {
+    declared: "value";
   }
 }

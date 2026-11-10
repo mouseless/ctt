@@ -6,7 +6,7 @@
     "Entity": {
       "properties": {
         "id": { "type": "string" },
-        "table": { "type": "string" },
+        "overridden": { "type": "string" },
         "fields": { "type": "array", "items": { "$ref": "#/$defs/Field" } }
       }
     },

@@ -2,6 +2,6 @@ match: exact
 expected:
   source:
     types:
-    - id: Order
+    - id: Unchanged
       properties: []
       methods: []

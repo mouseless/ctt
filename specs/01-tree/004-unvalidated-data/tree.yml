@@ -2,7 +2,7 @@ match: exact
 expected:
   source:
     types:
-    - id: Order
-      color: blue
+    - id: Unvalidated
+      undeclared: kept
       properties: []
       methods: []

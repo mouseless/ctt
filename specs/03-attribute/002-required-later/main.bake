@@ -2,24 +2,24 @@
 
 @source schema {
   type {
-    path: string;
-    title: string?;
+    required: string;
+    optional: string?;
   }
 }
 
 @source tree {
   "types": [
-    { "id": "Order" }
+    { "id": "Given" }
   ]
 }
 
 @source {
-  type#order {
-    title: "Orders";
+  type#given {
+    optional: "value";
   }
 
   /* a required attribute may come from a later rule */
   type {
-    path: "orders";
+    required: "value";
   }
 }

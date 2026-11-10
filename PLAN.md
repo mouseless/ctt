@@ -3,12 +3,13 @@
 The item in progress, from the language maturization milestone of
 [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** the corpus migration below, at extension and cross-link: sort
-`04-extension` and `05-cross-link`'s cases as tree, schema and attribute were,
-renames first, then bulks of at most five. [redesign/](redesign/) keeps only
-what the docs don't say yet. No grammar probe at this parking: the migration is
-halfway, and old-syntax tasks would only report the switch; the wrap-up runs
-one.
+**Pick up here:** the corpus migration below, at extension and cross-link: the
+cases are sorted and the marks are done; next, the child nodes
+(`005-child-node`, `006-child-node-edit`, `007-child-node-filter`, deleting
+`006-edit-instances`), then cross-link, in bulks of at most five, each case
+with literal names. [redesign/](redesign/) keeps only what the docs don't say
+yet. No grammar probe at this parking: the migration is halfway, and old-syntax
+tasks would only report the switch; the wrap-up runs one.
 
 ## bake: CSS-ify Schema Syntax
 
@@ -60,7 +61,7 @@ error macros) as the case comes back, and its message as errors.md words it:
 - [x] tree, schema and attribute: tree's, schema's and attribute's cases done,
       each page checked against them; `@source schema` reads kinds, primitive
       attributes and defaults
-- [ ] literal names, as [.agents/specific.md](.agents/specific.md)'s corpus
+- [x] literal names, as [.agents/specific.md](.agents/specific.md)'s corpus
       section says, in every case migrated before `04-extension`'s marks
 - [ ] extension and cross-link: marks, child nodes, their lists, `ref()`;
       a schema written whole, its root holding the nodes (`types: type*`),

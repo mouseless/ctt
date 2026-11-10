@@ -2,19 +2,19 @@
 
 @source tree {
   "types": [
-    { "id": "Order" },
+    { "id": "Shared" },
     {
-      "id": "Customer",
+      "id": "Owner",
       "properties": [
-        { "id": "Order" }
+        { "id": "Shared" }
       ]
     }
   ]
 }
 
 @source {
-  /* #order also finds a property, which has no abstract */
-  #order {
+  /* #shared also finds a property, which has no abstract */
+  #shared {
     abstract: true;
   }
 }

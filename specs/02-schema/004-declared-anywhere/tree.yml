@@ -2,7 +2,7 @@ match: exact
 expected:
   source:
     types:
-    - id: Order
-      note: sold
+    - id: Given
+      declaredLater: value
       properties: []
       methods: []

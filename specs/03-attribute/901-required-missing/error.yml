@@ -4,4 +4,4 @@ expected:
   line: 4
   column: 10
   severity: error
-  message: type 'Order' has no 'path', which is required
+  message: type 'Missing' has no 'required', which is required

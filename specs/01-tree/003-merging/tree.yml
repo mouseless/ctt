@@ -2,10 +2,10 @@ match: exact
 expected:
   source:
     entities:
-    - id: Customer
-      table: clients
+    - id: Merged
+      overridden: patch
       fields:
-      - id: Name
-      - id: Email
-      - id: Phone
-    - id: Order
+      - id: FromBase
+      - id: FromPatch
+      - id: FromInline
+    - id: InlineOnly

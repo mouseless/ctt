@@ -2,8 +2,8 @@ match: exact
 expected:
   source:
     types:
-    - id: Order
-      title: Orders
-      path: orders
+    - id: Given
+      optional: value
+      required: value
       properties: []
       methods: []

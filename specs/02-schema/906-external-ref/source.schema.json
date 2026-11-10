@@ -3,7 +3,7 @@
     "Type": {
       "properties": {
         "id": { "type": "string" },
-        "base": { "$ref": "common.json#/$defs/Base" }
+        "external": { "$ref": "common.json#/$defs/Base" }
       }
     }
   }

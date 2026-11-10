@@ -2,23 +2,23 @@
 
 @source schema {
   type {
-    rank: integer?;
-    score: number?;
-    summary: string?;
+    integer: integer?;
+    number: number?;
+    text: string?;
   }
 }
 
 @source tree {
   "types": [
-    { "id": "Order" }
+    { "id": "Mismatched" }
   ]
 }
 
 @source {
-  type#order {
+  type#mismatched {
     abstract: "yes";
-    rank: 1.5;
-    score: "2";
-    summary: none;
+    integer: 1.5;
+    number: "2";
+    text: none;
   }
 }

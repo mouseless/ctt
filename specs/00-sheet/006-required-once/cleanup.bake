@@ -1,5 +1,5 @@
 @require "./main";
 
 @source {
-  type#order { abstract: false; }
+  type#cleanup-stays { abstract: false; }
 }

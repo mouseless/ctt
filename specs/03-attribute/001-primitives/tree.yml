@@ -2,15 +2,15 @@ match: exact
 expected:
   source:
     types:
-    - id: Order
-      path: orders
-      title: Orders
-      rank: 2.5
-      count: 3
-      hidden: false
+    - id: AllGiven
+      requiredText: value
+      text: value
+      number: 2.5
+      integer: 3
+      boolean: false
       properties: []
       methods: []
-    - id: Customer
-      path: customers
+    - id: RequiredOnly
+      requiredText: value
       properties: []
       methods: []

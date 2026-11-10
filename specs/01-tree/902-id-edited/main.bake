@@ -1,5 +1,5 @@
 @import source schema "../../source.schema.json";
 
 @source {
-  type#order { id: "Purchase"; }
+  type { id: "Edited"; }
 }

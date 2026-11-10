@@ -2,10 +2,10 @@ match: exact
 expected:
   source:
     types:
-    - id: Customer
+    - id: SetByBase
       abstract: true
       properties: []
       methods: []
-    - id: Order
+    - id: Untouched
       properties: []
       methods: []

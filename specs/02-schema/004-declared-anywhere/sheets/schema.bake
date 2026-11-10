@@ -1,5 +1,5 @@
 @source schema {
   type {
-    note: string?;
+    declared-later: string?;
   }
 }

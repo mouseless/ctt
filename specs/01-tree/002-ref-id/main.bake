@@ -3,9 +3,9 @@
 @source tree {
   "types": [
     {
-      "id": "Order.Line",
+      "id": "Dotted.Name",
       "methods": [
-        { "id": "Cancel" }
+        { "id": "Child" }
       ]
     },
     { "id": "Back\\Slash" }
@@ -14,5 +14,5 @@
 
 @source {
   /* a selector escapes a dot in an ID with \, as CSS does */
-  type#order\.line { abstract: true; }
+  type#dotted\.name { abstract: true; }
 }

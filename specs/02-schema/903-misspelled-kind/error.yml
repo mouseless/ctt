@@ -4,4 +4,4 @@ expected:
   line: 7
   column: 3
   severity: error
-  message: "unknown kind 'tabel'; did you mean 'table'? The schema's kinds are module and table"
+  message: "unknown kind 'secnd'; did you mean 'second'? The schema's kinds are first and second"

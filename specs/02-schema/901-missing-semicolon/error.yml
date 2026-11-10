@@ -2,6 +2,6 @@ expected:
   code: syntax-error
   file: main.bake
   line: 4
-  column: 24
+  column: 28
   severity: error
   message: "expected ';' before '}'"

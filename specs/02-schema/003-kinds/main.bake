@@ -1,36 +1,36 @@
 @import source schema "./source.schema.json";
 
 @source tree {
-  "modules": [
+  "outers": [
     {
-      "id": "Sales",
-      "tables": [
+      "id": "Outer",
+      "middles": [
         {
-          "id": "Orders",
-          "columns": [
-            { "id": "Id", "type": "int" },
-            { "id": "Total", "type": "decimal" }
+          "id": "KeepsDefault",
+          "inners": [
+            { "id": "Unselected", "enumerated": "a" },
+            { "id": "Selected", "enumerated": "b", "nullable": "value" }
           ]
         },
-        { "id": "Customers", "schema": "crm" }
+        { "id": "GivenDefault", "defaulted": "given" }
       ]
     }
   ]
 }
 
 @source {
-  /* totals are money */
-  table#orders column#total {
-    money: true;
-    note: none;
+  /* kinds from a schema file, in a descendant selector */
+  middle#keeps-default inner#selected {
+    given: true;
+    nullable: none;
   }
 
-  module#sales table {
-    audited: true;
+  outer#outer middle {
+    given: true;
   }
 
   /* a type list allows none, and an untyped attribute any value */
-  table#orders {
-    extra: 2;
+  middle#keeps-default {
+    untyped: 2;
   }
 }

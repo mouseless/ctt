@@ -2,10 +2,10 @@ match: exact
 expected:
   source:
     types:
-    - id: Order
-      note: sold
+    - id: Given
+      declared: value
       properties: []
       methods: []
-    - id: Customer
+    - id: NotGiven
       properties: []
       methods: []

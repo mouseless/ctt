@@ -4,4 +4,4 @@ expected:
   line: 4
   column: 3
   severity: error
-  message: "unknown kind 'type'; the schema's only kind is table"
+  message: "unknown kind 'type'; the schema's only kind is declared"

@@ -2,19 +2,19 @@
 
 @source schema {
   type {
-    note: string?;
+    declared: string?;
   }
 }
 
 @source tree {
   "types": [
-    { "id": "Order" },
-    { "id": "Customer" }
+    { "id": "Given" },
+    { "id": "NotGiven" }
   ]
 }
 
 @source {
-  type#order {
-    note: "sold";
+  type#given {
+    declared: "value";
   }
 }

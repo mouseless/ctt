@@ -1,9 +1,9 @@
 @import source schema "../../source.schema.json";
 
 @source schema {
-  type { path: string; }
+  type { required: string; }
 }
 
 @source {
-  type { path: none; }
+  type { required: none; }
 }

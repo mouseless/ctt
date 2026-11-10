@@ -1,6 +1,6 @@
 @source {
-  /* note is declared in a sheet required after this one */
-  type#order {
-    note: "sold";
+  /* declared-later is declared in a sheet required after this one */
+  type#given {
+    declared-later: "value";
   }
 }

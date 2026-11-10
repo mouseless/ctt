@@ -1,4 +1,4 @@
 @source {
   type { abstract true; }
-  type#order { abstract: ; }
+  type { abstract: ; }
 }

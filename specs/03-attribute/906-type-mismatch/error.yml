@@ -1,4 +1,4 @@
 expected:
 - { code: type-mismatch, line: 19, column: 15, message: "'abstract' takes a boolean, not a string" }
-- { code: type-mismatch, line: 20, column: 11, message: "'rank' takes an integer, not 1.5" }
-- { code: type-mismatch, line: 21, column: 12, message: "'score' takes a number, not a string" }
+- { code: type-mismatch, line: 20, column: 14, message: "'integer' takes an integer, not 1.5" }
+- { code: type-mismatch, line: 21, column: 13, message: "'number' takes a number, not a string" }

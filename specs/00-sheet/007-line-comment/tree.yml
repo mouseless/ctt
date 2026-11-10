@@ -2,10 +2,10 @@ match: exact
 expected:
   source:
     types:
-    - id: Customer
+    - id: Commented
       abstract: true
       properties: []
       methods: []
-    - id: Order
+    - id: CommentedOut
       properties: []
       methods: []

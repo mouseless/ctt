@@ -1,21 +1,21 @@
 match: exact
 expected:
   source:
-    version: "1"
+    rootText: root
     types:
-    - id: Order
-      title: Untitled
-      rank: 2.5
-      count: 3
-      visible: true
-      hidden: false
+    - id: Defaults
+      defaultText: default
+      defaultNumber: 2.5
+      defaultInteger: 3
+      defaultTrue: true
+      defaultFalse: false
       properties: []
       methods: []
-    - id: Draft
-      title: Draft
-      rank: -1
-      count: 0
-      visible: false
-      hidden: true
+    - id: Overridden
+      defaultText: given
+      defaultNumber: -1
+      defaultInteger: 0
+      defaultTrue: false
+      defaultFalse: true
       properties: []
       methods: []

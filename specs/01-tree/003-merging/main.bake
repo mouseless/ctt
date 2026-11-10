@@ -6,11 +6,11 @@
 @source tree {
   "entities": [
     {
-      "id": "Customer",
+      "id": "Merged",
       "fields": [
-        { "id": "Phone" }
+        { "id": "FromInline" }
       ]
     },
-    { "id": "Order" }
+    { "id": "InlineOnly" }
   ]
 }

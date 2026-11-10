@@ -1,7 +1,7 @@
-- command: bake inspect source 'type#order'
+- command: bake inspect source 'type#later-wins'
   expected:
   - members:
-    - member: Order
+    - member: LaterWins
       names:
       - name: abstract
         history:

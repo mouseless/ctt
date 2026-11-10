@@ -2,6 +2,6 @@ expected:
   code: unknown-name
   file: main.bake
   line: 4
-  column: 16
+  column: 20
   severity: error
   message: unknown type 'strng'; did you mean 'string'?

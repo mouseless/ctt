@@ -2,6 +2,6 @@ expected:
   code: id-edited
   file: main.bake
   line: 4
-  column: 16
+  column: 10
   severity: error
   message: "'id' is the node's ID and can't be given"

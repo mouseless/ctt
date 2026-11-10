@@ -1,7 +1,7 @@
 - command: bake inspect source 'type'
   expected:
   - members:
-    - member: Order\.Line
+    - member: Dotted\.Name
       names:
       - name: abstract
         history:
@@ -11,11 +11,11 @@
           value: true
           rule:
             line: 17
-            selectors: [type#order\.line]
-- command: bake inspect source 'Order\.Line.Cancel' --id
+            selectors: [type#dotted\.name]
+- command: bake inspect source 'Dotted\.Name.Child' --id
   expected:
   - members:
-    - member: Order\.Line.Cancel
+    - member: Dotted\.Name.Child
       names: []
 - command: bake inspect source 'Back\\Slash' --id
   expected:
