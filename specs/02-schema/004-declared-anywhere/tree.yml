@@ -1,0 +1,8 @@
+match: exact
+expected:
+  source:
+    types:
+    - id: Order
+      note: sold
+      properties: []
+      methods: []

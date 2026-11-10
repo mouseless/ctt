@@ -16,7 +16,7 @@ module Bake::Baking
     end
   end
 
-  sheet_error IdFieldError, message: "'name' is the member's id and can't be set"
+  sheet_error IdEditedError, message: "'#{Domain::Node::NAME}' is the node's ID and can't be given"
   sheet_error KindPseudoError, kind : String, message: "write the kind as the element, '#{kind}', not ':#{kind}'"
   sheet_error LayerAxisError, name : String, axis : String, message: "'#{name}' is already a #{axis}; a layer is a tier or a level, not both"
 

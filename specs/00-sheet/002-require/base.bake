@@ -1,3 +1,10 @@
+@import source {
+  schema: "../../source.schema.json";
+  tree: "./source.json";
+}
+
 @source {
-  type#customer { abstract: true; }
+  type#customer {
+    abstract: true;
+  }
 }

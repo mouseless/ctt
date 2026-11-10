@@ -1,0 +1,11 @@
+@import source {
+  schema: "../../source.schema.json";
+  tree: "./source.json";
+}
+
+@source {
+  /* a backtick name keeps the tree's symbols */
+  type#`List<T>` {
+    abstract: true;
+  }
+}

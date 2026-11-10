@@ -140,8 +140,8 @@ Each case is a folder, run as a bare `bake` in it, like a real project:
 specs/source.schema.json     the C#-shaped source schema most cases share
 specs/layers.bake            the tiers and levels the order cases share
 specs/00-sheet/002-require/
-  main.bake                  the entry sheet; imports the source schema, tree
-  base.bake                  a sheet it requires
+  main.bake                  the entry sheet; requires base.bake
+  base.bake                  a sheet it requires; imports the source schema, tree
   source.json                the source tree it imports
   tree.yml                   the trees as the run leaves them, by name
   inspect.yml                optional; inspect commands and their answers

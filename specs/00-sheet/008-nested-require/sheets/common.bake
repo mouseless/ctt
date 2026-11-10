@@ -1,0 +1,5 @@
+@source {
+  type {
+    abstract: true;
+  }
+}

@@ -1,0 +1,11 @@
+match: exact
+expected:
+  source:
+    types:
+    - id: List<T>
+      abstract: true
+      properties: []
+      methods: []
+    - id: Order
+      properties: []
+      methods: []

@@ -10,10 +10,15 @@
           result: applied
           value: true
           rule:
-            line: 16
+            line: 17
             selectors: [type#order\.line]
 - command: bake inspect source 'Order\.Line.Cancel' --id
   expected:
   - members:
     - member: Order\.Line.Cancel
+      names: []
+- command: bake inspect source 'Back\\Slash' --id
+  expected:
+  - members:
+    - member: Back\\Slash
       names: []

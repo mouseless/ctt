@@ -1,0 +1,7 @@
+@require "./common.bake";
+
+@source {
+  type#order {
+    abstract: false;
+  }
+}

@@ -12,7 +12,7 @@ module Bake::Loading
       return {schema, tree(schema)} if with_tree
 
       first = @sources.find { |source, _| source.kind == Parsing::ImportParser::TREE }
-      raise TreeWithoutSchemaError.new(first[0].position) if first && !schema
+      raise MissingSchemaError.new(first[0].position) if first && !schema
 
       {schema, Domain::Tree.empty}
     end
@@ -23,7 +23,7 @@ module Bake::Loading
       trees = @sources.select { |source, _| source.kind == Parsing::ImportParser::TREE }
       return Domain::Tree.empty if trees.empty?
 
-      schema || raise TreeWithoutSchemaError.new(trees.first[0].position)
+      schema || raise MissingSchemaError.new(trees.first[0].position)
       merged = nil.as(JSON::Any?)
       first = nil.as(String?)
       trees.each do |source, folder|

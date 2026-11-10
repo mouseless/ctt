@@ -1,0 +1,10 @@
+@import source schema "../../source.schema.json";
+
+@source tree {
+  "types": [
+    { "id": "Order" }
+  ]
+}
+
+@require "./sheets/rules";
+@require "./sheets/schema";

@@ -1,0 +1,7 @@
+@import source schema "../../source.schema.json";
+
+@source tree {
+  "types": [
+    { "id": "Order", "color": "blue" }
+  ]
+}

@@ -1,5 +1,9 @@
 # Sheet
 
+> [!WARNING]
+>
+> Not built yet: a name in backticks escaping a keyword, `` `any` ``.
+
 A sheet is a `.bake` file. A run starts from one entry sheet, `main.bake` unless
 the command line names another, and reads every sheet it requires; sheets are
 its only input. Each statement is an at-rule, at the top level, in any order. A

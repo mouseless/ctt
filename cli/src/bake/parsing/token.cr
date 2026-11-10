@@ -3,7 +3,6 @@ module Bake::Parsing
     Name
     AtKeyword
     Text
-    Template
     CustomProperty
     Number
     LeftBrace

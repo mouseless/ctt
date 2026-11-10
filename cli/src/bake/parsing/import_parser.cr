@@ -14,7 +14,9 @@ module Bake::Parsing
     end
 
     def parse_import : Array(Syntax::Source)
-      parse.map { |kind, path| Syntax::Source.new(kind, path.position, path, nil) }
+      at_rule = cursor.current
+
+      parse.map { |kind, path| Syntax::Source.new(kind, at_rule.position, path, nil) }
     end
 
     def parse_export : Array(Syntax::Export)

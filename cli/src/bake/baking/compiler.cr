@@ -215,7 +215,7 @@ module Bake::Baking
     private def field(rule : Syntax::Rule, declaration : Syntax::Declaration, order : ResolvedOrder, steps : Array(Step)) : Nil
       value = declaration.value
       raise BareNameError.new(value.position, value.text) if value.kind.name?
-      raise IdFieldError.new(declaration.position) if Domain::Naming.key(declaration.property) == Domain::Node::NAME
+      raise IdEditedError.new(declaration.position) if Domain::Naming.key(declaration.property) == Domain::Node::NAME
       rule.selectors.each do |selector|
         name = kind_of(selector.compounds.last)
         kind = @schema.try(&.kind(name)) || next

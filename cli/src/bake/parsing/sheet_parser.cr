@@ -82,7 +82,7 @@ module Bake::Parsing
         return nil
       end
 
-      Syntax::Source.new(ImportParser::TREE, json.position, nil, Syntax::SettingValue.new(json.text, json.position))
+      Syntax::Source.new(ImportParser::TREE, at_rule.position, nil, Syntax::SettingValue.new(json.text, json.position))
     end
 
     # A block of rules. One bake doesn't build yet, `@map` or `@target`, is

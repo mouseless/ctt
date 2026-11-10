@@ -8,3 +8,6 @@ expected:
       methods:
       - id: Cancel
         parameters: []
+    - id: Back\Slash
+      properties: []
+      methods: []

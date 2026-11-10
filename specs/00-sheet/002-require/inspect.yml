@@ -5,4 +5,4 @@
       names:
       - name: abstract
         history:
-        - {standing: true, action: edit, result: applied, value: true, rule: {line: 2, file: base.bake}}
+        - {standing: true, action: edit, result: applied, value: true, rule: {line: 7, file: base.bake}}

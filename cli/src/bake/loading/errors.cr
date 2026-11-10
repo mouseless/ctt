@@ -8,8 +8,8 @@ module Bake::Loading
     message: "no file '#{path}'#{" in the search paths" if searched}",
     hint: (Diagnostics::AddSearchPath.new if searched)
 
+  sheet_error MissingSchemaError, message: "the source tree has no schema"
   sheet_error MissingSourceFileError, kind : String, message: "no file for 'define #{kind}'"
-  sheet_error TreeWithoutSchemaError, message: "'define model' needs a 'define metamodel'"
   sheet_error UnknownSettingError, name : String, message: "unknown setting '#{name}'#{Diagnostics::Hint.for(name, Settings::NAMES)}"
   sheet_error UnknownTargetError, name : String, message: "unknown target '#{name}'#{Diagnostics::Hint.for(name, Baking::Result::TARGETS)}"
 end

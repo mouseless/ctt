@@ -4,11 +4,8 @@ module Bake::Parsing
   class DeclarationParser
     LITERALS = {"true" => Syntax::ValueKind::Boolean, "false" => Syntax::ValueKind::Boolean, "none" => Syntax::ValueKind::Null}
 
-    # The names of `l`, which a template follows: ``l`Save` ``.
-    LOCALIZE = {"l", "l10n", "localize"}
-
     # Tokens that start a value: one right after another joins them.
-    VALUE_STARTS = {TokenKind::Text, TokenKind::Template, TokenKind::Number, TokenKind::Name}
+    VALUE_STARTS = {TokenKind::Text, TokenKind::Number, TokenKind::Name}
 
     def initialize(@parsers : ParserRegistry)
     end
@@ -50,13 +47,12 @@ module Bake::Parsing
       !cursor.current.kind.name? || cursor.peek.kind.left_brace?
     end
 
-    # Values bake doesn't build yet: function calls, ``l`…` `` and JSON.
+    # Values bake doesn't build yet: function calls and JSON.
     private def unbuilt_value(token : Token) : Nil
       raise BracketedListError.new(token.position) if token.kind.left_bracket?
       raise Diagnostics::NotSupportedError.new(token.position, "{…}") if token.kind.left_brace? || (token.kind.json? && token.text.starts_with?('{'))
       return unless token.kind.name?
       raise Diagnostics::NotSupportedError.new(token.position, "#{token.text}()") if attached_to?(cursor.peek, TokenKind::LeftParen)
-      raise Diagnostics::NotSupportedError.new(token.position, "#{token.text}`…`") if LOCALIZE.includes?(token.text) && attached_to?(cursor.peek, TokenKind::Template)
     end
 
     # After a value: texts side by side, `.title()` conversions and lists.

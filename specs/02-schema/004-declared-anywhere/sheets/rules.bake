@@ -1,0 +1,6 @@
+@source {
+  /* note is declared in a sheet required after this one */
+  type#order {
+    note: "sold";
+  }
+}

@@ -59,7 +59,9 @@ error macros) as the case comes back, and its message as errors.md words it:
       schema's done, `@source schema` reading kinds and primitive attributes;
       attribute cases for what the deleted `schema_parser_spec.cr` checked: a
       required and an optional attribute together, a top-level attribute
-      reaching the root through a default, a list attribute
+      reaching the root through a default, a list attribute; `` `any` `` naming
+      a key, not the keyword, with `any` (a backtick name is read as a plain
+      name today, a keyword where one fits)
 - [ ] extension and cross-link: marks, child nodes, their lists, `ref()`;
       a schema written whole, its root holding the nodes (`types: type*`),
       beside `02-schema/002-written-schema`;
@@ -67,6 +69,8 @@ error macros) as the case comes back, and its message as errors.md words it:
       required sheet adds, selected in the requiring one
 - [ ] import: schema and tree files
 - [ ] rule, selector, declaration and function: `none`, values, filters
+      `09-declaration/904-misplaced-declarations` drops its `id` line, now
+      `01-tree/902-id-edited`
 - [ ] target: unbuilt `@map` and `@target` warned and skipped
 - [ ] export: `@export`'s source side, in any sheet, each its own, the last one
       writing a file winning, paths inside `@config`'s `out-dir`
@@ -81,9 +85,6 @@ error macros) as the case comes back, and its message as errors.md words it:
 
 ### Wrap up
 
-- [ ] each case's `.yml` expectations (`tree.yml`, `error.yml`, `warnings.yml`,
-      `inspect.yml`) moved into an `expected/` folder in the case; the runner
-      and [.agents/specific.md](.agents/specific.md)'s corpus section follow
 - [ ] the unit specs: only what the corpus can't observe stays, in the new
       vocabulary; the rest becomes cases
 - [ ] the agent docs, [language.md](docs/agents/language.md),

@@ -1,0 +1,6 @@
+@require "./sheets/base";
+
+@import source {
+  schema: "../../source.schema.json";
+  tree: "./source.json";
+}
