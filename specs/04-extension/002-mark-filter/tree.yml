@@ -1,0 +1,17 @@
+match: exact
+expected:
+  source:
+    types:
+    - id: Filtered
+      filtered: true
+      given: true
+      properties: []
+      methods: []
+    - id: Unmarked
+      properties: []
+      methods: []
+    - id: OtherMarks
+      other: true
+      another: true
+      properties: []
+      methods: []

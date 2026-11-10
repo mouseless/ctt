@@ -54,6 +54,11 @@ MIGRATED = Set{
   "03-attribute/905-unknown-type",
   "03-attribute/906-type-mismatch",
   "03-attribute/907-not-optional",
+  "04-extension/001-mark",
+  "04-extension/002-mark-filter",
+  "04-extension/003-mark-across-sheets",
+  "04-extension/004-mark-values",
+  "04-extension/901-unknown-mark",
 }
 # TEMP: baked's conventions as sheets, run like a case until the corpus holds
 # them (evals/baked-coverage/README.md). Remove with the folder: this, its

@@ -48,12 +48,15 @@ module Bake::Domain
     # root with none; a kind new to the schema is added. The tree keys the
     # attribute in camelCase. `required_at` is where a required one is
     # declared, and `default` fills a node lacking it.
-    def declare(keyword : String?, name : String, types : Array(String), required_at : Position?, default : JSON::Any? = nil) : Nil
+    def declare(keyword : String?, name : String, types : Array(String), required_at : Position?, default : JSON::Any? = nil,
+                mark : Bool = false) : Nil
       kind = keyword ? define(keyword) : root
       field = kind.field(name) || Naming.camel(name)
       required = required_at ? kind.required.merge({field => required_at.as(Position | String)}) : kind.required
       defaults = default ? kind.defaults.merge({field => default}) : kind.defaults
-      declared = kind.copy_with(fields: kind.fields | [field], types: kind.types.merge({field => types}), required: required, defaults: defaults)
+      marks = mark ? kind.marks | [field] : kind.marks - [field]
+      declared = kind.copy_with(fields: kind.fields | [field], types: kind.types.merge({field => types}), required: required, defaults: defaults,
+        marks: marks)
       keyword ? (@kinds[declared.name] = declared) : (@root = declared)
     end
 

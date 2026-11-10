@@ -1,9 +1,0 @@
-define metamodel { src: "../../model.schema.json"; }
-
-define annotation {
-  entity { target: type; }
-}
-
-annotations {
-  type { add: entty; }
-}

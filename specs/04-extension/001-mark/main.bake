@@ -1,0 +1,21 @@
+@import source schema "../../source.schema.json";
+
+@source schema {
+  type {
+    marked: mark?;
+  }
+}
+
+@source tree {
+  "types": [
+    { "id": "Marked", "properties": [{ "id": "Child" }] },
+    { "id": "Unmarked" }
+  ]
+}
+
+@source {
+  /* auto marks it */
+  type#marked {
+    marked: auto;
+  }
+}

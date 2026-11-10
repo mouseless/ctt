@@ -17,10 +17,10 @@ module Bake::Syntax
   record Source, kind : String, position : Position, src : SettingValue?, json : SettingValue?, block : SchemaBlock? = nil
   # What a schema block declares: its own attributes, and kinds.
   record SchemaBlock, attributes : Array(SchemaAttribute), kinds : Array(SchemaKind)
-  # `note: string?;`
   # `note: string?;`; a literal alone, `visible: true;`, is its `default`.
+  # A mark's `type` is what it holds, `boolean` for `mark` alone.
   record SchemaAttribute, name : String, position : Position, type : String, type_position : Position, optional : Bool,
-    default : JSON::Any? = nil
+    default : JSON::Any? = nil, mark : Bool = false
   # `type { ... }`
   record SchemaKind, name : String, position : Position, block : SchemaBlock
   record AnnotationDefinition, name : String, position : Position, settings : Array(Setting)

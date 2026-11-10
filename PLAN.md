@@ -60,18 +60,23 @@ error macros) as the case comes back, and its message as errors.md words it:
 - [x] tree, schema and attribute: tree's, schema's and attribute's cases done,
       each page checked against them; `@source schema` reads kinds, primitive
       attributes and defaults
+- [ ] literal names, as [.agents/specific.md](.agents/specific.md)'s corpus
+      section says, in every case migrated before `04-extension`'s marks
 - [ ] extension and cross-link: marks, child nodes, their lists, `ref()`;
       a schema written whole, its root holding the nodes (`types: type*`),
       beside `02-schema/002-written-schema`;
-      `007-mark-across-sheets`, split from sheet's old `import-sheet`: a mark a
-      required sheet adds, selected in the requiring one
+      `003-mark-across-sheets` in the first bulk, split from sheet's old
+      `import-sheet`: a rule in one sheet selecting a mark another sheet's rule
+      adds (`02-schema/004-declared-anywhere` covers the declaring half)
 - [ ] import: schema and tree files
 - [ ] rule, selector, declaration and function: `none`, values, filters; their
       parsers split by the parser rule in
       [docs/architecture.md](docs/architecture.md) (`SelectorParser`,
       `FilterParser`, `DeclarationParser`, `ValueParser`), counted over the
       whole grammar; `09-declaration/904-misplaced-declarations` drops its `id`
-      line, now `01-tree/902-id-edited`
+      line, now `01-tree/902-id-edited`; `.x` only on a mark or a child node,
+      and maybe a ref (settle it then), any other attribute an error with a
+      case: `MarkFilter` takes any attribute today
 - [ ] target: unbuilt `@map` and `@target` warned and skipped
 - [ ] export: `@export`'s source side, in any sheet, each its own, the last one
       writing a file winning, paths inside `@config`'s `out-dir`; `write-failed`
@@ -86,6 +91,15 @@ error macros) as the case comes back, and its message as errors.md words it:
       index (`904-layer-placement`)
 - [ ] config
 - [ ] `16-output` and the CLI specs: `inspect source` and the output's words
+
+### Before closing
+
+After the corpus and code, before the wrap-up: go over every page of
+[docs/language/](docs/language/README.md) and do what can be done before closing
+this item, refactorings and structure changes included, e.g. the build and
+configure separation ([declaration.md](docs/language/declaration.md#phases)),
+as the target's per-node phases need it
+([transformation.md](docs/language/transformation.md#target-tree)).
 
 ### Wrap up
 
@@ -128,3 +142,5 @@ error macros) as the case comes back, and its message as errors.md words it:
       respects the spec, and every decision a case relies on, worth a reader
       knowing, is in the spec; each finding fixed in the case or the doc
 - [ ] a grammar probe run, its gaps added to the roadmap
+- [ ] add a `--human` flag to cancel `--agent` or make sure it's human mode even
+  if in an agent environment

@@ -5,8 +5,11 @@ module Bake::Parsing
     # As JSON Schema names its types.
     PRIMITIVES = ["string", "number", "integer", "boolean"]
     # The type words not built yet; any other name is a primitive or a kind.
-    UNBUILT_TYPES = ["json", "mark", "any", "ref", "rel"]
+    UNBUILT_TYPES = ["json", "any", "ref", "rel"]
     BOOLEANS      = {"true" => true, "false" => false}
+    MARK          = "mark"
+    # `mark` alone.
+    MARK_TYPE = "boolean"
 
     def initialize(@parsers : ParserRegistry)
     end
@@ -37,6 +40,7 @@ module Bake::Parsing
     private def parse_attribute(name : Token) : Syntax::SchemaAttribute
       cursor.expect_assignment
       return parse_default(name) if literal?(cursor.current)
+      return parse_mark(name) if cursor.current.kind.name? && cursor.current.text == MARK
 
       type = parse_type
       optional = cursor.accept?(TokenKind::Question)
@@ -54,6 +58,28 @@ module Bake::Parsing
       type, value = default(literal)
 
       Syntax::SchemaAttribute.new(name.text, name.position, type, literal.position, false, value)
+    end
+
+    # `<mark>`: `mark`, `mark(string)`, or `mark(false)` with its default.
+    private def parse_mark(name : Token) : Syntax::SchemaAttribute
+      mark = cursor.advance
+      type, position, default = MARK_TYPE, mark.position, nil
+      if cursor.current.kind.left_paren? && !cursor.current.spaced
+        cursor.advance
+        if literal?(cursor.current)
+          literal = cursor.advance
+          position = literal.position
+          type, default = default(literal)
+        else
+          inner = parse_type
+          type, position = inner.text, inner.position
+        end
+        cursor.expect(TokenKind::RightParen, ")")
+      end
+      optional = cursor.accept?(TokenKind::Question)
+      cursor.end_statement
+
+      Syntax::SchemaAttribute.new(name.text, name.position, type, position, optional, default, mark: true)
     end
 
     # The type a literal gives, and its value as JSON.

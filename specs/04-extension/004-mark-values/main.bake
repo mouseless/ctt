@@ -1,0 +1,45 @@
+@import source schema "../../source.schema.json";
+
+@source schema {
+  type {
+    default-false: mark(false);
+    default-true: mark(true);
+    default-text: mark("/");
+    default-number: mark(42);
+    text: mark(string)?;
+    number: mark(number)?;
+    boolean: mark(boolean)?;
+    text-selected: mark?;
+    number-selected: mark?;
+  }
+}
+
+@source tree {
+  "types": [
+    { "id": "Truthy" },
+    { "id": "Falsy", "boolean": true }
+  ]
+}
+
+@source {
+  /* truthy values mark */
+  type#truthy {
+    default-false: true;
+    text: "text";
+    number: 2;
+    boolean: auto;
+  }
+
+  /* false unmarks, none clears, and 0 and "" are falsy values */
+  type#falsy {
+    default-true: false;
+    boolean: none;
+    default-number: 0;
+    text: "";
+    number: 0;
+  }
+
+  /* a mark of any type selects while truthy */
+  type.text { text-selected: auto; }
+  type.number { number-selected: auto; }
+}

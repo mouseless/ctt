@@ -91,6 +91,8 @@ module Bake::Parsing
       when .hash?
         Filters::NameFilter.new(name.text, marker.position)
       else
+        return Filters::MarkFilter.new(name.text, marker.position) unless attached?(TokenKind::LeftParen)
+
         Filters::AnnotationFilter.new(name.text, marker.position, instance_filters)
       end
     end

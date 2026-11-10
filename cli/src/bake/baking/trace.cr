@@ -10,7 +10,8 @@ module Bake::Baking
     multiple : Bool = false, rank : Int32 = -1, instance : UInt64? = nil, unchanged : Bool = false
   # `order` is the rule's own, by its first declaration; `configure` where
   # its property edits sit. `changing` says whether it matches can change
-  # during the run: its selectors read annotations, or it edits one.
+  # during the run: its selectors read annotations or attributes, or it
+  # edits an annotation.
   record TracedRule, rule : Syntax::Rule, order : String, configure : String, changing : Bool = false
 
   # Every change per node, recorded only when `recording?`. A replay for

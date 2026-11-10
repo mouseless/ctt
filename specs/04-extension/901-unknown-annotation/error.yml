@@ -1,6 +1,0 @@
-expected:
-  file: main.bake
-  line: 8
-  column: 15
-  severity: error
-  message: unknown annotation 'entty'; did you mean 'entity'?

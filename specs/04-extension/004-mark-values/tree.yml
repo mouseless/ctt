@@ -1,0 +1,25 @@
+match: exact
+expected:
+  source:
+    types:
+    - id: Truthy
+      defaultFalse: true
+      defaultTrue: true
+      defaultText: /
+      defaultNumber: 42
+      text: text
+      number: 2
+      boolean: true
+      textSelected: true
+      numberSelected: true
+      properties: []
+      methods: []
+    - id: Falsy
+      defaultFalse: false
+      defaultTrue: false
+      defaultText: /
+      defaultNumber: 0
+      text: ""
+      number: 0
+      properties: []
+      methods: []

@@ -1,0 +1,17 @@
+@import source schema "../../source.schema.json";
+
+@source tree {
+  "types": [
+    { "id": "Marked" },
+    { "id": "Unmarked" }
+  ]
+}
+
+@require "./entities";
+
+@source {
+  /* reads the mark the required sheet gives */
+  type.marked-there {
+    given-here: auto;
+  }
+}

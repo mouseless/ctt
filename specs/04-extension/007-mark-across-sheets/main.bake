@@ -1,9 +1,0 @@
-define metamodel { src: "../../model.schema.json"; }
-define model { src: "./model.json"; }
-
-import "./entities";
-
-annotations {
-  /* entities are audited */
-  type.entity { add: audited; }
-}

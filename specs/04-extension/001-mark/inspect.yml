@@ -1,0 +1,39 @@
+- command: bake inspect source 'type'
+  expected:
+  - members:
+    - member: Marked
+      names:
+      - name: marked
+        history:
+        - standing: true
+          action: add
+          result: applied
+          rule: {line: 18, reason: auto marks it}
+    - member: Unmarked
+      names: []
+- command: bake inspect source 'type#unmarked::marked' --misses
+  expected:
+  - members:
+    - member: Unmarked
+      names:
+      - name: marked
+        history:
+        - action: add
+          result: missed
+          expected: 'expected ID to be #marked but it is #unmarked'
+          rule: {line: 18, reason: auto marks it}
+- command: bake inspect source '*'
+  expected:
+  - members:
+    - member: Marked
+      names:
+      - name: marked
+        history:
+        - standing: true
+          action: add
+          result: applied
+          rule: {line: 18, reason: auto marks it}
+    - member: Marked.Child
+      names: []
+    - member: Unmarked
+      names: []

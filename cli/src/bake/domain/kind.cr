@@ -5,13 +5,17 @@ module Bake::Domain
   # `fields` are every property it declares, `types` the JSON Schema types
   # of those that say, and `required` the fields a node must hold by the
   # run's end, each with where it's declared: a sheet's position, or a
-  # schema file.
+  # schema file. `marks` are the fields that are marks.
   record Kind, name : String, children : Array({String, String}), references : Hash(String, String), defaults : Hash(String, JSON::Any),
     fields : Array(String) = [] of String, types : Hash(String, Array(String)) = {} of String => Array(String),
-    required : Hash(String, Position | String) = {} of String => Position | String do
+    required : Hash(String, Position | String) = {} of String => Position | String, marks : Array(String) = [] of String do
     # The field a sheet's name means: `is-public` is `isPublic`.
     def field(name : String) : String?
       fields.find { |field| Naming.key(field) == Naming.key(name) }
+    end
+
+    def mark?(name : String) : Bool
+      field(name).try { |found| marks.includes?(found) } || false
     end
 
     def keyword : String

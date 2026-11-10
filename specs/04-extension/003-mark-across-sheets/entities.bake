@@ -1,0 +1,13 @@
+@source schema {
+  type {
+    marked-there: mark?;
+    given-here: mark?;
+  }
+}
+
+@source {
+  /* marks it for the requiring sheet */
+  type#marked {
+    marked-there: auto;
+  }
+}

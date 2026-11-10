@@ -5,6 +5,8 @@ module Bake::Baking
     Edit
     # A node's own field, `name` here the field's.
     Field
+    # A mark, a field given in the build phase.
+    Mark
   end
 
   # One declaration of one rule, placed by its order: `name` is the
@@ -68,7 +70,7 @@ module Bake::Baking
         trace.snapshot(step)
         if parent = step.parent
           placed[parent]?.try(&.each { |node, entry| edit(step, node, entry, trace) })
-        elsif step.action.field?
+        elsif step.action.field? || step.action.mark?
           index.candidates(step.rule).each { |node| edit_field(step, node, trace) if step.rule.matches?(node) }
         elsif step.action.edit?
           index.annotated_with(step.name_id).each { |node| edit(step, node, nil, trace) if step.rule.matches?(node) }
@@ -150,7 +152,19 @@ module Bake::Baking
       node.edit_field(step.name, value)
       return unless trace.recording?
 
-      trace.log(node, TraceEntry.new(Trace::EDITED, step.name, step.rule, step.order, paths(step, node), value.to_json))
+      trace.log(node, TraceEntry.new(verb(step, value), step.name, step.rule, step.order, paths(step, node), value.to_json))
+    end
+
+    # A mark's `true` adds it, and `false` or `none` removes it; any other
+    # value is an edit, as on a field.
+    private def verb(step : Step, value : JSON::Any) : String
+      return Trace::EDITED unless step.action.mark?
+
+      case value.raw
+      when true       then Output::Explainer::ADDED
+      when false, nil then Output::Explainer::REMOVED
+      else                 Trace::EDITED
+      end
     end
 
     private def paths(step : Step, node : Domain::Node) : Array(Int32)

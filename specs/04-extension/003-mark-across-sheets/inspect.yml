@@ -1,0 +1,17 @@
+- command: bake inspect source 'type#marked'
+  expected:
+  - members:
+    - member: Marked
+      names:
+      - name: marked-there
+        history:
+        - standing: true
+          action: add
+          result: applied
+          rule: {file: entities.bake, line: 10, reason: marks it for the requiring sheet}
+      - name: given-here
+        history:
+        - standing: true
+          action: add
+          result: applied
+          rule: {file: main.bake, line: 14, reason: reads the mark the required sheet gives}

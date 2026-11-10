@@ -165,6 +165,9 @@ specs/00-sheet/904-unclosed-rule/
   `01-tree`. A case's files and folders say what they hold: its source tree is
   `source.json`, its own schema `source.schema.json`; several trees go in
   `sources/`, required sheets in `sheets/`.
+- A case's names are literal, not a domain: an attribute is named after what
+  the case checks on it (`default-false: mark(false);`), and a node after its
+  use in the case (`Truthy`, `Falsy`), not `Order` or `entity`.
 - `inspect.yml` is a list of entries: a `command` (`bake inspect source
   'type#order' --misses`, as a `$` line writes it) and the `expected` answer,
   a list of one. The runner splits the command as a shell would and asks the
@@ -179,7 +182,7 @@ specs/00-sheet/904-unclosed-rule/
   (`rules: 0` for none). Orders only in `13-layer`, `rule.file` in `00-sheet`,
   `paths` and `selectors` in `002-selector-list`, `selectors` also in
   `01-tree/002-ref-id` (a name escaped as written), `reason` in
-  `001-add-annotation` and `00-sheet/007-line-comment` (comments as reasons),
+  `001-mark` and `00-sheet/007-line-comment` (comments as reasons),
   `kind` in `02-schema` and `05-cross-link`. A diagnostic leaves out `hint`:
   next steps are the command line's wording, covered by `16-output` and the CLI
   specs.

@@ -230,15 +230,17 @@ the tree in place. The export writes an empty one back as `true`, and drops an
 empty map.
 
 `Compiler` checks every rule against the schema and the annotation types
-(`AnnotationType`: targets, `multiple`, typed properties; none in the new syntax
-until marks are built). It turns each declaration into a `Step`, placed by its
-order (`Layers`, below), and sorts the steps into a `Program`:
+(`AnnotationType`: targets, `multiple`, typed properties; none in the new
+syntax, where a mark is an attribute, until child nodes replace them). It turns
+each declaration into a `Step`, placed by its order (`Layers`, below), and sorts
+the steps into a `Program`:
 
 ```text
 type#order { note: "sold"; }   ─▶   Step: edit note on what type#order finds, M~B+0000
 ```
 
-A step edits a node's field, or adds, removes or edits an annotation's property.
+A step edits a node's field, gives a mark (a field in the kind's `marks`,
+given in the build phase), or adds, removes or edits an annotation's property.
 A rule ending at a pseudo-element edits that annotation: its steps carry the
 pseudo-element, which picks the instances they change.
 

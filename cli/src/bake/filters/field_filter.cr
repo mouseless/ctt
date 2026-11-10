@@ -23,7 +23,7 @@ module Bake::Filters
     def matches?(object : Hash(String, JSON::Any)) : Bool
       actual = Domain::Naming.field(object, name)
       expected = self.expected
-      return truthy?(actual) unless expected
+      return FieldFilter.truthy?(actual) unless expected
 
       text = actual.try(&.as_s?)
       case operator
@@ -53,7 +53,7 @@ module Bake::Filters
       io << ']'
     end
 
-    private def truthy?(value : JSON::Any?) : Bool
+    def self.truthy?(value : JSON::Any?) : Bool
       raw = value.try(&.raw)
       case raw
       when Nil, false then false

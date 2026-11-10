@@ -8,7 +8,9 @@ module Bake::Baking
 
     ADD    = "add"
     REMOVE = "remove"
-    VERBS  = {ADD => "added", REMOVE => "removed"}
+    # A mark's value that marks it, as `true` does.
+    AUTO  = "auto"
+    VERBS = {ADD => "added", REMOVE => "removed"}
 
     TARGET   = "target"
     MULTIPLE = "multiple"
@@ -63,15 +65,15 @@ module Bake::Baking
       end
     end
 
-    # A rule reading a property or a field that's edited after it never sees
-    # the value: a build when a configure in its tier sets it, since phases
-    # are never written, or any rule when one in the same order slot,
+    # A rule reading a property or an attribute that's edited after it never
+    # sees the value: a build when a configure in its tier sets it, since
+    # phases are never written, or any rule when one in the same order slot,
     # written after it, does. Warned at the filter, naming the first such
     # editor.
     private def phase_warnings(steps : Array(Step)) : Array(Diagnostics::Diagnostic)
       edits = steps.select { |step| step.action.edit? && step.property }
       warned = Set({Position, Int32, String}).new
-      fields = steps.select(&.action.field?)
+      attribute_edits = steps.select { |step| step.action.field? || step.action.mark? }
       warnings = [] of Diagnostics::Diagnostic
       steps.each do |step|
         property_reads(step.rule).each do |filter, property|
@@ -80,8 +82,8 @@ module Bake::Baking
 
           warnings << unseen_warning(filter.position, "#{filter.name}.#{property}", step, editor)
         end
-        field_reads(step.rule).each do |filter|
-          editor = fields.find { |edit| edit.rule != step.rule && edit.name_id == filter.id && unseen?(step, edit) }
+        attribute_reads(step.rule).each do |filter|
+          editor = attribute_edits.find { |edit| edit.rule != step.rule && edit.name_id == filter.id && unseen?(step, edit) }
           next unless editor && warned.add?({step.rule.position, filter.id, ""})
 
           warnings << unseen_warning(filter.position, filter.name, step, editor)
@@ -96,15 +98,19 @@ module Bake::Baking
       Diagnostics::Diagnostic.at(at, Diagnostics::Diagnostic::WARNING, editor.key == step.key ? "#{text} later at the same order; give one of them an order" : "#{text} after this build, in the configure phase; build it in a later tier")
     end
 
-    # The node fields a rule's selectors read: `[rank]`, `[name^="Get"]`.
-    private def field_reads(rule : Syntax::Rule) : Array(Filters::FieldFilter)
-      rule.selectors.flat_map { |selector| selector.compounds.flat_map { |compound| compound.filters.compact_map(&.as?(Filters::FieldFilter)) } }
+    # The attributes a rule's selectors read: `[rank]`, `[id^="Get"]`,
+    # `.entity`.
+    private def attribute_reads(rule : Syntax::Rule) : Array(Filters::Filter)
+      rule.selectors.flat_map do |selector|
+        selector.compounds.flat_map { |compound| compound.filters.select { |filter| filter.is_a?(Filters::FieldFilter) || filter.is_a?(Filters::MarkFilter) } }
+      end
     end
 
+    # A mark is built, so only one later at the same order goes unseen.
     private def unseen?(reader : Step, editor : Step) : Bool
       return editor.sequence > reader.sequence if editor.key == reader.key
 
-      !reader.action.edit? && !reader.tier.nil? && reader.tier == editor.tier
+      !editor.action.mark? && !reader.action.edit? && !reader.tier.nil? && reader.tier == editor.tier
     end
 
     # The properties a rule's `:annotation(name [field])` filters read.
@@ -185,8 +191,8 @@ module Bake::Baking
       check(rule)
       order = @layers.resolve(@layers.resolve(base, rule.outer), rule.order)
       edited = edited(rule)
-      rules << TracedRule.new(rule, @layers.name(order, phase(rule.declarations.first?)), @layers.name(order, Layers::CONFIGURE),
-        !reads(rule).empty? || !edited.nil?)
+      rules << TracedRule.new(rule, @layers.name(order, phase(rule, rule.declarations.first?)), @layers.name(order, Layers::CONFIGURE),
+        !reads(rule).empty? || !edited.nil? || !attribute_reads(rule).empty?)
       rule.declarations.each do |declaration|
         checking { edited ? configure(rule, edited, declaration, order, steps) : place(rule, declaration, order, steps) }
       end
@@ -211,10 +217,11 @@ module Bake::Baking
     end
 
     # `type#order { note: "shipped"; }`: a node's own field, in the
-    # configure phase.
+    # configure phase; a mark, `entity: auto;`, in the build phase.
     private def field(rule : Syntax::Rule, declaration : Syntax::Declaration, order : ResolvedOrder, steps : Array(Step)) : Nil
       value = declaration.value
-      raise BareNameError.new(value.position, value.text) if value.kind.name?
+      mark = mark?(rule, declaration)
+      raise BareNameError.new(value.position, value.text) if value.kind.name? && !(mark && value.text == AUTO)
       raise IdEditedError.new(declaration.position) if Domain::Naming.key(declaration.property) == Domain::Node::NAME
       rule.selectors.each do |selector|
         name = kind_of(selector.compounds.last)
@@ -227,7 +234,19 @@ module Bake::Baking
       end
 
       configured = @layers.resolve(order, declaration.order)
-      steps << step(rule, declaration, Action::Field, declaration.property, false, [] of String, nil, value.to_json_any, nil, configured, Layers::CONFIGURE, steps.size)
+      given = value.kind.name? ? JSON::Any.new(true) : value.to_json_any
+      action, phase = mark ? {Action::Mark, Layers::BUILD} : {Action::Field, Layers::CONFIGURE}
+      steps << step(rule, declaration, action, declaration.property, false, [] of String, nil, given, nil, configured, phase, steps.size)
+    end
+
+    # Whether a declaration gives a mark: on the kinds its selectors name,
+    # or on any kind for a selector naming none.
+    private def mark?(rule : Syntax::Rule, declaration : Syntax::Declaration) : Bool
+      schema = @schema || return false
+      rule.selectors.any? do |selector|
+        kind = schema.kind(kind_of(selector.compounds.last))
+        kind ? kind.mark?(declaration.property) : schema.kinds.each_value.any?(&.mark?(declaration.property))
+      end
     end
 
     # A field's value against the schema's `type`: `none` only where it
@@ -330,10 +349,10 @@ module Bake::Baking
       value.to_json_any
     end
 
-    # `add` and `remove` build what exists; every other declaration configures
-    # it.
-    private def phase(declaration : Syntax::Declaration?) : String
-      declaration.nil? || VERBS.has_key?(declaration.property) ? Layers::BUILD : Layers::CONFIGURE
+    # `add`, `remove` and marks build what exists; every other declaration
+    # configures it.
+    private def phase(rule : Syntax::Rule, declaration : Syntax::Declaration?) : String
+      declaration.nil? || VERBS.has_key?(declaration.property) || mark?(rule, declaration) ? Layers::BUILD : Layers::CONFIGURE
     end
 
     # A pseudo-element ends a selector, the same in every selector of a list.
@@ -368,7 +387,23 @@ module Bake::Baking
 
     # Kinds come from the schema; `*` is any, and needs no filter.
     private def check_kinds(selector : Syntax::Selector) : Nil
-      selector.compounds.each { |compound| check_kinds(compound.filters) }
+      selector.compounds.each do |compound|
+        check_kinds(compound.filters)
+        check_attributes(compound)
+      end
+    end
+
+    # `type.entty`, `type[rnk]`: a filter's attribute is the compound's
+    # kind's; one naming no kind skips nodes lacking it.
+    private def check_attributes(compound : Syntax::Compound) : Nil
+      name = kind_of(compound)
+      kind = @schema.try(&.kind(name)) || return
+      compound.filters.each do |filter|
+        next unless filter.is_a?(Filters::MarkFilter) || filter.is_a?(Filters::FieldFilter)
+        next if kind.field(filter.name)
+
+        raise UnknownAttributeError.new(filter.position, name, filter.name, kind.fields.map { |known| Domain::Naming.kebab(known) })
+      end
     end
 
     private def check_kinds(filters : Array(Filters::Filter)) : Nil

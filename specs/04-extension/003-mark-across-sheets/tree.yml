@@ -1,13 +1,12 @@
 match: exact
 expected:
-  model:
+  source:
     types:
-    - name: Customer
-      $annotations:
-        entity: true
-        audited: true
+    - id: Marked
+      markedThere: true
+      givenHere: true
       properties: []
       methods: []
-    - name: Order
+    - id: Unmarked
       properties: []
       methods: []

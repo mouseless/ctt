@@ -68,7 +68,7 @@ module Bake::Output
     # ran, newest first.
     private def answer(node : Domain::Node, name : String, entries : Array(Baking::TraceEntry), misses : Bool) : NameAnswer
       lines = history(name, entries)
-      edited = name.includes?('.') || field?(name)
+      edited = name.includes?('.') || (field?(name) && !node.kind.mark?(name))
       return NameAnswer.new(name, has?(node, name), nil, lines, edited) unless misses
 
       rules, missed = misses_of(node, name)
@@ -224,6 +224,7 @@ module Bake::Output
     # Whether the node has the name when the run ends: the annotation, or
     # the annotation with the property set.
     private def has?(node : Domain::Node, name : String) : Bool
+      return Filters::FieldFilter.truthy?(node.field(name)) if node.kind.mark?(name)
       return !node.field(name).nil? if field?(name)
 
       named, _, property = name.partition('.')
