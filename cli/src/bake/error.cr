@@ -5,9 +5,8 @@ module Bake
   # `do ... end` body goes into the class, for a constant or a helper.
   #
   # An error's code, its section in errors.md, is its name in kebab case
-  # without the last `Error`: `MissingFileError` is `missing-file`. A class
-  # can state its own code, right after its name, and errors sharing one
-  # extend the class that states it:
+  # without the last `Error`: `MissingFileError` is `missing-file`. Errors
+  # sharing a code extend the base class that states it:
   #
   #   sheet_error ExpectedError < SyntaxError, expected : String, ...
   module ErrorMacros
@@ -18,11 +17,10 @@ module Bake
     macro sheet_error(name, *params, message, hint = nil, &block)
       {% base = name.is_a?(Call) ? name.args.first : "::Bake::Diagnostics::SheetError".id %}
       {% type = name.is_a?(Call) ? name.receiver : name %}
-      {% code = params.first.is_a?(TypeDeclaration) ? nil : params.first %}
       class {{type}} < {{base}}
-        {% unless name.is_a?(Call) %}::Bake::ErrorMacros.error_code({{type}}, {{code}}){% end %}
+        {% unless name.is_a?(Call) %}::Bake::ErrorMacros.error_code({{type}}){% end %}
 
-        def initialize(position : ::Bake::Position{% for field in (code ? params[1..] : params) %}, {{field}}{% end %})
+        def initialize(position : ::Bake::Position{% for param in params %}, {{param}}{% end %})
           super(position, {{message}}, {{hint}}, CODE)
         end
 
@@ -35,11 +33,10 @@ module Bake
     #   located_error WriteError, reason : String, message: "can't write the file: #{reason}"
     #   raise WriteError.new(".baked/source.json", "Permission denied")
     macro located_error(name, *params, message, hint = nil, &block)
-      {% code = params.first.is_a?(TypeDeclaration) ? nil : params.first %}
       class {{name}} < ::Bake::Error
-        ::Bake::ErrorMacros.error_code({{name}}, {{code}})
+        ::Bake::ErrorMacros.error_code({{name}})
 
-        def initialize(at : ::Bake::Position | String{% for field in (code ? params[1..] : params) %}, {{field}}{% end %})
+        def initialize(at : ::Bake::Position | String{% for param in params %}, {{param}}{% end %})
           super(::Bake::Diagnostics::Diagnostic.error(at, {{message}}, {{hint}}, CODE))
         end
 
@@ -47,9 +44,9 @@ module Bake
       end
     end
 
-    # `CODE`, as stated or from the name.
-    macro error_code(type, code)
-      CODE = {{code || type.stringify.split("::").last.underscore.gsub(/_/, "-").gsub(/-error$/, "")}}
+    # `CODE`, from the name.
+    macro error_code(type)
+      CODE = {{type.stringify.split("::").last.underscore.gsub(/_/, "-").gsub(/-error$/, "")}}
     end
 
     # An error with no location, on another base:

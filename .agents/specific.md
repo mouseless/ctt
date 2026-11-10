@@ -242,11 +242,10 @@ them.
   the params; `hint:` and a `do ... end` body (a constant, a helper) are
   optional. An error's code, its section in
   [errors.md](../docs/language/errors.md), is its name in kebab case without the
-  last `Error` (`MissingFileError` is `missing-file`), or one it states right
-  after its name; errors sharing a code extend the class stating it
-  (`sheet_error ExpectedError < SyntaxError, ...`). Bases are classes, in
-  `diagnostics/errors.cr`, the home of the error mechanism: `SheetError`, and
-  one per shared code, such as `SyntaxError`.
+  last `Error` (`MissingFileError` is `missing-file`); errors sharing a code
+  extend the base class stating it (`sheet_error ExpectedError < SyntaxError,
+  ...`). Bases are classes, in `diagnostics/errors.cr`, the home of the error
+  mechanism: `SheetError`, and one per shared code, such as `SyntaxError`.
 - The library never names a command or an option: a diagnostic says what
   happened, and its next step is data (`Diagnostics::NextStep`) that
   `Output::NextStepText` words for the command line.

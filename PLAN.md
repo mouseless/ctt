@@ -85,20 +85,11 @@ error macros) as the case comes back, and its message as errors.md words it:
 
 ### Wrap up
 
+- [ ] revisit `error:` ([declaration.md](docs/language/declaration.md#error)),
+      settled 2026-11-10 for G15 but not sure: a reserved declaration name that
+      fails the build, its code `declared-error`
 - [ ] the unit specs: only what the corpus can't observe stays, in the new
       vocabulary; the rest becomes cases
-- [ ] the agent docs, [language.md](docs/agents/language.md),
-      [cli.md](docs/agents/cli.md) and [inspect.md](docs/agents/inspect.md), in
-      the new syntax, from the settled human docs
-- [ ] every keyword of [bake.ebnf](docs/bake.ebnf) has its ASCII railroad in
-      its concept's file in [docs/language/](docs/language/README.md)
-- [ ] the full ASCII railroad of the grammar, every named railroad together,
-      next to [bake.ebnf](docs/bake.ebnf)
-- [ ] remove [redesign/](redesign/) once all of it lives in the spec
-- [ ] audit for leftovers: grep the repo for the old syntax (`define`,
-      `annotations {`, `c(`, `..query` as a relation, `source(`, `sibling(`,
-      `context(`, `get(`, `:first`, `localize`, `#("`) and for `Gap:` alerts and
-      `gap:` comments, and cross-check [ROADMAP.md](ROADMAP.md)
 - [ ] `sample/`, `evals/baked-coverage/` and the evals' setups in the new
       syntax; `README.md`'s sample and its real output rerun. The coverage
       sheets' rules take the answers settled 2026-11-09/10, whose numbers they
@@ -112,11 +103,24 @@ error macros) as the case comes back, and its message as errors.md words it:
       kinds as target schema kinds (U9); `add(--locale-keys, ...)` for `l(...)`
       and runtime lookup keys (U14); backticks for exact names, `` #`int?` ``
       (Q3)
+- [ ] the agent docs, [language.md](docs/agents/language.md),
+      [cli.md](docs/agents/cli.md) and [inspect.md](docs/agents/inspect.md), in
+      the new syntax, from the settled human docs
+- [ ] every keyword of [bake.ebnf](docs/bake.ebnf) has its ASCII railroad in
+      its concept's file in [docs/language/](docs/language/README.md)
+- [ ] the full ASCII railroad of the grammar, every named railroad together,
+      next to [bake.ebnf](docs/bake.ebnf)
 - [ ] `editors/nvim/syntax/bake.vim` for the new keywords and symbols
 - [ ] [docs/architecture.md](docs/architecture.md) for any structural change,
       and [.agents/specific.md](.agents/specific.md)'s corpus and sheet style
       sections
-- [ ] revisit `error:` ([declaration.md](docs/language/declaration.md#error)),
-      settled 2026-11-10 for G15 but not sure: a reserved declaration name that
-      fails the build, its code `declared-error`
+- [ ] remove [redesign/](redesign/) once all of it lives in the spec
+- [ ] audit for leftovers: grep the repo for the old syntax (`define`,
+      `annotations {`, `c(`, `..query` as a relation, `source(`, `sibling(`,
+      `context(`, `get(`, `:first`, `localize`, `#("`) and for `Gap:` alerts and
+      `gap:` comments, and cross-check [ROADMAP.md](ROADMAP.md)
+- [ ] a spec versus corpus check, by agent probes reading only
+      [docs/language/](docs/language/README.md) and `specs/`: every case
+      respects the spec, and every decision a case relies on, worth a reader
+      knowing, is in the spec; each finding fixed in the case or the doc
 - [ ] a grammar probe run, its gaps added to the roadmap

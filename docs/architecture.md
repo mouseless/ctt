@@ -5,12 +5,16 @@ How the `bake` command in `cli/` is built. What the language does is in
 this page is about the code.
 
 In one sentence: bake reads sheets and a JSON tree, applies the sheets' rules to
-the tree, and writes JSON.
+the tree, and writes JSON:
 
-The language has two phases: enrich (`annotations`, `relations`) works on the
-tree's nodes, and compose (`slots`, `nodes`) builds an output tree. The code
-builds the `annotations` target; the other targets parse, and say "not supported
-yet".
+```text
+sheets ───────┬─▶ bake ─▶ .baked/source.json
+source tree ──╯
+```
+
+The code builds the source side of a sheet; the target side parses, warns that
+it isn't supported yet, and is skipped. Each [language](language/README.md) page
+says what of it isn't built.
 
 ## The four stages
 
@@ -28,22 +32,21 @@ sheets ─▶ Parse ─▶ Prepare ─┬─▶ Program ─┬─▶ Run ─▶ 
 | Run     | applies the rules to the tree                  | the plugin      |
 | Write   | writes the exports, or answers `inspect`       | disk, stdout    |
 
-Why it's split this way:
+**Errors come early.** Prepare checks every name, kinds, attributes, annotations
+and tiers, so Run never stops halfway on a typo.
 
-- **Errors come early.** Prepare checks every name (annotations, kinds, tiers,
-  exports), so Run never stops halfway on a typo.
-- **Each stage can be used alone.** A `Program` and a `Tree` built in memory run
-  without any sheet text, which is how a test or another tool can drive bake
-  directly.
-- **Nothing streams.** A rule late in the order can change what an early one
-  did, so nothing is final until Run ends; Write starts after it.
+**Each stage can be used alone.** A `Program` and a `Tree` built in memory run
+without any sheet text: that's how a test or another tool drives bake directly.
+
+**Nothing streams.** A late rule can change what an early one did, so nothing is
+final until Run ends, and Write starts after it.
 
 ## Stage by stage
 
 `Project` drives the stages: `#prepare` runs Parse and Prepare, `#run` runs the
 rest, and both record their time. The CLI builds a `Project` from the entry
 sheet, and the spec runner builds one per corpus case, so tests run exactly like
-real projects.
+real projects:
 
 ```text
 main.bake ─▶ Bundle ─┬─▶ Settings ──┬─▶ Compiler ─▶ Program ─┬─▶ Result ─▶ CLI
@@ -55,45 +58,60 @@ main.bake ─▶ Bundle ─┬─▶ Settings ──┬─▶ Compiler ─▶ Pr
 
 ### Parse
 
-`Tokenizer` turns a sheet into tokens, and the parsers turn tokens into a
-`Sheet`: rules, selectors, declarations and definitions.
+`Tokenizer` turns a sheet into tokens, and the parsers turn the tokens into a
+`Sheet`, its at-rules holding rules, selectors and declarations:
 
-- A token remembers whether whitespace came before it, since that matters in
-  selectors (`a b` versus `a.b`), and the comment before it, which becomes a
-  rule's reason.
-- Two things are read whole as one token and split later: an order (`!theme
-  max-5`) and inline JSON (a `{` that starts with a string). Templates
-  (``l`Save` ``) are read like strings, and custom properties
-  (`--base-namespace`) like names, each a token kind of its own.
-- A compound is a list of filters, and maybe a pseudo-element at its end
-  (`Syntax::PseudoElement`, `::name(filters)`). The element is the node's kind,
-  so `SelectorParser` turns it into a `KindFilter` (`*` adds none); a kind
-  written as a pseudo-class (`:type`) keeps a flag, which the compiler refuses
-  in enrich targets. Brackets nest: a reference filter holds any filters,
-  brackets included, and `:attr()` is read by the same code, closed by `)`
-  instead of `]`.
-- A nested `&::name { ... }` becomes a rule of its own: the parent's selectors
-  ending at that pseudo-element (`Selector#ending_at`), inheriting the parent's
-  order (`Rule#outer`). `RuleParser#parse` returns the rule and those after it.
-- `ParserRegistry#composing` marks a compose target's rules, where a
-  pseudo-element is a slot, not built yet.
-- Every `define`, `config` and `export` block has the same body, read by
-  `ConfigParser`: settings, nested entries and bare entries. `DefineParser` then
-  decides what a define's settings mean (annotations, layers, a tree).
-- There is one parser class per construct. They share a `TokenCursor` and find
-  each other through `ParserRegistry`, which creates each one when it's first
-  needed:
+```text
+type#order property { note: "sold"; }
+
+tokens     type  #  order  property  {  note  :  "sold"  ;  }
+selector   type#order property        two compounds, a space between
+rule       the selector, then its declaration, note: "sold"
+```
+
+A token remembers whether whitespace came before it, which tells `a b` from
+`a.b`, and the comment right before it, which becomes a rule's reason.
+
+Two things are read whole and split later: an order, `!theme max-5`, and inline
+JSON, a `{` starting with a string. An at-keyword, `@source`, and a custom
+property, `--base-namespace`, are token kinds of their own, and a name in
+backticks, `` `List<T>` ``, is a name, kept as written.
+
+A compound is a list of filters, maybe ending with a pseudo-element
+(`Syntax::PseudoElement`, `::name(filters)`). Its element is the node's kind, so
+`SelectorParser` turns it into a `KindFilter`, and `*` adds none. A kind written
+as a pseudo-class, `:type`, keeps a flag, which the compiler refuses.
+
+Brackets nest: a reference filter holds any filters, brackets included, and
+`:attr()` is read by the same code, closed by `)` instead of `]`.
+
+A nested `&::name { ... }` becomes a rule of its own, the parent's selectors
+ending at that pseudo-element (`Selector#ending_at`), and keeps the parent's
+order (`Rule#outer`). `RuleParser#parse` returns the rule and those after it:
+
+```text
+type { &::ui-route { path: "x"; } }   ─▶   type::ui-route { path: "x"; }
+```
+
+There's one parser per construct. They share a `TokenCursor` and find each other
+through `ParserRegistry`, which creates each one when it's first needed:
 
 ```text
 Parser ── builds ─▶ ParserRegistry ── holds one of each ─▶ every parser below
 
-SheetParser ─┬─▶ DefineParser ─▶ ConfigParser
-             ├─▶ ConfigParser
-             ├─▶ RuleParser ─┬─▶ SelectorParser
+SheetParser ─┬─▶ ConfigParser                       @config { ... }
+             ├─▶ ImportParser ─▶ ConfigParser       @import, @export
+             ├─▶ SchemaParser                       @source schema { ... }
+             ├─▶ RuleParser ─┬─▶ SelectorParser     @source { ... }
              │               ├─▶ DeclarationParser ─▶ OrderParser
              │               ╰─▶ OrderParser
              ╰─▶ OrderParser
 ```
+
+`@import` and `@export` mirror each other, a tree's name, then a file kind and
+its path or a block of them, so `ImportParser` reads both. `ConfigParser` reads
+`@config`'s body and an `@import` block: settings, nested entries and bare
+entries. A tree written in place is inline JSON.
 
 #### Symbols
 
@@ -101,152 +119,230 @@ The tokenizer's symbols are declared once, in `Bake::Symbols`, and matched
 longest first: `::` is never two `:`, `..` never two `.`, `*=` never `*` and
 `=`. Names, at-keywords, strings, custom properties, numbers and comments are
 read separately, as are orders and inline JSON, above. Anything else is an
-`unexpected character`. Where each goes is [bake.ebnf](bake.ebnf)'s:
+`unexpected character`. Where each goes is [bake.ebnf](bake.ebnf)'s; each one's
+token kind:
 
-| Symbol  | Token kind                    | Used for                                                                           |
-| ------- | ----------------------------- | ---------------------------------------------------------------------------------- |
-| `::`    | `DoubleColon`                 | an attribute itself: `data-table::columns`, `type::locates`                        |
-| `:`     | `Colon`                       | a pseudo-class when a name follows directly, an assignment when whitespace follows |
-| `{` `}` | `LeftBrace`, `RightBrace`     | blocks, and a node: `ui-data: { ... }`                                             |
-| `(` `)` | `LeftParen`, `RightParen`     | arguments, and the filters of a pseudo-class or an attribute's positions           |
-| `[` `]` | `LeftBracket`, `RightBracket` | attribute filters                                                                  |
-| `;`     | `Semicolon`                   | ends a declaration                                                                 |
-| `,`     | `Comma`                       | lists: selectors, values, arguments                                                |
-| `.`     | `Dot`                         | a mark or child node filter, `.entity`; an attribute of one, `[ui-data.visible]`   |
-| `..`    | `DotDot`                      | a relation filter: `..label`                                                       |
-| `#`     | `Hash`                        | a name filter                                                                      |
-| `>`     | `Greater`                     | steps into a child; greater than, in a filter: `[rank>3]`                          |
-| `>=`    | `GreaterEqual`                | greater or equal, in a filter: `[rank>=3]`                                         |
-| `<`     | `Less`                        | less than, in a filter: `[rank<3]`                                                 |
-| `<=`    | `LessEqual`                   | less or equal, in a filter: `[rank<=3]`                                            |
-| `->`    | `Arrow`                       | crosses a ref or a relation                                                        |
-| `~`     | `Tilde`                       | reaches later siblings                                                             |
-| `*`     | `Star`                        | any element, any key in a schema, and a list attribute: `page*`                    |
-| `&`     | `Ampersand`                   | the parent rule's node                                                             |
-| `\|`    | `Pipe`                        | an enum's values: `primary \| danger`                                              |
-| `=`     | `Equal`                       | an attribute filter's value: `[name="Order"]`                                      |
-| `^=`    | `PrefixEqual`                 | an attribute that starts with: `[name^="Get"]`                                     |
-| `$=`    | `SuffixEqual`                 | an attribute that ends with: `[name$="Description"]`                               |
-| `*=`    | `SubstringEqual`              | an attribute that contains: `[name*="Total"]`                                      |
-| `?`     | `Question`                    | an optional attribute                                                              |
+| Symbol  | Token kind                    |
+| ------- | ----------------------------- |
+| `::`    | `DoubleColon`                 |
+| `:`     | `Colon`                       |
+| `{` `}` | `LeftBrace`, `RightBrace`     |
+| `(` `)` | `LeftParen`, `RightParen`     |
+| `[` `]` | `LeftBracket`, `RightBracket` |
+| `;`     | `Semicolon`                   |
+| `,`     | `Comma`                       |
+| `.`     | `Dot`                         |
+| `..`    | `DotDot`                      |
+| `#`     | `Hash`                        |
+| `>`     | `Greater`                     |
+| `>=`    | `GreaterEqual`                |
+| `<`     | `Less`                        |
+| `<=`    | `LessEqual`                   |
+| `->`    | `Arrow`                       |
+| `~`     | `Tilde`                       |
+| `*`     | `Star`                        |
+| `&`     | `Ampersand`                   |
+| `\|`    | `Pipe`                        |
+| `=`     | `Equal`                       |
+| `^=`    | `PrefixEqual`                 |
+| `$=`    | `SuffixEqual`                 |
+| `*=`    | `SubstringEqual`              |
+| `?`     | `Question`                    |
 
 > [!WARNING]
 >
 > Not read yet: `->` (`Arrow`, never `-` and `>`) and `|` (`Pipe`). Grammar
 > symbols not yet here (`#(`) join when a fixture needs them.
 
+#### Mistakes
+
 A syntax error doesn't stop the parse. `ParserRegistry#recovering` wraps each
 statement and declaration: it keeps the error and moves the cursor past the next
-`;` or block (`TokenCursor#recover`). `#keeping` wraps checks on what's already
-read, such as a `define` entry or a misplaced `!default`: it keeps the error and
-skips nothing. Only the tokenizer's errors, an unclosed string or comment, end a
-sheet.
+`;` or block (`TokenCursor#recover`), so one run reports every mistake.
 
-A block bake doesn't build yet, a `relations`, `slots` or `nodes` target or a
-`define relation` or `define node`, is a warning, not an error
-(`ParserRegistry#skipped`). A target is still parsed, so its syntax errors show,
-with its "not supported yet" errors dropped (`#unbuilt`); a define is skipped to
-its `}` (`TokenCursor#skip_block`). The sheet carries the warnings, and the
-program reports them with its own.
+`#keeping` wraps checks on what's already read, such as a `@require` missing its
+`;` or a misplaced `!default`: it keeps the error and skips nothing. Only the
+tokenizer's errors, an unclosed string or comment, end a sheet.
+
+An at-rule bake doesn't build yet is a warning, not an error
+(`ParserRegistry#skipped`). `@map` and `@target` are still parsed, so their
+syntax errors show, with their "not supported yet" errors dropped (`#unbuilt`).
+The target's import, schema, tree and export are skipped to their `}` or `;`
+(`TokenCursor#skip_block`). The sheet carries the warnings, and the program
+reports them with its own.
 
 ### Prepare
 
-Prepare gathers what the sheets name and compiles the rules.
+Prepare reads what the sheets name and compiles the rules:
 
-- **`Bundle`** reads the entry sheet and every sheet it imports, each only once,
-  in import order. It parses each one as it goes.
-- **`Paths`** finds a path written in a sheet: next to the sheet when it starts
-  with `./`, `../` or `/`, otherwise in the search paths (`--lib`, `BAKE_LIB`).
-- **`Settings`** and **`Exports`** collect `@config` and every sheet's
-  `@export`, the last value winning, and reject unknown names.
-- **`Sources`** loads the source tree. It reads the last imported schema, then
-  every tree, imported (files or globs) or written in place, merged by ID
-  (`Merge`).
-- **`Schema`** reads the JSON Schema: which `$defs` are kinds (all but the
-  language's own, named with a `$`), which fields hold children, every field a
-  kind declares, what the defaults are, and the JSON types a field's `type`
-  lists, which a rule's edit must match.
-- **`Tree`** keeps the JSON as read and wraps each node's object in a `Node`.
-  Nothing is copied, so editing a node edits the JSON that is later exported. It
-  also resolves references: each `x-ref` field's ref ID becomes the node it
-  names, which `[field ...]` filters follow (`Node#related`).
-- A node's annotations live in its `$annotations` map, keyed in camelCase, a
-  list for a multiple one. `Node` reads each instance into an `Annotation`
-  record holding the live properties object, `true` read as an empty one, so
-  edits change the tree in place; the export writes an empty one back as `true`,
-  and drops an empty map.
-- **`Compiler`** compiles each `define annotation` into an `AnnotationType`
-  (targets, `multiple`, typed properties), checks every rule against them and
-  the schema, and turns each declaration into a `Step` that adds, removes or
-  edits a property, or edits a node's field, placed by its order (see `Layers`
-  below). A rule ending at a pseudo-element edits that annotation: its steps
-  carry the pseudo-element, which picks the instances they change. Steps are
-  sorted into a `Program`. The sorted steps also give the order warnings: a rule
-  reading an annotation, a property or a field that's only placed or edited
-  after it runs.
+```text
+Bundle ─┬─▶ the sheets, in require order
+        ├─▶ Settings                   @config
+        ├─▶ Exports                    every @export
+        ╰─▶ Sources                    the source schema and tree
+```
+
+`Bundle` reads the entry sheet and every sheet it requires, in
+[require](language/sheet.md#requires) order, parsing each one as it goes.
+`Paths` finds a path written in a sheet, as [Paths](language/sheet.md#paths)
+says.
+
+`Settings` collects every [`@config`](language/config.md) and rejects unknown
+names, and `Exports` every sheet's [`@export`](language/export.md).
+
+`Sources` loads the source schema, then the source tree:
+
+```text
+@import source schema ─▶ Schema ◀── Schema#declare ◀── @source schema { ... }
+@import source tree ──┬─▶ JsonText ─▶ Merge, by ID ─▶ Tree
+@source tree { ... } ─╯
+```
+
+It starts from the imported schema, or `Schema.empty`, and applies each `@source
+schema` block with `Schema#declare`. Each tree file or inline JSON is a
+`JsonText`, which parses it and places a JSON error at its line and column.
+
+`Schema` reads the JSON Schema: its kinds, which fields hold children, every
+field a kind declares, its defaults, and the JSON types a field's `type` lists,
+which a rule's edit must match.
+
+`Tree` keeps the JSON as read and wraps each node's object in a `Node`. Nothing
+is copied, so editing a node edits the JSON that's later exported. It also
+resolves references: each `x-ref` field's ref ID becomes the node it names,
+which `[field ...]` filters follow (`Node#related`).
+
+A node's annotations live in its `$annotations` map, keyed in camelCase, a list
+for a multiple one. `Node` reads each instance into an `Annotation` record
+holding the live properties object, `true` read as an empty one, so edits change
+the tree in place. The export writes an empty one back as `true`, and drops an
+empty map.
+
+`Compiler` checks every rule against the schema and the annotation types
+(`AnnotationType`: targets, `multiple`, typed properties; none in the new syntax
+until marks are built). It turns each declaration into a `Step`, placed by its
+order (`Layers`, below), and sorts the steps into a `Program`:
+
+```text
+type#order { note: "sold"; }   ─▶   Step: edit note on what type#order finds, M~B+0000
+```
+
+A step edits a node's field, or adds, removes or edits an annotation's property.
+A rule ending at a pseudo-element edits that annotation: its steps carry the
+pseudo-element, which picks the instances they change.
+
+The sorted steps also give the order warnings: a rule reading an annotation, a
+property or a field that's only placed or edited after it runs.
 
 ### Run
 
 `Program#run` applies the steps one by one, in order, so each sees what the
 earlier ones did. An edit from an `add` block configures the very annotation
-that `add` placed; an edit's value or `remove;` works on the instances its
+that `add` placed, and an edit's value or `remove;` works on the instances its
 pseudo-element picks. It returns a `Result`: the edited tree, ready to export.
 
 For `inspect`, it also records every change in a `Trace`: annotations added and
-removed, properties and fields edited, each with the rule and order behind it,
-the step that made it, the instance it's on, and a value as JSON. It keeps where
-each rule first ran in each phase, so a miss sorts among the hits by when its
-rule ran, and a copy of the tree as it was before the run. A miss judges a rule
-as it ran: for `--misses`, `Replay` runs the program again on that copy and,
-before the first step of each rule whose match can change during the run (it
-reads annotations, or edits one), records how the rule found the nodes asked
-about. Recording every node there would cost rules × nodes, out of memory at
-10,000 rules on 11,000 nodes. The answer is built from these, so an explanation
-always matches what the run did. Other commands record nothing.
+removed, properties and fields edited, each with its rule and order, its step,
+its instance and its value as JSON. It keeps where each rule first ran in each
+phase, so a miss sorts among the hits by when its rule ran, and a copy of the
+tree as it was before the run. Other commands record nothing.
+
+A miss judges a rule as it ran. For `--misses`, `Replay` runs the program again
+on that copy and, before the first step of each rule whose match can change
+during the run (it reads annotations, or edits one), records how the rule found
+the nodes asked about. So an explanation always matches what the run did.
+
+Recording every node there instead would cost rules × nodes, out of memory at
+10,000 rules on 11,000 nodes.
 
 ### Write
 
-The CLI is the last stage. It writes each export to the path the entry sheet
-gives, or prints `inspect`'s answer, as text or, with `--format json`, as one
-document. `CLI` takes its arguments, output streams and working folder as
-parameters and returns an exit code, so specs call it directly; `cli/src/cli.cr`
-only starts it.
+The CLI is the last stage. It writes each export to its path under `.baked`, or
+prints `inspect`'s answer, as text or, with `--format json`, as one document.
+
+`CLI` takes its arguments, output streams and working folder as parameters and
+returns an exit code, so specs call it directly; `cli/src/cli.cr` only starts
+it.
 
 ## Pieces used across stages
 
-- **`Filter`s** match a node (`type`, `.entity`, `#order`,
-  `[name$="Description"]`, `.ui-route([path])`, `[base.entity]` and
-  `[property-type[is-enum]]` through a reference) and can also say why a node
-  doesn't match. `inspect --misses` reuses them, so its answers come from the
-  same code as matching.
-- **`Layers`** holds the tiers and levels, resolves an order inherited from
-  config down to a declaration, and turns it into a number to sort by and a name
-  for output (`M±B+0000`). A layer placed next to one that doesn't exist becomes
-  a warning.
-- **Errors** are all a `Bake::Error`: `SheetError` points at a file, line and
-  column, and `TreeError` at a file only. Each error is its own class holding
-  its message, in its folder's `errors.cr`.
-- **Output** goes through `Paint`, which renders the same text styled for a
-  terminal or plain for everything else. `Explainer` answers `inspect`'s
-  `Question` as records (`Answer`): per node, each name with whether the node
-  has it and one list of lines, hits and misses, newest first. `AnswerText` lays
-  it out as text and `AnswerJson` as JSON, so both carry the same data.
-  `Diagnostic` formats errors and warnings, as text or JSON. `Document` gathers
-  everything `--format json` or `yaml` prints, and `Yaml` writes that data as
-  YAML, with no library.
-- **`Help`** carries the docs for `bake help`: the Crystal macro `read_file`
-  reads them from `docs/` when bake compiles, so the docs stay the only copy and
-  the binary needs no files. Each topic has its human doc and, where
-  `docs/agents/` has one, an agent's version, picked by the same detection as
-  `--agent`. `Help#convert` rewrites a doc as it prints, a pass of regular
-  expressions over the markdown: a link to a carried doc becomes the
-  `bake help` command showing it, any other keeps its text; tables are
-  realigned, and paragraphs a command made too long refilled to 80 columns.
-  People also get code indented, alerts marked by type and collapsed blocks
-  shown open; agents get markdown, sheets fenced as `bake`.
-  `cli/spec/help_spec.cr` holds one sample doc and what each reader gets. With
-  no topic, people get the topic list, and agents the agents table of
-  `docs/README.md`, cut to the rows naming a carried doc.
+### Filters
+
+A filter matches a node and can also say why one doesn't. `inspect --misses`
+reuses them, so its answers come from the same code as matching:
+
+| Filter                                      | Class              |
+| ------------------------------------------- | ------------------ |
+| `type`                                      | `KindFilter`       |
+| `#order`                                    | `NameFilter`       |
+| `[id$="Description"]`, `[note]`             | `FieldFilter`      |
+| `.entity`, `.ui-route([path])`              | `AnnotationFilter` |
+| `[base.entity]`, `[property-type[is-enum]]` | `ReferenceFilter`  |
+
+### Layers
+
+`Layers` holds the tiers and levels, resolves an order inherited from config
+down to a declaration, and turns it into a number to sort by and the name
+[inspect](inspect.md) shows. A layer placed next to one that doesn't exist
+becomes a warning.
+
+### Errors
+
+Every error is a `Bake::Error`. `SheetError` points at a file, line and column,
+and a located error such as `TreeError` at a file only. Each error is its own
+class holding its message, in its folder's `errors.cr`.
+
+Its diagnostic carries a code, its section in [errors.md](language/errors.md):
+the class's name, or the base class stating a shared one, in
+`diagnostics/errors.cr`:
+
+```crystal
+sheet_error MissingFileError, path : String, ...           # missing-file
+sheet_error UnclosedError < Diagnostics::SyntaxError, ...  # syntax-error
+```
+
+### Output
+
+Output goes through `Paint`, which renders the same text styled for a terminal
+or plain for everything else. `Explainer` answers `inspect`'s `Question` as
+records, so the text and the JSON carry the same data:
+
+```text
+Question ─▶ Explainer ─▶ Answer ─┬─▶ AnswerText ─▶ text, styled by Paint
+                                 ╰─▶ AnswerJson ─▶ Document ─▶ JSON, or YAML
+```
+
+An `Answer` holds, per node, each name with whether the node has it and one list
+of lines, hits and misses, newest first.
+
+`Diagnostic` formats errors and warnings, as text or JSON. `Document` gathers
+everything `--format json` or `yaml` prints, and `Yaml` writes that data as
+YAML, with no library.
+
+### Help
+
+`Help` carries the docs for `bake help`. The Crystal macro `read_file` reads
+them from `docs/` when bake compiles, so the docs stay the only copy and the
+binary needs no files.
+
+Each topic has its human doc and, where `docs/agents/` has one, an agent's
+version, picked by the same detection as `--agent`. With no topic, people get
+the topic list, and agents the agents table of `docs/README.md`, cut to the rows
+naming a carried doc.
+
+`Help#convert` rewrites a doc as it prints, a pass of regular expressions over
+the markdown:
+
+| Markdown                      | For people                         | For agents               |
+| ----------------------------- | ---------------------------------- | ------------------------ |
+| a link to a carried doc       | the `bake help` command showing it | the same                 |
+| any other link                | its text                           | its text                 |
+| a table                       | realigned                          | realigned                |
+| a paragraph a command widened | refilled to 80 columns             | refilled                 |
+| code                          | indented                           | fenced, sheets as `bake` |
+| an alert                      | marked by type                     | kept                     |
+| a collapsed block             | shown open                         | kept                     |
+
+`cli/spec/help_spec.cr` holds one sample doc and what each reader gets.
 
 ## Where things live
 
