@@ -89,6 +89,24 @@ code.
   what changed, as the user reads the diff, not the summary; reply only with
   what needs the user's decision. In a design talk, ask one plain question at a
   time, about the sample, not the mechanism.
+- **One point per message, plainly.** Each message carries one point or
+  question, so the user can answer it before the next; plain sentences, no bold
+  labels, nested bullets or headings. A plain "ok" acknowledges; "next",
+  "cont" or "go" is the go-ahead. When work comes in bulks, stop after each for
+  review.
+- **Explain before naming.** Before offering names for something, say plainly
+  what it stands for, with a sample from the repo, then a few options and a
+  recommendation. No word with two meanings in the language or the docs.
+- **Move, then rewrite.** A file both moved and rewritten goes in two steps:
+  the pure move first (git pairs it as a rename), then stop for the user to
+  stage it, then the rewrite. Say "renamed only; stage it and I'll rewrite".
+- **Notes, not reports.** What needs remembering goes into
+  [PLAN.md](../PLAN.md) or [ROADMAP.md](../ROADMAP.md), precise enough to act
+  on, not into the reply; a parking summary's double-check holds only what
+  needs the user now.
+- **Read git before the next step.** A read-only `git status --short` and
+  `git log -3` show where the review stands: staged is reviewed, a clean tree is
+  committed. Don't start new edits while the user is mid-review.
 - **Writing for another repo or reader** (a backlog item, a note): only what
   that reader needs, as simply as possible, none of this repo's internals.
 - **For "what if X isn't there", prefer absence propagating over a new hard
