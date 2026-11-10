@@ -62,14 +62,22 @@ module Bake::Domain
       Tree.from_json(JSON.parse(json.to_json), read).tap(&.source=(source))
     end
 
-    private def self.node(kind : Kind, json : JSON::Any, schema : Schema, owner : Node?) : Node
+    # A list's item has an ID; a node in a single attribute, `attribute`,
+    # needn't.
+    private def self.node(
+      kind : Kind,
+      json : JSON::Any,
+      schema : Schema,
+      owner : Node?,
+      attribute : String? = nil,
+    ) : Node
       object = json.as_h
-      unless object[Node::NAME]?.try(&.as_s?)
+      if attribute.nil? && !object[Node::NAME]?.try(&.as_s?)
         raise UnnamedNodeError.new(kind.keyword)
       end
 
       fill(object, kind)
-      node = Node.new(kind, object, owner)
+      node = Node.new(kind, object, owner, attribute)
       node.children.concat(children(object, kind, schema, node))
 
       node
@@ -81,15 +89,45 @@ module Bake::Domain
       schema : Schema,
       owner : Node?,
     ) : Array(Node)
-      kind.children.flat_map do |field, child|
+      listed = kind.children.flat_map do |field, child|
         items = object[field]?.try(&.as_a?) || [] of JSON::Any
         items.map { |item| node(schema.kinds[child], item, schema, owner) }
+      end
+      single = kind.nodes.compact_map do |field, child|
+        object[field]?.try(&.as_h?).try { |item| node(schema.kinds[child], JSON::Any.new(item), schema, owner, field) }
+      end
+
+      listed + single
+    end
+
+    # A child node a rule builds in `owner`'s `attribute`, its required
+    # defaults filled in, placed last in the tree's order.
+    def build(kind : Kind, owner : Node, attribute : String) : Node
+      object = {} of String => JSON::Any
+      Tree.fill(object, kind)
+      owner.json[attribute] = JSON::Any.new(object)
+      node = Node.new(kind, object, owner, attribute)
+      node.index = nodes.size
+      owner.children << node
+      nodes << node
+
+      node
+    end
+
+    # Takes a child node out of its owner, as a renewal or `none` does; it
+    # keeps its place in `nodes`, so indexes stay as they were.
+    def detach(node : Node) : Nil
+      node.attached = false
+      node.self_and_descendants.each(&.attached=(false))
+      node.owner.try do |owner|
+        owner.children.delete(node)
+        node.attribute.try { |attribute| owner.json.delete(attribute) }
       end
     end
 
     # A required attribute's default, where a value is missing; an optional
     # one waits for `auto`. Each is copied, so no two nodes share an array.
-    private def self.fill(object : Hash(String, JSON::Any), kind : Kind) : Nil
+    protected def self.fill(object : Hash(String, JSON::Any), kind : Kind) : Nil
       kind.defaults.each do |field, value|
         object[field] ||= JSON.parse(value.to_json) if kind.required.has_key?(field)
       end

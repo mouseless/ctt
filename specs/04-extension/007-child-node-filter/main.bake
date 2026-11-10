@@ -1,29 +1,38 @@
-define metamodel { src: "../../model.schema.json"; }
-define model {
-  "types": [
-    { "name": "Order", "$annotations": { "tag": [{ "label": "sales", "team": "billing" }] } },
-    {
-      "name": "Invoice",
-      "$annotations": { "tag": [{ "label": "sales" }, { "label": "other", "team": "billing" }] }
-    }
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    child: child?;
+    with-child: mark?;
+    child-filtered: mark?;
+    long-form: mark?;
+    dotted: mark?;
+  }
+
+  child {
+    path: string?;
+  }
+}
+
+@source tree {
+  "parents": [
+    { "id": "Matching", "child": { "path": "match" } },
+    { "id": "Other", "child": { "path": "other" } },
+    { "id": "Childless" }
   ]
 }
 
-define annotation {
-  tag {
-    target: type;
-    multiple;
-    label: string;
-    team: string?;
-  }
-  sales-billing { target: type; }
-  long-form { target: type; }
-}
+@source {
+  /* .child: the child node is there */
+  parent.child { with-child: auto; }
 
-annotations {
-  /* one instance must pass both filters */
-  type.tag([label="sales"][team="billing"]) { add: sales-billing; }
+  /* .child(...): the child node passes the filters */
+  parent.child([path="match"]) { child-filtered: auto; }
 
   /* the long form says the same */
-  type:annotation(tag[label="sales"][team="billing"]) { add: long-form; }
+  parent:attr(child[path="match"]) { long-form: auto; }
+
+  /* [child.path] is short for [child[path]] */
+  parent[child.path="match"] { dotted: auto; }
 }

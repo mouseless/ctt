@@ -82,7 +82,9 @@ module Bake::Baking
         raise error.with_hint(id_hint(question))
       end
 
-      {selector.compounds.last.pseudo_element.try(&.name), @tree.nodes.select { |node| selector.matches?(node) }}
+      found = @tree.nodes.select { |node| node.attached? && selector.matches?(node) }
+
+      {selector.compounds.last.pseudo_element.try(&.name), found}
     end
 
     # Nothing matched a selector that is a node's ref ID: suggest `--id`.
@@ -105,7 +107,7 @@ module Bake::Baking
     end
 
     private def by_ref_id(ref_id : String) : Array(Domain::Node)
-      @tree.nodes.select(&.ref_id.==(ref_id))
+      @tree.nodes.select { |node| node.attached? && node.ref_id == ref_id }
     end
 
     private def explainer(judged : Trace? = nil) : Output::Explainer

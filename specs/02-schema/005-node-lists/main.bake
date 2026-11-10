@@ -1,0 +1,27 @@
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    children: child*;
+  }
+
+  child {
+    id: string;
+    reached: boolean?;
+  }
+}
+
+@source tree {
+  "parents": [
+    { "id": "Listed", "children": [{ "id": "Item" }] },
+    { "id": "Empty" }
+  ]
+}
+
+@source {
+  /* a list the block declares holds the tree's nodes */
+  parent#listed child#item {
+    reached: true;
+  }
+}

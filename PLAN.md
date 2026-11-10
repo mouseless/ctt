@@ -3,13 +3,13 @@
 The item in progress, from the language maturization milestone of
 [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** the corpus migration below, at extension and cross-link: the
-cases are sorted and the marks are done; next, the child nodes
-(`005-child-node`, `006-child-node-edit`, `007-child-node-filter`, deleting
-`006-edit-instances`), then cross-link, in bulks of at most five, each case
-with literal names. [redesign/](redesign/) keeps only what the docs don't say
-yet. No grammar probe at this parking: the migration is halfway, and old-syntax
-tasks would only report the switch; the wrap-up runs one.
+**Pick up here:** the corpus migration below, at settling the spec gaps:
+today's decisions into the docs and the open questions answered; then IDs,
+lists, `>` and nested rules, child nodes on IDs and lists, and cross-link, in
+bulks of at most five, each case with literal names.
+[redesign/](redesign/) keeps only what the docs don't say yet. No grammar
+probe at this parking: the migration is halfway, and old-syntax tasks would only
+report the switch; the wrap-up runs one.
 
 ## bake: CSS-ify Schema Syntax
 
@@ -63,13 +63,74 @@ error macros) as the case comes back, and its message as errors.md words it:
       attributes and defaults
 - [x] literal names, as [.agents/specific.md](.agents/specific.md)'s corpus
       section says, in every case migrated before `04-extension`'s marks
-- [ ] extension and cross-link: marks, child nodes and their lists declared in
-      a block (`properties: property*`), `ref()`;
-      a schema written whole, its root holding the nodes (`types: type*`),
-      beside `02-schema/002-written-schema`;
-      `003-mark-across-sheets` in the first bulk, split from sheet's old
-      `import-sheet`: a rule in one sheet selecting a mark another sheet's rule
-      adds (`02-schema/004-declared-anywhere` covers the declaring half)
+- [x] extension, first part: marks, a single child node, lists of child nodes
+      declared in a block (`properties: property*`), and a schema written
+      whole, its root holding the nodes (`02-schema/005-node-lists`);
+      `003-mark-across-sheets` split from sheet's old `import-sheet`
+- [ ] settle the spec gaps before the code: every decision below goes into
+      [docs/language/](docs/language/README.md) and
+      [inspect.md](docs/inspect.md) first, and the open questions get settled:
+      IDs (tree.md's ID section, inspect.md's headings and its `tag[0].label`
+      sample, declaration.md's "an ID left out generated"); lists (`none`
+      removing, `empty` replacing `[]`, `auto` on a removed list; open: an
+      empty list in a filter, what a list of marks is); `.x` on a ref (open);
+      and any other gap found on the way
+- [ ] IDs (decided 2026-11-10), cases in `01-tree`: every node has an ID. An
+      explicit one exists only where the schema declares `id`: only there can
+      the tree or a rule give one, and only those are exported, matched by
+      `#name` and joined into ref IDs. Every other node gets a generated ID,
+      never shown, inspect included, and free to change between runs, for refs
+      and relations to work; an exported ref to such a node exports the
+      generated ID on both sides, the ref's value and the node's `id`, when
+      both are exported. In inspect, a node with an explicit ID is headed
+      by its kind and ref ID (`tag Order.sale`), and one without by its owner
+      and place: a single child node `type Order::ui-route`, a list item
+      `type Order::tags[0]`, its attributes under it, not under its owner as
+      [inspect.md](docs/inspect.md#more)'s `tag[0].label` sample has them
+- [ ] lists on attributes ([attribute.md](docs/language/attribute.md#lists)):
+      list values (`aliases: string*`), comma values, a set, `exclude()`,
+      `select()`, `{ ... }`, `empty` and the rest of lists. Decided
+      2026-11-10: `none` always removes an attribute, a list too; a new
+      reserved word, `empty`, gives an empty list, replacing the `[]` literal
+      (`--locale-keys: empty !default;` in
+      [config.md](docs/language/config.md),
+      [function.md](docs/language/function.md#add) and
+      [bake.ebnf](docs/bake.ebnf)), and attribute.md's "`none` empties the
+      list" changes; `auto` on a removed list gives an empty one. To settle
+      first: whether an empty list passes a filter (`[]` is truthy, so
+      `[aliases]` matches it)
+- [ ] lists on marks. To settle first: what a list of marks is
+      (`tags: mark(string)*`?), and whether `.tags` passes on an empty one
+- [ ] `>` and nested rules ([rule.md](docs/language/rule.md#nested-rules)):
+      the `>` combinator, `parent { child { } }`, `> child`, and `&` in any
+      compound, once, a kind before it narrowing it (`type&`)
+      ([selector.md](docs/language/selector.md#scope)); they replace the old
+      `&::name { ... }` part, so a child node is edited nested,
+      `type#order { > entity { rank: 1; } }`, as
+      `specs/04-extension/006-edit-instances` at commit `231bb00` did
+- [ ] child nodes on IDs and lists: a single child node gets its generated ID.
+      The first part built it without one: the object under its owner's key,
+      its `Node` knowing that key (`Node#attribute`), `name` `""`, known as
+      `Edited::child`, which clashes with `bake inspect --id`, reading
+      `Order::child` as node `Order` and its attribute `child`, so no child
+      node is reachable by `--id`; and nothing needing a generated ID (a ref
+      to it, a list item with no `id`) has one. Then lists of child nodes
+      ([declaration.md](docs/language/declaration.md#a-list-of-child-nodes):
+      each `{ ... }` an item, `duplicate-id`, items edited by selecting them,
+      `.x(filters)` passing on one item). The old syntax built these as
+      multiple annotations, so its cases come back from commit `231bb00`, in
+      the old syntax under `specs/04-extension/` (`git show
+      231bb00:specs/04-extension/006-edit-instances/main.bake`):
+      `005-child-node`'s list half (the old `004-multiple-annotation`),
+      `007-child-node-filter` (the old `005-annotation-instance`) and
+      `006-edit-instances`, its `inspect.txt` too (an item's lines together, a
+      miss on an add, a removal that changed nothing, the tree's value and a
+      struck edit on the same item).
+      `::x(filters)` on positions isn't one of them: it fills positions, for
+      map and target rules
+- [ ] cross-link on IDs: `ref()`, a ref naming a node by its ID; the
+      `05-cross-link` cases, `002-annotation-in-reference` merging into
+      `002-nested-ref`; `04-extension/902-several-errors` back with them
 - [ ] import: schema and tree files
 - [ ] rule, selector, declaration and function: `none`, values, filters; their
       parsers split by the parser rule in

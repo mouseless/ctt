@@ -1,24 +1,43 @@
-define metamodel { src: "../../model.schema.json"; }
-define model { src: "./model.json"; }
+@source schema {
+  parents: parent*;
 
-define annotation {
-  tag {
-    target: type;
-    multiple;
-    label: string;
+  parent {
+    id: string;
+    child: child?;
   }
-  owner {
-    target: type;
-    team: string;
+
+  child {
+    defaulted: "default";
+    first: string?;
+    second: string?;
+    dropped: string?;
   }
 }
 
-annotations {
-  /* a multiple annotation appends */
-  type#order { add: tag { label: "sales"; } }
-  type#order { add: tag { label: "billing"; } }
+@source tree {
+  "parents": [
+    { "id": "Auto" },
+    { "id": "Kept", "child": { "first": "tree" } },
+    { "id": "Built" },
+    { "id": "Renewed", "child": { "dropped": "tree" } },
+    { "id": "Cleared", "child": { "first": "tree" } }
+  ]
+}
 
-  /* a single one replaces */
-  type#order { add: owner { team: "core"; } }
-  type#order { add: owner { team: "finance"; } }
+@source {
+  /* auto builds the child node, its defaults filled in */
+  parent#auto { child: auto; }
+
+  /* auto keeps a child node that's there */
+  parent#kept { child: auto; }
+
+  /* a block builds it and gives its attributes */
+  parent#built { child: { first: "block"; } }
+
+  /* a block renews it, dropping what the tree held, but not what blocks give */
+  parent#renewed { child: { first: "block"; } }
+  parent#renewed { child: { second: "block"; } }
+
+  /* none clears it */
+  parent#cleared { child: none; }
 }

@@ -2,8 +2,8 @@
 
 > [!WARNING]
 >
-> Not built yet: `any` as a name, unions, `json`, lists, `exclude()`, and a
-> schema file's `$` types.
+> Not built yet: `any` as a name, unions, `json`, lists of primitives and
+> rules writing lists, `exclude()`, and a schema file's `$` types.
 
 An attribute is a node's named value, declared in its [kind](schema.md#kind)'s
 block with its type. Below, `NAME` is a [name](sheet.md#names):
@@ -140,15 +140,15 @@ phase](declaration.md#phases), after the builds. Each takes a value of its type,
 `auto` or `none`.
 
 A literal alone is a default. A required attribute starts with it, filled in on
-load; an optional one starts empty, and `auto` gives it. `auto` gives a value
+load; an optional one starts missing, and `auto` gives it. `auto` gives a value
 only to a node lacking one, and `none` clears any attribute:
 
-| Declared      | On load | `auto` when empty | Empty at the end      |
-| ------------- | ------- | ----------------- | --------------------- |
-| `x: string;`  | empty   | nothing           | an error              |
-| `x: string?;` | empty   | makes it required | an error after `auto` |
-| `x: "a";`     | `"a"`   | gives `"a"`       | an error              |
-| `x: "a"?;`    | empty   | gives `"a"`       | fine                  |
+| Declared      | On load | `auto` when missing | Missing at the end    |
+| ------------- | ------- | ------------------- | --------------------- |
+| `x: string;`  | missing | nothing             | an error              |
+| `x: string?;` | missing | makes it required   | an error after `auto` |
+| `x: "a";`     | `"a"`   | gives `"a"`         | an error              |
+| `x: "a"?;`    | missing | gives `"a"`         | fine                  |
 
 A number works as a string does, and a boolean literal as any other literal:
 `auto` gives `hidden: false;` its `false`. A `none` after an `auto` cancels what

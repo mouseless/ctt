@@ -35,6 +35,8 @@ module Bake::Parsing
       end
 
       cursor.expect_assignment
+      return parse_node(path.join('.'), property) if cursor.current.kind.left_brace?
+
       value = parse_value
       unbuilt_after_value
       order, default = @parsers.order.parse
@@ -51,6 +53,17 @@ module Bake::Parsing
       Syntax::Declaration.new(path.join('.'), value, property.position, order, block)
     end
 
+    # `ui-route: { path: "orders"; }`: a child node, its declarations in the
+    # block.
+    private def parse_node(property : String, at : Token) : Syntax::Declaration
+      open = cursor.advance
+      block = [] of Syntax::Declaration
+      cursor.until_closed(open) { @parsers.recovering { block << parse unless cursor.accept?(TokenKind::Semicolon) } }
+      value = Syntax::Value.new(Syntax::ValueKind::Block, "{…}", open.position)
+
+      Syntax::Declaration.new(property, value, at.position, nil, block)
+    end
+
     # A declaration starts with its property's name; a selector there, or a
     # name opening a block, starts a nested rule.
     private def nested_rule? : Bool
@@ -60,7 +73,7 @@ module Bake::Parsing
     # Values bake doesn't build yet: function calls and JSON.
     private def unbuilt_value(token : Token) : Nil
       raise BracketedListError.new(token.position) if token.kind.left_bracket?
-      if token.kind.left_brace? || (token.kind.json? && token.text.starts_with?('{'))
+      if token.kind.json? && token.text.starts_with?('{')
         raise Diagnostics::NotSupportedError.new(token.position, "{…}")
       end
 

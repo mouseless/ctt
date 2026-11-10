@@ -212,16 +212,24 @@ It starts from the imported schema, or `Schema.empty`, and applies each `@source
 schema` block with `Schema#declare`. Each tree file or inline JSON is a
 `JsonText`, which parses it and places a JSON error at its line and column.
 
-`Schema` reads the JSON Schema: its kinds, which fields hold children, every
-field a kind declares, its defaults (filled in on load for required fields
-only), the JSON types a field's `type` lists, which a rule's edit must match,
-and the fields a kind requires, each with where it's declared. A block's kinds come in through `Schema#define`, its attributes
-through `Schema#declare`.
+`Schema` reads the JSON Schema: its kinds, which fields hold children, a list
+of them (`Kind#children`) or one (`Kind#nodes`), every field a kind declares,
+its defaults (filled in on load for required fields only), the JSON types a
+field's `type` lists, which a rule's edit must match, and the fields a kind
+requires, each with where it's declared. A block's kinds come in through
+`Schema#define`, every block's before any attribute, and its attributes through
+`Schema#declare`.
 
 `Tree` keeps the JSON as read and wraps each node's object in a `Node`. Nothing
 is copied, so editing a node edits the JSON that's later exported. It also
 resolves references: each `x-ref` field's ref ID becomes the node it names,
-which `[field ...]` filters follow (`Node#related`).
+which `[field ...]` filters follow (`Node#related`), as they do into a child
+node.
+
+A child node in a single attribute has no ID: its `Node` knows the attribute,
+and its ref ID is its owner's and that attribute's, `Order::ui-route`. A rule
+builds one with `Tree#build`, last in `nodes`, and a renewal or `none` detaches
+the old one, which keeps its place there, so a replay's indexes still match.
 
 A node's annotations live in its `$annotations` map, keyed in camelCase, a list
 for a multiple one. `Node` reads each instance into an `Annotation` record
@@ -240,7 +248,9 @@ type#order { note: "sold"; }   ─▶   Step: edit note on what type#order finds
 ```
 
 A step edits a node's field, gives a mark (a field in the kind's `marks`,
-given in the build phase), or adds, removes or edits an annotation's property.
+given in the build phase), builds, renews or clears a child node
+(`Action::Child`), its block's declarations editing that node (`Step#via`), or
+adds, removes or edits an annotation's property.
 A rule ending at a pseudo-element edits that annotation: its steps carry the
 pseudo-element, which picks the instances they change.
 

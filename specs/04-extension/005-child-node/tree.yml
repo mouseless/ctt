@@ -1,10 +1,13 @@
 match: exact
 expected:
-  model:
-    types:
-    - name: Order
-      $annotations:
-        tag: [{ label: sales }, { label: billing }]
-        owner: { team: finance }
-      properties: []
-      methods: []
+  source:
+    parents:
+    - id: Auto
+      child: { defaulted: default }
+    - id: Kept
+      child: { first: tree, defaulted: default }
+    - id: Built
+      child: { defaulted: default, first: block }
+    - id: Renewed
+      child: { defaulted: default, first: block, second: block }
+    - id: Cleared

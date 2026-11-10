@@ -1,16 +1,14 @@
 match: exact
 expected:
-  model:
-    types:
-    - name: Order
-      $annotations:
-        tag: [{ label: sales, team: billing }]
-        salesBilling: true
-        longForm: true
-      properties: []
-      methods: []
-    - name: Invoice
-      $annotations:
-        tag: [{ label: sales }, { label: other, team: billing }]
-      properties: []
-      methods: []
+  source:
+    parents:
+    - id: Matching
+      child: { path: match }
+      withChild: true
+      childFiltered: true
+      longForm: true
+      dotted: true
+    - id: Other
+      child: { path: other }
+      withChild: true
+    - id: Childless

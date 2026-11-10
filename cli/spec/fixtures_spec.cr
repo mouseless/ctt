@@ -29,6 +29,7 @@ MIGRATED = Set{
   "02-schema/002-written-schema",
   "02-schema/003-kinds",
   "02-schema/004-declared-anywhere",
+  "02-schema/005-node-lists",
   "02-schema/901-missing-semicolon",
   "02-schema/902-unknown-kind",
   "02-schema/903-misspelled-kind",
@@ -49,6 +50,9 @@ MIGRATED = Set{
   "04-extension/002-mark-filter",
   "04-extension/003-mark-across-sheets",
   "04-extension/004-mark-values",
+  "04-extension/005-child-node",
+  "04-extension/006-child-node-edit",
+  "04-extension/007-child-node-filter",
   "04-extension/901-unknown-mark",
 }
 # TEMP: baked's conventions as sheets, run like a case until the corpus holds

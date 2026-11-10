@@ -51,7 +51,9 @@ module Bake::Loading
 
       imported = schemas.reverse.find { |source, _| source.block.nil? }
       schema = imported ? imported_schema(*imported) : Domain::Schema.empty
-      schemas.each { |source, _| source.block.try { |block| declare(schema, nil, block) } }
+      blocks = schemas.compact_map { |source, _| source.block }
+      blocks.each { |block| block.kinds.each { |kind| schema.define(kind.name) } }
+      blocks.each { |block| declare(schema, nil, block) }
 
       schema
     end
@@ -67,30 +69,37 @@ module Bake::Loading
       end
     end
 
-    # A primitive; a kind is a child node, not built yet, and any other name
+    # A primitive, or a kind, the child node's: its kind's name, nil for a
+    # primitive. A list of primitives isn't built yet, and any other name
     # nothing defines.
-    private def check_type(schema : Domain::Schema, attribute : Syntax::SchemaAttribute) : Nil
+    private def check_type(schema : Domain::Schema, attribute : Syntax::SchemaAttribute) : String?
       primitives = Parsing::SchemaBlockParser::PRIMITIVES
-      return if primitives.includes?(attribute.type)
-      raise Diagnostics::NotSupportedError.new(attribute.type_position, attribute.type) if schema.kind(attribute.type)
+      if primitives.includes?(attribute.type)
+        raise Diagnostics::NotSupportedError.new(attribute.type_position, "#{attribute.type}*") if attribute.list
+
+        return nil
+      end
+
+      schema.kind(attribute.type).try { |kind| return kind.name }
 
       raise UnknownTypeError.new(attribute.type_position, attribute.type, primitives + schema.keywords)
     end
 
     # A block's attributes go on its kind, the root's at the top; a kind
-    # inside a kind isn't built yet.
+    # inside a kind isn't built yet. A list starts empty.
     private def declare(schema : Domain::Schema, keyword : String?, block : Syntax::SchemaBlock) : Nil
       block.attributes.each do |attribute|
-        check_type(schema, attribute)
-        types = [attribute.type]
+        node = check_type(schema, attribute)
+        types = node ? [] of String : [attribute.type]
         types << Domain::Schema::OPTIONAL if attribute.optional
         required_at = attribute.optional ? nil : attribute.position
-        schema.declare(keyword, attribute.name, types, required_at, attribute.default, attribute.mark)
+        default = attribute.list ? JSON::Any.new([] of JSON::Any) : attribute.default
+        schema.declare(keyword, attribute.name, types, required_at, default, attribute.mark, node, attribute.list)
       end
+
       block.kinds.each do |kind|
         raise Diagnostics::NotSupportedError.new(kind.position, "#{kind.name} { ... }") if keyword
 
-        schema.define(kind.name)
         declare(schema, kind.name, kind.block)
       end
     end

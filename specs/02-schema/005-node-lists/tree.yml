@@ -1,0 +1,10 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: Listed
+      children:
+      - id: Item
+        reached: true
+    - id: Empty
+      children: []

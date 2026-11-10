@@ -37,7 +37,8 @@ module Bake::Parsing
       Syntax::SchemaKind.new(name.text, name.position, parse)
     end
 
-    # `<attribute>`: `note: string?;`, optional or not; lists aren't built yet.
+    # `<attribute>`: `note: string?;`, optional or not, or a list,
+    # `properties: property*`.
     private def parse_attribute(name : Token) : Syntax::SchemaAttribute
       cursor.expect_assignment
       return parse_default(name) if literal?(cursor.current)
@@ -45,11 +46,10 @@ module Bake::Parsing
 
       type = parse_type
       optional = cursor.accept?(TokenKind::Question)
-      raise Diagnostics::NotSupportedError.new(cursor.current.position, "#{type.text}*") if cursor.current.kind.star?
-
+      list = !optional && cursor.accept?(TokenKind::Star)
       cursor.end_statement
 
-      Syntax::SchemaAttribute.new(name.text, name.position, type.text, type.position, optional)
+      Syntax::SchemaAttribute.new(name.text, name.position, type.text, type.position, optional, list: list)
     end
 
     # A literal alone, `visible: true;`, optional or not: a default, its

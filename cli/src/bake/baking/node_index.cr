@@ -5,11 +5,29 @@ module Bake::Baking
     @by_name : Hash(Int32, Array(Domain::Node))
     @by_kind : Hash(Int32, Array(Domain::Node))
     @by_annotation = {} of Int32 => Set(Domain::Node)
+    @nodes : Array(Domain::Node)
 
-    def initialize(@nodes : Array(Domain::Node))
+    def initialize(nodes : Array(Domain::Node))
+      @nodes = nodes.dup
       @by_name = nodes.group_by(&.name_id)
       @by_kind = nodes.group_by(&.kind_id)
       nodes.each { |node| node.annotations.each { |entry| annotated(node, entry.id) } }
+    end
+
+    # A child node a rule built.
+    def add(node : Domain::Node) : Nil
+      @nodes << node
+      (@by_name[node.name_id] ||= [] of Domain::Node) << node
+      (@by_kind[node.kind_id] ||= [] of Domain::Node) << node
+    end
+
+    # A child node a rule renewed or cleared, and the nodes under it.
+    def remove(node : Domain::Node) : Nil
+      node.self_and_descendants.each do |gone|
+        @nodes.delete(gone)
+        @by_name[gone.name_id]?.try(&.delete(gone))
+        @by_kind[gone.kind_id]?.try(&.delete(gone))
+      end
     end
 
     def annotated(node : Domain::Node, id : Int32) : Nil
@@ -31,7 +49,7 @@ module Bake::Baking
     # if every node were checked.
     def candidates(rule : Syntax::Rule) : Array(Domain::Node)
       buckets = rule.selectors.map { |selector| bucket(selector) }
-      return @nodes if buckets.any?(&.nil?)
+      return @nodes.dup if buckets.any?(&.nil?)
 
       buckets.flat_map(&.not_nil!.to_a).uniq.sort_by!(&.index)
     end

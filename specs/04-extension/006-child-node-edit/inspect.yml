@@ -1,61 +1,26 @@
-- command: bake inspect annotations 'type'
+- command: bake inspect source 'parent#edited child'
   expected:
   - members:
-    - member: Customer
+    - member: Edited::child
+      kind: child
       names:
-      - name: ui-route
+      - name: path
         history:
-        - {standing: true, action: init, result: applied}
-      - name: ui-route.path
-        history:
-        - {standing: true, action: init, result: applied, value: customer}
-    - member: Order
-      names:
-      - name: ui-route
-        history:
-        - {standing: true, action: init, result: applied}
-      - name: ui-route.path
-        history:
-        - standing: true
-          action: edit
-          result: applied
-          value: orders
-          rule: {line: 13}
-        - {standing: false, action: init, result: applied, value: order}
-    - member: Product
-      names: []
-- command: bake inspect annotations 'type::ui-route' path --misses
+        - {standing: true, action: edit, result: applied, value: edited, rule: {line: 24}}
+        - {standing: false, action: init, result: applied, value: tree}
+- command: bake inspect source 'child' --misses
   expected:
   - members:
-    - member: Customer
+    - member: Edited::child
       names:
-      - name: ui-route.path
+      - name: path
         history:
-        - action: edit
-          result: missed
-          expected: 'expected name to be #product but it is #customer'
-          rule: {line: 16}
-        - action: edit
-          result: missed
-          expected: 'expected name to be #order but it is #customer'
-          rule: {line: 13}
-    - member: Order
+        - {action: edit, result: missed, expected: 'expected an owner to match parent#childless but none does', rule: {line: 29}}
+        - {standing: true, action: edit, result: applied, value: edited, rule: {line: 24}}
+        - {standing: false, action: init, result: applied, value: tree}
+    - member: Other::child
       names:
-      - name: ui-route.path
+      - name: path
         history:
-        - action: edit
-          result: missed
-          expected: 'expected name to be #product but it is #order'
-          rule: {line: 16}
-    - member: Product
-      names:
-      - name: ui-route.path
-        history:
-        - action: edit
-          result: missed
-          expected: expected annotations to include .ui-route but it has none
-          rule: {line: 16}
-        - action: edit
-          result: missed
-          expected: 'expected name to be #order but it is #product'
-          rule: {line: 13}
+        - {action: edit, result: missed, expected: 'expected an owner to match parent#childless but none does', rule: {line: 29}}
+        - {action: edit, result: missed, expected: 'expected an owner to match parent#edited but none does', rule: {line: 24}}

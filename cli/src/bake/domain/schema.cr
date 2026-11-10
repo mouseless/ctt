@@ -55,7 +55,8 @@ module Bake::Domain
     # Adds an attribute a sheet declares to a kind, by its keyword, or to the
     # root with none; a kind new to the schema is added. The tree keys the
     # attribute in camelCase. `required_at` is where a required one is
-    # declared, and `default` fills a node lacking it.
+    # declared, and `default` fills a node lacking it. `node` names the kind
+    # of a child node, one or, with `list`, a list of them.
     def declare(
       keyword : String?,
       name : String,
@@ -63,9 +64,13 @@ module Bake::Domain
       required_at : Position?,
       default : JSON::Any? = nil,
       mark : Bool = false,
+      node : String? = nil,
+      list : Bool = false,
     ) : Nil
       kind = keyword ? define(keyword) : root
       field = kind.field(name) || Naming.camel(name)
+      children = list && node ? kind.children.reject(&.[0].==(field)) + [{field, node}] : kind.children
+      nodes = node && !list ? kind.nodes.merge({field => node}) : kind.nodes
       required = required_at ? kind.required.merge({field => required_at.as(Position | String)}) : kind.required
       defaults = default ? kind.defaults.merge({field => default}) : kind.defaults
       marks = mark ? kind.marks | [field] : kind.marks - [field]
@@ -75,6 +80,8 @@ module Bake::Domain
         required: required,
         defaults: defaults,
         marks: marks,
+        children: children,
+        nodes: nodes,
       )
       keyword ? (@kinds[declared.name] = declared) : (@root = declared)
     end
@@ -94,6 +101,7 @@ module Bake::Domain
 
     private def self.kind(name : String, schema : JSON::Any, names : Set(String), file : String) : Kind
       children = [] of {String, String}
+      nodes = {} of String => String
       references = {} of String => String
       defaults = {} of String => JSON::Any
       types = {} of String => Array(String)
@@ -108,13 +116,13 @@ module Bake::Domain
 
         target = property[ITEMS]?.try { |items| reference(items) }
         children << {field, target} if target && names.includes?(target)
-        reference(property)
+        reference(property).try { |single| nodes[field] = single if names.includes?(single) }
       end
 
       listed = schema[REQUIRED]?.try(&.as_a?) || [] of JSON::Any
       required = listed.compact_map(&.as_s?).to_h { |field| {field, file.as(Position | String)} }
 
-      Kind.new(name, children, references, defaults, properties(schema).keys, types, required)
+      Kind.new(name, children, references, defaults, properties(schema).keys, types, required, nodes: nodes)
     end
 
     private def self.properties(schema : JSON::Any) : Hash(String, JSON::Any)

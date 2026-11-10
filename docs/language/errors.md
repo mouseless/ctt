@@ -464,9 +464,9 @@ Give the reading rule a later order, or move it to a later tier
 
 ## `required-missing`
 
-A required attribute still empty when the run ends, or an optional one an `auto`
-asked for, pointing at the `auto`; on the target, a required attribute no rule
-fills.
+A required attribute still missing when the run ends, or an optional one an
+`auto` asked for, pointing at the `auto`; on the target, a required attribute no
+rule fills.
 
 ```css
 @target schema {

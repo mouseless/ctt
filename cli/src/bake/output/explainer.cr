@@ -76,7 +76,7 @@ module Bake::Output
       misses : Bool,
     ) : NameAnswer
       lines = history(name, entries)
-      edited = name.includes?('.') || (field?(name) && !node.kind.mark?(name))
+      edited = name.includes?('.') || (attribute?(node, name) && !node.kind.mark?(name) && !node.kind.node?(name))
       return NameAnswer.new(name, has?(node, name), nil, lines, edited) unless misses
 
       rules, missed = misses_of(node, name)
@@ -132,7 +132,9 @@ module Bake::Output
     # about.
     private def missed_names(node : Domain::Node, pseudo : String?, property : String?) : Array(String)
       candidates = if pseudo.nil?
-                     @trace.rules.flat_map { |traced| added(traced.rule) + fields(traced.rule) }.uniq
+                     given = @trace.rules.flat_map { |traced| fields(traced.rule) + in_blocks(traced.rule, node) }
+                     added = @trace.rules.flat_map { |traced| added(traced.rule) }
+                     (added + given.select { |name| node.kind.field(name) }).uniq
                    elsif property.nil?
                      instanced = instanced?(node, pseudo)
                      properties = @trace.rules.flat_map { |traced| set_properties(traced.rule, pseudo, instanced) }
@@ -158,6 +160,23 @@ module Bake::Output
       return [] of String if rule.pseudo_element
 
       set_by(rule)
+    end
+
+    # What a rule's child node blocks give the node, when it's the child
+    # node an attribute holds: `child: { path: "x"; }` gives `path`.
+    private def in_blocks(rule : Syntax::Rule, node : Domain::Node) : Array(String)
+      attribute = node.attribute || return [] of String
+
+      rule.declarations.flat_map do |declaration|
+        next [] of String unless declaration.value.kind.block? && same?(declaration.property, attribute)
+
+        declaration.block.map(&.property)
+      end
+    end
+
+    # An attribute of the node's kind, or one a rule sets.
+    private def attribute?(node : Domain::Node, name : String) : Bool
+      !node.kind.field(name).nil? || field?(name)
     end
 
     # What a rule's declarations set rather than add or remove.
@@ -186,12 +205,22 @@ module Bake::Output
     private def misses_of(node : Domain::Node, name : String) : {Int32, Array(Line)}
       return property_misses(node, name) if name.includes?('.')
 
-      field = field?(name)
+      field = attribute?(node, name)
       rules = @trace.rules.select do |traced|
         (field ? fields(traced.rule) : added(traced.rule)).any? { |own| same?(own, name) }
       end
+      missed = rules.flat_map { |traced| misses(traced, node, configure: false) }
+      owner = node.owner
+      return {rules.size, missed} unless field && owner
 
-      {rules.size, rules.flat_map { |traced| misses(traced, node, configure: false) }}
+      # A block gives a child node its attributes when its rule hits the owner.
+      blocks = @trace.rules.select { |traced| in_blocks(traced.rule, node).any? { |own| same?(own, name) } }
+
+      configured = blocks.flat_map do |traced|
+        misses(traced.copy_with(order: traced.configure), owner, configure: false)
+      end
+
+      {rules.size + blocks.size, missed + configured}
     end
 
     # `ui-route.path`: the rules that set the property and miss. An edit
@@ -250,7 +279,7 @@ module Bake::Output
     # the annotation with the property set.
     private def has?(node : Domain::Node, name : String) : Bool
       return Filters::FieldFilter.truthy?(node.field(name)) if node.kind.mark?(name)
-      return !node.field(name).nil? if field?(name)
+      return !node.field(name).nil? if attribute?(node, name)
 
       named, _, property = name.partition('.')
       entries = node.annotations(Domain::Names.id(named.sub(INSTANCE, "")))

@@ -109,12 +109,6 @@ What the domain and REST sheets lean on most
   styles' name options read a custom property through it
   (`method#(var(--initializer-names))`)
 
-## bake: Nested Rules
-
-Nested rules ([rule.md](docs/language/rule.md#nested-rules)):
-`parent { child { } }`, `> child`, and `&` in any compound, once, a kind before
-it narrowing it (`type&`) ([selector.md](docs/language/selector.md#scope)).
-
 ## bake: Specificity
 
 Declarations with the same order go by their selector's specificity, as CSS's

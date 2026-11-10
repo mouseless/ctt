@@ -166,8 +166,10 @@ specs/00-sheet/902-unclosed-rule/
   `source.json`, its own schema `source.schema.json`; several trees go in
   `sources/`, required sheets in `sheets/`.
 - A case's names are literal, not a domain: an attribute is named after what
-  the case checks on it (`default-false: mark(false);`), and a node after its
-  use in the case (`Truthy`, `Falsy`), not `Order` or `entity`.
+  the case checks on it (`default-false: mark(false);`), a node after its use
+  in the case (`Truthy`, `Falsy`), not `Order` or `entity`, and a kind after
+  its role (`parent` holding a `child`, or `node`), not the shared schema's
+  `type`, which only a case reading the shared schema uses.
 - `inspect.yml` is a list of entries: a `command` (`bake inspect source
   'type#order' --misses`, as a `$` line writes it) and the `expected` answer,
   a list of one. The runner splits the command as a shell would and asks the

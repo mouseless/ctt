@@ -2,8 +2,8 @@
 
 > [!WARNING]
 >
-> Not built yet: `!default`, `content`, JSON values, and every value but
-> literals.
+> Not built yet: `!default`, `content`, JSON values, lists, and every value but
+> literals, `auto`, `none` and a child node's `{ ... }`.
 
 A declaration in a [rule](rule.md) gives an attribute a value, its type
 deciding what the value can be ([Attribute](attribute.md)), or sets a custom

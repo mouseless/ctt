@@ -2,7 +2,8 @@
 
 > [!WARNING]
 >
-> Not built yet: `any` and lists of child nodes ([Attribute](attribute.md)).
+> Not built yet: `any`, and rules writing lists of child nodes
+> ([Declaration](declaration.md#a-list-of-child-nodes)).
 
 Marks and child nodes are [attributes](attribute.md) that extend the tree, and
 so decide what a [selector](selector.md) can match.
@@ -49,16 +50,16 @@ mark ──┬──────────────────────
 `mark` alone is `mark(true)`: `auto` or `true` marks it, `false` unmarks it,
 and `none` clears it. A literal gives a mark its default and its type, and
 `mark(string)`, `mark(number)` and `mark(boolean)` a type with no default. A
-mark most nodes lack is optional, `mark?`, empty until a rule gives it. Defaults
-and `auto` work as on any [attribute](attribute.md#values):
+mark most nodes lack is optional, `mark?`, missing until a rule gives it.
+Defaults and `auto` work as on any [attribute](attribute.md#values):
 
-| Declared            | On load | `auto` when empty | Empty at the end      |
-| ------------------- | ------- | ----------------- | --------------------- |
-| `x: mark;`          | `true`  | gives `true`      | an error              |
-| `x: mark?;`         | empty   | gives `true`      | fine                  |
-| `x: mark(false);`   | `false` | gives `false`     | an error              |
-| `x: mark("/")?;`    | empty   | gives `"/"`       | fine                  |
-| `x: mark(string)?;` | empty   | makes it required | an error after `auto` |
+| Declared            | On load | `auto` when missing | Missing at the end    |
+| ------------------- | ------- | ------------------- | --------------------- |
+| `x: mark;`          | `true`  | gives `true`        | an error              |
+| `x: mark?;`         | missing | gives `true`        | fine                  |
+| `x: mark(false);`   | `false` | gives `false`       | an error              |
+| `x: mark("/")?;`    | missing | gives `"/"`         | fine                  |
+| `x: mark(string)?;` | missing | makes it required   | an error after `auto` |
 
 Only `true` marks a boolean mark, so `auto` keeps `mark(false)` unmarked.
 

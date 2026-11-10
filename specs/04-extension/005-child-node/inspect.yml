@@ -1,46 +1,41 @@
-- command: bake inspect annotations 'type#order'
+- command: bake inspect source 'parent#renewed'
   expected:
   - members:
-    - member: Order
+    - member: Renewed
       names:
-      - name: tag
+      - name: child
         history:
-        - standing: true
-          action: add
-          result: applied
-          rule: {line: 19}
-        - standing: true
-          action: add
-          result: applied
-          rule: {line: 18}
-      - name: owner
+        - {standing: true, action: add, result: applied, rule: {line: 39}}
+        - {standing: false, action: add, result: applied, rule: {line: 38}}
+- command: bake inspect source 'parent#kept::child'
+  expected:
+  - members:
+    - member: Kept
+      names:
+      - name: child
         history:
-        - standing: true
-          action: add
-          result: applied
-          rule: {line: 23}
-        - standing: false
-          action: add
-          result: applied
-          rule: {line: 22}
-      - name: tag[0].label
+        - {standing: true, action: add, result: unchanged, rule: {line: 32}}
+- command: bake inspect source 'parent#renewed child'
+  expected:
+  - members:
+    - member: Renewed::child
+      kind: child
+      names:
+      - name: first
         history:
-        - standing: true
-          action: edit
-          result: applied
-          value: sales
-          rule: {line: 18}
-      - name: tag[1].label
+        - {standing: true, action: edit, result: applied, value: block, rule: {line: 38}}
+      - name: second
         history:
-        - standing: true
-          action: edit
-          result: applied
-          value: billing
-          rule: {line: 19}
-      - name: owner.team
+        - {standing: true, action: edit, result: applied, value: block, rule: {line: 39}}
+- command: bake inspect source 'parent#auto child' --misses
+  expected:
+  - members:
+    - member: Auto::child
+      names:
+      - name: first
         history:
-        - standing: true
-          action: edit
-          result: applied
-          value: finance
-          rule: {line: 23}
+        - {action: edit, result: missed, expected: 'expected ID to be #renewed but it is #auto', rule: {line: 38}}
+        - {action: edit, result: missed, expected: 'expected ID to be #built but it is #auto', rule: {line: 35}}
+      - name: second
+        history:
+        - {action: edit, result: missed, expected: 'expected ID to be #renewed but it is #auto', rule: {line: 39}}

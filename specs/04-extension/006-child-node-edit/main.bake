@@ -1,17 +1,32 @@
-define metamodel { src: "../../model.schema.json"; }
-define model { src: "./model.json"; }
+@source schema {
+  parents: parent*;
 
-define annotation {
-  ui-route {
-    target: type;
-    path: string;
+  parent {
+    id: string;
+    child: child?;
+  }
+
+  child {
+    path: string?;
   }
 }
 
-annotations {
-  /* routes are plural */
-  type#order::ui-route { path: "orders"; }
+@source tree {
+  "parents": [
+    { "id": "Edited", "child": { "path": "tree" } },
+    { "id": "Other", "child": { "path": "tree" } },
+    { "id": "Childless" }
+  ]
+}
 
-  /* products have no route to edit */
-  type#product::ui-route { path: "products"; }
+@source {
+  /* a rule selecting a child node edits it */
+  parent#edited child {
+    path: "edited";
+  }
+
+  /* a node without one has nothing to edit */
+  parent#childless child {
+    path: "never";
+  }
 }

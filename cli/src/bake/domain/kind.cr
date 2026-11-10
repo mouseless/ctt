@@ -1,20 +1,17 @@
 module Bake::Domain
-  # A `$def` of the schema that holds annotations; `children` are its
-  # fields listing other kinds, `references` its fields holding another
-  # node's ref ID (`x-ref`), `defaults` fill missing fields on load,
-  # `fields` are every property it declares, `types` the JSON Schema types
-  # of those that say, and `required` the fields a node must hold by the
-  # run's end, each with where it's declared: a sheet's position, or a
-  # schema file. `marks` are the fields that are marks.
-  record Kind, name : String, children : Array({String, String}), references : Hash(String, String), defaults : Hash(
-    String,
-    JSON::Any,
-  ),
-    fields : Array(String) = [] of String, types : Hash(String, Array(String)) = {} of String => Array(String),
-    required : Hash(
-      String,
-      Position | String,
-    ) = {} of String => Position | String, marks : Array(String) = [] of String do
+  # A `$def` of the schema; `children` are its fields listing other kinds,
+  # `nodes` its fields holding one child node, by kind, `references` its
+  # fields holding another node's ref ID (`x-ref`), `defaults` fill missing
+  # required fields on load, `fields` are every property it declares,
+  # `types` the JSON Schema types of those that say, and `required` the
+  # fields a node must hold by the run's end, each with where it's declared:
+  # a sheet's position, or a schema file. `marks` are the fields that are
+  # marks.
+  record Kind, name : String, children : Array({String, String}), references : Hash(String, String),
+    defaults : Hash(String, JSON::Any), fields : Array(String) = [] of String,
+    types : Hash(String, Array(String)) = {} of String => Array(String),
+    required : Hash(String, Position | String) = {} of String => Position | String,
+    marks : Array(String) = [] of String, nodes : Hash(String, String) = {} of String => String do
     # The field a sheet's name means: `is-public` is `isPublic`.
     def field(name : String) : String?
       fields.find { |field| Naming.key(field) == Naming.key(name) }
@@ -22,6 +19,11 @@ module Bake::Domain
 
     def mark?(name : String) : Bool
       field(name).try { |found| marks.includes?(found) } || false
+    end
+
+    # Whether the attribute holds one child node.
+    def node?(name : String) : Bool
+      field(name).try { |found| nodes.has_key?(found) } || false
     end
 
     def keyword : String

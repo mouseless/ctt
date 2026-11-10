@@ -1,17 +1,9 @@
 match: exact
 expected:
-  model:
-    types:
-    - name: Customer
-      $annotations:
-        uiRoute: { path: customer }
-      properties: []
-      methods: []
-    - name: Order
-      $annotations:
-        uiRoute: { path: orders }
-      properties: []
-      methods: []
-    - name: Product
-      properties: []
-      methods: []
+  source:
+    parents:
+    - id: Edited
+      child: { path: edited }
+    - id: Other
+      child: { path: tree }
+    - id: Childless

@@ -293,9 +293,11 @@ module Bake::Baking
       steps : Array(Step),
     ) : Nil
       value = declaration.value
+      child_node(rule, declaration).try { |child| return build_child(rule, declaration, child, order, steps) }
+      raise Diagnostics::NotSupportedError.new(value.position, value.text) if value.kind.block?
+
       mark = marked(rule, declaration)
-      auto = value.kind.name? && value.text == AUTO
-      raise BareNameError.new(value.position, value.text) if value.kind.name? && !auto
+      auto = auto?(value)
       raise IdEditedError.new(declaration.position) if Domain::Naming.key(declaration.property) == Domain::Node::NAME
       rule.selectors.each do |selector|
         name = kind_of(selector.compounds.last)
@@ -318,7 +320,22 @@ module Bake::Baking
       configured = @layers.resolve(order, declaration.order)
       given = value.to_json_any unless auto
       action, phase = mark ? {Action::Mark, Layers::BUILD} : {Action::Field, Layers::CONFIGURE}
-      steps << step(
+      steps << attribute_step(rule, declaration, action, given, configured, phase, steps.size, auto)
+    end
+
+    # A step giving one of a node's attributes, by the declaration's name.
+    private def attribute_step(
+      rule : Syntax::Rule,
+      declaration : Syntax::Declaration,
+      action : Action,
+      value : JSON::Any?,
+      order : ResolvedOrder,
+      phase : String,
+      sequence : Int32,
+      auto : Bool,
+      via : String? = nil,
+    ) : Step
+      step(
         rule,
         declaration,
         action,
@@ -326,12 +343,91 @@ module Bake::Baking
         false,
         [] of String,
         nil,
-        given,
+        value,
         nil,
-        configured,
+        order,
         phase,
-        steps.size,
-      ).copy_with(auto: auto)
+        sequence,
+      ).copy_with(auto: auto, via: via)
+    end
+
+    # Whether a value is `auto`; any other bare name is text left unquoted.
+    private def auto?(value : Syntax::Value) : Bool
+      return false unless value.kind.name?
+      raise BareNameError.new(value.position, value.text) unless value.text == AUTO
+
+      true
+    end
+
+    # The kind of the child node a declaration gives, if it gives one: by
+    # the kinds its selectors name, or any kind for a selector naming none.
+    private def child_node(rule : Syntax::Rule, declaration : Syntax::Declaration) : Domain::Kind?
+      schema = @schema || return nil
+      rule.selectors.each do |selector|
+        kinds = schema.kind(kind_of(selector.compounds.last)).try { |kind| [kind] } || schema.kinds.values
+        kinds.each do |kind|
+          name = kind.field(declaration.property).try { |field| kind.nodes[field]? } || next
+          return schema.kinds[name]
+        end
+      end
+    end
+
+    # `ui-route: auto;`, `{ ... }` or `none;`: a child node, built in the
+    # build phase; a block's declarations configure the node it builds.
+    private def build_child(
+      rule : Syntax::Rule,
+      declaration : Syntax::Declaration,
+      child : Domain::Kind,
+      order : ResolvedOrder,
+      steps : Array(Step),
+    ) : Nil
+      value = declaration.value
+      auto = auto?(value)
+      unless auto || value.kind.null? || value.kind.block?
+        raise TypeMismatchError.new(
+          value.position,
+          declaration.property,
+          [child.keyword],
+          TypeMismatchError.article(LITERALS[value.kind]),
+        )
+      end
+
+      built = @layers.resolve(order, declaration.order)
+      cleared = JSON::Any.new(nil) if value.kind.null?
+      steps << attribute_step(rule, declaration, Action::Child, cleared, built, Layers::BUILD, steps.size, auto)
+      declaration.block.each do |nested|
+        checking { child_field(rule, nested, child, declaration.property, built, steps) }
+      end
+    end
+
+    # A declaration in a child node's block: one of the child's attributes,
+    # given to the node the block builds.
+    private def child_field(
+      rule : Syntax::Rule,
+      declaration : Syntax::Declaration,
+      child : Domain::Kind,
+      via : String,
+      order : ResolvedOrder,
+      steps : Array(Step),
+    ) : Nil
+      value = declaration.value
+      auto = auto?(value)
+      raise Diagnostics::NotSupportedError.new(value.position, value.text) if value.kind.block?
+
+      field = child.field(declaration.property) ||
+              raise UnknownAttributeError.new(
+                declaration.position,
+                child.keyword,
+                declaration.property,
+                child.fields.map { |known| Domain::Naming.kebab(known) },
+              )
+      child.types[field]?.try { |types| check_field_type(declaration, types) } unless auto
+
+      configured = @layers.resolve(order, declaration.order)
+      mark = child.mark?(declaration.property)
+      action, phase = mark ? {Action::Mark, Layers::BUILD} : {Action::Field, Layers::CONFIGURE}
+      given = value.to_json_any unless auto
+      steps << attribute_step(rule, declaration, action, given, configured, phase, steps.size, auto, via: via)
     end
 
     # The kind a declaration gives a mark on, if it gives one: one its
@@ -513,7 +609,8 @@ module Bake::Baking
     # `add`, `remove` and marks build what exists; every other declaration
     # configures it.
     private def phase(rule : Syntax::Rule, declaration : Syntax::Declaration?) : String
-      built = declaration.nil? || VERBS.has_key?(declaration.property) || marked(rule, declaration)
+      built = declaration.nil? || VERBS.has_key?(declaration.property) || marked(rule, declaration) ||
+              child_node(rule, declaration)
 
       built ? Layers::BUILD : Layers::CONFIGURE
     end

@@ -97,8 +97,22 @@ module Bake::Parsing
       else
         return Filters::MarkFilter.new(name.text, marker.position) unless attached?(TokenKind::LeftParen)
 
-        Filters::AnnotationFilter.new(name.text, marker.position, instance_filters)
+        parse_child_filters(marker, name)
       end
+    end
+
+    # `.ui-route([path="orders"])`, short for `[ui-route[path="orders"]]`:
+    # the child node passing every filter.
+    private def parse_child_filters(marker : Token, name : Token) : Filters::ReferenceFilter
+      cursor.advance
+      filters = [] of Filters::Filter
+      while filter_start?
+        filters << parse_filter
+      end
+
+      cursor.expect(TokenKind::RightParen, ")")
+
+      Filters::ReferenceFilter.new(name.text, marker.position, filters)
     end
 
     # `:annotation(name [filters])` and `:attr(...)`, the long form of
@@ -121,10 +135,24 @@ module Bake::Parsing
     end
 
     # `[field]`, `[field op value]` with quoted text, a number or a boolean,
-    # or `[field filters]` on the node a field references. Inside
-    # `:attr(...)` the same, closed by `)`.
+    # or `[field filters]` on the node a field leads to; `[a.b ...]` is
+    # `[a[b ...]]`. Inside `:attr(...)` the same, closed by `)`.
     private def parse_field(open : Token, close : TokenKind = TokenKind::RightBracket) : Filters::Filter
-      field = cursor.expect_name
+      path = [cursor.expect_name]
+      while attached?(TokenKind::Dot) && cursor.peek.kind.name? && !cursor.peek.spaced
+        cursor.advance
+        path << cursor.expect_name
+      end
+
+      inner = parse_attribute_filter(open, path.last, close)
+      path[0...-1].reverse.reduce(inner) do |filter, step|
+        Filters::ReferenceFilter.new(step.text, open.position, [filter]).as(Filters::Filter)
+      end
+    end
+
+    # What follows an attribute in a filter: nothing, an operator and its
+    # operand, or the filters of the node it leads to.
+    private def parse_attribute_filter(open : Token, field : Token, close : TokenKind) : Filters::Filter
       if cursor.current.kind == close
         cursor.advance
         return Filters::FieldFilter.new(field.text, open.position)

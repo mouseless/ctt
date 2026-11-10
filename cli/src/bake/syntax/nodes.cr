@@ -20,15 +20,15 @@ module Bake::Syntax
   # What a schema block declares: its own attributes, and kinds.
   record SchemaBlock, attributes : Array(SchemaAttribute), kinds : Array(SchemaKind)
   # `note: string?;`; a literal alone, `visible: true;`, is its `default`.
-  # A mark's `type` is what it holds, `boolean` for `mark` alone.
+  # A mark's `type` is what it holds, `boolean` for `mark` alone; `list` is
+  # `*`, `properties: property*`.
   record SchemaAttribute, name : String, position : Position, type : String, type_position : Position, optional : Bool,
-    default : JSON::Any? = nil, mark : Bool = false
+    default : JSON::Any? = nil, mark : Bool = false, list : Bool = false
   # `type { ... }`
   record SchemaKind, name : String, position : Position, block : SchemaBlock
   record AnnotationDefinition, name : String, position : Position, settings : Array(Setting)
-  record Declaration, property : String, value : Value, position : Position, order : OrderSpec?, block : Array(
-    Declaration,
-  )
+  record Declaration, property : String, value : Value, position : Position, order : OrderSpec?,
+    block : Array(Declaration)
   record LayerEntry, axis : String, name : String, position : Position, placement : String?, target : String?,
     target_position : Position?
   record OrderWord, text : String, position : Position
