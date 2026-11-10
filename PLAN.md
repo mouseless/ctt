@@ -62,7 +62,7 @@ error macros) as the case comes back, and its message as errors.md words it:
       reaching the root through a default, a list attribute
 - [ ] extension and cross-link: marks, child nodes, their lists, `ref()`;
       a schema written whole, its root holding the nodes (`types: type*`),
-      beside `02-schema/003-written-schema`;
+      beside `02-schema/002-written-schema`;
       `007-mark-across-sheets`, split from sheet's old `import-sheet`: a mark a
       required sheet adds, selected in the requiring one
 - [ ] import: schema and tree files

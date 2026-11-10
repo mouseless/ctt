@@ -25,15 +25,15 @@ MIGRATED = Set{
   "01-tree/001-id",
   "01-tree/002-ref-id",
   "01-tree/003-merging",
-  "02-schema/001-kinds",
-  "02-schema/002-schema-block",
-  "02-schema/003-written-schema",
-  "02-schema/901-unknown-kind",
-  "02-schema/902-misspelled-kind",
-  "02-schema/903-external-ref",
+  "02-schema/001-schema-block",
+  "02-schema/002-written-schema",
+  "02-schema/003-kinds",
+  "02-schema/901-missing-semicolon",
+  "02-schema/902-unknown-kind",
+  "02-schema/903-misspelled-kind",
   "02-schema/904-many-kinds",
-  "02-schema/905-missing-semicolon",
-  "02-schema/906-own-defs",
+  "02-schema/905-own-defs",
+  "02-schema/906-external-ref",
 }
 # TEMP: baked's conventions as sheets, run like a case until the corpus holds
 # them (evals/baked-coverage/README.md). Remove with the folder: this, its
