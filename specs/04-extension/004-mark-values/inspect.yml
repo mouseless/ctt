@@ -5,23 +5,23 @@
       names:
       - name: default-false
         history:
-        - {standing: true, action: add, result: applied, rule: {line: 26}}
+        - {standing: true, action: add, result: applied, rule: {line: 28}}
         - {standing: false, action: init, result: applied, value: false}
       - name: text
         history:
-        - {standing: true, action: edit, result: applied, value: text, rule: {line: 26}}
+        - {standing: true, action: edit, result: applied, value: text, rule: {line: 28}}
       - name: number
         history:
-        - {standing: true, action: edit, result: applied, value: 2, rule: {line: 26}}
+        - {standing: true, action: edit, result: applied, value: 2, rule: {line: 28}}
       - name: boolean
         history:
-        - {standing: true, action: add, result: applied, rule: {line: 26}}
+        - {standing: true, action: add, result: applied, rule: {line: 28}}
       - name: text-selected
         history:
-        - {standing: true, action: add, result: applied, rule: {line: 43}}
+        - {standing: true, action: add, result: applied, rule: {line: 57}}
       - name: number-selected
         history:
-        - {standing: true, action: add, result: applied, rule: {line: 44}}
+        - {standing: true, action: add, result: applied, rule: {line: 58}}
 - command: bake inspect source 'type#falsy'
   expected:
   - members:
@@ -29,22 +29,22 @@
       names:
       - name: default-true
         history:
-        - {standing: true, action: remove, result: applied, rule: {line: 34}}
+        - {standing: true, action: remove, result: applied, rule: {line: 37}}
         - {standing: false, action: init, result: applied, value: true}
       - name: boolean
         history:
-        - {standing: true, action: remove, result: applied, rule: {line: 34}}
+        - {standing: true, action: remove, result: applied, rule: {line: 37}}
         - {standing: false, action: init, result: applied, value: true}
       - name: default-number
         history:
-        - {standing: true, action: edit, result: applied, value: 0, rule: {line: 34}}
+        - {standing: true, action: edit, result: applied, value: 0, rule: {line: 37}}
         - {standing: false, action: init, result: applied, value: 42}
       - name: text
         history:
-        - {standing: true, action: edit, result: applied, value: '', rule: {line: 34}}
+        - {standing: true, action: edit, result: applied, value: '', rule: {line: 37}}
       - name: number
         history:
-        - {standing: true, action: edit, result: applied, value: 0, rule: {line: 34}}
+        - {standing: true, action: edit, result: applied, value: 0, rule: {line: 37}}
 - command: bake inspect source 'type#falsy::number-selected' --misses
   expected:
   - members:
@@ -52,4 +52,4 @@
       names:
       - name: number-selected
         history:
-        - {action: add, result: missed, expected: 'expected .number but it has .default-text', rule: {line: 44}}
+        - {action: add, result: missed, expected: 'expected .number but it has .default-text', rule: {line: 58}}

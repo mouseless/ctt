@@ -390,24 +390,6 @@ Import its schema, or write it in `@source schema` ([Schema](schema.md)):
 @import source tree "./source.json";
 ```
 
-## `not-optional`
-
-`none` given to an attribute that isn't optional.
-
-```css
-page { path: none; }
-```
-
-```text
-main.bake:1:14: error: 'path' can't be none [not-optional]
-```
-
-Give it a value, or make it optional in its schema, `path: string?;`:
-
-```css
-page { path: kebab(attr(id)); }
-```
-
 ## `not-supported`
 
 A part of the language not built yet, as each page's warning lists. A whole
@@ -473,8 +455,9 @@ Give the reading rule a later order, or move it to a later tier
 
 ## `required-missing`
 
-A required attribute, with no default, still empty when the run ends; on the
-target, a required attribute no rule fills.
+A required attribute still empty when the run ends, or an optional one an `auto`
+asked for, pointing at the `auto`; on the target, a required attribute no rule
+fills.
 
 ```css
 @target schema {

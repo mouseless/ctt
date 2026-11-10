@@ -94,7 +94,7 @@ module Bake::Parsing
       return token(TokenKind::Text, read_text(start, QUOTE), start) if char == QUOTE
       return token(TokenKind::Name, read_text(start, BACKTICK), start) if char == BACKTICK
       return token(TokenKind::CustomProperty, read_custom_property, start) if custom_property_start?
-      return token(TokenKind::Number, read_number, start) if char.ascii_number? || (char == DASH && peek(1).try(&.ascii_number?))
+      return token(TokenKind::Number, read_number, start) if number_start?
       return token(TokenKind::Order, read_order, start) if char == ORDER_MARK
       return token(TokenKind::Json, read_json(start), start) if json_start?
 
@@ -109,6 +109,13 @@ module Bake::Parsing
       advance
 
       "#{AT}#{read_name}"
+    end
+
+    # `12`, or `-3` with its sign.
+    private def number_start? : Bool
+      char = peek || return false
+
+      char.ascii_number? || (char == DASH && !!peek(1).try(&.ascii_number?))
     end
 
     # `--base-namespace`, as CSS writes a custom property.

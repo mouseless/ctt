@@ -62,7 +62,9 @@ describe "bake help" do
   it "carries every doc a topic stands for" do
     files = Dir.glob((DOCS / "language" / "*.md").to_s, (DOCS / "agents" / "*.md").to_s) +
             ["cli.md", "inspect.md", "examples.md"].map { |name| (DOCS / name).to_s }
-    carried = Bake::Help::TOPICS.flat_map { |topic| [topic.human, topic.agent].compact.map { |doc| (DOCS / doc.path).to_s } }
+    carried = Bake::Help::TOPICS.flat_map do |topic|
+      [topic.human, topic.agent].compact.map { |doc| (DOCS / doc.path).to_s }
+    end
 
     files.sort.should eq(carried.sort)
   end

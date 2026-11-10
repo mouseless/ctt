@@ -10,6 +10,7 @@ expected:
       text: text
       number: 2
       boolean: true
+      bare: true
       textSelected: true
       numberSelected: true
       properties: []
@@ -21,5 +22,12 @@ expected:
       defaultNumber: 0
       text: ""
       number: 0
+      properties: []
+      methods: []
+    - id: Auto
+      defaultFalse: false
+      defaultTrue: true
+      defaultText: tree
+      defaultNumber: 42
       properties: []
       methods: []

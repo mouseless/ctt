@@ -15,7 +15,9 @@ def tree_json : String
             json.object do
               json.field("name", "Type#{type}")
               json.field("$annotations") { json.object { json.field("entity", true) } } if type.even?
-              json.field("methods") { json.array { 10.times { |method| json.object { json.field("name", "Method#{method}") } } } }
+              json.field("methods") do
+                json.array { 10.times { |method| json.object { json.field("name", "Method#{method}") } } }
+              end
             end
           end
         end
@@ -56,5 +58,6 @@ end
   {"type#type3::dangerous", true},
   {"type#type1", true},
 }.each do |selector, misses|
-  measure("inspect annotations '#{selector}'#{" --misses" if misses}") { text.render(result.inspect(question(selector, misses))) }
+  label = "inspect annotations '#{selector}'#{" --misses" if misses}"
+  measure(label) { text.render(result.inspect(question(selector, misses))) }
 end

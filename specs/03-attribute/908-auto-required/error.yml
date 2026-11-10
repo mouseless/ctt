@@ -1,0 +1,7 @@
+expected:
+  code: required-missing
+  file: main.bake
+  line: 14
+  column: 10
+  severity: error
+  message: type 'Requested' has no 'optional', which is required

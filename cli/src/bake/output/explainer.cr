@@ -28,7 +28,8 @@ module Bake::Output
       nodes.each do |node|
         return Answer.new(question, answers, stopped: limit) if left <= 0
 
-        hits = @trace.entries(node).group_by { |entry| name_of(node, entry) }.select { |name, _| asked?(name, pseudo, property) }
+        named = @trace.entries(node).group_by { |entry| name_of(node, entry) }
+        hits = named.select { |name, _| asked?(name, pseudo, property) }
         names = hits.keys | asked_names(pseudo, property)
         names |= missed_names(node, pseudo, property) if question.misses
         kept = [] of NameAnswer
@@ -55,7 +56,9 @@ module Bake::Output
     def inspect_rule(question : Question, rule : Syntax::Rule) : Answer
       nodes = @tree.nodes.compact_map do |node|
         entries = @trace.entries(node).group_by { |entry| name_of(node, entry) }
-        names = entries.keys.select { |name| entries[name].any?(&.rule.==(rule)) && (question.property.nil? || name == question.property) }
+        names = entries.keys.select do |name|
+          entries[name].any?(&.rule.==(rule)) && (question.property.nil? || name == question.property)
+        end
         next if names.empty?
 
         NodeAnswer.new(node, names.map { |name| answer(node, name, entries[name], false) })
@@ -66,7 +69,12 @@ module Bake::Output
 
     # The hits and, with misses, the rules that missed, sorted by where each
     # ran, newest first.
-    private def answer(node : Domain::Node, name : String, entries : Array(Baking::TraceEntry), misses : Bool) : NameAnswer
+    private def answer(
+      node : Domain::Node,
+      name : String,
+      entries : Array(Baking::TraceEntry),
+      misses : Bool,
+    ) : NameAnswer
       lines = history(name, entries)
       edited = name.includes?('.') || (field?(name) && !node.kind.mark?(name))
       return NameAnswer.new(name, has?(node, name), nil, lines, edited) unless misses
@@ -127,7 +135,8 @@ module Bake::Output
                      @trace.rules.flat_map { |traced| added(traced.rule) + fields(traced.rule) }.uniq
                    elsif property.nil?
                      instanced = instanced?(node, pseudo)
-                     @trace.rules.flat_map { |traced| set_properties(traced.rule, pseudo, instanced) }.uniq.map { |own| "#{pseudo}.#{own}" }
+                     properties = @trace.rules.flat_map { |traced| set_properties(traced.rule, pseudo, instanced) }
+                     properties.uniq.map { |own| "#{pseudo}.#{own}" }
                    else
                      [] of String
                    end
@@ -139,7 +148,8 @@ module Bake::Output
     private def added(rule : Syntax::Rule) : Array(String)
       return [] of String if rule.pseudo_element
 
-      rule.declarations.select(&.property.==(Baking::Compiler::ADD)).map { |declaration| Domain::Naming.kebab(Domain::Naming.pascal(declaration.value.text)) }
+      adds = rule.declarations.select(&.property.==(Baking::Compiler::ADD))
+      adds.map { |declaration| Domain::Naming.kebab(Domain::Naming.pascal(declaration.value.text)) }
     end
 
     # The node's own fields a rule sets: it ends at the node, and sets
@@ -147,6 +157,11 @@ module Bake::Output
     private def fields(rule : Syntax::Rule) : Array(String)
       return [] of String if rule.pseudo_element
 
+      set_by(rule)
+    end
+
+    # What a rule's declarations set rather than add or remove.
+    private def set_by(rule : Syntax::Rule) : Array(String)
       rule.declarations.map(&.property).reject { |property| Baking::Compiler::VERBS.has_key?(property) }
     end
 
@@ -157,7 +172,7 @@ module Bake::Output
     # The properties a rule sets on the annotation `named`: by editing it,
     # or unless `edits_only`, in the block of an add placing it.
     private def set_properties(rule : Syntax::Rule, named : String, edits_only : Bool = false) : Array(String)
-      return rule.declarations.map(&.property).reject { |property| Baking::Compiler::VERBS.has_key?(property) } if edits?(rule, named)
+      return set_by(rule) if edits?(rule, named)
       return [] of String if edits_only
 
       rule.declarations.flat_map do |declaration|
@@ -172,7 +187,9 @@ module Bake::Output
       return property_misses(node, name) if name.includes?('.')
 
       field = field?(name)
-      rules = @trace.rules.select { |traced| (field ? fields(traced.rule) : added(traced.rule)).any? { |own| same?(own, name) } }
+      rules = @trace.rules.select do |traced|
+        (field ? fields(traced.rule) : added(traced.rule)).any? { |own| same?(own, name) }
+      end
 
       {rules.size, rules.flat_map { |traced| misses(traced, node, configure: false) }}
     end
@@ -187,7 +204,9 @@ module Bake::Output
       instance = named.matches?(INSTANCE)
       named = named.sub(INSTANCE, "")
       instance ||= instanced?(node, named)
-      rules = @trace.rules.select { |traced| set_properties(traced.rule, named, instance).any? { |own| same?(own, property) } }
+      rules = @trace.rules.select do |traced|
+        set_properties(traced.rule, named, instance).any? { |own| same?(own, property) }
+      end
       found = rules.flat_map do |traced|
         traced = traced.copy_with(order: traced.configure)
         missed = misses(traced, node, configure: true)
@@ -197,7 +216,13 @@ module Bake::Output
         failure = @judged.lacking(traced.rule, node) { filter.failure(node) unless filter.matches?(node) }
         next missed unless failure
 
-        [MissLine.new(traced.rule, traced.order, traced.rule.selectors.each_index.to_a, failure, @trace.rank(traced.rule, true)).as(Line)]
+        [MissLine.new(
+          traced.rule,
+          traced.order,
+          traced.rule.selectors.each_index.to_a,
+          failure,
+          @trace.rank(traced.rule, true),
+        ).as(Line)]
       end
 
       {rules.size, found}

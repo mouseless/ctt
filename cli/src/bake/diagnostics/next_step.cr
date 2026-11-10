@@ -4,7 +4,8 @@ module Bake::Diagnostics
   #
   # Ask inspect about a selector in a target block, by ref ID when `id`,
   # with misses when `misses`.
-  record AskInspect, target : String, selector : String, property : String? = nil, id : Bool = false, misses : Bool = false
+  record AskInspect, target : String, selector : String, property : String? = nil, id : Bool = false,
+    misses : Bool = false
   # A bare path found nothing in the search paths.
   record AddSearchPath
   alias NextStep = AskInspect | AddSearchPath

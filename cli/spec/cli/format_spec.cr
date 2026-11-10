@@ -7,7 +7,8 @@ describe "bake --format" do
     actual = cli(["--format", "json"], cwd)
 
     actual.code.should eq(0)
-    JSON.parse(actual.output).should eq(JSON.parse(%({"files": ["obj/model.baked.json"], "dry": false, "diagnostics": [], "answers": []})))
+    expected = %({"files": ["obj/model.baked.json"], "dry": false, "diagnostics": [], "answers": []})
+    JSON.parse(actual.output).should eq(JSON.parse(expected))
     actual.errors.should eq("")
     File.exists?(cwd / "obj" / "model.baked.json").should be_true
   end

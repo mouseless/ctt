@@ -2,7 +2,8 @@ module Bake::Output
   # What inspect is asked: the target block a selector belongs to (nil for a
   # rule's location), the selector or, when `id`, a ref ID, the property of
   # its pseudo-element's annotation, and whether misses join the hits.
-  record Question, target : String?, selector : String, property : String? = nil, id : Bool = false, misses : Bool = false
+  record Question, target : String?, selector : String, property : String? = nil, id : Bool = false,
+    misses : Bool = false
 
   # A hit: a change to the node that still stands, or is overridden (struck
   # in text).
@@ -25,5 +26,6 @@ module Bake::Output
 
   # `hint` is a next step when nothing matched; `stopped` the limit of lines
   # the answer stopped at, leaving the rest out.
-  record Answer, question : Question, nodes : Array(NodeAnswer), hint : Diagnostics::NextStep? = nil, stopped : Int32? = nil
+  record Answer, question : Question, nodes : Array(NodeAnswer), hint : Diagnostics::NextStep? = nil,
+    stopped : Int32? = nil
 end

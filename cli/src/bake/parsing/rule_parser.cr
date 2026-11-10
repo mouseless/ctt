@@ -20,7 +20,10 @@ module Bake::Parsing
     end
 
     # A rule's `{ ... }`: its declarations, and the rules nested in it.
-    private def parse_body(selectors : Array(Syntax::Selector), order : Syntax::OrderSpec?) : {Array(Syntax::Declaration), Array(Syntax::Rule)}
+    private def parse_body(
+      selectors : Array(Syntax::Selector),
+      order : Syntax::OrderSpec?,
+    ) : {Array(Syntax::Declaration), Array(Syntax::Rule)}
       open = cursor.expect(TokenKind::LeftBrace, "{")
       declarations = [] of Syntax::Declaration
       nested = [] of Syntax::Rule

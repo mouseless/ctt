@@ -4,6 +4,12 @@
   type { required: string; }
 }
 
+@source tree {
+  "types": [
+    { "id": "Cleared", "required": "value" }
+  ]
+}
+
 @source {
   type { required: none; }
 }

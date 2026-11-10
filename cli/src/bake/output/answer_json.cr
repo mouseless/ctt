@@ -3,7 +3,12 @@ module Bake::Output
   class AnswerJson
     # What a line meant to do, by the trace's verb; `init` is what the tree
     # already had.
-    ACTIONS = {Explainer::ADDED => "add", Explainer::REMOVED => "remove", Baking::Trace::EDITED => "edit", Baking::Trace::FROM_TREE => "init"}
+    ACTIONS = {
+      Explainer::ADDED         => "add",
+      Explainer::REMOVED       => "remove",
+      Baking::Trace::EDITED    => "edit",
+      Baking::Trace::FROM_TREE => "init",
+    }
     # What came of it.
     APPLIED   = "applied"
     UNCHANGED = "unchanged"

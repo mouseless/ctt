@@ -1,12 +1,19 @@
 module Bake::Diagnostics
   # `code` names the error's section in errors.md; `hint` is a next step to
   # try, printed on its own line as git does.
-  record Diagnostic, code : String?, file : String, line : Int32?, column : Int32?, severity : String, problem : String, hint : NextStep? = nil do
+  record Diagnostic, code : String?, file : String, line : Int32?, column : Int32?, severity : String, problem : String,
+    hint : NextStep? = nil do
     ERROR   = "error"
     WARNING = "warning"
     HINT    = "hint:"
 
-    def self.at(position : Position, severity : String, problem : String, hint : NextStep? = nil, code : String? = nil) : Diagnostic
+    def self.at(
+      position : Position,
+      severity : String,
+      problem : String,
+      hint : NextStep? = nil,
+      code : String? = nil,
+    ) : Diagnostic
       new(code, position.file, position.line, position.column, severity, problem, hint)
     end
 

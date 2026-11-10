@@ -25,7 +25,9 @@ module Bake::Parsing
     # Each at-rule to its parser.
     private def parse_item(items : Array(Syntax::Item)) : Nil
       at_rule = cursor.current
-      raise ExpectedError.new(at_rule.position, "an at-rule (#{AT_RULES.join(", ")})", cursor.describe(at_rule)) unless at_rule.kind.at_keyword?
+      unless at_rule.kind.at_keyword?
+        raise ExpectedError.new(at_rule.position, "an at-rule (#{AT_RULES.join(", ")})", cursor.describe(at_rule))
+      end
 
       case at_rule.text
       when REQUIRE then items << @parsers.require.parse

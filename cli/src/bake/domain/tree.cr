@@ -40,7 +40,10 @@ module Bake::Domain
     def self.read(text : String, shown : String, schema : Schema) : Tree
       from_json(JSON.parse(text), schema)
     rescue error : JSON::ParseException
-      raise Diagnostics::InvalidJsonError.new(Position.new(shown, error.line_number, error.column_number), error.message.to_s)
+      raise Diagnostics::InvalidJsonError.new(
+        Position.new(shown, error.line_number, error.column_number),
+        error.message.to_s,
+      )
     rescue error : ArgumentError
       raise Diagnostics::TreeError.new(shown, error.message.to_s)
     end
@@ -72,16 +75,24 @@ module Bake::Domain
       node
     end
 
-    private def self.children(object : Hash(String, JSON::Any), kind : Kind, schema : Schema, owner : Node?) : Array(Node)
+    private def self.children(
+      object : Hash(String, JSON::Any),
+      kind : Kind,
+      schema : Schema,
+      owner : Node?,
+    ) : Array(Node)
       kind.children.flat_map do |field, child|
         items = object[field]?.try(&.as_a?) || [] of JSON::Any
         items.map { |item| node(schema.kinds[child], item, schema, owner) }
       end
     end
 
-    # Each default is copied, so no two nodes share an array.
+    # A required attribute's default, where a value is missing; an optional
+    # one waits for `auto`. Each is copied, so no two nodes share an array.
     private def self.fill(object : Hash(String, JSON::Any), kind : Kind) : Nil
-      kind.defaults.each { |field, value| object[field] ||= JSON.parse(value.to_json) }
+      kind.defaults.each do |field, value|
+        object[field] ||= JSON.parse(value.to_json) if kind.required.has_key?(field)
+      end
     end
 
     # The tree as exported: annotations back in the tree's shape.

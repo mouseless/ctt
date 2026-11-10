@@ -1,13 +1,14 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
+  "required": ["types"],
   "properties": {
     "types": { "type": "array", "items": { "$ref": "#/$defs/Type" }, "default": [] }
   },
   "$defs": {
     "Type": {
       "type": "object",
-      "required": ["id"],
+      "required": ["id", "properties", "methods"],
       "properties": {
         "id": { "type": "string" },
         "abstract": { "type": "boolean" },
@@ -24,7 +25,7 @@
     },
     "Method": {
       "type": "object",
-      "required": ["id"],
+      "required": ["id", "parameters"],
       "properties": {
         "id": { "type": "string" },
         "parameters": { "type": "array", "items": { "$ref": "#/$defs/Parameter" }, "default": [] }

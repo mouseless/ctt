@@ -9,6 +9,7 @@
     text: mark(string)?;
     number: mark(number)?;
     boolean: mark(boolean)?;
+    bare: mark?;
     text-selected: mark?;
     number-selected: mark?;
   }
@@ -17,7 +18,8 @@
 @source tree {
   "types": [
     { "id": "Truthy" },
-    { "id": "Falsy", "boolean": true }
+    { "id": "Falsy", "boolean": true },
+    { "id": "Auto", "defaultText": "tree", "defaultNumber": 7 }
   ]
 }
 
@@ -27,7 +29,8 @@
     default-false: true;
     text: "text";
     number: 2;
-    boolean: auto;
+    boolean: true;
+    bare: auto;
   }
 
   /* false unmarks, none clears, and 0 and "" are falsy values */
@@ -37,6 +40,17 @@
     default-number: 0;
     text: "";
     number: 0;
+  }
+
+  /* auto keeps a value, or puts the default back after none */
+  type#auto {
+    default-false: auto;
+    default-text: auto;
+    default-number: none;
+  }
+
+  type#auto {
+    default-number: auto;
   }
 
   /* a mark of any type selects while truthy */

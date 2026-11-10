@@ -33,13 +33,21 @@ module Bake::Domain
     end
 
     def self.empty : Schema
-      new(Kind.new(ROOT, [] of {String, String}, {} of String => String, {} of String => JSON::Any), {} of String => Kind)
+      new(
+        Kind.new(ROOT, [] of {String, String}, {} of String => String, {} of String => JSON::Any),
+        {} of String => Kind,
+      )
     end
 
     # A kind a sheet's block names, by its keyword, added if the schema
     # lacks it.
     def define(keyword : String) : Kind
-      kind(keyword) || Kind.new(Naming.pascal(keyword), [] of {String, String}, {} of String => String, {} of String => JSON::Any).tap do |kind|
+      kind(keyword) || Kind.new(
+        Naming.pascal(keyword),
+        [] of {String, String},
+        {} of String => String,
+        {} of String => JSON::Any,
+      ).tap do |kind|
         @kinds[kind.name] = kind
       end
     end
@@ -48,15 +56,26 @@ module Bake::Domain
     # root with none; a kind new to the schema is added. The tree keys the
     # attribute in camelCase. `required_at` is where a required one is
     # declared, and `default` fills a node lacking it.
-    def declare(keyword : String?, name : String, types : Array(String), required_at : Position?, default : JSON::Any? = nil,
-                mark : Bool = false) : Nil
+    def declare(
+      keyword : String?,
+      name : String,
+      types : Array(String),
+      required_at : Position?,
+      default : JSON::Any? = nil,
+      mark : Bool = false,
+    ) : Nil
       kind = keyword ? define(keyword) : root
       field = kind.field(name) || Naming.camel(name)
       required = required_at ? kind.required.merge({field => required_at.as(Position | String)}) : kind.required
       defaults = default ? kind.defaults.merge({field => default}) : kind.defaults
       marks = mark ? kind.marks | [field] : kind.marks - [field]
-      declared = kind.copy_with(fields: kind.fields | [field], types: kind.types.merge({field => types}), required: required, defaults: defaults,
-        marks: marks)
+      declared = kind.copy_with(
+        fields: kind.fields | [field],
+        types: kind.types.merge({field => types}),
+        required: required,
+        defaults: defaults,
+        marks: marks,
+      )
       keyword ? (@kinds[declared.name] = declared) : (@root = declared)
     end
 
@@ -92,7 +111,8 @@ module Bake::Domain
         reference(property)
       end
 
-      required = (schema[REQUIRED]?.try(&.as_a?) || [] of JSON::Any).compact_map(&.as_s?).to_h { |field| {field, file.as(Position | String)} }
+      listed = schema[REQUIRED]?.try(&.as_a?) || [] of JSON::Any
+      required = listed.compact_map(&.as_s?).to_h { |field| {field, file.as(Position | String)} }
 
       Kind.new(name, children, references, defaults, properties(schema).keys, types, required)
     end

@@ -8,8 +8,9 @@ module Bake::Parsing
     UNBUILT_TYPES = ["json", "any", "ref", "rel"]
     BOOLEANS      = {"true" => true, "false" => false}
     MARK          = "mark"
-    # `mark` alone.
-    MARK_TYPE = "boolean"
+    # `mark` alone is `mark(true)`.
+    MARK_TYPE    = "boolean"
+    MARK_DEFAULT = JSON::Any.new(true)
 
     def initialize(@parsers : ParserRegistry)
     end
@@ -51,19 +52,22 @@ module Bake::Parsing
       Syntax::SchemaAttribute.new(name.text, name.position, type.text, type.position, optional)
     end
 
-    # A literal alone, `visible: true;`: a default, its type the literal's.
+    # A literal alone, `visible: true;`, optional or not: a default, its
+    # type the literal's.
     private def parse_default(name : Token) : Syntax::SchemaAttribute
       literal = cursor.advance
+      optional = cursor.accept?(TokenKind::Question)
       cursor.end_statement
       type, value = default(literal)
 
-      Syntax::SchemaAttribute.new(name.text, name.position, type, literal.position, false, value)
+      Syntax::SchemaAttribute.new(name.text, name.position, type, literal.position, optional, value)
     end
 
-    # `<mark>`: `mark`, `mark(string)`, or `mark(false)` with its default.
+    # `<mark>`: `mark`, `mark(string)`, or `mark(false)` with its default;
+    # `mark` alone is `mark(true)`.
     private def parse_mark(name : Token) : Syntax::SchemaAttribute
       mark = cursor.advance
-      type, position, default = MARK_TYPE, mark.position, nil
+      type, position, default = MARK_TYPE, mark.position, MARK_DEFAULT.as(JSON::Any?)
       if cursor.current.kind.left_paren? && !cursor.current.spaced
         cursor.advance
         if literal?(cursor.current)
@@ -72,10 +76,12 @@ module Bake::Parsing
           type, default = default(literal)
         else
           inner = parse_type
-          type, position = inner.text, inner.position
+          type, position, default = inner.text, inner.position, nil
         end
+
         cursor.expect(TokenKind::RightParen, ")")
       end
+
       optional = cursor.accept?(TokenKind::Question)
       cursor.end_statement
 
@@ -98,7 +104,9 @@ module Bake::Parsing
     # literals, unions, `json`, marks and cross-links aren't built yet.
     private def parse_type : Token
       type = cursor.current
-      raise Diagnostics::NotSupportedError.new(type.position, type.text) unless type.kind.name? && !UNBUILT_TYPES.includes?(type.text)
+      unless type.kind.name? && !UNBUILT_TYPES.includes?(type.text)
+        raise Diagnostics::NotSupportedError.new(type.position, type.text)
+      end
 
       cursor.advance
     end

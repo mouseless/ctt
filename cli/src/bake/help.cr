@@ -109,7 +109,7 @@ module Bake
           next
         end
 
-        if paragraph.any? && (line.lchop("> ").matches?(LIST_ITEM) || line.starts_with?("> ") != paragraph.first.starts_with?("> "))
+        if paragraph.any? && (line.lchop("> ").matches?(LIST_ITEM) || quoted?(line) != quoted?(paragraph.first))
           result.concat(refilled(paragraph))
           paragraph.clear
         end
@@ -118,6 +118,10 @@ module Bake
       result.concat(refilled(paragraph))
 
       result.join('\n')
+    end
+
+    private def quoted?(line : String) : Bool
+      line.starts_with?("> ")
     end
 
     private def prose?(line : String) : Bool

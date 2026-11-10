@@ -63,7 +63,8 @@ error macros) as the case comes back, and its message as errors.md words it:
       attributes and defaults
 - [x] literal names, as [.agents/specific.md](.agents/specific.md)'s corpus
       section says, in every case migrated before `04-extension`'s marks
-- [ ] extension and cross-link: marks, child nodes, their lists, `ref()`;
+- [ ] extension and cross-link: marks, child nodes and their lists declared in
+      a block (`properties: property*`), `ref()`;
       a schema written whole, its root holding the nodes (`types: type*`),
       beside `02-schema/002-written-schema`;
       `003-mark-across-sheets` in the first bulk, split from sheet's old

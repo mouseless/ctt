@@ -80,7 +80,13 @@ module Bake::Baking
         if index
           list.insert(entry.placement == PLACE_BEFORE ? index : index + 1, entry.name)
         else
-          @warnings << Diagnostics::Diagnostic.at(at, Diagnostics::Diagnostic::WARNING, "no layer '#{target}'; '#{entry.name}' goes last") if at
+          if at
+            @warnings << Diagnostics::Diagnostic.at(
+              at,
+              Diagnostics::Diagnostic::WARNING,
+              "no layer '#{target}'; '#{entry.name}' goes last",
+            )
+          end
           list << entry.name
         end
       else

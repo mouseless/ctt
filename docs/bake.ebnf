@@ -86,7 +86,7 @@ schema-entry    ::= ( NAME | "any" ) ":" WS attribute-type ";"
 
 /* Primitive: string, number, integer or boolean, only configured. Built: a kind
    (a child node) or `any`; `mark(type)`, a primitive only, `mark` alone being
-   `mark(boolean)`, and a literal, `mark(false)` or `mark("x")`, its default,
+   `mark(true)`, and a literal, `mark(false)` or `mark("x")`, its default,
    typing it; `ref(kind)`; and `rel(kind, role)`. A literal is a default, `a |
    b` a union, and a union of STRINGs an enum. `?` makes it optional and `*` a
    list. `opposite(attribute, role)`, right after a `rel(...)`, names its way

@@ -132,24 +132,66 @@ module Bake
                          "The entry is a sheet, or a folder with #{Project::ENTRY}; the current folder\n" +
                          "by default.\n\n" +
                          "Every command:"
-        options.on("--lib DIR", described("Search DIR for imports and src paths not starting with ./, ../ or /; repeats, before #{ENV_LIBS}")) { |dir| @libs << dir }
-        options.on("--mode development|production", described("Production fails on warnings; dev and prod for short (default: development)")) { |mode| @mode = mode }
-        options.on("--format text|json|yaml", described("Text, or one document with files, dry, diagnostics and answers; yml for yaml (default: text)")) { |format| @format = format }
-        options.on("--color auto|always|never", described("Style output; auto styles a terminal (default: auto)")) { |color| @color = color }
-        options.on("--agent", described("Run for an agent: --format yaml --color never, unless given; see Environment")) { @agent = true }
-        options.on("--timings", described("Print each stage's time on stderr: parse, prepare, run, write")) { @timings = true }
-        options.on("--functions COMMAND", described("Start COMMAND as the plugin serving functions (not supported yet)")) { @unsupported << "--functions" }
-        options.on("--guest", described("Take functions from the parent process, as #{ENV_GUEST}=1 does (not supported yet)")) { @unsupported << "--guest" }
-        options.on("--timeout MS", described("The plugin's limit per answer, 500 by default (not supported yet)")) { @unsupported << "--timeout" }
+        options.on(
+          "--lib DIR",
+          described("Search DIR for imports and src paths not starting with ./, ../ or /; repeats, before #{ENV_LIBS}"),
+        ) { |dir| @libs << dir }
+        options.on(
+          "--mode development|production",
+          described("Production fails on warnings; dev and prod for short (default: development)"),
+        ) { |mode| @mode = mode }
+        options.on(
+          "--format text|json|yaml",
+          described("Text, or one document with files, dry, diagnostics and answers; yml for yaml (default: text)"),
+        ) { |format| @format = format }
+        options.on(
+          "--color auto|always|never",
+          described("Style output; auto styles a terminal (default: auto)"),
+        ) { |color| @color = color }
+        options.on(
+          "--agent",
+          described("Run for an agent: --format yaml --color never, unless given; see Environment"),
+        ) { @agent = true }
+        options.on(
+          "--timings",
+          described("Print each stage's time on stderr: parse, prepare, run, write"),
+        ) { @timings = true }
+        options.on(
+          "--functions COMMAND",
+          described("Start COMMAND as the plugin serving functions (not supported yet)"),
+        ) { @unsupported << "--functions" }
+        options.on(
+          "--guest",
+          described("Take functions from the parent process, as #{ENV_GUEST}=1 does (not supported yet)"),
+        ) { @unsupported << "--guest" }
+        options.on(
+          "--timeout MS",
+          described("The plugin's limit per answer, 500 by default (not supported yet)"),
+        ) { @unsupported << "--timeout" }
         options.on("-h", "--help", described("Show this help")) { @help = true }
         options.separator("\n#{COMMAND_RUN}:")
-        options.on(OPTION_DRY, described("Run in full but write nothing; say what would be written")) { scoped(OPTION_DRY) { @dry = true } }
+        options.on(
+          OPTION_DRY,
+          described("Run in full but write nothing; say what would be written"),
+        ) { scoped(OPTION_DRY) { @dry = true } }
         options.separator("\n#{COMMAND_INSPECT}:")
-        options.on(OPTION_MISSES, described("Add the rules that missed, and what each expected, to what hit")) { scoped(OPTION_MISSES) { @misses = true } }
-        options.on(OPTION_ID, described("Read <selector> as a ref ID, as headings print it")) { scoped(OPTION_ID) { @id = true } }
-        options.on("#{OPTION_LIMIT} N", described("Stop the answer at N lines (default: #{Output::Explainer::LIMIT})")) { |count| scoped(OPTION_LIMIT) { @limit = limit(count) } }
+        options.on(
+          OPTION_MISSES,
+          described("Add the rules that missed, and what each expected, to what hit"),
+        ) { scoped(OPTION_MISSES) { @misses = true } }
+        options.on(
+          OPTION_ID,
+          described("Read <selector> as a ref ID, as headings print it"),
+        ) { scoped(OPTION_ID) { @id = true } }
+        options.on(
+          "#{OPTION_LIMIT} N",
+          described("Stop the answer at N lines (default: #{Output::Explainer::LIMIT})"),
+        ) { |count| scoped(OPTION_LIMIT) { @limit = limit(count) } }
         options.separator("\n#{COMMAND_CHECK}:")
-        options.on(OPTION_SKIP_FUNCTIONS, described("Leave function names unchecked (not supported yet)")) { scoped(OPTION_SKIP_FUNCTIONS) { @unsupported << OPTION_SKIP_FUNCTIONS } }
+        options.on(
+          OPTION_SKIP_FUNCTIONS,
+          described("Leave function names unchecked (not supported yet)"),
+        ) { scoped(OPTION_SKIP_FUNCTIONS) { @unsupported << OPTION_SKIP_FUNCTIONS } }
         options.separator(environment)
         options.invalid_option { |option| raise UnknownOptionError.new(option) }
         options.missing_option { |option| raise MissingValueError.new(option) }
@@ -351,7 +393,9 @@ module Bake
       @errors.puts timings(project.timings) if @timings
       @document.try { |document| return finish(document, EXIT_SUCCESS) }
 
-      @errors.puts "#{paint(@errors).style("checked", :green, bold: true)} #{count(prepared.sheet_count, "sheet")} #{paint(@errors).gray("in #{milliseconds(Time.instant - started)}")}"
+      checked = paint(@errors).style("checked", :green, bold: true)
+      took = paint(@errors).gray("in #{milliseconds(Time.instant - started)}")
+      @errors.puts "#{checked} #{count(prepared.sheet_count, "sheet")} #{took}"
 
       EXIT_SUCCESS
     end
@@ -400,7 +444,8 @@ module Bake
       took = "in #{milliseconds(elapsed)}"
       took += "; nothing exported (#{Parsing::SheetParser::EXPORT} adds #{Baking::Result::SOURCE})" if files.zero?
 
-      "#{paint.style("baked", :green, bold: true)} #{count(sheets, "sheet")} into #{count(files, "file")} #{paint.gray(took)}"
+      baked = paint.style("baked", :green, bold: true)
+      "#{baked} #{count(sheets, "sheet")} into #{count(files, "file")} #{paint.gray(took)}"
     end
 
     private def count(number : Int32, noun : String) : String
@@ -444,7 +489,8 @@ module Bake
         end
 
         paint = paint(@output)
-        @output.puts "#{paint.style(@dry ? "would write" : "wrote", :green)} #{paint.link(shown(path), shown(path), nil, nil)}"
+        written = paint.style(@dry ? "would write" : "wrote", :green)
+        @output.puts "#{written} #{paint.link(shown(path), shown(path), nil, nil)}"
       end
     end
 

@@ -1,0 +1,44 @@
+match: exact
+expected:
+  source:
+    types:
+    - id: Loaded
+      stringRequired: value
+      stringDefaulted: default
+      numberRequired: 2
+      numberDefaulted: 1
+      integerRequired: 3
+      booleanRequired: false
+      booleanDefaulted: false
+      properties: []
+      methods: []
+    - id: AutoEmpty
+      stringRequired: value
+      stringDefaulted: default
+      stringOptionalDefaulted: default
+      numberRequired: 2
+      numberDefaulted: 1
+      numberOptionalDefaulted: 1
+      integerRequired: 3
+      booleanRequired: false
+      booleanDefaulted: false
+      booleanOptionalDefaulted: false
+      properties: []
+      methods: []
+    - id: Kept
+      stringRequired: tree
+      stringOptional: tree
+      stringDefaulted: tree
+      stringOptionalDefaulted: tree
+      numberRequired: 7
+      numberOptional: 7
+      numberDefaulted: 7
+      numberOptionalDefaulted: 7
+      integerRequired: 7
+      integerOptional: 7
+      booleanRequired: true
+      booleanOptional: true
+      booleanDefaulted: true
+      booleanOptionalDefaulted: true
+      properties: []
+      methods: []

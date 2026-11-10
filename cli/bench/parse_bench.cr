@@ -18,5 +18,6 @@ end
   started = Time.instant
   runs.times { Bake::Parsing::Parser.parse(source, "bench.bake") }
   elapsed = (Time.instant - started) / runs
-  printf "%7d rules  %8d lines  %6.0f KB  %8.2f ms per parse\n", rules, source.count('\n'), source.bytesize / 1024.0, elapsed.total_milliseconds
+  printf "%7d rules  %8d lines  %6.0f KB  %8.2f ms per parse\n",
+    rules, source.count('\n'), source.bytesize / 1024.0, elapsed.total_milliseconds
 end

@@ -26,7 +26,9 @@ describe "bake inspect" do
 
     actual.code.should eq(0)
     answers = JSON.parse(actual.output)["answers"].as_a
-    answers.map { |answer| {answer["target"], answer["selector"], answer["misses"]} }.should eq([{"annotations", "method#delete::dangerous", true}])
+    answers.map { |answer| {answer["target"], answer["selector"], answer["misses"]} }.should eq(
+      [{"annotations", "method#delete::dangerous", true}],
+    )
     actual.errors.should eq("")
   end
 
@@ -36,7 +38,9 @@ describe "bake inspect" do
     actual = cli(["inspect", "annotations", "Customer.Delete"], cwd)
 
     actual.code.should eq(1)
-    actual.errors.should eq("selector:1:1: error: unexpected character 'C'\nhint: bake inspect annotations 'Customer.Delete' --id\n")
+    actual.errors.should eq(
+      "selector:1:1: error: unexpected character 'C'\nhint: bake inspect annotations 'Customer.Delete' --id\n",
+    )
   end
 
   it "asks inspect for its target first" do

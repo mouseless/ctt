@@ -12,7 +12,9 @@ module Bake::Parsing
     def parse : Syntax::Source?
       at_rule = cursor.advance
       cursor.advance
-      raise ExpectedError.new(cursor.current.position, "a tree as JSON", cursor.describe(cursor.current)) unless cursor.current.kind.json?
+      unless cursor.current.kind.json?
+        raise ExpectedError.new(cursor.current.position, "a tree as JSON", cursor.describe(cursor.current))
+      end
 
       json = cursor.advance
       if at_rule.text == SheetParser::TARGET

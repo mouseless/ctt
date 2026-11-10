@@ -23,7 +23,9 @@ module Bake::Parsing
       parse_exports.compact_map do |kind, path|
         next Syntax::Export.new(SOURCE, path) if kind == TREE
 
-        @parsers.keeping { raise Diagnostics::NotSupportedError.new(path.position, "#{at_rule.text} #{SOURCE} #{SCHEMA}") }
+        @parsers.keeping do
+          raise Diagnostics::NotSupportedError.new(path.position, "#{at_rule.text} #{SOURCE} #{SCHEMA}")
+        end
       end
     end
 

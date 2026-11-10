@@ -24,7 +24,12 @@ module Bake::Parsing
     # A block bake doesn't build yet, `what` naming it: a warning, and the
     # block is left out, so the rest of the run still bakes.
     def skipped(at : Position, what : String) : Nil
-      @warnings << Diagnostics::Diagnostic.at(at, Diagnostics::Diagnostic::WARNING, "'#{what}' is not supported yet; skipped", code: Diagnostics::NotSupportedError::CODE)
+      @warnings << Diagnostics::Diagnostic.at(
+        at,
+        Diagnostics::Diagnostic::WARNING,
+        "'#{what}' is not supported yet; skipped",
+        code: Diagnostics::NotSupportedError::CODE,
+      )
     end
 
     # Runs the block, dropping the "not supported yet" errors it raises: what

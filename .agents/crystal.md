@@ -41,6 +41,13 @@ rather than another language's conventions.
   `in`, `out` and `select` among them (checked with the compiler), though a
   method called on a receiver may use one (`Array#select`). Pick another word
   (`entry`, `dir`, `marker`).
+- Lines stay within 120 columns. A signature or call that would go over puts
+  one argument per line, each ending with a comma, the closing `)` on its own
+  line at the opening line's indent, its return type or block after it
+  (`) : Nil`, `) do |x|`); a macro call without parentheses breaks after a
+  comma, its arguments indented once. A chain breaks before the `.`, and a long
+  string splits with `"..." \`. The formatter keeps all of these but never
+  wraps on its own.
 - A class or struct with no body goes on one line,
   `class ConfigError < Error; end`. Methods have no one-line form: the
   formatter expands `def x; ...; end`, and Crystal has no `def x = ...`.

@@ -12,7 +12,9 @@ module Bake::Parsing
 
     # `"./base"`: a path, in quotes.
     private def read_path : Token
-      raise ExpectedError.new(cursor.current.position, "a path in quotes", cursor.describe(cursor.current)) unless cursor.current.kind.text?
+      unless cursor.current.kind.text?
+        raise ExpectedError.new(cursor.current.position, "a path in quotes", cursor.describe(cursor.current))
+      end
 
       cursor.advance
     end
@@ -29,7 +31,9 @@ module Bake::Parsing
 
     private def read_word(words : Array(String)) : Token
       word = cursor.expect_name
-      raise ExpectedError.new(word.position, words.map { |text| "'#{text}'" }.join(" or "), "'#{word.text}'") unless words.includes?(word.text)
+      unless words.includes?(word.text)
+        raise ExpectedError.new(word.position, words.map { |text| "'#{text}'" }.join(" or "), "'#{word.text}'")
+      end
 
       word
     end

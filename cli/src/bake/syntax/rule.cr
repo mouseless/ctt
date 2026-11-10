@@ -1,6 +1,7 @@
 module Bake::Syntax
   # `outer` is the order of the rule a nested one sits in, which it inherits.
-  record Rule, selectors : Array(Selector), declarations : Array(Declaration), position : Position, reason : String?, order : OrderSpec?,
+  record Rule, selectors : Array(Selector), declarations : Array(Declaration), position : Position, reason : String?,
+    order : OrderSpec?,
     outer : OrderSpec? = nil do
     def text : String
       selectors.map(&.text).join(", ")
@@ -20,7 +21,7 @@ module Bake::Syntax
     def misses(node : Domain::Node) : Array({Int32, Filters::Miss})
       return [] of {Int32, Filters::Miss} if matches?(node)
 
-      selectors.each_with_index.compact_map { |selector, index| selector.failure(node).try { |miss| {index, miss} } }.to_a
+      selectors.map_with_index { |selector, index| selector.failure(node).try { |miss| {index, miss} } }.compact
     end
   end
 end

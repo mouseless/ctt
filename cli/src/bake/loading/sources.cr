@@ -84,7 +84,7 @@ module Bake::Loading
         check_type(schema, attribute)
         types = [attribute.type]
         types << Domain::Schema::OPTIONAL if attribute.optional
-        required_at = attribute.optional || attribute.default ? nil : attribute.position
+        required_at = attribute.optional ? nil : attribute.position
         schema.declare(keyword, attribute.name, types, required_at, attribute.default, attribute.mark)
       end
       block.kinds.each do |kind|

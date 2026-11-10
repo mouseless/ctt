@@ -38,7 +38,9 @@ module Bake::Parsing
 
       alone = element.nil? && filters.empty?
       pseudo_element = parse_pseudo_element if cursor.current.kind.double_colon? && (alone || !cursor.current.spaced)
-      raise ExpectedError.new(start.position, "a selector", cursor.describe(start)) if element.nil? && filters.empty? && pseudo_element.nil?
+      if element.nil? && filters.empty? && pseudo_element.nil?
+        raise ExpectedError.new(start.position, "a selector", cursor.describe(start))
+      end
 
       Syntax::Compound.new(filters, start.position, pseudo_element)
     end
@@ -79,7 +81,9 @@ module Bake::Parsing
     private def parse_filter : Filters::Filter
       marker = cursor.advance
       return parse_field(marker) if marker.kind.left_bracket?
-      raise Diagnostics::NotSupportedError.new(marker.position, "#(…)") if marker.kind.hash? && attached?(TokenKind::LeftParen)
+      if marker.kind.hash? && attached?(TokenKind::LeftParen)
+        raise Diagnostics::NotSupportedError.new(marker.position, "#(…)")
+      end
 
       name = expect_attached_name(marker)
       raise Diagnostics::NotSupportedError.new(marker.position, "..#{name.text}") if marker.kind.dot_dot?
@@ -104,7 +108,9 @@ module Bake::Parsing
         cursor.advance
         return parse_field(marker, TokenKind::RightParen)
       end
-      raise Diagnostics::NotSupportedError.new(marker.position, ":#{name.text}()") unless name.text == Filters::AnnotationFilter::PSEUDO
+      unless name.text == Filters::AnnotationFilter::PSEUDO
+        raise Diagnostics::NotSupportedError.new(marker.position, ":#{name.text}()")
+      end
 
       cursor.advance
       named = cursor.expect_name
@@ -127,9 +133,16 @@ module Bake::Parsing
       return parse_reference(open, field, close) if filter_start?
 
       operator = cursor.current
-      raise Diagnostics::NotSupportedError.new(operator.position, operator.text) if Filters::FieldFilter::RANGES.includes?(operator.text)
+      if Filters::FieldFilter::RANGES.includes?(operator.text)
+        raise Diagnostics::NotSupportedError.new(operator.position, operator.text)
+      end
+
       unless Filters::FieldFilter::OPERATORS.includes?(operator.text)
-        raise ExpectedError.new(operator.position, "'=', '^=', '$=', '*=' or '#{closing(close)}'", cursor.describe(operator))
+        raise ExpectedError.new(
+          operator.position,
+          "'=', '^=', '$=', '*=' or '#{closing(close)}'",
+          cursor.describe(operator),
+        )
       end
 
       cursor.advance
@@ -137,13 +150,27 @@ module Bake::Parsing
       kind = case value.kind
              when .text?   then Syntax::ValueKind::Text
              when .number? then Syntax::ValueKind::Number
-             when .name?   then Parsing::DeclarationParser::LITERALS[value.text]? || raise Baking::BareNameError.new(value.position, value.text)
-             else               raise ExpectedError.new(value.position, "a value after '#{operator.text}'", cursor.describe(value))
+             when .name?   then literal_kind(value)
+             else               raise value_expected(value, operator)
              end
       cursor.advance
       cursor.expect(close, closing(close))
 
-      Filters::FieldFilter.new(field.text, open.position, operator.text, Syntax::Value.new(kind, value.text, value.position))
+      Filters::FieldFilter.new(
+        field.text,
+        open.position,
+        operator.text,
+        Syntax::Value.new(kind, value.text, value.position),
+      )
+    end
+
+    private def value_expected(value : Token, operator : Token) : ExpectedError
+      ExpectedError.new(value.position, "a value after '#{operator.text}'", cursor.describe(value))
+    end
+
+    # `true`, `false` or `none`; any other name is text left unquoted.
+    private def literal_kind(value : Token) : Syntax::ValueKind
+      Parsing::DeclarationParser::LITERALS[value.text]? || raise Baking::BareNameError.new(value.position, value.text)
     end
 
     # The referenced node's filters, brackets included: `[base[is-public]]`.

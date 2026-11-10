@@ -7,7 +7,8 @@ describe "bake search paths" do
     Dir.mkdir_p(search / "acme")
     File.write(search / "acme" / "theme.bake", "define annotation {\n  entity { target: type; }\n}\n")
     File.write(search / "acme" / "source.schema.json", File.read(CLI_FIXTURES / "source.schema.json"))
-    File.write(cwd / "main.bake", %(define metamodel { src: "acme/source.schema.json"; }\n) + File.read(cwd / "main.bake"))
+    sheet = %(define metamodel { src: "acme/source.schema.json"; }\n)
+    File.write(cwd / "main.bake", sheet + File.read(cwd / "main.bake"))
 
     actual = cli(["--lib", search.to_s], cwd)
 
@@ -42,6 +43,9 @@ describe "bake search paths" do
 
     actual = cli([] of String, cwd)
 
-    actual.errors.should eq("main.bake:1:8: error: no sheet 'acme/theme' in the search paths\nhint: add a search path with --lib or BAKE_LIB\n")
+    actual.errors.should eq(
+      "main.bake:1:8: error: no sheet 'acme/theme' in the search paths\n" \
+      "hint: add a search path with --lib or BAKE_LIB\n",
+    )
   end
 end

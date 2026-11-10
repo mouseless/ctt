@@ -24,7 +24,10 @@ module Bake::Output
     INFO    = "i"
     WARNING = "!"
     HAS     = {true => {"+", Colorize::ColorANSI::Green}, false => {"-", Colorize::ColorANSI::Red}}
-    VERBS   = {Explainer::ADDED => {"+++", Colorize::ColorANSI::Green}, Explainer::REMOVED => {"---", Colorize::ColorANSI::Red}}
+    VERBS   = {
+      Explainer::ADDED   => {"+++", Colorize::ColorANSI::Green},
+      Explainer::REMOVED => {"---", Colorize::ColorANSI::Red},
+    }
 
     def initialize(@paint : Paint = Paint.plain)
     end
@@ -38,7 +41,10 @@ module Bake::Output
         lines << INDENT + @paint.gray(answer.question.misses ? UNTRIED : NO_HITS) if found.names.empty?
         found.names.each { |name| name_lines(name, lines) }
       end
-      answer.stopped.try { |limit| lines << @paint.gray("(stopped at #{limit} #{limit == 1 ? "line" : "lines"}; narrow the selector or raise --limit)") }
+      answer.stopped.try do |limit|
+        stopped = "(stopped at #{limit} #{limit == 1 ? "line" : "lines"}; narrow the selector or raise --limit)"
+        lines << @paint.gray(stopped)
+      end
 
       lines.join("\n")
     end
@@ -47,7 +53,9 @@ module Bake::Output
     # a next step when there is one.
     private def nothing(answer : Answer) : String
       text = "#{heading(answer.question.selector)}\n#{INDENT}#{@paint.gray(NOTHING)}"
-      answer.hint.try { |step| return "#{text}\n#{@paint.style(Diagnostics::Diagnostic::HINT, :cyan)} #{NextStepText.render(step)}" }
+      answer.hint.try do |step|
+        return "#{text}\n#{@paint.style(Diagnostics::Diagnostic::HINT, :cyan)} #{NextStepText.render(step)}"
+      end
 
       text
     end
@@ -100,7 +108,9 @@ module Bake::Output
     end
 
     private def reason(rule : Syntax::Rule) : String?
-      rule.reason.try { |text| MESSAGE + @paint.style(INFO, :cyan, bold: true) + GAP + @paint.style(text, :dark_gray, italic: true) }
+      rule.reason.try do |text|
+        MESSAGE + @paint.style(INFO, :cyan, bold: true) + GAP + @paint.style(text, :dark_gray, italic: true)
+      end
     end
 
     private def warning(text : String) : String
@@ -170,7 +180,12 @@ module Bake::Output
       return @paint.struck(INDENT * 2, [{INIT + GAP + symbol, nil}]) unless rule
 
       arrow = GAP + @paint.arrow + GAP
-      selectors = @paint.enabled? || entry.paths.empty? ? rule.text : entry.paths.map { |index| rule.selectors[index].text }.join(LIST)
+      selectors = if @paint.enabled? || entry.paths.empty?
+                    rule.text
+                  else
+                    entry.paths.map { |index| rule.selectors[index].text }.join(LIST)
+                  end
+
       segments = [
         {"#{entry.order}#{GAP}#{symbol}#{GAP}#{selectors}#{arrow}", nil},
         {rule.position.to_s, rule.position},

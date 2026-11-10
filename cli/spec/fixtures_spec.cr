@@ -47,13 +47,16 @@ MIGRATED = Set{
   "03-attribute/004-attribute-names",
   "03-attribute/005-values",
   "03-attribute/006-default",
+  "03-attribute/007-auto",
   "03-attribute/901-required-missing",
   "03-attribute/902-required-missing-in-tree",
   "03-attribute/903-unknown-attribute",
   "03-attribute/904-other-kind-attribute",
   "03-attribute/905-unknown-type",
   "03-attribute/906-type-mismatch",
-  "03-attribute/907-not-optional",
+  "03-attribute/907-required-cleared",
+  "03-attribute/908-auto-required",
+  "03-attribute/909-auto-on-required",
   "04-extension/001-mark",
   "04-extension/002-mark-filter",
   "04-extension/003-mark-across-sheets",
@@ -108,7 +111,13 @@ def inquiry(command : String) : Inquiry
 
   flags, positionals = words[2..].partition(&.starts_with?("--"))
   target = positionals.shift unless positionals[0].matches?(/:\d+:\d+\z/)
-  question = Bake::Output::Question.new(target, positionals[0], positionals[1]?, flags.includes?("--id"), flags.includes?("--misses"))
+  question = Bake::Output::Question.new(
+    target,
+    positionals[0],
+    positionals[1]?,
+    flags.includes?("--id"),
+    flags.includes?("--misses"),
+  )
 
   Inquiry.new(command, question)
 end
@@ -166,7 +175,9 @@ end
 # empty expected array means an empty one.
 def trimmed(actual : JSON::Any, expected : JSON::Any) : JSON::Any
   if (have = actual.as_h?) && (want = expected.as_h?)
-    JSON::Any.new(want.keys.to_h { |key| {key, have.has_key?(key) ? trimmed(have[key], want[key]) : JSON::Any.new(nil)} })
+    JSON::Any.new(
+      want.keys.to_h { |key| {key, have.has_key?(key) ? trimmed(have[key], want[key]) : JSON::Any.new(nil)} },
+    )
   elsif (items = actual.as_a?) && (patterns = expected.as_a?)
     JSON::Any.new(patterns.empty? ? items : matched(items, patterns))
   else

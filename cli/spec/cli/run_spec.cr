@@ -66,7 +66,8 @@ describe "bake run" do
     File.exists?(cwd / "obj" / "model.baked.json").should be_true
   end
 
-  pending "creates files the group can write, so people sharing a project can rerun it" do # TEMP: until its case migrates
+  # TEMP: until its case migrates
+  pending "creates files the group can write, so people sharing a project can rerun it" do
     cwd = project_from("12-export/001-export-model")
     # Bake asks for 0o666 and the umask decides; a shared setup uses 002, while
     # CI runners default to 022.
@@ -125,6 +126,7 @@ describe "bake run" do
 
     actual = cli([] of String, cwd)
 
-    actual.errors.should match(/\Abaked 1 sheet into 0 files in \d+\.\d ms; nothing exported \(export adds tree, pages, locale\)\n\z/)
+    nothing = Regex.escape("; nothing exported (export adds tree, pages, locale)")
+    actual.errors.should match(/\Abaked 1 sheet into 0 files in \d+\.\d ms#{nothing}\n\z/)
   end
 end

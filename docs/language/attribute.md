@@ -52,8 +52,8 @@ above; `` `any` `` names the key `any` ([Names](sheet.md#names)).
 
 Each section below shows what a [rule](declaration.md) can give that type.
 
-A required attribute without a default needs a value by the end of the run, or
-the run [fails](errors.md#required-missing), pointing to it.
+A required attribute needs a value by the end of the run, or the run
+[fails](errors.md#required-missing), pointing to it.
 
 A rule whose selector names a kind, `type#order`, may give only that kind's
 attributes; any other is a [build error](errors.md#unknown-attribute). One
@@ -137,9 +137,22 @@ type {
 
 These types only configure: rules give them values in the [configure
 phase](declaration.md#phases), after the builds. Each takes a value of its type,
-and `none` only where it's [optional](errors.md#not-optional) or a list.
+`auto` or `none`.
 
-A literal alone is a default: `visible` stays `true` until a rule changes it.
+A literal alone is a default. A required attribute starts with it, filled in on
+load; an optional one starts empty, and `auto` gives it. `auto` gives a value
+only to a node lacking one, and `none` clears any attribute:
+
+| Declared      | On load | `auto` when empty | Empty at the end      |
+| ------------- | ------- | ----------------- | --------------------- |
+| `x: string;`  | empty   | nothing           | an error              |
+| `x: string?;` | empty   | makes it required | an error after `auto` |
+| `x: "a";`     | `"a"`   | gives `"a"`       | an error              |
+| `x: "a"?;`    | empty   | gives `"a"`       | fine                  |
+
+A number works as a string does, and a boolean literal as any other literal:
+`auto` gives `hidden: false;` its `false`. A `none` after an `auto` cancels what
+the `auto` asked for.
 
 `|` joins types into a union, and an enum joins strings the same way. Rules give
 an enum's value as a string, e.g. `severity: "high";`.
@@ -185,7 +198,8 @@ The tree stores a value as it is, and `json` as written.
 }
 ```
 
-A `default` is filled in on load where a value is missing.
+A `default` is the literal: filled in on load where a property in `required`
+lacks a value, and otherwise what `auto` gives.
 
 </details>
 

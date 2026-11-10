@@ -2,7 +2,11 @@ module Bake::Parsing
   # `property: value;`, with an order, and after `add: x` a block of
   # declarations editing what it added.
   class DeclarationParser
-    LITERALS = {"true" => Syntax::ValueKind::Boolean, "false" => Syntax::ValueKind::Boolean, "none" => Syntax::ValueKind::Null}
+    LITERALS = {
+      "true"  => Syntax::ValueKind::Boolean,
+      "false" => Syntax::ValueKind::Boolean,
+      "none"  => Syntax::ValueKind::Null,
+    }
 
     # Tokens that start a value: one right after another joins them.
     VALUE_STARTS = {TokenKind::Text, TokenKind::Number, TokenKind::Name}
@@ -21,7 +25,13 @@ module Bake::Parsing
 
       if property.text == Baking::Compiler::REMOVE && cursor.current.kind.semicolon?
         cursor.end_statement
-        return Syntax::Declaration.new(property.text, Syntax::Value.new(Syntax::ValueKind::Empty, "", property.position), property.position, nil, [] of Syntax::Declaration)
+        return Syntax::Declaration.new(
+          property.text,
+          Syntax::Value.new(Syntax::ValueKind::Empty, "", property.position),
+          property.position,
+          nil,
+          [] of Syntax::Declaration,
+        )
       end
 
       cursor.expect_assignment
@@ -50,17 +60,27 @@ module Bake::Parsing
     # Values bake doesn't build yet: function calls and JSON.
     private def unbuilt_value(token : Token) : Nil
       raise BracketedListError.new(token.position) if token.kind.left_bracket?
-      raise Diagnostics::NotSupportedError.new(token.position, "{…}") if token.kind.left_brace? || (token.kind.json? && token.text.starts_with?('{'))
+      if token.kind.left_brace? || (token.kind.json? && token.text.starts_with?('{'))
+        raise Diagnostics::NotSupportedError.new(token.position, "{…}")
+      end
+
       return unless token.kind.name?
-      raise Diagnostics::NotSupportedError.new(token.position, "#{token.text}()") if attached_to?(cursor.peek, TokenKind::LeftParen)
+      if attached_to?(cursor.peek, TokenKind::LeftParen)
+        raise Diagnostics::NotSupportedError.new(token.position, "#{token.text}()")
+      end
     end
 
     # After a value: texts side by side, `.title()` conversions and lists.
     private def unbuilt_after_value : Nil
       current = cursor.current
-      raise Diagnostics::NotSupportedError.new(current.position, "… …") if VALUE_STARTS.includes?(current.kind) && !next_declaration?(current)
+      if VALUE_STARTS.includes?(current.kind) && !next_declaration?(current)
+        raise Diagnostics::NotSupportedError.new(current.position, "… …")
+      end
+
       raise Diagnostics::NotSupportedError.new(current.position, "…, …") if current.kind.comma?
-      raise Diagnostics::NotSupportedError.new(current.position, ".#{cursor.peek.text}()") if current.kind.dot? && !current.spaced
+      if current.kind.dot? && !current.spaced
+        raise Diagnostics::NotSupportedError.new(current.position, ".#{cursor.peek.text}()")
+      end
     end
 
     # `title: …` after a value missing its ';' starts the next declaration, not

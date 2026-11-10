@@ -1,13 +1,23 @@
 module Bake::Parsing
   class OrderParser
-    DEFAULT        = "default"
-    GLOBAL         = "global"
-    WORD           = /\S+/
-    POSITION       = /\A(absolutemin|absolutemax|min|max)?([+-]\d+)?\z/
-    SLOT           = -5000_i64..4999_i64
-    WHOLE          = Int32::MIN.to_i64..Int32::MAX.to_i64
-    ANCHORS        = {"absolutemin" => SLOT.begin, "min" => SLOT.begin + 10, "max" => SLOT.end - 10, "absolutemax" => SLOT.end}
-    GLOBAL_ANCHORS = {"absolutemin" => WHOLE.begin, "min" => WHOLE.begin + 10, "max" => WHOLE.end - 10, "absolutemax" => WHOLE.end}
+    DEFAULT  = "default"
+    GLOBAL   = "global"
+    WORD     = /\S+/
+    POSITION = /\A(absolutemin|absolutemax|min|max)?([+-]\d+)?\z/
+    SLOT     = -5000_i64..4999_i64
+    WHOLE    = Int32::MIN.to_i64..Int32::MAX.to_i64
+    ANCHORS  = {
+      "absolutemin" => SLOT.begin,
+      "min"         => SLOT.begin + 10,
+      "max"         => SLOT.end - 10,
+      "absolutemax" => SLOT.end,
+    }
+    GLOBAL_ANCHORS = {
+      "absolutemin" => WHOLE.begin,
+      "min"         => WHOLE.begin + 10,
+      "max"         => WHOLE.end - 10,
+      "absolutemax" => WHOLE.end,
+    }
 
     def initialize(@parsers : ParserRegistry)
     end

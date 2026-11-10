@@ -11,7 +11,9 @@ def tree_json(types : Int32) : String
             json.object do
               json.field("name", "Type#{type}")
               json.field("$annotations") { json.object { json.field("entity", true) } } if type.even?
-              json.field("methods") { json.array { 10.times { |method| json.object { json.field("name", "Method#{method}") } } } }
+              json.field("methods") do
+                json.array { 10.times { |method| json.object { json.field("name", "Method#{method}") } } }
+              end
             end
           end
         end
@@ -47,5 +49,6 @@ schema = Bake::Domain::Schema.from_json(JSON.parse(File.read(SCHEMA)), SCHEMA)
     program.run(tree)
     elapsed += Time.instant - started
   end
-  printf "%6d types  %6d members  %6d rules  %9.2f ms per run\n", types, types * 11, rules, (elapsed / runs).total_milliseconds
+  printf "%6d types  %6d members  %6d rules  %9.2f ms per run\n",
+    types, types * 11, rules, (elapsed / runs).total_milliseconds
 end

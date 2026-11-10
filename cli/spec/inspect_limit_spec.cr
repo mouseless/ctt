@@ -5,11 +5,13 @@ INSPECT_CASE = Path[__DIR__].parent.parent / "specs" / "16-output" / "004-annota
 def inspected(selector : String, limit : Int32) : Bake::Output::Answer
   question = Bake::Output::Question.new(Bake::Baking::Result::SOURCE, selector, misses: true)
 
-  Bake::Project.new((INSPECT_CASE / "main.bake").to_s).run(relative_to: INSPECT_CASE.to_s, traced: true).inspect(question, limit: limit)
+  result = Bake::Project.new((INSPECT_CASE / "main.bake").to_s).run(relative_to: INSPECT_CASE.to_s, traced: true)
+  result.inspect(question, limit: limit)
 end
 
 describe "bake inspect's limit" do
-  pending "stops an answer at its limit of lines, a rule's messages not counted, and says so" do # TEMP: until its case migrates
+  # TEMP: until its case migrates
+  pending "stops an answer at its limit of lines, a rule's messages not counted, and says so" do
     actual = Bake::Output::AnswerText.new.render(inspected("parameter#id::key", 2))
 
     actual.should eq(<<-TEXT)
@@ -28,7 +30,9 @@ describe "bake inspect's limit" do
 
   pending "says in JSON whether it stopped" do # TEMP: until its case migrates
     cut = JSON.parse(JSON.build { |json| Bake::Output::AnswerJson.new(json).write(inspected("parameter#id::key", 2)) })
-    whole = JSON.parse(JSON.build { |json| Bake::Output::AnswerJson.new(json).write(inspected("parameter#id::key", 1000)) })
+    whole = JSON.parse(
+      JSON.build { |json| Bake::Output::AnswerJson.new(json).write(inspected("parameter#id::key", 1000)) },
+    )
 
     {cut["truncated"], cut["members"].as_a.size}.should eq({true, 2})
     {whole["truncated"]?, whole["members"].as_a.size}.should eq({nil, 3})

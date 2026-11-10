@@ -1,0 +1,112 @@
+@import source schema "../../source.schema.json";
+
+@source schema {
+  type {
+    string-required: string;
+    string-optional: string?;
+    string-defaulted: "default";
+    string-optional-defaulted: "default"?;
+    number-required: number;
+    number-optional: number?;
+    number-defaulted: 1;
+    number-optional-defaulted: 1?;
+    integer-required: integer;
+    integer-optional: integer?;
+    boolean-required: boolean;
+    boolean-optional: boolean?;
+    boolean-defaulted: false;
+    boolean-optional-defaulted: false?;
+  }
+}
+
+@source tree {
+  "types": [
+    { "id": "Loaded" },
+    { "id": "AutoEmpty" },
+    {
+      "id": "Kept",
+      "stringRequired": "tree",
+      "stringOptional": "tree",
+      "stringDefaulted": "tree",
+      "stringOptionalDefaulted": "tree",
+      "numberRequired": 7,
+      "numberOptional": 7,
+      "numberDefaulted": 7,
+      "numberOptionalDefaulted": 7,
+      "integerRequired": 7,
+      "integerOptional": 7,
+      "booleanRequired": true,
+      "booleanOptional": true,
+      "booleanDefaulted": true,
+      "booleanOptionalDefaulted": true
+    }
+  ]
+}
+
+@source {
+  /* empties what has a default, so auto finds it empty */
+  type#auto-empty {
+    string-defaulted: none;
+    number-defaulted: none;
+    boolean-defaulted: none;
+  }
+
+  /* auto on every attribute, empty */
+  type#auto-empty {
+    string-required: auto;
+    string-optional: auto;
+    string-defaulted: auto;
+    string-optional-defaulted: auto;
+    number-required: auto;
+    number-optional: auto;
+    number-defaulted: auto;
+    number-optional-defaulted: auto;
+    integer-required: auto;
+    integer-optional: auto;
+    boolean-required: auto;
+    boolean-optional: auto;
+    boolean-defaulted: auto;
+    boolean-optional-defaulted: auto;
+  }
+
+  /* auto keeps every value */
+  type#kept {
+    string-required: auto;
+    string-optional: auto;
+    string-defaulted: auto;
+    string-optional-defaulted: auto;
+    number-required: auto;
+    number-optional: auto;
+    number-defaulted: auto;
+    number-optional-defaulted: auto;
+    integer-required: auto;
+    integer-optional: auto;
+    boolean-required: auto;
+    boolean-optional: auto;
+    boolean-defaulted: auto;
+    boolean-optional-defaulted: auto;
+  }
+
+  /* none cancels what auto asked of an optional attribute */
+  type#auto-empty {
+    string-optional: none;
+    number-optional: none;
+    integer-optional: none;
+    boolean-optional: none;
+  }
+
+  /* the required attributes, given where the tree has none */
+  type#loaded {
+    string-required: "value";
+    number-required: 2;
+    integer-required: 3;
+    boolean-required: false;
+  }
+
+  type#auto-empty {
+    string-required: "value";
+    number-required: 2;
+    integer-required: 3;
+    boolean-required: false;
+  }
+}

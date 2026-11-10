@@ -88,13 +88,20 @@ module Bake::Baking
     # Nothing matched a selector that is a node's ref ID: suggest `--id`.
     private def hinted(answer : Output::Answer) : Output::Answer
       question = answer.question
-      return answer unless answer.nodes.empty? && !question.id && !by_ref_id(question.selector.partition(PSEUDO)[0]).empty?
+      return answer unless answer.nodes.empty? && !question.id
+      return answer if by_ref_id(question.selector.partition(PSEUDO)[0]).empty?
 
       answer.copy_with(hint: id_hint(question))
     end
 
     private def id_hint(question : Output::Question) : Diagnostics::AskInspect
-      Diagnostics::AskInspect.new(question.target.to_s, question.selector, question.property, id: true, misses: question.misses)
+      Diagnostics::AskInspect.new(
+        question.target.to_s,
+        question.selector,
+        question.property,
+        id: true,
+        misses: question.misses,
+      )
     end
 
     private def by_ref_id(ref_id : String) : Array(Domain::Node)

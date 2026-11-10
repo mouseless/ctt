@@ -1,12 +1,14 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
+  "required": ["outers"],
   "properties": {
     "outers": { "type": "array", "items": { "$ref": "#/$defs/Outer" }, "default": [] }
   },
   "$defs": {
     "Outer": {
       "type": "object",
+      "required": ["middles"],
       "properties": {
         "id": { "type": "string" },
         "middles": { "type": "array", "items": { "$ref": "#/$defs/Middle" }, "default": [] }
@@ -14,6 +16,7 @@
     },
     "Middle": {
       "type": "object",
+      "required": ["defaulted", "inners"],
       "properties": {
         "id": { "type": "string" },
         "given": { "type": "boolean" },

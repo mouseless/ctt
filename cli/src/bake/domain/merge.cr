@@ -7,7 +7,12 @@ module Bake::Domain
       fold(base.as_h, patch.as_h, schema.root, schema)
     end
 
-    private def self.fold(base : Hash(String, JSON::Any), patch : Hash(String, JSON::Any), kind : Kind, schema : Schema) : Nil
+    private def self.fold(
+      base : Hash(String, JSON::Any),
+      patch : Hash(String, JSON::Any),
+      kind : Kind,
+      schema : Schema,
+    ) : Nil
       children = kind.children.to_h
       patch.each do |field, value|
         if field == Node::ANNOTATIONS
@@ -20,7 +25,12 @@ module Bake::Domain
       end
     end
 
-    private def self.nodes(base : Array(JSON::Any), patch : Array(JSON::Any), kind : Kind, schema : Schema) : Array(JSON::Any)
+    private def self.nodes(
+      base : Array(JSON::Any),
+      patch : Array(JSON::Any),
+      kind : Kind,
+      schema : Schema,
+    ) : Array(JSON::Any)
       patch.each do |item|
         if same = base.find { |existing| id(existing) && id(existing) == id(item) }
           fold(same.as_h, item.as_h, kind, schema)

@@ -6,7 +6,8 @@ module Bake::Baking
   # instances the change is on; `rank` is the step that made the change, -1
   # for the tree. `unchanged` is a hit that changed nothing: a removal with
   # nothing to remove.
-  record TraceEntry, verb : String, subject : String, rule : Syntax::Rule?, order : String?, paths : Array(Int32), value : String?,
+  record TraceEntry, verb : String, subject : String, rule : Syntax::Rule?, order : String?, paths : Array(Int32),
+    value : String?,
     multiple : Bool = false, rank : Int32 = -1, instance : UInt64? = nil, unchanged : Bool = false
   # `order` is the rule's own, by its first declaration; `configure` where
   # its property edits sit. `changing` says whether it matches can change
@@ -88,7 +89,10 @@ module Bake::Baking
         log(node, TraceEntry.new(FROM_TREE, name, nil, nil, [] of Int32, nil, multiple, instance: instance))
         entry.properties.each do |property, value|
           subject = "#{name}.#{Domain::Naming.kebab(property)}"
-          log(node, TraceEntry.new(FROM_TREE, subject, nil, nil, [] of Int32, value.to_json, multiple, instance: instance))
+          log(
+            node,
+            TraceEntry.new(FROM_TREE, subject, nil, nil, [] of Int32, value.to_json, multiple, instance: instance),
+          )
         end
       end
     end

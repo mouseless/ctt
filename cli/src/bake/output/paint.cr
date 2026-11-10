@@ -25,7 +25,14 @@ module Bake::Output
       @enabled ? ARROW : PLAIN_ARROW
     end
 
-    def style(text : String, fore : Colorize::ColorANSI = :default, *, bold = false, italic = false, strike = false) : String
+    def style(
+      text : String,
+      fore : Colorize::ColorANSI = :default,
+      *,
+      bold = false,
+      italic = false,
+      strike = false,
+    ) : String
       return text unless @enabled
 
       styled = text.colorize.fore(fore)
