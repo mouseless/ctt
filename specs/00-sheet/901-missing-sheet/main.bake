@@ -1,1 +1,1 @@
-import "./bse";
+@require "./bse";

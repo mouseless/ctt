@@ -1,2 +1,2 @@
-annotations {
-  type { add: entity; }
+@source {
+  type { abstract: true; }

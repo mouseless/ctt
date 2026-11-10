@@ -1,0 +1,8 @@
+- command: bake inspect source 'type#customer'
+  expected:
+  - members:
+    - member: Customer
+      names:
+      - name: abstract
+        history:
+        - {standing: true, action: edit, result: applied, value: true, rule: {line: 2, file: base.bake}}

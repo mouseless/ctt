@@ -3,11 +3,9 @@ require "../diagnostics/errors"
 module Bake::Loading
   include ErrorMacros
 
-  sheet_error MissingFileError, path : String, message: "no file '#{path}'"
-
-  # An import naming no file; a bare path was looked up in the search paths.
-  sheet_error MissingSheetError, path : String, searched : Bool,
-    message: "no sheet '#{path}'#{" in the search paths" if searched}",
+  # A path naming no file; a bare one was looked up in the search paths.
+  sheet_error MissingFileError, path : String, searched : Bool = false,
+    message: "no file '#{path}'#{" in the search paths" if searched}",
     hint: (Diagnostics::AddSearchPath.new if searched)
 
   sheet_error MissingSourceFileError, kind : String, message: "no file for 'define #{kind}'"

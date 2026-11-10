@@ -78,11 +78,17 @@ module Bake::Parsing
       @parsers.keeping { raise DefaultPlacementError.new(at_rule.position) if default }
 
       open = cursor.expect(TokenKind::LeftBrace, "{")
-      rules = [] of Syntax::Rule
-      parse = -> { cursor.until_closed(open) { @parsers.recovering { rules.concat(@parsers.rules.parse) } } }
-      built ? parse.call : @parsers.unbuilt { parse.call }
+      return Syntax::Target.new(at_rule.text.lchop, at_rule.position, order, parse_block(open)) if built
 
-      Syntax::Target.new(at_rule.text.lchop, at_rule.position, order, rules) if built
+      @parsers.unbuilt { parse_block(open) }
+    end
+
+    # The rules up to the `}` closing `open`.
+    private def parse_block(open : Token) : Array(Syntax::Rule)
+      rules = [] of Syntax::Rule
+      cursor.until_closed(open) { @parsers.recovering { rules.concat(@parsers.rules.parse) } }
+
+      rules
     end
 
     # `@source schema`, not `@source { ... }`.

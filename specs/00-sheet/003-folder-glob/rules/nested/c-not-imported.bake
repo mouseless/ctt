@@ -1,3 +1,0 @@
-annotations {
-  type#customer { remove: entity; }
-}

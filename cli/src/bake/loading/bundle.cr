@@ -62,7 +62,7 @@ module Bake::Loading
 
       path = Paths.resolve(text, folder, @libs)
       unless path && File.file?(path)
-        raise MissingSheetError.new(item.position, item.path, searched: !Paths.relative?(item.path))
+        raise MissingFileError.new(item.position, item.path, searched: !Paths.relative?(item.path))
       end
 
       [path]

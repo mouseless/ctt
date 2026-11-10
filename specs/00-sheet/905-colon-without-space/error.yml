@@ -1,6 +1,7 @@
 expected:
+  code: syntax-error
   file: main.bake
-  line: 6
-  column: 13
+  line: 2
+  column: 18
   severity: error
   message: expected whitespace after ':'

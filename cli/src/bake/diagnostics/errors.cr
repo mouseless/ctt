@@ -5,13 +5,13 @@ module Bake::Diagnostics
 
   # An error at a position in a sheet; `message:` is the diagnostic `Error`
   # takes. The base of every `sheet_error`.
-  plain_error SheetError, Error, @position : Position, problem : String, hint : NextStep? = nil,
-    message: Diagnostic.at(@position, Diagnostic::ERROR, problem, hint) do
+  plain_error SheetError, Error, @position : Position, problem : String, hint : NextStep? = nil, code : String? = nil,
+    message: Diagnostic.at(@position, Diagnostic::ERROR, problem, hint, code) do
     getter position : Position
 
     # The same error, with a next step to try.
     def with_hint(hint : NextStep) : SheetError
-      SheetError.new(position, diagnostic.problem, hint)
+      SheetError.new(position, diagnostic.problem, hint, diagnostic.code)
     end
   end
 

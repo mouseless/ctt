@@ -1,7 +1,5 @@
-import "./rules";
+@require "./rules";
 
-define metamodel { src: "../../model.schema.json"; }
-
-annotations {
-  type { add entity; }
+@source {
+  type { abstract true; }
 }

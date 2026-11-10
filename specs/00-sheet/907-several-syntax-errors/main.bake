@@ -1,6 +1,4 @@
-define metamodel { src: "../../model.schema.json"; }
-
-annotations {
-  type { add entity; }
-  method { add: ; }
+@source {
+  type { abstract true; }
+  type#order { abstract: ; }
 }

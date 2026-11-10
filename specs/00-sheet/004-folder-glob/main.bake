@@ -1,0 +1,6 @@
+@require "./rules/*";
+
+@import source {
+  schema: "../../model.schema.json";
+  tree: "./model.json";
+}

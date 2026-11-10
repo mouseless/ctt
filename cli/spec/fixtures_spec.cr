@@ -4,7 +4,24 @@ SPECS_ROOT       = Path[__DIR__].parent.parent / "specs"
 IGNORED_FIXTURES = Set(String).new
 # TEMP: the corpus is moving to the new syntax, case by case; a case runs once
 # it's listed here, and baked-coverage once it moves too. Remove when all have.
-MIGRATED = Set{"00-sheet/001-entry-sheet"}
+MIGRATED = Set{
+  "00-sheet/001-entry-sheet",
+  "00-sheet/002-require",
+  "00-sheet/003-later-sheet-wins",
+  "00-sheet/004-folder-glob",
+  "00-sheet/005-nested-glob",
+  "00-sheet/006-required-once",
+  "00-sheet/007-line-comment",
+  "00-sheet/901-missing-sheet",
+  "00-sheet/902-missing-bare-require",
+  "00-sheet/903-syntax-errors-across-sheets",
+  "00-sheet/904-unclosed-rule",
+  "00-sheet/905-colon-without-space",
+  "00-sheet/906-missing-semicolon",
+  "00-sheet/907-several-syntax-errors",
+  "00-sheet/908-unclosed-comment",
+  "00-sheet/909-unclosed-string",
+}
 # TEMP: baked's conventions as sheets, run like a case until the corpus holds
 # them (evals/baked-coverage/README.md). Remove with the folder: this, its
 # push in `case_dirs` and its name in `case_name`.

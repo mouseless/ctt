@@ -1,5 +1,0 @@
-import "./main";
-
-annotations {
-  type#order { remove: entity; }
-}

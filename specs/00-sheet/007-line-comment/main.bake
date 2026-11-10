@@ -1,0 +1,14 @@
+@import source {
+  schema: "../../model.schema.json";
+  tree: "./model.json";
+} // after an at-rule
+
+// skipped as whitespace is, up to the line's end
+@source {
+  // customers are abstract
+  type#customer { abstract: true; } // after a rule
+
+  // a rule commented out, its reason and all
+  // /* orders are abstract too */
+  // type#order { abstract: true; }
+}

@@ -1,0 +1,8 @@
+@require "./base";
+@require "./cleanup";
+@require "./base";
+
+@import source {
+  schema: "../../model.schema.json";
+  tree: "./model.json";
+}

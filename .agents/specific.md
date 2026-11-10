@@ -196,10 +196,12 @@ specs/00-sheet/904-unclosed-rule/
   `05-cross-link`, `06-import`, `08-selector`, `09-declaration`, `10-function`,
   `11-target`, `12-export`, `13-layer`, `15-config`, then `16-output`. A concept
   with no case keeps its number free (`07-rule`, `14-transformation`). A case
-  goes to the concept it's about. `00-sheet` covers importing sheets, so any
+  goes to the concept it's about. `00-sheet` covers requiring sheets, so any
   case can share them. A fixture MUST NOT use syntax no earlier group
-  introduced; a case needing a later feature moves to that group. Refer to
-  fixtures by name. Errors live with the feature they break, `9xx-` prefixed.
+  introduced; a case needing a later feature moves to that group. A case before
+  `04-extension` shows what rules did with a primitive attribute, such as
+  `abstract`, never a mark. Refer to fixtures by name. Errors live with the
+  feature they break, `9xx-` prefixed.
 
 **Sheet style**, in fixtures, the sample and the docs' examples: a block with
 more than one declaration puts each on its own line, as CSS does; a block with
@@ -224,12 +226,17 @@ them.
 ## Working on this repo
 
 - Every error comes through a macro of `ErrorMacros` (`error.cr`), which each
-  `errors.cr` includes, as C# `using static` would:
-  `sheet_error Name, params..., message:
-  "..."` takes a position first, `located_error` a position or a file,
-  `plain_error Name, Base, ...` none. `message:` is any expression of the
-  params; `hint:` and a `do ... end` body (a constant, a helper) are optional.
-  Only the bases, `SheetError` and `ModelError`, are classes.
+  `errors.cr` includes, as C# `using static` would: `sheet_error Name,
+  params..., message: "..."` takes a position first, `located_error` a position
+  or a file, `plain_error Name, Base, ...` none. `message:` is any expression of
+  the params; `hint:` and a `do ... end` body (a constant, a helper) are
+  optional. An error's code, its section in
+  [errors.md](../docs/language/errors.md), is its name in kebab case without the
+  last `Error` (`MissingFileError` is `missing-file`), or one it states right
+  after its name; errors sharing a code extend the class stating it
+  (`sheet_error ExpectedError < SyntaxError, ...`). Only the bases,
+  `SheetError`, `ModelError` and those stating a shared code, such as
+  `SyntaxError`, are classes.
 - The library never names a command or an option: a diagnostic says what
   happened, and its next step is data (`Diagnostics::NextStep`) that
   `Output::NextStepText` words for the command line.

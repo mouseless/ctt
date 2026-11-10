@@ -10,6 +10,7 @@
       "required": ["id"],
       "properties": {
         "id": { "type": "string" },
+        "abstract": { "type": "boolean" },
         "properties": { "type": "array", "items": { "$ref": "#/$defs/Property" }, "default": [] },
         "methods": { "type": "array", "items": { "$ref": "#/$defs/Method" }, "default": [] }
       }

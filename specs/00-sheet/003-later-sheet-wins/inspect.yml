@@ -1,0 +1,9 @@
+- command: bake inspect source 'type#order'
+  expected:
+  - members:
+    - member: Order
+      names:
+      - name: abstract
+        history:
+        - {standing: true, action: edit, result: applied, value: false, rule: {line: 2, file: rules/b-cleanup.bake}}
+        - {standing: false, action: edit, result: applied, value: true, rule: {line: 2, file: rules/a-base.bake}}

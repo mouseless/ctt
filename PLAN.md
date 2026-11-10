@@ -35,7 +35,10 @@ it pass, refactor, then the next; at most 5 cases a bulk, each reviewed. The
 first case switches the parser: every case not yet rewritten, and
 `evals/baked-coverage/`, goes pending until its turn, and `agent_docs_spec.cr`
 until the agent docs move. The cases build up in the language docs' flow, page
-by page, each case rewritten on what the earlier ones built:
+by page, each case rewritten on what the earlier ones built. Each error or
+warning a case expects carries its code from
+[errors.md](docs/language/errors.md), given to its error class (`code:` in the
+error macros) as the case comes back, and its message as errors.md words it:
 
 - [x] reorganize `specs/` first, in today's syntax: a group per concept, in the
       README's order, each case moved to the concept it's about, every case
@@ -51,7 +54,9 @@ by page, each case rewritten on what the earlier ones built:
 - [ ] the rest of sheet: requires in depth, paths, comments as reasons, names,
       syntax errors
 - [ ] tree, schema and attribute: inline trees, merging, IDs, kinds, attributes
-- [ ] extension and cross-link: marks, child nodes, their lists, `ref()`
+- [ ] extension and cross-link: marks, child nodes, their lists, `ref()`;
+      `007-mark-across-sheets`, split from sheet's old `import-sheet`: a mark a
+      required sheet adds, selected in the requiring one
 - [ ] import: schema and tree files
 - [ ] rule, selector, declaration and function: `none`, values, filters
 - [ ] target: unbuilt `@map` and `@target` warned and skipped
@@ -61,9 +66,6 @@ by page, each case rewritten on what the earlier ones built:
       +5000 (`OrderParser::SLOT`, renamed after offsets), `!default` only before
       an order, no `order` in `@config`: an at-rule's default is `main base`
 - [ ] config
-- [ ] error codes: every error and warning carries its code from
-      [errors.md](docs/language/errors.md), in the output and in the corpus's
-      diagnostics
 - [ ] `16-output` and the CLI specs: `inspect source` and the output's words
 
 ### Wrap up
