@@ -56,8 +56,8 @@ error macros) as the case comes back, and its message as errors.md words it:
       syntax errors, unknown at-rules; names go with tree's IDs
 - [ ] tree, schema and attribute: inline trees, merging, IDs, kinds, attributes
 - [ ] extension and cross-link: marks, child nodes, their lists, `ref()`;
-      `define_parser_spec.cr`'s definition examples, pending, rewritten
-      against `@source schema`'s parser;
+      `schema_parser_spec.cr`'s examples, pending, turning green with
+      `@source schema`'s parser;
       `007-mark-across-sheets`, split from sheet's old `import-sheet`: a mark a
       required sheet adds, selected in the requiring one
 - [ ] import: schema and tree files
@@ -68,13 +68,15 @@ error macros) as the case comes back, and its message as errors.md words it:
 - [ ] layer: `@layer`, orders on at-rules, a level's offsets from -5000 to
       +5000 (`OrderParser::SLOT`, renamed after offsets), `!default` only before
       an order, no `order` in `@config`: an at-rule's default is `main base`;
-      `define_parser_spec.cr`'s layer examples (a bare entry, an unknown axis
-      or placement), pending, rewritten against `@layer`'s parser
+      `layer_parser_spec.cr`'s examples, pending, turning green with `@layer`'s
+      parser
 - [ ] config
 - [ ] `16-output` and the CLI specs: `inspect source` and the output's words
 
 ### Wrap up
 
+- [ ] the unit specs not yet restructured, in the new vocabulary, as each was
+      when its cases passed by (`schema_parser_spec.cr`, `layer_parser_spec.cr`)
 - [ ] the agent docs, [language.md](docs/agents/language.md),
       [cli.md](docs/agents/cli.md) and [inspect.md](docs/agents/inspect.md), in
       the new syntax, from the settled human docs
