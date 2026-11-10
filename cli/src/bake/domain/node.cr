@@ -78,7 +78,13 @@ module Bake::Domain
 
     # The ref ID as people read it, each generated ID shortened.
     def shown_ref_id : String
-      joined(owner.try(&.shown_ref_id), id.shown(siblings.map(&.id)))
+      joined(owner.try(&.shown_ref_id), shown_id)
+    end
+
+    # Its ID as people read it: a generated one shortened among its
+    # siblings'.
+    def shown_id : String
+      id.shown(siblings.map(&.id))
     end
 
     # Whether a ref ID names it, any generated ID in it shortened to a

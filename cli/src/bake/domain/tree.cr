@@ -123,9 +123,12 @@ module Bake::Domain
     end
 
     # A required attribute's default, where a value is missing; an optional
-    # one waits for `auto`. Each is copied, so no two nodes share an array.
+    # one waits for `auto`, and a missing ID is generated instead. Each is
+    # copied, so no two nodes share an array.
     protected def self.fill(object : Hash(String, JSON::Any), kind : Kind) : Nil
       kind.defaults.each do |field, value|
+        next if field == Node::NAME
+
         object[field] ||= JSON.parse(value.to_json) if kind.required.has_key?(field)
       end
     end

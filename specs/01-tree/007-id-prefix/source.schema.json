@@ -1,0 +1,21 @@
+{
+  "properties": {
+    "parents": { "type": "array", "items": { "$ref": "#/$defs/Parent" } }
+  },
+  "$defs": {
+    "Parent": {
+      "properties": {
+        "id": { "type": "string" },
+        "children": { "type": "array", "items": { "$ref": "#/$defs/Child" } }
+      }
+    },
+    "Child": {
+      "properties": {
+        "flag": { "type": "boolean" },
+        "prefix": { "type": "boolean" },
+        "short": { "type": "boolean" },
+        "uppercase": { "type": "boolean" }
+      }
+    }
+  }
+}

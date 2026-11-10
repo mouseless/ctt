@@ -1,0 +1,24 @@
+@import source schema "./source.schema.json";
+
+@source tree {
+  "parents": [
+    {
+      "id": "Parent",
+      "children": [
+        { "flag": false },
+        { "flag": false }
+      ]
+    }
+  ]
+}
+
+@source {
+  /* a generated ID matches by a prefix of 6 hex digits */
+  child#xb7ecd1 { prefix: true; }
+
+  /* 5 hex digits are too few */
+  child#xb7ecd { short: true; }
+
+  /* and the case must match */
+  child#`XB7ECD1` { uppercase: true; }
+}

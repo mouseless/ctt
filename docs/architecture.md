@@ -226,12 +226,16 @@ resolves references: each `x-ref` field's ref ID becomes the node it names,
 which `[field ...]` filters follow (`Node#related`), as they do into a child
 node.
 
-A node's `Id` is given, or, where its kind declares no `id`, generated, hashed
-from its owner's ref ID, the attribute holding it and its index in a list:
-FNV-1a, finished by MurmurHash3's mix, so siblings' IDs differ from the first
-digit and inspect can show them short (`Id#shown`). A rule builds a child node
-with `Tree#build`, last in `nodes`, and a renewal or `none` detaches the old
-one, which keeps its place there, so a replay's indexes still match.
+A node's `Id` is given, or, where its kind declares no `id` or the node lacks
+one, generated, hashed from its owner's ref ID, the attribute holding it and its
+index in a list: FNV-1a, finished by MurmurHash3's mix, so siblings' IDs differ
+from the first digit and inspect can show them short (`Id#shown`). The
+`NodeIndex` buckets given IDs only, so a `#x` that may be a generated ID's
+prefix (`Id.prefix?`) narrows by kind instead.
+
+A rule builds a child node with `Tree#build`, last in `nodes`, and a renewal or
+`none` detaches the old one, which keeps its place there, so a replay's indexes
+still match.
 
 `Compiler` checks every rule against the schema. It turns each declaration into
 a `Step`, placed by its order (`Layers`, below), and sorts the steps into a

@@ -1,0 +1,19 @@
+- command: bake inspect source 'Parent.xb7ecd1' --id
+  expected:
+  - members:
+    - member: Parent.xb7ecd197897c9253
+- command: bake inspect source 'Parent.xb7ecd' --id
+  expected:
+  - members: []
+- command: bake inspect source 'child::prefix' --misses
+  expected:
+  - members:
+    - member: Parent.x562f2f596145ba5f
+      names:
+      - name: prefix
+        history:
+        - action: edit
+          result: missed
+          expected: "expected ID to be #xb7ecd1 but it is #x562f2f"
+          rule:
+            line: 17

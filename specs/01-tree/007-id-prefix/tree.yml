@@ -1,0 +1,9 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: Parent
+      children:
+      - flag: false
+        prefix: true
+      - flag: false

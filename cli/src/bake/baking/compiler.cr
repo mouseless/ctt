@@ -332,13 +332,15 @@ module Bake::Baking
     end
 
     # `type.entty`, `type[rnk]`: a filter's attribute is the compound's
-    # kind's; one naming no kind skips nodes lacking it.
+    # kind's, or the ID, which every node has; one naming no kind skips
+    # nodes lacking it.
     private def check_attributes(compound : Syntax::Compound) : Nil
       name = kind_of(compound)
       kind = @schema.try(&.kind(name)) || return
       compound.filters.each do |filter|
         next unless filter.is_a?(Filters::MarkFilter) || filter.is_a?(Filters::FieldFilter)
         next if kind.field(filter.name)
+        next if filter.is_a?(Filters::FieldFilter) && filter.name == Domain::Node::NAME
 
         raise UnknownAttributeError.new(
           filter.position,

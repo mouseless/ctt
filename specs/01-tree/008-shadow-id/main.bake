@@ -1,0 +1,18 @@
+@import source schema "./source.schema.json";
+
+@source tree {
+  "parents": [
+    {
+      "id": "Parent",
+      "children": [
+        { "flag": false },
+        { "flag": false }
+      ]
+    }
+  ]
+}
+
+@source {
+  /* a child declares no id, but a filter reads its generated one */
+  child[id^="xb7ecd"] { matched: true; }
+}

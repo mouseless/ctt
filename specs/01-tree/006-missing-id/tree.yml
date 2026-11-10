@@ -1,0 +1,6 @@
+match: exact
+expected:
+  source:
+    nodes:
+    - id: Given
+    - flag: true

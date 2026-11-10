@@ -16,7 +16,7 @@ module Bake::Filters
     end
 
     def matches?(node : Domain::Node) : Bool
-      actual = Domain::Naming.field(node.json, name)
+      actual = value(node)
       expected = self.expected
       return FieldFilter.truthy?(actual) unless expected
 
@@ -30,9 +30,16 @@ module Bake::Filters
     end
 
     def failure(node : Domain::Node) : Miss
-      actual = Domain::Naming.field(node.json, name)
+      actual = value(node)
 
       Miss.new.text("expected ").value(to_s).text(" but #{name} is ").value(actual ? actual.to_json : "missing")
+    end
+
+    # The attribute's value; the ID is the node's, given or generated.
+    private def value(node : Domain::Node) : JSON::Any?
+      return JSON::Any.new(node.id.text) if name == Domain::Node::NAME
+
+      Domain::Naming.field(node.json, name)
     end
 
     def to_s(io : IO) : Nil

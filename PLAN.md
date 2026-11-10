@@ -69,22 +69,21 @@ error macros) as the case comes back, and its message as errors.md words it:
 - [x] settle the spec gaps before the code: IDs, lists, `empty`, lists of marks
       and `.x` on a ref, all in the docs
 - [ ] IDs, cases in `01-tree`, as [tree.md](docs/language/tree.md#id) and
-      [inspect.md](docs/inspect.md#more) say. Built: `01-tree/005-generated-id`
-      (a given ID only where the kind declares it, any other node a generated
-      one, `Domain::Id`; headings by kind and ref ID, shortened; `--id` by a
-      prefix). Left: `--id` and `#x` taking a prefix of 6 hex digits at least,
-      case and all (`Id#written?` takes any today); a node lacking an ID its
-      kind declares gets a generated one, never `required-missing`, a schema
-      default never filling the ID; the generated ID a shadow attribute,
-      `[id^="x23"]` testing and `attr(id)` reading it; `#x` matching a generated
-      ID, its miss showing it short instead of `but it is #`
-      (`NameFilter#failure`); a generated ID nested under another; the shown
-      prefix growing on a clash; an attribute the schema doesn't declare never
-      read into the tree, so never merged by or exported:
+      [inspect.md](docs/inspect.md#more) say. Built: `005-generated-id`,
+      `006-missing-id`, `007-id-prefix`, `008-shadow-id`,
+      `009-nested-generated-id` (`Domain::Id`; a given ID only where the kind
+      declares it, any other a generated one, never defaulted nor
+      `required-missing`; headings by kind and ref ID, shortened; `#x` and
+      `--id` by a prefix of 6 hex digits at least; `[id...]` reading a generated
+      ID). Left, bulk 2, loading through the schema: an attribute the schema
+      doesn't declare never read into the tree, so never merged by or exported:
       `01-tree/004-unvalidated-data` expects it dropped, and `Merge.id` stops
       matching on an undeclared `id`; a `null` in the tree read as missing; a
-      tree value of the wrong type a `type-mismatch` at the tree, in place or in
-      a file; an ID declared as anything but `string` an `invalid-type`
+      tree value of the wrong type a `type-mismatch` at the `@source tree` block
+      or the file (the JSON parser gives no per-value positions),
+      `903-tree-type-mismatch`; an ID declared as anything but `string` an
+      `invalid-type`, `904-id-not-string`. The shown prefix growing on a clash
+      goes with `16-output`
 - [ ] lists on attributes ([attribute.md](docs/language/attribute.md#lists)):
       list values (`aliases: string*`), comma values, a set, `exclude()`,
       `select()`, `{ ... }`, `empty`

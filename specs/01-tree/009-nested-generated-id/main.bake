@@ -1,0 +1,21 @@
+@import source schema "./source.schema.json";
+
+@source tree {
+  "parents": [
+    {
+      "id": "Parent",
+      "children": [
+        {
+          "items": [
+            { "flag": false }
+          ]
+        }
+      ]
+    }
+  ]
+}
+
+@source {
+  /* an item's ref ID joins two generated IDs */
+  item { flag: true; }
+}

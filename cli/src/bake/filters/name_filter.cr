@@ -2,12 +2,19 @@ require "./filter"
 
 module Bake::Filters
   struct NameFilter < Filter
+    # A given ID as names match, a generated one by its prefix.
     def matches?(node : Domain::Node) : Bool
+      own = node.id
+      return own.written?(name) if own.generated?
+
       node.name_id == id
     end
 
     def failure(node : Domain::Node) : Miss
-      Miss.new.text("expected ID to be ").value(to_s).text(" but it is ").value("##{Domain::Naming.kebab(node.name)}")
+      own = node.id
+      shown = own.generated? ? node.shown_id : Domain::Naming.kebab(own.text)
+
+      Miss.new.text("expected ID to be ").value(to_s).text(" but it is ").value("##{shown}")
     end
 
     def to_s(io : IO) : Nil

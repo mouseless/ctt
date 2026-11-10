@@ -6,6 +6,8 @@ module Bake::Domain
     GENERATED_DIGITS = 16
     # Hex digits a generated ID shows at least.
     GENERATED_SHOWN = 6
+    # What a selector's `#x` names when it may be a generated ID's prefix.
+    GENERATED_PATTERN = Regex.new("\\A#{GENERATED_PREFIX}[0-9a-f]{#{GENERATED_SHOWN},#{GENERATED_DIGITS}}\\z")
 
     # FNV-1a's, then MurmurHash3's finishing mix.
     HASH_OFFSET = 0xcbf29ce484222325_u64
@@ -71,12 +73,18 @@ module Bake::Domain
       text[0, size]
     end
 
-    # Whether one ID of a ref ID, as written, is this one; a generated one by
-    # a prefix.
+    # Whether one ID of a ref ID, or a selector's `#x`, as written, is this
+    # one; a generated one by a prefix of `GENERATED_SHOWN` digits at least.
     def written?(written : String) : Bool
       return written == escaped unless generated?
 
-      written.size > GENERATED_PREFIX.size && text.starts_with?(written)
+      written.size >= GENERATED_PREFIX.size + GENERATED_SHOWN && text.starts_with?(written)
+    end
+
+    # Whether a name could be a generated ID's prefix, so it may match nodes
+    # no index of given IDs holds.
+    def self.prefix?(name : String) : Bool
+      name.matches?(GENERATED_PATTERN)
     end
 
     def to_s(io : IO) : Nil

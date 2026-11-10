@@ -68,13 +68,15 @@ module Bake::Baking
 
     # Every required attribute has a value by the end, and every one an
     # `auto` asked for, each missing one reported where it's declared or
-    # asked for, all at once.
+    # asked for, all at once; a missing ID is generated, never missing.
     private def check_required(tree : Domain::Tree, requested : Hash({Domain::Node, String}, Position)) : Nil
       errors = [] of Error
       tree.nodes.each do |node|
         next unless node.attached?
 
         node.kind.required.each do |field, at|
+          next if field == Domain::Node::NAME
+
           errors << RequiredMissingError.new(at, node, Domain::Naming.kebab(field)) unless node.field(field)
         end
       end
