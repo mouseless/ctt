@@ -15,10 +15,10 @@
       names:
       - name: audited
         history:
-        - {standing: true, action: edit, result: applied, value: true, rule: {line: 27}}
+        - {standing: true, action: edit, result: applied, value: true, rule: {line: 28}}
     - member: Sales.Customers
       kind: table
       names:
       - name: audited
         history:
-        - {standing: true, action: edit, result: applied, value: true, rule: {line: 27}}
+        - {standing: true, action: edit, result: applied, value: true, rule: {line: 28}}

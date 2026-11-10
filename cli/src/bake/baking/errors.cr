@@ -9,12 +9,6 @@ module Bake::Baking
 
   # A field's value against the schema's JSON Schema types: "'rank' takes
   # an integer, not 1.5".
-  sheet_error FieldTypeError, field : String, types : Array(String), given : String,
-    message: "'#{field}' takes #{types.map { |type| FieldTypeError.article(type) }.join(" or ")}, not #{given}" do
-    def self.article(type : String) : String
-      "#{type.starts_with?(/[aeiou]/) ? "an" : "a"} #{type}"
-    end
-  end
 
   sheet_error IdEditedError, message: "'#{Domain::Node::NAME}' is the node's ID and can't be given"
   sheet_error KindPseudoError, kind : String, message: "write the kind as the element, '#{kind}', not ':#{kind}'"
@@ -31,12 +25,19 @@ module Bake::Baking
   sheet_error NoRuleError, message: "no rule starts here"
   # A target block inspect can't answer for yet.
   located_error NotBuiltTargetError, target : String, message: "'inspect #{target}' is not supported yet"
-  sheet_error NotNullableError, property : String, message: "'#{property}' can't be none"
+  sheet_error NotOptionalError, property : String, message: "'#{property}' can't be none"
   sheet_error PseudoElementNotLastError, part : String, last : String, kind : String,
     message: "'::#{part}' can only end a selector; move it after '#{last}' to edit the #{kind}'s '#{part}'"
   sheet_error ReferenceFieldError, field : String, message: "'#{field}' references another member and can't be set"
   sheet_error RemoveBlockError, message: "'remove' takes no block"
   located_error RequiredMissingError, node : Domain::Node, attribute : String, message: "#{node.kind.keyword} '#{node.ref_id}' has no '#{attribute}', which is required"
+
+  sheet_error TypeMismatchError, field : String, types : Array(String), given : String,
+    message: "'#{field}' takes #{types.map { |type| TypeMismatchError.article(type) }.join(" or ")}, not #{given}" do
+    def self.article(type : String) : String
+      "#{type.starts_with?(/[aeiou]/) ? "an" : "a"} #{type}"
+    end
+  end
 
   # An annotation unknown to the run; a hint only where a name is offered.
   sheet_error UnknownAnnotationError, name : String, candidates : Enumerable(String) = [] of String, message: "unknown annotation '#{name}'#{Diagnostics::Hint.for(name, candidates)}"

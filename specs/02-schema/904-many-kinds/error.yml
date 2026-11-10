@@ -1,7 +1,7 @@
 expected:
   code: unknown-name
   file: main.bake
-  line: 4
+  line: 12
   column: 3
   severity: error
   message: "unknown kind 'slider'; the closest kinds are grid, list, card, image and table (7 in all)"

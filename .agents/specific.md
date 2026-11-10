@@ -157,11 +157,14 @@ specs/00-sheet/904-unclosed-rule/
   `@require "../../layers";`. A CLI spec copying a case copies them along
   (`SHARED_FILES`). Cases about schemas, attributes and references use their
   own, unrelated schemas, so nothing about the C# shape gets hard-coded.
-- A case writes its source tree in place, `@source tree { ... }`, unless a file
-  is what it checks, so it has fewer files; `00-sheet` imports one, as `@source
-  tree` comes with `01-tree`. A case's files and folders say what they hold: its
-  source tree is `source.json`, its own schema `source.schema.json`; several
-  trees go in `sources/`, required sheets in `sheets/`.
+- A case writes what it can in place, so it has fewer files: its source tree as
+  `@source tree { ... }`, and, from `02-schema/001-schema-block` on, its schema
+  as a `@source schema` block over a JSON Schema file, nodes coming from the
+  shared schema it imports and adds to; a file stays where it's what the case
+  checks. `00-sheet` imports a tree file, as `@source tree` comes with
+  `01-tree`. A case's files and folders say what they hold: its source tree is
+  `source.json`, its own schema `source.schema.json`; several trees go in
+  `sources/`, required sheets in `sheets/`.
 - `inspect.yml` is a list of entries: a `command` (`bake inspect source
   'type#order' --misses`, as a `$` line writes it) and the `expected` answer,
   a list of one. The runner splits the command as a shell would and asks the

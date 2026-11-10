@@ -36,15 +36,24 @@ module Bake::Domain
       new(Kind.new(ROOT, [] of {String, String}, {} of String => String, {} of String => JSON::Any), {} of String => Kind)
     end
 
+    # A kind a sheet's block names, by its keyword, added if the schema
+    # lacks it.
+    def define(keyword : String) : Kind
+      kind(keyword) || Kind.new(Naming.pascal(keyword), [] of {String, String}, {} of String => String, {} of String => JSON::Any).tap do |kind|
+        @kinds[kind.name] = kind
+      end
+    end
+
     # Adds an attribute a sheet declares to a kind, by its keyword, or to the
     # root with none; a kind new to the schema is added. The tree keys the
     # attribute in camelCase. `required_at` is where a required one is
-    # declared.
-    def declare(keyword : String?, name : String, types : Array(String), required_at : Position?) : Nil
-      kind = keyword ? kind(keyword) || Kind.new(Naming.pascal(keyword), [] of {String, String}, {} of String => String, {} of String => JSON::Any) : root
+    # declared, and `default` fills a node lacking it.
+    def declare(keyword : String?, name : String, types : Array(String), required_at : Position?, default : JSON::Any? = nil) : Nil
+      kind = keyword ? define(keyword) : root
       field = kind.field(name) || Naming.camel(name)
       required = required_at ? kind.required.merge({field => required_at.as(Position | String)}) : kind.required
-      declared = kind.copy_with(fields: kind.fields | [field], types: kind.types.merge({field => types}), required: required)
+      defaults = default ? kind.defaults.merge({field => default}) : kind.defaults
+      declared = kind.copy_with(fields: kind.fields | [field], types: kind.types.merge({field => types}), required: required, defaults: defaults)
       keyword ? (@kinds[declared.name] = declared) : (@root = declared)
     end
 

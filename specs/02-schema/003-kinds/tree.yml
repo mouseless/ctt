@@ -6,6 +6,7 @@ expected:
       tables:
       - id: Orders
         audited: true
+        extra: 2
         schema: dbo
         columns:
         - id: Id

@@ -1,4 +1,6 @@
-@import source schema "./source.schema.json";
+@source schema {
+  table {}
+}
 
 @source {
   type { audited: true; }

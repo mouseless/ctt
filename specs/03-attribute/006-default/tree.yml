@@ -1,0 +1,21 @@
+match: exact
+expected:
+  source:
+    version: "1"
+    types:
+    - id: Order
+      title: Untitled
+      rank: 2.5
+      count: 3
+      visible: true
+      hidden: false
+      properties: []
+      methods: []
+    - id: Draft
+      title: Draft
+      rank: -1
+      count: 0
+      visible: false
+      hidden: true
+      properties: []
+      methods: []

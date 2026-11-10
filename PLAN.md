@@ -3,9 +3,12 @@
 The item in progress, from the language maturization milestone of
 [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** the corpus and code below, the docs' gaps all settled.
-[redesign/](redesign/) keeps only what the docs don't say yet. No grammar probe
-while only docs change; the wrap-up runs one.
+**Pick up here:** the corpus migration below, at extension and cross-link: sort
+`04-extension` and `05-cross-link`'s cases as tree, schema and attribute were,
+renames first, then bulks of at most five. [redesign/](redesign/) keeps only
+what the docs don't say yet. No grammar probe at this parking: the migration is
+halfway, and old-syntax tasks would only report the switch; the wrap-up runs
+one.
 
 ## bake: CSS-ify Schema Syntax
 
@@ -54,12 +57,9 @@ error macros) as the case comes back, and its message as errors.md words it:
       (`cli/bench/`) write old sheets, until marks are built
 - [x] the rest of sheet: requires in depth, paths, comments as reasons,
       syntax errors, unknown at-rules; names go with tree's IDs
-- [ ] tree, schema and attribute: inline trees, merging, IDs, kinds, attributes;
-      tree's and schema's cases done, `@source schema` reading kinds and
-      primitive attributes; attribute's `001`–`005` done, its errors `901`–`907`
-      next (`902-wrong-type` merging into `906-type-mismatch`), then a default
-      (`version: "1";` in a schema block, the root's attribute); a list
-      attribute stays in attribute.md's warning
+- [x] tree, schema and attribute: tree's, schema's and attribute's cases done,
+      each page checked against them; `@source schema` reads kinds, primitive
+      attributes and defaults
 - [ ] extension and cross-link: marks, child nodes, their lists, `ref()`;
       a schema written whole, its root holding the nodes (`types: type*`),
       beside `02-schema/002-written-schema`;

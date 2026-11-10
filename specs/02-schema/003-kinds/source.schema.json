@@ -17,6 +17,7 @@
       "properties": {
         "id": { "type": "string" },
         "audited": { "type": "boolean" },
+        "extra": {},
         "schema": { "type": "string", "default": "dbo" },
         "columns": { "type": "array", "items": { "$ref": "#/$defs/Column" }, "default": [] }
       }
@@ -26,6 +27,7 @@
       "properties": {
         "id": { "type": "string" },
         "money": { "type": "boolean" },
+        "note": { "type": ["string", "null"] },
         "type": { "type": "string", "enum": ["int", "decimal", "text"] }
       }
     }

@@ -1,0 +1,31 @@
+@import source schema "../../source.schema.json";
+
+@source schema {
+  version: "1";
+
+  type {
+    title: "Untitled";
+    rank: 2.5;
+    count: 3;
+    visible: true;
+    hidden: false;
+  }
+}
+
+@source tree {
+  "types": [
+    { "id": "Order" },
+    { "id": "Draft" }
+  ]
+}
+
+@source {
+  /* a default stays until a rule changes it */
+  type#draft {
+    title: "Draft";
+    rank: -1;
+    count: 0;
+    visible: false;
+    hidden: true;
+  }
+}

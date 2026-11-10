@@ -235,7 +235,7 @@ module Bake::Baking
     private def check_field_type(declaration : Syntax::Declaration, types : Array(String)) : Nil
       value = declaration.value
       if value.kind.null?
-        raise NotNullableError.new(value.position, declaration.property) unless types.includes?(JSON_NULL)
+        raise NotOptionalError.new(value.position, declaration.property) unless types.includes?(JSON_NULL)
 
         return
       end
@@ -246,9 +246,9 @@ module Bake::Baking
       whole = value.to_json_any.raw.is_a?(Int)
       return if given == LITERALS[Syntax::ValueKind::Number] && types.includes?(JSON_INTEGER) && whole
 
-      shown = given == LITERALS[Syntax::ValueKind::Number] && types.includes?(JSON_INTEGER) ? value.text : FieldTypeError.article(given)
+      shown = given == LITERALS[Syntax::ValueKind::Number] && types.includes?(JSON_INTEGER) ? value.text : TypeMismatchError.article(given)
 
-      raise FieldTypeError.new(value.position, declaration.property, types - [JSON_NULL], shown)
+      raise TypeMismatchError.new(value.position, declaration.property, types - [JSON_NULL], shown)
     end
 
     # The annotation a rule's `::name` edits.
@@ -320,7 +320,7 @@ module Bake::Baking
                  raise UnknownPropertyError.new(declaration.position, type.name, declaration.property, type.properties.keys)
       value = declaration.value
       raise BareNameError.new(value.position, value.text) if value.kind.name?
-      raise NotNullableError.new(value.position, declaration.property) if value.kind.null? && !property.nullable
+      raise NotOptionalError.new(value.position, declaration.property) if value.kind.null? && !property.nullable
 
       given = LITERALS[value.kind]?
       if given && given != property.type

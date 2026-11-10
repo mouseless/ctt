@@ -1,6 +1,7 @@
 expected:
+  code: not-optional
   file: main.bake
-  line: 12
-  column: 32
+  line: 8
+  column: 16
   severity: error
   message: "'path' can't be none"

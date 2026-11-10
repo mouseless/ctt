@@ -1,4 +1,12 @@
-@import source schema "./source.schema.json";
+@source schema {
+  button {}
+  card {}
+  grid {}
+  image {}
+  list {}
+  table {}
+  text {}
+}
 
 @source {
   slider { visible: true; }

@@ -18,7 +18,9 @@ module Bake::Syntax
   # What a schema block declares: its own attributes, and kinds.
   record SchemaBlock, attributes : Array(SchemaAttribute), kinds : Array(SchemaKind)
   # `note: string?;`
-  record SchemaAttribute, name : String, position : Position, type : String, type_position : Position, optional : Bool
+  # `note: string?;`; a literal alone, `visible: true;`, is its `default`.
+  record SchemaAttribute, name : String, position : Position, type : String, type_position : Position, optional : Bool,
+    default : JSON::Any? = nil
   # `type { ... }`
   record SchemaKind, name : String, position : Position, block : SchemaBlock
   record AnnotationDefinition, name : String, position : Position, settings : Array(Setting)

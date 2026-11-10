@@ -213,8 +213,10 @@ schema` block with `Schema#declare`. Each tree file or inline JSON is a
 `JsonText`, which parses it and places a JSON error at its line and column.
 
 `Schema` reads the JSON Schema: its kinds, which fields hold children, every
-field a kind declares, its defaults, and the JSON types a field's `type` lists,
-which a rule's edit must match.
+field a kind declares, its defaults, the JSON types a field's `type` lists,
+which a rule's edit must match, and the fields a kind requires, each with where
+it's declared. A block's kinds come in through `Schema#define`, its attributes
+through `Schema#declare`.
 
 `Tree` keeps the JSON as read and wraps each node's object in a `Node`. Nothing
 is copied, so editing a node edits the JSON that's later exported. It also
@@ -249,6 +251,8 @@ property or a field that's only placed or edited after it runs.
 earlier ones did. An edit from an `add` block configures the very annotation
 that `add` placed, and an edit's value or `remove;` works on the instances its
 pseudo-element picks. It returns a `Result`: the edited tree, ready to export.
+At the end, every required attribute a node lacks fails the run, at where it's
+declared.
 
 For `inspect`, it also records every change in a `Trace`: annotations added and
 removed, properties and fields edited, each with its rule and order, its step,

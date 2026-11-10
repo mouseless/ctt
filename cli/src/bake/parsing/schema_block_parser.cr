@@ -5,7 +5,8 @@ module Bake::Parsing
     # As JSON Schema names its types.
     PRIMITIVES = ["string", "number", "integer", "boolean"]
     # The type words not built yet; any other name is a primitive or a kind.
-    UNBUILT_TYPES = ["json", "true", "false", "mark", "any", "ref", "rel"]
+    UNBUILT_TYPES = ["json", "mark", "any", "ref", "rel"]
+    BOOLEANS      = {"true" => true, "false" => false}
 
     def initialize(@parsers : ParserRegistry)
     end
@@ -35,6 +36,8 @@ module Bake::Parsing
     # `<attribute>`: `note: string?;`, optional or not; lists aren't built yet.
     private def parse_attribute(name : Token) : Syntax::SchemaAttribute
       cursor.expect_assignment
+      return parse_default(name) if literal?(cursor.current)
+
       type = parse_type
       optional = cursor.accept?(TokenKind::Question)
       raise Diagnostics::NotSupportedError.new(cursor.current.position, "#{type.text}*") if cursor.current.kind.star?
@@ -42,6 +45,27 @@ module Bake::Parsing
       cursor.end_statement
 
       Syntax::SchemaAttribute.new(name.text, name.position, type.text, type.position, optional)
+    end
+
+    # A literal alone, `visible: true;`: a default, its type the literal's.
+    private def parse_default(name : Token) : Syntax::SchemaAttribute
+      literal = cursor.advance
+      cursor.end_statement
+      type, value = default(literal)
+
+      Syntax::SchemaAttribute.new(name.text, name.position, type, literal.position, false, value)
+    end
+
+    # The type a literal gives, and its value as JSON.
+    private def default(literal : Token) : {String, JSON::Any}
+      return {"string", JSON::Any.new(literal.text)} if literal.kind.text?
+      return {"boolean", JSON::Any.new(BOOLEANS[literal.text])} if literal.kind.name?
+
+      {"number", JSON.parse(literal.text)}
+    end
+
+    private def literal?(token : Token) : Bool
+      token.kind.text? || token.kind.number? || (token.kind.name? && BOOLEANS.has_key?(token.text))
     end
 
     # `<type>`: a name, a primitive or a kind, which loading tells apart;

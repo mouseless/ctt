@@ -84,11 +84,13 @@ module Bake::Loading
         check_type(schema, attribute)
         types = [attribute.type]
         types << Domain::Schema::OPTIONAL if attribute.optional
-        schema.declare(keyword, attribute.name, types, attribute.optional ? nil : attribute.position)
+        required_at = attribute.optional || attribute.default ? nil : attribute.position
+        schema.declare(keyword, attribute.name, types, required_at, attribute.default)
       end
       block.kinds.each do |kind|
         raise Diagnostics::NotSupportedError.new(kind.position, "#{kind.name} { ... }") if keyword
 
+        schema.define(kind.name)
         declare(schema, kind.name, kind.block)
       end
     end
