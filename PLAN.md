@@ -36,10 +36,10 @@ not yet rewritten, and `evals/baked-coverage/`, goes pending until its turn, and
 `agent_docs_spec.cr` until the agent docs move. Expected order, revised as it
 goes, by concept:
 
-- [ ] reorganize `specs/` first, in today's syntax: a group per concept, in the
+- [x] reorganize `specs/` first, in today's syntax: a group per concept, in the
       README's order, each case moved to the concept it's about, every case
       still green
-- [ ] the smallest slice (today's `00-basics/001-add-annotation`):
+- [ ] the smallest slice (today's `04-extension/001-add-annotation`):
       `@import source schema`, a mark in `@source schema`, `@source` giving
       `auto`, the mark stored on the node
 - [ ] the rest of the sheet and config cases: `@require`, `@config`, syntax
@@ -57,7 +57,7 @@ goes, by concept:
 - [ ] error codes: every error and warning carries its code from
       [errors.md](docs/language/errors.md), in the output and in the corpus's
       diagnostics
-- [ ] `10-output` and the CLI specs: `inspect source` and the output's words
+- [ ] `16-output` and the CLI specs: `inspect source` and the output's words
 
 ### Wrap up
 

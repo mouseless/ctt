@@ -2,7 +2,7 @@ require "../spec_helper"
 
 describe "bake check" do
   it "checks the sheets without writing, summarizing on stderr" do
-    cwd = project_from("09-export/001-export-model")
+    cwd = project_from("12-export/001-export-model")
 
     actual = cli(["check"], cwd)
 
@@ -13,7 +13,7 @@ describe "bake check" do
   end
 
   it "fails check on a build error" do
-    cwd = CLI_FIXTURES / "05-config" / "901-unknown-setting"
+    cwd = CLI_FIXTURES / "15-config" / "901-unknown-setting"
 
     actual = cli(["check"], cwd)
 
@@ -33,7 +33,7 @@ describe "bake check" do
   end
 
   it "prints check's document with --format json" do
-    cwd = project_from("09-export/001-export-model")
+    cwd = project_from("12-export/001-export-model")
 
     actual = cli(["check", "--format", "json"], cwd)
 

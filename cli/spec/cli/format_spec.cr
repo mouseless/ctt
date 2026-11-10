@@ -2,7 +2,7 @@ require "../spec_helper"
 
 describe "bake --format" do
   it "prints one JSON document with --format json" do
-    cwd = project_from("09-export/001-export-model")
+    cwd = project_from("12-export/001-export-model")
 
     actual = cli(["--format", "json"], cwd)
 
@@ -13,7 +13,7 @@ describe "bake --format" do
   end
 
   it "prints the document as YAML with --format yaml, short lists inline" do
-    cwd = project_from("09-export/001-export-model")
+    cwd = project_from("12-export/001-export-model")
 
     actual = cli(["--format", "yaml", "--dry"], cwd)
 
@@ -22,10 +22,10 @@ describe "bake --format" do
   end
 
   {
-    {"10-output/001-model-values", ["inspect", "annotations", "type", "--misses"]},
-    {"10-output/004-annotation-notes", ["inspect", "annotations", "method#delete::dangerous", "--misses"]},
-    {"08-model/007-dotted-names", ["inspect", "annotations", "Order\\.Line", "--id"]},
-    {"07-orders/008-unknown-neighbour", [] of String},
+    {"16-output/001-model-values", ["inspect", "annotations", "type", "--misses"]},
+    {"16-output/004-annotation-notes", ["inspect", "annotations", "method#delete::dangerous", "--misses"]},
+    {"01-tree/002-dotted-names", ["inspect", "annotations", "Order\\.Line", "--id"]},
+    {"13-layer/008-unknown-neighbour", [] of String},
   }.each do |fixture, args|
     name = "writes YAML holding exactly the JSON's data: #{fixture} #{args.join(" ")}"
     it name do
@@ -40,7 +40,7 @@ describe "bake --format" do
   end
 
   it "takes yml for yaml" do
-    cwd = project_from("09-export/001-export-model")
+    cwd = project_from("12-export/001-export-model")
 
     actual = cli(["--format", "yml", "--dry"], cwd)
 
@@ -48,7 +48,7 @@ describe "bake --format" do
   end
 
   it "asks for a format it knows" do
-    cwd = CLI_FIXTURES / "09-export" / "001-export-model"
+    cwd = CLI_FIXTURES / "12-export" / "001-export-model"
 
     actual = cli(["--format", "xml"], cwd)
 
@@ -57,7 +57,7 @@ describe "bake --format" do
   end
 
   it "puts warnings in the JSON document" do
-    cwd = project_from("07-orders/008-unknown-neighbour")
+    cwd = project_from("13-layer/008-unknown-neighbour")
 
     actual = cli(["--format", "json"], cwd)
 
@@ -67,7 +67,7 @@ describe "bake --format" do
   end
 
   it "puts an error in the JSON document, with exit code 1" do
-    cwd = project_from("01-annotations/903-missing-property")
+    cwd = project_from("03-attribute/903-missing-property")
 
     actual = cli(["--format", "json"], cwd)
 
@@ -80,7 +80,7 @@ describe "bake --format" do
   end
 
   it "puts every error in the JSON document" do
-    cwd = CLI_FIXTURES / "00-basics" / "905-several-errors"
+    cwd = CLI_FIXTURES / "04-extension" / "902-several-errors"
 
     actual = cli(["--format", "json"], cwd)
 

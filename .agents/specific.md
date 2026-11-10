@@ -139,20 +139,20 @@ Each case is a folder, run as a bare `bake` in it, like a real project:
 ```text
 specs/model.schema.json      the C#-shaped metamodel most cases share
 specs/layers.bake            the tiers and levels the order cases share
-specs/00-basics/001-plain-page/
+specs/04-extension/001-add-annotation/
   main.bake                  the entry sheet; defines the model, metamodel
   model.json                 the model it defines
   export.yml                 what the run exports, by export name
   inspect.yml                optional; inspect commands and their answers
   warnings.yml               optional; the run's warnings, as diagnostics
 
-specs/00-basics/901-unclosed-rule/
+specs/00-sheet/904-unclosed-rule/
   main.bake
   error.yml                  the expected error, as a diagnostic
 ```
 
 - Cases hold data, never layout, so a change to how bake prints touches only
-  `10-output` ([docs/agents/cli.md](../docs/agents/cli.md) and
+  `16-output` ([docs/agents/cli.md](../docs/agents/cli.md) and
   [docs/agents/inspect.md](../docs/agents/inspect.md) have the data's shape).
 - Expectations are YAML (`.yml`, as `shard.yml`), read as the JSON values they
   hold. A case has `export.yml` or `error.yml`, not both. `export.yml` holds
@@ -163,8 +163,8 @@ specs/00-basics/901-unclosed-rule/
 - Shared files sit at the corpus root, reached with `../../`: the metamodel
   through `define metamodel { src: "../../model.schema.json"; }`, sheets through
   `import "../../layers";`. A CLI spec copying a case copies them along
-  (`SHARED_FILES`). Cases in `08-model` use their own, unrelated metamodels, so
-  nothing about the C# shape gets hard-coded.
+  (`SHARED_FILES`). Cases about the metamodel, fields and references use their
+  own, unrelated metamodels, so nothing about the C# shape gets hard-coded.
 - `inspect.yml` is a list of entries: a `command` (`bake inspect annotations
   'type::entity' --misses`, as a `$` line writes it) and the `expected` answer,
   a list of one. The runner splits the command as a shell would and asks the
@@ -175,12 +175,12 @@ specs/00-basics/901-unclosed-rule/
   match an actual one, in order, each used once; `[]` means empty. A case keeps
   what it's about: every answer its `member`s, names, `standing`, `action`,
   `result`, a non-null `value`, `rule.line` and a miss's `expected`, plus
-  `rules` where there are no misses. Orders only in `07-orders`, `rule.file` in
-  `06-import`, `paths` and `selectors` in `004-selector-list`, `reason` in
-  `001-add-annotation`, `kind` in `08-model`. A diagnostic leaves out `hint`:
-  next steps are the command line's wording, covered by `10-output` and the CLI
-  specs.
-- `10-output` is the layout: text transcripts covering each element once, and an
+  `rules` where there are no misses. Orders only in `13-layer`, `rule.file` in
+  `00-sheet`, `paths` and `selectors` in `002-selector-list`, `reason` in
+  `001-add-annotation`, `kind` in `02-schema` and `05-cross-link`. A diagnostic
+  leaves out `hint`: next steps are the command line's wording, covered by
+  `16-output` and the CLI specs.
+- `16-output` is the layout: text transcripts covering each element once, and an
   `inspect.yml` with every answer field, matched `exact`, no `export.yml`.
   `inspect.txt` holds `$ bake inspect <target> '<selector>' [<property>] [--id]
   [--misses]` lines, each followed by its plain output (ASCII, no colour,
@@ -190,13 +190,16 @@ specs/00-basics/901-unclosed-rule/
   rendered to ANSI.
 - Data is compared as values (key order ignored, array order not); text line by
   line.
-- Groups, in teaching order: `00-basics`, `01-annotations`, `02-relations`,
-  `03-slots`, `04-nodes`, `05-config`, `06-import`, `07-orders`, `08-model`,
-  `09-export`, `10-output`. `00-basics` introduces a plain import, so any case
-  can share sheets; `06-import` covers the details. A fixture MUST NOT use
-  syntax no earlier group introduced; a case needing a later feature moves to
-  that group. New groups take the next free number; gaps stay. Refer to fixtures
-  by name. Errors live with the feature they break, `9xx-` prefixed.
+- Groups, a folder per concept, numbered by its place in
+  [docs/language/README.md](../docs/language/README.md)'s Key Concepts:
+  `00-sheet`, `01-tree`, `02-schema`, `03-attribute`, `04-extension`,
+  `05-cross-link`, `06-import`, `08-selector`, `09-declaration`, `10-function`,
+  `11-target`, `12-export`, `13-layer`, `15-config`, then `16-output`. A concept
+  with no case keeps its number free (`07-rule`, `14-transformation`). A case
+  goes to the concept it's about. `00-sheet` covers importing sheets, so any
+  case can share them. A fixture MUST NOT use syntax no earlier group
+  introduced; a case needing a later feature moves to that group. Refer to
+  fixtures by name. Errors live with the feature they break, `9xx-` prefixed.
 
 **Sheet style**, in fixtures, the sample and the docs' examples: a block with
 more than one declaration puts each on its own line, as CSS does; a block with

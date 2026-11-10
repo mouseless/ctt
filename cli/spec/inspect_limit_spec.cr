@@ -1,6 +1,6 @@
 require "./spec_helper"
 
-INSPECT_CASE = Path[__DIR__].parent.parent / "specs" / "10-output" / "004-annotation-notes"
+INSPECT_CASE = Path[__DIR__].parent.parent / "specs" / "16-output" / "004-annotation-notes"
 
 def inspected(selector : String, limit : Int32) : Bake::Output::Answer
   question = Bake::Output::Question.new(Bake::Baking::Result::ANNOTATIONS, selector, misses: true)

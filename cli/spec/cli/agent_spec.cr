@@ -2,7 +2,7 @@ require "../spec_helper"
 
 describe "bake --agent" do
   it "prints YAML with --agent" do
-    cwd = project_from("09-export/001-export-model")
+    cwd = project_from("12-export/001-export-model")
 
     actual = cli(["--agent", "--dry"], cwd)
 
@@ -10,7 +10,7 @@ describe "bake --agent" do
   end
 
   it "takes BAKE_AGENT=1 for --agent" do
-    cwd = project_from("09-export/001-export-model")
+    cwd = project_from("12-export/001-export-model")
     ENV["BAKE_AGENT"] = "1"
 
     actual = cli(["--dry"], cwd)
@@ -21,7 +21,7 @@ describe "bake --agent" do
   end
 
   it "lets an explicit option win over --agent" do
-    cwd = project_from("09-export/001-export-model")
+    cwd = project_from("12-export/001-export-model")
 
     actual = cli(["--agent", "--format", "json", "--dry"], cwd)
 
@@ -29,7 +29,7 @@ describe "bake --agent" do
   end
 
   it "takes the AGENT variable an agent sets for --agent" do
-    cwd = project_from("09-export/001-export-model")
+    cwd = project_from("12-export/001-export-model")
     ENV["AGENT"] = "claude-code"
 
     actual = cli(["--dry"], cwd)
@@ -40,7 +40,7 @@ describe "bake --agent" do
   end
 
   it "detects an agent by its own variable" do
-    cwd = project_from("09-export/001-export-model")
+    cwd = project_from("12-export/001-export-model")
     ENV["CLAUDECODE"] = "1"
 
     actual = cli(["--dry"], cwd)
@@ -51,7 +51,7 @@ describe "bake --agent" do
   end
 
   it "detects no agent with BAKE_AGENT=0" do
-    cwd = project_from("09-export/001-export-model")
+    cwd = project_from("12-export/001-export-model")
     ENV["CLAUDECODE"] = "1"
     ENV["BAKE_AGENT"] = "0"
 

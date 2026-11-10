@@ -2,7 +2,7 @@ require "../spec_helper"
 
 describe "bake inspect" do
   it "inspects what hit, from main.bake in the current folder" do
-    cwd = CLI_FIXTURES / "09-export" / "001-export-model"
+    cwd = CLI_FIXTURES / "12-export" / "001-export-model"
 
     actual = cli(["inspect", "annotations", "type"], cwd)
 
@@ -11,7 +11,7 @@ describe "bake inspect" do
   end
 
   it "inspects the entry sheet given before the command" do
-    cwd = CLI_FIXTURES / "09-export"
+    cwd = CLI_FIXTURES / "12-export"
 
     actual = cli(["001-export-model/main.bake", "inspect", "annotations", "type"], cwd)
 
@@ -20,7 +20,7 @@ describe "bake inspect" do
   end
 
   it "puts inspect's answer in the JSON document, misses included with --misses" do
-    cwd = CLI_FIXTURES / "00-basics" / "003-member-paths"
+    cwd = CLI_FIXTURES / "08-selector" / "001-member-paths"
 
     actual = cli(["inspect", "annotations", "method#delete::dangerous", "--misses", "--format", "json"], cwd)
 
@@ -31,7 +31,7 @@ describe "bake inspect" do
   end
 
   it "hints at --id when a selector that doesn't parse is a member's ref ID" do
-    cwd = CLI_FIXTURES / "00-basics" / "003-member-paths"
+    cwd = CLI_FIXTURES / "08-selector" / "001-member-paths"
 
     actual = cli(["inspect", "annotations", "Customer.Delete"], cwd)
 
@@ -40,7 +40,7 @@ describe "bake inspect" do
   end
 
   it "asks inspect for its target first" do
-    cwd = CLI_FIXTURES / "09-export" / "001-export-model"
+    cwd = CLI_FIXTURES / "12-export" / "001-export-model"
 
     actual = cli(["inspect", "type"], cwd)
 
@@ -49,7 +49,7 @@ describe "bake inspect" do
   end
 
   it "says a target bake doesn't build yet isn't supported" do
-    cwd = CLI_FIXTURES / "09-export" / "001-export-model"
+    cwd = CLI_FIXTURES / "12-export" / "001-export-model"
 
     actual = cli(["inspect", "relations", "type"], cwd)
 
@@ -58,7 +58,7 @@ describe "bake inspect" do
   end
 
   it "takes a target, a selector and a property, no more" do
-    cwd = CLI_FIXTURES / "09-export" / "001-export-model"
+    cwd = CLI_FIXTURES / "12-export" / "001-export-model"
 
     actual = cli(["inspect", "annotations", "type", "entity", "extra"], cwd)
 
@@ -67,7 +67,7 @@ describe "bake inspect" do
   end
 
   it "takes one selector" do
-    cwd = CLI_FIXTURES / "09-export" / "001-export-model"
+    cwd = CLI_FIXTURES / "12-export" / "001-export-model"
 
     actual = cli(["inspect", "annotations", "type {"], cwd)
 
@@ -76,7 +76,7 @@ describe "bake inspect" do
   end
 
   it "asks inspect for a target" do
-    cwd = CLI_FIXTURES / "09-export" / "001-export-model"
+    cwd = CLI_FIXTURES / "12-export" / "001-export-model"
 
     actual = cli(["inspect"], cwd)
 
@@ -85,7 +85,7 @@ describe "bake inspect" do
   end
 
   it "leaves --misses to inspect" do
-    cwd = CLI_FIXTURES / "09-export" / "001-export-model"
+    cwd = CLI_FIXTURES / "12-export" / "001-export-model"
 
     actual = cli(["--misses", "type"], cwd)
 
@@ -94,7 +94,7 @@ describe "bake inspect" do
   end
 
   it "writes no files when inspecting" do
-    cwd = project_from("09-export/001-export-model")
+    cwd = project_from("12-export/001-export-model")
 
     cli(["inspect", "annotations", "type"], cwd)
 
@@ -102,7 +102,7 @@ describe "bake inspect" do
   end
 
   it "prints each stage it runs with --timings: parse, prepare, run" do
-    cwd = CLI_FIXTURES / "09-export" / "001-export-model"
+    cwd = CLI_FIXTURES / "12-export" / "001-export-model"
 
     actual = cli(["inspect", "annotations", "type", "--timings"], cwd)
 
@@ -110,7 +110,7 @@ describe "bake inspect" do
   end
 
   it "stops the answer at --limit lines" do
-    cwd = CLI_FIXTURES / "10-output" / "004-annotation-notes"
+    cwd = CLI_FIXTURES / "16-output" / "004-annotation-notes"
 
     actual = cli(["inspect", "annotations", "parameter#id::key", "--misses", "--limit", "1"], cwd)
 
@@ -119,7 +119,7 @@ describe "bake inspect" do
   end
 
   it "takes a number of lines above 0 for --limit" do
-    cwd = CLI_FIXTURES / "09-export" / "001-export-model"
+    cwd = CLI_FIXTURES / "12-export" / "001-export-model"
 
     actual = cli(["inspect", "annotations", "type", "--limit", "0"], cwd)
 

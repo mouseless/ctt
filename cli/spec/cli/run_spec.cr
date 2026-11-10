@@ -2,7 +2,7 @@ require "../spec_helper"
 
 describe "bake run" do
   it "runs with the run command, as with none" do
-    cwd = project_from("09-export/001-export-model")
+    cwd = project_from("12-export/001-export-model")
 
     actual = cli(["run"], cwd)
 
@@ -11,7 +11,7 @@ describe "bake run" do
   end
 
   it "runs the entry sheet given before the command" do
-    cwd = project_from("09-export/001-export-model")
+    cwd = project_from("12-export/001-export-model")
 
     actual = cli(["main.bake", "run"], cwd)
 
@@ -20,7 +20,7 @@ describe "bake run" do
   end
 
   it "writes nothing with --dry, saying what it would write" do
-    cwd = project_from("09-export/001-export-model")
+    cwd = project_from("12-export/001-export-model")
 
     actual = cli(["run", "--dry"], cwd)
 
@@ -30,7 +30,7 @@ describe "bake run" do
   end
 
   it "fails with --dry as without it" do
-    cwd = CLI_FIXTURES / "05-config" / "901-unknown-setting"
+    cwd = CLI_FIXTURES / "15-config" / "901-unknown-setting"
 
     actual = cli(["run", "--dry"], cwd)
 
@@ -40,7 +40,7 @@ describe "bake run" do
   end
 
   it "fails on a warning with --dry and --mode prod" do
-    cwd = project_from("07-orders/008-unknown-neighbour")
+    cwd = project_from("13-layer/008-unknown-neighbour")
 
     actual = cli(["run", "--dry", "--mode", "prod"], cwd)
 
@@ -49,7 +49,7 @@ describe "bake run" do
   end
 
   it "says dry in the JSON document" do
-    cwd = project_from("09-export/001-export-model")
+    cwd = project_from("12-export/001-export-model")
 
     actual = cli(["--format", "json", "--dry"], cwd)
 
@@ -58,7 +58,7 @@ describe "bake run" do
   end
 
   it "writes each export to its path, relative to the entry sheet" do
-    cwd = project_from("09-export/001-export-model")
+    cwd = project_from("12-export/001-export-model")
 
     actual = cli([] of String, cwd)
 
@@ -67,7 +67,7 @@ describe "bake run" do
   end
 
   it "creates files the group can write, so people sharing a project can rerun it" do
-    cwd = project_from("09-export/001-export-model")
+    cwd = project_from("12-export/001-export-model")
     # Bake asks for 0o666 and the umask decides; a shared setup uses 002, while
     # CI runners default to 022.
     umask = LibC.umask(0o002)
@@ -83,7 +83,7 @@ describe "bake run" do
   end
 
   it "reports a file it can't write instead of crashing" do
-    cwd = project_from("09-export/001-export-model")
+    cwd = project_from("12-export/001-export-model")
     Dir.mkdir(cwd / "obj")
     File.chmod(cwd / "obj", 0o555)
 
@@ -95,7 +95,7 @@ describe "bake run" do
   end
 
   it "summarizes a run on stderr" do
-    cwd = project_from("09-export/001-export-model")
+    cwd = project_from("12-export/001-export-model")
 
     actual = cli([] of String, cwd)
 
@@ -103,7 +103,7 @@ describe "bake run" do
   end
 
   it "prints each stage's time with --timings" do
-    cwd = project_from("09-export/001-export-model")
+    cwd = project_from("12-export/001-export-model")
 
     actual = cli(["--timings"], cwd)
 
@@ -111,7 +111,7 @@ describe "bake run" do
   end
 
   it "styles a successful run on a terminal" do
-    cwd = project_from("09-export/001-export-model")
+    cwd = project_from("12-export/001-export-model")
 
     actual = cli(["--color", "always"], cwd)
 

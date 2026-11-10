@@ -1,4 +1,4 @@
-define metamodel { src: "../006-references/schema.json"; }
+define metamodel { src: "../001-references/schema.json"; }
 define model {
   "types": [
     { "name": "Order", "$annotations": { "uiRoute": { "path": "orders" } } },

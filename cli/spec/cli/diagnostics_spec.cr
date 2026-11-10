@@ -2,7 +2,7 @@ require "../spec_helper"
 
 describe "bake diagnostics" do
   it "reports a mistyped setting with exit code 1" do
-    cwd = CLI_FIXTURES / "05-config" / "901-unknown-setting"
+    cwd = CLI_FIXTURES / "15-config" / "901-unknown-setting"
 
     actual = cli([] of String, cwd)
 
@@ -11,7 +11,7 @@ describe "bake diagnostics" do
   end
 
   it "fails on a warning with --mode production" do
-    cwd = project_from("07-orders/008-unknown-neighbour")
+    cwd = project_from("13-layer/008-unknown-neighbour")
 
     actual = cli(["--mode", "production"], cwd)
 
@@ -20,7 +20,7 @@ describe "bake diagnostics" do
   end
 
   it "links locations in the format BAKE_HYPERLINK gives" do
-    cwd = CLI_FIXTURES / "05-config" / "901-unknown-setting"
+    cwd = CLI_FIXTURES / "15-config" / "901-unknown-setting"
     ENV["BAKE_HYPERLINK"] = "vscode://file{path}:{line}:{column}"
 
     actual = cli(["--color", "always"], cwd)
@@ -31,7 +31,7 @@ describe "bake diagnostics" do
   end
 
   it "takes prod for production and dev for development" do
-    cwd = project_from("07-orders/008-unknown-neighbour")
+    cwd = project_from("13-layer/008-unknown-neighbour")
 
     prod = cli(["--mode", "prod"], cwd)
     dev = cli(["--mode", "dev"], cwd)

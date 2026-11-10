@@ -2,7 +2,7 @@ require "../spec_helper"
 
 describe "bake arguments" do
   it "reads main.bake in the folder given as the entry" do
-    cwd = project_from("09-export/001-export-model")
+    cwd = project_from("12-export/001-export-model")
 
     actual = cli([".", "run"], cwd)
 
@@ -11,7 +11,7 @@ describe "bake arguments" do
   end
 
   it "reads main.bake in a folder given by name" do
-    cwd = CLI_FIXTURES / "09-export"
+    cwd = CLI_FIXTURES / "12-export"
 
     actual = cli(["001-export-model", "inspect", "annotations", "type"], cwd)
 
@@ -20,7 +20,7 @@ describe "bake arguments" do
   end
 
   it "reads a command's name as the command, even when a folder has it" do
-    cwd = project_from("09-export/001-export-model")
+    cwd = project_from("12-export/001-export-model")
     Dir.mkdir(cwd / "run")
     File.write(cwd / "run" / "main.bake", "unknown-block\n")
 
@@ -32,7 +32,7 @@ describe "bake arguments" do
   end
 
   it "asks for the entry sheet before the command" do
-    cwd = project_from("09-export/001-export-model")
+    cwd = project_from("12-export/001-export-model")
 
     actual = cli(["run", "main.bake"], cwd)
 
@@ -60,7 +60,7 @@ describe "bake arguments" do
   end
 
   it "takes one entry sheet" do
-    cwd = CLI_FIXTURES / "09-export" / "001-export-model"
+    cwd = CLI_FIXTURES / "12-export" / "001-export-model"
 
     actual = cli(["main.bake", "main.bake"], cwd)
 
@@ -69,7 +69,7 @@ describe "bake arguments" do
   end
 
   it "asks for an option's value" do
-    cwd = CLI_FIXTURES / "09-export" / "001-export-model"
+    cwd = CLI_FIXTURES / "12-export" / "001-export-model"
 
     actual = cli(["--format"], cwd)
 
@@ -95,7 +95,7 @@ describe "bake arguments" do
     ["run", "--limit", "5"]                     => "--limit",
   }.each do |args, option|
     it "rejects #{option} outside its command: #{args.join(" ")}" do
-      cwd = CLI_FIXTURES / "09-export" / "001-export-model"
+      cwd = CLI_FIXTURES / "12-export" / "001-export-model"
 
       actual = cli(args, cwd)
 
@@ -105,7 +105,7 @@ describe "bake arguments" do
   end
 
   it "groups each command's own options in the help" do
-    cwd = CLI_FIXTURES / "09-export" / "001-export-model"
+    cwd = CLI_FIXTURES / "12-export" / "001-export-model"
 
     actual = cli(["--help"], cwd)
 
@@ -115,7 +115,7 @@ describe "bake arguments" do
   end
 
   it "asks for a mode it knows" do
-    cwd = CLI_FIXTURES / "09-export" / "001-export-model"
+    cwd = CLI_FIXTURES / "12-export" / "001-export-model"
 
     actual = cli(["--mode", "prd"], cwd)
 
@@ -124,7 +124,7 @@ describe "bake arguments" do
   end
 
   it "asks for a colour setting it knows" do
-    cwd = CLI_FIXTURES / "09-export" / "001-export-model"
+    cwd = CLI_FIXTURES / "12-export" / "001-export-model"
 
     actual = cli(["--color", "sometimes"], cwd)
 
@@ -133,7 +133,7 @@ describe "bake arguments" do
   end
 
   it "keeps every line of the help within 80 columns" do
-    cwd = CLI_FIXTURES / "09-export" / "001-export-model"
+    cwd = CLI_FIXTURES / "12-export" / "001-export-model"
 
     actual = cli(["--help"], cwd)
 
@@ -141,7 +141,7 @@ describe "bake arguments" do
   end
 
   it "lists the environment variables bake reads at the end of the help" do
-    cwd = CLI_FIXTURES / "09-export" / "001-export-model"
+    cwd = CLI_FIXTURES / "12-export" / "001-export-model"
 
     actual = cli(["--help"], cwd)
 
