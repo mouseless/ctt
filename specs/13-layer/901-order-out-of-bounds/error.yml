@@ -1,0 +1,7 @@
+expected:
+  code: order-out-of-bounds
+  file: main.bake
+  line: 6
+  column: 9
+  severity: error
+  message: "'max+11' is past the level's bounds, -5000 to +5000"

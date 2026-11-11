@@ -26,7 +26,7 @@ describe "bake --format" do
     {"16-output/001-model-values", ["inspect", "annotations", "type", "--misses"], false},
     {"16-output/004-annotation-notes", ["inspect", "annotations", "method#delete::dangerous", "--misses"], false},
     {"05-cross-link/003-escaped-ref", ["inspect", "source", "Dotted\\.Name", "--id"], true},
-    {"13-layer/008-unknown-neighbour", [] of String, false},
+    {"13-layer/008-missing-index-entry", [] of String, false},
   }.each do |fixture, args, migrated|
     name = "writes YAML holding exactly the JSON's data: #{fixture} #{args.join(" ")}"
     check = -> do
@@ -60,7 +60,7 @@ describe "bake --format" do
   end
 
   pending "puts warnings in the JSON document" do # TEMP: until its case migrates
-    cwd = project_from("13-layer/008-unknown-neighbour")
+    cwd = project_from("13-layer/008-missing-index-entry")
 
     actual = cli(["--format", "json"], cwd)
 

@@ -123,23 +123,24 @@ Parser ── builds ─▶ ParserRegistry ── holds one of each ─▶ every
 
 SheetParser ─┬─▶ RequireParser                       @require
              ├─▶ ConfigParser                        @config
+             ├─▶ LayerParser                         @layer
              ├─▶ ImportParser                        @import
              ├─▶ ExportParser                        @export
              ├─▶ SchemaParser ─▶ SchemaBlockParser   @source schema
              ├─▶ TreeParser                          @source tree
-             ╰─▶ RulesParser ─┬─▶ OrderParser        @source, @map, @target
-                              ╰─▶ RuleParser ─┬─▶ SelectorParser
-                                              ├─▶ DeclarationParser ─▶ OrderParser
-                                              ╰─▶ OrderParser
+             ╰─▶ RulesParser ─▶ RuleParser ─┬─▶ SelectorParser   @source, @map, @target
+                                            ╰─▶ DeclarationParser
 ```
 
 `SchemaBlockParser` holds `<kind>` and `<attribute>`, as only a schema block
 reads them. A type word with a type of its own, `mark` or `ref`, finds its
 parser in a table, and each type is a record of its own (`Syntax::RefType`), so
 a new type word adds an entry and a record, not a branch. `DeclarationParser`
-finds a call with a railroad of its own, `<select>`, the same way. Rule,
-selector, declaration, value, order and layer still follow the older split,
-until their groups migrate.
+finds a call with a railroad of its own, `<select>`, the same way, `LayerParser`
+an entry's index (`Syntax::AfterIndex`), and `SheetParser` each at-rule's
+parser. An order, with `!default`, is `<suffix>`, tokens only, which every
+parser reading one gets from `TokenNonterminals`. Rule, selector, declaration
+and value still follow the older split, until their groups migrate.
 
 #### Symbols
 
@@ -289,7 +290,9 @@ which the order warnings read. A rule ending at a pseudo-element gives
 `content`, which isn't built yet.
 
 The sorted steps also give the order warnings (`OrderWarnings`): a rule reading
-an attribute that's only given or edited after it runs.
+an attribute that's only given or edited after it runs, read as the selector
+writes it, across a child node or a ref too (`[held.path]`), and given by a
+field, a mark or a child node's step.
 
 ### Run
 

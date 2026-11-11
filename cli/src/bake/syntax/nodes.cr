@@ -42,8 +42,17 @@ module Bake::Syntax
   # `ref(property)`: the kind it points at.
   record RefType, kind : String, position : Position
 
-  record LayerEntry, axis : String, name : String, position : Position, placement : String?, target : String?,
-    target_position : Position?
+  # `theme { index: after(main); }`, on the axis it's under.
+  record LayerEntry, axis : String, name : String, position : Position, index : LayerIndex
+
+  # Where an entry goes, each kind a record of its own, so `Layers` places
+  # each by an overload of its own; no index is `LastIndex`.
+  alias LayerIndex = FirstIndex | LastIndex | AfterIndex | BeforeIndex
+  record FirstIndex
+  record LastIndex
+  # `after(main)`: the entry it follows, and where the sheet names it.
+  record AfterIndex, target : String, position : Position
+  record BeforeIndex, target : String, position : Position
 
   record OrderWord, text : String, position : Position
   record OrderSpec, global : Bool, words : Array(OrderWord), offset : Int32?, position : Position

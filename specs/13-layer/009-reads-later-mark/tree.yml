@@ -1,0 +1,5 @@
+match: exact
+expected:
+  source:
+    nodes:
+    - {id: Plain, marked: true, children: []}

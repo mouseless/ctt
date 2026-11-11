@@ -3,9 +3,9 @@
 The item in progress, from the language maturization milestone of
 [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** the corpus migration below, at layer. No grammar probe
-at this parking: the migration is halfway, and old-syntax tasks would only
-report the switch; the wrap-up runs one.
+**Pick up here:** the corpus migration below, at rule, selector, declaration and
+function. No grammar probe at this parking: the migration is halfway, and
+old-syntax tasks would only report the switch; the wrap-up runs one.
 
 ## bake: CSS-ify Schema Syntax
 
@@ -56,16 +56,12 @@ turn. An expected error or warning carries its
       write per file, the last winning, `out-dir` relative to its sheet,
       `invalid-export-path`, `write-failed` at the export (export rules on the
       roadmap); `12-export/001-export-tree` migrated, so the CLI specs copying
-      it can migrate with `16-output`
-- [ ] layer: `LayerParser` and `OrderParser` by the parser rule; `@layer`,
-      orders on at-rules, a level's offsets from -5000 to +5000
-      (`OrderParser::SLOT`, renamed after offsets), `!default` only before an
-      order, no `order` in `@config`: an at-rule's default is `main base`; cases
-      for what the deleted `layer_parser_spec.cr` checked: an entry with no
-      index going last (`005-define-layer`), an unknown axis and an unknown
-      index (`904-layer-placement`); `missing-index-entry` with its code and
-      errors.md's wording ("no tier 'mian', so 'theme' goes last; did you
-      mean 'main'?"), as `Layers` warns "no layer '…'; '…' goes last" today
+      it can migrate with `16-output`; layer: `@layer` and its errors, orders on
+      at-rules, offsets from -5000 to +5000, `missing-index-entry`,
+      `reads-later` across child nodes and refs, `!default` only before an
+      order, no `order` in `@config`, an order read as `<suffix>` in
+      `TokenNonterminals`; the CLI specs copying `13-layer/008` and
+      `15-config/901` migrate with `16-output`
 - [ ] rule, selector, declaration and function: `none`, values, filters; their
       parsers split by the parser rule in
       [docs/architecture.md](docs/architecture.md) (`SelectorParser`,
@@ -98,8 +94,8 @@ turn. An expected error or warning carries its
       given a value logs `edit` though marks build, `false` on a mark
       `remove` as `none` does, `none` on a primitive `edit`
       (`04-extension/004-mark-values`, `03-attribute/005-values`); the miss
-      texts in inspect.md ("but it has no marks", "its owner to match … but it
-      doesn't", "an owner … but none does"), and a block's rule shown as
+      texts in inspect.md ("but it has no marks", "its owner to match ... but it
+      doesn't", "an owner ... but none does"), and a block's rule shown as
       `parent::child > *` where declaration.md writes `> child`; a list's
       lines in text:
       `empty` printed as `[]` and `none` as `~~~ null` today, to settle; an

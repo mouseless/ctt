@@ -1,29 +1,33 @@
-define metamodel { src: "../../model.schema.json"; }
-define model { "types": [{ "name": "Order", "methods": [{ "name": "Delete" }] }] }
+/* CASE: A miss judges a rule as it ran, not as the tree ends. */
 
-define layer {
-  tier {
-    late { after: main; }
+@require "../../layers";
+
+@import source schema "../../source.schema.json";
+
+@source schema {
+  node {
+    tagged: mark?;
+    marked: mark?;
   }
+
+  child { reached: mark?; }
 }
 
-define annotation {
-  entity {
-    target: type;
-    rank: number?;
-  }
-  dangerous { target: method; }
-  tag {
-    target: type;
-    label: string?;
-  }
+@source tree {
+  "nodes": [
+    {
+      "id": "Parent",
+      "children": [{ "id": "Kid" }]
+    }
+  ]
 }
 
-annotations {
-  type { add: entity; }
-  /* deleting a ranked entity can't be undone */
-  type:annotation(entity[rank]) method { add: dangerous; }
-  type::entity { rank: 1; }
-  type::tag { label: "order"; }
-  type !late { add: tag; }
+@source {
+  node[flag] > child { reached: auto; }   /* a build: flag comes later, in the configure phase */
+
+  node { flag: true; }
+
+  node.tagged { marked: auto; }   /* runs in main, before theme tags the node */
+
+  node !theme { tagged: auto; }
 }

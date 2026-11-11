@@ -1,13 +1,18 @@
-import "../../layers";
+/* CASE: A rule takes the parts of its order it leaves out from its at-rule. */
 
-define metamodel { src: "../../model.schema.json"; }
-define model { src: "./model.json"; }
+@require "../../layers";
 
-define annotation {
-  entity { target: type; }
+@import source schema "../../source.schema.json";
+
+@source tree {
+  "nodes": [
+    { "id": "Plain" },
+    { "id": "Overridden" }
+  ]
 }
 
-annotations !theme {
-  type#order !override { remove: entity; }
-  type !max { add: entity; }
+@source !theme {
+  node#overridden !override { flag: false; }   /* !theme override */
+
+  node !max { flag: true; }                    /* !theme base max */
 }

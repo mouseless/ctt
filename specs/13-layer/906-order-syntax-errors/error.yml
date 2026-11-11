@@ -1,10 +1,7 @@
 expected:
-- { line: 12, column: 1, message: "'!default' goes on declarations and custom properties" }
-- { line: 13, column: 30, message: "expected an order after '!'" }
-- { line: 14, column: 34, message: a position ends an order }
-- { line: 15, column: 40, message: one order is enough; this is the second }
-- { line: 16, column: 30, message: "expected ';', found 'title'" }
-- { line: 17, column: 9, message: "expected a name right after '#'" }
-- { line: 18, column: 13, message: "expected '=', '^=', '$=', '*=' or ']', found '~'" }
-- { line: 20, column: 27, message: "an annotation's properties hold values, not members" }
-- { line: 21, column: 3, message: "'!default' goes on declarations and custom properties" }
+- { code: syntax-error, file: main.bake, line: 5, column: 1, message: "'!default' goes on declarations and custom properties" }
+- { code: syntax-error, file: main.bake, line: 6, column: 21, message: "expected an order after '!'" }
+- { code: syntax-error, file: main.bake, line: 7, column: 25, message: an offset ends an order }
+- { code: syntax-error, file: main.bake, line: 8, column: 32, message: one order is enough; this is the second }
+- { code: syntax-error, file: main.bake, line: 9, column: 28, message: "'!default' goes before the order" }
+- { code: syntax-error, file: main.bake, line: 10, column: 3, message: "'!default' goes on declarations and custom properties" }

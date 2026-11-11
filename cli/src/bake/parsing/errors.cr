@@ -5,7 +5,9 @@ module Bake::Parsing
 
   sheet_error AfterSelectorError, found : String, message: "unexpected #{found} after the selector"
   sheet_error BracketedListError, message: "a list takes no brackets; separate its values with commas"
-  sheet_error DefaultPlacementError, message: "'!default' goes on declarations and custom properties"
+  sheet_error DefaultAfterOrderError < Diagnostics::SyntaxError, message: "'!default' goes before the order"
+  sheet_error DefaultPlacementError < Diagnostics::SyntaxError,
+    message: "'!default' goes on declarations and custom properties"
   sheet_error DoubleAmpersandError, message: "'&' stands once in a selector"
 
   # "expected a name, found '}'": what the grammar wanted, and what it got.
@@ -24,13 +26,23 @@ module Bake::Parsing
   sheet_error ExportPathDotError < InvalidExportPathError, path : String,
     message: "'#{path}' starts with './'; out-dir is where every path starts"
   sheet_error JoinedTextsError < Diagnostics::SyntaxError, message: "texts never join side by side; concat() joins them"
-  sheet_error MissingOrderError, message: "expected an order after '!'"
+  sheet_error MissingOrderError < Diagnostics::SyntaxError, message: "expected an order after '!'"
   sheet_error NameAfterMarkerError, marker : String, message: "expected a name right after '#{marker}'"
-  sheet_error PastBoundsError, word : String, message: "'#{word}' is past the slot's bounds"
-  sheet_error PositionLastError, message: "a position ends an order"
+
+  # A layer named with a word orders use; the base of every error with
+  # this code.
+  abstract class ReservedLayerNameError < Diagnostics::SheetError
+    CODE = "reserved-layer-name"
+  end
+
+  sheet_error OffsetWordLayerError < ReservedLayerNameError, name : String, message: "'#{name}' is reserved for offsets"
+  sheet_error OrderWordLayerError < ReservedLayerNameError, name : String, message: "'#{name}' is reserved for orders"
+  sheet_error OffsetLastError < Diagnostics::SyntaxError, message: "an offset ends an order"
+  sheet_error OrderOutOfBoundsError, word : String,
+    message: "'#{word}' is past the level's bounds, #{TokenNonterminals::OFFSETS.begin} to +#{TokenNonterminals::OFFSETS.end}"
   sheet_error PostfixCallError < Diagnostics::SyntaxError, name : String,
     message: "calls are prefix: write '#{name}(…)'"
-  sheet_error SecondOrderError, message: "one order is enough; this is the second"
+  sheet_error SecondOrderError < Diagnostics::SyntaxError, message: "one order is enough; this is the second"
   sheet_error SemicolonBeforeBraceError < Diagnostics::SyntaxError, message: "expected ';' before '}'"
   sheet_error SpaceAfterColonError < Diagnostics::SyntaxError, message: "expected whitespace after ':'"
   sheet_error StandAloneError < Diagnostics::SyntaxError, value : String,

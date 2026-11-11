@@ -1,0 +1,10 @@
+/* CASE: A layer can't take a word orders use. */
+
+@layer {
+  tier {
+    global {}
+  }
+  level {
+    max { index: last; }
+  }
+}

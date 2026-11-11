@@ -5,6 +5,12 @@
 > Not built yet: orders on map and target rules, as the rules themselves aren't
 > ([Target](target.md)).
 
+> [!IMPORTANT]
+>
+> Layers are for advanced builds, where sheets are reused across several, such
+> as a package's sheets and an app overriding them. A build of its own sheets
+> needs none: every rule runs at `main base`, and the one written later wins.
+
 Tiers and levels are layers, defined as a matrix, like CSS's; an
 [order](#orders) places each declaration in them. `main` and `base` are built
 in; `@layer` adds the rest, a tier or a level by the axis it's under, each

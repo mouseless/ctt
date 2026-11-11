@@ -1,7 +1,0 @@
-define annotation {
-  entity { target: type; }
-}
-
-annotations {
-  type !max+11 { add: entity; }
-}

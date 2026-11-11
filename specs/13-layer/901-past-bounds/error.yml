@@ -1,6 +1,0 @@
-expected:
-  file: main.bake
-  line: 6
-  column: 9
-  severity: error
-  message: "'max+11' is past the slot's bounds"

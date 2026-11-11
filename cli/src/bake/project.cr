@@ -41,7 +41,7 @@ module Bake
       sources = Loading::Sources.new(bundle.sources, Path[relative_to].expand, libs, settings.source_id)
       schema, tree = sources.load(with_tree)
       exports = Loading::Exports.new(bundle.exports, settings.out_dir)
-      compiler = Baking::Compiler.new(bundle, schema, Baking::Layers.new(bundle.layers), settings.orders)
+      compiler = Baking::Compiler.new(bundle, schema, Baking::Layers.new(bundle.layers))
       program = compiler.compile
       @timings[STAGE_PARSE] = bundle.parse_time
       @timings[STAGE_PREPARE] = Time.instant - started - bundle.parse_time

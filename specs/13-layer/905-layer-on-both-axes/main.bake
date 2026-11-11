@@ -1,10 +1,10 @@
-define metamodel { src: "../../model.schema.json"; }
+/* CASE: A name can't be both a tier and a level. */
 
-define layer {
+@layer {
   tier {
-    late { after: main; }
+    late { index: after(main); }
   }
   level {
-    late { at: last; }
+    late { index: last; }
   }
 }

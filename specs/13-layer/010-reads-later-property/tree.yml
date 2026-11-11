@@ -1,8 +1,0 @@
-expected:
-  model:
-    types:
-    - name: Order
-      $annotations:
-        entity: { route: order }
-      methods:
-      - { name: Delete }

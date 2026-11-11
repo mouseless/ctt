@@ -8,9 +8,23 @@ module Bake::Parsing
     MAP      = "@map"
     TARGET   = "@target"
     EXPORT   = "@export"
-    AT_RULES = [REQUIRE, CONFIG, IMPORT, SOURCE, MAP, TARGET, EXPORT]
+    LAYER    = "@layer"
+    AT_RULES = [REQUIRE, CONFIG, LAYER, IMPORT, SOURCE, MAP, TARGET, EXPORT]
+
+    # Each at-rule, by what reads it into the sheet's items.
+    @readers : Hash(String, Proc(Array(Syntax::Item)))
 
     def initialize(@parsers : ParserRegistry)
+      @readers = {
+        REQUIRE => -> { [@parsers.require.parse.as(Syntax::Item)] },
+        CONFIG  => -> { [@parsers.config.parse.as(Syntax::Item)] },
+        LAYER   => -> { @parsers.layer.parse.map(&.as(Syntax::Item)) },
+        IMPORT  => -> { @parsers.import.parse.map(&.as(Syntax::Item)) },
+        SOURCE  => -> { parse_tree_part },
+        MAP     => -> { parse_tree_part },
+        TARGET  => -> { parse_tree_part },
+        EXPORT  => -> { @parsers.export.parse.map(&.as(Syntax::Item)) },
+      }
     end
 
     def parse : Syntax::Sheet
@@ -29,22 +43,22 @@ module Bake::Parsing
         raise ExpectedError.new(at_rule.position, "an at-rule (#{AT_RULES.join(", ")})", cursor.describe(at_rule))
       end
 
-      case at_rule.text
-      when REQUIRE then items << @parsers.require.parse
-      when CONFIG  then items << @parsers.config.parse
-      when IMPORT  then items.concat(@parsers.import.parse)
-      when EXPORT  then items.concat(@parsers.export.parse)
-      when SOURCE, MAP, TARGET
-        if followed_by?(TokenNonterminals::SCHEMA)
-          @parsers.schema.parse.try { |schema| items << schema }
-        elsif followed_by?(TokenNonterminals::TREE)
-          @parsers.tree.parse.try { |tree| items << tree }
-        elsif rules = @parsers.rules.parse
-          items << rules
-        end
-      else
-        raise UnknownAtRuleError.new(at_rule.position, at_rule.text, AT_RULES)
-      end
+      reader = @readers[at_rule.text]? || raise UnknownAtRuleError.new(at_rule.position, at_rule.text, AT_RULES)
+
+      items.concat(reader.call)
+    end
+
+    # `@source`, `@map` or `@target`: a schema, a tree, or rules.
+    private def parse_tree_part : Array(Syntax::Item)
+      item = if followed_by?(TokenNonterminals::SCHEMA)
+               @parsers.schema.parse
+             elsif followed_by?(TokenNonterminals::TREE)
+               @parsers.tree.parse
+             else
+               @parsers.rules.parse
+             end
+
+      item ? [item.as(Syntax::Item)] : [] of Syntax::Item
     end
 
     # `@source schema` or `@source tree`, not `@source { ... }`.

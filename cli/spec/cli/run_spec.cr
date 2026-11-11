@@ -40,7 +40,7 @@ describe "bake run" do
   end
 
   pending "fails on a warning with --dry and --mode prod" do # TEMP: until its case migrates
-    cwd = project_from("13-layer/008-unknown-neighbour")
+    cwd = project_from("13-layer/008-missing-index-entry")
 
     actual = cli(["run", "--dry", "--mode", "prod"], cwd)
 

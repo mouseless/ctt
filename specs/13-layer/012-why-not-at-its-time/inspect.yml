@@ -1,24 +1,20 @@
-- command: bake inspect annotations 'method::dangerous' --misses
+- command: bake inspect source 'child::reached' --misses
   expected:
   - members:
-    - member: Order.Delete
+    - member: Parent.Kid
       names:
-      - name: dangerous
-        rules: 1
+      - name: reached
         history:
         - action: add
           result: missed
-          expected: expected an owner to match type:annotation(entity[rank]) but none does
-          rule: {line: 25}
-- command: bake inspect annotations 'type::tag' label --misses
+          expected: expected its owner to match node[flag] but it doesn't
+- command: bake inspect source 'node::marked' --misses
   expected:
   - members:
-    - member: Order
+    - member: Parent
       names:
-      - name: tag.label
-        rules: 1
+      - name: marked
         history:
-        - action: edit
+        - action: add
           result: missed
-          expected: expected annotations to include .tag but it has .entity
-          rule: {line: 27}
+          expected: expected .tagged but it has no marks

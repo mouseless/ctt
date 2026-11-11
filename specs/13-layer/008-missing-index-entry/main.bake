@@ -1,0 +1,24 @@
+/* CASE: An index naming no entry warns, and the entry goes last. */
+
+@require "../../layers";
+
+@import source schema "../../source.schema.json";
+
+@layer {
+  tier {
+    audit { index: after(theem); }
+  }
+}
+
+@source tree {
+  "nodes": [
+    { "id": "Plain" },
+    { "id": "Themed" }
+  ]
+}
+
+@source {
+  node !audit { flag: false; }   /* last, after theme */
+
+  node#themed !theme { flag: true; }
+}

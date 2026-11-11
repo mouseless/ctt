@@ -1,0 +1,2 @@
+expected:
+- { code: reads-later, file: main.bake, line: 19, column: 7, severity: warning, message: "reads '.marked', which main.bake:21:3 marks later at the same order" }

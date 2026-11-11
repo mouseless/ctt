@@ -1,10 +1,9 @@
-// waits for @layer
-// /* themes come after the main rules; overrides come last in each tier */
-// @layer {
-//   tier {
-//     theme { index: after(main); }
-//   }
-//   level {
-//     override { index: last; }
-//   }
-// }
+/* themes come after the main rules; overrides come last in each tier */
+@layer {
+  tier {
+    theme { index: after(main); }
+  }
+  level {
+    override { index: last; }
+  }
+}

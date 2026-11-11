@@ -12,8 +12,8 @@ module Bake
   module ErrorMacros
     # An error at a sheet position, which comes first:
     #
-    #   sheet_error PastBoundsError, word : String, message: "'#{word}' is past the slot's bounds"
-    #   raise PastBoundsError.new(position, "max+11")
+    #   sheet_error OrderOutOfBoundsError, word : String, message: "'#{word}' is past the level's bounds"
+    #   raise OrderOutOfBoundsError.new(position, "max+11")
     macro sheet_error(name, *params, message, hint = nil, &block)
       {% base = name.is_a?(Call) ? name.args.first : "::Bake::Diagnostics::SheetError".id %}
       {% type = name.is_a?(Call) ? name.receiver : name %}

@@ -1,7 +1,11 @@
+require "./token_nonterminals"
+
 module Bake::Parsing
   # `property: value;`, with an order, or a child node's block,
   # `ui-route: { path: "orders"; }`.
   class DeclarationParser
+    include TokenNonterminals
+
     LITERALS = {
       "true"  => Syntax::ValueKind::Boolean,
       "false" => Syntax::ValueKind::Boolean,
@@ -51,7 +55,7 @@ module Bake::Parsing
         check_after_value
       end
       check_alone(values)
-      order, default = @parsers.order.parse
+      order, default = read_suffix
       raise Diagnostics::NotSupportedError.new(property.position, "!default") if default
 
       cursor.end_statement
@@ -72,7 +76,7 @@ module Bake::Parsing
 
     # A node's order, if any, up to its `{`.
     private def parse_node(property : String, at : Token) : Syntax::Declaration
-      order, default = @parsers.order.parse
+      order, default = read_suffix
       raise Diagnostics::NotSupportedError.new(at.position, "!default") if default
 
       value = Syntax::Value.new(Syntax::ValueKind::Block, "{…}", cursor.current.position)

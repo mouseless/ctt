@@ -1,5 +1,9 @@
+require "./token_nonterminals"
+
 module Bake::Parsing
   class RuleParser
+    include TokenNonterminals
+
     def initialize(@parsers : ParserRegistry)
     end
 
@@ -13,7 +17,7 @@ module Bake::Parsing
       end
       selectors = parent.selectors.flat_map { |outer| selectors.map(&.nested_in(outer)) } if parent
 
-      order, default = @parsers.order.parse
+      order, default = read_suffix
       @parsers.keeping { raise DefaultPlacementError.new(first.position) if default }
 
       rules = [] of Syntax::Rule

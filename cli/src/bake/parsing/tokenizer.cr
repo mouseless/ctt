@@ -178,7 +178,7 @@ module Bake::Parsing
       end
     end
 
-    # An order runs from '!' to the end of its clause; OrderParser splits it.
+    # An order runs from '!' to the end of its clause; `TokenNonterminals.order` splits it.
     private def read_order : String
       advance
       String.build do |io|

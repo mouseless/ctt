@@ -1,14 +1,18 @@
-import "../../layers";
+/* CASE: A later tier wins, whatever the order its rules are written in. */
 
-define metamodel { src: "../../model.schema.json"; }
-define model { src: "./model.json"; }
+@require "../../layers";
 
-define annotation {
-  entity { target: type; }
+@import source schema "../../source.schema.json";
+
+@source tree {
+  "nodes": [
+    { "id": "Plain" },
+    { "id": "Themed" }
+  ]
 }
 
-annotations {
-  /* themes keep orders plain */
-  type#order !theme { remove: entity; }
-  type { add: entity; }
+@source {
+  node#themed !theme { flag: false; }
+
+  node { flag: true; }
 }

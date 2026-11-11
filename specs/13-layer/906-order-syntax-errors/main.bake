@@ -1,22 +1,11 @@
-define metamodel { src: "../../model.schema.json"; }
+/* CASE: An order's syntax errors are reported together. */
 
-define annotation {
-  ui-route {
-    target: type;
-    path: string?;
-    title: string?;
-  }
-  entity { target: type; }
-}
+@import source schema "../../source.schema.json";
 
-annotations !default {
-  type::ui-route { path: "a" !; }
-  type::ui-route { path: "b" !+5 main; }
-  type::ui-route { path: "c" !main max !theme; }
-  type::ui-route { path: "d" title: "e"; }
-  type# { add: entity; }
-  type[name ~ x] { add: entity; }
-  type[base[name="Order"]] { add: entity; }
-  type:annotation(ui-route[base#order]) { add: entity; }
-  type !default { add: entity; }
+@source !default {
+  node { flag: true !; }
+  node { flag: true !+5 main; }
+  node { flag: true !main base !theme; }
+  node { flag: true !theme !default; }
+  node !default { flag: true; }
 }

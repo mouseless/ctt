@@ -1,12 +1,11 @@
-define metamodel { src: "../../model.schema.json"; }
+/* CASE: A layer's axis and index take only their words. */
 
-define layer {
-  tier {
-    audit { after; }
-    review { beside: main; }
+@layer {
+  axis {
+    audit {}
   }
-}
-
-define layer {
-  level { max; }
+  tier {
+    review { index: beside(main); }
+    later { index: after; }
+  }
 }

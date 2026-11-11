@@ -489,7 +489,7 @@ type { rank: 1 !max+11; }
 ```
 
 ```text
-main.bake:1:16: error: 'max+11' is past the level's bounds, -5000 to +5000 [order-out-of-bounds]
+main.bake:1:17: error: 'max+11' is past the level's bounds, -5000 to +5000 [order-out-of-bounds]
 ```
 
 Stay inside the level, up to its bounds; to come after all of it, use a later
@@ -573,16 +573,19 @@ A tier or a level named `min`, `max`, `absolutemin`, `absolutemax`, `global` or
 
 ```css
 @layer { tier { max { index: last; } } }
+@layer { level { global {} } }
 ```
 
 ```text
 main.bake:1:17: error: 'max' is reserved for offsets [reserved-layer-name]
+main.bake:2:18: error: 'global' is reserved for orders [reserved-layer-name]
 ```
 
 Rename it:
 
 ```css
 @layer { tier { top { index: last; } } }
+@layer { level { everywhere {} } }
 ```
 
 ## `role-conflict`
@@ -646,6 +649,7 @@ errors before it stand, and nothing it leaves open is one.
   type { aliases: "Sale", auto; }
   type { aliases: "Sale", exclude("X"); }
   type { rank:3; }
+  type { title: "Order" !theme !default; }
   type {
 }
 ```
@@ -658,6 +662,7 @@ main.bake:4:24: error: calls are prefix: write 'title(…)' [syntax-error]
 main.bake:5:27: error: 'auto' stands alone, not in a list [syntax-error]
 main.bake:6:27: error: 'exclude()' stands alone, not in a list [syntax-error]
 main.bake:7:14: error: expected whitespace after ':' [syntax-error]
+main.bake:8:32: error: '!default' goes before the order [syntax-error]
 ```
 
 Write what the message expects where it points:
@@ -670,6 +675,7 @@ Write what the message expects where it points:
   type { aliases: "Sale"; aliases: auto; }
   type { aliases: "Sale"; aliases: exclude("X"); }
   type { rank: 3; }
+  type { title: "Order" !default !theme; }
   type {}
 }
 ```

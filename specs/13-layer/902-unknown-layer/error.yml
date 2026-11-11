@@ -1,6 +1,7 @@
 expected:
+  code: unknown-name
   file: main.bake
-  line: 10
+  line: 8
   column: 9
   severity: error
   message: unknown tier or level 'them'; did you mean 'theme'?

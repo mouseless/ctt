@@ -1,12 +1,6 @@
 match: exact
 expected:
-  model:
-    types:
-    - name: Customer
-      $annotations:
-        entity: true
-      properties: []
-      methods: []
-    - name: Order
-      properties: []
-      methods: []
+  source:
+    nodes:
+    - {id: Plain, flag: true, children: []}
+    - {id: Overridden, flag: false, children: []}

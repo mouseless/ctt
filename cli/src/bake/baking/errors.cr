@@ -19,7 +19,7 @@ module Bake::Baking
 
   sheet_error IdEditedError, attribute : String, message: "'#{attribute}' is the node's ID and can't be given"
   sheet_error KindPseudoError, kind : String, message: "write the kind as the element, '#{kind}', not ':#{kind}'"
-  sheet_error LayerAxisError, name : String, axis : String,
+  sheet_error LayerOnBothAxesError, name : String, axis : String,
     message: "'#{name}' is already a #{axis}; a layer is a tier or a level, not both"
   # `empty` on a type with no empty value: a boolean, an enum, a union, a
   # single ref; it shares `TypeMismatchError`'s code.
@@ -52,7 +52,7 @@ module Bake::Baking
   # An unknown kind, with the schema's kinds listed.
   sheet_error UnknownKindError < Diagnostics::UnknownNameError, kind : String, kinds : Enumerable(String),
     message: Diagnostics::Hint.unknown_kind(kind, kinds.to_a)
-  sheet_error UnknownLayerError, name : String, names : Enumerable(String),
+  sheet_error UnknownLayerError < Diagnostics::UnknownNameError, name : String, names : Enumerable(String),
     message: "unknown tier or level '#{name}'#{Diagnostics::Hint.for(name, names)}"
   sheet_error UnquotedTextError, text : String,
     message: "expected a value, found '#{text}'; quote text, as in \"#{text}\""

@@ -1,10 +1,9 @@
-// waits for @layer: a neighbour never defined warns
-// @layer {
-//   tier {
-//     /* compliance is never defined, so audit goes last */
-//     audit { index: after(compliance); }
-//   }
-// }
+@layer {
+  tier {
+    /* compliance is never defined, so audit goes last */
+    audit { index: after(compliance); }
+  }
+}
 
 @require "../../rules/*";
 
@@ -13,6 +12,6 @@
   tree: "../../source.json";
 }
 
-// @source !audit {
-//   type#order method#approve { dangerous: auto; }
-// }
+@source !audit {
+  type#order method#approve { dangerous: auto; }
+}

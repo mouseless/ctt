@@ -1,57 +1,36 @@
-- command: bake inspect annotations 'type#order'
+- command: bake inspect source 'node#themed'
   expected:
   - members:
-    - member: Order
+    - member: Themed
       names:
-      - name: entity
+      - name: flag
         history:
-        - standing: true
-          action: remove
-          result: applied
-          rule: {line: 12, order: T±B+0000}
-        - standing: false
-          action: add
-          result: applied
-          rule: {line: 13, order: M±B+0000}
-- command: bake inspect 'main.bake:13:3'
+        - {standing: true, action: edit, result: applied, value: false, rule: {order: 'T~B+0000'}}
+        - {standing: false, action: edit, result: applied, value: true, rule: {order: 'M~B+0000'}}
+- command: bake inspect 'main.bake:17:3'
   expected:
   - members:
-    - member: Customer
+    - member: Plain
       names:
-      - name: entity
+      - name: flag
         history:
-        - standing: true
-          action: add
-          result: applied
-          rule: {line: 13}
-    - member: Order
+        - {standing: true, action: edit, result: applied, value: true, rule: {order: 'M~B+0000'}}
+    - member: Themed
       names:
-      - name: entity
+      - name: flag
         history:
-        - standing: true
-          action: remove
-          result: applied
-          rule: {line: 12}
-        - standing: false
-          action: add
-          result: applied
-          rule: {line: 13}
-- command: bake inspect 'main.bake:12:3'
+        - {standing: true, action: edit, result: applied, value: false, rule: {order: 'T~B+0000'}}
+        - {standing: false, action: edit, result: applied, value: true, rule: {order: 'M~B+0000'}}
+- command: bake inspect 'main.bake:15:3'
   expected:
   - members:
-    - member: Order
+    - member: Themed
       names:
-      - name: entity
+      - name: flag
         history:
-        - standing: true
-          action: remove
-          result: applied
-          rule: {line: 12}
-        - standing: false
-          action: add
-          result: applied
-          rule: {line: 13}
+        - {standing: true, action: edit, result: applied, value: false, rule: {order: 'T~B+0000'}}
+        - {standing: false, action: edit, result: applied, value: true, rule: {order: 'M~B+0000'}}
 - command: bake inspect 'main.bake:5:1'
   error: {file: main.bake, line: 5, column: 1, message: no rule starts here}
-- command: bake inspect 'main.bake:13:3' --misses
-  error: {file: main.bake, line: 13, column: 3, message: '''--misses on a rule'' is not supported yet'}
+- command: bake inspect 'main.bake:17:3' --misses
+  error: {file: main.bake, line: 17, column: 3, message: '''--misses on a rule'' is not supported yet'}

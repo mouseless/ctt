@@ -1,3 +1,3 @@
 expected:
-- { line: 4, column: 3, message: "unknown setting 'ordr'; did you mean 'order'?" }
-- { line: 10, column: 15, message: unknown annotation 'entty' }
+- { code: unknown-name, file: main.bake, line: 6, column: 3, message: "unknown setting 'order'" }
+- { code: unknown-attribute, file: main.bake, line: 10, column: 10, message: "node has no attribute 'flg'; did you mean 'flag'?" }

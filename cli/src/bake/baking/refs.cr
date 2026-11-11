@@ -24,7 +24,8 @@ module Bake::Baking
       return Functions.check_nodes(value, selectors) if value.kind.call?
 
       given = Domain::Naming.article(ValueChecker::LITERALS[value.kind]? || value.kind.to_s.downcase)
-      raise TypeMismatchError.new(value.position, declaration.property, [Domain::Naming.kebab(kind.references[field])], given)
+      pointed = Domain::Naming.kebab(kind.references[field])
+      raise TypeMismatchError.new(value.position, declaration.property, [pointed], given)
     end
 
     # The nodes a call gives from the node: a single ref takes one, of its

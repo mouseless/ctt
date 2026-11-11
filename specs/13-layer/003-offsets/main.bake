@@ -1,0 +1,22 @@
+/* CASE: Offsets place an order within its level, from zero or an anchor. */
+
+@require "../../layers";
+
+@import source schema "../../source.schema.json";
+
+@source tree {
+  "nodes": [
+    { "id": "Highest" },
+    { "id": "Shifted" }
+  ]
+}
+
+@source {
+  node !max-5 { flag: false; }
+
+  node#highest !absolutemax { flag: true; }
+
+  node#shifted !+10 { flag: true; }
+
+  node !min+5 { flag: true; }
+}

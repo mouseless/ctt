@@ -1,0 +1,22 @@
+/* CASE: A rule reading a mark a later rule at the same order gives warns. */
+
+@import source schema "../../source.schema.json";
+
+@source schema {
+  node {
+    marked: mark?;
+    reader: mark?;
+  }
+}
+
+@source tree {
+  "nodes": [
+    { "id": "Plain" }
+  ]
+}
+
+@source {
+  node.marked { reader: auto; }   /* never sees the mark below */
+
+  node { marked: auto; }
+}

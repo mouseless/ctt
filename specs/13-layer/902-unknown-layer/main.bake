@@ -1,11 +1,9 @@
-import "../../layers";
+/* CASE: An order naming no tier or level fails, with a suggestion. */
 
-define metamodel { src: "../../model.schema.json"; }
+@require "../../layers";
 
-define annotation {
-  entity { target: type; }
-}
+@import source schema "../../source.schema.json";
 
-annotations {
-  type !them { add: entity; }
+@source {
+  node !them { flag: true; }
 }

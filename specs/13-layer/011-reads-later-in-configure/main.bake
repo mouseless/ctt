@@ -1,0 +1,22 @@
+/* CASE: A build reading what a configure in its tier edits warns, as builds run first. */
+
+@import source schema "../../source.schema.json";
+
+@source schema {
+  node {
+    ranked: mark?;
+    rank: number?;
+  }
+}
+
+@source tree {
+  "nodes": [
+    { "id": "Plain" }
+  ]
+}
+
+@source {
+  node[rank] { ranked: auto; }   /* a build: rank comes in the configure phase, after it */
+
+  node { rank: 1; }
+}

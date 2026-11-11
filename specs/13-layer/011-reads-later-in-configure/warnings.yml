@@ -1,0 +1,2 @@
+expected:
+- { code: reads-later, file: main.bake, line: 19, column: 7, severity: warning, message: "reads 'rank', which main.bake:21:3 edits after this build, in the configure phase; build it in a later tier" }

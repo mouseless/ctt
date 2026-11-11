@@ -10,7 +10,6 @@ module Bake::Baking
       @bundle : Loading::Bundle,
       @schema : Domain::Schema?,
       @layers : Layers,
-      @defaults : Hash(String, Syntax::OrderSpec),
     )
       @selectors = SelectorChecker.new(@schema)
     end
@@ -36,7 +35,7 @@ module Bake::Baking
     end
 
     private def collect(target : Syntax::Target, steps : Array(Step), rules : Array(TracedRule)) : Nil
-      base = @layers.resolve(@layers.resolve(Layers::BUILT_IN, @defaults[target.kind]?), target.order)
+      base = @layers.resolve(Layers::BUILT_IN, target.order)
       target.rules.each { |rule| checking { compile_rule(rule, base, steps, rules) } }
     end
 
@@ -84,8 +83,8 @@ module Bake::Baking
 
       configured = @layers.resolve(order, declaration.order)
       given = ValueChecker.given(declaration) unless auto
-      action, phase = mark ? {Action::Mark, Layers::BUILD} : {Action::Field, Layers::CONFIGURE}
-      phase = Layers::BUILD if id || referenced(rule, declaration)
+      action, phase = mark ? {Action::Mark, Layers::PHASE_BUILD} : {Action::Field, Layers::PHASE_CONFIGURE}
+      phase = Layers::PHASE_BUILD if id || referenced(rule, declaration)
       action = Action::Function if value.kind.call?
       action = Action::Ref if value.kind.call? && referenced(rule, declaration)
       steps << step(rule, declaration, action, given, configured, phase, steps.size, auto)
@@ -152,7 +151,7 @@ module Bake::Baking
       built = @layers.resolve(order, declaration.order)
       cleared = JSON::Any.new(nil) if value.kind.null?
       auto = ValueChecker.auto?(value)
-      steps << step(rule, declaration, Action::Child, cleared, built, Layers::BUILD, steps.size, auto)
+      steps << step(rule, declaration, Action::Child, cleared, built, Layers::PHASE_BUILD, steps.size, auto)
     end
 
     # The kind a declaration gives a mark on, if it gives one.
@@ -188,7 +187,7 @@ module Bake::Baking
     ) : Step
       name = declaration.property
       Step.new(rule, declaration, action, name, Domain::Names.id(name), value, @layers.value(order, phase),
-        @layers.name(order, phase), order.global ? nil : order.tier, sequence, auto, phase == Layers::BUILD)
+        @layers.name(order, phase), order.global ? nil : order.tier, sequence, auto, phase == Layers::PHASE_BUILD)
     end
 
     # Marks, child nodes and refs build what exists; every other
@@ -197,7 +196,7 @@ module Bake::Baking
       built = declaration.nil? || marked(rule, declaration) || referenced(rule, declaration) ||
               ChildNodes.held(@schema, @selectors, rule, declaration)
 
-      built ? Layers::BUILD : Layers::CONFIGURE
+      built ? Layers::PHASE_BUILD : Layers::PHASE_CONFIGURE
     end
   end
 end

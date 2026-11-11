@@ -1,5 +1,5 @@
-config {
-  ordr {
-    annotations: theme base;
-  }
+/* CASE: An unknown setting fails, with a suggestion. */
+
+@config {
+  out-dri: "./out";
 }

@@ -1,11 +1,11 @@
-define metamodel { src: "../../model.schema.json"; }
+/* CASE: Errors in settings and in rules are reported together; `order` is no setting. */
 
-config {
-  ordr {
-    annotations: main base;
-  }
+@import source schema "../../source.schema.json";
+
+@config {
+  order: "main";
 }
 
-annotations {
-  type { add: entty; }
+@source {
+  node { flg: true; }
 }

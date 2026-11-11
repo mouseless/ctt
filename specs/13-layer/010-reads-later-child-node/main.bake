@@ -1,0 +1,27 @@
+/* CASE: A rule reading a child node, or its attribute, that a later rule at the same order gives warns. */
+
+@import source schema "../../source.schema.json";
+
+@source schema {
+  node {
+    held: held?;
+    reader: mark?;
+    rank: number?;
+  }
+
+  held { path: string?; }
+}
+
+@source tree {
+  "nodes": [
+    { "id": "Plain" }
+  ]
+}
+
+@source {
+  node.held { reader: auto; }   /* never sees the child node below */
+
+  node[held.path="x"] { rank: 1; }   /* nor its path */
+
+  node { held: { path: "x"; } }
+}

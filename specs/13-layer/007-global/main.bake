@@ -1,15 +1,20 @@
-import "../../layers";
+/* CASE: A global order ignores tiers, an offset alone counting from the first tier's middle. */
 
-define metamodel { src: "../../model.schema.json"; }
-define model { src: "./model.json"; }
+@require "../../layers";
 
-define annotation {
-  entity { target: type; }
+@import source schema "../../source.schema.json";
+
+@source tree {
+  "nodes": [
+    { "id": "Plain" },
+    { "id": "Themed" }
+  ]
 }
 
-annotations {
-  /* between main and theme */
-  type !global +5 { remove: entity; }
-  type { add: entity; }
-  type#customer !theme { add: entity; }
+@source {
+  node !global +5 { flag: false; }   /* after main base, before theme */
+
+  node { flag: true; }
+
+  node#themed !theme { flag: true; }
 }

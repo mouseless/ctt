@@ -1,20 +1,30 @@
-import "../../layers";
+/* CASE: `@layer` adds a tier where its index places it, or last with none. */
 
-define metamodel { src: "../../model.schema.json"; }
-define model { src: "./model.json"; }
+@require "../../layers";
 
-define layer {
+@import source schema "../../source.schema.json";
+
+@layer {
   tier {
-    audit { before: theme; }
+    audit { index: before(theme); }
+    unindexed {}
   }
 }
 
-define annotation {
-  entity { target: type; }
+@source tree {
+  "nodes": [
+    { "id": "Plain" },
+    { "id": "Themed" },
+    { "id": "Unindexed" }
+  ]
 }
 
-annotations {
-  type#customer !theme { add: entity; }
-  type !audit { remove: entity; }
-  type { add: entity; }
+@source {
+  node#themed, node#unindexed !theme { flag: true; }
+
+  node !audit { flag: false; }
+
+  node { flag: true; }
+
+  node#unindexed !unindexed { flag: false; }
 }

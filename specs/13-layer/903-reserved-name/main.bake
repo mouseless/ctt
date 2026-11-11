@@ -1,5 +1,0 @@
-define layer {
-  level {
-    max { at: last; }
-  }
-}

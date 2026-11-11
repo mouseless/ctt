@@ -1,0 +1,7 @@
+/* CASE: An order past its level's bounds fails. */
+
+@import source schema "../../source.schema.json";
+
+@source {
+  node !max+11 { flag: true; }
+}

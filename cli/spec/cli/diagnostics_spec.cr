@@ -11,7 +11,7 @@ describe "bake diagnostics" do
   end
 
   pending "fails on a warning with --mode production" do # TEMP: until its case migrates
-    cwd = project_from("13-layer/008-unknown-neighbour")
+    cwd = project_from("13-layer/008-missing-index-entry")
 
     actual = cli(["--mode", "production"], cwd)
 
@@ -31,7 +31,7 @@ describe "bake diagnostics" do
   end
 
   pending "takes prod for production and dev for development" do # TEMP: until its case migrates
-    cwd = project_from("13-layer/008-unknown-neighbour")
+    cwd = project_from("13-layer/008-missing-index-entry")
 
     prod = cli(["--mode", "prod"], cwd)
     dev = cli(["--mode", "dev"], cwd)

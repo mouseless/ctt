@@ -1,6 +1,0 @@
-match: exact
-expected:
-  model:
-    types:
-    - name: Order
-      rank: 1

@@ -1,8 +1,12 @@
+require "./token_nonterminals"
+
 module Bake::Parsing
   # `@source { ... }`, `@map` and `@target`: an at-rule's rules, after an
   # order. One bake doesn't build yet, `@map` or `@target`, is still parsed,
   # so its syntax errors show, then skipped with a warning.
   class RulesParser
+    include TokenNonterminals
+
     def initialize(@parsers : ParserRegistry)
     end
 
@@ -10,7 +14,7 @@ module Bake::Parsing
       at_rule = cursor.advance
       built = at_rule.text == SheetParser::SOURCE
       @parsers.skipped(at_rule.position, at_rule.text) unless built
-      order, default = @parsers.order.parse
+      order, default = read_suffix
       @parsers.keeping { raise DefaultPlacementError.new(at_rule.position) if default }
 
       open = cursor.expect(TokenKind::LeftBrace, "{")

@@ -1,9 +1,9 @@
+match: exact
 expected:
-  model:
-    types:
-    - name: Order
-      $annotations:
-        entity: { rank: 1 }
-        tag: true
-      methods:
-      - { name: Delete }
+  source:
+    nodes:
+    - id: Parent
+      flag: true
+      tagged: true
+      children:
+      - id: Kid

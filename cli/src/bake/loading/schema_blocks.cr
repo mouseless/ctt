@@ -38,7 +38,8 @@ module Bake::Loading
 
       types = attribute.optional ? [Domain::Schema::OPTIONAL] : [] of String
       default = EMPTY_LIST if attribute.list
-      @schema.declare(keyword, attribute.name, types, required_at(attribute), default, node: kind.name, list: attribute.list)
+      required_at = required_at(attribute)
+      @schema.declare(keyword, attribute.name, types, required_at, default, node: kind.name, list: attribute.list)
     end
 
     # `visible: true;`: a primitive with its default.

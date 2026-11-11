@@ -6,11 +6,11 @@ module Bake::Parsing
     getter config : ConfigParser { ConfigParser.new(self) }
     getter import : ImportParser { ImportParser.new(self) }
     getter export : ExportParser { ExportParser.new(self) }
+    getter layer : LayerParser { LayerParser.new(self) }
     getter schema : SchemaParser { SchemaParser.new(self) }
     getter schema_block : SchemaBlockParser { SchemaBlockParser.new(self) }
     getter tree : TreeParser { TreeParser.new(self) }
     getter rules : RulesParser { RulesParser.new(self) }
-    getter order : OrderParser { OrderParser.new(self) }
     getter rule : RuleParser { RuleParser.new(self) }
     getter selector : SelectorParser { SelectorParser.new(self) }
     getter declaration : DeclarationParser { DeclarationParser.new(self) }

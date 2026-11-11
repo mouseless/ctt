@@ -1,0 +1,24 @@
+/* CASE: `@layer` places a built-in entry too, as any other. */
+
+@require "../../layers";
+
+@import source schema "../../source.schema.json";
+
+@layer {
+  tier {
+    main { index: after(theme); }
+  }
+}
+
+@source tree {
+  "nodes": [
+    { "id": "Plain" },
+    { "id": "Themed" }
+  ]
+}
+
+@source {
+  node#themed !theme { flag: false; }
+
+  node { flag: true; }   /* main runs after theme now */
+}

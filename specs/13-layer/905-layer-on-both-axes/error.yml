@@ -1,1 +1,7 @@
-expected: { line: 8, column: 5, message: "'late' is already a tier; a layer is a tier or a level, not both" }
+expected:
+  code: layer-on-both-axes
+  file: main.bake
+  line: 8
+  column: 5
+  severity: error
+  message: "'late' is already a tier; a layer is a tier or a level, not both"

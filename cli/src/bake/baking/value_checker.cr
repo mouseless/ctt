@@ -57,7 +57,8 @@ module Bake::Baking
       return JSON::Any.new({} of String => JSON::Any) if types.empty?
 
       empty = EMPTY[types.first]? if types.size == 1
-      empty || raise NoEmptyValueError.new(declaration.value.position, declaration.property, types.size == 1 ? types.first : UNION)
+      type = types.size == 1 ? types.first : UNION
+      empty || raise NoEmptyValueError.new(declaration.value.position, declaration.property, type)
     end
 
     # Each of a field's values against the schema's `type`, or its items'

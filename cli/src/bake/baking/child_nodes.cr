@@ -29,7 +29,8 @@ module Bake::Baking
       value = declaration.value
       auto = ValueChecker.auto?(value)
       if value.kind.call?
-        function = Functions::LISTS[value.text]? || raise Diagnostics::NotSupportedError.new(value.position, "#{value.text}()")
+        unbuilt = Diagnostics::NotSupportedError.new(value.position, "#{value.text}()")
+        function = Functions::LISTS[value.text]? || raise unbuilt
         function.check(declaration, list ? [child.keyword] : nil)
       end
       return if auto || value.kind.null? || value.kind.empty? || value.kind.block?

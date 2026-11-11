@@ -15,8 +15,7 @@
   }
 }
 
-// waits for @layer: the theme tier
-// @source !theme {
-//   /* the theme names every entity's page */
-//   type.entity > ui-route { title: "Records"; }
-// }
+@source !theme {
+  /* the theme names every entity's page */
+  type.entity > ui-route { title: "Records"; }
+}
