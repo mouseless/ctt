@@ -1,0 +1,18 @@
+/* CASE: `empty` on a child node isn't built yet. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    child: child?;
+  }
+
+  child {
+    path: string?;
+  }
+}
+
+@source {
+  parent { child: empty; }
+}

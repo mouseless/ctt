@@ -23,6 +23,21 @@ module Bake::Baking
       end
     end
 
+    # The kind of a selector's node at compound `at`: the one it names, or
+    # for `x::a > *`, the kind `a` holds on `x`'s.
+    def kind_of(selector : Syntax::Selector, at : Int32 = selector.compounds.size - 1) : Domain::Kind?
+      schema = @schema || return nil
+      compound = selector.compounds[at]
+      name = SelectorChecker.kind_of(compound)
+      return schema.kind(name) unless name == ANY_KIND && compound.child && at > 0
+
+      part = selector.compounds[at - 1].pseudo_element || return nil
+      owner = kind_of(selector, at - 1) || return nil
+      field = owner.field(part.name) || return nil
+
+      owner.nodes[field]?.try { |held| schema.kinds[held]? }
+    end
+
     # The kind a compound names, as messages say it: `type`, or `member`.
     def self.kind_of(compound : Syntax::Compound) : String
       compound.filters.find(&.is_a?(Filters::KindFilter)).try(&.name) || ANY_KIND
@@ -30,10 +45,25 @@ module Bake::Baking
 
     # Kinds come from the schema; `*` is any, and needs no filter.
     private def check_kinds(selector : Syntax::Selector) : Nil
-      selector.compounds.each do |compound|
+      selector.compounds.each_with_index do |compound, at|
         check_kinds(compound.filters)
         check_attributes(compound)
+        check_step(selector, at)
       end
+    end
+
+    # `x::a`: `a` is an attribute of `x`'s kind or, for a node of any kind,
+    # of some kind.
+    private def check_step(selector : Syntax::Selector, at : Int32) : Nil
+      part = selector.compounds[at].pseudo_element || return
+      schema = @schema || return
+      kind = kind_of(selector, at)
+      kinds = kind ? [kind] : schema.kinds.values
+      return if kinds.any?(&.field(part.name))
+
+      name = kind.try(&.keyword) || ANY_KIND
+      known = kinds.flat_map(&.fields).uniq.map { |field| Domain::Naming.kebab(field) }
+      raise UnknownAttributeError.new(part.position, name, part.name, known)
     end
 
     # `type.entty`, `type[rnk]`: a filter's attribute is the compound's

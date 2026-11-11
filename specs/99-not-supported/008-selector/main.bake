@@ -1,0 +1,15 @@
+/* CASE: A selector not built yet fails as not supported. */
+
+@import source schema "../../source.schema.json";
+
+@source {
+  node#(var(--x)) { flag: true; }
+  node..query { flag: true; }
+  node:rel(query) { flag: true; }
+  node:is(#a) { flag: true; }
+  node ~ node { flag: true; }
+  node -> child { flag: true; }
+  node:root { flag: true; }
+  :scope { flag: true; }
+  node:first-child { flag: true; }
+}

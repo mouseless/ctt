@@ -75,7 +75,7 @@ module Bake::Baking
       edited = id && !rule.block
       emptied = nil.as(JSON::Any?)
       rule.selectors.each do |selector|
-        kind = kind_of(selector)
+        kind = @selectors.kind_of(selector)
         name = kind.try(&.keyword) || SelectorChecker::ANY_KIND
         raise IdEditedError.new(declaration.position) if edited && kind.nil?
         next unless kind
@@ -115,7 +115,7 @@ module Bake::Baking
     private def child_node(rule : Syntax::Rule, declaration : Syntax::Declaration) : Domain::Kind?
       schema = @schema || return nil
       rule.selectors.each do |selector|
-        kinds = kind_of(selector).try { |kind| [kind] } || schema.kinds.values
+        kinds = @selectors.kind_of(selector).try { |kind| [kind] } || schema.kinds.values
         kinds.each do |kind|
           name = kind.field(declaration.property).try { |field| kind.nodes[field]? } || next
           return schema.kinds[name]
@@ -134,6 +134,8 @@ module Bake::Baking
     ) : Nil
       value = declaration.value
       auto = ValueChecker.auto?(value)
+      raise ExcludeOnSingleError.new(value.position, declaration.property) if value.kind.call?
+      raise Diagnostics::NotSupportedError.new(value.position, "empty on a child node") if value.kind.empty?
       unless auto || value.kind.null? || value.kind.block?
         raise TypeMismatchError.new(
           value.position,
@@ -153,24 +155,9 @@ module Bake::Baking
     private def marked(rule : Syntax::Rule, declaration : Syntax::Declaration) : Domain::Kind?
       schema = @schema || return nil
       rule.selectors.each do |selector|
-        kinds = kind_of(selector).try { |kind| [kind] } || schema.kinds.values
+        kinds = @selectors.kind_of(selector).try { |kind| [kind] } || schema.kinds.values
         kinds.find(&.mark?(declaration.property)).try { |kind| return kind }
       end
-    end
-
-    # The kind of a selector's node: its last compound's, or for
-    # `x::a > *`, the kind `a` holds on `x`'s.
-    private def kind_of(selector : Syntax::Selector, at : Int32 = selector.compounds.size - 1) : Domain::Kind?
-      schema = @schema || return nil
-      compound = selector.compounds[at]
-      name = SelectorChecker.kind_of(compound)
-      return schema.kind(name) unless name == SelectorChecker::ANY_KIND && compound.child && at > 0
-
-      part = selector.compounds[at - 1].pseudo_element || return nil
-      owner = kind_of(selector, at - 1) || return nil
-      field = owner.field(part.name) || return nil
-
-      owner.nodes[field]?.try { |held| schema.kinds[held]? }
     end
 
     # A step, placed by its order in its phase.

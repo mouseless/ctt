@@ -2,6 +2,12 @@ module Bake::Parsing
   class SelectorParser
     ATTR = "attr"
 
+    # Bake's own pseudo-classes taking no argument, not built yet.
+    UNBUILT_PSEUDO = {"root", "scope", "first-child", "last-child", "only-child"}
+
+    # Combinators not built yet: `~` and `->`.
+    UNBUILT_COMBINATORS = {TokenKind::Tilde, TokenKind::Arrow}
+
     def initialize(@parsers : ParserRegistry)
     end
 
@@ -11,6 +17,11 @@ module Bake::Parsing
       start = cursor.index
       compounds = [parse_compound(cursor.accept?(TokenKind::Greater))]
       loop do
+        current = cursor.current
+        if current.kind.in?(UNBUILT_COMBINATORS)
+          raise Diagnostics::NotSupportedError.new(current.position, current.text)
+        end
+
         if cursor.accept?(TokenKind::Greater)
           compounds << parse_compound(child: true)
         elsif cursor.current.spaced && compound_start?
@@ -81,6 +92,10 @@ module Bake::Parsing
 
       case marker.kind
       when .colon?
+        if UNBUILT_PSEUDO.includes?(name.text)
+          raise Diagnostics::NotSupportedError.new(marker.position, ":#{name.text}")
+        end
+
         Filters::KindFilter.new(name.text, marker.position, pseudo: true)
       when .hash?
         Filters::NameFilter.new(name.text, marker.position)

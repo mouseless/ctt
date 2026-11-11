@@ -1,0 +1,6 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: Parent
+      child: { excluded: [kept], emptied: [] }

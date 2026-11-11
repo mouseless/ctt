@@ -673,18 +673,21 @@ type { severity: "low"; }
 
 ## `unknown-attribute`
 
-A declaration or an attribute filter naming an attribute the kind its selector
-names doesn't declare, but for a filter on a shadow attribute, the
+A declaration, an attribute filter or a `::x` step naming an attribute the kind
+its selector names doesn't declare, but for a filter on a shadow attribute, the
 [parent](tree.md#parent) or a generated [ID](tree.md#id); on a target, a filter
 is checked against its source's kind. A selector naming no kind, `#order` or
-`*`, skips the nodes lacking it instead.
+`*`, skips the nodes lacking it instead, though a step's attribute must be some
+kind's.
 
 ```css
 type { entty: auto; }
+type::ui-rout > * { path: "orders"; }
 ```
 
 ```text
 main.bake:1:8: error: type has no attribute 'entty'; did you mean 'entity'? [unknown-attribute]
+main.bake:2:5: error: type has no attribute 'ui-rout'; did you mean 'ui-route'? [unknown-attribute]
 ```
 
 Correct the spelling, or declare the attribute in the kind's
@@ -692,6 +695,7 @@ Correct the spelling, or declare the attribute in the kind's
 
 ```css
 type { entity: auto; }
+type::ui-route > * { path: "orders"; }
 ```
 
 ## `unknown-name`

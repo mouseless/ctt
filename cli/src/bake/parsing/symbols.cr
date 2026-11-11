@@ -2,6 +2,7 @@ module Bake::Parsing
   module Symbols
     TABLE = {
       "::" => TokenKind::DoubleColon,
+      "->" => TokenKind::Arrow,
       ":"  => TokenKind::Colon,
       "{"  => TokenKind::LeftBrace,
       "}"  => TokenKind::RightBrace,

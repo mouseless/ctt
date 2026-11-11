@@ -19,6 +19,7 @@ module Bake::Parsing
     DotDot
     Hash
     Greater
+    Arrow
     GreaterEqual
     Less
     LessEqual

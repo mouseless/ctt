@@ -1,0 +1,32 @@
+/* CASE: `exclude()` and `empty` work in a node's block as in a rule. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    child: child?;
+  }
+
+  child {
+    excluded: string*;
+    emptied: string*;
+  }
+}
+
+@source tree {
+  "parents": [
+    { "id": "Parent" }
+  ]
+}
+
+@source {
+  parent {
+    child: {
+      excluded: "kept", "dropped";
+      excluded: exclude("dropped");
+      emptied: "dropped";
+      emptied: empty;
+    }
+  }
+}

@@ -3,10 +3,10 @@
 The item in progress, from the language maturization milestone of
 [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** the corpus migration below, at what's left of `>` and nested
-rules; then lists of child nodes and cross-link. No grammar probe at this
-parking: the migration is halfway, and old-syntax tasks would only report the
-switch; the wrap-up runs one.
+**Pick up here:** the corpus migration below, at this iteration's wrap-up, its
+first bulk up for review; then lists of child nodes and cross-link. No grammar
+probe at this parking: the migration is halfway, and old-syntax tasks would only
+report the switch; the wrap-up runs one.
 
 ## bake: CSS-ify Schema Syntax
 
@@ -30,15 +30,20 @@ turn. An expected error or warning carries its
 - [x] done: `specs/` regrouped by concept; sheet, tree, schema and attribute;
       literal names; extension's marks, a single child node and lists of child
       nodes declared in a block; the spec gaps settled; IDs; lists on
-      attributes; lists of marks
-- [ ] `>` and nested rules ([rule.md](docs/language/rule.md#nested-rules)):
-      built in `04-extension/011`, `07-rule/001` to `004`, `08-selector/009` to
-      `011` and `905` and `13-layer/013`, `::x` as a step to a child node
-      included, a node's block a rule of its own, rules split where a nested
-      rule or a block stands, so each counts as written, and orders taken
-      through nesting; left: a `::x` step naming no attribute of its compound's
-      kind isn't checked (`SelectorChecker#check_attributes`), so it matches
-      nothing
+      attributes; lists of marks; `>` and nested rules, `::x` as a step to a
+      child node, a node's block a rule of its own, orders through nesting
+- [ ] this iteration's wrap-up, a bulk each, reviewed: (1) the gaps under Before
+      closing, `exclude()` on a node lacking the list
+      (`10-function/001-exclude`) among them, done: `::x` checked
+      (`08-selector/906`), `903-unbuilt-selectors` in the new syntax, with `~`,
+      `->`, `:root`, `:scope` and the like not supported, `exclude()` and
+      `empty` in a block (`10-function/002`) and on a single child node
+      (`10-function/902`, `04-extension/904`); (2) the inspect `<property>` drop
+      below, every migrated case opening with its `CASE:` and side notes (the
+      item's Wrap up entry), and a `>` miss's wording (`16-output`'s entry); (3)
+      `sample/`, `README.md` and the `Makefile`'s shows in the new syntax, what
+      isn't built commented out, to comment back in as it's built (the Wrap up
+      entry, but the evals)
 - [ ] inspect: drop the `<property>` argument, settled 2026-11-11; `::x` asks
       about an attribute (`bake inspect source 'child::path'`), in the corpus,
       the CLI specs, [docs/cli.md](docs/cli.md),
@@ -131,11 +136,6 @@ turn. An expected error or warning carries its
       - a rule naming no kind (`*`, `#x`) skips every value check: `* { rank:
         "high"; }` passes, `* { aliases: empty; }` removes instead of emptying
         (`Compiler#field`'s `next unless kind`)
-      - `exclude()` and `empty` in a child node's `{ ... }`: work since a block
-        is a rule of its own (tried on the binary), want their case
-      - `exclude()` or `empty` on a single child node crashes with a `KeyError`
-        instead of `call-failed` (`Compiler#build_child`,
-        `ValueChecker::LITERALS[value.kind]`)
       - a file `$Mark` with a `default` and no `type` takes any type, where the
         literal gives its type (`Schema.mark`)
       - `mark(child)` is accepted, though a mark takes a primitive or a literal

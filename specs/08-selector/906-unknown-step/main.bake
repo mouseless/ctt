@@ -1,0 +1,20 @@
+/* CASE: A `::x` step names an attribute its kind, or some kind, declares. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    child: child?;
+  }
+
+  child {
+    path: string?;
+  }
+}
+
+@source {
+  parent::chlid > * { path: "x"; }   /* parent has no chlid */
+  *::chlid > * { path: "x"; }        /* nor does any kind */
+  *::child > * { path: "x"; }        /* parent has it */
+}
