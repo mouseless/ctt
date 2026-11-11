@@ -10,4 +10,5 @@
   node { flag: exclude(true); }
   node { aliases: exclude(1); }
   node { single: exclude("x"); }
+  node { aliases: exclude(x); }
 }

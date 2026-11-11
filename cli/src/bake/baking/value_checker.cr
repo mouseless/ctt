@@ -63,8 +63,15 @@ module Bake::Baking
     # integer only when it's whole.
     def self.check(declaration : Syntax::Declaration, types : Array(String)) : Nil
       declaration.values.each do |value|
-        value.kind.call? ? value.args.each { |arg| check(declaration, arg, types) } : check(declaration, value, types)
+        value.kind.call? ? value.args.each { |arg| check_argument(declaration, arg, types) } : check(declaration, value, types)
       end
+    end
+
+    # A call's value: a bare name is text left unquoted.
+    private def self.check_argument(declaration : Syntax::Declaration, value : Syntax::Value, types : Array(String)) : Nil
+      raise UnquotedTextError.new(value.position, value.text) if value.kind.name?
+
+      check(declaration, value, types)
     end
 
     private def self.check(declaration : Syntax::Declaration, value : Syntax::Value, types : Array(String)) : Nil

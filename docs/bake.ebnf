@@ -194,16 +194,20 @@ pseudo-element  ::= "::" ( NAME | "any" ) ( "(" filter+ ")" )?
 /* Calls are prefix: `title(attr(id))`. Texts never join side by side:
    `concat()` or `join()` does. */
 expr            ::= term
-term            ::= literal | NAME | call | select | attr | add | part | variable
+term            ::= literal | NAME | call | select | exclude | attr | add | part
+                  | variable
 literal         ::= STRING | NUMBER | "true" | "false" | "none"
                   | "auto" | "empty"
 call            ::= NAME arguments
 arguments       ::= "(" ( expr ( "," expr )* )? ")"
 
 /* The calls whose arguments aren't all expressions: `select()` takes
-   selectors, `attr()` an attribute's name, `of` a node, then a fallback,
-   `add()` a custom property, then a value, and `part()` `key` or `content`. */
+   selectors, `exclude()` items, `select()` and `var()`, `attr()` an
+   attribute's name, `of` a node, then a fallback, `add()` a custom property,
+   then a value, and `part()` `key` or `content`. */
 select          ::= "select" "(" selector-list ")"
+exclude         ::= "exclude" "(" excluded ( "," excluded )* ")"
+excluded        ::= item | select | variable
 attr            ::= "attr" "(" NAME ( "of" expr )? ( "," expr )? ")"
 add             ::= "add" "(" CUSTOM-NAME "," expr ")"
 part            ::= "part" "(" ( "key" | "content" ) ")"

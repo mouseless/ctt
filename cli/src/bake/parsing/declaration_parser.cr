@@ -18,6 +18,9 @@ module Bake::Parsing
     # The functions built so far; any other call isn't supported yet.
     FUNCTIONS = {"exclude"}
 
+    # The only calls `exclude()` takes; any other stands alone.
+    EXCLUDE_ARGUMENTS = {"select", "var"}
+
     # Every function the language designs, built or not: a call to another
     # is an unknown name.
     DESIGNED = {
@@ -167,17 +170,33 @@ module Bake::Parsing
       Syntax::Value.new(kind, token.text, token.position)
     end
 
-    # `exclude("Sale")`: a function and its one argument.
+    # `exclude("Sale")`: a function and its arguments.
     private def parse_call : Syntax::Value
       name = cursor.advance
       cursor.advance
-      arguments = [parse_value]
+      arguments = [parse_argument]
       while cursor.accept?(TokenKind::Comma)
-        arguments << parse_value
+        arguments << parse_argument
       end
       cursor.expect(TokenKind::RightParen, ")")
 
       Syntax::Value.new(Syntax::ValueKind::Call, name.text, name.position, arguments)
+    end
+
+    # One of `exclude()`'s arguments: an item, `select()` or `var()`;
+    # `auto`, `none`, `empty` and any other call stand alone.
+    private def parse_argument : Syntax::Value
+      token = cursor.current
+      call = token.kind.name? && attached_to?(cursor.peek, TokenKind::LeftParen)
+      if call && !EXCLUDE_ARGUMENTS.includes?(token.text) && DESIGNED.includes?(token.text)
+        raise StandAloneError.new(token.position, "#{token.text}()")
+      end
+
+      value = parse_value
+      alone = value.kind.null? || value.kind.empty? || (value.kind.name? && value.text == Baking::ValueChecker::AUTO)
+      raise StandAloneError.new(value.position, value.text) if alone
+
+      value
     end
 
     private def cursor : TokenCursor

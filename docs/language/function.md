@@ -63,21 +63,29 @@ starts from its [source](tree.md#target-tree). A list of nodes merges as any
 
 ```text
 <exclude> =
-exclude ── ( ──┬── <value> ──┬── ) ──▶
-               ▲             ▼
-               ╰───── , ─────╯
+exclude ── ( ──┬──┬── <item> ───┬──┬── ) ──▶
+               ▲  ├── <select> ─┤  ▼
+               │  ╰── <var> ────╯  │
+               ╰──────── , ────────╯
 ```
+
+| Nonterminal | Defined in                           |
+| ----------- | ------------------------------------ |
+| `<item>`    | [Declaration](declaration.md#values) |
 
 `exclude()` takes items out of the list rules fill, nodes or values alike, each
 value it's given; a node lacking the list keeps lacking it. Its values take the
 list's item type, or it's a [type mismatch](errors.md#type-mismatch), and it
-runs in its attribute's phase, the build for a list of marks:
+runs in its attribute's phase, the build for a list of marks. Only strings,
+numbers, names, `select()` and `var()` go in it; `auto`, `none`, `empty` and any
+other call stand alone, a [syntax error](errors.md#syntax-error):
 
 ```css
 @source {
   type#audit-log { keys: exclude(select(property#tenant-id)); }
   type { aliases: exclude("Sale"); }
   type { aliases: exclude("Sale", "Purchase"); }
+  type { aliases: exclude(var(--legacy-aliases)); }
 }
 ```
 

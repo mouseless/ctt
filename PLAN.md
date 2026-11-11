@@ -79,7 +79,7 @@ turn. An expected error or warning carries its
       ref, primitive data (a primitive, a list of them, `json`), a relation, or
       filters on a list of marks (`.tags(...)`) `dot-filter` with a case:
       `MarkFilter` takes any attribute today; calls beyond `exclude()` (built on
-      a list of values: one argument, `DeclarationParser::FUNCTIONS`),
+      a list of values: one or more values, `DeclarationParser::FUNCTIONS`),
       `exclude(select(...))` with `select()`; with the second function, one
       place for the standard library, a `Function` per function holding its
       name, arguments and what it does, which the parser asks for names
