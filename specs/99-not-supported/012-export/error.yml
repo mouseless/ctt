@@ -1,3 +1,2 @@
 expected:
-- { line: 5, column: 3, message: "'pages' is not supported yet" }
-- { line: 6, column: 3, message: "'locale' is not supported yet" }
+- { code: not-supported, line: 5, column: 23, message: "'@export source schema' is not supported yet" }

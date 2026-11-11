@@ -1,0 +1,12 @@
+/* CASE: A declaration not built yet fails as not supported. */
+
+@import source schema "../../source.schema.json";
+
+@source schema {
+  node { name: string?; }
+}
+
+@source {
+  node { name: { "path": "orders" }; }
+  node { name: "x" !default; }
+}

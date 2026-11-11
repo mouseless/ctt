@@ -35,15 +35,16 @@ turn. An expected error or warning carries its
 - [ ] this iteration's wrap-up, a bulk each, reviewed: (1) the gaps under Before
       closing, `exclude()` on a node lacking the list
       (`10-function/001-exclude`) among them, done: `::x` checked
-      (`08-selector/906`), `903-unbuilt-selectors` in the new syntax, with `~`,
-      `->`, `:root`, `:scope` and the like not supported, `exclude()` and
-      `empty` in a block (`10-function/002`) and on a single child node
-      (`10-function/902`, `04-extension/904`); (2) the inspect `<property>` drop
-      below, every migrated case opening with its `CASE:` and side notes (the
-      item's Wrap up entry), and a `>` miss's wording (`16-output`'s entry); (3)
-      `sample/`, `README.md` and the `Makefile`'s shows in the new syntax, what
-      isn't built commented out, to comment back in as it's built (the Wrap up
-      entry, but the evals)
+      (`08-selector/906`), `99-not-supported/008-selector` in the new syntax,
+      with `~`, `->`, `:root`, `:scope` and the like not supported, `exclude()`
+      and `empty` in a block (`10-function/002`) and on a single child node
+      (`10-function/902`, `99-not-supported/004-extension`), and every not-built
+      case gathered in `99-not-supported`, a case per page; (2) the inspect
+      `<property>` drop below, every migrated case opening with its `CASE:` and
+      side notes (the item's Wrap up entry), and a `>` miss's wording
+      (`16-output`'s entry); (3) `sample/`, `README.md` and the `Makefile`'s
+      shows in the new syntax, what isn't built commented out, to comment back
+      in as it's built (the Wrap up entry, but the evals)
 - [ ] inspect: drop the `<property>` argument, settled 2026-11-11; `::x` asks
       about an attribute (`bake inspect source 'child::path'`), in the corpus,
       the CLI specs, [docs/cli.md](docs/cli.md),

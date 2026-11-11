@@ -1,9 +1,0 @@
-define metamodel { src: "../../model.schema.json"; }
-
-define annotation {
-  ui-data {
-    target: property;
-    visible: true;
-    order: 0;
-  }
-}

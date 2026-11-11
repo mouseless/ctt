@@ -1,3 +1,5 @@
-config {
+/* CASE: A custom property isn't built yet. */
+
+@config {
   --base-namespace: "Baked.Playground";
 }

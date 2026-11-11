@@ -1,7 +1,5 @@
-define metamodel { src: "../../model.schema.json"; }
+/* CASE: A schema export isn't built yet. */
 
-export {
-  model: "obj/model.baked.json";
-  pages: "pages/{name;}.page.json";
-  locale: "obj/locale.json";
-}
+@import source schema "../../source.schema.json";
+
+@export source schema "source.schema.json";

@@ -1,21 +1,14 @@
-define metamodel { src: "../../model.schema.json"; }
+/* CASE: A call not built yet fails as not supported. */
 
-define annotation {
-  ui-route {
-    target: type;
-    path: string?;
-  }
+@import source schema "../../source.schema.json";
+
+@source schema {
+  node { name: string?; }
 }
 
-annotations {
-  type::ui-route { path: c(type).name; }
-  type::ui-route { path: plural("order"); }
-  type::ui-route { path: l`Orders`; }
-  type::ui-route { path: l("orders"); }
-  type::ui-route { path: "a" "b"; }
-  type::ui-route { path: "orders", "admin"; }
-  type::ui-route { path: "orders".title(); }
-  type::ui-route { path: { "path": "orders" } }
-  type::ui-route { path: localize`Orders`; }
-  type::ui-route { path: var(--base); }
+@source {
+  node { name: plural("order"); }
+  node { name: var(--base); }
+  node { name: attr(id); }
+  node { name: title("orders"); }
 }

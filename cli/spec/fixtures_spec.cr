@@ -27,7 +27,6 @@ IGNORED_FIXTURES = Set{
   "08-selector/006-attr-filter",
   "08-selector/007-attribute-truthiness",
   "08-selector/901-unknown-filter-property",
-  "08-selector/902-unbuilt-comparisons",
   "08-selector/904-kind-as-pseudo",
   "09-declaration/001-empty-declaration",
   "09-declaration/901-bare-value",
@@ -72,11 +71,6 @@ IGNORED_FIXTURES = Set{
   "16-output/901-error-hint",
   "16-output/902-did-you-mean",
   "16-output/903-several-errors",
-  "99-not-supported/010-function",
-  "99-not-supported/011-target",
-  "99-not-supported/012-export",
-  "99-not-supported/013-layer",
-  "99-not-supported/015-config",
   "baked-coverage",
 }
 # TEMP: baked's conventions as sheets, run like a case until the corpus holds

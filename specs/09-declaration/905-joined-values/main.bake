@@ -1,0 +1,12 @@
+/* CASE: Texts never join side by side, and calls are prefix. */
+
+@import source schema "../../source.schema.json";
+
+@source schema {
+  node { name: string?; }
+}
+
+@source {
+  node { name: "a" "b"; }
+  node { name: "orders".title(); }
+}

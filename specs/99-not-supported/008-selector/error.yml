@@ -8,3 +8,5 @@ expected:
 - { code: not-supported, line: 12, column: 7, message: "':root' is not supported yet" }
 - { code: not-supported, line: 13, column: 3, message: "':scope' is not supported yet" }
 - { code: not-supported, line: 14, column: 7, message: "':first-child' is not supported yet" }
+- { code: not-supported, line: 15, column: 12, message: "'>=' is not supported yet" }
+- { code: not-supported, line: 16, column: 12, message: "'<' is not supported yet" }

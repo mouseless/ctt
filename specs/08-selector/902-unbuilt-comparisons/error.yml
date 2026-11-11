@@ -1,3 +1,0 @@
-expected:
-- { line: 8, column: 12, message: "'>=' is not supported yet" }
-- { line: 9, column: 12, message: "'<' is not supported yet" }

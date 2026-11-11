@@ -35,10 +35,10 @@ module Bake::Parsing
       return parse_node(path.join('.'), property) if node_ahead?
 
       values = [parse_value]
-      unbuilt_after_value
+      check_after_value
       while cursor.accept?(TokenKind::Comma)
         values << parse_value
-        unbuilt_after_value
+        check_after_value
       end
       order, default = @parsers.order.parse
       raise Diagnostics::NotSupportedError.new(property.position, "!default") if default
@@ -100,16 +100,15 @@ module Bake::Parsing
       end
     end
 
-    # After a value: texts side by side and `.title()` conversions.
-    private def unbuilt_after_value : Nil
+    # After a value, what the language never takes: texts side by side, and
+    # a call after its value, `"x".title()`.
+    private def check_after_value : Nil
       current = cursor.current
       if VALUE_STARTS.includes?(current.kind) && !next_declaration?(current)
-        raise Diagnostics::NotSupportedError.new(current.position, "… …")
+        raise JoinedTextsError.new(current.position)
       end
 
-      if current.kind.dot? && !current.spaced
-        raise Diagnostics::NotSupportedError.new(current.position, ".#{cursor.peek.text}()")
-      end
+      raise PostfixCallError.new(current.position, cursor.peek.text) if current.kind.dot? && !current.spaced
     end
 
     # `title: …` after a value missing its ';' starts the next declaration, not

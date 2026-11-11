@@ -209,16 +209,19 @@ specs/00-sheet/902-unclosed-rule/
   [docs/language/README.md](../docs/language/README.md)'s Key Concepts:
   `00-sheet`, `01-tree`, `02-schema`, `03-attribute`, `04-extension`,
   `05-cross-link`, `06-import`, `07-rule`, `08-selector`, `09-declaration`,
-  `10-function`, `11-target`, `12-export`, `13-layer`, `15-config`, then
-  `16-output`. A concept with no case keeps its number free
-  (`14-transformation`). A case goes to the concept it's about. `00-sheet`
-  covers requiring sheets, so any case can share them. A fixture MUST NOT use
-  syntax no earlier group introduced; a case needing a later feature moves to
-  that group. A case before `04-extension` shows what rules did with a primitive
-  attribute, such as the shared schema's `flag`, never a mark. Refer to fixtures
-  by name. Errors live with the feature they break, `9xx-` prefixed; errors one
-  run can report together share a case, never a case per message
-  (`03-attribute/902-declaration-errors`).
+  `10-function`, `11-target`, `12-export`, `13-layer`, `15-config`, `16-output`,
+  then `99-not-supported`, the one group that isn't a concept: what isn't built
+  yet, a case per page numbered after it (`008-selector`), mirroring its warning
+  and free to use any syntax; building a construct takes its line out there and
+  gives it a case in its concept's group. A concept with no case keeps its
+  number free (`14-transformation`). A case goes to the concept it's about.
+  `00-sheet` covers requiring sheets, so any case can share them. A fixture MUST
+  NOT use syntax no earlier group introduced; a case needing a later feature
+  moves to that group. A case before `04-extension` shows what rules did with a
+  primitive attribute, such as the shared schema's `flag`, never a mark. Refer
+  to fixtures by name. Other errors live with the feature they break, `9xx-`
+  prefixed; errors one run can report together share a case, never a case per
+  message (`03-attribute/902-declaration-errors`).
 
 **Sheet style**, in fixtures, the sample and the docs' examples: a sheet reads
 schema, then tree, then rules, a blank line between at-rules, but for one-line

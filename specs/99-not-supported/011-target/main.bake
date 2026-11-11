@@ -1,21 +1,11 @@
-define metamodel { src: "../../model.schema.json"; }
+/* CASE: A map or target block isn't built yet: it's skipped, with a warning. */
 
-define node {
-  button { label: string?; }
+@import source schema "../../source.schema.json";
+
+@map {
+  page::title { content: "x"; }
 }
 
-define relation {
-  owner { from: type; to: type; }
-}
-
-slots {
-  page ::title { add: c(type).methods; }
-}
-
-relations {
-  type { add: owner; }
-}
-
-nodes {
+@target {
   button { label: "Save"; }
 }

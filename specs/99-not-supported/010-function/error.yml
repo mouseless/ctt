@@ -1,11 +1,5 @@
 expected:
-- { line: 11, column: 26, message: "'c()' is not supported yet" }
-- { line: 12, column: 26, message: "'plural()' is not supported yet" }
-- { line: 13, column: 26, message: "'l`…`' is not supported yet" }
-- { line: 14, column: 26, message: "'l()' is not supported yet" }
-- { line: 15, column: 30, message: "'… …' is not supported yet" }
-- { line: 16, column: 34, message: "'…, …' is not supported yet" }
-- { line: 17, column: 34, message: "'.title()' is not supported yet" }
-- { line: 18, column: 26, message: "'{…}' is not supported yet" }
-- { line: 19, column: 26, message: "'localize`…`' is not supported yet" }
-- { line: 20, column: 26, message: "'var()' is not supported yet" }
+- { code: not-supported, line: 10, column: 16, message: "'plural()' is not supported yet" }
+- { code: not-supported, line: 11, column: 16, message: "'var()' is not supported yet" }
+- { code: not-supported, line: 12, column: 16, message: "'attr()' is not supported yet" }
+- { code: not-supported, line: 13, column: 16, message: "'title()' is not supported yet" }

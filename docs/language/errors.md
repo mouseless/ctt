@@ -595,11 +595,15 @@ checking what the sheets mean.
 ```css
 @source {
   type { entity: auto }
+  type { title: "Order" "s"; }
+  type { title: "order".title(); }
 }
 ```
 
 ```text
 main.bake:2:23: error: expected ';' before '}' [syntax-error]
+main.bake:3:25: error: texts never join side by side; concat() joins them [syntax-error]
+main.bake:4:24: error: calls are prefix: write 'title(…)' [syntax-error]
 ```
 
 Write what the message expects where it points:
@@ -607,6 +611,8 @@ Write what the message expects where it points:
 ```css
 @source {
   type { entity: auto; }
+  type { title: concat("Order", "s"); }
+  type { title: title("order"); }
 }
 ```
 
