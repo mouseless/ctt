@@ -7,7 +7,10 @@
     declared: string?;
     integer: integer?;
     number: number?;
+    note: string?;
   }
+
+  child { note: number?; }
 }
 
 @source {
@@ -22,4 +25,5 @@
 
   node { flag: empty; }
   * { flag: "yes"; }   /* checked on every kind with a flag */
+  * { note: "x"; }     /* node takes it, child doesn't */
 }

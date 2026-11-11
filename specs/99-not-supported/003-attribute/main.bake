@@ -1,0 +1,14 @@
+/* CASE: An attribute type not built yet fails as not supported. */
+
+@import source schema "../../source.schema.json";
+
+@source schema {
+  node {
+    either: string | number;
+    size: "s" | "m";
+    data: json?;
+    labels: label-set?;
+  }
+
+  label-set { any: string; }
+}

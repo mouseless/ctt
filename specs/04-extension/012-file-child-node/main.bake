@@ -1,0 +1,17 @@
+/* CASE: A child node declared in a file is built as one declared in a block. */
+
+@import source schema "./source.schema.json";
+
+@source tree {
+  "nodes": [
+    { "id": "Node" }
+  ]
+}
+
+@source {
+  node {
+    child: {
+      path: "built";
+    }
+  }
+}

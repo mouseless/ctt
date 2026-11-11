@@ -128,8 +128,8 @@ down lists:
 A name finds a name in the tree case-insensitively, its dashes dropped, so
 `#order-line` finds `OrderLine`; a [name](sheet.md#names) escapes a `.` as `\.`,
 and backticks match it exactly. `#(...)` takes a computed value, matched
-exactly, and a [generated ID](tree.md#id) is matched by a prefix of 6 hex digits
-at least, case and all:
+exactly, and a [generated ID](tree.md#id) is matched by a prefix of 6 lowercase
+hex digits at least:
 
 ```css
 type#order-line                           /* OrderLine */
@@ -243,8 +243,9 @@ method.initializer ~ method     ~ reaches later siblings
 ```
 
 `>` and `->` take one step each; the compound after either filters where it
-lands, `*` for any. A space never crosses refs or relations, so nothing walks in
-circles.
+lands, `*` for any. A child is a node an attribute holds, alone or as a list's
+item, so `type > property` reaches the items of `properties`. A space never
+crosses refs or relations, so nothing walks in circles.
 
 ## Pseudo-elements
 
@@ -278,9 +279,11 @@ locale::any { content: part(content); }   /* en and fr, each as its source has i
 ```
 
 `::x(...)` keeps the positions whose node matches, without descending into it.
-After `::x`, `>` steps to the node a position holds, and a space reaches it or
-any node below it. A list's positions are its children, counted as CSS counts
-them: every position, or with `of S` only those matching `S`:
+After `::x`, `>` steps to the node it holds, a single child node or a
+position's, and a space reaches that node or any node below it:
+`parent::child > *` is the child node, and `parent::child leaf` a leaf at it or
+under it. A list's positions are its children, counted as CSS counts them: every
+position, or with `of S` only those matching `S`:
 
 ```css
 type::methods(:nth-child(1 of .potential-action):nth-last-child(1 of .potential-action))   /* the only potential action */

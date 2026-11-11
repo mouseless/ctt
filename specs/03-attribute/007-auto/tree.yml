@@ -22,6 +22,7 @@ expected:
       booleanRequired: false
       booleanDefaulted: false
       booleanOptionalDefaulted: false
+      fileDefaulted: file
       children: []
     - id: Kept
       stringRequired: tree

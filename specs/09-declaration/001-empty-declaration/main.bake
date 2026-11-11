@@ -1,18 +1,30 @@
-define metamodel { src: "../../model.schema.json"; }
-define model { "types": [{ "name": "Order" }] }
+/* CASE: A `;` with nothing before it is an empty declaration, skipped. */
 
-define annotation {
-  ui-route {
-    target: type;
-    path: string;
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    flag: boolean?;
+    child: child?;
   }
-  entity { target: type; }
+
+  child {
+    path: string?;
+  }
 }
 
-annotations {
-  /* a ';' after a '}' is an empty declaration, skipped as CSS does */
-  type#order {
-    add: ui-route { path: "orders"; };
-    add: entity;;
+@source tree {
+  "parents": [
+    { "id": "Parent" }
+  ]
+}
+
+@source {
+  parent {
+    child: {
+      path: "orders";
+    };            /* after a '}' */
+    flag: true;;   /* after a ';' */
   }
 }

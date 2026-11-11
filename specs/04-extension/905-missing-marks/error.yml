@@ -1,0 +1,3 @@
+expected:
+- { code: required-missing, line: 7, column: 5, message: "node 'Node' needs a value for 'plain'" }
+- { code: required-missing, line: 21, column: 5, message: "node 'Node' needs a value for 'route'" }

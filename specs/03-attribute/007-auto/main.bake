@@ -1,6 +1,6 @@
 /* CASE: `auto` gives a default, or asks a later rule for a value. */
 
-@import source schema "../../source.schema.json";
+@import source schema "./source.schema.json";
 
 @source schema {
   node {
@@ -67,6 +67,7 @@
     boolean-optional: auto;
     boolean-defaulted: auto;
     boolean-optional-defaulted: auto;
+    file-defaulted: auto;   /* optional, so only auto gives a file's default */
   }
 
   node#kept {   /* auto keeps every value */

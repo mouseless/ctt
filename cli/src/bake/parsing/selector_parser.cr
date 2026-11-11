@@ -170,6 +170,8 @@ module Bake::Parsing
 
       cursor.advance
       value = cursor.current
+      raise Diagnostics::NotSupportedError.new(value.position, "(…)") if value.kind.left_paren?
+
       kind = case value.kind
              when .text?   then Syntax::ValueKind::Text
              when .number? then Syntax::ValueKind::Number
@@ -193,7 +195,9 @@ module Bake::Parsing
 
     # `true`, `false` or `none`; any other name is text left unquoted.
     private def literal_kind(value : Token) : Syntax::ValueKind
-      Parsing::DeclarationParser::LITERALS[value.text]? || raise Baking::BareNameError.new(value.position, value.text)
+      literal = Parsing::DeclarationParser::LITERALS[value.text]?
+
+      literal || raise Baking::UnquotedTextError.new(value.position, value.text)
     end
 
     # The referenced node's filters, brackets included: `[base[is-public]]`.

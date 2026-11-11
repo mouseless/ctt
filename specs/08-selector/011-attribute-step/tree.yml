@@ -6,4 +6,5 @@ expected:
       first: { stepped: true }
       second:
         walked: true
+        nested: true
         inner: { walked: true }

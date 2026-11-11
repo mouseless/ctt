@@ -1,0 +1,9 @@
+/* CASE: A tree written in place is strict JSON: a trailing comma fails. */
+
+@import source schema "../../source.schema.json";
+
+@source tree {
+  "nodes": [
+    { "id": "Listed" },
+  ]
+}

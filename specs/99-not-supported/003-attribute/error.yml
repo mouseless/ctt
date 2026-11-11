@@ -1,0 +1,5 @@
+expected:
+- { code: not-supported, line: 7, column: 20, message: "'|' is not supported yet" }
+- { code: not-supported, line: 8, column: 15, message: "'|' is not supported yet" }
+- { code: not-supported, line: 9, column: 11, message: "'json' is not supported yet" }
+- { code: not-supported, line: 13, column: 15, message: "'any' is not supported yet" }

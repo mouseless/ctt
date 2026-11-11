@@ -8,6 +8,7 @@
     tags: mark(string)*;
     matched: boolean?;
     marked: boolean?;
+    lowered: boolean?;
   }
 }
 
@@ -23,4 +24,5 @@
 
   node[aliases~="Sale"] { matched: true; }
   node[tags~="sale"] { marked: true; }
+  node[aliases~="sale"] { lowered: true; }   /* as written, so Sale isn't sale */
 }

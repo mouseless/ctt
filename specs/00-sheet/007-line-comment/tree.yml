@@ -8,5 +8,8 @@ expected:
     - id: Next
       flag: true
       children: []
+    - id: Joined
+      flag: true
+      children: []
     - id: CommentedOut
       children: []

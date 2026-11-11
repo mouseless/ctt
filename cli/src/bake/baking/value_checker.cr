@@ -25,14 +25,14 @@ module Bake::Baking
     # A bare name in a list is text left unquoted, as `auto` stands alone.
     def self.check_names(declaration : Syntax::Declaration) : Nil
       declaration.values.skip(1).each do |value|
-        raise BareNameError.new(value.position, value.text) if value.kind.name?
+        raise UnquotedTextError.new(value.position, value.text) if value.kind.name?
       end
     end
 
     # Whether a value is `auto`; any other bare name is text left unquoted.
     def self.auto?(value : Syntax::Value) : Bool
       return false unless value.kind.name?
-      raise BareNameError.new(value.position, value.text) unless value.text == AUTO
+      raise UnquotedTextError.new(value.position, value.text) unless value.text == AUTO
 
       true
     end

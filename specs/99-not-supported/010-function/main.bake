@@ -3,7 +3,10 @@
 @import source schema "../../source.schema.json";
 
 @source schema {
-  node { name: string?; }
+  node {
+    name: string?;
+    aliases: string*;
+  }
 }
 
 @source {
@@ -11,4 +14,9 @@
   node { name: var(--base); }
   node { name: attr(id); }
   node { name: title("orders"); }
+  node { aliases: select(child); }
+  node { aliases: concat("a", "b"); }
+  node { aliases: add(--x, "a"); }
+  node { name: part(content); }
+  node { name: from-keys(child); }
 }

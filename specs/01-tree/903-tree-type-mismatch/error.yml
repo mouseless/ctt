@@ -1,4 +1,4 @@
 expected:
-- { code: type-mismatch, file: source.json, line: null, column: null, message: "'flag' takes a boolean, not an integer" }
+- { code: type-mismatch, file: source.json, line: null, column: null, message: "'flag' takes a boolean, not a number" }
 - { code: type-mismatch, file: main.bake, line: 6, column: 14, message: "'flag' takes a boolean, not a string" }
-- { code: type-mismatch, file: main.bake, line: 6, column: 14, message: "'aliases' takes a string, not an integer" }
+- { code: type-mismatch, file: main.bake, line: 6, column: 14, message: "'aliases' takes a string, not a number" }

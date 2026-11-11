@@ -11,6 +11,10 @@
   node#commented { flag: true; } // after a rule, not the next one's reason
   node#next { flag: true; }
 
+  // consecutive lines
+  // make one reason
+  node#joined { flag: true; }
+
   // a rule commented out, its reason and all
   // /* its reason */
   // node#commented-out { flag: true; }

@@ -17,7 +17,8 @@
 @source tree {
   "nodes": [
     { "id": "Defaults" },
-    { "id": "Overridden" }
+    { "id": "Overridden" },
+    { "id": "Fraction" }
   ]
 }
 
@@ -28,5 +29,9 @@
     default-integer: 0;
     default-true: false;
     default-false: true;
+  }
+
+  node#fraction {
+    default-integer: 1.5;   /* 3 declared a number, not an integer */
   }
 }

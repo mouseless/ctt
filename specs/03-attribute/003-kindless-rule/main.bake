@@ -18,4 +18,8 @@
   #shared {   /* #shared also finds a child, which has no flag */
     flag: true;
   }
+
+  * {   /* no kind has flg, so it gives nothing */
+    flg: true;
+  }
 }

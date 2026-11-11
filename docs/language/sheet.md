@@ -39,7 +39,7 @@ typical entry sheet:
 > [!IMPORTANT]
 >
 > Every at-rule may stand in any sheet, `@export` included, and a run with no
-> `@export` builds nothing, `bake inspect` aside.
+> `@export` writes nothing.
 
 This page covers requires, paths, comments and names. The other at-rules have
 pages of their own: [Config](config.md), [Layer](layer.md), [Import](import.md),
@@ -119,9 +119,18 @@ BAKE_LIB=~/bake-lib:/opt/bake bake         # several folders, split like PATH
 
 A path starting with `./`, `../` or `/` is relative to the sheet it's written
 in, or absolute; any other is looked up in the [search paths](#search-paths). A
-glob takes every file it matches, in path order, and matching nothing takes
-nothing; a path naming no file is a build
-[error](errors.md#missing-file).
+path naming no file is a build [error](errors.md#missing-file).
+
+A glob takes every file it matches, sorted by path as text, and matching nothing
+takes nothing:
+
+```text
+./rules/*        every sheet in rules/: @require adds .bake, ./rules/*.bake
+./data/*.json    * within a name
+./modules/**     any depth below modules/, its own files included
+```
+
+So `sheets/later/b.bake` comes before `sheets/z.bake`.
 
 ## Comments
 

@@ -52,4 +52,4 @@
       names:
       - name: number-selected
         history:
-        - {action: add, result: missed, expected: 'expected .number but it has .default-text'}
+        - {action: add, result: missed, expected: 'expected .number but it has .plain, .default-text'}

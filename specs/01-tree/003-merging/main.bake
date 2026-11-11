@@ -1,4 +1,4 @@
-/* CASE: Trees from files and in place merge into one, key by key. */
+/* CASE: Trees from files and in place merge into one, list items by ID. */
 
 @import source {
   schema: "./source.schema.json";

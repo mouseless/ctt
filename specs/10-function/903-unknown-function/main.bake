@@ -1,0 +1,11 @@
+/* CASE: A call to no function the language defines is an unknown name. */
+
+@import source schema "../../source.schema.json";
+
+@source schema {
+  node { aliases: string*; }
+}
+
+@source {
+  node { aliases: exclud("x"); }
+}

@@ -4,8 +4,8 @@
 >
 > Not built yet: target schemas; in `@source schema`, inline JSON Schema, inline
 > kinds (a kind inside a kind, or nested in its `$defs`) and attributes other
-> than primitives, marks and child nodes; and several imported schemas merging,
-> the last one winning instead.
+> than primitives, literals, lists of them, marks and child nodes; and several
+> imported schemas merging, the last one winning instead.
 
 A schema is a tree's shape: its kinds, and the attributes each kind's nodes
 have. This page covers kinds and schema files, leaving attribute types to
@@ -44,7 +44,8 @@ write one in place:
 
 A block holds [attributes](attribute.md) and [kinds](#kind). `JSON-SCHEMA` is
 inline JSON Schema, the block then starting with a string; either form writes
-the same JSON Schema a [schema file](#json-schema) holds.
+the same JSON Schema a [schema file](#json-schema) holds. A block counts
+wherever it stands, after the rules using it too.
 
 > [!NOTE]
 >
@@ -53,8 +54,9 @@ the same JSON Schema a [schema file](#json-schema) holds.
 > ```
 >
 > A schema can also be [imported](import.md) from a file, the block above then
-> adding to it. Several schemas, imported or written, merge as JSON in require
-> order: objects by key, arrays by union.
+> adding to it. Several schemas, imported or written, merge in require order, by
+> key, and an attribute declared again takes its latest declaration whole: its
+> type, and whether it's required.
 
 ## Kind
 
@@ -90,7 +92,9 @@ A schema file is a [JSON Schema](https://json-schema.org/) document that says
 what a block says.
 
 Every `$def` is read as a kind, but the language's own `$` ones, and one nested
-in a kind's `$defs` as its inline kind. The document's own properties are the
+in a kind's `$defs` as its inline kind. A kind's name is its key, kebab-cased:
+`Type` is `type`, and `DataTable/$defs/Column` is `data-table--column`, so a
+block's `type` adds to a file's `Type`. The document's own properties are the
 root's attributes, and [Attribute](attribute.md) shows how each type is written.
 
 The `data-table` kind above, as a file:

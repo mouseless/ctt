@@ -47,9 +47,9 @@ A tree can also be [imported](import.md) from files, found by
 @import source tree "./source.json";
 ```
 
-Without either, a tree is empty; a tree with no schema is a build
-[error](errors.md#missing-schema). A tree is [exported](export.md) as the run
-leaves it.
+Without either, a tree is empty; a tree imported or written with no schema is a
+build [error](errors.md#missing-schema). A tree is [exported](export.md) as the
+run leaves it.
 
 A tree loads through its schema. An attribute the schema doesn't declare is
 never read into it, so no selector, rule or merge sees it, and no export writes
@@ -72,9 +72,20 @@ it; it must be a [string](errors.md#invalid-type), and it's
 [read-only](errors.md#id-edited).
 
 Any other node gets a generated ID: on a kind not declaring ID, or where a node
-has none, even if the schema requires it or gives it a default. It's `x` and 16
-hexadecimal digits, hashed from the node's owner's ref ID, if it has an owner,
-the attribute holding it and its number in a list.
+has none, even if the schema requires it or gives it a default:
+
+```json
+{ "id": "Order", "tags": [{ "text": "sale" }] }
+```
+
+```text
+x23fd9a01c4e7b2d8  ◀── hash of  Order   the owner's ref ID
+                                tags    the attribute holding it
+                                0       its number in the list, if in one
+```
+
+The hash is the implementation's own, 16 lowercase hex digits after `x`, and the
+same tree always gives the same ID.
 
 A list numbers each item as it's loaded or added, from 0, and never reuses a
 number until it's emptied, so a removal changes no other item's ID, while
@@ -112,8 +123,8 @@ rule is unknown:
 ```
 
 A selector's `#cancel` finds a node by its ID, a given one matched as
-[names](selector.md) are and a generated one by a prefix of 6 hex digits at
-least, case and all, while `[id="Cancel"]` matches an ID's text exactly:
+[names](selector.md) are and a generated one by a prefix of 6 lowercase hex
+digits at least, while `[id="Cancel"]` matches an ID's text exactly:
 
 ```css
 method#cancel            /* Cancel, cancel */

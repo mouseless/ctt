@@ -8,6 +8,7 @@
     other: mark?;
     another: mark?;
     given: mark?;
+    late: mark?;
   }
 }
 
@@ -23,4 +24,8 @@
   node.filtered {
     given: auto;
   }
+
+  node.late { flag: true; }      /* a configure, so it sees the mark given below */
+
+  node#unmarked { late: auto; }
 }

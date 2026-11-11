@@ -33,6 +33,12 @@ module Bake::Parsing
     private def parse_exports : Array({String, Syntax::SettingValue})
       unless cursor.current.kind.left_brace?
         kind = read_file_kind
+        if kind.text == SCHEMA && cursor.current.kind.left_brace?
+          open = cursor.advance
+          cursor.skip_block(open)
+          raise Diagnostics::NotSupportedError.new(open.position, "@export #{SOURCE} #{SCHEMA}")
+        end
+
         path = read_out_path
         @parsers.keeping { cursor.expect(TokenKind::Semicolon, ";") }
 

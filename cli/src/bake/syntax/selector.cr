@@ -4,14 +4,27 @@ module Bake::Syntax
     ROOT = ":root"
 
     # This selector nested in a rule selecting with `parent`: the parent's
-    # selector where `&` stands, else a node under the parent's.
+    # selector where `&` stands; opening on `::x`, the parent's node's own
+    # attribute; else a node under the parent's.
     def nested_in(parent : Selector) : Selector
-      index = compounds.index(&.ampersand)
-      return Selector.new(parent.compounds + compounds, "#{parent.text} #{text}") unless index
+      if index = compounds.index(&.ampersand)
+        placed = parent.placed_at(compounds[index])
 
-      placed = parent.placed_at(compounds[index])
+        return Selector.new(compounds[0...index] + placed + compounds[index + 1..], text.sub('&', parent.text))
+      end
+      return Selector.new(parent.compounds + compounds, "#{parent.text} #{text}") unless opens_on_attribute?
 
-      Selector.new(compounds[0...index] + placed + compounds[index + 1..], text.sub('&', parent.text))
+      held = parent.compounds.last.copy_with(pseudo_element: compounds.first.pseudo_element)
+
+      Selector.new(parent.compounds[0...-1] + [held] + compounds[1..], "#{parent.text}#{text}")
+    end
+
+    # `::x > ...`: opening on a node's own attribute, with no element or
+    # filter before it.
+    private def opens_on_attribute? : Bool
+      first = compounds.first
+
+      first.filters.empty? && !first.child && !first.pseudo_element.nil?
     end
 
     # The node this selector's node holds in `attribute`: `x::attribute > *`.

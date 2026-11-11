@@ -2,6 +2,9 @@ module Bake::Parsing
   # `@config`'s body: settings (`name: value;`), nested entries
   # (`name { ... }`) and bare entries (`name;`, `name?;`).
   class ConfigParser
+    # Settings not built yet: the attributes naming a tree's IDs.
+    UNBUILT = {"source-id", "target-id"}
+
     def initialize(@parsers : ParserRegistry)
     end
 
@@ -21,7 +24,9 @@ module Bake::Parsing
 
     private def parse_setting : Syntax::Setting
       current = cursor.current
-      raise Diagnostics::NotSupportedError.new(current.position, current.text) if current.kind.custom_property?
+      if current.kind.custom_property? || UNBUILT.includes?(current.text)
+        raise Diagnostics::NotSupportedError.new(current.position, current.text)
+      end
 
       name = cursor.expect_name
       return parse_block(name) if cursor.current.kind.left_brace?

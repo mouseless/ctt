@@ -2,14 +2,21 @@
 
 > [!WARNING]
 >
-> Not built yet: `!default`, `content`, JSON values, lists of child nodes, and
-> every value but literals, `auto`, `none`, `empty`, commas and a child node's
-> `{ ... }`.
+> Not built yet: `!default`, `content`, `error:`, custom properties, JSON
+> values, lists of child nodes, and every value but literals, `auto`, `none`,
+> `empty`, commas, `exclude()` on a list of values and a child node's `{ ... }`.
 
-A declaration in a [rule](rule.md) gives an attribute a value, its type
-deciding what the value can be ([Attribute](attribute.md)), or sets a custom
-property, `--name`, for [`var()`](function.md#var). `!default` and an order go
-before the `;`, or before a node's `{`.
+A declaration in a [rule](rule.md) gives an attribute a value, its type deciding
+what the value can be ([Attribute](attribute.md)), or sets a custom property,
+`--name`, for [`var()`](function.md#var). `!default` and an order go before the
+`;`, or before a node's `{`.
+
+Whitespace follows the `:`, telling a declaration from a pseudo-class:
+
+```css
+type { flag: true; }   /* a declaration */
+type { flag:true; }    /* a syntax error, as type:first-child is a selector */
+```
 
 Below, `NAME` is an attribute's name, `CUSTOM-NAME` a custom property's, and
 `KIND` a kind's:
@@ -171,9 +178,10 @@ type { --label: attr(rank); }   /* warns: rank is configured in main, after it *
 
 ### Build
 
-A build gives a mark, a child node, a reference or a relation a value, `auto`
-(never a reference's) or `none`, and a built node its ID in its block. [Map
-rules](target.md#map-rules) build too.
+A build gives a mark, a list of marks too, `exclude()` on it included, a child
+node, a reference or a relation a value, `auto` (never a reference's) or `none`,
+and a built node its ID in its block. [Map rules](target.md#map-rules) build
+too.
 
 ```css
 type#order {
@@ -214,10 +222,11 @@ type#order {
 
 ### A single child node
 
-A second `{ ... }` renews the node, dropping what the tree held for it but not
-what rules give it, as renewing comes first. A generated ID stays, and a given
-one is the block's. A rule selecting the node edits it instead, and `!default`
-builds it only while it's empty:
+A `{ ... }` on a node that has the child node already, from the tree or an
+earlier rule, renews it, dropping what the tree held for it, child nodes below
+it included, but not what rules give it, as renewing comes first. Its ID stays,
+generated or the tree's, unless the block gives one. A rule selecting the node
+edits it instead, and `!default` builds it only while it's empty:
 
 ```css
 type#order { ui-data: { title: "Order"; } }                              /* builds or renews it */

@@ -1,0 +1,14 @@
+{
+  "properties": {
+    "nodes": { "type": "array", "items": { "$ref": "#/$defs/Node" } }
+  },
+  "$defs": {
+    "Node": {
+      "required": ["id", "note"],
+      "properties": {
+        "id": { "type": "string" },
+        "note": { "type": "string" }
+      }
+    }
+  }
+}

@@ -12,14 +12,19 @@
 @source tree {
   "nodes": [
     { "id": "Listed", "aliases": ["Sale", "Purchase"], "tags": ["sale", "new"] },
-    { "id": "Unlisted" }
+    { "id": "Unlisted" },
+    { "id": "Readded", "aliases": ["Sale"] }
   ]
 }
 
 @source {
+  node[tags~="sale"] { flag: true; }   /* reads the list after the exclude below, built first */
+
   node { aliases: exclude("Sale"); }   /* takes a value out */
 
   node { tags: exclude("sale"); }   /* from a list of marks too */
 
-  node[tags~="new"] { flag: true; }   /* built, so a configure reads it, unwarned */
+  node#readded { aliases: "Sale"; }               /* written after, so Sale is back */
+
+  node#readded { aliases: exclude("Absent"); }   /* nothing to take out */
 }

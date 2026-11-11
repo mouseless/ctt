@@ -20,7 +20,8 @@
     { "id": "Nested" },
     { "id": "Block" },
     { "id": "Own" },
-    { "id": "Inside" }
+    { "id": "Inside" },
+    { "id": "Deeper" }
   ]
 }
 
@@ -65,5 +66,17 @@
       path: "higher" !+10;   /* wins, though written first */
       path: "lower";
     }
+  }
+
+  parent#deeper {
+    child: !+20 {
+      & {                   /* +20, its block's */
+        path: "nested";
+      }
+    }
+  }
+
+  parent#deeper::child > * {
+    path: "plain" !+10;
   }
 }

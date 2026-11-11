@@ -66,8 +66,10 @@ starts from its [source](tree.md#target-tree). A list of nodes merges as any
 exclude ── ( ── <value> ── ) ──▶
 ```
 
-`exclude()` takes items out of the list rules fill, nodes or values alike; a
-node lacking the list keeps lacking it:
+`exclude()` takes items out of the list rules fill, nodes or values alike, one
+value a call; a node lacking the list keeps lacking it. Its value takes the
+list's item type, or it's a [type mismatch](errors.md#type-mismatch), and it
+runs in its attribute's phase, the build for a list of marks:
 
 ```css
 @source {

@@ -1,2 +1,3 @@
 expected:
 - { code: not-supported, line: 5, column: 23, message: "'@export source schema' is not supported yet" }
+- { code: not-supported, line: 7, column: 23, message: "'@export source schema' is not supported yet" }

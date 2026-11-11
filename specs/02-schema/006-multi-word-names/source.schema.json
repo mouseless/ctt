@@ -1,0 +1,13 @@
+{
+  "properties": {
+    "dataTables": { "type": "array", "items": { "$ref": "#/$defs/DataTable" } }
+  },
+  "$defs": {
+    "DataTable": {
+      "properties": {
+        "id": { "type": "string" },
+        "uiTitle": { "type": "string" }
+      }
+    }
+  }
+}

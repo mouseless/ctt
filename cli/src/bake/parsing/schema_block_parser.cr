@@ -6,8 +6,10 @@ module Bake::Parsing
     PRIMITIVES = ["string", "number", "integer", "boolean"]
     # The type words not built yet; any other name is a primitive or a kind.
     UNBUILT_TYPES = ["json", "any", "ref", "rel"]
-    BOOLEANS      = {"true" => true, "false" => false}
-    MARK          = "mark"
+    # `any` as a name, for any key of a key-value object, isn't built yet.
+    ANY      = "any"
+    BOOLEANS = {"true" => true, "false" => false}
+    MARK     = "mark"
     # `mark` alone is `mark(true)`.
     MARK_TYPE    = "boolean"
     MARK_DEFAULT = JSON::Any.new(true)
@@ -24,6 +26,7 @@ module Bake::Parsing
         @parsers.recovering do
           name = cursor.expect_name
           next kinds << parse_kind(name) if cursor.current.kind.left_brace?
+          raise Diagnostics::NotSupportedError.new(name.position, name.text) if name.text == ANY
 
           attributes << parse_attribute(name)
         end
@@ -45,6 +48,7 @@ module Bake::Parsing
       return parse_mark(name) if cursor.current.kind.name? && cursor.current.text == MARK
 
       type = parse_type
+      refuse_union
       optional = cursor.accept?(TokenKind::Question)
       list = !optional && cursor.accept?(TokenKind::Star)
       cursor.end_statement
@@ -56,6 +60,7 @@ module Bake::Parsing
     # type the literal's.
     private def parse_default(name : Token) : Syntax::SchemaAttribute
       literal = cursor.advance
+      refuse_union
       optional = cursor.accept?(TokenKind::Question)
       cursor.end_statement
       type, value = default(literal)
@@ -87,6 +92,13 @@ module Bake::Parsing
       cursor.end_statement
 
       Syntax::SchemaAttribute.new(name.text, name.position, type, position, optional, default, mark: true, list: list)
+    end
+
+    # `string | number` or `"low" | "high"`: unions and enums aren't built
+    # yet.
+    private def refuse_union : Nil
+      current = cursor.current
+      raise Diagnostics::NotSupportedError.new(current.position, current.text) if current.kind.pipe?
     end
 
     # The type a literal gives, and its value as JSON.

@@ -2,8 +2,10 @@
 
 > [!WARNING]
 >
-> Not built yet: a line and column inside a schema file, so
-> [`external-ref`](#external-ref) points at the file.
+> Not built yet: a line and column for a value's error inside a schema or tree
+> file, so it points at the file, and inside a tree written in place, so it
+> points at its `{`. Invalid JSON points at where it breaks, in a file or in
+> place.
 
 Every error below fails the build, pointing at the rule and, when it has one,
 its reason. A warning uses the same format: a development build
@@ -12,11 +14,27 @@ build (`--mode production`) fails on it.
 
 A build runs in stages, and stops after the first one with an error:
 
-1. reading the sheets: syntax, requires and at-rules
-2. loading the schema
-3. loading the tree
-4. checking the rules
-5. running them: required attributes
+```text
+┌───────────────────┐
+│ 1 read the sheets ├── syntax, requires, at-rules
+└─────────┬─────────┘
+          ▼
+┌─────────┴─────────┐
+│ 2 load the schema ├── its files, their paths checked then
+└─────────┬─────────┘
+          ▼
+┌─────────┴─────────┐
+│ 3 load the tree   ├── its files, their paths checked then
+└─────────┬─────────┘
+          ▼
+┌─────────┴─────────┐
+│ 4 check the rules ├── kinds, attributes, values
+└─────────┬─────────┘
+          ▼
+┌─────────┴─────────┐
+│ 5 run them        ├── required attributes, a list given to a single value
+└───────────────────┘
+```
 
 Each stage goes on past a mistake and reports every error at once, each with
 its code:
@@ -26,6 +44,11 @@ $ bake
 main.bake:4:15: error: type has no attribute 'entty'; did you mean 'entity'? [unknown-attribute]
 main.bake:5:17: error: method has no attribute 'dangeros'; did you mean 'dangerous'? [unknown-attribute]
 ```
+
+The errors of a stage come in an order a run keeps: a schema or tree file's
+first, then the sheets' in require order, each sheet's by line. While reading, a
+sheet's missing requires follow what reading it finds, and the sheets it
+requires follow it.
 
 Each section below shows faulty code, the message it gets, and the fix.
 
@@ -270,15 +293,15 @@ every export:
 
 ## `invalid-json`
 
-A tree file that isn't valid JSON, at the line and column where it stops being
-valid.
+A tree, in a file or written in place, that isn't valid JSON, at the line and
+column where it stops being valid.
 
 ```json
 { "types": [{ "id": "Order" },] }
 ```
 
 ```text
-source.json:1:31: error: unexpected ']' [invalid-json]
+source.json:1:31: error: unexpected token ']' [invalid-json]
 ```
 
 Correct the file; a trailing comma, as here, is the usual cause:
@@ -290,22 +313,24 @@ Correct the file; a trailing comma, as here, is the usual cause:
 ## `invalid-type`
 
 A type the language refuses, in a schema block or file: a list of marks with no
-type, which could hold `true` alone, a mark of a kind, which holds a primitive,
-or an ID declared as anything but a string.
+type, which could hold `true` alone, or with a literal, `mark(false)*`; a mark
+of a kind, which holds a primitive; or an ID declared as anything but a string.
 
 ```css
 @source schema {
   type {
     flags: mark*;
-    owner: mark(type);
+    owner: mark(method);
     id: number;
   }
+
+  method {}
 }
 ```
 
 ```text
 main.bake:3:12: error: 'flags' is a list of marks and needs a type [invalid-type]
-main.bake:4:17: error: 'owner' is a mark and takes a primitive or a literal, not a type [invalid-type]
+main.bake:4:17: error: 'owner' is a mark and takes a primitive or a literal, not a method [invalid-type]
 main.bake:5:9: error: type's ID 'id' must be a string [invalid-type]
 ```
 
@@ -318,6 +343,8 @@ Give the marks a primitive, and the ID a string:
     owner: mark(string);
     id: string;
   }
+
+  method {}
 }
 ```
 
@@ -372,13 +399,15 @@ A `@require`, or a path in `@import`, naming no file. A path starting with
 
 ```css
 @require "./theme.bake";
+@require "acme/theme";
 ```
 
 ```text
 main.bake:1:10: error: no file './theme.bake' [missing-file]
+main.bake:2:10: error: no file 'acme/theme' in the search paths [missing-file]
 ```
 
-Correct the path, relative to the sheet:
+Correct the path, relative to the sheet, or add the search path holding it:
 
 ```css
 @require "./theme/base.bake";
@@ -446,14 +475,18 @@ Import its schema, or write it in `@source schema` ([Schema](schema.md)):
 ## `not-supported`
 
 A part of the language not built yet, as each page's warning lists. A whole
-`@map` or `@target` is a warning instead: the run skips it and runs the rest.
+`@map` or `@target`, a target schema or tree, `@import target` and
+`@export target` are a warning instead: the run skips it whole, its paths
+unchecked, and runs the rest.
 
 ```css
 @source { type { title: plural(attr(id)); } }
+@map { page::title { content: "Orders"; } }
 ```
 
 ```text
 main.bake:1:25: error: 'plural()' is not supported yet [not-supported]
+main.bake:2:1: warning: '@map' is not supported yet; skipped [not-supported]
 ```
 
 Leave the part out until it's built; the page's warning says what isn't.
@@ -508,9 +541,9 @@ Give the reading rule a later order, or move it to a later tier
 
 ## `required-missing`
 
-A required attribute still missing when the run ends, or an optional one an
-`auto` asked for, pointing at the `auto`; on the target, a required attribute no
-rule fills.
+A required attribute still missing when the run ends, pointing at where it's
+declared, or an optional one an `auto` asked for, pointing at the declaration
+giving the `auto`; on the target, a required attribute no rule fills.
 
 ```css
 @target schema {
@@ -602,6 +635,8 @@ checking what the sheets mean.
   type { title: "Order" "s"; }
   type { title: "order".title(); }
   type { aliases: "Sale", auto; }
+  type { aliases: "Sale", exclude("X"); }
+  type { rank:3; }
 }
 ```
 
@@ -610,6 +645,8 @@ main.bake:2:23: error: expected ';' before '}' [syntax-error]
 main.bake:3:25: error: texts never join side by side; concat() joins them [syntax-error]
 main.bake:4:24: error: calls are prefix: write 'title(…)' [syntax-error]
 main.bake:5:27: error: 'auto' stands alone, not in a list [syntax-error]
+main.bake:6:27: error: 'exclude()' stands alone, not in a list [syntax-error]
+main.bake:7:14: error: expected whitespace after ':' [syntax-error]
 ```
 
 Write what the message expects where it points:
@@ -620,6 +657,8 @@ Write what the message expects where it points:
   type { title: concat("Order", "s"); }
   type { title: title("order"); }
   type { aliases: "Sale"; aliases: auto; }
+  type { aliases: "Sale"; aliases: exclude("X"); }
+  type { rank: 3; }
 }
 ```
 
@@ -662,25 +701,33 @@ page { path: "orders"; }
 
 ## `type-mismatch`
 
-A value of a type its attribute doesn't take, given by a rule or read from a
-tree, JSON given to a single-value attribute neither typed `json` nor a node
-included, or `empty` given to a boolean, an enum, a union or a single ref, which
-have no empty value.
+A value of a type its attribute doesn't take, given by a rule, `exclude()`'s
+included, or read from a tree, JSON given to a single-value attribute neither
+typed `json` nor a node included, or `empty` given to a boolean, an enum, a
+union or a single ref, which have no empty value. The message names a value by
+its type, any number as a number, whether a sheet or a tree gives it; an integer
+given a fraction names the fraction.
 
 ```css
 type { rank: "high"; }
+type { count: 1.5; }
+type { aliases: exclude(1); }
 type { severity: empty; }
 ```
 
 ```text
 main.bake:1:14: error: 'rank' takes a number, not a string [type-mismatch]
-main.bake:2:18: error: 'severity' is an enum and has no empty value [type-mismatch]
+main.bake:2:15: error: 'count' takes an integer, not 1.5 [type-mismatch]
+main.bake:3:25: error: 'aliases' takes a string, not a number [type-mismatch]
+main.bake:4:18: error: 'severity' is an enum and has no empty value [type-mismatch]
 ```
 
 Give a value of the attribute's type ([Attribute](attribute.md)):
 
 ```css
 type { rank: 3; }
+type { count: 1; }
+type { aliases: exclude("Sale"); }
 type { severity: "low"; }
 ```
 
@@ -714,8 +761,9 @@ type::ui-route > * { path: "orders"; }
 ## `unknown-name`
 
 An at-rule, a kind, a type, a tier, a level, a function or a setting that
-nothing defines. The message names the closest known one, and for a kind also
-lists the schema's kinds, or the five closest of a schema with more.
+nothing defines. The message names the closest known one, when one is close, and
+for a kind also lists the schema's kinds: its only one, all of a few, or the
+five closest of a schema with more, with how many it has in all.
 
 ```css
 @sorce { type { entity: auto; } }
@@ -723,6 +771,16 @@ lists the schema's kinds, or the five closest of a schema with more.
 
 ```text
 main.bake:1:1: error: unknown at-rule '@sorce'; did you mean '@source'? [unknown-name]
+```
+
+A kind, in a sheet that otherwise reads:
+
+```css
+@source { typ { entity: auto; } }
+```
+
+```text
+main.bake:1:11: error: unknown kind 'typ'; did you mean 'type'? The schema's kinds are type and method [unknown-name]
 ```
 
 Correct the spelling, or define the name: a kind in a [schema](schema.md), a
@@ -734,20 +792,24 @@ tier or a level in [`@layer`](layer.md):
 
 ## `unquoted-text`
 
-Text in a filter without quotes: text is always quoted.
+Text without quotes, in a filter or as a value, alone or in a list: text is
+always quoted.
 
 ```css
 method[id^=get] { dangerous: auto; }
+type { title: orders; }
 ```
 
 ```text
 main.bake:1:12: error: expected a value, found 'get'; quote text, as in "get" [unquoted-text]
+main.bake:2:15: error: expected a value, found 'orders'; quote text, as in "orders" [unquoted-text]
 ```
 
 Quote it:
 
 ```css
 method[id^="Get"] { dangerous: auto; }
+type { title: "orders"; }
 ```
 
 ## `write-failed`

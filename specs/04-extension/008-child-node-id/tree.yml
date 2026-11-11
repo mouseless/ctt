@@ -7,3 +7,7 @@ expected:
         id: main
         matched: true
         marked: true
+    - id: Keeps
+      child: { id: Tree, marked: true }
+    - id: Replaces
+      child: { id: other }

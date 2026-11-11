@@ -1,0 +1,23 @@
+/* CASE: A mark still missing at the end fails, if required or auto asked. */
+
+@import source schema "../../source.schema.json";
+
+@source schema {
+  node {
+    plain: mark;
+    route: mark(string)?;
+  }
+}
+
+@source tree {
+  "nodes": [
+    { "id": "Node" }
+  ]
+}
+
+@source {
+  node {
+    plain: none;   /* required, and cleared */
+    route: auto;   /* typed with no default, so auto asks for a value */
+  }
+}

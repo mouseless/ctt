@@ -1,0 +1,31 @@
+/* CASE: A block builds its node, then configures its values after builds. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    child: child?;
+  }
+
+  child {
+    path: string?;
+    marked: mark?;
+  }
+}
+
+@source tree {
+  "parents": [
+    { "id": "Parent" }
+  ]
+}
+
+@source {
+  parent {
+    child: {
+      path: "x";
+    }
+  }
+
+  parent child[path="x"] { marked: auto; }   /* a build, so the path isn't there yet */
+}

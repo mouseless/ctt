@@ -1,0 +1,16 @@
+/* CASE: A required sheet applies where its @require stands. */
+
+@import source {
+  schema: "../../source.schema.json";
+  tree: "./source.json";
+}
+
+@source {
+  node { flag: true; }   /* before the require, so the later sheet overrides it */
+}
+
+@require "./later";
+
+@source {
+  node#last { flag: true; }   /* after the require, so it wins */
+}

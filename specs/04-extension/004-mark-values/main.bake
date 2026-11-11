@@ -4,6 +4,7 @@
 
 @source schema {
   node {
+    plain: mark;
     default-false: mark(false);
     default-true: mark(true);
     default-text: mark("/");

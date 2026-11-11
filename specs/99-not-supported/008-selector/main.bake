@@ -14,4 +14,8 @@
   node:first-child { flag: true; }
   node[flag>=3] { flag: true; }
   node[flag<5] { flag: true; }
+  node[flag=(true)] { flag: true; }
+  node:not(#a) { flag: true; }
+  node:has(child) { flag: true; }
+  node::children(:first-child) { flag: true; }
 }

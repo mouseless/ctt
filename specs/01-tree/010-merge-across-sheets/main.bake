@@ -1,0 +1,11 @@
+/* CASE: Trees merge in require order, across sheets. */
+
+@import source schema "../../source.schema.json";
+
+@require "./base";
+
+@source tree {
+  "nodes": [
+    { "id": "Merged", "flag": true }
+  ]
+}

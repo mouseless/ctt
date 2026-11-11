@@ -1,9 +1,17 @@
-/* CASE: A file mark with a default and no type takes the default's type. */
+/* CASE: A mark's default gives its type, in a file as in a block. */
 
 @import source schema "./source.schema.json";
+
+@source schema {
+  node { route: mark("/")?; }
+}
 
 @source {
   node {
     hidden: "yes";
+  }
+
+  node {
+    route: 1;
   }
 }

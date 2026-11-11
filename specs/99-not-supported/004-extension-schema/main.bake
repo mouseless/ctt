@@ -1,0 +1,7 @@
+/* CASE: A child node of any kind, `any`, isn't built yet. */
+
+@import source schema "../../source.schema.json";
+
+@source schema {
+  node { holder: any?; }
+}

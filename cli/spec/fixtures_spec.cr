@@ -28,7 +28,6 @@ IGNORED_FIXTURES = Set{
   "08-selector/007-attribute-truthiness",
   "08-selector/901-unknown-filter-property",
   "08-selector/904-kind-as-pseudo",
-  "09-declaration/001-empty-declaration",
   "09-declaration/902-unquoted-text",
   "09-declaration/903-bracketed-list",
   "09-declaration/904-misplaced-declarations",

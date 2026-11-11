@@ -6,14 +6,11 @@ expected:
       middles:
       - id: KeepsDefault
         given: true
-        untyped: 2
         defaulted: default
         inners:
         - id: Unselected
-          enumerated: a
         - id: Selected
           given: true
-          enumerated: b
       - id: GivenDefault
         given: true
         defaulted: given

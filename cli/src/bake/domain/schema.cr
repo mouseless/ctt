@@ -10,6 +10,9 @@ module Bake::Domain
     DEFAULT    = "default"
     REQUIRED   = "required"
     TYPE       = "type"
+    ENUM       = "enum"
+    ANY_OF     = "anyOf"
+    ANY_KEY    = "additionalProperties"
     X_REF      = "x-ref"
     ROOT       = "(root)"
     # The root as messages name it.
@@ -87,7 +90,9 @@ module Bake::Domain
       field = kind.field(name) || Naming.camel(name)
       children = list && node ? kind.children.reject(&.[0].==(field)) + [{field, node}] : kind.children
       nodes = node && !list ? kind.nodes.merge({field => node}) : kind.nodes
-      required = required_at ? kind.required.merge({field => required_at.as(Position | String)}) : kind.required
+      # The latest declaration decides whether it's required.
+      required = kind.required.reject(field)
+      required_at.try { |at| required = required.merge({field => at.as(Position | String)}) }
       defaults = default ? kind.defaults.merge({field => default}) : kind.defaults
       marks = mark ? kind.marks | [field] : kind.marks - [field]
       declared = kind.copy_with(
@@ -134,6 +139,7 @@ module Bake::Domain
         property[DEFAULT]?.try { |value| defaults[field] = value }
         property[TYPE]?.try { |type| types[field] = type.as_a?.try(&.compact_map(&.as_s?)) || [type.as_s? || next] }
         mark(field, property, types, defaults, marks, file, errors)
+        unbuilt(field, property).try { |type| errors << UnbuiltTypeError.new(file, type) }
         property[X_REF]?.try(&.as_s?).try do |target|
           raise UnknownRefKindError.new(target) unless names.includes?(target)
 
@@ -149,7 +155,9 @@ module Bake::Domain
       end
 
       listed = schema[REQUIRED]?.try(&.as_a?) || [] of JSON::Any
-      required = listed.compact_map(&.as_s?).to_h { |field| {field, file.as(Position | String)} }
+      # A `null` among a property's types makes it optional, as `?` does.
+      fields = listed.compact_map(&.as_s?).reject { |field| types[field]?.try(&.includes?(OPTIONAL)) }
+      required = fields.to_h { |field| {field, file.as(Position | String)} }
 
       if ((types[Node::ID_ATTRIBUTE]? || [] of String) - [OPTIONAL, ID_TYPE]).any?
         errors << IdTypeError.new(file, name == ROOT ? ROOT_SHOWN : Naming.kebab(name), Node::ID_ATTRIBUTE)
@@ -200,6 +208,22 @@ module Bake::Domain
       when String     then "string"
       when Int, Float then "number"
       end
+    end
+
+    # What a property declares that isn't built yet: a `$` type but `$Mark`,
+    # `json` written as `{}`, an enum, a union, or `any` as a name.
+    private def self.unbuilt(field : String, property : JSON::Any) : String?
+      own = reference(property) || property[ITEMS]?.try { |item| reference(item) }
+      return own if own && own.starts_with?('$') && "#{LOCAL}#{own}" != MARK
+
+      name = Naming.kebab(field)
+      return "#{name}: {}" if property.as_h?.try(&.empty?)
+      return "#{name}: #{ENUM}" if property[ENUM]?
+      return "#{name}: #{ANY_OF}" if property[ANY_OF]?
+      return "#{name}: #{ANY_KEY}" if property[ANY_KEY]?
+
+      types = property[TYPE]?.try(&.as_a?).try { |list| list.compact_map(&.as_s?) - [OPTIONAL] }
+      "#{name}: #{types.join(" | ")}" if types && types.size > 1
     end
 
     private def self.properties(schema : JSON::Any) : Hash(String, JSON::Any)

@@ -1,0 +1,5 @@
+match: exact
+expected:
+  source:
+    dataTables:
+    - { id: Orders, uiTitle: Orders, pageSize: 10 }

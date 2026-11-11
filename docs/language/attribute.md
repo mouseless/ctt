@@ -2,8 +2,8 @@
 
 > [!WARNING]
 >
-> Not built yet: `any` as a name, unions, `json`, `empty` on a child node or
-> `json`, and a schema file's `$` types but `$Mark`.
+> Not built yet: `any` as a name, unions and enums, `json`, `empty` on a child
+> node or `json`, and a schema file's `$` types but `$Mark`.
 
 An attribute is a node's named value, declared in its [kind](schema.md#kind)'s
 block with its type. Below, `NAME` is a [name](sheet.md#names):
@@ -80,10 +80,10 @@ empty value.
 ```
 
 The tree stores each attribute under its key, and leaves out one given `none`. A
-rule's kebab-case name finds a key as [names](selector.md) do, case aside and
-dashes dropped, while an export writes a name the schema declares in camelCase,
-e.g. `uiData` for `ui-data`. A key under `any` is data, kept as the tree holds
-it, from source to export, e.g. `Order` or `en-US`.
+rule writes a key in kebab case, found as [names](selector.md) are, case aside
+and dashes dropped. A block's `ui-data` is the key `uiData`, as a file writes
+it, so the two merge. A key under `any` is data, kept as the tree holds it, e.g.
+`Order` or `en-US`.
 
 <details>
 <summary>JSON Schema</summary>
@@ -153,9 +153,9 @@ only to a node lacking one, and `none` clears any attribute:
 | `x: "a";`     | `"a"`   | gives `"a"`         | an error              |
 | `x: "a"?;`    | missing | gives `"a"`         | fine                  |
 
-A number works as a string does, and a boolean literal as any other literal:
-`auto` gives `hidden: false;` its `false`. A `none` after an `auto` cancels what
-the `auto` asked for.
+A number works as a string does, its literal declaring a `number`, and a boolean
+literal as any other literal: `auto` gives `hidden: false;` its `false`. A
+`none` after an `auto` cancels what the `auto` asked for.
 
 `empty` gives an attribute its type's empty value: `0` to a number, `""` to a
 string, `[]` to a list of any type, refs too, and `{}` to a child node or
@@ -174,8 +174,10 @@ type#order {
 `|` joins types into a union, and an enum joins strings the same way. Rules give
 an enum's value as a string, e.g. `severity: "high";`.
 
-`json` takes literal JSON, as [declarations](declaration.md) write it, or what
-a function gives, e.g. [`from-keys()`](function.md#from-keys).
+`json` takes literal JSON, as [declarations](declaration.md) write it, or what a
+function gives, e.g. [`from-keys()`](function.md#from-keys). In a schema file, a
+property with no `type`, `{}`, is `json` too, and a `null` among a property's
+types makes it optional, as `?` does.
 
 ### Example
 
@@ -202,6 +204,7 @@ The tree stores a value as it is, and `json` as written.
 {
   "$defs": {
     "Type": {
+      "required": ["visible", "size", "severity"],
       "properties": {
         "visible": { "type": "boolean", "default": true },
         "size": { "anyOf": [{ "type": "number" }, { "const": "auto" }] },

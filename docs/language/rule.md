@@ -55,9 +55,8 @@ Map and target rules see the source tree once every source rule has run
 ([Transformation](transformation.md)). Their filters, `#x`, `.x` and `[x]`, read
 a target node's source, so on a node with none, written in place or imported,
 they never match, and its kind alone selects it
-([Transformation](transformation.md#in-place-and-imported-nodes)). A run
-checks the syntax whole, and with no `@export` builds nothing, `bake inspect`
-aside.
+([Transformation](transformation.md#in-place-and-imported-nodes)). A run checks
+the syntax whole, and with no `@export` writes nothing.
 
 ## Nested rules
 
@@ -75,6 +74,15 @@ type.entity { route: "/orders"; }
 type.entity ui-data { visible: false; }
 ```
 
+Selector lists pair each of the parent's selectors with each of the nested
+rule's:
+
+```css
+type#order, type#line {
+  method, property { visible: true; }   /* type#order method, type#order property, */
+}                                       /* type#line method, type#line property */
+```
+
 Each nested rule is a rule of its own, and declarations and nested rules count
 in the order they're written, so of two on an attribute in the same
 [order](layer.md#run-flow), the later wins:
@@ -87,13 +95,14 @@ type {
 ```
 
 In a node's `{ ... }`, a nested rule selects from the node the block builds, the
-one its attribute holds, at any depth:
+one its attribute holds, at any depth, and its `&` is that node:
 
 ```css
 type.entity {
   ui-route: {
     path: "/orders";
     > ui-data { visible: false; }   /* type.entity::ui-route > * > ui-data */
+    &.public { exported: true; }    /* type.entity::ui-route > *.public */
   }
 }
 ```

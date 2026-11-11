@@ -127,9 +127,9 @@ name. An order past its level's bounds, such as `max+11`, is an
 
 Each order takes the parts it leaves out from the one around it: a declaration
 from its rule, a node's block from its declaration, a nested rule from its
-parent, a rule from its at-rule, and an at-rule's are `main` and `base`. In
-`@source !theme { type { rank: 1 !+10; } }`, `rank` is `!theme +10`, and a rule
-with no order anywhere is `!main base`.
+parent, or from the node's block it's in, a rule from its at-rule, and an
+at-rule's are `main` and `base`. In `@source !theme { type { rank: 1 !+10; } }`,
+`rank` is `!theme +10`, and a rule with no order anywhere is `!main base`.
 
 ### Within a rule
 

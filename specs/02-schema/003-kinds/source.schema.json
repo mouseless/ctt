@@ -20,18 +20,17 @@
       "properties": {
         "id": { "type": "string" },
         "given": { "type": "boolean" },
-        "untyped": {},
         "defaulted": { "type": "string", "default": "default" },
         "inners": { "type": "array", "items": { "$ref": "#/$defs/Inner" }, "default": [] }
       }
     },
     "Inner": {
       "type": "object",
+      "required": ["nullable"],
       "properties": {
         "id": { "type": "string" },
         "given": { "type": "boolean" },
-        "nullable": { "type": ["string", "null"] },
-        "enumerated": { "type": "string", "enum": ["a", "b", "c"] }
+        "nullable": { "type": ["string", "null"] }
       }
     }
   }

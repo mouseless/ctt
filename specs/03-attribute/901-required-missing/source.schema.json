@@ -5,10 +5,11 @@
   },
   "$defs": {
     "Node": {
-      "required": ["id", "missingInFile"],
+      "required": ["id", "missingInFile", "listed"],
       "properties": {
         "id": { "type": "string" },
-        "missingInFile": { "type": "string" }
+        "missingInFile": { "type": "string" },
+        "listed": { "type": "array", "items": { "type": "string" } }
       }
     }
   }

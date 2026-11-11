@@ -1,0 +1,6 @@
+@source tree {
+  "nodes": [
+    { "id": "Merged", "flag": false },
+    { "id": "BaseOnly" }
+  ]
+}

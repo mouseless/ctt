@@ -1,0 +1,23 @@
+/* CASE: Multi-word names are kebab-cased, a block's merging with a file's. */
+
+@import source schema "./source.schema.json";
+
+@source schema {
+  data-table {
+    ui-title: string?;
+    page-size: number?;
+  }
+}
+
+@source tree {
+  "dataTables": [
+    { "id": "Orders", "uiTitle": "tree" }
+  ]
+}
+
+@source {
+  data-table {   /* the file's DataTable */
+    ui-title: "Orders";
+    page-size: 10;
+  }
+}

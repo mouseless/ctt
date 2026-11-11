@@ -1,4 +1,4 @@
-/* CASE: Kinds come from a schema file and a block, named by their keys. */
+/* CASE: A schema file's `$defs` are kinds, named by their keys. */
 
 @import source schema "./source.schema.json";
 
@@ -10,8 +10,8 @@
         {
           "id": "KeepsDefault",
           "inners": [
-            { "id": "Unselected", "enumerated": "a" },
-            { "id": "Selected", "enumerated": "b", "nullable": "value" }
+            { "id": "Unselected" },
+            { "id": "Selected", "nullable": "value" }
           ]
         },
         { "id": "GivenDefault", "defaulted": "given" }
@@ -23,14 +23,10 @@
 @source {
   middle#keeps-default inner#selected {   /* a file's kinds, in a descendant selector */
     given: true;
-    nullable: none;
+    nullable: none;   /* a null in its types makes it optional */
   }
 
   outer#outer middle {
     given: true;
-  }
-
-  middle#keeps-default {   /* a type list allows none, an untyped attribute any value */
-    untyped: 2;
   }
 }

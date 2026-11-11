@@ -6,6 +6,7 @@
   node {
     required: string;
     optional: string?;
+    asked: string?;
   }
 }
 
@@ -22,5 +23,13 @@
 
   node {
     required: "value";
+  }
+
+  node {   /* auto asks for a value, so it's required */
+    asked: auto;
+  }
+
+  node#given {   /* given later, it's there */
+    asked: "later";
   }
 }

@@ -2,8 +2,8 @@
 
 > [!WARNING]
 >
-> Not built yet: `any`, and rules writing lists of child nodes
-> ([Declaration](declaration.md#a-list-of-child-nodes)).
+> Not built yet: `any`, JSON and `empty` on a child node, and rules writing
+> lists of child nodes ([Declaration](declaration.md#a-list-of-child-nodes)).
 
 Marks and child nodes are [attributes](attribute.md) that extend the tree, and
 so decide what a [selector](selector.md) can match.
@@ -62,14 +62,16 @@ Defaults and `auto` work as on any [attribute](attribute.md#values):
 | `x: mark("/")?;`    | missing | gives `"/"`         | fine                  |
 | `x: mark(string)?;` | missing | makes it required   | an error after `auto` |
 
-Only `true` marks a boolean mark, so `auto` keeps `mark(false)` unmarked.
+Only `true` marks a boolean mark, so `auto` keeps `mark(false)` unmarked. A mark
+selects while it's [truthy](selector.md#filters): `0`, `""` and an empty list of
+marks don't.
 
 `tags` above is a [list](attribute.md#lists) of marks, which takes a type, never
 a literal: `mark*`, which would hold `true` alone, and `mark(false)*` are
 [errors](errors.md#invalid-type).
 
-Rules give marks in the [build phase](declaration.md#phases), so a rule in a
-later tier can already select `.entity`.
+Rules give marks in the [build phase](declaration.md#phases), so a configure in
+the same tier, and any rule in a later tier, can already select `.entity`.
 
 ### Example
 
@@ -155,8 +157,8 @@ into it:
 }
 ```
 
-`type.entity property#id > ui-data` and `type.entity property#id::ui-data >
-ui-data` say the same.
+`type.entity property#id > ui-data` and
+`type.entity property#id::ui-data > ui-data` say the same.
 
 ### Example
 

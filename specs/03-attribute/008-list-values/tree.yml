@@ -6,3 +6,4 @@ expected:
       aliases: [Tree, First, Second]
       codes: [1, 2]
       tags: []
+      listed: []

@@ -7,6 +7,8 @@ expected:
       given: true
       children: []
     - id: Unmarked
+      late: true
+      flag: true
       children: []
     - id: OtherMarks
       other: true

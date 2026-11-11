@@ -345,6 +345,7 @@ why in [PLAN.md](../PLAN.md).
 An iteration closes with a gate after its work: a spec versus corpus check on
 the running cases, by read-only agent probes, a few groups of pages and their
 cases each, reading only [docs/language/](../docs/language/README.md) and
-`specs/`. Both ways: a case contradicting the spec or relying on what it doesn't
-say, and what the spec calls built that no case checks; each finding fixed in
-the case or the doc, or added to [PLAN.md](../PLAN.md).
+`specs/`. It reports only what's crucial, with no count asked and nothing to
+fill: a case contradicting the spec, or a decision a case relies on that the
+spec doesn't state. Findings are reported first and discussed; fixes follow as
+specs, then code.

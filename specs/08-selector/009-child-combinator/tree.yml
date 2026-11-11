@@ -10,6 +10,7 @@ expected:
     - id: Nested
       box:
         box:
+          inside: true
           child: { walked: true, retried: true }
     boxes:
     - { topmost: true }

@@ -79,11 +79,11 @@ module Bake::Domain
       object.each do |field, value|
         given = json_type(value) || next
         types = (kind.types[field]? || [] of String) - [JSON_NULL]
-        found << {Naming.kebab(field), types, given} unless takes?(types, given)
+        found << {Naming.kebab(field), types, shown(given)} unless takes?(types, given)
         kind.items[field]?.try do |item_types|
           value.as_a?.try &.each do |item|
             item_given = json_type(item) || next
-            found << {Naming.kebab(field), item_types, item_given} unless takes?(item_types, item_given)
+            found << {Naming.kebab(field), item_types, shown(item_given)} unless takes?(item_types, item_given)
           end
         end
 
@@ -108,6 +108,11 @@ module Bake::Domain
     # no types take anything.
     private def self.takes?(types : Array(String), given : String) : Bool
       types.empty? || types.includes?(given) || (given == JSON_INTEGER && types.includes?(JSON_NUMBER))
+    end
+
+    # A whole number is named a number, as a sheet's is.
+    private def self.shown(given : String) : String
+      given == JSON_INTEGER ? JSON_NUMBER : given
     end
 
     private def self.json_type(value : JSON::Any) : String?

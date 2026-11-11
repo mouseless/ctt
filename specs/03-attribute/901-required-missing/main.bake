@@ -3,11 +3,14 @@
 @import source schema "./source.schema.json";
 
 @source schema {
+  root-text: string;
+
   node {
     missing: string;
     cleared: string;
     auto-on-required: string;
     auto-on-optional: string?;
+    defaulted: "default";
   }
 }
 
@@ -22,5 +25,7 @@
     cleared: none;
     auto-on-required: auto;
     auto-on-optional: auto;
+    defaulted: none;
+    listed: none;
   }
 }

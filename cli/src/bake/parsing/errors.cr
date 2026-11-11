@@ -28,5 +28,7 @@ module Bake::Parsing
   sheet_error UnclosedStringError < Diagnostics::SyntaxError, message: "unclosed string"
   sheet_error UnknownAtRuleError < Diagnostics::UnknownNameError, name : String, names : Enumerable(String),
     message: "unknown at-rule '#{name}'#{Diagnostics::Hint.for(name, names)}"
+  sheet_error UnknownFunctionError < Diagnostics::UnknownNameError, name : String, names : Enumerable(String),
+    message: "unknown function '#{name}'#{Diagnostics::Hint.for(name, names)}"
   sheet_error UnexpectedCharacterError, char : Char, message: "unexpected character '#{char}'"
 end

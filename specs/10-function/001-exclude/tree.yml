@@ -5,7 +5,9 @@ expected:
     - id: Listed
       aliases: [Purchase]
       tags: [new]
-      flag: true
       children: []
     - id: Unlisted
+      children: []
+    - id: Readded
+      aliases: [Sale]
       children: []

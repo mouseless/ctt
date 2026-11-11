@@ -22,6 +22,7 @@ module Bake::Parsing
       "*"  => TokenKind::Star,
       "&"  => TokenKind::Ampersand,
       "?"  => TokenKind::Question,
+      "|"  => TokenKind::Pipe,
       "~"  => TokenKind::Tilde,
       "="  => TokenKind::Equal,
       "^=" => TokenKind::PrefixEqual,

@@ -10,3 +10,7 @@ expected:
 - { code: not-supported, line: 14, column: 7, message: "':first-child' is not supported yet" }
 - { code: not-supported, line: 15, column: 12, message: "'>=' is not supported yet" }
 - { code: not-supported, line: 16, column: 12, message: "'<' is not supported yet" }
+- { code: not-supported, line: 17, column: 13, message: "'(…)' is not supported yet" }
+- { code: not-supported, line: 18, column: 7, message: "':not()' is not supported yet" }
+- { code: not-supported, line: 19, column: 7, message: "':has()' is not supported yet" }
+- { code: not-supported, line: 20, column: 7, message: "'::children(…)' is not supported yet" }

@@ -9,11 +9,23 @@ module Bake::Parsing
       "empty" => Syntax::ValueKind::Empty,
     }
 
+    # Declaration names the language keeps for itself, not built yet.
+    RESERVED = {"content", "error"}
+
     # Values that stand alone, with `auto`, a name.
     ALONE = {Syntax::ValueKind::Null, Syntax::ValueKind::Empty, Syntax::ValueKind::Call}
 
     # The functions built so far; any other call isn't supported yet.
     FUNCTIONS = {"exclude"}
+
+    # Every function the language designs, built or not: a call to another
+    # is an unknown name.
+    DESIGNED = {
+      "select", "exclude", "attr", "part", "var", "add", "from-keys",
+      "kebab", "snake", "camel", "pascal", "constant", "title", "sentence", "uppercase", "lowercase",
+      "plural", "singular", "words", "split", "replace", "replace-all",
+      "concat", "join", "first", "last", "nth", "without", "rel", "opposite",
+    }
 
     # Where a nested rule's selector ends, at its block, or a mistyped
     # declaration does.
@@ -29,6 +41,8 @@ module Bake::Parsing
     # whose block is a rule of its own.
     def parse : Syntax::Declaration
       property = cursor.expect_name
+      raise Diagnostics::NotSupportedError.new(property.position, property.text) if RESERVED.includes?(property.text)
+
       path = [property.text]
       while cursor.accept?(TokenKind::Dot)
         path << cursor.expect_name.text
@@ -110,9 +124,10 @@ module Bake::Parsing
       end
 
       return unless token.kind.name?
-      if attached_to?(cursor.peek, TokenKind::LeftParen) && !FUNCTIONS.includes?(token.text)
-        raise Diagnostics::NotSupportedError.new(token.position, "#{token.text}()")
-      end
+      return unless attached_to?(cursor.peek, TokenKind::LeftParen) && !FUNCTIONS.includes?(token.text)
+      raise UnknownFunctionError.new(token.position, token.text, DESIGNED) unless DESIGNED.includes?(token.text)
+
+      raise Diagnostics::NotSupportedError.new(token.position, "#{token.text}()")
     end
 
     # After a value, what the language never takes: texts side by side, and

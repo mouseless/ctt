@@ -19,6 +19,7 @@
     same: boolean?;
     boxed: boolean?;
     stepped: boolean?;
+    middle: boolean?;
   }
 }
 
@@ -47,6 +48,16 @@
     & > child {   /* parent#plain > child */
       stepped: true;
     }
+  }
+
+  box {
+    parent & > child {   /* parent box > child */
+      middle: true;
+    }
+  }
+
+  &#plain {   /* not nested, & is the rule's own node */
+    narrowed: true;
   }
 
   #shared {

@@ -114,17 +114,6 @@ What the domain and REST sheets lean on most
   styles' name options read a custom property through it
   (`method#(var(--initializer-names))`)
 
-## bake: Specificity
-
-Declarations with the same order go by their selector's specificity, as CSS's
-cascade does, and only then by where they were written
-([layer.md](docs/language/layer.md) says by where only, today). Specificity as
-CSS counts it: ids, then classes, attributes and pseudo-classes (`.x`, `[x]`,
-`..x`), then kinds; `:is()`, `:not()` and `:has()` count their most specific
-argument, and a nested rule counts its parent's, as `&` does. So an override
-like `type#audit-log { label: ...; }` wins over `type { label: ...; }` wherever
-it is written, without a level.
-
 ## bake: Source Rules Live
 
 With what the source gaps settled built, the coverage check's source rules run

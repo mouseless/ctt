@@ -12,6 +12,7 @@
   child {
     stepped: boolean?;
     walked: boolean?;
+    nested: boolean?;
     inner: child?;
   }
 }
@@ -26,4 +27,10 @@
   parent::first > * { stepped: true; }     /* not second's, of the same kind */
 
   parent::second child { walked: true; }   /* second's and its inner one */
+
+  parent {
+    ::second > * {   /* the parent's own attribute: parent::second > * */
+      nested: true;
+    }
+  }
 }

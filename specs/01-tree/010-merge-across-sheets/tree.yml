@@ -1,0 +1,6 @@
+match: exact
+expected:
+  source:
+    nodes:
+    - { id: Merged, flag: true, children: [] }
+    - { id: BaseOnly, children: [] }

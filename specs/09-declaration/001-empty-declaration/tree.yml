@@ -1,10 +1,7 @@
 match: exact
 expected:
-  model:
-    types:
-    - name: Order
-      $annotations:
-        uiRoute: { path: orders }
-        entity: true
-      properties: []
-      methods: []
+  source:
+    parents:
+    - id: Parent
+      child: { path: orders }
+      flag: true

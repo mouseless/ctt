@@ -12,6 +12,7 @@
 
   box {
     topmost: boolean?;
+    inside: boolean?;
     box: box?;
     child: child?;
   }
@@ -43,6 +44,8 @@
   parent > box child { retried: true; }  /* Nested's too, by its outer box */
 
   > box { topmost: true; }               /* :root > box */
+
+  box box { inside: true; }              /* the inner box only, not the outer one too */
 
   parent {
     > box > child {   /* parent > box > child */

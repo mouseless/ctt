@@ -10,3 +10,5 @@ expected:
       child: { path: own }
     - id: Inside
       child: { path: higher }
+    - id: Deeper
+      child: { path: nested }

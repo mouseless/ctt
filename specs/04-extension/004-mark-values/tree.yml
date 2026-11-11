@@ -3,6 +3,7 @@ expected:
   source:
     nodes:
     - id: Truthy
+      plain: true
       defaultFalse: true
       defaultTrue: true
       defaultText: /
@@ -15,6 +16,7 @@ expected:
       numberSelected: true
       children: []
     - id: Falsy
+      plain: true
       defaultFalse: false
       defaultTrue: false
       defaultText: /
@@ -23,6 +25,7 @@ expected:
       number: 0
       children: []
     - id: Auto
+      plain: true
       defaultFalse: false
       defaultTrue: true
       defaultText: tree

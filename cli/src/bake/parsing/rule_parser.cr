@@ -33,6 +33,9 @@ module Bake::Parsing
       cursor.until_closed(open) do
         @parsers.recovering do
           next if cursor.accept?(TokenKind::Semicolon)
+          if cursor.current.kind.custom_property?
+            raise Diagnostics::NotSupportedError.new(cursor.current.position, cursor.current.text)
+          end
           if @parsers.declaration.rule_ahead?
             rules.concat(parse(rule))
             next segment = nil
@@ -48,6 +51,10 @@ module Bake::Parsing
 
           parse_block(block_rule(rule, declaration), rules)
           segment = nil
+          # `a: { ... }, { ... };`, a list of child nodes.
+          if cursor.current.kind.comma?
+            raise Diagnostics::NotSupportedError.new(cursor.peek.position, "{…}, {…}")
+          end
         end
       end
     end

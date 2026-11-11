@@ -1,0 +1,11 @@
+/* CASE: `exclude()` takes one value a call. */
+
+@import source schema "../../source.schema.json";
+
+@source schema {
+  node { aliases: string*; }
+}
+
+@source {
+  node { aliases: exclude("a", "b"); }
+}

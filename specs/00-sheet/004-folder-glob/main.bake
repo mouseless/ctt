@@ -1,4 +1,4 @@
-/* CASE: `*` requires every sheet in a folder, in name order. */
+/* CASE: `*` requires every sheet in a folder, in path order. */
 
 @require "./sheets/*";
 

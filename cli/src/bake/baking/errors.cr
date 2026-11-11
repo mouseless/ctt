@@ -14,8 +14,6 @@ module Bake::Baking
     CODE = "call-failed"
   end
 
-  sheet_error BareNameError, text : String, message: "expected a value, found '#{text}'; quote text, as in \"#{text}\""
-
   sheet_error ChildrenFieldError, field : String, message: "'#{field}' holds the member's children and can't be set"
 
   # `exclude()` on an attribute that isn't a list.
@@ -37,8 +35,13 @@ module Bake::Baking
   located_error TooManyValuesError, field : String, count : Int32, node : Domain::Node,
     message: "'#{field}' takes one value, not #{count}, on #{node.kind.keyword} '#{node.shown_ref_id}'"
   sheet_error ReferenceFieldError, field : String, message: "'#{field}' references another member and can't be set"
-  located_error RequiredMissingError, node : Domain::Node, attribute : String,
-    message: "#{node.kind.keyword} '#{node.ref_id}' needs a value for '#{attribute}'"
+  # On a node, or on the root, which isn't one: `node` is nil.
+  located_error RequiredMissingError, node : Domain::Node?, attribute : String,
+    message: "#{RequiredMissingError.owner(node)} needs a value for '#{attribute}'" do
+    def self.owner(node : Domain::Node?) : String
+      node ? "#{node.kind.keyword} '#{node.ref_id}'" : Domain::Schema::ROOT_SHOWN
+    end
+  end
 
   sheet_error UnknownAttributeError, kind : String, attribute : String, attributes : Enumerable(String),
     message: "#{kind} has no attribute '#{attribute}'#{Diagnostics::Hint.for(attribute, attributes)}"
@@ -74,4 +77,6 @@ module Bake::Baking
   end
   sheet_error UnknownLayerError, name : String, names : Enumerable(String),
     message: "unknown tier or level '#{name}'#{Diagnostics::Hint.for(name, names)}"
+  sheet_error UnquotedTextError, text : String,
+    message: "expected a value, found '#{text}'; quote text, as in \"#{text}\""
 end

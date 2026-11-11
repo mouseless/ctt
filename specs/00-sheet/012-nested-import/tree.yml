@@ -1,0 +1,5 @@
+match: exact
+expected:
+  source:
+    nodes:
+    - { id: Nested, flag: true, children: [] }

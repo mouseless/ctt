@@ -3,10 +3,17 @@
 @import source schema "../../source.schema.json";
 
 @source schema {
-  node { name: string?; }
+  node {
+    name: string?;
+    single: child?;
+  }
 }
 
 @source {
-  node { name: { "path": "orders" }; }
+  node { single: { "id": "x" }; }
   node { name: "x" !default; }
+  node { children: { id: "a"; }, { id: "b"; }; }
+  node { --x: 1; }
+  node { content: "x"; }
+  node { error: "x"; }
 }

@@ -8,3 +8,6 @@ expected:
     - id: NestedWins
       flag: false
       children: []
+    - id: TextOrder
+      flag: true
+      children: []

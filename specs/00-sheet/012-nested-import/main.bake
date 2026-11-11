@@ -1,0 +1,7 @@
+/* CASE: A path in a required sheet is relative to that sheet. */
+
+@require "./sheets/data";
+
+@source {
+  node { flag: true; }
+}

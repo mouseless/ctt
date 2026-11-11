@@ -6,5 +6,6 @@
   node {
     flags: mark*;
     held: mark(node);
+    defaults: mark(false)*;
   }
 }

@@ -33,7 +33,11 @@ turn. An expected error or warning carries its
       child node, a node's block a rule of its own, orders through nesting; the
       gaps from the review of marks and lists; `99-not-supported`; `CASE:` lines
       across the corpus; inspect's `<property>` dropped; `sample/`, `README.md`
-      and `make run` in the new syntax
+      and `make run` in the new syntax; the iteration's gate, its findings and
+      three decisions (an untyped property is `json`, a file's `enum` refused
+      until built, a renewed child node keeps its ID); a second gate, its
+      findings and eight decisions; a third gate, its two contradictions (an
+      attribute declared again takes its latest declaration whole)
 - [ ] lists of child nodes
       ([declaration.md](docs/language/declaration.md#a-list-of-child-nodes):
       each `{ ... }` an item, `duplicate-id`, items edited by selecting them,
@@ -50,7 +54,9 @@ turn. An expected error or warning carries its
       miss on an add, a removal that changed nothing, the tree's value and a
       struck edit on the same item). `::x(filters)` on positions isn't one of
       them: it fills positions, for map and target rules; `empty` on a child
-      node giving `{}` ([attribute.md](docs/language/attribute.md#values))
+      node giving `{}` ([attribute.md](docs/language/attribute.md#values)); `::x
+      > *` and a space through a list of child nodes, as on a single one
+      (selector.md)
 - [ ] cross-link on IDs: `ref()`, a ref naming a node by its ID, read from a
       schema file as `"$ref": "#/$defs/$Ref", "$kind": ...`
       ([cross-link.md](docs/language/cross-link.md)) instead of today's `x-ref`
@@ -61,7 +67,9 @@ turn. An expected error or warning carries its
       node with a generated ID writing it as its value, and as the node's ID
       when the node is exported too ([tree.md](docs/language/tree.md#id))
 - [ ] import: schema and tree files; `MissingSourceFileError`'s message saying
-      `define`
+      `define`; the grouped form, `@import { source { ... } target { ... } }`,
+      and a comma list of files; a tree merged across required sheets, in
+      require order, and whether order within one sheet counts
 - [ ] rule, selector, declaration and function: `none`, values, filters; their
       parsers split by the parser rule in
       [docs/architecture.md](docs/architecture.md) (`SelectorParser`,
@@ -109,14 +117,11 @@ turn. An expected error or warning carries its
 - [ ] go over every page of [docs/language/](docs/language/README.md) and do
       what can be done before closing this item, refactorings and structure
       changes included
-- [ ] the settled points not in the docs yet: how a `$def`'s key names its kind,
-      kebab-cased (`Type` is `type`, `DataTable/$defs/Column` is
-      `data-table--column`), in
-      [schema.md](docs/language/schema.md#json-schema), only its samples show it
-      today; in [cross-link.md](docs/language/cross-link.md#roles), a far end's
-      attribute merging with a role's of the same type (role-conflict covers
-      only another type), and a rule's `label: none` on a reached far end
-      sorting with the relation's write, the last winning
+- [ ] the settled points not in the docs yet: in
+      [cross-link.md](docs/language/cross-link.md#roles), a far end's attribute
+      merging with a role's of the same type (role-conflict covers only another
+      type), and a rule's `label: none` on a reached far end sorting with the
+      relation's write, the last winning
 - [ ] which of the design's reasons the docs give a reader, as plain facts: the
       target built whole, as an export's rules select on the built tree; only a
       relation has an opposite; `~` on the source side only, for performance, no

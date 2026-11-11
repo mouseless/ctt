@@ -59,6 +59,14 @@ module Bake::Baking
       requested : Hash({Domain::Node, String}, Position),
       errors : Array(Error),
     ) : Nil
+      tree.schema.try do |schema|
+        schema.root.required.each do |field, at|
+          next if tree.json[field]?.try { |value| !value.raw.nil? }
+
+          errors << RequiredMissingError.new(at, nil, Domain::Naming.kebab(field))
+        end
+      end
+
       tree.nodes.each do |node|
         next unless node.attached?
 
@@ -75,7 +83,17 @@ module Bake::Baking
         errors << RequiredMissingError.new(at, node, Domain::Naming.kebab(field)) unless node.field(field)
       end
 
-      Errors.fail(errors)
+      Errors.fail(in_order(errors))
+    end
+
+    # As errors come: a file's, with no line, first, then each sheet's by
+    # line, sheets as they first come.
+    private def in_order(errors : Array(Error)) : Array(Error)
+      files = {} of String => Int32
+      errors.each_with_index.to_a.sort_by! do |error, index|
+        at = error.diagnostic
+        {at.line ? 1 : 0, files[at.file] ||= files.size, at.line || 0, at.column || 0, index}
+      end.map(&.[0])
     end
 
     # A node's own field; `none` sets it to null. The first change to a
@@ -178,6 +196,10 @@ module Bake::Baking
       end
 
       built = tree.build(kind, node, field) unless step.value.try(&.raw.nil?)
+      # A renewed node keeps its ID, unless its block gives one later.
+      if (child = built) && (old = existing) && !old.given_id.empty?
+        child.edit_field(Domain::Node::ID_ATTRIBUTE, JSON::Any.new(old.given_id))
+      end
       built.try { |child| index.add(child) }
       return unless trace.recording?
 

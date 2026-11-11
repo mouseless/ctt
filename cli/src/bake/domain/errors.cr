@@ -23,6 +23,14 @@ module Bake::Domain
   # A mark of a kind, `mark(child)`, where a mark holds a primitive.
   located_error MarkOfNodeError < InvalidTypeError, field : String, kind : String,
     message: "'#{field}' is a mark and takes a primitive or a literal, not #{Naming.article(kind)}"
+
+  # A schema file's `$` type but `$Mark`, `$Any` and the like, at the file:
+  # not supported yet, as a sheet's unbuilt parts are.
+  abstract class UnbuiltError < Error
+    CODE = "not-supported"
+  end
+
+  located_error UnbuiltTypeError < UnbuiltError, type : String, message: "'#{type}' is not supported yet"
   # A list of marks with no type, which could only hold `true`.
   located_error UntypedMarkListError < InvalidTypeError, field : String,
     message: "'#{field}' is a list of marks and needs a type"

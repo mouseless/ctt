@@ -12,6 +12,7 @@
         "tags": { "type": "array", "items": { "$ref": "#/$defs/$Mark", "type": "string" } },
         "flag": { "type": "boolean" }
       }
-    }
+    },
+    "$Mark": { "description": "the language's mark, defined for other tools" }
   }
 }

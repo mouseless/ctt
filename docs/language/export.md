@@ -77,8 +77,7 @@ overrides the earlier.
 
 > [!IMPORTANT]
 >
-> Any sheet can export, and a run with no `@export` builds nothing,
-> `bake inspect` aside.
+> Any sheet can export, and a run with no `@export` writes nothing.
 
 ## Paths
 

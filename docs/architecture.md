@@ -219,8 +219,8 @@ names, and `Exports` every sheet's [`@export`](language/export.md).
 @source tree { ... } ─╯
 ```
 
-It starts from the imported schema, or `Schema.empty`, and applies each `@source
-schema` block with `Schema#declare`. Each tree file or inline JSON is a
+It starts from the imported schema, or `Schema.empty`, and applies each
+`@source schema` block with `Schema#declare`. Each tree file or inline JSON is a
 `JsonText`, which parses it and places a JSON error at its line and column.
 `Tree.mismatches` checks each text's values against the schema before the merge,
 so a wrong type points at its own file or block; the merge matches items by ID

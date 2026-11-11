@@ -1,0 +1,18 @@
+{
+  "properties": {
+    "nodes": { "type": "array", "items": { "$ref": "#/$defs/Node" } }
+  },
+  "$defs": {
+    "Node": {
+      "properties": {
+        "id": { "type": "string" },
+        "anything": { "$ref": "#/$defs/$Any" },
+        "untyped": {},
+        "enumerated": { "type": "string", "enum": ["a", "b"] },
+        "either": { "anyOf": [{ "type": "number" }, { "const": "auto" }] },
+        "two": { "type": ["string", "number"] },
+        "labels": { "type": "object", "additionalProperties": { "type": "string" } }
+      }
+    }
+  }
+}

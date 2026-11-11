@@ -17,3 +17,10 @@ expected:
       defaultTrue: false
       defaultFalse: true
       children: []
+    - id: Fraction
+      defaultText: default
+      defaultNumber: 2.5
+      defaultInteger: 1.5
+      defaultTrue: true
+      defaultFalse: false
+      children: []
