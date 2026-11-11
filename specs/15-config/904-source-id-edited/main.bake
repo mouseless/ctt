@@ -1,0 +1,15 @@
+/* CASE: The attribute `source-id` names is read-only, as `id` is. */
+
+@config {
+  source-id: "name";
+}
+
+@source schema {
+  nodes: node*;
+
+  node { name: string; }
+}
+
+@source {
+  node { name: "Other"; }
+}

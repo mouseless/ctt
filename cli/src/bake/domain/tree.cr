@@ -226,7 +226,7 @@ module Bake::Domain
     # copied, so no two nodes share an array.
     protected def self.fill(object : Hash(String, JSON::Any), kind : Kind) : Nil
       kind.defaults.each do |field, value|
-        next if field == Node::ID_ATTRIBUTE
+        next if field == kind.id_field
 
         object[field] ||= JSON.parse(value.to_json) if kind.required.has_key?(field)
       end

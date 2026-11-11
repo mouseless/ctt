@@ -71,13 +71,13 @@ module Bake::Baking
       mark = marked(rule, declaration)
       auto = ValueChecker.auto?(value)
       ValueChecker.check_names(declaration)
-      id = Domain::Naming.key(declaration.property) == Domain::Node::ID_ATTRIBUTE
+      id = @schema.try { |schema| Domain::Naming.key(declaration.property) == Domain::Naming.key(schema.id) } || false
       # A block gives the node it builds its ID, with the build, so build
       # rules find it; any other rule can't.
       edited = id && !rule.block
       rule.selectors.each do |selector|
         kind = @selectors.kind_of(selector)
-        raise IdEditedError.new(declaration.position) if edited && kind.nil?
+        raise IdEditedError.new(declaration.position, declaration.property) if edited && kind.nil?
 
         kinds_given(kind, declaration).each { |given, field| check_field(given, field, declaration, edited, auto) }
       end
@@ -122,7 +122,7 @@ module Bake::Baking
     ) : Nil
       value = declaration.value
       # Only a kind declaring the ID holds one, given and read-only.
-      raise IdEditedError.new(declaration.position) if edited
+      raise IdEditedError.new(declaration.position, declaration.property) if edited
 
       return Refs.check(kind, field, declaration, auto, @selectors) if kind.references.has_key?(field)
 

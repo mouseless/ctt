@@ -47,9 +47,7 @@ module Bake::Domain
 
     # An item's given ID; on a kind not declaring it, an `id` is no ID.
     private def self.id(item : JSON::Any, kind : Kind) : String?
-      return unless kind.fields.includes?(Node::ID_ATTRIBUTE)
-
-      item[Node::ID_ATTRIBUTE]?.try(&.as_s?)
+      item.as_h?.try { |object| kind.given_id(object) }
     end
   end
 end

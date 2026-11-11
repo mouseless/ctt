@@ -1,0 +1,29 @@
+/* CASE: `source-id` names the attribute holding a source node's ID. */
+
+@config {
+  source-id: "name";
+}
+
+@source schema {
+  nodes: node*;
+
+  node {
+    name: string;
+    id: string?;
+    target: ref(node)?;
+    flag: boolean?;
+  }
+}
+
+@source tree {
+  "nodes": [
+    { "name": "Named", "id": "plain" },
+    { "name": "Pointing", "target": "Named" }
+  ]
+}
+
+@source {
+  node#named { flag: true; }   /* `#` finds a node by its name */
+
+  node[target#named] { id: "given"; }   /* `id` is any attribute now */
+}

@@ -78,12 +78,12 @@ module Bake::Parsing
       end
     end
 
-    # The rest of a statement, read but not kept: a block to its `}`, or up
-    # to and past its `;`.
+    # The rest of a statement, read but not kept: up to and past its `;`,
+    # or a block ending it, `tree { ... }`, to its `}`.
     def skip_statement : Nil
-      return skip_block(advance) if current.kind.left_brace?
-
       until at_end? || current.kind.semicolon?
+        return skip_block(advance) if current.kind.left_brace?
+
         advance
       end
 

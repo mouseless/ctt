@@ -97,7 +97,7 @@ module Bake::Loading
 
     # The ID takes only a string.
     private def refuse_id(keyword : String?, attribute : Syntax::SchemaAttribute) : Nil
-      return unless attribute.name == Domain::Node::ID_ATTRIBUTE
+      return unless Domain::Naming.key(attribute.name) == Domain::Naming.key(@schema.id)
 
       raise Domain::IdTypeError.new(attribute.type.position, keyword || Domain::Schema::ROOT_SHOWN, attribute.name)
     end

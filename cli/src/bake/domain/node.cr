@@ -4,8 +4,6 @@ module Bake::Domain
   # nodes an ID; any other node gets one generated from its owner and its
   # place there, `attribute`, and `item` in a list.
   class Node
-    ID_ATTRIBUTE = "id"
-
     getter kind : Kind
     getter json : Hash(String, JSON::Any)
     getter owner : Node?
@@ -44,9 +42,7 @@ module Bake::Domain
 
     # Its given ID, by the tree or a rule; "" when its kind declares none.
     def given_id : String
-      return "" unless kind.fields.includes?(ID_ATTRIBUTE)
-
-      json[ID_ATTRIBUTE]?.try(&.as_s?) || ""
+      kind.given_id(json) || ""
     end
 
     # Its given ID, or else a generated one.
@@ -143,7 +139,9 @@ module Bake::Domain
 
       references.each_value do |targets|
         targets.each do |target|
-          target.json[ID_ATTRIBUTE] = JSON::Any.new(target.id.text) if target.id.generated? && target.attached?
+          next unless target.id.generated? && target.attached?
+
+          target.json[target.kind.id_key] = JSON::Any.new(target.id.text)
         end
       end
     end
@@ -168,7 +166,7 @@ module Bake::Domain
       else
         json[key] = value
       end
-      @given_id_key = Names.id(given_id) if key == ID_ATTRIBUTE
+      @given_id_key = Names.id(given_id) if key == kind.id_field
     end
 
     # A field's value, by a sheet's name; nil when the node has none.

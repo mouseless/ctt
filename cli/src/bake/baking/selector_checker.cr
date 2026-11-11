@@ -95,7 +95,7 @@ module Bake::Baking
       compound.filters.each do |filter|
         next unless filter.is_a?(Filters::MarkFilter) || filter.is_a?(Filters::FieldFilter)
         next if kind.field(filter.name)
-        next if filter.is_a?(Filters::FieldFilter) && filter.name == Domain::Node::ID_ATTRIBUTE
+        next if filter.is_a?(Filters::FieldFilter) && kind.id?(filter.name)
 
         raise UnknownAttributeError.new(
           filter.position,

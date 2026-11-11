@@ -219,7 +219,10 @@ Bundle ─┬─▶ the sheets, in require order
 says.
 
 `Settings` collects every [`@config`](language/config.md) and rejects unknown
-names, and `Exports` every sheet's [`@export`](language/export.md).
+names, and `Exports` every sheet's [`@export`](language/export.md). `source-id`
+reaches the schema, and through it each kind, which knows the attribute holding
+its nodes' IDs: where one is read (`Kind#given_id`), written and checked, the
+kind answers, not a constant.
 
 `Sources` loads the source schema, then the source tree:
 

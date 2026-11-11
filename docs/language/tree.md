@@ -2,9 +2,9 @@
 
 > [!WARNING]
 >
-> Not built yet: the target tree, a node's [parent](#parent) attribute, a
-> single child node merging key by key, `source-id` and `target-id`, `attr()`
-> reading a generated ID, and exported refs to a generated ID.
+> Not built yet: the target tree, a node's [parent](#parent) attribute, a single
+> child node merging key by key, `target-id`, and `attr()` reading a generated
+> ID.
 
 A tree is JSON data shaped by a [schema](schema.md). A run reads the source tree
 and builds the target tree from it; [rules](rule.md) transform both, and an

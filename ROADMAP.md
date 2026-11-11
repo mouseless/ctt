@@ -221,6 +221,8 @@ playground's `*.page.json` and `locale.*.json` (baked's
   ([speed.md](docs/speed.md)): selectors matched top-down
   through one automaton, each node's context state and key known on entering
   it, even before a cache uses them
+- `target-id`, naming the attribute holding a target node's ID, as `source-id`
+  does the source's ([tree.md](docs/language/tree.md#id))
 
 ## bake: Heavy Probe
 

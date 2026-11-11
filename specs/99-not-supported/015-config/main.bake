@@ -1,7 +1,6 @@
-/* CASE: A custom property, `source-id` and `target-id` aren't built yet. */
+/* CASE: A custom property and `target-id` aren't built yet. */
 
 @config {
   --base-namespace: "Baked.Playground";
-  source-id: "name";
   target-id: "id";
 }

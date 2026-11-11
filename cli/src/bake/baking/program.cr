@@ -74,7 +74,7 @@ module Bake::Baking
         next unless node.attached?
 
         node.kind.required.each do |field, at|
-          next if field == Domain::Node::ID_ATTRIBUTE
+          next if field == node.kind.id_field
 
           errors << RequiredMissingError.new(at, node, Domain::Naming.kebab(field)) unless node.field(field)
         end
@@ -128,7 +128,7 @@ module Bake::Baking
         held = node.json[field]?.try(&.as_a?)
         result = function.apply(held, value.as_a? || [value]) || return unchanged(step, node, trace)
       end
-      if field == Domain::Node::ID_ATTRIBUTE && (id = value.as_s?) && node.id_taken?(id)
+      if field == node.kind.id_field && (id = value.as_s?) && node.id_taken?(id)
         return errors << DuplicateIdError.new(step.rule.position, Domain::Naming.kebab(node.attribute.to_s), id)
       end
 

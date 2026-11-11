@@ -40,26 +40,31 @@ module Bake::Domain
     # What a schema file declares that the language refuses, every one.
     getter errors = [] of Error
 
-    def initialize(@root : Kind, @kinds : Hash(String, Kind))
+    # The attribute holding a node's ID, as a sheet names it.
+    getter id : String
+
+    def initialize(@root : Kind, @kinds : Hash(String, Kind), @id : String)
     end
 
-    # `file` is where the JSON came from, for errors.
-    def self.from_json(json : JSON::Any, file : String) : Schema
+    # `file` is where the JSON came from, for errors; `id` names the
+    # attribute holding a node's ID.
+    def self.from_json(json : JSON::Any, file : String, id : String) : Schema
       external(json).try { |ref| raise ExternalRefError.new(file, ref) }
 
       defs = json[DEFS]?.try(&.as_h?) || {} of String => JSON::Any
       names = defs.keys.select { |name| kind?(name) }.to_set
       errors = [] of Error
-      root = kind(ROOT, json, names, file, errors)
-      kinds = names.to_h { |name| {name, kind(name, defs[name], names, file, errors)} }
+      root = kind(ROOT, json, names, file, errors, id)
+      kinds = names.to_h { |name| {name, kind(name, defs[name], names, file, errors, id)} }
 
-      new(root, kinds).tap(&.errors.concat(errors))
+      new(root, kinds, id).tap(&.errors.concat(errors))
     end
 
-    def self.empty : Schema
+    def self.empty(id : String) : Schema
       new(
-        Kind.new(ROOT, [] of {String, String}, {} of String => String, {} of String => JSON::Any),
+        Kind.new(ROOT, [] of {String, String}, {} of String => String, {} of String => JSON::Any, id),
         {} of String => Kind,
+        id,
       )
     end
 
@@ -71,6 +76,7 @@ module Bake::Domain
         [] of {String, String},
         {} of String => String,
         {} of String => JSON::Any,
+        id,
       ).tap do |kind|
         @kinds[kind.name] = kind
       end
@@ -135,6 +141,7 @@ module Bake::Domain
       names : Set(String),
       file : String,
       errors : Array(Error),
+      id : String,
     ) : Kind
       children = [] of {String, String}
       nodes = {} of String => String
@@ -163,12 +170,13 @@ module Bake::Domain
       fields = listed.compact_map(&.as_s?).reject { |field| types[field]?.try(&.includes?(OPTIONAL)) }
       required = fields.to_h { |field| {field, file.as(Position | String)} }
 
-      if ((types[Node::ID_ATTRIBUTE]? || [] of String) - [OPTIONAL, ID_TYPE]).any?
-        errors << IdTypeError.new(file, name == ROOT ? ROOT_SHOWN : Naming.kebab(name), Node::ID_ATTRIBUTE)
+      id_field = types.keys.find { |field| Naming.key(field) == Naming.key(id) }
+      if id_field && (types[id_field] - [OPTIONAL, ID_TYPE]).any?
+        errors << IdTypeError.new(file, name == ROOT ? ROOT_SHOWN : Naming.kebab(name), id)
       end
 
       Kind.new(
-        name, children, references, defaults, properties(schema).keys, types, required,
+        name, children, references, defaults, id, properties(schema).keys, types, required,
         marks: marks, nodes: nodes, items: items,
       )
     end

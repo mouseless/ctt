@@ -1,0 +1,7 @@
+expected:
+  code: id-edited
+  file: main.bake
+  line: 14
+  column: 10
+  severity: error
+  message: "'name' is the node's ID and can't be given"

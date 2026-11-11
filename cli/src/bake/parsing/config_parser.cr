@@ -2,8 +2,8 @@ module Bake::Parsing
   # `@config`'s body: settings (`name: value;`), nested entries
   # (`name { ... }`) and bare entries (`name;`, `name?;`).
   class ConfigParser
-    # Settings not built yet: the attributes naming a tree's IDs.
-    UNBUILT = {"source-id", "target-id"}
+    # Settings not built yet: the attribute naming the target tree's IDs.
+    UNBUILT = {"target-id"}
 
     def initialize(@parsers : ParserRegistry)
     end

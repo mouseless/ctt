@@ -3,7 +3,7 @@
 The item in progress, from the language maturization milestone of
 [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** the corpus migration below, at target. No grammar probe
+**Pick up here:** the corpus migration below, at export. No grammar probe
 at this parking: the migration is halfway, and old-syntax tasks would only
 report the switch; the wrap-up runs one.
 
@@ -48,11 +48,10 @@ turn. An expected error or warning carries its
       `opposite()`: `ref()` and `$Ref`, a ref naming no node dropped, filters,
       `.x` and `->` across one, `select()` and `first()` giving one, `auto`
       asking for one (`auto-ref` dropped), `required-missing` naming the schema
-      or the rule, a generated ID written where a ref names it
-- [ ] target: unbuilt `@map` and `@target` warned and skipped
-- [ ] config: `source-id` and `target-id` naming the ID attribute
-      ([tree.md](docs/language/tree.md#id)); the code reads
-      `Domain::Node::ID_ATTRIBUTE`, always `id`, today
+      or the rule, a generated ID written where a ref names it; the target side
+      skipped with a warning, nested blocks included; `source-id`, each kind
+      knowing its ID attribute (`target-id` waits for the roadmap's Build the
+      Target)
 - [ ] export: `@export`'s source side, in any sheet, each its own, the last one
       writing a file winning, paths inside `@config`'s `out-dir`; `write-failed`
       pointing at the `@export`'s path in the sheet, as errors.md shows, not at

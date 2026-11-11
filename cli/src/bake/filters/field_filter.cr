@@ -40,7 +40,7 @@ module Bake::Filters
 
     # The attribute's value; the ID is the node's, given or generated.
     private def value(node : Domain::Node) : JSON::Any?
-      return JSON::Any.new(node.id.text) if name == Domain::Node::ID_ATTRIBUTE
+      return JSON::Any.new(node.id.text) if node.kind.id?(name)
 
       Domain::Naming.field(node.json, name)
     end

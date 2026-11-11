@@ -5,22 +5,42 @@ module Bake::Loading
   class Settings
     include Diagnostics::Collecting
 
-    ORDER = "order"
-    NAMES = [ORDER]
+    ORDER     = "order"
+    SOURCE_ID = "source-id"
+    NAMES     = [ORDER, SOURCE_ID]
+
+    # The attribute holding a source node's ID, unless `source-id` names
+    # another.
+    DEFAULT_SOURCE_ID = "id"
 
     getter orders = {} of String => Syntax::OrderSpec
+    getter source_id = DEFAULT_SOURCE_ID
+
+    # Each setting, by name, with what applies it.
+    @appliers : Hash(String, Proc(Syntax::Setting, Nil))
 
     def initialize(settings : Array({Syntax::Setting, Path}))
+      @appliers = {
+        ORDER     => ->(setting : Syntax::Setting) { apply_orders(setting) },
+        SOURCE_ID => ->(setting : Syntax::Setting) { apply_source_id(setting) },
+      }
       settings.each { |setting, _| checking { apply(setting) } }
     end
 
     private def apply(setting : Syntax::Setting) : Nil
-      case setting.name
-      when ORDER
-        setting.settings.each { |target| checking { apply_order(target) } }
-      else
-        raise UnknownSettingError.new(setting.position, setting.name)
-      end
+      applier = @appliers[setting.name]? || raise UnknownSettingError.new(setting.position, setting.name)
+
+      applier.call(setting)
+    end
+
+    # `order { source: main base; }`: an order per target.
+    private def apply_orders(setting : Syntax::Setting) : Nil
+      setting.settings.each { |target| checking { apply_order(target) } }
+    end
+
+    # `source-id: "name";`
+    private def apply_source_id(setting : Syntax::Setting) : Nil
+      @source_id = setting.values.first.text
     end
 
     private def apply_order(target : Syntax::Setting) : Nil

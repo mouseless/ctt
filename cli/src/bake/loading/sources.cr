@@ -2,7 +2,13 @@ module Bake::Loading
   # The source schema and tree the sheets import: the last schema wins, and
   # without a tree the run's tree is empty.
   class Sources
-    def initialize(@sources : Array({Syntax::Source, Path}), @base : Path, @libs : Array(Path))
+    # `id` names the attribute holding a node's ID.
+    def initialize(
+      @sources : Array({Syntax::Source, Path}),
+      @base : Path,
+      @libs : Array(Path),
+      @id : String,
+    )
     end
 
     # Without `with_tree`, only the schema loads; a tree still needs a
@@ -71,7 +77,7 @@ module Bake::Loading
 
       errors = [] of Error
       imported = schemas.reverse.find { |source, _| source.block.nil? }
-      schema = imported ? imported_schema(*imported, errors) : Domain::Schema.empty
+      schema = imported ? imported_schema(*imported, errors) : Domain::Schema.empty(@id)
       SchemaBlocks.new(schema, errors).declare(schemas.compact_map { |source, _| source.block })
       Errors.fail(errors)
 
@@ -83,7 +89,7 @@ module Bake::Loading
       json = text.parse
 
       begin
-        Domain::Schema.from_json(json, text.shown).tap { |schema| errors.concat(schema.errors) }
+        Domain::Schema.from_json(json, text.shown, @id).tap { |schema| errors.concat(schema.errors) }
       rescue error : ArgumentError
         raise Diagnostics::TreeError.new(text.shown, error.message.to_s)
       end

@@ -38,7 +38,8 @@ module Bake
       bundle = Loading::Bundle.load(entry, relative_to, libs)
       Errors.fail(bundle.errors)
       settings = Loading::Settings.new(bundle.settings)
-      schema, tree = Loading::Sources.new(bundle.sources, Path[relative_to].expand, libs).load(with_tree)
+      sources = Loading::Sources.new(bundle.sources, Path[relative_to].expand, libs, settings.source_id)
+      schema, tree = sources.load(with_tree)
       exports = Loading::Exports.new(bundle.exports, Path[entry].expand.parent)
       compiler = Baking::Compiler.new(bundle, schema, Baking::Layers.new(bundle.layers), settings.orders)
       program = compiler.compile

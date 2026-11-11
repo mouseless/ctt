@@ -1,6 +1,14 @@
-/* CASE: A map or target block isn't built yet: it's skipped, with a warning. */
+/* CASE: The target side isn't built yet: each part is skipped, with a warning. */
 
 @import source schema "../../source.schema.json";
+
+@import target schema "./pages.schema.json";
+
+@target schema {
+  page { path: string; }
+}
+
+@target tree { "pages": [] }
 
 @map {
   page::title { content: "x"; }
@@ -8,4 +16,8 @@
 
 @target {
   button { label: "Save"; }
+}
+
+@export target tree {
+  page { file: concat("pages/", attr(id), ".json"); }
 }

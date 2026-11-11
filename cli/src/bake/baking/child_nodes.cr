@@ -76,7 +76,7 @@ module Bake::Baking
       built = tree.build(kind, node, field) unless cleared
       # A renewed node keeps its ID, unless its block gives one later.
       if (child = built) && (old = existing) && !old.given_id.empty?
-        child.edit_field(Domain::Node::ID_ATTRIBUTE, JSON::Any.new(old.given_id))
+        child.edit_field(child.kind.id_name, JSON::Any.new(old.given_id))
       end
       built.try { |child| index.add(child) }
       trace.record(node, step, built ? Output::Explainer::ADDED : Output::Explainer::REMOVED)
