@@ -184,7 +184,9 @@ statement and declaration: it keeps the error and moves the cursor past the next
 
 `#keeping` wraps checks on what's already read, such as a `@require` missing its
 `;` or a misplaced `!default`: it keeps the error and skips nothing. Only the
-tokenizer's errors, an unclosed string or comment, end a sheet.
+tokenizer's errors, an unclosed string or comment, end a sheet: the tokens end
+there (`Tokenizer#ended`), the errors before it stand, and none is reported for
+what it leaves open. A sheet's errors come by line (`Parser.parse_all`).
 
 An at-rule bake doesn't build yet is a warning, not an error
 (`ParserRegistry#skipped`). `@map` and `@target` are still parsed, so their
@@ -243,7 +245,7 @@ in `Schema#errors`.
 `null`, and wraps each node's object in a `Node`. Nothing is copied, so editing
 a node edits the JSON that's later exported. It also resolves references: each
 `x-ref` field's ref ID becomes the node it names, which `[field ...]` filters
-follow (`Node#related`), as they do into a child node.
+follow (`Node#related`), as they do into a child node or a list's items.
 
 A node's `Id` is given, or, where its kind declares no `id` or the node lacks
 one, generated, hashed from its owner's ref ID, the attribute holding it and its
@@ -253,8 +255,9 @@ from the first digit and inspect can show them short (`Id#shown`). The
 prefix (`Id.prefix?`) narrows by kind instead.
 
 A rule builds a child node with `Tree#build`, a list's item too, given its
-block, last in `nodes`, and a renewal or `none` detaches the old one, which
-keeps its place there, so a replay's indexes still match.
+block, last in `nodes`, and a renewal, `empty` or `none` detaches the old one, a
+list's items each, which keeps its place there, so a replay's indexes still
+match.
 
 `Compiler` checks every rule against the schema, `SelectorChecker` its
 selectors' kinds and filters, `ValueChecker` each declaration's values. It turns
@@ -289,9 +292,9 @@ attribute a node lacks fails the run, at where it's declared, and every one an
 A list of primitives (`Kind#items`) is a set: a step's values join it, each kept
 once, a function's step (`Action::Function`, `Step#function`) gives what its
 function makes of the list (`Functions::Exclude` takes its values out), `empty`
-gives `[]`, which replaces it, and `none` removes it. Several
-values on any other attribute fail the run (`TooManyValuesError`), as a
-function's list can't be known before it runs. Inspect lets every line since a
+gives `[]`, which replaces it, and `none` removes it. Several values on any
+other attribute fail the run (`TooManyValuesError`), as a function's list can't
+be known before it runs. Inspect lets every line since a
 list was last emptied stand.
 
 For `inspect`, it also records every change in a `Trace`: fields edited, marks

@@ -23,14 +23,28 @@ module Bake::Parsing
       @line_comment = false
     end
 
+    # A mistake reading the sheet, an unclosed string or comment, say: the
+    # sheet ends there.
+    getter ended : Diagnostics::SheetError? = nil
+
+    # Every token, up to the end of the sheet, or of what reads.
     def tokens : Array(Token)
       result = [] of Token
+      read(result)
+
+      result
+    end
+
+    private def read(result : Array(Token)) : Nil
       loop do
         skip_space
         token = read_token
         result << token
-        return result if token.kind.end_of_file?
+        return if token.kind.end_of_file?
       end
+    rescue error : Diagnostics::SheetError
+      @ended = error
+      result << Token.new(TokenKind::EndOfFile, "", error.position, true, nil)
     end
 
     # Whitespace and comments up to the next token. A comment on the line of
@@ -75,7 +89,8 @@ module Bake::Parsing
       @line_comment = false
     end
 
-    # Up to the line's end; consecutive ones join into one comment.
+    # Up to the line's end; consecutive ones join into one comment, by a
+    # space.
     private def read_line_comment : Nil
       COMMENT_LINE.size.times { advance }
       text = String.build do |io|
@@ -86,7 +101,7 @@ module Bake::Parsing
       end
 
       previous = @comment if @line_comment
-      @comment = previous ? "#{previous}\n#{text.strip}" : text.strip
+      @comment = previous ? "#{previous} #{text.strip}" : text.strip
       @line_comment = true
     end
 

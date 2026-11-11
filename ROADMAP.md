@@ -176,7 +176,10 @@ stops being silent, the probe gap 7 runs hit:
   an error in `--mode production`): `'type#order-lines' hits no node`; it
   catches a typo the rule's other selectors hide
 - a hit with no effect (adding what's there, removing what's gone) still
-  counts; whether it also warns or informs is undecided
+  counts, and never warns for that alone, as `auto`, `exclude()` of a value
+  that isn't there and a list's repeated value do nothing on purpose (decided
+  2026-11-11); only a `none` that removes nothing while a later step at the
+  same order gives the value warns, an order warning as `reads-later` is
 - a declaration whose attribute no node the rule hits has is a build error in
   both modes, unless the rule is `!optional`: `'abstrct' fits no node #order
   hits`. It catches a typo in a rule naming no kind, which can't be checked when

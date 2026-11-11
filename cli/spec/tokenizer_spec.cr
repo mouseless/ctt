@@ -27,7 +27,7 @@ describe Bake::Parsing::Tokenizer do
     actual = Bake::Parsing::Tokenizer.new(source, "spec").tokens.first
 
     actual.text.should eq("entity")
-    actual.comment.should eq("a reason\non two lines")
+    actual.comment.should eq("a reason on two lines")
   end
 
   it "ends an order at a line comment" do

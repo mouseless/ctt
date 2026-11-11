@@ -80,13 +80,13 @@ describe "bake --format" do
     actual.errors.should eq("")
   end
 
-  pending "puts every error in the JSON document" do # TEMP: until its case migrates
-    cwd = CLI_FIXTURES / "04-extension" / "921-several-errors"
+  it "puts every error in the JSON document" do
+    cwd = CLI_FIXTURES / "10-function" / "902-exclude-errors"
 
     actual = cli(["--format", "json"], cwd)
 
     actual.code.should eq(1)
-    messages = JSON.parse(actual.output)["diagnostics"].as_a.map(&.["message"].as_s)
-    messages.should eq(["unknown annotation 'entty'", "unknown annotation 'dangeros'"])
+    codes = JSON.parse(actual.output)["diagnostics"].as_a.map(&.["code"].as_s)
+    codes.should eq(["call-failed", "type-mismatch", "call-failed", "unquoted-text"])
   end
 end

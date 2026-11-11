@@ -192,8 +192,9 @@ module Bake::Domain
       node
     end
 
-    # Takes a child node out of its owner, as a renewal or `none` does; it
-    # keeps its place in `nodes`, so indexes stay as they were.
+    # Takes a child node out of its owner, as a renewal, `empty` or `none`
+    # does, its JSON too unless it's a list's item, which the list's step
+    # takes out; it keeps its place in `nodes`, so indexes stay as they were.
     def detach(node : Node) : Nil
       node.attached = false
       node.self_and_descendants.each(&.attached=(false))

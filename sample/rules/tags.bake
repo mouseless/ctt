@@ -1,9 +1,8 @@
-// waits for rules writing lists of child nodes
-// @source {
-//   /* each block adds an item to the list */
-//   type.entity { tags: { label: "persisted"; } }
-//   type#order { tags: { label: "sales"; } }
-//
-//   /* an edit selects the items it changes */
-//   type > tag[label="sales"] { label: "revenue"; }
-// }
+@source {
+  /* each block adds an item to the list */
+  type.entity { tags: { label: "persisted"; } }
+  type#order { tags: { label: "sales"; } }
+
+  /* an edit selects the items it changes */
+  type > tag[label="sales"] { label: "revenue"; }
+}

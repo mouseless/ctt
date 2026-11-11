@@ -1,4 +1,4 @@
-/* CASE: An unclosed rule fails at its `{`. */
+/* CASE: Each unclosed `{` fails where it opens, in line order. */
 
 @source {
-  node { flag: true; }
+  node { flag: true;

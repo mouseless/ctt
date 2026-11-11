@@ -129,13 +129,18 @@ module Bake::Baking
         return errors << DuplicateIdError.new(step.rule.position, Domain::Naming.kebab(node.attribute.to_s), id)
       end
 
+      given = result || added(node, field, value)
+      # Adding only values a list already holds changes nothing.
+      adding = node.kind.items.has_key?(field) && !result && !value.raw.nil? && !value.as_a?.try(&.empty?)
+      return unchanged(step, node, trace, value) if adding && node.json[field]? == given
+
       requested.delete({node, field}) if value.raw.nil?
       if trace.recording?
         before = node.field(step.name)
         trace.start_field(node, step.name, before) if before
       end
 
-      node.edit_field(step.name, result || added(node, field, value))
+      node.edit_field(step.name, given)
       trace.record(node, step, verb(step, value, node.kind.items.has_key?(field)), value.to_json)
     end
 
@@ -150,9 +155,10 @@ module Bake::Baking
       JSON::Any.new(held | (value.as_a? || [value]))
     end
 
-    # An `auto` that gave nothing: a hit that changed nothing.
-    private def unchanged(step : Step, node : Domain::Node, trace : Trace) : Nil
-      trace.record(node, step, verb(step, nil), unchanged: true)
+    # A hit that changed nothing: an `auto` that gave nothing, or `value`
+    # added to a list already holding it.
+    private def unchanged(step : Step, node : Domain::Node, trace : Trace, value : JSON::Any? = nil) : Nil
+      trace.record(node, step, verb(step, nil), value.try(&.to_json), unchanged: true)
     end
 
     # `auto` gives a value only to a node lacking one: its default, or none,

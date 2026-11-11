@@ -516,26 +516,32 @@ A warning: a rule reading a mark or a child node that a rule at the same order
 builds later, an attribute that one edits later, or a custom property that an
 [`add()`](function.md#add) changes later, as the rule never sees it. So is a
 build reading an attribute that a configure in its tier edits, since configures
-run after the tier's builds. It points at the filter, or at the `var()`.
+run after the tier's builds. It points at the filter, or at the `var()`, and
+names the rule giving the value, a block's by its `{`.
 
 ```css
 @source {
   type.entity method#delete { dangerous: auto; }
   type#order { entity: auto; }
+  type#order { ui-route: { path: "orders"; } }
+  type ui-route[path="orders"] { primary: auto; }
 }
 ```
 
 ```text
 main.bake:2:7: warning: reads '.entity', which main.bake:3:3 marks later at the same order [reads-later]
+main.bake:5:16: warning: reads 'path', which main.bake:4:26 edits after this build, in the configure phase; build it in a later tier [reads-later]
 ```
 
-Give the reading rule a later order, or move it to a later tier
+Give the reading rule a later order, or, for a build, a later tier
 ([Layer](layer.md#run-flow)):
 
 ```css
 @source {
   type.entity method#delete !+10 { dangerous: auto; }
   type#order { entity: auto; }
+  type#order { ui-route: { path: "orders"; } }
+  type ui-route[path="orders"] !theme { primary: auto; }
 }
 ```
 
@@ -543,16 +549,19 @@ Give the reading rule a later order, or move it to a later tier
 
 A required attribute still missing when the run ends, pointing at where it's
 declared, or an optional one an `auto` asked for, pointing at the declaration
-giving the `auto`; on the target, a required attribute no rule fills.
+giving the `auto`; on the target, a required attribute no rule fills. The
+message names the node, or `:root` for the tree's top.
 
 ```css
 @target schema {
   page { path: string; }
+  title: string;
 }
 ```
 
 ```text
 main.bake:2:10: error: page 'Order' needs a value for 'path' [required-missing]
+main.bake:3:3: error: :root needs a value for 'title' [required-missing]
 ```
 
 Give it in a rule, or a default in its schema:
@@ -623,11 +632,15 @@ Select on the source instead, such as a mark a source rule gives:
 
 ## `syntax-error`
 
-A sheet that doesn't parse. Bake skips to the next `;` or block and reads on; a
-mistake found once a statement is read whole (a schema entry, a `@require`
-missing its `;`, a misplaced `!default`) skips nothing, and only an unclosed
-string or comment ends its sheet. With any syntax error, bake stops before
-checking what the sheets mean.
+A sheet that doesn't parse. Bake skips to the next `;` or block and reads on,
+but a mistake found once a statement is read whole (a schema entry, a `@require`
+missing its `;`, a misplaced `!default`) skips nothing. With any syntax error,
+bake stops before checking what the sheets mean.
+
+An unclosed `{`, string or comment points where it opens: `unclosed '{'`,
+`unclosed string`, `unclosed comment`. A `{` takes the rest of the sheet as its
+block, each one left open an error. Only a string or comment ends its sheet: the
+errors before it stand, and nothing it leaves open is one.
 
 ```css
 @source {
@@ -637,10 +650,12 @@ checking what the sheets mean.
   type { aliases: "Sale", auto; }
   type { aliases: "Sale", exclude("X"); }
   type { rank:3; }
+  type {
 }
 ```
 
 ```text
+main.bake:1:9: error: unclosed '{' [syntax-error]
 main.bake:2:23: error: expected ';' before '}' [syntax-error]
 main.bake:3:25: error: texts never join side by side; concat() joins them [syntax-error]
 main.bake:4:24: error: calls are prefix: write 'title(…)' [syntax-error]
@@ -659,6 +674,7 @@ Write what the message expects where it points:
   type { aliases: "Sale"; aliases: auto; }
   type { aliases: "Sale"; aliases: exclude("X"); }
   type { rank: 3; }
+  type {}
 }
 ```
 
@@ -763,7 +779,9 @@ type::ui-route > * { path: "orders"; }
 An at-rule, a kind, a type, a tier, a level, a function or a setting that
 nothing defines. The message names the closest known one, when one is close, and
 for a kind also lists the schema's kinds: its only one, all of a few, or the
-five closest of a schema with more, with how many it has in all.
+five closest of a schema with more, with how many it has in all. A name is
+close within two edits, letters added, removed or changed; the closest are the
+fewest edits away, a tie in the schema's order.
 
 ```css
 @sorce { type { entity: auto; } }
@@ -781,6 +799,16 @@ A kind, in a sheet that otherwise reads:
 
 ```text
 main.bake:1:11: error: unknown kind 'typ'; did you mean 'type'? The schema's kinds are type and method [unknown-name]
+```
+
+With none close, in a schema of seven kinds:
+
+```css
+@source { slider { visible: true; } }
+```
+
+```text
+main.bake:1:11: error: unknown kind 'slider'; the closest kinds are grid, list, card, image and table (7 in all) [unknown-name]
 ```
 
 Correct the spelling, or define the name: a kind in a [schema](schema.md), a

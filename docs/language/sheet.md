@@ -142,7 +142,7 @@ So `sheets/later/b.bake` comes before `sheets/z.bake`.
 
 Comments are CSS's `/* ... */`, or `//` up to the line's end. A comment right
 before a rule becomes that rule's reason in diagnostics; consecutive `//` lines
-make one:
+make one, joined by a space:
 
 ```css
 @source {

@@ -41,16 +41,19 @@ turn. An expected error or warning carries its
       child nodes: each `{ ... }` an item, its block's rule on that item only,
       `duplicate-id`, `.x(filters)` passing on one item, `auto`, `empty` and
       `none` as on any list, `empty` on a child node, inspect's adds; the
-      functions in `functions/`, child nodes in `ChildNodes`
+      functions in `functions/`, child nodes in `ChildNodes`; a fifth gate
+      and its findings (an add of held values unchanged, unclosed `{`, string
+      and comment, the closest kinds, `reads-later` and `:root` samples, `*`
+      not matching `:root`, `//` lines joined by a space)
 - [ ] cross-link on IDs: `ref()`, a ref naming a node by its ID, read from a
       schema file as `"$ref": "#/$defs/$Ref", "$kind": ...`
       ([cross-link.md](docs/language/cross-link.md)) instead of today's `x-ref`
       (`Schema::X_REF`, `UnknownRefKindError`, the comments naming it,
       [docs/architecture.md](docs/architecture.md)); the `05-cross-link` cases,
-      `002-annotation-in-reference` merging into `002-nested-ref`;
-      `04-extension/921-several-errors` back with them; an exported ref to a
-      node with a generated ID writing it as its value, and as the node's ID
-      when the node is exported too ([tree.md](docs/language/tree.md#id))
+      `002-annotation-in-reference` merging into `002-nested-ref`; an exported
+      ref to a node with a generated ID writing it as its value, and as the
+      node's ID when the node is exported too
+      ([tree.md](docs/language/tree.md#id))
 - [ ] import: schema and tree files; `MissingSourceFileError`'s message saying
       `define`; the grouped form, `@import { source { ... } target { ... } }`,
       and a comma list of files; a tree merged across required sheets, in
@@ -82,19 +85,32 @@ turn. An expected error or warning carries its
       order, no `order` in `@config`: an at-rule's default is `main base`; cases
       for what the deleted `layer_parser_spec.cr` checked: an entry with no
       index going last (`005-define-layer`), an unknown axis and an unknown
-      index (`904-layer-placement`)
+      index (`904-layer-placement`); `missing-index-entry` with its code and
+      errors.md's wording ("no tier 'mian', so 'theme' goes last; did you
+      mean 'main'?"), as `Layers` warns "no layer '…'; '…' goes last" today
 - [ ] config: `source-id` and `target-id` naming the ID attribute
       ([tree.md](docs/language/tree.md#id)); the code reads
       `Domain::Node::ID_ATTRIBUTE`, always `id`, today
 - [ ] `16-output` and the CLI specs: `inspect source` and the output's words:
       `inspect`'s missing-target errors naming `annotations` (`errors.cr`);
       "member" becomes "node" (the answer's `members` and `member`,
-      `SelectorChecker::ANY_KIND`, the ref and children errors' messages); and
+      `SelectorChecker::ANY_KIND`, the ref errors' messages, and
+      `unknown-attribute` on `*::x`, "member has no attribute", in
+      `08-selector/906-unknown-step`); and
       whether `::x` on a node whose kind lacks `x` lists the rules giving it, as
       it does today, or says the kind has no `x`; a transcript, plain and
       styled, with generated IDs shown short (`ui-route Order.x23fd9a`), in
       headings and a ref's value alike, one sibling's grown past 6 digits by a
-      clash, while JSON and YAML keep them whole; a list's lines in text:
+      clash, while JSON and YAML keep them whole, as inspect.md doesn't say
+      yet (`04-extension/101`, `102` pin whole hashes); the answer's actions
+      (`add`, `edit`, `remove`) defined in inspect.md, and settled: a mark
+      given a value logs `edit` though marks build, `false` on a mark
+      `remove` as `none` does, `none` on a primitive `edit`
+      (`04-extension/004-mark-values`, `03-attribute/005-values`); the miss
+      texts in inspect.md ("but it has no marks", "its owner to match … but it
+      doesn't", "an owner … but none does"), and a block's rule shown as
+      `parent::child > *` where declaration.md writes `> child`; a list's
+      lines in text:
       `empty` printed as `[]` and `none` as `~~~ null` today, to settle; an
       `exclude()` line printed as `---` without the value it took out
 

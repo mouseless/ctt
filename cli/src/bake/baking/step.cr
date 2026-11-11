@@ -4,7 +4,8 @@ module Bake::Baking
     Field
     # A mark, a field given in the build phase.
     Mark
-    # A child node in a single attribute, built, renewed or cleared.
+    # A child node, built, renewed or cleared, or a list's items, added,
+    # emptied or removed.
     Child
     # A function's call, its arguments the step's value; what it does is
     # the function's (`Step#function`).

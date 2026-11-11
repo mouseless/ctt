@@ -5,7 +5,7 @@
       names:
       - name: tags
         history:
-        - {standing: true, action: add, result: applied, value: sale}
+        - {standing: true, action: add, result: unchanged, value: sale}
         - {standing: true, action: add, result: applied, value: [sale, new]}
 - command: bake inspect source 'node#emptied::tags'
   expected:

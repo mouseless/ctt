@@ -62,11 +62,11 @@ type.entity {
 }
 ```
 
-The element is a kind of the tree the rule walks. `*`, or no element, means any:
-`.entity` is `*.entity`. `&` is the parent rule's node, as [scope](#scope) says,
-and a kind before it narrows it, e.g. `type&`. A selector inside `select()`,
-`:has()` or a nested rule is relative to the node it starts from, and may start
-with `>`, or with `::x`, that node's own attribute, e.g.
+The element is a kind of the tree the rule walks. `*`, or no element, means any
+node but `:root`: `.entity` is `*.entity`. `&` is the parent rule's node, as
+[scope](#scope) says, and a kind before it narrows it, e.g. `type&`. A selector
+inside `select()`, `:has()` or a nested rule is relative to the node it starts
+from, and may start with `>`, or with `::x`, that node's own attribute, e.g.
 `select(::locates -> type)`.
 
 ## Filters

@@ -60,6 +60,9 @@ code.
   rewrite spec, tests and docs, confirm red against the old code, mark every
   touched case pending so the suite is green, and stop for review. Track the
   milestone in [PLAN.md](../PLAN.md), not in spec comments.
+- **Specs, then code, never at once.** Even when told to fix all: cases and
+  docs first, red and pending, then stop for review; code after the go, then
+  stop again. A finding needing code waits for its specs' review.
 - **No failing specs at commit time.** Unimplemented cases are pending; drop the
   entry once a case goes green. A case left unimplemented because something is
   undecided says what in [ROADMAP.md](../ROADMAP.md).
@@ -94,6 +97,10 @@ code.
   labels, nested bullets or headings. A plain "ok" acknowledges; "next",
   "cont" or "go" is the go-ahead. When work comes in bulks, stop after each for
   review.
+- **Show, don't tell.** Settle a finding or a design point with a small code
+  sample, the sheet and what it gives, and a line or two of prose at most.
+- **Split, don't cut.** A paragraph grown too long is split; it's shortened
+  only when every fact it states stays.
 - **Explain before naming.** Before offering names for something, say plainly
   what it stands for, with a sample from the repo, then a few options and a
   recommendation. No word with two meanings in the language or the docs.
@@ -102,8 +109,7 @@ code.
   stage it, then the rewrite. Say "renamed only; stage it and I'll rewrite".
 - **Notes, not reports.** What needs remembering goes into
   [PLAN.md](../PLAN.md) or [ROADMAP.md](../ROADMAP.md), precise enough to act
-  on, not into the reply; a parking summary's double-check holds only what
-  needs the user now.
+  on, not into the reply; never hand the user a list to double-check.
 - **Read git before the next step.** A read-only `git status --short` and
   `git log -3` show where the review stands: staged is reviewed, a clean tree is
   committed. Don't start new edits while the user is mid-review.
@@ -136,7 +142,7 @@ code.
    language's or here if not project-specific. These files,
    [PLAN.md](../PLAN.md) and [ROADMAP.md](../ROADMAP.md) are all a cold start
    gets; nothing load-bearing lives only in chat.
-5. Summarize briefly: done, next, what to double-check.
+5. Summarize briefly: done and next, with no list for the user to double-check.
 
 ## Git
 
