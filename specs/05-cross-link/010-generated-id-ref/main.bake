@@ -1,0 +1,26 @@
+/* CASE: A ref to a node with a generated ID writes it, and the node takes it as its ID. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    children: child*;
+    target: ref(child)?;
+  }
+
+  child { flag: boolean?; }
+}
+
+@source tree {
+  "parents": [
+    {
+      "id": "Parent",
+      "children": [{ "flag": true }, { "flag": false }]
+    }
+  ]
+}
+
+@source {
+  parent { target: first(select(child[flag])); }
+}

@@ -1,0 +1,54 @@
+/* CASE: A rule gives a ref a node, `first(select(...))`, or clears it with `none`. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    children: child*;
+    target: ref(child)?;
+  }
+
+  child {
+    id: string;
+    marked: mark?;
+    reached: mark?;
+  }
+}
+
+@source tree {
+  "parents": [
+    {
+      "id": "Given",
+      "children": [{ "id": "First" }, { "id": "Second", "marked": true }]
+    },
+    {
+      "id": "Changed",
+      "children": [{ "id": "First" }, { "id": "Second" }]
+    },
+    {
+      "id": "Cleared",
+      "children": [{ "id": "Only" }],
+      "target": "Cleared.Only"
+    },
+    {
+      "id": "Unmatched",
+      "children": [{ "id": "Only" }],
+      "target": "Unmatched.Only"
+    }
+  ]
+}
+
+@source {
+  parent#given { target: first(select(child.marked)); }   /* its first marked child */
+
+  parent#given::target -> child { reached: auto; }   /* crosses the ref the rule gave */
+
+  parent#changed { target: first(select(child)); }
+
+  parent#changed { target: first(select(child#second)); }   /* a later rule changes it */
+
+  parent#cleared { target: none; }
+
+  parent#unmatched { target: first(select(child.marked)); }   /* no match gives none, which clears it */
+}

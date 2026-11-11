@@ -3,7 +3,7 @@
 The item in progress, from the language maturization milestone of
 [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** the corpus migration below, at cross-link. No grammar probe
+**Pick up here:** the corpus migration below, at target. No grammar probe
 at this parking: the migration is halfway, and old-syntax tasks would only
 report the switch; the wrap-up runs one.
 
@@ -41,37 +41,26 @@ turn. An expected error or warning carries its
       child nodes: each `{ ... }` an item, its block's rule on that item only,
       `duplicate-id`, `.x(filters)` passing on one item, `auto`, `empty` and
       `none` as on any list, `empty` on a child node, inspect's adds; the
-      functions in `functions/`, child nodes in `ChildNodes`; a fifth gate
-      and its findings (an add of held values unchanged, unclosed `{`, string
-      and comment, the closest kinds, `reads-later` and `:root` samples, `*`
-      not matching `:root`, `//` lines joined by a space)
-- [ ] cross-link: everything about refs, all but `rel()` and `opposite()`. Done:
-      `ref(kind)?` and `ref(kind)*` in a block and `$Ref` with `$kind` in a
-      file, a single one or `items`; a ref naming its node by ref ID, dropped
-      when it names none, a list's item too; `ambiguous-ref`; an unknown
-      `$kind`; filters across a ref (`[a.b]`, `[a.b(...)]`, quoted as written in
-      a miss); `->` across a ref; `.x` and `.x(...)` on a ref; `empty` on a
-      single ref; `auto` on a ref asking for a node, `auto-ref` dropped
-      (2026-11-11); `required-missing` saying whether the schema or the rule
-      requires the attribute; `003-escaped-ref`'s YAML spec in `format_spec.cr`
-      live, the rest of that list pending. Left: giving a ref by rule,
-      `first(select(...))` and `none`, with `too-many-nodes` and `wrong-kind`;
-      an exported ref to a node with a generated ID writing it as its value, and
-      as the node's ID when the node is exported too
-      ([tree.md](docs/language/tree.md#id)); a `->` miss saying "expected its
-      owner to match ...", to word as the node pointing at it
+      functions in `functions/`, child nodes in `ChildNodes`; a fifth gate and
+      its findings (an add of held values unchanged, unclosed `{`, string and
+      comment, the closest kinds, `reads-later` and `:root` samples, `*` not
+      matching `:root`, `//` lines joined by a space); refs, all but `rel()` and
+      `opposite()`: `ref()` and `$Ref`, a ref naming no node dropped, filters,
+      `.x` and `->` across one, `select()` and `first()` giving one, `auto`
+      asking for one (`auto-ref` dropped), `required-missing` naming the schema
+      or the rule, a generated ID written where a ref names it
 - [ ] target: unbuilt `@map` and `@target` warned and skipped
 - [ ] config: `source-id` and `target-id` naming the ID attribute
       ([tree.md](docs/language/tree.md#id)); the code reads
       `Domain::Node::ID_ATTRIBUTE`, always `id`, today
-- [ ] import: schema and tree files; `MissingSourceFileError`'s message saying
-      `define`; the grouped form, `@import { source { ... } target { ... } }`,
-      and a comma list of files; a tree merged across required sheets, in
-      require order, and whether order within one sheet counts
 - [ ] export: `@export`'s source side, in any sheet, each its own, the last one
       writing a file winning, paths inside `@config`'s `out-dir`; `write-failed`
       pointing at the `@export`'s path in the sheet, as errors.md shows, not at
       the file
+- [ ] import: schema and tree files; `MissingSourceFileError`'s message saying
+      `define`; the grouped form, `@import { source { ... } target { ... } }`,
+      and a comma list of files; a tree merged across required sheets, in
+      require order, and whether order within one sheet counts
 - [ ] layer: `LayerParser` and `OrderParser` by the parser rule; `@layer`,
       orders on at-rules, a level's offsets from -5000 to +5000
       (`OrderParser::SLOT`, renamed after offsets), `!default` only before an
@@ -122,9 +111,6 @@ turn. An expected error or warning carries its
 
 ### Before closing
 
-- [ ] go over every page of [docs/language/](docs/language/README.md) and do
-      what can be done before closing this item, refactorings and structure
-      changes included
 - [ ] the settled points not in the docs yet: in
       [cross-link.md](docs/language/cross-link.md#roles), a far end's attribute
       merging with a role's of the same type (role-conflict covers only another
@@ -138,6 +124,9 @@ turn. An expected error or warning carries its
       inline kinds (`data-table--column`), as baked has such pairs, with no
       better name without magic; numbers and operators waiting for a sheet
       needing them
+- [ ] go over every page of [docs/language/](docs/language/README.md) and do
+      what can be done before closing this item, refactorings and structure
+      changes included
 
 ### Wrap up
 

@@ -1,0 +1,58 @@
+module Bake::Baking
+  # A ref, single or a list, from both ends: what values it takes, as the
+  # compiler checks it, and what a step giving it nodes does to a node, as
+  # the program runs.
+  module Refs
+    # A single ref, as messages name its type.
+    TYPE = "ref"
+
+    # Nodes, from a node function's call, `auto`, `none`, and `empty` only
+    # as a list; a single one has no empty value. A literal is the wrong
+    # type.
+    def self.check(
+      kind : Domain::Kind,
+      field : String,
+      declaration : Syntax::Declaration,
+      auto : Bool,
+      selectors : SelectorChecker,
+    ) : Nil
+      value = declaration.value
+      if value.kind.empty? && !kind.items.has_key?(field)
+        raise NoEmptyValueError.new(value.position, declaration.property, TYPE)
+      end
+      return if auto || value.kind.null? || value.kind.empty?
+      return Functions.check_nodes(value, selectors) if value.kind.call?
+
+      given = Domain::Naming.article(ValueChecker::LITERALS[value.kind]? || value.kind.to_s.downcase)
+      raise TypeMismatchError.new(value.position, declaration.property, [Domain::Naming.kebab(kind.references[field])], given)
+    end
+
+    # The nodes a call gives from the node: a single ref takes one, of its
+    # kind, and a list joins them to its own, each kept once.
+    def self.run(step : Step, node : Domain::Node, trace : Trace, errors : Array(Error)) : Nil
+      field = node.kind.field(step.name) || return
+      kind = Domain::Naming.kebab(node.kind.references[field])
+      value = step.declaration.value
+      targets = Functions.nodes(value, node)
+      list = node.kind.items.has_key?(field)
+      return errors << TooManyNodesError.new(value.position, step.name, kind, targets) if !list && targets.size > 1
+
+      if wrong = targets.find { |target| target.kind.keyword != kind }
+        return errors << WrongKindError.new(value.position, step.name, kind, wrong)
+      end
+
+      targets = node.referenced(field) | targets if list
+      ids = targets.map { |target| JSON::Any.new(target.ref_id) }
+      given = list ? JSON::Any.new(ids) : (ids.first? || JSON::Any.new(nil))
+      return trace.record(node, step, Trace::EDITED, given.to_json, unchanged: true) if node.json[field]? == given
+
+      if trace.recording?
+        before = node.field(step.name)
+        trace.start_field(node, step.name, before) if before
+      end
+      node.edit_field(step.name, given)
+      node.link(field, targets)
+      trace.record(node, step, Trace::EDITED, given.to_json)
+    end
+  end
+end

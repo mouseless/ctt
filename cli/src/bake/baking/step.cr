@@ -10,6 +10,8 @@ module Bake::Baking
     # A function's call, its arguments the step's value; what it does is
     # the function's (`Step#function`).
     Function
+    # A ref given the nodes a call selects.
+    Ref
   end
 
   # One declaration of one rule, placed by its order: `name` is the
@@ -24,8 +26,8 @@ module Bake::Baking
     end
 
     # The function a `Function` step calls.
-    def function : Functions::Function?
-      Functions::BUILT[declaration.value.text]? if action.function?
+    def function : Functions::ListFunction?
+      Functions::LISTS[declaration.value.text]? if action.function?
     end
   end
 end

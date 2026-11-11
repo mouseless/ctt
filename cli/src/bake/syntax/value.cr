@@ -7,14 +7,16 @@ module Bake::Syntax
     Null
     # `empty`: the attribute type's empty value, which the compiler gives.
     Empty
-    # `exclude("Sale")`: a function, `text` its name, with its `args`.
+    # `exclude("Sale")`: a function, `text` its name, with its `args`;
+    # `select(...)` takes `selectors` instead.
     Call
     # `{ ... }`: a child node, its declarations the declaration's block.
     Block
   end
 
   # A declaration's value as written: a name (`entity`) or a literal.
-  record Value, kind : ValueKind, text : String, position : Position, args : Array(Value) = [] of Value do
+  record Value, kind : ValueKind, text : String, position : Position, args : Array(Value) = [] of Value,
+    selectors : Array(Selector) = [] of Selector do
     def literal? : Bool
       !kind.name?
     end
@@ -31,6 +33,7 @@ module Bake::Syntax
 
     # As a sheet writes it: `"orders"`, `2`, `false`.
     def to_s(io : IO) : Nil
+      return io << text << '(' << selectors.join(", ", &.text) << ')' unless selectors.empty?
       return io << text << '(' << args.join(", ") << ')' if kind.call?
 
       kind.text? ? text.inspect(io) : io << text

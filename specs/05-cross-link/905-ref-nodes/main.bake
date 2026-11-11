@@ -1,0 +1,36 @@
+/* CASE: A ref given several nodes, or a node of another kind, fails at the rule. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    children: child*;
+    others: other*;
+    target: ref(child)?;
+  }
+
+  child { id: string; }
+
+  other { id: string; }
+}
+
+@source tree {
+  "parents": [
+    {
+      "id": "Parent",
+      "children": [{ "id": "A" }, { "id": "B" }],
+      "others": [{ "id": "X" }]
+    }
+  ]
+}
+
+@source {
+  parent {
+    target: select(child);
+  }
+
+  parent {
+    target: first(select(other));
+  }
+}

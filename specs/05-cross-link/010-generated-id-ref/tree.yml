@@ -1,0 +1,9 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: Parent
+      children:
+      - {id: xb7ecd197897c9253, flag: true}
+      - {flag: false}
+      target: Parent.xb7ecd197897c9253

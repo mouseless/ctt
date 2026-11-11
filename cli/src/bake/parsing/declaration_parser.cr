@@ -22,7 +22,12 @@ module Bake::Parsing
     # Tokens that start a value: one right after another joins them.
     VALUE_STARTS = {TokenKind::Text, TokenKind::Number, TokenKind::Name}
 
+    # Calls with a railroad of their own, each by its parser; any other is
+    # `<call>`.
+    @own_calls : Hash(String, Proc(Token, Syntax::Value))
+
     def initialize(@parsers : ParserRegistry)
+      @own_calls = {Functions::Select::NAME => ->(name : Token) { parse_select(name) }}
     end
 
     # A declaration; a node's, `ui-route: !theme { ... }`, stops at its `{`,
@@ -113,7 +118,7 @@ module Bake::Parsing
       end
 
       return unless token.kind.name?
-      return unless attached_to?(cursor.peek, TokenKind::LeftParen) && !Functions::BUILT.has_key?(token.text)
+      return unless attached_to?(cursor.peek, TokenKind::LeftParen) && !Functions.built?(token.text)
 
       unless Functions::DESIGNED.includes?(token.text)
         raise UnknownFunctionError.new(token.position, token.text, Functions::DESIGNED)
@@ -159,10 +164,13 @@ module Bake::Parsing
       Syntax::Value.new(kind, token.text, token.position)
     end
 
-    # `exclude("Sale")`: a built function and its arguments.
+    # `<call>`, `exclude("Sale")`: a built function and its arguments, or a
+    # call with a railroad of its own.
     private def parse_call : Syntax::Value
       name = cursor.advance
-      function = Functions::BUILT[name.text]
+      @own_calls[name.text]?.try { |parse| return parse.call(name) }
+
+      function = Functions[name.text]
       cursor.advance
       arguments = [parse_argument(function)]
       while cursor.accept?(TokenKind::Comma)
@@ -171,6 +179,18 @@ module Bake::Parsing
       cursor.expect(TokenKind::RightParen, ")")
 
       Syntax::Value.new(Syntax::ValueKind::Call, name.text, name.position, arguments)
+    end
+
+    # `<select>`, `select(child.marked, child.other)`: selectors, not values.
+    private def parse_select(name : Token) : Syntax::Value
+      cursor.advance
+      selectors = [@parsers.selector.parse]
+      while cursor.accept?(TokenKind::Comma)
+        selectors << @parsers.selector.parse
+      end
+      cursor.expect(TokenKind::RightParen, ")")
+
+      Syntax::Value.new(Syntax::ValueKind::Call, name.text, name.position, selectors: selectors)
     end
 
     # One of a function's arguments: an item, or a call it takes; `auto`,

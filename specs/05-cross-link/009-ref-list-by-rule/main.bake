@@ -1,0 +1,38 @@
+/* CASE: `select()` adds its nodes to a list of refs, in tree order, each kept once. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    children: child*;
+    targets: ref(child)*;
+  }
+
+  child {
+    id: string;
+    marked: mark?;
+  }
+}
+
+@source tree {
+  "parents": [
+    {
+      "id": "Added",
+      "children": [{ "id": "A" }, { "id": "B", "marked": true }, { "id": "C", "marked": true }]
+    },
+    {
+      "id": "Emptied",
+      "children": [{ "id": "Only" }],
+      "targets": ["Emptied.Only"]
+    }
+  ]
+}
+
+@source {
+  parent#added { targets: select(child.marked); }   /* B, C */
+
+  parent#added { targets: select(child); }   /* A joins; B and C are kept once */
+
+  parent#emptied { targets: empty; }
+}

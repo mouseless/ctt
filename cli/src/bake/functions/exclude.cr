@@ -3,7 +3,7 @@ require "./function"
 module Bake::Functions
   # `exclude("Sale")`: takes its values out of a list; a node lacking the
   # list keeps lacking it. Its values may be `select()` or `var()`.
-  struct Exclude < Function
+  struct Exclude < ListFunction
     NAME = "exclude"
 
     def calls : Enumerable(String)

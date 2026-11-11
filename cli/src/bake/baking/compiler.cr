@@ -6,9 +6,6 @@ module Bake::Baking
   class Compiler
     include Diagnostics::Collecting
 
-    # A single ref, as messages name its type.
-    REF = "ref"
-
     def initialize(
       @bundle : Loading::Bundle,
       @schema : Domain::Schema?,
@@ -90,6 +87,7 @@ module Bake::Baking
       action, phase = mark ? {Action::Mark, Layers::BUILD} : {Action::Field, Layers::CONFIGURE}
       phase = Layers::BUILD if id || referenced(rule, declaration)
       action = Action::Function if value.kind.call?
+      action = Action::Ref if value.kind.call? && referenced(rule, declaration)
       steps << step(rule, declaration, action, given, configured, phase, steps.size, auto)
     end
 
@@ -126,23 +124,17 @@ module Bake::Baking
       # Only a kind declaring the ID holds one, given and read-only.
       raise IdEditedError.new(declaration.position) if edited
 
-      return check_ref(kind, field, declaration, auto) if kind.references.has_key?(field)
+      return Refs.check(kind, field, declaration, auto, @selectors) if kind.references.has_key?(field)
 
-      Functions::BUILT[value.text].check(declaration, kind.items[field]?) if value.kind.call?
+      list_function(value).check(declaration, kind.items[field]?) if value.kind.call?
       (kind.items[field]? || kind.types[field]?).try { |types| ValueChecker.check(declaration, types) } unless auto
       ValueChecker.empty(kind, field, declaration) if value.kind.empty?
     end
 
-    # A ref takes `auto`, `none`, and `empty` only as a list; a single one
-    # has no empty value.
-    private def check_ref(kind : Domain::Kind, field : String, declaration : Syntax::Declaration, auto : Bool) : Nil
-      value = declaration.value
-      if value.kind.empty? && !kind.items.has_key?(field)
-        raise NoEmptyValueError.new(value.position, declaration.property, REF)
-      end
-      return if auto || value.kind.null? || value.kind.empty?
-
-      raise ReferenceFieldError.new(declaration.position, declaration.property)
+    # The list function a call names; a node function gives only a ref
+    # its nodes so far.
+    private def list_function(call : Syntax::Value) : Functions::ListFunction
+      Functions::LISTS[call.text]? || raise Diagnostics::NotSupportedError.new(call.position, "#{call.text}()")
     end
 
     # A child node's step, in the build phase; a block's declarations are a

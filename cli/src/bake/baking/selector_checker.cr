@@ -58,6 +58,11 @@ module Bake::Baking
       compound.filters.find(&.is_a?(Filters::KindFilter)).try(&.name) || ANY_KIND
     end
 
+    # A selector a call takes, `select(child.marked)`, as a rule's.
+    def check_selector(selector : Syntax::Selector) : Nil
+      check_kinds(selector)
+    end
+
     # Kinds come from the schema; `*` is any, and needs no filter.
     private def check_kinds(selector : Syntax::Selector) : Nil
       selector.compounds.each_with_index do |compound, at|

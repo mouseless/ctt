@@ -28,7 +28,10 @@ module Bake::Baking
     def self.check(declaration : Syntax::Declaration, child : Domain::Kind, list : Bool) : Nil
       value = declaration.value
       auto = ValueChecker.auto?(value)
-      Functions::BUILT[value.text].check(declaration, list ? [child.keyword] : nil) if value.kind.call?
+      if value.kind.call?
+        function = Functions::LISTS[value.text]? || raise Diagnostics::NotSupportedError.new(value.position, "#{value.text}()")
+        function.check(declaration, list ? [child.keyword] : nil)
+      end
       return if auto || value.kind.null? || value.kind.empty? || value.kind.block?
 
       raise TypeMismatchError.new(

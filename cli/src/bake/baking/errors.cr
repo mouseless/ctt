@@ -26,12 +26,17 @@ module Bake::Baking
   located_error NoEmptyValueError < TypeMismatchError, field : String, type : String,
     message: "'#{field}' is #{Domain::Naming.article(type)} and has no empty value"
   sheet_error NoRuleError, message: "no rule starts here"
+  # A single ref given several nodes, at the value, naming them.
+  located_error TooManyNodesError, field : String, kind : String, nodes : Array(Domain::Node),
+    message: "'#{field}' takes one #{kind}, not #{nodes.size}: #{nodes.join(", ") { |node| "'#{node.shown_ref_id}'" }}"
+  # A ref given a node of a kind it doesn't point at, at the value.
+  located_error WrongKindError, field : String, kind : String, node : Domain::Node,
+    message: "'#{field}' takes #{Domain::Naming.article(kind)}, not #{node.kind.keyword} '#{node.shown_ref_id}'"
   # A target block inspect can't answer for yet.
   located_error NotBuiltTargetError, target : String, message: "'inspect #{target}' is not supported yet"
   # Several values where one is expected, at the first, naming the node.
   located_error TooManyValuesError, field : String, count : Int32, node : Domain::Node,
     message: "'#{field}' takes one value, not #{count}, on #{node.kind.keyword} '#{node.shown_ref_id}'"
-  sheet_error ReferenceFieldError, field : String, message: "'#{field}' references another member and can't be set"
   # On a node, or on the root, which isn't one: `node` is nil. `by_rule`:
   # an `auto` asked for it, not the schema.
   located_error RequiredMissingError, node : Domain::Node?, attribute : String, by_rule : Bool = false,

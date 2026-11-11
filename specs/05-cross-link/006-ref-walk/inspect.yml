@@ -1,0 +1,10 @@
+- command: bake inspect source 'node#first::reached-from-list' --misses
+  expected:
+  - members:
+    - member: First
+      names:
+      - name: reached-from-list
+        history:
+        - action: add
+          result: missed
+          expected: expected node#many::targets to point at it but it doesn't

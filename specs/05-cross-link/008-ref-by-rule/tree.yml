@@ -1,0 +1,20 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: Given
+      children:
+      - id: First
+      - {id: Second, marked: true, reached: true}
+      target: Given.Second
+    - id: Changed
+      children:
+      - id: First
+      - id: Second
+      target: Changed.Second
+    - id: Cleared
+      children:
+      - id: Only
+    - id: Unmatched
+      children:
+      - id: Only

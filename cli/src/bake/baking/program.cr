@@ -40,6 +40,8 @@ module Bake::Baking
 
           if step.action.child?
             ChildNodes.run(step, node, tree, index, trace, errors)
+          elsif step.action.ref?
+            Refs.run(step, node, trace, errors)
           else
             was = node.given_id_key
             edit_field(step, node, trace, requested, errors)
@@ -48,6 +50,7 @@ module Bake::Baking
         end
       end
 
+      tree.nodes.each(&.write_referenced_ids)
       check_required(tree, requested, errors)
     end
 

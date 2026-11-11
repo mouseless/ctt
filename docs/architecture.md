@@ -136,9 +136,10 @@ SheetParser ─┬─▶ RequireParser                       @require
 `SchemaBlockParser` holds `<kind>` and `<attribute>`, as only a schema block
 reads them. A type word with a type of its own, `mark` or `ref`, finds its
 parser in a table, and each type is a record of its own (`Syntax::RefType`), so
-a new type word adds an entry and a record, not a branch. Rule, selector,
-declaration, value, order and layer still follow the older split, until their
-groups migrate.
+a new type word adds an entry and a record, not a branch. `DeclarationParser`
+finds a call with a railroad of its own, `<select>`, the same way. Rule,
+selector, declaration, value, order and layer still follow the older split,
+until their groups migrate.
 
 #### Symbols
 
@@ -297,12 +298,20 @@ attribute a node lacks fails the run, at where it's declared, and every one an
 `auto` asked for, at the `auto`.
 
 A list of primitives (`Kind#items`) is a set: a step's values join it, each kept
-once, a function's step (`Action::Function`, `Step#function`) gives what its
-function makes of the list (`Functions::Exclude` takes its values out), `empty`
-gives `[]`, which replaces it, and `none` removes it. Several values on any
-other attribute fail the run (`TooManyValuesError`), as a function's list can't
-be known before it runs. Inspect lets every line since a
-list was last emptied stand.
+once, a list function's step (`Action::Function`, `Step#function`) gives what
+its function makes of the list (`Functions::Exclude` takes its values out),
+`empty` gives `[]`, which replaces it, and `none` removes it. Several values on
+any other attribute fail the run (`TooManyValuesError`), as a function's list
+can't be known before it runs. Inspect lets every line since a list was last
+emptied stand.
+
+A ref's step (`Action::Ref`) asks a node function (`Functions::NodeFunction`:
+`select()`, and `first()` of it) for nodes from the rule's node, and `Refs`
+links them, checking their number and kind, as `ChildNodes` does for child
+nodes. Each node keeps the nodes its refs name and those naming it
+(`Node#link`), so a filter follows a ref and `->` walks back from where it
+lands. At the end, each node a ref names gets its generated ID written, as an
+exported ref names it.
 
 For `inspect`, it also records every change in a `Trace`: fields edited, marks
 and child nodes added and removed, each with its rule and order, its step and

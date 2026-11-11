@@ -136,6 +136,18 @@ module Bake::Domain
       targets.each { |target| (target.referrers[id] ||= [] of Node) << self }
     end
 
+    # Writes the generated ID of each node a ref names into its JSON, as an
+    # exported ref names it there.
+    def write_referenced_ids : Nil
+      return unless attached?
+
+      references.each_value do |targets|
+        targets.each do |target|
+          target.json[ID_ATTRIBUTE] = JSON::Any.new(target.id.text) if target.id.generated? && target.attached?
+        end
+      end
+    end
+
     # Nodes a ref names, by a sheet's name.
     def referenced(name : String) : Array(Node)
       references[Names.id(name)]? || [] of Node
