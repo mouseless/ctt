@@ -1,2 +1,0 @@
-expected:
-- { code: not-supported, line: 18, column: 12, message: "'empty on a child node' is not supported yet" }

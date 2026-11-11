@@ -1,0 +1,9 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: Parent
+      children:
+      - { id: tree, path: later }
+      - { id: first }
+      - { id: second }

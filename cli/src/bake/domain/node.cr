@@ -155,19 +155,25 @@ module Bake::Domain
       kind.field(name) || Naming.camel(name)
     end
 
-    # What `[field ...]` filters: the node a reference names, the child node
-    # an attribute holds, or the nearest owner of that kind.
-    def related(field : String) : Node?
+    # What `[field ...]` filters: the node a reference names, the child
+    # nodes an attribute holds, one or a list's items, or the nearest owner
+    # of that kind.
+    def related(field : String) : Array(Node)
       id = Names.id(field)
-      references[id]?.try { |target| return target }
-      child(field).try { |found| return found }
+      references[id]?.try { |target| return [target] }
+
+      key = field_key(field)
+      held = children.select { |child| child.attribute == key }
+      return held unless held.empty?
 
       owner = self.owner
       while current = owner
-        return current if current.kind_id == id
+        return [current] if current.kind_id == id
 
         owner = current.owner
       end
+
+      [] of Node
     end
 
     def self_and_descendants : Array(Node)

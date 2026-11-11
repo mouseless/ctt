@@ -32,9 +32,9 @@ module Bake::Domain
       children.any?(&.[0].==(field))
     end
 
-    # Whether the attribute holds one child node.
+    # Whether the attribute holds child nodes, one or a list.
     def node?(name : String) : Bool
-      field(name).try { |found| nodes.has_key?(found) } || false
+      field(name).try { |found| held(found) } ? true : false
     end
 
     def keyword : String

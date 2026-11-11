@@ -3,9 +3,9 @@
 The item in progress, from the language maturization milestone of
 [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** the corpus migration below, at lists of child nodes; then
-cross-link. No grammar probe at this parking: the migration is halfway, and
-old-syntax tasks would only report the switch; the wrap-up runs one.
+**Pick up here:** the corpus migration below, at cross-link. No grammar probe
+at this parking: the migration is halfway, and old-syntax tasks would only
+report the switch; the wrap-up runs one.
 
 ## bake: CSS-ify Schema Syntax
 
@@ -37,29 +37,11 @@ turn. An expected error or warning carries its
       three decisions (an untyped property is `json`, a file's `enum` refused
       until built, a renewed child node keeps its ID); a second gate, its
       findings and eight decisions; a third gate, its two contradictions (an
-      attribute declared again takes its latest declaration whole)
-- [ ] lists of child nodes
-      ([declaration.md](docs/language/declaration.md#a-list-of-child-nodes)).
-      Done: each `{ ... }` an item, its block's rule on that item only, items
-      edited by selecting them, `duplicate-id`
-      (`04-extension/108-child-node-list`, `911`, `912`); an added item
-      numbered by the list's size. Left: `.x(filters)` passing on one item; a
-      number never reused until the list is emptied
-      ([tree.md](docs/language/tree.md#id)), so a removal changes no other
-      item's generated ID, which a case shows once `exclude(select(...))` is
-      built. The old syntax built these as multiple annotations, so its cases
-      come back from commit `231bb00`, in the old syntax under
-      `specs/04-extension/` (`git show
-      231bb00:specs/04-extension/006-edit-instances/main.bake`):
-      `005-child-node`'s list half (the old `004-multiple-annotation`),
-      `007-child-node-filter` (the old `005-annotation-instance`) and
-      `006-edit-instances`, its `inspect.txt` too (an item's lines together, a
-      miss on an add, a removal that changed nothing, the tree's value and a
-      struck edit on the same item). `::x(filters)` on positions isn't one of
-      them: it fills positions, for map and target rules; `empty` on a child
-      node giving `{}` ([attribute.md](docs/language/attribute.md#values)); `::x
-      > *` and a space through a list of child nodes, as on a single one
-      (selector.md)
+      attribute declared again takes its latest declaration whole); lists of
+      child nodes: each `{ ... }` an item, its block's rule on that item only,
+      `duplicate-id`, `.x(filters)` passing on one item, `auto`, `empty` and
+      `none` as on any list, `empty` on a child node, inspect's adds; the
+      functions in `functions/`, child nodes in `ChildNodes`
 - [ ] cross-link on IDs: `ref()`, a ref naming a node by its ID, read from a
       schema file as `"$ref": "#/$defs/$Ref", "$kind": ...`
       ([cross-link.md](docs/language/cross-link.md)) instead of today's `x-ref`
@@ -84,7 +66,11 @@ turn. An expected error or warning carries its
       `MarkFilter` takes any attribute today; calls beyond `exclude()` (built on
       a list of values: one or more values), each a file in `functions/`
       (`Functions::BUILT`), `Function#apply` growing past a list as they need;
-      `exclude(select(...))` with `select()`
+      `exclude(select(...))` with `select()`, removing list items too, each
+      list's numbers never reused until it's emptied
+      ([tree.md](docs/language/tree.md#id)), so a removal changes no other
+      item's generated ID; the old `006-edit-instances`'s removal that changed
+      nothing (`git show 231bb00:specs/04-extension/006-edit-instances/`)
 - [ ] target: unbuilt `@map` and `@target` warned and skipped
 - [ ] export: `@export`'s source side, in any sheet, each its own, the last one
       writing a file winning, paths inside `@config`'s `out-dir`; `write-failed`

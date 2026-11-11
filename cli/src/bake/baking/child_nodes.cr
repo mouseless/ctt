@@ -23,17 +23,13 @@ module Bake::Baking
       end
     end
 
-    # `ui-route: auto;`, `{ ... }` or `none;`; a list takes items,
-    # `{ ... }, { ... }`, only.
+    # `ui-route: auto;`, `{ ... }`, `empty` or `none;`; a list takes items,
+    # `{ ... }, { ... }`, and `exclude()` its items' kind.
     def self.check(declaration : Syntax::Declaration, child : Domain::Kind, list : Bool) : Nil
       value = declaration.value
-      raise ChildrenFieldError.new(declaration.position, declaration.property) if list && !value.kind.block?
-
       auto = ValueChecker.auto?(value)
-      Functions::BUILT[value.text].check(declaration, nil) if value.kind.call?
-      raise Diagnostics::NotSupportedError.new(value.position, "empty on a child node") if value.kind.empty?
-
-      return if auto || value.kind.null? || value.kind.block?
+      Functions::BUILT[value.text].check(declaration, list ? [child.keyword] : nil) if value.kind.call?
+      return if auto || value.kind.null? || value.kind.empty? || value.kind.block?
 
       raise TypeMismatchError.new(
         value.position,
@@ -44,8 +40,8 @@ module Bake::Baking
     end
 
     # In a single attribute, `auto` builds the node unless it's there, a
-    # block renews it, a fresh node its declarations then configure, and
-    # `none` clears it. In a list, each block adds an item.
+    # block or `empty` renews it, a fresh node its declarations then
+    # configure, and `none` clears it. In a list, each block adds an item.
     def self.run(
       step : Step,
       node : Domain::Node,
@@ -57,7 +53,7 @@ module Bake::Baking
       field = node.kind.field(step.name) || return
       kind = tree.schema.try(&.kinds[node.kind.held(field) || return]?) || return
       values = step.declaration.values
-      return add(step, node, field, kind, tree, index, trace) if node.kind.list?(field)
+      return list(step, node, field, kind, tree, index, trace) if node.kind.list?(field)
 
       if values.size > 1
         return errors << TooManyValuesError.new(step.declaration.value.position, step.name, values.size, node)
@@ -83,8 +79,10 @@ module Bake::Baking
       trace.record(node, step, built ? Output::Explainer::ADDED : Output::Explainer::REMOVED)
     end
 
-    # `{ ... }, { ... }`: an item per block, each its block's own.
-    private def self.add(
+    # `{ ... }, { ... }`: an item per block, each its block's own. `auto`
+    # gives a node lacking the list an empty one, and `empty` or `none`
+    # takes its items out, `none` the list too, as on any list.
+    private def self.list(
       step : Step,
       node : Domain::Node,
       field : String,
@@ -93,10 +91,43 @@ module Bake::Baking
       index : NodeIndex,
       trace : Trace,
     ) : Nil
-      step.declaration.values.each do |value|
-        index.add(tree.build(kind, node, field, value.position))
+      if step.auto
+        return trace.record(node, step, Output::Explainer::ADDED, unchanged: true) if node.json.has_key?(field)
+
+        node.json[field] = JSON::Any.new([] of JSON::Any)
+        return trace.record(node, step, Output::Explainer::ADDED, EMPTIED)
+      end
+      return clear(step, node, field, tree, index, trace) unless step.declaration.value.kind.block?
+
+      step.declaration.values.each do |block|
+        index.add(tree.build(kind, node, field, block.position))
         trace.record(node, step, Output::Explainer::ADDED)
       end
+    end
+
+    # The value `empty` leaves a list, as inspect reads it.
+    EMPTIED = "[]"
+
+    # `empty` or `none` on a list: its items out of the tree.
+    private def self.clear(
+      step : Step,
+      node : Domain::Node,
+      field : String,
+      tree : Domain::Tree,
+      index : NodeIndex,
+      trace : Trace,
+    ) : Nil
+      node.items(field).each do |item|
+        tree.detach(item)
+        index.remove(item)
+      end
+      emptied = step.declaration.value.kind.empty?
+      if emptied
+        node.json[field] = JSON::Any.new([] of JSON::Any)
+      else
+        node.json.delete(field)
+      end
+      trace.record(node, step, Output::Explainer::REMOVED, emptied ? EMPTIED : "null")
     end
   end
 end

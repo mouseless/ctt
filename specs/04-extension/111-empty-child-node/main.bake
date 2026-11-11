@@ -1,0 +1,27 @@
+/* CASE: `empty` gives a child node with nothing in it, built or renewed. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    child: child?;
+  }
+
+  child {
+    path: string?;
+  }
+}
+
+@source tree {
+  "parents": [
+    { "id": "Built" },
+    { "id": "Renewed", "child": { "path": "tree" } }
+  ]
+}
+
+@source {
+  parent#built { child: empty; }     /* builds it, empty */
+
+  parent#renewed { child: empty; }   /* renews it: the tree's go */
+}

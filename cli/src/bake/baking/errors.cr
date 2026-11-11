@@ -14,8 +14,6 @@ module Bake::Baking
     CODE = "call-failed"
   end
 
-  sheet_error ChildrenFieldError, field : String, message: "'#{field}' holds the member's children and can't be set"
-
   # A list item given an ID another item of the list holds.
   located_error DuplicateIdError, field : String, id : String, message: "'#{field}' already has an item '#{id}'"
 

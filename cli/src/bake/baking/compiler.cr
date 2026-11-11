@@ -123,10 +123,6 @@ module Bake::Baking
       # Only a kind declaring the ID holds one, given and read-only.
       raise IdEditedError.new(declaration.position) if edited
 
-      if kind.children.any? { |child| child[0] == field }
-        raise ChildrenFieldError.new(declaration.position, declaration.property)
-      end
-
       raise ReferenceFieldError.new(declaration.position, declaration.property) if kind.references.has_key?(field)
 
       Functions::BUILT[value.text].check(declaration, kind.items[field]?) if value.kind.call?

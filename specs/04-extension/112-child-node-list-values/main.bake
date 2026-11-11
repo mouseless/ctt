@@ -1,0 +1,37 @@
+/* CASE: `auto`, `empty` and `none` on a list of child nodes, as on any list. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    children: child*;
+  }
+
+  child {
+    path: string?;
+  }
+}
+
+@source tree {
+  "parents": [
+    { "id": "Auto" },
+    { "id": "Kept", "children": [{ "path": "tree" }] },
+    { "id": "Emptied", "children": [{ "path": "tree" }] },
+    { "id": "Readded", "children": [{ "path": "tree" }] },
+    { "id": "Removed", "children": [{ "path": "tree" }] }
+  ]
+}
+
+@source {
+  parent#auto { children: auto; }   /* gives it an empty list */
+
+  parent#kept { children: auto; }   /* keeps the tree's items */
+
+  parent#emptied { children: empty; }   /* takes the items out */
+
+  parent#readded { children: empty; }                 /* empties it, */
+  parent#readded { children: { path: "block"; } }   /* then adds to it */
+
+  parent#removed { children: none; }   /* removes the list */
+}

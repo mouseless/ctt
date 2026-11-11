@@ -2,8 +2,8 @@
 
 > [!WARNING]
 >
-> Not built yet: `any` as a name, unions and enums, `json`, `empty` on a child
-> node or `json`, and a schema file's `$` types but `$Mark`.
+> Not built yet: `any` as a name, unions and enums, `json`, `empty` on `json`,
+> and a schema file's `$` types but `$Mark`.
 
 An attribute is a node's named value, declared in its [kind](schema.md#kind)'s
 block with its type. Below, `NAME` is a [name](sheet.md#names):

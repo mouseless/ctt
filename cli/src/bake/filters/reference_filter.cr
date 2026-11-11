@@ -2,8 +2,8 @@ require "./filter"
 
 module Bake::Filters
   # `[base.entity]`, `[method#update]`, `[property-type[is-enum]]`: the node
-  # a field references, or the nearest owner of that kind, filtered like a
-  # node, brackets included.
+  # a field references, its child node, one item of its list, or the nearest
+  # owner of that kind, filtered like a node, brackets included.
   struct ReferenceFilter < Filter
     getter filters : Array(Filter)
 
@@ -12,17 +12,16 @@ module Bake::Filters
     end
 
     def matches?(node : Domain::Node) : Bool
-      target = node.related(name)
-
-      !target.nil? && filters.all?(&.matches?(target))
+      node.related(name).any? { |target| filters.all?(&.matches?(target)) }
     end
 
     def failure(node : Domain::Node) : Miss
       miss = Miss.new.text("expected ").value(to_s)
-      target = node.related(name)
-      return miss.text(" but it has no #{name}") unless target
+      targets = node.related(name)
+      return miss.text(" but it has no #{name}") if targets.empty?
+      return miss.text(" but its #{name} is ").value(targets.first.label) if targets.size == 1
 
-      miss.text(" but its #{name} is ").value(target.label)
+      miss.text(" but no item of its #{name} passes")
     end
 
     def to_s(io : IO) : Nil

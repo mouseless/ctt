@@ -1,0 +1,15 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: Both
+      children: [{ first: a, second: b }]
+      both: true
+      one: true
+      longForm: true
+      dotted: true
+    - id: Split
+      children: [{ first: a }, { second: b }]
+      one: true
+      dotted: true
+    - id: Childless

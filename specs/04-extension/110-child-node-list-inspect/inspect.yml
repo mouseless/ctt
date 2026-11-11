@@ -1,0 +1,20 @@
+- command: bake inspect source 'parent::children' --misses
+  expected:
+  - members:
+    - member: Parent
+      names:
+      - name: children
+        history:
+        - {action: add, result: missed, expected: "expected ID to be #other but it is #parent"}
+        - {standing: true, action: add, result: applied, rule: {line: 25}}
+        - {standing: true, action: add, result: applied, rule: {line: 24}}
+- command: bake inspect source 'parent child#tree::path'
+  expected:
+  - members:
+    - member: Parent.tree
+      names:
+      - name: path
+        history:
+        - {standing: true, action: edit, result: applied, value: later}
+        - {standing: false, action: edit, result: applied, value: edited}
+        - {standing: false, action: init, result: applied, value: tree}

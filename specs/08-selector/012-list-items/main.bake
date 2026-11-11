@@ -1,0 +1,30 @@
+/* CASE: `>`, a space and `::x > *` reach a list's items as a single child. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    children: child*;
+  }
+
+  child {
+    stepped: boolean?;
+    walked: boolean?;
+    held: boolean?;
+  }
+}
+
+@source tree {
+  "parents": [
+    { "id": "Parent", "children": [{}, {}] }
+  ]
+}
+
+@source {
+  parent > child { stepped: true; }
+
+  parent child { walked: true; }
+
+  parent::children > * { held: true; }
+}

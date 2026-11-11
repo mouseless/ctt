@@ -74,7 +74,8 @@ module Bake::Output
       entries : Array(Baking::TraceEntry),
       misses : Bool,
     ) : NameAnswer
-      lines = history(entries, node.kind.field(name).try { |field| node.kind.items.has_key?(field) } || false)
+      list = node.kind.field(name).try { |field| node.kind.items.has_key?(field) || node.kind.list?(field) } || false
+      lines = history(entries, list)
       edited = !node.kind.mark?(name) && !node.kind.node?(name)
       return NameAnswer.new(name, has?(node, name), nil, lines, edited) unless misses
 

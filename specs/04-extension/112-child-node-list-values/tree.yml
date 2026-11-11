@@ -1,0 +1,13 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: Auto
+      children: []
+    - id: Kept
+      children: [{ path: tree }]
+    - id: Emptied
+      children: []
+    - id: Readded
+      children: [{ path: block }]
+    - id: Removed

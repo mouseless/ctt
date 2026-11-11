@@ -1,0 +1,31 @@
+/* CASE: Every add to a list stands, and each item has its own edits. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    children: child*;
+  }
+
+  child {
+    id: string?;
+    path: string?;
+  }
+}
+
+@source tree {
+  "parents": [
+    { "id": "Parent", "children": [{ "id": "tree", "path": "tree" }] }
+  ]
+}
+
+@source {
+  parent { children: { id: "first"; } }
+  parent { children: { id: "second"; } }   /* adds after, the first standing */
+
+  parent#other { children: { id: "missed"; } }   /* a miss on an add */
+
+  parent child#tree { path: "edited"; }
+  parent child#tree { path: "later"; }   /* the later edit wins */
+}
