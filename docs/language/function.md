@@ -66,7 +66,8 @@ starts from its [source](tree.md#target-tree). A list of nodes merges as any
 exclude ── ( ── <value> ── ) ──▶
 ```
 
-`exclude()` takes items out of the list rules fill, nodes or values alike:
+`exclude()` takes items out of the list rules fill, nodes or values alike; a
+node lacking the list keeps lacking it:
 
 ```css
 @source {

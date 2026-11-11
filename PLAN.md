@@ -4,72 +4,37 @@ The item in progress, from the language maturization milestone of
 [ROADMAP.md](ROADMAP.md).
 
 **Pick up here:** the corpus migration below, at `>` and nested rules; then
-lists of child nodes, and cross-link, in bulks of at most five, each case with
-literal names. No grammar probe at this parking: the migration is halfway, and
-old-syntax tasks would only report the switch; the wrap-up runs one.
+lists of child nodes and cross-link. No grammar probe at this parking: the
+migration is halfway, and old-syntax tasks would only report the switch; the
+wrap-up runs one.
 
 ## bake: CSS-ify Schema Syntax
 
-The source and target redesign (2026-11-05), settled and in the docs but for the
-points under Before closing. The sheets it was sketched in, the target sheet
-`next.bake`, the sheet it started from, `current.bake`, and a sheet per relation
-shape, are in git history: `git show 5e0ceff:redesign/next.bake`.
+The source and target redesign (2026-11-05), now in the docs but for the points
+under Before closing; its sketches are in git history:
+`git show 5e0ceff:redesign/next.bake`.
 
-Scope: the spec is rewritten whole, as it specifies the whole language today;
-the code moves only what it builds today to the new syntax: at-rules,
-`@source schema`, `@import`, `@source` with flags and owned nodes, orders and
-the source export. `@map`, `@target`, `rel()`, expressions and the locale and
-target exports stay "not supported yet", an unbuilt block warned and skipped as
-now. No dual syntax: the parser switches at the first migrated case, the old
-keywords then syntax errors. The roadmap's items after this one build the rest.
+The code moves what it builds to the new syntax, with no dual syntax; `@map`,
+`@target`, `rel()`, most expressions and the target exports stay unbuilt blocks,
+warned and skipped, for the roadmap's later items.
 
 ### Corpus and code
 
-Together, case by case, TDD: rewrite a case in the new syntax, see it red, make
-it pass, refactor, then the next; at most 5 cases a bulk, each reviewed. The
-first case switches the parser: every case not yet rewritten, and
-`evals/baked-coverage/`, goes pending until its turn, and `agent_docs_spec.cr`
-until the agent docs move. The cases build up in the language docs' flow, page
-by page, each case rewritten on what the earlier ones built. Each error or
-warning a case expects carries its code from
-[errors.md](docs/language/errors.md), given to its error class (`code:` in the
-error macros) as the case comes back, and its message as errors.md words it:
+Case by case, TDD, at most five a bulk, each reviewed, in the docs' page order,
+each case built on the earlier ones and with literal names. Cases not yet
+rewritten, `evals/baked-coverage/` and `agent_docs_spec.cr` stay pending until
+their turn. An expected error or warning carries its
+[errors.md](docs/language/errors.md) code and wording:
 
-- [x] reorganize `specs/` first, in today's syntax: a group per concept, in the
-      README's order, each case moved to the concept it's about, every case
-      still green
-- [x] the switch, `00-sheet/001-entry-sheet`: sheet.md's typical entry sheet,
-      every at-rule and its comments, a required sheet exporting the source tree
-      unchanged, the target side warned and skipped, `inspect source` on it.
-      Left for later cases: `MIGRATED` in `fixtures_spec.cr` lists the cases
-      that run; the other specs that still use the old syntax are `pending`,
-      tagged `# TEMP: until its case migrates`; the CLI's help and messages
-      still say `annotations`, `import` and `src`; two loading errors still
-      say `define`, until their tree and import cases; the benches
-      (`cli/bench/`) write old sheets, until marks are built
-- [x] the rest of sheet: requires in depth, paths, comments as reasons,
-      syntax errors, unknown at-rules; names go with tree's IDs
-- [x] tree, schema and attribute: tree's, schema's and attribute's cases done,
-      each page checked against them; `@source schema` reads kinds, primitive
-      attributes and defaults
-- [x] literal names, as [.agents/specific.md](.agents/specific.md)'s corpus
-      section says, in every case migrated before `04-extension`'s marks
-- [x] extension, first part: marks, a single child node, lists of child nodes
-      declared in a block (`properties: property*`), and a schema written
-      whole, its root holding the nodes (`02-schema/005-node-lists`);
-      `003-mark-across-sheets` split from sheet's old `import-sheet`
-- [x] settle the spec gaps before the code: IDs, lists, `empty`, lists of marks
-      and `.x` on a ref, all in the docs
-- [x] IDs, as [tree.md](docs/language/tree.md#id) says: `01-tree`'s cases and
-      `02-schema/907-id-not-string`; the rest of IDs goes with lists of child
-      nodes (numbering), cross-link (exported generated IDs), the target and
-      `16-output` (the shown prefix growing on a clash)
-- [x] lists on attributes: `03-attribute`'s `008-list-values`, `009-empty`,
-      `904-too-many-values` and `902-declaration-errors`' `empty` on a boolean.
-      `exclude()` and `select()` go with functions, `empty` on a child node with
-      lists of child nodes
-- [x] lists of marks: `04-extension/009-mark-list` (given in the build phase,
-      `.tags` failing on an empty list) and `903-bare-mark-list`
+- [x] done: `specs/` regrouped by concept; sheet, tree, schema and attribute;
+      literal names; extension's marks, a single child node and lists of child
+      nodes declared in a block; the spec gaps settled; IDs; lists on
+      attributes; lists of marks
+- [ ] left from the switch (`00-sheet/001-entry-sheet`): `MIGRATED` in
+      `fixtures_spec.cr` lists the cases that run, and the other specs using the
+      old syntax are `pending`, tagged `# TEMP: until its case migrates`; the
+      CLI's help and messages still say `annotations`, `import` and `src`, and
+      two loading errors `define`, until their tree and import cases
 - [ ] `>` and nested rules ([rule.md](docs/language/rule.md#nested-rules)):
       the `>` combinator, `parent { child { } }`, `> child`, and `&` in any
       compound, once, a kind before it narrowing it (`type&`)
@@ -160,6 +125,29 @@ error macros) as the case comes back, and its message as errors.md words it:
       attribute merging with a role's of the same type (role-conflict covers
       only another type), and a rule's `label: none` on a reached far end
       sorting with the relation's write, the last winning
+- [ ] gaps a review of marks and lists found, each fixed with a case:
+      - a rule naming no kind (`*`, `#x`) skips every value check: `* { rank:
+        "high"; }` passes, `* { aliases: empty; }` removes instead of emptying
+        (`Compiler#field`'s `next unless kind`)
+      - `exclude()` and `empty` are unhandled in a child node's `{ ... }`:
+        exclude does nothing, empty acts as `none` (`Compiler#child_field`)
+      - `exclude()` or `empty` on a single child node crashes with a `KeyError`
+        instead of `call-failed` (`Compiler#build_child`,
+        `ValueChecker::LITERALS[value.kind]`)
+      - a file `$Mark` with a `default` and no `type` takes any type, where the
+        literal gives its type (`Schema.mark`)
+      - `mark(child)` is accepted, though a mark takes a primitive or a literal
+        (`Sources#check_type`)
+      - `exclude()` on a list of marks is a build-phase `Function` step that
+        `OrderWarnings#unseen?` treats as a configure, so a false order warning
+      - decided 2026-11-11: `auto`, `none`, `empty` and calls stand alone, so
+        one inside a comma list is an error, and a bare name there `bare-name`
+        as on a single value (`aliases: "Y", exclude("X")` gives `["X", "Y",
+        null]` today); in [declaration.md](docs/language/declaration.md#values)
+        with its error code, settled then
+      - decided 2026-11-11: `exclude()` on a node lacking the list leaves it
+        missing, as [function.md](docs/language/function.md#exclude) says
+        (`Program#added` creates `[]` today)
 - [ ] which of the design's reasons the docs give a reader, as plain facts: the
       target built whole, as an export's rules select on the built tree; only a
       relation has an opposite; `~` on the source side only, for performance, no
@@ -193,7 +181,7 @@ error macros) as the case comes back, and its message as errors.md words it:
       [cli.md](docs/agents/cli.md) and [inspect.md](docs/agents/inspect.md), in
       the new syntax, from the settled human docs
 - [ ] add a `--human` flag to cancel `--agent` or make sure it's human mode even
-  if in an agent environment
+      if in an agent environment
 - [ ] every keyword of [bake.ebnf](docs/bake.ebnf) has its ASCII railroad in
       its concept's file in [docs/language/](docs/language/README.md)
 - [ ] the full ASCII railroad of the grammar, every named railroad together,

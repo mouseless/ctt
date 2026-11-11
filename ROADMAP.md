@@ -324,6 +324,22 @@ written as always; an `@import` naming the same file an earlier sheet
 answers [More Targets](#bake-more-targets)' question of how the UI reads API
 facts. Open: how `inspect` follows a node across sheets.
 
+## bake: Runnable Examples
+
+Two outside evaluations (2026-11-11), reading the docs alone, found every page
+mixing built and planned features, so an agent learning from them writes sheets
+that fail with "not supported yet"; the language README's walkthrough uses
+`@map`, `@target` and functions that don't run. A set of examples that run
+today, kept apart from the planned ones and checked by `make test`.
+
+## bake: Strict Mode
+
+The same evaluations, judging the design as specified, named silence as the main
+risk for agents: an attribute the schema doesn't declare is dropped on load
+([tree.md](docs/language/tree.md)), and names match case-insensitively with
+dashes dropped ([selector.md](docs/language/selector.md)), so a typo vanishes. A
+strict mode turning both into errors.
+
 ---
 
 milestone: later
