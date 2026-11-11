@@ -5,10 +5,12 @@ Crystal's in [.agents/crystal.md](crystal.md).
 
 ## Project
 
-bake: Baked Rule Sheets (`.bake`), a CSS-like language compiled at build time
-into a code generator's conventions, replacing C# conventions. This repo holds
-the spec and the one implementation, in Crystal: sheets and a JSON source tree
-in, JSON out; it never loads C#.
+Bake: a CTT, Cihan's Tricky Translator, CSS-like Tree Transformer,
+Convention-based Typed Transducer and Cascading Two-pass Traverser, every
+reading meant, and CTT the name to come. Its cascading rules, in sheets
+(`.bake`), compile at build time into a code generator's conventions, replacing
+C# conventions. This repo holds the spec and the one implementation, in Crystal:
+sheets and a JSON source tree in, JSON out; it never loads C#.
 
 Docs, each owning one kind of fact, in precedence order:
 
@@ -71,7 +73,8 @@ over prose, never dropping a rule: an example for every rule; ASCII diagrams, as
 on the word it explains, `[selector](selector.md)`, never after it as
 `([Rule](rule.md))`; an alert (`> [!WARNING]`, `[!IMPORTANT]`, `[!NOTE]`) for
 what must not be missed, "not built yet" included. Sheets are fenced as ````
-```css ````, for its highlighting.
+```css ````, for its highlighting. In a transcript, each `$` line is followed by
+an empty line, then its output.
 
 `schema.md` holds the schema block, kinds and the JSON Schema file; values and
 lists live in `attribute.md`, marks and child nodes in `extension.md`,
@@ -300,8 +303,11 @@ means another thing in baked. Inspect's JSON today: `action` is the intention
 - Under an agent (`CLAUDECODE` and the like), bake prints YAML by itself: run it
   with `BAKE_AGENT=0` to see what people see. The spec helper clears those
   variables, and `make run` sets `BAKE_AGENT=0`.
-- `README.md` shows a small sample and its real output; rerun it when that
-  output changes.
+- `README.md` shows a small, generic sample, never baked's, as if everything
+  were built: no "not supported yet", and its output what a full run gives; an
+  answer that runs today is its real output, rerun when it changes. `sample/` is
+  baked's conventions in the language, what isn't built yet commented out with
+  `//`, a line above saying what it waits for, to comment back in as it's built.
 - CI (`.github/workflows/regular-checks.yml`): format check, release build, the
   specs under kcov, failing below `MIN_COVERAGE` (95). It finds every
   `*_spec.cr`, subfolders included.
@@ -335,3 +341,10 @@ behaviour a task can reach changed since the last run, a
 added to [ROADMAP.md](../ROADMAP.md). When bake builds something no task
 reaches, extend or rotate a task, as E and B2 did. A parking without a run says
 why in [PLAN.md](../PLAN.md).
+
+An iteration closes with a gate after its work: a spec versus corpus check on
+the running cases, by read-only agent probes, a few groups of pages and their
+cases each, reading only [docs/language/](../docs/language/README.md) and
+`specs/`. Both ways: a case contradicting the spec or relying on what it doesn't
+say, and what the spec calls built that no case checks; each finding fixed in
+the case or the doc, or added to [PLAN.md](../PLAN.md).

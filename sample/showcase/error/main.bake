@@ -1,15 +1,17 @@
-define metamodel { src: "../../../specs/model.schema.json"; }
-define model { src: "../../model.json"; }
+@require "../../rules/*";
 
-import "../../rules/*";
+@import source {
+  schema: "../../source.schema.json";
+  tree: "../../source.json";
+}
 
-annotations {
+@source {
   /* a typo in the order: them for theme */
-  type#order method#approve !them { add: dangerous; }
+  type#order method#approve !them { dangerous: auto; }
 
-  /* a typo in the annotation: dangeros for dangerous */
-  type#order method#cancel { add: dangeros; }
+  /* a typo in the mark: dangeros for dangerous */
+  type#order method#cancel { dangeros: auto; }
 
-  /* a kind the metamodel doesn't have */
-  function#approve { add: dangerous; }
+  /* a kind the schema doesn't have */
+  function#approve { dangerous: auto; }
 }

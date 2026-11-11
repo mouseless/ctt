@@ -17,25 +17,25 @@ ARGS ?=
 # runs one directly, and so does make run alone without a terminal (SHOW=bake).
 SHOW ?=
 COLOR ?= auto
-SHOWS := bake check inspect misses property every-name rule id-hint help help-topic error warning
+SHOWS := bake check inspect misses attribute every-name rule id-hint help help-topic error warning
 # make run's menu: bake, or a group picked from its own submenu.
 MENU := bake check inspect help error
-MENU_inspect := inspect misses property every-name rule id-hint
+MENU_inspect := inspect misses attribute every-name rule id-hint
 MENU_help := help help-topic
 # Shows whose output has no styling, so the menu doesn't ask.
 UNSTYLED := help help-topic
 MENU_error := error warning
 SHOW_bake :=
 SHOW_check := check
-# inspect, on the sample: what a member got, struck lines and instances; misses
-# and a removal; one property; every name of a full id, cut by --limit; what a
-# rule touched; a selector that's a full id.
-SHOW_inspect := inspect annotations 'type\#order'
-SHOW_misses := inspect annotations 'method::dangerous' --misses
-SHOW_property := inspect annotations 'type::ui-route' title --misses
-SHOW_every-name := inspect annotations 'Order.Approve' --id --misses --limit 10
-SHOW_rule := inspect rules/routes.bake:18:3
-SHOW_id-hint := inspect annotations 'Order.Cancel'
+# inspect, on the sample: what a node got; misses; one attribute, by ::x; every
+# name of a ref ID, cut by --limit; what a rule touched; a selector that's a ref
+# ID.
+SHOW_inspect := inspect source 'type\#order'
+SHOW_misses := inspect source 'method::dangerous' --misses
+SHOW_attribute := inspect source 'ui-route::title' --misses
+SHOW_every-name := inspect source 'Order.Approve' --id --misses --limit 10
+SHOW_rule := inspect rules/routes.bake:10:3
+SHOW_id-hint := inspect source 'Order.Cancel'
 # help, as people get it: the topics, and one with its links as commands.
 SHOW_help := help
 SHOW_help-topic := help sheet

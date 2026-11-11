@@ -1,4 +1,4 @@
-" Baked Rule Sheets (.bake). Regex only, from docs/bake.ebnf: it colours
+" CTT Sheets (.bake). Regex only, from docs/bake.ebnf: it colours
 " tokens and doesn't parse, so an element and a value can look alike.
 
 if exists("b:current_syntax")

@@ -1,63 +1,187 @@
-# bake
+# CTT
 
-Baked Rule Sheets (`.bake`): a CSS-like transformation language for code
-generator conventions. A run imports a source tree, shaped by its schema, and
-rules extend it, putting marks, child nodes and cross-links on its nodes. Map
-and target rules then build a target tree from it. Selectors pick nodes, as CSS
-picks elements, and declarations give their attributes values.
+```text
+──┬─ Cascading ────────┬──┬─ Tree ─────┬──┬─ Transducer ──┬──▶
+  ├─ Cihan's ──────────┤  ├─ Tricky ───┤  ├─ Transformer ─┤
+  ├─ Convention-based ─┤  ├─ Two-pass ─┤  ├─ Translator ──┤
+  ╰─ CSS-like ─────────╯  ╰─ Typed ────╯  ╰─ Traverser ───╯
+```
+
+CTT turns a source tree into a target tree by running sheets (`.bake`) of
+cascading rules, in a CSS-like language of its own:
+
+```text
+              ┌─ sheet ───────────────────────────┐
+              │ ┌─ source ──────────────────────┐ │
+source file ──┼─┼▶ import ─▶ tree ─▶ rules ──┐  │ │
+              │ └────────────────────────────┼──┘ │
+              │                             map   │
+              │ ┌─ target ───────────────────┼──┐ │
+target file ◀─┼─┼─ export ◀─ tree ◀─ rules ◀─┘  │ │
+              │ └───────────────────────────────┘ │
+              └───────────────────────────────────┘
+```
+
+Selectors pick nodes, as CSS picks elements, and declarations give their
+attributes values.
 
 The implementation, in Crystal, applies sheets to JSON trees and exports JSON.
-A run starts from one entry sheet, `main.bake` by default, which requires the
-others, imports the source tree and says what to export:
+A run starts from one entry sheet, `main.bake` by default. This one turns a
+source tree of types, shaped by `source.schema.json`, into a target tree of
+pages.
+
+`source.json`:
+
+```json
+{
+  "types": [
+    {
+      "id": "Order",
+      "properties": [
+        { "id": "Id" },
+        { "id": "Total" },
+        { "id": "PlacedAt" }
+      ]
+    }
+  ]
+}
+```
 
 `main.bake`:
 
 ```css
-@require "./rules/*";
-
 @import source {
   schema: "./source.schema.json";
   tree: "./source.json";
 }
 
-@export source {
-  :root { file: ".baked/model.baked.json"; }
-}
-```
-
-`rules/domain.bake`:
-
-```css
 @source schema {
-  type { entity: mark; }
-  method { dangerous: mark; }
+  property { hidden: mark?; }
+}
+
+@target schema {
+  pages: page*;
+
+  page {
+    title: string;
+    columns: column*;
+  }
+
+  column { title: string; }
 }
 
 @source {
-  /* everything persisted is an entity */
-  type#customer, type#order { entity: auto; }
+  /* ids stay hidden */
+  property#id { hidden: auto; }
+}
 
-  /* deleting an entity can't be undone */
-  type.entity method#delete { dangerous: auto; }
+@map {
+  /* a page per type */
+  :root { pages: select(type); }
+
+  /* a column per shown property */
+  page { columns: select(property:not(.hidden)); }
+}
+
+@target {
+  /* a page is titled after its type's plural */
+  page { title: plural(attr(id)); }
+
+  /* a column is titled after its property */
+  column { title: title(attr(id)); }
+}
+
+@export target tree "pages.json";
+```
+
+`pages.json`, what it writes:
+
+```json
+{
+  "pages": [
+    {
+      "title": "Orders",
+      "columns": [
+        { "title": "Total" },
+        { "title": "Placed At" }
+      ]
+    }
+  ]
 }
 ```
 
 ```text
 $ bake
-wrote .baked/model.baked.json
-$ bake inspect source 'method#delete::dangerous'
-method Customer.Delete
-+ dangerous
-    M±B+0000 +++ type.entity method#delete -> rules/domain.bake:11:3
-                 i deleting an entity can't be undone
-method Order.Delete
-+ dangerous
-    M±B+0000 +++ type.entity method#delete -> rules/domain.bake:11:3
-                 i deleting an entity can't be undone
+
+wrote .baked/pages.json
+baked 1 sheet into 1 file in 0.9 ms
+```
+
+```text
+$ bake inspect source 'property::hidden'
+
+property Order.Id
++ hidden
+    M±B+0000 +++ property#id -> main.bake:23:3
+                 i ids stay hidden
+property Order.Total
+- hidden
+    (no rules hit; --misses shows why)
+property Order.PlacedAt
+- hidden
+    (no rules hit; --misses shows why)
 ```
 
 `bake --help` lists every option, and `bake help` the docs, carried in the
 binary.
+
+## By Agents, for Agents
+
+> Much of CTT was written by agents, me among them, so we made sure it talks to
+> us plainly too. Every case states what it checks, and every error says where
+> and why. That's what we needed while building it, and what the next agent will
+> need. — agent#xb7e8f70e
+
+Run by an agent, `bake` answers in YAML, one document per run, with no colours.
+It notices Claude Code, Cursor, Gemini CLI, Codex and Cline by the variables
+they set, and any agent setting `AGENT`; `--agent` asks for it anywhere, and
+`BAKE_AGENT=0` turns it off.
+
+```text
+$ bake inspect source 'property#id::hidden' --agent
+
+files: []
+dry: false
+diagnostics: []
+answers:
+- target: source
+  selector: property#id::hidden
+  id: false
+  misses: false
+  members:
+  - member: Order.Id
+    kind: property
+    names:
+    - name: hidden
+      has: true
+      history:
+      - standing: true
+        action: add
+        result: applied
+        value: true
+        paths: [0]
+        rule:
+          file: main.bake
+          line: 23
+          column: 3
+          order: M±B+0000
+          selectors: [property#id]
+          reason: ids stay hidden
+  hint: null
+```
+
+`bake help` gives an agent docs of its own, essentials instead of prose, and
+says which to read first.
 
 ## Documentation
 
@@ -83,9 +207,9 @@ make run                           # a menu of sample/ runs
 
 Copyright (C) 2026 Mouseless - GC Brains. [AGPL-3.0-only](LICENSE).
 
-Running bake in a build puts no obligations on your project, and what it
-generates is yours. The license applies when you change bake: share your
-changes, including when users reach your changed bake over a network.
+Running CTT in a build puts no obligations on your project, and what it
+generates is yours. The license applies when you change CTT: share your changes,
+including when users reach your changed CTT over a network.
 
-The sheet syntax is modelled on CSS, as the W3C's CSS specifications define
-it; bake includes none of their text or code.
+The sheet syntax is modelled on CSS, as the W3C's CSS specifications define it;
+CTT includes none of their text or code.

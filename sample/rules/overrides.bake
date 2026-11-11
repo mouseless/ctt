@@ -1,4 +1,5 @@
-annotations !override {
-  /* a cancelled order can be reopened, so cancel isn't dangerous */
-  type#order method#cancel { remove: dangerous; }
-}
+// waits for @layer: the override level
+// @source !override {
+//   /* a cancelled order can be reopened, so cancel isn't dangerous */
+//   type#order method#cancel { dangerous: none; }
+// }

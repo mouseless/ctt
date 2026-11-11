@@ -1,0 +1,70 @@
+{
+  "types": [
+    {
+      "id": "Customer",
+      "properties": [
+        { "id": "Name" },
+        { "id": "Email" },
+        { "id": "Description" }
+      ],
+      "methods": [
+        {
+          "id": "Rename",
+          "parameters": [
+            { "id": "name" }
+          ]
+        },
+        { "id": "Delete" }
+      ]
+    },
+    {
+      "id": "Order",
+      "properties": [
+        { "id": "Number" },
+        { "id": "Total" },
+        { "id": "Description" }
+      ],
+      "methods": [
+        {
+          "id": "Approve",
+          "parameters": [
+            { "id": "note" }
+          ]
+        },
+        {
+          "id": "Cancel",
+          "parameters": [
+            { "id": "note" }
+          ]
+        },
+        { "id": "Delete" }
+      ]
+    },
+    {
+      "id": "OrderLine",
+      "properties": [
+        { "id": "Product" },
+        { "id": "Quantity" }
+      ],
+      "methods": [
+        {
+          "id": "ChangeQuantity",
+          "parameters": [
+            { "id": "quantity" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Reports",
+      "methods": [
+        {
+          "id": "MonthlySales",
+          "parameters": [
+            { "id": "month" }
+          ]
+        }
+      ]
+    }
+  ]
+}

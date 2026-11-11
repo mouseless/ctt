@@ -1,4 +1,4 @@
-/* Baked Rule Sheets (.bake) grammar, in W3C EBNF notation.
+/* CTT Sheets (.bake) grammar, in W3C EBNF notation.
 
    Syntax only. What a construct means, which at-rule allows it, whether a
    name exists and what an attribute can hold live in language/ and are checked

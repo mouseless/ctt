@@ -3,10 +3,9 @@
 The item in progress, from the language maturization milestone of
 [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** the corpus migration below, at this iteration's wrap-up, its
-second bulk; then lists of child nodes and cross-link. No grammar probe at this
-parking: the migration is halfway, and old-syntax tasks would only report the
-switch; the wrap-up runs one.
+**Pick up here:** the corpus migration below, at lists of child nodes; then
+cross-link. No grammar probe at this parking: the migration is halfway, and
+old-syntax tasks would only report the switch; the wrap-up runs one.
 
 ## bake: CSS-ify Schema Syntax
 
@@ -31,14 +30,10 @@ turn. An expected error or warning carries its
       literal names; extension's marks, a single child node and lists of child
       nodes declared in a block; the spec gaps settled; IDs; lists on
       attributes; lists of marks; `>` and nested rules, `::x` as a step to a
-      child node, a node's block a rule of its own, orders through nesting
-- [ ] this iteration's wrap-up, a bulk each, reviewed: (1) the gaps under Before
-      closing, `::x` checked, `99-not-supported` gathering every not-built case,
-      done; (2) the inspect `<property>` drop, `CASE:` lines and side notes
-      across the migrated corpus, a `>` miss's wording and `rule.line` dropped
-      from `inspect.yml`, done; (3) `sample/`, `README.md` and the `Makefile`'s
-      shows in the new syntax, what isn't built commented out, to comment back
-      in as it's built (the Wrap up entry, but the evals)
+      child node, a node's block a rule of its own, orders through nesting; the
+      gaps from the review of marks and lists; `99-not-supported`; `CASE:` lines
+      across the corpus; inspect's `<property>` dropped; `sample/`, `README.md`
+      and `make run` in the new syntax
 - [ ] lists of child nodes
       ([declaration.md](docs/language/declaration.md#a-list-of-child-nodes):
       each `{ ... }` an item, `duplicate-id`, items edited by selecting them,
@@ -138,8 +133,8 @@ turn. An expected error or warning carries its
       fails the build, its code `declared-error`
 - [ ] the unit specs: only what the corpus can't observe stays, in the new
       vocabulary; the rest becomes cases
-- [ ] `sample/`, `evals/baked-coverage/` and the evals' setups in the new
-      syntax; `README.md`'s sample and its real output rerun. The coverage
+- [ ] `evals/baked-coverage/` and the evals' setups in the new syntax;
+      `sample/`'s commented-out parts back in as they're built. The coverage
       sheets' rules take the answers settled 2026-11-09/10, whose numbers they
       no longer cite: ref lists `ref(type)*` (G2); `attr()` in a filter reading
       the rule's node (G4); every `$def` a kind, so plain data is child nodes
@@ -168,10 +163,12 @@ turn. An expected error or warning carries its
       `annotations {`, `c(`, `..query` as a relation, `source(`, `sibling(`,
       `context(`, `get(`, `:first`, `localize`, `#("`) and for `Gap:` alerts and
       `gap:` comments, and cross-check [ROADMAP.md](ROADMAP.md)
-- [ ] a spec versus corpus check, by agent probes reading only
-      [docs/language/](docs/language/README.md) and `specs/`: every case
-      respects the spec, and every decision a case relies on, worth a reader
-      knowing, is in the spec; each finding fixed in the case or the doc
+- [ ] the last spec versus corpus check, on the whole corpus, as each
+      iteration's gate runs it ([.agents/specific.md](.agents/specific.md)), by
+      agent probes reading only [docs/language/](docs/language/README.md) and
+      `specs/`: every case respects the spec, and every decision a case relies
+      on, worth a reader knowing, is in the spec; each finding fixed in the case
+      or the doc
 - [ ] a three persona inconcistency probe run
 - [ ] a grammar probe run, its gaps added to the roadmap
 - [ ] a perf test: `make bench` (`cli/bench/`) in the new syntax, on a tree of

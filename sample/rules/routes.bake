@@ -1,19 +1,22 @@
-annotations {
+@source {
   /* customers have a page */
   type#customer {
-    add: ui-route { path: "customers"; }
+    ui-route: {
+      path: "customers";
+    }
   }
 
   /* orders have a titled page */
   type#order {
-    add: ui-route {
+    ui-route: {
       path: "orders";
       title: "Orders";
     }
   }
 }
 
-annotations !theme {
-  /* the theme names every entity's page */
-  type.entity::ui-route { title: "Records"; }
-}
+// waits for @layer: the theme tier
+// @source !theme {
+//   /* the theme names every entity's page */
+//   type.entity > ui-route { title: "Records"; }
+// }

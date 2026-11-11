@@ -70,7 +70,8 @@ rule       the selector, then its declaration, note: "sold"
 ```
 
 A token remembers whether whitespace came before it, which tells `a b` from
-`a.b`, and the comment right before it, which becomes a rule's reason.
+`a.b`, and the comment right before it, which becomes a rule's reason; one on
+the line of the token before it is a side note, and is dropped.
 
 Two things are read whole and split later: an order, `!theme max-5`, and inline
 JSON, a `{` starting with a string. An at-keyword, `@source`, and a custom
@@ -266,8 +267,10 @@ type#order { note: "sold"; }   ─▶   Step: edit note on what type#order finds
 A step edits a node's field, gives a mark (a field in the kind's `marks`, given
 in the build phase), or builds, renews or clears a child node (`Action::Child`).
 A block's rule may give the node its ID, in the build phase, so build rules find
-the node by it; its kind is the one the attribute holds (`Compiler#kind_of`). A
-rule ending at a pseudo-element gives `content`, which isn't built yet.
+the node by it; its kind is the one the attribute holds
+(`SelectorChecker#kind_of`). A step knows whether it builds (`Step#build`),
+which the order warnings read. A rule ending at a pseudo-element gives
+`content`, which isn't built yet.
 
 The sorted steps also give the order warnings (`OrderWarnings`): a rule reading
 an attribute that's only given or edited after it runs.

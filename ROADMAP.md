@@ -240,6 +240,16 @@ milestone: target tree
 
 ---
 
+## bake: Rename to CTT
+
+The project's name becomes CTT: Cihan's Tricky Translator, CSS-like Tree
+Transformer, Convention-based Typed Transducer and Cascading Two-pass Traverser,
+every reading meant. Everything that carries the name today changes with it: the
+repo, the docs' few mentions of it, and the binary, `cttt` (CTT Tool); and
+sheets take `.ctt` and `.ctts` alike, the entry sheet `main.ctt` or `main.ctts`.
+`.ctt` was MSN Messenger's contact list, defunct since 2013, so nothing current
+claims it.
+
 ## bake: Schema Exports
 
 `@export source schema` and `@export target schema`, with `attributes` and

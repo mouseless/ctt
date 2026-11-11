@@ -1,0 +1,24 @@
+@source schema {
+  type {
+    entity: mark?;
+    aggregate-root: mark?;
+    ui-route: ui-route?;
+    tags: tag*;
+  }
+
+  property { ui-description: mark?; }
+
+  method {
+    dangerous: mark?;
+    command: mark?;
+  }
+
+  parameter { ui-description: mark?; }
+
+  ui-route {
+    path: string;
+    title: string?;
+  }
+
+  tag { label: string; }
+}

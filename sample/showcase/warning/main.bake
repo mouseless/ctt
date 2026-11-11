@@ -1,15 +1,18 @@
-define metamodel { src: "../../../specs/model.schema.json"; }
-define model { src: "../../model.json"; }
+// waits for @layer: a neighbour never defined warns
+// @layer {
+//   tier {
+//     /* compliance is never defined, so audit goes last */
+//     audit { index: after(compliance); }
+//   }
+// }
 
-define layer {
-  tier {
-    /* compliance is never defined, so audit goes last */
-    audit { after: compliance; }
-  }
+@require "../../rules/*";
+
+@import source {
+  schema: "../../source.schema.json";
+  tree: "../../source.json";
 }
 
-import "../../rules/*";
-
-annotations !audit {
-  type#order method#approve { add: dangerous; }
-}
+// @source !audit {
+//   type#order method#approve { dangerous: auto; }
+// }
