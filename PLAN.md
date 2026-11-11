@@ -185,4 +185,8 @@ turn. An expected error or warning carries its
       may be a generated prefix narrowing by kind instead of the name index
       (`NodeIndex`), and inspect's short IDs comparing each node with all its
       siblings (`Id#shown`, quadratic in a list's length); a slowdown fixed or
-      recorded in [docs/speed.md](docs/speed.md)
+      recorded in [docs/speed.md](docs/speed.md). Measured 2026-11-11, debug
+      build: hashing itself is cheap (a `#x1a2b3c` rule over 20,000 items runs
+      in 10 ms), but `inspect source 'child'` on one list of 20,000 takes 26 s
+      with given IDs and 42 s without, even under its 1,000-line limit:
+      `Node#shown_id` maps every sibling's ID for each node, given or not
