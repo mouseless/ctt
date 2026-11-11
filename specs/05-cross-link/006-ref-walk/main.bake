@@ -1,0 +1,38 @@
+/* CASE: `->` crosses a ref to the node it points at, each item's on a list. */
+
+@source schema {
+  nodes: node*;
+
+  node {
+    id: string;
+    target: ref(node)?;
+    targets: ref(node)*;
+    reached: mark?;
+    reached-any: mark?;
+    reached-from-list: mark?;
+    picked: mark?;
+    walked: mark?;
+  }
+}
+
+@source tree {
+  "nodes": [
+    { "id": "First" },
+    { "id": "Second" },
+    { "id": "Third" },
+    { "id": "Single", "target": "First" },
+    { "id": "Many", "targets": ["Second", "Third"] }
+  ]
+}
+
+@source {
+  node#single::target -> node { reached: auto; }
+
+  node#single::target -> * { reached-any: auto; }   /* `*` lands on any kind */
+
+  node#many::targets -> node { reached-from-list: auto; }   /* each item */
+
+  node#many::targets -> node#third { picked: auto; }   /* the compound filters where it lands */
+
+  node#single node { walked: auto; }   /* a space never walks a ref */
+}

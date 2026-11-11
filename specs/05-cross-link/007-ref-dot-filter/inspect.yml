@@ -1,0 +1,20 @@
+- command: bake inspect source 'node#marked::pointing' --misses
+  expected:
+  - members:
+    - member: Marked
+      names:
+      - name: pointing
+        history:
+        - action: add
+          result: missed
+          expected: expected .target but it has no target
+- command: bake inspect source 'node#to-other::to-marked' --misses
+  expected:
+  - members:
+    - member: ToOther
+      names:
+      - name: to-marked
+        history:
+        - action: add
+          result: missed
+          expected: expected .target(.marked) but its target is node ToMarked

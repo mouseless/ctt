@@ -37,10 +37,10 @@ ref ── ( ── KIND ── ) ──▶
 ```
 
 A reference links to a node, holding its [ref ID](tree.md#ref-id), and takes a
-node, `first(select(...))`, or `none`; left `auto`, it's an
-[error](errors.md#auto-ref). `->` crosses it (`type::sort-by -> property`), and
-a filter follows it, brackets nesting (`type[sort-by[id^="Created"]]`). A space
-never walks it.
+node, `first(select(...))`, or `none`. It has no default, so `auto` only asks
+for a node, as on any [attribute](attribute.md#values), and a rule must give
+one. `->` crosses it (`type::sort-by -> property`), and a filter follows it,
+brackets nesting (`type[sort-by[id^="Created"]]`). A space never walks it.
 
 A list of references, `ref(type)*`, holds a ref ID per item: `->` crosses each,
 and a filter on it matches when one item passes, as on any list
@@ -62,7 +62,10 @@ and a filter on it matches when one item passes, as on any list
 A ref's value is escaped as a ref ID is, so `Order\.Line.Cancel` can't clash
 with `Order.Line.Cancel`. One naming two nodes, as overloads do, is a build
 [error](errors.md#ambiguous-ref) where it's named; duplicates alone are fine.
-One naming no node leaves the ref absent.
+
+The run drops a ref naming no node, a list's item too, as if it were `none`: a
+rule gives a ref only a node or `none`, which `first()` of no match gives, so no
+ref points nowhere.
 
 ### Example
 

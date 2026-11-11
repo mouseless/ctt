@@ -1,0 +1,11 @@
+match: exact
+expected:
+  source:
+    nodes:
+    - id: Marked
+      marked: true
+    - id: ToMarked
+      target: Marked
+      targets: [Marked]
+      toMarked: true
+      listToMarked: true

@@ -1,0 +1,14 @@
+match: exact
+expected:
+  source:
+    nodes:
+    - id: Marked
+      marked: true
+    - id: Plain
+    - id: ToBoth
+      targets: [Plain, Marked]
+      toMarked: true
+      toNamed: true
+    - id: ToPlain
+      targets: [Plain]
+      toNamed: true

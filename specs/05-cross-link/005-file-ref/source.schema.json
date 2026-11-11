@@ -1,0 +1,19 @@
+{
+  "properties": {
+    "nodes": { "type": "array", "items": { "$ref": "#/$defs/Node" } }
+  },
+  "$defs": {
+    "Node": {
+      "properties": {
+        "id": { "type": "string" },
+        "target": { "$ref": "#/$defs/$Ref", "$kind": "Node" },
+        "targets": { "type": "array", "items": { "$ref": "#/$defs/$Ref", "$kind": "Node" } },
+        "marked": { "$ref": "#/$defs/$Mark" },
+        "toMarked": { "$ref": "#/$defs/$Mark" },
+        "listToMarked": { "$ref": "#/$defs/$Mark" }
+      }
+    },
+    "$Mark": { "description": "the language's mark, defined for other tools" },
+    "$Ref": { "description": "the language's ref, defined for other tools" }
+  }
+}

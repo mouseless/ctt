@@ -179,9 +179,8 @@ type { --label: attr(rank); }   /* warns: rank is configured in main, after it *
 ### Build
 
 A build gives a mark, a list of marks too, `exclude()` on it included, a child
-node, a reference or a relation a value, `auto` (never a reference's) or `none`,
-and a built node its ID in its block. [Map rules](target.md#map-rules) build
-too.
+node, a reference or a relation a value, `auto` or `none`, and a built node its
+ID in its block. [Map rules](target.md#map-rules) build too.
 
 ```css
 type#order {

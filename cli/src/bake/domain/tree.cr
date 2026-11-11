@@ -23,21 +23,31 @@ module Bake::Domain
       resolve_references(at)
     end
 
-    # A ref names a node by its ref ID; one naming two nodes (overloads)
-    # is an error, one naming nothing is dropped.
+    # A ref names a node by its ref ID, a list of refs one per item; one
+    # naming two nodes (overloads) is an error, one naming nothing is
+    # dropped, as `none` would.
     private def resolve_references(at : Position | String) : Nil
       by_id = nodes.group_by(&.ref_id)
       nodes.each do |node|
         node.kind.references.each_key do |field|
-          id = node.json[field]?.try(&.as_s?) || next
-          found = by_id[id]? || next node.json.delete(field)
-          if found.size > 1
-            raise AmbiguousRefError.new(at, id, found.size, found.first.kind.keyword, Naming.kebab(field))
+          value = node.json[field]? || next
+          ids = value.as_a?.try(&.compact_map(&.as_s?)) || [value.as_s? || next]
+          targets = ids.compact_map { |id| target(by_id, id, field, at) }
+          if value.as_a?
+            node.json[field] = JSON::Any.new(targets.map { |target| JSON::Any.new(target.ref_id) })
+          elsif targets.empty?
+            node.json.delete(field)
           end
-
-          node.references[Names.id(field)] = found.first
+          node.link(field, targets)
         end
       end
+    end
+
+    private def target(by_id : Hash(String, Array(Node)), id : String, field : String, at : Position | String) : Node?
+      found = by_id[id]? || return nil
+      raise AmbiguousRefError.new(at, id, found.size, found.first.kind.keyword, Naming.kebab(field)) if found.size > 1
+
+      found.first
     end
 
     def self.empty : Tree

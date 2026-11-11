@@ -37,8 +37,8 @@ module Bake::Baking
 
     # Each selector of the rule narrows by the most selective part of its last
     # compound (an id, then a kind), or to the nodes
-    # below an owner it names by id, whichever is smaller. In tree order, as
-    # if every node were checked.
+    # below an owner it names by id, whichever is smaller; a compound before
+    # a `->` is no owner. In tree order, as if every node were checked.
     def candidates(rule : Syntax::Rule) : Array(Domain::Node)
       buckets = rule.selectors.map { |selector| bucket(selector) }
       return @nodes.dup if buckets.any?(&.nil?)
@@ -48,7 +48,8 @@ module Bake::Baking
 
     private def bucket(selector : Syntax::Selector) : Enumerable(Domain::Node)?
       best = bucket(selector.compounds.last)
-      selector.compounds[0...-1].each do |compound|
+      owners = selector.compounds.rindex { |compound| !owner?(compound.combinator) } || 0
+      selector.compounds[owners...-1].each do |compound|
         named = compound.filters.find(&.is_a?(Filters::NameFilter)) || next
         next if Domain::Id.prefix?(named.name)
 
@@ -57,6 +58,15 @@ module Bake::Baking
       end
 
       best
+    end
+
+    # Whether the compound before one joined so matches an owner of its node.
+    private def owner?(combinator : Syntax::Descendant | Syntax::Child) : Bool
+      true
+    end
+
+    private def owner?(combinator : Syntax::Cross) : Bool
+      false
     end
 
     private def bucket(compound : Syntax::Compound) : Enumerable(Domain::Node)?

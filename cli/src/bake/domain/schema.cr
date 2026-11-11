@@ -148,7 +148,7 @@ module Bake::Domain
         property[TYPE]?.try { |type| types[field] = type.as_a?.try(&.compact_map(&.as_s?)) || [type.as_s? || next] }
         mark(field, property, types, defaults, marks, file, errors)
         unbuilt(field, property).try { |type| errors << UnbuiltTypeError.new(file, type) }
-        reference(field, property, names, types, references, file, errors)
+        reference(field, property, names, types, items, references, file, errors)
 
         target = property[ITEMS]?.try { |item| reference(item) }
         children << {field, target} if target && names.includes?(target)
@@ -207,26 +207,34 @@ module Bake::Domain
     end
 
     # `{ "$ref": "#/$defs/$Ref", "$kind": "Type" }`: a ref to a node of a
-    # kind the schema has, holding its ref ID, a string.
+    # kind the schema has, holding its ref ID, a string; as `items`, a list
+    # of them.
     private def self.reference(
       field : String,
       property : JSON::Any,
       names : Set(String),
       types : Hash(String, Array(String)),
+      items : Hash(String, Array(String)),
       references : Hash(String, String),
       file : String,
       errors : Array(Error),
     ) : Nil
-      return unless property[REF]?.try(&.as_s?) == REF_DEF
+      item = property[ITEMS]?
+      ref = ref?(property) ? property : (item if item && ref?(item))
+      return unless ref
 
-      kind = property[REF_KIND]?.try(&.as_s?) || ""
+      kind = ref[REF_KIND]?.try(&.as_s?) || ""
       unless names.includes?(kind)
         errors << UnknownRefKindError.new(file, Naming.kebab(kind), names.map { |name| Naming.kebab(name) })
         return
       end
 
       references[field] = kind
-      types[field] ||= [REF_TYPE]
+      ref == property ? (types[field] ||= [REF_TYPE]) : (items[field] ||= [REF_TYPE])
+    end
+
+    private def self.ref?(schema : JSON::Any) : Bool
+      schema[REF]?.try(&.as_s?) == REF_DEF
     end
 
     # A literal's type, as a block reads it: text, a boolean or a number.
@@ -239,14 +247,11 @@ module Bake::Domain
     end
 
     # What a property declares that isn't built yet: a `$` type but `$Mark`
-    # and a single `$Ref`, `json` written as `{}`, an enum, a union, or `any`
-    # as a name.
+    # and `$Ref`, `json` written as `{}`, an enum, a union, or `any` as a
+    # name.
     private def self.unbuilt(field : String, property : JSON::Any) : String?
-      single = reference(property)
-      return single if single && single.starts_with?('$') && ![MARK, REF_DEF].includes?("#{LOCAL}#{single}")
-
-      item = property[ITEMS]?.try { |items| reference(items) }
-      return item if item && item.starts_with?('$') && "#{LOCAL}#{item}" != MARK
+      own = reference(property) || property[ITEMS]?.try { |item| reference(item) }
+      return own if own && own.starts_with?('$') && ![MARK, REF_DEF].includes?("#{LOCAL}#{own}")
 
       name = Naming.kebab(field)
       return "#{name}: {}" if property.as_h?.try(&.empty?)

@@ -24,14 +24,14 @@ module Bake::Syntax
     private def opens_on_attribute? : Bool
       first = compounds.first
 
-      first.filters.empty? && !first.child && !first.pseudo_element.nil?
+      first.filters.empty? && first.combinator.is_a?(Descendant) && !first.pseudo_element.nil?
     end
 
     # The node this selector's node holds in `attribute`: `x::attribute > *`,
     # in a list only the item the block at `block` adds.
     def holding(attribute : String, block : Position) : Selector
       last = compounds.last.copy_with(pseudo_element: PseudoElement.new(attribute, compounds.last.position))
-      held = Compound.new([Filters::ItemFilter.new(block)] of Filters::Filter, last.position, child: true)
+      held = Compound.new([Filters::ItemFilter.new(block)] of Filters::Filter, last.position, combinator: Child.new)
 
       Selector.new(compounds[0...-1] + [last, held], "#{text}::#{attribute} > *")
     end
@@ -47,7 +47,7 @@ module Bake::Syntax
         pseudo_element: at.pseudo_element || last.pseudo_element,
       )
       placed = compounds[0...-1] + [merged]
-      placed[0] = placed[0].copy_with(child: at.child)
+      placed[0] = placed[0].copy_with(combinator: at.combinator)
 
       placed
     end
@@ -68,28 +68,64 @@ module Bake::Syntax
       Filters::Miss.new.text("expected an owner to match ").value(target).text(" but none does")
     end
 
-    # The compounds before `index` against the owners of `node`, which
-    # matched the compound at `index`: a `>` tries its owner alone, and `::x`
-    # only the owner holding it, or the node above it, in `x`. A hit whose own
-    # owners miss tries the next one up, so `a > b c` finds the `b` right
-    # under an `a`; a `>` opening the selector steps from the root. What
-    # missed last, if nothing matched, and whether a `>` tried the owner
-    # alone.
+    # The compounds before `index` against the nodes `node`, which matched
+    # the compound at `index`, joins by its combinator; `::x` takes only the
+    # node holding it in `x`, or pointing at it through `x`. What missed
+    # last, if nothing matched, and whether one node alone was tried.
     private def unmatched_owner(index : Int32, node : Domain::Node) : {String, Bool}?
-      return node.owner && {ROOT, true} if index == 0 && compounds[0].child
-      return nil if index == 0
+      combinator = compounds[index].combinator
+      return unmatched_root(node, combinator) if index == 0
 
+      unmatched_before(index, node, combinator)
+    end
+
+    # Opening the selector, `>` steps from the root.
+    private def unmatched_root(node : Domain::Node, combinator : Child) : {String, Bool}?
+      node.owner && {ROOT, true}
+    end
+
+    private def unmatched_root(node : Domain::Node, combinator : Descendant | Cross) : {String, Bool}?
+      nil
+    end
+
+    # A space: any owner above, nearest first; a hit whose own owners miss
+    # tries the next one up, so `a > b c` finds the `b` right under an `a`.
+    private def unmatched_before(index : Int32, node : Domain::Node, combinator : Descendant) : {String, Bool}?
       compound = compounds[index - 1]
-      unmatched = {compound.to_s, compounds[index].child}
+      unmatched = {compound.to_s, false}
       below = node
       while owner = below.owner
         if compound.matches?(owner) && holds?(compound, below)
           unmatched = unmatched_owner(index - 1, owner)
           return nil unless unmatched
         end
-        break if compounds[index].child
 
         below = owner
+      end
+
+      unmatched
+    end
+
+    # `>`: the owner alone.
+    private def unmatched_before(index : Int32, node : Domain::Node, combinator : Child) : {String, Bool}?
+      compound = compounds[index - 1]
+      owner = node.owner
+      return {compound.to_s, true} unless owner && compound.matches?(owner) && holds?(compound, node)
+
+      unmatched_owner(index - 1, owner)
+    end
+
+    # `x::ref -> node`: the nodes whose ref, the compound's `::ref`, points
+    # at `node`.
+    private def unmatched_before(index : Int32, node : Domain::Node, combinator : Cross) : {String, Bool}?
+      compound = compounds[index - 1]
+      unmatched = {compound.to_s, true}
+      part = compound.pseudo_element || return unmatched
+      node.referring(part.name).each do |referrer|
+        next unless compound.matches?(referrer)
+
+        unmatched = unmatched_owner(index - 1, referrer)
+        return nil unless unmatched
       end
 
       unmatched

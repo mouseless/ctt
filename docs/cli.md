@@ -62,7 +62,7 @@ wrote .baked/pages.json                                                         
 baked 3 sheets into 1 file in 1.1 ms                                                      ← stderr: a summary
 
 $ bake
-main.bake:13:3: error: page 'Order' needs a value for 'path' [required-missing]
+main.bake:13:3: error: page 'Order' is missing 'path', but the schema requires it [required-missing]
 hint: bake inspect target 'page#order::path' --misses  ← a next step
 ```
 

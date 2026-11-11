@@ -1,0 +1,16 @@
+/* CASE: Refs a schema file declares work as a block's. */
+
+@import source schema "./source.schema.json";
+
+@source tree {
+  "nodes": [
+    { "id": "Marked", "marked": true },
+    { "id": "ToMarked", "target": "Marked", "targets": ["Marked"] }
+  ]
+}
+
+@source {
+  node[target.marked] { to-marked: auto; }
+
+  node[targets.marked] { list-to-marked: auto; }
+}

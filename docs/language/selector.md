@@ -2,10 +2,11 @@
 
 > [!WARNING]
 >
-> Not built yet: `->`, `~`, `::x` but as a step to a child node, positions,
-> `:is()`, `:not()`, `:has()`, kind filters, `..x`, `:rel()`, `:scope`, `:root`,
-> `#(...)`, computed operands, `<`, `<=`, `>`, `>=` in a filter, `.x` on a ref
-> and its [error](errors.md#dot-filter) elsewhere.
+> Not built yet: `->` across a relation, `~`, `::x` but as a step to a child
+> node or a ref, positions, `:is()`, `:not()`, `:has()`, kind filters, `..x`,
+> `:rel()`, `:scope`, `:root`, `#(...)`, computed operands, `<`, `<=`, `>`, `>=`
+> in a filter, and the [error](errors.md#dot-filter) of `.x` on what isn't a
+> mark, a child node or a ref.
 
 A selector picks the nodes a [rule](rule.md) applies to, as CSS picks elements:
 

@@ -1,0 +1,16 @@
+match: exact
+expected:
+  source:
+    nodes:
+    - id: First
+      reached: true
+      reachedAny: true
+    - id: Second
+      reachedFromList: true
+    - id: Third
+      reachedFromList: true
+      picked: true
+    - id: Single
+      target: First
+    - id: Many
+      targets: [Second, Third]

@@ -4,7 +4,6 @@ SPECS_ROOT = Path[__DIR__].parent.parent / "specs"
 # Cases still pending, each name removed once its case is green. TEMP: also
 # every case not yet in the new syntax, and baked-coverage, until they move.
 IGNORED_FIXTURES = Set{
-  "05-cross-link/903-ref-mismatch",
   "06-import/001-model-src",
   "06-import/901-missing-model",
   "06-import/902-invalid-model",

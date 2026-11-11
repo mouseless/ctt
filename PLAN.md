@@ -45,31 +45,33 @@ turn. An expected error or warning carries its
       and its findings (an add of held values unchanged, unclosed `{`, string
       and comment, the closest kinds, `reads-later` and `:root` samples, `*`
       not matching `:root`, `//` lines joined by a space)
-- [ ] cross-link: everything about refs, all but `rel()` and `opposite()`.
-      Done: `ref(kind)?` in a block and `$Ref` with `$kind` in a file, a ref
-      naming its node by ref ID, dropped when it names none, `ambiguous-ref`,
-      an unknown `$kind`, filters across a ref (`[a.b]`, `[a.b(...)]`, quoted
-      as written in a miss). Left: `003-escaped-ref`'s YAML spec in
-      `format_spec.cr` is live, the rest of that list pending; a case for the
-      file form; lists of refs, `ref(type)*`, `->` crossing a ref, `.x` and
-      `.x(...)` on a ref; giving a ref by rule, `first(select(...))` and
-      `none`, with `auto-ref`, `too-many-nodes`, `wrong-kind` and `empty` on a
-      single ref; `903-ref-mismatch` renamed alone first, then rewritten; an
-      exported ref to a node with a generated ID writing it as its value, and
+- [ ] cross-link: everything about refs, all but `rel()` and `opposite()`. Done:
+      `ref(kind)?` and `ref(kind)*` in a block and `$Ref` with `$kind` in a
+      file, a single one or `items`; a ref naming its node by ref ID, dropped
+      when it names none, a list's item too; `ambiguous-ref`; an unknown
+      `$kind`; filters across a ref (`[a.b]`, `[a.b(...)]`, quoted as written in
+      a miss); `->` across a ref; `.x` and `.x(...)` on a ref; `empty` on a
+      single ref; `auto` on a ref asking for a node, `auto-ref` dropped
+      (2026-11-11); `required-missing` saying whether the schema or the rule
+      requires the attribute; `003-escaped-ref`'s YAML spec in `format_spec.cr`
+      live, the rest of that list pending. Left: giving a ref by rule,
+      `first(select(...))` and `none`, with `too-many-nodes` and `wrong-kind`;
+      an exported ref to a node with a generated ID writing it as its value, and
       as the node's ID when the node is exported too
-      ([tree.md](docs/language/tree.md#id))
+      ([tree.md](docs/language/tree.md#id)); a `->` miss saying "expected its
+      owner to match ...", to word as the node pointing at it
+- [ ] target: unbuilt `@map` and `@target` warned and skipped
+- [ ] config: `source-id` and `target-id` naming the ID attribute
+      ([tree.md](docs/language/tree.md#id)); the code reads
+      `Domain::Node::ID_ATTRIBUTE`, always `id`, today
 - [ ] import: schema and tree files; `MissingSourceFileError`'s message saying
       `define`; the grouped form, `@import { source { ... } target { ... } }`,
       and a comma list of files; a tree merged across required sheets, in
       require order, and whether order within one sheet counts
-- [ ] target: unbuilt `@map` and `@target` warned and skipped
 - [ ] export: `@export`'s source side, in any sheet, each its own, the last one
       writing a file winning, paths inside `@config`'s `out-dir`; `write-failed`
       pointing at the `@export`'s path in the sheet, as errors.md shows, not at
       the file
-- [ ] config: `source-id` and `target-id` naming the ID attribute
-      ([tree.md](docs/language/tree.md#id)); the code reads
-      `Domain::Node::ID_ATTRIBUTE`, always `id`, today
 - [ ] layer: `LayerParser` and `OrderParser` by the parser rule; `@layer`,
       orders on at-rules, a level's offsets from -5000 to +5000
       (`OrderParser::SLOT`, renamed after offsets), `!default` only before an

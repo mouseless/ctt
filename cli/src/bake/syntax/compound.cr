@@ -3,11 +3,21 @@ module Bake::Syntax
   # inspect's selectors name the attribute asked about.
   record PseudoElement, name : String, position : Position
 
-  # `child`: joined to the compound before by `>`, so that one must match
-  # the node's owner, not any node above it. `ampersand`: where `&` stands
-  # in it, if it does, for a nested rule's parent's selector.
+  # How a compound joins the one before it, each a record of its own, so
+  # matching handles each by an overload of its own.
+  alias Combinator = Descendant | Child | Cross
+  # A space: the compound before matches any owner above the node.
+  record Descendant
+  # `>`: the compound before matches the node's owner.
+  record Child
+  # `->`: the node is one the compound before's ref points at.
+  record Cross
+
+  # `combinator`: how it joins the compound before; opening a selector,
+  # `>` steps from the root. `ampersand`: where `&` stands in it, if it
+  # does, for a nested rule's parent's selector.
   record Compound, filters : Array(Filters::Filter), position : Position, pseudo_element : PseudoElement? = nil,
-    child : Bool = false, ampersand : Position? = nil do
+    combinator : Combinator = Descendant.new, ampersand : Position? = nil do
     def matches?(node : Domain::Node) : Bool
       filters.all?(&.matches?(node))
     end

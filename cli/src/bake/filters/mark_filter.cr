@@ -7,9 +7,12 @@ module Bake::Filters
       FieldFilter.truthy?(node.field(name))
     end
 
-    # The miss lists the marks the node has instead.
+    # The miss lists the marks the node has instead; on a ref or a child
+    # node, it says it has none.
     def failure(node : Domain::Node) : Miss
       miss = Miss.new.text("expected ").value(to_s).text(" but it has ")
+      return miss.text("no #{name}") unless node.kind.mark?(name)
+
       marks = node.kind.marks.select { |mark| FieldFilter.truthy?(node.field(mark)) }
       return miss.text("no marks") if marks.empty?
 

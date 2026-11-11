@@ -22,7 +22,9 @@ module Bake::Domain
     # The node's place in the tree, so candidates keep the tree's order.
     property index = 0
     # Nodes this one's refs name, by the field's name id.
-    getter references = {} of Int32 => Node
+    getter references = {} of Int32 => Array(Node)
+    # Nodes whose refs name this one, by the field's name id, for `->`.
+    getter referrers = {} of Int32 => Array(Node)
     # False once a rule renews or clears it: its owner no longer holds it.
     property? attached = true
     # The nodes beside it, for a node with no owner: the tree's roots.
@@ -126,10 +128,29 @@ module Bake::Domain
       children.find { |child| child.attribute == key && child.item.nil? }
     end
 
+    # Points a ref at `targets`, each of which learns it's pointed at.
+    def link(field : String, targets : Array(Node)) : Nil
+      id = Names.id(field)
+      references[id]?.try &.each { |target| target.referrers[id]?.try(&.delete(self)) }
+      references[id] = targets
+      targets.each { |target| (target.referrers[id] ||= [] of Node) << self }
+    end
+
+    # Nodes a ref names, by a sheet's name.
+    def referenced(name : String) : Array(Node)
+      references[Names.id(name)]? || [] of Node
+    end
+
+    # Nodes whose ref, by a sheet's name, names this one.
+    def referring(name : String) : Array(Node)
+      referrers[Names.id(name)]? || [] of Node
+    end
+
     # Edits one of the node's fields, by a sheet's name; `none` leaves it
-    # out of the tree.
+    # out of the tree. A ref edited, by `none` or `empty`, names nothing.
     def edit_field(name : String, value : JSON::Any) : Nil
       key = field_key(name)
+      link(key, [] of Node) if kind.references.has_key?(key)
       if value.raw.nil?
         json.delete(key)
       else
@@ -152,7 +173,7 @@ module Bake::Domain
     # of that kind.
     def related(field : String) : Array(Node)
       id = Names.id(field)
-      references[id]?.try { |target| return [target] }
+      references[id]?.try { |targets| return targets }
 
       key = field_key(field)
       held = children.select { |child| child.attribute == key }

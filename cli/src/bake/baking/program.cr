@@ -80,7 +80,7 @@ module Bake::Baking
       requested.each do |(node, field), at|
         next unless node.attached?
 
-        errors << RequiredMissingError.new(at, node, Domain::Naming.kebab(field)) unless node.field(field)
+        errors << RequiredMissingError.new(at, node, Domain::Naming.kebab(field), by_rule: true) unless node.field(field)
       end
 
       Errors.fail(in_order(errors))

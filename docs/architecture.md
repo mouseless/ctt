@@ -81,7 +81,10 @@ backticks, `` `List<T>` ``, is a name, kept as written.
 A compound is a list of filters, maybe ending with a pseudo-element
 (`Syntax::PseudoElement`, `::name(filters)`). Its element is the node's kind, so
 `SelectorParser` turns it into a `KindFilter`, and `*` adds none. A kind written
-as a pseudo-class, `:type`, keeps a flag, which the compiler refuses.
+as a pseudo-class, `:type`, keeps a flag, which the compiler refuses. It also
+keeps how it joins the compound before, a space, `>` or `->`, each a record of
+its own (`Syntax::Cross`), which matching and `NodeIndex` handle by an overload
+each.
 
 Brackets nest: a reference filter holds any filters, brackets included, and
 `:attr()` is read by the same code, closed by `)` instead of `]`.

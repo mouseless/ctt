@@ -58,15 +58,16 @@ module Bake::Loading
     end
 
     # `sort-by: ref(property)?;`: a ref ID, a string, naming a node of a
-    # kind the schema has; a list of refs isn't built yet.
+    # kind the schema has; `ref(type)*`, a list of them.
     private def declare(keyword : String?, attribute : Syntax::SchemaAttribute, type : Syntax::RefType) : Nil
       refuse_id(keyword, attribute)
       kind = @schema.kind(type.kind) || raise Baking::UnknownKindError.new(type.position, type.kind, @schema.keywords)
-      raise Diagnostics::NotSupportedError.new(type.position, "ref(#{type.kind})*") if attribute.list
 
-      types = [Domain::Schema::REF_TYPE]
+      items = [Domain::Schema::REF_TYPE] if attribute.list
+      types = [items ? Domain::Schema::LIST_TYPE : Domain::Schema::REF_TYPE]
       types << Domain::Schema::OPTIONAL if attribute.optional
-      @schema.declare(keyword, attribute.name, types, required_at(attribute), ref: kind.name)
+      default = EMPTY_LIST if attribute.list
+      @schema.declare(keyword, attribute.name, types, required_at(attribute), default, items: items, ref: kind.name)
     end
 
     # A primitive, one or a list of them; the ID is a single string.

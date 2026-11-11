@@ -24,18 +24,33 @@ module Bake::Baking
     end
 
     # The kind of a selector's node at compound `at`: the one it names, or
-    # for `x::a > *`, the kind `a` holds on `x`'s, one or a list's.
+    # for `x::a > *`, the kind `a` holds on `x`'s, one or a list's, and for
+    # `x::a -> *`, the kind `a` points at.
     def kind_of(selector : Syntax::Selector, at : Int32 = selector.compounds.size - 1) : Domain::Kind?
       schema = @schema || return nil
       compound = selector.compounds[at]
       name = SelectorChecker.kind_of(compound)
-      return schema.kind(name) unless name == ANY_KIND && compound.child && at > 0
+      return schema.kind(name) unless name == ANY_KIND && at > 0
 
       part = selector.compounds[at - 1].pseudo_element || return nil
       owner = kind_of(selector, at - 1) || return nil
       field = owner.field(part.name) || return nil
 
-      owner.held(field).try { |held| schema.kinds[held]? }
+      reached(owner, field, compound.combinator).try { |reached| schema.kinds[reached]? }
+    end
+
+    # The kind a combinator reaches from `owner`'s `field`: what it holds,
+    # what it points at, or, with a space, nothing in particular.
+    private def reached(owner : Domain::Kind, field : String, combinator : Syntax::Child) : String?
+      owner.held(field)
+    end
+
+    private def reached(owner : Domain::Kind, field : String, combinator : Syntax::Cross) : String?
+      owner.references[field]?
+    end
+
+    private def reached(owner : Domain::Kind, field : String, combinator : Syntax::Descendant) : String?
+      nil
     end
 
     # The kind a compound names, as messages say it: `type`, or `member`.

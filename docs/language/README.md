@@ -73,11 +73,19 @@ The sheet that runs on it:
 ```css
 @import source schema "./source.schema.json";
 @import target schema "./pages.schema.json";
-
 @import source tree "./source.json";
 
 @source schema {
   property { hidden: mark?; } /* extends with a hidden mark on properties */
+}
+
+@target schema {
+  query-page {
+    title: string;
+    table: table;
+  }
+  table { columns: column*; }
+  column { title: string; }
 }
 
 @source {
@@ -102,15 +110,6 @@ The sheet that runs on it:
 
   /* a column is titled after its property */
   column { title: title(attr(id)); }
-}
-
-@target schema {
-  query-page {
-    title: string;
-    table: table;
-  }
-  table { columns: column*; }
-  column { title: string; }
 }
 
 @export target tree "pages.json";

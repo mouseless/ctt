@@ -1,0 +1,7 @@
+expected:
+  code: type-mismatch
+  file: main.bake
+  line: 14
+  column: 13
+  severity: error
+  message: "'target' is a ref and has no empty value"

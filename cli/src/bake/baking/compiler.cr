@@ -6,6 +6,9 @@ module Bake::Baking
   class Compiler
     include Diagnostics::Collecting
 
+    # A single ref, as messages name its type.
+    REF = "ref"
+
     def initialize(
       @bundle : Loading::Bundle,
       @schema : Domain::Schema?,
@@ -85,7 +88,7 @@ module Bake::Baking
       configured = @layers.resolve(order, declaration.order)
       given = ValueChecker.given(declaration) unless auto
       action, phase = mark ? {Action::Mark, Layers::BUILD} : {Action::Field, Layers::CONFIGURE}
-      phase = Layers::BUILD if id
+      phase = Layers::BUILD if id || referenced(rule, declaration)
       action = Action::Function if value.kind.call?
       steps << step(rule, declaration, action, given, configured, phase, steps.size, auto)
     end
@@ -123,11 +126,23 @@ module Bake::Baking
       # Only a kind declaring the ID holds one, given and read-only.
       raise IdEditedError.new(declaration.position) if edited
 
-      raise ReferenceFieldError.new(declaration.position, declaration.property) if kind.references.has_key?(field)
+      return check_ref(kind, field, declaration, auto) if kind.references.has_key?(field)
 
       Functions::BUILT[value.text].check(declaration, kind.items[field]?) if value.kind.call?
       (kind.items[field]? || kind.types[field]?).try { |types| ValueChecker.check(declaration, types) } unless auto
       ValueChecker.empty(kind, field, declaration) if value.kind.empty?
+    end
+
+    # A ref takes `auto`, `none`, and `empty` only as a list; a single one
+    # has no empty value.
+    private def check_ref(kind : Domain::Kind, field : String, declaration : Syntax::Declaration, auto : Bool) : Nil
+      value = declaration.value
+      if value.kind.empty? && !kind.items.has_key?(field)
+        raise NoEmptyValueError.new(value.position, declaration.property, REF)
+      end
+      return if auto || value.kind.null? || value.kind.empty?
+
+      raise ReferenceFieldError.new(declaration.position, declaration.property)
     end
 
     # A child node's step, in the build phase; a block's declarations are a
@@ -148,13 +163,23 @@ module Bake::Baking
       steps << step(rule, declaration, Action::Child, cleared, built, Layers::BUILD, steps.size, auto)
     end
 
-    # The kind a declaration gives a mark on, if it gives one: one its
-    # selectors name, or any kind for a selector naming none.
+    # The kind a declaration gives a mark on, if it gives one.
     private def marked(rule : Syntax::Rule, declaration : Syntax::Declaration) : Domain::Kind?
+      given_on(rule) { |kind| kind.mark?(declaration.property) }
+    end
+
+    # The kind a declaration gives a ref on, if it gives one.
+    private def referenced(rule : Syntax::Rule, declaration : Syntax::Declaration) : Domain::Kind?
+      given_on(rule) { |kind| kind.field(declaration.property).try { |field| kind.references.has_key?(field) } }
+    end
+
+    # The first kind passing the block that a rule's selectors name, or any
+    # kind for a selector naming none.
+    private def given_on(rule : Syntax::Rule, & : Domain::Kind -> _) : Domain::Kind?
       schema = @schema || return nil
       rule.selectors.each do |selector|
         kinds = @selectors.kind_of(selector).try { |kind| [kind] } || schema.kinds.values
-        kinds.find(&.mark?(declaration.property)).try { |kind| return kind }
+        kinds.each { |kind| return kind if yield kind }
       end
     end
 
@@ -174,10 +199,11 @@ module Bake::Baking
         @layers.name(order, phase), order.global ? nil : order.tier, sequence, auto, phase == Layers::BUILD)
     end
 
-    # Marks and child nodes build what exists; every other declaration
-    # configures it.
+    # Marks, child nodes and refs build what exists; every other
+    # declaration configures it.
     private def phase(rule : Syntax::Rule, declaration : Syntax::Declaration?) : String
-      built = declaration.nil? || marked(rule, declaration) || ChildNodes.held(@schema, @selectors, rule, declaration)
+      built = declaration.nil? || marked(rule, declaration) || referenced(rule, declaration) ||
+              ChildNodes.held(@schema, @selectors, rule, declaration)
 
       built ? Layers::BUILD : Layers::CONFIGURE
     end

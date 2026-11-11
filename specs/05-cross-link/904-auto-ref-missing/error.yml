@@ -1,0 +1,7 @@
+expected:
+  code: required-missing
+  file: main.bake
+  line: 21
+  column: 5
+  severity: error
+  message: "node 'Asked' is missing 'target', but this rule requires it"

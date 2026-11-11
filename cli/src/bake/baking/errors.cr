@@ -32,9 +32,11 @@ module Bake::Baking
   located_error TooManyValuesError, field : String, count : Int32, node : Domain::Node,
     message: "'#{field}' takes one value, not #{count}, on #{node.kind.keyword} '#{node.shown_ref_id}'"
   sheet_error ReferenceFieldError, field : String, message: "'#{field}' references another member and can't be set"
-  # On a node, or on the root, which isn't one: `node` is nil.
-  located_error RequiredMissingError, node : Domain::Node?, attribute : String,
-    message: "#{RequiredMissingError.owner(node)} needs a value for '#{attribute}'" do
+  # On a node, or on the root, which isn't one: `node` is nil. `by_rule`:
+  # an `auto` asked for it, not the schema.
+  located_error RequiredMissingError, node : Domain::Node?, attribute : String, by_rule : Bool = false,
+    message: "#{RequiredMissingError.owner(node)} is missing '#{attribute}', " \
+             "but #{by_rule ? "this rule" : "the schema"} requires it" do
     def self.owner(node : Domain::Node?) : String
       node ? "#{node.kind.keyword} '#{node.ref_id}'" : Domain::Schema::ROOT_SHOWN
     end

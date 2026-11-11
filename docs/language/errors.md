@@ -87,24 +87,6 @@ Give the nodes their own IDs, so the ref names one:
 }
 ```
 
-## `auto-ref`
-
-A ref left `auto`: a ref needs the node it points at.
-
-```css
-type { sort-by: auto; }
-```
-
-```text
-main.bake:1:17: error: 'sort-by' is a ref and needs its node, not auto [auto-ref]
-```
-
-Give it a node:
-
-```css
-type { sort-by: first(select(property#id)); }
-```
-
 ## `bracket-list`
 
 A list in brackets: lists take commas only. On a list attribute not typed
@@ -550,24 +532,31 @@ Give the reading rule a later order, or, for a build, a later tier
 A required attribute still missing when the run ends, pointing at where it's
 declared, or an optional one an `auto` asked for, pointing at the declaration
 giving the `auto`; on the target, a required attribute no rule fills. The
-message names the node, or `:root` for the tree's top.
+message names the node, or `:root` for the tree's top, and what requires the
+attribute, the schema or the rule.
 
 ```css
 @target schema {
   page { path: string; }
   title: string;
 }
+
+@source {
+  type#order { sort-by: auto; }
+}
 ```
 
 ```text
-main.bake:2:10: error: page 'Order' needs a value for 'path' [required-missing]
-main.bake:3:3: error: :root needs a value for 'title' [required-missing]
+main.bake:2:10: error: page 'Order' is missing 'path', but the schema requires it [required-missing]
+main.bake:3:3: error: :root is missing 'title', but the schema requires it [required-missing]
+main.bake:7:16: error: type 'Order' is missing 'sort-by', but this rule requires it [required-missing]
 ```
 
 Give it in a rule, or a default in its schema:
 
 ```css
 @target { page { path: kebab(attr(id)); } }
+@source { type#order { sort-by: first(select(property#id)); } }
 ```
 
 ## `reserved-layer-name`

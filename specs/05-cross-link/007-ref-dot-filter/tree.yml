@@ -1,0 +1,13 @@
+match: exact
+expected:
+  source:
+    nodes:
+    - id: Marked
+      marked: true
+    - id: ToMarked
+      target: Marked
+      pointing: true
+      toMarked: true
+    - id: ToOther
+      target: ToMarked
+      pointing: true

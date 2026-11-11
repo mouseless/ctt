@@ -5,8 +5,14 @@ module Bake::Parsing
     # Bake's own pseudo-classes taking no argument, not built yet.
     UNBUILT_PSEUDO = {"root", "scope", "first-child", "last-child", "only-child"}
 
-    # Combinators not built yet: `~` and `->`.
-    UNBUILT_COMBINATORS = {TokenKind::Tilde, TokenKind::Arrow}
+    # Combinators not built yet: `~`.
+    UNBUILT_COMBINATORS = {TokenKind::Tilde}
+    # The combinators written as a symbol, each by its record; a space is
+    # `Syntax::Descendant`.
+    COMBINATORS = {
+      TokenKind::Greater => Syntax::Child.new.as(Syntax::Combinator),
+      TokenKind::Arrow   => Syntax::Cross.new.as(Syntax::Combinator),
+    }
 
     def initialize(@parsers : ParserRegistry)
     end
@@ -15,17 +21,18 @@ module Bake::Parsing
     # rule's selector.
     def parse : Syntax::Selector
       start = cursor.index
-      compounds = [parse_compound(cursor.accept?(TokenKind::Greater))]
+      compounds = [parse_compound(cursor.accept?(TokenKind::Greater) ? Syntax::Child.new : Syntax::Descendant.new)]
       loop do
         current = cursor.current
         if current.kind.in?(UNBUILT_COMBINATORS)
           raise Diagnostics::NotSupportedError.new(current.position, current.text)
         end
 
-        if cursor.accept?(TokenKind::Greater)
-          compounds << parse_compound(child: true)
-        elsif cursor.current.spaced && compound_start?
-          compounds << parse_compound
+        if combinator = COMBINATORS[current.kind]?
+          cursor.advance
+          compounds << parse_compound(combinator)
+        elsif current.spaced && compound_start?
+          compounds << parse_compound(Syntax::Descendant.new)
         else
           break
         end
@@ -45,8 +52,8 @@ module Bake::Parsing
       selector
     end
 
-    # `child`: joined to the compound before by `>`.
-    private def parse_compound(child : Bool = false) : Syntax::Compound
+    # `combinator`: how it joins the compound before.
+    private def parse_compound(combinator : Syntax::Combinator) : Syntax::Compound
       start = cursor.current
       element = element_start? ? cursor.advance : nil
       # `&`, the parent rule's selector, alone or right after a kind.
@@ -66,7 +73,7 @@ module Bake::Parsing
         raise ExpectedError.new(start.position, "a selector", cursor.describe(start))
       end
 
-      Syntax::Compound.new(filters, start.position, pseudo_element, child, ampersand)
+      Syntax::Compound.new(filters, start.position, pseudo_element, combinator, ampersand)
     end
 
     # `::name`, an attribute as a part of its node; `::name(filters)`, its

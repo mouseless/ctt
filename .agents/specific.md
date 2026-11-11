@@ -99,7 +99,7 @@ quickfix lists read it), then the fix, as code where one fits, else prose. A doc
 naming an error links its section, `errors.md#unknown-name`, never the page; a
 new error gets its section. A message quotes every name it takes from the sheet
 or the tree, an attribute, an ID, a path or a word written there, while a kind
-stays bare, reading as a noun: `type 'Order' needs a value for 'path'`.
+stays bare, reading as a noun: `type 'Order' is missing 'path'`.
 
 `docs/agents/` holds a doc's agent version where agents need other content: YAML
 instead of text, essentials instead of prose, no visuals, sheets fenced as ````
