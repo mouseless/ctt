@@ -1,0 +1,69 @@
+/* CASE: Orders differ within a rule, and nesting takes the parent's. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    first: string?;
+    child: child?;
+  }
+
+  child {
+    path: string?;
+  }
+}
+
+@source tree {
+  "parents": [
+    { "id": "Within" },
+    { "id": "Nested" },
+    { "id": "Block" },
+    { "id": "Own" },
+    { "id": "Inside" }
+  ]
+}
+
+@source {
+  parent#within {
+    first: "higher" !+10;   /* wins, though written first */
+    first: "lower";
+  }
+
+  parent#nested !+20 {
+    & {                     /* +20, its parent's */
+      first: "nested";
+    }
+  }
+
+  parent#nested {
+    first: "plain" !+10;
+  }
+
+  parent#block !+20 {
+    child: {                /* +20, its rule's */
+      path: "block";
+    }
+  }
+
+  parent#block::child > * {
+    path: "plain" !+10;
+  }
+
+  parent#own {
+    child: !+20 {           /* its own */
+      path: "own";
+    }
+  }
+
+  parent#own::child > * {
+    path: "plain" !+10;
+  }
+
+  parent#inside {
+    child: {
+      path: "higher" !+10;   /* wins, though written first */
+      path: "lower";
+    }
+  }
+}

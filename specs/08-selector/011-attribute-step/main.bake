@@ -1,0 +1,29 @@
+/* CASE: `::x` steps to the node the attribute `x` holds. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    first: child?;
+    second: child?;
+  }
+
+  child {
+    stepped: boolean?;
+    walked: boolean?;
+    inner: child?;
+  }
+}
+
+@source tree {
+  "parents": [
+    { "id": "Parent", "first": {}, "second": { "inner": {} } }
+  ]
+}
+
+@source {
+  parent::first > * { stepped: true; }     /* not second's, of the same kind */
+
+  parent::second child { walked: true; }   /* second's and its inner one */
+}

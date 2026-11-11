@@ -41,10 +41,9 @@ module Bake::Baking
           if step.action.child?
             build_child(step, node, tree, index, trace)
           else
-            target = step.via.try { |attribute| node.child(attribute) || next } || node
-            was = target.given_id_key
-            edit_field(step, target, trace, requested, errors, node)
-            index.rename(target, was) if target.given_id_key != was
+            was = node.given_id_key
+            edit_field(step, node, trace, requested, errors)
+            index.rename(node, was) if node.given_id_key != was
           end
         end
       end
@@ -89,11 +88,10 @@ module Bake::Baking
       trace : Trace,
       requested : Hash({Domain::Node, String}, Position),
       errors : Array(Error),
-      matched : Domain::Node = node,
     ) : Nil
       field = node.kind.field(step.name) || return
       value = step.auto ? auto(step, node, field, requested) : step.value.not_nil!
-      return unchanged(step, node, trace, matched) unless value
+      return unchanged(step, node, trace) unless value
 
       if (values = value.as_a?) && !node.kind.items.has_key?(field)
         return errors << TooManyValuesError.new(step.declaration.value.position, step.name, values.size, node)
@@ -115,7 +113,7 @@ module Bake::Baking
           step.name,
           step.rule,
           step.order,
-          paths(step, matched),
+          paths(step, node),
           value.to_json,
         ),
       )
@@ -135,7 +133,7 @@ module Bake::Baking
     end
 
     # An `auto` that gave nothing: a hit that changed nothing.
-    private def unchanged(step : Step, node : Domain::Node, trace : Trace, matched : Domain::Node = node) : Nil
+    private def unchanged(step : Step, node : Domain::Node, trace : Trace) : Nil
       return unless trace.recording?
 
       entry = TraceEntry.new(
@@ -143,7 +141,7 @@ module Bake::Baking
         step.name,
         step.rule,
         step.order,
-        paths(step, matched),
+        paths(step, node),
         nil,
         unchanged: true,
       )

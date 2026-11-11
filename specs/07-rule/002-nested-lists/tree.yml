@@ -1,0 +1,13 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: First
+      child: { id: Left, path: listed }
+    - id: Second
+      child:
+        id: Right
+        path: listed
+        leaf: { path: deep }
+    - id: Third
+      child: { id: Left }

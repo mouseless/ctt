@@ -1,0 +1,47 @@
+/* CASE: A rule in a node's block is its own rule, selecting that node's. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    child: child?;
+  }
+
+  child {
+    leaf: leaf?;
+  }
+
+  leaf {
+    path: string?;
+    tip: tip?;
+  }
+
+  tip {
+    path: string?;
+  }
+}
+
+@source tree {
+  "parents": [
+    { "id": "Parent" }
+  ]
+}
+
+@source {
+  parent {
+    child: {
+      leaf: {
+        tip: auto;
+
+        > tip {   /* configures the tip built above */
+          path: "nested";
+        }
+      }
+
+      leaf {   /* selects the leaf built above */
+        path: "selected";
+      }
+    }
+  }
+}

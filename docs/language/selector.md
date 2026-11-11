@@ -2,10 +2,10 @@
 
 > [!WARNING]
 >
-> Not built yet: `>`, `->`, `~`, `::x` and positions, `:is()`, `:not()`,
-> `:has()`, kind filters, `..x`, `:rel()`, `:scope`, `:root`, `#(...)`, computed
-> operands, `&`, `<`, `<=`, `>`, `>=`, `.x` on a ref and its
-> [error](errors.md#dot-filter) elsewhere.
+> Not built yet: `->`, `~`, `::x` but as a step to a child node, positions,
+> `:is()`, `:not()`, `:has()`, kind filters, `..x`, `:rel()`, `:scope`, `:root`,
+> `#(...)`, computed operands, `<`, `<=`, `>`, `>=` in a filter, `.x` on a ref
+> and its [error](errors.md#dot-filter) elsewhere.
 
 A selector picks the nodes a [rule](rule.md) applies to, as CSS picks elements:
 
@@ -294,7 +294,8 @@ type:has(::values(:nth-child(4)))                                               
 that isn't nested, `&` is `:scope`, as in CSS. `:root` is the tree's top node.
 
 A nested rule's selector starts at the parent's node, a `>` stepping to a child
-only. `&` may stand in any compound of a selector,
+only; any other starts at `:root`, so `> type` is `:root > type`, a top-level
+node. `&` may stand in any compound of a selector,
 [once](errors.md#double-ampersand), and puts the parent's selector there:
 
 ```css

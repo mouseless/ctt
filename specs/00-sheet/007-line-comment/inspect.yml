@@ -6,3 +6,11 @@
       - name: flag
         history:
         - {standing: true, action: edit, result: applied, value: true, rule: {line: 9, reason: a line comment is a reason too}}
+- command: bake inspect source 'node#next'
+  expected:
+  - members:
+    - member: Next
+      names:
+      - name: flag
+        history:
+        - {standing: true, action: edit, result: applied, value: true, rule: {line: 10, reason: null}}

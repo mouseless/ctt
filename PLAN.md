@@ -3,10 +3,10 @@
 The item in progress, from the language maturization milestone of
 [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** the corpus migration below, at `>` and nested rules; then
-lists of child nodes and cross-link. No grammar probe at this parking: the
-migration is halfway, and old-syntax tasks would only report the switch; the
-wrap-up runs one.
+**Pick up here:** the corpus migration below, at what's left of `>` and nested
+rules; then lists of child nodes and cross-link. No grammar probe at this
+parking: the migration is halfway, and old-syntax tasks would only report the
+switch; the wrap-up runs one.
 
 ## bake: CSS-ify Schema Syntax
 
@@ -22,26 +22,27 @@ warned and skipped, for the roadmap's later items.
 
 Case by case, TDD, at most five a bulk, each reviewed, in the docs' page order,
 each case built on the earlier ones and with literal names. Cases not yet
-rewritten, `evals/baked-coverage/` and `agent_docs_spec.cr` stay pending until
-their turn. An expected error or warning carries its
+rewritten (in `IGNORED_FIXTURES`), `evals/baked-coverage/`, `agent_docs_spec.cr`
+and the specs tagged `# TEMP: until its case migrates` stay pending until their
+turn. An expected error or warning carries its
 [errors.md](docs/language/errors.md) code and wording:
 
 - [x] done: `specs/` regrouped by concept; sheet, tree, schema and attribute;
       literal names; extension's marks, a single child node and lists of child
       nodes declared in a block; the spec gaps settled; IDs; lists on
       attributes; lists of marks
-- [ ] left from the switch (`00-sheet/001-entry-sheet`): `MIGRATED` in
-      `fixtures_spec.cr` lists the cases that run, and the other specs using the
-      old syntax are `pending`, tagged `# TEMP: until its case migrates`; the
-      CLI's help and messages still say `annotations`, `import` and `src`, and
-      two loading errors `define`, until their tree and import cases
 - [ ] `>` and nested rules ([rule.md](docs/language/rule.md#nested-rules)):
-      the `>` combinator, `parent { child { } }`, `> child`, and `&` in any
-      compound, once, a kind before it narrowing it (`type&`)
-      ([selector.md](docs/language/selector.md#scope)); they replace the old
-      `&::name { ... }` part, so a child node is edited nested,
-      `type#order { > entity { rank: 1; } }`, as
-      `specs/04-extension/006-edit-instances` at commit `231bb00` did
+      built in `04-extension/011`, `07-rule/001` to `004`, `08-selector/009` to
+      `011` and `905` and `13-layer/013`, `::x` as a step to a child node
+      included, a node's block a rule of its own, rules split where a nested
+      rule or a block stands, so each counts as written, and orders taken
+      through nesting; left: a `::x` step naming no attribute of its compound's
+      kind isn't checked (`SelectorChecker#check_attributes`), so it matches
+      nothing
+- [ ] inspect: drop the `<property>` argument, settled 2026-11-11; `::x` asks
+      about an attribute (`bake inspect source 'child::path'`), in the corpus,
+      the CLI specs, [docs/cli.md](docs/cli.md),
+      [docs/inspect.md](docs/inspect.md) and `CLI`'s usage
 - [ ] lists of child nodes
       ([declaration.md](docs/language/declaration.md#a-list-of-child-nodes):
       each `{ ... }` an item, `duplicate-id`, items edited by selecting them,
@@ -68,7 +69,8 @@ their turn. An expected error or warning carries its
       `04-extension/902-several-errors` back with them; an exported ref to a
       node with a generated ID writing it as its value, and as the node's ID
       when the node is exported too ([tree.md](docs/language/tree.md#id))
-- [ ] import: schema and tree files
+- [ ] import: schema and tree files; `MissingSourceFileError`'s message saying
+      `define`
 - [ ] rule, selector, declaration and function: `none`, values, filters; their
       parsers split by the parser rule in
       [docs/architecture.md](docs/architecture.md) (`SelectorParser`,
@@ -100,17 +102,17 @@ their turn. An expected error or warning carries its
       ([tree.md](docs/language/tree.md#id)); the code reads
       `Domain::Node::ID_ATTRIBUTE`, always `id`, today
 - [ ] `16-output` and the CLI specs: `inspect source` and the output's words:
+      `inspect`'s missing-target errors naming `annotations` (`errors.cr`);
       "member" becomes "node" (the answer's `members` and `member`,
-      `SelectorChecker::ANY_KIND`, the ref and children errors' messages); the
-      CLI's `<property>` argument now names an attribute, as `::x` does, so it
-      goes or stays as a short form (settle it then); and whether `::x` on a
-      node whose kind lacks `x` lists the rules giving it, as it does today, or
-      says the kind has no `x`; a transcript, plain and styled, with generated
-      IDs shown short (`ui-route Order.x23fd9a`), in headings and a ref's value
-      alike, one sibling's grown past 6 digits by a clash, while JSON and YAML
-      keep them whole; a list's lines in text: `empty` printed as `[]` and
-      `none` as `~~~ null` today, to settle; an `exclude()` line printed as
-      `---` without the value it took out
+      `SelectorChecker::ANY_KIND`, the ref and children errors' messages); and
+      whether `::x` on a node whose kind lacks `x` lists the rules giving it, as
+      it does today, or says the kind has no `x`; a transcript, plain and
+      styled, with generated IDs shown short (`ui-route Order.x23fd9a`), in
+      headings and a ref's value alike, one sibling's grown past 6 digits by a
+      clash, while JSON and YAML keep them whole; a list's lines in text:
+      `empty` printed as `[]` and `none` as `~~~ null` today, to settle; an
+      `exclude()` line printed as `---` without the value it took out; a `>`
+      miss saying "expected an owner to match" where its owner alone was tried
 
 ### Before closing
 
@@ -129,8 +131,8 @@ their turn. An expected error or warning carries its
       - a rule naming no kind (`*`, `#x`) skips every value check: `* { rank:
         "high"; }` passes, `* { aliases: empty; }` removes instead of emptying
         (`Compiler#field`'s `next unless kind`)
-      - `exclude()` and `empty` are unhandled in a child node's `{ ... }`:
-        exclude does nothing, empty acts as `none` (`Compiler#child_field`)
+      - `exclude()` and `empty` in a child node's `{ ... }`: work since a block
+        is a rule of its own (tried on the binary), want their case
       - `exclude()` or `empty` on a single child node crashes with a `KeyError`
         instead of `call-failed` (`Compiler#build_child`,
         `ValueChecker::LITERALS[value.kind]`)
@@ -159,6 +161,9 @@ their turn. An expected error or warning carries its
 
 ### Wrap up
 
+- [ ] every migrated case's `main.bake` opening with its intention, as
+      [.agents/specific.md](.agents/specific.md) says; the `>` and nested rules
+      cases have it
 - [ ] revisit `error:` ([declaration.md](docs/language/declaration.md#error)),
       settled 2026-11-10 for G15 but not sure: a reserved declaration name that
       fails the build, its code `declared-error`

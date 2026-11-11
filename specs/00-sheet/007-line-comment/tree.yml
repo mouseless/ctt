@@ -5,5 +5,8 @@ expected:
     - id: Commented
       flag: true
       children: []
+    - id: Next
+      flag: true
+      children: []
     - id: CommentedOut
       children: []

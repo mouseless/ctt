@@ -12,15 +12,19 @@ module Bake::Parsing
     # The functions built so far; any other call isn't supported yet.
     FUNCTIONS = {"exclude"}
 
+    # Where a nested rule's selector ends, at its block, or a mistyped
+    # declaration does.
+    BLOCK_ENDS = {TokenKind::LeftBrace, TokenKind::Semicolon, TokenKind::RightBrace, TokenKind::EndOfFile}
+
     # Tokens that start a value: one right after another joins them.
     VALUE_STARTS = {TokenKind::Text, TokenKind::Number, TokenKind::Name}
 
     def initialize(@parsers : ParserRegistry)
     end
 
+    # A declaration; a node's, `ui-route: !theme { ... }`, stops at its `{`,
+    # whose block is a rule of its own.
     def parse : Syntax::Declaration
-      raise NestedRuleError.new(cursor.current.position) if nested_rule?
-
       property = cursor.expect_name
       path = [property.text]
       while cursor.accept?(TokenKind::Dot)
@@ -28,7 +32,7 @@ module Bake::Parsing
       end
 
       cursor.expect_assignment
-      return parse_node(path.join('.'), property) if cursor.current.kind.left_brace?
+      return parse_node(path.join('.'), property) if node_ahead?
 
       values = [parse_value]
       unbuilt_after_value
@@ -41,24 +45,46 @@ module Bake::Parsing
 
       cursor.end_statement
 
-      Syntax::Declaration.new(path.join('.'), values, property.position, order, [] of Syntax::Declaration)
+      Syntax::Declaration.new(path.join('.'), values, property.position, order)
     end
 
-    # `ui-route: { path: "orders"; }`: a child node, its declarations in the
-    # block.
+    # A node's order, if any, up to its `{`.
     private def parse_node(property : String, at : Token) : Syntax::Declaration
-      open = cursor.advance
-      block = [] of Syntax::Declaration
-      cursor.until_closed(open) { @parsers.recovering { block << parse unless cursor.accept?(TokenKind::Semicolon) } }
-      value = Syntax::Value.new(Syntax::ValueKind::Block, "{…}", open.position)
+      order, default = @parsers.order.parse
+      raise Diagnostics::NotSupportedError.new(at.position, "!default") if default
 
-      Syntax::Declaration.new(property, [value], at.position, nil, block)
+      value = Syntax::Value.new(Syntax::ValueKind::Block, "{…}", cursor.current.position)
+
+      Syntax::Declaration.new(property, [value], at.position, order)
     end
 
-    # A declaration starts with its property's name; a selector there, or a
-    # name opening a block, starts a nested rule.
-    private def nested_rule? : Bool
-      !cursor.current.kind.name? || cursor.peek.kind.left_brace?
+    # A node's `{`, maybe after its order.
+    private def node_ahead? : Bool
+      offset = 0
+      while cursor.peek(offset).kind.order?
+        offset += 1
+      end
+
+      cursor.peek(offset).kind.left_brace?
+    end
+
+    # A declaration starts with its property's path, `name.name`, then `:`;
+    # a selector opening a block before any `;` or `}` starts a nested
+    # rule, so `flag true;` stays a declaration missing its `:`.
+    def rule_ahead? : Bool
+      return true unless cursor.current.kind.name?
+
+      offset = 1
+      while cursor.peek(offset).kind.dot? && cursor.peek(offset + 1).kind.name?
+        offset += 2
+      end
+      return false if cursor.peek(offset).kind.colon?
+
+      until cursor.peek(offset).kind.in?(BLOCK_ENDS)
+        offset += 1
+      end
+
+      cursor.peek(offset).kind.left_brace?
     end
 
     # Values bake doesn't build yet: function calls and JSON.

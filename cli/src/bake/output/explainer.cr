@@ -105,7 +105,7 @@ module Bake::Output
     # The attributes of the node's kind that rules would have given and
     # missed, or only the one asked about.
     private def missed_names(node : Domain::Node, asked : String?) : Array(String)
-      given = @trace.rules.flat_map { |traced| given(traced.rule) + in_blocks(traced.rule, node) }
+      given = @trace.rules.flat_map { |traced| given(traced.rule) }
       candidates = given.select { |name| node.kind.field(name) && (asked.nil? || same?(name, asked)) }.uniq
 
       candidates.reject { |name| misses_of(node, name)[1].empty? }
@@ -116,33 +116,11 @@ module Bake::Output
       rule.declarations.map(&.property)
     end
 
-    # What a rule's child node blocks give the node, when it's the child
-    # node an attribute holds: `child: { path: "x"; }` gives `path`.
-    private def in_blocks(rule : Syntax::Rule, node : Domain::Node) : Array(String)
-      attribute = node.attribute || return [] of String
-
-      rule.declarations.flat_map do |declaration|
-        next [] of String unless declaration.value.kind.block? && same?(declaration.property, attribute)
-
-        declaration.block.map(&.property)
-      end
-    end
-
-    # How many rules would give `name`, and those that missed the node. A
-    # block gives a child node its attributes when its rule hits the owner,
-    # so its misses are the owner's, at the configure order.
+    # How many rules would give `name`, and those that missed the node.
     private def misses_of(node : Domain::Node, name : String) : {Int32, Array(Line)}
       rules = @trace.rules.select { |traced| given(traced.rule).any? { |own| same?(own, name) } }
-      missed = rules.flat_map { |traced| misses(traced, node) }
-      owner = node.owner
-      return {rules.size, missed} unless owner
 
-      blocks = @trace.rules.select { |traced| in_blocks(traced.rule, node).any? { |own| same?(own, name) } }
-      configured = blocks.flat_map do |traced|
-        misses(traced.copy_with(order: traced.configure), owner)
-      end
-
-      {rules.size + blocks.size, missed + configured}
+      {rules.size, rules.flat_map { |traced| misses(traced, node) }}
     end
 
     # As the rule found the node when it ran.

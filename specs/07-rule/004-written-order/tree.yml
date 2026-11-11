@@ -1,0 +1,6 @@
+match: exact
+expected:
+  source:
+    nodes:
+    - { id: Before, flag: false, children: [] }
+    - { id: After, flag: true, children: [] }

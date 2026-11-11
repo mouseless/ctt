@@ -1,0 +1,10 @@
+/* CASE: `&` stands once in a selector. */
+
+@import source schema "../../source.schema.json";
+
+@source {
+  node {
+    & > & { flag: true; }
+    node& child& { flag: true; }
+  }
+}

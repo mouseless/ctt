@@ -1,0 +1,14 @@
+- command: bake inspect source 'child::relative'
+  expected:
+  - members:
+    - member: Boxed.x6ac293d12fc34761.xb020c00f5b36cf8f
+      names:
+      - name: relative
+        history:
+        - standing: true
+          action: edit
+          result: applied
+          value: true
+          rule:
+            line: 48
+            selectors: [parent > box > child]

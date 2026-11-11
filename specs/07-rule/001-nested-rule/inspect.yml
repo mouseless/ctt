@@ -1,0 +1,14 @@
+- command: bake inspect source 'child'
+  expected:
+  - members:
+    - member: Nested.x1d3811a8c953b813
+      names:
+      - name: path
+        history:
+        - standing: true
+          action: edit
+          result: applied
+          value: nested
+          rule:
+            line: 28
+            selectors: [parent#nested child]

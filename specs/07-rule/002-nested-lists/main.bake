@@ -1,0 +1,44 @@
+/* CASE: Each parent selector pairs with each nested one, at any depth. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    child: child?;
+  }
+
+  child {
+    id: string?;
+    path: string?;
+    leaf: leaf?;
+  }
+
+  leaf {
+    path: string?;
+  }
+}
+
+@source tree {
+  "parents": [
+    { "id": "First", "child": { "id": "Left" } },
+    { "id": "Second", "child": { "id": "Right", "leaf": {} } },
+    { "id": "Third", "child": { "id": "Left" } }
+  ]
+}
+
+@source {
+  parent#first, parent#second {
+    child#left, child#right {   /* four selectors */
+      path: "listed";
+    }
+  }
+
+  parent#second {   /* two levels down */
+    child {
+      leaf {
+        path: "deep";
+      }
+    }
+  }
+}

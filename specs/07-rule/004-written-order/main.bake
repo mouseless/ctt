@@ -1,0 +1,28 @@
+/* CASE: Declarations and nested rules count as written: the later one wins. */
+
+@import source schema "../../source.schema.json";
+
+@source tree {
+  "nodes": [
+    { "id": "Before" },
+    { "id": "After" }
+  ]
+}
+
+@source {
+  node#before {   /* the parent's declaration is written last */
+    & {
+      flag: true;
+    }
+
+    flag: false;
+  }
+
+  node#after {   /* the nested rule is written last */
+    flag: false;
+
+    & {
+      flag: true;
+    }
+  }
+}

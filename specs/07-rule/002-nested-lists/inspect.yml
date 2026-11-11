@@ -1,0 +1,28 @@
+- command: bake inspect source 'child#left'
+  expected:
+  - members:
+    - member: First.Left
+      names:
+      - name: path
+        history:
+        - standing: true
+          action: edit
+          result: applied
+          value: listed
+          rule:
+            line: 32
+            selectors: [parent#first child#left, parent#first child#right, parent#second child#left, parent#second child#right]
+- command: bake inspect source 'leaf'
+  expected:
+  - members:
+    - member: Second.Right.x728a7ea0180e3985
+      names:
+      - name: path
+        history:
+        - standing: true
+          action: edit
+          result: applied
+          value: deep
+          rule:
+            line: 39
+            selectors: [parent#second child leaf]

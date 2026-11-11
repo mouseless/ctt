@@ -1,0 +1,9 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: Parent
+      child:
+        leaf:
+          path: selected
+          tip: { path: nested }

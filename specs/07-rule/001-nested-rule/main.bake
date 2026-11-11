@@ -1,0 +1,32 @@
+/* CASE: A rule nested in another selects from its parent's nodes. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    flag: boolean?;
+    child: child?;
+  }
+
+  child {
+    path: string?;
+  }
+}
+
+@source tree {
+  "parents": [
+    { "id": "Nested", "child": { "path": "tree" } },
+    { "id": "Other", "child": { "path": "tree" } }
+  ]
+}
+
+@source {
+  parent#nested {   /* Other's child stays */
+    flag: true;
+
+    child {
+      path: "nested";
+    }
+  }
+}

@@ -1,0 +1,28 @@
+- command: bake inspect source 'parent#shared::narrowed'
+  expected:
+  - members:
+    - member: Shared
+      names:
+      - name: narrowed
+        history:
+        - standing: true
+          action: edit
+          result: applied
+          value: true
+          rule:
+            line: 53
+            selectors: [parent#shared]
+- command: bake inspect source 'box child::boxed'
+  expected:
+  - members:
+    - member: Boxed.x6ac293d12fc34761.xb020c00f5b36cf8f
+      names:
+      - name: boxed
+        history:
+        - standing: true
+          action: edit
+          result: applied
+          value: true
+          rule:
+            line: 41
+            selectors: [box child]

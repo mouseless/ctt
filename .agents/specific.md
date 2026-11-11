@@ -167,6 +167,12 @@ specs/00-sheet/902-unclosed-rule/
   `01-tree`. A case's files and folders say what they hold: its source tree is
   `source.json`, its own schema `source.schema.json`; several trees go in
   `sources/`, required sheets in `sheets/`.
+- A case's `main.bake` opens with its intention, one short sentence in a
+  comment, then a blank line (`/* CASE: A rule nested in another selects from
+  its parent's nodes. */`), as its folder's name alone doesn't say it; its
+  rules' comments are side notes, beside the line they're about, never above it,
+  as one above a rule is its reason (but in a case checking reasons), and never
+  repeat it.
 - A case's names are literal, not a domain: an attribute is named after what
   the case checks on it (`default-false: mark(false);`), a node after its use
   in the case (`Truthy`, `Falsy`), not `Order` or `entity`, and a kind after
@@ -202,16 +208,16 @@ specs/00-sheet/902-unclosed-rule/
 - Groups, a folder per concept, numbered by its place in
   [docs/language/README.md](../docs/language/README.md)'s Key Concepts:
   `00-sheet`, `01-tree`, `02-schema`, `03-attribute`, `04-extension`,
-  `05-cross-link`, `06-import`, `08-selector`, `09-declaration`, `10-function`,
-  `11-target`, `12-export`, `13-layer`, `15-config`, then `16-output`. A concept
-  with no case keeps its number free (`07-rule`, `14-transformation`). A case
-  goes to the concept it's about. `00-sheet` covers requiring sheets, so any
-  case can share them. A fixture MUST NOT use syntax no earlier group
-  introduced; a case needing a later feature moves to that group. A case before
-  `04-extension` shows what rules did with a primitive attribute, such as the
-  shared schema's `flag`, never a mark. Refer to fixtures by name. Errors live
-  with the feature they break, `9xx-` prefixed; errors one run can report
-  together share a case, never a case per message
+  `05-cross-link`, `06-import`, `07-rule`, `08-selector`, `09-declaration`,
+  `10-function`, `11-target`, `12-export`, `13-layer`, `15-config`, then
+  `16-output`. A concept with no case keeps its number free
+  (`14-transformation`). A case goes to the concept it's about. `00-sheet`
+  covers requiring sheets, so any case can share them. A fixture MUST NOT use
+  syntax no earlier group introduced; a case needing a later feature moves to
+  that group. A case before `04-extension` shows what rules did with a primitive
+  attribute, such as the shared schema's `flag`, never a mark. Refer to fixtures
+  by name. Errors live with the feature they break, `9xx-` prefixed; errors one
+  run can report together share a case, never a case per message
   (`03-attribute/902-declaration-errors`).
 
 **Sheet style**, in fixtures, the sample and the docs' examples: a sheet reads
@@ -270,8 +276,8 @@ means another thing in baked. Inspect's JSON today: `action` is the intention
   `agent.md`. A new conversion adds its case to all three.
 - `make test` runs the suite, one spec per case, named by its path.
   `IGNORED_FIXTURES` in `cli/spec/fixtures_spec.cr` marks a case pending, its
-  name removed once it's green; while the corpus migrates, `MIGRATED` there
-  lists the cases that run (TEMP).
+  name removed once it's green; while the corpus migrates, it also holds every
+  case not yet in the new syntax (TEMP).
 - `make run` rebuilds `cli/bin/bake` if its sources or `docs/` changed and runs
   it once in `sample/`: on a terminal, a menu (`bake`, `check`, then `inspect`,
   `help` and `error`, each with a submenu; `MENU` in the `Makefile`), styled or

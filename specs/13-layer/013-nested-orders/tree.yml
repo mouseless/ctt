@@ -1,0 +1,12 @@
+match: exact
+expected:
+  source:
+    parents:
+    - { id: Within, first: higher }
+    - { id: Nested, first: nested }
+    - id: Block
+      child: { path: block }
+    - id: Own
+      child: { path: own }
+    - id: Inside
+      child: { path: higher }

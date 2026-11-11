@@ -13,11 +13,9 @@ module Bake::Baking
 
   # One declaration of one rule, placed by its order: `name` is the
   # attribute it gives, `key` what steps sort by. An `auto` step has no
-  # value: it's resolved per node when it runs. `via` is the child node a
-  # block's declaration edits, by its attribute on the rule's node.
+  # value: it's resolved per node when it runs.
   record Step, rule : Syntax::Rule, declaration : Syntax::Declaration, action : Action, name : String, name_id : Int32,
-    value : JSON::Any?, key : Int64, order : String, tier : String?, sequence : Int32, auto : Bool = false,
-    via : String? = nil do
+    value : JSON::Any?, key : Int64, order : String, tier : String?, sequence : Int32, auto : Bool = false do
     # `exclude()`: takes its values out of a list. TEMP: until a second
     # function, when the standard library gets its own place.
     EXCLUDE = "exclude"

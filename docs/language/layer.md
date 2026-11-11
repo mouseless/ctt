@@ -126,10 +126,27 @@ name. An order past its level's bounds, such as `max+11`, is an
 ### Defaults
 
 Each order takes the parts it leaves out from the one around it: a declaration
-from its rule, a nested rule from its parent, a rule from its at-rule, and an
-at-rule's are `main` and `base`.
-In `@source !theme { type { rank: 1 !+10; } }`, `rank` is `!theme +10`, and a
-rule with no order anywhere is `!main base`.
+from its rule, a node's block from its declaration, a nested rule from its
+parent, a rule from its at-rule, and an at-rule's are `main` and `base`. In
+`@source !theme { type { rank: 1 !+10; } }`, `rank` is `!theme +10`, and a rule
+with no order anywhere is `!main base`.
+
+### Within a rule
+
+Orders differ within a rule, its blocks and nested rules taking theirs as
+[above](#defaults), and an attribute given twice in one is no error: the later
+to [run](#run-flow) wins, by order, then as written:
+
+```css
+type !+20 {
+  rank: 1 !+10;          /* +10: wins over rank: 2, which runs first */
+  rank: 2 !-10;
+  ui-data: !+30 {        /* +30, and so its declarations */
+    visible: false;
+  }
+  & { label: "Type"; }   /* +20, its parent's */
+}
+```
 
 ## Run flow
 

@@ -5,14 +5,24 @@ module Bake::Parsing
     def initialize(@parsers : ParserRegistry)
     end
 
+    # Compounds joined by a space, or by `>`, which may also open a nested
+    # rule's selector.
     def parse : Syntax::Selector
       start = cursor.index
-      compounds = [parse_compound]
-      while cursor.current.spaced && compound_start?
-        compounds << parse_compound
+      compounds = [parse_compound(cursor.accept?(TokenKind::Greater))]
+      loop do
+        if cursor.accept?(TokenKind::Greater)
+          compounds << parse_compound(child: true)
+        elsif cursor.current.spaced && compound_start?
+          compounds << parse_compound
+        else
+          break
+        end
       end
 
-      raise Diagnostics::NotSupportedError.new(cursor.current.position, ">") if cursor.current.kind.greater?
+      @parsers.keeping do
+        compounds.compact_map(&.ampersand).skip(1).first?.try { |second| raise DoubleAmpersandError.new(second) }
+      end
 
       Syntax::Selector.new(compounds, cursor.text_since(start))
     end
@@ -24,25 +34,28 @@ module Bake::Parsing
       selector
     end
 
-    private def parse_compound : Syntax::Compound
+    # `child`: joined to the compound before by `>`.
+    private def parse_compound(child : Bool = false) : Syntax::Compound
       start = cursor.current
       element = element_start? ? cursor.advance : nil
+      # `&`, the parent rule's selector, alone or right after a kind.
+      ampersand = cursor.advance.position if element ? attached?(TokenKind::Ampersand) : cursor.current.kind.ampersand?
       filters = [] of Filters::Filter
       # In enrich targets the element is the node's kind; `*` is any.
       filters << Filters::KindFilter.new(element.text, element.position) if element && element.kind.name?
       while filter_start?
-        break if cursor.current.spaced && (element || !filters.empty?)
+        break if cursor.current.spaced && (element || ampersand || !filters.empty?)
 
         filters << parse_filter
       end
 
-      alone = element.nil? && filters.empty?
+      alone = element.nil? && !ampersand && filters.empty?
       pseudo_element = parse_pseudo_element if cursor.current.kind.double_colon? && (alone || !cursor.current.spaced)
-      if element.nil? && filters.empty? && pseudo_element.nil?
+      if alone && pseudo_element.nil?
         raise ExpectedError.new(start.position, "a selector", cursor.describe(start))
       end
 
-      Syntax::Compound.new(filters, start.position, pseudo_element)
+      Syntax::Compound.new(filters, start.position, pseudo_element, child, ampersand)
     end
 
     # `::name`, an attribute as a part of its node; `::name(filters)`, its
@@ -196,7 +209,7 @@ module Bake::Parsing
     end
 
     private def compound_start? : Bool
-      element_start? || filter_start? || cursor.current.kind.double_colon?
+      element_start? || filter_start? || cursor.current.kind.double_colon? || cursor.current.kind.ampersand?
     end
 
     private def element_start? : Bool

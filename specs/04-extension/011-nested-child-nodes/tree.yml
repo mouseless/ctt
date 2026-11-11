@@ -1,0 +1,14 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: Built
+      child:
+        path: child
+        leaf:
+          path: leaf
+          tip: { path: tip, defaulted: default }
+    - id: Kept
+      child:
+        leaf:
+          tip: { defaulted: default }

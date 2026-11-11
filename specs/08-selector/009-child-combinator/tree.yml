@@ -1,0 +1,15 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: Direct
+      child: { stepped: true, walked: true }
+    - id: Boxed
+      box:
+        child: { walked: true, retried: true, relative: true }
+    - id: Nested
+      box:
+        box:
+          child: { walked: true, retried: true }
+    boxes:
+    - { topmost: true }

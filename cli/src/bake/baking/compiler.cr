@@ -49,9 +49,9 @@ module Bake::Baking
       rules : Array(TracedRule),
     ) : Nil
       @selectors.check(rule)
-      order = @layers.resolve(base, rule.order)
+      order = rule.orders.reduce(base) { |outer, spec| @layers.resolve(outer, spec) }
       first = @layers.name(order, phase(rule, rule.declarations.first?))
-      rules << TracedRule.new(rule, first, @layers.name(order, Layers::CONFIGURE), changing?(rule))
+      rules << TracedRule.new(rule, first, changing?(rule))
       rule.declarations.each { |declaration| checking { field(rule, declaration, order, steps) } }
     end
 
@@ -70,11 +70,14 @@ module Bake::Baking
       mark = marked(rule, declaration)
       auto = ValueChecker.auto?(value)
       id = Domain::Naming.key(declaration.property) == Domain::Node::ID_ATTRIBUTE
+      # A block gives the node it builds its ID, with the build, so build
+      # rules find it; any other rule can't.
+      edited = id && !rule.block
       emptied = nil.as(JSON::Any?)
       rule.selectors.each do |selector|
-        name = SelectorChecker.kind_of(selector.compounds.last)
-        kind = @schema.try(&.kind(name))
-        raise IdEditedError.new(declaration.position) if id && kind.nil?
+        kind = kind_of(selector)
+        name = kind.try(&.keyword) || SelectorChecker::ANY_KIND
+        raise IdEditedError.new(declaration.position) if edited && kind.nil?
         next unless kind
 
         field = kind.field(declaration.property) || raise UnknownAttributeError.new(
@@ -84,7 +87,7 @@ module Bake::Baking
           kind.fields.map { |known| Domain::Naming.kebab(known) },
         )
         # Only a kind declaring the ID holds one, given and read-only.
-        raise IdEditedError.new(declaration.position) if id
+        raise IdEditedError.new(declaration.position) if edited
         if kind.children.any? { |child| child[0] == field }
           raise ChildrenFieldError.new(declaration.position, declaration.property)
         end
@@ -102,6 +105,7 @@ module Bake::Baking
       configured = @layers.resolve(order, declaration.order)
       given = emptied || ValueChecker.given(declaration) unless auto
       action, phase = mark ? {Action::Mark, Layers::BUILD} : {Action::Field, Layers::CONFIGURE}
+      phase = Layers::BUILD if id
       action = Action::Function if value.kind.call?
       steps << step(rule, declaration, action, given, configured, phase, steps.size, auto)
     end
@@ -111,7 +115,7 @@ module Bake::Baking
     private def child_node(rule : Syntax::Rule, declaration : Syntax::Declaration) : Domain::Kind?
       schema = @schema || return nil
       rule.selectors.each do |selector|
-        kinds = schema.kind(SelectorChecker.kind_of(selector.compounds.last)).try { |kind| [kind] } || schema.kinds.values
+        kinds = kind_of(selector).try { |kind| [kind] } || schema.kinds.values
         kinds.each do |kind|
           name = kind.field(declaration.property).try { |field| kind.nodes[field]? } || next
           return schema.kinds[name]
@@ -120,7 +124,7 @@ module Bake::Baking
     end
 
     # `ui-route: auto;`, `{ ... }` or `none;`: a child node, built in the
-    # build phase; a block's declarations configure the node it builds.
+    # build phase; a block's declarations are a rule of their own.
     private def build_child(
       rule : Syntax::Rule,
       declaration : Syntax::Declaration,
@@ -142,41 +146,6 @@ module Bake::Baking
       built = @layers.resolve(order, declaration.order)
       cleared = JSON::Any.new(nil) if value.kind.null?
       steps << step(rule, declaration, Action::Child, cleared, built, Layers::BUILD, steps.size, auto)
-      declaration.block.each do |nested|
-        checking { child_field(rule, nested, child, declaration.property, built, steps) }
-      end
-    end
-
-    # A declaration in a child node's block: one of the child's attributes,
-    # given to the node the block builds.
-    private def child_field(
-      rule : Syntax::Rule,
-      declaration : Syntax::Declaration,
-      child : Domain::Kind,
-      via : String,
-      order : ResolvedOrder,
-      steps : Array(Step),
-    ) : Nil
-      value = declaration.value
-      auto = ValueChecker.auto?(value)
-      raise Diagnostics::NotSupportedError.new(value.position, value.text) if value.kind.block?
-
-      field = child.field(declaration.property) ||
-              raise UnknownAttributeError.new(
-                declaration.position,
-                child.keyword,
-                declaration.property,
-                child.fields.map { |known| Domain::Naming.kebab(known) },
-              )
-      (child.items[field]? || child.types[field]?).try { |types| ValueChecker.check(declaration, types) } unless auto
-
-      configured = @layers.resolve(order, declaration.order)
-      mark = child.mark?(declaration.property)
-      action, phase = mark ? {Action::Mark, Layers::BUILD} : {Action::Field, Layers::CONFIGURE}
-      # A built node gets its ID with the build, so build rules find it.
-      phase = Layers::BUILD if field == Domain::Node::ID_ATTRIBUTE
-      given = ValueChecker.given(declaration) unless auto
-      steps << step(rule, declaration, action, given, configured, phase, steps.size, auto, via: via)
     end
 
     # The kind a declaration gives a mark on, if it gives one: one its
@@ -184,9 +153,24 @@ module Bake::Baking
     private def marked(rule : Syntax::Rule, declaration : Syntax::Declaration) : Domain::Kind?
       schema = @schema || return nil
       rule.selectors.each do |selector|
-        kinds = schema.kind(SelectorChecker.kind_of(selector.compounds.last)).try { |kind| [kind] } || schema.kinds.values
+        kinds = kind_of(selector).try { |kind| [kind] } || schema.kinds.values
         kinds.find(&.mark?(declaration.property)).try { |kind| return kind }
       end
+    end
+
+    # The kind of a selector's node: its last compound's, or for
+    # `x::a > *`, the kind `a` holds on `x`'s.
+    private def kind_of(selector : Syntax::Selector, at : Int32 = selector.compounds.size - 1) : Domain::Kind?
+      schema = @schema || return nil
+      compound = selector.compounds[at]
+      name = SelectorChecker.kind_of(compound)
+      return schema.kind(name) unless name == SelectorChecker::ANY_KIND && compound.child && at > 0
+
+      part = selector.compounds[at - 1].pseudo_element || return nil
+      owner = kind_of(selector, at - 1) || return nil
+      field = owner.field(part.name) || return nil
+
+      owner.nodes[field]?.try { |held| schema.kinds[held]? }
     end
 
     # A step, placed by its order in its phase.
@@ -199,11 +183,10 @@ module Bake::Baking
       phase : String,
       sequence : Int32,
       auto : Bool,
-      via : String? = nil,
     ) : Step
       name = declaration.property
       Step.new(rule, declaration, action, name, Domain::Names.id(name), value, @layers.value(order, phase),
-        @layers.name(order, phase), order.global ? nil : order.tier, sequence, auto, via)
+        @layers.name(order, phase), order.global ? nil : order.tier, sequence, auto)
     end
 
     # Marks and child nodes build what exists; every other declaration

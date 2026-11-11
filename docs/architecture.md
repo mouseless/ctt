@@ -85,12 +85,21 @@ as a pseudo-class, `:type`, keeps a flag, which the compiler refuses.
 Brackets nest: a reference filter holds any filters, brackets included, and
 `:attr()` is read by the same code, closed by `)` instead of `]`.
 
-A nested `&::name { ... }` becomes a rule of its own, the parent's selectors
-ending at that pseudo-element (`Selector#ending_at`), and keeps the parent's
-order (`Rule#outer`). `RuleParser#parse` returns the rule and those after it:
+Nesting ends with parsing: `RuleParser#parse` returns a flat list of rules, in
+the order they're written. A nested rule's selectors join its parent's
+(`Selector#nested_in`), `&` putting them where it stands, else a space or a
+leading `>`. A node's `{ ... }` is a rule of its own on the node its attribute
+holds, `x::name > *` (`Selector#holding`, `Rule#block`). Either takes the orders
+around it (`Rule#orders`) and splits its parent's declarations, the rest going
+on in a copy of the rule, so each counts where it's written:
 
 ```text
-type { &::ui-route { path: "x"; } }   ─▶   type::ui-route { path: "x"; }
+type {                              type { rank: 1; ui-route: {}; }
+  rank: 1;                          type::ui-route > * { path: "x"; }
+  ui-route: { path: "x"; }    ─▶    type > method { dangerous: true; }
+  > method { dangerous: true; }     type { note: "y"; }
+  note: "y";
+}
 ```
 
 A nonterminal of [bake.ebnf](bake.ebnf), counted over the whole grammar, built
@@ -255,10 +264,10 @@ type#order { note: "sold"; }   ─▶   Step: edit note on what type#order finds
 ```
 
 A step edits a node's field, gives a mark (a field in the kind's `marks`, given
-in the build phase), or builds, renews or clears a child node (`Action::Child`),
-its block's declarations editing that node (`Step#via`), the ID among them in
-the build phase, so build rules find the node by it. A rule ending at a
-pseudo-element gives `content`, which isn't built yet.
+in the build phase), or builds, renews or clears a child node (`Action::Child`).
+A block's rule may give the node its ID, in the build phase, so build rules find
+the node by it; its kind is the one the attribute holds (`Compiler#kind_of`). A
+rule ending at a pseudo-element gives `content`, which isn't built yet.
 
 The sorted steps also give the order warnings (`OrderWarnings`): a rule reading
 an attribute that's only given or edited after it runs.

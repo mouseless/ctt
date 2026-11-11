@@ -23,10 +23,10 @@
       names:
       - name: first
         history:
-        - {standing: true, action: edit, result: applied, value: block, rule: {line: 38}}
+        - {standing: true, action: edit, result: applied, value: block, rule: {line: 38, selectors: [parent#renewed::child > *]}}
       - name: second
         history:
-        - {standing: true, action: edit, result: applied, value: block, rule: {line: 39}}
+        - {standing: true, action: edit, result: applied, value: block, rule: {line: 39, selectors: [parent#renewed::child > *]}}
 - command: bake inspect source 'parent#auto child' --misses
   expected:
   - members:
@@ -34,8 +34,8 @@
       names:
       - name: first
         history:
-        - {action: edit, result: missed, expected: 'expected ID to be #renewed but it is #auto', rule: {line: 38}}
-        - {action: edit, result: missed, expected: 'expected ID to be #built but it is #auto', rule: {line: 35}}
+        - {action: edit, result: missed, expected: 'expected an owner to match parent#renewed::child but none does', rule: {line: 38}}
+        - {action: edit, result: missed, expected: 'expected an owner to match parent#built::child but none does', rule: {line: 35}}
       - name: second
         history:
-        - {action: edit, result: missed, expected: 'expected ID to be #renewed but it is #auto', rule: {line: 39}}
+        - {action: edit, result: missed, expected: 'expected an owner to match parent#renewed::child but none does', rule: {line: 39}}

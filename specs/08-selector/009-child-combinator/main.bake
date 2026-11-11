@@ -1,0 +1,52 @@
+/* CASE: `>` steps to a child only, where a space walks down at any depth. */
+
+@source schema {
+  parents: parent*;
+  boxes: box*;
+
+  parent {
+    id: string;
+    child: child?;
+    box: box?;
+  }
+
+  box {
+    topmost: boolean?;
+    box: box?;
+    child: child?;
+  }
+
+  child {
+    stepped: boolean?;
+    walked: boolean?;
+    retried: boolean?;
+    relative: boolean?;
+  }
+}
+
+@source tree {
+  "parents": [
+    { "id": "Direct", "child": {} },
+    { "id": "Boxed", "box": { "child": {} } },
+    { "id": "Nested", "box": { "box": { "child": {} } } }
+  ],
+  "boxes": [
+    {}
+  ]
+}
+
+@source {
+  parent > child { stepped: true; }      /* Direct's only */
+
+  parent child { walked: true; }         /* every child */
+
+  parent > box child { retried: true; }  /* Nested's too, by its outer box */
+
+  > box { topmost: true; }               /* :root > box */
+
+  parent {
+    > box > child {   /* parent > box > child */
+      relative: true;
+    }
+  }
+}

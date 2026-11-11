@@ -1,9 +1,5 @@
 # Rule
 
-> [!WARNING]
->
-> Not built yet: nested rules.
-
 A rule transforms a tree, or maps the source into the target: its
 [selectors](selector.md) pick nodes, as CSS picks elements, and its
 [declarations](declaration.md) give their attributes values. There are no `if`s:
@@ -77,6 +73,29 @@ type.entity {
 /* without nesting */
 type.entity { route: "/orders"; }
 type.entity ui-data { visible: false; }
+```
+
+Each nested rule is a rule of its own, and declarations and nested rules count
+in the order they're written, so of two on an attribute in the same
+[order](layer.md#run-flow), the later wins:
+
+```css
+type {
+  & { rank: 1; }
+  rank: 2;          /* wins: written after */
+}
+```
+
+In a node's `{ ... }`, a nested rule selects from the node the block builds, the
+one its attribute holds, at any depth:
+
+```css
+type.entity {
+  ui-route: {
+    path: "/orders";
+    > ui-data { visible: false; }   /* type.entity::ui-route > * > ui-data */
+  }
+}
 ```
 
 ---

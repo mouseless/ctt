@@ -6,10 +6,10 @@ module Bake::Baking
   # finding a value, a removal with nothing to remove.
   record TraceEntry, verb : String, subject : String, rule : Syntax::Rule?, order : String?, paths : Array(Int32),
     value : String?, rank : Int32 = -1, unchanged : Bool = false
-  # `order` is the rule's own, by its first declaration; `configure` where
-  # its configures sit. `changing` says whether its matches can change during
-  # the run: its selectors read attributes or child nodes.
-  record TracedRule, rule : Syntax::Rule, order : String, configure : String, changing : Bool = false
+  # `order` is the rule's own, by its first declaration. `changing` says
+  # whether its matches can change during the run: its selectors read
+  # attributes or child nodes.
+  record TracedRule, rule : Syntax::Rule, order : String, changing : Bool = false
 
   # Every change per node, recorded only when `recording?`. A replay for
   # misses records instead how changing rules found the `watched` nodes as

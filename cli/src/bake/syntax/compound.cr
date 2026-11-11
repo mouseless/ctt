@@ -3,7 +3,11 @@ module Bake::Syntax
   # inspect's selectors name the attribute asked about.
   record PseudoElement, name : String, position : Position
 
-  record Compound, filters : Array(Filters::Filter), position : Position, pseudo_element : PseudoElement? = nil do
+  # `child`: joined to the compound before by `>`, so that one must match
+  # the node's owner, not any node above it. `ampersand`: where `&` stands
+  # in it, if it does, for a nested rule's parent's selector.
+  record Compound, filters : Array(Filters::Filter), position : Position, pseudo_element : PseudoElement? = nil,
+    child : Bool = false, ampersand : Position? = nil do
     def matches?(node : Domain::Node) : Bool
       filters.all?(&.matches?(node))
     end

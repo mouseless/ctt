@@ -3,30 +3,62 @@ module Bake::Parsing
     def initialize(@parsers : ParserRegistry)
     end
 
-    # The rule; nested rules aren't built yet. A list of one, as a rule
-    # will hold the rules nested in it.
-    def parse : Array(Syntax::Rule)
+    # The rule, and the rules nested in it, in the order they're written,
+    # each selecting relative to `parent`'s selectors and taking its orders.
+    def parse(parent : Syntax::Rule? = nil) : Array(Syntax::Rule)
       first = cursor.current
       selectors = [@parsers.selector.parse]
       while cursor.accept?(TokenKind::Comma)
         selectors << @parsers.selector.parse
       end
+      selectors = parent.selectors.flat_map { |outer| selectors.map(&.nested_in(outer)) } if parent
 
       order, default = @parsers.order.parse
       @parsers.keeping { raise DefaultPlacementError.new(first.position) if default }
 
-      [Syntax::Rule.new(selectors, parse_body, first.position, first.comment, order)]
+      rules = [] of Syntax::Rule
+      orders = (parent.try(&.orders) || [] of Syntax::OrderSpec) + [order].compact
+      parse_block(Syntax::Rule.new(selectors, [] of Syntax::Declaration, first.position, first.comment, orders), rules)
+
+      rules
     end
 
-    # A rule's `{ ... }`: its declarations.
-    private def parse_body : Array(Syntax::Declaration)
+    # A rule's or a node's `{ ... }`, into `rules` as written: `rule` takes
+    # its declarations up to a nested rule or a node's block, each a rule of
+    # its own, and a copy of it those after, so each counts where it stands.
+    private def parse_block(rule : Syntax::Rule, rules : Array(Syntax::Rule)) : Nil
       open = cursor.expect(TokenKind::LeftBrace, "{")
-      declarations = [] of Syntax::Declaration
+      rules << rule
+      segment = rule.as(Syntax::Rule?)
       cursor.until_closed(open) do
-        @parsers.recovering { declarations << @parsers.declaration.parse unless cursor.accept?(TokenKind::Semicolon) }
-      end
+        @parsers.recovering do
+          next if cursor.accept?(TokenKind::Semicolon)
+          if @parsers.declaration.rule_ahead?
+            rules.concat(parse(rule))
+            next segment = nil
+          end
 
-      declarations
+          declaration = @parsers.declaration.parse
+          unless segment
+            segment = rule.copy_with(declarations: [] of Syntax::Declaration)
+            rules << segment
+          end
+          segment.declarations << declaration
+          next unless declaration.value.kind.block?
+
+          parse_block(block_rule(rule, declaration), rules)
+          segment = nil
+        end
+      end
+    end
+
+    # A node's `{ ... }`, a rule of its own on the node its attribute holds,
+    # taking the orders around it.
+    private def block_rule(rule : Syntax::Rule, declaration : Syntax::Declaration) : Syntax::Rule
+      held = rule.selectors.map(&.holding(declaration.property))
+      orders = rule.orders + [declaration.order].compact
+
+      Syntax::Rule.new(held, [] of Syntax::Declaration, cursor.current.position, nil, orders, true)
     end
 
     private def cursor : TokenCursor

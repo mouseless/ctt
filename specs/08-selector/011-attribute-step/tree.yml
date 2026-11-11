@@ -1,0 +1,9 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: Parent
+      first: { stepped: true }
+      second:
+        walked: true
+        inner: { walked: true }

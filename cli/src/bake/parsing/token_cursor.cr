@@ -9,8 +9,8 @@ module Bake::Parsing
       @tokens[@index]
     end
 
-    def peek : Token
-      @tokens[@index + 1]? || @tokens.last
+    def peek(offset : Int32 = 1) : Token
+      @tokens[@index + offset]? || @tokens.last
     end
 
     def at_end? : Bool

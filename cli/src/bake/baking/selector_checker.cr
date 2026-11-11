@@ -11,12 +11,12 @@ module Bake::Baking
       @kinds = (@schema.try(&.keywords) || [] of String).to_set
     end
 
-    # A pseudo-element, an attribute as a part, only gives `content`, which
-    # isn't built yet; kinds come from the schema.
+    # A pseudo-element, an attribute as a part, steps to the node it holds;
+    # ending a rule's selector, it gives `content`, which isn't built yet.
+    # Kinds come from the schema.
     def check(rule : Syntax::Rule) : Nil
       rule.selectors.each do |selector|
-        selector.compounds.each do |compound|
-          part = compound.pseudo_element || next
+        selector.compounds.last.pseudo_element.try do |part|
           raise Diagnostics::NotSupportedError.new(part.position, "::#{part.name}")
         end
         check_kinds(selector)

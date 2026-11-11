@@ -1,6 +1,9 @@
 module Bake::Syntax
+  # `orders`: those around it, a parent rule's and a node's, then its own,
+  # each taking the parts it leaves out from the one before. `block`: a
+  # node's `{ ... }`, giving the node its block builds, its ID included.
   record Rule, selectors : Array(Selector), declarations : Array(Declaration), position : Position, reason : String?,
-    order : OrderSpec? do
+    orders : Array(OrderSpec), block : Bool = false do
     def text : String
       selectors.map(&.text).join(", ")
     end

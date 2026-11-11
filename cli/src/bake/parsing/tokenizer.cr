@@ -33,13 +33,17 @@ module Bake::Parsing
       end
     end
 
+    # Whitespace and comments up to the next token. A comment on the line of
+    # the token before it is a side note, never the next token's.
     private def skip_space : Nil
       @spaced = false
       @comment = nil
       @line_comment = false
+      own_line = @index == 0
       loop do
         char = peek
         if char && char.whitespace?
+          own_line ||= char == '\n'
           advance
           @spaced = true
         elsif at?(COMMENT_OPEN)
@@ -51,6 +55,7 @@ module Bake::Parsing
         else
           return
         end
+        @comment = nil unless own_line
       end
     end
 

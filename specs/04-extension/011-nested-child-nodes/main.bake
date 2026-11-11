@@ -1,0 +1,54 @@
+/* CASE: A child node's block builds child nodes of its own, at any depth. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    child: child?;
+  }
+
+  child {
+    path: string?;
+    leaf: leaf?;
+  }
+
+  leaf {
+    path: string?;
+    tip: tip?;
+  }
+
+  tip {
+    path: string?;
+    defaulted: "default";
+  }
+}
+
+@source tree {
+  "parents": [
+    { "id": "Built" },
+    { "id": "Kept", "child": { "path": "tree", "leaf": { "path": "tree" } } }
+  ]
+}
+
+@source {
+  parent#built {   /* three blocks deep */
+    child: {
+      path: "child";
+      leaf: {
+        path: "leaf";
+        tip: {
+          path: "tip";
+        }
+      }
+    }
+  }
+
+  parent#kept {   /* renewed: the tree's paths go */
+    child: {
+      leaf: {
+        tip: auto;
+      }
+    }
+  }
+}

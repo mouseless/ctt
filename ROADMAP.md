@@ -340,6 +340,13 @@ risk for agents: an attribute the schema doesn't declare is dropped on load
 dashes dropped ([selector.md](docs/language/selector.md)), so a typo vanishes. A
 strict mode turning both into errors.
 
+## bake: Infer Schema From Tree
+
+With no schema in the sheets, the run infers one from the source tree, so a
+tree alone is enough to start: a list's key names its items' kind, singular
+(`pages` holds `page` nodes), and each attribute takes its values' type. Could
+move up to right after the heavy probe.
+
 ---
 
 milestone: later

@@ -1,0 +1,57 @@
+/* CASE: `&` puts the parent rule's selector where it stands. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    narrowed: boolean?;
+    child: child?;
+    box: box?;
+  }
+
+  box {
+    child: child?;
+  }
+
+  child {
+    id: string?;
+    same: boolean?;
+    boxed: boolean?;
+    stepped: boolean?;
+  }
+}
+
+@source tree {
+  "parents": [
+    { "id": "Plain", "child": { "id": "Marked" } },
+    { "id": "Boxed", "box": { "child": {} } },
+    { "id": "Shared", "child": { "id": "Shared" } }
+  ]
+}
+
+@source {
+  child {
+    &#marked {   /* child#marked */
+      same: true;
+    }
+  }
+
+  child {
+    box & {   /* box child */
+      boxed: true;
+    }
+  }
+
+  parent#plain {
+    & > child {   /* parent#plain > child */
+      stepped: true;
+    }
+  }
+
+  #shared {
+    parent& {   /* parent#shared */
+      narrowed: true;
+    }
+  }
+}

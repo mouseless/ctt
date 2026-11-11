@@ -1,8 +1,46 @@
 module Bake::Syntax
   record Selector, compounds : Array(Compound), text : String do
+    # What a selector opening with `>` steps from, outside a nested rule.
+    ROOT = ":root"
+
+    # This selector nested in a rule selecting with `parent`: the parent's
+    # selector where `&` stands, else a node under the parent's.
+    def nested_in(parent : Selector) : Selector
+      index = compounds.index(&.ampersand)
+      return Selector.new(parent.compounds + compounds, "#{parent.text} #{text}") unless index
+
+      placed = parent.placed_at(compounds[index])
+
+      Selector.new(compounds[0...index] + placed + compounds[index + 1..], text.sub('&', parent.text))
+    end
+
+    # The node this selector's node holds in `attribute`: `x::attribute > *`.
+    def holding(attribute : String) : Selector
+      last = compounds.last.copy_with(pseudo_element: PseudoElement.new(attribute, compounds.last.position))
+      held = Compound.new([] of Filters::Filter, last.position, child: true)
+
+      Selector.new(compounds[0...-1] + [last, held], "#{text}::#{attribute} > *")
+    end
+
+    # This selector's compounds standing for `&` in `at`: its last one takes
+    # `at`'s filters, a kind before `&` first, and its first one `at`'s
+    # combinator.
+    protected def placed_at(at : Compound) : Array(Compound)
+      kinds, rest = at.filters.partition { |filter| filter.is_a?(Filters::KindFilter) && !filter.pseudo? }
+      last = compounds.last
+      merged = last.copy_with(
+        filters: kinds + last.filters + rest,
+        pseudo_element: at.pseudo_element || last.pseudo_element,
+      )
+      placed = compounds[0...-1] + [merged]
+      placed[0] = placed[0].copy_with(child: at.child)
+
+      placed
+    end
+
     # Right to left: the node itself first, its owners only on a hit.
     def matches?(node : Domain::Node) : Bool
-      compounds.last.matches?(node) && unmatched_owner(compounds.size - 2, node.owner).nil?
+      compounds.last.matches?(node) && unmatched_owner(compounds.size - 1, node).nil?
     end
 
     def failure(node : Domain::Node) : Filters::Miss?
@@ -10,22 +48,42 @@ module Bake::Syntax
         return filter.failure(node)
       end
 
-      unmatched = unmatched_owner(compounds.size - 2, node.owner)
+      unmatched = unmatched_owner(compounds.size - 1, node)
 
-      unmatched && Filters::Miss.new.text("expected an owner to match ").value(unmatched.to_s).text(" but none does")
+      unmatched && Filters::Miss.new.text("expected an owner to match ").value(unmatched).text(" but none does")
     end
 
-    private def unmatched_owner(index : Int32, candidate : Domain::Node?) : Compound?
-      return nil if index < 0
+    # The compounds before `index` against the owners of `node`, which
+    # matched the compound at `index`: a `>` tries its owner alone, and `::x`
+    # only the owner holding it, or the node above it, in `x`. A hit whose own
+    # owners miss tries the next one up, so `a > b c` finds the `b` right
+    # under an `a`; a `>` opening the selector steps from the root. What
+    # missed last, if nothing matched.
+    private def unmatched_owner(index : Int32, node : Domain::Node) : String?
+      return node.owner && ROOT if index == 0 && compounds[0].child
+      return nil if index == 0
 
-      compound = compounds[index]
-      while current = candidate
-        return unmatched_owner(index - 1, current.owner) if compound.matches?(current)
+      compound = compounds[index - 1]
+      unmatched = compound.to_s
+      below = node
+      while owner = below.owner
+        if compound.matches?(owner) && holds?(compound, below)
+          unmatched = unmatched_owner(index - 1, owner)
+          return nil unless unmatched
+        end
+        break if compounds[index].child
 
-        candidate = current.owner
+        below = owner
       end
 
-      compound
+      unmatched
+    end
+
+    # Whether `node` is in the attribute a compound's `::x` names, if any.
+    private def holds?(compound : Compound, node : Domain::Node) : Bool
+      part = compound.pseudo_element || return true
+
+      node.attribute.try { |attribute| Domain::Names.id(attribute) == Domain::Names.id(part.name) } || false
     end
   end
 end
