@@ -119,7 +119,7 @@ module Bake::Parsing
 
       cursor.expect(TokenKind::RightParen, ")")
 
-      Filters::ReferenceFilter.new(name.text, marker.position, filters)
+      Filters::ReferenceFilter.new(name.text, marker.position, filters, Filters::ReferenceFilter::Form::Call)
     end
 
     # `:attr(...)`, the long form of brackets; other pseudo-classes come
@@ -133,7 +133,8 @@ module Bake::Parsing
 
     # `[field]`, `[field op value]` with quoted text, a number or a boolean,
     # or `[field filters]` on the node a field leads to; `[a.b ...]` is
-    # `[a[b ...]]`. Inside `:attr(...)` the same, closed by `)`.
+    # `[a[b ...]]`, and `[a.b(filters)]` is `[a.b(filters)]` written in
+    # brackets. Inside `:attr(...)` the same, closed by `)`.
     private def parse_field(open : Token, close : TokenKind = TokenKind::RightBracket) : Filters::Filter
       path = [cursor.expect_name]
       while attached?(TokenKind::Dot) && cursor.peek.kind.name? && !cursor.peek.spaced
@@ -141,9 +142,16 @@ module Bake::Parsing
         path << cursor.expect_name
       end
 
-      inner = parse_attribute_filter(open, path.last, close)
+      if path.size > 1 && attached?(TokenKind::LeftParen)
+        inner = parse_child_filters(open, path.last).as(Filters::Filter)
+        cursor.expect(close, closing(close))
+      else
+        inner = parse_attribute_filter(open, path.last, close)
+      end
+
       path[0...-1].reverse.reduce(inner) do |filter, step|
-        Filters::ReferenceFilter.new(step.text, open.position, [filter]).as(Filters::Filter)
+        form = call?(filter) ? Filters::ReferenceFilter::Form::Bracket : Filters::ReferenceFilter::Form::Dotted
+        Filters::ReferenceFilter.new(step.text, open.position, [filter], form).as(Filters::Filter)
       end
     end
 
@@ -212,6 +220,10 @@ module Bake::Parsing
       cursor.expect(close, closing(close))
 
       Filters::ReferenceFilter.new(field.text, open.position, filters)
+    end
+
+    private def call?(filter : Filters::Filter) : Bool
+      filter.is_a?(Filters::ReferenceFilter) && filter.form.call?
     end
 
     private def closing(close : TokenKind) : String

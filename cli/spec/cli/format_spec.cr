@@ -23,13 +23,13 @@ describe "bake --format" do
   end
 
   {
-    {"16-output/001-model-values", ["inspect", "annotations", "type", "--misses"]},
-    {"16-output/004-annotation-notes", ["inspect", "annotations", "method#delete::dangerous", "--misses"]},
-    {"05-cross-link/003-escaped-ref", ["inspect", "annotations", "Order\\.Line", "--id"]},
-    {"13-layer/008-unknown-neighbour", [] of String},
-  }.each do |fixture, args|
+    {"16-output/001-model-values", ["inspect", "annotations", "type", "--misses"], false},
+    {"16-output/004-annotation-notes", ["inspect", "annotations", "method#delete::dangerous", "--misses"], false},
+    {"05-cross-link/003-escaped-ref", ["inspect", "source", "Dotted\\.Name", "--id"], true},
+    {"13-layer/008-unknown-neighbour", [] of String, false},
+  }.each do |fixture, args, migrated|
     name = "writes YAML holding exactly the JSON's data: #{fixture} #{args.join(" ")}"
-    pending name do # TEMP: until its case migrates
+    check = -> do
       cwd = project_from(fixture)
       args += ["--dry"] if args.empty?
 
@@ -38,6 +38,8 @@ describe "bake --format" do
 
       JSON.parse(YAML.parse(yaml).to_json).should eq(JSON.parse(json))
     end
+    # TEMP: pending until its case migrates.
+    migrated ? it(name) { check.call } : pending(name) { check.call }
   end
 
   it "takes yml for yaml" do

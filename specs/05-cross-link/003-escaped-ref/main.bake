@@ -1,25 +1,23 @@
-define metamodel { src: "./schema.json"; }
-define model {
-  "types": [
-    {
-      "name": "Order.Line",
-      "$annotations": { "entity": true },
-      "methods": [{ "name": "Cancel" }]
-    },
-    { "name": "Special", "base": "Order.Line" }
+/* CASE: A ref's value escapes a dot in an ID, as a ref ID does. */
+
+@source schema {
+  nodes: node*;
+
+  node {
+    id: string;
+    target: ref(node)?;
+    to-dotted: mark?;
+  }
+}
+
+@source tree {
+  "nodes": [
+    { "id": "Dotted.Name" },
+    { "id": "Escaped", "target": "Dotted\\.Name" },
+    { "id": "Unescaped", "target": "Dotted.Name" }
   ]
 }
 
-define annotation {
-  entity { target: type; }
-  derived-entity { target: type; }
-  line-type { target: type; }
-}
-
-annotations {
-  /* a reference names a member as the model writes it, dots and all */
-  type[base.entity] { add: derived-entity; }
-
-  /* a selector escapes a dot in a name with \, as CSS does */
-  type#order\.line { add: line-type; }
+@source {
+  node[target#dotted\.name] { to-dotted: auto; }   /* Unescaped names Dotted's Name, which isn't there */
 }

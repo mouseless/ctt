@@ -45,19 +45,40 @@ turn. An expected error or warning carries its
       and its findings (an add of held values unchanged, unclosed `{`, string
       and comment, the closest kinds, `reads-later` and `:root` samples, `*`
       not matching `:root`, `//` lines joined by a space)
-- [ ] cross-link on IDs: `ref()`, a ref naming a node by its ID, read from a
-      schema file as `"$ref": "#/$defs/$Ref", "$kind": ...`
-      ([cross-link.md](docs/language/cross-link.md)) instead of today's `x-ref`
-      (`Schema::X_REF`, `UnknownRefKindError`, the comments naming it,
-      [docs/architecture.md](docs/architecture.md)); the `05-cross-link` cases,
-      `002-annotation-in-reference` merging into `002-nested-ref`; an exported
-      ref to a node with a generated ID writing it as its value, and as the
-      node's ID when the node is exported too
+- [ ] cross-link: everything about refs, all but `rel()` and `opposite()`.
+      Done: `ref(kind)?` in a block and `$Ref` with `$kind` in a file, a ref
+      naming its node by ref ID, dropped when it names none, `ambiguous-ref`,
+      an unknown `$kind`, filters across a ref (`[a.b]`, `[a.b(...)]`, quoted
+      as written in a miss). Left: `003-escaped-ref`'s YAML spec in
+      `format_spec.cr` is live, the rest of that list pending; a case for the
+      file form; lists of refs, `ref(type)*`, `->` crossing a ref, `.x` and
+      `.x(...)` on a ref; giving a ref by rule, `first(select(...))` and
+      `none`, with `auto-ref`, `too-many-nodes`, `wrong-kind` and `empty` on a
+      single ref; `903-ref-mismatch` renamed alone first, then rewritten; an
+      exported ref to a node with a generated ID writing it as its value, and
+      as the node's ID when the node is exported too
       ([tree.md](docs/language/tree.md#id))
 - [ ] import: schema and tree files; `MissingSourceFileError`'s message saying
       `define`; the grouped form, `@import { source { ... } target { ... } }`,
       and a comma list of files; a tree merged across required sheets, in
       require order, and whether order within one sheet counts
+- [ ] target: unbuilt `@map` and `@target` warned and skipped
+- [ ] export: `@export`'s source side, in any sheet, each its own, the last one
+      writing a file winning, paths inside `@config`'s `out-dir`; `write-failed`
+      pointing at the `@export`'s path in the sheet, as errors.md shows, not at
+      the file
+- [ ] config: `source-id` and `target-id` naming the ID attribute
+      ([tree.md](docs/language/tree.md#id)); the code reads
+      `Domain::Node::ID_ATTRIBUTE`, always `id`, today
+- [ ] layer: `LayerParser` and `OrderParser` by the parser rule; `@layer`,
+      orders on at-rules, a level's offsets from -5000 to +5000
+      (`OrderParser::SLOT`, renamed after offsets), `!default` only before an
+      order, no `order` in `@config`: an at-rule's default is `main base`; cases
+      for what the deleted `layer_parser_spec.cr` checked: an entry with no
+      index going last (`005-define-layer`), an unknown axis and an unknown
+      index (`904-layer-placement`); `missing-index-entry` with its code and
+      errors.md's wording ("no tier 'mian', so 'theme' goes last; did you
+      mean 'main'?"), as `Layers` warns "no layer '…'; '…' goes last" today
 - [ ] rule, selector, declaration and function: `none`, values, filters; their
       parsers split by the parser rule in
       [docs/architecture.md](docs/architecture.md) (`SelectorParser`,
@@ -74,23 +95,6 @@ turn. An expected error or warning carries its
       ([tree.md](docs/language/tree.md#id)), so a removal changes no other
       item's generated ID; the old `006-edit-instances`'s removal that changed
       nothing (`git show 231bb00:specs/04-extension/006-edit-instances/`)
-- [ ] target: unbuilt `@map` and `@target` warned and skipped
-- [ ] export: `@export`'s source side, in any sheet, each its own, the last one
-      writing a file winning, paths inside `@config`'s `out-dir`; `write-failed`
-      pointing at the `@export`'s path in the sheet, as errors.md shows, not at
-      the file
-- [ ] layer: `LayerParser` and `OrderParser` by the parser rule; `@layer`,
-      orders on at-rules, a level's offsets from -5000 to +5000
-      (`OrderParser::SLOT`, renamed after offsets), `!default` only before an
-      order, no `order` in `@config`: an at-rule's default is `main base`; cases
-      for what the deleted `layer_parser_spec.cr` checked: an entry with no
-      index going last (`005-define-layer`), an unknown axis and an unknown
-      index (`904-layer-placement`); `missing-index-entry` with its code and
-      errors.md's wording ("no tier 'mian', so 'theme' goes last; did you
-      mean 'main'?"), as `Layers` warns "no layer '…'; '…' goes last" today
-- [ ] config: `source-id` and `target-id` naming the ID attribute
-      ([tree.md](docs/language/tree.md#id)); the code reads
-      `Domain::Node::ID_ATTRIBUTE`, always `id`, today
 - [ ] `16-output` and the CLI specs: `inspect source` and the output's words:
       `inspect`'s missing-target errors naming `annotations` (`errors.cr`);
       "member" becomes "node" (the answer's `members` and `member`,

@@ -131,8 +131,11 @@ SheetParser ─┬─▶ RequireParser                       @require
 ```
 
 `SchemaBlockParser` holds `<kind>` and `<attribute>`, as only a schema block
-reads them. Rule, selector, declaration, value, order and layer still follow the
-older split, until their groups migrate.
+reads them. A type word with a type of its own, `mark` or `ref`, finds its
+parser in a table, and each type is a record of its own (`Syntax::RefType`), so
+a new type word adds an entry and a record, not a branch. Rule, selector,
+declaration, value, order and layer still follow the older split, until their
+groups migrate.
 
 #### Symbols
 
@@ -222,30 +225,31 @@ names, and `Exports` every sheet's [`@export`](language/export.md).
 @source tree { ... } ─╯
 ```
 
-It starts from the imported schema, or `Schema.empty`, and applies each
-`@source schema` block with `Schema#declare`. Each tree file or inline JSON is a
-`JsonText`, which parses it and places a JSON error at its line and column.
-`Tree.mismatches` checks each text's values against the schema before the merge,
-so a wrong type points at its own file or block; the merge matches items by ID
-only where their kind declares it. Each step, the schema then the tree, collects
-every error it finds and stops the run after it (`Errors.fail`), so a broken
-schema never reads the tree.
+It starts from the imported schema, or `Schema.empty`, and applies each `@source
+schema` block through `SchemaBlocks`, which declares each attribute with
+`Schema#declare` by an overload per type, as Crystal picks the method from the
+type's record. Each tree file or inline JSON is a `JsonText`, which parses it
+and places a JSON error at its line and column. `Tree.mismatches` checks each
+text's values against the schema before the merge, so a wrong type points at its
+own file or block; the merge matches items by ID only where their kind declares
+it. Each step, the schema then the tree, collects every error it finds and stops
+the run after it (`Errors.fail`), so a broken schema never reads the tree.
 
 `Schema` reads the JSON Schema: its kinds, its marks (`$Mark`, single or in a
-list), which fields hold children, a list of them (`Kind#children`) or one
-(`Kind#nodes`), every field a kind declares, its defaults (filled in on load for
-required fields only), the JSON types a field's `type` lists, which a rule's
-edit must match, and the fields a kind requires, each with where it's declared.
-A block's kinds come in through `Schema#define`, every block's before any
-attribute, and its attributes through `Schema#declare`. What the language
-refuses in a file, an ID not a string or an untyped list of marks, it collects
-in `Schema#errors`.
+list), its refs (`$Ref`, with the `$kind` it points at), which fields hold
+children, a list of them (`Kind#children`) or one (`Kind#nodes`), every field a
+kind declares, its defaults (filled in on load for required fields only), the
+JSON types a field's `type` lists, which a rule's edit must match, and the
+fields a kind requires, each with where it's declared. A block's kinds come in
+through `Schema#define`, every block's before any attribute, and its attributes
+through `Schema#declare`. What the language refuses in a file, an ID not a
+string or an untyped list of marks, it collects in `Schema#errors`.
 
 `Tree` keeps the JSON as read, less what each kind doesn't declare and every
 `null`, and wraps each node's object in a `Node`. Nothing is copied, so editing
-a node edits the JSON that's later exported. It also resolves references: each
-`x-ref` field's ref ID becomes the node it names, which `[field ...]` filters
-follow (`Node#related`), as they do into a child node or a list's items.
+a node edits the JSON that's later exported. It also resolves refs: each ref ID
+becomes the node it names, which `[field ...]` filters follow (`Node#related`),
+as they do into a child node or a list's items; a ref naming none is dropped.
 
 A node's `Id` is given, or, where its kind declares no `id` or the node lacks
 one, generated, hashed from its owner's ref ID, the attribute holding it and its

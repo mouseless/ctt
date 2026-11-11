@@ -1,6 +1,7 @@
 module Bake::Domain
   # The tree's shape, read from a JSON Schema: only `$defs`, local `$ref`s,
-  # `default`, `type` and `x-ref` mean anything here.
+  # `default`, `type`, `$Mark` and `$Ref` with its `$kind` mean anything
+  # here.
   class Schema
     DEFS       = "$defs"
     REF        = "$ref"
@@ -13,7 +14,6 @@ module Bake::Domain
     ENUM       = "enum"
     ANY_OF     = "anyOf"
     ANY_KEY    = "additionalProperties"
-    X_REF      = "x-ref"
     ROOT       = "(root)"
     # The root as messages name it.
     ROOT_SHOWN = ":root"
@@ -28,6 +28,12 @@ module Bake::Domain
     MARK = "#/$defs/$Mark"
     # What `$Mark` alone holds: it's `mark(true)`.
     MARK_TYPE = "boolean"
+
+    # The language's own ref type, the kind it points at, and the JSON type
+    # of the ref ID it holds.
+    REF_DEF  = "#/$defs/$Ref"
+    REF_KIND = "$kind"
+    REF_TYPE = "string"
 
     getter root : Kind
     getter kinds : Hash(String, Kind)
@@ -85,6 +91,7 @@ module Bake::Domain
       node : String? = nil,
       list : Bool = false,
       items : Array(String)? = nil,
+      ref : String? = nil,
     ) : Nil
       kind = keyword ? define(keyword) : root
       field = kind.field(name) || Naming.camel(name)
@@ -104,6 +111,7 @@ module Bake::Domain
         children: children,
         nodes: nodes,
         items: items ? kind.items.merge({field => items}) : kind.items.reject(field),
+        references: ref ? kind.references.merge({field => ref}) : kind.references.reject(field),
       )
       keyword ? (@kinds[declared.name] = declared) : (@root = declared)
     end
@@ -140,11 +148,7 @@ module Bake::Domain
         property[TYPE]?.try { |type| types[field] = type.as_a?.try(&.compact_map(&.as_s?)) || [type.as_s? || next] }
         mark(field, property, types, defaults, marks, file, errors)
         unbuilt(field, property).try { |type| errors << UnbuiltTypeError.new(file, type) }
-        property[X_REF]?.try(&.as_s?).try do |target|
-          raise UnknownRefKindError.new(target) unless names.includes?(target)
-
-          references[field] = target
-        end
+        reference(field, property, names, types, references, file, errors)
 
         target = property[ITEMS]?.try { |item| reference(item) }
         children << {field, target} if target && names.includes?(target)
@@ -202,6 +206,29 @@ module Bake::Domain
       errors << UntypedMarkListError.new(file, Naming.kebab(field)) if item[DEFAULT]? || !item[TYPE]?
     end
 
+    # `{ "$ref": "#/$defs/$Ref", "$kind": "Type" }`: a ref to a node of a
+    # kind the schema has, holding its ref ID, a string.
+    private def self.reference(
+      field : String,
+      property : JSON::Any,
+      names : Set(String),
+      types : Hash(String, Array(String)),
+      references : Hash(String, String),
+      file : String,
+      errors : Array(Error),
+    ) : Nil
+      return unless property[REF]?.try(&.as_s?) == REF_DEF
+
+      kind = property[REF_KIND]?.try(&.as_s?) || ""
+      unless names.includes?(kind)
+        errors << UnknownRefKindError.new(file, Naming.kebab(kind), names.map { |name| Naming.kebab(name) })
+        return
+      end
+
+      references[field] = kind
+      types[field] ||= [REF_TYPE]
+    end
+
     # A literal's type, as a block reads it: text, a boolean or a number.
     private def self.literal_type(value : JSON::Any) : String?
       case value.raw
@@ -211,11 +238,15 @@ module Bake::Domain
       end
     end
 
-    # What a property declares that isn't built yet: a `$` type but `$Mark`,
-    # `json` written as `{}`, an enum, a union, or `any` as a name.
+    # What a property declares that isn't built yet: a `$` type but `$Mark`
+    # and a single `$Ref`, `json` written as `{}`, an enum, a union, or `any`
+    # as a name.
     private def self.unbuilt(field : String, property : JSON::Any) : String?
-      own = reference(property) || property[ITEMS]?.try { |item| reference(item) }
-      return own if own && own.starts_with?('$') && "#{LOCAL}#{own}" != MARK
+      single = reference(property)
+      return single if single && single.starts_with?('$') && ![MARK, REF_DEF].includes?("#{LOCAL}#{single}")
+
+      item = property[ITEMS]?.try { |items| reference(items) }
+      return item if item && item.starts_with?('$') && "#{LOCAL}#{item}" != MARK
 
       name = Naming.kebab(field)
       return "#{name}: {}" if property.as_h?.try(&.empty?)

@@ -1,7 +1,8 @@
 module Bake::Domain
   # A `$def` of the schema; `children` are its fields listing other kinds,
   # `nodes` its fields holding one child node, by kind, `references` its
-  # fields holding another node's ref ID (`x-ref`), `defaults` fill missing
+  # fields holding another node's ref ID (a ref), by the kind it points at,
+  # `defaults` fill missing
   # required fields on load, `fields` are every property it declares,
   # `types` the JSON Schema types of those that say, and `required` the
   # fields a node must hold by the run's end, each with where it's declared:

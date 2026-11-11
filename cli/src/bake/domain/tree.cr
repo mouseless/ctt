@@ -15,23 +15,25 @@ module Bake::Domain
     # What read it, so it can be read again as a copy.
     property schema : Schema? = nil
 
-    def initialize(@json : Hash(String, JSON::Any), @roots : Array(Node))
+    # `at` is where the JSON came from, for a ref's errors.
+    def initialize(@json : Hash(String, JSON::Any), @roots : Array(Node), at : Position | String = "")
       roots.each(&.roots=(roots))
       @nodes = roots.flat_map(&.self_and_descendants)
       @nodes.each_with_index { |node, index| node.index = index }
-      resolve_references
+      resolve_references(at)
     end
 
-    # A reference names a node's path, as the tree writes it; one naming
-    # two nodes (overloads) is an error, one naming nothing stays
-    # unresolved.
-    private def resolve_references : Nil
-      by_id = nodes.group_by(&.path)
+    # A ref names a node by its ref ID; one naming two nodes (overloads)
+    # is an error, one naming nothing is dropped.
+    private def resolve_references(at : Position | String) : Nil
+      by_id = nodes.group_by(&.ref_id)
       nodes.each do |node|
         node.kind.references.each_key do |field|
           id = node.json[field]?.try(&.as_s?) || next
-          found = by_id[id]? || next
-          raise AmbiguousReferenceError.new(id, found.size) if found.size > 1
+          found = by_id[id]? || next node.json.delete(field)
+          if found.size > 1
+            raise AmbiguousRefError.new(at, id, found.size, found.first.kind.keyword, Naming.kebab(field))
+          end
 
           node.references[Names.id(field)] = found.first
         end
@@ -43,7 +45,7 @@ module Bake::Domain
     end
 
     def self.read(text : String, shown : String, schema : Schema) : Tree
-      from_json(JSON.parse(text), schema)
+      from_json(JSON.parse(text), schema, shown)
     rescue error : JSON::ParseException
       raise Diagnostics::InvalidJsonError.new(
         Position.new(shown, error.line_number, error.column_number),
@@ -53,11 +55,11 @@ module Bake::Domain
       raise Diagnostics::TreeError.new(shown, error.message.to_s)
     end
 
-    def self.from_json(json : JSON::Any, schema : Schema) : Tree
+    def self.from_json(json : JSON::Any, schema : Schema, at : Position | String = "") : Tree
       root = json.as_h
       declared(root, schema.root)
       fill(root, schema.root)
-      new(root, children(root, schema.root, schema, nil)).tap(&.schema=(schema))
+      new(root, children(root, schema.root, schema, nil), at).tap(&.schema=(schema))
     end
 
     # Every value whose JSON type its attribute doesn't take: the attribute,

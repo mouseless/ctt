@@ -1,27 +1,34 @@
-define metamodel { src: "./schema.json"; }
-define model {
-  "types": [
-    { "name": "OrderStatus", "isEnum": true },
-    { "name": "Money" },
-    {
-      "name": "Order",
-      "properties": [
-        { "name": "Status", "propertyType": "OrderStatus" },
-        { "name": "Total", "propertyType": "Money" }
-      ]
-    }
+/* CASE: Filters across a ref nest, as on the node itself. */
+
+@source schema {
+  nodes: node*;
+
+  node {
+    id: string;
+    target: ref(node)?;
+    flag: boolean?;
+    child: child?;
+    to-flagged: mark?;
+    long-form: mark?;
+    to-matching-child: mark?;
+  }
+
+  child { path: string?; }
+}
+
+@source tree {
+  "nodes": [
+    { "id": "Flagged", "flag": true, "child": { "path": "match" } },
+    { "id": "Plain", "child": { "path": "other" } },
+    { "id": "ToFlagged", "target": "Flagged" },
+    { "id": "ToPlain", "target": "Plain" }
   ]
 }
 
-define annotation {
-  enum-property { target: property; }
-  long-form { target: property; }
-}
+@source {
+  node[target[flag]] { to-flagged: auto; }   /* brackets nest */
 
-annotations {
-  /* brackets nest: the referenced member's own field */
-  property[property-type[is-enum]] { add: enum-property; }
+  node:attr(target :attr(flag)) { long-form: auto; }   /* the long form says the same */
 
-  /* the long form says the same */
-  property:attr(property-type :attr(is-enum)) { add: long-form; }
+  node[target.child([path="match"])] { to-matching-child: auto; }   /* its child node passes */
 }

@@ -61,8 +61,8 @@ module Bake
 
     # An error with no location, on another base:
     #
-    #   plain_error AmbiguousReferenceError, ArgumentError, id : String, count : Int32,
-    #     message: "'#{id}' names #{count} members"
+    #   plain_error Errors, Exception, @errors : Array(Error),
+    #     message: @errors.join('\n', &.message)
     macro plain_error(name, base, *params, message, &block)
       class {{name}} < {{base}}
         def initialize({{params.splat}})

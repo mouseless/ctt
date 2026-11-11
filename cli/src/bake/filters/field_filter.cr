@@ -46,9 +46,14 @@ module Bake::Filters
     end
 
     def to_s(io : IO) : Nil
-      io << '[' << name
-      expected.try { |value| io << operator << value }
+      io << '['
+      to_s_dotted(io)
       io << ']'
+    end
+
+    def to_s_dotted(io : IO) : Nil
+      io << name
+      expected.try { |value| io << operator << value }
     end
 
     def self.truthy?(value : JSON::Any?) : Bool

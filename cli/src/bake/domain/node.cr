@@ -21,7 +21,7 @@ module Bake::Domain
     getter kind_id : Int32
     # The node's place in the tree, so candidates keep the tree's order.
     property index = 0
-    # Nodes this one's `x-ref` fields name, by the field's name id.
+    # Nodes this one's refs name, by the field's name id.
     getter references = {} of Int32 => Node
     # False once a rule renews or clears it: its owner no longer holds it.
     property? attached = true
@@ -63,14 +63,6 @@ module Bake::Domain
     # `type Order`, `ui-route Order.x23fd9a`.
     def label : String
       "#{kind.keyword} #{shown_ref_id}"
-    end
-
-    # The IDs joined by '.' as the tree writes them, unescaped: what its
-    # references name.
-    def path : String
-      owner_path = owner.try(&.path)
-
-      owner_path ? "#{owner_path}.#{id}" : id.text
     end
 
     # The owners' IDs and this node's own, joined by '.' and escaped, so the

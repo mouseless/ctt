@@ -42,36 +42,9 @@ module Bake::Baking
 
   sheet_error UnknownAttributeError, kind : String, attribute : String, attributes : Enumerable(String),
     message: "#{kind} has no attribute '#{attribute}'#{Diagnostics::Hint.for(attribute, attributes)}"
-  # An unknown kind, with the schema's kinds listed: a reader without the
-  # schema learns them from one `bake check`. Past `LISTED`, the closest.
+  # An unknown kind, with the schema's kinds listed.
   sheet_error UnknownKindError < Diagnostics::UnknownNameError, kind : String, kinds : Enumerable(String),
-    message: UnknownKindError.text(kind, kinds.to_a) do
-    LISTED = 5
-
-    def self.text(kind : String, kinds : Array(String)) : String
-      text = "unknown kind '#{kind}'"
-      hint = Diagnostics::Hint.for(kind, kinds)
-      return text + hint if kinds.empty?
-
-      listed = listed(kind, kinds)
-      hint.empty? ? "#{text}; the #{listed}" : "#{text}#{hint} The #{listed}"
-    end
-
-    # "schema's kinds are a, b and c"; past `LISTED`, the closest to `kind`,
-    # a tie kept in the schema's order.
-    private def self.listed(kind : String, kinds : Array(String)) : String
-      return "schema's only kind is #{kinds.first}" if kinds.size == 1
-      return "schema's kinds are #{joined(kinds)}" if kinds.size <= LISTED
-
-      closest = kinds.each_with_index.to_a.sort_by { |name, index| {Levenshtein.distance(kind, name), index} }
-
-      "closest kinds are #{joined(closest.first(LISTED).map(&.[0]))} (#{kinds.size} in all)"
-    end
-
-    private def self.joined(names : Array(String)) : String
-      "#{names[...-1].join(", ")} and #{names.last}"
-    end
-  end
+    message: Diagnostics::Hint.unknown_kind(kind, kinds.to_a)
   sheet_error UnknownLayerError, name : String, names : Enumerable(String),
     message: "unknown tier or level '#{name}'#{Diagnostics::Hint.for(name, names)}"
   sheet_error UnquotedTextError, text : String,

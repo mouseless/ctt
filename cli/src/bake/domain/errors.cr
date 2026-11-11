@@ -3,11 +3,9 @@ require "../error"
 module Bake::Domain
   include ErrorMacros
 
-  # Errors in the tree or schema's data; loading turns them into
-  # diagnostics on the file they came from.
-  plain_error AmbiguousReferenceError, ArgumentError, id : String, count : Int32,
-    message: "'#{id}' names #{count} members"
-  plain_error UnknownRefKindError, ArgumentError, kind : String, message: "x-ref '#{kind}' names no kind"
+  # A ref naming several nodes, at the tree that names it.
+  located_error AmbiguousRefError, id : String, count : Int32, kind : String, field : String,
+    message: "'#{id}' names #{count} #{kind}s, so '#{field}' can't point at one"
 
   # A `$ref` pointing outside its schema's document, at the file.
   located_error ExternalRefError, ref : String, message: "'#{ref}' is outside this schema"
@@ -32,6 +30,11 @@ module Bake::Domain
 
   located_error UnbuiltTypeError < UnbuiltError, type : String, message: "'#{type}' is not supported yet"
   # A list of marks with no type, which could only hold `true`.
+  # A schema file's ref to a kind it lacks, at the file.
+  located_error UnknownRefKindError < Error, kind : String, kinds : Array(String),
+    message: Diagnostics::Hint.unknown_kind(kind, kinds) do
+    CODE = Diagnostics::UnknownNameError::CODE
+  end
   located_error UntypedMarkListError < InvalidTypeError, field : String,
     message: "'#{field}' is a list of marks and needs a type"
 end

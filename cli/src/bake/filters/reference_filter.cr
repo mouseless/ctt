@@ -5,9 +5,18 @@ module Bake::Filters
   # a field references, its child node, one item of its list, or the nearest
   # owner of that kind, filtered like a node, brackets included.
   struct ReferenceFilter < Filter
-    getter filters : Array(Filter)
+    # How it's written, so a miss quotes it so: `[a[b]]`, `[a.b]` or
+    # `.a(...)`.
+    enum Form
+      Bracket
+      Dotted
+      Call
+    end
 
-    def initialize(name : String, position : Position, @filters : Array(Filter))
+    getter filters : Array(Filter)
+    getter form : Form
+
+    def initialize(name : String, position : Position, @filters : Array(Filter), @form : Form = Form::Bracket)
       super(name, position)
     end
 
@@ -25,9 +34,25 @@ module Bake::Filters
     end
 
     def to_s(io : IO) : Nil
-      io << '[' << name
-      filters.each(&.to_s(io))
-      io << ']'
+      if form.call?
+        io << '.' << name << '('
+        filters.each(&.to_s(io))
+        io << ')'
+      else
+        io << '['
+        to_s_dotted(io)
+        io << ']'
+      end
+    end
+
+    def to_s_dotted(io : IO) : Nil
+      return to_s(io) if form.call?
+
+      io << name
+      return filters.each(&.to_s(io)) if form.bracket?
+
+      io << '.'
+      filters.first.to_s_dotted(io)
     end
   end
 end

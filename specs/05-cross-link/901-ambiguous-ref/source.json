@@ -1,3 +1,0 @@
-{
-  "types": [{ "name": "Order" }, { "name": "Order" }, { "name": "SpecialOrder", "base": "Order" }]
-}

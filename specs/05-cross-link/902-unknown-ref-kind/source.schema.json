@@ -1,14 +1,14 @@
 {
   "properties": {
-    "types": { "type": "array", "items": { "$ref": "#/$defs/Type" } }
+    "nodes": { "type": "array", "items": { "$ref": "#/$defs/Node" } }
   },
   "$defs": {
-    "Type": {
+    "Node": {
       "properties": {
-        "name": { "type": "string" },
-        "$annotations": { "$ref": "bake:annotations" },
-        "base": { "type": "string", "x-ref": "Typ" }
+        "id": { "type": "string" },
+        "fileTarget": { "$ref": "#/$defs/$Ref", "$kind": "Nod" }
       }
-    }
+    },
+    "$Ref": { "description": "the language's ref, defined for other tools" }
   }
 }

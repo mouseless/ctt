@@ -1,6 +1,7 @@
 expected:
-  file: model.json
-  line: null
-  column: null
+  code: ambiguous-ref
+  file: main.bake
+  line: 12
+  column: 14
   severity: error
-  message: "'Order' names 2 members"
+  message: "'Twin' names 2 nodes, so 'target' can't point at one"

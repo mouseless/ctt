@@ -1,14 +1,9 @@
 match: exact
 expected:
-  model:
-    types:
-    - name: Order.Line
-      $annotations:
-        entity: true
-        lineType: true
-      methods:
-      - name: Cancel
-    - name: Special
-      base: Order.Line
-      $annotations:
-        derivedEntity: true
+  source:
+    nodes:
+    - id: Dotted.Name
+    - id: Escaped
+      target: Dotted\.Name
+      toDotted: true
+    - id: Unescaped

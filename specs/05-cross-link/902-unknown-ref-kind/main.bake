@@ -1,1 +1,7 @@
-define metamodel { src: "./schema.json"; }
+/* CASE: A ref naming a kind the schema lacks fails, in a file as in a block. */
+
+@import source schema "./source.schema.json";
+
+@source schema {
+  node { block-target: ref(nod)?; }
+}
