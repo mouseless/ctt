@@ -1,0 +1,7 @@
+/* CASE: `@import` reads tree files, a comma list and each import merging in the order written. */
+
+@import source schema "../../source.schema.json";
+
+@import source tree "./sources/first.json", "./sources/second.json";
+
+@import source tree "./sources/third.json";

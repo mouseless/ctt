@@ -1,13 +1,19 @@
 module Bake::Loading
-  # What the sheets export, and where: the last path per tree wins, relative
-  # to the out folder next to the entry sheet.
+  # What the sheets export, and where: each `@export` its own, inside
+  # out-dir. Two naming one file write it once, the one read last winning.
   class Exports
-    OUT_DIR = ".baked"
+    # A tree written to a file, and where its `@export` names the path.
+    record Entry, tree : String, path : Path, position : Position
 
-    getter paths = {} of String => Path
+    getter entries : Array(Entry)
 
-    def initialize(exports : Array(Syntax::Export), folder : Path)
-      exports.each { |export| @paths[export.tree] = folder / OUT_DIR / export.path.text }
+    def initialize(exports : Array(Syntax::Export), out_dir : Path)
+      by_path = {} of Path => Entry
+      exports.each do |export|
+        path = out_dir / export.path.text
+        by_path[path] = Entry.new(export.tree, path, export.path.position)
+      end
+      @entries = by_path.values
     end
   end
 end

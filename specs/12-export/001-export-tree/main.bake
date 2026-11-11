@@ -1,0 +1,15 @@
+/* CASE: Any sheet exports; the run leaves the tree as its rules made it. */
+
+@require "./sheets/exports";
+
+@import source schema "../../source.schema.json";
+
+@source tree {
+  "nodes": [
+    { "id": "Exported" }
+  ]
+}
+
+@source {
+  node { flag: true; }
+}

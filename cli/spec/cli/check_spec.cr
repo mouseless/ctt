@@ -2,7 +2,7 @@ require "../spec_helper"
 
 describe "bake check" do
   pending "checks the sheets without writing, summarizing on stderr" do # TEMP: until its case migrates
-    cwd = project_from("12-export/001-export-model")
+    cwd = project_from("12-export/001-export-tree")
 
     actual = cli(["check"], cwd)
 
@@ -33,7 +33,7 @@ describe "bake check" do
   end
 
   pending "prints check's document with --format json" do # TEMP: until its case migrates
-    cwd = project_from("12-export/001-export-model")
+    cwd = project_from("12-export/001-export-tree")
 
     actual = cli(["check", "--format", "json"], cwd)
 

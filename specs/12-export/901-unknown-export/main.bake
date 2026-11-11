@@ -1,3 +1,0 @@
-export {
-  modl: "obj/model.baked.json";
-}

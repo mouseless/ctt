@@ -8,7 +8,7 @@ describe "bake function options" do
     ["check", "--skip-functions"]  => "--skip-functions",
   }.each do |args, option|
     it "says #{option} is not supported yet" do
-      cwd = project_from("12-export/001-export-model")
+      cwd = project_from("12-export/001-export-tree")
 
       actual = cli(args, cwd)
 
@@ -19,7 +19,7 @@ describe "bake function options" do
   end
 
   it "says BAKE_GUEST is not supported yet" do
-    cwd = project_from("12-export/001-export-model")
+    cwd = project_from("12-export/001-export-tree")
     ENV["BAKE_GUEST"] = "1"
 
     actual = cli([] of String, cwd)

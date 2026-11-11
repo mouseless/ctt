@@ -97,7 +97,8 @@ module Bake::Loading
 
     # The source's first text; a schema reads one.
     private def read(source : Syntax::Source, folder : Path) : JsonText
-      texts(source, folder).first? || raise MissingSourceFileError.new(source.position, source.kind)
+      src = source.src.not_nil!
+      texts(source, folder).first? || raise MissingFileError.new(src.position, src.text)
     end
 
     # A glob `src` reads every file it matches, in path order; nothing is fine.
@@ -107,7 +108,7 @@ module Bake::Loading
       end
 
       src = source.src.not_nil!
-      return Paths.glob(src.text, folder, @libs).map { |file| file_text(file) } if src.text.includes?(Bundle::ANY)
+      return Paths.glob(src.text, folder, @libs).map { |file| file_text(file) } if Paths.glob?(src.text)
 
       path = Paths.resolve(src.text, folder, @libs)
       raise MissingFileError.new(src.position, src.text) unless path && File.file?(path)

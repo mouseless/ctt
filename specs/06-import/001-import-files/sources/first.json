@@ -1,0 +1,6 @@
+{
+  "nodes": [
+    { "id": "Shared", "flag": false },
+    { "id": "First" }
+  ]
+}

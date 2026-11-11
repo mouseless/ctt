@@ -3,13 +3,19 @@ require "../diagnostics/errors"
 module Bake::Loading
   include ErrorMacros
 
-  # A path naming no file; a bare one was looked up in the search paths.
+  # A path naming no file; a bare one was looked up in the search paths,
+  # and a glob matched none.
   sheet_error MissingFileError, path : String, searched : Bool = false,
-    message: "no file '#{path}'#{" in the search paths" if searched}",
-    hint: (Diagnostics::AddSearchPath.new if searched)
+    message: MissingFileError.text(path, searched),
+    hint: (Diagnostics::AddSearchPath.new if searched) do
+    def self.text(path : String, searched : Bool) : String
+      return "no file matches '#{path}'" if Paths.glob?(path)
+
+      "no file '#{path}'#{" in the search paths" if searched}"
+    end
+  end
 
   sheet_error MissingSchemaError, message: "the source tree has no schema"
-  sheet_error MissingSourceFileError, kind : String, message: "no file for 'define #{kind}'"
   sheet_error UnknownSettingError, name : String,
     message: "unknown setting '#{name}'#{Diagnostics::Hint.for(name, Settings::NAMES)}"
   sheet_error UnknownTargetError, name : String,

@@ -6,7 +6,6 @@ module Bake::Loading
     include Diagnostics::Collecting
 
     EXTENSION = ".bake"
-    ANY       = "*"
     ANY_DEPTH = "**"
     getter layers = [] of Syntax::LayerEntry
     getter targets = [] of Syntax::Target
@@ -56,7 +55,7 @@ module Bake::Loading
 
     private def sheets_for(item : Syntax::Require, folder : Path) : Array(Path)
       text = with_extension(item.path)
-      return Paths.glob(text, folder, @libs) if item.path.includes?(ANY)
+      return Paths.glob(text, folder, @libs) if Paths.glob?(item.path)
 
       path = Paths.resolve(text, folder, @libs)
       unless path && File.file?(path)
@@ -68,7 +67,7 @@ module Bake::Loading
 
     private def with_extension(path : String) : String
       return path if path.ends_with?(EXTENSION)
-      return "#{path}/#{ANY}#{EXTENSION}" if path.ends_with?(ANY_DEPTH)
+      return "#{path}/#{Paths::ANY}#{EXTENSION}" if path.ends_with?(ANY_DEPTH)
 
       "#{path}#{EXTENSION}"
     end

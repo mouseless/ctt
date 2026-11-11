@@ -1,0 +1,9 @@
+/* CASE: `@import` groups each tree's files in a block of its own; the target's is skipped. */
+
+@import {
+  source {
+    schema: "../../source.schema.json";
+    tree: "./source.json";
+  }
+  target { schema: "./pages.schema.json"; }
+}

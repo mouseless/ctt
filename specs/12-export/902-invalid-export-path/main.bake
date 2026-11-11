@@ -1,0 +1,9 @@
+/* CASE: An export path stays a plain path inside out-dir. */
+
+@export source tree "../source.json";
+
+@export source tree "/source.json";
+
+@export source tree "./source.json";
+
+@export source tree "*.json";

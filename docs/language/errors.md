@@ -260,10 +260,14 @@ An export path with `.`, `..`, a leading `/` or a glob. Export paths are inside
 
 ```css
 @export target tree "../pages.json";
+@export target tree "./pages.json";
+@export target tree "*.json";
 ```
 
 ```text
 main.bake:1:21: error: '../pages.json' leaves out-dir [invalid-export-path]
+main.bake:2:21: error: './pages.json' starts with './'; out-dir is where every path starts [invalid-export-path]
+main.bake:3:21: error: '*.json' is a glob; an export writes one file [invalid-export-path]
 ```
 
 Name the file inside `out-dir`, and set `out-dir` ([Config](config.md)) to move
@@ -375,18 +379,21 @@ Rename one of them:
 
 ## `missing-file`
 
-A `@require`, or a path in `@import`, naming no file. A path starting with
-`./`, `../` or `/` is relative to the sheet; any other is looked up in each
-`--lib`, then `BAKE_LIB` ([Sheet](sheet.md#paths)).
+A `@require`, or a path in `@import`, naming no file, or a schema's glob
+matching none. A path starting with `./`, `../` or `/` is relative to the sheet;
+any other is looked up in each `--lib`, then `BAKE_LIB`
+([Sheet](sheet.md#paths)).
 
 ```css
 @require "./theme.bake";
 @require "acme/theme";
+@import source schema "./schemas/*.json";
 ```
 
 ```text
 main.bake:1:10: error: no file './theme.bake' [missing-file]
 main.bake:2:10: error: no file 'acme/theme' in the search paths [missing-file]
+main.bake:3:23: error: no file matches './schemas/*.json' [missing-file]
 ```
 
 Correct the path, relative to the sheet, or add the search path holding it:

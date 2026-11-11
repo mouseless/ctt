@@ -4,13 +4,6 @@ SPECS_ROOT = Path[__DIR__].parent.parent / "specs"
 # Cases still pending, each name removed once its case is green. TEMP: also
 # every case not yet in the new syntax, and baked-coverage, until they move.
 IGNORED_FIXTURES = Set{
-  "06-import/001-model-src",
-  "06-import/901-missing-model",
-  "06-import/902-invalid-model",
-  "06-import/905-invalid-inline-model",
-  "06-import/906-unknown-source-setting",
-  "06-import/907-no-metamodel-file",
-  "06-import/908-source-errors",
   "08-selector/001-member-paths",
   "08-selector/002-selector-list",
   "08-selector/003-any-member",
@@ -23,9 +16,6 @@ IGNORED_FIXTURES = Set{
   "09-declaration/902-unquoted-text",
   "09-declaration/903-bracketed-list",
   "09-declaration/904-misplaced-declarations",
-  "12-export/001-export-model",
-  "12-export/901-unknown-export",
-  "12-export/902-export-in-import",
   "13-layer/001-later-tier-wins",
   "13-layer/002-override-level",
   "13-layer/003-positions",

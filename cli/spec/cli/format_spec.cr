@@ -2,7 +2,7 @@ require "../spec_helper"
 
 describe "bake --format" do
   pending "prints one JSON document with --format json" do # TEMP: until its case migrates
-    cwd = project_from("12-export/001-export-model")
+    cwd = project_from("12-export/001-export-tree")
 
     actual = cli(["--format", "json"], cwd)
 
@@ -14,7 +14,7 @@ describe "bake --format" do
   end
 
   pending "prints the document as YAML with --format yaml, short lists inline" do # TEMP: until its case migrates
-    cwd = project_from("12-export/001-export-model")
+    cwd = project_from("12-export/001-export-tree")
 
     actual = cli(["--format", "yaml", "--dry"], cwd)
 
@@ -43,7 +43,7 @@ describe "bake --format" do
   end
 
   it "takes yml for yaml" do
-    cwd = project_from("12-export/001-export-model")
+    cwd = project_from("12-export/001-export-tree")
 
     actual = cli(["--format", "yml", "--dry"], cwd)
 
@@ -51,7 +51,7 @@ describe "bake --format" do
   end
 
   it "asks for a format it knows" do
-    cwd = CLI_FIXTURES / "12-export" / "001-export-model"
+    cwd = CLI_FIXTURES / "12-export" / "001-export-tree"
 
     actual = cli(["--format", "xml"], cwd)
 

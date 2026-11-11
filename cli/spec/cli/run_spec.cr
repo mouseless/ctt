@@ -2,7 +2,7 @@ require "../spec_helper"
 
 describe "bake run" do
   pending "runs with the run command, as with none" do # TEMP: until its case migrates
-    cwd = project_from("12-export/001-export-model")
+    cwd = project_from("12-export/001-export-tree")
 
     actual = cli(["run"], cwd)
 
@@ -11,7 +11,7 @@ describe "bake run" do
   end
 
   pending "runs the entry sheet given before the command" do # TEMP: until its case migrates
-    cwd = project_from("12-export/001-export-model")
+    cwd = project_from("12-export/001-export-tree")
 
     actual = cli(["main.bake", "run"], cwd)
 
@@ -20,7 +20,7 @@ describe "bake run" do
   end
 
   pending "writes nothing with --dry, saying what it would write" do # TEMP: until its case migrates
-    cwd = project_from("12-export/001-export-model")
+    cwd = project_from("12-export/001-export-tree")
 
     actual = cli(["run", "--dry"], cwd)
 
@@ -49,7 +49,7 @@ describe "bake run" do
   end
 
   it "says dry in the JSON document" do
-    cwd = project_from("12-export/001-export-model")
+    cwd = project_from("12-export/001-export-tree")
 
     actual = cli(["--format", "json", "--dry"], cwd)
 
@@ -57,18 +57,37 @@ describe "bake run" do
     File.exists?(cwd / "obj").should be_false
   end
 
-  pending "writes each export to its path, relative to the entry sheet" do # TEMP: until its case migrates
-    cwd = project_from("12-export/001-export-model")
+  it "writes each export to its path in out-dir, .baked next to the entry sheet, from any sheet" do
+    cwd = project_from("12-export/001-export-tree")
 
     actual = cli([] of String, cwd)
 
-    actual.output.should eq("wrote obj/model.baked.json\n")
-    File.exists?(cwd / "obj" / "model.baked.json").should be_true
+    actual.output.should eq("wrote .baked/source.json\n")
+    File.exists?(cwd / ".baked" / "source.json").should be_true
+  end
+
+  it "writes into the out-dir @config sets, relative to its sheet" do
+    cwd = project_from("12-export/001-export-tree")
+    File.write(cwd / "sheets" / "exports.bake", "@config { out-dir: \"../out\"; }\n\n@export source tree \"source.json\";\n")
+
+    actual = cli([] of String, cwd)
+
+    actual.output.should eq("wrote out/source.json\n")
+    File.exists?(cwd / "out" / "source.json").should be_true
+  end
+
+  it "writes a file two exports name once" do
+    cwd = project_from("12-export/001-export-tree")
+    File.write(cwd / "main.bake", File.read(cwd / "main.bake") + "\n@export source tree \"source.json\";\n")
+
+    actual = cli([] of String, cwd)
+
+    actual.output.should eq("wrote .baked/source.json\n")
   end
 
   # TEMP: until its case migrates
   pending "creates files the group can write, so people sharing a project can rerun it" do
-    cwd = project_from("12-export/001-export-model")
+    cwd = project_from("12-export/001-export-tree")
     # Bake asks for 0o666 and the umask decides; a shared setup uses 002, while
     # CI runners default to 022.
     umask = LibC.umask(0o002)
@@ -83,20 +102,22 @@ describe "bake run" do
     actual.includes?(File::Permissions::GroupWrite).should be_true
   end
 
-  pending "reports a file it can't write instead of crashing" do # TEMP: until its case migrates
-    cwd = project_from("12-export/001-export-model")
-    Dir.mkdir(cwd / "obj")
-    File.chmod(cwd / "obj", 0o555)
+  it "reports a file it can't write at its export, instead of crashing" do
+    cwd = project_from("12-export/001-export-tree")
+    Dir.mkdir(cwd / ".baked")
+    File.chmod(cwd / ".baked", 0o555)
 
     actual = cli([] of String, cwd)
 
-    File.chmod(cwd / "obj", 0o755)
+    File.chmod(cwd / ".baked", 0o755)
     actual.code.should eq(1)
-    actual.errors.should eq("obj/model.baked.json: error: can't write the file: Permission denied\n")
+    actual.errors.should eq(
+      "sheets/exports.bake:1:21: error: can't write '.baked/source.json': Permission denied [write-failed]\n"
+    )
   end
 
   pending "summarizes a run on stderr" do # TEMP: until its case migrates
-    cwd = project_from("12-export/001-export-model")
+    cwd = project_from("12-export/001-export-tree")
 
     actual = cli([] of String, cwd)
 
@@ -104,7 +125,7 @@ describe "bake run" do
   end
 
   pending "prints each stage's time with --timings" do # TEMP: until its case migrates
-    cwd = project_from("12-export/001-export-model")
+    cwd = project_from("12-export/001-export-tree")
 
     actual = cli(["--timings"], cwd)
 
@@ -112,7 +133,7 @@ describe "bake run" do
   end
 
   pending "styles a successful run on a terminal" do # TEMP: until its case migrates
-    cwd = project_from("12-export/001-export-model")
+    cwd = project_from("12-export/001-export-tree")
 
     actual = cli(["--color", "always"], cwd)
 

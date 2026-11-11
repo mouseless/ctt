@@ -1,0 +1,5 @@
+/* CASE: An export names a tree and a file kind the language has. */
+
+@export sorce tree "source.json";
+
+@export source { tre: "source.json"; }

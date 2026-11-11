@@ -1,0 +1,7 @@
+/* CASE: An import's syntax errors are reported together. */
+
+@import sorce schema "../../source.schema.json";
+
+@import source { scheme: "../../source.schema.json"; }
+
+@import source tree "./source.json"

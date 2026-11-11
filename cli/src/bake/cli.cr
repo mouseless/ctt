@@ -379,11 +379,11 @@ module Bake
       prepared = prepare(project) || return failure
       result = project.run(prepared)
       written = Time.instant
-      write(result, prepared.exports.paths)
+      write(result, prepared.exports.entries)
       @errors.puts timings(project.timings.merge({STAGE_WRITE => Time.instant - written})) if @timings
       @document.try { |document| return finish(document, EXIT_SUCCESS) }
 
-      @errors.puts summary(prepared.sheet_count, prepared.exports.paths.size, Time.instant - started)
+      @errors.puts summary(prepared.sheet_count, prepared.exports.entries.size, Time.instant - started)
 
       EXIT_SUCCESS
     end
@@ -480,11 +480,11 @@ module Bake
     end
 
     # Each export to its file, said on stdout, or in the JSON document.
-    private def write(result : Baking::Result, paths : Hash(String, Path)) : Nil
-      paths.each do |name, target|
-        content = result.export(name).not_nil!
-        path = target.to_s
-        write_file(path, content.to_pretty_json + "\n") unless @dry
+    private def write(result : Baking::Result, entries : Array(Loading::Exports::Entry)) : Nil
+      entries.each do |entry|
+        content = result.export(entry.tree).not_nil!
+        path = entry.path.to_s
+        write_file(path, content.to_pretty_json + "\n", entry.position) unless @dry
         if document = @document
           document.file(shown(path))
           next
@@ -496,11 +496,12 @@ module Bake
       end
     end
 
-    private def write_file(path : String, text : String) : Nil
+    # A failure points at the export naming the file.
+    private def write_file(path : String, text : String, at : Position) : Nil
       Dir.mkdir_p(File.dirname(path))
       File.write(path, text, perm: FILE_MODE)
     rescue error : File::Error
-      raise WriteFailedError.new(shown(path), shown(path), error.os_error.try(&.message) || error.message.to_s)
+      raise WriteFailedError.new(at, shown(path), error.os_error.try(&.message) || error.message.to_s)
     end
 
     private def help : Int32

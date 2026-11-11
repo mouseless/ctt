@@ -3,6 +3,8 @@ module Bake::Loading
   # otherwise looked up in the search paths, in order.
   module Paths
     RELATIVE = {"./", "../", "/"}
+    # What makes a path a glob.
+    ANY = "*"
 
     # Where the path could be, first choice first.
     def self.candidates(text : String, folder : Path, libs : Array(Path)) : Array(Path)
@@ -25,6 +27,11 @@ module Bake::Loading
       end
 
       [] of Path
+    end
+
+    # Whether a path is a glob, naming any number of files.
+    def self.glob?(text : String) : Bool
+      text.includes?(ANY)
     end
 
     def self.relative?(text : String) : Bool

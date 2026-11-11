@@ -3,7 +3,7 @@
 The item in progress, from the language maturization milestone of
 [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** the corpus migration below, at export. No grammar probe
+**Pick up here:** the corpus migration below, at layer. No grammar probe
 at this parking: the migration is halfway, and old-syntax tasks would only
 report the switch; the wrap-up runs one.
 
@@ -51,15 +51,12 @@ turn. An expected error or warning carries its
       or the rule, a generated ID written where a ref names it; the target side
       skipped with a warning, nested blocks included; `source-id`, each kind
       knowing its ID attribute (`target-id` waits for the roadmap's Build the
-      Target)
-- [ ] export: `@export`'s source side, in any sheet, each its own, the last one
-      writing a file winning, paths inside `@config`'s `out-dir`; `write-failed`
-      pointing at the `@export`'s path in the sheet, as errors.md shows, not at
-      the file
-- [ ] import: schema and tree files; `MissingSourceFileError`'s message saying
-      `define`; the grouped form, `@import { source { ... } target { ... } }`,
-      and a comma list of files; a tree merged across required sheets, in
-      require order, and whether order within one sheet counts
+      Target); import: the grouped form, comma lists, trees merging in the order
+      written, an empty schema glob a `missing-file`; export: in any sheet, one
+      write per file, the last winning, `out-dir` relative to its sheet,
+      `invalid-export-path`, `write-failed` at the export (export rules on the
+      roadmap); `12-export/001-export-tree` migrated, so the CLI specs copying
+      it can migrate with `16-output`
 - [ ] layer: `LayerParser` and `OrderParser` by the parser rule; `@layer`,
       orders on at-rules, a level's offsets from -5000 to +5000
       (`OrderParser::SLOT`, renamed after offsets), `!default` only before an
@@ -160,6 +157,11 @@ turn. An expected error or warning carries its
 - [ ] [docs/architecture.md](docs/architecture.md) for any structural change,
       and [.agents/specific.md](.agents/specific.md)'s corpus and sheet style
       sections
+- [ ] sync [ROADMAP.md](ROADMAP.md) with the code: drop what's built, and add an
+      item for each construct a page of
+      [docs/language/](docs/language/README.md) describes and its "Not built
+      yet" warning lists that no roadmap item builds yet (as `any` on the source
+      lacked one)
 - [ ] audit for leftovers: grep the repo for the old syntax (`define`,
       `annotations {`, `c(`, `..query` as a relation, `source(`, `sibling(`,
       `context(`, `get(`, `:first`, `localize`, `#("`) and for `Gap:` alerts and

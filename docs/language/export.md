@@ -2,7 +2,8 @@
 
 > [!WARNING]
 >
-> Not built yet: the target tree's export, and schema exports.
+> Not built yet: the target tree's export, schema exports, and a tree's export
+> rules (`file`, `attributes`, `type-key`).
 
 `@export` writes a tree's schema and data, mirroring [`@import`](import.md): a
 schema to a path or with options, and a tree to a path or by rules giving its
@@ -89,9 +90,9 @@ When two write the same file, the one read last, a required sheet where its
 ```
 
 Every export path is relative to [`@config`](config.md)'s `out-dir`, `./.baked`
-next to the entry sheet unless set, and [stays inside
-it](errors.md#invalid-export-path): no `.`, `..`, leading `/` or glob, unlike an
-[import's](sheet.md#paths):
+next to the entry sheet unless set, relative to the sheet that sets it, and
+[stays inside it](errors.md#invalid-export-path): no `.`, `..`, leading `/` or
+glob, unlike an [import's](sheet.md#paths):
 
 ```css
 @config { out-dir: "./out"; }

@@ -187,7 +187,8 @@ while map rules can still fill them
 
 ## Merging
 
-Several imports and in-place trees merge in require order, deeply, by ID:
+Several imports and in-place trees merge deeply, by ID, in require order, and
+within a sheet in the order they're written, a comma list's files too:
 
 ```text
 a.json

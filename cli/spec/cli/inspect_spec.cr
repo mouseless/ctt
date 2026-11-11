@@ -2,7 +2,7 @@ require "../spec_helper"
 
 describe "bake inspect" do
   pending "inspects what hit, from main.bake in the current folder" do # TEMP: until its case migrates
-    cwd = CLI_FIXTURES / "12-export" / "001-export-model"
+    cwd = CLI_FIXTURES / "12-export" / "001-export-tree"
 
     actual = cli(["inspect", "annotations", "type"], cwd)
 
@@ -13,10 +13,10 @@ describe "bake inspect" do
   pending "inspects the entry sheet given before the command" do # TEMP: until its case migrates
     cwd = CLI_FIXTURES / "12-export"
 
-    actual = cli(["001-export-model/main.bake", "inspect", "annotations", "type"], cwd)
+    actual = cli(["001-export-tree/main.bake", "inspect", "annotations", "type"], cwd)
 
     actual.code.should eq(0)
-    actual.output.should eq("type Customer\n+ entity\n    M±B+0000 +++ type -> 001-export-model/main.bake:13:3\n")
+    actual.output.should eq("type Customer\n+ entity\n    M±B+0000 +++ type -> 001-export-tree/main.bake:13:3\n")
   end
 
   pending "puts inspect's answer in the JSON document, misses included with --misses" do # TEMP: until its case migrates
@@ -44,7 +44,7 @@ describe "bake inspect" do
   end
 
   it "asks inspect for its target first" do
-    cwd = CLI_FIXTURES / "12-export" / "001-export-model"
+    cwd = CLI_FIXTURES / "12-export" / "001-export-tree"
 
     actual = cli(["inspect", "type"], cwd)
 
@@ -53,7 +53,7 @@ describe "bake inspect" do
   end
 
   pending "says a target bake doesn't build yet isn't supported" do # TEMP: until its case migrates
-    cwd = CLI_FIXTURES / "12-export" / "001-export-model"
+    cwd = CLI_FIXTURES / "12-export" / "001-export-tree"
 
     actual = cli(["inspect", "relations", "type"], cwd)
 
@@ -62,7 +62,7 @@ describe "bake inspect" do
   end
 
   it "takes a target and a selector, no more, as '::x' names an attribute" do
-    cwd = CLI_FIXTURES / "12-export" / "001-export-model"
+    cwd = CLI_FIXTURES / "12-export" / "001-export-tree"
 
     actual = cli(["inspect", "source", "node", "flag"], cwd)
 
@@ -71,7 +71,7 @@ describe "bake inspect" do
   end
 
   pending "takes one selector" do # TEMP: until its case migrates
-    cwd = CLI_FIXTURES / "12-export" / "001-export-model"
+    cwd = CLI_FIXTURES / "12-export" / "001-export-tree"
 
     actual = cli(["inspect", "annotations", "type {"], cwd)
 
@@ -80,7 +80,7 @@ describe "bake inspect" do
   end
 
   it "asks inspect for a target" do
-    cwd = CLI_FIXTURES / "12-export" / "001-export-model"
+    cwd = CLI_FIXTURES / "12-export" / "001-export-tree"
 
     actual = cli(["inspect"], cwd)
 
@@ -89,7 +89,7 @@ describe "bake inspect" do
   end
 
   it "leaves --misses to inspect" do
-    cwd = CLI_FIXTURES / "12-export" / "001-export-model"
+    cwd = CLI_FIXTURES / "12-export" / "001-export-tree"
 
     actual = cli(["--misses", "type"], cwd)
 
@@ -98,7 +98,7 @@ describe "bake inspect" do
   end
 
   it "writes no files when inspecting" do
-    cwd = project_from("12-export/001-export-model")
+    cwd = project_from("12-export/001-export-tree")
 
     cli(["inspect", "annotations", "type"], cwd)
 
@@ -106,7 +106,7 @@ describe "bake inspect" do
   end
 
   pending "prints each stage it runs with --timings: parse, prepare, run" do # TEMP: until its case migrates
-    cwd = CLI_FIXTURES / "12-export" / "001-export-model"
+    cwd = CLI_FIXTURES / "12-export" / "001-export-tree"
 
     actual = cli(["inspect", "annotations", "type", "--timings"], cwd)
 
@@ -123,7 +123,7 @@ describe "bake inspect" do
   end
 
   it "takes a number of lines above 0 for --limit" do
-    cwd = CLI_FIXTURES / "12-export" / "001-export-model"
+    cwd = CLI_FIXTURES / "12-export" / "001-export-tree"
 
     actual = cli(["inspect", "annotations", "type", "--limit", "0"], cwd)
 

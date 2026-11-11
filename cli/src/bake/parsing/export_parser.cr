@@ -62,11 +62,19 @@ module Bake::Parsing
       {kind.text, path}
     end
 
-    # `<out-path>`: a path in quotes, inside the out folder.
+    # `<out-path>`: a path in quotes, a plain one inside out-dir: no `..`,
+    # leading `/`, `.` or glob.
     private def read_out_path : Syntax::SettingValue
       path = read_path
+      text = path.text
+      steps = text.split('/')
+      @parsers.keeping do
+        raise ExportPathOutsideError.new(path.position, text) if text.starts_with?('/') || steps.includes?("..")
+        raise ExportPathDotError.new(path.position, text) if steps.includes?(".")
+        raise ExportPathGlobError.new(path.position, text) if Loading::Paths.glob?(text)
+      end
 
-      Syntax::SettingValue.new(path.text, path.position, literal: true)
+      Syntax::SettingValue.new(text, path.position, literal: true)
     end
 
     private def cursor : TokenCursor

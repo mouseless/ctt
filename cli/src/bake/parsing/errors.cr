@@ -11,6 +11,18 @@ module Bake::Parsing
   # "expected a name, found '}'": what the grammar wanted, and what it got.
   sheet_error ExpectedError < Diagnostics::SyntaxError, expected : String, found : String,
     message: "expected #{expected}, found #{found}"
+
+  # An export path that isn't a plain path inside out-dir; the base of
+  # every error with this code.
+  abstract class InvalidExportPathError < Diagnostics::SheetError
+    CODE = "invalid-export-path"
+  end
+
+  sheet_error ExportPathGlobError < InvalidExportPathError, path : String,
+    message: "'#{path}' is a glob; an export writes one file"
+  sheet_error ExportPathOutsideError < InvalidExportPathError, path : String, message: "'#{path}' leaves out-dir"
+  sheet_error ExportPathDotError < InvalidExportPathError, path : String,
+    message: "'#{path}' starts with './'; out-dir is where every path starts"
   sheet_error JoinedTextsError < Diagnostics::SyntaxError, message: "texts never join side by side; concat() joins them"
   sheet_error MissingOrderError, message: "expected an order after '!'"
   sheet_error NameAfterMarkerError, marker : String, message: "expected a name right after '#{marker}'"

@@ -332,8 +332,12 @@ Recording every node there instead would cost rules × nodes, out of memory at
 
 ### Write
 
-The CLI is the last stage. It writes each export to its path under `.baked`, or
-prints `inspect`'s answer, as text or, with `--format json`, as one document.
+The CLI is the last stage. It writes each export to its path under `out-dir`,
+`.baked` next to the entry sheet unless a sheet's `@config` sets it, or prints
+`inspect`'s answer, as text or, with `--format json`, as one document. `Exports`
+keeps one entry per file, the `@export` read last winning, and where it names
+the path, which a `write-failed` points at; the parser has already refused a
+path leaving `out-dir`.
 
 `CLI` takes its arguments, output streams and working folder as parameters and
 returns an exit code, so specs call it directly; `cli/src/cli.cr` only starts
