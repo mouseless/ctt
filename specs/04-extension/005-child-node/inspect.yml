@@ -5,8 +5,8 @@
       names:
       - name: child
         history:
-        - {standing: true, action: add, result: applied, rule: {line: 39}}
-        - {standing: false, action: add, result: applied, rule: {line: 38}}
+        - {standing: true, action: add, result: applied, rule: {line: 37}}
+        - {standing: false, action: add, result: applied, rule: {line: 36}}
 - command: bake inspect source 'parent#kept::child'
   expected:
   - members:
@@ -23,10 +23,10 @@
       names:
       - name: first
         history:
-        - {standing: true, action: edit, result: applied, value: block, rule: {line: 38, selectors: [parent#renewed::child > *]}}
+        - {standing: true, action: edit, result: applied, value: block, rule: {line: 36, selectors: [parent#renewed::child > *]}}
       - name: second
         history:
-        - {standing: true, action: edit, result: applied, value: block, rule: {line: 39, selectors: [parent#renewed::child > *]}}
+        - {standing: true, action: edit, result: applied, value: block, rule: {line: 37, selectors: [parent#renewed::child > *]}}
 - command: bake inspect source 'parent#auto child' --misses
   expected:
   - members:
@@ -34,8 +34,8 @@
       names:
       - name: first
         history:
-        - {action: edit, result: missed, expected: 'expected an owner to match parent#renewed::child but none does', rule: {line: 38}}
-        - {action: edit, result: missed, expected: 'expected an owner to match parent#built::child but none does', rule: {line: 35}}
+        - {action: edit, result: missed, expected: 'expected an owner to match parent#renewed::child but none does', rule: {line: 36}}
+        - {action: edit, result: missed, expected: 'expected an owner to match parent#built::child but none does', rule: {line: 34}}
       - name: second
         history:
-        - {action: edit, result: missed, expected: 'expected an owner to match parent#renewed::child but none does', rule: {line: 39}}
+        - {action: edit, result: missed, expected: 'expected an owner to match parent#renewed::child but none does', rule: {line: 37}}

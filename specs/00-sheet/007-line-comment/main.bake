@@ -1,3 +1,5 @@
+/* CASE: A line comment above a rule is its reason; elsewhere, whitespace. */
+
 @import source {
   schema: "../../source.schema.json";
   tree: "./source.json";

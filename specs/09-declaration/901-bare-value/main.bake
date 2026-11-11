@@ -1,13 +1,15 @@
-define metamodel { src: "../../model.schema.json"; }
+/* CASE: A name where a value goes is unquoted text, alone or in a list. */
 
-define annotation {
-  ui-route {
-    target: type;
-    path: string;
-    rank: number?;
+@import source schema "../../source.schema.json";
+
+@source schema {
+  node {
+    name: string?;
+    aliases: string*;
   }
 }
 
-annotations {
-  type { add: ui-route { path: orders; } }
+@source {
+  node { name: orders; }
+  node { aliases: "sales", orders; }
 }

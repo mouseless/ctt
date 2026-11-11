@@ -1,0 +1,7 @@
+/* CASE: A file mark with a default and no type takes the default's type. */
+
+@import source schema "./source.schema.json";
+
+@source {
+  node { hidden: "yes"; }
+}

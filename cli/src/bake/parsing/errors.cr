@@ -21,6 +21,8 @@ module Bake::Parsing
   sheet_error SecondOrderError, message: "one order is enough; this is the second"
   sheet_error SemicolonBeforeBraceError < Diagnostics::SyntaxError, message: "expected ';' before '}'"
   sheet_error SpaceAfterColonError < Diagnostics::SyntaxError, message: "expected whitespace after ':'"
+  sheet_error StandAloneError < Diagnostics::SyntaxError, value : String,
+    message: "'#{value}' stands alone, not in a list"
   sheet_error UnclosedCommentError < Diagnostics::SyntaxError, message: "unclosed comment"
   sheet_error UnclosedError < Diagnostics::SyntaxError, opener : String, message: "unclosed '#{opener}'"
   sheet_error UnclosedStringError < Diagnostics::SyntaxError, message: "unclosed string"

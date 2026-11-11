@@ -9,6 +9,9 @@ module Bake::Parsing
       "empty" => Syntax::ValueKind::Empty,
     }
 
+    # Values that stand alone, with `auto`, a name.
+    ALONE = {Syntax::ValueKind::Null, Syntax::ValueKind::Empty, Syntax::ValueKind::Call}
+
     # The functions built so far; any other call isn't supported yet.
     FUNCTIONS = {"exclude"}
 
@@ -40,12 +43,24 @@ module Bake::Parsing
         values << parse_value
         check_after_value
       end
+      check_alone(values)
       order, default = @parsers.order.parse
       raise Diagnostics::NotSupportedError.new(property.position, "!default") if default
 
       cursor.end_statement
 
       Syntax::Declaration.new(path.join('.'), values, property.position, order)
+    end
+
+    # `auto`, `none`, `empty` and a call stand alone, never in a list.
+    private def check_alone(values : Array(Syntax::Value)) : Nil
+      return if values.size < 2
+
+      values.each do |value|
+        next unless value.kind.in?(ALONE) || (value.kind.name? && value.text == Baking::ValueChecker::AUTO)
+
+        raise StandAloneError.new(value.position, value.kind.call? ? "#{value.text}()" : value.text)
+      end
     end
 
     # A node's order, if any, up to its `{`.

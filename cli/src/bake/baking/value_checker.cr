@@ -22,6 +22,13 @@ module Bake::Baking
       Syntax::ValueKind::Boolean => "boolean",
     }
 
+    # A bare name in a list is text left unquoted, as `auto` stands alone.
+    def self.check_names(declaration : Syntax::Declaration) : Nil
+      declaration.values.skip(1).each do |value|
+        raise BareNameError.new(value.position, value.text) if value.kind.name?
+      end
+    end
+
     # Whether a value is `auto`; any other bare name is text left unquoted.
     def self.auto?(value : Syntax::Value) : Bool
       return false unless value.kind.name?
@@ -69,7 +76,7 @@ module Bake::Baking
       integer = given == LITERALS[Syntax::ValueKind::Number] && types.includes?(JSON_INTEGER)
       return if integer && value.to_json_any.raw.is_a?(Int)
 
-      shown = integer ? value.text : TypeMismatchError.article(given)
+      shown = integer ? value.text : Domain::Naming.article(given)
 
       raise TypeMismatchError.new(value.position, declaration.property, types - [JSON_NULL], shown)
     end

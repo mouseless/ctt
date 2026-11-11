@@ -59,6 +59,9 @@ A rule whose selector names a kind, `type#order`, may give only that kind's
 attributes; any other is a [build error](errors.md#unknown-attribute). One
 naming no kind, `#order` or `*`, gives each attribute only to the nodes whose
 kind has it and skips the rest, as CSS ignores a property that doesn't apply.
+Its value must suit every kind that has the attribute, or it's a [type
+mismatch](errors.md#type-mismatch), and `empty` gives each node its own kind's
+empty value.
 
 ### Example
 

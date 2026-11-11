@@ -4,9 +4,9 @@ The item in progress, from the language maturization milestone of
 [ROADMAP.md](ROADMAP.md).
 
 **Pick up here:** the corpus migration below, at this iteration's wrap-up, its
-first bulk up for review; then lists of child nodes and cross-link. No grammar
-probe at this parking: the migration is halfway, and old-syntax tasks would only
-report the switch; the wrap-up runs one.
+second bulk; then lists of child nodes and cross-link. No grammar probe at this
+parking: the migration is halfway, and old-syntax tasks would only report the
+switch; the wrap-up runs one.
 
 ## bake: CSS-ify Schema Syntax
 
@@ -33,18 +33,15 @@ turn. An expected error or warning carries its
       attributes; lists of marks; `>` and nested rules, `::x` as a step to a
       child node, a node's block a rule of its own, orders through nesting
 - [ ] this iteration's wrap-up, a bulk each, reviewed: (1) the gaps under Before
-      closing, `exclude()` on a node lacking the list
-      (`10-function/001-exclude`) among them, done: `::x` checked
-      (`08-selector/906`), `99-not-supported/008-selector` in the new syntax,
-      with `~`, `->`, `:root`, `:scope` and the like not supported, `exclude()`
-      and `empty` in a block (`10-function/002`) and on a single child node
-      (`10-function/902`, `99-not-supported/004-extension`), and every not-built
-      case gathered in `99-not-supported`, a case per page; (2) the inspect
-      `<property>` drop below, every migrated case opening with its `CASE:` and
-      side notes (the item's Wrap up entry), and a `>` miss's wording
-      (`16-output`'s entry); (3) `sample/`, `README.md` and the `Makefile`'s
-      shows in the new syntax, what isn't built commented out, to comment back
-      in as it's built (the Wrap up entry, but the evals)
+      closing, `::x` checked, `99-not-supported` gathering every not-built case,
+      done; (2) the inspect `<property>` drop below, every migrated case opening
+      with its `CASE:` and side notes (the item's Wrap up entry), a `>` miss's
+      wording (`16-output`'s entry), and `rule.line` dropped from `inspect.yml`
+      answers but where a case is about it, its line in
+      [.agents/specific.md](.agents/specific.md) ("every answer its ...
+      `rule.line`") changed with it; (3) `sample/`, `README.md` and the
+      `Makefile`'s shows in the new syntax, what isn't built commented out, to
+      comment back in as it's built (the Wrap up entry, but the evals)
 - [ ] inspect: drop the `<property>` argument, settled 2026-11-11; `::x` asks
       about an attribute (`bake inspect source 'child::path'`), in the corpus,
       the CLI specs, [docs/cli.md](docs/cli.md),
@@ -133,24 +130,6 @@ turn. An expected error or warning carries its
       attribute merging with a role's of the same type (role-conflict covers
       only another type), and a rule's `label: none` on a reached far end
       sorting with the relation's write, the last winning
-- [ ] gaps a review of marks and lists found, each fixed with a case:
-      - a rule naming no kind (`*`, `#x`) skips every value check: `* { rank:
-        "high"; }` passes, `* { aliases: empty; }` removes instead of emptying
-        (`Compiler#field`'s `next unless kind`)
-      - a file `$Mark` with a `default` and no `type` takes any type, where the
-        literal gives its type (`Schema.mark`)
-      - `mark(child)` is accepted, though a mark takes a primitive or a literal
-        (`Sources#check_type`)
-      - `exclude()` on a list of marks is a build-phase `Function` step that
-        `OrderWarnings#unseen?` treats as a configure, so a false order warning
-      - decided 2026-11-11: `auto`, `none`, `empty` and calls stand alone, so
-        one inside a comma list is an error, and a bare name there `bare-name`
-        as on a single value (`aliases: "Y", exclude("X")` gives `["X", "Y",
-        null]` today); in [declaration.md](docs/language/declaration.md#values)
-        with its error code, settled then
-      - decided 2026-11-11: `exclude()` on a node lacking the list leaves it
-        missing, as [function.md](docs/language/function.md#exclude) says
-        (`Program#added` creates `[]` today)
 - [ ] which of the design's reasons the docs give a reader, as plain facts: the
       target built whole, as an export's rules select on the built tree; only a
       relation has an opposite; `~` on the source side only, for performance, no

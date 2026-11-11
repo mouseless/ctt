@@ -1,5 +1,10 @@
+/* CASE: A mark takes a primitive type, and a list of marks needs one. */
+
 @import source schema "./source.schema.json";
 
 @source schema {
-  node { flags: mark*; }
+  node {
+    flags: mark*;
+    held: mark(node);
+  }
 }

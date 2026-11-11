@@ -1,3 +1,5 @@
+/* CASE: `exclude()` takes values out of a list, if the node has one. */
+
 @import source schema "../../source.schema.json";
 
 @source schema {
@@ -9,14 +11,15 @@
 
 @source tree {
   "nodes": [
-    { "id": "Listed", "aliases": ["Sale", "Purchase"], "tags": ["sale", "new"] }
+    { "id": "Listed", "aliases": ["Sale", "Purchase"], "tags": ["sale", "new"] },
+    { "id": "Unlisted" }
   ]
 }
 
 @source {
-  /* exclude() takes a value out of a list */
-  node { aliases: exclude("Sale"); }
+  node { aliases: exclude("Sale"); }   /* takes a value out */
 
-  /* a list of marks too */
-  node { tags: exclude("sale"); }
+  node { tags: exclude("sale"); }   /* from a list of marks too */
+
+  node[tags~="new"] { flag: true; }   /* built, so a configure reads it, unwarned */
 }

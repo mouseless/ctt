@@ -20,6 +20,9 @@ module Bake::Domain
   # An ID declared as anything but a string.
   located_error IdTypeError < InvalidTypeError, kind : String, field : String,
     message: "#{kind}'s ID '#{field}' must be a string"
+  # A mark of a kind, `mark(child)`, where a mark holds a primitive.
+  located_error MarkOfNodeError < InvalidTypeError, field : String, kind : String,
+    message: "'#{field}' is a mark and takes a primitive or a literal, not #{Naming.article(kind)}"
   # A list of marks with no type, which could only hold `true`.
   located_error UntypedMarkListError < InvalidTypeError, field : String,
     message: "'#{field}' is a list of marks and needs a type"

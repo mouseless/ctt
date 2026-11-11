@@ -107,10 +107,12 @@ value.
 }
 ```
 
-A `$Mark` without a `default` is `mark(true)`. `$Mark` is one of the language's
-own types, `$defs` it knows by name, prefixed
-with `$`, never kinds themselves. A property refers to one by `$ref`, with its
-type and default beside it as plain JSON Schema keywords, `type` and `default`.
+A `$Mark` without a `default` is `mark(true)`, and one with a `default` and no
+`type` takes the default's type, as a block's literal does: `hidden` is
+`mark(false)`. `$Mark` is one of the language's own types, `$defs` it knows by
+name, prefixed with `$`, never kinds themselves. A property refers to one by
+`$ref`, with its type and default beside it as plain JSON Schema keywords,
+`type` and `default`.
 
 > [!NOTE]
 >

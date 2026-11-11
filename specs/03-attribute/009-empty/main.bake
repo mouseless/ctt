@@ -1,3 +1,5 @@
+/* CASE: `empty` gives an attribute its type's empty value. */
+
 @import source schema "../../source.schema.json";
 
 @source schema {
@@ -7,26 +9,34 @@
     note: string?;
     rank: number?;
   }
+
+  child { note: string*; }
 }
 
 @source tree {
   "nodes": [
-    { "id": "Emptied", "aliases": ["Tree"], "codes": [1] }
+    {
+      "id": "Emptied",
+      "aliases": ["Tree"],
+      "codes": [1],
+      "children": [
+        { "id": "Child" }
+      ]
+    }
   ]
 }
 
 @source {
-  /* empty empties a list, so a value after it replaces it */
-  node { aliases: empty; }
+  node { aliases: empty; }   /* empties the list, so a value after it replaces it */
   node { aliases: "After"; }
 
-  /* none removes a list, and auto gives it back empty */
-  node { codes: none; }
+  node { codes: none; }   /* removes the list; auto gives it back empty */
   node { codes: auto; }
 
-  /* any other type's empty value */
-  node {
+  node {   /* any other type's empty value */
     note: empty;
     rank: empty;
   }
+
+  * { note: empty; }   /* each node's by its kind: "" and [] */
 }

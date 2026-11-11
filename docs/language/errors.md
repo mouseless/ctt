@@ -290,12 +290,14 @@ Correct the file; a trailing comma, as here, is the usual cause:
 ## `invalid-type`
 
 A type the language refuses, in a schema block or file: a list of marks with no
-type, which could hold `true` alone, or an ID declared as anything but a string.
+type, which could hold `true` alone, a mark of a kind, which holds a primitive,
+or an ID declared as anything but a string.
 
 ```css
 @source schema {
   type {
     flags: mark*;
+    owner: mark(type);
     id: number;
   }
 }
@@ -303,15 +305,17 @@ type, which could hold `true` alone, or an ID declared as anything but a string.
 
 ```text
 main.bake:3:12: error: 'flags' is a list of marks and needs a type [invalid-type]
-main.bake:4:9: error: type's ID 'id' must be a string [invalid-type]
+main.bake:4:17: error: 'owner' is a mark and takes a primitive or a literal, not a type [invalid-type]
+main.bake:5:9: error: type's ID 'id' must be a string [invalid-type]
 ```
 
-Give the marks a type, and the ID a string:
+Give the marks a primitive, and the ID a string:
 
 ```css
 @source schema {
   type {
     flags: mark(string)*;
+    owner: mark(string);
     id: string;
   }
 }
@@ -597,6 +601,7 @@ checking what the sheets mean.
   type { entity: auto }
   type { title: "Order" "s"; }
   type { title: "order".title(); }
+  type { aliases: "Sale", auto; }
 }
 ```
 
@@ -604,6 +609,7 @@ checking what the sheets mean.
 main.bake:2:23: error: expected ';' before '}' [syntax-error]
 main.bake:3:25: error: texts never join side by side; concat() joins them [syntax-error]
 main.bake:4:24: error: calls are prefix: write 'title(…)' [syntax-error]
+main.bake:5:27: error: 'auto' stands alone, not in a list [syntax-error]
 ```
 
 Write what the message expects where it points:
@@ -613,6 +619,7 @@ Write what the message expects where it points:
   type { entity: auto; }
   type { title: concat("Order", "s"); }
   type { title: title("order"); }
+  type { aliases: "Sale"; aliases: auto; }
 }
 ```
 

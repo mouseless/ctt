@@ -5,7 +5,7 @@
       names:
       - name: flag
         history:
-        - {standing: true, action: edit, result: applied, value: true, rule: {line: 9, reason: a line comment is a reason too}}
+        - {standing: true, action: edit, result: applied, value: true, rule: {line: 11, reason: a line comment is a reason too}}
 - command: bake inspect source 'node#next'
   expected:
   - members:
@@ -13,4 +13,4 @@
       names:
       - name: flag
         history:
-        - {standing: true, action: edit, result: applied, value: true, rule: {line: 10, reason: null}}
+        - {standing: true, action: edit, result: applied, value: true, rule: {line: 12, reason: null}}

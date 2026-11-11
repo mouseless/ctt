@@ -90,12 +90,20 @@ module Bake::Baking
       errors : Array(Error),
     ) : Nil
       field = node.kind.field(step.name) || return
-      value = step.auto ? auto(step, node, field, requested) : step.value.not_nil!
+      value = if step.auto
+                auto(step, node, field, requested)
+              elsif step.declaration.value.kind.empty?
+                ValueChecker.empty(node.kind, field, step.declaration)
+              else
+                step.value.not_nil!
+              end
       return unchanged(step, node, trace) unless value
 
       if (values = value.as_a?) && !node.kind.items.has_key?(field)
         return errors << TooManyValuesError.new(step.declaration.value.position, step.name, values.size, node)
       end
+      # `exclude()` on a node lacking the list leaves it lacking.
+      return unchanged(step, node, trace) if step.function == Step::EXCLUDE && node.json[field]?.nil?
 
       requested.delete({node, field}) if value.raw.nil?
       if trace.recording?

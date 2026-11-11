@@ -7,4 +7,5 @@ expected:
       codes: []
       note: ""
       rank: 0
-      children: []
+      children:
+      - { id: Child, note: [] }

@@ -51,7 +51,7 @@ module Bake::Loading
     # at the text.
     private def mismatches(text : JsonText, json : JSON::Any, schema : Domain::Schema) : Array(Error)
       Domain::Tree.mismatches(json, schema).map do |field, types, given|
-        Baking::TypeMismatchError.new(text.origin || text.shown, field, types, Baking::TypeMismatchError.article(given)).as(Error)
+        Baking::TypeMismatchError.new(text.origin || text.shown, field, types, Domain::Naming.article(given)).as(Error)
       end
     end
 
@@ -105,7 +105,11 @@ module Bake::Loading
       primitives = Parsing::SchemaBlockParser::PRIMITIVES
       return nil if primitives.includes?(attribute.type)
 
-      schema.kind(attribute.type).try { |kind| return kind.name }
+      schema.kind(attribute.type).try do |kind|
+        raise Domain::MarkOfNodeError.new(attribute.type_position, attribute.name, kind.keyword) if attribute.mark
+
+        return kind.name
+      end
 
       raise UnknownTypeError.new(attribute.type_position, attribute.type, primitives + schema.keywords)
     end

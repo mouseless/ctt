@@ -1,0 +1,2 @@
+expected:
+- { code: type-mismatch, line: 6, column: 18, message: "'hidden' takes a boolean, not a string" }

@@ -162,7 +162,8 @@ module Bake::Domain
     end
 
     # `{ "$ref": "#/$defs/$Mark" }`: a mark, `mark(true)` without a type or
-    # a default; an array of them, a list of marks, which takes a type and no
+    # a default, and with a default alone the default's type, as a block's
+    # literal; an array of them, a list of marks, which takes a type and no
     # default.
     private def self.mark(
       field : String,
@@ -175,7 +176,11 @@ module Bake::Domain
     ) : Nil
       if property[REF]?.try(&.as_s?) == MARK
         marks << field
-        return if property[TYPE]? || property[DEFAULT]?
+        return if property[TYPE]?
+        if default = property[DEFAULT]?
+          literal_type(default).try { |type| types[field] = [type] }
+          return
+        end
 
         types[field] = [MARK_TYPE]
         defaults[field] = JSON::Any.new(true)
@@ -186,6 +191,15 @@ module Bake::Domain
 
       marks << field
       errors << UntypedMarkListError.new(file, Naming.kebab(field)) if item[DEFAULT]? || !item[TYPE]?
+    end
+
+    # A literal's type, as a block reads it: text, a boolean or a number.
+    private def self.literal_type(value : JSON::Any) : String?
+      case value.raw
+      when Bool       then MARK_TYPE
+      when String     then "string"
+      when Int, Float then "number"
+      end
     end
 
     private def self.properties(schema : JSON::Any) : Hash(String, JSON::Any)

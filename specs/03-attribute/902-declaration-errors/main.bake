@@ -1,3 +1,5 @@
+/* CASE: A declaration names its kind's attribute, with a value of its type. */
+
 @import source schema "../../source.schema.json";
 
 @source schema {
@@ -19,4 +21,5 @@
   }
 
   node { flag: empty; }
+  * { flag: "yes"; }   /* checked on every kind with a flag */
 }

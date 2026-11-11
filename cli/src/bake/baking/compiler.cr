@@ -69,41 +69,20 @@ module Bake::Baking
 
       mark = marked(rule, declaration)
       auto = ValueChecker.auto?(value)
+      ValueChecker.check_names(declaration)
       id = Domain::Naming.key(declaration.property) == Domain::Node::ID_ATTRIBUTE
       # A block gives the node it builds its ID, with the build, so build
       # rules find it; any other rule can't.
       edited = id && !rule.block
-      emptied = nil.as(JSON::Any?)
       rule.selectors.each do |selector|
         kind = @selectors.kind_of(selector)
-        name = kind.try(&.keyword) || SelectorChecker::ANY_KIND
         raise IdEditedError.new(declaration.position) if edited && kind.nil?
-        next unless kind
 
-        field = kind.field(declaration.property) || raise UnknownAttributeError.new(
-          declaration.position,
-          name,
-          declaration.property,
-          kind.fields.map { |known| Domain::Naming.kebab(known) },
-        )
-        # Only a kind declaring the ID holds one, given and read-only.
-        raise IdEditedError.new(declaration.position) if edited
-        if kind.children.any? { |child| child[0] == field }
-          raise ChildrenFieldError.new(declaration.position, declaration.property)
-        end
-
-        raise ReferenceFieldError.new(declaration.position, declaration.property) if kind.references.has_key?(field)
-
-        if value.kind.call?
-          raise ExcludeOnSingleError.new(value.position, declaration.property) unless kind.items.has_key?(field)
-        end
-
-        (kind.items[field]? || kind.types[field]?).try { |types| ValueChecker.check(declaration, types) } unless auto
-        emptied = ValueChecker.empty(kind, field, declaration) if value.kind.empty?
+        kinds_given(kind, declaration).each { |given, field| check_field(given, field, declaration, edited, auto) }
       end
 
       configured = @layers.resolve(order, declaration.order)
-      given = emptied || ValueChecker.given(declaration) unless auto
+      given = ValueChecker.given(declaration) unless auto
       action, phase = mark ? {Action::Mark, Layers::BUILD} : {Action::Field, Layers::CONFIGURE}
       phase = Layers::BUILD if id
       action = Action::Function if value.kind.call?
@@ -121,6 +100,52 @@ module Bake::Baking
           return schema.kinds[name]
         end
       end
+    end
+
+    # The kinds a declaration gives its attribute to, with the attribute's
+    # field on each: the selector's kind, which must have it, or for a
+    # selector naming none, every kind that has it.
+    private def kinds_given(kind : Domain::Kind?, declaration : Syntax::Declaration) : Array({Domain::Kind, String})
+      unless kind
+        kinds = @schema.try(&.kinds.values) || [] of Domain::Kind
+
+        return kinds.compact_map { |any| any.field(declaration.property).try { |field| {any, field} } }
+      end
+
+      field = kind.field(declaration.property) || raise UnknownAttributeError.new(
+        declaration.position,
+        kind.keyword,
+        declaration.property,
+        kind.fields.map { |known| Domain::Naming.kebab(known) },
+      )
+
+      [{kind, field}]
+    end
+
+    # A declaration's value against one kind's field; `empty`'s value comes
+    # per node, from its kind, when the step runs.
+    private def check_field(
+      kind : Domain::Kind,
+      field : String,
+      declaration : Syntax::Declaration,
+      edited : Bool,
+      auto : Bool,
+    ) : Nil
+      value = declaration.value
+      # Only a kind declaring the ID holds one, given and read-only.
+      raise IdEditedError.new(declaration.position) if edited
+      if kind.children.any? { |child| child[0] == field }
+        raise ChildrenFieldError.new(declaration.position, declaration.property)
+      end
+
+      raise ReferenceFieldError.new(declaration.position, declaration.property) if kind.references.has_key?(field)
+
+      if value.kind.call?
+        raise ExcludeOnSingleError.new(value.position, declaration.property) unless kind.items.has_key?(field)
+      end
+
+      (kind.items[field]? || kind.types[field]?).try { |types| ValueChecker.check(declaration, types) } unless auto
+      ValueChecker.empty(kind, field, declaration) if value.kind.empty?
     end
 
     # `ui-route: auto;`, `{ ... }` or `none;`: a child node, built in the
@@ -141,7 +166,7 @@ module Bake::Baking
           value.position,
           declaration.property,
           [child.keyword],
-          TypeMismatchError.article(ValueChecker::LITERALS[value.kind]),
+          Domain::Naming.article(ValueChecker::LITERALS[value.kind]),
         )
       end
 
@@ -173,7 +198,7 @@ module Bake::Baking
     ) : Step
       name = declaration.property
       Step.new(rule, declaration, action, name, Domain::Names.id(name), value, @layers.value(order, phase),
-        @layers.name(order, phase), order.global ? nil : order.tier, sequence, auto)
+        @layers.name(order, phase), order.global ? nil : order.tier, sequence, auto, phase == Layers::BUILD)
     end
 
     # Marks and child nodes build what exists; every other declaration

@@ -47,11 +47,12 @@ module Bake::Baking
       Diagnostics::Diagnostic.at(at, Diagnostics::Diagnostic::WARNING, text)
     end
 
-    # A mark is built, so only one later at the same order goes unseen.
+    # A build, a mark or `exclude()` on a list of them, is seen unless one
+    # later at the same order.
     private def unseen?(reader : Step, editor : Step) : Bool
       return editor.sequence > reader.sequence if editor.key == reader.key
 
-      !editor.action.mark? && !reader.tier.nil? && reader.tier == editor.tier
+      !editor.build && !reader.tier.nil? && reader.tier == editor.tier
     end
   end
 end

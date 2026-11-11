@@ -1,3 +1,5 @@
+/* CASE: A rule builds, renews or clears a single child node. */
+
 @source schema {
   parents: parent*;
 
@@ -25,19 +27,14 @@
 }
 
 @source {
-  /* auto builds the child node, its defaults filled in */
-  parent#auto { child: auto; }
+  parent#auto { child: auto; }   /* builds it, its defaults filled in */
 
-  /* auto keeps a child node that's there */
-  parent#kept { child: auto; }
+  parent#kept { child: auto; }   /* keeps the one there */
 
-  /* a block builds it and gives its attributes */
-  parent#built { child: { first: "block"; } }
+  parent#built { child: { first: "block"; } }   /* builds it, giving its attributes */
 
-  /* a block renews it, dropping what the tree held, but not what blocks give */
-  parent#renewed { child: { first: "block"; } }
+  parent#renewed { child: { first: "block"; } }   /* renews it: the tree's go, the blocks' stay */
   parent#renewed { child: { second: "block"; } }
 
-  /* none clears it */
-  parent#cleared { child: none; }
+  parent#cleared { child: none; }   /* clears it */
 }

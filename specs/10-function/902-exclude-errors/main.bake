@@ -1,3 +1,5 @@
+/* CASE: `exclude()` takes values of a list's type, on a list only. */
+
 @import source schema "../../source.schema.json";
 
 @source schema {

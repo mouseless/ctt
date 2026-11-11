@@ -93,15 +93,22 @@ itself: `page::error { content: "x"; }`.
 
 ```text
 <values> =
-──┬── <value> ──┬──▶
-  ▲             ▼
-  ╰───── , ─────╯
+──┬─ <value> ─────────────────────┬──▶
+  ╰─ <item> ──┬─ , ── <item> ─┬───╯
+              ▲               ▼
+              ╰───────────────╯
 
 <value> =
-──┬─ STRING ───┬──▶
-  ├─ NUMBER ───┤
-  ├─ NAME ─────┤
+──┬─ <item> ───┬──▶
+  ├─ auto ─────┤
+  ├─ none ─────┤
+  ├─ empty ────┤
   ╰─ <call> ───╯
+
+<item> =
+──┬─ STRING ──┬──▶
+  ├─ NUMBER ──┤
+  ╰─ NAME ────╯
 ```
 
 | Nonterminal | Defined in              |
@@ -118,7 +125,14 @@ value](attribute.md#values), or a built-in option's keyword, such as
 ([Attribute](attribute.md#values)).
 
 Commas make a list, with [no brackets](errors.md#bracket-list), as CSS writes
-`font-family`, e.g. `page-sizes: 5, 10, 25;`.
+`font-family`, e.g. `page-sizes: 5, 10, 25;`. `auto`, `none`, `empty` and a call
+stand alone, as CSS's `inherit` does, so one among a list's items is a [syntax
+error](errors.md#syntax-error):
+
+```css
+type { aliases: "Sale", auto; }               /* error */
+type { aliases: "Sale"; aliases: auto; }      /* two declarations */
+```
 
 
 ## Phases
