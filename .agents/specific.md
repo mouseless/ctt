@@ -210,7 +210,9 @@ specs/00-sheet/902-unclosed-rule/
   introduced; a case needing a later feature moves to that group. A case before
   `04-extension` shows what rules did with a primitive attribute, such as the
   shared schema's `flag`, never a mark. Refer to fixtures by name. Errors live
-  with the feature they break, `9xx-` prefixed.
+  with the feature they break, `9xx-` prefixed; errors one run can report
+  together share a case, never a case per message
+  (`03-attribute/902-declaration-errors`).
 
 **Sheet style**, in fixtures, the sample and the docs' examples: a sheet reads
 schema, then tree, then rules, a blank line between at-rules, but for one-line
