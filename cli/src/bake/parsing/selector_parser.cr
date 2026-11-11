@@ -82,12 +82,14 @@ module Bake::Parsing
     private def parse_filter : Filters::Filter
       marker = cursor.advance
       return parse_field(marker) if marker.kind.left_bracket?
+
       if marker.kind.hash? && attached?(TokenKind::LeftParen)
         raise Diagnostics::NotSupportedError.new(marker.position, "#(…)")
       end
 
       name = expect_attached_name(marker)
       raise Diagnostics::NotSupportedError.new(marker.position, "..#{name.text}") if marker.kind.dot_dot?
+
       return parse_pseudo(marker, name) if marker.kind.colon? && attached?(TokenKind::LeftParen)
 
       case marker.kind

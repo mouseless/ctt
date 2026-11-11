@@ -27,10 +27,11 @@ module Bake::Syntax
       first.filters.empty? && !first.child && !first.pseudo_element.nil?
     end
 
-    # The node this selector's node holds in `attribute`: `x::attribute > *`.
-    def holding(attribute : String) : Selector
+    # The node this selector's node holds in `attribute`: `x::attribute > *`,
+    # in a list only the item the block at `block` adds.
+    def holding(attribute : String, block : Position) : Selector
       last = compounds.last.copy_with(pseudo_element: PseudoElement.new(attribute, compounds.last.position))
-      held = Compound.new([] of Filters::Filter, last.position, child: true)
+      held = Compound.new([Filters::ItemFilter.new(block)] of Filters::Filter, last.position, child: true)
 
       Selector.new(compounds[0...-1] + [last, held], "#{text}::#{attribute} > *")
     end

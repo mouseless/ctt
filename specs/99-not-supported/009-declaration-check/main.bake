@@ -1,7 +1,0 @@
-/* CASE: A list of child nodes given by a rule isn't built yet. */
-
-@import source schema "../../source.schema.json";
-
-@source {
-  node { children: { id: "a"; } }
-}

@@ -2,8 +2,7 @@
 
 > [!WARNING]
 >
-> Not built yet: `any`, JSON and `empty` on a child node, and rules writing
-> lists of child nodes ([Declaration](declaration.md#a-list-of-child-nodes)).
+> Not built yet: `any`, JSON and `empty` on a child node.
 
 Marks and child nodes are [attributes](attribute.md) that extend the tree, and
 so decide what a [selector](selector.md) can match.

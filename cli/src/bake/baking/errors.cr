@@ -16,9 +16,8 @@ module Bake::Baking
 
   sheet_error ChildrenFieldError, field : String, message: "'#{field}' holds the member's children and can't be set"
 
-  # `exclude()` on an attribute that isn't a list.
-  sheet_error ExcludeOnSingleError < CallFailedError, field : String,
-    message: "'exclude()' takes items out of a list, and '#{field}' isn't one"
+  # A list item given an ID another item of the list holds.
+  located_error DuplicateIdError, field : String, id : String, message: "'#{field}' already has an item '#{id}'"
 
   sheet_error IdEditedError, message: "'#{Domain::Node::ID_ATTRIBUTE}' is the node's ID and can't be given"
   sheet_error KindPseudoError, kind : String, message: "write the kind as the element, '#{kind}', not ':#{kind}'"

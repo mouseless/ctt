@@ -17,13 +17,14 @@ module Bake::Baking
   record Step, rule : Syntax::Rule, declaration : Syntax::Declaration, action : Action, name : String, name_id : Int32,
     value : JSON::Any?, key : Int64, order : String, tier : String?, sequence : Int32, auto : Bool = false,
     build : Bool = false do
-    # `exclude()`: takes its values out of a list. TEMP: until a second
-    # function, when the standard library gets its own place.
-    EXCLUDE = "exclude"
+    # The selectors of its rule's list that match `node`, by index.
+    def paths(node : Domain::Node) : Array(Int32)
+      rule.selectors.each_index.select { |at| rule.selectors[at].matches?(node) }.to_a
+    end
 
-    # The function a `Function` step calls, by name.
-    def function : String?
-      declaration.value.text if action.function?
+    # The function a `Function` step calls.
+    def function : Functions::Function?
+      Functions::BUILT[declaration.value.text]? if action.function?
     end
   end
 end

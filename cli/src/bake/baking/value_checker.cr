@@ -32,6 +32,7 @@ module Bake::Baking
     # Whether a value is `auto`; any other bare name is text left unquoted.
     def self.auto?(value : Syntax::Value) : Bool
       return false unless value.kind.name?
+
       raise UnquotedTextError.new(value.position, value.text) unless value.text == AUTO
 
       true
@@ -51,6 +52,7 @@ module Bake::Baking
     # JSON; a boolean or a union has none.
     def self.empty(kind : Domain::Kind, field : String, declaration : Syntax::Declaration) : JSON::Any
       return JSON::Any.new([] of JSON::Any) if kind.items.has_key?(field)
+
       types = (kind.types[field]? || [] of String) - [JSON_NULL]
       return JSON::Any.new({} of String => JSON::Any) if types.empty?
 
@@ -62,19 +64,11 @@ module Bake::Baking
     # for a list: `none` anywhere, since it clears, and a number for an
     # integer only when it's whole.
     def self.check(declaration : Syntax::Declaration, types : Array(String)) : Nil
-      declaration.values.each do |value|
-        value.kind.call? ? value.args.each { |arg| check_argument(declaration, arg, types) } : check(declaration, value, types)
-      end
+      declaration.values.each { |value| check(declaration, value, types) }
     end
 
-    # A call's value: a bare name is text left unquoted.
-    private def self.check_argument(declaration : Syntax::Declaration, value : Syntax::Value, types : Array(String)) : Nil
-      raise UnquotedTextError.new(value.position, value.text) if value.kind.name?
-
-      check(declaration, value, types)
-    end
-
-    private def self.check(declaration : Syntax::Declaration, value : Syntax::Value, types : Array(String)) : Nil
+    # One value against the types; a call's is the function's to check.
+    def self.check(declaration : Syntax::Declaration, value : Syntax::Value, types : Array(String)) : Nil
       return if value.kind.null?
 
       given = LITERALS[value.kind]? || return

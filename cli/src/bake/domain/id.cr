@@ -64,6 +64,7 @@ module Bake::Domain
     # generated ID among `siblings` shares, `GENERATED_SHOWN` digits at least.
     def shown(siblings : Array(Id)) : String
       return escaped unless generated?
+
       others = siblings.select { |other| other.generated? && other != self }.map(&.text)
       size = GENERATED_PREFIX.size + GENERATED_SHOWN
       while size < text.size && others.any?(&.starts_with?(text[0, size]))

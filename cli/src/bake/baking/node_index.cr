@@ -50,6 +50,7 @@ module Bake::Baking
       selector.compounds[0...-1].each do |compound|
         named = compound.filters.find(&.is_a?(Filters::NameFilter)) || next
         next if Domain::Id.prefix?(named.name)
+
         below = (@by_name[named.id]? || [] of Domain::Node).flat_map { |owner| owner.self_and_descendants[1..] }
         best = below if best.nil? || below.size < best.size
       end

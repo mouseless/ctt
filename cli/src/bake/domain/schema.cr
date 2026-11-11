@@ -185,6 +185,7 @@ module Bake::Domain
       if property[REF]?.try(&.as_s?) == MARK
         marks << field
         return if property[TYPE]?
+
         if default = property[DEFAULT]?
           literal_type(default).try { |type| types[field] = [type] }
           return

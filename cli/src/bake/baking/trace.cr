@@ -67,6 +67,13 @@ module Bake::Baking
       log(node, TraceEntry.new(FROM_TREE, name, nil, nil, [] of Int32, value.to_json))
     end
 
+    # What a step did to a node, if recording.
+    def record(node : Domain::Node, step : Step, verb : String, value : String? = nil, unchanged : Bool = false) : Nil
+      return unless recording?
+
+      log(node, TraceEntry.new(verb, step.name, step.rule, step.order, step.paths(node), value, unchanged: unchanged))
+    end
+
     def log(node : Domain::Node, entry : TraceEntry) : Nil
       (@entries[node] ||= [] of TraceEntry) << (entry.rule ? entry.copy_with(rank: @rank) : entry)
     end

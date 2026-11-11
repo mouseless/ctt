@@ -11,8 +11,10 @@ module Bake::Domain
     getter owner : Node?
     # The owner's key holding this node.
     getter attribute : String?
-    # Its index in that key's list, for a list item.
+    # Its number in that key's list, for a list item.
     getter item : Int32?
+    # The block that added it, for a list item a rule added.
+    property block : Position? = nil
     getter children = [] of Node
     # Its given ID's, kept up as the block building the node gives one.
     getter given_id_key : Int32
@@ -92,6 +94,7 @@ module Bake::Domain
     # prefix.
     def named?(ref_id : String) : Bool
       return true if ref_id == self.ref_id
+
       rest, own = Id.split_last(ref_id)
       return false unless id.written?(own)
 
@@ -108,6 +111,20 @@ module Bake::Domain
 
     private def siblings : Array(Node)
       owner.try(&.children) || roots
+    end
+
+    # The items in an attribute's list, by its key.
+    def items(attribute : String) : Array(Node)
+      children.select { |child| child.attribute == attribute && child.item }
+    end
+
+    # Whether another item of the list it's in holds the given ID `id`;
+    # never, outside a list.
+    def id_taken?(id : String) : Bool
+      owner, attribute = self.owner, self.attribute
+      return false unless owner && attribute && item
+
+      owner.items(attribute).any? { |other| other != self && other.given_id == id }
     end
 
     # The child node an attribute holds, by a sheet's name.

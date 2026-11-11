@@ -17,7 +17,7 @@ module Bake::Syntax
     end
 
     def to_s(io : IO) : Nil
-      io << '*' if filters.empty?
+      io << '*' if filters.all?(Filters::ItemFilter)
       filters.each(&.to_s(io))
       pseudo_element.try { |part| io << "::" << part.name }
     end

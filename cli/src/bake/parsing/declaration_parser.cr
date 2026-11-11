@@ -15,21 +15,6 @@ module Bake::Parsing
     # Values that stand alone, with `auto`, a name.
     ALONE = {Syntax::ValueKind::Null, Syntax::ValueKind::Empty, Syntax::ValueKind::Call}
 
-    # The functions built so far; any other call isn't supported yet.
-    FUNCTIONS = {"exclude"}
-
-    # The only calls `exclude()` takes; any other stands alone.
-    EXCLUDE_ARGUMENTS = {"select", "var"}
-
-    # Every function the language designs, built or not: a call to another
-    # is an unknown name.
-    DESIGNED = {
-      "select", "exclude", "attr", "part", "var", "add", "from-keys",
-      "kebab", "snake", "camel", "pascal", "constant", "title", "sentence", "uppercase", "lowercase",
-      "plural", "singular", "words", "split", "replace", "replace-all",
-      "concat", "join", "first", "last", "nth", "without", "rel", "opposite",
-    }
-
     # Where a nested rule's selector ends, at its block, or a mistyped
     # declaration does.
     BLOCK_ENDS = {TokenKind::LeftBrace, TokenKind::Semicolon, TokenKind::RightBrace, TokenKind::EndOfFile}
@@ -122,13 +107,17 @@ module Bake::Parsing
     # Values bake doesn't build yet: function calls and JSON.
     private def unbuilt_value(token : Token) : Nil
       raise BracketedListError.new(token.position) if token.kind.left_bracket?
+
       if token.kind.json? && token.text.starts_with?('{')
         raise Diagnostics::NotSupportedError.new(token.position, "{…}")
       end
 
       return unless token.kind.name?
-      return unless attached_to?(cursor.peek, TokenKind::LeftParen) && !FUNCTIONS.includes?(token.text)
-      raise UnknownFunctionError.new(token.position, token.text, DESIGNED) unless DESIGNED.includes?(token.text)
+      return unless attached_to?(cursor.peek, TokenKind::LeftParen) && !Functions::BUILT.has_key?(token.text)
+
+      unless Functions::DESIGNED.includes?(token.text)
+        raise UnknownFunctionError.new(token.position, token.text, Functions::DESIGNED)
+      end
 
       raise Diagnostics::NotSupportedError.new(token.position, "#{token.text}()")
     end
@@ -170,25 +159,26 @@ module Bake::Parsing
       Syntax::Value.new(kind, token.text, token.position)
     end
 
-    # `exclude("Sale")`: a function and its arguments.
+    # `exclude("Sale")`: a built function and its arguments.
     private def parse_call : Syntax::Value
       name = cursor.advance
+      function = Functions::BUILT[name.text]
       cursor.advance
-      arguments = [parse_argument]
+      arguments = [parse_argument(function)]
       while cursor.accept?(TokenKind::Comma)
-        arguments << parse_argument
+        arguments << parse_argument(function)
       end
       cursor.expect(TokenKind::RightParen, ")")
 
       Syntax::Value.new(Syntax::ValueKind::Call, name.text, name.position, arguments)
     end
 
-    # One of `exclude()`'s arguments: an item, `select()` or `var()`;
-    # `auto`, `none`, `empty` and any other call stand alone.
-    private def parse_argument : Syntax::Value
+    # One of a function's arguments: an item, or a call it takes; `auto`,
+    # `none`, `empty` and any other call stand alone.
+    private def parse_argument(function : Functions::Function) : Syntax::Value
       token = cursor.current
       call = token.kind.name? && attached_to?(cursor.peek, TokenKind::LeftParen)
-      if call && !EXCLUDE_ARGUMENTS.includes?(token.text) && DESIGNED.includes?(token.text)
+      if call && !function.calls.includes?(token.text) && Functions::DESIGNED.includes?(token.text)
         raise StandAloneError.new(token.position, "#{token.text}()")
       end
 

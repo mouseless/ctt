@@ -58,6 +58,7 @@ module Bake::Parsing
       return if accept?(TokenKind::Semicolon)
 
       raise SemicolonBeforeBraceError.new(current.position) if current.kind.right_brace?
+
       raise ExpectedError.new(current.position, "';'", describe(current))
     end
 
@@ -104,6 +105,7 @@ module Bake::Parsing
     def until_closed(open : Token, &) : Nil
       until accept?(TokenKind::RightBrace)
         raise UnclosedError.new(open.position, open.text) if at_end?
+
         yield
       end
     end

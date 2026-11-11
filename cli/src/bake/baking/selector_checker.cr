@@ -24,7 +24,7 @@ module Bake::Baking
     end
 
     # The kind of a selector's node at compound `at`: the one it names, or
-    # for `x::a > *`, the kind `a` holds on `x`'s.
+    # for `x::a > *`, the kind `a` holds on `x`'s, one or a list's.
     def kind_of(selector : Syntax::Selector, at : Int32 = selector.compounds.size - 1) : Domain::Kind?
       schema = @schema || return nil
       compound = selector.compounds[at]
@@ -35,7 +35,7 @@ module Bake::Baking
       owner = kind_of(selector, at - 1) || return nil
       field = owner.field(part.name) || return nil
 
-      owner.nodes[field]?.try { |held| schema.kinds[held]? }
+      owner.held(field).try { |held| schema.kinds[held]? }
     end
 
     # The kind a compound names, as messages say it: `type`, or `member`.
@@ -90,7 +90,9 @@ module Bake::Baking
       filters.each do |filter|
         check_kinds(filter.filters) if filter.is_a?(Filters::ReferenceFilter)
         next unless filter.is_a?(Filters::KindFilter)
+
         raise KindPseudoError.new(filter.position, filter.name) if filter.pseudo? && @kinds.includes?(filter.name)
+
         next if @kinds.includes?(filter.name)
 
         raise UnknownKindError.new(filter.position, filter.name, @kinds)

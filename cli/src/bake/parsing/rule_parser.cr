@@ -33,6 +33,7 @@ module Bake::Parsing
       cursor.until_closed(open) do
         @parsers.recovering do
           next if cursor.accept?(TokenKind::Semicolon)
+
           if cursor.current.kind.custom_property?
             raise Diagnostics::NotSupportedError.new(cursor.current.position, cursor.current.text)
           end
@@ -51,18 +52,19 @@ module Bake::Parsing
 
           parse_block(block_rule(rule, declaration), rules)
           segment = nil
-          # `a: { ... }, { ... };`, a list of child nodes.
-          if cursor.current.kind.comma?
-            raise Diagnostics::NotSupportedError.new(cursor.peek.position, "{…}, {…}")
+          # `a: { ... }, { ... }`, a list's items, each a value of its own.
+          while cursor.accept?(TokenKind::Comma)
+            declaration.values << Syntax::Value.new(Syntax::ValueKind::Block, "{…}", cursor.current.position)
+            parse_block(block_rule(rule, declaration), rules)
           end
         end
       end
     end
 
     # A node's `{ ... }`, a rule of its own on the node its attribute holds,
-    # taking the orders around it.
+    # in a list the item it adds, taking the orders around it.
     private def block_rule(rule : Syntax::Rule, declaration : Syntax::Declaration) : Syntax::Rule
-      held = rule.selectors.map(&.holding(declaration.property))
+      held = rule.selectors.map(&.holding(declaration.property, cursor.current.position))
       orders = rule.orders + [declaration.order].compact
 
       Syntax::Rule.new(held, [] of Syntax::Declaration, cursor.current.position, nil, orders, true)

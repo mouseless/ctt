@@ -90,7 +90,8 @@ Nesting ends with parsing: `RuleParser#parse` returns a flat list of rules, in
 the order they're written. A nested rule's selectors join its parent's
 (`Selector#nested_in`), `&` putting them where it stands, else a space or a
 leading `>`. A node's `{ ... }` is a rule of its own on the node its attribute
-holds, `x::name > *` (`Selector#holding`, `Rule#block`). Either takes the orders
+holds, `x::name > *` (`Selector#holding`, `Rule#block`), in a list only the
+item it adds (`Filters::ItemFilter`, `Node#block`). Either takes the orders
 around it (`Rule#orders`) and splits its parent's declarations, the rest going
 on in a copy of the rule, so each counts where it's written:
 
@@ -251,9 +252,9 @@ from the first digit and inspect can show them short (`Id#shown`). The
 `NodeIndex` buckets given IDs only, so a `#x` that may be a generated ID's
 prefix (`Id.prefix?`) narrows by kind instead.
 
-A rule builds a child node with `Tree#build`, last in `nodes`, and a renewal or
-`none` detaches the old one, which keeps its place there, so a replay's indexes
-still match.
+A rule builds a child node with `Tree#build`, a list's item too, given its
+block, last in `nodes`, and a renewal or `none` detaches the old one, which
+keeps its place there, so a replay's indexes still match.
 
 `Compiler` checks every rule against the schema, `SelectorChecker` its
 selectors' kinds and filters, `ValueChecker` each declaration's values. It turns
@@ -265,7 +266,8 @@ type#order { note: "sold"; }   ─▶   Step: edit note on what type#order finds
 ```
 
 A step edits a node's field, gives a mark (a field in the kind's `marks`, given
-in the build phase), or builds, renews or clears a child node (`Action::Child`).
+in the build phase), or builds, renews or clears a child node (`Action::Child`),
+whose checks and run `ChildNodes` holds, for the compiler and the program alike.
 A block's rule may give the node its ID, in the build phase, so build rules find
 the node by it; its kind is the one the attribute holds
 (`SelectorChecker#kind_of`). A step knows whether it builds (`Step#build`),
@@ -285,8 +287,9 @@ attribute a node lacks fails the run, at where it's declared, and every one an
 `auto` asked for, at the `auto`.
 
 A list of primitives (`Kind#items`) is a set: a step's values join it, each kept
-once, an `exclude()` step (`Action::Function`, `Step#function`) takes its values
-out, `empty` gives `[]`, which replaces it, and `none` removes it. Several
+once, a function's step (`Action::Function`, `Step#function`) gives what its
+function makes of the list (`Functions::Exclude` takes its values out), `empty`
+gives `[]`, which replaces it, and `none` removes it. Several
 values on any other attribute fail the run (`TooManyValuesError`), as a
 function's list can't be known before it runs. Inspect lets every line since a
 list was last emptied stand.
@@ -406,6 +409,7 @@ Each folder of `cli/src/bake/` is one namespace:
 | `loading/`     | Prepare's reading: sheets, paths, settings, sources   |
 | `domain/`      | the schema, tree, nodes, IDs and naming               |
 | `filters/`     | selector filters                                      |
+| `functions/`   | the standard library's functions, a file each         |
 | `baking/`      | the compiler, program, layers, trace and result       |
 | `diagnostics/` | errors, warnings and "did you mean" hints             |
 | `output/`      | styling, answers and next steps as text, JSON or YAML |

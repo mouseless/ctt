@@ -291,6 +291,7 @@ module Bake
 
     private def reject_extra(rest : Array(String)) : Nil
       return if rest.empty?
+
       raise EntryAfterCommandError.new(rest.first, @command) if @entry.nil? && rest.size == 1
 
       raise EntryCountError.new(rest.size + 1)
@@ -349,6 +350,7 @@ module Bake
       entry = File.join(entry, Project::ENTRY) if folder
       unless File.file?(entry)
         raise NoEntryError.new unless given
+
         raise folder ? NoEntryInFolderError.new(given) : NoSheetError.new(given)
       end
 

@@ -39,13 +39,16 @@ turn. An expected error or warning carries its
       findings and eight decisions; a third gate, its two contradictions (an
       attribute declared again takes its latest declaration whole)
 - [ ] lists of child nodes
-      ([declaration.md](docs/language/declaration.md#a-list-of-child-nodes):
-      each `{ ... }` an item, `duplicate-id`, items edited by selecting them,
-      `.x(filters)` passing on one item), each list numbering its items as
-      they're loaded or added and never reusing a number until it's emptied
+      ([declaration.md](docs/language/declaration.md#a-list-of-child-nodes)).
+      Done: each `{ ... }` an item, its block's rule on that item only, items
+      edited by selecting them, `duplicate-id`
+      (`04-extension/108-child-node-list`, `911`, `912`); an added item
+      numbered by the list's size. Left: `.x(filters)` passing on one item; a
+      number never reused until the list is emptied
       ([tree.md](docs/language/tree.md#id)), so a removal changes no other
-      item's generated ID. The old syntax built these as multiple annotations,
-      so its cases come back from commit `231bb00`, in the old syntax under
+      item's generated ID, which a case shows once `exclude(select(...))` is
+      built. The old syntax built these as multiple annotations, so its cases
+      come back from commit `231bb00`, in the old syntax under
       `specs/04-extension/` (`git show
       231bb00:specs/04-extension/006-edit-instances/main.bake`):
       `005-child-node`'s list half (the old `004-multiple-annotation`),
@@ -79,12 +82,9 @@ turn. An expected error or warning carries its
       ref, primitive data (a primitive, a list of them, `json`), a relation, or
       filters on a list of marks (`.tags(...)`) `dot-filter` with a case:
       `MarkFilter` takes any attribute today; calls beyond `exclude()` (built on
-      a list of values: one or more values, `DeclarationParser::FUNCTIONS`),
-      `exclude(select(...))` with `select()`; with the second function, one
-      place for the standard library, a `Function` per function holding its
-      name, arguments and what it does, which the parser asks for names
-      (`DeclarationParser::FUNCTIONS`) and the run for behaviour, replacing
-      `Step::EXCLUDE` (TEMP)
+      a list of values: one or more values), each a file in `functions/`
+      (`Functions::BUILT`), `Function#apply` growing past a list as they need;
+      `exclude(select(...))` with `select()`
 - [ ] target: unbuilt `@map` and `@target` warned and skipped
 - [ ] export: `@export`'s source side, in any sheet, each its own, the last one
       writing a file winning, paths inside `@config`'s `out-dir`; `write-failed`

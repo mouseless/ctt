@@ -39,7 +39,7 @@ module Bake::Baking
           next unless step.rule.matches?(node)
 
           if step.action.child?
-            build_child(step, node, tree, index, trace)
+            ChildNodes.run(step, node, tree, index, trace, errors)
           else
             was = node.given_id_key
             edit_field(step, node, trace, requested, errors)
@@ -120,8 +120,14 @@ module Bake::Baking
       if (values = value.as_a?) && !node.kind.items.has_key?(field)
         return errors << TooManyValuesError.new(step.declaration.value.position, step.name, values.size, node)
       end
-      # `exclude()` on a node lacking the list leaves it lacking.
-      return unchanged(step, node, trace) if step.function == Step::EXCLUDE && node.json[field]?.nil?
+      # A function works on the list as the node holds it.
+      if function = step.function
+        held = node.json[field]?.try(&.as_a?)
+        result = function.apply(held, value.as_a? || [value]) || return unchanged(step, node, trace)
+      end
+      if field == Domain::Node::ID_ATTRIBUTE && (id = value.as_s?) && node.id_taken?(id)
+        return errors << DuplicateIdError.new(step.rule.position, Domain::Naming.kebab(node.attribute.to_s), id)
+      end
 
       requested.delete({node, field}) if value.raw.nil?
       if trace.recording?
@@ -129,82 +135,24 @@ module Bake::Baking
         trace.start_field(node, step.name, before) if before
       end
 
-      node.edit_field(step.name, added(step, node, field, value))
-      return unless trace.recording?
-
-      trace.log(
-        node,
-        TraceEntry.new(
-          verb(step, value, node.kind.items.has_key?(field)),
-          step.name,
-          step.rule,
-          step.order,
-          paths(step, node),
-          value.to_json,
-        ),
-      )
+      node.edit_field(step.name, result || added(node, field, value))
+      trace.record(node, step, verb(step, value, node.kind.items.has_key?(field)), value.to_json)
     end
 
     # A list is a set: what a step gives joins the values it holds, in
-    # order, each kept once, and `exclude()` takes values out; `empty`
-    # empties it, and `none` removes it.
-    private def added(step : Step, node : Domain::Node, field : String, value : JSON::Any) : JSON::Any
+    # order, each kept once; `empty` empties it, and `none` removes it.
+    private def added(node : Domain::Node, field : String, value : JSON::Any) : JSON::Any
       return value unless node.kind.items.has_key?(field) && !value.raw.nil?
       return value if value.as_a?.try(&.empty?)
-      held = node.json[field]?.try(&.as_a?) || [] of JSON::Any
-      values = value.as_a? || [value]
-      return JSON::Any.new(held - values) if step.function == Step::EXCLUDE
 
-      JSON::Any.new(held | values)
+      held = node.json[field]?.try(&.as_a?) || [] of JSON::Any
+
+      JSON::Any.new(held | (value.as_a? || [value]))
     end
 
     # An `auto` that gave nothing: a hit that changed nothing.
     private def unchanged(step : Step, node : Domain::Node, trace : Trace) : Nil
-      return unless trace.recording?
-
-      entry = TraceEntry.new(
-        verb(step, nil),
-        step.name,
-        step.rule,
-        step.order,
-        paths(step, node),
-        nil,
-        unchanged: true,
-      )
-      trace.log(node, entry)
-    end
-
-    # A child node in a single attribute: `auto` builds it unless it's
-    # there, a block renews it, a fresh node its declarations then
-    # configure, and `none` clears it.
-    private def build_child(
-      step : Step,
-      node : Domain::Node,
-      tree : Domain::Tree,
-      index : NodeIndex,
-      trace : Trace,
-    ) : Nil
-      field = node.kind.field(step.name) || return
-      kind = tree.schema.try(&.kinds[node.kind.nodes[field]? || return]?) || return
-      existing = node.child(step.name)
-      return unchanged(step, node, trace) if step.auto && existing
-      return unchanged(step, node, trace) if step.value.try(&.raw.nil?) && !existing
-
-      if existing
-        tree.detach(existing)
-        index.remove(existing)
-      end
-
-      built = tree.build(kind, node, field) unless step.value.try(&.raw.nil?)
-      # A renewed node keeps its ID, unless its block gives one later.
-      if (child = built) && (old = existing) && !old.given_id.empty?
-        child.edit_field(Domain::Node::ID_ATTRIBUTE, JSON::Any.new(old.given_id))
-      end
-      built.try { |child| index.add(child) }
-      return unless trace.recording?
-
-      verb = built ? Output::Explainer::ADDED : Output::Explainer::REMOVED
-      trace.log(node, TraceEntry.new(verb, step.name, step.rule, step.order, paths(step, node), nil))
+      trace.record(node, step, verb(step, nil), unchanged: true)
     end
 
     # `auto` gives a value only to a node lacking one: its default, or none,
@@ -229,7 +177,7 @@ module Bake::Baking
     # and `empty` or `none` removes them. An `auto` that changed nothing, a
     # nil value, is an add on a mark or a child node.
     private def verb(step : Step, value : JSON::Any?, list : Bool = false) : String
-      return Output::Explainer::REMOVED if step.function == Step::EXCLUDE
+      step.function.try { |function| return function.verb }
       return Trace::EDITED unless step.action.mark? || step.action.child?
       return Output::Explainer::ADDED unless value
 
@@ -245,10 +193,6 @@ module Bake::Baking
       when false, nil then Output::Explainer::REMOVED
       else                 Trace::EDITED
       end
-    end
-
-    private def paths(step : Step, node : Domain::Node) : Array(Int32)
-      step.rule.selectors.each_index.select { |at| step.rule.selectors[at].matches?(node) }.to_a
     end
   end
 end

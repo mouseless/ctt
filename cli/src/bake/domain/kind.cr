@@ -22,6 +22,16 @@ module Bake::Domain
       field(name).try { |found| marks.includes?(found) } || false
     end
 
+    # The kind of the child nodes a field holds, one or a list.
+    def held(field : String) : String?
+      nodes[field]? || children.find(&.[0].==(field)).try(&.[1])
+    end
+
+    # Whether a field holds a list of child nodes.
+    def list?(field : String) : Bool
+      children.any?(&.[0].==(field))
+    end
+
     # Whether the attribute holds one child node.
     def node?(name : String) : Bool
       field(name).try { |found| nodes.has_key?(found) } || false

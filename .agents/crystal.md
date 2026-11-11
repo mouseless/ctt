@@ -30,9 +30,9 @@ rather than another language's conventions.
   - before a result: a method's last expression, or an unconditional `return`
     ending a branch, when more than one statement comes before it;
   - after a guard (`return ... if`, `raise`, `next`, `break`, a `fail`) unless
-    a guard of the same kind or an `end` follows, so a `return` and a `raise`
-    read as two steps. A guard has no blank line before it: it checks what the
-    lines above set up;
+    a one-line guard of the same kind or an `end` follows, so a `return` and a
+    `raise`, or a guard and an `if` block, read as two steps. A guard has no
+    blank line before it: it checks what the lines above set up;
   - after a multi-line `end` or `}` unless another closer follows.
 - Constants that belong together share a prefix naming their group
   (`MODE_DEV`, `MODE_PROD`; `EXIT_SUCCESS`), and a blank line sets each group

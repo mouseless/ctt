@@ -3,8 +3,8 @@
 > [!WARNING]
 >
 > Not built yet: `!default`, `content`, `error:`, custom properties, JSON
-> values, lists of child nodes, and every value but literals, `auto`, `none`,
-> `empty`, commas, `exclude()` on a list of values and a child node's `{ ... }`.
+> values, and every value but literals, `auto`, `none`, `empty`, commas,
+> `exclude()` on a list of values and a child node's `{ ... }`.
 
 A declaration in a [rule](rule.md) gives an attribute a value, its type deciding
 what the value can be ([Attribute](attribute.md)), or sets a custom property,

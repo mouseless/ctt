@@ -26,6 +26,7 @@ module Bake::Parsing
         @parsers.recovering do
           name = cursor.expect_name
           next kinds << parse_kind(name) if cursor.current.kind.left_brace?
+
           raise Diagnostics::NotSupportedError.new(name.position, name.text) if name.text == ANY
 
           attributes << parse_attribute(name)
