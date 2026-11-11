@@ -7,4 +7,3 @@ expected:
       - id: Item
         reached: true
     - id: Empty
-      children: []

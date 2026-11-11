@@ -4,4 +4,5 @@ expected:
     nodes:
     - id: Listed
       aliases: [Purchase]
+      tags: [new]
       children: []

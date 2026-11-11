@@ -29,8 +29,8 @@ exe 'syn match bakeAnnotation /\.' . s:name . '/'
 exe 'syn match bakeId /#' . s:name . '/'
 syn match bakeId /#(/me=e-1
 exe 'syn match bakeField /\[\zs' . s:name . '/'
-syn match bakeOperator /[\^$*<>]\?=/
-exe 'syn match bakeAttrValue /\%([\^$*]\?=\)\@<=' . s:name . '/'
+syn match bakeOperator /[\^$*~<>]\?=/
+exe 'syn match bakeAttrValue /\%([\^$*~]\?=\)\@<=' . s:name . '/'
 syn match bakeOperator /->\|[<>,&*~|?]/
 
 " Declarations and settings: a name, a ':' and whitespace.

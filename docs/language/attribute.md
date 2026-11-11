@@ -3,7 +3,7 @@
 > [!WARNING]
 >
 > Not built yet: `any` as a name, unions, `json`, `empty` on a child node or
-> `json`, and a schema file's `$` types.
+> `json`, and a schema file's `$` types but `$Mark`.
 
 An attribute is a node's named value, declared in its [kind](schema.md#kind)'s
 block with its type. Below, `NAME` is a [name](sheet.md#names):
@@ -97,7 +97,7 @@ The `type` kind above, in a [schema file](schema.md#json-schema):
         "aliases": { "type": "array", "items": { "type": "string" } },
         "labels": { "$ref": "#/$defs/Type/$defs/LabelSet" }
       },
-      "required": ["id", "aliases"],
+      "required": ["id"],
       "$defs": {
         "LabelSet": { "additionalProperties": { "type": "string" } }
       }
@@ -223,7 +223,10 @@ A single value's last write wins ([Layer](layer.md)), but a list is a set: each
 rule adds to it, in order, and a value given twice is kept once.
 [`exclude()`](function.md#exclude) takes values out, and `empty` empties the
 list, so `empty` then a value replaces it. `none` removes the list. A list's
-default is always empty, so `auto` on a removed list gives `[]`.
+default is always empty, so `auto` gives `[]`.
+
+A list is required only where a schema file's `required` lists it, and then
+starts as `[]`; a block's never is, so it's missing until a rule adds to it.
 
 ```css
 @source {

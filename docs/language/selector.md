@@ -103,6 +103,7 @@ down lists:
   ├─ ^= ─┤
   ├─ $= ─┤
   ├─ *= ─┤
+  ├─ ~= ─┤
   ├─ < ──┤
   ├─ <= ─┤
   ├─ > ──┤
@@ -159,6 +160,7 @@ method[id^="Get"]                 /* starts with */
 property[id$="Description"]       /* ends with */
 type[id*="Order"]                 /* contains */
 type[id="Order"]                  /* is, exactly: case and all */
+type[aliases~="Sale"]             /* a list holding it */
 type[abstract=false]              /* numbers and booleans are bare */
 type[rank]                        /* truthy */
 [value>=100][value<200]           /* a range, as media queries write it */
@@ -169,7 +171,8 @@ property[property-type[is-enum]]  /* across a ref */
 ```
 
 Text is always quoted and compared as written, and `^=`, `$=` and `*=` compare
-characters, not words. `<`, `<=`, `>` and `>=` compare numbers; a missing or
+characters, not words. `~=` matches a list holding the value, as CSS's matches a
+word in a list of them. `<`, `<=`, `>` and `>=` compare numbers; a missing or
 non-number attribute fails.
 
 `(...)` computes the operand from the rule's node, as `#(...)` does a name:
@@ -188,8 +191,9 @@ wouldn't do, since the schema's defaults fill required attributes in:
 
 `.x` is `[x]` on a mark, a child node or a ref; on primitive data, a primitive,
 a list of them or `json`, or on a relation it's an
-[error](errors.md#dot-filter). `.x(filters)` is `[x[filters]]`, and `[a.b]` is
-`[a[b]]`:
+[error](errors.md#dot-filter), as are filters on a list of marks, whose items
+are values: `[tags~="sale"]` tests one. `.x(filters)` is `[x[filters]]`, and
+`[a.b]` is `[a[b]]`:
 
 ```css
 type.entity                        /* a mark that's truthy */

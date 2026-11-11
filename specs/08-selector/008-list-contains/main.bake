@@ -1,0 +1,25 @@
+@import source schema "../../source.schema.json";
+
+@source schema {
+  node {
+    aliases: string*;
+    tags: mark(string)*;
+    matched: boolean?;
+    marked: boolean?;
+  }
+}
+
+@source tree {
+  "nodes": [
+    { "id": "Listed", "aliases": ["Sale", "Purchase"] },
+    { "id": "Other", "aliases": ["Purchase"] }
+  ]
+}
+
+@source {
+  node#listed { tags: "sale"; }
+
+  /* ~= matches a list holding the value */
+  node[aliases~="Sale"] { matched: true; }
+  node[tags~="sale"] { marked: true; }
+}

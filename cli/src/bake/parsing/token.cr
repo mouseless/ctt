@@ -30,6 +30,7 @@ module Bake::Parsing
     PrefixEqual
     SuffixEqual
     SubstringEqual
+    IncludesEqual
     Order
     Json
     EndOfFile

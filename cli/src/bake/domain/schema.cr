@@ -21,8 +21,15 @@ module Bake::Domain
     # A list's JSON type.
     LIST_TYPE = "array"
 
+    # The language's own mark type, as a property refers to it.
+    MARK = "#/$defs/$Mark"
+    # What `$Mark` alone holds: it's `mark(true)`.
+    MARK_TYPE = "boolean"
+
     getter root : Kind
     getter kinds : Hash(String, Kind)
+    # What a schema file declares that the language refuses, every one.
+    getter errors = [] of Error
 
     def initialize(@root : Kind, @kinds : Hash(String, Kind))
     end
@@ -33,18 +40,11 @@ module Bake::Domain
 
       defs = json[DEFS]?.try(&.as_h?) || {} of String => JSON::Any
       names = defs.keys.select { |name| kind?(name) }.to_set
-      kinds = names.to_h { |name| {name, kind(name, defs[name], names, file)} }
+      errors = [] of Error
+      root = kind(ROOT, json, names, file, errors)
+      kinds = names.to_h { |name| {name, kind(name, defs[name], names, file, errors)} }
 
-      new(kind(ROOT, json, names, file), kinds)
-    end
-
-    # An error per kind declaring an ID of a type but a string, at `file`.
-    def invalid_ids(file : String) : Array(Error)
-      ([root] + kinds.values).compact_map do |kind|
-        next unless ((kind.types[Node::ID_ATTRIBUTE]? || [] of String) - [OPTIONAL, ID_TYPE]).any?
-
-        IdTypeError.new(file, kind == root ? ROOT_SHOWN : kind.keyword, Node::ID_ATTRIBUTE).as(Error)
-      end
+      new(root, kinds).tap(&.errors.concat(errors))
     end
 
     def self.empty : Schema
@@ -116,16 +116,24 @@ module Bake::Domain
       !name.starts_with?('$')
     end
 
-    private def self.kind(name : String, schema : JSON::Any, names : Set(String), file : String) : Kind
+    private def self.kind(
+      name : String,
+      schema : JSON::Any,
+      names : Set(String),
+      file : String,
+      errors : Array(Error),
+    ) : Kind
       children = [] of {String, String}
       nodes = {} of String => String
       references = {} of String => String
       defaults = {} of String => JSON::Any
       types = {} of String => Array(String)
       items = {} of String => Array(String)
+      marks = [] of String
       properties(schema).each do |field, property|
         property[DEFAULT]?.try { |value| defaults[field] = value }
         property[TYPE]?.try { |type| types[field] = type.as_a?.try(&.compact_map(&.as_s?)) || [type.as_s? || next] }
+        mark(field, property, types, defaults, marks, file, errors)
         property[X_REF]?.try(&.as_s?).try do |target|
           raise UnknownRefKindError.new(target) unless names.includes?(target)
 
@@ -135,15 +143,49 @@ module Bake::Domain
         target = property[ITEMS]?.try { |item| reference(item) }
         children << {field, target} if target && names.includes?(target)
         property[ITEMS]?.try { |item| item[TYPE]? }.try { |type| items[field] = type.as_a?.try(&.compact_map(&.as_s?)) || [type.as_s? || next] }
-        # A list's default is always empty.
-        defaults[field] = JSON::Any.new([] of JSON::Any) if items.has_key?(field)
+        # A list's default is always empty, of values or of child nodes.
+        defaults[field] = JSON::Any.new([] of JSON::Any) if items.has_key?(field) || target
         reference(property).try { |single| nodes[field] = single if names.includes?(single) }
       end
 
       listed = schema[REQUIRED]?.try(&.as_a?) || [] of JSON::Any
       required = listed.compact_map(&.as_s?).to_h { |field| {field, file.as(Position | String)} }
 
-      Kind.new(name, children, references, defaults, properties(schema).keys, types, required, nodes: nodes, items: items)
+      if ((types[Node::ID_ATTRIBUTE]? || [] of String) - [OPTIONAL, ID_TYPE]).any?
+        errors << IdTypeError.new(file, name == ROOT ? ROOT_SHOWN : Naming.kebab(name), Node::ID_ATTRIBUTE)
+      end
+
+      Kind.new(
+        name, children, references, defaults, properties(schema).keys, types, required,
+        marks: marks, nodes: nodes, items: items,
+      )
+    end
+
+    # `{ "$ref": "#/$defs/$Mark" }`: a mark, `mark(true)` without a type or
+    # a default; an array of them, a list of marks, which takes a type and no
+    # default.
+    private def self.mark(
+      field : String,
+      property : JSON::Any,
+      types : Hash(String, Array(String)),
+      defaults : Hash(String, JSON::Any),
+      marks : Array(String),
+      file : String,
+      errors : Array(Error),
+    ) : Nil
+      if property[REF]?.try(&.as_s?) == MARK
+        marks << field
+        return if property[TYPE]? || property[DEFAULT]?
+
+        types[field] = [MARK_TYPE]
+        defaults[field] = JSON::Any.new(true)
+      end
+
+      item = property[ITEMS]? || return
+      return unless item[REF]?.try(&.as_s?) == MARK
+
+      marks << field
+      errors << UntypedMarkListError.new(file, Naming.kebab(field)) if item[DEFAULT]? || !item[TYPE]?
     end
 
     private def self.properties(schema : JSON::Any) : Hash(String, JSON::Any)

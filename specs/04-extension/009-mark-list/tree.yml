@@ -7,5 +7,10 @@ expected:
       flag: true
       children: []
     - id: Untagged
+      children: []
+    - id: Emptied
+      tags: []
+      children: []
+    - id: Removed
       tags: []
       children: []

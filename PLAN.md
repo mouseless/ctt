@@ -110,14 +110,15 @@ error macros) as the case comes back, and its message as errors.md words it:
       `FilterParser`, `DeclarationParser`, `ValueParser`), counted over the
       whole grammar; `09-declaration/904-misplaced-declarations` drops its `id`
       line, now `01-tree/902-id-edited`; `.x` only on a mark, a child node or a
-      ref, primitive data (a primitive, a list of them, `json`) or a relation
-      `dot-filter` with a case: `MarkFilter` takes any attribute today; calls
-      beyond `exclude()` (built on a list of values: one argument,
-      `DeclarationParser::FUNCTIONS`), `exclude(select(...))` with `select()`;
-      with the second function, one place for the standard library, a `Function`
-      per function holding its name, arguments and what it does, which the
-      parser asks for names (`DeclarationParser::FUNCTIONS`) and the run for
-      behaviour, replacing `Step::EXCLUDE` (TEMP)
+      ref, primitive data (a primitive, a list of them, `json`), a relation, or
+      filters on a list of marks (`.tags(...)`) `dot-filter` with a case:
+      `MarkFilter` takes any attribute today; calls beyond `exclude()` (built on
+      a list of values: one argument, `DeclarationParser::FUNCTIONS`),
+      `exclude(select(...))` with `select()`; with the second function, one
+      place for the standard library, a `Function` per function holding its
+      name, arguments and what it does, which the parser asks for names
+      (`DeclarationParser::FUNCTIONS`) and the run for behaviour, replacing
+      `Step::EXCLUDE` (TEMP)
 - [ ] target: unbuilt `@map` and `@target` warned and skipped
 - [ ] export: `@export`'s source side, in any sheet, each its own, the last one
       writing a file winning, paths inside `@config`'s `out-dir`; `write-failed`

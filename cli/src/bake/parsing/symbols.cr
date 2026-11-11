@@ -26,6 +26,7 @@ module Bake::Parsing
       "^=" => TokenKind::PrefixEqual,
       "$=" => TokenKind::SuffixEqual,
       "*=" => TokenKind::SubstringEqual,
+      "~=" => TokenKind::IncludesEqual,
     }
 
     LONGEST_FIRST = TABLE.keys.sort_by { |text| -text.size }

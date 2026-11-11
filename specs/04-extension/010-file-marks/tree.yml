@@ -1,0 +1,10 @@
+match: exact
+expected:
+  source:
+    nodes:
+    - id: Marked
+      entity: true
+      route: /nodes
+      hidden: false
+      tags: [sale]
+      flag: true

@@ -146,8 +146,8 @@ action's body parameter.
 ## `dot-filter`
 
 `.x` on primitive data, a primitive, a list of them or `json`, which `[x]`
-tests, or on a relation's side, which `..x` selects
-([Cross-link](cross-link.md#reading)).
+tests, `.x(filters)` on a list of marks, whose values `[x~=...]` tests, or `.x`
+on a relation's side, which `..x` selects ([Cross-link](cross-link.md#reading)).
 
 ```css
 type.rank { note: "ranked"; }

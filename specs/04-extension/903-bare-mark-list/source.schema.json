@@ -1,0 +1,13 @@
+{
+  "properties": {
+    "nodes": { "type": "array", "items": { "$ref": "#/$defs/Node" } }
+  },
+  "$defs": {
+    "Node": {
+      "properties": {
+        "id": { "type": "string" },
+        "defaulted": { "type": "array", "items": { "$ref": "#/$defs/$Mark", "default": "x" } }
+      }
+    }
+  }
+}

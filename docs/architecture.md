@@ -157,6 +157,7 @@ token kind:
 | `^=`    | `PrefixEqual`                 |
 | `$=`    | `SuffixEqual`                 |
 | `*=`    | `SubstringEqual`              |
+| `~=`    | `IncludesEqual`               |
 | `?`     | `Question`                    |
 
 > [!WARNING]
@@ -217,13 +218,15 @@ only where their kind declares it. Each step, the schema then the tree, collects
 every error it finds and stops the run after it (`Errors.fail`), so a broken
 schema never reads the tree.
 
-`Schema` reads the JSON Schema: its kinds, which fields hold children, a list
-of them (`Kind#children`) or one (`Kind#nodes`), every field a kind declares,
-its defaults (filled in on load for required fields only), the JSON types a
-field's `type` lists, which a rule's edit must match, and the fields a kind
-requires, each with where it's declared. A block's kinds come in through
-`Schema#define`, every block's before any attribute, and its attributes through
-`Schema#declare`.
+`Schema` reads the JSON Schema: its kinds, its marks (`$Mark`, single or in a
+list), which fields hold children, a list of them (`Kind#children`) or one
+(`Kind#nodes`), every field a kind declares, its defaults (filled in on load for
+required fields only), the JSON types a field's `type` lists, which a rule's
+edit must match, and the fields a kind requires, each with where it's declared.
+A block's kinds come in through `Schema#define`, every block's before any
+attribute, and its attributes through `Schema#declare`. What the language
+refuses in a file, an ID not a string or an untyped list of marks, it collects
+in `Schema#errors`.
 
 `Tree` keeps the JSON as read, less what each kind doesn't declare and every
 `null`, and wraps each node's object in a `Node`. Nothing is copied, so editing

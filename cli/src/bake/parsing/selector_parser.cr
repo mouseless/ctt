@@ -135,7 +135,7 @@ module Bake::Parsing
       unless Filters::FieldFilter::OPERATORS.includes?(operator.text)
         raise ExpectedError.new(
           operator.position,
-          "'=', '^=', '$=', '*=' or '#{closing(close)}'",
+          "'=', '^=', '$=', '*=', '~=' or '#{closing(close)}'",
           cursor.describe(operator),
         )
       end

@@ -51,9 +51,7 @@ mark ──┬──────────────────────
 `mark` alone is `mark(true)`: `auto` or `true` marks it, `false` unmarks it, and
 `none` clears it. A literal gives a mark its default and its type, and
 `mark(string)`, `mark(number)` and `mark(boolean)` a type with no default. A
-mark most nodes lack is optional, `mark?`, missing until a rule gives it, and
-`tags` above is a [list](attribute.md#lists) of them, which takes a type:
-`mark*` would hold `true` alone, so it's an [error](errors.md#invalid-type).
+mark most nodes lack is optional, `mark?`, missing until a rule gives it.
 Defaults and `auto` work as on any [attribute](attribute.md#values):
 
 | Declared            | On load | `auto` when missing | Missing at the end    |
@@ -65,6 +63,10 @@ Defaults and `auto` work as on any [attribute](attribute.md#values):
 | `x: mark(string)?;` | missing | makes it required   | an error after `auto` |
 
 Only `true` marks a boolean mark, so `auto` keeps `mark(false)` unmarked.
+
+`tags` above is a [list](attribute.md#lists) of marks, which takes a type, never
+a literal: `mark*`, which would hold `true` alone, and `mark(false)*` are
+[errors](errors.md#invalid-type).
 
 Rules give marks in the [build phase](declaration.md#phases), so a rule in a
 later tier can already select `.entity`.

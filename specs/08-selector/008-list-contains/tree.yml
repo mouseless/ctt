@@ -1,0 +1,13 @@
+match: exact
+expected:
+  source:
+    nodes:
+    - id: Listed
+      aliases: [Sale, Purchase]
+      tags: [sale]
+      matched: true
+      marked: true
+      children: []
+    - id: Other
+      aliases: [Purchase]
+      children: []

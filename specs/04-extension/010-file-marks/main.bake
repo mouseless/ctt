@@ -1,0 +1,20 @@
+@import source schema "./source.schema.json";
+
+@source tree {
+  "nodes": [
+    { "id": "Marked" }
+  ]
+}
+
+@source {
+  /* marks a schema file declares work as a block's */
+  node {
+    entity: auto;
+    route: "/nodes";
+    hidden: auto;
+    tags: "sale";
+  }
+
+  /* given in the build phase, so a configure reads them */
+  node.entity[tags~="sale"] { flag: true; }
+}

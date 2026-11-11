@@ -85,7 +85,7 @@ module Bake::Loading
       json = text.parse
 
       begin
-        Domain::Schema.from_json(json, text.shown).tap { |schema| errors.concat(schema.invalid_ids(text.shown)) }
+        Domain::Schema.from_json(json, text.shown).tap { |schema| errors.concat(schema.errors) }
       rescue error : ArgumentError
         raise Diagnostics::TreeError.new(text.shown, error.message.to_s)
       end
@@ -124,7 +124,8 @@ module Bake::Loading
           items = [attribute.type] if attribute.list && !node
           types = node ? [] of String : [items ? Domain::Schema::LIST_TYPE : attribute.type]
           types << Domain::Schema::OPTIONAL if attribute.optional
-          required_at = attribute.optional ? nil : attribute.position
+          # A list is never required: it stays missing until a rule adds to it.
+          required_at = attribute.optional || attribute.list ? nil : attribute.position
           default = attribute.list ? JSON::Any.new([] of JSON::Any) : attribute.default
           schema.declare(keyword, attribute.name, types, required_at, default, attribute.mark, node, attribute.list, items)
         end

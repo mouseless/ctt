@@ -110,7 +110,14 @@ module Bake::Baking
 
       trace.log(
         node,
-        TraceEntry.new(verb(step, value), step.name, step.rule, step.order, paths(step, matched), value.to_json),
+        TraceEntry.new(
+          verb(step, value, node.kind.items.has_key?(field)),
+          step.name,
+          step.rule,
+          step.order,
+          paths(step, matched),
+          value.to_json,
+        ),
       )
     end
 
@@ -190,14 +197,22 @@ module Bake::Baking
     end
 
     # A mark's `true` adds it, and `false` or `none` removes it; any other
-    # value is an edit, as on a field. An `auto` that changed nothing, a
+    # value is an edit, as on a field. On a list of marks, values are added,
+    # and `empty` or `none` removes them. An `auto` that changed nothing, a
     # nil value, is an add on a mark or a child node.
-    private def verb(step : Step, value : JSON::Any?) : String
+    private def verb(step : Step, value : JSON::Any?, list : Bool = false) : String
       return Output::Explainer::REMOVED if step.function == Step::EXCLUDE
       return Trace::EDITED unless step.action.mark? || step.action.child?
       return Output::Explainer::ADDED unless value
 
-      case value.raw
+      raw = value.raw
+      if list
+        emptied = raw.nil? || raw.as?(Array).try(&.empty?)
+
+        return emptied ? Output::Explainer::REMOVED : Output::Explainer::ADDED
+      end
+
+      case raw
       when true       then Output::Explainer::ADDED
       when false, nil then Output::Explainer::REMOVED
       else                 Trace::EDITED

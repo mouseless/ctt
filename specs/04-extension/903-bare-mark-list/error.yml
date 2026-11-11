@@ -1,7 +1,3 @@
 expected:
-  code: invalid-type
-  file: main.bake
-  line: 4
-  column: 17
-  severity: error
-  message: "'flags' is a list of marks and needs a type"
+- { code: invalid-type, file: source.schema.json, line: null, column: null, message: "'defaulted' is a list of marks and needs a type" }
+- { code: invalid-type, file: main.bake, line: 4, column: 17, message: "'flags' is a list of marks and needs a type" }

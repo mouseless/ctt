@@ -2,9 +2,10 @@ require "./filter"
 
 module Bake::Filters
   # `[name$="Description"]`, or a bare `[field]`, true when the field is
-  # truthy as in JavaScript. Text is matched as written.
+  # truthy as in JavaScript. Text is matched as written; `[tags~="sale"]`
+  # matches a list holding the value.
   struct FieldFilter < Filter
-    OPERATORS = {"=", "^=", "$=", "*="}
+    OPERATORS = {"=", "^=", "$=", "*=", "~="}
     # `[value>=100]`, numbers only; not built yet.
     RANGES = {"<", "<=", ">", ">="}
 
@@ -19,6 +20,8 @@ module Bake::Filters
       actual = value(node)
       expected = self.expected
       return FieldFilter.truthy?(actual) unless expected
+
+      return !!actual.try(&.as_a?).try(&.includes?(expected.to_json_any)) if operator == "~="
 
       text = actual.try(&.as_s?)
       case operator

@@ -7,7 +7,9 @@
 @source tree {
   "nodes": [
     { "id": "Tagged" },
-    { "id": "Untagged" }
+    { "id": "Untagged" },
+    { "id": "Emptied" },
+    { "id": "Removed" }
   ]
 }
 
@@ -18,4 +20,10 @@
 
   /* .tags passes on a list that isn't empty */
   node.tags { flag: true; }
+
+  /* empty, none and auto work as on any list */
+  node#emptied, node#removed { tags: "old"; }
+  node#emptied { tags: empty; }
+  node#removed { tags: none; }
+  node#removed { tags: auto; }
 }

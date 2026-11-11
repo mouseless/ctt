@@ -158,7 +158,7 @@ filter          ::= "." NAME ( "(" filter+ ")" )? | ".." NAME | "#" NAME | "#(" 
    brackets included: `[property-type[is-enum]]`. `[a.b]` is short for
    `[a[b]]`. */
 attribute       ::= NAME ( "." NAME )* ( attr-op attr-value | filter* )
-attr-op         ::= "=" | "^=" | "$=" | "*=" | "<" | "<=" | ">" | ">="
+attr-op         ::= "=" | "^=" | "$=" | "*=" | "~=" | "<" | "<=" | ">" | ">="
 /* Text is always a STRING; a NAME is `true` or `false`; `( expr )` computes
    the value, as `#( expr )` does a name. */
 attr-value      ::= STRING | NUMBER | NAME | "(" expr ")"
