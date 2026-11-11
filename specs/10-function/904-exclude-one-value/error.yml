@@ -1,2 +1,0 @@
-expected:
-- { code: syntax-error, line: 10, column: 30, message: "expected ')', found ','" }

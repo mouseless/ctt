@@ -1,9 +1,15 @@
-/* CASE: `exclude()` takes one value a call. */
+/* CASE: `exclude()` takes out each value it's given. */
 
 @import source schema "../../source.schema.json";
 
 @source schema {
   node { aliases: string*; }
+}
+
+@source tree {
+  "nodes": [
+    { "id": "Listed", "aliases": ["a", "b", "c"] }
+  ]
 }
 
 @source {

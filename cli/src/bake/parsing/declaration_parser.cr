@@ -171,10 +171,13 @@ module Bake::Parsing
     private def parse_call : Syntax::Value
       name = cursor.advance
       cursor.advance
-      argument = parse_value
+      arguments = [parse_value]
+      while cursor.accept?(TokenKind::Comma)
+        arguments << parse_value
+      end
       cursor.expect(TokenKind::RightParen, ")")
 
-      Syntax::Value.new(Syntax::ValueKind::Call, name.text, name.position, [argument])
+      Syntax::Value.new(Syntax::ValueKind::Call, name.text, name.position, arguments)
     end
 
     private def cursor : TokenCursor

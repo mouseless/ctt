@@ -72,8 +72,8 @@ As in `@import`, a single entry can stand alone, its braces and colon dropped,
 as the first lines do.
 
 Each `@export` is an export of its own, even of a tree another one exports.
-When two write the same file, the last one, in require order then by line,
-overrides the earlier.
+When two write the same file, the one read last, a required sheet where its
+`@require` stands, overrides the earlier.
 
 > [!IMPORTANT]
 >

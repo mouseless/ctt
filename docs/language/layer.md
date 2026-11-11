@@ -178,9 +178,10 @@ lower of two middle levels.
 
 > [!IMPORTANT]
 >
-> On equal orders, the later sheet in require order wins, then the later line.
-> With a glob require, that's file names: give a rule that must win the order
-> that says so (`!override`, `!+10`).
+> On equal orders, the one read later wins, as the sheets read: a required sheet
+> where its `@require` stands, so a rule after the `@require` wins over it, and
+> one before loses. With a glob require, that's file names: give a rule that
+> must win the order that says so (`!override`, `!+10`).
 
 > [!WARNING]
 >
