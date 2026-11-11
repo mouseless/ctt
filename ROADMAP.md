@@ -191,7 +191,7 @@ stops being silent, the probe gap 7 runs hit:
   opt out whole; `optional` becomes a reserved word, as `default` is. No
   per-selector `!optional`: an order ends at `{`, not at a comma, so a selector
   meant to miss goes in a rule of its own
-- fixtures that miss on purpose (`006-child-node-edit`'s `Product` rule) take
+- fixtures that miss on purpose (`102-child-node-edit`'s `Product` rule) take
   `!optional`
 
 ## bake: Build the Target

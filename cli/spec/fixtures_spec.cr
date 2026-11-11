@@ -4,7 +4,10 @@ SPECS_ROOT = Path[__DIR__].parent.parent / "specs"
 # Cases still pending, each name removed once its case is green. TEMP: also
 # every case not yet in the new syntax, and baked-coverage, until they move.
 IGNORED_FIXTURES = Set{
-  "04-extension/902-several-errors",
+  "04-extension/108-child-node-list",
+  "04-extension/911-duplicate-id",
+  "04-extension/912-duplicate-tree-id",
+  "04-extension/921-several-errors",
   "05-cross-link/001-ref",
   "05-cross-link/002-annotation-in-reference",
   "05-cross-link/002-nested-ref",

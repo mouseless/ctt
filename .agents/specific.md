@@ -134,7 +134,7 @@ Each case is a folder, run as a bare `bake` in it, like a real project:
 ```text
 specs/source.schema.json     the C#-shaped source schema most cases share
 specs/layers.bake            the tiers and levels the order cases share
-specs/00-sheet/002-require/
+specs/00-sheet/101-require/
   main.bake                  the entry sheet; requires base.bake
   base.bake                  a sheet it requires; imports the source schema, tree
   source.json                the source tree it imports
@@ -198,8 +198,8 @@ specs/00-sheet/902-unclosed-rule/
   (`07-rule/003-rule-in-block`, a block's rule at its `{`), a value telling a
   history's lines apart elsewhere; orders only in `13-layer`, `rule.file` in
   `00-sheet`, `paths` and `selectors` in `002-selector-list`, `selectors` also
-  in `01-tree/002-ref-id` (a name escaped as written) and `07-rule` (nesting
-  written out), `reason` in `001-mark` and `00-sheet/007-line-comment` (comments
+  in `01-tree/102-ref-id` (a name escaped as written) and `07-rule` (nesting
+  written out), `reason` in `001-mark` and `00-sheet/002-line-comment` (comments
   as reasons), `kind` in `02-schema` and `05-cross-link`. A diagnostic leaves
   out `hint`: next steps are the command line's wording, covered by `16-output`
   and the CLI specs.
@@ -229,7 +229,10 @@ specs/00-sheet/902-unclosed-rule/
   primitive attribute, such as the shared schema's `flag`, never a mark. Refer
   to fixtures by name. Other errors live with the feature they break, `9xx-`
   prefixed; errors one run can report together share a case, never a case per
-  message (`03-attribute/902-declaration-errors`).
+  message (`03-attribute/902-declaration-errors`). A group of several parts
+  numbers each by hundreds, and its errors by tens of `9xx`: `04-extension`'s
+  marks `0xx`, child nodes `1xx` and the rest `2xx`, their errors `90x`, `91x`
+  and `92x`.
 
 **Sheet style**, in fixtures, the sample and the docs' examples: a sheet reads
 schema, then tree, then rules, a blank line between at-rules, but for one-line

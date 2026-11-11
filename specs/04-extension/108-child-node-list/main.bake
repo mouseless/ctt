@@ -1,0 +1,35 @@
+/* CASE: Each `{ ... }` adds an item to a list of child nodes. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    children: child*;
+  }
+
+  child {
+    id: string?;
+    first: string?;
+    second: string?;
+  }
+}
+
+@source tree {
+  "parents": [
+    { "id": "Built" },
+    { "id": "Added", "children": [{ "first": "tree" }] },
+    { "id": "Edited" }
+  ]
+}
+
+@source {
+  parent#built { children: { first: "block"; }, { second: "block"; } }   /* each block its own item */
+
+  parent#added { children: { first: "block"; } }    /* the tree's item stays */
+  parent#added { children: { second: "block"; } }   /* a later rule adds after */
+
+  parent#edited { children: { id: "new"; }, { id: "other"; } }
+
+  parent#edited child#new { first: "edited"; }   /* a rule edits one by selecting it */
+}

@@ -1,0 +1,22 @@
+/* CASE: An item given an ID another item of its list has fails the build. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    children: child*;
+  }
+
+  child { id: string?; }
+}
+
+@source tree {
+  "parents": [
+    { "id": "Parent", "children": [{ "id": "tree" }] }
+  ]
+}
+
+@source {
+  parent { children: { id: "new"; }, { id: "new"; } }
+}

@@ -1,0 +1,7 @@
+expected:
+  code: duplicate-id
+  file: main.bake
+  line: 21
+  column: 38
+  severity: error
+  message: "'children' already has an item 'new'"

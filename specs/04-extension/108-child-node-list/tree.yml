@@ -1,0 +1,17 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: Built
+      children:
+      - { first: block }
+      - { second: block }
+    - id: Added
+      children:
+      - { first: tree }
+      - { first: block }
+      - { second: block }
+    - id: Edited
+      children:
+      - { id: new, first: edited }
+      - { id: other }

@@ -81,7 +81,7 @@ describe "bake --format" do
   end
 
   pending "puts every error in the JSON document" do # TEMP: until its case migrates
-    cwd = CLI_FIXTURES / "04-extension" / "902-several-errors"
+    cwd = CLI_FIXTURES / "04-extension" / "921-several-errors"
 
     actual = cli(["--format", "json"], cwd)
 

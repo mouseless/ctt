@@ -63,7 +63,7 @@ turn. An expected error or warning carries its
       (`Schema::X_REF`, `UnknownRefKindError`, the comments naming it,
       [docs/architecture.md](docs/architecture.md)); the `05-cross-link` cases,
       `002-annotation-in-reference` merging into `002-nested-ref`;
-      `04-extension/902-several-errors` back with them; an exported ref to a
+      `04-extension/921-several-errors` back with them; an exported ref to a
       node with a generated ID writing it as its value, and as the node's ID
       when the node is exported too ([tree.md](docs/language/tree.md#id))
 - [ ] import: schema and tree files; `MissingSourceFileError`'s message saying
@@ -75,7 +75,7 @@ turn. An expected error or warning carries its
       [docs/architecture.md](docs/architecture.md) (`SelectorParser`,
       `FilterParser`, `DeclarationParser`, `ValueParser`), counted over the
       whole grammar; `09-declaration/904-misplaced-declarations` drops its `id`
-      line, now `01-tree/902-id-edited`; `.x` only on a mark, a child node or a
+      line, now `01-tree/911-id-edited`; `.x` only on a mark, a child node or a
       ref, primitive data (a primitive, a list of them, `json`), a relation, or
       filters on a list of marks (`.tags(...)`) `dot-filter` with a case:
       `MarkFilter` takes any attribute today; calls beyond `exclude()` (built on
