@@ -1,0 +1,2 @@
+main.bake:12:5: error: held 'Order.xa0d529' is missing 'path', but the schema requires it [required-missing]
+hint: bake inspect source 'Order.xa0d529::path' --id --misses

@@ -1,0 +1,21 @@
+- command: bake inspect source 'Customer.Name' --id
+  match: exact
+  expected:
+  - target: source
+    selector: Customer.Name
+    id: true
+    misses: false
+    nodes:
+    - node: Customer.Name
+      kind: child
+      names: []
+    hint: null
+- command: bake inspect source 'Customer.Nope' --id
+  match: exact
+  expected:
+  - target: source
+    selector: Customer.Nope
+    id: true
+    misses: false
+    nodes: []
+    hint: null

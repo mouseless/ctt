@@ -1,5 +1,0 @@
-{
-  "types": [
-    { "name": "customer", "properties": [{ "name": "name" }] }
-  ]
-}

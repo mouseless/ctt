@@ -26,6 +26,8 @@ module Bake
       started = Time.instant
       result = prepared.program.run(prepared.tree, traced)
       @timings[STAGE_RUN] = Time.instant - started
+      # Inspect answers a run failing only at its end, to show why.
+      traced ? result.checks.check_rules : result.checks.check
 
       result
     end

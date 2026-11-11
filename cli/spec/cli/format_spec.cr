@@ -1,35 +1,34 @@
 require "../spec_helper"
 
 describe "bake --format" do
-  pending "prints one JSON document with --format json" do # TEMP: until its case migrates
+  it "prints one JSON document with --format json" do
     cwd = project_from("12-export/001-export-tree")
 
     actual = cli(["--format", "json"], cwd)
 
     actual.code.should eq(0)
-    expected = %({"files": ["obj/model.baked.json"], "dry": false, "diagnostics": [], "answers": []})
+    expected = %({"files": [".baked/source.json"], "dry": false, "diagnostics": [], "answers": []})
     JSON.parse(actual.output).should eq(JSON.parse(expected))
     actual.errors.should eq("")
-    File.exists?(cwd / "obj" / "model.baked.json").should be_true
+    File.exists?(cwd / ".baked" / "source.json").should be_true
   end
 
-  pending "prints the document as YAML with --format yaml, short lists inline" do # TEMP: until its case migrates
+  it "prints the document as YAML with --format yaml, short lists inline" do
     cwd = project_from("12-export/001-export-tree")
 
     actual = cli(["--format", "yaml", "--dry"], cwd)
 
     actual.code.should eq(0)
-    actual.output.should eq("files: [obj/model.baked.json]\ndry: true\ndiagnostics: []\nanswers: []\n")
+    actual.output.should eq("files: [\".baked/source.json\"]\ndry: true\ndiagnostics: []\nanswers: []\n")
   end
 
   {
-    {"16-output/001-model-values", ["inspect", "annotations", "type", "--misses"], false},
-    {"16-output/004-annotation-notes", ["inspect", "annotations", "method#delete::dangerous", "--misses"], false},
-    {"05-cross-link/003-escaped-ref", ["inspect", "source", "Dotted\\.Name", "--id"], true},
-    {"13-layer/008-missing-index-entry", [] of String, false},
-  }.each do |fixture, args, migrated|
-    name = "writes YAML holding exactly the JSON's data: #{fixture} #{args.join(" ")}"
-    check = -> do
+    {"98-output/001-tree-values", ["inspect", "source", "node", "--misses"]},
+    {"98-output/004-mark-notes", ["inspect", "source", "child::dangerous", "--misses"]},
+    {"05-cross-link/003-escaped-ref", ["inspect", "source", "Dotted\\.Name", "--id"]},
+    {"13-layer/008-missing-index-entry", [] of String},
+  }.each do |fixture, args|
+    it "writes YAML holding exactly the JSON's data: #{fixture} #{args.join(" ")}" do
       cwd = project_from(fixture)
       args += ["--dry"] if args.empty?
 
@@ -38,8 +37,6 @@ describe "bake --format" do
 
       JSON.parse(YAML.parse(yaml).to_json).should eq(JSON.parse(json))
     end
-    # TEMP: pending until its case migrates.
-    migrated ? it(name) { check.call } : pending(name) { check.call }
   end
 
   it "takes yml for yaml" do
@@ -59,7 +56,7 @@ describe "bake --format" do
     actual.errors.should start_with("--format: unknown format 'xml'; use text, json or yaml\n")
   end
 
-  pending "puts warnings in the JSON document" do # TEMP: until its case migrates
+  it "puts warnings in the JSON document" do
     cwd = project_from("13-layer/008-missing-index-entry")
 
     actual = cli(["--format", "json"], cwd)
@@ -69,7 +66,7 @@ describe "bake --format" do
     actual.errors.should eq("")
   end
 
-  pending "puts an error in the JSON document, with exit code 1" do # TEMP: until its case migrates
+  it "puts an error in the JSON document, with exit code 1" do
     cwd = project_from("03-attribute/901-required-missing")
 
     actual = cli(["--format", "json"], cwd)

@@ -3,9 +3,8 @@
 The item in progress, from the language maturization milestone of
 [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** the corpus migration below, at rule, selector, declaration and
-function. No grammar probe at this parking: the migration is halfway, and
-old-syntax tasks would only report the switch; the wrap-up runs one.
+**Pick up here:** the corpus migration below, at its last step, rule, selector,
+declaration and function. No grammar probe until the wrap-up, which runs one.
 
 ## bake: CSS-ify Schema Syntax
 
@@ -21,47 +20,10 @@ warned and skipped, for the roadmap's later items.
 
 Case by case, TDD, at most five a bulk, each reviewed, in the docs' page order,
 each case built on the earlier ones and with literal names. Cases not yet
-rewritten (in `IGNORED_FIXTURES`), `evals/baked-coverage/`, `agent_docs_spec.cr`
-and the specs tagged `# TEMP: until its case migrates` stay pending until their
-turn. An expected error or warning carries its
-[errors.md](docs/language/errors.md) code and wording:
+rewritten (in `IGNORED_FIXTURES`), `evals/baked-coverage/` and
+`agent_docs_spec.cr` stay pending until their turn. An expected error or warning
+carries its [errors.md](docs/language/errors.md) code and wording:
 
-- [x] done: `specs/` regrouped by concept; sheet, tree, schema and attribute;
-      literal names; extension's marks, a single child node and lists of child
-      nodes declared in a block; the spec gaps settled; IDs; lists on
-      attributes; lists of marks; `>` and nested rules, `::x` as a step to a
-      child node, a node's block a rule of its own, orders through nesting; the
-      gaps from the review of marks and lists; `99-not-supported`; `CASE:` lines
-      across the corpus; inspect's `<property>` dropped; `sample/`, `README.md`
-      and `make run` in the new syntax; the iteration's gate, its findings and
-      three decisions (an untyped property is `json`, a file's `enum` refused
-      until built, a renewed child node keeps its ID); a second gate, its
-      findings and eight decisions; a third gate, its two contradictions (an
-      attribute declared again takes its latest declaration whole); lists of
-      child nodes: each `{ ... }` an item, its block's rule on that item only,
-      `duplicate-id`, `.x(filters)` passing on one item, `auto`, `empty` and
-      `none` as on any list, `empty` on a child node, inspect's adds; the
-      functions in `functions/`, child nodes in `ChildNodes`; a fifth gate and
-      its findings (an add of held values unchanged, unclosed `{`, string and
-      comment, the closest kinds, `reads-later` and `:root` samples, `*` not
-      matching `:root`, `//` lines joined by a space); refs, all but `rel()` and
-      `opposite()`: `ref()` and `$Ref`, a ref naming no node dropped, filters,
-      `.x` and `->` across one, `select()` and `first()` giving one, `auto`
-      asking for one (`auto-ref` dropped), `required-missing` naming the schema
-      or the rule, a generated ID written where a ref names it; the target side
-      skipped with a warning, nested blocks included; `source-id`, each kind
-      knowing its ID attribute (`target-id` waits for the roadmap's Build the
-      Target); import: the grouped form, comma lists, trees merging in the order
-      written, an empty schema glob a `missing-file`; export: in any sheet, one
-      write per file, the last winning, `out-dir` relative to its sheet,
-      `invalid-export-path`, `write-failed` at the export (export rules on the
-      roadmap); `12-export/001-export-tree` migrated, so the CLI specs copying
-      it can migrate with `16-output`; layer: `@layer` and its errors, orders on
-      at-rules, offsets from -5000 to +5000, `missing-index-entry`,
-      `reads-later` across child nodes and refs, `!default` only before an
-      order, no `order` in `@config`, an order read as `<suffix>` in
-      `TokenNonterminals`; the CLI specs copying `13-layer/008` and
-      `15-config/901` migrate with `16-output`
 - [ ] rule, selector, declaration and function: `none`, values, filters; their
       parsers split by the parser rule in
       [docs/architecture.md](docs/architecture.md) (`SelectorParser`,
@@ -72,34 +34,12 @@ turn. An expected error or warning carries its
       filters on a list of marks (`.tags(...)`) `dot-filter` with a case:
       `MarkFilter` takes any attribute today; calls beyond `exclude()` (built on
       a list of values: one or more values), each a file in `functions/`
-      (`Functions::BUILT`), `Function#apply` growing past a list as they need;
-      `exclude(select(...))` with `select()`, removing list items too, each
-      list's numbers never reused until it's emptied
+      (`Functions::LISTS`, `ListFunction#apply` growing past a list as they
+      need); `exclude(select(...))`, removing list items too, each list's
+      numbers never reused until it's emptied
       ([tree.md](docs/language/tree.md#id)), so a removal changes no other
       item's generated ID; the old `006-edit-instances`'s removal that changed
       nothing (`git show 231bb00:specs/04-extension/006-edit-instances/`)
-- [ ] `16-output` and the CLI specs: `inspect source` and the output's words:
-      `inspect`'s missing-target errors naming `annotations` (`errors.cr`);
-      "member" becomes "node" (the answer's `members` and `member`,
-      `SelectorChecker::ANY_KIND`, the ref errors' messages, and
-      `unknown-attribute` on `*::x`, "member has no attribute", in
-      `08-selector/906-unknown-step`); and
-      whether `::x` on a node whose kind lacks `x` lists the rules giving it, as
-      it does today, or says the kind has no `x`; a transcript, plain and
-      styled, with generated IDs shown short (`ui-route Order.x23fd9a`), in
-      headings and a ref's value alike, one sibling's grown past 6 digits by a
-      clash, while JSON and YAML keep them whole, as inspect.md doesn't say
-      yet (`04-extension/101`, `102` pin whole hashes); the answer's actions
-      (`add`, `edit`, `remove`) defined in inspect.md, and settled: a mark
-      given a value logs `edit` though marks build, `false` on a mark
-      `remove` as `none` does, `none` on a primitive `edit`
-      (`04-extension/004-mark-values`, `03-attribute/005-values`); the miss
-      texts in inspect.md ("but it has no marks", "its owner to match ... but it
-      doesn't", "an owner ... but none does"), and a block's rule shown as
-      `parent::child > *` where declaration.md writes `> child`; a list's
-      lines in text:
-      `empty` printed as `[]` and `none` as `~~~ null` today, to settle; an
-      `exclude()` line printed as `---` without the value it took out
 
 ### Before closing
 
@@ -127,19 +67,18 @@ turn. An expected error or warning carries its
       fails the build, its code `declared-error`
 - [ ] the unit specs: only what the corpus can't observe stays, in the new
       vocabulary; the rest becomes cases
-- [ ] `evals/baked-coverage/` and the evals' setups in the new syntax;
-      `sample/`'s commented-out parts back in as they're built. The coverage
-      sheets' rules take the answers settled 2026-11-09/10, whose numbers they
-      no longer cite: ref lists `ref(type)*` (G2); `attr()` in a filter reading
-      the rule's node (G4); every `$def` a kind, so plain data is child nodes
-      (G5); `:nth-child(n of S)` and `:nth-last-child(n of S)` for counts, not
-      `:count()` (G10, U7); API values as API target nodes (G11, in the
-      roadmap's More Targets); calls in a target kind, not in JSON (G6's rest);
-      `error:` for assertions (G15); edits skipping kinds without the attribute
-      (U1); target values never read, so written from the members (U3); data
-      kinds as target schema kinds (U9); `add(--locale-keys, ...)` for `l(...)`
-      and runtime lookup keys (U14); backticks for exact names, `` #`int?` ``
-      (Q3)
+- [ ] `evals/baked-coverage/` and the evals' setups in the new syntax. The
+      coverage sheets' rules take the answers settled 2026-11-09/10, whose
+      numbers they no longer cite: ref lists `ref(type)*` (G2); `attr()` in a
+      filter reading the rule's node (G4); every `$def` a kind, so plain data is
+      child nodes (G5); `:nth-child(n of S)` and `:nth-last-child(n of S)` for
+      counts, not `:count()` (G10, U7); API values as API target nodes (G11, in
+      the roadmap's More Targets); calls in a target kind, not in JSON (G6's
+      rest); `error:` for assertions (G15); edits skipping kinds without the
+      attribute (U1); target values never read, so written from the members
+      (U3); data kinds as target schema kinds (U9); `add(--locale-keys, ...)`
+      for `l(...)` and runtime lookup keys (U14); backticks for exact names, ``
+      #`int?` `` (Q3)
 - [ ] the agent docs, [language.md](docs/agents/language.md),
       [cli.md](docs/agents/cli.md) and [inspect.md](docs/agents/inspect.md), in
       the new syntax, from the settled human docs

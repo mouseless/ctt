@@ -1,0 +1,12 @@
+- command: bake inspect source 'node#customer' --misses
+  match: exact
+  expected:
+  - target: source
+    selector: node#customer
+    id: false
+    misses: true
+    nodes:
+    - node: Customer
+      kind: node
+      names: []
+    hint: null

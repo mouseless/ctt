@@ -1,7 +1,7 @@
 - command: bake inspect source 'node#later-wins'
   expected:
-  - members:
-    - member: LaterWins
+  - nodes:
+    - node: LaterWins
       names:
       - name: flag
         history:

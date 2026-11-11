@@ -1,7 +1,7 @@
 - command: bake inspect source 'parent#nested::first'
   expected:
-  - members:
-    - member: Nested
+  - nodes:
+    - node: Nested
       names:
       - name: first
         history:
@@ -9,8 +9,8 @@
         - {standing: false, action: edit, result: applied, value: plain, rule: {order: M~B+0010}}
 - command: bake inspect source 'parent#own child::path'
   expected:
-  - members:
-    - member: Own.xcdf6ff2dd37eff7b
+  - nodes:
+    - node: Own.xcdf6ff2dd37eff7b
       names:
       - name: path
         history:

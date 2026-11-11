@@ -1,5 +1,5 @@
 - command: bake inspect source 'node'
   expected:
-  - members:
-    - member: Unchanged
+  - nodes:
+    - node: Unchanged
       names: []

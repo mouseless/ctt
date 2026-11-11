@@ -1,14 +1,14 @@
 - command: bake inspect source 'Parent.xb7ecd1' --id
   expected:
-  - members:
-    - member: Parent.xb7ecd197897c9253
+  - nodes:
+    - node: Parent.xb7ecd197897c9253
 - command: bake inspect source 'Parent.xb7ecd' --id
   expected:
-  - members: []
+  - nodes: []
 - command: bake inspect source 'child::prefix' --misses
   expected:
-  - members:
-    - member: Parent.x562f2f596145ba5f
+  - nodes:
+    - node: Parent.x562f2f596145ba5f
       names:
       - name: prefix
         history:

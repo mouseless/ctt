@@ -16,9 +16,9 @@ module Bake
     plain_error InspectSelectorError, UsageError, target : String,
       message: "inspect needs a selector, as in bake inspect #{target} 'type#order'"
     plain_error InspectTargetError, UsageError,
-      message: "inspect needs a target, as in bake inspect annotations 'type#order'"
+      message: "inspect needs a target, as in bake inspect source 'type#order'"
     plain_error InspectTargetFirstError, UsageError,
-      message: "inspect needs a target first, as in bake inspect annotations 'type'"
+      message: "inspect needs a target first, as in bake inspect source 'type'"
     plain_error LimitError, UsageError, value : String,
       message: "--limit takes a number of lines above 0, not '#{value}'"
     plain_error MissingValueError, UsageError, option : String, message: "Missing value for #{option}"

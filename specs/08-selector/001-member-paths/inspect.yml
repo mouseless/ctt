@@ -1,7 +1,7 @@
 - command: bake inspect annotations 'method#delete'
   expected:
-  - members:
-    - member: Customer.Delete
+  - nodes:
+    - node: Customer.Delete
       names:
       - name: dangerous
         history:
@@ -9,23 +9,23 @@
           action: add
           result: applied
           rule: {line: 11}
-    - member: Order.Delete
+    - node: Order.Delete
       names: []
 - command: bake inspect annotations 'type#customer'
   expected:
-  - members:
-    - member: Customer
+  - nodes:
+    - node: Customer
       names:
       - name: entity
         history:
         - {standing: true, action: init, result: applied}
 - command: bake inspect annotations 'method#delete::dangerous' --misses
   expected:
-  - members:
-    - member: Customer.Delete
+  - nodes:
+    - node: Customer.Delete
       names:
       - {name: dangerous, rules: 1}
-    - member: Order.Delete
+    - node: Order.Delete
       names:
       - name: dangerous
         history:
@@ -35,11 +35,11 @@
           rule: {line: 11}
 - command: bake inspect annotations 'parameter#id::key' --misses
   expected:
-  - members:
-    - member: Customer.Delete.id
+  - nodes:
+    - node: Customer.Delete.id
       names:
       - {name: key, rules: 1}
-    - member: Customer.Update.id
+    - node: Customer.Update.id
       names:
       - name: key
         history:
@@ -47,7 +47,7 @@
           result: missed
           expected: expected an owner to match method#delete but none does
           rule: {line: 20}
-    - member: Order.Delete.id
+    - node: Order.Delete.id
       names:
       - name: key
         history:
@@ -57,14 +57,14 @@
           rule: {line: 20}
 - command: bake inspect annotations 'type#customer::secret' --misses
   expected:
-  - members:
-    - member: Customer
+  - nodes:
+    - node: Customer
       names:
       - {name: secret, rules: 0}
 - command: bake inspect annotations 'method#delete' --misses
   expected:
-  - members:
-    - member: Customer.Delete
+  - nodes:
+    - node: Customer.Delete
       names:
       - name: key
         history:
@@ -72,7 +72,7 @@
           result: missed
           expected: expected kind to be parameter but it is method
           rule: {line: 20}
-    - member: Order.Delete
+    - node: Order.Delete
       names:
       - name: dangerous
         history:
@@ -88,8 +88,8 @@
           rule: {line: 20}
 - command: bake inspect annotations 'method#delete::dangerous'
   expected:
-  - members:
-    - member: Customer.Delete
+  - nodes:
+    - node: Customer.Delete
       names:
       - name: dangerous
         history:
@@ -97,14 +97,14 @@
           action: add
           result: applied
           rule: {line: 11}
-    - member: Order.Delete
+    - node: Order.Delete
       names:
       - name: dangerous
         history: []
 - command: bake inspect annotations 'Customer.Delete.id' --id
   expected:
-  - members:
-    - member: Customer.Delete.id
+  - nodes:
+    - node: Customer.Delete.id
       names:
       - name: key
         history:
@@ -114,4 +114,4 @@
           rule: {line: 20}
 - command: bake inspect annotations 'Customer.Nope' --id
   expected:
-  - members: []
+  - nodes: []

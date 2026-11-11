@@ -1,0 +1,5 @@
+/* CASE: An error with a close name suggests it. */
+
+@config {
+  out-dri: "./out";
+}

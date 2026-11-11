@@ -1,0 +1,7 @@
+$ bake inspect source 'Customer.Name' --id
+child Customer.Name
+  (no rules hit; --misses shows why)
+
+$ bake inspect source 'Customer.Nope' --id
+Customer.Nope
+  (nothing matches)

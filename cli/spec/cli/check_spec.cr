@@ -1,29 +1,29 @@
 require "../spec_helper"
 
 describe "bake check" do
-  pending "checks the sheets without writing, summarizing on stderr" do # TEMP: until its case migrates
+  it "checks the sheets without writing, summarizing on stderr" do
     cwd = project_from("12-export/001-export-tree")
 
     actual = cli(["check"], cwd)
 
     actual.code.should eq(0)
     actual.output.should eq("")
-    actual.errors.should match(/\Achecked 1 sheet in \d+\.\d ms\n\z/)
-    File.exists?(cwd / "obj").should be_false
+    actual.errors.should match(/\Achecked 2 sheets in \d+\.\d ms\n\z/)
+    File.exists?(cwd / ".baked").should be_false
   end
 
-  pending "fails check on a build error" do # TEMP: until its case migrates
+  it "fails check on a build error" do
     cwd = CLI_FIXTURES / "15-config" / "901-unknown-setting"
 
     actual = cli(["check"], cwd)
 
     actual.code.should eq(1)
-    actual.errors.should eq("main.bake:2:3: error: unknown setting 'ordr'; did you mean 'order'?\n")
+    actual.errors.should eq("main.bake:4:3: error: unknown setting 'out-dri'; did you mean 'out-dir'? [unknown-name]\n")
   end
 
-  pending "checks without loading the model" do # TEMP: until its case migrates
+  it "checks without loading the tree" do
     schema = (CLI_FIXTURES / "source.schema.json").expand
-    cwd = project_with(%(define metamodel { src: "#{schema}"; }\ndefine model { src: "./missing.json"; }\n))
+    cwd = project_with(%(@import source schema "#{schema}";\n@import source tree "./missing.json";\n))
 
     checked = cli(["check"], cwd)
     run = cli([] of String, cwd)
@@ -32,7 +32,7 @@ describe "bake check" do
     run.code.should eq(1)
   end
 
-  pending "prints check's document with --format json" do # TEMP: until its case migrates
+  it "prints check's document with --format json" do
     cwd = project_from("12-export/001-export-tree")
 
     actual = cli(["check", "--format", "json"], cwd)

@@ -1,7 +1,7 @@
 - command: bake inspect annotations 'method#approve::query' --misses
   expected:
-  - members:
-    - member: Order.Approve
+  - nodes:
+    - node: Order.Approve
       names:
       - name: query
         history:

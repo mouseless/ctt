@@ -1,7 +1,7 @@
 - command: bake inspect source 'node'
   expected:
-  - members:
-    - member: Marked
+  - nodes:
+    - node: Marked
       names:
       - name: marked
         history:
@@ -9,12 +9,12 @@
           action: add
           result: applied
           rule: {reason: auto marks it}
-    - member: Unmarked
+    - node: Unmarked
       names: []
 - command: bake inspect source 'node#unmarked::marked' --misses
   expected:
-  - members:
-    - member: Unmarked
+  - nodes:
+    - node: Unmarked
       names:
       - name: marked
         history:
@@ -24,8 +24,8 @@
           rule: {reason: auto marks it}
 - command: bake inspect source '*'
   expected:
-  - members:
-    - member: Marked
+  - nodes:
+    - node: Marked
       names:
       - name: marked
         history:
@@ -33,7 +33,7 @@
           action: add
           result: applied
           rule: {reason: auto marks it}
-    - member: Marked.Child
+    - node: Marked.Child
       names: []
-    - member: Unmarked
+    - node: Unmarked
       names: []

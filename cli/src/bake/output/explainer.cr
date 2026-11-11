@@ -74,7 +74,10 @@ module Bake::Output
       entries : Array(Baking::TraceEntry),
       misses : Bool,
     ) : NameAnswer
-      list = node.kind.field(name).try { |field| node.kind.items.has_key?(field) || node.kind.list?(field) } || false
+      field = node.kind.field(name)
+      return NameAnswer.new(name, false, misses ? 0 : nil, [] of Line, declared: false) unless field
+
+      list = node.kind.items.has_key?(field) || node.kind.list?(field)
       lines = history(entries, list)
       edited = !node.kind.mark?(name) && !node.kind.node?(name)
       return NameAnswer.new(name, has?(node, name), nil, lines, edited) unless misses
@@ -115,11 +118,21 @@ module Bake::Output
       rule.declarations.map(&.property)
     end
 
-    # How many rules would give `name`, and those that missed the node.
+    # How many rules would give `name` to a node of this kind, and those
+    # that missed the node; a rule naming another kind never tries it.
     private def misses_of(node : Domain::Node, name : String) : {Int32, Array(Line)}
-      rules = @trace.rules.select { |traced| given(traced.rule).any? { |own| same?(own, name) } }
+      rules = @trace.rules.select do |traced|
+        given(traced.rule).any? { |own| same?(own, name) } && tries_kind?(traced.rule, node)
+      end
 
       {rules.size, rules.flat_map { |traced| misses(traced, node) }}
+    end
+
+    # Whether a selector of the rule names the node's kind, or none.
+    private def tries_kind?(rule : Syntax::Rule, node : Domain::Node) : Bool
+      rule.selectors.any? do |selector|
+        selector.compounds.last.filters.select(Filters::KindFilter).all?(&.matches?(node))
+      end
     end
 
     # As the rule found the node when it ran.

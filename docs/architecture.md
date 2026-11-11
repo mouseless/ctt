@@ -297,11 +297,13 @@ field, a mark or a child node's step.
 ### Run
 
 `Program#run` applies the steps one by one, in order, so each sees what the
-earlier ones did. It returns a `Result`: the edited tree, ready to export.
-An `auto` step has no value: it gives a node lacking the field its default, or
-else asks for one, which a later `none` cancels. At the end, every required
-attribute a node lacks fails the run, at where it's declared, and every one an
-`auto` asked for, at the `auto`.
+earlier ones did. It returns a `Result`: the edited tree, ready to export, and
+its checks (`RunChecks`). An `auto` step has no value: it gives a node lacking
+the field its default, or else asks for one, which a later `none` cancels. The
+rules' errors are collected as they run; then every required attribute a node
+lacks fails a build, at where it's declared, and every one an `auto` asked for,
+at the `auto`. Inspect checks only the rules' errors, so it still answers a run
+failing at its end, as the `required-missing` hint asks.
 
 A list of primitives (`Kind#items`) is a set: a step's values join it, each kept
 once, a list function's step (`Action::Function`, `Step#function`) gives what
@@ -395,7 +397,10 @@ Question ─▶ Explainer ─▶ Answer ─┬─▶ AnswerText ─▶ text, sty
 ```
 
 An `Answer` holds, per node, each name with whether the node has it and one list
-of lines, hits and misses, newest first.
+of lines, hits and misses, newest first. A name says whether the node's kind
+declares it, and each trace entry keeps what the sheet wrote for a word or a
+call (`TraceEntry#written`), so text shows `--- none` or `~~~ empty` while JSON
+keeps the value.
 
 `Diagnostic` formats errors and warnings, as text or JSON. `Document` gathers
 everything `--format json` or `yaml` prints, and `Yaml` writes that data as

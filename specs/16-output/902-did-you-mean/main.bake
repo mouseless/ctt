@@ -1,5 +1,0 @@
-config {
-  ordr {
-    annotations: theme base;
-  }
-}

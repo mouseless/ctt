@@ -23,7 +23,11 @@ module Bake::Baking
 
     getter tree : Domain::Tree
 
-    def initialize(@tree : Domain::Tree, @trace : Trace, @replay : Replay? = nil)
+    # What the run found wrong, checked by a build in full and by inspect
+    # for the rules' errors only.
+    getter checks : RunChecks
+
+    def initialize(@tree : Domain::Tree, @trace : Trace, @checks : RunChecks, @replay : Replay? = nil)
     end
 
     # What an export writes; nil for one this run can't produce yet.

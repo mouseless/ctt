@@ -1,9 +1,0 @@
-$ bake inspect annotations 'type#nope'
-type#nope
-  (nothing matches)
-
-$ bake inspect annotations 'type#customer' --misses
-type Customer
-+ entity
-    M±B+0000 +++ type#customer -> main.bake:10:3
-                 i customers are entities

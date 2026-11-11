@@ -1,7 +1,7 @@
 - command: bake inspect source 'child#left'
   expected:
-  - members:
-    - member: First.Left
+  - nodes:
+    - node: First.Left
       names:
       - name: path
         history:
@@ -13,8 +13,8 @@
             selectors: [parent#first child#left, parent#first child#right, parent#second child#left, parent#second child#right]
 - command: bake inspect source 'leaf'
   expected:
-  - members:
-    - member: Second.Right.x728a7ea0180e3985
+  - nodes:
+    - node: Second.Right.x728a7ea0180e3985
       names:
       - name: path
         history:

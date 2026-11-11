@@ -1,0 +1,27 @@
+/* CASE: A selector list shows its order, location and reason once, and each selector's miss. */
+
+@source schema {
+  nodes: node*;
+
+  node {
+    id: string;
+    marked: mark?;
+  }
+}
+
+@source tree {
+  "nodes": [
+    { "id": "First" },
+    { "id": "Second" },
+    { "id": "Third" }
+  ]
+}
+
+@source {
+  /* first and second are marked */
+  node#first, node#second { marked: auto; }
+
+  node#second !+10 { marked: none; }
+
+  node#third { marked: auto; }
+}

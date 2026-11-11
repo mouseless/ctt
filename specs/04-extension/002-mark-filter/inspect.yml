@@ -1,17 +1,17 @@
 - command: bake inspect source 'node::given' --misses
   expected:
-  - members:
-    - member: Filtered
+  - nodes:
+    - node: Filtered
       names:
       - {name: given, rules: 1}
-    - member: Unmarked
+    - node: Unmarked
       names:
       - name: given
         history:
         - action: add
           result: missed
           expected: expected .filtered but it has no marks
-    - member: OtherMarks
+    - node: OtherMarks
       names:
       - name: given
         history:

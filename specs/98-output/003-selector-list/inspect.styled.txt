@@ -1,0 +1,18 @@
+$ bake inspect source 'node#second'
+[light-blue]node Second[/]
+[red]-[/] [magenta]marked[/]
+    [gray bold]M±B+0010[/] [red]---[/] [green]none[/] node#second → [gray link]main.bake:24:3[/]
+    [gray strike]M±B+0000 +++ node#first, node#second → [/][gray strike link]main.bake:22:3[/]
+                 [cyan bold]i[/] [gray italic]first and second are marked[/]
+
+$ bake inspect source 'node#third::marked' --misses
+[light-blue]node Third[/]
+[green]+[/] [magenta]marked[/]
+    [gray bold]M±B+0010[/] [gray]...[/] node#second → [gray link]main.bake:24:3[/]
+                 [yellow bold]![/] [gray italic]expected ID to be [/][gray bold italic]#second[/][gray italic] but it is [/][gray bold italic]#third[/]
+    [gray bold]M±B+0000[/] [green]+++[/] node#third → [gray link]main.bake:26:3[/]
+    [gray bold]M±B+0000[/] [gray]...[/] node#first[gray], node#second[/] → [gray link]main.bake:22:3[/]
+                 [cyan bold]i[/] [gray italic]first and second are marked[/]
+                 [yellow bold]![/] [gray italic]expected ID to be [/][gray bold italic]#first[/][gray italic] but it is [/][gray bold italic]#third[/]
+             [gray]...[/] [gray]node#first, [/]node#second
+                 [yellow bold]![/] [gray italic]expected ID to be [/][gray bold italic]#second[/][gray italic] but it is [/][gray bold italic]#third[/]

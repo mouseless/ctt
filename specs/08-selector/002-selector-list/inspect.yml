@@ -1,7 +1,7 @@
 - command: bake inspect annotations 'type#customer'
   expected:
-  - members:
-    - member: Customer
+  - nodes:
+    - node: Customer
       names:
       - name: marked
         history:
@@ -14,8 +14,8 @@
             selectors: [type#customer, method#cancel]
 - command: bake inspect annotations 'method#cancel'
   expected:
-  - members:
-    - member: Order.Cancel
+  - nodes:
+    - node: Order.Cancel
       names:
       - name: marked
         history:
@@ -28,8 +28,8 @@
             selectors: [type#customer, method#cancel]
 - command: bake inspect annotations 'method#approve::marked' --misses
   expected:
-  - members:
-    - member: Order.Approve
+  - nodes:
+    - node: Order.Approve
       names:
       - name: marked
         history:

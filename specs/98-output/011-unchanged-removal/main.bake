@@ -1,0 +1,26 @@
+/* CASE: A rule that hit but changed nothing says so. */
+
+@require "../../layers";
+
+@source schema {
+  nodes: node*;
+
+  node {
+    id: string;
+    dangerous: mark?;
+  }
+}
+
+@source tree {
+  "nodes": [
+    { "id": "Cancel" }
+  ]
+}
+
+@source {
+  /* the mark is an override, so it runs after the removal */
+  node#cancel !override { dangerous: auto; }
+
+  /* a cancelled node can be reopened */
+  node#cancel { dangerous: none; }
+}

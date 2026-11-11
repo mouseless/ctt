@@ -39,7 +39,7 @@ module Bake::Output
       answer.nodes.each do |found|
         lines << heading(found.node.label)
         lines << INDENT + @paint.gray(answer.question.misses ? UNTRIED : NO_HITS) if found.names.empty?
-        found.names.each { |name| name_lines(name, lines) }
+        found.names.each { |name| name_lines(found.node, name, lines) }
       end
       answer.stopped.try do |limit|
         stopped = "(stopped at #{limit} #{limit == 1 ? "line" : "lines"}; narrow the selector or raise --limit)"
@@ -68,7 +68,7 @@ module Bake::Output
     # overrode struck below it, misses where their rules ran. A note only
     # where no line can say why: no rule adds or sets the name, or without
     # misses, nothing hit it.
-    private def name_lines(name : NameAnswer, lines : Array(String)) : Nil
+    private def name_lines(node : Domain::Node, name : NameAnswer, lines : Array(String)) : Nil
       sign, color = HAS[name.has]
       lines << "#{@paint.style(sign, color)}#{GAP}#{@paint.style(name.name, :magenta)}"
       # A rule missing on several of its selectors gives its order, location
@@ -82,8 +82,10 @@ module Bake::Output
         previous = line.as?(MissLine).try(&.rule.position)
       end
 
-      if name.rules == 0
-        lines << INDENT * 2 + @paint.gray("(no rule #{name.edited ? "edits" : "adds"} #{name.name})")
+      if !name.declared
+        lines << INDENT * 2 + @paint.gray("(#{node.kind.keyword} has no #{name.name})")
+      elsif name.rules == 0
+        lines << INDENT * 2 + @paint.gray("(no rule gives #{name.name})")
       elsif name.rules.nil? && name.lines.empty?
         lines << INDENT * 2 + @paint.gray(NO_HITS)
       end
@@ -152,12 +154,17 @@ module Bake::Output
       end
     end
 
-    # `+++`, `---`, or `~~~` and the value it set.
+    # `+++`, `---`, or `~~~` and the value it set; a value the sheet writes
+    # as a word or a call shows as written: `--- none`, `~~~ empty`.
     private def marker(entry : Baking::TraceEntry) : String
       symbol, color = VERBS[entry.verb]? || {EDIT, Colorize::ColorANSI::Yellow}
-      value = entry.value.try { |text| @paint.style(text, :green) } if symbol == EDIT
+      value = shown(entry, symbol).try { |text| @paint.style(text, :green) }
 
       [@paint.style(symbol, color), value].compact.join(GAP)
+    end
+
+    private def shown(entry : Baking::TraceEntry, symbol : String) : String?
+      entry.written || (entry.value if symbol == EDIT)
     end
 
     private def winner(entry : Baking::TraceEntry) : String
@@ -171,7 +178,8 @@ module Bake::Output
 
     private def overridden(entry : Baking::TraceEntry) : String
       rule = entry.rule
-      symbol = VERBS[entry.verb]?.try(&.[0]) || [EDIT, entry.value].compact.join(GAP)
+      verb = VERBS[entry.verb]?.try(&.[0]) || EDIT
+      symbol = [verb, shown(entry, verb)].compact.join(GAP)
       return @paint.struck(INDENT * 2, [{INIT + GAP + symbol, nil}]) unless rule
 
       arrow = GAP + @paint.arrow + GAP

@@ -1,3 +1,3 @@
 expected:
 - { code: unknown-attribute, line: 17, column: 9, message: "parent has no attribute 'chlid'; did you mean 'child'?" }
-- { code: unknown-attribute, line: 18, column: 4, message: "member has no attribute 'chlid'; did you mean 'child'?" }
+- { code: unknown-attribute, line: 18, column: 4, message: "no kind has an attribute 'chlid'; did you mean 'child'?" }

@@ -1,7 +1,7 @@
 - command: bake inspect source 'node::aliases'
   expected:
-  - members:
-    - member: Listed
+  - nodes:
+    - node: Listed
       names:
       - name: aliases
         history:

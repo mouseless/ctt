@@ -1,0 +1,29 @@
+/* CASE: A node no rule tries says so. */
+
+@source schema {
+  nodes: node*;
+  others: other*;
+
+  node {
+    id: string;
+    marked: mark?;
+  }
+
+  other {
+    id: string;
+    marked: mark?;
+  }
+}
+
+@source tree {
+  "nodes": [
+    { "id": "Customer" }
+  ],
+  "others": [
+    { "id": "Other" }
+  ]
+}
+
+@source {
+  other { marked: auto; }
+}

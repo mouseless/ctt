@@ -1,7 +1,7 @@
 - command: bake inspect source 'parent::children' --misses
   expected:
-  - members:
-    - member: Parent
+  - nodes:
+    - node: Parent
       names:
       - name: children
         history:
@@ -10,8 +10,8 @@
         - {standing: true, action: add, result: applied, rule: {line: 24}}
 - command: bake inspect source 'parent child#tree::path'
   expected:
-  - members:
-    - member: Parent.tree
+  - nodes:
+    - node: Parent.tree
       names:
       - name: path
         history:

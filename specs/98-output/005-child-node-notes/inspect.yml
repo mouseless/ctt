@@ -1,0 +1,88 @@
+- command: bake inspect source 'node#order'
+  match: exact
+  expected:
+  - target: source
+    selector: node#order
+    id: false
+    misses: false
+    nodes:
+    - node: Order
+      kind: node
+      names:
+      - name: held
+        has: true
+        declared: true
+        history:
+        - standing: true
+          action: add
+          result: applied
+          value: null
+          paths: [0]
+          rule:
+            file: main.bake
+            line: 26
+            column: 3
+            order: M±B+0000
+            selectors: [node#order]
+            reason: orders get a route
+    hint: null
+- command: bake inspect source 'held'
+  match: exact
+  expected:
+  - target: source
+    selector: held
+    id: false
+    misses: false
+    nodes:
+    - node: Order.xa0d529c28f423cae
+      kind: held
+      names:
+      - name: path
+        has: true
+        declared: true
+        history:
+        - standing: true
+          action: edit
+          result: applied
+          value: orders
+          paths: [0]
+          rule:
+            file: main.bake
+            line: 27
+            column: 11
+            order: M~B+0000
+            selectors: [node#order::held > *]
+            reason: null
+      - name: rank
+        has: true
+        declared: true
+        history:
+        - standing: true
+          action: edit
+          result: applied
+          value: 2
+          paths: [0]
+          rule:
+            file: main.bake
+            line: 27
+            column: 11
+            order: M~B+0000
+            selectors: [node#order::held > *]
+            reason: null
+      - name: hidden
+        has: true
+        declared: true
+        history:
+        - standing: true
+          action: edit
+          result: applied
+          value: false
+          paths: [0]
+          rule:
+            file: main.bake
+            line: 27
+            column: 11
+            order: M~B+0000
+            selectors: [node#order::held > *]
+            reason: null
+    hint: null

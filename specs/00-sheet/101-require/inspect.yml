@@ -1,7 +1,7 @@
 - command: bake inspect source 'node#set-by-base'
   expected:
-  - members:
-    - member: SetByBase
+  - nodes:
+    - node: SetByBase
       names:
       - name: flag
         history:

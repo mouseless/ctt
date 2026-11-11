@@ -1,25 +1,25 @@
 require "../spec_helper"
 
 describe "bake arguments" do
-  pending "reads main.bake in the folder given as the entry" do # TEMP: until its case migrates
+  it "reads main.bake in the folder given as the entry" do
     cwd = project_from("12-export/001-export-tree")
 
     actual = cli([".", "run"], cwd)
 
     actual.code.should eq(0)
-    actual.output.should eq("wrote obj/model.baked.json\n")
+    actual.output.should eq("wrote .baked/source.json\n")
   end
 
-  pending "reads main.bake in a folder given by name" do # TEMP: until its case migrates
+  it "reads main.bake in a folder given by name" do
     cwd = CLI_FIXTURES / "12-export"
 
-    actual = cli(["001-export-tree", "inspect", "annotations", "type"], cwd)
+    actual = cli(["001-export-tree", "inspect", "source", "node"], cwd)
 
     actual.code.should eq(0)
-    actual.output.should eq("type Customer\n+ entity\n    M±B+0000 +++ type -> 001-export-tree/main.bake:13:3\n")
+    actual.output.should eq("node Exported\n+ flag\n    M~B+0000 ~~~ true node -> 001-export-tree/main.bake:14:3\n")
   end
 
-  pending "reads a command's name as the command, even when a folder has it" do # TEMP: until its case migrates
+  it "reads a command's name as the command, even when a folder has it" do
     cwd = project_from("12-export/001-export-tree")
     Dir.mkdir(cwd / "run")
     File.write(cwd / "run" / "main.bake", "unknown-block\n")
@@ -27,7 +27,7 @@ describe "bake arguments" do
     command = cli(["run"], cwd)
     folder = cli(["./run"], cwd)
 
-    command.output.should eq("wrote obj/model.baked.json\n")
+    command.output.should eq("wrote .baked/source.json\n")
     folder.errors.should start_with("run/main.bake:1:1: error:")
   end
 
@@ -87,12 +87,12 @@ describe "bake arguments" do
   end
 
   {
-    ["inspect", "annotations", "type", "--dry"] => "--dry",
-    ["check", "--dry"]                          => "--dry",
-    ["--skip-functions"]                        => "--skip-functions",
-    ["check", "--misses"]                       => "--misses",
-    ["--id"]                                    => "--id",
-    ["run", "--limit", "5"]                     => "--limit",
+    ["inspect", "source", "node", "--dry"] => "--dry",
+    ["check", "--dry"]                     => "--dry",
+    ["--skip-functions"]                   => "--skip-functions",
+    ["check", "--misses"]                  => "--misses",
+    ["--id"]                               => "--id",
+    ["run", "--limit", "5"]                => "--limit",
   }.each do |args, option|
     it "rejects #{option} outside its command: #{args.join(" ")}" do
       cwd = CLI_FIXTURES / "12-export" / "001-export-tree"

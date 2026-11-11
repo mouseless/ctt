@@ -1,0 +1,2 @@
+main.bake:15:10: error: node has no attribute 'entty'; did you mean 'entity'? [unknown-attribute]
+main.bake:17:11: error: child has no attribute 'dangeros'; did you mean 'dangerous'? [unknown-attribute]

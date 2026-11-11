@@ -1,7 +1,7 @@
 - command: bake inspect source 'child::reached' --misses
   expected:
-  - members:
-    - member: Parent.Kid
+  - nodes:
+    - node: Parent.Kid
       names:
       - name: reached
         history:
@@ -10,8 +10,8 @@
           expected: expected its owner to match node[flag] but it doesn't
 - command: bake inspect source 'node::marked' --misses
   expected:
-  - members:
-    - member: Parent
+  - nodes:
+    - node: Parent
       names:
       - name: marked
         history:

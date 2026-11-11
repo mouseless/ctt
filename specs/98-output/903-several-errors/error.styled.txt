@@ -1,0 +1,2 @@
+[bold link]main.bake:15:10:[/] [red bold]error:[/] node has no attribute 'entty'; did you mean 'entity'? [[unknown-attribute]]
+[bold link]main.bake:17:11:[/] [red bold]error:[/] child has no attribute 'dangeros'; did you mean 'dangerous'? [[unknown-attribute]]

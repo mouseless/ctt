@@ -1,7 +1,7 @@
 - command: bake inspect source 'child::relative'
   expected:
-  - members:
-    - member: Boxed.x6ac293d12fc34761.xb020c00f5b36cf8f
+  - nodes:
+    - node: Boxed.x6ac293d12fc34761.xb020c00f5b36cf8f
       names:
       - name: relative
         history:
@@ -13,16 +13,16 @@
             selectors: [parent > box > child]
 - command: bake inspect source 'parent#boxed child::stepped' --misses
   expected:
-  - members:
-    - member: Boxed.x6ac293d12fc34761.xb020c00f5b36cf8f
+  - nodes:
+    - node: Boxed.x6ac293d12fc34761.xb020c00f5b36cf8f
       names:
       - name: stepped
         history:
         - {action: edit, result: missed, expected: "expected its owner to match parent but it doesn't"}
 - command: bake inspect source 'parent#boxed box::topmost' --misses
   expected:
-  - members:
-    - member: Boxed.x6ac293d12fc34761
+  - nodes:
+    - node: Boxed.x6ac293d12fc34761
       names:
       - name: topmost
         history:

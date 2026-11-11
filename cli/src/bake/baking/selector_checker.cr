@@ -2,8 +2,8 @@ module Bake::Baking
   # Checks a rule's selectors against the schema: their kinds, and the
   # attributes their filters read.
   class SelectorChecker
-    # How messages name a node of no particular kind.
-    ANY_KIND = "member"
+    # A compound naming no kind, as `*` writes it.
+    ANY_KIND = "*"
 
     @kinds : Set(String)
 
@@ -53,7 +53,7 @@ module Bake::Baking
       nil
     end
 
-    # The kind a compound names, as messages say it: `type`, or `member`.
+    # The kind a compound names: `type`, or `*` for any.
     def self.kind_of(compound : Syntax::Compound) : String
       compound.filters.find(&.is_a?(Filters::KindFilter)).try(&.name) || ANY_KIND
     end
@@ -81,9 +81,10 @@ module Bake::Baking
       kinds = kind ? [kind] : schema.kinds.values
       return if kinds.any?(&.field(part.name))
 
-      name = kind.try(&.keyword) || ANY_KIND
       known = kinds.flat_map(&.fields).uniq.map { |field| Domain::Naming.kebab(field) }
-      raise UnknownAttributeError.new(part.position, name, part.name, known)
+      raise AnyKindAttributeError.new(part.position, part.name, known) unless kind
+
+      raise UnknownAttributeError.new(part.position, kind.keyword, part.name, known)
     end
 
     # `type.entty`, `type[rnk]`: a filter's attribute is the compound's

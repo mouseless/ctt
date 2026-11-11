@@ -1,7 +1,7 @@
 - command: bake inspect source 'node#marked::pointing' --misses
   expected:
-  - members:
-    - member: Marked
+  - nodes:
+    - node: Marked
       names:
       - name: pointing
         history:
@@ -10,8 +10,8 @@
           expected: expected .target but it has no target
 - command: bake inspect source 'node#to-other::to-marked' --misses
   expected:
-  - members:
-    - member: ToOther
+  - nodes:
+    - node: ToOther
       names:
       - name: to-marked
         history:

@@ -26,7 +26,7 @@ module Bake::Output
         @json.field "selector", question.selector
         @json.field "id", question.id
         @json.field "misses", question.misses
-        @json.field("members") { @json.array { answer.nodes.each { |found| node_json(found) } } }
+        @json.field("nodes") { @json.array { answer.nodes.each { |found| node_json(found) } } }
         @json.field "truncated", true if answer.stopped
         @json.field "hint", answer.hint.try { |step| NextStepText.render(step) }
       end
@@ -34,7 +34,7 @@ module Bake::Output
 
     private def node_json(found : NodeAnswer) : Nil
       @json.object do
-        @json.field "member", found.node.ref_id
+        @json.field "node", found.node.ref_id
         @json.field "kind", found.node.kind.keyword
         @json.field("names") { @json.array { found.names.each { |name| name_json(name) } } }
       end
@@ -44,6 +44,7 @@ module Bake::Output
       @json.object do
         @json.field "name", name.name
         @json.field "has", name.has
+        @json.field "declared", name.declared
         name.rules.try { |rules| @json.field "rules", rules }
         @json.field("history") { @json.array { name.lines.each { |line| line_json(line, name) } } }
       end

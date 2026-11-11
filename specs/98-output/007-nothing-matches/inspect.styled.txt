@@ -1,0 +1,13 @@
+$ bake inspect source 'node#missing'
+[light-blue]node#missing[/]
+  [gray](nothing matches)[/]
+
+$ bake inspect source 'node::label' --misses
+[light-blue]node Plain[/]
+[red]-[/] [magenta]label[/]
+    [gray](node has no label)[/]
+
+$ bake inspect source 'node::rank' --misses
+[light-blue]node Plain[/]
+[red]-[/] [magenta]rank[/]
+    [gray](no rule gives rank)[/]

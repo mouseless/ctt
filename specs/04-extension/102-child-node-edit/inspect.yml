@@ -1,7 +1,7 @@
 - command: bake inspect source 'parent#edited child'
   expected:
-  - members:
-    - member: Edited.xaff0d2666743615c
+  - nodes:
+    - node: Edited.xaff0d2666743615c
       kind: child
       names:
       - name: path
@@ -10,15 +10,15 @@
         - {standing: false, action: init, result: applied, value: tree}
 - command: bake inspect source 'child' --misses
   expected:
-  - members:
-    - member: Edited.xaff0d2666743615c
+  - nodes:
+    - node: Edited.xaff0d2666743615c
       names:
       - name: path
         history:
         - {action: edit, result: missed, expected: 'expected an owner to match parent#childless but none does'}
         - {standing: true, action: edit, result: applied, value: edited}
         - {standing: false, action: init, result: applied, value: tree}
-    - member: Other.x1cd1a15de82c5dbe
+    - node: Other.x1cd1a15de82c5dbe
       names:
       - name: path
         history:

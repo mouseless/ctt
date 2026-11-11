@@ -5,7 +5,7 @@ module Bake::Baking
   # -1 for the tree. `unchanged` is a hit that changed nothing: an `auto`
   # finding a value, a removal with nothing to remove.
   record TraceEntry, verb : String, subject : String, rule : Syntax::Rule?, order : String?, paths : Array(Int32),
-    value : String?, rank : Int32 = -1, unchanged : Bool = false
+    value : String?, rank : Int32 = -1, unchanged : Bool = false, written : String? = nil
   # `order` is the rule's own, by its first declaration. `changing` says
   # whether its matches can change during the run: its selectors read
   # attributes or child nodes.
@@ -71,7 +71,17 @@ module Bake::Baking
     def record(node : Domain::Node, step : Step, verb : String, value : String? = nil, unchanged : Bool = false) : Nil
       return unless recording?
 
-      log(node, TraceEntry.new(verb, step.name, step.rule, step.order, step.paths(node), value, unchanged: unchanged))
+      entry = TraceEntry.new(verb, step.name, step.rule, step.order, step.paths(node), value, unchanged: unchanged,
+        written: Trace.written(step.declaration.value))
+      log(node, entry)
+    end
+
+    # A value as the sheet writes it, where it's a word or a call: `none`,
+    # `empty`, `exclude("d")`; nil for a literal, shown by its JSON.
+    def self.written(value : Syntax::Value) : String?
+      case value.kind
+      when .null?, .empty?, .call? then value.to_s
+      end
     end
 
     def log(node : Domain::Node, entry : TraceEntry) : Nil

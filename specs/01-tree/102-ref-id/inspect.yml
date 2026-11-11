@@ -1,7 +1,7 @@
 - command: bake inspect source 'node'
   expected:
-  - members:
-    - member: Dotted\.Name
+  - nodes:
+    - node: Dotted\.Name
       names:
       - name: flag
         history:
@@ -13,11 +13,11 @@
             selectors: [node#dotted\.name]
 - command: bake inspect source 'Dotted\.Name.Child' --id
   expected:
-  - members:
-    - member: Dotted\.Name.Child
+  - nodes:
+    - node: Dotted\.Name.Child
       names: []
 - command: bake inspect source 'Back\\Slash' --id
   expected:
-  - members:
-    - member: Back\\Slash
+  - nodes:
+    - node: Back\\Slash
       names: []

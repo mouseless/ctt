@@ -1,7 +1,7 @@
 - command: bake inspect source 'child'
   expected:
-  - members:
-    - member: Nested.x1d3811a8c953b813
+  - nodes:
+    - node: Nested.x1d3811a8c953b813
       names:
       - name: path
         history:

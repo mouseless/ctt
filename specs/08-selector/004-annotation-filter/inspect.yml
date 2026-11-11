@@ -1,7 +1,7 @@
 - command: bake inspect annotations 'type::main-route' --misses
   expected:
-  - members:
-    - member: Customer
+  - nodes:
+    - node: Customer
       names:
       - name: main-route
         history:
@@ -9,10 +9,10 @@
           result: missed
           expected: expected [path="orders"] on .ui-route but path is "customers"
           rule: {line: 16}
-    - member: Order
+    - node: Order
       names:
       - {name: main-route, rules: 1}
-    - member: Product
+    - node: Product
       names:
       - name: main-route
         history:

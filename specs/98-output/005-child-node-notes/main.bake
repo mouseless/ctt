@@ -1,0 +1,33 @@
+/* CASE: A child node built by a block shows under its own heading, its ID generated and short. */
+
+@source schema {
+  nodes: node*;
+
+  node {
+    id: string;
+    held: held?;
+  }
+
+  held {
+    path: string?;
+    rank: number?;
+    hidden: boolean?;
+  }
+}
+
+@source tree {
+  "nodes": [
+    { "id": "Order" }
+  ]
+}
+
+@source {
+  /* orders get a route */
+  node#order {
+    held: {
+      path: "orders";
+      rank: 2;
+      hidden: false;
+    }
+  }
+}

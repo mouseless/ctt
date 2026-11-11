@@ -1,7 +1,7 @@
 - command: bake inspect source 'node'
   expected:
-  - members:
-    - member: Given
+  - nodes:
+    - node: Given
       names: []
-    - member: x52d03d2780af79a7
+    - node: x52d03d2780af79a7
       names: []

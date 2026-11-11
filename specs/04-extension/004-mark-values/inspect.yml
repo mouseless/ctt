@@ -1,7 +1,7 @@
 - command: bake inspect source 'node#truthy'
   expected:
-  - members:
-    - member: Truthy
+  - nodes:
+    - node: Truthy
       names:
       - name: default-false
         history:
@@ -24,8 +24,8 @@
         - {standing: true, action: add, result: applied}
 - command: bake inspect source 'node#falsy'
   expected:
-  - members:
-    - member: Falsy
+  - nodes:
+    - node: Falsy
       names:
       - name: default-true
         history:
@@ -47,8 +47,8 @@
         - {standing: true, action: edit, result: applied, value: 0}
 - command: bake inspect source 'node#falsy::number-selected' --misses
   expected:
-  - members:
-    - member: Falsy
+  - nodes:
+    - node: Falsy
       names:
       - name: number-selected
         history:

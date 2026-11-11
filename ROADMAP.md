@@ -54,12 +54,13 @@ pass-through (PT) from a component to the parts under it (`TabbedPage` to
   a global order's label in inspect: `M±B+0000` keeps four digits, but a
   global offset spans 32 bits (`!global max` would print `+2147483637`), so it
   needs its own eight-character form, something like `########`
-- `inspect --misses` doesn't say why a kind was skipped. A rule whose selector
-  names no kind (`#cancel { entity: auto; }`, `entity` a mark of types only)
-  skips a method `Order.Cancel` by design
-  ([attribute.md](docs/language/attribute.md)), so its answer reads
-  `(no rules hit or missed)`. Say the attribute isn't the node's instead, under
-  the rule's line: `! entity is on type, not method`
+- `inspect --misses` without `::x` doesn't say why a kind was skipped. A rule
+  whose selector names no kind (`#cancel { entity: auto; }`, `entity` a mark of
+  types only) skips a method `Order.Cancel` by design
+  ([attribute.md](docs/language/attribute.md)), so `inspect source '#cancel'
+  --misses` reads `(no rules hit or missed)`; with `::entity` it already says
+  `(method has no entity)`. Say it without `::x` too, under the rule's line:
+  `! entity is on type, not method`
 
 ---
 
@@ -70,18 +71,15 @@ milestone: language maturization
 ## bake: Calls
 
 The calls of [function.md](docs/language/function.md) but the standard
-library's: `select()`, `attr()` with `of` and a fallback, the one-value rule, a
-text function or `attr()` given a list applying to each item, comma lists,
-`none`, and `var()` with `@config`'s custom properties. Calls inside JSON
-objects wait for G6.
+library's: `select()` beyond giving a ref its nodes, `attr()` with `of` and a
+fallback, the one-value rule, a text function or `attr()` given a list applying
+to each item, comma lists, `none`, and `var()` with `@config`'s custom
+properties. Calls inside JSON objects wait for G6.
 
 ## bake: Defaults
 
-- attribute defaults in a schema (`visible: true;`,
-  [attribute.md](docs/language/attribute.md)), filled in when a child node is
-  built
-- `!default` on a declaration, editing only if still empty
-  ([declaration.md](docs/language/declaration.md))
+`!default` on a declaration, editing only if still empty
+([declaration.md](docs/language/declaration.md)).
 
 ## bake: JSON Values
 

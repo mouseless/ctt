@@ -53,8 +53,10 @@ M±O+0000 --- type#order method#cancel -> rules/overrides.bake:3:3
 Under its line, a rule says why it exists after an `i`, and what went wrong
 after a `!`. On a terminal only the marks have colour, `i` cyan and `!` yellow;
 their text is gray italics, values bold, so the rule's line stays the brightest.
-A build is `auto`, a node or a link, `none` clears, and a configure shows the
-value it gave; a miss says what the rule expected, in selector syntax:
+A build is `auto`, a node or a link, and a configure shows the value it gave; a
+value the sheet writes as a word shows as written, `none` removing the attribute
+(`--- none`), `empty` emptying it (`~~~ empty`) and a call taking items out
+(`--- exclude("d")`). A miss says what the rule expected, in selector syntax:
 
 ```text
 $ bake inspect source 'type#order ui-route::path'
@@ -72,7 +74,9 @@ type OrderLine
                  ! expected ID to be #order-lines but it is #order-line
 ```
 
-A miss is judged as the node was when its rule ran, not as it ends up.
+A miss is judged as the node was when its rule ran, not as it ends up. Inspect
+answers a run whose only errors come at its end, a required attribute left
+without a value, so it can show why.
 
 | Line or note                         | Means                                                          |
 | ------------------------------------ | -------------------------------------------------------------- |
@@ -80,6 +84,7 @@ A miss is judged as the node was when its rule ran, not as it ends up.
 | `(no rules hit; --misses shows why)` | no lines yet                                                   |
 | `(no rules hit or missed)`           | with `--misses`: no rule tries this node                       |
 | `(no rule gives dangerous)`          | with `--misses`: it lacks it, no rule tries                    |
+| `(node has no label)`                | `::label` on a node whose kind doesn't declare it              |
 | `! nothing changed`                  | it hit, but changed nothing: often a `none` ordered too early  |
 
 ## Reading an order
@@ -124,6 +129,10 @@ tag Order.x8c01e4                       ← one with a generated ID, shortened t
                                           siblings, 6 digits at least
 (stopped at 1000 lines; narrow the selector or raise --limit)
 ```
+
+`--format json` and `yaml` keep generated IDs whole, and give each line its
+`action`, as its mark: `add` for `+++`, `remove` for `---`, `edit` for `~~~`, a
+miss's what the rule meant to do.
 
 The limit counts a rule's lines, not the messages under them. Each selector of a
 comma list gets its own miss line and warning; the rule's order, location and

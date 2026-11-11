@@ -1,0 +1,151 @@
+- command: bake inspect source 'node'
+  match: exact
+  expected:
+  - target: source
+    selector: node
+    id: false
+    misses: false
+    nodes:
+    - node: Customer
+      kind: node
+      names: []
+    - node: Order
+      kind: node
+      names:
+      - name: path
+        has: true
+        declared: true
+        history:
+        - standing: true
+          action: edit
+          result: applied
+          value: orders
+          paths: [0]
+          rule:
+            file: main.bake
+            line: 22
+            column: 3
+            order: M~B+0000
+            selectors: [node#order]
+            reason: routes are plural
+        - standing: false
+          action: init
+          result: applied
+          value: order
+          paths: []
+          rule: null
+    - node: Product
+      kind: node
+      names: []
+    hint: null
+- command: bake inspect source 'node::path' --misses
+  match: exact
+  expected:
+  - target: source
+    selector: node::path
+    id: false
+    misses: true
+    nodes:
+    - node: Customer
+      kind: node
+      names:
+      - name: path
+        has: true
+        declared: true
+        rules: 2
+        history:
+        - standing: false
+          action: edit
+          result: missed
+          expected: "expected ID to be #product but it is #customer"
+          paths: [0]
+          rule:
+            file: main.bake
+            line: 25
+            column: 3
+            order: M~B+0000
+            selectors: ["node#product[path]"]
+            reason: only a node with a path gets a plural one
+        - standing: false
+          action: edit
+          result: missed
+          expected: "expected ID to be #order but it is #customer"
+          paths: [0]
+          rule:
+            file: main.bake
+            line: 22
+            column: 3
+            order: M~B+0000
+            selectors: [node#order]
+            reason: routes are plural
+    - node: Order
+      kind: node
+      names:
+      - name: path
+        has: true
+        declared: true
+        rules: 2
+        history:
+        - standing: false
+          action: edit
+          result: missed
+          expected: "expected ID to be #product but it is #order"
+          paths: [0]
+          rule:
+            file: main.bake
+            line: 25
+            column: 3
+            order: M~B+0000
+            selectors: ["node#product[path]"]
+            reason: only a node with a path gets a plural one
+        - standing: true
+          action: edit
+          result: applied
+          value: orders
+          paths: [0]
+          rule:
+            file: main.bake
+            line: 22
+            column: 3
+            order: M~B+0000
+            selectors: [node#order]
+            reason: routes are plural
+        - standing: false
+          action: init
+          result: applied
+          value: order
+          paths: []
+          rule: null
+    - node: Product
+      kind: node
+      names:
+      - name: path
+        has: false
+        declared: true
+        rules: 2
+        history:
+        - standing: false
+          action: edit
+          result: missed
+          expected: "expected [path] but path is missing"
+          paths: [0]
+          rule:
+            file: main.bake
+            line: 25
+            column: 3
+            order: M~B+0000
+            selectors: ["node#product[path]"]
+            reason: only a node with a path gets a plural one
+        - standing: false
+          action: edit
+          result: missed
+          expected: "expected ID to be #order but it is #product"
+          paths: [0]
+          rule:
+            file: main.bake
+            line: 22
+            column: 3
+            order: M~B+0000
+            selectors: [node#order]
+            reason: routes are plural
+    hint: null

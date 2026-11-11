@@ -1,2 +1,0 @@
-main.bake:4:15: error: unknown annotation 'entty'
-main.bake:5:17: error: unknown annotation 'dangeros'

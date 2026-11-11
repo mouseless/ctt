@@ -1,0 +1,29 @@
+/* CASE: An answer says when nothing matches, or nothing applies. */
+
+@source schema {
+  nodes: node*;
+  others: other*;
+
+  node {
+    id: string;
+    rank: number?;
+  }
+
+  other {
+    id: string;
+    label: string?;
+  }
+}
+
+@source tree {
+  "nodes": [
+    { "id": "Plain" }
+  ],
+  "others": [
+    { "id": "Other" }
+  ]
+}
+
+@source {
+  other { label: "x"; }
+}

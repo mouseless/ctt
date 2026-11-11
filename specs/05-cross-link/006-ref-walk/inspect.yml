@@ -1,7 +1,7 @@
 - command: bake inspect source 'node#first::reached-from-list' --misses
   expected:
-  - members:
-    - member: First
+  - nodes:
+    - node: First
       names:
       - name: reached-from-list
         history:

@@ -14,9 +14,9 @@ module Bake::Baking
     def run(tree : Domain::Tree, traced : Bool = false) : Result
       before = tree.copy if traced
       trace = Trace.new(rules, traced)
-      execute(tree, trace)
+      requested, errors = execute(tree, trace)
 
-      Result.new(tree, trace, before.try { |copy| Replay.new(self, copy) })
+      Result.new(tree, trace, RunChecks.new(tree, requested, errors), before.try { |copy| Replay.new(self, copy) })
     end
 
     # The run again on `tree`, recording how changing rules found the
@@ -28,7 +28,9 @@ module Bake::Baking
       trace
     end
 
-    private def execute(tree : Domain::Tree, trace : Trace) : Nil
+    # The steps on the tree: what an `auto` asked for, and the rules' errors,
+    # for the run's checks.
+    private def execute(tree : Domain::Tree, trace : Trace) : {Hash({Domain::Node, String}, Position), Array(Error)}
       index = NodeIndex.new(tree.nodes)
       requested = {} of {Domain::Node, String} => Position
       errors = [] of Error
@@ -51,53 +53,8 @@ module Bake::Baking
       end
 
       tree.nodes.each(&.write_referenced_ids)
-      check_required(tree, requested, errors)
-    end
 
-    # Every required attribute has a value by the end, and every one an
-    # `auto` asked for, each missing one reported where it's declared or
-    # asked for, all at once; a missing ID is generated, never missing.
-    private def check_required(
-      tree : Domain::Tree,
-      requested : Hash({Domain::Node, String}, Position),
-      errors : Array(Error),
-    ) : Nil
-      tree.schema.try do |schema|
-        schema.root.required.each do |field, at|
-          next if tree.json[field]?.try { |value| !value.raw.nil? }
-
-          errors << RequiredMissingError.new(at, nil, Domain::Naming.kebab(field))
-        end
-      end
-
-      tree.nodes.each do |node|
-        next unless node.attached?
-
-        node.kind.required.each do |field, at|
-          next if field == node.kind.id_field
-
-          errors << RequiredMissingError.new(at, node, Domain::Naming.kebab(field)) unless node.field(field)
-        end
-      end
-
-      requested.each do |(node, field), at|
-        next unless node.attached?
-        next if node.field(field)
-
-        errors << RequiredMissingError.new(at, node, Domain::Naming.kebab(field), by_rule: true)
-      end
-
-      Errors.fail(in_order(errors))
-    end
-
-    # As errors come: a file's, with no line, first, then each sheet's by
-    # line, sheets as they first come.
-    private def in_order(errors : Array(Error)) : Array(Error)
-      files = {} of String => Int32
-      errors.each_with_index.to_a.sort_by! do |error, index|
-        at = error.diagnostic
-        {at.line ? 1 : 0, files[at.file] ||= files.size, at.line || 0, at.column || 0, index}
-      end.map(&.[0])
+      {requested, errors}
     end
 
     # A node's own field; `none` sets it to null. The first change to a
@@ -139,6 +96,9 @@ module Bake::Baking
       return unchanged(step, node, trace, value) if adding && node.json[field]? == given
 
       requested.delete({node, field}) if value.raw.nil?
+      # A removal with nothing to remove changes nothing.
+      return unchanged(step, node, trace, value) if value.raw.nil? && !node.json.has_key?(field)
+
       if trace.recording?
         before = node.field(step.name)
         trace.start_field(node, step.name, before) if before
@@ -159,10 +119,11 @@ module Bake::Baking
       JSON::Any.new(held | (value.as_a? || [value]))
     end
 
-    # A hit that changed nothing: an `auto` that gave nothing, or `value`
-    # added to a list already holding it.
+    # A hit that changed nothing: an `auto` that gave nothing, `value` added
+    # to a list already holding it, or `none` on what the node lacks.
     private def unchanged(step : Step, node : Domain::Node, trace : Trace, value : JSON::Any? = nil) : Nil
-      trace.record(node, step, verb(step, nil), value.try(&.to_json), unchanged: true)
+      verb = value.try(&.raw.nil?) ? Output::Explainer::REMOVED : verb(step, nil)
+      trace.record(node, step, verb, value.try(&.to_json), unchanged: true)
     end
 
     # `auto` gives a value only to a node lacking one: its default, or none,
@@ -188,6 +149,7 @@ module Bake::Baking
     # nil value, is an add on a mark or a child node.
     private def verb(step : Step, value : JSON::Any?, list : Bool = false) : String
       step.function.try { |function| return function.verb }
+      return Output::Explainer::REMOVED if value.try(&.raw.nil?)
       return Trace::EDITED unless step.action.mark? || step.action.child?
       return Output::Explainer::ADDED unless value
 

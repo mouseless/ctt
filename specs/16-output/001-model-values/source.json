@@ -1,7 +1,0 @@
-{
-  "types": [
-    { "name": "Customer", "$annotations": { "uiRoute": { "path": "customer" } } },
-    { "name": "Order", "$annotations": { "uiRoute": { "path": "order" } } },
-    { "name": "Product" }
-  ]
-}

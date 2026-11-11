@@ -1,4 +1,5 @@
 require "../diagnostics/errors"
+require "../domain/errors"
 
 module Bake::Baking
   include ErrorMacros
@@ -33,20 +34,34 @@ module Bake::Baking
   located_error WrongKindError, field : String, kind : String, node : Domain::Node,
     message: "'#{field}' takes #{Domain::Naming.article(kind)}, not #{node.kind.keyword} '#{node.shown_ref_id}'"
   # A target block inspect can't answer for yet.
-  located_error NotBuiltTargetError, target : String, message: "'inspect #{target}' is not supported yet"
+  located_error NotBuiltTargetError < Domain::UnbuiltError, target : String,
+    message: "'inspect #{target}' is not supported yet"
   # Several values where one is expected, at the first, naming the node.
   located_error TooManyValuesError, field : String, count : Int32, node : Domain::Node,
     message: "'#{field}' takes one value, not #{count}, on #{node.kind.keyword} '#{node.shown_ref_id}'"
   # On a node, or on the root, which isn't one: `node` is nil. `by_rule`:
-  # an `auto` asked for it, not the schema.
+  # an `auto` asked for it, not the schema. A node's next step is inspecting
+  # the attribute's misses on it.
   located_error RequiredMissingError, node : Domain::Node?, attribute : String, by_rule : Bool = false,
     message: "#{RequiredMissingError.owner(node)} is missing '#{attribute}', " \
-             "but #{by_rule ? "this rule" : "the schema"} requires it" do
+             "but #{by_rule ? "this rule" : "the schema"} requires it",
+    hint: RequiredMissingError.next_step(node, attribute) do
     def self.owner(node : Domain::Node?) : String
-      node ? "#{node.kind.keyword} '#{node.ref_id}'" : Domain::Schema::ROOT_SHOWN
+      node ? "#{node.kind.keyword} '#{node.shown_ref_id}'" : Domain::Schema::ROOT_SHOWN
+    end
+
+    def self.next_step(node : Domain::Node?, attribute : String) : Diagnostics::NextStep?
+      node.try do |found|
+        Diagnostics::AskInspect.new(Result::SOURCE, "#{found.shown_ref_id}::#{attribute}", id: true, misses: true)
+      end
     end
   end
 
+  # `*::x`, an attribute no kind has.
+  sheet_error AnyKindAttributeError < Diagnostics::SheetError, attribute : String, attributes : Enumerable(String),
+    message: "no kind has an attribute '#{attribute}'#{Diagnostics::Hint.for(attribute, attributes)}" do
+    CODE = UnknownAttributeError::CODE
+  end
   sheet_error UnknownAttributeError, kind : String, attribute : String, attributes : Enumerable(String),
     message: "#{kind} has no attribute '#{attribute}'#{Diagnostics::Hint.for(attribute, attributes)}"
   # An unknown kind, with the schema's kinds listed.

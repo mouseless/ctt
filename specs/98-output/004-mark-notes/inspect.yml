@@ -1,0 +1,69 @@
+- command: bake inspect source 'child::dangerous' --misses
+  match: exact
+  expected:
+  - target: source
+    selector: child::dangerous
+    id: false
+    misses: true
+    nodes:
+    - node: Order.Delete
+      kind: child
+      names:
+      - name: dangerous
+        has: true
+        declared: true
+        rules: 1
+        history:
+        - standing: true
+          action: add
+          result: applied
+          value: true
+          paths: [0]
+          rule:
+            file: main.bake
+            line: 39
+            column: 3
+            order: M±B+0000
+            selectors: [node.entity child#delete]
+            reason: deleting an entity's child can't be undone
+    - node: Order.Cancel
+      kind: child
+      names:
+      - name: dangerous
+        has: false
+        declared: true
+        rules: 1
+        history:
+        - standing: false
+          action: add
+          result: missed
+          expected: "expected ID to be #delete but it is #cancel"
+          paths: [0]
+          rule:
+            file: main.bake
+            line: 39
+            column: 3
+            order: M±B+0000
+            selectors: [node.entity child#delete]
+            reason: deleting an entity's child can't be undone
+    - node: Draft.Delete
+      kind: child
+      names:
+      - name: dangerous
+        has: false
+        declared: true
+        rules: 1
+        history:
+        - standing: false
+          action: add
+          result: missed
+          expected: expected an owner to match node.entity but none does
+          paths: [0]
+          rule:
+            file: main.bake
+            line: 39
+            column: 3
+            order: M±B+0000
+            selectors: [node.entity child#delete]
+            reason: deleting an entity's child can't be undone
+    hint: null

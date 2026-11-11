@@ -1,36 +1,36 @@
 require "../spec_helper"
 
 describe "bake diagnostics" do
-  pending "reports a mistyped setting with exit code 1" do # TEMP: until its case migrates
+  it "reports a mistyped setting with exit code 1" do
     cwd = CLI_FIXTURES / "15-config" / "901-unknown-setting"
 
     actual = cli([] of String, cwd)
 
     actual.code.should eq(1)
-    actual.errors.should eq("main.bake:2:3: error: unknown setting 'ordr'; did you mean 'order'?\n")
+    actual.errors.should eq("main.bake:4:3: error: unknown setting 'out-dri'; did you mean 'out-dir'? [unknown-name]\n")
   end
 
-  pending "fails on a warning with --mode production" do # TEMP: until its case migrates
+  it "fails on a warning with --mode production" do
     cwd = project_from("13-layer/008-missing-index-entry")
 
     actual = cli(["--mode", "production"], cwd)
 
     actual.code.should eq(1)
-    actual.errors.should eq("main.bake:8:20: error: no layer 'compliance'; 'audit' goes last\n")
+    actual.errors.should eq("main.bake:9:26: error: no tier 'theem', so 'audit' goes last; did you mean 'theme'? [missing-index-entry]\n")
   end
 
-  pending "links locations in the format BAKE_HYPERLINK gives" do # TEMP: until its case migrates
+  it "links locations in the format BAKE_HYPERLINK gives" do
     cwd = CLI_FIXTURES / "15-config" / "901-unknown-setting"
     ENV["BAKE_HYPERLINK"] = "vscode://file{path}:{line}:{column}"
 
     actual = cli(["--color", "always"], cwd)
 
-    actual.errors.should start_with("\e]8;;vscode://file#{cwd / "main.bake"}:2:3\e\\")
+    actual.errors.should start_with("\e]8;;vscode://file#{cwd / "main.bake"}:4:3\e\\")
   ensure
     ENV.delete("BAKE_HYPERLINK")
   end
 
-  pending "takes prod for production and dev for development" do # TEMP: until its case migrates
+  it "takes prod for production and dev for development" do
     cwd = project_from("13-layer/008-missing-index-entry")
 
     prod = cli(["--mode", "prod"], cwd)

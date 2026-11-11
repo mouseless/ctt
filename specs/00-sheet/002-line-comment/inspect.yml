@@ -1,23 +1,23 @@
 - command: bake inspect source 'node#commented'
   expected:
-  - members:
-    - member: Commented
+  - nodes:
+    - node: Commented
       names:
       - name: flag
         history:
         - {standing: true, action: edit, result: applied, value: true, rule: {reason: a line comment is a reason too}}
 - command: bake inspect source 'node#next'
   expected:
-  - members:
-    - member: Next
+  - nodes:
+    - node: Next
       names:
       - name: flag
         history:
         - {standing: true, action: edit, result: applied, value: true, rule: {reason: null}}
 - command: bake inspect source 'node#joined'
   expected:
-  - members:
-    - member: Joined
+  - nodes:
+    - node: Joined
       names:
       - name: flag
         history:

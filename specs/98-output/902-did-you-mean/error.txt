@@ -1,0 +1,1 @@
+main.bake:4:3: error: unknown setting 'out-dri'; did you mean 'out-dir'? [unknown-name]

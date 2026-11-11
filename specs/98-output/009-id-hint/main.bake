@@ -1,0 +1,23 @@
+/* CASE: `--id` finds a node by its ref ID, and says when none has it. */
+
+@source schema {
+  nodes: node*;
+
+  node {
+    id: string;
+    children: child*;
+  }
+
+  child { id: string; }
+}
+
+@source tree {
+  "nodes": [
+    {
+      "id": "Customer",
+      "children": [
+        { "id": "Name" }
+      ]
+    }
+  ]
+}

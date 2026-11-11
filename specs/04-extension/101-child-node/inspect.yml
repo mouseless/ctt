@@ -1,7 +1,7 @@
 - command: bake inspect source 'parent#renewed'
   expected:
-  - members:
-    - member: Renewed
+  - nodes:
+    - node: Renewed
       names:
       - name: child
         history:
@@ -9,16 +9,16 @@
         - {standing: false, action: add, result: applied}
 - command: bake inspect source 'parent#kept::child'
   expected:
-  - members:
-    - member: Kept
+  - nodes:
+    - node: Kept
       names:
       - name: child
         history:
         - {standing: true, action: add, result: unchanged}
 - command: bake inspect source 'parent#renewed child'
   expected:
-  - members:
-    - member: Renewed.x17e1f04b9c3781da
+  - nodes:
+    - node: Renewed.x17e1f04b9c3781da
       kind: child
       names:
       - name: first
@@ -29,8 +29,8 @@
         - {standing: true, action: edit, result: applied, value: block, rule: {selectors: [parent#renewed::child > *]}}
 - command: bake inspect source 'parent#auto child' --misses
   expected:
-  - members:
-    - member: Auto.x26bd9f37dacea8b9
+  - nodes:
+    - node: Auto.x26bd9f37dacea8b9
       names:
       - name: first
         history:

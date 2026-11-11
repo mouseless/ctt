@@ -1,7 +1,7 @@
 - command: bake inspect source 'node#tagged::tags'
   expected:
-  - members:
-    - member: Tagged
+  - nodes:
+    - node: Tagged
       names:
       - name: tags
         history:
@@ -9,8 +9,8 @@
         - {standing: true, action: add, result: applied, value: [sale, new]}
 - command: bake inspect source 'node#emptied::tags'
   expected:
-  - members:
-    - member: Emptied
+  - nodes:
+    - node: Emptied
       names:
       - name: tags
         history:

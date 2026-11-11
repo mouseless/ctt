@@ -3,7 +3,7 @@ require "../diagnostics/errors"
 module Bake::Parsing
   include ErrorMacros
 
-  sheet_error AfterSelectorError, found : String, message: "unexpected #{found} after the selector"
+  sheet_error AfterSelectorError < Diagnostics::SyntaxError, found : String, message: "unexpected #{found} after the selector"
   sheet_error BracketedListError, message: "a list takes no brackets; separate its values with commas"
   sheet_error DefaultAfterOrderError < Diagnostics::SyntaxError, message: "'!default' goes before the order"
   sheet_error DefaultPlacementError < Diagnostics::SyntaxError,

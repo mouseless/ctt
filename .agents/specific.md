@@ -148,7 +148,7 @@ specs/00-sheet/902-unclosed-rule/
 ```
 
 - Cases hold data, never layout, so a change to how bake prints touches only
-  `16-output` ([docs/agents/cli.md](../docs/agents/cli.md) and
+  `98-output` ([docs/agents/cli.md](../docs/agents/cli.md) and
   [docs/agents/inspect.md](../docs/agents/inspect.md) have the data's shape).
 - Expectations are YAML (`.yml`, as `shard.yml`), read as the JSON values they
   hold. A case has `tree.yml` or `error.yml`, not both. `tree.yml` holds the
@@ -191,7 +191,7 @@ specs/00-sheet/902-unclosed-rule/
 - `expected` is a subset, unless the file or entry says `match: exact`,
   recursively: a key left out isn't checked, and an array's expected items each
   match an actual one, in order, each used once; `[]` means empty. A case keeps
-  what it's about: every answer its `member`s, names, `standing`, `action`,
+  what it's about: every answer its `node`s, names, `standing`, `action`,
   `result`, a non-null `value` and a miss's `expected`, plus, in a `--misses`
   answer, a name's `rules` when no miss line shows what tried it (`rules: 0` for
   none). `rule.line` only where a case is about where a rule sits
@@ -201,9 +201,9 @@ specs/00-sheet/902-unclosed-rule/
   in `01-tree/102-ref-id` (a name escaped as written) and `07-rule` (nesting
   written out), `reason` in `001-mark` and `00-sheet/002-line-comment` (comments
   as reasons), `kind` in `02-schema` and `05-cross-link`. A diagnostic leaves
-  out `hint`: next steps are the command line's wording, covered by `16-output`
+  out `hint`: next steps are the command line's wording, covered by `98-output`
   and the CLI specs.
-- `16-output` is the layout: text transcripts covering each element once, and an
+- `98-output` is the layout: text transcripts covering each element once, and an
   `inspect.yml` with every answer field, matched `exact`, no `tree.yml`.
   `inspect.txt` holds `$ bake inspect <target> '<selector>' [<property>] [--id]
   [--misses]` lines, each followed by its plain output (ASCII, no colour,
@@ -217,48 +217,44 @@ specs/00-sheet/902-unclosed-rule/
   [docs/language/README.md](../docs/language/README.md)'s Key Concepts:
   `00-sheet`, `01-tree`, `02-schema`, `03-attribute`, `04-extension`,
   `05-cross-link`, `06-import`, `07-rule`, `08-selector`, `09-declaration`,
-  `10-function`, `11-target`, `12-export`, `13-layer`, `15-config`, `16-output`,
-  then `99-not-supported`, the one group that isn't a concept: what isn't built
-  yet, a case per page numbered after it (`008-selector`), mirroring its warning
-  and free to use any syntax; building a construct takes its line out there and
-  gives it a case in its concept's group. A concept with no case keeps its
-  number free (`14-transformation`). A case goes to the concept it's about.
-  `00-sheet` covers requiring sheets, so any case can share them. A fixture MUST
-  NOT use syntax no earlier group introduced; a case needing a later feature
-  moves to that group. A case before `04-extension` shows what rules did with a
-  primitive attribute, such as the shared schema's `flag`, never a mark. Refer
-  to fixtures by name. Other errors live with the feature they break, `9xx-`
-  prefixed; errors one run can report together share a case, never a case per
-  message (`03-attribute/902-declaration-errors`). A group of several parts
-  numbers each by hundreds, and its errors by tens of `9xx`: `04-extension`'s
-  marks `0xx`, child nodes `1xx` and the rest `2xx`, their errors `90x`, `91x`
-  and `92x`.
-
-**Sheet style**, in fixtures, the sample and the docs' examples: a sheet reads
-schema, then tree, then rules, a blank line between at-rules, but for one-line
-imports back to back. A block puts each declaration on its own line, indented,
-as CSS does, a single one too, when the attention is on the rule; when it's on a
-bulk of rules, each with one declaration and its side note, a block stays on one
-line (`node { flag: true; }   /* a note */`). Two declarations never share a
-line. Every setting and declaration ends with `;`, the last one too, unless it
-ends with `}`, where none follows. Lists are comma-separated. A comment gets a
-blank line before it, unless it follows a `{`, a blank line or another comment;
-a rule's reason stays right above its rule. The README's sample carries only
-rule reasons, as `inspect` shows them; no comments on at-rules, schemas or
-declarations. JSON, in place or in a file, is laid out to read: a node holding a
-list opens it on lines of its own, one node per line, and a node with only
-attributes stays on one line (`{ "id": "Id" }`).
-
-**Words**, in docs, output and code: a rule gives an attribute a value, building
-(`auto`, a node, a link, `none`) or configuring (a primitive); a map rule fills
-a target attribute with source nodes. "Set" is only for a setting, a custom
-property or an environment variable, never for what a rule gives, since set
-means another thing in baked. Inspect's JSON today: `action` is the intention
-(`add`, `remove`, `edit`, `init`), `result` what came of it (`applied`,
-`unchanged`, `missed`); the migration renames them after inspect's marks.
-
-## Working on this repo
-
+  `10-function`, `11-target`, `12-export`, `13-layer`, `15-config`, then the two
+  groups that aren't concepts, last: `98-output`, the layout (below), and
+  `99-not-supported`, what isn't built yet, a case per page numbered after it
+  (`008-selector`), mirroring its warning and free to use any syntax; building a
+  construct takes its line out there and gives it a case in its concept's group.
+  A concept with no case keeps its number free (`14-transformation`). A case
+  goes to the concept it's about. `00-sheet` covers requiring sheets, so any
+  case can share them. A fixture MUST NOT use syntax no earlier group
+  introduced; a case needing a later feature moves to that group. A case before
+  `04-extension` shows what rules did with a primitive attribute, such as the
+  shared schema's `flag`, never a mark. Refer to fixtures by name. Other errors
+  live with the feature they break, `9xx-` prefixed; errors one run can report
+  together share a case, never a case per message
+  (`03-attribute/902-declaration-errors`). A group of several parts numbers each
+  by hundreds, and its errors by tens of `9xx`: `04-extension`'s marks `0xx`,
+  child nodes `1xx` and the rest `2xx`, their errors `90x`, `91x` and `92x`.
+  **Sheet style**, in fixtures, the sample and the docs' examples: a sheet reads
+  schema, then tree, then rules, a blank line between at-rules, but for one-line
+  imports back to back. A block puts each declaration on its own line, indented,
+  as CSS does, a single one too, when the attention is on the rule; when it's on
+  a bulk of rules, each with one declaration and its side note, a block stays on
+  one line (`node { flag: true; } /* a note */`). Two declarations never share a
+  line. Every setting and declaration ends with `;`, the last one too, unless it
+  ends with `}`, where none follows. Lists are comma-separated. A comment gets a
+  blank line before it, unless it follows a `{`, a blank line or another
+  comment; a rule's reason stays right above its rule. The README's sample
+  carries only rule reasons, as `inspect` shows them; no comments on at-rules,
+  schemas or declarations. JSON, in place or in a file, is laid out to read: a
+  node holding a list opens it on lines of its own, one node per line, and a
+  node with only attributes stays on one line (`{ "id": "Id" }`). **Words**, in
+  docs, output and code: a rule gives an attribute a value, building (`auto`, a
+  node, a link, `none`) or configuring (a primitive); a map rule fills a target
+  attribute with source nodes. "Set" is only for a setting, a custom property or
+  an environment variable, never for what a rule gives, since set means another
+  thing in baked. Inspect's JSON today: `action` is the intention (`add`,
+  `remove`, `edit`, `init`), `result` what came of it (`applied`, `unchanged`,
+  `missed`); the migration renames them after inspect's marks. ## Working on
+  this repo
 - Every error comes through a macro of `ErrorMacros` (`error.cr`), which each
   `errors.cr` includes, as C# `using static` would: `sheet_error Name,
   params..., message: "..."` takes a position first, `located_error` a position

@@ -1,0 +1,40 @@
+- command: bake inspect source 'node#cancel::dangerous'
+  match: exact
+  expected:
+  - target: source
+    selector: node#cancel::dangerous
+    id: false
+    misses: false
+    nodes:
+    - node: Cancel
+      kind: node
+      names:
+      - name: dangerous
+        has: true
+        declared: true
+        history:
+        - standing: true
+          action: add
+          result: applied
+          value: true
+          paths: [0]
+          rule:
+            file: main.bake
+            line: 22
+            column: 3
+            order: M±O+0000
+            selectors: [node#cancel]
+            reason: "the mark is an override, so it runs after the removal"
+        - standing: false
+          action: remove
+          result: unchanged
+          value: null
+          paths: [0]
+          rule:
+            file: main.bake
+            line: 25
+            column: 3
+            order: M±B+0000
+            selectors: [node#cancel]
+            reason: a cancelled node can be reopened
+    hint: null

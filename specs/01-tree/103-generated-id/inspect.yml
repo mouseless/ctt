@@ -1,7 +1,7 @@
 - command: bake inspect source 'child'
   expected:
-  - members:
-    - member: Parent.xb7ecd197897c9253
+  - nodes:
+    - node: Parent.xb7ecd197897c9253
       names:
       - name: flag
         history:
@@ -9,7 +9,7 @@
           action: edit
           result: applied
           value: true
-    - member: Parent.x562f2f596145ba5f
+    - node: Parent.x562f2f596145ba5f
       names:
       - name: flag
         history:
@@ -19,5 +19,5 @@
           value: true
 - command: bake inspect source 'Parent.xb7ecd1' --id
   expected:
-  - members:
-    - member: Parent.xb7ecd197897c9253
+  - nodes:
+    - node: Parent.xb7ecd197897c9253

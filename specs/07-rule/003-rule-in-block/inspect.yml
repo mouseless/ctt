@@ -1,7 +1,7 @@
 - command: bake inspect source 'tip::path'
   expected:
-  - members:
-    - member: Parent.x103ae9383a192514.xee9ef6e3cbcb0e37.x5eb999e989661091
+  - nodes:
+    - node: Parent.x103ae9383a192514.xee9ef6e3cbcb0e37.x5eb999e989661091
       names:
       - name: path
         history:
@@ -14,8 +14,8 @@
             selectors: [parent::child > *::leaf > * > tip]
 - command: bake inspect source 'leaf::path'
   expected:
-  - members:
-    - member: Parent.x103ae9383a192514.xee9ef6e3cbcb0e37
+  - nodes:
+    - node: Parent.x103ae9383a192514.xee9ef6e3cbcb0e37
       names:
       - name: path
         history:
@@ -28,8 +28,8 @@
             selectors: [parent::child > * leaf]
 - command: bake inspect source 'leaf::tip'
   expected:
-  - members:
-    - member: Parent.x103ae9383a192514.xee9ef6e3cbcb0e37
+  - nodes:
+    - node: Parent.x103ae9383a192514.xee9ef6e3cbcb0e37
       names:
       - name: tip
         history:

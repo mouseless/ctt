@@ -55,9 +55,15 @@ end
 # `base`, a terminal hyperlink to the file.
 STYLED_SPAN = /\[([a-z -]+)\](.*?)\[\/\]/
 LOCATION    = /\A(.+?)(?::\d+:\d+)?:?\z/
+# Where literal brackets wait while spans are read.
+LITERAL_OPEN  = "\u0001"
+LITERAL_CLOSE = "\u0002"
 
 def styled(markup : String, base : Path) : String
-  markup.gsub(STYLED_SPAN) { style($2, $1.split, base) }.gsub("[[", "[").gsub("]]", "]")
+  # Literal brackets step aside first, so `[[path]]` never reads as a span.
+  escaped = markup.gsub("[[", LITERAL_OPEN).gsub("]]", LITERAL_CLOSE)
+
+  escaped.gsub(STYLED_SPAN) { style($2, $1.split, base) }.gsub(LITERAL_OPEN, "[").gsub(LITERAL_CLOSE, "]")
 end
 
 def style(text : String, names : Array(String), base : Path) : String

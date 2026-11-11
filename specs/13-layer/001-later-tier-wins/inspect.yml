@@ -1,7 +1,7 @@
 - command: bake inspect source 'node#themed'
   expected:
-  - members:
-    - member: Themed
+  - nodes:
+    - node: Themed
       names:
       - name: flag
         history:
@@ -9,13 +9,13 @@
         - {standing: false, action: edit, result: applied, value: true, rule: {order: 'M~B+0000'}}
 - command: bake inspect 'main.bake:17:3'
   expected:
-  - members:
-    - member: Plain
+  - nodes:
+    - node: Plain
       names:
       - name: flag
         history:
         - {standing: true, action: edit, result: applied, value: true, rule: {order: 'M~B+0000'}}
-    - member: Themed
+    - node: Themed
       names:
       - name: flag
         history:
@@ -23,8 +23,8 @@
         - {standing: false, action: edit, result: applied, value: true, rule: {order: 'M~B+0000'}}
 - command: bake inspect 'main.bake:15:3'
   expected:
-  - members:
-    - member: Themed
+  - nodes:
+    - node: Themed
       names:
       - name: flag
         history:

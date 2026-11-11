@@ -1,7 +1,7 @@
 - command: bake inspect source 'node#themed'
   expected:
-  - members:
-    - member: Themed
+  - nodes:
+    - node: Themed
       names:
       - name: flag
         history:

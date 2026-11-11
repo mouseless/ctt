@@ -1,24 +1,24 @@
 - command: bake inspect source 'node::to-marked' --misses
   expected:
-  - members:
-    - member: Marked
+  - nodes:
+    - node: Marked
       names:
       - name: to-marked
         history:
         - action: add
           result: missed
           expected: expected [target.marked] but it has no target
-    - member: ToMarked
+    - node: ToMarked
       names:
       - {name: to-marked, rules: 1}
-    - member: ToOther
+    - node: ToOther
       names:
       - name: to-marked
         history:
         - action: add
           result: missed
           expected: expected [target.marked] but its target is node ToMarked
-    - member: ToNothing
+    - node: ToNothing
       names:
       - name: to-marked
         history:

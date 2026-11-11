@@ -1,0 +1,105 @@
+- command: bake inspect source 'node#second'
+  match: exact
+  expected:
+  - target: source
+    selector: node#second
+    id: false
+    misses: false
+    nodes:
+    - node: Second
+      kind: node
+      names:
+      - name: marked
+        has: false
+        declared: true
+        history:
+        - standing: true
+          action: remove
+          result: applied
+          value: null
+          paths: [0]
+          rule:
+            file: main.bake
+            line: 24
+            column: 3
+            order: M±B+0010
+            selectors: [node#second]
+            reason: null
+        - standing: false
+          action: add
+          result: applied
+          value: true
+          paths: [1]
+          rule:
+            file: main.bake
+            line: 22
+            column: 3
+            order: M±B+0000
+            selectors: [node#first, node#second]
+            reason: first and second are marked
+    hint: null
+- command: bake inspect source 'node#third::marked' --misses
+  match: exact
+  expected:
+  - target: source
+    selector: node#third::marked
+    id: false
+    misses: true
+    nodes:
+    - node: Third
+      kind: node
+      names:
+      - name: marked
+        has: true
+        declared: true
+        rules: 3
+        history:
+        - standing: false
+          action: add
+          result: missed
+          expected: "expected ID to be #second but it is #third"
+          paths: [0]
+          rule:
+            file: main.bake
+            line: 24
+            column: 3
+            order: M±B+0010
+            selectors: [node#second]
+            reason: null
+        - standing: true
+          action: add
+          result: applied
+          value: true
+          paths: [0]
+          rule:
+            file: main.bake
+            line: 26
+            column: 3
+            order: M±B+0000
+            selectors: [node#third]
+            reason: null
+        - standing: false
+          action: add
+          result: missed
+          expected: "expected ID to be #first but it is #third"
+          paths: [0]
+          rule:
+            file: main.bake
+            line: 22
+            column: 3
+            order: M±B+0000
+            selectors: [node#first, node#second]
+            reason: first and second are marked
+        - standing: false
+          action: add
+          result: missed
+          expected: "expected ID to be #second but it is #third"
+          paths: [1]
+          rule:
+            file: main.bake
+            line: 22
+            column: 3
+            order: M±B+0000
+            selectors: [node#first, node#second]
+            reason: first and second are marked
+    hint: null

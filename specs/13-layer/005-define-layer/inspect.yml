@@ -1,20 +1,20 @@
 - command: bake inspect source 'node'
   expected:
-  - members:
-    - member: Plain
+  - nodes:
+    - node: Plain
       names:
       - name: flag
         history:
         - {standing: true, action: edit, result: applied, value: false, rule: {order: 'A~B+0000'}}
         - {standing: false, action: edit, result: applied, value: true, rule: {order: 'M~B+0000'}}
-    - member: Themed
+    - node: Themed
       names:
       - name: flag
         history:
         - {standing: true, action: edit, result: applied, value: true, rule: {order: 'T~B+0000'}}
         - {standing: false, action: edit, result: applied, value: false, rule: {order: 'A~B+0000'}}
         - {standing: false, action: edit, result: applied, value: true, rule: {order: 'M~B+0000'}}
-    - member: Unindexed
+    - node: Unindexed
       names:
       - name: flag
         history:

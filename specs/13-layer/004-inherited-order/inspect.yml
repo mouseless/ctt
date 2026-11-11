@@ -1,7 +1,7 @@
 - command: bake inspect source 'node#overridden'
   expected:
-  - members:
-    - member: Overridden
+  - nodes:
+    - node: Overridden
       names:
       - name: flag
         history:

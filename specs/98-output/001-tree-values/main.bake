@@ -1,0 +1,26 @@
+/* CASE: An answer shows the tree's values, what rules gave, and why rules missed. */
+
+@source schema {
+  nodes: node*;
+
+  node {
+    id: string;
+    path: string?;
+  }
+}
+
+@source tree {
+  "nodes": [
+    { "id": "Customer", "path": "customer" },
+    { "id": "Order", "path": "order" },
+    { "id": "Product" }
+  ]
+}
+
+@source {
+  /* routes are plural */
+  node#order { path: "orders"; }
+
+  /* only a node with a path gets a plural one */
+  node#product[path] { path: "products"; }
+}
