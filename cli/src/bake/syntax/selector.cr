@@ -48,9 +48,10 @@ module Bake::Syntax
         return filter.failure(node)
       end
 
-      unmatched = unmatched_owner(compounds.size - 1, node)
+      target, direct = unmatched_owner(compounds.size - 1, node) || return nil
+      return Filters::Miss.new.text("expected its owner to match ").value(target).text(" but it doesn't") if direct
 
-      unmatched && Filters::Miss.new.text("expected an owner to match ").value(unmatched).text(" but none does")
+      Filters::Miss.new.text("expected an owner to match ").value(target).text(" but none does")
     end
 
     # The compounds before `index` against the owners of `node`, which
@@ -58,13 +59,14 @@ module Bake::Syntax
     # only the owner holding it, or the node above it, in `x`. A hit whose own
     # owners miss tries the next one up, so `a > b c` finds the `b` right
     # under an `a`; a `>` opening the selector steps from the root. What
-    # missed last, if nothing matched.
-    private def unmatched_owner(index : Int32, node : Domain::Node) : String?
-      return node.owner && ROOT if index == 0 && compounds[0].child
+    # missed last, if nothing matched, and whether a `>` tried the owner
+    # alone.
+    private def unmatched_owner(index : Int32, node : Domain::Node) : {String, Bool}?
+      return node.owner && {ROOT, true} if index == 0 && compounds[0].child
       return nil if index == 0
 
       compound = compounds[index - 1]
-      unmatched = compound.to_s
+      unmatched = {compound.to_s, compounds[index].child}
       below = node
       while owner = below.owner
         if compound.matches?(owner) && holds?(compound, below)

@@ -1,3 +1,5 @@
+/* CASE: A required attribute still without a value at the end fails. */
+
 @import source schema "./source.schema.json";
 
 @source schema {

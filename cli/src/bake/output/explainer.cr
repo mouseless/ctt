@@ -14,13 +14,12 @@ module Bake::Output
 
     # Names come in the order they first changed, then the one asked about,
     # even without lines, then with misses those that only missed. `pseudo`
-    # is the attribute the selector's pseudo-element names, or the question's
-    # property.
+    # is the attribute the selector's pseudo-element names.
     #
     # It stops at `limit` lines: what's left isn't built, and a name cut short
     # loses its rule count, so it gets no note.
     def inspect(question : Question, nodes : Array(Domain::Node), pseudo : String?, limit : Int32 = LIMIT) : Answer
-      asked = pseudo || question.property
+      asked = pseudo
       left = limit
       answers = [] of NodeAnswer
       nodes.each do |node|
@@ -48,13 +47,12 @@ module Bake::Output
     end
 
     # The nodes a rule touched, each with the full history of every name it
-    # touched, so its lines show winning or struck under what beat them; only
-    # `property`'s when given.
+    # touched, so its lines show winning or struck under what beat them.
     def inspect_rule(question : Question, rule : Syntax::Rule) : Answer
       nodes = @tree.nodes.compact_map do |node|
         entries = @trace.entries(node).group_by(&.subject)
         names = entries.keys.select do |name|
-          entries[name].any?(&.rule.==(rule)) && (question.property.nil? || name == question.property)
+          entries[name].any?(&.rule.==(rule))
         end
         next if names.empty?
 

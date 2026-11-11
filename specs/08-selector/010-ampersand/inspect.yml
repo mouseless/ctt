@@ -10,7 +10,6 @@
           result: applied
           value: true
           rule:
-            line: 53
             selectors: [parent#shared]
 - command: bake inspect source 'box child::boxed'
   expected:
@@ -24,5 +23,4 @@
           result: applied
           value: true
           rule:
-            line: 41
             selectors: [box child]

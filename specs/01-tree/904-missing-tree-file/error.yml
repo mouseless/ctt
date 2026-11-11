@@ -1,3 +1,3 @@
 expected:
-- { code: missing-file, file: main.bake, line: 2, column: 21, message: "no file './missing.json'" }
-- { code: type-mismatch, file: main.bake, line: 4, column: 14, message: "'flag' takes a boolean, not a string" }
+- { code: missing-file, file: main.bake, line: 4, column: 21, message: "no file './missing.json'" }
+- { code: type-mismatch, file: main.bake, line: 6, column: 14, message: "'flag' takes a boolean, not a string" }

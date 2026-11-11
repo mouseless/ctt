@@ -1,3 +1,5 @@
+/* CASE: A run reports every sheet's errors at once. */
+
 @require "./missing";
 @require "acme/missing";
 @require "./sheets/errors";

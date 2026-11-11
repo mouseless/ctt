@@ -1,3 +1,5 @@
+/* CASE: A schema block alone declares kinds, with no file. */
+
 @source schema {
   written {
     declared: string?;
@@ -5,8 +7,7 @@
 }
 
 @source {
-  /* runs only if the block above defined written and its declared */
-  written {
+  written {   /* runs only if the block declared both */
     declared: "value";
   }
 }

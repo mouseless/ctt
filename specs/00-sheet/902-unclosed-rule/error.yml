@@ -1,7 +1,7 @@
 expected:
   code: syntax-error
   file: main.bake
-  line: 1
+  line: 3
   column: 9
   severity: error
   message: "unclosed '{'"

@@ -5,6 +5,6 @@
       names:
       - name: aliases
         history:
-        - {standing: true, action: edit, result: applied, value: After, rule: {line: 31}}
-        - {standing: true, action: edit, result: applied, value: [], rule: {line: 30}}
+        - {standing: true, action: edit, result: applied, value: After}
+        - {standing: true, action: edit, result: applied, value: []}
         - {standing: false, action: init, result: applied, value: [Tree]}

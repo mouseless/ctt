@@ -1,3 +1,5 @@
+/* CASE: A rule naming no kind gives an attribute only where it's declared. */
+
 @import source schema "../../source.schema.json";
 
 @source tree {
@@ -13,8 +15,7 @@
 }
 
 @source {
-  /* #shared also finds a child, which has no flag */
-  #shared {
+  #shared {   /* #shared also finds a child, which has no flag */
     flag: true;
   }
 }

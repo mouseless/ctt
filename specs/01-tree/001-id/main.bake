@@ -1,3 +1,5 @@
+/* CASE: A node's ID matches by the name rule, and in a filter as written. */
+
 @import source schema "./source.schema.json";
 
 @source tree {
@@ -7,10 +9,8 @@
 }
 
 @source {
-  /* an id goes by the name rule */
   node#two-words { found: true; }
 
-  /* text in a filter is matched as written, case and all */
-  node[id="TwoWords"] { exact: true; }
+  node[id="TwoWords"] { exact: true; }   /* case and all */
   node[id="twowords"] { lowercase: true; }
 }

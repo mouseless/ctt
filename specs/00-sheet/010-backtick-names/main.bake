@@ -1,10 +1,11 @@
+/* CASE: A name in backticks matches the tree's symbols exactly. */
+
 @import source {
   schema: "../../source.schema.json";
   tree: "./source.json";
 }
 
 @source {
-  /* a backtick name keeps the tree's symbols */
   node#`List<T>` {
     flag: true;
   }

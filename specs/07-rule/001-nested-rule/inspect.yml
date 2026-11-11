@@ -10,5 +10,4 @@
           result: applied
           value: nested
           rule:
-            line: 28
             selectors: [parent#nested child]

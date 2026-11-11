@@ -5,5 +5,5 @@
       names:
       - name: flag
         history:
-        - {standing: true, action: edit, result: applied, value: false, rule: {line: 2, file: sheets/b-cleanup.bake}}
-        - {standing: false, action: edit, result: applied, value: true, rule: {line: 2, file: sheets/a-base.bake}}
+        - {standing: true, action: edit, result: applied, value: false, rule: {file: sheets/b-cleanup.bake}}
+        - {standing: false, action: edit, result: applied, value: true, rule: {file: sheets/a-base.bake}}

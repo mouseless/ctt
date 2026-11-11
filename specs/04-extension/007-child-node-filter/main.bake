@@ -1,3 +1,5 @@
+/* CASE: `.x` and its long forms select by a child node. */
+
 @source schema {
   parents: parent*;
 
@@ -24,15 +26,11 @@
 }
 
 @source {
-  /* .child: the child node is there */
-  parent.child { with-child: auto; }
+  parent.child { with-child: auto; }   /* the child node is there */
 
-  /* .child(...): the child node passes the filters */
-  parent.child([path="match"]) { child-filtered: auto; }
+  parent.child([path="match"]) { child-filtered: auto; }   /* the child node passes the filters */
 
-  /* the long form says the same */
-  parent:attr(child[path="match"]) { long-form: auto; }
+  parent:attr(child[path="match"]) { long-form: auto; }   /* the long form says the same */
 
-  /* [child.path] is short for [child[path]] */
-  parent[child.path="match"] { dotted: auto; }
+  parent[child.path="match"] { dotted: auto; }   /* short for [child[path]] */
 }

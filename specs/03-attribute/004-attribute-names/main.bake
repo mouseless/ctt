@@ -1,3 +1,5 @@
+/* CASE: An attribute's kebab name finds its field however it's written. */
+
 @import source schema "./source.schema.json";
 
 @source schema {
@@ -13,8 +15,7 @@
 }
 
 @source {
-  /* is-public finds isPublic, and is-archived is written isArchived */
-  node#named {
+  node#named {   /* is-public finds isPublic; is-archived is written so */
     is-public: true;
     is-archived: false;
   }

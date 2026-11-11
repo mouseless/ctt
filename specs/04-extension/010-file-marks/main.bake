@@ -1,3 +1,5 @@
+/* CASE: Marks a schema file declares work as a block's. */
+
 @import source schema "./source.schema.json";
 
 @source tree {
@@ -7,7 +9,6 @@
 }
 
 @source {
-  /* marks a schema file declares work as a block's */
   node {
     entity: auto;
     route: "/nodes";
@@ -15,6 +16,5 @@
     tags: "sale";
   }
 
-  /* given in the build phase, so a configure reads them */
-  node.entity[tags~="sale"] { flag: true; }
+  node.entity[tags~="sale"] { flag: true; }   /* built, so a configure reads them */
 }

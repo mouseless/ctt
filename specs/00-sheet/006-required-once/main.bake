@@ -1,3 +1,5 @@
+/* CASE: A sheet required again, or in a cycle, runs once, where first. */
+
 @require "./base";
 @require "./cleanup";
 @require "./base";

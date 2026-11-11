@@ -1,3 +1,5 @@
+/* CASE: A block gives the child node it builds its ID, with the build. */
+
 @source schema {
   parents: parent*;
 
@@ -20,11 +22,9 @@
 }
 
 @source {
-  /* the block building a child node gives it its ID */
   parent { child: { id: "main"; } }
 
   parent child#main { matched: true; }
 
-  /* the ID comes with the build, so a mark in the build phase finds it */
-  parent child#main { marked: auto; }
+  parent child#main { marked: auto; }   /* a mark in the build phase finds it */
 }

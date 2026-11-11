@@ -1,5 +1,9 @@
+/* CASE: A schema file's own `$` defs, such as `$Mark`, aren't kinds. */
+
 @import source schema "./source.schema.json";
 
 @source {
-  node { flag: true; }
+  node {
+    flag: true;
+  }
 }

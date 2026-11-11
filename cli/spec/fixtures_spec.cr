@@ -110,9 +110,9 @@ def trees(run : Bake::Baking::Result, expected : JSON::Any) : JSON::Any
 end
 
 # One inspect command, as cases write it: `bake inspect <target> '<selector>'
-# [<property>] [--id] [--misses]`, split as a shell would; a rule's location
-# takes no target.
-record Inquiry, command : String, question : Bake::Output::Question
+# [--id] [--misses]`, split as a shell would; a rule's location takes no
+# target.
+record Inquiry, command : String, question : Bake::Output::Question, extra : Bool = false
 
 def inquiry(command : String) : Inquiry
   words = Process.parse_arguments(command)
@@ -120,20 +120,17 @@ def inquiry(command : String) : Inquiry
 
   flags, positionals = words[2..].partition(&.starts_with?("--"))
   target = positionals.shift unless positionals[0].matches?(/:\d+:\d+\z/)
-  question = Bake::Output::Question.new(
-    target,
-    positionals[0],
-    positionals[1]?,
-    flags.includes?("--id"),
-    flags.includes?("--misses"),
-  )
+  question = Bake::Output::Question.new(target, positionals[0], flags.includes?("--id"), flags.includes?("--misses"))
 
-  Inquiry.new(command, question)
+  Inquiry.new(command, question, positionals.size > 1)
 end
 
 # The answer from the library, as the CLI prints it, so cases don't depend on
 # the CLI.
 def answer(dir : Path, asked : Inquiry) : Bake::Output::Answer
+  # The CLI's own rule: one selector, its `::x` the attribute asked about.
+  raise "One selector, its ::x the attribute: #{asked.command}" if asked.extra
+
   project_in(dir).run(relative_to: dir.to_s, traced: true).inspect(asked.question)
 end
 

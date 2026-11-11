@@ -1,3 +1,5 @@
+/* CASE: A list of marks takes values as any list does, in the build phase. */
+
 @import source schema "../../source.schema.json";
 
 @source schema {
@@ -14,15 +16,12 @@
 }
 
 @source {
-  /* a list of marks takes values as any list, given in the build phase */
   node#tagged { tags: "sale", "new"; }
   node#tagged { tags: "sale"; }
 
-  /* .tags passes on a list that isn't empty */
-  node.tags { flag: true; }
+  node.tags { flag: true; }   /* .tags passes on a list that isn't empty */
 
-  /* empty, none and auto work as on any list */
-  node#emptied, node#removed { tags: "old"; }
+  node#emptied, node#removed { tags: "old"; }   /* empty, none and auto work as on any list */
   node#emptied { tags: empty; }
   node#removed { tags: none; }
   node#removed { tags: auto; }

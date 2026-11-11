@@ -100,7 +100,6 @@ module Bake::Baking
       Diagnostics::AskInspect.new(
         question.target.to_s,
         question.selector,
-        question.property,
         id: true,
         misses: question.misses,
       )

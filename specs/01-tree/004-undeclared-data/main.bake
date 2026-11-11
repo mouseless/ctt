@@ -1,3 +1,5 @@
+/* CASE: The load drops what the schema doesn't declare. */
+
 @import source schema "../../source.schema.json";
 
 @source tree {

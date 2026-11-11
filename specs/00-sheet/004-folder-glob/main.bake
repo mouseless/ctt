@@ -1,3 +1,5 @@
+/* CASE: `*` requires every sheet in a folder, in name order. */
+
 @require "./sheets/*";
 
 @import source {

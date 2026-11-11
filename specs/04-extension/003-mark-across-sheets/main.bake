@@ -1,3 +1,5 @@
+/* CASE: A mark one sheet gives, another reads. */
+
 @import source schema "../../source.schema.json";
 
 @source tree {
@@ -10,7 +12,6 @@
 @require "./sheets/marking";
 
 @source {
-  /* reads the mark the required sheet gives */
   node.marked-there {
     given-here: auto;
   }

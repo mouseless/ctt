@@ -177,24 +177,29 @@ specs/00-sheet/902-unclosed-rule/
   the case checks on it (`default-false: mark(false);`), a node after its use
   in the case (`Truthy`, `Falsy`), not `Order` or `entity`, and a kind after
   its role (`parent` holding a `child`, or `node`), as the shared schema's are.
-- `inspect.yml` is a list of entries: a `command` (`bake inspect source
-  'type#order' --misses`, as a `$` line writes it) and the `expected` answer,
-  a list of one. The runner splits the command as a shell would and asks the
-  library, not the CLI. `warnings.yml` and `error.yml` hold the `expected`
-  diagnostics.
+- A case has an `inspect.yml` only when what it checks doesn't show in the tree
+  it leaves: who gave a value and at which order, a selector written out, a
+  history (a removal, a hit that changed nothing), misses or reasons; when the
+  end state says it all, `tree.yml` is enough. `inspect.yml` is a list of
+  entries: a `command` (`bake inspect source 'type#order' --misses`, as a `$`
+  line writes it) and the `expected` answer, a list of one. The runner splits
+  the command as a shell would and asks the library, not the CLI. `warnings.yml`
+  and `error.yml` hold the `expected` diagnostics.
 - `expected` is a subset, unless the file or entry says `match: exact`,
   recursively: a key left out isn't checked, and an array's expected items each
   match an actual one, in order, each used once; `[]` means empty. A case keeps
   what it's about: every answer its `member`s, names, `standing`, `action`,
-  `result`, a non-null `value`, `rule.line` and a miss's `expected`, plus, in a
-  `--misses` answer, a name's `rules` when no miss line shows what tried it
-  (`rules: 0` for none). Orders only in `13-layer`, `rule.file` in `00-sheet`,
-  `paths` and `selectors` in `002-selector-list`, `selectors` also in
-  `01-tree/002-ref-id` (a name escaped as written), `reason` in
-  `001-mark` and `00-sheet/007-line-comment` (comments as reasons),
-  `kind` in `02-schema` and `05-cross-link`. A diagnostic leaves out `hint`:
-  next steps are the command line's wording, covered by `16-output` and the CLI
-  specs.
+  `result`, a non-null `value` and a miss's `expected`, plus, in a `--misses`
+  answer, a name's `rules` when no miss line shows what tried it (`rules: 0` for
+  none). `rule.line` only where a case is about where a rule sits
+  (`07-rule/003-rule-in-block`, a block's rule at its `{`), a value telling a
+  history's lines apart elsewhere; orders only in `13-layer`, `rule.file` in
+  `00-sheet`, `paths` and `selectors` in `002-selector-list`, `selectors` also
+  in `01-tree/002-ref-id` (a name escaped as written) and `07-rule` (nesting
+  written out), `reason` in `001-mark` and `00-sheet/007-line-comment` (comments
+  as reasons), `kind` in `02-schema` and `05-cross-link`. A diagnostic leaves
+  out `hint`: next steps are the command line's wording, covered by `16-output`
+  and the CLI specs.
 - `16-output` is the layout: text transcripts covering each element once, and an
   `inspect.yml` with every answer field, matched `exact`, no `tree.yml`.
   `inspect.txt` holds `$ bake inspect <target> '<selector>' [<property>] [--id]
@@ -226,16 +231,17 @@ specs/00-sheet/902-unclosed-rule/
 **Sheet style**, in fixtures, the sample and the docs' examples: a sheet reads
 schema, then tree, then rules, a blank line between at-rules, but for one-line
 imports back to back. A block puts each declaration on its own line, indented,
-as CSS does, a single one too; a crowded sheet whose attention is elsewhere,
-such as an error case or many rules, keeps a one-declaration block on one line
-(`node { flag: true; }`). Every setting and declaration ends with `;`, the
-last one too, unless it ends with `}`, where none follows. Lists are
-comma-separated. A comment gets a blank line before it, unless it follows a `{`,
-a blank line or another comment; a rule's reason stays right above its rule. The
-README's sample carries only rule reasons, as `inspect` shows them; no comments
-on at-rules, schemas or declarations. JSON, in place or in a file, is laid out
-to read: a node holding a list opens it on lines of its own, one node per line,
-and a node with only attributes stays on one line (`{ "id": "Id" }`).
+as CSS does, a single one too, when the attention is on the rule; when it's on a
+bulk of rules, each with one declaration and its side note, a block stays on one
+line (`node { flag: true; }   /* a note */`). Two declarations never share a
+line. Every setting and declaration ends with `;`, the last one too, unless it
+ends with `}`, where none follows. Lists are comma-separated. A comment gets a
+blank line before it, unless it follows a `{`, a blank line or another comment;
+a rule's reason stays right above its rule. The README's sample carries only
+rule reasons, as `inspect` shows them; no comments on at-rules, schemas or
+declarations. JSON, in place or in a file, is laid out to read: a node holding a
+list opens it on lines of its own, one node per line, and a node with only
+attributes stays on one line (`{ "id": "Id" }`).
 
 **Words**, in docs, output and code: a rule gives an attribute a value, building
 (`auto`, a node, a link, `none`) or configuring (a primitive); a map rule fills

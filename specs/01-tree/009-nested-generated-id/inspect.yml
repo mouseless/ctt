@@ -9,8 +9,6 @@
           action: edit
           result: applied
           value: true
-          rule:
-            line: 20
 - command: bake inspect source 'Parent.xb7ecd1.x65ba2f' --id
   expected:
   - members:

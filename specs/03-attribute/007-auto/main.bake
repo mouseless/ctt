@@ -1,3 +1,5 @@
+/* CASE: `auto` gives a default, or asks a later rule for a value. */
+
 @import source schema "../../source.schema.json";
 
 @source schema {
@@ -44,15 +46,13 @@
 }
 
 @source {
-  /* empties what has a default, so auto finds it empty */
-  node#auto-empty {
+  node#auto-empty {   /* empties what has a default, so auto finds it empty */
     string-defaulted: none;
     number-defaulted: none;
     boolean-defaulted: none;
   }
 
-  /* auto on every attribute, empty */
-  node#auto-empty {
+  node#auto-empty {   /* auto on every attribute, empty */
     string-required: auto;
     string-optional: auto;
     string-defaulted: auto;
@@ -69,8 +69,7 @@
     boolean-optional-defaulted: auto;
   }
 
-  /* auto keeps every value */
-  node#kept {
+  node#kept {   /* auto keeps every value */
     string-required: auto;
     string-optional: auto;
     string-defaulted: auto;
@@ -87,16 +86,14 @@
     boolean-optional-defaulted: auto;
   }
 
-  /* none cancels what auto asked of an optional attribute */
-  node#auto-empty {
+  node#auto-empty {   /* none cancels what auto asked of an optional one */
     string-optional: none;
     number-optional: none;
     integer-optional: none;
     boolean-optional: none;
   }
 
-  /* the required attributes, given where the tree has none */
-  node#loaded {
+  node#loaded {   /* the required ones, given where the tree has none */
     string-required: "value";
     number-required: 2;
     integer-required: 3;

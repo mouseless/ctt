@@ -1,3 +1,5 @@
+/* CASE: An unknown kind among many names the closest ones. */
+
 @source schema {
   button {}
   card {}
@@ -9,5 +11,7 @@
 }
 
 @source {
-  slider { visible: true; }
+  slider {
+    visible: true;
+  }
 }

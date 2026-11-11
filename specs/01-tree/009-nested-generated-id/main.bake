@@ -1,3 +1,5 @@
+/* CASE: A nested node's ref ID joins its owners' generated IDs. */
+
 @import source schema "./source.schema.json";
 
 @source tree {
@@ -16,6 +18,7 @@
 }
 
 @source {
-  /* an item's ref ID joins two generated IDs */
-  item { flag: true; }
+  item {
+    flag: true;
+  }
 }

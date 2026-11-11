@@ -1,3 +1,5 @@
+/* CASE: A default fills an attribute until a rule changes it. */
+
 @import source schema "../../source.schema.json";
 
 @source schema {
@@ -20,7 +22,6 @@
 }
 
 @source {
-  /* a default stays until a rule changes it */
   node#overridden {
     default-text: "given";
     default-number: -1;

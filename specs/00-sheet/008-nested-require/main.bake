@@ -1,3 +1,5 @@
+/* CASE: A required sheet's own requires run before it. */
+
 @require "./sheets/base";
 
 @import source {

@@ -1,3 +1,5 @@
+/* CASE: A node whose kind declares no ID gets one generated. */
+
 @import source schema "./source.schema.json";
 
 @source tree {
@@ -13,6 +15,7 @@
 }
 
 @source {
-  /* a child declares no id: the run generates one */
-  child { flag: true; }
+  child {
+    flag: true;
+  }
 }

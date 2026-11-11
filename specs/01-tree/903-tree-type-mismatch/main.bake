@@ -1,3 +1,5 @@
+/* CASE: A tree value not of its schema type fails, from a file or in place. */
+
 @import source schema "./source.schema.json";
 @import source tree "./source.json";
 

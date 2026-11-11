@@ -1,8 +1,9 @@
+/* CASE: A rule can't give a node its ID. */
+
 @import source schema "./source.schema.json";
 
 @source {
   node { id: "Edited"; }
 
-  /* a kind declaring no id has none to give */
-  unnamed { id: "Given"; }
+  unnamed { id: "Given"; }   /* a kind declaring no id has none to give */
 }

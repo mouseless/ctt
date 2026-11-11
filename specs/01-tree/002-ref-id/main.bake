@@ -1,3 +1,5 @@
+/* CASE: A dot in an ID is escaped, in a selector and in a ref ID. */
+
 @import source schema "../../source.schema.json";
 
 @source tree {
@@ -13,6 +15,7 @@
 }
 
 @source {
-  /* a selector escapes a dot in an ID with \, as CSS does */
-  node#dotted\.name { flag: true; }
+  node#dotted\.name {   /* as CSS escapes it */
+    flag: true;
+  }
 }

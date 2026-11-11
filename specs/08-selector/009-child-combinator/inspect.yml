@@ -10,5 +10,20 @@
           result: applied
           value: true
           rule:
-            line: 48
             selectors: [parent > box > child]
+- command: bake inspect source 'parent#boxed child::stepped' --misses
+  expected:
+  - members:
+    - member: Boxed.x6ac293d12fc34761.xb020c00f5b36cf8f
+      names:
+      - name: stepped
+        history:
+        - {action: edit, result: missed, expected: "expected its owner to match parent but it doesn't"}
+- command: bake inspect source 'parent#boxed box::topmost' --misses
+  expected:
+  - members:
+    - member: Boxed.x6ac293d12fc34761
+      names:
+      - name: topmost
+        history:
+        - {action: edit, result: missed, expected: "expected its owner to match :root but it doesn't"}

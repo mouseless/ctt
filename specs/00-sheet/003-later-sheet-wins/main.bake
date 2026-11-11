@@ -1,3 +1,5 @@
+/* CASE: Of two required sheets, the later one's rule wins. */
+
 @require "./sheets/a-base";
 @require "./sheets/b-cleanup";
 

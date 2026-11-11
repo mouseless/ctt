@@ -1,2 +1,4 @@
+/* CASE: An unclosed rule fails at its `{`. */
+
 @source {
   node { flag: true; }

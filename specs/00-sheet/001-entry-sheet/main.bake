@@ -1,26 +1,22 @@
-/* other sheets: shared rules, a theme */
-@require "./base";
+/* CASE: An entry sheet takes every at-rule, skipping unbuilt ones, warned. */
 
-/* settings and custom properties */
-@config {}
+@require "./base";   /* other sheets: shared rules, a theme */
 
-/* the source tree: its shape and data, and what this sheet adds to the shape */
-@import source {
+@config {}   /* settings and custom properties */
+
+@import source {   /* the source tree's shape and data */
   schema: "../../source.schema.json";
   tree: "./source.json";
 }
 
 @source schema {}
 
-/* the target tree's shape, and what this sheet adds to it */
-@import target schema "./pages.schema.json";
+@import target schema "./pages.schema.json";   /* the target tree's shape */
 
 @target schema {}
 
-/* the transformation: source rules, map rules, target rules */
-@source {}
+@source {}   /* source rules, then map and target rules */
 @map {}
 @target {}
 
-/* what the run writes */
-@export target {}
+@export target {}   /* what the run writes */

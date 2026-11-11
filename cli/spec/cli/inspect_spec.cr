@@ -61,13 +61,13 @@ describe "bake inspect" do
     actual.errors.should eq("target: error: 'inspect relations' is not supported yet\n")
   end
 
-  pending "takes a target, a selector and a property, no more" do # TEMP: until its case migrates
+  it "takes a target and a selector, no more, as '::x' names an attribute" do
     cwd = CLI_FIXTURES / "12-export" / "001-export-model"
 
-    actual = cli(["inspect", "annotations", "type", "entity", "extra"], cwd)
+    actual = cli(["inspect", "source", "node", "flag"], cwd)
 
     actual.code.should eq(2)
-    actual.errors.should start_with("inspect takes a target, a selector and a property, not 4 arguments\n")
+    actual.errors.should start_with("inspect takes a target and a selector, not 3 arguments\n")
   end
 
   pending "takes one selector" do # TEMP: until its case migrates

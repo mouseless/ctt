@@ -10,7 +10,6 @@
           result: applied
           value: true
           rule:
-            line: 17
             selectors: [node#dotted\.name]
 - command: bake inspect source 'Dotted\.Name.Child' --id
   expected:

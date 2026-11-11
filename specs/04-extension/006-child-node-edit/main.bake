@@ -1,3 +1,5 @@
+/* CASE: A rule selecting a child node edits it. */
+
 @source schema {
   parents: parent*;
 
@@ -20,13 +22,11 @@
 }
 
 @source {
-  /* a rule selecting a child node edits it */
   parent#edited child {
     path: "edited";
   }
 
-  /* a node without one has nothing to edit */
-  parent#childless child {
+  parent#childless child {   /* a node without one has nothing to edit */
     path: "never";
   }
 }

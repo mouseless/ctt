@@ -5,19 +5,19 @@
       names:
       - name: required-text
         history:
-        - {standing: true, action: edit, result: applied, value: value, rule: {line: 22}}
+        - {standing: true, action: edit, result: applied, value: value}
       - name: text
         history:
-        - {standing: true, action: edit, result: applied, value: value, rule: {line: 22}}
+        - {standing: true, action: edit, result: applied, value: value}
       - name: number
         history:
-        - {standing: true, action: edit, result: applied, value: 2.5, rule: {line: 22}}
+        - {standing: true, action: edit, result: applied, value: 2.5}
       - name: integer
         history:
-        - {standing: true, action: edit, result: applied, value: 3, rule: {line: 22}}
+        - {standing: true, action: edit, result: applied, value: 3}
       - name: boolean
         history:
-        - {standing: true, action: edit, result: applied, value: false, rule: {line: 22}}
+        - {standing: true, action: edit, result: applied, value: false}
 - command: bake inspect source 'node#required-only' --misses
   expected:
   - members:
@@ -25,20 +25,20 @@
       names:
       - name: required-text
         history:
-        - {standing: true, action: edit, result: applied, value: value, rule: {line: 30}}
-        - {action: edit, result: missed, expected: 'expected ID to be #all-given but it is #required-only', rule: {line: 22}}
+        - {standing: true, action: edit, result: applied, value: value}
+        - {action: edit, result: missed, expected: 'expected ID to be #all-given but it is #required-only'}
       - name: text
         history:
-        - {action: edit, result: missed, expected: 'expected ID to be #all-given but it is #required-only', rule: {line: 22}}
+        - {action: edit, result: missed, expected: 'expected ID to be #all-given but it is #required-only'}
       - name: number
         history:
-        - {action: edit, result: missed, expected: 'expected ID to be #all-given but it is #required-only', rule: {line: 22}}
+        - {action: edit, result: missed, expected: 'expected ID to be #all-given but it is #required-only'}
       - name: integer
         history:
-        - {action: edit, result: missed, expected: 'expected ID to be #all-given but it is #required-only', rule: {line: 22}}
+        - {action: edit, result: missed, expected: 'expected ID to be #all-given but it is #required-only'}
       - name: boolean
         history:
-        - {action: edit, result: missed, expected: 'expected ID to be #all-given but it is #required-only', rule: {line: 22}}
+        - {action: edit, result: missed, expected: 'expected ID to be #all-given but it is #required-only'}
 - command: bake inspect source 'node#all-given::required-text'
   expected:
   - members:
@@ -46,7 +46,7 @@
       names:
       - name: required-text
         history:
-        - {standing: true, action: edit, result: applied, value: value, rule: {line: 22}}
+        - {standing: true, action: edit, result: applied, value: value}
 - command: bake inspect source 'node#required-only::text' --misses
   expected:
   - members:
@@ -54,4 +54,4 @@
       names:
       - name: text
         history:
-        - {action: edit, result: missed, expected: 'expected ID to be #all-given but it is #required-only', rule: {line: 22}}
+        - {action: edit, result: missed, expected: 'expected ID to be #all-given but it is #required-only'}

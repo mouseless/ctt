@@ -9,8 +9,6 @@
           action: edit
           result: applied
           value: true
-          rule:
-            line: 17
     - member: Parent.x562f2f596145ba5f
       names:
       - name: flag
@@ -19,8 +17,6 @@
           action: edit
           result: applied
           value: true
-          rule:
-            line: 17
 - command: bake inspect source 'Parent.xb7ecd1' --id
   expected:
   - members:

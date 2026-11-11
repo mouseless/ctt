@@ -1,3 +1,5 @@
+/* CASE: A tree file that isn't there fails, with the tree's other errors. */
+
 @import source schema "../../source.schema.json";
 @import source tree "./missing.json";
 

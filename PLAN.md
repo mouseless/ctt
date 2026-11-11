@@ -34,18 +34,11 @@ turn. An expected error or warning carries its
       child node, a node's block a rule of its own, orders through nesting
 - [ ] this iteration's wrap-up, a bulk each, reviewed: (1) the gaps under Before
       closing, `::x` checked, `99-not-supported` gathering every not-built case,
-      done; (2) the inspect `<property>` drop below, every migrated case opening
-      with its `CASE:` and side notes (the item's Wrap up entry), a `>` miss's
-      wording (`16-output`'s entry), and `rule.line` dropped from `inspect.yml`
-      answers but where a case is about it, its line in
-      [.agents/specific.md](.agents/specific.md) ("every answer its ...
-      `rule.line`") changed with it; (3) `sample/`, `README.md` and the
-      `Makefile`'s shows in the new syntax, what isn't built commented out, to
-      comment back in as it's built (the Wrap up entry, but the evals)
-- [ ] inspect: drop the `<property>` argument, settled 2026-11-11; `::x` asks
-      about an attribute (`bake inspect source 'child::path'`), in the corpus,
-      the CLI specs, [docs/cli.md](docs/cli.md),
-      [docs/inspect.md](docs/inspect.md) and `CLI`'s usage
+      done; (2) the inspect `<property>` drop, `CASE:` lines and side notes
+      across the migrated corpus, a `>` miss's wording and `rule.line` dropped
+      from `inspect.yml`, done; (3) `sample/`, `README.md` and the `Makefile`'s
+      shows in the new syntax, what isn't built commented out, to comment back
+      in as it's built (the Wrap up entry, but the evals)
 - [ ] lists of child nodes
       ([declaration.md](docs/language/declaration.md#a-list-of-child-nodes):
       each `{ ... }` an item, `duplicate-id`, items edited by selecting them,
@@ -114,8 +107,7 @@ turn. An expected error or warning carries its
       headings and a ref's value alike, one sibling's grown past 6 digits by a
       clash, while JSON and YAML keep them whole; a list's lines in text:
       `empty` printed as `[]` and `none` as `~~~ null` today, to settle; an
-      `exclude()` line printed as `---` without the value it took out; a `>`
-      miss saying "expected an owner to match" where its owner alone was tried
+      `exclude()` line printed as `---` without the value it took out
 
 ### Before closing
 
@@ -141,9 +133,6 @@ turn. An expected error or warning carries its
 
 ### Wrap up
 
-- [ ] every migrated case's `main.bake` opening with its intention, as
-      [.agents/specific.md](.agents/specific.md) says; the `>` and nested rules
-      cases have it
 - [ ] revisit `error:` ([declaration.md](docs/language/declaration.md#error)),
       settled 2026-11-10 for G15 but not sure: a reserved declaration name that
       fails the build, its code `declared-error`

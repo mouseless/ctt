@@ -11,7 +11,6 @@
         - action: add
           result: missed
           expected: expected .filtered but it has no marks
-          rule: {line: 22}
     - member: OtherMarks
       names:
       - name: given
@@ -19,4 +18,3 @@
         - action: add
           result: missed
           expected: expected .filtered but it has .other, .another
-          rule: {line: 22}

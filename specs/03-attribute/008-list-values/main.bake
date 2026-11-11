@@ -1,3 +1,5 @@
+/* CASE: A rule adds to a list, in order, each value once. */
+
 @import source schema "./source.schema.json";
 
 @source schema {
@@ -11,17 +13,14 @@
 }
 
 @source {
-  /* each rule adds to a list, in order */
   node {
     aliases: "First";
     codes: 1;
   }
 
-  /* a list's default is empty, wherever it's declared */
-  node { tags: auto; }
+  node { tags: auto; }   /* a list's default is empty, wherever it's declared */
 
-  /* commas add several, and a value given twice is kept once */
-  node {
+  node {   /* commas add several; a value given twice is kept once */
     aliases: "Second", "First", "Tree";
     codes: 2, 1;
   }

@@ -1,7 +1,7 @@
 expected:
   code: too-many-values
   file: main.bake
-  line: 14
-  column: 16
+  line: 17
+  column: 11
   severity: error
   message: "'note' takes one value, not 2, on node 'Order'"

@@ -1,3 +1,5 @@
+/* CASE: A rule gives each primitive type a value. */
+
 @import source schema "../../source.schema.json";
 
 @source schema {
@@ -18,7 +20,6 @@
 }
 
 @source {
-  /* every primitive given */
   node#all-given {
     required-text: "value";
     text: "value";

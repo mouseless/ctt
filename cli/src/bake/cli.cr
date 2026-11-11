@@ -126,7 +126,7 @@ module Bake
     private def build_parser : OptionParser
       OptionParser.new do |options|
         options.banner = "Usage: bake [<entry>] [run] [options]\n" +
-                         "       bake [<entry>] inspect <target> <selector> [<property>] [options]\n" +
+                         "       bake [<entry>] inspect <target> <selector> [options]\n" +
                          "       bake [<entry>] check [options]\n" +
                          "       bake help [<topic>]\n" +
                          "The entry is a sheet, or a folder with #{Project::ENTRY}; the current folder\n" +
@@ -276,17 +276,17 @@ module Bake
       raise UnknownOptionError.new(foreign) if foreign
     end
 
-    # `<target> <selector> [<property>]`, or a rule's location alone, which
-    # needs no target.
+    # `<target> <selector>`, its `::x` naming an attribute, or a rule's
+    # location alone, which needs no target.
     private def inspect_arguments(rest : Array(String)) : Nil
       raise InspectTargetError.new if rest.empty?
 
       target = rest.shift unless rest.first.matches?(Baking::Result::LOCATION)
       raise InspectTargetFirstError.new if target && !Baking::Result::TARGETS.includes?(target)
       raise InspectSelectorError.new(target.to_s) if rest.empty?
-      raise InspectArgumentsError.new(rest.size + (target ? 1 : 0)) if rest.size > 2
+      raise InspectArgumentsError.new(rest.size + (target ? 1 : 0)) if rest.size > 1
 
-      @question = Output::Question.new(target, rest[0], rest[1]?, @id, @misses)
+      @question = Output::Question.new(target, rest[0], @id, @misses)
     end
 
     private def reject_extra(rest : Array(String)) : Nil

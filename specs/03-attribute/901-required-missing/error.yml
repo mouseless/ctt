@@ -1,6 +1,6 @@
 expected:
 - { code: required-missing, file: source.schema.json, line: null, column: null, message: "node 'Empty' needs a value for 'missing-in-file'" }
-- { code: required-missing, file: main.bake, line: 5, column: 5, message: "node 'Empty' needs a value for 'missing'" }
-- { code: required-missing, file: main.bake, line: 6, column: 5, message: "node 'Empty' needs a value for 'cleared'" }
-- { code: required-missing, file: main.bake, line: 7, column: 5, message: "node 'Empty' needs a value for 'auto-on-required'" }
-- { code: required-missing, file: main.bake, line: 22, column: 5, message: "node 'Empty' needs a value for 'auto-on-optional'" }
+- { code: required-missing, file: main.bake, line: 7, column: 5, message: "node 'Empty' needs a value for 'missing'" }
+- { code: required-missing, file: main.bake, line: 8, column: 5, message: "node 'Empty' needs a value for 'cleared'" }
+- { code: required-missing, file: main.bake, line: 9, column: 5, message: "node 'Empty' needs a value for 'auto-on-required'" }
+- { code: required-missing, file: main.bake, line: 24, column: 5, message: "node 'Empty' needs a value for 'auto-on-optional'" }

@@ -1,3 +1,5 @@
+/* CASE: A mark the kind lacks fails with a suggestion. */
+
 @import source schema "../../source.schema.json";
 
 @source schema {
@@ -8,5 +10,7 @@
 }
 
 @source {
-  node.knwn { given: auto; }
+  node.knwn {
+    given: auto;
+  }
 }

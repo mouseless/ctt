@@ -15,5 +15,3 @@
         - action: edit
           result: missed
           expected: "expected ID to be #xb7ecd1 but it is #x562f2f"
-          rule:
-            line: 17

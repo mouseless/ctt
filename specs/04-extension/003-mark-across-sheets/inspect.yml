@@ -8,10 +8,8 @@
         - standing: true
           action: add
           result: applied
-          rule: {line: 10}
       - name: given-here
         history:
         - standing: true
           action: add
           result: applied
-          rule: {line: 14}

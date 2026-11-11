@@ -1,3 +1,5 @@
+/* CASE: `~=` matches a list holding the value. */
+
 @import source schema "../../source.schema.json";
 
 @source schema {
@@ -19,7 +21,6 @@
 @source {
   node#listed { tags: "sale"; }
 
-  /* ~= matches a list holding the value */
   node[aliases~="Sale"] { matched: true; }
   node[tags~="sale"] { marked: true; }
 }

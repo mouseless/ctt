@@ -1,3 +1,5 @@
+/* CASE: An unclosed comment fails where it opens, ending its sheet. */
+
 @import source schema "../../source.schema.json";
 
 /* the rest is a comment

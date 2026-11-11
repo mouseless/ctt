@@ -3,5 +3,7 @@
 @import source schema "./source.schema.json";
 
 @source {
-  node { hidden: "yes"; }
+  node {
+    hidden: "yes";
+  }
 }

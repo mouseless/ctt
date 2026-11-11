@@ -1,3 +1,5 @@
+/* CASE: Several values on a single attribute fail, per node. */
+
 @import source schema "../../source.schema.json";
 
 @source schema {
@@ -11,5 +13,7 @@
 }
 
 @source {
-  node { note: "first", "second"; }
+  node {
+    note: "first", "second";
+  }
 }

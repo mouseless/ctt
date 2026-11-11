@@ -25,7 +25,6 @@ module Bake::Output
         @json.field "target", question.target
         @json.field "selector", question.selector
         @json.field "id", question.id
-        @json.field "property", question.property
         @json.field "misses", question.misses
         @json.field("members") { @json.array { answer.nodes.each { |found| node_json(found) } } }
         @json.field "truncated", true if answer.stopped

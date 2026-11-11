@@ -1,3 +1,5 @@
+/* CASE: Trees from files and in place merge into one, key by key. */
+
 @import source {
   schema: "./source.schema.json";
   tree: "./sources/*.json";

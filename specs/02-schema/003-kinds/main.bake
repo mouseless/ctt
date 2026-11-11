@@ -1,3 +1,5 @@
+/* CASE: Kinds come from a schema file and a block, named by their keys. */
+
 @import source schema "./source.schema.json";
 
 @source tree {
@@ -19,8 +21,7 @@
 }
 
 @source {
-  /* kinds from a schema file, in a descendant selector */
-  middle#keeps-default inner#selected {
+  middle#keeps-default inner#selected {   /* a file's kinds, in a descendant selector */
     given: true;
     nullable: none;
   }
@@ -29,8 +30,7 @@
     given: true;
   }
 
-  /* a type list allows none, and an untyped attribute any value */
-  middle#keeps-default {
+  middle#keeps-default {   /* a type list allows none, an untyped attribute any value */
     untyped: 2;
   }
 }

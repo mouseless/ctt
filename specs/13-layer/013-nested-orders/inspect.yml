@@ -5,8 +5,8 @@
       names:
       - name: first
         history:
-        - {standing: true, action: edit, result: applied, value: nested, rule: {line: 34, order: M~B+0020}}
-        - {standing: false, action: edit, result: applied, value: plain, rule: {line: 39, order: M~B+0010}}
+        - {standing: true, action: edit, result: applied, value: nested, rule: {order: M~B+0020}}
+        - {standing: false, action: edit, result: applied, value: plain, rule: {order: M~B+0010}}
 - command: bake inspect source 'parent#own child::path'
   expected:
   - members:
@@ -14,5 +14,5 @@
       names:
       - name: path
         history:
-        - {standing: true, action: edit, result: applied, value: own, rule: {line: 54, order: M~B+0020}}
-        - {standing: false, action: edit, result: applied, value: plain, rule: {line: 59, order: M~B+0010}}
+        - {standing: true, action: edit, result: applied, value: own, rule: {order: M~B+0020}}
+        - {standing: false, action: edit, result: applied, value: plain, rule: {order: M~B+0010}}

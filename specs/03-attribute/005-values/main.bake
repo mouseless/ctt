@@ -1,3 +1,5 @@
+/* CASE: A rule gives text, numbers, booleans and none. */
+
 @import source schema "../../source.schema.json";
 
 @source schema {
@@ -16,8 +18,7 @@
 }
 
 @source {
-  /* none clears, and a number may be negative */
-  node#edited {
+  node#edited {   /* none clears, and a number may be negative */
     text: none;
     number: -1.5;
     boolean: true;

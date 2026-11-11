@@ -1,3 +1,5 @@
+/* CASE: A node lacking the ID its kind declares gets one generated. */
+
 @import source schema "./source.schema.json";
 
 @source tree {

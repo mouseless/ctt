@@ -1,3 +1,5 @@
+/* CASE: A list of nodes a block declares holds the tree's nodes. */
+
 @source schema {
   parents: parent*;
 
@@ -20,7 +22,6 @@
 }
 
 @source {
-  /* a list the block declares holds the tree's nodes */
   parent#listed child#item {
     reached: true;
   }

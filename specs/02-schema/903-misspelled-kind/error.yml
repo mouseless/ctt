@@ -1,7 +1,7 @@
 expected:
   code: unknown-name
   file: main.bake
-  line: 7
+  line: 9
   column: 3
   severity: error
   message: "unknown kind 'secnd'; did you mean 'second'? The schema's kinds are first and second"

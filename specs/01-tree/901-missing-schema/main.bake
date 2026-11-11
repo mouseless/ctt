@@ -1,3 +1,5 @@
+/* CASE: A tree with no schema fails. */
+
 @source tree {
   "nodes": [
     { "id": "WithoutSchema" }

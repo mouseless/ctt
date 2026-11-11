@@ -1,3 +1,5 @@
+/* CASE: A filter reads the ID generated for a kind declaring none. */
+
 @import source schema "./source.schema.json";
 
 @source tree {
@@ -13,6 +15,7 @@
 }
 
 @source {
-  /* a child declares no id, but a filter reads its generated one */
-  child[id^="xb7ecd"] { matched: true; }
+  child[id^="xb7ecd"] {
+    matched: true;
+  }
 }

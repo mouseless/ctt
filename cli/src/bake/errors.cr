@@ -12,7 +12,7 @@ module Bake
     plain_error EntryCountError, UsageError, count : Int32, message: "Pass one entry sheet, not #{count}"
     plain_error HelpArgumentsError, UsageError, count : Int32, message: "help takes one topic, not #{count}"
     plain_error InspectArgumentsError, UsageError, count : Int32,
-      message: "inspect takes a target, a selector and a property, not #{count} arguments"
+      message: "inspect takes a target and a selector, not #{count} arguments"
     plain_error InspectSelectorError, UsageError, target : String,
       message: "inspect needs a selector, as in bake inspect #{target} 'type#order'"
     plain_error InspectTargetError, UsageError,
