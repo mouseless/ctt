@@ -169,7 +169,9 @@ turn. An expected error or warning carries its
       agent probes reading only [docs/language/](docs/language/README.md) and
       `specs/`: every case respects the spec, and every decision a case relies
       on, worth a reader knowing, is in the spec; each finding fixed in the case
-      or the doc
+      or the doc; deeper than the gates: an agent per group of cases and its
+      page, each expectation it questions backed by the spec line it quotes,
+      none quoted a gap
 - [ ] a three persona inconcistency probe run
 - [ ] a grammar probe run, its gaps added to the roadmap
 - [ ] a perf test: `make bench` (`cli/bench/`) in the new syntax, on a tree of

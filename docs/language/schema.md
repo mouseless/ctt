@@ -4,8 +4,8 @@
 >
 > Not built yet: target schemas; in `@source schema`, inline JSON Schema, inline
 > kinds (a kind inside a kind, or nested in its `$defs`) and attributes other
-> than primitives, literals, lists of them, marks and child nodes; and several
-> imported schemas merging, the last one winning instead.
+> than primitives, literals, lists of them, marks, child nodes and refs; and
+> several imported schemas merging, the last one winning instead.
 
 A schema is a tree's shape: its kinds, and the attributes each kind's nodes
 have. This page covers kinds and schema files, leaving attribute types to
