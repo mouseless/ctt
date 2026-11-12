@@ -185,7 +185,8 @@ says which to read first.
 ## Documentation
 
 - [docs/language/](docs/language/README.md): the language, by topic
-- [docs/bake.ebnf](docs/bake.ebnf): the grammar, W3C EBNF
+- [docs/bake.ebnf.md](docs/bake.ebnf.md): the grammar, W3C EBNF drawn as
+  railroads
 - [docs/examples.md](docs/examples.md): real baked features as sheets
 - [docs/cli.md](docs/cli.md): running `bake`: `run`, `check` and `inspect`
 - [docs/inspect.md](docs/inspect.md): reading what `bake inspect` answers

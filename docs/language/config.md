@@ -23,6 +23,7 @@ all. `CUSTOM-NAME` is a custom property's [name](sheet.md#names), `--` first:
 ──┬─┬── <literal> ──┬─┬──▶
   │ ▲               ▼ │
   │ ╰────── , ──────╯ │
+  ├────── empty ──────┤
   ╰────── JSON ───────╯
 ```
 

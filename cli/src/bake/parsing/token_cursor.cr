@@ -42,6 +42,21 @@ module Bake::Parsing
       advance
     end
 
+    # Whether the current token is a `kind` with no whitespace before it, as
+    # `(` right after a call's name.
+    def attached?(kind : TokenKind) : Bool
+      current.kind == kind && !current.spaced
+    end
+
+    # The name right after `marker`, `.x`, `#x` or `::x`, with no whitespace
+    # between.
+    def expect_attached_name(marker : Token) : Token
+      name = current
+      raise NameAfterMarkerError.new(name.position, marker.text) if name.spaced || !name.kind.name?
+
+      advance
+    end
+
     def expect_name : Token
       raise ExpectedError.new(current.position, "a name", describe(current)) unless current.kind.name?
 

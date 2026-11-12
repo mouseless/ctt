@@ -88,7 +88,7 @@ module Bake::Parsing
     # `mark` alone is `mark(true)`.
     private def parse_mark : Syntax::MarkType
       mark = cursor.advance
-      return Syntax::MarkType.new(MARK_TYPE, MARK_DEFAULT, mark.position) unless attached?(TokenKind::LeftParen)
+      return Syntax::MarkType.new(MARK_TYPE, MARK_DEFAULT, mark.position) unless cursor.attached?(TokenKind::LeftParen)
 
       cursor.advance
       type = literal?(cursor.current) ? parse_literal : parse_type
@@ -125,10 +125,6 @@ module Bake::Parsing
 
     private def literal?(token : Token) : Bool
       token.kind.text? || token.kind.number? || (token.kind.name? && BOOLEANS.has_key?(token.text))
-    end
-
-    private def attached?(kind : TokenKind) : Bool
-      cursor.current.kind == kind && !cursor.current.spaced
     end
 
     # A name, a primitive or a node type, which loading tells apart; unions,

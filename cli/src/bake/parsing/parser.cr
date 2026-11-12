@@ -27,7 +27,7 @@ module Bake::Parsing
     end
 
     def self.parse_selector(source : String, file : String) : Syntax::Selector
-      registry(source, file).selector.parse_alone
+      registry(source, file).selector_list.parse_alone
     end
 
     # A sheet's errors by line, as errors.md has them.

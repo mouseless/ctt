@@ -177,7 +177,7 @@ The target tree it builds, a page with a table:
   the target
 - [Config](config.md): a run's settings and custom properties
 - [Errors](errors.md): what a run reports when a sheet is wrong
-- [Syntax](../bake.ebnf): the grammar, in W3C EBNF
+- [Grammar](../bake.ebnf.md): the syntax, in W3C EBNF drawn as railroads
 - [Examples](../examples.md): bigger sheets, real baked features rewritten
 
 ## About the Syntax

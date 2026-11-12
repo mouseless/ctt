@@ -12,8 +12,13 @@ module Bake::Parsing
     getter tree : TreeParser { TreeParser.new(self) }
     getter rules : RulesParser { RulesParser.new(self) }
     getter rule : RuleParser { RuleParser.new(self) }
-    getter selector : SelectorParser { SelectorParser.new(self) }
+    getter block : BlockParser { BlockParser.new(self) }
+    getter selector_list : SelectorListParser { SelectorListParser.new(self) }
+    getter subtype_selector : SubtypeSelectorParser { SubtypeSelectorParser.new(self) }
+    getter attribute_selector : AttributeSelectorParser { AttributeSelectorParser.new(self) }
     getter declaration : DeclarationParser { DeclarationParser.new(self) }
+    getter value : ValueParser { ValueParser.new(self) }
+    getter select : SelectParser { SelectParser.new(self) }
     getter errors = [] of Error
     getter warnings = [] of Diagnostics::Diagnostic
 

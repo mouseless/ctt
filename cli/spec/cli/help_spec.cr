@@ -42,7 +42,7 @@ describe "bake help" do
     actual.output.should match(/^\| first +\| 'bake help language' +\|/m)
     actual.output.should match(/^\| never, for now +\| 'bake help examples' +\|/m)
     actual.output.should_not contain("people: the same, as text")
-    actual.output.should_not contain("bake.ebnf")
+    actual.output.should_not contain("bake.ebnf.md")
   end
 
   it "refuses an unknown topic, naming a close one" do

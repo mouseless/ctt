@@ -3,9 +3,9 @@
 The item in progress, from the language maturization milestone of
 [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** the first task under Before closing, the parsers' split, a
-refactoring with the suite staying green. No grammar probe until the wrap-up,
-which runs one.
+**Pick up here:** the first task under Before closing, the iteration gate, read
+from [.agents/specific.md](.agents/specific.md)'s Parking. No grammar probe until
+the wrap-up, which runs one.
 
 ## bake: CSS-ify Schema Syntax
 
@@ -24,10 +24,6 @@ expected error or warning carries its [errors.md](docs/language/errors.md) code
 and wording. `evals/baked-coverage/` and `agent_docs_spec.cr` stay pending
 until Wrap up.
 
-- [ ] the parsers of rule, selector, declaration and value split by the parser
-      rule in [docs/architecture.md](docs/architecture.md) (`SelectorParser`,
-      `SubtypeSelectorParser`, `DeclarationParser`, `ValueParser`), counted over
-      the whole grammar; a refactoring, the suite staying green
 - [ ] the iteration gate ([.agents/specific.md](.agents/specific.md)'s
       Parking): a spec versus corpus check on the running cases, by read-only
       agent probes, a few groups of pages and their cases each, reading only
@@ -39,6 +35,7 @@ until Wrap up.
       `inspect` shows to answer; in `sample/showcase/error`, the new syntax
       errors (`&node`, a type before `&` on a parent naming one, a declaration
       outside a rule, `[a.b="x"]`, a space after a marker)
+      - TODO: not sure about this, discuss this when we're here
 - [ ] the settled points not in the docs yet: in
       [cross-link.md](docs/language/cross-link.md#roles), a far end's attribute
       merging with a role's of the same type (role-conflict covers only another
@@ -83,10 +80,9 @@ until Wrap up.
       runs again, no longer pending
 - [ ] add a `--human` flag to cancel `--agent` or make sure it's human mode even
       if in an agent environment
-- [ ] every keyword of [bake.ebnf](docs/bake.ebnf) has its ASCII railroad in
-      its concept's file in [docs/language/](docs/language/README.md)
-- [ ] the full ASCII railroad of the grammar, every named railroad together,
-      next to [bake.ebnf](docs/bake.ebnf)
+- [ ] every keyword of [bake.ebnf.md](docs/bake.ebnf.md) has its ASCII
+      railroad in its concept's file in
+      [docs/language/](docs/language/README.md)
 - [ ] `editors/nvim/syntax/bake.vim` for the new keywords and symbols, its
       groups named in CSS's words (`bakeElement`, `bakePseudo`,
       `bakeAnnotation`, `bakeOperator` today)

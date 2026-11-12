@@ -16,20 +16,29 @@ Docs, each owning one kind of fact, in precedence order:
 
 - [docs/language/](../docs/language/README.md): behaviour, over this file, one
   file per concept.
-- [docs/bake.ebnf](../docs/bake.ebnf): syntax, in W3C EBNF (railroad tools read
-  it). Syntax changes edit it first; it and `language/` never restate each
-  other, but for ASCII railroads drawn from it: one per keyword, in its
-  concept's file, before the samples it explains, redrawn with any change to it.
-  A railroad starts at its first token, or `──` when it opens on a branch, and
-  ends with `──▶`. Each is named on its first line, `<nonterminal> =`, and refers to
-  others by name in angle brackets, as CSS's value definition syntax does;
-  keywords stay bare, and what the writer fills in is uppercase, as in
-  [docs/bake.ebnf](../docs/bake.ebnf) (`NAME`, `TYPE`, `STRING`), spelled out in
-  `sheet.md`'s Names; its corners are round (`╭ ╮ ╰ ╯`). Only a loop has arrows:
-  `▲` on its left vertical, where it climbs back, and `▼` on its right, where it
-  leaves, each right under the main line. A nonterminal defined elsewhere is
-  linked in a table right below the railroad, `| Nonterminal | Defined in |`,
-  never in prose; in `function.md`, only `<call>`'s and `select()`'s have one.
+- [docs/bake.ebnf.md](../docs/bake.ebnf.md): syntax, in W3C EBNF, a single
+  mermaid `railroad-ebnf-beta` block drawing every rule, a comment heading each
+  section, the tokens last, a character class as a quoted name (`"a-z"`).
+  Mermaid ends every rule with ` ;` and writes an optional part `[ ... ]`, never
+  a postfix `?`: it pairs two `?` in a rule into an ISO special sequence,
+  swallowing what's between. Syntax changes edit it first.
+- The ASCII railroads in `language/`: the grammar and `language/` never restate
+  each other, but for these railroads drawn from it, one per keyword, in its
+  concept's file, before the samples it explains. The grammar and the railroads
+  change together, in one edit, each nonterminal named alike in both and drawn
+  with the same structure: a railroad of its own is a rule of its own. A
+  railroad naming what the grammar lacks means the grammar is behind; after a
+  change, compare their names.
+- A railroad starts at its first token, or `──` when it opens on a branch, and
+  ends with `──▶`. Each is named on its first line, `<nonterminal> =`, and
+  refers to others by name in angle brackets, as CSS's value definition syntax
+  does; keywords stay bare, and what the writer fills in is uppercase, as in the
+  grammar (`NAME`, `TYPE`, `STRING`), spelled out in `sheet.md`'s Names; its
+  corners are round (`╭ ╮ ╰ ╯`). Only a loop has arrows: `▲` on its left
+  vertical, where it climbs back, and `▼` on its right, where it leaves, each
+  right under the main line. A nonterminal defined elsewhere is linked in a
+  table right below the railroad, `| Nonterminal | Defined in |`, never in
+  prose; in `function.md`, only `<call>`'s and `select()`'s have one.
 - [docs/cli.md](../docs/cli.md): the command line and its output.
 - [docs/inspect.md](../docs/inspect.md): `inspect`'s answers, as text.
 - [docs/agents/](../docs/agents/): the agent version of a doc that has one
@@ -69,7 +78,7 @@ a construct takes off; anything unbuilt says "not supported yet", and a whole
 unbuilt block warns and is skipped. It holds its concept's details only, naming
 another and linking there, and ends with a `---` line, `**Related:**` and links
 to the pages it touches. The parser grows with the pages, case by case per
-[docs/bake.ebnf](../docs/bake.ebnf), never ahead of a construct.
+[docs/bake.ebnf.md](../docs/bake.ebnf.md), never ahead of a construct.
 
 Pages are paragraphs, one context each, over bullets, and samples and visuals
 over prose, never dropping a rule: an example for every rule; ASCII diagrams, as
@@ -328,10 +337,10 @@ specs/00-sheet/902-unclosed-rule/
   by hand with a one-off script reopening `Baking::Program`. The folder goes
   once `specs/` holds it all.
 - `editors/nvim/` is a temporary, regex-only Neovim syntax: a keyword or symbol
-  added to [docs/bake.ebnf](../docs/bake.ebnf) goes into `syntax/bake.vim` too.
-  Check it with `nvim --headless --clean -n`, printing `synIDattr(synID(...))`
-  per token, `NVIM_LOG_FILE` in the scratch folder (else nvim writes `nvim.log`
-  into the repo).
+  added to [docs/bake.ebnf.md](../docs/bake.ebnf.md) goes into `syntax/bake.vim`
+  too. Check it with `nvim --headless --clean -n`, printing
+  `synIDattr(synID(...))` per token, `NVIM_LOG_FILE` in the scratch folder (else
+  nvim writes `nvim.log` into the repo).
 - `make init` (alias `make fix-owners`) runs a setup script from
   `cihandeniz/config-files` with `sudo`, pinned by commit and SHA256; bump both
   together.

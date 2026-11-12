@@ -42,6 +42,21 @@ module Bake::Parsing
       cursor.advance
     end
 
+    # `<item>`: quoted text, a number or a name; `true`, `false`, `none` and
+    # `empty` read as their own kinds.
+    private def read_item : Syntax::Value
+      token = cursor.current
+      kind = case token.kind
+             when .text?   then Syntax::ValueKind::Text
+             when .number? then Syntax::ValueKind::Number
+             when .name?   then ValueParser::LITERALS[token.text]? || Syntax::ValueKind::Name
+             else               raise ExpectedError.new(token.position, "a value", cursor.describe(token))
+             end
+      cursor.advance
+
+      Syntax::Value.new(kind, token.text, token.position)
+    end
+
     # `source` or `target`.
     private def read_tree_name : Token
       read_word(TREE_NAMES)

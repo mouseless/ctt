@@ -80,7 +80,7 @@ backticks, `` `List<T>` ``, is a name, kept as written.
 
 A compound selector is a list of simple selectors, maybe ending with a
 pseudo-node (`Syntax::PseudoNode`, `::name(subtype-selectors)`). Its type
-selector names the node's type, so `SelectorParser` turns it into a
+selector names the node's type, so `SelectorListParser` turns it into a
 `TypeSelector`, and `*` adds none. A type written as a pseudo-extension,
 `:class`, keeps a flag, which the compiler refuses. It also keeps how it joins
 the compound selector before, a space, `>` or `->`, each a record of its own
@@ -109,13 +109,13 @@ class {                             class { rank: 1; ui-route: {}; }
 }
 ```
 
-A nonterminal of [bake.ebnf](bake.ebnf), counted over the whole grammar, built
-or not, gets its own parser when it's an at-rule, or when two or more railroads
-read it and it's more than tokens. Any other nonterminal is a method of the
-parser reading it, named after it; one of tokens only that several parsers read
-is a method of `TokenNonterminals`, which they include. So a parser exists
-because the sheet or another parser calls it, and its parts move out only when
-the grammar gives them a second reader.
+A nonterminal of [bake.ebnf.md](bake.ebnf.md), counted over the whole grammar,
+built or not, gets its own parser when it's an at-rule, or when two or more
+railroads read it and it's more than tokens. Any other nonterminal is a method
+of the parser reading it, named after it; one of tokens only that several
+parsers read is a method of `TokenNonterminals`, which they include. So a parser
+exists because the sheet or another parser calls it, and its parts move out only
+when the grammar gives them a second reader.
 
 The parsers share a `TokenCursor` and find each other through `ParserRegistry`,
 which creates each one when it's first needed:
@@ -130,19 +130,24 @@ SheetParser ─┬─▶ RequireParser                       @require
              ├─▶ ExportParser                        @export
              ├─▶ SchemaParser ─▶ SchemaBlockParser   @source schema
              ├─▶ TreeParser                          @source tree
-             ╰─▶ RulesParser ─▶ RuleParser ─┬─▶ SelectorParser   @source, @map, @target
-                                            ╰─▶ DeclarationParser
+             ╰─▶ RulesParser ─▶ RuleParser           @source, @map, @target
+
+RuleParser ─┬─▶ SelectorListParser ─▶ SubtypeSelectorParser ─▶ AttributeSelectorParser
+            ╰─▶ BlockParser ─┬─▶ RuleParser, nested
+                             ╰─▶ DeclarationParser ─▶ ValueParser ─▶ SelectParser ─▶ SelectorListParser
 ```
 
 `SchemaBlockParser` holds `<node-type>` and `<attribute>`, as only a schema
 block reads them. A type word with a type of its own, `mark` or `ref`, finds its
 parser in a table, and each type is a record of its own (`Syntax::RefType`), so
-a new type word adds an entry and a record, not a branch. `DeclarationParser`
-finds a call with a railroad of its own, `<select>`, the same way, `LayerParser`
-an entry's index (`Syntax::AfterIndex`), and `SheetParser` each at-rule's
-parser. An order, with `!default`, is `<suffix>`, tokens only, which every
-parser reading one gets from `TokenNonterminals`. Rule, selector, declaration
-and value still follow the older split, until their groups migrate.
+a new type word adds an entry and a record, not a branch. `ValueParser` finds a
+call with a railroad of its own, `<select>`, the same way, `LayerParser` an
+entry's index (`Syntax::AfterIndex`), and `SheetParser` each at-rule's parser.
+
+An order with `!default`, and an `<item>`, are tokens only, which every parser
+reading one gets from `TokenNonterminals`. A token one parser reads right after
+another, a call's `(` or the name after `.`, is the cursor's to check
+(`TokenCursor#attached?`, `#expect_attached_name`).
 
 #### Symbols
 
@@ -150,8 +155,8 @@ The tokenizer's symbols are declared once, in `Bake::Symbols`, and matched
 longest first: `::` is never two `:`, `..` never two `.`, `*=` never `*` and
 `=`. Names, at-keywords, strings, custom properties, numbers and comments are
 read separately, as are orders and inline JSON, above. Anything else is an
-`unexpected character`. Where each goes is [bake.ebnf](bake.ebnf)'s; each one's
-token kind:
+`unexpected character`. Where each goes is [bake.ebnf.md](bake.ebnf.md)'s; each
+one's token kind:
 
 | Symbol  | Token kind                    |
 | ------- | ----------------------------- |
