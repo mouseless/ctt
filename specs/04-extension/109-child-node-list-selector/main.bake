@@ -1,0 +1,34 @@
+/* CASE: `.x(subtype-selectors)` on a list passes when one item passes them all. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    children: child*;
+    both: mark?;
+    one: mark?;
+    long-form: mark?;
+  }
+
+  child {
+    first: string?;
+    second: string?;
+  }
+}
+
+@source tree {
+  "parents": [
+    { "id": "Both", "children": [{ "first": "a", "second": "b" }] },
+    { "id": "Split", "children": [{ "first": "a" }, { "second": "b" }] },
+    { "id": "Childless" }
+  ]
+}
+
+@source {
+  parent.children([first="a"][second="b"]) { both: auto; }   /* one item passes both */
+
+  parent.children([second="b"]) { one: auto; }   /* any item may pass */
+
+  parent:attr(children[first="a"][second="b"]) { long-form: auto; }   /* the long form */
+}

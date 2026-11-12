@@ -1,0 +1,8 @@
+/* CASE: A source node takes no `:source-type()`: its type selector names its type. */
+
+@import source schema "../../source.schema.json";
+
+@source {
+  :node { flag: true; }      /* the type alone */
+  #a:node { flag: true; }    /* after another selector */
+}

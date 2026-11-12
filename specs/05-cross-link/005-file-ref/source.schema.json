@@ -6,8 +6,8 @@
     "Node": {
       "properties": {
         "id": { "type": "string" },
-        "target": { "$ref": "#/$defs/$Ref", "$kind": "Node" },
-        "targets": { "type": "array", "items": { "$ref": "#/$defs/$Ref", "$kind": "Node" } },
+        "target": { "$ref": "#/$defs/$Ref", "$type": "Node" },
+        "targets": { "type": "array", "items": { "$ref": "#/$defs/$Ref", "$type": "Node" } },
         "marked": { "$ref": "#/$defs/$Mark" },
         "toMarked": { "$ref": "#/$defs/$Mark" },
         "listToMarked": { "$ref": "#/$defs/$Mark" }

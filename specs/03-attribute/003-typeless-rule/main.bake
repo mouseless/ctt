@@ -1,0 +1,25 @@
+/* CASE: A rule naming no type gives an attribute only where it's declared. */
+
+@import source schema "../../source.schema.json";
+
+@source tree {
+  "nodes": [
+    { "id": "Shared" },
+    {
+      "id": "Owner",
+      "children": [
+        { "id": "Shared" }
+      ]
+    }
+  ]
+}
+
+@source {
+  #shared {   /* #shared also finds a child, which has no flag */
+    flag: true;
+  }
+
+  * {   /* no node type has flg, so it gives nothing */
+    flg: true;
+  }
+}

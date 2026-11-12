@@ -7,6 +7,6 @@
     misses: true
     nodes:
     - node: Customer
-      kind: node
+      type: node
       names: []
     hint: null

@@ -79,12 +79,12 @@ property, `--base-namespace`, are token kinds of their own, and a name in
 backticks, `` `List<T>` ``, is a name, kept as written.
 
 A compound selector is a list of simple selectors, maybe ending with a
-pseudo-node (`Syntax::PseudoElement`, `::name(selectors)`). Its type selector
-names the node's type, so `SelectorParser` turns it into a `KindFilter`, and `*`
-adds none. A type written as a pseudo-extension, `:class`, keeps a flag, which
-the compiler refuses. It also keeps how it joins the compound selector before, a
-space, `>` or `->`, each a record of its own (`Syntax::Cross`), which matching
-and `NodeIndex` handle by an overload each.
+pseudo-node (`Syntax::PseudoElement`, `::name(subtype-selectors)`). Its type
+selector names the node's type, so `SelectorParser` turns it into a
+`KindFilter`, and `*` adds none. A type written as a pseudo-extension, `:class`,
+keeps a flag, which the compiler refuses. It also keeps how it joins the
+compound selector before, a space, `>` or `->`, each a record of its own
+(`Syntax::Cross`), which matching and `NodeIndex` handle by an overload each.
 
 Brackets nest: an attribute selector on a node holds any selectors, brackets
 included, read as a compound selector's, so `[a.b#x]` is `[a#x.b]` and a matcher

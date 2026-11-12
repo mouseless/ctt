@@ -222,8 +222,8 @@ wouldn't do, since the schema's defaults fill required attributes in:
 
 `.x` is `[x]` on a mark, a child node or a ref; on primitive data, a primitive,
 a list of them or `json`, or on a relation it's an
-[error](errors.md#extension-selector). `.x(selectors)` is `[x[selectors]]`, and
-`[a.b]` is `[a[b]]`:
+[error](errors.md#extension-selector). `.x(subtype-selectors)` is
+`[x[subtype-selectors]]`, and `[a.b]` is `[a[b]]`:
 
 ```css
 class.entity                       /* a mark that's truthy */
@@ -233,19 +233,19 @@ method.api-action([method="GET"])  /* a child node, or one item of a list, passi
 property.owner(.entity)            /* the node a ref points at, passing */
 ```
 
-In `[x ...]`, the selectors after `x` test the node it holds or points at, in
-any order, as a compound selector's do, so `[a.b#x]` is `[a#x.b]`: `#x` tests
-`a`'s node, not `b`'s. A matcher compares `x` itself, so it follows `x` alone; a
-selector on what `x`'s node holds nests in brackets:
+In `[x ...]`, the subtype selectors after `x` test the node it holds or points
+at, in any order, as a compound selector's do, so `[a.b#x]` is `[a#x.b]`: `#x`
+tests `a`'s node, not `b`'s. A matcher compares `x` itself, so it follows `x`
+alone; a selector on what `x`'s node holds nests in brackets:
 
 ```css
 property[ui-data.visible#main]     /* a ui-data, #main, that has .visible */
 property[ui-data[path="orders"]]   /* its ui-data's path, not [ui-data.path="orders"] */
 ```
 
-A mark, a primitive or a list of either holds a value, not a node, so selectors
-after it are an [error](errors.md#selector-on-value): `[tags~="sale"]` tests a
-list of marks, and `[rank]` a number:
+A mark, a primitive or a list of either holds a value, not a node, so subtype
+selectors after it are an [error](errors.md#selector-on-value): `[tags~="sale"]`
+tests a list of marks, and `[rank]` a number:
 
 ```css
 class.entity([id="x"])   /* error: entity is a mark */

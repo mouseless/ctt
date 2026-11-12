@@ -1,0 +1,3 @@
+expected:
+- { code: unknown-name, file: source.schema.json, message: "unknown node type 'nod'; did you mean 'node'? The schema's only node type is node" }
+- { code: unknown-name, file: main.bake, line: 6, column: 28, message: "unknown node type 'nod'; did you mean 'node'? The schema's only node type is node" }

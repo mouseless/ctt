@@ -28,11 +28,11 @@
 @source {
   node#single::target -> node { reached: auto; }
 
-  node#single::target -> * { reached-any: auto; }   /* `*` lands on any kind */
+  node#single::target -> * { reached-any: auto; }   /* `*` lands on any type */
 
   node#many::targets -> node { reached-from-list: auto; }   /* each item */
 
-  node#many::targets -> node#third { picked: auto; }   /* the compound filters where it lands */
+  node#many::targets -> node#third { picked: auto; }   /* the compound selector tests where it lands */
 
   node#single node { walked: auto; }   /* a space never walks a ref */
 }

@@ -4,6 +4,6 @@ expected:
     parents:
     - id: Parent
       star: true
-      noElement: true
-      child: { star: true, noElement: true }
+      noTypeSelector: true
+      child: { star: true, noTypeSelector: true }
       skipped: {}

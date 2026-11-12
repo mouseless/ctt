@@ -1,8 +1,0 @@
-/* CASE: A source node takes no kind filter: its element names its kind. */
-
-@import source schema "../../source.schema.json";
-
-@source {
-  :node { flag: true; }      /* the kind alone */
-  #a:node { flag: true; }    /* after another filter */
-}

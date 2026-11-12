@@ -7,7 +7,7 @@
     misses: true
     nodes:
     - node: Order.Delete
-      kind: child
+      type: child
       names:
       - name: dangerous
         has: true
@@ -27,7 +27,7 @@
             selectors: [node.entity child#delete]
             reason: deleting an entity's child can't be undone
     - node: Order.Cancel
-      kind: child
+      type: child
       names:
       - name: dangerous
         has: false
@@ -47,7 +47,7 @@
             selectors: [node.entity child#delete]
             reason: deleting an entity's child can't be undone
     - node: Draft.Delete
-      kind: child
+      type: child
       names:
       - name: dangerous
         has: false

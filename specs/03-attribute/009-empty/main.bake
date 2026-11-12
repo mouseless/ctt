@@ -38,5 +38,5 @@
     rank: empty;
   }
 
-  * { note: empty; }   /* each node's by its kind: "" and [] */
+  * { note: empty; }   /* each node's by its type: "" and [] */
 }

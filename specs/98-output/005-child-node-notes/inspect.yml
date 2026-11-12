@@ -7,7 +7,7 @@
     misses: false
     nodes:
     - node: Order
-      kind: node
+      type: node
       names:
       - name: held
         has: true
@@ -35,7 +35,7 @@
     misses: false
     nodes:
     - node: Order.xa0d529c28f423cae
-      kind: held
+      type: held
       names:
       - name: path
         has: true

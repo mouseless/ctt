@@ -1,4 +1,4 @@
-/* CASE: A schema block alone declares kinds, with no file. */
+/* CASE: A schema block alone declares node types, with no file. */
 
 @source schema {
   written {

@@ -16,7 +16,7 @@
     misses: true
     nodes:
     - node: Plain
-      kind: node
+      type: node
       names:
       - name: label
         has: false
@@ -33,7 +33,7 @@
     misses: true
     nodes:
     - node: Plain
-      kind: node
+      type: node
       names:
       - name: rank
         has: false

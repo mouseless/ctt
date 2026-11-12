@@ -1,0 +1,12 @@
+/* CASE: A misspelled node type fails with a suggestion. */
+
+@source schema {
+  first {}
+  second {}
+}
+
+@source {
+  secnd {
+    given: true;
+  }
+}

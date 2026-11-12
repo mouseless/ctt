@@ -1,0 +1,11 @@
+/* CASE: A node type the schema lacks fails, naming the one it has. */
+
+@source schema {
+  declared {}
+}
+
+@source {
+  other {
+    given: true;
+  }
+}

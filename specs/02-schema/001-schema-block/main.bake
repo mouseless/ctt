@@ -1,4 +1,4 @@
-/* CASE: A schema block adds attributes to a file's kinds. */
+/* CASE: A schema block adds attributes to a file's node types. */
 
 @import source schema "../../source.schema.json";
 

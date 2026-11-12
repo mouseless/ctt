@@ -3,9 +3,9 @@
 The item in progress, from the language maturization milestone of
 [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** the first task under Before closing, CSS's words: its docs are
-written and wait for the user's review; its specs come next. No grammar probe
-until the wrap-up, which runs one.
+**Pick up here:** the first task under Before closing, CSS's words: docs and
+corpus are migrated, the cases they changed pending in `IGNORED_FIXTURES`; its
+code comes next. No grammar probe until the wrap-up, which runs one.
 
 ## bake: CSS-ify Schema Syntax
 
@@ -39,7 +39,7 @@ until Wrap up.
 - [ ] `.x` only on a mark, a child node or a ref, an
       [`extension-selector`](docs/language/errors.md#extension-selector) error
       on primitive data (a primitive, a list of them, `json`) or a relation, and
-      selectors after what holds a value, a
+      subtype selectors after what holds a value, a
       [`selector-on-value`](docs/language/errors.md#selector-on-value) error
       (`.entity(...)`, `.tags(...)`, `[rank[...]]`), with cases; `MarkFilter`
       takes any attribute today; `json` and relations aren't built, so their

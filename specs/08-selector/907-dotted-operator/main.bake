@@ -1,8 +1,8 @@
-/* CASE: An operator compares the attribute alone, never after its filters. */
+/* CASE: A matcher compares the attribute alone, never after its subtype selectors. */
 
 @import source schema "../../source.schema.json";
 
 @source {
   node[children.id="x"] { flag: true; }    /* as a compound can't say .id="x" */
-  node[children[id="x"]] { flag: true; }  /* a nested filter compares */
+  node[children[id="x"]] { flag: true; }  /* a nested selector compares */
 }

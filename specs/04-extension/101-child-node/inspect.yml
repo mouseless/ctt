@@ -19,7 +19,7 @@
   expected:
   - nodes:
     - node: Renewed.x17e1f04b9c3781da
-      kind: child
+      type: child
       names:
       - name: first
         history:

@@ -1,4 +1,4 @@
-/* CASE: A `::x` step names an attribute its kind, or some kind, declares. */
+/* CASE: A `::x` step names an attribute its node type, or some node type, declares. */
 
 @source schema {
   parents: parent*;
@@ -15,6 +15,6 @@
 
 @source {
   parent::chlid > * { path: "x"; }   /* parent has no chlid */
-  *::chlid > * { path: "x"; }        /* nor does any kind */
+  *::chlid > * { path: "x"; }        /* nor does any node type */
   *::child > * { path: "x"; }        /* parent has it */
 }

@@ -1,0 +1,14 @@
+{
+  "properties": {
+    "nodes": { "type": "array", "items": { "$ref": "#/$defs/Node" } }
+  },
+  "$defs": {
+    "Node": {
+      "properties": {
+        "id": { "type": "string" },
+        "fileTarget": { "$ref": "#/$defs/$Ref", "$type": "Nod" }
+      }
+    },
+    "$Ref": { "description": "the language's ref, defined for other tools" }
+  }
+}

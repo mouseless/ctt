@@ -7,7 +7,7 @@
     misses: false
     nodes:
     - node: Themed
-      kind: node
+      type: node
       names:
       - name: marked
         has: false

@@ -1,4 +1,4 @@
-/* CASE: A mark the kind lacks fails with a suggestion. */
+/* CASE: A mark the node type lacks fails with a suggestion. */
 
 @import source schema "../../source.schema.json";
 

@@ -1,0 +1,16 @@
+match: exact
+expected:
+  source:
+    nodes:
+    - id: Marked
+      marked: true
+      given: true
+      children: []
+    - id: Unmarked
+      late: true
+      flag: true
+      children: []
+    - id: OtherMarks
+      other: true
+      another: true
+      children: []

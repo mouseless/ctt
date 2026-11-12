@@ -1,7 +1,0 @@
-expected:
-  code: unknown-name
-  file: main.bake
-  line: 8
-  column: 3
-  severity: error
-  message: "unknown kind 'other'; the schema's only kind is declared"

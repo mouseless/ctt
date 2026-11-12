@@ -596,8 +596,8 @@ Give the role another name:
 
 ## `selector-on-value`
 
-Selectors after an attribute holding a value, not a node, in `.x(...)` or
-`[x ...]`: a mark, a primitive or a list of either
+Subtype selectors after an attribute holding a value, not a node, in `.x(...)`
+or `[x ...]`: a mark, a primitive or a list of either
 ([Selector](selector.md#subtype-selectors)).
 
 ```css

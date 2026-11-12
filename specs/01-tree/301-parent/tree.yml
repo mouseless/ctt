@@ -3,9 +3,9 @@ expected:
   source:
     parents:
     - id: Hit
-      child: { id: Single, byId: true, byAnyKind: true, grandchild: { byGrandparent: true, byDottedParent: true, byTruthyParent: true } }
+      child: { id: Single, byId: true, byAnyType: true, grandchild: { byGrandparent: true, byDottedParent: true, byTruthyParent: true } }
       children:
-      - { id: Child, byId: true, byAnyKind: true }
+      - { id: Child, byId: true, byAnyType: true }
       shadows:
       - { id: Shadow, parent: Hit }
     - id: Other

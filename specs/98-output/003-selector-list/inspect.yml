@@ -7,7 +7,7 @@
     misses: false
     nodes:
     - node: Second
-      kind: node
+      type: node
       names:
       - name: marked
         has: false
@@ -47,7 +47,7 @@
     misses: true
     nodes:
     - node: Third
-      kind: node
+      type: node
       names:
       - name: marked
         has: true

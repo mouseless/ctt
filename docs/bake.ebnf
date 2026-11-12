@@ -157,17 +157,18 @@ compound-selector ::= ( type-selector "&"? | "&" ) subtype-selector* pseudo-node
 type-selector   ::= NAME | "*"
 
 /* The extension selector `.x` is `[x]`, a mark, a child node or a ref; `..x`
-   is `:rel(x)`. `.x(selectors)` is `[x[selectors]]`: a child node, one item of
-   a list, or the node a ref points at, passing every selector. Every short
-   selector has a long form, a pseudo-extension: `[x ...]` and `.x` are
-   `:attr(x ...)`, `..x` is `:rel(x)`. */
+   is `:rel(x)`. `.x(subtype-selectors)` is `[x[subtype-selectors]]`: a child
+   node, one item of a list, or the node a ref points at, passing every one of
+   its subtype selectors. Every short selector has a long form, a
+   pseudo-extension: `[x ...]` and `.x` are `:attr(x ...)`, `..x` is
+   `:rel(x)`. */
 subtype-selector ::= "." NAME ( "(" subtype-selector+ ")" )? | ".." NAME | "#" NAME
                     | "#(" expr ")" | "[" attribute-selector "]" | pseudo-extension
 
 /* An attribute compared to a value, or an attribute holding a node, selected
-   as one, brackets included: `[property-type[is-enum]]`. Its selectors test
-   that node, in any order, as a compound selector's do: `[a.b]` is `[a[b]]`,
-   and `[a.b#x]` is `[a#x.b]`. */
+   as one, brackets included: `[property-type[is-enum]]`. Its subtype
+   selectors test that node, in any order, as a compound selector's do:
+   `[a.b]` is `[a[b]]`, and `[a.b#x]` is `[a#x.b]`. */
 attribute-selector ::= NAME ( attr-matcher attr-value | subtype-selector* )
 attr-matcher    ::= "=" | "^=" | "$=" | "*=" | "~=" | "<" | "<=" | ">" | ">="
 /* Text is always a STRING; a NAME is `true` or `false`; `( expr )` computes

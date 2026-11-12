@@ -33,7 +33,7 @@
         history:
         - action: add
           result: missed
-          expected: expected kind to be parent but it is child
+          expected: expected type to be parent but it is child
           paths: [0]
           rule:
             selectors: [parent#listed, child#listed]

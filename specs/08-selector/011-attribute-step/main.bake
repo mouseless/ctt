@@ -25,7 +25,7 @@
 }
 
 @source {
-  parent::first > * { stepped: true; }     /* not second's, of the same kind */
+  parent::first > * { stepped: true; }     /* not second's, of the same type */
 
   parent::second child { walked: true; }   /* second's and its inner one */
 

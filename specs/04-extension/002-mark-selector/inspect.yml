@@ -1,0 +1,20 @@
+- command: bake inspect source 'node::given' --misses
+  expected:
+  - nodes:
+    - node: Marked
+      names:
+      - {name: given, rules: 1}
+    - node: Unmarked
+      names:
+      - name: given
+        history:
+        - action: add
+          result: missed
+          expected: expected .marked but it has no marks
+    - node: OtherMarks
+      names:
+      - name: given
+        history:
+        - action: add
+          result: missed
+          expected: expected .marked but it has .other, .another

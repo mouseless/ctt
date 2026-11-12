@@ -7,7 +7,7 @@
     misses: false
     nodes:
     - node: Customer.Name
-      kind: child
+      type: child
       names: []
     hint: null
 - command: bake inspect source 'Customer.Nope' --id

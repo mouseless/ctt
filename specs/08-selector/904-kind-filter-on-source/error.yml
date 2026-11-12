@@ -1,3 +1,0 @@
-expected:
-- { code: kind-filter-on-source, line: 6, column: 3, message: "write the kind as the element, 'node', not ':node'" }
-- { code: kind-filter-on-source, line: 7, column: 5, message: "write the kind as the element, 'node', not ':node'" }

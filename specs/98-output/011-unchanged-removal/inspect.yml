@@ -7,7 +7,7 @@
     misses: false
     nodes:
     - node: Cancel
-      kind: node
+      type: node
       names:
       - name: dangerous
         has: true

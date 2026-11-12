@@ -7,10 +7,10 @@
     misses: false
     nodes:
     - node: Customer
-      kind: node
+      type: node
       names: []
     - node: Order
-      kind: node
+      type: node
       names:
       - name: path
         has: true
@@ -35,7 +35,7 @@
           paths: []
           rule: null
     - node: Product
-      kind: node
+      type: node
       names: []
     hint: null
 - command: bake inspect source 'node::path' --misses
@@ -47,7 +47,7 @@
     misses: true
     nodes:
     - node: Customer
-      kind: node
+      type: node
       names:
       - name: path
         has: true
@@ -79,7 +79,7 @@
             selectors: [node#order]
             reason: routes are plural
     - node: Order
-      kind: node
+      type: node
       names:
       - name: path
         has: true
@@ -117,7 +117,7 @@
           paths: []
           rule: null
     - node: Product
-      kind: node
+      type: node
       names:
       - name: path
         has: false

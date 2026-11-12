@@ -1,4 +1,4 @@
-/* CASE: A declaration names its kind's attribute, with a value of its type. */
+/* CASE: A declaration names its node type's attribute, with a value of its data type. */
 
 @import source schema "../../source.schema.json";
 
@@ -24,6 +24,6 @@
   }
 
   node { flag: empty; }
-  * { flag: "yes"; }   /* checked on every kind with a flag */
+  * { flag: "yes"; }   /* checked on every node type with a flag */
   * { note: "x"; }     /* node takes it, child doesn't */
 }

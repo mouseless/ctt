@@ -1,4 +1,4 @@
-/* CASE: A ref given several nodes, or a node of another kind, fails at the rule. */
+/* CASE: A ref given several nodes, or a node of another type, fails at the rule. */
 
 @source schema {
   parents: parent*;

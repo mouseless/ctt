@@ -1,0 +1,24 @@
+- command: bake inspect source 'inner#selected'
+  expected:
+  - nodes:
+    - node: Outer.KeepsDefault.Selected
+      type: inner
+      names:
+      - name: given
+        history:
+        - {standing: true, action: edit, result: applied, value: true}
+- command: bake inspect source 'middle'
+  expected:
+  - nodes:
+    - node: Outer.KeepsDefault
+      type: middle
+      names:
+      - name: given
+        history:
+        - {standing: true, action: edit, result: applied, value: true}
+    - node: Outer.GivenDefault
+      type: middle
+      names:
+      - name: given
+        history:
+        - {standing: true, action: edit, result: applied, value: true}

@@ -2,7 +2,7 @@
   expected:
   - nodes:
     - node: Edited.xaff0d2666743615c
-      kind: child
+      type: child
       names:
       - name: path
         history:

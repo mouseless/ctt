@@ -1,0 +1,17 @@
+/* CASE: An unknown node type among many names the closest ones. */
+
+@source schema {
+  button {}
+  card {}
+  grid {}
+  image {}
+  list {}
+  table {}
+  text {}
+}
+
+@source {
+  slider {
+    visible: true;
+  }
+}

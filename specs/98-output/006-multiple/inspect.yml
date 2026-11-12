@@ -7,7 +7,7 @@
     misses: false
     nodes:
     - node: Order
-      kind: node
+      type: node
       names:
       - name: tags
         has: true
@@ -124,7 +124,7 @@
           paths: []
           rule: null
     - node: Other
-      kind: node
+      type: node
       names:
       - name: labels
         has: false
@@ -170,7 +170,7 @@
     misses: false
     nodes:
     - node: Order.xda55627ea8f877b7
-      kind: tag
+      type: tag
       names:
       - name: label
         has: true
@@ -189,7 +189,7 @@
             selectors: [node#order::tags > *]
             reason: null
     - node: Order.x013e01218075ad61
-      kind: tag
+      type: tag
       names:
       - name: label
         has: true

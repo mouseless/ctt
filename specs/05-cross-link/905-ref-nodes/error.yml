@@ -1,3 +1,3 @@
 expected:
 - { code: too-many-nodes, file: main.bake, line: 30, column: 13, message: "'target' takes one child, not 2: 'Parent.A', 'Parent.B'" }
-- { code: wrong-kind, file: main.bake, line: 34, column: 13, message: "'target' takes a child, not other 'Parent.X'" }
+- { code: wrong-node-type, file: main.bake, line: 34, column: 13, message: "'target' takes a child, not other 'Parent.X'" }

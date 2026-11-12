@@ -1,0 +1,51 @@
+/* CASE: A miss on a nested selector says what failed, at any depth and on a list. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    child: child?;
+    children: child*;
+    nested: mark?;
+    deep: mark?;
+    listed: mark?;
+  }
+
+  child {
+    path: string?;
+    leaf: leaf?;
+  }
+
+  leaf {
+    path: string?;
+  }
+}
+
+@source tree {
+  "parents": [
+    {
+      "id": "Hit",
+      "child": { "path": "hit", "leaf": { "path": "hit" } },
+      "children": [
+        { "path": "hit" }
+      ]
+    },
+    {
+      "id": "Other",
+      "child": { "path": "other", "leaf": { "path": "other" } },
+      "children": [
+        { "path": "other" },
+        { "path": "else" }
+      ]
+    },
+    { "id": "Pathless", "child": {} },
+    { "id": "Childless" }
+  ]
+}
+
+@source {
+  parent.child([path="hit"]) { nested: auto; }        /* Hit only */
+  parent.child(.leaf([path="hit"])) { deep: auto; }   /* Hit only, two deep */
+  parent.children([path="hit"]) { listed: auto; }     /* Hit only, by one item */
+}

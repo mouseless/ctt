@@ -1,4 +1,4 @@
-/* CASE: A node holds its parent in a shadow attribute named after its kind. */
+/* CASE: A node holds its parent in a shadow attribute named after its type. */
 
 @source schema {
   parents: parent*;
@@ -15,7 +15,7 @@
     id: string;
     by-id: boolean?;
     by-attribute: boolean?;
-    by-any-kind: boolean?;
+    by-any-type: boolean?;
     grandchild: grandchild?;
   }
 
@@ -23,7 +23,7 @@
     by-grandparent: boolean?;
     by-dotted-parent: boolean?;
     by-truthy-parent: boolean?;
-    by-any-kind: boolean?;
+    by-any-type: boolean?;
   }
 
   shadow {
@@ -64,6 +64,6 @@
   grandchild[child[parent#hit]] { by-grandparent: true; }       /* Hit's, through its parent's parent */
   grandchild[child.parent#single] { by-dotted-parent: true; }   /* Hit's: #single tests the child, as [child#single.parent] */
   grandchild[child] { by-truthy-parent: true; }                 /* both, as a parent is always there */
-  [parent#hit] { by-any-kind: true; }                           /* Hit's children only: a grandchild holds no parent */
+  [parent#hit] { by-any-type: true; }                           /* Hit's children only: a grandchild holds no parent */
   shadow[parent="Elsewhere"] { own: true; }                     /* its own parent, not Other */
 }
