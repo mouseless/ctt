@@ -1,10 +1,10 @@
 /* Override.Domain.CacheSamples: the first tab's first two contents are
    narrow. */
 
-// waits for: components, grouping positions (U6)
-// nodes {
-//   tabbed-page:type#cache-samples::tabs(:first) > tab::contents(:nth(1)),
-//   tabbed-page:type#cache-samples::tabs(:first) > tab::contents(:nth(2)) !override {
+// waits for: map and target rules, grouping positions (U6), positions
+// @target !theme {
+//   tabbed-page:type#cache-samples::tabs(:first-child) > tab::contents(:nth-child(1)) > content,
+//   tabbed-page:type#cache-samples::tabs(:first-child) > tab::contents(:nth-child(2)) > content !override {
 //     narrow: true;
 //   }
 // }

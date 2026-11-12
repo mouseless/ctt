@@ -1,6 +1,6 @@
 /* Override.Domain.ExceptionSamples */
-// waits for: an api-parameter (binding/rest.bake), and ExceptionSamples in
-// model.json
-// annotations {
-//   type#exception-samples method#throw parameter#handled::api-parameter { from: "query"; }
-// }
+@source {
+  // waits for: an api-parameter (binding/rest.bake), and ExceptionSamples in
+  // model.json
+  // type#exception-samples method#throw parameter#handled > api-parameter { from: "query"; }
+}

@@ -4,5 +4,5 @@
   type[is-interface][name$="Client"] !infra { client: auto; }
 
   // waits for: the REST API sheet (api-controller)
-  // type[name$="Client"] !max { remove: api-controller; }
+  // type[name$="Client"] !max { api-controller: none; }
 }

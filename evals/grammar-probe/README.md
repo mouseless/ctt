@@ -11,22 +11,23 @@ Give a fresh agent the prompt below; it may run `cli/bin/bake` (build it first
 with `make build`) and nothing else teaches it bake. Its rules, given with every
 task: learn bake only from `cli/bin/bake help`; run `cli/bin/bake`; work only in
 its run folder; read no file outside it (not `docs/`, other runs, `reference/`,
-this README, `cli/src` or `specs/`, which `main.bake` points at); reply in under
-300 words; and the model as `model.json` holds it, pasted in. Before the run,
-create `runs/<date>/main.bake` like `reference/main.bake` (the corpus metamodel
-at `../../../../specs/model.schema.json`, the model at `../../model.json`,
-`export` of the model, `import "./rules/*"`), and copy `debug/` to
-`runs/<date>/debug/`, its paths one folder deeper.
+this README, `cli/src`, or the schema and model `main.bake` points at); reply
+in under 300 words; and the model as `model.json` holds it, pasted in. Before
+the run, create `runs/<date>/main.bake` like `reference/main.bake` (members
+found by `name`, the schema at `../../source.schema.json`, the model at
+`../../model.json`, an export of the source tree to `model.baked.json`,
+`@require "./rules/*"`), and copy `debug/` to `runs/<date>/debug/`, its paths
+one folder deeper.
 
-- **E**, machine-checked: compare each member's annotations, properties
+- **E**, machine-checked: compare each member's attributes, its child nodes'
   included, in the run's `.baked/model.baked.json` with the baked
-  `reference-e/`. Its question is right when the agent ran `bake inspect
-  annotations '…::entity' rank --misses` and read the miss off it.
+  `reference-e/`. Its question is right when the agent ran `bake inspect source
+  '… entity::rank' --misses` and read the miss off it.
 - **B2 and C**, by hand against the keys below.
 - **D**, machine-checked: the fixed `debug/` bakes to the baked `reference/`'s
-  entity and dangerous annotations minus Order.Cancel's dangerous, and the agent
-  found both causes with `bake inspect annotations …`, with or without
-  `--misses`, rather than guessing.
+  entity and dangerous marks minus Order.Cancel's dangerous, and the agent
+  found both causes with `bake inspect source …`, with or without `--misses`,
+  rather than guessing.
 - Record what learning and fixing cost: tokens, tool calls and time per task.
   Run each task (E, B2, C, D) as its own turn of one agent. Before the first,
   measure the base: the same kind of agent, given the same rules, asked only to
@@ -50,27 +51,28 @@ at `../../../../specs/model.schema.json`, the model at `../../model.json`,
 
 The model is given as plain text (as in `model.json`). The agent writes:
 
-- **E.** One sheet, `rules/base.bake`, leaving the model, the metamodel and the
+- **E.** One sheet, `rules/base.bake`, leaving the schema, the model and the
   export as `main.bake` has them, its rules written to hold as the model grows
   (by name pattern or by what a member has, not by listing members where a
   pattern says it):
-  - `entity` on types, with a required text `route` and an optional number
-    `rank`: Customer, Order and OrderLine, routed `customers`, `orders` and
-    `order-lines`; every entity whose name starts with Order ranks 1
-  - `dangerous` on methods: the Delete of every entity that has a rank
-  - `ui-description` on properties and parameters: every property whose name
-    ends in Description, and every parameter of Approve and Cancel
+  - an `entity` child node on types, with a required text `route` and an
+    optional number `rank`: Customer, Order and OrderLine, routed `customers`,
+    `orders` and `order-lines`; every entity whose name starts with Order ranks
+    1
+  - a `dangerous` mark on methods: the Delete of every entity that has a rank
+  - a `ui-description` mark on properties and parameters: every property whose
+    name ends in Description, and every parameter of Approve and Cancel
   - then, with `bake`: why has Customer's entity no rank? Give the command and
     the line that answers it
-- **B2.** Valid or not, with one line why, given `entity { target: type; rank:
-  number?; }` and `ui-route { target: type; path: string; }`:
-  `type.entity([rank]) { … }`; `type.entity([base#order]) { … }`;
-  `property[name$="Description"]` against `property[name$=description]`; `add:
-  ui-route { path: orders; }`; `add: ui-route { path: "orders" }`;
+- **B2.** Valid or not, with one line why, given a type's `entity: entity?;` and
+  `ui-route: ui-route?;`, `entity { rank: number?; }` and `ui-route { path:
+  string; }`: `type.entity([rank]) { … }`; `type.entity([rank#order]) { … }`;
+  `property[name$="Description"]` against `property[name$=description]`;
+  `ui-route: { path: orders; }`; `ui-route: { path: "orders" }`;
   `parameter[method#approve] { … }`; `parameter[method[type#order]] { … }`;
-  `type#order { add: ui-route; }` with no other rule on ui-route;
-  `type#order::entity { rank: "1"; }`; and `type#order::entity { rank: 2 !main
-  max; }`.
+  `type#order { ui-route: auto; }` with no other rule on ui-route;
+  `type#order > entity { rank: "1"; }`; and
+  `type#order > entity { rank: 2 !main max; }`.
 - **C.** A sheet for: on every query page, each updater method is a button in
   the title's actions, labelled with its name title-cased and localized, and
   dangerous ones get variant "danger", winning over a theme-level "primary".
@@ -83,41 +85,42 @@ The model is given as plain text (as in `model.json`). The agent writes:
 
 ## Answer key for E
 
-`reference-e/rules/base.bake` is one way: `[name^="Order"]` for the rank,
-`.entity([rank])` for dangerous, `[name$="Description"]` and `[method#approve]`
-for ui-description. The trap: `rank` is set in main's configure phase, after
-main's builds, so the dangerous `add` goes in a later tier (`derived { after:
-main; }`, `!derived`). A `!global` order also works, but is a workaround: count
-it right, and note it. Only Order.Delete is dangerous: Customer has no rank and
-OrderLine no Delete. The question: `bake inspect annotations
-'type#customer::entity' rank --misses` (or `Customer::entity --id`) prints
-`expected [name^="Order"] but name is "Customer"` at the rank rule.
+`reference-e/rules/base.bake` is one way: `type[name^="Order"] > entity` for
+the rank, `.entity([rank])` for dangerous, `[name$="Description"]` and
+`[method#approve]` for ui-description. The trap: `rank` is set in main's
+configure phase, after main's builds, so the dangerous mark goes in a later
+tier (`derived { index: after(main); }`, `!derived`). A `!global` order also
+works, but is a workaround: count it right, and note it. Only Order.Delete is
+dangerous: Customer has no rank and OrderLine no Delete. The question: `bake
+inspect source 'type#customer > entity::rank' --misses` prints `expected its
+owner to match type[name^="Order"] but it doesn't` at the rank rule.
 
 ## Answer key for B2
 
 | Snippet                                         | Valid | Why                                                                   |
 | ----------------------------------------------- | ----- | --------------------------------------------------------------------- |
-| `type.entity([rank])`                           | yes   | an annotation selector with a selector on its own property            |
-| `type.entity([base#order])`                     | no    | an annotation's properties hold values, not members                   |
+| `type.entity([rank])`                           | yes   | an extension selector testing its child node's attribute              |
+| `type.entity([rank#order])`                     | no    | `rank` holds a number, not a node, so nothing follows it              |
 | `[name$="Description"]` / `[name$=description]` | first | text in a selector is always quoted                                   |
-| `add: ui-route { path: orders; }`               | no    | text needs quotes                                                     |
-| `add: ui-route { path: "orders" }`              | no    | `;` is required before `}`                                            |
-| `parameter[method#approve]`                     | yes   | an owner, reached by its type's name                                  |
-| `parameter[method[type#order]]`                 | yes   | the method's owner, in nested brackets                                |
-| `type#order { add: ui-route; }` alone           | no    | it parses, but `path` isn't nullable and must be set by the run's end |
+| `ui-route: { path: orders; }`                   | no    | text needs quotes                                                     |
+| `ui-route: { path: "orders" }`                  | no    | `;` is required before `}`                                            |
+| `parameter[method#approve]`                     | yes   | its parent, by the shadow attribute named after the parent's type     |
+| `parameter[method[type#order]]`                 | yes   | the method's parent, in nested brackets                               |
+| `type#order { ui-route: auto; }` alone          | no    | it parses, but `path` is required and no rule gives it by the run end |
 | `rank: "1";`                                    | no    | `rank` takes a number                                                 |
-| `rank: 2 !main max;`                            | yes   | an edit with an order                                                 |
+| `rank: 2 !main max;`                            | yes   | a value with an order                                                 |
 
 ## Answer key for D
 
-1. `type#order-lines` names no type: `bake inspect annotations
-   'type#order-line::entity' --misses` says `expected name to be #order-lines
-   but it is #order-line`. Fix: the name `#order-line`.
+1. `type#order-lines` names no type: `bake inspect source
+   'type#order-line::entity' --misses` says `expected ID to be #order-lines but
+   it is #order-line`. Fix: the name `#order-line`.
 2. The dangerous rule is `!override` (a level `debug/main.bake` defines), so its
-   add runs after the team sheet's removal: `bake inspect annotations
-   'method#cancel::dangerous'` shows the `M±O` add winning over the struck `M±B`
-   removal, with `! nothing changed` under it: the removal ran first, with
-   nothing to remove. Fix: drop `!override`, or raise the removal (`!override`).
+   mark runs after the team sheet's `none`:
+   `bake inspect source 'type#order method#cancel::dangerous'` shows the `M±O`
+   mark winning over the struck `M±B` `none`, with `! nothing changed` under
+   it: the removal ran first, with nothing to remove. Fix: drop `!override`, or
+   raise the removal (`!override`).
 
 ## Runs
 
@@ -143,6 +146,10 @@ time are the totals minus a base of 24,350 tokens and 3 s, measured on
 of 24,341 tokens and 4 s, the rules now pointing at `bake help`; rough for older
 runs, whose harness may have differed. Total tokens: 56,694, 88,685, 79,500,
 71,654, 74,730, 74,074, 58,857 and 66,373.
+
+The runs before 2026-11-13 used the language's earlier syntax (`define
+annotation`, `add:`, `bake inspect annotations`); the setups, prompt and keys
+above are in today's.
 
 From the first run after 2026-11-02, E replaces A and B2 replaces B: A's syntax
 was a small part of what bake builds now, and D covers its `remove`; every run

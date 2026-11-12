@@ -1,5 +1,5 @@
 /* CodingStyle.RecordsAreDtos */
 @source {
-  // waits for: :has(), >
-  // type:has(> method[name="<Clone>$"]) !infra { add: bindable; }
+  // waits for: :has()
+  // type:has(> method[name="<Clone>$"]) !infra { bindable: auto; }
 }

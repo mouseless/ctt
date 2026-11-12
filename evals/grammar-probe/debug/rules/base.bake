@@ -1,12 +1,12 @@
-define annotation {
-  entity { target: type; }
-  dangerous { target: method; }
+@source schema {
+  type { entity: mark?; }
+  method { dangerous: mark?; }
 }
 
-annotations {
+@source {
   /* everything persisted is an entity */
-  type#customer, type#order, type#order-lines { add: entity; }
+  type#customer, type#order, type#order-lines { entity: auto; }
 
   /* deleting or cancelling an entity can't be undone */
-  type.entity method#delete, type.entity method#cancel !override { add: dangerous; }
+  type.entity method#delete, type.entity method#cancel !override { dangerous: auto; }
 }

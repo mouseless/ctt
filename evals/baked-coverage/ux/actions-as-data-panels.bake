@@ -2,18 +2,21 @@
    titled by its name; a GET action's parameters are its inputs, labeled
    floating on. */
 
-// waits for: components, slots, lists in expressions, context reads
-// nodes {
-//   ::contents > content:method { content: data-panel; }
-//   data-panel:method { title: l(c(member).name); }
+// waits for: map and target rules, content, attr(), add(), the text
+// functions, !default
+// @target !theme {
+//   ::contents > content:method::content { content: data-panel; }
+//   data-panel:method { title: add(--locale-keys, attr(name)); }
 //   data-panel::inputs > input > *:parameter {
-//     label.mode: "float";
-//     label.variant: "on";
-//     label.text: l(c(member).name.title()) !default;
+//     label: {
+//       mode: "float";
+//       variant: "on";
+//       text: add(--locale-keys, title(attr(name))) !default;
+//     }
 //   }
 // }
-// slots {
-//   data-panel:method.api-action([method="GET"])::inputs {
-//     add: c(member).parameters;
+// @map !theme {
+//   data-panel:method.api-action([http-method="GET"]) {
+//     inputs: select(> parameter);
 //   }
 // }

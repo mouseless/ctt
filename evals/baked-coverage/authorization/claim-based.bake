@@ -1,18 +1,16 @@
 /* Authorization.ClaimBased: a type's AllowAnonymous or RequireUser applies
    to its methods. The Authorize and AllowAnonymous attributes on actions are
-   C# text that baked writes from these annotations and its base claims
+   C# text that baked writes from these attributes and its base claims
    option, and so does the KDL's anonymous and required-claims. */
 @source {
   // waits for: :not()
   // type.allow-anonymous method:not(.require-user) !infra {
-  //   add: allow-anonymous;
+  //   allow-anonymous: auto;
   // }
 
-  // waits for: :not(), copying an annotation (G13)
+  // waits for: :not(), attr(), JSON values
+  // /* a node reads as its JSON, so the method gets a copy of its type's */
   // type.require-user method:not(.require-user) !infra {
-  //   add: require-user {
-  //     claims: c(type).a(require-user).claims;
-  //     override: c(type).a(require-user).override;
-  //   }
+  //   require-user: attr(require-user of attr(type));
   // }
 }

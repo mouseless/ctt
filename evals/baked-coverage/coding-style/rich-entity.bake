@@ -1,29 +1,29 @@
 /* CodingStyle.RichEntity. The NHibernate instantiator is runtime. */
 @source {
-  // waits for: :has(), >, reading a full id; IEntityContext<> is matched by name
-  // /* a type taking an IEntityContext of itself is an entity */
-  // type:has(> constructor > parameter[parameter-type#(
-  //   "IEntityContext<" c(member).full-id ">"
-  // )]) !infra {
-  //   add: entity;
+  // waits for: :has(), computed operands, attr(), concat()
+  // /* a type taking an IEntityContext of itself is an entity: a ref ID is
+  //    never read, so the type's full name builds the context's name */
+  // type:has(> constructor > parameter[parameter-type[name=(concat("IEntityContext<", attr(full-name), ">"))]]) !infra {
+  //   entity: auto;
   // }
 
   // waits for: an entity (the rule above)
   // type.entity !infra {
-  //   add: bindable;
-  //   add: locatable;
+  //   bindable: auto;
+  //   locatable: auto;
   // }
 
-  // waits for: :not(), :has(), >; baked takes any overload
+  // waits for: :not(), :has(); baked takes any overload
   // /* an entity's initializer is an action when its method binds */
   // type.entity method.initializer[is-public]:not([is-static], [is-special-name], :has(> parameter:not([parameter-type.bindable]))) !infra +30 {
-  //   add: api-action;
+  //   api-action: auto;
   // }
 
-  // waits for: functions, lists
+  // waits for: attr(), the text functions
   // /* EntityInitializerIsPostConvention: configures what +30 added */
-  // type.entity method.initializer::api-action !infra {
-  //   method: "POST";
-  //   route-parts: c(type).name.plural();
+  // type.entity method.initializer > api-action !infra {
+  //   http-method: "POST";
+  //   route-parts: empty;
+  //   route-parts: plural(attr(name of attr(type of attr(method))));
   // }
 }

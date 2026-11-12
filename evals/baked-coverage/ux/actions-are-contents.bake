@@ -1,17 +1,20 @@
 /* Ux.ActionsAreContents: a page's GET actions, initializers aside, are its
    contents; on a tabbed page each goes in the tab its group names. */
 
-// waits for: slots, context reads, :not()
-// slots {
-//   simple-page:type::contents {
-//     add: c(member).methods.filter(and(a(api-action).method.eq("GET"), not(a(initializer))));
+// waits for: map and target rules, :not()
+// @map !theme {
+//   simple-page:type {
+//     contents: select(> method.api-action([http-method="GET"]):not(.initializer));
 //   }
 // }
 
-// waits for: grouping positions (U6), lists in expressions
-// slots {
-//   tabbed-page:type::tabs {
-//     add: group-by(c(member).methods.filter(and(a(api-action).method.eq("GET"), not(a(initializer)))), c(item).a(group).names.tab.kebab());
+// waits for: map and target rules, grouping positions (U6), :not(), attr(),
+// the text functions, a group's names as a node (abstractions.bake)
+// /* group-by() stands for U6: a position per key, its second argument read
+//    on each node; part(key) gives a position's key, part(content) its nodes */
+// @map !theme {
+//   tabbed-page:type {
+//     tabs: group-by(select(> method.api-action([http-method="GET"]):not(.initializer)), kebab(attr(tab of attr(names of attr(group)))));
 //   }
-//   tabbed-page::tabs > tab::contents { add: c(member).items; }
+//   tabbed-page::tabs > tab { contents: part(content); }
 // }

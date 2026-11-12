@@ -1,16 +1,22 @@
 /* Ux.RoutedTypesAsNavLinks: a column showing a routed type, or a routed
    type's label, links to it, with the route's params from the row. */
 
-// waits for: components, the drill above
-// nodes {
-//   column::content(:type.ui-route) { add: nav-link; }
-//   column:property.label[type.ui-route] !+10 { content: nav-link; }
+// waits for: map and target rules, content, positions, the drill
+// (theme/theme.bake)
+// @target !theme {
+//   data-table--column::content(:type.ui-route) { content: nav-link; }
+//   data-table--column:property.label[type.ui-route]::content !+10 { content: nav-link; }
 // }
 
-// waits for: building data from an object's entries (U4)
-// /* for each of ui-route's params, param: "row." prop */
-// nodes {
-//   column:property[type.ui-route] nav-link {
-//     params: parent-each-data(c(type).a(ui-route).params, "row.");
+// waits for: building data from an object's entries (U4), custom properties,
+// attr(), json (a ui-route's params, abstractions.bake)
+// /* for each of ui-route's params, param: "row." prop; parent-each-data()
+//    stands for U4 */
+// @target !theme {
+//   data-table--column:property[type.ui-route] {
+//     --route-params: attr(params of attr(ui-route of attr(type)));
+//   }
+//   data-table--column:property[type.ui-route] nav-link {
+//     params: parent-each-data(var(--route-params), "row.");
 //   }
 // }

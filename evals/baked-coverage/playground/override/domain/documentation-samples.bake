@@ -1,9 +1,9 @@
 /* Override.Domain.DocumentationSamples */
-// waits for: an api-parameter (binding/rest.bake), and DocumentationSamples in
-// model.json
-// annotations {
-//   type#documentation-samples method#route parameter#route::api-parameter {
-//     from: "route";
-//     route-position: 2;
-//   }
-// }
+@source {
+  // waits for: an api-parameter (binding/rest.bake), and DocumentationSamples
+  // in model.json
+  // type#documentation-samples method#route parameter#route > api-parameter {
+  //   from: "route";
+  //   route-position: 2;
+  // }
+}

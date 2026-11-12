@@ -3,26 +3,27 @@
    stays in baked. */
 
 // waits for: custom properties
-// config {
+// @config {
 //   --initializer-names: "With" !default;
 // }
 
 @source {
-  // waits for: #(…), custom properties
-  // method#(var(--initializer-names)) !infra { add: initializer; }
+  // waits for: #(...), custom properties
+  // method#(var(--initializer-names)) !infra { initializer: auto; }
 
-  // waits for: :not(), :has(), >
+  // waits for: :not(), :has()
   // type.service[is-class]:not([is-abstract]):has(> method#with) !infra {
-  //   add: transient;
+  //   transient: auto;
   // }
 
   // waits for: the REST API sheet; AddInitializerParametersToQueryConvention
   // moves the initializer's parameters to the query string of every action
   // of a transient, non-locatable type
 
-  // waits for: functions
+  // waits for: attr(), custom properties
   // /* RemoveInitializerNameFromRouteConvention */
-  // type.transient method.initializer::api-action !global absolutemax {
-  //   route-parts: c(member).a(api-action).route-parts.without(c(member).name);
+  // type.transient method.initializer !global absolutemax {
+  //   --initializer-name: attr(name);
+  //   > api-action { route-parts: exclude(var(--initializer-name)); }
   // }
 }

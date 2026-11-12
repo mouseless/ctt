@@ -1,18 +1,18 @@
 /* Ux.LabelsAreFrozen: labels come first, frozen, and key the rows. */
-// waits for: ui-data (theme/default.bake)
-// annotations {
-//   property.label::ui-data !infra { order: -10; }
-// }
+@source {
+  // waits for: ui-data (theme/default.bake)
+  // property.label > ui-data !infra { order: -10; }
+}
 
-// waits for: components; data-key reads the first frozen column, a
-// component's value, so it is written from the members instead,
-// waiting for lists in expressions and relations (label)
-// nodes {
-//   column:property.label {
+// waits for: map and target rules, rel(), attr(), the text functions,
+// !default; data-key reads the first frozen column, a component's value, so
+// it is written from the members instead
+// @target !theme {
+//   data-table--column:property.label {
 //     frozen: true;
 //     min-width: true;
 //   }
 //   data-table:method {
-//     data-key: c(member).return-type.r(label).name.camel() !default;
+//     data-key: camel(attr(name of attr(label of attr(return-type)))) !default;
 //   }
 // }

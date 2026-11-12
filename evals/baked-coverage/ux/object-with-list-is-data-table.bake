@@ -1,43 +1,39 @@
 /* Ux.ObjectWithListIsDataTable: an object whose first visible data
    property is a list shows as a data table of that list, its other data
    properties in the footer. */
+@source {
+  // waits for: rel(), :not()
+  // type !infra {
+  //   list-property: first(select(> property.ui-data([visible])[property-type[interfaces#i-enumerable]]:not([property-type#string])));
+  // }
 
-// waits for: relations, :not(), :has(), >, nested brackets,
-// array references
-// relations {
-//   type::list-property !infra {
-//     add: c(type).properties.filter(and(a(ui-data).visible, c(item).property-type.interfaces.name.filter(c(item).eq("IEnumerable")).length, not(c(item).property-type.name.eq("string")))).first();
-//   }
-// }
+  // waits for: rel(), :not()
+  // property.list-of > ui-data !infra { visible: false; }
+  // /* baked clears these from a component convention, so for every use */
+  // type..list-property property.ui-data:not(.list-of) > ui-data { label: none; }
+}
 
-// waits for: relations
-// annotations {
-//   property.list-of::ui-data !infra { visible: false; }
-//   /* baked clears these from a component convention, so for every use */
-//   type.list-property property.ui-data:not(.list-of)::ui-data { label: none; }
-// }
-
-// waits for: components, slots, relations, lists in expressions, ordering
-// positions (U2)
-// nodes {
-//   data-panel:method[return-type..list-property] {
+// waits for: map and target rules, ordering positions (U2), rel(), content,
+// :not(), attr(), the text functions
+// @target !theme {
+//   data-panel:method[return-type..list-property]::content {
 //     content: data-table;
 //   }
 //   data-table:method[return-type..list-property] {
-//     items-prop: c(member).return-type.r(list-property).name.camel();
+//     items-prop: camel(attr(name of attr(list-property of attr(return-type))));
 //   }
-//   data-table:method[return-type..list-property] { footer-template: footer; }
-//   data-table::footer-template column !+10 {
+//   data-table:method[return-type..list-property] { footer-template: auto; }
+//   data-table::footer-template data-table--column !+10 {
 //     title: none;
 //     exportable: none;
 //   }
 // }
-// slots {
-//   data-table:method[return-type..list-property]::columns !-10 {
-//     add: c(member).return-type.r(list-property).property-type.generic-type-arguments.first().properties.filter(a(ui-data).visible);
+// @map !theme {
+//   data-table:method[return-type..list-property] !-10 {
+//     columns: select(::return-type -> type::list-property -> property::property-type -> type::generic-type-arguments(:first-child) -> type > property.ui-data([visible]));
 //   }
-//   data-table:method::footer-template > footer::columns {
-//     add: c(member).return-type.properties.filter(and(a(ui-data).visible, not(a(list-of))));
+//   data-table:method::footer-template > data-table--footer {
+//     columns: select(::return-type -> type > property.ui-data([visible]):not(.list-of));
 //   }
 // }
 // /* the actions column and data key, as ListIsDataTable's, from the list's

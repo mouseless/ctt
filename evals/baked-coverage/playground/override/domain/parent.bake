@@ -8,12 +8,12 @@
 // waits for: API values that aren't members (the API target): a Locate action, and the
 // entity's remote data through it
 
-// waits for: slots, components
-// slots {
-//   page-title:type#parent::actions(#add-child) !override { remove; }
-//   simple-page:type#parent::contents !override { add: c(member).methods.filter(c(item).name.eq("AddChild")); }
+// waits for: map and target rules
+// @map !theme {
+//   page-title:type#parent !override { actions: exclude(select(> method#add-child)); }
+//   simple-page:type#parent !override { contents: select(> method#add-child); }
 // }
-// nodes {
+// @target !theme {
 //   ::contents > content:method#add-child[type#parent] !override { side: true; }
 // }
 

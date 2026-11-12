@@ -1,33 +1,32 @@
 /* CodingStyle.ExtensionViaLocatableInitializer: a type initialized from a
    locatable extends it. The generated assembly is C#. */
-
-// waits for: relations, :not(), :has(), >, lists in expressions
-// relations {
-//   type[is-class]:not([is-abstract]):has(> property.id-property)::locatable-extension !infra +20 {
-//     add: c(type).r(initializer).parameters.parameter-type.filter(a(locatable));
-//   }
-// }
 @source {
-  // waits for: relations, copying an annotation (G13), context reads
+  // waits for: rel(), :not(), :has(), ->
+  // /* the locatable among its initializer's parameter types */
+  // type[is-class]:not([is-abstract]):has(> property.id-property) !infra +20 {
+  //   locatable-extension: first(select(::initializer -> method > parameter::parameter-type -> type.locatable));
+  // }
+
+  // waits for: rel(), attr(), JSON values
+  // /* its id property copies the locatable's, a node read as its JSON */
   // type..locatable-extension property !infra +20 {
-  //   add: id-property {
-  //     route-name: c(type).r(locatable-extension).r(id-property).a(id-property).route-name;
-  //   }
+  //   id-property: attr(id-property of attr(id-property of attr(locatable-extension of attr(type))));
   // }
-  // type..locatable-extension::namespace !infra +20 {
-  //   value: c(type).r(locatable-extension).a(namespace).value;
-  // }
-  // type..locatable-extension !infra +20 { add: bindable; }
+  // type..locatable-extension !infra +20 { bindable: auto; }
 
-  // waits for: relations, source attributes only (G14)
-  // type..locatable-extension(.locatable) !infra +20 { add: locatable; }
+  // waits for: rel(), source attributes only (G14)
+  // type..locatable-extension(.locatable) !infra +20 { locatable: auto; }
 
-  // waits for: relations, the REST API sheet (api-controller), functions, lists
-  // /* ExtensionsUnderLocatablesConvention, ExtensionsAreServedUnderLocatableRoutesConvention */
-  // type..locatable-extension::api-controller !max {
-  //   group-name: c(type).r(locatable-extension).name.plural();
+  // waits for: rel(), attr(), the text functions, the REST API sheet
+  // (api-controller)
+  // /* ExtensionsUnderLocatablesConvention,
+  //    ExtensionsAreServedUnderLocatableRoutesConvention */
+  // type..locatable-extension > api-controller !max {
+  //   group-name: plural(attr(name of attr(locatable-extension of attr(type))));
   // }
-  // type..locatable-extension method:not(.initializer)::api-action !max {
-  //   route-parts: c(type).r(locatable-extension).name.plural(), c(member).a(api-action).name;
+  // type..locatable-extension method:not(.initializer) > api-action !max {
+  //   route-parts: empty;
+  //   route-parts: plural(attr(name of attr(locatable-extension of attr(type of attr(method)))));
+  //   route-parts: attr(action-name);
   // }
 }

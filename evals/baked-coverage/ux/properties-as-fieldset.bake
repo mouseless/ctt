@@ -1,33 +1,33 @@
 /* Ux.PropertiesAsFieldset: a type with data properties shows them first, as
    a fieldset; a locatable's field shows its label. */
 
-// waits for: slots, components, ordering positions (U2), annotation property
-// defaults
-// slots {
-//   simple-page:type:has(> :property.ui-data)::contents !-10 { add: c(member); }
-//   fieldset:type::fields {
-//     add: c(member).properties.filter(a(ui-data).visible);
-//   }
+// waits for: map and target rules, ordering positions (U2), content, :has(),
+// :scope
+// @map !theme {
+//   simple-page:type:has(> property.ui-data) !-10 { contents: select(:scope); }
+//   fieldset:type { fields: select(> property.ui-data([visible])); }
 // }
-// nodes {
-//   simple-page::contents > content:type {
-//     key: "fields";
-//     content: fieldset;
-//   }
+// @target !theme {
+//   simple-page::contents > content:type { key: "fields"; }
+//   simple-page::contents > content:type::content { content: fieldset; }
 // }
 
-// waits for: components, relations (label)
-// nodes {
-//   field:property.ui-data[property-type.locatable]::content > * {
+// waits for: map and target rules, rel(), custom properties, attr(), the list
+// functions, !default
+// /* a field's content shows its property's type (theme/theme.bake), so the
+//    field passes its property's prop down */
+// @target !theme {
+//   fieldset--field:property.ui-data { --field-prop: attr(prop of attr(ui-data)); }
+//   fieldset--field:property.ui-data[property-type.locatable]::content > * {
 //     data: context-data !default {
 //       key: "parent";
-//       prop: "data." c(path, field).member.a(ui-data).prop "." c(path, field).member.property-type.r(label).a(ui-data).prop;
+//       prop: concat("data.", var(--field-prop), ".", attr(prop of attr(ui-data of attr(label))));
 //     }
 //   }
-//   field:property.ui-data::content > * !theme max {
+//   fieldset--field:property.ui-data::content > * !theme max {
 //     data: context-data !default {
 //       key: "parent";
-//       prop: "data." c(path, field).member.a(ui-data).prop;
+//       prop: concat("data.", var(--field-prop));
 //     }
 //   }
 // }

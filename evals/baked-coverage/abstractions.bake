@@ -67,9 +67,14 @@
   enum-value { severity: severity?; }
 
   group {
-    // waits for: json
-    // names: json?;
+    // waits for: `any` as a name
+    // names: group-names?;
   }
+
+  /* Group's Names: a name per key, tab, section or input-group, which rules
+     give with calls, so a node rather than json */
+  // waits for: `any` as a name
+  // group-names { any: string; }
 
   severity { level: string; }
 
@@ -93,9 +98,11 @@
 
   api-controller { group-name: string?; }
 
+  /* ApiAction's and ApiParameter's Name and Method, named apart: name is the
+     ID (source-id), and method the parent's shadow attribute */
   api-action {
-    name: string?;
-    method: string?;
+    action-name: string?;
+    http-method: string?;
     route-parts: string*;
     use-form: boolean?;
     use-request-class-for-body: boolean?;
@@ -103,7 +110,7 @@
 
   api-parameter {
     from: string?;
-    name: string?;
+    parameter-name: string?;
     route-position: number?;
     required: boolean?;
   }
@@ -136,20 +143,25 @@
   locatable { is-async: false; }
 }
 
-// Locatable.QueryType and Query.LocatableType are one relation; a query
-// always has its locatable.
-// define annotation {
-//   query { target: type; }
-//   locatable-extension { target: type; }
-//   list-property { target: type; }
-//   list-of { target: property; }
-// }
-// define relation {
+// waits for: rel(), opposite()
+// /* The members playing a part, reached from their type as relations, each
+//    far end's role the attribute above: a property's label mark, its
+//    id-property node, a method's initializer mark. A rule may still give a
+//    role with no relation. Locatable.QueryType and Query.LocatableType are
+//    one relation, its ends query and locatable; a query always has its
+//    locatable, while a locatable may stand alone. */
+// @source schema {
 //   type {
-//     locatable: query;
+//     label: rel(property, label)?;
+//     id-property: rel(property, id-property)?;
+//     initializer: rel(method, initializer)?;
+//     query: mark?;
+//     query-type: rel(type, query) opposite(locatable-type, locatable)?;
 //     /* LocatableExtension.LocatableType, one way */
-//     locatable-extension;
+//     locatable-extension: rel(type)?;
 //     /* ObjectWithList.ListPropertyName */
-//     list-property: list-of;
+//     list-property: rel(property, list-of)?;
 //   }
+//
+//   property { list-of: mark?; }
 // }

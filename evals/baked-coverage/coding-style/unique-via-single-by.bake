@@ -1,7 +1,7 @@
 /* CodingStyle.UniqueViaSingleBy */
 @source {
-  // waits for: relations
-  // type.entity..query(:has(> method#("single-by-" c(member).name.kebab()))) property !infra +30 {
-  //   add: unique;
+  // waits for: rel(), :has(), #(...), the text functions
+  // type.entity[query-type:has(> method#(concat("single-by-", kebab(attr(name)))))] property !infra +30 {
+  //   unique: auto;
   // }
 }

@@ -1,16 +1,16 @@
 /* Override.Domain.TestPage: a tabbed page of its own, at test-page, with
    one tab holding GetData as narrow text. */
 
-// waits for: routes (U12), components, slots
-// nodes {
-//   page:type#test-page !override { content: tabbed-page { path: "test-page"; } }
+// waits for: map and target rules, routes (U12), content
+// @target !theme {
+//   page:type#test-page::content !override { content: tabbed-page { path: "test-page"; } }
 //   tabbed-page:type#test-page > page-title !override { data: "Test Page"; }
 //   tabbed-page:type#test-page::tabs > tab !override { id: "default"; }
 //   ::contents > content:method#get-data[type#test-page] !override {
 //     narrow: true;
-//     content: text { max-length: 20; }
+//     &::content { content: text { max-length: 20; } }
 //   }
 // }
-// slots {
-//   tabbed-page:type#test-page::tabs > tab::contents !override { add: c(member).methods.filter(c(item).name.eq("GetData")); }
+// @map !theme {
+//   tabbed-page:type#test-page::tabs > tab !override { contents: select(> method#get-data); }
 // }

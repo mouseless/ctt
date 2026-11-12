@@ -19,17 +19,19 @@
     group: auto;
   }
 
-  // waits for: functions, custom properties
+  // waits for: a name for NamespaceAttribute (abstractions.bake), attr(),
+  // the text functions, custom properties
   // /* the namespace below the base namespace, the app's --base-namespace
   //    (main.bake); outside it, the whole namespace. A type right in the base
-  //    keeps its namespace, where baked writes "" */
+  //    keeps its namespace, where baked writes "". A ref ID is never read, so
+  //    the namespace comes out of the type's full name */
   // type !infra {
-  //   add: namespace {
-  //     value: c(type).namespace.full-id.replace(var(--base-namespace) ".", "");
+  //   namespace: {
+  //     value: replace(replace(attr(full-name of attr(type)), concat(".", attr(name of attr(type))), ""), concat(var(--base-namespace), "."), "");
   //   }
   // }
 
-  // waits for: :not(), :has(), array references
+  // waits for: :not(), :has()
   // /* public reference types of the domain are services, records excluded */
   // type[is-public][methods]:not(
   //   [is-value-type],
@@ -37,20 +39,17 @@
   //   [is-generic-method-parameter],
   //   [is-generic-type-definition],
   //   [interfaces#i-enumerable],
-  //   :has(method[name="<Clone>$"])
+  //   :has(> method[name="<Clone>$"])
   // ) !infra {
-  //   add: service;
+  //   service: auto;
   // }
 
-  // waits for: :has(), >, :not()
+  // waits for: :not()
   // /* methods declared, or first declared, outside a service */
   // method[declaring-type]:not([declaring-type.service]) !infra {
-  //   add: external;
+  //   external: auto;
   // }
-
-  // waits for: every $def read as a kind (the new syntax), so base-definition
-  // is a child node
-  // method[base-definition ...] !infra {
-  //   add: external;
+  // method[base-definition[declaring-type]]:not([base-definition[declaring-type.service]]) !infra {
+  //   external: auto;
   // }
 }

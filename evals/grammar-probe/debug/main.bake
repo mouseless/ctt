@@ -1,14 +1,16 @@
-define metamodel { src: "../../../specs/model.schema.json"; }
-define model { src: "../model.json"; }
+@config { source-id: "name"; }
 
-export {
-  model: ".baked/model.baked.json";
+@import source {
+  schema: "../source.schema.json";
+  tree: "../model.json";
 }
 
-define layer {
+@export source tree "model.baked.json";
+
+@layer {
   level {
-    override { at: last; }
+    override { index: last; }
   }
 }
 
-import "./rules/*";
+@require "./rules/*";

@@ -1,25 +1,26 @@
-define layer {
+@layer {
   tier {
-    derived { after: main; }
+    derived { index: after(main); }
   }
 }
 
-define annotation {
+@source schema {
+  type { entity: entity?; }
   entity {
-    target: type;
     route: string;
     rank: number?;
   }
-  dangerous { target: method; }
-  ui-description { target: property, parameter; }
+  method { dangerous: mark?; }
+  property { ui-description: mark?; }
+  parameter { ui-description: mark?; }
 }
 
-annotations {
-  type#customer { add: entity { route: "customers"; } }
-  type#order { add: entity { route: "orders"; } }
-  type#order-line { add: entity { route: "order-lines"; } }
-  type[name^="Order"]::entity { rank: 1; }
-  /* rank is set in main's configure phase, so this builds in a later tier */
-  type.entity([rank]) method#delete !derived { add: dangerous; }
-  property[name$="Description"], parameter[method#approve], parameter[method#cancel] { add: ui-description; }
+@source {
+  type#customer { entity: { route: "customers"; } }
+  type#order { entity: { route: "orders"; } }
+  type#order-line { entity: { route: "order-lines"; } }
+  type[name^="Order"] > entity { rank: 1; }
+  /* rank is configured in main, so this builds in a later tier */
+  type.entity([rank]) method#delete !derived { dangerous: auto; }
+  property[name$="Description"], parameter[method#approve], parameter[method#cancel] { ui-description: auto; }
 }

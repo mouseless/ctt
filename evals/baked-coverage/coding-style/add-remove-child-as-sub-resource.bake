@@ -1,25 +1,25 @@
 /* CodingStyle.AddRemoveChildAsSubResource: all API. */
 @source {
-  // waits for: functions, baked's plugin function
-  // replace-item
+  // waits for: baked's plugin function replace-item, the text functions, a
+  // list rewritten in place (G19)
   // /* DELETE, and POST Add..., Create... or New..., below a parent: the
   //    child's name is plural */
-  // ::api-action([method="DELETE"]),
-  // ::api-action([method="POST"][name^="Add"]),
-  // ::api-action([method="POST"][name^="Create"]),
-  // ::api-action([method="POST"][name^="New"]) !infra {
-  //   route-parts: replace-item(c(member).a(api-action).route-parts, c(member).a(api-action).name, c(member).a(api-action).name.plural());
-  //   name: c(member).a(api-action).name.plural();
+  // api-action[http-method="DELETE"],
+  // api-action[http-method="POST"][action-name^="Add"],
+  // api-action[http-method="POST"][action-name^="Create"],
+  // api-action[http-method="POST"][action-name^="New"] !infra {
+  //   route-parts: replace-item(attr(route-parts), attr(action-name), plural(attr(action-name)));
+  //   action-name: plural(attr(action-name));
   // }
-  // method::api-action !infra {
-  //   route-parts: c(member).a(api-action).route-parts.map(c(item).words().without("Add", "Create", "New").join()).filter(c(item));
-  //   name: c(member).a(api-action).name.words().without("Add", "Create", "New").join();
+  // api-action !infra {
+  //   route-parts: join(without(words(attr(route-parts)), "Add", "Create", "New"));
+  //   action-name: join(without(words(attr(action-name)), "Add", "Create", "New"));
   // }
 
   // waits for: API parameter facts
   // /* OnlyLocatableParameterIsInRouteForDeleteChildConvention: a DELETE's
   //    only parameter, a locatable, goes in the route at position 3 */
-  // method.api-action([method="DELETE"]) > parameter[parameter-type.locatable]::api-parameter !infra {
+  // method.api-action([http-method="DELETE"]) > parameter[parameter-type.locatable] > api-parameter !infra {
   //   from: "route";
   //   route-position: 3;
   // }

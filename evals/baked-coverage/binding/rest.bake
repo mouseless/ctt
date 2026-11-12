@@ -3,54 +3,56 @@
    Swagger descriptions, tag descriptions and examples are C# and Swagger,
    so they stay in baked. */
 @source {
-  // waits for: :not(), :has(), >
+  // waits for: :not(), :has(), attr()
   // /* a service class with a public instance method is a controller, in a
   //    group of its own name (the KDL's file) */
   // type.service[is-class]:not([is-abstract], [is-generic-type]):has(> method[is-public]:not([is-static], [is-special-name])) !infra +10 {
-  //   add: api-controller { group-name: c(type).name; }
+  //   api-controller: { group-name: attr(name of attr(type)); }
   // }
 
-  // waits for: :not(), :has(), >, context reads, lists
+  // waits for: :not(), :has(), attr()
   // /* a public instance method whose parameters all bind is an action,
-  //    routed below its type */
+  //    routed below its type; each route-parts declaration adds an item */
   // method:not(.external, .initializer)[is-public]:not([is-static], [is-special-name], :has(> parameter:not([parameter-type.bindable]))) !max {
-  //   add: api-action {
-  //     name: c(member).name;
-  //     route-parts: c(type).name, c(member).name;
+  //   api-action: {
+  //     action-name: attr(name of attr(method));
+  //     route-parts: attr(name of attr(type of attr(method)));
+  //     route-parts: attr(name of attr(method));
   //   }
   // }
 
-  // waits for: context reads
-  // method parameter[parameter-type.bindable] !max {
-  //   add: api-parameter { name: c(member).name; }
+  // waits for: attr()
+  // method > parameter[parameter-type.bindable] !max {
+  //   api-parameter: { parameter-name: attr(name of attr(parameter)); }
   // }
 
   // waits for: an api-action (the action rule above)
   // /* AutoHttpMethodConvention */
-  // ::api-action([name^="Get"]) !infra { method: "GET"; }
-  // ::api-action([name^="Update"]),
-  // ::api-action([name^="Change"]),
-  // ::api-action([name^="Set"]) !infra { method: "PATCH"; }
-  // ::api-action([name^="Delete"]),
-  // ::api-action([name^="Remove"]),
-  // ::api-action([name^="Clear"]) !infra { method: "DELETE"; }
+  // api-action[action-name^="Get"] !infra { http-method: "GET"; }
+  // api-action[action-name^="Update"],
+  // api-action[action-name^="Change"],
+  // api-action[action-name^="Set"] !infra { http-method: "PATCH"; }
+  // api-action[action-name^="Delete"],
+  // api-action[action-name^="Remove"],
+  // api-action[action-name^="Clear"] !infra { http-method: "DELETE"; }
 
   // waits for: :is(); written later, it wins over PATCH at the same order
-  // ::api-action(:is([name="Update"], [name="Change"], [name="Set"])) !infra {
-  //   method: "PUT";
+  // api-action:is([action-name="Update"], [action-name="Change"], [action-name="Set"]) !infra {
+  //   http-method: "PUT";
   // }
 
   // waits for: :not()
   // /* GetAndDeleteAcceptsOnlyQueryConvention */
-  // method.api-action([method="GET"]) parameter:not(.api-parameter([from="route"]))::api-parameter,
-  // method.api-action([method="DELETE"]) parameter:not(.api-parameter([from="route"]))::api-parameter !infra {
+  // method.api-action([http-method="GET"]) > parameter:not(.api-parameter([from="route"])) > api-parameter,
+  // method.api-action([http-method="DELETE"]) > parameter:not(.api-parameter([from="route"])) > api-parameter !infra {
   //   from: "query";
   // }
 
-  // waits for: functions
-  // /* RemoveFromRouteConvention, three times */
-  // method::api-action !infra {
-  //   route-parts: c(member).a(api-action).route-parts.map(c(item).words().without("Get", "Update", "Change", "Set", "Delete", "Remove", "Clear").join()).filter(c(item));
-  //   name: c(member).a(api-action).name.words().without("Get", "Update", "Change", "Set", "Delete", "Remove", "Clear").join();
+  // waits for: the text functions, a list rewritten in place (G19)
+  // /* RemoveFromRouteConvention, three times: each route part's words, and
+  //    the action's name, without the verbs */
+  // api-action !infra {
+  //   route-parts: join(without(words(attr(route-parts)), "Get", "Update", "Change", "Set", "Delete", "Remove", "Clear"));
+  //   action-name: join(without(words(attr(action-name)), "Get", "Update", "Change", "Set", "Delete", "Remove", "Clear"));
   // }
 }

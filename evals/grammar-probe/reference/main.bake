@@ -1,8 +1,10 @@
-define metamodel { src: "../../../specs/model.schema.json"; }
-define model { src: "../model.json"; }
+@config { source-id: "name"; }
 
-export {
-  model: ".baked/model.baked.json";
+@import source {
+  schema: "../source.schema.json";
+  tree: "../model.json";
 }
 
-import "./rules/*";
+@export source tree "model.baked.json";
+
+@require "./rules/*";

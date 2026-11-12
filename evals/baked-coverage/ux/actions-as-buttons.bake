@@ -3,58 +3,60 @@
    dialog when they take parameters or delete; deletes and short forms
    confirm. */
 
-// waits for: components, :not(), :has(), >
-// nodes {
-//   *::actions(.ui-action) { add: button; }
+// waits for: map and target rules, content, positions, :not(), :has(),
+// :is(), attr(), add()
+// @target !theme {
+//   *::actions(.ui-action) { content: button; }
 //   *::actions > button:method.ui-route {
 //     action: local-action {
 //       composable: "use-redirect";
-//       options: c(member).a(ui-route).path;
+//       options: attr(path of attr(ui-route));
 //     }
 //   }
 //   page form-page remote-action:method.ui-action([route-path-back]) {
 //     post-action: local-action {
 //       composable: "use-redirect";
-//       options: c(member).a(ui-action).route-path-back;
+//       options: attr(route-path-back of attr(ui-action));
 //     }
 //   }
-//   *::actions > button:method:not(.ui-route):is(:has(> :parameter), .api-action([method="DELETE"])) {
-//     dialog-options: dialog;
+//   *::actions > button:method:not(.ui-route):is(:has(> parameter), .api-action([http-method="DELETE"])) {
+//     dialog-options: auto;
 //   }
-//   *::actions > button:method:is(:count(:parameter, max: 3), .api-action([method="DELETE"])) > dialog {
+//   *::actions > button:method:is(:not(:has(::parameters(:nth-child(4)))), .api-action([http-method="DELETE"])) > button--dialog {
 //     mode: "Confirm";
 //   }
-//   button > dialog { content: text; }
-//   button > dialog > text {
+//   button > button--dialog::content { content: text; }
+//   button > button--dialog > text {
 //     data: computed-data {
 //       composable: "use-localization";
-//       options: l`Are you sure?`;
+//       options: add(--locale-keys, "Are you sure?");
 //     }
 //   }
-//   button:method:has(> :parameter) > dialog { form: simple-form; }
+//   button:method:has(> parameter) > button--dialog { form: simple-form; }
 //   ::submit > button { severity: "primary"; }
-//   ::submit > button:method.api-action([method="DELETE"]) { severity: "danger"; }
-//   form-page::submit > button { label: l`Save`; }
-//   button > dialog { cancel: button; }
+//   ::submit > button:method.api-action([http-method="DELETE"]) { severity: "danger"; }
+//   form-page::submit > button { label: add(--locale-keys, "Save"); }
+//   button > button--dialog { cancel: auto; }
 //   ::cancel > button {
-//     label: l`Cancel`;
+//     label: add(--locale-keys, "Cancel");
 //     variant: "text";
 //     action: none;
 //   }
-//   *::actions > button:method.ui-action.api-action([method="DELETE"]) { icon: "pi pi-trash"; }
-//   *::actions > button:method.ui-action:is(.api-action([method="PATCH"]), .api-action([method="PUT"])) { icon: "pi pi-pencil"; }
-//   *::actions > button:method.ui-action.api-action([method="POST"]):is([name^="Add"], [name^="Create"], [name^="New"]) { icon: "pi pi-plus"; }
+//   *::actions > button:method.ui-action.api-action([http-method="DELETE"]) { icon: "pi pi-trash"; }
+//   *::actions > button:method.ui-action:is(.api-action([http-method="PATCH"]), .api-action([http-method="PUT"])) { icon: "pi pi-pencil"; }
+//   *::actions > button:method.ui-action.api-action([http-method="POST"]):is([name^="Add"], [name^="Create"], [name^="New"]) { icon: "pi pi-plus"; }
 // }
 
 // waits for: excluding by an ancestor (U11): the icons skip buttons inside a
 // form page
 
-// waits for: a named position (U10): a form page's title gets a back button
-// for its own method, labeled Back, redirecting back
-// nodes {
+// waits for: map and target rules, a named position (U10), content, add():
+// a form page's title gets a back button for its own method, labeled Back,
+// redirecting back
+// @target !theme {
 //   form-page page-title::actions(back) {
-//     add: button {
-//       label: l`Back`;
+//     content: button {
+//       label: add(--locale-keys, "Back");
 //       variant: "text";
 //       action: local-action { composable: "use-redirect-back"; }
 //     }

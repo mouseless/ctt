@@ -1,7 +1,7 @@
 /* Ux.PanelParametersAreStateful */
 
-// waits for: components
-// nodes {
+// waits for: map and target rules
+// @target !theme {
 //   data-panel::inputs > input > select,
 //   data-panel::inputs > input > select-button {
 //     stateful: true;

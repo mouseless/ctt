@@ -1,13 +1,16 @@
-define annotation {
-  entity { target: type; }
-  command { target: method; }
-  dangerous { target: method; }
-  ui-description { target: property, parameter; }
+@source schema {
+  type { entity: mark?; }
+  method {
+    command: mark?;
+    dangerous: mark?;
+  }
+  property { ui-description: mark?; }
+  parameter { ui-description: mark?; }
 }
 
-annotations {
-  type#customer, type#order, type#order-line { add: entity; }
-  type.entity method#approve, type.entity method#cancel, type.entity method#delete { add: command; }
-  type.entity method#delete { add: dangerous; }
-  type property#description, method parameter#note { add: ui-description; }
+@source {
+  type#customer, type#order, type#order-line { entity: auto; }
+  type.entity method#approve, type.entity method#cancel, type.entity method#delete { command: auto; }
+  type.entity method#delete { dangerous: auto; }
+  type property#description, method parameter#note { ui-description: auto; }
 }

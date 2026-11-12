@@ -1,30 +1,35 @@
 /* Ux.DataTableDefaults. The export options go once bake ships (they read
    ComponentGenerator<DataTable>, see PLAN.md). */
 
-// waits for: components, context reads
-// nodes {
+// waits for: map and target rules, content, custom properties, #(...),
+// attr(), add(), the list functions, !default
+// @target !theme {
 //   data-table:method {
 //     rows: 5;
 //     paginator: true;
 //   }
-//   data-table::columns > column:property.ui-data {
-//     title: l(c(member).a(ui-data).label);
+//   data-table::columns > data-table--column:property.ui-data {
+//     title: add(--locale-keys, attr(label of attr(ui-data)));
 //     exportable: true;
 //   }
 //   /* on a locatable's own page, a column pointing back to it hides */
-//   page:type data-table column:property[property-type#(c(path, page).member.name)][property-type.locatable] {
+//   page:type { --page-type: attr(name); }
+//   page:type data-table data-table--column:property[property-type#(var(--page-type))][property-type.locatable] {
 //     hidden: true;
 //   }
-//   data-table::columns > column:property.ui-data::content > * !theme max {
+//   /* a column's content shows its property's type (theme/theme.bake), so
+//      the column passes its property's prop down */
+//   data-table--column:property.ui-data { --column-prop: attr(prop of attr(ui-data)); }
+//   data-table::columns > data-table--column:property.ui-data::content > * !theme max {
 //     data: context-data !default {
 //       key: "parent";
-//       prop: "row." c(path, column).member.a(ui-data).prop;
+//       prop: concat("row.", var(--column-prop));
 //     }
 //   }
-//   data-table::footer-template column:property.ui-data::content > * !theme max {
+//   data-table::footer-template data-table--column:property.ui-data::content > * !theme max {
 //     data: context-data !default {
 //       key: "parent";
-//       prop: "data." c(path, column).member.a(ui-data).prop;
+//       prop: concat("data.", var(--column-prop));
 //     }
 //   }
 //   data-table::actions remote-action:method.ui-action !+10 {
@@ -33,7 +38,7 @@
 //       prop: "row";
 //     }
 //   }
-//   data-table::actions > column {
+//   data-table::actions > data-table--column {
 //     frozen: true;
 //     align-right: true;
 //     exportable: false;
@@ -45,12 +50,14 @@
 //   }
 // }
 
-// waits for: components, relations (label)
-// nodes {
-//   data-table::columns > column:property[property-type.locatable]::content > * {
+// waits for: map and target rules, rel(), content, custom properties,
+// attr(), the list functions, !default
+// /* the content's source is the property's type, so its label is the type's */
+// @target !theme {
+//   data-table::columns > data-table--column:property[property-type.locatable]::content > * {
 //     data: context-data !default {
 //       key: "parent";
-//       prop: "row." c(path, column).member.a(ui-data).prop "." c(path, column).member.property-type.r(label).a(ui-data).prop;
+//       prop: concat("row.", var(--column-prop), ".", attr(prop of attr(ui-data of attr(label))));
 //     }
 //   }
 // }

@@ -2,6 +2,6 @@
 @source {
   // waits for: :not()
   // type.service[is-class]:not([is-abstract])[name$="Context"] !infra {
-  //   add: scoped;
+  //   scoped: auto;
   // }
 }

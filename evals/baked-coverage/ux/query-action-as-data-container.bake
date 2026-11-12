@@ -3,41 +3,47 @@
    inputs; under a panel, paging and sorting stay in the container and the
    rest go to the panel. */
 
-// waits for: components, slots, lists in expressions
-// nodes {
-//   ::contents > content:method.query-method !-10 { content: data-container; }
-//   data-panel:method.query-method { content: data-container; }
+// waits for: map and target rules, content, :not(), :has(), custom
+// properties, attr(), the list functions
+// @target !theme {
+//   ::contents > content:method.query-method::content !-10 { content: data-container; }
+//   data-panel:method.query-method::content { content: data-container; }
 //   input:parameter.paging !+10 {
 //     required: true;
 //     numeric: true;
 //   }
 //   data-container data-table { virtual-scroller-options: none; }
-//   data-container data-table:method:has(> :parameter.paging([role-option="skip"])) !+10 {
+//   data-container data-table:method:has(> parameter.paging([role-option="skip"])) !+10 {
 //     paginator: none;
-//     data-length-context-key: c(type).name ":" c(member).name ":length";
+//     data-length-context-key: concat(attr(name of attr(type)), ":", attr(name), ":length");
 //   }
-//   input:parameter.paging([role-option="skip"]) !+10 { content: paginator; }
-//   input:parameter.paging([role-option="take"]) !+10 { content: select; }
+//   input:parameter.paging([role-option="skip"])::content !+10 { content: paginator; }
+//   input:parameter.paging([role-option="take"])::content !+10 { content: select; }
+//   /* the select's source is the parameter's type, so the input passes the key */
+//   input:parameter.paging([role-option="take"]) {
+//     --take-key: concat(attr(name of attr(type of attr(method))), ":", attr(name of attr(method)), ":take");
+//   }
 //   input:parameter.paging([role-option="take"]) > select !+10 {
 //     data: 10, 20, 50, 100;
 //     show-clear: none;
 //     stateful: true;
 //     action: publish-action {
-//       page-context-key: c(type).name ":" c(path, input).member.method.name ":take";
+//       page-context-key: var(--take-key);
 //       data: context-data { key: "model"; }
 //     }
 //   }
 // }
-// slots {
-//   data-container:method::inputs { add: c(member).parameters; }
-//   data-panel:method.query-method::inputs(:parameter.paging),
-//   data-panel:method.query-method::inputs(:parameter.sorting) !+10 {
-//     remove;
+// @map !theme {
+//   data-container:method { inputs: select(> parameter); }
+//   data-panel:method.query-method !+10 {
+//     inputs: exclude(select(> parameter.paging, > parameter.sorting));
 //   }
-//   data-panel data-container::inputs(:parameter:not(.paging, .sorting)) !+10 { remove; }
+//   data-panel data-container !+10 {
+//     inputs: exclude(select(> parameter:not(.paging, .sorting)));
+//   }
 // }
 
-// waits for: components: a paginator reads its length
+// waits for: map and target rules: a paginator reads its length
 // and take from the page context and reloads when they change, taking 10
 // when no take parameter; the container's remote data adds the container
 // parameters to its query; the take select overrides its component name

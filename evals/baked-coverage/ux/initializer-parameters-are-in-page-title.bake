@@ -1,17 +1,20 @@
 /* Ux.InitializerParametersAreInPageTitle: a transient's tabbed page takes
    its initializer's parameters, bound to the query, labeled floating on. */
 
-// waits for: slots, components, :not(), lists in expressions, relations
-// slots {
-//   tabbed-page:type.transient:not(.locatable)::inputs {
-//     add: c(member).r(initializer).parameters;
+// waits for: map and target rules, rel(), :not(), attr(), add(), the text
+// functions, !default
+// @map !theme {
+//   tabbed-page:type.transient:not(.locatable) {
+//     inputs: select(::initializer -> method > parameter);
 //   }
 // }
-// nodes {
+// @target !theme {
 //   tabbed-page::inputs > input { query-bound: true; }
 //   tabbed-page::inputs > input > *:parameter {
-//     label.mode: "float";
-//     label.variant: "on";
-//     label.text: l(c(member).name.title()) !default;
+//     label: {
+//       mode: "float";
+//       variant: "on";
+//       text: add(--locale-keys, title(attr(name))) !default;
+//     }
 //   }
 // }

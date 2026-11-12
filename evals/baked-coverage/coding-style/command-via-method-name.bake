@@ -3,53 +3,59 @@
    summary are C# text, so they stay in baked. */
 
 // waits for: custom properties
-// config {
+// @config {
 //   --command-names: "Execute", "Process" !default;
 // }
 
 @source {
-  // waits for: :not(), :has(), >, #(…)
+  // waits for: :not(), :has(), #(...), custom properties
   // /* a type whose single action is Execute or Process is a command */
   // type[methods]:not(.transient.locatable):has(
   //   > method#(var(--command-names)):not(.initializer)[is-public]:not([is-static], [is-special-name])
   // ) !infra +40 {
-  //   add: command;
+  //   command: auto;
   // }
 
-  // waits for: a command (the rule above), #(…)
+  // waits for: a command (the rule above), #(...)
   // type.command method#(var(--command-names)) !infra +40 {
-  //   add: command-method;
+  //   command-method: auto;
   // }
 
-  // waits for: the REST API sheet, which adds api-controller
+  // waits for: :not(), :has(), the REST API sheet, which gives api-controller
   // /* a transient command whose own initializer doesn't bind has no
   //    controller */
   // type.command.transient:has(
   //   > method.initializer:not(:has(> parameter:not([parameter-type.bindable])))
   // ) !infra +40 {
-  //   remove: api-controller;
+  //   api-controller: none;
   // }
 
-  // waits for: functions
+  // waits for: attr(), custom properties, the text functions, a list
+  // rewritten in place (G19)
   // /* UseClassNameInsteadOfActionNamesConvention, and Execute, Process, Sync
   //    and Create leave the route */
-  // method.command-method::api-action !infra -10 {
-  //   route-parts: c(member).a(api-action).route-parts.without(c(member).a(api-action).name);
-  //   name: c(type).name;
+  // method.command-method !infra -10 {
+  //   --action-name: attr(action-name of attr(api-action));
+  //   > api-action {
+  //     route-parts: exclude(var(--action-name));
+  //     action-name: attr(name of attr(type of attr(method)));
+  //   }
   // }
-  // method.command-method::api-action !infra {
-  //   route-parts: c(member).a(api-action).route-parts.map(c(item).words().without("Execute", "Process", "Sync", "Create").join()).filter(c(item));
-  //   name: c(member).a(api-action).name.words().without("Execute", "Process", "Sync", "Create").join();
+  // method.command-method > api-action !infra {
+  //   route-parts: join(without(words(attr(route-parts)), "Execute", "Process", "Sync", "Create"));
+  //   action-name: join(without(words(attr(action-name)), "Execute", "Process", "Sync", "Create"));
   // }
 
-  // waits for: the REST API sheet (api-controller), functions
+  // waits for: :not(), attr(), the list and text functions, custom
+  // properties, the REST API sheet (api-controller)
   // /* UseRootPathAsGroupNameForSingleMethodNonLocatablesConvention */
-  // type.command:not(.locatable)::api-controller !infra {
-  //   group-name: c(member).a(api-controller).actions.first().route-parts.first().pascal();
+  // type.command:not(.locatable) !infra {
+  //   --root-path: pascal(first(attr(route-parts of first(select(> method > api-action)))));
+  //   > api-controller { group-name: var(--root-path); }
   // }
 
-  // waits for: array references, API parameter facts (the
-  // invoked parameters are the REST layer's)
+  // waits for: API parameter facts (the invoked parameters are the REST
+  // layer's)
   // /* NoRequestBodyForSingleEnumerableParametersConvention: Sync is PUT,
   //    Create is PATCH, with a single enumerable parameter as the body */
 }

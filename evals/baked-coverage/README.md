@@ -36,7 +36,7 @@ It is a case, run by `make test` as `baked-coverage`:
 - Anything using conventions is a candidate: the aim is to replace baked's
   conventions with bake as far as it goes. .NET specifics (service
   registration, NHibernate, Swagger, parts of API generation) stay in baked.
-- Relations and slots aren't in baked; sheets use them where they make a
+- Relations and positions aren't in baked; sheets use them where they make a
   convention smaller.
 - Sheets mimic baked as it is, quirks included: an HTTP method chosen by the
   action's name, which commands overwrite with their class name, or a footer
@@ -122,24 +122,27 @@ rules name from `Entity`, `Child`, `FormSample`, `Class`, `ILocatable` and
   phases, never written. `Order.At.Infra + 30` is `!infra +30`,
   `Order.At.Global.Min` is `!global min`.
 - **Options.** A feature's name options are custom properties its sheet sets
-  `!default` (`--command-names`), read with `#(var(…))`; an app's `config`
-  overrides them. Suffixes stay literals in its selectors, since an attribute
-  selector's value isn't an expression: an app changes one with its own rule at
-  a later level, removing what the package's added.
+  `!default` (`--command-names`), read with `#(var(…))`; an app's `@config`
+  overrides them. Suffixes stay literals in its selectors: an app changes one
+  with its own rule at a later level, removing what the package's added.
 - **Nullables.** As .NET's `Nullable.GetUnderlyingType`, the dump writes
   `underlyingType` on a nullable, a reference to the type it wraps, and nothing
   on other types. `SkipNullable()` is `:is([x], [underlying-type[x]])` in a
-  selector and `or(c(type).underlying-type, c(type))` in an expression.
+  selector and `attr(x of attr(underlying-type), attr(x))` in a value.
 - **Attributes.** Attribute classes are attributes the source schema declares,
   a mark or a child node ([abstractions.bake](abstractions.bake)); a pair of
   attributes pointing at each other (`Locatable.QueryType`,
   `Query.LocatableType`) is one relation. baked decides what may stand alone: a
-  `locatable` without a query, never a `query` without its locatable.
+  `locatable` without a query, never a `query` without its locatable. An
+  attribute is named apart where baked's name would be the ID (`name`, the
+  `source-id`) or a parent's shadow attribute (`method` on an action's node):
+  `ApiAction`'s Name and Method are `action-name` and `http-method`, and
+  `ApiParameter`'s Name `parameter-name`.
 - **Data shaped for a reader** stays on the members it describes, for the
   reader to gather: StatusEnumViaSuffix's `Severities` dictionary is a
   `severity` on each enum value, which the UI turns into its severities JSON.
 - **Component resolution.** baked tries a property's component, then its type's.
-  In a sheet, a `slots` rule drills a column's or input's content to the
+  In a sheet, a map rule drills a column's or input's content to the
   property's type; type-level rules select that position
   (`column::content(:type.ui-route)`), property-level ones the owner
   (`column:property.label::content`), sorting later so they win.
@@ -177,9 +180,9 @@ baked's generated UI (`ui/playground/.baked/`), against the sheets:
   (5) and `reactions` (3): data and actions as the sheets bind them, and
   reactions (U13).
 - **Locale.** `locale.en.json` and `locale.tr.json` hold the same 251 keys:
-  142 route titles and descriptions (U12), 30 enum values (`Type.Value`,
-  added with `add()`), and 79 the sheets' `l(...)` calls hit: method names, titles,
-  sections, fixed texts, export file names and footer labels.
+  142 route titles and descriptions (U12), 30 enum values (`Type.Value`), and
+  79 texts: method names, titles, sections, fixed texts, export file names and
+  footer labels, each added with `add(--locale-keys, ...)`.
 - **Pages.** Each page is a route's (U12); within one, what a value comes
   from is the feature that writes it, as `parents/[id].page.json` shows: the
   title's actions (Update, Delete, with RemoveChild dropped and AddChild
@@ -193,9 +196,17 @@ Ordered by how many waiting rules each holds back across the sheets, shown in
 brackets; a rule waiting on several counts under each, and the numbers stay as
 the sheets cite them.
 
-- **G13** [2] Copying a child node from another node: a locatable extension's
-  properties take their locatable's `id-property`, whatever its attributes; no
-  rule gives a node a copy of another's child node.
+- **G19** [5] Rewriting a list's items: a list only adds, `exclude()`s and
+  empties, so no rule rewrites its items in place. `words()` flattens a list,
+  no function applies another to each item, and `empty` then a value computed
+  from the list reads it emptied. RemoveFromRouteConvention strips the verbs
+  from each route part; AddRemoveChild replaces one with its plural.
+- **G17** [2] Node type families: nothing groups node types (a page's component,
+  every panel; U8, U15). Unions are in the docs, `a | b` of node types and data
+  types alike ([attribute.md](../../docs/language/attribute.md#values)), unions
+  not inheritance (decided 2026-11-08), but a named one a field can refer to
+  isn't: `inline-data: string | json | boolean | number;` and
+  `data: inline-data | remote-data | computed-data | composite-data;`.
 - **G6** [1] An entry under a computed key: baked's default theme gives a type's
   page route `Params[routeName] = routeName`, the key read from its id property
   (DefaultThemeFeature.cs:59), while a declaration's name is always written out.
@@ -217,12 +228,6 @@ the sheets cite them.
   (`ReportPageSample.With`'s parameters), `input:is(:type#report-page-sample
   :method#with :parameter)`, CSS's `:is(.a .b)`, which
   [selector.md](../../docs/language/selector.md) doesn't say `:is()` takes.
-- **G17** [0] Node type families: nothing groups node types (a page's component,
-  every panel; U8, U15). Unions are in the docs, `a | b` of node types and data
-  types alike ([attribute.md](../../docs/language/attribute.md#values)), unions
-  not inheritance (decided 2026-11-08), but a named one a field can refer to
-  isn't: `inline-data: string | json | boolean | number;` and
-  `data: inline-data | remote-data | computed-data | composite-data;`.
 
 ## Questions
 
@@ -232,21 +237,22 @@ the sheets cite them.
 
 ## UI questions
 
-What the UI sheet needs from the spec of slots and components (the roadmap's
+What the UI sheets need from the spec of map and target rules (the roadmap's
 "Slot and Node Gaps").
 
 - **U2** Positions in an order: columns and inputs sort by an orderable key,
-  such as `ui-data`'s `order`; a slot fills in the order `add` gives.
+  such as `ui-data`'s `order`; a map rule fills positions in `select()`'s order.
 - **U4** Data built from a list or an object's entries: a nav link's params,
   one parent data per `ui-route` param; an enum's options, one label and value
   per enum value.
-- **U5** A single slot's position selector, after a `slots` rule drilled it to
+- **U5** A single position's selector, after a map rule drilled it to
   another member: the spec hints to move it to the owner, but
   `column::content(:type.ui-route)` tests the drilled type, not the column's
   property.
 - **U6** Grouping positions by a value: a tabbed page has a tab per group
   name its GET actions carry (`Group`'s Tab), each holding those actions. The
-  real case `group-by` in slots was left out for.
+  real case `group-by` was left out for; the sheets write a stand-in
+  `group-by(nodes, key)`.
 - **U8** Element name patterns: ListIsDataTable places its data table in any
   `*-panel` or `*-container`; segments never match partially, so the sheet
   lists them, `:is(data-panel, data-container)`.
@@ -261,17 +267,19 @@ What the UI sheet needs from the spec of slots and components (the roadmap's
   component. Bake names a page after its member and has no routes. Routes also
   build the app (`app.json`: an error page with safe links, an inline error) and
   the default layout's side menu and header, so bake needs an `app` root besides
-  `page` and `layout`, and routes to select (`c(routes)` in theme/default.bake).
+  `page` and `layout`, and routes to select (a `route` source node type in
+  theme/default.bake).
 - **U13** Reactions: a fieldset reloads when `update` is published, a data
   table on its action column's events, a paginator when the page context
   changes; baked has reload and show, on an event or when a value changes.
 - **U15** A component extending another: `PageSize` is a `Select` and `MyText` a
   `Text`, each rendered by its own Vue component with the base's props and some
-  of its own; `define node` has no form for it.
+  of its own; a target schema has no form for it.
 
 ### Open spec questions
 
-From the slots and nodes work, beside the UI questions above:
+From the earlier slots and nodes design, now map and target rules, beside the UI
+questions above:
 
 - `group-by` in slots is left out until a real case appears: the coverage check
   found one, a tabbed page's tabs (U6 above).

@@ -1,12 +1,12 @@
 /* Ux.NumericValuesAreFormatted; a nullable keyword type is a name of its
    own, int?, so skipping nullables is one more name. */
 
-// waits for: components, :is()
-// nodes {
-//   column:property:is([property-type#int], [property-type#("int?")], [property-type#long], [property-type#("long?")], [property-type#double], [property-type#("double?")], [property-type#decimal], [property-type#("decimal?")]) {
+// waits for: map and target rules, content, positions, :is()
+// @target !theme {
+//   data-table--column:property:is([property-type#int], [property-type#`int?`], [property-type#long], [property-type#`long?`], [property-type#double], [property-type#`double?`], [property-type#decimal], [property-type#`decimal?`]) {
 //     align-right: true;
 //   }
-//   :property::content(:is(#int, #("int?"), #long, #("long?"))) { add: number; }
-//   :property::content(:is(#decimal, #("decimal?"))) { add: money; }
-//   :property::content(:is(#double, #("double?"))) { add: rate; }
+//   :property::content(:is(#int, #`int?`, #long, #`long?`)) { content: number; }
+//   :property::content(:is(#decimal, #`decimal?`)) { content: money; }
+//   :property::content(:is(#double, #`double?`)) { content: rate; }
 // }

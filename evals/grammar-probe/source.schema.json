@@ -1,0 +1,31 @@
+{
+  "$comment": "the model's shape: types, their properties and methods, and the methods' parameters, each named by its name",
+  "properties": {
+    "types": { "type": "array", "items": { "$ref": "#/$defs/Type" } }
+  },
+  "$defs": {
+    "Type": {
+      "required": ["name"],
+      "properties": {
+        "name": { "type": "string" },
+        "properties": { "type": "array", "items": { "$ref": "#/$defs/Property" } },
+        "methods": { "type": "array", "items": { "$ref": "#/$defs/Method" } }
+      }
+    },
+    "Property": {
+      "required": ["name"],
+      "properties": { "name": { "type": "string" } }
+    },
+    "Method": {
+      "required": ["name"],
+      "properties": {
+        "name": { "type": "string" },
+        "parameters": { "type": "array", "items": { "$ref": "#/$defs/Parameter" } }
+      }
+    },
+    "Parameter": {
+      "required": ["name"],
+      "properties": { "name": { "type": "string" } }
+    }
+  }
+}

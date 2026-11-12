@@ -1,9 +1,12 @@
 /* CodingStyle.NamespaceAsRoute: all API. */
 @source {
-  // waits for: functions, API route parameters (the API target)
+  // waits for: a name for NamespaceAttribute (abstractions.bake), attr(), the
+  // text and list functions, a list rewritten in place (G19), API route
+  // parameters (the API target)
   // /* UseNamespaceForBaseRouteConvention: the namespace's segments go before
   //    every action's route, and route parameters move along */
-  // type[namespace].namespace([value]) method::api-action !max {
-  //   route-parts: c(type).a(namespace).value.split(".").concat(c(member).a(api-action).route-parts);
+  // type.namespace([value]) method > api-action !max {
+  //   route-parts: empty;
+  //   route-parts: concat(split(attr(value of attr(namespace of attr(type of attr(method)))), "."), attr(route-parts));
   // }
 }

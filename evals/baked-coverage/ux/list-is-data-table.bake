@@ -2,25 +2,26 @@
    panel or container, a column per data property of the item type, and an
    actions column for the item type's UI actions shown in lists. */
 
-// waits for: components, slots, element name patterns (U8), nested
-// brackets, lists in expressions, relations (id-property),
-// ordering positions (U2)
-// nodes {
-//   :is(data-panel, data-container):method[return-type[interfaces#i-enumerable]] {
+// waits for: map and target rules, element name patterns (U8), ordering
+// positions (U2), content, rel(), :not(), :is(), attr(), the list functions,
+// !default
+// @target !theme {
+//   :is(data-panel, data-container):method[return-type[interfaces#i-enumerable]]::content {
 //     content: data-table;
 //   }
-//   data-table:method { actions: column; }
+//   data-table:method { actions: auto; }
 // }
-// slots {
-//   data-table:method::columns !-10 {
-//     add: c(member).return-type.generic-type-arguments.first().properties.filter(a(ui-data).visible);
-//   }
-//   data-table:method::actions > column::content {
-//     add: c(member).return-type.generic-type-arguments.first().methods.filter(and(a(ui-action), not(a(ui-action).hide-in-lists), not(a(initializer)), not(a(api-action).method.eq("GET"))));
-//   }
-// }
-// nodes {
+// @map !theme {
 //   data-table:method !-10 {
-//     data-key: c(member).return-type.generic-type-arguments.first().r(id-property).a(id-property).route-name !default;
+//     columns: select(::return-type -> type::generic-type-arguments(:first-child) -> type > property.ui-data([visible]));
+//   }
+//   /* the actions column's content is a composite (theme/default.bake) */
+//   data-table:method::actions > data-table--column > composite {
+//     parts: select(::return-type -> type::generic-type-arguments(:first-child) -> type > method.ui-action:not(.ui-action([hide-in-lists]), .initializer, .api-action([http-method="GET"])));
+//   }
+// }
+// @target !theme {
+//   data-table:method !-10 {
+//     data-key: attr(route-name of attr(id-property of attr(id-property of first(attr(generic-type-arguments of attr(return-type)))))) !default;
 //   }
 // }

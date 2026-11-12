@@ -2,10 +2,14 @@
    from baked's schema records (Baked/Ui). A prop any rule may bind to data
    is still its plain type here. Grows with each UI feature written. */
 
-// waits for: define node
-// define node {
+// waits for: target schemas, `any`, json, a family of node types for action
+// (G17)
+// /* `content` holds any component, where the Vue component has an untyped
+//    slot; `action` stands for any action type (G17). Data a rule computes,
+//    such as a label's text, is a node type, not json. */
+// @target schema {
 //   data-table {
-//     columns: slots(column);
+//     columns: column*;
 //     data-key: string?;
 //     items-prop: string?;
 //     paginator: boolean?;
@@ -13,10 +17,10 @@
 //     rows-when-loading: number?;
 //     scroll-height: string?;
 //     data-length-context-key: string?;
-//     virtual-scroller-options: object?;
-//     export-options: object?;
-//     footer-template: slot(footer)?;
-//     actions: slot(column)?;
+//     virtual-scroller-options: json?;
+//     export-options: export-options?;
+//     footer-template: footer?;
+//     actions: column?;
 //
 //     column {
 //       key: string;
@@ -26,13 +30,31 @@
 //       exportable: boolean?;
 //       frozen: boolean?;
 //       hidden: boolean?;
-//       slot;
+//       content: any?;
 //     }
 //
 //     footer {
 //       label: string;
-//       columns: slots(column);
+//       columns: column*;
 //     }
+//
+//     export-options {
+//       csv-separator: string?;
+//       file-name: string?;
+//       button-label: string?;
+//       formatter: string?;
+//       append-parameters: boolean?;
+//       parameter-separator: string?;
+//       parameter-formatter: string?;
+//     }
+//   }
+//
+//   /* an input's label, set in place by the form and panel features */
+//   label {
+//     text: string?;
+//     mode: string?;
+//     variant: string?;
+//     show-optionality: boolean?;
 //   }
 //
 //   data-panel {
@@ -40,8 +62,8 @@
 //     collapsed: boolean?;
 //     localize-title: boolean?;
 //     toggleable: boolean?;
-//     inputs: slots(input);
-//     slot;
+//     inputs: input*;
+//     content: any?;
 //   }
 //
 //   input {
@@ -51,50 +73,52 @@
 //     default: string?;
 //     numeric: boolean?;
 //     query-bound: boolean?;
-//     slot;
+//     content: any?;
 //   }
 //
 //   simple-form {
 //     title: string?;
-//     message: slot?;
-//     inputs: slots(input);
-//     submit: slot(button);
+//     message: any?;
+//     inputs: input*;
+//     submit: button;
 //     horizontal: boolean?;
 //     show-validation-summary: boolean?;
-//     action: slot(action)?;
+//     action: action?;
 //   }
 //
 //   form-page {
 //     path: string;
 //     layout: string?;
-//     title: slot;
-//     submit: slot(button);
-//     sections: slots(section);
+//     title: any;
+//     submit: button;
+//     sections: section*;
 //     show-validation-summary: boolean?;
-//     validations: array?;
-//     action: slot(action);
+//     validations: validation*;
+//     action: action;
 //
 //     section {
 //       key: string;
 //       label: string;
-//       input-groups: slots(input-group);
+//       input-groups: input-group*;
 //     }
 //
 //     input-group {
 //       key: string;
 //       wide: boolean?;
-//       inputs: slots(input);
+//       inputs: input*;
 //     }
+//
+//     validation { name: string; }
 //   }
 //
 //   composite {
-//     parts: slots;
+//     parts: any*;
 //   }
 //
 //   select {
 //     auto-select-first: boolean?;
 //     filter: boolean?;
-//     label: object?;
+//     label: label?;
 //     localize-option-labels: boolean?;
 //     option-label: string?;
 //     option-value: string?;
@@ -106,7 +130,7 @@
 //   select-button {
 //     allow-empty: boolean?;
 //     auto-select-first: boolean?;
-//     label: object?;
+//     label: label?;
 //     localize-option-labels: boolean?;
 //     option-label: string?;
 //     option-value: string?;
@@ -117,57 +141,57 @@
 //   nav-link {
 //     path: string;
 //     icon: string?;
-//     query: object?;
-//     params: object?;
+//     query: json?;
+//     params: json?;
 //     label-prop: string?;
 //     max-length: number?;
-//     summary: slot?;
+//     summary: any?;
 //   }
 //
 //   simple-page {
 //     path: string;
 //     layout: string?;
-//     title: slot;
-//     contents: slots(content);
+//     title: any;
+//     contents: content*;
 //   }
 //
 //   tabbed-page {
 //     path: string;
 //     layout: string?;
-//     title: slot;
-//     inputs: slots(input);
-//     tabs: slots(tab);
+//     title: any;
+//     inputs: input*;
+//     tabs: tab*;
 //   }
 //
 //   tab {
 //     id: string;
 //     title: string?;
 //     full-screen: boolean?;
-//     icon: slot?;
-//     contents: slots(content);
+//     icon: any?;
+//     contents: content*;
 //   }
 //
 //   content {
 //     key: string;
 //     narrow: boolean?;
 //     side: boolean?;
-//     slot;
+//     content: any?;
 //   }
 //
 //   fieldset {
 //     title-prop: string;
-//     fields: slots(field);
+//     fields: field*;
 //
 //     field {
 //       key: string;
 //       label: string;
 //       wide: boolean?;
-//       slot;
+//       content: any?;
 //     }
 //   }
 //
 //   multi-select {
-//     label: object?;
+//     label: label?;
 //     localize-option-labels: boolean?;
 //     max-selected-labels: number?;
 //     option-label: string?;
@@ -180,7 +204,7 @@
 //
 //   multi-select-button {
 //     allow-empty: boolean?;
-//     label: object?;
+//     label: label?;
 //     localize-option-labels: boolean?;
 //     option-label: string?;
 //     option-value: string?;
@@ -195,17 +219,17 @@
 //     severity: string?;
 //     rounded: boolean?;
 //     size: string?;
-//     action: slot(action)?;
-//     dialog-options: slot(dialog)?;
+//     action: action?;
+//     dialog-options: dialog?;
 //
 //     dialog {
 //       mode: string?;
 //       header: string;
 //       dismissable-mask: boolean?;
-//       slot?;
-//       form: slot?;
-//       submit: slot(button)?;
-//       cancel: slot(button)?;
+//       content: any?;
+//       form: any?;
+//       submit: button?;
+//       cancel: button?;
 //     }
 //   }
 //
@@ -215,13 +239,13 @@
 //   }
 //
 //   textarea {
-//     label: object?;
+//     label: label?;
 //   }
 //
 //   data-container {
-//     inputs: slots(input);
-//     slot;
-//     actions: slots?;
+//     inputs: input*;
+//     content: any?;
+//     actions: any*;
 //   }
 //
 //   paginator { }
@@ -229,10 +253,10 @@
 //   page-title {
 //     title-prop: string?;
 //     localize-title: boolean?;
-//     icon: slot?;
-//     info-fields: slots(field)?;
+//     icon: any?;
+//     info-fields: fieldset--field*;
 //     description: string?;
-//     actions: slots;
+//     actions: any*;
 //     early-wrap-actions-at: number?;
 //   }
 //
@@ -256,69 +280,81 @@
 //
 //   dialog {
 //     header: string;
-//     open: slot(button);
-//     slot;
+//     open: button;
+//     content: any?;
 //   }
 //
 //   input-text {
-//     label: object?;
+//     label: label?;
 //     target-prop: string?;
 //   }
 //
 //   input-number {
-//     label: object?;
+//     label: label?;
 //     no-grouping: boolean?;
 //   }
 //
 //   input-money {
-//     label: object?;
+//     label: label?;
 //     icon: string?;
 //   }
 //
 //   input-rate {
-//     label: object?;
+//     label: label?;
 //     disabled: boolean?;
 //     max: number?;
 //   }
 //
 //   input-checkbox {
-//     label: object?;
+//     label: label?;
 //     indeterminate: boolean?;
 //   }
 //
 //   input-url {
-//     label: object?;
+//     label: label?;
 //   }
 //
 //   input-mail-address {
-//     label: object?;
+//     label: label?;
 //   }
 //
 //   input-date {
-//     label: object?;
+//     label: label?;
 //     format: string?;
 //     use-picker: boolean?;
 //   }
 //
 //   error-page {
-//     error-infos: object;
+//     error-infos: error-infos;
 //     footer-info: string?;
-//     safe-links: slots;
+//     safe-links: any*;
 //     safe-links-message: string?;
+//
+//     /* keyed by status code, e.g. `403` */
+//     error-infos {
+//       any: error-info;
+//
+//       error-info {
+//         title: string;
+//         message: string;
+//         show-safe-links: boolean?;
+//         custom-message: boolean?;
+//       }
+//     }
 //   }
 //
 //   message {
 //     severity: string?;
 //     icon: string?;
 //     localize-message: boolean?;
-//     action: slot(action)?;
+//     action: action?;
 //   }
 //
 //   default-layout {
 //     path: string;
-//     side-menu: slot?;
-//     header: slot?;
-//     scroll-top-options: object?;
+//     side-menu: any?;
+//     header: any?;
+//     scroll-top-options: json?;
 //   }
 //
 //   modal-layout {
@@ -328,8 +364,8 @@
 //   side-menu {
 //     logo: string?;
 //     large-logo: string?;
-//     menu: slots(item);
-//     footer: slot?;
+//     menu: item*;
+//     footer: any?;
 //
 //     item {
 //       route: string;
@@ -340,7 +376,7 @@
 //   }
 //
 //   header {
-//     sitemap: slots(item);
+//     sitemap: item*;
 //
 //     item {
 //       route: string;
@@ -354,18 +390,18 @@
 //     path: string;
 //     layout: string?;
 //     filter-event: string?;
-//     header: slot?;
-//     sections: slots(section);
+//     header: any?;
+//     sections: section*;
 //
 //     section {
 //       title: string?;
-//       links: slots(filterable);
+//       links: filterable*;
 //     }
 //   }
 //
 //   filterable {
 //     title: string;
-//     slot;
+//     content: any?;
 //   }
 //
 //   card-link {
@@ -392,7 +428,7 @@
 //   page-size {
 //     auto-select-first: boolean?;
 //     filter: boolean?;
-//     label: object?;
+//     label: label?;
 //     localize-option-labels: boolean?;
 //     option-label: string?;
 //     option-value: string?;

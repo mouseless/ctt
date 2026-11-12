@@ -3,12 +3,8 @@
 The item in progress, from the language maturization milestone of
 [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** the first task under Wrap up, `evals/baked-coverage/`: pass
-1 done (setup, live rules, `tree.yml`, the README's layout, dump and order
-sections; the case runs), pass 2 next: the commented rules folder by folder,
-and the README's mapping, gaps and UI questions in the new syntax; then pass 3,
-the grammar probe's setups. No grammar probe until the wrap-up, which runs
-one.
+**Pick up here:** the first task under Wrap up, the agent docs. No grammar probe
+until the wrap-up, which runs one.
 
 ## bake: CSS-ify Schema Syntax
 
@@ -29,20 +25,6 @@ until Wrap up.
 
 ### Wrap up
 
-- [ ] `evals/baked-coverage/` and the evals' setups in the new syntax. The
-      coverage sheets' rules take the answers settled 2026-11-09/10, whose
-      numbers they no longer cite: ref lists `ref(type)*` (G2); `attr()` in a
-      selector reading the rule's node (G4); every `$def` a node type, so plain
-      data is child nodes (G5); `:nth-child(n of S)` and
-      `:nth-last-child(n of S)` for counts, not `:count()` (G10, U7); API values
-      as API target nodes (G11, in the roadmap's More Targets); calls in a
-      target node type, not in JSON (G6's rest); `@error` for assertions (G15);
-      edits skipping node types without the attribute (U1); target values never
-      read, so written from the members (U3); data node types as target schema
-      node types (U9); `add(--locale-keys, ...)` for `l(...)` and runtime lookup
-      keys (U14); backticks for exact names, ``
-      #`int?` `` (Q3); then `baked-coverage` comes off `IGNORED_FIXTURES`, left
-      empty
 - [ ] the agent docs, [language.md](docs/agents/language.md),
       [cli.md](docs/agents/cli.md) and [inspect.md](docs/agents/inspect.md), in
       the new syntax, from the settled human docs; then `agent_docs_spec.cr`

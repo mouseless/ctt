@@ -12,8 +12,8 @@ to run and score it and keeps a table of runs:
 
 Does an AI build UI better writing rules baked into `.page.json`, or writing
 `.vue` directly? Same agent, same requirements, the same fixed backend API, and
-real Vue pages at the end of both arms; run once `nodes` emits pages: the heavy
-probe.
+real Vue pages at the end of both arms; run once target rules build pages: the
+heavy probe.
 
 - **Arms.** Rules: `docs/` in, sheets out, bake emits pages. Direct: the
   component library in, `.vue` out.

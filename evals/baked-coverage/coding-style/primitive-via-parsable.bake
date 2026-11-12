@@ -2,8 +2,8 @@
    primitive. Its user type, JSON converters, Swagger mapping and generated
    assembly are runtime and C#. */
 @source {
-  // waits for: :not(), array references, #(…)
-  // type[is-value-type][namespace][interfaces#("IParsable<TSelf>")]:not([is-enum], namespace#system type) !infra {
-  //   add: primitive;
+  // waits for: :not()
+  // type[is-value-type][interfaces#`IParsable<TSelf>`]:not([is-enum], namespace#system type) !infra {
+  //   primitive: auto;
   // }
 }

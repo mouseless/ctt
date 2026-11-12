@@ -1,7 +1,7 @@
 /* Caching.InMemory: a method the source caches for the application has its
    remote data cached in the browser too. The cache itself is runtime. */
 
-// waits for: components
-// nodes {
+// waits for: map and target rules
+// @target !theme {
 //   remote-data:method.client-cache([type="application"]) { client-cache: "application"; }
 // }

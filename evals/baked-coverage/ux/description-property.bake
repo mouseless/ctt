@@ -9,15 +9,16 @@
   }
 }
 
-// waits for: components, context reads
-// nodes {
-//   fieldset::fields > field:property.ui-description { wide: true; }
-//   form-page input-group:parameter.ui-description { wide: true; }
-//   input:parameter.ui-description !+10 { content: textarea; }
-//   data-table::columns > column:property.ui-description !+10 { content: dialog; }
+// waits for: map and target rules, content, attr(), add(), the text
+// functions, !default
+// @target !theme {
+//   fieldset::fields > fieldset--field:property.ui-description { wide: true; }
+//   form-page form-page--input-group:parameter.ui-description { wide: true; }
+//   input:parameter.ui-description::content !+10 { content: textarea; }
+//   data-table::columns > data-table--column:property.ui-description::content !+10 { content: dialog; }
 //   dialog:property.ui-description::open > button {
 //     icon: "pi pi-eye";
-//     label: l(c(member).name.title());
+//     label: add(--locale-keys, title(attr(name)));
 //   }
 //   dialog:property::content > * { data: context-data !default { key: "parent"; } }
 // }

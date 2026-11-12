@@ -2,13 +2,13 @@
    redirect's response attribute, return type and result renderer are C#, so
    they stay in baked. */
 @source {
-  // waits for: :has(), >, a Task<Uri> return: an array reference, API
-  // parameter facts
-  // method[return-type#uri]::api-action !infra {
-  //   method: "GET";      /* without parameters */
+  // waits for: :not(), :has(), an api-action (binding/rest.bake), a
+  // Task<Uri> return
+  // method[return-type#uri]:not(:has(> parameter)) > api-action !infra {
+  //   http-method: "GET";
   // }
-  // method[return-type#uri]::api-action !infra -10 {
-  //   method: "POST";     /* with parameters, as a form */
+  // method[return-type#uri]:has(> parameter) > api-action !infra -10 {
+  //   http-method: "POST";   /* as a form */
   //   use-form: true;
   // }
 }

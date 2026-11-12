@@ -1,14 +1,14 @@
 /* CodingStyle.UseNullableTypes. The dump gives isNullable, which baked reads
    by reflection; default value renderers are C#. */
 @source {
-  // waits for: array references
-  // type[generic-type-definition#("Nullable<T>")][generic-type-arguments.bindable] !infra min {
-  //   add: bindable;
+  // waits for: a bindable argument (use-built-in-types.bake)
+  // type[generic-type-definition#`Nullable<T>`][generic-type-arguments.bindable] !infra min {
+  //   bindable: auto;
   // }
 
   // waits for: :not()
-  // method parameter:not([is-nullable]) !infra min { add: not-null; }
-  // method parameter:not([is-optional], [is-nullable]) !infra { add: required; }
+  // method > parameter:not([is-nullable]) !infra min { not-null: auto; }
+  // method > parameter:not([is-optional], [is-nullable]) !infra { required: auto; }
 
   // waits for: the REST API sheet: RequiredParametersAreRequiredInApiModel
   // makes a required parameter required in the API, the KDL's required=#true

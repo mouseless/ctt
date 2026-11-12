@@ -1,13 +1,13 @@
 /* CodingStyle.NameBasedLabel; the property names option is --label-names. */
 
 // waits for: custom properties
-// config {
+// @config {
 //   --label-names: "Display", "Label", "Name", "Title" !default;
 // }
 
 @source {
-  // waits for: :is(), #(…)
+  // waits for: :is(), #(...)
   // property[is-public]:is([property-type#string], [property-type.primitive])#(var(--label-names)) !infra +10 {
-  //   add: label;
+  //   label: auto;
   // }
 }

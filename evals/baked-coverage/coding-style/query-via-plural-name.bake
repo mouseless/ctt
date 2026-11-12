@@ -2,39 +2,38 @@
    selectors: By, searchText, take, skip, sort. The domain index is a
    speed-up bake doesn't need. */
 
-// waits for: relations, context reads, functions
-// relations {
-//   /* a locatable's query is its plural, in its namespace, unless that
-//      already queries something */
-//   type.locatable::query !infra +30 {
-//     add: c(type).namespace.types.filter(and(c(item).name.eq(c(type).name.plural()), not(a(query))));
-//   }
-// }
-
 @source {
+  // waits for: rel(), :not(), #(...), custom properties
+  // /* a locatable's query is its plural, in its namespace, unless that
+  //    already queries something */
+  // type.locatable !infra +30 {
+  //   --plural-name: plural(attr(name));
+  //   query-type: first(select(::namespace > type#(var(--plural-name)):not(.query)));
+  // }
+
   // waits for: an api-action (binding/rest.bake)
   // /* AutoHttpMethodConvention: By, FirstBy and SingleBy actions get */
-  // ::api-action([name^="By"]),
-  // ::api-action([name^="FirstBy"]),
-  // ::api-action([name^="SingleBy"]) !infra -10 {
-  //   method: "GET";
+  // api-action[action-name^="By"],
+  // api-action[action-name^="FirstBy"],
+  // api-action[action-name^="SingleBy"] !infra -10 {
+  //   http-method: "GET";
   // }
 
-  // waits for: relations, functions
+  // waits for: rel(), the text functions, a list rewritten in place (G19)
   // /* RemoveFromRouteConvention: By drops from a query's By... routes */
-  // type.query method[name$="By"]::api-action !infra {
-  //   route-parts: c(member).a(api-action).route-parts.map(c(item).words().without("By").join()).filter(c(item));
-  //   name: c(member).a(api-action).name.words().without("By").join();
+  // type.query method[name$="By"] > api-action !infra {
+  //   route-parts: join(without(words(attr(route-parts)), "By"));
+  //   action-name: join(without(words(attr(action-name)), "By"));
   // }
 
-  // waits for: relations
-  // type.query method#by !infra +40 { add: query-method; }
+  // waits for: rel()
+  // type.query method#by !infra +40 { query-method: auto; }
 
-  // waits for: :not(), :has(), >
-  // method:not(:has(> parameter:not([is-optional])))::query-method !infra {
+  // waits for: :not(), :has()
+  // method:not(:has(> parameter:not([is-optional]))) > query-method !infra {
   //   all-parameters-are-optional: true;
   // }
-  // method:has(> parameter#search-text)::query-method !infra {
+  // method:has(> parameter#search-text) > query-method !infra {
   //   primary-parameter-name: "searchText";
   // }
 

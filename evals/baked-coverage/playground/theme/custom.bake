@@ -11,38 +11,48 @@
   type#form-sample method#new-parent { ui-route: { path: "/form-sample/parents/new"; } }
 }
 
-// waits for: components
+// waits for: map and target rules, add()
 // /* CSV export settings */
-// nodes {
+// @target !theme {
 //   data-table:method {
-//     export-options.button-label: l`Export as CSV`;
-//     export-options.formatter: "useCsvFormatter";
-//     export-options.append-parameters: true;
-//     export-options.parameter-separator: "_";
-//     export-options.parameter-formatter: "useLocaleParameterFormatter";
+//     export-options: {
+//       button-label: add(--locale-keys, "Export as CSV");
+//       formatter: "useCsvFormatter";
+//       append-parameters: true;
+//       parameter-separator: "_";
+//       parameter-formatter: "useLocaleParameterFormatter";
+//     }
 //   }
 // }
 
-// waits for: components
+// waits for: map and target rules, content
 // /* a string-returning action shows as text, the app's own my-text in a data
 //    panel */
-// nodes {
-//   data-panel:method[return-type#string] { content: text; }
+// @target !theme {
+//   data-panel:method[return-type#string]::content { content: text; }
 //   data-panel:method[return-type#string] > text { content: my-text; }
 //   text:method { max-length: 100; }
 //   my-text:method { something-extra: "this is extra!"; }
 // }
 
-// waits for: components, data built from a list (U4)
+// waits for: map and target rules, data built from a list (U4), as
+// theme/default.bake's enum data, :is(), attr(), the text functions
 // /* two enums keep their names unlocalized */
-// nodes {
-//   *:type:is(#cache-key, #row-count) {
-//     data: c(member).enum-values.map({ "label": c(item).name, "value": c(item).name.camel() });
+// @target !theme {
+//   *:type:is(#cache-key, #row-count) > inline-data::value > *:enum-value {
+//     label: attr(name);
+//     value: camel(attr(name));
 //   }
 // }
 
-// waits for: routes and an app root (U12)
+// waits for: map and target rules, routes and an app root (U12)
 // /* the error page's 503, with a custom message */
-// nodes {
-//   app error-page { error-infos.503: { "title": "Service Unavailable", "message": "The service is currently unavailable. Please try again later.", "customMessage": true }; }
+// @target !theme {
+//   app error-page > error-infos {
+//     `503`: {
+//       title: "Service Unavailable";
+//       message: "The service is currently unavailable. Please try again later.";
+//       custom-message: true;
+//     }
+//   }
 // }
