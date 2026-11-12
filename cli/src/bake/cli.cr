@@ -127,7 +127,7 @@ module Bake
     private def build_parser : OptionParser
       OptionParser.new do |options|
         options.banner = "Usage: bake [<entry>] [run] [options]\n" +
-                         "       bake [<entry>] inspect <target> <selector> [options]\n" +
+                         "       bake [<entry>] inspect <pass> <selector> [options]\n" +
                          "       bake [<entry>] check [options]\n" +
                          "       bake help [<topic>]\n" +
                          "The entry is a sheet, or a folder with #{Project::ENTRY}; the current folder\n" +

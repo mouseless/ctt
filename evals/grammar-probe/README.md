@@ -11,18 +11,18 @@ Give a fresh agent the prompt below; it may run `cli/bin/bake` (build it first
 with `make build`) and nothing else teaches it bake. Its rules, given with every
 task: learn bake only from `cli/bin/bake help`; run `cli/bin/bake`; work only in
 its run folder; read no file outside it (not `docs/`, other runs, `reference/`,
-this README, `cli/src`, or the schema and model `main.bake` points at); reply
-in under 300 words; and the model as `model.json` holds it, pasted in. Before
-the run, create `runs/<date>/main.bake` like `reference/main.bake` (members
-found by `name`, the schema at `../../source.schema.json`, the model at
+this README, `cli/src`, or the schema and model `main.bake` points at); reply in
+under 300 words; and the model as `model.json` holds it, pasted in. Before the
+run, create `runs/<date>/main.bake` like `reference/main.bake` (nodes found by
+`name`, the schema at `../../source.schema.json`, the model at
 `../../model.json`, an export of the source tree to `model.baked.json`,
 `@require "./rules/*"`), and copy `debug/` to `runs/<date>/debug/`, its paths
 one folder deeper.
 
-- **E**, machine-checked: compare each member's attributes, its child nodes'
+- **E**, machine-checked: compare each node's attributes, its child nodes'
   included, in the run's `.baked/model.baked.json` with the baked
-  `reference-e/`. Its question is right when the agent ran `bake inspect source
-  '… entity::rank' --misses` and read the miss off it.
+  `reference-e/`. Its question is right when the agent ran
+  `bake inspect source '… entity::rank' --misses` and read the miss off it.
 - **B2 and C**, by hand against the keys below.
 - **D**, machine-checked: the fixed `debug/` bakes to the baked `reference/`'s
   entity and dangerous marks minus Order.Cancel's dangerous, and the agent
@@ -53,8 +53,8 @@ The model is given as plain text (as in `model.json`). The agent writes:
 
 - **E.** One sheet, `rules/base.bake`, leaving the schema, the model and the
   export as `main.bake` has them, its rules written to hold as the model grows
-  (by name pattern or by what a member has, not by listing members where a
-  pattern says it):
+  (by name pattern or by what a node has, not by listing nodes where a pattern
+  says it):
   - an `entity` child node on types, with a required text `route` and an
     optional number `rank`: Customer, Order and OrderLine, routed `customers`,
     `orders` and `order-lines`; every entity whose name starts with Order ranks
@@ -65,13 +65,13 @@ The model is given as plain text (as in `model.json`). The agent writes:
   - then, with `bake`: why has Customer's entity no rank? Give the command and
     the line that answers it
 - **B2.** Valid or not, with one line why, given a type's `entity: entity?;` and
-  `ui-route: ui-route?;`, `entity { rank: number?; }` and `ui-route { path:
-  string; }`: `type.entity([rank]) { … }`; `type.entity([rank#order]) { … }`;
-  `property[name$="Description"]` against `property[name$=description]`;
-  `ui-route: { path: orders; }`; `ui-route: { path: "orders" }`;
-  `parameter[method#approve] { … }`; `parameter[method[type#order]] { … }`;
-  `type#order { ui-route: auto; }` with no other rule on ui-route;
-  `type#order > entity { rank: "1"; }`; and
+  `ui-route: ui-route?;`, `entity { rank: number?; }` and
+  `ui-route { path: string; }`: `type.entity([rank]) { … }`;
+  `type.entity([rank#order]) { … }`; `property[name$="Description"]` against
+  `property[name$=description]`; `ui-route: { path: orders; }`;
+  `ui-route: { path: "orders" }`; `parameter[method#approve] { … }`;
+  `parameter[method[type#order]] { … }`; `type#order { ui-route: auto; }` with
+  no other rule on ui-route; `type#order > entity { rank: "1"; }`; and
   `type#order > entity { rank: 2 !main max; }`.
 - **C.** A sheet for: on every query page, each updater method is a button in
   the title's actions, labelled with its name title-cased and localized, and

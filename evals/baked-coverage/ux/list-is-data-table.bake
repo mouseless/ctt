@@ -2,7 +2,7 @@
    panel or container, a column per data property of the item type, and an
    actions column for the item type's UI actions shown in lists. */
 
-// waits for: map and target rules, element name patterns (U8), ordering
+// waits for: map and target rules, node type name patterns (U8), ordering
 // positions (U2), content, rel(), :not(), :is(), attr(), the list functions,
 // !default
 // @target !theme {

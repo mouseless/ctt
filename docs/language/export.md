@@ -196,7 +196,7 @@ what it holds; a node whose attribute names its type carries none:
 @export target tree {
   :root {
     file: "pages.json";
-    type-key: "kind";
+    type-key: "type";
   }
 }
 ```

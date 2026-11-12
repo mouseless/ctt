@@ -40,7 +40,7 @@ def trees(run : Bake::Baking::Result, expected : JSON::Any) : JSON::Any
   JSON::Any.new(expected.as_h.keys.to_h { |name| {name, run.export(name) || JSON::Any.new(nil)} })
 end
 
-# One inspect command, as cases write it: `bake inspect <target> '<selector>'
+# One inspect command, as cases write it: `bake inspect <pass> '<selector>'
 # [--id] [--misses] [--limit <lines>]`, split as a shell would; a rule's
 # location takes no target.
 record Inquiry, command : String, question : Bake::Output::Question, extra : Bool = false,

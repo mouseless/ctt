@@ -157,12 +157,13 @@ answers:
   selector: property#id::hidden
   id: false
   misses: false
-  members:
-  - member: Order.Id
+  nodes:
+  - node: Order.Id
     type: property
     names:
     - name: hidden
       has: true
+      declared: true
       history:
       - standing: true
         action: add

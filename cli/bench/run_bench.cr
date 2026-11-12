@@ -70,6 +70,6 @@ end
     program.run(tree)
     elapsed += Time.instant - started
   end
-  printf "%6d types  %6d members  %6d rules  %9.2f ms per run\n",
+  printf "%6d types  %6d nodes  %6d rules  %9.2f ms per run\n",
     types, types * 11, rules, (elapsed / runs).total_milliseconds
 end

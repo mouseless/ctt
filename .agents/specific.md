@@ -334,7 +334,7 @@ specs/00-sheet/902-unclosed-rule/
   as one more case (`BAKED_COVERAGE` in `cli/spec/fixtures_spec.cr`). Rules bake
   runs today are live and checked by its `tree.yml`; the rest is commented out
   with `//`, saying what it waits for; building a construct means uncommenting
-  what now runs. Every live rule hits a member of its `model.json` (the user's
+  what now runs. Every live rule hits a node of its `model.json` (the user's
   rule): one that can't yet stays commented, or the slice grows by the
   playground members it names (from `../baked`). Until bake checks that, check
   by hand with a one-off script reopening `Baking::Program`. The folder goes

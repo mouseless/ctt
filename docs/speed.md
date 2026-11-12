@@ -8,16 +8,16 @@ start; these choices are about structure, not tuning.
 
 - **Interned names.** Every name becomes a number (`Names`), names that find
   each other sharing one, so matching compares numbers instead of strings.
-- **A member index.** For each rule, `MemberIndex` picks the members that could
-  match: by the most specific part of the selector's last compound (an ID, then
-  an annotation, then a node type), or the members below an owner named by ID,
-  whichever is fewer. Annotation buckets follow the run as rules add and remove.
-- **Right-to-left matching.** A selector checks the member itself first, and its
-  owners only on a hit; matching never builds the explanation a miss gets in
+- **A node index.** For each rule, `NodeIndex` picks the nodes that could match:
+  by the most specific part of the selector's last compound (a given ID, then a
+  node type), or the nodes below an ancestor named by ID, whichever is fewer.
+  Its buckets follow the child nodes rules build and take out.
+- **Right-to-left matching.** A selector checks the node itself first, and its
+  ancestors only on a hit; matching never builds the explanation a miss gets in
   `inspect --misses`.
-- The model is parsed once and never copied, and its member list is built once.
+- The tree is parsed once and never copied, and its node list is built once.
 - The trace is recorded only when asked for, and misses are judged only for the
-  members asked about, in a replay.
+  nodes asked about, in a replay.
 - An answer stops at 1000 lines (`--limit`), and what's past it isn't built.
 - Each stage is timed on its own: `--timings` prints how long each took, so a
   slowdown points at one stage, and `make bench` measures parsing, a run, and
@@ -27,37 +27,36 @@ start; these choices are about structure, not tuning.
 
 On 2026-11-02, in the sandbox (4 CPUs, not the reference machine), with a
 release build: `make bench` parses at about 4 µs per rule, linear, and runs
-1,000 rules on 11,000 members in about 2 ms (10,000 rules: 20 ms). A dump-shaped
-model of 3,000 types and about 100,000 members (4.5 MB) with five rules takes
-about 410 ms: prepare 230 (`JSON.parse` 35, building the model 190), run 55,
-write 130 for a 40 MB pretty-printed export. Loading and writing the model
-dominate, not rules; `make bench` builds its members in memory, so it needs a
-dump-sized model file to see this. `make build` is a debug build, about 4 times
-slower: measure with `--release`. Nested namespaces cost about 15% against flat
-types. Splitting the model into several files saves nothing in a cold run, since
-building members costs more than parsing; it pays in a process that stays up
-(watch, guest mode) and with incremental evaluation. The playground, once built,
-is guessed at 30 to 70 ms (about 3,000 members, 400 rules, 15 pages): measure it
-with `--timings` on a full dump.
+1,000 rules on 11,000 nodes in about 2 ms (10,000 rules: 20 ms). A dump-shaped
+tree of 3,000 types and about 100,000 nodes (4.5 MB) with five rules takes about
+410 ms: prepare 230 (`JSON.parse` 35, building the tree 190), run 55, write 130
+for a 40 MB pretty-printed export. Loading and writing the tree dominate, not
+rules; `make bench` builds its nodes in memory, so it needs a dump-sized tree
+file to see this. `make build` is a debug build, about 4 times slower: measure
+with `--release`. Nested namespaces cost about 15% against flat types. Splitting
+the tree into several files saves nothing in a cold run, since building nodes
+costs more than parsing; it pays in a process that stays up (watch, guest mode)
+and with incremental evaluation. The playground, once built, is guessed at 30 to
+70 ms (about 3,000 nodes, 400 rules, 15 pages): measure it with `--timings` on a
+full dump.
 
 ## Still to come
 
 In [ROADMAP.md](../ROADMAP.md):
 
 - **The plugin in parallel.** One JSON-RPC link to one process: in host mode
-  bake starts the plugin right after parsing, while the model loads; in guest
+  bake starts the plugin right after parsing, while the tree loads; in guest
   mode the parent registers before the run. Both sides answer asynchronously, by
   ID, and results are cached for the run.
 - **Writing:** compact output.
 - **`:has()`**, which the domain sheets lean on: evaluate its argument once,
-  bottom-up, through the index, and mark the owners its combinator allows (the
-  parent for `>`, every owner up to the subject for a space): about matches
-  times depth, not candidates times subtree. `:not(:has())` is that set's
-  complement. Cache the set per argument, invalid once an annotation or field it
-  reads changes: the annotation buckets' versions say so, as rules already know
-  what they read for the order warnings.
+  bottom-up, through the index, and mark the ancestors its combinator allows
+  (the parent for `>`, every ancestor up to the subject for a space): about
+  matches times depth, not candidates times subtree. `:not(:has())` is that
+  set's complement. Cache the set per argument, invalid once an attribute it
+  reads changes, as rules already know what they read for the order warnings.
 - **`:is()`:** each alternative in its own index bucket, a rule's candidates
-  their union; a member path inside it matches right to left against the owners.
+  their union; a path inside it matches right to left against the ancestors.
   Bloom filters, as browsers use for both, don't pay on a tree this shallow.
 
 ## Target build

@@ -1,24 +1,23 @@
 # Architecture
 
 How the `bake` command in `cli/` is built. What the language does is in
-[language/](language/README.md), and how the command is run in [cli.md](cli.md);
-this page is about the code.
+[language/](language/README.md), how the command runs in [cli.md](cli.md); this
+page is about the code.
 
-In one sentence: bake reads sheets and a JSON tree, applies the sheets' rules to
-the tree, and writes JSON:
+bake applies the sheets' rules to a JSON tree and writes JSON:
 
 ```text
 sheets ───────┬─▶ bake ─▶ .baked/source.json
 source tree ──╯
 ```
 
-The code builds the source side of a sheet; the target side parses, warns that
-it isn't supported yet, and is skipped. Each [language](language/README.md) page
+The code builds a sheet's source side. The target side parses, warns that it
+isn't supported yet, and is skipped; each [language](language/README.md) page
 says what of it isn't built.
 
 ## The four stages
 
-Every run goes through the same four stages, in order:
+Every run goes through four stages, in order:
 
 ```text
 sheets ─▶ Parse ─▶ Prepare ─┬─▶ Program ─┬─▶ Run ─▶ Result ─▶ Write
@@ -36,17 +35,16 @@ sheets ─▶ Parse ─▶ Prepare ─┬─▶ Program ─┬─▶ Run ─▶ 
 tiers, so Run never stops halfway on a typo.
 
 **Each stage can be used alone.** A `Program` and a `Tree` built in memory run
-without any sheet text: that's how a test or another tool drives bake directly.
+without sheet text: a test or another tool drives bake that way.
 
 **Nothing streams.** A late rule can change what an early one did, so nothing is
-final until Run ends, and Write starts after it.
+final until Run ends; Write starts after it.
 
 ## Stage by stage
 
-`Project` drives the stages: `#prepare` runs Parse and Prepare, `#run` runs the
-rest, and both record their time. The CLI builds a `Project` from the entry
-sheet, and the spec runner builds one per corpus case, so tests run exactly like
-real projects:
+`Project` drives the stages: `#prepare` runs Parse and Prepare, `#run` the rest,
+both recording their time. The CLI builds a `Project` from the entry sheet, the
+spec runner one per corpus case, so tests run exactly like real projects:
 
 ```text
 main.bake ─▶ Bundle ─┬─▶ Settings ──┬─▶ Compiler ─▶ Program ─┬─▶ Result ─▶ CLI
@@ -70,35 +68,55 @@ rule       the selector, then its declaration, note: "sold"
 ```
 
 A token remembers whether whitespace came before it, which tells `a b` from
-`a.b`, and the comment right before it, which becomes a rule's reason; one on
-the line of the token before it is a side note, and is dropped.
+`a.b`, and the comment right before it:
 
-Two things are read whole and split later: an order, `!theme max-5`, and inline
-JSON, a `{` starting with a string. An at-keyword, `@source`, and a custom
-property, `--base-namespace`, are token kinds of their own, and a name in
-backticks, `` `List<T>` ``, is a name, kept as written.
+```text
+/* sold orders */          right before the token: a rule's reason
+class#order {
+  note: "sold"; // aside   on the line of the token before: a side note, dropped
+}
+```
+
+The tokenizer reads some tokens whole; the parsers split the first two later:
+
+```text
+!theme max-5        an order
+{"name": "x"}       inline JSON, a { starting with a string
+@source             an at-keyword, a token kind of its own
+--base-namespace    a custom property, a token kind of its own
+`List<T>`           a name in backticks: a name, kept as written
+```
 
 A compound selector is a list of simple selectors, maybe ending with a
 pseudo-node (`Syntax::PseudoNode`, `::name(subtype-selectors)`). Its type
-selector names the node's type, so `SelectorListParser` turns it into a
+selector names the node's type: `SelectorListParser` turns it into a
 `TypeSelector`, and `*` adds none. A type written as a pseudo-extension,
-`:class`, keeps a flag, which the compiler refuses. It also keeps how it joins
-the compound selector before, a space, `>` or `->`, each a record of its own
-(`Syntax::Cross`), which matching and `NodeIndex` handle by an overload each.
+`:class`, keeps a flag, which the compiler refuses.
+
+A compound also keeps how it joins the one before, a record per join, which
+matching and `NodeIndex` take by an overload each:
+
+```text
+a b      Syntax::Descendant
+a > b    Syntax::Child
+a -> b   Syntax::Cross
+```
 
 Brackets nest: an attribute selector on a node holds any selectors, brackets
-included, read as a compound selector's, so `[a.b#x]` is `[a#x.b]` and a matcher
-follows the attribute alone; `:attr()` is read by the same code, closed by `)`
-instead of `]`.
+included, read as a compound's, e.g. `[a.b#x]` is `[a#x.b]`; a matcher follows
+the attribute alone. `:attr()` shares that code, closed by `)` instead of `]`.
 
 Nesting ends with parsing: `RuleParser#parse` returns a flat list of rules, in
-the order they're written. A nested rule's selectors join its parent's
-(`Selector#nested_in`), `&` putting them where it stands, else a space or a
-leading `>`. A node's `{ ... }` is a rule of its own on the node its attribute
-holds, `x::name > *` (`Selector#holding`, `Rule#block`), in a list only the item
-it adds (`Selectors::ItemSelector`, `Node#block`). Either takes the orders
-around it (`Rule#orders`) and splits its parent's declarations, the rest going
-on in a copy of the rule, so each counts where it's written:
+written order. A nested rule's selectors join its parent's
+(`Selector#nested_in`) where `&` stands, else after a space or a leading `>`.
+
+A node's `{ ... }` is a rule of its own on the node its attribute holds,
+`x::name > *` (`Selector#holding`, `Rule#block`); in a list, only on the item it
+adds (`Selectors::ItemSelector`, `Node#block`).
+
+Either takes the orders around it (`Rule#orders`) and splits its parent's
+declarations, the rest going on in a copy of the rule, so each counts where it's
+written:
 
 ```text
 class {                             class { rank: 1; ui-route: {}; }
@@ -109,13 +127,18 @@ class {                             class { rank: 1; ui-route: {}; }
 }
 ```
 
-A nonterminal of [bake.ebnf.md](bake.ebnf.md), counted over the whole grammar,
-built or not, gets its own parser when it's an at-rule, or when two or more
-railroads read it and it's more than tokens. Any other nonterminal is a method
-of the parser reading it, named after it; one of tokens only that several
-parsers read is a method of `TokenNonterminals`, which they include. So a parser
-exists because the sheet or another parser calls it, and its parts move out only
-when the grammar gives them a second reader.
+The grammar decides where each nonterminal of [bake.ebnf.md](bake.ebnf.md)
+lives, counted over the whole grammar, built or not:
+
+| A nonterminal ...                                   | Becomes                                             |
+| --------------------------------------------------- | --------------------------------------------------- |
+| that is an at-rule                                  | a parser of its own                                 |
+| read by two or more railroads, and more than tokens | a parser of its own                                 |
+| of tokens only, read by several parsers             | a method of `TokenNonterminals`, which they include |
+| any other                                           | a method of the parser reading it, named after it   |
+
+So a parser exists because the sheet or another parser calls it, and its parts
+move out only when the grammar gives them a second reader.
 
 The parsers share a `TokenCursor` and find each other through `ParserRegistry`,
 which creates each one when it's first needed:
@@ -138,26 +161,36 @@ RuleParser ─┬─▶ SelectorListParser ─▶ SubtypeSelectorParser ─▶ A
 ```
 
 `SchemaBlockParser` holds `<node-type>` and `<attribute>`, as only a schema
-block reads them. `BlockParser` reports `@error` in a block, not built yet. A
-type word with a type of its own, `mark` or `ref`, finds its parser in a table,
-and each type is a record of its own (`Syntax::RefType`), so a new type word
-adds an entry and a record, not a branch. `ValueParser` finds a call with a
-railroad of its own, `<select>`, the same way, `LayerParser` an entry's index
-(`Syntax::AfterIndex`), and `SheetParser` each at-rule's parser.
+block reads them. `BlockParser` reports `@error` in a block, not built yet.
 
-An order with `!default`, and an `<item>`, are tokens only, which every parser
-reading one gets from `TokenNonterminals`. A token one parser reads right after
-another, a call's `(` or the name after `.`, is the cursor's to check
+Some parsers pick what to read by a table, not a branch:
+
+| Parser              | Picks by a table                                 | e.g.                 |
+| ------------------- | ------------------------------------------------ | -------------------- |
+| `SchemaBlockParser` | the parser of a type word with a type of its own | `mark`, `ref`        |
+| `ValueParser`       | the parser of a call with a railroad of its own  | `<select>`           |
+| `LayerParser`       | an entry's index                                 | `Syntax::AfterIndex` |
+| `SheetParser`       | each at-rule's parser                            | `@require`           |
+
+Each type is a record of its own (`Syntax::RefType`), so a new type word adds
+only an entry and a record.
+
+An order with `!default` and an `<item>` are tokens only, so every parser
+reading one gets it from `TokenNonterminals`. The cursor checks a token read
+right after another, e.g. a call's `(` or the name after `.`
 (`TokenCursor#attached?`, `#expect_attached_name`).
 
 #### Symbols
 
-The tokenizer's symbols are declared once, in `Bake::Symbols`, and matched
-longest first: `::` is never two `:`, `..` never two `.`, `*=` never `*` and
-`=`. Names, at-keywords, strings, custom properties, numbers and comments are
-read separately, as are orders and inline JSON, above. Anything else is an
-`unexpected character`. Where each goes is [bake.ebnf.md](bake.ebnf.md)'s; each
-one's token kind:
+`Bake::Symbols` declares the tokenizer's symbols once; the tokenizer matches
+them longest first, e.g. `::` is never two `:`, `..` never two `.`, `*=` never
+`*` and `=`.
+
+The tokenizer reads names, at-keywords, strings, custom properties, numbers and
+comments separately, as it does orders and inline JSON, above. Anything else is
+an `unexpected character`.
+
+Where each symbol goes is [bake.ebnf.md](bake.ebnf.md)'s; each one's token kind:
 
 | Symbol  | Token kind                    |
 | ------- | ----------------------------- |
@@ -194,22 +227,26 @@ one's token kind:
 
 #### Mistakes
 
-A syntax error doesn't stop the parse. `ParserRegistry#recovering` wraps each
-statement and declaration: it keeps the error and moves the cursor past the next
-`;` or block (`TokenCursor#recover`), so one run reports every mistake.
+A syntax error doesn't stop the parse, so one run reports every mistake:
 
-`#keeping` wraps checks on what's already read, such as a `@require` missing its
-`;` or a misplaced `!default`: it keeps the error and skips nothing. Only the
-tokenizer's errors, an unclosed string or comment, end a sheet: the tokens end
-there (`Tokenizer#ended`), the errors before it stand, and none is reported for
-what it leaves open. A sheet's errors come by line (`Parser.parse_all`).
+| Mistake                       | Kept by                     | Then skips                                         |
+| ----------------------------- | --------------------------- | -------------------------------------------------- |
+| in a statement or declaration | `ParserRegistry#recovering` | past the next `;` or block (`TokenCursor#recover`) |
+| in what's already read        | `#keeping`                  | nothing                                            |
+| an unclosed string or comment | `Tokenizer#ended`           | the rest: the sheet's tokens end there             |
+
+`#keeping` wraps checks such as a `@require` missing its `;` or a misplaced
+`!default`. Only a tokenizer error ends a sheet: the errors before it stand.
+`Parser.parse_all` reports none for what it leaves open and gives a sheet's
+errors by line.
 
 An at-rule bake doesn't build yet is a warning, not an error
-(`ParserRegistry#skipped`). `@map` and `@target` are still parsed, so their
-syntax errors show, with their "not supported yet" errors dropped (`#unbuilt`).
-The target's import, schema, tree and export are skipped to their `}` or `;`
-(`TokenCursor#skip_block`). The sheet carries the warnings, and the program
-reports them with its own.
+(`ParserRegistry#skipped`). `@map` and `@target` still parse, so their syntax
+errors show; `#unbuilt` drops their "not supported yet" errors.
+
+`TokenCursor#skip_block` skips the target's import, schema, tree and export to
+their `}` or `;`. The sheet carries the warnings, and the program reports them
+with its own.
 
 ### Prepare
 
@@ -228,10 +265,11 @@ Bundle ─┬─▶ the sheets, in require order
 says.
 
 `Settings` collects every [`@config`](language/config.md) and rejects unknown
-names, and `Exports` every sheet's [`@export`](language/export.md). `source-id`
-reaches the schema, and through it each node type, which knows the attribute
-holding its nodes' IDs: where one is read (`NodeType#given_id`), written and
-checked, the node type answers, not a constant.
+names; `Exports` collects every sheet's [`@export`](language/export.md).
+
+`source-id` reaches the schema, and through it each node type, which knows the
+attribute holding its nodes' IDs. Where code reads one (`NodeType#given_id`),
+writes or checks it, the node type answers, not a constant.
 
 `Sources` loads the source schema, then the source tree:
 
@@ -242,125 +280,180 @@ checked, the node type answers, not a constant.
 ```
 
 It starts from the imported schema, or `Schema.empty`, and applies each
-`@source schema` block through `SchemaBlocks`, which declares each attribute
-with `Schema#declare` by an overload per type, as Crystal picks the method from
-the type's record. Each tree file or inline JSON is a `JsonText`, which parses
-it and places a JSON error at its line and column. `Tree.mismatches` checks each
-text's values against the schema before the merge, so a wrong type points at its
-own file or block; the merge matches items by ID only where their type declares
-it. Each step, the schema then the tree, collects every error it finds and stops
-the run after it (`Errors.fail`), so a broken schema never reads the tree.
+`@source schema` block through `SchemaBlocks`. That declares each attribute with
+`Schema#declare`, by an overload per type, as Crystal picks the method from the
+type's record.
 
-`Schema` reads the JSON Schema: its node types, its marks (`$Mark`, single or in
-a list), its refs (`$Ref`, with the `$type` it points at), which fields hold
-children, a list of them (`NodeType#children`) or one (`NodeType#nodes`), every
-field a node type declares, its defaults (filled in on load for required fields
-only), the JSON types a field's `type` lists, which a rule's edit must match,
-and the fields a node type requires, each with where it's declared. A block's
-node types come in through `Schema#define`, every block's before any attribute,
-and its attributes through `Schema#declare`. What the language refuses in a
-file, an ID not a string or an untyped list of marks, it collects in
-`Schema#errors`.
+Each tree file or inline JSON is a `JsonText`, which parses it and places a JSON
+error at its line and column. `Tree.mismatches` checks each text's values
+against the schema before the merge, so a wrong type points at its own file or
+block.
+
+The merge matches items by ID only where their type declares it. Each step, the
+schema then the tree, collects every error it finds and stops the run after it
+(`Errors.fail`), so a broken schema never reads the tree.
+
+`Schema` reads the JSON Schema:
+
+- its node types, marks (`$Mark`, single or in a list) and refs (`$Ref`, with
+  the `$type` it points at)
+- which fields hold children: a list of them (`NodeType#children`) or one
+  (`NodeType#nodes`)
+- every field a node type declares, and its defaults, filled in on load for
+  required fields only
+- the JSON types a field's `type` lists, which a rule's edit must match
+- the fields a node type requires, each with where it's declared
+
+A block's node types come in through `Schema#define`, every block's before any
+attribute, and its attributes through `Schema#declare`. `Schema#errors` collects
+what the language refuses in a file, e.g. an ID not a string or an untyped list
+of marks.
 
 `Tree` keeps the JSON as read, less what each node type doesn't declare and
 every `null`, and wraps each node's object in a `Node`. Nothing is copied, so
-editing a node edits the JSON that's later exported. It also resolves refs: each
-ref ID becomes the node it names, which `[field ...]` selectors follow
-(`Node#related`), as they do into a child node, a list's items or the parent,
-the shadow attribute named after its type (`Node#parent?`, unless the node's
-type declares that name); a ref naming none is dropped.
+editing a node edits the JSON that Write exports.
 
-A node's `Id` is given, or, where its type declares no `id` or the node lacks
-one, generated, hashed from its owner's ref ID, the attribute holding it and its
-index in a list: FNV-1a, finished by MurmurHash3's mix, so siblings' IDs differ
-from the first digit and inspect can show them short (`Id#shown`). The
-`NodeIndex` buckets given IDs only, so a `#x` that may be a generated ID's
-prefix (`Id.prefix?`) narrows by node type instead.
+It also resolves refs: each ref ID becomes the node it names, and a ref naming
+none is dropped. `[field ...]` selectors follow (`Node#related`):
+
+- a ref, to the node it names
+- a child node, or a list's items
+- the parent, by the shadow attribute named after its type (`Node#parent?`),
+  unless the node's type declares that name
+
+A node's `Id` is given, or generated where its type declares no `id` or the node
+lacks one:
+
+```text
+owner's ref ID, attribute, index ─▶ FNV-1a ─▶ MurmurHash3's mix ─▶ x + 16 hex digits
+```
+
+The mix makes siblings' IDs differ from the first digit, so inspect can show
+them short (`Id#shown`). The `NodeIndex` buckets given IDs only, so a `#x` that
+may be a generated ID's prefix (`Id.prefix?`) narrows by node type instead.
 
 A rule builds a child node with `Tree#build`, a list's item too, given its
-block, last in `nodes`, its required defaults filled in only when `auto` builds
-it, and a renewal detaches the old one, which keeps its place there, so a
-replay's indexes still match. `exclude()`, `empty` or `none` removes it for good
-(`Tree#remove`), dropping it from every ref naming it. A list's item takes the
-next number its owner gives the list (`Node#next_number`), never one an item
-took before, until the list is emptied.
+block:
 
-`Compiler` checks every rule against the schema, `SelectorChecker` its
-selectors' node types and subtype selectors, nested ones against the node type
-their attribute reaches, and what each attribute holds, a value or a node, a
-compound naming no type warning where it meets a value, `ValueChecker` each
-declaration's values. It turns each declaration into a `Step`, placed by its
-order (`Layers`, below), and sorts the steps into a `Program`:
+- it goes last in `nodes`
+- it gets its required defaults only when `auto` builds it
+- a renewal detaches the old one, which keeps its place there, so a replay's
+  indexes still match
+- `exclude()`, `empty` or `none` removes it for good (`Tree#remove`), dropping
+  it from every ref naming it
+- a list's item takes the next number its owner gives the list
+  (`Node#next_number`), never one an item took before, until the list is emptied
+
+`Compiler` checks every rule against the schema:
+
+- `SelectorChecker` checks its selectors' node types and subtype selectors,
+  nested ones against the node type their attribute reaches, and what each
+  attribute holds, a value or a node; a compound naming no type warns where it
+  meets a value
+- `ValueChecker` checks each declaration's values
+
+It turns each declaration into a `Step`, placed by its order (`Layers`, below),
+and sorts the steps into a `Program`:
 
 ```text
 class#order { note: "sold"; }   ─▶   Step: edit note on what class#order finds, M~B+0000
 ```
 
-A step edits a node's field, gives a mark (a field in the node type's `marks`,
-given in the build phase), or builds, renews or clears a child node
-(`Action::Child`), whose checks and run `ChildNodes` holds, for the compiler and
-the program alike. A block's rule may give the node its ID, in the build phase,
-so build rules find the node by it; its node type is the one the attribute holds
-(`SelectorChecker#node_type_of`). A step knows whether it builds (`Step#build`),
-which the order warnings read. A rule ending at a pseudo-node gives `content`,
-which isn't built yet.
+A step does one of these:
 
-The sorted steps also give the order warnings (`OrderWarnings`): a rule reading
-an attribute that's only given or edited after it runs, read as the selector
-writes it, across a child node or a ref too (`[held[path]]`), and given by a
-field, a mark or a child node's step: at the same order, one written later;
-across orders, only a configure in the tier of a build that reads it. A value's
-`select()` isn't read, on purpose.
+- edits a node's field
+- gives a mark, a field in the node type's `marks`, in the build phase
+- builds, renews or clears a child node (`Action::Child`); `ChildNodes` holds
+  its checks and run, for the compiler and the program alike
+
+A block's rule may give the node its ID, in the build phase, so build rules find
+the node by it; its node type is the one the attribute holds
+(`SelectorChecker#node_type_of`).
+
+A step knows whether it builds (`Step#build`), which the order warnings read. A
+rule ending at a pseudo-node gives `content`, which isn't built yet.
+
+From the sorted steps, `OrderWarnings` gives the order warnings, each a rule
+reading an attribute that's only given or edited after it runs:
+
+- the read: as the selector writes it, across a child node or a ref too
+  (`[held[path]]`)
+- the giver: a field's, a mark's or a child node's step
+- at the same order: one written later
+- across orders: only a configure in the tier of a build that reads it
+
+It skips a value's `select()`, on purpose.
 
 ### Run
 
 `Program#run` applies the steps one by one, in order, so each sees what the
 earlier ones did. It returns a `Result`: the edited tree, ready to export, and
-its checks (`RunChecks`). An `auto` step has no value: it gives a node lacking
-the field its default, or else asks for one, which a later `none` cancels. The
-rules' errors are collected as they run; then every required attribute a node
-lacks fails a build, at where it's declared, and every one an `auto` asked for,
-at the `auto`. Inspect checks only the rules' errors, so it still answers a run
-failing at its end, as the `required-missing` hint asks.
+its checks (`RunChecks`).
 
-A list of primitives (`NodeType#items`) is a set: a step's values join it, each
-kept once, a list function's step (`Action::Function`, `Step#function`) gives
-what its function makes of the list (`Functions::Exclude` takes its values out),
-`empty` gives `[]`, which replaces it, and `none` removes it. Several values on
-any other attribute fail the run (`TooManyValuesError`), as a function's list
-can't be known before it runs. Inspect lets every line since a list was last
-emptied stand.
+An `auto` step has no value:
+
+```text
+the node lacks the field, which has a default   ─▶ gives it the default
+the node lacks the field, which has none        ─▶ asks for one
+                                                   a later none cancels it
+```
+
+The run collects the rules' errors as they come. Then every required attribute a
+node lacks fails a build, at where it's declared, and every one an `auto` asked
+for, at the `auto`.
+
+Inspect checks only the rules' errors, so it still answers a run failing at its
+end, as the `required-missing` hint asks.
+
+A list of primitives (`NodeType#items`) is a set:
+
+| A step giving it                                      | Does                                      |
+| ----------------------------------------------------- | ----------------------------------------- |
+| values                                                | adds each, kept once                      |
+| a list function (`Action::Function`, `Step#function`) | gives what the function makes of the list |
+| `empty`                                               | gives `[]`, which replaces it             |
+| `none`                                                | removes it                                |
+
+`Functions::Exclude`, e.g., takes its values out. Several values on any other
+attribute fail the run (`TooManyValuesError`), as a function's list can't be
+known before it runs. Inspect lets every line since a list was last emptied
+stand.
 
 A ref's step (`Action::Ref`) asks a node function (`Functions::NodeFunction`:
-`select()`, and `first()` of it, a `>` opening its selector stepping from the
-rule's node) for nodes from the rule's node, and `Refs` links them, checking
-their number and type, as `ChildNodes` does for child nodes. Each node keeps the
-nodes its refs name and those naming it (`Node#link`), so a selector follows a
-ref and `->` walks back from where it lands. At the end, each node a ref names
-gets its generated ID written, as an exported ref names it.
+`select()`, or `first()` of it) for nodes from the rule's node; a `>` opening
+its selector steps from there. `Refs` links them, checking their number and
+type, as `ChildNodes` does for child nodes.
 
-For `inspect`, it also records every change in a `Trace`: fields edited, marks
-and child nodes added and removed, each with its rule and order, its step and
-its value as JSON. It keeps where each rule first ran, so a miss sorts among the
-hits by when its rule ran, and a copy of the tree as it was before the run.
-Other commands record nothing.
+Each node keeps the nodes its refs name and those naming it (`Node#link`), so a
+selector follows a ref and `->` walks back from where it lands. At the end, each
+node a ref names gets its generated ID written, as an exported ref names it.
+
+For `inspect`, the run also records a `Trace`; other commands record nothing. It
+holds:
+
+- every change: fields edited, marks and child nodes added and removed, each
+  with its rule and order, its step and its value as JSON
+- where each rule first ran, so a miss sorts among the hits by when its rule ran
+- a copy of the tree as it was before the run
 
 A miss judges a rule as it ran. For `--misses`, `Replay` runs the program again
-on that copy and, before the first step of each rule whose match can change
-during the run (it reads attributes or child nodes), records how the rule found
-the nodes asked about. So an explanation always matches what the run did.
+on that copy. Before the first step of each rule whose match can change during
+the run (it reads attributes or child nodes), it records how the rule found the
+nodes asked about. So an explanation always matches what the run did.
 
 Recording every node there instead would cost rules × nodes, out of memory at
 10,000 rules on 11,000 nodes.
 
 ### Write
 
-The CLI is the last stage. It writes each export to its path under `out-dir`,
-`.baked` next to the entry sheet unless a sheet's `@config` sets it, or prints
-`inspect`'s answer, as text or, with `--format json`, as one document. `Exports`
-keeps one entry per file, the `@export` read last winning, and where it names
-the path, which a `write-failed` points at; the parser has already refused a
-path leaving `out-dir`.
+The CLI is the last stage. It writes each export to its path under `out-dir`, or
+prints `inspect`'s answer, as text or, with `--format json`, as one document.
+`out-dir` is `.baked` next to the entry sheet unless a sheet's `@config` sets
+it.
+
+`Exports` keeps one entry per file, the `@export` read last winning, and where
+it names the path, which a `write-failed` points at. The parser has already
+refused a path leaving `out-dir`.
 
 `CLI` takes its arguments, output streams and working folder as parameters and
 returns an exit code, so specs call it directly; `cli/src/cli.cr` only starts
@@ -384,16 +477,16 @@ matching:
 
 ### Layers
 
-`Layers` holds the tiers and levels, resolves an order inherited from config
+`Layers` holds the tiers and levels. It resolves an order inherited from config
 down to a declaration, and turns it into a number to sort by and the name
 [inspect](inspect.md) shows. A layer placed next to one that doesn't exist
 becomes a warning.
 
 ### Errors
 
-Every error is a `Bake::Error`. `SheetError` points at a file, line and column,
-and a located error such as `TreeError` at a file only. Each error is its own
-class holding its message, in its folder's `errors.cr`.
+Every error is a `Bake::Error`. `SheetError` points at a file, line and column;
+a located error such as `TreeError`, at a file only. Each error is its own class
+holding its message, in its folder's `errors.cr`.
 
 Its diagnostic carries a code, its section in [errors.md](language/errors.md):
 the class's name, or the base class stating a shared one, in
@@ -415,11 +508,13 @@ Question ─▶ Explainer ─▶ Answer ─┬─▶ AnswerText ─▶ text, sty
                                  ╰─▶ AnswerJson ─▶ Document ─▶ JSON, or YAML
 ```
 
-An `Answer` holds, per node, each name with whether the node has it and one list
-of lines, hits and misses, newest first. A name says whether the node's type
-declares it, and each trace entry keeps what the sheet wrote for a word or a
-call (`TraceEntry#written`), so text shows `--- none` or `~~~ empty` while JSON
-keeps the value.
+An `Answer` holds, per node, each name with whether the node has it, and one
+list of lines, hits and misses, newest first. A name says whether the node's
+type declares it.
+
+Each trace entry keeps what the sheet wrote for a word or a call
+(`TraceEntry#written`), so text shows `--- none` or `~~~ empty` while JSON keeps
+the value.
 
 `Diagnostic` formats errors and warnings, as text or JSON. `Document` gathers
 everything `--format json` or `yaml` prints, and `Yaml` writes that data as
@@ -431,10 +526,13 @@ YAML, with no library.
 them from `docs/` when bake compiles, so the docs stay the only copy and the
 binary needs no files.
 
-Each topic has its human doc and, where `docs/agents/` has one, an agent's
-version, picked by the same detection as `--agent`, which `--human` turns off.
-With no topic, people get the topic list, and agents the agents table of
-`docs/README.md`, cut to the rows naming a carried doc.
+The same detection as `--agent` tells an agent apart, and `--human` turns it
+off:
+
+| `bake help` | For people     | For agents                                                                 |
+| ----------- | -------------- | -------------------------------------------------------------------------- |
+| a topic     | its human doc  | its version in `docs/agents/`, where one exists, else the human doc        |
+| no topic    | the topic list | the agents table of `docs/README.md`, cut to the rows naming a carried doc |
 
 `Help#convert` rewrites a doc as it prints, a pass of regular expressions over
 the markdown:

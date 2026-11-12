@@ -3,8 +3,8 @@
 The item in progress, from the language maturization milestone of
 [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** the first task under Wrap up, the leftover audit. No grammar
-probe until the wrap-up, which runs one.
+**Pick up here:** the first task under Wrap up, the last spec versus corpus
+check. No grammar probe until the wrap-up, which runs one.
 
 ## bake: CSS-ify Schema Syntax
 
@@ -25,12 +25,6 @@ until Wrap up.
 
 ### Wrap up
 
-- [ ] audit for leftovers: grep the repo for the old syntax (`define`,
-      `annotations {`, `c(`, `..query` as a relation, `source(`, `sibling(`,
-      `context(`, `get(`, `:first`, `localize`, `#("`), for the words CSS's
-      replaced (`kind`, `filter`, `element`, `pseudo-class`, `$kind`), and for
-      `Gap:` alerts and `gap:` comments, and cross-check
-      [ROADMAP.md](ROADMAP.md)
 - [ ] the last spec versus corpus check, on the whole corpus, as each
       iteration's gate runs it ([.agents/specific.md](.agents/specific.md)), by
       agent probes reading only [docs/language/](docs/language/README.md) and

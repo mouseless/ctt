@@ -253,7 +253,7 @@ What the UI sheets need from the spec of map and target rules (the roadmap's
   name its GET actions carry (`Group`'s Tab), each holding those actions. The
   real case `group-by` was left out for; the sheets write a stand-in
   `group-by(nodes, key)`.
-- **U8** Element name patterns: ListIsDataTable places its data table in any
+- **U8** Node type name patterns: ListIsDataTable places its data table in any
   `*-panel` or `*-container`; segments never match partially, so the sheet
   lists them, `:is(data-panel, data-container)`.
 - **U10** A named position: a form page's title gets a back button for the

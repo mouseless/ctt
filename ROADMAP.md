@@ -223,10 +223,10 @@ node types and exports. Open:
   generator interprets, or plugin logic
 - how the UI reads API facts: from an exported source tree (pipelined runs) or
   from the API target
-- API values that aren't members, the coverage check's former G11: an action's
-  parameters hold entries no method parameter backs (LocateViaId's target id,
-  `throwNotFound`, a locatable `child` renamed `childId`), built by target
-  rules as nodes with no source
+- API values that aren't source nodes, the coverage check's former G11: an
+  action's parameters hold entries no method parameter backs (LocateViaId's
+  target id, `throwNotFound`, a locatable `child` renamed `childId`), built by
+  target rules as nodes with no source
 
 ## bake: Rules Must Hit
 

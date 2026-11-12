@@ -3,7 +3,7 @@
 A link in parentheses gives its command after a comma (Layer,
 'bake help layer'); one in a sentence, as Sheet ('bake help sheet') is, gives it
 in parentheses. A link whose text names a file is the command alone: see cli.md,
-and 'bake help <topic>'. Any other keeps its text: bake.ebnf, a section and a
+and 'bake help <topic>'. Any other keeps its text: bake.ebnf.md, a section and a
 site.
 
 ## Tables
@@ -80,4 +80,4 @@ site.
 **Related:**
 
 - Rule ('bake help rule')
-- Functions ('bake help rule')
+- Functions ('bake help function')
