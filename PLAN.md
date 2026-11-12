@@ -3,9 +3,8 @@
 The item in progress, from the language maturization milestone of
 [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** the first task under Wrap up, docs/architecture.md and
-.agents/specific.md's corpus and sheet style sections. No grammar probe until
-the wrap-up, which runs one.
+**Pick up here:** the first task under Wrap up, the leftover audit. No grammar
+probe until the wrap-up, which runs one.
 
 ## bake: CSS-ify Schema Syntax
 
@@ -26,14 +25,6 @@ until Wrap up.
 
 ### Wrap up
 
-- [ ] [docs/architecture.md](docs/architecture.md) for any structural change,
-      and [.agents/specific.md](.agents/specific.md)'s corpus and sheet style
-      sections
-- [ ] sync [ROADMAP.md](ROADMAP.md) with the code: drop what's built, and add an
-      item for each construct a page of
-      [docs/language/](docs/language/README.md) describes and its "Not built
-      yet" warning lists that no roadmap item builds yet (as `any` on the source
-      lacked one)
 - [ ] audit for leftovers: grep the repo for the old syntax (`define`,
       `annotations {`, `c(`, `..query` as a relation, `source(`, `sibling(`,
       `context(`, `get(`, `:first`, `localize`, `#("`), for the words CSS's

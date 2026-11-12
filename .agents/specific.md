@@ -145,7 +145,7 @@ whether its sheet is awkward first.
 Each case is a folder, run as a bare `bake` in it, like a real project:
 
 ```text
-specs/source.schema.json     the C#-shaped source schema most cases share
+specs/source.schema.json     the literal source schema most cases share
 specs/layers.bake            the tiers and levels the order cases share
 specs/00-sheet/101-require/
   main.bake                  the entry sheet; requires base.bake
@@ -221,8 +221,8 @@ specs/00-sheet/902-unclosed-rule/
   and the CLI specs.
 - `98-output` is the layout: text transcripts covering each element once, and an
   `inspect.yml` with every answer field, matched `exact`, no `tree.yml`.
-  `inspect.txt` holds `$ bake inspect <target> '<selector>' [<property>] [--id]
-  [--misses]` lines, each followed by its plain output (ASCII, no colour,
+  `inspect.txt` holds `$ bake inspect <pass> '<selector>' [--id] [--misses]
+  [--limit <n>]` lines, each followed by its plain output (ASCII, no colour,
   strikethrough as `X ... X`); `warnings.txt` and `error.txt` the plain text.
   Each has a `.styled.txt` twin holding the same text in markup (`[red
   bold]error:[/]`, `[[` for a literal `[`, `link` for a location's hyperlink),
@@ -264,7 +264,7 @@ specs/00-sheet/902-unclosed-rule/
   node holding a list opens it on lines of its own, one node per line, and a
   node with only attributes stays on one line (`{ "id": "Id" }`). **Words**, in
   docs, output and code: a rule gives an attribute a value, building (`auto`, a
-  node, a link, `none`) or configuring (a primitive); a map rule fills a target
+  node, a ref, `none`) or configuring (a primitive); a map rule fills a target
   attribute with source nodes. "Set" is only for a setting, a custom property or
   an environment variable, never for what a rule gives, since set means another
   thing in baked. Inspect's JSON today: `action` is the intention (`add`,
@@ -290,9 +290,9 @@ specs/00-sheet/902-unclosed-rule/
 - The library never names a command or an option: a diagnostic says what
   happened, and its next step is data (`Diagnostics::NextStep`) that
   `Output::NextStepText` words for the command line.
-- Unit specs cover only what the corpus can't observe, such as the tokenizer's
-  details or how `bake help` converts a doc; what a case can check end to end is
-  a case.
+- Unit specs cover only what the corpus can't observe, such as how `bake help`
+  converts a doc; what a case can check end to end is a case, a tokenizer's
+  detail too (`00-sheet/004-names`).
 - `cli/spec/cli/` covers the command line only, a file per command (`run`,
   `inspect`, `check`, `help`) and one per shared concern (`arguments`, `format`,
   `agent`, `search_paths`, `functions`, `diagnostics`): arguments, commands,

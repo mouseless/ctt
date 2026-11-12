@@ -138,11 +138,12 @@ RuleParser ─┬─▶ SelectorListParser ─▶ SubtypeSelectorParser ─▶ A
 ```
 
 `SchemaBlockParser` holds `<node-type>` and `<attribute>`, as only a schema
-block reads them. A type word with a type of its own, `mark` or `ref`, finds its
-parser in a table, and each type is a record of its own (`Syntax::RefType`), so
-a new type word adds an entry and a record, not a branch. `ValueParser` finds a
-call with a railroad of its own, `<select>`, the same way, `LayerParser` an
-entry's index (`Syntax::AfterIndex`), and `SheetParser` each at-rule's parser.
+block reads them. `BlockParser` reports `@error` in a block, not built yet. A
+type word with a type of its own, `mark` or `ref`, finds its parser in a table,
+and each type is a record of its own (`Syntax::RefType`), so a new type word
+adds an entry and a record, not a branch. `ValueParser` finds a call with a
+railroad of its own, `<select>`, the same way, `LayerParser` an entry's index
+(`Syntax::AfterIndex`), and `SheetParser` each at-rule's parser.
 
 An order with `!default`, and an `<item>`, are tokens only, which every parser
 reading one gets from `TokenNonterminals`. A token one parser reads right after
@@ -277,11 +278,12 @@ from the first digit and inspect can show them short (`Id#shown`). The
 prefix (`Id.prefix?`) narrows by node type instead.
 
 A rule builds a child node with `Tree#build`, a list's item too, given its
-block, last in `nodes`, and a renewal detaches the old one, which keeps its
-place there, so a replay's indexes still match. `exclude()`, `empty` or `none`
-removes it for good (`Tree#remove`), dropping it from every ref naming it. A
-list's item takes the next number its owner gives the list (`Node#next_number`),
-never one an item took before, until the list is emptied.
+block, last in `nodes`, its required defaults filled in only when `auto` builds
+it, and a renewal detaches the old one, which keeps its place there, so a
+replay's indexes still match. `exclude()`, `empty` or `none` removes it for good
+(`Tree#remove`), dropping it from every ref naming it. A list's item takes the
+next number its owner gives the list (`Node#next_number`), never one an item
+took before, until the list is emptied.
 
 `Compiler` checks every rule against the schema, `SelectorChecker` its
 selectors' node types and subtype selectors, nested ones against the node type
@@ -306,7 +308,9 @@ which isn't built yet.
 The sorted steps also give the order warnings (`OrderWarnings`): a rule reading
 an attribute that's only given or edited after it runs, read as the selector
 writes it, across a child node or a ref too (`[held[path]]`), and given by a
-field, a mark or a child node's step.
+field, a mark or a child node's step: at the same order, one written later;
+across orders, only a configure in the tier of a build that reads it. A value's
+`select()` isn't read, on purpose.
 
 ### Run
 
@@ -428,9 +432,9 @@ them from `docs/` when bake compiles, so the docs stay the only copy and the
 binary needs no files.
 
 Each topic has its human doc and, where `docs/agents/` has one, an agent's
-version, picked by the same detection as `--agent`. With no topic, people get
-the topic list, and agents the agents table of `docs/README.md`, cut to the rows
-naming a carried doc.
+version, picked by the same detection as `--agent`, which `--human` turns off.
+With no topic, people get the topic list, and agents the agents table of
+`docs/README.md`, cut to the rows naming a carried doc.
 
 `Help#convert` rewrites a doc as it prints, a pass of regular expressions over
 the markdown:
