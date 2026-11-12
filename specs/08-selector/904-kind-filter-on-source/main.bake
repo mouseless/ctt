@@ -1,10 +1,8 @@
-define metamodel { src: "../../model.schema.json"; }
+/* CASE: A source node takes no kind filter: its element names its kind. */
 
-define annotation {
-  entity { target: type; }
-}
+@import source schema "../../source.schema.json";
 
-annotations {
-  :type { add: entity; }
-  #order:type { add: entity; }
+@source {
+  :node { flag: true; }      /* the kind alone */
+  #a:node { flag: true; }    /* after another filter */
 }

@@ -1,22 +1,27 @@
-- command: bake inspect annotations 'type::main-route' --misses
+- command: bake inspect source 'parent::nested' --misses
   expected:
   - nodes:
-    - node: Customer
+    - node: Hit
       names:
-      - name: main-route
+      - {name: nested, rules: 1}
+    - node: Other
+      names:
+      - name: nested
         history:
         - action: add
           result: missed
-          expected: expected [path="orders"] on .ui-route but path is "customers"
-          rule: {line: 16}
-    - node: Order
+          expected: expected .child([path="hit"]) but its child has path="other"
+    - node: Pathless
       names:
-      - {name: main-route, rules: 1}
-    - node: Product
-      names:
-      - name: main-route
+      - name: nested
         history:
         - action: add
           result: missed
-          expected: expected annotations to include .ui-route but it has none
-          rule: {line: 16}
+          expected: expected .child([path="hit"]) but its child's path is missing
+    - node: Childless
+      names:
+      - name: nested
+        history:
+        - action: add
+          result: missed
+          expected: expected .child([path="hit"]) but it has no child

@@ -1,21 +1,39 @@
-define metamodel { src: "../../model.schema.json"; }
-define model {
-  "types": [
-    {
-      "name": "Order",
-      "properties": [{ "name": "Description" }, { "name": "Total" }],
-      "methods": [{ "name": "GetLines" }, { "name": "Approve" }]
-    }
+/* CASE: `:attr(...)` is the long form of brackets and `.x`, spaces allowed. */
+
+@import source schema "../../source.schema.json";
+
+@source schema {
+  node {
+    aliases: string*;
+    mark: mark?;
+    starts: mark?;
+    ends: mark?;
+    contains: mark?;
+    equals: mark?;
+    includes: mark?;
+    truthy: mark?;
+    marked: mark?;
+  }
+}
+
+@source tree {
+  "nodes": [
+    { "id": "StartX" },
+    { "id": "XEnd" },
+    { "id": "XMiddleX" },
+    { "id": "Exact" },
+    { "id": "Listed", "aliases": ["Sale"] },
+    { "id": "Flagged", "flag": true },
+    { "id": "Marked", "mark": true }
   ]
 }
 
-define annotation {
-  query { target: method; }
-  described { target: property; }
-}
-
-annotations {
-  /* the long form of brackets, spaces allowed */
-  method:attr(name ^= "Get") { add: query; }
-  property:attr(name $= "Description") { add: described; }
+@source {
+  node:attr(id ^= "Start") { starts: auto; }         /* StartX, as [id^="Start"] */
+  node:attr(id$="End") { ends: auto; }               /* XEnd, spaces not needed */
+  node:attr(id *= "Middle") { contains: auto; }      /* XMiddleX */
+  node:attr(id = "Exact") { equals: auto; }          /* Exact */
+  node:attr(aliases ~= "Sale") { includes: auto; }   /* Listed */
+  node:attr( flag ) { truthy: auto; }                /* Flagged, as [flag] */
+  node:attr(mark) { marked: auto; }                  /* Marked, as .mark */
 }

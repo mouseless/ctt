@@ -1,17 +1,11 @@
 match: exact
 expected:
-  model:
-    types:
-    - name: Order
-      properties:
-      - name: Description
-        $annotations:
-          described: true
-      - name: Total
-      methods:
-      - name: GetLines
-        $annotations:
-          query: true
-        parameters: []
-      - name: Approve
-        parameters: []
+  source:
+    nodes:
+    - { id: StartX, starts: true, children: [] }
+    - { id: XEnd, ends: true, children: [] }
+    - { id: XMiddleX, contains: true, children: [] }
+    - { id: Exact, equals: true, children: [] }
+    - { id: Listed, aliases: [Sale], includes: true, children: [] }
+    - { id: Flagged, flag: true, truthy: true, children: [] }
+    - { id: Marked, mark: true, marked: true, children: [] }

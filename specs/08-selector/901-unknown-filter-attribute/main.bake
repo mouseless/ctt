@@ -1,13 +1,21 @@
-define metamodel { src: "../../model.schema.json"; }
+/* CASE: A filter naming an attribute its kind doesn't declare fails, nested too. */
 
-define annotation {
-  entity {
-    target: type;
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    rank: number?;
+    child: child?;
+    ranked: mark?;
+  }
+
+  child {
     rank: number?;
   }
-  ranked { target: type; }
 }
 
-annotations {
-  type:annotation(entity[rnak]) { add: ranked; }
+@source {
+  parent[rnak] { ranked: auto; }           /* parent has no rnak */
+  parent.child([rnak]) { ranked: auto; }   /* nor does child */
 }

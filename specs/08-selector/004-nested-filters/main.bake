@@ -1,20 +1,28 @@
-define metamodel { src: "../../model.schema.json"; }
-define model { src: "./model.json"; }
+/* CASE: A miss on a nested filter names the filter and the node it tests. */
 
-define annotation {
-  ui-route {
-    target: type;
-    path: string;
-    hidden: boolean?;
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    child: child?;
+    nested: mark?;
   }
-  main-route { target: type; }
-  menu-less { target: type; }
+
+  child {
+    path: string?;
+  }
 }
 
-annotations {
-  /* the orders route is the main one */
-  type:annotation(ui-route[path="orders"]) { add: main-route; }
+@source tree {
+  "parents": [
+    { "id": "Hit", "child": { "path": "hit" } },
+    { "id": "Other", "child": { "path": "other" } },
+    { "id": "Pathless", "child": {} },
+    { "id": "Childless" }
+  ]
+}
 
-  /* hidden routes stay out of menus */
-  type:annotation(ui-route[hidden]) { add: menu-less; }
+@source {
+  parent.child([path="hit"]) { nested: auto; }   /* Hit only */
 }

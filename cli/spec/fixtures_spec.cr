@@ -5,9 +5,7 @@ SPECS_ROOT = Path[__DIR__].parent.parent / "specs"
 # every case not yet in the new syntax, and baked-coverage, until they move.
 IGNORED_FIXTURES = Set{
   "08-selector/004-nested-filters",
-  "08-selector/006-attr-filter",
   "08-selector/901-unknown-filter-attribute",
-  "08-selector/904-kind-filter-on-source",
   "09-declaration/902-unquoted-text",
   "09-declaration/903-bracket-list",
   "09-declaration/904-misplaced-declarations",

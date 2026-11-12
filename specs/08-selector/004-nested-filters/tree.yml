@@ -1,19 +1,12 @@
 match: exact
 expected:
-  model:
-    types:
-    - name: Customer
-      $annotations:
-        uiRoute: { path: customers, hidden: true }
-        menuLess: true
-      properties: []
-      methods: []
-    - name: Order
-      $annotations:
-        uiRoute: { path: orders, hidden: false }
-        mainRoute: true
-      properties: []
-      methods: []
-    - name: Product
-      properties: []
-      methods: []
+  source:
+    parents:
+    - id: Hit
+      child: { path: hit }
+      nested: true
+    - id: Other
+      child: { path: other }
+    - id: Pathless
+      child: {}
+    - id: Childless

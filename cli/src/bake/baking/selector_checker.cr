@@ -112,7 +112,7 @@ module Bake::Baking
         check_kinds(filter.filters) if filter.is_a?(Filters::ReferenceFilter)
         next unless filter.is_a?(Filters::KindFilter)
 
-        raise KindPseudoError.new(filter.position, filter.name) if filter.pseudo? && @kinds.includes?(filter.name)
+        raise KindFilterOnSourceError.new(filter.position, filter.name) if filter.pseudo? && @kinds.includes?(filter.name)
 
         next if @kinds.includes?(filter.name)
 
