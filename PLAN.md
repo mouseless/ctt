@@ -3,8 +3,11 @@
 The item in progress, from the language maturization milestone of
 [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** the corpus migration below, at its last step, rule, selector,
-declaration and function. No grammar probe until the wrap-up, which runs one.
+**Pick up here:** the open item of Corpus and code below, its second bulk:
+`08-selector`'s `004-nested-filters` and `006-attr-filter`, with the filters
+they wait for, and the rest of its `IGNORED_FIXTURES` cases
+(`901-unknown-filter-attribute`, `904-kind-filter-on-source`); the specs step is
+next. No grammar probe until the wrap-up, which runs one.
 
 ## bake: CSS-ify Schema Syntax
 
@@ -109,7 +112,7 @@ carries its [errors.md](docs/language/errors.md) code and wording:
       or the doc; deeper than the gates: an agent per group of cases and its
       page, each expectation it questions backed by the spec line it quotes,
       none quoted a gap
-- [ ] a three persona inconcistency probe run
+- [ ] a three persona inconsistency probe run
 - [ ] a grammar probe run, its gaps added to the roadmap
 - [ ] a perf test: `make bench` (`cli/bench/`) in the new syntax, on a tree of
       thousands of nodes without given IDs in long lists, compared with the run
@@ -123,3 +126,9 @@ carries its [errors.md](docs/language/errors.md) code and wording:
       in 10 ms), but `inspect source 'child'` on one list of 20,000 takes 26 s
       with given IDs and 42 s without, even under its 1,000-line limit:
       `Node#shown_id` maps every sibling's ID for each node, given or not
+
+---
+
+milestone: language maturization
+
+---

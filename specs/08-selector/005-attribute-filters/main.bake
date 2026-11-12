@@ -1,0 +1,30 @@
+/* CASE: `^=`, `$=`, `*=` and `=` compare text by characters, as written. */
+
+@import source schema "../../source.schema.json";
+
+@source schema {
+  node {
+    prefixed: mark?;
+    suffixed: mark?;
+    contained: mark?;
+    exact: mark?;
+    lowered: mark?;
+  }
+}
+
+@source tree {
+  "nodes": [
+    { "id": "AbCd" },
+    { "id": "CdAb" },
+    { "id": "CdAbCd" },
+    { "id": "Cd" }
+  ]
+}
+
+@source {
+  node[id^="Ab"] { prefixed: auto; }    /* AbCd */
+  node[id$="Ab"] { suffixed: auto; }    /* CdAb */
+  node[id*="Ab"] { contained: auto; }   /* all but Cd */
+  node[id="Cd"] { exact: auto; }        /* Cd alone */
+  node[id*="ab"] { lowered: auto; }     /* none, as Ab isn't ab */
+}

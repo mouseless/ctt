@@ -1,0 +1,46 @@
+/* CASE: A space joins compounds, each filtering the node it walks to. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    marked: mark?;
+    children: child*;
+  }
+
+  child {
+    id: string;
+    two-compounds: mark?;
+    grandchild: grandchild?;
+  }
+
+  grandchild {
+    three-compounds: mark?;
+  }
+}
+
+@source tree {
+  "parents": [
+    {
+      "id": "Marked",
+      "marked": true,
+      "children": [
+        { "id": "Hit", "grandchild": {} },
+        { "id": "Other" }
+      ]
+    },
+    {
+      "id": "Unmarked",
+      "children": [
+        { "id": "Hit", "grandchild": {} }
+      ]
+    }
+  ]
+}
+
+@source {
+  parent.marked child#hit { two-compounds: auto; }                 /* Marked.Hit only */
+
+  parent.marked child#hit grandchild { three-compounds: auto; }    /* Marked.Hit's only */
+}

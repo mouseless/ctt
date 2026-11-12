@@ -1,23 +1,23 @@
 match: exact
 expected:
-  model:
-    types:
-    - name: Base
-      abstract: true
-      rank: 0
-      note: ""
-      $annotations:
-        abstractType: true
-    - name: Order
-      rank: 3
-      note: sold
-      abstract: false
-      $annotations:
-        ranked: true
-        noted: true
-        third: true
-        concrete: true
-    - name: Draft
-      abstract: false
-      $annotations:
-        concrete: true
+  source:
+    nodes:
+    - id: Truthy
+      boolean: true
+      number: 3
+      text: x
+      list: [x]
+      child: {}
+      booleanTruthy: true
+      numberTruthy: true
+      textTruthy: true
+      listTruthy: true
+      childTruthy: true
+      numberThree: true
+    - id: Falsy
+      boolean: false
+      number: 0
+      text: ""
+      list: []
+      booleanFalse: true
+    - id: Missing

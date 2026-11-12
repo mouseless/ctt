@@ -1,49 +1,45 @@
-- command: bake inspect annotations 'type#customer'
+- command: bake inspect source 'parent#listed'
   expected:
   - nodes:
-    - node: Customer
+    - node: Listed
       names:
-      - name: marked
+      - name: listed
         history:
         - standing: true
           action: add
           result: applied
           paths: [0]
           rule:
-            line: 9
-            selectors: [type#customer, method#cancel]
-- command: bake inspect annotations 'method#cancel'
+            selectors: [parent#listed, child#listed]
+- command: bake inspect source 'child#listed'
   expected:
   - nodes:
-    - node: Order.Cancel
+    - node: Other.Listed
       names:
-      - name: marked
+      - name: listed
         history:
         - standing: true
           action: add
           result: applied
           paths: [1]
           rule:
-            line: 9
-            selectors: [type#customer, method#cancel]
-- command: bake inspect annotations 'method#approve::marked' --misses
+            selectors: [parent#listed, child#listed]
+- command: bake inspect source 'child#other::listed' --misses
   expected:
   - nodes:
-    - node: Order.Approve
+    - node: Other.Other
       names:
-      - name: marked
+      - name: listed
         history:
         - action: add
           result: missed
-          expected: expected kind to be type but it is method
+          expected: expected kind to be parent but it is child
           paths: [0]
           rule:
-            line: 9
-            selectors: [type#customer, method#cancel]
+            selectors: [parent#listed, child#listed]
         - action: add
           result: missed
-          expected: 'expected name to be #cancel but it is #approve'
+          expected: 'expected ID to be #listed but it is #other'
           paths: [1]
           rule:
-            line: 9
-            selectors: [type#customer, method#cancel]
+            selectors: [parent#listed, child#listed]

@@ -110,9 +110,9 @@ adds it there. `cli/spec/agent_docs_spec.cr` runs each agent doc's ```` ```bake
 ```` blocks, joined into one sheet, on the corpus schema and a small tree,
 failing on any error or warning. Split another doc only with the user's go.
 
-**Cold start:** [PLAN.md](../PLAN.md), then
-[docs/architecture.md](../docs/architecture.md). The repo is
-`github.com/cihandeniz/bake`, private; no PRs yet.
+**Cold start** adds [docs/architecture.md](../docs/architecture.md), read after
+[PLAN.md](../PLAN.md). The repo is `github.com/cihandeniz/bake`, private; no PRs
+yet.
 
 ## Stack
 
@@ -253,8 +253,10 @@ specs/00-sheet/902-unclosed-rule/
   an environment variable, never for what a rule gives, since set means another
   thing in baked. Inspect's JSON today: `action` is the intention (`add`,
   `remove`, `edit`, `init`), `result` what came of it (`applied`, `unchanged`,
-  `missed`); the migration renames them after inspect's marks. ## Working on
-  this repo
+  `missed`); the migration renames them after inspect's marks.
+
+## Working on this repo
+
 - Every error comes through a macro of `ErrorMacros` (`error.cr`), which each
   `errors.cr` includes, as C# `using static` would: `sheet_error Name,
   params..., message: "..."` takes a position first, `located_error` a position

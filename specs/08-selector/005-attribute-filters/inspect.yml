@@ -1,0 +1,10 @@
+- command: bake inspect source 'node#cd-ab::prefixed' --misses
+  expected:
+  - nodes:
+    - node: CdAb
+      names:
+      - name: prefixed
+        history:
+        - action: add
+          result: missed
+          expected: expected [id^="Ab"] but id is "CdAb"

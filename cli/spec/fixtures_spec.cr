@@ -4,17 +4,12 @@ SPECS_ROOT = Path[__DIR__].parent.parent / "specs"
 # Cases still pending, each name removed once its case is green. TEMP: also
 # every case not yet in the new syntax, and baked-coverage, until they move.
 IGNORED_FIXTURES = Set{
-  "08-selector/001-member-paths",
-  "08-selector/002-selector-list",
-  "08-selector/003-any-member",
-  "08-selector/004-annotation-filter",
-  "08-selector/005-field-filters",
+  "08-selector/004-nested-filters",
   "08-selector/006-attr-filter",
-  "08-selector/007-attribute-truthiness",
-  "08-selector/901-unknown-filter-property",
-  "08-selector/904-kind-as-pseudo",
+  "08-selector/901-unknown-filter-attribute",
+  "08-selector/904-kind-filter-on-source",
   "09-declaration/902-unquoted-text",
-  "09-declaration/903-bracketed-list",
+  "09-declaration/903-bracket-list",
   "09-declaration/904-misplaced-declarations",
   "baked-coverage",
 }

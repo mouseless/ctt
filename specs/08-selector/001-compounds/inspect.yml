@@ -1,0 +1,20 @@
+- command: bake inspect source 'child::two-compounds' --misses
+  expected:
+  - nodes:
+    - node: Marked.Hit
+      names:
+      - {name: two-compounds, rules: 1}
+    - node: Marked.Other
+      names:
+      - name: two-compounds
+        history:
+        - action: add
+          result: missed
+          expected: 'expected ID to be #hit but it is #other'
+    - node: Unmarked.Hit
+      names:
+      - name: two-compounds
+        history:
+        - action: add
+          result: missed
+          expected: expected an owner to match parent.marked but none does

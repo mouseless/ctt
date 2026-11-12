@@ -1,25 +1,43 @@
-define metamodel { src: "./schema.json"; }
-define model {
-  "types": [
-    { "name": "Base", "abstract": true, "rank": 0, "note": "" },
-    { "name": "Order", "rank": 3, "note": "sold" },
-    { "name": "Draft" }
+/* CASE: `[x]` is truthiness: false, 0, "", an empty list and missing fail it. */
+
+@source schema {
+  nodes: node*;
+
+  node {
+    id: string;
+    boolean: boolean?;
+    number: number?;
+    text: string?;
+    list: string*;
+    child: child?;
+    boolean-truthy: mark?;
+    number-truthy: mark?;
+    text-truthy: mark?;
+    list-truthy: mark?;
+    child-truthy: mark?;
+    number-three: mark?;
+    boolean-false: mark?;
+  }
+
+  child {
+    flag: boolean?;
+  }
+}
+
+@source tree {
+  "nodes": [
+    { "id": "Truthy", "boolean": true, "number": 3, "text": "x", "list": ["x"], "child": {} },
+    { "id": "Falsy", "boolean": false, "number": 0, "text": "", "list": [] },
+    { "id": "Missing" }
   ]
 }
 
-define annotation {
-  abstract-type { target: type; }
-  ranked { target: type; }
-  noted { target: type; }
-  third { target: type; }
-  concrete { target: type; }
-}
-
-annotations {
-  /* false, 0, "" and a missing field are all falsy */
-  type[abstract] { add: abstract-type; }
-  type[rank] { add: ranked; }
-  type[note] { add: noted; }
-  type[rank=3] { add: third; }
-  type[abstract=false] { add: concrete; }
+@source {
+  node[boolean] { boolean-truthy: auto; }
+  node[number] { number-truthy: auto; }
+  node[text] { text-truthy: auto; }
+  node[list] { list-truthy: auto; }
+  node[child] { child-truthy: auto; }        /* a child node with no attributes too */
+  node[number=3] { number-three: auto; }      /* numbers and booleans are bare */
+  node[boolean=false] { boolean-false: auto; }
 }

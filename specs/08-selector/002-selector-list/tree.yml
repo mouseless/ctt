@@ -1,18 +1,11 @@
 match: exact
 expected:
-  model:
-    types:
-    - name: Customer
-      $annotations:
-        marked: true
-      properties: []
-      methods: []
-    - name: Order
-      properties: []
-      methods:
-      - name: Approve
-        parameters: []
-      - name: Cancel
-        $annotations:
-          marked: true
-        parameters: []
+  source:
+    parents:
+    - id: Listed
+      listed: true
+    - id: Other
+      children:
+      - id: Listed
+        listed: true
+      - id: Other

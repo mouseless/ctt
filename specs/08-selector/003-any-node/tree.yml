@@ -1,0 +1,9 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: Parent
+      star: true
+      noElement: true
+      child: { star: true, noElement: true }
+      skipped: {}

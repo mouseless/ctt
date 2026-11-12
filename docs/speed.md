@@ -119,3 +119,10 @@ keys unchanged. Coarse to fine: one hash of all inputs skips the run; content
 hashes leave unchanged files unwritten; per page, in a process that stays up
 (watch, guest mode); per node, only if those aren't fast enough. The dump helps:
 one model file per assembly, rewritten only when its MVID changes.
+
+> [!NOTE]
+>
+> Consider using Ref ID for that. so same full-id must have the same subtree. If
+> generated ID calculation guarantees the uniqueness of subtree, then this work
+> can be done through IDs. In other words, consider using Ref ID to keep the
+> unique value instead of creating another internal field.

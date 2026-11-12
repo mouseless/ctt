@@ -5,15 +5,17 @@ their own files under `.agents/`.
 
 ## Docs and tracking
 
-Three places hold durable knowledge, each a different kind of fact:
+Four places hold durable knowledge, each a different kind of fact:
 
 - [AGENTS.md](../AGENTS.md) and `.agents/*.md`: how to work here.
 - The architecture doc: how it's built. Shape and decisions only, with a diagram
   wherever structure is easier seen than read; it never restates the behaviour
   spec, so features don't churn it. Rewrite sections in place.
 - [PLAN.md](../PLAN.md): the item in progress and where to pick it up, read on
-  every cold start; work comes from here. When it's done, it's dropped and the
-  next item moves in from the roadmap.
+  every cold start; work comes from here. Its "Pick up here" names the next
+  action exactly: the step, the bulk, and whether its specs or its code come
+  next. When the item is done, it's dropped and the next item moves in from the
+  roadmap.
 - [ROADMAP.md](../ROADMAP.md): the backlog, every item not yet in progress. Read
   it before picking the next item or proposing one; add an item when found.
 
@@ -50,6 +52,17 @@ width but are column-aligned: every cell padded to its column's widest, the
 `---` row matching. Refer to another `.md` file with a markdown link, never as
 code.
 
+## Cold start
+
+Read every file [AGENTS.md](../AGENTS.md) lists for a cold start, in full (not
+[ROADMAP.md](../ROADMAP.md)), and what the project's file names as its cold
+start, a doc it links elsewhere being a reference, then, from the repo's root,
+git: `git -c safe.directory='*' status --short` and
+`git -c safe.directory='*' log -3`, never plain `git` (see "Sandbox ownership").
+Answer with the next action, a line or two: where [PLAN.md](../PLAN.md) picks up
+and whether it's specs or code, naming any unstaged change, as it's still under
+review. Then wait for the go, which settles any review left open.
+
 ## Working habits
 
 - **TDD, one case at a time:** the smallest next case, minimal code to pass it,
@@ -60,12 +73,15 @@ code.
   rewrite spec, tests and docs, confirm red against the old code, mark every
   touched case pending so the suite is green, and stop for review. Track the
   milestone in [PLAN.md](../PLAN.md), not in spec comments.
-- **Specs, then code, never at once.** Even when told to fix all: cases and
-  docs first, red and pending, then stop for review; code after the go, then
-  stop again. A finding needing code waits for its specs' review.
-- **No failing specs at commit time.** Unimplemented cases are pending; drop the
-  entry once a case goes green. A case left unimplemented because something is
-  undecided says what in [ROADMAP.md](../ROADMAP.md).
+- **Specs, then code, never at once.** Even when told to fix all, a bulk of work
+  is two steps, each stopped for review. Specs: cases and docs only, run against
+  the old code, every case left pending, even one that already passes. Code,
+  after the go ("cont" or "next" after the specs step is this go, never the next
+  bulk's): case by case, as TDD says, each case taken off pending as it goes
+  green. A finding needing code waits for its specs' review.
+- **No failing specs at commit time.** Unimplemented cases are pending, so the
+  suite is green after either step. A case left unimplemented because something
+  is undecided says what in [ROADMAP.md](../ROADMAP.md).
 - **"reviewed" alone means: grep the touched files for `TODO` first.** The user
   reviews with inline `# TODO ...` notes; address each, delete it, rerun the
   suite, and say so if there are none. Before acting on a terse instruction,
@@ -111,15 +127,16 @@ code.
   [PLAN.md](../PLAN.md) or [ROADMAP.md](../ROADMAP.md), precise enough to act
   on, not into the reply; never hand the user a list to double-check.
 - **Read git before the next step.** A read-only `git status --short` and
-  `git log -3` show where the review stands: staged is reviewed, a clean tree is
-  committed. Don't start new edits while the user is mid-review.
+  `git log -3` show where the review stands: unstaged is still under the user's
+  review, staged is reviewed, a clean tree is committed. Don't start new edits
+  while the user is mid-review.
 - **Writing for another repo or reader** (a backlog item, a note): only what
   that reader needs, as simply as possible, none of this repo's internals.
 - **For "what if X isn't there", prefer absence propagating over a new hard
   restriction.** Fail hard only on structure or syntax, not on data that may
   simply be absent.
-- **Sandbox ownership:** the repo belongs to the user, so plain `git` may fail
-  with "dubious ownership"; use `git -c safe.directory='*' <command>`, never a
+- **Sandbox ownership:** the repo belongs to the user, so plain `git` fails with
+  "dubious ownership"; always use `git -c safe.directory='*' <command>`, never a
   persisted `git config` write (the permanent fix needs the user's `sudo`).
   Change files in place, so they stay the user's: rewrite the open file
   (Python's `open(path, "w")`), never through a tool that writes a new file over

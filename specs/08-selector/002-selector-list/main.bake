@@ -1,10 +1,33 @@
-define metamodel { src: "../../model.schema.json"; }
-define model { src: "./model.json"; }
+/* CASE: A comma lists selectors, and a node matching any of them is hit. */
 
-define annotation {
-  marked { target: type, method; }
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    listed: mark?;
+    children: child*;
+  }
+
+  child {
+    id: string;
+    listed: mark?;
+  }
 }
 
-annotations {
-  type#customer, method#cancel { add: marked; }
+@source tree {
+  "parents": [
+    { "id": "Listed" },
+    {
+      "id": "Other",
+      "children": [
+        { "id": "Listed" },
+        { "id": "Other" }
+      ]
+    }
+  ]
+}
+
+@source {
+  parent#listed, child#listed { listed: auto; }
 }

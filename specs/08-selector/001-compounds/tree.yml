@@ -1,0 +1,15 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: Marked
+      marked: true
+      children:
+      - id: Hit
+        twoCompounds: true
+        grandchild: { threeCompounds: true }
+      - id: Other
+    - id: Unmarked
+      children:
+      - id: Hit
+        grandchild: {}

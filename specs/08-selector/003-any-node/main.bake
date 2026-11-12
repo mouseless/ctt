@@ -1,0 +1,34 @@
+/* CASE: `*`, or no element, is any node, skipping kinds without the attribute. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    star: mark?;
+    no-element: mark?;
+    child: child?;
+    skipped: skipped?;
+  }
+
+  child {
+    star: mark?;
+    no-element: mark?;
+  }
+
+  skipped {
+    flag: boolean?;
+  }
+}
+
+@source tree {
+  "parents": [
+    { "id": "Parent", "child": {}, "skipped": {} }
+  ]
+}
+
+@source {
+  * { star: auto; }              /* skipped has no star */
+
+  .star { no-element: auto; }    /* *.star */
+}
