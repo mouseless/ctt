@@ -10,7 +10,7 @@ start; these choices are about structure, not tuning.
   each other sharing one, so matching compares numbers instead of strings.
 - **A member index.** For each rule, `MemberIndex` picks the members that could
   match: by the most specific part of the selector's last compound (an ID, then
-  an annotation, then a kind), or the members below an owner named by ID,
+  an annotation, then a node type), or the members below an owner named by ID,
   whichever is fewer. Annotation buckets follow the run as rules add and remove.
 - **Right-to-left matching.** A selector checks the member itself first, and its
   owners only on a hit; matching never builds the explanation a miss gets in
@@ -72,7 +72,7 @@ right, as streaming XPath engines do, not right to left. Before the run, every
 map and target selector compiles into one automaton, each prefix of compounds a
 state: a descendant space keeps a state active at every level below, `>` for one
 level. Entering a node steps its parent's state set by the node's facts, read
-from its source (kind, `#x`, `.x`, `[x]`, only those some selector mentions);
+from its source (type, `#x`, `.x`, `[x]`, only those some selector mentions);
 the states reaching a selector's end are the rules that apply, so no declaration
 runs to know them. Built lazily as a DFA, each distinct state set interned to an
 integer and each (state, facts) step memoized (Green et al., _Processing XML
@@ -83,7 +83,7 @@ the selector parts its ancestors left pending.
 
 Within a run: a method renders the same button and dialog on many pages. A
 target value never reads upward, only the source, which is fixed before the
-target is built, so a subtree is a function of its kind, its source node and its
+target is built, so a subtree is a function of its type, its source node and its
 context state. That key is known on entering the node: look it up before
 descending, a hit copying the stored subtree and skipping everything under it,
 and store the finished subtree on leaving. A rule inside that depends on an

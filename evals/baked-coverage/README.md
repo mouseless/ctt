@@ -41,7 +41,7 @@ It is a case, run by `make test` as `baked-coverage`:
   bake (2026-11-02).
 - `label`, `id-property` and `initializer` are annotations in baked, but the
   sheets reach "the member playing that part" as a relation, `c(type).r(label)`,
-  rather than filtering a type's members for it.
+  rather than selecting a type's members for it.
 - REST-specific computations are baked's plugin functions, which sheets call by
   name: an action's `route`, and `replace-item` on route parts
   ([functions](../../docs/language/rule.md#functions): what belongs to one framework
@@ -70,7 +70,7 @@ What the conventions' predicates read, most used first: attributes
 `StartsWith`, `Contains`), a method's default overload, its parameters and
 return type, `IsAssignableTo` (the type hierarchy), `IsEnum`, nullability,
 generic type arguments, `IsPublic`/`IsStatic`/`IsAbstract`, default values. So
-the check also settles whether selectors need more than `[...]` filters
+the check also settles whether selectors need more than attribute selectors
 (assignability, attribute arguments).
 
 ## The dump
@@ -86,9 +86,9 @@ rules name from `Entity`, `Child`, `FormSample`, `Class`, `ILocatable` and
   prints it into generated code: `Baked.Playground.Orm.Parent`, `List<T>` for
   a definition, `List<Baked.Playground.Orm.Parent>`, `string`, `int?`. A
   reference holds that text.
-- So namespaces are a kind, one member per segment, nested, and a type's name is
-  what follows its namespace: `#parent` finds it, and `[namespace#orm]` and
-  `namespace#orm type` select by namespace. Types with no namespace in that
+- So namespaces are a node type, one member per segment, nested, and a type's
+  name is what follows its namespace: `#parent` finds it, and `[namespace#orm]`
+  and `namespace#orm type` select by namespace. Types with no namespace in that
   form, keywords and their nullables, sit at the root.
 - `Method` is baked's `MethodModel` and its default overload in one member: the
   group's name, annotations and documentation, the default overload's fields and
@@ -96,7 +96,7 @@ rules name from `Entity`, `Child`, `FormSample`, `Class`, `ILocatable` and
   as they say. The other overloads are plain data (`overloads`), not members:
   nothing reads them, and their parameters get no annotations, where baked's
   parameter conventions visit every overload's.
-- An enum's values are members of an `EnumValue` kind, with their `value`:
+- An enum's values are members of an `EnumValue` node type, with their `value`:
   baked's `TypeModel` doesn't hold them, its conventions read them by
   reflection.
 - Parameters and properties carry `isNullable`: a `Nullable<T>`, or a
@@ -117,9 +117,9 @@ rules name from `Entity`, `Child`, `FormSample`, `Class`, `ILocatable` and
   `Order.At.Global.Min` is `!global min`.
 - **Options.** A feature's name options are custom properties its sheet sets
   `!default` (`--command-names`), read with `#(var(…))`; an app's `config`
-  overrides them. Suffixes stay literals in its selectors, since a field
-  filter's value isn't an expression: an app changes one with its own rule at a
-  later level, removing what the package's added.
+  overrides them. Suffixes stay literals in its selectors, since an attribute
+  selector's value isn't an expression: an app changes one with its own rule at
+  a later level, removing what the package's added.
 - **Nullables.** As .NET's `Nullable.GetUnderlyingType`, the dump writes
   `underlyingType` on a nullable, a reference to the type it wraps, and nothing
   on other types. `SkipNullable()` is `:is([x], [underlying-type[x]])` in a
@@ -132,9 +132,9 @@ rules name from `Entity`, `Child`, `FormSample`, `Class`, `ILocatable` and
 - **Data shaped for a reader** stays on the members it describes, for the
   reader to gather: StatusEnumViaSuffix's `Severities` dictionary is a
   `severity` on each enum value, which the UI turns into its severities JSON.
-- **Component resolution.** baked tries a property's component, then its
-  type's. In a sheet, a `slots` rule drills a column's or input's content to
-  the property's type; type-level rules filter that position
+- **Component resolution.** baked tries a property's component, then its type's.
+  In a sheet, a `slots` rule drills a column's or input's content to the
+  property's type; type-level rules select that position
   (`column::content(:type.ui-route)`), property-level ones the owner
   (`column:property.label::content`), sorting later so they win.
 - **Out of the model.** Which types enter it, build levels, binding flags and
@@ -194,14 +194,14 @@ the sheets cite them.
   page route `Params[routeName] = routeName`, the key read from its id property
   (DefaultThemeFeature.cs:59), while a declaration's name is always written out.
   Narrowed 2026-11-10: the rest of G6, calls inside JSON, is gone, as such data
-  is a target kind whose rules give values with calls (an error page's
+  is a target node type whose rules give values with calls (an error page's
   `error-infos`, its keys in backticks). Weighed: a `::any` rule giving `key:`
   and `content:` (but `::any` matches only entries that exist, and `params`
   starts empty); `params: json?` given `from-keys(keys)`, its object made
   optional so each key holds itself (but it replaces the whole object rather
   than adding one entry).
 - **G3** [1] Assignability walks the `base-type` ref transitively:
-  `type[base-type[base-type#x]]` takes a fixed number of hops, and no filter
+  `type[base-type[base-type#x]]` takes a fixed number of hops, and no selector
   follows a ref any number of times. Not hit yet; `IsAssignableTo` is common in
   baked.
 - **G14** [1] Marks the tree gives apart from those rules give: baked's
@@ -211,12 +211,12 @@ the sheets cite them.
   (`ReportPageSample.With`'s parameters), `input:is(:type#report-page-sample
   :method#with :parameter)`, CSS's `:is(.a .b)`, which
   [selector.md](../../docs/language/selector.md) doesn't say `:is()` takes.
-- **G17** [0] Kind families: nothing groups kinds (a page's component, every
-  panel; U8, U15). Unions are in the docs, `a | b` of kinds and simple types
-  alike ([attribute.md](../../docs/language/attribute.md#values)), unions not
-  inheritance (decided 2026-11-08), but a named one a field can refer to isn't:
-  `inline-data: string | json | boolean | number;` and `data: inline-data |
-  remote-data | computed-data | composite-data;`.
+- **G17** [0] Node type families: nothing groups node types (a page's component,
+  every panel; U8, U15). Unions are in the docs, `a | b` of node types and data
+  types alike ([attribute.md](../../docs/language/attribute.md#values)), unions
+  not inheritance (decided 2026-11-08), but a named one a field can refer to
+  isn't: `inline-data: string | json | boolean | number;` and
+  `data: inline-data | remote-data | computed-data | composite-data;`.
 
 ## Questions
 
@@ -234,10 +234,10 @@ What the UI sheet needs from the spec of slots and components (the roadmap's
 - **U4** Data built from a list or an object's entries: a nav link's params,
   one parent data per `ui-route` param; an enum's options, one label and value
   per enum value.
-- **U5** A single slot's position filter, after a `slots` rule drilled it to
+- **U5** A single slot's position selector, after a `slots` rule drilled it to
   another member: the spec hints to move it to the owner, but
-  `column::content(:type.ui-route)` filters the drilled type, not the
-  column's property.
+  `column::content(:type.ui-route)` tests the drilled type, not the column's
+  property.
 - **U6** Grouping positions by a value: a tabbed page has a tab per group
   name its GET actions carry (`Group`'s Tab), each holding those actions. The
   real case `group-by` in slots was left out for.
@@ -246,8 +246,8 @@ What the UI sheet needs from the spec of slots and components (the roadmap's
   lists them, `:is(data-panel, data-container)`.
 - **U10** A named position: a form page's title gets a back button for the
   page's own method, told from its other actions by its name, `back`.
-- **U11** Excluding by an ancestor: ActionsAsButtons' icons skip buttons
-  inside a form page; `:not()` filters members, not where a component sits.
+- **U11** Excluding by an ancestor: ActionsAsButtons' icons skip buttons inside
+  a form page; `:not()` selects members, not where a component sits.
 - **U12** Routes: baked's pages come from routes, its theme's option, not from
   members. A route has a path (`/parents/[id]`, the page file's path), a title,
   description and icon, a section, a parent, side menu and header entries, and a

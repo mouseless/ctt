@@ -7,12 +7,12 @@
 Marks and child nodes are [attributes](attribute.md) that extend the tree, and
 so decide what a [selector](selector.md) can match.
 
-`KIND` is a kind's [name](sheet.md#names):
+`TYPE` is a node type's [name](sheet.md#names):
 
 ```text
 <extension> =
 ──┬─ <mark> ─┬──▶
-  ├─ KIND ───┤
+  ├─ TYPE ───┤
   ╰─ any ────╯
 ```
 
@@ -39,7 +39,7 @@ mark ──┬──────────────────────
 
 ```css
 @source schema {
-  type {
+  class {
     entity: mark?;
     route: mark(string)?;
     tags: mark(string)*;
@@ -62,8 +62,8 @@ Defaults and `auto` work as on any [attribute](attribute.md#values):
 | `x: mark(string)?;` | missing | makes it required   | an error after `auto` |
 
 Only `true` marks a boolean mark, so `auto` keeps `mark(false)` unmarked. A mark
-selects while it's [truthy](selector.md#filters): `0`, `""` and an empty list of
-marks don't.
+selects while it's [truthy](selector.md#subtype-selectors): `0`, `""` and an
+empty list of marks don't.
 
 `tags` above is a [list](attribute.md#lists) of marks, which takes a type, never
 a literal: `mark*`, which would hold `true` alone, and `mark(false)*` are
@@ -76,14 +76,14 @@ the same tier, and any rule in a later tier, can already select `.entity`.
 
 ```css
 @source tree {
-  "types": [{ "id": "Order" }]
+  "classes": [{ "id": "Order" }]
 }
 
 @source {
-  type#order { entity: auto; }
+  class#order { entity: auto; }
 
   /* .entity selects what the rule above marked */
-  type.entity { route: "/orders"; }
+  class.entity { route: "/orders"; }
 }
 ```
 
@@ -96,7 +96,7 @@ value.
 ```json
 {
   "$defs": {
-    "Type": {
+    "Class": {
       "properties": {
         "entity": { "$ref": "#/$defs/$Mark" },
         "route": { "$ref": "#/$defs/$Mark", "type": "string" },
@@ -111,8 +111,8 @@ value.
 A `$Mark` without a `default` is `mark(true)`, and one with a `default` and no
 `type` takes the default's type, as a block's literal does: `hidden` is
 `mark(false)`. `$Mark` is one of the language's own types, `$defs` it knows by
-name, prefixed with `$`, never kinds themselves. A property refers to one by
-`$ref`, with its type and default beside it as plain JSON Schema keywords,
+name, prefixed with `$`, never node types themselves. A property refers to one
+by `$ref`, with its type and default beside it as plain JSON Schema keywords,
 `type` and `default`.
 
 > [!NOTE]
@@ -125,12 +125,12 @@ name, prefixed with `$`, never kinds themselves. A property refers to one by
 
 ## Child nodes
 
-A child node adds a branch under its node. Its attribute is typed with its
-kind, or with `any`, which takes a node of any kind, the rule naming which:
+A child node adds a branch under its node. Its attribute is typed with its node
+type, or with `any`, which takes a node of any type, the rule naming which:
 
 ```css
 @source schema {
-  type {
+  class {
     ui-data: ui-data?;
     extras: any*;
   }
@@ -139,11 +139,11 @@ kind, or with `any`, which takes a node of any kind, the rule naming which:
 }
 ```
 
-A kind-typed attribute takes `auto`, `{ ... }`, JSON, `empty` or `none`; an
-`any` one takes `kind`, `kind { ... }`, `none`, or `auto`, leaving its kind to
-another rule.
+An attribute typed with a node type takes `auto`, `{ ... }`, JSON, `empty` or
+`none`; an `any` one takes a node type, `badge` or `badge { ... }`, `none`, or
+`auto`, leaving its type to another rule.
 
-`auto` builds the child node as its kind gives it, defaults filled in. The
+`auto` builds the child node as its type gives it, defaults filled in. The
 tree's own children build the same way, e.g. `properties: property*`.
 
 A rule selecting a child node edits it, on nodes that have it; a space walks
@@ -152,22 +152,22 @@ into it:
 ```css
 @source {
   /* ids stay out of tables */
-  type.entity property#id > ui-data { visible: false; }
+  class.entity property#id > ui-data { visible: false; }
 }
 ```
 
-`type.entity property#id > ui-data` and
-`type.entity property#id::ui-data > ui-data` say the same.
+`class.entity property#id > ui-data` and
+`class.entity property#id::ui-data > ui-data` say the same.
 
 ### Example
 
 ```css
 @source tree {
-  "types": [{ "id": "Order" }]
+  "classes": [{ "id": "Order" }]
 }
 
 @source {
-  type#order {
+  class#order {
     ui-data: { visible: false; }
     extras: badge {
       text: "entity";
@@ -177,7 +177,7 @@ into it:
 ```
 
 The tree stores a child node as its object, and one in an `any` attribute
-carries its kind, e.g. `{ "$type": "Badge", "text": "entity" }`.
+carries its type, e.g. `{ "$type": "Badge", "text": "entity" }`.
 
 <details>
 <summary>JSON Schema</summary>
@@ -185,7 +185,7 @@ carries its kind, e.g. `{ "$type": "Badge", "text": "entity" }`.
 ```json
 {
   "$defs": {
-    "Type": {
+    "Class": {
       "properties": {
         "uiData": { "$ref": "#/$defs/UiData" },
         "extras": { "type": "array", "items": { "$ref": "#/$defs/$Any" } }

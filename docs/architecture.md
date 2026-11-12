@@ -32,8 +32,8 @@ sheets ─▶ Parse ─▶ Prepare ─┬─▶ Program ─┬─▶ Run ─▶ 
 | Run     | applies the rules to the tree                  | the plugin      |
 | Write   | writes the exports, or answers `inspect`       | disk, stdout    |
 
-**Errors come early.** Prepare checks every name, kinds, attributes and tiers,
-so Run never stops halfway on a typo.
+**Errors come early.** Prepare checks every name, node types, attributes and
+tiers, so Run never stops halfway on a typo.
 
 **Each stage can be used alone.** A `Program` and a `Tree` built in memory run
 without any sheet text: that's how a test or another tool drives bake directly.
@@ -62,10 +62,10 @@ main.bake ─▶ Bundle ─┬─▶ Settings ──┬─▶ Compiler ─▶ Pr
 `Sheet`, its at-rules holding rules, selectors and declarations:
 
 ```text
-type#order property { note: "sold"; }
+class#order property { note: "sold"; }
 
-tokens     type  #  order  property  {  note  :  "sold"  ;  }
-selector   type#order property        two compounds, a space between
+tokens     class  #  order  property  {  note  :  "sold"  ;  }
+selector   class#order property       two compounds, a space between
 rule       the selector, then its declaration, note: "sold"
 ```
 
@@ -78,17 +78,18 @@ JSON, a `{` starting with a string. An at-keyword, `@source`, and a custom
 property, `--base-namespace`, are token kinds of their own, and a name in
 backticks, `` `List<T>` ``, is a name, kept as written.
 
-A compound is a list of filters, maybe ending with a pseudo-element
-(`Syntax::PseudoElement`, `::name(filters)`). Its element is the node's kind, so
-`SelectorParser` turns it into a `KindFilter`, and `*` adds none. A kind written
-as a pseudo-class, `:type`, keeps a flag, which the compiler refuses. It also
-keeps how it joins the compound before, a space, `>` or `->`, each a record of
-its own (`Syntax::Cross`), which matching and `NodeIndex` handle by an overload
-each.
+A compound selector is a list of simple selectors, maybe ending with a
+pseudo-node (`Syntax::PseudoElement`, `::name(selectors)`). Its type selector
+names the node's type, so `SelectorParser` turns it into a `KindFilter`, and `*`
+adds none. A type written as a pseudo-extension, `:class`, keeps a flag, which
+the compiler refuses. It also keeps how it joins the compound selector before, a
+space, `>` or `->`, each a record of its own (`Syntax::Cross`), which matching
+and `NodeIndex` handle by an overload each.
 
-Brackets nest: a reference filter holds any filters, brackets included, read as
-a compound's, so `[a.b#x]` is `[a#x.b]` and an operator follows the attribute
-alone; `:attr()` is read by the same code, closed by `)` instead of `]`.
+Brackets nest: an attribute selector on a node holds any selectors, brackets
+included, read as a compound selector's, so `[a.b#x]` is `[a#x.b]` and a matcher
+follows the attribute alone; `:attr()` is read by the same code, closed by `)`
+instead of `]`.
 
 Nesting ends with parsing: `RuleParser#parse` returns a flat list of rules, in
 the order they're written. A nested rule's selectors join its parent's
@@ -100,10 +101,10 @@ around it (`Rule#orders`) and splits its parent's declarations, the rest going
 on in a copy of the rule, so each counts where it's written:
 
 ```text
-type {                              type { rank: 1; ui-route: {}; }
-  rank: 1;                          type::ui-route > * { path: "x"; }
-  ui-route: { path: "x"; }    ─▶    type > method { dangerous: true; }
-  > method { dangerous: true; }     type { note: "y"; }
+class {                             class { rank: 1; ui-route: {}; }
+  rank: 1;                          class::ui-route > * { path: "x"; }
+  ui-route: { path: "x"; }    ─▶    class > method { dangerous: true; }
+  > method { dangerous: true; }     class { note: "y"; }
   note: "y";
 }
 ```
@@ -133,8 +134,8 @@ SheetParser ─┬─▶ RequireParser                       @require
                                             ╰─▶ DeclarationParser
 ```
 
-`SchemaBlockParser` holds `<kind>` and `<attribute>`, as only a schema block
-reads them. A type word with a type of its own, `mark` or `ref`, finds its
+`SchemaBlockParser` holds `<node-type>` and `<attribute>`, as only a schema
+block reads them. A type word with a type of its own, `mark` or `ref`, finds its
 parser in a table, and each type is a record of its own (`Syntax::RefType`), so
 a new type word adds an entry and a record, not a branch. `DeclarationParser`
 finds a call with a railroad of its own, `<select>`, the same way, `LayerParser`
@@ -222,9 +223,9 @@ says.
 
 `Settings` collects every [`@config`](language/config.md) and rejects unknown
 names, and `Exports` every sheet's [`@export`](language/export.md). `source-id`
-reaches the schema, and through it each kind, which knows the attribute holding
-its nodes' IDs: where one is read (`Kind#given_id`), written and checked, the
-kind answers, not a constant.
+reaches the schema, and through it each node type, which knows the attribute
+holding its nodes' IDs: where one is read (`Kind#given_id`), written and
+checked, the node type answers, not a constant.
 
 `Sources` loads the source schema, then the source tree:
 
@@ -234,40 +235,40 @@ kind answers, not a constant.
 @source tree { ... } ─╯
 ```
 
-It starts from the imported schema, or `Schema.empty`, and applies each `@source
-schema` block through `SchemaBlocks`, which declares each attribute with
-`Schema#declare` by an overload per type, as Crystal picks the method from the
-type's record. Each tree file or inline JSON is a `JsonText`, which parses it
-and places a JSON error at its line and column. `Tree.mismatches` checks each
+It starts from the imported schema, or `Schema.empty`, and applies each
+`@source schema` block through `SchemaBlocks`, which declares each attribute
+with `Schema#declare` by an overload per type, as Crystal picks the method from
+the type's record. Each tree file or inline JSON is a `JsonText`, which parses
+it and places a JSON error at its line and column. `Tree.mismatches` checks each
 text's values against the schema before the merge, so a wrong type points at its
-own file or block; the merge matches items by ID only where their kind declares
+own file or block; the merge matches items by ID only where their type declares
 it. Each step, the schema then the tree, collects every error it finds and stops
 the run after it (`Errors.fail`), so a broken schema never reads the tree.
 
-`Schema` reads the JSON Schema: its kinds, its marks (`$Mark`, single or in a
-list), its refs (`$Ref`, with the `$kind` it points at), which fields hold
+`Schema` reads the JSON Schema: its node types, its marks (`$Mark`, single or in
+a list), its refs (`$Ref`, with the `$type` it points at), which fields hold
 children, a list of them (`Kind#children`) or one (`Kind#nodes`), every field a
-kind declares, its defaults (filled in on load for required fields only), the
-JSON types a field's `type` lists, which a rule's edit must match, and the
-fields a kind requires, each with where it's declared. A block's kinds come in
-through `Schema#define`, every block's before any attribute, and its attributes
-through `Schema#declare`. What the language refuses in a file, an ID not a
-string or an untyped list of marks, it collects in `Schema#errors`.
+node type declares, its defaults (filled in on load for required fields only),
+the JSON types a field's `type` lists, which a rule's edit must match, and the
+fields a node type requires, each with where it's declared. A block's node types
+come in through `Schema#define`, every block's before any attribute, and its
+attributes through `Schema#declare`. What the language refuses in a file, an ID
+not a string or an untyped list of marks, it collects in `Schema#errors`.
 
-`Tree` keeps the JSON as read, less what each kind doesn't declare and every
-`null`, and wraps each node's object in a `Node`. Nothing is copied, so editing
-a node edits the JSON that's later exported. It also resolves refs: each ref ID
-becomes the node it names, which `[field ...]` filters follow (`Node#related`),
-as they do into a child node, a list's items or the parent, the shadow attribute
-named after its kind (`Node#parent?`, unless the node's kind declares that
-name); a ref naming none is dropped.
+`Tree` keeps the JSON as read, less what each node type doesn't declare and
+every `null`, and wraps each node's object in a `Node`. Nothing is copied, so
+editing a node edits the JSON that's later exported. It also resolves refs: each
+ref ID becomes the node it names, which `[field ...]` selectors follow
+(`Node#related`), as they do into a child node, a list's items or the parent,
+the shadow attribute named after its type (`Node#parent?`, unless the node's
+type declares that name); a ref naming none is dropped.
 
-A node's `Id` is given, or, where its kind declares no `id` or the node lacks
+A node's `Id` is given, or, where its type declares no `id` or the node lacks
 one, generated, hashed from its owner's ref ID, the attribute holding it and its
 index in a list: FNV-1a, finished by MurmurHash3's mix, so siblings' IDs differ
 from the first digit and inspect can show them short (`Id#shown`). The
 `NodeIndex` buckets given IDs only, so a `#x` that may be a generated ID's
-prefix (`Id.prefix?`) narrows by kind instead.
+prefix (`Id.prefix?`) narrows by node type instead.
 
 A rule builds a child node with `Tree#build`, a list's item too, given its
 block, last in `nodes`, and a renewal, `empty` or `none` detaches the old one, a
@@ -275,23 +276,23 @@ list's items each, which keeps its place there, so a replay's indexes still
 match.
 
 `Compiler` checks every rule against the schema, `SelectorChecker` its
-selectors' kinds and filters, nested ones against the kind their attribute
-reaches, `ValueChecker` each declaration's values. It turns each declaration
-into a `Step`, placed by its order (`Layers`, below), and sorts the steps into a
-`Program`:
+selectors' node types and subtype selectors, nested ones against the node type
+their attribute reaches, `ValueChecker` each declaration's values. It turns each
+declaration into a `Step`, placed by its order (`Layers`, below), and sorts the
+steps into a `Program`:
 
 ```text
-type#order { note: "sold"; }   ─▶   Step: edit note on what type#order finds, M~B+0000
+class#order { note: "sold"; }   ─▶   Step: edit note on what class#order finds, M~B+0000
 ```
 
-A step edits a node's field, gives a mark (a field in the kind's `marks`, given
-in the build phase), or builds, renews or clears a child node (`Action::Child`),
-whose checks and run `ChildNodes` holds, for the compiler and the program alike.
-A block's rule may give the node its ID, in the build phase, so build rules find
-the node by it; its kind is the one the attribute holds
+A step edits a node's field, gives a mark (a field in the node type's `marks`,
+given in the build phase), or builds, renews or clears a child node
+(`Action::Child`), whose checks and run `ChildNodes` holds, for the compiler and
+the program alike. A block's rule may give the node its ID, in the build phase,
+so build rules find the node by it; its node type is the one the attribute holds
 (`SelectorChecker#kind_of`). A step knows whether it builds (`Step#build`),
-which the order warnings read. A rule ending at a pseudo-element gives
-`content`, which isn't built yet.
+which the order warnings read. A rule ending at a pseudo-node gives `content`,
+which isn't built yet.
 
 The sorted steps also give the order warnings (`OrderWarnings`): a rule reading
 an attribute that's only given or edited after it runs, read as the selector
@@ -319,9 +320,9 @@ emptied stand.
 
 A ref's step (`Action::Ref`) asks a node function (`Functions::NodeFunction`:
 `select()`, and `first()` of it) for nodes from the rule's node, and `Refs`
-links them, checking their number and kind, as `ChildNodes` does for child
+links them, checking their number and type, as `ChildNodes` does for child
 nodes. Each node keeps the nodes its refs name and those naming it
-(`Node#link`), so a filter follows a ref and `->` walks back from where it
+(`Node#link`), so a selector follows a ref and `->` walks back from where it
 lands. At the end, each node a ref names gets its generated ID written, as an
 exported ref names it.
 
@@ -354,14 +355,15 @@ it.
 
 ## Pieces used across stages
 
-### Filters
+### Simple selectors
 
-A filter matches a node and can also say why one doesn't. `inspect --misses`
-reuses them, so its answers come from the same code as matching:
+A simple selector matches a node and can also say why one doesn't.
+`inspect --misses` reuses them, so its answers come from the same code as
+matching:
 
-| Filter                                                           | Class             |
+| Selector                                                         | Class             |
 | ---------------------------------------------------------------- | ----------------- |
-| `type`                                                           | `KindFilter`      |
+| `class`                                                          | `KindFilter`      |
 | `#order`                                                         | `NameFilter`      |
 | `[id$="Description"]`, `[note]`                                  | `FieldFilter`     |
 | `.entity`                                                        | `MarkFilter`      |
@@ -401,7 +403,7 @@ Question ─▶ Explainer ─▶ Answer ─┬─▶ AnswerText ─▶ text, sty
 ```
 
 An `Answer` holds, per node, each name with whether the node has it and one list
-of lines, hits and misses, newest first. A name says whether the node's kind
+of lines, hits and misses, newest first. A name says whether the node's type
 declares it, and each trace entry keeps what the sheet wrote for a word or a
 call (`TraceEntry#written`), so text shows `--- none` or `~~~ empty` while JSON
 keeps the value.
@@ -446,7 +448,7 @@ Each folder of `cli/src/bake/` is one namespace:
 | `syntax/`      | what parsing produces: sheets, rules, selectors       |
 | `loading/`     | Prepare's reading: sheets, paths, settings, sources   |
 | `domain/`      | the schema, tree, nodes, IDs and naming               |
-| `filters/`     | selector filters                                      |
+| `filters/`     | simple selectors                                      |
 | `functions/`   | the standard library's functions, a file each         |
 | `baking/`      | the compiler, program, layers, trace and result       |
 | `diagnostics/` | errors, warnings and "did you mean" hints             |

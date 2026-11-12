@@ -55,7 +55,7 @@ nodes a `file`:
 ```css
 @export source schema "source.schema.json";
 @export source tree {
-  :root::types { file: "source.json"; }
+  :root::classes { file: "source.json"; }
 }
 
 @export target {
@@ -142,8 +142,8 @@ A tree export with a path writes the whole tree to that file:
 @export target tree "pages.json";
 ```
 
-With rules, each rule writes every node it matches, with everything below it.
-On the target, its filters read each node's
+With rules, each rule writes every node it matches, with everything below it. On
+the target, its selectors read each node's
 [attached source](tree.md#target-tree), as map and target rules do. A rule's
 options:
 
@@ -159,7 +159,7 @@ A node writes its attributes, and an attribute, `::x`, itself under its key:
 
 ```css
 @export source tree {
-  :root::types { file: "source.json"; }                 /* { "types": [ ... ] } */
+  :root::classes { file: "source.json"; }               /* { "classes": [ ... ] } */
 }
 
 @export target tree {
@@ -183,8 +183,8 @@ A node writes its attributes, and an attribute, `::x`, itself under its key:
 
 ### Type key
 
-A node in an `any` attribute carries its kind, PascalCased, as nothing else says
-what it holds; a node whose attribute names its kind carries none:
+A node in an `any` attribute carries its type, PascalCased, as nothing else says
+what it holds; a node whose attribute names its type carries none:
 
 ```json
 { "component": { "$type": "DataTable", "rows": 10 } }

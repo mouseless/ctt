@@ -23,39 +23,39 @@ bind both of its ends, and mark the far end with a role. They decide what a
 
 ## References
 
-`KIND` is a kind's [name](sheet.md#names):
+`TYPE` is a node type's [name](sheet.md#names):
 
 ```text
 <ref> =
-ref ── ( ── KIND ── ) ──▶
+ref ── ( ── TYPE ── ) ──▶
 ```
 
 ```css
 @source schema {
-  type { sort-by: ref(property)?; }
+  class { sort-by: ref(property)?; }
 }
 ```
 
 A reference links to a node, holding its [ref ID](tree.md#ref-id), and takes a
 node, `first(select(...))`, or `none`. It has no default, so `auto` only asks
 for a node, as on any [attribute](attribute.md#values), and a rule must give
-one. `->` crosses it (`type::sort-by -> property`), and a filter follows it,
-brackets nesting (`type[sort-by[id^="Created"]]`). A space never walks it.
+one. `->` crosses it (`class::sort-by -> property`), and a selector follows it,
+brackets nesting (`class[sort-by[id^="Created"]]`). A space never walks it.
 
-A list of references, `ref(type)*`, holds a ref ID per item: `->` crosses each,
-and a filter on it matches when one item passes, as on any list
-([Selector](selector.md#filters)):
+A list of references, `ref(class)*`, holds a ref ID per item: `->` crosses each,
+and a selector on it matches when one item passes, as on any list
+([Selector](selector.md#subtype-selectors)):
 
 ```css
 @source schema {
-  type {
-    interfaces: ref(type)*;
+  class {
+    interfaces: ref(class)*;
     enumerable: mark?;
   }
 }
 
 @source {
-  type[interfaces#i-enumerable] { enumerable: auto; }   /* one of them is IEnumerable */
+  class[interfaces#i-enumerable] { enumerable: auto; }   /* one of them is IEnumerable */
 }
 ```
 
@@ -71,13 +71,13 @@ ref points nowhere.
 
 ```css
 @source tree {
-  "types": [
+  "classes": [
     { "id": "Order", "properties": [{ "id": "Id" }] }
   ]
 }
 
 @source {
-  type#order { sort-by: first(select(property#id)); }
+  class#order { sort-by: first(select(property#id)); }
 }
 ```
 
@@ -89,9 +89,9 @@ The tree stores a reference as the node's ref ID, e.g. `"sortBy": "Order.Id"`.
 ```json
 {
   "$defs": {
-    "Type": {
+    "Class": {
       "properties": {
-        "sortBy": { "$ref": "#/$defs/$Ref", "$kind": "Property" }
+        "sortBy": { "$ref": "#/$defs/$Ref", "$type": "Property" }
       }
     }
   }
@@ -107,7 +107,7 @@ role:
 
 ```text
 <rel> =
-rel ── ( ──┬─ KIND ─┬── <role> ── ) ──┬────────────────┬──▶
+rel ── ( ──┬─ TYPE ─┬── <role> ── ) ──┬────────────────┬──▶
            ╰─ any ──╯                 ╰─ <opposite> ───╯
 
 <opposite> =
@@ -119,20 +119,20 @@ opposite ── ( ── NAME ── <role> ── ) ──▶
 ```
 
 A relation links a node to others, and its far end may get a role, an attribute
-of its own marking it. `rel(kind, role)` names the far end's kind, or `any`, and
-its role; `opposite(attribute, role)` names the attribute leading back, on the
-far end, and this end's role:
+of its own marking it. `rel(node-type, role)` names the far end's type, or
+`any`, and its role; `opposite(attribute, role)` names the attribute leading
+back, on the far end, and this end's role:
 
 ```css
 @source schema {
-  type {
-    label: rel(property, label)?;                                /* one-way to-one */
-    keys: rel(property, key)*;                                   /* one-way to-many */
-    locates: rel(type, locatable) opposite(queried-by, query)?;  /* one-to-one */
-    parts: rel(type, part) opposite(part-of, whole)*;            /* one-to-many */
+  class {
+    label: rel(property, label)?;                                 /* one-way to-one */
+    keys: rel(property, key)*;                                    /* one-way to-many */
+    locates: rel(class, locatable) opposite(queried-by, query)?;  /* one-to-one */
+    parts: rel(class, part) opposite(part-of, whole)*;            /* one-to-many */
   }
-  parameter { property: rel(property) opposite(parameter)?; }    /* no roles */
-  label { localized: true; }                                     /* a role with attributes */
+  parameter { property: rel(property) opposite(parameter)?; }     /* no roles */
+  label { localized: true; }                                      /* a role with attributes */
 }
 ```
 
@@ -143,15 +143,15 @@ one-to-many: a part has one whole, so adding it to another whole's list, or
 writing its `part-of`, moves it.
 
 A to-one given several nodes is an [error](errors.md#too-many-nodes) at the
-rule, naming them; write `first()` to pick one. A node of another kind is an
-[error](errors.md#wrong-kind) too. `first()` of no match is none, and a relation
-given none stays unset. A pair's writes sort as one list, by order, then where
-they're written; the last wins and unbinds what earlier ones bound.
+rule, naming them; write `first()` to pick one. A node of another type is an
+[error](errors.md#wrong-node-type) too. `first()` of no match is none, and a
+relation given none stays unset. A pair's writes sort as one list, by order,
+then where they're written; the last wins and unbinds what earlier ones bound.
 
 ### Roles
 
 The far end gets its role while the relation reaches it, or when a rule marks
-it: a mark, or a child node when a kind named after the role exists, e.g.
+it: a mark, or a child node when a node type named after the role exists, e.g.
 `label { localized: true; }`. A role is writable: a rule may mark one with no
 relation, and edit its attributes as any node's; removing the relation leaves a
 mark a rule wrote.
@@ -165,35 +165,35 @@ mark a rule wrote.
 
 A role exists only when named: `opposite(parameter)` gives the property no role,
 so `property..parameter` is the way to tell it's bound. A role may share the
-relation's name on another kind, as `label: rel(property, label)?` does, but two
-cases are a build [error](errors.md#role-conflict):
+relation's name on another node type, as `label: rel(property, label)?` does,
+but two cases are a build [error](errors.md#role-conflict):
 
 ```css
 @source schema {
-  type { base: rel(type, base)?; }          /* the role shares its relation's name, on type */
-  type { label: rel(property, label)?; }
-  property { label: string?; }              /* the far end already has a label of another type */
+  class { base: rel(class, base)?; }          /* the role shares its relation's name, on class */
+  class { label: rel(property, label)?; }
+  property { label: string?; }                /* the far end already has a label of another class */
 }
 ```
 
 ### Reading
 
-`::x ->` crosses a relation, `..x` has one, `[x[...]]` filters its far end, as a
+`::x ->` crosses a relation, `..x` has one, `[x[...]]` tests its far end, as a
 [reference's](#references) does, and `.role` on the far end is one; `.x` on the
-relation's side is an [error](errors.md#dot-filter):
+relation's side is an [error](errors.md#extension-selector):
 
 ```css
-type::label -> property   /* the property a type's label points to */
-type..label               /* a type that has a label */
-type[label[id^="N"]]      /* a type whose label starts with N */
-property.label            /* a property that is a label */
+class::label -> property   /* the property a class's label points to */
+class..label               /* a class that has a label */
+class[label[id^="N"]]      /* a class whose label starts with N */
+property.label             /* a property that is a label */
 ```
 
 ### Example
 
 ```css
 @source tree {
-  "types": [
+  "classes": [
     {
       "id": "Order",
       "properties": [{ "id": "Id" }, { "id": "Name" }, { "id": "Code" }]
@@ -203,12 +203,12 @@ property.label            /* a property that is a label */
 }
 
 @source {
-  type#order { label: first(select(property#name)); }  /* give */
-  type#order { label: first(select(property#code)); }  /* change */
-  type#order { keys: select(property#id); }
+  class#order { label: first(select(property#name)); }  /* give */
+  class#order { label: first(select(property#code)); }  /* change */
+  class#order { keys: select(property#id); }
 
   /* from the far end: this also gives Orders' locates */
-  type#order { queried-by: first(select(:root type#orders)); }
+  class#order { queried-by: first(select(:root class#orders)); }
 }
 ```
 
@@ -224,24 +224,24 @@ The first three relations above:
 ```json
 {
   "$defs": {
-    "Type": {
+    "Class": {
       "properties": {
         "label": {
           "$ref": "#/$defs/$Rel",
-          "$kind": "Property",
+          "$type": "Property",
           "$role": "label"
         },
         "keys": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/$Rel",
-            "$kind": "Property",
+            "$type": "Property",
             "$role": "key"
           }
         },
         "locates": {
           "$ref": "#/$defs/$Rel",
-          "$kind": "Type",
+          "$type": "Class",
           "$role": "locatable",
           "$opposite": ["queriedBy", "query"]
         }

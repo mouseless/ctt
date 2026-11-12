@@ -8,10 +8,10 @@
    tokens, whitespace and comments are skipped, except where a rule names WS:
    there it is significant. That happens in exactly two places:
 
-   - Between two compounds, whitespace is the descendant combinator:
+   - Between two compound selectors, whitespace is the descendant combinator:
      `page.query ::title` is not `page.query::title`.
    - A ':' that assigns is followed by whitespace; a ':' that starts a
-     pseudo-class never is. `entity: auto;` is a declaration,
+     pseudo-extension never is. `entity: auto;` is a declaration,
      `entity:auto { ... }` a rule, and `rows:5;` an error. */
 
 /* Sheet */
@@ -59,7 +59,7 @@ tree-name       ::= "source" | "target"
    so `schema` and `tree` go only in the prelude. */
 /* An order after the at-rule covers every rule inside: `@source !theme { ... }`. */
 tree            ::= ( "@source" | "@target" )
-                    ( "schema" ( "{" ( schema-entry | kind )* "}" | JSON-OBJECT )
+                    ( "schema" ( "{" ( schema-entry | node-type )* "}" | JSON-OBJECT )
                     | "tree" JSON-OBJECT
                     | order? "{" rule* "}" )
 map             ::= "@map" order? "{" rule* "}"
@@ -77,21 +77,21 @@ literal-value   ::= STRING | NUMBER | "true" | "false" | "empty"
 
 /* Schema */
 
-/* A kind is a block of its attributes; a kind written inside another belongs
-   to it, and rules name it after both: `column` inside `data-table` is
+/* A node type is a block of its attributes; one written inside another
+   belongs to it, and rules name it after both: `column` inside `data-table` is
    `data-table--column`. `any` names any key, a reserved word there, and
    `` `any` `` the key `any`. */
-kind            ::= NAME "{" ( schema-entry | kind )* "}"
-schema-entry    ::= ( NAME | "any" ) ":" WS attribute-type ";"
+node-type       ::= NAME "{" ( schema-entry | node-type )* "}"
+schema-entry    ::= ( NAME | "any" ) ":" WS attribute-type ( "?" | "*" )? ";"
 
-/* Primitive: string, number, integer or boolean, only configured. Built: a kind
-   (a child node) or `any`; `mark(type)`, a primitive only, `mark` alone being
+/* Primitive: string, number, integer or boolean, only configured. Built: a node
+   type (a child node) or `any`; `mark(primitive)`, `mark` alone being
    `mark(true)`, and a literal, `mark(false)` or `mark("x")`, its default,
-   typing it; `ref(kind)`; and `rel(kind, role)`. A literal is a default, `a |
-   b` a union, and a union of STRINGs an enum. `?` makes it optional and `*` a
-   list. `opposite(attribute, role)`, right after a `rel(...)`, names its way
-   back, the multiplier coming last. */
-attribute-type  ::= type ( "|" type )* ( "?" | "*" )?
+   typing it; `ref(node-type)`; and `rel(node-type, role)`. A literal is a
+   default, `a | b` a union, and a union of STRINGs an enum. `?` makes it
+   optional and `*` a list. `opposite(attribute, role)`, right after a
+   `rel(...)`, names its way back, the multiplier coming last. */
+attribute-type  ::= type ( "|" type )*
 type            ::= NAME ( "(" ( NAME | STRING | NUMBER | "true" | "false" ) ( "," NAME )? ")" opposite? )?
                   | STRING | NUMBER | "true" | "false"
 opposite        ::= "opposite" "(" NAME ( "," NAME )? ")"
@@ -126,7 +126,7 @@ values          ::= expr | item ( "," item )+
 item            ::= STRING | NUMBER | NAME
 
 /* A node, built, then configured by its block: `{ ... }` in an attribute that
-   names its kind, `data-table { ... }` in one that allows any. `!default` and
+   names its type, `data-table { ... }` in one that allows any. `!default` and
    the order go before '{'; `!default` builds it only if the attribute is still
    empty. A JSON object, or a call giving one, builds a node as the tree reads
    JSON. */
@@ -136,59 +136,64 @@ suffix          ::= DEFAULT order? | order
 
 /* Selectors */
 
-selector-list   ::= selector ( "," selector )*
+/* As in CSS, a selector list holds complex selectors, a complex selector is
+   compound selectors joined by combinators, and a compound selector is a type
+   selector and its subtype selectors. */
+selector-list   ::= complex-selector ( "," complex-selector )*
 /* A selector inside `select()`, `:has()` or a nested rule is relative: none
-   or a space walks descendants, `>` steps to a child, and a first compound of
-   only `::x` is the starting node's own attribute. */
-selector        ::= ">"? compound ( combinator compound )*
+   or a space walks descendants, `>` steps to a child, and a first compound
+   selector of only `::x` is the starting node's own attribute. */
+complex-selector ::= ">"? compound-selector ( combinator compound-selector )*
 /* `>` steps into a child, `->` crosses a ref or a relation, `~`
    reaches later siblings, a space walks descendants. */
 combinator      ::= WS | WS? ( ">" | "->" | "~" ) WS?
 
-/* A compound is never empty. Its element is a kind; left out, it is `*`.
-   `&` stands in one compound of a selector at most. */
-compound        ::= ( element "&"? | "&" ) filter* pseudo-element?
-                  | filter+ pseudo-element?
-                  | pseudo-element
-element         ::= NAME | "*"
+/* A compound selector is never empty. Its type selector names a node type;
+   left out, it is `*`, the universal selector. `&` stands in one compound
+   selector of a complex selector at most. */
+compound-selector ::= ( type-selector "&"? | "&" ) subtype-selector* pseudo-node?
+                    | subtype-selector+ pseudo-node?
+                    | pseudo-node
+type-selector   ::= NAME | "*"
 
-/* `.x` is `[x]`, a mark, a child node or a ref; `..x` is `:rel(x)`. */
-/* `.x(filters)` is `[x[filters]]`: a child node, one item of a list, or the
-   node a ref points at, passing every filter. Every short filter has a long form, a pseudo-class:
-   `[x ...]` and `.x` are `:attr(x ...)`, `..x` is `:rel(x)`. */
-filter          ::= "." NAME ( "(" filter+ ")" )? | ".." NAME | "#" NAME | "#(" expr ")"
-                  | "[" attribute "]" | pseudo
+/* The extension selector `.x` is `[x]`, a mark, a child node or a ref; `..x`
+   is `:rel(x)`. `.x(selectors)` is `[x[selectors]]`: a child node, one item of
+   a list, or the node a ref points at, passing every selector. Every short
+   selector has a long form, a pseudo-extension: `[x ...]` and `.x` are
+   `:attr(x ...)`, `..x` is `:rel(x)`. */
+subtype-selector ::= "." NAME ( "(" subtype-selector+ ")" )? | ".." NAME | "#" NAME
+                    | "#(" expr ")" | "[" attribute-selector "]" | pseudo-extension
 
-/* An attribute compared to a value, or an attribute holding a node, filtered as one,
-   brackets included: `[property-type[is-enum]]`. Its filters test that node, in
-   any order, as a compound's do: `[a.b]` is `[a[b]]`, and `[a.b#x]` is
-   `[a#x.b]`. */
-attribute       ::= NAME ( attr-op attr-value | filter* )
-attr-op         ::= "=" | "^=" | "$=" | "*=" | "~=" | "<" | "<=" | ">" | ">="
+/* An attribute compared to a value, or an attribute holding a node, selected
+   as one, brackets included: `[property-type[is-enum]]`. Its selectors test
+   that node, in any order, as a compound selector's do: `[a.b]` is `[a[b]]`,
+   and `[a.b#x]` is `[a#x.b]`. */
+attribute-selector ::= NAME ( attr-matcher attr-value | subtype-selector* )
+attr-matcher    ::= "=" | "^=" | "$=" | "*=" | "~=" | "<" | "<=" | ">" | ">="
 /* Text is always a STRING; a NAME is `true` or `false`; `( expr )` computes
    the value, as `#( expr )` does a name. */
 attr-value      ::= STRING | NUMBER | NAME | "(" expr ")"
 
-/* Which argument a pseudo takes depends on its name:
+/* Which argument a pseudo-extension takes depends on its name:
      :has, :is, :not                    selector-list
-     :attr                              attribute, spaces allowed
+     :attr                              attribute-selector, spaces allowed
      :rel                               NAME, read as a selector-list
-     :kind                              NAME
+     :source-type                       NAME
      :nth-child, :nth-last-child        NUMBER, then `of` and a selector-list,
                                         optional
      :first-child, :last-child,
      :only-child, :root, :scope,
-     a kind's name                      none
-   A kind's name is short for `:kind(NAME)`, on a target node only; a
-   pseudo-class of bake's own wins it, so `:kind(root)` reaches a kind named
-   `root`. */
-pseudo          ::= ":" NAME ( "(" pseudo-argument ")" )?
-pseudo-argument ::= selector-list | attribute | NUMBER ( "of" selector-list )?
+     a node type's name                 none
+   A node type's name is short for `:source-type(NAME)`, on a target node
+   only; a pseudo-extension of bake's own wins it, so `:source-type(root)`
+   reaches a node type named `root`. */
+pseudo-extension ::= ":" NAME ( "(" pseudo-argument ")" )?
+pseudo-argument ::= selector-list | attribute-selector | NUMBER ( "of" selector-list )?
 
 /* An attribute itself, alone only for `content`, an export's `file` or a
    list's positions; the parentheses keep the positions whose node matches.
    `::any` is every key, `any` reserved there as in a schema. */
-pseudo-element  ::= "::" ( NAME | "any" ) ( "(" filter+ ")" )?
+pseudo-node     ::= "::" ( NAME | "any" ) ( "(" subtype-selector+ ")" )?
 
 /* Expressions */
 

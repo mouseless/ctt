@@ -3,7 +3,7 @@
 A rule transforms a tree, or maps the source into the target: its
 [selectors](selector.md) pick nodes, as CSS picks elements, and its
 [declarations](declaration.md) give their attributes values. There are no `if`s:
-kinds and other filters live in the selector. Values can call the standard
+types and other tests live in the selector. Values can call the standard
 library's [functions](function.md), and map and target rules have a page of
 their own, [Target](target.md).
 
@@ -38,7 +38,7 @@ and nested rules:
 
 ```css
 @source {
-  type.entity {
+  class.entity {
     ui-data: { visible: true; }
     method#delete { dangerous: auto; }
   }
@@ -52,9 +52,9 @@ and nested rules:
 | `@target` | transform the target tree                | the target |
 
 Map and target rules see the source tree once every source rule has run
-([Transformation](transformation.md)). Their filters, `#x`, `.x` and `[x]`, read
-a target node's source, so on a node with none, written in place or imported,
-they never match, and its kind alone selects it
+([Transformation](transformation.md)). Their selectors, `#x`, `.x` and `[x]`,
+read a target node's source, so on a node with none, written in place or
+imported, they never match, and its type alone selects it
 ([Transformation](transformation.md#in-place-and-imported-nodes)). A run checks
 the syntax whole, and with no `@export` writes nothing.
 
@@ -64,23 +64,23 @@ A nested rule only selects, its selector relative to its parent, as in CSS
 nesting:
 
 ```css
-type.entity {
+class.entity {
   route: "/orders";
   ui-data { visible: false; }
 }
 
 /* without nesting */
-type.entity { route: "/orders"; }
-type.entity ui-data { visible: false; }
+class.entity { route: "/orders"; }
+class.entity ui-data { visible: false; }
 ```
 
 Selector lists pair each of the parent's selectors with each of the nested
 rule's:
 
 ```css
-type#order, type#line {
-  method, property { visible: true; }   /* type#order method, type#order property, */
-}                                       /* type#line method, type#line property */
+class#order, class#line {
+  method, property { visible: true; }   /* class#order method, class#order property, */
+}                                       /* class#line method, class#line property */
 ```
 
 Each nested rule is a rule of its own, and declarations and nested rules count
@@ -88,7 +88,7 @@ in the order they're written, so of two on an attribute in the same
 [order](layer.md#run-flow), the later wins:
 
 ```css
-type {
+class {
   & { rank: 1; }
   rank: 2;          /* wins: written after */
 }
@@ -98,11 +98,11 @@ In a node's `{ ... }`, a nested rule selects from the node the block builds, the
 one its attribute holds, at any depth, and its `&` is that node:
 
 ```css
-type.entity {
+class.entity {
   ui-route: {
     path: "/orders";
-    > ui-data { visible: false; }   /* type.entity::ui-route > * > ui-data */
-    &.public { exported: true; }    /* type.entity::ui-route > *.public */
+    > ui-data { visible: false; }   /* class.entity::ui-route > * > ui-data */
+    &.public { exported: true; }    /* class.entity::ui-route > *.public */
   }
 }
 ```

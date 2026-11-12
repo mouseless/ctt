@@ -25,11 +25,11 @@ target file ◀─┼─┼─ export ◀─ tree ◀─ rules ◀─┘  │ �
               └───────────────────────────────────┘
 ```
 
-A source tree, one type:
+A source tree, one class:
 
 ```json
 {
-  "types": [
+  "classes": [
     {
       "id": "Order",
       "properties": [
@@ -48,10 +48,10 @@ A source tree, one type:
 ```json
 {
   "properties": {
-    "types": { "type": "array", "items": { "$ref": "#/$defs/Type" } }
+    "classes": { "type": "array", "items": { "$ref": "#/$defs/Class" } }
   },
   "$defs": {
-    "Type": {
+    "Class": {
       "properties": {
         "id": { "type": "string" },
         "properties": { "type": "array", "items": { "$ref": "#/$defs/Property" } }
@@ -94,10 +94,10 @@ The sheet that runs on it:
 }
 
 @map {
-  /* a page per type */
-  :root { pages: select(type); }
+  /* a page per class */
+  :root { pages: select(class); }
 
-  /* each query page's table, its source the page's type */
+  /* each query page's table, its source the page's class */
   query-page table { columns: select(property:not(.hidden)); }
 }
 
@@ -105,7 +105,7 @@ The sheet that runs on it:
   /* every page is a query page */
   page { component: query-page; }
 
-  /* a query page is titled after its type's plural */
+  /* a query page is titled after its class's plural */
   query-page { title: plural(attr(id)); }
 
   /* a column is titled after its property */
@@ -185,3 +185,8 @@ The target tree it builds, a page with a table:
 Words come from CSS where it has one for the thing, otherwise from JavaScript,
 kebab-cased: `replace-all()` is JavaScript's `replaceAll`. The language invents
 a name only where neither has one.
+
+CSS comes first wherever it fits, and the language departs from it where CSS's
+word names something a tree doesn't have, such as an element or a class: a type
+selector names a node type, not an element type, and `.x` is an extension
+selector. [Selector](selector.md) lists each departure.

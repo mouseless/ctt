@@ -5,16 +5,17 @@
 > Not built yet: `any` as a name, unions and enums, `json`, `empty` on `json`,
 > and a schema file's `$` types but `$Mark` and `$Ref`.
 
-An attribute is a node's named value, declared in its [kind](schema.md#kind)'s
-block with its type. Below, `NAME` is a [name](sheet.md#names):
+An attribute is a node's named value, declared in its
+[node type](schema.md#node-type)'s block with its attribute type. Below, `NAME`
+is a [name](sheet.md#names):
 
 ```text
 <attribute> =
-──┬─ NAME ─┬── : ── <type> ──┬───────┬── ; ──▶
-  ╰─ any ──╯                 ├─ ? ───┤
-                             ╰─ * ───╯
+──┬─ NAME ─┬── : ── <attribute-type> ──┬───────┬── ; ──▶
+  ╰─ any ──╯                           ├─ ? ───┤
+                                       ╰─ * ───╯
 
-<type> =
+<attribute-type> =
 ──┬─┬─ <primitive> ──┬─┬──▶
   ▲ ├─ json ─────────┤ ▼
   │ ├─ <literal> ────┤ │
@@ -31,7 +32,7 @@ block with its type. Below, `NAME` is a [name](sheet.md#names):
 | `<cross-link>` | [Cross-link](cross-link.md) |
 
 ```css
-type {
+locale {
   id: string;
   dir: string?;
   aliases: string*;
@@ -50,31 +51,31 @@ type {
 As a name, `any` stands for any key, for key-value objects, as in `label-set`
 above; `` `any` `` names the key `any` ([Names](sheet.md#names)).
 
-Each section below shows what a [rule](declaration.md) can give that type.
+Each section below shows what a [rule](declaration.md) can give each type.
 
 A required attribute needs a value by the end of the run, or the run
 [fails](errors.md#required-missing), pointing to it.
 
-A rule whose selector names a kind, `type#order`, may give only that kind's
-attributes; any other is a [build error](errors.md#unknown-attribute). One
-naming no kind, `#order` or `*`, gives each attribute only to the nodes whose
-kind has it and skips the rest, as CSS ignores a property that doesn't apply.
-Its value must suit every kind that has the attribute, or it's a [type
-mismatch](errors.md#type-mismatch), and `empty` gives each node its own kind's
-empty value.
+A rule whose selector names a node type, `locale#en-us`, may give only that
+type's attributes; any other is a [build error](errors.md#unknown-attribute).
+One naming no type, `#en-us` or `*`, gives each attribute only to the nodes
+whose type has it and skips the rest, as CSS ignores a property that doesn't
+apply. Its value must suit every node type that has the attribute, or it's a
+[type mismatch](errors.md#type-mismatch), and `empty` gives each node its own
+type's empty value.
 
 ### Example
 
 ```css
 @source tree {
-  "types": [{ "id": "Order" }]
+  "locales": [{ "id": "ar-EG" }]
 }
 
 @source {
-  type#order {
-    dir: "sales";
-    aliases: "Purchase";
-    labels: { en: "Order"; fr: "Commande"; }
+  locale#ar-eg {
+    dir: "rtl";
+    aliases: "ar";
+    labels: { order: "طلب"; cancel: "إلغاء"; }
   }
 }
 ```
@@ -83,22 +84,22 @@ The tree stores each attribute under its key, and leaves out one given `none`. A
 rule writes a key in kebab case, found as [names](selector.md) are, case aside
 and dashes dropped. A block's `ui-data` is the key `uiData`, as a file writes
 it, so the two merge. A key under `any` is data, kept as the tree holds it, e.g.
-`Order` or `en-US`.
+`order` or `OrderLine`.
 
 <details>
 <summary>JSON Schema</summary>
 
-The `type` kind above, in a [schema file](schema.md#json-schema):
+The `locale` node type above, in a [schema file](schema.md#json-schema):
 
 ```json
 {
   "$defs": {
-    "Type": {
+    "Locale": {
       "properties": {
         "id": { "type": "string" },
         "dir": { "type": "string" },
         "aliases": { "type": "array", "items": { "type": "string" } },
-        "labels": { "$ref": "#/$defs/Type/$defs/LabelSet" }
+        "labels": { "$ref": "#/$defs/Locale/$defs/LabelSet" }
       },
       "required": ["id"],
       "$defs": {
@@ -130,7 +131,7 @@ The `type` kind above, in a [schema file](schema.md#json-schema):
 ```
 
 ```css
-type {
+badge {
   visible: true;             /* a default */
   size: number | "auto";     /* a union */
   severity: "low" | "high";  /* an enum */
@@ -163,12 +164,13 @@ string, `[]` to a list of any type, refs too, and `{}` to a child node or
 one is an [error](errors.md#type-mismatch):
 
 ```css
-type#order {
+locale#ar-eg {
   dir: empty;        /* "" */
   aliases: empty;    /* [] */
   labels: empty;     /* {} */
-  settings: empty;   /* {} */
 }
+
+badge { settings: empty; }   /* {} */
 ```
 
 `|` joins types into a union, and an enum joins strings the same way. Rules give
@@ -183,11 +185,11 @@ types makes it optional, as `?` does.
 
 ```css
 @source tree {
-  "types": [{ "id": "Order" }]
+  "badges": [{ "id": "New" }]
 }
 
 @source {
-  type#order {
+  badge#new {
     size: "auto";
     severity: "high";
     settings: { "pageSize": 10 };
@@ -203,7 +205,7 @@ The tree stores a value as it is, and `json` as written.
 ```json
 {
   "$defs": {
-    "Type": {
+    "Badge": {
       "required": ["visible", "size", "severity"],
       "properties": {
         "visible": { "type": "boolean", "default": true },
@@ -236,17 +238,16 @@ starts as `[]`; a block's never is, so it's missing until a rule adds to it.
 
 ```css
 @source {
-  type { aliases: "Purchase"; }             /* add */
-  type { aliases: "Sale", "Purchase"; }     /* add; Purchase kept once */
-  type { aliases: exclude("Sale"); }        /* take out */
-  type#money { aliases: empty; }            /* empty */
-  type#money { aliases: "Cash"; }           /* then add */
+  locale { aliases: "en"; }                 /* add */
+  locale { aliases: "en-GB", "en"; }        /* add; en kept once */
+  locale { aliases: exclude("en-GB"); }     /* take out */
+  locale#en-us { aliases: empty; }          /* empty */
+  locale#en-us { aliases: "us"; }           /* then add */
 }
 ```
 
-In a schema file, a list is an array of `items`, as the
-`type` kind's JSON Schema above shows; in the tree, an array, e.g.
-`"aliases": ["Purchase"]`.
+In a schema file, a list is an array of `items`, as the `locale` node type's
+JSON Schema above shows; in the tree, an array, e.g. `"aliases": ["en"]`.
 
 ---
 

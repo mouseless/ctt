@@ -3,36 +3,50 @@
 > [!WARNING]
 >
 > Not built yet: `->` across a relation, `~`, `::x` but as a step to a child
-> node or a ref, positions, `:is()`, `:not()`, `:has()`, kind filters, `..x`,
-> `:rel()`, `:scope`, `:root`, `#(...)`, computed operands, `<`, `<=`, `>`, `>=`
-> in a filter, and the [error](errors.md#dot-filter) of `.x` on what isn't a
-> mark, a child node or a ref.
+> node or a ref, positions, `:is()`, `:not()`, `:has()`, `:source-type()`,
+> `..x`, `:rel()`, `:scope`, `:root`, `#(...)`, computed operands, `<`, `<=`,
+> `>`, `>=` in an attribute selector, the [error](errors.md#extension-selector)
+> of `.x` on what isn't a mark, a child node or a ref, and the
+> [error](errors.md#selector-on-value) of selectors on what holds a value.
 
 A selector picks the nodes a [rule](rule.md) applies to, as CSS picks elements:
 
 ```text
-type.entity method#delete[id^="Del"]
-│    │      │     │      └ attribute filter
-│    │      │     └ ID
-│    │      └ element: a kind
-│    └ mark or child node filter: [entity]
-└ element; a space walks down to a node under it
+class.entity method#delete[id^="Del"]
+│     │      │     │      └ attribute selector
+│     │      │     └ ID selector
+│     │      └ type selector: a node type
+│     └ extension selector: a mark or a child node, [entity]
+└ type selector; a space walks down to a node under it
 ```
 
-A selector is compounds joined by combinators, and a compound is an element and
-its filters, `KIND` being a kind's [name](sheet.md#names):
+Selectors keep CSS's names, but a tree has nodes and extensions where a document
+has elements and classes, so the names built on those change:
+
+| CSS               | Here               | Why                                            |
+| ----------------- | ------------------ | ---------------------------------------------- |
+| element type      | node type          | a tree holds nodes, not elements               |
+| subclass selector | subtype selector   | it narrows a node type to some of its nodes    |
+| class selector    | extension selector | `.x` tests an extension, not a class           |
+| pseudo-class      | pseudo-extension   | `:x` tests what acts as an extension, unstored |
+| pseudo-element    | pseudo-node        | `::x` is an attribute acting as a node         |
+
+As in CSS, a selector list holds complex selectors, a complex selector is
+compound selectors joined by combinators, and a compound selector is a type
+selector and its subtype selectors, `TYPE` being a node type's
+[name](sheet.md#names):
 
 ```text
-<selectors> =
-──┬── <selector> ──┬──▶
-  ▲                ▼
-  ╰────── , ───────╯
+<selector-list> =
+──┬── <complex-selector> ──┬──▶
+  ▲                        ▼
+  ╰────────── , ───────────╯
 
-<selector> =
-──┬─────┬── <compound> ──┬──────────────────────────────────┬──▶
-  ╰─ > ─╯                ╰─┬── <combinator> ── <compound> ──┤
-                           ▲                                ▼
-                           ╰────────────────────────────────╯
+<complex-selector> =
+──┬─────┬── <compound-selector> ──┬───────────────────────────────────────────┬──▶
+  ╰─ > ─╯                         ╰─┬── <combinator> ── <compound-selector> ──┤
+                                    ▲                                         ▼
+                                    ╰─────────────────────────────────────────╯
 
 <combinator> =
 ──┬─ SPACE ─┬──▶
@@ -40,81 +54,82 @@ its filters, `KIND` being a kind's [name](sheet.md#names):
   ├─ -> ────┤
   ╰─ ~ ─────╯
 
-<compound> =
-──┬───────────────────┬──┬────────────────┬──┬────────────────────┬──▶
-  ├─┬─ KIND ─┬──┬─────┤  ╰─┬── <filter> ──┤  ╰─ <pseudo-element> ─╯
-  │ ╰─ * ────╯  ╰─ & ─┤    ▲              ▼
-  ╰─ & ───────────────╯    ╰──────────────╯
+<compound-selector> =
+──┬───────────────────┬──┬──────────────────────────┬──┬─────────────────┬──▶
+  ├─┬─ TYPE ─┬──┬─────┤  ╰─┬── <subtype-selector> ──┤  ╰─ <pseudo-node> ─╯
+  │ ╰─ * ────╯  ╰─ & ─┤    ▲                        ▼
+  ╰─ & ───────────────╯    ╰────────────────────────╯
 ```
 
-| Nonterminal        | Defined in                          |
-| ------------------ | ----------------------------------- |
-| `<filter>`         | [Filters](#filters)                 |
-| `<pseudo-element>` | [Pseudo-elements](#pseudo-elements) |
+| Nonterminal          | Defined in                              |
+| -------------------- | --------------------------------------- |
+| `<subtype-selector>` | [Subtype selectors](#subtype-selectors) |
+| `<pseudo-node>`      | [Pseudo-nodes](#pseudo-nodes)           |
 
 ```css
-type.entity method#delete { dangerous: auto; }   /* two compounds, a space between */
-type#order, type#line { entity: auto; }          /* two selectors */
-.entity method#delete { dangerous: auto; }       /* no element: any kind */
+class.entity method#delete { dangerous: auto; }   /* two compounds, a space between */
+class#order, class#line { entity: auto; }         /* two selectors */
+.entity method#delete { dangerous: auto; }        /* no type selector: any type */
 
-type.entity {
-  > method#delete { dangerous: auto; }           /* type.entity > method#delete */
-  module & { route: "/modules"; }                /* module type.entity */
+class.entity {
+  > method#delete { dangerous: auto; }            /* class.entity > method#delete */
+  module & { route: "/modules"; }                 /* module class.entity */
 }
 ```
 
-The element is a kind of the tree the rule walks. `*`, or no element, means any
-node but `:root`: `.entity` is `*.entity`.
+A type selector names a node type of the tree the rule walks. `*`, the universal
+selector, or none means any node but `:root`: `.entity` is `*.entity`.
 
-`&` is the parent rule's node, as [scope](#scope) says. A kind before it narrows
-it, where the parent names none; anywhere else, it's an
+`&` is the parent rule's node, as [scope](#scope) says. A type selector before
+it narrows it, where the parent names none; anywhere else, it's an
 [error](errors.md#syntax-error):
 
 ```css
 .entity {
-  type& { }     /* type.entity */
-  &type { }     /* error: the kind goes first */
+  class& { }    /* class.entity */
+  &class { }    /* error: the type goes first */
 }
 
-type {
-  method& { }   /* error: type names a kind already */
+class {
+  method& { }   /* error: class names a type already */
 }
 ```
 
 A selector inside `select()`, `:has()` or a nested rule is relative to the node
 it starts from, and may start with `>`, or with `::x`, that node's own
-attribute, e.g. `select(::locates -> type)`.
+attribute, e.g. `select(::locates -> class)`.
 
-## Filters
+## Subtype selectors
 
-Below, `ID` is a node's [ID](tree.md#id), `EXTENSION` a
-[mark](extension.md#marks)'s, [child node](extension.md#child-nodes)'s or
-[ref](cross-link.md#references)'s name, or a [role](cross-link.md#roles)'s,
-`RELATION` a [relation](cross-link.md#relations)'s, and `ATTRIBUTE` any
-attribute's. `NAME` and `ARGUMENT` are a pseudo-class's, as the table further
-down lists:
+`#x` is an ID selector, `.x` an extension selector, `[x]` an attribute selector
+and `:x` a pseudo-extension. Below, `ID` is a node's [ID](tree.md#id),
+`EXTENSION` a [mark](extension.md#marks)'s,
+[child node](extension.md#child-nodes)'s or [ref](cross-link.md#references)'s
+name, or a [role](cross-link.md#roles)'s, `RELATION` a
+[relation](cross-link.md#relations)'s, and `ATTRIBUTE` any attribute's. `NAME`
+and `ARGUMENT` are a pseudo-extension's, as the table further down lists:
 
 ```text
-<filter> =
-──┬─ # ── ID ─────────────────────────────────┬──▶
-  ├─ #( ── <value> ── ) ──────────────────────┤
-  ├─ . ── EXTENSION ──┬───────────────────────┤
-  │                   ╰─ ( ── <filters> ── ) ─┤
-  ├─ .. ── RELATION ──────────────────────────┤
-  ├─ [ ── <attribute-filter> ── ] ────────────┤
-  ╰─ <pseudo-class> ──────────────────────────╯
+<subtype-selector> =
+──┬─ # ── ID ───────────────────────────────────────────┬──▶
+  ├─ #( ── <value> ── ) ────────────────────────────────┤
+  ├─ . ── EXTENSION ──┬─────────────────────────────────┤
+  │                   ╰─ ( ── <subtype-selectors> ── ) ─┤
+  ├─ .. ── RELATION ────────────────────────────────────┤
+  ├─ [ ── <attribute-selector> ── ] ────────────────────┤
+  ╰─ <pseudo-extension> ────────────────────────────────╯
 
-<filters> =
-──┬── <filter> ──┬──▶
-  ▲              ▼
-  ╰──────────────╯
+<subtype-selectors> =
+──┬── <subtype-selector> ──┬──▶
+  ▲                        ▼
+  ╰────────────────────────╯
 
-<attribute-filter> =
-ATTRIBUTE ──┬────────────────────────────┬──▶
-            ├─ <operator> ── <operand> ──┤
-            ╰─ <filters> ────────────────╯
+<attribute-selector> =
+ATTRIBUTE ──┬────────────────────────────────┬──▶
+            ├─ <attr-matcher> ── <operand> ──┤
+            ╰─ <subtype-selectors> ──────────╯
 
-<operator> =
+<attr-matcher> =
 ──┬─ = ──┬──▶
   ├─ ^= ─┤
   ├─ $= ─┤
@@ -132,7 +147,7 @@ ATTRIBUTE ──┬────────────────────�
   ├─ false ───────────────┤
   ╰─ ( ── <value> ── ) ───╯
 
-<pseudo-class> =
+<pseudo-extension> =
 : ── NAME ──┬──────────────────────────┬──▶
             ╰─ ( ── ARGUMENT ── ) ─────╯
 ```
@@ -148,10 +163,10 @@ exactly, and a [generated ID](tree.md#id) is matched by a prefix of 6 lowercase
 hex digits at least:
 
 ```css
-type#order-line                           /* OrderLine */
-type#order\.line                          /* Order.Line, a dot in its name */
-type#`OrderLine`                          /* OrderLine only, matched exactly */
-type#`List<T>`                            /* symbols, as the tree writes them */
+class#order-line                          /* OrderLine */
+class#order\.line                         /* Order.Line, a dot in its name */
+class#`OrderLine`                         /* OrderLine only, matched exactly */
+class#`List<T>`                           /* symbols, as the tree writes them */
 ui-route#x23fd9a                          /* a generated ID, by a prefix of it */
 method#(var(--initializer-names))         /* With, from a custom property */
 ```
@@ -161,35 +176,35 @@ method#(var(--initializer-names))         /* With, from a custom property */
 > Inside `#(...)` and a computed operand, `:scope` is still the rule's node, so
 > `attr()`, `var()`, `select()` and `part()` read it, not the node being tested,
 > and on a target its source, as `attr()` always does. In a rule's own selector,
-> the rule's node is the one it applies to, its last compound:
+> the rule's node is the one it applies to, its last compound selector:
 >
 > ```css
-> type.entity {
->   queried-by: first(select(:root type#(plural(attr(name)))));   /* Orders, for Order */
+> class.entity {
+>   queried-by: first(select(:root class#(plural(attr(name)))));   /* Orders, for Order */
 > }
 > ```
 
-An attribute filter compares an attribute to a value, or tests it:
+An attribute selector compares an attribute to a value, or tests it:
 
 ```css
 method[id^="Get"]                 /* starts with */
 property[id$="Description"]       /* ends with */
-type[id*="Order"]                 /* contains */
-type[id="Order"]                  /* is, exactly: case and all */
-type[aliases~="Sale"]             /* a list holding it */
-type[abstract=false]              /* numbers and booleans are bare */
-type[rank]                        /* truthy */
+class[id*="Order"]                /* contains */
+class[id="Order"]                 /* is, exactly: case and all */
+class[aliases~="Sale"]            /* a list holding it */
+class[abstract=false]             /* numbers and booleans are bare */
+class[rank]                       /* truthy */
 [value>=100][value<200]           /* a range, as media queries write it */
-type.entity                       /* has the mark, as [entity] */
+class.entity                      /* has the mark, as [entity] */
 property[ui-data.visible]         /* its child node's attribute: [ui-data[visible]] */
 parameter[method#update]          /* its parent: a parameter of update */
 property[property-type[is-enum]]  /* across a ref */
 ```
 
-Text is always quoted and compared as written, and `^=`, `$=` and `*=` compare
-characters, not words. `~=` matches a list holding the value, as CSS's matches a
-word in a list of them. `<`, `<=`, `>` and `>=` compare numbers; a missing or
-non-number attribute fails.
+Text is always quoted and compared as written, and the matchers `^=`, `$=` and
+`*=` compare characters, not words. `~=` matches a list holding the value, as
+CSS's matches a word in a list of them. `<`, `<=`, `>` and `>=` compare numbers;
+a missing or non-number attribute fails.
 
 `(...)` computes the operand from the rule's node, as `#(...)` does a name:
 
@@ -207,95 +222,104 @@ wouldn't do, since the schema's defaults fill required attributes in:
 
 `.x` is `[x]` on a mark, a child node or a ref; on primitive data, a primitive,
 a list of them or `json`, or on a relation it's an
-[error](errors.md#dot-filter), as are filters on a list of marks, whose items
-are values: `[tags~="sale"]` tests one. `.x(filters)` is `[x[filters]]`, and
+[error](errors.md#extension-selector). `.x(selectors)` is `[x[selectors]]`, and
 `[a.b]` is `[a[b]]`:
 
 ```css
-type.entity                        /* a mark that's truthy */
+class.entity                       /* a mark that's truthy */
 property.ui-data                   /* a child node that's there */
 property.owner                     /* a ref pointing at a node */
 method.api-action([method="GET"])  /* a child node, or one item of a list, passing */
 property.owner(.entity)            /* the node a ref points at, passing */
 ```
 
-In `[x ...]`, the filters after `x` test the node it holds or points at, in
-any order, as a compound's do, so `[a.b#x]` is `[a#x.b]`: `#x` tests `a`'s node,
-not `b`'s. An operator compares `x` itself, so it follows `x` alone; a filter
-on what `x`'s node holds nests in brackets:
+In `[x ...]`, the selectors after `x` test the node it holds or points at, in
+any order, as a compound selector's do, so `[a.b#x]` is `[a#x.b]`: `#x` tests
+`a`'s node, not `b`'s. A matcher compares `x` itself, so it follows `x` alone; a
+selector on what `x`'s node holds nests in brackets:
 
 ```css
 property[ui-data.visible#main]     /* a ui-data, #main, that has .visible */
 property[ui-data[path="orders"]]   /* its ui-data's path, not [ui-data.path="orders"] */
 ```
 
-`..x` has the relation `x`, `[x[...]]` filters its far end, as across a ref,
+A mark, a primitive or a list of either holds a value, not a node, so selectors
+after it are an [error](errors.md#selector-on-value): `[tags~="sale"]` tests a
+list of marks, and `[rank]` a number:
+
+```css
+class.entity([id="x"])   /* error: entity is a mark */
+class[rank.ranked]       /* error: rank is a number */
+```
+
+`..x` has the relation `x`, `[x[...]]` tests its far end, as across a ref,
 `.role` on the far end is one, and `::x ->` crosses it
 ([Cross-link](cross-link.md#relations)).
 
-Functions never filter: a selector reads attributes, and a function only gives a
-value. Order is free within a compound; `.a.b` and several brackets mean "and",
-`:is(.a, .b)` "or".
+Functions never select: a selector reads attributes, and a function only gives a
+value. Order is free within a compound selector; `.a.b` and several brackets
+mean "and", `:is(.a, .b)` "or".
 
-### Pseudo-classes
+### Pseudo-extensions
 
-Every short filter has a long form, a pseudo-class, spaces allowed but not
+Every short selector has a long form, a pseudo-extension, spaces allowed but not
 needed: `[id^="Get"]` is `:attr(id ^= "Get")`, `.entity` is `:attr(entity)`,
-`..label` is `:rel(label)`, and `:method` is `:kind(method)`. Bake's own
-pseudo-classes win a short form, so `:root` is the tree's top node, while
-`:kind(root)` reaches a kind named `root`. A pseudo-class's argument depends on
-its name:
+`..label` is `:rel(label)`, and `:method` is `:source-type(method)`. Bake's own
+pseudo-extensions win a short form, so `:root` is the tree's top node, while
+`:source-type(root)` reaches a node type named `root`. A pseudo-extension's
+argument depends on its name:
 
-| Pseudo-class                  | Takes                                | Matches                                         |
-| ----------------------------- | ------------------------------------ | ----------------------------------------------- |
-| `:attr(...)`                  | an attribute filter, spaces allowed  | as `[...]`                                      |
-| `:rel(x)`                     | a relation's name                    | as `..x`                                        |
-| `:is(...)`, `:not(...)`       | selectors                            | any of them, or none                            |
-| `:has(...)`                   | selectors, relative to the node      | a node with a match under it                    |
-| `:kind(x)`, or `:x`           | a kind's name                        | a target node whose source is of that kind      |
-| `:first-child`, `:last-child` | nothing                              | a list's first or last position                 |
-| `:only-child`                 | nothing                              | a list's only position, first and last at once  |
-| `:nth-child(n of S)`          | a number, `of` selectors optional    | a list's nth position, from 1                   |
-| `:nth-last-child(n of S)`     | a number, `of` selectors optional    | a list's nth position, from its end             |
-| `:root`, `:scope`             | nothing                              | the tree's top node, the rule's own             |
+| Pseudo-extension              | Takes                                 | Matches                                        |
+| ----------------------------- | ------------------------------------- | ---------------------------------------------- |
+| `:attr(...)`                  | an attribute selector, spaces allowed | as `[...]`                                     |
+| `:rel(x)`                     | a relation's name                     | as `..x`                                       |
+| `:is(...)`, `:not(...)`       | selectors                             | any of them, or none                           |
+| `:has(...)`                   | selectors, relative to the node       | a node with a match under it                   |
+| `:source-type(x)`, or `:x`    | a node type's name                    | a target node whose source is of that type     |
+| `:first-child`, `:last-child` | nothing                               | a list's first or last position                |
+| `:only-child`                 | nothing                               | a list's only position, first and last at once |
+| `:nth-child(n of S)`          | a number, `of` selectors optional     | a list's nth position, from 1                  |
+| `:nth-last-child(n of S)`     | a number, `of` selectors optional     | a list's nth position, from its end            |
+| `:root`, `:scope`             | nothing                               | the tree's top node, the rule's own            |
 
 ## Combinators
 
 ```text
-type.entity  method#delete      a space walks children, at any depth
-type > property > ui-data       > steps into a child
-type::locates -> type.entity    -> crosses a ref or a relation
-method.initializer ~ method     ~ reaches later siblings
+class.entity  method#delete      a space walks children, at any depth
+class > property > ui-data       > steps into a child
+class::locates -> class.entity   -> crosses a ref or a relation
+method.initializer ~ method      ~ reaches later siblings
 ```
 
-`>` and `->` take one step each; the compound after either filters where it
-lands, `*` for any. A child is a node an attribute holds, alone or as a list's
-item, so `type > property` reaches the items of `properties`. A space never
-crosses refs or relations, so nothing walks in circles.
+`>` and `->` take one step each; the compound selector after either tests where
+it lands, `*` for any. A child is a node an attribute holds, alone or as a
+list's item, so `class > property` reaches the items of `properties`. A space
+never crosses refs or relations, so nothing walks in circles.
 
-## Pseudo-elements
+## Pseudo-nodes
 
 ```text
-<pseudo-element> =
-:: ──┬─ ATTRIBUTE ─┬──┬─────────────────────────┬──▶
-     ╰─ any ───────╯  ╰─ ( ── <filters> ── ) ───╯
+<pseudo-node> =
+:: ──┬─ ATTRIBUTE ─┬──┬───────────────────────────────────┬──▶
+     ╰─ any ───────╯  ╰─ ( ── <subtype-selectors> ── ) ───╯
 ```
 
-| Nonterminal | Defined in          |
-| ----------- | ------------------- |
-| `<filters>` | [Filters](#filters) |
+| Nonterminal           | Defined in                              |
+| --------------------- | --------------------------------------- |
+| `<subtype-selectors>` | [Subtype selectors](#subtype-selectors) |
 
-`::x` is attribute `x` as a part of its node, as a CSS pseudo-element is a part
-of an element. Alone, it's only for [`content`](declaration.md#content), an
-export's `file`, or a list's positions; otherwise it starts a step:
+`::x`, a pseudo-node, is attribute `x` as a part of its node, as CSS's
+pseudo-element is a part of an element. Alone, it's only for
+[`content`](declaration.md#content), an export's `file`, or a list's positions;
+otherwise it starts a step:
 
 ```css
-type::locates -> type                       /* the type a query locates */
+class::locates -> class                     /* the class a query locates */
 page-title::actions(:method.initializer)    /* positions holding an initializer */
-type::keys(:first-child) -> property        /* the first key */
+class::keys(:first-child) -> property       /* the first key */
 ```
 
-`::any` is every key a kind's `any` holds, as `*` is every element, for
+`::any` is every key a node type's `any` holds, as `*` is every node, for
 key-value objects, on a target its source's keys
 ([Transformation](transformation.md#any-key)); [`part(key)`](function.md#part)
 gives each one's name:
@@ -312,8 +336,8 @@ under it. A list's positions are its children, counted as CSS counts them: every
 position, or with `of S` only those matching `S`:
 
 ```css
-type::methods(:nth-child(1 of .potential-action):nth-last-child(1 of .potential-action))   /* the only potential action */
-type:has(::values(:nth-child(4)))                                                          /* four values or more */
+class::methods(:nth-child(1 of .potential-action):nth-last-child(1 of .potential-action))   /* the only potential action */
+class:has(::values(:nth-child(4)))                                                          /* four values or more */
 ```
 
 ## Scope
@@ -323,25 +347,25 @@ type:has(::values(:nth-child(4)))                                               
 that isn't nested, `&` is `:scope`, as in CSS. `:root` is the tree's top node.
 
 A nested rule's selector starts at the parent's node, a `>` stepping to a child
-only; any other starts at `:root`, so `> type` is `:root > type`, a top-level
-node. `&` may stand in any compound of a selector,
+only; any other starts at `:root`, so `> class` is `:root > class`, a top-level
+node. `&` may stand in any compound selector of a complex selector,
 [once](errors.md#double-ampersand), and puts the parent's selector there, as
-written, so a space matters: `&#hit` is `type.entity#hit`, and `& #hit` a `#hit`
-under it:
+written, so a space matters: `&#hit` is `class.entity#hit`, and `& #hit` a
+`#hit` under it:
 
 ```css
-type.entity {
-  > method { }            /* type.entity > method */
-  &.query { }             /* type.entity.query, the same compound */
-  &::ui-route { }         /* type.entity::ui-route */
-  module & { }            /* module type.entity */
-  module & > method { }   /* module type.entity > method */
+class.entity {
+  > method { }            /* class.entity > method */
+  &.query { }             /* class.entity.query, the same compound selector */
+  &::ui-route { }         /* class.entity::ui-route */
+  module & { }            /* module class.entity */
+  module & > method { }   /* module class.entity > method */
 }
 ```
 
 ## On a target
 
-Every filter of a target rule reads the node's
+Every subtype selector of a target rule reads the node's
 [attached source](tree.md#target-tree), never the target node:
 
 ```css
@@ -350,10 +374,11 @@ page:has(property#id)              /* its source has an Id property */
 page-title::actions(:only-child)   /* the only position map rules filled */
 ```
 
-A list's positions are the one part of the target a filter counts.
+A list's positions are the one part of the target a selector counts.
 
-A source node, `select()` included, takes
-[no kind filter](errors.md#kind-filter-on-source): its element names its kind.
+A source node, `select()` included, takes no
+[`:source-type()`](errors.md#source-type-on-source): its type selector names its
+type.
 
 > [!IMPORTANT]
 >

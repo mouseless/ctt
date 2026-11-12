@@ -13,7 +13,7 @@ From this source tree:
 
 ```json
 {
-  "types": [
+  "classes": [
     { "id": "Order", "query": true },
     { "id": "Audit" }
   ]
@@ -28,12 +28,12 @@ these rules:
 }
 
 @map {
-  /* a page per query type: only `Order` in the sample */
-  :root { pages: select(type.query); }
+  /* a page per query class: only `Order` in the sample */
+  :root { pages: select(class.query); }
 }
 
 @target {
-  /* pages of query types become `query-page` */
+  /* pages of query classes become `query-page` */
   page.query { component: query-page; }
 
   /* title out of id: Order -> Orders */
@@ -64,7 +64,7 @@ does; its value is source nodes:
 
 ```css
 @map {
-  :root { pages: select(type.query); }
+  :root { pages: select(class.query); }
 
   page.query page-title {
     actions: select(::locates -> * method.initializer, method[is-public]);
@@ -104,7 +104,7 @@ A path reads from the outside in. `page::title` is page's own attribute, while
 `page ::title`, with a space, is any `::title` below a page; a path not starting
 at `:root` matches anywhere. A rule reaching a node hits what's there however it
 got there, built in place or by another rule, whenever it's built. Data and
-action kinds (`context-data`, `remote-action`, ...) come from the component
+action types (`context-data`, `remote-action`, ...) come from the component
 dump, `components.bake` ([Packages](../packages.md#npm)), like any other; the
 language names none.
 

@@ -5,8 +5,8 @@ Sheets in the language of [language/](language/README.md); none bakes yet, since
 
 ## Every at-rule
 
-One sheet using every at-rule: types with an ID are entities, each queried by
-the type named after its plural; a query's page lists its entity's updater
+One sheet using every at-rule: classes with an ID are entities, each queried by
+the class named after its plural; a query's page lists its entity's updater
 methods as action buttons, and those buttons get labels.
 
 ```css
@@ -20,9 +20,9 @@ methods as action buttons, and those buttons get labels.
 }
 
 @source schema {
-  type {
+  class {
     entity: mark?;
-    locates: rel(type, locatable) opposite(queried-by, query)?;
+    locates: rel(class, locatable) opposite(queried-by, query)?;
   }
   method { updater: mark?; }
 }
@@ -47,19 +47,19 @@ methods as action buttons, and those buttons get labels.
 }
 
 @source {
-  /* types with an id are entities */
-  type:has(property#id) { entity: auto; }
+  /* classes with an id are entities */
+  class:has(property#id) { entity: auto; }
 
   /* methods that aren't getters change state: they're updaters */
   method:not([name^="Get"]) { updater: auto; }
 
-  type.entity {
-    queried-by: first(select(:root type#(plural(attr(name)))));
+  class.entity {
+    queried-by: first(select(:root class#(plural(attr(name)))));
   }
 }
 
 @map {
-  :root { pages: select(type.query); }
+  :root { pages: select(class.query); }
 
   /* the entity's updaters show up as title actions */
   page.query page-title { actions: select(::locates -> * method.updater); }
@@ -193,7 +193,7 @@ actions column rules would match nothing. Both also use a `theme` tier and an
 
 ```css
 @map {
-  /* return-type is a ref to the listed item type */
+  /* return-type is a ref to the listed item class */
   data-table:method::columns {
     content: select(::return-type -> * property.ui-data);
   }

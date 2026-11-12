@@ -97,12 +97,12 @@ OrderLine no Delete. The question: `bake inspect annotations
 
 | Snippet                                         | Valid | Why                                                                   |
 | ----------------------------------------------- | ----- | --------------------------------------------------------------------- |
-| `type.entity([rank])`                           | yes   | an annotation filter with a filter on its own property                |
+| `type.entity([rank])`                           | yes   | an annotation selector with a selector on its own property            |
 | `type.entity([base#order])`                     | no    | an annotation's properties hold values, not members                   |
-| `[name$="Description"]` / `[name$=description]` | first | text in a filter is always quoted                                     |
+| `[name$="Description"]` / `[name$=description]` | first | text in a selector is always quoted                                   |
 | `add: ui-route { path: orders; }`               | no    | text needs quotes                                                     |
 | `add: ui-route { path: "orders" }`              | no    | `;` is required before `}`                                            |
-| `parameter[method#approve]`                     | yes   | an owner, reached by its kind's name                                  |
+| `parameter[method#approve]`                     | yes   | an owner, reached by its type's name                                  |
 | `parameter[method[type#order]]`                 | yes   | the method's owner, in nested brackets                                |
 | `type#order { add: ui-route; }` alone           | no    | it parses, but `path` isn't nullable and must be set by the run's end |
 | `rank: "1";`                                    | no    | `rank` takes a number                                                 |

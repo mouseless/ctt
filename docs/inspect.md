@@ -7,7 +7,7 @@
 bake inspect source 'method#cancel'                       # every attribute of cancel methods
 bake inspect source Order.Cancel --id                     # one node, by ref ID
 bake inspect source 'method#approve::dangerous' --misses  # why approve isn't dangerous
-bake inspect source 'type#order ui-route::path'           # one attribute's history
+bake inspect source 'class#order ui-route::path'          # one attribute's history
 bake inspect source '*' --misses > all.log                # everything, for every node
 bake inspect source rules/base.bake:8:3                   # what one rule touched
 ```
@@ -20,20 +20,20 @@ bake inspect <pass> <selector> [--id] [--misses] [--limit <n>]
 
 `::x` names one attribute, even on nodes lacking it:
 `'method#cancel::dangerous'`; a child node's attribute is the child node's,
-`'type#order ui-route::path'`. Quote `'*'`, or the shell expands it.
+`'class#order ui-route::path'`. Quote `'*'`, or the shell expands it.
 
 ## Reading an answer
 
 ```text
 $ bake inspect source Order.Cancel --id
-method Order.Cancel                     ← the node: kind, ref ID
+method Order.Cancel                     ← the node: type, ref ID
 + command                               ← an attribute: + it has it, - it doesn't
-    M±B+0000 +++ type.entity method#cancel -> rules/domain.bake:9:3
+    M±B+0000 +++ class.entity method#cancel -> rules/domain.bake:9:3
                  i state changes on entities are commands
 - dangerous
-    M±O+0000 --- type#order method#cancel -> rules/overrides.bake:3:3
+    M±O+0000 --- class#order method#cancel -> rules/overrides.bake:3:3
                  i can be reopened
-  X M±B+0000 +++ type.entity method#cancel -> rules/domain.bake:14:3 X
+  X M±B+0000 +++ class.entity method#cancel -> rules/domain.bake:14:3 X
   │              i can't be undone
   └ struck: overridden by the line above it
 ```
@@ -41,8 +41,8 @@ method Order.Cancel                     ← the node: kind, ref ID
 Lines are newest first; the top one won. Each reads:
 
 ```text
-M±O+0000 --- type#order method#cancel -> rules/overrides.bake:3:3
-│        │   │                           └ where the rule is
+M±O+0000 --- class#order method#cancel -> rules/overrides.bake:3:3
+│        │   │                            └ where the rule is
 │        │   └ its selector
 │        └ +++ built or mapped  --- none or excluded  ~~~ configured  ... missed
 └ when it ran: its order (below)
@@ -59,17 +59,17 @@ value the sheet writes as a word shows as written, `none` removing the attribute
 (`--- exclude("d")`). A miss says what the rule expected, in selector syntax:
 
 ```text
-$ bake inspect source 'type#order ui-route::path'
+$ bake inspect source 'class#order ui-route::path'
 ui-route Order.x23fd9a
 + path
-    M~O+0000 ~~~ "orders" type#order ui-route -> rules/overrides.bake:3:3
-  X M~B+0000 ~~~ "order" type.entity ui-route -> rules/domain.bake:8:3 X
+    M~O+0000 ~~~ "orders" class#order ui-route -> rules/overrides.bake:3:3
+  X M~B+0000 ~~~ "order" class.entity ui-route -> rules/domain.bake:8:3 X
   X ##INIT## ~~~ "ord" X                ← what the tree had
 
-$ bake inspect source 'type#order-line::entity' --misses
-type OrderLine
+$ bake inspect source 'class#order-line::entity' --misses
+class OrderLine
 - entity
-    M±B+0000 ... type#order-lines -> rules/base.bake:8:3
+    M±B+0000 ... class#order-lines -> rules/base.bake:8:3
                  i everything persisted is an entity
                  ! expected ID to be #order-lines but it is #order-line
 ```
@@ -84,7 +84,7 @@ without a value, so it can show why.
 | `(no rules hit; --misses shows why)` | no lines yet                                                   |
 | `(no rules hit or missed)`           | with `--misses`: no rule tries this node                       |
 | `(no rule gives dangerous)`          | with `--misses`: it lacks it, no rule tries                    |
-| `(node has no label)`                | `::label` on a node whose kind doesn't declare it              |
+| `(node has no label)`                | `::label` on a node whose type doesn't declare it              |
 | `! nothing changed`                  | it hit, but changed nothing: often a `none` ordered too early  |
 
 ## Reading an order
@@ -115,11 +115,11 @@ line.
 ## More
 
 ```text
-type Order
+class Order
 + note                                  ← a plain attribute
 + tags
-    M±B+0000 +++ type#order -> ...        ← a list of child nodes: every add since
-    M±B+0000 +++ type.entity -> ...         it was last emptied stands
+    M±B+0000 +++ class#order -> ...       ← a list of child nodes: every add since
+    M±B+0000 +++ class.entity -> ...        it was last emptied stands
 
 tag Order.sale                          ← an item with its ID given
 + label

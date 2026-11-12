@@ -54,9 +54,9 @@ starts from its [source](tree.md#target-tree). A list of nodes merges as any
 
 ```css
 @source {
-  type { keys: select(property#id); }           /* add */
-  type { keys: select(property#tenant-id); }    /* add */
-  type#order { keys: select(property#id); }     /* kept once */
+  class { keys: select(property#id); }           /* add */
+  class { keys: select(property#tenant-id); }    /* add */
+  class#order { keys: select(property#id); }     /* kept once */
 }
 ```
 
@@ -83,10 +83,10 @@ other call stand alone, a [syntax error](errors.md#syntax-error):
 
 ```css
 @source {
-  type#audit-log { keys: exclude(select(property#tenant-id)); }
-  type { aliases: exclude("Sale"); }
-  type { aliases: exclude("Sale", "Purchase"); }
-  type { aliases: exclude(var(--legacy-aliases)); }
+  class#audit-log { keys: exclude(select(property#tenant-id)); }
+  class { aliases: exclude("Sale"); }
+  class { aliases: exclude("Sale", "Purchase"); }
+  class { aliases: exclude(var(--legacy-aliases)); }
 }
 ```
 
@@ -103,9 +103,9 @@ node, `:scope` when left out, and nesting walks. On a target node it reads its
 [source](tree.md#target-tree):
 
 ```css
-attr(id)                  /* the node's ID */
-attr(id of attr(type))    /* its parent type's ID */
-attr(label, attr(id))     /* its label, or its ID without one */
+attr(id)                   /* the node's ID */
+attr(id of attr(class))    /* its parent class's ID */
+attr(label, attr(id))      /* its label, or its ID without one */
 attr(id of select(property))   /* each property's ID */
 ```
 
@@ -118,8 +118,8 @@ part ── ( ──┬─ key ─────┬── ) ──▶
 ```
 
 `part()` reads the attribute a rule stands on, its
-[pseudo-element](selector.md#pseudo-elements): `part(key)` its name, its key in
-the tree's JSON, and `part(content)` what it holds, as `content:` gives it, on a
+[pseudo-node](selector.md#pseudo-nodes): `part(key)` its name, its key in the
+tree's JSON, and `part(content)` what it holds, as `content:` gives it, on a
 target its source's. A rule selecting a node itself stands on the attribute the
 node sits in, as [`content`](declaration.md#content) does, so in a `locale`
 rule, `part(key)` gives `"locale"`:
@@ -175,7 +175,7 @@ set in [`@config`](config.md) collects from every rule:
 
 @source {
   /* a key only the browser looks up: a custom property holds it, never exported */
-  type[is-enum] enum-value { --key: add(--locale-keys, concat(attr(id of attr(type)), ".", attr(id))); }
+  class[is-enum] enum-value { --key: add(--locale-keys, concat(attr(id of attr(class)), ".", attr(id))); }
 }
 ```
 

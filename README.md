@@ -25,16 +25,15 @@ target file ◀─┼─┼─ export ◀─ tree ◀─ rules ◀─┘  │ �
 Selectors pick nodes, as CSS picks elements, and declarations give their
 attributes values.
 
-The implementation, in Crystal, applies sheets to JSON trees and exports JSON.
-A run starts from one entry sheet, `main.bake` by default. This one turns a
-source tree of types, shaped by `source.schema.json`, into a target tree of
-pages.
+The implementation, in Crystal, applies sheets to JSON trees and exports JSON. A
+run starts from one entry sheet, `main.bake` by default. This one turns a source
+tree of classes, shaped by `source.schema.json`, into a target tree of pages.
 
 `source.json`:
 
 ```json
 {
-  "types": [
+  "classes": [
     {
       "id": "Order",
       "properties": [
@@ -76,15 +75,15 @@ pages.
 }
 
 @map {
-  /* a page per type */
-  :root { pages: select(type); }
+  /* a page per class */
+  :root { pages: select(class); }
 
   /* a column per shown property */
   page { columns: select(property:not(.hidden)); }
 }
 
 @target {
-  /* a page is titled after its type's plural */
+  /* a page is titled after its class's plural */
   page { title: plural(attr(id)); }
 
   /* a column is titled after its property */
@@ -160,7 +159,7 @@ answers:
   misses: false
   members:
   - member: Order.Id
-    kind: property
+    type: property
     names:
     - name: hidden
       has: true

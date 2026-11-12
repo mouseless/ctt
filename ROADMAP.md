@@ -11,6 +11,16 @@ without, and its result steers product maturization.
 Every eval run adds its agent's spec gaps to this backlog. The item in progress
 is in [PLAN.md](PLAN.md), not here.
 
+## bake: Rename to CTT
+
+The project's name becomes CTT: Cihan's Tricky Translator, CSS-like Tree
+Transformer, Convention-based Typed Transducer and Cascading Two-pass Traverser,
+every reading meant. Everything that carries the name today changes with it: the
+repo, the docs' few mentions of it, and the binary, `cttt` (CTT Tool); and
+sheets take `.ctt` and `.ctts` alike, the entry sheet `main.ctt` or `main.ctts`.
+`.ctt` was MSN Messenger's contact list, defunct since 2013, so nothing current
+claims it.
+
 ## bake: CI on Windows
 
 Check bake on Windows in CI: the build and the suite run there too, and what
@@ -54,13 +64,13 @@ pass-through (PT) from a component to the parts under it (`TabbedPage` to
   a global order's label in inspect: `M±B+0000` keeps four digits, but a
   global offset spans 32 bits (`!global max` would print `+2147483637`), so it
   needs its own eight-character form, something like `########`
-- `inspect --misses` without `::x` doesn't say why a kind was skipped. A rule
-  whose selector names no kind (`#cancel { entity: auto; }`, `entity` a mark of
-  types only) skips a method `Order.Cancel` by design
-  ([attribute.md](docs/language/attribute.md)), so `inspect source '#cancel'
-  --misses` reads `(no rules hit or missed)`; with `::entity` it already says
-  `(method has no entity)`. Say it without `::x` too, under the rule's line:
-  `! entity is on type, not method`
+- `inspect --misses` without `::x` doesn't say why a node type was skipped. A
+  rule whose selector names no type (`#cancel { entity: auto; }`, `entity` a
+  mark of types only) skips a method `Order.Cancel` by design
+  ([attribute.md](docs/language/attribute.md)), so
+  `inspect source '#cancel' --misses` reads `(no rules hit or missed)`; with
+  `::entity` it already says `(method has no entity)`. Say it without `::x` too,
+  under the rule's line: `! entity is on type, not method`
 
 ---
 
@@ -107,8 +117,8 @@ values, one or more: a list function registers in `Functions::LISTS`, and
 ## bake: Any Child Nodes
 
 `any` on the source ([extension.md](docs/language/extension.md#child-nodes)): a
-child node of any kind, the rule naming it (`kind`, `kind { ... }`), `$Any` in a
-schema file, and the tree storing its kind under `$type`; export rules'
+child node of any type, the rule naming it (`badge`, `badge { ... }`), `$Any` in
+a schema file, and the tree storing its type under `$type`; export rules'
 `type-key` renames that key.
 
 ## bake: Export Rules
@@ -123,9 +133,9 @@ What the domain and REST sheets lean on most
 ([selector.md](docs/language/selector.md)):
 
 - `:not()`, `:has()`, `>` and `:is()`
-- attribute filters' range operators (`[value>=100]`) and computed operands
+- attribute selectors' range matchers (`[value>=100]`) and computed operands
   (`[id$=(var(--command-suffix))]`)
-- kind filters on target nodes (`button:method`)
+- `:source-type()` on target nodes (`button:method`)
 - `#(expr)`, the computed `#name`, a list matching any of its items: the coding
   styles' name options read a custom property through it
   (`method#(var(--initializer-names))`)
@@ -150,7 +160,7 @@ Build `rel()` and `opposite()` and test every source rule with real runs.
   ([selector.md](docs/language/selector.md))
 - `label`, `id-property` and `initializer` are annotations in baked, but the
   coverage sheets reach them as roles, so the node playing the part needs no
-  filtering: define them as one-way relations there
+  selecting: define them as one-way relations there
   (`label: rel(property, label)?;`)
 - every rule of the check's domain and REST sheets live, its `export.yml`
   holding baked's result for the model slice, and bake's output carrying every
@@ -167,9 +177,9 @@ milestone: source tree
 
 ## bake: More Targets
 
-UI is the first target schema; an API one (controllers, actions, parameters)
-and a database one follow with no new mechanism, as the target is the sheet's
-own kinds and exports. Open:
+UI is the first target schema; an API one (controllers, actions, parameters) and
+a database one follow with no new mechanism, as the target is the sheet's own
+node types and exports. Open:
 
 - .NET-specific API details (binding, route constraints): plain attributes the
   generator interprets, or plugin logic
@@ -197,11 +207,11 @@ stops being silent, the probe gap 7 runs hit:
   2026-11-11); only a `none` that removes nothing while a later step at the
   same order gives the value warns, an order warning as `reads-later` is
 - a declaration whose attribute no node the rule hits has is a build error in
-  both modes, unless the rule is `!optional`: `'abstrct' fits no node #order
-  hits`. It catches a typo in a rule naming no kind, which can't be checked when
-  it compiles (decided 2026-11-10); a hit node whose kind lacks the attribute
-  stays skipped, as attribute.md says, so `#order` on a type and a property is
-  fine
+  both modes, unless the rule is `!optional`:
+  `'abstrct' fits no node #order hits`. It catches a typo in a rule naming no
+  type, which can't be checked when it compiles (decided 2026-11-10); a hit node
+  whose type lacks the attribute stays skipped, as attribute.md says, so
+  `#order` on a type and a property is fine
 - `bake inspect <file:line:col> --misses`, a rule's location, explains it
   against every node it could reach, each with its expectation (decided
   2026-10-31, replacing a `--why-miss` option)
@@ -249,16 +259,6 @@ The AI benchmark drafted in [evals/README.md](evals/README.md).
 milestone: target tree
 
 ---
-
-## bake: Rename to CTT
-
-The project's name becomes CTT: Cihan's Tricky Translator, CSS-like Tree
-Transformer, Convention-based Typed Transducer and Cascading Two-pass Traverser,
-every reading meant. Everything that carries the name today changes with it: the
-repo, the docs' few mentions of it, and the binary, `cttt` (CTT Tool); and
-sheets take `.ctt` and `.ctts` alike, the entry sheet `main.ctt` or `main.ctts`.
-`.ctt` was MSN Messenger's contact list, defunct since 2013, so nothing current
-claims it.
 
 ## bake: Schema Exports
 
@@ -362,10 +362,10 @@ strict mode turning both into errors.
 
 ## bake: Infer Schema From Tree
 
-With no schema in the sheets, the run infers one from the source tree, so a
-tree alone is enough to start: a list's key names its items' kind, singular
-(`pages` holds `page` nodes), and each attribute takes its values' type. Could
-move up to right after the heavy probe.
+With no schema in the sheets, the run infers one from the source tree, so a tree
+alone is enough to start: a list's key names its items' node type, singular
+(`pages` holds `page` nodes), and each attribute takes its values' data type.
+Could move up to right after the heavy probe.
 
 ---
 

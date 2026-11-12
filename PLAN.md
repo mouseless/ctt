@@ -3,8 +3,9 @@
 The item in progress, from the language maturization milestone of
 [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** the first task under Before closing, `.x`'s `dot-filter`, its
-specs first. No grammar probe until the wrap-up, which runs one.
+**Pick up here:** the first task under Before closing, CSS's words: its docs are
+written and wait for the user's review; its specs come next. No grammar probe
+until the wrap-up, which runs one.
 
 ## bake: CSS-ify Schema Syntax
 
@@ -23,11 +24,26 @@ expected error or warning carries its [errors.md](docs/language/errors.md) code
 and wording. `evals/baked-coverage/` and `agent_docs_spec.cr` stay pending
 until Wrap up.
 
-- [ ] `.x` only on a mark, a child node or a ref: on primitive data (a
-      primitive, a list of them, `json`), a relation, or with filters on a list
-      of marks (`.tags(...)`), a
-      [`dot-filter`](docs/language/errors.md#dot-filter) error, with a case;
-      `MarkFilter` takes any attribute today
+- [ ] CSS's words, as the naming rule asks, settled 2026-11-12 and in the docs
+      ([selector.md](docs/language/selector.md)'s table of departures): "kind"
+      is "type" ("node type" where a data type could be meant; `TYPE`,
+      `<node-type>`, `$type` in a schema file, `type` in inspect's answers);
+      "filter" goes for CSS's selector names (type, subtype, ID, extension and
+      attribute selectors, `attr-matcher`, pseudo-extension, pseudo-node);
+      `:kind()` is `:source-type()`; codes `missing-node-type`,
+      `wrong-node-type`, `source-type-on-source`. Specs next: fixtures and
+      expectations renamed (`$kind`, inspect's `kind`, error codes and messages,
+      case folders named after filters), then code (classes, codes, messages,
+      [docs/architecture.md](docs/architecture.md)); the agent docs follow at
+      Wrap up
+- [ ] `.x` only on a mark, a child node or a ref, an
+      [`extension-selector`](docs/language/errors.md#extension-selector) error
+      on primitive data (a primitive, a list of them, `json`) or a relation, and
+      selectors after what holds a value, a
+      [`selector-on-value`](docs/language/errors.md#selector-on-value) error
+      (`.entity(...)`, `.tags(...)`, `[rank[...]]`), with cases; `MarkFilter`
+      takes any attribute today; `json` and relations aren't built, so their
+      shapes wait for them
 - [ ] the old `006-edit-instances`'s removal that changed nothing, as a case
       (`git show 231bb00:specs/04-extension/006-edit-instances/`)
 - [ ] `exclude(select(...))`, removing list items too, each list's numbers never
@@ -42,11 +58,11 @@ until Wrap up.
       agent probes, a few groups of pages and their cases each, reading only
       [docs/language/](docs/language/README.md) and `specs/`; findings reported
       first, then fixed as specs, then code
-- [ ] the sample grown with what this item built: in `sample/`, nested filters
+- [ ] the sample grown with what this item built: in `sample/`, nested selectors
       and their misses (`.x(...)`, `[x[...]]`), the parent's shadow attribute
       (`[method#update]`) and `&`, placed or pasting a step (`&::x`), for the
       `inspect` shows to answer; in `sample/showcase/error`, the new syntax
-      errors (`&node`, a kind before `&` on a parent naming one, a declaration
+      errors (`&node`, a type before `&` on a parent naming one, a declaration
       outside a rule, `[a.b="x"]`, a space after a marker)
 - [ ] the settled points not in the docs yet: in
       [cross-link.md](docs/language/cross-link.md#roles), a far end's attribute
@@ -58,7 +74,7 @@ until Wrap up.
       relation has an opposite; `~` on the source side only, for performance, no
       re-matching keeping the target build a single pass (revisit if a sheet
       truly needs the target's own structure); inline data free-form JSON;
-      inline kinds (`data-table--column`), as baked has such pairs, with no
+      inline node types (`data-table--column`), as baked has such pairs, with no
       better name without magic; numbers and operators waiting for a sheet
       needing them
 - [ ] go over every page of [docs/language/](docs/language/README.md) and do
@@ -75,14 +91,15 @@ until Wrap up.
 - [ ] `evals/baked-coverage/` and the evals' setups in the new syntax. The
       coverage sheets' rules take the answers settled 2026-11-09/10, whose
       numbers they no longer cite: ref lists `ref(type)*` (G2); `attr()` in a
-      filter reading the rule's node (G4); every `$def` a kind, so plain data is
-      child nodes (G5); `:nth-child(n of S)` and `:nth-last-child(n of S)` for
-      counts, not `:count()` (G10, U7); API values as API target nodes (G11, in
-      the roadmap's More Targets); calls in a target kind, not in JSON (G6's
-      rest); `error:` for assertions (G15); edits skipping kinds without the
-      attribute (U1); target values never read, so written from the members
-      (U3); data kinds as target schema kinds (U9); `add(--locale-keys, ...)`
-      for `l(...)` and runtime lookup keys (U14); backticks for exact names, ``
+      selector reading the rule's node (G4); every `$def` a node type, so plain
+      data is child nodes (G5); `:nth-child(n of S)` and
+      `:nth-last-child(n of S)` for counts, not `:count()` (G10, U7); API values
+      as API target nodes (G11, in the roadmap's More Targets); calls in a
+      target node type, not in JSON (G6's rest); `error:` for assertions (G15);
+      edits skipping node types without the attribute (U1); target values never
+      read, so written from the members (U3); data node types as target schema
+      node types (U9); `add(--locale-keys, ...)` for `l(...)` and runtime lookup
+      keys (U14); backticks for exact names, ``
       #`int?` `` (Q3); then `baked-coverage` comes off `IGNORED_FIXTURES`, left
       empty
 - [ ] the agent docs, [language.md](docs/agents/language.md),
@@ -124,7 +141,7 @@ until Wrap up.
       thousands of nodes without given IDs in long lists, compared with the run
       before this item: the load's type check and dropping of undeclared
       attributes, generated IDs hashed per node (`Node#id`, memoized), `#x` that
-      may be a generated prefix narrowing by kind instead of the name index
+      may be a generated prefix narrowing by node type instead of the name index
       (`NodeIndex`), and inspect's short IDs comparing each node with all its
       siblings (`Id#shown`, quadratic in a list's length); a slowdown fixed or
       recorded in [docs/speed.md](docs/speed.md). Measured 2026-11-11, debug

@@ -21,14 +21,14 @@ The target tree is built only when something needs it, an `@export target` or
 before any [export](export.md) runs, each node in the
 [phases](declaration.md#phases) its attributes take:
 
-1. A node's kind is known on entering it, from its schema or from a target
-   rule on its parent.
+1. A node's type is known on entering it, from its schema or from a target rule
+   on its parent.
 2. Its [custom properties](function.md#var) are set, each before its tier's
    builds, for its later rules and every node under it to read.
 3. The [map rules](target.md#map-rules) matching it give its attributes their
    source nodes, on any node at any depth, with a source or without.
 4. Its [target rules](target.md#target-rules) build: its child nodes, and their
-   kinds. Each child node is then built the same way, its whole subtree before
+   types. Each child node is then built the same way, its whole subtree before
    the next one.
 5. Its target rules configure its primitives, once its children are done.
 
@@ -51,7 +51,7 @@ left and each target node linked to its source. Entering `:root`:
 
 ```text
 (root)  · · · · · · · · · · · · · :root   ← pages mapped to Order
-╰─ type Order
+╰─ class Order
    ├─ property Id .hidden
    ├─ property Total
    ╰─ property PlacedAt
@@ -61,7 +61,7 @@ Entering `table`, the query page not configured yet:
 
 ```text
 (root)  · · · · · · · · · · · · · :root
-╰─ type Order · · · · · · · · ┬ · ╰─ page
+╰─ class Order  · · · · · · · ┬ · ╰─ page
    │                          ├  · · ╰─ query-page
    │                          ╰ · · · · ╰─ table   ← columns mapped
    ├─ property Id .hidden
@@ -73,7 +73,7 @@ Done, the query page configured last:
 
 ```text
 (root)  · · · · · · · · · · · · · :root
-╰─ type Order · · · · · · · · ┬ · ╰─ page
+╰─ class Order  · · · · · · · ┬ · ╰─ page
    │                          ├  · · ╰─ query-page "Orders"
    │                          ╰ · · · · ╰─ table
    ├─ property Id .hidden                  │
@@ -84,7 +84,7 @@ Done, the query page configured last:
 The same build, step by step:
 
 ```text
-:root                      map        pages: select(type)
+:root                      map        pages: select(class)
   page  Order              build      component: query-page
     query-page  Order      build      table, required, by itself
       table  Order         map        columns: select(property:not(.hidden))
@@ -97,16 +97,16 @@ The same build, step by step:
 
 A node's attributes are built as its [schema](schema.md) says:
 
-| Attribute                 | Built                                               |
-| ------------------------- | --------------------------------------------------- |
-| a primitive               | never: target rules configure it                    |
-| a required, concrete kind | by itself, its source the parent's unless mapped    |
-| a required `any`          | as the kind a target rule gives                     |
-| an optional kind          | only when a target rule gives it: `auto`, `{ ... }` |
-| an optional `any`         | only when a target rule gives it a kind, or `auto`  |
-| a list                    | empty, map rules adding its items                   |
-| a list of `any`           | as a list, a target rule giving each item its kind  |
-| any key, `any: ...`       | a key per key its source has, a primitive one empty |
+| Attribute                      | Built                                                   |
+| ------------------------------ | ------------------------------------------------------- |
+| a primitive                    | never: target rules configure it                        |
+| a required, concrete node type | by itself, its source the parent's unless mapped        |
+| a required `any`               | as the node type a target rule gives                    |
+| an optional node type          | only when a target rule gives it: `auto`, `{ ... }`     |
+| an optional `any`              | only when a target rule gives it a node type, or `auto` |
+| a list                         | empty, map rules adding its items                       |
+| a list of `any`                | as a list, a target rule giving each item its node type |
+| any key, `any: ...`            | a key per key its source has, a primitive one empty     |
 
 ### A primitive
 
@@ -122,7 +122,7 @@ Never built: target rules configure it, once the node's children are done.
 }
 ```
 
-### A required kind
+### A required node type
 
 Built by itself, its source the parent's unless a map rule maps another, as if
 `select(:scope)` filled it ([Tree](tree.md#target-tree)); the README's `table`
@@ -148,7 +148,7 @@ built, with no source.
 
 ### A required `any`
 
-Built as the kind a target rule gives.
+Built as the node type a target rule gives.
 
 ```css
 @target schema {
@@ -161,7 +161,7 @@ Built as the kind a target rule gives.
 }
 ```
 
-### An optional kind
+### An optional node type
 
 Built only when a target rule gives it, `auto` or `{ ... }`; a map rule alone
 gives it a source, not the node.
@@ -184,8 +184,8 @@ gives it a source, not the node.
 
 ### An optional `any`
 
-Built only when a target rule gives it a kind, or `auto`, which asks for it and
-leaves the kind to another rule, as a required `any` does:
+Built only when a target rule gives it a node type, or `auto`, which asks for it
+and leaves the node type to another rule, as a required `any` does:
 
 ```css
 @target schema {
@@ -221,8 +221,8 @@ Empty until map rules add its items, each a child node on its own source.
 
 ### A list of `any`
 
-As a list, each item needing its kind from a target rule, as a required `any`
-does; `::x(...)` picks the items by their source
+As a list, each item needing its node type from a target rule, as a required
+`any` does; `::x(...)` picks the items by their source
 ([Target](target.md#target-rules)).
 
 ```css
@@ -271,7 +271,7 @@ value only of the keys rules give:
 >
 > A required attribute no rule fills is an [error](errors.md#required-missing),
 > and so is a required `any`, or an item of a list of `any`, no target rule
-> gives a [kind](errors.md#missing-kind).
+> gives a [node type](errors.md#missing-node-type).
 
 ## In-place and imported nodes
 
@@ -282,7 +282,7 @@ allows, each child they add attached to its own source; a single child node no
 map rule fills has no source either, and a `select()` on it searches from the
 source's root, as if it started with `:root`. It merges with what map rules
 build by ID, as trees merge ([Tree](tree.md#merging)). Target rules hit it too,
-but a selector filtering on the source, `#x`, `.x` or `[x]`, never matches it:
+but a selector testing the source, `#x`, `.x` or `[x]`, never matches it:
 
 ```css
 @target schema {
@@ -299,12 +299,12 @@ but a selector filtering on the source, `#x`, `.x` or `[x]`, never matches it:
 }
 
 @map {
-  menu { items: select(type.query); }   /* from the source's root */
+  menu { items: select(class.query); }   /* from the source's root */
 }
 
 @target {
-  menu-item { label: plural(attr(id)); }   /* each item reads its type */
-  menu { title: "Menu"; }                  /* its kind selects it */
+  menu-item { label: plural(attr(id)); }   /* each item reads its class */
+  menu { title: "Menu"; }                  /* its type selects it */
   menu.entity { title: "Entities"; }       /* never: .entity reads a source */
 }
 ```

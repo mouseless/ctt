@@ -146,12 +146,12 @@ make one, joined by a space:
 
 ```css
 @source {
-  /* a base type is only ever extended */
-  type#base { abstract: true; }
+  /* a base class is only ever extended */
+  class#base { abstract: true; }
 
   // drafts stay out of menus,
   // whatever their module
-  type#draft { visible: false; }   // after a rule: just a comment
+  class#draft { visible: false; }   // after a rule: just a comment
 }
 ```
 

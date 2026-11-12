@@ -28,7 +28,7 @@ A build runs in stages, and stops after the first one with an error:
 └─────────┬─────────┘
           ▼
 ┌─────────┴─────────┐
-│ 4 check the rules ├── kinds, attributes, values
+│ 4 check the rules ├── node types, attributes, values
 └─────────┬─────────┘
           ▼
 ┌─────────┴─────────┐
@@ -41,7 +41,7 @@ its code:
 
 ```text
 $ bake
-main.bake:4:15: error: type has no attribute 'entty'; did you mean 'entity'? [unknown-attribute]
+main.bake:4:15: error: class has no attribute 'entty'; did you mean 'entity'? [unknown-attribute]
 main.bake:5:17: error: method has no attribute 'dangeros'; did you mean 'dangerous'? [unknown-attribute]
 ```
 
@@ -59,7 +59,7 @@ fine ([Cross-link](cross-link.md#references)).
 
 ```json
 {
-  "types": [
+  "classes": [
     {
       "id": "Order",
       "methods": [{ "id": "Cancel" }, { "id": "Cancel" }],
@@ -77,7 +77,7 @@ Give the nodes their own IDs, so the ref names one:
 
 ```json
 {
-  "types": [
+  "classes": [
     {
       "id": "Order",
       "methods": [{ "id": "Cancel" }, { "id": "CancelWithReason" }],
@@ -93,17 +93,17 @@ A list in brackets: lists take commas only. On a list attribute not typed
 `json`, brackets are this error, not `type-mismatch`.
 
 ```css
-type { aliases: ["Sale", "Purchase"]; }
+class { aliases: ["Sale", "Purchase"]; }
 ```
 
 ```text
-main.bake:1:17: error: a list takes no brackets; separate its values with commas [bracket-list]
+main.bake:1:18: error: a list takes no brackets; separate its values with commas [bracket-list]
 ```
 
 Separate the values with commas:
 
 ```css
-type { aliases: "Sale", "Purchase"; }
+class { aliases: "Sale", "Purchase"; }
 ```
 
 ## `call-failed`
@@ -113,21 +113,21 @@ or `exclude()` on an attribute that isn't a list, as the rules are checked. The
 message names the call and the value.
 
 ```css
-type { title: title(attr(rank)); }
-type { note: exclude("Sale"); }
+class { title: title(attr(rank)); }
+class { note: exclude("Sale"); }
 ```
 
 ```text
-main.bake:1:15: error: 'title()' takes text, not the number 3 of 'rank' [call-failed]
-main.bake:2:14: error: 'exclude()' takes items out of a list, and 'note' isn't one [call-failed]
+main.bake:1:16: error: 'title()' takes text, not the number 3 of 'rank' [call-failed]
+main.bake:2:15: error: 'exclude()' takes items out of a list, and 'note' isn't one [call-failed]
 ```
 
 Give the function what its [section](function.md) says it takes, here text and
 a list:
 
 ```css
-type { title: title(attr(id)); }
-type { aliases: exclude("Sale"); }
+class { title: title(attr(id)); }
+class { aliases: exclude("Sale"); }
 ```
 
 ## `declared-error`
@@ -148,46 +148,23 @@ main.bake:2:3: error: method 'Orders.Get': a GET action can't take a body [decla
 Change the tree or the rules so that no node matches, here by dropping the GET
 action's body parameter.
 
-## `dot-filter`
-
-`.x` on primitive data, a primitive, a list of them or `json`, which `[x]`
-tests, `.x(filters)` on a list of marks, whose values `[x~=...]` tests, or `.x`
-on a relation's side, which `..x` selects ([Cross-link](cross-link.md#reading)).
-
-```css
-type.rank { note: "ranked"; }
-type.label { note: "labelled"; }
-```
-
-```text
-main.bake:1:5: error: 'rank' is a number; '[rank]' tests its value [dot-filter]
-main.bake:2:5: error: 'label' is a relation; '..label' selects a type that has one [dot-filter]
-```
-
-Write `[x]` or `..x`:
-
-```css
-type[rank] { note: "ranked"; }
-type..label { note: "labelled"; }
-```
-
 ## `double-ampersand`
 
 `&` twice in a selector: it stands for the parent rule's node once
 ([Selector](selector.md#scope)).
 
 ```css
-type { & > & { rank: 1; } }
+class { & > & { rank: 1; } }
 ```
 
 ```text
-main.bake:1:12: error: '&' stands once in a selector [double-ampersand]
+main.bake:1:13: error: '&' stands once in a selector [double-ampersand]
 ```
 
 Keep one `&`:
 
 ```css
-type { & > method { rank: 1; } }
+class { & > method { rank: 1; } }
 ```
 
 ## `duplicate-id`
@@ -195,17 +172,40 @@ type { & > method { rank: 1; } }
 A list item given an ID another item of the list already has.
 
 ```css
-type#order { tags: { id: "new"; }, { id: "new"; }; }
+class#order { tags: { id: "new"; }, { id: "new"; }; }
 ```
 
 ```text
-main.bake:1:36: error: 'tags' already has an item 'new' [duplicate-id]
+main.bake:1:37: error: 'tags' already has an item 'new' [duplicate-id]
 ```
 
 Give each item its own ID, or leave it out to have one generated:
 
 ```css
-type#order { tags: { id: "new"; }, { id: "sale"; }; }
+class#order { tags: { id: "new"; }, { id: "sale"; }; }
+```
+
+## `extension-selector`
+
+An extension selector, `.x`, on primitive data, a primitive, a list of them or
+`json`, which `[x]` tests, or on a relation's side, which `..x` selects
+([Cross-link](cross-link.md#reading)).
+
+```css
+class.rank { note: "ranked"; }
+class.label { note: "labelled"; }
+```
+
+```text
+main.bake:1:6: error: 'rank' is a number; '[rank]' tests its value [extension-selector]
+main.bake:2:6: error: 'label' is a relation; '..label' selects a class that has one [extension-selector]
+```
+
+Write `[x]` or `..x`:
+
+```css
+class[rank] { note: "ranked"; }
+class..label { note: "labelled"; }
 ```
 
 ## `external-ref`
@@ -215,7 +215,7 @@ A schema `$ref` pointing outside its own document.
 ```json
 {
   "properties": {
-    "types": { "type": "array", "items": { "$ref": "other.json#/$defs/Type" } }
+    "classes": { "type": "array", "items": { "$ref": "other.json#/$defs/Class" } }
   }
 }
 ```
@@ -229,10 +229,10 @@ Copy the definition into the document's `$defs`:
 ```json
 {
   "properties": {
-    "types": { "type": "array", "items": { "$ref": "#/$defs/Type" } }
+    "classes": { "type": "array", "items": { "$ref": "#/$defs/Class" } }
   },
   "$defs": {
-    "Type": { "properties": { "id": { "type": "string" } } }
+    "Class": { "properties": { "id": { "type": "string" } } }
   }
 }
 ```
@@ -243,11 +243,11 @@ A declaration editing a node's ID. A node gets its ID only when it's built
 ([Declaration](declaration.md#build)).
 
 ```css
-type#order { id: "Purchase"; }
+class#order { id: "Purchase"; }
 ```
 
 ```text
-main.bake:1:14: error: 'id' is the node's ID and can't be given [id-edited]
+main.bake:1:15: error: 'id' is the node's ID and can't be given [id-edited]
 ```
 
 Change the ID in the tree it comes from, or give it as a rule builds the node,
@@ -283,7 +283,7 @@ A tree, in a file or written in place, that isn't valid JSON, at the line and
 column where it stops being valid.
 
 ```json
-{ "types": [{ "id": "Order" },] }
+{ "classes": [{ "id": "Order" },] }
 ```
 
 ```text
@@ -293,18 +293,19 @@ source.json:1:31: error: unexpected token ']' [invalid-json]
 Correct the file; a trailing comma, as here, is the usual cause:
 
 ```json
-{ "types": [{ "id": "Order" }] }
+{ "classes": [{ "id": "Order" }] }
 ```
 
 ## `invalid-type`
 
 A type the language refuses, in a schema block or file: a list of marks with no
 type, which could hold `true` alone, or with a literal, `mark(false)*`; a mark
-of a kind, which holds a primitive; or an ID declared as anything but a string.
+of a node type, which holds a primitive; or an ID declared as anything but a
+string.
 
 ```css
 @source schema {
-  type {
+  class {
     flags: mark*;
     owner: mark(method);
     id: number;
@@ -317,14 +318,14 @@ of a kind, which holds a primitive; or an ID declared as anything but a string.
 ```text
 main.bake:3:12: error: 'flags' is a list of marks and needs a type [invalid-type]
 main.bake:4:17: error: 'owner' is a mark and takes a primitive or a literal, not a method [invalid-type]
-main.bake:5:9: error: type's ID 'id' must be a string [invalid-type]
+main.bake:5:9: error: class's ID 'id' must be a string [invalid-type]
 ```
 
 Give the marks a primitive, and the ID a string:
 
 ```css
 @source schema {
-  type {
+  class {
     flags: mark(string)*;
     owner: mark(string);
     id: string;
@@ -332,25 +333,6 @@ Give the marks a primitive, and the ID a string:
 
   method {}
 }
-```
-
-## `kind-filter-on-source`
-
-A kind filter, such as `:method`, on a source node, `select()` included. Kind
-filters match a target node by its source's kind.
-
-```css
-@source { :method { dangerous: auto; } }
-```
-
-```text
-main.bake:1:11: error: write the kind as the element, 'method', not ':method' [kind-filter-on-source]
-```
-
-Name the kind as an element:
-
-```css
-@source { method { dangerous: auto; } }
 ```
 
 ## `layer-on-both-axes`
@@ -421,10 +403,11 @@ Correct the name, or define the entry it names:
 @layer { tier { theme { index: after(main); } } }
 ```
 
-## `missing-kind`
+## `missing-node-type`
 
 A required `any`, an optional one given `auto`, or an item of a list of `any`,
-no target rule gives a kind ([Transformation](transformation.md#child-nodes)).
+no target rule gives a node type
+([Transformation](transformation.md#child-nodes)).
 
 ```css
 @target schema {
@@ -433,7 +416,7 @@ no target rule gives a kind ([Transformation](transformation.md#child-nodes)).
 ```
 
 ```text
-main.bake:2:10: error: 'component' of page 'Order' has no kind [missing-kind]
+main.bake:2:10: error: 'component' of page 'Order' has no node type [missing-node-type]
 ```
 
 Give it one in a target rule:
@@ -469,12 +452,12 @@ A part of the language not built yet, as each page's warning lists. A whole
 unchecked, and runs the rest.
 
 ```css
-@source { type { title: plural(attr(id)); } }
+@source { class { title: plural(attr(id)); } }
 @map { page::title { content: "Orders"; } }
 ```
 
 ```text
-main.bake:1:25: error: 'plural()' is not supported yet [not-supported]
+main.bake:1:26: error: 'plural()' is not supported yet [not-supported]
 main.bake:2:1: warning: '@map' is not supported yet; skipped [not-supported]
 ```
 
@@ -485,18 +468,18 @@ Leave the part out until it's built; the page's warning says what isn't.
 An order past its level's bounds, -5000 to +5000.
 
 ```css
-type { rank: 1 !max+11; }
+class { rank: 1 !max+11; }
 ```
 
 ```text
-main.bake:1:17: error: 'max+11' is past the level's bounds, -5000 to +5000 [order-out-of-bounds]
+main.bake:1:18: error: 'max+11' is past the level's bounds, -5000 to +5000 [order-out-of-bounds]
 ```
 
 Stay inside the level, up to its bounds; to come after all of it, use a later
 level or tier instead ([Layer](layer.md)):
 
 ```css
-type { rank: 1 !absolutemax; }
+class { rank: 1 !absolutemax; }
 ```
 
 ## `reads-later`
@@ -505,21 +488,21 @@ A warning: a rule reading a mark or a child node that a rule at the same order
 builds later, an attribute that one edits later, or a custom property that an
 [`add()`](function.md#add) changes later, as the rule never sees it. So is a
 build reading an attribute that a configure in its tier edits, since configures
-run after the tier's builds. It points at the filter, or at the `var()`, and
+run after the tier's builds. It points at the selector, or at the `var()`, and
 names the rule giving the value, a block's by its `{`.
 
 ```css
 @source {
-  type.entity method#delete { dangerous: auto; }
-  type#order { entity: auto; }
-  type#order { ui-route: { path: "orders"; } }
-  type ui-route[path="orders"] { primary: auto; }
+  class.entity method#delete { dangerous: auto; }
+  class#order { entity: auto; }
+  class#order { ui-route: { path: "orders"; } }
+  class ui-route[path="orders"] { primary: auto; }
 }
 ```
 
 ```text
-main.bake:2:7: warning: reads '.entity', which main.bake:3:3 marks later at the same order [reads-later]
-main.bake:5:16: warning: reads 'path', which main.bake:4:26 edits after this build, in the configure phase; build it in a later tier [reads-later]
+main.bake:2:8: warning: reads '.entity', which main.bake:3:3 marks later at the same order [reads-later]
+main.bake:5:17: warning: reads 'path', which main.bake:4:26 edits after this build, in the configure phase; build it in a later tier [reads-later]
 ```
 
 Give the reading rule a later order, or, for a build, a later tier
@@ -527,10 +510,10 @@ Give the reading rule a later order, or, for a build, a later tier
 
 ```css
 @source {
-  type.entity method#delete !+10 { dangerous: auto; }
-  type#order { entity: auto; }
-  type#order { ui-route: { path: "orders"; } }
-  type ui-route[path="orders"] !theme { primary: auto; }
+  class.entity method#delete !+10 { dangerous: auto; }
+  class#order { entity: auto; }
+  class#order { ui-route: { path: "orders"; } }
+  class ui-route[path="orders"] !theme { primary: auto; }
 }
 ```
 
@@ -549,21 +532,21 @@ attribute, the schema or the rule.
 }
 
 @source {
-  type#order { sort-by: auto; }
+  class#order { sort-by: auto; }
 }
 ```
 
 ```text
 main.bake:2:10: error: page 'Order' is missing 'path', but the schema requires it [required-missing]
 main.bake:3:3: error: :root is missing 'title', but the schema requires it [required-missing]
-main.bake:7:16: error: type 'Order' is missing 'sort-by', but this rule requires it [required-missing]
+main.bake:7:17: error: class 'Order' is missing 'sort-by', but this rule requires it [required-missing]
 ```
 
 Give it in a rule, or a default in its schema:
 
 ```css
 @target { page { path: kebab(attr(id)); } }
-@source { type#order { sort-by: first(select(property#id)); } }
+@source { class#order { sort-by: first(select(property#id)); } }
 ```
 
 ## `reserved-layer-name`
@@ -590,25 +573,51 @@ Rename it:
 
 ## `role-conflict`
 
-A role sharing its relation's name on the same kind, or a far end's attribute of
-another type than the schema's ([Cross-link](cross-link.md#roles)).
+A role sharing its relation's name on the same node type, or a far end's
+attribute of another type than the schema's ([Cross-link](cross-link.md#roles)).
 
 ```css
 @source schema {
-  type { base: rel(type, base)?; }
+  class { base: rel(class, base)?; }
 }
 ```
 
 ```text
-main.bake:2:26: error: 'base' is both the relation and its role on type [role-conflict]
+main.bake:2:28: error: 'base' is both the relation and its role on class [role-conflict]
 ```
 
 Give the role another name:
 
 ```css
 @source schema {
-  type { base: rel(type, base-type)?; }
+  class { base: rel(class, base-type)?; }
 }
+```
+
+## `selector-on-value`
+
+Selectors after an attribute holding a value, not a node, in `.x(...)` or
+`[x ...]`: a mark, a primitive or a list of either
+([Selector](selector.md#subtype-selectors)).
+
+```css
+class.entity([id="x"]) { note: "entity"; }
+class.tags([id="x"]) { note: "tagged"; }
+class[rank.ranked] { note: "ranked"; }
+```
+
+```text
+main.bake:1:14: error: 'entity' is a mark, not a node; selectors after it test nothing [selector-on-value]
+main.bake:2:12: error: 'tags' is a list of marks, not nodes; selectors after it test nothing [selector-on-value]
+main.bake:3:11: error: 'rank' is a number, not a node; selectors after it test nothing [selector-on-value]
+```
+
+Test the value itself:
+
+```css
+class.entity { note: "entity"; }
+class[tags~="x"] { note: "tagged"; }
+class[rank] { note: "ranked"; }
 ```
 
 ## `source-only-selector`
@@ -629,6 +638,25 @@ Select on the source instead, such as a mark a source rule gives:
 @target { button.updater { variant: "x"; } }
 ```
 
+## `source-type-on-source`
+
+A `:source-type()` pseudo-extension, or its short form, such as `:method`, on a
+source node, `select()` included. It matches a target node by its source's type.
+
+```css
+@source { :method { dangerous: auto; } }
+```
+
+```text
+main.bake:1:11: error: write the type as a type selector, 'method', not ':method' [source-type-on-source]
+```
+
+Name the type with a type selector:
+
+```css
+@source { method { dangerous: auto; } }
+```
+
 ## `syntax-error`
 
 A sheet that doesn't parse. Bake skips to the next `;` or block and reads on,
@@ -643,55 +671,55 @@ errors before it stand, and nothing it leaves open is one.
 
 ```css
 @source {
-  type { entity: auto }
-  type { title: "Order" "s"; }
-  type { title: "order".title(); }
-  type { aliases: "Sale", auto; }
-  type { aliases: "Sale", exclude("X"); }
-  type { rank:3; }
-  type { title: "Order" !theme !default; }
-  type[ui-data.path="x"] { entity: auto; }
+  class { entity: auto }
+  class { title: "Order" "s"; }
+  class { title: "order".title(); }
+  class { aliases: "Sale", auto; }
+  class { aliases: "Sale", exclude("X"); }
+  class { rank:3; }
+  class { title: "Order" !theme !default; }
+  class[ui-data.path="x"] { entity: auto; }
   .entity { &method { dangerous: auto; } }
-  type { method& { dangerous: auto; } }
+  class { method& { dangerous: auto; } }
   entity: auto;
-  type. entity { dangerous: auto; }
-  type {
+  class. entity { dangerous: auto; }
+  class {
 }
 ```
 
 ```text
 main.bake:1:9: error: unclosed '{' [syntax-error]
-main.bake:2:23: error: expected ';' before '}' [syntax-error]
-main.bake:3:25: error: texts never join side by side; concat() joins them [syntax-error]
-main.bake:4:24: error: calls are prefix: write 'title(…)' [syntax-error]
-main.bake:5:27: error: 'auto' stands alone, not in a list [syntax-error]
-main.bake:6:27: error: 'exclude()' stands alone, not in a list [syntax-error]
-main.bake:7:14: error: expected whitespace after ':' [syntax-error]
-main.bake:8:32: error: '!default' goes before the order [syntax-error]
-main.bake:9:20: error: expected ']', found '=' [syntax-error]
-main.bake:10:14: error: write the kind before '&', 'method&', not '&method' [syntax-error]
-main.bake:11:10: error: 'type' names a kind already; 'method&' can't add one [syntax-error]
+main.bake:2:24: error: expected ';' before '}' [syntax-error]
+main.bake:3:26: error: texts never join side by side; concat() joins them [syntax-error]
+main.bake:4:25: error: calls are prefix: write 'title(…)' [syntax-error]
+main.bake:5:28: error: 'auto' stands alone, not in a list [syntax-error]
+main.bake:6:28: error: 'exclude()' stands alone, not in a list [syntax-error]
+main.bake:7:15: error: expected whitespace after ':' [syntax-error]
+main.bake:8:33: error: '!default' goes before the order [syntax-error]
+main.bake:9:21: error: expected ']', found '=' [syntax-error]
+main.bake:10:14: error: write the type before '&', 'method&', not '&method' [syntax-error]
+main.bake:11:11: error: 'class' names a node type already; 'method&' can't add one [syntax-error]
 main.bake:12:3: error: a declaration goes in a rule's block [syntax-error]
-main.bake:13:9: error: expected a name right after '.' [syntax-error]
+main.bake:13:10: error: expected a name right after '.' [syntax-error]
 ```
 
 Write what the message expects where it points:
 
 ```css
 @source {
-  type { entity: auto; }
-  type { title: concat("Order", "s"); }
-  type { title: title("order"); }
-  type { aliases: "Sale"; aliases: auto; }
-  type { aliases: "Sale"; aliases: exclude("X"); }
-  type { rank: 3; }
-  type { title: "Order" !default !theme; }
-  type[ui-data[path="x"]] { entity: auto; }
+  class { entity: auto; }
+  class { title: concat("Order", "s"); }
+  class { title: title("order"); }
+  class { aliases: "Sale"; aliases: auto; }
+  class { aliases: "Sale"; aliases: exclude("X"); }
+  class { rank: 3; }
+  class { title: "Order" !default !theme; }
+  class[ui-data[path="x"]] { entity: auto; }
   .entity { method& { dangerous: auto; } }
-  type { method { dangerous: auto; } }
-  type { entity: auto; }
-  type.entity { dangerous: auto; }
-  type {}
+  class { method { dangerous: auto; } }
+  class { entity: auto; }
+  class.entity { dangerous: auto; }
+  class {}
 }
 ```
 
@@ -700,17 +728,17 @@ Write what the message expects where it points:
 A to-one ref or relation given several nodes, at the rule, naming them.
 
 ```css
-type { label: select(property); }
+class { label: select(property); }
 ```
 
 ```text
-main.bake:1:15: error: 'label' takes one property, not 3: 'Order.Id', 'Order.Name', 'Order.Code' [too-many-nodes]
+main.bake:1:16: error: 'label' takes one property, not 3: 'Order.Id', 'Order.Name', 'Order.Code' [too-many-nodes]
 ```
 
 Pick one with `first()`:
 
 ```css
-type { label: first(select(property)); }
+class { label: first(select(property)); }
 ```
 
 ## `too-many-values`
@@ -742,119 +770,119 @@ its type, any number as a number, whether a sheet or a tree gives it; an integer
 given a fraction names the fraction.
 
 ```css
-type { rank: "high"; }
-type { count: 1.5; }
-type { aliases: exclude(1); }
-type { severity: empty; }
+column { width: "wide"; }
+page { page-size: 1.5; }
+locale { aliases: exclude(1); }
+badge { severity: empty; }
 ```
 
 ```text
-main.bake:1:14: error: 'rank' takes a number, not a string [type-mismatch]
-main.bake:2:15: error: 'count' takes an integer, not 1.5 [type-mismatch]
-main.bake:3:25: error: 'aliases' takes a string, not a number [type-mismatch]
-main.bake:4:18: error: 'severity' is an enum and has no empty value [type-mismatch]
+main.bake:1:17: error: 'width' takes a number, not a string [type-mismatch]
+main.bake:2:19: error: 'page-size' takes an integer, not 1.5 [type-mismatch]
+main.bake:3:27: error: 'aliases' takes a string, not a number [type-mismatch]
+main.bake:4:19: error: 'severity' is an enum and has no empty value [type-mismatch]
 ```
 
 Give a value of the attribute's type ([Attribute](attribute.md)):
 
 ```css
-type { rank: 3; }
-type { count: 1; }
-type { aliases: exclude("Sale"); }
-type { severity: "low"; }
+column { width: 120; }
+page { page-size: 20; }
+locale { aliases: exclude("en"); }
+badge { severity: "low"; }
 ```
 
 ## `unknown-attribute`
 
-A declaration, an attribute filter or a `::x` step naming an attribute the kind
-its selector names doesn't declare, but for a filter on a shadow attribute, the
-[parent](tree.md#parent) or a generated [ID](tree.md#id); on a target, a filter
-is checked against its source's kind. A selector naming no kind, `#order` or
-`*`, skips the nodes lacking it instead, though a step's attribute must be some
-kind's.
+A declaration, a selector or a `::x` step naming an attribute the node type its
+selector names doesn't declare, but for a selector on a shadow attribute, the
+[parent](tree.md#parent) or a generated [ID](tree.md#id); on a target, a
+selector is checked against its source's type. A selector naming no type,
+`#order` or `*`, skips the nodes lacking it instead, though a step's attribute
+must be some node type's.
 
 ```css
-type { entty: auto; }
-type::ui-rout > * { path: "orders"; }
+class { entty: auto; }
+class::ui-rout > * { path: "orders"; }
 ```
 
 ```text
-main.bake:1:8: error: type has no attribute 'entty'; did you mean 'entity'? [unknown-attribute]
-main.bake:2:5: error: type has no attribute 'ui-rout'; did you mean 'ui-route'? [unknown-attribute]
+main.bake:1:9: error: class has no attribute 'entty'; did you mean 'entity'? [unknown-attribute]
+main.bake:2:6: error: class has no attribute 'ui-rout'; did you mean 'ui-route'? [unknown-attribute]
 ```
 
-Correct the spelling, or declare the attribute in the kind's
+Correct the spelling, or declare the attribute in the node type's
 [schema](attribute.md):
 
 ```css
-type { entity: auto; }
-type::ui-route > * { path: "orders"; }
+class { entity: auto; }
+class::ui-route > * { path: "orders"; }
 ```
 
 ## `unknown-name`
 
-An at-rule, a kind, a type, a tier, a level, a function or a setting that
-nothing defines. The message names the closest known one, when one is close, and
-for a kind also lists the schema's kinds: its only one, all of a few, or the
-five closest of a schema with more, with how many it has in all. A name is
-close within two edits, letters added, removed or changed; the closest are the
-fewest edits away, a tie in the schema's order.
+An at-rule, a node type, a data type, a tier, a level, a function or a setting
+that nothing defines. The message names the closest known one, when one is
+close, and for a node type also lists the schema's: its only one, all of a few,
+or the five closest of a schema with more, with how many it has in all. A name
+is close within two edits, letters added, removed or changed; the closest are
+the fewest edits away, a tie in the schema's order.
 
 ```css
-@sorce { type { entity: auto; } }
+@sorce { class { entity: auto; } }
 ```
 
 ```text
 main.bake:1:1: error: unknown at-rule '@sorce'; did you mean '@source'? [unknown-name]
 ```
 
-A kind, in a sheet that otherwise reads:
+A node type, in a sheet that otherwise reads:
 
 ```css
-@source { typ { entity: auto; } }
+@source { clas { entity: auto; } }
 ```
 
 ```text
-main.bake:1:11: error: unknown kind 'typ'; did you mean 'type'? The schema's kinds are type and method [unknown-name]
+main.bake:1:11: error: unknown node type 'clas'; did you mean 'class'? The schema's node types are class and method [unknown-name]
 ```
 
-With none close, in a schema of seven kinds:
+With none close, in a schema of seven node types:
 
 ```css
 @source { slider { visible: true; } }
 ```
 
 ```text
-main.bake:1:11: error: unknown kind 'slider'; the closest kinds are grid, list, card, image and table (7 in all) [unknown-name]
+main.bake:1:11: error: unknown node type 'slider'; the closest node types are grid, list, card, image and table (7 in all) [unknown-name]
 ```
 
-Correct the spelling, or define the name: a kind in a [schema](schema.md), a
-tier or a level in [`@layer`](layer.md):
+Correct the spelling, or define the name: a node type in a [schema](schema.md),
+a tier or a level in [`@layer`](layer.md):
 
 ```css
-@source { type { entity: auto; } }
+@source { class { entity: auto; } }
 ```
 
 ## `unquoted-text`
 
-Text without quotes, in a filter or as a value, alone or in a list: text is
-always quoted.
+Text without quotes, in an attribute selector or as a value, alone or in a list:
+text is always quoted.
 
 ```css
 method[id^=get] { dangerous: auto; }
-type { title: orders; }
+class { title: orders; }
 ```
 
 ```text
 main.bake:1:12: error: expected a value, found 'get'; quote text, as in "get" [unquoted-text]
-main.bake:2:15: error: expected a value, found 'orders'; quote text, as in "orders" [unquoted-text]
+main.bake:2:16: error: expected a value, found 'orders'; quote text, as in "orders" [unquoted-text]
 ```
 
 Quote it:
 
 ```css
 method[id^="Get"] { dangerous: auto; }
-type { title: "orders"; }
+class { title: "orders"; }
 ```
 
 ## `write-failed`
@@ -872,22 +900,22 @@ main.bake:1:21: error: can't write '.baked/pages.json': permission denied [write
 
 Make `out-dir` writable, or set it elsewhere ([Config](config.md)).
 
-## `wrong-kind`
+## `wrong-node-type`
 
-A ref or a relation given a node of another kind.
+A ref or a relation given a node of another type.
 
 ```css
-type { label: first(select(method)); }
+class { label: first(select(method)); }
 ```
 
 ```text
-main.bake:1:15: error: 'label' takes a property, not method 'Order.Cancel' [wrong-kind]
+main.bake:1:16: error: 'label' takes a property, not method 'Order.Cancel' [wrong-node-type]
 ```
 
-Select a node of the kind its schema names:
+Select a node of the type its schema names:
 
 ```css
-type { label: first(select(property#name)); }
+class { label: first(select(property#name)); }
 ```
 
 ---

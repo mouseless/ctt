@@ -21,10 +21,10 @@ Docs, each owning one kind of fact, in precedence order:
   other, but for ASCII railroads drawn from it: one per keyword, in its
   concept's file, before the samples it explains, redrawn with any change to it.
   A railroad starts at its first token, or `──` when it opens on a branch, and
-  ends with `──▶`. Each is named on its first line, `<kind> =`, and refers to
+  ends with `──▶`. Each is named on its first line, `<nonterminal> =`, and refers to
   others by name in angle brackets, as CSS's value definition syntax does;
   keywords stay bare, and what the writer fills in is uppercase, as in
-  [docs/bake.ebnf](../docs/bake.ebnf) (`NAME`, `KIND`, `STRING`), spelled out in
+  [docs/bake.ebnf](../docs/bake.ebnf) (`NAME`, `TYPE`, `STRING`), spelled out in
   `sheet.md`'s Names; its corners are round (`╭ ╮ ╰ ╯`). Only a loop has arrows:
   `▲` on its left vertical, where it climbs back, and `▼` on its right, where it
   leaves, each right under the main line. A nonterminal defined elsewhere is
@@ -51,7 +51,11 @@ and "ref ID" (a node's IDs joined with `.`), never "id" or "full id"; code keeps
 Naming a language construct: CSS's word if CSS has one, else JavaScript's,
 kebab-cased; bake invents only what neither has (the user's rule, in
 [docs/language/README.md](../docs/language/README.md)). Check it before
-proposing a function, filter or keyword.
+proposing a function, selector or keyword. Where CSS's word is named after
+something a tree lacks, the tree's counterpart replaces that part (element to
+node, class to extension: `pseudo-node`, `pseudo-extension`,
+`subtype selector`), each listed in `selector.md`'s table of departures. Where a
+word alone is ambiguous, say "node type" or "data type", in messages too.
 
 `docs/language/README.md` opens with the not-built warning, the process as a
 diagram, a source tree, the sheet run on it and the target tree it builds, then
@@ -76,7 +80,7 @@ what must not be missed, "not built yet" included. Sheets are fenced as ````
 ```css ````, for its highlighting. In a transcript, each `$` line is followed by
 an empty line, then its output.
 
-`schema.md` holds the schema block, kinds and the JSON Schema file; values and
+`schema.md` holds the schema block, node types and the JSON Schema file; values and
 lists live in `attribute.md`, marks and child nodes in `extension.md`,
 references and relations in `cross-link.md`, a section per type with its
 railroad, what rules give it, then an `### Example`, its JSON Schema in a
@@ -98,8 +102,8 @@ faulty code, the message the run prints, pointing at the faulty token
 quickfix lists read it), then the fix, as code where one fits, else prose. A doc
 naming an error links its section, `errors.md#unknown-name`, never the page; a
 new error gets its section. A message quotes every name it takes from the sheet
-or the tree, an attribute, an ID, a path or a word written there, while a kind
-stays bare, reading as a noun: `type 'Order' is missing 'path'`.
+or the tree, an attribute, an ID, a path or a word written there, while a node
+type stays bare, reading as a noun: `type 'Order' is missing 'path'`.
 
 `docs/agents/` holds a doc's agent version where agents need other content: YAML
 instead of text, essentials instead of prose, no visuals, sheets fenced as ````
@@ -178,7 +182,7 @@ specs/00-sheet/902-unclosed-rule/
   repeat it.
 - A case's names are literal, not a domain: an attribute is named after what
   the case checks on it (`default-false: mark(false);`), a node after its use
-  in the case (`Truthy`, `Falsy`), not `Order` or `entity`, and a kind after
+  in the case (`Truthy`, `Falsy`), not `Order` or `entity`, and a node type after
   its role (`parent` holding a `child`, or `node`), as the shared schema's are.
 - A case has an `inspect.yml` only when what it checks doesn't show in the tree
   it leaves: who gave a value and at which order, a selector written out, a
@@ -200,7 +204,7 @@ specs/00-sheet/902-unclosed-rule/
   `00-sheet`, `paths` and `selectors` in `002-selector-list`, `selectors` also
   in `01-tree/102-ref-id` (a name escaped as written) and `07-rule` (nesting
   written out), `reason` in `001-mark` and `00-sheet/002-line-comment` (comments
-  as reasons), `kind` in `02-schema` and `05-cross-link`. A diagnostic leaves
+  as reasons), `type` in `02-schema` and `05-cross-link`. A diagnostic leaves
   out `hint`: next steps are the command line's wording, covered by `98-output`
   and the CLI specs.
 - `98-output` is the layout: text transcripts covering each element once, and an

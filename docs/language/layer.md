@@ -93,7 +93,7 @@ end, before the `;`, and on a node before its `{`:
 
 ```css
 @source !theme {
-  type.entity, type.view !override {    /* covers both selectors */
+  class.entity, class.view !override {    /* covers both selectors */
     dangerous: auto;
     rank: 1 !+10;
   }
@@ -134,8 +134,9 @@ name. An order past its level's bounds, such as `max+11`, is an
 Each order takes the parts it leaves out from the one around it: a declaration
 from its rule, a node's block from its declaration, a nested rule from its
 parent, or from the node's block it's in, a rule from its at-rule, and an
-at-rule's are `main` and `base`. In `@source !theme { type { rank: 1 !+10; } }`,
-`rank` is `!theme +10`, and a rule with no order anywhere is `!main base`.
+at-rule's are `main` and `base`. In
+`@source !theme { class { rank: 1 !+10; } }`, `rank` is `!theme +10`, and a rule
+with no order anywhere is `!main base`.
 
 ### Within a rule
 
@@ -144,13 +145,13 @@ Orders differ within a rule, its blocks and nested rules taking theirs as
 to [run](#run-flow) wins, by order, then as written:
 
 ```css
-type !+20 {
-  rank: 1 !+10;          /* +10: wins over rank: 2, which runs first */
+class !+20 {
+  rank: 1 !+10;           /* +10: wins over rank: 2, which runs first */
   rank: 2 !-10;
-  ui-data: !+30 {        /* +30, and so its declarations */
+  ui-data: !+30 {         /* +30, and so its declarations */
     visible: false;
   }
-  & { label: "Type"; }   /* +20, its parent's */
+  & { label: "Class"; }   /* +20, its parent's */
 }
 ```
 
@@ -193,7 +194,7 @@ lower of two middle levels.
 >
 > A rule never sees what another rule writes later at the same order, nor a
 > build what a configure in its tier edits; the run
-> [warns](errors.md#reads-later) at the filter.
+> [warns](errors.md#reads-later) at the selector.
 
 ---
 
