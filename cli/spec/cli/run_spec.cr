@@ -45,7 +45,9 @@ describe "bake run" do
     actual = cli(["run", "--dry", "--mode", "prod"], cwd)
 
     actual.code.should eq(1)
-    actual.errors.should eq("main.bake:9:26: error: no tier 'theem', so 'audit' goes last; did you mean 'theme'? [missing-index-entry]\n")
+    actual.errors.should eq(
+      "main.bake:9:26: error: no tier 'theem', so 'audit' goes last; did you mean 'theme'? [missing-index-entry]\n",
+    )
   end
 
   it "says dry in the JSON document" do
@@ -68,7 +70,10 @@ describe "bake run" do
 
   it "writes into the out-dir @config sets, relative to its sheet" do
     cwd = project_from("12-export/001-export-tree")
-    File.write(cwd / "sheets" / "exports.bake", "@config { out-dir: \"../out\"; }\n\n@export source tree \"source.json\";\n")
+    File.write(
+      cwd / "sheets" / "exports.bake",
+      "@config { out-dir: \"../out\"; }\n\n@export source tree \"source.json\";\n",
+    )
 
     actual = cli([] of String, cwd)
 

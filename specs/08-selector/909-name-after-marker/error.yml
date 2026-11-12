@@ -1,0 +1,4 @@
+expected:
+- { code: syntax-error, line: 6, column: 9, message: "expected a name right after '#'" }
+- { code: syntax-error, line: 7, column: 9, message: "expected a name right after '.'" }
+- { code: syntax-error, line: 8, column: 10, message: "expected a name right after '::'" }

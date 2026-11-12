@@ -1,0 +1,2 @@
+expected:
+- { code: syntax-error, line: 6, column: 3, message: "a declaration goes in a rule's block" }

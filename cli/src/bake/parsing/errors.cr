@@ -3,8 +3,11 @@ require "../diagnostics/errors"
 module Bake::Parsing
   include ErrorMacros
 
-  sheet_error AfterSelectorError < Diagnostics::SyntaxError, found : String, message: "unexpected #{found} after the selector"
-  sheet_error BracketedListError, message: "a list takes no brackets; separate its values with commas"
+  sheet_error AfterSelectorError < Diagnostics::SyntaxError, found : String,
+    message: "unexpected #{found} after the selector"
+  sheet_error BracketListError, message: "a list takes no brackets; separate its values with commas"
+  # `@source { flag: true; }`: declarations go in a rule's block.
+  sheet_error DeclarationOutsideRuleError < Diagnostics::SyntaxError, message: "a declaration goes in a rule's block"
   sheet_error DefaultAfterOrderError < Diagnostics::SyntaxError, message: "'!default' goes before the order"
   sheet_error DefaultPlacementError < Diagnostics::SyntaxError,
     message: "'!default' goes on declarations and custom properties"
@@ -34,7 +37,8 @@ module Bake::Parsing
   sheet_error KindOnParentKindError < Diagnostics::SyntaxError, parent : String, kind : String,
     message: "'#{parent}' names a kind already; '#{kind}&' can't add one"
   sheet_error MissingOrderError < Diagnostics::SyntaxError, message: "expected an order after '!'"
-  sheet_error NameAfterMarkerError, marker : String, message: "expected a name right after '#{marker}'"
+  sheet_error NameAfterMarkerError < Diagnostics::SyntaxError, marker : String,
+    message: "expected a name right after '#{marker}'"
 
   # A layer named with a word orders use; the base of every error with
   # this code.
@@ -46,7 +50,8 @@ module Bake::Parsing
   sheet_error OrderWordLayerError < ReservedLayerNameError, name : String, message: "'#{name}' is reserved for orders"
   sheet_error OffsetLastError < Diagnostics::SyntaxError, message: "an offset ends an order"
   sheet_error OrderOutOfBoundsError, word : String,
-    message: "'#{word}' is past the level's bounds, #{TokenNonterminals::OFFSETS.begin} to +#{TokenNonterminals::OFFSETS.end}"
+    message: "'#{word}' is past the level's bounds, " \
+             "#{TokenNonterminals::OFFSETS.begin} to +#{TokenNonterminals::OFFSETS.end}"
   sheet_error PostfixCallError < Diagnostics::SyntaxError, name : String,
     message: "calls are prefix: write '#{name}(…)'"
   sheet_error SecondOrderError < Diagnostics::SyntaxError, message: "one order is enough; this is the second"

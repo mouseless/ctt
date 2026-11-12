@@ -1,9 +1,11 @@
-define metamodel { src: "../../model.schema.json"; }
+/* CASE: A name where a filter's value goes is unquoted text. */
 
-define annotation {
-  root { target: type; }
+@import source schema "../../source.schema.json";
+
+@source schema {
+  node { name: string?; }
 }
 
-annotations {
-  type[name=order] { add: root; }
+@source {
+  node[name=orders] { flag: true; }
 }

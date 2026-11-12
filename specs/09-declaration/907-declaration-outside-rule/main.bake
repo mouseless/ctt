@@ -1,0 +1,7 @@
+/* CASE: A declaration goes in a rule's block, never straight in `@source`. */
+
+@import source schema "../../source.schema.json";
+
+@source {
+  flag: true;
+}

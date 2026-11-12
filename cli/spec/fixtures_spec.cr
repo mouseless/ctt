@@ -4,9 +4,6 @@ SPECS_ROOT = Path[__DIR__].parent.parent / "specs"
 # Cases still pending, each name removed once its case is green. TEMP: also
 # every case not yet in the new syntax, and baked-coverage, until they move.
 IGNORED_FIXTURES = Set{
-  "09-declaration/902-unquoted-text",
-  "09-declaration/903-bracket-list",
-  "09-declaration/904-misplaced-declarations",
   "baked-coverage",
 }
 # TEMP: baked's conventions as sheets, run like a case until the corpus holds

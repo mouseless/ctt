@@ -1,20 +1,21 @@
-define metamodel { src: "../../model.schema.json"; }
+/* CASE: A declaration fits its attribute: a node's block on a node, a value on data. */
 
-define annotation {
-  ui-route {
-    target: type;
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    flag: boolean?;
+    child: child?;
+  }
+
+  child {
     path: string?;
   }
-  entity { target: type; }
-  owner { target: type; name; }
 }
 
-annotations {
-  type::ui-route method { path: "x"; }
-  type::ui-route, type { path: "x"; }
-  type { path: "x"; }
-  type { remove: entity { path: "x"; } }
-  type::ui-route { add: entity; }
-  type::ui-route { path.name: "x"; }
-  type { name: "x"; }
+@source {
+  parent { child.path: "x"; }       /* a child node's attribute, from its owner */
+  parent { child: "x"; }            /* a value on a child node */
+  parent { flag: { path: "x"; } }   /* a node's block on a boolean */
 }

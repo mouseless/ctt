@@ -113,9 +113,15 @@ module Bake::Parsing
       cursor.peek(offset).kind.left_brace?
     end
 
+    # `name: `, whitespace after the `:` telling a declaration from a
+    # pseudo-class, `name:first-child`.
+    def declaration_ahead? : Bool
+      cursor.current.kind.name? && attached_to?(cursor.peek, TokenKind::Colon) && cursor.peek(2).spaced
+    end
+
     # Values bake doesn't build yet: function calls and JSON.
     private def unbuilt_value(token : Token) : Nil
-      raise BracketedListError.new(token.position) if token.kind.left_bracket?
+      raise BracketListError.new(token.position) if token.kind.left_bracket?
 
       if token.kind.json? && token.text.starts_with?('{')
         raise Diagnostics::NotSupportedError.new(token.position, "{…}")

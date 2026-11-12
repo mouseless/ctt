@@ -3,11 +3,8 @@
 The item in progress, from the language maturization milestone of
 [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** the open item of Corpus and code below, its third bulk:
-`09-declaration`'s `902-unquoted-text`, `903-bracket-list` and
-`904-misplaced-declarations`, the last of `IGNORED_FIXTURES` but for
-`baked-coverage`; the specs step is next. No grammar probe until the wrap-up,
-which runs one.
+**Pick up here:** the first task under Before closing, `.x`'s `dot-filter`, its
+specs first. No grammar probe until the wrap-up, which runs one.
 
 ## bake: CSS-ify Schema Syntax
 
@@ -19,33 +16,27 @@ The code moves what it builds to the new syntax, with no dual syntax; `@map`,
 `@target`, `rel()`, most expressions and the target exports stay unbuilt blocks,
 warned and skipped, for the roadmap's later items.
 
-### Corpus and code
-
-Case by case, TDD, at most five a bulk, each reviewed, in the docs' page order,
-each case built on the earlier ones and with literal names. Cases not yet
-rewritten (in `IGNORED_FIXTURES`), `evals/baked-coverage/` and
-`agent_docs_spec.cr` stay pending until their turn. An expected error or warning
-carries its [errors.md](docs/language/errors.md) code and wording:
-
-- [ ] rule, selector, declaration and function: `none`, values, filters; their
-      parsers split by the parser rule in
-      [docs/architecture.md](docs/architecture.md) (`SelectorParser`,
-      `FilterParser`, `DeclarationParser`, `ValueParser`), counted over the
-      whole grammar; `09-declaration/904-misplaced-declarations` drops its `id`
-      line, now `01-tree/911-id-edited`; `.x` only on a mark, a child node or a
-      ref, primitive data (a primitive, a list of them, `json`), a relation, or
-      filters on a list of marks (`.tags(...)`) `dot-filter` with a case:
-      `MarkFilter` takes any attribute today; calls beyond `exclude()` (built on
-      a list of values: one or more values), each a file in `functions/`
-      (`Functions::LISTS`, `ListFunction#apply` growing past a list as they
-      need); `exclude(select(...))`, removing list items too, each list's
-      numbers never reused until it's emptied
-      ([tree.md](docs/language/tree.md#id)), so a removal changes no other
-      item's generated ID; the old `006-edit-instances`'s removal that changed
-      nothing (`git show 231bb00:specs/04-extension/006-edit-instances/`)
-
 ### Before closing
 
+Each task is a bulk, specs then code, at most five cases, each reviewed; an
+expected error or warning carries its [errors.md](docs/language/errors.md) code
+and wording. `evals/baked-coverage/` and `agent_docs_spec.cr` stay pending
+until Wrap up.
+
+- [ ] `.x` only on a mark, a child node or a ref: on primitive data (a
+      primitive, a list of them, `json`), a relation, or with filters on a list
+      of marks (`.tags(...)`), a
+      [`dot-filter`](docs/language/errors.md#dot-filter) error, with a case;
+      `MarkFilter` takes any attribute today
+- [ ] the old `006-edit-instances`'s removal that changed nothing, as a case
+      (`git show 231bb00:specs/04-extension/006-edit-instances/`)
+- [ ] `exclude(select(...))`, removing list items too, each list's numbers never
+      reused until it's emptied ([tree.md](docs/language/tree.md#id)), so a
+      removal changes no other item's generated ID
+- [ ] the parsers of rule, selector, declaration and value split by the parser
+      rule in [docs/architecture.md](docs/architecture.md) (`SelectorParser`,
+      `FilterParser`, `DeclarationParser`, `ValueParser`), counted over the
+      whole grammar; a refactoring, the suite staying green
 - [ ] the settled points not in the docs yet: in
       [cross-link.md](docs/language/cross-link.md#roles), a far end's attribute
       merging with a role's of the same type (role-conflict covers only another
@@ -113,6 +104,8 @@ carries its [errors.md](docs/language/errors.md) code and wording:
       page, each expectation it questions backed by the spec line it quotes,
       none quoted a gap
 - [ ] a three persona inconsistency probe run
+- [ ] a full spec gap run (things that are not tested and potentially find a
+      bug)
 - [ ] a grammar probe run, its gaps added to the roadmap
 - [ ] a perf test: `make bench` (`cli/bench/`) in the new syntax, on a tree of
       thousands of nodes without given IDs in long lists, compared with the run

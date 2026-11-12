@@ -653,6 +653,8 @@ errors before it stand, and nothing it leaves open is one.
   type[ui-data.path="x"] { entity: auto; }
   .entity { &method { dangerous: auto; } }
   type { method& { dangerous: auto; } }
+  entity: auto;
+  type. entity { dangerous: auto; }
   type {
 }
 ```
@@ -669,6 +671,8 @@ main.bake:8:32: error: '!default' goes before the order [syntax-error]
 main.bake:9:20: error: expected ']', found '=' [syntax-error]
 main.bake:10:14: error: write the kind before '&', 'method&', not '&method' [syntax-error]
 main.bake:11:10: error: 'type' names a kind already; 'method&' can't add one [syntax-error]
+main.bake:12:3: error: a declaration goes in a rule's block [syntax-error]
+main.bake:13:9: error: expected a name right after '.' [syntax-error]
 ```
 
 Write what the message expects where it points:
@@ -685,6 +689,8 @@ Write what the message expects where it points:
   type[ui-data[path="x"]] { entity: auto; }
   .entity { method& { dangerous: auto; } }
   type { method { dangerous: auto; } }
+  type { entity: auto; }
+  type.entity { dangerous: auto; }
   type {}
 }
 ```

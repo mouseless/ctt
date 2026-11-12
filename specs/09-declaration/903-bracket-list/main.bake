@@ -1,12 +1,11 @@
-define metamodel { src: "../../model.schema.json"; }
+/* CASE: A list takes no brackets, only commas. */
 
-define annotation {
-  ui-route {
-    target: type;
-    path: string?;
-  }
+@import source schema "../../source.schema.json";
+
+@source schema {
+  node { aliases: string*; }
 }
 
-annotations {
-  type::ui-route { path: ["orders", "admin"]; }
+@source {
+  node { aliases: ["Sale", "Purchase"]; }
 }

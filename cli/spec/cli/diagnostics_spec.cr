@@ -16,7 +16,9 @@ describe "bake diagnostics" do
     actual = cli(["--mode", "production"], cwd)
 
     actual.code.should eq(1)
-    actual.errors.should eq("main.bake:9:26: error: no tier 'theem', so 'audit' goes last; did you mean 'theme'? [missing-index-entry]\n")
+    actual.errors.should eq(
+      "main.bake:9:26: error: no tier 'theem', so 'audit' goes last; did you mean 'theme'? [missing-index-entry]\n",
+    )
   end
 
   it "links locations in the format BAKE_HYPERLINK gives" do

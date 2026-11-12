@@ -65,7 +65,7 @@ module Bake::Baking
       value = declaration.value
       held = ChildNodes.held(@schema, @selectors, rule, declaration)
       held.try { |child, list| return child_step(rule, declaration, child, list, order, steps) }
-      raise Diagnostics::NotSupportedError.new(value.position, value.text) if value.kind.block?
+      block_on_data(rule, declaration) if value.kind.block?
 
       mark = marked(rule, declaration)
       auto = ValueChecker.auto?(value)
@@ -88,6 +88,25 @@ module Bake::Baking
       action = Action::Function if value.kind.call?
       action = Action::Ref if value.kind.call? && referenced(rule, declaration)
       steps << step(rule, declaration, action, given, configured, phase, steps.size, auto)
+    end
+
+    # A node's `{ ... }` on an attribute holding data, `flag: { ... }` on a
+    # boolean, fails as the wrong type; on any other, it isn't built yet.
+    private def block_on_data(rule : Syntax::Rule, declaration : Syntax::Declaration) : NoReturn
+      value = declaration.value
+      kind = given_on(rule) { |given| data_types(given, declaration.property) }
+      types = kind.try { |found| data_types(found, declaration.property) }
+      raise Diagnostics::NotSupportedError.new(value.position, value.text) unless types
+
+      raise TypeMismatchError.new(value.position, declaration.property, types - [ValueChecker::JSON_NULL], "a node")
+    end
+
+    # The JSON types of an attribute holding data, not a ref.
+    private def data_types(kind : Domain::Kind, name : String) : Array(String)?
+      field = kind.field(name) || return nil
+      return nil if kind.references.has_key?(field)
+
+      kind.types[field]?
     end
 
     # The kinds a declaration gives its attribute to, with the attribute's

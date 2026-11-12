@@ -159,7 +159,9 @@ module Bake::Domain
 
         target = property[ITEMS]?.try { |item| reference(item) }
         children << {field, target} if target && names.includes?(target)
-        property[ITEMS]?.try { |item| item[TYPE]? }.try { |type| items[field] = type.as_a?.try(&.compact_map(&.as_s?)) || [type.as_s? || next] }
+        property[ITEMS]?
+          .try { |item| item[TYPE]? }
+          .try { |type| items[field] = type.as_a?.try(&.compact_map(&.as_s?)) || [type.as_s? || next] }
         # A list's default is always empty, of values or of child nodes.
         defaults[field] = JSON::Any.new([] of JSON::Any) if items.has_key?(field) || target
         reference(property).try { |single| nodes[field] = single if names.includes?(single) }

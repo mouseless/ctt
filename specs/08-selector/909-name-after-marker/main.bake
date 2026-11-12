@@ -1,0 +1,9 @@
+/* CASE: A marker takes its name right after it, with no space between. */
+
+@import source schema "../../source.schema.json";
+
+@source {
+  node# x { flag: true; }
+  node. x { flag: true; }
+  node:: x { flag: true; }
+}

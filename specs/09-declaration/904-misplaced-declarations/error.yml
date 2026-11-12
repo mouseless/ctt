@@ -1,9 +1,4 @@
 expected:
-- { line: 9, column: 25, message: "'name' needs a type, as in 'name: string'" }
-- { line: 13, column: 7, message: "'::ui-route' can only end a selector; move it after 'method' to edit the method's ui-route" }
-- { line: 14, column: 3, message: "every selector of the list must edit the same annotation, or none" }
-- { line: 15, column: 10, message: "'type' has no field 'path'" }
-- { line: 16, column: 10, message: "'remove' takes no block" }
-- { line: 17, column: 20, message: "'add' can't go on an annotation; drop '::ui-route' to add 'entity' to the type" }
-- { line: 18, column: 20, message: "'ui-route' has no property 'path.name'" }
-- { line: 19, column: 10, message: "'name' is the member's id and can't be set" }
+- { code: unknown-attribute, line: 18, column: 12, message: "parent has no attribute 'child.path'" }
+- { code: type-mismatch, line: 19, column: 19, message: "'child' takes a child, not a string" }
+- { code: type-mismatch, line: 20, column: 18, message: "'flag' takes a boolean, not a node" }

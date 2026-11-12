@@ -19,7 +19,8 @@ module Bake::Baking
   located_error DuplicateIdError, field : String, id : String, message: "'#{field}' already has an item '#{id}'"
 
   sheet_error IdEditedError, attribute : String, message: "'#{attribute}' is the node's ID and can't be given"
-  sheet_error KindFilterOnSourceError, kind : String, message: "write the kind as the element, '#{kind}', not ':#{kind}'"
+  sheet_error KindFilterOnSourceError, kind : String,
+    message: "write the kind as the element, '#{kind}', not ':#{kind}'"
   sheet_error LayerOnBothAxesError, name : String, axis : String,
     message: "'#{name}' is already a #{axis}; a layer is a tier or a level, not both"
   # `empty` on a type with no empty value: a boolean, an enum, a union, a

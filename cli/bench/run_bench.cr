@@ -57,7 +57,11 @@ end
   File.write(folder / "main.bake", sheet(rules, types))
   project = Bake::Project.new((folder / "main.bake").to_s)
   program = project.prepare(folder.to_s, with_tree: false).program
-  schema = Bake::Domain::Schema.from_json(JSON.parse(SCHEMA_JSON), "schema.json", Bake::Loading::Settings::DEFAULT_SOURCE_ID)
+  schema = Bake::Domain::Schema.from_json(
+    JSON.parse(SCHEMA_JSON),
+    "schema.json",
+    Bake::Loading::Settings::DEFAULT_SOURCE_ID,
+  )
   runs = 5
   elapsed = Time::Span.zero
   runs.times do
