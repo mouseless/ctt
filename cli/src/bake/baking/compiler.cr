@@ -30,7 +30,7 @@ module Bake::Baking
       return true unless OrderWarnings.attribute_reads(rule).empty?
 
       rule.selectors.any? do |selector|
-        selector.compounds.any? { |compound| compound.filters.any?(&.is_a?(Filters::ReferenceFilter)) }
+        selector.compounds.any? { |compound| compound.filters.any?(&.is_a?(Selectors::AttributeNodeSelector)) }
       end
     end
 
@@ -102,7 +102,7 @@ module Bake::Baking
     end
 
     # The JSON types of an attribute holding data, not a ref.
-    private def data_types(kind : Domain::Kind, name : String) : Array(String)?
+    private def data_types(kind : Domain::NodeType, name : String) : Array(String)?
       field = kind.field(name) || return nil
       return nil if kind.references.has_key?(field)
 
@@ -112,9 +112,9 @@ module Bake::Baking
     # The kinds a declaration gives its attribute to, with the attribute's
     # field on each: the selector's kind, which must have it, or for a
     # selector naming none, every kind that has it.
-    private def kinds_given(kind : Domain::Kind?, declaration : Syntax::Declaration) : Array({Domain::Kind, String})
+    private def kinds_given(kind : Domain::NodeType?, declaration : Syntax::Declaration) : Array({Domain::NodeType, String})
       unless kind
-        kinds = @schema.try(&.kinds.values) || [] of Domain::Kind
+        kinds = @schema.try(&.kinds.values) || [] of Domain::NodeType
 
         return kinds.compact_map { |any| any.field(declaration.property).try { |field| {any, field} } }
       end
@@ -132,7 +132,7 @@ module Bake::Baking
     # A declaration's value against one kind's field; `empty`'s value comes
     # per node, from its kind, when the step runs.
     private def check_field(
-      kind : Domain::Kind,
+      kind : Domain::NodeType,
       field : String,
       declaration : Syntax::Declaration,
       edited : Bool,
@@ -160,7 +160,7 @@ module Bake::Baking
     private def child_step(
       rule : Syntax::Rule,
       declaration : Syntax::Declaration,
-      child : Domain::Kind,
+      child : Domain::NodeType,
       list : Bool,
       order : ResolvedOrder,
       steps : Array(Step),
@@ -174,18 +174,18 @@ module Bake::Baking
     end
 
     # The kind a declaration gives a mark on, if it gives one.
-    private def marked(rule : Syntax::Rule, declaration : Syntax::Declaration) : Domain::Kind?
+    private def marked(rule : Syntax::Rule, declaration : Syntax::Declaration) : Domain::NodeType?
       given_on(rule) { |kind| kind.mark?(declaration.property) }
     end
 
     # The kind a declaration gives a ref on, if it gives one.
-    private def referenced(rule : Syntax::Rule, declaration : Syntax::Declaration) : Domain::Kind?
+    private def referenced(rule : Syntax::Rule, declaration : Syntax::Declaration) : Domain::NodeType?
       given_on(rule) { |kind| kind.field(declaration.property).try { |field| kind.references.has_key?(field) } }
     end
 
     # The first kind passing the block that a rule's selectors name, or any
     # kind for a selector naming none.
-    private def given_on(rule : Syntax::Rule, & : Domain::Kind -> _) : Domain::Kind?
+    private def given_on(rule : Syntax::Rule, & : Domain::NodeType -> _) : Domain::NodeType?
       schema = @schema || return nil
       rule.selectors.each do |selector|
         kinds = @selectors.kind_of(selector).try { |kind| [kind] } || schema.kinds.values

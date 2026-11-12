@@ -30,9 +30,9 @@ module Bake::Domain
 
   located_error UnbuiltTypeError < UnbuiltError, type : String, message: "'#{type}' is not supported yet"
   # A list of marks with no type, which could only hold `true`.
-  # A schema file's ref to a kind it lacks, at the file.
-  located_error UnknownRefKindError < Error, kind : String, kinds : Array(String),
-    message: Diagnostics::Hint.unknown_kind(kind, kinds) do
+  # A schema file's ref to a node type it lacks, at the file.
+  located_error UnknownRefNodeTypeError < Error, kind : String, kinds : Array(String),
+    message: Diagnostics::Hint.unknown_node_type(kind, kinds) do
     CODE = Diagnostics::UnknownNameError::CODE
   end
   located_error UntypedMarkListError < InvalidTypeError, field : String,

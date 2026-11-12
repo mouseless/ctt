@@ -1,5 +1,5 @@
-module Bake::Filters
-  abstract struct Filter
+module Bake::Selectors
+  abstract struct SimpleSelector
     getter name : String
     getter position : Position
     getter id : Int32

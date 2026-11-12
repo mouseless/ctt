@@ -4,7 +4,7 @@ module Bake::Domain
   # nodes an ID; any other node gets one generated from its owner and its
   # place there, `attribute`, and `item` in a list.
   class Node
-    getter kind : Kind
+    getter kind : NodeType
     getter json : Hash(String, JSON::Any)
     getter owner : Node?
     # The owner's key holding this node.
@@ -30,7 +30,7 @@ module Bake::Domain
     @generated : Id?
 
     def initialize(
-      @kind : Kind,
+      @kind : NodeType,
       @json : Hash(String, JSON::Any),
       @owner : Node? = nil,
       @attribute : String? = nil,

@@ -1,6 +1,6 @@
 module Bake::Domain
   # The tree's shape, read from a JSON Schema: only `$defs`, local `$ref`s,
-  # `default`, `type`, `$Mark` and `$Ref` with its `$kind` mean anything
+  # `default`, `type`, `$Mark` and `$Ref` with its `$type` mean anything
   # here.
   class Schema
     DEFS       = "$defs"
@@ -29,21 +29,21 @@ module Bake::Domain
     # What `$Mark` alone holds: it's `mark(true)`.
     MARK_TYPE = "boolean"
 
-    # The language's own ref type, the kind it points at, and the JSON type
-    # of the ref ID it holds.
-    REF_DEF  = "#/$defs/$Ref"
-    REF_KIND = "$kind"
-    REF_TYPE = "string"
+    # The language's own ref type, the node type it points at, and the JSON
+    # type of the ref ID it holds.
+    REF_DEF       = "#/$defs/$Ref"
+    REF_NODE_TYPE = "$type"
+    REF_TYPE      = "string"
 
-    getter root : Kind
-    getter kinds : Hash(String, Kind)
+    getter root : NodeType
+    getter kinds : Hash(String, NodeType)
     # What a schema file declares that the language refuses, every one.
     getter errors = [] of Error
 
     # The attribute holding a node's ID, as a sheet names it.
     getter id : String
 
-    def initialize(@root : Kind, @kinds : Hash(String, Kind), @id : String)
+    def initialize(@root : NodeType, @kinds : Hash(String, NodeType), @id : String)
     end
 
     # `file` is where the JSON came from, for errors; `id` names the
@@ -62,16 +62,16 @@ module Bake::Domain
 
     def self.empty(id : String) : Schema
       new(
-        Kind.new(ROOT, [] of {String, String}, {} of String => String, {} of String => JSON::Any, id),
-        {} of String => Kind,
+        NodeType.new(ROOT, [] of {String, String}, {} of String => String, {} of String => JSON::Any, id),
+        {} of String => NodeType,
         id,
       )
     end
 
     # A kind a sheet's block names, by its keyword, added if the schema
     # lacks it.
-    def define(keyword : String) : Kind
-      kind(keyword) || Kind.new(
+    def define(keyword : String) : NodeType
+      kind(keyword) || NodeType.new(
         Naming.pascal(keyword),
         [] of {String, String},
         {} of String => String,
@@ -122,7 +122,7 @@ module Bake::Domain
       keyword ? (@kinds[declared.name] = declared) : (@root = declared)
     end
 
-    def kind(keyword : String) : Kind?
+    def kind(keyword : String) : NodeType?
       kinds.each_value.find { |kind| kind.keyword == keyword }
     end
 
@@ -142,7 +142,7 @@ module Bake::Domain
       file : String,
       errors : Array(Error),
       id : String,
-    ) : Kind
+    ) : NodeType
       children = [] of {String, String}
       nodes = {} of String => String
       references = {} of String => String
@@ -177,7 +177,7 @@ module Bake::Domain
         errors << IdTypeError.new(file, name == ROOT ? ROOT_SHOWN : Naming.kebab(name), id)
       end
 
-      Kind.new(
+      NodeType.new(
         name, children, references, defaults, id, properties(schema).keys, types, required,
         marks: marks, nodes: nodes, items: items,
       )
@@ -216,8 +216,8 @@ module Bake::Domain
       errors << UntypedMarkListError.new(file, Naming.kebab(field)) if item[DEFAULT]? || !item[TYPE]?
     end
 
-    # `{ "$ref": "#/$defs/$Ref", "$kind": "Type" }`: a ref to a node of a
-    # kind the schema has, holding its ref ID, a string; as `items`, a list
+    # `{ "$ref": "#/$defs/$Ref", "$type": "Class" }`: a ref to a node of a
+    # type the schema has, holding its ref ID, a string; as `items`, a list
     # of them.
     private def self.reference(
       field : String,
@@ -233,9 +233,9 @@ module Bake::Domain
       ref = ref?(property) ? property : (item if item && ref?(item))
       return unless ref
 
-      kind = ref[REF_KIND]?.try(&.as_s?) || ""
+      kind = ref[REF_NODE_TYPE]?.try(&.as_s?) || ""
       unless names.includes?(kind)
-        errors << UnknownRefKindError.new(file, Naming.kebab(kind), names.map { |name| Naming.kebab(name) })
+        errors << UnknownRefNodeTypeError.new(file, Naming.kebab(kind), names.map { |name| Naming.kebab(name) })
         return
       end
 

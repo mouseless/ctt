@@ -8,7 +8,7 @@ module Bake::Domain
   # a sheet's position, or a schema file. `marks` are the fields that are marks.
   # `items` are its lists of primitives, each with its items' types. `id_name`
   # is the attribute holding a node's ID, as a sheet names it.
-  record Kind, name : String, children : Array({String, String}), references : Hash(String, String),
+  record NodeType, name : String, children : Array({String, String}), references : Hash(String, String),
     defaults : Hash(String, JSON::Any), id_name : String, fields : Array(String) = [] of String,
     types : Hash(String, Array(String)) = {} of String => Array(String),
     required : Hash(String, Position | String) = {} of String => Position | String,

@@ -25,7 +25,7 @@ module Bake::Baking
       @entries = {} of Domain::Node => Array(TraceEntry)
       @changing = @rules.select(&.changing).map(&.rule.position).to_set.as(Set(Position))
       @snapshots = Set(Position).new
-      @misses = {} of {Position, Int32} => Array({Int32, Filters::Miss})
+      @misses = {} of {Position, Int32} => Array({Int32, Selectors::Miss})
       @ranks = {} of Position => Int32
       @rank = -1
     end
@@ -56,7 +56,7 @@ module Bake::Baking
 
     # The rule's misses when it ran; nil when nothing was recorded, since the
     # final tree gives the same.
-    def misses(rule : Syntax::Rule, node : Domain::Node) : Array({Int32, Filters::Miss})?
+    def misses(rule : Syntax::Rule, node : Domain::Node) : Array({Int32, Selectors::Miss})?
       @misses[{rule.position, node.index}]?
     end
 

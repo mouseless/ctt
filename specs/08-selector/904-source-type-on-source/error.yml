@@ -1,3 +1,3 @@
 expected:
-- { code: source-type-on-source, line: 6, column: 3, message: \"write the type as a type selector, 'node', not ':node'\" }
-- { code: source-type-on-source, line: 7, column: 5, message: \"write the type as a type selector, 'node', not ':node'\" }
+- { code: source-type-on-source, line: 6, column: 3, message: "write the type as a type selector, 'node', not ':node'" }
+- { code: source-type-on-source, line: 7, column: 5, message: "write the type as a type selector, 'node', not ':node'" }

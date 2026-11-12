@@ -22,9 +22,9 @@ module Bake::Syntax
   record Source, kind : String, position : Position, src : SettingValue?, json : SettingValue?,
     block : SchemaBlock? = nil
   # What a schema block declares: its own attributes, and kinds.
-  record SchemaBlock, attributes : Array(SchemaAttribute), kinds : Array(SchemaKind)
+  record SchemaBlock, attributes : Array(SchemaAttribute), kinds : Array(SchemaNodeType)
   # `type { ... }`
-  record SchemaKind, name : String, position : Position, block : SchemaBlock
+  record SchemaNodeType, name : String, position : Position, block : SchemaBlock
   # `note: string?;`: its type, `?` making it optional, and `*` a list,
   # `properties: property*`.
   record SchemaAttribute, name : String, position : Position, type : AttributeType, optional : Bool, list : Bool

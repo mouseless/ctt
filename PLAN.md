@@ -3,9 +3,10 @@
 The item in progress, from the language maturization milestone of
 [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** the first task under Before closing, CSS's words: docs and
-corpus are migrated, the cases they changed pending in `IGNORED_FIXTURES`; its
-code comes next. No grammar probe until the wrap-up, which runs one.
+**Pick up here:** the first task under Before closing, CSS's words: docs,
+corpus and the code's classes, codes, messages and keys are migrated, the suite
+green; left, the code's methods, variables and comments still saying `kind` and
+`filter`. No grammar probe until the wrap-up, which runs one.
 
 ## bake: CSS-ify Schema Syntax
 
@@ -41,7 +42,7 @@ until Wrap up.
       on primitive data (a primitive, a list of them, `json`) or a relation, and
       subtype selectors after what holds a value, a
       [`selector-on-value`](docs/language/errors.md#selector-on-value) error
-      (`.entity(...)`, `.tags(...)`, `[rank[...]]`), with cases; `MarkFilter`
+      (`.entity(...)`, `.tags(...)`, `[rank[...]]`), with cases; `ExtensionSelector`
       takes any attribute today; `json` and relations aren't built, so their
       shapes wait for them
 - [ ] the old `006-edit-instances`'s removal that changed nothing, as a case
@@ -51,7 +52,7 @@ until Wrap up.
       removal changes no other item's generated ID
 - [ ] the parsers of rule, selector, declaration and value split by the parser
       rule in [docs/architecture.md](docs/architecture.md) (`SelectorParser`,
-      `FilterParser`, `DeclarationParser`, `ValueParser`), counted over the
+      `SubtypeSelectorParser`, `DeclarationParser`, `ValueParser`), counted over the
       whole grammar; a refactoring, the suite staying green
 - [ ] the iteration gate ([.agents/specific.md](.agents/specific.md)'s
       Parking): a spec versus corpus check on the running cases, by read-only

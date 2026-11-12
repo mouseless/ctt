@@ -1,10 +1,10 @@
-require "./filter"
+require "./simple_selector"
 
-module Bake::Filters
+module Bake::Selectors
   # A block's own item: in a list of child nodes, only the item the block
   # at `position` added; a single child node, or a node in no list, passes.
   # It's never written, so it prints nothing.
-  struct ItemFilter < Filter
+  struct ItemSelector < SimpleSelector
     def initialize(position : Position)
       super("", position)
     end

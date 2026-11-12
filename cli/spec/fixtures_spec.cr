@@ -5,30 +5,6 @@ SPECS_ROOT = Path[__DIR__].parent.parent / "specs"
 # every case not yet in the new syntax, and baked-coverage, until they move.
 IGNORED_FIXTURES = Set{
   "baked-coverage",
-  "02-schema/003-node-types",
-  "02-schema/902-unknown-node-type",
-  "02-schema/903-misspelled-node-type",
-  "02-schema/904-many-node-types",
-  "02-schema/905-own-defs",
-  "04-extension/101-child-node",
-  "04-extension/102-child-node-edit",
-  "05-cross-link/005-file-ref",
-  "05-cross-link/902-unknown-ref-type",
-  "05-cross-link/905-ref-nodes",
-  "08-selector/002-selector-list",
-  "08-selector/904-source-type-on-source",
-  "08-selector/906-unknown-step",
-  "08-selector/908-ampersand-type",
-  "98-output/001-tree-values",
-  "98-output/002-overridden",
-  "98-output/003-selector-list",
-  "98-output/004-mark-notes",
-  "98-output/005-child-node-notes",
-  "98-output/006-multiple",
-  "98-output/007-nothing-matches",
-  "98-output/009-id-hint",
-  "98-output/010-untried-node",
-  "98-output/011-unchanged-removal",
 }
 # TEMP: baked's conventions as sheets, run like a case until the corpus holds
 # them (evals/baked-coverage/README.md). Remove with the folder: this, its

@@ -3,8 +3,8 @@ require "levenshtein"
 module Bake::Diagnostics
   module Hint
     DISTANCE = 2
-    # Kinds an unknown kind's message lists, at most.
-    LISTED_KINDS = 5
+    # Node types an unknown node type's message lists, at most.
+    LISTED_NODE_TYPES = 5
 
     # "; did you mean 'table'?" when a candidate is close enough, else "".
     def self.for(name : String, candidates : Enumerable(String)) : String
@@ -12,11 +12,11 @@ module Bake::Diagnostics
       match ? "; did you mean '#{match}'?" : ""
     end
 
-    # An unknown kind, with the schema's kinds listed: a reader without the
-    # schema learns them from one `bake check`. Past `LISTED_KINDS`, the
+    # An unknown node type, with the schema's listed: a reader without the
+    # schema learns them from one `bake check`. Past `LISTED_NODE_TYPES`, the
     # closest.
-    def self.unknown_kind(kind : String, kinds : Array(String)) : String
-      text = "unknown kind '#{kind}'"
+    def self.unknown_node_type(kind : String, kinds : Array(String)) : String
+      text = "unknown node type '#{kind}'"
       hint = self.for(kind, kinds)
       return text + hint if kinds.empty?
 
@@ -24,15 +24,15 @@ module Bake::Diagnostics
       hint.empty? ? "#{text}; the #{listed}" : "#{text}#{hint} The #{listed}"
     end
 
-    # "schema's kinds are a, b and c"; past `LISTED_KINDS`, the closest to
-    # `kind`, a tie kept in the schema's order.
+    # "schema's node types are a, b and c"; past `LISTED_NODE_TYPES`, the
+    # closest to `kind`, a tie kept in the schema's order.
     private def self.listed(kind : String, kinds : Array(String)) : String
-      return "schema's only kind is #{kinds.first}" if kinds.size == 1
-      return "schema's kinds are #{joined(kinds)}" if kinds.size <= LISTED_KINDS
+      return "schema's only node type is #{kinds.first}" if kinds.size == 1
+      return "schema's node types are #{joined(kinds)}" if kinds.size <= LISTED_NODE_TYPES
 
       closest = kinds.each_with_index.to_a.sort_by { |name, index| {Levenshtein.distance(kind, name), index} }
 
-      "closest kinds are #{joined(closest.first(LISTED_KINDS).map(&.[0]))} (#{kinds.size} in all)"
+      "closest node types are #{joined(closest.first(LISTED_NODE_TYPES).map(&.[0]))} (#{kinds.size} in all)"
     end
 
     private def self.joined(names : Array(String)) : String

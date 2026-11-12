@@ -79,11 +79,11 @@ property, `--base-namespace`, are token kinds of their own, and a name in
 backticks, `` `List<T>` ``, is a name, kept as written.
 
 A compound selector is a list of simple selectors, maybe ending with a
-pseudo-node (`Syntax::PseudoElement`, `::name(subtype-selectors)`). Its type
+pseudo-node (`Syntax::PseudoNode`, `::name(subtype-selectors)`). Its type
 selector names the node's type, so `SelectorParser` turns it into a
-`KindFilter`, and `*` adds none. A type written as a pseudo-extension, `:class`,
-keeps a flag, which the compiler refuses. It also keeps how it joins the
-compound selector before, a space, `>` or `->`, each a record of its own
+`TypeSelector`, and `*` adds none. A type written as a pseudo-extension,
+`:class`, keeps a flag, which the compiler refuses. It also keeps how it joins
+the compound selector before, a space, `>` or `->`, each a record of its own
 (`Syntax::Cross`), which matching and `NodeIndex` handle by an overload each.
 
 Brackets nest: an attribute selector on a node holds any selectors, brackets
@@ -95,8 +95,8 @@ Nesting ends with parsing: `RuleParser#parse` returns a flat list of rules, in
 the order they're written. A nested rule's selectors join its parent's
 (`Selector#nested_in`), `&` putting them where it stands, else a space or a
 leading `>`. A node's `{ ... }` is a rule of its own on the node its attribute
-holds, `x::name > *` (`Selector#holding`, `Rule#block`), in a list only the
-item it adds (`Filters::ItemFilter`, `Node#block`). Either takes the orders
+holds, `x::name > *` (`Selector#holding`, `Rule#block`), in a list only the item
+it adds (`Selectors::ItemSelector`, `Node#block`). Either takes the orders
 around it (`Rule#orders`) and splits its parent's declarations, the rest going
 on in a copy of the rule, so each counts where it's written:
 
@@ -224,7 +224,7 @@ says.
 `Settings` collects every [`@config`](language/config.md) and rejects unknown
 names, and `Exports` every sheet's [`@export`](language/export.md). `source-id`
 reaches the schema, and through it each node type, which knows the attribute
-holding its nodes' IDs: where one is read (`Kind#given_id`), written and
+holding its nodes' IDs: where one is read (`NodeType#given_id`), written and
 checked, the node type answers, not a constant.
 
 `Sources` loads the source schema, then the source tree:
@@ -247,13 +247,14 @@ the run after it (`Errors.fail`), so a broken schema never reads the tree.
 
 `Schema` reads the JSON Schema: its node types, its marks (`$Mark`, single or in
 a list), its refs (`$Ref`, with the `$type` it points at), which fields hold
-children, a list of them (`Kind#children`) or one (`Kind#nodes`), every field a
-node type declares, its defaults (filled in on load for required fields only),
-the JSON types a field's `type` lists, which a rule's edit must match, and the
-fields a node type requires, each with where it's declared. A block's node types
-come in through `Schema#define`, every block's before any attribute, and its
-attributes through `Schema#declare`. What the language refuses in a file, an ID
-not a string or an untyped list of marks, it collects in `Schema#errors`.
+children, a list of them (`NodeType#children`) or one (`NodeType#nodes`), every
+field a node type declares, its defaults (filled in on load for required fields
+only), the JSON types a field's `type` lists, which a rule's edit must match,
+and the fields a node type requires, each with where it's declared. A block's
+node types come in through `Schema#define`, every block's before any attribute,
+and its attributes through `Schema#declare`. What the language refuses in a
+file, an ID not a string or an untyped list of marks, it collects in
+`Schema#errors`.
 
 `Tree` keeps the JSON as read, less what each node type doesn't declare and
 every `null`, and wraps each node's object in a `Node`. Nothing is copied, so
@@ -310,9 +311,9 @@ lacks fails a build, at where it's declared, and every one an `auto` asked for,
 at the `auto`. Inspect checks only the rules' errors, so it still answers a run
 failing at its end, as the `required-missing` hint asks.
 
-A list of primitives (`Kind#items`) is a set: a step's values join it, each kept
-once, a list function's step (`Action::Function`, `Step#function`) gives what
-its function makes of the list (`Functions::Exclude` takes its values out),
+A list of primitives (`NodeType#items`) is a set: a step's values join it, each
+kept once, a list function's step (`Action::Function`, `Step#function`) gives
+what its function makes of the list (`Functions::Exclude` takes its values out),
 `empty` gives `[]`, which replaces it, and `none` removes it. Several values on
 any other attribute fail the run (`TooManyValuesError`), as a function's list
 can't be known before it runs. Inspect lets every line since a list was last
@@ -361,13 +362,13 @@ A simple selector matches a node and can also say why one doesn't.
 `inspect --misses` reuses them, so its answers come from the same code as
 matching:
 
-| Selector                                                         | Class             |
-| ---------------------------------------------------------------- | ----------------- |
-| `class`                                                          | `KindFilter`      |
-| `#order`                                                         | `NameFilter`      |
-| `[id$="Description"]`, `[note]`                                  | `FieldFilter`     |
-| `.entity`                                                        | `MarkFilter`      |
-| `.ui-route([path])`, `[base.entity]`, `[property-type[is-enum]]` | `ReferenceFilter` |
+| Selector                                                         | Class                   |
+| ---------------------------------------------------------------- | ----------------------- |
+| `class`                                                          | `TypeSelector`          |
+| `#order`                                                         | `IdSelector`            |
+| `[id$="Description"]`, `[note]`                                  | `AttributeSelector`     |
+| `.entity`                                                        | `ExtensionSelector`     |
+| `.ui-route([path])`, `[base.entity]`, `[property-type[is-enum]]` | `AttributeNodeSelector` |
 
 ### Layers
 
@@ -448,7 +449,7 @@ Each folder of `cli/src/bake/` is one namespace:
 | `syntax/`      | what parsing produces: sheets, rules, selectors       |
 | `loading/`     | Prepare's reading: sheets, paths, settings, sources   |
 | `domain/`      | the schema, tree, nodes, IDs and naming               |
-| `filters/`     | simple selectors                                      |
+| `selectors/`   | simple selectors                                      |
 | `functions/`   | the standard library's functions, a file each         |
 | `baking/`      | the compiler, program, layers, trace and result       |
 | `diagnostics/` | errors, warnings and "did you mean" hints             |

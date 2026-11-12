@@ -128,7 +128,7 @@ module Bake::Output
     end
 
     # The expectation in gray italics, its values bold.
-    private def expectation(failure : Filters::Miss) : String
+    private def expectation(failure : Selectors::Miss) : String
       failure.segments.chunk_while { |a, b| a[1] == b[1] }.join do |run|
         @paint.style(run.join(&.[0]), :dark_gray, bold: run.first[1], italic: true)
       end

@@ -1,10 +1,10 @@
-require "./filter"
+require "./simple_selector"
 
-module Bake::Filters
+module Bake::Selectors
   # `[name$="Description"]`, or a bare `[field]`, true when the field is
   # truthy as in JavaScript. Text is matched as written; `[tags~="sale"]`
   # matches a list holding the value.
-  struct FieldFilter < Filter
+  struct AttributeSelector < SimpleSelector
     OPERATORS = {"=", "^=", "$=", "*=", "~="}
     # `[value>=100]`, numbers only; not built yet.
     RANGES = {"<", "<=", ">", ">="}
@@ -19,7 +19,7 @@ module Bake::Filters
     def matches?(node : Domain::Node) : Bool
       actual = value(node)
       expected = self.expected
-      return FieldFilter.truthy?(actual) || node.parent?(name) unless expected
+      return AttributeSelector.truthy?(actual) || node.parent?(name) unless expected
 
       return !!actual.try(&.as_a?).try(&.includes?(expected.to_json_any)) if operator == "~="
 

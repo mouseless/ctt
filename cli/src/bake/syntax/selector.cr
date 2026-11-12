@@ -14,7 +14,7 @@ module Bake::Syntax
       end
       return Selector.new(parent.compounds + compounds, "#{parent.text} #{text}") unless opens_on_attribute?
 
-      held = parent.compounds.last.copy_with(pseudo_element: compounds.first.pseudo_element)
+      held = parent.compounds.last.copy_with(pseudo_node: compounds.first.pseudo_node)
 
       Selector.new(parent.compounds[0...-1] + [held] + compounds[1..], "#{parent.text}#{text}")
     end
@@ -24,14 +24,14 @@ module Bake::Syntax
     private def opens_on_attribute? : Bool
       first = compounds.first
 
-      first.filters.empty? && first.combinator.is_a?(Descendant) && !first.pseudo_element.nil?
+      first.filters.empty? && first.combinator.is_a?(Descendant) && !first.pseudo_node.nil?
     end
 
     # The node this selector's node holds in `attribute`: `x::attribute > *`,
     # in a list only the item the block at `block` adds.
     def holding(attribute : String, block : Position) : Selector
-      last = compounds.last.copy_with(pseudo_element: PseudoElement.new(attribute, compounds.last.position))
-      held = Compound.new([Filters::ItemFilter.new(block)] of Filters::Filter, last.position, combinator: Child.new)
+      last = compounds.last.copy_with(pseudo_node: PseudoNode.new(attribute, compounds.last.position))
+      held = Compound.new([Selectors::ItemSelector.new(block)] of Selectors::SimpleSelector, last.position, combinator: Child.new)
 
       Selector.new(compounds[0...-1] + [last, held], "#{text}::#{attribute} > *")
     end
@@ -40,11 +40,11 @@ module Bake::Syntax
     # `at`'s filters, a kind before `&` first, and its first one `at`'s
     # combinator.
     protected def placed_at(at : Compound) : Array(Compound)
-      kinds, rest = at.filters.partition { |filter| filter.is_a?(Filters::KindFilter) && !filter.pseudo? }
+      kinds, rest = at.filters.partition { |filter| filter.is_a?(Selectors::TypeSelector) && !filter.pseudo? }
       last = compounds.last
       merged = last.copy_with(
         filters: kinds + last.filters + rest,
-        pseudo_element: at.pseudo_element || last.pseudo_element,
+        pseudo_node: at.pseudo_node || last.pseudo_node,
       )
       placed = compounds[0...-1] + [merged]
       placed[0] = placed[0].copy_with(combinator: at.combinator)
@@ -57,7 +57,7 @@ module Bake::Syntax
       compounds.last.matches?(node) && unmatched(compounds.size - 1, node).nil?
     end
 
-    def failure(node : Domain::Node) : Filters::Miss?
+    def failure(node : Domain::Node) : Selectors::Miss?
       if filter = compounds.last.failed_filter(node)
         return filter.failure(node)
       end
@@ -68,16 +68,16 @@ module Bake::Syntax
     end
 
     # What a combinator expected of the compound `target` before it.
-    private def miss(target : String, combinator : Descendant) : Filters::Miss
-      Filters::Miss.new.text("expected an owner to match ").value(target).text(" but none does")
+    private def miss(target : String, combinator : Descendant) : Selectors::Miss
+      Selectors::Miss.new.text("expected an owner to match ").value(target).text(" but none does")
     end
 
-    private def miss(target : String, combinator : Child) : Filters::Miss
-      Filters::Miss.new.text("expected its owner to match ").value(target).text(" but it doesn't")
+    private def miss(target : String, combinator : Child) : Selectors::Miss
+      Selectors::Miss.new.text("expected its owner to match ").value(target).text(" but it doesn't")
     end
 
-    private def miss(target : String, combinator : Cross) : Filters::Miss
-      Filters::Miss.new.text("expected ").value(target).text(" to point at it but it doesn't")
+    private def miss(target : String, combinator : Cross) : Selectors::Miss
+      Selectors::Miss.new.text("expected ").value(target).text(" to point at it but it doesn't")
     end
 
     # The compounds before `index` against the nodes `node`, which matched
@@ -133,7 +133,7 @@ module Bake::Syntax
     private def unmatched_before(index : Int32, node : Domain::Node, combinator : Cross) : {String, Int32}?
       compound = compounds[index - 1]
       unmatched = {compound.to_s, index}
-      part = compound.pseudo_element || return unmatched
+      part = compound.pseudo_node || return unmatched
       node.referring(part.name).each do |referrer|
         next unless compound.matches?(referrer)
 
@@ -146,7 +146,7 @@ module Bake::Syntax
 
     # Whether `node` is in the attribute a compound's `::x` names, if any.
     private def holds?(compound : Compound, node : Domain::Node) : Bool
-      part = compound.pseudo_element || return true
+      part = compound.pseudo_node || return true
 
       node.attribute.try { |attribute| Domain::Names.id(attribute) == Domain::Names.id(part.name) } || false
     end

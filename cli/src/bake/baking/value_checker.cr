@@ -50,7 +50,7 @@ module Bake::Baking
 
     # `empty`: the attribute type's empty value, `[]` for any list, `{}` for
     # JSON; a boolean or a union has none.
-    def self.empty(kind : Domain::Kind, field : String, declaration : Syntax::Declaration) : JSON::Any
+    def self.empty(kind : Domain::NodeType, field : String, declaration : Syntax::Declaration) : JSON::Any
       return JSON::Any.new([] of JSON::Any) if kind.items.has_key?(field)
 
       types = (kind.types[field]? || [] of String) - [JSON_NULL]

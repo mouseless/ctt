@@ -1,20 +1,20 @@
-require "./filter"
+require "./simple_selector"
 
-module Bake::Filters
+module Bake::Selectors
   # `[base.entity]`, `[method#update]`, `[property-type[is-enum]]`: the node
   # a field references, its child node, one item of its list, or the parent,
   # by its kind, filtered like a node, brackets included.
-  struct ReferenceFilter < Filter
+  struct AttributeNodeSelector < SimpleSelector
     # How it's written, so a miss quotes it so: `[a.b]` or `.a(...)`.
     enum Form
       Bracket
       Call
     end
 
-    getter filters : Array(Filter)
+    getter filters : Array(SimpleSelector)
     getter form : Form
 
-    def initialize(name : String, position : Position, @filters : Array(Filter), @form : Form = Form::Bracket)
+    def initialize(name : String, position : Position, @filters : Array(SimpleSelector), @form : Form = Form::Bracket)
       super(name, position)
     end
 
@@ -43,7 +43,7 @@ module Bake::Filters
 
       target = targets.first
       failed = filters.find { |filter| !filter.matches?(target) }
-      return failed.tested(miss, path, target) if failed.is_a?(FieldFilter | MarkFilter | ReferenceFilter)
+      return failed.tested(miss, path, target) if failed.is_a?(AttributeSelector | ExtensionSelector | AttributeNodeSelector)
 
       miss.text(" but its #{path} is ").value(target.label)
     end

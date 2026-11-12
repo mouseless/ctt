@@ -20,16 +20,18 @@ class.entity method#delete[id^="Del"]
 └ type selector; a space walks down to a node under it
 ```
 
-Selectors keep CSS's names, but a tree has nodes and extensions where a document
-has elements and classes, so the names built on those change:
-
-| CSS               | Here               | Why                                            |
-| ----------------- | ------------------ | ---------------------------------------------- |
-| element type      | node type          | a tree holds nodes, not elements               |
-| subclass selector | subtype selector   | it narrows a node type to some of its nodes    |
-| class selector    | extension selector | `.x` tests an extension, not a class           |
-| pseudo-class      | pseudo-extension   | `:x` tests what acts as an extension, unstored |
-| pseudo-element    | pseudo-node        | `::x` is an attribute acting as a node         |
+> [!NOTE]
+>
+> Selectors keep CSS's names, but a tree has nodes and extensions where a
+> document has elements and classes, so the names built on those change:
+>
+> | CSS               | Here               | Why                                            |
+> | ----------------- | ------------------ | ---------------------------------------------- |
+> | element type      | node type          | a tree holds nodes, not elements               |
+> | subclass selector | subtype selector   | it narrows a node type to some of its nodes    |
+> | class selector    | extension selector | `.x` tests an extension, not a class           |
+> | pseudo-class      | pseudo-extension   | `:x` tests what acts as an extension, unstored |
+> | pseudo-element    | pseudo-node        | `::x` is an attribute acting as a node         |
 
 As in CSS, a selector list holds complex selectors, a complex selector is
 compound selectors joined by combinators, and a compound selector is a type

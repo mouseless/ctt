@@ -11,7 +11,7 @@ module Bake::Output
   # A rule that missed the node, judged as the node was when it ran:
   # `paths` are the selectors of its list the line is about, `rank` where the
   # rule ran.
-  record MissLine, rule : Syntax::Rule, order : String, paths : Array(Int32), miss : Filters::Miss, rank : Int32
+  record MissLine, rule : Syntax::Rule, order : String, paths : Array(Int32), miss : Selectors::Miss, rank : Int32
 
   alias Line = HistoryLine | MissLine
 

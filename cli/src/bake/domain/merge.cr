@@ -10,7 +10,7 @@ module Bake::Domain
     private def self.fold(
       base : Hash(String, JSON::Any),
       patch : Hash(String, JSON::Any),
-      kind : Kind,
+      kind : NodeType,
       schema : Schema,
     ) : Nil
       children = kind.children.to_h
@@ -26,7 +26,7 @@ module Bake::Domain
     private def self.nodes(
       base : Array(JSON::Any),
       patch : Array(JSON::Any),
-      kind : Kind,
+      kind : NodeType,
       schema : Schema,
     ) : Array(JSON::Any)
       patch.each do |item|
@@ -46,7 +46,7 @@ module Bake::Domain
     end
 
     # An item's given ID; on a kind not declaring it, an `id` is no ID.
-    private def self.id(item : JSON::Any, kind : Kind) : String?
+    private def self.id(item : JSON::Any, kind : NodeType) : String?
       item.as_h?.try { |object| kind.given_id(object) }
     end
   end

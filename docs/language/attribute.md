@@ -31,6 +31,17 @@ is a [name](sheet.md#names):
 | `<extension>`  | [Extension](extension.md)   |
 | `<cross-link>` | [Cross-link](cross-link.md) |
 
+> [!NOTE]
+>
+> CSS has two kinds of type: an element type, which a type selector names, and a
+> data type, such as `<length>`, which a value has. It needs no word for both, as
+> a property never holds an element.
+>
+> An attribute can hold a node, so the language adds one: an attribute type is a
+> data type for a value, e.g. `string` or a literal, or a node type for a node, a
+> child node's or a ref's. Where plain "type" could mean either, the docs say
+> which.
+
 ```css
 locale {
   id: string;

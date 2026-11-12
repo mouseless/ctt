@@ -50,7 +50,7 @@ module Bake::Baking
       best = bucket(selector.compounds.last)
       owners = selector.compounds.rindex { |compound| !owner?(compound.combinator) } || 0
       selector.compounds[owners...-1].each do |compound|
-        named = compound.filters.find(&.is_a?(Filters::NameFilter)) || next
+        named = compound.filters.find(&.is_a?(Selectors::IdSelector)) || next
         next if Domain::Id.prefix?(named.name)
 
         below = (@by_name[named.id]? || [] of Domain::Node).flat_map { |owner| owner.self_and_descendants[1..] }
@@ -72,12 +72,12 @@ module Bake::Baking
     private def bucket(compound : Syntax::Compound) : Enumerable(Domain::Node)?
       filters = compound.filters
       # A generated ID's prefix isn't in the index of given IDs.
-      name = filters.find(&.is_a?(Filters::NameFilter))
+      name = filters.find(&.is_a?(Selectors::IdSelector))
       if name && !Domain::Id.prefix?(name.name)
         return @by_name[name.id]? || [] of Domain::Node
       end
 
-      kind = filters.find(&.is_a?(Filters::KindFilter))
+      kind = filters.find(&.is_a?(Selectors::TypeSelector))
       kind.try { |filter| @by_kind[filter.id]? || [] of Domain::Node }
     end
   end

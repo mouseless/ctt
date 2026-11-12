@@ -131,7 +131,7 @@ module Bake::Output
     # Whether a selector of the rule names the node's kind, or none.
     private def tries_kind?(rule : Syntax::Rule, node : Domain::Node) : Bool
       rule.selectors.any? do |selector|
-        selector.compounds.last.filters.select(Filters::KindFilter).all?(&.matches?(node))
+        selector.compounds.last.filters.select(Selectors::TypeSelector).all?(&.matches?(node))
       end
     end
 
@@ -146,7 +146,7 @@ module Bake::Output
     # Whether the node has the attribute when the run ends: a mark while
     # it's truthy.
     private def has?(node : Domain::Node, name : String) : Bool
-      return Filters::FieldFilter.truthy?(node.field(name)) if node.kind.mark?(name)
+      return Selectors::AttributeSelector.truthy?(node.field(name)) if node.kind.mark?(name)
 
       !node.field(name).nil?
     end

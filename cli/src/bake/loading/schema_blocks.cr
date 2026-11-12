@@ -62,7 +62,7 @@ module Bake::Loading
     # kind the schema has; `ref(type)*`, a list of them.
     private def declare(keyword : String?, attribute : Syntax::SchemaAttribute, type : Syntax::RefType) : Nil
       refuse_id(keyword, attribute)
-      kind = @schema.kind(type.kind) || raise Baking::UnknownKindError.new(type.position, type.kind, @schema.keywords)
+      kind = @schema.kind(type.kind) || raise Baking::UnknownNodeTypeError.new(type.position, type.kind, @schema.keywords)
 
       items = [Domain::Schema::REF_TYPE] if attribute.list
       types = [items ? Domain::Schema::LIST_TYPE : Domain::Schema::REF_TYPE]
@@ -90,7 +90,7 @@ module Bake::Loading
 
     # The kind a name means, nil for a primitive, and an error for any
     # other name nothing defines.
-    private def kind_or_primitive(name : String, position : Position) : Domain::Kind?
+    private def kind_or_primitive(name : String, position : Position) : Domain::NodeType?
       return nil if PRIMITIVES.includes?(name)
 
       @schema.kind(name) || raise UnknownTypeError.new(position, name, PRIMITIVES + @schema.keywords)

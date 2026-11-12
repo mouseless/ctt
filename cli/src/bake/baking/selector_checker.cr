@@ -16,7 +16,7 @@ module Bake::Baking
     # Kinds come from the schema.
     def check(rule : Syntax::Rule) : Nil
       rule.selectors.each do |selector|
-        selector.compounds.last.pseudo_element.try do |part|
+        selector.compounds.last.pseudo_node.try do |part|
           raise Diagnostics::NotSupportedError.new(part.position, "::#{part.name}")
         end
         check_kinds(selector)
@@ -26,13 +26,13 @@ module Bake::Baking
     # The kind of a selector's node at compound `at`: the one it names, or
     # for `x::a > *`, the kind `a` holds on `x`'s, one or a list's, and for
     # `x::a -> *`, the kind `a` points at.
-    def kind_of(selector : Syntax::Selector, at : Int32 = selector.compounds.size - 1) : Domain::Kind?
+    def kind_of(selector : Syntax::Selector, at : Int32 = selector.compounds.size - 1) : Domain::NodeType?
       schema = @schema || return nil
       compound = selector.compounds[at]
       name = SelectorChecker.kind_of(compound)
       return schema.kind(name) unless name == ANY_KIND && at > 0
 
-      part = selector.compounds[at - 1].pseudo_element || return nil
+      part = selector.compounds[at - 1].pseudo_node || return nil
       owner = kind_of(selector, at - 1) || return nil
       field = owner.field(part.name) || return nil
 
@@ -41,21 +41,21 @@ module Bake::Baking
 
     # The kind a combinator reaches from `owner`'s `field`: what it holds,
     # what it points at, or, with a space, nothing in particular.
-    private def reached(owner : Domain::Kind, field : String, combinator : Syntax::Child) : String?
+    private def reached(owner : Domain::NodeType, field : String, combinator : Syntax::Child) : String?
       owner.held(field)
     end
 
-    private def reached(owner : Domain::Kind, field : String, combinator : Syntax::Cross) : String?
+    private def reached(owner : Domain::NodeType, field : String, combinator : Syntax::Cross) : String?
       owner.references[field]?
     end
 
-    private def reached(owner : Domain::Kind, field : String, combinator : Syntax::Descendant) : String?
+    private def reached(owner : Domain::NodeType, field : String, combinator : Syntax::Descendant) : String?
       nil
     end
 
     # The kind a compound names: `type`, or `*` for any.
     def self.kind_of(compound : Syntax::Compound) : String
-      compound.filters.find(&.is_a?(Filters::KindFilter)).try(&.name) || ANY_KIND
+      compound.filters.find(&.is_a?(Selectors::TypeSelector)).try(&.name) || ANY_KIND
     end
 
     # A selector a call takes, `select(child.marked)`, as a rule's.
@@ -75,14 +75,14 @@ module Bake::Baking
     # `x::a`: `a` is an attribute of `x`'s kind or, for a node of any kind,
     # of some kind.
     private def check_step(selector : Syntax::Selector, at : Int32) : Nil
-      part = selector.compounds[at].pseudo_element || return
+      part = selector.compounds[at].pseudo_node || return
       schema = @schema || return
       kind = kind_of(selector, at)
       kinds = kind ? [kind] : schema.kinds.values
       return if kinds.any?(&.field(part.name))
 
       known = kinds.flat_map(&.fields).uniq.map { |field| Domain::Naming.kebab(field) }
-      raise AnyKindAttributeError.new(part.position, part.name, known) unless kind
+      raise AnyNodeTypeAttributeError.new(part.position, part.name, known) unless kind
 
       raise UnknownAttributeError.new(part.position, kind.keyword, part.name, known)
     end
@@ -96,16 +96,16 @@ module Bake::Baking
       check_attributes(kind, compound.filters)
     end
 
-    # Filters nested in `.x(...)` or `[x ...]` read the node `x` holds or
+    # Selectors nested in `.x(...)` or `[x ...]` read the node `x` holds or
     # points at, so they're checked against its kind.
-    private def check_attributes(kind : Domain::Kind, filters : Array(Filters::Filter)) : Nil
+    private def check_attributes(kind : Domain::NodeType, filters : Array(Selectors::SimpleSelector)) : Nil
       filters.each do |filter|
-        if filter.is_a?(Filters::ReferenceFilter)
+        if filter.is_a?(Selectors::AttributeNodeSelector)
           related(kind, filter.name).try { |reached| check_attributes(reached, filter.filters) }
         end
-        next unless filter.is_a?(Filters::MarkFilter | Filters::FieldFilter | Filters::ReferenceFilter)
+        next unless filter.is_a?(Selectors::ExtensionSelector | Selectors::AttributeSelector | Selectors::AttributeNodeSelector)
         next if kind.field(filter.name) || parent_kind(kind, filter.name)
-        next if filter.is_a?(Filters::FieldFilter) && kind.id?(filter.name)
+        next if filter.is_a?(Selectors::AttributeSelector) && kind.id?(filter.name)
 
         raise UnknownAttributeError.new(
           filter.position,
@@ -118,7 +118,7 @@ module Bake::Baking
 
     # The kind of the node `kind`'s attribute `name` holds or points at, or
     # of its parent, the shadow attribute named after it.
-    private def related(kind : Domain::Kind, name : String) : Domain::Kind?
+    private def related(kind : Domain::NodeType, name : String) : Domain::NodeType?
       field = kind.field(name) || return parent_kind(kind, name)
       reached = kind.held(field) || kind.references[field]? || return nil
 
@@ -127,7 +127,7 @@ module Bake::Baking
 
     # The kind named `name` that holds `kind`'s nodes, its parent's: a
     # shadow attribute, unless `kind` declares that name.
-    private def parent_kind(kind : Domain::Kind, name : String) : Domain::Kind?
+    private def parent_kind(kind : Domain::NodeType, name : String) : Domain::NodeType?
       return nil if kind.field(name)
 
       @schema.try(&.kinds.values.find do |owner|
@@ -136,18 +136,18 @@ module Bake::Baking
       end)
     end
 
-    private def check_kinds(filters : Array(Filters::Filter)) : Nil
+    private def check_kinds(filters : Array(Selectors::SimpleSelector)) : Nil
       filters.each do |filter|
-        check_kinds(filter.filters) if filter.is_a?(Filters::ReferenceFilter)
-        next unless filter.is_a?(Filters::KindFilter)
+        check_kinds(filter.filters) if filter.is_a?(Selectors::AttributeNodeSelector)
+        next unless filter.is_a?(Selectors::TypeSelector)
 
         if filter.pseudo? && @kinds.includes?(filter.name)
-          raise KindFilterOnSourceError.new(filter.position, filter.name)
+          raise SourceTypeOnSourceError.new(filter.position, filter.name)
         end
 
         next if @kinds.includes?(filter.name)
 
-        raise UnknownKindError.new(filter.position, filter.name, @kinds)
+        raise UnknownNodeTypeError.new(filter.position, filter.name, @kinds)
       end
     end
   end

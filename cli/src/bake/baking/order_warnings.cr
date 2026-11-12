@@ -12,7 +12,7 @@ module Bake::Baking
     # An attribute a selector reads: the filter reading it, where a warning
     # points, the name as the selector writes it, `.entity` or `held.path`,
     # and the attribute's name id.
-    record Read, filter : Filters::Filter, text : String, id : Int32
+    record Read, filter : Selectors::SimpleSelector, text : String, id : Int32
 
     def initialize(@steps : Array(Step))
     end
@@ -43,20 +43,20 @@ module Bake::Baking
       end
     end
 
-    private def self.reads(filter : Filters::MarkFilter, at : Filters::Filter, path : String) : Array(Read)
+    private def self.reads(filter : Selectors::ExtensionSelector, at : Selectors::SimpleSelector, path : String) : Array(Read)
       [Read.new(at, path.empty? ? ".#{filter.name}" : "#{path}.#{filter.name}", filter.id)]
     end
 
-    private def self.reads(filter : Filters::FieldFilter, at : Filters::Filter, path : String) : Array(Read)
+    private def self.reads(filter : Selectors::AttributeSelector, at : Selectors::SimpleSelector, path : String) : Array(Read)
       [Read.new(at, "#{path}#{filter.name}", filter.id)]
     end
 
-    private def self.reads(filter : Filters::ReferenceFilter, at : Filters::Filter, path : String) : Array(Read)
+    private def self.reads(filter : Selectors::AttributeNodeSelector, at : Selectors::SimpleSelector, path : String) : Array(Read)
       filter.filters.flat_map { |inner| reads(inner, at, "#{path}#{filter.name}.") }
     end
 
     # A kind or an ID reads no attribute a rule edits.
-    private def self.reads(filter : Filters::Filter, at : Filters::Filter, path : String) : Array(Read)
+    private def self.reads(filter : Selectors::SimpleSelector, at : Selectors::SimpleSelector, path : String) : Array(Read)
       [] of Read
     end
 

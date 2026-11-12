@@ -88,7 +88,7 @@ module Bake::Baking
 
       found = @tree.nodes.select { |node| node.attached? && selector.matches?(node) }
 
-      {selector.compounds.last.pseudo_element.try(&.name), found}
+      {selector.compounds.last.pseudo_node.try(&.name), found}
     end
 
     # Nothing matched a selector that is a node's ref ID: suggest `--id`.

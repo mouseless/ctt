@@ -11,7 +11,7 @@ module Bake::Baking
       selectors : SelectorChecker,
       rule : Syntax::Rule,
       declaration : Syntax::Declaration,
-    ) : {Domain::Kind, Bool}?
+    ) : {Domain::NodeType, Bool}?
       schema = schema || return nil
       rule.selectors.each do |selector|
         kinds = selectors.kind_of(selector).try { |kind| [kind] } || schema.kinds.values
@@ -25,7 +25,7 @@ module Bake::Baking
 
     # `ui-route: auto;`, `{ ... }`, `empty` or `none;`; a list takes items,
     # `{ ... }, { ... }`, and `exclude()` its items' kind.
-    def self.check(declaration : Syntax::Declaration, child : Domain::Kind, list : Bool) : Nil
+    def self.check(declaration : Syntax::Declaration, child : Domain::NodeType, list : Bool) : Nil
       value = declaration.value
       auto = ValueChecker.auto?(value)
       if value.kind.call?
@@ -90,7 +90,7 @@ module Bake::Baking
       step : Step,
       node : Domain::Node,
       field : String,
-      kind : Domain::Kind,
+      kind : Domain::NodeType,
       tree : Domain::Tree,
       index : NodeIndex,
       trace : Trace,

@@ -84,7 +84,7 @@ module Bake::Domain
 
     private def self.mismatches(
       object : Hash(String, JSON::Any),
-      kind : Kind,
+      kind : NodeType,
       schema : Schema,
       found : Array({String, Array(String), String}),
     ) : Nil
@@ -105,13 +105,13 @@ module Bake::Domain
 
     # The child nodes a field holds, one or a list, each with its kind.
     private def self.held(
-      kind : Kind,
+      kind : NodeType,
       field : String,
       value : JSON::Any,
       schema : Schema,
-    ) : Array({Kind, Hash(String, JSON::Any)})
+    ) : Array({NodeType, Hash(String, JSON::Any)})
       name = kind.children.find(&.[0].==(field)).try(&.[1]) || kind.nodes[field]?
-      return [] of {Kind, Hash(String, JSON::Any)} unless name
+      return [] of {NodeType, Hash(String, JSON::Any)} unless name
 
       (value.as_a? || [value]).compact_map { |item| item.as_h?.try { |node| {schema.kinds[name], node} } }
     end
@@ -149,7 +149,7 @@ module Bake::Domain
 
     # A node in its owner's `attribute`, the `item`th of a list.
     private def self.node(
-      kind : Kind,
+      kind : NodeType,
       json : JSON::Any,
       schema : Schema,
       owner : Node?,
@@ -167,7 +167,7 @@ module Bake::Domain
 
     private def self.children(
       object : Hash(String, JSON::Any),
-      kind : Kind,
+      kind : NodeType,
       schema : Schema,
       owner : Node?,
     ) : Array(Node)
@@ -185,7 +185,7 @@ module Bake::Domain
     # A child node a rule builds in `owner`'s `attribute`, its required
     # defaults filled in, placed last in the tree's order; with a `block`, an
     # item that block adds to the list there.
-    def build(kind : Kind, owner : Node, attribute : String, block : Position? = nil) : Node
+    def build(kind : NodeType, owner : Node, attribute : String, block : Position? = nil) : Node
       object = {} of String => JSON::Any
       Tree.fill(object, kind)
       if block
@@ -217,14 +217,14 @@ module Bake::Domain
     end
 
     # Only what the kind declares is read; a `null` is missing.
-    private def self.declared(object : Hash(String, JSON::Any), kind : Kind) : Nil
+    private def self.declared(object : Hash(String, JSON::Any), kind : NodeType) : Nil
       object.reject! { |field, value| value.raw.nil? || !kind.fields.includes?(field) }
     end
 
     # A required attribute's default, where a value is missing; an optional
     # one waits for `auto`, and a missing ID is generated instead. Each is
     # copied, so no two nodes share an array.
-    protected def self.fill(object : Hash(String, JSON::Any), kind : Kind) : Nil
+    protected def self.fill(object : Hash(String, JSON::Any), kind : NodeType) : Nil
       kind.defaults.each do |field, value|
         next if field == kind.id_field
 

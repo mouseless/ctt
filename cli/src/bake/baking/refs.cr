@@ -10,7 +10,7 @@ module Bake::Baking
     # as a list; a single one has no empty value. A literal is the wrong
     # type.
     def self.check(
-      kind : Domain::Kind,
+      kind : Domain::NodeType,
       field : String,
       declaration : Syntax::Declaration,
       auto : Bool,
@@ -39,7 +39,7 @@ module Bake::Baking
       return errors << TooManyNodesError.new(value.position, step.name, kind, targets) if !list && targets.size > 1
 
       if wrong = targets.find { |target| target.kind.keyword != kind }
-        return errors << WrongKindError.new(value.position, step.name, kind, wrong)
+        return errors << WrongNodeTypeError.new(value.position, step.name, kind, wrong)
       end
 
       targets = node.referenced(field) | targets if list

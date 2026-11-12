@@ -1,7 +1,7 @@
-require "./filter"
+require "./simple_selector"
 
-module Bake::Filters
-  struct NameFilter < Filter
+module Bake::Selectors
+  struct IdSelector < SimpleSelector
     # A given ID as names match, a generated one by its prefix.
     def matches?(node : Domain::Node) : Bool
       own = node.id

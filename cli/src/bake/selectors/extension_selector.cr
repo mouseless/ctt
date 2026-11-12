@@ -1,11 +1,11 @@
-require "./filter"
+require "./simple_selector"
 
-module Bake::Filters
+module Bake::Selectors
   # `.entity`: the node has the mark, truthy as `[entity]` is, or the
   # parent its shadow attribute names.
-  struct MarkFilter < Filter
+  struct ExtensionSelector < SimpleSelector
     def matches?(node : Domain::Node) : Bool
-      FieldFilter.truthy?(node.field(name)) || node.parent?(name)
+      AttributeSelector.truthy?(node.field(name)) || node.parent?(name)
     end
 
     # The miss lists the marks the node has instead; on a ref or a child
@@ -23,7 +23,7 @@ module Bake::Filters
     private def has(miss : Miss, node : Domain::Node) : Miss
       return miss.text("no #{name}") unless node.kind.mark?(name)
 
-      marks = node.kind.marks.select { |mark| FieldFilter.truthy?(node.field(mark)) }
+      marks = node.kind.marks.select { |mark| AttributeSelector.truthy?(node.field(mark)) }
       return miss.text("no marks") if marks.empty?
 
       marks.each_with_index do |mark, index|

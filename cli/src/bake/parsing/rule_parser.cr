@@ -37,13 +37,13 @@ module Bake::Parsing
         kind = selector.compounds.find(&.ampersand).try { |at| element(at) } || next
         named = parents.compact_map { |outer| element(outer.compounds.last) }.first? || next
 
-        raise KindOnParentKindError.new(kind.position, named.name, kind.name)
+        raise TypeOnParentTypeError.new(kind.position, named.name, kind.name)
       end
     end
 
     # The kind a compound's element names, not one written as `:kind`.
-    private def element(compound : Syntax::Compound) : Filters::Filter?
-      compound.filters.find { |filter| filter.is_a?(Filters::KindFilter) && !filter.pseudo? }
+    private def element(compound : Syntax::Compound) : Selectors::SimpleSelector?
+      compound.filters.find { |filter| filter.is_a?(Selectors::TypeSelector) && !filter.pseudo? }
     end
 
     # A rule's or a node's `{ ... }`, into `rules` as written: `rule` takes

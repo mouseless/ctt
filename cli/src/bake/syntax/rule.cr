@@ -9,8 +9,8 @@ module Bake::Syntax
     end
 
     # Where the rule ends: its selectors' last `::name`, if any.
-    def pseudo_element : PseudoElement?
-      selectors.first.compounds.last.pseudo_element
+    def pseudo_node : PseudoNode?
+      selectors.first.compounds.last.pseudo_node
     end
 
     def matches?(node : Domain::Node) : Bool
@@ -19,8 +19,8 @@ module Bake::Syntax
 
     # Each selector of a list is its own path, so each one that misses says
     # why, with its index in the list. A rule that matches has no misses.
-    def misses(node : Domain::Node) : Array({Int32, Filters::Miss})
-      return [] of {Int32, Filters::Miss} if matches?(node)
+    def misses(node : Domain::Node) : Array({Int32, Selectors::Miss})
+      return [] of {Int32, Selectors::Miss} if matches?(node)
 
       selectors.map_with_index { |selector, index| selector.failure(node).try { |miss| {index, miss} } }.compact
     end

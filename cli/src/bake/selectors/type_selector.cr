@@ -1,9 +1,9 @@
-require "./filter"
+require "./simple_selector"
 
-module Bake::Filters
+module Bake::Selectors
   # The node's kind: the element in enrich targets (`type`), a pseudo-class
   # in compose ones (`:method`).
-  struct KindFilter < Filter
+  struct TypeSelector < SimpleSelector
     getter? pseudo : Bool
 
     def initialize(name : String, position : Position, @pseudo : Bool = false)
@@ -15,7 +15,7 @@ module Bake::Filters
     end
 
     def failure(node : Domain::Node) : Miss
-      Miss.new.text("expected kind to be ").value(to_s).text(" but it is ").value(node.kind.keyword)
+      Miss.new.text("expected type to be ").value(to_s).text(" but it is ").value(node.kind.keyword)
     end
 
     def to_s(io : IO) : Nil

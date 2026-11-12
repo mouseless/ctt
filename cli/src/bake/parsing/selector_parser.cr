@@ -59,11 +59,11 @@ module Bake::Parsing
       # `&`, the parent rule's selector, alone or right after a kind.
       ampersand = cursor.advance.position if element ? attached?(TokenKind::Ampersand) : cursor.current.kind.ampersand?
       if ampersand && !element && attached?(TokenKind::Name)
-        raise KindAfterAmpersandError.new(cursor.current.position, cursor.current.text)
+        raise TypeAfterAmpersandError.new(cursor.current.position, cursor.current.text)
       end
-      filters = [] of Filters::Filter
+      filters = [] of Selectors::SimpleSelector
       # In enrich targets the element is the node's kind; `*` is any.
-      filters << Filters::KindFilter.new(element.text, element.position) if element && element.kind.name?
+      filters << Selectors::TypeSelector.new(element.text, element.position) if element && element.kind.name?
       while filter_start?
         break if cursor.current.spaced && (element || ampersand || !filters.empty?)
 
@@ -71,25 +71,25 @@ module Bake::Parsing
       end
 
       alone = element.nil? && !ampersand && filters.empty?
-      pseudo_element = parse_pseudo_element if cursor.current.kind.double_colon? && (alone || !cursor.current.spaced)
-      if alone && pseudo_element.nil?
+      pseudo_node = parse_pseudo_node if cursor.current.kind.double_colon? && (alone || !cursor.current.spaced)
+      if alone && pseudo_node.nil?
         raise ExpectedError.new(start.position, "a selector", cursor.describe(start))
       end
 
-      Syntax::Compound.new(filters, start.position, pseudo_element, combinator, ampersand)
+      Syntax::Compound.new(filters, start.position, pseudo_node, combinator, ampersand)
     end
 
     # `::name`, an attribute as a part of its node; `::name(filters)`, its
     # positions, isn't built yet.
-    def parse_pseudo_element : Syntax::PseudoElement
+    def parse_pseudo_node : Syntax::PseudoNode
       marker = cursor.advance
       name = expect_attached_name(marker)
       raise Diagnostics::NotSupportedError.new(marker.position, "::#{name.text}(…)") if attached?(TokenKind::LeftParen)
 
-      Syntax::PseudoElement.new(name.text, marker.position)
+      Syntax::PseudoNode.new(name.text, marker.position)
     end
 
-    private def parse_filter : Filters::Filter
+    private def parse_filter : Selectors::SimpleSelector
       marker = cursor.advance
       return parse_field(marker) if marker.kind.left_bracket?
 
@@ -108,11 +108,11 @@ module Bake::Parsing
           raise Diagnostics::NotSupportedError.new(marker.position, ":#{name.text}")
         end
 
-        Filters::KindFilter.new(name.text, marker.position, pseudo: true)
+        Selectors::TypeSelector.new(name.text, marker.position, pseudo: true)
       when .hash?
-        Filters::NameFilter.new(name.text, marker.position)
+        Selectors::IdSelector.new(name.text, marker.position)
       else
-        return Filters::MarkFilter.new(name.text, marker.position) unless attached?(TokenKind::LeftParen)
+        return Selectors::ExtensionSelector.new(name.text, marker.position) unless attached?(TokenKind::LeftParen)
 
         parse_child_filters(marker, name)
       end
@@ -120,21 +120,21 @@ module Bake::Parsing
 
     # `.ui-route([path="orders"])`, short for `[ui-route[path="orders"]]`:
     # the child node passing every filter.
-    private def parse_child_filters(marker : Token, name : Token) : Filters::ReferenceFilter
+    private def parse_child_filters(marker : Token, name : Token) : Selectors::AttributeNodeSelector
       cursor.advance
-      filters = [] of Filters::Filter
+      filters = [] of Selectors::SimpleSelector
       while filter_start?
         filters << parse_filter
       end
 
       cursor.expect(TokenKind::RightParen, ")")
 
-      Filters::ReferenceFilter.new(name.text, marker.position, filters, Filters::ReferenceFilter::Form::Call)
+      Selectors::AttributeNodeSelector.new(name.text, marker.position, filters, Selectors::AttributeNodeSelector::Form::Call)
     end
 
     # `:attr(...)`, the long form of brackets; other pseudo-classes come
     # later.
-    private def parse_pseudo(marker : Token, name : Token) : Filters::Filter
+    private def parse_pseudo(marker : Token, name : Token) : Selectors::SimpleSelector
       raise Diagnostics::NotSupportedError.new(marker.position, ":#{name.text}()") unless name.text == ATTR
 
       cursor.advance
@@ -145,26 +145,26 @@ module Bake::Parsing
     # or `[field filters]` on the node a field leads to, its filters as a
     # compound's: `[a.b#x]` is `[a#x.b]`, so an operator follows the field
     # alone. Inside `:attr(...)` the same, closed by `)`.
-    private def parse_field(open : Token, close : TokenKind = TokenKind::RightBracket) : Filters::Filter
+    private def parse_field(open : Token, close : TokenKind = TokenKind::RightBracket) : Selectors::SimpleSelector
       parse_attribute_filter(open, cursor.expect_name, close)
     end
 
     # What follows an attribute in a filter: nothing, an operator and its
     # operand, or the filters of the node it leads to.
-    private def parse_attribute_filter(open : Token, field : Token, close : TokenKind) : Filters::Filter
+    private def parse_attribute_filter(open : Token, field : Token, close : TokenKind) : Selectors::SimpleSelector
       if cursor.current.kind == close
         cursor.advance
-        return Filters::FieldFilter.new(field.text, open.position)
+        return Selectors::AttributeSelector.new(field.text, open.position)
       end
 
       return parse_reference(open, field, close) if filter_start?
 
       operator = cursor.current
-      if Filters::FieldFilter::RANGES.includes?(operator.text)
+      if Selectors::AttributeSelector::RANGES.includes?(operator.text)
         raise Diagnostics::NotSupportedError.new(operator.position, operator.text)
       end
 
-      unless Filters::FieldFilter::OPERATORS.includes?(operator.text)
+      unless Selectors::AttributeSelector::OPERATORS.includes?(operator.text)
         raise ExpectedError.new(
           operator.position,
           "'=', '^=', '$=', '*=', '~=' or '#{closing(close)}'",
@@ -185,7 +185,7 @@ module Bake::Parsing
       cursor.advance
       cursor.expect(close, closing(close))
 
-      Filters::FieldFilter.new(
+      Selectors::AttributeSelector.new(
         field.text,
         open.position,
         operator.text,
@@ -205,15 +205,15 @@ module Bake::Parsing
     end
 
     # The referenced node's filters, brackets included: `[base[is-public]]`.
-    private def parse_reference(open : Token, field : Token, close : TokenKind) : Filters::ReferenceFilter
-      filters = [] of Filters::Filter
+    private def parse_reference(open : Token, field : Token, close : TokenKind) : Selectors::AttributeNodeSelector
+      filters = [] of Selectors::SimpleSelector
       while filter_start?
         filters << parse_filter
       end
 
       cursor.expect(close, closing(close))
 
-      Filters::ReferenceFilter.new(field.text, open.position, filters)
+      Selectors::AttributeNodeSelector.new(field.text, open.position, filters)
     end
 
     private def closing(close : TokenKind) : String

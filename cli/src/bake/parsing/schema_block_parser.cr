@@ -29,7 +29,7 @@ module Bake::Parsing
     def parse : Syntax::SchemaBlock
       open = cursor.expect(TokenKind::LeftBrace, "{")
       attributes = [] of Syntax::SchemaAttribute
-      kinds = [] of Syntax::SchemaKind
+      kinds = [] of Syntax::SchemaNodeType
       cursor.until_closed(open) do
         @parsers.recovering do
           name = cursor.expect_name
@@ -45,8 +45,8 @@ module Bake::Parsing
     end
 
     # `<kind>`: `type { ... }`, a name and its block.
-    private def parse_kind(name : Token) : Syntax::SchemaKind
-      Syntax::SchemaKind.new(name.text, name.position, parse)
+    private def parse_kind(name : Token) : Syntax::SchemaNodeType
+      Syntax::SchemaNodeType.new(name.text, name.position, parse)
     end
 
     # `<attribute>`: `note: string?;`, optional or not, or a list,

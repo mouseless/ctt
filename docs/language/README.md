@@ -189,4 +189,5 @@ a name only where neither has one.
 CSS comes first wherever it fits, and the language departs from it where CSS's
 word names something a tree doesn't have, such as an element or a class: a type
 selector names a node type, not an element type, and `.x` is an extension
-selector. [Selector](selector.md) lists each departure.
+selector. [Selector](selector.md) lists each departure, and
+[Attribute](attribute.md) the one word CSS lacks, the attribute type.
