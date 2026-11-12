@@ -107,7 +107,7 @@ and `:x` a pseudo-extension. Below, `ID` is a node's [ID](tree.md#id),
 [child node](extension.md#child-nodes)'s, [ref](cross-link.md#references)'s or
 [parent](tree.md#parent)'s name, or a [role](cross-link.md#roles)'s, `RELATION`
 a [relation](cross-link.md#relations)'s, and `ATTRIBUTE` any attribute's. `NAME`
-and `ARGUMENT` are a pseudo-extension's, as the table further down lists:
+is a pseudo-extension's; the table further down lists the argument each takes:
 
 ```text
 <subtype-selector> =
@@ -148,13 +148,20 @@ ATTRIBUTE ──┬────────────────────�
   ╰─ ( ── <value> ── ) ───╯
 
 <pseudo-extension> =
-: ── NAME ──┬──────────────────────────┬──▶
-            ╰─ ( ── ARGUMENT ── ) ─────╯
+: ── NAME ──┬───────────────────────────────┬──▶
+            ╰─ ( ── <pseudo-argument> ── ) ─╯
+
+<pseudo-argument> =
+──┬─ <selector-list> ───────────────────────────┬──▶
+  ├─ <attribute-selector> ──────────────────────┤
+  ╰─ NUMBER ──┬───────────────────────────┬─────╯
+              ╰─ of ── <selector-list> ───╯
 ```
 
-| Nonterminal | Defined in                           |
-| ----------- | ------------------------------------ |
-| `<value>`   | [Declaration](declaration.md#values) |
+| Nonterminal       | Defined in                           |
+| ----------------- | ------------------------------------ |
+| `<value>`         | [Declaration](declaration.md#values) |
+| `<selector-list>` | [Selector](#selector)                |
 
 A name finds a name in the tree case-insensitively, its dashes dropped, so
 `#order-line` finds `OrderLine`; a [name](sheet.md#names) escapes a `.` as `\.`,

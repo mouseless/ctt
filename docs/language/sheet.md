@@ -6,8 +6,42 @@
 
 A sheet is a `.bake` file. A run starts from one entry sheet, `main.bake` unless
 the command line names another, and reads every sheet it requires; sheets are
-its only input. Each statement is an at-rule, at the top level, in any order. A
-typical entry sheet:
+its only input. Each statement is an at-rule, at the top level, in any order:
+
+```text
+<sheet> =
+──┬───────────────────┬──▶
+  ╰─┬─┬─ <require> ─┬─┤
+    ▲ ├─ <config> ──┤ ▼
+    │ ├─ <layer> ───┤ │
+    │ ├─ <import> ──┤ │
+    │ ├─ <schema> ──┤ │
+    │ ├─ <tree> ────┤ │
+    │ ├─ <rules> ───┤ │
+    │ ├─ <export> ──┤ │
+    │ ╰─ <other> ───╯ │
+    ╰─────────────────╯
+
+<other> =
+AT-KEYWORD ── PRELUDE ──┬─ ; ───────┬──▶
+                        ╰─ <block> ─╯
+```
+
+| Nonterminal | Defined in            |
+| ----------- | --------------------- |
+| `<require>` | [Requires](#requires) |
+| `<config>`  | [Config](config.md)   |
+| `<layer>`   | [Layer](layer.md)     |
+| `<import>`  | [Import](import.md)   |
+| `<schema>`  | [Schema](schema.md)   |
+| `<tree>`    | [Tree](tree.md)       |
+| `<rules>`   | [Rule](rule.md)       |
+| `<export>`  | [Export](export.md)   |
+| `<block>`   | [Rule](rule.md)       |
+
+Any other at-rule, `<other>`, parses and has its block skipped, and is a build
+[error](errors.md#unknown-name) with a "did you mean" hint. A typical entry
+sheet:
 
 ```css
 /* other sheets: shared rules, a theme */

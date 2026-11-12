@@ -3,8 +3,8 @@
 The item in progress, from the language maturization milestone of
 [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** the first task under Wrap up, an ASCII railroad for every
-keyword. No grammar probe until the wrap-up, which runs one.
+**Pick up here:** the first task under Wrap up, `bake.vim` for the new keywords
+and symbols. No grammar probe until the wrap-up, which runs one.
 
 ## bake: CSS-ify Schema Syntax
 
@@ -25,9 +25,6 @@ until Wrap up.
 
 ### Wrap up
 
-- [ ] every keyword of [bake.ebnf.md](docs/bake.ebnf.md) has its ASCII
-      railroad in its concept's file in
-      [docs/language/](docs/language/README.md)
 - [ ] `editors/nvim/syntax/bake.vim` for the new keywords and symbols, its
       groups named in CSS's words (`bakeElement`, `bakePseudo`,
       `bakeAnnotation`, `bakeOperator` today)
