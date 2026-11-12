@@ -10,7 +10,7 @@ module Bake::Domain
       pascal.empty? ? pascal : pascal[0].downcase + pascal[1..]
     end
 
-    # A type or a kind as a noun, its article first: "an integer".
+    # A data type or a node type as a noun, its article first: "an integer".
     def self.article(type : String) : String
       "#{type.starts_with?(/[aeiou]/) ? "an" : "a"} #{type}"
     end

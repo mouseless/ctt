@@ -19,8 +19,8 @@ module Bake::Baking
   located_error DuplicateIdError, field : String, id : String, message: "'#{field}' already has an item '#{id}'"
 
   sheet_error IdEditedError, attribute : String, message: "'#{attribute}' is the node's ID and can't be given"
-  sheet_error SourceTypeOnSourceError, kind : String,
-    message: "write the type as a type selector, '#{kind}', not ':#{kind}'"
+  sheet_error SourceTypeOnSourceError, node_type : String,
+    message: "write the type as a type selector, '#{node_type}', not ':#{node_type}'"
   sheet_error LayerOnBothAxesError, name : String, axis : String,
     message: "'#{name}' is already a #{axis}; a layer is a tier or a level, not both"
   # `empty` on a type with no empty value: a boolean, an enum, a union, a
@@ -29,17 +29,19 @@ module Bake::Baking
     message: "'#{field}' is #{Domain::Naming.article(type)} and has no empty value"
   sheet_error NoRuleError, message: "no rule starts here"
   # A single ref given several nodes, at the value, naming them.
-  located_error TooManyNodesError, field : String, kind : String, nodes : Array(Domain::Node),
-    message: "'#{field}' takes one #{kind}, not #{nodes.size}: #{nodes.join(", ") { |node| "'#{node.shown_ref_id}'" }}"
+  located_error TooManyNodesError, field : String, node_type : String, nodes : Array(Domain::Node),
+    message: "'#{field}' takes one #{node_type}, not #{nodes.size}: " \
+             "#{nodes.join(", ") { |node| "'#{node.shown_ref_id}'" }}"
   # A ref given a node of a type it doesn't point at, at the value.
-  located_error WrongNodeTypeError, field : String, kind : String, node : Domain::Node,
-    message: "'#{field}' takes #{Domain::Naming.article(kind)}, not #{node.kind.keyword} '#{node.shown_ref_id}'"
+  located_error WrongNodeTypeError, field : String, node_type : String, node : Domain::Node,
+    message: "'#{field}' takes #{Domain::Naming.article(node_type)}, " \
+             "not #{node.node_type.keyword} '#{node.shown_ref_id}'"
   # A target block inspect can't answer for yet.
   located_error NotBuiltTargetError < Domain::UnbuiltError, target : String,
     message: "'inspect #{target}' is not supported yet"
   # Several values where one is expected, at the first, naming the node.
   located_error TooManyValuesError, field : String, count : Int32, node : Domain::Node,
-    message: "'#{field}' takes one value, not #{count}, on #{node.kind.keyword} '#{node.shown_ref_id}'"
+    message: "'#{field}' takes one value, not #{count}, on #{node.node_type.keyword} '#{node.shown_ref_id}'"
   # On a node, or on the root, which isn't one: `node` is nil. `by_rule`:
   # an `auto` asked for it, not the schema. A node's next step is inspecting
   # the attribute's misses on it.
@@ -48,7 +50,7 @@ module Bake::Baking
              "but #{by_rule ? "this rule" : "the schema"} requires it",
     hint: RequiredMissingError.next_step(node, attribute) do
     def self.owner(node : Domain::Node?) : String
-      node ? "#{node.kind.keyword} '#{node.shown_ref_id}'" : Domain::Schema::ROOT_SHOWN
+      node ? "#{node.node_type.keyword} '#{node.shown_ref_id}'" : Domain::Schema::ROOT_SHOWN
     end
 
     def self.next_step(node : Domain::Node?, attribute : String) : Diagnostics::NextStep?
@@ -63,11 +65,11 @@ module Bake::Baking
     message: "no node type has an attribute '#{attribute}'#{Diagnostics::Hint.for(attribute, attributes)}" do
     CODE = UnknownAttributeError::CODE
   end
-  sheet_error UnknownAttributeError, kind : String, attribute : String, attributes : Enumerable(String),
-    message: "#{kind} has no attribute '#{attribute}'#{Diagnostics::Hint.for(attribute, attributes)}"
+  sheet_error UnknownAttributeError, node_type : String, attribute : String, attributes : Enumerable(String),
+    message: "#{node_type} has no attribute '#{attribute}'#{Diagnostics::Hint.for(attribute, attributes)}"
   # An unknown node type, with the schema's listed.
-  sheet_error UnknownNodeTypeError < Diagnostics::UnknownNameError, kind : String, kinds : Enumerable(String),
-    message: Diagnostics::Hint.unknown_node_type(kind, kinds.to_a)
+  sheet_error UnknownNodeTypeError < Diagnostics::UnknownNameError, node_type : String, node_types : Enumerable(String),
+    message: Diagnostics::Hint.unknown_node_type(node_type, node_types.to_a)
   sheet_error UnknownLayerError < Diagnostics::UnknownNameError, name : String, names : Enumerable(String),
     message: "unknown tier or level '#{name}'#{Diagnostics::Hint.for(name, names)}"
   sheet_error UnquotedTextError, text : String,

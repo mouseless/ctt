@@ -3,7 +3,7 @@ require "./simple_selector"
 module Bake::Selectors
   # `[base.entity]`, `[method#update]`, `[property-type[is-enum]]`: the node
   # a field references, its child node, one item of its list, or the parent,
-  # by its kind, filtered like a node, brackets included.
+  # by its node type, tested like a node, brackets included.
   struct AttributeNodeSelector < SimpleSelector
     # How it's written, so a miss quotes it so: `[a.b]` or `.a(...)`.
     enum Form
@@ -11,18 +11,23 @@ module Bake::Selectors
       Call
     end
 
-    getter filters : Array(SimpleSelector)
+    getter simple_selectors : Array(SimpleSelector)
     getter form : Form
 
-    def initialize(name : String, position : Position, @filters : Array(SimpleSelector), @form : Form = Form::Bracket)
+    def initialize(
+      name : String,
+      position : Position,
+      @simple_selectors : Array(SimpleSelector),
+      @form : Form = Form::Bracket,
+    )
       super(name, position)
     end
 
     def matches?(node : Domain::Node) : Bool
-      node.related(name).any? { |target| filters.all?(&.matches?(target)) }
+      node.related(name).any? { |target| simple_selectors.all?(&.matches?(target)) }
     end
 
-    # On the one node it reaches, a failing field, mark or nested filter
+    # On the one node it reaches, a failing field, mark or nested selector
     # shows what it tested: `but its child has path="other"`, `but its
     # target has no marks`, `but its child's leaf has path="other"`.
     def failure(node : Domain::Node) : Miss
@@ -42,8 +47,10 @@ module Bake::Selectors
       return miss.text(" but no item of its #{path} passes") if targets.size > 1
 
       target = targets.first
-      failed = filters.find { |filter| !filter.matches?(target) }
-      return failed.tested(miss, path, target) if failed.is_a?(AttributeSelector | ExtensionSelector | AttributeNodeSelector)
+      failed = simple_selectors.find { |simple_selector| !simple_selector.matches?(target) }
+      if failed.is_a?(AttributeSelector | ExtensionSelector | AttributeNodeSelector)
+        return failed.tested(miss, path, target)
+      end
 
       miss.text(" but its #{path} is ").value(target.label)
     end
@@ -51,11 +58,11 @@ module Bake::Selectors
     def to_s(io : IO) : Nil
       if form.call?
         io << '.' << name << '('
-        filters.each(&.to_s(io))
+        simple_selectors.each(&.to_s(io))
         io << ')'
       else
         io << '[' << name
-        filters.each(&.to_s(io))
+        simple_selectors.each(&.to_s(io))
         io << ']'
       end
     end

@@ -1,7 +1,7 @@
 module Bake::Domain
-  # A `$def` of the schema; `children` are its fields listing other kinds,
-  # `nodes` its fields holding one child node, by kind, `references` its fields
-  # holding another node's ref ID (a ref), by the kind it points at, `defaults`
+  # A `$def` of the schema; `children` are its fields listing other node types,
+  # `nodes` its fields holding one child node, by node type, `references` its fields
+  # holding another node's ref ID (a ref), by the node type it points at, `defaults`
   # fill missing required fields on load, `fields` are every property it
   # declares, `types` the JSON Schema types of those that say, and `required`
   # the fields a node must hold by the run's end, each with where it's declared:
@@ -14,7 +14,7 @@ module Bake::Domain
     required : Hash(String, Position | String) = {} of String => Position | String,
     marks : Array(String) = [] of String, nodes : Hash(String, String) = {} of String => String,
     items : Hash(String, Array(String)) = {} of String => Array(String) do
-    # The field holding a node's ID, if the kind declares it.
+    # The field holding a node's ID, if the node type declares it.
     def id_field : String?
       field(id_name)
     end
@@ -24,7 +24,7 @@ module Bake::Domain
       id_field || Naming.camel(id_name)
     end
 
-    # A node's given ID in its JSON; none where the kind declares no ID, or
+    # A node's given ID in its JSON; none where the node type declares no ID, or
     # the node lacks one.
     def given_id(json : Hash(String, JSON::Any)) : String?
       field = id_field || return nil
@@ -46,7 +46,7 @@ module Bake::Domain
       field(name).try { |found| marks.includes?(found) } || false
     end
 
-    # The kind of the child nodes a field holds, one or a list.
+    # The node type of the child nodes a field holds, one or a list.
     def held(field : String) : String?
       nodes[field]? || children.find(&.[0].==(field)).try(&.[1])
     end

@@ -3,10 +3,10 @@
 The item in progress, from the language maturization milestone of
 [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** the first task under Before closing, CSS's words: docs,
-corpus and the code's classes, codes, messages and keys are migrated, the suite
-green; left, the code's methods, variables and comments still saying `kind` and
-`filter`. No grammar probe until the wrap-up, which runs one.
+**Pick up here:** the first task under Before closing, CSS's words, is migrated
+in docs, corpus and code, the suite green; it waits for the user's review, then
+drops, and `.x`'s errors are next, their specs first. No grammar probe until the
+wrap-up, which runs one.
 
 ## bake: CSS-ify Schema Syntax
 

@@ -1,11 +1,11 @@
 module Bake::Baking
-  # A child node, single or a list's item, from both ends: which kind a
+  # A child node, single or a list's item, from both ends: which node type a
   # declaration builds and what values it takes, as the compiler checks it,
   # and what its step does to a node, as the program runs.
   module ChildNodes
-    # The kind of the child node a declaration gives, if it gives one, and
-    # whether it's a list's item: by the kinds its selectors name, or any
-    # kind for a selector naming none.
+    # The node type of the child node a declaration gives, if it gives one, and
+    # whether it's a list's item: by the node types its selectors name, or any
+    # node type for a selector naming none.
     def self.held(
       schema : Domain::Schema?,
       selectors : SelectorChecker,
@@ -14,17 +14,17 @@ module Bake::Baking
     ) : {Domain::NodeType, Bool}?
       schema = schema || return nil
       rule.selectors.each do |selector|
-        kinds = selectors.kind_of(selector).try { |kind| [kind] } || schema.kinds.values
-        kinds.each do |kind|
-          field = kind.field(declaration.property) || next
-          name = kind.held(field) || next
-          return {schema.kinds[name], kind.list?(field)}
+        node_types = selectors.node_type_of(selector).try { |node_type| [node_type] } || schema.node_types.values
+        node_types.each do |node_type|
+          field = node_type.field(declaration.property) || next
+          name = node_type.held(field) || next
+          return {schema.node_types[name], node_type.list?(field)}
         end
       end
     end
 
     # `ui-route: auto;`, `{ ... }`, `empty` or `none;`; a list takes items,
-    # `{ ... }, { ... }`, and `exclude()` its items' kind.
+    # `{ ... }, { ... }`, and `exclude()` its items' node type.
     def self.check(declaration : Syntax::Declaration, child : Domain::NodeType, list : Bool) : Nil
       value = declaration.value
       auto = ValueChecker.auto?(value)
@@ -54,10 +54,10 @@ module Bake::Baking
       trace : Trace,
       errors : Array(Error),
     ) : Nil
-      field = node.kind.field(step.name) || return
-      kind = tree.schema.try(&.kinds[node.kind.held(field) || return]?) || return
+      field = node.node_type.field(step.name) || return
+      node_type = tree.schema.try(&.node_types[node.node_type.held(field) || return]?) || return
       values = step.declaration.values
-      return list(step, node, field, kind, tree, index, trace) if node.kind.list?(field)
+      return list(step, node, field, node_type, tree, index, trace) if node.node_type.list?(field)
 
       if values.size > 1
         return errors << TooManyValuesError.new(step.declaration.value.position, step.name, values.size, node)
@@ -74,10 +74,10 @@ module Bake::Baking
         index.remove(existing)
       end
 
-      built = tree.build(kind, node, field) unless cleared
+      built = tree.build(node_type, node, field) unless cleared
       # A renewed node keeps its ID, unless its block gives one later.
       if (child = built) && (old = existing) && !old.given_id.empty?
-        child.edit_field(child.kind.id_name, JSON::Any.new(old.given_id))
+        child.edit_field(child.node_type.id_name, JSON::Any.new(old.given_id))
       end
       built.try { |child| index.add(child) }
       trace.record(node, step, built ? Output::Explainer::ADDED : Output::Explainer::REMOVED)
@@ -90,7 +90,7 @@ module Bake::Baking
       step : Step,
       node : Domain::Node,
       field : String,
-      kind : Domain::NodeType,
+      node_type : Domain::NodeType,
       tree : Domain::Tree,
       index : NodeIndex,
       trace : Trace,
@@ -104,7 +104,7 @@ module Bake::Baking
       return clear(step, node, field, tree, index, trace) unless step.declaration.value.kind.block?
 
       step.declaration.values.each do |block|
-        index.add(tree.build(kind, node, field, block.position))
+        index.add(tree.build(node_type, node, field, block.position))
         trace.record(node, step, Output::Explainer::ADDED)
       end
     end

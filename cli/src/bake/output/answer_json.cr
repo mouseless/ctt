@@ -35,7 +35,7 @@ module Bake::Output
     private def node_json(found : NodeAnswer) : Nil
       @json.object do
         @json.field "node", found.node.ref_id
-        @json.field "type", found.node.kind.keyword
+        @json.field "type", found.node.node_type.keyword
         @json.field("names") { @json.array { found.names.each { |name| name_json(name) } } }
       end
     end

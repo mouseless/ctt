@@ -114,7 +114,7 @@ module Bake::Parsing
     end
 
     # `name: `, whitespace after the `:` telling a declaration from a
-    # pseudo-class, `name:first-child`.
+    # pseudo-extension, `name:first-child`.
     def declaration_ahead? : Bool
       cursor.current.kind.name? && attached_to?(cursor.peek, TokenKind::Colon) && cursor.peek(2).spaced
     end

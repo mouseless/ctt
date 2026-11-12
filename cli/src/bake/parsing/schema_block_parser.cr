@@ -1,10 +1,10 @@
 module Bake::Parsing
   # A schema block, `<schema-block>`: attributes (`note: string?;`) and
-  # kinds (`type { ... }`), a kind's block holding its own.
+  # node types (`type { ... }`), a node type's block holding its own.
   class SchemaBlockParser
     # As JSON Schema names its types.
     PRIMITIVES = ["string", "number", "integer", "boolean"]
-    # The type words not built yet; any other name is a primitive or a kind.
+    # The type words not built yet; any other name is a primitive or a node type.
     UNBUILT_TYPES = ["json", "any", "rel"]
     # `any` as a name, for any key of a key-value object, isn't built yet.
     ANY      = "any"
@@ -29,11 +29,11 @@ module Bake::Parsing
     def parse : Syntax::SchemaBlock
       open = cursor.expect(TokenKind::LeftBrace, "{")
       attributes = [] of Syntax::SchemaAttribute
-      kinds = [] of Syntax::SchemaNodeType
+      node_types = [] of Syntax::SchemaNodeType
       cursor.until_closed(open) do
         @parsers.recovering do
           name = cursor.expect_name
-          next kinds << parse_kind(name) if cursor.current.kind.left_brace?
+          next node_types << parse_node_type(name) if cursor.current.kind.left_brace?
 
           raise Diagnostics::NotSupportedError.new(name.position, name.text) if name.text == ANY
 
@@ -41,11 +41,11 @@ module Bake::Parsing
         end
       end
 
-      Syntax::SchemaBlock.new(attributes, kinds)
+      Syntax::SchemaBlock.new(attributes, node_types)
     end
 
-    # `<kind>`: `type { ... }`, a name and its block.
-    private def parse_kind(name : Token) : Syntax::SchemaNodeType
+    # `<node-type>`: `type { ... }`, a name and its block.
+    private def parse_node_type(name : Token) : Syntax::SchemaNodeType
       Syntax::SchemaNodeType.new(name.text, name.position, parse)
     end
 
@@ -98,14 +98,14 @@ module Bake::Parsing
       Syntax::MarkType.new(type.text, nil, type.position)
     end
 
-    # `<ref>`: `ref(property)`, the kind it points at.
+    # `<ref>`: `ref(property)`, the node type it points at.
     private def parse_ref : Syntax::RefType
       cursor.advance
       cursor.expect(TokenKind::LeftParen, "(")
-      kind = cursor.expect_name
+      node_type = cursor.expect_name
       cursor.expect(TokenKind::RightParen, ")")
 
-      Syntax::RefType.new(kind.text, kind.position)
+      Syntax::RefType.new(node_type.text, node_type.position)
     end
 
     # `string | number` or `"low" | "high"`: unions and enums aren't built
@@ -131,7 +131,7 @@ module Bake::Parsing
       cursor.current.kind == kind && !cursor.current.spaced
     end
 
-    # A name, a primitive or a kind, which loading tells apart; unions,
+    # A name, a primitive or a node type, which loading tells apart; unions,
     # `json` and relations aren't built yet.
     private def parse_type : Token
       type = cursor.current

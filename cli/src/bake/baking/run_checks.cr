@@ -37,8 +37,8 @@ module Bake::Baking
       @tree.nodes.each do |node|
         next unless node.attached?
 
-        node.kind.required.each do |field, at|
-          next if field == node.kind.id_field
+        node.node_type.required.each do |field, at|
+          next if field == node.node_type.id_field
 
           errors << RequiredMissingError.new(at, node, Domain::Naming.kebab(field)) unless node.field(field)
         end

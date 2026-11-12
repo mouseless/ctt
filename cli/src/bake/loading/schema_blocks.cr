@@ -1,7 +1,7 @@
 module Bake::Loading
   # What schema blocks declare, applied to the schema: a block's attributes
-  # go on its kind, the root's at the top, each declared by its type's
-  # overload. A kind inside a kind isn't built yet.
+  # go on its node type, the root's at the top, each declared by its type's
+  # overload. A node type inside a node type isn't built yet.
   class SchemaBlocks
     PRIMITIVES = Parsing::SchemaBlockParser::PRIMITIVES
     EMPTY_LIST = JSON::Any.new([] of JSON::Any)
@@ -10,9 +10,9 @@ module Bake::Loading
     def initialize(@schema : Domain::Schema, @errors : Array(Error))
     end
 
-    # Every block's kinds first, so any attribute may name any kind.
+    # Every block's node types first, so any attribute may name any node type.
     def declare(blocks : Array(Syntax::SchemaBlock)) : Nil
-      blocks.each { |block| block.kinds.each { |kind| @schema.define(kind.name) } }
+      blocks.each { |block| block.node_types.each { |node_type| @schema.define(node_type.name) } }
       blocks.each { |block| declare(nil, block) }
     end
 
@@ -21,11 +21,11 @@ module Bake::Loading
         collecting { declare(keyword, attribute, attribute.type) }
       end
 
-      block.kinds.each do |kind|
+      block.node_types.each do |node_type|
         collecting do
-          raise Diagnostics::NotSupportedError.new(kind.position, "#{kind.name} { ... }") if keyword
+          raise Diagnostics::NotSupportedError.new(node_type.position, "#{node_type.name} { ... }") if keyword
 
-          declare(kind.name, kind.block)
+          declare(node_type.name, node_type.block)
         end
       end
     end
@@ -33,13 +33,15 @@ module Bake::Loading
     # `note: string?;`, a primitive, or `ui-route: ui-route?;`, a child
     # node, one or a list of them.
     private def declare(keyword : String?, attribute : Syntax::SchemaAttribute, type : Syntax::NamedType) : Nil
-      kind = kind_or_primitive(type.name, type.position) || return declare_value(keyword, attribute, type.name, nil)
+      node_type = node_type_or_primitive(type.name, type.position)
+      return declare_value(keyword, attribute, type.name, nil) unless node_type
+
       refuse_id(keyword, attribute)
 
       types = attribute.optional ? [Domain::Schema::OPTIONAL] : [] of String
       default = EMPTY_LIST if attribute.list
       required_at = required_at(attribute)
-      @schema.declare(keyword, attribute.name, types, required_at, default, node: kind.name, list: attribute.list)
+      @schema.declare(keyword, attribute.name, types, required_at, default, node: node_type.name, list: attribute.list)
     end
 
     # `visible: true;`: a primitive with its default.
@@ -48,27 +50,36 @@ module Bake::Loading
     end
 
     # `entity: mark?;`: a primitive given in the build phase; a list of
-    # marks takes a type, and never a kind.
+    # marks takes a type, and never a node type.
     private def declare(keyword : String?, attribute : Syntax::SchemaAttribute, type : Syntax::MarkType) : Nil
       raise Domain::UntypedMarkListError.new(type.position, attribute.name) if attribute.list && type.default
-      if kind = kind_or_primitive(type.held, type.position)
-        raise Domain::MarkOfNodeError.new(type.position, attribute.name, kind.keyword)
+      if node_type = node_type_or_primitive(type.held, type.position)
+        raise Domain::MarkOfNodeError.new(type.position, attribute.name, node_type.keyword)
       end
 
       declare_value(keyword, attribute, type.held, type.default, mark: true)
     end
 
     # `sort-by: ref(property)?;`: a ref ID, a string, naming a node of a
-    # kind the schema has; `ref(type)*`, a list of them.
+    # node type the schema has; `ref(type)*`, a list of them.
     private def declare(keyword : String?, attribute : Syntax::SchemaAttribute, type : Syntax::RefType) : Nil
       refuse_id(keyword, attribute)
-      kind = @schema.kind(type.kind) || raise Baking::UnknownNodeTypeError.new(type.position, type.kind, @schema.keywords)
+      node_type = @schema.node_type(type.node_type)
+      raise Baking::UnknownNodeTypeError.new(type.position, type.node_type, @schema.keywords) unless node_type
 
       items = [Domain::Schema::REF_TYPE] if attribute.list
       types = [items ? Domain::Schema::LIST_TYPE : Domain::Schema::REF_TYPE]
       types << Domain::Schema::OPTIONAL if attribute.optional
       default = EMPTY_LIST if attribute.list
-      @schema.declare(keyword, attribute.name, types, required_at(attribute), default, items: items, ref: kind.name)
+      @schema.declare(
+        keyword,
+        attribute.name,
+        types,
+        required_at(attribute),
+        default,
+        items: items,
+        ref: node_type.name,
+      )
     end
 
     # A primitive, one or a list of them; the ID is a single string.
@@ -88,12 +99,12 @@ module Bake::Loading
       @schema.declare(keyword, attribute.name, types, required_at(attribute), default, mark, items: items)
     end
 
-    # The kind a name means, nil for a primitive, and an error for any
+    # The node type a name means, nil for a primitive, and an error for any
     # other name nothing defines.
-    private def kind_or_primitive(name : String, position : Position) : Domain::NodeType?
+    private def node_type_or_primitive(name : String, position : Position) : Domain::NodeType?
       return nil if PRIMITIVES.includes?(name)
 
-      @schema.kind(name) || raise UnknownTypeError.new(position, name, PRIMITIVES + @schema.keywords)
+      @schema.node_type(name) || raise UnknownTypeError.new(position, name, PRIMITIVES + @schema.keywords)
     end
 
     # The ID takes only a string.

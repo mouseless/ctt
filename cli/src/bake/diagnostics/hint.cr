@@ -15,24 +15,24 @@ module Bake::Diagnostics
     # An unknown node type, with the schema's listed: a reader without the
     # schema learns them from one `bake check`. Past `LISTED_NODE_TYPES`, the
     # closest.
-    def self.unknown_node_type(kind : String, kinds : Array(String)) : String
-      text = "unknown node type '#{kind}'"
-      hint = self.for(kind, kinds)
-      return text + hint if kinds.empty?
+    def self.unknown_node_type(node_type : String, node_types : Array(String)) : String
+      text = "unknown node type '#{node_type}'"
+      hint = self.for(node_type, node_types)
+      return text + hint if node_types.empty?
 
-      listed = listed(kind, kinds)
+      listed = listed(node_type, node_types)
       hint.empty? ? "#{text}; the #{listed}" : "#{text}#{hint} The #{listed}"
     end
 
     # "schema's node types are a, b and c"; past `LISTED_NODE_TYPES`, the
-    # closest to `kind`, a tie kept in the schema's order.
-    private def self.listed(kind : String, kinds : Array(String)) : String
-      return "schema's only node type is #{kinds.first}" if kinds.size == 1
-      return "schema's node types are #{joined(kinds)}" if kinds.size <= LISTED_NODE_TYPES
+    # closest to `node_type`, a tie kept in the schema's order.
+    private def self.listed(node_type : String, node_types : Array(String)) : String
+      return "schema's only node type is #{node_types.first}" if node_types.size == 1
+      return "schema's node types are #{joined(node_types)}" if node_types.size <= LISTED_NODE_TYPES
 
-      closest = kinds.each_with_index.to_a.sort_by { |name, index| {Levenshtein.distance(kind, name), index} }
+      closest = node_types.each_with_index.to_a.sort_by { |name, index| {Levenshtein.distance(node_type, name), index} }
 
-      "closest node types are #{joined(closest.first(LISTED_NODE_TYPES).map(&.[0]))} (#{kinds.size} in all)"
+      "closest node types are #{joined(closest.first(LISTED_NODE_TYPES).map(&.[0]))} (#{node_types.size} in all)"
     end
 
     private def self.joined(names : Array(String)) : String

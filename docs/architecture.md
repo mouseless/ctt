@@ -291,7 +291,7 @@ given in the build phase), or builds, renews or clears a child node
 (`Action::Child`), whose checks and run `ChildNodes` holds, for the compiler and
 the program alike. A block's rule may give the node its ID, in the build phase,
 so build rules find the node by it; its node type is the one the attribute holds
-(`SelectorChecker#kind_of`). A step knows whether it builds (`Step#build`),
+(`SelectorChecker#node_type_of`). A step knows whether it builds (`Step#build`),
 which the order warnings read. A rule ending at a pseudo-node gives `content`,
 which isn't built yet.
 

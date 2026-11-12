@@ -58,9 +58,9 @@ module Bake::Baking
     end
 
     # A node's own field; `none` sets it to null. The first change to a
-    # field the tree gave logs the tree's value under it. A node whose kind
-    # doesn't declare the field is skipped: only a rule naming no kind finds
-    # one, as one naming a kind is checked when it compiles.
+    # field the tree gave logs the tree's value under it. A node whose node type
+    # doesn't declare the field is skipped: only a rule naming no node type finds
+    # one, as one naming a node type is checked when it compiles.
     private def edit_field(
       step : Step,
       node : Domain::Node,
@@ -68,17 +68,17 @@ module Bake::Baking
       requested : Hash({Domain::Node, String}, Position),
       errors : Array(Error),
     ) : Nil
-      field = node.kind.field(step.name) || return
+      field = node.node_type.field(step.name) || return
       value = if step.auto
                 auto(step, node, field, requested)
               elsif step.declaration.value.kind.empty?
-                ValueChecker.empty(node.kind, field, step.declaration)
+                ValueChecker.empty(node.node_type, field, step.declaration)
               else
                 step.value.not_nil!
               end
       return unchanged(step, node, trace) unless value
 
-      if (values = value.as_a?) && !node.kind.items.has_key?(field)
+      if (values = value.as_a?) && !node.node_type.items.has_key?(field)
         return errors << TooManyValuesError.new(step.declaration.value.position, step.name, values.size, node)
       end
       # A function works on the list as the node holds it.
@@ -86,13 +86,13 @@ module Bake::Baking
         held = node.json[field]?.try(&.as_a?)
         result = function.apply(held, value.as_a? || [value]) || return unchanged(step, node, trace)
       end
-      if field == node.kind.id_field && (id = value.as_s?) && node.id_taken?(id)
+      if field == node.node_type.id_field && (id = value.as_s?) && node.id_taken?(id)
         return errors << DuplicateIdError.new(step.rule.position, Domain::Naming.kebab(node.attribute.to_s), id)
       end
 
       given = result || added(node, field, value)
       # Adding only values a list already holds changes nothing.
-      adding = node.kind.items.has_key?(field) && !result && !value.raw.nil? && !value.as_a?.try(&.empty?)
+      adding = node.node_type.items.has_key?(field) && !result && !value.raw.nil? && !value.as_a?.try(&.empty?)
       return unchanged(step, node, trace, value) if adding && node.json[field]? == given
 
       requested.delete({node, field}) if value.raw.nil?
@@ -105,13 +105,13 @@ module Bake::Baking
       end
 
       node.edit_field(step.name, given)
-      trace.record(node, step, verb(step, value, node.kind.items.has_key?(field)), value.to_json)
+      trace.record(node, step, verb(step, value, node.node_type.items.has_key?(field)), value.to_json)
     end
 
     # A list is a set: what a step gives joins the values it holds, in
     # order, each kept once; `empty` empties it, and `none` removes it.
     private def added(node : Domain::Node, field : String, value : JSON::Any) : JSON::Any
-      return value unless node.kind.items.has_key?(field) && !value.raw.nil?
+      return value unless node.node_type.items.has_key?(field) && !value.raw.nil?
       return value if value.as_a?.try(&.empty?)
 
       held = node.json[field]?.try(&.as_a?) || [] of JSON::Any
@@ -137,8 +137,8 @@ module Bake::Baking
     ) : JSON::Any?
       return nil if node.field(step.name)
 
-      node.kind.defaults[field]?.try { |default| return JSON.parse(default.to_json) }
-      requested[{node, field}] ||= step.declaration.position unless node.kind.required.has_key?(field)
+      node.node_type.defaults[field]?.try { |default| return JSON.parse(default.to_json) }
+      requested[{node, field}] ||= step.declaration.position unless node.node_type.required.has_key?(field)
 
       nil
     end

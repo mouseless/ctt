@@ -83,7 +83,7 @@ module Bake::Output
       end
 
       if !name.declared
-        lines << INDENT * 2 + @paint.gray("(#{node.kind.keyword} has no #{name.name})")
+        lines << INDENT * 2 + @paint.gray("(#{node.node_type.keyword} has no #{name.name})")
       elsif name.rules == 0
         lines << INDENT * 2 + @paint.gray("(no rule gives #{name.name})")
       elsif name.rules.nil? && name.lines.empty?

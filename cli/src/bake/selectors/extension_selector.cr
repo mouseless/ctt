@@ -21,9 +21,9 @@ module Bake::Selectors
     end
 
     private def has(miss : Miss, node : Domain::Node) : Miss
-      return miss.text("no #{name}") unless node.kind.mark?(name)
+      return miss.text("no #{name}") unless node.node_type.mark?(name)
 
-      marks = node.kind.marks.select { |mark| AttributeSelector.truthy?(node.field(mark)) }
+      marks = node.node_type.marks.select { |mark| AttributeSelector.truthy?(node.field(mark)) }
       return miss.text("no marks") if marks.empty?
 
       marks.each_with_index do |mark, index|

@@ -1,10 +1,10 @@
 module Bake::Domain
-  # A node of a kind, wrapping its own JSON object: edits change the JSON,
-  # which is what the tree exports. Only a kind declaring `id` gives its
+  # A node of a node type, wrapping its own JSON object: edits change the JSON,
+  # which is what the tree exports. Only a node type declaring `id` gives its
   # nodes an ID; any other node gets one generated from its owner and its
   # place there, `attribute`, and `item` in a list.
   class Node
-    getter kind : NodeType
+    getter node_type : NodeType
     getter json : Hash(String, JSON::Any)
     getter owner : Node?
     # The owner's key holding this node.
@@ -16,7 +16,7 @@ module Bake::Domain
     getter children = [] of Node
     # Its given ID's, kept up as the block building the node gives one.
     getter given_id_key : Int32
-    getter kind_id : Int32
+    getter node_type_id : Int32
     # The node's place in the tree, so candidates keep the tree's order.
     property index = 0
     # Nodes this one's refs name, by the field's name id.
@@ -30,19 +30,19 @@ module Bake::Domain
     @generated : Id?
 
     def initialize(
-      @kind : NodeType,
+      @node_type : NodeType,
       @json : Hash(String, JSON::Any),
       @owner : Node? = nil,
       @attribute : String? = nil,
       @item : Int32? = nil,
     )
       @given_id_key = Names.id(given_id)
-      @kind_id = Names.id(kind.keyword)
+      @node_type_id = Names.id(node_type.keyword)
     end
 
-    # Its given ID, by the tree or a rule; "" when its kind declares none.
+    # Its given ID, by the tree or a rule; "" when its node type declares none.
     def given_id : String
-      kind.given_id(json) || ""
+      node_type.given_id(json) || ""
     end
 
     # Its given ID, or else a generated one.
@@ -60,7 +60,7 @@ module Bake::Domain
 
     # `type Order`, `ui-route Order.x23fd9a`.
     def label : String
-      "#{kind.keyword} #{shown_ref_id}"
+      "#{node_type.keyword} #{shown_ref_id}"
     end
 
     # The owners' IDs and this node's own, joined by '.' and escaped, so the
@@ -141,7 +141,7 @@ module Bake::Domain
         targets.each do |target|
           next unless target.id.generated? && target.attached?
 
-          target.json[target.kind.id_key] = JSON::Any.new(target.id.text)
+          target.json[target.node_type.id_key] = JSON::Any.new(target.id.text)
         end
       end
     end
@@ -160,13 +160,13 @@ module Bake::Domain
     # out of the tree. A ref edited, by `none` or `empty`, names nothing.
     def edit_field(name : String, value : JSON::Any) : Nil
       key = field_key(name)
-      link(key, [] of Node) if kind.references.has_key?(key)
+      link(key, [] of Node) if node_type.references.has_key?(key)
       if value.raw.nil?
         json.delete(key)
       else
         json[key] = value
       end
-      @given_id_key = Names.id(given_id) if key == kind.id_field
+      @given_id_key = Names.id(given_id) if key == node_type.id_field
     end
 
     # A field's value, by a sheet's name; nil when the node has none.
@@ -175,20 +175,20 @@ module Bake::Domain
     end
 
     # Whether `name` is the shadow attribute holding the node's parent,
-    # named after its kind, unless the node's kind declares that name.
+    # named after its node type, unless the node's type declares that name.
     def parent?(name : String) : Bool
-      return false if kind.field(name)
+      return false if node_type.field(name)
 
-      owner.try(&.kind_id) == Names.id(name)
+      owner.try(&.node_type_id) == Names.id(name)
     end
 
     private def field_key(name : String) : String
-      kind.field(name) || Naming.camel(name)
+      node_type.field(name) || Naming.camel(name)
     end
 
-    # What `[field ...]` filters: the node a reference names, the child
+    # What `[field ...]` selectors: the node a reference names, the child
     # nodes an attribute holds, one or a list's items, or the parent, by its
-    # kind.
+    # node type.
     def related(field : String) : Array(Node)
       id = Names.id(field)
       references[id]?.try { |targets| return targets }

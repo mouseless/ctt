@@ -30,12 +30,12 @@ module Bake::Parsing
     message: "'#{path}' starts with './'; out-dir is where every path starts"
   sheet_error JoinedTextsError < Diagnostics::SyntaxError, message: "texts never join side by side; concat() joins them"
   # `&class`: a type selector comes first in a compound selector.
-  sheet_error TypeAfterAmpersandError < Diagnostics::SyntaxError, kind : String,
-    message: "write the type before '&', '#{kind}&', not '&#{kind}'"
+  sheet_error TypeAfterAmpersandError < Diagnostics::SyntaxError, node_type : String,
+    message: "write the type before '&', '#{node_type}&', not '&#{node_type}'"
   # `class { method& { } }`: `&` pastes `class`, so the compound selector would
   # hold two type selectors.
-  sheet_error TypeOnParentTypeError < Diagnostics::SyntaxError, parent : String, kind : String,
-    message: "'#{parent}' names a node type already; '#{kind}&' can't add one"
+  sheet_error TypeOnParentTypeError < Diagnostics::SyntaxError, parent : String, node_type : String,
+    message: "'#{parent}' names a node type already; '#{node_type}&' can't add one"
   sheet_error MissingOrderError < Diagnostics::SyntaxError, message: "expected an order after '!'"
   sheet_error NameAfterMarkerError < Diagnostics::SyntaxError, marker : String,
     message: "expected a name right after '#{marker}'"

@@ -14,7 +14,7 @@ module Bake::Output
 
     # Names come in the order they first changed, then the one asked about,
     # even without lines, then with misses those that only missed. `pseudo`
-    # is the attribute the selector's pseudo-element names.
+    # is the attribute the selector's pseudo-node names.
     #
     # It stops at `limit` lines: what's left isn't built, and a name cut short
     # loses its rule count, so it gets no note.
@@ -74,12 +74,12 @@ module Bake::Output
       entries : Array(Baking::TraceEntry),
       misses : Bool,
     ) : NameAnswer
-      field = node.kind.field(name)
+      field = node.node_type.field(name)
       return NameAnswer.new(name, false, misses ? 0 : nil, [] of Line, declared: false) unless field
 
-      list = node.kind.items.has_key?(field) || node.kind.list?(field)
+      list = node.node_type.items.has_key?(field) || node.node_type.list?(field)
       lines = history(entries, list)
-      edited = !node.kind.mark?(name) && !node.kind.node?(name)
+      edited = !node.node_type.mark?(name) && !node.node_type.node?(name)
       return NameAnswer.new(name, has?(node, name), nil, lines, edited) unless misses
 
       rules, missed = misses_of(node, name)
@@ -104,11 +104,11 @@ module Bake::Output
       end
     end
 
-    # The attributes of the node's kind that rules would have given and
+    # The attributes of the node's type that rules would have given and
     # missed, or only the one asked about.
     private def missed_names(node : Domain::Node, asked : String?) : Array(String)
       given = @trace.rules.flat_map { |traced| given(traced.rule) }
-      candidates = given.select { |name| node.kind.field(name) && (asked.nil? || same?(name, asked)) }.uniq
+      candidates = given.select { |name| node.node_type.field(name) && (asked.nil? || same?(name, asked)) }.uniq
 
       candidates.reject { |name| misses_of(node, name)[1].empty? }
     end
@@ -118,20 +118,20 @@ module Bake::Output
       rule.declarations.map(&.property)
     end
 
-    # How many rules would give `name` to a node of this kind, and those
-    # that missed the node; a rule naming another kind never tries it.
+    # How many rules would give `name` to a node of this node type, and those
+    # that missed the node; a rule naming another node type never tries it.
     private def misses_of(node : Domain::Node, name : String) : {Int32, Array(Line)}
       rules = @trace.rules.select do |traced|
-        given(traced.rule).any? { |own| same?(own, name) } && tries_kind?(traced.rule, node)
+        given(traced.rule).any? { |own| same?(own, name) } && tries_node_type?(traced.rule, node)
       end
 
       {rules.size, rules.flat_map { |traced| misses(traced, node) }}
     end
 
-    # Whether a selector of the rule names the node's kind, or none.
-    private def tries_kind?(rule : Syntax::Rule, node : Domain::Node) : Bool
+    # Whether a selector of the rule names the node's type, or none.
+    private def tries_node_type?(rule : Syntax::Rule, node : Domain::Node) : Bool
       rule.selectors.any? do |selector|
-        selector.compounds.last.filters.select(Selectors::TypeSelector).all?(&.matches?(node))
+        selector.compounds.last.simple_selectors.select(Selectors::TypeSelector).all?(&.matches?(node))
       end
     end
 
@@ -146,7 +146,7 @@ module Bake::Output
     # Whether the node has the attribute when the run ends: a mark while
     # it's truthy.
     private def has?(node : Domain::Node, name : String) : Bool
-      return Selectors::AttributeSelector.truthy?(node.field(name)) if node.kind.mark?(name)
+      return Selectors::AttributeSelector.truthy?(node.field(name)) if node.node_type.mark?(name)
 
       !node.field(name).nil?
     end

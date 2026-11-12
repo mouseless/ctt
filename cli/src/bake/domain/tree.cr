@@ -1,6 +1,6 @@
 module Bake::Domain
   # The run's data: the JSON as read, defaults filled in, its nodes found
-  # through the schema's kinds and children.
+  # through the schema's node types and children.
   class Tree
     JSON_NULL    = "null"
     JSON_INTEGER = "integer"
@@ -29,7 +29,7 @@ module Bake::Domain
     private def resolve_references(at : Position | String) : Nil
       by_id = nodes.group_by(&.ref_id)
       nodes.each do |node|
-        node.kind.references.each_key do |field|
+        node.node_type.references.each_key do |field|
           value = node.json[field]? || next
           ids = value.as_a?.try(&.compact_map(&.as_s?)) || [value.as_s? || next]
           targets = ids.compact_map { |id| target(by_id, id, field, at) }
@@ -45,7 +45,9 @@ module Bake::Domain
 
     private def target(by_id : Hash(String, Array(Node)), id : String, field : String, at : Position | String) : Node?
       found = by_id[id]? || return nil
-      raise AmbiguousRefError.new(at, id, found.size, found.first.kind.keyword, Naming.kebab(field)) if found.size > 1
+      if found.size > 1
+        raise AmbiguousRefError.new(at, id, found.size, found.first.node_type.keyword, Naming.kebab(field))
+      end
 
       found.first
     end
@@ -74,7 +76,7 @@ module Bake::Domain
 
     # Every value whose JSON type its attribute doesn't take: the attribute,
     # the types it takes and the type given. A `null` is missing, and an
-    # attribute the kind doesn't declare is never read.
+    # attribute the node type doesn't declare is never read.
     def self.mismatches(json : JSON::Any, schema : Schema) : Array({String, Array(String), String})
       found = [] of {String, Array(String), String}
       json.as_h?.try { |root| mismatches(root, schema.root, schema, found) }
@@ -84,36 +86,36 @@ module Bake::Domain
 
     private def self.mismatches(
       object : Hash(String, JSON::Any),
-      kind : NodeType,
+      node_type : NodeType,
       schema : Schema,
       found : Array({String, Array(String), String}),
     ) : Nil
       object.each do |field, value|
         given = json_type(value) || next
-        types = (kind.types[field]? || [] of String) - [JSON_NULL]
+        types = (node_type.types[field]? || [] of String) - [JSON_NULL]
         found << {Naming.kebab(field), types, shown(given)} unless takes?(types, given)
-        kind.items[field]?.try do |item_types|
+        node_type.items[field]?.try do |item_types|
           value.as_a?.try &.each do |item|
             item_given = json_type(item) || next
             found << {Naming.kebab(field), item_types, shown(item_given)} unless takes?(item_types, item_given)
           end
         end
 
-        held(kind, field, value, schema).each { |child, node| mismatches(node, child, schema, found) }
+        held(node_type, field, value, schema).each { |child, node| mismatches(node, child, schema, found) }
       end
     end
 
-    # The child nodes a field holds, one or a list, each with its kind.
+    # The child nodes a field holds, one or a list, each with its node type.
     private def self.held(
-      kind : NodeType,
+      node_type : NodeType,
       field : String,
       value : JSON::Any,
       schema : Schema,
     ) : Array({NodeType, Hash(String, JSON::Any)})
-      name = kind.children.find(&.[0].==(field)).try(&.[1]) || kind.nodes[field]?
+      name = node_type.children.find(&.[0].==(field)).try(&.[1]) || node_type.nodes[field]?
       return [] of {NodeType, Hash(String, JSON::Any)} unless name
 
-      (value.as_a? || [value]).compact_map { |item| item.as_h?.try { |node| {schema.kinds[name], node} } }
+      (value.as_a? || [value]).compact_map { |item| item.as_h?.try { |node| {schema.node_types[name], node} } }
     end
 
     # Whether types a schema lists take a JSON type: an integer is a number;
@@ -149,7 +151,7 @@ module Bake::Domain
 
     # A node in its owner's `attribute`, the `item`th of a list.
     private def self.node(
-      kind : NodeType,
+      node_type : NodeType,
       json : JSON::Any,
       schema : Schema,
       owner : Node?,
@@ -157,26 +159,28 @@ module Bake::Domain
       item : Int32? = nil,
     ) : Node
       object = json.as_h
-      declared(object, kind)
-      fill(object, kind)
-      node = Node.new(kind, object, owner, attribute, item)
-      node.children.concat(children(object, kind, schema, node))
+      declared(object, node_type)
+      fill(object, node_type)
+      node = Node.new(node_type, object, owner, attribute, item)
+      node.children.concat(children(object, node_type, schema, node))
 
       node
     end
 
     private def self.children(
       object : Hash(String, JSON::Any),
-      kind : NodeType,
+      node_type : NodeType,
       schema : Schema,
       owner : Node?,
     ) : Array(Node)
-      listed = kind.children.flat_map do |field, child|
+      listed = node_type.children.flat_map do |field, child|
         items = object[field]?.try(&.as_a?) || [] of JSON::Any
-        items.map_with_index { |item, index| node(schema.kinds[child], item, schema, owner, field, index) }
+        items.map_with_index { |item, index| node(schema.node_types[child], item, schema, owner, field, index) }
       end
-      single = kind.nodes.compact_map do |field, child|
-        object[field]?.try(&.as_h?).try { |item| node(schema.kinds[child], JSON::Any.new(item), schema, owner, field) }
+      single = node_type.nodes.compact_map do |field, child|
+        object[field]?.try(&.as_h?).try do |item|
+          node(schema.node_types[child], JSON::Any.new(item), schema, owner, field)
+        end
       end
 
       listed + single
@@ -185,9 +189,9 @@ module Bake::Domain
     # A child node a rule builds in `owner`'s `attribute`, its required
     # defaults filled in, placed last in the tree's order; with a `block`, an
     # item that block adds to the list there.
-    def build(kind : NodeType, owner : Node, attribute : String, block : Position? = nil) : Node
+    def build(node_type : NodeType, owner : Node, attribute : String, block : Position? = nil) : Node
       object = {} of String => JSON::Any
-      Tree.fill(object, kind)
+      Tree.fill(object, node_type)
       if block
         item = owner.items(attribute).size
         list = owner.json[attribute]?.try(&.as_a?) || [] of JSON::Any
@@ -195,7 +199,7 @@ module Bake::Domain
       else
         owner.json[attribute] = JSON::Any.new(object)
       end
-      node = Node.new(kind, object, owner, attribute, item)
+      node = Node.new(node_type, object, owner, attribute, item)
       node.block = block
       node.index = nodes.size
       owner.children << node
@@ -216,19 +220,19 @@ module Bake::Domain
       end
     end
 
-    # Only what the kind declares is read; a `null` is missing.
-    private def self.declared(object : Hash(String, JSON::Any), kind : NodeType) : Nil
-      object.reject! { |field, value| value.raw.nil? || !kind.fields.includes?(field) }
+    # Only what the node type declares is read; a `null` is missing.
+    private def self.declared(object : Hash(String, JSON::Any), node_type : NodeType) : Nil
+      object.reject! { |field, value| value.raw.nil? || !node_type.fields.includes?(field) }
     end
 
     # A required attribute's default, where a value is missing; an optional
     # one waits for `auto`, and a missing ID is generated instead. Each is
     # copied, so no two nodes share an array.
-    protected def self.fill(object : Hash(String, JSON::Any), kind : NodeType) : Nil
-      kind.defaults.each do |field, value|
-        next if field == kind.id_field
+    protected def self.fill(object : Hash(String, JSON::Any), node_type : NodeType) : Nil
+      node_type.defaults.each do |field, value|
+        next if field == node_type.id_field
 
-        object[field] ||= JSON.parse(value.to_json) if kind.required.has_key?(field)
+        object[field] ||= JSON.parse(value.to_json) if node_type.required.has_key?(field)
       end
     end
 

@@ -52,7 +52,7 @@ module Bake::Baking
       hinted(explainer(judged).inspect(question, nodes, pseudo, limit))
     end
 
-    # `file:line:column`, a rule's location: what a selector, whose kinds start
+    # `file:line:column`, a rule's location: what a selector, whose node types start
     # with a letter, never ends with. Never one with `id`.
     private def location(selector : String, id : Bool) : Position?
       return nil if id
@@ -68,7 +68,7 @@ module Bake::Baking
       @trace.rules.find(&.rule.position.==(at)).try(&.rule) || raise NoRuleError.new(at)
     end
 
-    # The attribute the pseudo-element names, and the nodes. A ref ID
+    # The attribute the pseudo-node names, and the nodes. A ref ID
     # names every node with it, overloads included. A selector that doesn't
     # parse but is a node's ref ID fails with a hint at `--id`.
     private def nodes(question : Output::Question) : {String?, Array(Domain::Node)}

@@ -65,3 +65,6 @@ Checked with the compiler; each one has bitten here.
   `nil`, as a `JSON::Builder` write does; use `if`/`else`.
 - `File.write` creates `0o644` files unless `perm:` says otherwise; pass it
   where the user must be able to overwrite them.
+- An alias of a union of one abstract parent's subtypes collapses to the
+  parent: `is_a?(Named)` with `alias Named = A | B` passes a `C` too, and
+  narrows nothing. Write the union inline, `is_a?(A | B)`.

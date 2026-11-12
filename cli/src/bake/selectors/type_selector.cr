@@ -1,8 +1,8 @@
 require "./simple_selector"
 
 module Bake::Selectors
-  # The node's kind: the element in enrich targets (`type`), a pseudo-class
-  # in compose ones (`:method`).
+  # The node's type: a type selector (`class`), or a pseudo-extension
+  # (`:method`), which a source node refuses.
   struct TypeSelector < SimpleSelector
     getter? pseudo : Bool
 
@@ -11,11 +11,11 @@ module Bake::Selectors
     end
 
     def matches?(node : Domain::Node) : Bool
-      node.kind_id == id
+      node.node_type_id == id
     end
 
     def failure(node : Domain::Node) : Miss
-      Miss.new.text("expected type to be ").value(to_s).text(" but it is ").value(node.kind.keyword)
+      Miss.new.text("expected type to be ").value(to_s).text(" but it is ").value(node.node_type.keyword)
     end
 
     def to_s(io : IO) : Nil

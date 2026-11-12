@@ -20,7 +20,7 @@ module Bake::Diagnostics
     CODE = "syntax-error"
   end
 
-  # A name nothing defines: an at-rule, a kind, a tier...; the base of every
+  # A name nothing defines: an at-rule, a node type, a tier...; the base of every
   # error with this code, each naming the closest known one.
   abstract class UnknownNameError < SheetError
     CODE = "unknown-name"

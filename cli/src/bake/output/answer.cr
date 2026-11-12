@@ -18,7 +18,7 @@ module Bake::Output
   # One name: whether the node has it when the run ends, how many rules add
   # or set it (counted only when misses are asked for), and its lines, newest
   # first. `edited` says rules edit it, a property or a field, rather than add
-  # it; `declared`, that the node's kind has it.
+  # it; `declared`, that the node's type has it.
   record NameAnswer, name : String, has : Bool, rules : Int32?, lines : Array(Line), edited : Bool = false,
     declared : Bool = true
 

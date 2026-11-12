@@ -2,7 +2,7 @@ module Bake::Parsing
   class SelectorParser
     ATTR = "attr"
 
-    # Bake's own pseudo-classes taking no argument, not built yet.
+    # Bake's own pseudo-extensions taking no argument, not built yet.
     UNBUILT_PSEUDO = {"root", "scope", "first-child", "last-child", "only-child"}
 
     # Combinators not built yet: `~`.
@@ -55,31 +55,31 @@ module Bake::Parsing
     # `combinator`: how it joins the compound before.
     private def parse_compound(combinator : Syntax::Combinator) : Syntax::Compound
       start = cursor.current
-      element = element_start? ? cursor.advance : nil
-      # `&`, the parent rule's selector, alone or right after a kind.
-      ampersand = cursor.advance.position if element ? attached?(TokenKind::Ampersand) : cursor.current.kind.ampersand?
-      if ampersand && !element && attached?(TokenKind::Name)
+      type = type_selector_start? ? cursor.advance : nil
+      # `&`, the parent rule's selector, alone or right after a type selector.
+      ampersand = cursor.advance.position if type ? attached?(TokenKind::Ampersand) : cursor.current.kind.ampersand?
+      if ampersand && !type && attached?(TokenKind::Name)
         raise TypeAfterAmpersandError.new(cursor.current.position, cursor.current.text)
       end
-      filters = [] of Selectors::SimpleSelector
-      # In enrich targets the element is the node's kind; `*` is any.
-      filters << Selectors::TypeSelector.new(element.text, element.position) if element && element.kind.name?
-      while filter_start?
-        break if cursor.current.spaced && (element || ampersand || !filters.empty?)
+      simple_selectors = [] of Selectors::SimpleSelector
+      # The type selector names the node's type; `*` is any.
+      simple_selectors << Selectors::TypeSelector.new(type.text, type.position) if type && type.kind.name?
+      while simple_selector_start?
+        break if cursor.current.spaced && (type || ampersand || !simple_selectors.empty?)
 
-        filters << parse_filter
+        simple_selectors << parse_simple_selector
       end
 
-      alone = element.nil? && !ampersand && filters.empty?
+      alone = type.nil? && !ampersand && simple_selectors.empty?
       pseudo_node = parse_pseudo_node if cursor.current.kind.double_colon? && (alone || !cursor.current.spaced)
       if alone && pseudo_node.nil?
         raise ExpectedError.new(start.position, "a selector", cursor.describe(start))
       end
 
-      Syntax::Compound.new(filters, start.position, pseudo_node, combinator, ampersand)
+      Syntax::Compound.new(simple_selectors, start.position, pseudo_node, combinator, ampersand)
     end
 
-    # `::name`, an attribute as a part of its node; `::name(filters)`, its
+    # `::name`, an attribute as a part of its node; `::name(subtype-selectors)`, its
     # positions, isn't built yet.
     def parse_pseudo_node : Syntax::PseudoNode
       marker = cursor.advance
@@ -89,7 +89,7 @@ module Bake::Parsing
       Syntax::PseudoNode.new(name.text, marker.position)
     end
 
-    private def parse_filter : Selectors::SimpleSelector
+    private def parse_simple_selector : Selectors::SimpleSelector
       marker = cursor.advance
       return parse_field(marker) if marker.kind.left_bracket?
 
@@ -114,25 +114,30 @@ module Bake::Parsing
       else
         return Selectors::ExtensionSelector.new(name.text, marker.position) unless attached?(TokenKind::LeftParen)
 
-        parse_child_filters(marker, name)
+        parse_subtype_selectors(marker, name)
       end
     end
 
     # `.ui-route([path="orders"])`, short for `[ui-route[path="orders"]]`:
-    # the child node passing every filter.
-    private def parse_child_filters(marker : Token, name : Token) : Selectors::AttributeNodeSelector
+    # the child node passing every selector.
+    private def parse_subtype_selectors(marker : Token, name : Token) : Selectors::AttributeNodeSelector
       cursor.advance
-      filters = [] of Selectors::SimpleSelector
-      while filter_start?
-        filters << parse_filter
+      simple_selectors = [] of Selectors::SimpleSelector
+      while simple_selector_start?
+        simple_selectors << parse_simple_selector
       end
 
       cursor.expect(TokenKind::RightParen, ")")
 
-      Selectors::AttributeNodeSelector.new(name.text, marker.position, filters, Selectors::AttributeNodeSelector::Form::Call)
+      Selectors::AttributeNodeSelector.new(
+        name.text,
+        marker.position,
+        simple_selectors,
+        Selectors::AttributeNodeSelector::Form::Call,
+      )
     end
 
-    # `:attr(...)`, the long form of brackets; other pseudo-classes come
+    # `:attr(...)`, the long form of brackets; other pseudo-extensions come
     # later.
     private def parse_pseudo(marker : Token, name : Token) : Selectors::SimpleSelector
       raise Diagnostics::NotSupportedError.new(marker.position, ":#{name.text}()") unless name.text == ATTR
@@ -141,34 +146,34 @@ module Bake::Parsing
       parse_field(marker, TokenKind::RightParen)
     end
 
-    # `[field]`, `[field op value]` with quoted text, a number or a boolean,
-    # or `[field filters]` on the node a field leads to, its filters as a
-    # compound's: `[a.b#x]` is `[a#x.b]`, so an operator follows the field
+    # `[field]`, `[field matcher value]` with quoted text, a number or a boolean,
+    # or `[field selectors]` on the node a field leads to, its selectors as a
+    # compound's: `[a.b#x]` is `[a#x.b]`, so a matcher follows the field
     # alone. Inside `:attr(...)` the same, closed by `)`.
     private def parse_field(open : Token, close : TokenKind = TokenKind::RightBracket) : Selectors::SimpleSelector
-      parse_attribute_filter(open, cursor.expect_name, close)
+      parse_attribute_selector(open, cursor.expect_name, close)
     end
 
-    # What follows an attribute in a filter: nothing, an operator and its
-    # operand, or the filters of the node it leads to.
-    private def parse_attribute_filter(open : Token, field : Token, close : TokenKind) : Selectors::SimpleSelector
+    # What follows an attribute in a selector: nothing, a matcher and its
+    # operand, or the selectors of the node it leads to.
+    private def parse_attribute_selector(open : Token, field : Token, close : TokenKind) : Selectors::SimpleSelector
       if cursor.current.kind == close
         cursor.advance
         return Selectors::AttributeSelector.new(field.text, open.position)
       end
 
-      return parse_reference(open, field, close) if filter_start?
+      return parse_reference(open, field, close) if simple_selector_start?
 
-      operator = cursor.current
-      if Selectors::AttributeSelector::RANGES.includes?(operator.text)
-        raise Diagnostics::NotSupportedError.new(operator.position, operator.text)
+      matcher = cursor.current
+      if Selectors::AttributeSelector::RANGES.includes?(matcher.text)
+        raise Diagnostics::NotSupportedError.new(matcher.position, matcher.text)
       end
 
-      unless Selectors::AttributeSelector::OPERATORS.includes?(operator.text)
+      unless Selectors::AttributeSelector::MATCHERS.includes?(matcher.text)
         raise ExpectedError.new(
-          operator.position,
+          matcher.position,
           "'=', '^=', '$=', '*=', '~=' or '#{closing(close)}'",
-          cursor.describe(operator),
+          cursor.describe(matcher),
         )
       end
 
@@ -180,7 +185,7 @@ module Bake::Parsing
              when .text?   then Syntax::ValueKind::Text
              when .number? then Syntax::ValueKind::Number
              when .name?   then literal_kind(value)
-             else               raise value_expected(value, operator)
+             else               raise value_expected(value, matcher)
              end
       cursor.advance
       cursor.expect(close, closing(close))
@@ -188,13 +193,13 @@ module Bake::Parsing
       Selectors::AttributeSelector.new(
         field.text,
         open.position,
-        operator.text,
+        matcher.text,
         Syntax::Value.new(kind, value.text, value.position),
       )
     end
 
-    private def value_expected(value : Token, operator : Token) : ExpectedError
-      ExpectedError.new(value.position, "a value after '#{operator.text}'", cursor.describe(value))
+    private def value_expected(value : Token, matcher : Token) : ExpectedError
+      ExpectedError.new(value.position, "a value after '#{matcher.text}'", cursor.describe(value))
     end
 
     # `true`, `false` or `none`; any other name is text left unquoted.
@@ -204,16 +209,16 @@ module Bake::Parsing
       literal || raise Baking::UnquotedTextError.new(value.position, value.text)
     end
 
-    # The referenced node's filters, brackets included: `[base[is-public]]`.
+    # The referenced node's selectors, brackets included: `[base[is-public]]`.
     private def parse_reference(open : Token, field : Token, close : TokenKind) : Selectors::AttributeNodeSelector
-      filters = [] of Selectors::SimpleSelector
-      while filter_start?
-        filters << parse_filter
+      simple_selectors = [] of Selectors::SimpleSelector
+      while simple_selector_start?
+        simple_selectors << parse_simple_selector
       end
 
       cursor.expect(close, closing(close))
 
-      Selectors::AttributeNodeSelector.new(field.text, open.position, filters)
+      Selectors::AttributeNodeSelector.new(field.text, open.position, simple_selectors)
     end
 
     private def closing(close : TokenKind) : String
@@ -232,14 +237,15 @@ module Bake::Parsing
     end
 
     private def compound_start? : Bool
-      element_start? || filter_start? || cursor.current.kind.double_colon? || cursor.current.kind.ampersand?
+      type_selector_start? || simple_selector_start? ||
+        cursor.current.kind.double_colon? || cursor.current.kind.ampersand?
     end
 
-    private def element_start? : Bool
+    private def type_selector_start? : Bool
       cursor.current.kind.name? || cursor.current.kind.star?
     end
 
-    private def filter_start? : Bool
+    private def simple_selector_start? : Bool
       kind = cursor.current.kind
 
       kind.colon? || kind.hash? || kind.dot? || kind.dot_dot? || kind.left_bracket?

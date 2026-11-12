@@ -5,14 +5,14 @@ module Bake::Selectors
   # truthy as in JavaScript. Text is matched as written; `[tags~="sale"]`
   # matches a list holding the value.
   struct AttributeSelector < SimpleSelector
-    OPERATORS = {"=", "^=", "$=", "*=", "~="}
+    MATCHERS = {"=", "^=", "$=", "*=", "~="}
     # `[value>=100]`, numbers only; not built yet.
     RANGES = {"<", "<=", ">", ">="}
 
-    getter operator : String?
+    getter matcher : String?
     getter expected : Syntax::Value?
 
-    def initialize(name : String, position : Position, @operator : String? = nil, @expected : Syntax::Value? = nil)
+    def initialize(name : String, position : Position, @matcher : String? = nil, @expected : Syntax::Value? = nil)
       super(name, position)
     end
 
@@ -21,10 +21,10 @@ module Bake::Selectors
       expected = self.expected
       return AttributeSelector.truthy?(actual) || node.parent?(name) unless expected
 
-      return !!actual.try(&.as_a?).try(&.includes?(expected.to_json_any)) if operator == "~="
+      return !!actual.try(&.as_a?).try(&.includes?(expected.to_json_any)) if matcher == "~="
 
       text = actual.try(&.as_s?)
-      case operator
+      case matcher
       when "^=" then !!text.try(&.starts_with?(expected.text))
       when "$=" then !!text.try(&.ends_with?(expected.text))
       when "*=" then !!text.try(&.includes?(expected.text))
@@ -49,14 +49,14 @@ module Bake::Selectors
 
     # The attribute's value; the ID is the node's, given or generated.
     private def value(node : Domain::Node) : JSON::Any?
-      return JSON::Any.new(node.id.text) if node.kind.id?(name)
+      return JSON::Any.new(node.id.text) if node.node_type.id?(name)
 
       Domain::Naming.field(node.json, name)
     end
 
     def to_s(io : IO) : Nil
       io << '[' << name
-      expected.try { |value| io << operator << value }
+      expected.try { |value| io << matcher << value }
       io << ']'
     end
 

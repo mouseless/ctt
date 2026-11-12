@@ -36,14 +36,14 @@ module Bake::Domain
     REF_TYPE      = "string"
 
     getter root : NodeType
-    getter kinds : Hash(String, NodeType)
+    getter node_types : Hash(String, NodeType)
     # What a schema file declares that the language refuses, every one.
     getter errors = [] of Error
 
     # The attribute holding a node's ID, as a sheet names it.
     getter id : String
 
-    def initialize(@root : NodeType, @kinds : Hash(String, NodeType), @id : String)
+    def initialize(@root : NodeType, @node_types : Hash(String, NodeType), @id : String)
     end
 
     # `file` is where the JSON came from, for errors; `id` names the
@@ -52,12 +52,12 @@ module Bake::Domain
       external(json).try { |ref| raise ExternalRefError.new(file, ref) }
 
       defs = json[DEFS]?.try(&.as_h?) || {} of String => JSON::Any
-      names = defs.keys.select { |name| kind?(name) }.to_set
+      names = defs.keys.select { |name| node_type?(name) }.to_set
       errors = [] of Error
-      root = kind(ROOT, json, names, file, errors, id)
-      kinds = names.to_h { |name| {name, kind(name, defs[name], names, file, errors, id)} }
+      root = node_type(ROOT, json, names, file, errors, id)
+      node_types = names.to_h { |name| {name, node_type(name, defs[name], names, file, errors, id)} }
 
-      new(root, kinds, id).tap(&.errors.concat(errors))
+      new(root, node_types, id).tap(&.errors.concat(errors))
     end
 
     def self.empty(id : String) : Schema
@@ -68,24 +68,24 @@ module Bake::Domain
       )
     end
 
-    # A kind a sheet's block names, by its keyword, added if the schema
+    # A node type a sheet's block names, by its keyword, added if the schema
     # lacks it.
     def define(keyword : String) : NodeType
-      kind(keyword) || NodeType.new(
+      node_type(keyword) || NodeType.new(
         Naming.pascal(keyword),
         [] of {String, String},
         {} of String => String,
         {} of String => JSON::Any,
         id,
-      ).tap do |kind|
-        @kinds[kind.name] = kind
+      ).tap do |node_type|
+        @node_types[node_type.name] = node_type
       end
     end
 
-    # Adds an attribute a sheet declares to a kind, by its keyword, or to the
-    # root with none; a kind new to the schema is added. The tree keys the
+    # Adds an attribute a sheet declares to a node type, by its keyword, or to the
+    # root with none; a node type new to the schema is added. The tree keys the
     # attribute in camelCase. `required_at` is where a required one is
-    # declared, and `default` fills a node lacking it. `node` names the kind
+    # declared, and `default` fills a node lacking it. `node` names the node type
     # of a child node, one or, with `list`, a list of them.
     def declare(
       keyword : String?,
@@ -99,43 +99,43 @@ module Bake::Domain
       items : Array(String)? = nil,
       ref : String? = nil,
     ) : Nil
-      kind = keyword ? define(keyword) : root
-      field = kind.field(name) || Naming.camel(name)
-      children = list && node ? kind.children.reject(&.[0].==(field)) + [{field, node}] : kind.children
-      nodes = node && !list ? kind.nodes.merge({field => node}) : kind.nodes
+      node_type = keyword ? define(keyword) : root
+      field = node_type.field(name) || Naming.camel(name)
+      children = list && node ? node_type.children.reject(&.[0].==(field)) + [{field, node}] : node_type.children
+      nodes = node && !list ? node_type.nodes.merge({field => node}) : node_type.nodes
       # The latest declaration decides whether it's required.
-      required = kind.required.reject(field)
+      required = node_type.required.reject(field)
       required_at.try { |at| required = required.merge({field => at.as(Position | String)}) }
-      defaults = default ? kind.defaults.merge({field => default}) : kind.defaults
-      marks = mark ? kind.marks | [field] : kind.marks - [field]
-      declared = kind.copy_with(
-        fields: kind.fields | [field],
-        types: kind.types.merge({field => types}),
+      defaults = default ? node_type.defaults.merge({field => default}) : node_type.defaults
+      marks = mark ? node_type.marks | [field] : node_type.marks - [field]
+      declared = node_type.copy_with(
+        fields: node_type.fields | [field],
+        types: node_type.types.merge({field => types}),
         required: required,
         defaults: defaults,
         marks: marks,
         children: children,
         nodes: nodes,
-        items: items ? kind.items.merge({field => items}) : kind.items.reject(field),
-        references: ref ? kind.references.merge({field => ref}) : kind.references.reject(field),
+        items: items ? node_type.items.merge({field => items}) : node_type.items.reject(field),
+        references: ref ? node_type.references.merge({field => ref}) : node_type.references.reject(field),
       )
-      keyword ? (@kinds[declared.name] = declared) : (@root = declared)
+      keyword ? (@node_types[declared.name] = declared) : (@root = declared)
     end
 
-    def kind(keyword : String) : NodeType?
-      kinds.each_value.find { |kind| kind.keyword == keyword }
+    def node_type(keyword : String) : NodeType?
+      node_types.each_value.find { |node_type| node_type.keyword == keyword }
     end
 
     def keywords : Array(String)
-      kinds.each_value.map(&.keyword).to_a
+      node_types.each_value.map(&.keyword).to_a
     end
 
-    # Every `$def` is a kind, but the language's own, named with a `$`.
-    private def self.kind?(name : String) : Bool
+    # Every `$def` is a node type, but the language's own, named with a `$`.
+    private def self.node_type?(name : String) : Bool
       !name.starts_with?('$')
     end
 
-    private def self.kind(
+    private def self.node_type(
       name : String,
       schema : JSON::Any,
       names : Set(String),
@@ -233,13 +233,13 @@ module Bake::Domain
       ref = ref?(property) ? property : (item if item && ref?(item))
       return unless ref
 
-      kind = ref[REF_NODE_TYPE]?.try(&.as_s?) || ""
-      unless names.includes?(kind)
-        errors << UnknownRefNodeTypeError.new(file, Naming.kebab(kind), names.map { |name| Naming.kebab(name) })
+      node_type = ref[REF_NODE_TYPE]?.try(&.as_s?) || ""
+      unless names.includes?(node_type)
+        errors << UnknownRefNodeTypeError.new(file, Naming.kebab(node_type), names.map { |name| Naming.kebab(name) })
         return
       end
 
-      references[field] = kind
+      references[field] = node_type
       ref == property ? (types[field] ||= [REF_TYPE]) : (items[field] ||= [REF_TYPE])
     end
 

@@ -16,19 +16,19 @@ module Bake::Syntax
   # `combinator`: how it joins the compound before; opening a selector,
   # `>` steps from the root. `ampersand`: where `&` stands in it, if it
   # does, for a nested rule's parent's selector.
-  record Compound, filters : Array(Selectors::SimpleSelector), position : Position, pseudo_node : PseudoNode? = nil,
-    combinator : Combinator = Descendant.new, ampersand : Position? = nil do
+  record Compound, simple_selectors : Array(Selectors::SimpleSelector), position : Position,
+    pseudo_node : PseudoNode? = nil, combinator : Combinator = Descendant.new, ampersand : Position? = nil do
     def matches?(node : Domain::Node) : Bool
-      filters.all?(&.matches?(node))
+      simple_selectors.all?(&.matches?(node))
     end
 
-    def failed_filter(node : Domain::Node) : Selectors::SimpleSelector?
-      filters.find { |filter| !filter.matches?(node) }
+    def failed_simple_selector(node : Domain::Node) : Selectors::SimpleSelector?
+      simple_selectors.find { |simple_selector| !simple_selector.matches?(node) }
     end
 
     def to_s(io : IO) : Nil
-      io << '*' if filters.all?(Selectors::ItemSelector)
-      filters.each(&.to_s(io))
+      io << '*' if simple_selectors.all?(Selectors::ItemSelector)
+      simple_selectors.each(&.to_s(io))
       pseudo_node.try { |part| io << "::" << part.name }
     end
   end

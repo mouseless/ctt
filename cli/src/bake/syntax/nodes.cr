@@ -21,8 +21,8 @@ module Bake::Syntax
   # a schema, written as a block.
   record Source, kind : String, position : Position, src : SettingValue?, json : SettingValue?,
     block : SchemaBlock? = nil
-  # What a schema block declares: its own attributes, and kinds.
-  record SchemaBlock, attributes : Array(SchemaAttribute), kinds : Array(SchemaNodeType)
+  # What a schema block declares: its own attributes, and node types.
+  record SchemaBlock, attributes : Array(SchemaAttribute), node_types : Array(SchemaNodeType)
   # `type { ... }`
   record SchemaNodeType, name : String, position : Position, block : SchemaBlock
   # `note: string?;`: its type, `?` making it optional, and `*` a list,
@@ -32,15 +32,15 @@ module Bake::Syntax
   # An attribute's type, each kind a record of its own, so loading declares
   # each by an overload of its own.
   alias AttributeType = NamedType | LiteralType | MarkType | RefType
-  # `string`, `property`: a primitive or a kind, which loading tells apart.
+  # `string`, `property`: a primitive or a node type, which loading tells apart.
   record NamedType, name : String, position : Position
   # `"a"`, `true`, `3` alone: its default, typed as the literal.
   record LiteralType, primitive : String, default : JSON::Any, position : Position
   # `mark`, `mark(string)`, `mark(false)`: what it holds, `boolean` for
   # `mark` alone, and a literal's default, `true` for `mark` alone.
   record MarkType, held : String, default : JSON::Any?, position : Position
-  # `ref(property)`: the kind it points at.
-  record RefType, kind : String, position : Position
+  # `ref(property)`: the node type it points at.
+  record RefType, node_type : String, position : Position
 
   # `theme { index: after(main); }`, on the axis it's under.
   record LayerEntry, axis : String, name : String, position : Position, index : LayerIndex

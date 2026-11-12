@@ -30,7 +30,7 @@ module Bake::Baking
       return true unless OrderWarnings.attribute_reads(rule).empty?
 
       rule.selectors.any? do |selector|
-        selector.compounds.any? { |compound| compound.filters.any?(&.is_a?(Selectors::AttributeNodeSelector)) }
+        selector.compounds.any? { |compound| compound.simple_selectors.any?(&.is_a?(Selectors::AttributeNodeSelector)) }
       end
     end
 
@@ -75,10 +75,12 @@ module Bake::Baking
       # rules find it; any other rule can't.
       edited = id && !rule.block
       rule.selectors.each do |selector|
-        kind = @selectors.kind_of(selector)
-        raise IdEditedError.new(declaration.position, declaration.property) if edited && kind.nil?
+        node_type = @selectors.node_type_of(selector)
+        raise IdEditedError.new(declaration.position, declaration.property) if edited && node_type.nil?
 
-        kinds_given(kind, declaration).each { |given, field| check_field(given, field, declaration, edited, auto) }
+        node_types_given(node_type, declaration).each do |given, field|
+          check_field(given, field, declaration, edited, auto)
+        end
       end
 
       configured = @layers.resolve(order, declaration.order)
@@ -94,59 +96,64 @@ module Bake::Baking
     # boolean, fails as the wrong type; on any other, it isn't built yet.
     private def block_on_data(rule : Syntax::Rule, declaration : Syntax::Declaration) : NoReturn
       value = declaration.value
-      kind = given_on(rule) { |given| data_types(given, declaration.property) }
-      types = kind.try { |found| data_types(found, declaration.property) }
+      node_type = given_on(rule) { |given| data_types(given, declaration.property) }
+      types = node_type.try { |found| data_types(found, declaration.property) }
       raise Diagnostics::NotSupportedError.new(value.position, value.text) unless types
 
       raise TypeMismatchError.new(value.position, declaration.property, types - [ValueChecker::JSON_NULL], "a node")
     end
 
     # The JSON types of an attribute holding data, not a ref.
-    private def data_types(kind : Domain::NodeType, name : String) : Array(String)?
-      field = kind.field(name) || return nil
-      return nil if kind.references.has_key?(field)
+    private def data_types(node_type : Domain::NodeType, name : String) : Array(String)?
+      field = node_type.field(name) || return nil
+      return nil if node_type.references.has_key?(field)
 
-      kind.types[field]?
+      node_type.types[field]?
     end
 
-    # The kinds a declaration gives its attribute to, with the attribute's
-    # field on each: the selector's kind, which must have it, or for a
-    # selector naming none, every kind that has it.
-    private def kinds_given(kind : Domain::NodeType?, declaration : Syntax::Declaration) : Array({Domain::NodeType, String})
-      unless kind
-        kinds = @schema.try(&.kinds.values) || [] of Domain::NodeType
+    # The node types a declaration gives its attribute to, with the attribute's
+    # field on each: the selector's node type, which must have it, or for a
+    # selector naming none, every node type that has it.
+    private def node_types_given(
+      node_type : Domain::NodeType?,
+      declaration : Syntax::Declaration,
+    ) : Array({Domain::NodeType, String})
+      unless node_type
+        node_types = @schema.try(&.node_types.values) || [] of Domain::NodeType
 
-        return kinds.compact_map { |any| any.field(declaration.property).try { |field| {any, field} } }
+        return node_types.compact_map { |any| any.field(declaration.property).try { |field| {any, field} } }
       end
 
-      field = kind.field(declaration.property) || raise UnknownAttributeError.new(
+      field = node_type.field(declaration.property) || raise UnknownAttributeError.new(
         declaration.position,
-        kind.keyword,
+        node_type.keyword,
         declaration.property,
-        kind.fields.map { |known| Domain::Naming.kebab(known) },
+        node_type.fields.map { |known| Domain::Naming.kebab(known) },
       )
 
-      [{kind, field}]
+      [{node_type, field}]
     end
 
-    # A declaration's value against one kind's field; `empty`'s value comes
-    # per node, from its kind, when the step runs.
+    # A declaration's value against one node type's field; `empty`'s value comes
+    # per node, from its node type, when the step runs.
     private def check_field(
-      kind : Domain::NodeType,
+      node_type : Domain::NodeType,
       field : String,
       declaration : Syntax::Declaration,
       edited : Bool,
       auto : Bool,
     ) : Nil
       value = declaration.value
-      # Only a kind declaring the ID holds one, given and read-only.
+      # Only a node type declaring the ID holds one, given and read-only.
       raise IdEditedError.new(declaration.position, declaration.property) if edited
 
-      return Refs.check(kind, field, declaration, auto, @selectors) if kind.references.has_key?(field)
+      return Refs.check(node_type, field, declaration, auto, @selectors) if node_type.references.has_key?(field)
 
-      list_function(value).check(declaration, kind.items[field]?) if value.kind.call?
-      (kind.items[field]? || kind.types[field]?).try { |types| ValueChecker.check(declaration, types) } unless auto
-      ValueChecker.empty(kind, field, declaration) if value.kind.empty?
+      list_function(value).check(declaration, node_type.items[field]?) if value.kind.call?
+      unless auto
+        (node_type.items[field]? || node_type.types[field]?).try { |types| ValueChecker.check(declaration, types) }
+      end
+      ValueChecker.empty(node_type, field, declaration) if value.kind.empty?
     end
 
     # The list function a call names; a node function gives only a ref
@@ -173,23 +180,25 @@ module Bake::Baking
       steps << step(rule, declaration, Action::Child, cleared, built, Layers::PHASE_BUILD, steps.size, auto)
     end
 
-    # The kind a declaration gives a mark on, if it gives one.
+    # The node type a declaration gives a mark on, if it gives one.
     private def marked(rule : Syntax::Rule, declaration : Syntax::Declaration) : Domain::NodeType?
-      given_on(rule) { |kind| kind.mark?(declaration.property) }
+      given_on(rule) { |node_type| node_type.mark?(declaration.property) }
     end
 
-    # The kind a declaration gives a ref on, if it gives one.
+    # The node type a declaration gives a ref on, if it gives one.
     private def referenced(rule : Syntax::Rule, declaration : Syntax::Declaration) : Domain::NodeType?
-      given_on(rule) { |kind| kind.field(declaration.property).try { |field| kind.references.has_key?(field) } }
+      given_on(rule) do |node_type|
+        node_type.field(declaration.property).try { |field| node_type.references.has_key?(field) }
+      end
     end
 
-    # The first kind passing the block that a rule's selectors name, or any
-    # kind for a selector naming none.
+    # The first node type passing the block that a rule's selectors name, or any
+    # node type for a selector naming none.
     private def given_on(rule : Syntax::Rule, & : Domain::NodeType -> _) : Domain::NodeType?
       schema = @schema || return nil
       rule.selectors.each do |selector|
-        kinds = @selectors.kind_of(selector).try { |kind| [kind] } || schema.kinds.values
-        kinds.each { |kind| return kind if yield kind }
+        node_types = @selectors.node_type_of(selector).try { |node_type| [node_type] } || schema.node_types.values
+        node_types.each { |node_type| return node_type if yield node_type }
       end
     end
 

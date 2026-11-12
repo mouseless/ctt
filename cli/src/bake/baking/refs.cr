@@ -10,36 +10,36 @@ module Bake::Baking
     # as a list; a single one has no empty value. A literal is the wrong
     # type.
     def self.check(
-      kind : Domain::NodeType,
+      node_type : Domain::NodeType,
       field : String,
       declaration : Syntax::Declaration,
       auto : Bool,
       selectors : SelectorChecker,
     ) : Nil
       value = declaration.value
-      if value.kind.empty? && !kind.items.has_key?(field)
+      if value.kind.empty? && !node_type.items.has_key?(field)
         raise NoEmptyValueError.new(value.position, declaration.property, TYPE)
       end
       return if auto || value.kind.null? || value.kind.empty?
       return Functions.check_nodes(value, selectors) if value.kind.call?
 
       given = Domain::Naming.article(ValueChecker::LITERALS[value.kind]? || value.kind.to_s.downcase)
-      pointed = Domain::Naming.kebab(kind.references[field])
+      pointed = Domain::Naming.kebab(node_type.references[field])
       raise TypeMismatchError.new(value.position, declaration.property, [pointed], given)
     end
 
     # The nodes a call gives from the node: a single ref takes one, of its
-    # kind, and a list joins them to its own, each kept once.
+    # node type, and a list joins them to its own, each kept once.
     def self.run(step : Step, node : Domain::Node, trace : Trace, errors : Array(Error)) : Nil
-      field = node.kind.field(step.name) || return
-      kind = Domain::Naming.kebab(node.kind.references[field])
+      field = node.node_type.field(step.name) || return
+      node_type = Domain::Naming.kebab(node.node_type.references[field])
       value = step.declaration.value
       targets = Functions.nodes(value, node)
-      list = node.kind.items.has_key?(field)
-      return errors << TooManyNodesError.new(value.position, step.name, kind, targets) if !list && targets.size > 1
+      list = node.node_type.items.has_key?(field)
+      return errors << TooManyNodesError.new(value.position, step.name, node_type, targets) if !list && targets.size > 1
 
-      if wrong = targets.find { |target| target.kind.keyword != kind }
-        return errors << WrongNodeTypeError.new(value.position, step.name, kind, wrong)
+      if wrong = targets.find { |target| target.node_type.keyword != node_type }
+        return errors << WrongNodeTypeError.new(value.position, step.name, node_type, wrong)
       end
 
       targets = node.referenced(field) | targets if list

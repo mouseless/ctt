@@ -1,7 +1,7 @@
 module Bake::Domain
   # Folds one tree's JSON into another's, deeply, by ID: the later wins per
   # field, child arrays merge by ID the same way, and new nodes, or nodes of a
-  # kind declaring no ID, are added.
+  # node type declaring no ID, are added.
   module Merge
     def self.merge(base : JSON::Any, patch : JSON::Any, schema : Schema) : Nil
       fold(base.as_h, patch.as_h, schema.root, schema)
@@ -10,13 +10,13 @@ module Bake::Domain
     private def self.fold(
       base : Hash(String, JSON::Any),
       patch : Hash(String, JSON::Any),
-      kind : NodeType,
+      node_type : NodeType,
       schema : Schema,
     ) : Nil
-      children = kind.children.to_h
+      children = node_type.children.to_h
       patch.each do |field, value|
         if child = children[field]?
-          base[field] = JSON::Any.new(nodes(items(base[field]?), items(value), schema.kinds[child], schema))
+          base[field] = JSON::Any.new(nodes(items(base[field]?), items(value), schema.node_types[child], schema))
         else
           base[field] = value
         end
@@ -26,13 +26,13 @@ module Bake::Domain
     private def self.nodes(
       base : Array(JSON::Any),
       patch : Array(JSON::Any),
-      kind : NodeType,
+      node_type : NodeType,
       schema : Schema,
     ) : Array(JSON::Any)
       patch.each do |item|
-        own = id(item, kind)
-        if own && (same = base.find { |existing| id(existing, kind) == own })
-          fold(same.as_h, item.as_h, kind, schema)
+        own = id(item, node_type)
+        if own && (same = base.find { |existing| id(existing, node_type) == own })
+          fold(same.as_h, item.as_h, node_type, schema)
         else
           base << item
         end
@@ -45,9 +45,9 @@ module Bake::Domain
       value.try(&.as_a?).try(&.dup) || [] of JSON::Any
     end
 
-    # An item's given ID; on a kind not declaring it, an `id` is no ID.
-    private def self.id(item : JSON::Any, kind : NodeType) : String?
-      item.as_h?.try { |object| kind.given_id(object) }
+    # An item's given ID; on a node type not declaring it, an `id` is no ID.
+    private def self.id(item : JSON::Any, node_type : NodeType) : String?
+      item.as_h?.try { |object| node_type.given_id(object) }
     end
   end
 end

@@ -16,7 +16,7 @@ module Bake::Parsing
         selectors << @parsers.selector.parse
       end
       if parent
-        @parsers.keeping { check_ampersand_kinds(selectors, parent.selectors) }
+        @parsers.keeping { check_ampersand_types(selectors, parent.selectors) }
         selectors = parent.selectors.flat_map { |outer| selectors.map(&.nested_in(outer)) }
       end
 
@@ -30,20 +30,20 @@ module Bake::Parsing
       rules
     end
 
-    # `method&` under `type`: `&` pastes the parent's selector, kind and all,
-    # so a kind before it fits only a parent naming none.
-    private def check_ampersand_kinds(selectors : Array(Syntax::Selector), parents : Array(Syntax::Selector)) : Nil
+    # `method&` under `type`: `&` pastes the parent's selector, type selector
+    # and all, so a type selector before it fits only a parent naming none.
+    private def check_ampersand_types(selectors : Array(Syntax::Selector), parents : Array(Syntax::Selector)) : Nil
       selectors.each do |selector|
-        kind = selector.compounds.find(&.ampersand).try { |at| element(at) } || next
-        named = parents.compact_map { |outer| element(outer.compounds.last) }.first? || next
+        pasted = selector.compounds.find(&.ampersand).try { |at| type_selector(at) } || next
+        named = parents.compact_map { |outer| type_selector(outer.compounds.last) }.first? || next
 
-        raise TypeOnParentTypeError.new(kind.position, named.name, kind.name)
+        raise TypeOnParentTypeError.new(pasted.position, named.name, pasted.name)
       end
     end
 
-    # The kind a compound's element names, not one written as `:kind`.
-    private def element(compound : Syntax::Compound) : Selectors::SimpleSelector?
-      compound.filters.find { |filter| filter.is_a?(Selectors::TypeSelector) && !filter.pseudo? }
+    # A compound's type selector, not one written as a pseudo-extension, `:x`.
+    private def type_selector(compound : Syntax::Compound) : Selectors::SimpleSelector?
+      compound.simple_selectors.find { |simple| simple.is_a?(Selectors::TypeSelector) && !simple.pseudo? }
     end
 
     # A rule's or a node's `{ ... }`, into `rules` as written: `rule` takes

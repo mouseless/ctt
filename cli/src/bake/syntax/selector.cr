@@ -19,31 +19,37 @@ module Bake::Syntax
       Selector.new(parent.compounds[0...-1] + [held] + compounds[1..], "#{parent.text}#{text}")
     end
 
-    # `::x > ...`: opening on a node's own attribute, with no element or
-    # filter before it.
+    # `::x > ...`: opening on a node's own attribute, with no type selector or
+    # selector before it.
     private def opens_on_attribute? : Bool
       first = compounds.first
 
-      first.filters.empty? && first.combinator.is_a?(Descendant) && !first.pseudo_node.nil?
+      first.simple_selectors.empty? && first.combinator.is_a?(Descendant) && !first.pseudo_node.nil?
     end
 
     # The node this selector's node holds in `attribute`: `x::attribute > *`,
     # in a list only the item the block at `block` adds.
     def holding(attribute : String, block : Position) : Selector
       last = compounds.last.copy_with(pseudo_node: PseudoNode.new(attribute, compounds.last.position))
-      held = Compound.new([Selectors::ItemSelector.new(block)] of Selectors::SimpleSelector, last.position, combinator: Child.new)
+      held = Compound.new(
+        [Selectors::ItemSelector.new(block)] of Selectors::SimpleSelector,
+        last.position,
+        combinator: Child.new,
+      )
 
       Selector.new(compounds[0...-1] + [last, held], "#{text}::#{attribute} > *")
     end
 
     # This selector's compounds standing for `&` in `at`: its last one takes
-    # `at`'s filters, a kind before `&` first, and its first one `at`'s
+    # `at`'s selectors, a node type before `&` first, and its first one `at`'s
     # combinator.
     protected def placed_at(at : Compound) : Array(Compound)
-      kinds, rest = at.filters.partition { |filter| filter.is_a?(Selectors::TypeSelector) && !filter.pseudo? }
+      types, rest = at.simple_selectors.partition do |simple_selector|
+        simple_selector.is_a?(Selectors::TypeSelector) && !simple_selector.pseudo?
+      end
       last = compounds.last
       merged = last.copy_with(
-        filters: kinds + last.filters + rest,
+        simple_selectors: types + last.simple_selectors + rest,
         pseudo_node: at.pseudo_node || last.pseudo_node,
       )
       placed = compounds[0...-1] + [merged]
@@ -58,8 +64,8 @@ module Bake::Syntax
     end
 
     def failure(node : Domain::Node) : Selectors::Miss?
-      if filter = compounds.last.failed_filter(node)
-        return filter.failure(node)
+      if simple_selector = compounds.last.failed_simple_selector(node)
+        return simple_selector.failure(node)
       end
 
       target, at = unmatched(compounds.size - 1, node) || return nil
