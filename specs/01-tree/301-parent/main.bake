@@ -1,0 +1,69 @@
+/* CASE: A node holds its parent in a shadow attribute named after its kind. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    flag: boolean?;
+    child: child?;
+    children: child*;
+    shadows: shadow*;
+  }
+
+  child {
+    id: string;
+    by-id: boolean?;
+    by-attribute: boolean?;
+    by-any-kind: boolean?;
+    grandchild: grandchild?;
+  }
+
+  grandchild {
+    by-grandparent: boolean?;
+    by-dotted-parent: boolean?;
+    by-truthy-parent: boolean?;
+    by-any-kind: boolean?;
+  }
+
+  shadow {
+    id: string;
+    parent: string?;
+    own: boolean?;
+  }
+}
+
+@source tree {
+  "parents": [
+    {
+      "id": "Hit",
+      "child": { "id": "Single", "grandchild": {} },
+      "children": [
+        { "id": "Child" }
+      ],
+      "shadows": [
+        { "id": "Shadow", "parent": "Hit" }
+      ]
+    },
+    {
+      "id": "Other",
+      "flag": true,
+      "children": [
+        { "id": "Child", "grandchild": {} }
+      ],
+      "shadows": [
+        { "id": "Shadow", "parent": "Elsewhere" }
+      ]
+    }
+  ]
+}
+
+@source {
+  child[parent#hit] { by-id: true; }                            /* Hit's children, single or listed */
+  child[parent[flag]] { by-attribute: true; }                   /* Other's child, as Other is flagged */
+  grandchild[child[parent#hit]] { by-grandparent: true; }       /* Hit's, through its parent's parent */
+  grandchild[child.parent#single] { by-dotted-parent: true; }   /* Hit's: #single tests the child, as [child#single.parent] */
+  grandchild[child] { by-truthy-parent: true; }                 /* both, as a parent is always there */
+  [parent#hit] { by-any-kind: true; }                           /* Hit's children only: a grandchild holds no parent */
+  shadow[parent="Elsewhere"] { own: true; }                     /* its own parent, not Other */
+}

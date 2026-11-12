@@ -9,7 +9,6 @@
     both: mark?;
     one: mark?;
     long-form: mark?;
-    dotted: mark?;
   }
 
   child {
@@ -32,6 +31,4 @@
   parent.children([second="b"]) { one: auto; }   /* any item may pass */
 
   parent:attr(children[first="a"][second="b"]) { long-form: auto; }   /* the long form */
-
-  parent[children.second="b"] { dotted: auto; }   /* short for [children[second]] */
 }

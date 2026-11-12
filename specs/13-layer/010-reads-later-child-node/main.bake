@@ -21,7 +21,7 @@
 @source {
   node.held { reader: auto; }   /* never sees the child node below */
 
-  node[held.path="x"] { rank: 1; }   /* nor its path */
+  node[held[path="x"]] { rank: 1; }   /* nor its path */
 
   node { held: { path: "x"; } }
 }

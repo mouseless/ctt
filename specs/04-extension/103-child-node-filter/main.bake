@@ -9,7 +9,6 @@
     with-child: mark?;
     child-filtered: mark?;
     long-form: mark?;
-    dotted: mark?;
   }
 
   child {
@@ -31,6 +30,4 @@
   parent.child([path="match"]) { child-filtered: auto; }   /* the child node passes the filters */
 
   parent:attr(child[path="match"]) { long-form: auto; }   /* the long form says the same */
-
-  parent[child.path="match"] { dotted: auto; }   /* short for [child[path]] */
 }

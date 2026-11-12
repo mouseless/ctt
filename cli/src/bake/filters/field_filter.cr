@@ -19,7 +19,7 @@ module Bake::Filters
     def matches?(node : Domain::Node) : Bool
       actual = value(node)
       expected = self.expected
-      return FieldFilter.truthy?(actual) unless expected
+      return FieldFilter.truthy?(actual) || node.parent?(name) unless expected
 
       return !!actual.try(&.as_a?).try(&.includes?(expected.to_json_any)) if operator == "~="
 
@@ -38,6 +38,15 @@ module Bake::Filters
       Miss.new.text("expected ").value(to_s).text(" but #{name} is ").value(actual ? actual.to_json : "missing")
     end
 
+    # What it tested on the node an owner's attribute `held` reaches:
+    # `but its child has path="other"`, or `but its child's path is missing`.
+    def tested(miss : Miss, held : String, node : Domain::Node) : Miss
+      actual = value(node)
+      return miss.text(" but its #{held}'s #{name} is ").value("missing") unless actual
+
+      miss.text(" but its #{held} has ").value("#{name}=#{actual.to_json}")
+    end
+
     # The attribute's value; the ID is the node's, given or generated.
     private def value(node : Domain::Node) : JSON::Any?
       return JSON::Any.new(node.id.text) if node.kind.id?(name)
@@ -46,14 +55,9 @@ module Bake::Filters
     end
 
     def to_s(io : IO) : Nil
-      io << '['
-      to_s_dotted(io)
-      io << ']'
-    end
-
-    def to_s_dotted(io : IO) : Nil
-      io << name
+      io << '[' << name
       expected.try { |value| io << operator << value }
+      io << ']'
     end
 
     def self.truthy?(value : JSON::Any?) : Bool

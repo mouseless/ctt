@@ -1,10 +1,11 @@
 require "./filter"
 
 module Bake::Filters
-  # `.entity`: the node has the mark, truthy as `[entity]` is.
+  # `.entity`: the node has the mark, truthy as `[entity]` is, or the
+  # parent its shadow attribute names.
   struct MarkFilter < Filter
     def matches?(node : Domain::Node) : Bool
-      FieldFilter.truthy?(node.field(name))
+      FieldFilter.truthy?(node.field(name)) || node.parent?(name)
     end
 
     # The miss lists the marks the node has instead; on a ref or a child

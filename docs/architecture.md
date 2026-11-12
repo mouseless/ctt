@@ -291,7 +291,7 @@ which the order warnings read. A rule ending at a pseudo-element gives
 
 The sorted steps also give the order warnings (`OrderWarnings`): a rule reading
 an attribute that's only given or edited after it runs, read as the selector
-writes it, across a child node or a ref too (`[held.path]`), and given by a
+writes it, across a child node or a ref too (`[held[path]]`), and given by a
 field, a mark or a child node's step.
 
 ### Run

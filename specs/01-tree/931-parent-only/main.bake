@@ -1,0 +1,23 @@
+/* CASE: A node holds only its parent, not an owner above it. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    child: child?;
+  }
+
+  child {
+    grandchild: grandchild?;
+  }
+
+  grandchild {
+    flag: boolean?;
+  }
+}
+
+@source {
+  grandchild[child] { flag: true; }    /* its parent */
+  grandchild[parent] { flag: true; }   /* not its parent's parent */
+}

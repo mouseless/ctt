@@ -7,7 +7,6 @@ expected:
       withChild: true
       childFiltered: true
       longForm: true
-      dotted: true
     - id: Other
       child: { path: other }
       withChild: true

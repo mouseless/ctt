@@ -1,0 +1,16 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: Hit
+      child: { id: Single, byId: true, byAnyKind: true, grandchild: { byGrandparent: true, byDottedParent: true, byTruthyParent: true } }
+      children:
+      - { id: Child, byId: true, byAnyKind: true }
+      shadows:
+      - { id: Shadow, parent: Hit }
+    - id: Other
+      flag: true
+      children:
+      - { id: Child, byAttribute: true, grandchild: { byTruthyParent: true } }
+      shadows:
+      - { id: Shadow, parent: Elsewhere, own: true }

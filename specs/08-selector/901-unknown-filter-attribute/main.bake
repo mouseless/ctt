@@ -18,4 +18,6 @@
 @source {
   parent[rnak] { ranked: auto; }           /* parent has no rnak */
   parent.child([rnak]) { ranked: auto; }   /* nor does child */
+  parent.chld([rank]) { ranked: auto; }    /* parent has no chld */
+  parent[chld[rank]] { ranked: auto; }     /* in brackets */
 }

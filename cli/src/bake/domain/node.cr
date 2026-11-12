@@ -174,13 +174,21 @@ module Bake::Domain
       json[field_key(name)]?.try { |value| value unless value.raw.nil? }
     end
 
+    # Whether `name` is the shadow attribute holding the node's parent,
+    # named after its kind, unless the node's kind declares that name.
+    def parent?(name : String) : Bool
+      return false if kind.field(name)
+
+      owner.try(&.kind_id) == Names.id(name)
+    end
+
     private def field_key(name : String) : String
       kind.field(name) || Naming.camel(name)
     end
 
     # What `[field ...]` filters: the node a reference names, the child
-    # nodes an attribute holds, one or a list's items, or the nearest owner
-    # of that kind.
+    # nodes an attribute holds, one or a list's items, or the parent, by its
+    # kind.
     def related(field : String) : Array(Node)
       id = Names.id(field)
       references[id]?.try { |targets| return targets }
@@ -190,11 +198,7 @@ module Bake::Domain
       return held unless held.empty?
 
       owner = self.owner
-      while current = owner
-        return [current] if current.kind_id == id
-
-        owner = current.owner
-      end
+      return [owner] if owner && parent?(field)
 
       [] of Node
     end

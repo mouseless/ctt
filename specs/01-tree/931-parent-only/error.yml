@@ -1,0 +1,2 @@
+expected:
+- { code: unknown-attribute, line: 22, column: 13, message: "grandchild has no attribute 'parent'" }

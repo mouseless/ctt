@@ -91,20 +91,49 @@ module Bake::Baking
     # kind's, or the ID, which every node has; one naming no kind skips
     # nodes lacking it.
     private def check_attributes(compound : Syntax::Compound) : Nil
-      name = SelectorChecker.kind_of(compound)
-      kind = @schema.try(&.kind(name)) || return
-      compound.filters.each do |filter|
-        next unless filter.is_a?(Filters::MarkFilter) || filter.is_a?(Filters::FieldFilter)
-        next if kind.field(filter.name)
+      kind = @schema.try(&.kind(SelectorChecker.kind_of(compound))) || return
+
+      check_attributes(kind, compound.filters)
+    end
+
+    # Filters nested in `.x(...)` or `[x ...]` read the node `x` holds or
+    # points at, so they're checked against its kind.
+    private def check_attributes(kind : Domain::Kind, filters : Array(Filters::Filter)) : Nil
+      filters.each do |filter|
+        if filter.is_a?(Filters::ReferenceFilter)
+          related(kind, filter.name).try { |reached| check_attributes(reached, filter.filters) }
+        end
+        next unless filter.is_a?(Filters::MarkFilter | Filters::FieldFilter | Filters::ReferenceFilter)
+        next if kind.field(filter.name) || parent_kind(kind, filter.name)
         next if filter.is_a?(Filters::FieldFilter) && kind.id?(filter.name)
 
         raise UnknownAttributeError.new(
           filter.position,
-          name,
+          kind.keyword,
           filter.name,
           kind.fields.map { |known| Domain::Naming.kebab(known) },
         )
       end
+    end
+
+    # The kind of the node `kind`'s attribute `name` holds or points at, or
+    # of its parent, the shadow attribute named after it.
+    private def related(kind : Domain::Kind, name : String) : Domain::Kind?
+      field = kind.field(name) || return parent_kind(kind, name)
+      reached = kind.held(field) || kind.references[field]? || return nil
+
+      @schema.try(&.kinds[reached]?)
+    end
+
+    # The kind named `name` that holds `kind`'s nodes, its parent's: a
+    # shadow attribute, unless `kind` declares that name.
+    private def parent_kind(kind : Domain::Kind, name : String) : Domain::Kind?
+      return nil if kind.field(name)
+
+      @schema.try(&.kinds.values.find do |owner|
+        Domain::Naming.key(owner.keyword) == Domain::Naming.key(name) &&
+          owner.fields.any? { |field| owner.held(field) == kind.name }
+      end)
     end
 
     private def check_kinds(filters : Array(Filters::Filter)) : Nil
@@ -112,7 +141,9 @@ module Bake::Baking
         check_kinds(filter.filters) if filter.is_a?(Filters::ReferenceFilter)
         next unless filter.is_a?(Filters::KindFilter)
 
-        raise KindFilterOnSourceError.new(filter.position, filter.name) if filter.pseudo? && @kinds.includes?(filter.name)
+        if filter.pseudo? && @kinds.includes?(filter.name)
+          raise KindFilterOnSourceError.new(filter.position, filter.name)
+        end
 
         next if @kinds.includes?(filter.name)
 

@@ -95,9 +95,9 @@ down lists:
   ╰──────────────╯
 
 <attribute-filter> =
-──┬── ATTRIBUTE ──┬──┬────────────────────────────┬──▶
-  ▲               ▼  ├─ <operator> ── <operand> ──┤
-  ╰─────── . ─────╯  ╰─ <filters> ────────────────╯
+ATTRIBUTE ──┬────────────────────────────┬──▶
+            ├─ <operator> ── <operand> ──┤
+            ╰─ <filters> ────────────────╯
 
 <operator> =
 ──┬─ = ──┬──▶
@@ -202,6 +202,16 @@ property.ui-data                   /* a child node that's there */
 property.owner                     /* a ref pointing at a node */
 method.api-action([method="GET"])  /* a child node, or one item of a list, passing */
 property.owner(.entity)            /* the node a ref points at, passing */
+```
+
+In `[x ...]`, the filters after `x` test the node it holds or points at, in
+any order, as a compound's do, so `[a.b#x]` is `[a#x.b]`: `#x` tests `a`'s node,
+not `b`'s. An operator compares `x` itself, so it follows `x` alone; a filter
+on what `x`'s node holds nests in brackets:
+
+```css
+property[ui-data.visible#main]     /* a ui-data, #main, that has .visible */
+property[ui-data[path="orders"]]   /* its ui-data's path, not [ui-data.path="orders"] */
 ```
 
 `..x` has the relation `x`, `[x[...]]` filters its far end, as across a ref,

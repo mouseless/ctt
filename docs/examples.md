@@ -246,7 +246,7 @@ actions column rules would match nothing. Both also use a `theme` tier and an
   data-table::columns dialog::open > button {
     variant: "text" !+10;
     rounded: true !+10;
-    &:method[ui-action.icon] { label: "" !+10; }   /* the source's icon */
+    &:method[ui-action[icon]] { label: "" !+10; }   /* the source's icon */
   }
 }
 ```

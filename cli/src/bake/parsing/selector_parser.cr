@@ -139,27 +139,11 @@ module Bake::Parsing
     end
 
     # `[field]`, `[field op value]` with quoted text, a number or a boolean,
-    # or `[field filters]` on the node a field leads to; `[a.b ...]` is
-    # `[a[b ...]]`, and `[a.b(filters)]` is `[a.b(filters)]` written in
-    # brackets. Inside `:attr(...)` the same, closed by `)`.
+    # or `[field filters]` on the node a field leads to, its filters as a
+    # compound's: `[a.b#x]` is `[a#x.b]`, so an operator follows the field
+    # alone. Inside `:attr(...)` the same, closed by `)`.
     private def parse_field(open : Token, close : TokenKind = TokenKind::RightBracket) : Filters::Filter
-      path = [cursor.expect_name]
-      while attached?(TokenKind::Dot) && cursor.peek.kind.name? && !cursor.peek.spaced
-        cursor.advance
-        path << cursor.expect_name
-      end
-
-      if path.size > 1 && attached?(TokenKind::LeftParen)
-        inner = parse_child_filters(open, path.last).as(Filters::Filter)
-        cursor.expect(close, closing(close))
-      else
-        inner = parse_attribute_filter(open, path.last, close)
-      end
-
-      path[0...-1].reverse.reduce(inner) do |filter, step|
-        form = call?(filter) ? Filters::ReferenceFilter::Form::Bracket : Filters::ReferenceFilter::Form::Dotted
-        Filters::ReferenceFilter.new(step.text, open.position, [filter], form).as(Filters::Filter)
-      end
+      parse_attribute_filter(open, cursor.expect_name, close)
     end
 
     # What follows an attribute in a filter: nothing, an operator and its
@@ -227,10 +211,6 @@ module Bake::Parsing
       cursor.expect(close, closing(close))
 
       Filters::ReferenceFilter.new(field.text, open.position, filters)
-    end
-
-    private def call?(filter : Filters::Filter) : Bool
-      filter.is_a?(Filters::ReferenceFilter) && filter.form.call?
     end
 
     private def closing(close : TokenKind) : String

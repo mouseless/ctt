@@ -160,9 +160,10 @@ filter          ::= "." NAME ( "(" filter+ ")" )? | ".." NAME | "#" NAME | "#(" 
                   | "[" attribute "]" | pseudo
 
 /* An attribute compared to a value, or an attribute holding a node, filtered as one,
-   brackets included: `[property-type[is-enum]]`. `[a.b]` is short for
-   `[a[b]]`. */
-attribute       ::= NAME ( "." NAME )* ( attr-op attr-value | filter* )
+   brackets included: `[property-type[is-enum]]`. Its filters test that node, in
+   any order, as a compound's do: `[a.b]` is `[a[b]]`, and `[a.b#x]` is
+   `[a#x.b]`. */
+attribute       ::= NAME ( attr-op attr-value | filter* )
 attr-op         ::= "=" | "^=" | "$=" | "*=" | "~=" | "<" | "<=" | ">" | ">="
 /* Text is always a STRING; a NAME is `true` or `false`; `( expr )` computes
    the value, as `#( expr )` does a name. */

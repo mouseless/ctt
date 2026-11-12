@@ -650,6 +650,7 @@ errors before it stand, and nothing it leaves open is one.
   type { aliases: "Sale", exclude("X"); }
   type { rank:3; }
   type { title: "Order" !theme !default; }
+  type[ui-data.path="x"] { entity: auto; }
   type {
 }
 ```
@@ -663,6 +664,7 @@ main.bake:5:27: error: 'auto' stands alone, not in a list [syntax-error]
 main.bake:6:27: error: 'exclude()' stands alone, not in a list [syntax-error]
 main.bake:7:14: error: expected whitespace after ':' [syntax-error]
 main.bake:8:32: error: '!default' goes before the order [syntax-error]
+main.bake:9:20: error: expected ']', found '=' [syntax-error]
 ```
 
 Write what the message expects where it points:
@@ -676,6 +678,7 @@ Write what the message expects where it points:
   type { aliases: "Sale"; aliases: exclude("X"); }
   type { rank: 3; }
   type { title: "Order" !default !theme; }
+  type[ui-data[path="x"]] { entity: auto; }
   type {}
 }
 ```

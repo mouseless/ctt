@@ -3,15 +3,10 @@
 The item in progress, from the language maturization milestone of
 [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** the open item of Corpus and code below, its second bulk:
-`08-selector`'s `004-nested-filters`, `006-attr-filter`,
-`901-unknown-filter-attribute` and `904-kind-filter-on-source`, its specs
-written; the code step is next, after their review: `006` passes as it is,
-`004` needs a miss on `.x(filters)` to show the values its filters tested
-(`but its child has path="other"`, `its child's path is missing` when it has
-none) instead of the child node's generated ID, `901` a filter nested in
-`.x(...)` checked against its kind, and `904` its code renamed from
-`kind-pseudo` to `kind-filter-on-source`. No grammar probe until the wrap-up,
+**Pick up here:** the open item of Corpus and code below, its third bulk:
+`09-declaration`'s `902-unquoted-text`, `903-bracket-list` and
+`904-misplaced-declarations`, the last of `IGNORED_FIXTURES` but for
+`baked-coverage`; the specs step is next. No grammar probe until the wrap-up,
 which runs one.
 
 ## bake: CSS-ify Schema Syntax
