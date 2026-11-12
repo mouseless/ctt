@@ -86,8 +86,9 @@ keeps how it joins the compound before, a space, `>` or `->`, each a record of
 its own (`Syntax::Cross`), which matching and `NodeIndex` handle by an overload
 each.
 
-Brackets nest: a reference filter holds any filters, brackets included, and
-`:attr()` is read by the same code, closed by `)` instead of `]`.
+Brackets nest: a reference filter holds any filters, brackets included, read as
+a compound's, so `[a.b#x]` is `[a#x.b]` and an operator follows the attribute
+alone; `:attr()` is read by the same code, closed by `)` instead of `]`.
 
 Nesting ends with parsing: `RuleParser#parse` returns a flat list of rules, in
 the order they're written. A nested rule's selectors join its parent's
@@ -257,7 +258,9 @@ string or an untyped list of marks, it collects in `Schema#errors`.
 `null`, and wraps each node's object in a `Node`. Nothing is copied, so editing
 a node edits the JSON that's later exported. It also resolves refs: each ref ID
 becomes the node it names, which `[field ...]` filters follow (`Node#related`),
-as they do into a child node or a list's items; a ref naming none is dropped.
+as they do into a child node, a list's items or the parent, the shadow attribute
+named after its kind (`Node#parent?`, unless the node's kind declares that
+name); a ref naming none is dropped.
 
 A node's `Id` is given, or, where its kind declares no `id` or the node lacks
 one, generated, hashed from its owner's ref ID, the attribute holding it and its
@@ -272,9 +275,10 @@ list's items each, which keeps its place there, so a replay's indexes still
 match.
 
 `Compiler` checks every rule against the schema, `SelectorChecker` its
-selectors' kinds and filters, `ValueChecker` each declaration's values. It turns
-each declaration into a `Step`, placed by its order (`Layers`, below), and sorts
-the steps into a `Program`:
+selectors' kinds and filters, nested ones against the kind their attribute
+reaches, `ValueChecker` each declaration's values. It turns each declaration
+into a `Step`, placed by its order (`Layers`, below), and sorts the steps into a
+`Program`:
 
 ```text
 type#order { note: "sold"; }   ─▶   Step: edit note on what type#order finds, M~B+0000

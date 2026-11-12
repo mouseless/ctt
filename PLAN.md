@@ -37,6 +37,17 @@ until Wrap up.
       rule in [docs/architecture.md](docs/architecture.md) (`SelectorParser`,
       `FilterParser`, `DeclarationParser`, `ValueParser`), counted over the
       whole grammar; a refactoring, the suite staying green
+- [ ] the iteration gate ([.agents/specific.md](.agents/specific.md)'s
+      Parking): a spec versus corpus check on the running cases, by read-only
+      agent probes, a few groups of pages and their cases each, reading only
+      [docs/language/](docs/language/README.md) and `specs/`; findings reported
+      first, then fixed as specs, then code
+- [ ] the sample grown with what this item built: in `sample/`, nested filters
+      and their misses (`.x(...)`, `[x[...]]`), the parent's shadow attribute
+      (`[method#update]`) and `&`, placed or pasting a step (`&::x`), for the
+      `inspect` shows to answer; in `sample/showcase/error`, the new syntax
+      errors (`&node`, a kind before `&` on a parent naming one, a declaration
+      outside a rule, `[a.b="x"]`, a space after a marker)
 - [ ] the settled points not in the docs yet: in
       [cross-link.md](docs/language/cross-link.md#roles), a far end's attribute
       merging with a role's of the same type (role-conflict covers only another
@@ -72,10 +83,12 @@ until Wrap up.
       attribute (U1); target values never read, so written from the members
       (U3); data kinds as target schema kinds (U9); `add(--locale-keys, ...)`
       for `l(...)` and runtime lookup keys (U14); backticks for exact names, ``
-      #`int?` `` (Q3)
+      #`int?` `` (Q3); then `baked-coverage` comes off `IGNORED_FIXTURES`, left
+      empty
 - [ ] the agent docs, [language.md](docs/agents/language.md),
       [cli.md](docs/agents/cli.md) and [inspect.md](docs/agents/inspect.md), in
-      the new syntax, from the settled human docs
+      the new syntax, from the settled human docs; then `agent_docs_spec.cr`
+      runs again, no longer pending
 - [ ] add a `--human` flag to cancel `--agent` or make sure it's human mode even
       if in an agent environment
 - [ ] every keyword of [bake.ebnf](docs/bake.ebnf) has its ASCII railroad in

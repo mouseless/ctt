@@ -125,7 +125,15 @@ review. Then wait for the go, which settles any review left open.
   stage it, then the rewrite. Say "renamed only; stage it and I'll rewrite".
 - **Notes, not reports.** What needs remembering goes into
   [PLAN.md](../PLAN.md) or [ROADMAP.md](../ROADMAP.md), precise enough to act
-  on, not into the reply; never hand the user a list to double-check.
+  on, not into the reply; never hand the user a list to double-check. A new
+  task in either needs the user's yes first; updating the pick-up line or an
+  item's state doesn't.
+- **A gap is a kind, not an instance.** Before speccing a gap, lay out every
+  shape it takes (each filter, each depth, a list) and spec them together, so
+  closing one doesn't leave its siblings to be found later. Report every gap
+  found, however often; never hold one back.
+- **Ask only a real choice.** A question has an alternative the user may pick;
+  a confirmation with none isn't one: do it and say so.
 - **Read git before the next step.** A read-only `git status --short` and
   `git log -3` show where the review stands: unstaged is still under the user's
   review, staged is reviewed, a clean tree is committed. Don't start new edits
