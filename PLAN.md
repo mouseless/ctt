@@ -3,8 +3,8 @@
 The item in progress, from the language maturization milestone of
 [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** the first task under Wrap up, the agent docs. No grammar probe
-until the wrap-up, which runs one.
+**Pick up here:** the first task under Wrap up, a `--human` flag. No grammar
+probe until the wrap-up, which runs one.
 
 ## bake: CSS-ify Schema Syntax
 
@@ -25,10 +25,6 @@ until Wrap up.
 
 ### Wrap up
 
-- [ ] the agent docs, [language.md](docs/agents/language.md),
-      [cli.md](docs/agents/cli.md) and [inspect.md](docs/agents/inspect.md), in
-      the new syntax, from the settled human docs; then `agent_docs_spec.cr`
-      runs again, no longer pending
 - [ ] add a `--human` flag to cancel `--agent` or make sure it's human mode even
       if in an agent environment
 - [ ] every keyword of [bake.ebnf.md](docs/bake.ebnf.md) has its ASCII

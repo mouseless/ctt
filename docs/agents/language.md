@@ -2,166 +2,168 @@
 
 What bake runs today, in short. The full spec, unbuilt parts included, is
 [docs/language/](../language/README.md); it wins on any conflict. Anything not
-here fails with "not supported yet"; a whole `relations`, `slots` or `nodes`
-block, or a `define relation` or `define node`, warns and is skipped.
+here fails with "not supported yet"; a whole `@map`, `@target`,
+`@target schema`, `@target tree`, `@import target` or `@export target` warns and
+is skipped.
 
 ## A sheet
 
 ```bake
-define metamodel { src: "./source.schema.json"; }
-define model { src: "./source.json"; }
-export { model: ".baked/model.baked.json"; }
-import "./rules/*";
+@import source {
+  schema: "./source.schema.json";
+  tree: "./source.json";
+}
 
-define annotation {
-  entity { target: type; }
-  dangerous { target: method; }
+@source schema {
+  type {
+    entity: mark?;
+    ui-route: ui-route?;
+  }
+  method { dangerous: mark?; }
   ui-route {
-    target: type;
     path: string;
     rank: number?;
   }
-  tag {
-    target: type, property;
-    multiple;
-    label: string;
-  }
 }
 
-annotations {
+@source {
   /* everything persisted is an entity */
-  type#order, type#customer { add: entity; }
+  type#order, type#customer { entity: auto; }
 
-  type.entity method#delete { add: dangerous; }
-  type.entity { add: ui-route { path: "records"; } }
-  type#order::ui-route { path: "orders"; }
+  type.entity method#delete { dangerous: auto; }
+  type.entity { ui-route: { path: "records"; } }
+  type#order > ui-route { path: "orders"; }
 }
+
+@export source tree "source.json";
+
+@require "./rules/*";
 ```
 
-- The entry sheet is `main.bake`. Statements come in any order; every sheet is
-  read before any rule runs.
-- `import "./x"` reads `x.bake` where it stands; `*` is a folder's sheets, `**`
-  every sheet below, in path order. A sheet is read once. A path not starting
-  with `./`, `../` or `/` is looked up in `--lib`, then `BAKE_LIB`.
-- `define metamodel` (last wins) and `define model` (several merge by ID) take
-  `src:` (a file or glob) or inline JSON: `define model { "types": [...] }`.
-- `export` (entry sheet only) names where the model goes; without it, nothing
-  is written.
+- The entry sheet is `main.bake`. At-rules come in any order, in any sheet;
+  every sheet is read before any rule runs.
+- `@require "./x";` reads `x.bake` where it stands; `*` is a folder's sheets,
+  `**` every sheet below, in path order. A sheet is read once. A path not
+  starting with `./`, `../` or `/` is looked up in `--lib`, then `BAKE_LIB`.
+- `@import source { schema: "..."; tree: "..."; }` reads the tree and its JSON
+  Schema; `@source schema { ... }` adds to the schema, `@source tree { ... }`
+  writes tree JSON in place. Several trees merge by ID.
+- `@export source tree "file.json";` writes the tree into `out-dir`
+  (`./.baked` unless `@config` sets it); without one, nothing is written.
 - A comment right above a rule, `/* … */` or `//` lines, is its reason in
   diagnostics and `inspect`.
-- Every declaration ends with `;`, the last one too, except after a `}`.
+- Every declaration ends with `;`, the last one too; a `}` needs none after it.
+  A space follows `:`.
 
 ## Names
 
-- Every name in a sheet is kebab-case and finds a model name
+- Every name in a sheet is kebab-case and finds a tree name
   case-insensitively, dashes dropped: `#order-line` finds `OrderLine`.
-- Keys bake writes are camelCase: `ui-route` is `uiRoute`, `route-parts` is
-  `routeParts`.
-- A bare word is a name bake checks (kind, annotation), never a value: text is
-  quoted, `path: "orders";`, never `path: orders;`.
-- `\` escapes a character in a name: `#order\.line` finds `Order.Line`.
+- Keys bake writes are camelCase: `ui-route` is `uiRoute`.
+- A bare word is a name bake checks (a node type, an attribute, `auto`), never
+  a value: text is quoted, `path: "orders";`, never `path: orders;`.
+- `\` escapes a character in a name: `#order\.line` finds `Order.Line`;
+  backticks match exactly: `` #`List<T>` ``.
 
-## Model and metamodel
+## Schema and tree
 
-The metamodel is a JSON Schema. A `$def` with `"$annotations": { "$ref":
-"bake:annotations" }` is a kind, named in kebab-case (`Type` is `type`); an
-array of `$ref`s to kinds holds children; `x-ref` on a property makes it a
-reference to a member of that kind; `default` fills in missing values; `type`
-limits what a rule may set a field to, `none` only where it lists `null`.
-Everything else is ignored. A member's ID is its `name`; its ref ID joins its
-owners' IDs with `.`: `Order.Cancel.note`.
+A schema file's `$def`s are node types, kebab-cased (`Type` is `type`); its
+root properties are the tree's top attributes. An array of `$ref`s to a node
+type holds child nodes; `{ "$ref": "#/$defs/$Ref", "$type": "Type" }` is a
+reference; `default` fills in a required attribute. A node's ID is its `id`
+(`@config { source-id: "name"; }` names another); its ref ID joins its
+ancestors' IDs with `.`: `Order.Cancel`. A node without an ID gets a generated
+one, e.g. `Order.x23fd9a`.
 
-Annotations live in a member's `$annotations`, camelCase, `true` without
-properties, a list for a multiple one:
-`{ "entity": true, "uiRoute": { "path": "o" }, "tag": [{ "label": "a" }] }`.
+In a `@source schema` block, a node type lists its attributes, `?` optional,
+`*` a list:
 
-## Defining annotations
+| Attribute type                           | Holds                            | A rule gives it                          |
+| ---------------------------------------- | -------------------------------- | ---------------------------------------- |
+| `string`, `number`, `integer`, `boolean` | a value                          | a literal, `auto`, `none`, `empty`       |
+| `"a"`, `1`, `true`                       | a value, its literal the default | as above; `auto` gives the default       |
+| `mark`, `mark(string)`, `mark("/")`      | a mark, selected as `.x`         | `auto`, `true`, `false`, a value, `none` |
+| a node type                              | a child node                     | `auto`, `{ ... }`, `empty`, `none`       |
+| `ref(type)`                              | a reference to a node            | `first(select(...))`, `none`             |
+| any of these `*`                         | a list; each rule adds to it     | items, `exclude(...)`, `empty`, `none`   |
 
-- `target`: the kinds it can be on, comma-separated. `add` on a rule whose
-  element names no such kind fails; `#order { add: ui-route; }` places it only
-  where the kind fits.
-- `multiple`: a member may hold several instances.
-- A property is `name: string | number | boolean | array | object`, `?` for
-  nullable. Every non-nullable property needs a value by the end of the run;
-  only a run checks it, as `bake check` doesn't run rules.
+A required attribute needs a value by the end of the run; only a run checks
+it, as `bake check` doesn't run rules. `auto` builds a child node with its
+defaults; a block builds it with only what the block gives.
 
 ## Selectors
 
-| Selector                        | Matches                                         |
-| ------------------------------- | ----------------------------------------------- |
-| `type`, `*`                     | a kind, any member; no element means `*`        |
-| `#order`                        | ID, by the name rule                            |
-| `.entity`                       | has the annotation                              |
-| `.tag([label="a"][team="b"])`   | has one instance passing every filter inside    |
-| `:annotation(tag[label="a"])`   | the same, long form                             |
-| `[name="Order"]`                | field equals, exact text, case and all          |
-| `[name^="Get"]`, `$=`, `*=`     | starts with, ends with, contains (characters)   |
-| `[abstract=false]`, `[rank=3]`  | numbers and booleans bare                       |
-| `[rank]`                        | truthy: not missing, null, false, 0 or ""       |
-| `:attr(name ^= "Get")`          | the same as brackets, spaces allowed            |
-| `[base.entity]`, `[base[rank]]` | a reference or owner (`[type#order]`) filtered  |
-| `type.entity method#delete`     | a space: a member under another                 |
-| `a, b`                          | either; each selector its own path in `inspect` |
-| `type::entity`                  | ends at the annotation, to edit it              |
-| `method::tag([label="a"])`      | only the instances passing the filters          |
+| Selector                          | Matches                                             |
+| --------------------------------- | --------------------------------------------------- |
+| `type`, `*`                       | a node type, any node; no type means `*`            |
+| `#order`                          | an ID, by the name rule; a generated one by prefix  |
+| `.entity`                         | a truthy mark, a child node or ref that's there     |
+| `.ui-route([path="orders"])`      | a child node, or a list item, passing the inside    |
+| `[name="Order"]`                  | equals, exact text, case and all                    |
+| `[name^="Get"]`, `$=`, `*=`       | starts with, ends with, contains (characters)       |
+| `[aliases~="Sale"]`               | a list holding it                                   |
+| `[abstract=false]`, `[rank=3]`    | numbers and booleans bare                           |
+| `[rank]`                          | truthy: not missing, null, false, 0, "" or []       |
+| `[owner.entity]`, `[owner[rank]]` | across a ref, a child node or the parent            |
+| `parameter[method#update]`        | its parent: a shadow attribute named after its type |
+| `type.entity method#delete`       | a space: a node at any depth under another          |
+| `type > ui-route`, `::x > *`      | `>`: one step to a child node                       |
+| `a, b`                            | either; each selector its own path in `inspect`     |
 
-`[field]` is truthiness so a boolean reads as itself (`[abstract]`): the
-metamodel's defaults fill every field in, so presence would match every member.
-To count `0` as set, list it: `type.entity([rank]), type.entity([rank=0])`.
+`.x` on a primitive is an error: write `[x]`. Subtype selectors after a value
+(`[rank#x]`) are an error. Text is always quoted.
 
 ## Declarations
 
-A rule ending at a member:
+| Declaration                            | Effect                                           |
+| -------------------------------------- | ------------------------------------------------ |
+| `entity: auto;`                        | a mark, or a value's default                     |
+| `ui-route: { path: "o"; }`             | builds or renews the child node                  |
+| `tags: { label: "a"; }, { ... };`      | adds an item per block                           |
+| `path: "x";`, `rank: none;`            | sets or removes an attribute                     |
+| `aliases: "a", "b";`                   | adds to a list; a value given twice is kept once |
+| `aliases: exclude("a");`               | takes items out; `select(...)` for nodes         |
+| `aliases: empty;`                      | the type's empty value: `""`, `0`, `[]`, `{}`    |
+| `sort-by: first(select(property#id));` | a ref to a node                                  |
 
-| Declaration                    | Effect                                                              |
-| ------------------------------ | ------------------------------------------------------------------- |
-| `add: entity;`                 | add; replaces a single one, appends to a multiple one               |
-| `add: ui-route { path: "o"; }` | add, then edit exactly that instance                                |
-| `remove: tag;`                 | remove every instance                                               |
-| `note: "x";`, `note: none;`    | edit a field, or set it to null; not `name`, children or references |
-| `&::entity { rank: 1; }`       | nested: edit an annotation of the same member                       |
-
-A rule ending at `::annotation` edits it: `path: "orders";`, `rank: none;`
-(nullable only), or `remove;` for the instances its parentheses pick. Values are
-literals: `"text"`, `12`, `-1.5`, `true`, `false`, `none`; each must match its
-property's type.
+A rule naming no type gives an attribute only to node types that have it. A
+nested rule selects relative to its parent; in a node's `{ ... }` block, it
+selects from the node the block builds.
 
 ## Order
 
-Every declaration sorts by tier, then phase, then level, then position, then
-import order and line; the later one wins. Built in: tier `main`, level `base`.
+Every declaration sorts by tier, then phase, then level, then offset, then
+require order and line; the later one wins. Built in: tier `main`, level
+`base`.
 
 ```bake
-define layer {
-  tier { theme { after: main; } }
-  level { override { at: last; } }
+@layer {
+  tier { theme { index: after(main); } }
+  level { override { index: last; } }
 }
 
-config { order { annotations: main base; } }
-
-annotations !theme {
-  type::ui-route { path: "x"; }
-  type#order !override { remove: entity; }
-  type#order::ui-route { rank: 1 !+10; }
+@source !theme {
+  type > ui-route { path: "x"; }
+  type#order !override { entity: none; }
+  type#order > ui-route { rank: 1 !+10; }
 }
 ```
 
-- Phase is never written: `add` and `remove` build, everything else configures.
-  Builds run before configures within a tier, so a build reading a configured
-  value goes in a later tier.
-- `!` goes before `{` on a target or rule, or at a declaration's end; deeper
-  orders inherit what they leave out. Parts, each optional: a tier, a level, a
-  position: `min`, `max`, `absolutemin`, `absolutemax`, an offset (`!+10`), or
-  both (`!max-5`). `!global +5` ignores tier, phase and level.
-- `entry { at: first | last; }`, `before: x;`, `after: x;` place a layer;
-  `min`, `max`, `absolutemin`, `absolutemax`, `global` and `default` are
-  reserved.
-- A rule reading what another adds or edits later at the same order warns: give
-  one of them an order.
+- Phase is never written: marks, child nodes and refs build, every other value
+  configures. Builds run before configures within a tier, so a build reading a
+  configured value goes in a later tier.
+- `!` goes before `{` on an at-rule or rule, or before a declaration's `;`;
+  deeper orders take what they leave out. Parts, each optional: a tier, a
+  level, an offset: `min`, `max`, `absolutemin`, `absolutemax`, `+10`, or both
+  (`max-5`). `!global +5` ignores tier, phase and level.
+- `index: first | last | after(x) | before(x);` places a layer; `min`, `max`,
+  `absolutemin`, `absolutemax`, `global` and `default` are reserved.
+- A rule reading what another writes later at the same order warns: give one
+  of them an order.
 
 ## Errors
 
-Bake reports every error it finds, each at its file, line and column, often
-with "did you mean". Warnings fail too with `--mode production`. Run
+Bake reports every error it finds, each at its file, line and column, with its
+code and often "did you mean". Warnings fail too with `--mode production`. Run
 `bake check` for a fast check without running rules; when a rule doesn't do
 what you expect, ask `bake inspect` ([inspect.md](inspect.md)).
