@@ -1,0 +1,10 @@
+match: exact
+expected:
+  source:
+    nodes:
+    - id: Item2
+      h1Level3: x
+    - id: Order#Line
+      flag: true
+    - id: .hidden
+      flag: false

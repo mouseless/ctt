@@ -3,6 +3,8 @@
     { "id": "Commented" },
     { "id": "Next" },
     { "id": "Joined" },
+    { "id": "Replaced" },
+    { "id": "Ordered" },
     { "id": "CommentedOut" }
   ]
 }

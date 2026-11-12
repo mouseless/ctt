@@ -67,3 +67,12 @@
             selectors: [node.entity child#delete]
             reason: deleting an entity's child can't be undone
     hint: null
+- command: bake inspect source 'child::dangerous' --misses --limit 2
+  expected:
+  - truncated: true
+    nodes:
+    - node: Order.Delete
+    - node: Order.Cancel
+- command: bake inspect source 'child::dangerous' --misses --limit 1000
+  expected:
+  - truncated: null

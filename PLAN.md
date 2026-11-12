@@ -3,8 +3,9 @@
 The item in progress, from the language maturization milestone of
 [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** the first task under Wrap up, the unit specs. No grammar probe
-until the wrap-up, which runs one.
+**Pick up here:** the first task under Wrap up, `evals/baked-coverage/` and the
+evals' setups in the new syntax. No grammar probe until the wrap-up, which runs
+one.
 
 ## bake: CSS-ify Schema Syntax
 
@@ -25,8 +26,6 @@ until Wrap up.
 
 ### Wrap up
 
-- [ ] the unit specs: only what the corpus can't observe stays, in the new
-      vocabulary; the rest becomes cases
 - [ ] `evals/baked-coverage/` and the evals' setups in the new syntax. The
       coverage sheets' rules take the answers settled 2026-11-09/10, whose
       numbers they no longer cite: ref lists `ref(type)*` (G2); `attr()` in a

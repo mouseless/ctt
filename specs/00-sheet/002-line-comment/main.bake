@@ -15,6 +15,14 @@
   // make one reason
   node#joined { flag: true; }
 
+  /* a block comment, replaced by the line comments below it */
+  // the later comment
+  // is the reason
+  node#replaced { flag: true; }
+
+  node#ordered !+10 // an order ends at a line comment
+  { flag: true; }
+
   // a rule commented out, its reason and all
   // /* its reason */
   // node#commented-out { flag: true; }

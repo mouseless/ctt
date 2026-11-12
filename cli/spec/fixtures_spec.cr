@@ -44,19 +44,22 @@ def trees(run : Bake::Baking::Result, expected : JSON::Any) : JSON::Any
 end
 
 # One inspect command, as cases write it: `bake inspect <target> '<selector>'
-# [--id] [--misses]`, split as a shell would; a rule's location takes no
-# target.
-record Inquiry, command : String, question : Bake::Output::Question, extra : Bool = false
+# [--id] [--misses] [--limit <lines>]`, split as a shell would; a rule's
+# location takes no target.
+record Inquiry, command : String, question : Bake::Output::Question, extra : Bool = false,
+  limit : Int32 = Bake::Output::Explainer::LIMIT
 
 def inquiry(command : String) : Inquiry
   words = Process.parse_arguments(command)
   raise "Not an inspect command: #{command}" unless words[0, 2] == ["bake", "inspect"]
 
-  flags, positionals = words[2..].partition(&.starts_with?("--"))
+  words = words[2..]
+  limit = words.index("--limit").try { |at| words.delete_at(at, 2)[1].to_i }
+  flags, positionals = words.partition(&.starts_with?("--"))
   target = positionals.shift unless positionals[0].matches?(/:\d+:\d+\z/)
   question = Bake::Output::Question.new(target, positionals[0], flags.includes?("--id"), flags.includes?("--misses"))
 
-  Inquiry.new(command, question, positionals.size > 1)
+  Inquiry.new(command, question, positionals.size > 1, limit || Bake::Output::Explainer::LIMIT)
 end
 
 # The answer from the library, as the CLI prints it, so cases don't depend on
@@ -65,7 +68,7 @@ def answer(dir : Path, asked : Inquiry) : Bake::Output::Answer
   # The CLI's own rule: one selector, its `::x` the attribute asked about.
   raise "One selector, its ::x the attribute: #{asked.command}" if asked.extra
 
-  project_in(dir).run(relative_to: dir.to_s, traced: true).inspect(asked.question)
+  project_in(dir).run(relative_to: dir.to_s, traced: true).inspect(asked.question, asked.limit)
 end
 
 # A `.txt` transcript: `$ <command>` lines, each followed by its output.

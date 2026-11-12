@@ -11,5 +11,11 @@ expected:
     - id: Joined
       flag: true
       children: []
+    - id: Replaced
+      flag: true
+      children: []
+    - id: Ordered
+      flag: true
+      children: []
     - id: CommentedOut
       children: []

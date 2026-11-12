@@ -37,3 +37,29 @@
           value: true
           rule:
             reason: "consecutive lines make one reason"
+- command: bake inspect source 'node#replaced'
+  expected:
+  - nodes:
+    - node: Replaced
+      names:
+      - name: flag
+        history:
+        - standing: true
+          action: edit
+          result: applied
+          value: true
+          rule:
+            reason: the later comment is the reason
+- command: bake inspect source 'node#ordered'
+  expected:
+  - nodes:
+    - node: Ordered
+      names:
+      - name: flag
+        history:
+        - standing: true
+          action: edit
+          result: applied
+          value: true
+          rule:
+            order: 'M~B+0010'

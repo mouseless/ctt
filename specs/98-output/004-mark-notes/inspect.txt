@@ -13,3 +13,14 @@ child Draft.Delete
     M±B+0000 ... node.entity child#delete -> main.bake:39:3
                  i deleting an entity's child can't be undone
                  ! expected an owner to match node.entity but none does
+$ bake inspect source 'child::dangerous' --misses --limit 2
+child Order.Delete
++ dangerous
+    M±B+0000 +++ node.entity child#delete -> main.bake:39:3
+                 i deleting an entity's child can't be undone
+child Order.Cancel
+- dangerous
+    M±B+0000 ... node.entity child#delete -> main.bake:39:3
+                 i deleting an entity's child can't be undone
+                 ! expected ID to be #delete but it is #cancel
+(stopped at 2 lines; narrow the selector or raise --limit)

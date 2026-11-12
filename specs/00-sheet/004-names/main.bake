@@ -1,0 +1,25 @@
+/* CASE: A name takes a word starting with a digit, and an escaped character as its own. */
+
+@source schema {
+  nodes: node*;
+
+  node {
+    id: string;
+    h1--level-3: string?;
+    flag: boolean?;
+  }
+}
+
+@source tree {
+  "nodes": [
+    { "id": "Item2" },
+    { "id": "Order#Line" },
+    { "id": ".hidden" }
+  ]
+}
+
+@source {
+  node#item-2 { h1--level-3: "x"; }   /* Item2, and an attribute with digits */
+  node#order\#line { flag: true; }    /* Order#Line */
+  node#\.hidden { flag: false; }      /* .hidden, escaped first */
+}
