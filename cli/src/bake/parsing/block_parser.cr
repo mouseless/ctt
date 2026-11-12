@@ -1,7 +1,9 @@
 module Bake::Parsing
   # `<block>`, a rule's or a node's `{ ... }`: declarations, nested rules and
-  # nodes' blocks, each a rule of its own.
+  # nodes' blocks, each a rule of its own, and `@error`, not built yet.
   class BlockParser
+    ERROR = "@error"
+
     def initialize(@parsers : ParserRegistry)
     end
 
@@ -16,7 +18,7 @@ module Bake::Parsing
         @parsers.recovering do
           next if cursor.accept?(TokenKind::Semicolon)
 
-          if cursor.current.kind.custom_property?
+          if cursor.current.kind.custom_property? || error_ahead?
             raise Diagnostics::NotSupportedError.new(cursor.current.position, cursor.current.text)
           end
           if @parsers.declaration.rule_ahead?
@@ -50,6 +52,10 @@ module Bake::Parsing
       orders = rule.orders + [declaration.order].compact
 
       Syntax::Rule.new(held, [] of Syntax::Declaration, cursor.current.position, nil, orders, true)
+    end
+
+    private def error_ahead? : Bool
+      cursor.current.kind.at_keyword? && cursor.current.text == ERROR
     end
 
     private def cursor : TokenCursor

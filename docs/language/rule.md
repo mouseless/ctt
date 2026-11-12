@@ -1,5 +1,9 @@
 # Rule
 
+> [!WARNING]
+>
+> Not built yet: `@error`.
+
 A rule transforms a tree, or maps the source into the target: its
 [selectors](selector.md) pick nodes, as CSS picks elements, and its
 [declarations](declaration.md) give their attributes values. There are no `if`s:
@@ -26,6 +30,7 @@ and nested rules:
 { ──┬───────────────────────┬── } ──▶
     ╰─┬─┬─ <declaration> ─┬─┤
       ▲ ├─ <rule> ────────┤ ▼
+      │ ├─ <error> ───────┤ │
       │ ╰─ ; ─────────────╯ │
       ╰─────────────────────╯
 ```
@@ -35,6 +40,7 @@ and nested rules:
 | `<order>`         | [Layer](layer.md#orders)      |
 | `<selector-list>` | [Selector](selector.md)       |
 | `<declaration>`   | [Declaration](declaration.md) |
+| `<error>`         | [Error](#error)               |
 
 ```css
 @source {
@@ -105,6 +111,26 @@ class.entity {
   }
 }
 ```
+
+## Error
+
+`@error` fails the build on every node its rule matches, with its text as the
+[message](errors.md#declared-error), as Sass's `@error` does:
+
+```text
+<error> =
+@error ── STRING ── ; ──▶
+```
+
+```css
+method.api-action([method="GET"]):has(> parameter.from-body) {
+  @error "a GET action can't take a body";
+}
+```
+
+It checks the tree as its pass leaves it, once every rule of the pass has run,
+so it takes no [order](layer.md#orders), and one around it doesn't move it. It
+gives no attribute, so `error` stays an attribute's name like any other.
 
 ---
 

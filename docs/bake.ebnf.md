@@ -125,7 +125,11 @@ rule            ::= selector-list [ order ] block ;
 /* A declaration ends with ';', the last one in a block too:
    `{ entity: auto; }`. Only a node, ending with '}', needs none:
    `ui-data: { ... }`. A ';' after a '}' is an empty declaration, skipped. */
-block           ::= "{" ( declaration | rule | ";" )* "}" ;
+block           ::= "{" ( declaration | rule | error | ";" )* "}" ;
+
+/* Fails the build on every node the rule matches, its text the message, once
+   every rule of its pass has run. */
+error           ::= "@error" STRING ";" ;
 
 /* Parts are a tier, a level and an offset, in that order, each optional but
    one at least: `!theme override max-5`, `!+10`, `!global absolutemin`. Tier

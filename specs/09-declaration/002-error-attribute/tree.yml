@@ -1,0 +1,6 @@
+match: exact
+expected:
+  source:
+    pages:
+    - id: Home
+      error: Not found

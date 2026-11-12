@@ -132,12 +132,12 @@ class { aliases: exclude("Sale"); }
 
 ## `declared-error`
 
-A rule's [`error`](declaration.md#error) matched a node; the message is the
-rule's own, after the node it matched.
+A rule's [`@error`](rule.md#error) matched a node; the message is the rule's
+own, after the node it matched.
 
 ```css
 method.api-action([method="GET"]):has(> parameter.from-body) {
-  error: "a GET action can't take a body" !global max;
+  @error "a GET action can't take a body";
 }
 ```
 

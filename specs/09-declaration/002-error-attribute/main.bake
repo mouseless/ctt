@@ -1,0 +1,20 @@
+/* CASE: `error` is an attribute's name like any other; only `@error` fails a build. */
+
+@source schema {
+  pages: page*;
+
+  page {
+    id: string;
+    error: string?;
+  }
+}
+
+@source tree {
+  "pages": [
+    { "id": "Home" }
+  ]
+}
+
+@source {
+  page { error: "Not found"; }
+}

@@ -3,8 +3,8 @@
 The item in progress, from the language maturization milestone of
 [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** Before closing is done; the first task under Wrap up,
-revisiting `error:`. No grammar probe until the wrap-up, which runs one.
+**Pick up here:** the first task under Wrap up, the unit specs. No grammar probe
+until the wrap-up, which runs one.
 
 ## bake: CSS-ify Schema Syntax
 
@@ -25,9 +25,6 @@ until Wrap up.
 
 ### Wrap up
 
-- [ ] revisit `error:` ([declaration.md](docs/language/declaration.md#error)),
-      settled 2026-11-10 for G15 but not sure: a reserved declaration name that
-      fails the build, its code `declared-error`
 - [ ] the unit specs: only what the corpus can't observe stays, in the new
       vocabulary; the rest becomes cases
 - [ ] `evals/baked-coverage/` and the evals' setups in the new syntax. The
@@ -37,7 +34,7 @@ until Wrap up.
       data is child nodes (G5); `:nth-child(n of S)` and
       `:nth-last-child(n of S)` for counts, not `:count()` (G10, U7); API values
       as API target nodes (G11, in the roadmap's More Targets); calls in a
-      target node type, not in JSON (G6's rest); `error:` for assertions (G15);
+      target node type, not in JSON (G6's rest); `@error` for assertions (G15);
       edits skipping node types without the attribute (U1); target values never
       read, so written from the members (U3); data node types as target schema
       node types (U9); `add(--locale-keys, ...)` for `l(...)` and runtime lookup

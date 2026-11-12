@@ -14,5 +14,5 @@
   node { name: "x" !default; }
   node { --x: 1; }
   node { content: "x"; }
-  node { error: "x"; }
+  node { @error "x"; }
 }

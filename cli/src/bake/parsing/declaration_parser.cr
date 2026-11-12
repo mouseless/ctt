@@ -7,7 +7,7 @@ module Bake::Parsing
     include TokenNonterminals
 
     # Declaration names the language keeps for itself, not built yet.
-    RESERVED = {"content", "error"}
+    RESERVED = {"content"}
 
     # Values that stand alone, with `auto`, a name.
     ALONE = {Syntax::ValueKind::Null, Syntax::ValueKind::Empty, Syntax::ValueKind::Call}

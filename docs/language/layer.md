@@ -162,8 +162,8 @@ Every declaration in a [pass](transformation.md) sorts into one list, by its
 [order](#orders), then by where it's written, and the later one wins. An order
 places a declaration by tier, then [phase](declaration.md#phases), then level:
 each tier builds, then configures, before the next tier starts, and each phase
-runs its levels in turn. A declaration with no phase, a custom property or an
-`error`, sorts before its tier's builds:
+runs its levels in turn. A custom property has no phase, and sorts before its
+tier's builds:
 
 ```text
     !global min ─╮

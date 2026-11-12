@@ -2,9 +2,9 @@
 
 > [!WARNING]
 >
-> Not built yet: `!default`, `content`, `error:`, custom properties, JSON
-> values, and every value but literals, `auto`, `none`, `empty`, commas,
-> `exclude()`, a ref's `select()` and `first()`, and a child node's `{ ... }`.
+> Not built yet: `!default`, `content`, custom properties, JSON values, and
+> every value but literals, `auto`, `none`, `empty`, commas, `exclude()`, a
+> ref's `select()` and `first()`, and a child node's `{ ... }`.
 
 A declaration in a [rule](rule.md) gives an attribute a value, its type deciding
 what the value can be ([Attribute](attribute.md)), or sets a custom property,
@@ -81,22 +81,6 @@ page-title::actions(:method) { content: button; }  /* positions holding a method
 > `content:` always means the place, so a rule gives the attribute through it,
 > `page::content { content: "Hi"; }`, while `attr(content)`, `.content` and
 > `[content]` read it as any other.
-
-## Error
-
-`error` fails the build on every node its rule matches, with its text as the
-[message](errors.md#declared-error), as a convention that throws does:
-
-```css
-method.api-action([method="GET"]):has(> parameter.from-body) {
-  error: "a GET action can't take a body" !global max;
-}
-```
-
-It checks at its [order](layer.md#orders), as any declaration runs, so
-`!global max` checks the tree every other rule left. It gives no attribute, so a
-node type's own `error` attribute is given through `content`, as with `content`
-itself: `page::error { content: "x"; }`.
 
 ## Values
 

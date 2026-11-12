@@ -34,8 +34,8 @@ node in the [phases](declaration.md#phases) its attributes take, before any
 
 Orders work as on the source: each tier builds, then configures, and
 `!global max` runs after everything ([Layer](layer.md#run-flow)). A custom
-property is set before its tier's builds, and an `error` checks where its order
-puts it.
+property is set before its tier's builds, and an `@error` checks the whole
+target tree once it's built.
 
 Target rules read only the fixed source and custom properties, never a target
 attribute, so the steps above give the same result node by node, which

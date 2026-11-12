@@ -18,4 +18,4 @@ expected:
 - code: not-supported
   line: 17
   column: 10
-  message: "'error' is not supported yet"
+  message: "'@error' is not supported yet"
