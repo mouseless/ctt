@@ -1,7 +1,7 @@
 /* CodingStyle.PrimitiveViaParsable: a parsable struct outside System is a
    primitive. Its user type, JSON converters, Swagger mapping and generated
    assembly are runtime and C#. */
-annotations {
+@source {
   // waits for: :not(), array references, #(…)
   // type[is-value-type][namespace][interfaces#("IParsable<TSelf>")]:not([is-enum], namespace#system type) !infra {
   //   add: primitive;

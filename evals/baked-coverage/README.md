@@ -21,11 +21,14 @@ It is a case, run by `make test` as `baked-coverage`:
 - In a feature's sheet, a rule bake runs today is live, and every live rule
   hits at least one member of [model.json](model.json). Any other is commented
   out with `//`, saying what it waits for: a gap or question below, an unbuilt
-  part of the spec, an annotation only a waiting rule places, or a member the
+  part of the spec, an attribute only a waiting rule gives, or a member the
   slice lacks.
-- [tree.yml](tree.yml) is what the live rules give: every member's annotations,
-  as baked's conventions would place them. It is a subset match, so a member
-  expecting some annotations doesn't catch an extra one.
+- [abstractions.bake](abstractions.bake) declares baked's attributes in the
+  source schema: one with no properties is a mark, one with properties a child
+  node of its own node type.
+- [tree.yml](tree.yml) is what the live rules give: every member's attributes,
+  as baked's conventions would give them. It is a subset match, so a member
+  expecting some attributes doesn't catch an extra one.
 - As bake grows, uncomment what now runs and extend `tree.yml`.
 
 ## Scope
@@ -39,17 +42,17 @@ It is a case, run by `make test` as `baked-coverage`:
   action's name, which commands overwrite with their class name, or a footer
   clearing `UiData.Label` for every use. Simplifying comes when baked adopts
   bake (2026-11-02).
-- `label`, `id-property` and `initializer` are annotations in baked, but the
-  sheets reach "the member playing that part" as a relation, `c(type).r(label)`,
+- `label`, `id-property` and `initializer` are attributes in baked, but the
+  sheets reach "the member playing that part" as a relation, `::label ->`,
   rather than selecting a type's members for it.
 - REST-specific computations are baked's plugin functions, which sheets call by
   name: an action's `route`, and `replace-item` on route parts
-  ([functions](../../docs/language/rule.md#functions): what belongs to one framework
+  ([functions](../../docs/language/function.md): what belongs to one framework
   is a plugin function). The rest uses the standard library.
 - The KDL exports in the playground's `.baked/` folder are the acceptance check
   for the REST and data-access attributes: baked will write them from bake's
   JSON output with its own export configuration, so every value a KDL shows
-  must be computable from bake's annotations and the model.
+  must be computable from bake's attributes and the model.
 - The UI's acceptance check is baked's generated UI in
   `ui/playground/.baked/`: its `*.page.json` and `locale.*.json` are to come
   straight out of bake's `pages` and `locale` exports, so every value in them
@@ -59,11 +62,11 @@ It is a case, run by `make test` as `baked-coverage`:
 
 ## Baked's conventions
 
-| Kind            | Folders                                                | Size                                                  | Bake target                              |
+| Area            | Folders                                                | Size                                                  | Bake target                              |
 | --------------- | ------------------------------------------------------ | ----------------------------------------------------- | ---------------------------------------- |
-| Domain metadata | `business/`, `coding-style/`, `orm/`, `authorization/` | about 70 `Set*`/`Add*Attribute` calls                 | `annotations`, `relations`               |
+| Domain metadata | `business/`, `coding-style/`, `orm/`, `authorization/` | about 70 `Set*`/`Add*Attribute` calls                 | source rules: marks, child nodes, refs   |
 | REST API        | `binding/`, and the coding styles' API rules           | about 60 `IDomainModelConvention<…>` classes          | an API vocabulary on the tree mechanism? |
-| UI              | `ux/`, `theme/`, `caching/`                            | about 270 `Add*`/`Edit*Component` and `*Schema` calls | `slots`, `components`                    |
+| UI              | `ux/`, `theme/`, `caching/`                            | about 270 `Add*`/`Edit*Component` and `*Schema` calls | map and target rules                     |
 
 What the conventions' predicates read, most used first: attributes
 (`Has`/`TryGet`/`Get`, 300+), name suffixes and prefixes (`EndsWith`,
@@ -82,20 +85,23 @@ The input is the .NET dump, assumed to exist: baked's domain model as
 rules name from `Entity`, `Child`, `FormSample`, `Class`, `ILocatable` and
 `IGitHubClient`, those types holding only these.
 
-- A type's full id is baked's `CSharpFriendlyFullName`, valid C# as baked
-  prints it into generated code: `Baked.Playground.Orm.Parent`, `List<T>` for
-  a definition, `List<Baked.Playground.Orm.Parent>`, `string`, `int?`. A
-  reference holds that text.
+- A member's ID is its `name` (`@config { source-id: "name"; }` in
+  [main.bake](main.bake)), and a type's ref ID is baked's
+  `CSharpFriendlyFullName`, valid C# as baked prints it into generated code:
+  `Baked.Playground.Orm.Parent`, `List<T>` for a definition, `string`, `int?`.
+  A reference holds that ref ID, so a dot inside a type's own name is escaped:
+  `System.Collections.Generic.List<Baked\.Playground\.Orm\.Parent>`.
 - So namespaces are a node type, one member per segment, nested, and a type's
   name is what follows its namespace: `#parent` finds it, and `[namespace#orm]`
   and `namespace#orm type` select by namespace. Types with no namespace in that
   form, keywords and their nullables, sit at the root.
 - `Method` is baked's `MethodModel` and its default overload in one member: the
-  group's name, annotations and documentation, the default overload's fields and
+  group's name, attributes and documentation, the default overload's fields and
   parameters, so `method.initializer[is-public]` and `method > parameter` read
-  as they say. The other overloads are plain data (`overloads`), not members:
-  nothing reads them, and their parameters get no annotations, where baked's
-  parameter conventions visit every overload's.
+  as they say. The other overloads are child nodes (`overloads`), as every
+  `$def` is a node type: a rule reaches the default overload's parameters with
+  `method > parameter`, never a space, and theirs get no attributes, where
+  baked's parameter conventions visit every overload's.
 - An enum's values are members of an `EnumValue` node type, with their `value`:
   baked's `TypeModel` doesn't hold them, its conventions read them by
   reflection.
@@ -107,11 +113,11 @@ rules name from `Entity`, `Child`, `FormSample`, `Class`, `ILocatable` and
 
 ## Mapping
 
-- **Order.** baked's order matrix is bake's layers, by baked's names and
-  defined where baked adds them: DomainAssemblies the `business` tier, the
-  `infra`, `defaults` and `override` levels and `business defaults` as the
-  fallback; Default theme the `theme` tier; Theme `theme defaults` as the
-  components' fallback. Both sort the same way: base (tier), then extension
+- **Order.** baked's order matrix is bake's layers, defined where baked adds
+  them: DomainAssemblies' Business base is the built-in `main` tier, its
+  Defaults level, the fallback, the built-in `base` level, with `infra` before
+  it and `override` last; Default theme adds the `theme` tier, which map and
+  target rules take. Both sort the same way: base (tier), then extension
   (phase), then level. `Add` and `Configure` are the build and configure
   phases, never written. `Order.At.Infra + 30` is `!infra +30`,
   `Order.At.Global.Min` is `!global min`.
@@ -124,11 +130,11 @@ rules name from `Entity`, `Child`, `FormSample`, `Class`, `ILocatable` and
   `underlyingType` on a nullable, a reference to the type it wraps, and nothing
   on other types. `SkipNullable()` is `:is([x], [underlying-type[x]])` in a
   selector and `or(c(type).underlying-type, c(type))` in an expression.
-- **Attributes.** Attribute classes are `define annotation`; a pair of
+- **Attributes.** Attribute classes are attributes the source schema declares,
+  a mark or a child node ([abstractions.bake](abstractions.bake)); a pair of
   attributes pointing at each other (`Locatable.QueryType`,
-  `Query.LocatableType`) is one `define relation`. baked decides what may
-  stand alone: a `locatable` without a query, never a `query` without its
-  locatable.
+  `Query.LocatableType`) is one relation. baked decides what may stand alone: a
+  `locatable` without a query, never a `query` without its locatable.
 - **Data shaped for a reader** stays on the members it describes, for the
   reader to gather: StatusEnumViaSuffix's `Severities` dictionary is a
   `severity` on each enum value, which the UI turns into its severities JSON.

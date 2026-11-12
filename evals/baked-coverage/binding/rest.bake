@@ -2,7 +2,7 @@
    Produces, MappedMethod and revalidation attributes, the documentation as
    Swagger descriptions, tag descriptions and examples are C# and Swagger,
    so they stay in baked. */
-annotations {
+@source {
   // waits for: :not(), :has(), >
   // /* a service class with a public instance method is a controller, in a
   //    group of its own name (the KDL's file) */

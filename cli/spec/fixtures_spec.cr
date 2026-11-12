@@ -1,11 +1,8 @@
 require "./spec_helper"
 
 SPECS_ROOT = Path[__DIR__].parent.parent / "specs"
-# Cases still pending, each name removed once its case is green. TEMP: also
-# every case not yet in the new syntax, and baked-coverage, until they move.
-IGNORED_FIXTURES = Set{
-  "baked-coverage",
-}
+# Cases still pending, each name removed once its case is green.
+IGNORED_FIXTURES = Set(String).new
 # TEMP: baked's conventions as sheets, run like a case until the corpus holds
 # them (evals/baked-coverage/README.md). Remove with the folder: this, its
 # push in `case_dirs` and its name in `case_name`.

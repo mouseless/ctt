@@ -1,7 +1,7 @@
 /* CodingStyle.StatusEnumViaSuffix: Severities as a severity on each enum
    value; the UI gathers them into its severities JSON. The domain index is a
    speed-up bake doesn't need. */
-annotations {
+@source {
   // waits for: range operators
   // type[is-enum][name$="Status"] enum-value[value>=100][value<200] { add: severity { level: "info"; } }
   // type[is-enum][name$="Status"] enum-value[value>=200][value<300] { add: severity { level: "success"; } }

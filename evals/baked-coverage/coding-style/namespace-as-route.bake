@@ -1,5 +1,5 @@
 /* CodingStyle.NamespaceAsRoute: all API. */
-annotations {
+@source {
   // waits for: functions, API route parameters (the API target)
   // /* UseNamespaceForBaseRouteConvention: the namespace's segments go before
   //    every action's route, and route parameters move along */

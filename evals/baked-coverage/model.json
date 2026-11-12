@@ -196,7 +196,7 @@
                       "parameters": [
                         {
                           "name": "_context",
-                          "parameterType": "Baked.Orm.IEntityContext<Baked.Playground.Orm.Parent>"
+                          "parameterType": "Baked.Orm.IEntityContext<Baked\\.Playground\\.Orm\\.Parent>"
                         }
                       ]
                     }
@@ -272,7 +272,7 @@
                     {
                       "name": "GetChildren",
                       "isPublic": true,
-                      "returnType": "System.Collections.Generic.List<Baked.Playground.Orm.Child>",
+                      "returnType": "System.Collections.Generic.List<Baked\\.Playground\\.Orm\\.Child>",
                       "declaringType": "Baked.Playground.Orm.Parent",
                       "parameters": []
                     },
@@ -327,7 +327,7 @@
                       "parameters": [
                         {
                           "name": "_context",
-                          "parameterType": "Baked.Orm.IQueryContext<Baked.Playground.Orm.Parent>"
+                          "parameterType": "Baked.Orm.IQueryContext<Baked\\.Playground\\.Orm\\.Parent>"
                         }
                       ]
                     }
@@ -337,7 +337,7 @@
                     {
                       "name": "By",
                       "isPublic": true,
-                      "returnType": "System.Collections.Generic.List<Baked.Playground.Orm.Parent>",
+                      "returnType": "System.Collections.Generic.List<Baked\\.Playground\\.Orm\\.Parent>",
                       "declaringType": "Baked.Playground.Orm.Parents",
                       "parameters": [
                         {
@@ -560,7 +560,7 @@
                     {
                       "name": "GetParents",
                       "isPublic": true,
-                      "returnType": "System.Collections.Generic.List<Baked.Playground.Orm.Parent>",
+                      "returnType": "System.Collections.Generic.List<Baked\\.Playground\\.Orm\\.Parent>",
                       "declaringType": "Baked.Playground.Theme.FormSample",
                       "parameters": [
                         {
@@ -608,9 +608,9 @@
               "isValueType": true,
               "isSealed": true,
               "interfaces": [
-                "System.IParsable<Baked.Business.Id>",
+                "System.IParsable<Baked\\.Business\\.Id>",
                 "System.IParsable<TSelf>",
-                "System.IEquatable<Baked.Business.Id>"
+                "System.IEquatable<Baked\\.Business\\.Id>"
               ]
             }
           ]

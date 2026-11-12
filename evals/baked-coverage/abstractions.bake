@@ -1,76 +1,107 @@
 /* Attributes from Baked.Abstractions and the features, as baked's
-   conventions place them. A method attribute goes on the method group. */
-define annotation {
+   conventions place them: one without properties a mark, one with them a
+   child node. A method attribute goes on the method group. */
+@source schema {
+  type {
+    group: group?;
+    // waits for: a name; NamespaceAttribute's `namespace` is the type's parent
+    // namespace: mark(string)?;
+    service: mark?;
+    scoped: mark?;
+    transient: mark?;
+    singleton: mark?;
+    primitive: mark?;
+    entity: mark?;
+    bindable: mark?;
+    command: mark?;
+    resource: mark?;
+    client: mark?;
+    allow-anonymous: mark?;
+    require-user: require-user?;
+    api-controller: api-controller?;
+    ui-route: ui-route?;
+    custom: custom?;
+    flags: mark?;
+    locatable: locatable?;
+  }
+
+  property {
+    group: group?;
+    label: mark?;
+    status: mark?;
+    unique: mark?;
+    column: mark?;
+    foreign-key: mark?;
+    id-property: id-property?;
+    ui-data: ui-data?;
+    ui-description: mark?;
+    custom: custom?;
+  }
+
+  method {
+    group: group?;
+    external: mark?;
+    initializer: mark?;
+    query-method: query-method?;
+    command-method: mark?;
+    allow-anonymous: mark?;
+    require-user: require-user?;
+    api-action: api-action?;
+    ui-route: ui-route?;
+    ui-action: ui-action?;
+    client-cache: client-cache?;
+    custom: custom?;
+  }
+
+  parameter {
+    group: group?;
+    paging: paging?;
+    sorting: mark?;
+    not-null: mark?;
+    required: mark?;
+    api-parameter: api-parameter?;
+    ui-description: mark?;
+    custom: custom?;
+  }
+
+  enum-value { severity: severity?; }
+
   group {
-    target: type, property, method, parameter;
-    names: object?;
+    // waits for: json
+    // names: json?;
   }
-  namespace {
-    target: type;
-    value: string;
-  }
-  service { target: type; }
-  external { target: method; }
-  scoped { target: type; }
-  transient { target: type; }
-  singleton { target: type; }
-  label { target: property; }
-  primitive { target: type; }
-  status { target: property; }
-  severity {
-    target: enum-value;
-    level: string;
-  }
-  entity { target: type; }
-  bindable { target: type; }
-  initializer { target: method; }
+
+  severity { level: string; }
+
   query-method {
-    target: method;
-    // waits for: annotation property defaults; baked's is false
-    // all-parameters-are-optional: false;
-    all-parameters-are-optional: boolean?;
+    all-parameters-are-optional: false;
     primary-parameter-name: string?;
   }
-  paging {
-    target: parameter;
-    role-option: string;
-  }
-  sorting { target: parameter; }
-  command { target: type; }
-  command-method { target: method; }
-  unique { target: property; }
-  resource { target: type; }
-  client { target: type; }
-  not-null { target: parameter; }
-  required { target: parameter; }
-  column { target: property; }
-  foreign-key { target: property; }
-  allow-anonymous { target: type, method; }
+
+  paging { role-option: string; }
+
   require-user {
-    target: type, method;
-    claims: array?;
+    claims: string*;
     override: boolean?;
   }
+
   id-property {
-    target: property;
     route-name: string;
     user-type: string?;
     identifier-generator: string?;
   }
-  api-controller {
-    target: type;
-    group-name: string?;
-  }
+
+  api-controller { group-name: string?; }
+
   api-action {
-    target: method;
     name: string?;
     method: string?;
-    route-parts: array?;
+    route-parts: string*;
     use-form: boolean?;
     use-request-class-for-body: boolean?;
   }
+
   api-parameter {
-    target: parameter;
     from: string?;
     name: string?;
     route-position: number?;
@@ -79,44 +110,30 @@ define annotation {
 
   /* Theme.Default's attributes */
   ui-data {
-    target: property;
     prop: string;
     label: string?;
-    // waits for: annotation property defaults; baked's are true and 0
-    // visible: true;
-    // order: 0;
-    visible: boolean?;
-    order: number?;
+    visible: true;
+    order: 0;
   }
+
   ui-route {
-    target: type, method;
     path: string;
-    params: object?;
+    // waits for: json
+    // params: json?;
   }
+
   ui-action {
-    target: method;
     hide-in-lists: boolean?;
     route-path-back: string?;
   }
-  ui-description { target: property, parameter; }
-  client-cache {
-    target: method;
-    type: string;
-  }
-  custom {
-    target: type, property, method, parameter;
-    value: string?;
-  }
-  flags { target: type; }
+
+  client-cache { type: string; }
+
+  custom { value: string?; }
 
   /* an end of the relation below; it may stand alone, as baked's Locatable
      does before a query is found */
-  locatable {
-    target: type;
-    // waits for: annotation property defaults; baked's is false
-    // is-async: false;
-    is-async: boolean?;
-  }
+  locatable { is-async: false; }
 }
 
 // Locatable.QueryType and Query.LocatableType are one relation; a query

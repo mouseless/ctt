@@ -7,7 +7,7 @@
 //   --command-names: "Execute", "Process" !default;
 // }
 
-annotations {
+@source {
   // waits for: :not(), :has(), >, #(…)
   // /* a type whose single action is Execute or Process is a command */
   // type[methods]:not(.transient.locatable):has(

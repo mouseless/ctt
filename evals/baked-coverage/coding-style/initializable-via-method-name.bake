@@ -7,7 +7,7 @@
 //   --initializer-names: "With" !default;
 // }
 
-annotations {
+@source {
   // waits for: #(…), custom properties
   // method#(var(--initializer-names)) !infra { add: initializer; }
 

@@ -1,11 +1,11 @@
 /* Ux.DescriptionProperty: description properties and parameters are wide,
    and a description column opens it in a dialog. */
-annotations {
+@source {
   /* a parameter's name is camelCase: baked pascalizes it first */
   property[name$="Description"],
-  method parameter[name$="Description"],
-  method parameter[name="description"] !infra {
-    add: ui-description;
+  method > parameter[name$="Description"],
+  method > parameter[name="description"] !infra {
+    ui-description: auto;
   }
 }
 

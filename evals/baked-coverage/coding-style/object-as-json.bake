@@ -1,7 +1,7 @@
 /* CodingStyle.ObjectAsJson. The NHibernate user type and the Swagger
    mappings are runtime. */
-annotations {
-  type#object !infra { add: bindable; }
+@source {
+  type#object !infra { bindable: auto; }
 
   // waits for: API parameter facts (the API target)
   // /* SingleObjectParametersDontUseRequestClassConvention: a single object

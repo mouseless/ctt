@@ -1,7 +1,7 @@
 /* CodingStyle.UriReturnIsRedirect: a Uri return is a redirect. The
    redirect's response attribute, return type and result renderer are C#, so
    they stay in baked. */
-annotations {
+@source {
   // waits for: :has(), >, a Task<Uri> return: an array reference, API
   // parameter facts
   // method[return-type#uri]::api-action !infra {

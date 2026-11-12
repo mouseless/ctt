@@ -1,5 +1,5 @@
 /* CodingStyle.RecordsAreDtos */
-annotations {
+@source {
   // waits for: :has(), >
   // type:has(> method[name="<Clone>$"]) !infra { add: bindable; }
 }

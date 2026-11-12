@@ -30,9 +30,6 @@
         "name": {
           "type": "string"
         },
-        "$annotations": {
-          "$ref": "bake:annotations"
-        },
         "namespaces": {
           "type": "array",
           "items": {
@@ -117,38 +114,33 @@
           "default": false
         },
         "elementType": {
-          "type": "string",
-          "x-ref": "Type"
+          "$ref": "#/$defs/$Ref",
+          "$type": "Type"
         },
         "genericTypeDefinition": {
-          "type": "string",
-          "x-ref": "Type"
+          "$ref": "#/$defs/$Ref",
+          "$type": "Type"
         },
         "genericTypeArguments": {
-          "$comment": "an array of references: bake specifies x-ref on a single value only",
           "type": "array",
           "items": {
-            "type": "string",
-            "x-ref": "Type"
+            "$ref": "#/$defs/$Ref",
+            "$type": "Type"
           },
           "default": []
         },
         "baseType": {
-          "type": "string",
-          "x-ref": "Type"
+          "$ref": "#/$defs/$Ref",
+          "$type": "Type"
         },
         "interfaces": {
           "$comment": "every interface, inherited ones and generic definitions included (Type.GetInterfaces)",
           "type": "array",
           "items": {
-            "type": "string",
-            "x-ref": "Type"
+            "$ref": "#/$defs/$Ref",
+            "$type": "Type"
           },
           "default": []
-        },
-        "$annotations": {
-          "$comment": "CustomAttributes: each attribute keyed by its camelCase name without the Attribute suffix, holding its properties",
-          "$ref": "bake:annotations"
         },
         "constructors": {
           "type": "array",
@@ -181,7 +173,7 @@
       }
     },
     "EnumValue": {
-      "$comment": "Not a class in baked: one value of an enum, a kind so rules can place annotations on it",
+      "$comment": "Not a class in baked: one value of an enum, a node type so rules can give it attributes",
       "type": "object",
       "required": [
         "name"
@@ -189,9 +181,6 @@
       "properties": {
         "name": {
           "type": "string"
-        },
-        "$annotations": {
-          "$ref": "bake:annotations"
         },
         "value": {
           "type": "number"
@@ -199,7 +188,7 @@
       }
     },
     "Constructor": {
-      "$comment": "ConstructorModel. A kind here, though baked's has no attributes, so a space can walk to its parameters. Named .ctor, as ConstructorInfo is.",
+      "$comment": "ConstructorModel. A node type here, though baked's has no attributes, so a space can walk to its parameters. Named .ctor, as ConstructorInfo is.",
       "type": "object",
       "required": [
         "name"
@@ -207,9 +196,6 @@
       "properties": {
         "name": {
           "type": "string"
-        },
-        "$annotations": {
-          "$ref": "bake:annotations"
         },
         "isPublic": {
           "type": "boolean",
@@ -238,12 +224,9 @@
         "name": {
           "type": "string"
         },
-        "$annotations": {
-          "$ref": "bake:annotations"
-        },
         "propertyType": {
-          "type": "string",
-          "x-ref": "Type"
+          "$ref": "#/$defs/$Ref",
+          "$type": "Type"
         },
         "isNullable": {
           "$comment": "not in baked's model, which reads it by reflection: a Nullable<T>, or a reference type the source marks nullable (NullabilityInfoContext)",
@@ -268,7 +251,7 @@
       }
     },
     "Method": {
-      "$comment": "MethodModel and its DefaultOverload, one member: the group's name, annotations and documentation, the default overload's fields and parameters. The other overloads are plain data.",
+      "$comment": "MethodModel and its DefaultOverload, one member: the group's name, attributes and documentation, the default overload's fields and parameters. The other overloads are child nodes.",
       "type": "object",
       "required": [
         "name"
@@ -276,9 +259,6 @@
       "properties": {
         "name": {
           "type": "string"
-        },
-        "$annotations": {
-          "$ref": "bake:annotations"
         },
         "isPublic": {
           "type": "boolean",
@@ -308,12 +288,12 @@
           "default": []
         },
         "returnType": {
-          "type": "string",
-          "x-ref": "Type"
+          "$ref": "#/$defs/$Ref",
+          "$type": "Type"
         },
         "declaringType": {
-          "type": "string",
-          "x-ref": "Type"
+          "$ref": "#/$defs/$Ref",
+          "$type": "Type"
         },
         "baseDefinition": {
           "$ref": "#/$defs/BaseDefinition"
@@ -322,7 +302,7 @@
           "type": "string"
         },
         "overloads": {
-          "$comment": "the other overloads, plain data: no annotations, so their parameters aren't members",
+          "$comment": "the other overloads, child nodes no rule gives attributes to",
           "type": "array",
           "items": {
             "$ref": "#/$defs/Overload"
@@ -332,7 +312,7 @@
       }
     },
     "Overload": {
-      "$comment": "MethodOverloadModel, other than the default: plain data",
+      "$comment": "MethodOverloadModel, other than the default",
       "type": "object",
       "properties": {
         "isPublic": {
@@ -356,12 +336,12 @@
           "default": false
         },
         "returnType": {
-          "type": "string",
-          "x-ref": "Type"
+          "$ref": "#/$defs/$Ref",
+          "$type": "Type"
         },
         "declaringType": {
-          "type": "string",
-          "x-ref": "Type"
+          "$ref": "#/$defs/$Ref",
+          "$type": "Type"
         },
         "baseDefinition": {
           "$ref": "#/$defs/BaseDefinition"
@@ -370,22 +350,22 @@
           "type": "string"
         },
         "parameters": {
-          "$comment": "as Parameter, plain data",
+          "$comment": "the overload's parameters, child nodes as any $def's: a rule reaches the default overload's alone with method > parameter",
           "type": "array",
           "items": {
-            "type": "object"
+            "$ref": "#/$defs/Parameter"
           },
           "default": []
         }
       }
     },
     "BaseDefinition": {
-      "$comment": "MethodOverloadModel.BaseDefinition, as plain data: the overridden method is on a type the dump may not build members for",
+      "$comment": "MethodOverloadModel.BaseDefinition: the overridden method is on a type the dump may not build members for",
       "type": "object",
       "properties": {
         "declaringType": {
-          "type": "string",
-          "x-ref": "Type"
+          "$ref": "#/$defs/$Ref",
+          "$type": "Type"
         },
         "isPublic": {
           "type": "boolean",
@@ -407,12 +387,9 @@
         "name": {
           "type": "string"
         },
-        "$annotations": {
-          "$ref": "bake:annotations"
-        },
         "parameterType": {
-          "type": "string",
-          "x-ref": "Type"
+          "$ref": "#/$defs/$Ref",
+          "$type": "Type"
         },
         "isNullable": {
           "$comment": "not in baked's model, which reads it by reflection: a Nullable<T>, or a reference type the source marks nullable (NullabilityInfoContext)",

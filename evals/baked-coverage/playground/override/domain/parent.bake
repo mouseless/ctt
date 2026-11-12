@@ -1,8 +1,8 @@
 /* Override.Domain.Parent: Surname labels a parent; RemoveChild is no UI
    action; AddChild moves from the title's actions to a side content. */
-annotations {
-  type#parent property#surname !override { add: label; }
-  type#parent method#remove-child !theme override { remove: ui-action; }
+@source {
+  type#parent property#surname !override { label: auto; }
+  type#parent method#remove-child !theme override { ui-action: none; }
 }
 
 // waits for: API values that aren't members (the API target): a Locate action, and the

@@ -4,11 +4,11 @@
    side menu footer a language switcher (U12). A type is named by its name:
    the playground has one of each. */
 
-annotations {
+@source {
   /* SetTypeRoute, SetMethodRoute */
-  type#entity { add: ui-route { path: "/entities/[id]"; } }
-  type#parent { add: ui-route { path: "/parents/[id]"; } }
-  type#form-sample method#new-parent { add: ui-route { path: "/form-sample/parents/new"; } }
+  type#entity { ui-route: { path: "/entities/[id]"; } }
+  type#parent { ui-route: { path: "/parents/[id]"; } }
+  type#form-sample method#new-parent { ui-route: { path: "/form-sample/parents/new"; } }
 }
 
 // waits for: components

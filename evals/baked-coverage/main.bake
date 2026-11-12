@@ -1,5 +1,10 @@
-define metamodel { src: "./model.schema.json"; }
-define model { src: "./model.json"; }
+/* baked's domain model, as the .NET dump writes it, its members found by name */
+@config { source-id: "name"; }
+
+@import source {
+  schema: "./model.schema.json";
+  tree: "./model.json";
+}
 
 // waits for: custom properties
 // /* the playground's DomainAssemblies(baseNamespace: "Baked.Playground") */
@@ -8,33 +13,33 @@ define model { src: "./model.json"; }
 // }
 
 /* Baked.Abstractions' attributes, and the components the Vue dump writes */
-import "./abstractions";
-import "./components";
+@require "./abstractions";
+@require "./components";
 
 /* baked's features, as MonolithRecipe registers them */
 
 // Authentications: runtime
 
-import "./authorization/claim-based";
+@require "./authorization/claim-based";
 
-import "./binding/rest";
+@require "./binding/rest";
 
 // RestApi: ConfigureAction<T> is how an app edits one action, in bake an
 // app's own rule; UseDocumentationAsDescription turns the model's XML
 // documentation into Swagger text; the API model, contract resolver and
 // JSON converters are runtime
 
-import "./business/domain-assemblies";
+@require "./business/domain-assemblies";
 
 // Business itself: the convention API (SetTypeAttribute and the rest), what
 // sheets replace; Domain.Configuration and Domain.Conventions: the
 // convention engine; see Mapping in README.md
 
-import "./caching/*";
+@require "./caching/*";
 
 // alphabetical, as baked registers them; FlagsEnum, an NHibernate type and a
 // JSON converter, is runtime
-import "./coding-style/*";
+@require "./coding-style/*";
 
 // Communication, Core, Cors: runtime
 
@@ -43,42 +48,42 @@ import "./coding-style/*";
 // ExceptionHandling, Greeting, Lifetimes (service registration),
 // Localization, Logging: runtime
 
-import "./orm/auto-map";
+@require "./orm/auto-map";
 
 // RateLimiter.Concurrency: a rate limiting attribute on actions, C#
 
 // alphabetical, as baked registers them
-import "./ux/*";
+@require "./ux/*";
 
 // Theme itself: the component convention API (Add*Schema, Edit*Component
 // and the rest), what sheets replace, and the route and page builders (U12)
-import "./theme/theme";
-import "./theme/default";
+@require "./theme/theme";
+@require "./theme/default";
 
 // Ui: the UI layer, descriptors and reactions (U13), runtime
 
 /* the app's own: Theme.Custom, which Program.cs names as the theme, then the
    overrides, as OverrideFeature adds them */
-import "./playground/theme/custom";
+@require "./playground/theme/custom";
 
 // Override.DataAccess.Mappings: NHibernate column overrides, runtime
-import "./playground/override/domain/authentication-samples";
-import "./playground/override/domain/cache-samples";
-import "./playground/override/domain/child";
-import "./playground/override/domain/form-sample";
-import "./playground/override/domain/custom-attribute";
-import "./playground/override/domain/documentation-samples";
-import "./playground/override/domain/entity";
-import "./playground/override/domain/entity-with-assigned-id";
-import "./playground/override/domain/entity-with-assigned-guid-id";
-import "./playground/override/domain/entity-with-auto-increment-id";
-import "./playground/override/domain/exception-samples";
-import "./playground/override/domain/i-locatable";
-import "./playground/override/domain/override-samples";
-import "./playground/override/domain/parent";
-import "./playground/override/domain/report-page-sample";
-import "./playground/override/domain/route-sample";
-import "./playground/override/domain/test-page";
+@require "./playground/override/domain/authentication-samples";
+@require "./playground/override/domain/cache-samples";
+@require "./playground/override/domain/child";
+@require "./playground/override/domain/form-sample";
+@require "./playground/override/domain/custom-attribute";
+@require "./playground/override/domain/documentation-samples";
+@require "./playground/override/domain/entity";
+@require "./playground/override/domain/entity-with-assigned-id";
+@require "./playground/override/domain/entity-with-assigned-guid-id";
+@require "./playground/override/domain/entity-with-auto-increment-id";
+@require "./playground/override/domain/exception-samples";
+@require "./playground/override/domain/i-locatable";
+@require "./playground/override/domain/override-samples";
+@require "./playground/override/domain/parent";
+@require "./playground/override/domain/report-page-sample";
+@require "./playground/override/domain/route-sample";
+@require "./playground/override/domain/test-page";
 
 // Override.RestApi: Swagger documents and security; Override.Runtime:
 // services; Override.Ui: a plugin in app.json (U12)

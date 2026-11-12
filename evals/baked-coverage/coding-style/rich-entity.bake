@@ -1,5 +1,5 @@
 /* CodingStyle.RichEntity. The NHibernate instantiator is runtime. */
-annotations {
+@source {
   // waits for: :has(), >, reading a full id; IEntityContext<> is matched by name
   // /* a type taking an IEntityContext of itself is an entity */
   // type:has(> constructor > parameter[parameter-type#(

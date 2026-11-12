@@ -1,5 +1,5 @@
 /* CodingStyle.UniqueViaSingleBy */
-annotations {
+@source {
   // waits for: relations
   // type.entity..query(:has(> method#("single-by-" c(member).name.kebab()))) property !infra +30 {
   //   add: unique;

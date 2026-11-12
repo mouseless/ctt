@@ -5,7 +5,7 @@
 //   --label-names: "Display", "Label", "Name", "Title" !default;
 // }
 
-annotations {
+@source {
   // waits for: :is(), #(…)
   // property[is-public]:is([property-type#string], [property-type.primitive])#(var(--label-names)) !infra +10 {
   //   add: label;

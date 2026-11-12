@@ -1,12 +1,12 @@
 /* Override.Domain.FormSample */
-annotations {
+@source {
   // waits for: a ui-action (theme/default.bake)
   // type#form-sample method#new-parent::ui-action !override { route-path-back: "/form-sample"; }
   // type#parent method[name*="Child"]::ui-action !override { hide-in-lists: true; }
 
   type#form-sample method#get-parents,
   type#form-sample method#get-parents-role !infra {
-    add: query-method;
+    query-method: auto;
   }
 }
 

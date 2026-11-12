@@ -11,7 +11,7 @@
 //   }
 // }
 
-annotations {
+@source {
   // waits for: an api-action (binding/rest.bake)
   // /* AutoHttpMethodConvention: By, FirstBy and SingleBy actions get */
   // ::api-action([name^="By"]),
@@ -38,13 +38,13 @@ annotations {
   //   primary-parameter-name: "searchText";
   // }
 
-  method.query-method parameter#take !infra +40 {
-    add: paging { role-option: "take"; }
+  method.query-method > parameter#take !infra +40 {
+    paging: { role-option: "take"; }
   }
-  method.query-method parameter#skip !infra +40 {
-    add: paging { role-option: "skip"; }
+  method.query-method > parameter#skip !infra +40 {
+    paging: { role-option: "skip"; }
   }
-  method.query-method parameter#sort !infra +40 {
-    add: sorting;
+  method.query-method > parameter#sort !infra +40 {
+    sorting: auto;
   }
 }

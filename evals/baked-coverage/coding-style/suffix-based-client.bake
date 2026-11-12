@@ -1,7 +1,7 @@
 /* CodingStyle.SuffixBasedClient: client interfaces are mocked in tests; the
    generated assembly and the mocks are runtime. */
-annotations {
-  type[is-interface][name$="Client"] !infra { add: client; }
+@source {
+  type[is-interface][name$="Client"] !infra { client: auto; }
 
   // waits for: the REST API sheet (api-controller)
   // type[name$="Client"] !max { remove: api-controller; }

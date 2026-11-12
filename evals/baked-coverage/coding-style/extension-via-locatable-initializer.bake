@@ -7,7 +7,7 @@
 //     add: c(type).r(initializer).parameters.parameter-type.filter(a(locatable));
 //   }
 // }
-annotations {
+@source {
   // waits for: relations, copying an annotation (G13), context reads
   // type..locatable-extension property !infra +20 {
   //   add: id-property {

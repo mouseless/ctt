@@ -2,31 +2,21 @@
    and the default overload are the dump's; logging, file providers, Swagger
    and service registration are runtime. */
 
-/* baked's convention order matrix: the Business base, the Infra, Defaults
-   and Override levels, and Business.Defaults as the fallback. Its Add and
-   Configure extensions are bake's build and configure phases, never
-   written. */
-define layer {
-  tier {
-    business { }
-  }
+/* baked's convention order matrix: the Business base is the built-in main
+   tier, and its Defaults level, the fallback, the built-in base level, with
+   Infra before it and Override last. Its Add and Configure extensions are
+   bake's build and configure phases, never written. */
+@layer {
   level {
-    infra { }
-    defaults { }
-    override { }
+    infra { index: before(base); }
+    override { index: last; }
   }
 }
 
-config {
-  order {
-    annotations: business defaults;
-    relations: business defaults;
-  }
-}
-annotations {
+@source {
   /* every member starts in the default group */
-  type, property, method, method parameter !global min {
-    add: group;
+  type, property, method, method > parameter !global min {
+    group: auto;
   }
 
   // waits for: functions, custom properties

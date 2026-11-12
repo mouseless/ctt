@@ -305,8 +305,7 @@ specs/00-sheet/902-unclosed-rule/
   `agent.md`. A new conversion adds its case to all three.
 - `make test` runs the suite, one spec per case, named by its path.
   `IGNORED_FIXTURES` in `cli/spec/fixtures_spec.cr` marks a case pending, its
-  name removed once it's green; while the corpus migrates, it also holds every
-  case not yet in the new syntax (TEMP).
+  name removed once it's green.
 - `make run` rebuilds `cli/bin/bake` if its sources or `docs/` changed and runs
   it once in `sample/`: on a terminal, a menu (`bake`, `check`, `help`, and
   `inspect` and `error`, each with a submenu; `MENU` in the `Makefile`), styled

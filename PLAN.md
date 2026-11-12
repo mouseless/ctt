@@ -3,8 +3,11 @@
 The item in progress, from the language maturization milestone of
 [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** the first task under Wrap up, `evals/baked-coverage/` and the
-evals' setups in the new syntax. No grammar probe until the wrap-up, which runs
+**Pick up here:** the first task under Wrap up, `evals/baked-coverage/`: pass
+1 done (setup, live rules, `tree.yml`, the README's layout, dump and order
+sections; the case runs), pass 2 next: the commented rules folder by folder,
+and the README's mapping, gaps and UI questions in the new syntax; then pass 3,
+the grammar probe's setups. No grammar probe until the wrap-up, which runs
 one.
 
 ## bake: CSS-ify Schema Syntax

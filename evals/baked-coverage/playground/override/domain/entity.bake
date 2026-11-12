@@ -1,18 +1,18 @@
 /* Override.Domain.Entity */
-annotations {
-  type#entity property#unique !override { add: label; }
+@source {
+  type#entity property#unique !override { label: auto; }
 
   type#entity property#dynamic,
   type#entity property#guid,
   type#entity property#time-only,
   type#entity property#enum,
   type#entity property#flags-enum !override {
-    remove: ui-data;
+    ui-data: none;
   }
 
   type#entity method#update-string,
   type#entity method#lock-and-increment-int32 !theme override {
-    remove: ui-action;
+    ui-action: none;
   }
 }
 

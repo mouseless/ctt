@@ -1,11 +1,7 @@
 /* Theme: component and schema conventions fall back to the Theme base
    (ThemeDefault), attribute ones keep Business's. */
-config {
-  order {
-    slots: theme defaults;
-    nodes: theme defaults;
-  }
-}
+// waits for: map and target rules; each `@map` and `@target` here takes
+// `!theme`, the Theme base, while attribute rules keep main's
 
 /* baked's component resolution: a property's component first, else its
    type's. A column's, field's or input's content shows the type, so a
