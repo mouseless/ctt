@@ -3,8 +3,9 @@
 The item in progress, from the language maturization milestone of
 [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** the first task under Wrap up, `bake.vim` for the new keywords
-and symbols. No grammar probe until the wrap-up, which runs one.
+**Pick up here:** the first task under Wrap up, docs/architecture.md and
+.agents/specific.md's corpus and sheet style sections. No grammar probe until
+the wrap-up, which runs one.
 
 ## bake: CSS-ify Schema Syntax
 
@@ -25,9 +26,6 @@ until Wrap up.
 
 ### Wrap up
 
-- [ ] `editors/nvim/syntax/bake.vim` for the new keywords and symbols, its
-      groups named in CSS's words (`bakeElement`, `bakePseudo`,
-      `bakeAnnotation`, `bakeOperator` today)
 - [ ] [docs/architecture.md](docs/architecture.md) for any structural change,
       and [.agents/specific.md](.agents/specific.md)'s corpus and sheet style
       sections
