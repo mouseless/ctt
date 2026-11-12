@@ -1,0 +1,17 @@
+- command: bake inspect source 'parent#order::tags'
+  expected:
+  - nodes:
+    - node: Order
+      names:
+      - name: tags
+        history:
+        - {standing: true, action: remove, result: unchanged}
+        - {standing: true, action: remove, result: applied}
+- command: bake inspect source 'parent#bare::tags'
+  expected:
+  - nodes:
+    - node: Bare
+      names:
+      - name: tags
+        history:
+        - {standing: true, action: remove, result: unchanged}

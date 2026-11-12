@@ -1,9 +1,10 @@
-/* CASE: `exclude()` takes values of a list's type, on a list only. */
+/* CASE: `exclude()` takes items of a list's type, values or nodes, on a list only. */
 
 @import source schema "../../source.schema.json";
 
 @source schema {
-  node { aliases: string*; single: child?; }
+  node { aliases: string*; single: child?; tags: tag*; }
+  tag { text: string?; }
 }
 
 @source {
@@ -11,4 +12,6 @@
   node { aliases: exclude(1); }
   node { single: exclude("x"); }
   node { aliases: exclude(x); }
+  node { aliases: exclude(select(child)); }
+  node { tags: exclude("x"); }
 }

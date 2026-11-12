@@ -10,16 +10,39 @@ module Bake::Functions
       {"select", "var"}
     end
 
-    # Only on a list, each value of its items' type; a bare name is text
-    # left unquoted.
-    def check(declaration : Syntax::Declaration, items : Array(String)?) : Nil
+    # Only on a list, each value of its items' type, nodes from a call only
+    # on a list of nodes; a bare name is text left unquoted.
+    def check(
+      declaration : Syntax::Declaration,
+      items : Array(String)?,
+      selectors : Baking::SelectorChecker,
+      nodes : Bool = false,
+    ) : Nil
       call = declaration.value
       items || raise ExcludeOnSingleError.new(call.position, declaration.property)
       call.args.each do |argument|
         raise Baking::UnquotedTextError.new(argument.position, argument.text) if argument.kind.name?
+        next Baking::ValueChecker.check(declaration, argument, items) unless argument.kind.call?
 
-        Baking::ValueChecker.check(declaration, argument, items)
+        Functions.check_nodes(argument, selectors)
+        next if nodes
+
+        given = selected(argument, selectors)
+        raise Baking::TypeMismatchError.new(argument.position, declaration.property, items, given)
       end
+    end
+
+    # The nodes a call gives, as a message names them: "a child", or "a
+    # node" for a selector naming no node type.
+    private def selected(call : Syntax::Value, selectors : Baking::SelectorChecker) : String
+      node_type = call.selectors.compact_map { |selector| selectors.node_type_of(selector) }.first?
+
+      Domain::Naming.article(node_type.try(&.keyword) || "node")
+    end
+
+    # The nodes its calls give from `scope`, for a list of nodes.
+    def nodes(call : Syntax::Value, scope : Domain::Node) : Array(Domain::Node)
+      call.args.flat_map { |argument| Functions.nodes(argument, scope) }
     end
 
     def apply(held : Array(JSON::Any)?, values : Array(JSON::Any)) : JSON::Any?

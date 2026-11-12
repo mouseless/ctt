@@ -193,7 +193,7 @@ module Bake::Domain
       object = {} of String => JSON::Any
       Tree.fill(object, node_type)
       if block
-        item = owner.items(attribute).size
+        item = owner.next_number(attribute)
         list = owner.json[attribute]?.try(&.as_a?) || [] of JSON::Any
         owner.json[attribute] = JSON::Any.new(list << JSON::Any.new(object))
       else
@@ -208,16 +208,26 @@ module Bake::Domain
       node
     end
 
-    # Takes a child node out of its owner, as a renewal, `empty` or `none`
-    # does, its JSON too unless it's a list's item, which the list's step
-    # takes out; it keeps its place in `nodes`, so indexes stay as they were.
+    # Takes a child node out of its owner, as a renewal, `exclude()`, `empty`
+    # or `none` does, its JSON too, a list's item keeping its number taken;
+    # it keeps its place in `nodes`, so indexes stay as they were.
     def detach(node : Node) : Nil
-      node.attached = false
       node.self_and_descendants.each(&.attached=(false))
-      node.owner.try do |owner|
-        owner.children.delete(node)
-        node.attribute.try { |attribute| owner.json.delete(attribute) } unless node.item
-      end
+      owner = node.owner || return
+      attribute = node.attribute || return
+      owner.children.delete(node)
+      return owner.json.delete(attribute) unless node.item
+
+      owner.keep_numbers(attribute)
+      owner.json[attribute]?.try(&.as_a?).try(&.reject! { |entry| entry.as_h?.try(&.same?(node.json)) })
+    end
+
+    # Takes a child node out of the tree for good, as `exclude()`, `empty` or
+    # `none` does: detached, and dropped from every ref naming it or a node
+    # under it.
+    def remove(node : Node) : Nil
+      detach(node)
+      node.self_and_descendants.each(&.unreference)
     end
 
     # Only what the node type declares is read; a `null` is missing.

@@ -86,6 +86,6 @@ describe "bake --format" do
 
     actual.code.should eq(1)
     codes = JSON.parse(actual.output)["diagnostics"].as_a.map(&.["code"].as_s)
-    codes.should eq(["call-failed", "type-mismatch", "call-failed", "unquoted-text"])
+    codes.should eq(["call-failed", "type-mismatch", "call-failed", "unquoted-text", "type-mismatch", "type-mismatch"])
   end
 end

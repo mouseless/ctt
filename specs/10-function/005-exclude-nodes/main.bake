@@ -1,0 +1,40 @@
+/* CASE: `exclude(select(...))` takes nodes out of a list: child nodes out of the tree, refs out of the list alone. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    tags: tag*;
+    children: child*;
+    targets: ref(child)*;
+  }
+
+  tag {
+    text: string?;
+  }
+
+  child {
+    id: string;
+  }
+}
+
+@source tree {
+  "parents": [
+    {
+      "id": "Order",
+      "tags": [{ "text": "a" }, { "text": "b" }],
+      "children": [{ "id": "A" }, { "id": "B" }],
+      "targets": ["Order.A", "Order.B"]
+    },
+    { "id": "Bare" }
+  ]
+}
+
+@source {
+  parent#order { tags: exclude(select(> tag[text="a"])); }   /* a out of the tree */
+  parent#order { targets: exclude(select(child#a)); }        /* the ref out; A stays a child */
+  parent#order { children: exclude(select(> child#b)); }     /* B out of the tree, and out of targets */
+  parent#order { tags: exclude(select(child)); }             /* a child is never a tag: nothing changes */
+  parent#bare { tags: exclude(select(> tag)); }              /* lacking the list, it keeps lacking it */
+}

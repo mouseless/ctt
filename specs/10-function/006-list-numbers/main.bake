@@ -1,0 +1,28 @@
+/* CASE: A list numbers its items for their generated IDs, from 0, never reusing a number until it's emptied. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    tags: tag*;
+  }
+
+  tag {
+    text: string?;
+  }
+}
+
+@source tree {
+  "parents": [
+    { "id": "Order", "tags": [{ "text": "a" }, { "text": "b" }] },
+    { "id": "Reset", "tags": [{ "text": "a" }, { "text": "b" }] }
+  ]
+}
+
+@source {
+  parent#order { tags: exclude(select(> tag[text="a"])); }   /* b keeps 1 */
+  parent#order { tags: { text: "c"; }; }                     /* c gets 2, not 1 */
+  parent#reset { tags: empty; }                              /* numbers start again */
+  parent#reset { tags: { text: "d"; }; }                     /* d gets 0 */
+}

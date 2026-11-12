@@ -59,8 +59,10 @@ module Bake::Syntax
     end
 
     # Right to left: the node itself first, its owners only on a hit.
-    def matches?(node : Domain::Node) : Bool
-      compounds.last.matches?(node) && unmatched(compounds.size - 1, node).nil?
+    # From `from`, where a `>` opening it steps from: a rule's node, for a
+    # selector inside `select()`; `:root` when nil.
+    def matches?(node : Domain::Node, from : Domain::Node? = nil) : Bool
+      compounds.last.matches?(node) && unmatched(compounds.size - 1, node, from).nil?
     end
 
     def failure(node : Domain::Node) : Selectors::Miss?
@@ -91,31 +93,40 @@ module Bake::Syntax
     # node holding it in `x`, or pointing at it through `x`. What missed
     # last, if nothing matched, and the index of the compound whose
     # combinator tried it.
-    private def unmatched(index : Int32, node : Domain::Node) : {String, Int32}?
+    private def unmatched(index : Int32, node : Domain::Node, from : Domain::Node? = nil) : {String, Int32}?
       combinator = compounds[index].combinator
-      return unmatched_root(node, combinator) if index == 0
+      return unmatched_root(node, combinator, from) if index == 0
 
-      unmatched_before(index, node, combinator)
+      unmatched_before(index, node, combinator, from)
     end
 
-    # Opening the selector, `>` steps from the root.
-    private def unmatched_root(node : Domain::Node, combinator : Child) : {String, Int32}?
-      node.owner && {ROOT, 0}
+    # Opening the selector, `>` steps from `from`, or from the root.
+    private def unmatched_root(node : Domain::Node, combinator : Child, from : Domain::Node?) : {String, Int32}?
+      node.owner.same?(from) ? nil : {ROOT, 0}
     end
 
-    private def unmatched_root(node : Domain::Node, combinator : Descendant | Cross) : {String, Int32}?
+    private def unmatched_root(
+      node : Domain::Node,
+      combinator : Descendant | Cross,
+      from : Domain::Node?,
+    ) : {String, Int32}?
       nil
     end
 
     # A space: any owner above, nearest first; a hit whose own owners miss
     # tries the next one up, so `a > b c` finds the `b` right under an `a`.
-    private def unmatched_before(index : Int32, node : Domain::Node, combinator : Descendant) : {String, Int32}?
+    private def unmatched_before(
+      index : Int32,
+      node : Domain::Node,
+      combinator : Descendant,
+      from : Domain::Node?,
+    ) : {String, Int32}?
       compound = compounds[index - 1]
       unmatched = {compound.to_s, index}
       below = node
       while owner = below.owner
         if compound.matches?(owner) && holds?(compound, below)
-          unmatched = unmatched(index - 1, owner)
+          unmatched = unmatched(index - 1, owner, from)
           return nil unless unmatched
         end
 
@@ -126,24 +137,34 @@ module Bake::Syntax
     end
 
     # `>`: the owner alone.
-    private def unmatched_before(index : Int32, node : Domain::Node, combinator : Child) : {String, Int32}?
+    private def unmatched_before(
+      index : Int32,
+      node : Domain::Node,
+      combinator : Child,
+      from : Domain::Node?,
+    ) : {String, Int32}?
       compound = compounds[index - 1]
       owner = node.owner
       return {compound.to_s, index} unless owner && compound.matches?(owner) && holds?(compound, node)
 
-      unmatched(index - 1, owner)
+      unmatched(index - 1, owner, from)
     end
 
     # `x::ref -> node`: the nodes whose ref, the compound's `::ref`, points
     # at `node`.
-    private def unmatched_before(index : Int32, node : Domain::Node, combinator : Cross) : {String, Int32}?
+    private def unmatched_before(
+      index : Int32,
+      node : Domain::Node,
+      combinator : Cross,
+      from : Domain::Node?,
+    ) : {String, Int32}?
       compound = compounds[index - 1]
       unmatched = {compound.to_s, index}
       part = compound.pseudo_node || return unmatched
       node.referring(part.name).each do |referrer|
         next unless compound.matches?(referrer)
 
-        unmatched = unmatched(index - 1, referrer)
+        unmatched = unmatched(index - 1, referrer, from)
         return nil unless unmatched
       end
 

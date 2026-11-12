@@ -17,7 +17,7 @@ module Bake::Functions
 
     def nodes(call : Syntax::Value, scope : Domain::Node) : Array(Domain::Node)
       scope.self_and_descendants[1..].select do |node|
-        node.attached? && call.selectors.any?(&.matches?(node))
+        node.attached? && call.selectors.any?(&.matches?(node, scope))
       end
     end
   end

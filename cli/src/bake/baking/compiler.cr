@@ -151,7 +151,7 @@ module Bake::Baking
 
       return Refs.check(node_type, field, declaration, auto, @selectors) if node_type.references.has_key?(field)
 
-      list_function(value).check(declaration, node_type.items[field]?) if value.kind.call?
+      list_function(value).check(declaration, node_type.items[field]?, @selectors) if value.kind.call?
       unless auto
         (node_type.items[field]? || node_type.types[field]?).try { |types| ValueChecker.check(declaration, types) }
       end
@@ -174,7 +174,7 @@ module Bake::Baking
       order : ResolvedOrder,
       steps : Array(Step),
     ) : Nil
-      ChildNodes.check(declaration, child, list)
+      ChildNodes.check(declaration, child, list, @selectors)
       value = declaration.value
       built = @layers.resolve(order, declaration.order)
       cleared = JSON::Any.new(nil) if value.kind.null?

@@ -3,8 +3,9 @@
 The item in progress, from the language maturization milestone of
 [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** the first task under Before closing, `exclude(select(...))`,
-its specs first. No grammar probe until the wrap-up, which runs one.
+**Pick up here:** the first task under Before closing, the parsers' split, a
+refactoring with the suite staying green. No grammar probe until the wrap-up,
+which runs one.
 
 ## bake: CSS-ify Schema Syntax
 
@@ -23,9 +24,6 @@ expected error or warning carries its [errors.md](docs/language/errors.md) code
 and wording. `evals/baked-coverage/` and `agent_docs_spec.cr` stay pending
 until Wrap up.
 
-- [ ] `exclude(select(...))`, removing list items too, each list's numbers never
-      reused until it's emptied ([tree.md](docs/language/tree.md#id)), so a
-      removal changes no other item's generated ID
 - [ ] the parsers of rule, selector, declaration and value split by the parser
       rule in [docs/architecture.md](docs/architecture.md) (`SelectorParser`,
       `SubtypeSelectorParser`, `DeclarationParser`, `ValueParser`), counted over

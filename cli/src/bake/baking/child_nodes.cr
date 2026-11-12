@@ -25,15 +25,19 @@ module Bake::Baking
 
     # `ui-route: auto;`, `{ ... }`, `empty` or `none;`; a list takes items,
     # `{ ... }, { ... }`, and `exclude()` its items' node type.
-    def self.check(declaration : Syntax::Declaration, child : Domain::NodeType, list : Bool) : Nil
+    def self.check(
+      declaration : Syntax::Declaration,
+      child : Domain::NodeType,
+      list : Bool,
+      selectors : SelectorChecker,
+    ) : Nil
       value = declaration.value
-      auto = ValueChecker.auto?(value)
       if value.kind.call?
         unbuilt = Diagnostics::NotSupportedError.new(value.position, "#{value.text}()")
         function = Functions::LISTS[value.text]? || raise unbuilt
-        function.check(declaration, list ? [child.keyword] : nil)
+        return function.check(declaration, list ? [child.keyword] : nil, selectors, nodes: true)
       end
-      return if auto || value.kind.null? || value.kind.empty? || value.kind.block?
+      return if ValueChecker.auto?(value) || value.kind.null? || value.kind.empty? || value.kind.block?
 
       raise TypeMismatchError.new(
         value.position,
@@ -69,7 +73,7 @@ module Bake::Baking
       return trace.record(node, step, Output::Explainer::REMOVED, unchanged: true) if cleared && !existing
 
       if existing
-        tree.detach(existing)
+        cleared ? tree.remove(existing) : tree.detach(existing)
         index.remove(existing)
       end
 
@@ -100,12 +104,33 @@ module Bake::Baking
         node.json[field] = JSON::Any.new([] of JSON::Any)
         return trace.record(node, step, Output::Explainer::ADDED, EMPTIED)
       end
-      return clear(step, node, field, tree, index, trace) unless step.declaration.value.kind.block?
+      value = step.declaration.value
+      return exclude(step, node, field, tree, index, trace) if value.kind.call?
+      return clear(step, node, field, tree, index, trace) unless value.kind.block?
 
       step.declaration.values.each do |block|
         index.add(tree.build(node_type, node, field, block.position))
         trace.record(node, step, Output::Explainer::ADDED)
       end
+    end
+
+    # `exclude(select(...))`: the items among the nodes it's given, out of the
+    # tree; every other item keeps its number, and so its ID.
+    private def self.exclude(
+      step : Step,
+      node : Domain::Node,
+      field : String,
+      tree : Domain::Tree,
+      index : NodeIndex,
+      trace : Trace,
+    ) : Nil
+      taken = node.items(field) & Functions::Exclude.new.nodes(step.declaration.value, node)
+      taken.each do |item|
+        tree.remove(item)
+        index.remove(item)
+      end
+
+      trace.record(node, step, Output::Explainer::REMOVED, unchanged: taken.empty?)
     end
 
     # The value `empty` leaves a list, as inspect reads it.
@@ -126,9 +151,10 @@ module Bake::Baking
       unchanged = emptied ? held.try(&.empty?) == true : held.nil?
       unless unchanged
         node.items(field).each do |item|
-          tree.detach(item)
+          tree.remove(item)
           index.remove(item)
         end
+        node.restart_numbers(field)
         emptied ? (node.json[field] = JSON::Any.new([] of JSON::Any)) : node.json.delete(field)
       end
 

@@ -11,8 +11,14 @@ module Bake::Functions
   # the run applies it to the list a node holds.
   abstract struct ListFunction < Function
     # Checks a declaration calling it, `items` the types of the list it's
-    # given to, nil when its attribute isn't a list.
-    abstract def check(declaration : Syntax::Declaration, items : Array(String)?) : Nil
+    # given to, nil when its attribute isn't a list; `nodes` when the list
+    # holds nodes, child nodes or refs, `items` naming their node type.
+    abstract def check(
+      declaration : Syntax::Declaration,
+      items : Array(String)?,
+      selectors : Baking::SelectorChecker,
+      nodes : Bool = false,
+    ) : Nil
 
     # What a list holding `held` becomes, given `values`; nil leaves it as
     # it is.

@@ -21,10 +21,14 @@ module Bake::Baking
         raise NoEmptyValueError.new(value.position, declaration.property, TYPE)
       end
       return if auto || value.kind.null? || value.kind.empty?
+
+      pointed = Domain::Naming.kebab(node_type.references[field])
+      if function = Functions::LISTS[value.text]?
+        return function.check(declaration, node_type.items.has_key?(field) ? [pointed] : nil, selectors, nodes: true)
+      end
       return Functions.check_nodes(value, selectors) if value.kind.call?
 
       given = Domain::Naming.article(ValueChecker::LITERALS[value.kind]? || value.kind.to_s.downcase)
-      pointed = Domain::Naming.kebab(node_type.references[field])
       raise TypeMismatchError.new(value.position, declaration.property, [pointed], given)
     end
 
@@ -34,6 +38,8 @@ module Bake::Baking
       field = node.node_type.field(step.name) || return
       node_type = Domain::Naming.kebab(node.node_type.references[field])
       value = step.declaration.value
+      return exclude(step, node, field, trace) if Functions::LISTS.has_key?(value.text)
+
       targets = Functions.nodes(value, node)
       list = node.node_type.items.has_key?(field)
       return errors << TooManyNodesError.new(value.position, step.name, node_type, targets) if !list && targets.size > 1
@@ -51,6 +57,19 @@ module Bake::Baking
       node.edit_field(step.name, given)
       node.link(field, targets)
       trace.record(node, step, Trace::EDITED, given.to_json)
+    end
+
+    # `exclude(select(...))` on a list of refs: the refs to the nodes it's
+    # given out of the list, the nodes staying where they are.
+    private def self.exclude(step : Step, node : Domain::Node, field : String, trace : Trace) : Nil
+      held = node.referenced(field)
+      kept = held - Functions::Exclude.new.nodes(step.declaration.value, node)
+      trace.start_field(node, step.name)
+      return trace.record(node, step, Output::Explainer::REMOVED, unchanged: true) if kept.size == held.size
+
+      node.edit_field(step.name, JSON::Any.new(kept.map { |target| JSON::Any.new(target.ref_id) }))
+      node.link(field, kept)
+      trace.record(node, step, Output::Explainer::REMOVED)
     end
   end
 end

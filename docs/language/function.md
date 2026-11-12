@@ -2,8 +2,9 @@
 
 > [!WARNING]
 >
-> Not built yet: every call but `exclude()` on a list of values, and `select()`
-> and `first()` giving a ref its nodes.
+> Not built yet: `attr()`, `part()`, `var()`, `add()`, the text functions, the
+> list functions but `first()` giving a ref its node, `from-keys()`, and
+> `select()` anywhere but in a ref or `exclude()`.
 
 A [value](declaration.md#values) can call a function. Functions are the
 standard library's, and sheets never define them; `bake check` checks their

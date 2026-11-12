@@ -272,9 +272,11 @@ from the first digit and inspect can show them short (`Id#shown`). The
 prefix (`Id.prefix?`) narrows by node type instead.
 
 A rule builds a child node with `Tree#build`, a list's item too, given its
-block, last in `nodes`, and a renewal, `empty` or `none` detaches the old one, a
-list's items each, which keeps its place there, so a replay's indexes still
-match.
+block, last in `nodes`, and a renewal detaches the old one, which keeps its
+place there, so a replay's indexes still match. `exclude()`, `empty` or `none`
+removes it for good (`Tree#remove`), dropping it from every ref naming it. A
+list's item takes the next number its owner gives the list (`Node#next_number`),
+never one an item took before, until the list is emptied.
 
 `Compiler` checks every rule against the schema, `SelectorChecker` its
 selectors' node types and subtype selectors, nested ones against the node type
@@ -321,12 +323,12 @@ can't be known before it runs. Inspect lets every line since a list was last
 emptied stand.
 
 A ref's step (`Action::Ref`) asks a node function (`Functions::NodeFunction`:
-`select()`, and `first()` of it) for nodes from the rule's node, and `Refs`
-links them, checking their number and type, as `ChildNodes` does for child
-nodes. Each node keeps the nodes its refs name and those naming it
-(`Node#link`), so a selector follows a ref and `->` walks back from where it
-lands. At the end, each node a ref names gets its generated ID written, as an
-exported ref names it.
+`select()`, and `first()` of it, a `>` opening its selector stepping from the
+rule's node) for nodes from the rule's node, and `Refs` links them, checking
+their number and type, as `ChildNodes` does for child nodes. Each node keeps the
+nodes its refs name and those naming it (`Node#link`), so a selector follows a
+ref and `->` walks back from where it lands. At the end, each node a ref names
+gets its generated ID written, as an exported ref names it.
 
 For `inspect`, it also records every change in a `Trace`: fields edited, marks
 and child nodes added and removed, each with its rule and order, its step and

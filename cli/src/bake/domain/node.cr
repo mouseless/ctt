@@ -28,6 +28,9 @@ module Bake::Domain
     # The nodes beside it, for a node with no owner: the tree's roots.
     property roots = [] of Node
     @generated : Id?
+    # Each list's next item number, past every number given since the list
+    # was last emptied, so a removal changes no other item's ID.
+    @numbers = {} of String => Int32
 
     def initialize(
       @node_type : NodeType,
@@ -122,6 +125,47 @@ module Bake::Domain
       key = field_key(name)
 
       children.find { |child| child.attribute == key && child.item.nil? }
+    end
+
+    # The number the next item added to a list takes.
+    def next_number(attribute : String) : Int32
+      number = @numbers[attribute]? || numbered(attribute)
+      @numbers[attribute] = number + 1
+
+      number
+    end
+
+    # Before an item leaves the list, so its number isn't given again.
+    def keep_numbers(attribute : String) : Nil
+      @numbers[attribute] ||= numbered(attribute)
+    end
+
+    # Once the list is emptied, numbers start again from 0.
+    def restart_numbers(attribute : String) : Nil
+      @numbers.delete(attribute)
+    end
+
+    private def numbered(attribute : String) : Int32
+      items(attribute).compact_map(&.item).max?.try(&.+(1)) || 0
+    end
+
+    # Drops the node, taken out of the tree, from every ref naming it, its
+    # ref ID too, as a ref naming no node is dropped.
+    def unreference : Nil
+      referrers.each do |id, referring|
+        referring.each do |referrer|
+          field = referrer.node_type.references.each_key.find { |key| Names.id(key) == id } || next
+          kept = referrer.references[id] - [self]
+          referrer.references[id] = kept
+          ids = kept.map { |target| JSON::Any.new(target.ref_id) }
+          if referrer.node_type.items.has_key?(field)
+            referrer.json[field] = JSON::Any.new(ids)
+          else
+            referrer.json.delete(field)
+          end
+        end
+      end
+      referrers.clear
     end
 
     # Points a ref at `targets`, each of which learns it's pointed at.
