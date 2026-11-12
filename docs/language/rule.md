@@ -55,8 +55,7 @@ Map and target rules see the source tree once every source rule has run
 ([Transformation](transformation.md)). Their selectors, `#x`, `.x` and `[x]`,
 read a target node's source, so on a node with none, written in place or
 imported, they never match, and its type alone selects it
-([Transformation](transformation.md#in-place-and-imported-nodes)). A run checks
-the syntax whole, and with no `@export` writes nothing.
+([Transformation](transformation.md#in-place-and-imported-nodes)).
 
 ## Nested rules
 

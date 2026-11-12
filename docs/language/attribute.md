@@ -34,12 +34,12 @@ is a [name](sheet.md#names):
 > [!NOTE]
 >
 > CSS has two kinds of type: an element type, which a type selector names, and a
-> data type, such as `<length>`, which a value has. It needs no word for both, as
-> a property never holds an element.
+> data type, such as `<length>`, which a value has. It needs no word for both,
+> as a property never holds an element.
 >
 > An attribute can hold a node, so the language adds one: an attribute type is a
-> data type for a value, e.g. `string` or a literal, or a node type for a node, a
-> child node's or a ref's. Where plain "type" could mean either, the docs say
+> data type for a value, e.g. `string` or a literal, or a node type for a node,
+> a child node's or a ref's. Where plain "type" could mean either, the docs say
 > which.
 
 ```css
@@ -188,7 +188,8 @@ badge { settings: empty; }   /* {} */
 `|` joins types into a union, and an enum joins strings the same way. Rules give
 an enum's value as a string, e.g. `severity: "high";`.
 
-`json` takes literal JSON, as [declarations](declaration.md) write it, or what a
+`json` holds free-form data no node type describes, so no selector walks into
+it. It takes literal JSON, as [declarations](declaration.md) write it, or what a
 function gives, e.g. [`from-keys()`](function.md#from-keys). In a schema file, a
 property with no `type`, `{}`, is `json` too, and a `null` among a property's
 types makes it optional, as `?` does.

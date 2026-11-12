@@ -1,7 +1,13 @@
 expected:
 - code: reads-later
   file: main.bake
-  line: 19
+  line: 21
   column: 7
   severity: warning
-  message: "reads '.marked', which main.bake:21:3 marks later at the same order"
+  message: "reads '.marked', which main.bake:23:3 marks later at the same order; give one of them an order to say which runs first"
+- code: reads-later
+  file: main.bake
+  line: 25
+  column: 7
+  severity: warning
+  message: "reads '.unmarked', which main.bake:27:3 unmarks later at the same order; give one of them an order to say which runs first"

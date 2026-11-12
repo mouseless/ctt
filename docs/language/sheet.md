@@ -16,6 +16,9 @@ typical entry sheet:
 /* settings and custom properties */
 @config { ... }
 
+/* tiers and levels: which rule runs first */
+@layer { ... }
+
 /* the source tree: its shape and data, and what this sheet adds to the shape */
 @import source {
   schema: "...";
@@ -172,7 +175,8 @@ order\.line          /* a dot inside a name */
 ```
 
 A custom property's name is a name after `--`, as in CSS, e.g.
-`--base-namespace`.
+`--base-namespace`. How a name meets the tree's keys, `ui-route` as `uiRoute`,
+is under [Attribute](attribute.md#example).
 
 ---
 
@@ -184,4 +188,5 @@ A custom property's name is a name after `--`, as in CSS, e.g.
 - [Schema](schema.md)
 - [Tree](tree.md)
 - [Rule](rule.md)
+- [Target](target.md)
 - [Export](export.md)

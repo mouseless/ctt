@@ -61,6 +61,17 @@ starts from its [source](tree.md#target-tree). A list of nodes merges as any
 }
 ```
 
+It gives the nodes there when its rule runs, and a later rule changing them
+never [warns](errors.md#reads-later), on purpose: acting on what's there, then
+adding to it, is a sheet's intent as often as not:
+
+```css
+@source {
+  class#order { properties: exclude(select(> property#total)); }   /* the tree's total out */
+  class#order { properties: { id: "total"; }; }                    /* then a fresh one in */
+}
+```
+
 ## `exclude()`
 
 ```text
@@ -108,9 +119,9 @@ node, `:scope` when left out, and nesting walks. On a target node it reads its
 [source](tree.md#target-tree):
 
 ```css
-attr(id)                   /* the node's ID */
-attr(id of attr(class))    /* its parent class's ID */
-attr(label, attr(id))      /* its label, or its ID without one */
+attr(id)                       /* the node's ID */
+attr(id of attr(class))        /* its parent class's ID */
+attr(label, attr(id))          /* its label, or its ID without one */
 attr(id of select(property))   /* each property's ID */
 ```
 

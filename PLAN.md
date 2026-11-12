@@ -3,8 +3,8 @@
 The item in progress, from the language maturization milestone of
 [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** the first task under Before closing, the settled points not
-in the docs yet. No grammar probe until the wrap-up, which runs one.
+**Pick up here:** Before closing is done; the first task under Wrap up,
+revisiting `error:`. No grammar probe until the wrap-up, which runs one.
 
 ## bake: CSS-ify Schema Syntax
 
@@ -22,23 +22,6 @@ Each task is a bulk, specs then code, at most five cases, each reviewed; an
 expected error or warning carries its [errors.md](docs/language/errors.md) code
 and wording. `evals/baked-coverage/` and `agent_docs_spec.cr` stay pending
 until Wrap up.
-
-- [ ] the settled points not in the docs yet: in
-      [cross-link.md](docs/language/cross-link.md#roles), a far end's attribute
-      merging with a role's of the same type (role-conflict covers only another
-      type), and a rule's `label: none` on a reached far end sorting with the
-      relation's write, the last winning
-- [ ] which of the design's reasons the docs give a reader, as plain facts: the
-      target built whole, as an export's rules select on the built tree; only a
-      relation has an opposite; `~` on the source side only, for performance, no
-      re-matching keeping the target build a single pass (revisit if a sheet
-      truly needs the target's own structure); inline data free-form JSON;
-      inline node types (`data-table--column`), as baked has such pairs, with no
-      better name without magic; numbers and operators waiting for a sheet
-      needing them
-- [ ] go over every page of [docs/language/](docs/language/README.md) and do
-      what can be done before closing this item, refactorings and structure
-      changes included
 
 ### Wrap up
 

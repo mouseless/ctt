@@ -154,7 +154,8 @@ The far end gets its role while the relation reaches it, or when a rule marks
 it: a mark, or a child node when a node type named after the role exists, e.g.
 `label { localized: true; }`. A role is writable: a rule may mark one with no
 relation, and edit its attributes as any node's; removing the relation leaves a
-mark a rule wrote.
+mark a rule wrote. A rule's `none` on a far end the relation reaches sorts with
+the relation's write by order, the last winning.
 
 ```css
 @source {
@@ -172,7 +173,17 @@ but two cases are a build [error](errors.md#role-conflict):
 @source schema {
   class { base: rel(class, base)?; }          /* the role shares its relation's name, on class */
   class { label: rel(property, label)?; }
-  property { label: string?; }                /* the far end already has a label of another class */
+  property { label: string?; }                /* the far end already has a label of another type */
+}
+```
+
+A far end declaring the role's name with the role's own type holds one
+attribute, which both the relation and rules write:
+
+```css
+@source schema {
+  class { label: rel(property, label)?; }
+  property { label: mark?; }   /* the same type: one attribute, no conflict */
 }
 ```
 

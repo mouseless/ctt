@@ -95,11 +95,10 @@ class#order { tags: exclude(select(> tag:first-child)); }   /* a out; b keeps 1,
 class#order { tags: { text: "c"; }; }                       /* c 2 */
 ```
 
-A generated ID is unique among its siblings, and the same tree gives the same
-IDs. It's a shadow attribute, as the [parent](#parent) is: a selector tests it
-and `attr()` reads it, while no rule gives it and the node's JSON never holds
-it. Only an exported ref to such a node writes it, as its value, and as the
-node's ID when the node is exported too:
+A generated ID is unique among its siblings. It's a shadow attribute, as the
+[parent](#parent) is: a selector tests it and `attr()` reads it, while no rule
+gives it and the node's JSON never holds it. Only an exported ref to such a node
+writes it, as its value, and as the node's ID when the node is exported too:
 
 ```text
 :root
@@ -150,8 +149,9 @@ A ref ID joins the IDs of a node's ancestors and its own with `.`:
 
 The language builds ref IDs for its own use: rules can't read or match one, and
 one is never exported, except as the value of an exported ref or relation.
-[`bake inspect`](../inspect.md)'s `--id` takes one, a generated ID shortened as
-`#` takes it, e.g. `Order.x23fd9a`; a prefix two siblings share names both.
+[`bake inspect`](../inspect.md)'s `--id` takes one, and a message names a node
+by one, a generated ID shortened as `#` takes it, e.g. `Order.x23fd9a`; a prefix
+two siblings share names both.
 
 ## Parent
 

@@ -143,7 +143,6 @@ class { aliases: "Sale", auto; }               /* error */
 class { aliases: "Sale"; aliases: auto; }      /* two declarations */
 ```
 
-
 ## Phases
 
 A declaration's phase is never written; its attribute's type decides it. Builds
@@ -207,7 +206,7 @@ class#order {
 ## Building child nodes
 
 On a node that doesn't have the child node yet, its `{ ... }` is short for two
-rules, one per [phase](#phases):
+rules, one per [phase](#phases), building it empty, then giving what it says:
 
 ```css
 class#order {
@@ -216,7 +215,7 @@ class#order {
 
 /* says the same, while class#order has no ui-data */
 class#order {
-  ui-data: auto;                  /* build: the node, with its ID */
+  ui-data: {};                    /* build: an empty node, with its ID */
   > ui-data { visible: false; }   /* configure: its attributes */
 }
 ```

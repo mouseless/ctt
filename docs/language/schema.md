@@ -81,8 +81,9 @@ data-table {
 ```
 
 A node type can be written inline, inside the one holding it, as `column` is
-above. It then belongs to that type, and rules name it after both, e.g.
-`data-table--column`, so another type's `column` is a different one.
+above. It then belongs to that type, and rules always name it after both, e.g.
+`data-table--column`, never `column` alone: a name means the same node type
+wherever it's written, and another type's `column` is a different one.
 
 Attributes at a block's top level belong to the root, as `pages` does in the
 `@target` schema at the top.

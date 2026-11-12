@@ -1,0 +1,31 @@
+/* CASE: An order between a reader and the rule editing what it reads says which runs first, so neither warns; only a build reading a configure in its tier does. */
+
+@source schema {
+  nodes: node*;
+
+  node {
+    id: string;
+    flag: mark?;
+    seen: mark?;
+    label: string?;
+    note: string?;
+    kept: string?;
+  }
+}
+
+@source tree {
+  "nodes": [
+    { "id": "Plain", "flag": true, "label": "tree", "kept": "tree" }
+  ]
+}
+
+@source {
+  node.flag !-10 { seen: auto; }        /* a build before the build below: sees the tree's flag */
+  node { flag: none; }
+
+  node[label] !+10 { note: "later"; }   /* a configure after the configure below: sees label gone */
+  node { label: none; }
+
+  node[kept] !-10 { note: "earlier"; }  /* a configure before the configure below: sees the tree's kept */
+  node { kept: "rule"; }
+}

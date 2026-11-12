@@ -4,10 +4,10 @@ expected:
   line: 22
   column: 7
   severity: warning
-  message: "reads '.held', which main.bake:26:3 builds later at the same order"
+  message: "reads '.held', which main.bake:26:3 builds later at the same order; give one of them an order to say which runs first"
 - code: reads-later
   file: main.bake
   line: 24
   column: 7
   severity: warning
-  message: "reads 'held.path', which main.bake:26:16 edits later at the same order"
+  message: "reads 'held.path', which main.bake:26:16 edits later at the same order; give one of them an order to say which runs first"

@@ -56,7 +56,7 @@ them in place instead is on [Schema](schema.md) and [Tree](tree.md):
 }
 ```
 
-Several files merge: schemas as [JSON](schema.md), trees
+Several files merge: schemas [by key](schema.md), trees
 [by ID](tree.md#merging).
 
 A single file list can stand alone, its braces and colon dropped, as the first

@@ -17,9 +17,9 @@ it.
 ## Target tree
 
 The target tree is built only when something needs it, an `@export target` or
-[`bake inspect`](../inspect.md), and then whole, depth first from its root,
-before any [export](export.md) runs, each node in the
-[phases](declaration.md#phases) its attributes take:
+[`bake inspect`](../inspect.md), and then whole, depth first from its root, each
+node in the [phases](declaration.md#phases) its attributes take, before any
+[export](export.md) runs, so an export's rules select on the finished tree:
 
 1. A node's type is known on entering it, from its schema or from a target rule
    on its parent.

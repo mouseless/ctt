@@ -6,8 +6,9 @@ module Bake::Baking
   class OrderWarnings
     CODE = "reads-later"
     # How a warning says what a rule giving the value does, by its action;
-    # any other edits.
-    VERBS = {Action::Mark => "marks", Action::Child => "builds"}
+    # any other edits, and a mark's `none` or `false` unmarks.
+    VERBS   = {Action::Mark => "marks", Action::Child => "builds"}
+    UNMARKS = "unmarks"
 
     # An attribute a selector reads: the selector reading it, where a warning
     # points, the name as the selector writes it, `.entity` or `held.path`,
@@ -78,12 +79,13 @@ module Bake::Baking
       [] of Read
     end
 
-    # "reads '.entity', which main.bake:3:3 marks later at the same order",
-    # as the selector writes what it reads.
+    # "reads '.entity', which main.bake:3:3 marks later at the same order;
+    # give one of them an order ...", as the selector writes what it reads.
     private def unseen_warning(read : Read, step : Step, editor : Step) : Diagnostics::Diagnostic
       verb = VERBS[editor.action]? || "edits"
+      verb = UNMARKS if editor.action.mark? && editor.value.try { |value| value.raw.nil? || value.raw == false }
       advice = if editor.key == step.key
-                 "later at the same order"
+                 "later at the same order; give one of them an order to say which runs first"
                else
                  "after this build, in the configure phase; build it in a later tier"
                end
@@ -93,12 +95,13 @@ module Bake::Baking
       Diagnostics::Diagnostic.at(read.simple_selector.position, Diagnostics::Diagnostic::WARNING, text, code: CODE)
     end
 
-    # A build, a mark or `exclude()` on a list of them, is seen unless one
-    # later at the same order.
+    # At the same order, the writer written later is unseen. Across orders,
+    # their order says which runs first, but a build never sees a configure
+    # in its tier, as phases outrank levels and offsets.
     private def unseen?(reader : Step, editor : Step) : Bool
       return editor.sequence > reader.sequence if editor.key == reader.key
 
-      !editor.build && !reader.tier.nil? && reader.tier == editor.tier
+      reader.build && !editor.build && !reader.tier.nil? && reader.tier == editor.tier
     end
   end
 end

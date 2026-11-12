@@ -494,7 +494,8 @@ builds later, an attribute that one edits later, or a custom property that an
 [`add()`](function.md#add) changes later, as the rule never sees it. So is a
 build reading an attribute that a configure in its tier edits, since configures
 run after the tier's builds. It points at the selector, or at the `var()`, and
-names the rule giving the value, a block's by its `{`.
+names the rule giving the value, a block's by its `{`. A
+[`select()`](function.md#select) never warns, on purpose.
 
 ```css
 @source {
@@ -506,11 +507,12 @@ names the rule giving the value, a block's by its `{`.
 ```
 
 ```text
-main.bake:2:8: warning: reads '.entity', which main.bake:3:3 marks later at the same order [reads-later]
+main.bake:2:8: warning: reads '.entity', which main.bake:3:3 marks later at the same order; give one of them an order to say which runs first [reads-later]
 main.bake:5:17: warning: reads 'path', which main.bake:4:27 edits after this build, in the configure phase; build it in a later tier [reads-later]
 ```
 
-Give the reading rule a later order, or, for a build, a later tier
+Give the reading rule a later order to see the write, or an earlier one when
+reading first is the intent; for a build reading a configure, a later tier
 ([Layer](layer.md#run-flow)):
 
 ```css
@@ -777,10 +779,11 @@ page { path: "orders"; }
 
 A value of a type its attribute doesn't take, given by a rule, `exclude()`'s
 included, or read from a tree, JSON given to a single-value attribute neither
-typed `json` nor a node included, or `empty` given to a boolean, an enum, a
-union or a single ref, which have no empty value. The message names a value by
-its type, any number as a number, whether a sheet or a tree gives it; an integer
-given a fraction names the fraction.
+typed `json` nor a node included, a node's block given to an attribute holding
+data, or `empty` given to a boolean, an enum, a union or a single ref, which
+have no empty value. The message names a value by its type, any number as a
+number, whether a sheet or a tree gives it; an integer given a fraction names
+the fraction.
 
 ```css
 column { width: "wide"; }

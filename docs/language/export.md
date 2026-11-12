@@ -169,8 +169,8 @@ A node writes its attributes, and an attribute, `::x`, itself under its key:
 
 ### Attributes
 
-`attributes` says which kinds of attribute a node writes, and
-[`exclude()`](function.md#exclude) takes kinds out:
+`attributes` says which attribute types a node writes, and
+[`exclude()`](function.md#exclude) takes types out:
 
 ```css
 @export source tree {

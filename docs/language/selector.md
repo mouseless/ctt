@@ -386,8 +386,9 @@ type.
 > [!IMPORTANT]
 >
 > `~` is for source nodes only. A target node is matched once, when it's built,
-> against its path and its source; what grows around it later must not change
-> that. On a target node it's a build [error](errors.md#source-only-selector).
+> against its path and its source, so the target builds in one pass; what grows
+> around it later must not change that. On a target node it's a build
+> [error](errors.md#source-only-selector).
 
 ---
 
