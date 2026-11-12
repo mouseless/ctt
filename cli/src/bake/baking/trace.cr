@@ -60,11 +60,13 @@ module Bake::Baking
       @misses[{rule.position, node.index}]?
     end
 
-    # The tree's value of a field, logged the first time a rule changes it.
-    def start_field(node : Domain::Node, name : String, value : JSON::Any) : Nil
+    # The tree's value of a node's attribute, logged before the first step on
+    # it, whether the step changes it or not.
+    def start_field(node : Domain::Node, name : String) : Nil
+      return unless recording?
       return if entries(node).any?(&.subject.==(name))
 
-      log(node, TraceEntry.new(FROM_TREE, name, nil, nil, [] of Int32, value.to_json))
+      node.field(name).try { |value| log(node, TraceEntry.new(FROM_TREE, name, nil, nil, [] of Int32, value.to_json)) }
     end
 
     # What a step did to a node, if recording.

@@ -65,9 +65,8 @@ module Bake::Baking
 
       existing = node.child(step.name)
       cleared = step.value.try(&.raw.nil?)
-      if (step.auto && existing) || (cleared && !existing)
-        return trace.record(node, step, Output::Explainer::ADDED, unchanged: true)
-      end
+      return trace.record(node, step, Output::Explainer::ADDED, unchanged: true) if step.auto && existing
+      return trace.record(node, step, Output::Explainer::REMOVED, unchanged: true) if cleared && !existing
 
       if existing
         tree.detach(existing)
@@ -112,7 +111,8 @@ module Bake::Baking
     # The value `empty` leaves a list, as inspect reads it.
     EMPTIED = "[]"
 
-    # `empty` or `none` on a list: its items out of the tree.
+    # `empty` or `none` on a list: its items out of the tree; on a list
+    # already empty, or none at all for `none`, it changes nothing.
     private def self.clear(
       step : Step,
       node : Domain::Node,
@@ -121,17 +121,18 @@ module Bake::Baking
       index : NodeIndex,
       trace : Trace,
     ) : Nil
-      node.items(field).each do |item|
-        tree.detach(item)
-        index.remove(item)
-      end
       emptied = step.declaration.value.kind.empty?
-      if emptied
-        node.json[field] = JSON::Any.new([] of JSON::Any)
-      else
-        node.json.delete(field)
+      held = node.json[field]?.try(&.as_a?)
+      unchanged = emptied ? held.try(&.empty?) == true : held.nil?
+      unless unchanged
+        node.items(field).each do |item|
+          tree.detach(item)
+          index.remove(item)
+        end
+        emptied ? (node.json[field] = JSON::Any.new([] of JSON::Any)) : node.json.delete(field)
       end
-      trace.record(node, step, Output::Explainer::REMOVED, emptied ? EMPTIED : "null")
+
+      trace.record(node, step, Output::Explainer::REMOVED, emptied ? EMPTIED : "null", unchanged: unchanged)
     end
   end
 end

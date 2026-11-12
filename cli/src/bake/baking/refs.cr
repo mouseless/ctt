@@ -45,12 +45,9 @@ module Bake::Baking
       targets = node.referenced(field) | targets if list
       ids = targets.map { |target| JSON::Any.new(target.ref_id) }
       given = list ? JSON::Any.new(ids) : (ids.first? || JSON::Any.new(nil))
+      trace.start_field(node, step.name)
       return trace.record(node, step, Trace::EDITED, given.to_json, unchanged: true) if node.json[field]? == given
 
-      if trace.recording?
-        before = node.field(step.name)
-        trace.start_field(node, step.name, before) if before
-      end
       node.edit_field(step.name, given)
       node.link(field, targets)
       trace.record(node, step, Trace::EDITED, given.to_json)

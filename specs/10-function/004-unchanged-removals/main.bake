@@ -1,0 +1,33 @@
+/* CASE: A removal that finds nothing to remove hits and changes nothing, on every kind of attribute. */
+
+@import source schema "../../source.schema.json";
+
+@source schema {
+  node {
+    text: string?;
+    marked: mark?;
+    held: held?;
+    target: ref(node)?;
+    aliases: string*;
+    items: held*;
+  }
+
+  held {}
+}
+
+@source tree {
+  "nodes": [
+    { "id": "Bare" },
+    { "id": "Listed", "aliases": ["Sale"] }
+  ]
+}
+
+@source {
+  node#bare { text: none; }                       /* a primitive it lacks */
+  node#bare { marked: none; }                     /* a mark */
+  node#bare { held: none; }                       /* a child node */
+  node#bare { target: none; }                     /* a ref */
+  node#bare { items: none; }                      /* a list of child nodes */
+  node#bare { aliases: exclude("Sale"); }         /* a list it lacks */
+  node#listed { aliases: exclude("Absent"); }     /* a value the list lacks */
+}

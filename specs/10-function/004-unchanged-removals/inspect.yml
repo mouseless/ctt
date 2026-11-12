@@ -1,0 +1,57 @@
+- command: bake inspect source 'node#bare::text'
+  expected:
+  - nodes:
+    - node: Bare
+      names:
+      - name: text
+        history:
+        - {standing: true, action: remove, result: unchanged}
+- command: bake inspect source 'node#bare::marked'
+  expected:
+  - nodes:
+    - node: Bare
+      names:
+      - name: marked
+        history:
+        - {standing: true, action: remove, result: unchanged}
+- command: bake inspect source 'node#bare::held'
+  expected:
+  - nodes:
+    - node: Bare
+      names:
+      - name: held
+        history:
+        - {standing: true, action: remove, result: unchanged}
+- command: bake inspect source 'node#bare::target'
+  expected:
+  - nodes:
+    - node: Bare
+      names:
+      - name: target
+        history:
+        - {standing: true, action: remove, result: unchanged}
+- command: bake inspect source 'node#bare::items'
+  expected:
+  - nodes:
+    - node: Bare
+      names:
+      - name: items
+        history:
+        - {standing: true, action: remove, result: unchanged}
+- command: bake inspect source 'node#bare::aliases'
+  expected:
+  - nodes:
+    - node: Bare
+      names:
+      - name: aliases
+        history:
+        - {standing: true, action: remove, result: unchanged, value: Sale}
+- command: bake inspect source 'node#listed::aliases'
+  expected:
+  - nodes:
+    - node: Listed
+      names:
+      - name: aliases
+        history:
+        - {standing: true, action: remove, result: unchanged, value: Absent}
+        - {action: init, result: applied, value: [Sale]}

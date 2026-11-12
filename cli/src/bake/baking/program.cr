@@ -84,7 +84,9 @@ module Bake::Baking
       # A function works on the list as the node holds it.
       if function = step.function
         held = node.json[field]?.try(&.as_a?)
-        result = function.apply(held, value.as_a? || [value]) || return unchanged(step, node, trace)
+        result = function.apply(held, value.as_a? || [value])
+        # Taking out only values the list lacks, or from no list, changes nothing.
+        return unchanged(step, node, trace, value) if result.nil? || result.as_a == held
       end
       if field == node.node_type.id_field && (id = value.as_s?) && node.id_taken?(id)
         return errors << DuplicateIdError.new(step.rule.position, Domain::Naming.kebab(node.attribute.to_s), id)
@@ -99,11 +101,7 @@ module Bake::Baking
       # A removal with nothing to remove changes nothing.
       return unchanged(step, node, trace, value) if value.raw.nil? && !node.json.has_key?(field)
 
-      if trace.recording?
-        before = node.field(step.name)
-        trace.start_field(node, step.name, before) if before
-      end
-
+      trace.start_field(node, step.name)
       node.edit_field(step.name, given)
       trace.record(node, step, verb(step, value, node.node_type.items.has_key?(field)), value.to_json)
     end
@@ -122,6 +120,7 @@ module Bake::Baking
     # A hit that changed nothing: an `auto` that gave nothing, `value` added
     # to a list already holding it, or `none` on what the node lacks.
     private def unchanged(step : Step, node : Domain::Node, trace : Trace, value : JSON::Any? = nil) : Nil
+      trace.start_field(node, step.name)
       verb = value.try(&.raw.nil?) ? Output::Explainer::REMOVED : verb(step, nil)
       trace.record(node, step, verb, value.try(&.to_json), unchanged: true)
     end
