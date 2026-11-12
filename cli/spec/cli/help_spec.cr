@@ -22,6 +22,12 @@ describe "bake help" do
     actual.output.should start_with("# Language Specification\n")
   end
 
+  it "prints the human version with --human under an agent" do
+    actual = cli(["--agent", "--human", "help", "language"], scratch_dir)
+
+    actual.output.should start_with("# Language Specification\n")
+  end
+
   it "prints a topic with no agent version to an agent too" do
     actual = cli(["--agent", "help", "rule"], scratch_dir)
 

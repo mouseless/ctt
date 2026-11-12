@@ -23,8 +23,8 @@ bake help [<topic>]
 
 Under an agent (`AGENT`, `CLAUDECODE`, `CURSOR_AGENT`, `GEMINI_CLI`,
 `CODEX_SANDBOX`, `CLINE_ACTIVE` or `BAKE_AGENT=1`), bake prints one YAML
-document on stdout; `BAKE_AGENT=0` turns that off. `--format json` prints the
-same data as JSON.
+document on stdout; `--human` or `BAKE_AGENT=0` turns that off, for output a
+person reads. `--format json` prints the same data as JSON.
 
 ```yaml
 files: []

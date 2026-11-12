@@ -71,6 +71,7 @@ module Bake
       @mode = MODE_DEV
       @color = nil.as(String?)
       @agent = false
+      @human = false
       @help = false
       @libs = [] of String
       @timings = false
@@ -153,6 +154,10 @@ module Bake
           described("Run for an agent: --format yaml --color never, unless given; see Environment"),
         ) { @agent = true }
         options.on(
+          "--human",
+          described("Run for a person, even under an agent: no --agent preset, the people's docs"),
+        ) { @human = true }
+        options.on(
           "--timings",
           described("Print each stage's time on stderr: parse, prepare, run, write"),
         ) { @timings = true }
@@ -217,7 +222,7 @@ module Bake
       variables = {
         ENV_LIBS              => "Search paths after --lib, split like PATH",
         ENV_LINK_FORMAT       => "How locations link, with {host}, {path}, {line} and {column}",
-        ENV_AGENT             => "1 turns --agent on, 0 keeps it off",
+        ENV_AGENT             => "1 turns --agent on, 0 keeps it off, as --human does",
         ENV_ANY_AGENT         => "Set by an agent, with its name: turns --agent on",
         ENV_AGENTS.join(", ") => "Set by those agents: turn --agent on",
         ENV_GUEST             => "1 is --guest (not supported yet)",
@@ -300,10 +305,15 @@ module Bake
     # `--agent`'s preset fills in what the command line didn't say: YAML,
     # the cheapest to read, and no colour codes.
     private def apply_agent : Nil
-      return unless @agent || agent?
+      return unless for_agent?
 
       @format ||= FORMAT_YAML
       @color ||= COLOR_NEVER
+    end
+
+    # For an agent, unless `--human` says a person reads it.
+    private def for_agent? : Bool
+      !@human && (@agent || agent?)
     end
 
     # Under an agent: BAKE_AGENT=1, the `AGENT` variable an agent sets with its
@@ -512,7 +522,7 @@ module Bake
 
     # A doc, the agent's version under an agent.
     private def help_command : Int32
-      @output.print Help.new(@agent || agent?).render(@topic)
+      @output.print Help.new(for_agent?).render(@topic)
 
       EXIT_SUCCESS
     end

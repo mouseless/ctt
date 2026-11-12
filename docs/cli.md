@@ -42,6 +42,8 @@ up in each `--lib`, then `BAKE_LIB` (split like `PATH`).
 | `--format text\|json\|yaml`      | all       | text, or one document ([agents/cli.md](agents/cli.md))       |
 | `--color auto\|always\|never`    | all       | colours; auto colours a terminal                             |
 | `--lib <dir>`                    | all       | adds a search path; repeats                                  |
+| `--agent`                        | all       | YAML, no colours and the agents' docs; on under an agent     |
+| `--human`                        | all       | as for a person, even under an agent, as `BAKE_AGENT=0`      |
 | `--timings`                      | all       | prints each stage's time on stderr                           |
 | `-h`, `--help`                   | all       | prints every option                                          |
 | `--dry`                          | `run`     | writes nothing, saying what it would write                   |

@@ -110,7 +110,7 @@ describe "bake arguments" do
     actual = cli(["--help"], cwd)
 
     actual.output.should match(/^run:\n +--dry /m)
-    actual.output.should match(/^inspect:\n +--misses .*\n(?: .*\n)* +--id .*\n(?: .*\n)* +--limit N /m)
+    actual.output.should match(/^inspect:\n +--misses [^\n]*\n(?: [^\n]*\n)* +--id [^\n]*\n(?: [^\n]*\n)* +--limit N /m)
     actual.output.should match(/^check:\n +--skip-functions /m)
   end
 

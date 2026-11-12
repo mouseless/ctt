@@ -3,8 +3,8 @@
 The item in progress, from the language maturization milestone of
 [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** the first task under Wrap up, a `--human` flag. No grammar
-probe until the wrap-up, which runs one.
+**Pick up here:** the first task under Wrap up, an ASCII railroad for every
+keyword. No grammar probe until the wrap-up, which runs one.
 
 ## bake: CSS-ify Schema Syntax
 
@@ -25,8 +25,6 @@ until Wrap up.
 
 ### Wrap up
 
-- [ ] add a `--human` flag to cancel `--agent` or make sure it's human mode even
-      if in an agent environment
 - [ ] every keyword of [bake.ebnf.md](docs/bake.ebnf.md) has its ASCII
       railroad in its concept's file in
       [docs/language/](docs/language/README.md)

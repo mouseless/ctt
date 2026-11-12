@@ -50,6 +50,25 @@ describe "bake --agent" do
     ENV.delete("CLAUDECODE")
   end
 
+  it "runs as for a person with --human, even under an agent" do
+    cwd = project_from("12-export/001-export-tree")
+    ENV["CLAUDECODE"] = "1"
+
+    actual = cli(["--human", "--dry"], cwd)
+
+    actual.output.should eq("would write .baked/source.json\n")
+  ensure
+    ENV.delete("CLAUDECODE")
+  end
+
+  it "lets --human cancel --agent" do
+    cwd = project_from("12-export/001-export-tree")
+
+    actual = cli(["--agent", "--human", "--dry"], cwd)
+
+    actual.output.should eq("would write .baked/source.json\n")
+  end
+
   it "detects no agent with BAKE_AGENT=0" do
     cwd = project_from("12-export/001-export-tree")
     ENV["CLAUDECODE"] = "1"
