@@ -6,6 +6,9 @@ module Bake::Baking
     ANY_NODE_TYPE = "*"
 
     @node_types : Set(String)
+    # Each `.x` or selectors after `x` meeting a value in a compound naming
+    # no type, once.
+    getter warnings = [] of Diagnostics::Diagnostic
 
     def initialize(@schema : Domain::Schema?)
       @node_types = (@schema.try(&.keywords) || [] of String).to_set
@@ -88,12 +91,21 @@ module Bake::Baking
     end
 
     # `class.entty`, `class[rnk]`: a selector's attribute is the compound's
-    # node type's, or the ID, which every node has; one naming no node type skips
-    # nodes lacking it.
+    # node type's, or the ID, which every node has; one naming no node type
+    # skips nodes lacking it, and warns on each node type where it meets a
+    # value, which it skips too.
     private def check_attributes(compound : Syntax::Compound) : Nil
-      node_type = @schema.try(&.node_type(SelectorChecker.node_type_of(compound))) || return
+      schema = @schema || return
+      named = SelectorChecker.node_type_of(compound)
+      return check_attributes(schema.node_type(named) || return, compound.simple_selectors) if named != ANY_NODE_TYPE
 
-      check_attributes(node_type, compound.simple_selectors)
+      compound.simple_selectors.each do |simple_selector|
+        schema.node_types.each_value do |node_type|
+          error = value_error(node_type, simple_selector, " on #{node_type.keyword}") || next
+          warning = error.diagnostic.copy_with(severity: Diagnostics::Diagnostic::WARNING)
+          @warnings << warning unless @warnings.includes?(warning)
+        end
+      end
     end
 
     # Selectors nested in `.x(...)` or `[x ...]` read the node `x` holds or
@@ -108,6 +120,8 @@ module Bake::Baking
             check_attributes(reached, simple_selector.simple_selectors)
           end
         end
+
+        value_error(node_type, simple_selector).try { |error| raise error }
         named = simple_selector.is_a?(Selectors::ExtensionSelector | Selectors::AttributeSelector)
         next unless named || simple_selector.is_a?(Selectors::AttributeNodeSelector)
         next if node_type.field(simple_selector.name) || parent_node_type(node_type, simple_selector.name)
@@ -120,6 +134,39 @@ module Bake::Baking
           node_type.fields.map { |known| Domain::Naming.kebab(known) },
         )
       end
+    end
+
+    # `.x` on primitive data, or selectors after `x` on any value; `on` names
+    # the node type, in a warning.
+    private def value_error(
+      node_type : Domain::NodeType,
+      simple_selector : Selectors::ExtensionSelector,
+      on : String = "",
+    ) : Diagnostics::SheetError?
+      field = node_type.field(simple_selector.name) || return nil
+      return nil if node_type.extension?(field)
+
+      held, _ = node_type.value(field) || return nil
+      ExtensionSelectorError.new(simple_selector.position, simple_selector.name, held + on)
+    end
+
+    private def value_error(
+      node_type : Domain::NodeType,
+      simple_selector : Selectors::AttributeNodeSelector,
+      on : String = "",
+    ) : Diagnostics::SheetError?
+      field = node_type.field(simple_selector.name) || return nil
+      held, list = node_type.value(field) || return nil
+
+      SelectorOnValueError.new(simple_selector.simple_selectors.first.position, simple_selector.name, held + on, list)
+    end
+
+    # Any other selector reads no attribute's value.
+    private def value_error(
+      node_type : Domain::NodeType,
+      simple_selector : Selectors::SimpleSelector,
+      on : String = "",
+    ) : Nil
     end
 
     # The node type of the node `node_type`'s attribute `name` holds or points at, or

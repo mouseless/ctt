@@ -3,8 +3,9 @@
 The item in progress, from the language maturization milestone of
 [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** the first task under Before closing, `.x`'s errors, its specs
-first. No grammar probe until the wrap-up, which runs one.
+**Pick up here:** the first task under Before closing, the old
+`006-edit-instances`'s removal, its specs first. No grammar probe until the
+wrap-up, which runs one.
 
 ## bake: CSS-ify Schema Syntax
 
@@ -23,14 +24,6 @@ expected error or warning carries its [errors.md](docs/language/errors.md) code
 and wording. `evals/baked-coverage/` and `agent_docs_spec.cr` stay pending
 until Wrap up.
 
-- [ ] `.x` only on a mark, a child node or a ref, an
-      [`extension-selector`](docs/language/errors.md#extension-selector) error
-      on primitive data (a primitive, a list of them, `json`) or a relation, and
-      subtype selectors after what holds a value, a
-      [`selector-on-value`](docs/language/errors.md#selector-on-value) error
-      (`.entity(...)`, `.tags(...)`, `[rank[...]]`), with cases;
-      `ExtensionSelector` takes any attribute today; `json` and relations aren't
-      built, so their shapes wait for them
 - [ ] the old `006-edit-instances`'s removal that changed nothing, as a case
       (`git show 231bb00:specs/04-extension/006-edit-instances/`)
 - [ ] `exclude(select(...))`, removing list items too, each list's numbers never

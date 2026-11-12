@@ -61,6 +61,27 @@ module Bake::Domain
       field(name).try { |found| held(found) } ? true : false
     end
 
+    # What a field holding a value, not a node, holds, as a message names it,
+    # and whether it's a list: `{"a mark", false}`, `{"a list of strings",
+    # true}`; nil for a child node, a ref, or a type a message can't name.
+    def value(field : String) : {String, Bool}?
+      return nil if held(field) || references.has_key?(field)
+
+      list = items.has_key?(field)
+      return {list ? "a list of marks" : "a mark", list} if marks.includes?(field)
+
+      json_types = (list ? items[field] : types[field]?) || return nil
+      primitive = json_types.find(&.!=(Schema::OPTIONAL)) || return nil
+
+      {list ? "a list of #{primitive}s" : Naming.article(primitive), list}
+    end
+
+    # Whether `.x` tests the field: a mark, a child node or a ref, not
+    # primitive data.
+    def extension?(field : String) : Bool
+      marks.includes?(field) || !held(field).nil? || references.has_key?(field)
+    end
+
     def keyword : String
       Naming.kebab(name)
     end

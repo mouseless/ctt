@@ -21,7 +21,9 @@ module Bake::Baking
       @bundle.targets.each { |target| checking { collect(target, steps, rules) } }
       steps.sort_by! { |step| {step.key, step.sequence} }
 
-      Program.new(steps, rules, @bundle.warnings + @layers.warnings + OrderWarnings.new(steps).warnings)
+      warnings = @bundle.warnings + @layers.warnings + @selectors.warnings + OrderWarnings.new(steps).warnings
+
+      Program.new(steps, rules, warnings)
     end
 
     # Whether a rule's matches can change during the run: its selectors read

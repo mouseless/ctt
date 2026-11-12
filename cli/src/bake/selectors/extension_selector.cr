@@ -4,7 +4,12 @@ module Bake::Selectors
   # `.entity`: the node has the mark, truthy as `[entity]` is, or the
   # parent its shadow attribute names.
   struct ExtensionSelector < SimpleSelector
+    # A node type holding primitive data in it is skipped, as a rule naming
+    # no type skips one lacking it.
     def matches?(node : Domain::Node) : Bool
+      field = node.node_type.field(name)
+      return false if field && !node.node_type.extension?(field)
+
       AttributeSelector.truthy?(node.field(name)) || node.parent?(name)
     end
 

@@ -4,10 +4,8 @@
 >
 > Not built yet: `->` across a relation, `~`, `::x` but as a step to a child
 > node or a ref, positions, `:is()`, `:not()`, `:has()`, `:source-type()`,
-> `..x`, `:rel()`, `:scope`, `:root`, `#(...)`, computed operands, `<`, `<=`,
-> `>`, `>=` in an attribute selector, the [error](errors.md#extension-selector)
-> of `.x` on what isn't a mark, a child node or a ref, and the
-> [error](errors.md#selector-on-value) of selectors on what holds a value.
+> `..x`, `:rel()`, `:scope`, `:root`, `#(...)`, computed operands, and `<`,
+> `<=`, `>`, `>=` in an attribute selector.
 
 A selector picks the nodes a [rule](rule.md) applies to, as CSS picks elements:
 
@@ -224,8 +222,9 @@ wouldn't do, since the schema's defaults fill required attributes in:
 
 `.x` is `[x]` on a mark, a child node or a ref; on primitive data, a primitive,
 a list of them or `json`, or on a relation it's an
-[error](errors.md#extension-selector). `.x(subtype-selectors)` is
-`[x[subtype-selectors]]`, and `[a.b]` is `[a[b]]`:
+[error](errors.md#extension-selector). In a compound selector naming no type,
+it's a warning instead, skipping each node type where `x` holds a value.
+`.x(subtype-selectors)` is `[x[subtype-selectors]]`, and `[a.b]` is `[a[b]]`:
 
 ```css
 class.entity                       /* a mark that's truthy */
@@ -246,8 +245,9 @@ property[ui-data[path="orders"]]   /* its ui-data's path, not [ui-data.path="ord
 ```
 
 A mark, a primitive or a list of either holds a value, not a node, so subtype
-selectors after it are an [error](errors.md#selector-on-value): `[tags~="sale"]`
-tests a list of marks, and `[rank]` a number:
+selectors after it are an [error](errors.md#selector-on-value), or a warning in
+a compound selector naming no type: `[tags~="sale"]` tests a list of marks, and
+`[rank]` a number:
 
 ```css
 class.entity([id="x"])   /* error: entity is a mark */

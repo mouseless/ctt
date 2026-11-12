@@ -1,7 +1,8 @@
-/* CASE: `*`, or no type selector, is any node, skipping types without the attribute. */
+/* CASE: A rule naming no type gives each node type what fits it, and warns where `.x` meets a value. */
 
 @source schema {
   parents: parent*;
+  valued: valued*;
 
   parent {
     id: string;
@@ -9,6 +10,14 @@
     no-type-selector: mark?;
     child: child?;
     skipped: skipped?;
+    note: string?;
+    held: held?;
+    rank: mark?;
+    ranked: mark?;
+    item: held?;
+    opened: mark?;
+    level: "low"?;
+    label: string?;
   }
 
   child {
@@ -19,16 +28,45 @@
   skipped {
     flag: boolean?;
   }
+
+  valued {
+    id: string;
+    note: string*;
+    held: other?;
+    rank: number?;
+    ranked: mark?;
+    item: string?;
+    opened: mark?;
+    level: 2?;
+    label: string*;
+  }
+
+  held {
+    open: boolean?;
+  }
+
+  other {
+    size: 1;
+  }
 }
 
 @source tree {
   "parents": [
-    { "id": "Parent", "child": {}, "skipped": {} }
+    { "id": "Parent", "child": {}, "skipped": {}, "rank": true, "item": { "open": true }, "label": "a" }
+  ],
+  "valued": [
+    { "id": "Valued", "rank": 5, "item": "text", "label": ["a"] }
   ]
 }
 
 @source {
-  * { star: auto; }                    /* skipped has no star */
+  * { star: auto; }                    /* skipped and valued have no star */
 
   .star { no-type-selector: auto; }    /* *.star */
+  * { note: empty; }                   /* each its own empty: "" on parent, [] on valued */
+  * { held: {}; }                      /* each its own child node: a held, an other */
+  * { level: auto; }                   /* each its own default: "low" on parent, 2 on valued */
+  * { label: none; }                   /* removed from each: a string, a list */
+  .rank { ranked: auto; }              /* warns: rank is a number on valued, skipped */
+  [item[open]] { opened: auto; }       /* warns: item is a string on valued, skipped */
 }

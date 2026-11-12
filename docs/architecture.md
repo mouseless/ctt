@@ -278,9 +278,10 @@ match.
 
 `Compiler` checks every rule against the schema, `SelectorChecker` its
 selectors' node types and subtype selectors, nested ones against the node type
-their attribute reaches, `ValueChecker` each declaration's values. It turns each
-declaration into a `Step`, placed by its order (`Layers`, below), and sorts the
-steps into a `Program`:
+their attribute reaches, and what each attribute holds, a value or a node, a
+compound naming no type warning where it meets a value, `ValueChecker` each
+declaration's values. It turns each declaration into a `Step`, placed by its
+order (`Layers`, below), and sorts the steps into a `Program`:
 
 ```text
 class#order { note: "sold"; }   ─▶   Step: edit note on what class#order finds, M~B+0000

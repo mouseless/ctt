@@ -189,23 +189,28 @@ class#order { tags: { id: "new"; }, { id: "sale"; }; }
 
 An extension selector, `.x`, on primitive data, a primitive, a list of them or
 `json`, which `[x]` tests, or on a relation's side, which `..x` selects
-([Cross-link](cross-link.md#reading)).
+([Cross-link](cross-link.md#reading)). In a compound selector naming no type,
+it's a warning, an error in a production build, on each node type where `x`
+holds a value, which the rule skips, as it skips one lacking `x`.
 
 ```css
 class.rank { note: "ranked"; }
 class.label { note: "labelled"; }
+.size { note: "sized"; }   /* size: a mark on class, a number on method */
 ```
 
 ```text
 main.bake:1:6: error: 'rank' is a number; '[rank]' tests its value [extension-selector]
 main.bake:2:6: error: 'label' is a relation; '..label' selects a class that has one [extension-selector]
+main.bake:3:1: warning: 'size' is a number on method; '[size]' tests its value [extension-selector]
 ```
 
-Write `[x]` or `..x`:
+Write `[x]` or `..x`, or name the type where `x` is an extension:
 
 ```css
 class[rank] { note: "ranked"; }
 class..label { note: "labelled"; }
+class.size { note: "sized"; }
 ```
 
 ## `external-ref`
@@ -598,26 +603,31 @@ Give the role another name:
 
 Subtype selectors after an attribute holding a value, not a node, in `.x(...)`
 or `[x ...]`: a mark, a primitive or a list of either
-([Selector](selector.md#subtype-selectors)).
+([Selector](selector.md#subtype-selectors)). In a compound selector naming no
+type, it's a warning, an error in a production build, on each node type where
+`x` holds a value, which the rule skips, as it skips one lacking `x`.
 
 ```css
 class.entity([id="x"]) { note: "entity"; }
 class.tags([id="x"]) { note: "tagged"; }
 class[rank.ranked] { note: "ranked"; }
+[ui-data[visible]] { note: "visible"; }   /* ui-data: a child node on property, a string on method */
 ```
 
 ```text
 main.bake:1:14: error: 'entity' is a mark, not a node; selectors after it test nothing [selector-on-value]
 main.bake:2:12: error: 'tags' is a list of marks, not nodes; selectors after it test nothing [selector-on-value]
 main.bake:3:11: error: 'rank' is a number, not a node; selectors after it test nothing [selector-on-value]
+main.bake:4:9: warning: 'ui-data' is a string on method, not a node; selectors after it test nothing [selector-on-value]
 ```
 
-Test the value itself:
+Test the value itself, or name the type where `x` holds a node:
 
 ```css
 class.entity { note: "entity"; }
 class[tags~="x"] { note: "tagged"; }
 class[rank] { note: "ranked"; }
+property[ui-data[visible]] { note: "visible"; }
 ```
 
 ## `source-only-selector`
