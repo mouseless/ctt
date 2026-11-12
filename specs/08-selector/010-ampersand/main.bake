@@ -6,6 +6,7 @@
   parent {
     id: string;
     narrowed: boolean?;
+    under: boolean?;
     child: child?;
     box: box?;
   }
@@ -20,6 +21,7 @@
     boxed: boolean?;
     stepped: boolean?;
     middle: boolean?;
+    under: boolean?;
   }
 }
 
@@ -63,6 +65,16 @@
   #shared {
     parent& {   /* parent#shared */
       narrowed: true;
+    }
+  }
+
+  parent {
+    &#marked {   /* parent#marked: no parent is */
+      under: true;
+    }
+
+    & #marked {   /* parent #marked: Plain's child, as a space walks down */
+      under: true;
     }
   }
 }

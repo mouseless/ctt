@@ -25,3 +25,57 @@
         - action: add
           result: missed
           expected: expected .child([path="hit"]) but it has no child
+- command: bake inspect source 'parent::deep' --misses
+  expected:
+  - nodes:
+    - node: Hit
+      names:
+      - {name: deep, rules: 1}
+    - node: Other
+      names:
+      - name: deep
+        history:
+        - action: add
+          result: missed
+          expected: expected .child(.leaf([path="hit"])) but its child's leaf has path="other"
+    - node: Pathless
+      names:
+      - name: deep
+        history:
+        - action: add
+          result: missed
+          expected: expected .child(.leaf([path="hit"])) but its child has no leaf
+    - node: Childless
+      names:
+      - name: deep
+        history:
+        - action: add
+          result: missed
+          expected: expected .child(.leaf([path="hit"])) but it has no child
+- command: bake inspect source 'parent::listed' --misses
+  expected:
+  - nodes:
+    - node: Hit
+      names:
+      - {name: listed, rules: 1}
+    - node: Other
+      names:
+      - name: listed
+        history:
+        - action: add
+          result: missed
+          expected: expected .children([path="hit"]) but no item of its children passes
+    - node: Pathless
+      names:
+      - name: listed
+        history:
+        - action: add
+          result: missed
+          expected: expected .children([path="hit"]) but it has no children
+    - node: Childless
+      names:
+      - name: listed
+        history:
+        - action: add
+          result: missed
+          expected: expected .children([path="hit"]) but it has no children

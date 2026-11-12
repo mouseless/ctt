@@ -11,7 +11,16 @@ module Bake::Filters
     # The miss lists the marks the node has instead; on a ref or a child
     # node, it says it has none.
     def failure(node : Domain::Node) : Miss
-      miss = Miss.new.text("expected ").value(to_s).text(" but it has ")
+      has(Miss.new.text("expected ").value(to_s).text(" but it has "), node)
+    end
+
+    # The same on the node an owner's attribute `held` reaches: `but its
+    # target has no marks`.
+    def tested(miss : Miss, held : String, node : Domain::Node) : Miss
+      has(miss.text(" but its #{held} has "), node)
+    end
+
+    private def has(miss : Miss, node : Domain::Node) : Miss
       return miss.text("no #{name}") unless node.kind.mark?(name)
 
       marks = node.kind.marks.select { |mark| FieldFilter.truthy?(node.field(mark)) }

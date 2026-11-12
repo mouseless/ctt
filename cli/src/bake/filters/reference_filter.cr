@@ -22,19 +22,30 @@ module Bake::Filters
       node.related(name).any? { |target| filters.all?(&.matches?(target)) }
     end
 
-    # On the one node it reaches, a failing field filter shows the value it
-    # tested: `but its child has path="other"`.
+    # On the one node it reaches, a failing field, mark or nested filter
+    # shows what it tested: `but its child has path="other"`, `but its
+    # target has no marks`, `but its child's leaf has path="other"`.
     def failure(node : Domain::Node) : Miss
-      miss = Miss.new.text("expected ").value(to_s)
+      explain(Miss.new.text("expected ").value(to_s), nil, node)
+    end
+
+    # The same on the node an owner's attribute `held` reaches, `child` or
+    # `child's leaf`.
+    def tested(miss : Miss, held : String, node : Domain::Node) : Miss
+      explain(miss, held, node)
+    end
+
+    private def explain(miss : Miss, held : String?, node : Domain::Node) : Miss
+      path = held ? "#{held}'s #{name}" : name
       targets = node.related(name)
-      return miss.text(" but it has no #{name}") if targets.empty?
-      return miss.text(" but no item of its #{name} passes") if targets.size > 1
+      return miss.text(" but #{held ? "its #{held}" : "it"} has no #{name}") if targets.empty?
+      return miss.text(" but no item of its #{path} passes") if targets.size > 1
 
       target = targets.first
       failed = filters.find { |filter| !filter.matches?(target) }
-      return failed.tested(miss, name, target) if failed.is_a?(FieldFilter)
+      return failed.tested(miss, path, target) if failed.is_a?(FieldFilter | MarkFilter | ReferenceFilter)
 
-      miss.text(" but its #{name} is ").value(target.label)
+      miss.text(" but its #{path} is ").value(target.label)
     end
 
     def to_s(io : IO) : Nil

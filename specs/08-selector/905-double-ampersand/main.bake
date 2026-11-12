@@ -3,7 +3,7 @@
 @import source schema "../../source.schema.json";
 
 @source {
-  node {
+  #shared {
     & > & { flag: true; }
     node& child& { flag: true; }
   }

@@ -64,11 +64,26 @@ type.entity {
 ```
 
 The element is a kind of the tree the rule walks. `*`, or no element, means any
-node but `:root`: `.entity` is `*.entity`. `&` is the parent rule's node, as
-[scope](#scope) says, and a kind before it narrows it, e.g. `type&`. A selector
-inside `select()`, `:has()` or a nested rule is relative to the node it starts
-from, and may start with `>`, or with `::x`, that node's own attribute, e.g.
-`select(::locates -> type)`.
+node but `:root`: `.entity` is `*.entity`.
+
+`&` is the parent rule's node, as [scope](#scope) says. A kind before it narrows
+it, where the parent names none; anywhere else, it's an
+[error](errors.md#syntax-error):
+
+```css
+.entity {
+  type& { }     /* type.entity */
+  &type { }     /* error: the kind goes first */
+}
+
+type {
+  method& { }   /* error: type names a kind already */
+}
+```
+
+A selector inside `select()`, `:has()` or a nested rule is relative to the node
+it starts from, and may start with `>`, or with `::x`, that node's own
+attribute, e.g. `select(::locates -> type)`.
 
 ## Filters
 
@@ -310,7 +325,9 @@ that isn't nested, `&` is `:scope`, as in CSS. `:root` is the tree's top node.
 A nested rule's selector starts at the parent's node, a `>` stepping to a child
 only; any other starts at `:root`, so `> type` is `:root > type`, a top-level
 node. `&` may stand in any compound of a selector,
-[once](errors.md#double-ampersand), and puts the parent's selector there:
+[once](errors.md#double-ampersand), and puts the parent's selector there, as
+written, so a space matters: `&#hit` is `type.entity#hit`, and `& #hit` a `#hit`
+under it:
 
 ```css
 type.entity {

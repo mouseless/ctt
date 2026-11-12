@@ -1,0 +1,13 @@
+/* CASE: A kind goes before `&`, and only where the parent names none. */
+
+@import source schema "../../source.schema.json";
+
+@source {
+  #shared {
+    &node { flag: true; }   /* node& is node#shared */
+  }
+
+  node {
+    node& { flag: true; }   /* nodenode */
+  }
+}

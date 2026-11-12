@@ -58,6 +58,9 @@ module Bake::Parsing
       element = element_start? ? cursor.advance : nil
       # `&`, the parent rule's selector, alone or right after a kind.
       ampersand = cursor.advance.position if element ? attached?(TokenKind::Ampersand) : cursor.current.kind.ampersand?
+      if ampersand && !element && attached?(TokenKind::Name)
+        raise KindAfterAmpersandError.new(cursor.current.position, cursor.current.text)
+      end
       filters = [] of Filters::Filter
       # In enrich targets the element is the node's kind; `*` is any.
       filters << Filters::KindFilter.new(element.text, element.position) if element && element.kind.name?

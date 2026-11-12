@@ -15,7 +15,10 @@ module Bake::Parsing
       while cursor.accept?(TokenKind::Comma)
         selectors << @parsers.selector.parse
       end
-      selectors = parent.selectors.flat_map { |outer| selectors.map(&.nested_in(outer)) } if parent
+      if parent
+        @parsers.keeping { check_ampersand_kinds(selectors, parent.selectors) }
+        selectors = parent.selectors.flat_map { |outer| selectors.map(&.nested_in(outer)) }
+      end
 
       order, default = read_suffix
       @parsers.keeping { raise DefaultPlacementError.new(first.position) if default }
@@ -25,6 +28,22 @@ module Bake::Parsing
       parse_block(Syntax::Rule.new(selectors, [] of Syntax::Declaration, first.position, first.comment, orders), rules)
 
       rules
+    end
+
+    # `method&` under `type`: `&` pastes the parent's selector, kind and all,
+    # so a kind before it fits only a parent naming none.
+    private def check_ampersand_kinds(selectors : Array(Syntax::Selector), parents : Array(Syntax::Selector)) : Nil
+      selectors.each do |selector|
+        kind = selector.compounds.find(&.ampersand).try { |at| element(at) } || next
+        named = parents.compact_map { |outer| element(outer.compounds.last) }.first? || next
+
+        raise KindOnParentKindError.new(kind.position, named.name, kind.name)
+      end
+    end
+
+    # The kind a compound's element names, not one written as `:kind`.
+    private def element(compound : Syntax::Compound) : Filters::Filter?
+      compound.filters.find { |filter| filter.is_a?(Filters::KindFilter) && !filter.pseudo? }
     end
 
     # A rule's or a node's `{ ... }`, into `rules` as written: `rule` takes

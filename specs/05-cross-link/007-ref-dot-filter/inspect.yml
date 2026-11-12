@@ -17,4 +17,4 @@
         history:
         - action: add
           result: missed
-          expected: expected .target(.marked) but its target is node ToMarked
+          expected: expected .target(.marked) but its target has .pointing

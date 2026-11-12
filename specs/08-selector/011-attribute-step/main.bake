@@ -13,6 +13,7 @@
     stepped: boolean?;
     walked: boolean?;
     nested: boolean?;
+    ampersand: boolean?;
     inner: child?;
   }
 }
@@ -31,6 +32,10 @@
   parent {
     ::second > * {   /* the parent's own attribute: parent::second > * */
       nested: true;
+    }
+
+    &::first > * {   /* parent::first > * */
+      ampersand: true;
     }
   }
 }

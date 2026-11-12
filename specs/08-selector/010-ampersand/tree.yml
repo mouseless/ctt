@@ -4,7 +4,7 @@ expected:
     parents:
     - id: Plain
       narrowed: true
-      child: { id: Marked, same: true, stepped: true }
+      child: { id: Marked, same: true, stepped: true, under: true }
     - id: Boxed
       box:
         child: { boxed: true, middle: true }

@@ -3,7 +3,7 @@ expected:
   source:
     parents:
     - id: Parent
-      first: { stepped: true }
+      first: { stepped: true, ampersand: true }
       second:
         walked: true
         nested: true

@@ -26,6 +26,13 @@ module Bake::Parsing
   sheet_error ExportPathDotError < InvalidExportPathError, path : String,
     message: "'#{path}' starts with './'; out-dir is where every path starts"
   sheet_error JoinedTextsError < Diagnostics::SyntaxError, message: "texts never join side by side; concat() joins them"
+  # `&type`: a kind comes first in a compound.
+  sheet_error KindAfterAmpersandError < Diagnostics::SyntaxError, kind : String,
+    message: "write the kind before '&', '#{kind}&', not '&#{kind}'"
+  # `type { method& { } }`: `&` pastes `type`, so the compound would hold two
+  # kinds.
+  sheet_error KindOnParentKindError < Diagnostics::SyntaxError, parent : String, kind : String,
+    message: "'#{parent}' names a kind already; '#{kind}&' can't add one"
   sheet_error MissingOrderError < Diagnostics::SyntaxError, message: "expected an order after '!'"
   sheet_error NameAfterMarkerError, marker : String, message: "expected a name right after '#{marker}'"
 
