@@ -221,7 +221,7 @@ A schema `$ref` pointing outside its own document.
 ```
 
 ```text
-source.schema.json:3:52: error: 'other.json#/$defs/Type' is outside this schema [external-ref]
+source.schema.json:3:54: error: 'other.json#/$defs/Class' is outside this schema [external-ref]
 ```
 
 Copy the definition into the document's `$defs`:

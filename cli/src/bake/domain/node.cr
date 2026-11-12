@@ -58,7 +58,7 @@ module Bake::Domain
       end
     end
 
-    # `type Order`, `ui-route Order.x23fd9a`.
+    # `class Order`, `ui-route Order.x23fd9a`.
     def label : String
       "#{node_type.keyword} #{shown_ref_id}"
     end

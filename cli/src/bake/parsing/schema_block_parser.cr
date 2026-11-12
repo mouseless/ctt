@@ -1,6 +1,6 @@
 module Bake::Parsing
   # A schema block, `<schema-block>`: attributes (`note: string?;`) and
-  # node types (`type { ... }`), a node type's block holding its own.
+  # node types (`class { ... }`), a node type's block holding its own.
   class SchemaBlockParser
     # As JSON Schema names its types.
     PRIMITIVES = ["string", "number", "integer", "boolean"]
@@ -44,7 +44,7 @@ module Bake::Parsing
       Syntax::SchemaBlock.new(attributes, node_types)
     end
 
-    # `<node-type>`: `type { ... }`, a name and its block.
+    # `<node-type>`: `class { ... }`, a name and its block.
     private def parse_node_type(name : Token) : Syntax::SchemaNodeType
       Syntax::SchemaNodeType.new(name.text, name.position, parse)
     end

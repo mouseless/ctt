@@ -40,12 +40,12 @@ each function's diagram below shows its arguments.
 
 ```text
 <select> =
-select ── ( ── <selectors> ── ) ──▶
+select ── ( ── <selector-list> ── ) ──▶
 ```
 
-| Nonterminal   | Defined in              |
-| ------------- | ----------------------- |
-| `<selectors>` | [Selector](selector.md) |
+| Nonterminal       | Defined in              |
+| ----------------- | ----------------------- |
+| `<selector-list>` | [Selector](selector.md) |
 
 `select()` gives source nodes in tree order, as `querySelectorAll` does,
 relative to `:scope`; `:root` and `&` start elsewhere. On a target node it

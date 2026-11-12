@@ -23,7 +23,7 @@ module Bake::Syntax
     block : SchemaBlock? = nil
   # What a schema block declares: its own attributes, and node types.
   record SchemaBlock, attributes : Array(SchemaAttribute), node_types : Array(SchemaNodeType)
-  # `type { ... }`
+  # `class { ... }`
   record SchemaNodeType, name : String, position : Position, block : SchemaBlock
   # `note: string?;`: its type, `?` making it optional, and `*` a list,
   # `properties: property*`.

@@ -196,10 +196,10 @@ Every rule is expected to hit (decided 2026-10-30), so a misspelled `#name`
 stops being silent, the probe gap 7 runs hit:
 
 - a rule, the selector list with its `{ ... }`, must hit at least one node,
-  else a build error in both modes, at the rule: `'type#x' hits no node`,
+  else a build error in both modes, at the rule: `'class#x' hits no node`,
   with `hint: bake inspect rules/base.bake:8:3 --misses`
 - a selector of a list that hits nothing while the rule hits is a warning (so
-  an error in `--mode production`): `'type#order-lines' hits no node`; it
+  an error in `--mode production`): `'class#order-lines' hits no node`; it
   catches a typo the rule's other selectors hide
 - a hit with no effect (adding what's there, removing what's gone) still
   counts, and never warns for that alone, as `auto`, `exclude()` of a value

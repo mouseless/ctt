@@ -12,6 +12,6 @@
   /* a typo in the mark: dangeros for dangerous */
   type#order method#cancel { dangeros: auto; }
 
-  /* a kind the schema doesn't have */
+  /* a node type the schema doesn't have */
   function#approve { dangerous: auto; }
 }

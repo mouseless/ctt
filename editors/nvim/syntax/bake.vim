@@ -1,5 +1,5 @@
 " CTT Sheets (.bake). Regex only, from docs/bake.ebnf: it colours
-" tokens and doesn't parse, so an element and a value can look alike.
+" tokens and doesn't parse, so a type selector and a value can look alike.
 
 if exists("b:current_syntax")
   finish
@@ -16,8 +16,8 @@ let s:name = '\%([a-z]\|\\.\)\%([a-z0-9-]\|\\.\)*'
 " other match wins over it.
 exe 'syn match bakeWord /' . s:name . '/ contained'
 
-" Elements: a name a filter or part follows directly, or a block, a list or
-" a combinator: a kind (`type method#delete`).
+" Type selectors: a name a subtype selector or pseudo-node follows directly, or
+" a block, a list or a combinator: a node type (`type method#delete`).
 exe 'syn match bakeElement /' . s:name . '\ze\%(::\|:[a-z]\|[.#[&]\|\s*[{!,>~)]\|\s*->\|\s\+\%([a-z*.#[]\|::\)\)/'
 
 " Selector parts.

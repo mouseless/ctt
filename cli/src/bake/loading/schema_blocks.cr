@@ -61,7 +61,7 @@ module Bake::Loading
     end
 
     # `sort-by: ref(property)?;`: a ref ID, a string, naming a node of a
-    # node type the schema has; `ref(type)*`, a list of them.
+    # node type the schema has; `ref(class)*`, a list of them.
     private def declare(keyword : String?, attribute : Syntax::SchemaAttribute, type : Syntax::RefType) : Nil
       refuse_id(keyword, attribute)
       node_type = @schema.node_type(type.node_type)

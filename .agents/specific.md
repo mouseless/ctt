@@ -80,8 +80,8 @@ what must not be missed, "not built yet" included. Sheets are fenced as ````
 ```css ````, for its highlighting. In a transcript, each `$` line is followed by
 an empty line, then its output.
 
-`schema.md` holds the schema block, node types and the JSON Schema file; values and
-lists live in `attribute.md`, marks and child nodes in `extension.md`,
+`schema.md` holds the schema block, node types and the JSON Schema file; values
+and lists live in `attribute.md`, marks and child nodes in `extension.md`,
 references and relations in `cross-link.md`, a section per type with its
 railroad, what rules give it, then an `### Example`, its JSON Schema in a
 collapsed `<details>` block.
@@ -180,15 +180,15 @@ specs/00-sheet/902-unclosed-rule/
   rules' comments are side notes, beside the line they're about, never above it,
   as one above a rule is its reason (but in a case checking reasons), and never
   repeat it.
-- A case's names are literal, not a domain: an attribute is named after what
-  the case checks on it (`default-false: mark(false);`), a node after its use
-  in the case (`Truthy`, `Falsy`), not `Order` or `entity`, and a node type after
-  its role (`parent` holding a `child`, or `node`), as the shared schema's are.
+- A case's names are literal, not a domain: an attribute is named after what the
+  case checks on it (`default-false: mark(false);`), a node after its use in the
+  case (`Truthy`, `Falsy`), not `Order` or `entity`, and a node type after its
+  role (`parent` holding a `child`, or `node`), as the shared schema's are.
 - A case has an `inspect.yml` only when what it checks doesn't show in the tree
   it leaves: who gave a value and at which order, a selector written out, a
   history (a removal, a hit that changed nothing), misses or reasons; when the
   end state says it all, `tree.yml` is enough. `inspect.yml` is a list of
-  entries: a `command` (`bake inspect source 'type#order' --misses`, as a `$`
+  entries: a `command` (`bake inspect source 'class#order' --misses`, as a `$`
   line writes it) and the `expected` answer, a list of one. The runner splits
   the command as a shell would and asks the library, not the CLI. `warnings.yml`
   and `error.yml` hold the `expected` diagnostics.

@@ -30,7 +30,7 @@ module Bake::Parsing
       rules
     end
 
-    # `method&` under `type`: `&` pastes the parent's selector, type selector
+    # `method&` under `class`: `&` pastes the parent's selector, type selector
     # and all, so a type selector before it fits only a parent naming none.
     private def check_ampersand_types(selectors : Array(Syntax::Selector), parents : Array(Syntax::Selector)) : Nil
       selectors.each do |selector|

@@ -53,7 +53,7 @@ module Bake::Baking
       nil
     end
 
-    # The node type a compound names: `type`, or `*` for any.
+    # The node type a compound names: `class`, or `*` for any.
     def self.node_type_of(compound : Syntax::Compound) : String
       compound.simple_selectors.find(&.is_a?(Selectors::TypeSelector)).try(&.name) || ANY_NODE_TYPE
     end
@@ -87,7 +87,7 @@ module Bake::Baking
       raise UnknownAttributeError.new(part.position, node_type.keyword, part.name, known)
     end
 
-    # `type.entty`, `type[rnk]`: a selector's attribute is the compound's
+    # `class.entty`, `class[rnk]`: a selector's attribute is the compound's
     # node type's, or the ID, which every node has; one naming no node type skips
     # nodes lacking it.
     private def check_attributes(compound : Syntax::Compound) : Nil

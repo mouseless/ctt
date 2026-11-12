@@ -54,7 +54,7 @@ module Bake::Baking
       rule.declarations.each { |declaration| checking { field(rule, declaration, order, steps) } }
     end
 
-    # `type#order { note: "shipped"; }`: a node's own field, in the
+    # `class#order { note: "shipped"; }`: a node's own field, in the
     # configure phase; a mark, `entity: auto;`, in the build phase.
     private def field(
       rule : Syntax::Rule,

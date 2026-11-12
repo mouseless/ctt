@@ -3,10 +3,8 @@
 The item in progress, from the language maturization milestone of
 [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** the first task under Before closing, CSS's words, is migrated
-in docs, corpus and code, the suite green; it waits for the user's review, then
-drops, and `.x`'s errors are next, their specs first. No grammar probe until the
-wrap-up, which runs one.
+**Pick up here:** the first task under Before closing, `.x`'s errors, its specs
+first. No grammar probe until the wrap-up, which runs one.
 
 ## bake: CSS-ify Schema Syntax
 
@@ -25,26 +23,14 @@ expected error or warning carries its [errors.md](docs/language/errors.md) code
 and wording. `evals/baked-coverage/` and `agent_docs_spec.cr` stay pending
 until Wrap up.
 
-- [ ] CSS's words, as the naming rule asks, settled 2026-11-12 and in the docs
-      ([selector.md](docs/language/selector.md)'s table of departures): "kind"
-      is "type" ("node type" where a data type could be meant; `TYPE`,
-      `<node-type>`, `$type` in a schema file, `type` in inspect's answers);
-      "filter" goes for CSS's selector names (type, subtype, ID, extension and
-      attribute selectors, `attr-matcher`, pseudo-extension, pseudo-node);
-      `:kind()` is `:source-type()`; codes `missing-node-type`,
-      `wrong-node-type`, `source-type-on-source`. Specs next: fixtures and
-      expectations renamed (`$kind`, inspect's `kind`, error codes and messages,
-      case folders named after filters), then code (classes, codes, messages,
-      [docs/architecture.md](docs/architecture.md)); the agent docs follow at
-      Wrap up
 - [ ] `.x` only on a mark, a child node or a ref, an
       [`extension-selector`](docs/language/errors.md#extension-selector) error
       on primitive data (a primitive, a list of them, `json`) or a relation, and
       subtype selectors after what holds a value, a
       [`selector-on-value`](docs/language/errors.md#selector-on-value) error
-      (`.entity(...)`, `.tags(...)`, `[rank[...]]`), with cases; `ExtensionSelector`
-      takes any attribute today; `json` and relations aren't built, so their
-      shapes wait for them
+      (`.entity(...)`, `.tags(...)`, `[rank[...]]`), with cases;
+      `ExtensionSelector` takes any attribute today; `json` and relations aren't
+      built, so their shapes wait for them
 - [ ] the old `006-edit-instances`'s removal that changed nothing, as a case
       (`git show 231bb00:specs/04-extension/006-edit-instances/`)
 - [ ] `exclude(select(...))`, removing list items too, each list's numbers never
@@ -52,8 +38,8 @@ until Wrap up.
       removal changes no other item's generated ID
 - [ ] the parsers of rule, selector, declaration and value split by the parser
       rule in [docs/architecture.md](docs/architecture.md) (`SelectorParser`,
-      `SubtypeSelectorParser`, `DeclarationParser`, `ValueParser`), counted over the
-      whole grammar; a refactoring, the suite staying green
+      `SubtypeSelectorParser`, `DeclarationParser`, `ValueParser`), counted over
+      the whole grammar; a refactoring, the suite staying green
 - [ ] the iteration gate ([.agents/specific.md](.agents/specific.md)'s
       Parking): a spec versus corpus check on the running cases, by read-only
       agent probes, a few groups of pages and their cases each, reading only
@@ -113,7 +99,9 @@ until Wrap up.
       its concept's file in [docs/language/](docs/language/README.md)
 - [ ] the full ASCII railroad of the grammar, every named railroad together,
       next to [bake.ebnf](docs/bake.ebnf)
-- [ ] `editors/nvim/syntax/bake.vim` for the new keywords and symbols
+- [ ] `editors/nvim/syntax/bake.vim` for the new keywords and symbols, its
+      groups named in CSS's words (`bakeElement`, `bakePseudo`,
+      `bakeAnnotation`, `bakeOperator` today)
 - [ ] [docs/architecture.md](docs/architecture.md) for any structural change,
       and [.agents/specific.md](.agents/specific.md)'s corpus and sheet style
       sections
@@ -124,8 +112,10 @@ until Wrap up.
       lacked one)
 - [ ] audit for leftovers: grep the repo for the old syntax (`define`,
       `annotations {`, `c(`, `..query` as a relation, `source(`, `sibling(`,
-      `context(`, `get(`, `:first`, `localize`, `#("`) and for `Gap:` alerts and
-      `gap:` comments, and cross-check [ROADMAP.md](ROADMAP.md)
+      `context(`, `get(`, `:first`, `localize`, `#("`), for the words CSS's
+      replaced (`kind`, `filter`, `element`, `pseudo-class`, `$kind`), and for
+      `Gap:` alerts and `gap:` comments, and cross-check
+      [ROADMAP.md](ROADMAP.md)
 - [ ] the last spec versus corpus check, on the whole corpus, as each
       iteration's gate runs it ([.agents/specific.md](.agents/specific.md)), by
       agent probes reading only [docs/language/](docs/language/README.md) and

@@ -60,7 +60,7 @@ describe "bake inspect" do
     actual = cli(["inspect", "type"], cwd)
 
     actual.code.should eq(2)
-    actual.errors.should start_with("inspect needs a target first, as in bake inspect source 'type'\n")
+    actual.errors.should start_with("inspect needs a target first, as in bake inspect source 'class'\n")
   end
 
   it "says a target bake doesn't build yet isn't supported" do
@@ -96,7 +96,7 @@ describe "bake inspect" do
     actual = cli(["inspect"], cwd)
 
     actual.code.should eq(2)
-    actual.errors.should start_with("inspect needs a target, as in bake inspect source 'type#order'\n")
+    actual.errors.should start_with("inspect needs a target, as in bake inspect source 'class#order'\n")
   end
 
   it "leaves --misses to inspect" do

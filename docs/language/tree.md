@@ -192,7 +192,7 @@ within a sheet in the order they're written, a comma list's files too:
 ```text
 a.json
 {
-  "types": [
+  "classes": [
     {
       "id": "Order",
       "note": "a",
@@ -203,7 +203,7 @@ a.json
 
 b.json
 {
-  "types": [
+  "classes": [
     {
       "id": "Order",
       "note": "b",
@@ -215,7 +215,7 @@ b.json
 
 merged
 {
-  "types": [
+  "classes": [
     {
       "id": "Order",
       "note": "b",

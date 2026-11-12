@@ -1,7 +1,7 @@
 require "./token_nonterminals"
 
 module Bake::Parsing
-  # `@source tree { "types": [...] }`: a tree written in place, as JSON; the
+  # `@source tree { "classes": [...] }`: a tree written in place, as JSON; the
   # target tree's is skipped.
   class TreeParser
     include TokenNonterminals

@@ -14,11 +14,11 @@ module Bake
     plain_error InspectArgumentsError, UsageError, count : Int32,
       message: "inspect takes a target and a selector, not #{count} arguments"
     plain_error InspectSelectorError, UsageError, target : String,
-      message: "inspect needs a selector, as in bake inspect #{target} 'type#order'"
+      message: "inspect needs a selector, as in bake inspect #{target} 'class#order'"
     plain_error InspectTargetError, UsageError,
-      message: "inspect needs a target, as in bake inspect source 'type#order'"
+      message: "inspect needs a target, as in bake inspect source 'class#order'"
     plain_error InspectTargetFirstError, UsageError,
-      message: "inspect needs a target first, as in bake inspect source 'type'"
+      message: "inspect needs a target first, as in bake inspect source 'class'"
     plain_error LimitError, UsageError, value : String,
       message: "--limit takes a number of lines above 0, not '#{value}'"
     plain_error MissingValueError, UsageError, option : String, message: "Missing value for #{option}"

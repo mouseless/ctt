@@ -19,8 +19,8 @@ and nested rules:
                                        ╰────────────╯
 
 <rule> =
-<selectors> ──┬───────────┬── <block> ──▶
-              ╰─ <order> ─╯
+<selector-list> ──┬───────────┬── <block> ──▶
+                  ╰─ <order> ─╯
 
 <block> =
 { ──┬───────────────────────┬── } ──▶
@@ -30,11 +30,11 @@ and nested rules:
       ╰─────────────────────╯
 ```
 
-| Nonterminal     | Defined in                    |
-| --------------- | ----------------------------- |
-| `<order>`       | [Layer](layer.md#orders)      |
-| `<selectors>`   | [Selector](selector.md)       |
-| `<declaration>` | [Declaration](declaration.md) |
+| Nonterminal       | Defined in                    |
+| ----------------- | ----------------------------- |
+| `<order>`         | [Layer](layer.md#orders)      |
+| `<selector-list>` | [Selector](selector.md)       |
+| `<declaration>`   | [Declaration](declaration.md) |
 
 ```css
 @source {
