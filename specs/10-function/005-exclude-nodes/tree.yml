@@ -4,8 +4,12 @@ expected:
     parents:
     - id: Order
       tags:
-      - { text: b }
+      - text: b
       children:
-      - { id: A }
+      - id: A
       targets: []
-    - { id: Bare }
+    - id: Bare
+    - id: Mixed
+      tags: []
+      children:
+      - id: C

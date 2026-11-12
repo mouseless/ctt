@@ -4,7 +4,7 @@
 >
 > Not built yet: `!default`, `content`, `error:`, custom properties, JSON
 > values, and every value but literals, `auto`, `none`, `empty`, commas,
-> `exclude()` on a list of values and a child node's `{ ... }`.
+> `exclude()`, a ref's `select()` and `first()`, and a child node's `{ ... }`.
 
 A declaration in a [rule](rule.md) gives an attribute a value, its type deciding
 what the value can be ([Attribute](attribute.md)), or sets a custom property,
@@ -18,8 +18,10 @@ class { flag: true; }   /* a declaration */
 class { flag:true; }    /* a syntax error, as class:first-child is a selector */
 ```
 
-Below, `NAME` is an attribute's name, `CUSTOM-NAME` a custom property's, and
-`TYPE` a node type's:
+Below, `NAME` is an attribute's name, its own node's: a child node's attribute
+goes in its block, a dotted path, `ui-route.path`, being a
+[syntax error](errors.md#syntax-error). `CUSTOM-NAME` is a custom property's
+name, and `TYPE` a node type's:
 
 ```text
 <declaration> =

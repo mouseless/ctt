@@ -27,7 +27,12 @@
       "children": [{ "id": "A" }, { "id": "B" }],
       "targets": ["Order.A", "Order.B"]
     },
-    { "id": "Bare" }
+    { "id": "Bare" },
+    {
+      "id": "Mixed",
+      "tags": [{ "text": "x" }],
+      "children": [{ "id": "C" }]
+    }
   ]
 }
 
@@ -35,6 +40,6 @@
   parent#order { tags: exclude(select(> tag[text="a"])); }   /* a out of the tree */
   parent#order { targets: exclude(select(child#a)); }        /* the ref out; A stays a child */
   parent#order { children: exclude(select(> child#b)); }     /* B out of the tree, and out of targets */
-  parent#order { tags: exclude(select(child)); }             /* a child is never a tag: nothing changes */
   parent#bare { tags: exclude(select(> tag)); }              /* lacking the list, it keeps lacking it */
+  parent#mixed { tags: exclude(select(> *)); }               /* the tag out; C, not a tag, stays */
 }

@@ -8,4 +8,5 @@ expected:
       note: ""
       rank: 0
       children:
-      - { id: Child, note: [] }
+      - id: Child
+        note: []

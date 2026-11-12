@@ -5,13 +5,43 @@
       names:
       - name: flag
         history:
-        - {standing: true, action: edit, result: applied, value: true, rule: {order: 'M~B+5000'}}
-        - {standing: false, action: edit, result: applied, value: false, rule: {order: 'M~B+4985'}}
-        - {standing: false, action: edit, result: applied, value: true, rule: {order: 'M~B-4985'}}
+        - standing: true
+          action: edit
+          result: applied
+          value: true
+          rule:
+            order: 'M~B+5000'
+        - standing: false
+          action: edit
+          result: applied
+          value: false
+          rule:
+            order: 'M~B+4985'
+        - standing: false
+          action: edit
+          result: applied
+          value: true
+          rule:
+            order: 'M~B-4985'
     - node: Shifted
       names:
       - name: flag
         history:
-        - {standing: true, action: edit, result: applied, value: false, rule: {order: 'M~B+4985'}}
-        - {standing: false, action: edit, result: applied, value: true, rule: {order: 'M~B+0010'}}
-        - {standing: false, action: edit, result: applied, value: true, rule: {order: 'M~B-4985'}}
+        - standing: true
+          action: edit
+          result: applied
+          value: false
+          rule:
+            order: 'M~B+4985'
+        - standing: false
+          action: edit
+          result: applied
+          value: true
+          rule:
+            order: 'M~B+0010'
+        - standing: false
+          action: edit
+          result: applied
+          value: true
+          rule:
+            order: 'M~B-4985'

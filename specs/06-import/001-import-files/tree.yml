@@ -2,7 +2,12 @@ match: exact
 expected:
   source:
     nodes:
-    - {id: Shared, flag: true, children: []}
-    - {id: First, children: []}
-    - {id: Second, children: []}
-    - {id: Third, children: []}
+    - id: Shared
+      flag: true
+      children: []
+    - id: First
+      children: []
+    - id: Second
+      children: []
+    - id: Third
+      children: []

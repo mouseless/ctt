@@ -3,4 +3,5 @@ expected:
   source:
     parents:
     - id: Parent
-      child: { path: x }
+      child:
+        path: x

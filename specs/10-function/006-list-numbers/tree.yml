@@ -4,8 +4,8 @@ expected:
     parents:
     - id: Order
       tags:
-      - { text: b }
-      - { text: c }
+      - text: b
+      - text: c
     - id: Reset
       tags:
-      - { text: d }
+      - text: d

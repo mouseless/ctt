@@ -3,7 +3,9 @@ expected:
   source:
     parents:
     - id: Edited
-      child: { path: edited }
+      child:
+        path: edited
     - id: Other
-      child: { path: tree }
+      child:
+        path: tree
     - id: Childless

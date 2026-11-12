@@ -57,7 +57,8 @@ A setting's last value in require order wins; one given `!default` is set only
 if no sheet has set it yet, as in Sass, so a package marks its defaults and an
 app's `@config` overrides them, wherever it stands
 ([Function](function.md#var)). An unknown setting is a
-[build error](errors.md#unknown-name), with a "did you mean" hint.
+[build error](errors.md#unknown-name), with a "did you mean" hint when a
+setting's name is close.
 
 ---
 

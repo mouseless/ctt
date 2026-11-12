@@ -3,14 +3,29 @@ expected:
   source:
     parents:
     - id: Hit
-      child: { id: Single, byId: true, byAnyType: true, grandchild: { byGrandparent: true, byDottedParent: true, byTruthyParent: true } }
+      child:
+        id: Single
+        byId: true
+        byAnyType: true
+        grandchild:
+          byGrandparent: true
+          byDottedParent: true
+          byTruthyParent: true
       children:
-      - { id: Child, byId: true, byAnyType: true }
+      - id: Child
+        byId: true
+        byAnyType: true
       shadows:
-      - { id: Shadow, parent: Hit }
+      - id: Shadow
+        parent: Hit
     - id: Other
       flag: true
       children:
-      - { id: Child, byAttribute: true, grandchild: { byTruthyParent: true } }
+      - id: Child
+        byAttribute: true
+        grandchild:
+          byTruthyParent: true
       shadows:
-      - { id: Shadow, parent: Elsewhere, own: true }
+      - id: Shadow
+        parent: Elsewhere
+        own: true

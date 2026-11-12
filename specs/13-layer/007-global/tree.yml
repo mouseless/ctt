@@ -2,5 +2,9 @@ match: exact
 expected:
   source:
     nodes:
-    - {id: Plain, flag: false, children: []}
-    - {id: Themed, flag: true, children: []}
+    - id: Plain
+      flag: false
+      children: []
+    - id: Themed
+      flag: true
+      children: []

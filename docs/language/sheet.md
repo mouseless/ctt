@@ -122,7 +122,8 @@ in, or absolute; any other is looked up in the [search paths](#search-paths). A
 path naming no file is a build [error](errors.md#missing-file).
 
 A glob takes every file it matches, sorted by path as text, and matching nothing
-takes nothing:
+takes nothing, but for a schema import, where it's a build
+[error](errors.md#missing-file):
 
 ```text
 ./rules/*        every sheet in rules/: @require adds .bake, ./rules/*.bake

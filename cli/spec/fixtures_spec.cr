@@ -183,6 +183,9 @@ describe "Fixtures" do
 
         actual.should eq(expectation["expected"])
       end
+    else
+      # A case with no error file expects the run to pass.
+      fixture(dir, "#{case_name(dir)} runs") { run_case(dir) }
     end
 
     inspections(dir).each do |asked, expectation|
@@ -209,6 +212,13 @@ describe "Fixtures" do
         actual = matching(JSON.parse(warnings.to_json), expectation)
 
         actual.should eq(expectation["expected"])
+      end
+    elsif !File.exists?(dir / "warnings.txt")
+      # A case with no warnings file expects none.
+      fixture(dir, "#{case_name(dir)} no warnings") do
+        warnings = project_in(dir).prepare(dir.to_s).program.warnings
+
+        warnings.map(&.to_s).should be_empty
       end
     end
 

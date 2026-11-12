@@ -5,8 +5,14 @@
       names:
       - name: tags
         history:
-        - {standing: true, action: add, result: unchanged, value: sale}
-        - {standing: true, action: add, result: applied, value: [sale, new]}
+        - standing: true
+          action: add
+          result: unchanged
+          value: sale
+        - standing: true
+          action: add
+          result: applied
+          value: [sale, new]
 - command: bake inspect source 'node#emptied::tags'
   expected:
   - nodes:
@@ -14,5 +20,11 @@
       names:
       - name: tags
         history:
-        - {standing: true, action: remove, result: applied, value: []}
-        - {standing: false, action: add, result: applied, value: old}
+        - standing: true
+          action: remove
+          result: applied
+          value: []
+        - standing: false
+          action: add
+          result: applied
+          value: old

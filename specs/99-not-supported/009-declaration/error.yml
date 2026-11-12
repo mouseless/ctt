@@ -1,6 +1,21 @@
 expected:
-- { code: not-supported, line: 13, column: 18, message: "'{…}' is not supported yet" }
-- { code: not-supported, line: 14, column: 10, message: "'!default' is not supported yet" }
-- { code: not-supported, line: 15, column: 10, message: "'--x' is not supported yet" }
-- { code: not-supported, line: 16, column: 10, message: "'content' is not supported yet" }
-- { code: not-supported, line: 17, column: 10, message: "'error' is not supported yet" }
+- code: not-supported
+  line: 13
+  column: 18
+  message: "'{…}' is not supported yet"
+- code: not-supported
+  line: 14
+  column: 10
+  message: "'!default' is not supported yet"
+- code: not-supported
+  line: 15
+  column: 10
+  message: "'--x' is not supported yet"
+- code: not-supported
+  line: 16
+  column: 10
+  message: "'content' is not supported yet"
+- code: not-supported
+  line: 17
+  column: 10
+  message: "'error' is not supported yet"

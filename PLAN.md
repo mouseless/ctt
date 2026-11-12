@@ -3,9 +3,8 @@
 The item in progress, from the language maturization milestone of
 [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** the first task under Before closing, the iteration gate, read
-from [.agents/specific.md](.agents/specific.md)'s Parking. No grammar probe until
-the wrap-up, which runs one.
+**Pick up here:** the first task under Before closing, the settled points not
+in the docs yet. No grammar probe until the wrap-up, which runs one.
 
 ## bake: CSS-ify Schema Syntax
 
@@ -24,18 +23,6 @@ expected error or warning carries its [errors.md](docs/language/errors.md) code
 and wording. `evals/baked-coverage/` and `agent_docs_spec.cr` stay pending
 until Wrap up.
 
-- [ ] the iteration gate ([.agents/specific.md](.agents/specific.md)'s
-      Parking): a spec versus corpus check on the running cases, by read-only
-      agent probes, a few groups of pages and their cases each, reading only
-      [docs/language/](docs/language/README.md) and `specs/`; findings reported
-      first, then fixed as specs, then code
-- [ ] the sample grown with what this item built: in `sample/`, nested selectors
-      and their misses (`.x(...)`, `[x[...]]`), the parent's shadow attribute
-      (`[method#update]`) and `&`, placed or pasting a step (`&::x`), for the
-      `inspect` shows to answer; in `sample/showcase/error`, the new syntax
-      errors (`&node`, a type before `&` on a parent naming one, a declaration
-      outside a rule, `[a.b="x"]`, a space after a marker)
-      - TODO: not sure about this, discuss this when we're here
 - [ ] the settled points not in the docs yet: in
       [cross-link.md](docs/language/cross-link.md#roles), a far end's attribute
       merging with a role's of the same type (role-conflict covers only another

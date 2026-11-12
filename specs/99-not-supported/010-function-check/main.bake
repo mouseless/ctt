@@ -1,0 +1,11 @@
+/* CASE: `select()` anywhere but in a ref or `exclude()` isn't built yet. */
+
+@import source schema "../../source.schema.json";
+
+@source schema {
+  node { aliases: string*; }
+}
+
+@source {
+  node { aliases: select(> child); }
+}

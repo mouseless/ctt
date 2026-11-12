@@ -18,7 +18,9 @@
       names:
       - name: stepped
         history:
-        - {action: edit, result: missed, expected: "expected its owner to match parent but it doesn't"}
+        - action: edit
+          result: missed
+          expected: "expected its owner to match parent but it doesn't"
 - command: bake inspect source 'parent#boxed box::topmost' --misses
   expected:
   - nodes:
@@ -26,4 +28,6 @@
       names:
       - name: topmost
         history:
-        - {action: edit, result: missed, expected: "expected its owner to match :root but it doesn't"}
+        - action: edit
+          result: missed
+          expected: "expected its owner to match :root but it doesn't"

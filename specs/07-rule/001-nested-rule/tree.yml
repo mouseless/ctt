@@ -4,6 +4,8 @@ expected:
     parents:
     - id: Nested
       flag: true
-      child: { path: nested }
+      child:
+        path: nested
     - id: Other
-      child: { path: tree }
+      child:
+        path: tree

@@ -4,6 +4,7 @@ expected:
     parents:
     - id: Parent
       children:
-      - { id: tree, path: later }
-      - { id: first }
-      - { id: second }
+      - id: tree
+        path: later
+      - id: first
+      - id: second

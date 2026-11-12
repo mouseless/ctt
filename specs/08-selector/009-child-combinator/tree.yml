@@ -3,14 +3,21 @@ expected:
   source:
     parents:
     - id: Direct
-      child: { stepped: true, walked: true }
+      child:
+        stepped: true
+        walked: true
     - id: Boxed
       box:
-        child: { walked: true, retried: true, relative: true }
+        child:
+          walked: true
+          retried: true
+          relative: true
     - id: Nested
       box:
         box:
           inside: true
-          child: { walked: true, retried: true }
+          child:
+            walked: true
+            retried: true
     boxes:
-    - { topmost: true }
+    - topmost: true

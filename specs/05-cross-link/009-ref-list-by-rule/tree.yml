@@ -5,8 +5,10 @@ expected:
     - id: Added
       children:
       - id: A
-      - {id: B, marked: true}
-      - {id: C, marked: true}
+      - id: B
+        marked: true
+      - id: C
+        marked: true
       targets: [Added.B, Added.C, Added.A]
     - id: Emptied
       children:

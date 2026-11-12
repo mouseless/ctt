@@ -155,8 +155,9 @@ phase](declaration.md#phases), after the builds. Each takes a value of its type,
 `auto` or `none`.
 
 A literal alone is a default. A required attribute starts with it, filled in on
-load; an optional one starts missing, and `auto` gives it. `auto` gives a value
-only to a node lacking one, and `none` clears any attribute:
+load and in a node `auto` builds; an optional one starts missing, and `auto`
+gives it. `auto` gives a value only to a node lacking one, and `none` clears any
+attribute:
 
 | Declared      | On load | `auto` when missing | Missing at the end    |
 | ------------- | ------- | ------------------- | --------------------- |

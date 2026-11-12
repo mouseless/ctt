@@ -200,7 +200,10 @@ specs/00-sheet/902-unclosed-rule/
   entries: a `command` (`bake inspect source 'class#order' --misses`, as a `$`
   line writes it) and the `expected` answer, a list of one. The runner splits
   the command as a shell would and asks the library, not the CLI. `warnings.yml`
-  and `error.yml` hold the `expected` diagnostics.
+  and `error.yml` hold the `expected` diagnostics; a case without one expects
+  none, its run passing and warning of nothing.
+- Case YAML is block style, one key a line; flow style only for `[]`, `{}`
+  or a short list of scalars, `[Sale, Deal]`.
 - `expected` is a subset, unless the file or entry says `match: exact`,
   recursively: a key left out isn't checked, and an array's expected items each
   match an actual one, in order, each used once; `[]` means empty. A case keeps
@@ -305,12 +308,13 @@ specs/00-sheet/902-unclosed-rule/
   name removed once it's green; while the corpus migrates, it also holds every
   case not yet in the new syntax (TEMP).
 - `make run` rebuilds `cli/bin/bake` if its sources or `docs/` changed and runs
-  it once in `sample/`: on a terminal, a menu (`bake`, `check`, then `inspect`,
-  `help` and `error`, each with a submenu; `MENU` in the `Makefile`), styled or
-  plain; otherwise `make run SHOW=inspect COLOR=never ARGS=...` (any name in
+  it once in `sample/`: on a terminal, a menu (`bake`, `check`, `help`, and
+  `inspect` and `error`, each with a submenu; `MENU` in the `Makefile`), styled
+  or plain; otherwise `make run SHOW=inspect COLOR=never ARGS=...` (any name in
   `SHOWS`), or a plain bake. Each run first prints its `$ bake ...` command.
-  Grow the sample with every feature; keep a submenu under 7 shows, each
-  covering several features.
+  Grow the sample with every feature; keep the menu small, merging shows where
+  one command covers several features (warnings never print beside errors, nor
+  meaning errors beside syntax errors, so those stay apart).
 - One-off Crystal scripts (generating fixtures, say) go in `cli/` as
   `require "./src/bake"`, run with `crystal run`, then get deleted; from the
   scratch folder the compiler can't require the repo's files.

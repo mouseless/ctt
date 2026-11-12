@@ -1,5 +1,21 @@
 expected:
-- { code: invalid-export-path, file: main.bake, line: 3, column: 21, message: "'../source.json' leaves out-dir" }
-- { code: invalid-export-path, file: main.bake, line: 5, column: 21, message: "'/source.json' leaves out-dir" }
-- { code: invalid-export-path, file: main.bake, line: 7, column: 21, message: "'./source.json' starts with './'; out-dir is where every path starts" }
-- { code: invalid-export-path, file: main.bake, line: 9, column: 21, message: "'*.json' is a glob; an export writes one file" }
+- code: invalid-export-path
+  file: main.bake
+  line: 3
+  column: 21
+  message: "'../source.json' leaves out-dir"
+- code: invalid-export-path
+  file: main.bake
+  line: 5
+  column: 21
+  message: "'/source.json' leaves out-dir"
+- code: invalid-export-path
+  file: main.bake
+  line: 7
+  column: 21
+  message: "'./source.json' starts with './'; out-dir is where every path starts"
+- code: invalid-export-path
+  file: main.bake
+  line: 9
+  column: 21
+  message: "'*.json' is a glob; an export writes one file"

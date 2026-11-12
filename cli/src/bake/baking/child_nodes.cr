@@ -77,7 +77,8 @@ module Bake::Baking
         index.remove(existing)
       end
 
-      built = tree.build(node_type, node, field) unless cleared
+      # Only `auto` fills in defaults; a block or `empty` gives what it gives.
+      built = tree.build(node_type, node, field, filled: step.auto) unless cleared
       # A renewed node keeps its ID, unless its block gives one later.
       if (child = built) && (old = existing) && !old.given_id.empty?
         child.edit_field(child.node_type.id_name, JSON::Any.new(old.given_id))

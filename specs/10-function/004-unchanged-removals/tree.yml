@@ -1,5 +1,6 @@
 expected:
   source:
     nodes:
-    - { id: Bare }
-    - { id: Listed, aliases: [Sale] }
+    - id: Bare
+    - id: Listed
+      aliases: [Sale]

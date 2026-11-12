@@ -3,17 +3,23 @@ expected:
   source:
     parents:
     - id: Hit
-      child: { path: hit, leaf: { path: hit } }
+      child:
+        path: hit
+        leaf:
+          path: hit
       children:
-      - { path: hit }
+      - path: hit
       nested: true
       deep: true
       listed: true
     - id: Other
-      child: { path: other, leaf: { path: other } }
+      child:
+        path: other
+        leaf:
+          path: other
       children:
-      - { path: other }
-      - { path: else }
+      - path: other
+      - path: else
     - id: Pathless
       child: {}
     - id: Childless

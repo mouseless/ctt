@@ -15,7 +15,6 @@
 }
 
 @source {
-  parent { child.path: "x"; }       /* a child node's attribute, from its owner */
   parent { child: "x"; }            /* a value on a child node */
   parent { flag: { path: "x"; } }   /* a node's block on a boolean */
 }

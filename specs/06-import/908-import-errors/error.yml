@@ -1,4 +1,16 @@
 expected:
-- { code: syntax-error, file: main.bake, line: 3, column: 9, message: "expected 'source' or 'target', found 'sorce'" }
-- { code: syntax-error, file: main.bake, line: 5, column: 18, message: "expected 'schema' or 'tree', found 'scheme'" }
-- { code: syntax-error, file: main.bake, line: 8, column: 1, message: "expected ';', found end of file" }
+- code: syntax-error
+  file: main.bake
+  line: 3
+  column: 9
+  message: "expected 'source' or 'target', found 'sorce'"
+- code: syntax-error
+  file: main.bake
+  line: 5
+  column: 18
+  message: "expected 'schema' or 'tree', found 'scheme'"
+- code: syntax-error
+  file: main.bake
+  line: 8
+  column: 1
+  message: "expected ';', found end of file"

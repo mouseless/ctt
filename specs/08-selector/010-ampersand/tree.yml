@@ -4,10 +4,17 @@ expected:
     parents:
     - id: Plain
       narrowed: true
-      child: { id: Marked, same: true, stepped: true, under: true }
+      child:
+        id: Marked
+        same: true
+        stepped: true
+        under: true
     - id: Boxed
       box:
-        child: { boxed: true, middle: true }
+        child:
+          boxed: true
+          middle: true
     - id: Shared
       narrowed: true
-      child: { id: Shared }
+      child:
+        id: Shared

@@ -3,11 +3,15 @@ expected:
   source:
     parents:
     - id: First
-      child: { id: Left, path: listed }
+      child:
+        id: Left
+        path: listed
     - id: Second
       child:
         id: Right
         path: listed
-        leaf: { path: deep }
+        leaf:
+          path: deep
     - id: Third
-      child: { id: Left }
+      child:
+        id: Left

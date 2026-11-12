@@ -7,8 +7,11 @@ expected:
         path: child
         leaf:
           path: leaf
-          tip: { path: tip, defaulted: default }
+          tip:
+            path: tip
+            defaulted: default
     - id: Kept
       child:
         leaf:
-          tip: { defaulted: default }
+          tip:
+            defaulted: default

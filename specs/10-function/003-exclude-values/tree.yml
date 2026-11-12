@@ -2,4 +2,6 @@ match: exact
 expected:
   source:
     nodes:
-    - { id: Listed, aliases: [c], children: [] }
+    - id: Listed
+      aliases: [c]
+      children: []

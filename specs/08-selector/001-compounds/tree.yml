@@ -7,7 +7,8 @@ expected:
       children:
       - id: Hit
         twoCompounds: true
-        grandchild: { threeCompounds: true }
+        grandchild:
+          threeCompounds: true
       - id: Other
     - id: Unmarked
       children:

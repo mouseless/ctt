@@ -39,6 +39,7 @@
         path: "leaf";
         tip: {
           path: "tip";
+          defaulted: auto;   /* a block gives only what it says */
         }
       }
     }

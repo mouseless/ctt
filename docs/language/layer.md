@@ -57,7 +57,8 @@ with no index goes last.
 
 Any sheet adds to either axis, in require order, and can place the built-in
 entries too: `main { index: after(vendor); }`. Defining an entry again is
-allowed, and the last definition wins.
+allowed, and the last definition wins. Each index places its entry once, in
+require order, among the entries placed so far.
 
 An `after()` or `before()` naming no entry
 [warns](errors.md#missing-index-entry), and the entry goes last. A name on both
@@ -194,7 +195,8 @@ lower of two middle levels.
 >
 > A rule never sees what another rule writes later at the same order, nor a
 > build what a configure in its tier edits; the run
-> [warns](errors.md#reads-later) at the selector.
+> [warns](errors.md#reads-later) at the selector. Nor does a rule see its own
+> writes: it tests every node it may hit before it writes to any.
 
 ---
 

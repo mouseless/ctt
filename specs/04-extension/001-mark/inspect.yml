@@ -8,7 +8,8 @@
         - standing: true
           action: add
           result: applied
-          rule: {reason: auto marks it}
+          rule:
+            reason: auto marks it
     - node: Unmarked
       names: []
 - command: bake inspect source 'node#unmarked::marked' --misses
@@ -21,7 +22,8 @@
         - action: add
           result: missed
           expected: 'expected ID to be #marked but it is #unmarked'
-          rule: {reason: auto marks it}
+          rule:
+            reason: auto marks it
 - command: bake inspect source '*'
   expected:
   - nodes:
@@ -32,7 +34,8 @@
         - standing: true
           action: add
           result: applied
-          rule: {reason: auto marks it}
+          rule:
+            reason: auto marks it
     - node: Marked.Child
       names: []
     - node: Unmarked

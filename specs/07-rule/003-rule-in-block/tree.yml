@@ -6,4 +6,5 @@ expected:
       child:
         leaf:
           path: selected
-          tip: { path: nested }
+          tip:
+            path: nested

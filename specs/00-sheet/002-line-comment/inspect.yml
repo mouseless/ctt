@@ -5,7 +5,12 @@
       names:
       - name: flag
         history:
-        - {standing: true, action: edit, result: applied, value: true, rule: {reason: a line comment is a reason too}}
+        - standing: true
+          action: edit
+          result: applied
+          value: true
+          rule:
+            reason: a line comment is a reason too
 - command: bake inspect source 'node#next'
   expected:
   - nodes:
@@ -13,7 +18,12 @@
       names:
       - name: flag
         history:
-        - {standing: true, action: edit, result: applied, value: true, rule: {reason: null}}
+        - standing: true
+          action: edit
+          result: applied
+          value: true
+          rule:
+            reason: null
 - command: bake inspect source 'node#joined'
   expected:
   - nodes:
@@ -21,4 +31,9 @@
       names:
       - name: flag
         history:
-        - {standing: true, action: edit, result: applied, value: true, rule: {reason: "consecutive lines make one reason"}}
+        - standing: true
+          action: edit
+          result: applied
+          value: true
+          rule:
+            reason: "consecutive lines make one reason"

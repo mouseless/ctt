@@ -3,7 +3,8 @@
   - nodes:
     - node: Marked.Hit
       names:
-      - {name: two-compounds, rules: 1}
+      - name: two-compounds
+        rules: 1
     - node: Marked.Other
       names:
       - name: two-compounds

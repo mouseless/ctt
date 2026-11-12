@@ -1,3 +1,9 @@
 expected:
-- { code: syntax-error, line: 7, column: 6, message: "write the type before '&', 'node&', not '&node'" }
-- { code: syntax-error, line: 11, column: 5, message: "'node' names a node type already; 'node&' can't add one" }
+- code: syntax-error
+  line: 7
+  column: 6
+  message: "write the type before '&', 'node&', not '&node'"
+- code: syntax-error
+  line: 11
+  column: 5
+  message: "'node' names a node type already; 'node&' can't add one"

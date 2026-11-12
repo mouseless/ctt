@@ -1,5 +1,17 @@
 expected:
-- { code: unknown-attribute, line: 19, column: 9, message: "parent has no attribute 'rnak'; did you mean 'rank'?" }
-- { code: unknown-attribute, line: 20, column: 16, message: "child has no attribute 'rnak'; did you mean 'rank'?" }
-- { code: unknown-attribute, line: 21, column: 9, message: "parent has no attribute 'chld'; did you mean 'child'?" }
-- { code: unknown-attribute, line: 22, column: 9, message: "parent has no attribute 'chld'; did you mean 'child'?" }
+- code: unknown-attribute
+  line: 19
+  column: 9
+  message: "parent has no attribute 'rnak'; did you mean 'rank'?"
+- code: unknown-attribute
+  line: 20
+  column: 16
+  message: "child has no attribute 'rnak'; did you mean 'rank'?"
+- code: unknown-attribute
+  line: 21
+  column: 9
+  message: "parent has no attribute 'chld'; did you mean 'child'?"
+- code: unknown-attribute
+  line: 22
+  column: 9
+  message: "parent has no attribute 'chld'; did you mean 'child'?"

@@ -4,5 +4,9 @@ expected:
     parents:
     - id: Parent
       children:
-      - { stepped: true, walked: true, held: true }
-      - { stepped: true, walked: true, held: true }
+      - stepped: true
+        walked: true
+        held: true
+      - stepped: true
+        walked: true
+        held: true

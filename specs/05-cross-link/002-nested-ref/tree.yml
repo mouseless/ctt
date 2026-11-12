@@ -4,9 +4,11 @@ expected:
     nodes:
     - id: Flagged
       flag: true
-      child: {path: match}
+      child:
+        path: match
     - id: Plain
-      child: {path: other}
+      child:
+        path: other
     - id: ToFlagged
       target: Flagged
       toFlagged: true

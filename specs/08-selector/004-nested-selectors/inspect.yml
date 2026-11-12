@@ -3,7 +3,8 @@
   - nodes:
     - node: Hit
       names:
-      - {name: nested, rules: 1}
+      - name: nested
+        rules: 1
     - node: Other
       names:
       - name: nested
@@ -30,7 +31,8 @@
   - nodes:
     - node: Hit
       names:
-      - {name: deep, rules: 1}
+      - name: deep
+        rules: 1
     - node: Other
       names:
       - name: deep
@@ -57,7 +59,8 @@
   - nodes:
     - node: Hit
       names:
-      - {name: listed, rules: 1}
+      - name: listed
+        rules: 1
     - node: Other
       names:
       - name: listed

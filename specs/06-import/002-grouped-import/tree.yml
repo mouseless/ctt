@@ -2,4 +2,5 @@ match: exact
 expected:
   source:
     nodes:
-    - {id: Imported, children: []}
+    - id: Imported
+      children: []

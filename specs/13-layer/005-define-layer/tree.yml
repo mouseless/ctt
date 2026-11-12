@@ -2,6 +2,12 @@ match: exact
 expected:
   source:
     nodes:
-    - {id: Plain, flag: false, children: []}
-    - {id: Themed, flag: true, children: []}
-    - {id: Unindexed, flag: false, children: []}
+    - id: Plain
+      flag: false
+      children: []
+    - id: Themed
+      flag: true
+      children: []
+    - id: Unindexed
+      flag: false
+      children: []

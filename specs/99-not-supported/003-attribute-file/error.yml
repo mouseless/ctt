@@ -1,7 +1,31 @@
 expected:
-- { code: not-supported, file: source.schema.json, line: null, column: null, message: "'$Any' is not supported yet" }
-- { code: not-supported, file: source.schema.json, line: null, column: null, message: "'untyped: {}' is not supported yet" }
-- { code: not-supported, file: source.schema.json, line: null, column: null, message: "'enumerated: enum' is not supported yet" }
-- { code: not-supported, file: source.schema.json, line: null, column: null, message: "'either: anyOf' is not supported yet" }
-- { code: not-supported, file: source.schema.json, line: null, column: null, message: "'two: string | number' is not supported yet" }
-- { code: not-supported, file: source.schema.json, line: null, column: null, message: "'labels: additionalProperties' is not supported yet" }
+- code: not-supported
+  file: source.schema.json
+  line: null
+  column: null
+  message: "'$Any' is not supported yet"
+- code: not-supported
+  file: source.schema.json
+  line: null
+  column: null
+  message: "'untyped: {}' is not supported yet"
+- code: not-supported
+  file: source.schema.json
+  line: null
+  column: null
+  message: "'enumerated: enum' is not supported yet"
+- code: not-supported
+  file: source.schema.json
+  line: null
+  column: null
+  message: "'either: anyOf' is not supported yet"
+- code: not-supported
+  file: source.schema.json
+  line: null
+  column: null
+  message: "'two: string | number' is not supported yet"
+- code: not-supported
+  file: source.schema.json
+  line: null
+  column: null
+  message: "'labels: additionalProperties' is not supported yet"

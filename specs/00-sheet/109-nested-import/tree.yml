@@ -2,4 +2,6 @@ match: exact
 expected:
   source:
     nodes:
-    - { id: Nested, flag: true, children: [] }
+    - id: Nested
+      flag: true
+      children: []

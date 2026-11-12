@@ -1,8 +1,44 @@
 match: exact
 expected:
-- { code: not-supported, file: main.bake, line: 5, column: 1, severity: warning, message: "'@import target' is not supported yet; skipped", hint: null }
-- { code: not-supported, file: main.bake, line: 7, column: 1, severity: warning, message: "'@target schema' is not supported yet; skipped", hint: null }
-- { code: not-supported, file: main.bake, line: 11, column: 1, severity: warning, message: "'@target tree' is not supported yet; skipped", hint: null }
-- { code: not-supported, file: main.bake, line: 13, column: 1, severity: warning, message: "'@map' is not supported yet; skipped", hint: null }
-- { code: not-supported, file: main.bake, line: 17, column: 1, severity: warning, message: "'@target' is not supported yet; skipped", hint: null }
-- { code: not-supported, file: main.bake, line: 21, column: 1, severity: warning, message: "'@export target' is not supported yet; skipped", hint: null }
+- code: not-supported
+  file: main.bake
+  line: 5
+  column: 1
+  severity: warning
+  message: "'@import target' is not supported yet; skipped"
+  hint: null
+- code: not-supported
+  file: main.bake
+  line: 7
+  column: 1
+  severity: warning
+  message: "'@target schema' is not supported yet; skipped"
+  hint: null
+- code: not-supported
+  file: main.bake
+  line: 11
+  column: 1
+  severity: warning
+  message: "'@target tree' is not supported yet; skipped"
+  hint: null
+- code: not-supported
+  file: main.bake
+  line: 13
+  column: 1
+  severity: warning
+  message: "'@map' is not supported yet; skipped"
+  hint: null
+- code: not-supported
+  file: main.bake
+  line: 17
+  column: 1
+  severity: warning
+  message: "'@target' is not supported yet; skipped"
+  hint: null
+- code: not-supported
+  file: main.bake
+  line: 21
+  column: 1
+  severity: warning
+  message: "'@export target' is not supported yet; skipped"
+  hint: null

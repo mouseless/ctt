@@ -5,8 +5,9 @@
       names:
       - name: tags
         history:
-        - {standing: true, action: remove, result: unchanged}
-        - {standing: true, action: remove, result: applied}
+        - standing: true
+          action: remove
+          result: applied
 - command: bake inspect source 'parent#bare::tags'
   expected:
   - nodes:
@@ -14,4 +15,6 @@
       names:
       - name: tags
         history:
-        - {standing: true, action: remove, result: unchanged}
+        - standing: true
+          action: remove
+          result: unchanged

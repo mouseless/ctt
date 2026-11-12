@@ -17,29 +17,27 @@ ARGS ?=
 # runs one directly, and so does make run alone without a terminal (SHOW=bake).
 SHOW ?=
 COLOR ?= auto
-SHOWS := bake check inspect misses attribute every-name rule id-hint help help-topic error warning
-# make run's menu: bake, or a group picked from its own submenu.
+SHOWS := bake check inspect attribute every-name rule id-hint help error syntax-error warning
+# make run's menu: a show, or a group picked from its own submenu.
 MENU := bake check inspect help error
-MENU_inspect := inspect misses attribute every-name rule id-hint
-MENU_help := help help-topic
+MENU_inspect := inspect attribute every-name rule id-hint
+MENU_error := error syntax-error warning
 # Shows whose output has no styling, so the menu doesn't ask.
-UNSTYLED := help help-topic
-MENU_error := error warning
+UNSTYLED := help
 SHOW_bake :=
 SHOW_check := check
-# inspect, on the sample: what a node got; misses; one attribute, by ::x; every
-# name of a ref ID, cut by --limit; what a rule touched; a selector that's a ref
-# ID.
+# inspect, on the sample: what a node got; one attribute, by ::x, with its
+# misses; every name of a ref ID, with its misses and an override, cut by
+# --limit; what a rule touched; a selector that's a ref ID.
 SHOW_inspect := inspect source 'type\#order'
-SHOW_misses := inspect source 'method::dangerous' --misses
 SHOW_attribute := inspect source 'ui-route::title' --misses
 SHOW_every-name := inspect source 'Order.Approve' --id --misses --limit 10
 SHOW_rule := inspect rules/routes.bake:10:3
 SHOW_id-hint := inspect source 'Order.Cancel'
-# help, as people get it: the topics, and one with its links as commands.
-SHOW_help := help
-SHOW_help-topic := help sheet
+# help, as people get it: a topic, its links as commands.
+SHOW_help := help sheet
 SHOW_error := showcase/error/main.bake
+SHOW_syntax-error := showcase/syntax-error/main.bake
 SHOW_warning := showcase/warning/main.bake
 close := )
 
@@ -57,7 +55,7 @@ ifeq ($(SHOW)$(ARGS),)
 		PS3=$$'\nrun (number): '; \
 		select show in $(MENU); do [[ -n $$show ]] && break; done; \
 		[[ -z $$show ]] && exit 0; \
-		case $$show in $(foreach group,inspect help error,$(group)$(close) printf '\n'; select show in $(MENU_$(group)); do [[ -n $$show ]] && break; done;;) esac; \
+		case $$show in $(foreach group,inspect error,$(group)$(close) printf '\n'; select show in $(MENU_$(group)); do [[ -n $$show ]] && break; done;;) esac; \
 		[[ -z $$show ]] && exit 0; \
 		color=never; \
 		if [[ ! " $(UNSTYLED) " =~ " $$show " ]]; then \

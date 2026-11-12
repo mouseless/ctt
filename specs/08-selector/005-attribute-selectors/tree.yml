@@ -2,7 +2,17 @@ match: exact
 expected:
   source:
     nodes:
-    - { id: AbCd, prefixed: true, contained: true, children: [] }
-    - { id: CdAb, suffixed: true, contained: true, children: [] }
-    - { id: CdAbCd, contained: true, children: [] }
-    - { id: Cd, exact: true, children: [] }
+    - id: AbCd
+      prefixed: true
+      contained: true
+      children: []
+    - id: CdAb
+      suffixed: true
+      contained: true
+      children: []
+    - id: CdAbCd
+      contained: true
+      children: []
+    - id: Cd
+      exact: true
+      children: []

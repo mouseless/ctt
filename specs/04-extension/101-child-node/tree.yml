@@ -3,11 +3,19 @@ expected:
   source:
     parents:
     - id: Auto
-      child: { defaulted: default }
+      child:
+        defaulted: default
     - id: Kept
-      child: { first: tree, defaulted: default }
+      child:
+        first: tree
+        defaulted: default
     - id: Built
-      child: { defaulted: default, first: block }
+      child:
+        defaulted: default
+        first: block
     - id: Renewed
-      child: { defaulted: default, first: block, second: block }
+      child:
+        defaulted: default
+        first: block
+        second: block
     - id: Cleared

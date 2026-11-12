@@ -11,7 +11,10 @@
     auto-on-required: string;
     auto-on-optional: string?;
     defaulted: "default";
+    built: built?;
   }
+
+  built { size: 1; }
 }
 
 @source tree {
@@ -27,5 +30,6 @@
     auto-on-optional: auto;
     defaulted: none;
     listed: none;
+    built: {};
   }
 }

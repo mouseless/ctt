@@ -10,7 +10,8 @@
           expected: expected [target.marked] but it has no target
     - node: ToMarked
       names:
-      - {name: to-marked, rules: 1}
+      - name: to-marked
+        rules: 1
     - node: ToOther
       names:
       - name: to-marked

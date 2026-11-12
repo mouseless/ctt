@@ -25,19 +25,24 @@ module Bake::Functions
         next Baking::ValueChecker.check(declaration, argument, items) unless argument.kind.call?
 
         Functions.check_nodes(argument, selectors)
-        next if nodes
-
-        given = selected(argument, selectors)
+        given = foreign(argument, items, selectors, nodes) || next
         raise Baking::TypeMismatchError.new(argument.position, declaration.property, items, given)
       end
     end
 
-    # The nodes a call gives, as a message names them: "a child", or "a
-    # node" for a selector naming no node type.
-    private def selected(call : Syntax::Value, selectors : Baking::SelectorChecker) : String
-      node_type = call.selectors.compact_map { |selector| selectors.node_type_of(selector) }.first?
+    # The nodes a call gives that the list can't take, as a message names
+    # them: on a list of values any, "a node" for a selector naming no type;
+    # on a list of nodes, a node type it names other than the items'.
+    private def foreign(
+      call : Syntax::Value,
+      items : Array(String),
+      selectors : Baking::SelectorChecker,
+      nodes : Bool,
+    ) : String?
+      named = call.selectors.compact_map { |selector| selectors.node_type_of(selector).try(&.keyword) }
+      given = nodes ? named.find { |keyword| !items.includes?(keyword) } : named.first? || "node"
 
-      Domain::Naming.article(node_type.try(&.keyword) || "node")
+      given.try { |keyword| Domain::Naming.article(keyword) }
     end
 
     # The nodes its calls give from `scope`, for a list of nodes.

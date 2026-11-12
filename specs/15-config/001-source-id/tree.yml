@@ -2,5 +2,9 @@ match: exact
 expected:
   source:
     nodes:
-    - {name: Named, id: plain, flag: true}
-    - {name: Pointing, target: Named, id: given}
+    - name: Named
+      id: plain
+      flag: true
+    - name: Pointing
+      target: Named
+      id: given

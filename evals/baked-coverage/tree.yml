@@ -61,12 +61,14 @@ expected:
           - name: Class
             $annotations:
               group: true
-              custom: { value: FROM CONVENTION }
+              custom:
+                value: FROM CONVENTION
             methods:
             - name: Method
               $annotations:
                 group: true
-                custom: { value: FROM CONVENTION }
+                custom:
+                  value: FROM CONVENTION
         - name: CodingStyle
           namespaces:
           - name: LocateViaId
@@ -100,7 +102,8 @@ expected:
           - name: Parent
             $annotations:
               group: true
-              uiRoute: { path: "/parents/[id]" }
+              uiRoute:
+                path: "/parents/[id]"
             constructors:
             - name: .ctor
               parameters:
@@ -214,7 +217,8 @@ expected:
           - name: Entity
             $annotations:
               group: true
-              uiRoute: { path: "/entities/[id]" }
+              uiRoute:
+                path: "/entities/[id]"
             properties:
             - name: Unique
               $annotations:
@@ -257,7 +261,8 @@ expected:
             - name: NewParent
               $annotations:
                 group: true
-                uiRoute: { path: "/form-sample/parents/new" }
+                uiRoute:
+                  path: "/form-sample/parents/new"
               parameters:
               - name: surname
                 $annotations:
@@ -290,11 +295,13 @@ expected:
               - name: take
                 $annotations:
                   group: true
-                  paging: { roleOption: take }
+                  paging:
+                    roleOption: take
               - name: skip
                 $annotations:
                   group: true
-                  paging: { roleOption: skip }
+                  paging:
+                    roleOption: skip
       - name: Business
         types:
         - name: Id

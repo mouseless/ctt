@@ -5,7 +5,9 @@
       names:
       - name: text
         history:
-        - {standing: true, action: remove, result: unchanged}
+        - standing: true
+          action: remove
+          result: unchanged
 - command: bake inspect source 'node#bare::marked'
   expected:
   - nodes:
@@ -13,7 +15,9 @@
       names:
       - name: marked
         history:
-        - {standing: true, action: remove, result: unchanged}
+        - standing: true
+          action: remove
+          result: unchanged
 - command: bake inspect source 'node#bare::held'
   expected:
   - nodes:
@@ -21,7 +25,9 @@
       names:
       - name: held
         history:
-        - {standing: true, action: remove, result: unchanged}
+        - standing: true
+          action: remove
+          result: unchanged
 - command: bake inspect source 'node#bare::target'
   expected:
   - nodes:
@@ -29,7 +35,9 @@
       names:
       - name: target
         history:
-        - {standing: true, action: remove, result: unchanged}
+        - standing: true
+          action: remove
+          result: unchanged
 - command: bake inspect source 'node#bare::items'
   expected:
   - nodes:
@@ -37,7 +45,9 @@
       names:
       - name: items
         history:
-        - {standing: true, action: remove, result: unchanged}
+        - standing: true
+          action: remove
+          result: unchanged
 - command: bake inspect source 'node#bare::aliases'
   expected:
   - nodes:
@@ -45,7 +55,10 @@
       names:
       - name: aliases
         history:
-        - {standing: true, action: remove, result: unchanged, value: Sale}
+        - standing: true
+          action: remove
+          result: unchanged
+          value: Sale
 - command: bake inspect source 'node#listed::aliases'
   expected:
   - nodes:
@@ -53,5 +66,10 @@
       names:
       - name: aliases
         history:
-        - {standing: true, action: remove, result: unchanged, value: Absent}
-        - {action: init, result: applied, value: [Sale]}
+        - standing: true
+          action: remove
+          result: unchanged
+          value: Absent
+        - action: init
+          result: applied
+          value: [Sale]

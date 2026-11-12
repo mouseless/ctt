@@ -1,3 +1,9 @@
 expected:
-- { code: required-missing, line: 7, column: 5, message: "node 'Node' is missing 'plain', but the schema requires it" }
-- { code: required-missing, line: 21, column: 5, message: "node 'Node' is missing 'route', but this rule requires it" }
+- code: required-missing
+  line: 7
+  column: 5
+  message: "node 'Node' is missing 'plain', but the schema requires it"
+- code: required-missing
+  line: 21
+  column: 5
+  message: "node 'Node' is missing 'route', but this rule requires it"

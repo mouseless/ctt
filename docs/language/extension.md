@@ -108,12 +108,12 @@ value.
 }
 ```
 
-A `$Mark` without a `default` is `mark(true)`, and one with a `default` and no
-`type` takes the default's type, as a block's literal does: `hidden` is
-`mark(false)`. `$Mark` is one of the language's own types, `$defs` it knows by
-name, prefixed with `$`, never node types themselves. A property refers to one
-by `$ref`, with its type and default beside it as plain JSON Schema keywords,
-`type` and `default`.
+A `$Mark` without a `default` or a `type` is `mark(true)`, and one with a
+`default` and no `type` takes the default's type, as a block's literal does:
+`hidden` is `mark(false)`. `$Mark` is one of the language's own types, `$defs`
+it knows by name, prefixed with `$`, never node types themselves. A property
+refers to one by `$ref`, with its type and default beside it as plain JSON
+Schema keywords, `type` and `default`.
 
 > [!NOTE]
 >
@@ -145,6 +145,11 @@ An attribute typed with a node type takes `auto`, `{ ... }`, JSON, `empty` or
 
 `auto` builds the child node as its type gives it, defaults filled in. The
 tree's own children build the same way, e.g. `properties: property*`.
+
+A block builds it with what the block gives alone, its ID generated and its
+[parent](tree.md#parent) set: `{}` builds an empty node, and a required
+attribute the block leaves out is an [error](errors.md#required-missing) at the
+end.
 
 A rule selecting a child node edits it, on nodes that have it; a space walks
 into it:

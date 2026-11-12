@@ -2,10 +2,27 @@ match: exact
 expected:
   source:
     nodes:
-    - { id: StartX, starts: true, children: [] }
-    - { id: XEnd, ends: true, children: [] }
-    - { id: XMiddleX, contains: true, children: [] }
-    - { id: Exact, equals: true, children: [] }
-    - { id: Listed, aliases: [Sale], includes: true, children: [] }
-    - { id: Flagged, flag: true, truthy: true, children: [] }
-    - { id: Marked, mark: true, marked: true, children: [] }
+    - id: StartX
+      starts: true
+      children: []
+    - id: XEnd
+      ends: true
+      children: []
+    - id: XMiddleX
+      contains: true
+      children: []
+    - id: Exact
+      equals: true
+      children: []
+    - id: Listed
+      aliases: [Sale]
+      includes: true
+      children: []
+    - id: Flagged
+      flag: true
+      truthy: true
+      children: []
+    - id: Marked
+      mark: true
+      marked: true
+      children: []

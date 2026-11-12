@@ -28,7 +28,7 @@ A build runs in stages, and stops after the first one with an error:
 └─────────┬─────────┘
           ▼
 ┌─────────┴─────────┐
-│ 4 check the rules ├── node types, attributes, values
+│ 4 check the rules ├── settings, node types, attributes, values
 └─────────┬─────────┘
           ▼
 ┌─────────┴─────────┐
@@ -507,7 +507,7 @@ names the rule giving the value, a block's by its `{`.
 
 ```text
 main.bake:2:8: warning: reads '.entity', which main.bake:3:3 marks later at the same order [reads-later]
-main.bake:5:17: warning: reads 'path', which main.bake:4:26 edits after this build, in the configure phase; build it in a later tier [reads-later]
+main.bake:5:17: warning: reads 'path', which main.bake:4:27 edits after this build, in the configure phase; build it in a later tier [reads-later]
 ```
 
 Give the reading rule a later order, or, for a build, a later tier
@@ -693,6 +693,7 @@ errors before it stand, and nothing it leaves open is one.
   class { method& { dangerous: auto; } }
   entity: auto;
   class. entity { dangerous: auto; }
+  class { ui-route.path: "x"; }
   class {
 }
 ```
@@ -711,6 +712,7 @@ main.bake:10:14: error: write the type before '&', 'method&', not '&method' [syn
 main.bake:11:11: error: 'class' names a node type already; 'method&' can't add one [syntax-error]
 main.bake:12:3: error: a declaration goes in a rule's block [syntax-error]
 main.bake:13:10: error: expected a name right after '.' [syntax-error]
+main.bake:14:19: error: expected ':', found '.' [syntax-error]
 ```
 
 Write what the message expects where it points:
@@ -729,6 +731,7 @@ Write what the message expects where it points:
   class { method { dangerous: auto; } }
   class { entity: auto; }
   class.entity { dangerous: auto; }
+  class { ui-route: { path: "x"; } }
   class {}
 }
 ```

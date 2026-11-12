@@ -8,6 +8,9 @@ expected:
         matched: true
         marked: true
     - id: Keeps
-      child: { id: Tree, marked: true }
+      child:
+        id: Tree
+        marked: true
     - id: Replaces
-      child: { id: other }
+      child:
+        id: other

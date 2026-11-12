@@ -1,0 +1,26 @@
+@require "../../rules/*";
+
+@import source {
+  schema: "../../source.schema.json";
+  tree: "../../source.json";
+}
+
+@source {
+  /* a declaration straight in @source, outside any rule */
+  dangerous: auto;
+
+  /* a space after the marker: type. entity for type.entity */
+  type. entity { aggregate-root: auto; }
+
+  /* the type after '&': &method for method& */
+  .entity { &method { command: auto; } }
+
+  /* a type before '&' on a parent that names one already */
+  type { method& { command: auto; } }
+
+  /* a matcher on a child node's attribute: [ui-route.path="orders"] */
+  type[ui-route.path="orders"] { aggregate-root: auto; }
+
+  /* a child node's attribute from its owner: ui-route.title */
+  type#order { ui-route.title: "Orders"; }
+}

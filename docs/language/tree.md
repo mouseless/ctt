@@ -161,8 +161,13 @@ and its export never hold it:
 
 ```css
 parameter[method#update]   /* a parameter of method update */
+parameter.method           /* any parameter: a parent is always there */
 attr(id of attr(method))   /* on a parameter: its method's ID */
 ```
+
+A node gets its parent when it's loaded or built, so a later rule in the build
+phase already sees it. No rule gives or edits it: a declaration naming it is an
+[unknown attribute](errors.md#unknown-attribute).
 
 A node type whose schema declares an attribute by that name keeps its own, and
 its nodes don't hold their parent.

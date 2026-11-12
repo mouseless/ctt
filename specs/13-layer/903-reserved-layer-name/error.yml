@@ -1,3 +1,11 @@
 expected:
-- { code: reserved-layer-name, file: main.bake, line: 5, column: 5, message: "'global' is reserved for orders" }
-- { code: reserved-layer-name, file: main.bake, line: 8, column: 5, message: "'max' is reserved for offsets" }
+- code: reserved-layer-name
+  file: main.bake
+  line: 5
+  column: 5
+  message: "'global' is reserved for orders"
+- code: reserved-layer-name
+  file: main.bake
+  line: 8
+  column: 5
+  message: "'max' is reserved for offsets"

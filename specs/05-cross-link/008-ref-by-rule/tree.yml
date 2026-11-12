@@ -5,7 +5,9 @@ expected:
     - id: Given
       children:
       - id: First
-      - {id: Second, marked: true, reached: true}
+      - id: Second
+        marked: true
+        reached: true
       target: Given.Second
     - id: Changed
       children:

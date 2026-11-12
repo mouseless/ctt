@@ -28,13 +28,8 @@ module Bake::Parsing
       property = cursor.expect_name
       raise Diagnostics::NotSupportedError.new(property.position, property.text) if RESERVED.includes?(property.text)
 
-      path = [property.text]
-      while cursor.accept?(TokenKind::Dot)
-        path << cursor.expect_name.text
-      end
-
       cursor.expect_assignment
-      return parse_node(path.join('.'), property) if node_ahead?
+      return parse_node(property.text, property) if node_ahead?
 
       values = parse_values
       order, default = read_suffix
@@ -42,7 +37,7 @@ module Bake::Parsing
 
       cursor.end_statement
 
-      Syntax::Declaration.new(path.join('.'), values, property.position, order)
+      Syntax::Declaration.new(property.text, values, property.position, order)
     end
 
     # `<values>`: a value, or items separated by commas.

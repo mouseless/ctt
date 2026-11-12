@@ -3,11 +3,13 @@ expected:
   source:
     parents:
     - id: Matching
-      child: { path: match }
+      child:
+        path: match
       withChild: true
       childSelected: true
       longForm: true
     - id: Other
-      child: { path: other }
+      child:
+        path: other
       withChild: true
     - id: Childless

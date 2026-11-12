@@ -1,3 +1,9 @@
 expected:
-- { code: not-supported, line: 4, column: 3, message: "'--base-namespace' is not supported yet" }
-- { code: not-supported, line: 5, column: 3, message: "'target-id' is not supported yet" }
+- code: not-supported
+  line: 4
+  column: 3
+  message: "'--base-namespace' is not supported yet"
+- code: not-supported
+  line: 5
+  column: 3
+  message: "'target-id' is not supported yet"

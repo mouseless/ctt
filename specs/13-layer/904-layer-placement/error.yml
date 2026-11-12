@@ -1,4 +1,16 @@
 expected:
-- { code: syntax-error, file: main.bake, line: 4, column: 3, message: "expected 'tier' or 'level', found 'axis'" }
-- { code: syntax-error, file: main.bake, line: 8, column: 21, message: "expected 'first', 'last', 'after' or 'before', found 'beside'" }
-- { code: syntax-error, file: main.bake, line: 9, column: 25, message: "expected '(', found ';'" }
+- code: syntax-error
+  file: main.bake
+  line: 4
+  column: 3
+  message: "expected 'tier' or 'level', found 'axis'"
+- code: syntax-error
+  file: main.bake
+  line: 8
+  column: 21
+  message: "expected 'first', 'last', 'after' or 'before', found 'beside'"
+- code: syntax-error
+  file: main.bake
+  line: 9
+  column: 25
+  message: "expected '(', found ';'"

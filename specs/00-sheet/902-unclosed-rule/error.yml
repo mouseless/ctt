@@ -1,3 +1,9 @@
 expected:
-- { code: syntax-error, line: 3, column: 9, message: "unclosed '{'" }
-- { code: syntax-error, line: 4, column: 8, message: "unclosed '{'" }
+- code: syntax-error
+  line: 3
+  column: 9
+  message: "unclosed '{'"
+- code: syntax-error
+  line: 4
+  column: 8
+  message: "unclosed '{'"

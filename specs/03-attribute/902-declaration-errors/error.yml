@@ -1,9 +1,33 @@
 expected:
-- { code: unknown-attribute, line: 17, column: 10, message: "node has no attribute 'declard'; did you mean 'declared'?" }
-- { code: unknown-attribute, line: 18, column: 11, message: "child has no attribute 'flag'" }
-- { code: type-mismatch, line: 21, column: 11, message: "'flag' takes a boolean, not a string" }
-- { code: type-mismatch, line: 22, column: 14, message: "'integer' takes an integer, not 1.5" }
-- { code: type-mismatch, line: 23, column: 13, message: "'number' takes a number, not a string" }
-- { code: type-mismatch, line: 26, column: 16, message: "'flag' is a boolean and has no empty value" }
-- { code: type-mismatch, line: 27, column: 13, message: "'flag' takes a boolean, not a string" }
-- { code: type-mismatch, line: 28, column: 13, message: "'note' takes a number, not a string" }
+- code: unknown-attribute
+  line: 17
+  column: 10
+  message: "node has no attribute 'declard'; did you mean 'declared'?"
+- code: unknown-attribute
+  line: 18
+  column: 11
+  message: "child has no attribute 'flag'"
+- code: type-mismatch
+  line: 21
+  column: 11
+  message: "'flag' takes a boolean, not a string"
+- code: type-mismatch
+  line: 22
+  column: 14
+  message: "'integer' takes an integer, not 1.5"
+- code: type-mismatch
+  line: 23
+  column: 13
+  message: "'number' takes a number, not a string"
+- code: type-mismatch
+  line: 26
+  column: 16
+  message: "'flag' is a boolean and has no empty value"
+- code: type-mismatch
+  line: 27
+  column: 13
+  message: "'flag' takes a boolean, not a string"
+- code: type-mismatch
+  line: 28
+  column: 13
+  message: "'note' takes a number, not a string"

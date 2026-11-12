@@ -5,16 +5,15 @@
   /* orders own their lines */
   type#order { aggregate-root: auto; }
 
-  /* state changes on entities are commands */
-  type.entity method#approve,
-  type.entity method#cancel,
-  type.entity method#delete { command: auto; }
+  type.entity {
+    /* state changes on entities are commands */
+    method#approve, method#cancel, method#delete { command: auto; }
 
-  /* deleting or cancelling an entity can't be undone */
-  type.entity method#delete,
-  type.entity method#cancel { dangerous: auto; }
+    /* deleting or cancelling an entity can't be undone */
+    method#delete, method#cancel { dangerous: auto; }
+  }
 
-  /* free text gets a description editor */
+  /* free text gets a description editor, and so does a command's note */
   type property#description,
-  method parameter#note { ui-description: auto; }
+  parameter#note[method.command] { ui-description: auto; }
 }

@@ -2,5 +2,7 @@ match: exact
 expected:
   source:
     nodes:
-    - { id: Given, note: 1, other: 2 }
-    - { id: Missing }
+    - id: Given
+      note: 1
+      other: 2
+    - id: Missing

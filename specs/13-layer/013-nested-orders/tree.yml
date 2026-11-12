@@ -2,13 +2,19 @@ match: exact
 expected:
   source:
     parents:
-    - { id: Within, first: higher }
-    - { id: Nested, first: nested }
+    - id: Within
+      first: higher
+    - id: Nested
+      first: nested
     - id: Block
-      child: { path: block }
+      child:
+        path: block
     - id: Own
-      child: { path: own }
+      child:
+        path: own
     - id: Inside
-      child: { path: higher }
+      child:
+        path: higher
     - id: Deeper
-      child: { path: nested }
+      child:
+        path: nested

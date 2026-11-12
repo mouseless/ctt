@@ -3,11 +3,15 @@ expected:
   source:
     parents:
     - id: Both
-      children: [{ first: a, second: b }]
+      children:
+      - first: a
+        second: b
       both: true
       one: true
       longForm: true
     - id: Split
-      children: [{ first: a }, { second: b }]
+      children:
+      - first: a
+      - second: b
       one: true
     - id: Childless

@@ -6,8 +6,14 @@
       names:
       - name: path
         history:
-        - {standing: true, action: edit, result: applied, value: edited}
-        - {standing: false, action: init, result: applied, value: tree}
+        - standing: true
+          action: edit
+          result: applied
+          value: edited
+        - standing: false
+          action: init
+          result: applied
+          value: tree
 - command: bake inspect source 'child' --misses
   expected:
   - nodes:
@@ -15,12 +21,24 @@
       names:
       - name: path
         history:
-        - {action: edit, result: missed, expected: 'expected an owner to match parent#childless but none does'}
-        - {standing: true, action: edit, result: applied, value: edited}
-        - {standing: false, action: init, result: applied, value: tree}
+        - action: edit
+          result: missed
+          expected: 'expected an owner to match parent#childless but none does'
+        - standing: true
+          action: edit
+          result: applied
+          value: edited
+        - standing: false
+          action: init
+          result: applied
+          value: tree
     - node: Other.x1cd1a15de82c5dbe
       names:
       - name: path
         history:
-        - {action: edit, result: missed, expected: 'expected an owner to match parent#childless but none does'}
-        - {action: edit, result: missed, expected: 'expected an owner to match parent#edited but none does'}
+        - action: edit
+          result: missed
+          expected: 'expected an owner to match parent#childless but none does'
+        - action: edit
+          result: missed
+          expected: 'expected an owner to match parent#edited but none does'

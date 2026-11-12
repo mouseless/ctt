@@ -1,2 +1,5 @@
 expected:
-- { code: syntax-error, line: 6, column: 19, message: "expected ']', found '='" }
+- code: syntax-error
+  line: 6
+  column: 19
+  message: "expected ']', found '='"

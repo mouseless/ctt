@@ -5,14 +5,23 @@ expected:
     - id: Parent
       star: true
       noTypeSelector: true
-      child: { star: true, noTypeSelector: true }
+      child:
+        star: true
+        noTypeSelector: true
       skipped: {}
       note: ""
       held: {}
       rank: true
       ranked: true
-      item: { open: true }
+      item:
+        open: true
       opened: true
       level: low
     valued:
-    - { id: Valued, note: [], held: { size: 1 }, rank: 5, item: text, level: 2 }
+    - id: Valued
+      note: []
+      held:
+        size: 1
+      rank: 5
+      item: text
+      level: 2

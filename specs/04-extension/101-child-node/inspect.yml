@@ -5,8 +5,12 @@
       names:
       - name: child
         history:
-        - {standing: true, action: add, result: applied}
-        - {standing: false, action: add, result: applied}
+        - standing: true
+          action: add
+          result: applied
+        - standing: false
+          action: add
+          result: applied
 - command: bake inspect source 'parent#kept::child'
   expected:
   - nodes:
@@ -14,7 +18,9 @@
       names:
       - name: child
         history:
-        - {standing: true, action: add, result: unchanged}
+        - standing: true
+          action: add
+          result: unchanged
 - command: bake inspect source 'parent#renewed child'
   expected:
   - nodes:
@@ -23,10 +29,20 @@
       names:
       - name: first
         history:
-        - {standing: true, action: edit, result: applied, value: block, rule: {selectors: [parent#renewed::child > *]}}
+        - standing: true
+          action: edit
+          result: applied
+          value: block
+          rule:
+            selectors: [parent#renewed::child > *]
       - name: second
         history:
-        - {standing: true, action: edit, result: applied, value: block, rule: {selectors: [parent#renewed::child > *]}}
+        - standing: true
+          action: edit
+          result: applied
+          value: block
+          rule:
+            selectors: [parent#renewed::child > *]
 - command: bake inspect source 'parent#auto child' --misses
   expected:
   - nodes:
@@ -34,8 +50,14 @@
       names:
       - name: first
         history:
-        - {action: edit, result: missed, expected: "expected its owner to match parent#renewed::child but it doesn't"}
-        - {action: edit, result: missed, expected: "expected its owner to match parent#built::child but it doesn't"}
+        - action: edit
+          result: missed
+          expected: "expected its owner to match parent#renewed::child but it doesn't"
+        - action: edit
+          result: missed
+          expected: "expected its owner to match parent#built::child but it doesn't"
       - name: second
         history:
-        - {action: edit, result: missed, expected: "expected its owner to match parent#renewed::child but it doesn't"}
+        - action: edit
+          result: missed
+          expected: "expected its owner to match parent#renewed::child but it doesn't"

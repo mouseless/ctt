@@ -186,12 +186,19 @@ module Bake::Domain
       listed + single
     end
 
-    # A child node a rule builds in `owner`'s `attribute`, its required
-    # defaults filled in, placed last in the tree's order; with a `block`, an
-    # item that block adds to the list there.
-    def build(node_type : NodeType, owner : Node, attribute : String, block : Position? = nil) : Node
+    # A child node a rule builds in `owner`'s `attribute`, placed last in the
+    # tree's order, its required defaults filled in only when `filled`, as
+    # `auto` builds it; with a `block`, an item that block adds to the list
+    # there.
+    def build(
+      node_type : NodeType,
+      owner : Node,
+      attribute : String,
+      block : Position? = nil,
+      filled : Bool = false,
+    ) : Node
       object = {} of String => JSON::Any
-      Tree.fill(object, node_type)
+      Tree.fill(object, node_type) if filled
       if block
         item = owner.next_number(attribute)
         list = owner.json[attribute]?.try(&.as_a?) || [] of JSON::Any

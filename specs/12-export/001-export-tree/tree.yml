@@ -2,4 +2,6 @@ match: exact
 expected:
   source:
     nodes:
-    - {id: Exported, flag: true, children: []}
+    - id: Exported
+      flag: true
+      children: []

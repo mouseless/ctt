@@ -6,7 +6,10 @@
       names:
       - name: given
         history:
-        - {standing: true, action: edit, result: applied, value: true}
+        - standing: true
+          action: edit
+          result: applied
+          value: true
 - command: bake inspect source 'middle'
   expected:
   - nodes:
@@ -15,10 +18,16 @@
       names:
       - name: given
         history:
-        - {standing: true, action: edit, result: applied, value: true}
+        - standing: true
+          action: edit
+          result: applied
+          value: true
     - node: Outer.GivenDefault
       type: middle
       names:
       - name: given
         history:
-        - {standing: true, action: edit, result: applied, value: true}
+        - standing: true
+          action: edit
+          result: applied
+          value: true

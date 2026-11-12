@@ -3,4 +3,5 @@ expected:
   source:
     nodes:
     - id: Node
-      child: { path: built }
+      child:
+        path: built

@@ -5,5 +5,15 @@
       names:
       - name: flag
         history:
-        - {standing: true, action: edit, result: applied, value: true, rule: {order: 'M~B+0000'}}
-        - {standing: false, action: edit, result: applied, value: false, rule: {order: 'T~B+0000'}}
+        - standing: true
+          action: edit
+          result: applied
+          value: true
+          rule:
+            order: 'M~B+0000'
+        - standing: false
+          action: edit
+          result: applied
+          value: false
+          rule:
+            order: 'T~B+0000'

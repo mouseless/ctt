@@ -5,5 +5,11 @@
       names:
       - name: aliases
         history:
-        - {standing: true, action: remove, result: applied, value: Sale}
-        - {standing: true, action: init, result: applied, value: [Sale, Purchase]}
+        - standing: true
+          action: remove
+          result: applied
+          value: Sale
+        - standing: true
+          action: init
+          result: applied
+          value: [Sale, Purchase]

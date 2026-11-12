@@ -104,9 +104,9 @@ attribute, e.g. `select(::locates -> class)`.
 `#x` is an ID selector, `.x` an extension selector, `[x]` an attribute selector
 and `:x` a pseudo-extension. Below, `ID` is a node's [ID](tree.md#id),
 `EXTENSION` a [mark](extension.md#marks)'s,
-[child node](extension.md#child-nodes)'s or [ref](cross-link.md#references)'s
-name, or a [role](cross-link.md#roles)'s, `RELATION` a
-[relation](cross-link.md#relations)'s, and `ATTRIBUTE` any attribute's. `NAME`
+[child node](extension.md#child-nodes)'s, [ref](cross-link.md#references)'s or
+[parent](tree.md#parent)'s name, or a [role](cross-link.md#roles)'s, `RELATION`
+a [relation](cross-link.md#relations)'s, and `ATTRIBUTE` any attribute's. `NAME`
 and `ARGUMENT` are a pseudo-extension's, as the table further down lists:
 
 ```text
@@ -196,15 +196,15 @@ class[abstract=false]             /* numbers and booleans are bare */
 class[rank]                       /* truthy */
 [value>=100][value<200]           /* a range, as media queries write it */
 class.entity                      /* has the mark, as [entity] */
-property[ui-data.visible]         /* its child node's attribute: [ui-data[visible]] */
+property[ui-data[visible]]        /* its child node's attribute */
 parameter[method#update]          /* its parent: a parameter of update */
 property[property-type[is-enum]]  /* across a ref */
 ```
 
 Text is always quoted and compared as written, and the matchers `^=`, `$=` and
 `*=` compare characters, not words. `~=` matches a list holding the value, as
-CSS's matches a word in a list of them. `<`, `<=`, `>` and `>=` compare numbers;
-a missing or non-number attribute fails.
+CSS's matches a word in a list of them. `<`, `<=`, `>` and `>=` compare numbers,
+and a non-number attribute fails them. A missing attribute fails every matcher.
 
 `(...)` computes the operand from the rule's node, as `#(...)` does a name:
 
@@ -220,11 +220,12 @@ wouldn't do, since the schema's defaults fill required attributes in:
       /* passes: anything else, a child node with no attributes too */
 ```
 
-`.x` is `[x]` on a mark, a child node or a ref; on primitive data, a primitive,
-a list of them or `json`, or on a relation it's an
+`.x` is `[x]` on a mark, a child node, a ref or the parent; on primitive data, a
+primitive, a list of them or `json`, or on a relation it's an
 [error](errors.md#extension-selector). In a compound selector naming no type,
 it's a warning instead, skipping each node type where `x` holds a value.
-`.x(subtype-selectors)` is `[x[subtype-selectors]]`, and `[a.b]` is `[a[b]]`:
+`.x(subtype-selectors)` is `[x[subtype-selectors]]`, and `[a.b]` is `[a[b]]`, as
+`.b` allows, on a mark, a child node, a ref or the parent:
 
 ```css
 class.entity                       /* a mark that's truthy */
@@ -240,7 +241,7 @@ tests `a`'s node, not `b`'s. A matcher compares `x` itself, so it follows `x`
 alone; a selector on what `x`'s node holds nests in brackets:
 
 ```css
-property[ui-data.visible#main]     /* a ui-data, #main, that has .visible */
+property[owner.entity#order]       /* an owner, #order, that has .entity */
 property[ui-data[path="orders"]]   /* its ui-data's path, not [ui-data.path="orders"] */
 ```
 

@@ -64,7 +64,7 @@
 
   .star { no-type-selector: auto; }    /* *.star */
   * { note: empty; }                   /* each its own empty: "" on parent, [] on valued */
-  * { held: {}; }                      /* each its own child node: a held, an other */
+  * { held: auto; }                    /* each its own child node, defaults filled in: a held, an other */
   * { level: auto; }                   /* each its own default: "low" on parent, 2 on valued */
   * { label: none; }                   /* removed from each: a string, a list */
   .rank { ranked: auto; }              /* warns: rank is a number on valued, skipped */

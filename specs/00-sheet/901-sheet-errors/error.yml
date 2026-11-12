@@ -1,9 +1,41 @@
 expected:
-- { code: syntax-error, file: main.bake, line: 8, column: 15, message: "expected ':', found 'true'" }
-- { code: syntax-error, file: main.bake, line: 9, column: 14, message: expected whitespace after ':' }
-- { code: syntax-error, file: main.bake, line: 10, column: 21, message: "expected ';' before '}'" }
-- { code: unknown-name, file: main.bake, line: 13, column: 1, message: "unknown at-rule '@component'" }
-- { code: unknown-name, file: main.bake, line: 17, column: 1, message: "unknown at-rule '@sorce'; did you mean '@source'?" }
-- { code: missing-file, file: main.bake, line: 3, column: 10, message: no file './missing' }
-- { code: missing-file, file: main.bake, line: 4, column: 10, message: no file 'acme/missing' in the search paths }
-- { code: syntax-error, file: sheets/errors.bake, line: 2, column: 16, message: "expected a value, found ';'" }
+- code: syntax-error
+  file: main.bake
+  line: 8
+  column: 15
+  message: "expected ':', found 'true'"
+- code: syntax-error
+  file: main.bake
+  line: 9
+  column: 14
+  message: expected whitespace after ':'
+- code: syntax-error
+  file: main.bake
+  line: 10
+  column: 21
+  message: "expected ';' before '}'"
+- code: unknown-name
+  file: main.bake
+  line: 13
+  column: 1
+  message: "unknown at-rule '@component'"
+- code: unknown-name
+  file: main.bake
+  line: 17
+  column: 1
+  message: "unknown at-rule '@sorce'; did you mean '@source'?"
+- code: missing-file
+  file: main.bake
+  line: 3
+  column: 10
+  message: no file './missing'
+- code: missing-file
+  file: main.bake
+  line: 4
+  column: 10
+  message: no file 'acme/missing' in the search paths
+- code: syntax-error
+  file: sheets/errors.bake
+  line: 2
+  column: 16
+  message: "expected a value, found ';'"

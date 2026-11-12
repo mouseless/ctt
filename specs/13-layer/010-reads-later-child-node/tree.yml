@@ -2,4 +2,7 @@ match: exact
 expected:
   source:
     nodes:
-    - {id: Plain, held: {path: x}, children: []}
+    - id: Plain
+      held:
+        path: x
+      children: []

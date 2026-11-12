@@ -2,5 +2,9 @@ match: exact
 expected:
   source:
     nodes:
-    - {id: Highest, flag: true, children: []}
-    - {id: Shifted, flag: false, children: []}
+    - id: Highest
+      flag: true
+      children: []
+    - id: Shifted
+      flag: false
+      children: []

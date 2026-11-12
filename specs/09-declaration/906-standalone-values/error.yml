@@ -1,5 +1,17 @@
 expected:
-- { code: syntax-error, line: 10, column: 24, message: "'exclude()' stands alone, not in a list" }
-- { code: syntax-error, line: 11, column: 24, message: "'auto' stands alone, not in a list" }
-- { code: syntax-error, line: 12, column: 19, message: "'none' stands alone, not in a list" }
-- { code: syntax-error, line: 13, column: 24, message: "'empty' stands alone, not in a list" }
+- code: syntax-error
+  line: 10
+  column: 24
+  message: "'exclude()' stands alone, not in a list"
+- code: syntax-error
+  line: 11
+  column: 24
+  message: "'auto' stands alone, not in a list"
+- code: syntax-error
+  line: 12
+  column: 19
+  message: "'none' stands alone, not in a list"
+- code: syntax-error
+  line: 13
+  column: 24
+  message: "'empty' stands alone, not in a list"

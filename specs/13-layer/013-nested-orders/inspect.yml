@@ -5,8 +5,18 @@
       names:
       - name: first
         history:
-        - {standing: true, action: edit, result: applied, value: nested, rule: {order: M~B+0020}}
-        - {standing: false, action: edit, result: applied, value: plain, rule: {order: M~B+0010}}
+        - standing: true
+          action: edit
+          result: applied
+          value: nested
+          rule:
+            order: M~B+0020
+        - standing: false
+          action: edit
+          result: applied
+          value: plain
+          rule:
+            order: M~B+0010
 - command: bake inspect source 'parent#own child::path'
   expected:
   - nodes:
@@ -14,5 +24,15 @@
       names:
       - name: path
         history:
-        - {standing: true, action: edit, result: applied, value: own, rule: {order: M~B+0020}}
-        - {standing: false, action: edit, result: applied, value: plain, rule: {order: M~B+0010}}
+        - standing: true
+          action: edit
+          result: applied
+          value: own
+          rule:
+            order: M~B+0020
+        - standing: false
+          action: edit
+          result: applied
+          value: plain
+          rule:
+            order: M~B+0010

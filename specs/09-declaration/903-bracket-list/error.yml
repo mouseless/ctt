@@ -1,2 +1,5 @@
 expected:
-- { code: bracket-list, line: 10, column: 19, message: "a list takes no brackets; separate its values with commas" }
+- code: bracket-list
+  line: 10
+  column: 19
+  message: "a list takes no brackets; separate its values with commas"

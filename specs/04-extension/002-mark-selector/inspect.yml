@@ -3,7 +3,8 @@
   - nodes:
     - node: Marked
       names:
-      - {name: given, rules: 1}
+      - name: given
+        rules: 1
     - node: Unmarked
       names:
       - name: given

@@ -33,10 +33,14 @@ module Bake::Parsing
     private def parse_exports : Array({String, Syntax::SettingValue})
       unless cursor.current.kind.left_brace?
         kind = read_file_kind
-        if kind.text == SCHEMA && cursor.current.kind.left_brace?
+        if cursor.current.kind.left_brace?
           open = cursor.advance
           cursor.skip_block(open)
-          raise Diagnostics::NotSupportedError.new(open.position, "@export #{SOURCE} #{SCHEMA}")
+          # A schema's options, or a tree's export rules, skipped whole.
+          unbuilt = kind.text == SCHEMA ? SCHEMA : "#{TREE} { ... }"
+          @parsers.keeping { raise Diagnostics::NotSupportedError.new(open.position, "@export #{SOURCE} #{unbuilt}") }
+
+          return [] of {String, Syntax::SettingValue}
         end
 
         path = read_out_path

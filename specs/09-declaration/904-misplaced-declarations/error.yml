@@ -1,4 +1,9 @@
 expected:
-- { code: unknown-attribute, line: 18, column: 12, message: "parent has no attribute 'child.path'" }
-- { code: type-mismatch, line: 19, column: 19, message: "'child' takes a child, not a string" }
-- { code: type-mismatch, line: 20, column: 18, message: "'flag' takes a boolean, not a node" }
+- code: type-mismatch
+  line: 18
+  column: 19
+  message: "'child' takes a child, not a string"
+- code: type-mismatch
+  line: 19
+  column: 18
+  message: "'flag' takes a boolean, not a node"

@@ -3,5 +3,6 @@ expected:
   source:
     parents:
     - id: Parent
-      child: { path: orders }
+      child:
+        path: orders
       flag: true

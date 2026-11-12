@@ -3,6 +3,6 @@
   type.entity { tags: { label: "persisted"; } }
   type#order { tags: { label: "sales"; } }
 
-  /* an edit selects the items it changes */
-  type > tag[label="sales"] { label: "revenue"; }
+  /* an edit selects the items it changes, here only on a type with a titled page */
+  type.ui-route([title]) > tag[label="sales"] { label: "revenue"; }
 }

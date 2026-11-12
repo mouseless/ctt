@@ -31,9 +31,9 @@
 
   parent#kept { child: auto; }   /* keeps the one there */
 
-  parent#built { child: { first: "block"; } }   /* builds it, giving its attributes */
+  parent#built { child: { first: "block"; defaulted: auto; } }   /* builds it with what the block gives, a default by auto */
 
-  parent#renewed { child: { first: "block"; } }   /* renews it: the tree's go, the blocks' stay */
+  parent#renewed { child: { first: "block"; defaulted: auto; } }   /* renews it: the tree's go, the blocks' stay */
   parent#renewed { child: { second: "block"; } }
 
   parent#cleared { child: none; }   /* clears it */
