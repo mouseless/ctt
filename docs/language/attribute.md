@@ -69,6 +69,7 @@ A required attribute needs a value by the end of the run, or the run
 
 A rule whose selector names a node type, `locale#en-us`, may give only that
 type's attributes; any other is a [build error](errors.md#unknown-attribute).
+
 One naming no type, `#en-us` or `*`, gives each attribute only to the nodes
 whose type has it and skips the rest, as CSS ignores a property that doesn't
 apply. Its value must suit every node type that has the attribute, or it's a

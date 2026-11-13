@@ -20,7 +20,7 @@
         history:
         - action: edit
           result: missed
-          expected: "expected its owner to match parent but it doesn't"
+          expected: "expected its parent to match parent but it doesn't"
 - command: bake inspect source 'parent#boxed box::topmost' --misses
   expected:
   - nodes:
@@ -30,4 +30,4 @@
         history:
         - action: edit
           result: missed
-          expected: "expected its owner to match :root but it doesn't"
+          expected: "expected its parent to match :root but it doesn't"

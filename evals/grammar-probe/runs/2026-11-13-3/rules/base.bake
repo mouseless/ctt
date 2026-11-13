@@ -1,0 +1,34 @@
+@source schema {
+  type { entity: entity?; }
+  entity {
+    route: string;
+    rank: number?;
+  }
+  method { dangerous: mark?; }
+  property { ui-description: mark?; }
+  parameter { ui-description: mark?; }
+}
+
+@layer {
+  tier { flags { index: after(main); } }
+}
+
+@source {
+  type#customer { entity: { route: "customers"; } }
+  type#order { entity: { route: "orders"; } }
+  type#order-line { entity: { route: "order-lines"; } }
+
+  /* entities named Order... rank first */
+  type[name^="Order"] > entity { rank: 1; }
+
+  // describe every property ending in Description
+  property[name$="Description"] { ui-description: auto; }
+
+  // approve and cancel notes are shown as descriptions
+  parameter[method#approve], parameter[method#cancel] { ui-description: auto; }
+}
+
+@source !flags {
+  /* deleting a ranked entity is dangerous; reads rank, so runs after main */
+  type.entity([rank]) method#delete { dangerous: auto; }
+}

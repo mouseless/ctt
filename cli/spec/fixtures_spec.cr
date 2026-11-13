@@ -42,7 +42,7 @@ end
 
 # One inspect command, as cases write it: `bake inspect <pass> '<selector>'
 # [--id] [--misses] [--limit <lines>]`, split as a shell would; a rule's
-# location takes no target.
+# location stands in for the selector.
 record Inquiry, command : String, question : Bake::Output::Question, extra : Bool = false,
   limit : Int32 = Bake::Output::Explainer::LIMIT
 
@@ -53,7 +53,7 @@ def inquiry(command : String) : Inquiry
   words = words[2..]
   limit = words.index("--limit").try { |at| words.delete_at(at, 2)[1].to_i }
   flags, positionals = words.partition(&.starts_with?("--"))
-  target = positionals.shift unless positionals[0].matches?(/:\d+:\d+\z/)
+  target = positionals.shift
   question = Bake::Output::Question.new(target, positionals[0], flags.includes?("--id"), flags.includes?("--misses"))
 
   Inquiry.new(command, question, positionals.size > 1, limit || Bake::Output::Explainer::LIMIT)

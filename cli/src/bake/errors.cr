@@ -28,8 +28,11 @@ module Bake
     plain_error UnknownChoiceError, UsageError, option : String, noun : String, value : String, choices : Array(String),
       message: "#{option}: unknown #{noun} '#{value}'; use #{choices[...-1].join(", ")} or #{choices.last}"
     plain_error UnknownOptionError, UsageError, option : String, message: "Unknown option: #{option}"
-    plain_error UnknownTopicError, UsageError, topic : String,
-      message: "unknown help topic '#{topic}'#{Diagnostics::Hint.for(topic, Help.names)}"
+    plain_error PeopleTopicError, UsageError, topic : String,
+      message: "help topic '#{topic}' is for people; agents read 'bake help language', " \
+               "and 'bake help unbuilt' for what isn't built yet"
+    plain_error UnknownTopicError, UsageError, topic : String, names : Array(String),
+      message: "unknown help topic '#{topic}'#{Diagnostics::Hint.for(topic, names)}"
 
     # An option or command the docs promise but bake doesn't build yet:
     # exit code 1.

@@ -128,6 +128,10 @@ attr(label, attr(id))          /* its label, or its ID without one */
 attr(id of select(property))   /* each property's ID */
 ```
 
+`attr(x)` reads the attribute named `x`, so `attr(id)` is the node's ID only
+while [`source-id`](tree.md#id) is `id`, as by default; under
+`source-id: "name"`, it's `attr(name)`.
+
 ## `part()`
 
 ```text
@@ -139,9 +143,11 @@ part ── ( ──┬─ key ─────┬── ) ──▶
 `part()` reads the attribute a rule stands on, its
 [pseudo-node](selector.md#pseudo-nodes): `part(key)` its name, its key in the
 tree's JSON, and `part(content)` what it holds, as `content:` gives it, on a
-target its source's. A rule selecting a node itself stands on the attribute the
-node sits in, as [`content`](declaration.md#content) does, so in a `locale`
-rule, `part(key)` gives `"locale"`:
+target its source's.
+
+A rule selecting a node itself stands on the attribute the node sits in, as
+[`content`](declaration.md#content) does, so in a `locale` rule, `part(key)`
+gives `"locale"`:
 
 ```css
 locale > language { file: concat("locale.", part(key), ".json"); }   /* "en", "fr": where each sits */
@@ -435,8 +441,6 @@ from-keys(var(--locale-keys), attr(fr))
    fr:            { "Order": "Commande", "Customer": "Client" }
    gives:         { "Order": "Commande", "Invoice": "Invoice" } */
 ```
-
-[Examples](../examples.md#locale) builds a target's locale this way.
 
 ---
 

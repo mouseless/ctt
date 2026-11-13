@@ -52,12 +52,12 @@
         history:
         - action: edit
           result: missed
-          expected: "expected its owner to match parent#renewed::child but it doesn't"
+          expected: "expected its parent to match parent#renewed::child but it doesn't"
         - action: edit
           result: missed
-          expected: "expected its owner to match parent#built::child but it doesn't"
+          expected: "expected its parent to match parent#built::child but it doesn't"
       - name: second
         history:
         - action: edit
           result: missed
-          expected: "expected its owner to match parent#renewed::child but it doesn't"
+          expected: "expected its parent to match parent#renewed::child but it doesn't"

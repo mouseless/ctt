@@ -57,7 +57,7 @@
         - standing: false
           action: add
           result: missed
-          expected: expected an owner to match node.entity but none does
+          expected: expected an ancestor to match node.entity but none does
           paths: [0]
           rule:
             file: main.bake

@@ -190,10 +190,11 @@ class#order { tags: { id: "new"; }, { id: "sale"; }; }
 
 An extension selector, `.x`, on primitive data, a primitive, a list of them or
 `json`, which `[x]` tests, or on a relation's side, which `..x` selects
-([Cross-link](cross-link.md#reading)). In a compound selector naming no type,
-it's a warning, an error in a production build, on each node type where `x`
-holds a value or is a relation's side, which the rule skips, as it skips one
-lacking `x`.
+([Cross-link](cross-link.md#reading)).
+
+In a compound selector naming no type, it's a warning, an error in a production
+build, on each node type where `x` holds a value or is a relation's side, which
+the rule skips, as it skips one lacking `x`.
 
 ```css
 class.rank { note: "ranked"; }
@@ -458,10 +459,13 @@ Import its schema, or write it in `@source schema` ([Schema](schema.md)):
 
 ## `not-supported`
 
-A part of the language not built yet, as each page's warning lists. A whole
-`@map` or `@target`, a target schema or tree, `@import target` and
+A part of the language not built yet, as each page's warning lists.
+
+A whole `@map` or `@target`, a target schema or tree, `@import target` and
 `@export target` are a warning instead: the run skips it whole, its paths
-unchecked, and runs the rest.
+unchecked, and runs the rest. Such a block is still parsed, but only up to the
+first unbuilt part of each statement, and nothing in it is checked further:
+names, types and values wait until it's built.
 
 ```css
 @source { class { title: plural(attr(id)); } }
@@ -496,13 +500,18 @@ class { rank: 1 !absolutemax; }
 
 ## `reads-later`
 
-A warning: a rule reading a mark or a child node that a rule at the same order
-builds later, an attribute that one edits later, or a custom property that an
-[`add()`](function.md#add) changes later, as the rule never sees it. So is a
-build, or a custom property, reading an attribute that a configure in its tier
-edits, since configures run after the tier's builds. It points at the selector,
-or at a custom property's value, and names the rule giving the value, a block's
-by its `{`. A [`select()`](function.md#select) never warns, on purpose.
+A warning, as the rule never sees the value, when a rule reads:
+
+- a mark or a child node that a rule at the same order builds later
+- an attribute that one edits later
+- a custom property that an [`add()`](function.md#add) changes later
+
+So is a build, or a custom property, reading an attribute that a configure in
+its tier edits, since configures run after the tier's builds.
+
+It points at the selector, or at a custom property's value, and names the rule
+giving the value, a block's by its `{`. A [`select()`](function.md#select) never
+warns, on purpose.
 
 ```css
 @source {
@@ -787,13 +796,16 @@ page { path: "orders"; }
 
 ## `type-mismatch`
 
-A value of a type its attribute doesn't take, given by a rule, `exclude()`'s
-included, or read from a tree, JSON given to a single-value attribute neither
-typed `json` nor a node included, a node's block given to an attribute holding
-data, or `empty` given to a boolean, an enum, a union or a single ref, which
-have no empty value. The message names a value by its type, any number as a
-number, whether a sheet or a tree gives it; an integer given a fraction names
-the fraction.
+A value of a type its attribute doesn't take:
+
+- given by a rule, `exclude()`'s included, or read from a tree
+- JSON given to a single-value attribute neither typed `json` nor a node
+- a node's block given to an attribute holding data
+- `empty` given to a boolean, an enum, a union or a single ref, which have no
+  empty value
+
+The message names a value by its type, any number as a number, whether a sheet
+or a tree gives it; an integer given a fraction names the fraction.
 
 ```css
 column { width: "wide"; }
@@ -826,9 +838,10 @@ badge { visible: false; }
 A declaration, a selector or a `::x` step naming an attribute the node type its
 selector names doesn't declare, but for a selector on a shadow attribute, the
 [parent](tree.md#parent) or a generated [ID](tree.md#id); on a target, a
-selector is checked against its source's type. A selector naming no type,
-`#order` or `*`, skips the nodes lacking it instead, though a step's attribute
-must be some node type's.
+selector is checked against its source's type.
+
+A selector naming no type, `#order` or `*`, skips the nodes lacking it instead,
+though a step's attribute must be some node type's.
 
 ```css
 class { entty: auto; }

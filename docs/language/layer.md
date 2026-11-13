@@ -132,12 +132,16 @@ name. An order past its level's bounds, such as `max+11`, is an
 
 ### Defaults
 
-Each order takes the parts it leaves out from the one around it: a declaration
-from its rule, a node's block from its declaration, a nested rule from its
-parent, or from the node's block it's in, a rule from its at-rule, and an
-at-rule's are `main` and `base`. In
-`@source !theme { class { rank: 1 !+10; } }`, `rank` is `!theme +10`, and a rule
-with no order anywhere is `!main base`.
+Each order takes the parts it leaves out from the one around it:
+
+- a declaration from its rule
+- a node's block from its declaration
+- a nested rule from its parent, or from the node's block it's in
+- a rule from its at-rule
+- an at-rule from `main` and `base`
+
+In `@source !theme { class { rank: 1 !+10; } }`, `rank` is `!theme +10`, and a
+rule with no order anywhere is `!main base`.
 
 ### Within a rule
 
@@ -159,11 +163,12 @@ class !+20 {
 ## Run flow
 
 Every declaration in a [pass](transformation.md) sorts into one list, by its
-[order](#orders), then by where it's written, and the later one wins. An order
-places a declaration by tier, then [phase](declaration.md#phases), then level:
-each tier builds, then configures, before the next tier starts, and each phase
-runs its levels in turn. A custom property has no phase, and sorts before its
-tier's builds:
+[order](#orders), then by where it's written, and the later one wins.
+
+An order places a declaration by tier, then [phase](declaration.md#phases), then
+level: each tier builds, then configures, before the next tier starts, and each
+phase runs its levels in turn. A custom property has no phase, and sorts before
+its tier's builds:
 
 ```text
     !global min ─╮
@@ -196,9 +201,10 @@ lower of two middle levels.
 > A rule never sees what another rule writes later at the same order, nor a
 > build what a configure in its tier edits; the run
 > [warns](errors.md#reads-later) at the selector. Any other order between two
-> rules says which runs first, and never warns, but for that build. Nor does a
-> rule see its own writes: it tests every node it may hit before it writes to
-> any.
+> rules says which runs first, and never warns, but for that build.
+>
+> Nor does a rule see its own writes: it tests every node it may hit before it
+> writes to any.
 
 ---
 

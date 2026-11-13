@@ -63,6 +63,15 @@ describe "bake inspect" do
     actual.errors.should start_with("inspect needs a target first, as in bake inspect source 'class'\n")
   end
 
+  it "asks inspect for its target before a rule's location too" do
+    cwd = CLI_FIXTURES / "12-export" / "001-export-tree"
+
+    actual = cli(["inspect", "main.bake:14:3"], cwd)
+
+    actual.code.should eq(2)
+    actual.errors.should start_with("inspect needs a target first, as in bake inspect source 'class'\n")
+  end
+
   it "asks inspect for a selector after its target" do
     cwd = CLI_FIXTURES / "12-export" / "001-export-tree"
 
@@ -76,6 +85,15 @@ describe "bake inspect" do
     cwd = CLI_FIXTURES / "12-export" / "001-export-tree"
 
     actual = cli(["inspect", "map", "node"], cwd)
+
+    actual.code.should eq(1)
+    actual.errors.should eq("target: error: 'inspect map' is not supported yet [not-supported]\n")
+  end
+
+  it "says a target bake doesn't build yet isn't supported, for a rule's location too" do
+    cwd = CLI_FIXTURES / "12-export" / "001-export-tree"
+
+    actual = cli(["inspect", "map", "main.bake:14:3"], cwd)
 
     actual.code.should eq(1)
     actual.errors.should eq("target: error: 'inspect map' is not supported yet [not-supported]\n")

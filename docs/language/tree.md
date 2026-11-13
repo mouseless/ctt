@@ -63,7 +63,9 @@ error](errors.md#type-mismatch), and a `null` is missing:
 ## ID
 
 Every node has an ID, an attribute, `id` unless [`@config`](config.md)'s
-`source-id` or `target-id` names another.
+`source-id` or `target-id` names another. A selector and `attr()` name it as any
+attribute: under `source-id: "name"`, the ID is `[name="Order"]` and
+`attr(name)`, while `id` is any other attribute.
 
 Where a node's type declares ID, the tree or the rule building the node gives
 it; it must be a [string](errors.md#invalid-type), and it's
@@ -81,7 +83,7 @@ gives it a default:
 Order/tags/0 ─▶ FNV-1a, 64-bit ─▶ MurmurHash3's fmix64 ─▶ xda55627ea8f877b7
 │     │    └ its number in the list, if in one
 │     └ the attribute holding it, its key as the tree writes it
-└ the owner's ref ID, empty right under :root: /nodes/0
+└ the parent's ref ID, empty right under :root: /nodes/0
 ```
 
 The hash is fixed, so a rule may name a generated ID and count on it: the place,
@@ -156,6 +158,7 @@ A ref ID joins the IDs of a node's ancestors and its own with `.`:
 
 The language builds ref IDs for its own use: rules can't read or match one, and
 one is never exported, except as the value of an exported ref or relation.
+
 [`bake inspect`](../inspect.md)'s `--id` takes one, a generated ID by a prefix
 of 6 hex digits at least, as `#` takes it, and a prefix two siblings share names
 both. A message names a node by its ref ID shortened so, e.g. `Order.xd70be5`,

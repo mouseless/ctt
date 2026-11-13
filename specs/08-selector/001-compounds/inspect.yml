@@ -18,4 +18,4 @@
         history:
         - action: add
           result: missed
-          expected: expected an owner to match parent.marked but none does
+          expected: expected an ancestor to match parent.marked but none does

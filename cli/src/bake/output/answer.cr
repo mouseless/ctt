@@ -2,7 +2,7 @@ module Bake::Output
   # What inspect is asked: the target block a selector belongs to (nil for a
   # rule's location), the selector, its `::x` the attribute asked about, or,
   # when `id`, a ref ID, and whether misses join the hits.
-  record Question, target : String?, selector : String, id : Bool = false, misses : Bool = false
+  record Question, target : String, selector : String, id : Bool = false, misses : Bool = false
 
   # A hit: a change to the node that still stands, or is overridden (struck
   # in text).

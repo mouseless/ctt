@@ -5,7 +5,9 @@ module Bake
   class Help
     record Doc, path : String, text : String
 
-    record Topic, name : String, human : Doc, agent : Doc?
+    # A topic's doc for people, its agents' version, or both; one with no
+    # agents' version is refused to an agent.
+    record Topic, name : String, human : Doc?, agent : Doc?
 
     macro doc(path)
       Doc.new({{ path }}, {{ read_file(__DIR__ + "/../../../docs/" + path) }})
@@ -33,6 +35,7 @@ module Bake
       Topic.new("cli", doc("cli.md"), doc("agents/cli.md")),
       Topic.new("inspect", doc("inspect.md"), doc("agents/inspect.md")),
       Topic.new("examples", doc("examples.md"), doc("agents/examples.md")),
+      Topic.new("unbuilt", nil, doc("agents/unbuilt.md")),
     ]
 
     # The docs index, whose agents table says what an agent reads.
@@ -65,8 +68,10 @@ module Bake
     USAGE        = "#{COMMAND} <topic>"
     FOLDER_INDEX = "/README.md"
 
-    def self.names : Array(String)
-      TOPICS.map(&.name)
+    # The topics a reader can open: an agent's have an agents' version,
+    # people's a doc for people.
+    def self.names(agent : Bool) : Array(String)
+      TOPICS.select { |topic| agent ? topic.agent : topic.human }.map(&.name)
     end
 
     def self.find(name : String) : Topic?
@@ -82,7 +87,7 @@ module Bake
 
       topic = Help.find(name).not_nil!
 
-      convert(@agent ? (topic.agent || topic.human) : topic.human)
+      convert((@agent ? topic.agent : topic.human).not_nil!)
     end
 
     # A doc as its reader gets it: links as the commands printing them,
@@ -229,10 +234,12 @@ module Bake
       "#{USAGE}\n\n#{topic_list}\n"
     end
 
+    # Each topic people have, and its doc's title.
     private def topic_list : String
-      width = Help.names.max_of(&.size)
+      docs = TOPICS.compact_map { |topic| topic.human.try { |doc| {topic.name, doc} } }
+      width = docs.max_of(&.[0].size)
 
-      TOPICS.join('\n') { |topic| "  #{topic.name.ljust(width)}  #{topic.human.text.lines.first.lchop("# ")}" }
+      docs.join('\n') { |name, doc| "  #{name.ljust(width)}  #{doc.text.lines.first.lchop("# ")}" }
     end
 
     # The docs index's agents table, keeping the rows whose file is one bake
@@ -297,7 +304,7 @@ module Bake
       path = (folder / target.split('#').first).normalize.to_s
       topic = topic_at(path) || return
       name = topic.name
-      if @agent && topic.agent && topic.human.path == path
+      if @agent && topic.agent && topic.human.try(&.path) == path
         return unless path.ends_with?(FOLDER_INDEX)
 
         name = "<topic>"
@@ -307,7 +314,7 @@ module Bake
     end
 
     private def topic_at(path : String) : Topic?
-      TOPICS.find { |topic| topic.human.path == path || topic.agent.try(&.path) == path }
+      TOPICS.find { |topic| topic.human.try(&.path) == path || topic.agent.try(&.path) == path }
     end
   end
 end

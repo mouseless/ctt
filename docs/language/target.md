@@ -79,10 +79,11 @@ does; its value is source nodes:
 
 [`select()`](function.md#select)'s selectors are relative to the target node's
 source; one starting with `:root`, or on a node with no source, searches from
-the source's root. Rules filling one attribute merge as any
-[list](attribute.md#lists) does, a source reached twice getting one position.
-`page-title { actions: ... }` fills every position, and
-`::actions(:method) { content: ... }` fills some.
+the source's root.
+
+Rules filling one attribute merge as any [list](attribute.md#lists) does, a
+source reached twice getting one position. `page-title { actions: ... }` fills
+every position, and `::actions(:method) { content: ... }` fills some.
 
 ## Target rules
 
@@ -102,11 +103,14 @@ the source's root. Rules filling one attribute merge as any
 
 A path reads from the outside in. `page::title` is page's own attribute, while
 `page ::title`, with a space, is any `::title` below a page; a path not starting
-at `:root` matches anywhere. A rule reaching a node hits what's there however it
-got there, built in place or by another rule, whenever it's built. Data and
-action types (`context-data`, `remote-action`, ...) come from the component
-dump, `components.bake` ([Packages](../packages.md#npm)), like any other; the
-language names none.
+at `:root` matches anywhere.
+
+A rule reaching a node hits what's there however it got there, built in place or
+by another rule, whenever it's built.
+
+Data and action types (`context-data`, `remote-action`, ...) come from the
+component dump, `components.bake` ([Packages](../packages.md#npm)), like any
+other; the language names none.
 
 ---
 

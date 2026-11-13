@@ -23,7 +23,7 @@
         history:
         - action: edit
           result: missed
-          expected: 'expected an owner to match parent#childless but none does'
+          expected: 'expected an ancestor to match parent#childless but none does'
         - standing: true
           action: edit
           result: applied
@@ -38,7 +38,7 @@
         history:
         - action: edit
           result: missed
-          expected: 'expected an owner to match parent#childless but none does'
+          expected: 'expected an ancestor to match parent#childless but none does'
         - action: edit
           result: missed
-          expected: 'expected an owner to match parent#edited but none does'
+          expected: 'expected an ancestor to match parent#edited but none does'

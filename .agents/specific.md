@@ -44,7 +44,9 @@ Docs, each owning one kind of fact, in precedence order:
 - [docs/agents/](../docs/agents/): the agent version of a doc that has one
   ([language.md](../docs/agents/language.md), [cli.md](../docs/agents/cli.md),
   [inspect.md](../docs/agents/inspect.md),
-  [examples.md](../docs/agents/examples.md)).
+  [examples.md](../docs/agents/examples.md)), and
+  [unbuilt.md](../docs/agents/unbuilt.md), an agent-only topic. Under an agent,
+  `bake help` refuses a topic with no agent version.
 - [docs/architecture.md](../docs/architecture.md): how it's built.
 - [docs/speed.md](../docs/speed.md): the target build's speed work, not built
   yet.
@@ -82,13 +84,18 @@ to the pages it touches. The parser grows with the pages, case by case per
 [docs/bake.ebnf.md](../docs/bake.ebnf.md), never ahead of a construct.
 
 Pages are paragraphs, one context each, over bullets, and samples and visuals
-over prose, never dropping a rule: an example for every rule; ASCII diagrams, as
-`bake help` prints them as they are and mermaid can't turn a flow back; a link
-on the word it explains, `[selector](selector.md)`, never after it as
-`([Rule](rule.md))`; an alert (`> [!WARNING]`, `[!IMPORTANT]`, `[!NOTE]`) for
-what must not be missed, "not built yet" included. Sheets are fenced as ````
-```css ````, for its highlighting. In a transcript, each `$` line is followed by
-an empty line, then its output.
+over prose, never dropping a rule: an example for every rule. A paragraph of 6
+lines or more is too long: split it by context, or show it as a sample, a table
+or a list, every fact kept.
+
+Diagrams are ASCII, as `bake help` prints them as they are and mermaid can't
+turn a flow back. A link sits on the word it explains,
+`[selector](selector.md)`, never after it as `([Rule](rule.md))`. What must not
+be missed, "not built yet" included, is an alert: `> [!WARNING]`,
+`[!IMPORTANT]` or `[!NOTE]`.
+
+Sheets are fenced as ```` ```css ````, for its highlighting. In a transcript,
+each `$` line is followed by an empty line, then its output.
 
 `schema.md` holds the schema block, node types and the JSON Schema file; values
 and lists live in `attribute.md`, marks and child nodes in `extension.md`,
@@ -118,10 +125,11 @@ type stays bare, reading as a noun: `type 'Order' is missing 'path'`.
 `docs/agents/` holds a doc's agent version where agents need other content: YAML
 instead of text, essentials instead of prose, no visuals, sheets fenced as ````
 ```bake ````. The human doc carries nothing only agents use, and the two change
-together. `docs/agents/language.md` is the spec's short form, every page,
-unbuilt parts marked "(not built)" and their samples fenced ```` ```bake unbuilt
-````, with its own syntax summary in place of the EBNF: building a construct
-takes its mark off there and its sample into a ```` ```bake ```` block.
+together. `docs/agents/language.md` is the spec's short form, built constructs
+only, with its own syntax summary in place of the EBNF; `docs/agents/unbuilt.md`
+the rest, in short, its samples fenced ```` ```bake unbuilt ````: building a
+construct moves it from there to `language.md`, its sample into a
+```` ```bake ```` block.
 `cli/spec/agent_docs_spec.cr` runs each agent doc's ```` ```bake ```` blocks,
 joined into one sheet, on the corpus schema and a small tree, failing on any
 error or warning. Split another doc only with the user's go.
@@ -338,7 +346,8 @@ specs/00-sheet/902-unclosed-rule/
   specs under kcov, failing below `MIN_COVERAGE` (95). It finds every
   `*_spec.cr`, subfolders included.
 - [evals/](../evals/README.md) holds AI evaluations of bake from its docs alone;
-  every run adds its spec gaps to [ROADMAP.md](../ROADMAP.md).
+  every run adds its spec gaps to [PLAN.md](../PLAN.md), as a task of the item
+  in progress.
 - `evals/baked-coverage/` is baked's conventions as sheets, run by `make test`
   as one more case (`BAKED_COVERAGE` in `cli/spec/fixtures_spec.cr`). Rules bake
   runs today are live and checked by its `tree.yml`; the rest is commented out
@@ -362,11 +371,11 @@ specs/00-sheet/902-unclosed-rule/
 See [.agents/generic.md](generic.md). Here: `make test`, `make format`,
 [PLAN.md](../PLAN.md), [ROADMAP.md](../ROADMAP.md),
 [docs/architecture.md](../docs/architecture.md), this file, and, when built
-behaviour a task can reach changed since the last run, a
-[grammar probe](../evals/grammar-probe/README.md) run per its README, its gaps
-added to [ROADMAP.md](../ROADMAP.md). When bake builds something no task
-reaches, extend or rotate a task, as E and B2 did. A parking without a run says
-why in [PLAN.md](../PLAN.md).
+behaviour a task can reach changed since the last run, a [grammar
+probe](../evals/grammar-probe/README.md) run per its README, its gaps added to
+[PLAN.md](../PLAN.md). When bake builds something no task reaches, extend or
+rotate a task, as E and B2 did. A parking without a run says why in
+[PLAN.md](../PLAN.md).
 
 An iteration closes with a gate after its work: a spec versus corpus check on
 the running cases, by read-only agent probes, a few groups of pages and their

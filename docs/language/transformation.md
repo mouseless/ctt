@@ -277,14 +277,18 @@ value only of the keys rules give:
 
 ## In-place and imported nodes
 
-A target node written in place or imported, with `@target tree` or
-`@import target tree`, has no source ([Tree](tree.md#target-tree)), and is built
-as any other. Map rules fill its attributes with source nodes where its schema
-allows, each child they add attached to its own source; a single child node no
-map rule fills has no source either, and a `select()` on it searches from the
-source's root, as if it started with `:root`. It merges with what map rules
-build by ID, as trees merge ([Tree](tree.md#merging)). Target rules hit it too,
-but a selector testing the source, `#x`, `.x` or `[x]`, never matches it:
+A target node written in place or imported, with `@target tree` or `@import
+target tree`, has no source ([Tree](tree.md#target-tree)), and is built as any
+other. It merges with what map rules build by ID, as trees merge
+([Tree](tree.md#merging)).
+
+Map rules fill its attributes with source nodes where its schema allows, each
+child they add attached to its own source; a single child node no map rule fills
+has no source either, and a `select()` on it searches from the source's root, as
+if it started with `:root`.
+
+Target rules hit it too, but a selector testing the source, `#x`, `.x` or `[x]`,
+never matches it:
 
 ```css
 @target schema {

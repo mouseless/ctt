@@ -56,9 +56,15 @@ them, or JSON, braces or brackets, for a `json`-typed attribute to read through
 A setting's last value in require order wins; one given `!default` is set only
 if no sheet has set it yet, as in Sass, so a package marks its defaults and an
 app's `@config` overrides them, wherever it stands
-([Function](function.md#var)). An unknown setting is a
-[build error](errors.md#unknown-name), with a "did you mean" hint when a
-setting's name is close.
+([Function](function.md#var)):
+
+```css
+@config { out-dir: "./build" !default; }   /* a package's default */
+@config { out-dir: "./out"; }              /* the app's: it wins, wherever it stands */
+```
+
+An unknown setting is a [build error](errors.md#unknown-name), with a "did you
+mean" hint when a setting's name is close.
 
 ---
 

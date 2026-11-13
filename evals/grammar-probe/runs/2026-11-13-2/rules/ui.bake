@@ -1,0 +1,54 @@
+@layer {
+  tier { theme { index: after(main); } }
+  level { override { index: last; } }
+}
+
+@source schema {
+  method { updater: mark?; }
+}
+
+@source {
+  /* an entity's methods change its state; others, as Reports', only read */
+  type.entity > method { updater: auto; }
+}
+
+// waits for: custom properties in @config
+// @config { --locale-keys: empty !default; }
+
+// waits for: targets, functions
+// @target schema {
+//   page { component: any; }
+//   query-page { title: page-title; }
+//   page-title { actions: any*; }
+//   button {
+//     label: string;
+//     variant: "primary" | "danger";
+//   }
+// }
+
+// waits for: targets, functions
+// @map {
+//   /* a page per entity */
+//   :root { pages: select(type.entity); }
+//
+//   /* each query page's title lists its type's updaters */
+//   query-page page-title { actions: select(> method.updater); }
+// }
+
+// waits for: targets, functions
+// @target {
+//   /* every page is a query page */
+//   page { component: query-page; }
+//
+//   /* an updater is a button */
+//   query-page page-title::actions(:method.updater) { content: button; }
+//
+//   /* its label: the name title-cased, kept as a locale key */
+//   query-page page-title button { label: add(--locale-keys, title(attr(name))); }
+//
+//   /* the theme's default look */
+//   button !theme { variant: "primary"; }
+//
+//   /* dangerous wins over the theme: the same tier, a later level */
+//   button.dangerous !theme override { variant: "danger"; }
+// }

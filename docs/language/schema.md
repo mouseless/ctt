@@ -94,12 +94,18 @@ A schema file is a [JSON Schema](https://json-schema.org/) document that says
 what a block says.
 
 Every `$def` is read as a node type, but the language's own `$` ones, and one
-nested in a type's `$defs` as its inline type. A node type's name is its key,
-kebab-cased: `Class` is `class`, a run of capitals split before its last,
-`UIData` is `ui-data`, and `DataTable/$defs/Column` is `data-table--column`, so
-a block's `class` adds to a file's `Class`. The document's own properties are
+nested in a type's `$defs` as its inline type. The document's own properties are
 the root's attributes, and [Attribute](attribute.md) shows how each type is
 written.
+
+A node type's name is its key, kebab-cased, so a block's `class` adds to a
+file's `Class`:
+
+| Key                      | Node type                                           |
+| ------------------------ | --------------------------------------------------- |
+| `Class`                  | `class`                                             |
+| `UIData`                 | `ui-data`: a run of capitals splits before its last |
+| `DataTable/$defs/Column` | `data-table--column`, an inline type                |
 
 The `data-table` node type above, as a file:
 

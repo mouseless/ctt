@@ -25,15 +25,35 @@ name. `check` parses and checks the sheets and schemas without importing trees
 or running rules, and `inspect` explains a run ([inspect.md](inspect.md)). A
 command word is always the command: `./run` for a folder named `run`.
 
-`help` prints a doc, carried in the binary; alone, it lists them. A link to
-another doc becomes the command printing it, code is indented, a collapsed block
-is shown open and indented, an alert starts with a mark for its type (`i` a
-note, `*` important, `!` a warning), and a paragraph a command made too long is
-refilled to 80 columns. In colour, as in `inspect`, headings are bold light
-blue, code is gray, an inline snippet too, its backticks kept, and an alert's
-mark takes its type's colour: cyan a note, as inspect's `i`, green a tip,
-magenta important, yellow a warning, red a caution; its text is gray and
-italic, as an `i` line's. An agent's doc stays plain markdown.
+`help` prints a doc, carried in the binary; alone, it lists them. It prints the
+markdown as a terminal shows it, in colour as `inspect` does:
+
+| Markdown                      | Printed                                    | In colour                                        |
+| ----------------------------- | ------------------------------------------ | ------------------------------------------------ |
+| a heading                     | as written                                 | bold light blue                                  |
+| a link to another doc         | the command printing it, 'bake help layer' |                                                  |
+| code                          | indented                                   | gray                                             |
+| an inline snippet             | in its backticks                           | gray                                             |
+| a collapsed block             | shown open, indented                       |                                                  |
+| an alert                      | a mark for its type, then its text         | the mark in its colour, the text gray and italic |
+| a paragraph a command widened | refilled to 80 columns                     |                                                  |
+
+| Alert     | Mark | Colour                 |
+| --------- | ---- | ---------------------- |
+| note      | `i`  | cyan, as inspect's `i` |
+| tip       | `+`  | green                  |
+| important | `*`  | magenta                |
+| warning   | `!`  | yellow                 |
+| caution   | `x`  | red                    |
+
+Under an agent, `help` prints only the agents' docs, as plain markdown,
+`unbuilt` among them, and refuses a person's topic; `--human` prints it:
+
+```text
+$ bake help selector
+
+help topic 'selector' is for people; agents read 'bake help language', and 'bake help unbuilt' for what isn't built yet
+```
 
 `@require` and `@import` paths not starting with `./`, `../` or `/` are looked
 up in each `--lib`, then `BAKE_LIB` (split like `PATH`).
@@ -83,6 +103,9 @@ error it writes nothing. The same input always prints the same output.
 | 0    | success, with or without warnings in dev                        |
 | 1    | a build error, a file bake couldn't write, or a warning in prod |
 | 2    | a usage error: an unknown option or value, no entry sheet       |
+
+A usage error prints the usage after its message, but under an agent, where the
+message stands alone.
 
 ## Colour and links
 

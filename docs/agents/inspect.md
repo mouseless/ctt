@@ -6,11 +6,12 @@
 
 - `<pass>`: `source` (the only one built).
 - `<selector>`: one sheet selector, not a comma list (`'method#cancel'`), `'*'`
-  for every node, or with `--id` a [ref ID](../language/tree.md#ref-id),
-  `Order.Cancel`. A pseudo-node ending it picks one attribute, even on a node
-  lacking it: `'method#cancel::dangerous'`, `'type#order > ui-route::path'`. A
-  rule's location instead of pass and selector, `bake inspect
-  rules/base.bake:8:3`, answers for what that rule touched.
+  for every node, each with its `type`, or with `--id` a [ref
+  ID](../language/tree.md#ref-id), `Order.Cancel`. A pseudo-node ending it picks
+  one attribute, even on a node lacking it: `'method#cancel::dangerous'`,
+  `'type#order > ui-route::path'`. A rule's location in place of the selector,
+  `bake inspect source rules/base.bake:8:3`, answers for what that rule touched;
+  the pass is always given.
 
 ## Answer
 
@@ -27,7 +28,6 @@ answers:
     names:
     - name: dangerous
       has: true
-      declared: true
       rules: 2
       history:
       - standing: false
@@ -41,7 +41,6 @@ answers:
           column: 3
           order: M±B+0000
           selectors: [type.entity method#remove]
-          reason: null
       - standing: true
         action: add
         result: applied
@@ -54,12 +53,11 @@ answers:
           order: M±B+0000
           selectors: [type.entity method#delete]
           reason: deleting an entity can't be undone
-  hint: null
 ```
 
 - `node`: the ref ID, for `--id`; `type`: its node type. `name`: an attribute,
   or one inside a child node (`ui-route.path`). `has`: whether the node has it
-  after the run; `declared`: whether its node type has it at all.
+  after the run; `declared: false`: its node type doesn't have it at all.
 - `history`: newest first. The first `standing: true` entry won; an entry it
   overrode, and every miss, has `standing: false`.
 - `action`: `add`, `remove`, `edit` (with `value`), or `init` for what the tree
@@ -71,15 +69,17 @@ answers:
   Absent on a name cut short by the limit.
 - `paths`: indexes into `selectors`, the ones that matched or the one a miss is
   about; a comma list gives one miss per selector.
-- `reason`: the comment above the rule, or null.
-- `hint`: a next step when nothing matched, such as adding `--id`.
-- Empty `nodes`: nothing matched. `truncated: true`: the answer stopped at
+- `reason`: the comment above the rule, if any.
+- `hint`: a next step when nothing matched: adding `--id` to a ref ID, or, for
+  an `--id` text that's a ref ID then a selector, `'Customer > entity'`, the
+  selector finding it, `'type#customer > entity'`.
+- No `nodes`: nothing matched. `truncated: true`: the answer stopped at
   `--limit` lines (1000 by default).
 
 ## Order
 
-`order` is when the rule ran; the later one wins. `M±B+0000` is the tier's
-first letter (`M` main, `T` theme), the phase (`±` build, `~` configure), the
-level's first letter (`B` base, `O` override) and a signed position (`min` is
-`-4990`, `max` `+4989`). `???+0005` is `!global +5`. Equal orders: the later
-sheet in require order, then the later line ([layer](../language/layer.md)).
+`order` is when the rule ran; the later one wins. `M±B+0000` is the tier's first
+letter (`M` main, `T` theme), the phase (`±` build, `~` configure), the level's
+first letter (`B` base, `O` override) and a signed position (`min` is `-4990`,
+`max` `+4989`). `???+0005` is `!global +5`. Equal orders: the later sheet in
+require order, then the later line ([layer](../language/layer.md)).

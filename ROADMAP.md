@@ -8,8 +8,8 @@ relations, then the target). The heavy probe closes that: an agent
 generates real Vue pages for a fixed backend API, once with bake and once
 without, and its result steers product maturization.
 
-Every eval run adds its agent's spec gaps to this backlog. The item in progress
-is in [PLAN.md](PLAN.md), not here.
+The item in progress is in [PLAN.md](PLAN.md), not here; every eval run adds its
+agent's spec gaps to it.
 
 ## bake: Rename to CTT
 
@@ -246,7 +246,7 @@ stops being silent, the probe gap 7 runs hit:
 
 - a rule, the selector list with its `{ ... }`, must hit at least one node,
   else a build error in both modes, at the rule: `'class#x' hits no node`,
-  with `hint: bake inspect rules/base.bake:8:3 --misses`
+  with `hint: bake inspect source rules/base.bake:8:3 --misses`
 - a selector of a list that hits nothing while the rule hits is a warning (so
   an error in `--mode production`): `'class#order-lines' hits no node`; it
   catches a typo the rule's other selectors hide

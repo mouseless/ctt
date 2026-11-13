@@ -9,7 +9,12 @@ How bake ships to .NET and npm projects.
 Two tools, no libraries: a dotnet tool and an npm package, each a `bake` command
 over the binary. Each runs bake in guest mode with the project's functions, the
 host answering calls asynchronously by request ID, and dumps metadata:
-assemblies to `model.json` in .NET, Vue components to `components.bake` in npm.
+
+| Package | Dumps                               |
+| ------- | ----------------------------------- |
+| .NET    | assemblies to `model.json`          |
+| npm     | Vue components to `components.bake` |
+
 Build integration and watch mode (MSBuild targets, a Vite plugin) belong to the
 caller; baked provides them for its users.
 
@@ -24,22 +29,29 @@ tool's process, so they must be AGPL-compatible (MIT is).
 
 baked (MIT) never lists bake as a dependency, keeping AGPL out of its package
 graph, where scanners and legal teams would flag it. It installs the version it
-pins on first use (skipped once there) and runs it directly: `dotnet tool
-install Baked.Tools --version <v> --tool-path obj/...` on the first build, `npm
-install --prefix node_modules/.cache/bake/<v> bake@<v>` on the first run.
-Checked with SDK 10.0.114 and npm 12.0.1: a tool package can't be a
-`PackageReference`; a `PackageDownload` in a package's targets is never
-restored; `dotnet tool exec` costs about 2 s per run and `npm exec` 260–400 ms,
-against an installed binary's few ms.
+pins on first use (skipped once there) and runs it directly:
+
+```sh
+dotnet tool install Baked.Tools --version <v> --tool-path obj/...   # on the first build
+npm install --prefix node_modules/.cache/bake/<v> bake@<v>          # on the first run
+```
+
+Checked with SDK 10.0.114 and npm 12.0.1:
+
+- a tool package can't be a `PackageReference`
+- a `PackageDownload` in a package's targets is never restored
+- `dotnet tool exec` costs about 2 s per run and `npm exec` 260–400 ms, against
+  an installed binary's few ms
 
 ## .NET
 
 `Baked.Tools` is a dotnet tool, command `bake` (`dotnet bake` local, `bake`
-global), the binaries inside it. `--functions "MyApp.BakeFunctions,
-bin/MyApp.dll"` names a static class of static functions and its assembly,
-loaded in its own `AssemblyLoadContext` with the deps.json resolver; no marker
-attribute, so the app never references bake. Plain types only: string, number,
-bool, JSON.
+global), the binaries inside it.
+
+`--functions "MyApp.BakeFunctions, bin/MyApp.dll"` names a static class of
+static functions and its assembly, loaded in its own `AssemblyLoadContext` with
+the deps.json resolver; no marker attribute, so the app never references bake.
+Plain types only: string, number, bool, JSON.
 
 The model dump reads assemblies with `System.Reflection.Metadata`, from a list
 of assemblies and filters, shipping `model.schema.json`. Open: the options'
@@ -62,8 +74,12 @@ vue-component-meta passes slot tags; untagged is `any?`), emits from
 ## Later
 
 Function results cached between runs, if a run's calls cost too much. Each
-function then needs a version that invalidates its entries: Node, the functions
-module's hash (misses its imports); .NET, the assembly's MVID (changes with any
-code in it). Keys with nodes hash their JSON. Batching calls per phase is the
-other way to cut IPC cost; inverting the plugin direction speeds up nothing by
-itself.
+function then needs a version that invalidates its entries:
+
+| Host | Version                                           |
+| ---- | ------------------------------------------------- |
+| Node | the functions module's hash (misses its imports)  |
+| .NET | the assembly's MVID (changes with any code in it) |
+
+Keys with nodes hash their JSON. Batching calls per phase is the other way to
+cut IPC cost; inverting the plugin direction speeds up nothing by itself.

@@ -3,30 +3,19 @@
 The item in progress, from the language maturization milestone of
 [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** the first task under Wrap up: the grammar probe's rerun, its
-gaps fixed in the docs before it.
+**Pick up here:** the first task under Wrap up: the perf test.
 
 ## bake: CSS-ify Schema Syntax
 
-The source and target redesign (2026-11-05), now in the docs but for the points
-under Before closing; its sketches are in git history:
-`git show 5e0ceff:redesign/next.bake`.
+The source and target redesign (2026-11-05), now in the docs; its sketches are
+in git history: `git show 5e0ceff:redesign/next.bake`.
 
 The code moves what it builds to the new syntax, with no dual syntax; `@map`,
 `@target`, `rel()`, most expressions and the target exports stay unbuilt blocks,
 warned and skipped, for the roadmap's later items.
 
-### Before closing
-
-Each task is a bulk, specs then code, at most five cases, each reviewed; an
-expected error or warning carries its [errors.md](docs/language/errors.md) code
-and wording. `evals/baked-coverage/` and `agent_docs_spec.cr` stay pending
-until Wrap up.
-
 ### Wrap up
 
-- [ ] a rerun of the grammar probe (evals/grammar-probe/README.md), the
-      2026-11-13 run's gaps fixed in the docs
 - [ ] a perf test: `make bench` (`cli/bench/`) in the new syntax, on a tree of
       thousands of nodes without given IDs in long lists, compared with the run
       before this item: the load's type check and dropping of undeclared

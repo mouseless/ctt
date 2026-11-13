@@ -154,10 +154,12 @@ then where they're written; the last wins and unbinds what earlier ones bound.
 
 The far end gets its role while the relation reaches it, or when a rule marks
 it: a mark, or a child node when a node type named after the role exists, e.g.
-`label { localized: true; }`. A role is writable: a rule may mark one with no
-relation, and edit its attributes as any node's; removing the relation leaves a
-mark a rule wrote. A rule's `none` on a far end the relation reaches sorts with
-the relation's write by order, the last winning.
+`label { localized: true; }`.
+
+A role is writable: a rule may mark one with no relation, and edit its
+attributes as any node's; removing the relation leaves a mark a rule wrote. A
+rule's `none` on a far end the relation reaches sorts with the relation's write
+by order, the last winning.
 
 ```css
 @source {

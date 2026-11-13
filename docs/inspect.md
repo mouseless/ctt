@@ -15,13 +15,14 @@ bake inspect source rules/base.bake:8:3                   # what one rule touche
 ```text
 bake inspect <pass> <selector> [--id] [--misses] [--limit <n>]
              │      └ a selector, a ref ID with --id, '*', or a rule's file:line:col
-             └ source, map or target (map and target aren't built yet)
+             └ source, map or target, always given (map and target aren't built yet)
 ```
 
 `::x` names one attribute, even on nodes lacking it:
 `'method#cancel::dangerous'`; a child node's attribute is the child node's,
-`'class#order ui-route::path'`. Quote `'*'`, or the shell expands it. It takes
-one selector, not a comma list: run it once per selector.
+`'class#order ui-route::path'`. Quote `'*'`, or the shell expands it; it heads
+every node with its type, so it also shows a tree's node types. It takes one
+selector, not a comma list: run it once per selector.
 
 ## Reading an answer
 
@@ -54,10 +55,17 @@ M±O+0000 --- class#order method#cancel -> rules/overrides.bake:3:3
 Under its line, a rule says why it exists after an `i`, and what went wrong
 after a `!`. On a terminal only the marks have colour, `i` cyan and `!` yellow;
 their text is gray italics, values bold, so the rule's line stays the brightest.
-A build is `auto`, a node or a link, and a configure shows the value it gave; a
-value the sheet writes as a word shows as written, `none` removing the attribute
-(`--- none`), `empty` emptying it (`~~~ empty`) and a call taking items out
-(`--- exclude("d")`). A miss says what the rule expected, in selector syntax:
+
+A build is `auto`, a node or a link, and a configure shows the value it gave. A
+value the sheet writes as a word shows as written:
+
+| Sheet          | Line               | Does                    |
+| -------------- | ------------------ | ----------------------- |
+| `none`         | `--- none`         | removes the attribute   |
+| `empty`        | `~~~ empty`        | empties it              |
+| `exclude("d")` | `--- exclude("d")` | takes items out, a call |
+
+A miss says what the rule expected, in selector syntax:
 
 ```text
 $ bake inspect source 'class#order ui-route::path'
@@ -79,14 +87,14 @@ A miss is judged as the node was when its rule ran, not as it ends up. Inspect
 answers a run whose only errors come at its end, a required attribute left
 without a value, so it can show why.
 
-| Line or note                         | Means                                                          |
-| ------------------------------------ | -------------------------------------------------------------- |
-| `(nothing matches)`                  | the selector matched no node                                   |
-| `(no rules hit; --misses shows why)` | no lines yet                                                   |
-| `(no rules hit or missed)`           | with `--misses`: no rule tries this node                       |
-| `(no rule gives dangerous)`          | with `--misses`: it lacks it, no rule tries                    |
-| `(node has no label)`                | `::label` on a node whose type doesn't declare it              |
-| `! nothing changed`                  | it hit, but changed nothing: often a `none` ordered too early  |
+| Line or note                         | Means                                                         |
+| ------------------------------------ | ------------------------------------------------------------- |
+| `(nothing matches)`                  | the selector matched no node                                  |
+| `(no rules hit; --misses shows why)` | no lines yet                                                  |
+| `(no rules hit or missed)`           | with `--misses`: no rule tries this node                      |
+| `(no rule gives dangerous)`          | with `--misses`: it lacks it, no rule tries                   |
+| `(node has no label)`                | `::label` on a node whose type doesn't declare it             |
+| `! nothing changed`                  | it hit, but changed nothing: often a `none` ordered too early |
 
 ## Reading an order
 

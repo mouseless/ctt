@@ -46,10 +46,40 @@ describe "bake help" do
     actual.output.should_not contain("\e[")
   end
 
-  it "prints a topic with no agent version to an agent too" do
+  it "refuses a person's topic under an agent, pointing at language and unbuilt" do
     actual = cli(["--agent", "help", "rule"], scratch_dir)
 
+    actual.code.should eq(2)
+    actual.errors.should start_with(
+      "help topic 'rule' is for people; agents read 'bake help language', " \
+      "and 'bake help unbuilt' for what isn't built yet\n"
+    )
+  end
+
+  it "prints a person's topic under an agent with --human" do
+    actual = cli(["--agent", "--human", "help", "rule"], scratch_dir)
+
     actual.output.should start_with("# Rule\n")
+  end
+
+  it "prints what isn't built yet to an agent" do
+    actual = cli(["--agent", "help", "unbuilt"], scratch_dir)
+
+    actual.output.should start_with("# Unbuilt\n")
+  end
+
+  it "suggests only a topic the reader can open" do
+    actual = cli(["help", "unbuil"], scratch_dir)
+
+    actual.code.should eq(2)
+    actual.errors.should_not contain("unbuilt")
+  end
+
+  it "knows no unbuilt topic for a person" do
+    actual = cli(["help", "unbuilt"], scratch_dir)
+
+    actual.code.should eq(2)
+    actual.errors.should start_with("unknown help topic 'unbuilt'")
   end
 
   it "lists the topics without one" do
@@ -64,6 +94,7 @@ describe "bake help" do
     actual = cli(["--agent", "help"], scratch_dir)
 
     actual.output.should match(/^\| first +\| 'bake help language' +\|/m)
+    actual.output.should match(/^\| when needed +\| 'bake help unbuilt' +\|/m)
     actual.output.should match(/^\| when needed +\| 'bake help examples' +\|/m)
     actual.output.should_not contain("people: the same, as text")
     actual.output.should_not contain("bake.ebnf.md")

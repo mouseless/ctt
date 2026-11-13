@@ -19,6 +19,15 @@
     misses: false
     nodes: []
     hint: null
+- command: bake inspect source 'Customer > child' --id
+  match: exact
+  expected:
+  - target: source
+    selector: Customer > child
+    id: true
+    misses: false
+    nodes: []
+    hint: bake inspect source 'node#customer > child'
 - command: bake inspect source 'lower'
   match: exact
   expected:

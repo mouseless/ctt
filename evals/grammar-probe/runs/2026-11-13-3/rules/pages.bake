@@ -1,0 +1,57 @@
+// waits for: targets
+// @import target schema "./pages.schema.json";
+
+// waits for: custom properties in @config
+// @config { --locale-keys: empty !default; }
+
+@source schema {
+  method { updater: mark?; }
+}
+
+@layer {
+  tier { theme { index: after(main); } }
+  level { override { index: last; } }
+}
+
+@source {
+  /* an entity's method taking arguments changes it */
+  type.entity method[parameters] { updater: auto; }
+}
+
+@target schema {
+  query-page { title: title; }
+  title { actions: button*; }
+  button {
+    label: string;
+    variant: "primary" | "danger";
+  }
+}
+
+@map {
+  /* a page per entity */
+  :root { pages: select(type.entity); }
+
+  /* each updater of the page's type is an action of its title */
+  query-page > title { actions: select(method.updater); }
+}
+
+@target {
+  page { component: query-page; }
+
+  /* a button's label is its method's name, title-cased, as a locale key */
+  button { label: add(--locale-keys, title(attr(name))); }
+
+  /* the locale holds every key, read after every add() */
+  locale::any { content: from-keys(var(--locale-keys), part(content)) !global max; }
+}
+
+@target !theme {
+  /* the theme's default */
+  button { variant: "primary"; }
+
+  /* a dangerous method's button wins over the theme's default */
+  button.dangerous !override { variant: "danger"; }
+}
+
+// waits for: targets
+// @export target tree "pages.json";

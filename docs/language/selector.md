@@ -119,12 +119,15 @@ attribute, e.g. `select(::locates -> class)`.
 ## Subtype selectors
 
 `#x` is an ID selector, `.x` an extension selector, `[x]` an attribute selector
-and `:x` a pseudo-extension. Below, `ID` is a node's [ID](tree.md#id),
-`EXTENSION` a [mark](extension.md#marks)'s,
-[child node](extension.md#child-nodes)'s, [ref](cross-link.md#references)'s or
-[parent](tree.md#parent)'s name, or a [role](cross-link.md#roles)'s, `RELATION`
-a [relation](cross-link.md#relations)'s, and `ATTRIBUTE` any attribute's. `NAME`
-is a pseudo-extension's; the table further down lists the argument each takes:
+and `:x` a pseudo-extension. Below, the uppercase words name:
+
+| Word        | Names                                                                                                                                                                         |
+| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ID`        | a node's [ID](tree.md#id)                                                                                                                                                     |
+| `EXTENSION` | a [mark](extension.md#marks)'s, [child node](extension.md#child-nodes)'s, [ref](cross-link.md#references)'s, [parent](tree.md#parent)'s or [role](cross-link.md#roles)'s name |
+| `RELATION`  | a [relation](cross-link.md#relations)'s                                                                                                                                       |
+| `ATTRIBUTE` | any attribute's                                                                                                                                                               |
+| `NAME`      | a pseudo-extension's; the table further down lists the argument each takes                                                                                                    |
 
 ```text
 <subtype-selector> =
@@ -226,12 +229,13 @@ parameter[method#update]          /* its parent: a parameter of update */
 property[property-type[is-enum]]  /* across a ref */
 ```
 
-Text is always quoted, unquoted text being an
-[error](errors.md#unquoted-text), and compared as written, and the matchers
-`^=`, `$=` and `*=` compare characters, not words. `~=` matches a list holding
-the value, as CSS's matches a word in a list of them. `<`, `<=`, `>` and `>=`
-compare numbers, and a non-number attribute fails them. A missing attribute
-fails every matcher.
+Text is always quoted, unquoted text being an [error](errors.md#unquoted-text),
+and compared as written, and the matchers `^=`, `$=` and `*=` compare
+characters, not words. `~=` matches a list holding the value, as CSS's matches a
+word in a list of them.
+
+`<`, `<=`, `>` and `>=` compare numbers, and a non-number attribute fails them.
+A missing attribute fails every matcher.
 
 `(...)` computes the operand from the rule's node, as `#(...)` does a name:
 
@@ -249,12 +253,15 @@ wouldn't do, since the schema's defaults fill required attributes in:
 
 `.x`, an extension selector, tests an extension, a mark or a child node, and
 anything else holding a node: a ref, the parent or a role. It's `[x]` on any of
-them; on primitive data, a primitive, a list of them or `json`, or on a relation
-it's an [error](errors.md#extension-selector). In a compound selector naming no
-type, it's a warning instead, skipping each node type where `x` holds a value or
-is a relation's side. `.x(subtype-selectors)` is `[x subtype-selectors]`, and
-`[a.b]` is `[a[b]]`, as `.b` allows, on a mark, a child node, a ref, the parent
-or a role:
+them.
+
+On primitive data, a primitive, a list of them or `json`, or on a relation, it's
+an [error](errors.md#extension-selector); in a compound selector naming no type,
+a warning instead, skipping each node type where `x` holds a value or is a
+relation's side.
+
+`.x(subtype-selectors)` is `[x subtype-selectors]`, and `[a.b]` is `[a[b]]`, as
+`.b` allows, on a mark, a child node, a ref, the parent or a role:
 
 ```css
 class.entity                             /* a mark that's truthy */
@@ -285,8 +292,9 @@ a compound selector naming no type: `[keywords~="sale"]` tests a list of marks,
 and `[rank]` a number:
 
 ```css
-class.entity([id="x"])   /* error: entity is a mark */
-class[rank.ranked]       /* error: rank is a number */
+class.entity([id="x"])        /* error: entity is a mark */
+class[rank.ranked]            /* error: rank is a number */
+class.ui-data([rank#order])   /* error: rank is a number, inside parentheses too */
 ```
 
 `..x` has the relation `x`, `[x[...]]` tests its far end, as across a ref,
@@ -300,11 +308,18 @@ mean "and", `:is(.a, .b)` "or".
 ### Pseudo-extensions
 
 Every short selector has a long form, a pseudo-extension, spaces allowed but not
-needed: `[id^="Get"]` is `:attr(id ^= "Get")`, `.entity` is `:attr(entity)`,
-`..label` is `:rel(label)`, and `:method` is `:source-type(method)`. Bake's own
-pseudo-extensions win a short form, so `:root` is the tree's top node, while
-`:source-type(root)` reaches a node type named `root`. A pseudo-extension's
-argument depends on its name:
+needed:
+
+| Short         | Long                   |
+| ------------- | ---------------------- |
+| `[id^="Get"]` | `:attr(id ^= "Get")`   |
+| `.entity`     | `:attr(entity)`        |
+| `..label`     | `:rel(label)`          |
+| `:method`     | `:source-type(method)` |
+
+The language's own pseudo-extensions win a short form, so `:root` is the tree's
+top node, while `:source-type(root)` reaches a node type named `root`. A
+pseudo-extension's argument depends on its name:
 
 | Pseudo-extension              | Takes                                 | Matches                                        |
 | ----------------------------- | ------------------------------------- | ---------------------------------------------- |
@@ -366,11 +381,13 @@ locale::any { content: part(content); }   /* en and fr, each as its source has i
 ```
 
 `::x(...)` keeps the positions whose node matches, without descending into it.
+
 After `::x`, `>` steps to the node it holds, a single child node or a
-position's, and a space reaches that node or any node below it:
-`parent::child > *` is the child node, and `parent::child leaf` a leaf at it or
-under it. A list's positions are its children, counted as CSS counts them: every
-position, or with `of S` only those matching `S`:
+position's, and a space reaches that node or any node below it: `parent::child >
+*` is the child node, and `parent::child leaf` a leaf at it or under it.
+
+A list's positions are its children, counted as CSS counts them: every position,
+or with `of S` only those matching `S`:
 
 ```css
 class::methods(:nth-child(1 of .potential-action):nth-last-child(1 of .potential-action))   /* the only potential action */
@@ -385,7 +402,9 @@ that isn't nested, `&` is `:scope`, as in CSS. `:root` is the tree's top node.
 
 A nested rule's selector starts at the parent's node, a `>` stepping to a child
 only; any other starts at `:root`, so `> class` is `:root > class`, a top-level
-node. `&` may stand in any compound selector of a complex selector,
+node.
+
+`&` may stand in any compound selector of a complex selector,
 [once](errors.md#double-ampersand), and puts the parent's selector there, as
 written, so a space matters: `&#hit` is `class.entity#hit`, and `& #hit` a
 `#hit` under it:

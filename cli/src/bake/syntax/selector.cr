@@ -77,11 +77,11 @@ module Bake::Syntax
 
     # What a combinator expected of the compound `target` before it.
     private def miss(target : String, combinator : Descendant) : Selectors::Miss
-      Selectors::Miss.new.text("expected an owner to match ").value(target).text(" but none does")
+      Selectors::Miss.new.text("expected an ancestor to match ").value(target).text(" but none does")
     end
 
     private def miss(target : String, combinator : Child) : Selectors::Miss
-      Selectors::Miss.new.text("expected its owner to match ").value(target).text(" but it doesn't")
+      Selectors::Miss.new.text("expected its parent to match ").value(target).text(" but it doesn't")
     end
 
     private def miss(target : String, combinator : Cross) : Selectors::Miss

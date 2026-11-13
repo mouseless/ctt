@@ -222,8 +222,7 @@ Where each symbol goes is [bake.ebnf.md](bake.ebnf.md)'s; each one's token kind:
 
 > [!WARNING]
 >
-> Not read yet: `->` (`Arrow`, never `-` and `>`) and `|` (`Pipe`). Grammar
-> symbols not yet here (`#(`) join when a fixture needs them.
+> Grammar symbols not yet here (`#(`) join when a fixture needs them.
 
 #### Mistakes
 
@@ -524,8 +523,9 @@ Each trace entry keeps what the sheet wrote for a word or a call
 the value.
 
 `Diagnostic` formats errors and warnings, as text or JSON. `Document` gathers
-everything `--format json` or `yaml` prints, and `Yaml` writes that data as
-YAML, with no library.
+everything `--format json` or `yaml` prints, less, under an agent, each key
+holding its default (`Document.lean`), and `Yaml` writes that data as YAML, with
+no library.
 
 ### Help
 

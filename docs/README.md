@@ -17,17 +17,17 @@
 
 | Read        | File                                                                                                           | For                                                                     |
 | ----------- | -------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| first       | [agents/language.md](agents/language.md)                                                                       | writing any sheet: what bake runs, syntax too                           |
+| first       | [agents/language.md](agents/language.md)                                                                       | writing any sheet: what's built, syntax too                             |
 | first       | [agents/cli.md](agents/cli.md)                                                                                 | running bake, and the YAML it prints                                    |
 | when needed | [agents/inspect.md](agents/inspect.md)                                                                         | a rule that doesn't do what you expect                                  |
 | when needed | [agents/examples.md](agents/examples.md)                                                                       | whole sheets, in and out: one built, one full with the rest commented   |
-| when needed | one topic of [language/](language/README.md)                                                                   | a detail [agents/language.md](agents/language.md) leaves out            |
+| when needed | [agents/unbuilt.md](agents/unbuilt.md)                                                                         | what isn't built yet: targets, functions and more                       |
 | never       | [cli.md](cli.md), [inspect.md](inspect.md)                                                                     | people: the same, as text                                               |
 | never       | [bake.ebnf.md](bake.ebnf.md)                                                                                   | the full grammar; [agents/language.md](agents/language.md) has it short |
 | never       | [architecture.md](architecture.md), [speed.md](speed.md), [plugins.md](plugins.md), [packages.md](packages.md) | building bake itself, not using it                                      |
 
-The language's topics describe unbuilt parts too; bake says "not supported yet"
-for those, so don't plan sheets around them.
+What isn't built fails with "not supported yet", so don't plan a sheet that must
+run today around it.
 
 </details>
 

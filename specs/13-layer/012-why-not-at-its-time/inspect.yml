@@ -7,7 +7,7 @@
         history:
         - action: add
           result: missed
-          expected: expected its owner to match node[flag] but it doesn't
+          expected: expected its parent to match node[flag] but it doesn't
 - command: bake inspect source 'node::marked' --misses
   expected:
   - nodes:

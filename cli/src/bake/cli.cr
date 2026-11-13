@@ -268,11 +268,18 @@ module Bake
       end
     end
 
-    # `[<topic>]`: one of the docs bake carries.
+    # `[<topic>]`: one of the docs bake carries; under an agent, only one
+    # with an agent version.
     private def help_arguments(rest : Array(String)) : Nil
       raise HelpArgumentsError.new(rest.size) if rest.size > 1
 
-      @topic = rest.first?.tap { |topic| raise UnknownTopicError.new(topic) if topic && !Help.find(topic) }
+      return unless name = rest.first?
+
+      topic = Help.find(name)
+      raise UnknownTopicError.new(name, Help.names(for_agent?)) unless topic && (for_agent? || topic.human)
+      raise PeopleTopicError.new(name) if for_agent? && !topic.agent
+
+      @topic = name
     end
 
     # An option another command owns is unknown to this one.
@@ -282,14 +289,14 @@ module Bake
     end
 
     # `<target> <selector>`, its `::x` naming an attribute, or a rule's
-    # location alone, which needs no target.
+    # location in place of the selector.
     private def inspect_arguments(rest : Array(String)) : Nil
       raise InspectTargetError.new if rest.empty?
 
-      target = rest.shift unless rest.first.matches?(Baking::Result::LOCATION)
-      raise InspectTargetFirstError.new if target && !Baking::Result::TARGETS.includes?(target)
-      raise InspectSelectorError.new(target.to_s) if rest.empty?
-      raise InspectArgumentsError.new(rest.size + (target ? 1 : 0)) if rest.size > 1
+      target = rest.shift
+      raise InspectTargetFirstError.new unless Baking::Result::TARGETS.includes?(target)
+      raise InspectSelectorError.new(target) if rest.empty?
+      raise InspectArgumentsError.new(rest.size + 1) if rest.size > 1
 
       @question = Output::Question.new(target, rest[0], @id, @misses)
     end
@@ -478,9 +485,11 @@ module Bake
       !prod || warnings.empty?
     end
 
+    # The document as JSON or YAML, lean under an agent.
     private def print(document : Output::Document) : Nil
-      json = document.to_json
-      @output.puts format == FORMAT_YAML ? Output::Yaml.render(JSON.parse(json)) : json
+      data = JSON.parse(document.to_json)
+      data = Output::Document.lean(data) if for_agent?
+      @output.puts format == FORMAT_YAML ? Output::Yaml.render(data) : data.to_json
     end
 
     private def finish(document : Output::Document, code : Int32) : Int32
@@ -527,9 +536,11 @@ module Bake
       EXIT_SUCCESS
     end
 
+    # A usage error's message, then the usage for a person; an agent gets the
+    # message alone.
     private def usage(message : String?) : Int32
       @errors.puts message
-      @errors.puts @parser
+      @errors.puts @parser unless for_agent?
 
       EXIT_USAGE_ERROR
     end

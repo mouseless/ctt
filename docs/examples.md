@@ -1,7 +1,205 @@
 # Examples
 
-Sheets in the language of [language/](language/README.md); none bakes yet, since
-`@map`, `@target` and relations aren't built.
+Sheets in the language of [language/](language/README.md). The first two bake
+today, on one source tree: what's built, then the full sheet, its unbuilt parts
+commented out, each under a `// waits for:` line. The rest waits for `@map`,
+`@target` and relations.
+
+The source tree both import, `source.json`:
+
+```json
+{
+  "types": [
+    {
+      "id": "Order",
+      "properties": [
+        { "id": "Id" },
+        { "id": "Total" }
+      ],
+      "methods": [
+        { "id": "Delete" },
+        { "id": "Cancel" }
+      ]
+    },
+    {
+      "id": "Customer",
+      "methods": [
+        { "id": "Delete" }
+      ]
+    }
+  ]
+}
+```
+
+## Built
+
+Marks, a child node and a ref, given by ID:
+
+```css
+@import source {
+  schema: "./source.schema.json";
+  tree: "./source.json";
+}
+
+@source schema {
+  type {
+    entity: mark?;
+    sort-by: ref(property)?;
+    ui-route: ui-route?;
+  }
+  property { hidden: mark?; }
+  method { dangerous: mark?; }
+  ui-route { path: string; }
+}
+
+@source {
+  /* orders are persisted */
+  type#order { entity: auto; }
+
+  /* ids stay out of tables */
+  property#id { hidden: auto; }
+
+  type#order {
+    sort-by: first(select(property#id));
+    ui-route: { path: "orders"; }
+  }
+
+  /* deleting an order can't be undone */
+  type#order method#delete { dangerous: auto; }
+}
+
+@export source tree "source.json";
+```
+
+It writes `.baked/source.json`:
+
+```json
+{
+  "types": [
+    {
+      "id": "Order",
+      "entity": true,
+      "sortBy": "Order.Id",
+      "uiRoute": { "path": "orders" },
+      "properties": [
+        { "id": "Id", "hidden": true },
+        { "id": "Total" }
+      ],
+      "methods": [
+        { "id": "Delete", "dangerous": true },
+        { "id": "Cancel" }
+      ]
+    },
+    {
+      "id": "Customer",
+      "methods": [
+        { "id": "Delete" }
+      ]
+    }
+  ]
+}
+```
+
+## Full
+
+The same idea as a whole sheet, a page per entity in the target:
+
+```css
+@require "./rules/*";
+
+@import source {
+  schema: "./source.schema.json";
+  tree: "./source.json";
+}
+
+// waits for: targets
+// @import target schema "./pages.schema.json";
+
+@source schema {
+  type { entity: mark?; }
+  property { hidden: mark?; }
+  method { dangerous: mark?; }
+}
+
+// waits for: targets
+// @target schema {
+//   query-page {
+//     title: string;
+//     table: table;
+//   }
+//   table { columns: column*; }
+//   column { title: string; }
+// }
+
+@layer {
+  tier { theme { index: after(main); } }
+}
+
+@source {
+  /* ids stay out of tables */
+  property#id { hidden: auto; }
+
+  // waits for: :has()
+  // /* types with an id are entities */
+  // type:has(> property#id) { entity: auto; }
+
+  /* deleting an entity can't be undone */
+  type.entity method#delete { dangerous: auto; }
+}
+
+// waits for: targets, functions
+// @map {
+//   /* a page per entity */
+//   :root { pages: select(type.entity); }
+//
+//   /* each query page's table, its source the page's type */
+//   query-page table { columns: select(property:not(.hidden)); }
+// }
+
+// waits for: targets, functions
+// @target {
+//   /* every page is a query page */
+//   page { component: query-page; }
+//
+//   /* a query page is titled after its type's plural */
+//   query-page !theme { title: plural(attr(id)); }
+//
+//   /* a column is titled after its property */
+//   column { title: title(attr(id)); }
+// }
+
+@export source tree "source.json";
+
+// waits for: targets
+// @export target tree "pages.json";
+```
+
+Today it hides `Id` alone, as `.entity` waits for `:has()`, so no `Delete` is
+dangerous yet:
+
+```json
+{
+  "types": [
+    {
+      "id": "Order",
+      "properties": [
+        { "id": "Id", "hidden": true },
+        { "id": "Total" }
+      ],
+      "methods": [
+        { "id": "Delete" },
+        { "id": "Cancel" }
+      ]
+    },
+    {
+      "id": "Customer",
+      "methods": [
+        { "id": "Delete" }
+      ]
+    }
+  ]
+}
+```
 
 ## Every at-rule
 
@@ -144,22 +342,33 @@ The run writes `locale.fr.json`:
 
 [`add()`](language/function.md#add) collects the keys,
 [`from-keys()`](language/function.md#from-keys) cuts each language to them, and
-`!global max` waits for every page. A source with no locale leaves the target's
-locale built but empty, so nothing is written. A page holds the key, `Order`,
-and the UI looks it up in its language's file at runtime, so a key with no
-translation shows as written.
+`!global max` waits for every page.
+
+A source with no locale leaves the target's locale built but empty, so nothing
+is written.
+
+A page holds the key, `Order`, and the UI looks it up in its language's file at
+runtime, so a key with no translation shows as written.
 
 ## Real baked features
 
 Two existing baked features, rewritten as sheets. Both assume a base sheet that
-gives every node its default component (`column:property { component: text; }`)
-and fills the optional actions column where a table has actions
-(`data-table:method { actions: action-column; }`). Without it, the column and
-dialog content they edit would render missing-component placeholders, and the
-actions column rules would match nothing. Both also use a `theme` tier and an
-`infra` level, defined as in [Layer](language/layer.md), and name nodes by
-`name`, `@config { source-id: "name"; }`. The component dump names a table's
-column `column`, a node type of its own, not an inline one.
+gives every node its default component and fills the optional actions column
+where a table has actions:
+
+```css
+column:property { component: text; }
+data-table:method { actions: action-column; }
+```
+
+Without it, the column and dialog content they edit would render
+missing-component placeholders, and the actions column rules would match
+nothing.
+
+Both also use a `theme` tier and an `infra` level, defined as in
+[Layer](language/layer.md), and name nodes by `name`, `@config { source-id:
+"name"; }`. The component dump names a table's column `column`, a node type of
+its own, not an inline one.
 
 ### DescriptionProperty
 
@@ -258,6 +467,7 @@ column `column`, a node type of its own, not an inline one.
 DataTableDefaults now covers everything except the export schema and three
 imperative parts with no sheet form yet: reloading on action events, event
 scoping, and the locatable label lookup. They wait for rules and functions that
-can express them. `ui-data`, `ui-action` (an action's `icon` among its
-attributes) and `label` come from a domain sheet; `return-type` and
-`property-type` are refs.
+can express them.
+
+`ui-data`, `ui-action` (an action's `icon` among its attributes) and `label`
+come from a domain sheet; `return-type` and `property-type` are refs.

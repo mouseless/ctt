@@ -1,4 +1,4 @@
-/* CASE: `--id` finds a node by its ref ID, and says when none has it; a selector matching nothing hints at it when it's a ref ID. */
+/* CASE: `--id` finds a node by its ref ID, and says when none has it, hinting at a selector that starts with one; a selector matching nothing hints at `--id` when it's a ref ID. */
 
 @source schema {
   nodes: node*;

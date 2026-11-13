@@ -1,12 +1,56 @@
 require "../spec_helper"
 
 describe "bake --agent" do
-  it "prints YAML with --agent" do
+  it "prints YAML with --agent, defaults left out" do
     cwd = project_from("12-export/001-export-tree")
 
     actual = cli(["--agent", "--dry"], cwd)
 
-    actual.output.should eq("files: [\".baked/source.json\"]\ndry: true\ndiagnostics: []\nanswers: []\n")
+    actual.output.should eq("files: [\".baked/source.json\"]\ndry: true\n")
+  end
+
+  it "leaves out an answer's defaults under an agent" do
+    cwd = project_from("12-export/001-export-tree")
+
+    actual = cli(["--agent", "inspect", "source", "node"], cwd)
+
+    actual.output.should contain("has: true")
+    ["files:", "dry:", "diagnostics:", "id:", "misses:", "declared:", ": null"].each do |default|
+      actual.output.should_not contain(default)
+    end
+  end
+
+  it "keeps a value whole under an agent, an empty list too" do
+    cwd = project_from("03-attribute/009-empty")
+
+    actual = cli(["--agent", "inspect", "source", "*"], cwd)
+
+    actual.output.should contain("value: []")
+  end
+
+  it "leaves out defaults in an agent's JSON too" do
+    cwd = project_from("12-export/001-export-tree")
+
+    actual = cli(["--agent", "--format", "json", "--dry"], cwd)
+
+    JSON.parse(actual.output).as_h.keys.should eq(["files", "dry"])
+  end
+
+  it "prints a usage error's message alone under an agent" do
+    actual = cli(["--agent", "help", "rule"], scratch_dir)
+
+    actual.code.should eq(2)
+    actual.errors.should eq(
+      "help topic 'rule' is for people; agents read 'bake help language', " \
+      "and 'bake help unbuilt' for what isn't built yet\n"
+    )
+  end
+
+  it "prints the usage under a usage error for a person" do
+    actual = cli(["help", "rules"], scratch_dir)
+
+    actual.code.should eq(2)
+    actual.errors.should contain("\nUsage: bake")
   end
 
   it "takes BAKE_AGENT=1 for --agent" do

@@ -18,8 +18,9 @@ module Bake::Baking
     SOURCE  = Parsing::TokenNonterminals::SOURCE
     TARGETS = [SOURCE, "map", Parsing::TokenNonterminals::TARGET]
     PSEUDO  = "::"
-    # `file:line:column`, a rule's location: what a selector never ends with.
-    LOCATION = /:\d+:\d+\z/
+
+    # A ref ID, then a selector's rest after a space or a `>`: `Customer > child`.
+    REF_ID_THEN_SELECTOR = /\A([^\s>]+)(\s*>.*|\s.*)\z/m
 
     getter tree : Domain::Tree
 
@@ -38,14 +39,14 @@ module Bake::Baking
     # What hit the nodes the selector names and, with `misses`, what
     # didn't; for a rule's location, every node it touched.
     def inspect(question : Output::Question, limit : Int32 = Output::Explainer::LIMIT) : Output::Answer
+      target = question.target
+      raise NotBuiltTargetError.new(TARGET, target) unless target == SOURCE
+
       if at = location(question.selector, question.id)
         raise Diagnostics::NotSupportedError.new(at, "--misses on a rule") if question.misses
 
         return explainer.inspect_rule(question, rule_at(at))
       end
-
-      target = question.target
-      raise NotBuiltTargetError.new(TARGET, target.to_s) unless target == SOURCE
 
       pseudo, nodes = nodes(question)
       judged = @replay.try(&.trace(nodes)) if question.misses
@@ -91,18 +92,53 @@ module Bake::Baking
       {selector.compounds.last.pseudo_node.try(&.name), found}
     end
 
-    # Nothing matched a selector that is a node's ref ID: suggest `--id`.
+    # Nothing matched: a selector that is a node's ref ID hints at `--id`, and
+    # an `--id` starting with one, then a selector's rest, at the selector.
     private def hinted(answer : Output::Answer) : Output::Answer
       question = answer.question
-      return answer unless answer.nodes.empty? && !question.id
-      return answer if by_ref_id(question.selector.partition(PSEUDO)[0]).empty?
+      return answer unless answer.nodes.empty?
 
-      answer.copy_with(hint: id_hint(question))
+      hint = question.id ? selector_hint(question) : ref_id_hint(question)
+      hint ? answer.copy_with(hint: hint) : answer
+    end
+
+    private def ref_id_hint(question : Output::Question) : Diagnostics::AskInspect?
+      return nil if by_ref_id(question.selector.partition(PSEUDO)[0]).empty?
+
+      id_hint(question)
+    end
+
+    # `Customer > child` with `--id`: `node#customer > child`, without it.
+    private def selector_hint(question : Output::Question) : Diagnostics::AskInspect?
+      found = question.selector.match(REF_ID_THEN_SELECTOR) || return nil
+      node = by_ref_id(found[1]).first? || return nil
+
+      Diagnostics::AskInspect.new(question.target, compounds(node) + found[2], misses: question.misses)
+    end
+
+    # The node's compound selector, after its owners': `node#customer`.
+    private def compounds(node : Domain::Node) : String
+      own = "#{node.node_type.keyword}##{name(node.id)}"
+      owner = node.owner
+      return own unless owner
+
+      "#{compounds(owner)} > #{own}"
+    end
+
+    # An ID as a selector writes it: kebab-cased where that finds it, a
+    # generated one whole, anything else in backticks.
+    private def name(id : Domain::Id) : String
+      return id.text if id.generated?
+
+      kebab = Domain::Naming.kebab(id.text)
+      return kebab if kebab.matches?(/\A[a-z][a-z0-9-]*\z/) && Domain::Naming.key(kebab) == Domain::Naming.key(id.text)
+
+      "`#{id.text}`"
     end
 
     private def id_hint(question : Output::Question) : Diagnostics::AskInspect
       Diagnostics::AskInspect.new(
-        question.target.to_s,
+        question.target,
         question.selector,
         id: true,
         misses: question.misses,

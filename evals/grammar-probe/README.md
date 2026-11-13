@@ -44,8 +44,8 @@ one folder deeper.
 - Search the agent's transcript for any file read outside its run folder
   (`docs/`, `reference/`, `reference-e/`, this README, other runs, `cli/src`,
   `specs/`); any hit voids the run.
-- Add every reported gap to [ROADMAP.md](../../ROADMAP.md) with the date, known
-  ones too: a gap many agents hit matters more.
+- Add every reported gap to the plan's item in progress, as a task, with the
+  date, known ones too: a gap many agents hit matters more.
 
 ## Prompt
 
@@ -93,7 +93,7 @@ tier (`derived { index: after(main); }`, `!derived`). A `!global` order also
 works, but is a workaround: count it right, and note it. Only Order.Delete is
 dangerous: Customer has no rank and OrderLine no Delete. The question: `bake
 inspect source 'type#customer > entity::rank' --misses` prints `expected its
-owner to match type[name^="Order"] but it doesn't` at the rank rule.
+parent to match type[name^="Order"] but it doesn't` at the rank rule.
 
 ## Answer key for B2
 
@@ -139,6 +139,8 @@ owner to match type[name^="Order"] but it doesn't` at the rank rule.
 | 2026-11-05   | 34,500 | 26    | 337 s | E 24/24 | B2 10/10 | skipped      | fixed |
 | 2026-11-05-2 | 42,000 | 21    | 168 s | E 24/24 | B2 10/10 | skipped      | fixed |
 | 2026-11-13   | 48,206 | 30    | 212 s | E 24/24 | B2 10/10 | skipped      | fixed |
+| 2026-11-13-2 | 48,686 | 21    | 208 s | E 24/24 | B2 10/10 | commented    | fixed |
+| 2026-11-13-3 | 29,842 | 11    | 185 s | E 24/24 | B2 10/10 | skipped      | fixed |
 
 Opus 5.5 throughout; D "fixed" means both bugs found and fixed. Net tokens and
 time are the totals minus a base of 24,350 tokens and 3 s, measured on
@@ -198,7 +200,7 @@ removal with nothing to remove shown as `(nothing changed)`. Base 21,774 tokens,
 syntax checked, nothing run). D read the too-early removal off inspect, `--- …
 (nothing changed)` under the `M±O` add, and raised it with `!override +10`. A
 check of the transcript found no reads outside the three docs and the run
-folder. Its gaps are in [ROADMAP.md](../../ROADMAP.md).
+folder.
 
 2026-11-05: the first run learning from the binary alone: the agent docs printed
 by `bake help`, no file of `docs/` allowed, and a rule's messages on lines of
@@ -216,7 +218,7 @@ wrote its UI sheet as an entry of its own, beside E's, and bake skipped its
 unbuilt blocks with a warning each. D found both causes with `inspect --misses`,
 the too-early removal by its `unchanged` result, and raised the removal with
 `!override +10`. A check of the transcript found no file read outside the run
-folder. Its gaps are in [ROADMAP.md](../../ROADMAP.md).
+folder.
 
 2026-11-05-2: rerun after the first run's one gap was fixed (only a run, not
 `bake check`, catches a missing non-nullable property), with the same base and
@@ -244,5 +246,37 @@ property, not built yet. D found both causes with `inspect --misses` and moved
 `!override` to the team's removal. The agent printed `bake help`, `language`,
 then parts of `selector`, `layer`, `errors`, `target`, `function`, `config` and
 `export`, and grepped every topic once; no "never" topic. A check of the
-transcript found no file read outside the run folder. Its gaps are in
-[PLAN.md](../../PLAN.md).
+transcript found no file read outside the run folder.
+
+2026-11-13-2: rerun after the first run's gaps were fixed (unquoted text and
+nested brackets in `selector`, `inspect` taking one selector, the agents'
+`language` covering the whole language, and an agents' `examples` of two
+sheets), in the sandbox. Base 29,022 tokens, 2 s. Per task: E 19,171 net tokens,
+8 tools, 44 s; B2 6,668, 2, 85 s; C 19,122, 8, 60 s; D 3,725, 3, 21 s. Net cost
+held at the first run's, tools fell from 30 to 21. E baked clean with a later
+tier, `late { index: after(main); }`, and answered its question with the key's
+line. B2 scored 10 of 10, citing the new lines on unquoted text and nested
+brackets. C printed `examples` first and followed it: its UI sheet, in `rules/`,
+keeps only an `updater` mark live and its target part commented under `// waits
+for:` lines, so E's bake stayed clean. D found both causes with `inspect --id
+--misses` and moved `!override` to the team's removal. The agent printed `bake
+help`, `language`, `cli` and `inspect`, parts of `layer`, `declaration`,
+`selector`, `attribute` and `errors`, and for C `examples`, `target` and
+`transformation`, grepping eleven more topics once; no "never" topic. A check of
+the transcript found no file read outside the run folder.
+
+2026-11-13-3: rerun after the second run's gaps were fixed, and with agents kept
+to their own docs: `bake help` refuses a person's topic under an agent, the
+agents' `language` holds only what's built (12.3k characters, from 20.4k), the
+rest in a new `unbuilt` topic, an agent's YAML leaves out its defaults, and a
+usage error under an agent prints its message alone. Base 29,025 tokens, 1 s.
+Per task: E 14,305 net tokens, 6 tools, 29 s; B2 1,777, 0, 52 s; C 9,586, 2, 39
+s; D 4,174, 3, 65 s. Net cost fell 39% from the second run, tools from 21 to 11.
+E baked clean on the first try with a later tier, `flags`, and answered its
+question with the key's line. B2 scored 10 of 10 from what E had read, printing
+nothing. C printed `unbuilt` and `examples`, kept an `updater` mark live and
+left its target blocks for bake to skip with a warning each. D found both causes
+with `inspect --id --misses` and moved `!override` to the team's removal. The
+agent printed `bake help`, `language`, `cli`, `inspect`, `unbuilt` and
+`examples`; its tries at `layer` and `schema` were refused in one line each. A
+check of the transcript found no file read outside the run folder.
