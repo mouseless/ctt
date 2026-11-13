@@ -1,0 +1,81 @@
+@config { source-id: "name"; }
+
+// waits for: custom properties
+// @config { --locale-keys: empty !default; }
+
+@import source {
+  schema: "../../../source.schema.json";
+  tree: "../../../model.json";
+}
+
+@source schema {
+  method {
+    updater: mark?;
+    dangerous: mark?;
+  }
+}
+
+// waits for: targets
+// @target schema {
+//   pages: page*;
+//   locale: locale?;
+//   page { component: any; }
+//   query-page { title: title; }
+//   title {
+//     text: string;
+//     actions: button*;
+//   }
+//   button {
+//     label: string;
+//     variant: string?;
+//   }
+//   locale { any: string; }
+// }
+
+@layer {
+  tier { theme { index: after(main); } }
+  level { override { index: last; } }
+}
+
+@source {
+  /* a method on a type with properties changes a record */
+  type[properties] > method { updater: auto; }
+
+  /* deleting a record can't be undone */
+  method.updater#delete { dangerous: auto; }
+}
+
+// waits for: targets, functions
+// @map {
+//   /* a query page per type with properties */
+//   :root { pages: select(type[properties]); }
+//
+//   /* each updater is an action in its page's title */
+//   query-page > title { actions: select(method.updater); }
+// }
+
+// waits for: targets, functions, custom properties
+// @target {
+//   page { component: query-page; }
+//
+//   /* a query page is titled after its type's plural, localized */
+//   query-page { title: auto; }
+//   query-page > title { text: add(--locale-keys, plural(attr(id))); }
+//
+//   /* an action's label is its method's name title-cased, as a locale key */
+//   button { label: add(--locale-keys, title(attr(id))); }
+//
+//   /* the theme's actions are primary */
+//   button !theme { variant: "primary"; }
+//
+//   /* a dangerous action says so, whatever the theme gives */
+//   button.dangerous !theme override { variant: "danger"; }
+//
+//   /* each locale key's text, the key itself until translated */
+//   locale::any { content: from-keys(var(--locale-keys), part(content)) !global max; }
+// }
+
+@export source tree "model.baked.json";
+
+// waits for: targets
+// @export target tree "pages.json";

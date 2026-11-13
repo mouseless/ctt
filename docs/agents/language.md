@@ -53,7 +53,7 @@ for when a task needs it. It sums up the full spec, which wins on any conflict.
   unless `@config` sets it); without one, nothing is written.
 - A comment right above a rule, `/* ... */` or `//` lines, is its reason in
   diagnostics and `inspect`; consecutive `//` lines join. One on a rule's line
-  is just a comment.
+  is just a comment. One above an at-rule is no rule's reason.
 - Every declaration ends with `;`, the last one too; a `}` needs none after it.
   A space follows `:`, as `class:first-child` is a selector.
 
@@ -136,7 +136,7 @@ missing, a value of the wrong type is a `type-mismatch`, a tree with no schema
 | `.entity`                         | a truthy mark, a child node or ref that's there     |
 | `.ui-route([path="orders"])`      | a child node, or a list item, passing the inside    |
 | `[name="Order"]`                  | equals, exact text, case and all                    |
-| `[name^="Get"]`, `$=`, `*=`       | starts with, ends with, contains (characters)       |
+| `[name^="Get"]`, `$=`, `*=`       | starts with, ends with, contains, case and all      |
 | `[aliases~="Sale"]`               | a list holding it                                   |
 | `[abstract=false]`, `[rank=3]`    | numbers and booleans bare                           |
 | `[rank]`                          | truthy: not missing, null, false, 0, "" or []       |
@@ -147,9 +147,9 @@ missing, a value of the wrong type is a `type-mismatch`, a tree with no schema
 
 `.x` on a primitive is an error: write `[x]`. Subtype selectors after a value
 are an error, `selector-on-value`, in brackets or parentheses alike: `[rank#x]`,
-`.entity([rank#order])`. Text is always quoted; unquoted text is an error. A
-missing attribute fails every matcher. A rule naming no type warns where `.x`
-meets a value, skipping that node type.
+`.entity([rank#order])`. Text is always quoted; unquoted text is an error,
+`unquoted-text`. A missing attribute fails every matcher. A rule naming no type
+warns where `.x` meets a value, skipping that node type.
 
 ### Combinators and lists
 
@@ -232,11 +232,12 @@ A build of its own sheets needs no layers.
   other value configures. Builds run before configures within a tier, so a build
   reading a configured value goes in a later tier.
 - `!` goes before `{` on an at-rule, a rule or a node, or before a declaration's
-  `;`; deeper orders take what they leave out. Parts, each optional: a tier, a
-  level, an offset: `min`, `max`, `absolutemin`, `absolutemax`, `+10`, or both
-  (`max-5`), within ±5000 (`order-out-of-bounds`). Several go together, a tier
-  and an offset in `rank: 2 !main max;`. `!global +5` ignores tier, phase and
-  level.
+  `;`; deeper orders take what they leave out. On a rule, it covers every
+  selector of its list: `type#a, type#b !override { ... }`. Parts, each
+  optional: a tier, a level, an offset: `min`, `max`, `absolutemin`,
+  `absolutemax`, `+10`, or both (`max-5`), within ±5000 (`order-out-of-bounds`).
+  Several go together, a tier and an offset in `rank: 2 !main max;`, and
+  `!global +5` ignores tier, phase and level.
 - A name alone is a tier or a level by the axis it's defined on, the built-ins
   too: `!main` is the main tier, `!base` the base level, `!theme override` both.
 - `index: first | last | after(x) | before(x);` places a layer; one naming no

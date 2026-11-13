@@ -1,0 +1,79 @@
+@config { source-id: "name"; }
+
+// waits for: custom properties in @config
+// @config { --locale-keys: empty !default; }
+
+@import source {
+  schema: "../../../source.schema.json";
+  tree: "../../../model.json";
+}
+
+@layer {
+  tier { theme { index: after(main); } }
+  level { override { index: last; } }
+}
+
+@source schema {
+  type { entity: mark?; }
+  method {
+    updater: mark?;
+    dangerous: mark?;
+  }
+}
+
+@target schema {
+  pages: page*;
+  locale: locale;
+  page { component: any; }
+  query-page { title: title; }
+  title {
+    text: string;
+    actions: button*;
+  }
+  button {
+    label: string;
+    variant: string?;
+  }
+  locale { any: string; }
+}
+
+@source {
+  /* persisted types */
+  type#customer, type#order, type#order-line { entity: auto; }
+
+  /* every method of an entity changes it */
+  type.entity > method { updater: auto; }
+
+  /* deleting an entity can't be undone */
+  type.entity > method#delete { dangerous: auto; }
+}
+
+@map {
+  /* a page per entity */
+  :root { pages: select(type.entity); }
+
+  /* the title's actions are its type's updaters */
+  query-page > title { actions: select(method.updater); }
+}
+
+@target {
+  page { component: query-page; }
+
+  query-page > title { text: title(plural(attr(id))); }
+
+  /* labelled with its name title-cased, as a locale key */
+  button { label: add(--locale-keys, title(attr(id))); }
+
+  locale::any { content: from-keys(var(--locale-keys), part(content)) !global max; }
+}
+
+@target !theme {
+  button { variant: "primary"; }
+}
+
+@target !theme override {
+  /* a dangerous action reads as danger, over the theme */
+  button.dangerous { variant: "danger"; }
+}
+
+@export target tree "pages.json";

@@ -25,6 +25,8 @@ before pages matter.
 | 2026-11-13-2 | 48,686 | 21    | 208 s | E 24/24 | B2 10/10 | commented    | fixed |
 | 2026-11-13-3 | 29,842 | 11    | 185 s | E 24/24 | B2 10/10 | skipped      | fixed |
 | 2026-11-13-4 | 31,770 | 16    | 146 s | E 24/24 | B2 10/10 | skipped      | fixed |
+| 2026-11-13-5 | 32,720 | 15    | 158 s | E 24/24 | B2 10/10 | commented    | fixed |
+| 2026-11-13-6 | 29,721 | 13    | 129 s | E 24/24 | B2 10/10 | skipped      | fixed |
 
 How to read it is under [Runs](#runs).
 
@@ -307,3 +309,30 @@ with `inspect --id --misses` and moved `!override` to the team's removal. The
 agent printed `bake help`, `language`, `cli`, `inspect`, `examples` and
 `unbuilt`, and searched twice; no person's topic. A check of the transcript
 found no file read outside the run folder.
+
+2026-11-13-5: rerun after the fourth run's gaps were fixed, with `bake help
+--search` a "first" row of the agents' index, the agents' big sections split
+into `###` ones, and a broad search printing headings alone. Base 29,025 tokens,
+2 s. Per task: E 14,676 net tokens, 6 tools, 34 s; B2 1,728, 0, 22 s; C 12,143,
+6, 70 s; D 4,173, 3, 33 s. Cost held at the fourth run's. E baked clean on the
+first try with a later tier and answered its question with the key's line. B2
+scored 10 of 10 from what E had read. C printed `unbuilt` whole, then searched
+`query` and printed `examples`: the search came after the read, not before it.
+It kept its own sheet's source marks live and commented its target part out, and
+E's bake stayed clean. D found both causes with `inspect --id --misses` and
+moved `!override` to the team's removal. A check of the transcript found no file
+read outside the run folder.
+
+2026-11-13-6: rerun after the fifth run's gaps were fixed: `^=`, `$=` and `*=`
+say they compare case, a comment above an at-rule is no rule's reason, and an
+order before a rule's `{` covers its whole selector list. Base 29,025 tokens, 2
+s. Per task: E 13,750 net tokens, 5 tools, 30 s; B2 2,144, 0, 24 s; C 10,488, 5,
+50 s; D 3,339, 3, 25 s. The lowest net cost and time of the marathon. E baked
+clean on the first try with a later tier and answered its question with the
+key's line. B2 scored 10 of 10 from what E had read, citing the line on case. C
+searched first this time, `title`, `localize` and `page`, then printed `unbuilt`
+and `examples`; its sheet keeps the source marks live and its target blocks
+skipped, and E's bake stayed clean. D found both causes with `inspect --id
+--misses` and raised the team's removal, `!override +1`, rather than moving the
+base rule's order. A check of the transcript found no file read outside the run
+folder.
