@@ -112,7 +112,7 @@ module Bake::Parsing
       return token(TokenKind::Name, read_name, start) if char.ascii_lowercase? || char == ESCAPE
       return token(TokenKind::AtKeyword, read_at_keyword, start) if char == AT && peek(1).try(&.ascii_lowercase?)
       return token(TokenKind::Text, read_text(start, QUOTE), start) if char == QUOTE
-      return token(TokenKind::Name, read_text(start, BACKTICK), start) if char == BACKTICK
+      return token(TokenKind::Name, read_text(start, BACKTICK), start, exact: true) if char == BACKTICK
       return token(TokenKind::CustomProperty, read_custom_property, start) if custom_property_start?
       return token(TokenKind::Number, read_number, start) if number_start?
       return token(TokenKind::Order, read_order, start) if char == ORDER_MARK
@@ -288,8 +288,8 @@ module Bake::Parsing
       text
     end
 
-    private def token(kind : TokenKind, text : String, start : Position) : Token
-      Token.new(kind, text, start, @spaced, @comment)
+    private def token(kind : TokenKind, text : String, start : Position, exact : Bool = false) : Token
+      Token.new(kind, text, start, @spaced, @comment, exact)
     end
 
     private def at?(text : String) : Bool

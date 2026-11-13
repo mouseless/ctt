@@ -88,6 +88,17 @@ Library says.
 `!default` on a declaration, editing only if still empty
 ([declaration.md](docs/language/declaration.md)).
 
+- the parser already reads it (`TokenNonterminals#read_suffix`) and raises "not
+  supported"; the run skips a value, a mark or a child node that's already
+  there, in the places `auto` does, the history showing `unchanged`
+- settle "still empty" first: missing only, as `auto` reads it, so a tree's `""`
+  stays (the lean), or `""`, `0` and `[]` too
+- a misplaced `!default` on an at-rule or a rule points at the rule's start
+  (`13-layer/906-order-syntax-errors`), while every other error points at its
+  token: point it at the `!default` then
+- `!default` on a custom property waits for custom properties
+  ([Calls](#bake-calls))
+
 ## bake: Declared Errors
 
 `@error "message";` in a rule's block ([rule.md](docs/language/rule.md#error)):

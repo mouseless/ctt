@@ -3,8 +3,8 @@
 The item in progress, from the language maturization milestone of
 [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** the first task under Wrap up, the last spec versus corpus
-check. No grammar probe until the wrap-up, which runs one.
+**Pick up here:** the first task under Wrap up, a three persona inconsistency
+probe run. No grammar probe until the wrap-up, which runs one.
 
 ## bake: CSS-ify Schema Syntax
 
@@ -25,14 +25,6 @@ until Wrap up.
 
 ### Wrap up
 
-- [ ] the last spec versus corpus check, on the whole corpus, as each
-      iteration's gate runs it ([.agents/specific.md](.agents/specific.md)), by
-      agent probes reading only [docs/language/](docs/language/README.md) and
-      `specs/`: every case respects the spec, and every decision a case relies
-      on, worth a reader knowing, is in the spec; each finding fixed in the case
-      or the doc; deeper than the gates: an agent per group of cases and its
-      page, each expectation it questions backed by the spec line it quotes,
-      none quoted a gap
 - [ ] a three persona inconsistency probe run
 - [ ] a full spec gap run (things that are not tested and potentially find a
       bug)

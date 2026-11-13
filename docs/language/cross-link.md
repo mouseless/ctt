@@ -63,9 +63,10 @@ A ref's value is escaped as a ref ID is, so `Order\.Line.Cancel` can't clash
 with `Order.Line.Cancel`. One naming two nodes, as overloads do, is a build
 [error](errors.md#ambiguous-ref) where it's named; duplicates alone are fine.
 
-The run drops a ref naming no node, a list's item too, as if it were `none`,
-and so a ref to a node a rule takes out of the tree: a rule gives a ref only a
-node or `none`, which `first()` of no match gives, so no ref points nowhere.
+The run drops a ref naming no node, as if it were `none`, and so a ref to a node
+a rule takes out of the tree: a rule gives a ref only a node or `none`, which
+`first()` of no match gives, so no ref points nowhere. A list drops only the
+item, and stays, empty if that was its last.
 
 ### Example
 

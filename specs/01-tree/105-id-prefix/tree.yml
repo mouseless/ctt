@@ -6,4 +6,5 @@ expected:
       children:
       - flag: false
         prefix: true
+        exactWhole: true
       - flag: false

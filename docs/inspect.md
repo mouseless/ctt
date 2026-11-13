@@ -60,7 +60,7 @@ value the sheet writes as a word shows as written, `none` removing the attribute
 
 ```text
 $ bake inspect source 'class#order ui-route::path'
-ui-route Order.x23fd9a
+ui-route Order.xd70be5
 + path
     M~O+0000 ~~~ "orders" class#order ui-route -> rules/overrides.bake:3:3
   X M~B+0000 ~~~ "order" class.entity ui-route -> rules/domain.bake:8:3 X

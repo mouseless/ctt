@@ -2,9 +2,18 @@ require "./simple_selector"
 
 module Bake::Selectors
   struct IdSelector < SimpleSelector
-    # A given ID as names match, a generated one by its prefix.
+    # `exact`: written in backticks, so it matches only the ID's whole text.
+    getter? exact : Bool
+
+    def initialize(name : String, position : Position, @exact : Bool = false)
+      super(name, position)
+    end
+
+    # A given ID as names match, a generated one by its prefix; in
+    # backticks, either only as the tree writes it, whole.
     def matches?(node : Domain::Node) : Bool
       own = node.id
+      return own.text == name if exact?
       return own.written?(name) if own.generated?
 
       node.given_id_key == id
@@ -18,6 +27,8 @@ module Bake::Selectors
     end
 
     def to_s(io : IO) : Nil
+      return io << "#`" << name << '`' if exact?
+
       io << '#' << name
     end
   end

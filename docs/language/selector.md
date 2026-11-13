@@ -167,14 +167,15 @@ A name finds a name in the tree case-insensitively, its dashes dropped, so
 `#order-line` finds `OrderLine`; a [name](sheet.md#names) escapes a `.` as `\.`,
 and backticks match it exactly. `#(...)` takes a computed value, matched
 exactly, and a [generated ID](tree.md#id) is matched by a prefix of 6 lowercase
-hex digits at least:
+hex digits at least, but whole in backticks:
 
 ```css
 class#order-line                          /* OrderLine */
 class#order\.line                         /* Order.Line, a dot in its name */
 class#`OrderLine`                         /* OrderLine only, matched exactly */
 class#`List<T>`                           /* symbols, as the tree writes them */
-ui-route#x23fd9a                          /* a generated ID, by a prefix of it */
+ui-route#xd70be5                          /* a generated ID, by a prefix of it */
+ui-route#`xd70be58c5fea14dc`              /* in backticks, only the whole ID */
 method#(var(--initializer-names))         /* With, from a custom property */
 ```
 
@@ -244,8 +245,12 @@ property.owner(.entity)            /* the node a ref points at, passing */
 
 In `[x ...]`, the subtype selectors after `x` test the node it holds or points
 at, in any order, as a compound selector's do, so `[a.b#x]` is `[a#x.b]`: `#x`
-tests `a`'s node, not `b`'s. A matcher compares `x` itself, so it follows `x`
-alone; a selector on what `x`'s node holds nests in brackets:
+tests `a`'s node, not `b`'s. They're checked against the node type `x` holds, as
+a selector naming that type is, so `parent.child([rnak])` is an
+[error](errors.md#unknown-attribute) when `child` has no `rnak`.
+
+A matcher compares `x` itself, so it follows `x` alone; a selector on what `x`'s
+node holds nests in brackets:
 
 ```css
 property[owner.entity#order]       /* an owner, #order, that has .entity */

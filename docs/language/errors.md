@@ -2,10 +2,9 @@
 
 > [!WARNING]
 >
-> Not built yet: a line and column for a value's error inside a schema or tree
-> file, so it points at the file, and inside a tree written in place, so it
-> points at its `{`. Invalid JSON points at where it breaks, in a file or in
-> place.
+> Not built yet: a line and column for an error inside a schema or tree file, so
+> it points at the file, and inside a tree written in place, so it points at its
+> `{`. Invalid JSON points at where it breaks, in a file or in place.
 
 Every error below fails the build, pointing at the rule and, when it has one,
 its reason. A warning uses the same format: a development build
@@ -46,9 +45,9 @@ main.bake:5:17: error: method has no attribute 'dangeros'; did you mean 'dangero
 ```
 
 The errors of a stage come in an order a run keeps: a schema or tree file's
-first, then the sheets' in require order, each sheet's by line. While reading, a
-sheet's missing requires follow what reading it finds, and the sheets it
-requires follow it.
+first, in the order the file lists what they're about, then the sheets' in
+require order, each sheet's by line. While reading, a sheet's missing requires
+follow what reading it finds, and the sheets it requires follow it.
 
 Each section below shows faulty code, the message it gets, and the fix.
 
@@ -169,7 +168,9 @@ class { & > method { rank: 1; } }
 
 ## `duplicate-id`
 
-A list item given an ID another item of the list already has.
+A list item a rule gives with an ID another item of the list already has. Two
+items a tree loads with one ID are fine, but a ref naming that ID is
+[ambiguous](#ambiguous-ref).
 
 ```css
 class#order { tags: { id: "new"; }, { id: "new"; }; }
@@ -265,14 +266,16 @@ An export path with `.`, `..`, a leading `/` or a glob. Export paths are inside
 
 ```css
 @export target tree "../pages.json";
+@export target tree "/pages.json";
 @export target tree "./pages.json";
 @export target tree "*.json";
 ```
 
 ```text
 main.bake:1:21: error: '../pages.json' leaves out-dir [invalid-export-path]
-main.bake:2:21: error: './pages.json' starts with './'; out-dir is where every path starts [invalid-export-path]
-main.bake:3:21: error: '*.json' is a glob; an export writes one file [invalid-export-path]
+main.bake:2:21: error: '/pages.json' leaves out-dir [invalid-export-path]
+main.bake:3:21: error: './pages.json' starts with './'; out-dir is where every path starts [invalid-export-path]
+main.bake:4:21: error: '*.json' is a glob; an export writes one file [invalid-export-path]
 ```
 
 Name the file inside `out-dir`, and set `out-dir` ([Config](config.md)) to move
@@ -312,6 +315,7 @@ string.
 @source schema {
   class {
     flags: mark*;
+    defaults: mark(false)*;
     owner: mark(method);
     id: number;
   }
@@ -322,8 +326,9 @@ string.
 
 ```text
 main.bake:3:12: error: 'flags' is a list of marks and needs a type [invalid-type]
-main.bake:4:17: error: 'owner' is a mark and takes a primitive or a literal, not a method [invalid-type]
-main.bake:5:9: error: class's ID 'id' must be a string [invalid-type]
+main.bake:4:20: error: 'defaults' is a list of marks and needs a type [invalid-type]
+main.bake:5:17: error: 'owner' is a mark and takes a primitive or a literal, not a method [invalid-type]
+main.bake:6:9: error: class's ID 'id' must be a string [invalid-type]
 ```
 
 Give the marks a primitive, and the ID a string:
@@ -332,6 +337,7 @@ Give the marks a primitive, and the ID a string:
 @source schema {
   class {
     flags: mark(string)*;
+    defaults: mark(boolean)*;
     owner: mark(string);
     id: string;
   }
@@ -790,6 +796,7 @@ column { width: "wide"; }
 page { page-size: 1.5; }
 locale { aliases: exclude(1); }
 badge { severity: empty; }
+badge { visible: { text: "x"; } }
 ```
 
 ```text
@@ -797,6 +804,7 @@ main.bake:1:17: error: 'width' takes a number, not a string [type-mismatch]
 main.bake:2:19: error: 'page-size' takes an integer, not 1.5 [type-mismatch]
 main.bake:3:27: error: 'aliases' takes a string, not a number [type-mismatch]
 main.bake:4:19: error: 'severity' is an enum and has no empty value [type-mismatch]
+main.bake:5:18: error: 'visible' takes a boolean, not a node [type-mismatch]
 ```
 
 Give a value of the attribute's type ([Attribute](attribute.md)):
@@ -806,6 +814,7 @@ column { width: 120; }
 page { page-size: 20; }
 locale { aliases: exclude("en"); }
 badge { severity: "low"; }
+badge { visible: false; }
 ```
 
 ## `unknown-attribute`
@@ -820,11 +829,13 @@ must be some node type's.
 ```css
 class { entty: auto; }
 class::ui-rout > * { path: "orders"; }
+*::ui-rout > * { path: "orders"; }
 ```
 
 ```text
 main.bake:1:9: error: class has no attribute 'entty'; did you mean 'entity'? [unknown-attribute]
 main.bake:2:6: error: class has no attribute 'ui-rout'; did you mean 'ui-route'? [unknown-attribute]
+main.bake:3:2: error: no node type has an attribute 'ui-rout'; did you mean 'ui-route'? [unknown-attribute]
 ```
 
 Correct the spelling, or declare the attribute in the node type's
@@ -833,6 +844,7 @@ Correct the spelling, or declare the attribute in the node type's
 ```css
 class { entity: auto; }
 class::ui-route > * { path: "orders"; }
+*::ui-route > * { path: "orders"; }
 ```
 
 ## `unknown-name`
@@ -860,6 +872,17 @@ A node type, in a sheet that otherwise reads:
 
 ```text
 main.bake:1:11: error: unknown node type 'clas'; did you mean 'class'? The schema's node types are class and method [unknown-name]
+```
+
+<!-- TODO this happens all the time, merge them into description -> fault(s) -> message(s) -> fix(es) flow, a single flow, and do it for all messages -->
+A data type is named a type, with no list:
+
+```css
+@source schema { class { title: strng; } }
+```
+
+```text
+main.bake:1:33: error: unknown type 'strng'; did you mean 'string'? [unknown-name]
 ```
 
 With none close, in a schema of seven node types:

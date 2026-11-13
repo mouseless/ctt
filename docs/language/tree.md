@@ -77,13 +77,16 @@ node has none, even if the schema requires it or gives it a default:
 ```
 
 ```text
-x23fd9a01c4e7b2d8  ◀── hash of  Order   the owner's ref ID
-                                tags    the attribute holding it
-                                0       its number in the list, if in one
+Order/tags/0 ─▶ FNV-1a, 64-bit ─▶ MurmurHash3's fmix64 ─▶ xda55627ea8f877b7
+│     │    └ its number in the list, if in one
+│     └ the attribute holding it, its key as the tree writes it
+└ the owner's ref ID, empty right under :root: /nodes/0
 ```
 
-The hash is the implementation's own, 16 lowercase hex digits after `x`, and the
-same tree always gives the same ID.
+The hash is fixed, so a rule may name a generated ID and count on it: the place,
+its parts joined by `/`, hashed with FNV-1a and finished by MurmurHash3's
+`fmix64`, gives 16 lowercase hex digits after `x`. The same tree always gives
+the same IDs.
 
 A list numbers each item as it's loaded or added, from 0, and never reuses a
 number until it's emptied, so a removal changes no other item's ID, while
@@ -104,7 +107,7 @@ writes it, as its value, and as the node's ID when the node is exported too:
 :root
 └─ classes
   └─ Order       ID: Order               class declares id, given
-    └─ ui-route  ID: x23fd9a01c4e7b2d8   ui-route doesn't, generated
+    └─ ui-route  ID: xd70be58c5fea14dc   ui-route doesn't, generated
 ```
 
 On a node type not declaring ID, an ID in the tree is [dropped](#tree), and one
@@ -126,8 +129,9 @@ digits at least, while `[id="Cancel"]` matches an ID's text exactly:
 ```css
 method#cancel            /* Cancel, cancel */
 method[id="Cancel"]      /* Cancel only */
-ui-route#x23fd9a         /* x23fd9a01c4e7b2d8 */
-ui-route[id^="x23fd9"]   /* the same, as text */
+ui-route#xd70be5         /* xd70be58c5fea14dc */
+ui-route[id^="xd70be"]   /* the same, as text */
+ui-route#`xd70be5`       /* nothing: backticks match only the whole ID */
 ```
 
 ### Ref ID
@@ -149,9 +153,10 @@ A ref ID joins the IDs of a node's ancestors and its own with `.`:
 
 The language builds ref IDs for its own use: rules can't read or match one, and
 one is never exported, except as the value of an exported ref or relation.
-[`bake inspect`](../inspect.md)'s `--id` takes one, and a message names a node
-by one, a generated ID shortened as `#` takes it, e.g. `Order.x23fd9a`; a prefix
-two siblings share names both.
+[`bake inspect`](../inspect.md)'s `--id` takes one, a generated ID by a prefix
+of 6 hex digits at least, as `#` takes it, and a prefix two siblings share names
+both. A message names a node by its ref ID shortened so, e.g. `Order.xd70be5`,
+and an inspect answer by the whole one.
 
 ## Parent
 

@@ -28,7 +28,7 @@ module Bake::Parsing
       name = cursor.expect_attached_name(marker)
       raise Diagnostics::NotSupportedError.new(marker.position, "..#{name.text}") if marker.kind.dot_dot?
       return parse_pseudo_extension(marker, name) if marker.kind.colon?
-      return Selectors::IdSelector.new(name.text, marker.position) if marker.kind.hash?
+      return Selectors::IdSelector.new(name.text, marker.position, name.exact) if marker.kind.hash?
       return Selectors::ExtensionSelector.new(name.text, marker.position) unless cursor.attached?(TokenKind::LeftParen)
 
       # `.ui-route([path="orders"])`, short for `[ui-route[path="orders"]]`:

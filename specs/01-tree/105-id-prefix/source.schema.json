@@ -14,7 +14,8 @@
         "flag": { "type": "boolean" },
         "prefix": { "type": "boolean" },
         "short": { "type": "boolean" },
-        "uppercase": { "type": "boolean" }
+        "exactPrefix": { "type": "boolean" },
+        "exactWhole": { "type": "boolean" }
       }
     }
   }

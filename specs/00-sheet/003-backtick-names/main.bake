@@ -1,4 +1,4 @@
-/* CASE: A name in backticks matches the tree's symbols exactly. */
+/* CASE: A name in backticks matches the tree's symbols and case exactly. */
 
 @import source {
   schema: "../../source.schema.json";
@@ -9,4 +9,6 @@
   node#`List<T>` {
     flag: true;
   }
+
+  node#`orderline` { flag: true; }   /* not OrderLine: case and all */
 }

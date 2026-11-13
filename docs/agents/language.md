@@ -73,7 +73,7 @@ type holds child nodes; `{ "$ref": "#/$defs/$Ref", "$type": "Type" }` is a
 reference; `default` fills in a required attribute. A node's ID is its `id`
 (`@config { source-id: "name"; }` names another); its ref ID joins its
 ancestors' IDs with `.`: `Order.Cancel`. A node without an ID gets a generated
-one, e.g. `Order.x23fd9a`.
+one, e.g. `Order.xd70be5`.
 
 In a `@source schema` block, a node type lists its attributes, `?` optional,
 `*` a list:

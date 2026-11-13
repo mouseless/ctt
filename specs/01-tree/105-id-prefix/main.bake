@@ -1,4 +1,4 @@
-/* CASE: A generated ID matches by a prefix of 6 hex digits or more, cased. */
+/* CASE: A generated ID matches by a prefix of 6 hex digits or more, but in backticks only whole. */
 
 @import source schema "./source.schema.json";
 
@@ -19,5 +19,7 @@
 
   child#xb7ecd { short: true; }   /* 5 hex digits are too few */
 
-  child#`XB7ECD1` { uppercase: true; }   /* the case must match */
+  child#`xb7ecd1` { exact-prefix: true; }            /* backticks match exactly: no prefix */
+
+  child#`xb7ecd197897c9253` { exact-whole: true; }   /* the whole ID does */
 }

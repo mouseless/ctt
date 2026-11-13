@@ -38,5 +38,7 @@ module Bake::Parsing
     EndOfFile
   end
 
-  record Token, kind : TokenKind, text : String, position : Position, spaced : Bool, comment : String?
+  # `exact`: a name written in backticks, matched as the tree writes it.
+  record Token, kind : TokenKind, text : String, position : Position, spaced : Bool, comment : String?,
+    exact : Bool = false
 end

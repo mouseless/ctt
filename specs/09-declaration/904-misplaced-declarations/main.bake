@@ -6,7 +6,7 @@
   parent {
     id: string;
     flag: boolean?;
-    child: child?;
+    held: child?;
   }
 
   child {
@@ -15,6 +15,6 @@
 }
 
 @source {
-  parent { child: "x"; }            /* a value on a child node */
+  parent { held: "x"; }             /* a value on a child node */
   parent { flag: { path: "x"; } }   /* a node's block on a boolean */
 }

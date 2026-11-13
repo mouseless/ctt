@@ -40,8 +40,8 @@ AT-KEYWORD ── PRELUDE ──┬─ ; ───────┬──▶
 | `<block>`   | [Rule](rule.md)       |
 
 Any other at-rule, `<other>`, parses and has its block skipped, and is a build
-[error](errors.md#unknown-name) with a "did you mean" hint. A typical entry
-sheet:
+[error](errors.md#unknown-name), with a "did you mean" hint when a known
+at-rule's name is close. A typical entry sheet:
 
 ```css
 /* other sheets: shared rules, a theme */
@@ -204,6 +204,7 @@ keyword, as Kotlin and Swift escape theirs:
 order-line           /* words joined by - */
 data-table--column   /* and by -- */
 order\.line          /* a dot inside a name */
+\.hidden             /* an escape may start one */
 `List<T>`            /* exactly, symbols and case kept */
 `any`                /* the name any, not the keyword */
 ```
