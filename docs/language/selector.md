@@ -226,10 +226,12 @@ parameter[method#update]          /* its parent: a parameter of update */
 property[property-type[is-enum]]  /* across a ref */
 ```
 
-Text is always quoted and compared as written, and the matchers `^=`, `$=` and
-`*=` compare characters, not words. `~=` matches a list holding the value, as
-CSS's matches a word in a list of them. `<`, `<=`, `>` and `>=` compare numbers,
-and a non-number attribute fails them. A missing attribute fails every matcher.
+Text is always quoted, unquoted text being an
+[error](errors.md#unquoted-text), and compared as written, and the matchers
+`^=`, `$=` and `*=` compare characters, not words. `~=` matches a list holding
+the value, as CSS's matches a word in a list of them. `<`, `<=`, `>` and `>=`
+compare numbers, and a non-number attribute fails them. A missing attribute
+fails every matcher.
 
 `(...)` computes the operand from the rule's node, as `#(...)` does a name:
 
@@ -274,6 +276,7 @@ node holds nests in brackets:
 ```css
 property[owner.entity#order]       /* an owner, #order, that has .entity */
 property[ui-data[path="orders"]]   /* its ui-data's path, not [ui-data.path="orders"] */
+parameter[method[class#order]]     /* its method's parent, at any depth */
 ```
 
 A mark, a primitive or a list of either holds a value, not a node, so subtype

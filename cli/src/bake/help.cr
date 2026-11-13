@@ -32,7 +32,7 @@ module Bake
       Topic.new("errors", doc("language/errors.md"), nil),
       Topic.new("cli", doc("cli.md"), doc("agents/cli.md")),
       Topic.new("inspect", doc("inspect.md"), doc("agents/inspect.md")),
-      Topic.new("examples", doc("examples.md"), nil),
+      Topic.new("examples", doc("examples.md"), doc("agents/examples.md")),
     ]
 
     # The docs index, whose agents table says what an agent reads.

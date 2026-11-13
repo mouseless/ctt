@@ -43,7 +43,8 @@ Docs, each owning one kind of fact, in precedence order:
 - [docs/inspect.md](../docs/inspect.md): `inspect`'s answers, as text.
 - [docs/agents/](../docs/agents/): the agent version of a doc that has one
   ([language.md](../docs/agents/language.md), [cli.md](../docs/agents/cli.md),
-  [inspect.md](../docs/agents/inspect.md)).
+  [inspect.md](../docs/agents/inspect.md),
+  [examples.md](../docs/agents/examples.md)).
 - [docs/architecture.md](../docs/architecture.md): how it's built.
 - [docs/speed.md](../docs/speed.md): the target build's speed work, not built
   yet.
@@ -117,11 +118,13 @@ type stays bare, reading as a noun: `type 'Order' is missing 'path'`.
 `docs/agents/` holds a doc's agent version where agents need other content: YAML
 instead of text, essentials instead of prose, no visuals, sheets fenced as ````
 ```bake ````. The human doc carries nothing only agents use, and the two change
-together. `docs/agents/language.md` is the spec's short form, built constructs
-only, with its own syntax summary in place of the EBNF: building a construct
-adds it there. `cli/spec/agent_docs_spec.cr` runs each agent doc's ```` ```bake
-```` blocks, joined into one sheet, on the corpus schema and a small tree,
-failing on any error or warning. Split another doc only with the user's go.
+together. `docs/agents/language.md` is the spec's short form, every page,
+unbuilt parts marked "(not built)" and their samples fenced ```` ```bake unbuilt
+````, with its own syntax summary in place of the EBNF: building a construct
+takes its mark off there and its sample into a ```` ```bake ```` block.
+`cli/spec/agent_docs_spec.cr` runs each agent doc's ```` ```bake ```` blocks,
+joined into one sheet, on the corpus schema and a small tree, failing on any
+error or warning. Split another doc only with the user's go.
 
 **Cold start** adds [docs/architecture.md](../docs/architecture.md), read after
 [PLAN.md](../PLAN.md). The repo is `github.com/cihandeniz/bake`, private; no PRs

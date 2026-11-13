@@ -11,7 +11,7 @@ AGENT_DOCS_SCHEMA = Path[__DIR__].parent.parent / "sample" / "source.schema.json
 AGENT_DOCS_TREE = <<-JSON
   {
     "types": [
-      { "id": "Order", "methods": [{ "id": "Delete" }, { "id": "Cancel" }] },
+      { "id": "Order", "properties": [{ "id": "Id" }, { "id": "Total" }], "methods": [{ "id": "Delete" }, { "id": "Cancel" }] },
       { "id": "Customer", "methods": [{ "id": "Delete" }] }
     ]
   }

@@ -3,8 +3,8 @@
 The item in progress, from the language maturization milestone of
 [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** the first task under Wrap up, the grammar probe's gaps from
-the 2026-11-13 run, then its rerun.
+**Pick up here:** the first task under Wrap up: the grammar probe's rerun, its
+gaps fixed in the docs before it.
 
 ## bake: CSS-ify Schema Syntax
 
@@ -25,21 +25,8 @@ until Wrap up.
 
 ### Wrap up
 
-- [ ] the grammar probe's gaps (run 2026-11-13, evals/grammar-probe/README.md),
-      then a rerun:
-      - selector.md says text in an operand is always quoted, but not what an
-        unquoted one gives: link it to `unquoted-text`, with an operand line in
-        that section's sample (`[name$=description]`)
-      - brackets nesting more than one level: a sample, e.g.
-        `parameter[method[type#order]]`, the method's own parent tested
-      - `bake inspect` takes one selector, not a comma list: say so in
-        inspect.md and the agent's, or take a list (the user's call)
-      - the agent docs complete, as the language spec is:
-        docs/agents/language.md covers every page of docs/language/, unbuilt
-        parts too, each marked so, in short (targets, map and target rules,
-        functions, custom properties, localizing with `add(--locale-keys,
-        ...)`), so an agent needs no human topic; C read eight topics and
-        grepped all of them for want of it
+- [ ] a rerun of the grammar probe (evals/grammar-probe/README.md), the
+      2026-11-13 run's gaps fixed in the docs
 - [ ] a perf test: `make bench` (`cli/bench/`) in the new syntax, on a tree of
       thousands of nodes without given IDs in long lists, compared with the run
       before this item: the load's type check and dropping of undeclared

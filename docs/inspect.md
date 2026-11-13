@@ -20,7 +20,8 @@ bake inspect <pass> <selector> [--id] [--misses] [--limit <n>]
 
 `::x` names one attribute, even on nodes lacking it:
 `'method#cancel::dangerous'`; a child node's attribute is the child node's,
-`'class#order ui-route::path'`. Quote `'*'`, or the shell expands it.
+`'class#order ui-route::path'`. Quote `'*'`, or the shell expands it. It takes
+one selector, not a comma list: run it once per selector.
 
 ## Reading an answer
 

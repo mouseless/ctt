@@ -5,12 +5,12 @@
 ([cli.md](cli.md)).
 
 - `<pass>`: `source` (the only one built).
-- `<selector>`: a sheet selector (`'method#cancel'`), `'*'` for every node, or
-  with `--id` a [ref ID](../language/tree.md#ref-id), `Order.Cancel`. A
-  pseudo-node ending it picks one attribute, even on a node lacking it:
-  `'method#cancel::dangerous'`, `'type#order > ui-route::path'`. A rule's
-  location instead of pass and selector, `bake inspect rules/base.bake:8:3`,
-  answers for what that rule touched.
+- `<selector>`: one sheet selector, not a comma list (`'method#cancel'`), `'*'`
+  for every node, or with `--id` a [ref ID](../language/tree.md#ref-id),
+  `Order.Cancel`. A pseudo-node ending it picks one attribute, even on a node
+  lacking it: `'method#cancel::dangerous'`, `'type#order > ui-route::path'`. A
+  rule's location instead of pass and selector, `bake inspect
+  rules/base.bake:8:3`, answers for what that rule touched.
 
 ## Answer
 
