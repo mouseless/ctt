@@ -1,0 +1,34 @@
+@source schema {
+  type { entity: entity?; }
+  entity {
+    route: string;
+    rank: number?;
+  }
+  method { dangerous: mark?; }
+  property { ui-description: mark?; }
+  parameter { ui-description: mark?; }
+}
+
+/* reads rank, a configured value, so it builds in a later tier */
+@layer {
+  tier { ranked { index: after(main); } }
+}
+
+@source {
+  type#customer { entity: { route: "customers"; } }
+  type#order { entity: { route: "orders"; } }
+  type#order-line { entity: { route: "order-lines"; } }
+
+  /* every Order* entity ranks first */
+  type[name^="Order"] > entity { rank: 1; }
+
+  property[name$="Description"] { ui-description: auto; }
+
+  /* Approve and Cancel take a note the UI describes */
+  parameter[method#approve], parameter[method#cancel] { ui-description: auto; }
+}
+
+@source !ranked {
+  /* deleting a ranked entity can't be undone */
+  type.entity([rank]) > method#delete { dangerous: auto; }
+}

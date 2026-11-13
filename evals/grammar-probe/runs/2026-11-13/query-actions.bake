@@ -1,0 +1,47 @@
+/* entry for task C: main.bake's source, entities and dangerous marks included */
+@require "./main";
+
+/* @config { --locale-keys: empty !default; } once bake supports custom properties */
+
+@layer {
+  tier { theme { index: after(main); } }
+}
+
+@source schema {
+  method { updater: mark?; }
+}
+
+@source {
+  /* an entity's methods change it */
+  type.entity > method { updater: auto; }
+}
+
+/* assumed component types; a real component dump replaces these */
+@target schema {
+  query-page { title: page-title; }
+  page-title { actions: any*; }
+  button {
+    label: string?;
+    variant: string?;
+  }
+}
+
+@map {
+  /* the title's actions: its type's updater methods */
+  query-page::title page-title { actions: select(method.updater); }
+}
+
+@target {
+  query-page::title page-title::actions(:method.updater) {
+    /* title-cased, its text a locale key */
+    content: button { label: add(--locale-keys, title(attr(id))); }
+  }
+}
+
+@target !theme {
+  /* the theme's default variant */
+  button { variant: "primary"; }
+
+  /* dangerous wins over the theme's primary */
+  button:method.dangerous { variant: "danger" !max; }
+}

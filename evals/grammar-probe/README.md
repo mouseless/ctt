@@ -138,6 +138,7 @@ owner to match type[name^="Order"] but it doesn't` at the rank rule.
 | 2026-11-04-2 | 50,700 | 22    | 198 s | E 24/24 | B2 10/10 | skipped      | fixed |
 | 2026-11-05   | 34,500 | 26    | 337 s | E 24/24 | B2 10/10 | skipped      | fixed |
 | 2026-11-05-2 | 42,000 | 21    | 168 s | E 24/24 | B2 10/10 | skipped      | fixed |
+| 2026-11-13   | 48,206 | 30    | 212 s | E 24/24 | B2 10/10 | skipped      | fixed |
 
 Opus 5.5 throughout; D "fixed" means both bugs found and fixed. Net tokens and
 time are the totals minus a base of 24,350 tokens and 3 s, measured on
@@ -230,3 +231,18 @@ skipped-block warnings, its output unchanged. D raised the removal with
 remark, that a selector matching nothing and a removal that changes nothing are
 both silent without `inspect --misses`, is the roadmap's "Rules Must Hit". A
 check of the transcript found no file read outside the run folder.
+
+2026-11-13: the first run on the CSS-ified syntax (`@source`, marks and child
+nodes, `bake inspect source`), with the setups, prompt and keys rewritten for
+it. Base 32,540 tokens, 2 s, in the sandbox. Per task: E 17,120 net tokens, 11
+tools, 48 s; B2 6,706, 4, 41 s; C 20,551, 11, 96 s; D 3,829, 4, 29 s. E baked
+clean on the first try with a later tier, `ranked { index: after(main); }`, and
+answered its question with the key's line. B2 scored 10 of 10. C wrote its UI
+sheet as an entry of its own, outside `rules/`, so E's bake stayed clean; bake
+skipped its target blocks with a warning each, and refused `@config`'s custom
+property, not built yet. D found both causes with `inspect --misses` and moved
+`!override` to the team's removal. The agent printed `bake help`, `language`,
+then parts of `selector`, `layer`, `errors`, `target`, `function`, `config` and
+`export`, and grepped every topic once; no "never" topic. A check of the
+transcript found no file read outside the run folder. Its gaps are in
+[PLAN.md](../../PLAN.md).

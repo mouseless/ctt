@@ -202,6 +202,9 @@ specs/00-sheet/902-unclosed-rule/
   the command as a shell would and asks the library, not the CLI. `warnings.yml`
   and `error.yml` hold the `expected` diagnostics; a case without one expects
   none, its run passing and warning of nothing.
+- A new check melts into the existing case about its concept: a line in its
+  sheet with a side note, its data and its expectation, the CASE line widened.
+  A new case only when no case is about that concept.
 - Case YAML is block style, one key a line; flow style only for `[]`, `{}`
   or a short list of scalars, `[Sale, Deal]`.
 - `expected` is a subset, unless the file or entry says `match: exact`,
@@ -238,6 +241,8 @@ specs/00-sheet/902-unclosed-rule/
   `99-not-supported`, what isn't built yet, a case per page numbered after it
   (`008-selector`), mirroring its warning and free to use any syntax; building a
   construct takes its line out there and gives it a case in its concept's group.
+  Not-supported cases stay light: a construct's warning line, not every path an
+  unbuilt syntax could take, which goes when it's built.
   A concept with no case keeps its number free (`14-transformation`). A case
   goes to the concept it's about. `00-sheet` covers requiring sheets, so any
   case can share them. A fixture MUST NOT use syntax no earlier group

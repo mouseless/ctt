@@ -265,7 +265,8 @@ Bundle ─┬─▶ the sheets, in require order
 says.
 
 `Settings` collects every [`@config`](language/config.md) and rejects unknown
-names; `Exports` collects every sheet's [`@export`](language/export.md).
+names and any value but a string; `Exports` collects every sheet's
+[`@export`](language/export.md).
 
 `source-id` reaches the schema, and through it each node type, which knows the
 attribute holding its nodes' IDs. Where code reads one (`NodeType#given_id`),
@@ -388,8 +389,13 @@ It skips a value's `select()`, on purpose.
 ### Run
 
 `Program#run` applies the steps one by one, in order, so each sees what the
-earlier ones did. It returns a `Result`: the edited tree, ready to export, and
-its checks (`RunChecks`).
+earlier ones did. A step tests every candidate node before it writes to any, so
+a rule never sees its own writes. It returns a `Result`: the edited tree, ready
+to export, and its checks (`RunChecks`).
+
+A value's `select()` starts from the rule's node, or, holding `&`, from the node
+`&` stands for: the nearest one the parent rule matches (`Rule#ampersand`,
+`Rule#parents`).
 
 An `auto` step has no value:
 
