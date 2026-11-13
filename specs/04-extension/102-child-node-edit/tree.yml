@@ -5,6 +5,8 @@ expected:
     - id: Edited
       child:
         path: edited
+        direct: edited
+        named: edited
     - id: Other
       child:
         path: tree

@@ -14,3 +14,6 @@ expected:
       children:
       - id: Only
       targets: []
+    - id: Pruned
+      children: []
+      targets: []

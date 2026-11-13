@@ -6,3 +6,5 @@ expected:
       seen: true
       kept: rule
       note: earlier
+      ranked: true
+      rank: 1

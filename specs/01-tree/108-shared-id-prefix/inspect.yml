@@ -1,0 +1,24 @@
+- command: bake inspect source 'Hundreds.x219eaf' --id
+  expected:
+  - nodes:
+    - node: Hundreds.x219eaf57354b9cb2
+    - node: Hundreds.x219eaf026014bc57
+- command: bake inspect source 'child#x219eaf'
+  expected:
+  - nodes:
+    - node: Hundreds.x219eaf57354b9cb2
+      names:
+      - name: shared
+        history:
+        - standing: true
+          action: edit
+          result: applied
+          value: true
+    - node: Hundreds.x219eaf026014bc57
+      names:
+      - name: shared
+        history:
+        - standing: true
+          action: edit
+          result: applied
+          value: true

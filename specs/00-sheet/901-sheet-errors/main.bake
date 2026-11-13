@@ -17,3 +17,7 @@
 @sorce {
   node { flag: true; }
 }
+
+@charset "utf-8";   /* without a block too */
+
+@foo bar baz;

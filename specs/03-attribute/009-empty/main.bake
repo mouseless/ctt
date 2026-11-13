@@ -8,6 +8,7 @@
     codes: number*;
     note: string?;
     rank: number?;
+    count: integer?;
   }
 
   child { note: string*; }
@@ -36,6 +37,7 @@
   node {   /* any other type's empty value */
     note: empty;
     rank: empty;
+    count: empty;
   }
 
   * { note: empty; }   /* each node's by its type: "" and [] */

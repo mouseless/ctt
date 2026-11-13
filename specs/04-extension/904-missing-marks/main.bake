@@ -5,6 +5,7 @@
 @source schema {
   node {
     plain: mark;
+    hidden: mark(false);
     route: mark(string)?;
   }
 }
@@ -17,7 +18,8 @@
 
 @source {
   node {
-    plain: none;   /* required, and cleared */
-    route: auto;   /* typed with no default, so auto asks for a value */
+    plain: none;    /* required, and cleared */
+    hidden: none;   /* required with a default, and cleared */
+    route: auto;    /* typed with no default, so auto asks for a value */
   }
 }

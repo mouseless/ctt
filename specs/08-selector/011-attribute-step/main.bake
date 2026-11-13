@@ -1,4 +1,4 @@
-/* CASE: `::x` steps to the node the attribute `x` holds. */
+/* CASE: `::x` steps to the node the attribute `x` holds, a relative selector's from its own node. */
 
 @source schema {
   parents: parent*;
@@ -7,6 +7,7 @@
     id: string;
     first: child?;
     second: child?;
+    picked: ref(child)?;
   }
 
   child {
@@ -38,4 +39,6 @@
       ampersand: true;
     }
   }
+
+  parent { picked: first(select(::second > *)); }   /* in select() too: the parent's own second */
 }

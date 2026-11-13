@@ -10,7 +10,7 @@
           result: applied
           value: nested
           rule:
-            line: 37
+            line: 38
             selectors: [parent::child > *::leaf > * > tip]
 - command: bake inspect source 'leaf::path'
   expected:
@@ -24,7 +24,7 @@
           result: applied
           value: selected
           rule:
-            line: 42
+            line: 43
             selectors: [parent::child > * leaf]
 - command: bake inspect source 'leaf::tip'
   expected:
@@ -37,5 +37,19 @@
           action: add
           result: applied
           rule:
-            line: 34
+            line: 35
             selectors: [parent::child > *::leaf > *]
+- command: bake inspect source 'tip::flag'
+  expected:
+  - nodes:
+    - node: Parent.x103ae9383a192514.xee9ef6e3cbcb0e37.x5eb999e989661091
+      names:
+      - name: flag
+        history:
+        - standing: true
+          action: edit
+          result: applied
+          value: true
+          rule:
+            line: 47
+            selectors: [parent::child > * tip]

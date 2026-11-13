@@ -21,3 +21,13 @@
   expected:
   - nodes:
     - node: Parent.xb7ecd197897c9253
+- command: bake inspect source 'Parent.x3bb603' --id --misses
+  expected:
+  - nodes:
+    - node: Parent.x3bb6036226cc3476
+      names:
+      - name: flag
+        history:
+        - action: edit
+          result: missed
+          expected: "expected ID to be #dropped but it is #x3bb603"

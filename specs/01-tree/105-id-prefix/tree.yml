@@ -8,3 +8,4 @@ expected:
         prefix: true
         exactWhole: true
       - flag: false
+    - id: xabcdef0123456789

@@ -1,0 +1,12 @@
+/* CASE: A generated ID's prefix two siblings share names both. */
+
+@import source {
+  schema: "./source.schema.json";
+  tree: "./source.json";
+}
+
+@source {
+  child#x219eaf {   /* Hundreds' 175th and 1080th children */
+    shared: true;
+  }
+}

@@ -11,3 +11,9 @@ expected:
     - id: Unindexed
       flag: false
       children: []
+    - id: Redefined
+      flag: true
+      children: []
+    - id: Early
+      flag: true
+      children: []

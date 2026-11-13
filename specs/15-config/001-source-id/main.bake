@@ -1,8 +1,10 @@
-/* CASE: `source-id` names the attribute holding a source node's ID. */
+/* CASE: `source-id` names the attribute holding a source node's ID, its last value in require order winning. */
 
 @config {
-  source-id: "name";
+  source-id: "id";   /* the sheet required below overrides it */
 }
+
+@require "./sheets/name-id";
 
 @source schema {
   nodes: node*;

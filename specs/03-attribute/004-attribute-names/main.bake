@@ -18,5 +18,6 @@
   node#named {   /* is-public finds isPublic; is-archived is written so */
     is-public: true;
     is-archived: false;
+    api-url: "url";   /* finds apiURL, case aside */
   }
 }

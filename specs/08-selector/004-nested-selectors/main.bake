@@ -1,4 +1,4 @@
-/* CASE: A miss on a nested selector says what failed, at any depth and on a list. */
+/* CASE: A miss on a nested selector, in parentheses or brackets, says what failed, at any depth and on a list. */
 
 @source schema {
   parents: parent*;
@@ -10,6 +10,7 @@
     nested: mark?;
     deep: mark?;
     listed: mark?;
+    dotted: mark?;
   }
 
   child {
@@ -48,4 +49,5 @@
   parent.child([path="hit"]) { nested: auto; }        /* Hit only */
   parent.child(.leaf([path="hit"])) { deep: auto; }   /* Hit only, two deep */
   parent.children([path="hit"]) { listed: auto; }     /* Hit only, by one item */
+  parent[child.leaf] { dotted: auto; }                /* as [child[leaf]]: Hit and Other */
 }

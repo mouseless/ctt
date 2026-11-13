@@ -1,4 +1,4 @@
-/* CASE: A rule gives a ref a node, `first(select(...))`, or clears it with `none`. */
+/* CASE: A rule gives a ref a node, `first(select(...))`, in the build phase; `none` or taking the node out clears it. */
 
 @source schema {
   parents: parent*;
@@ -7,6 +7,7 @@
     id: string;
     children: child*;
     target: ref(child)?;
+    flag: boolean?;
   }
 
   child {
@@ -35,11 +36,18 @@
       "id": "Unmatched",
       "children": [{ "id": "Only" }],
       "target": "Unmatched.Only"
+    },
+    {
+      "id": "Dropped",
+      "children": [{ "id": "Only" }],
+      "target": "Dropped.Only"
     }
   ]
 }
 
 @source {
+  parent[target.marked] { flag: true; }   /* a configure, so it sees the ref given below */
+
   parent#given { target: first(select(child.marked)); }   /* its first marked child */
 
   parent#given::target -> child { reached: auto; }   /* crosses the ref the rule gave */
@@ -51,4 +59,6 @@
   parent#cleared { target: none; }
 
   parent#unmatched { target: first(select(child.marked)); }   /* no match gives none, which clears it */
+
+  parent#dropped { children: empty; }   /* takes its node out, so the ref drops */
 }

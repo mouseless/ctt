@@ -1,4 +1,6 @@
-/* CASE: A tree with no schema fails. */
+/* CASE: A tree with no schema fails where it first comes, imported or written in place. */
+
+@import source tree "./source.json";
 
 @source tree {
   "nodes": [

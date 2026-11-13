@@ -1,4 +1,4 @@
-/* CASE: An attribute declared again takes its latest declaration whole. */
+/* CASE: An attribute declared again takes its latest declaration whole, sheets merging in require order. */
 
 @import source schema "./source.schema.json";
 
@@ -13,6 +13,9 @@
   node { other: number?; }   /* the first block's other, now optional too */
 }
 
+@require "./sheets/first";
+@require "./sheets/second";   /* ordered: an optional number */
+
 @source tree {
   "nodes": [
     { "id": "Given" },
@@ -24,5 +27,6 @@
   node#given {   /* numbers, the later types */
     note: 1;
     other: 2;
+    ordered: 3;
   }
 }

@@ -1,4 +1,4 @@
-/* CASE: A rule in a node's block is its own rule, selecting that node's. */
+/* CASE: A rule in a node's block is its own rule, selecting that node's, at any depth. */
 
 @source schema {
   parents: parent*;
@@ -19,6 +19,7 @@
 
   tip {
     path: string?;
+    flag: boolean?;
   }
 }
 
@@ -41,6 +42,10 @@
 
       leaf {   /* selects the leaf built above */
         path: "selected";
+      }
+
+      tip {   /* two levels down */
+        flag: true;
       }
     }
   }

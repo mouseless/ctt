@@ -5,6 +5,7 @@ expected:
     - id: Merged
       overridden: patch
       fields:
+      - id: FromFirst
       - id: FromBase
       - id: FromPatch
       - id: FromInline

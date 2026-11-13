@@ -1,9 +1,20 @@
-/* CASE: Trees from files and in place merge into one, list items by ID. */
+/* CASE: Trees from files and in place merge into one, in the order written, list items by ID. */
 
-@import source {
-  schema: "./source.schema.json";
-  tree: "./sources/*.json";
+@import source schema "./source.schema.json";
+
+@source tree {
+  "entities": [
+    {
+      "id": "Merged",
+      "overridden": "first",
+      "fields": [
+        { "id": "FromFirst" }
+      ]
+    }
+  ]
 }
+
+@import source tree "./sources/*.json";
 
 @source tree {
   "entities": [

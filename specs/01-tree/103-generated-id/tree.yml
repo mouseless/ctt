@@ -6,3 +6,4 @@ expected:
       children:
       - flag: true
       - flag: true
+      - flag: true

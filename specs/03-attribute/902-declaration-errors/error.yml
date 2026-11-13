@@ -1,33 +1,41 @@
 expected:
 - code: unknown-attribute
-  line: 17
+  line: 19
   column: 10
   message: "node has no attribute 'declard'; did you mean 'declared'?"
 - code: unknown-attribute
-  line: 18
+  line: 20
   column: 11
   message: "child has no attribute 'flag'"
 - code: type-mismatch
-  line: 21
+  line: 23
   column: 11
   message: "'flag' takes a boolean, not a string"
 - code: type-mismatch
-  line: 22
+  line: 24
   column: 14
   message: "'integer' takes an integer, not 1.5"
 - code: type-mismatch
-  line: 23
+  line: 25
   column: 13
   message: "'number' takes a number, not a string"
 - code: type-mismatch
-  line: 26
+  line: 28
   column: 16
   message: "'flag' is a boolean and has no empty value"
 - code: type-mismatch
-  line: 27
+  line: 29
   column: 13
   message: "'flag' takes a boolean, not a string"
 - code: type-mismatch
-  line: 28
+  line: 30
   column: 13
   message: "'note' takes a number, not a string"
+- code: type-mismatch
+  line: 31
+  column: 17
+  message: "'label' takes a string, not a number"
+- code: type-mismatch
+  line: 31
+  column: 26
+  message: "'size' takes a number, not a string"

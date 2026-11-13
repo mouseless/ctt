@@ -1,4 +1,4 @@
-/* CASE: `empty` gives a child node with nothing in it, built or renewed. */
+/* CASE: `empty` or `{}` gives a child node with nothing in it, built or renewed. */
 
 @source schema {
   parents: parent*;
@@ -10,13 +10,16 @@
 
   child {
     path: string?;
+    defaulted: "default"?;
   }
 }
 
 @source tree {
   "parents": [
     { "id": "Built" },
-    { "id": "Renewed", "child": { "path": "tree" } }
+    { "id": "Renewed", "child": { "path": "tree" } },
+    { "id": "BlockBuilt" },
+    { "id": "BlockRenewed", "child": { "path": "tree" } }
   ]
 }
 
@@ -24,4 +27,8 @@
   parent#built { child: empty; }     /* builds it, empty */
 
   parent#renewed { child: empty; }   /* renews it: the tree's go */
+
+  parent#block-built { child: {} }   /* builds it with what the block gives: nothing, no default */
+
+  parent#block-renewed { child: {} }
 }

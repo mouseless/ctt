@@ -8,3 +8,4 @@ expected:
           path: selected
           tip:
             path: nested
+            flag: true

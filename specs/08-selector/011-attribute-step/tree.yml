@@ -7,7 +7,9 @@ expected:
         stepped: true
         ampersand: true
       second:
+        id: x752b712ddc8e8f7f
         walked: true
         nested: true
         inner:
           walked: true
+      picked: Parent.x752b712ddc8e8f7f

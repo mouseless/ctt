@@ -1,4 +1,4 @@
-/* CASE: `@layer` adds a tier where its index places it, or last with none. */
+/* CASE: `@layer` adds a tier where its index places it among the tiers placed so far, or last with none; defined again, its last definition wins. */
 
 @require "../../layers";
 
@@ -8,6 +8,15 @@
   tier {
     audit { index: before(theme); }
     unindexed {}
+    redefined { index: first; }
+    early { index: before(late); }   /* late isn't placed yet */
+    late { index: first; }
+  }
+}
+
+@layer {
+  tier {
+    redefined { index: last; }   /* wins over first */
   }
 }
 
@@ -15,7 +24,9 @@
   "nodes": [
     { "id": "Plain" },
     { "id": "Themed" },
-    { "id": "Unindexed" }
+    { "id": "Unindexed" },
+    { "id": "Redefined" },
+    { "id": "Early" }
   ]
 }
 
@@ -27,4 +38,10 @@
   node { flag: true; }
 
   node#unindexed !unindexed { flag: false; }
+
+  node#redefined !redefined { flag: true; }
+
+  node#early !late { flag: false; }
+
+  node#early !early { flag: true; }   /* last, after late */
 }

@@ -12,9 +12,14 @@
     auto-on-optional: string?;
     defaulted: "default";
     built: built?;
+    made-required: string?;
   }
 
   built { size: 1; }
+}
+
+@source schema {
+  node { made-required: string; }   /* optional above, required now */
 }
 
 @source tree {

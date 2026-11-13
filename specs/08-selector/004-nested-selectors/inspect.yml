@@ -82,3 +82,28 @@
         - action: add
           result: missed
           expected: expected .children([path="hit"]) but it has no children
+- command: bake inspect source 'parent::dotted' --misses
+  expected:
+  - nodes:
+    - node: Hit
+      names:
+      - name: dotted
+        rules: 1
+    - node: Other
+      names:
+      - name: dotted
+        rules: 1
+    - node: Pathless
+      names:
+      - name: dotted
+        history:
+        - action: add
+          result: missed
+          expected: expected [child.leaf] but its child has no leaf
+    - node: Childless
+      names:
+      - name: dotted
+        history:
+        - action: add
+          result: missed
+          expected: expected [child.leaf] but it has no child

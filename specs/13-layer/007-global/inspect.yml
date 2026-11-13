@@ -23,3 +23,52 @@
           value: true
           rule:
             order: 'M~B+0000'
+- command: bake inspect source 'node#ends'
+  expected:
+  - nodes:
+    - node: Ends
+      names:
+      - name: flag
+        history:
+        - standing: true
+          action: edit
+          result: applied
+          value: true
+          rule:
+            order: '???+2147483637'
+        - standing: false
+          action: edit
+          result: applied
+          value: false
+          rule:
+            order: 'T~O+5000'
+        - standing: false
+          action: edit
+          result: applied
+          value: false
+          rule:
+            order: '???+0005'
+        - standing: false
+          action: edit
+          result: applied
+          value: true
+          rule:
+            order: 'M~B+0000'
+        - standing: false
+          action: edit
+          result: applied
+          value: false
+          rule:
+            order: 'M~I-5000'
+        - standing: false
+          action: edit
+          result: applied
+          value: true
+          rule:
+            order: '???-2147483638'
+        - standing: false
+          action: edit
+          result: applied
+          value: false
+          rule:
+            order: '???-2147483648'

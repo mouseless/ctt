@@ -7,10 +7,11 @@
       "properties": {
         "id": { "type": "string" },
         "aliases": { "type": "array", "items": { "type": "string" } },
-        "tags": { "type": "array", "items": { "type": "string" } },
-        "listed": { "type": "array", "items": { "type": "string" } }
+        "tags": { "type": "array", "items": { "type": "string" }, "default": ["y"] },
+        "listed": { "type": "array", "items": { "type": "string" }, "default": ["x"] },
+        "unlisted": { "type": "array", "items": { "type": "string" } }
       },
-      "required": ["listed"]
+      "required": ["listed", "unlisted"]
     }
   }
 }

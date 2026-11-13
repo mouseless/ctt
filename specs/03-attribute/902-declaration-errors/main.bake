@@ -8,6 +8,8 @@
     integer: integer?;
     number: number?;
     note: string?;
+    label: "a";
+    size: 1?;
   }
 
   child { note: number?; }
@@ -26,4 +28,5 @@
   node { flag: empty; }
   * { flag: "yes"; }   /* checked on every node type with a flag */
   * { note: "x"; }     /* node takes it, child doesn't */
+  node { label: 5; size: "big"; }   /* each default declared a type */
 }

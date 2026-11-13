@@ -3,3 +3,7 @@ expected:
   line: 22
   column: 13
   message: "grandchild has no attribute 'parent'"
+- code: unknown-attribute
+  line: 23
+  column: 11
+  message: "child has no attribute 'parent'"

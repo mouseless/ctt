@@ -14,10 +14,18 @@ expected:
       listTruthy: true
       childTruthy: true
       numberThree: true
+      starts: true
+      ends: true
+      contains: true
+      holds: true
     - id: Falsy
       boolean: false
       number: 0
       text: ""
       list: []
       booleanFalse: true
+      starts: true
+      ends: true
+      contains: true
+    - id: "Null"
     - id: Missing

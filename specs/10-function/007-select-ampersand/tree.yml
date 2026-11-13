@@ -2,7 +2,9 @@ expected:
   source:
     parents:
     - id: P
+      targets: []
       children:
       - id: A
         peer: P.B
+        marked: true
       - id: B

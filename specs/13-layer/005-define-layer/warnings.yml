@@ -1,0 +1,7 @@
+expected:
+- code: missing-index-entry
+  file: main.bake
+  line: 12
+  column: 27
+  severity: warning
+  message: "no tier 'late', so 'early' goes last"

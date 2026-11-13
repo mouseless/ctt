@@ -7,3 +7,7 @@ expected:
   line: 7
   column: 18
   message: "expected ':', found '.'"
+- code: syntax-error
+  line: 8
+  column: 3
+  message: "expected a selector, found ';'"

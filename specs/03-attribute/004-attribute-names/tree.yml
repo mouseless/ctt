@@ -5,3 +5,4 @@ expected:
     - id: Named
       isPublic: true
       isArchived: false
+      apiURL: url

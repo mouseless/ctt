@@ -9,6 +9,7 @@ expected:
         marked: true
         reached: true
       target: Given.Second
+      flag: true
     - id: Changed
       children:
       - id: First
@@ -20,3 +21,5 @@ expected:
     - id: Unmatched
       children:
       - id: Only
+    - id: Dropped
+      children: []

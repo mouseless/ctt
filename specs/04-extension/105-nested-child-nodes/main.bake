@@ -27,7 +27,8 @@
 @source tree {
   "parents": [
     { "id": "Built" },
-    { "id": "Kept", "child": { "path": "tree", "leaf": { "path": "tree" } } }
+    { "id": "Kept", "child": { "path": "tree", "leaf": { "path": "tree" } } },
+    { "id": "Dropped", "child": { "path": "tree", "leaf": { "path": "tree" } } }
   ]
 }
 
@@ -52,4 +53,6 @@
       }
     }
   }
+
+  parent#dropped { child: { path: "rule"; } }   /* renewed: the tree's leaf goes too */
 }

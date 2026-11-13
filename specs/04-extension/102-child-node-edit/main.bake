@@ -1,4 +1,4 @@
-/* CASE: A rule selecting a child node edits it. */
+/* CASE: A rule selecting a child node, by a space, `>` or its attribute, edits it. */
 
 @source schema {
   parents: parent*;
@@ -10,6 +10,8 @@
 
   child {
     path: string?;
+    direct: string?;
+    named: string?;
   }
 }
 
@@ -25,6 +27,10 @@
   parent#edited child {
     path: "edited";
   }
+
+  parent#edited > child { direct: "edited"; }   /* `>` says the same */
+
+  parent#edited::child > child { named: "edited"; }   /* and so does naming its attribute */
 
   parent#childless child {   /* a node without one has nothing to edit */
     path: "never";

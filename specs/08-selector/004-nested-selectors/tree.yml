@@ -12,6 +12,7 @@ expected:
       nested: true
       deep: true
       listed: true
+      dotted: true
     - id: Other
       child:
         path: other
@@ -20,6 +21,7 @@ expected:
       children:
       - path: other
       - path: else
+      dotted: true
     - id: Pathless
       child: {}
     - id: Childless

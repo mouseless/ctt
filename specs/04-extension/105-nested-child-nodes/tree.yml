@@ -15,3 +15,6 @@ expected:
         leaf:
           tip:
             defaulted: default
+    - id: Dropped
+      child:
+        path: rule

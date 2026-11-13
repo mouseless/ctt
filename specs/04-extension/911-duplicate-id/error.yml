@@ -1,7 +1,13 @@
 expected:
-  code: duplicate-id
+- code: required-missing
   file: main.bake
-  line: 21
+  line: 14
+  column: 11
+  severity: error
+  message: "built 'Parent.x95f19b' is missing 'required', but the schema requires it"
+- code: duplicate-id
+  file: main.bake
+  line: 24
   column: 38
   severity: error
   message: "'children' already has an item 'new'"

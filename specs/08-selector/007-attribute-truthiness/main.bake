@@ -1,4 +1,4 @@
-/* CASE: `[x]` is truthiness: false, 0, "", an empty list and missing fail it. */
+/* CASE: `[x]` is truthiness, failing false, 0, "", an empty list, null and missing; missing fails every matcher. */
 
 @source schema {
   nodes: node*;
@@ -17,6 +17,10 @@
     child-truthy: mark?;
     number-three: mark?;
     boolean-false: mark?;
+    starts: mark?;
+    ends: mark?;
+    contains: mark?;
+    holds: mark?;
   }
 
   child {
@@ -28,6 +32,7 @@
   "nodes": [
     { "id": "Truthy", "boolean": true, "number": 3, "text": "x", "list": ["x"], "child": {} },
     { "id": "Falsy", "boolean": false, "number": 0, "text": "", "list": [] },
+    { "id": "Null", "text": null },
     { "id": "Missing" }
   ]
 }
@@ -40,4 +45,8 @@
   node[child] { child-truthy: auto; }        /* a child node with no attributes too */
   node[number=3] { number-three: auto; }      /* numbers and booleans are bare */
   node[boolean=false] { boolean-false: auto; }
+  node[text^=""] { starts: auto; }            /* "" too, but not null or missing */
+  node[text$=""] { ends: auto; }
+  node[text*=""] { contains: auto; }
+  node[list~="x"] { holds: auto; }
 }

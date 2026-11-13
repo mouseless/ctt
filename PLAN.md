@@ -3,9 +3,7 @@
 The item in progress, from the language maturization milestone of
 [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** the first task under Wrap up, the spec gap run's untested
-statements, waiting on the user's call. No grammar probe until the wrap-up,
-which runs one.
+**Pick up here:** the first task under Wrap up, a grammar probe run.
 
 ## bake: CSS-ify Schema Syntax
 
@@ -26,8 +24,6 @@ until Wrap up.
 
 ### Wrap up
 
-- [ ] the spec gap run's 48 untested statements: cases now, or a task of their
-      own (the user's call)
 - [ ] a grammar probe run, its gaps added to this list, and fixed right away
   unless judged otherwise
 - [ ] a perf test: `make bench` (`cli/bench/`) in the new syntax, on a tree of

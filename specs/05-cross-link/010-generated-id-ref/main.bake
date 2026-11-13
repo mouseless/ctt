@@ -1,4 +1,4 @@
-/* CASE: A ref to a node with a generated ID writes it, and the node takes it as its ID. */
+/* CASE: A ref to a node with a generated ID, loaded or built, writes it, and the node takes it as its ID. */
 
 @source schema {
   parents: parent*;
@@ -17,10 +17,15 @@
     {
       "id": "Parent",
       "children": [{ "flag": true }, { "flag": false }]
-    }
+    },
+    { "id": "Built" }
   ]
 }
 
 @source {
-  parent { target: first(select(child[flag])); }
+  parent#parent { target: first(select(child[flag])); }
+
+  parent#built { children: {} }   /* a block's item without an ID */
+
+  parent#built { target: first(select(child)); }
 }

@@ -4,6 +4,10 @@ expected:
   column: 5
   message: "node 'Node' is missing 'plain', but the schema requires it"
 - code: required-missing
-  line: 21
+  line: 8
+  column: 5
+  message: "node 'Node' is missing 'hidden', but the schema requires it"
+- code: required-missing
+  line: 23
   column: 5
   message: "node 'Node' is missing 'route', but this rule requires it"

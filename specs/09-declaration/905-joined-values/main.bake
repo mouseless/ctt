@@ -1,4 +1,4 @@
-/* CASE: Texts never join side by side, and calls are prefix. */
+/* CASE: Texts take double quotes only, never join side by side, and calls are prefix. */
 
 @import source schema "../../source.schema.json";
 
@@ -9,4 +9,5 @@
 @source {
   node { name: "a" "b"; }
   node { name: "orders".title(); }
+  node { name: 'orders'; }   /* single quotes */
 }

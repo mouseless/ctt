@@ -30,4 +30,6 @@ expected:
       defaultTrue: true
       defaultText: tree
       defaultNumber: 42
+      optionalText: /
+      optionalFalse: false
       children: []

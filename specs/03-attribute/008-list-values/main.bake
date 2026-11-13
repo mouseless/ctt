@@ -1,9 +1,12 @@
-/* CASE: A rule adds to a list, in order, each value once. */
+/* CASE: A list starts empty only where a schema file requires it, and a rule adds to it, in order, each value once. */
 
 @import source schema "./source.schema.json";
 
 @source schema {
-  node { codes: number*; }
+  node {
+    codes: number*;
+    unlisted: string*;   /* replaces the file's required list, so it's missing */
+  }
 }
 
 @source tree {

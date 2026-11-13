@@ -13,6 +13,7 @@ expected:
       child:
         defaulted: default
         first: block
+        underBuilt: true
     - id: Renewed
       child:
         defaulted: default

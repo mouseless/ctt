@@ -1,4 +1,4 @@
-/* CASE: A global order ignores tiers, an offset alone counting from the first tier's middle. */
+/* CASE: A global order ignores tiers: its offsets are the pass's ends, an offset alone counting from the first tier's middle. */
 
 @require "../../layers";
 
@@ -7,7 +7,8 @@
 @source tree {
   "nodes": [
     { "id": "Plain" },
-    { "id": "Themed" }
+    { "id": "Themed" },
+    { "id": "Ends" }
   ]
 }
 
@@ -17,4 +18,10 @@
   node { flag: true; }
 
   node#themed !theme { flag: true; }
+
+  node#ends !global max { flag: true; }                /* after theme's very last */
+  node#ends !theme override absolutemax { flag: false; }
+  node#ends !global absolutemin { flag: false; }       /* the very first */
+  node#ends !global min { flag: true; }                /* 10 after it */
+  node#ends !main infra absolutemin { flag: false; }   /* main's very first, after both */
 }

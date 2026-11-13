@@ -9,12 +9,15 @@
     default-true: mark(true);
     default-text: mark("/");
     default-number: mark(42);
+    optional-text: mark("/")?;
+    optional-false: mark(false)?;
     text: mark(string)?;
     number: mark(number)?;
     boolean: mark(boolean)?;
     bare: mark?;
     text-selected: mark?;
     number-selected: mark?;
+    false-selected: mark?;
   }
 }
 
@@ -53,6 +56,12 @@
     default-number: auto;
   }
 
+  node#auto {   /* an optional one starts missing, and auto gives its default */
+    optional-text: auto;
+    optional-false: auto;
+  }
+
   node.text { text-selected: auto; }   /* a mark of any type selects while truthy */
   node.number { number-selected: auto; }
+  node.optional-false { false-selected: auto; }   /* only true marks a boolean */
 }

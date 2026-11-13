@@ -1,8 +1,9 @@
-/* CASE: A declaration goes in a rule's block, never straight in `@source`, and names its own node's attribute, never a dotted path. */
+/* CASE: A declaration, an empty one too, goes in a rule's block, never straight in `@source`, and names its own node's attribute, never a dotted path. */
 
 @import source schema "../../source.schema.json";
 
 @source {
   flag: true;
   node { children.id: "x"; }   /* a child node's attribute, from its owner */
+  ;                            /* an empty declaration */
 }

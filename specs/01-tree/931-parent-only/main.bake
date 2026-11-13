@@ -1,4 +1,4 @@
-/* CASE: A node holds only its parent, not an owner above it. */
+/* CASE: A node holds only its parent, not an owner above it, and no rule gives it. */
 
 @source schema {
   parents: parent*;
@@ -20,4 +20,5 @@
 @source {
   grandchild[child] { flag: true; }    /* its parent */
   grandchild[parent] { flag: true; }   /* not its parent's parent */
+  child { parent: "Other"; }           /* a parent no rule gives */
 }

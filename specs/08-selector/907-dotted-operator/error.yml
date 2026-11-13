@@ -3,3 +3,7 @@ expected:
   line: 6
   column: 19
   message: "expected ']', found '='"
+- code: unquoted-text
+  line: 8
+  column: 11
+  message: "expected a value, found 'x'; quote text, as in \"x\""

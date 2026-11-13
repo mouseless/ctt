@@ -67,3 +67,59 @@
           value: true
           rule:
             order: 'M~B+0000'
+- command: bake inspect source 'node#redefined'
+  expected:
+  - nodes:
+    - node: Redefined
+      names:
+      - name: flag
+        history:
+        - standing: true
+          action: edit
+          result: applied
+          value: true
+          rule:
+            order: 'R~B+0000'
+        - standing: false
+          action: edit
+          result: applied
+          value: false
+          rule:
+            order: 'A~B+0000'
+        - standing: false
+          action: edit
+          result: applied
+          value: true
+          rule:
+            order: 'M~B+0000'
+- command: bake inspect source 'node#early'
+  expected:
+  - nodes:
+    - node: Early
+      names:
+      - name: flag
+        history:
+        - standing: true
+          action: edit
+          result: applied
+          value: true
+          rule:
+            order: 'E~B+0000'
+        - standing: false
+          action: edit
+          result: applied
+          value: false
+          rule:
+            order: 'A~B+0000'
+        - standing: false
+          action: edit
+          result: applied
+          value: true
+          rule:
+            order: 'M~B+0000'
+        - standing: false
+          action: edit
+          result: applied
+          value: false
+          rule:
+            order: 'L~B+0000'

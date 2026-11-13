@@ -1,4 +1,4 @@
-/* CASE: An item given an ID another item of its list has fails the build. */
+/* CASE: A block's node fails with an ID another item of its list has, or without a required attribute. */
 
 @source schema {
   parents: parent*;
@@ -6,9 +6,12 @@
   parent {
     id: string;
     children: child*;
+    built: built?;
   }
 
   child { id: string?; }
+
+  built { required: string; }
 }
 
 @source tree {
@@ -19,4 +22,6 @@
 
 @source {
   parent { children: { id: "new"; }, { id: "new"; } }
+
+  parent { built: {} }   /* leaves out a required attribute */
 }

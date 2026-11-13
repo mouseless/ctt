@@ -6,3 +6,7 @@ expected:
       child: {}
     - id: Renewed
       child: {}
+    - id: BlockBuilt
+      child: {}
+    - id: BlockRenewed
+      child: {}

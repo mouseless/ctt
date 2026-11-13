@@ -36,11 +36,16 @@ expected:
   message: "node 'Empty' is missing 'defaulted', but the schema requires it"
 - code: required-missing
   file: main.bake
-  line: 17
+  line: 18
   column: 11
   message: "built 'Empty.x9a63a2' is missing 'size', but the schema requires it"
 - code: required-missing
   file: main.bake
-  line: 30
+  line: 22
+  column: 10
+  message: "node 'Empty' is missing 'made-required', but the schema requires it"
+- code: required-missing
+  file: main.bake
+  line: 35
   column: 5
   message: "node 'Empty' is missing 'auto-on-optional', but this rule requires it"

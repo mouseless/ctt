@@ -6,7 +6,8 @@
     "Node": {
       "properties": {
         "id": { "type": "string" },
-        "isPublic": { "type": "boolean" }
+        "isPublic": { "type": "boolean" },
+        "apiURL": { "type": "string" }
       }
     }
   }

@@ -8,3 +8,6 @@ expected:
     - id: Themed
       flag: true
       children: []
+    - id: Ends
+      flag: true
+      children: []

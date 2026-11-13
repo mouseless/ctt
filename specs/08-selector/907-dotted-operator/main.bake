@@ -1,8 +1,9 @@
-/* CASE: A matcher compares the attribute alone, never after its subtype selectors. */
+/* CASE: A matcher compares the attribute alone, never after its subtype selectors, to quoted text. */
 
 @import source schema "../../source.schema.json";
 
 @source {
   node[children.id="x"] { flag: true; }    /* as a compound can't say .id="x" */
   node[children[id="x"]] { flag: true; }  /* a nested selector compares */
+  node[id=x] { flag: true; }               /* text is always quoted */
 }
