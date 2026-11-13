@@ -1,6 +1,5 @@
 module Bake::Parsing
-  # `@config`'s body: settings (`name: value;`), nested entries
-  # (`name { ... }`) and bare entries (`name;`, `name?;`).
+  # `@config`'s body: settings, `name: "value";`, each taking a string.
   class ConfigParser
     # Settings not built yet: the attribute naming the target tree's IDs.
     UNBUILT = {"target-id"}
@@ -10,16 +9,11 @@ module Bake::Parsing
 
     def parse : Syntax::ConfigBlock
       cursor.advance
-
-      Syntax::ConfigBlock.new(parse_body)
-    end
-
-    def parse_body : Array(Syntax::Setting)
       open = cursor.expect(TokenKind::LeftBrace, "{")
       settings = [] of Syntax::Setting
       cursor.until_closed(open) { @parsers.recovering { settings << parse_setting } }
 
-      settings
+      Syntax::ConfigBlock.new(settings)
     end
 
     private def parse_setting : Syntax::Setting
@@ -29,49 +23,21 @@ module Bake::Parsing
       end
 
       name = cursor.expect_name
-      return parse_block(name) if cursor.current.kind.left_brace?
-      return parse_bare(name) unless cursor.current.kind.colon?
-
       cursor.expect_assignment
-      values = [parse_value]
-      while cursor.accept?(TokenKind::Comma)
-        values << parse_value
-      end
-
+      value = parse_value
       cursor.end_statement
 
-      Syntax::Setting.new(name.text, name.position, values, [] of Syntax::Setting)
+      Syntax::Setting.new(name.text, name.position, value)
     end
 
-    private def parse_block(name : Token) : Syntax::Setting
-      open = cursor.advance
-      settings = [] of Syntax::Setting
-      cursor.until_closed(open) { @parsers.recovering { settings << parse_setting } }
-
-      Syntax::Setting.new(name.text, name.position, [] of Syntax::SettingValue, settings)
-    end
-
-    private def parse_bare(name : Token) : Syntax::Setting
-      optional = cursor.accept?(TokenKind::Question)
-      cursor.end_statement
-
-      Syntax::Setting.new(name.text, name.position, [] of Syntax::SettingValue, [] of Syntax::Setting, optional)
-    end
-
-    # A value is a string or words (`theme base`, one value in two parts),
-    # with a trailing '?' for optional; commas separate a list's values.
+    # A string, or a number or a word, which loading refuses as a
+    # setting's value.
     private def parse_value : Syntax::SettingValue
       return literal_value if cursor.current.kind.text? || cursor.current.kind.number?
 
-      first = cursor.expect_name
-      words = [first.text]
-      while cursor.current.kind.name?
-        words << cursor.advance.text
-      end
+      word = cursor.expect_name
 
-      optional = cursor.accept?(TokenKind::Question)
-
-      Syntax::SettingValue.new(words.join(' '), first.position, optional)
+      Syntax::SettingValue.new(word.text, word.position)
     end
 
     private def literal_value : Syntax::SettingValue

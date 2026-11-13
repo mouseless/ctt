@@ -11,7 +11,8 @@
     },
     "Child": {
       "properties": {
-        "shared": { "type": "boolean" }
+        "shared": { "type": "boolean" },
+        "first": { "type": "boolean" }
       }
     }
   }

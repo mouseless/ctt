@@ -21,3 +21,7 @@
 @charset "utf-8";   /* without a block too */
 
 @foo bar baz;
+
+@config { out-dir: "out" "again"; }   /* one value, then its ; */
+
+@source tree nodes;   /* a tree is JSON */

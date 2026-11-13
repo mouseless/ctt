@@ -43,7 +43,7 @@ module Bake::Loading
 
     # Every setting takes a string, quoted as text always is.
     private def check_string(setting : Syntax::Setting) : Nil
-      value = setting.values.first
+      value = setting.value
       raise Baking::UnquotedTextError.new(value.position, value.text) unless value.literal
       return unless value.number
 
@@ -52,12 +52,12 @@ module Bake::Loading
 
     # `source-id: "name";`
     private def apply_source_id(setting : Syntax::Setting) : Nil
-      @source_id = setting.values.first.text
+      @source_id = setting.value.text
     end
 
     # `out-dir: "./out";`, from the sheet setting it.
     private def apply_out_dir(setting : Syntax::Setting, folder : Path) : Nil
-      text = setting.values.first.text
+      text = setting.value.text
       @out_dir = Path[text].absolute? ? Path[text] : (folder / text).normalize
     end
   end

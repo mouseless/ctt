@@ -6,5 +6,7 @@ expected:
       entity: true
       route: /nodes
       hidden: false
+      home: /
+      rank: 1
       tags: [sale]
       flag: true

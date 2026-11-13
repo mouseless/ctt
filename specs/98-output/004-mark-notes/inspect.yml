@@ -76,3 +76,10 @@
 - command: bake inspect source 'child::dangerous' --misses --limit 1000
   expected:
   - truncated: null
+- command: bake inspect source 'child' --misses --limit 1
+  expected:
+  - truncated: true
+    nodes:
+    - node: Order.Delete
+      names:
+      - name: dangerous

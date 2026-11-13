@@ -13,6 +13,8 @@
     entity: auto;
     route: "/nodes";
     hidden: auto;
+    home: auto;     /* a default's type: a string */
+    rank: auto;     /* a number */
     tags: "sale";
   }
 

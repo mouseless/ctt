@@ -63,6 +63,15 @@ describe "bake inspect" do
     actual.errors.should start_with("inspect needs a target first, as in bake inspect source 'class'\n")
   end
 
+  it "asks inspect for a selector after its target" do
+    cwd = CLI_FIXTURES / "12-export" / "001-export-tree"
+
+    actual = cli(["inspect", "source"], cwd)
+
+    actual.code.should eq(2)
+    actual.errors.should start_with("inspect needs a selector, as in bake inspect source 'class#order'\n")
+  end
+
   it "says a target bake doesn't build yet isn't supported" do
     cwd = CLI_FIXTURES / "12-export" / "001-export-tree"
 

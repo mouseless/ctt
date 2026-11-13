@@ -9,6 +9,8 @@
         "entity": { "$ref": "#/$defs/$Mark" },
         "route": { "$ref": "#/$defs/$Mark", "type": "string" },
         "hidden": { "$ref": "#/$defs/$Mark", "default": false },
+        "home": { "$ref": "#/$defs/$Mark", "default": "/" },
+        "rank": { "$ref": "#/$defs/$Mark", "default": 1 },
         "tags": { "type": "array", "items": { "$ref": "#/$defs/$Mark", "type": "string" } },
         "flag": { "type": "boolean" }
       }

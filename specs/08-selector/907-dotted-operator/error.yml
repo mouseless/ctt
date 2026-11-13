@@ -7,3 +7,7 @@ expected:
   line: 8
   column: 11
   message: "expected a value, found 'x'; quote text, as in \"x\""
+- code: syntax-error
+  line: 9
+  column: 11
+  message: "expected '=', '^=', '$=', '*=', '~=' or ']', found 'x'"

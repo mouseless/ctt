@@ -1,0 +1,5 @@
+expected:
+  code: not-supported
+  line: 7
+  column: 5
+  message: "'inner { ... }' is not supported yet"

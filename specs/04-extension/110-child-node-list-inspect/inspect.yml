@@ -37,3 +37,13 @@
           action: init
           result: applied
           value: tree
+- command: bake inspect source 'child#second::id' --misses
+  expected:
+  - nodes:
+    - node: Parent.second
+      names:
+      - name: id
+        history:
+        - action: edit
+          result: missed
+          expected: expected the item the block at 27:28 adds

@@ -19,3 +19,12 @@
     misses: false
     nodes: []
     hint: null
+- command: bake inspect source 'lower'
+  match: exact
+  expected:
+  - target: source
+    selector: lower
+    id: false
+    misses: false
+    nodes: []
+    hint: bake inspect source 'lower' --id

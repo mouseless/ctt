@@ -22,3 +22,13 @@
           action: edit
           result: applied
           value: true
+- command: bake inspect source 'Hundreds.x219eaf0::first' --id --misses
+  expected:
+  - nodes:
+    - node: Hundreds.x219eaf026014bc57
+      names:
+      - name: first
+        history:
+        - action: edit
+          result: missed
+          expected: "expected ID to be #x219eaf5 but it is #x219eaf0"
