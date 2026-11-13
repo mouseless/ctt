@@ -97,16 +97,22 @@ The same build, step by step:
 
 A node's attributes are built as its [schema](schema.md) says:
 
-| Attribute                      | Built                                                   |
-| ------------------------------ | ------------------------------------------------------- |
-| a primitive                    | never: target rules configure it                        |
-| a required, concrete node type | by itself, its source the parent's unless mapped        |
-| a required `any`               | as the node type a target rule gives, on the parent's   |
-| an optional node type          | only when a target rule gives it: `auto`, `{ ... }`     |
-| an optional `any`              | only when a target rule gives it a node type, or `auto` |
-| a list                         | empty, map rules adding its items                       |
-| a list of `any`                | as a list, a target rule giving each item its node type |
-| any key, `any: ...`            | a key per key its source has, a primitive one empty     |
+| Attribute                      | Built                                     |
+| ------------------------------ | ----------------------------------------- |
+| a primitive                    | never: target rules configure it          |
+| a required, concrete node type | by itself, its source the parent's unless |
+|                                | mapped                                    |
+| a required `any`               | as the node type a target rule gives, on  |
+|                                | the parent's                              |
+| an optional node type          | only when a target rule gives it: `auto`, |
+|                                | `{ ... }`                                 |
+| an optional `any`              | only when a target rule gives it a node   |
+|                                | type, or `auto`                           |
+| a list                         | empty, map rules adding its items         |
+| a list of `any`                | as a list, a target rule giving each item |
+|                                | its node type                             |
+| any key, `any: ...`            | a key per key its source has, a primitive |
+|                                | one empty                                 |
 
 ### A primitive
 

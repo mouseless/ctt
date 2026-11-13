@@ -100,6 +100,57 @@ describe "bake help" do
     actual.output.should_not contain("bake.ebnf.md")
   end
 
+  it "prints the sections holding every word of --search, each under its topic" do
+    actual = cli(["help", "--search", "unquoted text"], scratch_dir)
+
+    actual.code.should eq(0)
+    actual.output.should contain("## errors: `unquoted-text` ('bake help errors')\n")
+    actual.output.should contain("## selector: Subtype selectors ('bake help selector')\n")
+  end
+
+  it "searches only the docs an agent opens" do
+    actual = cli(["--agent", "help", "--search", "unquoted text"], scratch_dir)
+
+    actual.code.should eq(0)
+    actual.output.should contain("('bake help language')")
+    actual.output.should_not contain("('bake help errors')")
+  end
+
+  it "searches the one topic given" do
+    actual = cli(["help", "selector", "--search", "unquoted text"], scratch_dir)
+
+    actual.output.scan(/^## (\w[\w-]*):/).map(&.[1]).uniq.should eq(["selector"])
+  end
+
+  it "says when no section holds the words" do
+    actual = cli(["help", "--search", "zzqx nothing"], scratch_dir)
+
+    actual.code.should eq(1)
+    actual.errors.should eq("no help section holds 'zzqx nothing'\n")
+  end
+
+  it "never reads a heading inside code as a section" do
+    actual = cli(["--agent", "help", "inspect", "--search", "Customer.Delete"], scratch_dir)
+
+    actual.output.should contain("## inspect: Answer ('bake help inspect')")
+    actual.output.should_not contain("## inspect: bake inspect source")
+  end
+
+  it "keeps a row's continuation in the agents' table, with its row" do
+    actual = cli(["--agent", "help"], scratch_dir)
+
+    actual.output.should contain("built, one full with the rest")
+    actual.output.should_not contain("using it")
+  end
+
+  it "lists only the topics an agent opens, each titled from its agents' doc" do
+    actual = cli(["--agent", "help"], scratch_dir)
+
+    actual.output.should contain("\n  language  Language\n")
+    actual.output.should contain("\n  unbuilt   Unbuilt\n")
+    actual.output.should_not contain("\n  sheet ")
+  end
+
   it "refuses an unknown topic, naming a close one" do
     actual = cli(["help", "rules"], scratch_dir)
 

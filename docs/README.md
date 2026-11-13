@@ -1,33 +1,51 @@
 # Documentation
 
-| File                               | Answers                                          | Changes                               |
-| ---------------------------------- | ------------------------------------------------ | ------------------------------------- |
-| [language/](language/README.md)    | What does the language do? By topic.             | Rarely — it's the behavior contract.  |
-| [examples.md](examples.md)         | What do real baked features look like as sheets? | When a feature is rewritten.          |
-| [bake.ebnf.md](bake.ebnf.md)       | What is valid syntax?                            | When the syntax changes.              |
-| [cli.md](cli.md)                   | How is `bake` run, and what does it print?       | When an option or the output changes. |
-| [inspect.md](inspect.md)           | How do I read what `bake inspect` answers?       | When inspect's output changes.        |
-| [architecture.md](architecture.md) | How is the implementation built?                 | When the structure changes.           |
-| [speed.md](speed.md)               | How will the target build stay fast?             | When the speed work is decided.       |
-| [plugins.md](plugins.md)           | How does a plugin serve functions?               | When the protocol changes.            |
-| [packages.md](packages.md)         | How does bake ship to .NET and npm?              | When packaging is decided further.    |
+| File                               | Answers                     | Changes                      |
+| ---------------------------------- | --------------------------- | ---------------------------- |
+| [language/](language/README.md)    | What does the language do?  | Rarely — it's the behavior   |
+|                                    | By topic.                   | contract.                    |
+| [examples.md](examples.md)         | What do real baked features | When a feature is rewritten. |
+|                                    | look like as sheets?        |                              |
+| [bake.ebnf.md](bake.ebnf.md)       | What is valid syntax?       | When the syntax changes.     |
+| [cli.md](cli.md)                   | How is `bake` run, and what | When an option or the output |
+|                                    | does it print?              | changes.                     |
+| [inspect.md](inspect.md)           | How do I read what          | When inspect's output        |
+|                                    | `bake inspect` answers?     | changes.                     |
+| [architecture.md](architecture.md) | How is the implementation   | When the structure changes.  |
+|                                    | built?                      |                              |
+| [speed.md](speed.md)               | How will the target build   | When the speed work is       |
+|                                    | stay fast?                  | decided.                     |
+| [plugins.md](plugins.md)           | How does a plugin serve     | When the protocol changes.   |
+|                                    | functions?                  |                              |
+| [packages.md](packages.md)         | How does bake ship to .NET  | When packaging is decided    |
+|                                    | and npm?                    | further.                     |
 
 <details>
 <summary><b>For agents</b>: what to read, and what not to</summary>
 
-| Read        | File                                                                                                           | For                                                                     |
-| ----------- | -------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| first       | [agents/language.md](agents/language.md)                                                                       | writing any sheet: what's built, syntax too                             |
-| first       | [agents/cli.md](agents/cli.md)                                                                                 | running bake, and the YAML it prints                                    |
-| when needed | [agents/inspect.md](agents/inspect.md)                                                                         | a rule that doesn't do what you expect                                  |
-| when needed | [agents/examples.md](agents/examples.md)                                                                       | whole sheets, in and out: one built, one full with the rest commented   |
-| when needed | [agents/unbuilt.md](agents/unbuilt.md)                                                                         | what isn't built yet: targets, functions and more                       |
-| never       | [cli.md](cli.md), [inspect.md](inspect.md)                                                                     | people: the same, as text                                               |
-| never       | [bake.ebnf.md](bake.ebnf.md)                                                                                   | the full grammar; [agents/language.md](agents/language.md) has it short |
-| never       | [architecture.md](architecture.md), [speed.md](speed.md), [plugins.md](plugins.md), [packages.md](packages.md) | building bake itself, not using it                                      |
+| Read        | File                                                      | For                                             |
+| ----------- | --------------------------------------------------------- | ----------------------------------------------- |
+| first       | [agents/language.md](agents/language.md)                  | writing any sheet: what's                       |
+|             |                                                           | built, syntax too                               |
+| first       | [agents/cli.md](agents/cli.md)                            | running bake, and the YAML it                   |
+|             |                                                           | prints                                          |
+| when needed | [agents/inspect.md](agents/inspect.md)                    | a rule that doesn't do what                     |
+|             |                                                           | you expect                                      |
+| when needed | [agents/examples.md](agents/examples.md)                  | whole sheets, in and out: one                   |
+|             |                                                           | built, one full with the rest                   |
+|             |                                                           | commented                                       |
+| when needed | [agents/unbuilt.md](agents/unbuilt.md)                    | what isn't built yet: targets,                  |
+|             |                                                           | functions and more                              |
+| never       | [cli.md](cli.md), [inspect.md](inspect.md)                | people: the same, as text                       |
+| never       | [bake.ebnf.md](bake.ebnf.md)                              | the full grammar;                               |
+|             |                                                           | [agents/language.md](agents/language.md) has it |
+|             |                                                           | short                                           |
+| never       | [architecture.md](architecture.md), [speed.md](speed.md), | building bake itself, not                       |
+|             | [plugins.md](plugins.md), [packages.md](packages.md)      | using it                                        |
 
 What isn't built fails with "not supported yet", so don't plan a sheet that must
-run today around it.
+run today around it. Before printing a whole topic, `bake help --search <words>`
+prints only the sections holding them.
 
 </details>
 

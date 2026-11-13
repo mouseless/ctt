@@ -97,6 +97,11 @@ be missed, "not built yet" included, is an alert: `> [!WARNING]`,
 Sheets are fenced as ```` ```css ````, for its highlighting. In a transcript,
 each `$` line is followed by an empty line, then its output.
 
+Here a table doesn't ignore the width: it fits 80 columns as `bake help` prints
+it, links turned into their commands, or, in a doc it doesn't carry, as a reader
+sees it. A row too wide continues on the rows below it, its other cells empty, a
+cell breaking between words, never inside a code span or a link.
+
 `schema.md` holds the schema block, node types and the JSON Schema file; values
 and lists live in `attribute.md`, marks and child nodes in `extension.md`,
 references and relations in `cross-link.md`, a section per type with its

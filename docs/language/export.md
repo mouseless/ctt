@@ -108,11 +108,12 @@ imports and writes in place, merged, with what the sheets add. It's written as
 a [schema file](schema.md#json-schema) is, so importing it back gives the same
 schema. A path alone writes it all; a block takes options:
 
-| Attribute    | Value                                             | Unless set  |
-| ------------ | ------------------------------------------------- | ----------- |
-| `file`       | a path                                            | not written |
-| `attributes` | `primitive`, `json`, `mark`, `node`, `ref`, `rel` | all six     |
-| `dialect`    | `native`, `plain`                                 | `native`    |
+| Attribute    | Value                                       | Unless set  |
+| ------------ | ------------------------------------------- | ----------- |
+| `file`       | a path                                      | not written |
+| `attributes` | `primitive`, `json`, `mark`, `node`, `ref`, | all six     |
+|              | `rel`                                       |             |
+| `dialect`    | `native`, `plain`                           | `native`    |
 
 ```css
 @export target schema {
@@ -147,11 +148,12 @@ the target, its selectors read each node's
 [attached source](tree.md#target-tree), as map and target rules do. A rule's
 options:
 
-| Attribute    | Value                                             | Unless set  |
-| ------------ | ------------------------------------------------- | ----------- |
-| `file`       | a path                                            | not written |
-| `attributes` | `primitive`, `json`, `mark`, `node`, `ref`, `rel` | all six     |
-| `type-key`   | a key, `none`                                     | `"$type"`   |
+| Attribute    | Value                                       | Unless set  |
+| ------------ | ------------------------------------------- | ----------- |
+| `file`       | a path                                      | not written |
+| `attributes` | `primitive`, `json`, `mark`, `node`, `ref`, | all six     |
+|              | `rel`                                       |             |
+| `type-key`   | a key, `none`                               | `"$type"`   |
 
 ### File
 

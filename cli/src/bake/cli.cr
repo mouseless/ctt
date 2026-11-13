@@ -30,12 +30,14 @@ module Bake
     OPTION_ID             = "--id"
     OPTION_LIMIT          = "--limit"
     OPTION_SKIP_FUNCTIONS = "--skip-functions"
+    OPTION_SEARCH         = "--search"
     SCOPED_OPTIONS        = {
       OPTION_DRY            => COMMAND_RUN,
       OPTION_MISSES         => COMMAND_INSPECT,
       OPTION_ID             => COMMAND_INSPECT,
       OPTION_LIMIT          => COMMAND_INSPECT,
       OPTION_SKIP_FUNCTIONS => COMMAND_CHECK,
+      OPTION_SEARCH         => COMMAND_HELP,
     }
 
     ENV_LINK_FORMAT = "BAKE_HYPERLINK"
@@ -64,6 +66,7 @@ module Bake
       @command = COMMAND_RUN
       @question = nil.as(Output::Question?)
       @topic = nil.as(String?)
+      @search = nil.as(String?)
       @misses = false
       @id = false
       @limit = Output::Explainer::LIMIT
@@ -197,6 +200,11 @@ module Bake
           OPTION_SKIP_FUNCTIONS,
           described("Leave function names unchecked (not supported yet)"),
         ) { scoped(OPTION_SKIP_FUNCTIONS) { @unsupported << OPTION_SKIP_FUNCTIONS } }
+        options.separator("\n#{COMMAND_HELP}:")
+        options.on(
+          "#{OPTION_SEARCH} WORDS",
+          described("Print only the sections holding every word"),
+        ) { |words| scoped(OPTION_SEARCH) { @search = words } }
         options.separator(environment)
         options.invalid_option { |option| raise UnknownOptionError.new(option) }
         options.missing_option { |option| raise MissingValueError.new(option) }
@@ -529,9 +537,28 @@ module Bake
       EXIT_SUCCESS
     end
 
-    # A doc, the agent's version under an agent, styled as --color says.
+    # A doc, the agent's version under an agent, styled as --color says; with
+    # --search, only the sections holding every word.
     private def help_command : Int32
-      @output.print Help.new(for_agent?, paint(@output)).render(@topic)
+      help = Help.new(for_agent?, paint(@output))
+      words = @search
+      return search(help, words) if words
+
+      @output.print help.render(@topic)
+
+      EXIT_SUCCESS
+    end
+
+    # Only the sections holding every word, or an error naming the words.
+    private def search(help : Help, words : String) : Int32
+      found = help.search(words, @topic)
+      unless found
+        @errors.puts NoSectionError.new(words).message
+
+        return EXIT_BAKE_ERROR
+      end
+
+      @output.print found
 
       EXIT_SUCCESS
     end

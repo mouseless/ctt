@@ -130,12 +130,15 @@ class {                             class { rank: 1; ui-route: {}; }
 The grammar decides where each nonterminal of [bake.ebnf.md](bake.ebnf.md)
 lives, counted over the whole grammar, built or not:
 
-| A nonterminal ...                                   | Becomes                                             |
-| --------------------------------------------------- | --------------------------------------------------- |
-| that is an at-rule                                  | a parser of its own                                 |
-| read by two or more railroads, and more than tokens | a parser of its own                                 |
-| of tokens only, read by several parsers             | a method of `TokenNonterminals`, which they include |
-| any other                                           | a method of the parser reading it, named after it   |
+| A nonterminal ...                  | Becomes                            |
+| ---------------------------------- | ---------------------------------- |
+| that is an at-rule                 | a parser of its own                |
+| read by two or more railroads, and | a parser of its own                |
+| more than tokens                   |                                    |
+| of tokens only, read by several    | a method of `TokenNonterminals`,   |
+| parsers                            | which they include                 |
+| any other                          | a method of the parser reading it, |
+|                                    | named after it                     |
 
 So a parser exists because the sheet or another parser calls it, and its parts
 move out only when the grammar gives them a second reader.
@@ -165,12 +168,14 @@ block reads them. `BlockParser` reports `@error` in a block, not built yet.
 
 Some parsers pick what to read by a table, not a branch:
 
-| Parser              | Picks by a table                                 | e.g.                 |
-| ------------------- | ------------------------------------------------ | -------------------- |
-| `SchemaBlockParser` | the parser of a type word with a type of its own | `mark`, `ref`        |
-| `ValueParser`       | the parser of a call with a railroad of its own  | `<select>`           |
-| `LayerParser`       | an entry's index                                 | `Syntax::AfterIndex` |
-| `SheetParser`       | each at-rule's parser                            | `@require`           |
+| Parser              | Picks by a table               | e.g.                 |
+| ------------------- | ------------------------------ | -------------------- |
+| `SchemaBlockParser` | the parser of a type word with | `mark`, `ref`        |
+|                     | a type of its own              |                      |
+| `ValueParser`       | the parser of a call with a    | `<select>`           |
+|                     | railroad of its own            |                      |
+| `LayerParser`       | an entry's index               | `Syntax::AfterIndex` |
+| `SheetParser`       | each at-rule's parser          | `@require`           |
 
 Each type is a record of its own (`Syntax::RefType`), so a new type word adds
 only an entry and a record.
@@ -228,11 +233,15 @@ Where each symbol goes is [bake.ebnf.md](bake.ebnf.md)'s; each one's token kind:
 
 A syntax error doesn't stop the parse, so one run reports every mistake:
 
-| Mistake                       | Kept by                     | Then skips                                         |
-| ----------------------------- | --------------------------- | -------------------------------------------------- |
-| in a statement or declaration | `ParserRegistry#recovering` | past the next `;` or block (`TokenCursor#recover`) |
-| in what's already read        | `#keeping`                  | nothing                                            |
-| an unclosed string or comment | `Tokenizer#ended`           | the rest: the sheet's tokens end there             |
+| Mistake            | Kept by                     | Then skips              |
+| ------------------ | --------------------------- | ----------------------- |
+| in a statement or  | `ParserRegistry#recovering` | past the next `;` or    |
+| declaration        |                             | block                   |
+|                    |                             | (`TokenCursor#recover`) |
+| in what's already  | `#keeping`                  | nothing                 |
+| read               |                             |                         |
+| an unclosed string | `Tokenizer#ended`           | the rest: the sheet's   |
+| or comment         |                             | tokens end there        |
 
 `#keeping` wraps checks such as a `@require` missing its `;` or a misplaced
 `!default`. Only a tokenizer error ends a sheet: the errors before it stand.
@@ -413,12 +422,13 @@ end, as the `required-missing` hint asks.
 
 A list of primitives (`NodeType#items`) is a set:
 
-| A step giving it                                      | Does                                      |
-| ----------------------------------------------------- | ----------------------------------------- |
-| values                                                | adds each, kept once                      |
-| a list function (`Action::Function`, `Step#function`) | gives what the function makes of the list |
-| `empty`                                               | gives `[]`, which replaces it             |
-| `none`                                                | removes it                                |
+| A step giving it                     | Does                                 |
+| ------------------------------------ | ------------------------------------ |
+| values                               | adds each, kept once                 |
+| a list function (`Action::Function`, | gives what the function makes of the |
+| `Step#function`)                     | list                                 |
+| `empty`                              | gives `[]`, which replaces it        |
+| `none`                               | removes it                           |
 
 `Functions::Exclude`, e.g., takes its values out. Several values on any other
 attribute fail the run (`TooManyValuesError`), as a function's list can't be
@@ -473,13 +483,14 @@ A simple selector matches a node and can also say why one doesn't.
 `inspect --misses` reuses them, so its answers come from the same code as
 matching:
 
-| Selector                                                         | Class                   |
-| ---------------------------------------------------------------- | ----------------------- |
-| `class`                                                          | `TypeSelector`          |
-| `#order`                                                         | `IdSelector`            |
-| `[id$="Description"]`, `[note]`                                  | `AttributeSelector`     |
-| `.entity`                                                        | `ExtensionSelector`     |
-| `.ui-route([path])`, `[base.entity]`, `[property-type[is-enum]]` | `AttributeNodeSelector` |
+| Selector                                    | Class                   |
+| ------------------------------------------- | ----------------------- |
+| `class`                                     | `TypeSelector`          |
+| `#order`                                    | `IdSelector`            |
+| `[id$="Description"]`, `[note]`             | `AttributeSelector`     |
+| `.entity`                                   | `ExtensionSelector`     |
+| `.ui-route([path])`,                        | `AttributeNodeSelector` |
+| `[base.entity]`, `[property-type[is-enum]]` |                         |
 
 ### Layers
 
@@ -536,28 +547,40 @@ binary needs no files.
 The same detection as `--agent` tells an agent apart, and `--human` turns it
 off:
 
-| `bake help` | For people     | For agents                                                                 |
-| ----------- | -------------- | -------------------------------------------------------------------------- |
-| a topic     | its human doc  | its version in `docs/agents/`, where one exists, else the human doc        |
-| no topic    | the topic list | the agents table of `docs/README.md`, cut to the rows naming a carried doc |
+| `bake help` | For people     | For agents                                   |
+| ----------- | -------------- | -------------------------------------------- |
+| a topic     | its human doc  | its version in `docs/agents/`; a topic with  |
+|             |                | none is refused                              |
+| no topic    | the topic list | the agents table of `docs/README.md`, cut to |
+|             |                | the rows naming a carried doc, then the      |
+|             |                | topics an agent opens                        |
 
 `Help#convert` rewrites a doc as it prints, a pass of regular expressions over
 the markdown, styled by the CLI's `Paint`, so `--color` decides, as for any
 output:
 
-| Markdown                      | For people                         | For agents               |
-| ----------------------------- | ---------------------------------- | ------------------------ |
-| a link to a carried doc       | the `bake help` command showing it | the same                 |
-| any other link                | its text                           | its text                 |
-| a table                       | realigned                          | realigned                |
-| a paragraph a command widened | refilled to 80 columns             | refilled                 |
-| a heading                     | kept, bold light blue in colour    | kept                     |
-| code                          | indented, gray in colour           | fenced, sheets as `bake` |
-| an inline snippet             | kept, gray in colour               | kept                     |
-| an alert                      | marked by type, coloured by it     | kept                     |
-| a collapsed block             | shown open                         | kept                     |
+| Markdown                | For people              | For agents               |
+| ----------------------- | ----------------------- | ------------------------ |
+| a link to a carried doc | the `bake help` command | the same                 |
+|                         | showing it              |                          |
+| any other link          | its text                | its text                 |
+| a table                 | realigned               | realigned                |
+| a paragraph a command   | refilled to 80 columns  | refilled                 |
+| widened                 |                         |                          |
+| a heading               | kept, bold light blue   | kept                     |
+|                         | in colour               |                          |
+| code                    | indented, gray in       | fenced, sheets as `bake` |
+|                         | colour                  |                          |
+| an inline snippet       | kept, gray in colour    | kept                     |
+| an alert                | marked by type,         | kept                     |
+|                         | coloured by it          |                          |
+| a collapsed block       | shown open              | kept                     |
 
 `cli/spec/help_spec.cr` holds one sample doc and what each reader gets.
+
+`Help#search` cuts each doc the reader can open before every heading, a `#`
+line in fenced code being none, keeps the sections holding every word, and
+converts each one as a doc of its own, headed by its topic.
 
 ## Where things live
 

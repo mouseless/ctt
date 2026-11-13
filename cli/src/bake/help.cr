@@ -90,6 +90,43 @@ module Bake
       convert((@agent ? topic.agent : topic.human).not_nil!)
     end
 
+    # The sections, heading to heading, holding every word of `words`, case
+    # aside, across the topics the reader can open or in the one named; each
+    # under its topic and heading, with the command printing the whole topic.
+    def search(words : String, name : String?) : String?
+      wanted = words.downcase.split
+      topics = name ? [Help.find(name).not_nil!] : TOPICS
+      found = topics.flat_map do |topic|
+        doc = (@agent ? topic.agent : topic.human) || next [] of String
+        sections(doc.text).select { |section| wanted.all? { |word| section.downcase.includes?(word) } }
+          .map { |section| found_section(topic.name, doc, section) }
+      end
+      return nil if found.empty?
+
+      found.join('\n')
+    end
+
+    # A doc's markdown cut before each heading, a `#` line in code being none.
+    private def sections(text : String) : Array(String)
+      sections = [] of String
+      fenced = false
+      text.each_line(chomp: false) do |line|
+        fenced = !fenced if line.lstrip.starts_with?("```")
+        sections << "" if sections.empty? || (!fenced && line.matches?(/\A#+ /))
+        sections[-1] += line
+      end
+
+      sections
+    end
+
+    # A section headed by its topic and heading, the rest as its reader gets it.
+    private def found_section(name : String, doc : Doc, section : String) : String
+      heading, _, body = section.partition('\n')
+      title = heading.sub(/\A#+ /, "")
+
+      convert(Doc.new(doc.path, "## #{name}: #{title} ('#{COMMAND} #{name}')\n#{body}"))
+    end
+
     # A doc as its reader gets it: links as the commands printing them,
     # tables realigned, and for people, code and alerts as a terminal shows
     # them, styled when the paint is.
@@ -234,20 +271,26 @@ module Bake
       "#{USAGE}\n\n#{topic_list}\n"
     end
 
-    # Each topic people have, and its doc's title.
+    # Each topic the reader can open, and its doc's title.
     private def topic_list : String
-      docs = TOPICS.compact_map { |topic| topic.human.try { |doc| {topic.name, doc} } }
+      docs = TOPICS.compact_map { |topic| (@agent ? topic.agent : topic.human).try { |doc| {topic.name, doc} } }
       width = docs.max_of(&.[0].size)
 
       docs.join('\n') { |name, doc| "  #{name.ljust(width)}  #{doc.text.lines.first.lchop("# ")}" }
     end
 
     # The docs index's agents table, keeping the rows whose file is one bake
-    # prints, then the note under it and the topics.
+    # prints, each with the rows continuing it, then the note under it and the
+    # topics.
     private def agent_index : String
       table = INDEX.text.match(AGENTS_TABLE).not_nil!
       head, _, *rows = table[1].lines
-      rows = rows.map { |row| linked(row, Path["."]) }.select { |row| row.split(" | ")[1].includes?(COMMAND) }
+      kept = true
+      rows = rows.map { |row| linked(row, Path["."]) }.select do |row|
+        read, file = row.split('|')[1, 2].map(&.strip)
+        kept = file.includes?(COMMAND) unless read.empty? && file.empty?
+        kept
+      end
 
       "#{USAGE}\n\n#{aligned([head] + rows)}\n\n#{linked(table[2], Path["."])}\n\n#{topic_list}\n"
     end

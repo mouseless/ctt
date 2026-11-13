@@ -4,7 +4,7 @@
 bake [<entry>] [run] [--dry] [options]
 bake [<entry>] inspect <pass> <selector> [--id] [--misses] [--limit <n>] [options]
 bake [<entry>] check [options]
-bake help [<topic>]
+bake help [<topic>] [--search <words>]
 ```
 
 - `run` (the default) bakes the entry and writes what its
@@ -13,6 +13,9 @@ bake help [<topic>]
 - `help` prints a doc from the binary, the agents' version, any sheet in it
   fenced as ```` ```bake ````; `bake help` alone says what to read. A topic with
   no agents' version is for people, and refused.
+- `help --search <words>` prints only the sections holding every word, across
+  the agents' docs or in the topic given, each under its topic: read those
+  before a whole topic.
 - `check` checks the sheets and schemas without importing trees or running
   rules: fast, for every change.
 - `<entry>`: a sheet, or a folder holding `main.bake`; the current folder by

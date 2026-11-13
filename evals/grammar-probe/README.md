@@ -5,6 +5,28 @@ How well, and at what cost, an agent learns bake from the binary alone, through
 of the AI benchmark: if learning bake is costly or error-prone, rules lose
 before pages matter.
 
+## Run stats
+
+| Run          | Net    | Tools | Time  | A/E     | B/B2     | C            | D     |
+| ------------ | ------ | ----- | ----- | ------- | -------- | ------------ | ----- |
+| 2026-10-28   | 32,300 | 3     | 73 s  | A 24/24 | B 9/9    | correct      | —     |
+| 2026-10-29   | 64,300 | 21    | 218 s | A 24/24 | B 9/9    | not bakeable | fixed |
+| 2026-10-30   | 55,200 | 19    | 205 s | A 24/24 | B 9/9    | not bakeable | fixed |
+| 2026-10-30-2 | 47,300 | 19    | 114 s | A 24/24 | B 9/9    | not bakeable | fixed |
+| 2026-11-02   | 50,400 | 21    | 217 s | E 24/24 | B2 10/10 | not bakeable | fixed |
+| 2026-11-02-2 | 49,700 | 35    | 350 s | E 24/24 | B2 10/10 | not bakeable | fixed |
+| 2026-11-02-3 | 40,800 | 47    | 385 s | E 24/24 | B2 10/10 | not bakeable | fixed |
+| 2026-11-02-4 | 41,400 | 44    | 380 s | E 24/24 | B2 10/10 | not bakeable | fixed |
+| 2026-11-04   | 53,800 | 22    | 226 s | E 24/24 | B2 9/10  | not bakeable | fixed |
+| 2026-11-04-2 | 50,700 | 22    | 198 s | E 24/24 | B2 10/10 | skipped      | fixed |
+| 2026-11-05   | 34,500 | 26    | 337 s | E 24/24 | B2 10/10 | skipped      | fixed |
+| 2026-11-05-2 | 42,000 | 21    | 168 s | E 24/24 | B2 10/10 | skipped      | fixed |
+| 2026-11-13   | 48,206 | 30    | 212 s | E 24/24 | B2 10/10 | skipped      | fixed |
+| 2026-11-13-2 | 48,686 | 21    | 208 s | E 24/24 | B2 10/10 | commented    | fixed |
+| 2026-11-13-3 | 29,842 | 11    | 185 s | E 24/24 | B2 10/10 | skipped      | fixed |
+
+How to read it is under [Runs](#runs).
+
 ## Running it
 
 Give a fresh agent the prompt below; it may run `cli/bin/bake` (build it first
@@ -73,8 +95,9 @@ The model is given as plain text (as in `model.json`). The agent writes:
   `parameter[method[type#order]] { … }`; `type#order { ui-route: auto; }` with
   no other rule on ui-route; `type#order > entity { rank: "1"; }`; and
   `type#order > entity { rank: 2 !main max; }`.
-- **C.** A sheet for: on every query page, each updater method is a button in
-  the title's actions, labelled with its name title-cased and localized, and
+- **C.** A sheet of its own, `c/main.bake`, outside `rules/` so E's bake stays
+  as it was, for: on every query page, each updater method is a button in the
+  title's actions, labelled with its name title-cased and localized, and
   dangerous ones get variant "danger", winning over a theme-level "primary".
 - **D.** `runs/<date>/debug/` is a project with two bugs: OrderLine should be an
   entity but isn't, and Order.Cancel shouldn't be dangerous but is. Find each
@@ -124,40 +147,26 @@ parent to match type[name^="Order"] but it doesn't` at the rank rule.
 
 ## Runs
 
-| Run          | Net    | Tools | Time  | A/E     | B/B2     | C            | D     |
-| ------------ | ------ | ----- | ----- | ------- | -------- | ------------ | ----- |
-| 2026-10-28   | 32,300 | 3     | 73 s  | A 24/24 | B 9/9    | correct      | —     |
-| 2026-10-29   | 64,300 | 21    | 218 s | A 24/24 | B 9/9    | not bakeable | fixed |
-| 2026-10-30   | 55,200 | 19    | 205 s | A 24/24 | B 9/9    | not bakeable | fixed |
-| 2026-10-30-2 | 47,300 | 19    | 114 s | A 24/24 | B 9/9    | not bakeable | fixed |
-| 2026-11-02   | 50,400 | 21    | 217 s | E 24/24 | B2 10/10 | not bakeable | fixed |
-| 2026-11-02-2 | 49,700 | 35    | 350 s | E 24/24 | B2 10/10 | not bakeable | fixed |
-| 2026-11-02-3 | 40,800 | 47    | 385 s | E 24/24 | B2 10/10 | not bakeable | fixed |
-| 2026-11-02-4 | 41,400 | 44    | 380 s | E 24/24 | B2 10/10 | not bakeable | fixed |
-| 2026-11-04   | 53,800 | 22    | 226 s | E 24/24 | B2 9/10  | not bakeable | fixed |
-| 2026-11-04-2 | 50,700 | 22    | 198 s | E 24/24 | B2 10/10 | skipped      | fixed |
-| 2026-11-05   | 34,500 | 26    | 337 s | E 24/24 | B2 10/10 | skipped      | fixed |
-| 2026-11-05-2 | 42,000 | 21    | 168 s | E 24/24 | B2 10/10 | skipped      | fixed |
-| 2026-11-13   | 48,206 | 30    | 212 s | E 24/24 | B2 10/10 | skipped      | fixed |
-| 2026-11-13-2 | 48,686 | 21    | 208 s | E 24/24 | B2 10/10 | commented    | fixed |
-| 2026-11-13-3 | 29,842 | 11    | 185 s | E 24/24 | B2 10/10 | skipped      | fixed |
-
-Opus 5.5 throughout; D "fixed" means both bugs found and fixed. Net tokens and
-time are the totals minus a base of 24,350 tokens and 3 s, measured on
-2026-11-02 (an agent given the rules and asked only to reply "ok"), from
-2026-11-04 on of 21,772 tokens and 3 s, measured again, and from 2026-11-05 on
-of 24,341 tokens and 4 s, the rules now pointing at `bake help`; rough for older
-runs, whose harness may have differed. Total tokens: 56,694, 88,685, 79,500,
-71,654, 74,730, 74,074, 58,857 and 66,373.
+> [!NOTE]
+>
+> How to read [Run Stats](#run-stats):
+>
+> - Opus 5.5 throughout; D "fixed" means both bugs found and fixed.
+> - Net tokens and time are the totals minus a base, an agent given the rules
+>   and asked only to reply "ok": 24,350 tokens and 3 s from 2026-11-02, 21,772
+>   and 3 s from 2026-11-04, 24,341 and 4 s from 2026-11-05, the rules now
+>   pointing at `bake help`, and from 2026-11-13 on, measured per run, in its
+>   note. Rough for older runs, whose harness may have differed.
+> - Total tokens of the first eight runs: 56,694, 88,685, 79,500, 71,654,
+>   74,730, 74,074, 58,857 and 66,373.
+> - From the first run after 2026-11-02, E replaces A and B2 replaces B: A's
+>   syntax was a small part of what bake builds now, and D covers its `remove`;
+>   every run scored B 9 of 9, so B2 asks about today's syntax. C and D carry on
+>   as the thread runs compare across.
 
 The runs before 2026-11-13 used the language's earlier syntax (`define
 annotation`, `add:`, `bake inspect annotations`); the setups, prompt and keys
 above are in today's.
-
-From the first run after 2026-11-02, E replaces A and B2 replaces B: A's syntax
-was a small part of what bake builds now, and D covers its `remove`; every run
-scored B 9 of 9, so B2 asks about today's syntax. C and D carry on as the thread
-runs compare across.
 
 Lessons from the runs before 2026-11-04:
 

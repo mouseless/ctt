@@ -101,15 +101,17 @@ end, before the `;`, and on a node before its `{`:
 }
 ```
 
-| Order                                                  | Meaning                       |
-| ------------------------------------------------------ | ----------------------------- |
-| `!theme`, `!override`, `!theme override`               | tier, level or both           |
-| `!min`, `!max`                                         | 10 inside the level's bounds  |
-| `!absolutemin`, `!absolutemax`                         | the level's bounds            |
-| `!+10`, `!-10`                                         | from zero                     |
-| `!min+5`, `!max-5`, `!absolutemin+5`, `!absolutemax-5` | from an anchor                |
-| `!theme override max-5`                                | all three                     |
-| `!global absolutemin`, `!global max`, `!global +5`     | ignores tier, phase and level |
+| Order                                    | Meaning                       |
+| ---------------------------------------- | ----------------------------- |
+| `!theme`, `!override`, `!theme override` | tier, level or both           |
+| `!min`, `!max`                           | 10 inside the level's bounds  |
+| `!absolutemin`, `!absolutemax`           | the level's bounds            |
+| `!+10`, `!-10`                           | from zero                     |
+| `!min+5`, `!max-5`, `!absolutemin+5`,    | from an anchor                |
+| `!absolutemax-5`                         |                               |
+| `!theme override max-5`                  | all three                     |
+| `!global absolutemin`, `!global max`,    | ignores tier, phase and level |
+| `!global +5`                             |                               |
 
 > [!NOTE]
 >

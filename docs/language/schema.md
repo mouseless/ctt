@@ -101,11 +101,12 @@ written.
 A node type's name is its key, kebab-cased, so a block's `class` adds to a
 file's `Class`:
 
-| Key                      | Node type                                           |
-| ------------------------ | --------------------------------------------------- |
-| `Class`                  | `class`                                             |
-| `UIData`                 | `ui-data`: a run of capitals splits before its last |
-| `DataTable/$defs/Column` | `data-table--column`, an inline type                |
+| Key                      | Node type                                      |
+| ------------------------ | ---------------------------------------------- |
+| `Class`                  | `class`                                        |
+| `UIData`                 | `ui-data`: a run of capitals splits before its |
+|                          | last                                           |
+| `DataTable/$defs/Column` | `data-table--column`, an inline type           |
 
 The `data-table` node type above, as a file:
 

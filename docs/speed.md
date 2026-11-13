@@ -28,14 +28,19 @@ start; these choices are about structure, not tuning.
 On 2026-11-02, in the sandbox (4 CPUs, not the reference machine), with a
 release build:
 
-| Run                                                                       | Time                                           |
-| ------------------------------------------------------------------------- | ---------------------------------------------- |
-| parsing                                                                   | about 4 µs per rule, linear                    |
-| `make bench`: 1,000 rules on 11,000 nodes                                 | about 2 ms; 10,000 rules: 20 ms                |
-| a dump-shaped tree (3,000 types, about 100,000 nodes, 4.5 MB), five rules | about 410 ms                                   |
-| its prepare                                                               | 230 ms: `JSON.parse` 35, building the tree 190 |
-| its run                                                                   | 55 ms                                          |
-| its write                                                                 | 130 ms, for a 40 MB pretty-printed export      |
+| Run                                 | Time                                  |
+| ----------------------------------- | ------------------------------------- |
+| parsing                             | about 4 µs per rule, linear           |
+| `make bench`: 1,000 rules on 11,000 | about 2 ms; 10,000 rules: 20 ms       |
+| nodes                               |                                       |
+| a dump-shaped tree (3,000 types,    | about 410 ms                          |
+| about 100,000 nodes, 4.5 MB), five  |                                       |
+| rules                               |                                       |
+| its prepare                         | 230 ms: `JSON.parse` 35, building the |
+|                                     | tree 190                              |
+| its run                             | 55 ms                                 |
+| its write                           | 130 ms, for a 40 MB pretty-printed    |
+|                                     | export                                |
 
 Loading and writing the tree dominate, not rules; `make bench` builds its nodes
 in memory, so it needs a dump-sized tree file to see this. `make build` is a

@@ -23,28 +23,44 @@ class.entity method#delete[id^="Del"]
 > Selectors keep CSS's names, but a tree has nodes and extensions where a
 > document has elements and classes, so the names built on those change:
 >
-> | CSS               | Here               | Why                                           |
-> | ----------------- | ------------------ | --------------------------------------------- |
-> | element type      | node type          | a tree holds nodes, not elements              |
-> | subclass selector | subtype selector   | it narrows a node type to some of its nodes   |
-> | class selector    | extension selector | `.x` tests an extension, or a node it reaches |
-> | pseudo-class      | pseudo-extension   | `:x` is a test by name, or a long form        |
-> | pseudo-element    | pseudo-node        | `::x` is an attribute acting as a node        |
+> | CSS               | Here               | Why                               |
+> | ----------------- | ------------------ | --------------------------------- |
+> | element type      | node type          | a tree holds nodes, not elements  |
+> | subclass selector | subtype selector   | it narrows a node type to some of |
+> |                   |                    | its nodes                         |
+> | class selector    | extension selector | `.x` tests an extension, or a     |
+> |                   |                    | node it reaches                   |
+> | pseudo-class      | pseudo-extension   | `:x` is a test by name, or a long |
+> |                   |                    | form                              |
+> | pseudo-element    | pseudo-node        | `::x` is an attribute acting as a |
+> |                   |                    | node                              |
 >
 > A few meanings change too:
 >
-> | CSS                   | Here                       | Why                                          |
-> | --------------------- | -------------------------- | -------------------------------------------- |
-> | `#x`, exact           | `#x`, a name               | case aside, dashes dropped, as names match   |
-> | `[x]`, presence       | `[x]`, truthiness          | defaults fill required attributes in         |
-> | `*`, any element      | `*`, any node but `:root`  | the top node is no node type's               |
-> | `~=`, a word          | `~=`, a list's item        | attributes hold lists, not words             |
-> | `~`, later siblings   | `~`, source nodes only     | a target node is matched once, when built    |
-> | `:x`, a pseudo-class  | `:x`, a node type too      | short for `:source-type(x)`, on a target     |
-> | a test on the element | on a target, on its source | `.x`, `#x`, `[x]` and `:has()` read it       |
-> | `content`, generated  | `content`, the place       | it gives what a place holds, a node too      |
-> | `!important`          | `!` and an order           | an order places a rule, never only raises it |
-> | `@layer`, one list    | `@layer`, tiers and levels | two axes, each entry placed by `index`       |
+> | CSS                   | Here                   | Why                      |
+> | --------------------- | ---------------------- | ------------------------ |
+> | `#x`, exact           | `#x`, a name           | case aside, dashes       |
+> |                       |                        | dropped, as names match  |
+> | `[x]`, presence       | `[x]`, truthiness      | defaults fill required   |
+> |                       |                        | attributes in            |
+> | `*`, any element      | `*`, any node but      | the top node is no node  |
+> |                       | `:root`                | type's                   |
+> | `~=`, a word          | `~=`, a list's item    | attributes hold lists,   |
+> |                       |                        | not words                |
+> | `~`, later siblings   | `~`, source nodes only | a target node is matched |
+> |                       |                        | once, when built         |
+> | `:x`, a pseudo-class  | `:x`, a node type too  | short for                |
+> |                       |                        | `:source-type(x)`, on a  |
+> |                       |                        | target                   |
+> | a test on the element | on a target, on its    | `.x`, `#x`,              |
+> |                       | source                 | `[x]` and `:has()` read  |
+> |                       |                        | it                       |
+> | `content`, generated  | `content`, the place   | it gives what a place    |
+> |                       |                        | holds, a node too        |
+> | `!important`          | `!` and an order       | an order places a rule,  |
+> |                       |                        | never only raises it     |
+> | `@layer`, one list    | `@layer`, tiers and    | two axes, each entry     |
+> |                       | levels                 | placed by `index`        |
 
 As in CSS, a selector list holds complex selectors, a complex selector is
 compound selectors joined by combinators, and a compound selector is a type
@@ -121,13 +137,17 @@ attribute, e.g. `select(::locates -> class)`.
 `#x` is an ID selector, `.x` an extension selector, `[x]` an attribute selector
 and `:x` a pseudo-extension. Below, the uppercase words name:
 
-| Word        | Names                                                                                                                                                                         |
-| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ID`        | a node's [ID](tree.md#id)                                                                                                                                                     |
-| `EXTENSION` | a [mark](extension.md#marks)'s, [child node](extension.md#child-nodes)'s, [ref](cross-link.md#references)'s, [parent](tree.md#parent)'s or [role](cross-link.md#roles)'s name |
-| `RELATION`  | a [relation](cross-link.md#relations)'s                                                                                                                                       |
-| `ATTRIBUTE` | any attribute's                                                                                                                                                               |
-| `NAME`      | a pseudo-extension's; the table further down lists the argument each takes                                                                                                    |
+| Word        | Names                                                            |
+| ----------- | ---------------------------------------------------------------- |
+| `ID`        | a node's [ID](tree.md#id)                                        |
+| `EXTENSION` | a [mark](extension.md#marks)'s,                                  |
+|             | [child node](extension.md#child-nodes)'s,                        |
+|             | [ref](cross-link.md#references)'s, [parent](tree.md#parent)'s or |
+|             | [role](cross-link.md#roles)'s name                               |
+| `RELATION`  | a [relation](cross-link.md#relations)'s                          |
+| `ATTRIBUTE` | any attribute's                                                  |
+| `NAME`      | a pseudo-extension's; the table further down lists the           |
+|             | argument each takes                                              |
 
 ```text
 <subtype-selector> =
@@ -321,18 +341,26 @@ The language's own pseudo-extensions win a short form, so `:root` is the tree's
 top node, while `:source-type(root)` reaches a node type named `root`. A
 pseudo-extension's argument depends on its name:
 
-| Pseudo-extension              | Takes                                 | Matches                                        |
-| ----------------------------- | ------------------------------------- | ---------------------------------------------- |
-| `:attr(...)`                  | an attribute selector, spaces allowed | as `[...]`                                     |
-| `:rel(x)`                     | a relation's name                     | as `..x`                                       |
-| `:is(...)`, `:not(...)`       | selectors                             | any of them, or none                           |
-| `:has(...)`                   | selectors, relative to the node       | a node with a match under it                   |
-| `:source-type(x)`, or `:x`    | a node type's name                    | a target node whose source is of that type     |
-| `:first-child`, `:last-child` | nothing                               | a list's first or last position                |
-| `:only-child`                 | nothing                               | a list's only position, first and last at once |
-| `:nth-child(n of S)`          | a number, `of` selectors optional     | a list's nth position, from 1                  |
-| `:nth-last-child(n of S)`     | a number, `of` selectors optional     | a list's nth position, from its end            |
-| `:root`, `:scope`             | nothing                               | the tree's top node, the rule's own            |
+| Pseudo-extension          | Takes                  | Matches                 |
+| ------------------------- | ---------------------- | ----------------------- |
+| `:attr(...)`              | an attribute selector, | as `[...]`              |
+|                           | spaces allowed         |                         |
+| `:rel(x)`                 | a relation's name      | as `..x`                |
+| `:is(...)`, `:not(...)`   | selectors              | any of them, or none    |
+| `:has(...)`               | selectors, relative to | a node with a match     |
+|                           | the node               | under it                |
+| `:source-type(x)`, or     | a node type's name     | a target node whose     |
+| `:x`                      |                        | source is of that type  |
+| `:first-child`,           | nothing                | a list's first or last  |
+| `:last-child`             |                        | position                |
+| `:only-child`             | nothing                | a list's only position, |
+|                           |                        | first and last at once  |
+| `:nth-child(n of S)`      | a number, `of`         | a list's nth position,  |
+|                           | selectors optional     | from 1                  |
+| `:nth-last-child(n of S)` | a number, `of`         | a list's nth position,  |
+|                           | selectors optional     | from its end            |
+| `:root`, `:scope`         | nothing                | the tree's top node,    |
+|                           |                        | the rule's own          |
 
 ## Combinators
 

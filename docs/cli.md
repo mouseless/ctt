@@ -9,10 +9,11 @@ bake check                             # check the sheets only: fast, for every 
 bake inspect source Order --id         # what Order got, and why
 bake --mode production                 # fail on warnings, for CI
 bake help rule                         # a doc, from the binary
+bake help --search "unquoted text"     # only the sections holding these words
 ```
 
 ```text
-bake help [<topic>]
+bake help [<topic>] [--search <words>]
 bake [<entry>] [run] [--dry] [options]
 bake [<entry>] inspect <pass> <selector> [--id] [--misses] [--limit <n>] [options]
 bake [<entry>] check [--skip-functions] [options]
@@ -28,15 +29,18 @@ command word is always the command: `./run` for a folder named `run`.
 `help` prints a doc, carried in the binary; alone, it lists them. It prints the
 markdown as a terminal shows it, in colour as `inspect` does:
 
-| Markdown                      | Printed                                    | In colour                                        |
-| ----------------------------- | ------------------------------------------ | ------------------------------------------------ |
-| a heading                     | as written                                 | bold light blue                                  |
-| a link to another doc         | the command printing it, 'bake help layer' |                                                  |
-| code                          | indented                                   | gray                                             |
-| an inline snippet             | in its backticks                           | gray                                             |
-| a collapsed block             | shown open, indented                       |                                                  |
-| an alert                      | a mark for its type, then its text         | the mark in its colour, the text gray and italic |
-| a paragraph a command widened | refilled to 80 columns                     |                                                  |
+| Markdown              | Printed                | In colour                |
+| --------------------- | ---------------------- | ------------------------ |
+| a heading             | as written             | bold light blue          |
+| a link to another doc | the command printing   |                          |
+|                       | it, 'bake help layer'  |                          |
+| code                  | indented               | gray                     |
+| an inline snippet     | in its backticks       | gray                     |
+| a collapsed block     | shown open, indented   |                          |
+| an alert              | a mark for its type,   | the mark in its colour,  |
+|                       | then its text          | the text gray and italic |
+| a paragraph a command | refilled to 80 columns |                          |
+| widened               |                        |                          |
 
 | Alert     | Mark | Colour                 |
 | --------- | ---- | ---------------------- |
@@ -55,29 +59,58 @@ $ bake help selector
 help topic 'selector' is for people; agents read 'bake help language', and 'bake help unbuilt' for what isn't built yet
 ```
 
+`--search` prints only the sections, heading to heading, that hold every word,
+case aside, across the topics the reader can open, or in the topic given. Each
+comes under its topic and heading, with the command printing the whole topic; no
+section holding the words is an error, exit 1:
+
+```text
+$ bake help --search "unquoted text"
+
+## errors: `unquoted-text` ('bake help errors')
+Text without quotes, in an attribute selector or as a value, ...
+```
+
 `@require` and `@import` paths not starting with `./`, `../` or `/` are looked
 up in each `--lib`, then `BAKE_LIB` (split like `PATH`).
 
 ## Options
 
-| Option                           | For       | Does                                                         |
-| -------------------------------- | --------- | ------------------------------------------------------------ |
-| `--mode development\|production` | all       | production fails on warnings; `dev`, `prod` for short        |
-| `--format text\|json\|yaml`      | all       | text, or one document ([agents/cli.md](agents/cli.md))       |
-| `--color auto\|always\|never`    | all       | colours; auto colours a terminal                             |
-| `--lib <dir>`                    | all       | adds a search path; repeats                                  |
-| `--agent`                        | all       | YAML, no colours and the agents' docs; on under an agent     |
-| `--human`                        | all       | as for a person, even under an agent, as `BAKE_AGENT=0`      |
-| `--timings`                      | all       | prints each stage's time on stderr                           |
-| `-h`, `--help`                   | all       | prints every option                                          |
-| `--dry`                          | `run`     | writes nothing, saying what it would write                   |
-| `--misses`                       | `inspect` | adds what missed to what hit                                 |
-| `--id`                           | `inspect` | reads the selector as a ref ID                               |
-| `--limit <n>`                    | `inspect` | stops the answer at `n` lines, 1000 by default               |
-| `--skip-functions`               | `check`   | leaves function names unchecked; not built yet               |
-| `--functions "<command>"`        | all       | starts a [plugin](plugins.md#modes) for functions; not built |
-| `--guest`, `BAKE_GUEST=1`        | all       | takes functions from a parent process; not built             |
-| `--timeout <ms>`                 | all       | the plugin's limit per answer, 500 by default; not built     |
+| Option                           | For       | Does                                    |
+| -------------------------------- | --------- | --------------------------------------- |
+| `--mode development\|production` | all       | production fails on warnings;           |
+|                                  |           | `dev`, `prod` for short                 |
+| `--format text\|json\|yaml`      | all       | text, or one document                   |
+|                                  |           | ([agents/cli.md](agents/cli.md))        |
+| `--color auto\|always\|never`    | all       | colours; auto colours a                 |
+|                                  |           | terminal                                |
+| `--lib <dir>`                    | all       | adds a search path; repeats             |
+| `--agent`                        | all       | YAML, no colours and the                |
+|                                  |           | agents' docs; on under an               |
+|                                  |           | agent                                   |
+| `--human`                        | all       | as for a person, even under             |
+|                                  |           | an agent, as `BAKE_AGENT=0`             |
+| `--timings`                      | all       | prints each stage's time on             |
+|                                  |           | stderr                                  |
+| `-h`, `--help`                   | all       | prints every option                     |
+| `--search <words>`               | `help`    | prints only the sections                |
+|                                  |           | holding every word                      |
+| `--dry`                          | `run`     | writes nothing, saying what             |
+|                                  |           | it would write                          |
+| `--misses`                       | `inspect` | adds what missed to what hit            |
+| `--id`                           | `inspect` | reads the selector as a ref             |
+|                                  |           | ID                                      |
+| `--limit <n>`                    | `inspect` | stops the answer at `n`                 |
+|                                  |           | lines, 1000 by default                  |
+| `--skip-functions`               | `check`   | leaves function names                   |
+|                                  |           | unchecked; not built yet                |
+| `--functions "<command>"`        | all       | starts a [plugin](plugins.md#modes) for |
+|                                  |           | functions; not built                    |
+| `--guest`, `BAKE_GUEST=1`        | all       | takes functions from a parent           |
+|                                  |           | process; not built                      |
+| `--timeout <ms>`                 | all       | the plugin's limit per                  |
+|                                  |           | answer, 500 by default; not             |
+|                                  |           | built                                   |
 
 ## Output
 

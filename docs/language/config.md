@@ -47,11 +47,14 @@ them, or JSON, braces or brackets, for a `json`-typed attribute to read through
 }
 ```
 
-| Setting                     | Default                               | Explained in                |
-| --------------------------- | ------------------------------------- | --------------------------- |
-| `source-id`, `target-id`    | `"id"`                                | [Tree](tree.md#id)          |
-| `out-dir`                   | `"./.baked"`, next to the entry sheet | [Export](export.md#paths)   |
-| `--name`, a custom property | none                                  | [Function](function.md#var) |
+| Setting            | Default            | Explained in                |
+| ------------------ | ------------------ | --------------------------- |
+| `source-id`,       | `"id"`             | [Tree](tree.md#id)          |
+| `target-id`        |                    |                             |
+| `out-dir`          | `"./.baked"`, next | [Export](export.md#paths)   |
+|                    | to the entry sheet |                             |
+| `--name`, a custom | none               | [Function](function.md#var) |
+| property           |                    |                             |
 
 A setting's last value in require order wins; one given `!default` is set only
 if no sheet has set it yet, as in Sass, so a package marks its defaults and an

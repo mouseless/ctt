@@ -20,6 +20,15 @@ AGENT_DOCS_TREE = <<-JSON
 BAKE_BLOCK = /^```bake\n(.*?)^```$/m
 
 describe "agent docs" do
+  # The human examples.md shows the agents' sheets too: its first two `css`
+  # blocks are the agents' `bake` blocks, so the run above checks them both.
+  it "keeps the human examples' sheets the agents' own" do
+    sheets = ->(path : Path, fence : String) { File.read(path).scan(/^```#{fence}\n(.*?)^```$/m).map(&.[1]) }
+
+    human = sheets.call(AGENT_DOCS.parent / "examples.md", "css")
+    sheets.call(AGENT_DOCS / "examples.md", "bake").should eq(human.first(2))
+  end
+
   Dir.glob((AGENT_DOCS / "*.md").to_s).sort.each do |doc|
     blocks = File.read(doc).scan(BAKE_BLOCK).map(&.[1])
     next if blocks.empty?

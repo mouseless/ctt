@@ -87,14 +87,18 @@ A miss is judged as the node was when its rule ran, not as it ends up. Inspect
 answers a run whose only errors come at its end, a required attribute left
 without a value, so it can show why.
 
-| Line or note                         | Means                                                         |
-| ------------------------------------ | ------------------------------------------------------------- |
-| `(nothing matches)`                  | the selector matched no node                                  |
-| `(no rules hit; --misses shows why)` | no lines yet                                                  |
-| `(no rules hit or missed)`           | with `--misses`: no rule tries this node                      |
-| `(no rule gives dangerous)`          | with `--misses`: it lacks it, no rule tries                   |
-| `(node has no label)`                | `::label` on a node whose type doesn't declare it             |
-| `! nothing changed`                  | it hit, but changed nothing: often a `none` ordered too early |
+| Line or note                         | Means                                 |
+| ------------------------------------ | ------------------------------------- |
+| `(nothing matches)`                  | the selector matched no node          |
+| `(no rules hit; --misses shows why)` | no lines yet                          |
+| `(no rules hit or missed)`           | with `--misses`: no rule tries this   |
+|                                      | node                                  |
+| `(no rule gives dangerous)`          | with `--misses`: it lacks it, no rule |
+|                                      | tries                                 |
+| `(node has no label)`                | `::label` on a node whose type        |
+|                                      | doesn't declare it                    |
+| `! nothing changed`                  | it hit, but changed nothing: often a  |
+|                                      | `none` ordered too early              |
 
 ## Reading an order
 
