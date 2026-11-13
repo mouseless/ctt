@@ -1,0 +1,76 @@
+require "../src/bake"
+
+# One long list, its items with given IDs or without, as a dump's lists of
+# values are: what loading, a rule, a generated ID's prefix and inspect cost.
+ITEMS = 20_000
+
+SCHEMA_JSON = <<-JSON
+  {
+    "required": ["lists"],
+    "properties": { "lists": { "type": "array", "items": { "$ref": "#/$defs/List" }, "default": [] } },
+    "$defs": {
+      "List": {
+        "required": ["id", "items"],
+        "properties": {
+          "id": { "type": "string" },
+          "items": { "type": "array", "items": { "$ref": "#/$defs/Item" }, "default": [] }
+        }
+      },
+      "Item": { "properties": { "id": { "type": "string" }, "flag": { "type": "boolean" } } }
+    }
+  }
+  JSON
+
+def tree_json(given : Bool) : String
+  JSON.build do |json|
+    json.object do
+      json.field("lists") do
+        json.array do
+          json.object do
+            json.field("id", "Long")
+            json.field("items") do
+              json.array { ITEMS.times { |item| json.object { json.field("id", "Item#{item}") if given } } }
+            end
+          end
+        end
+      end
+    end
+  end
+end
+
+def measure(label : String, & : -> _) : Nil
+  started = Time.instant
+  yield
+  printf "%-52s %10.2f ms\n", label, (Time.instant - started).total_milliseconds
+end
+
+def question(selector : String) : Bake::Output::Question
+  Bake::Output::Question.new(Bake::Baking::Result::SOURCE, selector)
+end
+
+{true, false}.each do |given|
+  kind = given ? "given IDs" : "generated IDs"
+  folder = Path[File.tempname("bake-bench")]
+  Dir.mkdir_p(folder)
+  File.write(folder / "schema.json", SCHEMA_JSON)
+  File.write(folder / "source.json", tree_json(given))
+  File.write(folder / "main.bake", %(@import source {\n  schema: "./schema.json";\n  tree: "./source.json";\n}\n))
+
+  project = Bake::Project.new((folder / "main.bake").to_s)
+  prepared = nil
+  measure("#{ITEMS} items, #{kind}: load") { prepared = project.prepare(folder.to_s) }
+  tree = prepared.not_nil!.tree.not_nil!
+  last = tree.nodes.last
+  prefix = given ? "item#item#{ITEMS - 1}" : "item##{last.id.text[0, 7]}"
+
+  {"item", prefix}.each do |selector|
+    File.write(folder / "main.bake", %(@import source {\n  schema: "./schema.json";\n  tree: "./source.json";\n}\n\n@source {\n  #{selector} { flag: true; }\n}\n))
+    rule = Bake::Project.new((folder / "main.bake").to_s)
+    ready = rule.prepare(folder.to_s)
+    measure("#{ITEMS} items, #{kind}: run '#{selector}'") { rule.run(ready) }
+  end
+
+  traced = project.run(project.prepare(folder.to_s), traced: true)
+  text = Bake::Output::AnswerText.new
+  measure("#{ITEMS} items, #{kind}: inspect source 'item'") { text.render(traced.inspect(question("item"))) }
+end

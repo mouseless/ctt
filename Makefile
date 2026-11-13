@@ -32,7 +32,7 @@ SHOW_check := check
 SHOW_inspect := inspect source 'type\#order'
 SHOW_attribute := inspect source 'ui-route::title' --misses
 SHOW_every-name := inspect source 'Order.Approve' --id --misses --limit 10
-SHOW_rule := inspect rules/routes.bake:10:3
+SHOW_rule := inspect source rules/routes.bake:10:3
 SHOW_id-hint := inspect source 'Order.Cancel'
 # help, as people get it: a topic, its links as commands.
 SHOW_help := help sheet
@@ -48,7 +48,7 @@ build:
 test:
 	@(cd $(IMPL) && crystal spec)
 bench:
-	@(cd $(IMPL) && crystal run --release bench/parse_bench.cr && crystal run --release bench/run_bench.cr && crystal run --release bench/inspect_bench.cr)
+	@(cd $(IMPL) && crystal run --release bench/parse_bench.cr && crystal run --release bench/run_bench.cr && crystal run --release bench/inspect_bench.cr && crystal run --release bench/list_bench.cr)
 run: $(BAKE)
 ifeq ($(SHOW)$(ARGS),)
 	@if [ -t 0 ]; then \

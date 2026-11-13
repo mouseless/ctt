@@ -27,6 +27,7 @@ before pages matter.
 | 2026-11-13-4 | 31,770 | 16    | 146 s | E 24/24 | B2 10/10 | skipped      | fixed |
 | 2026-11-13-5 | 32,720 | 15    | 158 s | E 24/24 | B2 10/10 | commented    | fixed |
 | 2026-11-13-6 | 29,721 | 13    | 129 s | E 24/24 | B2 10/10 | skipped      | fixed |
+| 2026-11-13-7 | 32,606 | 15    | 149 s | E 24/24 | B2 10/10 | skipped      | fixed |
 
 How to read it is under [Runs](#runs).
 
@@ -335,4 +336,16 @@ and `examples`; its sheet keeps the source marks live and its target blocks
 skipped, and E's bake stayed clean. D found both causes with `inspect --id
 --misses` and raised the team's removal, `!override +1`, rather than moving the
 base rule's order. A check of the transcript found no file read outside the run
+folder.
+
+2026-11-13-7: rerun after the speed work (inspect's short IDs, the run's field
+lookups) and a heading's generated IDs grayed in styled output, neither changing
+what an agent reads. Base 29,025 tokens, 2 s. Per task: E 15,841 net tokens, 7
+tools, 41 s; B2 2,440, 0, 27 s; C 10,700, 5, 55 s; D 3,625, 3, 26 s. Cost held
+within the last runs' spread. E baked clean with a later tier and answered its
+question with the key's line. B2 scored 10 of 10 from what E had read, naming
+`unquoted-text`. C searched eight times, then printed `examples` and `unbuilt`,
+and required E's sheet from its own `c/main.bake`, its target blocks skipped. D
+found both causes with `inspect --id --misses` and moved `!override` to the
+team's removal. A check of the transcript found no file read outside the run
 folder.

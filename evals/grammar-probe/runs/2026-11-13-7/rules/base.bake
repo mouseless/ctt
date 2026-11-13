@@ -1,0 +1,35 @@
+@source schema {
+  type { entity: entity?; }
+  entity {
+    route: string;
+    rank: number?;
+  }
+  method { dangerous: mark?; }
+  property { ui-description: mark?; }
+  parameter { ui-description: mark?; }
+}
+
+/* dangerous reads rank, a configured value, so it builds in a later tier */
+@layer {
+  tier { late { index: after(main); } }
+}
+
+@source {
+  type#customer { entity: { route: "customers"; } }
+  type#order { entity: { route: "orders"; } }
+  type#order-line { entity: { route: "order-lines"; } }
+
+  // every entity whose name starts with Order ranks first
+  type[name^="Order"] > entity { rank: 1; }
+
+  // properties ending in Description carry a UI description
+  property[name$="Description"] { ui-description: auto; }
+
+  // approval and cancellation notes carry a UI description
+  parameter[method#approve], parameter[method#cancel] { ui-description: auto; }
+}
+
+@source !late {
+  // deleting a ranked entity is dangerous
+  type.entity([rank]) > method#delete { dangerous: auto; }
+}

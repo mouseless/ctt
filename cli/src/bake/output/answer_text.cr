@@ -37,7 +37,7 @@ module Bake::Output
 
       lines = [] of String
       answer.nodes.each do |found|
-        lines << heading(found.node.label)
+        lines << node_heading(found.node)
         lines << INDENT + @paint.gray(answer.question.misses ? UNTRIED : NO_HITS) if found.names.empty?
         found.names.each { |name| name_lines(found.node, name, lines) }
       end
@@ -62,6 +62,26 @@ module Bake::Output
 
     private def heading(label : String) : String
       @paint.style(label, :light_blue)
+    end
+
+    # A node's type and ref ID, light blue, each generated ID in it gray with
+    # its dot, so a given one stands out.
+    private def node_heading(node : Domain::Node) : String
+      chain = [node]
+      while owner = chain.first.owner
+        chain.unshift(owner)
+      end
+      runs = [{"#{node.node_type.keyword} ", false}]
+      chain.each_with_index do |link, index|
+        generated = link.id.generated?
+        runs << {".", generated} if index > 0
+        runs << {link.shown_id, generated}
+      end
+
+      runs.chunk_while { |one, other| one[1] == other[1] }.join do |run|
+        text = run.join(&.[0])
+        run.first[1] ? @paint.gray(text) : heading(text)
+      end
     end
 
     # The name after its sign, then its lines: the winner first, what it

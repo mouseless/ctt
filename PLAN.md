@@ -3,31 +3,27 @@
 The item in progress, from the language maturization milestone of
 [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** the first task under Wrap up: the perf test.
+**Pick up here:** the start of this item: its steps, specs first.
 
-## bake: CSS-ify Schema Syntax
+## bake: Rename to CTT
 
-The source and target redesign (2026-11-05), now in the docs; its sketches are
-in git history: `git show 5e0ceff:redesign/next.bake`.
+The project's name becomes CTT: Cihan's Tricky Translator, CSS-like Tree
+Transformer, Convention-based Typed Transducer and Cascading Two-pass Traverser,
+every reading meant. Everything that carries the name today changes with it: the
+repo, the docs' few mentions of it, and the binary, `cttt` (CTT Tool); and
+sheets take `.ctt` and `.ctts` alike, the entry sheet `main.ctt` or `main.ctts`.
+`.ctt` was MSN Messenger's contact list, defunct since 2013, so nothing current
+claims it.
 
-The code moves what it builds to the new syntax, with no dual syntax; `@map`,
-`@target`, `rel()`, most expressions and the target exports stay unbuilt blocks,
-warned and skipped, for the roadmap's later items.
+### Probe gaps
 
-### Wrap up
-
-- [ ] a perf test: `make bench` (`cli/bench/`) in the new syntax, on a tree of
-      thousands of nodes without given IDs in long lists, compared with the run
-      before this item: the load's type check and dropping of undeclared
-      attributes, generated IDs hashed per node (`Node#id`, memoized), `#x` that
-      may be a generated prefix narrowing by node type instead of the name index
-      (`NodeIndex`), and inspect's short IDs comparing each node with all its
-      siblings (`Id#shown`, quadratic in a list's length); a slowdown fixed or
-      recorded in [docs/speed.md](docs/speed.md). Measured 2026-11-11, debug
-      build: hashing itself is cheap (a `#x1a2b3c` rule over 20,000 items runs
-      in 10 ms), but `inspect source 'child'` on one list of 20,000 takes 26 s
-      with given IDs and 42 s without, even under its 1,000-line limit:
-      `Node#shown_id` maps every sibling's ID for each node, given or not
+- [ ] the grammar probe's gaps, run 2026-11-13-7:
+      - the agents' `language` doesn't name the codes for unquoted text in a
+        declaration, `unquoted-text` too, nor for a declaration missing its `;`,
+        `syntax-error`
+      - a miss on an ID selector naming no node, `#order-lines`, gives no "did
+        you mean" for the closest ID, `#order-line`; D found the typo by reading
+        the expected ID
 
 ---
 

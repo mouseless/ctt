@@ -51,7 +51,7 @@ module Bake::Baking
       owners = selector.compounds.rindex { |compound| !owner?(compound.combinator) } || 0
       selector.compounds[owners...-1].each do |compound|
         named = compound.simple_selectors.find(&.is_a?(Selectors::IdSelector)) || next
-        next if Domain::Id.prefix?(named.name)
+        next if named.as(Selectors::IdSelector).prefix?
 
         below = (@by_name[named.id]? || [] of Domain::Node).flat_map { |owner| owner.self_and_descendants[1..] }
         best = below if best.nil? || below.size < best.size
@@ -73,7 +73,7 @@ module Bake::Baking
       simple_selectors = compound.simple_selectors
       # A generated ID's prefix isn't in the index of given IDs.
       name = simple_selectors.find(&.is_a?(Selectors::IdSelector))
-      if name && !Domain::Id.prefix?(name.name)
+      if name && !name.as(Selectors::IdSelector).prefix?
         return @by_name[name.id]? || [] of Domain::Node
       end
 

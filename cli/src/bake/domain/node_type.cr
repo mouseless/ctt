@@ -37,9 +37,14 @@ module Bake::Domain
       Naming.key(name) == Naming.key(id_name)
     end
 
+    # Each name found once: matching asks for one on nearly every node.
+    @fields_by_name = FieldCache.new
+
     # The field a sheet's name means: `is-public` is `isPublic`.
     def field(name : String) : String?
-      fields.find { |field| Naming.key(field) == Naming.key(name) }
+      @fields_by_name.found.fetch(name) do
+        @fields_by_name.found[name] = fields.find { |field| Naming.key(field) == Naming.key(name) }
+      end
     end
 
     def mark?(name : String) : Bool

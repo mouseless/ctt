@@ -5,7 +5,7 @@ $ bake inspect source 'node#order'
                  [cyan bold]i[/] [gray italic]orders get a route[/]
 
 $ bake inspect source 'held'
-[light-blue]held Order.xa0d529[/]
+[light-blue]held Order[/][gray].xa0d529[/]
 [green]+[/] [magenta]path[/]
     [gray bold]M~B+0000[/] [yellow]~~~[/] [green]"orders"[/] node#order::held > * → [gray link]main.bake:27:11[/]
 [green]+[/] [magenta]rank[/]

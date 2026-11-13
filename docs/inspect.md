@@ -55,6 +55,8 @@ M±O+0000 --- class#order method#cancel -> rules/overrides.bake:3:3
 Under its line, a rule says why it exists after an `i`, and what went wrong
 after a `!`. On a terminal only the marks have colour, `i` cyan and `!` yellow;
 their text is gray italics, values bold, so the rule's line stays the brightest.
+In a heading's ref ID, a generated ID and its dot are gray too, so a given one
+stands out.
 
 A build is `auto`, a node or a link, and a configure shows the value it gave. A
 value the sheet writes as a word shows as written:

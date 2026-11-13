@@ -11,16 +11,6 @@ without, and its result steers product maturization.
 The item in progress is in [PLAN.md](PLAN.md), not here; every eval run adds its
 agent's spec gaps to it.
 
-## bake: Rename to CTT
-
-The project's name becomes CTT: Cihan's Tricky Translator, CSS-like Tree
-Transformer, Convention-based Typed Transducer and Cascading Two-pass Traverser,
-every reading meant. Everything that carries the name today changes with it: the
-repo, the docs' few mentions of it, and the binary, `cttt` (CTT Tool); and
-sheets take `.ctt` and `.ctts` alike, the entry sheet `main.ctt` or `main.ctts`.
-`.ctt` was MSN Messenger's contact list, defunct since 2013, so nothing current
-claims it.
-
 ## bake: CI on Windows
 
 Check bake on Windows in CI: the build and the suite run there too, and what

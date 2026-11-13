@@ -1,0 +1,72 @@
+@config { source-id: "name"; }
+
+@import source {
+  schema: "../../../source.schema.json";
+  tree: "../../../model.json";
+}
+
+/* entity, rank and dangerous come from task E's sheet, read as it is */
+@require "../rules/base.bake";
+
+@source schema {
+  method { updater: mark?; }
+}
+
+@layer {
+  tier { theme { index: after(late); } }
+  level { override { index: last; } }
+}
+
+@source {
+  /* every method of an entity changes it */
+  type.entity method { updater: auto; }
+}
+
+// waits for: custom properties in @config
+// @config { --locale-keys: empty !default; }
+
+@target schema {
+  pages: page*;
+  locale: locale?;
+  page { component: any; }
+  query-page { title: page-title; }
+  page-title {
+    text: string;
+    actions: button*;
+  }
+  button {
+    label: string;
+    variant: string?;
+  }
+  locale { any: string; }
+}
+
+@map {
+  /* a page per entity */
+  :root { pages: select(type.entity); }
+
+  /* each updater of the page's type is an action on its title */
+  query-page page-title { actions: select(method.updater); }
+}
+
+@target {
+  page { component: query-page; }
+
+  query-page > page-title { text: add(--locale-keys, plural(attr(name))); }
+
+  /* a button is labelled after its method, title-cased and localized */
+  page-title > button { label: add(--locale-keys, title(attr(name))); }
+
+  /* the theme's buttons are primary */
+  page-title > button !theme { variant: "primary"; }
+
+  /* a dangerous method's button is a danger, over the theme */
+  page-title > button.dangerous !theme override { variant: "danger"; }
+
+  /* every key collected is a locale entry, its text the key until translated */
+  :root { locale: auto; }
+  locale::any { content: from-keys(var(--locale-keys), part(content)) !global max; }
+}
+
+@export source tree "model.baked.json";
+@export target tree "pages.json";

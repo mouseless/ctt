@@ -211,6 +211,7 @@ module Bake::Domain
       node.built = true
       node.index = nodes.size
       owner.children << node
+      owner.children_changed
       nodes << node
 
       node
@@ -224,6 +225,7 @@ module Bake::Domain
       owner = node.owner || return
       attribute = node.attribute || return
       owner.children.delete(node)
+      owner.children_changed
       return owner.json.delete(attribute) unless node.item
 
       owner.keep_numbers(attribute)

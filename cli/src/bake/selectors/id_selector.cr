@@ -4,9 +4,13 @@ module Bake::Selectors
   struct IdSelector < SimpleSelector
     # `exact`: written in backticks, so it matches only the ID's whole text.
     getter? exact : Bool
+    # Whether the name could be a generated ID's prefix, which no index of
+    # given IDs holds; worked out once, as each rule looks it up.
+    getter? prefix : Bool
 
     def initialize(name : String, position : Position, @exact : Bool = false)
       super(name, position)
+      @prefix = Domain::Id.prefix?(name)
     end
 
     # A given ID as names match, a generated one by its prefix; in

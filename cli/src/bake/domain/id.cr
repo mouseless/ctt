@@ -62,6 +62,29 @@ module Bake::Domain
 
     # As people read it: a generated ID cut to the shortest prefix no other
     # generated ID among `siblings` shares, `GENERATED_SHOWN` digits at least.
+    # Each generated ID among `ids` shortened to the digits telling it apart
+    # from the others: one more than the longest prefix it shares with a
+    # neighbour in sorted order, `GENERATED_SHOWN` digits at least.
+    def self.shortest(ids : Array(Id)) : Hash(String, String)
+      texts = ids.select(&.generated?).map(&.text).uniq.sort
+      least = GENERATED_PREFIX.size + GENERATED_SHOWN
+      texts.each_with_index.to_h do |text, index|
+        neighbours = [index > 0 ? texts[index - 1] : nil, texts[index + 1]?].compact
+        shared = neighbours.max_of? { |other| common(text, other) } || 0
+
+        {text, text[0, Math.min(text.size, Math.max(least, shared + 1))]}
+      end
+    end
+
+    private def self.common(one : String, other : String) : Int32
+      size = 0
+      while size < one.size && size < other.size && one[size] == other[size]
+        size += 1
+      end
+
+      size
+    end
+
     def shown(siblings : Array(Id)) : String
       return escaped unless generated?
 

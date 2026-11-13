@@ -338,8 +338,10 @@ owner's ref ID, attribute, index ─▶ FNV-1a ─▶ MurmurHash3's mix ─▶ x
 ```
 
 The mix makes siblings' IDs differ from the first digit, so inspect can show
-them short (`Id#shown`). The `NodeIndex` buckets given IDs only, so a `#x` that
-may be a generated ID's prefix (`Id.prefix?`) narrows by node type instead.
+them short: each owner shortens its children's once, sorted, each against its
+neighbours (`Id.shortest`, `Node#shown_ids`), until its children change. The
+`NodeIndex` buckets given IDs only, so a `#x` that may be a generated ID's
+prefix (`IdSelector#prefix?`, worked out once) narrows by node type instead.
 
 A rule builds a child node with `Tree#build`, a list's item too, given its
 block:

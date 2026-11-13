@@ -14,6 +14,7 @@ module Bake::Domain
     # The block that added it, for a list item a rule added.
     property block : Position? = nil
     getter children = [] of Node
+    @shown_ids : Hash(String, String)? = nil
     # Its given ID's, kept up as the block building the node gives one.
     getter given_id_key : Int32
     getter node_type_id : Int32
@@ -84,7 +85,23 @@ module Bake::Domain
     # Its ID as people read it: a generated one shortened among its
     # siblings'.
     def shown_id : String
-      id.shown(siblings.map(&.id))
+      return id.escaped unless id.generated?
+
+      owner = self.owner
+      return id.shown(roots.map(&.id)) unless owner
+
+      owner.shown_ids[id.text]
+    end
+
+    # Its children's generated IDs, each shortened among the others', worked
+    # out once until its children change.
+    protected def shown_ids : Hash(String, String)
+      @shown_ids ||= Id.shortest(children.map(&.id))
+    end
+
+    # Its children changed: their short IDs are worked out again when asked.
+    def children_changed : Nil
+      @shown_ids = nil
     end
 
     # Whether a ref ID names it, any generated ID in it shortened to a
