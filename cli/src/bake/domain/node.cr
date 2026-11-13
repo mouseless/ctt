@@ -25,6 +25,10 @@ module Bake::Domain
     getter referrers = {} of Int32 => Array(Node)
     # False once a rule renews or clears it: its owner no longer holds it.
     property? attached = true
+    # Whether a rule built it, rather than the tree holding it.
+    property? built = false
+    # The keys rules gave it, which renewing it keeps.
+    getter ruled = Set(String).new
     # The nodes beside it, for a node with no owner: the tree's roots.
     property roots = [] of Node
     @generated : Id?
@@ -104,6 +108,12 @@ module Bake::Domain
 
     private def siblings : Array(Node)
       owner.try(&.children) || roots
+    end
+
+    # The other attached nodes its ref ID names too, as an overload's twin
+    # does.
+    def twins : Array(Node)
+      siblings.select { |sibling| !sibling.same?(self) && sibling.attached? && sibling.ref_id == ref_id }
     end
 
     # The items in an attribute's list, by its key.
@@ -204,6 +214,7 @@ module Bake::Domain
     # out of the tree. A ref edited, by `none` or `empty`, names nothing.
     def edit_field(name : String, value : JSON::Any) : Nil
       key = field_key(name)
+      ruled << key
       link(key, [] of Node) if node_type.references.has_key?(key)
       if value.raw.nil?
         json.delete(key)

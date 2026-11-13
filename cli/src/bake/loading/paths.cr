@@ -5,6 +5,8 @@ module Bake::Loading
     RELATIVE = {"./", "../", "/"}
     # What makes a path a glob.
     ANY = "*"
+    # Any depth below a folder.
+    DEEP = "**"
 
     # Where the path could be, first choice first.
     def self.candidates(text : String, folder : Path, libs : Array(Path)) : Array(Path)
@@ -21,8 +23,11 @@ module Bake::Loading
     # Every file a glob matches, in path order, from the first place it
     # matches anything.
     def self.glob(text : String, folder : Path, libs : Array(Path)) : Array(Path)
+      # A trailing `**` is every file at any depth below, as `**/*` is.
+      text = "#{text}/*" if text.ends_with?(DEEP)
       candidates(text, folder, libs).each do |pattern|
-        matches = Dir.glob(pattern.to_s).sort!
+        # Files only: `**` also matches the folders below.
+        matches = Dir.glob(pattern.to_s).select { |match| File.file?(match) }.sort!
         return matches.map { |match| Path[match] } unless matches.empty?
       end
 

@@ -1,0 +1,23 @@
+/* CASE: A ref a rule gives that names two nodes fails, as one the tree holds does. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    members: member*;
+    target: ref(member)?;
+  }
+
+  member { id: string; }
+}
+
+@source tree {
+  "parents": [
+    { "id": "P", "members": [{ "id": "Twin" }, { "id": "Twin" }] }
+  ]
+}
+
+@source {
+  parent { target: first(select(member#twin)); }
+}

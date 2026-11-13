@@ -1,0 +1,13 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: Built
+      child:
+        marked: true
+        leaf: {}
+        path: second
+    - id: Loaded
+      child:
+        marked: true
+        path: renewed

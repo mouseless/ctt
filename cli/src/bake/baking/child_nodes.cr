@@ -72,19 +72,32 @@ module Bake::Baking
       return trace.record(node, step, Output::Explainer::ADDED, unchanged: true) if step.auto && existing
       return trace.record(node, step, Output::Explainer::REMOVED, unchanged: true) if cleared && !existing
 
+      if existing && !cleared
+        renew(existing, tree, index)
+        return trace.record(node, step, Output::Explainer::ADDED)
+      end
       if existing
-        cleared ? tree.remove(existing) : tree.detach(existing)
+        tree.remove(existing)
         index.remove(existing)
       end
 
       # Only `auto` fills in defaults; a block or `empty` gives what it gives.
       built = tree.build(node_type, node, field, filled: step.auto) unless cleared
-      # A renewed node keeps its ID, unless its block gives one later.
-      if (child = built) && (old = existing) && !old.given_id.empty?
-        child.edit_field(child.node_type.id_name, JSON::Any.new(old.given_id))
-      end
       built.try { |child| index.add(child) }
       trace.record(node, step, built ? Output::Explainer::ADDED : Output::Explainer::REMOVED)
+    end
+
+    # A `{ ... }` on a child node already there drops what the tree held for
+    # it, its child nodes too, and keeps what rules gave it, its ID included.
+    private def self.renew(child : Domain::Node, tree : Domain::Tree, index : NodeIndex) : Nil
+      return if child.built?
+
+      id = child.node_type.id_field
+      child.json.select! { |key, _| key == id || child.ruled.includes?(key) }
+      child.children.reject(&.built?).each do |held|
+        tree.remove(held)
+        index.remove(held)
+      end
     end
 
     # `{ ... }, { ... }`: an item per block, each its block's own. `auto`
@@ -125,7 +138,7 @@ module Bake::Baking
       index : NodeIndex,
       trace : Trace,
     ) : Nil
-      taken = node.items(field) & Functions::Exclude.new.nodes(step.declaration.value, node)
+      taken = node.items(field) & Functions::Exclude.new.nodes(step.declaration.value, node, step.rule.ampersand(node))
       taken.each do |item|
         tree.remove(item)
         index.remove(item)

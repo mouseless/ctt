@@ -1,0 +1,33 @@
+/* CASE: Renewing a child node drops what the tree held for it, never what rules gave it. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    child: child?;
+  }
+
+  child {
+    path: string?;
+    marked: mark?;
+    leaf: leaf?;
+  }
+
+  leaf { path: string?; }
+}
+
+@source tree {
+  "parents": [
+    { "id": "Built" },
+    { "id": "Loaded", "child": { "path": "tree" } }
+  ]
+}
+
+@source {
+  parent#built { child: { marked: auto; leaf: auto; } }   /* a rule's mark and child node */
+  parent#built { child: { path: "second"; } }             /* renews it; both stay */
+
+  parent#loaded child { marked: auto; }                   /* a rule's mark on the tree's node */
+  parent#loaded { child: { path: "renewed"; } }           /* renews it: the tree's path goes, the mark stays */
+}

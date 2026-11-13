@@ -208,6 +208,7 @@ module Bake::Domain
       end
       node = Node.new(node_type, object, owner, attribute, item)
       node.block = block
+      node.built = true
       node.index = nodes.size
       owner.children << node
       nodes << node
@@ -215,10 +216,10 @@ module Bake::Domain
       node
     end
 
-    # Takes a child node out of its owner, as a renewal, `exclude()`, `empty`
-    # or `none` does, its JSON too, a list's item keeping its number taken;
-    # it keeps its place in `nodes`, so indexes stay as they were.
-    def detach(node : Node) : Nil
+    # Takes a child node out of its owner, its JSON too, a list's item keeping
+    # its number taken; it keeps its place in `nodes`, so indexes stay as
+    # they were.
+    private def detach(node : Node) : Nil
       node.self_and_descendants.each(&.attached=(false))
       owner = node.owner || return
       attribute = node.attribute || return

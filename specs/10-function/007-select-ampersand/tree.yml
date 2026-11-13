@@ -1,0 +1,8 @@
+expected:
+  source:
+    parents:
+    - id: P
+      children:
+      - id: A
+        peer: P.B
+      - id: B

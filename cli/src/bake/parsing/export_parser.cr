@@ -2,8 +2,8 @@ require "./token_nonterminals"
 
 module Bake::Parsing
   # `@export`: a tree's name, then a file kind and its path, or a block of
-  # them (`<exports>`). Only the source tree's tree is built; the target
-  # tree's export is skipped.
+  # them (`<exports>`); or a block of trees, each with its own. Only the
+  # source tree's tree is built; the target tree's export is skipped.
   class ExportParser
     include TokenNonterminals
 
@@ -12,9 +12,21 @@ module Bake::Parsing
 
     def parse : Array(Syntax::Export)
       at_rule = cursor.advance
+      return parse_tree(at_rule, at_rule.position) unless cursor.current.kind.left_brace?
+
+      open = cursor.advance
+      exports = [] of Syntax::Export
+      cursor.until_closed(open) { @parsers.recovering { exports.concat(parse_tree(at_rule, cursor.current.position)) } }
+
+      exports
+    end
+
+    # `source tree "source.json";`: a tree's name and its exports; a skipped
+    # target is warned `at` the at-rule, or in a block at its name.
+    private def parse_tree(at_rule : Token, at : Position) : Array(Syntax::Export)
       tree = read_tree_name
       if tree.text == TARGET
-        @parsers.skipped(at_rule.position, "#{at_rule.text} #{TARGET}")
+        @parsers.skipped(at, "#{at_rule.text} #{TARGET}")
         cursor.skip_statement
 
         return [] of Syntax::Export

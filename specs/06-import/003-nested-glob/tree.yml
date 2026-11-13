@@ -1,0 +1,5 @@
+expected:
+  source:
+    nodes:
+    - id: Top
+    - id: Deep

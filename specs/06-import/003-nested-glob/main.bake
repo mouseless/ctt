@@ -1,0 +1,4 @@
+/* CASE: A `**` import takes every file below its folder, subfolders' too. */
+
+@import source schema "../../source.schema.json";
+@import source tree "./sources/**";

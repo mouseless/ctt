@@ -1,0 +1,13 @@
+match: exact
+expected:
+  source:
+    items:
+    - id: A
+      note: n
+      title: t
+    parsers:
+    - id: P
+      flag: true
+    orders:
+    - id: O
+      flag: true

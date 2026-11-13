@@ -37,9 +37,10 @@ module Bake::Baking
       steps.each_with_index do |step, rank|
         trace.reach(step, rank)
         trace.snapshot(step)
-        index.candidates(step.rule).each do |node|
-          next unless step.rule.matches?(node)
-
+        # Every node is tested before any is written, so a rule never sees
+        # its own writes.
+        hits = index.candidates(step.rule).select { |node| step.rule.matches?(node) }
+        hits.each do |node|
           if step.action.child?
             ChildNodes.run(step, node, tree, index, trace, errors)
           elsif step.action.ref?

@@ -1,0 +1,27 @@
+/* CASE: In a nested rule's `select()`, `&` is the parent rule's node, not the rule's own. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    children: child*;
+  }
+
+  child {
+    id: string;
+    peer: ref(child)?;
+  }
+}
+
+@source tree {
+  "parents": [
+    { "id": "P", "children": [{ "id": "A" }, { "id": "B" }] }
+  ]
+}
+
+@source {
+  parent {
+    > child#a { peer: first(select(& > child#b)); }   /* & is P: A's peer is B */
+  }
+}

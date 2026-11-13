@@ -1,0 +1,8 @@
+/* CASE: Every setting takes a string, quoted as text always is. */
+
+@config {
+  source-id: id;
+  out-dir: 5;
+}
+
+@import source schema "../../source.schema.json";

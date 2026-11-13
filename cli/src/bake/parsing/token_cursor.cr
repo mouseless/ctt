@@ -131,6 +131,8 @@ module Bake::Parsing
           io << ' ' if offset > 0 && token.spaced
           if token.kind.text?
             token.text.inspect(io)
+          elsif token.exact
+            io << '`' << token.text << '`'
           elsif token.kind.name?
             escaped(io, token.text)
           else

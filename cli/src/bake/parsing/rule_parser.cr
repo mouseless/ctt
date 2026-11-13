@@ -23,7 +23,8 @@ module Bake::Parsing
 
       rules = [] of Syntax::Rule
       orders = (parent.try(&.orders) || [] of Syntax::OrderSpec) + [order].compact
-      rule = Syntax::Rule.new(selectors, [] of Syntax::Declaration, first.position, first.comment, orders)
+      parents = parent.try(&.selectors) || [] of Syntax::Selector
+      rule = Syntax::Rule.new(selectors, [] of Syntax::Declaration, first.position, first.comment, orders, parents: parents)
       @parsers.block.parse(rule, rules)
 
       rules

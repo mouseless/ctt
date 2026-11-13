@@ -1,0 +1,14 @@
+- command: bake inspect source 'node#`List<T>`'
+  expected:
+  - nodes:
+    - node: List<T>
+      names:
+      - name: flag
+        history:
+        - standing: true
+          action: edit
+          result: applied
+          value: true
+          rule:
+            selectors:
+            - node#`List<T>`

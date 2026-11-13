@@ -33,7 +33,8 @@ module Bake::Functions
   abstract struct NodeFunction < Function
     abstract def check(call : Syntax::Value, selectors : Baking::SelectorChecker) : Nil
 
-    abstract def nodes(call : Syntax::Value, scope : Domain::Node) : Array(Domain::Node)
+    # `ampersand`: the node `&` stands for, the parent rule's in a nested rule.
+    abstract def nodes(call : Syntax::Value, scope : Domain::Node, ampersand : Domain::Node) : Array(Domain::Node)
   end
 
   # The functions built so far, by name; a call to any other one designed
@@ -62,8 +63,8 @@ module Bake::Functions
   end
 
   # The nodes a call gives from `scope`.
-  def self.nodes(call : Syntax::Value, scope : Domain::Node) : Array(Domain::Node)
-    NODES[call.text].nodes(call, scope)
+  def self.nodes(call : Syntax::Value, scope : Domain::Node, ampersand : Domain::Node = scope) : Array(Domain::Node)
+    NODES[call.text].nodes(call, scope, ampersand)
   end
 
   # Every function the language designs, built or not: a call to another

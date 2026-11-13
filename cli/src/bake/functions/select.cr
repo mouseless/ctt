@@ -15,10 +15,13 @@ module Bake::Functions
       call.selectors.each { |selector| selectors.check_selector(selector) }
     end
 
-    def nodes(call : Syntax::Value, scope : Domain::Node) : Array(Domain::Node)
-      scope.self_and_descendants[1..].select do |node|
-        node.attached? && call.selectors.any?(&.matches?(node, scope))
-      end
+    # A selector holding `&` starts from the node `&` stands for, any other
+    # from the rule's own.
+    def nodes(call : Syntax::Value, scope : Domain::Node, ampersand : Domain::Node) : Array(Domain::Node)
+      call.selectors.flat_map do |selector|
+        from = selector.compounds.any?(&.ampersand) ? ampersand : scope
+        from.self_and_descendants[1..].select { |node| node.attached? && selector.matches?(node, from) }
+      end.uniq!.sort_by!(&.index)
     end
   end
 end

@@ -36,8 +36,18 @@ module Bake::Loading
 
     private def apply(setting : Syntax::Setting, folder : Path) : Nil
       applier = @appliers[setting.name]? || raise UnknownSettingError.new(setting.position, setting.name)
+      check_string(setting)
 
       applier.call(setting, folder)
+    end
+
+    # Every setting takes a string, quoted as text always is.
+    private def check_string(setting : Syntax::Setting) : Nil
+      value = setting.values.first
+      raise Baking::UnquotedTextError.new(value.position, value.text) unless value.literal
+      return unless value.number
+
+      raise Baking::TypeMismatchError.new(value.position, setting.name, ["string"], "a number")
     end
 
     # `source-id: "name";`

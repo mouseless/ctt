@@ -1,0 +1,11 @@
+/* CASE: `@export` takes its trees in a block, as `@import` does. */
+
+@import source schema "../../source.schema.json";
+
+@source tree {
+  "nodes": [{ "id": "Plain" }]
+}
+
+@export {
+  source tree "source.json";
+}

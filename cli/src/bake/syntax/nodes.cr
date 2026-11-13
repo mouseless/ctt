@@ -12,7 +12,8 @@ module Bake::Syntax
   record ConfigBlock, settings : Array(Setting)
   record Setting, name : String, position : Position, values : Array(SettingValue), settings : Array(Setting),
     optional : Bool = false
-  record SettingValue, text : String, position : Position, optional : Bool = false, literal : Bool = false
+  record SettingValue, text : String, position : Position, optional : Bool = false, literal : Bool = false,
+    number : Bool = false
 
   # `@export source tree "source.json";`
   record Export, tree : String, path : SettingValue

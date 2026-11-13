@@ -1,0 +1,10 @@
+match: exact
+expected:
+  source:
+    boxes:
+    - id: Top
+      marked: true
+      inner:
+        marked: true
+        inner:
+          inner: {}

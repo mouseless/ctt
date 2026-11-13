@@ -77,7 +77,7 @@ module Bake::Parsing
     private def literal_value : Syntax::SettingValue
       token = cursor.advance
 
-      Syntax::SettingValue.new(token.text, token.position, literal: true)
+      Syntax::SettingValue.new(token.text, token.position, literal: true, number: token.kind.number?)
     end
 
     private def cursor : TokenCursor

@@ -1,0 +1,21 @@
+/* CASE: A rule never sees its own writes: it tests every node before it writes to any. */
+
+@source schema {
+  boxes: box*;
+
+  box {
+    id: string;
+    marked: mark?;
+    inner: box?;
+  }
+}
+
+@source tree {
+  "boxes": [
+    { "id": "Top", "marked": true, "inner": { "inner": { "inner": {} } } }
+  ]
+}
+
+@source {
+  box.marked > box { marked: auto; }   /* only Top's inner box: the deeper ones weren't marked when tested */
+}

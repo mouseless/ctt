@@ -40,12 +40,17 @@ module Bake::Baking
       value = step.declaration.value
       return exclude(step, node, field, trace) if Functions::LISTS.has_key?(value.text)
 
-      targets = Functions.nodes(value, node)
+      targets = Functions.nodes(value, node, step.rule.ampersand(node))
       list = node.node_type.items.has_key?(field)
       return errors << TooManyNodesError.new(value.position, step.name, node_type, targets) if !list && targets.size > 1
 
       if wrong = targets.find { |target| target.node_type.keyword != node_type }
         return errors << WrongNodeTypeError.new(value.position, step.name, node_type, wrong)
+      end
+
+      if twin = targets.find { |target| !target.twins.empty? }
+        count = twin.twins.size + 1
+        return errors << Domain::AmbiguousRefError.new(value.position, twin.ref_id, count, twin.node_type.keyword, step.name)
       end
 
       targets = node.referenced(field) | targets if list
@@ -63,7 +68,7 @@ module Bake::Baking
     # given out of the list, the nodes staying where they are.
     private def self.exclude(step : Step, node : Domain::Node, field : String, trace : Trace) : Nil
       held = node.referenced(field)
-      kept = held - Functions::Exclude.new.nodes(step.declaration.value, node)
+      kept = held - Functions::Exclude.new.nodes(step.declaration.value, node, step.rule.ampersand(node))
       trace.start_field(node, step.name)
       return trace.record(node, step, Output::Explainer::REMOVED, unchanged: true) if kept.size == held.size
 

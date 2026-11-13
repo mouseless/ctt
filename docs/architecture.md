@@ -337,8 +337,9 @@ block:
 
 - it goes last in `nodes`
 - it gets its required defaults only when `auto` builds it
-- a renewal detaches the old one, which keeps its place there, so a replay's
-  indexes still match
+- a renewal keeps the node, dropping what the tree held for it, its child nodes
+  too (`ChildNodes.renew`), while what rules gave it stays (`Node#ruled`,
+  `Node#built?`)
 - `exclude()`, `empty` or `none` removes it for good (`Tree#remove`), dropping
   it from every ref naming it
 - a list's item takes the next number its owner gives the list

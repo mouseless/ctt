@@ -16,7 +16,7 @@ module Bake::Domain
     end
 
     def self.kebab(pascal : String) : String
-      pascal.gsub(/(?<=[a-z0-9])([A-Z])/, "-\\1").downcase
+      pascal.gsub(/(?<=[a-z0-9])([A-Z])/, "-\\1").gsub(/(?<=[A-Z])([A-Z][a-z])/, "-\\1").downcase
     end
 
     # What names that find each other share: `order-line` and `OrderLine`

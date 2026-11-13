@@ -1,0 +1,21 @@
+/* CASE: A node type's name kebab-cases a run of capitals before its last one: `UIData` is `ui-data`. */
+
+@import source schema "./source.schema.json";
+
+@source schema {
+  ui-data { note: string?; }      /* adds to the file's UIData */
+  xml-parser { flag: boolean?; }  /* XMLParser */
+  order-v2 { flag: boolean?; }    /* OrderV2 */
+}
+
+@source tree {
+  "items": [{ "id": "A" }],
+  "parsers": [{ "id": "P" }],
+  "orders": [{ "id": "O" }]
+}
+
+@source {
+  ui-data { note: "n"; title: "t"; }
+  xml-parser { flag: true; }
+  order-v2 { flag: true; }
+}

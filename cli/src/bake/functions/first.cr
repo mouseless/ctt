@@ -18,8 +18,8 @@ module Bake::Functions
       end
     end
 
-    def nodes(call : Syntax::Value, scope : Domain::Node) : Array(Domain::Node)
-      Functions.nodes(call.args.first, scope).first(1)
+    def nodes(call : Syntax::Value, scope : Domain::Node, ampersand : Domain::Node) : Array(Domain::Node)
+      Functions.nodes(call.args.first, scope, ampersand).first(1)
     end
   end
 end

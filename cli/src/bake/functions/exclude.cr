@@ -46,8 +46,8 @@ module Bake::Functions
     end
 
     # The nodes its calls give from `scope`, for a list of nodes.
-    def nodes(call : Syntax::Value, scope : Domain::Node) : Array(Domain::Node)
-      call.args.flat_map { |argument| Functions.nodes(argument, scope) }
+    def nodes(call : Syntax::Value, scope : Domain::Node, ampersand : Domain::Node = scope) : Array(Domain::Node)
+      call.args.flat_map { |argument| Functions.nodes(argument, scope, ampersand) }
     end
 
     def apply(held : Array(JSON::Any)?, values : Array(JSON::Any)) : JSON::Any?
