@@ -23,7 +23,8 @@ as `bake unbuilt`, runs today.
 | `rel(type, role)`                     | a relation         | `select(...)`, `first(select(...))`, `none` |
 
 - target schemas and trees, `@target schema { ... }`, `@target tree { ... }`,
-  `@import target ...`, and `target-id`
+  `@import target ...`, and `target-id`; as in a `@source schema`, an attribute
+  at a block's top level is the root's: `@target schema { pages: page*; }`
 - in a `@source schema`, inline JSON Schema (a block starting with a string),
   and a node type inside another, named after both: `column` inside `data-table`
   is `data-table--column`
@@ -82,6 +83,8 @@ On a target, every subtype selector reads the node's source; `~` there is
 
 ## Functions
 
+### Calls
+
 | Function                                                     | Gives                                               |
 | ------------------------------------------------------------ | --------------------------------------------------- |
 | `select()` anywhere else                                     | nodes, merging as a list; never warns `reads-later` |
@@ -100,9 +103,13 @@ On a target, every subtype selector reads the node's source; `~` there is
 | `from-keys(keys, object)`                                    | an object, each key's value, or the key itself      |
 
 A text function applied to a list maps over it, and `words()` and `split()`
-flatten. A custom property is set in `@config` or by a rule on its nodes and
-inherited below; a target rule sees what source rules added, the source pass
-running first. A rule reading every `add()` comes after them, `!global max`:
+flatten.
+
+### Custom properties
+
+A custom property is set in `@config` or by a rule on its nodes and inherited
+below; a target rule sees what source rules added, the source pass running
+first. A rule reading every `add()` comes after them, `!global max`:
 
 ```bake unbuilt
 @config { --locale-keys: empty !default; }

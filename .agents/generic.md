@@ -69,6 +69,12 @@ review. Then wait for the go, which settles any review left open.
   the full suite, then a real refactor before moving on. Report and let the
   case's author weigh in first. Urgency never licenses a fix before a failing
   test proves it's needed.
+- **Edge cases on the way are in scope; anything broader is flagged.** TDD
+  starts from the set of cases a task names. An edge case met on the way, one
+  the same behaviour must get right (one long section a cap would cut, a pattern
+  matching only the first line), gets its own failing case and fix, one at a
+  time, without asking: that isn't widening the scope. Anything realized that
+  broadens the scope or changes a spec is flagged and waits for the user.
 - **A redesign spanning several cases gets a checkpoint before any code:**
   rewrite spec, tests and docs, confirm red against the old code, mark every
   touched case pending so the suite is green, and stop for review. Track the

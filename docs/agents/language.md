@@ -75,8 +75,11 @@ is `ui-data`); its root properties are the tree's top attributes. An array of
 `$type` is a reference, one to `#/$defs/$Mark` a mark; `default` fills in a
 required attribute.
 
+### Attribute types
+
 In a `@source schema` block, a node type lists its attributes, `?` optional, `*`
-a list:
+a list; an attribute at the block's top level is the root's, as `types: type*;`
+would be:
 
 | Attribute type                           | Holds                            | A rule gives it                          |
 | ---------------------------------------- | -------------------------------- | ---------------------------------------- |
@@ -87,16 +90,20 @@ a list:
 | `ref(type)`                              | a reference to a node            | `first(select(...))`, `none`             |
 | any of these `*`                         | a list; each rule adds to it     | items, `exclude(...)`, `empty`, `none`   |
 
+### Required, auto and empty
+
 A required attribute needs a value by the end of the run, `required-missing`;
 only a run checks it, as `bake check` doesn't run rules. `auto` gives a missing
 attribute its default, and on one with none asks a later rule for a value; a
 later `none` cancels that. `auto` builds a child node with its defaults; a block
-builds it with only what the block gives. Either way, a required attribute with
-no default must come from a rule, or the run ends `required-missing`: `ui-route:
-auto;` with a required `path` and no rule giving it. `empty` gives `""`, `0`,
-`[]`, `{}` or an empty node; a boolean, a single ref, an enum and a union have
-none, a `type-mismatch`. A list of marks takes a type, never a literal: `mark*`
-and `mark(false)*` are `invalid-type`.
+builds it with only what the block gives, its ID generated when it gives none.
+Either way, a required attribute with no default must come from a rule, or the
+run ends `required-missing`: `ui-route: auto;` with a required `path` and no
+rule giving it. `empty` gives `""`, `0`, `[]`, `{}` or an empty node; a boolean,
+a single ref, an enum and a union have none, a `type-mismatch`. A list of marks
+takes a type, never a literal: `mark*` and `mark(false)*` are `invalid-type`.
+
+### IDs and parents
 
 A node's ID is its `id` (`@config { source-id: "name"; }` names another), a
 string, read-only (`id-edited`). `[x]` and `attr(x)` read an attribute by its
@@ -108,6 +115,8 @@ list until it's emptied; a message shortens it, e.g. `Order.xd70be5`. Every node
 holds its parent in a shadow attribute named after the parent's type, which
 selectors and `attr()` read but no rule gives.
 
+### Loading a tree
+
 To see the node types a schema file holds, ask `bake inspect source '*'`: each
 node comes with its `type`.
 
@@ -117,6 +126,8 @@ missing, a value of the wrong type is a `type-mismatch`, a tree with no schema
 `ambiguous-ref`.
 
 ## Selectors
+
+### Subtype selectors
 
 | Selector                          | Matches                                             |
 | --------------------------------- | --------------------------------------------------- |
@@ -133,11 +144,6 @@ missing, a value of the wrong type is a `type-mismatch`, a tree with no schema
 | `[owner.entity]`, `[owner[rank]]` | across a ref, a child node or the parent            |
 | `parameter[method#update]`        | its parent: a shadow attribute named after its type |
 | `parameter[method[type#order]]`   | brackets nest at any depth: its method's parent     |
-| `type.entity method#delete`       | a space: a node at any depth under another          |
-| `type > ui-route`, `::x > *`      | `>`: one step to a child node                       |
-| `type::sort-by -> property`       | `->`: one step across a ref                         |
-| `a, b`                            | either; each selector its own path in `inspect`     |
-| `& > method`, `&.query`           | `&`: the parent rule's node, in a nested rule       |
 
 `.x` on a primitive is an error: write `[x]`. Subtype selectors after a value
 are an error, `selector-on-value`, in brackets or parentheses alike: `[rank#x]`,
@@ -145,7 +151,19 @@ are an error, `selector-on-value`, in brackets or parentheses alike: `[rank#x]`,
 missing attribute fails every matcher. A rule naming no type warns where `.x`
 meets a value, skipping that node type.
 
+### Combinators and lists
+
+| Selector                     | Matches                                         |
+| ---------------------------- | ----------------------------------------------- |
+| `type.entity method#delete`  | a space: a node at any depth under another      |
+| `type > ui-route`, `::x > *` | `>`: one step to a child node                   |
+| `type::sort-by -> property`  | `->`: one step across a ref                     |
+| `a, b`                       | either; each selector its own path in `inspect` |
+| `& > method`, `&.query`      | `&`: the parent rule's node, in a nested rule   |
+
 ## Declarations
+
+### Values
 
 | Declaration                            | Effect                                           |
 | -------------------------------------- | ------------------------------------------------ |
@@ -158,15 +176,20 @@ meets a value, skipping that node type.
 | `aliases: empty;`                      | the type's empty value: `""`, `0`, `[]`, `{}`    |
 | `sort-by: first(select(property#id));` | a ref to a node                                  |
 
+### Rules and blocks
+
 A rule naming no type gives an attribute only to node types that have it. A
 nested rule selects relative to its parent; in a node's `{ ... }` block, it
 selects from the node the block builds. A `{ ... }` on a node that has the child
 node already renews it, dropping what the tree held, keeping what rules gave;
-selecting the node edits it instead. A list item's ID given twice is
-`duplicate-id`. Commas make a list, no brackets (`bracket-list`); `auto`,
-`none`, `empty` and a call stand alone. Strings take double quotes, never joined
-side by side: `concat()` joins them. A dotted path, `ui-route.path:`, is a
-syntax error: write it in the child node's block.
+selecting the node edits it instead.
+
+### Lists and wrong values
+
+A list item's ID given twice is `duplicate-id`. Commas make a list, no brackets
+(`bracket-list`); `auto`, `none`, `empty` and a call stand alone. Strings take
+double quotes, never joined side by side: `concat()` joins them. A dotted path,
+`ui-route.path:`, is a syntax error: write it in the child node's block.
 
 Several values on a single attribute fail the run, `too-many-values`. A value of
 a type its attribute doesn't take, from a rule or a tree, is `type-mismatch`:
@@ -211,8 +234,9 @@ A build of its own sheets needs no layers.
 - `!` goes before `{` on an at-rule, a rule or a node, or before a declaration's
   `;`; deeper orders take what they leave out. Parts, each optional: a tier, a
   level, an offset: `min`, `max`, `absolutemin`, `absolutemax`, `+10`, or both
-  (`max-5`), within ±5000 (`order-out-of-bounds`). `!global +5` ignores tier,
-  phase and level.
+  (`max-5`), within ±5000 (`order-out-of-bounds`). Several go together, a tier
+  and an offset in `rank: 2 !main max;`. `!global +5` ignores tier, phase and
+  level.
 - A name alone is a tier or a level by the axis it's defined on, the built-ins
   too: `!main` is the main tier, `!base` the base level, `!theme override` both.
 - `index: first | last | after(x) | before(x);` places a layer; one naming no
@@ -234,6 +258,6 @@ winning: `source-id` and `out-dir`. An unknown one is `unknown-name`.
 A run reports every error it finds, each at its file, line and column, with its
 code and often "did you mean". The run stops after the first stage with an
 error: the sheets, the schema, the tree, the rule checks, the run. Warnings fail
-too with `--mode production`. Run `bake check` for a fast check without running
-rules; when a rule doesn't do what you expect, ask `bake inspect`
-([inspect.md](inspect.md)).
+too with `--mode production`. `bake check` is fast and runs no rules, so it
+reports every error but the run's own, such as `required-missing`; when a rule
+doesn't do what you expect, ask `bake inspect` ([inspect.md](inspect.md)).

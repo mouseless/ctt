@@ -71,6 +71,19 @@ $ bake help --search "unquoted text"
 Text without quotes, in an attribute selector or as a value, ...
 ```
 
+Several sections running past 3,000 characters print as their headings alone,
+each with its command, so a word more narrows them:
+
+```text
+$ bake help --search "custom property"
+
+13 sections hold 'custom property'; add a word, or open one:
+## sheet: Names ('bake help sheet')
+## selector: Subtype selectors ('bake help selector')
+## declaration: Declaration ('bake help declaration')
+...
+```
+
 `@require` and `@import` paths not starting with `./`, `../` or `/` are looked
 up in each `--lib`, then `BAKE_LIB` (split like `PATH`).
 

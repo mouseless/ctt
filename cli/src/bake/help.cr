@@ -59,7 +59,11 @@ module Bake
       "CAUTION"   => {"x", Colorize::ColorANSI::Red},
     }
     HEADING = /^#+ [^\n]*/m
-    SNIPPET = /``[^\n]+?``|`[^`\n]+`/
+
+    # The most several sections a search finds print whole, in characters;
+    # past it, their headings alone.
+    SEARCH_LIMIT = 3_000
+    SNIPPET      = /``[^\n]+?``|`[^`\n]+`/
 
     WIDTH        = 80
     LIST_ITEM    = /^ *(?:[-*]|\d+\.) /
@@ -102,8 +106,15 @@ module Bake
           .map { |section| found_section(topic.name, doc, section) }
       end
       return nil if found.empty?
+      return headings(words, found) if found.size > 1 && found.sum(&.size) > SEARCH_LIMIT
 
       found.join('\n')
+    end
+
+    # Sections too many to print: their headings alone, each with the command
+    # printing its topic, so another word narrows them.
+    private def headings(words : String, found : Array(String)) : String
+      "#{found.size} sections hold '#{words}'; add a word, or open one:\n" + found.join { |section| section.lines.first + "\n" }
     end
 
     # A doc's markdown cut before each heading, a `#` line in code being none.

@@ -15,7 +15,8 @@ bake help [<topic>] [--search <words>]
   no agents' version is for people, and refused.
 - `help --search <words>` prints only the sections holding every word, across
   the agents' docs or in the topic given, each under its topic: read those
-  before a whole topic.
+  before a whole topic. Several sections past 3,000 characters print as their
+  headings alone: add a word, or open one topic.
 - `check` checks the sheets and schemas without importing trees or running
   rules: fast, for every change.
 - `<entry>`: a sheet, or a folder holding `main.bake`; the current folder by

@@ -24,6 +24,7 @@ before pages matter.
 | 2026-11-13   | 48,206 | 30    | 212 s | E 24/24 | B2 10/10 | skipped      | fixed |
 | 2026-11-13-2 | 48,686 | 21    | 208 s | E 24/24 | B2 10/10 | commented    | fixed |
 | 2026-11-13-3 | 29,842 | 11    | 185 s | E 24/24 | B2 10/10 | skipped      | fixed |
+| 2026-11-13-4 | 31,770 | 16    | 146 s | E 24/24 | B2 10/10 | skipped      | fixed |
 
 How to read it is under [Runs](#runs).
 
@@ -289,3 +290,20 @@ with `inspect --id --misses` and moved `!override` to the team's removal. The
 agent printed `bake help`, `language`, `cli`, `inspect`, `unbuilt` and
 `examples`; its tries at `layer` and `schema` were refused in one line each. A
 check of the transcript found no file read outside the run folder.
+
+2026-11-13-4: rerun after the third run's gaps were fixed: a miss names a node's
+parent, not its owner, an `--id` naming a node then a selector hints at the
+selector, `bake help --search` prints only the sections holding the words, an
+agent's index lists only the topics it opens, and task C writes `c/main.bake` of
+its own. Base 29,025 tokens, 2 s. Per task: E 14,465 net tokens, 8 tools, 41 s;
+B2 1,798, 0, 21 s; C 11,914, 5, 59 s; D 3,593, 3, 25 s. Cost held at the third
+run's, C spending more to check its source marks with `inspect`. E baked clean
+on the first try with a later tier and answered its question with the key's
+line, now `expected its parent to match ...`. B2 scored 10 of 10 from what E had
+read, citing the new lines on `type-mismatch` and `required-missing`. C searched
+`updater` and `locale` before writing, kept its own sheet's source marks live
+and its target blocks skipped, and E's bake stayed clean. D found both causes
+with `inspect --id --misses` and moved `!override` to the team's removal. The
+agent printed `bake help`, `language`, `cli`, `inspect`, `examples` and
+`unbuilt`, and searched twice; no person's topic. A check of the transcript
+found no file read outside the run folder.

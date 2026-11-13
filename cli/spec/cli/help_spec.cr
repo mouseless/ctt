@@ -119,7 +119,24 @@ describe "bake help" do
   it "searches the one topic given" do
     actual = cli(["help", "selector", "--search", "unquoted text"], scratch_dir)
 
-    actual.output.scan(/^## (\w[\w-]*):/).map(&.[1]).uniq.should eq(["selector"])
+    actual.output.scan(/^## (\w[\w-]*):/m).map(&.[1]).uniq.should eq(["selector"])
+  end
+
+  it "lists only the headings when the sections found run past 3,000 characters" do
+    actual = cli(["--agent", "help", "--search", "custom property"], scratch_dir)
+
+    actual.code.should eq(0)
+    first, *rest = actual.output.lines
+    first.should match(/\A\d+ sections hold 'custom property'; add a word, or open one:\z/)
+    rest.should_not be_empty
+    rest.each(&.should(start_with("## ")))
+  end
+
+  it "prints one section whole, however long" do
+    actual = cli(["help", "selector", "--search", "unquoted text"], scratch_dir)
+
+    actual.output.should start_with("## selector: Subtype selectors ('bake help selector')\n")
+    actual.output.should contain("Text is always quoted")
   end
 
   it "says when no section holds the words" do

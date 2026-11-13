@@ -29,6 +29,8 @@
 |             |                                                           | built, syntax too                               |
 | first       | [agents/cli.md](agents/cli.md)                            | running bake, and the YAML it                   |
 |             |                                                           | prints                                          |
+| first       | `bake help --search <words>`                              | before printing any whole                       |
+|             |                                                           | topic                                           |
 | when needed | [agents/inspect.md](agents/inspect.md)                    | a rule that doesn't do what                     |
 |             |                                                           | you expect                                      |
 | when needed | [agents/examples.md](agents/examples.md)                  | whole sheets, in and out: one                   |
@@ -44,8 +46,7 @@
 |             | [plugins.md](plugins.md), [packages.md](packages.md)      | using it                                        |
 
 What isn't built fails with "not supported yet", so don't plan a sheet that must
-run today around it. Before printing a whole topic, `bake help --search <words>`
-prints only the sections holding them.
+run today around it.
 
 </details>
 
