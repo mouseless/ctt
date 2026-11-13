@@ -101,7 +101,7 @@ A node's attributes are built as its [schema](schema.md) says:
 | ------------------------------ | ------------------------------------------------------- |
 | a primitive                    | never: target rules configure it                        |
 | a required, concrete node type | by itself, its source the parent's unless mapped        |
-| a required `any`               | as the node type a target rule gives                    |
+| a required `any`               | as the node type a target rule gives, on the parent's   |
 | an optional node type          | only when a target rule gives it: `auto`, `{ ... }`     |
 | an optional `any`              | only when a target rule gives it a node type, or `auto` |
 | a list                         | empty, map rules adding its items                       |
@@ -188,6 +188,8 @@ Built only when a target rule gives it a node type, or `auto`, which asks for it
 and leaves the node type to another rule, as a required `any` does:
 
 ```css
+@layer { tier { theme { index: after(main); } } }
+
 @target schema {
   page { aside: any?; }
   badge { text: string?; }

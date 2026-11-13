@@ -154,8 +154,9 @@ configured value goes in a later tier:
 ```
 
 A [custom property](function.md#var) has no phase: it's set before its tier's
-builds, read or not, so both phases see it, and one reading a value its tier
-configures [warns](errors.md#reads-later):
+builds, read or not, so both phases see it, and it reads what earlier tiers
+left, never a mark its own tier builds; one reading a value its tier configures
+[warns](errors.md#reads-later):
 
 ```css
 class { --label: attr(rank); }   /* warns: rank is configured in main, after it */
@@ -220,10 +221,11 @@ dialog::content > * { data: context-data !default { key: "parent"; } }   /* only
 
 ### A list of child nodes
 
-Each `{ ... }` adds an item, an ID left out generated, one given twice a [build
-error](errors.md#duplicate-id). A rule edits or [excludes](function.md#exclude)
-an item by selecting it; on a target, [map rules](target.md#map-rules) exclude
-theirs the same way:
+Each `{ ... }` adds an item, an ID left out generated, one given twice a
+[build error](errors.md#duplicate-id). A rule edits or
+[excludes](function.md#exclude) an item by selecting it, a source rule or a
+[map rule](target.md#map-rules), whose lists hold source nodes as `select()`
+gives them; a target rule never does:
 
 ```css
 class#order { tags: { id: "new"; }, { text: "Sale"; } }   /* adds two */
@@ -235,9 +237,12 @@ class#order { tags: exclude(select(> tag#new)); }         /* takes it out */
 
 A JSON object given to a node's place, literal or what a function gives, adds
 the node in the build phase and sets its attributes from the JSON in the
-configure phase, as the tree reads JSON, checked against its type. A node, in
-turn, reads as its JSON, never holding its [parent](tree.md#parent), wherever an
-object goes, a function's argument or a node's place:
+configure phase, as the tree reads JSON, checked against its type, its type's
+defaults filled in: JSON written in a sheet is a node's whole data, so it
+needn't repeat them, while a `{ ... }` block gives only what it says.
+
+A node, in turn, reads as its JSON, never holding its [parent](tree.md#parent),
+wherever an object goes, a function's argument or a node's place:
 
 ```css
 page { footer: { "text": "©" }; }                                        /* literal */

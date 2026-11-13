@@ -135,7 +135,7 @@ A rule's [`@error`](rule.md#error) matched a node; the message is the rule's
 own, after the node it matched.
 
 ```css
-method.api-action([method="GET"]):has(> parameter.from-body) {
+method.api-action([http-method="GET"]):has(> parameter.from-body) {
   @error "a GET action can't take a body";
 }
 ```
@@ -192,7 +192,8 @@ An extension selector, `.x`, on primitive data, a primitive, a list of them or
 `json`, which `[x]` tests, or on a relation's side, which `..x` selects
 ([Cross-link](cross-link.md#reading)). In a compound selector naming no type,
 it's a warning, an error in a production build, on each node type where `x`
-holds a value, which the rule skips, as it skips one lacking `x`.
+holds a value or is a relation's side, which the rule skips, as it skips one
+lacking `x`.
 
 ```css
 class.rank { note: "ranked"; }
@@ -295,7 +296,7 @@ column where it stops being valid.
 ```
 
 ```text
-source.json:1:31: error: unexpected token ']' [invalid-json]
+source.json:1:33: error: unexpected token ']' [invalid-json]
 ```
 
 Correct the file; a trailing comma, as here, is the usual cause:
@@ -498,10 +499,10 @@ class { rank: 1 !absolutemax; }
 A warning: a rule reading a mark or a child node that a rule at the same order
 builds later, an attribute that one edits later, or a custom property that an
 [`add()`](function.md#add) changes later, as the rule never sees it. So is a
-build reading an attribute that a configure in its tier edits, since configures
-run after the tier's builds. It points at the selector, or at the `var()`, and
-names the rule giving the value, a block's by its `{`. A
-[`select()`](function.md#select) never warns, on purpose.
+build, or a custom property, reading an attribute that a configure in its tier
+edits, since configures run after the tier's builds. It points at the selector,
+or at a custom property's value, and names the rule giving the value, a block's
+by its `{`. A [`select()`](function.md#select) never warns, on purpose.
 
 ```css
 @source {
@@ -522,6 +523,8 @@ reading first is the intent; for a build reading a configure, a later tier
 ([Layer](layer.md#run-flow)):
 
 ```css
+@layer { tier { theme { index: after(main); } } }
+
 @source {
   class.entity method#delete !+10 { dangerous: auto; }
   class#order { entity: auto; }
@@ -555,9 +558,10 @@ main.bake:3:3: error: :root is missing 'title', but the schema requires it [requ
 main.bake:7:17: error: class 'Order' is missing 'sort-by', but this rule requires it [required-missing]
 ```
 
-Give it in a rule, or a default in its schema:
+Give it in a rule, `auto` with a default in its schema, or the value itself:
 
 ```css
+@target { :root { title: "Pages"; } }
 @target { page { path: kebab(attr(id)); } }
 @source { class#order { sort-by: first(select(property#id)); } }
 ```
@@ -610,21 +614,21 @@ Give the role another name:
 ## `selector-on-value`
 
 Subtype selectors after an attribute holding a value, not a node, in `.x(...)`
-or `[x ...]`: a mark, a primitive or a list of either
+or `[x ...]`: a mark, a primitive, a list of either, or `json`
 ([Selector](selector.md#subtype-selectors)). In a compound selector naming no
 type, it's a warning, an error in a production build, on each node type where
 `x` holds a value, which the rule skips, as it skips one lacking `x`.
 
 ```css
 class.entity([id="x"]) { note: "entity"; }
-class.tags([id="x"]) { note: "tagged"; }
+class.keywords([id="x"]) { note: "tagged"; }
 class[rank.ranked] { note: "ranked"; }
 [ui-data[visible]] { note: "visible"; }   /* ui-data: a child node on property, a string on method */
 ```
 
 ```text
 main.bake:1:14: error: 'entity' is a mark, not a node; selectors after it test nothing [selector-on-value]
-main.bake:2:12: error: 'tags' is a list of marks, not nodes; selectors after it test nothing [selector-on-value]
+main.bake:2:16: error: 'keywords' is a list of marks, not nodes; selectors after it test nothing [selector-on-value]
 main.bake:3:11: error: 'rank' is a number, not a node; selectors after it test nothing [selector-on-value]
 main.bake:4:9: warning: 'ui-data' is a string on method, not a node; selectors after it test nothing [selector-on-value]
 ```
@@ -633,7 +637,7 @@ Test the value itself, or name the type where `x` holds a node:
 
 ```css
 class.entity { note: "entity"; }
-class[tags~="x"] { note: "tagged"; }
+class[keywords~="x"] { note: "tagged"; }
 class[rank] { note: "ranked"; }
 property[ui-data[visible]] { note: "visible"; }
 ```
@@ -852,54 +856,54 @@ class::ui-route > * { path: "orders"; }
 An at-rule, a node type, a data type, a tier, a level, a function or a setting
 that nothing defines. The message names the closest known one, when one is
 close, and for a node type also lists the schema's: its only one, all of a few,
-or the five closest of a schema with more, with how many it has in all. A name
-is close within two edits, letters added, removed or changed; the closest are
-the fewest edits away, a tie in the schema's order.
+or the five closest of a schema with more, with how many it has in all.
+
+A name is close within two edits, letters added, removed or changed; the
+closest are the fewest edits away, a tie in the schema's order. In a schema of
+seven node types:
 
 ```css
-@sorce { class { entity: auto; } }
+@source schema {
+  class { title: strng; }
+  method {}
+  card {}
+  grid {}
+  image {}
+  list {}
+  table {}
+}
+
+@sorce { class { title: "x"; } }
+@source { clas { title: "x"; } }
+@source { slider { title: "x"; } }
+@source !them { class { title: "x"; } }
 ```
+
+Each [stage](#errors) stops the run, so these come over several runs, a stage
+at a time:
 
 ```text
-main.bake:1:1: error: unknown at-rule '@sorce'; did you mean '@source'? [unknown-name]
-```
-
-A node type, in a sheet that otherwise reads:
-
-```css
-@source { clas { entity: auto; } }
-```
-
-```text
-main.bake:1:11: error: unknown node type 'clas'; did you mean 'class'? The schema's node types are class and method [unknown-name]
-```
-
-<!-- TODO this happens all the time, merge them into description -> fault(s) -> message(s) -> fix(es) flow, a single flow, and do it for all messages -->
-A data type is named a type, with no list:
-
-```css
-@source schema { class { title: strng; } }
-```
-
-```text
-main.bake:1:33: error: unknown type 'strng'; did you mean 'string'? [unknown-name]
-```
-
-With none close, in a schema of seven node types:
-
-```css
-@source { slider { visible: true; } }
-```
-
-```text
-main.bake:1:11: error: unknown node type 'slider'; the closest node types are grid, list, card, image and table (7 in all) [unknown-name]
+main.bake:11:1: error: unknown at-rule '@sorce'; did you mean '@source'? [unknown-name]
+main.bake:2:18: error: unknown type 'strng'; did you mean 'string'? [unknown-name]
+main.bake:12:11: error: unknown node type 'clas'; did you mean 'class'? The closest node types are class, card, list, grid and image (7 in all) [unknown-name]
+main.bake:13:11: error: unknown node type 'slider'; the closest node types are grid, list, class, card and image (7 in all) [unknown-name]
+main.bake:14:10: error: unknown tier or level 'them' [unknown-name]
 ```
 
 Correct the spelling, or define the name: a node type in a [schema](schema.md),
 a tier or a level in [`@layer`](layer.md):
 
 ```css
-@source { class { entity: auto; } }
+@layer { tier { theme { index: after(main); } } }
+
+@source schema {
+  class { title: string; }
+  slider { title: string?; }
+}
+
+@source { class { title: "x"; } }
+@source { slider { title: "x"; } }
+@source !theme { class { title: "x"; } }
 ```
 
 ## `unquoted-text`

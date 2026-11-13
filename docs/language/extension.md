@@ -42,7 +42,7 @@ mark ──┬──────────────────────
   class {
     entity: mark?;
     route: mark(string)?;
-    tags: mark(string)*;
+    keywords: mark(string)*;
   }
 }
 ```
@@ -65,8 +65,8 @@ Only `true` marks a boolean mark, so `auto` keeps `mark(false)` unmarked. A mark
 selects while it's [truthy](selector.md#subtype-selectors): `0`, `""` and an
 empty list of marks don't.
 
-`tags` above is a [list](attribute.md#lists) of marks, which takes a type, never
-a literal: `mark*`, which would hold `true` alone, and `mark(false)*` are
+`keywords` above is a [list](attribute.md#lists) of marks, which takes a type,
+never a literal: `mark*`, which would hold `true` alone, and `mark(false)*` are
 [errors](errors.md#invalid-type).
 
 Rules give marks in the [build phase](declaration.md#phases), so a configure in
@@ -100,7 +100,7 @@ value.
       "properties": {
         "entity": { "$ref": "#/$defs/$Mark" },
         "route": { "$ref": "#/$defs/$Mark", "type": "string" },
-        "tags": { "type": "array", "items": { "$ref": "#/$defs/$Mark", "type": "string" } },
+        "keywords": { "type": "array", "items": { "$ref": "#/$defs/$Mark", "type": "string" } },
         "hidden": { "$ref": "#/$defs/$Mark", "default": false }
       }
     }

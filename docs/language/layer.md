@@ -196,8 +196,9 @@ lower of two middle levels.
 > A rule never sees what another rule writes later at the same order, nor a
 > build what a configure in its tier edits; the run
 > [warns](errors.md#reads-later) at the selector. Any other order between two
-> rules says which runs first, and never warns. Nor does a rule see its own
-> writes: it tests every node it may hit before it writes to any.
+> rules says which runs first, and never warns, but for that build. Nor does a
+> rule see its own writes: it tests every node it may hit before it writes to
+> any.
 
 ---
 

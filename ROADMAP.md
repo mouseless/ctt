@@ -299,6 +299,9 @@ the exports write the playground's `*.page.json` and `locale.*.json` (baked's
   it, even before a cache uses them
 - `target-id`, naming the attribute holding a target node's ID, as `source-id`
   does the source's ([tree.md](docs/language/tree.md#id))
+- settle then: the error a target rule's `exclude(select(...))` gives, since
+  only source and map rules take it; and whether a language no rule added a key
+  for writes `{}` or no file ([examples.md](docs/examples.md#locale))
 
 ## bake: Heavy Probe
 

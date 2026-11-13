@@ -70,7 +70,8 @@ it; it must be a [string](errors.md#invalid-type), and it's
 [read-only](errors.md#id-edited).
 
 Any other node gets a generated ID: on a node type not declaring ID, or where a
-node has none, even if the schema requires it or gives it a default:
+node has none, even if the schema requires it, which a generated one fills, or
+gives it a default:
 
 ```json
 { "id": "Order", "tags": [{ "text": "sale" }] }
@@ -100,8 +101,9 @@ class#order { tags: { text: "c"; }; }                       /* c 2 */
 
 A generated ID is unique among its siblings. It's a shadow attribute, as the
 [parent](#parent) is: a selector tests it and `attr()` reads it, while no rule
-gives it and the node's JSON never holds it. Only an exported ref to such a node
-writes it, as its value, and as the node's ID when the node is exported too:
+gives it and the node's JSON never holds it, even where it fills a required ID.
+Only an exported ref to such a node writes it, as its value, and as the node's
+ID when the node is exported too:
 
 ```text
 :root
@@ -122,9 +124,10 @@ in a rule is unknown:
 }
 ```
 
-A selector's `#cancel` finds a node by its ID, a given one matched as
-[names](selector.md) are and a generated one by a prefix of 6 lowercase hex
-digits at least, while `[id="Cancel"]` matches an ID's text exactly:
+A selector's `#cancel` finds a node by its own ID: a node with a given one as
+[names](selector.md) match, and only a node with a generated one by a prefix of
+6 lowercase hex digits at least, while `[id="Cancel"]` matches an ID's text
+exactly:
 
 ```css
 method#cancel            /* Cancel, cancel */

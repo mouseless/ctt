@@ -14,7 +14,7 @@ class.entity method#delete[id^="Del"]
 │     │      │     │      └ attribute selector
 │     │      │     └ ID selector
 │     │      └ type selector: a node type
-│     └ extension selector: a mark or a child node, [entity]
+│     └ extension selector: a mark, a child node, or a node it reaches, [entity]
 └ type selector; a space walks down to a node under it
 ```
 
@@ -23,13 +23,28 @@ class.entity method#delete[id^="Del"]
 > Selectors keep CSS's names, but a tree has nodes and extensions where a
 > document has elements and classes, so the names built on those change:
 >
-> | CSS               | Here               | Why                                            |
-> | ----------------- | ------------------ | ---------------------------------------------- |
-> | element type      | node type          | a tree holds nodes, not elements               |
-> | subclass selector | subtype selector   | it narrows a node type to some of its nodes    |
-> | class selector    | extension selector | `.x` tests an extension, not a class           |
-> | pseudo-class      | pseudo-extension   | `:x` tests what acts as an extension, unstored |
-> | pseudo-element    | pseudo-node        | `::x` is an attribute acting as a node         |
+> | CSS               | Here               | Why                                           |
+> | ----------------- | ------------------ | --------------------------------------------- |
+> | element type      | node type          | a tree holds nodes, not elements              |
+> | subclass selector | subtype selector   | it narrows a node type to some of its nodes   |
+> | class selector    | extension selector | `.x` tests an extension, or a node it reaches |
+> | pseudo-class      | pseudo-extension   | `:x` is a test by name, or a long form        |
+> | pseudo-element    | pseudo-node        | `::x` is an attribute acting as a node        |
+>
+> A few meanings change too:
+>
+> | CSS                   | Here                       | Why                                          |
+> | --------------------- | -------------------------- | -------------------------------------------- |
+> | `#x`, exact           | `#x`, a name               | case aside, dashes dropped, as names match   |
+> | `[x]`, presence       | `[x]`, truthiness          | defaults fill required attributes in         |
+> | `*`, any element      | `*`, any node but `:root`  | the top node is no node type's               |
+> | `~=`, a word          | `~=`, a list's item        | attributes hold lists, not words             |
+> | `~`, later siblings   | `~`, source nodes only     | a target node is matched once, when built    |
+> | `:x`, a pseudo-class  | `:x`, a node type too      | short for `:source-type(x)`, on a target     |
+> | a test on the element | on a target, on its source | `.x`, `#x`, `[x]` and `:has()` read it       |
+> | `content`, generated  | `content`, the place       | it gives what a place holds, a node too      |
+> | `!important`          | `!` and an order           | an order places a rule, never only raises it |
+> | `@layer`, one list    | `@layer`, tiers and levels | two axes, each entry placed by `index`       |
 
 As in CSS, a selector list holds complex selectors, a complex selector is
 compound selectors joined by combinators, and a compound selector is a type
@@ -78,7 +93,9 @@ class.entity {
 ```
 
 A type selector names a node type of the tree the rule walks. `*`, the universal
-selector, or none means any node but `:root`: `.entity` is `*.entity`.
+selector, or none means any node but `:root`: `.entity` is `*.entity`, while
+`:root` alone is the top node. A compound selector is never empty: it holds a
+type selector, `&`, a subtype selector or a pseudo-node at least.
 
 `&` is the parent rule's node, as [scope](#scope) says. A type selector before
 it narrows it, where the parent names none; anywhere else, it's an
@@ -228,19 +245,21 @@ wouldn't do, since the schema's defaults fill required attributes in:
       /* passes: anything else, a child node with no attributes too */
 ```
 
-`.x` is `[x]` on a mark, a child node, a ref or the parent; on primitive data, a
-primitive, a list of them or `json`, or on a relation it's an
-[error](errors.md#extension-selector). In a compound selector naming no type,
-it's a warning instead, skipping each node type where `x` holds a value.
-`.x(subtype-selectors)` is `[x[subtype-selectors]]`, and `[a.b]` is `[a[b]]`, as
-`.b` allows, on a mark, a child node, a ref or the parent:
+`.x`, an extension selector, tests an extension, a mark or a child node, and
+anything else holding a node: a ref, the parent or a role. It's `[x]` on any of
+them; on primitive data, a primitive, a list of them or `json`, or on a relation
+it's an [error](errors.md#extension-selector). In a compound selector naming no
+type, it's a warning instead, skipping each node type where `x` holds a value or
+is a relation's side. `.x(subtype-selectors)` is `[x subtype-selectors]`, and
+`[a.b]` is `[a[b]]`, as `.b` allows, on a mark, a child node, a ref, the parent
+or a role:
 
 ```css
-class.entity                       /* a mark that's truthy */
-property.ui-data                   /* a child node that's there */
-property.owner                     /* a ref pointing at a node */
-method.api-action([method="GET"])  /* a child node, or one item of a list, passing */
-property.owner(.entity)            /* the node a ref points at, passing */
+class.entity                             /* a mark that's truthy */
+property.ui-data                         /* a child node that's there */
+property.owner                           /* a ref pointing at a node */
+method.api-action([http-method="GET"])   /* a child node, or one item of a list, passing */
+property.owner(.entity)                  /* the node a ref points at, passing */
 ```
 
 In `[x ...]`, the subtype selectors after `x` test the node it holds or points
@@ -259,8 +278,8 @@ property[ui-data[path="orders"]]   /* its ui-data's path, not [ui-data.path="ord
 
 A mark, a primitive or a list of either holds a value, not a node, so subtype
 selectors after it are an [error](errors.md#selector-on-value), or a warning in
-a compound selector naming no type: `[tags~="sale"]` tests a list of marks, and
-`[rank]` a number:
+a compound selector naming no type: `[keywords~="sale"]` tests a list of marks,
+and `[rank]` a number:
 
 ```css
 class.entity([id="x"])   /* error: entity is a mark */

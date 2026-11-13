@@ -173,8 +173,9 @@ compound-selector ::= ( ( NAME | "*" ) [ "&" ] | "&" ) subtype-selector* [ pseud
                     | subtype-selector+ [ pseudo-node ]
                     | pseudo-node ;
 
-/* The extension selector `.x` is `[x]`, a mark, a child node or a ref; `..x`
-   is `:rel(x)`. `.x(subtype-selectors)` is `[x[subtype-selectors]]`: a child
+/* The extension selector `.x` is `[x]`, a mark, a child node, a ref, the
+   parent or a role; `..x` is `:rel(x)`. `.x(subtype-selectors)` is
+   `[x subtype-selectors]`: a child
    node, one item of a list, or the node a ref points at, passing every one of
    its subtype selectors. Every short selector has a long form, a
    pseudo-extension: `[x ...]` and `.x` are `:attr(x ...)`, `..x` is
@@ -220,6 +221,7 @@ pseudo-node     ::= "::" ( NAME | "any" ) [ "(" subtype-selectors ")" ] ;
    strings, numbers and other names, `true` and `false` among them. */
 values          ::= value | item ( "," item )+ ;
 value           ::= item | "auto" | "none" | "empty" | call ;
+/* A NAME but `auto`, `none` and `empty`, which stand alone. */
 item            ::= STRING | NUMBER | NAME ;
 
 /* Calls are prefix: `title(attr(id))`. Texts never join side by side:

@@ -171,9 +171,9 @@ literal as any other literal: `auto` gives `hidden: false;` its `false`. A
 `none` after an `auto` cancels what the `auto` asked for.
 
 `empty` gives an attribute its type's empty value: `0` to a number, `""` to a
-string, `[]` to a list of any type, refs too, and `{}` to a child node or
-`json`. A boolean, an enum, a union and a single ref have none, so `empty` on
-one is an [error](errors.md#type-mismatch):
+string, `[]` to a list of any type, refs too, `{}` to `json`, and an empty node,
+as a `{}` block builds, to a child node. A boolean, an enum, a union and a
+single ref have none, so `empty` on one is an [error](errors.md#type-mismatch):
 
 ```css
 locale#ar-eg {

@@ -122,7 +122,8 @@ opposite ── ( ── NAME ── <role> ── ) ──▶
 A relation links a node to others, and its far end may get a role, an attribute
 of its own marking it. `rel(node-type, role)` names the far end's type, or
 `any`, and its role; `opposite(attribute, role)` names the attribute leading
-back, on the far end, and this end's role:
+back, on the far end, and this end's role. So `opposite(queried-by, query)`
+marks the class holding `locates` `.query`:
 
 ```css
 @source schema {

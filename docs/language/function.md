@@ -90,8 +90,11 @@ exclude ── ( ──┬──┬── <item> ───┬──┬── ) �
 value it's given; a node lacking the list keeps lacking it. Its values take the
 list's item type, the nodes a `select()` naming a type gives too, or it's a
 [type mismatch](errors.md#type-mismatch), and it runs in its attribute's phase,
-the build for a list of marks. A `select()` naming no type takes out only the
-list's items among the nodes it gives.
+the build for a list of marks.
+
+A `select()` naming no type takes out only the list's items among the nodes it
+gives. A source or a map rule takes `exclude(select(...))`, its list and
+`select()`'s nodes both the source's; a target rule never does.
 
 Only strings, numbers, names, `select()` and `var()` go in it; `auto`, `none`,
 `empty` and any other call stand alone, a

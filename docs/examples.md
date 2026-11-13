@@ -48,7 +48,7 @@ methods as action buttons, and those buttons get labels.
 
 @source {
   /* classes with an id are entities */
-  class:has(property#id) { entity: auto; }
+  class:has(> property#id) { entity: auto; }
 
   /* methods that aren't getters change state: they're updaters */
   method:not([name^="Get"]) { updater: auto; }
@@ -88,7 +88,8 @@ methods as action buttons, and those buttons get labels.
 
 A shared sheet writing the target's locale, a file per language, each holding
 only the keys rules used: a key with no translation holds itself, so a new one
-shows in the diff, ready to translate.
+shows in the diff, ready to translate. An app keeps it next to its entry sheet,
+or takes it from a package on a [search path](language/sheet.md#search-paths).
 
 ```css
 /* locale.bake */
@@ -144,7 +145,9 @@ The run writes `locale.fr.json`:
 [`add()`](language/function.md#add) collects the keys,
 [`from-keys()`](language/function.md#from-keys) cuts each language to them, and
 `!global max` waits for every page. A source with no locale leaves the target's
-locale built but empty, so nothing is written.
+locale built but empty, so nothing is written. A page holds the key, `Order`,
+and the UI looks it up in its language's file at runtime, so a key with no
+translation shows as written.
 
 ## Real baked features
 
@@ -155,7 +158,8 @@ and fills the optional actions column where a table has actions
 dialog content they edit would render missing-component placeholders, and the
 actions column rules would match nothing. Both also use a `theme` tier and an
 `infra` level, defined as in [Layer](language/layer.md), and name nodes by
-`name`, `@config { source-id: "name"; }`.
+`name`, `@config { source-id: "name"; }`. The component dump names a table's
+column `column`, a node type of its own, not an inline one.
 
 ### DescriptionProperty
 
@@ -223,7 +227,7 @@ actions column rules would match nothing. Both also use a `theme` tier and an
     exportable: true;
   }
 
-  /* on an entity's page, a column pointing back to it is hidden */
+  /* on a type's page, its source that type, a column pointing back to it is hidden */
   page { --page-type: attr(name); }
   data-table::columns column[property-type#(var(--page-type))] { hidden: true; }
 

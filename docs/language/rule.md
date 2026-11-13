@@ -114,7 +114,8 @@ class.entity {
 
 ## Error
 
-`@error` fails the build on every node its rule matches, with its text as the
+`@error` fails the build on every node its rule matches, in a node's `{ ... }`
+the node the block builds, with its text as the
 [message](errors.md#declared-error), as Sass's `@error` does:
 
 ```text
@@ -123,7 +124,7 @@ class.entity {
 ```
 
 ```css
-method.api-action([method="GET"]):has(> parameter.from-body) {
+method.api-action([http-method="GET"]):has(> parameter.from-body) {
   @error "a GET action can't take a body";
 }
 ```

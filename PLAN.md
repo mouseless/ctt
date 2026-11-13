@@ -3,8 +3,8 @@
 The item in progress, from the language maturization milestone of
 [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** the first task under Wrap up, a three persona inconsistency
-probe run. No grammar probe until the wrap-up, which runs one.
+**Pick up here:** the first task under Wrap up, a full spec gap run. No grammar
+probe until the wrap-up, which runs one.
 
 ## bake: CSS-ify Schema Syntax
 
@@ -25,10 +25,10 @@ until Wrap up.
 
 ### Wrap up
 
-- [ ] a three persona inconsistency probe run
 - [ ] a full spec gap run (things that are not tested and potentially find a
       bug)
-- [ ] a grammar probe run, its gaps added to the roadmap
+- [ ] a grammar probe run, its gaps added to this list, and fixed right away
+  unless judged otherwise
 - [ ] a perf test: `make bench` (`cli/bench/`) in the new syntax, on a tree of
       thousands of nodes without given IDs in long lists, compared with the run
       before this item: the load's type check and dropping of undeclared
