@@ -309,8 +309,9 @@ specs/00-sheet/902-unclosed-rule/
   export holds belongs to the corpus, never to a CLI spec.
 - How `bake help` converts a doc (links, tables, code, alerts) is
   `cli/spec/help_spec.cr`'s: it converts `cli/spec/help/input.md`, a sample
-  using each conversion once, and compares the whole with `people.txt` and
-  `agent.md`. A new conversion adds its case to all three.
+  using each conversion once, and compares the whole with `people.txt`, its
+  styled twin `people.styled.txt` and `agent.md`. A new conversion adds its case
+  to all four.
 - `make test` runs the suite, one spec per case, named by its path.
   `IGNORED_FIXTURES` in `cli/spec/fixtures_spec.cr` marks a case pending, its
   name removed once it's green.

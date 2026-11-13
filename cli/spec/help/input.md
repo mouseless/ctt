@@ -11,9 +11,11 @@ whose text names a file is the command alone: see [cli.md](../cli.md), and
 | Concept         | What it is |
 | --------------- | ---------- |
 | [tree](tree.md) | JSON data  |
-| plain           | no link    |
+| plain           | `no link`  |
 
-## Code
+## Code and `snippets`
+
+Inline code, `@source`, keeps its backticks.
 
 <details>
 <summary>The same, collapsed: <code>sample.bake</code></summary>
@@ -58,7 +60,7 @@ whose text names a file is the command alone: see [cli.md](../cli.md), and
 
 > [!TIP]
 >
-> A tip.
+> A tip, with `code`.
 
 > [!IMPORTANT]
 >

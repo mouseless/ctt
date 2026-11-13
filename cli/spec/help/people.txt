@@ -11,9 +11,11 @@ bake.ebnf.md, a section and a site.
 | Concept                 | What it is |
 | ----------------------- | ---------- |
 | tree ('bake help tree') | JSON data  |
-| plain                   | no link    |
+| plain                   | `no link`  |
 
-## Code
+## Code and `snippets`
+
+Inline code, `@source`, keeps its backticks.
 
   The same, collapsed: `sample.bake`
 
@@ -40,7 +42,7 @@ bake.ebnf.md, a section and a site.
 i A note, its second line
   aligned past the mark.
 
-+ A tip.
++ A tip, with `code`.
 
 * An important point, whose link to Layer ('bake help layer') takes it past the
   line's end once it is a command.

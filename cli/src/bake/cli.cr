@@ -520,9 +520,9 @@ module Bake
       EXIT_SUCCESS
     end
 
-    # A doc, the agent's version under an agent.
+    # A doc, the agent's version under an agent, styled as --color says.
     private def help_command : Int32
-      @output.print Help.new(for_agent?).render(@topic)
+      @output.print Help.new(for_agent?, paint(@output)).render(@topic)
 
       EXIT_SUCCESS
     end

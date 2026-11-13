@@ -11,9 +11,11 @@ site.
 | Concept                 | What it is |
 | ----------------------- | ---------- |
 | tree ('bake help tree') | JSON data  |
-| plain                   | no link    |
+| plain                   | `no link`  |
 
-## Code
+## Code and `snippets`
+
+Inline code, `@source`, keeps its backticks.
 
 <details>
 <summary>The same, collapsed: <code>sample.bake</code></summary>
@@ -58,7 +60,7 @@ site.
 
 > [!TIP]
 >
-> A tip.
+> A tip, with `code`.
 
 > [!IMPORTANT]
 >

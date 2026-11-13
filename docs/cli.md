@@ -29,7 +29,11 @@ command word is always the command: `./run` for a folder named `run`.
 another doc becomes the command printing it, code is indented, a collapsed block
 is shown open and indented, an alert starts with a mark for its type (`i` a
 note, `*` important, `!` a warning), and a paragraph a command made too long is
-refilled to 80 columns.
+refilled to 80 columns. In colour, as in `inspect`, headings are bold light
+blue, code is gray, an inline snippet too, its backticks kept, and an alert's
+mark takes its type's colour: cyan a note, as inspect's `i`, green a tip,
+magenta important, yellow a warning, red a caution; its text is gray and
+italic, as an `i` line's. An agent's doc stays plain markdown.
 
 `@require` and `@import` paths not starting with `./`, `../` or `/` are looked
 up in each `--lib`, then `BAKE_LIB` (split like `PATH`).

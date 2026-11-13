@@ -542,7 +542,8 @@ off:
 | no topic    | the topic list | the agents table of `docs/README.md`, cut to the rows naming a carried doc |
 
 `Help#convert` rewrites a doc as it prints, a pass of regular expressions over
-the markdown:
+the markdown, styled by the CLI's `Paint`, so `--color` decides, as for any
+output:
 
 | Markdown                      | For people                         | For agents               |
 | ----------------------------- | ---------------------------------- | ------------------------ |
@@ -550,8 +551,10 @@ the markdown:
 | any other link                | its text                           | its text                 |
 | a table                       | realigned                          | realigned                |
 | a paragraph a command widened | refilled to 80 columns             | refilled                 |
-| code                          | indented                           | fenced, sheets as `bake` |
-| an alert                      | marked by type                     | kept                     |
+| a heading                     | kept, bold light blue in colour    | kept                     |
+| code                          | indented, gray in colour           | fenced, sheets as `bake` |
+| an inline snippet             | kept, gray in colour               | kept                     |
+| an alert                      | marked by type, coloured by it     | kept                     |
 | a collapsed block             | shown open                         | kept                     |
 
 `cli/spec/help_spec.cr` holds one sample doc and what each reader gets.

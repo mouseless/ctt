@@ -28,6 +28,24 @@ describe "bake help" do
     actual.output.should start_with("# Language Specification\n")
   end
 
+  it "colours a doc with --color always" do
+    actual = cli(["--color", "always", "help", "rule"], scratch_dir)
+
+    actual.output.should start_with(styled("[light-blue bold]# Rule[/]\n", scratch_dir))
+  end
+
+  it "prints a doc plain with --color never" do
+    actual = cli(["--color", "never", "help", "rule"], scratch_dir)
+
+    actual.output.should_not contain("\e[")
+  end
+
+  it "prints the agent's doc plain, even with --color always" do
+    actual = cli(["--agent", "--color", "always", "help", "language"], scratch_dir)
+
+    actual.output.should_not contain("\e[")
+  end
+
   it "prints a topic with no agent version to an agent too" do
     actual = cli(["--agent", "help", "rule"], scratch_dir)
 

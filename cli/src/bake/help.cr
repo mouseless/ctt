@@ -46,7 +46,17 @@ module Bake
     TABLE        = /^\|[^\n]*\|\n\|[- |]+\|\n(?:\|[^\n]*\|\n)*/m
     ALERT        = /^> \[!(\w+)\]\n>\n((?:>[^\n]*\n)*)/m
 
-    ALERT_MARKS = {"NOTE" => "i", "TIP" => "+", "IMPORTANT" => "*", "WARNING" => "!", "CAUTION" => "x"}
+    # Each alert type's mark and its colour, the info and warning ones
+    # inspect's.
+    ALERTS = {
+      "NOTE"      => {"i", Colorize::ColorANSI::Cyan},
+      "TIP"       => {"+", Colorize::ColorANSI::Green},
+      "IMPORTANT" => {"*", Colorize::ColorANSI::Magenta},
+      "WARNING"   => {"!", Colorize::ColorANSI::Yellow},
+      "CAUTION"   => {"x", Colorize::ColorANSI::Red},
+    }
+    HEADING = /^#+ [^\n]*/m
+    SNIPPET = /``[^\n]+?``|`[^`\n]+`/
 
     WIDTH        = 80
     LIST_ITEM    = /^ *(?:[-*]|\d+\.) /
@@ -63,7 +73,7 @@ module Bake
       TOPICS.find { |topic| topic.name == name }
     end
 
-    def initialize(@agent : Bool)
+    def initialize(@agent : Bool, @paint : Output::Paint = Output::Paint.plain)
     end
 
     # A topic's doc, or with none, the list of topics.
@@ -76,18 +86,42 @@ module Bake
     end
 
     # A doc as its reader gets it: links as the commands printing them,
-    # tables realigned, and for people, code and alerts as plain text.
+    # tables realigned, and for people, code and alerts as a terminal shows
+    # them, styled when the paint is.
     def convert(doc : Doc) : String
       text = wrapped(realigned(linked(doc)))
 
-      @agent ? as_bake(text) : untagged(marked(indented(text)))
+      @agent ? as_bake(text) : untagged(headed(marked(indented(snipped(text)))))
+    end
+
+    # Each inline snippet in prose and tables grayed as code, its backticks
+    # kept; a heading keeps its own colour, and an alert colours its own.
+    private def snipped(text : String) : String
+      fenced = false
+      text.split('\n').join('\n') do |line|
+        fence = line.lstrip.starts_with?("```")
+        fenced = !fenced if fence
+        next line if fence || fenced || line.starts_with?('#') || line.starts_with?('>') || line.starts_with?('<')
+
+        line.gsub(SNIPPET) { |code| snippet(code) }
+      end
+    end
+
+    private def snippet(code : String) : String
+      @paint.gray(code)
+    end
+
+    # Each heading bold and coloured; code is indented by now, so a `#` line
+    # is a heading.
+    private def headed(text : String) : String
+      text.gsub(HEADING) { |heading| @paint.style(heading, :light_blue, bold: true) }
     end
 
     # Each collapsed block shown open and indented, its tags dropped and its
     # summary a line.
     private def untagged(text : String) : String
       text.gsub(DETAILS) do |_, found|
-        summary = found[1].gsub(/<\/?code>/, '`')
+        summary = found[1].gsub(/<code>(.*?)<\/code>/) { snippet("`#{$1}`") }
 
         "  #{summary}\n\n" + found[2].lines.join { |line| line.empty? ? "\n" : "  #{line}\n" }
       end
@@ -156,14 +190,20 @@ module Bake
     end
 
     # Each alert unquoted, its type an ASCII mark starting its first line and
-    # its later lines aligned past it.
+    # its later lines aligned past it, its text styled as inspect's info.
     private def marked(text : String) : String
       text.gsub(ALERT) do |_, found|
-        first, *rest = found[2].lines.map(&.lchop('>').strip)
-        mark = ALERT_MARKS.fetch(found[1], "!")
+        first, *rest = found[2].lines.map { |line| body(line.lchop('>').strip) }
+        sign, color = ALERTS.fetch(found[1], ALERTS["WARNING"])
+        mark = @paint.style(sign, color, bold: true)
 
         "#{mark} #{first}\n" + rest.join { |line| line.empty? ? "\n" : "  #{line}\n" }
       end
+    end
+
+    # An alert's line in gray italics, its snippets with it.
+    private def body(line : String) : String
+      line.empty? ? line : @paint.style(line, :dark_gray, italic: true)
     end
 
     # Each sheet fenced as bake, where a human doc says css for its
@@ -172,11 +212,15 @@ module Bake
       text.gsub(CSS_FENCE) { |_, found| "#{found[1]}```bake" }
     end
 
-    # Each code block's lines indented, its fences dropped, as a terminal
-    # shows code; one in a list item keeps the item's indent too.
+    # Each code block's lines indented and grayed, its fences dropped, as a
+    # terminal shows code; one in a list item keeps the item's indent too.
     private def indented(text : String) : String
       text.gsub(CODE_BLOCK) do |_, found|
-        found[2].lines.join { |line| line.empty? ? "\n" : "    #{line}\n" }
+        found[2].lines.join do |line|
+          code = line.lstrip
+
+          line.empty? ? "\n" : "    #{line[0, line.size - code.size]}#{snippet(code)}\n"
+        end
       end
     end
 
