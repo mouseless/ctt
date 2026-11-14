@@ -32,13 +32,13 @@ SHOW_check := check
 SHOW_inspect := inspect source 'type\#order'
 SHOW_attribute := inspect source 'ui-route::title' --misses
 SHOW_every-name := inspect source 'Order.Approve' --id --misses --limit 10
-SHOW_rule := inspect source rules/routes.bake:10:3
+SHOW_rule := inspect source rules/routes.ctts:10:3
 SHOW_id-hint := inspect source 'Order.Cancel'
 # help, as people get it: a topic, its links as commands.
 SHOW_help := help sheet
-SHOW_error := showcase/error/main.bake
-SHOW_syntax-error := showcase/syntax-error/main.bake
-SHOW_warning := showcase/warning/main.bake
+SHOW_error := showcase/error/main.ctts
+SHOW_syntax-error := showcase/syntax-error/main.ctts
+SHOW_warning := showcase/warning/main.ctts
 close := )
 
 format:
