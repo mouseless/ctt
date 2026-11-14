@@ -3,7 +3,8 @@
 The item in progress, from the language maturization milestone of
 [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** the first task, Leftovers.
+**Pick up here:** the user's call on the local folder; then the findings, or
+the layout task after a talk.
 
 ## ctt: Rename to CTT
 
@@ -21,11 +22,9 @@ becomes `.ctt`, as tools name their output folder after themselves (`.next`).
 Each task ends built and green. A move is pure renames, stopped for staging,
 then the rewrite of what names the moved files, as one task.
 
-- [ ] Leftovers: grep `bake` outside `baked` and the probe's runs, e.g.
-      `.agents/specific.md`'s prose and title, a capitalized `Bake` in
-      `docs/cli.md` and `errors.md`. If the user renames the local folder too:
-      its path in `editors/nvim/README.md`, and Claude's memory, kept under a
-      path named after the folder, copied across.
+- [ ] Local folder: if the user renames `.../cihandeniz/bake` too, its path in
+      `editors/nvim/README.md`, and Claude's memory, kept under a path named
+      after the folder, copied across.
 - [ ] Layout by product: `cli/` to `tool/`, `docs/language/` to `language/` with
       the grammar, `docs/agents/language.md` and `unbuilt.md` to
       `language/agents/`; `docs/` keeps the tool's docs. Each a pure move, then

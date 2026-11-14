@@ -18,7 +18,7 @@ It is a case, run by `make test` as `baked-coverage`:
   baked's (`coding-style/rich-entity.ctts` is `CodingStyle/RichEntity`).
   Features with nothing for a sheet, or not written yet, are comments where
   they would register.
-- In a feature's sheet, a rule bake runs today is live, and every live rule
+- In a feature's sheet, a rule cttt runs today is live, and every live rule
   hits at least one member of [model.json](model.json). Any other is commented
   out with `//`, saying what it waits for: a gap or question below, an unbuilt
   part of the spec, an attribute only a waiting rule gives, or a member the
@@ -29,19 +29,19 @@ It is a case, run by `make test` as `baked-coverage`:
 - [tree.yml](tree.yml) is what the live rules give: every member's attributes,
   as baked's conventions would give them. It is a subset match, so a member
   expecting some attributes doesn't catch an extra one.
-- As bake grows, uncomment what now runs and extend `tree.yml`.
+- As cttt grows, uncomment what now runs and extend `tree.yml`.
 
 ## Scope
 
 - Anything using conventions is a candidate: the aim is to replace baked's
-  conventions with bake as far as it goes. .NET specifics (service
+  conventions with cttt as far as it goes. .NET specifics (service
   registration, NHibernate, Swagger, parts of API generation) stay in baked.
 - Relations and positions aren't in baked; sheets use them where they make a
   convention smaller.
 - Sheets mimic baked as it is, quirks included: an HTTP method chosen by the
   action's name, which commands overwrite with their class name, or a footer
   clearing `UiData.Label` for every use. Simplifying comes when baked adopts
-  bake (2026-11-02).
+  cttt (2026-11-02).
 - `label`, `id-property` and `initializer` are attributes in baked, but the
   sheets reach "the member playing that part" as a relation, `::label ->`,
   rather than selecting a type's members for it.
@@ -50,19 +50,19 @@ It is a case, run by `make test` as `baked-coverage`:
   ([functions](../../docs/language/function.md): what belongs to one framework
   is a plugin function). The rest uses the standard library.
 - The KDL exports in the playground's `.cttsd/` folder are the acceptance check
-  for the REST and data-access attributes: baked will write them from bake's
+  for the REST and data-access attributes: baked will write them from cttt's
   JSON output with its own export configuration, so every value a KDL shows
-  must be computable from bake's attributes and the model.
+  must be computable from cttt's attributes and the model.
 - The UI's acceptance check is baked's generated UI in
   `ui/playground/.cttsd/`: its `*.page.json` and `locale.*.json` are to come
-  straight out of bake's `pages` and `locale` exports, so every value in them
+  straight out of cttt's `pages` and `locale` exports, so every value in them
   must come from a rule. Content, not shape: baked's PBIs reshape the pages
   (no schema and component distinction, real slots, literal inline data). The
   layouts and `app.json` are checked the same way.
 
 ## Baked's conventions
 
-| Area            | Folders                                                | Size                                                  | Bake target                              |
+| Area            | Folders                                                | Size                                                  | CTT target                               |
 | --------------- | ------------------------------------------------------ | ----------------------------------------------------- | ---------------------------------------- |
 | Domain metadata | `business/`, `coding-style/`, `orm/`, `authorization/` | about 70 `Set*`/`Add*Attribute` calls                 | source rules: marks, child nodes, refs   |
 | REST API        | `binding/`, and the coding styles' API rules           | about 60 `IDomainModelConvention<…>` classes          | an API vocabulary on the tree mechanism? |
@@ -113,7 +113,7 @@ rules name from `Entity`, `Child`, `FormSample`, `Class`, `ILocatable` and
 
 ## Mapping
 
-- **Order.** baked's order matrix is bake's layers, defined where baked adds
+- **Order.** baked's order matrix is cttt's layers, defined where baked adds
   them: DomainAssemblies' Business base is the built-in `main` tier, its
   Defaults level, the fallback, the built-in `base` level, with `infra` before
   it and `override` last; Default theme adds the `theme` tier, which map and
@@ -148,11 +148,11 @@ rules name from `Entity`, `Child`, `FormSample`, `Class`, `ILocatable` and
   (`column:property.label::content`), sorting later so they win.
 - **Out of the model.** Which types enter it, build levels, binding flags and
   the default overload selector are the dump's options; the domain index is a
-  speed-up bake doesn't need.
+  speed-up cttt doesn't need.
 
 ## The KDL check
 
-Each value the playground's KDL exports show, and what in bake's output it
+Each value the playground's KDL exports show, and what in cttt's output it
 comes from:
 
 | KDL                                  | From                                                                    |
@@ -167,7 +167,7 @@ comes from:
 | `@unique`                            | `unique`                                                                |
 | `@id type, generator`                | `id-property`'s user type and generator, which an app sets per entity   |
 
-So bake's output covers the KDLs but for what G11 holds: an action's
+So cttt's output covers the KDLs but for what G11 holds: an action's
 parameters and actions that aren't members.
 
 ## The pages check
@@ -264,9 +264,9 @@ What the UI sheets need from the spec of map and target rules (the roadmap's
   members. A route has a path (`/parents/[id]`, the page file's path), a title,
   description and icon, a section, a parent, side menu and header entries, and a
   page builder: a menu listing other routes, or a type or method with its page
-  component. Bake names a page after its member and has no routes. Routes also
+  component. cttt names a page after its member and has no routes. Routes also
   build the app (`app.json`: an error page with safe links, an inline error) and
-  the default layout's side menu and header, so bake needs an `app` root besides
+  the default layout's side menu and header, so cttt needs an `app` root besides
   `page` and `layout`, and routes to select (a `route` source node type in
   theme/default.ctts).
 - **U13** Reactions: a fieldset reloads when `update` is published, a data

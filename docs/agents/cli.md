@@ -7,7 +7,7 @@ cttt [<entry>] check [options]
 cttt help [<topic>] [--search <words>]
 ```
 
-- `run` (the default) bakes the entry and writes what its
+- `run` (the default) runs the entry and writes what its
   [`@export`](../language/export.md)s name; `--dry` writes nothing.
 - `inspect` explains a run ([inspect.md](inspect.md)).
 - `help` prints a doc from the binary, the agents' version, any sheet in it

@@ -5,7 +5,7 @@
 /* baked's convention order matrix: the Business base is the built-in main
    tier, and its Defaults level, the fallback, the built-in base level, with
    Infra before it and Override last. Its Add and Configure extensions are
-   bake's build and configure phases, never written. */
+   cttt's build and configure phases, never written. */
 @layer {
   level {
     infra { index: before(base); }

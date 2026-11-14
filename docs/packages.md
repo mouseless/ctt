@@ -48,7 +48,7 @@ Checked with SDK 10.0.114 and npm 12.0.1:
 `Baked.Tools` is a dotnet tool, command `cttt` (`dotnet cttt` local, `cttt`
 global), the binaries inside it.
 
-`--functions "MyApp.BakeFunctions, bin/MyApp.dll"` names a static class of
+`--functions "MyApp.CttFunctions, bin/MyApp.dll"` names a static class of
 static functions and its assembly, loaded in its own `AssemblyLoadContext` with
 the deps.json resolver; no marker attribute, so the app never references cttt.
 Plain types only: string, number, bool, JSON.
@@ -67,7 +67,7 @@ registers its exports.
 
 The component dump writes `components.ctts`, a `@target schema`, from Vue
 component metadata; the file is committed. Open: how `.vue` marks a field's kind
-and a list (proposal: a JSDoc tag in `defineSlots`, `/** @bake column* */`, if
+and a list (proposal: a JSDoc tag in `defineSlots`, `/** @ctt column* */`, if
 vue-component-meta passes slot tags; untagged is `any?`), emits from
 `defineEmits`, nesting by folder (`Button/Dialog.vue` = `button--dialog`).
 

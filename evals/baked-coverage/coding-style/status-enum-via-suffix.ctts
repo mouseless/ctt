@@ -1,6 +1,6 @@
 /* CodingStyle.StatusEnumViaSuffix: Severities as a severity on each enum
    value; the UI gathers them into its severities JSON. The domain index is a
-   speed-up bake doesn't need. */
+   speed-up cttt doesn't need. */
 @source {
   // waits for: <, <=, >, >= in an attribute selector
   // type[is-enum][name$="Status"] enum-value[value>=100][value<200] { severity: { level: "info"; } }

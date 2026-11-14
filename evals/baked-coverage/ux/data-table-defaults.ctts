@@ -1,4 +1,4 @@
-/* Ux.DataTableDefaults. The export options go once bake ships (they read
+/* Ux.DataTableDefaults. The export options go once cttt ships (they read
    ComponentGenerator<DataTable>, see PLAN.md). */
 
 // waits for: map and target rules, content, custom properties, #(...),

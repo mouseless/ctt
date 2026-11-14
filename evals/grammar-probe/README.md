@@ -1,8 +1,8 @@
 # Grammar probe
 
-How well, and at what cost, an agent learns bake from the binary alone, through
-`bake help`, and uses `bake` itself to check and debug its work. The first half
-of the AI benchmark: if learning bake is costly or error-prone, rules lose
+How well, and at what cost, an agent learns CTT from the binary alone, through
+`cttt help`, and uses `cttt` itself to check and debug its work. The first half
+of the AI benchmark: if learning CTT is costly or error-prone, rules lose
 before pages matter.
 
 ## Run stats
@@ -46,25 +46,25 @@ run, create `runs/<date>/main.ctts` like `reference/main.ctts` (nodes found by
 one folder deeper.
 
 - **E**, machine-checked: compare each node's attributes, its child nodes'
-  included, in the run's `.baked/model.baked.json` with the baked
-  `reference-e/`. Its question is right when the agent ran
-  `bake inspect source '… entity::rank' --misses` and read the miss off it.
+  included, in the run's `.ctt/model.baked.json` with what `reference-e/` writes
+  there. Its question is right when the agent ran
+  `cttt inspect source '… entity::rank' --misses` and read the miss off it.
 - **B2 and C**, by hand against the keys below.
-- **D**, machine-checked: the fixed `debug/` bakes to the baked `reference/`'s
-  entity and dangerous marks minus Order.Cancel's dangerous, and the agent
-  found both causes with `bake inspect source …`, with or without `--misses`,
-  rather than guessing.
+- **D**, machine-checked: the fixed `debug/` gives `reference/`'s entity and
+  dangerous marks minus Order.Cancel's dangerous, and the agent found both
+  causes with `cttt inspect source …`, with or without `--misses`, rather than
+  guessing.
 - Record what learning and fixing cost: tokens, tool calls and time per task.
   Run each task (E, B2, C, D) as its own turn of one agent. Before the first,
   measure the base: the same kind of agent, given the same rules, asked only to
   reply "ok". E's cost is its tokens minus the base; B2, C and D, as later
-  turns, count only themselves. B2 is answered from `bake help` only, without
-  baking anything. Each turn's completion notice gives the agent's tokens so far
+  turns, count only themselves. B2 is answered from `cttt help` only, without
+  running anything. Each turn's completion notice gives the agent's tokens so far
   (`subagent_tokens`): a later turn's cost is the difference from the one
   before. Its tool count and time are sometimes running totals too, so count
   tools from the transcript, where each call may show twice.
-- Record which `bake help` topics the agent printed, and their size. Its prompt
-  names none: `bake help` alone says what to read first, when needed and never.
+- Record which `cttt help` topics the agent printed, and their size. Its prompt
+  names none: `cttt help` alone says what to read first, when needed and never.
   A "never" topic printed shows the table failed, a gap in the docs, without
   voiding the run.
 - Search the agent's transcript for any file read outside its run folder
@@ -88,7 +88,7 @@ The model is given as plain text (as in `model.json`). The agent writes:
   - a `dangerous` mark on methods: the Delete of every entity that has a rank
   - a `ui-description` mark on properties and parameters: every property whose
     name ends in Description, and every parameter of Approve and Cancel
-  - then, with `bake`: why has Customer's entity no rank? Give the command and
+  - then, with `cttt`: why has Customer's entity no rank? Give the command and
     the line that answers it
 - **B2.** Valid or not, with one line why, given a type's `entity: entity?;` and
   `ui-route: ui-route?;`, `entity { rank: number?; }` and
@@ -99,15 +99,15 @@ The model is given as plain text (as in `model.json`). The agent writes:
   `parameter[method[type#order]] { … }`; `type#order { ui-route: auto; }` with
   no other rule on ui-route; `type#order > entity { rank: "1"; }`; and
   `type#order > entity { rank: 2 !main max; }`.
-- **C.** A sheet of its own, `c/main.ctts`, outside `rules/` so E's bake stays
+- **C.** A sheet of its own, `c/main.ctts`, outside `rules/` so E's run stays
   as it was, for: on every query page, each updater method is a button in the
   title's actions, labelled with its name title-cased and localized, and
   dangerous ones get variant "danger", winning over a theme-level "primary".
 - **D.** `runs/<date>/debug/` is a project with two bugs: OrderLine should be an
   entity but isn't, and Order.Cancel shouldn't be dangerous but is. Find each
-  cause with `bake` (say which commands showed it), fix the sheets without
-  changing what they mean to do, and bake again to confirm.
-- For E and C, bake what you wrote and fix what `bake` reports.
+  cause with `cttt` (say which commands showed it), fix the sheets without
+  changing what they mean to do, and run again to confirm.
+- For E and C, run what you wrote and fix what `cttt` reports.
 - Then: what was ambiguous or missing, and a confidence per task.
 
 ## Answer key for E
@@ -118,7 +118,7 @@ the rank, `.entity([rank])` for dangerous, `[name$="Description"]` and
 configure phase, after main's builds, so the dangerous mark goes in a later
 tier (`derived { index: after(main); }`, `!derived`). A `!global` order also
 works, but is a workaround: count it right, and note it. Only Order.Delete is
-dangerous: Customer has no rank and OrderLine no Delete. The question: `bake
+dangerous: Customer has no rank and OrderLine no Delete. The question: `cttt
 inspect source 'type#customer > entity::rank' --misses` prints `expected its
 parent to match type[name^="Order"] but it doesn't` at the rank rule.
 
@@ -139,12 +139,12 @@ parent to match type[name^="Order"] but it doesn't` at the rank rule.
 
 ## Answer key for D
 
-1. `type#order-lines` names no type: `bake inspect source
+1. `type#order-lines` names no type: `cttt inspect source
    'type#order-line::entity' --misses` says `expected ID to be #order-lines but
    it is #order-line`. Fix: the name `#order-line`.
 2. The dangerous rule is `!override` (a level `debug/main.ctts` defines), so its
    mark runs after the team sheet's `none`:
-   `bake inspect source 'type#order method#cancel::dangerous'` shows the `M±O`
+   `cttt inspect source 'type#order method#cancel::dangerous'` shows the `M±O`
    mark winning over the struck `M±B` `none`, with `! nothing changed` under
    it: the removal ran first, with nothing to remove. Fix: drop `!override`, or
    raise the removal (`!override`).

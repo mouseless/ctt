@@ -27,7 +27,7 @@ module Ctt::Parsing
     end
 
     # A block cttt doesn't build yet, `what` naming it: a warning, and the
-    # block is left out, so the rest of the run still bakes.
+    # block is left out, so the rest of the run still runs.
     def skipped(at : Position, what : String) : Nil
       @warnings << Diagnostics::Diagnostic.at(
         at,

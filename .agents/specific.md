@@ -1,13 +1,13 @@
-# bake
+# ctt
 
 Project conventions; general ones are in [.agents/generic.md](generic.md),
 Crystal's in [.agents/crystal.md](crystal.md).
 
 ## Project
 
-Bake: a CTT, Cihan's Tricky Translator, CSS-like Tree Transformer,
-Convention-based Typed Transducer and Cascading Two-pass Traverser, every
-reading meant, and CTT the name to come. Its cascading rules, in sheets
+CTT: Cihan's Tricky Translator, CSS-like Tree Transformer, Convention-based
+Typed Transducer and Cascading Two-pass Traverser, every reading meant. Its
+cascading rules, in sheets
 (`.ctts`), compile at build time into a code generator's conventions, replacing
 C# conventions. This repo holds the spec and the one implementation, in Crystal:
 sheets and a JSON source tree in, JSON out; it never loads C#.
@@ -56,12 +56,12 @@ around it.
 
 The name may change, so docs prose says it as little as possible: "the
 language", and a run or a build for what the tool does ("the run warns"), never
-"bake warns". Commands, `.ctts` files and titles keep it. Docs prose writes "ID"
+"cttt warns". Commands, `.ctts` files and titles keep it. Docs prose writes "ID"
 and "ref ID" (a node's IDs joined with `.`), never "id" or "full id"; code keeps
 `id`.
 
 Naming a language construct: CSS's word if CSS has one, else JavaScript's,
-kebab-cased; bake invents only what neither has (the user's rule, in
+kebab-cased; CTT invents only what neither has (the user's rule, in
 [docs/language/README.md](../docs/language/README.md)). Check it before
 proposing a function, selector or keyword. Where CSS's word is named after
 something a tree lacks, the tree's counterpart replaces that part (element to
@@ -183,7 +183,7 @@ specs/00-sheet/902-unclosed-rule/
   error.yml                  the expected error, as a diagnostic
 ```
 
-- Cases hold data, never layout, so a change to how bake prints touches only
+- Cases hold data, never layout, so a change to how cttt prints touches only
   `98-output` ([docs/agents/cli.md](../docs/agents/cli.md) and
   [docs/agents/inspect.md](../docs/agents/inspect.md) have the data's shape).
 - Expectations are YAML (`.yml`, as `shard.yml`), read as the JSON values they
@@ -346,7 +346,7 @@ specs/00-sheet/902-unclosed-rule/
 - One-off Crystal scripts (generating fixtures, say) go in `cli/` as
   `require "./src/ctt"`, run with `crystal run`, then get deleted; from the
   scratch folder the compiler can't require the repo's files.
-- Under an agent (`CLAUDECODE` and the like), bake prints YAML by itself: run it
+- Under an agent (`CLAUDECODE` and the like), cttt prints YAML by itself: run it
   with `CTT_AGENT=0` to see what people see. The spec helper clears those
   variables, and `make run` sets `CTT_AGENT=0`.
 - `README.md` shows a small, generic sample, never baked's, as if everything
@@ -357,20 +357,20 @@ specs/00-sheet/902-unclosed-rule/
 - CI (`.github/workflows/regular-checks.yml`): format check, release build, the
   specs under kcov, failing below `MIN_COVERAGE` (95). It finds every
   `*_spec.cr`, subfolders included.
-- [evals/](../evals/README.md) holds AI evaluations of bake from its docs alone;
+- [evals/](../evals/README.md) holds AI evaluations of CTT from its docs alone;
   every run adds its spec gaps to [PLAN.md](../PLAN.md), as a task of the item
   in progress.
 - `evals/baked-coverage/` is baked's conventions as sheets, run by `make test`
-  as one more case (`BAKED_COVERAGE` in `cli/spec/fixtures_spec.cr`). Rules bake
+  as one more case (`BAKED_COVERAGE` in `cli/spec/fixtures_spec.cr`). Rules cttt
   runs today are live and checked by its `tree.yml`; the rest is commented out
   with `//`, saying what it waits for; building a construct means uncommenting
   what now runs. Every live rule hits a node of its `model.json` (the user's
   rule): one that can't yet stays commented, or the slice grows by the
-  playground members it names (from `../baked`). Until bake checks that, check
+  playground members it names (from `../baked`). Until cttt checks that, check
   by hand with a one-off script reopening `Transforming::Program`. The folder
   goes once `specs/` holds it all.
 - `editors/nvim/` is a temporary, regex-only Neovim syntax: a keyword or symbol
-  added to [docs/cttl.ebnf.md](../docs/cttl.ebnf.md) goes into `syntax/bake.vim`
+  added to [docs/cttl.ebnf.md](../docs/cttl.ebnf.md) goes into `syntax/ctts.vim`
   too. Check it with `nvim --headless --clean -n`, printing
   `synIDattr(synID(...))` per token, `NVIM_LOG_FILE` in the scratch folder (else
   nvim writes `nvim.log` into the repo).
@@ -385,7 +385,7 @@ See [.agents/generic.md](generic.md). Here: `make test`, `make format`,
 [docs/architecture.md](../docs/architecture.md), this file, and, when built
 behaviour a task can reach changed since the last run, a [grammar
 probe](../evals/grammar-probe/README.md) run per its README, its gaps added to
-[PLAN.md](../PLAN.md). When bake builds something no task reaches, extend or
+[PLAN.md](../PLAN.md). When cttt builds something no task reaches, extend or
 rotate a task, as E and B2 did. A parking without a run says why in
 [PLAN.md](../PLAN.md).
 
