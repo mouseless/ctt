@@ -154,6 +154,11 @@ yet.
 
 ## Stack
 
+The repo is laid out by product: `lang/` the language (its pages,
+`cttl.ebnf.md`, `specs/`, `agents/`, `examples/`), `tool/` the shard, `docs/`
+the tool's docs, `misc/` what is neither (`editors/`, `evals/`), as Go kept its
+editor support.
+
 Crystal 1.22, no dependencies. `tool/` is a shard: `src/ctt.cr` the library,
 `src/ctt/` its types (one folder and namespace per concern, with `CLI`, `Help`,
 `Project`, `Position` and `Error` at the root), `src/cli.cr` the binary, `spec/`
