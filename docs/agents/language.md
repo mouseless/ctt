@@ -188,8 +188,13 @@ selecting the node edits it instead.
 
 A list item's ID given twice is `duplicate-id`. Commas make a list, no brackets
 (`bracket-list`); `auto`, `none`, `empty` and a call stand alone. Strings take
-double quotes, never joined side by side: `concat()` joins them. A dotted path,
-`ui-route.path:`, is a syntax error: write it in the child node's block.
+double quotes, never joined side by side: `concat()` joins them. Text without
+quotes is `unquoted-text`: `title: orders;`; a `'`, or any character the
+language has no use for, is `unexpected-character`, ending its sheet.
+
+A declaration ends with `;`, the last in a block too, unless it ends with `}`:
+`{ flag: true }` is a `syntax-error`, as is a dotted path, `ui-route.path:`:
+write it in the child node's block.
 
 Several values on a single attribute fail the run, `too-many-values`. A value of
 a type its attribute doesn't take, from a rule or a tree, is `type-mismatch`:

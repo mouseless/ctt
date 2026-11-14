@@ -11,11 +11,13 @@ what the value can be ([Attribute](attribute.md)), or sets a custom property,
 `--name`, for [`var()`](function.md#var). `!default` and an order go before the
 `;`, or before a node's `{`.
 
-Whitespace follows the `:`, telling a declaration from a pseudo-extension:
+Whitespace follows the `:`, telling a declaration from a pseudo-extension, and
+a `;` ends it, the last in a block too, unless it ends with a node's `}`:
 
 ```css
 class { flag: true; }   /* a declaration */
 class { flag:true; }    /* a syntax error, as class:first-child is a selector */
+class { flag: true }    /* a syntax error, missing its ; */
 ```
 
 Below, `NAME` is an attribute's name, its own node's: a child node's attribute
@@ -108,8 +110,9 @@ page-title::actions(:method) { content: button; }  /* positions holding a method
 | ----------- | ----------------------- |
 | `<call>`    | [Function](function.md) |
 
-A value is a literal, a name or a [call](function.md). Strings take double
-quotes only, and never join side by side: `concat()` joins them.
+A value is a literal, a name or a [call](function.md). Text always takes double
+quotes, `title: "orders";`, never [left bare](errors.md#unquoted-text), and
+never joins side by side: `concat()` joins it.
 
 A name is a node type, one of the reserved words `true`, `false`, `auto`,
 `none`, removing an attribute, and `empty`, giving it its type's

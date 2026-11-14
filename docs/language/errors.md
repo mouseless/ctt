@@ -697,8 +697,8 @@ bake stops before checking what the sheets mean.
 
 An unclosed `{`, string or comment points where it opens: `unclosed '{'`,
 `unclosed string`, `unclosed comment`. A `{` takes the rest of the sheet as its
-block, each one left open an error. Only a string or comment ends its sheet: the
-errors before it stand, and nothing it leaves open is one.
+block, each one left open an error. An unclosed string or comment ends its
+sheet: the errors before it stand, and nothing it leaves open is one.
 
 ```css
 @source {
@@ -831,6 +831,26 @@ page { page-size: 20; }
 locale { aliases: exclude("en"); }
 badge { severity: "low"; }
 badge { visible: false; }
+```
+
+## `unexpected-character`
+
+A character the language has no use for, e.g. `'`. It ends its sheet, as an
+unclosed string or comment does: the errors before it stand, and nothing it
+leaves open is one.
+
+```css
+class { title: 'Order'; }
+```
+
+```text
+main.bake:1:16: error: unexpected character ''' [unexpected-character]
+```
+
+Text takes double quotes:
+
+```css
+class { title: "Order"; }
 ```
 
 ## `unknown-attribute`

@@ -118,14 +118,21 @@ orders them, and `transformation.md` holds the run's two passes, the target's
 depth-first build and how each kind of child node is built.
 
 `errors.md` holds a section per error or warning, headed by its code in
-backticks and sorted by it, e.g. `` ## `unknown-name` ``: when it occurs, then
-faulty code, the message the run prints, pointing at the faulty token
-(`main.bake:1:8: error: ... [unknown-attribute]`, gcc's form, so editors'
-quickfix lists read it), then the fix, as code where one fits, else prose. A doc
-naming an error links its section, `errors.md#unknown-name`, never the page; a
-new error gets its section. A message quotes every name it takes from the sheet
-or the tree, an attribute, an ID, a path or a word written there, while a node
-type stays bare, reading as a noun: `type 'Order' is missing 'path'`.
+backticks and sorted by it, e.g. `` ## `unknown-name` ``. A doc naming an error
+links its section, `errors.md#unknown-name`, never the page; a new error gets
+its section.
+
+A section has one sample, in this order: when it occurs, then the faulty code,
+the messages the run prints, pointing at the faulty token (`main.bake:1:8:
+error: ... [unknown-attribute]`, gcc's form, so editors' quickfix lists read
+it), then the fix, as code where one fits, else prose. A new case melts into
+that sample: a line in its faulty code, its message, its line in the fix. One
+that can't, e.g. a line hiding the sample's other errors, goes to the user; it
+never gets a sample of its own.
+
+A message quotes every name it takes from the sheet or the tree, an attribute,
+an ID, a path or a word written there, while a node type stays bare, reading as
+a noun: `type 'Order' is missing 'path'`.
 
 `docs/agents/` holds a doc's agent version where agents need other content: YAML
 instead of text, essentials instead of prose, no visuals, sheets fenced as ````
