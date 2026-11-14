@@ -24,7 +24,7 @@
 
 @require "./binding/rest";
 
-// RestApi: ConfigureAction<T> is how an app edits one action, in cttt an
+// RestApi: ConfigureAction<T> is how an app edits one action, in cttl an
 // app's own rule; UseDocumentationAsDescription turns the model's XML
 // documentation into Swagger text; the API model, contract resolver and
 // JSON converters are runtime

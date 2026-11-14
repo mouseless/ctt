@@ -26,9 +26,9 @@ cttt help [<topic>] [--search <words>]
   are looked up; `cttt --help` lists every option.
 
 Under an agent (`AGENT`, `CLAUDECODE`, `CURSOR_AGENT`, `GEMINI_CLI`,
-`CODEX_SANDBOX`, `CLINE_ACTIVE` or `CTT_AGENT=1`), cttt prints one YAML
-document on stdout; `--human` or `CTT_AGENT=0` turns that off, for output a
-person reads, never for an agent. `--format json` prints the same data as JSON.
+`CODEX_SANDBOX`, `CLINE_ACTIVE` or `CTT_AGENT=1`), cttt prints one YAML document
+on stdout; `--human` or `CTT_AGENT=0` turns that off, for output a person reads,
+never for an agent. `--format json` prints the same data as JSON.
 
 ```yaml
 diagnostics:

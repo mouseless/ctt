@@ -11,8 +11,8 @@ what the value can be ([Attribute](attribute.md)), or sets a custom property,
 `--name`, for [`var()`](function.md#var). `!default` and an order go before the
 `;`, or before a node's `{`.
 
-Whitespace follows the `:`, telling a declaration from a pseudo-extension, and
-a `;` ends it, the last in a block too, unless it ends with a node's `}`:
+Whitespace follows the `:`, telling a declaration from a pseudo-extension, and a
+`;` ends it, the last in a block too, unless it ends with a node's `}`:
 
 ```css
 class { flag: true; }   /* a declaration */

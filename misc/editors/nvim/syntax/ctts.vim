@@ -1,4 +1,4 @@
-" CTT sheets (.ctts). Regex only, from lang/cttl.ebnf.md: it colours
+" CTT Sheets (.ctts). Regex only, from lang/cttl.ebnf.md: it colours
 " tokens and doesn't parse, so a type selector and a value can look alike.
 
 if exists("b:current_syntax")

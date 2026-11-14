@@ -28,7 +28,7 @@ def scratch_dir : Path
   dir
 end
 
-# A copy of a case, two folders deep like in specs/, next to the files cases
+# A copy of a case, two folders deep like in lang/specs/, next to the files cases
 # share (the schema, the order cases' layers).
 def project_from(fixture : String) : Path
   root = scratch_dir

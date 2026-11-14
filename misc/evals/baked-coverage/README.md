@@ -2,10 +2,10 @@
 
 Can sheets replace baked's conventions? Every baked feature whose code uses
 conventions, written as sheets with the language as
-[specified](../../../lang/README.md), against baked v1.10.1
-(`../baked`). Each feature's C# and its tests are read, so a sheet matches what
-the feature does, not its name. Once the corpus in `lang/specs/` holds all of
-it, this folder goes.
+[specified](../../../lang/README.md), against baked v1.10.1 (`../baked`). Each
+feature's C# and its tests are read, so a sheet matches what the feature does,
+not its name. Once the corpus in `lang/specs/` holds all of it, this folder
+goes.
 
 ## Layout
 
@@ -16,8 +16,8 @@ It is a case, run by `make test` as `baked-coverage`:
   [components.ctts](components.ctts) (what the Vue dump writes), it imports a
   sheet per baked feature in the order baked registers them, in folders as
   baked's (`coding-style/rich-entity.ctts` is `CodingStyle/RichEntity`).
-  Features with nothing for a sheet, or not written yet, are comments where
-  they would register.
+  Features with nothing for a sheet, or not written yet, are comments where they
+  would register.
 - In a feature's sheet, a rule cttt runs today is live, and every live rule
   hits at least one member of [model.json](model.json). Any other is commented
   out with `//`, saying what it waits for: a gap or question below, an unbuilt
@@ -47,14 +47,14 @@ It is a case, run by `make test` as `baked-coverage`:
   rather than selecting a type's members for it.
 - REST-specific computations are baked's plugin functions, which sheets call by
   name: an action's `route`, and `replace-item` on route parts
-  ([functions](../../../lang/function.md): what belongs to one
-  framework is a plugin function). The rest uses the standard library.
-- The KDL exports in the playground's `.cttsd/` folder are the acceptance check
+  ([functions](../../../lang/function.md): what belongs to one framework is a
+  plugin function). The rest uses the standard library.
+- The KDL exports in the playground's `.baked/` folder are the acceptance check
   for the REST and data-access attributes: baked will write them from cttt's
   JSON output with its own export configuration, so every value a KDL shows
-  must be computable from cttt's attributes and the model.
+  must be computable from `cttl`'s attributes and the model.
 - The UI's acceptance check is baked's generated UI in
-  `ui/playground/.cttsd/`: its `*.page.json` and `locale.*.json` are to come
+  `ui/playground/.baked/`: its `*.page.json` and `locale.*.json` are to come
   straight out of cttt's `pages` and `locale` exports, so every value in them
   must come from a rule. Content, not shape: baked's PBIs reshape the pages
   (no schema and component distinction, real slots, literal inline data). The
@@ -88,8 +88,8 @@ rules name from `Entity`, `Child`, `FormSample`, `Class`, `ILocatable` and
 - A member's ID is its `name` (`@config { source-id: "name"; }` in
   [main.ctts](main.ctts)), and a type's ref ID is baked's
   `CSharpFriendlyFullName`, valid C# as baked prints it into generated code:
-  `Baked.Playground.Orm.Parent`, `List<T>` for a definition, `string`, `int?`.
-  A reference holds that ref ID, so a dot inside a type's own name is escaped:
+  `Baked.Playground.Orm.Parent`, `List<T>` for a definition, `string`, `int?`. A
+  reference holds that ref ID, so a dot inside a type's own name is escaped:
   `System.Collections.Generic.List<Baked\.Playground\.Orm\.Parent>`.
 - So namespaces are a node type, one member per segment, nested, and a type's
   name is what follows its namespace: `#parent` finds it, and `[namespace#orm]`
@@ -113,7 +113,7 @@ rules name from `Entity`, `Child`, `FormSample`, `Class`, `ILocatable` and
 
 ## Mapping
 
-- **Order.** baked's order matrix is cttt's layers, defined where baked adds
+- **Order.** baked's order matrix is `cttl`'s layers, defined where baked adds
   them: DomainAssemblies' Business base is the built-in `main` tier, its
   Defaults level, the fallback, the built-in `base` level, with `infra` before
   it and `override` last; Default theme adds the `theme` tier, which map and
@@ -155,24 +155,24 @@ rules name from `Entity`, `Child`, `FormSample`, `Class`, `ILocatable` and
 Each value the playground's KDL exports show, and what in cttt's output it
 comes from:
 
-| KDL                                  | From                                                                    |
-| ------------------------------------ | ----------------------------------------------------------------------- |
-| `@api-controller`                    | `api-controller`; the file is its `group-name`                          |
-| `locate-route`                       | a Locate action an app adds per type: not a member (G11)                |
-| `@api-action route`                  | `api-action`'s method and route parts, with each route parameter       |
-|                                      | at its position; the id of a locatable's action isn't a member (G11)    |
-| `@api-action required-claims`        | `require-user`'s claims on the method group, and baked's base claims    |
-| `@api-parameter required, in, name`  | `api-parameter` on the parameter                                        |
-| `@entity`, `@column`, `@foreign-key` | `entity`, `column`, `foreign-key`                                       |
-| `@unique`                            | `unique`                                                                |
-| `@id type, generator`                | `id-property`'s user type and generator, which an app sets per entity   |
+| KDL                                  | From                                                                  |
+| ------------------------------------ | --------------------------------------------------------------------- |
+| `@api-controller`                    | `api-controller`; the file is its `group-name`                        |
+| `locate-route`                       | a Locate action an app adds per type: not a member (G11)              |
+| `@api-action route`                  | `api-action`'s method and route parts, with each route parameter      |
+|                                      | at its position; the id of a locatable's action isn't a member (G11)  |
+| `@api-action required-claims`        | `require-user`'s claims on the method group, and baked's base claims  |
+| `@api-parameter required, in, name`  | `api-parameter` on the parameter                                      |
+| `@entity`, `@column`, `@foreign-key` | `entity`, `column`, `foreign-key`                                     |
+| `@unique`                            | `unique`                                                              |
+| `@id type, generator`                | `id-property`'s user type and generator, which an app sets per entity |
 
 So cttt's output covers the KDLs but for what G11 holds: an action's
 parameters and actions that aren't members.
 
 ## The pages check
 
-baked's generated UI (`ui/playground/.cttsd/`), against the sheets:
+baked's generated UI (`ui/playground/.baked/`), against the sheets:
 
 - **Components.** The pages, layouts and `app.json` use 50 component types;
   [components.ctts](components.ctts) declares every one, with every prop they
@@ -203,10 +203,10 @@ the sheets cite them.
   from each route part; AddRemoveChild replaces one with its plural.
 - **G17** [2] Node type families: nothing groups node types (a page's component,
   every panel; U8, U15). Unions are in the docs, `a | b` of node types and data
-  types alike ([attribute.md](../../../lang/attribute.md#values)),
-  unions not inheritance (decided 2026-11-08), but a named one a field can refer
-  to isn't: `inline-data: string | json | boolean | number;` and `data:
-  inline-data | remote-data | computed-data | composite-data;`.
+  types alike ([attribute.md](../../../lang/attribute.md#values)), unions not
+  inheritance (decided 2026-11-08), but a named one a field can refer to isn't:
+  `inline-data: string | json | boolean | number;` and
+  `data: inline-data | remote-data | computed-data | composite-data;`.
 - **G6** [1] An entry under a computed key: baked's default theme gives a type's
   page route `Params[routeName] = routeName`, the key read from its id property
   (DefaultThemeFeature.cs:59), while a declaration's name is always written out.
@@ -264,11 +264,11 @@ What the UI sheets need from the spec of map and target rules (the roadmap's
   members. A route has a path (`/parents/[id]`, the page file's path), a title,
   description and icon, a section, a parent, side menu and header entries, and a
   page builder: a menu listing other routes, or a type or method with its page
-  component. cttt names a page after its member and has no routes. Routes also
-  build the app (`app.json`: an error page with safe links, an inline error) and
-  the default layout's side menu and header, so cttt needs an `app` root besides
-  `page` and `layout`, and routes to select (a `route` source node type in
-  theme/default.ctts).
+  component. The language names a page after its member and has no routes.
+  Routes also build the app (`app.json`: an error page with safe links, an
+  inline error) and the default layout's side menu and header, so the language
+  needs an `app` root besides `page` and `layout`, and routes to select (a
+  `route` source node type in theme/default.ctts).
 - **U13** Reactions: a fieldset reloads when `update` is published, a data
   table on its action column's events, a paginator when the page context
   changes; baked has reload and show, on an event or when a value changes.

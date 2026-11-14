@@ -5,8 +5,8 @@ fails with `not-supported`, but a whole `@map`, `@target`, `@target schema`,
 `@target tree`, `@import target` or `@export target`, which warns and is
 skipped. A skipped block is still parsed, but only up to the first unbuilt part
 of each statement, and nothing in it is checked further (names, types, values),
-so don't count on cttt to catch its mistakes. None of the samples below, fenced
-as `cttl unbuilt`, runs today.
+so don't count on the run to catch its mistakes. None of the samples below,
+fenced as `cttl unbuilt`, runs today.
 
 ## Names
 

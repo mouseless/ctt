@@ -693,7 +693,7 @@ Name the type with a type selector:
 A sheet that doesn't parse. The run skips to the next `;` or block and reads on,
 but a mistake found once a statement is read whole (a schema entry, a `@require`
 missing its `;`, a misplaced `!default`) skips nothing. With any syntax error,
-cttt stops before checking what the sheets mean.
+the run stops before checking what the sheets mean.
 
 An unclosed `{`, string or comment points where it opens: `unclosed '{'`,
 `unclosed string`, `unclosed comment`. A `{` takes the rest of the sheet as its

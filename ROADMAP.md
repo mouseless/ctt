@@ -11,10 +11,20 @@ without, and its result steers product maturization.
 The item in progress is in [PLAN.md](PLAN.md), not here; every eval run adds its
 agent's spec gaps to it.
 
+## ctt: CI on Windows & Mac
+
+Check cttt on Windows & Mac in CI: the build and the suite run there too, and what
+breaks gets fixed.
+
+Only a temp run is enough. Check from baked for the publish workflow. we won't
+be adding win and mac to regular checks, but we'll require them in a release
+branch before publishing. So take this work as a preparation of a publish
+workflow as well. (The release will be github only for the moment).
+
 ## ctt: Source Gaps
 
-Settle in [lang/](lang/README.md) what the coverage check
-found for them, so every domain and REST rule of
+Settle in [lang/](lang/README.md) what the coverage check found for them, so
+every domain and REST rule of
 [misc/evals/baked-coverage/](misc/evals/baked-coverage/README.md) can be written
 to run. Built-in functions must be enough, but for REST-specific ones (a route,
 route-part edits), which are baked's plugin functions (decided 2026-11-03);
@@ -38,13 +48,13 @@ in its [README](misc/evals/baked-coverage/README.md#open-spec-questions).
 
 ## ctt: Other Gaps
 
-- global orders against baked's: in cttt, `!global min` runs before every order
-  that isn't global and `!global max` after every one
-  ([layer](lang/layer.md#run-flow)). Check that baked's global min
-  and max do the same, before and after anything, and align cttt if not. Then
-  a global order's label in inspect: `M±B+0000` keeps four digits, but a
-  global offset spans 32 bits (`!global max` would print `+2147483637`), so it
-  needs its own eight-character form, something like `########`
+- global orders against baked's: in the language, `!global min` runs before
+  every order that isn't global and `!global max` after every one
+  ([layer](lang/layer.md#run-flow)). Check that baked's global min and max do
+  the same, before and after anything, and align the language if not. Then a
+  global order's label in inspect: `M±B+0000` keeps four digits, but a global
+  offset spans 32 bits (`!global max` would print `+2147483637`), so it needs
+  its own eight-character form, something like `########`
 - `inspect --misses` without `::x` doesn't say why a node type was skipped. A
   rule whose selector names no type (`#cancel { entity: auto; }`, `entity` a
   mark of types only) skips a method `Order.Cancel` by design
@@ -61,12 +71,11 @@ milestone: language maturization
 
 ## ctt: Calls
 
-The calls of [function.md](lang/function.md) but the standard
-library's: `select()` anywhere but a ref or `exclude()`, `attr()` with `of` and
-a fallback, a generated ID read too, the one-value rule, a text function or
-`attr()` given a list applying to each item, and custom properties: `var()`,
-`add()` and `@config`'s. Each function is a file in `functions/`, as Standard
-Library says.
+The calls of [function.md](lang/function.md) but the standard library's:
+`select()` anywhere but a ref or `exclude()`, `attr()` with `of` and a fallback,
+a generated ID read too, the one-value rule, a text function or `attr()` given a
+list applying to each item, and custom properties: `var()`, `add()` and
+`@config`'s. Each function is a file in `functions/`, as Standard Library says.
 
 ## ctt: Defaults
 
@@ -86,17 +95,16 @@ Library says.
 
 ## ctt: Declared Errors
 
-`@error "message";` in a rule's block ([rule.md](lang/rule.md#error)):
-every node the rule matches fails the build with the message, code
-`declared-error`, once every rule of its pass has run; for baked's build-time
-checks, such as a GET action with a body.
+`@error "message";` in a rule's block ([rule.md](lang/rule.md#error)): every
+node the rule matches fails the build with the message, code `declared-error`,
+once every rule of its pass has run; for baked's build-time checks, such as a
+GET action with a body.
 
 ## ctt: Locations in JSON
 
 A value's error inside a schema or tree file points at its line and column, and
-one inside a tree written in place at its `{`
-([errors.md](lang/errors.md)); invalid JSON points at where it breaks,
-in a file or in place.
+one inside a tree written in place at its `{` ([errors.md](lang/errors.md));
+invalid JSON points at where it breaks, in a file or in place.
 
 ## ctt: Unions and Enums
 
@@ -110,8 +118,8 @@ fails; a schema file's `anyOf` and `enum`.
 The `json` type and its literal values, braces whose first token is a string or
 brackets, accepted only on an attribute typed `json`
 ([declaration.md](lang/declaration.md),
-[attribute.md](lang/attribute.md#values)), for baked's free-form inline
-data; `empty` on it; and JSON given to a node's place, building the node from it
+[attribute.md](lang/attribute.md#values)), for baked's free-form inline data;
+`empty` on it; and JSON given to a node's place, building the node from it
 ([declaration.md](lang/declaration.md#from-json)).
 
 ## ctt: Standard Library
@@ -131,39 +139,38 @@ values, one or more: a list function registers in `Functions::LISTS`, and
 
 ## ctt: Any Child Nodes
 
-`any` on the source ([extension.md](lang/extension.md#child-nodes)): a
-child node of any type, the rule naming it (`badge`, `badge { ... }`), `$Any` in
-a schema file, and the tree storing its type under `$type`; export rules'
+`any` on the source ([extension.md](lang/extension.md#child-nodes)): a child
+node of any type, the rule naming it (`badge`, `badge { ... }`), `$Any` in a
+schema file, and the tree storing its type under `$type`; export rules'
 `type-key` renames that key.
 
 ## ctt: Any Keys
 
-Key-value objects ([attribute.md](lang/attribute.md)): `any` as a name,
-a schema file's `additionalProperties`, `` `any` `` naming the key `any`
+Key-value objects ([attribute.md](lang/attribute.md)): `any` as a name, a schema
+file's `additionalProperties`, `` `any` `` naming the key `any`
 ([sheet.md](lang/sheet.md#names)), `::any` matching every key
-([selector.md](lang/selector.md#pseudo-nodes)) and `part()` giving a
-key's name and content ([function.md](lang/function.md#part)).
+([selector.md](lang/selector.md#pseudo-nodes)) and `part()` giving a key's name
+and content ([function.md](lang/function.md#part)).
 
 ## ctt: Schema Blocks
 
-The rest of a `@source schema` block ([schema.md](lang/schema.md)):
-inline JSON Schema, inline node types (one inside another, or nested in its
-`$defs`, named `data-table--column`), and every imported schema merging by key
-in require order, the last one winning today; a single child node in several
-trees merging key by key ([tree.md](lang/tree.md#merging)).
+The rest of a `@source schema` block ([schema.md](lang/schema.md)): inline JSON
+Schema, inline node types (one inside another, or nested in its `$defs`, named
+`data-table--column`), and every imported schema merging by key in require
+order, the last one winning today; a single child node in several trees merging
+key by key ([tree.md](lang/tree.md#merging)).
 
 ## ctt: Export Rules
 
-A tree's export by rules ([export.md](lang/export.md#tree)): `file` per
-node, `attributes` and `type-key`, once the standard library has `concat()` and
+A tree's export by rules ([export.md](lang/export.md#tree)): `file` per node,
+`attributes` and `type-key`, once the standard library has `concat()` and
 `attr()` for their paths. `<options>` and `<tree-rules>` each get a parser of
 their own then, as two rules of [cttl.ebnf.md](lang/cttl.ebnf.md) read each;
 `ExportParser` skips their blocks until then.
 
 ## ctt: Selectors
 
-What the domain and REST sheets lean on most
-([selector.md](lang/selector.md)):
+What the domain and REST sheets lean on most ([selector.md](lang/selector.md)):
 
 - `:not()`, `:has()` and `:is()`
 - attribute selectors' range matchers (`[value>=100]`) and computed operands
@@ -188,8 +195,7 @@ but those needing relations, tested with real runs:
 
 Build `rel()` and `opposite()` and test every source rule with real runs.
 
-- relations and their roles, per
-  [cross-link.md](lang/cross-link.md#relations)
+- relations and their roles, per [cross-link.md](lang/cross-link.md#relations)
 - reading them: `::x ->`, `..x` and `.role`
   ([cross-link.md](lang/cross-link.md#reading)), and `:rel()`
   ([selector.md](lang/selector.md))
@@ -262,9 +268,9 @@ stops being silent, the probe gap 7 runs hit:
 
 Build the target tree ([transformation.md](lang/transformation.md)):
 `@target schema`, `@map` and `@target` rules, their orders, `content` and `::x`
-ending a selector ([declaration.md](lang/declaration.md#content)), and
-the target's export, and test the UI sheet with real runs, as for the source:
-the exports write the playground's `*.page.json` and `locale.*.json` (baked's
+ending a selector ([declaration.md](lang/declaration.md#content)), and the
+target's export, and test the UI sheet with real runs, as for the source: the
+exports write the playground's `*.page.json` and `locale.*.json` (baked's
 `ui/playground/.baked/`), in baked's new shape.
 
 - a probe gap (2 runs): a query page can't be expressed without `plural()`, and
@@ -277,8 +283,8 @@ the exports write the playground's `*.page.json` and `locale.*.json` (baked's
 - the build and configure phases apart per node: the source runs them as one
   list of steps sorted by tier, then phase (`Layers#value`); the target builds
   each node, its subtree, then configures it
-  ([transformation.md](lang/transformation.md#target-tree)), so
-  `Program` needs them apart
+  ([transformation.md](lang/transformation.md#target-tree)), so `Program` needs
+  them apart
 - built in the shape the speed work needs
   ([speed.md](docs/speed.md)): selectors matched top-down
   through one automaton, each node's context state and key known on entering
@@ -307,9 +313,9 @@ milestone: target tree
 ## ctt: Schema Exports
 
 `@export source schema` and `@export target schema`, with `attributes` and
-`dialect` ([export.md](lang/export.md#schema)): `dialect: plain` writes
-marks as their value's type and refs and relations as strings, so a reader that
-knows nothing of cttt gets a plain schema.
+`dialect` ([export.md](lang/export.md#schema)): `dialect: plain` writes marks as
+their value's type and refs and relations as strings, so a reader that knows
+nothing of the language gets a plain schema.
 
 ## ctt: Performance
 
@@ -400,9 +406,9 @@ today, kept apart from the planned ones and checked by `make test`.
 
 The same evaluations, judging the design as specified, named silence as the main
 risk for agents: an attribute the schema doesn't declare is dropped on load
-([tree.md](lang/tree.md)), and names match case-insensitively with
-dashes dropped ([selector.md](lang/selector.md)), so a typo vanishes. A
-strict mode turning both into errors.
+([tree.md](lang/tree.md)), and names match case-insensitively with dashes
+dropped ([selector.md](lang/selector.md)), so a typo vanishes. A strict mode
+turning both into errors.
 
 ## ctt: Infer Schema From Tree
 

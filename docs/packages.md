@@ -48,10 +48,10 @@ Checked with SDK 10.0.114 and npm 12.0.1:
 `Baked.Tools` is a dotnet tool, command `cttt` (`dotnet cttt` local, `cttt`
 global), the binaries inside it.
 
-`--functions "MyApp.CttFunctions, bin/MyApp.dll"` names a static class of
-static functions and its assembly, loaded in its own `AssemblyLoadContext` with
-the deps.json resolver; no marker attribute, so the app never references cttt.
-Plain types only: string, number, bool, JSON.
+`--functions "MyApp.CttFunctions, bin/MyApp.dll"` names a static class of static
+functions and its assembly, loaded in its own `AssemblyLoadContext` with the
+deps.json resolver; no marker attribute, so the app never references cttt. Plain
+types only: string, number, bool, JSON.
 
 The model dump reads assemblies with `System.Reflection.Metadata`, from a list
 of assemblies and filters, shipping `model.schema.json`. Open: the options'

@@ -3,7 +3,8 @@
 The language's syntax, in W3C EBNF, drawn as railroads by mermaid's
 `railroad-ebnf-beta` (v11.16.0 and later), the tokens last. What a construct
 means, which at-rule allows it, whether a name exists and what an attribute can
-hold live in [lang/](README.md) and are checked after parsing.
+hold live in the language pages ([lang/](README.md)) and are checked after
+parsing.
 
 An optional part is written `[ ... ]`, as ISO EBNF writes it, where W3C writes a
 `?` after it: mermaid reads two of those in one rule as an ISO special sequence.
@@ -205,7 +206,7 @@ operand         ::= STRING | NUMBER | "true" | "false" | "(" value ")" ;
      :only-child, :root, :scope,
      a node type's name                 none
    A node type's name is short for `:source-type(NAME)`, on a target node
-   only; a pseudo-extension of cttt's own wins it, so `:source-type(root)`
+   only; a pseudo-extension of the language's own wins it, so `:source-type(root)`
    reaches a node type named `root`. */
 pseudo-extension ::= ":" NAME [ "(" pseudo-argument ")" ] ;
 pseudo-argument ::= selector-list | attribute-selector | NUMBER [ "of" selector-list ] ;

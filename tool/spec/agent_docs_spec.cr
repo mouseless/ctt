@@ -3,7 +3,7 @@ require "./spec_helper"
 # Every ```cttl block of an agent doc is real: a file's blocks, joined in order,
 # make one entry sheet, and it runs without an error or a warning. The blocks
 # name `./source.schema.json`, `./source.json` and `./rules/*`; the project gives
-# them the sample's schema, the tree below and an empty folder.
+# them the examples' schema, the tree below and an empty folder.
 REPO       = Path[__DIR__].parent.parent
 AGENT_DOCS = [REPO / "lang" / "agents", REPO / "docs" / "agents"]
 

@@ -1,9 +1,9 @@
 # CLI
 
 ```sh
-cttt                                   # cttt main.ctts in this folder
-cttt app                               # cttt app/main.ctts
-cttt ./theme.ctts                      # cttt another entry sheet
+cttt                                   # runs main.ctts in this folder
+cttt app                               # runs app/main.ctts
+cttt ./theme.ctts                      # runs another entry sheet
 cttt --dry                             # everything but writing files
 cttt check                             # check the sheets only: fast, for every change
 cttt inspect source Order --id         # what Order got, and why
@@ -156,7 +156,7 @@ message stands alone.
 ## Colour and links
 
 On a terminal, output is coloured and every location is a link, unless `TERM` is
-`dumb` or `NO_COLOR` is set; `--color` overrides. `CTT_HYPERLINK` sets the
-link, `file://{host}{path}` by default: `vscode://file{path}:{line}:{column}`
-opens the exact spot. Without colour, `->` stands for `→` and `X ... X` marks
-struck lines.
+`dumb` or `NO_COLOR` is set; `--color` overrides. `CTT_HYPERLINK` sets the link,
+`file://{host}{path}` by default: `vscode://file{path}:{line}:{column}` opens
+the exact spot. Without colour, `->` stands for `→` and `X ... X` marks struck
+lines.

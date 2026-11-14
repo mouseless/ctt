@@ -5,8 +5,7 @@
 > Not built yet.
 
 How a plugin serves a run's functions; what functions are to a sheet is in
-[lang/function.md](../lang/function.md), and the options in
-[cli.md](cli.md).
+[lang/function.md](../lang/function.md), and the options in [cli.md](cli.md).
 
 ## Modes
 
@@ -16,8 +15,8 @@ by a shell), and asks it to `describe` its functions.
 
 As a guest, a parent process starts cttt with `--guest` (or `CTT_GUEST=1`) and
 registers its functions, and cttt calls them back. One run per process: the
-parent starts cttt again to run again. Its stdout is then the protocol only;
-what it would print there goes to the parent.
+parent starts cttt again for another run. cttt's stdout is then the protocol
+only; what it would print there goes to the parent.
 
 `--timeout <ms>` (500 by default) limits `describe` or registration, and every
 call; going past it fails the run.

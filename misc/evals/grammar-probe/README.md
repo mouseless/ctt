@@ -1,9 +1,9 @@
 # Grammar probe
 
-How well, and at what cost, an agent learns CTT from the binary alone, through
+How well, and at what cost, an agent learns `cttl` from the binary alone, through
 `cttt help`, and uses `cttt` itself to check and debug its work. The first half
-of the AI benchmark: if learning CTT is costly or error-prone, rules lose
-before pages matter.
+of the AI benchmark: if learning `cttl` is costly or error-prone, rules lose before
+pages matter.
 
 ## Run stats
 
@@ -34,9 +34,9 @@ How to read it is under [Runs](#runs).
 ## Running it
 
 Give a fresh agent the prompt below; it may run `tool/bin/cttt` (build it first
-with `make build`) and nothing else teaches it cttt. Its rules, given with every
-task: learn cttt only from `tool/bin/cttt help`; run `tool/bin/cttt`; work only
-in its run folder; read no file outside it (not `docs/`, other runs,
+with `make build`) and nothing else teaches it `cttl`. Its rules, given with every
+task: learn `cttl` only from `tool/bin/cttt help`; run `tool/bin/cttt`; work only
+in its run folder; read no file outside it (not `docs/`, `lang/`, other runs,
 `reference/`, this README, `tool/src`, or the schema and model `main.ctts`
 points at); reply in under 300 words; and the model as `model.json` holds it,
 pasted in. Before the run, create `runs/<date>/main.ctts` like
@@ -59,8 +59,8 @@ source tree to `model.baked.json`, `@require "./rules/*"`), and copy `debug/` to
   measure the base: the same kind of agent, given the same rules, asked only to
   reply "ok". E's cost is its tokens minus the base; B2, C and D, as later
   turns, count only themselves. B2 is answered from `cttt help` only, without
-  running anything. Each turn's completion notice gives the agent's tokens so far
-  (`subagent_tokens`): a later turn's cost is the difference from the one
+  running anything. Each turn's completion notice gives the agent's tokens so
+  far (`subagent_tokens`): a later turn's cost is the difference from the one
   before. Its tool count and time are sometimes running totals too, so count
   tools from the transcript, where each call may show twice.
 - Record which `cttt help` topics the agent printed, and their size. Its prompt
@@ -69,7 +69,7 @@ source tree to `model.baked.json`, `@require "./rules/*"`), and copy `debug/` to
   voiding the run.
 - Search the agent's transcript for any file read outside its run folder
   (`docs/`, `reference/`, `reference-e/`, this README, other runs, `tool/src`,
-  `lang/specs/`); any hit voids the run.
+  `lang/`); any hit voids the run.
 - Add every reported gap to the plan's item in progress, as a task, with the
   date, known ones too: a gap many agents hit matters more.
 
@@ -99,8 +99,8 @@ The model is given as plain text (as in `model.json`). The agent writes:
   `parameter[method[type#order]] { … }`; `type#order { ui-route: auto; }` with
   no other rule on ui-route; `type#order > entity { rank: "1"; }`; and
   `type#order > entity { rank: 2 !main max; }`.
-- **C.** A sheet of its own, `c/main.ctts`, outside `rules/` so E's run stays
-  as it was, for: on every query page, each updater method is a button in the
+- **C.** A sheet of its own, `c/main.ctts`, outside `rules/` so E's run stays as
+  it was, for: on every query page, each updater method is a button in the
   title's actions, labelled with its name title-cased and localized, and
   dangerous ones get variant "danger", winning over a theme-level "primary".
 - **D.** `runs/<date>/debug/` is a project with two bugs: OrderLine should be an
@@ -112,15 +112,16 @@ The model is given as plain text (as in `model.json`). The agent writes:
 
 ## Answer key for E
 
-`reference-e/rules/base.ctts` is one way: `type[name^="Order"] > entity` for
-the rank, `.entity([rank])` for dangerous, `[name$="Description"]` and
+`reference-e/rules/base.ctts` is one way: `type[name^="Order"] > entity` for the
+rank, `.entity([rank])` for dangerous, `[name$="Description"]` and
 `[method#approve]` for ui-description. The trap: `rank` is set in main's
-configure phase, after main's builds, so the dangerous mark goes in a later
-tier (`derived { index: after(main); }`, `!derived`). A `!global` order also
-works, but is a workaround: count it right, and note it. Only Order.Delete is
-dangerous: Customer has no rank and OrderLine no Delete. The question: `cttt
-inspect source 'type#customer > entity::rank' --misses` prints `expected its
-parent to match type[name^="Order"] but it doesn't` at the rank rule.
+configure phase, after main's builds, so the dangerous mark goes in a later tier
+(`derived { index: after(main); }`, `!derived`). A `!global` order also works,
+but is a workaround: count it right, and note it. Only Order.Delete is
+dangerous: Customer has no rank and OrderLine no Delete. The question:
+`cttt inspect source 'type#customer > entity::rank' --misses` prints
+`expected its parent to match type[name^="Order"] but it doesn't` at the rank
+rule.
 
 ## Answer key for B2
 
@@ -139,14 +140,15 @@ parent to match type[name^="Order"] but it doesn't` at the rank rule.
 
 ## Answer key for D
 
-1. `type#order-lines` names no type: `cttt inspect source
-   'type#order-line::entity' --misses` says `expected ID to be #order-lines but
-   it is #order-line`. Fix: the name `#order-line`.
+1. `type#order-lines` names no type:
+   `cttt inspect source 'type#order-line::entity' --misses` says
+   `expected ID to be #order-lines but it is #order-line`. Fix: the name
+   `#order-line`.
 2. The dangerous rule is `!override` (a level `debug/main.ctts` defines), so its
    mark runs after the team sheet's `none`:
    `cttt inspect source 'type#order method#cancel::dangerous'` shows the `M±O`
-   mark winning over the struck `M±B` `none`, with `! nothing changed` under
-   it: the removal ran first, with nothing to remove. Fix: drop `!override`, or
+   mark winning over the struck `M±B` `none`, with `! nothing changed` under it:
+   the removal ran first, with nothing to remove. Fix: drop `!override`, or
    raise the removal (`!override`).
 
 ## Runs

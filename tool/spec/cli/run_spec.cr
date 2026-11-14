@@ -92,7 +92,7 @@ describe "cttt run" do
 
   it "creates files the group can write, so people sharing a project can rerun it" do
     cwd = project_from("12-export/001-export-tree")
-    # Ctt asks for 0o666 and the umask decides; a shared setup uses 002, while
+    # cttt asks for 0o666 and the umask decides; a shared setup uses 002, while
     # CI runners default to 022.
     umask = LibC.umask(0o002)
 

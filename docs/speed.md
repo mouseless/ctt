@@ -30,11 +30,11 @@ machine) with a release build: `parse_bench.cr`, `run_bench.cr` (10,000 rules on
 11,000 nodes), `inspect_bench.cr` on that tree, and `list_bench.cr`, a list of
 20,000 items with given or generated IDs.
 
-| Run          | Parse | Rules    | Inspect | Misses   | Load     | List    |
-| ------------ | ----- | -------- | ------- | -------- | -------- | ------- |
-| 2026-11-02   | 4 µs  | 20 ms    | —       | —        | —        | —       |
-| 2026-11-13   | 5 µs  | 35 ms    | 244 ms  | 65–90 ms | 23–25 ms | 41–52 s |
-| 2026-11-13-2 | 5 µs  | 15–24 ms | 6 ms    | 30–52 ms | 15–25 ms | 6–14 ms |
+| Run            | Parse | Rules    | Inspect | Misses   | Load     | List    |
+| -------------- | ----- | -------- | ------- | -------- | -------- | ------- |
+| A-2026-11-02   | 4 µs  | 20 ms    | —       | —        | —        | —       |
+| B-2026-11-13   | 5 µs  | 35 ms    | 244 ms  | 65–90 ms | 23–25 ms | 41–52 s |
+| B-2026-11-13-2 | 5 µs  | 15–24 ms | 6 ms    | 30–52 ms | 15–25 ms | 6–14 ms |
 
 Parse is per rule; Rules is the run of 10,000 rules on 11,000 nodes; Inspect is
 `inspect source 'method'` there, cut at 1,000 lines, and Misses its three
@@ -42,10 +42,10 @@ Parse is per rule; Rules is the run of 10,000 rules on 11,000 nodes; Inspect is
 20,000 items and `inspect source 'item'` on it. A dash is a bench not run yet.
 Times vary by a third from run to run.
 
-2026-11-02: before the CSS-like syntax. A dump-shaped tree (3,000 types, about
-100,000 nodes, 4.5 MB) with five rules took about 410 ms: prepare 230
-(`JSON.parse` 35, building the tree 190), run 55, write 130 for a 40 MB
-pretty-printed export.
+A-2026-11-02: on reference machine (A), before the CSS-like syntax. A
+dump-shaped tree (3,000 types, about 100,000 nodes, 4.5 MB) with five rules took
+about 410 ms: prepare 230 (`JSON.parse` 35, building the tree 190), run 55,
+write 130 for a 40 MB pretty-printed export.
 
 Loading and writing the tree dominate, not rules; `make bench` builds its nodes
 in memory, so it needs a dump-sized tree file to see this.
@@ -59,17 +59,18 @@ incremental evaluation.
 The playground, once built, is guessed at 30 to 70 ms (about 3,000 nodes, 400
 rules, 15 pages): measure it with `--timings` on a full dump.
 
-2026-11-13: after the CSS-like syntax and generated IDs, with `list_bench.cr`
-new. The run was about 80% slower: a node type found each field by scanning its
-fields, two new strings per comparison, and every rule matched a regex to know
-whether an `#x` could be a generated ID's prefix. Inspect showed each node's ID
-by mapping all its siblings', a list of 20,000 taking 41 to 52 s.
+B-2026-11-13: on 2-core mac mini (B), after the CSS-like syntax and generated
+IDs, with `list_bench.cr` new. The run was about 80% slower: a node type found
+each field by scanning its fields, two new strings per comparison, and every
+rule matched a regex to know whether an `#x` could be a generated ID's prefix.
+Inspect showed each node's ID by mapping all its siblings', a list of 20,000
+taking 41 to 52 s.
 
-2026-11-13-2: a node type keeps each name it found, and an `#x` knows once
-whether it's a prefix. A given ID is shown whole, and a list's generated IDs are
-shortened once, sorted, each against its neighbours. A rule with one selector
-still builds an array of its candidates' descendants, then dedupes and sorts it:
-about 1 to 2 ms of the 10,000 rules, left as it is.
+B-2026-11-13-2: on B, a node type keeps each name it found, and an `#x` knows
+once whether it's a prefix. A given ID is shown whole, and a list's generated
+IDs are shortened once, sorted, each against its neighbours. A rule with one
+selector still builds an array of its candidates' descendants, then dedupes and
+sorts it: about 1 to 2 ms of the 10,000 rules, left as it is.
 
 ## Still to come
 

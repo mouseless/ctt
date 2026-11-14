@@ -4,42 +4,18 @@ FILE ?= file_name
 OWNER ?= $(shell whoami)
 CLAUDE_USER ?= claudeuser
 SETUP_SCRIPT_COMMIT := b02e0d4e11c04a80f774607d078c44481e332252
-SETUP_SCRIPT_URL := https://raw.githubusercontent.com/cihandeniz/config-files/$(SETUP_SCRIPT_COMMIT)/claude/setup-claudedev-sandbox.sh
+SETUP_SCRIPT_REPO := https://raw.githubusercontent.com/cihandeniz/config-files
+SETUP_SCRIPT_URL := $(SETUP_SCRIPT_REPO)/$(SETUP_SCRIPT_COMMIT)/claude/setup-claudedev-sandbox.sh
 SETUP_SCRIPT_SHA256 := 672571d8412c65d8dbeb429346c25e5a4a751398814c33411cfb9f345e057e21
 SETUP_SCRIPT := .tmp/scripts/setup-claudedev-sandbox.sh
 IMPL := tool
 CTTT := $(IMPL)/bin/cttt
 # The docs count too: cttt help carries them in the binary.
-SOURCES := $(shell find $(IMPL)/src -name .claude -prune -o -name '*.cr' -print) $(IMPL)/shard.yml $(shell find docs lang -name '*.md')
-SAMPLE := lang/examples
-ARGS ?=
-# make run: a menu on a terminal; make run SHOW=<one of SHOWS> COLOR=auto|always|never
-# runs one directly, and so does make run alone without a terminal (SHOW=cttt).
-SHOW ?=
+SOURCES := $(shell find $(IMPL)/src -name .claude -prune -o -name '*.cr' -print) $(IMPL)/shard.yml \
+	$(shell find docs lang -name '*.md')
+EXAMPLES := lang/examples
 COLOR ?= auto
-SHOWS := cttt check inspect attribute every-name rule id-hint help error syntax-error warning
-# make run's menu: a show, or a group picked from its own submenu.
-MENU := cttt check inspect help error
-MENU_inspect := inspect attribute every-name rule id-hint
-MENU_error := error syntax-error warning
-# Shows whose output has no styling, so the menu doesn't ask.
-UNSTYLED := help
-SHOW_cttt :=
-SHOW_check := check
-# inspect, on the sample: what a node got; one attribute, by ::x, with its
-# misses; every name of a ref ID, with its misses and an override, cut by
-# --limit; what a rule touched; a selector that's a ref ID.
-SHOW_inspect := inspect source 'type\#order'
-SHOW_attribute := inspect source 'ui-route::title' --misses
-SHOW_every-name := inspect source 'Order.Approve' --id --misses --limit 10
-SHOW_rule := inspect source rules/routes.ctts:10:3
-SHOW_id-hint := inspect source 'Order.Cancel'
-# help, as people get it: a topic, its links as commands.
-SHOW_help := help sheet
-SHOW_error := showcase/error/main.ctts
-SHOW_syntax-error := showcase/syntax-error/main.ctts
-SHOW_warning := showcase/warning/main.ctts
-close := )
+ARGS ?=
 
 format:
 	@(cd $(IMPL) && crystal tool format src spec bench)
@@ -48,32 +24,48 @@ build:
 test:
 	@(cd $(IMPL) && crystal spec)
 bench:
-	@(cd $(IMPL) && crystal run --release bench/parse_bench.cr && crystal run --release bench/run_bench.cr && crystal run --release bench/inspect_bench.cr && crystal run --release bench/list_bench.cr)
+	@(cd $(IMPL) && \
+		crystal run --release bench/parse_bench.cr && \
+		crystal run --release bench/run_bench.cr && \
+		crystal run --release bench/inspect_bench.cr && \
+		crystal run --release bench/list_bench.cr)
+# make run: a menu on a terminal, its shows styled; make run SHOW=<show>
+# COLOR=auto|always|never ARGS=... runs one directly, as make run alone does
+# without a terminal. The inspect shows, on the examples: node, what a node got;
+# attribute, one attribute by ::x, with its misses; every-name, every name of a
+# ref ID, with its misses and an override, cut by --limit; rule, what a rule
+# touched; id-hint, a selector that's a ref ID; unstyled, every-name again, as a
+# pipe or NO_COLOR gets it.
 run: $(CTTT)
-ifeq ($(SHOW)$(ARGS),)
-	@if [ -t 0 ]; then \
+	@show='$(SHOW)'; color='$(COLOR)'; \
+	if [[ -z $$show && -z '$(ARGS)' && -t 0 ]]; then \
 		PS3=$$'\nrun (number): '; \
-		select show in $(MENU); do [[ -n $$show ]] && break; done; \
-		[[ -z $$show ]] && exit 0; \
-		case $$show in $(foreach group,inspect error,$(group)$(close) printf '\n'; select show in $(MENU_$(group)); do [[ -n $$show ]] && break; done;;) esac; \
-		[[ -z $$show ]] && exit 0; \
-		color=never; \
-		if [[ ! " $(UNSTYLED) " =~ " $$show " ]]; then \
-			read -rp 'styled? [Y/n] ' styled; \
-			color=always; [[ $$styled == [nN]* ]] && color=never; \
-		fi; \
-		case $$show in $(foreach show,$(SHOWS),$(show)$(close) args=($(SHOW_$(show)));;) esac; \
-		shown=cttt; for arg in "$${args[@]}"; do [[ $$arg =~ ^[A-Za-z0-9._/:=-]+$$ ]] && shown+=" $$arg" || shown+=" '$$arg'"; done; \
-		printf '\n== make run SHOW=%s COLOR=%s\n$$ %s\n' $$show $$color "$$shown"; \
-		cd $(SAMPLE) && CTT_AGENT=0 $(CURDIR)/$(CTTT) "$${args[@]}" --color $$color; \
-	else \
-		$(MAKE) --no-print-directory run SHOW=cttt; \
-	fi
-else
-	$(if $(filter $(or $(SHOW),cttt),$(SHOWS)),,$(error SHOW must be one of: $(SHOWS)))
-	@printf '%s\n' "$$ $(strip cttt $(SHOW_$(or $(SHOW),cttt)) $(ARGS))"
-	@(cd $(SAMPLE) && CTT_AGENT=0 $(CURDIR)/$(CTTT) $(SHOW_$(or $(SHOW),cttt)) --color $(COLOR) $(ARGS))
-endif
+		pick() { select show in "$$@"; do [[ -n $$show ]] && break; done; }; \
+		pick run check inspect help error; \
+		case $$show in \
+			inspect) printf '\n'; pick node attribute every-name rule id-hint unstyled;; \
+			error) printf '\n'; pick error syntax-error warning;; \
+		esac; \
+		[[ -n $$show ]] || exit 0; \
+		color=always; \
+		printf '\n== make run SHOW=%s COLOR=always\n' $$show; \
+	fi; \
+	case $${show:-run} in \
+		run) set --;; \
+		check) set -- check;; \
+		node) set -- inspect source 'type#order';; \
+		attribute) set -- inspect source 'ui-route::title' --misses;; \
+		every-name) set -- inspect source 'Order.Approve' --id --misses --limit 10;; \
+		unstyled) set -- inspect source 'Order.Approve' --id --misses --limit 10; color=never;; \
+		rule) set -- inspect source rules/routes.ctts:10:3;; \
+		id-hint) set -- inspect source 'Order.Cancel';; \
+		help) set -- help sheet;; \
+		error|syntax-error|warning) set -- showcase/$$show/main.ctts;; \
+		*) echo "no show '$$show'"; exit 2;; \
+	esac; \
+	set -- "$$@" $(ARGS); \
+	echo "$$ cttt$$( (($$#)) && printf ' %q' "$$@")"; \
+	cd $(EXAMPLES) && CTT_AGENT=0 $(CURDIR)/$(CTTT) --color $$color "$$@"
 
 $(CTTT): $(SOURCES)
 	@(cd $(IMPL) && shards build)

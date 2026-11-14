@@ -1,9 +1,12 @@
 # Examples
 
-Sheets in the language of [lang/](../README.md). The first
-two run today, on one source tree: what's built, then the full sheet, its
-unbuilt parts commented out, each under a `// waits for:` line. The rest waits
-for `@map`, `@target` and relations.
+Sheets in the language of the pages in [lang/](../README.md). The first two run
+today, on one source tree: what's built, then the full sheet, its unbuilt parts
+commented out, each under a `// waits for:` line. The rest waits for `@map`,
+`@target` and relations.
+
+The sheets and trees below are this page's own: the project in this folder,
+with its own `main.ctts` and `source.json`, is a separate one.
 
 The source tree both import, `source.json`:
 
@@ -287,8 +290,7 @@ methods as action buttons, and those buttons get labels.
 A shared sheet writing the target's locale, a file per language, each holding
 only the keys rules used: a key with no translation holds itself, so a new one
 shows in the diff, ready to translate. An app keeps it next to its entry sheet,
-or takes it from a package on a [search
-path](../sheet.md#search-paths).
+or takes it from a package on a [search path](../sheet.md#search-paths).
 
 ```css
 /* locale.ctts */
@@ -342,8 +344,8 @@ The run writes `locale.fr.json`:
 ```
 
 [`add()`](../function.md#add) collects the keys,
-[`from-keys()`](../function.md#from-keys) cuts each language to
-them, and `!global max` waits for every page.
+[`from-keys()`](../function.md#from-keys) cuts each language to them, and
+`!global max` waits for every page.
 
 A source with no locale leaves the target's locale built but empty, so nothing
 is written.

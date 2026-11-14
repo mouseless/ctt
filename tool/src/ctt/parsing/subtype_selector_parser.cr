@@ -4,7 +4,7 @@ module Ctt::Parsing
   class SubtypeSelectorParser
     ATTR = "attr"
 
-    # Ctt's own pseudo-extensions taking no argument, not built yet.
+    # The language's own pseudo-extensions taking no argument, not built yet.
     UNBUILT_PSEUDO = {"root", "scope", "first-child", "last-child", "only-child"}
 
     def initialize(@parsers : ParserRegistry)

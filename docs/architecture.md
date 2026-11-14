@@ -1,8 +1,8 @@
 # Architecture
 
 How the `cttt` command in `tool/` is built. What the language does is in
-[lang/](../lang/README.md), how the command runs in [cli.md](cli.md); this
-page is about the code.
+[lang/](../lang/README.md), how the command runs in [cli.md](cli.md); this page
+is about the code.
 
 cttt applies the sheets' rules to a JSON tree and writes JSON:
 
@@ -188,9 +188,9 @@ right after another, e.g. a call's `(` or the name after `.`
 
 #### Symbols
 
-`Ctt::Symbols` declares the tokenizer's symbols once; the tokenizer matches
-them longest first, e.g. `::` is never two `:`, `..` never two `.`, `*=` never
-`*` and `=`.
+`Ctt::Symbols` declares the tokenizer's symbols once; the tokenizer matches them
+longest first, e.g. `::` is never two `:`, `..` never two `.`, `*=` never `*`
+and `=`.
 
 The tokenizer reads names, at-keywords, strings, custom properties, numbers and
 comments separately, as it does orders and inline JSON, above. Anything else is
@@ -270,9 +270,8 @@ Bundle ─┬─▶ the sheets, in require order
 ```
 
 `Bundle` reads the entry sheet and every sheet it requires, in
-[require](../lang/sheet.md#requires) order, parsing each one as it goes.
-`Paths` finds a path written in a sheet, as [Paths](../lang/sheet.md#paths)
-says.
+[require](../lang/sheet.md#requires) order, parsing each one as it goes. `Paths`
+finds a path written in a sheet, as [Paths](../lang/sheet.md#paths) says.
 
 `Settings` collects every [`@config`](../lang/config.md) and rejects unknown
 names and any value but a string; `Exports` collects every sheet's
@@ -468,8 +467,7 @@ Recording every node there instead would cost rules × nodes, out of memory at
 
 The CLI is the last stage. It writes each export to its path under `out-dir`, or
 prints `inspect`'s answer, as text or, with `--format json`, as one document.
-`out-dir` is `.ctt` next to the entry sheet unless a sheet's `@config` sets
-it.
+`out-dir` is `.ctt` next to the entry sheet unless a sheet's `@config` sets it.
 
 `Exports` keeps one entry per file, the `@export` read last winning, and where
 it names the path, which a `write-failed` points at. The parser has already
@@ -505,8 +503,8 @@ becomes a warning.
 
 ### Errors
 
-Every error is a `Ctt::Error`. `SheetError` points at a file, line and column;
-a located error such as `TreeError`, at a file only. Each error is its own class
+Every error is a `Ctt::Error`. `SheetError` points at a file, line and column; a
+located error such as `TreeError`, at a file only. Each error is its own class
 holding its message, in its folder's `errors.cr`.
 
 Its diagnostic carries a code, its section in [errors.md](../lang/errors.md):
@@ -553,8 +551,8 @@ off:
 
 | `cttt help` | For people     | For agents                                   |
 | ----------- | -------------- | -------------------------------------------- |
-| a topic     | its human doc  | its version in `docs/agents/`; a topic with  |
-|             |                | none is refused                              |
+| a topic     | its human doc  | its version in `docs/agents/` or             |
+|             |                | `lang/agents/`; a topic with none is refused |
 | no topic    | the topic list | the agents table of `docs/README.md`, cut to |
 |             |                | the rows naming a carried doc, then the      |
 |             |                | topics an agent opens                        |
