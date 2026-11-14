@@ -971,7 +971,7 @@ to. The message gives the system's reason.
 ```
 
 ```text
-main.bake:1:21: error: can't write '.baked/pages.json': permission denied [write-failed]
+main.bake:1:21: error: can't write '.ctt/pages.json': permission denied [write-failed]
 ```
 
 Make `out-dir` writable, or set it elsewhere ([Config](config.md)).

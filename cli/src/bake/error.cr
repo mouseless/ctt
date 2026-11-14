@@ -31,7 +31,7 @@ module Bake
     # An error at a sheet position, or at a file when there is none:
     #
     #   located_error WriteFailedError, path : String, reason : String, message: "can't write '#{path}': #{reason}"
-    #   raise WriteFailedError.new(".baked/source.json", ".baked/source.json", "Permission denied")
+    #   raise WriteFailedError.new(".ctt/source.json", ".ctt/source.json", "Permission denied")
     #
     # A base after `<` shares its code, as `sheet_error`'s does.
     macro located_error(name, *params, message, hint = nil, &block)

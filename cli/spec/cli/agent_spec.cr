@@ -6,7 +6,7 @@ describe "bake --agent" do
 
     actual = cli(["--agent", "--dry"], cwd)
 
-    actual.output.should eq("files: [\".baked/source.json\"]\ndry: true\n")
+    actual.output.should eq("files: [\".ctt/source.json\"]\ndry: true\n")
   end
 
   it "leaves out an answer's defaults under an agent" do
@@ -59,7 +59,7 @@ describe "bake --agent" do
 
     actual = cli(["--dry"], cwd)
 
-    actual.output.should start_with("files: [\".baked/source.json\"]\n")
+    actual.output.should start_with("files: [\".ctt/source.json\"]\n")
   ensure
     ENV.delete("BAKE_AGENT")
   end
@@ -78,7 +78,7 @@ describe "bake --agent" do
 
     actual = cli(["--dry"], cwd)
 
-    actual.output.should start_with("files: [\".baked/source.json\"]\n")
+    actual.output.should start_with("files: [\".ctt/source.json\"]\n")
   ensure
     ENV.delete("AGENT")
   end
@@ -89,7 +89,7 @@ describe "bake --agent" do
 
     actual = cli(["--dry"], cwd)
 
-    actual.output.should start_with("files: [\".baked/source.json\"]\n")
+    actual.output.should start_with("files: [\".ctt/source.json\"]\n")
   ensure
     ENV.delete("CLAUDECODE")
   end
@@ -100,7 +100,7 @@ describe "bake --agent" do
 
     actual = cli(["--human", "--dry"], cwd)
 
-    actual.output.should eq("would write .baked/source.json\n")
+    actual.output.should eq("would write .ctt/source.json\n")
   ensure
     ENV.delete("CLAUDECODE")
   end
@@ -110,7 +110,7 @@ describe "bake --agent" do
 
     actual = cli(["--agent", "--human", "--dry"], cwd)
 
-    actual.output.should eq("would write .baked/source.json\n")
+    actual.output.should eq("would write .ctt/source.json\n")
   end
 
   it "detects no agent with BAKE_AGENT=0" do
@@ -120,7 +120,7 @@ describe "bake --agent" do
 
     actual = cli(["--dry"], cwd)
 
-    actual.output.should eq("would write .baked/source.json\n")
+    actual.output.should eq("would write .ctt/source.json\n")
   ensure
     ENV.delete("CLAUDECODE")
     ENV.delete("BAKE_AGENT")

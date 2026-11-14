@@ -7,7 +7,7 @@ describe "bake run" do
     actual = cli(["run"], cwd)
 
     actual.code.should eq(0)
-    actual.output.should eq("wrote .baked/source.json\n")
+    actual.output.should eq("wrote .ctt/source.json\n")
   end
 
   it "runs the entry sheet given before the command" do
@@ -16,7 +16,7 @@ describe "bake run" do
     actual = cli(["main.bake", "run"], cwd)
 
     actual.code.should eq(0)
-    actual.output.should eq("wrote .baked/source.json\n")
+    actual.output.should eq("wrote .ctt/source.json\n")
   end
 
   it "writes nothing with --dry, saying what it would write" do
@@ -25,8 +25,8 @@ describe "bake run" do
     actual = cli(["run", "--dry"], cwd)
 
     actual.code.should eq(0)
-    actual.output.should eq("would write .baked/source.json\n")
-    File.exists?(cwd / ".baked").should be_false
+    actual.output.should eq("would write .ctt/source.json\n")
+    File.exists?(cwd / ".ctt").should be_false
   end
 
   it "fails with --dry as without it" do
@@ -56,16 +56,16 @@ describe "bake run" do
     actual = cli(["--format", "json", "--dry"], cwd)
 
     JSON.parse(actual.output)["dry"].should eq(JSON::Any.new(true))
-    File.exists?(cwd / ".baked").should be_false
+    File.exists?(cwd / ".ctt").should be_false
   end
 
-  it "writes each export to its path in out-dir, .baked next to the entry sheet, from any sheet" do
+  it "writes each export to its path in out-dir, .ctt next to the entry sheet, from any sheet" do
     cwd = project_from("12-export/001-export-tree")
 
     actual = cli([] of String, cwd)
 
-    actual.output.should eq("wrote .baked/source.json\n")
-    File.exists?(cwd / ".baked" / "source.json").should be_true
+    actual.output.should eq("wrote .ctt/source.json\n")
+    File.exists?(cwd / ".ctt" / "source.json").should be_true
   end
 
   it "writes into the out-dir @config sets, relative to its sheet" do
@@ -87,7 +87,7 @@ describe "bake run" do
 
     actual = cli([] of String, cwd)
 
-    actual.output.should eq("wrote .baked/source.json\n")
+    actual.output.should eq("wrote .ctt/source.json\n")
   end
 
   it "creates files the group can write, so people sharing a project can rerun it" do
@@ -102,21 +102,21 @@ describe "bake run" do
       LibC.umask(umask)
     end
 
-    actual = File.info(cwd / ".baked" / "source.json").permissions
+    actual = File.info(cwd / ".ctt" / "source.json").permissions
     actual.includes?(File::Permissions::GroupWrite).should be_true
   end
 
   it "reports a file it can't write at its export, instead of crashing" do
     cwd = project_from("12-export/001-export-tree")
-    Dir.mkdir(cwd / ".baked")
-    File.chmod(cwd / ".baked", 0o555)
+    Dir.mkdir(cwd / ".ctt")
+    File.chmod(cwd / ".ctt", 0o555)
 
     actual = cli([] of String, cwd)
 
-    File.chmod(cwd / ".baked", 0o755)
+    File.chmod(cwd / ".ctt", 0o755)
     actual.code.should eq(1)
     actual.errors.should eq(
-      "sheets/exports.bake:1:21: error: can't write '.baked/source.json': Permission denied [write-failed]\n"
+      "sheets/exports.bake:1:21: error: can't write '.ctt/source.json': Permission denied [write-failed]\n"
     )
   end
 
@@ -141,7 +141,7 @@ describe "bake run" do
 
     actual = cli(["--color", "always"], cwd)
 
-    actual.output.should eq(styled("[green]wrote[/] [link].baked/source.json[/]\n", cwd))
+    actual.output.should eq(styled("[green]wrote[/] [link].ctt/source.json[/]\n", cwd))
     summary = Regex.escape(styled("[green bold]baked[/] 2 sheets into 1 file ", cwd))
     actual.errors.should match(/\A#{summary}\e\[90min \d+\.\d ms\e\[39m\n\z/)
   end

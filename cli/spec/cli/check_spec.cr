@@ -9,7 +9,7 @@ describe "bake check" do
     actual.code.should eq(0)
     actual.output.should eq("")
     actual.errors.should match(/\Achecked 2 sheets in \d+\.\d ms\n\z/)
-    File.exists?(cwd / ".baked").should be_false
+    File.exists?(cwd / ".ctt").should be_false
   end
 
   it "fails check on a build error" do

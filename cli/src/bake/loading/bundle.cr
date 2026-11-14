@@ -5,8 +5,9 @@ module Bake::Loading
   class Bundle
     include Diagnostics::Collecting
 
-    EXTENSION = ".bake"
-    ANY_DEPTH = "**"
+    # TEMP: `.bake` until every sheet has moved to `.ctts`.
+    EXTENSIONS = {".bake", ".ctts"}
+    ANY_DEPTH  = "**"
     getter layers = [] of Syntax::LayerEntry
     getter targets = [] of Syntax::Target
     getter settings = [] of {Syntax::Setting, Path}
@@ -54,22 +55,20 @@ module Bake::Loading
     end
 
     private def sheets_for(item : Syntax::Require, folder : Path) : Array(Path)
-      text = with_extension(item.path)
-      return Paths.glob(text, folder, @libs) if Paths.glob?(item.path)
+      texts = with_extension(item.path)
+      return texts.flat_map { |text| Paths.glob(text, folder, @libs) }.sort! if Paths.glob?(item.path)
 
-      path = Paths.resolve(text, folder, @libs)
-      unless path && File.file?(path)
-        raise MissingFileError.new(item.position, item.path, searched: !Paths.relative?(item.path))
-      end
+      path = texts.compact_map { |text| Paths.resolve(text, folder, @libs) }.find { |found| File.file?(found) }
+      raise MissingFileError.new(item.position, item.path, searched: !Paths.relative?(item.path)) unless path
 
       [path]
     end
 
-    private def with_extension(path : String) : String
-      return path if path.ends_with?(EXTENSION)
-      return "#{path}/#{Paths::ANY}#{EXTENSION}" if path.ends_with?(ANY_DEPTH)
+    private def with_extension(path : String) : Array(String)
+      return [path] if EXTENSIONS.any? { |extension| path.ends_with?(extension) }
+      return EXTENSIONS.map { |extension| "#{path}/#{Paths::ANY}#{extension}" }.to_a if path.ends_with?(ANY_DEPTH)
 
-      "#{path}#{EXTENSION}"
+      EXTENSIONS.map { |extension| "#{path}#{extension}" }.to_a
     end
   end
 end

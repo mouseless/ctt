@@ -2,6 +2,6 @@
 lib/
 bin/
 .crystal/
-.baked/
+.ctt/
 .claude/.cc-writes/
 .coverage/

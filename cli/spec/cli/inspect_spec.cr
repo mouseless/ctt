@@ -140,7 +140,7 @@ describe "bake inspect" do
 
     cli(["inspect", "source", "node"], cwd)
 
-    File.exists?(cwd / ".baked").should be_false
+    File.exists?(cwd / ".ctt").should be_false
   end
 
   it "prints each stage it runs with --timings: parse, prepare, run" do

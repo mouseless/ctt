@@ -7,10 +7,10 @@ describe "bake --format" do
     actual = cli(["--format", "json"], cwd)
 
     actual.code.should eq(0)
-    expected = %({"files": [".baked/source.json"], "dry": false, "diagnostics": [], "answers": []})
+    expected = %({"files": [".ctt/source.json"], "dry": false, "diagnostics": [], "answers": []})
     JSON.parse(actual.output).should eq(JSON.parse(expected))
     actual.errors.should eq("")
-    File.exists?(cwd / ".baked" / "source.json").should be_true
+    File.exists?(cwd / ".ctt" / "source.json").should be_true
   end
 
   it "prints the document as YAML with --format yaml, short lists inline" do
@@ -19,7 +19,7 @@ describe "bake --format" do
     actual = cli(["--format", "yaml", "--dry"], cwd)
 
     actual.code.should eq(0)
-    actual.output.should eq("files: [\".baked/source.json\"]\ndry: true\ndiagnostics: []\nanswers: []\n")
+    actual.output.should eq("files: [\".ctt/source.json\"]\ndry: true\ndiagnostics: []\nanswers: []\n")
   end
 
   {

@@ -8,10 +8,8 @@ IGNORED_FIXTURES = Set(String).new
 # push in `case_dirs` and its name in `case_name`.
 BAKED_COVERAGE = Path[__DIR__].parent.parent / "evals" / "baked-coverage"
 
-ENTRY_SHEET = Bake::Project::ENTRY
-
 def case_dirs : Array(Path)
-  Dir.glob((SPECS_ROOT / "**" / ENTRY_SHEET).to_s)
+  Dir.glob(Bake::Project::ENTRIES.map { |entry| (SPECS_ROOT / "**" / entry).to_s })
     .map { |entry| Path[entry].parent }
     .sort!
     .push(BAKED_COVERAGE) # TEMP
@@ -28,7 +26,7 @@ def error_case?(dir : Path) : Bool
 end
 
 def project_in(dir : Path) : Bake::Project
-  Bake::Project.new((dir / ENTRY_SHEET).to_s)
+  Bake::Project.new(Bake::Project.entry_in(dir.to_s))
 end
 
 def run_case(dir : Path) : Bake::Baking::Result

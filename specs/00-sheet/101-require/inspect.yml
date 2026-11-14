@@ -10,4 +10,4 @@
           result: applied
           value: true
           rule:
-            file: base.bake
+            file: base.ctts

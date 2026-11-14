@@ -7,7 +7,15 @@ describe "bake arguments" do
     actual = cli([".", "run"], cwd)
 
     actual.code.should eq(0)
-    actual.output.should eq("wrote .baked/source.json\n")
+    actual.output.should eq("wrote .ctt/source.json\n")
+  end
+
+  it "reads main.ctts in the folder given as the entry" do
+    cwd = project_from("00-sheet/101-require")
+
+    actual = cli([".", "check"], cwd)
+
+    actual.code.should eq(0)
   end
 
   it "reads main.bake in a folder given by name" do
@@ -27,7 +35,7 @@ describe "bake arguments" do
     command = cli(["run"], cwd)
     folder = cli(["./run"], cwd)
 
-    command.output.should eq("wrote .baked/source.json\n")
+    command.output.should eq("wrote .ctt/source.json\n")
     folder.errors.should start_with("run/main.bake:1:1: error:")
   end
 

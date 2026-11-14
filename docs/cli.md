@@ -130,7 +130,7 @@ up in each `--lib`, then `BAKE_LIB` (split like `PATH`).
 ```text
 $ bake
 main.bake:8:36: warning: no tier 'compliance', so audit goes last [missing-index-entry]   ← stderr: problems first
-wrote .baked/pages.json                                                                   ← stdout: the result
+wrote .ctt/pages.json                                                                      ← stdout: the result
 baked 3 sheets into 1 file in 1.1 ms                                                      ← stderr: a summary
 
 $ bake

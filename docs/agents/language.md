@@ -49,7 +49,7 @@ for when a task needs it. It sums up the full spec, which wins on any conflict.
   Schema, several files comma-separated; a single entry stands alone, `@import
   source tree "./a.json", "./b.json";`. `@source schema { ... }` adds to the
   schema, `@source tree { ... }` writes tree JSON in place. Trees merge by ID.
-- `@export source tree "file.json";` writes the tree into `out-dir` (`./.baked`
+- `@export source tree "file.json";` writes the tree into `out-dir` (`./.ctt`
   unless `@config` sets it); without one, nothing is written.
 - A comment right above a rule, `/* ... */` or `//` lines, is its reason in
   diagnostics and `inspect`; consecutive `//` lines join. One on a rule's line

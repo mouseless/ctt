@@ -89,7 +89,7 @@ When two write the same file, the one read last, a required sheet where its
    ╰───── / ─────╯
 ```
 
-Every export path is relative to [`@config`](config.md)'s `out-dir`, `./.baked`
+Every export path is relative to [`@config`](config.md)'s `out-dir`, `./.ctt`
 next to the entry sheet unless set, relative to the sheet that sets it, and
 [stays inside it](errors.md#invalid-export-path): no `.`, `..`, leading `/` or
 glob, unlike an [import's](sheet.md#paths):

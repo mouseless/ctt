@@ -71,7 +71,7 @@ Marks, a child node and a ref, given by ID:
 @export source tree "source.json";
 ```
 
-It writes `.baked/source.json`:
+It writes `.ctt/source.json`:
 
 ```json
 {

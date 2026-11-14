@@ -367,12 +367,12 @@ module Bake
       Output::Paint.new(enabled, Path[@cwd], ENV[ENV_LINK_FORMAT]? || Output::Paint::DEFAULT_LINK)
     end
 
-    # A folder means its main.bake; none means the current one.
+    # A folder means its entry sheet; none means the current one.
     private def project : Project
       given = @entry
       entry = resolve(given || ".")
       folder = Dir.exists?(entry)
-      entry = File.join(entry, Project::ENTRY) if folder
+      entry = Project.entry_in(entry) if folder
       unless File.file?(entry)
         raise NoEntryError.new unless given
 

@@ -7,7 +7,7 @@ page is about the code.
 bake applies the sheets' rules to a JSON tree and writes JSON:
 
 ```text
-sheets ───────┬─▶ bake ─▶ .baked/source.json
+sheets ───────┬─▶ bake ─▶ .ctt/source.json
 source tree ──╯
 ```
 
@@ -466,7 +466,7 @@ Recording every node there instead would cost rules × nodes, out of memory at
 
 The CLI is the last stage. It writes each export to its path under `out-dir`, or
 prints `inspect`'s answer, as text or, with `--format json`, as one document.
-`out-dir` is `.baked` next to the entry sheet unless a sheet's `@config` sets
+`out-dir` is `.ctt` next to the entry sheet unless a sheet's `@config` sets
 it.
 
 `Exports` keeps one entry per file, the `@export` read last winning, and where

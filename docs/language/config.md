@@ -51,7 +51,7 @@ them, or JSON, braces or brackets, for a `json`-typed attribute to read through
 | ------------------ | ------------------ | --------------------------- |
 | `source-id`,       | `"id"`             | [Tree](tree.md#id)          |
 | `target-id`        |                    |                             |
-| `out-dir`          | `"./.baked"`, next | [Export](export.md#paths)   |
+| `out-dir`          | `"./.ctt"`, next   | [Export](export.md#paths)   |
 |                    | to the entry sheet |                             |
 | `--name`, a custom | none               | [Function](function.md#var) |
 | property           |                    |                             |

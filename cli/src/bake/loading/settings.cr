@@ -14,7 +14,7 @@ module Bake::Loading
     DEFAULT_SOURCE_ID = "id"
     # Where exports go, next to the entry sheet, unless `out-dir` names
     # another folder.
-    DEFAULT_OUT_DIR = ".baked"
+    DEFAULT_OUT_DIR = ".ctt"
 
     getter source_id = DEFAULT_SOURCE_ID
     # Where exports go, relative to the sheet setting it.

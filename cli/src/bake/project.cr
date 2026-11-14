@@ -4,7 +4,9 @@ module Bake
   record Prepared, program : Baking::Program, tree : Domain::Tree, exports : Loading::Exports, sheet_count : Int32
 
   class Project
-    ENTRY         = "main.bake"
+    ENTRY = "main.bake"
+    # TEMP: `main.bake` until every sheet has moved to `.ctts`.
+    ENTRIES       = {ENTRY, "main.ctts"}
     STAGE_PARSE   = "parse"
     STAGE_PREPARE = "prepare"
     STAGE_RUN     = "run"
@@ -14,6 +16,11 @@ module Bake
     getter timings = {} of String => Time::Span
 
     def initialize(@entry : String, @libs : Array(Path) = [] of Path)
+    end
+
+    # The folder's entry sheet, `main.bake` when it has none.
+    def self.entry_in(folder : String) : String
+      ENTRIES.map { |name| File.join(folder, name) }.find { |path| File.file?(path) } || File.join(folder, ENTRY)
     end
 
     def run(relative_to : String = Dir.current, traced : Bool = false) : Baking::Result

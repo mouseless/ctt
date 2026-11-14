@@ -112,7 +112,7 @@ tree of classes, shaped by `source.schema.json`, into a target tree of pages.
 ```text
 $ bake
 
-wrote .baked/pages.json
+wrote .ctt/pages.json
 baked 1 sheet into 1 file in 0.9 ms
 ```
 

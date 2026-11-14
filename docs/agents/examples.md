@@ -52,7 +52,7 @@ In, `source.json`:
 @export source tree "source.json";
 ```
 
-Out, `.baked/source.json`:
+Out, `.ctt/source.json`:
 
 ```json
 {
@@ -139,7 +139,7 @@ Out, `.baked/source.json`:
 // @export target tree "pages.json";
 ```
 
-Out today, `.baked/source.json`: only `Id` is hidden, as `.entity` waits for
+Out today, `.ctt/source.json`: only `Id` is hidden, as `.entity` waits for
 `:has()`.
 
 ```json

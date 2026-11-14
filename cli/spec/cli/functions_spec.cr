@@ -14,7 +14,7 @@ describe "bake function options" do
 
       actual.code.should eq(1)
       actual.errors.should eq("error: '#{option}' is not supported yet\n")
-      File.exists?(cwd / ".baked").should be_false
+      File.exists?(cwd / ".ctt").should be_false
     end
   end
 
