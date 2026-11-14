@@ -1,6 +1,6 @@
 # Inspect
 
-`bake inspect <pass> <selector>` explains a run: what hit each node, and with
+`cttt inspect <pass> <selector>` explains a run: what hit each node, and with
 `--misses`, what didn't and why. Under an agent it prints YAML by itself
 ([cli.md](cli.md)).
 
@@ -10,13 +10,13 @@
   ID](../language/tree.md#ref-id), `Order.Cancel`. A pseudo-node ending it picks
   one attribute, even on a node lacking it: `'method#cancel::dangerous'`,
   `'type#order > ui-route::path'`. A rule's location in place of the selector,
-  `bake inspect source rules/base.ctts:8:3`, answers for what that rule touched;
+  `cttt inspect source rules/base.ctts:8:3`, answers for what that rule touched;
   the pass is always given.
 
 ## Answer
 
 ```yaml
-# bake inspect source 'Customer.Delete::dangerous' --id --misses
+# cttt inspect source 'Customer.Delete::dangerous' --id --misses
 answers:
 - target: source
   selector: Customer.Delete::dangerous

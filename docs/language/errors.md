@@ -39,7 +39,7 @@ Each stage goes on past a mistake and reports every error at once, each with
 its code:
 
 ```text
-$ bake
+$ cttt
 main.ctts:4:15: error: class has no attribute 'entty'; did you mean 'entity'? [unknown-attribute]
 main.ctts:5:17: error: method has no attribute 'dangeros'; did you mean 'dangerous'? [unknown-attribute]
 ```
@@ -693,7 +693,7 @@ Name the type with a type selector:
 A sheet that doesn't parse. Bake skips to the next `;` or block and reads on,
 but a mistake found once a statement is read whole (a schema entry, a `@require`
 missing its `;`, a misplaced `!default`) skips nothing. With any syntax error,
-bake stops before checking what the sheets mean.
+cttt stops before checking what the sheets mean.
 
 An unclosed `{`, string or comment points where it opens: `unclosed '{'`,
 `unclosed string`, `unclosed comment`. A `{` takes the rest of the sheet as its

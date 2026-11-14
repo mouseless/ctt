@@ -1,13 +1,13 @@
 # Architecture
 
-How the `bake` command in `cli/` is built. What the language does is in
+How the `cttt` command in `cli/` is built. What the language does is in
 [language/](language/README.md), how the command runs in [cli.md](cli.md); this
 page is about the code.
 
-bake applies the sheets' rules to a JSON tree and writes JSON:
+cttt applies the sheets' rules to a JSON tree and writes JSON:
 
 ```text
-sheets ───────┬─▶ bake ─▶ .ctt/source.json
+sheets ───────┬─▶ cttt ─▶ .ctt/source.json
 source tree ──╯
 ```
 
@@ -35,7 +35,7 @@ sheets ─▶ Parse ─▶ Prepare ─┬─▶ Program ─┬─▶ Run ─▶ 
 tiers, so Run never stops halfway on a typo.
 
 **Each stage can be used alone.** A `Program` and a `Tree` built in memory run
-without sheet text: a test or another tool drives bake that way.
+without sheet text: a test or another tool drives cttt that way.
 
 **Nothing streams.** A late rule can change what an early one did, so nothing is
 final until Run ends; Write starts after it.
@@ -248,7 +248,7 @@ A syntax error doesn't stop the parse, so one run reports every mistake:
 `Parser.parse_all` reports none for what it leaves open and gives a sheet's
 errors by line.
 
-An at-rule bake doesn't build yet is a warning, not an error
+An at-rule cttt doesn't build yet is a warning, not an error
 (`ParserRegistry#skipped`). `@map` and `@target` still parse, so their syntax
 errors show; `#unbuilt` drops their "not supported yet" errors.
 
@@ -542,14 +542,14 @@ no library.
 
 ### Help
 
-`Help` carries the docs for `bake help`. The Crystal macro `read_file` reads
-them from `docs/` when bake compiles, so the docs stay the only copy and the
+`Help` carries the docs for `cttt help`. The Crystal macro `read_file` reads
+them from `docs/` when cttt compiles, so the docs stay the only copy and the
 binary needs no files.
 
 The same detection as `--agent` tells an agent apart, and `--human` turns it
 off:
 
-| `bake help` | For people     | For agents                                   |
+| `cttt help` | For people     | For agents                                   |
 | ----------- | -------------- | -------------------------------------------- |
 | a topic     | its human doc  | its version in `docs/agents/`; a topic with  |
 |             |                | none is refused                              |
@@ -563,7 +563,7 @@ output:
 
 | Markdown                | For people              | For agents               |
 | ----------------------- | ----------------------- | ------------------------ |
-| a link to a carried doc | the `bake help` command | the same                 |
+| a link to a carried doc | the `cttt help` command | the same                 |
 |                         | showing it              |                          |
 | any other link          | its text                | its text                 |
 | a table                 | realigned               | realigned                |

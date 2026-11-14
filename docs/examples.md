@@ -1,6 +1,6 @@
 # Examples
 
-Sheets in the language of [language/](language/README.md). The first two bake
+Sheets in the language of [language/](language/README.md). The first two run
 today, on one source tree: what's built, then the full sheet, its unbuilt parts
 commented out, each under a `// waits for:` line. The rest waits for `@map`,
 `@target` and relations.

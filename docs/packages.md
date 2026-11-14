@@ -4,10 +4,10 @@
 >
 > Not built yet; decided 2026-10-31.
 
-How bake ships to .NET and npm projects.
+How cttt ships to .NET and npm projects.
 
-Two tools, no libraries: a dotnet tool and an npm package, each a `bake` command
-over the binary. Each runs bake in guest mode with the project's functions, the
+Two tools, no libraries: a dotnet tool and an npm package, each a `cttt` command
+over the binary. Each runs cttt in guest mode with the project's functions, the
 host answering calls asynchronously by request ID, and dumps metadata:
 
 | Package | Dumps                               |
@@ -19,7 +19,7 @@ Build integration and watch mode (MSBuild targets, a Vite plugin) belong to the
 caller; baked provides them for its users.
 
 Both tools use guest mode, one IPC link each: the tool loads the functions and
-starts bake. Host mode stays for the binary run directly and for the Crystal
+starts cttt. Host mode stays for the binary run directly and for the Crystal
 test plugin. `--functions` takes one source; merging an app's functions with
 baked's is baked's job.
 
@@ -27,13 +27,13 @@ The license is AGPL-3.0-only ([LICENSE](../LICENSE)). A project that only starts
 the command keeps its own license, baked included. Functions load into the
 tool's process, so they must be AGPL-compatible (MIT is).
 
-baked (MIT) never lists bake as a dependency, keeping AGPL out of its package
+baked (MIT) never lists cttt as a dependency, keeping AGPL out of its package
 graph, where scanners and legal teams would flag it. It installs the version it
 pins on first use (skipped once there) and runs it directly:
 
 ```sh
 dotnet tool install Baked.Tools --version <v> --tool-path obj/...   # on the first build
-npm install --prefix node_modules/.cache/bake/<v> bake@<v>          # on the first run
+npm install --prefix node_modules/.cache/cttt/<v> cttt@<v>          # on the first run
 ```
 
 Checked with SDK 10.0.114 and npm 12.0.1:
@@ -45,23 +45,23 @@ Checked with SDK 10.0.114 and npm 12.0.1:
 
 ## .NET
 
-`Baked.Tools` is a dotnet tool, command `bake` (`dotnet bake` local, `bake`
+`Baked.Tools` is a dotnet tool, command `cttt` (`dotnet cttt` local, `cttt`
 global), the binaries inside it.
 
 `--functions "MyApp.BakeFunctions, bin/MyApp.dll"` names a static class of
 static functions and its assembly, loaded in its own `AssemblyLoadContext` with
-the deps.json resolver; no marker attribute, so the app never references bake.
+the deps.json resolver; no marker attribute, so the app never references cttt.
 Plain types only: string, number, bool, JSON.
 
 The model dump reads assemblies with `System.Reflection.Metadata`, from a list
 of assemblies and filters, shipping `model.schema.json`. Open: the options'
 shape, what the filters select, whether it is its own command or part of a run,
 and how attributes map to marks and nodes. Generic attributes aren't needed
-(`ComponentGenerator<...>` goes once bake ships).
+(`ComponentGenerator<...>` goes once cttt ships).
 
 ## npm
 
-A package exposes `bake`; platform binaries ship as per-platform optional
+A package exposes `cttt`; platform binaries ship as per-platform optional
 dependencies, as esbuild does. `--functions <file>` imports a JS module and
 registers its exports.
 

@@ -76,7 +76,7 @@ about 1 to 2 ms of the 10,000 rules, left as it is.
 In [ROADMAP.md](../ROADMAP.md):
 
 - **The plugin in parallel.** One JSON-RPC link to one process: in host mode
-  bake starts the plugin right after parsing, while the tree loads; in guest
+  cttt starts the plugin right after parsing, while the tree loads; in guest
   mode the parent registers before the run. Both sides answer asynchronously, by
   ID, and results are cached for the run.
 - **Writing:** compact output.

@@ -125,12 +125,12 @@ packages live in `node_modules` and an `import "lodash"` finds them there.
 
 ```sh
 # one path
-bake --lib ./node_modules                  # @acme/theme is ./node_modules/@acme/theme.ctts
-BAKE_LIB=~/bake-lib bake                   # or ~/bake-lib/@acme/theme.ctts
+cttt --lib ./node_modules                  # @acme/theme is ./node_modules/@acme/theme.ctts
+BAKE_LIB=~/bake-lib cttt                   # or ~/bake-lib/@acme/theme.ctts
 
 # multiple paths
-bake --lib ./node_modules --lib ./vendor   # tried in that order
-BAKE_LIB=~/bake-lib:/opt/bake bake         # several folders, split like PATH
+cttt --lib ./node_modules --lib ./vendor   # tried in that order
+BAKE_LIB=~/bake-lib:/opt/bake cttt         # several folders, split like PATH
 ```
 
 ## Paths

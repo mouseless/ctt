@@ -7,17 +7,17 @@
 | [examples.md](examples.md)         | What do real baked features | When a feature is rewritten. |
 |                                    | look like as sheets?        |                              |
 | [bake.ebnf.md](bake.ebnf.md)       | What is valid syntax?       | When the syntax changes.     |
-| [cli.md](cli.md)                   | How is `bake` run, and what | When an option or the output |
+| [cli.md](cli.md)                   | How is `cttt` run, and what | When an option or the output |
 |                                    | does it print?              | changes.                     |
 | [inspect.md](inspect.md)           | How do I read what          | When inspect's output        |
-|                                    | `bake inspect` answers?     | changes.                     |
+|                                    | `cttt inspect` answers?     | changes.                     |
 | [architecture.md](architecture.md) | How is the implementation   | When the structure changes.  |
 |                                    | built?                      |                              |
 | [speed.md](speed.md)               | How will the target build   | When the speed work is       |
 |                                    | stay fast?                  | decided.                     |
 | [plugins.md](plugins.md)           | How does a plugin serve     | When the protocol changes.   |
 |                                    | functions?                  |                              |
-| [packages.md](packages.md)         | How does bake ship to .NET  | When packaging is decided    |
+| [packages.md](packages.md)         | How does cttt ship to .NET  | When packaging is decided    |
 |                                    | and npm?                    | further.                     |
 
 <details>
@@ -27,9 +27,9 @@
 | ----------- | --------------------------------------------------------- | ----------------------------------------------- |
 | first       | [agents/language.md](agents/language.md)                  | writing any sheet: what's                       |
 |             |                                                           | built, syntax too                               |
-| first       | [agents/cli.md](agents/cli.md)                            | running bake, and the YAML it                   |
+| first       | [agents/cli.md](agents/cli.md)                            | running cttt, and the YAML it                   |
 |             |                                                           | prints                                          |
-| first       | `bake help --search <words>`                              | before printing any whole                       |
+| first       | `cttt help --search <words>`                              | before printing any whole                       |
 |             |                                                           | topic                                           |
 | when needed | [agents/inspect.md](agents/inspect.md)                    | a rule that doesn't do what                     |
 |             |                                                           | you expect                                      |
@@ -42,7 +42,7 @@
 | never       | [bake.ebnf.md](bake.ebnf.md)                              | the full grammar;                               |
 |             |                                                           | [agents/language.md](agents/language.md) has it |
 |             |                                                           | short                                           |
-| never       | [architecture.md](architecture.md), [speed.md](speed.md), | building bake itself, not                       |
+| never       | [architecture.md](architecture.md), [speed.md](speed.md), | building cttt itself, not                       |
 |             | [plugins.md](plugins.md), [packages.md](packages.md)      | using it                                        |
 
 What isn't built fails with "not supported yet", so don't plan a sheet that must

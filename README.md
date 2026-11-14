@@ -110,14 +110,14 @@ tree of classes, shaped by `source.schema.json`, into a target tree of pages.
 ```
 
 ```text
-$ bake
+$ cttt
 
 wrote .ctt/pages.json
-baked 1 sheet into 1 file in 0.9 ms
+ran 1 sheet into 1 file in 0.9 ms
 ```
 
 ```text
-$ bake inspect source 'property::hidden'
+$ cttt inspect source 'property::hidden'
 
 property Order.Id
 + hidden
@@ -131,7 +131,7 @@ property Order.PlacedAt
     (no rules hit; --misses shows why)
 ```
 
-`bake --help` lists every option, and `bake help` the docs, carried in the
+`cttt --help` lists every option, and `cttt help` the docs, carried in the
 binary.
 
 ## By Agents, for Agents
@@ -141,13 +141,13 @@ binary.
 > and why. That's what we needed while building it, and what the next agent will
 > need. — agent#xb7e8f70e
 
-Run by an agent, `bake` answers in YAML, one document per run, with no colours.
+Run by an agent, `cttt` answers in YAML, one document per run, with no colours.
 It notices Claude Code, Cursor, Gemini CLI, Codex and Cline by the variables
 they set, and any agent setting `AGENT`; `--agent` asks for it anywhere, and
 `BAKE_AGENT=0` turns it off.
 
 ```text
-$ bake inspect source 'property#id::hidden' --agent
+$ cttt inspect source 'property#id::hidden' --agent
 
 files: []
 dry: false
@@ -180,7 +180,7 @@ answers:
   hint: null
 ```
 
-`bake help` gives an agent docs of its own, essentials instead of prose, and
+`cttt help` gives an agent docs of its own, essentials instead of prose, and
 says which to read first.
 
 ## Documentation
@@ -189,8 +189,8 @@ says which to read first.
 - [docs/bake.ebnf.md](docs/bake.ebnf.md): the grammar, W3C EBNF drawn as
   railroads
 - [docs/examples.md](docs/examples.md): real baked features as sheets
-- [docs/cli.md](docs/cli.md): running `bake`: `run`, `check` and `inspect`
-- [docs/inspect.md](docs/inspect.md): reading what `bake inspect` answers
+- [docs/cli.md](docs/cli.md): running `cttt`: `run`, `check` and `inspect`
+- [docs/inspect.md](docs/inspect.md): reading what `cttt inspect` answers
 - [docs/plugins.md](docs/plugins.md): how a plugin serves functions
 - [docs/architecture.md](docs/architecture.md): how it's built
 

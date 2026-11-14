@@ -21,8 +21,6 @@ becomes `.ctt`, as tools name their output folder after themselves (`.next`).
 Each task ends built and green. A move is pure renames, stopped for staging,
 then the rewrite of what names the moved files, as one task.
 
-- [ ] Docs: their commands and output say `cttt`, the summary `ran`, in `docs/`
-      and the README.
 - [ ] Binary: `cttt`, in `cli/shard.yml`, the `Makefile` and CI.
 - [ ] Variables: `BAKE_*` to `CTT_*`, in code, specs, docs and the `Makefile`.
 - [ ] Module: `cli/src/bake.cr` and `cli/src/bake/` to `ctt`, then `Bake` to

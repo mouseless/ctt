@@ -1,6 +1,6 @@
 # Language
 
-What's built today, in short; `bake help unbuilt` has the rest of the language,
+What's built today, in short; `cttt help unbuilt` has the rest of the language,
 for when a task needs it. It sums up the full spec, which wins on any conflict.
 
 ## A sheet
@@ -93,7 +93,7 @@ would be:
 ### Required, auto and empty
 
 A required attribute needs a value by the end of the run, `required-missing`;
-only a run checks it, as `bake check` doesn't run rules. `auto` gives a missing
+only a run checks it, as `cttt check` doesn't run rules. `auto` gives a missing
 attribute its default, and on one with none asks a later rule for a value; a
 later `none` cancels that. `auto` builds a child node with its defaults; a block
 builds it with only what the block gives, its ID generated when it gives none.
@@ -117,7 +117,7 @@ selectors and `attr()` read but no rule gives.
 
 ### Loading a tree
 
-To see the node types a schema file holds, ask `bake inspect source '*'`: each
+To see the node types a schema file holds, ask `cttt inspect source '*'`: each
 node comes with its `type`.
 
 A tree loads through its schema: an undeclared attribute is dropped, a `null` is
@@ -264,6 +264,6 @@ winning: `source-id` and `out-dir`. An unknown one is `unknown-name`.
 A run reports every error it finds, each at its file, line and column, with its
 code and often "did you mean". The run stops after the first stage with an
 error: the sheets, the schema, the tree, the rule checks, the run. Warnings fail
-too with `--mode production`. `bake check` is fast and runs no rules, so it
+too with `--mode production`. `cttt check` is fast and runs no rules, so it
 reports every error but the run's own, such as `required-missing`; when a rule
-doesn't do what you expect, ask `bake inspect` ([inspect.md](inspect.md)).
+doesn't do what you expect, ask `cttt inspect` ([inspect.md](inspect.md)).

@@ -1,19 +1,19 @@
 # Inspect
 
-`bake inspect` explains a run: what hit a node, what it overrode, and with
+`cttt inspect` explains a run: what hit a node, what it overrode, and with
 `--misses`, what didn't hit and why. It writes nothing.
 
 ```sh
-bake inspect source 'method#cancel'                       # every attribute of cancel methods
-bake inspect source Order.Cancel --id                     # one node, by ref ID
-bake inspect source 'method#approve::dangerous' --misses  # why approve isn't dangerous
-bake inspect source 'class#order ui-route::path'          # one attribute's history
-bake inspect source '*' --misses > all.log                # everything, for every node
-bake inspect source rules/base.ctts:8:3                   # what one rule touched
+cttt inspect source 'method#cancel'                       # every attribute of cancel methods
+cttt inspect source Order.Cancel --id                     # one node, by ref ID
+cttt inspect source 'method#approve::dangerous' --misses  # why approve isn't dangerous
+cttt inspect source 'class#order ui-route::path'          # one attribute's history
+cttt inspect source '*' --misses > all.log                # everything, for every node
+cttt inspect source rules/base.ctts:8:3                   # what one rule touched
 ```
 
 ```text
-bake inspect <pass> <selector> [--id] [--misses] [--limit <n>]
+cttt inspect <pass> <selector> [--id] [--misses] [--limit <n>]
              │      └ a selector, a ref ID with --id, '*', or a rule's file:line:col
              └ source, map or target, always given (map and target aren't built yet)
 ```
@@ -27,7 +27,7 @@ selector, not a comma list: run it once per selector.
 ## Reading an answer
 
 ```text
-$ bake inspect source Order.Cancel --id
+$ cttt inspect source Order.Cancel --id
 method Order.Cancel                     ← the node: type, ref ID
 + command                               ← an attribute: + it has it, - it doesn't
     M±B+0000 +++ class.entity method#cancel -> rules/domain.ctts:9:3
@@ -70,14 +70,14 @@ value the sheet writes as a word shows as written:
 A miss says what the rule expected, in selector syntax:
 
 ```text
-$ bake inspect source 'class#order ui-route::path'
+$ cttt inspect source 'class#order ui-route::path'
 ui-route Order.xd70be5
 + path
     M~O+0000 ~~~ "orders" class#order ui-route -> rules/overrides.ctts:3:3
   X M~B+0000 ~~~ "order" class.entity ui-route -> rules/domain.ctts:8:3 X
   X ##INIT## ~~~ "ord" X                ← what the tree had
 
-$ bake inspect source 'class#order-line::entity' --misses
+$ cttt inspect source 'class#order-line::entity' --misses
 class OrderLine
 - entity
     M±B+0000 ... class#order-lines -> rules/base.ctts:8:3
@@ -167,14 +167,14 @@ given ones, and its last step always names its own source's, a generated one
 shortened as in [More](#more), 6 hex digits at least, e.g. `data-table#x5e7a01`:
 
 ```text
-$ bake inspect target 'page#orders data-table:method'
+$ cttt inspect target 'page#orders data-table:method'
 page#orders::component > data-panel::content > data-table#list
   (method Orders.List)
 + rows
     T~B+0000 ~~~ 20 data-table -> rules/theme.ctts:4:3
   X M~B+0000 ~~~ 10 data-table:method -> rules/ui.ctts:20:3 X
 
-$ bake inspect map 'page#orders data-table:method::columns'
+$ cttt inspect map 'page#orders data-table:method::columns'
 page#orders::component > data-panel::content > data-table#list::columns
   (method Orders.List)
 + property Order.Name

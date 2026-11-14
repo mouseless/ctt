@@ -1,22 +1,22 @@
 # CLI
 
 ```sh
-bake                                   # bake main.ctts in this folder
-bake app                               # bake app/main.ctts
-bake ./theme.ctts                      # bake another entry sheet
-bake --dry                             # everything but writing files
-bake check                             # check the sheets only: fast, for every change
-bake inspect source Order --id         # what Order got, and why
-bake --mode production                 # fail on warnings, for CI
-bake help rule                         # a doc, from the binary
-bake help --search "unquoted text"     # only the sections holding these words
+cttt                                   # cttt main.ctts in this folder
+cttt app                               # cttt app/main.ctts
+cttt ./theme.ctts                      # cttt another entry sheet
+cttt --dry                             # everything but writing files
+cttt check                             # check the sheets only: fast, for every change
+cttt inspect source Order --id         # what Order got, and why
+cttt --mode production                 # fail on warnings, for CI
+cttt help rule                         # a doc, from the binary
+cttt help --search "unquoted text"     # only the sections holding these words
 ```
 
 ```text
-bake help [<topic>] [--search <words>]
-bake [<entry>] [run] [--dry] [options]
-bake [<entry>] inspect <pass> <selector> [--id] [--misses] [--limit <n>] [options]
-bake [<entry>] check [--skip-functions] [options]
+cttt help [<topic>] [--search <words>]
+cttt [<entry>] [run] [--dry] [options]
+cttt [<entry>] inspect <pass> <selector> [--id] [--misses] [--limit <n>] [options]
+cttt [<entry>] check [--skip-functions] [options]
       │
       └ a sheet, or a folder holding main.ctts; the current folder by default
 ```
@@ -33,7 +33,7 @@ markdown as a terminal shows it, in colour as `inspect` does:
 | --------------------- | ---------------------- | ------------------------ |
 | a heading             | as written             | bold light blue          |
 | a link to another doc | the command printing   |                          |
-|                       | it, 'bake help layer'  |                          |
+|                       | it, 'cttt help layer'  |                          |
 | code                  | indented               | gray                     |
 | an inline snippet     | in its backticks       | gray                     |
 | a collapsed block     | shown open, indented   |                          |
@@ -54,9 +54,9 @@ Under an agent, `help` prints only the agents' docs, as plain markdown,
 `unbuilt` among them, and refuses a person's topic; `--human` prints it:
 
 ```text
-$ bake help selector
+$ cttt help selector
 
-help topic 'selector' is for people; agents read 'bake help language', and 'bake help unbuilt' for what isn't built yet
+help topic 'selector' is for people; agents read 'cttt help language', and 'cttt help unbuilt' for what isn't built yet
 ```
 
 `--search` prints only the sections, heading to heading, that hold every word,
@@ -65,9 +65,9 @@ comes under its topic and heading, with the command printing the whole topic; no
 section holding the words is an error, exit 1:
 
 ```text
-$ bake help --search "unquoted text"
+$ cttt help --search "unquoted text"
 
-## errors: `unquoted-text` ('bake help errors')
+## errors: `unquoted-text` ('cttt help errors')
 Text without quotes, in an attribute selector or as a value, ...
 ```
 
@@ -75,12 +75,12 @@ Several sections running past 3,000 characters print as their headings alone,
 each with its command, so a word more narrows them:
 
 ```text
-$ bake help --search "custom property"
+$ cttt help --search "custom property"
 
 13 sections hold 'custom property'; add a word, or open one:
-## sheet: Names ('bake help sheet')
-## selector: Subtype selectors ('bake help selector')
-## declaration: Declaration ('bake help declaration')
+## sheet: Names ('cttt help sheet')
+## selector: Subtype selectors ('cttt help selector')
+## declaration: Declaration ('cttt help declaration')
 ...
 ```
 
@@ -128,14 +128,14 @@ up in each `--lib`, then `BAKE_LIB` (split like `PATH`).
 ## Output
 
 ```text
-$ bake
+$ cttt
 main.ctts:8:36: warning: no tier 'compliance', so audit goes last [missing-index-entry]   ← stderr: problems first
-wrote .ctt/pages.json                                                                      ← stdout: the result
-baked 3 sheets into 1 file in 1.1 ms                                                      ← stderr: a summary
+wrote .ctt/pages.json                                                                     ← stdout: the result
+ran 3 sheets into 1 file in 1.1 ms                                                        ← stderr: a summary
 
-$ bake
+$ cttt
 main.ctts:13:3: error: page 'Order' is missing 'path', but the schema requires it [required-missing]
-hint: bake inspect target 'page#order::path' --misses  ← a next step
+hint: cttt inspect target 'page#order::path' --misses  ← a next step
 ```
 
 Every problem reads `file:line:col: severity: message [code]`, as gcc and clang
@@ -147,7 +147,7 @@ error it writes nothing. The same input always prints the same output.
 | Exit | Meaning                                                         |
 | ---- | --------------------------------------------------------------- |
 | 0    | success, with or without warnings in dev                        |
-| 1    | a build error, a file bake couldn't write, or a warning in prod |
+| 1    | a build error, a file cttt couldn't write, or a warning in prod |
 | 2    | a usage error: an unknown option or value, no entry sheet       |
 
 A usage error prints the usage after its message, but under an agent, where the

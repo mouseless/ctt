@@ -1,10 +1,10 @@
 # CLI
 
 ```text
-bake [<entry>] [run] [--dry] [options]
-bake [<entry>] inspect <pass> <selector> [--id] [--misses] [--limit <n>] [options]
-bake [<entry>] check [options]
-bake help [<topic>] [--search <words>]
+cttt [<entry>] [run] [--dry] [options]
+cttt [<entry>] inspect <pass> <selector> [--id] [--misses] [--limit <n>] [options]
+cttt [<entry>] check [options]
+cttt help [<topic>] [--search <words>]
 ```
 
 - `run` (the default) bakes the entry and writes what its
@@ -23,10 +23,10 @@ bake help [<topic>] [--search <words>]
   default. A command word is always the command: `./run` for a folder `run`.
 - `--mode production` turns warnings into errors; `--lib <dir>` (repeats, then
   `BAKE_LIB`) is where requires and imports not starting with `./`, `../` or `/`
-  are looked up; `bake --help` lists every option.
+  are looked up; `cttt --help` lists every option.
 
 Under an agent (`AGENT`, `CLAUDECODE`, `CURSOR_AGENT`, `GEMINI_CLI`,
-`CODEX_SANDBOX`, `CLINE_ACTIVE` or `BAKE_AGENT=1`), bake prints one YAML
+`CODEX_SANDBOX`, `CLINE_ACTIVE` or `BAKE_AGENT=1`), cttt prints one YAML
 document on stdout; `--human` or `BAKE_AGENT=0` turns that off, for output a
 person reads, never for an agent. `--format json` prints the same data as JSON.
 
@@ -38,7 +38,7 @@ diagnostics:
   column: 5
   severity: error
   message: "ui-route 'Customer.x9e2ad5' is missing 'path', but the schema requires it"
-  hint: bake inspect source 'Customer.x9e2ad5::path' --id --misses
+  hint: cttt inspect source 'Customer.x9e2ad5::path' --id --misses
 ```
 
 A key holding its default is left out: `null`, an empty list, `false` for `dry`,
@@ -53,5 +53,5 @@ person's `--format json` or `yaml` keeps every key.
 | Exit | Meaning                                                         |
 | ---- | --------------------------------------------------------------- |
 | 0    | success, with or without warnings in dev                        |
-| 1    | a build error, a file bake couldn't write, or a warning in prod |
+| 1    | a build error, a file cttt couldn't write, or a warning in prod |
 | 2    | a usage error: its message alone, as text on stderr             |

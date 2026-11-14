@@ -205,7 +205,7 @@ operand         ::= STRING | NUMBER | "true" | "false" | "(" value ")" ;
      :only-child, :root, :scope,
      a node type's name                 none
    A node type's name is short for `:source-type(NAME)`, on a target node
-   only; a pseudo-extension of bake's own wins it, so `:source-type(root)`
+   only; a pseudo-extension of cttt's own wins it, so `:source-type(root)`
    reaches a node type named `root`. */
 pseudo-extension ::= ":" NAME [ "(" pseudo-argument ")" ] ;
 pseudo-argument ::= selector-list | attribute-selector | NUMBER [ "of" selector-list ] ;
