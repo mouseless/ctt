@@ -46,7 +46,7 @@ Docs, each owning one kind of fact, in precedence order:
   [inspect.md](../docs/agents/inspect.md),
   [examples.md](../docs/agents/examples.md)), and
   [unbuilt.md](../docs/agents/unbuilt.md), an agent-only topic. Under an agent,
-  `bake help` refuses a topic with no agent version.
+  `cttt help` refuses a topic with no agent version.
 - [docs/architecture.md](../docs/architecture.md): how it's built.
 - [docs/speed.md](../docs/speed.md): the target build's speed work, not built
   yet.
@@ -71,7 +71,7 @@ word alone is ambiguous, say "node type" or "data type", in messages too.
 
 `docs/language/README.md` opens with the not-built warning, the process as a
 diagram, a source tree, the sheet run on it and the target tree it builds, then
-Key Concepts, a bullet per page in reading order; `bake help`'s topics
+Key Concepts, a bullet per page in reading order; `cttt help`'s topics
 (`cli/src/bake/help.cr`) keep that order, a topic per page. Prose calls them
 docs or pages, never concepts. A new concept gets its page, its bullet and its
 topic.
@@ -88,7 +88,7 @@ over prose, never dropping a rule: an example for every rule. A paragraph of 6
 lines or more is too long: split it by context, or show it as a sample, a table
 or a list, every fact kept.
 
-Diagrams are ASCII, as `bake help` prints them as they are and mermaid can't
+Diagrams are ASCII, as `cttt help` prints them as they are and mermaid can't
 turn a flow back. A link sits on the word it explains,
 `[selector](selector.md)`, never after it as `([Rule](rule.md))`. What must not
 be missed, "not built yet" included, is an alert: `> [!WARNING]`,
@@ -97,7 +97,7 @@ be missed, "not built yet" included, is an alert: `> [!WARNING]`,
 Sheets are fenced as ```` ```css ````, for its highlighting. In a transcript,
 each `$` line is followed by an empty line, then its output.
 
-Here a table doesn't ignore the width: it fits 80 columns as `bake help` prints
+Here a table doesn't ignore the width: it fits 80 columns as `cttt help` prints
 it, links turned into their commands, or, in a doc it doesn't carry, as a reader
 sees it. A row too wide continues on the rows below it, its other cells empty, a
 cell breaking between words, never inside a code span or a link.
@@ -165,7 +165,7 @@ The acceptance contract. Don't edit a fixture to pass; fix a wrong one
 deliberately and say why. If a fixture needs disproportionate code, check
 whether its sheet is awkward first.
 
-Each case is a folder, run as a bare `bake` in it, like a real project:
+Each case is a folder, run as a bare `cttt` in it, like a real project:
 
 ```text
 specs/source.schema.json     the literal source schema most cases share
@@ -220,7 +220,7 @@ specs/00-sheet/902-unclosed-rule/
   it leaves: who gave a value and at which order, a selector written out, a
   history (a removal, a hit that changed nothing), misses or reasons; when the
   end state says it all, `tree.yml` is enough. `inspect.yml` is a list of
-  entries: a `command` (`bake inspect source 'class#order' --misses`, as a `$`
+  entries: a `command` (`cttt inspect source 'class#order' --misses`, as a `$`
   line writes it) and the `expected` answer, a list of one. The runner splits
   the command as a shell would and asks the library, not the CLI. `warnings.yml`
   and `error.yml` hold the `expected` diagnostics; a case without one expects
@@ -247,7 +247,7 @@ specs/00-sheet/902-unclosed-rule/
   and the CLI specs.
 - `98-output` is the layout: text transcripts covering each element once, and an
   `inspect.yml` with every answer field, matched `exact`, no `tree.yml`.
-  `inspect.txt` holds `$ bake inspect <pass> '<selector>' [--id] [--misses]
+  `inspect.txt` holds `$ cttt inspect <pass> '<selector>' [--id] [--misses]
   [--limit <n>]` lines, each followed by its plain output (ASCII, no colour,
   strikethrough as `X ... X`); `warnings.txt` and `error.txt` the plain text.
   Each has a `.styled.txt` twin holding the same text in markup (`[red
@@ -318,7 +318,7 @@ specs/00-sheet/902-unclosed-rule/
 - The library never names a command or an option: a diagnostic says what
   happened, and its next step is data (`Diagnostics::NextStep`) that
   `Output::NextStepText` words for the command line.
-- Unit specs cover only what the corpus can't observe, such as how `bake help`
+- Unit specs cover only what the corpus can't observe, such as how `cttt help`
   converts a doc; what a case can check end to end is a case, a tokenizer's
   detail too (`00-sheet/004-names`).
 - `cli/spec/cli/` covers the command line only, a file per command (`run`,
@@ -327,7 +327,7 @@ specs/00-sheet/902-unclosed-rule/
   options, exit codes, streams, files written, environment variables, and the
   envelope it wraps output in (the JSON document, styling). What an answer or an
   export holds belongs to the corpus, never to a CLI spec.
-- How `bake help` converts a doc (links, tables, code, alerts) is
+- How `cttt help` converts a doc (links, tables, code, alerts) is
   `cli/spec/help_spec.cr`'s: it converts `cli/spec/help/input.md`, a sample
   using each conversion once, and compares the whole with `people.txt`, its
   styled twin `people.styled.txt` and `agent.md`. A new conversion adds its case
@@ -335,11 +335,11 @@ specs/00-sheet/902-unclosed-rule/
 - `make test` runs the suite, one spec per case, named by its path.
   `IGNORED_FIXTURES` in `cli/spec/fixtures_spec.cr` marks a case pending, its
   name removed once it's green.
-- `make run` rebuilds `cli/bin/bake` if its sources or `docs/` changed and runs
-  it once in `sample/`: on a terminal, a menu (`bake`, `check`, `help`, and
+- `make run` rebuilds `cli/bin/cttt` if its sources or `docs/` changed and runs
+  it once in `sample/`: on a terminal, a menu (`cttt`, `check`, `help`, and
   `inspect` and `error`, each with a submenu; `MENU` in the `Makefile`), styled
   or plain; otherwise `make run SHOW=inspect COLOR=never ARGS=...` (any name in
-  `SHOWS`), or a plain bake. Each run first prints its `$ bake ...` command.
+  `SHOWS`), or a plain `cttt`. Each run first prints its `$ cttt ...` command.
   Grow the sample with every feature; keep the menu small, merging shows where
   one command covers several features (warnings never print beside errors, nor
   meaning errors beside syntax errors, so those stay apart).

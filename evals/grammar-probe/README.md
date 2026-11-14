@@ -33,9 +33,9 @@ How to read it is under [Runs](#runs).
 
 ## Running it
 
-Give a fresh agent the prompt below; it may run `cli/bin/bake` (build it first
-with `make build`) and nothing else teaches it bake. Its rules, given with every
-task: learn bake only from `cli/bin/bake help`; run `cli/bin/bake`; work only in
+Give a fresh agent the prompt below; it may run `cli/bin/cttt` (build it first
+with `make build`) and nothing else teaches it cttt. Its rules, given with every
+task: learn cttt only from `cli/bin/cttt help`; run `cli/bin/cttt`; work only in
 its run folder; read no file outside it (not `docs/`, other runs, `reference/`,
 this README, `cli/src`, or the schema and model `main.ctts` points at); reply in
 under 300 words; and the model as `model.json` holds it, pasted in. Before the

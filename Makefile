@@ -8,23 +8,23 @@ SETUP_SCRIPT_URL := https://raw.githubusercontent.com/cihandeniz/config-files/$(
 SETUP_SCRIPT_SHA256 := 672571d8412c65d8dbeb429346c25e5a4a751398814c33411cfb9f345e057e21
 SETUP_SCRIPT := .tmp/scripts/setup-claudedev-sandbox.sh
 IMPL := cli
-BAKE := $(IMPL)/bin/bake
-# The docs count too: bake help carries them in the binary.
+CTTT := $(IMPL)/bin/cttt
+# The docs count too: cttt help carries them in the binary.
 SOURCES := $(shell find $(IMPL)/src -name .claude -prune -o -name '*.cr' -print) $(IMPL)/shard.yml $(shell find docs -name '*.md')
 SAMPLE := sample
 ARGS ?=
 # make run: a menu on a terminal; make run SHOW=<one of SHOWS> COLOR=auto|always|never
-# runs one directly, and so does make run alone without a terminal (SHOW=bake).
+# runs one directly, and so does make run alone without a terminal (SHOW=cttt).
 SHOW ?=
 COLOR ?= auto
-SHOWS := bake check inspect attribute every-name rule id-hint help error syntax-error warning
+SHOWS := cttt check inspect attribute every-name rule id-hint help error syntax-error warning
 # make run's menu: a show, or a group picked from its own submenu.
-MENU := bake check inspect help error
+MENU := cttt check inspect help error
 MENU_inspect := inspect attribute every-name rule id-hint
 MENU_error := error syntax-error warning
 # Shows whose output has no styling, so the menu doesn't ask.
 UNSTYLED := help
-SHOW_bake :=
+SHOW_cttt :=
 SHOW_check := check
 # inspect, on the sample: what a node got; one attribute, by ::x, with its
 # misses; every name of a ref ID, with its misses and an override, cut by
@@ -49,7 +49,7 @@ test:
 	@(cd $(IMPL) && crystal spec)
 bench:
 	@(cd $(IMPL) && crystal run --release bench/parse_bench.cr && crystal run --release bench/run_bench.cr && crystal run --release bench/inspect_bench.cr && crystal run --release bench/list_bench.cr)
-run: $(BAKE)
+run: $(CTTT)
 ifeq ($(SHOW)$(ARGS),)
 	@if [ -t 0 ]; then \
 		PS3=$$'\nrun (number): '; \
@@ -63,19 +63,19 @@ ifeq ($(SHOW)$(ARGS),)
 			color=always; [[ $$styled == [nN]* ]] && color=never; \
 		fi; \
 		case $$show in $(foreach show,$(SHOWS),$(show)$(close) args=($(SHOW_$(show)));;) esac; \
-		shown=bake; for arg in "$${args[@]}"; do [[ $$arg =~ ^[A-Za-z0-9._/:=-]+$$ ]] && shown+=" $$arg" || shown+=" '$$arg'"; done; \
+		shown=cttt; for arg in "$${args[@]}"; do [[ $$arg =~ ^[A-Za-z0-9._/:=-]+$$ ]] && shown+=" $$arg" || shown+=" '$$arg'"; done; \
 		printf '\n== make run SHOW=%s COLOR=%s\n$$ %s\n' $$show $$color "$$shown"; \
-		cd $(SAMPLE) && BAKE_AGENT=0 ../$(BAKE) "$${args[@]}" --color $$color; \
+		cd $(SAMPLE) && BAKE_AGENT=0 ../$(CTTT) "$${args[@]}" --color $$color; \
 	else \
-		$(MAKE) --no-print-directory run SHOW=bake; \
+		$(MAKE) --no-print-directory run SHOW=cttt; \
 	fi
 else
-	$(if $(filter $(or $(SHOW),bake),$(SHOWS)),,$(error SHOW must be one of: $(SHOWS)))
-	@printf '%s\n' "$$ $(strip bake $(SHOW_$(or $(SHOW),bake)) $(ARGS))"
-	@(cd $(SAMPLE) && BAKE_AGENT=0 ../$(BAKE) $(SHOW_$(or $(SHOW),bake)) --color $(COLOR) $(ARGS))
+	$(if $(filter $(or $(SHOW),cttt),$(SHOWS)),,$(error SHOW must be one of: $(SHOWS)))
+	@printf '%s\n' "$$ $(strip cttt $(SHOW_$(or $(SHOW),cttt)) $(ARGS))"
+	@(cd $(SAMPLE) && BAKE_AGENT=0 ../$(CTTT) $(SHOW_$(or $(SHOW),cttt)) --color $(COLOR) $(ARGS))
 endif
 
-$(BAKE): $(SOURCES)
+$(CTTT): $(SOURCES)
 	@(cd $(IMPL) && shards build)
 
 $(SETUP_SCRIPT):

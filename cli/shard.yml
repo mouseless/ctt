@@ -5,5 +5,5 @@ license: AGPL-3.0-only
 crystal: ">= 1.22.0"
 
 targets:
-  bake:
+  cttt:
     main: src/cli.cr

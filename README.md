@@ -197,10 +197,10 @@ says which to read first.
 ## Development
 
 ```sh
-make build                         # builds cli/bin/bake
+make build                         # builds cli/bin/cttt
 make test                          # the specs, the /specs corpus included
-cli/bin/bake                       # bakes main.ctts in the current folder
-cli/bin/bake app run               # or app/main.ctts
+cli/bin/cttt                       # runs main.ctts in the current folder
+cli/bin/cttt app run               # or app/main.ctts
 make run                           # a menu of sample/ runs
 ```
 
