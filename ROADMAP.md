@@ -11,16 +11,6 @@ without, and its result steers product maturization.
 The item in progress is in [PLAN.md](PLAN.md), not here; every eval run adds its
 agent's spec gaps to it.
 
-## ctt: CI on Windows & Mac
-
-Check cttt on Windows & Mac in CI: the build and the suite run there too, and what
-breaks gets fixed.
-
-Only a temp run is enough. Check from baked for the publish workflow. we won't
-be adding win and mac to regular checks, but we'll require them in a release
-branch before publishing. So take this work as a preparation of a publish
-workflow as well. (The release will be github only for the moment).
-
 ## ctt: Source Gaps
 
 Settle in [lang/](lang/README.md) what the coverage check found for them, so

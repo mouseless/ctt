@@ -28,6 +28,7 @@ pages matter.
 | 2026-11-13-5 | 32,720 | 15    | 158 s | E 24/24 | B2 10/10 | commented    | fixed |
 | 2026-11-13-6 | 29,721 | 13    | 129 s | E 24/24 | B2 10/10 | skipped      | fixed |
 | 2026-11-13-7 | 32,606 | 15    | 149 s | E 24/24 | B2 10/10 | skipped      | fixed |
+| 2026-11-15   | 32,675 | 17    | 173 s | E 24/24 | B2 10/10 | commented    | fixed |
 
 How to read it is under [Runs](#runs).
 
@@ -350,4 +351,16 @@ question with the key's line. B2 scored 10 of 10 from what E had read, naming
 and required E's sheet from its own `c/main.bake`, its target blocks skipped. D
 found both causes with `inspect --id --misses` and moved `!override` to the
 team's removal. A check of the transcript found no file read outside the run
+folder.
+
+2026-11-15: the first run after the CTT rename (`cttt`, `cttl`, `.ctts`,
+`lang/`), nothing else changing what an agent reads. Base 31,596 tokens, 3 s.
+Per task: E 14,616 net tokens, 7 tools, 41 s; B2 1,385, 0, 28 s; C 13,223,
+7, 77 s; D 3,451, 3, 27 s. Cost held within the last runs' spread. E ran clean
+with a later tier and answered its question with the key's line, after a first
+try by ref ID whose hint gave the selector. B2 scored 10 of 10 from what E had
+read. C searched seven times, then printed `unbuilt` and `examples`, and
+required E's sheet from its own `c/main.ctts`, its target blocks commented out.
+D found both causes with `inspect --id --misses` and raised the team's removal,
+`!override +1`. A check of the transcript found no file read outside the run
 folder.

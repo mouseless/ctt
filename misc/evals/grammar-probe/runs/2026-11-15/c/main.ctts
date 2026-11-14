@@ -1,0 +1,71 @@
+@config {
+  source-id: "name";
+  // waits for: custom properties in @config
+  // --locale-keys: empty !default;
+}
+
+@import source {
+  schema: "../../../source.schema.json";
+  tree: "../../../model.json";
+}
+
+/* task E's entities and dangerous marks, as they are */
+@require "../rules/base";
+
+@source schema {
+  method { updater: mark?; }
+}
+
+// waits for: targets
+// @target schema {
+//   pages: page*;
+//   locales: locale*;
+//   page { component: any; }
+//   query-page { title: title; }
+//   title { actions: button*; }
+//   button {
+//     label: string;
+//     variant: "primary" | "danger";
+//   }
+//   locale { any: string; }
+// }
+
+@layer {
+  tier { theme { index: after(main); } }
+  level { override { index: last; } }
+}
+
+@source {
+  /* every method of an entity changes it */
+  type.entity method { updater: auto; }
+}
+
+// waits for: targets
+// @map {
+//   /* a page per entity */
+//   :root { pages: select(type.entity); }
+//
+//   /* each updater of the page's type is a button in its title */
+//   query-page > title { actions: select(method.updater); }
+// }
+
+// waits for: targets, functions, orders on target rules
+// @target {
+//   page { component: query-page; }
+//
+//   /* a button is labelled after its method, title-cased, as a locale key */
+//   button { label: add(--locale-keys, title(attr(name))); }
+//
+//   /* the theme's buttons are primary */
+//   button !theme { variant: "primary"; }
+//
+//   /* a dangerous method's button is a danger one, over the theme */
+//   button.dangerous !theme override { variant: "danger"; }
+//
+//   /* each locale gives every key its text, or the key itself */
+//   locale::any { content: from-keys(var(--locale-keys), part(content)) !global max; }
+// }
+
+@export source tree "model.baked.json";
+// waits for: targets
+// @export target tree "pages.json";

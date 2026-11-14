@@ -25,16 +25,17 @@ start; these choices are about structure, not tuning.
 
 ## Measured
 
-`make bench` runs four benches, all in the sandbox (4 CPUs, not the reference
-machine) with a release build: `parse_bench.cr`, `run_bench.cr` (10,000 rules on
-11,000 nodes), `inspect_bench.cr` on that tree, and `list_bench.cr`, a list of
-20,000 items with given or generated IDs.
+`make bench` runs four benches, each run on the machine its name gives, with a
+release build: `parse_bench.cr`, `run_bench.cr` (10,000 rules on 11,000 nodes),
+`inspect_bench.cr` on that tree, and `list_bench.cr`, a list of 20,000 items
+with given or generated IDs.
 
-| Run            | Parse | Rules    | Inspect | Misses   | Load     | List    |
-| -------------- | ----- | -------- | ------- | -------- | -------- | ------- |
-| A-2026-11-02   | 4 µs  | 20 ms    | —       | —        | —        | —       |
-| B-2026-11-13   | 5 µs  | 35 ms    | 244 ms  | 65–90 ms | 23–25 ms | 41–52 s |
-| B-2026-11-13-2 | 5 µs  | 15–24 ms | 6 ms    | 30–52 ms | 15–25 ms | 6–14 ms |
+| Run            | Parse | Rules    | Inspect | Misses   | Load     | List     |
+| -------------- | ----- | -------- | ------- | -------- | -------- | -------- |
+| A-2026-11-02   | 4 µs  | 20 ms    | —       | —        | —        | —        |
+| B-2026-11-13   | 5 µs  | 35 ms    | 244 ms  | 65–90 ms | 23–25 ms | 41–52 s  |
+| B-2026-11-13-2 | 5 µs  | 15–24 ms | 6 ms    | 30–52 ms | 15–25 ms | 6–14 ms  |
+| A-2026-11-15   | 7 µs  | 24 ms    | 3 ms    | 42–76 ms | 31–51 ms | 18–30 ms |
 
 Parse is per rule; Rules is the run of 10,000 rules on 11,000 nodes; Inspect is
 `inspect source 'method'` there, cut at 1,000 lines, and Misses its three
@@ -71,6 +72,11 @@ once whether it's a prefix. A given ID is shown whole, and a list's generated
 IDs are shortened once, sorted, each against its neighbours. A rule with one
 selector still builds an array of its candidates' descendants, then dedupes and
 sorts it: about 1 to 2 ms of the 10,000 rules, left as it is.
+
+A-2026-11-15: on A, after the CTT rename, which changed nothing in a run since
+B-2026-11-13-2. Inspect on 10,000 rules took half B's time, but A is slower than
+B single-threaded elsewhere: the run, the misses and loading took about one and
+a half times B's, the list's inspect two to three times.
 
 ## Still to come
 
