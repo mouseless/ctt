@@ -79,7 +79,7 @@ module Bake::Baking
       [] of Read
     end
 
-    # "reads '.entity', which main.bake:3:3 marks later at the same order;
+    # "reads '.entity', which main.ctts:3:3 marks later at the same order;
     # give one of them an order ...", as the selector writes what it reads.
     private def unseen_warning(read : Read, step : Step, editor : Step) : Diagnostics::Diagnostic
       verb = VERBS[editor.action]? || "edits"

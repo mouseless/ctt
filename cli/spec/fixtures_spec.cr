@@ -9,7 +9,7 @@ IGNORED_FIXTURES = Set(String).new
 BAKED_COVERAGE = Path[__DIR__].parent.parent / "evals" / "baked-coverage"
 
 def case_dirs : Array(Path)
-  Dir.glob(Bake::Project::ENTRIES.map { |entry| (SPECS_ROOT / "**" / entry).to_s })
+  Dir.glob((SPECS_ROOT / "**" / Bake::Project::ENTRY).to_s)
     .map { |entry| Path[entry].parent }
     .sort!
     .push(BAKED_COVERAGE) # TEMP

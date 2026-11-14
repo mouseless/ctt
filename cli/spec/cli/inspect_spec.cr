@@ -1,7 +1,7 @@
 require "../spec_helper"
 
 describe "bake inspect" do
-  it "inspects what hit, from main.bake in the current folder" do
+  it "inspects what hit, from main.ctts in the current folder" do
     cwd = CLI_FIXTURES / "12-export" / "001-export-tree"
 
     actual = cli(["inspect", "source", "node"], cwd)

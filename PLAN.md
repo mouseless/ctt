@@ -3,36 +3,32 @@
 The item in progress, from the language maturization milestone of
 [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** the first task, a move: the pure renames first.
+**Pick up here:** the first task, specs.
 
 ## bake: Rename to CTT
 
 The project's name becomes CTT: Cihan's Tricky Translator, CSS-like Tree
 Transformer, Convention-based Typed Transducer and Cascading Two-pass Traverser,
 every reading meant. Everything that carries the name today changes with it: the
-repo, the docs' few mentions of it, the tool, `cttt` (CTT Tool), its binary,
-shard, module (`Cttt`, `cli/src/cttt/`) and variables (`CTT_*`); the language,
-`cttl`; and sheets take `.ctts`, the entry sheet `main.ctts`. The default
-`out-dir`, `.baked`, becomes `.ctt`, as tools name their output folder after
-themselves (`.next`).
+repo, the docs' few mentions of it, the tool and its binary, `cttt` (CTT Tool);
+the library, the project's, as its shard `ctt` and module `Ctt`
+(`cli/src/ctt/`), and the variables (`CTT_*`); the language, `cttl`; and sheets
+take `.ctts`, the entry sheet `main.ctts`. The default `out-dir`, `.baked`,
+becomes `.ctt`, as tools name their output folder after themselves (`.next`).
 
 ### Tasks
 
 Each task ends built and green. A move is pure renames, stopped for staging,
 then the rewrite of what names the moved files, as one task.
 
-- [ ] Drop `.bake`: `Project::ENTRIES` and `Bundle::EXTENSIONS` go,
-      `Project::ENTRY` becomes `main.ctts` and the extension `.ctts`; the CLI's
-      messages and the CLI specs' descriptions name `main.ctts`, the two
-      folder-entry specs in `arguments_spec.cr` merged into one.
 - [ ] Commands: `cttt`. Specs: docs' `bake ...` commands, `98-output`'s
       transcripts, the CLI specs' hints and the summary's verb, `baked 3
       sheets`. Code: `Output::NextStepText`, `Help`, the binary in
       `cli/shard.yml`, the `Makefile` and CI.
 - [ ] Variables: `BAKE_*` to `CTT_*`, in code, specs, docs and the `Makefile`.
-- [ ] Module: `cli/src/bake.cr` and `cli/src/bake/` to `cttt`, then `Bake` to
-      `Cttt`, the shard `cttt`. Touches every source and spec file,
-      mechanically.
+- [ ] Module: `cli/src/bake.cr` and `cli/src/bake/` to `ctt`, then `Bake` to
+      `Ctt`, the shard `ctt`, its binary target `cttt`. Touches every source
+      and spec file, mechanically.
 - [ ] Grammar and editor: `docs/bake.ebnf.md` to `docs/cttl.ebnf.md`, sheets
       fenced ```` ```cttl ```` (`agent_docs_spec`, `Help`'s conversion and its
       samples), `editors/nvim/*/bake.*` and its filetype to `ctts`.

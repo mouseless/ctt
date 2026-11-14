@@ -1,7 +1,7 @@
 require "../spec_helper"
 
 describe "bake arguments" do
-  it "reads main.bake in the folder given as the entry" do
+  it "reads main.ctts in the folder given as the entry" do
     cwd = project_from("12-export/001-export-tree")
 
     actual = cli([".", "run"], cwd)
@@ -10,15 +10,7 @@ describe "bake arguments" do
     actual.output.should eq("wrote .ctt/source.json\n")
   end
 
-  it "reads main.ctts in the folder given as the entry" do
-    cwd = project_from("00-sheet/101-require")
-
-    actual = cli([".", "check"], cwd)
-
-    actual.code.should eq(0)
-  end
-
-  it "reads main.bake in a folder given by name" do
+  it "reads main.ctts in a folder given by name" do
     cwd = CLI_FIXTURES / "12-export"
 
     actual = cli(["001-export-tree", "inspect", "source", "node"], cwd)
@@ -48,23 +40,23 @@ describe "bake arguments" do
     actual.errors.should start_with("Put the entry sheet before the command: bake main.ctts run\n")
   end
 
-  it "asks for an entry sheet when there is no main.bake" do
+  it "asks for an entry sheet when there is no main.ctts" do
     cwd = scratch_dir
 
     actual = cli([] of String, cwd)
 
     actual.code.should eq(2)
-    actual.errors.should start_with("No main.bake here; pass an entry sheet\n")
+    actual.errors.should start_with("No main.ctts here; pass an entry sheet\n")
   end
 
-  it "asks for a main.bake in the folder given as the entry" do
+  it "asks for a main.ctts in the folder given as the entry" do
     cwd = scratch_dir
     Dir.mkdir(cwd / "sub")
 
     actual = cli(["sub"], cwd)
 
     actual.code.should eq(2)
-    actual.errors.should start_with("No main.bake in 'sub'\n")
+    actual.errors.should start_with("No main.ctts in 'sub'\n")
   end
 
   it "takes one entry sheet" do
