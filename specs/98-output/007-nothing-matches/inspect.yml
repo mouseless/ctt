@@ -1,4 +1,4 @@
-- command: bake inspect source 'node#missing'
+- command: cttt inspect source 'node#missing'
   match: exact
   expected:
   - target: source
@@ -7,7 +7,7 @@
     misses: false
     nodes: []
     hint: null
-- command: bake inspect source 'node::label' --misses
+- command: cttt inspect source 'node::label' --misses
   match: exact
   expected:
   - target: source
@@ -24,7 +24,7 @@
         rules: 0
         history: []
     hint: null
-- command: bake inspect source 'node::rank' --misses
+- command: cttt inspect source 'node::rank' --misses
   match: exact
   expected:
   - target: source

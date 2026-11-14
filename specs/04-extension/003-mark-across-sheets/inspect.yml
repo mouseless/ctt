@@ -1,4 +1,4 @@
-- command: bake inspect source 'node#marked'
+- command: cttt inspect source 'node#marked'
   expected:
   - nodes:
     - node: Marked

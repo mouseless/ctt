@@ -1,4 +1,4 @@
-- command: bake inspect source 'parent#listed'
+- command: cttt inspect source 'parent#listed'
   expected:
   - nodes:
     - node: Listed
@@ -11,7 +11,7 @@
           paths: [0]
           rule:
             selectors: [parent#listed, child#listed]
-- command: bake inspect source 'child#listed'
+- command: cttt inspect source 'child#listed'
   expected:
   - nodes:
     - node: Other.Listed
@@ -24,7 +24,7 @@
           paths: [1]
           rule:
             selectors: [parent#listed, child#listed]
-- command: bake inspect source 'child#other::listed' --misses
+- command: cttt inspect source 'child#other::listed' --misses
   expected:
   - nodes:
     - node: Other.Other

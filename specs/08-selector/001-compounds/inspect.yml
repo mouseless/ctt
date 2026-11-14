@@ -1,4 +1,4 @@
-- command: bake inspect source 'child::two-compounds' --misses
+- command: cttt inspect source 'child::two-compounds' --misses
   expected:
   - nodes:
     - node: Marked.Hit

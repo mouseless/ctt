@@ -1,4 +1,4 @@
-- command: bake inspect source 'Customer.Name' --id
+- command: cttt inspect source 'Customer.Name' --id
   match: exact
   expected:
   - target: source
@@ -10,7 +10,7 @@
       type: child
       names: []
     hint: null
-- command: bake inspect source 'Customer.Nope' --id
+- command: cttt inspect source 'Customer.Nope' --id
   match: exact
   expected:
   - target: source
@@ -19,7 +19,7 @@
     misses: false
     nodes: []
     hint: null
-- command: bake inspect source 'Customer > child' --id
+- command: cttt inspect source 'Customer > child' --id
   match: exact
   expected:
   - target: source
@@ -28,7 +28,7 @@
     misses: false
     nodes: []
     hint: bake inspect source 'node#customer > child'
-- command: bake inspect source 'lower'
+- command: cttt inspect source 'lower'
   match: exact
   expected:
   - target: source

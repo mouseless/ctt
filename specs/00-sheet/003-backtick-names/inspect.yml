@@ -1,4 +1,4 @@
-- command: bake inspect source 'node#`List<T>`'
+- command: cttt inspect source 'node#`List<T>`'
   expected:
   - nodes:
     - node: List<T>

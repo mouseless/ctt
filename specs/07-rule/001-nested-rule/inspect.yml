@@ -1,4 +1,4 @@
-- command: bake inspect source 'child'
+- command: cttt inspect source 'child'
   expected:
   - nodes:
     - node: Nested.x1d3811a8c953b813

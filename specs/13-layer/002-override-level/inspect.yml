@@ -1,4 +1,4 @@
-- command: bake inspect source 'node#overridden'
+- command: cttt inspect source 'node#overridden'
   expected:
   - nodes:
     - node: Overridden

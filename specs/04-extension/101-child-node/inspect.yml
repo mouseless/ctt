@@ -1,4 +1,4 @@
-- command: bake inspect source 'parent#renewed'
+- command: cttt inspect source 'parent#renewed'
   expected:
   - nodes:
     - node: Renewed
@@ -11,7 +11,7 @@
         - standing: false
           action: add
           result: applied
-- command: bake inspect source 'parent#kept::child'
+- command: cttt inspect source 'parent#kept::child'
   expected:
   - nodes:
     - node: Kept
@@ -21,7 +21,7 @@
         - standing: true
           action: add
           result: unchanged
-- command: bake inspect source 'parent#renewed child'
+- command: cttt inspect source 'parent#renewed child'
   expected:
   - nodes:
     - node: Renewed.x17e1f04b9c3781da
@@ -43,7 +43,7 @@
           value: block
           rule:
             selectors: [parent#renewed::child > *]
-- command: bake inspect source 'parent#auto child' --misses
+- command: cttt inspect source 'parent#auto child' --misses
   expected:
   - nodes:
     - node: Auto.x26bd9f37dacea8b9

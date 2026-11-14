@@ -38,7 +38,7 @@ def trees(run : Bake::Baking::Result, expected : JSON::Any) : JSON::Any
   JSON::Any.new(expected.as_h.keys.to_h { |name| {name, run.export(name) || JSON::Any.new(nil)} })
 end
 
-# One inspect command, as cases write it: `bake inspect <pass> '<selector>'
+# One inspect command, as cases write it: `cttt inspect <pass> '<selector>'
 # [--id] [--misses] [--limit <lines>]`, split as a shell would; a rule's
 # location stands in for the selector.
 record Inquiry, command : String, question : Bake::Output::Question, extra : Bool = false,
@@ -46,7 +46,8 @@ record Inquiry, command : String, question : Bake::Output::Question, extra : Boo
 
 def inquiry(command : String) : Inquiry
   words = Process.parse_arguments(command)
-  raise "Not an inspect command: #{command}" unless words[0, 2] == ["bake", "inspect"]
+  # TEMP: `bake` until every case writes `cttt`.
+  raise "Not an inspect command: #{command}" unless words[1]? == "inspect" && words[0].in?("bake", "cttt")
 
   words = words[2..]
   limit = words.index("--limit").try { |at| words.delete_at(at, 2)[1].to_i }

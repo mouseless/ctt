@@ -21,10 +21,13 @@ becomes `.ctt`, as tools name their output folder after themselves (`.next`).
 Each task ends built and green. A move is pure renames, stopped for staging,
 then the rewrite of what names the moved files, as one task.
 
-- [ ] Commands: `cttt`. Specs: docs' `bake ...` commands, `98-output`'s
-      transcripts, the CLI specs' hints and the summary's verb, `baked 3
-      sheets`. Code: `Output::NextStepText`, `Help`, the binary in
-      `cli/shard.yml`, the `Makefile` and CI.
+- [ ] The same in `98-output`'s transcripts, their `$` lines; the runner then
+      reads `cttt` only.
+- [ ] Output: the run's own words say `cttt`. Specs: `98-output`'s transcripts
+      and the CLI specs (hints, usage, `bake help` topics, the summary's verb,
+      `baked 3 sheets`). Code: `Output::NextStepText`, `Help`, `CLI`.
+- [ ] Docs: their commands and output say `cttt`, in `docs/` and the README.
+- [ ] Binary: `cttt`, in `cli/shard.yml`, the `Makefile` and CI.
 - [ ] Variables: `BAKE_*` to `CTT_*`, in code, specs, docs and the `Makefile`.
 - [ ] Module: `cli/src/bake.cr` and `cli/src/bake/` to `ctt`, then `Bake` to
       `Ctt`, the shard `ctt`, its binary target `cttt`. Touches every source

@@ -1,4 +1,4 @@
-- command: bake inspect source 'child::reached' --misses
+- command: cttt inspect source 'child::reached' --misses
   expected:
   - nodes:
     - node: Parent.Kid
@@ -8,7 +8,7 @@
         - action: add
           result: missed
           expected: expected its parent to match node[flag] but it doesn't
-- command: bake inspect source 'node::marked' --misses
+- command: cttt inspect source 'node::marked' --misses
   expected:
   - nodes:
     - node: Parent

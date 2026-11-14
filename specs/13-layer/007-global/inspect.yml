@@ -1,4 +1,4 @@
-- command: bake inspect source 'node#themed'
+- command: cttt inspect source 'node#themed'
   expected:
   - nodes:
     - node: Themed
@@ -23,7 +23,7 @@
           value: true
           rule:
             order: 'M~B+0000'
-- command: bake inspect source 'node#ends'
+- command: cttt inspect source 'node#ends'
   expected:
   - nodes:
     - node: Ends

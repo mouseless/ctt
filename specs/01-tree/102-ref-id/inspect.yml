@@ -1,4 +1,4 @@
-- command: bake inspect source 'node'
+- command: cttt inspect source 'node'
   expected:
   - nodes:
     - node: Dotted\.Name
@@ -11,12 +11,12 @@
           value: true
           rule:
             selectors: [node#dotted\.name]
-- command: bake inspect source 'Dotted\.Name.Child' --id
+- command: cttt inspect source 'Dotted\.Name.Child' --id
   expected:
   - nodes:
     - node: Dotted\.Name.Child
       names: []
-- command: bake inspect source 'Back\\Slash' --id
+- command: cttt inspect source 'Back\\Slash' --id
   expected:
   - nodes:
     - node: Back\\Slash

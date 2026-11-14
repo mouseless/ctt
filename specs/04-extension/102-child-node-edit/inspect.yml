@@ -1,4 +1,4 @@
-- command: bake inspect source 'parent#edited child'
+- command: cttt inspect source 'parent#edited child'
   expected:
   - nodes:
     - node: Edited.xaff0d2666743615c
@@ -14,7 +14,7 @@
           action: init
           result: applied
           value: tree
-- command: bake inspect source 'child' --misses
+- command: cttt inspect source 'child' --misses
   expected:
   - nodes:
     - node: Edited.xaff0d2666743615c

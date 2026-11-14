@@ -1,4 +1,4 @@
-- command: bake inspect source 'child::dangerous' --misses
+- command: cttt inspect source 'child::dangerous' --misses
   match: exact
   expected:
   - target: source
@@ -67,16 +67,16 @@
             selectors: [node.entity child#delete]
             reason: deleting an entity's child can't be undone
     hint: null
-- command: bake inspect source 'child::dangerous' --misses --limit 2
+- command: cttt inspect source 'child::dangerous' --misses --limit 2
   expected:
   - truncated: true
     nodes:
     - node: Order.Delete
     - node: Order.Cancel
-- command: bake inspect source 'child::dangerous' --misses --limit 1000
+- command: cttt inspect source 'child::dangerous' --misses --limit 1000
   expected:
   - truncated: null
-- command: bake inspect source 'child' --misses --limit 1
+- command: cttt inspect source 'child' --misses --limit 1
   expected:
   - truncated: true
     nodes:

@@ -1,4 +1,4 @@
-- command: bake inspect source 'tip::path'
+- command: cttt inspect source 'tip::path'
   expected:
   - nodes:
     - node: Parent.x103ae9383a192514.xee9ef6e3cbcb0e37.x5eb999e989661091
@@ -12,7 +12,7 @@
           rule:
             line: 38
             selectors: [parent::child > *::leaf > * > tip]
-- command: bake inspect source 'leaf::path'
+- command: cttt inspect source 'leaf::path'
   expected:
   - nodes:
     - node: Parent.x103ae9383a192514.xee9ef6e3cbcb0e37
@@ -26,7 +26,7 @@
           rule:
             line: 43
             selectors: [parent::child > * leaf]
-- command: bake inspect source 'leaf::tip'
+- command: cttt inspect source 'leaf::tip'
   expected:
   - nodes:
     - node: Parent.x103ae9383a192514.xee9ef6e3cbcb0e37
@@ -39,7 +39,7 @@
           rule:
             line: 35
             selectors: [parent::child > *::leaf > *]
-- command: bake inspect source 'tip::flag'
+- command: cttt inspect source 'tip::flag'
   expected:
   - nodes:
     - node: Parent.x103ae9383a192514.xee9ef6e3cbcb0e37.x5eb999e989661091

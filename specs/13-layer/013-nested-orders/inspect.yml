@@ -1,4 +1,4 @@
-- command: bake inspect source 'parent#nested::first'
+- command: cttt inspect source 'parent#nested::first'
   expected:
   - nodes:
     - node: Nested
@@ -17,7 +17,7 @@
           value: plain
           rule:
             order: M~B+0010
-- command: bake inspect source 'parent#own child::path'
+- command: cttt inspect source 'parent#own child::path'
   expected:
   - nodes:
     - node: Own.xcdf6ff2dd37eff7b

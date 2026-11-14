@@ -1,4 +1,4 @@
-- command: bake inspect source 'item'
+- command: cttt inspect source 'item'
   expected:
   - nodes:
     - node: Parent.xb7ecd197897c9253.x65ba2fc591635e84
@@ -9,7 +9,7 @@
           action: edit
           result: applied
           value: true
-- command: bake inspect source 'Parent.xb7ecd1.x65ba2f' --id
+- command: cttt inspect source 'Parent.xb7ecd1.x65ba2f' --id
   expected:
   - nodes:
     - node: Parent.xb7ecd197897c9253.x65ba2fc591635e84

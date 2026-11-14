@@ -1,4 +1,4 @@
-- command: bake inspect source 'inner#selected'
+- command: cttt inspect source 'inner#selected'
   expected:
   - nodes:
     - node: Outer.KeepsDefault.Selected
@@ -10,7 +10,7 @@
           action: edit
           result: applied
           value: true
-- command: bake inspect source 'middle'
+- command: cttt inspect source 'middle'
   expected:
   - nodes:
     - node: Outer.KeepsDefault

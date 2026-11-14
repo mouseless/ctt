@@ -1,4 +1,4 @@
-- command: bake inspect source 'node#order'
+- command: cttt inspect source 'node#order'
   match: exact
   expected:
   - target: source
@@ -26,7 +26,7 @@
             selectors: [node#order]
             reason: orders get a route
     hint: null
-- command: bake inspect source 'held'
+- command: cttt inspect source 'held'
   match: exact
   expected:
   - target: source

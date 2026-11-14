@@ -1,4 +1,4 @@
-- command: bake inspect source 'node#cancel::dangerous'
+- command: cttt inspect source 'node#cancel::dangerous'
   match: exact
   expected:
   - target: source

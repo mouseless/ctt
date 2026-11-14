@@ -1,4 +1,4 @@
-- command: bake inspect source 'node#first::reached-from-list' --misses
+- command: cttt inspect source 'node#first::reached-from-list' --misses
   expected:
   - nodes:
     - node: First

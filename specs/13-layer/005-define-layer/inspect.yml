@@ -1,4 +1,4 @@
-- command: bake inspect source 'node'
+- command: cttt inspect source 'node'
   expected:
   - nodes:
     - node: Plain
@@ -67,7 +67,7 @@
           value: true
           rule:
             order: 'M~B+0000'
-- command: bake inspect source 'node#redefined'
+- command: cttt inspect source 'node#redefined'
   expected:
   - nodes:
     - node: Redefined
@@ -92,7 +92,7 @@
           value: true
           rule:
             order: 'M~B+0000'
-- command: bake inspect source 'node#early'
+- command: cttt inspect source 'node#early'
   expected:
   - nodes:
     - node: Early

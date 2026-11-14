@@ -1,4 +1,4 @@
-- command: bake inspect source 'node'
+- command: cttt inspect source 'node'
   match: exact
   expected:
   - target: source
@@ -161,7 +161,7 @@
           paths: []
           rule: null
     hint: null
-- command: bake inspect source 'tag'
+- command: cttt inspect source 'tag'
   match: exact
   expected:
   - target: source

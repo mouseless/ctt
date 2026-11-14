@@ -1,9 +1,9 @@
-- command: bake inspect source 'Hundreds.x219eaf' --id
+- command: cttt inspect source 'Hundreds.x219eaf' --id
   expected:
   - nodes:
     - node: Hundreds.x219eaf57354b9cb2
     - node: Hundreds.x219eaf026014bc57
-- command: bake inspect source 'child#x219eaf'
+- command: cttt inspect source 'child#x219eaf'
   expected:
   - nodes:
     - node: Hundreds.x219eaf57354b9cb2
@@ -22,7 +22,7 @@
           action: edit
           result: applied
           value: true
-- command: bake inspect source 'Hundreds.x219eaf0::first' --id --misses
+- command: cttt inspect source 'Hundreds.x219eaf0::first' --id --misses
   expected:
   - nodes:
     - node: Hundreds.x219eaf026014bc57

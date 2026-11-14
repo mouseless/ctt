@@ -1,4 +1,4 @@
-- command: bake inspect source 'node::aliases'
+- command: cttt inspect source 'node::aliases'
   expected:
   - nodes:
     - node: Emptied

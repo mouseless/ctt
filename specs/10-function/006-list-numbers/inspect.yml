@@ -1,9 +1,9 @@
-- command: bake inspect source 'parent#order > tag'
+- command: cttt inspect source 'parent#order > tag'
   expected:
   - nodes:
     - node: Order.x013e01218075ad61
     - node: Order.xb738f579b50293b0
-- command: bake inspect source 'parent#reset > tag'
+- command: cttt inspect source 'parent#reset > tag'
   expected:
   - nodes:
     - node: Reset.x4012120d31d7585b

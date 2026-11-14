@@ -1,4 +1,4 @@
-- command: bake inspect source 'node#set-by-base'
+- command: cttt inspect source 'node#set-by-base'
   expected:
   - nodes:
     - node: SetByBase

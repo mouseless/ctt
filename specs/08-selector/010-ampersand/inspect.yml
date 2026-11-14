@@ -1,4 +1,4 @@
-- command: bake inspect source 'parent#shared::narrowed'
+- command: cttt inspect source 'parent#shared::narrowed'
   expected:
   - nodes:
     - node: Shared
@@ -11,7 +11,7 @@
           value: true
           rule:
             selectors: [parent#shared]
-- command: bake inspect source 'box child::boxed'
+- command: cttt inspect source 'box child::boxed'
   expected:
   - nodes:
     - node: Boxed.x6ac293d12fc34761.xb020c00f5b36cf8f

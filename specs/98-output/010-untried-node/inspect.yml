@@ -1,4 +1,4 @@
-- command: bake inspect source 'node#customer' --misses
+- command: cttt inspect source 'node#customer' --misses
   match: exact
   expected:
   - target: source

@@ -1,4 +1,4 @@
-- command: bake inspect source 'parent::nested' --misses
+- command: cttt inspect source 'parent::nested' --misses
   expected:
   - nodes:
     - node: Hit
@@ -26,7 +26,7 @@
         - action: add
           result: missed
           expected: expected .child([path="hit"]) but it has no child
-- command: bake inspect source 'parent::deep' --misses
+- command: cttt inspect source 'parent::deep' --misses
   expected:
   - nodes:
     - node: Hit
@@ -54,7 +54,7 @@
         - action: add
           result: missed
           expected: expected .child(.leaf([path="hit"])) but it has no child
-- command: bake inspect source 'parent::listed' --misses
+- command: cttt inspect source 'parent::listed' --misses
   expected:
   - nodes:
     - node: Hit
@@ -82,7 +82,7 @@
         - action: add
           result: missed
           expected: expected .children([path="hit"]) but it has no children
-- command: bake inspect source 'parent::dotted' --misses
+- command: cttt inspect source 'parent::dotted' --misses
   expected:
   - nodes:
     - node: Hit

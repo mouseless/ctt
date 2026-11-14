@@ -1,4 +1,4 @@
-- command: bake inspect source 'parent::children' --misses
+- command: cttt inspect source 'parent::children' --misses
   expected:
   - nodes:
     - node: Parent
@@ -18,7 +18,7 @@
           result: applied
           rule:
             line: 24
-- command: bake inspect source 'parent child#tree::path'
+- command: cttt inspect source 'parent child#tree::path'
   expected:
   - nodes:
     - node: Parent.tree
@@ -37,7 +37,7 @@
           action: init
           result: applied
           value: tree
-- command: bake inspect source 'child#second::id' --misses
+- command: cttt inspect source 'child#second::id' --misses
   expected:
   - nodes:
     - node: Parent.second

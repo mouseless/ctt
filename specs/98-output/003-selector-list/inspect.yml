@@ -1,4 +1,4 @@
-- command: bake inspect source 'node#second'
+- command: cttt inspect source 'node#second'
   match: exact
   expected:
   - target: source
@@ -38,7 +38,7 @@
             selectors: [node#first, node#second]
             reason: first and second are marked
     hint: null
-- command: bake inspect source 'node#third::marked' --misses
+- command: cttt inspect source 'node#third::marked' --misses
   match: exact
   expected:
   - target: source

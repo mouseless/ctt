@@ -1,4 +1,4 @@
-- command: bake inspect source 'child::relative'
+- command: cttt inspect source 'child::relative'
   expected:
   - nodes:
     - node: Boxed.x6ac293d12fc34761.xb020c00f5b36cf8f
@@ -11,7 +11,7 @@
           value: true
           rule:
             selectors: [parent > box > child]
-- command: bake inspect source 'parent#boxed child::stepped' --misses
+- command: cttt inspect source 'parent#boxed child::stepped' --misses
   expected:
   - nodes:
     - node: Boxed.x6ac293d12fc34761.xb020c00f5b36cf8f
@@ -21,7 +21,7 @@
         - action: edit
           result: missed
           expected: "expected its parent to match parent but it doesn't"
-- command: bake inspect source 'parent#boxed box::topmost' --misses
+- command: cttt inspect source 'parent#boxed box::topmost' --misses
   expected:
   - nodes:
     - node: Boxed.x6ac293d12fc34761

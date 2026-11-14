@@ -1,4 +1,4 @@
-- command: bake inspect source 'node'
+- command: cttt inspect source 'node'
   expected:
   - nodes:
     - node: Marked
@@ -12,7 +12,7 @@
             reason: auto marks it
     - node: Unmarked
       names: []
-- command: bake inspect source 'node#unmarked::marked' --misses
+- command: cttt inspect source 'node#unmarked::marked' --misses
   expected:
   - nodes:
     - node: Unmarked
@@ -24,7 +24,7 @@
           expected: 'expected ID to be #marked but it is #unmarked'
           rule:
             reason: auto marks it
-- command: bake inspect source '*'
+- command: cttt inspect source '*'
   expected:
   - nodes:
     - node: Marked

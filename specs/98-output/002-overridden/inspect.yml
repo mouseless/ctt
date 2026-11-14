@@ -1,4 +1,4 @@
-- command: bake inspect source 'node#themed'
+- command: cttt inspect source 'node#themed'
   match: exact
   expected:
   - target: source

@@ -1,4 +1,4 @@
-- command: bake inspect source 'node#all-given'
+- command: cttt inspect source 'node#all-given'
   expected:
   - nodes:
     - node: AllGiven
@@ -33,7 +33,7 @@
           action: edit
           result: applied
           value: false
-- command: bake inspect source 'node#required-only' --misses
+- command: cttt inspect source 'node#required-only' --misses
   expected:
   - nodes:
     - node: RequiredOnly
@@ -67,7 +67,7 @@
         - action: edit
           result: missed
           expected: 'expected ID to be #all-given but it is #required-only'
-- command: bake inspect source 'node#all-given::required-text'
+- command: cttt inspect source 'node#all-given::required-text'
   expected:
   - nodes:
     - node: AllGiven
@@ -78,7 +78,7 @@
           action: edit
           result: applied
           value: value
-- command: bake inspect source 'node#required-only::text' --misses
+- command: cttt inspect source 'node#required-only::text' --misses
   expected:
   - nodes:
     - node: RequiredOnly

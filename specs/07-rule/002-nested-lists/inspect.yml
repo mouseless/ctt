@@ -1,4 +1,4 @@
-- command: bake inspect source 'child#left'
+- command: cttt inspect source 'child#left'
   expected:
   - nodes:
     - node: First.Left
@@ -11,7 +11,7 @@
           value: listed
           rule:
             selectors: [parent#first child#left, parent#first child#right, parent#second child#left, parent#second child#right]
-- command: bake inspect source 'leaf'
+- command: cttt inspect source 'leaf'
   expected:
   - nodes:
     - node: Second.Right.x728a7ea0180e3985

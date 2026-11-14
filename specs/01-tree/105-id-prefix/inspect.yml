@@ -1,11 +1,11 @@
-- command: bake inspect source 'Parent.xb7ecd1' --id
+- command: cttt inspect source 'Parent.xb7ecd1' --id
   expected:
   - nodes:
     - node: Parent.xb7ecd197897c9253
-- command: bake inspect source 'Parent.xb7ecd' --id
+- command: cttt inspect source 'Parent.xb7ecd' --id
   expected:
   - nodes: []
-- command: bake inspect source 'child::prefix' --misses
+- command: cttt inspect source 'child::prefix' --misses
   expected:
   - nodes:
     - node: Parent.x562f2f596145ba5f

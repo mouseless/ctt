@@ -1,4 +1,4 @@
-- command: bake inspect source 'node#tagged::tags'
+- command: cttt inspect source 'node#tagged::tags'
   expected:
   - nodes:
     - node: Tagged
@@ -13,7 +13,7 @@
           action: add
           result: applied
           value: [sale, new]
-- command: bake inspect source 'node#emptied::tags'
+- command: cttt inspect source 'node#emptied::tags'
   expected:
   - nodes:
     - node: Emptied
