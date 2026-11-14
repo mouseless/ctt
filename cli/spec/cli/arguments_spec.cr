@@ -30,13 +30,13 @@ describe "bake arguments" do
   it "reads a command's name as the command, even when a folder has it" do
     cwd = project_from("12-export/001-export-tree")
     Dir.mkdir(cwd / "run")
-    File.write(cwd / "run" / "main.bake", "unknown-block\n")
+    File.write(cwd / "run" / "main.ctts", "unknown-block\n")
 
     command = cli(["run"], cwd)
     folder = cli(["./run"], cwd)
 
     command.output.should eq("wrote .ctt/source.json\n")
-    folder.errors.should start_with("run/main.bake:1:1: error:")
+    folder.errors.should start_with("run/main.ctts:1:1: error:")
   end
 
   it "asks for the entry sheet before the command" do
@@ -88,10 +88,10 @@ describe "bake arguments" do
   it "asks for an entry sheet that exists" do
     cwd = scratch_dir
 
-    actual = cli(["nope.bake"], cwd)
+    actual = cli(["nope.ctts"], cwd)
 
     actual.code.should eq(2)
-    actual.errors.should start_with("No sheet 'nope.bake'\n")
+    actual.errors.should start_with("No sheet 'nope.ctts'\n")
   end
 
   {

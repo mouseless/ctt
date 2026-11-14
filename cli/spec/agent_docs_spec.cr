@@ -35,7 +35,7 @@ describe "agent docs" do
 
     it "bakes the examples of #{Path[doc].basename}" do
       project = scratch_dir
-      File.write(project / "main.bake", blocks.join("\n"))
+      File.write(project / "main.ctts", blocks.join("\n"))
       File.write(project / "source.json", AGENT_DOCS_TREE)
       FileUtils.cp(AGENT_DOCS_SCHEMA.to_s, (project / "source.schema.json").to_s)
       Dir.mkdir_p(project / "rules")

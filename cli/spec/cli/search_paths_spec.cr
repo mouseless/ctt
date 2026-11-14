@@ -5,7 +5,7 @@ describe "bake search paths" do
     cwd = project_with(%(@require "acme/theme";\n\n@import source schema "acme/source.schema.json";\n))
     search = scratch_dir
     Dir.mkdir_p(search / "acme")
-    File.write(search / "acme" / "theme.bake", "@source {\n  node { flag: true; }\n}\n")
+    File.write(search / "acme" / "theme.ctts", "@source {\n  node { flag: true; }\n}\n")
     File.write(search / "acme" / "source.schema.json", File.read(CLI_FIXTURES / "source.schema.json"))
 
     actual = cli(["--lib", search.to_s], cwd)
@@ -17,12 +17,12 @@ describe "bake search paths" do
     cwd = project_with(%(@require "acme/theme";\n))
     first, second = scratch_dir, scratch_dir
     Dir.mkdir_p(second / "acme")
-    File.write(second / "acme" / "theme.bake", "unknown-block\n")
+    File.write(second / "acme" / "theme.ctts", "unknown-block\n")
     ENV["BAKE_LIB"] = [first, second].join(Process::PATH_DELIMITER)
 
     actual = cli([] of String, cwd)
 
-    actual.errors.should start_with("#{Path[second / "acme" / "theme.bake"].relative_to(cwd)}:1:1: error:")
+    actual.errors.should start_with("#{Path[second / "acme" / "theme.ctts"].relative_to(cwd)}:1:1: error:")
   ensure
     ENV.delete("BAKE_LIB")
   end
@@ -42,7 +42,7 @@ describe "bake search paths" do
     actual = cli([] of String, cwd)
 
     actual.errors.should eq(
-      "main.bake:1:10: error: no file 'acme/theme' in the search paths [missing-file]\n" \
+      "main.ctts:1:10: error: no file 'acme/theme' in the search paths [missing-file]\n" \
       "hint: add a search path with --lib or BAKE_LIB\n",
     )
   end

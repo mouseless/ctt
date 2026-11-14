@@ -21,11 +21,11 @@ themselves (`.next`).
 Each task ends built and green. A move is pure renames, stopped for staging,
 then the rewrite of what names the moved files, as one task.
 
-- [ ] The CLI specs' sheets and `cli/spec/help/` samples to `.ctts`.
 - [ ] Docs name `.ctts`: every `main.bake` and `.bake` in `docs/`.
 - [ ] Drop `.bake`: `Project::ENTRIES` and `Bundle::EXTENSIONS` go,
       `Project::ENTRY` becomes `main.ctts` and the extension `.ctts`; the CLI's
-      messages name `main.ctts`.
+      messages and the CLI specs' descriptions name `main.ctts`, the two
+      folder-entry specs in `arguments_spec.cr` merged into one.
 - [ ] Commands: `cttt`. Specs: docs' `bake ...` commands, `98-output`'s
       transcripts, the CLI specs' hints and the summary's verb, `baked 3
       sheets`. Code: `Output::NextStepText`, `Help`, the binary in

@@ -18,7 +18,7 @@ site.
 Inline code, `@source`, keeps its backticks.
 
 <details>
-<summary>The same, collapsed: <code>sample.bake</code></summary>
+<summary>The same, collapsed: <code>sample.ctts</code></summary>
 
 ```bake
 @source { type { entity: auto; } }
@@ -27,7 +27,7 @@ Inline code, `@source`, keeps its backticks.
 </details>
 
 <details>
-<summary>And again: <code>other.bake</code></summary>
+<summary>And again: <code>other.ctts</code></summary>
 
 ```bake
 @source { method { dangerous: auto; } }

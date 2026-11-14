@@ -44,7 +44,7 @@ SHARED_FILES = ["source.schema.json", "layers.ctts"]
 
 def project_with(sheet : String) : Path
   project = scratch_dir
-  File.write(project / "main.bake", sheet)
+  File.write(project / "main.ctts", sheet)
 
   project
 end

@@ -17,11 +17,11 @@ bake.ebnf.md, a section and a site.
 
 Inline code, `@source`, keeps its backticks.
 
-  The same, collapsed: `sample.bake`
+  The same, collapsed: `sample.ctts`
 
       @source { type { entity: auto; } }
 
-  And again: `other.bake`
+  And again: `other.ctts`
 
       @source { method { dangerous: auto; } }
 
