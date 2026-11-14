@@ -7,16 +7,16 @@ describe "bake inspect" do
     actual = cli(["inspect", "source", "node"], cwd)
 
     actual.code.should eq(0)
-    actual.output.should eq("node Exported\n+ flag\n    M~B+0000 ~~~ true node -> main.bake:14:3\n")
+    actual.output.should eq("node Exported\n+ flag\n    M~B+0000 ~~~ true node -> main.ctts:14:3\n")
   end
 
   it "inspects the entry sheet given before the command" do
     cwd = CLI_FIXTURES / "12-export"
 
-    actual = cli(["001-export-tree/main.bake", "inspect", "source", "node"], cwd)
+    actual = cli(["001-export-tree/main.ctts", "inspect", "source", "node"], cwd)
 
     actual.code.should eq(0)
-    actual.output.should eq("node Exported\n+ flag\n    M~B+0000 ~~~ true node -> 001-export-tree/main.bake:14:3\n")
+    actual.output.should eq("node Exported\n+ flag\n    M~B+0000 ~~~ true node -> 001-export-tree/main.ctts:14:3\n")
   end
 
   it "puts inspect's answer in the JSON document, misses included with --misses" do
@@ -66,7 +66,7 @@ describe "bake inspect" do
   it "asks inspect for its target before a rule's location too" do
     cwd = CLI_FIXTURES / "12-export" / "001-export-tree"
 
-    actual = cli(["inspect", "main.bake:14:3"], cwd)
+    actual = cli(["inspect", "main.ctts:14:3"], cwd)
 
     actual.code.should eq(2)
     actual.errors.should start_with("inspect needs a target first, as in bake inspect source 'class'\n")
@@ -93,7 +93,7 @@ describe "bake inspect" do
   it "says a target bake doesn't build yet isn't supported, for a rule's location too" do
     cwd = CLI_FIXTURES / "12-export" / "001-export-tree"
 
-    actual = cli(["inspect", "map", "main.bake:14:3"], cwd)
+    actual = cli(["inspect", "map", "main.ctts:14:3"], cwd)
 
     actual.code.should eq(1)
     actual.errors.should eq("target: error: 'inspect map' is not supported yet [not-supported]\n")

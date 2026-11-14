@@ -1,11 +1,11 @@
 expected:
 - code: reserved-layer-name
-  file: main.bake
+  file: main.ctts
   line: 5
   column: 5
   message: "'global' is reserved for orders"
 - code: reserved-layer-name
-  file: main.bake
+  file: main.ctts
   line: 8
   column: 5
   message: "'max' is reserved for offsets"

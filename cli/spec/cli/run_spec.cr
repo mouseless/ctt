@@ -13,7 +13,7 @@ describe "bake run" do
   it "runs the entry sheet given before the command" do
     cwd = project_from("12-export/001-export-tree")
 
-    actual = cli(["main.bake", "run"], cwd)
+    actual = cli(["main.ctts", "run"], cwd)
 
     actual.code.should eq(0)
     actual.output.should eq("wrote .ctt/source.json\n")
@@ -36,7 +36,7 @@ describe "bake run" do
 
     actual.code.should eq(1)
     actual.output.should eq("")
-    actual.errors.should eq("main.bake:4:3: error: unknown setting 'out-dri'; did you mean 'out-dir'? [unknown-name]\n")
+    actual.errors.should eq("main.ctts:4:3: error: unknown setting 'out-dri'; did you mean 'out-dir'? [unknown-name]\n")
   end
 
   it "fails on a warning with --dry and --mode prod" do
@@ -46,7 +46,7 @@ describe "bake run" do
 
     actual.code.should eq(1)
     actual.errors.should eq(
-      "main.bake:9:26: error: no tier 'theem', so 'audit' goes last; did you mean 'theme'? [missing-index-entry]\n",
+      "main.ctts:9:26: error: no tier 'theem', so 'audit' goes last; did you mean 'theme'? [missing-index-entry]\n",
     )
   end
 
@@ -71,7 +71,7 @@ describe "bake run" do
   it "writes into the out-dir @config sets, relative to its sheet" do
     cwd = project_from("12-export/001-export-tree")
     File.write(
-      cwd / "sheets" / "exports.bake",
+      cwd / "sheets" / "exports.ctts",
       "@config { out-dir: \"../out\"; }\n\n@export source tree \"source.json\";\n",
     )
 
@@ -83,7 +83,7 @@ describe "bake run" do
 
   it "writes a file two exports name once" do
     cwd = project_from("12-export/001-export-tree")
-    File.write(cwd / "main.bake", File.read(cwd / "main.bake") + "\n@export source tree \"source.json\";\n")
+    File.write(cwd / "main.ctts", File.read(cwd / "main.ctts") + "\n@export source tree \"source.json\";\n")
 
     actual = cli([] of String, cwd)
 
@@ -116,7 +116,7 @@ describe "bake run" do
     File.chmod(cwd / ".ctt", 0o755)
     actual.code.should eq(1)
     actual.errors.should eq(
-      "sheets/exports.bake:1:21: error: can't write '.ctt/source.json': Permission denied [write-failed]\n"
+      "sheets/exports.ctts:1:21: error: can't write '.ctt/source.json': Permission denied [write-failed]\n"
     )
   end
 

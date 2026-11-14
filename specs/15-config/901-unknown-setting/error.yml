@@ -1,6 +1,6 @@
 expected:
   code: unknown-name
-  file: main.bake
+  file: main.ctts
   line: 4
   column: 3
   severity: error

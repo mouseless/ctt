@@ -7,7 +7,7 @@ describe "bake diagnostics" do
     actual = cli([] of String, cwd)
 
     actual.code.should eq(1)
-    actual.errors.should eq("main.bake:4:3: error: unknown setting 'out-dri'; did you mean 'out-dir'? [unknown-name]\n")
+    actual.errors.should eq("main.ctts:4:3: error: unknown setting 'out-dri'; did you mean 'out-dir'? [unknown-name]\n")
   end
 
   it "fails on a warning with --mode production" do
@@ -17,7 +17,7 @@ describe "bake diagnostics" do
 
     actual.code.should eq(1)
     actual.errors.should eq(
-      "main.bake:9:26: error: no tier 'theem', so 'audit' goes last; did you mean 'theme'? [missing-index-entry]\n",
+      "main.ctts:9:26: error: no tier 'theem', so 'audit' goes last; did you mean 'theme'? [missing-index-entry]\n",
     )
   end
 
@@ -27,7 +27,7 @@ describe "bake diagnostics" do
 
     actual = cli(["--color", "always"], cwd)
 
-    actual.errors.should start_with("\e]8;;vscode://file#{cwd / "main.bake"}:4:3\e\\")
+    actual.errors.should start_with("\e]8;;vscode://file#{cwd / "main.ctts"}:4:3\e\\")
   ensure
     ENV.delete("BAKE_HYPERLINK")
   end

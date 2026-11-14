@@ -1,7 +1,7 @@
 expected:
 - code: reads-later
-  file: main.bake
+  file: main.ctts
   line: 19
   column: 7
   severity: warning
-  message: "reads 'rank', which main.bake:21:3 edits after this build, in the configure phase; build it in a later tier"
+  message: "reads 'rank', which main.ctts:21:3 edits after this build, in the configure phase; build it in a later tier"

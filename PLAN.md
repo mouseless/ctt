@@ -21,10 +21,8 @@ themselves (`.next`).
 Each task ends built and green. A move is pure renames, stopped for staging,
 then the rewrite of what names the moved files, as one task.
 
-- [ ] Sheets to `.ctts`, with the YAML naming them, in `specs/08-selector`
-      through `15-config`, with the shared `layers.bake`.
-- [ ] The same in `specs/98-output` and `99-not-supported`, with the
-      transcripts naming them.
+- [ ] Sheets to `.ctts` in `specs/98-output` and `99-not-supported`, with the
+      YAML and transcripts naming them.
 - [ ] The same in `sample/`, with the `Makefile`'s shows.
 - [ ] The same in `evals/baked-coverage/` and the probe's `debug/`,
       `reference/` and `reference-e/`, with their READMEs and

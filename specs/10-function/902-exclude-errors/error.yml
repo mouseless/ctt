@@ -1,36 +1,36 @@
 expected:
 - code: call-failed
-  file: main.bake
+  file: main.ctts
   line: 11
   column: 16
   message: "'exclude()' takes items out of a list, and 'flag' isn't one"
 - code: type-mismatch
-  file: main.bake
+  file: main.ctts
   line: 12
   column: 27
   message: "'aliases' takes a string, not a number"
 - code: call-failed
-  file: main.bake
+  file: main.ctts
   line: 13
   column: 18
   message: "'exclude()' takes items out of a list, and 'single' isn't one"
 - code: unquoted-text
-  file: main.bake
+  file: main.ctts
   line: 14
   column: 27
   message: "expected a value, found 'x'; quote text, as in \"x\""
 - code: type-mismatch
-  file: main.bake
+  file: main.ctts
   line: 15
   column: 27
   message: "'aliases' takes a string, not a child"
 - code: type-mismatch
-  file: main.bake
+  file: main.ctts
   line: 16
   column: 24
   message: "'tags' takes a tag, not a string"
 - code: type-mismatch
-  file: main.bake
+  file: main.ctts
   line: 17
   column: 24
   message: "'tags' takes a tag, not a child"

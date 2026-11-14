@@ -1,6 +1,6 @@
 expected:
 - code: missing-index-entry
-  file: main.bake
+  file: main.ctts
   line: 12
   column: 27
   severity: warning

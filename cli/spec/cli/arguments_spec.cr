@@ -24,7 +24,7 @@ describe "bake arguments" do
     actual = cli(["001-export-tree", "inspect", "source", "node"], cwd)
 
     actual.code.should eq(0)
-    actual.output.should eq("node Exported\n+ flag\n    M~B+0000 ~~~ true node -> 001-export-tree/main.bake:14:3\n")
+    actual.output.should eq("node Exported\n+ flag\n    M~B+0000 ~~~ true node -> 001-export-tree/main.ctts:14:3\n")
   end
 
   it "reads a command's name as the command, even when a folder has it" do
@@ -42,10 +42,10 @@ describe "bake arguments" do
   it "asks for the entry sheet before the command" do
     cwd = project_from("12-export/001-export-tree")
 
-    actual = cli(["run", "main.bake"], cwd)
+    actual = cli(["run", "main.ctts"], cwd)
 
     actual.code.should eq(2)
-    actual.errors.should start_with("Put the entry sheet before the command: bake main.bake run\n")
+    actual.errors.should start_with("Put the entry sheet before the command: bake main.ctts run\n")
   end
 
   it "asks for an entry sheet when there is no main.bake" do
@@ -70,7 +70,7 @@ describe "bake arguments" do
   it "takes one entry sheet" do
     cwd = CLI_FIXTURES / "12-export" / "001-export-tree"
 
-    actual = cli(["main.bake", "main.bake"], cwd)
+    actual = cli(["main.ctts", "main.ctts"], cwd)
 
     actual.code.should eq(2)
     actual.errors.should start_with("Pass one entry sheet, not 2\n")

@@ -1,6 +1,6 @@
 expected:
   code: layer-on-both-axes
-  file: main.bake
+  file: main.ctts
   line: 8
   column: 5
   severity: error

@@ -1,6 +1,6 @@
 expected:
   code: id-edited
-  file: main.bake
+  file: main.ctts
   line: 14
   column: 10
   severity: error

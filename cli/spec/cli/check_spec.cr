@@ -18,7 +18,7 @@ describe "bake check" do
     actual = cli(["check"], cwd)
 
     actual.code.should eq(1)
-    actual.errors.should eq("main.bake:4:3: error: unknown setting 'out-dri'; did you mean 'out-dir'? [unknown-name]\n")
+    actual.errors.should eq("main.ctts:4:3: error: unknown setting 'out-dri'; did you mean 'out-dir'? [unknown-name]\n")
   end
 
   it "checks without loading the tree" do

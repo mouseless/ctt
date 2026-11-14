@@ -2,4 +2,4 @@ expected:
 - code: reads-later
   line: 26
   column: 7
-  message: "reads 'flag', which main.bake:28:3 edits after this build, in the configure phase; build it in a later tier"
+  message: "reads 'flag', which main.ctts:28:3 edits after this build, in the configure phase; build it in a later tier"
