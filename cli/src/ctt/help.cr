@@ -1,5 +1,5 @@
 module Ctt
-  # The docs, read from docs/ when cttt is compiled, so `cttt help` needs no
+  # The docs, read from the repo when cttt is compiled, so `cttt help` needs no
   # files: a doc per topic, and an agent's version where docs/agents/ has one.
   # A link to another carried doc prints as the command that shows it.
   class Help
@@ -10,36 +10,36 @@ module Ctt
     record Topic, name : String, human : Doc?, agent : Doc?
 
     macro doc(path)
-      Doc.new({{ path }}, {{ read_file(__DIR__ + "/../../../docs/" + path) }})
+      Doc.new({{ path }}, {{ read_file(__DIR__ + "/../../../" + path) }})
     end
 
     TOPICS = [
-      Topic.new("language", doc("language/README.md"), doc("agents/language.md")),
-      Topic.new("sheet", doc("language/sheet.md"), nil),
-      Topic.new("tree", doc("language/tree.md"), nil),
-      Topic.new("schema", doc("language/schema.md"), nil),
-      Topic.new("attribute", doc("language/attribute.md"), nil),
-      Topic.new("extension", doc("language/extension.md"), nil),
-      Topic.new("cross-link", doc("language/cross-link.md"), nil),
-      Topic.new("import", doc("language/import.md"), nil),
-      Topic.new("rule", doc("language/rule.md"), nil),
-      Topic.new("selector", doc("language/selector.md"), nil),
-      Topic.new("declaration", doc("language/declaration.md"), nil),
-      Topic.new("function", doc("language/function.md"), nil),
-      Topic.new("target", doc("language/target.md"), nil),
-      Topic.new("export", doc("language/export.md"), nil),
-      Topic.new("layer", doc("language/layer.md"), nil),
-      Topic.new("transformation", doc("language/transformation.md"), nil),
-      Topic.new("config", doc("language/config.md"), nil),
-      Topic.new("errors", doc("language/errors.md"), nil),
-      Topic.new("cli", doc("cli.md"), doc("agents/cli.md")),
-      Topic.new("inspect", doc("inspect.md"), doc("agents/inspect.md")),
-      Topic.new("examples", doc("examples.md"), doc("agents/examples.md")),
-      Topic.new("unbuilt", nil, doc("agents/unbuilt.md")),
+      Topic.new("language", doc("docs/language/README.md"), doc("docs/agents/language.md")),
+      Topic.new("sheet", doc("docs/language/sheet.md"), nil),
+      Topic.new("tree", doc("docs/language/tree.md"), nil),
+      Topic.new("schema", doc("docs/language/schema.md"), nil),
+      Topic.new("attribute", doc("docs/language/attribute.md"), nil),
+      Topic.new("extension", doc("docs/language/extension.md"), nil),
+      Topic.new("cross-link", doc("docs/language/cross-link.md"), nil),
+      Topic.new("import", doc("docs/language/import.md"), nil),
+      Topic.new("rule", doc("docs/language/rule.md"), nil),
+      Topic.new("selector", doc("docs/language/selector.md"), nil),
+      Topic.new("declaration", doc("docs/language/declaration.md"), nil),
+      Topic.new("function", doc("docs/language/function.md"), nil),
+      Topic.new("target", doc("docs/language/target.md"), nil),
+      Topic.new("export", doc("docs/language/export.md"), nil),
+      Topic.new("layer", doc("docs/language/layer.md"), nil),
+      Topic.new("transformation", doc("docs/language/transformation.md"), nil),
+      Topic.new("config", doc("docs/language/config.md"), nil),
+      Topic.new("errors", doc("docs/language/errors.md"), nil),
+      Topic.new("cli", doc("docs/cli.md"), doc("docs/agents/cli.md")),
+      Topic.new("inspect", doc("docs/inspect.md"), doc("docs/agents/inspect.md")),
+      Topic.new("examples", doc("lang/examples/README.md"), doc("docs/agents/examples.md")),
+      Topic.new("unbuilt", nil, doc("docs/agents/unbuilt.md")),
     ]
 
     # The docs index, whose agents table says what an agent reads.
-    INDEX = doc("README.md")
+    INDEX = doc("docs/README.md")
 
     LINK         = /(\()?\[([^\]\n]+)\]\(([^)\s]+)\)(\))?/
     AGENTS_TABLE = /<details>.*?\n(\|.*?)\n\n(.*?)\n\n<\/details>/m
@@ -297,13 +297,13 @@ module Ctt
       table = INDEX.text.match(AGENTS_TABLE).not_nil!
       head, _, *rows = table[1].lines
       kept = true
-      rows = rows.map { |row| linked(row, Path["."]) }.select do |row|
+      rows = rows.map { |row| linked(row, Path[INDEX.path].parent) }.select do |row|
         read, file = row.split('|')[1, 2].map(&.strip)
         kept = file.includes?(COMMAND) unless read.empty? && file.empty?
         kept
       end
 
-      "#{USAGE}\n\n#{aligned([head] + rows)}\n\n#{linked(table[2], Path["."])}\n\n#{topic_list}\n"
+      "#{USAGE}\n\n#{aligned([head] + rows)}\n\n#{linked(table[2], Path[INDEX.path].parent)}\n\n#{topic_list}\n"
     end
 
     # Each table aligned again, as links turned into commands change its

@@ -1,9 +1,9 @@
 # Examples
 
-Sheets in the language of [language/](language/README.md). The first two run
-today, on one source tree: what's built, then the full sheet, its unbuilt parts
-commented out, each under a `// waits for:` line. The rest waits for `@map`,
-`@target` and relations.
+Sheets in the language of [language/](../../docs/language/README.md). The first
+two run today, on one source tree: what's built, then the full sheet, its
+unbuilt parts commented out, each under a `// waits for:` line. The rest waits
+for `@map`, `@target` and relations.
 
 The source tree both import, `source.json`:
 
@@ -287,7 +287,8 @@ methods as action buttons, and those buttons get labels.
 A shared sheet writing the target's locale, a file per language, each holding
 only the keys rules used: a key with no translation holds itself, so a new one
 shows in the diff, ready to translate. An app keeps it next to its entry sheet,
-or takes it from a package on a [search path](language/sheet.md#search-paths).
+or takes it from a package on a [search
+path](../../docs/language/sheet.md#search-paths).
 
 ```css
 /* locale.ctts */
@@ -340,9 +341,9 @@ The run writes `locale.fr.json`:
 { "Order": "Commande", "Invoice": "Invoice" }
 ```
 
-[`add()`](language/function.md#add) collects the keys,
-[`from-keys()`](language/function.md#from-keys) cuts each language to them, and
-`!global max` waits for every page.
+[`add()`](../../docs/language/function.md#add) collects the keys,
+[`from-keys()`](../../docs/language/function.md#from-keys) cuts each language to
+them, and `!global max` waits for every page.
 
 A source with no locale leaves the target's locale built but empty, so nothing
 is written.
@@ -366,9 +367,9 @@ missing-component placeholders, and the actions column rules would match
 nothing.
 
 Both also use a `theme` tier and an `infra` level, defined as in
-[Layer](language/layer.md), and name nodes by `name`, `@config { source-id:
-"name"; }`. The component dump names a table's column `column`, a node type of
-its own, not an inline one.
+[Layer](../../docs/language/layer.md), and name nodes by `name`,
+`@config { source-id: "name"; }`. The component dump names a table's column
+`column`, a node type of its own, not an inline one.
 
 ### DescriptionProperty
 

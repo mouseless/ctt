@@ -21,8 +21,6 @@ becomes `.ctt`, as tools name their output folder after themselves (`.next`).
 Each task ends built and green. A move is pure renames, stopped for staging,
 then the rewrite of what names the moved files, as one task.
 
-- [ ] Layout, `lang/examples/`: `sample/` into it, `docs/examples.md` as its
-      `README.md`; then the `Makefile`'s `SAMPLE`, `Help`, the links.
 - [ ] Layout, `lang/specs/`: `specs/` into it, `98-output` included; then the
       runner's roots, the links, the notes.
 - [ ] Layout, `lang/`: `docs/language/` and `docs/cttl.ebnf.md` into it,

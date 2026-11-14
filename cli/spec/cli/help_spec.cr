@@ -184,9 +184,9 @@ describe "cttt help" do
 
   it "carries every doc a topic stands for" do
     files = Dir.glob((DOCS / "language" / "*.md").to_s, (DOCS / "agents" / "*.md").to_s) +
-            ["cli.md", "inspect.md", "examples.md"].map { |name| (DOCS / name).to_s }
+            ["cli.md", "inspect.md", "../lang/examples/README.md"].map { |name| (DOCS / name).expand.to_s }
     carried = Ctt::Help::TOPICS.flat_map do |topic|
-      [topic.human, topic.agent].compact.map { |doc| (DOCS / doc.path).to_s }
+      [topic.human, topic.agent].compact.map { |doc| (DOCS.parent / doc.path).expand.to_s }
     end
 
     files.sort.should eq(carried.sort)

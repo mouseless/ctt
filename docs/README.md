@@ -1,24 +1,24 @@
 # Documentation
 
-| File                               | Answers                     | Changes                      |
-| ---------------------------------- | --------------------------- | ---------------------------- |
-| [language/](language/README.md)    | What does the language do?  | Rarely — it's the behavior   |
-|                                    | By topic.                   | contract.                    |
-| [examples.md](examples.md)         | What do real baked features | When a feature is rewritten. |
-|                                    | look like as sheets?        |                              |
-| [cttl.ebnf.md](cttl.ebnf.md)       | What is valid syntax?       | When the syntax changes.     |
-| [cli.md](cli.md)                   | How is `cttt` run, and what | When an option or the output |
-|                                    | does it print?              | changes.                     |
-| [inspect.md](inspect.md)           | How do I read what          | When inspect's output        |
-|                                    | `cttt inspect` answers?     | changes.                     |
-| [architecture.md](architecture.md) | How is the implementation   | When the structure changes.  |
-|                                    | built?                      |                              |
-| [speed.md](speed.md)               | How will the target build   | When the speed work is       |
-|                                    | stay fast?                  | decided.                     |
-| [plugins.md](plugins.md)           | How does a plugin serve     | When the protocol changes.   |
-|                                    | functions?                  |                              |
-| [packages.md](packages.md)         | How does cttt ship to .NET  | When packaging is decided    |
-|                                    | and npm?                    | further.                     |
+| File                                    | Answers                     | Changes                      |
+| --------------------------------------- | --------------------------- | ---------------------------- |
+| [language/](language/README.md)         | What does the language do?  | Rarely — it's the behavior   |
+|                                         | By topic.                   | contract.                    |
+| [examples/](../lang/examples/README.md) | What do real baked features | When a feature is rewritten. |
+|                                         | look like as sheets?        |                              |
+| [cttl.ebnf.md](cttl.ebnf.md)            | What is valid syntax?       | When the syntax changes.     |
+| [cli.md](cli.md)                        | How is `cttt` run, and what | When an option or the output |
+|                                         | does it print?              | changes.                     |
+| [inspect.md](inspect.md)                | How do I read what          | When inspect's output        |
+|                                         | `cttt inspect` answers?     | changes.                     |
+| [architecture.md](architecture.md)      | How is the implementation   | When the structure changes.  |
+|                                         | built?                      |                              |
+| [speed.md](speed.md)                    | How will the target build   | When the speed work is       |
+|                                         | stay fast?                  | decided.                     |
+| [plugins.md](plugins.md)                | How does a plugin serve     | When the protocol changes.   |
+|                                         | functions?                  |                              |
+| [packages.md](packages.md)              | How does cttt ship to .NET  | When packaging is decided    |
+|                                         | and npm?                    | further.                     |
 
 <details>
 <summary><b>For agents</b>: what to read, and what not to</summary>

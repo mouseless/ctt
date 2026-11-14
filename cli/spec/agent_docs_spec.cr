@@ -6,7 +6,7 @@ require "./spec_helper"
 # them the sample's schema, the tree below and an empty folder.
 AGENT_DOCS = Path[__DIR__].parent.parent / "docs" / "agents"
 
-AGENT_DOCS_SCHEMA = Path[__DIR__].parent.parent / "sample" / "source.schema.json"
+AGENT_DOCS_SCHEMA = Path[__DIR__].parent.parent / "lang" / "examples" / "source.schema.json"
 
 AGENT_DOCS_TREE = <<-JSON
   {
@@ -20,12 +20,12 @@ AGENT_DOCS_TREE = <<-JSON
 CTTL_BLOCK = /^```cttl\n(.*?)^```$/m
 
 describe "agent docs" do
-  # The human examples.md shows the agents' sheets too: its first two `css`
+  # The human examples page shows the agents' sheets too: its first two `css`
   # blocks are the agents' `cttl` blocks, so the run above checks them both.
   it "keeps the human examples' sheets the agents' own" do
     sheets = ->(path : Path, fence : String) { File.read(path).scan(/^```#{fence}\n(.*?)^```$/m).map(&.[1]) }
 
-    human = sheets.call(AGENT_DOCS.parent / "examples.md", "css")
+    human = sheets.call(AGENT_DOCS.parent.parent / "lang" / "examples" / "README.md", "css")
     sheets.call(AGENT_DOCS / "examples.md", "cttl").should eq(human.first(2))
   end
 

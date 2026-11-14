@@ -10,8 +10,8 @@ SETUP_SCRIPT := .tmp/scripts/setup-claudedev-sandbox.sh
 IMPL := cli
 CTTT := $(IMPL)/bin/cttt
 # The docs count too: cttt help carries them in the binary.
-SOURCES := $(shell find $(IMPL)/src -name .claude -prune -o -name '*.cr' -print) $(IMPL)/shard.yml $(shell find docs -name '*.md')
-SAMPLE := sample
+SOURCES := $(shell find $(IMPL)/src -name .claude -prune -o -name '*.cr' -print) $(IMPL)/shard.yml $(shell find docs lang -name '*.md')
+SAMPLE := lang/examples
 ARGS ?=
 # make run: a menu on a terminal; make run SHOW=<one of SHOWS> COLOR=auto|always|never
 # runs one directly, and so does make run alone without a terminal (SHOW=cttt).
@@ -65,14 +65,14 @@ ifeq ($(SHOW)$(ARGS),)
 		case $$show in $(foreach show,$(SHOWS),$(show)$(close) args=($(SHOW_$(show)));;) esac; \
 		shown=cttt; for arg in "$${args[@]}"; do [[ $$arg =~ ^[A-Za-z0-9._/:=-]+$$ ]] && shown+=" $$arg" || shown+=" '$$arg'"; done; \
 		printf '\n== make run SHOW=%s COLOR=%s\n$$ %s\n' $$show $$color "$$shown"; \
-		cd $(SAMPLE) && CTT_AGENT=0 ../$(CTTT) "$${args[@]}" --color $$color; \
+		cd $(SAMPLE) && CTT_AGENT=0 $(CURDIR)/$(CTTT) "$${args[@]}" --color $$color; \
 	else \
 		$(MAKE) --no-print-directory run SHOW=cttt; \
 	fi
 else
 	$(if $(filter $(or $(SHOW),cttt),$(SHOWS)),,$(error SHOW must be one of: $(SHOWS)))
 	@printf '%s\n' "$$ $(strip cttt $(SHOW_$(or $(SHOW),cttt)) $(ARGS))"
-	@(cd $(SAMPLE) && CTT_AGENT=0 ../$(CTTT) $(SHOW_$(or $(SHOW),cttt)) --color $(COLOR) $(ARGS))
+	@(cd $(SAMPLE) && CTT_AGENT=0 $(CURDIR)/$(CTTT) $(SHOW_$(or $(SHOW),cttt)) --color $(COLOR) $(ARGS))
 endif
 
 $(CTTT): $(SOURCES)

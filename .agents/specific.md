@@ -336,7 +336,7 @@ specs/00-sheet/902-unclosed-rule/
   `IGNORED_FIXTURES` in `cli/spec/fixtures_spec.cr` marks a case pending, its
   name removed once it's green.
 - `make run` rebuilds `cli/bin/cttt` if its sources or `docs/` changed and runs
-  it once in `sample/`: on a terminal, a menu (`cttt`, `check`, `help`, and
+  it once in `lang/examples/`: on a terminal, a menu (`cttt`, `check`, `help`, and
   `inspect` and `error`, each with a submenu; `MENU` in the `Makefile`), styled
   or plain; otherwise `make run SHOW=inspect COLOR=never ARGS=...` (any name in
   `SHOWS`), or a plain `cttt`. Each run first prints its `$ cttt ...` command.
@@ -351,7 +351,7 @@ specs/00-sheet/902-unclosed-rule/
   variables, and `make run` sets `CTT_AGENT=0`.
 - `README.md` shows a small, generic sample, never baked's, as if everything
   were built: no "not supported yet", and its output what a full run gives; an
-  answer that runs today is its real output, rerun when it changes. `sample/` is
+  answer that runs today is its real output, rerun when it changes. `lang/examples/` is
   baked's conventions in the language, what isn't built yet commented out with
   `//`, a line above saying what it waits for, to comment back in as it's built.
 - CI (`.github/workflows/regular-checks.yml`): format check, release build, the
