@@ -53,15 +53,15 @@ describe "cttt --agent" do
     actual.errors.should contain("\nUsage: cttt")
   end
 
-  it "takes BAKE_AGENT=1 for --agent" do
+  it "takes CTT_AGENT=1 for --agent" do
     cwd = project_from("12-export/001-export-tree")
-    ENV["BAKE_AGENT"] = "1"
+    ENV["CTT_AGENT"] = "1"
 
     actual = cli(["--dry"], cwd)
 
     actual.output.should start_with("files: [\".ctt/source.json\"]\n")
   ensure
-    ENV.delete("BAKE_AGENT")
+    ENV.delete("CTT_AGENT")
   end
 
   it "lets an explicit option win over --agent" do
@@ -113,16 +113,16 @@ describe "cttt --agent" do
     actual.output.should eq("would write .ctt/source.json\n")
   end
 
-  it "detects no agent with BAKE_AGENT=0" do
+  it "detects no agent with CTT_AGENT=0" do
     cwd = project_from("12-export/001-export-tree")
     ENV["CLAUDECODE"] = "1"
-    ENV["BAKE_AGENT"] = "0"
+    ENV["CTT_AGENT"] = "0"
 
     actual = cli(["--dry"], cwd)
 
     actual.output.should eq("would write .ctt/source.json\n")
   ensure
     ENV.delete("CLAUDECODE")
-    ENV.delete("BAKE_AGENT")
+    ENV.delete("CTT_AGENT")
   end
 end

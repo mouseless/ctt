@@ -18,15 +18,15 @@ describe "cttt function options" do
     end
   end
 
-  it "says BAKE_GUEST is not supported yet" do
+  it "says CTT_GUEST is not supported yet" do
     cwd = project_from("12-export/001-export-tree")
-    ENV["BAKE_GUEST"] = "1"
+    ENV["CTT_GUEST"] = "1"
 
     actual = cli([] of String, cwd)
 
     actual.code.should eq(1)
-    actual.errors.should eq("error: 'BAKE_GUEST' is not supported yet\n")
+    actual.errors.should eq("error: 'CTT_GUEST' is not supported yet\n")
   ensure
-    ENV.delete("BAKE_GUEST")
+    ENV.delete("CTT_GUEST")
   end
 end

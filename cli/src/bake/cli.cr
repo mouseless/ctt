@@ -40,11 +40,11 @@ module Bake
       OPTION_SEARCH         => COMMAND_HELP,
     }
 
-    ENV_LINK_FORMAT = "BAKE_HYPERLINK"
-    ENV_LIBS        = "BAKE_LIB"
+    ENV_LINK_FORMAT = "CTT_HYPERLINK"
+    ENV_LIBS        = "CTT_LIB"
     ENV_NO_COLOR    = "NO_COLOR"
-    ENV_GUEST       = "BAKE_GUEST"
-    ENV_AGENT       = "BAKE_AGENT"
+    ENV_GUEST       = "CTT_GUEST"
+    ENV_AGENT       = "CTT_AGENT"
     ENV_ANY_AGENT   = "AGENT"
     # The variables agents set for themselves today: Claude Code, Cursor,
     # Gemini CLI, Codex and Cline.
@@ -331,8 +331,8 @@ module Bake
       !@human && (@agent || agent?)
     end
 
-    # Under an agent: BAKE_AGENT=1, the `AGENT` variable an agent sets with its
-    # name (the agents.md proposal), or an agent's own variable. BAKE_AGENT=0
+    # Under an agent: CTT_AGENT=1, the `AGENT` variable an agent sets with its
+    # name (the agents.md proposal), or an agent's own variable. CTT_AGENT=0
     # says no.
     private def agent? : Bool
       setting = ENV[ENV_AGENT]?.presence
@@ -382,7 +382,7 @@ module Bake
       Project.new(entry, search_paths)
     end
 
-    # Every --lib in order, then BAKE_LIB, relative to the working folder.
+    # Every --lib in order, then CTT_LIB, relative to the working folder.
     private def search_paths : Array(Path)
       dirs = @libs + (ENV[ENV_LIBS]?.try(&.split(Process::PATH_DELIMITER, remove_empty: true)) || [] of String)
 

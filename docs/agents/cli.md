@@ -22,12 +22,12 @@ cttt help [<topic>] [--search <words>]
 - `<entry>`: a sheet, or a folder holding `main.ctts`; the current folder by
   default. A command word is always the command: `./run` for a folder `run`.
 - `--mode production` turns warnings into errors; `--lib <dir>` (repeats, then
-  `BAKE_LIB`) is where requires and imports not starting with `./`, `../` or `/`
+  `CTT_LIB`) is where requires and imports not starting with `./`, `../` or `/`
   are looked up; `cttt --help` lists every option.
 
 Under an agent (`AGENT`, `CLAUDECODE`, `CURSOR_AGENT`, `GEMINI_CLI`,
-`CODEX_SANDBOX`, `CLINE_ACTIVE` or `BAKE_AGENT=1`), cttt prints one YAML
-document on stdout; `--human` or `BAKE_AGENT=0` turns that off, for output a
+`CODEX_SANDBOX`, `CLINE_ACTIVE` or `CTT_AGENT=1`), cttt prints one YAML
+document on stdout; `--human` or `CTT_AGENT=0` turns that off, for output a
 person reads, never for an agent. `--format json` prints the same data as JSON.
 
 ```yaml

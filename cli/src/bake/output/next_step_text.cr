@@ -4,7 +4,7 @@ module Bake::Output
     def self.render(step : Diagnostics::NextStep) : String
       case step
       in Diagnostics::AskInspect    then inspect(step)
-      in Diagnostics::AddSearchPath then "add a search path with --lib or BAKE_LIB"
+      in Diagnostics::AddSearchPath then "add a search path with --lib or CTT_LIB"
       end
     end
 

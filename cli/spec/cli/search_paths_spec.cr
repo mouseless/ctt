@@ -13,18 +13,18 @@ describe "cttt search paths" do
     actual.code.should eq(0)
   end
 
-  it "searches BAKE_LIB after --lib" do
+  it "searches CTT_LIB after --lib" do
     cwd = project_with(%(@require "acme/theme";\n))
     first, second = scratch_dir, scratch_dir
     Dir.mkdir_p(second / "acme")
     File.write(second / "acme" / "theme.ctts", "unknown-block\n")
-    ENV["BAKE_LIB"] = [first, second].join(Process::PATH_DELIMITER)
+    ENV["CTT_LIB"] = [first, second].join(Process::PATH_DELIMITER)
 
     actual = cli([] of String, cwd)
 
     actual.errors.should start_with("#{Path[second / "acme" / "theme.ctts"].relative_to(cwd)}:1:1: error:")
   ensure
-    ENV.delete("BAKE_LIB")
+    ENV.delete("CTT_LIB")
   end
 
   it "reads an absolute import path as is" do
@@ -43,7 +43,7 @@ describe "cttt search paths" do
 
     actual.errors.should eq(
       "main.ctts:1:10: error: no file 'acme/theme' in the search paths [missing-file]\n" \
-      "hint: add a search path with --lib or BAKE_LIB\n",
+      "hint: add a search path with --lib or CTT_LIB\n",
     )
   end
 end

@@ -347,8 +347,8 @@ specs/00-sheet/902-unclosed-rule/
   `require "./src/bake"`, run with `crystal run`, then get deleted; from the
   scratch folder the compiler can't require the repo's files.
 - Under an agent (`CLAUDECODE` and the like), bake prints YAML by itself: run it
-  with `BAKE_AGENT=0` to see what people see. The spec helper clears those
-  variables, and `make run` sets `BAKE_AGENT=0`.
+  with `CTT_AGENT=0` to see what people see. The spec helper clears those
+  variables, and `make run` sets `CTT_AGENT=0`.
 - `README.md` shows a small, generic sample, never baked's, as if everything
   were built: no "not supported yet", and its output what a full run gives; an
   answer that runs today is its real output, rerun when it changes. `sample/` is

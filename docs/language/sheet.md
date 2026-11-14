@@ -119,18 +119,18 @@ sheet declares is visible from every other, wherever it stands.
 
 A path that isn't relative or absolute, such as `@acme/theme`, is looked up in
 each `--lib` folder the [command line](../cli.md) gives, then in each folder of
-`BAKE_LIB`, split like `PATH`, in that order; the first match wins. Packages of
+`CTT_LIB`, split like `PATH`, in that order; the first match wins. Packages of
 shared sheets and schemas live there, apart from the project, as JavaScript
 packages live in `node_modules` and an `import "lodash"` finds them there.
 
 ```sh
 # one path
 cttt --lib ./node_modules                  # @acme/theme is ./node_modules/@acme/theme.ctts
-BAKE_LIB=~/bake-lib cttt                   # or ~/bake-lib/@acme/theme.ctts
+CTT_LIB=~/ctt-lib cttt                     # or ~/ctt-lib/@acme/theme.ctts
 
 # multiple paths
 cttt --lib ./node_modules --lib ./vendor   # tried in that order
-BAKE_LIB=~/bake-lib:/opt/bake cttt         # several folders, split like PATH
+CTT_LIB=~/ctt-lib:/opt/ctt cttt            # several folders, split like PATH
 ```
 
 ## Paths

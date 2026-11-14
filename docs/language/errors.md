@@ -376,7 +376,7 @@ Rename one of them:
 
 A `@require`, or a path in `@import`, naming no file, or a schema's glob
 matching none. A path starting with `./`, `../` or `/` is relative to the sheet;
-any other is looked up in each `--lib`, then `BAKE_LIB`
+any other is looked up in each `--lib`, then `CTT_LIB`
 ([Sheet](sheet.md#paths)).
 
 ```css

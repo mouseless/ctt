@@ -14,7 +14,7 @@ A plugin is a process, joined to cttt in one of two ways. As a host,
 `--functions "<command>"`, cttt starts the command, split on whitespace (never
 by a shell), and asks it to `describe` its functions.
 
-As a guest, a parent process starts cttt with `--guest` (or `BAKE_GUEST=1`) and
+As a guest, a parent process starts cttt with `--guest` (or `CTT_GUEST=1`) and
 registers its functions, and cttt calls them back. One run per process: the
 parent starts cttt again to run again. Its stdout is then the protocol only;
 what it would print there goes to the parent.

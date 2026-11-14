@@ -43,7 +43,7 @@ for when a task needs it. It sums up the full spec, which wins on any conflict.
 - `@require "./x";` reads `x.ctts` where it stands, depth first; `*` is a
   folder's sheets, `**` every sheet below, in path order. A sheet is read once.
   A path not starting with `./`, `../` or `/` is looked up in `--lib`, then
-  `BAKE_LIB`. A path naming no file is an error, `missing-file`; a glob matching
+  `CTT_LIB`. A path naming no file is an error, `missing-file`; a glob matching
   nothing takes nothing, but for a schema import.
 - `@import source { schema: "..."; tree: "..."; }` reads the tree and its JSON
   Schema, several files comma-separated; a single entry stands alone, `@import

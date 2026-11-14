@@ -144,7 +144,7 @@ binary.
 Run by an agent, `cttt` answers in YAML, one document per run, with no colours.
 It notices Claude Code, Cursor, Gemini CLI, Codex and Cline by the variables
 they set, and any agent setting `AGENT`; `--agent` asks for it anywhere, and
-`BAKE_AGENT=0` turns it off.
+`CTT_AGENT=0` turns it off.
 
 ```text
 $ cttt inspect source 'property#id::hidden' --agent

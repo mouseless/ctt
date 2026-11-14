@@ -3,7 +3,7 @@
 The item in progress, from the language maturization milestone of
 [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** the first task, specs.
+**Pick up here:** the first task, a move: the pure renames first.
 
 ## bake: Rename to CTT
 
@@ -21,10 +21,10 @@ becomes `.ctt`, as tools name their output folder after themselves (`.next`).
 Each task ends built and green. A move is pure renames, stopped for staging,
 then the rewrite of what names the moved files, as one task.
 
-- [ ] Variables: `BAKE_*` to `CTT_*`, in code, specs, docs and the `Makefile`.
 - [ ] Module: `cli/src/bake.cr` and `cli/src/bake/` to `ctt`, then `Bake` to
-      `Ctt`, the shard `ctt`, its binary target `cttt`. Touches every source
-      and spec file, mechanically.
+      `Ctt`, the shard `ctt`, its binary target `cttt`, and other names carrying
+      it, e.g. `CLI::EXIT_BAKE_ERROR`. Touches every source and spec file,
+      mechanically.
 - [ ] Grammar and editor: `docs/bake.ebnf.md` to `docs/cttl.ebnf.md`, sheets
       fenced ```` ```cttl ```` (`agent_docs_spec`, `Help`'s conversion and its
       samples), `editors/nvim/*/bake.*` and its filetype to `ctts`.

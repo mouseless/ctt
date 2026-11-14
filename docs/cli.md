@@ -85,7 +85,7 @@ $ cttt help --search "custom property"
 ```
 
 `@require` and `@import` paths not starting with `./`, `../` or `/` are looked
-up in each `--lib`, then `BAKE_LIB` (split like `PATH`).
+up in each `--lib`, then `CTT_LIB` (split like `PATH`).
 
 ## Options
 
@@ -102,7 +102,7 @@ up in each `--lib`, then `BAKE_LIB` (split like `PATH`).
 |                                  |           | agents' docs; on under an               |
 |                                  |           | agent                                   |
 | `--human`                        | all       | as for a person, even under             |
-|                                  |           | an agent, as `BAKE_AGENT=0`             |
+|                                  |           | an agent, as `CTT_AGENT=0`              |
 | `--timings`                      | all       | prints each stage's time on             |
 |                                  |           | stderr                                  |
 | `-h`, `--help`                   | all       | prints every option                     |
@@ -119,7 +119,7 @@ up in each `--lib`, then `BAKE_LIB` (split like `PATH`).
 |                                  |           | unchecked; not built yet                |
 | `--functions "<command>"`        | all       | starts a [plugin](plugins.md#modes) for |
 |                                  |           | functions; not built                    |
-| `--guest`, `BAKE_GUEST=1`        | all       | takes functions from a parent           |
+| `--guest`, `CTT_GUEST=1`         | all       | takes functions from a parent           |
 |                                  |           | process; not built                      |
 | `--timeout <ms>`                 | all       | the plugin's limit per                  |
 |                                  |           | answer, 500 by default; not             |
@@ -156,7 +156,7 @@ message stands alone.
 ## Colour and links
 
 On a terminal, output is coloured and every location is a link, unless `TERM` is
-`dumb` or `NO_COLOR` is set; `--color` overrides. `BAKE_HYPERLINK` sets the
+`dumb` or `NO_COLOR` is set; `--color` overrides. `CTT_HYPERLINK` sets the
 link, `file://{host}{path}` by default: `vscode://file{path}:{line}:{column}`
 opens the exact spot. Without colour, `->` stands for `→` and `X ... X` marks
 struck lines.

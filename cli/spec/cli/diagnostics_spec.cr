@@ -21,15 +21,15 @@ describe "cttt diagnostics" do
     )
   end
 
-  it "links locations in the format BAKE_HYPERLINK gives" do
+  it "links locations in the format CTT_HYPERLINK gives" do
     cwd = CLI_FIXTURES / "15-config" / "901-unknown-setting"
-    ENV["BAKE_HYPERLINK"] = "vscode://file{path}:{line}:{column}"
+    ENV["CTT_HYPERLINK"] = "vscode://file{path}:{line}:{column}"
 
     actual = cli(["--color", "always"], cwd)
 
     actual.errors.should start_with("\e]8;;vscode://file#{cwd / "main.ctts"}:4:3\e\\")
   ensure
-    ENV.delete("BAKE_HYPERLINK")
+    ENV.delete("CTT_HYPERLINK")
   end
 
   it "takes prod for production and dev for development" do
