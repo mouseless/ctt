@@ -4,9 +4,9 @@ SPECS_ROOT = Path[__DIR__].parent.parent / "specs"
 # Cases still pending, each name removed once its case is green.
 IGNORED_FIXTURES = Set(String).new
 # TEMP: baked's conventions as sheets, run like a case until the corpus holds
-# them (evals/baked-coverage/README.md). Remove with the folder: this, its
+# them (misc/evals/baked-coverage/README.md). Remove with the folder: this, its
 # push in `case_dirs` and its name in `case_name`.
-BAKED_COVERAGE = Path[__DIR__].parent.parent / "evals" / "baked-coverage"
+BAKED_COVERAGE = Path[__DIR__].parent.parent / "misc" / "evals" / "baked-coverage"
 
 def case_dirs : Array(Path)
   Dir.glob((SPECS_ROOT / "**" / Ctt::Project::ENTRY).to_s)

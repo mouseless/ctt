@@ -3,8 +3,7 @@
 The item in progress, from the language maturization milestone of
 [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** the user's call on the local folder; then the findings, or
-the layout task after a talk.
+**Pick up here:** the first task, a move: the pure renames first.
 
 ## ctt: Rename to CTT
 
@@ -22,14 +21,16 @@ becomes `.ctt`, as tools name their output folder after themselves (`.next`).
 Each task ends built and green. A move is pure renames, stopped for staging,
 then the rewrite of what names the moved files, as one task.
 
-- [ ] Local folder: if the user renames `.../cihandeniz/bake` too, its path in
-      `editors/nvim/README.md`, and Claude's memory, kept under a path named
-      after the folder, copied across.
-- [ ] Layout by product: `cli/` to `tool/`, `docs/language/` to `language/` with
-      the grammar, `docs/agents/language.md` and `unbuilt.md` to
-      `language/agents/`; `docs/` keeps the tool's docs. Each a pure move, then
-      the paths, `Help`'s `read_file` among them. To discuss again before
-      starting.
+- [ ] Layout, `lang/examples/`: `sample/` into it, `docs/examples.md` as its
+      `README.md`; then the `Makefile`'s `SAMPLE`, `Help`, the links.
+- [ ] Layout, `lang/specs/`: `specs/` into it, `98-output` included; then the
+      runner's roots, the links, the notes.
+- [ ] Layout, `lang/`: `docs/language/` and `docs/cttl.ebnf.md` into it,
+      `docs/agents/language.md`, `unbuilt.md` and `examples.md` into
+      `lang/agents/`; the tool's `cli.md` and `inspect.md` stay in
+      `docs/agents/`. Then `Help`'s `read_file`, `agent_docs_spec`, the links.
+- [ ] Layout, `tool/`: `cli/` into it; then the `Makefile`'s `IMPL`, CI, the
+      docs and notes naming `cli/`.
 - [ ] Findings, refactors left out of the rename, each to weigh after it:
       - `parsing/errors.cr`: `UnexpectedCharacterError` sits after the
         `Unknown...` errors, out of alphabetical order.

@@ -357,21 +357,21 @@ specs/00-sheet/902-unclosed-rule/
 - CI (`.github/workflows/regular-checks.yml`): format check, release build, the
   specs under kcov, failing below `MIN_COVERAGE` (95). It finds every
   `*_spec.cr`, subfolders included.
-- [evals/](../evals/README.md) holds AI evaluations of CTT from its docs alone;
-  every run adds its spec gaps to [PLAN.md](../PLAN.md), as a task of the item
-  in progress.
-- `evals/baked-coverage/` is baked's conventions as sheets, run by `make test`
-  as one more case (`BAKED_COVERAGE` in `cli/spec/fixtures_spec.cr`). Rules cttt
-  runs today are live and checked by its `tree.yml`; the rest is commented out
-  with `//`, saying what it waits for; building a construct means uncommenting
-  what now runs. Every live rule hits a node of its `model.json` (the user's
-  rule): one that can't yet stays commented, or the slice grows by the
-  playground members it names (from `../baked`). Until cttt checks that, check
-  by hand with a one-off script reopening `Transforming::Program`. The folder
-  goes once `specs/` holds it all.
-- `editors/nvim/` is a temporary, regex-only Neovim syntax: a keyword or symbol
-  added to [docs/cttl.ebnf.md](../docs/cttl.ebnf.md) goes into `syntax/ctts.vim`
-  too. Check it with `nvim --headless --clean -n`, printing
+- [misc/evals/](../misc/evals/README.md) holds AI evaluations of CTT from its
+  docs alone; every run adds its spec gaps to [PLAN.md](../PLAN.md), as a task
+  of the item in progress.
+- `misc/evals/baked-coverage/` is baked's conventions as sheets, run by `make
+  test` as one more case (`BAKED_COVERAGE` in `cli/spec/fixtures_spec.cr`).
+  Rules cttt runs today are live and checked by its `tree.yml`; the rest is
+  commented out with `//`, saying what it waits for; building a construct means
+  uncommenting what now runs. Every live rule hits a node of its `model.json`
+  (the user's rule): one that can't yet stays commented, or the slice grows by
+  the playground members it names (from `../baked`). Until cttt checks that,
+  check by hand with a one-off script reopening `Transforming::Program`. The
+  folder goes once `specs/` holds it all.
+- `misc/editors/nvim/` is a temporary, regex-only Neovim syntax: a keyword or
+  symbol added to [docs/cttl.ebnf.md](../docs/cttl.ebnf.md) goes into
+  `syntax/ctts.vim` too. Check it with `nvim --headless --clean -n`, printing
   `synIDattr(synID(...))` per token, `NVIM_LOG_FILE` in the scratch folder (else
   nvim writes `nvim.log` into the repo).
 - `make init` (alias `make fix-owners`) runs a setup script from
@@ -384,8 +384,8 @@ See [.agents/generic.md](generic.md). Here: `make test`, `make format`,
 [PLAN.md](../PLAN.md), [ROADMAP.md](../ROADMAP.md),
 [docs/architecture.md](../docs/architecture.md), this file, and, when built
 behaviour a task can reach changed since the last run, a [grammar
-probe](../evals/grammar-probe/README.md) run per its README, its gaps added to
-[PLAN.md](../PLAN.md). When cttt builds something no task reaches, extend or
+probe](../misc/evals/grammar-probe/README.md) run per its README, its gaps added
+to [PLAN.md](../PLAN.md). When cttt builds something no task reaches, extend or
 rotate a task, as E and B2 did. A parking without a run says why in
 [PLAN.md](../PLAN.md).
 

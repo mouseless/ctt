@@ -20,26 +20,26 @@ breaks gets fixed.
 
 Settle in [docs/language/](docs/language/README.md) what the coverage check
 found for them, so every domain and REST rule of
-[evals/baked-coverage/](evals/baked-coverage/README.md) can be written to run.
-Built-in functions must be enough, but for REST-specific ones (a route,
+[misc/evals/baked-coverage/](misc/evals/baked-coverage/README.md) can be written
+to run. Built-in functions must be enough, but for REST-specific ones (a route,
 route-part edits), which are baked's plugin functions (decided 2026-11-03);
 plugin functions come after the heavy probe.
 
 - the gaps left (G19, G17, G6, G3, G14 and G16) and question Q6 in its
-  [README](evals/baked-coverage/README.md#gaps), ordered there by how many
+  [README](misc/evals/baked-coverage/README.md#gaps), ordered there by how many
   waiting rules each holds back
 
 ## ctt: Target Gaps
 
 Settle the UI questions (U1 to U15; U1, U3, U7, U9 and U14 settled) in the
-coverage check's [README](evals/baked-coverage/README.md#ui-questions), as for
-the source. baked is heading the same way (its PBIs "Simplify Component Schemas"
-and "Provide PT", 2026-11-02): no schema and component distinction, inline data
-as the literal itself, slots as real Vue slots with single components among
-them, built automatically, required ones with or without a default, and
-pass-through (PT) from a component to the parts under it (`TabbedPage` to
-`Tab`). Take that as given, then settle the open spec questions in its
-[README](evals/baked-coverage/README.md#open-spec-questions).
+coverage check's [README](misc/evals/baked-coverage/README.md#ui-questions), as
+for the source. baked is heading the same way (its PBIs "Simplify Component
+Schemas" and "Provide PT", 2026-11-02): no schema and component distinction,
+inline data as the literal itself, slots as real Vue slots with single
+components among them, built automatically, required ones with or without a
+default, and pass-through (PT) from a component to the parts under it
+(`TabbedPage` to `Tab`). Take that as given, then settle the open spec questions
+in its [README](misc/evals/baked-coverage/README.md#open-spec-questions).
 
 ## ctt: Other Gaps
 
@@ -292,10 +292,15 @@ the exports write the playground's `*.page.json` and `locale.*.json` (baked's
 - settle then: the error a target rule's `exclude(select(...))` gives, since
   only source and map rules take it; and whether a language no rule added a key
   for writes `{}` or no file ([examples.md](docs/examples.md#locale))
+- additional:
+  - allow import to import a file into an existing root path. idea is, to allow
+    cttt to import what it exports. for instance, the export can export per
+    page, but import can't import multi page json files into a tree under pages
+    attribute
 
 ## ctt: Heavy Probe
 
-The AI benchmark drafted in [evals/README.md](evals/README.md).
+The AI benchmark drafted in [misc/evals/README.md](misc/evals/README.md).
 
 ---
 
@@ -354,7 +359,7 @@ per-run cache.
 ## ctt: Simplify for baked
 
 When baked adopts cttt, simplify what the coverage check mimics on purpose
-([evals/baked-coverage/](evals/baked-coverage/README.md#scope)): state
+([misc/evals/baked-coverage/](misc/evals/baked-coverage/README.md#scope)): state
 conventions overwrite, such as an action's name, and side effects.
 
 ---

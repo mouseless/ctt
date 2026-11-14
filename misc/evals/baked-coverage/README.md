@@ -2,7 +2,7 @@
 
 Can sheets replace baked's conventions? Every baked feature whose code uses
 conventions, written as sheets with the language as
-[specified](../../docs/language/README.md), against baked v1.10.1
+[specified](../../../docs/language/README.md), against baked v1.10.1
 (`../baked`). Each feature's C# and its tests are read, so a sheet matches what
 the feature does, not its name. Once the corpus in `specs/` holds all of it,
 this folder goes.
@@ -47,7 +47,7 @@ It is a case, run by `make test` as `baked-coverage`:
   rather than selecting a type's members for it.
 - REST-specific computations are baked's plugin functions, which sheets call by
   name: an action's `route`, and `replace-item` on route parts
-  ([functions](../../docs/language/function.md): what belongs to one framework
+  ([functions](../../../docs/language/function.md): what belongs to one framework
   is a plugin function). The rest uses the standard library.
 - The KDL exports in the playground's `.cttsd/` folder are the acceptance check
   for the REST and data-access attributes: baked will write them from cttt's
@@ -203,7 +203,7 @@ the sheets cite them.
   from each route part; AddRemoveChild replaces one with its plural.
 - **G17** [2] Node type families: nothing groups node types (a page's component,
   every panel; U8, U15). Unions are in the docs, `a | b` of node types and data
-  types alike ([attribute.md](../../docs/language/attribute.md#values)), unions
+  types alike ([attribute.md](../../../docs/language/attribute.md#values)), unions
   not inheritance (decided 2026-11-08), but a named one a field can refer to
   isn't: `inline-data: string | json | boolean | number;` and
   `data: inline-data | remote-data | computed-data | composite-data;`.
@@ -227,7 +227,7 @@ the sheets cite them.
 - **G16** [1] Member paths in `:is()`: an app names a member through its owners
   (`ReportPageSample.With`'s parameters), `input:is(:type#report-page-sample
   :method#with :parameter)`, CSS's `:is(.a .b)`, which
-  [selector.md](../../docs/language/selector.md) doesn't say `:is()` takes.
+  [selector.md](../../../docs/language/selector.md) doesn't say `:is()` takes.
 
 ## Questions
 
