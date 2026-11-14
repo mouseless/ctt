@@ -1,7 +1,7 @@
 # Architecture
 
 How the `cttt` command in `cli/` is built. What the language does is in
-[language/](language/README.md), how the command runs in [cli.md](cli.md); this
+[lang/](../lang/README.md), how the command runs in [cli.md](cli.md); this
 page is about the code.
 
 cttt applies the sheets' rules to a JSON tree and writes JSON:
@@ -12,7 +12,7 @@ source tree ──╯
 ```
 
 The code builds a sheet's source side. The target side parses, warns that it
-isn't supported yet, and is skipped; each [language](language/README.md) page
+isn't supported yet, and is skipped; each [language](../lang/README.md) page
 says what of it isn't built.
 
 ## The four stages
@@ -127,8 +127,9 @@ class {                             class { rank: 1; ui-route: {}; }
 }
 ```
 
-The grammar decides where each nonterminal of [cttl.ebnf.md](cttl.ebnf.md)
-lives, counted over the whole grammar, built or not:
+The grammar decides where each nonterminal of
+[cttl.ebnf.md](../lang/cttl.ebnf.md) lives, counted over the whole grammar,
+built or not:
 
 | A nonterminal ...                  | Becomes                            |
 | ---------------------------------- | ---------------------------------- |
@@ -195,7 +196,8 @@ The tokenizer reads names, at-keywords, strings, custom properties, numbers and
 comments separately, as it does orders and inline JSON, above. Anything else is
 an `unexpected character`.
 
-Where each symbol goes is [cttl.ebnf.md](cttl.ebnf.md)'s; each one's token kind:
+Where each symbol goes is [cttl.ebnf.md](../lang/cttl.ebnf.md)'s; each one's
+token kind:
 
 | Symbol  | Token kind                    |
 | ------- | ----------------------------- |
@@ -268,13 +270,13 @@ Bundle ─┬─▶ the sheets, in require order
 ```
 
 `Bundle` reads the entry sheet and every sheet it requires, in
-[require](language/sheet.md#requires) order, parsing each one as it goes.
-`Paths` finds a path written in a sheet, as [Paths](language/sheet.md#paths)
+[require](../lang/sheet.md#requires) order, parsing each one as it goes.
+`Paths` finds a path written in a sheet, as [Paths](../lang/sheet.md#paths)
 says.
 
-`Settings` collects every [`@config`](language/config.md) and rejects unknown
+`Settings` collects every [`@config`](../lang/config.md) and rejects unknown
 names and any value but a string; `Exports` collects every sheet's
-[`@export`](language/export.md).
+[`@export`](../lang/export.md).
 
 `source-id` reaches the schema, and through it each node type, which knows the
 attribute holding its nodes' IDs. Where code reads one (`NodeType#given_id`),
@@ -507,7 +509,7 @@ Every error is a `Ctt::Error`. `SheetError` points at a file, line and column;
 a located error such as `TreeError`, at a file only. Each error is its own class
 holding its message, in its folder's `errors.cr`.
 
-Its diagnostic carries a code, its section in [errors.md](language/errors.md):
+Its diagnostic carries a code, its section in [errors.md](../lang/errors.md):
 the class's name, or the base class stating a shared one, in
 `diagnostics/errors.cr`:
 
@@ -543,8 +545,8 @@ no library.
 ### Help
 
 `Help` carries the docs for `cttt help`. The Crystal macro `read_file` reads
-them from `docs/` when cttt compiles, so the docs stay the only copy and the
-binary needs no files.
+them from `docs/` and `lang/` when cttt compiles, so the docs stay the only copy
+and the binary needs no files.
 
 The same detection as `--agent` tells an agent apart, and `--human` turns it
 off:

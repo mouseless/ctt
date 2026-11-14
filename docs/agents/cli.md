@@ -8,7 +8,7 @@ cttt help [<topic>] [--search <words>]
 ```
 
 - `run` (the default) runs the entry and writes what its
-  [`@export`](../language/export.md)s name; `--dry` writes nothing.
+  [`@export`](../../lang/export.md)s name; `--dry` writes nothing.
 - `inspect` explains a run ([inspect.md](inspect.md)).
 - `help` prints a doc from the binary, the agents' version, any sheet in it
   fenced as ```` ```cttl ````; `cttt help` alone says what to read. A topic with
@@ -47,7 +47,7 @@ person's `--format json` or `yaml` keeps every key.
 
 - `files`: written, or with `dry: true` that would be.
 - `diagnostics`: every error and warning found, `code` naming its section of
-  [errors](../language/errors.md); `hint` is a next step.
+  [errors](../../lang/errors.md); `hint` is a next step.
 - `answers`: `inspect`'s answer ([inspect.md](inspect.md)).
 
 | Exit | Meaning                                                         |

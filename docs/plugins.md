@@ -5,7 +5,7 @@
 > Not built yet.
 
 How a plugin serves a run's functions; what functions are to a sheet is in
-[language/function.md](language/function.md), and the options in
+[lang/function.md](../lang/function.md), and the options in
 [cli.md](cli.md).
 
 ## Modes

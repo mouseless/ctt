@@ -125,7 +125,7 @@ line.
 | `T~O-4990` | `!theme override min` |
 | `???+0005` | `!global +5`          |
 
-[Layer](language/layer.md) has the rules behind it.
+[Layer](../lang/layer.md) has the rules behind it.
 
 ## More
 

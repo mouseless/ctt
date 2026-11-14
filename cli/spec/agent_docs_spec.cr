@@ -4,9 +4,10 @@ require "./spec_helper"
 # make one entry sheet, and it runs without an error or a warning. The blocks
 # name `./source.schema.json`, `./source.json` and `./rules/*`; the project gives
 # them the sample's schema, the tree below and an empty folder.
-AGENT_DOCS = Path[__DIR__].parent.parent / "docs" / "agents"
+REPO       = Path[__DIR__].parent.parent
+AGENT_DOCS = [REPO / "lang" / "agents", REPO / "docs" / "agents"]
 
-AGENT_DOCS_SCHEMA = Path[__DIR__].parent.parent / "lang" / "examples" / "source.schema.json"
+AGENT_DOCS_SCHEMA = REPO / "lang" / "examples" / "source.schema.json"
 
 AGENT_DOCS_TREE = <<-JSON
   {
@@ -25,11 +26,11 @@ describe "agent docs" do
   it "keeps the human examples' sheets the agents' own" do
     sheets = ->(path : Path, fence : String) { File.read(path).scan(/^```#{fence}\n(.*?)^```$/m).map(&.[1]) }
 
-    human = sheets.call(AGENT_DOCS.parent.parent / "lang" / "examples" / "README.md", "css")
-    sheets.call(AGENT_DOCS / "examples.md", "cttl").should eq(human.first(2))
+    human = sheets.call(REPO / "lang" / "examples" / "README.md", "css")
+    sheets.call(REPO / "lang" / "agents" / "examples.md", "cttl").should eq(human.first(2))
   end
 
-  Dir.glob((AGENT_DOCS / "*.md").to_s).sort.each do |doc|
+  Dir.glob(AGENT_DOCS.map { |dir| (dir / "*.md").to_s }).sort.each do |doc|
     blocks = File.read(doc).scan(CTTL_BLOCK).map(&.[1])
     next if blocks.empty?
 

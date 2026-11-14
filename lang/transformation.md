@@ -17,8 +17,8 @@ it.
 ## Target tree
 
 The target tree is built only when something needs it, an `@export target` or
-[`cttt inspect`](../inspect.md), and then whole, depth first from its root, each
-node in the [phases](declaration.md#phases) its attributes take, before any
+[`cttt inspect`](../docs/inspect.md), and then whole, depth first from its root,
+each node in the [phases](declaration.md#phases) its attributes take, before any
 [export](export.md) runs, so an export's rules select on the finished tree:
 
 1. A node's type is known on entering it, from its schema or from a target rule
@@ -39,8 +39,8 @@ target tree once it's built.
 
 Target rules read only the fixed source and custom properties, never a target
 attribute, so the steps above give the same result node by node, which
-[speed](../speed.md#target-build) relies on. A rule ordered after other nodes'
-rules, such as `!global max`, runs once they're done.
+[speed](../docs/speed.md#target-build) relies on. A rule ordered after other
+nodes' rules, such as `!global max`, runs once they're done.
 
 `:root` is attached to the source tree's root, so a target with no map rules is
 built on it alone: every single child node takes it, lists stay empty, and

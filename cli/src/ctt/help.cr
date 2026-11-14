@@ -1,6 +1,6 @@
 module Ctt
   # The docs, read from the repo when cttt is compiled, so `cttt help` needs no
-  # files: a doc per topic, and an agent's version where docs/agents/ has one.
+  # files: a doc per topic, and an agent's version where an agents/ folder has one.
   # A link to another carried doc prints as the command that shows it.
   class Help
     record Doc, path : String, text : String
@@ -14,28 +14,28 @@ module Ctt
     end
 
     TOPICS = [
-      Topic.new("language", doc("docs/language/README.md"), doc("docs/agents/language.md")),
-      Topic.new("sheet", doc("docs/language/sheet.md"), nil),
-      Topic.new("tree", doc("docs/language/tree.md"), nil),
-      Topic.new("schema", doc("docs/language/schema.md"), nil),
-      Topic.new("attribute", doc("docs/language/attribute.md"), nil),
-      Topic.new("extension", doc("docs/language/extension.md"), nil),
-      Topic.new("cross-link", doc("docs/language/cross-link.md"), nil),
-      Topic.new("import", doc("docs/language/import.md"), nil),
-      Topic.new("rule", doc("docs/language/rule.md"), nil),
-      Topic.new("selector", doc("docs/language/selector.md"), nil),
-      Topic.new("declaration", doc("docs/language/declaration.md"), nil),
-      Topic.new("function", doc("docs/language/function.md"), nil),
-      Topic.new("target", doc("docs/language/target.md"), nil),
-      Topic.new("export", doc("docs/language/export.md"), nil),
-      Topic.new("layer", doc("docs/language/layer.md"), nil),
-      Topic.new("transformation", doc("docs/language/transformation.md"), nil),
-      Topic.new("config", doc("docs/language/config.md"), nil),
-      Topic.new("errors", doc("docs/language/errors.md"), nil),
+      Topic.new("language", doc("lang/README.md"), doc("lang/agents/language.md")),
+      Topic.new("sheet", doc("lang/sheet.md"), nil),
+      Topic.new("tree", doc("lang/tree.md"), nil),
+      Topic.new("schema", doc("lang/schema.md"), nil),
+      Topic.new("attribute", doc("lang/attribute.md"), nil),
+      Topic.new("extension", doc("lang/extension.md"), nil),
+      Topic.new("cross-link", doc("lang/cross-link.md"), nil),
+      Topic.new("import", doc("lang/import.md"), nil),
+      Topic.new("rule", doc("lang/rule.md"), nil),
+      Topic.new("selector", doc("lang/selector.md"), nil),
+      Topic.new("declaration", doc("lang/declaration.md"), nil),
+      Topic.new("function", doc("lang/function.md"), nil),
+      Topic.new("target", doc("lang/target.md"), nil),
+      Topic.new("export", doc("lang/export.md"), nil),
+      Topic.new("layer", doc("lang/layer.md"), nil),
+      Topic.new("transformation", doc("lang/transformation.md"), nil),
+      Topic.new("config", doc("lang/config.md"), nil),
+      Topic.new("errors", doc("lang/errors.md"), nil),
       Topic.new("cli", doc("docs/cli.md"), doc("docs/agents/cli.md")),
       Topic.new("inspect", doc("docs/inspect.md"), doc("docs/agents/inspect.md")),
-      Topic.new("examples", doc("lang/examples/README.md"), doc("docs/agents/examples.md")),
-      Topic.new("unbuilt", nil, doc("docs/agents/unbuilt.md")),
+      Topic.new("examples", doc("lang/examples/README.md"), doc("lang/agents/examples.md")),
+      Topic.new("unbuilt", nil, doc("lang/agents/unbuilt.md")),
     ]
 
     # The docs index, whose agents table says what an agent reads.

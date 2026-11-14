@@ -21,7 +21,7 @@ describe Ctt::Help do
   end
 end
 
-# Read as if it sat in docs/language/, so its links reach the carried docs.
+# Read as if it sat in lang/, so its links reach the carried docs.
 private def sample_doc : Ctt::Help::Doc
-  Ctt::Help::Doc.new("docs/language/sample.md", File.read(HELP_SAMPLES / "input.md"))
+  Ctt::Help::Doc.new("lang/sample.md", File.read(HELP_SAMPLES / "input.md"))
 end

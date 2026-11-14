@@ -99,7 +99,7 @@ None of it is built yet.
 ### Top-down matching
 
 The target is built from its root down
-([transformation](language/transformation.md)), so its selectors match left to
+([transformation](../lang/transformation.md)), so its selectors match left to
 right, as streaming XPath engines do, not right to left.
 
 Before the run, every map and target selector compiles into one automaton, each

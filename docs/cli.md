@@ -21,7 +21,7 @@ cttt [<entry>] check [--skip-functions] [options]
       └ a sheet, or a folder holding main.ctts; the current folder by default
 ```
 
-`run`, the default, writes what the sheets' [`@export`](language/export.md)s
+`run`, the default, writes what the sheets' [`@export`](../lang/export.md)s
 name. `check` parses and checks the sheets and schemas without importing trees
 or running rules, and `inspect` explains a run ([inspect.md](inspect.md)). A
 command word is always the command: `./run` for a folder named `run`.
@@ -141,7 +141,7 @@ hint: cttt inspect target 'page#order::path' --misses  ← a next step
 Every problem reads `file:line:col: severity: message [code]`, as gcc and clang
 print theirs, so an editor's quickfix list reads it; "did you mean" ends the
 message when a name is close, and the code names its section in
-[errors](language/errors.md). A run reports every error it finds, and with any
+[errors](../lang/errors.md). A run reports every error it finds, and with any
 error it writes nothing. The same input always prints the same output.
 
 | Exit | Meaning                                                         |

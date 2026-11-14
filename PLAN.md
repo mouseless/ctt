@@ -21,10 +21,6 @@ becomes `.ctt`, as tools name their output folder after themselves (`.next`).
 Each task ends built and green. A move is pure renames, stopped for staging,
 then the rewrite of what names the moved files, as one task.
 
-- [ ] Layout, `lang/`: `docs/language/` and `docs/cttl.ebnf.md` into it,
-      `docs/agents/language.md`, `unbuilt.md` and `examples.md` into
-      `lang/agents/`; the tool's `cli.md` and `inspect.md` stay in
-      `docs/agents/`. Then `Help`'s `read_file`, `agent_docs_spec`, the links.
 - [ ] Layout, `tool/`: `cli/` into it; then the `Makefile`'s `IMPL`, CI, the
       docs and notes naming `cli/`.
 - [ ] Findings, refactors left out of the rename, each to weigh after it:

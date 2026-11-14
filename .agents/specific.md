@@ -14,9 +14,9 @@ sheets and a JSON source tree in, JSON out; it never loads C#.
 
 Docs, each owning one kind of fact, in precedence order:
 
-- [docs/language/](../docs/language/README.md): behaviour, over this file, one
+- [lang/](../lang/README.md): behaviour, over this file, one
   file per concept.
-- [docs/cttl.ebnf.md](../docs/cttl.ebnf.md): syntax, in W3C EBNF, a single
+- [lang/cttl.ebnf.md](../lang/cttl.ebnf.md): syntax, in W3C EBNF, a single
   mermaid `railroad-ebnf-beta` block drawing every rule, a comment heading each
   section, the tokens last, a character class as a quoted name (`"a-z"`).
   Mermaid ends every rule with ` ;` and writes an optional part `[ ... ]`, never
@@ -41,11 +41,11 @@ Docs, each owning one kind of fact, in precedence order:
   prose; in `function.md`, only `<call>`'s and `select()`'s have one.
 - [docs/cli.md](../docs/cli.md): the command line and its output.
 - [docs/inspect.md](../docs/inspect.md): `inspect`'s answers, as text.
-- [docs/agents/](../docs/agents/): the agent version of a doc that has one
-  ([language.md](../docs/agents/language.md), [cli.md](../docs/agents/cli.md),
+- [lang/agents/](../lang/agents/) and [docs/agents/](../docs/agents/): the agent
+  version of a doc that has one, beside it ([language.md](../lang/agents/language.md), [cli.md](../docs/agents/cli.md),
   [inspect.md](../docs/agents/inspect.md),
-  [examples.md](../docs/agents/examples.md)), and
-  [unbuilt.md](../docs/agents/unbuilt.md), an agent-only topic. Under an agent,
+  [examples.md](../lang/agents/examples.md)), and
+  [unbuilt.md](../lang/agents/unbuilt.md), an agent-only topic. Under an agent,
   `cttt help` refuses a topic with no agent version.
 - [docs/architecture.md](../docs/architecture.md): how it's built.
 - [docs/speed.md](../docs/speed.md): the target build's speed work, not built
@@ -62,14 +62,14 @@ and "ref ID" (a node's IDs joined with `.`), never "id" or "full id"; code keeps
 
 Naming a language construct: CSS's word if CSS has one, else JavaScript's,
 kebab-cased; CTT invents only what neither has (the user's rule, in
-[docs/language/README.md](../docs/language/README.md)). Check it before
+[lang/README.md](../lang/README.md)). Check it before
 proposing a function, selector or keyword. Where CSS's word is named after
 something a tree lacks, the tree's counterpart replaces that part (element to
 node, class to extension: `pseudo-node`, `pseudo-extension`,
 `subtype selector`), each listed in `selector.md`'s table of departures. Where a
 word alone is ambiguous, say "node type" or "data type", in messages too.
 
-`docs/language/README.md` opens with the not-built warning, the process as a
+`lang/README.md` opens with the not-built warning, the process as a
 diagram, a source tree, the sheet run on it and the target tree it builds, then
 Key Concepts, a bullet per page in reading order; `cttt help`'s topics
 (`cli/src/ctt/help.cr`) keep that order, a topic per page. Prose calls them
@@ -81,7 +81,7 @@ a construct takes off; anything unbuilt says "not supported yet", and a whole
 unbuilt block warns and is skipped. It holds its concept's details only, naming
 another and linking there, and ends with a `---` line, `**Related:**` and links
 to the pages it touches. The parser grows with the pages, case by case per
-[docs/cttl.ebnf.md](../docs/cttl.ebnf.md), never ahead of a construct.
+[lang/cttl.ebnf.md](../lang/cttl.ebnf.md), never ahead of a construct.
 
 Pages are paragraphs, one context each, over bullets, and samples and visuals
 over prose, never dropping a rule: an example for every rule. A paragraph of 6
@@ -134,11 +134,12 @@ A message quotes every name it takes from the sheet or the tree, an attribute,
 an ID, a path or a word written there, while a node type stays bare, reading as
 a noun: `type 'Order' is missing 'path'`.
 
-`docs/agents/` holds a doc's agent version where agents need other content: YAML
-instead of text, essentials instead of prose, no visuals, sheets fenced as ````
+An `agents/` folder holds a doc's agent version where agents need other content:
+YAML instead of text, essentials instead of prose, no visuals, sheets fenced as
+````
 ```cttl ````. The human doc carries nothing only agents use, and the two change
-together. `docs/agents/language.md` is the spec's short form, built constructs
-only, with its own syntax summary in place of the EBNF; `docs/agents/unbuilt.md`
+together. `lang/agents/language.md` is the spec's short form, built constructs
+only, with its own syntax summary in place of the EBNF; `lang/agents/unbuilt.md`
 the rest, in short, its samples fenced ```` ```cttl unbuilt ````: building a
 construct moves it from there to `language.md`, its sample into a
 ```` ```cttl ```` block.
@@ -155,9 +156,9 @@ yet.
 Crystal 1.22, no dependencies. `cli/` is a shard: `src/ctt.cr` the library,
 `src/ctt/` its types (one folder and namespace per concern, with `CLI`, `Help`,
 `Project`, `Position` and `Error` at the root), `src/cli.cr` the binary, `spec/`
-the tests, `bench/` the benchmark. It compiles `docs/` into the binary for `cttt
-help` (`Help`), so it builds only inside the repo. `lang/specs/` is the
-language's contract. The root `Makefile` runs everything.
+the tests, `bench/` the benchmark. It compiles `docs/` and `lang/` into the
+binary for `cttt help` (`Help`), so it builds only inside the repo.
+`lang/specs/` is the language's contract. The root `Makefile` runs everything.
 
 ### The `lang/specs/` corpus
 
@@ -256,7 +257,7 @@ lang/specs/00-sheet/902-unclosed-rule/
 - Data is compared as values (key order ignored, array order not); text line by
   line.
 - Groups, a folder per concept, numbered by its place in
-  [docs/language/README.md](../docs/language/README.md)'s Key Concepts:
+  [lang/README.md](../lang/README.md)'s Key Concepts:
   `00-sheet`, `01-tree`, `02-schema`, `03-attribute`, `04-extension`,
   `05-cross-link`, `06-import`, `07-rule`, `08-selector`, `09-declaration`,
   `10-function`, `11-target`, `12-export`, `13-layer`, `15-config`, then the two
@@ -307,7 +308,7 @@ lang/specs/00-sheet/902-unclosed-rule/
   or a file, `plain_error Name, Base, ...` none. `message:` is any expression of
   the params; `hint:` and a `do ... end` body (a constant, a helper) are
   optional. An error's code, its section in
-  [errors.md](../docs/language/errors.md), is its name in kebab case without the
+  [errors.md](../lang/errors.md), is its name in kebab case without the
   last `Error` (`MissingFileError` is `missing-file`); errors sharing a code
   extend the base class stating it (`sheet_error ExpectedError < SyntaxError,
   ...`, `located_error IdTypeError < InvalidTypeError, ...`). Bases are
@@ -371,7 +372,7 @@ lang/specs/00-sheet/902-unclosed-rule/
   check by hand with a one-off script reopening `Transforming::Program`. The
   folder goes once `lang/specs/` holds it all.
 - `misc/editors/nvim/` is a temporary, regex-only Neovim syntax: a keyword or
-  symbol added to [docs/cttl.ebnf.md](../docs/cttl.ebnf.md) goes into
+  symbol added to [lang/cttl.ebnf.md](../lang/cttl.ebnf.md) goes into
   `syntax/ctts.vim` too. Check it with `nvim --headless --clean -n`, printing
   `synIDattr(synID(...))` per token, `NVIM_LOG_FILE` in the scratch folder (else
   nvim writes `nvim.log` into the repo).
@@ -392,7 +393,7 @@ rotate a task, as E and B2 did. A parking without a run says why in
 
 An iteration closes with a gate after its work: a spec versus corpus check on
 the running cases, by read-only agent probes, a few groups of pages and their
-cases each, reading only [docs/language/](../docs/language/README.md) and
+cases each, reading only [lang/](../lang/README.md) and
 `lang/specs/`. It reports only what's crucial, with no count asked and nothing
 to fill: a case contradicting the spec, or a decision a case relies on that the
 spec doesn't state. Findings are reported first and discussed; fixes follow as

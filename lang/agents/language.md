@@ -266,4 +266,5 @@ code and often "did you mean". The run stops after the first stage with an
 error: the sheets, the schema, the tree, the rule checks, the run. Warnings fail
 too with `--mode production`. `cttt check` is fast and runs no rules, so it
 reports every error but the run's own, such as `required-missing`; when a rule
-doesn't do what you expect, ask `cttt inspect` ([inspect.md](inspect.md)).
+doesn't do what you expect, ask `cttt inspect`
+([inspect.md](../../docs/agents/inspect.md)).

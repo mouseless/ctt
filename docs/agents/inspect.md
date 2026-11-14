@@ -7,7 +7,7 @@
 - `<pass>`: `source` (the only one built).
 - `<selector>`: one sheet selector, not a comma list (`'method#cancel'`), `'*'`
   for every node, each with its `type`, or with `--id` a [ref
-  ID](../language/tree.md#ref-id), `Order.Cancel`. A pseudo-node ending it picks
+  ID](../../lang/tree.md#ref-id), `Order.Cancel`. A pseudo-node ending it picks
   one attribute, even on a node lacking it: `'method#cancel::dangerous'`,
   `'type#order > ui-route::path'`. A rule's location in place of the selector,
   `cttt inspect source rules/base.ctts:8:3`, answers for what that rule touched;
@@ -82,4 +82,4 @@ answers:
 letter (`M` main, `T` theme), the phase (`±` build, `~` configure), the level's
 first letter (`B` base, `O` override) and a signed position (`min` is `-4990`,
 `max` `+4989`). `???+0005` is `!global +5`. Equal orders: the later sheet in
-require order, then the later line ([layer](../language/layer.md)).
+require order, then the later line ([layer](../../lang/layer.md)).

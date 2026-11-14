@@ -1,7 +1,7 @@
 # Neovim
 
 Temporary syntax highlighting for `.ctts` sheets, kept in the repo only. It is
-regex, written from [cttl.ebnf.md](../../../docs/cttl.ebnf.md): it colours
+regex, written from [cttl.ebnf.md](../../../lang/cttl.ebnf.md): it colours
 tokens without parsing, so a type selector and a plain value can look alike.
 
 To use it, add the folder to the runtimepath in `init.lua`:

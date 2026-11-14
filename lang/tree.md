@@ -159,10 +159,10 @@ A ref ID joins the IDs of a node's ancestors and its own with `.`:
 The language builds ref IDs for its own use: rules can't read or match one, and
 one is never exported, except as the value of an exported ref or relation.
 
-[`cttt inspect`](../inspect.md)'s `--id` takes one, a generated ID by a prefix
-of 6 hex digits at least, as `#` takes it, and a prefix two siblings share names
-both. A message names a node by its ref ID shortened so, e.g. `Order.xd70be5`,
-and an inspect answer by the whole one.
+[`cttt inspect`](../docs/inspect.md)'s `--id` takes one, a generated ID by a
+prefix of 6 hex digits at least, as `#` takes it, and a prefix two siblings
+share names both. A message names a node by its ref ID shortened so, e.g.
+`Order.xd70be5`, and an inspect answer by the whole one.
 
 ## Parent
 

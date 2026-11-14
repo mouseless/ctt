@@ -3,7 +3,7 @@
 The language's syntax, in W3C EBNF, drawn as railroads by mermaid's
 `railroad-ebnf-beta` (v11.16.0 and later), the tokens last. What a construct
 means, which at-rule allows it, whether a name exists and what an attribute can
-hold live in [language/](language/README.md) and are checked after parsing.
+hold live in [lang/](README.md) and are checked after parsing.
 
 An optional part is written `[ ... ]`, as ISO EBNF writes it, where W3C writes a
 `?` after it: mermaid reads two of those in one rule as an ISO special sequence.
