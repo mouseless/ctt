@@ -5,7 +5,7 @@ require "uri"
 require "yaml"
 require "../src/ctt"
 
-CLI_FIXTURES = Path[__DIR__].parent.parent / "specs"
+CLI_FIXTURES = Path[__DIR__].parent.parent / "lang" / "specs"
 
 # Specs run the same inside an agent as outside: none of the variables that
 # switch on --agent are set unless a spec sets them.

@@ -198,7 +198,7 @@ says which to read first.
 
 ```sh
 make build                         # builds cli/bin/cttt
-make test                          # the specs, the /specs corpus included
+make test                          # the specs, the lang/specs corpus included
 cli/bin/cttt                       # runs main.ctts in the current folder
 cli/bin/cttt app run               # or app/main.ctts
 make run                           # a menu of lang/examples/ runs

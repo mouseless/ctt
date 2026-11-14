@@ -1,6 +1,6 @@
 require "./spec_helper"
 
-SPECS_ROOT = Path[__DIR__].parent.parent / "specs"
+SPECS_ROOT = Path[__DIR__].parent.parent / "lang" / "specs"
 # Cases still pending, each name removed once its case is green.
 IGNORED_FIXTURES = Set(String).new
 # TEMP: baked's conventions as sheets, run like a case until the corpus holds

@@ -4,8 +4,8 @@ Can sheets replace baked's conventions? Every baked feature whose code uses
 conventions, written as sheets with the language as
 [specified](../../../docs/language/README.md), against baked v1.10.1
 (`../baked`). Each feature's C# and its tests are read, so a sheet matches what
-the feature does, not its name. Once the corpus in `specs/` holds all of it,
-this folder goes.
+the feature does, not its name. Once the corpus in `lang/specs/` holds all of
+it, this folder goes.
 
 ## Layout
 
@@ -47,8 +47,8 @@ It is a case, run by `make test` as `baked-coverage`:
   rather than selecting a type's members for it.
 - REST-specific computations are baked's plugin functions, which sheets call by
   name: an action's `route`, and `replace-item` on route parts
-  ([functions](../../../docs/language/function.md): what belongs to one framework
-  is a plugin function). The rest uses the standard library.
+  ([functions](../../../docs/language/function.md): what belongs to one
+  framework is a plugin function). The rest uses the standard library.
 - The KDL exports in the playground's `.cttsd/` folder are the acceptance check
   for the REST and data-access attributes: baked will write them from cttt's
   JSON output with its own export configuration, so every value a KDL shows
@@ -203,10 +203,10 @@ the sheets cite them.
   from each route part; AddRemoveChild replaces one with its plural.
 - **G17** [2] Node type families: nothing groups node types (a page's component,
   every panel; U8, U15). Unions are in the docs, `a | b` of node types and data
-  types alike ([attribute.md](../../../docs/language/attribute.md#values)), unions
-  not inheritance (decided 2026-11-08), but a named one a field can refer to
-  isn't: `inline-data: string | json | boolean | number;` and
-  `data: inline-data | remote-data | computed-data | composite-data;`.
+  types alike ([attribute.md](../../../docs/language/attribute.md#values)),
+  unions not inheritance (decided 2026-11-08), but a named one a field can refer
+  to isn't: `inline-data: string | json | boolean | number;` and `data:
+  inline-data | remote-data | computed-data | composite-data;`.
 - **G6** [1] An entry under a computed key: baked's default theme gives a type's
   page route `Params[routeName] = routeName`, the key read from its id property
   (DefaultThemeFeature.cs:59), while a declaration's name is always written out.

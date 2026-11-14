@@ -69,7 +69,7 @@ one folder deeper.
   voiding the run.
 - Search the agent's transcript for any file read outside its run folder
   (`docs/`, `reference/`, `reference-e/`, this README, other runs, `cli/src`,
-  `specs/`); any hit voids the run.
+  `lang/specs/`); any hit voids the run.
 - Add every reported gap to the plan's item in progress, as a task, with the
   date, known ones too: a gap many agents hit matters more.
 

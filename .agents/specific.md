@@ -156,10 +156,10 @@ Crystal 1.22, no dependencies. `cli/` is a shard: `src/ctt.cr` the library,
 `src/ctt/` its types (one folder and namespace per concern, with `CLI`, `Help`,
 `Project`, `Position` and `Error` at the root), `src/cli.cr` the binary, `spec/`
 the tests, `bench/` the benchmark. It compiles `docs/` into the binary for `cttt
-help` (`Help`), so it builds only inside the repo. `specs/` at the root is the
+help` (`Help`), so it builds only inside the repo. `lang/specs/` is the
 language's contract. The root `Makefile` runs everything.
 
-### The `/specs` corpus
+### The `lang/specs/` corpus
 
 The acceptance contract. Don't edit a fixture to pass; fix a wrong one
 deliberately and say why. If a fixture needs disproportionate code, check
@@ -168,9 +168,9 @@ whether its sheet is awkward first.
 Each case is a folder, run as a bare `cttt` in it, like a real project:
 
 ```text
-specs/source.schema.json     the literal source schema most cases share
-specs/layers.ctts            the tiers and levels the order cases share
-specs/00-sheet/101-require/
+lang/specs/source.schema.json the literal source schema most cases share
+lang/specs/layers.ctts       the tiers and levels the order cases share
+lang/specs/00-sheet/101-require/
   main.ctts                  the entry sheet; requires base.ctts
   base.ctts                  a sheet it requires; imports the source schema, tree
   source.json                the source tree it imports
@@ -178,7 +178,7 @@ specs/00-sheet/101-require/
   inspect.yml                optional; inspect commands and their answers
   warnings.yml               optional; the run's warnings, as diagnostics
 
-specs/00-sheet/902-unclosed-rule/
+lang/specs/00-sheet/902-unclosed-rule/
   main.ctts
   error.yml                  the expected error, as a diagnostic
 ```
@@ -336,13 +336,13 @@ specs/00-sheet/902-unclosed-rule/
   `IGNORED_FIXTURES` in `cli/spec/fixtures_spec.cr` marks a case pending, its
   name removed once it's green.
 - `make run` rebuilds `cli/bin/cttt` if its sources or `docs/` changed and runs
-  it once in `lang/examples/`: on a terminal, a menu (`cttt`, `check`, `help`, and
-  `inspect` and `error`, each with a submenu; `MENU` in the `Makefile`), styled
-  or plain; otherwise `make run SHOW=inspect COLOR=never ARGS=...` (any name in
-  `SHOWS`), or a plain `cttt`. Each run first prints its `$ cttt ...` command.
-  Grow the sample with every feature; keep the menu small, merging shows where
-  one command covers several features (warnings never print beside errors, nor
-  meaning errors beside syntax errors, so those stay apart).
+  it once in `lang/examples/`: on a terminal, a menu (`cttt`, `check`, `help`,
+  and `inspect` and `error`, each with a submenu; `MENU` in the `Makefile`),
+  styled or plain; otherwise `make run SHOW=inspect COLOR=never ARGS=...` (any
+  name in `SHOWS`), or a plain `cttt`. Each run first prints its `$ cttt ...`
+  command. Grow the sample with every feature; keep the menu small, merging
+  shows where one command covers several features (warnings never print beside
+  errors, nor meaning errors beside syntax errors, so those stay apart).
 - One-off Crystal scripts (generating fixtures, say) go in `cli/` as
   `require "./src/ctt"`, run with `crystal run`, then get deleted; from the
   scratch folder the compiler can't require the repo's files.
@@ -351,9 +351,10 @@ specs/00-sheet/902-unclosed-rule/
   variables, and `make run` sets `CTT_AGENT=0`.
 - `README.md` shows a small, generic sample, never baked's, as if everything
   were built: no "not supported yet", and its output what a full run gives; an
-  answer that runs today is its real output, rerun when it changes. `lang/examples/` is
-  baked's conventions in the language, what isn't built yet commented out with
-  `//`, a line above saying what it waits for, to comment back in as it's built.
+  answer that runs today is its real output, rerun when it changes.
+  `lang/examples/` is baked's conventions in the language, what isn't built yet
+  commented out with `//`, a line above saying what it waits for, to comment
+  back in as it's built.
 - CI (`.github/workflows/regular-checks.yml`): format check, release build, the
   specs under kcov, failing below `MIN_COVERAGE` (95). It finds every
   `*_spec.cr`, subfolders included.
@@ -368,7 +369,7 @@ specs/00-sheet/902-unclosed-rule/
   (the user's rule): one that can't yet stays commented, or the slice grows by
   the playground members it names (from `../baked`). Until cttt checks that,
   check by hand with a one-off script reopening `Transforming::Program`. The
-  folder goes once `specs/` holds it all.
+  folder goes once `lang/specs/` holds it all.
 - `misc/editors/nvim/` is a temporary, regex-only Neovim syntax: a keyword or
   symbol added to [docs/cttl.ebnf.md](../docs/cttl.ebnf.md) goes into
   `syntax/ctts.vim` too. Check it with `nvim --headless --clean -n`, printing
@@ -392,7 +393,7 @@ rotate a task, as E and B2 did. A parking without a run says why in
 An iteration closes with a gate after its work: a spec versus corpus check on
 the running cases, by read-only agent probes, a few groups of pages and their
 cases each, reading only [docs/language/](../docs/language/README.md) and
-`specs/`. It reports only what's crucial, with no count asked and nothing to
-fill: a case contradicting the spec, or a decision a case relies on that the
+`lang/specs/`. It reports only what's crucial, with no count asked and nothing
+to fill: a case contradicting the spec, or a decision a case relies on that the
 spec doesn't state. Findings are reported first and discussed; fixes follow as
 specs, then code.
