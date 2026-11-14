@@ -1,6 +1,6 @@
 /* Override.Domain.DocumentationSamples */
 @source {
-  // waits for: an api-parameter (binding/rest.bake), and DocumentationSamples
+  // waits for: an api-parameter (binding/rest.ctts), and DocumentationSamples
   // in model.json
   // type#documentation-samples method#route parameter#route > api-parameter {
   //   from: "route";

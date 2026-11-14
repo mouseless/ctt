@@ -11,11 +11,11 @@ this folder goes.
 
 It is a case, run by `make test` as `baked-coverage`:
 
-- [main.bake](main.bake) reads like baked's `MonolithRecipe`: after
-  [abstractions.bake](abstractions.bake) (Baked.Abstractions' attributes) and
-  [components.bake](components.bake) (what the Vue dump writes), it imports a
+- [main.ctts](main.ctts) reads like baked's `MonolithRecipe`: after
+  [abstractions.ctts](abstractions.ctts) (Baked.Abstractions' attributes) and
+  [components.ctts](components.ctts) (what the Vue dump writes), it imports a
   sheet per baked feature in the order baked registers them, in folders as
-  baked's (`coding-style/rich-entity.bake` is `CodingStyle/RichEntity`).
+  baked's (`coding-style/rich-entity.ctts` is `CodingStyle/RichEntity`).
   Features with nothing for a sheet, or not written yet, are comments where
   they would register.
 - In a feature's sheet, a rule bake runs today is live, and every live rule
@@ -23,7 +23,7 @@ It is a case, run by `make test` as `baked-coverage`:
   out with `//`, saying what it waits for: a gap or question below, an unbuilt
   part of the spec, an attribute only a waiting rule gives, or a member the
   slice lacks.
-- [abstractions.bake](abstractions.bake) declares baked's attributes in the
+- [abstractions.ctts](abstractions.ctts) declares baked's attributes in the
   source schema: one with no properties is a mark, one with properties a child
   node of its own node type.
 - [tree.yml](tree.yml) is what the live rules give: every member's attributes,
@@ -49,12 +49,12 @@ It is a case, run by `make test` as `baked-coverage`:
   name: an action's `route`, and `replace-item` on route parts
   ([functions](../../docs/language/function.md): what belongs to one framework
   is a plugin function). The rest uses the standard library.
-- The KDL exports in the playground's `.baked/` folder are the acceptance check
+- The KDL exports in the playground's `.cttsd/` folder are the acceptance check
   for the REST and data-access attributes: baked will write them from bake's
   JSON output with its own export configuration, so every value a KDL shows
   must be computable from bake's attributes and the model.
 - The UI's acceptance check is baked's generated UI in
-  `ui/playground/.baked/`: its `*.page.json` and `locale.*.json` are to come
+  `ui/playground/.cttsd/`: its `*.page.json` and `locale.*.json` are to come
   straight out of bake's `pages` and `locale` exports, so every value in them
   must come from a rule. Content, not shape: baked's PBIs reshape the pages
   (no schema and component distinction, real slots, literal inline data). The
@@ -86,7 +86,7 @@ rules name from `Entity`, `Child`, `FormSample`, `Class`, `ILocatable` and
 `IGitHubClient`, those types holding only these.
 
 - A member's ID is its `name` (`@config { source-id: "name"; }` in
-  [main.bake](main.bake)), and a type's ref ID is baked's
+  [main.ctts](main.ctts)), and a type's ref ID is baked's
   `CSharpFriendlyFullName`, valid C# as baked prints it into generated code:
   `Baked.Playground.Orm.Parent`, `List<T>` for a definition, `string`, `int?`.
   A reference holds that ref ID, so a dot inside a type's own name is escaped:
@@ -130,7 +130,7 @@ rules name from `Entity`, `Child`, `FormSample`, `Class`, `ILocatable` and
   on other types. `SkipNullable()` is `:is([x], [underlying-type[x]])` in a
   selector and `attr(x of attr(underlying-type), attr(x))` in a value.
 - **Attributes.** Attribute classes are attributes the source schema declares,
-  a mark or a child node ([abstractions.bake](abstractions.bake)); a pair of
+  a mark or a child node ([abstractions.ctts](abstractions.ctts)); a pair of
   attributes pointing at each other (`Locatable.QueryType`,
   `Query.LocatableType`) is one relation. baked decides what may stand alone: a
   `locatable` without a query, never a `query` without its locatable. An
@@ -172,10 +172,10 @@ parameters and actions that aren't members.
 
 ## The pages check
 
-baked's generated UI (`ui/playground/.baked/`), against the sheets:
+baked's generated UI (`ui/playground/.cttsd/`), against the sheets:
 
 - **Components.** The pages, layouts and `app.json` use 50 component types;
-  [components.bake](components.bake) declares every one, with every prop they
+  [components.ctts](components.ctts) declares every one, with every prop they
   set. Besides type and schema, a descriptor carries `data` (22), `action`
   (5) and `reactions` (3): data and actions as the sheets bind them, and
   reactions (U13).
@@ -268,7 +268,7 @@ What the UI sheets need from the spec of map and target rules (the roadmap's
   build the app (`app.json`: an error page with safe links, an inline error) and
   the default layout's side menu and header, so bake needs an `app` root besides
   `page` and `layout`, and routes to select (a `route` source node type in
-  theme/default.bake).
+  theme/default.ctts).
 - **U13** Reactions: a fieldset reloads when `update` is published, a data
   table on its action column's events, a paginator when the page context
   changes; baked has reload and show, on an event or when a value changes.

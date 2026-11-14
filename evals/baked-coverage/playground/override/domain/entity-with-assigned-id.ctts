@@ -1,7 +1,7 @@
 /* Override.Domain.EntityWithAssignedId: its id's mapping, which the KDL's id type and
    generator come from. */
 @source {
-  // waits for: an id-property (coding-style/type-based-id.bake), and
+  // waits for: an id-property (coding-style/type-based-id.ctts), and
   // EntityWithAssignedId in model.json
   // type#entity-with-assigned-id property > id-property !override {
   //   user-type: "IdStringUserType";

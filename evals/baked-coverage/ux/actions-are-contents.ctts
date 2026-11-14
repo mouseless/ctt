@@ -9,7 +9,7 @@
 // }
 
 // waits for: map and target rules, grouping positions (U6), :not(), attr(),
-// the text functions, a group's names as a node (abstractions.bake)
+// the text functions, a group's names as a node (abstractions.ctts)
 // /* group-by() stands for U6: a position per key, its second argument read
 //    on each node; part(key) gives a position's key, part(content) its nodes */
 // @map !theme {

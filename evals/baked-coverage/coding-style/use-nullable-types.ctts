@@ -1,7 +1,7 @@
 /* CodingStyle.UseNullableTypes. The dump gives isNullable, which baked reads
    by reflection; default value renderers are C#. */
 @source {
-  // waits for: a bindable argument (use-built-in-types.bake)
+  // waits for: a bindable argument (use-built-in-types.ctts)
   // type[generic-type-definition#`Nullable<T>`][generic-type-arguments.bindable] !infra min {
   //   bindable: auto;
   // }

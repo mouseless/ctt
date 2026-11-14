@@ -14,7 +14,7 @@
 
 // waits for: map and target rules, rel(), custom properties, attr(), the list
 // functions, !default
-// /* a field's content shows its property's type (theme/theme.bake), so the
+// /* a field's content shows its property's type (theme/theme.ctts), so the
 //    field passes its property's prop down */
 // @target !theme {
 //   fieldset--field:property.ui-data { --field-prop: attr(prop of attr(ui-data)); }

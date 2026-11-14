@@ -21,9 +21,6 @@ themselves (`.next`).
 Each task ends built and green. A move is pure renames, stopped for staging,
 then the rewrite of what names the moved files, as one task.
 
-- [ ] Sheets to `.ctts` in `evals/baked-coverage/` and the probe's `debug/`,
-      `reference/` and `reference-e/`, with their READMEs and
-      `BAKED_COVERAGE`; the probe's `runs/` stay as history.
 - [ ] The CLI specs' sheets and `cli/spec/help/` samples to `.ctts`.
 - [ ] Docs name `.ctts`: every `main.bake` and `.bake` in `docs/`.
 - [ ] Drop `.bake`: `Project::ENTRIES` and `Bundle::EXTENSIONS` go,

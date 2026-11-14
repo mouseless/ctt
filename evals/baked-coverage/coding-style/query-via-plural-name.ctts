@@ -11,7 +11,7 @@
   //   query-type: first(select(::namespace > type#(var(--plural-name)):not(.query)));
   // }
 
-  // waits for: an api-action (binding/rest.bake)
+  // waits for: an api-action (binding/rest.ctts)
   // /* AutoHttpMethodConvention: By, FirstBy and SingleBy actions get */
   // api-action[action-name^="By"],
   // api-action[action-name^="FirstBy"],

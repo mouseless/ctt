@@ -1,6 +1,6 @@
 /* Override.Domain.FormSample */
 @source {
-  // waits for: a ui-action (theme/default.bake)
+  // waits for: a ui-action (theme/default.ctts)
   // type#form-sample method#new-parent > ui-action !override { route-path-back: "/form-sample"; }
   // type#parent method[name*="Child"] > ui-action !override { hide-in-lists: true; }
 

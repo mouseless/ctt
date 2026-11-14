@@ -1,6 +1,6 @@
 /* Ux.EnumParameterIsSelect; the option maxMemberCountForSelectButton, 3, is
    the count in each rule. An input's content is its parameter's type
-   (theme/theme.bake's drill), so these filter the enum. */
+   (theme/theme.ctts's drill), so these filter the enum. */
 
 // waits for: map and target rules, content, positions, :not(), :has(),
 // :is()

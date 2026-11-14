@@ -1,6 +1,6 @@
 /* Override.Domain.AuthenticationSamples */
 @source {
-  // waits for: an api-action (binding/rest.bake), and AuthenticationSamples
+  // waits for: an api-action (binding/rest.ctts), and AuthenticationSamples
   // in model.json
   // type#authentication-samples method#form-post-authenticate > api-action { use-form: true; }
 }

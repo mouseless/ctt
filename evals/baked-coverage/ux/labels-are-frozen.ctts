@@ -1,6 +1,6 @@
 /* Ux.LabelsAreFrozen: labels come first, frozen, and key the rows. */
 @source {
-  // waits for: ui-data (theme/default.bake)
+  // waits for: ui-data (theme/default.ctts)
   // property.label > ui-data !infra { order: -10; }
 }
 

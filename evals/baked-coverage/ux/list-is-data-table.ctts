@@ -15,7 +15,7 @@
 //   data-table:method !-10 {
 //     columns: select(::return-type -> type::generic-type-arguments(:first-child) -> type > property.ui-data([visible]));
 //   }
-//   /* the actions column's content is a composite (theme/default.bake) */
+//   /* the actions column's content is a composite (theme/default.ctts) */
 //   data-table:method::actions > data-table--column > composite {
 //     parts: select(::return-type -> type::generic-type-arguments(:first-child) -> type > method.ui-action:not(.ui-action([hide-in-lists]), .initializer, .api-action([http-method="GET"])));
 //   }

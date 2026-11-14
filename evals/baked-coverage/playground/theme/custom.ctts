@@ -36,7 +36,7 @@
 // }
 
 // waits for: map and target rules, data built from a list (U4), as
-// theme/default.bake's enum data, :is(), attr(), the text functions
+// theme/default.ctts's enum data, :is(), attr(), the text functions
 // /* two enums keep their names unlocalized */
 // @target !theme {
 //   *:type:is(#cache-key, #row-count) > inline-data::value > *:enum-value {

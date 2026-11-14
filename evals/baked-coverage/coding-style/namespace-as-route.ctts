@@ -1,6 +1,6 @@
 /* CodingStyle.NamespaceAsRoute: all API. */
 @source {
-  // waits for: a name for NamespaceAttribute (abstractions.bake), attr(), the
+  // waits for: a name for NamespaceAttribute (abstractions.ctts), attr(), the
   // text and list functions, a list rewritten in place (G19), API route
   // parameters (the API target)
   // /* UseNamespaceForBaseRouteConvention: the namespace's segments go before

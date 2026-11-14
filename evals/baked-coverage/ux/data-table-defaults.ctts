@@ -17,7 +17,7 @@
 //   page:type data-table data-table--column:property[property-type#(var(--page-type))][property-type.locatable] {
 //     hidden: true;
 //   }
-//   /* a column's content shows its property's type (theme/theme.bake), so
+//   /* a column's content shows its property's type (theme/theme.ctts), so
 //      the column passes its property's prop down */
 //   data-table--column:property.ui-data { --column-prop: attr(prop of attr(ui-data)); }
 //   data-table::columns > data-table--column:property.ui-data::content > * !theme max {

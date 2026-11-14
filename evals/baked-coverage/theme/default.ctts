@@ -14,7 +14,7 @@
   // waits for: an entry under a computed key (G6): from-keys() with no
   // object, each key holding itself, replaces the whole params, where baked
   // adds an entry; :has(), rel(), attr(), from-keys(), json (a ui-route's
-  // params, abstractions.bake)
+  // params, abstractions.ctts)
   // /* a dynamic route's [id] param is the id property's route name */
   // type:has(> property.id-property) > ui-route[path*="[id]"] !infra {
   //   params: from-keys(attr(route-name of attr(id-property of attr(id-property of attr(type)))));
@@ -51,7 +51,7 @@
 // waits for: map and target rules, grouping positions (U6), add(), the text
 // and list functions, !default
 // /* with more than one tab, a tab is titled by its group name; part(key) is
-//    its key, as ux/actions-are-contents.bake's group-by() gives it */
+//    its key, as ux/actions-are-contents.ctts's group-by() gives it */
 // @target !theme {
 //   tabbed-page::tabs > tab !global max { title: add(--locale-keys, title(replace(part(key), "-", "_"))) !default; }
 //   tabbed-page::tabs > tab !min { id: part(key); }
@@ -83,7 +83,7 @@
 // read: a page title localizes its title when its data needs it
 
 /* Theme.Default, properties. A property's component goes by its type: the
-   drill (theme/theme.bake) puts the type at the content, so these filter the
+   drill (theme/theme.ctts) puts the type at the content, so these filter the
    position. */
 @source {
   // waits for: ui-data (the rule below)
@@ -133,7 +133,7 @@
    route: the action's route parts, kebab-cased and joined, with its route
    parameters at their positions, by baked's plugin function route. */
 @source {
-  // waits for: an api-action (binding/rest.bake)
+  // waits for: an api-action (binding/rest.ctts)
   // method.api-action !theme absolutemin { ui-action: auto; }
 }
 
@@ -271,10 +271,10 @@
 // }
 
 // waits for: map and target rules, grouping positions (U6), attr(), add(),
-// the text functions, a group's names as a node (abstractions.bake)
+// the text functions, a group's names as a node (abstractions.ctts)
 // /* a form page's sections group its parameters by their Section group
 //    name, each a list of input groups; group-by() as in
-//    ux/actions-are-contents.bake */
+//    ux/actions-are-contents.ctts */
 // @map !theme {
 //   form-page:method !min {
 //     sections: group-by(select(> parameter), attr(section of attr(names of attr(group))));
@@ -293,7 +293,7 @@
    position, and a select gets its type's data, an enum's options, from the
    type rule above. */
 @source {
-  // waits for: attr(), a group's names as a node (abstractions.bake)
+  // waits for: attr(), a group's names as a node (abstractions.ctts)
   // /* a parameter's input group is its own, by default */
   // method > parameter > group {
   //   names: { input-group: attr(name of attr(parameter of attr(group))); }
@@ -301,7 +301,7 @@
 }
 
 // waits for: map and target rules, grouping positions (U6), :scope, attr(),
-// a group's names as a node (abstractions.bake)
+// a group's names as a node (abstractions.ctts)
 // /* a form page's input group holds its parameter's input */
 // @map !theme {
 //   form-page::sections > form-page--section::input-groups > form-page--input-group:parameter.api-parameter !min {

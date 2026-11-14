@@ -2,14 +2,14 @@
    type's label, links to it, with the route's params from the row. */
 
 // waits for: map and target rules, content, positions, the drill
-// (theme/theme.bake)
+// (theme/theme.ctts)
 // @target !theme {
 //   data-table--column::content(:type.ui-route) { content: nav-link; }
 //   data-table--column:property.label[type.ui-route]::content !+10 { content: nav-link; }
 // }
 
 // waits for: building data from an object's entries (U4), custom properties,
-// attr(), json (a ui-route's params, abstractions.bake)
+// attr(), json (a ui-route's params, abstractions.ctts)
 // /* for each of ui-route's params, param: "row." prop; parent-each-data()
 //    stands for U4 */
 // @target !theme {

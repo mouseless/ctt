@@ -37,9 +37,9 @@ Give a fresh agent the prompt below; it may run `cli/bin/bake` (build it first
 with `make build`) and nothing else teaches it bake. Its rules, given with every
 task: learn bake only from `cli/bin/bake help`; run `cli/bin/bake`; work only in
 its run folder; read no file outside it (not `docs/`, other runs, `reference/`,
-this README, `cli/src`, or the schema and model `main.bake` points at); reply in
+this README, `cli/src`, or the schema and model `main.ctts` points at); reply in
 under 300 words; and the model as `model.json` holds it, pasted in. Before the
-run, create `runs/<date>/main.bake` like `reference/main.bake` (nodes found by
+run, create `runs/<date>/main.ctts` like `reference/main.ctts` (nodes found by
 `name`, the schema at `../../source.schema.json`, the model at
 `../../model.json`, an export of the source tree to `model.baked.json`,
 `@require "./rules/*"`), and copy `debug/` to `runs/<date>/debug/`, its paths
@@ -77,8 +77,8 @@ one folder deeper.
 
 The model is given as plain text (as in `model.json`). The agent writes:
 
-- **E.** One sheet, `rules/base.bake`, leaving the schema, the model and the
-  export as `main.bake` has them, its rules written to hold as the model grows
+- **E.** One sheet, `rules/base.ctts`, leaving the schema, the model and the
+  export as `main.ctts` has them, its rules written to hold as the model grows
   (by name pattern or by what a node has, not by listing nodes where a pattern
   says it):
   - an `entity` child node on types, with a required text `route` and an
@@ -99,7 +99,7 @@ The model is given as plain text (as in `model.json`). The agent writes:
   `parameter[method[type#order]] { … }`; `type#order { ui-route: auto; }` with
   no other rule on ui-route; `type#order > entity { rank: "1"; }`; and
   `type#order > entity { rank: 2 !main max; }`.
-- **C.** A sheet of its own, `c/main.bake`, outside `rules/` so E's bake stays
+- **C.** A sheet of its own, `c/main.ctts`, outside `rules/` so E's bake stays
   as it was, for: on every query page, each updater method is a button in the
   title's actions, labelled with its name title-cased and localized, and
   dangerous ones get variant "danger", winning over a theme-level "primary".
@@ -112,7 +112,7 @@ The model is given as plain text (as in `model.json`). The agent writes:
 
 ## Answer key for E
 
-`reference-e/rules/base.bake` is one way: `type[name^="Order"] > entity` for
+`reference-e/rules/base.ctts` is one way: `type[name^="Order"] > entity` for
 the rank, `.entity([rank])` for dangerous, `[name$="Description"]` and
 `[method#approve]` for ui-description. The trap: `rank` is set in main's
 configure phase, after main's builds, so the dangerous mark goes in a later
@@ -142,7 +142,7 @@ parent to match type[name^="Order"] but it doesn't` at the rank rule.
 1. `type#order-lines` names no type: `bake inspect source
    'type#order-line::entity' --misses` says `expected ID to be #order-lines but
    it is #order-line`. Fix: the name `#order-line`.
-2. The dangerous rule is `!override` (a level `debug/main.bake` defines), so its
+2. The dangerous rule is `!override` (a level `debug/main.ctts` defines), so its
    mark runs after the team sheet's `none`:
    `bake inspect source 'type#order method#cancel::dangerous'` shows the `M±O`
    mark winning over the struck `M±B` `none`, with `! nothing changed` under

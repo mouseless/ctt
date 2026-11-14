@@ -19,10 +19,10 @@
     group: auto;
   }
 
-  // waits for: a name for NamespaceAttribute (abstractions.bake), attr(),
+  // waits for: a name for NamespaceAttribute (abstractions.ctts), attr(),
   // the text functions, custom properties
   // /* the namespace below the base namespace, the app's --base-namespace
-  //    (main.bake); outside it, the whole namespace. A type right in the base
+  //    (main.ctts); outside it, the whole namespace. A type right in the base
   //    keeps its namespace, where baked writes "". A ref ID is never read, so
   //    the namespace comes out of the type's full name */
   // type !infra {
