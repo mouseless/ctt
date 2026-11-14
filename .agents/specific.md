@@ -72,7 +72,7 @@ word alone is ambiguous, say "node type" or "data type", in messages too.
 `lang/README.md` opens with the not-built warning, the process as a
 diagram, a source tree, the sheet run on it and the target tree it builds, then
 Key Concepts, a bullet per page in reading order; `cttt help`'s topics
-(`cli/src/ctt/help.cr`) keep that order, a topic per page. Prose calls them
+(`tool/src/ctt/help.cr`) keep that order, a topic per page. Prose calls them
 docs or pages, never concepts. A new concept gets its page, its bullet and its
 topic.
 
@@ -143,7 +143,7 @@ only, with its own syntax summary in place of the EBNF; `lang/agents/unbuilt.md`
 the rest, in short, its samples fenced ```` ```cttl unbuilt ````: building a
 construct moves it from there to `language.md`, its sample into a
 ```` ```cttl ```` block.
-`cli/spec/agent_docs_spec.cr` runs each agent doc's ```` ```cttl ```` blocks,
+`tool/spec/agent_docs_spec.cr` runs each agent doc's ```` ```cttl ```` blocks,
 joined into one sheet, on the corpus schema and a small tree, failing on any
 error or warning. Split another doc only with the user's go.
 
@@ -153,7 +153,7 @@ yet.
 
 ## Stack
 
-Crystal 1.22, no dependencies. `cli/` is a shard: `src/ctt.cr` the library,
+Crystal 1.22, no dependencies. `tool/` is a shard: `src/ctt.cr` the library,
 `src/ctt/` its types (one folder and namespace per concern, with `CLI`, `Help`,
 `Project`, `Position` and `Error` at the root), `src/cli.cr` the binary, `spec/`
 the tests, `bench/` the benchmark. It compiles `docs/` and `lang/` into the
@@ -322,21 +322,21 @@ lang/specs/00-sheet/902-unclosed-rule/
 - Unit specs cover only what the corpus can't observe, such as how `cttt help`
   converts a doc; what a case can check end to end is a case, a tokenizer's
   detail too (`00-sheet/004-names`).
-- `cli/spec/cli/` covers the command line only, a file per command (`run`,
+- `tool/spec/cli/` covers the command line only, a file per command (`run`,
   `inspect`, `check`, `help`) and one per shared concern (`arguments`, `format`,
   `agent`, `search_paths`, `functions`, `diagnostics`): arguments, commands,
   options, exit codes, streams, files written, environment variables, and the
   envelope it wraps output in (the JSON document, styling). What an answer or an
   export holds belongs to the corpus, never to a CLI spec.
 - How `cttt help` converts a doc (links, tables, code, alerts) is
-  `cli/spec/help_spec.cr`'s: it converts `cli/spec/help/input.md`, a sample
+  `tool/spec/help_spec.cr`'s: it converts `tool/spec/help/input.md`, a sample
   using each conversion once, and compares the whole with `people.txt`, its
   styled twin `people.styled.txt` and `agent.md`. A new conversion adds its case
   to all four.
 - `make test` runs the suite, one spec per case, named by its path.
-  `IGNORED_FIXTURES` in `cli/spec/fixtures_spec.cr` marks a case pending, its
+  `IGNORED_FIXTURES` in `tool/spec/fixtures_spec.cr` marks a case pending, its
   name removed once it's green.
-- `make run` rebuilds `cli/bin/cttt` if its sources or `docs/` changed and runs
+- `make run` rebuilds `tool/bin/cttt` if its sources or `docs/` changed and runs
   it once in `lang/examples/`: on a terminal, a menu (`cttt`, `check`, `help`,
   and `inspect` and `error`, each with a submenu; `MENU` in the `Makefile`),
   styled or plain; otherwise `make run SHOW=inspect COLOR=never ARGS=...` (any
@@ -344,7 +344,7 @@ lang/specs/00-sheet/902-unclosed-rule/
   command. Grow the sample with every feature; keep the menu small, merging
   shows where one command covers several features (warnings never print beside
   errors, nor meaning errors beside syntax errors, so those stay apart).
-- One-off Crystal scripts (generating fixtures, say) go in `cli/` as
+- One-off Crystal scripts (generating fixtures, say) go in `tool/` as
   `require "./src/ctt"`, run with `crystal run`, then get deleted; from the
   scratch folder the compiler can't require the repo's files.
 - Under an agent (`CLAUDECODE` and the like), cttt prints YAML by itself: run it
@@ -363,7 +363,7 @@ lang/specs/00-sheet/902-unclosed-rule/
   docs alone; every run adds its spec gaps to [PLAN.md](../PLAN.md), as a task
   of the item in progress.
 - `misc/evals/baked-coverage/` is baked's conventions as sheets, run by `make
-  test` as one more case (`BAKED_COVERAGE` in `cli/spec/fixtures_spec.cr`).
+  test` as one more case (`BAKED_COVERAGE` in `tool/spec/fixtures_spec.cr`).
   Rules cttt runs today are live and checked by its `tree.yml`; the rest is
   commented out with `//`, saying what it waits for; building a construct means
   uncommenting what now runs. Every live rule hits a node of its `model.json`

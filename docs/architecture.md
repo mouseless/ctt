@@ -1,6 +1,6 @@
 # Architecture
 
-How the `cttt` command in `cli/` is built. What the language does is in
+How the `cttt` command in `tool/` is built. What the language does is in
 [lang/](../lang/README.md), how the command runs in [cli.md](cli.md); this
 page is about the code.
 
@@ -476,7 +476,7 @@ it names the path, which a `write-failed` points at. The parser has already
 refused a path leaving `out-dir`.
 
 `CLI` takes its arguments, output streams and working folder as parameters and
-returns an exit code, so specs call it directly; `cli/src/cli.cr` only starts
+returns an exit code, so specs call it directly; `tool/src/cli.cr` only starts
 it.
 
 ## Pieces used across stages
@@ -580,7 +580,7 @@ output:
 |                         | coloured by it          |                          |
 | a collapsed block       | shown open              | kept                     |
 
-`cli/spec/help_spec.cr` holds one sample doc and what each reader gets.
+`tool/spec/help_spec.cr` holds one sample doc and what each reader gets.
 
 `Help#search` cuts each doc the reader can open before every heading, a `#`
 line in fenced code being none, keeps the sections holding every word, and
@@ -588,7 +588,7 @@ converts each one as a doc of its own, headed by its topic.
 
 ## Where things live
 
-Each folder of `cli/src/ctt/` is one namespace:
+Each folder of `tool/src/ctt/` is one namespace:
 
 | Folder          | Holds                                                 |
 | --------------- | ----------------------------------------------------- |

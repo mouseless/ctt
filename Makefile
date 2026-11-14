@@ -7,7 +7,7 @@ SETUP_SCRIPT_COMMIT := b02e0d4e11c04a80f774607d078c44481e332252
 SETUP_SCRIPT_URL := https://raw.githubusercontent.com/cihandeniz/config-files/$(SETUP_SCRIPT_COMMIT)/claude/setup-claudedev-sandbox.sh
 SETUP_SCRIPT_SHA256 := 672571d8412c65d8dbeb429346c25e5a4a751398814c33411cfb9f345e057e21
 SETUP_SCRIPT := .tmp/scripts/setup-claudedev-sandbox.sh
-IMPL := cli
+IMPL := tool
 CTTT := $(IMPL)/bin/cttt
 # The docs count too: cttt help carries them in the binary.
 SOURCES := $(shell find $(IMPL)/src -name .claude -prune -o -name '*.cr' -print) $(IMPL)/shard.yml $(shell find docs lang -name '*.md')

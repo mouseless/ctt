@@ -33,17 +33,17 @@ How to read it is under [Runs](#runs).
 
 ## Running it
 
-Give a fresh agent the prompt below; it may run `cli/bin/cttt` (build it first
+Give a fresh agent the prompt below; it may run `tool/bin/cttt` (build it first
 with `make build`) and nothing else teaches it cttt. Its rules, given with every
-task: learn cttt only from `cli/bin/cttt help`; run `cli/bin/cttt`; work only in
-its run folder; read no file outside it (not `docs/`, other runs, `reference/`,
-this README, `cli/src`, or the schema and model `main.ctts` points at); reply in
-under 300 words; and the model as `model.json` holds it, pasted in. Before the
-run, create `runs/<date>/main.ctts` like `reference/main.ctts` (nodes found by
-`name`, the schema at `../../source.schema.json`, the model at
-`../../model.json`, an export of the source tree to `model.baked.json`,
-`@require "./rules/*"`), and copy `debug/` to `runs/<date>/debug/`, its paths
-one folder deeper.
+task: learn cttt only from `tool/bin/cttt help`; run `tool/bin/cttt`; work only
+in its run folder; read no file outside it (not `docs/`, other runs,
+`reference/`, this README, `tool/src`, or the schema and model `main.ctts`
+points at); reply in under 300 words; and the model as `model.json` holds it,
+pasted in. Before the run, create `runs/<date>/main.ctts` like
+`reference/main.ctts` (nodes found by `name`, the schema at
+`../../source.schema.json`, the model at `../../model.json`, an export of the
+source tree to `model.baked.json`, `@require "./rules/*"`), and copy `debug/` to
+`runs/<date>/debug/`, its paths one folder deeper.
 
 - **E**, machine-checked: compare each node's attributes, its child nodes'
   included, in the run's `.ctt/model.baked.json` with what `reference-e/` writes
@@ -68,7 +68,7 @@ one folder deeper.
   A "never" topic printed shows the table failed, a gap in the docs, without
   voiding the run.
 - Search the agent's transcript for any file read outside its run folder
-  (`docs/`, `reference/`, `reference-e/`, this README, other runs, `cli/src`,
+  (`docs/`, `reference/`, `reference-e/`, this README, other runs, `tool/src`,
   `lang/specs/`); any hit voids the run.
 - Add every reported gap to the plan's item in progress, as a task, with the
   date, known ones too: a gap many agents hit matters more.

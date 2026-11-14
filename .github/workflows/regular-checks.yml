@@ -19,7 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: cli
+        working-directory: tool
     steps:
       - uses: actions/checkout@v7
       - name: Setup Crystal
@@ -39,7 +39,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: cli
+        working-directory: tool
     steps:
       - uses: actions/checkout@v7
       - name: Setup Crystal
@@ -100,7 +100,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: coverage-report
-          path: cli/.coverage/cobertura.xml
+          path: tool/.coverage/cobertura.xml
 
   coverage:
     name: Coverage
