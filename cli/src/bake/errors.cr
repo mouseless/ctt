@@ -8,17 +8,17 @@ module Bake
     plain_error UsageError, Exception, problem : String, message: problem
 
     plain_error EntryAfterCommandError, UsageError, entry : String, command : String,
-      message: "Put the entry sheet before the command: bake #{entry} #{command}"
+      message: "Put the entry sheet before the command: cttt #{entry} #{command}"
     plain_error EntryCountError, UsageError, count : Int32, message: "Pass one entry sheet, not #{count}"
     plain_error HelpArgumentsError, UsageError, count : Int32, message: "help takes one topic, not #{count}"
     plain_error InspectArgumentsError, UsageError, count : Int32,
       message: "inspect takes a target and a selector, not #{count} arguments"
     plain_error InspectSelectorError, UsageError, target : String,
-      message: "inspect needs a selector, as in bake inspect #{target} 'class#order'"
+      message: "inspect needs a selector, as in cttt inspect #{target} 'class#order'"
     plain_error InspectTargetError, UsageError,
-      message: "inspect needs a target, as in bake inspect source 'class#order'"
+      message: "inspect needs a target, as in cttt inspect source 'class#order'"
     plain_error InspectTargetFirstError, UsageError,
-      message: "inspect needs a target first, as in bake inspect source 'class'"
+      message: "inspect needs a target first, as in cttt inspect source 'class'"
     plain_error LimitError, UsageError, value : String,
       message: "--limit takes a number of lines above 0, not '#{value}'"
     plain_error MissingValueError, UsageError, option : String, message: "Missing value for #{option}"
@@ -30,8 +30,8 @@ module Bake
     plain_error UnknownOptionError, UsageError, option : String, message: "Unknown option: #{option}"
     plain_error NoSectionError, Exception, words : String, message: "no help section holds '#{words}'"
     plain_error PeopleTopicError, UsageError, topic : String,
-      message: "help topic '#{topic}' is for people; agents read 'bake help language', " \
-               "and 'bake help unbuilt' for what isn't built yet"
+      message: "help topic '#{topic}' is for people; agents read 'cttt help language', " \
+               "and 'cttt help unbuilt' for what isn't built yet"
     plain_error UnknownTopicError, UsageError, topic : String, names : Array(String),
       message: "unknown help topic '#{topic}'#{Diagnostics::Hint.for(topic, names)}"
 

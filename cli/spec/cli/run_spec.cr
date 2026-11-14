@@ -1,6 +1,6 @@
 require "../spec_helper"
 
-describe "bake run" do
+describe "cttt run" do
   it "runs with the run command, as with none" do
     cwd = project_from("12-export/001-export-tree")
 
@@ -125,7 +125,7 @@ describe "bake run" do
 
     actual = cli([] of String, cwd)
 
-    actual.errors.should match(/\Abaked 2 sheets into 1 file in \d+\.\d ms\n\z/)
+    actual.errors.should match(/\Aran 2 sheets into 1 file in \d+\.\d ms\n\z/)
   end
 
   it "prints each stage's time with --timings" do
@@ -142,7 +142,7 @@ describe "bake run" do
     actual = cli(["--color", "always"], cwd)
 
     actual.output.should eq(styled("[green]wrote[/] [link].ctt/source.json[/]\n", cwd))
-    summary = Regex.escape(styled("[green bold]baked[/] 2 sheets into 1 file ", cwd))
+    summary = Regex.escape(styled("[green bold]ran[/] 2 sheets into 1 file ", cwd))
     actual.errors.should match(/\A#{summary}\e\[90min \d+\.\d ms\e\[39m\n\z/)
   end
 
@@ -152,6 +152,6 @@ describe "bake run" do
     actual = cli([] of String, cwd)
 
     nothing = Regex.escape("; nothing exported (@export adds source)")
-    actual.errors.should match(/\Abaked 1 sheet into 0 files in \d+\.\d ms#{nothing}\n\z/)
+    actual.errors.should match(/\Aran 1 sheet into 0 files in \d+\.\d ms#{nothing}\n\z/)
   end
 end

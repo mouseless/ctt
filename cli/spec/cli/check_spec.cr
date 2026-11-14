@@ -1,6 +1,6 @@
 require "../spec_helper"
 
-describe "bake check" do
+describe "cttt check" do
   it "checks the sheets without writing, summarizing on stderr" do
     cwd = project_from("12-export/001-export-tree")
 

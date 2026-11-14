@@ -1,6 +1,6 @@
 require "../spec_helper"
 
-describe "bake function options" do
+describe "cttt function options" do
   {
     ["--functions", "node fns.js"] => "--functions",
     ["--guest"]                    => "--guest",

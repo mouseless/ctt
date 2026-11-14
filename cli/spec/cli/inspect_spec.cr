@@ -1,6 +1,6 @@
 require "../spec_helper"
 
-describe "bake inspect" do
+describe "cttt inspect" do
   it "inspects what hit, from main.ctts in the current folder" do
     cwd = CLI_FIXTURES / "12-export" / "001-export-tree"
 
@@ -40,7 +40,7 @@ describe "bake inspect" do
     actual.code.should eq(1)
     actual.errors.should eq(
       "selector:1:1: error: expected a selector, found end of file [syntax-error]\n" \
-      "hint: bake inspect source 'Customer.Name' --id\n",
+      "hint: cttt inspect source 'Customer.Name' --id\n",
     )
   end
 
@@ -60,7 +60,7 @@ describe "bake inspect" do
     actual = cli(["inspect", "type"], cwd)
 
     actual.code.should eq(2)
-    actual.errors.should start_with("inspect needs a target first, as in bake inspect source 'class'\n")
+    actual.errors.should start_with("inspect needs a target first, as in cttt inspect source 'class'\n")
   end
 
   it "asks inspect for its target before a rule's location too" do
@@ -69,7 +69,7 @@ describe "bake inspect" do
     actual = cli(["inspect", "main.ctts:14:3"], cwd)
 
     actual.code.should eq(2)
-    actual.errors.should start_with("inspect needs a target first, as in bake inspect source 'class'\n")
+    actual.errors.should start_with("inspect needs a target first, as in cttt inspect source 'class'\n")
   end
 
   it "asks inspect for a selector after its target" do
@@ -78,10 +78,10 @@ describe "bake inspect" do
     actual = cli(["inspect", "source"], cwd)
 
     actual.code.should eq(2)
-    actual.errors.should start_with("inspect needs a selector, as in bake inspect source 'class#order'\n")
+    actual.errors.should start_with("inspect needs a selector, as in cttt inspect source 'class#order'\n")
   end
 
-  it "says a target bake doesn't build yet isn't supported" do
+  it "says a target cttt doesn't build yet isn't supported" do
     cwd = CLI_FIXTURES / "12-export" / "001-export-tree"
 
     actual = cli(["inspect", "map", "node"], cwd)
@@ -90,7 +90,7 @@ describe "bake inspect" do
     actual.errors.should eq("target: error: 'inspect map' is not supported yet [not-supported]\n")
   end
 
-  it "says a target bake doesn't build yet isn't supported, for a rule's location too" do
+  it "says a target cttt doesn't build yet isn't supported, for a rule's location too" do
     cwd = CLI_FIXTURES / "12-export" / "001-export-tree"
 
     actual = cli(["inspect", "map", "main.ctts:14:3"], cwd)
@@ -123,7 +123,7 @@ describe "bake inspect" do
     actual = cli(["inspect"], cwd)
 
     actual.code.should eq(2)
-    actual.errors.should start_with("inspect needs a target, as in bake inspect source 'class#order'\n")
+    actual.errors.should start_with("inspect needs a target, as in cttt inspect source 'class#order'\n")
   end
 
   it "leaves --misses to inspect" do

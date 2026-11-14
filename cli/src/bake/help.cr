@@ -68,7 +68,7 @@ module Bake
     WIDTH        = 80
     LIST_ITEM    = /^ *(?:[-*]|\d+\.) /
     WORD         = /(?:'#{COMMAND} [^']*'|\S)+/
-    COMMAND      = "bake help"
+    COMMAND      = "cttt help"
     USAGE        = "#{COMMAND} <topic>"
     FOLDER_INDEX = "/README.md"
 

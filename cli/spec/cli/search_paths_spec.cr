@@ -1,6 +1,6 @@
 require "../spec_helper"
 
-describe "bake search paths" do
+describe "cttt search paths" do
   it "imports a bare path from a --lib folder" do
     cwd = project_with(%(@require "acme/theme";\n\n@import source schema "acme/source.schema.json";\n))
     search = scratch_dir

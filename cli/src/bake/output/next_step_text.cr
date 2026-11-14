@@ -10,7 +10,7 @@ module Bake::Output
 
     # The selector is quoted for the shell: a selector's `#`, a ref ID's `\`.
     private def self.inspect(step : Diagnostics::AskInspect) : String
-      parts = ["bake inspect", step.target, "'#{step.selector}'"]
+      parts = ["cttt inspect", step.target, "'#{step.selector}'"]
       parts << "--id" if step.id
       parts << "--misses" if step.misses
 

@@ -27,7 +27,7 @@
     id: true
     misses: false
     nodes: []
-    hint: bake inspect source 'node#customer > child'
+    hint: cttt inspect source 'node#customer > child'
 - command: cttt inspect source 'lower'
   match: exact
   expected:
@@ -36,4 +36,4 @@
     id: false
     misses: false
     nodes: []
-    hint: bake inspect source 'lower' --id
+    hint: cttt inspect source 'lower' --id

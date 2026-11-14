@@ -1,6 +1,6 @@
 require "../spec_helper"
 
-describe "bake --format" do
+describe "cttt --format" do
   it "prints one JSON document with --format json" do
     cwd = project_from("12-export/001-export-tree")
 
@@ -74,7 +74,7 @@ describe "bake --format" do
     actual.code.should eq(1)
     document = JSON.parse(actual.output)
     document["diagnostics"][0]["severity"].should eq("error")
-    document["diagnostics"][0]["hint"].as_s.should start_with("bake ")
+    document["diagnostics"][0]["hint"].as_s.should start_with("cttt ")
     document["files"].should eq(JSON.parse("[]"))
     actual.errors.should eq("")
   end

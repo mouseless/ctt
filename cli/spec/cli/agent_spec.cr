@@ -1,6 +1,6 @@
 require "../spec_helper"
 
-describe "bake --agent" do
+describe "cttt --agent" do
   it "prints YAML with --agent, defaults left out" do
     cwd = project_from("12-export/001-export-tree")
 
@@ -41,8 +41,8 @@ describe "bake --agent" do
 
     actual.code.should eq(2)
     actual.errors.should eq(
-      "help topic 'rule' is for people; agents read 'bake help language', " \
-      "and 'bake help unbuilt' for what isn't built yet\n"
+      "help topic 'rule' is for people; agents read 'cttt help language', " \
+      "and 'cttt help unbuilt' for what isn't built yet\n"
     )
   end
 
@@ -50,7 +50,7 @@ describe "bake --agent" do
     actual = cli(["help", "rules"], scratch_dir)
 
     actual.code.should eq(2)
-    actual.errors.should contain("\nUsage: bake")
+    actual.errors.should contain("\nUsage: cttt")
   end
 
   it "takes BAKE_AGENT=1 for --agent" do

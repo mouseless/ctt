@@ -1,6 +1,6 @@
 require "../spec_helper"
 
-describe "bake arguments" do
+describe "cttt arguments" do
   it "reads main.ctts in the folder given as the entry" do
     cwd = project_from("12-export/001-export-tree")
 
@@ -37,7 +37,7 @@ describe "bake arguments" do
     actual = cli(["run", "main.ctts"], cwd)
 
     actual.code.should eq(2)
-    actual.errors.should start_with("Put the entry sheet before the command: bake main.ctts run\n")
+    actual.errors.should start_with("Put the entry sheet before the command: cttt main.ctts run\n")
   end
 
   it "asks for an entry sheet when there is no main.ctts" do
@@ -140,7 +140,7 @@ describe "bake arguments" do
     actual.output.lines.reject { |line| line.size <= 80 }.should eq([] of String)
   end
 
-  it "lists the environment variables bake reads at the end of the help" do
+  it "lists the environment variables cttt reads at the end of the help" do
     cwd = CLI_FIXTURES / "12-export" / "001-export-tree"
 
     actual = cli(["--help"], cwd)

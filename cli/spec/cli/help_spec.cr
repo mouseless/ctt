@@ -2,7 +2,7 @@ require "../spec_helper"
 
 DOCS = Path[__DIR__].parent.parent.parent / "docs"
 
-describe "bake help" do
+describe "cttt help" do
   it "prints a topic's doc" do
     actual = cli(["help", "rule"], scratch_dir)
 
@@ -51,8 +51,8 @@ describe "bake help" do
 
     actual.code.should eq(2)
     actual.errors.should start_with(
-      "help topic 'rule' is for people; agents read 'bake help language', " \
-      "and 'bake help unbuilt' for what isn't built yet\n"
+      "help topic 'rule' is for people; agents read 'cttt help language', " \
+      "and 'cttt help unbuilt' for what isn't built yet\n"
     )
   end
 
@@ -93,9 +93,9 @@ describe "bake help" do
   it "tells an agent what to read first, when needed and never" do
     actual = cli(["--agent", "help"], scratch_dir)
 
-    actual.output.should match(/^\| first +\| 'bake help language' +\|/m)
-    actual.output.should match(/^\| when needed +\| 'bake help unbuilt' +\|/m)
-    actual.output.should match(/^\| when needed +\| 'bake help examples' +\|/m)
+    actual.output.should match(/^\| first +\| 'cttt help language' +\|/m)
+    actual.output.should match(/^\| when needed +\| 'cttt help unbuilt' +\|/m)
+    actual.output.should match(/^\| when needed +\| 'cttt help examples' +\|/m)
     actual.output.should_not contain("people: the same, as text")
     actual.output.should_not contain("bake.ebnf.md")
   end
@@ -104,16 +104,16 @@ describe "bake help" do
     actual = cli(["help", "--search", "unquoted text"], scratch_dir)
 
     actual.code.should eq(0)
-    actual.output.should contain("## errors: `unquoted-text` ('bake help errors')\n")
-    actual.output.should contain("## selector: Subtype selectors ('bake help selector')\n")
+    actual.output.should contain("## errors: `unquoted-text` ('cttt help errors')\n")
+    actual.output.should contain("## selector: Subtype selectors ('cttt help selector')\n")
   end
 
   it "searches only the docs an agent opens" do
     actual = cli(["--agent", "help", "--search", "unquoted text"], scratch_dir)
 
     actual.code.should eq(0)
-    actual.output.should contain("('bake help language')")
-    actual.output.should_not contain("('bake help errors')")
+    actual.output.should contain("('cttt help language')")
+    actual.output.should_not contain("('cttt help errors')")
   end
 
   it "searches the one topic given" do
@@ -135,7 +135,7 @@ describe "bake help" do
   it "prints one section whole, however long" do
     actual = cli(["help", "selector", "--search", "unquoted text"], scratch_dir)
 
-    actual.output.should start_with("## selector: Subtype selectors ('bake help selector')\n")
+    actual.output.should start_with("## selector: Subtype selectors ('cttt help selector')\n")
     actual.output.should contain("Text is always quoted")
   end
 
@@ -149,8 +149,8 @@ describe "bake help" do
   it "never reads a heading inside code as a section" do
     actual = cli(["--agent", "help", "inspect", "--search", "Customer.Delete"], scratch_dir)
 
-    actual.output.should contain("## inspect: Answer ('bake help inspect')")
-    actual.output.should_not contain("## inspect: bake inspect source")
+    actual.output.should contain("## inspect: Answer ('cttt help inspect')")
+    actual.output.should_not contain("## inspect: cttt inspect source")
   end
 
   it "keeps a row's continuation in the agents' table, with its row" do

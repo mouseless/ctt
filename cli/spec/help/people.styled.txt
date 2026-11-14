@@ -1,16 +1,16 @@
 [light-blue bold]# Sample[/]
 
 A link in parentheses gives its command after a comma (Layer,
-'bake help layer'); one in a sentence, as Sheet ('bake help sheet') is, gives it
+'cttt help layer'); one in a sentence, as Sheet ('cttt help sheet') is, gives it
 in parentheses. A link whose text names a file is the command alone: see
-'bake help cli', and 'bake help language'. Any other keeps its text:
+'cttt help cli', and 'cttt help language'. Any other keeps its text:
 bake.ebnf.md, a section and a site.
 
 [light-blue bold]## Tables[/]
 
 | Concept                 | What it is |
 | ----------------------- | ---------- |
-| tree ('bake help tree') | JSON data  |
+| tree ('cttt help tree') | JSON data  |
 | plain                   | [gray]`no link`[/]  |
 
 [light-blue bold]## Code and `snippets`[/]
@@ -31,7 +31,7 @@ Inline code, [gray]`@source`[/], keeps its backticks.
       [gray]method { dangerous: auto; }[/]
     [gray]}[/]
 
-- A list item whose link, Layer ('bake help layer'), takes it past the line's
+- A list item whose link, Layer ('cttt help layer'), takes it past the line's
   end once it is a command.
 - A list item:
 
@@ -44,7 +44,7 @@ Inline code, [gray]`@source`[/], keeps its backticks.
 
 [green bold]+[/] [gray italic]A tip, with `code`.[/]
 
-[magenta bold]*[/] [gray italic]An important point, whose link to Layer ('bake help layer') takes it past the[/]
+[magenta bold]*[/] [gray italic]An important point, whose link to Layer ('cttt help layer') takes it past the[/]
   [gray italic]line's end once it is a command.[/]
 
 [yellow bold]![/] [gray italic]A warning.[/]
@@ -57,5 +57,5 @@ Inline code, [gray]`@source`[/], keeps its backticks.
 
 **Related:**
 
-- Rule ('bake help rule')
-- Functions ('bake help function')
+- Rule ('cttt help rule')
+- Functions ('cttt help function')

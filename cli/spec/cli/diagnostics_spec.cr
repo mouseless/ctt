@@ -1,6 +1,6 @@
 require "../spec_helper"
 
-describe "bake diagnostics" do
+describe "cttt diagnostics" do
   it "reports a mistyped setting with exit code 1" do
     cwd = CLI_FIXTURES / "15-config" / "901-unknown-setting"
 

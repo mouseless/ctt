@@ -129,10 +129,10 @@ module Bake
 
     private def build_parser : OptionParser
       OptionParser.new do |options|
-        options.banner = "Usage: bake [<entry>] [run] [options]\n" +
-                         "       bake [<entry>] inspect <pass> <selector> [options]\n" +
-                         "       bake [<entry>] check [options]\n" +
-                         "       bake help [<topic>]\n" +
+        options.banner = "Usage: cttt [<entry>] [run] [options]\n" +
+                         "       cttt [<entry>] inspect <pass> <selector> [options]\n" +
+                         "       cttt [<entry>] check [options]\n" +
+                         "       cttt help [<topic>]\n" +
                          "The entry is a sheet, or a folder with #{Project::ENTRY}; the current folder\n" +
                          "by default.\n\n" +
                          "Every command:"
@@ -471,8 +471,8 @@ module Bake
       took = "in #{milliseconds(elapsed)}"
       took += "; nothing exported (#{Parsing::SheetParser::EXPORT} adds #{Baking::Result::SOURCE})" if files.zero?
 
-      baked = paint.style("baked", :green, bold: true)
-      "#{baked} #{count(sheets, "sheet")} into #{count(files, "file")} #{paint.gray(took)}"
+      ran = paint.style("ran", :green, bold: true)
+      "#{ran} #{count(sheets, "sheet")} into #{count(files, "file")} #{paint.gray(took)}"
     end
 
     private def count(number : Int32, noun : String) : String
