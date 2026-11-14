@@ -3,7 +3,7 @@
 A link in parentheses gives its command after a comma ([Layer](layer.md)); one
 in a sentence, as [Sheet](sheet.md#paths) is, gives it in parentheses. A link
 whose text names a file is the command alone: see [cli.md](../cli.md), and
-[language/](README.md). Any other keeps its text: [bake.ebnf.md](../bake.ebnf.md), a
+[language/](README.md). Any other keeps its text: [cttl.ebnf.md](../cttl.ebnf.md), a
 [section](#tables) and a [site](https://example.com).
 
 ## Tables

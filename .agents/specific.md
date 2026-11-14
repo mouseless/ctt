@@ -16,7 +16,7 @@ Docs, each owning one kind of fact, in precedence order:
 
 - [docs/language/](../docs/language/README.md): behaviour, over this file, one
   file per concept.
-- [docs/bake.ebnf.md](../docs/bake.ebnf.md): syntax, in W3C EBNF, a single
+- [docs/cttl.ebnf.md](../docs/cttl.ebnf.md): syntax, in W3C EBNF, a single
   mermaid `railroad-ebnf-beta` block drawing every rule, a comment heading each
   section, the tokens last, a character class as a quoted name (`"a-z"`).
   Mermaid ends every rule with ` ;` and writes an optional part `[ ... ]`, never
@@ -81,7 +81,7 @@ a construct takes off; anything unbuilt says "not supported yet", and a whole
 unbuilt block warns and is skipped. It holds its concept's details only, naming
 another and linking there, and ends with a `---` line, `**Related:**` and links
 to the pages it touches. The parser grows with the pages, case by case per
-[docs/bake.ebnf.md](../docs/bake.ebnf.md), never ahead of a construct.
+[docs/cttl.ebnf.md](../docs/cttl.ebnf.md), never ahead of a construct.
 
 Pages are paragraphs, one context each, over bullets, and samples and visuals
 over prose, never dropping a rule: an example for every rule. A paragraph of 6
@@ -136,13 +136,13 @@ a noun: `type 'Order' is missing 'path'`.
 
 `docs/agents/` holds a doc's agent version where agents need other content: YAML
 instead of text, essentials instead of prose, no visuals, sheets fenced as ````
-```bake ````. The human doc carries nothing only agents use, and the two change
+```cttl ````. The human doc carries nothing only agents use, and the two change
 together. `docs/agents/language.md` is the spec's short form, built constructs
 only, with its own syntax summary in place of the EBNF; `docs/agents/unbuilt.md`
-the rest, in short, its samples fenced ```` ```bake unbuilt ````: building a
+the rest, in short, its samples fenced ```` ```cttl unbuilt ````: building a
 construct moves it from there to `language.md`, its sample into a
-```` ```bake ```` block.
-`cli/spec/agent_docs_spec.cr` runs each agent doc's ```` ```bake ```` blocks,
+```` ```cttl ```` block.
+`cli/spec/agent_docs_spec.cr` runs each agent doc's ```` ```cttl ```` blocks,
 joined into one sheet, on the corpus schema and a small tree, failing on any
 error or warning. Split another doc only with the user's go.
 
@@ -155,7 +155,7 @@ yet.
 Crystal 1.22, no dependencies. `cli/` is a shard: `src/ctt.cr` the library,
 `src/ctt/` its types (one folder and namespace per concern, with `CLI`, `Help`,
 `Project`, `Position` and `Error` at the root), `src/cli.cr` the binary, `spec/`
-the tests, `bench/` the benchmark. It compiles `docs/` into the binary for `bake
+the tests, `bench/` the benchmark. It compiles `docs/` into the binary for `cttt
 help` (`Help`), so it builds only inside the repo. `specs/` at the root is the
 language's contract. The root `Makefile` runs everything.
 
@@ -370,7 +370,7 @@ specs/00-sheet/902-unclosed-rule/
   by hand with a one-off script reopening `Transforming::Program`. The folder
   goes once `specs/` holds it all.
 - `editors/nvim/` is a temporary, regex-only Neovim syntax: a keyword or symbol
-  added to [docs/bake.ebnf.md](../docs/bake.ebnf.md) goes into `syntax/bake.vim`
+  added to [docs/cttl.ebnf.md](../docs/cttl.ebnf.md) goes into `syntax/bake.vim`
   too. Check it with `nvim --headless --clean -n`, printing
   `synIDattr(synID(...))` per token, `NVIM_LOG_FILE` in the scratch folder (else
   nvim writes `nvim.log` into the repo).

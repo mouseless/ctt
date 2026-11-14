@@ -3,7 +3,7 @@
 A link in parentheses gives its command after a comma (Layer,
 'cttt help layer'); one in a sentence, as Sheet ('cttt help sheet') is, gives it
 in parentheses. A link whose text names a file is the command alone: see cli.md,
-and 'cttt help <topic>'. Any other keeps its text: bake.ebnf.md, a section and a
+and 'cttt help <topic>'. Any other keeps its text: cttl.ebnf.md, a section and a
 site.
 
 ## Tables
@@ -20,7 +20,7 @@ Inline code, `@source`, keeps its backticks.
 <details>
 <summary>The same, collapsed: <code>sample.ctts</code></summary>
 
-```bake
+```cttl
 @source { type { entity: auto; } }
 ```
 
@@ -29,13 +29,13 @@ Inline code, `@source`, keeps its backticks.
 <details>
 <summary>And again: <code>other.ctts</code></summary>
 
-```bake
+```cttl
 @source { method { dangerous: auto; } }
 ```
 
 </details>
 
-```bake
+```cttl
 @source {
   type { entity: auto; }
 

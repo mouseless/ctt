@@ -6,7 +6,7 @@ fails with `not-supported`, but a whole `@map`, `@target`, `@target schema`,
 skipped. A skipped block is still parsed, but only up to the first unbuilt part
 of each statement, and nothing in it is checked further (names, types, values),
 so don't count on cttt to catch its mistakes. None of the samples below, fenced
-as `bake unbuilt`, runs today.
+as `cttl unbuilt`, runs today.
 
 ## Names
 
@@ -35,7 +35,7 @@ as `bake unbuilt`, runs today.
   another type `wrong-node-type`, a role clashing with the far end's attribute
   `role-conflict`.
 
-```bake unbuilt
+```cttl unbuilt
 @source schema {
   class {
     label: rel(property, label)?;                        /* one-way to-one */
@@ -111,7 +111,7 @@ A custom property is set in `@config` or by a rule on its nodes and inherited
 below; a target rule sees what source rules added, the source pass running
 first. A rule reading every `add()` comes after them, `!global max`:
 
-```bake unbuilt
+```cttl unbuilt
 @config { --locale-keys: empty !default; }
 
 @target {
@@ -134,7 +134,7 @@ The target builds depth first: entering a node, its custom properties, its map
 rules, its target builds (child nodes, then each child's whole subtree), then
 its configures.
 
-```bake unbuilt
+```cttl unbuilt
 @import target schema "./pages.schema.json";
 
 @map {
@@ -161,7 +161,7 @@ imported has no source: its type selects it, never `#x`, `.x` or `[x]`, and a
 
 The target tree's export, schema exports and tree export rules:
 
-```bake unbuilt
+```cttl unbuilt
 @export target {
   schema {
     file: "pages.schema.json";

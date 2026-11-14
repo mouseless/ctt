@@ -127,7 +127,7 @@ class {                             class { rank: 1; ui-route: {}; }
 }
 ```
 
-The grammar decides where each nonterminal of [bake.ebnf.md](bake.ebnf.md)
+The grammar decides where each nonterminal of [cttl.ebnf.md](cttl.ebnf.md)
 lives, counted over the whole grammar, built or not:
 
 | A nonterminal ...                  | Becomes                            |
@@ -195,7 +195,7 @@ The tokenizer reads names, at-keywords, strings, custom properties, numbers and
 comments separately, as it does orders and inline JSON, above. Anything else is
 an `unexpected character`.
 
-Where each symbol goes is [bake.ebnf.md](bake.ebnf.md)'s; each one's token kind:
+Where each symbol goes is [cttl.ebnf.md](cttl.ebnf.md)'s; each one's token kind:
 
 | Symbol  | Token kind                    |
 | ------- | ----------------------------- |
@@ -571,7 +571,7 @@ output:
 | widened                 |                         |                          |
 | a heading               | kept, bold light blue   | kept                     |
 |                         | in colour               |                          |
-| code                    | indented, gray in       | fenced, sheets as `bake` |
+| code                    | indented, gray in       | fenced, sheets as `cttl` |
 |                         | colour                  |                          |
 | an inline snippet       | kept, gray in colour    | kept                     |
 | an alert                | marked by type,         | kept                     |

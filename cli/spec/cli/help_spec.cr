@@ -97,7 +97,7 @@ describe "cttt help" do
     actual.output.should match(/^\| when needed +\| 'cttt help unbuilt' +\|/m)
     actual.output.should match(/^\| when needed +\| 'cttt help examples' +\|/m)
     actual.output.should_not contain("people: the same, as text")
-    actual.output.should_not contain("bake.ebnf.md")
+    actual.output.should_not contain("cttl.ebnf.md")
   end
 
   it "prints the sections holding every word of --search, each under its topic" do

@@ -6,7 +6,7 @@
 |                                    | By topic.                   | contract.                    |
 | [examples.md](examples.md)         | What do real baked features | When a feature is rewritten. |
 |                                    | look like as sheets?        |                              |
-| [bake.ebnf.md](bake.ebnf.md)       | What is valid syntax?       | When the syntax changes.     |
+| [cttl.ebnf.md](cttl.ebnf.md)       | What is valid syntax?       | When the syntax changes.     |
 | [cli.md](cli.md)                   | How is `cttt` run, and what | When an option or the output |
 |                                    | does it print?              | changes.                     |
 | [inspect.md](inspect.md)           | How do I read what          | When inspect's output        |
@@ -39,7 +39,7 @@
 | when needed | [agents/unbuilt.md](agents/unbuilt.md)                    | what isn't built yet: targets,                  |
 |             |                                                           | functions and more                              |
 | never       | [cli.md](cli.md), [inspect.md](inspect.md)                | people: the same, as text                       |
-| never       | [bake.ebnf.md](bake.ebnf.md)                              | the full grammar;                               |
+| never       | [cttl.ebnf.md](cttl.ebnf.md)                              | the full grammar;                               |
 |             |                                                           | [agents/language.md](agents/language.md) has it |
 |             |                                                           | short                                           |
 | never       | [architecture.md](architecture.md), [speed.md](speed.md), | building cttt itself, not                       |

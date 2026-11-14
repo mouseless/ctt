@@ -161,7 +161,7 @@ trees merging key by key ([tree.md](docs/language/tree.md#merging)).
 A tree's export by rules ([export.md](docs/language/export.md#tree)): `file` per
 node, `attributes` and `type-key`, once the standard library has `concat()` and
 `attr()` for their paths. `<options>` and `<tree-rules>` each get a parser of
-their own then, as two rules of [bake.ebnf.md](docs/bake.ebnf.md) read each;
+their own then, as two rules of [cttl.ebnf.md](docs/cttl.ebnf.md) read each;
 `ExportParser` skips their blocks until then.
 
 ## ctt: Selectors

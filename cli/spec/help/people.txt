@@ -4,7 +4,7 @@ A link in parentheses gives its command after a comma (Layer,
 'cttt help layer'); one in a sentence, as Sheet ('cttt help sheet') is, gives it
 in parentheses. A link whose text names a file is the command alone: see
 'cttt help cli', and 'cttt help language'. Any other keeps its text:
-bake.ebnf.md, a section and a site.
+cttl.ebnf.md, a section and a site.
 
 ## Tables
 

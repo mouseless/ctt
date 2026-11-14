@@ -3,7 +3,7 @@
 The item in progress, from the language maturization milestone of
 [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** the first task, a move: the pure renames first.
+**Pick up here:** the first task, Leftovers.
 
 ## ctt: Rename to CTT
 
@@ -21,10 +21,6 @@ becomes `.ctt`, as tools name their output folder after themselves (`.next`).
 Each task ends built and green. A move is pure renames, stopped for staging,
 then the rewrite of what names the moved files, as one task.
 
-- [ ] Grammar and editor: `docs/bake.ebnf.md` to `docs/cttl.ebnf.md`, the links
-      to it (ROADMAP's too), sheets fenced ```` ```cttl ````
-      (`agent_docs_spec`'s `BAKE_BLOCK`, `Help`'s conversion and its samples),
-      `editors/nvim/*/bake.*` and its filetype to `ctts`.
 - [ ] Leftovers: grep `bake` outside `baked` and the probe's runs, e.g.
       `.agents/specific.md`'s prose and title, a capitalized `Bake` in
       `docs/cli.md` and `errors.md`. If the user renames the local folder too:

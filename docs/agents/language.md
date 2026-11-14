@@ -5,7 +5,7 @@ for when a task needs it. It sums up the full spec, which wins on any conflict.
 
 ## A sheet
 
-```bake
+```cttl
 @import source {
   schema: "./source.schema.json";
   tree: "./source.json";
@@ -220,7 +220,7 @@ Every declaration sorts by tier, then phase, then level, then offset, then
 require order and line; the later one wins. Built in: tier `main`, level `base`.
 A build of its own sheets needs no layers.
 
-```bake
+```cttl
 @layer {
   tier { theme { index: after(main); } }
   level { override { index: last; } }

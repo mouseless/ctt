@@ -16,7 +16,7 @@ In, `source.json`:
 
 ## Built
 
-```bake
+```cttl
 @import source {
   schema: "./source.schema.json";
   tree: "./source.json";
@@ -69,7 +69,7 @@ Out, `.ctt/source.json`:
 
 ## Full
 
-```bake
+```cttl
 @require "./rules/*";
 
 @import source {

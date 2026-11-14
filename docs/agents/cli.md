@@ -11,7 +11,7 @@ cttt help [<topic>] [--search <words>]
   [`@export`](../language/export.md)s name; `--dry` writes nothing.
 - `inspect` explains a run ([inspect.md](inspect.md)).
 - `help` prints a doc from the binary, the agents' version, any sheet in it
-  fenced as ```` ```bake ````; `bake help` alone says what to read. A topic with
+  fenced as ```` ```cttl ````; `cttt help` alone says what to read. A topic with
   no agents' version is for people, and refused.
 - `help --search <words>` prints only the sections holding every word, across
   the agents' docs or in the topic given, each under its topic: read those

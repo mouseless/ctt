@@ -144,7 +144,7 @@ module Ctt
     def convert(doc : Doc) : String
       text = wrapped(realigned(linked(doc)))
 
-      @agent ? as_bake(text) : untagged(headed(marked(indented(snipped(text)))))
+      @agent ? as_cttl(text) : untagged(headed(marked(indented(snipped(text)))))
     end
 
     # Each inline snippet in prose and tables grayed as code, its backticks
@@ -259,10 +259,10 @@ module Ctt
       line.empty? ? line : @paint.style(line, :dark_gray, italic: true)
     end
 
-    # Each sheet fenced as cttt, where a human doc says css for its
+    # Each sheet fenced as cttl, where a human doc says css for its
     # highlighting.
-    private def as_bake(text : String) : String
-      text.gsub(CSS_FENCE) { |_, found| "#{found[1]}```bake" }
+    private def as_cttl(text : String) : String
+      text.gsub(CSS_FENCE) { |_, found| "#{found[1]}```cttl" }
     end
 
     # Each code block's lines indented and grayed, its fences dropped, as a
