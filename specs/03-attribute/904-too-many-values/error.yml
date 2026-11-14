@@ -1,6 +1,6 @@
 expected:
   code: too-many-values
-  file: main.bake
+  file: main.ctts
   line: 17
   column: 11
   severity: error

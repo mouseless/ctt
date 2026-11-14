@@ -1,4 +1,4 @@
-@require "./common.bake";
+@require "./common.ctts";
 
 @source {
   node#base-wins {

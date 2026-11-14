@@ -3,7 +3,7 @@
 @require "./base";
 @require "./cleanup";
 @require "./base";
-@require "./base.bake";   /* the same sheet as ./base */
+@require "./base.ctts";   /* the same sheet as ./base */
 
 @import source {
   schema: "../../source.schema.json";

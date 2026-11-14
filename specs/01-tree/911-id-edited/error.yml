@@ -1,11 +1,11 @@
 expected:
 - code: id-edited
-  file: main.bake
+  file: main.ctts
   line: 6
   column: 10
   message: "'id' is the node's ID and can't be given"
 - code: unknown-attribute
-  file: main.bake
+  file: main.ctts
   line: 8
   column: 13
   message: "unnamed has no attribute 'id'"

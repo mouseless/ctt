@@ -1,61 +1,61 @@
 expected:
 - code: syntax-error
-  file: main.bake
+  file: main.ctts
   line: 8
   column: 15
   message: "expected ':', found 'true'"
 - code: syntax-error
-  file: main.bake
+  file: main.ctts
   line: 9
   column: 14
   message: expected whitespace after ':'
 - code: syntax-error
-  file: main.bake
+  file: main.ctts
   line: 10
   column: 21
   message: "expected ';' before '}'"
 - code: unknown-name
-  file: main.bake
+  file: main.ctts
   line: 13
   column: 1
   message: "unknown at-rule '@component'"
 - code: unknown-name
-  file: main.bake
+  file: main.ctts
   line: 17
   column: 1
   message: "unknown at-rule '@sorce'; did you mean '@source'?"
 - code: unknown-name
-  file: main.bake
+  file: main.ctts
   line: 21
   column: 1
   message: "unknown at-rule '@charset'"
 - code: unknown-name
-  file: main.bake
+  file: main.ctts
   line: 23
   column: 1
   message: "unknown at-rule '@foo'"
 - code: syntax-error
-  file: main.bake
+  file: main.ctts
   line: 25
   column: 26
   message: "expected ';', found 'again'"
 - code: syntax-error
-  file: main.bake
+  file: main.ctts
   line: 27
   column: 14
   message: expected a tree as JSON, found 'nodes'
 - code: missing-file
-  file: main.bake
+  file: main.ctts
   line: 3
   column: 10
   message: no file './missing'
 - code: missing-file
-  file: main.bake
+  file: main.ctts
   line: 4
   column: 10
   message: no file 'acme/missing' in the search paths
 - code: syntax-error
-  file: sheets/errors.bake
+  file: sheets/errors.ctts
   line: 2
   column: 16
   message: "expected a value, found ';'"

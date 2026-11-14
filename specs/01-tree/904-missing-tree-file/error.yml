@@ -1,11 +1,11 @@
 expected:
 - code: missing-file
-  file: main.bake
+  file: main.ctts
   line: 4
   column: 21
   message: "no file './missing.json'"
 - code: type-mismatch
-  file: main.bake
+  file: main.ctts
   line: 6
   column: 14
   message: "'flag' takes a boolean, not a string"

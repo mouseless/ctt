@@ -1,6 +1,6 @@
 expected:
   code: syntax-error
-  file: main.bake
+  file: main.ctts
   line: 6
   column: 28
   severity: error

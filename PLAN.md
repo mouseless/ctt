@@ -21,9 +21,8 @@ themselves (`.next`).
 Each task ends built and green. A move is pure renames, stopped for staging,
 then the rewrite of what names the moved files, as one task.
 
-- [ ] Sheets to `.ctts` in `specs/00-sheet` through `03-attribute`, with the
-      YAML naming them.
-- [ ] The same in `specs/04-extension` through `07-rule`.
+- [ ] Sheets to `.ctts`, with the YAML naming them, in `specs/04-extension`
+      through `07-rule`.
 - [ ] The same in `specs/08-selector` through `15-config`, with the shared
       `layers.bake`.
 - [ ] The same in `specs/98-output` and `99-not-supported`, with the
@@ -56,6 +55,9 @@ then the rewrite of what names the moved files, as one task.
       `language/agents/`; `docs/` keeps the tool's docs. Each a pure move, then
       the paths, `Help`'s `read_file` among them. To discuss again before
       starting.
+- [ ] Findings, refactors left out of the rename, each to weigh after it:
+      - `parsing/errors.cr`: `UnexpectedCharacterError` sits after the
+        `Unknown...` errors, out of alphabetical order.
 
 ---
 
