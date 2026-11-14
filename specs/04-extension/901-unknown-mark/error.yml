@@ -1,6 +1,6 @@
 expected:
   code: unknown-attribute
-  file: main.bake
+  file: main.ctts
   line: 13
   column: 7
   severity: error

@@ -1,7 +1,7 @@
 match: exact
 expected:
 - code: not-supported
-  file: main.bake
+  file: main.ctts
   line: 8
   column: 3
   severity: warning

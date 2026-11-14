@@ -5,17 +5,17 @@ expected:
   column: null
   message: "'defaulted' is a list of marks and needs a type"
 - code: invalid-type
-  file: main.bake
+  file: main.ctts
   line: 7
   column: 12
   message: "'flags' is a list of marks and needs a type"
 - code: invalid-type
-  file: main.bake
+  file: main.ctts
   line: 8
   column: 16
   message: "'held' is a mark and takes a primitive or a literal, not a node"
 - code: invalid-type
-  file: main.bake
+  file: main.ctts
   line: 9
   column: 20
   message: "'defaults' is a list of marks and needs a type"

@@ -1,6 +1,6 @@
 expected:
   code: missing-file
-  file: main.bake
+  file: main.ctts
   line: 3
   column: 23
   severity: error

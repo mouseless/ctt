@@ -1,4 +1,4 @@
 expected:
 - line: 30
   column: 15
-  message: "reads 'path', which main.bake:25:12 edits after this build, in the configure phase; build it in a later tier"
+  message: "reads 'path', which main.ctts:25:12 edits after this build, in the configure phase; build it in a later tier"

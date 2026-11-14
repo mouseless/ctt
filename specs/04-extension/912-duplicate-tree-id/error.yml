@@ -1,6 +1,6 @@
 expected:
   code: duplicate-id
-  file: main.bake
+  file: main.ctts
   line: 21
   column: 22
   severity: error
