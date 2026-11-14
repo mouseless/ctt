@@ -1,4 +1,4 @@
-$ bake inspect source 'node'
+$ cttt inspect source 'node'
 [light-blue]node Order[/]
 [green]+[/] [magenta]tags[/]
     [gray bold]M±B+0000[/] [green]+++[/] node#order → [gray link]main.ctts:29:3[/]
@@ -20,7 +20,7 @@ $ bake inspect source 'node'
     [gray strike]M~B+0000 ~~~ [["b","c"]] node → [/][gray strike link]main.ctts:36:3[/]
     [gray strike]##INIT## ~~~ [["a"]][/]
 
-$ bake inspect source 'tag'
+$ cttt inspect source 'tag'
 [light-blue]tag Order[/][gray].xda5562[/]
 [green]+[/] [magenta]label[/]
     [gray bold]M~B+0000[/] [yellow]~~~[/] [green]"sales"[/] node#order::tags > * → [gray link]main.ctts:27:22[/]

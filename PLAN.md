@@ -21,8 +21,6 @@ becomes `.ctt`, as tools name their output folder after themselves (`.next`).
 Each task ends built and green. A move is pure renames, stopped for staging,
 then the rewrite of what names the moved files, as one task.
 
-- [ ] The same in `98-output`'s transcripts, their `$` lines; the runner then
-      reads `cttt` only.
 - [ ] Output: the run's own words say `cttt`. Specs: `98-output`'s transcripts
       and the CLI specs (hints, usage, `bake help` topics, the summary's verb,
       `baked 3 sheets`). Code: `Output::NextStepText`, `Help`, `CLI`.

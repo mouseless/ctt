@@ -1,11 +1,11 @@
-$ bake inspect source 'node#second'
+$ cttt inspect source 'node#second'
 node Second
 - marked
     M±B+0010 --- none node#second -> main.ctts:24:3
   X M±B+0000 +++ node#second -> main.ctts:22:3 X
                  i first and second are marked
 
-$ bake inspect source 'node#third::marked' --misses
+$ cttt inspect source 'node#third::marked' --misses
 node Third
 + marked
     M±B+0010 ... node#second -> main.ctts:24:3

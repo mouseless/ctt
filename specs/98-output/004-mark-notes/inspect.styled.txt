@@ -1,4 +1,4 @@
-$ bake inspect source 'child::dangerous' --misses
+$ cttt inspect source 'child::dangerous' --misses
 [light-blue]child Order.Delete[/]
 [green]+[/] [magenta]dangerous[/]
     [gray bold]M±B+0000[/] [green]+++[/] node.entity child#delete → [gray link]main.ctts:39:3[/]

@@ -1,10 +1,10 @@
-$ bake inspect source 'node#order'
+$ cttt inspect source 'node#order'
 [light-blue]node Order[/]
 [green]+[/] [magenta]held[/]
     [gray bold]M±B+0000[/] [green]+++[/] node#order → [gray link]main.ctts:26:3[/]
                  [cyan bold]i[/] [gray italic]orders get a route[/]
 
-$ bake inspect source 'held'
+$ cttt inspect source 'held'
 [light-blue]held Order[/][gray].xa0d529[/]
 [green]+[/] [magenta]path[/]
     [gray bold]M~B+0000[/] [yellow]~~~[/] [green]"orders"[/] node#order::held > * → [gray link]main.ctts:27:11[/]

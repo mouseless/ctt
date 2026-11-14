@@ -46,8 +46,7 @@ record Inquiry, command : String, question : Bake::Output::Question, extra : Boo
 
 def inquiry(command : String) : Inquiry
   words = Process.parse_arguments(command)
-  # TEMP: `bake` until every case writes `cttt`.
-  raise "Not an inspect command: #{command}" unless words[1]? == "inspect" && words[0].in?("bake", "cttt")
+  raise "Not an inspect command: #{command}" unless words[0, 2] == ["cttt", "inspect"]
 
   words = words[2..]
   limit = words.index("--limit").try { |at| words.delete_at(at, 2)[1].to_i }

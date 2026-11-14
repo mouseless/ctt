@@ -1,4 +1,4 @@
-$ bake inspect source 'node'
+$ cttt inspect source 'node'
 [light-blue]node Customer[/]
   [gray](no rules hit; --misses shows why)[/]
 [light-blue]node Order[/]
@@ -9,7 +9,7 @@ $ bake inspect source 'node'
 [light-blue]node Product[/]
   [gray](no rules hit; --misses shows why)[/]
 
-$ bake inspect source 'node::path' --misses
+$ cttt inspect source 'node::path' --misses
 [light-blue]node Customer[/]
 [green]+[/] [magenta]path[/]
     [gray bold]M~B+0000[/] [gray]...[/] node#product[[path]] → [gray link]main.ctts:25:3[/]

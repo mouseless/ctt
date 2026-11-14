@@ -1,4 +1,4 @@
-$ bake inspect source 'node#cancel::dangerous'
+$ cttt inspect source 'node#cancel::dangerous'
 node Cancel
 + dangerous
     M±O+0000 +++ node#cancel -> main.ctts:22:3

@@ -1,4 +1,4 @@
-$ bake inspect source 'node#themed'
+$ cttt inspect source 'node#themed'
 node Themed
 - marked
     T±B+0000 --- none node#themed -> main.ctts:23:3

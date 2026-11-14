@@ -1,4 +1,4 @@
-$ bake inspect source 'node'
+$ cttt inspect source 'node'
 node Order
 + tags
     M±B+0000 +++ node#order -> main.ctts:29:3
@@ -20,7 +20,7 @@ node Other
   X M~B+0000 ~~~ ["b","c"] node -> main.ctts:36:3 X
   X ##INIT## ~~~ ["a"] X
 
-$ bake inspect source 'tag'
+$ cttt inspect source 'tag'
 tag Order.xda5562
 + label
     M~B+0000 ~~~ "sales" node#order::tags > * -> main.ctts:27:22

@@ -1,13 +1,13 @@
-$ bake inspect source 'node#missing'
+$ cttt inspect source 'node#missing'
 node#missing
   (nothing matches)
 
-$ bake inspect source 'node::label' --misses
+$ cttt inspect source 'node::label' --misses
 node Plain
 - label
     (node has no label)
 
-$ bake inspect source 'node::rank' --misses
+$ cttt inspect source 'node::rank' --misses
 node Plain
 - rank
     (no rule gives rank)

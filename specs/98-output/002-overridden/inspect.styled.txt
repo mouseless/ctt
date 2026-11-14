@@ -1,4 +1,4 @@
-$ bake inspect source 'node#themed'
+$ cttt inspect source 'node#themed'
 [light-blue]node Themed[/]
 [red]-[/] [magenta]marked[/]
     [gray bold]T±B+0000[/] [red]---[/] [green]none[/] node#themed → [gray link]main.ctts:23:3[/]
