@@ -19,7 +19,7 @@
           value: true
           paths: [0]
           rule:
-            file: main.bake
+            file: main.ctts
             line: 22
             column: 3
             order: M±O+0000
@@ -31,7 +31,7 @@
           value: null
           paths: [0]
           rule:
-            file: main.bake
+            file: main.ctts
             line: 25
             column: 3
             order: M±B+0000

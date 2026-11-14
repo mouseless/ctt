@@ -1,17 +1,17 @@
 $ bake inspect source 'node#second'
 node Second
 - marked
-    M±B+0010 --- none node#second -> main.bake:24:3
-  X M±B+0000 +++ node#second -> main.bake:22:3 X
+    M±B+0010 --- none node#second -> main.ctts:24:3
+  X M±B+0000 +++ node#second -> main.ctts:22:3 X
                  i first and second are marked
 
 $ bake inspect source 'node#third::marked' --misses
 node Third
 + marked
-    M±B+0010 ... node#second -> main.bake:24:3
+    M±B+0010 ... node#second -> main.ctts:24:3
                  ! expected ID to be #second but it is #third
-    M±B+0000 +++ node#third -> main.bake:26:3
-    M±B+0000 ... node#first -> main.bake:22:3
+    M±B+0000 +++ node#third -> main.ctts:26:3
+    M±B+0000 ... node#first -> main.ctts:22:3
                  i first and second are marked
                  ! expected ID to be #first but it is #third
              ... node#second

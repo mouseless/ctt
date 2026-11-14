@@ -19,7 +19,7 @@
           value: null
           paths: [0]
           rule:
-            file: main.bake
+            file: main.ctts
             line: 24
             column: 3
             order: M±B+0010
@@ -31,7 +31,7 @@
           value: true
           paths: [1]
           rule:
-            file: main.bake
+            file: main.ctts
             line: 22
             column: 3
             order: M±B+0000
@@ -60,7 +60,7 @@
           expected: "expected ID to be #second but it is #third"
           paths: [0]
           rule:
-            file: main.bake
+            file: main.ctts
             line: 24
             column: 3
             order: M±B+0010
@@ -72,7 +72,7 @@
           value: true
           paths: [0]
           rule:
-            file: main.bake
+            file: main.ctts
             line: 26
             column: 3
             order: M±B+0000
@@ -84,7 +84,7 @@
           expected: "expected ID to be #first but it is #third"
           paths: [0]
           rule:
-            file: main.bake
+            file: main.ctts
             line: 22
             column: 3
             order: M±B+0000
@@ -96,7 +96,7 @@
           expected: "expected ID to be #second but it is #third"
           paths: [1]
           rule:
-            file: main.bake
+            file: main.ctts
             line: 22
             column: 3
             order: M±B+0000

@@ -21,9 +21,7 @@ themselves (`.next`).
 Each task ends built and green. A move is pure renames, stopped for staging,
 then the rewrite of what names the moved files, as one task.
 
-- [ ] Sheets to `.ctts` in `specs/98-output` and `99-not-supported`, with the
-      YAML and transcripts naming them.
-- [ ] The same in `sample/`, with the `Makefile`'s shows.
+- [ ] Sheets to `.ctts` in `sample/`, with the `Makefile`'s shows.
 - [ ] The same in `evals/baked-coverage/` and the probe's `debug/`,
       `reference/` and `reference-e/`, with their READMEs and
       `BAKED_COVERAGE`; the probe's `runs/` stay as history.

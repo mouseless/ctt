@@ -1,6 +1,6 @@
 $ bake inspect source 'node#themed'
 node Themed
 - marked
-    T±B+0000 --- none node#themed -> main.bake:23:3
+    T±B+0000 --- none node#themed -> main.ctts:23:3
                  i themes keep nodes plain
-  X M±B+0000 +++ node -> main.bake:25:3 X
+  X M±B+0000 +++ node -> main.ctts:25:3 X

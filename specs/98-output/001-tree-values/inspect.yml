@@ -22,7 +22,7 @@
           value: orders
           paths: [0]
           rule:
-            file: main.bake
+            file: main.ctts
             line: 22
             column: 3
             order: M~B+0000
@@ -60,7 +60,7 @@
           expected: "expected ID to be #product but it is #customer"
           paths: [0]
           rule:
-            file: main.bake
+            file: main.ctts
             line: 25
             column: 3
             order: M~B+0000
@@ -72,7 +72,7 @@
           expected: "expected ID to be #order but it is #customer"
           paths: [0]
           rule:
-            file: main.bake
+            file: main.ctts
             line: 22
             column: 3
             order: M~B+0000
@@ -92,7 +92,7 @@
           expected: "expected ID to be #product but it is #order"
           paths: [0]
           rule:
-            file: main.bake
+            file: main.ctts
             line: 25
             column: 3
             order: M~B+0000
@@ -104,7 +104,7 @@
           value: orders
           paths: [0]
           rule:
-            file: main.bake
+            file: main.ctts
             line: 22
             column: 3
             order: M~B+0000
@@ -130,7 +130,7 @@
           expected: "expected [path] but path is missing"
           paths: [0]
           rule:
-            file: main.bake
+            file: main.ctts
             line: 25
             column: 3
             order: M~B+0000
@@ -142,7 +142,7 @@
           expected: "expected ID to be #order but it is #product"
           paths: [0]
           rule:
-            file: main.bake
+            file: main.ctts
             line: 22
             column: 3
             order: M~B+0000

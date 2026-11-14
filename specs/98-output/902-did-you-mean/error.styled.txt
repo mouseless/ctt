@@ -1,1 +1,1 @@
-[bold link]main.bake:4:3:[/] [red bold]error:[/] unknown setting 'out-dri'; did you mean 'out-dir'? [[unknown-name]]
+[bold link]main.ctts:4:3:[/] [red bold]error:[/] unknown setting 'out-dri'; did you mean 'out-dir'? [[unknown-name]]

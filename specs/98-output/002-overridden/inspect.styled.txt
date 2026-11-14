@@ -1,6 +1,6 @@
 $ bake inspect source 'node#themed'
 [light-blue]node Themed[/]
 [red]-[/] [magenta]marked[/]
-    [gray bold]T±B+0000[/] [red]---[/] [green]none[/] node#themed → [gray link]main.bake:23:3[/]
+    [gray bold]T±B+0000[/] [red]---[/] [green]none[/] node#themed → [gray link]main.ctts:23:3[/]
                  [cyan bold]i[/] [gray italic]themes keep nodes plain[/]
-    [gray strike]M±B+0000 +++ node → [/][gray strike link]main.bake:25:3[/]
+    [gray strike]M±B+0000 +++ node → [/][gray strike link]main.ctts:25:3[/]

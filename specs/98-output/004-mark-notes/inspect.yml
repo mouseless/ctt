@@ -20,7 +20,7 @@
           value: true
           paths: [0]
           rule:
-            file: main.bake
+            file: main.ctts
             line: 39
             column: 3
             order: M±B+0000
@@ -40,7 +40,7 @@
           expected: "expected ID to be #delete but it is #cancel"
           paths: [0]
           rule:
-            file: main.bake
+            file: main.ctts
             line: 39
             column: 3
             order: M±B+0000
@@ -60,7 +60,7 @@
           expected: expected an ancestor to match node.entity but none does
           paths: [0]
           rule:
-            file: main.bake
+            file: main.ctts
             line: 39
             column: 3
             order: M±B+0000

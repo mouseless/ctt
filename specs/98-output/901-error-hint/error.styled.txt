@@ -1,2 +1,2 @@
-[bold link]main.bake:12:5:[/] [red bold]error:[/] held 'Order.xa0d529' is missing 'path', but the schema requires it [[required-missing]]
+[bold link]main.ctts:12:5:[/] [red bold]error:[/] held 'Order.xa0d529' is missing 'path', but the schema requires it [[required-missing]]
 [cyan]hint:[/] bake inspect source 'Order.xa0d529::path' --id --misses

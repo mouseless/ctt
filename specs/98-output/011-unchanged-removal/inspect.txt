@@ -1,8 +1,8 @@
 $ bake inspect source 'node#cancel::dangerous'
 node Cancel
 + dangerous
-    M±O+0000 +++ node#cancel -> main.bake:22:3
+    M±O+0000 +++ node#cancel -> main.ctts:22:3
                  i the mark is an override, so it runs after the removal
-  X M±B+0000 --- none node#cancel -> main.bake:25:3 X
+  X M±B+0000 --- none node#cancel -> main.ctts:25:3 X
                  i a cancelled node can be reopened
                  ! nothing changed
