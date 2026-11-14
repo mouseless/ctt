@@ -50,7 +50,13 @@ module Ctt::Transforming
 
       if twin = targets.find { |target| !target.twins.empty? }
         count = twin.twins.size + 1
-        return errors << Domain::AmbiguousRefError.new(value.position, twin.ref_id, count, twin.node_type.keyword, step.name)
+        return errors << Domain::AmbiguousRefError.new(
+          value.position,
+          twin.ref_id,
+          count,
+          twin.node_type.keyword,
+          step.name,
+        )
       end
 
       targets = node.referenced(field) | targets if list

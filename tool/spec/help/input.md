@@ -6,6 +6,9 @@ whose text names a file is the command alone: see [cli.md](../docs/cli.md), and
 [lang/](README.md). Any other keeps its text: [cttl.ebnf.md](cttl.ebnf.md),
 a [section](#tables) and a [site](https://example.com).
 
+A reference link takes its target from below, as [Rule][rule] does, and so does
+a shortcut one: [export.md].
+
 ## Tables
 
 | Concept         | What it is |
@@ -83,3 +86,6 @@ Inline code, `@source`, keeps its backticks.
 
 - [Rule](rule.md)
 - [Functions](function.md#select)
+
+[rule]: rule.md
+[export.md]: export.md

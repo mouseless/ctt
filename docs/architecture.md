@@ -566,6 +566,8 @@ output:
 | a link to a carried doc | the `cttt help` command | the same                 |
 |                         | showing it              |                          |
 | any other link          | its text                | its text                 |
+| a reference link        | written inline first,   | the same                 |
+|                         | its definition dropped  |                          |
 | a table                 | realigned               | realigned                |
 | a paragraph a command   | refilled to 80 columns  | refilled                 |
 | widened                 |                         |                          |

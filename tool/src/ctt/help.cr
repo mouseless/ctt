@@ -41,7 +41,11 @@ module Ctt
     # The docs index, whose agents table says what an agent reads.
     INDEX = doc("docs/README.md")
 
-    LINK         = /(\()?\[([^\]\n]+)\]\(([^)\s]+)\)(\))?/
+    LINK = /(\()?\[([^\]\n]+)\]\(([^)\s]+)\)(\))?/
+    # A reference link's target, on a line of its own: `[label]: target`.
+    DEFINITION = /^\[([^\]\n]+)\]: (\S+)\n/m
+    # A reference link, `[text][label]`, or a shortcut one, `[label]`.
+    REFERENCE    = /\[([^\]\n]+)\](?:\[([^\]\n]+)\]|(?![(:\[]))/
     AGENTS_TABLE = /<details>.*?\n(\|.*?)\n\n(.*?)\n\n<\/details>/m
     CODE_BLOCK   = /^( *)```\w*\n(.*?)^\1```\n/m
     CSS_FENCE    = /^( *)```css$/m
@@ -65,12 +69,13 @@ module Ctt
     SEARCH_LIMIT = 3_000
     SNIPPET      = /``[^\n]+?``|`[^`\n]+`/
 
-    WIDTH        = 80
-    LIST_ITEM    = /^ *(?:[-*]|\d+\.) /
-    WORD         = /(?:'#{COMMAND} [^']*'|\S)+/
-    COMMAND      = "cttt help"
-    USAGE        = "#{COMMAND} <topic>"
-    FOLDER_INDEX = "/README.md"
+    WIDTH     = 80
+    LIST_ITEM = /^ *(?:[-*]|\d+\.) /
+    WORD      = /(?:'#{COMMAND} [^']*'|\S)+/
+    COMMAND   = "cttt help"
+    USAGE     = "#{COMMAND} <topic>"
+    # The language's index, whose links mean the topics.
+    TOPICS_INDEX = "lang/README.md"
 
     # The topics a reader can open: an agent's have an agents' version,
     # people's a doc for people.
@@ -102,7 +107,7 @@ module Ctt
       topics = name ? [Help.find(name).not_nil!] : TOPICS
       found = topics.flat_map do |topic|
         doc = (@agent ? topic.agent : topic.human) || next [] of String
-        sections(doc.text).select { |section| wanted.all? { |word| section.downcase.includes?(word) } }
+        sections(inlined(doc.text)).select { |section| wanted.all? { |word| section.downcase.includes?(word) } }
           .map { |section| found_section(topic.name, doc, section) }
       end
       return nil if found.empty?
@@ -114,7 +119,8 @@ module Ctt
     # Sections too many to print: their headings alone, each with the command
     # printing its topic, so another word narrows them.
     private def headings(words : String, found : Array(String)) : String
-      "#{found.size} sections hold '#{words}'; add a word, or open one:\n" + found.join { |section| section.lines.first + "\n" }
+      "#{found.size} sections hold '#{words}'; add a word, or open one:\n" +
+        found.join { |section| section.lines.first + "\n" }
     end
 
     # A doc's markdown cut before each heading, a `#` line in code being none.
@@ -142,7 +148,7 @@ module Ctt
     # tables realigned, and for people, code and alerts as a terminal shows
     # them, styled when the paint is.
     def convert(doc : Doc) : String
-      text = wrapped(realigned(linked(doc)))
+      text = wrapped(realigned(linked(Doc.new(doc.path, inlined(doc.text)))))
 
       @agent ? as_cttl(text) : untagged(headed(marked(indented(snipped(text)))))
     end
@@ -294,7 +300,7 @@ module Ctt
     # prints, each with the rows continuing it, then the note under it and the
     # topics.
     private def agent_index : String
-      table = INDEX.text.match(AGENTS_TABLE).not_nil!
+      table = inlined(INDEX.text).match(AGENTS_TABLE).not_nil!
       head, _, *rows = table[1].lines
       kept = true
       rows = rows.map { |row| linked(row, Path[INDEX.path].parent) }.select do |row|
@@ -326,6 +332,22 @@ module Ctt
       ([lines.first, rule] + lines[1..]).join('\n')
     end
 
+    # Each reference link written inline, its definition dropped, so the rest
+    # reads one kind of link.
+    private def inlined(text : String) : String
+      targets = {} of String => String
+      text = text.gsub(DEFINITION) do |_, found|
+        targets[found[1].downcase] = found[2]
+        ""
+      end
+      return text if targets.empty?
+
+      text.gsub(REFERENCE) do |link, found|
+        target = targets[(found[2]? || found[1]).downcase]?
+        target ? "[#{found[1]}](#{target})" : link
+      end.rstrip + "\n"
+    end
+
     private def linked(doc : Doc) : String
       linked(doc.text, Path[doc.path].parent)
     end
@@ -350,8 +372,8 @@ module Ctt
     end
 
     # The command printing a link's target, if cttt carries it. Under an
-    # agent, a human doc with an agent version leads nowhere, but its folder's
-    # index still means the folder's topics.
+    # agent, a human doc with an agent version leads nowhere, but the
+    # language's index still means the topics.
     private def command_for(target : String, folder : Path) : String?
       return if target.starts_with?('#') || target.includes?("://")
 
@@ -359,7 +381,7 @@ module Ctt
       topic = topic_at(path) || return
       name = topic.name
       if @agent && topic.agent && topic.human.try(&.path) == path
-        return unless path.ends_with?(FOLDER_INDEX)
+        return unless path == TOPICS_INDEX
 
         name = "<topic>"
       end

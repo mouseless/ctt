@@ -10,7 +10,10 @@ module Ctt::Output
     # data, kept whole.
     def self.lean(data : JSON::Any) : JSON::Any
       if hash = data.as_h?
-        JSON::Any.new(hash.reject { |key, item| default?(key, item) }.to_h { |key, item| {key, key == "value" ? item : lean(item)} })
+        JSON::Any.new(
+          hash.reject { |key, item| default?(key, item) }
+            .to_h { |key, item| {key, key == "value" ? item : lean(item)} },
+        )
       elsif array = data.as_a?
         JSON::Any.new(array.map { |item| lean(item) })
       else

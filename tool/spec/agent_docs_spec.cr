@@ -12,7 +12,11 @@ AGENT_DOCS_SCHEMA = REPO / "lang" / "examples" / "source.schema.json"
 AGENT_DOCS_TREE = <<-JSON
   {
     "types": [
-      { "id": "Order", "properties": [{ "id": "Id" }, { "id": "Total" }], "methods": [{ "id": "Delete" }, { "id": "Cancel" }] },
+      {
+        "id": "Order",
+        "properties": [{ "id": "Id" }, { "id": "Total" }],
+        "methods": [{ "id": "Delete" }, { "id": "Cancel" }]
+      },
       { "id": "Customer", "methods": [{ "id": "Delete" }] }
     ]
   }

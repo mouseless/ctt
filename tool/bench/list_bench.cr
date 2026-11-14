@@ -64,7 +64,11 @@ end
   prefix = given ? "item#item#{ITEMS - 1}" : "item##{last.id.text[0, 7]}"
 
   {"item", prefix}.each do |selector|
-    File.write(folder / "main.ctts", %(@import source {\n  schema: "./schema.json";\n  tree: "./source.json";\n}\n\n@source {\n  #{selector} { flag: true; }\n}\n))
+    File.write(
+      folder / "main.ctts",
+      "@import source {\n  schema: \"./schema.json\";\n  tree: \"./source.json\";\n}\n\n" \
+      "@source {\n  #{selector} { flag: true; }\n}\n",
+    )
     rule = Ctt::Project.new((folder / "main.ctts").to_s)
     ready = rule.prepare(folder.to_s)
     measure("#{ITEMS} items, #{kind}: run '#{selector}'") { rule.run(ready) }

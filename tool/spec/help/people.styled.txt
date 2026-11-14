@@ -6,6 +6,9 @@ in parentheses. A link whose text names a file is the command alone: see
 'cttt help cli', and 'cttt help language'. Any other keeps its text:
 cttl.ebnf.md, a section and a site.
 
+A reference link takes its target from below, as Rule ('cttt help rule') does,
+and so does a shortcut one: 'cttt help export'.
+
 [light-blue bold]## Tables[/]
 
 | Concept                 | What it is |
