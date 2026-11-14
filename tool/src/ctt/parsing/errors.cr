@@ -62,9 +62,9 @@ module Ctt::Parsing
   sheet_error UnclosedCommentError < Diagnostics::SyntaxError, message: "unclosed comment"
   sheet_error UnclosedError < Diagnostics::SyntaxError, opener : String, message: "unclosed '#{opener}'"
   sheet_error UnclosedStringError < Diagnostics::SyntaxError, message: "unclosed string"
+  sheet_error UnexpectedCharacterError, char : Char, message: "unexpected character '#{char}'"
   sheet_error UnknownAtRuleError < Diagnostics::UnknownNameError, name : String, names : Enumerable(String),
     message: "unknown at-rule '#{name}'#{Diagnostics::Hint.for(name, names)}"
   sheet_error UnknownFunctionError < Diagnostics::UnknownNameError, name : String, names : Enumerable(String),
     message: "unknown function '#{name}'#{Diagnostics::Hint.for(name, names)}"
-  sheet_error UnexpectedCharacterError, char : Char, message: "unexpected character '#{char}'"
 end

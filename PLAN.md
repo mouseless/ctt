@@ -3,27 +3,12 @@
 The item in progress, from the language maturization milestone of
 [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** the findings, the item's last task.
+**Pick up here:** the start of this item: its tasks, specs first.
 
-## ctt: Rename to CTT
+## ctt: CI on Windows
 
-The project's name becomes CTT: Cihan's Tricky Translator, CSS-like Tree
-Transformer, Convention-based Typed Transducer and Cascading Two-pass Traverser,
-every reading meant. Everything that carries the name today changes with it: the
-repo, the docs' few mentions of it, the tool and its binary, `cttt` (CTT Tool);
-the library, the project's, as its shard `ctt` and module `Ctt`
-(`tool/src/ctt/`), and the variables (`CTT_*`); the language, `cttl`; and sheets
-take `.ctts`, the entry sheet `main.ctts`. The default `out-dir`, `.baked`,
-becomes `.ctt`, as tools name their output folder after themselves (`.next`).
-
-### Tasks
-
-Each task ends built and green. A move is pure renames, stopped for staging,
-then the rewrite of what names the moved files, as one task.
-
-- [ ] Findings, refactors left out of the rename, each to weigh after it:
-      - `parsing/errors.cr`: `UnexpectedCharacterError` sits after the
-        `Unknown...` errors, out of alphabetical order.
+Check cttt on Windows in CI: the build and the suite run there too, and what
+breaks gets fixed.
 
 ---
 

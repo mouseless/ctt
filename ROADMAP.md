@@ -11,11 +11,6 @@ without, and its result steers product maturization.
 The item in progress is in [PLAN.md](PLAN.md), not here; every eval run adds its
 agent's spec gaps to it.
 
-## ctt: CI on Windows
-
-Check cttt on Windows in CI: the build and the suite run there too, and what
-breaks gets fixed.
-
 ## ctt: Source Gaps
 
 Settle in [lang/](lang/README.md) what the coverage check
