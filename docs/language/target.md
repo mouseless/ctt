@@ -109,7 +109,7 @@ A rule reaching a node hits what's there however it got there, built in place or
 by another rule, whenever it's built.
 
 Data and action types (`context-data`, `remote-action`, ...) come from the
-component dump, `components.bake` ([Packages](../packages.md#npm)), like any
+component dump, `components.ctts` ([Packages](../packages.md#npm)), like any
 other; the language names none.
 
 ---

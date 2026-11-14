@@ -1,9 +1,9 @@
 # CLI
 
 ```sh
-bake                                   # bake main.bake in this folder
-bake app                               # bake app/main.bake
-bake ./theme.bake                      # bake another entry sheet
+bake                                   # bake main.ctts in this folder
+bake app                               # bake app/main.ctts
+bake ./theme.ctts                      # bake another entry sheet
 bake --dry                             # everything but writing files
 bake check                             # check the sheets only: fast, for every change
 bake inspect source Order --id         # what Order got, and why
@@ -18,7 +18,7 @@ bake [<entry>] [run] [--dry] [options]
 bake [<entry>] inspect <pass> <selector> [--id] [--misses] [--limit <n>] [options]
 bake [<entry>] check [--skip-functions] [options]
       │
-      └ a sheet, or a folder holding main.bake; the current folder by default
+      └ a sheet, or a folder holding main.ctts; the current folder by default
 ```
 
 `run`, the default, writes what the sheets' [`@export`](language/export.md)s
@@ -129,12 +129,12 @@ up in each `--lib`, then `BAKE_LIB` (split like `PATH`).
 
 ```text
 $ bake
-main.bake:8:36: warning: no tier 'compliance', so audit goes last [missing-index-entry]   ← stderr: problems first
+main.ctts:8:36: warning: no tier 'compliance', so audit goes last [missing-index-entry]   ← stderr: problems first
 wrote .ctt/pages.json                                                                      ← stdout: the result
 baked 3 sheets into 1 file in 1.1 ms                                                      ← stderr: a summary
 
 $ bake
-main.bake:13:3: error: page 'Order' is missing 'path', but the schema requires it [required-missing]
+main.ctts:13:3: error: page 'Order' is missing 'path', but the schema requires it [required-missing]
 hint: bake inspect target 'page#order::path' --misses  ← a next step
 ```
 

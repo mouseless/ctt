@@ -47,7 +47,7 @@ both recording their time. The CLI builds a `Project` from the entry sheet, the
 spec runner one per corpus case, so tests run exactly like real projects:
 
 ```text
-main.bake ─▶ Bundle ─┬─▶ Settings ──┬─▶ Compiler ─▶ Program ─┬─▶ Result ─▶ CLI
+main.ctts ─▶ Bundle ─┬─▶ Settings ──┬─▶ Compiler ─▶ Program ─┬─▶ Result ─▶ CLI
                      ├──────────────┤                        │
                      ├─▶ Sources ─┬─╯                        │
                      │            ╰─▶ Tree ──────────────────╯

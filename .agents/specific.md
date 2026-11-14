@@ -8,7 +8,7 @@ Crystal's in [.agents/crystal.md](crystal.md).
 Bake: a CTT, Cihan's Tricky Translator, CSS-like Tree Transformer,
 Convention-based Typed Transducer and Cascading Two-pass Traverser, every
 reading meant, and CTT the name to come. Its cascading rules, in sheets
-(`.bake`), compile at build time into a code generator's conventions, replacing
+(`.ctts`), compile at build time into a code generator's conventions, replacing
 C# conventions. This repo holds the spec and the one implementation, in Crystal:
 sheets and a JSON source tree in, JSON out; it never loads C#.
 
@@ -56,7 +56,7 @@ around it.
 
 The name may change, so docs prose says it as little as possible: "the
 language", and a run or a build for what the tool does ("the run warns"), never
-"bake warns". Commands, `.bake` files and titles keep it. Docs prose writes "ID"
+"bake warns". Commands, `.ctts` files and titles keep it. Docs prose writes "ID"
 and "ref ID" (a node's IDs joined with `.`), never "id" or "full id"; code keeps
 `id`.
 
@@ -123,7 +123,7 @@ links its section, `errors.md#unknown-name`, never the page; a new error gets
 its section.
 
 A section has one sample, in this order: when it occurs, then the faulty code,
-the messages the run prints, pointing at the faulty token (`main.bake:1:8:
+the messages the run prints, pointing at the faulty token (`main.ctts:1:8:
 error: ... [unknown-attribute]`, gcc's form, so editors' quickfix lists read
 it), then the fix, as code where one fits, else prose. A new case melts into
 that sample: a line in its faulty code, its message, its line in the fix. One
@@ -169,17 +169,17 @@ Each case is a folder, run as a bare `bake` in it, like a real project:
 
 ```text
 specs/source.schema.json     the literal source schema most cases share
-specs/layers.bake            the tiers and levels the order cases share
+specs/layers.ctts            the tiers and levels the order cases share
 specs/00-sheet/101-require/
-  main.bake                  the entry sheet; requires base.bake
-  base.bake                  a sheet it requires; imports the source schema, tree
+  main.ctts                  the entry sheet; requires base.ctts
+  base.ctts                  a sheet it requires; imports the source schema, tree
   source.json                the source tree it imports
   tree.yml                   the trees as the run leaves them, by name
   inspect.yml                optional; inspect commands and their answers
   warnings.yml               optional; the run's warnings, as diagnostics
 
 specs/00-sheet/902-unclosed-rule/
-  main.bake
+  main.ctts
   error.yml                  the expected error, as a diagnostic
 ```
 
@@ -206,7 +206,7 @@ specs/00-sheet/902-unclosed-rule/
   `01-tree`. A case's files and folders say what they hold: its source tree is
   `source.json`, its own schema `source.schema.json`; several trees go in
   `sources/`, required sheets in `sheets/`.
-- A case's `main.bake` opens with its intention, one short sentence in a
+- A case's `main.ctts` opens with its intention, one short sentence in a
   comment, then a blank line (`/* CASE: A rule nested in another selects from
   its parent's nodes. */`), as its folder's name alone doesn't say it; its
   rules' comments are side notes, beside the line they're about, never above it,

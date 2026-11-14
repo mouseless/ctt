@@ -4,7 +4,7 @@
 >
 > Not built yet: a name in backticks escaping a keyword, `` `any` ``.
 
-A sheet is a `.bake` file. A run starts from one entry sheet, `main.bake` unless
+A sheet is a `.ctts` file. A run starts from one entry sheet, `main.ctts` unless
 the command line names another, and reads every sheet it requires; sheets are
 its only input. Each statement is an at-rule, at the top level, in any order:
 
@@ -96,7 +96,7 @@ pages of their own: [Config](config.md), [Layer](layer.md), [Import](import.md),
 
 ```css
 @require "@acme/theme/**";  /* from a search path */
-@require "./base";          /* base.bake, next to this sheet */
+@require "./base";          /* base.ctts, next to this sheet */
 @require "./theme/*";       /* every sheet in theme/, in path order */
 @require "./theme/**";      /* every sheet below theme/, in path order */
 ```
@@ -105,14 +105,14 @@ A require applies right where it stands, depth first, as Crystal's `require`
 does, and reads each sheet once, so cycles end by themselves:
 
 ```text
-main.bake
-├─ @require "./base"         base.bake applies here
-│  └─ @require "./common"      common.bake, then the rest of base.bake
-├─ @require "./theme/*"      theme/a.bake, then theme/b.bake
+main.ctts
+├─ @require "./base"         base.ctts applies here
+│  └─ @require "./common"      common.ctts, then the rest of base.ctts
+├─ @require "./theme/*"      theme/a.ctts, then theme/b.ctts
 └─ @require "./base"         nothing: a sheet is read once, at its first require
 ```
 
-`.bake` may be left out. Every sheet is read before any rule runs, so what one
+`.ctts` may be left out. Every sheet is read before any rule runs, so what one
 sheet declares is visible from every other, wherever it stands.
 
 ### Search paths
@@ -125,8 +125,8 @@ packages live in `node_modules` and an `import "lodash"` finds them there.
 
 ```sh
 # one path
-bake --lib ./node_modules                  # @acme/theme is ./node_modules/@acme/theme.bake
-BAKE_LIB=~/bake-lib bake                   # or ~/bake-lib/@acme/theme.bake
+bake --lib ./node_modules                  # @acme/theme is ./node_modules/@acme/theme.ctts
+BAKE_LIB=~/bake-lib bake                   # or ~/bake-lib/@acme/theme.ctts
 
 # multiple paths
 bake --lib ./node_modules --lib ./vendor   # tried in that order
@@ -163,12 +163,12 @@ takes nothing, but for a schema import, where it's a build
 [error](errors.md#missing-file):
 
 ```text
-./rules/*        every sheet in rules/: @require adds .bake, ./rules/*.bake
+./rules/*        every sheet in rules/: @require adds .ctts, ./rules/*.ctts
 ./data/*.json    * within a name
 ./modules/**     any depth below modules/, its own files included
 ```
 
-So `sheets/later/b.bake` comes before `sheets/z.bake`.
+So `sheets/later/b.ctts` comes before `sheets/z.ctts`.
 
 ## Comments
 

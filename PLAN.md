@@ -21,7 +21,6 @@ themselves (`.next`).
 Each task ends built and green. A move is pure renames, stopped for staging,
 then the rewrite of what names the moved files, as one task.
 
-- [ ] Docs name `.ctts`: every `main.bake` and `.bake` in `docs/`.
 - [ ] Drop `.bake`: `Project::ENTRIES` and `Bundle::EXTENSIONS` go,
       `Project::ENTRY` becomes `main.ctts` and the extension `.ctts`; the CLI's
       messages and the CLI specs' descriptions name `main.ctts`, the two

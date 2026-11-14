@@ -10,7 +10,7 @@
   ID](../language/tree.md#ref-id), `Order.Cancel`. A pseudo-node ending it picks
   one attribute, even on a node lacking it: `'method#cancel::dangerous'`,
   `'type#order > ui-route::path'`. A rule's location in place of the selector,
-  `bake inspect source rules/base.bake:8:3`, answers for what that rule touched;
+  `bake inspect source rules/base.ctts:8:3`, answers for what that rule touched;
   the pass is always given.
 
 ## Answer
@@ -36,7 +36,7 @@ answers:
         expected: "expected ID to be #remove but it is #delete"
         paths: [0]
         rule:
-          file: main.bake
+          file: main.ctts
           line: 21
           column: 3
           order: M±B+0000
@@ -47,7 +47,7 @@ answers:
         value: true
         paths: [0]
         rule:
-          file: main.bake
+          file: main.ctts
           line: 20
           column: 3
           order: M±B+0000

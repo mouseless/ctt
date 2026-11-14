@@ -19,7 +19,7 @@ bake help [<topic>] [--search <words>]
   headings alone: add a word, or open one topic.
 - `check` checks the sheets and schemas without importing trees or running
   rules: fast, for every change.
-- `<entry>`: a sheet, or a folder holding `main.bake`; the current folder by
+- `<entry>`: a sheet, or a folder holding `main.ctts`; the current folder by
   default. A command word is always the command: `./run` for a folder `run`.
 - `--mode production` turns warnings into errors; `--lib <dir>` (repeats, then
   `BAKE_LIB`) is where requires and imports not starting with `./`, `../` or `/`
@@ -33,7 +33,7 @@ person reads, never for an agent. `--format json` prints the same data as JSON.
 ```yaml
 diagnostics:
 - code: required-missing
-  file: main.bake
+  file: main.ctts
   line: 10
   column: 5
   severity: error

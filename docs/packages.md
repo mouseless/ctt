@@ -13,7 +13,7 @@ host answering calls asynchronously by request ID, and dumps metadata:
 | Package | Dumps                               |
 | ------- | ----------------------------------- |
 | .NET    | assemblies to `model.json`          |
-| npm     | Vue components to `components.bake` |
+| npm     | Vue components to `components.ctts` |
 
 Build integration and watch mode (MSBuild targets, a Vite plugin) belong to the
 caller; baked provides them for its users.
@@ -65,7 +65,7 @@ A package exposes `bake`; platform binaries ship as per-platform optional
 dependencies, as esbuild does. `--functions <file>` imports a JS module and
 registers its exports.
 
-The component dump writes `components.bake`, a `@target schema`, from Vue
+The component dump writes `components.ctts`, a `@target schema`, from Vue
 component metadata; the file is committed. Open: how `.vue` marks a field's kind
 and a list (proposal: a JSDoc tag in `defineSlots`, `/** @bake column* */`, if
 vue-component-meta passes slot tags; untagged is `any?`), emits from

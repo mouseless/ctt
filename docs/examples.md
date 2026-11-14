@@ -208,7 +208,7 @@ the class named after its plural; a query's page lists its entity's updater
 methods as action buttons, and those buttons get labels.
 
 ```css
-@require "./base.bake";          /* shared rules, in sheets of their own */
+@require "./base.ctts";          /* shared rules, in sheets of their own */
 
 @config { source-id: "name"; }   /* source.json names its nodes */
 
@@ -290,7 +290,7 @@ shows in the diff, ready to translate. An app keeps it next to its entry sheet,
 or takes it from a package on a [search path](language/sheet.md#search-paths).
 
 ```css
-/* locale.bake */
+/* locale.ctts */
 @config { --locale-keys: empty !default; }
 
 @source schema {
@@ -321,7 +321,7 @@ or takes it from a package on a [search path](language/sheet.md#search-paths).
 An app requires it and adds the keys it uses, in source or target rules:
 
 ```css
-@require "./locale.bake";
+@require "./locale.ctts";
 
 @target {
   page { title: add(--locale-keys, attr(name)); }

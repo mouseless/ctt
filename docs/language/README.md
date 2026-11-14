@@ -1,6 +1,6 @@
 # Language Specification
 
-A rule sheet (`.bake`) is a CSS-like file that transforms a source tree into a
+A rule sheet (`.ctts`) is a CSS-like file that transforms a source tree into a
 target tree: what an application has into what a generator needs. Rules pick
 nodes as CSS picks elements, and a later rule overrides an earlier one.
 
@@ -158,7 +158,7 @@ The target tree it builds, a page with a table:
 
 ## Key Concepts
 
-- [Sheet](sheet.md): a `.bake` file, like the one above
+- [Sheet](sheet.md): a `.ctts` file, like the one above
 - [Tree](tree.md): JSON data made of nodes, the source in and the target out
 - [Schema](schema.md): a tree's shape, what its nodes and attributes may be
 - [Attribute](attribute.md): a node's named value

@@ -9,7 +9,7 @@ bake inspect source Order.Cancel --id                     # one node, by ref ID
 bake inspect source 'method#approve::dangerous' --misses  # why approve isn't dangerous
 bake inspect source 'class#order ui-route::path'          # one attribute's history
 bake inspect source '*' --misses > all.log                # everything, for every node
-bake inspect source rules/base.bake:8:3                   # what one rule touched
+bake inspect source rules/base.ctts:8:3                   # what one rule touched
 ```
 
 ```text
@@ -30,12 +30,12 @@ selector, not a comma list: run it once per selector.
 $ bake inspect source Order.Cancel --id
 method Order.Cancel                     ← the node: type, ref ID
 + command                               ← an attribute: + it has it, - it doesn't
-    M±B+0000 +++ class.entity method#cancel -> rules/domain.bake:9:3
+    M±B+0000 +++ class.entity method#cancel -> rules/domain.ctts:9:3
                  i state changes on entities are commands
 - dangerous
-    M±O+0000 --- class#order method#cancel -> rules/overrides.bake:3:3
+    M±O+0000 --- class#order method#cancel -> rules/overrides.ctts:3:3
                  i can be reopened
-  X M±B+0000 +++ class.entity method#cancel -> rules/domain.bake:14:3 X
+  X M±B+0000 +++ class.entity method#cancel -> rules/domain.ctts:14:3 X
   │              i can't be undone
   └ struck: overridden by the line above it
 ```
@@ -43,7 +43,7 @@ method Order.Cancel                     ← the node: type, ref ID
 Lines are newest first; the top one won. Each reads:
 
 ```text
-M±O+0000 --- class#order method#cancel -> rules/overrides.bake:3:3
+M±O+0000 --- class#order method#cancel -> rules/overrides.ctts:3:3
 │        │   │                            └ where the rule is
 │        │   └ its selector
 │        └ +++ built or mapped  --- none or excluded  ~~~ configured  ... missed
@@ -73,14 +73,14 @@ A miss says what the rule expected, in selector syntax:
 $ bake inspect source 'class#order ui-route::path'
 ui-route Order.xd70be5
 + path
-    M~O+0000 ~~~ "orders" class#order ui-route -> rules/overrides.bake:3:3
-  X M~B+0000 ~~~ "order" class.entity ui-route -> rules/domain.bake:8:3 X
+    M~O+0000 ~~~ "orders" class#order ui-route -> rules/overrides.ctts:3:3
+  X M~B+0000 ~~~ "order" class.entity ui-route -> rules/domain.ctts:8:3 X
   X ##INIT## ~~~ "ord" X                ← what the tree had
 
 $ bake inspect source 'class#order-line::entity' --misses
 class OrderLine
 - entity
-    M±B+0000 ... class#order-lines -> rules/base.bake:8:3
+    M±B+0000 ... class#order-lines -> rules/base.ctts:8:3
                  i everything persisted is an entity
                  ! expected ID to be #order-lines but it is #order-line
 ```
@@ -171,17 +171,17 @@ $ bake inspect target 'page#orders data-table:method'
 page#orders::component > data-panel::content > data-table#list
   (method Orders.List)
 + rows
-    T~B+0000 ~~~ 20 data-table -> rules/theme.bake:4:3
-  X M~B+0000 ~~~ 10 data-table:method -> rules/ui.bake:20:3 X
+    T~B+0000 ~~~ 20 data-table -> rules/theme.ctts:4:3
+  X M~B+0000 ~~~ 10 data-table:method -> rules/ui.ctts:20:3 X
 
 $ bake inspect map 'page#orders data-table:method::columns'
 page#orders::component > data-panel::content > data-table#list::columns
   (method Orders.List)
 + property Order.Name
-    M±B+0000 +++ data-table:method::columns -> rules/map.bake:3:3
+    M±B+0000 +++ data-table:method::columns -> rules/map.ctts:3:3
 - property Order.Notes
-    M±B+0000 --- page#orders data-table -> rules/map.bake:9:3
-  X M±B+0000 +++ data-table:method::columns -> rules/map.bake:3:3 X
+    M±B+0000 --- page#orders data-table -> rules/map.ctts:9:3
+  X M±B+0000 +++ data-table:method::columns -> rules/map.ctts:3:3 X
 ```
 
 A path past 80 columns keeps its first step and its last two, `...` between

@@ -37,10 +37,10 @@ for when a task needs it. It sums up the full spec, which wins on any conflict.
 @require "./rules/*";
 ```
 
-- The entry sheet is `main.bake`. At-rules come in any order, in any sheet;
+- The entry sheet is `main.ctts`. At-rules come in any order, in any sheet;
   every sheet is read before any rule runs. An unknown at-rule is an error,
   `unknown-name`.
-- `@require "./x";` reads `x.bake` where it stands, depth first; `*` is a
+- `@require "./x";` reads `x.ctts` where it stands, depth first; `*` is a
   folder's sheets, `**` every sheet below, in path order. A sheet is read once.
   A path not starting with `./`, `../` or `/` is looked up in `--lib`, then
   `BAKE_LIB`. A path naming no file is an error, `missing-file`; a glob matching

@@ -40,8 +40,8 @@ its code:
 
 ```text
 $ bake
-main.bake:4:15: error: class has no attribute 'entty'; did you mean 'entity'? [unknown-attribute]
-main.bake:5:17: error: method has no attribute 'dangeros'; did you mean 'dangerous'? [unknown-attribute]
+main.ctts:4:15: error: class has no attribute 'entty'; did you mean 'entity'? [unknown-attribute]
+main.ctts:5:17: error: method has no attribute 'dangeros'; did you mean 'dangerous'? [unknown-attribute]
 ```
 
 The errors of a stage come in an order a run keeps: a schema or tree file's
@@ -96,7 +96,7 @@ class { aliases: ["Sale", "Purchase"]; }
 ```
 
 ```text
-main.bake:1:18: error: a list takes no brackets; separate its values with commas [bracket-list]
+main.ctts:1:18: error: a list takes no brackets; separate its values with commas [bracket-list]
 ```
 
 Separate the values with commas:
@@ -117,8 +117,8 @@ class { note: exclude("Sale"); }
 ```
 
 ```text
-main.bake:1:16: error: 'title()' takes text, not the number 3 of 'rank' [call-failed]
-main.bake:2:15: error: 'exclude()' takes items out of a list, and 'note' isn't one [call-failed]
+main.ctts:1:16: error: 'title()' takes text, not the number 3 of 'rank' [call-failed]
+main.ctts:2:15: error: 'exclude()' takes items out of a list, and 'note' isn't one [call-failed]
 ```
 
 Give the function what its [section](function.md) says it takes, here text and
@@ -141,7 +141,7 @@ method.api-action([http-method="GET"]):has(> parameter.from-body) {
 ```
 
 ```text
-main.bake:2:3: error: method 'Orders.Get': a GET action can't take a body [declared-error]
+main.ctts:2:3: error: method 'Orders.Get': a GET action can't take a body [declared-error]
 ```
 
 Change the tree or the rules so that no node matches, here by dropping the GET
@@ -157,7 +157,7 @@ class { & > & { rank: 1; } }
 ```
 
 ```text
-main.bake:1:13: error: '&' stands once in a selector [double-ampersand]
+main.ctts:1:13: error: '&' stands once in a selector [double-ampersand]
 ```
 
 Keep one `&`:
@@ -177,7 +177,7 @@ class#order { tags: { id: "new"; }, { id: "new"; }; }
 ```
 
 ```text
-main.bake:1:37: error: 'tags' already has an item 'new' [duplicate-id]
+main.ctts:1:37: error: 'tags' already has an item 'new' [duplicate-id]
 ```
 
 Give each item its own ID, or leave it out to have one generated:
@@ -203,9 +203,9 @@ class.label { note: "labelled"; }
 ```
 
 ```text
-main.bake:1:6: error: 'rank' is a number; '[rank]' tests its value [extension-selector]
-main.bake:2:6: error: 'label' is a relation; '..label' selects a class that has one [extension-selector]
-main.bake:3:1: warning: 'size' is a number on method; '[size]' tests its value [extension-selector]
+main.ctts:1:6: error: 'rank' is a number; '[rank]' tests its value [extension-selector]
+main.ctts:2:6: error: 'label' is a relation; '..label' selects a class that has one [extension-selector]
+main.ctts:3:1: warning: 'size' is a number on method; '[size]' tests its value [extension-selector]
 ```
 
 Write `[x]` or `..x`, or name the type where `x` is an extension:
@@ -255,7 +255,7 @@ class#order { id: "Purchase"; }
 ```
 
 ```text
-main.bake:1:15: error: 'id' is the node's ID and can't be given [id-edited]
+main.ctts:1:15: error: 'id' is the node's ID and can't be given [id-edited]
 ```
 
 Change the ID in the tree it comes from, or give it as a rule builds the node,
@@ -274,10 +274,10 @@ An export path with `.`, `..`, a leading `/` or a glob. Export paths are inside
 ```
 
 ```text
-main.bake:1:21: error: '../pages.json' leaves out-dir [invalid-export-path]
-main.bake:2:21: error: '/pages.json' leaves out-dir [invalid-export-path]
-main.bake:3:21: error: './pages.json' starts with './'; out-dir is where every path starts [invalid-export-path]
-main.bake:4:21: error: '*.json' is a glob; an export writes one file [invalid-export-path]
+main.ctts:1:21: error: '../pages.json' leaves out-dir [invalid-export-path]
+main.ctts:2:21: error: '/pages.json' leaves out-dir [invalid-export-path]
+main.ctts:3:21: error: './pages.json' starts with './'; out-dir is where every path starts [invalid-export-path]
+main.ctts:4:21: error: '*.json' is a glob; an export writes one file [invalid-export-path]
 ```
 
 Name the file inside `out-dir`, and set `out-dir` ([Config](config.md)) to move
@@ -327,10 +327,10 @@ string.
 ```
 
 ```text
-main.bake:3:12: error: 'flags' is a list of marks and needs a type [invalid-type]
-main.bake:4:20: error: 'defaults' is a list of marks and needs a type [invalid-type]
-main.bake:5:17: error: 'owner' is a mark and takes a primitive or a literal, not a method [invalid-type]
-main.bake:6:9: error: class's ID 'id' must be a string [invalid-type]
+main.ctts:3:12: error: 'flags' is a list of marks and needs a type [invalid-type]
+main.ctts:4:20: error: 'defaults' is a list of marks and needs a type [invalid-type]
+main.ctts:5:17: error: 'owner' is a mark and takes a primitive or a literal, not a method [invalid-type]
+main.ctts:6:9: error: class's ID 'id' must be a string [invalid-type]
 ```
 
 Give the marks a primitive, and the ID a string:
@@ -360,7 +360,7 @@ A name defined as both a tier and a level.
 ```
 
 ```text
-main.bake:3:11: error: 'theme' is already a tier; a layer is a tier or a level, not both [layer-on-both-axes]
+main.ctts:3:11: error: 'theme' is already a tier; a layer is a tier or a level, not both [layer-on-both-axes]
 ```
 
 Rename one of them:
@@ -380,21 +380,21 @@ any other is looked up in each `--lib`, then `BAKE_LIB`
 ([Sheet](sheet.md#paths)).
 
 ```css
-@require "./theme.bake";
+@require "./theme.ctts";
 @require "acme/theme";
 @import source schema "./schemas/*.json";
 ```
 
 ```text
-main.bake:1:10: error: no file './theme.bake' [missing-file]
-main.bake:2:10: error: no file 'acme/theme' in the search paths [missing-file]
-main.bake:3:23: error: no file matches './schemas/*.json' [missing-file]
+main.ctts:1:10: error: no file './theme.ctts' [missing-file]
+main.ctts:2:10: error: no file 'acme/theme' in the search paths [missing-file]
+main.ctts:3:23: error: no file matches './schemas/*.json' [missing-file]
 ```
 
 Correct the path, relative to the sheet, or add the search path holding it:
 
 ```css
-@require "./theme/base.bake";
+@require "./theme/base.ctts";
 ```
 
 ## `missing-index-entry`
@@ -407,7 +407,7 @@ goes last.
 ```
 
 ```text
-main.bake:1:38: warning: no tier 'mian', so 'theme' goes last; did you mean 'main'? [missing-index-entry]
+main.ctts:1:38: warning: no tier 'mian', so 'theme' goes last; did you mean 'main'? [missing-index-entry]
 ```
 
 Correct the name, or define the entry it names:
@@ -429,7 +429,7 @@ no target rule gives a node type
 ```
 
 ```text
-main.bake:2:10: error: 'component' of page 'Order' has no node type [missing-node-type]
+main.ctts:2:10: error: 'component' of page 'Order' has no node type [missing-node-type]
 ```
 
 Give it one in a target rule:
@@ -447,7 +447,7 @@ A tree, imported or written in place, with no schema for it.
 ```
 
 ```text
-main.bake:1:1: error: the source tree has no schema [missing-schema]
+main.ctts:1:1: error: the source tree has no schema [missing-schema]
 ```
 
 Import its schema, or write it in `@source schema` ([Schema](schema.md)):
@@ -473,8 +473,8 @@ names, types and values wait until it's built.
 ```
 
 ```text
-main.bake:1:26: error: 'plural()' is not supported yet [not-supported]
-main.bake:2:1: warning: '@map' is not supported yet; skipped [not-supported]
+main.ctts:1:26: error: 'plural()' is not supported yet [not-supported]
+main.ctts:2:1: warning: '@map' is not supported yet; skipped [not-supported]
 ```
 
 Leave the part out until it's built; the page's warning says what isn't.
@@ -488,7 +488,7 @@ class { rank: 1 !max+11; }
 ```
 
 ```text
-main.bake:1:18: error: 'max+11' is past the level's bounds, -5000 to +5000 [order-out-of-bounds]
+main.ctts:1:18: error: 'max+11' is past the level's bounds, -5000 to +5000 [order-out-of-bounds]
 ```
 
 Stay inside the level, up to its bounds; to come after all of it, use a later
@@ -523,8 +523,8 @@ warns, on purpose.
 ```
 
 ```text
-main.bake:2:8: warning: reads '.entity', which main.bake:3:3 marks later at the same order; give one of them an order to say which runs first [reads-later]
-main.bake:5:17: warning: reads 'path', which main.bake:4:27 edits after this build, in the configure phase; build it in a later tier [reads-later]
+main.ctts:2:8: warning: reads '.entity', which main.ctts:3:3 marks later at the same order; give one of them an order to say which runs first [reads-later]
+main.ctts:5:17: warning: reads 'path', which main.ctts:4:27 edits after this build, in the configure phase; build it in a later tier [reads-later]
 ```
 
 Give the reading rule a later order to see the write, or an earlier one when
@@ -562,9 +562,9 @@ attribute, the schema or the rule.
 ```
 
 ```text
-main.bake:2:10: error: page 'Order' is missing 'path', but the schema requires it [required-missing]
-main.bake:3:3: error: :root is missing 'title', but the schema requires it [required-missing]
-main.bake:7:17: error: class 'Order' is missing 'sort-by', but this rule requires it [required-missing]
+main.ctts:2:10: error: page 'Order' is missing 'path', but the schema requires it [required-missing]
+main.ctts:3:3: error: :root is missing 'title', but the schema requires it [required-missing]
+main.ctts:7:17: error: class 'Order' is missing 'sort-by', but this rule requires it [required-missing]
 ```
 
 Give it in a rule, `auto` with a default in its schema, or the value itself:
@@ -586,8 +586,8 @@ A tier or a level named `min`, `max`, `absolutemin`, `absolutemax`, `global` or
 ```
 
 ```text
-main.bake:1:17: error: 'max' is reserved for offsets [reserved-layer-name]
-main.bake:2:18: error: 'global' is reserved for orders [reserved-layer-name]
+main.ctts:1:17: error: 'max' is reserved for offsets [reserved-layer-name]
+main.ctts:2:18: error: 'global' is reserved for orders [reserved-layer-name]
 ```
 
 Rename it:
@@ -609,7 +609,7 @@ attribute of another type than the schema's ([Cross-link](cross-link.md#roles)).
 ```
 
 ```text
-main.bake:2:28: error: 'base' is both the relation and its role on class [role-conflict]
+main.ctts:2:28: error: 'base' is both the relation and its role on class [role-conflict]
 ```
 
 Give the role another name:
@@ -636,10 +636,10 @@ class[rank.ranked] { note: "ranked"; }
 ```
 
 ```text
-main.bake:1:14: error: 'entity' is a mark, not a node; selectors after it test nothing [selector-on-value]
-main.bake:2:16: error: 'keywords' is a list of marks, not nodes; selectors after it test nothing [selector-on-value]
-main.bake:3:11: error: 'rank' is a number, not a node; selectors after it test nothing [selector-on-value]
-main.bake:4:9: warning: 'ui-data' is a string on method, not a node; selectors after it test nothing [selector-on-value]
+main.ctts:1:14: error: 'entity' is a mark, not a node; selectors after it test nothing [selector-on-value]
+main.ctts:2:16: error: 'keywords' is a list of marks, not nodes; selectors after it test nothing [selector-on-value]
+main.ctts:3:11: error: 'rank' is a number, not a node; selectors after it test nothing [selector-on-value]
+main.ctts:4:9: warning: 'ui-data' is a string on method, not a node; selectors after it test nothing [selector-on-value]
 ```
 
 Test the value itself, or name the type where `x` holds a node:
@@ -660,7 +660,7 @@ property[ui-data[visible]] { note: "visible"; }
 ```
 
 ```text
-main.bake:1:18: error: '~' reads the source only; it can't select a target node [source-only-selector]
+main.ctts:1:18: error: '~' reads the source only; it can't select a target node [source-only-selector]
 ```
 
 Select on the source instead, such as a mark a source rule gives:
@@ -679,7 +679,7 @@ source node, `select()` included. It matches a target node by its source's type.
 ```
 
 ```text
-main.bake:1:11: error: write the type as a type selector, 'method', not ':method' [source-type-on-source]
+main.ctts:1:11: error: write the type as a type selector, 'method', not ':method' [source-type-on-source]
 ```
 
 Name the type with a type selector:
@@ -720,20 +720,20 @@ sheet: the errors before it stand, and nothing it leaves open is one.
 ```
 
 ```text
-main.bake:1:9: error: unclosed '{' [syntax-error]
-main.bake:2:24: error: expected ';' before '}' [syntax-error]
-main.bake:3:26: error: texts never join side by side; concat() joins them [syntax-error]
-main.bake:4:25: error: calls are prefix: write 'title(…)' [syntax-error]
-main.bake:5:28: error: 'auto' stands alone, not in a list [syntax-error]
-main.bake:6:28: error: 'exclude()' stands alone, not in a list [syntax-error]
-main.bake:7:15: error: expected whitespace after ':' [syntax-error]
-main.bake:8:33: error: '!default' goes before the order [syntax-error]
-main.bake:9:21: error: expected ']', found '=' [syntax-error]
-main.bake:10:14: error: write the type before '&', 'method&', not '&method' [syntax-error]
-main.bake:11:11: error: 'class' names a node type already; 'method&' can't add one [syntax-error]
-main.bake:12:3: error: a declaration goes in a rule's block [syntax-error]
-main.bake:13:10: error: expected a name right after '.' [syntax-error]
-main.bake:14:19: error: expected ':', found '.' [syntax-error]
+main.ctts:1:9: error: unclosed '{' [syntax-error]
+main.ctts:2:24: error: expected ';' before '}' [syntax-error]
+main.ctts:3:26: error: texts never join side by side; concat() joins them [syntax-error]
+main.ctts:4:25: error: calls are prefix: write 'title(…)' [syntax-error]
+main.ctts:5:28: error: 'auto' stands alone, not in a list [syntax-error]
+main.ctts:6:28: error: 'exclude()' stands alone, not in a list [syntax-error]
+main.ctts:7:15: error: expected whitespace after ':' [syntax-error]
+main.ctts:8:33: error: '!default' goes before the order [syntax-error]
+main.ctts:9:21: error: expected ']', found '=' [syntax-error]
+main.ctts:10:14: error: write the type before '&', 'method&', not '&method' [syntax-error]
+main.ctts:11:11: error: 'class' names a node type already; 'method&' can't add one [syntax-error]
+main.ctts:12:3: error: a declaration goes in a rule's block [syntax-error]
+main.ctts:13:10: error: expected a name right after '.' [syntax-error]
+main.ctts:14:19: error: expected ':', found '.' [syntax-error]
 ```
 
 Write what the message expects where it points:
@@ -766,7 +766,7 @@ class { label: select(property); }
 ```
 
 ```text
-main.bake:1:16: error: 'label' takes one property, not 3: 'Order.Id', 'Order.Name', 'Order.Code' [too-many-nodes]
+main.ctts:1:16: error: 'label' takes one property, not 3: 'Order.Id', 'Order.Name', 'Order.Code' [too-many-nodes]
 ```
 
 Pick one with `first()`:
@@ -785,7 +785,7 @@ page { path: "orders", "sales"; }
 ```
 
 ```text
-main.bake:1:14: error: 'path' takes one value, not 2, on page 'Order' [too-many-values]
+main.ctts:1:14: error: 'path' takes one value, not 2, on page 'Order' [too-many-values]
 ```
 
 Give one value, `first()` picking one of a list:
@@ -816,11 +816,11 @@ badge { visible: { text: "x"; } }
 ```
 
 ```text
-main.bake:1:17: error: 'width' takes a number, not a string [type-mismatch]
-main.bake:2:19: error: 'page-size' takes an integer, not 1.5 [type-mismatch]
-main.bake:3:27: error: 'aliases' takes a string, not a number [type-mismatch]
-main.bake:4:19: error: 'severity' is an enum and has no empty value [type-mismatch]
-main.bake:5:18: error: 'visible' takes a boolean, not a node [type-mismatch]
+main.ctts:1:17: error: 'width' takes a number, not a string [type-mismatch]
+main.ctts:2:19: error: 'page-size' takes an integer, not 1.5 [type-mismatch]
+main.ctts:3:27: error: 'aliases' takes a string, not a number [type-mismatch]
+main.ctts:4:19: error: 'severity' is an enum and has no empty value [type-mismatch]
+main.ctts:5:18: error: 'visible' takes a boolean, not a node [type-mismatch]
 ```
 
 Give a value of the attribute's type ([Attribute](attribute.md)):
@@ -844,7 +844,7 @@ class { title: 'Order'; }
 ```
 
 ```text
-main.bake:1:16: error: unexpected character ''' [unexpected-character]
+main.ctts:1:16: error: unexpected character ''' [unexpected-character]
 ```
 
 Text takes double quotes:
@@ -870,9 +870,9 @@ class::ui-rout > * { path: "orders"; }
 ```
 
 ```text
-main.bake:1:9: error: class has no attribute 'entty'; did you mean 'entity'? [unknown-attribute]
-main.bake:2:6: error: class has no attribute 'ui-rout'; did you mean 'ui-route'? [unknown-attribute]
-main.bake:3:2: error: no node type has an attribute 'ui-rout'; did you mean 'ui-route'? [unknown-attribute]
+main.ctts:1:9: error: class has no attribute 'entty'; did you mean 'entity'? [unknown-attribute]
+main.ctts:2:6: error: class has no attribute 'ui-rout'; did you mean 'ui-route'? [unknown-attribute]
+main.ctts:3:2: error: no node type has an attribute 'ui-rout'; did you mean 'ui-route'? [unknown-attribute]
 ```
 
 Correct the spelling, or declare the attribute in the node type's
@@ -916,11 +916,11 @@ Each [stage](#errors) stops the run, so these come over several runs, a stage
 at a time:
 
 ```text
-main.bake:11:1: error: unknown at-rule '@sorce'; did you mean '@source'? [unknown-name]
-main.bake:2:18: error: unknown type 'strng'; did you mean 'string'? [unknown-name]
-main.bake:12:11: error: unknown node type 'clas'; did you mean 'class'? The closest node types are class, card, list, grid and image (7 in all) [unknown-name]
-main.bake:13:11: error: unknown node type 'slider'; the closest node types are grid, list, class, card and image (7 in all) [unknown-name]
-main.bake:14:10: error: unknown tier or level 'them' [unknown-name]
+main.ctts:11:1: error: unknown at-rule '@sorce'; did you mean '@source'? [unknown-name]
+main.ctts:2:18: error: unknown type 'strng'; did you mean 'string'? [unknown-name]
+main.ctts:12:11: error: unknown node type 'clas'; did you mean 'class'? The closest node types are class, card, list, grid and image (7 in all) [unknown-name]
+main.ctts:13:11: error: unknown node type 'slider'; the closest node types are grid, list, class, card and image (7 in all) [unknown-name]
+main.ctts:14:10: error: unknown tier or level 'them' [unknown-name]
 ```
 
 Correct the spelling, or define the name: a node type in a [schema](schema.md),
@@ -950,8 +950,8 @@ class { title: orders; }
 ```
 
 ```text
-main.bake:1:12: error: expected a value, found 'get'; quote text, as in "get" [unquoted-text]
-main.bake:2:16: error: expected a value, found 'orders'; quote text, as in "orders" [unquoted-text]
+main.ctts:1:12: error: expected a value, found 'get'; quote text, as in "get" [unquoted-text]
+main.ctts:2:16: error: expected a value, found 'orders'; quote text, as in "orders" [unquoted-text]
 ```
 
 Quote it:
@@ -971,7 +971,7 @@ to. The message gives the system's reason.
 ```
 
 ```text
-main.bake:1:21: error: can't write '.ctt/pages.json': permission denied [write-failed]
+main.ctts:1:21: error: can't write '.ctt/pages.json': permission denied [write-failed]
 ```
 
 Make `out-dir` writable, or set it elsewhere ([Config](config.md)).
@@ -985,7 +985,7 @@ class { label: first(select(method)); }
 ```
 
 ```text
-main.bake:1:16: error: 'label' takes a property, not method 'Order.Cancel' [wrong-node-type]
+main.ctts:1:16: error: 'label' takes a property, not method 'Order.Cancel' [wrong-node-type]
 ```
 
 Select a node of the type its schema names:

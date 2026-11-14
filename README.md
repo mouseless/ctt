@@ -7,7 +7,7 @@
   ╰─ CSS-like ─────────╯  ╰─ Typed ────╯  ╰─ Traverser ───╯
 ```
 
-CTT turns a source tree into a target tree by running sheets (`.bake`) of
+CTT turns a source tree into a target tree by running sheets (`.ctts`) of
 cascading rules, in a CSS-like language of its own:
 
 ```text
@@ -26,7 +26,7 @@ Selectors pick nodes, as CSS picks elements, and declarations give their
 attributes values.
 
 The implementation, in Crystal, applies sheets to JSON trees and exports JSON. A
-run starts from one entry sheet, `main.bake` by default. This one turns a source
+run starts from one entry sheet, `main.ctts` by default. This one turns a source
 tree of classes, shaped by `source.schema.json`, into a target tree of pages.
 
 `source.json`:
@@ -46,7 +46,7 @@ tree of classes, shaped by `source.schema.json`, into a target tree of pages.
 }
 ```
 
-`main.bake`:
+`main.ctts`:
 
 ```css
 @import source {
@@ -121,7 +121,7 @@ $ bake inspect source 'property::hidden'
 
 property Order.Id
 + hidden
-    M±B+0000 +++ property#id -> main.bake:23:3
+    M±B+0000 +++ property#id -> main.ctts:23:3
                  i ids stay hidden
 property Order.Total
 - hidden
@@ -171,7 +171,7 @@ answers:
         value: true
         paths: [0]
         rule:
-          file: main.bake
+          file: main.ctts
           line: 23
           column: 3
           order: M±B+0000
@@ -199,8 +199,8 @@ says which to read first.
 ```sh
 make build                         # builds cli/bin/bake
 make test                          # the specs, the /specs corpus included
-cli/bin/bake                       # bakes main.bake in the current folder
-cli/bin/bake app run               # or app/main.bake
+cli/bin/bake                       # bakes main.ctts in the current folder
+cli/bin/bake app run               # or app/main.ctts
 make run                           # a menu of sample/ runs
 ```
 
