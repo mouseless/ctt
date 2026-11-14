@@ -1,3 +1,3 @@
-require "./bake"
+require "./ctt"
 
-exit Bake::CLI.new(ARGV).run
+exit Ctt::CLI.new(ARGV).run

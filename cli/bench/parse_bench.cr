@@ -1,4 +1,4 @@
-require "../src/bake"
+require "../src/ctt"
 
 def sheet(rules : Int32) : String
   String.build do |io|
@@ -13,10 +13,10 @@ end
 
 [100, 1_000, 10_000, 100_000].each do |rules|
   source = sheet(rules)
-  Bake::Parsing::Parser.parse(source, "warm.bake")
+  Ctt::Parsing::Parser.parse(source, "warm.ctts")
   runs = 20
   started = Time.instant
-  runs.times { Bake::Parsing::Parser.parse(source, "bench.bake") }
+  runs.times { Ctt::Parsing::Parser.parse(source, "bench.ctts") }
   elapsed = (Time.instant - started) / runs
   printf "%7d rules  %8d lines  %6.0f KB  %8.2f ms per parse\n",
     rules, source.count('\n'), source.bytesize / 1024.0, elapsed.total_milliseconds

@@ -187,7 +187,7 @@ right after another, e.g. a call's `(` or the name after `.`
 
 #### Symbols
 
-`Bake::Symbols` declares the tokenizer's symbols once; the tokenizer matches
+`Ctt::Symbols` declares the tokenizer's symbols once; the tokenizer matches
 them longest first, e.g. `::` is never two `:`, `..` never two `.`, `*=` never
 `*` and `=`.
 
@@ -503,7 +503,7 @@ becomes a warning.
 
 ### Errors
 
-Every error is a `Bake::Error`. `SheetError` points at a file, line and column;
+Every error is a `Ctt::Error`. `SheetError` points at a file, line and column;
 a located error such as `TreeError`, at a file only. Each error is its own class
 holding its message, in its folder's `errors.cr`.
 
@@ -586,18 +586,18 @@ converts each one as a doc of its own, headed by its topic.
 
 ## Where things live
 
-Each folder of `cli/src/bake/` is one namespace:
+Each folder of `cli/src/ctt/` is one namespace:
 
-| Folder         | Holds                                                 |
-| -------------- | ----------------------------------------------------- |
-| `parsing/`     | the tokenizer and the parsers                         |
-| `syntax/`      | what parsing produces: sheets, rules, selectors       |
-| `loading/`     | Prepare's reading: sheets, paths, settings, sources   |
-| `domain/`      | the schema, tree, nodes, IDs and naming               |
-| `selectors/`   | simple selectors                                      |
-| `functions/`   | the standard library's functions, a file each         |
-| `baking/`      | the compiler, program, layers, trace and result       |
-| `diagnostics/` | errors, warnings and "did you mean" hints             |
-| `output/`      | styling, answers and next steps as text, JSON or YAML |
+| Folder          | Holds                                                 |
+| --------------- | ----------------------------------------------------- |
+| `parsing/`      | the tokenizer and the parsers                         |
+| `syntax/`       | what parsing produces: sheets, rules, selectors       |
+| `loading/`      | Prepare's reading: sheets, paths, settings, sources   |
+| `domain/`       | the schema, tree, nodes, IDs and naming               |
+| `selectors/`    | simple selectors                                      |
+| `functions/`    | the standard library's functions, a file each         |
+| `transforming/` | the compiler, program, layers, trace and result       |
+| `diagnostics/`  | errors, warnings and "did you mean" hints             |
+| `output/`       | styling, answers and next steps as text, JSON or YAML |
 
 `CLI`, `Help`, `Project`, `Position` and `Error` sit at the root.

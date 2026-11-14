@@ -9,7 +9,7 @@ IGNORED_FIXTURES = Set(String).new
 BAKED_COVERAGE = Path[__DIR__].parent.parent / "evals" / "baked-coverage"
 
 def case_dirs : Array(Path)
-  Dir.glob((SPECS_ROOT / "**" / Bake::Project::ENTRY).to_s)
+  Dir.glob((SPECS_ROOT / "**" / Ctt::Project::ENTRY).to_s)
     .map { |entry| Path[entry].parent }
     .sort!
     .push(BAKED_COVERAGE) # TEMP
@@ -25,24 +25,24 @@ def error_case?(dir : Path) : Bool
   File.exists?(dir / "error.txt") || File.exists?(dir / "error.yml")
 end
 
-def project_in(dir : Path) : Bake::Project
-  Bake::Project.new(Bake::Project.entry_in(dir.to_s))
+def project_in(dir : Path) : Ctt::Project
+  Ctt::Project.new(Ctt::Project.entry_in(dir.to_s))
 end
 
-def run_case(dir : Path) : Bake::Baking::Result
+def run_case(dir : Path) : Ctt::Transforming::Result
   project_in(dir).run(relative_to: dir.to_s)
 end
 
 # The trees as the run leaves them, each one `tree.yml` expects, by name.
-def trees(run : Bake::Baking::Result, expected : JSON::Any) : JSON::Any
+def trees(run : Ctt::Transforming::Result, expected : JSON::Any) : JSON::Any
   JSON::Any.new(expected.as_h.keys.to_h { |name| {name, run.export(name) || JSON::Any.new(nil)} })
 end
 
 # One inspect command, as cases write it: `cttt inspect <pass> '<selector>'
 # [--id] [--misses] [--limit <lines>]`, split as a shell would; a rule's
 # location stands in for the selector.
-record Inquiry, command : String, question : Bake::Output::Question, extra : Bool = false,
-  limit : Int32 = Bake::Output::Explainer::LIMIT
+record Inquiry, command : String, question : Ctt::Output::Question, extra : Bool = false,
+  limit : Int32 = Ctt::Output::Explainer::LIMIT
 
 def inquiry(command : String) : Inquiry
   words = Process.parse_arguments(command)
@@ -52,14 +52,14 @@ def inquiry(command : String) : Inquiry
   limit = words.index("--limit").try { |at| words.delete_at(at, 2)[1].to_i }
   flags, positionals = words.partition(&.starts_with?("--"))
   target = positionals.shift
-  question = Bake::Output::Question.new(target, positionals[0], flags.includes?("--id"), flags.includes?("--misses"))
+  question = Ctt::Output::Question.new(target, positionals[0], flags.includes?("--id"), flags.includes?("--misses"))
 
-  Inquiry.new(command, question, positionals.size > 1, limit || Bake::Output::Explainer::LIMIT)
+  Inquiry.new(command, question, positionals.size > 1, limit || Ctt::Output::Explainer::LIMIT)
 end
 
 # The answer from the library, as the CLI prints it, so cases don't depend on
 # the CLI.
-def answer(dir : Path, asked : Inquiry) : Bake::Output::Answer
+def answer(dir : Path, asked : Inquiry) : Ctt::Output::Answer
   # The CLI's own rule: one selector, its `::x` the attribute asked about.
   raise "One selector, its ::x the attribute: #{asked.command}" if asked.extra
 
@@ -81,7 +81,7 @@ def transcripts(dir : Path, file : String) : Array({Inquiry, String})
 end
 
 def rendered(dir : Path, asked : Inquiry, styled : Bool) : String
-  text = Bake::Output::AnswerText.new(Bake::Output::Paint.new(styled, dir))
+  text = Ctt::Output::AnswerText.new(Ctt::Output::Paint.new(styled, dir))
 
   text.render(answer(dir, asked))
 end
@@ -94,7 +94,7 @@ def inspections(dir : Path) : Array({Inquiry, JSON::Any})
 end
 
 def answers_json(dir : Path, asked : Inquiry) : JSON::Any
-  JSON.parse(JSON.build { |json| json.array { Bake::Output::AnswerJson.new(json).write(answer(dir, asked)) } })
+  JSON.parse(JSON.build { |json| json.array { Ctt::Output::AnswerJson.new(json).write(answer(dir, asked)) } })
 end
 
 # An expectation checks only what `expected` names, unless its `match` says
@@ -140,12 +140,12 @@ end
 
 # The diagnostics a failing case raises: its one error, or every error the
 # stage collected.
-def failure(dir : Path) : Array(Bake::Diagnostics::Diagnostic)
+def failure(dir : Path) : Array(Ctt::Diagnostics::Diagnostic)
   run_case(dir)
   raise "expected the run to fail"
-rescue error : Bake::Error
+rescue error : Ctt::Error
   [error.diagnostic]
-rescue errors : Bake::Errors
+rescue errors : Ctt::Errors
   errors.errors.map(&.diagnostic)
 end
 
@@ -189,7 +189,7 @@ describe "Fixtures" do
     inspections(dir).each do |asked, expectation|
       fixture(dir, "#{case_name(dir)} #{asked.command}") do
         if error = expectation["error"]?
-          raised = expect_raises(Bake::Error) { answer(dir, asked) }
+          raised = expect_raises(Ctt::Error) { answer(dir, asked) }
 
           actual = trimmed(JSON.parse(raised.diagnostic.to_json), error)
 

@@ -1,4 +1,4 @@
-require "../src/bake"
+require "../src/ctt"
 
 # A tree of `types` types with 10 methods each, and `rules` rules marking one
 # method of one type each, the shape real conventions have.
@@ -51,21 +51,21 @@ def sheet(rules : Int32, types : Int32) : String
 end
 
 [{100, 100}, {1_000, 1_000}, {1_000, 10_000}].each do |types, rules|
-  folder = Path[File.tempname("bake-bench")]
+  folder = Path[File.tempname("cttt-bench")]
   Dir.mkdir_p(folder)
   File.write(folder / "schema.json", SCHEMA_JSON)
-  File.write(folder / "main.bake", sheet(rules, types))
-  project = Bake::Project.new((folder / "main.bake").to_s)
+  File.write(folder / "main.ctts", sheet(rules, types))
+  project = Ctt::Project.new((folder / "main.ctts").to_s)
   program = project.prepare(folder.to_s, with_tree: false).program
-  schema = Bake::Domain::Schema.from_json(
+  schema = Ctt::Domain::Schema.from_json(
     JSON.parse(SCHEMA_JSON),
     "schema.json",
-    Bake::Loading::Settings::DEFAULT_SOURCE_ID,
+    Ctt::Loading::Settings::DEFAULT_SOURCE_ID,
   )
   runs = 5
   elapsed = Time::Span.zero
   runs.times do
-    tree = Bake::Domain::Tree.from_json(JSON.parse(tree_json(types)), schema)
+    tree = Ctt::Domain::Tree.from_json(JSON.parse(tree_json(types)), schema)
     started = Time.instant
     program.run(tree)
     elapsed += Time.instant - started

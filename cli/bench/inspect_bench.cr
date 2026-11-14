@@ -1,4 +1,4 @@
-require "../src/bake"
+require "../src/ctt"
 
 # inspect, with and without misses, on the run benchmark's largest case: 11,000 nodes,
 # 10,000 rules, every rule giving the same mark.
@@ -42,11 +42,11 @@ def tree_json : String
   end
 end
 
-folder = Path[File.tempname("bake-bench")]
+folder = Path[File.tempname("cttt-bench")]
 Dir.mkdir_p(folder)
 File.write(folder / "schema.json", SCHEMA_JSON)
 File.write(folder / "source.json", tree_json)
-File.write(folder / "main.bake", String.build do |io|
+File.write(folder / "main.ctts", String.build do |io|
   io << %(@import source {\n  schema: "./schema.json";\n  tree: "./source.json";\n}\n\n)
   io << "@source schema {\n  type { entity: mark?; }\n  method { dangerous: mark?; }\n}\n\n@source {\n"
   RULES.times { |index| io << "  type.entity#type#{index % TYPES} method#method#{index % 10} { dangerous: auto; }\n" }
@@ -59,13 +59,13 @@ def measure(label : String, & : -> String) : Nil
   printf "%-50s %9.2f ms  %7d lines\n", label, (Time.instant - started).total_milliseconds, lines
 end
 
-project = Bake::Project.new((folder / "main.bake").to_s)
+project = Ctt::Project.new((folder / "main.ctts").to_s)
 prepared = project.prepare(folder.to_s)
 result = project.run(prepared, traced: true)
-text = Bake::Output::AnswerText.new
+text = Ctt::Output::AnswerText.new
 
-def question(selector : String, misses = false) : Bake::Output::Question
-  Bake::Output::Question.new(Bake::Baking::Result::SOURCE, selector, misses: misses)
+def question(selector : String, misses = false) : Ctt::Output::Question
+  Ctt::Output::Question.new(Ctt::Transforming::Result::SOURCE, selector, misses: misses)
 end
 
 {

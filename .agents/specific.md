@@ -72,7 +72,7 @@ word alone is ambiguous, say "node type" or "data type", in messages too.
 `docs/language/README.md` opens with the not-built warning, the process as a
 diagram, a source tree, the sheet run on it and the target tree it builds, then
 Key Concepts, a bullet per page in reading order; `cttt help`'s topics
-(`cli/src/bake/help.cr`) keep that order, a topic per page. Prose calls them
+(`cli/src/ctt/help.cr`) keep that order, a topic per page. Prose calls them
 docs or pages, never concepts. A new concept gets its page, its bullet and its
 topic.
 
@@ -147,13 +147,13 @@ joined into one sheet, on the corpus schema and a small tree, failing on any
 error or warning. Split another doc only with the user's go.
 
 **Cold start** adds [docs/architecture.md](../docs/architecture.md), read after
-[PLAN.md](../PLAN.md). The repo is `github.com/cihandeniz/bake`, private; no PRs
+[PLAN.md](../PLAN.md). The repo is `github.com/cihandeniz/ctt`, private; no PRs
 yet.
 
 ## Stack
 
-Crystal 1.22, no dependencies. `cli/` is a shard: `src/bake.cr` the library,
-`src/bake/` its types (one folder and namespace per concern, with `CLI`, `Help`,
+Crystal 1.22, no dependencies. `cli/` is a shard: `src/ctt.cr` the library,
+`src/ctt/` its types (one folder and namespace per concern, with `CLI`, `Help`,
 `Project`, `Position` and `Error` at the root), `src/cli.cr` the binary, `spec/`
 the tests, `bench/` the benchmark. It compiles `docs/` into the binary for `bake
 help` (`Help`), so it builds only inside the repo. `specs/` at the root is the
@@ -344,7 +344,7 @@ specs/00-sheet/902-unclosed-rule/
   one command covers several features (warnings never print beside errors, nor
   meaning errors beside syntax errors, so those stay apart).
 - One-off Crystal scripts (generating fixtures, say) go in `cli/` as
-  `require "./src/bake"`, run with `crystal run`, then get deleted; from the
+  `require "./src/ctt"`, run with `crystal run`, then get deleted; from the
   scratch folder the compiler can't require the repo's files.
 - Under an agent (`CLAUDECODE` and the like), bake prints YAML by itself: run it
   with `CTT_AGENT=0` to see what people see. The spec helper clears those
@@ -367,8 +367,8 @@ specs/00-sheet/902-unclosed-rule/
   what now runs. Every live rule hits a node of its `model.json` (the user's
   rule): one that can't yet stays commented, or the slice grows by the
   playground members it names (from `../baked`). Until bake checks that, check
-  by hand with a one-off script reopening `Baking::Program`. The folder goes
-  once `specs/` holds it all.
+  by hand with a one-off script reopening `Transforming::Program`. The folder
+  goes once `specs/` holds it all.
 - `editors/nvim/` is a temporary, regex-only Neovim syntax: a keyword or symbol
   added to [docs/bake.ebnf.md](../docs/bake.ebnf.md) goes into `syntax/bake.vim`
   too. Check it with `nvim --headless --clean -n`, printing

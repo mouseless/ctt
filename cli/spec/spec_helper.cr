@@ -3,26 +3,26 @@ require "colorize"
 require "file_utils"
 require "uri"
 require "yaml"
-require "../src/bake"
+require "../src/ctt"
 
 CLI_FIXTURES = Path[__DIR__].parent.parent / "specs"
 
 # Specs run the same inside an agent as outside: none of the variables that
 # switch on --agent are set unless a spec sets them.
-(Bake::CLI::ENV_AGENTS + [Bake::CLI::ENV_AGENT, Bake::CLI::ENV_ANY_AGENT]).each { |name| ENV.delete(name) }
+(Ctt::CLI::ENV_AGENTS + [Ctt::CLI::ENV_AGENT, Ctt::CLI::ENV_ANY_AGENT]).each { |name| ENV.delete(name) }
 
 record CliResult, code : Int32, output : String, errors : String
 
 def cli(args : Array(String), cwd : Path) : CliResult
   output = IO::Memory.new
   errors = IO::Memory.new
-  code = Bake::CLI.new(args, output, errors, cwd.to_s).run
+  code = Ctt::CLI.new(args, output, errors, cwd.to_s).run
 
   CliResult.new(code, output.to_s, errors.to_s)
 end
 
 def scratch_dir : Path
-  dir = Path[File.tempname("bake-cli")]
+  dir = Path[File.tempname("cttt-cli")]
   Dir.mkdir_p(dir)
 
   dir

@@ -5,7 +5,7 @@ The item in progress, from the language maturization milestone of
 
 **Pick up here:** the first task, a move: the pure renames first.
 
-## bake: Rename to CTT
+## ctt: Rename to CTT
 
 The project's name becomes CTT: Cihan's Tricky Translator, CSS-like Tree
 Transformer, Convention-based Typed Transducer and Cascading Two-pass Traverser,
@@ -21,16 +21,15 @@ becomes `.ctt`, as tools name their output folder after themselves (`.next`).
 Each task ends built and green. A move is pure renames, stopped for staging,
 then the rewrite of what names the moved files, as one task.
 
-- [ ] Module: `cli/src/bake.cr` and `cli/src/bake/` to `ctt`, then `Bake` to
-      `Ctt`, the shard `ctt`, its binary target `cttt`, and other names carrying
-      it, e.g. `CLI::EXIT_BAKE_ERROR`. Touches every source and spec file,
-      mechanically.
-- [ ] Grammar and editor: `docs/bake.ebnf.md` to `docs/cttl.ebnf.md`, sheets
-      fenced ```` ```cttl ```` (`agent_docs_spec`, `Help`'s conversion and its
-      samples), `editors/nvim/*/bake.*` and its filetype to `ctts`.
-- [ ] Leftovers: grep `bake` outside `baked` and the probe's runs; once the user
-      renames the repo, its URL in `.agents/specific.md` and
-      `editors/nvim/README.md`.
+- [ ] Grammar and editor: `docs/bake.ebnf.md` to `docs/cttl.ebnf.md`, the links
+      to it (ROADMAP's too), sheets fenced ```` ```cttl ````
+      (`agent_docs_spec`'s `BAKE_BLOCK`, `Help`'s conversion and its samples),
+      `editors/nvim/*/bake.*` and its filetype to `ctts`.
+- [ ] Leftovers: grep `bake` outside `baked` and the probe's runs, e.g.
+      `.agents/specific.md`'s prose and title, a capitalized `Bake` in
+      `docs/cli.md` and `errors.md`. If the user renames the local folder too:
+      its path in `editors/nvim/README.md`, and Claude's memory, kept under a
+      path named after the folder, copied across.
 - [ ] Layout by product: `cli/` to `tool/`, `docs/language/` to `language/` with
       the grammar, `docs/agents/language.md` and `unbuilt.md` to
       `language/agents/`; `docs/` keeps the tool's docs. Each a pure move, then

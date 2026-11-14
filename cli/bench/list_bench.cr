@@ -1,4 +1,4 @@
-require "../src/bake"
+require "../src/ctt"
 
 # One long list, its items with given IDs or without, as a dump's lists of
 # values are: what loading, a rule, a generated ID's prefix and inspect cost.
@@ -44,19 +44,19 @@ def measure(label : String, & : -> _) : Nil
   printf "%-52s %10.2f ms\n", label, (Time.instant - started).total_milliseconds
 end
 
-def question(selector : String) : Bake::Output::Question
-  Bake::Output::Question.new(Bake::Baking::Result::SOURCE, selector)
+def question(selector : String) : Ctt::Output::Question
+  Ctt::Output::Question.new(Ctt::Transforming::Result::SOURCE, selector)
 end
 
 {true, false}.each do |given|
   kind = given ? "given IDs" : "generated IDs"
-  folder = Path[File.tempname("bake-bench")]
+  folder = Path[File.tempname("cttt-bench")]
   Dir.mkdir_p(folder)
   File.write(folder / "schema.json", SCHEMA_JSON)
   File.write(folder / "source.json", tree_json(given))
-  File.write(folder / "main.bake", %(@import source {\n  schema: "./schema.json";\n  tree: "./source.json";\n}\n))
+  File.write(folder / "main.ctts", %(@import source {\n  schema: "./schema.json";\n  tree: "./source.json";\n}\n))
 
-  project = Bake::Project.new((folder / "main.bake").to_s)
+  project = Ctt::Project.new((folder / "main.ctts").to_s)
   prepared = nil
   measure("#{ITEMS} items, #{kind}: load") { prepared = project.prepare(folder.to_s) }
   tree = prepared.not_nil!.tree.not_nil!
@@ -64,13 +64,13 @@ end
   prefix = given ? "item#item#{ITEMS - 1}" : "item##{last.id.text[0, 7]}"
 
   {"item", prefix}.each do |selector|
-    File.write(folder / "main.bake", %(@import source {\n  schema: "./schema.json";\n  tree: "./source.json";\n}\n\n@source {\n  #{selector} { flag: true; }\n}\n))
-    rule = Bake::Project.new((folder / "main.bake").to_s)
+    File.write(folder / "main.ctts", %(@import source {\n  schema: "./schema.json";\n  tree: "./source.json";\n}\n\n@source {\n  #{selector} { flag: true; }\n}\n))
+    rule = Ctt::Project.new((folder / "main.ctts").to_s)
     ready = rule.prepare(folder.to_s)
     measure("#{ITEMS} items, #{kind}: run '#{selector}'") { rule.run(ready) }
   end
 
   traced = project.run(project.prepare(folder.to_s), traced: true)
-  text = Bake::Output::AnswerText.new
+  text = Ctt::Output::AnswerText.new
   measure("#{ITEMS} items, #{kind}: inspect source 'item'") { text.render(traced.inspect(question("item"))) }
 end
