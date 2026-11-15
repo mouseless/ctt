@@ -18,8 +18,7 @@ every domain and REST rule of
 to run. Built-in functions must be enough, REST-specific ones too: cttt has no
 plugins (decided 2026-11-15).
 
-- question Q6 in its [README](misc/evals/baked-coverage/README.md#questions),
-  the gaps all settled in the tasks below
+- every gap and question its README held, all settled in the tasks below
 
 G19 and G20 settled 2026-11-15: a list works as any value does, and the
 route is built in cttt.
@@ -58,6 +57,19 @@ What's built changes, so lang/, the specs and the code change together, TDD:
   `add()` and `remove()`, so `[tags~="sale"]` looks it up instead of looping
   (`Array#includes?` in attribute_selector.cr today).
 - [ ] `empty` still gives `[]`, `auto` the default `[]`.
+
+### Ref IDs, built now
+
+What's built changes, so lang/, the specs and the code change together, TDD:
+
+- [ ] A ref ID joins its path with `/`, not `.`, so dots in a name need nothing:
+  `Baked/Orm/IEntityContext<Baked.Playground.Orm.Parent>` (Q6, settled
+  2026-11-15).
+- [ ] A name holding a `/` goes in backticks, never escaped:
+  `` Routes/`parents/[id]` ``; the `\.` and `\\` escapes go. Stored refs,
+  exports, messages (`Order/xd70be5`), inspect labels and `--id` all take the
+  new form; tree.md, cross-link.md and the specs showing refs move over.
+- [ ] Coverage: model.json's refs move to the new form.
 
 ### Spec now, built later
 

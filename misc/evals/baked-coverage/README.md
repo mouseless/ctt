@@ -7,17 +7,6 @@ feature's C# and its tests are read, so a sheet matches what the feature does,
 not its name. Once the corpus in `lang/specs/` holds all of it, this folder
 goes.
 
-## Gaps
-
-None open: what the sheets needed from the spec is settled; each waiting rule
-names what it waits for.
-
-## Questions
-
-- **Q6** A type's ref ID escapes the dots in its own name, so `inspect` prints
-  `IEntityContext<Baked\.Playground\.Orm\.Parent>`; labels could print the path,
-  unescaped, as references do (with the `inspect` work).
-
 ## UI questions
 
 What the UI sheets need from the spec of map and target rules (the roadmap's
@@ -106,7 +95,7 @@ It is a case, run by `make test` as `baked-coverage`:
   would register.
 - In a feature's sheet, a rule cttt runs today is live, and every live rule
   hits at least one member of [model.json](model.json). Any other is commented
-  out with `//`, saying what it waits for: a gap or question above, an unbuilt
+  out with `//`, saying what it waits for: a UI question above, an unbuilt
   part of the spec, an attribute only a waiting rule gives, or a member the
   slice lacks.
 - [abstractions.ctts](abstractions.ctts) declares baked's attributes in the
@@ -256,9 +245,10 @@ comes from:
 | `@api-controller`             | `api-controller`; the file is its            |
 |                               | `group-name`                                 |
 | `locate-route`                | a Locate action an app adds per type: not a  |
-|                               | member (G11)                                 |
+|                               | member (the API target)                      |
 | `@api-action route`           | `api-action`'s method and `route`; the id of |
-|                               | a locatable's action isn't a member (G11)    |
+|                               | a locatable's action isn't a member (the API |
+|                               | target)                                      |
 | `@api-action required-claims` | `require-user`'s claims on the method group, |
 |                               | and baked's base claims                      |
 | `@api-parameter`              | `api-parameter` on the parameter             |
@@ -269,8 +259,9 @@ comes from:
 | `@id type, generator`         | `id-property`'s user type and generator,     |
 |                               | which an app sets per entity                 |
 
-So cttt's output covers the KDLs but for what G11 holds: an action's
-parameters and actions that aren't members.
+So cttt's output covers the KDLs but for what waits on the API target
+(ROADMAP's "More Targets"): an action's parameters and actions that aren't
+members.
 
 ## The pages check
 
