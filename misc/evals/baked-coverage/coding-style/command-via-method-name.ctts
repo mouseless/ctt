@@ -30,20 +30,19 @@
   //   api-controller: none;
   // }
 
-  // waits for: attr(), custom properties, the text functions, a list
-  // rewritten in place (G19)
+  // waits for: attr(), custom properties, the text and list functions
   // /* UseClassNameInsteadOfActionNamesConvention, and Execute, Process, Sync
   //    and Create leave the route */
   // method.command-method !infra -10 {
   //   --action-name: attr(action-name of attr(api-action));
   //   > api-action {
-  //     route-parts: exclude(var(--action-name));
+  //     route-parts: remove(var(--action-name));
   //     action-name: attr(name of attr(type of attr(method)));
   //   }
   // }
   // method.command-method > api-action !infra {
-  //   route-parts: join(without(words(attr(route-parts)), "Execute", "Process", "Sync", "Create"));
-  //   action-name: join(without(words(attr(action-name)), "Execute", "Process", "Sync", "Create"));
+  //   route-parts: without(without-words(attr(route-parts), "Execute", "Process", "Sync", "Create"), "");
+  //   action-name: without-words(attr(action-name), "Execute", "Process", "Sync", "Create");
   // }
 
   // waits for: :not(), attr(), the list and text functions, custom

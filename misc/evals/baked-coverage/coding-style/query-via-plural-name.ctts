@@ -19,11 +19,11 @@
   //   http-method: "GET";
   // }
 
-  // waits for: rel(), the text functions, a list rewritten in place (G19)
+  // waits for: rel(), the text and list functions
   // /* RemoveFromRouteConvention: By drops from a query's By... routes */
   // type.query method[name$="By"] > api-action !infra {
-  //   route-parts: join(without(words(attr(route-parts)), "By"));
-  //   action-name: join(without(words(attr(action-name)), "By"));
+  //   route-parts: without(without-words(attr(route-parts), "By"), "");
+  //   action-name: without-words(attr(action-name), "By");
   // }
 
   // waits for: rel()

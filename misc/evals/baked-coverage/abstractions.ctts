@@ -99,11 +99,14 @@
   api-controller { group-name: string?; }
 
   /* ApiAction's and ApiParameter's Name and Method, named apart: name is the
-     ID (source-id), and method the parent's shadow attribute */
+     ID (source-id), and method the parent's shadow attribute; the route,
+     GetRoute() in baked, is an attribute, built from the others */
   api-action {
     action-name: string?;
     http-method: string?;
     route-parts: string*;
+    base-route: string*;
+    route: string?;
     use-form: boolean?;
     use-request-class-for-body: boolean?;
   }

@@ -2,6 +2,12 @@
    Produces, MappedMethod and revalidation attributes, the documentation as
    Swagger descriptions, tag descriptions and examples are C# and Swagger,
    so they stay in baked. */
+@layer {
+  tier {
+    api-route { index: after(main); }
+  }
+}
+
 @source {
   // waits for: :not(), :has(), attr()
   // /* a service class with a public instance method is a controller, in a
@@ -10,14 +16,16 @@
   //   api-controller: { group-name: attr(name of attr(type)); }
   // }
 
-  // waits for: :not(), :has(), attr()
+  // waits for: :not(), :has(), attr(), custom properties
   // /* a public instance method whose parameters all bind is an action,
-  //    routed below its type; each route-parts declaration adds an item */
+  //    routed below its type */
   // method:not(.external, .initializer)[is-public]:not([is-static], [is-special-name], :has(> parameter:not([parameter-type.bindable]))) !max {
+  //   --method-name: attr(name);
+  //   --type-name: attr(name of attr(type));
+  //
   //   api-action: {
-  //     action-name: attr(name of attr(method));
-  //     route-parts: attr(name of attr(type of attr(method)));
-  //     route-parts: attr(name of attr(method));
+  //     action-name: var(--method-name);
+  //     route-parts: var(--type-name), var(--method-name);
   //   }
   // }
 
@@ -48,11 +56,45 @@
   //   from: "query";
   // }
 
-  // waits for: the text functions, a list rewritten in place (G19)
+  // waits for: the text and list functions
   // /* RemoveFromRouteConvention, three times: each route part's words, and
-  //    the action's name, without the verbs */
+  //    the action's name, without the verbs; a part left empty goes */
   // api-action !infra {
-  //   route-parts: join(without(words(attr(route-parts)), "Get", "Update", "Change", "Set", "Delete", "Remove", "Clear"));
-  //   action-name: join(without(words(attr(action-name)), "Get", "Update", "Change", "Set", "Delete", "Remove", "Clear"));
+  //   route-parts: without(without-words(attr(route-parts), "Get", "Update", "Change", "Set", "Delete", "Remove", "Clear"), "");
+  //   action-name: without-words(attr(action-name), "Get", "Update", "Change", "Set", "Delete", "Remove", "Clear");
   // }
+
+  // waits for: :has(), attr(), custom properties, the text and list
+  // functions
+  // /* ApiAction.GetRoute(), a tier after every convention: the route parts
+  //    kebab-cased, each route parameter put in at its position, in position
+  //    order, and the base route before them, joined; positions 1 to 5, two
+  //    levels of sub-resources, and an app needing more adds its own */
+  // api-action !api-route max-6 { route-parts: kebab(attr(route-parts)); }
+  // method:has(> parameter.api-parameter([from="route"][route-position=1])) !api-route max-5 {
+  //   --rp-1: concat("{", attr(parameter-name of first(select(> parameter > api-parameter[from="route"][route-position=1]))), "}");
+  //
+  //   > api-action { route-parts: insert(attr(route-parts), 1, var(--rp-1)); }
+  // }
+  // method:has(> parameter.api-parameter([from="route"][route-position=2])) !api-route max-4 {
+  //   --rp-2: concat("{", attr(parameter-name of first(select(> parameter > api-parameter[from="route"][route-position=2]))), "}");
+  //
+  //   > api-action { route-parts: insert(attr(route-parts), 2, var(--rp-2)); }
+  // }
+  // method:has(> parameter.api-parameter([from="route"][route-position=3])) !api-route max-3 {
+  //   --rp-3: concat("{", attr(parameter-name of first(select(> parameter > api-parameter[from="route"][route-position=3]))), "}");
+  //
+  //   > api-action { route-parts: insert(attr(route-parts), 3, var(--rp-3)); }
+  // }
+  // method:has(> parameter.api-parameter([from="route"][route-position=4])) !api-route max-2 {
+  //   --rp-4: concat("{", attr(parameter-name of first(select(> parameter > api-parameter[from="route"][route-position=4]))), "}");
+  //
+  //   > api-action { route-parts: insert(attr(route-parts), 4, var(--rp-4)); }
+  // }
+  // method:has(> parameter.api-parameter([from="route"][route-position=5])) !api-route max-1 {
+  //   --rp-5: concat("{", attr(parameter-name of first(select(> parameter > api-parameter[from="route"][route-position=5]))), "}");
+  //
+  //   > api-action { route-parts: insert(attr(route-parts), 5, var(--rp-5)); }
+  // }
+  // api-action !api-route max { route: join(concat(kebab(attr(base-route)), attr(route-parts)), "/"); }
 }

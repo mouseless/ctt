@@ -1,18 +1,18 @@
 /* CodingStyle.AddRemoveChildAsSubResource: all API. */
 @source {
-  // waits for: the text functions, a list rewritten in place (G19)
+  // waits for: the text and list functions
   // /* DELETE, and POST Add..., Create... or New..., below a parent: the
   //    child's name is plural */
   // api-action[http-method="DELETE"],
   // api-action[http-method="POST"][action-name^="Add"],
   // api-action[http-method="POST"][action-name^="Create"],
   // api-action[http-method="POST"][action-name^="New"] !infra {
-  //   route-parts: replace-item(attr(route-parts), attr(action-name), plural(attr(action-name)));
+  //   route-parts: replace-all(attr(route-parts), attr(action-name), plural(attr(action-name)));
   //   action-name: plural(attr(action-name));
   // }
   // api-action !infra {
-  //   route-parts: join(without(words(attr(route-parts)), "Add", "Create", "New"));
-  //   action-name: join(without(words(attr(action-name)), "Add", "Create", "New"));
+  //   route-parts: without(without-words(attr(route-parts), "Add", "Create", "New"), "");
+  //   action-name: without-words(attr(action-name), "Add", "Create", "New");
   // }
 
   // waits for: API parameter facts

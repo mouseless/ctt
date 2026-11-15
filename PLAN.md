@@ -3,8 +3,7 @@
 The item in progress, from the language maturization milestone of
 [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** the first gap, G19, as a design talk: its sample of the
-problem first, then the suggestion; specs come after it's settled.
+**Pick up here:** the first task, lists as values, spec first.
 
 Parked 2026-11-15 without a grammar probe run: since the last one, built
 behaviour changed only in options no probe task reaches (`--version` added;
@@ -19,9 +18,75 @@ every domain and REST rule of
 to run. Built-in functions must be enough, REST-specific ones too: cttt has no
 plugins (decided 2026-11-15).
 
-- the gaps left (G19, G17, G6, G3, G14, G16 and G20) and question Q6 in its
-  [README](misc/evals/baked-coverage/README.md#gaps), ordered there by how many
-  waiting rules each holds back
+- the gaps left after G19 and G20's tasks below (G17, G6, G3, G14 and G16)
+  and question Q6 in its [README](misc/evals/baked-coverage/README.md#gaps),
+  ordered there by how many waiting rules each holds back
+
+G19 and G20 settled 2026-11-15: a list works as any value does, and the
+route is built in cttt.
+
+### Open from G19 and G20
+
+- [ ] A gap: no selector or function tests a list's size. AddRemoveChild
+  applies only when `RouteParts.Count >= 2`; its waiting rule leaves that out.
+- [ ] `insert()` past the end puts the item last, as `GetRoute()` does; into
+  its spec.
+- [ ] rest.ctts sets `route-parts` at `!max`, after every rewrite at `!infra`,
+  so the set wipes the rewrites out; fix the orders.
+- [ ] The playground's KDL routes ending in a slash (`DELETE /parents/{id}/`):
+  find where baked gets it, and whether the route rules give it.
+
+### Lists as values, built now
+
+What's built changes, so lang/, the specs and the code change together, TDD:
+
+- [ ] A declaration sets a list of values, the last write winning, as for any
+  value: `aliases: "en";` replaces what was there.
+- [ ] A list of child nodes is an ordered map, as JavaScript's `Map`: keyed by
+  ID, in the order items were added, and still written as a JSON array. A block
+  sets the entry its key names: `tags: "new" { text: "New"; }` adds or renews
+  `new`, `tags: "new";` sets it empty, and `tags: { ... }`, its key generated,
+  adds. The key goes before the block, after an `any` list's type (`badge "new"
+  { ... }`); an ID inside the block is an error pointing there. `empty` empties
+  the list.
+- [ ] A list is a list, not a set: it keeps a value given twice.
+- [ ] `add(value)` appends to the declaration's own list; `remove(value)` takes
+  out every match, as `without()` does, and `remove(select(...))` nodes; both
+  stand alone, as `exclude()` does.
+- [ ] `exclude()` becomes `remove()`: every sheet, spec, example and doc using
+  it moves over, and every list adding across rules or `empty` then a value too.
+- [ ] A list keeps a count per value beside its items, in step with every set,
+  `add()` and `remove()`, so `[tags~="sale"]` looks it up instead of looping
+  (`Array#includes?` in attribute_selector.cr today).
+- [ ] `empty` still gives `[]`, `auto` the default `[]`.
+
+### Spec now, built later
+
+Written into lang/ now, then added to the ROADMAP item named with each, which
+builds it:
+
+- [ ] A rule reads a list as earlier orders left it, so it rewrites it in place
+  (`attr()`, ctt: Calls).
+- [ ] `collect(--name, value)` gives the value and adds it to a custom
+  property's list, replacing `add(--name, value)` (ctt: Calls).
+- [ ] `insert(list, position, item)`, the position a number, `first`, `last`,
+  `before(item)` or `after(item)`: layer.md's `<index>` and a number, one
+  definition (ctt: Functions).
+- [ ] `distinct(list)` keeps each value once (ctt: Functions).
+- [ ] `without-words(text, words...)`, a text function, gives the text without
+  those words, one value per item: `GetSettings` less `Get` and `Set` is
+  `Settings`, where `replace-all()` gives `tings` (ctt: Functions).
+
+### Coverage
+
+- [x] G19 and G20 leave the README's gaps; the waiting rules move to the forms
+  above (`without-words()`, `remove()`, setting a list).
+- [x] The route: `base-route` holds the namespace's segments, apart from
+  `route-parts`, so route positions count in `route-parts` only. A tier after
+  the conventions builds `route`, as `ApiAction.GetRoute()` does: the parts
+  kebab-cased, each route parameter put in at its position with `insert()`, the
+  base route in front, joined by `/`. The theme reads `attr(route of
+  attr(api-action))`.
 
 ---
 
