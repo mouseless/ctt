@@ -1,6 +1,6 @@
 name: Publish
 
-# Labelling a release/* pull request "Publish" releases the version in
+# Labelling a release/* pull request "publish" releases the version in
 # tool/shard.yml on GitHub, built on every platform; regular-checks.yml runs the
 # specs, so this builds only. On any other branch the label is removed.
 on:
@@ -16,12 +16,12 @@ env:
 jobs:
   remove-label:
     name: Remove Label
-    if: github.event.label.name == 'Publish' && !startsWith(github.head_ref, 'release/')
+    if: github.event.label.name == 'publish' && !startsWith(github.head_ref, 'release/')
     runs-on: ubuntu-latest
     permissions:
       pull-requests: write
     steps:
-      - name: Remove Publish Label
+      - name: Remove the Label
         uses: actions/github-script@v9
         with:
           script: |
@@ -29,12 +29,12 @@ jobs:
               owner: context.repo.owner,
               repo: context.repo.repo,
               issue_number: context.payload.pull_request.number,
-              name: "Publish"
+              name: "publish"
             });
 
   check-version:
     name: Check Version
-    if: github.event.label.name == 'Publish' && startsWith(github.head_ref, 'release/')
+    if: github.event.label.name == 'publish' && startsWith(github.head_ref, 'release/')
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.parse.outputs.version }}

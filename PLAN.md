@@ -4,7 +4,7 @@ The item in progress, from the language maturization milestone of
 [ROADMAP.md](ROADMAP.md).
 
 **Pick up here:** the publish workflow's first run: `publish.yml` is written,
-untried; the user labels a `release/*` pull request "Publish", which releases
+untried; the user labels a `release/*` pull request `publish`, which releases
 `v0.0.0` for real.
 
 ## ctt: CI on Windows & Mac
@@ -40,7 +40,7 @@ for private ones.
 ### Tasks
 
 - [x] Publish workflow: `publish.yml` after baked's. A `release/*` pull request
-      labelled "Publish" (the label removed on any other branch) reads the
+      labelled `publish` (the label removed on any other branch) reads the
       version from `tool/shard.yml`, skips if tag `v<version>` exists, builds
       a release binary on each platform on its own (`--no-debug`), no specs as
       `regular-checks.yml` runs them, and creates the GitHub release
