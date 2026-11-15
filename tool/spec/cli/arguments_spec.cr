@@ -89,7 +89,6 @@ describe "cttt arguments" do
   {
     ["inspect", "source", "node", "--dry"] => "--dry",
     ["check", "--dry"]                     => "--dry",
-    ["--skip-functions"]                   => "--skip-functions",
     ["check", "--misses"]                  => "--misses",
     ["--id"]                               => "--id",
     ["run", "--limit", "5"]                => "--limit",
@@ -111,7 +110,6 @@ describe "cttt arguments" do
 
     actual.output.should match(/^run:\n +--dry /m)
     actual.output.should match(/^inspect:\n +--misses [^\n]*\n(?: [^\n]*\n)* +--id [^\n]*\n(?: [^\n]*\n)* +--limit N /m)
-    actual.output.should match(/^check:\n +--skip-functions /m)
   end
 
   it "asks for a mode it knows" do

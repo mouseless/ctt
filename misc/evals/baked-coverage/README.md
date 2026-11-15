@@ -45,10 +45,9 @@ It is a case, run by `make test` as `baked-coverage`:
 - `label`, `id-property` and `initializer` are attributes in baked, but the
   sheets reach "the member playing that part" as a relation, `::label ->`,
   rather than selecting a type's members for it.
-- REST-specific computations are baked's plugin functions, which sheets call by
-  name: an action's `route`, and `replace-item` on route parts
-  ([functions](../../../lang/function.md): what belongs to one framework is a
-  plugin function). The rest uses the standard library.
+- REST-specific computations come from the language's functions too, as cttt
+  has no plugins (2026-11-15): replacing a route part is a list rewritten in
+  place (G19), and an action's route is G20.
 - The KDL exports in the playground's `.baked/` folder are the acceptance check
   for the REST and data-access attributes: baked will write them from cttt's
   JSON output with its own export configuration, so every value a KDL shows
@@ -228,6 +227,8 @@ the sheets cite them.
   (`ReportPageSample.With`'s parameters), `input:is(:type#report-page-sample
   :method#with :parameter)`, CSS's `:is(.a .b)`, which
   [selector.md](../../../lang/selector.md) doesn't say `:is()` takes.
+- **G20** [1] An action's route: its route parts, kebab-cased and joined, with
+  its route parameters at their positions; no function builds it.
 
 ## Questions
 

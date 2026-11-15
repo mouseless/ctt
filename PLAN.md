@@ -3,9 +3,9 @@
 The item in progress, from the language maturization milestone of
 [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** the OS check's next run. Every known Windows break is fixed
-but unchecked there: the user reruns it and pastes what shows under Platform
-runs.
+**Pick up here:** the publish workflow's first run: `publish.yml` is written,
+untried; the user labels a `release/*` pull request "Publish", which releases
+`v0.1.0` for real.
 
 ## ctt: CI on Windows & Mac
 
@@ -39,31 +39,23 @@ for private ones.
 
 ### Tasks
 
-- [ ] Temp OS check: a temporary `os-checks.yml`, run by hand
-      (`workflow_dispatch`), building and running the suite on every runner
-      above. The user pushes and runs it and pastes the failures: `gh` is
-      unauthenticated here and the repo private.
-- [ ] Fixes: a task per breakage the run shows, specs first where behaviour
-      changes. Linux and macOS pass; Windows fails alike on x64 and ARM:
-  - [ ] `98-output` inspect cases error on Windows, their message unseen;
-        likely the spec runner's Windows quoting, now fixed
-        (`parse_arguments_posix`).
 - [ ] Publish workflow: `publish.yml` after baked's. A `release/*` pull request
       labelled "Publish" (the label removed on any other branch) reads the
-      version from `tool/shard.yml`, skips if tag `v<version>` exists, runs the
-      suite on each platform as the required gate, builds a release binary on
-      each (`--no-debug`), and creates the GitHub release `v<version>` with
-      them attached: an archive per platform holding the binary and `LICENSE`,
-      `cttt-<version>-<platform>.tar.gz`, a `.zip` on Windows, plus
-      `SHA256SUMS`.
-- [ ] Cleanup: the temp workflow goes once `publish.yml` carries the OS checks.
+      version from `tool/shard.yml`, skips if tag `v<version>` exists, builds
+      a release binary on each platform on its own (`--no-debug`), no specs as
+      `regular-checks.yml` runs them, and creates the GitHub release
+      `v<version>` with them attached: an archive per platform holding the
+      binary and `LICENSE`, `cttt-<version>-<platform>.tar.gz`, a `.zip` on
+      Windows, plus `SHA256SUMS`.
+- [ ] Cleanup: the temp workflow goes once `regular-checks.yml` runs every
+      platform ("ctt: First Release" in [ROADMAP.md](ROADMAP.md)).
 - [ ] Install script: `curl ... | sh` (and a PowerShell twin) picking the
       platform's archive from the latest release, checking it against
       `SHA256SUMS`. Release assets of a private repo need a token, so it waits
       for the repo going public, as the next task does.
 - [ ] System package managers: Homebrew, Scoop or winget, deb/rpm, each pulling
       from the release's archives; which ones get settled when the task starts.
-      Not the dotnet and npm tools, "Packages" in [ROADMAP.md](ROADMAP.md).
+      The dotnet and npm tools are baked's, never this repo's.
 
 ### Platform runs
 

@@ -1,0 +1,166 @@
+name: Publish
+
+# Labelling a release/* pull request "Publish" releases the version in
+# tool/shard.yml on GitHub, built on every platform; regular-checks.yml runs the
+# specs, so this builds only. On any other branch the label is removed.
+on:
+  pull_request:
+    types:
+      - labeled
+    branches:
+      - main
+
+env:
+  CRYSTAL_VERSION: 1.22.2
+
+jobs:
+  remove-label:
+    name: Remove Label
+    if: github.event.label.name == 'Publish' && !startsWith(github.head_ref, 'release/')
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+    steps:
+      - name: Remove Publish Label
+        uses: actions/github-script@v9
+        with:
+          script: |
+            github.rest.issues.removeLabel({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.payload.pull_request.number,
+              name: "Publish"
+            });
+
+  check-version:
+    name: Check Version
+    if: github.event.label.name == 'Publish' && startsWith(github.head_ref, 'release/')
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.parse.outputs.version }}
+      # true when tag v<version> exists, so the version is already released.
+      released: ${{ steps.check.outputs.released }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Parse Version
+        id: parse
+        run: |
+          echo "version=$(sed -n 's/^version: *//p' tool/shard.yml)" >> $GITHUB_OUTPUT
+      - name: Check Tag
+        id: check
+        run: |
+          if git ls-remote --exit-code --tags origin "refs/tags/v${{ steps.parse.outputs.version }}"; then
+            echo "released=true" >> $GITHUB_OUTPUT
+          else
+            echo "released=false" >> $GITHUB_OUTPUT
+          fi
+
+  build:
+    name: Build (${{ matrix.platform }})
+    needs: check-version
+    if: needs.check-version.outputs.released == 'false'
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: linux-x86_64
+            runner: ubuntu-latest
+            static: true
+          - platform: linux-arm64
+            runner: ubuntu-24.04-arm
+            static: true
+          - platform: windows-x86_64
+            runner: windows-latest
+            windows: true
+          - platform: windows-arm64
+            runner: windows-11-arm
+            windows: true
+          - platform: macos-arm64
+            runner: macos-latest
+          - platform: macos-x86_64
+            runner: macos-15-intel
+    env:
+      ARCHIVE: cttt-${{ needs.check-version.outputs.version }}-${{ matrix.platform }}
+    defaults:
+      run:
+        shell: bash
+        working-directory: tool
+    steps:
+      - uses: actions/checkout@v7
+      - name: Setup Crystal
+        uses: crystal-lang/install-crystal@v1
+        with:
+          crystal: ${{ env.CRYSTAL_VERSION }}
+      - name: Install Dependencies
+        run: shards install
+      - name: Build
+        if: ${{ !matrix.static }}
+        run: shards build --release --no-debug
+      - name: Build Static
+        # A static build needs Alpine's musl, so it runs in Crystal's Alpine
+        # image, for the runner's architecture.
+        if: ${{ matrix.static }}
+        run: |
+          docker run --rm -v "$GITHUB_WORKSPACE:/w" -w /w/tool \
+            crystallang/crystal:${{ env.CRYSTAL_VERSION }}-alpine \
+            shards build --release --no-debug --static
+          file bin/cttt | grep -Eq 'static(ally|-pie) linked'
+      - name: Check Libraries
+        # A Mac binary may load only the system's libraries, never Homebrew's.
+        if: ${{ runner.os == 'macOS' }}
+        run: |
+          otool -L bin/cttt
+          ! otool -L bin/cttt | tail -n +2 | grep -Ev '^\s*/(usr/lib|System)/'
+      - name: Run Examples
+        working-directory: lang/examples
+        run: |
+          ../../tool/bin/cttt --color never
+          ../../tool/bin/cttt help sheet --color never > /dev/null
+      - name: Archive
+        working-directory: .
+        run: |
+          mkdir -p "dist/$ARCHIVE"
+          cd "dist/$ARCHIVE"
+          if [[ "${{ matrix.windows }}" == true ]]; then
+            cp ../../tool/bin/cttt.exe ../../LICENSE .
+            pwsh -NoProfile -Command "Compress-Archive -Path * -DestinationPath ../$ARCHIVE.zip"
+          else
+            cp ../../tool/bin/cttt ../../LICENSE .
+            tar -czf "../$ARCHIVE.tar.gz" *
+          fi
+      - name: Upload Archive
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ env.ARCHIVE }}
+          path: dist/${{ env.ARCHIVE }}.*
+          if-no-files-found: error
+
+  release:
+    name: Release
+    needs: [check-version, build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download Archives
+        uses: actions/download-artifact@v8
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Checksums
+        working-directory: dist
+        run: sha256sum * > SHA256SUMS
+      - name: Create Release
+        # The tag goes on the pull request's head, the commit every binary was
+        # built from.
+        working-directory: dist
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: v${{ needs.check-version.outputs.version }}
+        run: |
+          gh release create "$VERSION" * \
+            --target "${{ github.event.pull_request.head.sha }}" \
+            --title "$VERSION" \
+            --generate-notes

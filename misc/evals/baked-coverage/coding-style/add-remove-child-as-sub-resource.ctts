@@ -1,7 +1,6 @@
 /* CodingStyle.AddRemoveChildAsSubResource: all API. */
 @source {
-  // waits for: baked's plugin function replace-item, the text functions, a
-  // list rewritten in place (G19)
+  // waits for: the text functions, a list rewritten in place (G19)
   // /* DELETE, and POST Add..., Create... or New..., below a parent: the
   //    child's name is plural */
   // api-action[http-method="DELETE"],

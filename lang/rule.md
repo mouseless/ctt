@@ -9,8 +9,8 @@ A rule transforms a tree, or maps the source into the target: its
 [declarations](declaration.md) give their attributes values. There are no `if`s:
 types and other tests live in the selector.
 
-Values can call the standard library's [functions](function.md), and map and
-target rules have a page of their own, [Target](target.md).
+Values can call the language's [functions](function.md), and map and target
+rules have a page of their own, [Target](target.md).
 
 `@source`, `@map` and `@target` hold the rules, an [order](layer.md#orders)
 after the at-rule covering every rule inside, and a block holds declarations

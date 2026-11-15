@@ -131,7 +131,7 @@
 
 /* Theme.Default, methods. A method's remote data and action go to its API
    route: the action's route parts, kebab-cased and joined, with its route
-   parameters at their positions, by baked's plugin function route. */
+   parameters at their positions (G20). */
 @source {
   // waits for: an api-action (binding/rest.ctts)
   // method.api-action !theme absolutemin { ui-action: auto; }
@@ -140,8 +140,8 @@
 // waits for: map and target rules: a GET, DELETE or TRACE remote action with
 // a body fails the build, an `@error`
 
-// waits for: map and target rules, baked's plugin function route, :has(),
-// attr(), the text functions
+// waits for: map and target rules, an action's route (G20), :has(), attr(),
+// the text functions
 // @target !theme {
 //   *:method !min { data: remote-data; }
 //   remote-data:method !min {

@@ -27,8 +27,8 @@ sheets ─▶ Parse ─▶ Prepare ─┬─▶ Program ─┬─▶ Run ─▶ 
 | Stage   | What it does                                   | Touches         |
 | ------- | ---------------------------------------------- | --------------- |
 | Parse   | turns each sheet's text into a syntax tree     | nothing         |
-| Prepare | reads everything the sheets name and checks it | disk, processes |
-| Run     | applies the rules to the tree                  | the plugin      |
+| Prepare | reads everything the sheets name and checks it | disk            |
+| Run     | applies the rules to the tree                  | nothing         |
 | Write   | writes the exports, or answers `inspect`       | disk, stdout    |
 
 **Errors come early.** Prepare checks every name, node types, attributes and
@@ -597,7 +597,7 @@ Each folder of `tool/src/ctt/` is one namespace:
 | `loading/`      | Prepare's reading: sheets, paths, settings, sources   |
 | `domain/`       | the schema, tree, nodes, IDs and naming               |
 | `selectors/`    | simple selectors                                      |
-| `functions/`    | the standard library's functions, a file each         |
+| `functions/`    | the language's functions, a file each                 |
 | `transforming/` | the compiler, program, layers, trace and result       |
 | `diagnostics/`  | errors, warnings and "did you mean" hints             |
 | `output/`       | styling, answers and next steps as text, JSON or YAML |

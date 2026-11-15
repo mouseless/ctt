@@ -16,7 +16,7 @@ cttt help --search "unquoted text"     # only the sections holding these words
 cttt help [<topic>] [--search <words>]
 cttt [<entry>] [run] [--dry] [options]
 cttt [<entry>] inspect <pass> <selector> [--id] [--misses] [--limit <n>] [options]
-cttt [<entry>] check [--skip-functions] [options]
+cttt [<entry>] check [options]
       │
       └ a sheet, or a folder holding main.ctts; the current folder by default
 ```
@@ -115,15 +115,8 @@ up in each `--lib`, then `CTT_LIB` (split like `PATH`).
 |                                  |           | ID                                      |
 | `--limit <n>`                    | `inspect` | stops the answer at `n`                 |
 |                                  |           | lines, 1000 by default                  |
-| `--skip-functions`               | `check`   | leaves function names                   |
-|                                  |           | unchecked; not built yet                |
-| `--functions "<command>"`        | all       | starts a [plugin](plugins.md#modes) for |
-|                                  |           | functions; not built                    |
-| `--guest`, `CTT_GUEST=1`         | all       | takes functions from a parent           |
-|                                  |           | process; not built                      |
-| `--timeout <ms>`                 | all       | the plugin's limit per                  |
-|                                  |           | answer, 500 by default; not             |
-|                                  |           | built                                   |
+| `--guest`, `CTT_GUEST=1`         | all       | talks to a parent process               |
+|                                  |           | over JSON; not built                    |
 
 ## Output
 

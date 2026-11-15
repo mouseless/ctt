@@ -1,5 +1,5 @@
 module Ctt::Functions
-  # A function of the standard library, a file each: the parser asks which
+  # A function of the language, a file each: the parser asks which
   # calls its arguments may be. A list function works on a list's values,
   # and a node function gives nodes.
   abstract struct Function

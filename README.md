@@ -191,7 +191,6 @@ says which to read first.
 - [lang/examples/](lang/examples/README.md): real baked features as sheets
 - [docs/cli.md](docs/cli.md): running `cttt`: `run`, `check` and `inspect`
 - [docs/inspect.md](docs/inspect.md): reading what `cttt inspect` answers
-- [docs/plugins.md](docs/plugins.md): how a plugin serves functions
 - [docs/architecture.md](docs/architecture.md): how it's built
 
 ## Development

@@ -22,10 +22,6 @@
 |                   | built?                      |                            |
 | [speed.md]        | How will the target build   | When the speed work is     |
 |                   | stay fast?                  | decided                    |
-| [plugins.md]      | How does a plugin serve     | When the protocol changes  |
-|                   | functions?                  |                            |
-| [packages.md]     | How does cttt ship to .NET  | When packaging is decided  |
-|                   | and npm?                    | further                    |
 
 <details>
 <summary><b>For agents</b>: what to read, and what not to</summary>
@@ -48,8 +44,8 @@
 | never       | [cli.md], [inspect.md]         | people: the same, as text      |
 | never       | [lang/cttl.ebnf.md]            | the full grammar;              |
 |             |                                | the first row has it short     |
-| never       | [architecture.md], [speed.md], | building cttt itself, not      |
-|             | [plugins.md], [packages.md]    | using it                       |
+| never       | [architecture.md], [speed.md]  | building cttt itself, not      |
+|             |                                | using it                       |
 
 What isn't built fails with "not supported yet", so don't plan a sheet that must
 run today around it.
@@ -65,8 +61,6 @@ See [../README.md](../README.md) at the repo root for a quick start.
 [inspect.md]: inspect.md
 [architecture.md]: architecture.md
 [speed.md]: speed.md
-[plugins.md]: plugins.md
-[packages.md]: packages.md
 [lang/agents/language.md]: ../lang/agents/language.md
 [agents/cli.md]: agents/cli.md
 [agents/inspect.md]: agents/inspect.md

@@ -336,7 +336,7 @@ lang/specs/00-sheet/902-unclosed-rule/
   detail too (`00-sheet/004-names`).
 - `tool/spec/cli/` covers the command line only, a file per command (`run`,
   `inspect`, `check`, `help`) and one per shared concern (`arguments`, `format`,
-  `agent`, `search_paths`, `functions`, `diagnostics`): arguments, commands,
+  `agent`, `search_paths`, `guest`, `diagnostics`): arguments, commands,
   options, exit codes, streams, files written, environment variables, and the
   envelope it wraps output in (the JSON document, styling). What an answer or an
   export holds belongs to the corpus, never to a CLI spec.

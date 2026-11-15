@@ -16,11 +16,10 @@ agent's spec gaps to it.
 Settle in [lang/](lang/README.md) what the coverage check found for them, so
 every domain and REST rule of
 [misc/evals/baked-coverage/](misc/evals/baked-coverage/README.md) can be written
-to run. Built-in functions must be enough, but for REST-specific ones (a route,
-route-part edits), which are baked's plugin functions (decided 2026-11-03);
-plugin functions come after the heavy probe.
+to run. Built-in functions must be enough, REST-specific ones too: cttt has no
+plugins (decided 2026-11-15).
 
-- the gaps left (G19, G17, G6, G3, G14 and G16) and question Q6 in its
+- the gaps left (G19, G17, G6, G3, G14, G16 and G20) and question Q6 in its
   [README](misc/evals/baked-coverage/README.md#gaps), ordered there by how many
   waiting rules each holds back
 
@@ -52,6 +51,10 @@ in its [README](misc/evals/baked-coverage/README.md#open-spec-questions).
   `inspect source '#cancel' --misses` reads `(no rules hit or missed)`; with
   `::entity` it already says `(method has no entity)`. Say it without `::x` too,
   under the rule's line: `! entity is on type, not method`
+- allow import to import a file into an existing root path. idea is, to allow
+  cttt to import what it exports. for instance, the export can export per page,
+  but import can't import multi page json files into a tree under pages
+  attribute
 
 ---
 
@@ -61,11 +64,11 @@ milestone: language maturization
 
 ## ctt: Calls
 
-The calls of [function.md](lang/function.md) but the standard library's:
+The calls of [function.md](lang/function.md) but the functions themselves:
 `select()` anywhere but a ref or `exclude()`, `attr()` with `of` and a fallback,
 a generated ID read too, the one-value rule, a text function or `attr()` given a
 list applying to each item, and custom properties: `var()`, `add()` and
-`@config`'s. Each function is a file in `functions/`, as Standard Library says.
+`@config`'s. Each function is a file in `functions/`, as Functions says.
 
 ## ctt: Defaults
 
@@ -112,7 +115,7 @@ brackets, accepted only on an attribute typed `json`
 `empty` on it; and JSON given to a node's place, building the node from it
 ([declaration.md](lang/declaration.md#from-json)).
 
-## ctt: Standard Library
+## ctt: Functions
 
 The text and list functions of [function.md](lang/function.md), and
 `from-keys()`, its set first revised to cover most of what CSS and JavaScript
@@ -153,7 +156,7 @@ key by key ([tree.md](lang/tree.md#merging)).
 ## ctt: Export Rules
 
 A tree's export by rules ([export.md](lang/export.md#tree)): `file` per node,
-`attributes` and `type-key`, once the standard library has `concat()` and
+`attributes` and `type-key`, once the language has `concat()` and
 `attr()` for their paths. `<options>` and `<tree-rules>` each get a parser of
 their own then, as two rules of [cttl.ebnf.md](lang/cttl.ebnf.md) read each;
 `ExportParser` skips their blocks until then.
@@ -213,7 +216,7 @@ a database one follow with no new mechanism, as the target is the sheet's own
 node types and exports. Open:
 
 - .NET-specific API details (binding, route constraints): plain attributes the
-  generator interprets, or plugin logic
+  generator interprets
 - how the UI reads API facts: from an exported source tree (pipelined runs) or
   from the API target
 - API values that aren't source nodes, the coverage check's former G11: an
@@ -264,7 +267,7 @@ exports write the playground's `*.page.json` and `locale.*.json` (baked's
 `ui/playground/.baked/`), in baked's new shape.
 
 - a probe gap (2 runs): a query page can't be expressed without `plural()`, and
-  which nodes get a page is unsaid; map rules and the standard library settle
+  which nodes get a page is unsaid; map rules and the functions settle
   it, so check the probe's task against them
 - done with their trace, as for relations, per rule and node, and `inspect map`
   and `inspect target` reading it, headed as
@@ -319,11 +322,29 @@ subtrees and content-addressed exports first.
 Between runs, coarse to fine: per file, per page, per node
 ([docs/speed.md](docs/speed.md#incremental-evaluation)).
 
----
+## ctt: Guest Mode
 
-milestone: product maturization
+A parent process, such as baked's dotnet and npm tools, starts cttt with
+`--guest` (or `CTT_GUEST=1`) and talks to it over a JSON protocol instead of
+files and stdout. No functions cross it: the language's functions are all its
+own, with no plugins to extend them (decided 2026-11-15).
 
----
+What carries over from the dropped plugin design:
+
+- JSON-RPC 2.0 over stdin and stdout, each message framed as in LSP: a
+  `Content-Length` header, a blank line, the JSON. Both sides answer
+  asynchronously, matching responses by ID; cttt's stdout is the protocol only,
+  its stderr a log.
+- baked installs the cttt version it pins on first use and runs it directly,
+  keeping AGPL out of its package graph: `dotnet tool exec` costs about 2 s a
+  run and `npm exec` 260-400 ms, against an installed binary's few ms.
+- The tools' dumps, assemblies to `model.json` and Vue components to
+  `components.ctts`, are baked's, never cttt's.
+- A process that stays up pays off with watch and incremental evaluation
+  ([docs/speed.md](docs/speed.md)).
+
+Open: what the parent and cttt exchange (a run's inputs, its exports,
+inspect's answers), and whether one process serves one run or many.
 
 ## ctt: First Release
 
@@ -331,28 +352,14 @@ Uncomment the five platforms in `regular-checks.yml`'s Pick Platforms, so
 `main` and `release/*` build and test on every platform a release ships; other
 branches stay on Linux x86_64.
 
-## ctt: Public Docs URL
-
 With the first release, a public docs URL at the end of `cttt --help`, so the
 JSON shape and the rest are a link away from the binary.
 
-## ctt: Packages
+---
 
-`packages/dotnet/` and `packages/npm/`, per [docs/packages.md](docs/packages.md)
-(decided 2026-10-31), with function results cached between runs if a run's
-calls cost too much.
+milestone: product maturization
 
-## ctt: Plugin Functions
-
-> [!NOTE]
->
-> This will be implemented if baked adoption needs it
-
-Functions from a plugin, beside the standard library, once the language needs
-them: the design in [docs/plugins.md](docs/plugins.md), the language syntax
-taken out of the spec until then (decided 2026-11-07). Host mode with the
-Crystal test plugin, guest mode, `--timeout`, `--skip-functions` on `check`, the
-per-run cache.
+---
 
 ## ctt: Simplify for baked
 
@@ -383,6 +390,13 @@ Will support nvim, vim and vscode only.
 
 <!-- TODO detail this item per editor -->
 
+## ctt: Infer Schema From Tree
+
+With no schema in the sheets, the run infers one from the source tree, so a tree
+alone is enough to start: a list's key names its items' node type, singular
+(`pages` holds `page` nodes), and each attribute takes its values' data type.
+Could move up to right after the heavy probe.
+
 ## ctt: Setters in Misses
 
 Ask the user: should `inspect --misses` without `::x` also list a child node's
@@ -395,13 +409,6 @@ mixing built and planned features, so an agent learning from them writes sheets
 that fail with "not supported yet"; the language README's walkthrough uses
 `@map`, `@target` and functions that don't run. A set of examples that run
 today, kept apart from the planned ones and checked by `make test`.
-
-## ctt: Infer Schema From Tree
-
-With no schema in the sheets, the run infers one from the source tree, so a tree
-alone is enough to start: a list's key names its items' node type, singular
-(`pages` holds `page` nodes), and each attribute takes its values' data type.
-Could move up to right after the heavy probe.
 
 ---
 

@@ -1,35 +1,69 @@
-# Temporary: checks every platform a release ships, run by hand, until
-# publish.yml carries these checks.
+# Temporary: checks the platforms a release ships, run by hand on the ones
+# picked, until regular-checks.yml runs every platform.
 name: OS Checks
 
 on:
   workflow_dispatch:
+    inputs:
+      linux_x86_64:
+        description: Linux x86_64
+        type: boolean
+        default: true
+      linux_arm64:
+        description: Linux arm64
+        type: boolean
+        default: true
+      windows_x86_64:
+        description: Windows x86_64
+        type: boolean
+        default: true
+      windows_arm64:
+        description: Windows arm64
+        type: boolean
+        default: true
+      macos_arm64:
+        description: macOS arm64
+        type: boolean
+        default: true
+      macos_x86_64:
+        description: macOS x86_64
+        type: boolean
+        default: true
 
 env:
   CRYSTAL_VERSION: 1.22.2
 
 jobs:
+  platforms:
+    name: Platforms
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.pick.outputs.matrix }}
+    steps:
+      - name: Pick Platforms
+        id: pick
+        # Each line: platform, runner, whether its build is static, picked.
+        run: |
+          picked=$(grep ' true$' <<'EOF' | cut -d' ' -f1-3
+          linux-x86_64 ubuntu-latest true ${{ inputs.linux_x86_64 }}
+          linux-arm64 ubuntu-24.04-arm true ${{ inputs.linux_arm64 }}
+          windows-x86_64 windows-latest false ${{ inputs.windows_x86_64 }}
+          windows-arm64 windows-11-arm false ${{ inputs.windows_arm64 }}
+          macos-arm64 macos-latest false ${{ inputs.macos_arm64 }}
+          macos-x86_64 macos-15-intel false ${{ inputs.macos_x86_64 }}
+          EOF
+          ) || { echo "Pick at least one platform."; exit 1; }
+          matrix=$(jq -Rnc '{include: [inputs | split(" ") |
+            {platform: .[0], runner: .[1], static: (.[2] == "true")}]}' <<< "$picked")
+          echo "matrix=$matrix" >> $GITHUB_OUTPUT
+
   check:
     name: ${{ matrix.platform }}
+    needs: platforms
     runs-on: ${{ matrix.runner }}
     strategy:
       fail-fast: false
-      matrix:
-        include:
-          - platform: linux-x86_64
-            runner: ubuntu-latest
-            static: true
-          - platform: linux-arm64
-            runner: ubuntu-24.04-arm
-            static: true
-          - platform: windows-x86_64
-            runner: windows-latest
-          - platform: windows-arm64
-            runner: windows-11-arm
-          - platform: macos-arm64
-            runner: macos-latest
-          - platform: macos-x86_64
-            runner: macos-15-intel
+      matrix: ${{ fromJSON(needs.platforms.outputs.matrix) }}
     defaults:
       run:
         shell: bash

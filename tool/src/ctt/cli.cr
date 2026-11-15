@@ -25,19 +25,17 @@ module Ctt
     COLOR_ALWAYS = "always"
     COLOR_NEVER  = "never"
 
-    OPTION_DRY            = "--dry"
-    OPTION_MISSES         = "--misses"
-    OPTION_ID             = "--id"
-    OPTION_LIMIT          = "--limit"
-    OPTION_SKIP_FUNCTIONS = "--skip-functions"
-    OPTION_SEARCH         = "--search"
-    SCOPED_OPTIONS        = {
-      OPTION_DRY            => COMMAND_RUN,
-      OPTION_MISSES         => COMMAND_INSPECT,
-      OPTION_ID             => COMMAND_INSPECT,
-      OPTION_LIMIT          => COMMAND_INSPECT,
-      OPTION_SKIP_FUNCTIONS => COMMAND_CHECK,
-      OPTION_SEARCH         => COMMAND_HELP,
+    OPTION_DRY     = "--dry"
+    OPTION_MISSES  = "--misses"
+    OPTION_ID      = "--id"
+    OPTION_LIMIT   = "--limit"
+    OPTION_SEARCH  = "--search"
+    SCOPED_OPTIONS = {
+      OPTION_DRY    => COMMAND_RUN,
+      OPTION_MISSES => COMMAND_INSPECT,
+      OPTION_ID     => COMMAND_INSPECT,
+      OPTION_LIMIT  => COMMAND_INSPECT,
+      OPTION_SEARCH => COMMAND_HELP,
     }
 
     ENV_LINK_FORMAT = "CTT_HYPERLINK"
@@ -165,17 +163,9 @@ module Ctt
           described("Print each stage's time on stderr: parse, prepare, run, write"),
         ) { @timings = true }
         options.on(
-          "--functions COMMAND",
-          described("Start COMMAND as the plugin serving functions (not supported yet)"),
-        ) { @unsupported << "--functions" }
-        options.on(
           "--guest",
-          described("Take functions from the parent process, as #{ENV_GUEST}=1 does (not supported yet)"),
+          described("Talk to the parent process over JSON, as #{ENV_GUEST}=1 does (not supported yet)"),
         ) { @unsupported << "--guest" }
-        options.on(
-          "--timeout MS",
-          described("The plugin's limit per answer, 500 by default (not supported yet)"),
-        ) { @unsupported << "--timeout" }
         options.on("-h", "--help", described("Show this help")) { @help = true }
         options.separator("\n#{COMMAND_RUN}:")
         options.on(
@@ -195,11 +185,6 @@ module Ctt
           "#{OPTION_LIMIT} N",
           described("Stop the answer at N lines (default: #{Output::Explainer::LIMIT})"),
         ) { |count| scoped(OPTION_LIMIT) { @limit = limit(count) } }
-        options.separator("\n#{COMMAND_CHECK}:")
-        options.on(
-          OPTION_SKIP_FUNCTIONS,
-          described("Leave function names unchecked (not supported yet)"),
-        ) { scoped(OPTION_SKIP_FUNCTIONS) { @unsupported << OPTION_SKIP_FUNCTIONS } }
         options.separator("\n#{COMMAND_HELP}:")
         options.on(
           "#{OPTION_SEARCH} WORDS",

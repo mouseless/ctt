@@ -7,8 +7,8 @@
 > `select()` anywhere but in a ref or `exclude()`.
 
 A [value](declaration.md#values) can call a function. Functions are the
-standard library's, and sheets never define them; `cttt check` checks their
-names without the tree, and wrong arguments [fail](errors.md#call-failed) at the
+language's own, and sheets never define them; `cttt check` checks their names
+without the tree, and wrong arguments [fail](errors.md#call-failed) at the
 call:
 
 ```text
