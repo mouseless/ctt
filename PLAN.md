@@ -49,15 +49,6 @@ for private ones.
       Windows, plus `SHA256SUMS`.
 - [ ] Cleanup: the temp workflow goes once `regular-checks.yml` runs every
       platform ("ctt: First Release" in [ROADMAP.md](ROADMAP.md)).
-- [ ] Install script: `curl ... | sh` (and a PowerShell twin) picking the
-      platform's archive from the latest release, checking it against
-      `SHA256SUMS`. Release assets of a private repo need a token, so it waits
-      for the repo going public, as the next task does.
-- [ ] System package managers: Homebrew, Scoop or winget, deb/rpm, each pulling
-      from the release's archives; which ones get settled when the task starts.
-      The dotnet and npm tools are baked's, never this repo's.
-
-### Platform runs
 
 ---
 

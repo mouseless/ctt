@@ -1,14 +1,42 @@
 # CTT
 
-```text
-──┬─ Cascading ────────┬──┬─ Tree ─────┬──┬─ Transducer ──┬──▶
-  ├─ Cihan's ──────────┤  ├─ Tricky ───┤  ├─ Transformer ─┤
-  ├─ Convention-based ─┤  ├─ Two-pass ─┤  ├─ Translator ──┤
-  ╰─ CSS-like ─────────╯  ╰─ Typed ────╯  ╰─ Traverser ───╯
+Cascading Tree Transformer (CTT) turns a source tree into a target tree by
+running sheets (`.ctts`) of cascading rules, in a CSS-like language of its own.
+
+## Documentation
+
+- [lang/](lang/README.md): the language, by topic
+- [lang/cttl.ebnf.md](lang/cttl.ebnf.md): the grammar, W3C EBNF drawn as
+  railroads
+- [lang/examples/](lang/examples/README.md): whole sheets, with the trees they
+  run on
+- [docs/cli.md](docs/cli.md): running `cttt`: `run`, `check` and `inspect`
+- [docs/inspect.md](docs/inspect.md): reading what `cttt inspect` answers
+- [docs/architecture.md](docs/architecture.md): how it's built
+
+## Install
+
+The repository is private, so log in with the GitHub CLI once, `gh auth login`,
+then:
+
+```sh
+gh api repos/cihandeniz/ctt/contents/misc/install/install.sh \
+  -H "Accept: application/vnd.github.raw" | sh
 ```
 
-CTT turns a source tree into a target tree by running sheets (`.ctts`) of
-cascading rules, in a CSS-like language of its own:
+```powershell
+& ([scriptblock]::Create((gh api repos/cihandeniz/ctt/contents/misc/install/install.ps1 `
+  -H "Accept: application/vnd.github.raw" | Out-String)))
+```
+
+The script installs the latest release for the machine it runs on, into
+`~/.local/bin`, or `%LOCALAPPDATA%\Programs\cttt` on Windows. A version, another
+folder and uninstalling are in [docs/cli.md](docs/cli.md#install).
+
+## Intro
+
+A sheet imports a source tree, runs rules on it, maps it into a target tree and
+exports that:
 
 ```text
               ┌─ sheet ───────────────────────────┐
@@ -183,17 +211,19 @@ answers:
 `cttt help` gives an agent docs of its own, essentials instead of prose, and
 says which to read first.
 
-## Documentation
-
-- [lang/](lang/README.md): the language, by topic
-- [lang/cttl.ebnf.md](lang/cttl.ebnf.md): the grammar, W3C EBNF drawn as
-  railroads
-- [lang/examples/](lang/examples/README.md): real baked features as sheets
-- [docs/cli.md](docs/cli.md): running `cttt`: `run`, `check` and `inspect`
-- [docs/inspect.md](docs/inspect.md): reading what `cttt inspect` answers
-- [docs/architecture.md](docs/architecture.md): how it's built
-
 ## Development
+
+Building from source takes Crystal 1.22 or later and `make`, with no other
+dependencies; Crystal's [install page](https://crystal-lang.org/install/) covers
+every system:
+
+```sh
+brew install crystal                                         # macOS
+curl -fsSL https://crystal-lang.org/install.sh | sudo bash   # Linux
+git clone https://github.com/cihandeniz/ctt.git && cd ctt
+```
+
+Then, at the clone's root:
 
 ```sh
 make build                         # builds tool/bin/cttt
@@ -202,6 +232,20 @@ tool/bin/cttt                      # runs main.ctts in the current folder
 tool/bin/cttt app run              # or app/main.ctts
 make run                           # a menu of lang/examples/ runs
 ```
+
+An agent starts at [AGENTS.md](AGENTS.md) and reads the notes in
+[.agents/](.agents/): working habits, Crystal code style, this project's
+conventions, then the work in progress. Start each session with:
+
+```text
+warm up
+```
+
+The agent reads them all and answers with the next step.
+
+Each change goes in two steps, and a person reviews each: specs and docs first,
+then code, one case at a time. The `lang/specs/` corpus holds the expected
+results for both.
 
 ## License
 

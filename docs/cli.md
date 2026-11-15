@@ -87,6 +87,29 @@ $ cttt help --search "custom property"
 `@require` and `@import` paths not starting with `./`, `../` or `/` are looked
 up in each `--lib`, then `CTT_LIB` (split like `PATH`).
 
+## Install
+
+`misc/install/install.sh` installs `cttt` from the repository's GitHub releases,
+or uninstalls it; `install.ps1`, beside it, does the same on Windows:
+
+```sh
+misc/install/install.sh                             # the latest release, into ~/.local/bin
+misc/install/install.sh 0.0.0                       # release v0.0.0
+misc/install/install.sh uninstall                   # removes it
+CTT_INSTALL_DIR=/opt/bin misc/install/install.sh    # into another folder
+gh api <url> | sh -s -- uninstall                   # through a pipe, arguments after --
+```
+
+```powershell
+misc\install\install.ps1              # the latest release, into %LOCALAPPDATA%\Programs\cttt
+misc\install\install.ps1 0.0.0        # release v0.0.0
+misc\install\install.ps1 uninstall    # removes it, and its PATH entry
+```
+
+The script checks the archive against the release's `SHA256SUMS` before it
+installs anything. When the GitHub CLI is logged in, the script downloads
+through it, as a private repository needs.
+
 ## Options
 
 | Option                           | For       | Does                                    |

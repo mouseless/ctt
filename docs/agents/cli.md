@@ -24,6 +24,8 @@ cttt help [<topic>] [--search <words>]
 - `--mode production` turns warnings into errors; `--lib <dir>` (repeats, then
   `CTT_LIB`) is where requires and imports not starting with `./`, `../` or `/`
   are looked up; `cttt --help` lists every option.
+- `misc/install/install.sh` (`install.ps1` beside it, on Windows) installs the
+  latest release, or `<version>`; `uninstall` removes it.
 
 Under an agent (`AGENT`, `CLAUDECODE`, `CURSOR_AGENT`, `GEMINI_CLI`,
 `CODEX_SANDBOX`, `CLINE_ACTIVE` or `CTT_AGENT=1`), cttt prints one YAML document
