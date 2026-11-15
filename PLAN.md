@@ -18,13 +18,6 @@ plugins (decided 2026-11-15).
   [README](misc/evals/baked-coverage/README.md#gaps), ordered there by how many
   waiting rules each holds back
 
-### Additional tasks
-
-- [ ] `cttt --version` prints the version, `0.0.0` today, from `Ctt::VERSION`,
-      which nothing prints yet. baked's tools need it to tell whether the
-      `cttt` on the PATH is the version they pin. Specs first: a CLI spec and
-      the option's row in [docs/cli.md](docs/cli.md) and its agents' version.
-
 ---
 
 milestone: language maturization

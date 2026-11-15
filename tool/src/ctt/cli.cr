@@ -74,6 +74,7 @@ module Ctt
       @agent = false
       @human = false
       @help = false
+      @version = false
       @libs = [] of String
       @timings = false
       @dry = false
@@ -85,6 +86,7 @@ module Ctt
     def run : Int32
       @parser.parse(@args)
       return help if @help
+      return version if @version
 
       arrange
       @mode = MODE_ALIASES[@mode]? || @mode
@@ -167,6 +169,7 @@ module Ctt
           described("Talk to the parent process over JSON, as #{ENV_GUEST}=1 does (not supported yet)"),
         ) { @unsupported << "--guest" }
         options.on("-h", "--help", described("Show this help")) { @help = true }
+        options.on("--version", described("Print cttt's version")) { @version = true }
         options.separator("\n#{COMMAND_RUN}:")
         options.on(
           OPTION_DRY,
@@ -518,6 +521,12 @@ module Ctt
 
     private def help : Int32
       @output.puts @parser
+
+      EXIT_SUCCESS
+    end
+
+    private def version : Int32
+      @output.puts "cttt #{VERSION}"
 
       EXIT_SUCCESS
     end

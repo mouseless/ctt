@@ -9,9 +9,7 @@
 - [ ] Run the grammar probe, as `misc/evals/grammar-probe/README.md` says, and
       fix the gaps it finds
 - [ ] Run `make bench`, record it in `docs/speed.md`, and fix any slowdown
-- [ ] Update the version
-    - [ ] `tool/shard.yml`
-    - [ ] `tool/src/ctt.cr`
+- [ ] Update the version in `tool/shard.yml`
 - [ ] Label `publish` to create the GitHub release
 
 ## Additional Tasks

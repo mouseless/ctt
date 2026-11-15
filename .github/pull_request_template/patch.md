@@ -4,9 +4,7 @@
 
 <!-- Here, the tasks to be completed before the release -->
 
-- [ ] Update the version
-    - [ ] `tool/shard.yml`
-    - [ ] `tool/src/ctt.cr`
+- [ ] Update the version in `tool/shard.yml`
 - [ ] Label `publish` to create the GitHub release
 
 ## Additional Tasks

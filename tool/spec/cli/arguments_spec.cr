@@ -130,6 +130,18 @@ describe "cttt arguments" do
     actual.errors.should start_with("--color: unknown setting 'sometimes'; use auto, always or never\n")
   end
 
+  it "prints its version with --version" do
+    cwd = CLI_FIXTURES / "12-export" / "001-export-tree"
+
+    actual = cli(["--version"], cwd)
+
+    # The version shard.yml gives, not the constant, so the two can't drift.
+    shard = File.read(Path[__DIR__].parent.parent / "shard.yml")
+
+    actual.code.should eq(0)
+    actual.output.should eq("cttt #{shard[/^version: *(\S+)/m, 1]}\n")
+  end
+
   it "keeps every line of the help within 80 columns" do
     cwd = CLI_FIXTURES / "12-export" / "001-export-tree"
 

@@ -129,6 +129,7 @@ through it, as a private repository needs.
 | `--timings`                      | all       | prints each stage's time on             |
 |                                  |           | stderr                                  |
 | `-h`, `--help`                   | all       | prints every option                     |
+| `--version`                      | all       | prints the version, `cttt 0.0.0`        |
 | `--search <words>`               | `help`    | prints only the sections                |
 |                                  |           | holding every word                      |
 | `--dry`                          | `run`     | writes nothing, saying what             |

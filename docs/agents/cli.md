@@ -23,7 +23,8 @@ cttt help [<topic>] [--search <words>]
   default. A command word is always the command: `./run` for a folder `run`.
 - `--mode production` turns warnings into errors; `--lib <dir>` (repeats, then
   `CTT_LIB`) is where requires and imports not starting with `./`, `../` or `/`
-  are looked up; `cttt --help` lists every option.
+  are looked up; `cttt --help` lists every option, and `cttt --version` prints
+  `cttt <version>`.
 - `misc/install/install.sh` (`install.ps1` beside it, on Windows) installs the
   latest release, or `<version>`; `uninstall` removes it.
 
