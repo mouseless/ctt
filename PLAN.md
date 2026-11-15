@@ -3,10 +3,9 @@
 The item in progress, from the language maturization milestone of
 [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** the temp OS check's second run: the first run's breaks are
-fixed (the umask spec skipped on Windows, every selector in case YAML quoted for
-macOS's libyaml); each stopped its suite early, so the user reruns it and pastes
-what shows next under Platform runs.
+**Pick up here:** the OS check's next run. Every known Windows break is fixed
+but unchecked there: the user reruns it and pastes what shows under Platform
+runs.
 
 ## ctt: CI on Windows & Mac
 
@@ -45,9 +44,9 @@ for private ones.
       above. The user pushes and runs it and pastes the failures: `gh` is
       unauthenticated here and the repo private.
 - [ ] Fixes: a task per breakage the run shows, specs first where behaviour
-      changes. Likely on Windows: backslash paths, file permissions (the `0o666`
-      group-write spec), CRLF line endings outside `lang/specs/`, the
-      hyperlinks' file URLs.
+      changes. Linux and macOS pass; Windows fails alike on x64 and ARM:
+  - [ ] `search_paths_spec`'s "searches CTT_LIB after --lib": its message from
+        the next run; likely a location printed with `\`.
 - [ ] Publish workflow: `publish.yml` after baked's. A `release/*` pull request
       labelled "Publish" (the label removed on any other branch) reads the
       version from `tool/shard.yml`, skips if tag `v<version>` exists, runs the
@@ -56,8 +55,7 @@ for private ones.
       them attached: an archive per platform holding the binary and `LICENSE`,
       `cttt-<version>-<platform>.tar.gz`, a `.zip` on Windows, plus
       `SHA256SUMS`.
-- [ ] Cleanup: the temp workflow goes once `publish.yml` carries the OS checks;
-      `regular-checks.yml` stays Linux only.
+- [ ] Cleanup: the temp workflow goes once `publish.yml` carries the OS checks.
 - [ ] Install script: `curl ... | sh` (and a PowerShell twin) picking the
       platform's archive from the latest release, checking it against
       `SHA256SUMS`. Release assets of a private repo need a token, so it waits

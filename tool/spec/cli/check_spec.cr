@@ -23,7 +23,7 @@ describe "cttt check" do
 
   it "checks without loading the tree" do
     schema = (CLI_FIXTURES / "source.schema.json").expand
-    cwd = project_with(%(@import source schema "#{schema}";\n@import source tree "./missing.json";\n))
+    cwd = project_with(%(@import source schema "#{schema.to_posix}";\n@import source tree "./missing.json";\n))
 
     checked = cli(["check"], cwd)
     run = cli([] of String, cwd)

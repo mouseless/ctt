@@ -26,8 +26,9 @@ module Ctt::Loading
       # A trailing `**` is every file at any depth below, as `**/*` is.
       text = "#{text}/*" if text.ends_with?(DEEP)
       candidates(text, folder, libs).each do |pattern|
-        # Files only: `**` also matches the folders below.
-        matches = Dir.glob(pattern.to_s).select { |match| File.file?(match) }.sort!
+        # Files only: `**` also matches the folders below. A glob reads `\` as
+        # an escape, so a Windows path goes in with `/`.
+        matches = Dir.glob(pattern.to_posix.to_s).select { |match| File.file?(match) }.sort!
         return matches.map { |match| Path[match] } unless matches.empty?
       end
 

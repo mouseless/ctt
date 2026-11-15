@@ -56,11 +56,20 @@ module Ctt::Output
 
       url = @link_format
         .gsub("{host}", System.hostname)
-        .gsub("{path}", URI.encode_path((@base / file).expand.to_s))
+        .gsub("{path}", url_path(file))
         .gsub("{line}", (line || 1).to_s)
         .gsub("{column}", (column || 1).to_s)
 
       "\e]8;;#{url}\e\\#{shown}\e]8;;\e\\"
+    end
+
+    # A file's path as a URL writes it: `/` between parts, and one before a
+    # Windows drive, `/D:/a/main.ctts`.
+    private def url_path(file : String) : String
+      path = (@base / file).expand
+      return URI.encode_path(path.to_s) unless drive = path.drive
+
+      "/#{drive}#{URI.encode_path(path.to_posix.to_s.lchop(drive.to_s))}"
     end
 
     # A struck line after its indent; a segment with a position links it.

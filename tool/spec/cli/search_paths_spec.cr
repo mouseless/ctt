@@ -29,7 +29,7 @@ describe "cttt search paths" do
 
   it "reads an absolute import path as is" do
     schema = (CLI_FIXTURES / "source.schema.json").expand
-    cwd = project_with(%(@import source schema "#{schema}";\n\n@source {\n  node {}\n}\n))
+    cwd = project_with(%(@import source schema "#{schema.to_posix}";\n\n@source {\n  node {}\n}\n))
 
     actual = cli([] of String, cwd)
 

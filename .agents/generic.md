@@ -146,6 +146,9 @@ review. Then wait for the go, which settles any review left open.
   while the user is mid-review.
 - **Writing for another repo or reader** (a backlog item, a note): only what
   that reader needs, as simply as possible, none of this repo's internals.
+- **A platform never changes the spec.** A failure on one OS means the code or
+  a test assumes another OS (a path separator, a permission, a line ending);
+  find that assumption and fix it there. A spec built for one OS isn't a gap.
 - **For "what if X isn't there", prefer absence propagating over a new hard
   restriction.** Fail hard only on structure or syntax, not on data that may
   simply be absent.

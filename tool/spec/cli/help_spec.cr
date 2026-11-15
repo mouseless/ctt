@@ -184,11 +184,12 @@ describe "cttt help" do
 
   it "carries every doc a topic stands for" do
     lang = DOCS.parent / "lang"
-    files = Dir.glob((lang / "*.md").to_s, (lang / "agents" / "*.md").to_s, (DOCS / "agents" / "*.md").to_s)
-      .reject(&.ends_with?(".ebnf.md")) +
-            ["cli.md", "inspect.md", "../lang/examples/README.md"].map { |name| (DOCS / name).expand.to_s }
+    # Paths compare with `/`, as a glob takes and gives them on Windows too.
+    patterns = [lang / "*.md", lang / "agents" / "*.md", DOCS / "agents" / "*.md"].map(&.to_posix.to_s)
+    files = Dir.glob(patterns).map { |file| Path[file].to_posix.to_s }.reject(&.ends_with?(".ebnf.md")) +
+            ["cli.md", "inspect.md", "../lang/examples/README.md"].map { |name| (DOCS / name).expand.to_posix.to_s }
     carried = Ctt::Help::TOPICS.flat_map do |topic|
-      [topic.human, topic.agent].compact.map { |doc| (DOCS.parent / doc.path).expand.to_s }
+      [topic.human, topic.agent].compact.map { |doc| (DOCS.parent / doc.path).expand.to_posix.to_s }
     end
 
     files.sort.should eq(carried.sort)

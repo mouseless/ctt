@@ -34,7 +34,7 @@ describe "agent docs" do
     sheets.call(REPO / "lang" / "agents" / "examples.md", "cttl").should eq(human.first(2))
   end
 
-  Dir.glob(AGENT_DOCS.map { |dir| (dir / "*.md").to_s }).sort.each do |doc|
+  Dir.glob(AGENT_DOCS.map { |dir| (dir / "*.md").to_posix.to_s }).sort.each do |doc|
     blocks = File.read(doc).scan(CTTL_BLOCK).map(&.[1])
     next if blocks.empty?
 

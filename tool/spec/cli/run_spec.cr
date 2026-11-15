@@ -111,16 +111,15 @@ describe "cttt run" do
 
   it "reports a file it can't write at its export, instead of crashing" do
     cwd = project_from("12-export/001-export-tree")
-    Dir.mkdir(cwd / ".ctt")
-    File.chmod(cwd / ".ctt", 0o555)
+    # A folder where the file goes fails on every OS, while Windows ignores a
+    # read-only folder's mode; the reason is the OS's own words.
+    Dir.mkdir_p(cwd / ".ctt" / "source.json")
 
     actual = cli([] of String, cwd)
 
-    File.chmod(cwd / ".ctt", 0o755)
     actual.code.should eq(1)
-    actual.errors.should eq(
-      "sheets/exports.ctts:1:21: error: can't write '.ctt/source.json': Permission denied [write-failed]\n"
-    )
+    actual.errors.should start_with("sheets/exports.ctts:1:21: error: can't write '.ctt/source.json': ")
+    actual.errors.should end_with(" [write-failed]\n")
   end
 
   it "summarizes a run on stderr" do
