@@ -133,6 +133,15 @@
           "$ref": "#/$defs/$Ref",
           "$type": "Type"
         },
+        "baseTypes": {
+          "$comment": "every base type, nearest first, object last, as interfaces holds every interface",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/$Ref",
+            "$type": "Type"
+          },
+          "default": []
+        },
         "interfaces": {
           "$comment": "every interface, inherited ones and generic definitions included (Type.GetInterfaces)",
           "type": "array",

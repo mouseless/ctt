@@ -3,6 +3,8 @@
    child node. A method attribute goes on the method group. */
 @source schema {
   type {
+    /* reflection baked's own .NET schema will bring (domain-assemblies.ctts) */
+    task: mark?;
     group: group?;
     // waits for: a name; NamespaceAttribute's `namespace` is the type's parent
     // namespace: mark(string)?;
@@ -39,6 +41,8 @@
   }
 
   method {
+    /* reflection baked's own .NET schema will bring (domain-assemblies.ctts) */
+    async: mark?;
     group: group?;
     external: mark?;
     initializer: mark?;
@@ -128,9 +132,12 @@
 
   ui-route {
     path: string;
-    // waits for: json
-    // params: json?;
+    // waits for: `any` as a name (string-map below)
+    // params: string-map?;
   }
+
+  // waits for: `any` as a name
+  // string-map { any: string; }
 
   ui-action {
     hide-in-lists: boolean?;

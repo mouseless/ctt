@@ -11,13 +11,16 @@
    its `route`, a node the routes would need. */
 
 @source {
-  // waits for: an entry under a computed key (G6): from-keys() with no
-  // object, each key holding itself, replaces the whole params, where baked
-  // adds an entry; :has(), rel(), attr(), from-keys(), json (a ui-route's
-  // params, abstractions.ctts)
-  // /* a dynamic route's [id] param is the id property's route name */
-  // type:has(> property.id-property) > ui-route[path*="[id]"] !infra {
-  //   params: from-keys(attr(route-name of attr(id-property of attr(id-property of attr(type)))));
+  // waits for: rel(), attr(), custom properties, from-keys(), a ui-route's
+  // params (abstractions.ctts)
+  // /* a dynamic route's [id] param is the id property's route parameter
+  //    name; from-keys() with none gives each key itself */
+  // type[id-property] !infra {
+  //   --id-parameter: attr(route-name of attr(id-property of attr(id-property)));
+  //
+  //   > ui-route[path*="[id]"] {
+  //     params: from-keys(var(--id-parameter), none);
+  //   }
   // }
 }
 

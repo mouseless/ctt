@@ -18,9 +18,9 @@ every domain and REST rule of
 to run. Built-in functions must be enough, REST-specific ones too: cttt has no
 plugins (decided 2026-11-15).
 
-- the gaps left after G19 and G20's tasks below (G6, G3, G14 and G16) and
-  question Q6 in its [README](misc/evals/baked-coverage/README.md#gaps),
-  ordered there by how many waiting rules each holds back
+- the gaps left after the tasks below (G14 and G16) and question Q6 in its
+  [README](misc/evals/baked-coverage/README.md#gaps), ordered there by how many
+  waiting rules each holds back
 
 G19 and G20 settled 2026-11-15: a list works as any value does, and the
 route is built in cttt.
@@ -76,6 +76,9 @@ builds it:
 - [ ] `without-words(text, words...)`, a text function, gives the text without
   those words, one value per item: `GetSettings` less `Get` and `Set` is
   `Settings`, where `replace-all()` gives `tings` (ctt: Functions).
+- [ ] `from-keys(keys, none)` gives each key itself, `none` as the object
+  meaning no object: a route's `{ "uid": "uid" }` params (G6, settled
+  2026-11-15) (ctt: Functions).
 
 ### Coverage
 

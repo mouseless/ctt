@@ -19,6 +19,11 @@
     group: auto;
   }
 
+  /* reflection baked's own .NET schema will bring, as marks so rules needn't
+     repeat it: a type IsAssignableTo<Task>(), and a method returning one */
+  type#task, type[base-types#task] !infra min { task: auto; }
+  method[return-type.task] !infra min { async: auto; }
+
   // waits for: a name for NamespaceAttribute (abstractions.ctts), attr(),
   // the text functions, custom properties
   // /* the namespace below the base namespace, the app's --base-namespace

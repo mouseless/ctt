@@ -28,6 +28,16 @@ expected:
         types:
         - name: IEnumerable
           group: {}
+      - name: Threading
+        namespaces:
+        - name: Tasks
+          types:
+          - name: Task
+            group: {}
+            task: true
+          - name: "Task<System.Collections.Generic.List<Baked.Playground.Communication.PullRequest>>"
+            group: {}
+            task: true
       types:
       - name: "Nullable<T>"
         group: {}
@@ -67,6 +77,10 @@ expected:
           - name: IGitHubClient
             group: {}
             client: true
+            methods:
+            - name: GetPullRequests
+              group: {}
+              async: true
         - name: Lifetime
           types:
           - name: ScopedContext

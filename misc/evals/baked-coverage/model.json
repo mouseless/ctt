@@ -36,6 +36,9 @@
                     "Baked.Playground.Orm.Parent"
                   ],
                   "baseType": "object",
+                  "baseTypes": [
+                    "object"
+                  ],
                   "interfaces": [
                     "System.Collections.IEnumerable"
                   ]
@@ -46,6 +49,36 @@
                   "isClass": true,
                   "isGenericType": true,
                   "isGenericTypeDefinition": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Threading",
+          "namespaces": [
+            {
+              "name": "Tasks",
+              "types": [
+                {
+                  "name": "Task",
+                  "isPublic": true,
+                  "isClass": true,
+                  "baseType": "object",
+                  "baseTypes": [
+                    "object"
+                  ]
+                },
+                {
+                  "name": "Task<System.Collections.Generic.List<Baked.Playground.Communication.PullRequest>>",
+                  "isPublic": true,
+                  "isClass": true,
+                  "isGenericType": true,
+                  "baseType": "System.Threading.Tasks.Task",
+                  "baseTypes": [
+                    "System.Threading.Tasks.Task",
+                    "object"
+                  ]
                 }
               ]
             }
@@ -102,6 +135,10 @@
                   "isPublic": true,
                   "isClass": true,
                   "baseType": "Baked.Playground.Business.Abstract",
+                  "baseTypes": [
+                    "Baked.Playground.Business.Abstract",
+                    "object"
+                  ],
                   "interfaces": [
                     "Baked.Playground.Business.IInterface"
                   ],
@@ -140,7 +177,27 @@
                   "name": "IGitHubClient",
                   "isPublic": true,
                   "isInterface": true,
-                  "isAbstract": true
+                  "isAbstract": true,
+                  "constructors": [],
+                  "properties": [],
+                  "methods": [
+                    {
+                      "name": "GetPullRequests",
+                      "isPublic": true,
+                      "isAbstract": true,
+                      "returnType": "System.Threading.Tasks.Task<System\\.Collections\\.Generic\\.List<Baked\\.Playground\\.Communication\\.PullRequest>>",
+                      "parameters": [
+                        {
+                          "name": "organization",
+                          "parameterType": "string"
+                        },
+                        {
+                          "name": "repository",
+                          "parameterType": "string"
+                        }
+                      ]
+                    }
+                  ]
                 }
               ]
             },
@@ -152,6 +209,9 @@
                   "isPublic": true,
                   "isClass": true,
                   "baseType": "object",
+                  "baseTypes": [
+                    "object"
+                  ],
                   "constructors": [
                     {
                       "name": ".ctor",
@@ -175,6 +235,9 @@
                   "isClass": true,
                   "isAbstract": true,
                   "baseType": "object",
+                  "baseTypes": [
+                    "object"
+                  ],
                   "constructors": [],
                   "properties": [],
                   "methods": []
@@ -189,6 +252,9 @@
                   "isPublic": true,
                   "isClass": true,
                   "baseType": "object",
+                  "baseTypes": [
+                    "object"
+                  ],
                   "constructors": [
                     {
                       "name": ".ctor",
@@ -320,6 +386,9 @@
                   "isPublic": true,
                   "isClass": true,
                   "baseType": "object",
+                  "baseTypes": [
+                    "object"
+                  ],
                   "constructors": [
                     {
                       "name": ".ctor",
@@ -379,6 +448,9 @@
                   "isPublic": true,
                   "isClass": true,
                   "baseType": "object",
+                  "baseTypes": [
+                    "object"
+                  ],
                   "constructors": [],
                   "properties": [],
                   "methods": [
@@ -435,6 +507,9 @@
                   "isPublic": true,
                   "isClass": true,
                   "baseType": "object",
+                  "baseTypes": [
+                    "object"
+                  ],
                   "properties": [
                     {
                       "name": "Unique",
@@ -474,6 +549,9 @@
                   "isPublic": true,
                   "isClass": true,
                   "baseType": "object",
+                  "baseTypes": [
+                    "object"
+                  ],
                   "methods": [
                     {
                       "name": "Update",
@@ -516,6 +594,9 @@
                   "isPublic": true,
                   "isClass": true,
                   "baseType": "object",
+                  "baseTypes": [
+                    "object"
+                  ],
                   "methods": [
                     {
                       "name": "NewParent",

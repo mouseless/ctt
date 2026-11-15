@@ -10,8 +10,8 @@
   //   locatable: auto;
   // }
 
-  // waits for: :has(), assignability (G3)
-  // type.resource:has(> method.initializer[return-type#task]) > locatable !infra +10 {
+  // waits for: :has()
+  // type.resource:has(> method.initializer.async) > locatable !infra +10 {
   //   is-async: true;
   // }
 

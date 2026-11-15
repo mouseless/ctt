@@ -14,20 +14,6 @@ Ordered by how many waiting rules each holds back across the sheets, shown in
 brackets; a rule waiting on several counts under each, and the numbers stay as
 the sheets cite them.
 
-- **G6** [1] An entry under a computed key: baked's default theme gives a type's
-  page route `Params[routeName] = routeName`, the key read from its id property
-  (DefaultThemeFeature.cs:59), while a declaration's name is always written out.
-  Narrowed 2026-11-10: the rest of G6, calls inside JSON, is gone, as such data
-  is a target node type whose rules give values with calls (an error page's
-  `error-infos`, its keys in backticks). Weighed: a `::any` rule giving `key:`
-  and `content:` (but `::any` matches only entries that exist, and `params`
-  starts empty); `params: json?` given `from-keys(keys)`, its object made
-  optional so each key holds itself (but it replaces the whole object rather
-  than adding one entry).
-- **G3** [1] Assignability walks the `base-type` ref transitively:
-  `type[base-type[base-type#x]]` takes a fixed number of hops, and no selector
-  follows a ref any number of times. Not hit yet; `IsAssignableTo` is common in
-  baked.
 - **G14** [1] Marks the tree gives apart from those rules give: baked's
   `CustomAttributes` holds only what the source declares, and some conventions
   read only those; in the language a mark is one attribute, whoever gave it.
