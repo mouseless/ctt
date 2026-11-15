@@ -147,8 +147,8 @@ joined into one sheet, on the examples' schema and a small tree, failing on any
 error or warning. Split another doc only with the user's go.
 
 **Cold start** adds [docs/architecture.md](../docs/architecture.md), read after
-[PLAN.md](../PLAN.md). The repo is `github.com/cihandeniz/ctt`, private; no PRs
-yet.
+[PLAN.md](../PLAN.md). The repo is `github.com/cihandeniz/ctt`, private;
+releases go out from a `release/*` pull request labelled `publish`.
 
 ## Stack
 

@@ -3,52 +3,27 @@
 The item in progress, from the language maturization milestone of
 [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** the publish workflow's first run: `publish.yml` is written,
-untried; the user labels a `release/*` pull request `publish`, which releases
-`v0.0.0` for real.
+**Pick up here:** the first gap, G19, as a design talk: its sample of the
+problem first, then the suggestion; specs come after it's settled.
 
-## ctt: CI on Windows & Mac
+## ctt: Source Gaps
 
-Check cttt on Windows & Mac in CI: the build and the suite run there too, and what
-breaks gets fixed.
+Settle in [lang/](lang/README.md) what the coverage check found for them, so
+every domain and REST rule of
+[misc/evals/baked-coverage/](misc/evals/baked-coverage/README.md) can be written
+to run. Built-in functions must be enough, REST-specific ones too: cttt has no
+plugins (decided 2026-11-15).
 
-Only a temp run is enough. Check from baked for the publish workflow. we won't
-be adding win and mac to regular checks, but we'll require them in a release
-branch before publishing. So take this work as a preparation of a publish
-workflow as well. (The release will be github only for the moment).
+- the gaps left (G19, G17, G6, G3, G14, G16 and G20) and question Q6 in its
+  [README](misc/evals/baked-coverage/README.md#gaps), ordered there by how many
+  waiting rules each holds back
 
-### Plan, to settle at the next warm up
+### Additional tasks
 
-A draft: the tasks below get settled with the user before the first one starts.
-
-A release ships six platforms, each a runner in the matrix:
-
-| Platform              | Runner             |
-| --------------------- | ------------------ |
-| Linux x86_64 (static) | `ubuntu-latest`    |
-| Linux arm64 (static)  | `ubuntu-24.04-arm` |
-| Windows x86_64        | `windows-latest`   |
-| Windows arm64         | `windows-11-arm`   |
-| macOS arm64           | `macos-latest`     |
-| macOS x86_64          | `macos-15-intel`   |
-
-Risks the temp run settles: a static Linux arm64 build needs an arm64 Alpine
-build of Crystal; Windows arm64 is a Crystal target since 1.14, less tested than
-x64; arm runners were once public repos only, though GitHub's docs now list them
-for private ones.
-
-### Tasks
-
-- [x] Publish workflow: `publish.yml` after baked's. A `release/*` pull request
-      labelled `publish` (the label removed on any other branch) reads the
-      version from `tool/shard.yml`, skips if tag `v<version>` exists, builds
-      a release binary on each platform on its own (`--no-debug`), no specs as
-      `regular-checks.yml` runs them, and creates the GitHub release
-      `v<version>` with them attached: an archive per platform holding the
-      binary and `LICENSE`, `cttt-<version>-<platform>.tar.gz`, a `.zip` on
-      Windows, plus `SHA256SUMS`.
-- [ ] Cleanup: the temp workflow goes once `regular-checks.yml` runs every
-      platform ("ctt: First Release" in [ROADMAP.md](ROADMAP.md)).
+- [ ] `cttt --version` prints the version, `0.0.0` today, from `Ctt::VERSION`,
+      which nothing prints yet. baked's tools need it to tell whether the
+      `cttt` on the PATH is the version they pin. Specs first: a CLI spec and
+      the option's row in [docs/cli.md](docs/cli.md) and its agents' version.
 
 ---
 

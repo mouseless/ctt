@@ -1,6 +1,6 @@
 # Roadmap
 
-Prototyping; no PRs yet.
+Prototyping; `v0.0.0` released on GitHub, from a `release/*` pull request.
 
 **Strategy.** Mature the language against baked's real conventions: settle the
 whole spec's gaps first, then build one tree at a time (the source's marks and
@@ -10,18 +10,6 @@ without, and its result steers product maturization.
 
 The item in progress is in [PLAN.md](PLAN.md), not here; every eval run adds its
 agent's spec gaps to it.
-
-## ctt: Source Gaps
-
-Settle in [lang/](lang/README.md) what the coverage check found for them, so
-every domain and REST rule of
-[misc/evals/baked-coverage/](misc/evals/baked-coverage/README.md) can be written
-to run. Built-in functions must be enough, REST-specific ones too: cttt has no
-plugins (decided 2026-11-15).
-
-- the gaps left (G19, G17, G6, G3, G14, G16 and G20) and question Q6 in its
-  [README](misc/evals/baked-coverage/README.md#gaps), ordered there by how many
-  waiting rules each holds back
 
 ## ctt: Target Gaps
 
@@ -346,26 +334,120 @@ What carries over from the dropped plugin design:
 Open: what the parent and cttt exchange (a run's inputs, its exports,
 inspect's answers), and whether one process serves one run or many.
 
+---
+
+milestone: product maturization
+
+---
+
 ## ctt: First Release
 
+- Move the repo to `mouseless` and make it public, then change every
+  `cihandeniz/ctt` reference to `mouseless/ctt`: the install scripts, the
+  README's commands, `.agents/specific.md`. The Makefile's
+  `cihandeniz/config-files` and local paths such as the nvim README's stay.
 - Uncomment the five platforms in `regular-checks.yml`'s Pick Platforms, so
   `main` and `release/*` build and test on every platform a release ships;
   other branches stay on Linux x86_64.
-- System package managers: Homebrew, Scoop or winget, deb/rpm, each pulling
-  from the release's archives; which ones get settled when the task starts.
-  Release assets of a private repo need a token, so this waits for the repo
-  going public. The dotnet and npm tools are baked's, never this repo's.
+- Delete `os-checks.yml`, the check run by hand on picked platforms, once
+  `regular-checks.yml` runs them all.
 - Once the repo is public, the scripts in `misc/install/` download with `curl`
   and `Invoke-WebRequest` only: drop their `gh` path, and fetch the script with
   `curl ... | sh` and `irm ... | iex` in `README.md` and
   [docs/cli.md](docs/cli.md#install) instead of `gh api`.
+- A Nuxt docs site at `ctt.mouseless.codes`, as baked has, deployed the way
+  mouseless.org is, not to GitHub Pages; baked's site moves the same way. A
+  `.theme/` generates it from `docs/` and `lang/` (`npm run
+  generate:production`), and on each release `publish.yml` uploads
+  `.theme/.output/public` over SFTP to `/var/www/ctt.mouseless.codes` on the
+  server, removing files no longer there (mouseless.org's `deploy.yml` uses
+  `wangyucode/sftp-upload-action`, its password in a secret).
+- To discuss when the time comes: how CI logs into the server, for this site
+  and the apt repository alike: as mouseless.org does, `root` with a password,
+  or with an SSH deploy key limited to the upload folders.
 
-With the first release, a public docs URL at the end of `cttt --help`, so the
-JSON shape and the rest are a link away from the binary.
+## tap: Homebrew
+
+`mouseless/homebrew-tap`, mouseless's one Homebrew tap, for all its tools, as
+`mouseless/editors` is for editors. It holds a formula per tool, under
+`Formula/`, and a README listing them. `cttt.rb` installs the release's archive
+for the machine, macOS or Linux, x86_64 or arm64, checked by its SHA256. Users
+run `brew install mouseless/tap/cttt`.
+
+A tool's release opens a pull request here, from a `release/<tool>-v<version>`
+branch its own workflow pushes. The tap's checks run on it, `brew audit` and an
+install test on macOS and Linux, and it merges by itself once they pass
+(auto-merge): the tool's own release was the reviewed step.
+
+## ctt: Packages
+
+After the first release, with the repo public and moved to `mouseless`:
+Homebrew, winget and an apt repository, each pulling from the release's
+archives; anywhere else, the install script. Every ctt release ships them all:
+`publish.yml` updates each one in the same run as the GitHub release, never by
+hand. The dotnet and npm tools are baked's, never this repo's. All free, no
+signing needed:
+
+- Homebrew: on each release, `publish.yml` pushes a `release/cttt-v<version>`
+  branch to `mouseless/homebrew-tap`, the `cttt` formula bumped to the new
+  version and checksums, and opens a pull request there ("tap: Homebrew").
+  Writing to another repo takes a GitHub App on the `mouseless` org, with
+  contents and pull-request write access to the tap, its key in a repo secret;
+  the default `GITHUB_TOKEN` can't.
+- winget: a PR adding a manifest to `microsoft/winget-pkgs`, written by
+  `wingetcreate`, the zip's portable `cttt.exe` as the installer; after the
+  first by hand, each release's `wingetcreate update --submit`, with a token in
+  a repo secret.
+- apt: an apt repository at `apt.mouseless.org`, mouseless's one for all its
+  tools, so `apt update` brings each new version, hosted on the user's cloud
+  server as static files behind its web server. `publish.yml` builds a `.deb`
+  of each static Linux binary with `nfpm`, builds and signs the index in CI
+  with a GPG key in a repo secret, and uploads them to the server, logging in
+  as the docs site does, so the server only serves files; users add the key
+  and the source once, then `apt install cttt`.
+
+## editors: Editors
+
+After the first release, with the repo public: editor plugins, nvim, vim and
+vscode only, in `mouseless/editors`, one repo for every mouseless language, as
+`mouseless/homebrew-tap` is for packages; `misc/editors/` moves there.
+Guillemets joins it too, for `.guil.md` only: a generic name like `.template.md`
+would colour other projects' files.
+
+Its vim and nvim folders sit at its root, each language's files beside the
+others', so a plugin manager needs no extra config; `tree-sitter-cttl/` and
+`vscode/`, one extension for every language, sit beside them. Editors load a
+language's files only when a file of its type opens, so carrying every language
+costs a user nothing.
+
+Each colours sheets from [cttl.ebnf.md](lang/cttl.ebnf.md) and shows `cttt
+check`'s diagnostics (`file:line:col: severity: message [code]`):
+
+- nvim: a tree-sitter grammar from the EBNF replaces today's regex syntax, with
+  highlights, folds and indents, tested on every `.ctts` in the repo; `cttt
+  check --format json` on save fills `vim.diagnostic`.
+- vim: the regex syntax, `ftdetect` and `ftplugin` as nvim has them today, and
+  `makeprg=cttt check` with an `errorformat` for the quickfix list.
+- vscode: an extension with a TextMate grammar from the EBNF, a language
+  configuration (comments, brackets), and `cttt check --format json` on save
+  as problems; its `.vsix` on the GitHub release too.
+- Publishing, all free: vim and nvim install from `editors`, by plugin manager;
+  vscode goes to the Visual Studio Marketplace and Open VSX under the
+  publisher `mouseless`. The Marketplace takes a token from a free Azure
+  DevOps organisation (Marketplace, Manage) in a repo secret, for `npx
+  @vscode/vsce publish`; Open VSX, an Eclipse account and the `mouseless`
+  namespace, claimed as verified by an issue on its repo.
+- Registering `.ctts`: a PR to `vim/vim` adding it to `filetype.vim`, the syntax
+  file with it, which covers both editors, as Neovim takes them from Vim's
+  runtime; listing the tree-sitter grammar in nvim-treesitter, from its
+  subfolder through `location`, after checking its contributing rules (it
+  wants a maintained, released parser). Neither has an adoption bar;
+  maintainers want the format public.
+- lazy.nvim and LazyVim: `{ "mouseless/editors" }` in a user's config.
 
 ---
 
-milestone: product maturization
+milestone: distribution
 
 ---
 
@@ -391,12 +473,6 @@ In [.agents/crystal.md](.agents/crystal.md), as decided.
 `!override` overuse); a diff between two rule sets; a rule's reason (its
 comment) in every message about it. `--format` to format the `.ctts` files like
 a css file (will reuse whatever already exists)
-
-## ctt: Editor Plugins
-
-Will support nvim, vim and vscode only.
-
-<!-- TODO detail this item per editor -->
 
 ## ctt: Infer Schema From Tree
 
