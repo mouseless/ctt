@@ -39,7 +39,7 @@ for private ones.
 
 ### Tasks
 
-- [ ] Publish workflow: `publish.yml` after baked's. A `release/*` pull request
+- [x] Publish workflow: `publish.yml` after baked's. A `release/*` pull request
       labelled "Publish" (the label removed on any other branch) reads the
       version from `tool/shard.yml`, skips if tag `v<version>` exists, builds
       a release binary on each platform on its own (`--no-debug`), no specs as
