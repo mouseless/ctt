@@ -5,7 +5,7 @@ The item in progress, from the language maturization milestone of
 
 **Pick up here:** the publish workflow's first run: `publish.yml` is written,
 untried; the user labels a `release/*` pull request "Publish", which releases
-`v0.1.0` for real.
+`v0.0.0` for real.
 
 ## ctt: CI on Windows & Mac
 
