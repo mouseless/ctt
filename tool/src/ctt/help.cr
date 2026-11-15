@@ -377,7 +377,8 @@ module Ctt
     private def command_for(target : String, folder : Path) : String?
       return if target.starts_with?('#') || target.includes?("://")
 
-      path = (folder / target.split('#').first).normalize.to_s
+      # The carried docs' paths use `/`, a Windows path too.
+      path = (folder / target.split('#').first).normalize.to_posix.to_s
       topic = topic_at(path) || return
       name = topic.name
       if @agent && topic.agent && topic.human.try(&.path) == path
