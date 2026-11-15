@@ -3,12 +3,14 @@
 The item in progress, from the language maturization milestone of
 [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** the first task, lists as values, spec first.
+**Pick up here:** settle the four in "Open from G19 and G20" as design talks,
+then the work, lists as values first, spec first.
 
 Parked 2026-11-15 without a grammar probe run: since the last one, built
 behaviour changed only in options no probe task reaches (`--version` added;
 `--functions`, `--timeout` and `--skip-functions` removed) and in Windows
-portability.
+portability; this session settled designs and edited docs and the coverage
+sheets, no code. The Closing section runs one.
 
 ## ctt: Source Gaps
 
@@ -95,16 +97,15 @@ builds it:
   `input:is(:type#report-page-sample :method#with :parameter)` (G16, settled
   2026-11-15) (ctt: Selectors).
 
-### Coverage
+### Closing
 
-- [x] G19 and G20 leave the README's gaps; the waiting rules move to the forms
-  above (`without-words()`, `remove()`, setting a list).
-- [x] The route: `base-route` holds the namespace's segments, apart from
-  `route-parts`, so route positions count in `route-parts` only. A tier after
-  the conventions builds `route`, as `ApiAction.GetRoute()` does: the parts
-  kebab-cased, each route parameter put in at its position with `insert()`, the
-  base route in front, joined by `/`. The theme reads `attr(route of
-  attr(api-action))`.
+- [ ] Docs consistency: the spec versus corpus gate on the running cases
+  (.agents/specific.md, "Parking"), findings reported first, then fixed as
+  specs, then code.
+- [ ] A grammar probe run per its
+  [README](misc/evals/grammar-probe/README.md), its gaps added here.
+- [ ] Performance: `make bench`, compared with `docs/speed.md`, any slowdown
+  fixed, the result recorded there.
 
 ---
 
