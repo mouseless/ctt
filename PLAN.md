@@ -18,9 +18,8 @@ every domain and REST rule of
 to run. Built-in functions must be enough, REST-specific ones too: cttt has no
 plugins (decided 2026-11-15).
 
-- the gaps left after the tasks below (G16) and question Q6 in its
-  [README](misc/evals/baked-coverage/README.md#gaps), ordered there by how many
-  waiting rules each holds back
+- question Q6 in its [README](misc/evals/baked-coverage/README.md#questions),
+  the gaps all settled in the tasks below
 
 G19 and G20 settled 2026-11-15: a list works as any value does, and the
 route is built in cttt.
@@ -79,6 +78,10 @@ builds it:
 - [ ] `from-keys(keys, none)` gives each key itself, `none` as the object
   meaning no object: a route's `{ "uid": "uid" }` params (G6, settled
   2026-11-15) (ctt: Functions).
+- [ ] `:is()` takes paths, as CSS's does: a complex selector inside it ends at
+  the node, its ancestors leading down to it, while `:has()` starts at the node:
+  `input:is(:type#report-page-sample :method#with :parameter)` (G16, settled
+  2026-11-15) (ctt: Selectors).
 
 ### Coverage
 

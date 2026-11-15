@@ -9,15 +9,8 @@ goes.
 
 ## Gaps
 
-What the sheets need that the spec lacks; each waiting rule names its own.
-Ordered by how many waiting rules each holds back across the sheets, shown in
-brackets; a rule waiting on several counts under each, and the numbers stay as
-the sheets cite them.
-
-- **G16** [1] Member paths in `:is()`: an app names a member through its owners
-  (`ReportPageSample.With`'s parameters), `input:is(:type#report-page-sample
-  :method#with :parameter)`, CSS's `:is(.a .b)`, which
-  [selector.md](../../../lang/selector.md) doesn't say `:is()` takes.
+None open: what the sheets needed from the spec is settled; each waiting rule
+names what it waits for.
 
 ## Questions
 
