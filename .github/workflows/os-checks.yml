@@ -1,0 +1,73 @@
+# Temporary: checks every platform a release ships, run by hand, until
+# publish.yml carries these checks.
+name: OS Checks
+
+on:
+  workflow_dispatch:
+
+env:
+  CRYSTAL_VERSION: 1.22.2
+
+jobs:
+  check:
+    name: ${{ matrix.platform }}
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: linux-x86_64
+            runner: ubuntu-latest
+            static: true
+          - platform: linux-arm64
+            runner: ubuntu-24.04-arm
+            static: true
+          - platform: windows-x86_64
+            runner: windows-latest
+          - platform: windows-arm64
+            runner: windows-11-arm
+          - platform: macos-arm64
+            runner: macos-latest
+          - platform: macos-x86_64
+            runner: macos-15-intel
+    defaults:
+      run:
+        shell: bash
+        working-directory: tool
+    steps:
+      - uses: actions/checkout@v7
+      - name: Setup Crystal
+        uses: crystal-lang/install-crystal@v1
+        with:
+          crystal: ${{ env.CRYSTAL_VERSION }}
+      - name: Install Dependencies
+        run: shards install
+      - name: Test
+        run: crystal spec
+      - name: Build
+        # Each build step runs even after failing specs, so one run shows both.
+        if: ${{ !cancelled() && !matrix.static }}
+        run: shards build --release --no-debug
+      - name: Build Static
+        # A static build needs Alpine's musl, so it runs in Crystal's Alpine
+        # image, for the runner's architecture.
+        if: ${{ !cancelled() && matrix.static }}
+        run: |
+          docker run --rm -v "$GITHUB_WORKSPACE:/w" -w /w/tool \
+            crystallang/crystal:${{ env.CRYSTAL_VERSION }}-alpine \
+            shards build --release --no-debug --static
+          file bin/cttt
+          file bin/cttt | grep -Eq 'static(ally|-pie) linked'
+      - name: Run Examples
+        if: ${{ !cancelled() }}
+        working-directory: lang/examples
+        run: |
+          ../../tool/bin/cttt --color never
+          ../../tool/bin/cttt help sheet --color never > /dev/null
+      - name: Upload Binary
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: cttt-${{ matrix.platform }}
+          path: tool/bin/cttt*
+          retention-days: 7
