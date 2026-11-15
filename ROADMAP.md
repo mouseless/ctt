@@ -325,6 +325,12 @@ milestone: product maturization
 
 ---
 
+## ctt: First Release
+
+Uncomment the five platforms in `regular-checks.yml`'s Pick Platforms, so
+`main` and `release/*` build and test on every platform a release ships; other
+branches stay on Linux x86_64.
+
 ## ctt: Public Docs URL
 
 With the first release, a public docs URL at the end of `cttt --help`, so the
@@ -368,21 +374,19 @@ In [.agents/crystal.md](.agents/crystal.md), as decided.
 
 `--query <selector>`; `--lint` (unmatched rules, always-losing declarations,
 `!override` overuse); a diff between two rule sets; a rule's reason (its
-comment) in every message about it.
+comment) in every message about it. `--format` to format the `.ctts` files like
+a css file (will reuse whatever already exists)
+
+## ctt: Editor Plugins
+
+Will support nvim, vim and vscode only.
+
+<!-- TODO detail this item per editor -->
 
 ## ctt: Setters in Misses
 
 Ask the user: should `inspect --misses` without `::x` also list a child node's
 attributes (`ui-route`'s `path` and `title`) under it? Not needed yet.
-
-## ctt: Pipelined Runs
-
-One command runs several entry sheets in turn, `cttt model.ctts api.ctts
-ui.ctts`, each one's exports becoming the next one's imports. Exports are
-written as always; an `@import` naming the same file an earlier sheet
-`@export`ed takes its tree from memory instead of reading the file back. It
-answers [More Targets](#ctt-more-targets)' question of how the UI reads API
-facts. Open: how `inspect` follows a node across sheets.
 
 ## ctt: Runnable Examples
 
@@ -391,14 +395,6 @@ mixing built and planned features, so an agent learning from them writes sheets
 that fail with "not supported yet"; the language README's walkthrough uses
 `@map`, `@target` and functions that don't run. A set of examples that run
 today, kept apart from the planned ones and checked by `make test`.
-
-## ctt: Strict Mode
-
-The same evaluations, judging the design as specified, named silence as the main
-risk for agents: an attribute the schema doesn't declare is dropped on load
-([tree.md](lang/tree.md)), and names match case-insensitively with dashes
-dropped ([selector.md](lang/selector.md)), so a typo vanishes. A strict mode
-turning both into errors.
 
 ## ctt: Infer Schema From Tree
 

@@ -4,9 +4,11 @@ on:
   push:
     branches:
       - main
+      - release/**
   pull_request:
     branches:
       - main
+  workflow_dispatch:
 
 env:
   MIN_COVERAGE: 99
@@ -14,11 +16,45 @@ env:
   KCOV_VERSION: v43
 
 jobs:
-  build:
-    name: Build
+  platforms:
+    name: Platforms
     runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.pick.outputs.matrix }}
+    steps:
+      - name: Pick Platforms
+        id: pick
+        # Every platform on main or a release branch, a pull request from one
+        # included; only the first on any other branch. The commented ones join
+        # with the first release.
+        env:
+          BRANCH: ${{ github.head_ref || github.ref_name }}
+        run: |
+          platforms=(
+            "linux-x86_64 ubuntu-latest"
+            # "linux-arm64 ubuntu-24.04-arm"
+            # "windows-x86_64 windows-latest"
+            # "windows-arm64 windows-11-arm"
+            # "macos-arm64 macos-latest"
+            # "macos-x86_64 macos-15-intel"
+          )
+          if [[ $BRANCH != main && $BRANCH != release/* ]]; then
+            platforms=("${platforms[0]}")
+          fi
+          matrix=$(printf '%s\n' "${platforms[@]}" |
+            jq -Rnc '{include: [inputs | split(" ") | {platform: .[0], runner: .[1]}]}')
+          echo "matrix=$matrix" >> $GITHUB_OUTPUT
+
+  build:
+    name: Build (${{ matrix.platform }})
+    needs: platforms
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.platforms.outputs.matrix) }}
     defaults:
       run:
+        shell: bash
         working-directory: tool
     steps:
       - uses: actions/checkout@v7
@@ -29,16 +65,22 @@ jobs:
       - name: Install Dependencies
         run: shards install
       - name: Format Check
+        # The layout is the same everywhere, so one platform checks it.
+        if: matrix.platform == 'linux-x86_64'
         run: crystal tool format --check src spec bench
       - name: Build
         run: shards build --release
 
   test:
-    name: Test
-    needs: build
-    runs-on: ubuntu-latest
+    name: Test (${{ matrix.platform }})
+    needs: [platforms, build]
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.platforms.outputs.matrix) }}
     defaults:
       run:
+        shell: bash
         working-directory: tool
     steps:
       - uses: actions/checkout@v7
@@ -48,10 +90,17 @@ jobs:
           crystal: ${{ env.CRYSTAL_VERSION }}
       - name: Install Dependencies
         run: shards install
+      - name: Test
+        # kcov runs on Linux only, so coverage comes from linux-x86_64 alone;
+        # the others run the specs plainly.
+        if: matrix.platform != 'linux-x86_64'
+        run: crystal spec
       - name: Runner Release
+        if: matrix.platform == 'linux-x86_64'
         id: release
         run: echo "version=$(. /etc/os-release; echo $VERSION_ID)" >> $GITHUB_OUTPUT
       - name: Restore kcov
+        if: matrix.platform == 'linux-x86_64'
         # A kcov built from source is kept per kcov version and Ubuntu release,
         # since a newer image may not have the libraries it was linked against.
         uses: actions/cache/restore@v6
@@ -59,6 +108,7 @@ jobs:
           path: ~/.kcov
           key: kcov-${{ env.KCOV_VERSION }}-ubuntu-${{ steps.release.outputs.version }}
       - name: Install kcov
+        if: matrix.platform == 'linux-x86_64'
         id: kcov
         # Not every Ubuntu release packages kcov (24.04 doesn't); then it's
         # built from source once and cached. Its libraries come from apt either
@@ -77,12 +127,13 @@ jobs:
           echo "$HOME/.kcov/bin" >> $GITHUB_PATH
       - name: Save kcov
         # Saved right away, so a failing spec doesn't cost the next run a build.
-        if: steps.kcov.outputs.built == 'true'
+        if: matrix.platform == 'linux-x86_64' && steps.kcov.outputs.built == 'true'
         uses: actions/cache/save@v6
         with:
           path: ~/.kcov
           key: kcov-${{ env.KCOV_VERSION }}-ubuntu-${{ steps.release.outputs.version }}
       - name: Test w/ Coverage
+        if: matrix.platform == 'linux-x86_64'
         # The specs are built into one binary that kcov runs; its exit code is
         # the specs' own, so a failing spec fails this step. find reaches the
         # specs in subfolders, as `crystal spec` does. bin/ is ignored by
@@ -97,6 +148,7 @@ jobs:
           test -n "$report" || { echo "kcov recorded no source file under $PWD/src"; exit 1; }
           cp "$report" .coverage/cobertura.xml
       - name: Upload Report
+        if: matrix.platform == 'linux-x86_64'
         uses: actions/upload-artifact@v7
         with:
           name: coverage-report
