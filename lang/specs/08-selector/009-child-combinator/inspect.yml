@@ -10,7 +10,7 @@
           result: applied
           value: true
           rule:
-            selectors: [parent > box > child]
+            selectors: ["parent > box > child"]
 - command: cttt inspect source 'parent#boxed child::stepped' --misses
   expected:
   - nodes:

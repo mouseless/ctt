@@ -2,7 +2,7 @@
   match: exact
   expected:
   - target: source
-    selector: Customer.Name
+    selector: "Customer.Name"
     id: true
     misses: false
     nodes:
@@ -14,7 +14,7 @@
   match: exact
   expected:
   - target: source
-    selector: Customer.Nope
+    selector: "Customer.Nope"
     id: true
     misses: false
     nodes: []
@@ -23,7 +23,7 @@
   match: exact
   expected:
   - target: source
-    selector: Customer > child
+    selector: "Customer > child"
     id: true
     misses: false
     nodes: []
@@ -32,7 +32,7 @@
   match: exact
   expected:
   - target: source
-    selector: lower
+    selector: "lower"
     id: false
     misses: false
     nodes: []

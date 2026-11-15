@@ -2,7 +2,7 @@
   match: exact
   expected:
   - target: source
-    selector: child::dangerous
+    selector: "child::dangerous"
     id: false
     misses: true
     nodes:
@@ -24,7 +24,7 @@
             line: 39
             column: 3
             order: M±B+0000
-            selectors: [node.entity child#delete]
+            selectors: ["node.entity child#delete"]
             reason: deleting an entity's child can't be undone
     - node: Order.Cancel
       type: child
@@ -44,7 +44,7 @@
             line: 39
             column: 3
             order: M±B+0000
-            selectors: [node.entity child#delete]
+            selectors: ["node.entity child#delete"]
             reason: deleting an entity's child can't be undone
     - node: Draft.Delete
       type: child
@@ -64,7 +64,7 @@
             line: 39
             column: 3
             order: M±B+0000
-            selectors: [node.entity child#delete]
+            selectors: ["node.entity child#delete"]
             reason: deleting an entity's child can't be undone
     hint: null
 - command: cttt inspect source 'child::dangerous' --misses --limit 2

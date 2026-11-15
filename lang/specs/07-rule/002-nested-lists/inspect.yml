@@ -10,7 +10,7 @@
           result: applied
           value: listed
           rule:
-            selectors: [parent#first child#left, parent#first child#right, parent#second child#left, parent#second child#right]
+            selectors: ["parent#first child#left", "parent#first child#right", "parent#second child#left", "parent#second child#right"]
 - command: cttt inspect source 'leaf'
   expected:
   - nodes:
@@ -23,4 +23,4 @@
           result: applied
           value: deep
           rule:
-            selectors: [parent#second child leaf]
+            selectors: ["parent#second child leaf"]

@@ -10,4 +10,4 @@
           result: applied
           value: nested
           rule:
-            selectors: [parent#nested child]
+            selectors: ["parent#nested child"]

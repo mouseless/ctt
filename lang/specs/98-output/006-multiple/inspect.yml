@@ -2,7 +2,7 @@
   match: exact
   expected:
   - target: source
-    selector: node
+    selector: "node"
     id: false
     misses: false
     nodes:
@@ -23,7 +23,7 @@
             line: 29
             column: 3
             order: M±B+0000
-            selectors: [node#order]
+            selectors: ["node#order"]
             reason: null
         - standing: true
           action: add
@@ -35,7 +35,7 @@
             line: 27
             column: 3
             order: M±B+0000
-            selectors: [node#order]
+            selectors: ["node#order"]
             reason: a list adds
       - name: owner
         has: true
@@ -51,7 +51,7 @@
             line: 34
             column: 3
             order: M±B+0000
-            selectors: [node#order]
+            selectors: ["node#order"]
             reason: null
         - standing: false
           action: add
@@ -63,7 +63,7 @@
             line: 32
             column: 3
             order: M±B+0000
-            selectors: [node#order]
+            selectors: ["node#order"]
             reason: a single child node renews
       - name: labels
         has: true
@@ -79,7 +79,7 @@
             line: 42
             column: 3
             order: M~B+0000
-            selectors: [node#order]
+            selectors: ["node#order"]
             reason: null
         - standing: true
           action: edit
@@ -91,7 +91,7 @@
             line: 40
             column: 3
             order: M~B+0000
-            selectors: [node#order]
+            selectors: ["node#order"]
             reason: null
         - standing: true
           action: edit
@@ -103,7 +103,7 @@
             line: 38
             column: 3
             order: M~B+0000
-            selectors: [node#order]
+            selectors: ["node#order"]
             reason: null
         - standing: false
           action: edit
@@ -115,7 +115,7 @@
             line: 36
             column: 3
             order: M~B+0000
-            selectors: [node]
+            selectors: ["node"]
             reason: null
         - standing: false
           action: init
@@ -140,7 +140,7 @@
             line: 44
             column: 3
             order: M~B+0000
-            selectors: [node#other]
+            selectors: ["node#other"]
             reason: null
         - standing: false
           action: edit
@@ -152,7 +152,7 @@
             line: 36
             column: 3
             order: M~B+0000
-            selectors: [node]
+            selectors: ["node"]
             reason: null
         - standing: false
           action: init
@@ -165,7 +165,7 @@
   match: exact
   expected:
   - target: source
-    selector: tag
+    selector: "tag"
     id: false
     misses: false
     nodes:
@@ -186,7 +186,7 @@
             line: 27
             column: 22
             order: M~B+0000
-            selectors: [node#order::tags > *]
+            selectors: ["node#order::tags > *"]
             reason: null
     - node: Order.x013e01218075ad61
       type: tag
@@ -205,6 +205,6 @@
             line: 29
             column: 22
             order: M~B+0000
-            selectors: [node#order::tags > *]
+            selectors: ["node#order::tags > *"]
             reason: null
     hint: null

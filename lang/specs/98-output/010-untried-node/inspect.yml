@@ -2,7 +2,7 @@
   match: exact
   expected:
   - target: source
-    selector: node#customer
+    selector: "node#customer"
     id: false
     misses: true
     nodes:

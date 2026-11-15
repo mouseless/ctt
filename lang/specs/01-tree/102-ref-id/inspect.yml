@@ -10,7 +10,7 @@
           result: applied
           value: true
           rule:
-            selectors: [node#dotted\.name]
+            selectors: ['node#dotted\.name']
 - command: cttt inspect source 'Dotted\.Name.Child' --id
   expected:
   - nodes:

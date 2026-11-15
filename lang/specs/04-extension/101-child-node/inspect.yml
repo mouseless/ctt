@@ -34,7 +34,7 @@
           result: applied
           value: block
           rule:
-            selectors: [parent#renewed::child > *]
+            selectors: ["parent#renewed::child > *"]
       - name: second
         history:
         - standing: true
@@ -42,7 +42,7 @@
           result: applied
           value: block
           rule:
-            selectors: [parent#renewed::child > *]
+            selectors: ["parent#renewed::child > *"]
 - command: cttt inspect source 'parent#auto child' --misses
   expected:
   - nodes:

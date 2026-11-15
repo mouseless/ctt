@@ -90,21 +90,24 @@ describe "cttt run" do
     actual.output.should eq("wrote .ctt/source.json\n")
   end
 
-  it "creates files the group can write, so people sharing a project can rerun it" do
-    cwd = project_from("12-export/001-export-tree")
-    # cttt asks for 0o666 and the umask decides; a shared setup uses 002, while
-    # CI runners default to 022.
-    umask = LibC.umask(0o002)
+  # Windows has no umask and no group permissions.
+  {% unless flag?(:win32) %}
+    it "creates files the group can write, so people sharing a project can rerun it" do
+      cwd = project_from("12-export/001-export-tree")
+      # cttt asks for 0o666 and the umask decides; a shared setup uses 002, while
+      # CI runners default to 022.
+      umask = LibC.umask(0o002)
 
-    begin
-      cli([] of String, cwd)
-    ensure
-      LibC.umask(umask)
+      begin
+        cli([] of String, cwd)
+      ensure
+        LibC.umask(umask)
+      end
+
+      actual = File.info(cwd / ".ctt" / "source.json").permissions
+      actual.includes?(File::Permissions::GroupWrite).should be_true
     end
-
-    actual = File.info(cwd / ".ctt" / "source.json").permissions
-    actual.includes?(File::Permissions::GroupWrite).should be_true
-  end
+  {% end %}
 
   it "reports a file it can't write at its export, instead of crashing" do
     cwd = project_from("12-export/001-export-tree")

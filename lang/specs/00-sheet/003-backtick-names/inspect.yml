@@ -11,4 +11,4 @@
           value: true
           rule:
             selectors:
-            - node#`List<T>`
+            - "node#`List<T>`"

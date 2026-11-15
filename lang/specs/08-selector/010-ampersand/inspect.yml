@@ -10,7 +10,7 @@
           result: applied
           value: true
           rule:
-            selectors: [parent#shared]
+            selectors: ["parent#shared"]
 - command: cttt inspect source 'box child::boxed'
   expected:
   - nodes:
@@ -23,4 +23,4 @@
           result: applied
           value: true
           rule:
-            selectors: [box child]
+            selectors: ["box child"]

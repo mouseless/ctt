@@ -2,7 +2,7 @@
   match: exact
   expected:
   - target: source
-    selector: node#themed
+    selector: "node#themed"
     id: false
     misses: false
     nodes:
@@ -23,7 +23,7 @@
             line: 23
             column: 3
             order: T±B+0000
-            selectors: [node#themed]
+            selectors: ["node#themed"]
             reason: themes keep nodes plain
         - standing: false
           action: add
@@ -35,6 +35,6 @@
             line: 25
             column: 3
             order: M±B+0000
-            selectors: [node]
+            selectors: ["node"]
             reason: null
     hint: null

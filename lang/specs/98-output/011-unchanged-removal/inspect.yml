@@ -2,7 +2,7 @@
   match: exact
   expected:
   - target: source
-    selector: node#cancel::dangerous
+    selector: "node#cancel::dangerous"
     id: false
     misses: false
     nodes:
@@ -23,7 +23,7 @@
             line: 22
             column: 3
             order: M±O+0000
-            selectors: [node#cancel]
+            selectors: ["node#cancel"]
             reason: "the mark is an override, so it runs after the removal"
         - standing: false
           action: remove
@@ -35,6 +35,6 @@
             line: 25
             column: 3
             order: M±B+0000
-            selectors: [node#cancel]
+            selectors: ["node#cancel"]
             reason: a cancelled node can be reopened
     hint: null

@@ -2,7 +2,7 @@
   match: exact
   expected:
   - target: source
-    selector: node
+    selector: "node"
     id: false
     misses: false
     nodes:
@@ -26,7 +26,7 @@
             line: 22
             column: 3
             order: M~B+0000
-            selectors: [node#order]
+            selectors: ["node#order"]
             reason: routes are plural
         - standing: false
           action: init
@@ -42,7 +42,7 @@
   match: exact
   expected:
   - target: source
-    selector: node::path
+    selector: "node::path"
     id: false
     misses: true
     nodes:
@@ -76,7 +76,7 @@
             line: 22
             column: 3
             order: M~B+0000
-            selectors: [node#order]
+            selectors: ["node#order"]
             reason: routes are plural
     - node: Order
       type: node
@@ -108,7 +108,7 @@
             line: 22
             column: 3
             order: M~B+0000
-            selectors: [node#order]
+            selectors: ["node#order"]
             reason: routes are plural
         - standing: false
           action: init
@@ -146,6 +146,6 @@
             line: 22
             column: 3
             order: M~B+0000
-            selectors: [node#order]
+            selectors: ["node#order"]
             reason: routes are plural
     hint: null

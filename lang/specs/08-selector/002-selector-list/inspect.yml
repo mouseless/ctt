@@ -10,7 +10,7 @@
           result: applied
           paths: [0]
           rule:
-            selectors: [parent#listed, child#listed]
+            selectors: ["parent#listed", "child#listed"]
 - command: cttt inspect source 'child#listed'
   expected:
   - nodes:
@@ -23,7 +23,7 @@
           result: applied
           paths: [1]
           rule:
-            selectors: [parent#listed, child#listed]
+            selectors: ["parent#listed", "child#listed"]
 - command: cttt inspect source 'child#other::listed' --misses
   expected:
   - nodes:
@@ -36,10 +36,10 @@
           expected: expected type to be parent but it is child
           paths: [0]
           rule:
-            selectors: [parent#listed, child#listed]
+            selectors: ["parent#listed", "child#listed"]
         - action: add
           result: missed
           expected: 'expected ID to be #listed but it is #other'
           paths: [1]
           rule:
-            selectors: [parent#listed, child#listed]
+            selectors: ["parent#listed", "child#listed"]

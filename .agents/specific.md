@@ -237,6 +237,12 @@ lang/specs/00-sheet/902-unclosed-rule/
   A new case only when no case is about that concept.
 - Case YAML is block style, one key a line; flow style only for `[]`, `{}`
   or a short list of scalars, `[Sale, Deal]`.
+- A selector in case YAML, a `selector:` value or a `selectors:` item, is always
+  quoted, `"node#order::held > *"`, or `'node#dotted\.name'` when it holds `\`
+  or `"`; never bare, even when it would parse. Selector syntax is YAML's too: a
+  leading `*` is an alias, ` #` starts a comment, and libyaml versions disagree
+  on `:` in a flow list (macOS's refuses `::` there, Linux's takes it), so a
+  bare selector passing on one OS breaks on another.
 - `expected` is a subset, unless the file or entry says `match: exact`,
   recursively: a key left out isn't checked, and an array's expected items each
   match an actual one, in order, each used once; `[]` means empty. A case keeps

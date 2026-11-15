@@ -2,7 +2,7 @@
   match: exact
   expected:
   - target: source
-    selector: node#second
+    selector: "node#second"
     id: false
     misses: false
     nodes:
@@ -23,7 +23,7 @@
             line: 24
             column: 3
             order: M±B+0010
-            selectors: [node#second]
+            selectors: ["node#second"]
             reason: null
         - standing: false
           action: add
@@ -35,14 +35,14 @@
             line: 22
             column: 3
             order: M±B+0000
-            selectors: [node#first, node#second]
+            selectors: ["node#first", "node#second"]
             reason: first and second are marked
     hint: null
 - command: cttt inspect source 'node#third::marked' --misses
   match: exact
   expected:
   - target: source
-    selector: node#third::marked
+    selector: "node#third::marked"
     id: false
     misses: true
     nodes:
@@ -64,7 +64,7 @@
             line: 24
             column: 3
             order: M±B+0010
-            selectors: [node#second]
+            selectors: ["node#second"]
             reason: null
         - standing: true
           action: add
@@ -76,7 +76,7 @@
             line: 26
             column: 3
             order: M±B+0000
-            selectors: [node#third]
+            selectors: ["node#third"]
             reason: null
         - standing: false
           action: add
@@ -88,7 +88,7 @@
             line: 22
             column: 3
             order: M±B+0000
-            selectors: [node#first, node#second]
+            selectors: ["node#first", "node#second"]
             reason: first and second are marked
         - standing: false
           action: add
@@ -100,6 +100,6 @@
             line: 22
             column: 3
             order: M±B+0000
-            selectors: [node#first, node#second]
+            selectors: ["node#first", "node#second"]
             reason: first and second are marked
     hint: null

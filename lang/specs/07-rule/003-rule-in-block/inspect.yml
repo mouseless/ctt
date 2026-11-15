@@ -11,7 +11,7 @@
           value: nested
           rule:
             line: 38
-            selectors: [parent::child > *::leaf > * > tip]
+            selectors: ["parent::child > *::leaf > * > tip"]
 - command: cttt inspect source 'leaf::path'
   expected:
   - nodes:
@@ -25,7 +25,7 @@
           value: selected
           rule:
             line: 43
-            selectors: [parent::child > * leaf]
+            selectors: ["parent::child > * leaf"]
 - command: cttt inspect source 'leaf::tip'
   expected:
   - nodes:
@@ -38,7 +38,7 @@
           result: applied
           rule:
             line: 35
-            selectors: [parent::child > *::leaf > *]
+            selectors: ["parent::child > *::leaf > *"]
 - command: cttt inspect source 'tip::flag'
   expected:
   - nodes:
@@ -52,4 +52,4 @@
           value: true
           rule:
             line: 47
-            selectors: [parent::child > * tip]
+            selectors: ["parent::child > * tip"]

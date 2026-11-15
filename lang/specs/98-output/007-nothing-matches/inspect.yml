@@ -2,7 +2,7 @@
   match: exact
   expected:
   - target: source
-    selector: node#missing
+    selector: "node#missing"
     id: false
     misses: false
     nodes: []
@@ -11,7 +11,7 @@
   match: exact
   expected:
   - target: source
-    selector: node::label
+    selector: "node::label"
     id: false
     misses: true
     nodes:
@@ -28,7 +28,7 @@
   match: exact
   expected:
   - target: source
-    selector: node::rank
+    selector: "node::rank"
     id: false
     misses: true
     nodes:

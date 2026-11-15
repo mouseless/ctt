@@ -3,9 +3,10 @@
 The item in progress, from the language maturization milestone of
 [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** the temp OS check: `os-checks.yml` is written; the user
-pushes it, runs it from the Actions tab and pastes the failures, which become
-the fixes.
+**Pick up here:** the temp OS check's second run: the first run's breaks are
+fixed (the umask spec skipped on Windows, every selector in case YAML quoted for
+macOS's libyaml); each stopped its suite early, so the user reruns it and pastes
+what shows next under Platform runs.
 
 ## ctt: CI on Windows & Mac
 
@@ -51,9 +52,129 @@ for private ones.
       labelled "Publish" (the label removed on any other branch) reads the
       version from `tool/shard.yml`, skips if tag `v<version>` exists, runs the
       suite on each platform as the required gate, builds a release binary on
-      each, and creates the GitHub release `v<version>` with them attached.
+      each (`--no-debug`), and creates the GitHub release `v<version>` with
+      them attached: an archive per platform holding the binary and `LICENSE`,
+      `cttt-<version>-<platform>.tar.gz`, a `.zip` on Windows, plus
+      `SHA256SUMS`.
 - [ ] Cleanup: the temp workflow goes once `publish.yml` carries the OS checks;
       `regular-checks.yml` stays Linux only.
+- [ ] Install script: `curl ... | sh` (and a PowerShell twin) picking the
+      platform's archive from the latest release, checking it against
+      `SHA256SUMS`. Release assets of a private repo need a token, so it waits
+      for the repo going public, as the next task does.
+- [ ] System package managers: Homebrew, Scoop or winget, deb/rpm, each pulling
+      from the release's archives; which ones get settled when the task starts.
+      Not the dotnet and npm tools, "Packages" in [ROADMAP.md](ROADMAP.md).
+
+### Platform runs
+
+**ubuntu-latest**: ok
+**ubuntu-24.04-arm**: ok
+**windows-latest**:
+```text
+In spec\cli\run_spec.cr:97:18
+
+ 97 | umask = LibC.umask(0o002)
+                   ^----
+```
+**windows-11-arm**:
+```text
+In spec\cli\run_spec.cr:97:18
+
+97 | umask = LibC.umask(0o002)
+^----
+```
+**macos-latest**:
+```text
+Unhandled exception: found unexpected ':' at line 37, column 39, while scanning a plain scalar at line 37, column 25 (YAML::ParseException)
+from /Users/runner/work/_temp/crystal-1.22.2-true-undefined/src/yaml/pull_parser.cr:382:5 in 'raise'
+from /Users/runner/work/_temp/crystal-1.22.2-true-undefined/src/yaml/pull_parser.cr:139:7 in 'read_next'
+from /Users/runner/work/_temp/crystal-1.22.2-true-undefined/src/yaml/pull_parser.cr:252:5 in 'read'
+from /Users/runner/work/_temp/crystal-1.22.2-true-undefined/src/yaml/pull_parser.cr:231:5 in 'read_sequence_start'
+from /Users/runner/work/_temp/crystal-1.22.2-true-undefined/src/yaml/parser.cr:128:5 in 'parse_sequence'
+from /Users/runner/work/_temp/crystal-1.22.2-true-undefined/src/yaml/parser.cr:95:7 in 'parse_node'
+from /Users/runner/work/_temp/crystal-1.22.2-true-undefined/src/yaml/schema/core/parser.cr:64:15 in 'parse_mapping'
+from /Users/runner/work/_temp/crystal-1.22.2-true-undefined/src/yaml/parser.cr:97:7 in 'parse_node'
+from /Users/runner/work/_temp/crystal-1.22.2-true-undefined/src/yaml/schema/core/parser.cr:64:15 in 'parse_mapping'
+from /Users/runner/work/_temp/crystal-1.22.2-true-undefined/src/yaml/parser.cr:97:7 in 'parse_node'
+from /Users/runner/work/_temp/crystal-1.22.2-true-undefined/src/yaml/parser.cr:121:33 in 'parse_sequence'
+from /Users/runner/work/_temp/crystal-1.22.2-true-undefined/src/yaml/parser.cr:95:7 in 'parse_node'
+from /Users/runner/work/_temp/crystal-1.22.2-true-undefined/src/yaml/schema/core/parser.cr:64:15 in 'parse_mapping'
+from /Users/runner/work/_temp/crystal-1.22.2-true-undefined/src/yaml/parser.cr:97:7 in 'parse_node'
+from /Users/runner/work/_temp/crystal-1.22.2-true-undefined/src/yaml/parser.cr:121:33 in 'parse_sequence'
+from /Users/runner/work/_temp/crystal-1.22.2-true-undefined/src/yaml/parser.cr:95:7 in 'parse_node'
+from /Users/runner/work/_temp/crystal-1.22.2-true-undefined/src/yaml/schema/core/parser.cr:64:15 in 'parse_mapping'
+from /Users/runner/work/_temp/crystal-1.22.2-true-undefined/src/yaml/parser.cr:97:7 in 'parse_node'
+from /Users/runner/work/_temp/crystal-1.22.2-true-undefined/src/yaml/parser.cr:121:33 in 'parse_sequence'
+from /Users/runner/work/_temp/crystal-1.22.2-true-undefined/src/yaml/parser.cr:95:7 in 'parse_node'
+from /Users/runner/work/_temp/crystal-1.22.2-true-undefined/src/yaml/schema/core/parser.cr:64:15 in 'parse_mapping'
+from /Users/runner/work/_temp/crystal-1.22.2-true-undefined/src/yaml/parser.cr:97:7 in 'parse_node'
+from /Users/runner/work/_temp/crystal-1.22.2-true-undefined/src/yaml/parser.cr:121:33 in 'parse_sequence'
+from /Users/runner/work/_temp/crystal-1.22.2-true-undefined/src/yaml/parser.cr:95:7 in 'parse_node'
+from /Users/runner/work/_temp/crystal-1.22.2-true-undefined/src/yaml/schema/core/parser.cr:64:15 in 'parse_mapping'
+from /Users/runner/work/_temp/crystal-1.22.2-true-undefined/src/yaml/parser.cr:97:7 in 'parse_node'
+from /Users/runner/work/_temp/crystal-1.22.2-true-undefined/src/yaml/parser.cr:121:33 in 'parse_sequence'
+from /Users/runner/work/_temp/crystal-1.22.2-true-undefined/src/yaml/parser.cr:95:7 in 'parse_node'
+from /Users/runner/work/_temp/crystal-1.22.2-true-undefined/src/yaml/parser.cr:76:31 in 'parse_document'
+from /Users/runner/work/_temp/crystal-1.22.2-true-undefined/src/yaml/parser.cr:60:7 in 'parse'
+from /Users/runner/work/_temp/crystal-1.22.2-true-undefined/src/yaml/schema/core.cr:8:24 in 'parse'
+from /Users/runner/work/_temp/crystal-1.22.2-true-undefined/src/yaml.cr:132:5 in 'parse'
+from spec/fixtures_spec.cr:154:14 in 'expectations'
+from spec/fixtures_spec.cr:93:3 in 'inspections'
+from spec/fixtures_spec.cr:189:5 in '->'
+from /Users/runner/work/_temp/crystal-1.22.2-true-undefined/src/spec/context.cr:304:15 in 'describe'
+from /Users/runner/work/_temp/crystal-1.22.2-true-undefined/src/spec/methods.cr:20:5 in 'describe'
+from spec/fixtures_spec.cr:174:1 in '__crystal_main'
+from /Users/runner/work/_temp/crystal-1.22.2-true-undefined/src/crystal/main.cr:174:5 in 'main_user_code'
+from /Users/runner/work/_temp/crystal-1.22.2-true-undefined/src/crystal/main.cr:160:7 in 'main'
+from /Users/runner/work/_temp/crystal-1.22.2-true-undefined/src/crystal/system/unix/main.cr:9:12 in 'main'
+```
+**macos-15-intel**:
+```text
+Unhandled exception: found unexpected ':' at line 37, column 39, while scanning a plain scalar at line 37, column 25 (YAML::ParseException)
+  from /Users/runner/work/_temp/crystal-1.22.2-true-undefined/src/yaml/pull_parser.cr:382:5 in 'raise'
+  from /Users/runner/work/_temp/crystal-1.22.2-true-undefined/src/yaml/pull_parser.cr:139:7 in 'read_next'
+  from /Users/runner/work/_temp/crystal-1.22.2-true-undefined/src/yaml/pull_parser.cr:252:5 in 'read'
+  from /Users/runner/work/_temp/crystal-1.22.2-true-undefined/src/yaml/pull_parser.cr:231:5 in 'read_sequence_start'
+  from /Users/runner/work/_temp/crystal-1.22.2-true-undefined/src/yaml/parser.cr:128:5 in 'parse_sequence'
+  from /Users/runner/work/_temp/crystal-1.22.2-true-undefined/src/yaml/parser.cr:95:7 in 'parse_node'
+  from /Users/runner/work/_temp/crystal-1.22.2-true-undefined/src/yaml/schema/core/parser.cr:64:15 in 'parse_mapping'
+  from /Users/runner/work/_temp/crystal-1.22.2-true-undefined/src/yaml/parser.cr:97:7 in 'parse_node'
+  from /Users/runner/work/_temp/crystal-1.22.2-true-undefined/src/yaml/schema/core/parser.cr:64:15 in 'parse_mapping'
+  from /Users/runner/work/_temp/crystal-1.22.2-true-undefined/src/yaml/parser.cr:97:7 in 'parse_node'
+  from /Users/runner/work/_temp/crystal-1.22.2-true-undefined/src/yaml/parser.cr:121:33 in 'parse_sequence'
+  from /Users/runner/work/_temp/crystal-1.22.2-true-undefined/src/yaml/parser.cr:95:7 in 'parse_node'
+  from /Users/runner/work/_temp/crystal-1.22.2-true-undefined/src/yaml/schema/core/parser.cr:64:15 in 'parse_mapping'
+  from /Users/runner/work/_temp/crystal-1.22.2-true-undefined/src/yaml/parser.cr:97:7 in 'parse_node'
+  from /Users/runner/work/_temp/crystal-1.22.2-true-undefined/src/yaml/parser.cr:121:33 in 'parse_sequence'
+  from /Users/runner/work/_temp/crystal-1.22.2-true-undefined/src/yaml/parser.cr:95:7 in 'parse_node'
+  from /Users/runner/work/_temp/crystal-1.22.2-true-undefined/src/yaml/schema/core/parser.cr:64:15 in 'parse_mapping'
+  from /Users/runner/work/_temp/crystal-1.22.2-true-undefined/src/yaml/parser.cr:97:7 in 'parse_node'
+  from /Users/runner/work/_temp/crystal-1.22.2-true-undefined/src/yaml/parser.cr:121:33 in 'parse_sequence'
+  from /Users/runner/work/_temp/crystal-1.22.2-true-undefined/src/yaml/parser.cr:95:7 in 'parse_node'
+  from /Users/runner/work/_temp/crystal-1.22.2-true-undefined/src/yaml/schema/core/parser.cr:64:15 in 'parse_mapping'
+  from /Users/runner/work/_temp/crystal-1.22.2-true-undefined/src/yaml/parser.cr:97:7 in 'parse_node'
+  from /Users/runner/work/_temp/crystal-1.22.2-true-undefined/src/yaml/parser.cr:121:33 in 'parse_sequence'
+  from /Users/runner/work/_temp/crystal-1.22.2-true-undefined/src/yaml/parser.cr:95:7 in 'parse_node'
+  from /Users/runner/work/_temp/crystal-1.22.2-true-undefined/src/yaml/schema/core/parser.cr:64:15 in 'parse_mapping'
+  from /Users/runner/work/_temp/crystal-1.22.2-true-undefined/src/yaml/parser.cr:97:7 in 'parse_node'
+  from /Users/runner/work/_temp/crystal-1.22.2-true-undefined/src/yaml/parser.cr:121:33 in 'parse_sequence'
+  from /Users/runner/work/_temp/crystal-1.22.2-true-undefined/src/yaml/parser.cr:95:7 in 'parse_node'
+  from /Users/runner/work/_temp/crystal-1.22.2-true-undefined/src/yaml/parser.cr:76:31 in 'parse_document'
+  from /Users/runner/work/_temp/crystal-1.22.2-true-undefined/src/yaml/parser.cr:60:7 in 'parse'
+  from /Users/runner/work/_temp/crystal-1.22.2-true-undefined/src/yaml/schema/core.cr:8:24 in 'parse'
+  from /Users/runner/work/_temp/crystal-1.22.2-true-undefined/src/yaml.cr:132:5 in 'parse'
+  from spec/fixtures_spec.cr:154:14 in 'expectations'
+  from spec/fixtures_spec.cr:93:3 in 'inspections'
+  from spec/fixtures_spec.cr:189:5 in '->'
+  from /Users/runner/work/_temp/crystal-1.22.2-true-undefined/src/spec/context.cr:304:15 in 'describe'
+  from /Users/runner/work/_temp/crystal-1.22.2-true-undefined/src/spec/methods.cr:20:5 in 'describe'
+  from spec/fixtures_spec.cr:174:1 in '__crystal_main'
+  from /Users/runner/work/_temp/crystal-1.22.2-true-undefined/src/crystal/main.cr:174:5 in 'main_user_code'
+  from /Users/runner/work/_temp/crystal-1.22.2-true-undefined/src/crystal/main.cr:160:7 in 'main'
+  from /Users/runner/work/_temp/crystal-1.22.2-true-undefined/src/crystal/system/unix/main.cr:9:12 in 'main'
+  from /usr/lib/dyld in 'start'
+```
 
 ---
 
