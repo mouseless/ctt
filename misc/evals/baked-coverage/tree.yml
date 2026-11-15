@@ -198,6 +198,7 @@ expected:
                 group: {}
           - name: Child
             group: {}
+            allowAnonymous: true
             methods:
             - name: Update
               group: {}
@@ -212,6 +213,7 @@ expected:
           types:
           - name: FormSample
             group: {}
+            allowAnonymous: true
             methods:
             - name: NewParent
               group: {}

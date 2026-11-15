@@ -14,8 +14,9 @@
   // }
   // type..locatable-extension !infra +20 { bindable: auto; }
 
-  // waits for: rel(), source attributes only (G14)
-  // type..locatable-extension(.locatable) !infra +20 { locatable: auto; }
+  // waits for: rel()
+  // /* only when the locatable declares [Locatable] in its source */
+  // type..locatable-extension([custom-attributes#locatable]) !infra +20 { locatable: auto; }
 
   // waits for: rel(), attr(), the text functions, the REST API sheet
   // (api-controller)

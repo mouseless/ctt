@@ -24,6 +24,11 @@
   type#task, type[base-types#task] !infra min { task: auto; }
   method[return-type.task] !infra min { async: auto; }
 
+  /* an attribute the source declares is the dump's customAttributes, and a
+     rule marks it, as [AllowAnonymous] on Child; a convention reading only
+     declared ones reads the list */
+  type[custom-attributes#allow-anonymous] !global min { allow-anonymous: auto; }
+
   // waits for: a name for NamespaceAttribute (abstractions.ctts), attr(),
   // the text functions, custom properties
   // /* the namespace below the base namespace, the app's --base-namespace

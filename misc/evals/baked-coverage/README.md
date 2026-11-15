@@ -14,9 +14,6 @@ Ordered by how many waiting rules each holds back across the sheets, shown in
 brackets; a rule waiting on several counts under each, and the numbers stay as
 the sheets cite them.
 
-- **G14** [1] Marks the tree gives apart from those rules give: baked's
-  `CustomAttributes` holds only what the source declares, and some conventions
-  read only those; in the language a mark is one attribute, whoever gave it.
 - **G16** [1] Member paths in `:is()`: an app names a member through its owners
   (`ReportPageSample.With`'s parameters), `input:is(:type#report-page-sample
   :method#with :parameter)`, CSS's `:is(.a .b)`, which
@@ -241,7 +238,9 @@ rules name from `Entity`, `Child`, `FormSample`, `Class`, `ILocatable` and
   attribute is named apart where baked's name would be the ID (`name`, the
   `source-id`) or a parent's shadow attribute (`method` on an action's node):
   `ApiAction`'s Name and Method are `action-name` and `http-method`, and
-  `ApiParameter`'s Name `parameter-name`.
+  `ApiParameter`'s Name `parameter-name`. What the source declares is the
+  dump's `customAttributes`, which rules turn into marks; a convention reading
+  only `CustomAttributes` reads that list.
 - **Data shaped for a reader** stays on the members it describes, for the
   reader to gather: StatusEnumViaSuffix's `Severities` dictionary is a
   `severity` on each enum value, which the UI turns into its severities JSON.

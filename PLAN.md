@@ -18,7 +18,7 @@ every domain and REST rule of
 to run. Built-in functions must be enough, REST-specific ones too: cttt has no
 plugins (decided 2026-11-15).
 
-- the gaps left after the tasks below (G14 and G16) and question Q6 in its
+- the gaps left after the tasks below (G16) and question Q6 in its
   [README](misc/evals/baked-coverage/README.md#gaps), ordered there by how many
   waiting rules each holds back
 

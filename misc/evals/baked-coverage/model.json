@@ -552,6 +552,9 @@
                   "baseTypes": [
                     "object"
                   ],
+                  "customAttributes": [
+                    "Baked.Authorization.AllowAnonymous"
+                  ],
                   "methods": [
                     {
                       "name": "Update",
@@ -596,6 +599,9 @@
                   "baseType": "object",
                   "baseTypes": [
                     "object"
+                  ],
+                  "customAttributes": [
+                    "Baked.Authorization.AllowAnonymous"
                   ],
                   "methods": [
                     {
@@ -692,6 +698,21 @@
                 "System.IParsable<Baked\\.Business\\.Id>",
                 "System.IParsable<TSelf>",
                 "System.IEquatable<Baked\\.Business\\.Id>"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Authorization",
+          "types": [
+            {
+              "name": "AllowAnonymous",
+              "isPublic": true,
+              "isClass": true,
+              "baseType": "System.Attribute",
+              "baseTypes": [
+                "System.Attribute",
+                "object"
               ]
             }
           ]
