@@ -22,7 +22,7 @@ describe "cttt search paths" do
 
     actual = cli([] of String, cwd)
 
-    actual.errors.should start_with("#{Path[second / "acme" / "theme.ctts"].relative_to(cwd)}:1:1: error:")
+    actual.errors.should start_with("#{Path[second / "acme" / "theme.ctts"].relative_to(cwd).to_posix}:1:1: error:")
   ensure
     ENV.delete("CTT_LIB")
   end

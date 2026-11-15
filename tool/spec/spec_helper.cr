@@ -95,6 +95,9 @@ def style(text : String, names : Array(String), base : Path) : String
   return shown unless linked
 
   file = (base / text.match!(LOCATION)[1]).expand
+  # A URL's path: `/` between parts, and one before a Windows drive.
+  drive = file.drive
+  path = drive ? "/#{drive}#{URI.encode_path(file.to_posix.to_s.lchop(drive.to_s))}" : URI.encode_path(file.to_s)
 
-  "\e]8;;file://#{System.hostname}#{URI.encode_path(file.to_s)}\e\\#{shown}\e]8;;\e\\"
+  "\e]8;;file://#{System.hostname}#{path}\e\\#{shown}\e]8;;\e\\"
 end

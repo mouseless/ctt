@@ -45,7 +45,8 @@ record Inquiry, command : String, question : Ctt::Output::Question, extra : Bool
   limit : Int32 = Ctt::Output::Explainer::LIMIT
 
 def inquiry(command : String) : Inquiry
-  words = Process.parse_arguments(command)
+  # A `$` line is a POSIX shell's on every OS, single quotes included.
+  words = Process.parse_arguments_posix(command)
   raise "Not an inspect command: #{command}" unless words[0, 2] == ["cttt", "inspect"]
 
   words = words[2..]
