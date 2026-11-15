@@ -14,12 +14,6 @@ Ordered by how many waiting rules each holds back across the sheets, shown in
 brackets; a rule waiting on several counts under each, and the numbers stay as
 the sheets cite them.
 
-- **G17** [2] Node type families: nothing groups node types (a page's component,
-  every panel; U8, U15). Unions are in the docs, `a | b` of node types and data
-  types alike ([attribute.md](../../../lang/attribute.md#values)), unions not
-  inheritance (decided 2026-11-08), but a named one a field can refer to isn't:
-  `inline-data: string | json | boolean | number;` and
-  `data: inline-data | remote-data | computed-data | composite-data;`.
 - **G6** [1] An entry under a computed key: baked's default theme gives a type's
   page route `Params[routeName] = routeName`, the key read from its id property
   (DefaultThemeFeature.cs:59), while a declaration's name is always written out.
@@ -51,7 +45,7 @@ the sheets cite them.
 ## UI questions
 
 What the UI sheets need from the spec of map and target rules (the roadmap's
-"Slot and Node Gaps").
+"Target Gaps").
 
 - **U2** Positions in an order: columns and inputs sort by an orderable key,
   such as `ui-data`'s `order`; a map rule fills positions in `select()`'s order.
@@ -88,6 +82,12 @@ What the UI sheets need from the spec of map and target rules (the roadmap's
 - **U15** A component extending another: `PageSize` is a `Select` and `MyText` a
   `Text`, each rendered by its own Vue component with the base's props and some
   of its own; a target schema has no form for it.
+- **U16** Node type families: nothing groups node types (a page's component,
+  every panel; U8, U15). Unions are in the docs, `a | b` of node types and data
+  types alike ([attribute.md](../../../lang/attribute.md#values)), unions not
+  inheritance (decided 2026-11-08), but a named one a field can refer to isn't:
+  `inline-data: string | json | boolean | number;` and
+  `data: inline-data | remote-data | computed-data | composite-data;`.
 
 ### Open spec questions
 

@@ -3,9 +3,9 @@
    is still its plain type here. Grows with each UI feature written. */
 
 // waits for: target schemas, `any`, json, a family of node types for action
-// (G17)
+// (U16)
 // /* `content` holds any component, where the Vue component has an untyped
-//    slot; `action` stands for any action type (G17). Data a rule computes,
+//    slot; `action` stands for any action type (U16). Data a rule computes,
 //    such as a label's text, is a node type, not json. */
 // @target schema {
 //   data-table {
