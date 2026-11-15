@@ -154,8 +154,8 @@ releases go out from a `release/*` pull request labelled `publish`.
 
 The repo is laid out by product: `lang/` the language (its pages,
 `cttl.ebnf.md`, `specs/`, `agents/`, `examples/`), `tool/` the shard, `docs/`
-the tool's docs, `misc/` what is neither (`editors/`, `evals/`), as Go kept its
-editor support.
+the tool's docs, `misc/` what is neither (`editors/`, `evals/`, `install/`), as
+Go kept its editor support.
 
 Crystal 1.22, no dependencies. `tool/` is a shard: `src/ctt.cr` the library,
 `src/ctt/` its types (one folder and namespace per concern, with `CLI`, `Help`,
@@ -370,7 +370,15 @@ lang/specs/00-sheet/902-unclosed-rule/
   back in as it's built.
 - CI (`.github/workflows/regular-checks.yml`): format check, release build, the
   specs under kcov, failing below `MIN_COVERAGE` (99). It finds every
-  `*_spec.cr`, subfolders included.
+  `*_spec.cr`, subfolders included. Build and Test run per platform, every one
+  on `main` and `release/*`, Linux x86_64 alone elsewhere; all but Linux x86_64
+  are commented out until "ctt: First Release". `os-checks.yml` runs the suite
+  by hand on the platforms picked.
+- A release goes out from a `release/*` pull request labelled `publish`:
+  `publish.yml` builds every platform and creates the GitHub release, its
+  archives and `SHA256SUMS`, for the version in `tool/shard.yml`, the one place
+  it's kept (`Ctt::VERSION` reads it as cttt compiles). `misc/install/` holds
+  the install scripts reading those releases.
 - [misc/evals/](../misc/evals/README.md) holds AI evaluations of CTT from its
   docs alone; every run adds its spec gaps to [PLAN.md](../PLAN.md), as a task
   of the item in progress.
