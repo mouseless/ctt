@@ -4,7 +4,7 @@ The item in progress, from the language maturization milestone of
 [ROADMAP.md](ROADMAP.md).
 
 **Pick up here:** the publish workflow's first run: `publish.yml` is written,
-untried; the user labels a `release/*` pull request "Publish", which releases
+untried; the user labels a `release/*` pull request `publish`, which releases
 `v0.0.0` for real.
 
 ## ctt: CI on Windows & Mac
@@ -39,8 +39,8 @@ for private ones.
 
 ### Tasks
 
-- [ ] Publish workflow: `publish.yml` after baked's. A `release/*` pull request
-      labelled "Publish" (the label removed on any other branch) reads the
+- [x] Publish workflow: `publish.yml` after baked's. A `release/*` pull request
+      labelled `publish` (the label removed on any other branch) reads the
       version from `tool/shard.yml`, skips if tag `v<version>` exists, builds
       a release binary on each platform on its own (`--no-debug`), no specs as
       `regular-checks.yml` runs them, and creates the GitHub release
@@ -49,15 +49,6 @@ for private ones.
       Windows, plus `SHA256SUMS`.
 - [ ] Cleanup: the temp workflow goes once `regular-checks.yml` runs every
       platform ("ctt: First Release" in [ROADMAP.md](ROADMAP.md)).
-- [ ] Install script: `curl ... | sh` (and a PowerShell twin) picking the
-      platform's archive from the latest release, checking it against
-      `SHA256SUMS`. Release assets of a private repo need a token, so it waits
-      for the repo going public, as the next task does.
-- [ ] System package managers: Homebrew, Scoop or winget, deb/rpm, each pulling
-      from the release's archives; which ones get settled when the task starts.
-      The dotnet and npm tools are baked's, never this repo's.
-
-### Platform runs
 
 ---
 

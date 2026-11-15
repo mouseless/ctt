@@ -5,13 +5,11 @@ Crystal's in [.agents/crystal.md](crystal.md).
 
 ## Project
 
-CTT: Cihan's Tricky Translator, CSS-like Tree Transformer, Convention-based
-Typed Transducer and Cascading Two-pass Traverser, every reading meant: `ctts`
-is CTT Sheets, `cttl` CTT Language and `cttt` CTT Tool, and CTT alone names the
-project. Its cascading rules, in sheets (`.ctts`), compile at build time into a
-code generator's conventions, replacing C# conventions. This repo holds the spec
-and the one implementation, in Crystal: sheets and a JSON source tree in, JSON
-out; it never loads C#.
+CTT: Cascading Tree Transformer. `ctts` is CTT Sheets, `cttl` CTT Language and
+`cttt` CTT Tool, and CTT alone names the project. Its cascading rules, in sheets
+(`.ctts`), compile at build time into a code generator's conventions, replacing
+C# conventions. This repo holds the spec and the one implementation, in Crystal:
+sheets and a JSON source tree in, JSON out; it never loads C#.
 
 Docs, each owning one kind of fact, in precedence order:
 

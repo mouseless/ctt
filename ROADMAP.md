@@ -348,9 +348,17 @@ inspect's answers), and whether one process serves one run or many.
 
 ## ctt: First Release
 
-Uncomment the five platforms in `regular-checks.yml`'s Pick Platforms, so
-`main` and `release/*` build and test on every platform a release ships; other
-branches stay on Linux x86_64.
+- Uncomment the five platforms in `regular-checks.yml`'s Pick Platforms, so
+  `main` and `release/*` build and test on every platform a release ships;
+  other branches stay on Linux x86_64.
+- System package managers: Homebrew, Scoop or winget, deb/rpm, each pulling
+  from the release's archives; which ones get settled when the task starts.
+  Release assets of a private repo need a token, so this waits for the repo
+  going public. The dotnet and npm tools are baked's, never this repo's.
+- Once the repo is public, the scripts in `misc/install/` download with `curl`
+  and `Invoke-WebRequest` only: drop their `gh` path, and fetch the script with
+  `curl ... | sh` and `irm ... | iex` in `README.md` and
+  [docs/cli.md](docs/cli.md#install) instead of `gh api`.
 
 With the first release, a public docs URL at the end of `cttt --help`, so the
 JSON shape and the rest are a link away from the binary.
