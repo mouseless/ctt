@@ -173,17 +173,17 @@ warns where `.x` meets a value, skipping that node type.
 
 ### Values
 
-| Declaration                            | Effect                                            |
-| -------------------------------------- | ------------------------------------------------- |
-| `entity: auto;`                        | a mark, or a value's default                      |
-| `ui-route: { path: "o"; }`             | builds or renews the child node                   |
-| `tags: { label: "a"; }, { ... };`      | adds an item per block                            |
-| `path: "x";`, `rank: none;`            | gives or removes an attribute                     |
-| `aliases: "a", "b";`                   | replaces a list; a value given twice is kept once |
-| `aliases: append("a");`                | adds at the end, keeping what's there             |
-| `aliases: remove("a");`                | takes items out; `select(...)` for nodes          |
-| `aliases: empty;`                      | the type's empty value: `""`, `0`, `[]`, `{}`     |
-| `sort-by: first(select(property#id));` | a ref to a node                                   |
+| Declaration                            | Effect                                             |
+| -------------------------------------- | -------------------------------------------------- |
+| `entity: auto;`                        | a mark, or a value's default                       |
+| `ui-route: { path: "o"; }`             | builds or renews the child node                    |
+| `tags: { label: "a"; }, { ... };`      | adds an item per block                             |
+| `path: "x";`, `rank: none;`            | gives or removes an attribute                      |
+| `aliases: "a", "b";`                   | replaces a list; a value given twice is kept twice |
+| `aliases: append("a");`                | adds at the end, keeping what's there              |
+| `aliases: remove("a");`                | takes items out; `select(...)` for nodes           |
+| `aliases: empty;`                      | the type's empty value: `""`, `0`, `[]`, `{}`      |
+| `sort-by: first(select(property#id));` | a ref to a node                                    |
 
 ### Rules and blocks
 

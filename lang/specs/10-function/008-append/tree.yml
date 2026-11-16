@@ -3,7 +3,7 @@ expected:
   source:
     nodes:
     - id: Listed
-      aliases: [a, b, c, d]
+      aliases: [a, b, c, d, a]
       codes: [1]
       tags: [new]
       flag: true

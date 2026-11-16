@@ -2,7 +2,8 @@ require "./function"
 
 module Ctt::Functions
   # `append("Sale")`: adds its values at the end of a list, keeping what's
-  # there; a node lacking the list gets one. Its values may be `var()`.
+  # there, a value it holds too, as a list isn't a set; a node lacking the
+  # list gets one. Its values may be `var()`.
   struct Append < ListFunction
     NAME = "append"
 
@@ -28,7 +29,7 @@ module Ctt::Functions
     end
 
     def apply(held : Array(JSON::Any)?, values : Array(JSON::Any)) : JSON::Any?
-      JSON::Any.new((held || [] of JSON::Any) | values)
+      JSON::Any.new((held || [] of JSON::Any) + values)
     end
 
     def verb : String

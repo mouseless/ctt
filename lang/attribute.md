@@ -53,20 +53,23 @@ locale {
 }
 ```
 
-| Multiplier    | Means                           | As                  |
-| ------------- | ------------------------------- | ------------------- |
-| none          | one, required                   | `id: string;`       |
-| `?`           | none or one                     | `dir: string?;`     |
-| `*` on values | a list, none or more            | `aliases: string*;` |
-| `*` on nodes  | a map keyed by ID, none or more | `tags: tag*;`       |
+| Multiplier         | Means                         | As                      |
+| ------------------ | ----------------------------- | ----------------------- |
+| none               | one, required                 | `id: string;`           |
+| `?`                | none or one                   | `dir: string?;`         |
+| `*` on values      | a list, none or more          | `aliases: string*;`     |
+| `*` on child nodes | a map by ID, none or more     | `tags: tag*;`           |
+| `*` on refs        | a map by ref ID, none or more | `keys: ref(property)*;` |
+| `*` on relations   | a map by ref ID, none or more | `parts: rel(part)*;`    |
 
 > [!WARNING]
 >
 > `*` makes a list or a map by what it holds. Values, a primitive's or a mark's,
 > make a [list](#lists): its last write wins, and `append()` adds to it. Nodes,
 > a [child node](declaration.md#a-list-of-child-nodes)'s, an `any`'s, a
-> [ref](cross-link.md#references)'s or a relation's, make an ordered map keyed
-> by ID: each node once, and each rule adds or renews its entries.
+> [ref](cross-link.md#references)'s or a [relation](cross-link.md#relations)'s,
+> make an ordered map keyed by ID: each node once, a node given twice kept once,
+> and each rule adds or renews its entries.
 
 As a name, `any` stands for any key, for key-value objects, as in `label-set`
 above; `` `any` `` names the key `any` ([Names](sheet.md#names)).
@@ -251,22 +254,23 @@ lacks a value, and otherwise what `auto` gives.
 ## Lists
 
 A list's last write wins, as a single value's does ([Layer](layer.md)): a rule's
-values replace it, in the order written, a value given twice kept once.
-[`append()`](function.md#append) adds values at the end instead,
-[`remove()`](function.md#remove) takes values out, and `empty` empties the list.
-`none` removes the list. A list's default is always empty, so `auto` gives `[]`.
+values replace it, in the order written, a value given twice kept twice, as a
+list is a list, not a set. [`append()`](function.md#append) adds values at the
+end instead, [`remove()`](function.md#remove) takes every match out, and `empty`
+empties the list. `none` removes the list. A list's default is always empty, so
+`auto` gives `[]`.
 
 A list is required only where a schema file's `required` lists it, and then
 starts as `[]`; a block's never is, so it's missing until a rule gives it.
 
 ```css
 @source {
-  locale { aliases: "en"; }                 /* replace */
-  locale { aliases: "en-GB", "en"; }        /* replace: the last write wins */
-  locale { aliases: append("en-AU"); }      /* add at the end */
-  locale { aliases: remove("en-GB"); }      /* take out */
-  locale#en-us { aliases: empty; }          /* empty */
-  locale#en-us { aliases: append("us"); }   /* then add */
+  locale { aliases: "en"; }                  /* replace */
+  locale { aliases: "en-GB", "en", "en"; }   /* replace: the last write wins, en twice */
+  locale { aliases: append("en-AU"); }       /* add at the end */
+  locale { aliases: remove("en"); }          /* take out, every match */
+  locale#en-us { aliases: empty; }           /* empty */
+  locale#en-us { aliases: append("us"); }    /* then add */
 }
 ```
 
@@ -281,6 +285,8 @@ JSON Schema above shows; in the tree, an array, e.g. `"aliases": ["en"]`.
 - [Extension](extension.md)
 - [Cross-link](cross-link.md)
 - [Rule](rule.md)
+- [Declaration](declaration.md)
+- [Function](function.md)
 - [Layer](layer.md)
 - [Tree](tree.md)
 - [Errors](errors.md)

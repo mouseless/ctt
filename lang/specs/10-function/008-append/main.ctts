@@ -1,4 +1,4 @@
-/* CASE: `append()` adds values at the end of a list, keeping what's there, in its attribute's phase. */
+/* CASE: `append()` adds values at the end of a list, keeping what's there, one it holds too, in its attribute's phase. */
 
 @import source schema "../../source.schema.json";
 
@@ -22,6 +22,7 @@
 
   node#listed { aliases: append("b"); }        /* after the tree's a */
   node#listed { aliases: append("c", "d"); }   /* several, in order */
+  node#listed { aliases: append("a"); }        /* one it holds, kept twice */
   node#unlisted { aliases: append("x"); }      /* a node lacking the list gets one */
   node { codes: append(1); }                   /* any list of values */
   node { tags: append("new"); }                /* a list of marks */

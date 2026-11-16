@@ -145,6 +145,10 @@ or removing one unbinds the old far end. One with a way back to a list is
 one-to-many: a part has one whole, so adding it to another whole's list, or
 writing its `part-of`, moves it.
 
+A to-many relation, `rel(...)*`, is an ordered map keyed by the ref ID of each
+node it reaches, as a [list of references](#references) is: each node once, a
+node given twice kept once.
+
 A to-one given several nodes is an [error](errors.md#too-many-nodes) at the
 rule, naming them; write `first()` to pick one. A node of another type is an
 [error](errors.md#wrong-node-type) too. `first()` of no match is none, and a

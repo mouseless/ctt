@@ -1,4 +1,4 @@
-/* CASE: `remove()` takes out each value it's given. */
+/* CASE: `remove()` takes out every match of each value it's given. */
 
 @import source schema "../../source.schema.json";
 
@@ -8,7 +8,7 @@
 
 @source tree {
   "nodes": [
-    { "id": "Listed", "aliases": ["a", "b", "c"] }
+    { "id": "Listed", "aliases": ["a", "b", "c", "a"] }
   ]
 }
 

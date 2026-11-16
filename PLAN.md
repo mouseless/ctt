@@ -28,11 +28,6 @@ route is built in cttt.
 
 What's built changes, so lang/, the specs and the code change together, TDD:
 
-- [ ] A list is a list, not a set: it keeps a value given twice, `append()` too,
-  and `remove(value)` takes out every match, as `without()` does. Docs still
-  saying it's kept once: attribute.md's Lists paragraph; language.md's `aliases:
-  "a", "b";` row; function.md's `select()`, for refs, which the refs task makes
-  a map.
 - [ ] A list keeps a count per value beside its items, in step with every set,
   `append()` and `remove()`, so `[tags~="sale"]` looks it up instead of looping
   (`Array#includes?` in attribute_selector.cr today).
@@ -83,6 +78,9 @@ builds it:
 - [ ] Docs consistency: the spec versus corpus gate on the running cases
   (.agents/specific.md, "Parking"), findings reported first, then fixed as
   specs, then code.
+- [ ] Missing cases: a probe run to find any missing cases that we should cover
+  with current impl, without adding new specs (future proofing, and finding
+  potential bugs)
 - [ ] A grammar probe run per its
   [README](misc/evals/grammar-probe/README.md), its gaps added here.
 - [ ] Performance: `make bench`, compared with `docs/speed.md`, any slowdown
