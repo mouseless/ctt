@@ -3,12 +3,13 @@
    initialization filter and every lookup are C#, so they stay in baked; the
    domain index is a speed-up. What shapes the API is below. */
 @source {
-  // waits for: :not(), attr(), the text functions
+  // waits for: :not(), attr(), the text and list functions
   // /* TargetFromLocatorConvention: a locatable's actions route below it */
   // type.locatable method:not(.initializer) > api-action !max -10 {
-  //   route-parts: empty;
-  //   route-parts: plural(attr(name of attr(type of attr(method))));
-  //   route-parts: without(attr(action-name), "");   /* none when empty, so no trailing slash */
+  //   route-parts: concat(
+  //     plural(attr(name of attr(type of attr(method)))),
+  //     without(attr(action-name), "")   /* an empty name goes, so no trailing slash */
+  //   );
   // }
 
   // waits for: API parameters that aren't members (the API target)

@@ -10,7 +10,7 @@ node Order
                  i a single child node renews
 + labels
     M~B+0000 --- remove("d") node#order -> main.ctts:42:3
-    M~B+0000 ~~~ "d" node#order -> main.ctts:40:3
+    M~B+0000 +++ append("d") node#order -> main.ctts:40:3
     M~B+0000 ~~~ empty node#order -> main.ctts:38:3
   X M~B+0000 ~~~ ["b","c"] node -> main.ctts:36:3 X
   X ##INIT## ~~~ ["a"] X

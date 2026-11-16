@@ -82,7 +82,7 @@
             selectors: ["node#order"]
             reason: null
         - standing: true
-          action: edit
+          action: add
           result: applied
           value: d
           paths: [0]

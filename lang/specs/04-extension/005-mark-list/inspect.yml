@@ -6,11 +6,11 @@
       - name: tags
         history:
         - standing: true
-          action: add
-          result: unchanged
+          action: edit
+          result: applied
           value: sale
-        - standing: true
-          action: add
+        - standing: false
+          action: edit
           result: applied
           value: [sale, new]
 - command: cttt inspect source 'node#emptied::tags'
@@ -25,6 +25,6 @@
           result: applied
           value: []
         - standing: false
-          action: add
+          action: edit
           result: applied
           value: old

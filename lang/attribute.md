@@ -241,20 +241,19 @@ lacks a value, and otherwise what `auto` gives.
 
 ## Lists
 
-A single value's last write wins ([Layer](layer.md)), but a list is a set: each
-rule adds to it, in order, and a value given twice is kept once.
-[`append()`](function.md#append) adds values at the end,
-[`remove()`](function.md#remove) takes values out, and `empty` empties the list,
-so `empty` then a value replaces it. `none` removes the list. A list's default
-is always empty, so `auto` gives `[]`.
+A list's last write wins, as a single value's does ([Layer](layer.md)): a rule's
+values replace it, in the order written, a value given twice kept once.
+[`append()`](function.md#append) adds values at the end instead,
+[`remove()`](function.md#remove) takes values out, and `empty` empties the list.
+`none` removes the list. A list's default is always empty, so `auto` gives `[]`.
 
 A list is required only where a schema file's `required` lists it, and then
-starts as `[]`; a block's never is, so it's missing until a rule adds to it.
+starts as `[]`; a block's never is, so it's missing until a rule gives it.
 
 ```css
 @source {
-  locale { aliases: "en"; }                 /* add */
-  locale { aliases: "en-GB", "en"; }        /* add; en kept once */
+  locale { aliases: "en"; }                 /* replace */
+  locale { aliases: "en-GB", "en"; }        /* replace: the last write wins */
   locale { aliases: append("en-AU"); }      /* add at the end */
   locale { aliases: remove("en-GB"); }      /* take out */
   locale#en-us { aliases: empty; }          /* empty */

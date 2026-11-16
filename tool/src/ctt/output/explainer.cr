@@ -77,8 +77,8 @@ module Ctt::Output
       field = node.node_type.field(name)
       return NameAnswer.new(name, false, misses ? 0 : nil, [] of Line, declared: false) unless field
 
-      list = node.node_type.items.has_key?(field) || node.node_type.list?(field)
-      lines = history(entries, list)
+      values = node.node_type.items.has_key?(field)
+      lines = history(entries, values || node.node_type.list?(field), values)
       edited = !node.node_type.mark?(name) && !node.node_type.node?(name)
       return NameAnswer.new(name, has?(node, name), nil, lines, edited) unless misses
 
@@ -89,12 +89,17 @@ module Ctt::Output
     end
 
     # The newest first; only it stands, the rest overridden. On a list,
-    # every add since it was last emptied or removed stands, that too.
-    private def history(entries : Array(Transforming::TraceEntry), list : Bool) : Array(Line)
+    # every add since it was last emptied or removed stands, that too, and on
+    # a list of values every change since it was last given.
+    private def history(entries : Array(Transforming::TraceEntry), list : Bool, values : Bool) : Array(Line)
       newest = entries.reverse
-      last = list ? newest.index { |entry| EMPTIED.includes?(entry.value) } || newest.size - 1 : 0
+      last = list ? newest.index { |entry| last_write?(entry, values) } || newest.size - 1 : 0
 
       newest.map_with_index { |entry, index| HistoryLine.new(index <= last, entry).as(Line) }
+    end
+
+    private def last_write?(entry : Transforming::TraceEntry, values : Bool) : Bool
+      EMPTIED.includes?(entry.value) || (values && entry.verb == Transforming::Trace::EDITED)
     end
 
     private def rank(line : Line) : Int32

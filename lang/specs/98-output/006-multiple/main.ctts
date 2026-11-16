@@ -37,7 +37,7 @@
 
   node#order { labels: empty; }
 
-  node#order { labels: "d"; }
+  node#order { labels: append("d"); }
 
   node#order { labels: remove("d"); }
 

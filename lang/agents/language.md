@@ -88,7 +88,7 @@ would be:
 | `mark`, `mark(string)`, `mark("/")`      | a mark, selected as `.x`         | `auto`, `true`, `false`, a value, `none` |
 | a node type                              | a child node                     | `auto`, `{ ... }`, `empty`, `none`       |
 | `ref(type)`                              | a reference to a node            | `first(select(...))`, `none`             |
-| any of these `*`                         | a list; each rule adds to it     | items, `remove(...)`, `empty`, `none`    |
+| any of these `*`                         | a list; the last write wins      | items, `remove(...)`, `empty`, `none`    |
 
 ### Required, auto and empty
 
@@ -165,17 +165,17 @@ warns where `.x` meets a value, skipping that node type.
 
 ### Values
 
-| Declaration                            | Effect                                           |
-| -------------------------------------- | ------------------------------------------------ |
-| `entity: auto;`                        | a mark, or a value's default                     |
-| `ui-route: { path: "o"; }`             | builds or renews the child node                  |
-| `tags: { label: "a"; }, { ... };`      | adds an item per block                           |
-| `path: "x";`, `rank: none;`            | gives or removes an attribute                    |
-| `aliases: "a", "b";`                   | adds to a list; a value given twice is kept once |
-| `aliases: append("a");`                | adds at the end, keeping what's there            |
-| `aliases: remove("a");`                | takes items out; `select(...)` for nodes         |
-| `aliases: empty;`                      | the type's empty value: `""`, `0`, `[]`, `{}`    |
-| `sort-by: first(select(property#id));` | a ref to a node                                  |
+| Declaration                            | Effect                                            |
+| -------------------------------------- | ------------------------------------------------- |
+| `entity: auto;`                        | a mark, or a value's default                      |
+| `ui-route: { path: "o"; }`             | builds or renews the child node                   |
+| `tags: { label: "a"; }, { ... };`      | adds an item per block                            |
+| `path: "x";`, `rank: none;`            | gives or removes an attribute                     |
+| `aliases: "a", "b";`                   | replaces a list; a value given twice is kept once |
+| `aliases: append("a");`                | adds at the end, keeping what's there             |
+| `aliases: remove("a");`                | takes items out; `select(...)` for nodes          |
+| `aliases: empty;`                      | the type's empty value: `""`, `0`, `[]`, `{}`     |
+| `sort-by: first(select(property#id));` | a ref to a node                                   |
 
 ### Rules and blocks
 

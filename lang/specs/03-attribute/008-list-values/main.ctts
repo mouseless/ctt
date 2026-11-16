@@ -1,4 +1,4 @@
-/* CASE: A list starts empty only where a schema file requires it, and a rule adds to it, in order, each value once. */
+/* CASE: A list starts empty only where a schema file requires it, and a rule's values replace it, the last write winning. */
 
 @import source schema "./source.schema.json";
 
@@ -23,7 +23,7 @@
 
   node { tags: auto; }   /* a list's default is empty, wherever it's declared */
 
-  node {   /* commas add several; a value given twice is kept once */
+  node {   /* replaces the lists above; commas give several, in order */
     aliases: "Second", "First", "Tree";
     codes: 2, 1;
   }

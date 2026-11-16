@@ -15,7 +15,6 @@
   // waits for: an api-action (binding/rest.ctts), and OverrideSamples in
   // model.json
   // type#override-samples method#update-route > api-action {
-  //   route-parts: empty;
   //   route-parts: "override-samples", "override", "update-route";
   // }
 }

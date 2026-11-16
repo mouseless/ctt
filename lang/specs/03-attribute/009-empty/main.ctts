@@ -28,8 +28,7 @@
 }
 
 @source {
-  node { aliases: empty; }   /* empties the list, so a value after it replaces it */
-  node { aliases: "After"; }
+  node { aliases: empty; }   /* empties the list */
 
   node { codes: none; }   /* removes the list; auto gives it back empty */
   node { codes: auto; }

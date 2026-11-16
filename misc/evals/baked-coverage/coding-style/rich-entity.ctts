@@ -23,7 +23,6 @@
   // /* EntityInitializerIsPostConvention: configures what +30 added */
   // type.entity method.initializer > api-action !infra {
   //   http-method: "POST";
-  //   route-parts: empty;
   //   route-parts: plural(attr(name of attr(type of attr(method))));
   // }
 }

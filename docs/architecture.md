@@ -423,20 +423,20 @@ for, at the `auto`.
 Inspect checks only the rules' errors, so it still answers a run failing at its
 end, as the `required-missing` hint asks.
 
-A list of primitives (`NodeType#items`) is a set:
+A list of primitives (`NodeType#items`) takes its last write:
 
 | A step giving it                     | Does                                 |
 | ------------------------------------ | ------------------------------------ |
-| values                               | adds each, kept once                 |
+| values                               | replaces it, one value a list of one |
 | a list function (`Action::Function`, | gives what the function makes of the |
 | `Step#function`)                     | list                                 |
 | `empty`                              | gives `[]`, which replaces it        |
 | `none`                               | removes it                           |
 
-`Functions::Remove`, e.g., takes its values out. Several values on any other
-attribute fail the run (`TooManyValuesError`), as a function's list can't be
-known before it runs. Inspect lets every line since a list was last emptied
-stand.
+`Functions::Append`, e.g., adds its values, and `Functions::Remove` takes them
+out. Several values on any other attribute fail the run (`TooManyValuesError`),
+as a function's list can't be known before it runs. Inspect lets every line
+since a list was last given values or emptied stand.
 
 A ref's step (`Action::Ref`) asks a node function (`Functions::NodeFunction`:
 `select()`, or `first()` of it) for nodes from the rule's node; a `>` opening

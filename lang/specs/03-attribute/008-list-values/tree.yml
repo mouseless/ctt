@@ -3,7 +3,7 @@ expected:
   source:
     nodes:
     - id: Listed
-      aliases: [Tree, First, Second]
-      codes: [1, 2]
+      aliases: [Second, First, Tree]
+      codes: [2, 1]
       tags: []
       listed: []

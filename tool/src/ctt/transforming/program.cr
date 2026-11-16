@@ -93,10 +93,10 @@ module Ctt::Transforming
         return errors << DuplicateIdError.new(step.rule.position, Domain::Naming.kebab(node.attribute.to_s), id)
       end
 
-      given = result || added(node, field, value)
-      # Adding only values a list already holds changes nothing.
-      adding = node.node_type.items.has_key?(field) && !result && !value.raw.nil? && !value.as_a?.try(&.empty?)
-      return unchanged(step, node, trace, value) if adding && node.json[field]? == given
+      given = result || replacing(node, field, value)
+      # Giving a list the values it holds already changes nothing.
+      same = node.node_type.items.has_key?(field) && !result && !value.raw.nil? && !value.as_a?.try(&.empty?)
+      return unchanged(step, node, trace, value) if same && node.json[field]? == given
 
       requested.delete({node, field}) if value.raw.nil?
       # A removal with nothing to remove changes nothing.
@@ -107,15 +107,12 @@ module Ctt::Transforming
       trace.record(node, step, verb(step, value, node.node_type.items.has_key?(field)), value.to_json)
     end
 
-    # A list is a set: what a step gives joins the values it holds, in
-    # order, each kept once; `empty` empties it, and `none` removes it.
-    private def added(node : Domain::Node, field : String, value : JSON::Any) : JSON::Any
+    # A list's last write wins: what a step gives replaces the values it
+    # holds, a single value a list of one; `none` removes it.
+    private def replacing(node : Domain::Node, field : String, value : JSON::Any) : JSON::Any
       return value unless node.node_type.items.has_key?(field) && !value.raw.nil?
-      return value if value.as_a?.try(&.empty?)
 
-      held = node.json[field]?.try(&.as_a?) || [] of JSON::Any
-
-      JSON::Any.new(held | (value.as_a? || [value]))
+      value.as_a? ? value : JSON::Any.new([value])
     end
 
     # A hit that changed nothing: an `auto` that gave nothing, `value` added
@@ -144,9 +141,9 @@ module Ctt::Transforming
     end
 
     # A mark's `true` adds it, and `false` or `none` removes it; any other
-    # value is an edit, as on a field. On a list of marks, values are added,
-    # and `empty` or `none` removes them. An `auto` that changed nothing, a
-    # nil value, is an add on a mark or a child node.
+    # value is an edit, as on a field. On a list of marks, values are an
+    # edit, as on any list, and `empty` or `none` removes them. An `auto`
+    # that changed nothing, a nil value, is an add on a mark or a child node.
     private def verb(step : Step, value : JSON::Any?, list : Bool = false) : String
       step.function.try { |function| return function.verb }
       return Output::Explainer::REMOVED if value.try(&.raw.nil?)
@@ -157,7 +154,7 @@ module Ctt::Transforming
       if list
         emptied = raw.nil? || raw.as?(Array).try(&.empty?)
 
-        return emptied ? Output::Explainer::REMOVED : Output::Explainer::ADDED
+        return emptied ? Output::Explainer::REMOVED : Trace::EDITED
       end
 
       case raw

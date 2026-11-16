@@ -9,11 +9,11 @@
           action: edit
           result: applied
           value: [Second, First, Tree]
-        - standing: true
+        - standing: false
           action: edit
           result: applied
           value: First
-        - standing: true
+        - standing: false
           action: init
           result: applied
           value: [Tree]

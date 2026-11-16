@@ -26,8 +26,9 @@
   //   group-name: plural(attr(name of attr(locatable-extension of attr(type))));
   // }
   // type..locatable-extension method:not(.initializer) > api-action !max {
-  //   route-parts: empty;
-  //   route-parts: plural(attr(name of attr(locatable-extension of attr(type of attr(method)))));
-  //   route-parts: without(attr(action-name), "");   /* none when empty, so no trailing slash */
+  //   route-parts: concat(
+  //     plural(attr(name of attr(locatable-extension of attr(type of attr(method))))),
+  //     without(attr(action-name), "")   /* an empty name goes, so no trailing slash */
+  //   );
   // }
 }

@@ -3,7 +3,7 @@ expected:
   source:
     nodes:
     - id: Emptied
-      aliases: [After]
+      aliases: []
       codes: []
       note: ""
       rank: 0

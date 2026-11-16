@@ -1,4 +1,4 @@
-/* CASE: A list of marks takes values as any list does, in the build phase. */
+/* CASE: A list of marks takes values as any list does, the last write winning, in the build phase. */
 
 @import source schema "../../source.schema.json";
 
@@ -17,7 +17,7 @@
 
 @source {
   node#tagged { tags: "sale", "new"; }
-  node#tagged { tags: "sale"; }
+  node#tagged { tags: "sale"; }   /* replaces the list */
 
   node.tags { flag: true; }   /* .tags passes on a list that isn't empty */
 

@@ -3,7 +3,7 @@ expected:
   source:
     nodes:
     - id: Tagged
-      tags: [sale, new]
+      tags: [sale]
       flag: true
       children: []
     - id: Untagged
