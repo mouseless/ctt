@@ -8,7 +8,7 @@
   // type.locatable method:not(.initializer) > api-action !max -10 {
   //   route-parts: empty;
   //   route-parts: plural(attr(name of attr(type of attr(method))));
-  //   route-parts: attr(action-name);
+  //   route-parts: without(attr(action-name), "");   /* none when empty, so no trailing slash */
   // }
 
   // waits for: API parameters that aren't members (the API target)

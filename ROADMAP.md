@@ -44,12 +44,24 @@ node fetched (`title: "Orders";`, `title: remote-data { ... }`), so
 schema says once that every attribute may also hold a `data` node, the JSON
 Schema export writing each property as a `oneOf` of its type and `Data`.
 
+Open: array to dict. A target `any:` gets a key per key its source has, so a
+source list gives it none: `locale { any: language; }` can't take its keys from
+`languages: language*`. With a list of nodes a map keyed by ID (the lists
+decision), a source list's keys can be its items' IDs, with no new syntax. Dict
+to array already works: a map rule fills a target list from
+`select(locale > language)`, `part(key)` giving each source key.
+
 ## ctt: Other Gaps
 
 - global orders against baked's: in the language, `!global min` runs before
   every order that isn't global and `!global max` after every one
-  ([layer](lang/layer.md#run-flow)). Check that baked's global min and max do
-  the same, before and after anything, and align the language if not. Then a
+  ([layer](lang/layer.md#run-flow)). baked's don't: its attribute
+  conventions (`SetMethodAttribute` and the like) run in a pass of their own,
+  before every other convention (`DomainModelPostBuilder`), so
+  `Global.AbsoluteMin` opens the second pass, as `InitApiModelConvention` does,
+  after `ApiAction` is set at `Max` in the first. Settle whether the language
+  needs that, a global order within a phase, or whether `!infra absolutemin`
+  (rest.ctts) is enough. Then a
   global order's label in inspect: `M±B+0000` keeps four digits, but a global
   offset spans 32 bits (`!global max` would print `+2147483637`), so it needs
   its own eight-character form, something like `########`
@@ -182,7 +194,9 @@ What the domain and REST sheets lean on most ([selector.md](lang/selector.md)):
   styles' name options read a custom property through it
   (`method#(var(--initializer-names))`)
 - `:root`, `:scope`, `~` (on source nodes only), and a list's positions:
-  `::x(...)`, `:first-child`, `:nth-child(n of S)` and the rest
+  `::x(...)`, `:first-child`, `:nth-child(n of S)` and the rest, on a node too
+  (`class > method:nth-child(2)`), an attribute that isn't a list counting as a
+  list of one
 
 ## ctt: Source Rules Live
 

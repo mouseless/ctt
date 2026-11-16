@@ -62,8 +62,9 @@ fenced as `cttl unbuilt`, runs today.
 | `class..label`, `:rel(label)`              | has the relation                                 |
 | `class::label -> property`                 | across a relation                                |
 | `class::keys(:first-child)`                | a list's positions passing, `::x` alone a place  |
-| `:last-child`, `:only-child`               | a list's last or only position                   |
-| `:nth-child(2 of .a)`, `:nth-last-child()` | the nth position, from 1, of those matching `.a` |
+| `method:first-child`                       | first in its owner's list; a non-list, one item  |
+| `:last-child`, `:only-child`               | last or only in its list                         |
+| `:nth-child(2 of .a)`, `:nth-last-child()` | nth in its list, from 1, of those matching `.a`  |
 | `::any`                                    | every key of a key-value object                  |
 | `:method`, `:source-type(method)`          | on a target: a node whose source is a method     |
 

@@ -334,6 +334,9 @@ A list function takes a list whole, never item by item:
 concat("row.", split("a.b", "."))    /* "row.", "a", "b" */
 ```
 
+A position counts from 1, as everywhere in CSS, so `nth(list, 1)` is the first
+item, as [`:nth-child(1)`](selector.md#pseudo-nodes) is the first position.
+
 ### `concat()`
 
 ```text

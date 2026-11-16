@@ -351,14 +351,14 @@ pseudo-extension's argument depends on its name:
 |                           | the node               | under it                |
 | `:source-type(x)`, or     | a node type's name     | a target node whose     |
 | `:x`                      |                        | source is of that type  |
-| `:first-child`,           | nothing                | a list's first or last  |
-| `:last-child`             |                        | position                |
-| `:only-child`             | nothing                | a list's only position, |
+| `:first-child`,           | nothing                | first or last in its    |
+| `:last-child`             |                        | list                    |
+| `:only-child`             | nothing                | alone in its list,      |
 |                           |                        | first and last at once  |
-| `:nth-child(n of S)`      | a number, `of`         | a list's nth position,  |
-|                           | selectors optional     | from 1                  |
-| `:nth-last-child(n of S)` | a number, `of`         | a list's nth position,  |
-|                           | selectors optional     | from its end            |
+| `:nth-child(n of S)`      | a number, `of`         | nth in its list, from 1 |
+|                           | selectors optional     |                         |
+| `:nth-last-child(n of S)` | a number, `of`         | nth in its list, from   |
+|                           | selectors optional     | its end                 |
 | `:root`, `:scope`         | nothing                | the tree's top node,    |
 |                           |                        | the rule's own          |
 
@@ -414,10 +414,18 @@ After `::x`, `>` steps to the node it holds, a single child node or a
 position's, and a space reaches that node or any node below it: `parent::child >
 *` is the child node, and `parent::child leaf` a leaf at it or under it.
 
-A list's positions are its children, counted as CSS counts them: every position,
-or with `of S` only those matching `S`:
+Positions count within their list, as CSS counts an element among its siblings,
+but one list at a time, as a node may hold several. On a node, it's the place
+the node holds in its owner's list; in `::x(...)`, a list's positions, values
+included. With `of S`, only those matching `S` count.
+
+An attribute that isn't a list counts as a list of one item, so its node or
+value is first, last and only:
 
 ```css
+class > method:nth-child(2)                                                                 /* the second method */
+property > ui-data:only-child                                                               /* a single child node, always */
+property > ui-data:nth-child(2)                                                             /* never */
 class::methods(:nth-child(1 of .potential-action):nth-last-child(1 of .potential-action))   /* the only potential action */
 class:has(::values(:nth-child(4)))                                                          /* four values or more */
 ```
