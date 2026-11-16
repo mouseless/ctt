@@ -7,5 +7,5 @@
 }
 
 @source {
-  node { aliases: exclud("x"); }
+  node { aliases: remov("x"); }
 }

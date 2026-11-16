@@ -3,7 +3,7 @@
 > [!WARNING]
 >
 > Not built yet: `!default`, `content`, custom properties, JSON values, and
-> every value but literals, `auto`, `none`, `empty`, commas, `exclude()`, a
+> every value but literals, `auto`, `none`, `empty`, commas, `remove()`, a
 > ref's `select()` and `first()`, and a child node's `{ ... }`.
 
 A declaration in a [rule](rule.md) gives an attribute a value, its type deciding
@@ -167,7 +167,7 @@ class { --label: attr(rank); }   /* warns: rank is configured in main, after it 
 
 ### Build
 
-A build gives a mark, a list of marks too, `exclude()` on it included, a child
+A build gives a mark, a list of marks too, `remove()` on it included, a child
 node, a reference or a relation a value, `auto` or `none`, and a built node its
 ID in its block. [Map rules](target.md#map-rules) build too.
 
@@ -226,14 +226,14 @@ dialog::content > * { data: context-data !default { key: "parent"; } }   /* only
 
 Each `{ ... }` adds an item, an ID left out generated, one given twice a
 [build error](errors.md#duplicate-id). A rule edits or
-[excludes](function.md#exclude) an item by selecting it, a source rule or a
+[removes](function.md#remove) an item by selecting it, a source rule or a
 [map rule](target.md#map-rules), whose lists hold source nodes as `select()`
 gives them; a target rule never does:
 
 ```css
 class#order { tags: { id: "new"; }, { text: "Sale"; } }   /* adds two */
 class#order tag#new { text: "New"; }                      /* edits one */
-class#order { tags: exclude(select(> tag#new)); }         /* takes it out */
+class#order { tags: remove(select(> tag#new)); }         /* takes it out */
 ```
 
 ### From JSON

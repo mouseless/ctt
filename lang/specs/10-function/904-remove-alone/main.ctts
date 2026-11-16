@@ -1,0 +1,15 @@
+/* CASE: In `remove()`, all but values, `select()` and `var()` stand alone. */
+
+@import source schema "../../source.schema.json";
+
+@source schema {
+  node { aliases: string*; }
+}
+
+@source {
+  node { aliases: remove(auto); }
+  node { aliases: remove("Y", none); }
+  node { aliases: remove(empty); }
+  node { aliases: remove(remove("X")); }
+  node { aliases: remove(title("X")); }
+}

@@ -2,7 +2,7 @@ expected:
 - code: syntax-error
   line: 10
   column: 24
-  message: "'exclude()' stands alone, not in a list"
+  message: "'remove()' stands alone, not in a list"
 - code: syntax-error
   line: 11
   column: 24

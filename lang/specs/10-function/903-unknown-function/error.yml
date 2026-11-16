@@ -2,4 +2,4 @@ expected:
 - code: unknown-name
   line: 10
   column: 19
-  message: "unknown function 'exclud'; did you mean 'exclude'?"
+  message: "unknown function 'remov'; did you mean 'remove'?"

@@ -352,7 +352,7 @@ block:
 - a renewal keeps the node, dropping what the tree held for it, its child nodes
   too (`ChildNodes.renew`), while what rules gave it stays (`Node#ruled`,
   `Node#built?`)
-- `exclude()`, `empty` or `none` removes it for good (`Tree#remove`), dropping
+- `remove()`, `empty` or `none` removes it for good (`Tree#remove`), dropping
   it from every ref naming it
 - a list's item takes the next number its owner gives the list
   (`Node#next_number`), never one an item took before, until the list is emptied
@@ -433,7 +433,7 @@ A list of primitives (`NodeType#items`) is a set:
 | `empty`                              | gives `[]`, which replaces it        |
 | `none`                               | removes it                           |
 
-`Functions::Exclude`, e.g., takes its values out. Several values on any other
+`Functions::Remove`, e.g., takes its values out. Several values on any other
 attribute fail the run (`TooManyValuesError`), as a function's list can't be
 known before it runs. Inspect lets every line since a list was last emptied
 stand.

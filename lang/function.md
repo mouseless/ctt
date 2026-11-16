@@ -4,7 +4,7 @@
 >
 > Not built yet: `attr()`, `part()`, `var()`, `add()`, the text functions, the
 > list functions but `first()` giving a ref its node, `from-keys()`, and
-> `select()` anywhere but in a ref or `exclude()`.
+> `select()` anywhere but in a ref or `remove()`.
 
 A [value](declaration.md#values) can call a function. Functions are the
 language's own, and sheets never define them; `cttt check` checks their names
@@ -67,33 +67,33 @@ adding to it, is a sheet's intent as often as not:
 
 ```css
 @source {
-  class#order { properties: exclude(select(> property#total)); }   /* the tree's total out */
+  class#order { properties: remove(select(> property#total)); }   /* the tree's total out */
   class#order { properties: { id: "total"; }; }                    /* then a fresh one in */
 }
 ```
 
-## `exclude()`
+## `remove()`
 
 ```text
-<exclude> =
-exclude ── ( ──┬──┬── <item> ───┬──┬── ) ──▶
-               ▲  ├── <select> ─┤  ▼
-               │  ╰── <var> ────╯  │
-               ╰──────── , ────────╯
+<remove> =
+remove ── ( ──┬──┬── <item> ───┬──┬── ) ──▶
+              ▲  ├── <select> ─┤  ▼
+              │  ╰── <var> ────╯  │
+              ╰──────── , ────────╯
 ```
 
 | Nonterminal | Defined in                           |
 | ----------- | ------------------------------------ |
 | `<item>`    | [Declaration](declaration.md#values) |
 
-`exclude()` takes items out of the list rules fill, nodes or values alike, each
+`remove()` takes items out of the list rules fill, nodes or values alike, each
 value it's given; a node lacking the list keeps lacking it. Its values take the
 list's item type, the nodes a `select()` naming a type gives too, or it's a
 [type mismatch](errors.md#type-mismatch), and it runs in its attribute's phase,
 the build for a list of marks.
 
 A `select()` naming no type takes out only the list's items among the nodes it
-gives. A source or a map rule takes `exclude(select(...))`, its list and
+gives. A source or a map rule takes `remove(select(...))`, its list and
 `select()`'s nodes both the source's; a target rule never does.
 
 Only strings, numbers, names, `select()` and `var()` go in it; `auto`, `none`,
@@ -102,10 +102,10 @@ Only strings, numbers, names, `select()` and `var()` go in it; `auto`, `none`,
 
 ```css
 @source {
-  class#audit-log { keys: exclude(select(property#tenant-id)); }
-  class { aliases: exclude("Sale"); }
-  class { aliases: exclude("Sale", "Purchase"); }
-  class { aliases: exclude(var(--legacy-aliases)); }
+  class#audit-log { keys: remove(select(property#tenant-id)); }
+  class { aliases: remove("Sale"); }
+  class { aliases: remove("Sale", "Purchase"); }
+  class { aliases: remove(var(--legacy-aliases)); }
 }
 ```
 

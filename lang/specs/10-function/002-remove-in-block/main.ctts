@@ -1,4 +1,4 @@
-/* CASE: `exclude()` and `empty` work in a node's block as in a rule. */
+/* CASE: `remove()` and `empty` work in a node's block as in a rule. */
 
 @source schema {
   parents: parent*;
@@ -9,7 +9,7 @@
   }
 
   child {
-    excluded: string*;
+    removed: string*;
     emptied: string*;
   }
 }
@@ -23,8 +23,8 @@
 @source {
   parent {
     child: {
-      excluded: "kept", "dropped";
-      excluded: exclude("dropped");
+      removed: "kept", "dropped";
+      removed: remove("dropped");
       emptied: "dropped";
       emptied: empty;
     }

@@ -39,7 +39,7 @@
 
   node#order { labels: "d"; }
 
-  node#order { labels: exclude("d"); }
+  node#order { labels: remove("d"); }
 
   node#other { labels: none; }
 }

@@ -72,7 +72,7 @@ does; its value is source nodes:
 
   /* no notes column: a later rule takes it out */
   page.query data-table {
-    columns: exclude(select(::locates -> * property#notes));
+    columns: remove(select(::locates -> * property#notes));
   }
 }
 ```

@@ -24,7 +24,7 @@ module Ctt::Transforming
     end
 
     # `ui-route: auto;`, `{ ... }`, `empty` or `none;`; a list takes items,
-    # `{ ... }, { ... }`, and `exclude()` its items' node type.
+    # `{ ... }, { ... }`, and `remove()` its items' node type.
     def self.check(
       declaration : Syntax::Declaration,
       child : Domain::NodeType,
@@ -119,7 +119,7 @@ module Ctt::Transforming
         return trace.record(node, step, Output::Explainer::ADDED, EMPTIED)
       end
       value = step.declaration.value
-      return exclude(step, node, field, tree, index, trace) if value.kind.call?
+      return remove(step, node, field, tree, index, trace) if value.kind.call?
       return clear(step, node, field, tree, index, trace) unless value.kind.block?
 
       step.declaration.values.each do |block|
@@ -128,9 +128,9 @@ module Ctt::Transforming
       end
     end
 
-    # `exclude(select(...))`: the items among the nodes it's given, out of the
+    # `remove(select(...))`: the items among the nodes it's given, out of the
     # tree; every other item keeps its number, and so its ID.
-    private def self.exclude(
+    private def self.remove(
       step : Step,
       node : Domain::Node,
       field : String,
@@ -138,7 +138,7 @@ module Ctt::Transforming
       index : NodeIndex,
       trace : Trace,
     ) : Nil
-      taken = node.items(field) & Functions::Exclude.new.nodes(step.declaration.value, node, step.rule.ampersand(node))
+      taken = node.items(field) & Functions::Remove.new.nodes(step.declaration.value, node, step.rule.ampersand(node))
       taken.each do |item|
         tree.remove(item)
         index.remove(item)

@@ -46,7 +46,7 @@ Lines are newest first; the top one won. Each reads:
 M±O+0000 --- class#order method#cancel -> rules/overrides.ctts:3:3
 │        │   │                            └ where the rule is
 │        │   └ its selector
-│        └ +++ built or mapped  --- none or excluded  ~~~ configured  ... missed
+│        └ +++ built or mapped  --- none or removed  ~~~ configured  ... missed
 └ when it ran: its order (below)
              i can be reopened           ← the rule's reason: the comment above it
              ! nothing changed           ← what went wrong
@@ -65,7 +65,7 @@ value the sheet writes as a word shows as written:
 | -------------- | ------------------ | ----------------------- |
 | `none`         | `--- none`         | removes the attribute   |
 | `empty`        | `~~~ empty`        | empties it              |
-| `exclude("d")` | `--- exclude("d")` | takes items out, a call |
+| `remove("d")` | `--- remove("d")` | takes items out, a call |
 
 A miss says what the rule expected, in selector syntax:
 

@@ -22,6 +22,6 @@
 // waits for: map and target rules, :is()
 // @map !theme {
 //   *:method[type#entity] !override {
-//     inputs: exclude(select(> parameter:is(#dynamic, #guid, #timeonly, #date-time, #throw-error, #use-transaction)));
+//     inputs: remove(select(> parameter:is(#dynamic, #guid, #timeonly, #date-time, #throw-error, #use-transaction)));
 //   }
 // }

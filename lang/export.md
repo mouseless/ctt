@@ -118,7 +118,7 @@ schema. A path alone writes it all; a block takes options:
 ```css
 @export target schema {
   file: "pages.schema.json";
-  attributes: exclude(rel);
+  attributes: remove(rel);
   dialect: plain;
 }
 ```
@@ -172,13 +172,13 @@ A node writes its attributes, and an attribute, `::x`, itself under its key:
 ### Attributes
 
 `attributes` says which attribute types a node writes, and
-[`exclude()`](function.md#exclude) takes types out:
+[`remove()`](function.md#remove) takes types out:
 
 ```css
 @export source tree {
   :root {
     file: "source.json";
-    attributes: exclude(rel);    /* everything but relations */
+    attributes: remove(rel);    /* everything but relations */
   }
 }
 ```

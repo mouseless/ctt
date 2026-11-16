@@ -1,4 +1,4 @@
-/* CASE: `select()` anywhere but in a ref or `exclude()` isn't built yet. */
+/* CASE: `select()` anywhere but in a ref or `remove()` isn't built yet. */
 
 @import source schema "../../source.schema.json";
 

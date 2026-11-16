@@ -28,6 +28,6 @@
   node#bare { held: none; }                       /* a child node */
   node#bare { target: none; }                     /* a ref */
   node#bare { items: none; }                      /* a list of child nodes */
-  node#bare { aliases: exclude("Sale"); }         /* a list it lacks */
-  node#listed { aliases: exclude("Absent"); }     /* a value the list lacks */
+  node#bare { aliases: remove("Sale"); }         /* a list it lacks */
+  node#listed { aliases: remove("Absent"); }     /* a value the list lacks */
 }

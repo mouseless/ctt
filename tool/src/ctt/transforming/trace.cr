@@ -79,7 +79,7 @@ module Ctt::Transforming
     end
 
     # A value as the sheet writes it, where it's a word or a call: `none`,
-    # `empty`, `exclude("d")`; nil for a literal, shown by its JSON.
+    # `empty`, `remove("d")`; nil for a literal, shown by its JSON.
     def self.written(value : Syntax::Value) : String?
       case value.kind
       when .null?, .empty?, .call? then value.to_s

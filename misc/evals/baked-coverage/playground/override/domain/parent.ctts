@@ -10,7 +10,7 @@
 
 // waits for: map and target rules
 // @map !theme {
-//   page-title:type#parent !override { actions: exclude(select(> method#add-child)); }
+//   page-title:type#parent !override { actions: remove(select(> method#add-child)); }
 //   simple-page:type#parent !override { contents: select(> method#add-child); }
 // }
 // @target !theme {

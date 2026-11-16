@@ -3,7 +3,7 @@
 The item in progress, from the language maturization milestone of
 [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** the work, lists as values first, spec first.
+**Pick up here:** lists as values, its first task, specs first.
 
 Parked 2026-11-15 without a grammar probe run: since the last one, built
 behaviour changed only in options no probe task reaches (`--version` added;
@@ -29,7 +29,9 @@ route is built in cttt.
 What's built changes, so lang/, the specs and the code change together, TDD:
 
 - [ ] A declaration sets a list of values, the last write winning, as for any
-  value: `aliases: "en";` replaces what was there.
+  value: `aliases: "en";` replaces what was there. Every sheet, spec, example
+  and doc adding to a list across rules, or giving `empty` then a value, moves
+  over.
 - [ ] A list of child nodes is an ordered map, as JavaScript's `Map`: keyed by
   ID, in the order items were added, and still written as a JSON array. A block
   sets the entry its key names: `tags: "new" { text: "New"; }` adds or renews
@@ -37,14 +39,16 @@ What's built changes, so lang/, the specs and the code change together, TDD:
   adds. The key goes before the block, after an `any` list's type (`badge "new"
   { ... }`); an ID inside the block is an error pointing there. `empty` empties
   the list.
+- [ ] A list of refs or relations is a map too, as child nodes are, keyed by
+  the ref ID of the node each names: `select()` sets an entry per node, a node
+  named twice kept once. So `*` makes a list of values (a primitive, a mark's)
+  and a map of nodes (a node type, `any`, a ref, a relation).
 - [ ] A list is a list, not a set: it keeps a value given twice.
 - [ ] `append(value)` appends to the declaration's own list; `remove(value)`
   takes out every match, as `without()` does, and `remove(select(...))` nodes;
   both stand alone, as `exclude()` does. The names, `insert()`'s too, come from
   the DOM and Sass, never C# or Array's `push()` and `splice()`;
   [lang/README.md](lang/README.md)'s naming rule says so.
-- [ ] `exclude()` becomes `remove()`: every sheet, spec, example and doc using
-  it moves over, and every list adding across rules or `empty` then a value too.
 - [ ] A list keeps a count per value beside its items, in step with every set,
   `append()` and `remove()`, so `[tags~="sale"]` looks it up instead of looping
   (`Array#includes?` in attribute_selector.cr today).

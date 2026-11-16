@@ -1,4 +1,4 @@
-/* CASE: `exclude()` takes out each value it's given. */
+/* CASE: `remove()` takes out each value it's given. */
 
 @import source schema "../../source.schema.json";
 
@@ -13,5 +13,5 @@
 }
 
 @source {
-  node { aliases: exclude("a", "b"); }
+  node { aliases: remove("a", "b"); }
 }

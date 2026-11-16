@@ -7,7 +7,7 @@ module Ctt::Syntax
     Null
     # `empty`: the attribute type's empty value, which the compiler gives.
     Empty
-    # `exclude("Sale")`: a function, `text` its name, with its `args`;
+    # `remove("Sale")`: a function, `text` its name, with its `args`;
     # `select(...)` takes `selectors` instead.
     Call
     # `{ ... }`: a child node, its declarations the declaration's block.

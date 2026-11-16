@@ -4,5 +4,5 @@ expected:
     parents:
     - id: Parent
       child:
-        excluded: [kept]
+        removed: [kept]
         emptied: []

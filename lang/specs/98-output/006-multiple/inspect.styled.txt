@@ -9,7 +9,7 @@ $ cttt inspect source 'node'
     [gray strike]M±B+0000 +++ node#order → [/][gray strike link]main.ctts:32:3[/]
                  [cyan bold]i[/] [gray italic]a single child node renews[/]
 [green]+[/] [magenta]labels[/]
-    [gray bold]M~B+0000[/] [red]---[/] [green]exclude("d")[/] node#order → [gray link]main.ctts:42:3[/]
+    [gray bold]M~B+0000[/] [red]---[/] [green]remove("d")[/] node#order → [gray link]main.ctts:42:3[/]
     [gray bold]M~B+0000[/] [yellow]~~~[/] [green]"d"[/] node#order → [gray link]main.ctts:40:3[/]
     [gray bold]M~B+0000[/] [yellow]~~~[/] [green]empty[/] node#order → [gray link]main.ctts:38:3[/]
     [gray strike]M~B+0000 ~~~ [["b","c"]] node → [/][gray strike link]main.ctts:36:3[/]

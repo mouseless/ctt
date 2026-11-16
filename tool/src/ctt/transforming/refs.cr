@@ -38,7 +38,7 @@ module Ctt::Transforming
       field = node.node_type.field(step.name) || return
       node_type = Domain::Naming.kebab(node.node_type.references[field])
       value = step.declaration.value
-      return exclude(step, node, field, trace) if Functions::LISTS.has_key?(value.text)
+      return remove(step, node, field, trace) if Functions::LISTS.has_key?(value.text)
 
       targets = Functions.nodes(value, node, step.rule.ampersand(node))
       list = node.node_type.items.has_key?(field)
@@ -70,11 +70,11 @@ module Ctt::Transforming
       trace.record(node, step, Trace::EDITED, given.to_json)
     end
 
-    # `exclude(select(...))` on a list of refs: the refs to the nodes it's
+    # `remove(select(...))` on a list of refs: the refs to the nodes it's
     # given out of the list, the nodes staying where they are.
-    private def self.exclude(step : Step, node : Domain::Node, field : String, trace : Trace) : Nil
+    private def self.remove(step : Step, node : Domain::Node, field : String, trace : Trace) : Nil
       held = node.referenced(field)
-      kept = held - Functions::Exclude.new.nodes(step.declaration.value, node, step.rule.ampersand(node))
+      kept = held - Functions::Remove.new.nodes(step.declaration.value, node, step.rule.ampersand(node))
       trace.start_field(node, step.name)
       return trace.record(node, step, Output::Explainer::REMOVED, unchanged: true) if kept.size == held.size
 

@@ -7,7 +7,7 @@
 }
 
 @source {
-  node { aliases: "Y", exclude("X"); }
+  node { aliases: "Y", remove("X"); }
   node { aliases: "Y", auto; }
   node { aliases: none, "Y"; }
   node { aliases: "Y", empty; }

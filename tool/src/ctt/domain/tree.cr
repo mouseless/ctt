@@ -232,7 +232,7 @@ module Ctt::Domain
       owner.json[attribute]?.try(&.as_a?).try(&.reject! { |entry| entry.as_h?.try(&.same?(node.json)) })
     end
 
-    # Takes a child node out of the tree for good, as `exclude()`, `empty` or
+    # Takes a child node out of the tree for good, as `remove()`, `empty` or
     # `none` does: detached, and dropped from every ref naming it or a node
     # under it.
     def remove(node : Node) : Nil

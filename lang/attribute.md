@@ -243,7 +243,7 @@ lacks a value, and otherwise what `auto` gives.
 
 A single value's last write wins ([Layer](layer.md)), but a list is a set: each
 rule adds to it, in order, and a value given twice is kept once.
-[`exclude()`](function.md#exclude) takes values out, and `empty` empties the
+[`remove()`](function.md#remove) takes values out, and `empty` empties the
 list, so `empty` then a value replaces it. `none` removes the list. A list's
 default is always empty, so `auto` gives `[]`.
 
@@ -254,7 +254,7 @@ starts as `[]`; a block's never is, so it's missing until a rule adds to it.
 @source {
   locale { aliases: "en"; }                 /* add */
   locale { aliases: "en-GB", "en"; }        /* add; en kept once */
-  locale { aliases: exclude("en-GB"); }     /* take out */
+  locale { aliases: remove("en-GB"); }     /* take out */
   locale#en-us { aliases: empty; }          /* empty */
   locale#en-us { aliases: "us"; }           /* then add */
 }

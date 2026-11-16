@@ -47,7 +47,7 @@ module Ctt::Parsing
       raise Diagnostics::NotSupportedError.new(token.position, "#{token.text}()")
     end
 
-    # `<call>`, `exclude("Sale")`: a built function and its arguments, or a
+    # `<call>`, `remove("Sale")`: a built function and its arguments, or a
     # call with a railroad of its own.
     private def parse_call : Syntax::Value
       name = cursor.advance

@@ -36,10 +36,10 @@
 // @map !theme {
 //   data-container:method { inputs: select(> parameter); }
 //   data-panel:method.query-method !+10 {
-//     inputs: exclude(select(> parameter.paging, > parameter.sorting));
+//     inputs: remove(select(> parameter.paging, > parameter.sorting));
 //   }
 //   data-panel data-container !+10 {
-//     inputs: exclude(select(> parameter:not(.paging, .sorting)));
+//     inputs: remove(select(> parameter:not(.paging, .sorting)));
 //   }
 // }
 

@@ -1,0 +1,45 @@
+/* CASE: `remove(select(...))` takes nodes out of a list: child nodes out of the tree, refs out of the list alone. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    tags: tag*;
+    children: child*;
+    targets: ref(child)*;
+  }
+
+  tag {
+    text: string?;
+  }
+
+  child {
+    id: string;
+  }
+}
+
+@source tree {
+  "parents": [
+    {
+      "id": "Order",
+      "tags": [{ "text": "a" }, { "text": "b" }],
+      "children": [{ "id": "A" }, { "id": "B" }],
+      "targets": ["Order.A", "Order.B"]
+    },
+    { "id": "Bare" },
+    {
+      "id": "Mixed",
+      "tags": [{ "text": "x" }],
+      "children": [{ "id": "C" }]
+    }
+  ]
+}
+
+@source {
+  parent#order { tags: remove(select(> tag[text="a"])); }   /* a out of the tree */
+  parent#order { targets: remove(select(child#a)); }        /* the ref out; A stays a child */
+  parent#order { children: remove(select(> child#b)); }     /* B out of the tree, and out of targets */
+  parent#bare { tags: remove(select(> tag)); }              /* lacking the list, it keeps lacking it */
+  parent#mixed { tags: remove(select(> *)); }               /* the tag out; C, not a tag, stays */
+}

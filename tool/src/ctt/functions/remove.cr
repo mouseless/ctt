@@ -1,10 +1,10 @@
 require "./function"
 
 module Ctt::Functions
-  # `exclude("Sale")`: takes its values out of a list; a node lacking the
+  # `remove("Sale")`: takes its values out of a list; a node lacking the
   # list keeps lacking it. Its values may be `select()` or `var()`.
-  struct Exclude < ListFunction
-    NAME = "exclude"
+  struct Remove < ListFunction
+    NAME = "remove"
 
     def calls : Enumerable(String)
       {"select", "var"}
@@ -19,7 +19,7 @@ module Ctt::Functions
       nodes : Bool = false,
     ) : Nil
       call = declaration.value
-      items || raise ExcludeOnSingleError.new(call.position, declaration.property)
+      items || raise RemoveOnSingleError.new(call.position, declaration.property)
       call.args.each do |argument|
         raise Transforming::UnquotedTextError.new(argument.position, argument.text) if argument.kind.name?
         next Transforming::ValueChecker.check(declaration, argument, items) unless argument.kind.call?

@@ -108,17 +108,17 @@ class { aliases: "Sale", "Purchase"; }
 ## `call-failed`
 
 A call that fails, such as a function given a value it can't take, as it runs,
-or `exclude()` on an attribute that isn't a list, as the rules are checked. The
+or `remove()` on an attribute that isn't a list, as the rules are checked. The
 message names the call and the value.
 
 ```css
 class { title: title(attr(rank)); }
-class { note: exclude("Sale"); }
+class { note: remove("Sale"); }
 ```
 
 ```text
 main.ctts:1:16: error: 'title()' takes text, not the number 3 of 'rank' [call-failed]
-main.ctts:2:15: error: 'exclude()' takes items out of a list, and 'note' isn't one [call-failed]
+main.ctts:2:15: error: 'remove()' takes items out of a list, and 'note' isn't one [call-failed]
 ```
 
 Give the function what its [section](function.md) says it takes, here text and
@@ -126,7 +126,7 @@ a list:
 
 ```css
 class { title: title(attr(id)); }
-class { aliases: exclude("Sale"); }
+class { aliases: remove("Sale"); }
 ```
 
 ## `declared-error`
@@ -706,7 +706,7 @@ sheet: the errors before it stand, and nothing it leaves open is one.
   class { title: "Order" "s"; }
   class { title: "order".title(); }
   class { aliases: "Sale", auto; }
-  class { aliases: "Sale", exclude("X"); }
+  class { aliases: "Sale", remove("X"); }
   class { rank:3; }
   class { title: "Order" !theme !default; }
   class[ui-data.path="x"] { entity: auto; }
@@ -725,7 +725,7 @@ main.ctts:2:24: error: expected ';' before '}' [syntax-error]
 main.ctts:3:26: error: texts never join side by side; concat() joins them [syntax-error]
 main.ctts:4:25: error: calls are prefix: write 'title(…)' [syntax-error]
 main.ctts:5:28: error: 'auto' stands alone, not in a list [syntax-error]
-main.ctts:6:28: error: 'exclude()' stands alone, not in a list [syntax-error]
+main.ctts:6:28: error: 'remove()' stands alone, not in a list [syntax-error]
 main.ctts:7:15: error: expected whitespace after ':' [syntax-error]
 main.ctts:8:33: error: '!default' goes before the order [syntax-error]
 main.ctts:9:21: error: expected ']', found '=' [syntax-error]
@@ -744,7 +744,7 @@ Write what the message expects where it points:
   class { title: concat("Order", "s"); }
   class { title: title("order"); }
   class { aliases: "Sale"; aliases: auto; }
-  class { aliases: "Sale"; aliases: exclude("X"); }
+  class { aliases: "Sale"; aliases: remove("X"); }
   class { rank: 3; }
   class { title: "Order" !default !theme; }
   class[ui-data[path="x"]] { entity: auto; }
@@ -798,7 +798,7 @@ page { path: "orders"; }
 
 A value of a type its attribute doesn't take:
 
-- given by a rule, `exclude()`'s included, or read from a tree
+- given by a rule, `remove()`'s included, or read from a tree
 - JSON given to a single-value attribute neither typed `json` nor a node
 - a node's block given to an attribute holding data
 - `empty` given to a boolean, an enum, a union or a single ref, which have no
@@ -810,7 +810,7 @@ or a tree gives it; an integer given a fraction names the fraction.
 ```css
 column { width: "wide"; }
 page { page-size: 1.5; }
-locale { aliases: exclude(1); }
+locale { aliases: remove(1); }
 badge { severity: empty; }
 badge { visible: { text: "x"; } }
 ```
@@ -818,7 +818,7 @@ badge { visible: { text: "x"; } }
 ```text
 main.ctts:1:17: error: 'width' takes a number, not a string [type-mismatch]
 main.ctts:2:19: error: 'page-size' takes an integer, not 1.5 [type-mismatch]
-main.ctts:3:27: error: 'aliases' takes a string, not a number [type-mismatch]
+main.ctts:3:26: error: 'aliases' takes a string, not a number [type-mismatch]
 main.ctts:4:19: error: 'severity' is an enum and has no empty value [type-mismatch]
 main.ctts:5:18: error: 'visible' takes a boolean, not a node [type-mismatch]
 ```
@@ -828,7 +828,7 @@ Give a value of the attribute's type ([Attribute](attribute.md)):
 ```css
 column { width: 120; }
 page { page-size: 20; }
-locale { aliases: exclude("en"); }
+locale { aliases: remove("en"); }
 badge { severity: "low"; }
 badge { visible: false; }
 ```
