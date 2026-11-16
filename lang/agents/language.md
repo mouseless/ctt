@@ -81,14 +81,22 @@ In a `@source schema` block, a node type lists its attributes, `?` optional, `*`
 a list; an attribute at the block's top level is the root's, as `types: type*;`
 would be:
 
-| Attribute type                           | Holds                            | A rule gives it                          |
-| ---------------------------------------- | -------------------------------- | ---------------------------------------- |
-| `string`, `number`, `integer`, `boolean` | a value                          | a literal, `auto`, `none`, `empty`       |
-| `"a"`, `1`, `true`                       | a value, its literal the default | as above; `auto` gives the default       |
-| `mark`, `mark(string)`, `mark("/")`      | a mark, selected as `.x`         | `auto`, `true`, `false`, a value, `none` |
-| a node type                              | a child node                     | `auto`, `{ ... }`, `empty`, `none`       |
-| `ref(type)`                              | a reference to a node            | `first(select(...))`, `none`             |
-| any of these `*`                         | a list; the last write wins      | items, `remove(...)`, `empty`, `none`    |
+| Attribute type       | Holds                  | A rule gives it              |
+| -------------------- | ---------------------- | ---------------------------- |
+| `string`, `number`,  | a value                | a literal, `auto`, `none`,   |
+| `integer`, `boolean` |                        | `empty`                      |
+| `"a"`, `1`, `true`   | a value, its literal   | as above; `auto` gives the   |
+|                      | the default            | default                      |
+| `mark`,              | a mark, selected as    | `auto`, `true`, `false`, a   |
+| `mark(string)`,      | `.x`                   | value, `none`                |
+| `mark("/")`          |                        |                              |
+| a node type          | a child node           | `auto`, `{ ... }`, `empty`,  |
+|                      |                        | `none`                       |
+| `ref(type)`          | a reference to a node  | `first(select(...))`, `none` |
+| any of these `*`     | values: a list, the    | items, `append(...)`,        |
+|                      | last write winning;    | `remove(...)`, `empty`,      |
+|                      | nodes: a map keyed by  | `none`                       |
+|                      | ID                     |                              |
 
 ### Required, auto and empty
 

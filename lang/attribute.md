@@ -53,11 +53,20 @@ locale {
 }
 ```
 
-| Multiplier | Means                | As                  |
-| ---------- | -------------------- | ------------------- |
-| none       | one, required        | `id: string;`       |
-| `?`        | none or one          | `dir: string?;`     |
-| `*`        | a list, none or more | `aliases: string*;` |
+| Multiplier    | Means                           | As                  |
+| ------------- | ------------------------------- | ------------------- |
+| none          | one, required                   | `id: string;`       |
+| `?`           | none or one                     | `dir: string?;`     |
+| `*` on values | a list, none or more            | `aliases: string*;` |
+| `*` on nodes  | a map keyed by ID, none or more | `tags: tag*;`       |
+
+> [!WARNING]
+>
+> `*` makes a list or a map by what it holds. Values, a primitive's or a mark's,
+> make a [list](#lists): its last write wins, and `append()` adds to it. Nodes,
+> a [child node](declaration.md#a-list-of-child-nodes)'s, an `any`'s, a
+> [ref](cross-link.md#references)'s or a relation's, make an ordered map keyed
+> by ID: each node once, and each rule adds or renews its entries.
 
 As a name, `any` stands for any key, for key-value objects, as in `label-set`
 above; `` `any` `` names the key `any` ([Names](sheet.md#names)).

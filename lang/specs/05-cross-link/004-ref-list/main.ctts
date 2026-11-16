@@ -1,4 +1,4 @@
-/* CASE: A list of refs holds a ref ID per item, and a selector passes when one item does. */
+/* CASE: A list of refs is a map keyed by ref ID, each node once, and a selector passes when one item does. */
 
 @source schema {
   nodes: node*;
@@ -16,7 +16,7 @@
   "nodes": [
     { "id": "Marked", "marked": true },
     { "id": "Plain" },
-    { "id": "ToBoth", "targets": ["Plain", "Marked"] },
+    { "id": "ToBoth", "targets": ["Plain", "Marked", "Plain"] },
     { "id": "ToPlain", "targets": ["Plain", "Missing"] }
   ]
 }

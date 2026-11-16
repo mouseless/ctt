@@ -42,8 +42,9 @@ for a node, as on any [attribute](attribute.md#values), and a rule must give
 one. `->` crosses it (`class::sort-by -> property`), and a selector follows it,
 brackets nesting (`class[sort-by[id^="Created"]]`). A space never walks it.
 
-A list of references, `ref(class)*`, holds a ref ID per item: `->` crosses each,
-and a selector on it matches when one item passes, as on any list
+A list of references, `ref(class)*`, is an ordered map keyed by the ref ID of
+the node each item names, each node once, a tree naming one twice too: `->`
+crosses each, and a selector on it matches when one item passes, as on any list
 ([Selector](selector.md#subtype-selectors)):
 
 ```css

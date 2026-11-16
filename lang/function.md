@@ -50,8 +50,9 @@ select ── ( ── <selector-list> ── ) ──▶
 
 `select()` gives source nodes in tree order, as `querySelectorAll` does,
 relative to `:scope`; `:root` and `&` start elsewhere. On a target node it
-starts from its [source](tree.md#target-tree). A list of nodes merges what each
-rule gives, a node given twice kept once:
+starts from its [source](tree.md#target-tree). A list of refs is a map keyed by
+ref ID ([Cross-link](cross-link.md#references)), so it merges what each rule
+gives, a node given twice kept once:
 
 ```css
 @source {

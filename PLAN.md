@@ -28,10 +28,6 @@ route is built in cttt.
 
 What's built changes, so lang/, the specs and the code change together, TDD:
 
-- [ ] A list of refs or relations is a map too, as child nodes are, keyed by
-  the ref ID of the node each names: `select()` sets an entry per node, a node
-  named twice kept once. So `*` makes a list of values (a primitive, a mark's)
-  and a map of nodes (a node type, `any`, a ref, a relation).
 - [ ] A list is a list, not a set: it keeps a value given twice, `append()` too,
   and `remove(value)` takes out every match, as `without()` does. Docs still
   saying it's kept once: attribute.md's Lists paragraph; language.md's `aliases:

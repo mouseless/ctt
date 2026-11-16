@@ -22,16 +22,16 @@ module Ctt::Domain
       resolve_references
     end
 
-    # A ref names a node by its ref ID, a list of refs one per item; one
-    # naming two nodes (overloads) is an error, one naming nothing is
-    # dropped, as `none` would.
+    # A ref names a node by its ref ID, which names one node, as a node's
+    # children each have their own ID; a list of refs is a map keyed by it,
+    # each node once, and a ref naming nothing is dropped, as `none` would.
     private def resolve_references : Nil
       by_id = nodes.index_by(&.ref_id)
       nodes.each do |node|
         node.node_type.references.each_key do |field|
           value = node.json[field]? || next
           ids = value.as_a?.try(&.compact_map(&.as_s?)) || [value.as_s? || next]
-          targets = ids.compact_map { |id| target(by_id, id) }
+          targets = ids.compact_map { |id| by_id[id]? }.uniq
           if value.as_a?
             node.json[field] = JSON::Any.new(targets.map { |target| JSON::Any.new(target.ref_id) })
           elsif targets.empty?
@@ -40,11 +40,6 @@ module Ctt::Domain
           node.link(field, targets)
         end
       end
-    end
-
-    # A node's children each have their own ID, so a ref ID names one node.
-    private def target(by_id : Hash(String, Node), id : String) : Node?
-      by_id[id]?
     end
 
     def self.empty : Tree
