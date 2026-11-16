@@ -27,7 +27,6 @@ module Ctt::Parsing
     # sheet ends there.
     getter ended : Diagnostics::SheetError? = nil
 
-    # Every token, up to the end of the sheet, or of what reads.
     def tokens : Array(Token)
       result = [] of Token
       read(result)
@@ -47,8 +46,8 @@ module Ctt::Parsing
       result << Token.new(TokenKind::EndOfFile, "", error.position, true, nil)
     end
 
-    # Whitespace and comments up to the next token. A comment on the line of
-    # the token before it is a side note, never the next token's.
+    # A comment on the line of the token before it is a side note, never the
+    # next token's.
     private def skip_space : Nil
       @spaced = false
       @comment = nil
@@ -89,8 +88,7 @@ module Ctt::Parsing
       @line_comment = false
     end
 
-    # Up to the line's end; consecutive ones join into one comment, by a
-    # space.
+    # Consecutive ones join into one comment, by a space.
     private def read_line_comment : Nil
       COMMENT_LINE.size.times { advance }
       text = String.build do |io|
@@ -124,21 +122,20 @@ module Ctt::Parsing
       token(Symbols::TABLE[symbol], symbol, start)
     end
 
-    # `@source`, a name after '@', as CSS writes an at-rule.
+    # `@source`
     private def read_at_keyword : String
       advance
 
       "#{AT}#{read_name}"
     end
 
-    # `12`, or `-3` with its sign.
     private def number_start? : Bool
       char = peek || return false
 
       char.ascii_number? || (char == DASH && !!peek(1).try(&.ascii_number?))
     end
 
-    # `--base-namespace`, as CSS writes a custom property.
+    # `--base-namespace`
     private def custom_property_start? : Bool
       peek == DASH && peek(1) == DASH && !!peek(2).try { |char| char.ascii_lowercase? || char == ESCAPE }
     end

@@ -1,8 +1,7 @@
 require "./function"
 
 module Ctt::Functions
-  # `remove("Sale")`: takes its values out of a list; a node lacking the
-  # list keeps lacking it. Its values may be `select()` or `var()`.
+  # `remove("Sale")`; a node lacking the list keeps lacking it.
   struct Remove < ListFunction
     NAME = "remove"
 
@@ -10,8 +9,6 @@ module Ctt::Functions
       {"select", "var"}
     end
 
-    # Only on a list, each value of its items' type, nodes from a call only
-    # on a list of nodes; a bare name is text left unquoted.
     def check(
       declaration : Syntax::Declaration,
       items : Array(String)?,
@@ -45,7 +42,7 @@ module Ctt::Functions
       given.try { |keyword| Domain::Naming.article(keyword) }
     end
 
-    # The nodes its calls give from `scope`, for a list of nodes.
+    # For a list of nodes.
     def nodes(call : Syntax::Value, scope : Domain::Node, ampersand : Domain::Node = scope) : Array(Domain::Node)
       call.args.flat_map { |argument| Functions.nodes(argument, scope, ampersand) }
     end

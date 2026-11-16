@@ -47,7 +47,7 @@ module Ctt::Selectors
       miss.text(" but its #{held} has ").value("#{name}=#{actual.to_json}")
     end
 
-    # The attribute's value; the ID is the node's, given or generated.
+    # The ID is the node's, given or generated.
     private def value(node : Domain::Node) : JSON::Any?
       return JSON::Any.new(node.id.text) if node.node_type.id?(name)
 

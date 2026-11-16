@@ -1,10 +1,9 @@
 module Ctt::Syntax
-  # `::name` at a compound's end: an attribute as a part of its node, as
-  # inspect's selectors name the attribute asked about.
+  # `::name` at a compound's end: an attribute as a part of its node.
   record PseudoNode, name : String, position : Position
 
-  # How a compound joins the one before it, each a record of its own, so
-  # matching handles each by an overload of its own.
+  # Each a record of its own, so matching handles each by an overload of its
+  # own.
   alias Combinator = Descendant | Child | Cross
   # A space: the compound before matches any owner above the node.
   record Descendant
@@ -13,9 +12,8 @@ module Ctt::Syntax
   # `->`: the node is one the compound before's ref points at.
   record Cross
 
-  # `combinator`: how it joins the compound before; opening a selector,
-  # `>` steps from the root. `ampersand`: where `&` stands in it, if it
-  # does, for a nested rule's parent's selector.
+  # `combinator`: opening a selector, `>` steps from the root. `ampersand`:
+  # where `&` stands, for a nested rule's parent's selector.
   record Compound, simple_selectors : Array(Selectors::SimpleSelector), position : Position,
     pseudo_node : PseudoNode? = nil, combinator : Combinator = Descendant.new, ampersand : Position? = nil do
     def matches?(node : Domain::Node) : Bool

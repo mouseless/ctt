@@ -9,7 +9,6 @@ module Ctt::Diagnostics
     message: Diagnostic.at(@position, Diagnostic::ERROR, problem, hint, code) do
     getter position : Position
 
-    # The same error, with a next step to try.
     def with_hint(hint : NextStep) : SheetError
       SheetError.new(position, diagnostic.problem, hint, diagnostic.code)
     end

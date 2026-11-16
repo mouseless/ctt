@@ -25,8 +25,7 @@ module Ctt::Transforming
       (@by_name[node.given_id_key] ||= [] of Domain::Node) << node
     end
 
-    # A child node a rule renewed, cleared or took out of a list, and the
-    # nodes under it.
+    # A child node a rule renewed, cleared or took out of a list.
     def remove(node : Domain::Node) : Nil
       node.self_and_descendants.each do |gone|
         @nodes.delete(gone)

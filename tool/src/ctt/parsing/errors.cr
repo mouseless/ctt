@@ -6,19 +6,16 @@ module Ctt::Parsing
   sheet_error AfterSelectorError < Diagnostics::SyntaxError, found : String,
     message: "unexpected #{found} after the selector"
   sheet_error BracketListError, message: "a list takes no brackets; separate its values with commas"
-  # `@source { flag: true; }`: declarations go in a rule's block.
+  # `@source { flag: true; }`
   sheet_error DeclarationOutsideRuleError < Diagnostics::SyntaxError, message: "a declaration goes in a rule's block"
   sheet_error DefaultAfterOrderError < Diagnostics::SyntaxError, message: "'!default' goes before the order"
   sheet_error DefaultPlacementError < Diagnostics::SyntaxError,
     message: "'!default' goes on declarations and custom properties"
   sheet_error DoubleAmpersandError, message: "'&' stands once in a selector"
 
-  # "expected a name, found '}'": what the grammar wanted, and what it got.
   sheet_error ExpectedError < Diagnostics::SyntaxError, expected : String, found : String,
     message: "expected #{expected}, found #{found}"
 
-  # An export path that isn't a plain path inside out-dir; the base of
-  # every error with this code.
   abstract class InvalidExportPathError < Diagnostics::SheetError
     CODE = "invalid-export-path"
   end
@@ -29,7 +26,7 @@ module Ctt::Parsing
   sheet_error ExportPathDotError < InvalidExportPathError, path : String,
     message: "'#{path}' starts with './'; out-dir is where every path starts"
   sheet_error JoinedTextsError < Diagnostics::SyntaxError, message: "texts never join side by side; concat() joins them"
-  # `&class`: a type selector comes first in a compound selector.
+  # `&class`
   sheet_error TypeAfterAmpersandError < Diagnostics::SyntaxError, node_type : String,
     message: "write the type before '&', '#{node_type}&', not '&#{node_type}'"
   # `class { method& { } }`: `&` pastes `class`, so the compound selector would
@@ -40,8 +37,6 @@ module Ctt::Parsing
   sheet_error NameAfterMarkerError < Diagnostics::SyntaxError, marker : String,
     message: "expected a name right after '#{marker}'"
 
-  # A layer named with a word orders use; the base of every error with
-  # this code.
   abstract class ReservedLayerNameError < Diagnostics::SheetError
     CODE = "reserved-layer-name"
   end

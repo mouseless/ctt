@@ -23,8 +23,6 @@ module Ctt::Parsing
       @parsers.unbuilt { rules_in(open) }
     end
 
-    # The rules up to the `}` closing `open`; a declaration among them is
-    # missing its rule.
     private def rules_in(open : Token) : Array(Syntax::Rule)
       rules = [] of Syntax::Rule
       cursor.until_closed(open) do

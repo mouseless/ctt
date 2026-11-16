@@ -1,5 +1,4 @@
 module Ctt::Parsing
-  # A sheet: its at-rules, each read by its parser, and its comments.
   class SheetParser
     REQUIRE  = "@require"
     CONFIG   = "@config"
@@ -11,7 +10,6 @@ module Ctt::Parsing
     LAYER    = "@layer"
     AT_RULES = [REQUIRE, CONFIG, LAYER, IMPORT, SOURCE, MAP, TARGET, EXPORT]
 
-    # Each at-rule, by what reads it into the sheet's items.
     @readers : Hash(String, Proc(Array(Syntax::Item)))
 
     def initialize(@parsers : ParserRegistry)
@@ -36,7 +34,6 @@ module Ctt::Parsing
       Syntax::Sheet.new(items, @parsers.warnings)
     end
 
-    # Each at-rule to its parser.
     private def parse_item(items : Array(Syntax::Item)) : Nil
       at_rule = cursor.current
       unless at_rule.kind.at_keyword?

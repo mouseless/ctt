@@ -78,8 +78,7 @@ module Ctt::Parsing
       {kind.text, path}
     end
 
-    # `<out-path>`: a path in quotes, a plain one inside out-dir: no `..`,
-    # leading `/`, `.` or glob.
+    # `<out-path>`
     private def read_out_path : Syntax::SettingValue
       path = read_path
       text = path.text

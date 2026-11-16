@@ -26,8 +26,7 @@ module Ctt::Transforming
       Program.new(steps, rules, warnings)
     end
 
-    # Whether a rule's matches can change during the run: its selectors read
-    # attributes, or child nodes.
+    # Whether a rule's matches can change during the run.
     private def changing?(rule : Syntax::Rule) : Bool
       return true unless OrderWarnings.attribute_reads(rule).empty?
 
@@ -104,7 +103,6 @@ module Ctt::Transforming
       raise TypeMismatchError.new(value.position, declaration.property, types - [ValueChecker::JSON_NULL], "a node")
     end
 
-    # The JSON types of an attribute holding data, not a ref.
     private def data_types(node_type : Domain::NodeType, name : String) : Array(String)?
       field = node_type.field(name) || return nil
       return nil if node_type.references.has_key?(field)
@@ -113,8 +111,7 @@ module Ctt::Transforming
     end
 
     # The node types a declaration gives its attribute to, with the attribute's
-    # field on each: the selector's node type, which must have it, or for a
-    # selector naming none, every node type that has it.
+    # field on each.
     private def node_types_given(
       node_type : Domain::NodeType?,
       declaration : Syntax::Declaration,
@@ -135,8 +132,7 @@ module Ctt::Transforming
       [{node_type, field}]
     end
 
-    # A declaration's value against one node type's field; `empty`'s value comes
-    # per node, from its node type, when the step runs.
+    # `empty`'s value comes per node, from its node type, when the step runs.
     private def check_field(
       node_type : Domain::NodeType,
       field : String,
@@ -157,14 +153,12 @@ module Ctt::Transforming
       ValueChecker.empty(node_type, field, declaration) if value.kind.empty?
     end
 
-    # The list function a call names; a node function gives only a ref
-    # its nodes so far.
+    # A node function gives only a ref its nodes so far.
     private def list_function(call : Syntax::Value) : Functions::ListFunction
       Functions::LISTS[call.text]? || raise Diagnostics::NotSupportedError.new(call.position, "#{call.text}()")
     end
 
-    # A child node's step, in the build phase; a block's declarations are a
-    # rule of their own.
+    # A block's declarations are a rule of their own.
     private def child_step(
       rule : Syntax::Rule,
       declaration : Syntax::Declaration,
@@ -182,20 +176,17 @@ module Ctt::Transforming
       steps << step(rule, declaration, Action::Child, cleared, built, Layers::PHASE_BUILD, steps.size, auto)
     end
 
-    # The node type a declaration gives a mark on, if it gives one.
     private def marked(rule : Syntax::Rule, declaration : Syntax::Declaration) : Domain::NodeType?
       given_on(rule) { |node_type| node_type.mark?(declaration.property) }
     end
 
-    # The node type a declaration gives a ref on, if it gives one.
     private def referenced(rule : Syntax::Rule, declaration : Syntax::Declaration) : Domain::NodeType?
       given_on(rule) do |node_type|
         node_type.field(declaration.property).try { |field| node_type.references.has_key?(field) }
       end
     end
 
-    # The first node type passing the block that a rule's selectors name, or any
-    # node type for a selector naming none.
+    # The first node type passing the block that a rule's selectors name.
     private def given_on(rule : Syntax::Rule, & : Domain::NodeType -> _) : Domain::NodeType?
       schema = @schema || return nil
       rule.selectors.each do |selector|
@@ -204,7 +195,6 @@ module Ctt::Transforming
       end
     end
 
-    # A step, placed by its order in its phase.
     private def step(
       rule : Syntax::Rule,
       declaration : Syntax::Declaration,

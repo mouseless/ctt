@@ -54,8 +54,6 @@ module Ctt::Loading
       end
     end
 
-    # A text's values of a type their attribute doesn't take, each an error
-    # at the text.
     private def mismatches(text : JsonText, json : JSON::Any, schema : Domain::Schema) : Array(Error)
       Domain::Tree.mismatches(json, schema).map do |field, types, given|
         Transforming::TypeMismatchError.new(
@@ -67,7 +65,6 @@ module Ctt::Loading
       end
     end
 
-    # A text's lists holding an ID twice, each an error at the text.
     private def duplicates(text : JsonText, json : JSON::Any, schema : Domain::Schema) : Array(Error)
       Domain::Tree.duplicates(json, schema).map do |field, id, holder|
         Transforming::DuplicateIdError.new(text.origin || text.shown, field, id, holder).as(Error)
@@ -83,7 +80,7 @@ module Ctt::Loading
     end
 
     # The last imported schema, with what each written block adds to it, in
-    # require order, every error in it reported at once.
+    # require order.
     private def schema : Domain::Schema?
       schemas = @sources.select { |source, _| source.kind == Parsing::TokenNonterminals::SCHEMA }
       return nil if schemas.empty?

@@ -11,12 +11,10 @@ module Ctt::Transforming
     )
     end
 
-    # Every error, all at once.
     def check : Nil
       Errors.fail(in_order(@errors + required))
     end
 
-    # The rules' errors only.
     def check_rules : Nil
       Errors.fail(in_order(@errors))
     end

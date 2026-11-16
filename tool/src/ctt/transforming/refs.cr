@@ -1,7 +1,6 @@
 module Ctt::Transforming
-  # A ref, single or a list, from both ends: what values it takes, as the
-  # compiler checks it, and what a step giving it nodes does to a node, as
-  # the program runs.
+  # A ref, single or a list, from both ends: as the compiler checks it, and
+  # as the program runs.
   module Refs
     # A single ref, as messages name its type.
     TYPE = "ref"
@@ -59,8 +58,7 @@ module Ctt::Transforming
       trace.record(node, step, Trace::EDITED, given.to_json)
     end
 
-    # `remove(select(...))` on a list of refs: the refs to the nodes it's
-    # given out of the list, the nodes staying where they are.
+    # `remove(select(...))` on a list of refs; the nodes stay where they are.
     private def self.remove(step : Step, node : Domain::Node, field : String, trace : Trace) : Nil
       held = node.referenced(field)
       kept = held - Functions::Remove.new.nodes(step.declaration.value, node, step.rule.ampersand(node))

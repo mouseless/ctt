@@ -1,9 +1,8 @@
 require "./simple_selector"
 
 module Ctt::Selectors
-  # `[base.entity]`, `[method#update]`, `[property-type[is-enum]]`: the node
-  # a field references, its child node, one item of its list, or the parent,
-  # by its node type, tested like a node, brackets included.
+  # `[base.entity]`: the node a field references, its child node, one item
+  # of its list, or the parent, by its node type, tested like a node.
   struct AttributeNodeSelector < SimpleSelector
     # How it's written, so a miss quotes it so: `[a.b]` or `.a(...)`.
     enum Form
@@ -28,8 +27,7 @@ module Ctt::Selectors
     end
 
     # On the one node it reaches, a failing field, mark or nested selector
-    # shows what it tested: `but its child has path="other"`, `but its
-    # target has no marks`, `but its child's leaf has path="other"`.
+    # shows what it tested: `but its child's leaf has path="other"`.
     def failure(node : Domain::Node) : Miss
       explain(Miss.new.text("expected ").value(to_s), nil, node)
     end

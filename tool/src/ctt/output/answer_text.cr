@@ -1,6 +1,4 @@
 module Ctt::Output
-  # Lays an answer out as text, styled or plain: each node's heading, its
-  # names with `+` or `-`, and their lines.
   class AnswerText
     INDENT = "  "
     GAP    = " "
@@ -49,8 +47,6 @@ module Ctt::Output
       lines.join("\n")
     end
 
-    # The selector's heading over "(nothing matches)", like any node's, with
-    # a next step when there is one.
     private def nothing(answer : Answer) : String
       text = "#{heading(answer.question.selector)}\n#{INDENT}#{@paint.gray(NOTHING)}"
       answer.hint.try do |step|
@@ -64,8 +60,7 @@ module Ctt::Output
       @paint.style(label, :light_blue)
     end
 
-    # A node's type and ref ID, light blue, each generated ID in it gray with
-    # its slash, so a given one stands out.
+    # Each generated ID gray with its slash, so a given one stands out.
     private def node_heading(node : Domain::Node) : String
       chain = [node]
       while owner = chain.first.owner
@@ -84,10 +79,8 @@ module Ctt::Output
       end
     end
 
-    # The name after its sign, then its lines: the winner first, what it
-    # overrode struck below it, misses where their rules ran. A note only
-    # where no line can say why: no rule adds or sets the name, or without
-    # misses, nothing hit it.
+    # A note only where no line can say why: no rule adds or sets the name,
+    # or without misses, nothing hit it.
     private def name_lines(node : Domain::Node, name : NameAnswer, lines : Array(String)) : Nil
       sign, color = HAS[name.has]
       lines << "#{@paint.style(sign, color)}#{GAP}#{@paint.style(name.name, :magenta)}"
@@ -147,16 +140,14 @@ module Ctt::Output
       @paint.style(text, :dark_gray, bold: true)
     end
 
-    # The expectation in gray italics, its values bold.
     private def expectation(failure : Selectors::Miss) : String
       failure.segments.chunk_while { |a, b| a[1] == b[1] }.join do |run|
         @paint.style(run.join(&.[0]), :dark_gray, bold: run.first[1], italic: true)
       end
     end
 
-    # The rule's selectors: the active ones as is, the rest of the list gray,
-    # with a comma gray unless it sits between two active ones. Plain text
-    # has no gray, so it prints only the active ones.
+    # The inactive selectors gray; plain text has no gray, so it prints only
+    # the active ones.
     private def paths(rule : Syntax::Rule, active : Array(Int32)) : String
       unless @paint.enabled? || active.empty?
         return active.map { |index| rule.selectors[index].text }.join(LIST)

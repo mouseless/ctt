@@ -33,7 +33,7 @@ module Ctt::Parsing
       "absolutemax" => GLOBAL_OFFSETS.end,
     }
 
-    # `"./base"`: a path, in quotes.
+    # `"./base"`
     private def read_path : Token
       unless cursor.current.kind.text?
         raise ExpectedError.new(cursor.current.position, "a path in quotes", cursor.describe(cursor.current))
@@ -42,8 +42,7 @@ module Ctt::Parsing
       cursor.advance
     end
 
-    # `<item>`: quoted text, a number or a name; `true`, `false`, `none` and
-    # `empty` read as their own kinds.
+    # `<item>`
     private def read_item : Syntax::Value
       token = cursor.current
       kind = case token.kind
@@ -57,12 +56,10 @@ module Ctt::Parsing
       Syntax::Value.new(kind, token.text, token.position)
     end
 
-    # `source` or `target`.
     private def read_tree_name : Token
       read_word(TREE_NAMES)
     end
 
-    # `schema` or `tree`.
     private def read_file_kind : Token
       read_word(FILE_KINDS)
     end

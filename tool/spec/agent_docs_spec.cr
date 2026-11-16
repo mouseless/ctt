@@ -25,8 +25,7 @@ AGENT_DOCS_TREE = <<-JSON
 CTTL_BLOCK = /^```cttl\n(.*?)^```$/m
 
 describe "agent docs" do
-  # The human examples page shows the agents' sheets too: its first two `css`
-  # blocks are the agents' `cttl` blocks, so the run above checks them both.
+  # The human page's first two `css` blocks, so the agent docs' runs check them too.
   it "keeps the human examples' sheets the agents' own" do
     sheets = ->(path : Path, fence : String) { File.read(path).scan(/^```#{fence}\n(.*?)^```$/m).map(&.[1]) }
 

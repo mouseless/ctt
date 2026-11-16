@@ -45,7 +45,7 @@ module Ctt::Domain
       value.try(&.as_a?).try(&.dup) || [] of JSON::Any
     end
 
-    # An item's given ID; on a node type not declaring it, an `id` is no ID.
+    # On a node type not declaring it, an `id` is no ID.
     private def self.id(item : JSON::Any, node_type : NodeType) : String?
       item.as_h?.try { |object| node_type.given_id(object) }
     end

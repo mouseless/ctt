@@ -20,8 +20,7 @@ module Ctt::Domain
 
     OPTIONAL = "null"
     # The only type an ID takes.
-    ID_TYPE = "string"
-    # A list's JSON type.
+    ID_TYPE   = "string"
     LIST_TYPE = "array"
 
     # The language's own mark type, as a property refers to it.
@@ -46,8 +45,7 @@ module Ctt::Domain
     def initialize(@root : NodeType, @node_types : Hash(String, NodeType), @id : String)
     end
 
-    # `file` is where the JSON came from, for errors; `id` names the
-    # attribute holding a node's ID.
+    # `file` is where the JSON came from, for errors.
     def self.from_json(json : JSON::Any, file : String, id : String) : Schema
       external(json).try { |ref| raise ExternalRefError.new(file, ref) }
 
@@ -68,8 +66,6 @@ module Ctt::Domain
       )
     end
 
-    # A node type a sheet's block names, by its keyword, added if the schema
-    # lacks it.
     def define(keyword : String) : NodeType
       node_type(keyword) || NodeType.new(
         Naming.pascal(keyword),
@@ -82,11 +78,9 @@ module Ctt::Domain
       end
     end
 
-    # Adds an attribute a sheet declares to a node type, by its keyword, or to the
-    # root with none; a node type new to the schema is added. The tree keys the
-    # attribute in camelCase. `required_at` is where a required one is
-    # declared, and `default` fills a node lacking it. `node` names the node type
-    # of a child node, one or, with `list`, a list of them.
+    # `required_at` is where a required one is declared, and `default` fills a
+    # node lacking it. `node` names the node type of a child node, one or, with
+    # `list`, a list of them.
     def declare(
       keyword : String?,
       name : String,
@@ -247,7 +241,6 @@ module Ctt::Domain
       schema[REF]?.try(&.as_s?) == REF_DEF
     end
 
-    # A literal's type, as a block reads it: text, a boolean or a number.
     private def self.literal_type(value : JSON::Any) : String?
       case value.raw
       when Bool       then MARK_TYPE
@@ -277,7 +270,6 @@ module Ctt::Domain
       schema[PROPERTIES]?.try(&.as_h?) || {} of String => JSON::Any
     end
 
-    # The first `$ref` anywhere in the document that points outside it.
     private def self.external(json : JSON::Any) : String?
       if object = json.as_h?
         ref = object[REF]?.try(&.as_s?)
@@ -291,8 +283,7 @@ module Ctt::Domain
       nil
     end
 
-    # The `$def` a schema refers to, if it refers to one; every `$ref` is
-    # local by now.
+    # Every `$ref` is local by now.
     private def self.reference(schema : JSON::Any) : String?
       ref = schema[REF]?.try(&.as_s?)
       return nil unless ref

@@ -3,8 +3,7 @@ module Ctt::Loading
   # otherwise looked up in the search paths, in order.
   module Paths
     RELATIVE = {"./", "../", "/"}
-    # What makes a path a glob.
-    ANY = "*"
+    ANY      = "*"
     # Any depth below a folder.
     DEEP = "**"
 
@@ -35,7 +34,6 @@ module Ctt::Loading
       [] of Path
     end
 
-    # Whether a path is a glob, naming any number of files.
     def self.glob?(text : String) : Bool
       text.includes?(ANY)
     end

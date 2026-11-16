@@ -1,5 +1,4 @@
 module Ctt::Output
-  # Writes an answer as JSON: the data `AnswerText` lays out as text.
   class AnswerJson
     # What a line meant to do, by the trace's verb; `init` is what the tree
     # already had.

@@ -29,8 +29,7 @@ module Ctt::Parsing
       Selectors::AttributeSelector.new(field.text, open.position, matcher.text, operand)
     end
 
-    # `<attr-matcher>`: `=`, `^=`, `$=`, `*=` or `~=`; `<` and the like
-    # aren't built yet.
+    # `<attr-matcher>`
     private def read_attr_matcher(close : TokenKind) : Token
       matcher = cursor.current
       if Selectors::AttributeSelector::RANGES.includes?(matcher.text)
@@ -45,8 +44,7 @@ module Ctt::Parsing
       cursor.advance
     end
 
-    # `<operand>`: quoted text, a number, `true` or `false`; a computed one,
-    # `(...)`, isn't built yet.
+    # `<operand>`; a computed one, `(...)`, isn't built yet.
     private def parse_operand(matcher : Token) : Syntax::Value
       operand = cursor.current
       raise Diagnostics::NotSupportedError.new(operand.position, "(…)") if operand.kind.left_paren?
@@ -63,7 +61,6 @@ module Ctt::Parsing
       Syntax::Value.new(kind, operand.text, operand.position)
     end
 
-    # `true`, `false` or `none`; any other name is text left unquoted.
     private def literal_kind(operand : Token) : Syntax::ValueKind
       ValueParser::LITERALS[operand.text]? || raise Transforming::UnquotedTextError.new(operand.position, operand.text)
     end

@@ -21,9 +21,8 @@ module Ctt::Parsing
       sources
     end
 
-    # `source schema "./source.schema.json";`: a tree's name and its
-    # imports, each file a source of its own, in the order written; a
-    # skipped target is warned `at` the at-rule, or in a block at its name.
+    # `source schema "./source.schema.json";`: a tree's name and its imports;
+    # a skipped target is warned `at` the at-rule, or in a block at its name.
     private def parse_tree(at_rule : Token, at : Position) : Array(Syntax::Source)
       tree = read_tree_name
       if tree.text == TARGET
@@ -64,7 +63,7 @@ module Ctt::Parsing
       imports
     end
 
-    # `<files>`: paths, comma-separated.
+    # `<files>`
     private def parse_files : Array(Syntax::SettingValue)
       files = [read_file]
       while cursor.accept?(TokenKind::Comma)

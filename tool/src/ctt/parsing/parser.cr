@@ -1,6 +1,5 @@
 module Ctt::Parsing
   module Parser
-    # A sheet, raising its first syntax error.
     def self.parse(source : String, file : String) : Syntax::Sheet
       sheet, errors = parse_all(source, file)
       errors.first?.try { |error| raise error }

@@ -2,8 +2,7 @@ module Ctt::Loading
   # One JSON text a source reads, from a file or written inline: `shown` is
   # the file errors name, `origin` where inline JSON starts in its sheet.
   record JsonText, shown : String, text : String, origin : Position? = nil do
-    # The JSON, or an error at the line and column where it breaks, counted
-    # from the sheet for inline JSON.
+    # For inline JSON, an error's line and column count from the sheet.
     def parse : JSON::Any
       JSON.parse(text)
     rescue error : JSON::ParseException

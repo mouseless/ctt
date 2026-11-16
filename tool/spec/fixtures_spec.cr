@@ -139,8 +139,6 @@ def matched(have : Array(JSON::Any), want : Array(JSON::Any)) : Array(JSON::Any)
   end
 end
 
-# The diagnostics a failing case raises: its one error, or every error the
-# stage collected.
 def failure(dir : Path) : Array(Ctt::Diagnostics::Diagnostic)
   run_case(dir)
   raise "expected the run to fail"
@@ -150,7 +148,6 @@ rescue errors : Ctt::Errors
   errors.errors.map(&.diagnostic)
 end
 
-# An expectation file, YAML read as the JSON values it holds.
 def expectations(dir : Path, file : String) : JSON::Any
   JSON.parse(YAML.parse(File.read(dir / file)).to_json)
 end

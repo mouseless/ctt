@@ -16,7 +16,6 @@ module Ctt
     def initialize(@entry : String, @libs : Array(Path) = [] of Path)
     end
 
-    # The folder's entry sheet.
     def self.entry_in(folder : String) : String
       File.join(folder, ENTRY)
     end

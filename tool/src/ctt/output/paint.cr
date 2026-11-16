@@ -20,7 +20,7 @@ module Ctt::Output
     def initialize(@enabled : Bool, @base : Path, @link_format : String = DEFAULT_LINK)
     end
 
-    # Separates a line's parts: `→`, or `->` when plain, which stays ASCII.
+    # Plain output stays ASCII.
     def arrow : String
       @enabled ? ARROW : PLAIN_ARROW
     end
@@ -72,7 +72,6 @@ module Ctt::Output
       "/#{drive}#{URI.encode_path(path.to_posix.to_s.lchop(drive.to_s))}"
     end
 
-    # A struck line after its indent; a segment with a position links it.
     # Plain output puts the opening `X ` inside the indent, so the line stays
     # aligned with its neighbours.
     def struck(indent : String, segments : Array({String, Position?})) : String

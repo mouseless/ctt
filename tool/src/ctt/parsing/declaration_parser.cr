@@ -40,7 +40,7 @@ module Ctt::Parsing
       Syntax::Declaration.new(property.text, values, property.position, order)
     end
 
-    # `<values>`: a value, or items separated by commas.
+    # `<values>`
     private def parse_values : Array(Syntax::Value)
       values = [@parsers.value.parse]
       check_after_value
@@ -78,8 +78,7 @@ module Ctt::Parsing
       Syntax::Declaration.new(property, [key.copy_with(args: parts - [key])], at.position, order)
     end
 
-    # A list's next node, after a comma: its key and node type's name, if
-    # any, up to its `{`.
+    # A list's next node, after a comma, up to its `{`.
     def parse_next_node : Syntax::Value
       block(parse_parts)
     end

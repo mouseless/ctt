@@ -54,7 +54,6 @@ module Ctt
       end
     end
 
-    # `CODE`, from the name.
     macro error_code(type)
       CODE = {{type.stringify.split("::").last.underscore.gsub(/_/, "-").gsub(/-error$/, "")}}
     end
@@ -86,8 +85,6 @@ module Ctt
   plain_error Errors, Exception, @errors : Array(Error), message: @errors.join('\n', &.message) do
     getter errors : Array(Error)
 
-    # Ends a stage that collected any: one raises as is, more as one
-    # `Errors`.
     def self.fail(errors : Array(Error)) : Nil
       raise errors.first if errors.size == 1
       raise Errors.new(errors) unless errors.empty?

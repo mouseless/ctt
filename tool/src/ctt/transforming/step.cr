@@ -25,7 +25,6 @@ module Ctt::Transforming
       rule.selectors.each_index.select { |at| rule.selectors[at].matches?(node) }.to_a
     end
 
-    # The function a `Function` step calls.
     def function : Functions::ListFunction?
       Functions::LISTS[declaration.value.text]? if action.function?
     end

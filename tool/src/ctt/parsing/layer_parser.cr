@@ -2,11 +2,10 @@ require "./token_nonterminals"
 
 module Ctt::Parsing
   # `@layer`: tiers and levels, each entry placed by its `index`, or last
-  # with none. A name orders use can't name an entry.
+  # with none.
   class LayerParser
     include TokenNonterminals
 
-    # The words an order's offset uses, then the ones an order uses.
     OFFSET_WORDS = ANCHORS.keys
     ORDER_WORDS  = [ORDER_GLOBAL, ORDER_DEFAULT]
 
@@ -18,7 +17,6 @@ module Ctt::Parsing
     INDEX_AFTER  = "after"
     INDEX_BEFORE = "before"
 
-    # Each index word, by what reads the rest of it.
     @indexes : Hash(String, Proc(Syntax::LayerIndex))
 
     def initialize(@parsers : ParserRegistry)
@@ -49,7 +47,7 @@ module Ctt::Parsing
       entries
     end
 
-    # `NAME { <index>? }`; with no index, the entry goes last.
+    # `NAME { <index>? }`
     private def parse_entry(axis : String) : Syntax::LayerEntry
       name = cursor.expect_name
       @parsers.keeping do

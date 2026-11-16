@@ -9,7 +9,6 @@ module Ctt::Domain
     # What a selector's `#x` names when it may be a generated ID's prefix.
     GENERATED_PATTERN = Regex.new("\\A#{GENERATED_PREFIX}[0-9a-f]{#{GENERATED_SHOWN},#{GENERATED_DIGITS}}\\z")
 
-    # FNV-1a's, then MurmurHash3's finishing mix.
     HASH_OFFSET = 0xcbf29ce484222325_u64
     HASH_PRIME  =      0x100000001b3_u64
     HASH_MIX_1  = 0xff51afd7ed558ccd_u64
@@ -57,17 +56,11 @@ module Ctt::Domain
     SEPARATOR = '/'
     QUOTE     = '`'
 
-    # As a ref ID writes it: in backticks when it holds a '/', as is
-    # otherwise.
     def quoted : String
       text.includes?(SEPARATOR) ? "#{QUOTE}#{text}#{QUOTE}" : text
     end
 
-    # As people read it: a generated ID cut to the shortest prefix no other
-    # generated ID among `siblings` shares, `GENERATED_SHOWN` digits at least.
-    # Each generated ID among `ids` shortened to the digits telling it apart
-    # from the others: one more than the longest prefix it shares with a
-    # neighbour in sorted order, `GENERATED_SHOWN` digits at least.
+    # Sorted, a generated ID shares its longest prefix with a neighbour.
     def self.shortest(ids : Array(Id)) : Hash(String, String)
       texts = ids.select(&.generated?).map(&.text).uniq.sort
       least = GENERATED_PREFIX.size + GENERATED_SHOWN

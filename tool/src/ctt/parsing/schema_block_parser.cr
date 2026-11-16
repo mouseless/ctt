@@ -3,8 +3,7 @@ module Ctt::Parsing
   # node types (`class { ... }`), a node type's block holding its own.
   class SchemaBlockParser
     # As JSON Schema names its types.
-    PRIMITIVES = ["string", "number", "integer", "boolean"]
-    # The type words not built yet; any other name is a primitive or a node type.
+    PRIMITIVES    = ["string", "number", "integer", "boolean"]
     UNBUILT_TYPES = ["json", "any", "rel"]
     # `any` as a name, for any key of a key-value object, isn't built yet.
     ANY      = "any"
@@ -15,17 +14,15 @@ module Ctt::Parsing
     MARK_TYPE    = "boolean"
     MARK_DEFAULT = JSON::Any.new(true)
 
-    # The type words reading a type of their own, each by its parser.
-    @typed : Hash(String, Proc(Syntax::AttributeType))
+    @type_word_parsers : Hash(String, Proc(Syntax::AttributeType))
 
     def initialize(@parsers : ParserRegistry)
-      @typed = {
+      @type_word_parsers = {
         MARK => -> { parse_mark.as(Syntax::AttributeType) },
         REF  => -> { parse_ref.as(Syntax::AttributeType) },
       }
     end
 
-    # The block from its `{`.
     def parse : Syntax::SchemaBlock
       open = cursor.expect(TokenKind::LeftBrace, "{")
       attributes = [] of Syntax::SchemaAttribute
@@ -44,7 +41,7 @@ module Ctt::Parsing
       Syntax::SchemaBlock.new(attributes, node_types)
     end
 
-    # `<node-type>`: `class { ... }`, a name and its block.
+    # `<node-type>`: `class { ... }`
     private def parse_node_type(name : Token) : Syntax::SchemaNodeType
       Syntax::SchemaNodeType.new(name.text, name.position, parse)
     end
@@ -62,13 +59,12 @@ module Ctt::Parsing
       Syntax::SchemaAttribute.new(name.text, name.position, type, optional, list)
     end
 
-    # A literal alone, a type word's own type, or a name.
     private def parse_attribute_type : Syntax::AttributeType
       current = cursor.current
       return parse_literal if literal?(current)
 
       if current.kind.name?
-        @typed[current.text]?.try { |parse| return parse.call }
+        @type_word_parsers[current.text]?.try { |parse| return parse.call }
       end
 
       name = parse_type
@@ -84,8 +80,7 @@ module Ctt::Parsing
       Syntax::LiteralType.new(primitive, value, literal.position)
     end
 
-    # `<mark>`: `mark`, `mark(string)`, or `mark(false)` with its default;
-    # `mark` alone is `mark(true)`.
+    # `<mark>`: `mark`, `mark(string)`, or `mark(false)` with its default.
     private def parse_mark : Syntax::MarkType
       mark = cursor.advance
       return Syntax::MarkType.new(MARK_TYPE, MARK_DEFAULT, mark.position) unless cursor.attached?(TokenKind::LeftParen)
@@ -98,7 +93,7 @@ module Ctt::Parsing
       Syntax::MarkType.new(type.text, nil, type.position)
     end
 
-    # `<ref>`: `ref(property)`, the node type it points at.
+    # `<ref>`: `ref(property)`
     private def parse_ref : Syntax::RefType
       cursor.advance
       cursor.expect(TokenKind::LeftParen, "(")
@@ -127,8 +122,7 @@ module Ctt::Parsing
       token.kind.text? || token.kind.number? || (token.kind.name? && BOOLEANS.has_key?(token.text))
     end
 
-    # A name, a primitive or a node type, which loading tells apart; unions,
-    # `json` and relations aren't built yet.
+    # A primitive or a node type, which loading tells apart.
     private def parse_type : Token
       type = cursor.current
       unless type.kind.name? && !UNBUILT_TYPES.includes?(type.text)

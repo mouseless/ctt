@@ -1,8 +1,7 @@
 require "./function"
 
 module Ctt::Functions
-  # `first(select(...))`: a list's first item, none when it's empty; only
-  # of nodes so far.
+  # `first(select(...))`; only of nodes so far.
   struct First < NodeFunction
     NAME = "first"
 

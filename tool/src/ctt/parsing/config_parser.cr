@@ -1,5 +1,5 @@
 module Ctt::Parsing
-  # `@config`'s body: settings, `name: "value";`, each taking a string.
+  # `@config`'s body: settings, `name: "value";`.
   class ConfigParser
     # Settings not built yet: the attribute naming the target tree's IDs.
     UNBUILT = {"target-id"}

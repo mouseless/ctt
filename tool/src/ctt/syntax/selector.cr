@@ -19,8 +19,7 @@ module Ctt::Syntax
       Selector.new(parent.compounds[0...-1] + [held] + compounds[1..], "#{parent.text}#{text}")
     end
 
-    # `::x > ...`: opening on a node's own attribute, with no type selector or
-    # selector before it.
+    # `::x > ...`
     private def opens_on_attribute? : Bool
       first = compounds.first
 
@@ -40,9 +39,7 @@ module Ctt::Syntax
       Selector.new(compounds[0...-1] + [last, held], "#{text}::#{attribute} > *")
     end
 
-    # This selector's compounds standing for `&` in `at`: its last one takes
-    # `at`'s selectors, a node type before `&` first, and its first one `at`'s
-    # combinator.
+    # This selector's compounds standing for `&` in `at`.
     protected def placed_at(at : Compound) : Array(Compound)
       types, rest = at.simple_selectors.partition do |simple_selector|
         simple_selector.is_a?(Selectors::TypeSelector) && !simple_selector.pseudo?
@@ -89,10 +86,8 @@ module Ctt::Syntax
     end
 
     # The compounds before `index` against the nodes `node`, which matched
-    # the compound at `index`, joins by its combinator; `::x` takes only the
-    # node holding it in `x`, or pointing at it through `x`. What missed
-    # last, if nothing matched, and the index of the compound whose
-    # combinator tried it.
+    # the compound at `index`, joins by its combinator. What missed last, if
+    # nothing matched, and the index of the compound whose combinator tried it.
     private def unmatched(index : Int32, node : Domain::Node, from : Domain::Node? = nil) : {String, Int32}?
       combinator = compounds[index].combinator
       return unmatched_root(node, combinator, from) if index == 0

@@ -212,8 +212,6 @@ module Ctt
       lines.join('\n')
     end
 
-    # The variables cttt reads, after the options, as a man page's
-    # ENVIRONMENT section.
     private def environment : String
       variables = {
         ENV_LIBS              => "Search paths after --lib, split like PATH",
@@ -237,8 +235,6 @@ module Ctt
       head.ljust(HELP_COLUMN) + text
     end
 
-    # An option only one command takes, recorded so another command can
-    # refuse it.
     private def limit(count : String) : Int32
       count.to_i?.try { |lines| return lines if lines > 0 }
 
@@ -264,8 +260,7 @@ module Ctt
       end
     end
 
-    # `[<topic>]`: one of the docs cttt carries; under an agent, only one
-    # with an agent version.
+    # `[<topic>]`: one of the docs cttt carries.
     private def help_arguments(rest : Array(String)) : Nil
       raise HelpArgumentsError.new(rest.size) if rest.size > 1
 
@@ -314,7 +309,6 @@ module Ctt
       @color ||= COLOR_NEVER
     end
 
-    # For an agent, unless `--human` says a person reads it.
     private def for_agent? : Bool
       !@human && (@agent || agent?)
     end
@@ -343,8 +337,6 @@ module Ctt
       raise UnknownChoiceError.new(option, noun, value, choices)
     end
 
-    # Styled when the stream is a terminal that isn't dumb and NO_COLOR is
-    # unset, or when --color says so.
     private def paint(io : IO) : Output::Paint
       enabled = case color
                 when COLOR_ALWAYS then true
@@ -355,7 +347,6 @@ module Ctt
       Output::Paint.new(enabled, Path[@cwd], ENV[ENV_LINK_FORMAT]? || Output::Paint::DEFAULT_LINK)
     end
 
-    # A folder means its entry sheet; none means the current one.
     private def project : Project
       given = @entry
       entry = resolve(given || ".")
@@ -370,14 +361,12 @@ module Ctt
       Project.new(entry, search_paths)
     end
 
-    # Every --lib in order, then CTT_LIB, relative to the working folder.
     private def search_paths : Array(Path)
       dirs = @libs + (ENV[ENV_LIBS]?.try(&.split(Process::PATH_DELIMITER, remove_empty: true)) || [] of String)
 
       dirs.map { |dir| Path[resolve(dir)].expand }
     end
 
-    # Each command runs the stages it needs, and stops there.
     private def dispatch(project : Project) : Int32
       case @command
       when COMMAND_CHECK   then check_command(project)
@@ -386,7 +375,6 @@ module Ctt
       end
     end
 
-    # Parse, prepare, run, write.
     private def run_command(project : Project) : Int32
       started = Time.instant
       prepared = prepare(project) || return failure
@@ -401,7 +389,6 @@ module Ctt
       EXIT_SUCCESS
     end
 
-    # Parse and prepare, without the tree: nothing runs or is written.
     private def check_command(project : Project) : Int32
       started = Time.instant
       prepared = prepare(project, with_tree: false) || return failure
@@ -415,7 +402,6 @@ module Ctt
       EXIT_SUCCESS
     end
 
-    # Parse, prepare, and run with the trace; nothing is written.
     private def inspect_command(project : Project) : Int32
       prepared = prepare(project) || return failure
       result = project.run(prepared, traced: true)
@@ -432,7 +418,6 @@ module Ctt
       EXIT_SUCCESS
     end
 
-    # Prepare, reporting warnings; nil when they fail the build, in prod.
     private def prepare(project : Project, with_tree : Bool = true) : Prepared?
       prepared = project.prepare(@cwd, with_tree: with_tree)
 
@@ -467,8 +452,7 @@ module Ctt
       "#{number} #{noun}#{number == 1 ? "" : "s"}"
     end
 
-    # Prints warnings, or puts them in the JSON document; in prod they are
-    # errors, and the run stops.
+    # In prod warnings are errors, and the run stops.
     private def report(warnings : Array(Diagnostics::Diagnostic)) : Bool
       prod = @mode == MODE_PROD
       warnings.each do |warning|
@@ -481,7 +465,6 @@ module Ctt
       !prod || warnings.empty?
     end
 
-    # The document as JSON or YAML, lean under an agent.
     private def print(document : Output::Document) : Nil
       data = JSON.parse(document.to_json)
       data = Output::Document.lean(data) if for_agent?
@@ -494,7 +477,6 @@ module Ctt
       code
     end
 
-    # Each export to its file, said on stdout, or in the JSON document.
     private def write(result : Transforming::Result, entries : Array(Loading::Exports::Entry)) : Nil
       entries.each do |entry|
         content = result.export(entry.tree).not_nil!
@@ -531,8 +513,6 @@ module Ctt
       EXIT_SUCCESS
     end
 
-    # A doc, the agent's version under an agent, styled as --color says; with
-    # --search, only the sections holding every word.
     private def help_command : Int32
       help = Help.new(for_agent?, paint(@output))
       words = @search
@@ -543,7 +523,6 @@ module Ctt
       EXIT_SUCCESS
     end
 
-    # Only the sections holding every word, or an error naming the words.
     private def search(help : Help, words : String) : Int32
       found = help.search(words, @topic)
       unless found
@@ -557,8 +536,6 @@ module Ctt
       EXIT_SUCCESS
     end
 
-    # A usage error's message, then the usage for a person; an agent gets the
-    # message alone.
     private def usage(message : String?) : Int32
       @errors.puts message
       @errors.puts @parser unless for_agent?

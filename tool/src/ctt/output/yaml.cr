@@ -11,8 +11,8 @@ module Ctt::Output
       String.build { |io| block(io, value, 0) }
     end
 
-    # A map or list at `indent`, one entry per line; nested ones go below
-    # their key, a list's dashes lined up with it, or after a list's `- `.
+    # Nested ones go below their key, a list's dashes lined up with it, or
+    # after a list's `- `.
     private def self.block(io : IO, value : JSON::Any, indent : Int32) : Nil
       if hash = value.as_h?
         hash.each do |key, item|
@@ -35,7 +35,6 @@ module Ctt::Output
       end
     end
 
-    # A plain value, an empty map or list, or one of plain values that fits.
     private def self.inline?(value : JSON::Any, used : Int32) : Bool
       items = value.as_h?.try(&.values) || value.as_a? || return true
       return true if items.empty?
@@ -61,9 +60,7 @@ module Ctt::Output
       end
     end
 
-    # Starts with a letter, holds nothing YAML reads as structure (`: `, ` #`,
-    # a trailing `:`, quotes, or `,[]{}` inside an inline list), and isn't a
-    # word YAML gives a meaning.
+    # `,[]{}` and quotes are structure inside an inline list.
     private def self.plain?(text : String) : Bool
       return false unless text[0]?.try(&.ascii_letter?)
       return false if text.ends_with?(' ') || text.ends_with?(':') || text.includes?(": ") || text.includes?(" #")

@@ -34,7 +34,6 @@ module Ctt::Syntax
       args.find(&.kind.name?) if kind.block? || kind.text?
     end
 
-    # The literal as JSON, the way the tree holds it.
     def to_json_any : JSON::Any
       case kind
       in .text?, .name?                   then JSON::Any.new(text)

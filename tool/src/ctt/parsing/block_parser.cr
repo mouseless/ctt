@@ -46,7 +46,7 @@ module Ctt::Parsing
     end
 
     # A node's `{ ... }`, a rule of its own on the node its attribute holds,
-    # in a list the item it adds, taking the orders around it.
+    # in a list the item it adds.
     private def node_rule(rule : Syntax::Rule, declaration : Syntax::Declaration) : Syntax::Rule
       held = rule.selectors.map(&.holding(declaration.property, cursor.current.position))
       orders = rule.orders + [declaration.order].compact

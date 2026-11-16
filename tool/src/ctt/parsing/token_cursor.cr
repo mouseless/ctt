@@ -42,14 +42,11 @@ module Ctt::Parsing
       advance
     end
 
-    # Whether the current token is a `kind` with no whitespace before it, as
-    # `(` right after a call's name.
     def attached?(kind : TokenKind) : Bool
       current.kind == kind && !current.spaced
     end
 
-    # The name right after `marker`, `.x`, `#x` or `::x`, with no whitespace
-    # between.
+    # `.x`, `#x` or `::x`
     def expect_attached_name(marker : Token) : Token
       name = current
       raise NameAfterMarkerError.new(name.position, marker.text) if name.spaced || !name.kind.name?
@@ -105,7 +102,6 @@ module Ctt::Parsing
       expect(TokenKind::Semicolon, ";")
     end
 
-    # Past the `}` closing `open`, nested blocks included, reading nothing.
     def skip_block(open : Token) : Nil
       depth = 1
       until depth.zero?

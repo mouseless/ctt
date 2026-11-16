@@ -65,9 +65,7 @@ module Ctt::Output
     # A list's value once `empty` or `none` gave it, as a line records it.
     EMPTIED = {"[]", "null"}
 
-    # The hits and, with misses, the rules that missed, sorted by where each
-    # ran, newest first. A mark or a child node is added, any other attribute
-    # edited.
+    # A mark or a child node is added, any other attribute edited.
     private def answer(
       node : Domain::Node,
       name : String,
@@ -109,8 +107,6 @@ module Ctt::Output
       end
     end
 
-    # The attributes of the node's type that rules would have given and
-    # missed, or only the one asked about.
     private def missed_names(node : Domain::Node, asked : String?) : Array(String)
       given = @trace.rules.flat_map { |traced| given(traced.rule) }
       candidates = given.select { |name| node.node_type.field(name) && (asked.nil? || same?(name, asked)) }.uniq
@@ -118,7 +114,6 @@ module Ctt::Output
       candidates.reject { |name| misses_of(node, name)[1].empty? }
     end
 
-    # The attributes a rule's declarations give.
     private def given(rule : Syntax::Rule) : Array(String)
       rule.declarations.map(&.property)
     end
@@ -148,8 +143,6 @@ module Ctt::Output
       found.map { |index, failure| MissLine.new(traced.rule, traced.order, [index], failure, rank).as(Line) }
     end
 
-    # Whether the node has the attribute when the run ends: a mark while
-    # it's truthy.
     private def has?(node : Domain::Node, name : String) : Bool
       return Selectors::AttributeSelector.truthy?(node.field(name)) if node.node_type.mark?(name)
 

@@ -9,22 +9,15 @@ module Ctt::Loading
     OUT_DIR   = "out-dir"
     NAMES     = [SOURCE_ID, OUT_DIR]
 
-    # The attribute holding a source node's ID, unless `source-id` names
-    # another.
     DEFAULT_SOURCE_ID = "id"
-    # Where exports go, next to the entry sheet, unless `out-dir` names
-    # another folder.
-    DEFAULT_OUT_DIR = ".ctt"
+    DEFAULT_OUT_DIR   = ".ctt"
 
     getter source_id = DEFAULT_SOURCE_ID
     # Where exports go, relative to the sheet setting it.
     getter out_dir : Path
 
-    # Each setting, by name, with what applies it, given its sheet's folder.
     @appliers : Hash(String, Proc(Syntax::Setting, Path, Nil))
 
-    # `entry_folder` holds the entry sheet, beside which exports go by
-    # default.
     def initialize(settings : Array({Syntax::Setting, Path}), entry_folder : Path)
       @out_dir = entry_folder / DEFAULT_OUT_DIR
       @appliers = {

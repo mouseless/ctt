@@ -10,7 +10,6 @@ module Ctt::Parsing
     def initialize(@parsers : ParserRegistry)
     end
 
-    # Whether one starts at the cursor.
     def start? : Bool
       kind = cursor.current.kind
 
@@ -45,7 +44,7 @@ module Ctt::Parsing
       )
     end
 
-    # `<subtype-selectors>`, as many as follow.
+    # `<subtype-selectors>`
     def parse_subtype_selectors : Array(Selectors::SimpleSelector)
       simple_selectors = [] of Selectors::SimpleSelector
       while start?

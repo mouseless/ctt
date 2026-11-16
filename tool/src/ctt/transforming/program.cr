@@ -28,8 +28,7 @@ module Ctt::Transforming
       trace
     end
 
-    # The steps on the tree: what an `auto` asked for, and the rules' errors,
-    # for the run's checks.
+    # What an `auto` asked for, and the rules' errors, for the run's checks.
     private def execute(tree : Domain::Tree, trace : Trace) : {Hash({Domain::Node, String}, Position), Array(Error)}
       index = NodeIndex.new(tree.nodes)
       requested = {} of {Domain::Node, String} => Position
@@ -58,10 +57,10 @@ module Ctt::Transforming
       {requested, errors}
     end
 
-    # A node's own field; `none` sets it to null. The first change to a
-    # field the tree gave logs the tree's value under it. A node whose node type
-    # doesn't declare the field is skipped: only a rule naming no node type finds
-    # one, as one naming a node type is checked when it compiles.
+    # The first change to a field the tree gave logs the tree's value under
+    # it. A node whose node type doesn't declare the field is skipped: only a
+    # rule naming no node type finds one, as one naming a node type is checked
+    # when it compiles.
     private def edit_field(
       step : Step,
       node : Domain::Node,
@@ -82,7 +81,6 @@ module Ctt::Transforming
       if (values = value.as_a?) && !node.node_type.items.has_key?(field)
         return errors << TooManyValuesError.new(step.declaration.value.position, step.name, values.size, node)
       end
-      # A function works on the list as the node holds it.
       if function = step.function
         held = node.json[field]?.try(&.as_a?)
         result = function.apply(held, value.as_a? || [value])
@@ -104,8 +102,7 @@ module Ctt::Transforming
       trace.record(node, step, verb(step, value, node.node_type.items.has_key?(field)), value.to_json)
     end
 
-    # A list's last write wins: what a step gives replaces the values it
-    # holds, a single value a list of one; `none` removes it.
+    # A list's last write wins: what a step gives replaces the values it holds.
     private def replacing(node : Domain::Node, field : String, value : JSON::Any) : JSON::Any
       return value unless node.node_type.items.has_key?(field) && !value.raw.nil?
 

@@ -11,7 +11,6 @@ module Ctt::Domain
     CODE = "invalid-type"
   end
 
-  # An ID declared as anything but a string.
   located_error IdTypeError < InvalidTypeError, node_type : String, field : String,
     message: "#{node_type}'s ID '#{field}' must be a string"
   # A mark of a node type, `mark(child)`, where a mark holds a primitive.
@@ -25,12 +24,12 @@ module Ctt::Domain
   end
 
   located_error UnbuiltTypeError < UnbuiltError, type : String, message: "'#{type}' is not supported yet"
-  # A list of marks with no type, which could only hold `true`.
   # A schema file's ref to a node type it lacks, at the file.
   located_error UnknownRefNodeTypeError < Error, node_type : String, node_types : Array(String),
     message: Diagnostics::Hint.unknown_node_type(node_type, node_types) do
     CODE = Diagnostics::UnknownNameError::CODE
   end
+  # A list of marks with no type, which could only hold `true`.
   located_error UntypedMarkListError < InvalidTypeError, field : String,
     message: "'#{field}' is a list of marks and needs a type"
 end

@@ -1,12 +1,10 @@
 module Ctt
   # The docs, read from the repo when cttt is compiled, so `cttt help` needs no
-  # files: a doc per topic, and an agent's version where an agents/ folder has one.
-  # A link to another carried doc prints as the command that shows it.
+  # files.
   class Help
     record Doc, path : String, text : String
 
-    # A topic's doc for people, its agents' version, or both; one with no
-    # agents' version is refused to an agent.
+    # A topic with no agents' version is refused to an agent.
     record Topic, name : String, human : Doc?, agent : Doc?
 
     macro doc(path)
@@ -53,8 +51,7 @@ module Ctt
     TABLE        = /^\|[^\n]*\|\n\|[- |]+\|\n(?:\|[^\n]*\|\n)*/m
     ALERT        = /^> \[!(\w+)\]\n>\n((?:>[^\n]*\n)*)/m
 
-    # Each alert type's mark and its colour, the info and warning ones
-    # inspect's.
+    # The info and warning ones are inspect's.
     ALERTS = {
       "NOTE"      => {"i", Colorize::ColorANSI::Cyan},
       "TIP"       => {"+", Colorize::ColorANSI::Green},
@@ -77,8 +74,6 @@ module Ctt
     # The language's index, whose links mean the topics.
     TOPICS_INDEX = "lang/README.md"
 
-    # The topics a reader can open: an agent's have an agents' version,
-    # people's a doc for people.
     def self.names(agent : Bool) : Array(String)
       TOPICS.select { |topic| agent ? topic.agent : topic.human }.map(&.name)
     end
@@ -90,7 +85,6 @@ module Ctt
     def initialize(@agent : Bool, @paint : Output::Paint = Output::Paint.plain)
     end
 
-    # A topic's doc, or with none, the list of topics.
     def render(name : String?) : String
       return @agent ? agent_index : index unless name
 
@@ -99,9 +93,6 @@ module Ctt
       convert((@agent ? topic.agent : topic.human).not_nil!)
     end
 
-    # The sections, heading to heading, holding every word of `words`, case
-    # aside, across the topics the reader can open or in the one named; each
-    # under its topic and heading, with the command printing the whole topic.
     def search(words : String, name : String?) : String?
       wanted = words.downcase.split
       topics = name ? [Help.find(name).not_nil!] : TOPICS
@@ -116,14 +107,11 @@ module Ctt
       found.join('\n')
     end
 
-    # Sections too many to print: their headings alone, each with the command
-    # printing its topic, so another word narrows them.
     private def headings(words : String, found : Array(String)) : String
       "#{found.size} sections hold '#{words}'; add a word, or open one:\n" +
         found.join { |section| section.lines.first + "\n" }
     end
 
-    # A doc's markdown cut before each heading, a `#` line in code being none.
     private def sections(text : String) : Array(String)
       sections = [] of String
       fenced = false
@@ -136,7 +124,6 @@ module Ctt
       sections
     end
 
-    # A section headed by its topic and heading, the rest as its reader gets it.
     private def found_section(name : String, doc : Doc, section : String) : String
       heading, _, body = section.partition('\n')
       title = heading.sub(/\A#+ /, "")
@@ -144,17 +131,13 @@ module Ctt
       convert(Doc.new(doc.path, "## #{name}: #{title} ('#{COMMAND} #{name}')\n#{body}"))
     end
 
-    # A doc as its reader gets it: links as the commands printing them,
-    # tables realigned, and for people, code and alerts as a terminal shows
-    # them, styled when the paint is.
     def convert(doc : Doc) : String
       text = wrapped(realigned(linked(Doc.new(doc.path, inlined(doc.text)))))
 
       @agent ? as_cttl(text) : untagged(headed(marked(indented(snipped(text)))))
     end
 
-    # Each inline snippet in prose and tables grayed as code, its backticks
-    # kept; a heading keeps its own colour, and an alert colours its own.
+    # A heading keeps its own colour, and an alert colours its own.
     private def snipped(text : String) : String
       fenced = false
       text.split('\n').join('\n') do |line|
@@ -170,14 +153,11 @@ module Ctt
       @paint.gray(code)
     end
 
-    # Each heading bold and coloured; code is indented by now, so a `#` line
-    # is a heading.
+    # Code is indented by now, so a `#` line is a heading.
     private def headed(text : String) : String
       text.gsub(HEADING) { |heading| @paint.style(heading, :light_blue, bold: true) }
     end
 
-    # Each collapsed block shown open and indented, its tags dropped and its
-    # summary a line.
     private def untagged(text : String) : String
       text.gsub(DETAILS) do |_, found|
         summary = found[1].gsub(/<code>(.*?)<\/code>/) { snippet("`#{$1}`") }
@@ -186,9 +166,7 @@ module Ctt
       end
     end
 
-    # Each paragraph, list item and quoted one refilled to WIDTH, where a link
-    # turned into its command made a line longer; code, tables and headings
-    # stay as they are.
+    # A link turned into its command makes a line longer.
     private def wrapped(text : String) : String
       result = [] of String
       paragraph = [] of String
@@ -224,9 +202,7 @@ module Ctt
         !body.starts_with?("---") && !body.starts_with?("[!") && !body.starts_with?('<')
     end
 
-    # A paragraph's words filled greedily, its first line keeping its list
-    # marker and the rest aligned past it; one that fits stays as written,
-    # and a command is never broken.
+    # A command is never broken.
     private def refilled(paragraph : Array(String)) : Array(String)
       return paragraph.dup if paragraph.all? { |line| line.size <= WIDTH }
 
@@ -248,8 +224,7 @@ module Ctt
       lines << line.not_nil!
     end
 
-    # Each alert unquoted, its type an ASCII mark starting its first line and
-    # its later lines aligned past it, its text styled as inspect's info.
+    # Its text styled as inspect's info.
     private def marked(text : String) : String
       text.gsub(ALERT) do |_, found|
         first, *rest = found[2].lines.map { |line| body(line.lchop('>').strip) }
@@ -260,19 +235,16 @@ module Ctt
       end
     end
 
-    # An alert's line in gray italics, its snippets with it.
     private def body(line : String) : String
       line.empty? ? line : @paint.style(line, :dark_gray, italic: true)
     end
 
-    # Each sheet fenced as cttl, where a human doc says css for its
-    # highlighting.
+    # A human doc says css for its highlighting.
     private def as_cttl(text : String) : String
       text.gsub(CSS_FENCE) { |_, found| "#{found[1]}```cttl" }
     end
 
-    # Each code block's lines indented and grayed, its fences dropped, as a
-    # terminal shows code; one in a list item keeps the item's indent too.
+    # One in a list item keeps the item's indent too.
     private def indented(text : String) : String
       text.gsub(CODE_BLOCK) do |_, found|
         found[2].lines.join do |line|
@@ -283,12 +255,10 @@ module Ctt
       end
     end
 
-    # Each topic and its doc's title.
     private def index : String
       "#{USAGE}\n\n#{topic_list}\n"
     end
 
-    # Each topic the reader can open, and its doc's title.
     private def topic_list : String
       docs = TOPICS.compact_map { |topic| (@agent ? topic.agent : topic.human).try { |doc| {topic.name, doc} } }
       width = docs.max_of(&.[0].size)
@@ -296,9 +266,8 @@ module Ctt
       docs.join('\n') { |name, doc| "  #{name.ljust(width)}  #{doc.text.lines.first.lchop("# ")}" }
     end
 
-    # The docs index's agents table, keeping the rows whose file is one cttt
-    # prints, each with the rows continuing it, then the note under it and the
-    # topics.
+    # Keeps the rows whose file is one cttt prints, each with the rows
+    # continuing it.
     private def agent_index : String
       table = inlined(INDEX.text).match(AGENTS_TABLE).not_nil!
       head, _, *rows = table[1].lines
@@ -312,8 +281,7 @@ module Ctt
       "#{USAGE}\n\n#{aligned([head] + rows)}\n\n#{linked(table[2], Path[INDEX.path].parent)}\n\n#{topic_list}\n"
     end
 
-    # Each table aligned again, as links turned into commands change its
-    # cells' widths.
+    # Links turned into commands change the cells' widths.
     private def realigned(text : String) : String
       text.gsub(TABLE) do |table|
         head, _, *rows = table.lines
@@ -322,7 +290,6 @@ module Ctt
       end
     end
 
-    # A markdown table, its cells padded to each column's widest.
     private def aligned(rows : Array(String)) : String
       cells = rows.map { |row| row.strip.strip('|').split(" | ").map(&.strip) }
       widths = cells.transpose.map(&.max_of(&.size))
@@ -332,8 +299,7 @@ module Ctt
       ([lines.first, rule] + lines[1..]).join('\n')
     end
 
-    # Each reference link written inline, its definition dropped, so the rest
-    # reads one kind of link.
+    # Reference links go inline so the rest reads one kind of link.
     private def inlined(text : String) : String
       targets = {} of String => String
       text = text.gsub(DEFINITION) do |_, found|
@@ -352,8 +318,6 @@ module Ctt
       linked(doc.text, Path[doc.path].parent)
     end
 
-    # Each link to a carried doc as the command printing it, and any other as
-    # its text.
     private def linked(text : String, folder : Path) : String
       text.gsub(LINK) do |link, found|
         command = command_for(found[3], folder)
@@ -371,8 +335,7 @@ module Ctt
       end
     end
 
-    # The command printing a link's target, if cttt carries it. Under an
-    # agent, a human doc with an agent version leads nowhere, but the
+    # Under an agent, a human doc with an agent version leads nowhere, but the
     # language's index still means the topics.
     private def command_for(target : String, folder : Path) : String?
       return if target.starts_with?('#') || target.includes?("://")

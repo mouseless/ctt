@@ -1,9 +1,7 @@
 require "./function"
 
 module Ctt::Functions
-  # `append("Sale")`: adds its values at the end of a list, keeping what's
-  # there, a value it holds too, as a list isn't a set; a node lacking the
-  # list gets one. Its values may be `var()`.
+  # `append("Sale")`: adds a value the list holds too, as a list isn't a set.
   struct Append < ListFunction
     NAME = "append"
 
@@ -11,8 +9,6 @@ module Ctt::Functions
       {"var"}
     end
 
-    # Only on a list, each value of its items' type; a bare name is text
-    # left unquoted.
     def check(
       declaration : Syntax::Declaration,
       items : Array(String)?,

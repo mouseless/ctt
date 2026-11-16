@@ -126,7 +126,6 @@ module Ctt::Domain
       end
     end
 
-    # The child nodes a field holds, one or a list, each with its node type.
     private def self.held(
       node_type : NodeType,
       field : String,
@@ -139,8 +138,7 @@ module Ctt::Domain
       (value.as_a? || [value]).compact_map { |item| item.as_h?.try { |node| {schema.node_types[name], node} } }
     end
 
-    # Whether types a schema lists take a JSON type: an integer is a number;
-    # no types take anything.
+    # An integer is a number; no types take anything.
     private def self.takes?(types : Array(String), given : String) : Bool
       types.empty? || types.includes?(given) || (given == JSON_INTEGER && types.includes?(JSON_NUMBER))
     end
@@ -170,7 +168,6 @@ module Ctt::Domain
       Tree.from_json(JSON.parse(json.to_json), read).tap(&.source=(source))
     end
 
-    # A node in its owner's `attribute`, the `item`th of a list.
     private def self.node(
       node_type : NodeType,
       json : JSON::Any,
@@ -238,9 +235,7 @@ module Ctt::Domain
       node
     end
 
-    # Takes a child node out of its owner, its JSON too, a list's item keeping
-    # its number taken; it keeps its place in `nodes`, so indexes stay as
-    # they were.
+    # The node keeps its place in `nodes`, so indexes stay as they were.
     private def detach(node : Node) : Nil
       node.self_and_descendants.each(&.attached=(false))
       owner = node.owner || return

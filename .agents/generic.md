@@ -8,9 +8,11 @@ their own files under `.agents/`.
 Four places hold durable knowledge, each a different kind of fact:
 
 - [AGENTS.md](../AGENTS.md) and `.agents/*.md`: how to work here.
-- The architecture doc: how it's built. Shape and decisions only, with a diagram
-  wherever structure is easier seen than read; it never restates the behaviour
-  spec, so features don't churn it. Rewrite sections in place.
+- The architecture doc: how it's built, the code as a whole at once, which
+  diving into the code can't show. Shape and decisions only, with a diagram
+  wherever structure is easier seen than read; it restates neither the behaviour
+  spec, so features don't churn it, nor the code: no method lists, no rules a
+  function's body already says. Rewrite sections in place.
 - [PLAN.md](../PLAN.md): the item in progress and where to pick it up, read on
   every cold start; work comes from here. Its "Pick up here" names the next
   action exactly: the step, the bulk, and whether its specs or its code come

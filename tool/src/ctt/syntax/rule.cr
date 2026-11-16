@@ -34,7 +34,7 @@ module Ctt::Syntax
     end
 
     # Each selector of a list is its own path, so each one that misses says
-    # why, with its index in the list. A rule that matches has no misses.
+    # why, with its index in the list.
     def misses(node : Domain::Node) : Array({Int32, Selectors::Miss})
       return [] of {Int32, Selectors::Miss} if matches?(node)
 

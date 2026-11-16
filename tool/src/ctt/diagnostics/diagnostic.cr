@@ -17,7 +17,6 @@ module Ctt::Diagnostics
       new(code, position.file, position.line, position.column, severity, problem, hint)
     end
 
-    # An error at a sheet position, or at a file when there is none.
     def self.error(at : Position | String, problem : String, hint : NextStep? = nil, code : String? = nil) : Diagnostic
       at.is_a?(Position) ? at(at, ERROR, problem, hint, code) : new(code, at, nil, nil, ERROR, problem, hint)
     end

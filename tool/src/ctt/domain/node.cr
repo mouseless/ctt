@@ -1,8 +1,5 @@
 module Ctt::Domain
-  # A node of a node type, wrapping its own JSON object: edits change the JSON,
-  # which is what the tree exports. Only a node type declaring `id` gives its
-  # nodes an ID; any other node gets one generated from its owner and its
-  # place there, `attribute`, and `item` in a list.
+  # Edits change the node's own JSON object, which is what the tree exports.
   class Node
     getter node_type : NodeType
     getter json : Hash(String, JSON::Any)
@@ -48,12 +45,10 @@ module Ctt::Domain
       @node_type_id = Names.id(node_type.keyword)
     end
 
-    # Its given ID, by the tree or a rule; "" when its node type declares none.
     def given_id : String
       node_type.given_id(json) || ""
     end
 
-    # Its given ID, or else a generated one.
     def id : Id
       given = given_id
       return Id.new(given) unless given.empty?
@@ -71,19 +66,16 @@ module Ctt::Domain
       "#{node_type.keyword} #{shown_ref_id}"
     end
 
-    # The owners' IDs and this node's own, joined by '/', one holding a '/'
-    # in backticks, so the ref ID stays unambiguous.
+    # An ID holding a '/' goes in backticks, so the ref ID stays unambiguous.
     def ref_id : String
       joined(owner.try(&.ref_id), id.quoted)
     end
 
-    # The ref ID as people read it, each generated ID shortened.
     def shown_ref_id : String
       joined(owner.try(&.shown_ref_id), shown_id)
     end
 
-    # Its ID as people read it: a generated one shortened among its
-    # siblings'.
+    # A generated ID shortened among its siblings'.
     def shown_id : String
       return id.quoted unless id.generated?
 
@@ -93,19 +85,15 @@ module Ctt::Domain
       owner.shown_ids[id.text]
     end
 
-    # Its children's generated IDs, each shortened among the others', worked
-    # out once until its children change.
     protected def shown_ids : Hash(String, String)
       @shown_ids ||= Id.shortest(children.map(&.id))
     end
 
-    # Its children changed: their short IDs are worked out again when asked.
     def children_changed : Nil
       @shown_ids = nil
     end
 
-    # Whether a ref ID names it, any generated ID in it shortened to a
-    # prefix.
+    # Any generated ID in the ref ID may be shortened to a prefix.
     def named?(ref_id : String) : Bool
       return true if ref_id == self.ref_id
 
@@ -139,7 +127,6 @@ module Ctt::Domain
       children.find { |child| child.attribute == key && child.item.nil? }
     end
 
-    # The number the next item added to a list takes.
     def next_number(attribute : String) : Int32
       number = @numbers[attribute]? || numbered(attribute)
       @numbers[attribute] = number + 1
@@ -180,7 +167,6 @@ module Ctt::Domain
       referrers.clear
     end
 
-    # Points a ref at `targets`, each of which learns it's pointed at.
     def link(field : String, targets : Array(Node)) : Nil
       id = Names.id(field)
       references[id]?.try &.each { |target| target.referrers[id]?.try(&.delete(self)) }
@@ -268,7 +254,7 @@ module Ctt::Domain
       node_type.field(name) || Naming.camel(name)
     end
 
-    # What `[field ...]` selectors: the node a reference names, the child
+    # What `[field ...]` selects: the node a reference names, the child
     # nodes an attribute holds, one or a list's items, or the parent, by its
     # node type.
     def related(field : String) : Array(Node)

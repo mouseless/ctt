@@ -1,7 +1,4 @@
 module Ctt::Loading
-  # What schema blocks declare, applied to the schema: a block's attributes
-  # go on its node type, the root's at the top, each declared by its type's
-  # overload. A node type inside a node type isn't built yet.
   class SchemaBlocks
     PRIMITIVES = Parsing::SchemaBlockParser::PRIMITIVES
     EMPTY_LIST = JSON::Any.new([] of JSON::Any)
@@ -82,7 +79,7 @@ module Ctt::Loading
       )
     end
 
-    # A primitive, one or a list of them; the ID is a single string.
+    # The ID is a single string.
     private def declare_value(
       keyword : String?,
       attribute : Syntax::SchemaAttribute,
@@ -99,8 +96,6 @@ module Ctt::Loading
       @schema.declare(keyword, attribute.name, types, required_at(attribute), default, mark, items: items)
     end
 
-    # The node type a name means, nil for a primitive, and an error for any
-    # other name nothing defines.
     private def node_type_or_primitive(name : String, position : Position) : Domain::NodeType?
       return nil if PRIMITIVES.includes?(name)
 

@@ -1,11 +1,9 @@
 module Ctt::Transforming
-  # A child node, single or a list's item, from both ends: which node type a
-  # declaration builds and what values it takes, as the compiler checks it,
-  # and what its step does to a node, as the program runs.
+  # A child node, single or a list's item, from both ends: as the compiler
+  # checks it, and as the program runs.
   module ChildNodes
     # The node type of the child node a declaration gives, if it gives one, and
-    # whether it's a list's item: by the node types its selectors name, or any
-    # node type for a selector naming none.
+    # whether it's a list's item.
     def self.held(
       schema : Domain::Schema?,
       selectors : SelectorChecker,
@@ -51,13 +49,10 @@ module Ctt::Transforming
       )
     end
 
-    # A block, a key or the node type's name: an entry of its own.
     private def self.entry?(value : Syntax::Value, child : Domain::NodeType) : Bool
       value.kind.block? || value.kind.text? || (value.kind.name? && value.text == child.keyword)
     end
 
-    # A key only on a node type declaring an ID, and a node type's name only
-    # its own.
     private def self.check_key(value : Syntax::Value, child : Domain::NodeType, property : String) : Nil
       value.type_name.try do |type|
         next if type.text == child.keyword
@@ -175,7 +170,6 @@ module Ctt::Transforming
       end
     end
 
-    # The item an entry's key names, which it renews.
     private def self.keyed(node : Domain::Node, field : String, entry : Syntax::Value) : Domain::Node?
       key = key_of(entry) || return nil
 
@@ -191,13 +185,12 @@ module Ctt::Transforming
       DuplicateIdError.new(key.position, Domain::Naming.kebab(field), key.text, Domain::Naming.kebab(holder.attribute.to_s))
     end
 
-    # The key an entry gives, `"new"` alone or before a block.
+    # `"new"` alone or before a block.
     private def self.key_of(entry : Syntax::Value) : Syntax::Value?
       entry.kind.text? ? entry : entry.key
     end
 
-    # `remove(select(...))`: the items among the nodes it's given, out of the
-    # tree; every other item keeps its number, and so its ID.
+    # `remove(select(...))`: every other item keeps its number, and so its ID.
     private def self.remove(
       step : Step,
       node : Domain::Node,
@@ -218,8 +211,7 @@ module Ctt::Transforming
     # The value `empty` leaves a list, as inspect reads it.
     EMPTIED = "[]"
 
-    # `empty` or `none` on a list: its items out of the tree; on a list
-    # already empty, or none at all for `none`, it changes nothing.
+    # `empty` or `none` on a list.
     private def self.clear(
       step : Step,
       node : Domain::Node,

@@ -1,8 +1,7 @@
 module Ctt::Transforming
   record ResolvedOrder, tier : String, level : String, offset : Int32, global : Bool
 
-  # Tiers and levels, in order, and how a resolved order turns into a sortable
-  # value and a name.
+  # Tiers and levels, in order.
   class Layers
     # The built-in entries, and the order a rule with none takes.
     TIERS    = ["main"]
@@ -68,7 +67,7 @@ module Ctt::Transforming
       "#{letters}#{"%+05d" % order.offset}"
     end
 
-    # An entry on its axis, defined again moved; a name on both axes fails.
+    # An entry defined again moves.
     private def place(entry : Syntax::LayerEntry) : Nil
       tier = entry.axis == AXIS_TIER
       list, other = tier ? {@tiers, @levels} : {@levels, @tiers}
@@ -96,8 +95,7 @@ module Ctt::Transforming
       next_to(list, entry, index, 0)
     end
 
-    # Right after or before the entry the index names, `shift` 1 or 0 past
-    # it; with no such entry, last, warned at the name.
+    # Right after or before the entry the index names, `shift` 1 or 0 past it.
     private def next_to(
       list : Array(String),
       entry : Syntax::LayerEntry,

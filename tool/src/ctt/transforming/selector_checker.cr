@@ -2,7 +2,6 @@ module Ctt::Transforming
   # Checks a rule's selectors against the schema: their node types, and the
   # attributes their selectors read.
   class SelectorChecker
-    # A compound naming no node type, as `*` writes it.
     ANY_NODE_TYPE = "*"
 
     @node_types : Set(String)
@@ -16,7 +15,6 @@ module Ctt::Transforming
 
     # A pseudo-node, an attribute as a part, steps to the node it holds;
     # ending a rule's selector, it gives `content`, which isn't built yet.
-    # Node types come from the schema.
     def check(rule : Syntax::Rule) : Nil
       rule.selectors.each do |selector|
         selector.compounds.last.pseudo_node.try do |part|
@@ -56,7 +54,6 @@ module Ctt::Transforming
       nil
     end
 
-    # The node type a compound names: `class`, or `*` for any.
     def self.node_type_of(compound : Syntax::Compound) : String
       compound.simple_selectors.find(&.is_a?(Selectors::TypeSelector)).try(&.name) || ANY_NODE_TYPE
     end
@@ -66,7 +63,6 @@ module Ctt::Transforming
       check_node_types(selector)
     end
 
-    # Node types come from the schema; `*` is any, and needs no selector.
     private def check_node_types(selector : Syntax::Selector) : Nil
       selector.compounds.each_with_index do |compound, at|
         check_node_types(compound.simple_selectors)

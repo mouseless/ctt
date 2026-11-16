@@ -3,10 +3,8 @@ module Ctt::Parsing
   # combinators, a compound selector a type selector, its subtype selectors
   # and a pseudo-node.
   class SelectorListParser
-    # Combinators not built yet: `~`.
     UNBUILT_COMBINATORS = {TokenKind::Tilde}
-    # The combinators written as a symbol, each by its record; a space is
-    # `Syntax::Descendant`.
+    # A space is `Syntax::Descendant`.
     COMBINATORS = {
       TokenKind::Greater => Syntax::Child.new.as(Syntax::Combinator),
       TokenKind::Arrow   => Syntax::Cross.new.as(Syntax::Combinator),
@@ -15,7 +13,6 @@ module Ctt::Parsing
     def initialize(@parsers : ParserRegistry)
     end
 
-    # Complex selectors, separated by commas.
     def parse : Array(Syntax::Selector)
       selectors = [parse_complex_selector]
       while cursor.accept?(TokenKind::Comma)
@@ -33,8 +30,7 @@ module Ctt::Parsing
       selector
     end
 
-    # `<complex-selector>`: compound selectors joined by a space, or by `>`,
-    # which may also open a nested rule's selector.
+    # `<complex-selector>`; `>` may also open a nested rule's selector.
     private def parse_complex_selector : Syntax::Selector
       start = cursor.index
       first = cursor.accept?(TokenKind::Greater) ? Syntax::Child.new : Syntax::Descendant.new
@@ -62,7 +58,7 @@ module Ctt::Parsing
       Syntax::Selector.new(compounds, cursor.text_since(start))
     end
 
-    # `<compound-selector>`; `combinator`, how it joins the one before.
+    # `<compound-selector>`
     private def parse_compound_selector(combinator : Syntax::Combinator) : Syntax::Compound
       start = cursor.current
       type = type_selector_start? ? cursor.advance : nil
@@ -73,7 +69,7 @@ module Ctt::Parsing
         raise TypeAfterAmpersandError.new(cursor.current.position, cursor.current.text)
       end
       simple_selectors = [] of Selectors::SimpleSelector
-      # The type selector names the node's type; `*` is any.
+      # `*` is any type.
       simple_selectors << Selectors::TypeSelector.new(type.text, type.position) if type && type.kind.name?
       while @parsers.subtype_selector.start?
         break if cursor.current.spaced && (type || ampersand || !simple_selectors.empty?)
@@ -90,8 +86,8 @@ module Ctt::Parsing
       Syntax::Compound.new(simple_selectors, start.position, pseudo_node, combinator, ampersand)
     end
 
-    # `<pseudo-node>`: `::name`, an attribute as a part of its node;
-    # `::name(subtype-selectors)`, its positions, isn't built yet.
+    # `<pseudo-node>`: `::name`; `::name(subtype-selectors)`, its positions,
+    # isn't built yet.
     private def parse_pseudo_node : Syntax::PseudoNode
       marker = cursor.advance
       name = cursor.expect_attached_name(marker)

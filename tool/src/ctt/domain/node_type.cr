@@ -5,8 +5,8 @@ module Ctt::Domain
   # fill missing required fields on load, `fields` are every property it
   # declares, `types` the JSON Schema types of those that say, and `required`
   # the fields a node must hold by the run's end, each with where it's declared:
-  # a sheet's position, or a schema file. `marks` are the fields that are marks.
-  # `items` are its lists of primitives, each with its items' types. `id_name`
+  # a sheet's position, or a schema file. `items` are its lists of primitives,
+  # each with its items' types. `id_name`
   # is the attribute holding a node's ID, as a sheet names it.
   record NodeType, name : String, children : Array({String, String}), references : Hash(String, String),
     defaults : Hash(String, JSON::Any), id_name : String, fields : Array(String) = [] of String,
@@ -14,25 +14,20 @@ module Ctt::Domain
     required : Hash(String, Position | String) = {} of String => Position | String,
     marks : Array(String) = [] of String, nodes : Hash(String, String) = {} of String => String,
     items : Hash(String, Array(String)) = {} of String => Array(String) do
-    # The field holding a node's ID, if the node type declares it.
     def id_field : String?
       field(id_name)
     end
 
-    # The key a node's ID goes under, declared or not.
     def id_key : String
       id_field || Naming.camel(id_name)
     end
 
-    # A node's given ID in its JSON; none where the node type declares no ID, or
-    # the node lacks one.
     def given_id(json : Hash(String, JSON::Any)) : String?
       field = id_field || return nil
 
       json[field]?.try(&.as_s?)
     end
 
-    # Whether a sheet's name is the ID attribute.
     def id?(name : String) : Bool
       Naming.key(name) == Naming.key(id_name)
     end
@@ -51,17 +46,14 @@ module Ctt::Domain
       field(name).try { |found| marks.includes?(found) } || false
     end
 
-    # The node type of the child nodes a field holds, one or a list.
     def held(field : String) : String?
       nodes[field]? || children.find(&.[0].==(field)).try(&.[1])
     end
 
-    # Whether a field holds a list of child nodes.
     def list?(field : String) : Bool
       children.any?(&.[0].==(field))
     end
 
-    # Whether the attribute holds child nodes, one or a list.
     def node?(name : String) : Bool
       field(name).try { |found| held(found) } ? true : false
     end

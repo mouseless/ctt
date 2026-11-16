@@ -69,7 +69,6 @@ module Ctt::Transforming
       node.field(name).try { |value| log(node, TraceEntry.new(FROM_TREE, name, nil, nil, [] of Int32, value.to_json)) }
     end
 
-    # What a step did to a node, if recording.
     def record(node : Domain::Node, step : Step, verb : String, value : String? = nil, unchanged : Bool = false) : Nil
       return unless recording?
 

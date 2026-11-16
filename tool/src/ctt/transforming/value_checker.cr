@@ -38,8 +38,6 @@ module Ctt::Transforming
       true
     end
 
-    # What a declaration gives: its value, or several as a list; a call's
-    # arguments, for the step to run.
     def self.given(declaration : Syntax::Declaration) : JSON::Any
       values = declaration.values
       values = values.first.args if values.first.kind.call?
