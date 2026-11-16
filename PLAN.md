@@ -3,13 +3,15 @@
 The item in progress, from the language maturization milestone of
 [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** Spec now, built later, its first task.
+**Pick up here:** first, `05-cross-link/003-quoted-ref`'s rewrite once its
+rename is staged: its `tool/spec/cli/format_spec.cr` entry still passes
+`Dotted\.Name` to `--id`, which names no node now; switch it to
+`` `parents/[id]` ``. Then Spec now, built later, its first task.
 
-Parked 2026-11-15 without a grammar probe run: since the last one, built
-behaviour changed only in options no probe task reaches (`--version` added;
-`--functions`, `--timeout` and `--skip-functions` removed) and in Windows
-portability; this session settled designs and edited docs and the coverage
-sheets, no code. The Closing section runs one.
+Parked 2026-11-17 without a grammar probe run: built behaviour changed a lot
+(lists as values, child nodes, refs and relations as maps, keys, `append()`,
+ref IDs with `/`), but this item still changes it; the Closing section runs one
+once it settles.
 
 ## ctt: Source Gaps
 
