@@ -24,3 +24,9 @@ expected:
       - id: twice
         first: a
         second: b
+    - id: Typed
+      children:
+      - first: typed
+      - id: named
+        second: named
+      - id: bare

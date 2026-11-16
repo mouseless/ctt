@@ -300,10 +300,11 @@ error at its line and column. `Tree.mismatches` checks each text's values
 against the schema before the merge, so a wrong type points at its own file or
 block.
 
-The merge matches items by ID only where their type declares it, and a list
-holding an ID twice in one text is an error (`Tree.duplicates`). Each step, the
-schema then the tree, collects every error it finds and stops the run after it
-(`Errors.fail`), so a broken schema never reads the tree.
+The merge matches items by ID only where their type declares it, and two child
+nodes of one node holding one ID in one text are an error (`Tree.duplicates`),
+so a ref ID names one node. Each step, the schema then the tree, collects every
+error it finds and stops the run after it (`Errors.fail`), so a broken schema
+never reads the tree.
 
 `Schema` reads the JSON Schema:
 
@@ -352,7 +353,8 @@ block:
 - it goes last in `nodes`
 - it gets its required defaults only when `auto` builds it
 - a key gives it its ID (`Node#give_id`), and in a list renews the item holding
-  that ID instead of adding one (`ChildNodes.keyed`)
+  that ID instead of adding one (`ChildNodes.keyed`); one another attribute's
+  child node holds fails (`ChildNodes.taken`)
 - a renewal keeps the node, dropping what the tree held for it, its child nodes
   too (`ChildNodes.renew`), while what rules gave it stays (`Node#ruled`,
   `Node#built?`)

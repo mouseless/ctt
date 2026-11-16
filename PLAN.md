@@ -3,7 +3,7 @@
 The item in progress, from the language maturization milestone of
 [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** the child node map's leftovers, the first task.
+**Pick up here:** lists as values, its first task, specs first.
 
 Parked 2026-11-15 without a grammar probe run: since the last one, built
 behaviour changed only in options no probe task reaches (`--version` added;
@@ -28,11 +28,6 @@ route is built in cttt.
 
 What's built changes, so lang/, the specs and the code change together, TDD:
 
-- [ ] Child node map leftovers: a node type's name before a block
-  (`tag { ... }`) or after a key (`"new" tag;`), in docs but neither built nor
-  in a case; and `ambiguous-ref`, gone from the spec, still reachable when two
-  attributes of one node hold one ID (a single child node and a list's item),
-  as a ref ID doesn't name the attribute.
 - [ ] A list of refs or relations is a map too, as child nodes are, keyed by
   the ref ID of the node each names: `select()` sets an entry per node, a node
   named twice kept once. So `*` makes a list of values (a primitive, a mark's)

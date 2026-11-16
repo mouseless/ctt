@@ -1,4 +1,4 @@
-/* CASE: A node's ID never goes in its block, and a key goes only to a node type declaring an ID. */
+/* CASE: A node's ID never goes in its block, a key goes only to a node type declaring an ID, and a node type's name is only the list's own. */
 
 @source schema {
   parents: parent*;
@@ -24,4 +24,6 @@
   parent { children: { id: "new"; } }
 
   parent { tags: "new" { text: "New"; } }
+
+  parent { children: tag {} }
 }

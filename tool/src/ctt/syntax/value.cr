@@ -10,8 +10,10 @@ module Ctt::Syntax
     # `remove("Sale")`: a function, `text` its name, with its `args`;
     # `select(...)` takes `selectors` instead.
     Call
-    # `{ ... }`: a child node, its declarations the declaration's block, its
-    # key, `"new" { ... }`, its one arg.
+    # `{ ... }`: a child node, its declarations the declaration's block; its
+    # key, `"new" { ... }`, and its node type's name, `tag { ... }`, its
+    # args. A key with a type and no block, `"new" tag`, is text, its type
+    # its arg.
     Block
   end
 
@@ -24,7 +26,12 @@ module Ctt::Syntax
 
     # A block's key, the ID its node takes.
     def key : Value?
-      args.first? if kind.block?
+      args.find(&.kind.text?) if kind.block?
+    end
+
+    # The node type's name a block or a key gives, `tag { ... }`.
+    def type_name : Value?
+      args.find(&.kind.name?) if kind.block? || kind.text?
     end
 
     # The literal as JSON, the way the tree holds it.

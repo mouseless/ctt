@@ -20,7 +20,8 @@
     { "id": "Built" },
     { "id": "Added", "children": [{ "first": "tree" }] },
     { "id": "Edited" },
-    { "id": "Renewed", "children": [{ "id": "kept", "first": "tree" }] }
+    { "id": "Renewed", "children": [{ "id": "kept", "first": "tree" }] },
+    { "id": "Typed" }
   ]
 }
 
@@ -37,4 +38,7 @@
 
   parent#renewed { children: "kept" { second: "block"; } }                         /* renews the tree's entry in place */
   parent#renewed { children: "twice" { first: "a"; }, "twice" { second: "b"; } }   /* a key twice renews */
+
+  parent#typed { children: child { first: "typed"; }, "named" child { second: "named"; } }   /* the type's name before a block */
+  parent#typed { children: "bare" child; }                                                  /* or after a key */
 }

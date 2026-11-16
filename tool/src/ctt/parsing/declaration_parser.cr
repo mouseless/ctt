@@ -64,37 +64,63 @@ module Ctt::Parsing
       end
     end
 
-    # A node's key and order, if any, up to its `{`.
+    # A node's key, node type's name and order, if any, up to its `{`; a
+    # key and a type with no block, `"new" tag;`, end there.
     private def parse_node(property : String, at : Token) : Syntax::Declaration
-      key = parse_key
+      parts = parse_parts
       order, default = read_suffix
       raise Diagnostics::NotSupportedError.new(at.position, "!default") if default
+      return Syntax::Declaration.new(property, [block(parts)], at.position, order) if cursor.current.kind.left_brace?
 
-      Syntax::Declaration.new(property, [block(key)], at.position, order)
+      cursor.end_statement
+      key = parts.find(&.kind.text?).not_nil!
+
+      Syntax::Declaration.new(property, [key.copy_with(args: parts - [key])], at.position, order)
     end
 
-    # A list's next node, after a comma: its key, if any, up to its `{`.
+    # A list's next node, after a comma: its key and node type's name, if
+    # any, up to its `{`.
     def parse_next_node : Syntax::Value
-      block(parse_key)
+      block(parse_parts)
     end
 
-    # `"new"`, the key before a node's `{`, its ID.
-    private def parse_key : Syntax::Value?
-      @parsers.value.parse if cursor.current.kind.text?
+    # `"new" tag`: the key, the node's ID, then the node type's name, each
+    # optional.
+    private def parse_parts : Array(Syntax::Value)
+      parts = [] of Syntax::Value
+      parts << @parsers.value.parse if cursor.current.kind.text?
+      parts << read_item if type_ahead?(0)
+
+      parts
     end
 
-    private def block(key : Syntax::Value?) : Syntax::Value
-      Syntax::Value.new(Syntax::ValueKind::Block, "{…}", cursor.current.position, key.try { |given| [given] } || [] of Syntax::Value)
+    private def block(parts : Array(Syntax::Value)) : Syntax::Value
+      Syntax::Value.new(Syntax::ValueKind::Block, "{…}", cursor.current.position, parts)
     end
 
-    # A node's `{`, maybe after its key and its order.
+    # A node's `{`, maybe after its key, its node type's name and its order;
+    # or a key and a type alone, `"new" tag;`.
     private def node_ahead? : Bool
-      offset = cursor.current.kind.text? ? 1 : 0
+      keyed = cursor.current.kind.text?
+      offset = keyed ? 1 : 0
+      if type_ahead?(offset)
+        return true if keyed && cursor.peek(offset + 1).kind.in?(NODE_ENDS)
+
+        offset += 1
+      end
       while cursor.peek(offset).kind.order?
         offset += 1
       end
 
       cursor.peek(offset).kind.left_brace?
+    end
+
+    # Where a key and a type with no block end.
+    NODE_ENDS = {TokenKind::Semicolon, TokenKind::RightBrace}
+
+    # A node type's name, not a call.
+    private def type_ahead?(offset : Int32) : Bool
+      cursor.peek(offset).kind.name? && !cursor.peek(offset + 1).kind.left_paren?
     end
 
     # A declaration starts with its property's path, `name.name`, then `:`;

@@ -136,14 +136,19 @@ class { & > method { rank: 1; } }
 
 ## `duplicate-id`
 
-A tree loading two items with one ID into a list, which is a map keyed by ID
-([Declaration](declaration.md#a-list-of-child-nodes)), as overloads might be:
+Two child nodes of one node with one ID, in one list or across its attributes,
+as a ref ID would name both, so a ref couldn't point at one
+([Declaration](declaration.md#a-list-of-child-nodes)): a tree loading them, as
+overloads might be, or a key a rule gives that another attribute's child node
+holds.
 
 ```json
 {
   "classes": [
     {
       "id": "Order",
+      "uiData": { "id": "main" },
+      "tags": [{ "id": "main" }],
       "methods": [{ "id": "Cancel" }, { "id": "Cancel" }]
     }
   ]
@@ -151,16 +156,19 @@ A tree loading two items with one ID into a list, which is a map keyed by ID
 ```
 
 ```text
+source.json: error: 'tags' can't hold 'main', which 'ui-data' holds [duplicate-id]
 source.json: error: 'methods' already has an item 'Cancel' [duplicate-id]
 ```
 
-Give each item its own ID, e.g. an overload its index:
+Give each child node its own ID, e.g. an overload its index:
 
 ```json
 {
   "classes": [
     {
       "id": "Order",
+      "uiData": { "id": "main" },
+      "tags": [{ "id": "sale" }],
       "methods": [{ "id": "Cancel" }, { "id": "Cancel1" }]
     }
   ]
@@ -816,6 +824,7 @@ A value of a type its attribute doesn't take:
 - given by a rule, `remove()`'s included, or read from a tree
 - JSON given to a single-value attribute neither typed `json` nor a node
 - a node's block given to an attribute holding data
+- a node type's name, before a block or after a key, not the list's own
 - `empty` given to a boolean, an enum, a union or a single ref, which have no
   empty value
 
@@ -828,6 +837,7 @@ page { page-size: 1.5; }
 locale { aliases: remove(1); }
 badge { severity: empty; }
 badge { visible: { text: "x"; } }
+class#order { tags: badge {} }
 ```
 
 ```text
@@ -836,6 +846,7 @@ main.ctts:2:19: error: 'page-size' takes an integer, not 1.5 [type-mismatch]
 main.ctts:3:26: error: 'aliases' takes a string, not a number [type-mismatch]
 main.ctts:4:19: error: 'severity' is an enum and has no empty value [type-mismatch]
 main.ctts:5:18: error: 'visible' takes a boolean, not a node [type-mismatch]
+main.ctts:6:21: error: 'tags' takes a tag, not a badge [type-mismatch]
 ```
 
 Give a value of the attribute's type ([Attribute](attribute.md)):
@@ -846,6 +857,7 @@ page { page-size: 20; }
 locale { aliases: remove("en"); }
 badge { severity: "low"; }
 badge { visible: false; }
+class#order { tags: tag {} }
 ```
 
 ## `unexpected-character`

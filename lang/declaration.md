@@ -248,6 +248,14 @@ one given twice in a declaration too. A key goes only to a node type declaring
 an ID, [never](errors.md#generated-id) one whose IDs are all generated, and an
 ID inside a block is an [error](errors.md#id-edited).
 
+A node's children each have their own ID, across all its attributes, as an HTML
+page's `id`s do, so a ref ID names one node: a key another attribute's child
+node holds is a [duplicate](errors.md#duplicate-id), never a renewal:
+
+```css
+class#order { ui-data: "main"; tags: "main"; }   /* error: ui-data holds main */
+```
+
 A rule edits or [removes](function.md#remove) an entry by selecting it, a source
 rule or a [map rule](target.md#map-rules), whose lists hold source nodes as
 `select()` gives them; a target rule never does:

@@ -122,8 +122,8 @@ node comes with its `type`.
 
 A tree loads through its schema: an undeclared attribute is dropped, a `null` is
 missing, a value of the wrong type is a `type-mismatch`, a tree with no schema
-`missing-schema`. A ref naming no node is dropped; two items with one ID in a
-list are `duplicate-id`.
+`missing-schema`. A ref naming no node is dropped; two children of one node
+with one ID, in one list or across its attributes, are `duplicate-id`.
 
 ## Selectors
 

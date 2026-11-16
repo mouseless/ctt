@@ -48,7 +48,7 @@ module Ctt::Loading
       read[1..].each { |_, json| Domain::Merge.merge(merged, json, schema) }
 
       begin
-        Domain::Tree.from_json(merged, schema, read.first[0].origin || first).tap(&.source=(first.to_s))
+        Domain::Tree.from_json(merged, schema).tap(&.source=(first.to_s))
       rescue error : ArgumentError
         raise Diagnostics::TreeError.new(first.to_s, error.message.to_s)
       end
@@ -69,8 +69,8 @@ module Ctt::Loading
 
     # A text's lists holding an ID twice, each an error at the text.
     private def duplicates(text : JsonText, json : JSON::Any, schema : Domain::Schema) : Array(Error)
-      Domain::Tree.duplicates(json, schema).map do |field, id|
-        Transforming::DuplicateIdError.new(text.origin || text.shown, field, id).as(Error)
+      Domain::Tree.duplicates(json, schema).map do |field, id, holder|
+        Transforming::DuplicateIdError.new(text.origin || text.shown, field, id, holder).as(Error)
       end
     end
 

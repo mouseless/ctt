@@ -3,10 +3,6 @@ require "../error"
 module Ctt::Domain
   include ErrorMacros
 
-  # A ref naming several nodes, at the tree that names it.
-  located_error AmbiguousRefError, id : String, count : Int32, node_type : String, field : String,
-    message: "'#{id}' names #{count} #{node_type}s, so '#{field}' can't point at one"
-
   # A `$ref` pointing outside its schema's document, at the file.
   located_error ExternalRefError, ref : String, message: "'#{ref}' is outside this schema"
 

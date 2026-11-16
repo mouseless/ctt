@@ -1,4 +1,4 @@
-/* CASE: A block's node fails without a required attribute, or as a second block for one child node. */
+/* CASE: A block's node fails without a required attribute, as a second block for one child node, or with a key another attribute's child node holds. */
 
 @source schema {
   parents: parent*;
@@ -7,6 +7,8 @@
     id: string;
     built: built?;
     single: child?;
+    held: child?;
+    children: child*;
   }
 
   child { id: string?; }
@@ -24,4 +26,7 @@
   parent { built: {} }   /* leaves out a required attribute */
 
   parent { single: {}, {}; }   /* two blocks for one child node */
+
+  parent { held: "main"; }
+  parent { children: "main"; }   /* held holds main */
 }

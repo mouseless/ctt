@@ -48,17 +48,6 @@ module Ctt::Transforming
         return errors << WrongNodeTypeError.new(value.position, step.name, node_type, wrong)
       end
 
-      if twin = targets.find { |target| !target.twins.empty? }
-        count = twin.twins.size + 1
-        return errors << Domain::AmbiguousRefError.new(
-          value.position,
-          twin.ref_id,
-          count,
-          twin.node_type.keyword,
-          step.name,
-        )
-      end
-
       targets = node.referenced(field) | targets if list
       ids = targets.map { |target| JSON::Any.new(target.ref_id) }
       given = list ? JSON::Any.new(ids) : (ids.first? || JSON::Any.new(nil))

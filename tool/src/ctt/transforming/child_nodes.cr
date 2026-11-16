@@ -39,7 +39,7 @@ module Ctt::Transforming
         function = Functions::LISTS[value.text]? || raise unbuilt
         return function.check(declaration, list ? [child.keyword] : nil, selectors, nodes: true)
       end
-      declaration.values.each { |each| check_key(each, child) }
+      declaration.values.each { |each| check_key(each, child, declaration.property) }
       return if declaration.values.all? { |each| entry?(each, child) }
       return if ValueChecker.auto?(value) || value.kind.null? || value.kind.empty?
 
@@ -56,8 +56,15 @@ module Ctt::Transforming
       value.kind.block? || value.kind.text? || (value.kind.name? && value.text == child.keyword)
     end
 
-    private def self.check_key(value : Syntax::Value, child : Domain::NodeType) : Nil
-      key = value.kind.text? ? value : value.key || return
+    # A key only on a node type declaring an ID, and a node type's name only
+    # its own.
+    private def self.check_key(value : Syntax::Value, child : Domain::NodeType, property : String) : Nil
+      value.type_name.try do |type|
+        next if type.text == child.keyword
+
+        raise TypeMismatchError.new(type.position, property, [child.keyword], Domain::Naming.article(type.text))
+      end
+      key = key_of(value) || return
       return if child.id_field
 
       raise GeneratedIdError.new(key.position, child.keyword, key.text)
@@ -77,7 +84,7 @@ module Ctt::Transforming
       field = node.node_type.field(step.name) || return
       node_type = tree.schema.try(&.node_types[node.node_type.held(field) || return]?) || return
       values = step.declaration.values
-      return list(step, node, field, node_type, tree, index, trace) if node.node_type.list?(field)
+      return list(step, node, field, node_type, tree, index, trace, errors) if node.node_type.list?(field)
 
       if values.size > 1
         return errors << TooManyValuesError.new(step.declaration.value.position, step.name, values.size, node)
@@ -87,6 +94,7 @@ module Ctt::Transforming
       cleared = step.value.try(&.raw.nil?)
       return trace.record(node, step, Output::Explainer::ADDED, unchanged: true) if step.auto && existing
       return trace.record(node, step, Output::Explainer::REMOVED, unchanged: true) if cleared && !existing
+      taken(node, field, step.declaration.value).try { |error| return errors << error }
 
       if existing && !cleared
         renew(existing, tree, index)
@@ -109,7 +117,7 @@ module Ctt::Transforming
 
     # A key, `"main" { ... }` or `"main"` alone, gives the node its ID.
     private def self.key(child : Domain::Node, value : Syntax::Value, index : NodeIndex) : Nil
-      key = (value.kind.text? ? value : value.key) || return
+      key = key_of(value) || return
       was = child.given_id_key
       child.give_id(key.text)
       index.rename(child, was)
@@ -139,6 +147,7 @@ module Ctt::Transforming
       tree : Domain::Tree,
       index : NodeIndex,
       trace : Trace,
+      errors : Array(Error),
     ) : Nil
       if step.auto
         return trace.record(node, step, Output::Explainer::ADDED, unchanged: true) if node.json.has_key?(field)
@@ -151,6 +160,9 @@ module Ctt::Transforming
       return clear(step, node, field, tree, index, trace) if value.kind.empty? || value.kind.null?
 
       step.declaration.values.each do |entry|
+        if error = taken(node, field, entry)
+          next errors << error
+        end
         if existing = keyed(node, field, entry)
           renew(existing, tree, index)
           existing.blocks << entry.position
@@ -165,9 +177,23 @@ module Ctt::Transforming
 
     # The item an entry's key names, which it renews.
     private def self.keyed(node : Domain::Node, field : String, entry : Syntax::Value) : Domain::Node?
-      key = (entry.kind.text? ? entry : entry.key) || return nil
+      key = key_of(entry) || return nil
 
       node.items(field).find { |item| item.given_id == key.text }
+    end
+
+    # An entry's key another attribute's child node holds, as the node's
+    # children each have their own ID.
+    private def self.taken(node : Domain::Node, field : String, entry : Syntax::Value) : DuplicateIdError?
+      key = key_of(entry) || return nil
+      holder = node.children.find { |child| child.attribute != field && child.given_id == key.text } || return nil
+
+      DuplicateIdError.new(key.position, Domain::Naming.kebab(field), key.text, Domain::Naming.kebab(holder.attribute.to_s))
+    end
+
+    # The key an entry gives, `"new"` alone or before a block.
+    private def self.key_of(entry : Syntax::Value) : Syntax::Value?
+      entry.kind.text? ? entry : entry.key
     end
 
     # `remove(select(...))`: the items among the nodes it's given, out of the

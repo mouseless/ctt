@@ -1,7 +1,13 @@
 expected:
-  code: duplicate-id
+- code: duplicate-id
   file: main.ctts
-  line: 14
+  line: 15
   column: 14
   severity: error
   message: "'children' already has an item 'twin'"
+- code: duplicate-id
+  file: main.ctts
+  line: 15
+  column: 14
+  severity: error
+  message: "'children' can't hold 'twin', which 'held' holds"

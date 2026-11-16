@@ -127,12 +127,6 @@ module Ctt::Domain
       owner.try(&.children) || roots
     end
 
-    # The other attached nodes its ref ID names too, as an overload's twin
-    # does.
-    def twins : Array(Node)
-      siblings.select { |sibling| !sibling.same?(self) && sibling.attached? && sibling.ref_id == ref_id }
-    end
-
     # The items in an attribute's list, by its key.
     def items(attribute : String) : Array(Node)
       children.select { |child| child.attribute == attribute && child.item }

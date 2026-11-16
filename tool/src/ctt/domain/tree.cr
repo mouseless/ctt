@@ -15,24 +15,23 @@ module Ctt::Domain
     # What read it, so it can be read again as a copy.
     property schema : Schema? = nil
 
-    # `at` is where the JSON came from, for a ref's errors.
-    def initialize(@json : Hash(String, JSON::Any), @roots : Array(Node), at : Position | String = "")
+    def initialize(@json : Hash(String, JSON::Any), @roots : Array(Node))
       roots.each(&.roots=(roots))
       @nodes = roots.flat_map(&.self_and_descendants)
       @nodes.each_with_index { |node, index| node.index = index }
-      resolve_references(at)
+      resolve_references
     end
 
     # A ref names a node by its ref ID, a list of refs one per item; one
     # naming two nodes (overloads) is an error, one naming nothing is
     # dropped, as `none` would.
-    private def resolve_references(at : Position | String) : Nil
-      by_id = nodes.group_by(&.ref_id)
+    private def resolve_references : Nil
+      by_id = nodes.index_by(&.ref_id)
       nodes.each do |node|
         node.node_type.references.each_key do |field|
           value = node.json[field]? || next
           ids = value.as_a?.try(&.compact_map(&.as_s?)) || [value.as_s? || next]
-          targets = ids.compact_map { |id| target(by_id, id, field, at) }
+          targets = ids.compact_map { |id| target(by_id, id) }
           if value.as_a?
             node.json[field] = JSON::Any.new(targets.map { |target| JSON::Any.new(target.ref_id) })
           elsif targets.empty?
@@ -43,13 +42,9 @@ module Ctt::Domain
       end
     end
 
-    private def target(by_id : Hash(String, Array(Node)), id : String, field : String, at : Position | String) : Node?
-      found = by_id[id]? || return nil
-      if found.size > 1
-        raise AmbiguousRefError.new(at, id, found.size, found.first.node_type.keyword, Naming.kebab(field))
-      end
-
-      found.first
+    # A node's children each have their own ID, so a ref ID names one node.
+    private def target(by_id : Hash(String, Node), id : String) : Node?
+      by_id[id]?
     end
 
     def self.empty : Tree
@@ -57,7 +52,7 @@ module Ctt::Domain
     end
 
     def self.read(text : String, shown : String, schema : Schema) : Tree
-      from_json(JSON.parse(text), schema, shown)
+      from_json(JSON.parse(text), schema)
     rescue error : JSON::ParseException
       raise Diagnostics::InvalidJsonError.new(
         Position.new(shown, error.line_number, error.column_number),
@@ -67,11 +62,11 @@ module Ctt::Domain
       raise Diagnostics::TreeError.new(shown, error.message.to_s)
     end
 
-    def self.from_json(json : JSON::Any, schema : Schema, at : Position | String = "") : Tree
+    def self.from_json(json : JSON::Any, schema : Schema) : Tree
       root = json.as_h
       declared(root, schema.root)
       fill(root, schema.root)
-      new(root, children(root, schema.root, schema, nil), at).tap(&.schema=(schema))
+      new(root, children(root, schema.root, schema, nil)).tap(&.schema=(schema))
     end
 
     # Every value whose JSON type its attribute doesn't take: the attribute,
@@ -105,10 +100,11 @@ module Ctt::Domain
       end
     end
 
-    # The lists of a JSON tree holding an ID twice, each by its attribute
-    # and the ID, as a list is a map keyed by ID.
-    def self.duplicates(json : JSON::Any, schema : Schema) : Array({String, String})
-      found = [] of {String, String}
+    # The child nodes of a JSON tree holding an ID another child node of
+    # their node holds, as a ref ID names one node: each by its attribute,
+    # the ID, and the attribute holding the first, nil in the same list.
+    def self.duplicates(json : JSON::Any, schema : Schema) : Array({String, String, String?})
+      found = [] of {String, String, String?}
       json.as_h?.try { |root| duplicates(root, schema.root, schema, found) }
 
       found
@@ -118,14 +114,18 @@ module Ctt::Domain
       object : Hash(String, JSON::Any),
       node_type : NodeType,
       schema : Schema,
-      found : Array({String, String}),
+      found : Array({String, String, String?}),
     ) : Nil
+      holders = {} of String => String
       object.each do |field, value|
         held = held(node_type, field, value, schema)
-        seen = Set(String).new
         held.each do |child, node|
           id = child.given_id(node) || next
-          found << {Naming.kebab(field), id} unless value.as_a?.nil? || seen.add?(id)
+          if holder = holders[id]?
+            found << {Naming.kebab(field), id, holder == field ? nil : Naming.kebab(holder)}
+          else
+            holders[id] = field
+          end
         end
         held.each { |child, node| duplicates(node, child, schema, found) }
       end

@@ -22,7 +22,10 @@ module Ctt::Transforming
   end
 
   # A list item given an ID another item of the list holds.
-  located_error DuplicateIdError, field : String, id : String, message: "'#{field}' already has an item '#{id}'"
+  # Two child nodes of one node with one ID: in a list, or across its
+  # attributes, `holder` holding the first.
+  located_error DuplicateIdError, field : String, id : String, holder : String? = nil,
+    message: holder ? "'#{field}' can't hold '#{id}', which '#{holder}' holds" : "'#{field}' already has an item '#{id}'"
   # `.x` on primitive data, `held` saying what, and on which node type in a
   # warning: "a number on method".
   sheet_error ExtensionSelectorError, name : String, held : String,

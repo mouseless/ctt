@@ -60,8 +60,8 @@ and a selector on it matches when one item passes, as on any list
 ```
 
 A ref's value is escaped as a ref ID is, so `Order\.Line.Cancel` can't clash
-with `Order.Line.Cancel`. A ref names one node, as a list holds each ID
-[once](errors.md#duplicate-id).
+with `Order.Line.Cancel`. A ref names one node, as a node's children each have
+their own ID [across its attributes](errors.md#duplicate-id).
 
 The run drops a ref naming no node, as if it were `none`, and so a ref to a node
 a rule takes out of the tree: a rule gives a ref only a node or `none`, which
