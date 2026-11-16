@@ -35,22 +35,22 @@ describe "cttt inspect" do
   it "hints at --id when a selector that doesn't parse is a node's ref ID" do
     cwd = CLI_FIXTURES / "98-output" / "009-id-hint"
 
-    actual = cli(["inspect", "source", "Customer.Name"], cwd)
+    actual = cli(["inspect", "source", "Customer/Name"], cwd)
 
     actual.code.should eq(1)
     actual.errors.should eq(
       "selector:1:1: error: expected a selector, found end of file [syntax-error]\n" \
-      "hint: cttt inspect source 'Customer.Name' --id\n",
+      "hint: cttt inspect source 'Customer/Name' --id\n",
     )
   end
 
   it "answers a run that fails only at its end, as a required-missing hint asks" do
     cwd = CLI_FIXTURES / "98-output" / "901-error-hint"
 
-    actual = cli(["inspect", "source", "Order.xa0d529::path", "--id", "--misses"], cwd)
+    actual = cli(["inspect", "source", "Order/xa0d529::path", "--id", "--misses"], cwd)
 
     actual.code.should eq(0)
-    actual.output.should eq("held Order.xa0d529\n- path\n    (no rule gives path)\n")
+    actual.output.should eq("held Order/xa0d529\n- path\n    (no rule gives path)\n")
     actual.errors.should eq("")
   end
 

@@ -58,7 +58,7 @@ Out, `.ctt/source.json`:
 {
   "types": [
     {
-      "id": "Order", "entity": true, "sortBy": "Order.Id", "uiRoute": { "path": "orders" },
+      "id": "Order", "entity": true, "sortBy": "Order/Id", "uiRoute": { "path": "orders" },
       "properties": [{ "id": "Id", "hidden": true }, { "id": "Total" }],
       "methods": [{ "id": "Delete", "dangerous": true }, { "id": "Cancel" }]
     },

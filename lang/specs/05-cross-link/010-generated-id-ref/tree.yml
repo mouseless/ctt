@@ -7,8 +7,8 @@ expected:
       - id: xb7ecd197897c9253
         flag: true
       - flag: false
-      target: Parent.xb7ecd197897c9253
+      target: Parent/xb7ecd197897c9253
     - id: Built
       children:
       - id: x5c9b574c99345bc9
-      target: Built.x5c9b574c99345bc9
+      target: Built/x5c9b574c99345bc9

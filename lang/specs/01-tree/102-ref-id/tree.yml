@@ -8,3 +8,5 @@ expected:
       - id: Child
     - id: Back\Slash
       children: []
+    - id: With/Slash
+      children: []

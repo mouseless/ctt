@@ -1,12 +1,12 @@
-- command: cttt inspect source 'Hundreds.x219eaf' --id
+- command: cttt inspect source 'Hundreds/x219eaf' --id
   expected:
   - nodes:
-    - node: Hundreds.x219eaf57354b9cb2
-    - node: Hundreds.x219eaf026014bc57
+    - node: Hundreds/x219eaf57354b9cb2
+    - node: Hundreds/x219eaf026014bc57
 - command: cttt inspect source 'child#x219eaf'
   expected:
   - nodes:
-    - node: Hundreds.x219eaf57354b9cb2
+    - node: Hundreds/x219eaf57354b9cb2
       names:
       - name: shared
         history:
@@ -14,7 +14,7 @@
           action: edit
           result: applied
           value: true
-    - node: Hundreds.x219eaf026014bc57
+    - node: Hundreds/x219eaf026014bc57
       names:
       - name: shared
         history:
@@ -22,10 +22,10 @@
           action: edit
           result: applied
           value: true
-- command: cttt inspect source 'Hundreds.x219eaf0::first' --id --misses
+- command: cttt inspect source 'Hundreds/x219eaf0::first' --id --misses
   expected:
   - nodes:
-    - node: Hundreds.x219eaf026014bc57
+    - node: Hundreds/x219eaf026014bc57
       names:
       - name: first
         history:

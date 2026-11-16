@@ -5,7 +5,7 @@ node Order
                  i orders get a route
 
 $ cttt inspect source 'held'
-held Order.xa0d529
+held Order/xa0d529
 + path
     M~B+0000 ~~~ "orders" node#order::held > * -> main.ctts:27:11
 + rank

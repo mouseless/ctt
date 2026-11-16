@@ -1,7 +1,7 @@
 - command: cttt inspect source 'child'
   expected:
   - nodes:
-    - node: Nested.x1d3811a8c953b813
+    - node: Nested/x1d3811a8c953b813
       names:
       - name: path
         history:

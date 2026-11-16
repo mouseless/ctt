@@ -5,6 +5,6 @@ expected:
       targets: []
       children:
       - id: A
-        peer: P.B
+        peer: P/B
         marked: true
       - id: B

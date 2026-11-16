@@ -40,8 +40,8 @@ diagnostics:
   line: 10
   column: 5
   severity: error
-  message: "ui-route 'Customer.x9e2ad5' is missing 'path', but the schema requires it"
-  hint: cttt inspect source 'Customer.x9e2ad5::path' --id --misses
+  message: "ui-route 'Customer/x9e2ad5' is missing 'path', but the schema requires it"
+  hint: cttt inspect source 'Customer/x9e2ad5::path' --id --misses
 ```
 
 A key holding its default is left out: `null`, an empty list, `false` for `dry`,

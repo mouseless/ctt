@@ -36,17 +36,15 @@ module Ctt::Domain
       hash ^ (hash >> 33)
     end
 
-    # A ref ID's last ID and what comes before it, at its last '.' not
-    # escaped.
+    # A ref ID's last ID and what comes before it, at its last '/' outside
+    # backticks.
     def self.split_last(ref_id : String) : {String?, String}
       cut = nil
-      escaping = false
+      quoted = false
       ref_id.each_char_with_index do |char, index|
-        if escaping
-          escaping = false
-        elsif char == '\\'
-          escaping = true
-        elsif char == '.'
+        if char == QUOTE
+          quoted = !quoted
+        elsif char == SEPARATOR && !quoted
           cut = index
         end
       end
@@ -55,9 +53,14 @@ module Ctt::Domain
       {ref_id[0, cut], ref_id[cut + 1..]}
     end
 
-    # As a ref ID writes it: a '.' as `\.`, and a '\' as `\\`.
-    def escaped : String
-      text.gsub('\\', "\\\\").gsub('.', "\\.")
+    # A ref ID's separator, and the quote around an ID holding one.
+    SEPARATOR = '/'
+    QUOTE     = '`'
+
+    # As a ref ID writes it: in backticks when it holds a '/', as is
+    # otherwise.
+    def quoted : String
+      text.includes?(SEPARATOR) ? "#{QUOTE}#{text}#{QUOTE}" : text
     end
 
     # As people read it: a generated ID cut to the shortest prefix no other
@@ -86,7 +89,7 @@ module Ctt::Domain
     end
 
     def shown(siblings : Array(Id)) : String
-      return escaped unless generated?
+      return quoted unless generated?
 
       others = siblings.select { |other| other.generated? && other != self }.map(&.text)
       size = GENERATED_PREFIX.size + GENERATED_SHOWN
@@ -100,7 +103,7 @@ module Ctt::Domain
     # Whether one ID of a ref ID, or a selector's `#x`, as written, is this
     # one; a generated one by a prefix of `GENERATED_SHOWN` digits at least.
     def written?(written : String) : Bool
-      return written == escaped unless generated?
+      return written == quoted unless generated?
 
       written.size >= GENERATED_PREFIX.size + GENERATED_SHOWN && text.starts_with?(written)
     end

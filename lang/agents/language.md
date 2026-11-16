@@ -116,10 +116,11 @@ takes a type, never a literal: `mark*` and `mark(false)*` are `invalid-type`.
 A node's ID is its `id` (`@config { source-id: "name"; }` names another), a
 string, read-only (`id-edited`). `[x]` and `attr(x)` read an attribute by its
 name, so under `source-id: "name"` the ID is `[name="Order"]` and `attr(name)`,
-and `id` is any other attribute. Its ref ID joins its ancestors' IDs with `.`,
-escaping a `.` in an ID as `\.`: `Order.Cancel`. A node without one gets a
-generated ID, `x` and 16 hex digits hashed from its place, never reused within a
-list until it's emptied; a message shortens it, e.g. `Order.xd70be5`. Every node
+and `id` is any other attribute. Its ref ID joins its ancestors' IDs with `/`,
+an ID holding a `/` in backticks: `Order/Cancel`, `` Routes/`parents/[id]` ``. A
+node without one gets a generated ID, `x` and 16 hex digits hashed from its
+place, never reused within a list until it's emptied; a message shortens it,
+e.g. `Order/xd70be5`. Every node
 holds its parent in a shadow attribute named after the parent's type, which
 selectors and `attr()` read but no rule gives.
 

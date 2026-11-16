@@ -147,7 +147,7 @@ describe "cttt help" do
   end
 
   it "never reads a heading inside code as a section" do
-    actual = cli(["--agent", "help", "inspect", "--search", "Customer.Delete"], scratch_dir)
+    actual = cli(["--agent", "help", "inspect", "--search", "Customer/Delete"], scratch_dir)
 
     actual.output.should contain("## inspect: Answer ('cttt help inspect')")
     actual.output.should_not contain("## inspect: cttt inspect source")

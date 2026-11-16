@@ -1,9 +1,0 @@
-match: exact
-expected:
-  source:
-    nodes:
-    - id: Dotted.Name
-    - id: Escaped
-      target: Dotted\.Name
-      toDotted: true
-    - id: Unescaped

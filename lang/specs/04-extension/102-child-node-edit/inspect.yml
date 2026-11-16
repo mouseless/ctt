@@ -1,7 +1,7 @@
 - command: cttt inspect source 'parent#edited child'
   expected:
   - nodes:
-    - node: Edited.xaff0d2666743615c
+    - node: Edited/xaff0d2666743615c
       type: child
       names:
       - name: path
@@ -17,7 +17,7 @@
 - command: cttt inspect source 'child' --misses
   expected:
   - nodes:
-    - node: Edited.xaff0d2666743615c
+    - node: Edited/xaff0d2666743615c
       names:
       - name: path
         history:
@@ -32,7 +32,7 @@
           action: init
           result: applied
           value: tree
-    - node: Other.x1cd1a15de82c5dbe
+    - node: Other/x1cd1a15de82c5dbe
       names:
       - name: path
         history:

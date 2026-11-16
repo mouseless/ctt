@@ -8,13 +8,13 @@ expected:
       - id: Second
         marked: true
         reached: true
-      target: Given.Second
+      target: Given/Second
       flag: true
     - id: Changed
       children:
       - id: First
       - id: Second
-      target: Changed.Second
+      target: Changed/Second
     - id: Cleared
       children:
       - id: Only

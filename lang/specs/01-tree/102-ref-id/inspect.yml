@@ -1,7 +1,7 @@
 - command: cttt inspect source 'node'
   expected:
   - nodes:
-    - node: Dotted\.Name
+    - node: Dotted.Name
       names:
       - name: flag
         history:
@@ -11,13 +11,18 @@
           value: true
           rule:
             selectors: ['node#dotted\.name']
-- command: cttt inspect source 'Dotted\.Name.Child' --id
+- command: cttt inspect source 'Dotted.Name/Child' --id
   expected:
   - nodes:
-    - node: Dotted\.Name.Child
+    - node: Dotted.Name/Child
       names: []
-- command: cttt inspect source 'Back\\Slash' --id
+- command: cttt inspect source 'Back\Slash' --id
   expected:
   - nodes:
-    - node: Back\\Slash
+    - node: Back\Slash
+      names: []
+- command: cttt inspect source '`With/Slash`' --id
+  expected:
+  - nodes:
+    - node: '`With/Slash`'
       names: []

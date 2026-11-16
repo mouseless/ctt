@@ -65,7 +65,7 @@ module Ctt::Output
     end
 
     # A node's type and ref ID, light blue, each generated ID in it gray with
-    # its dot, so a given one stands out.
+    # its slash, so a given one stands out.
     private def node_heading(node : Domain::Node) : String
       chain = [node]
       while owner = chain.first.owner
@@ -74,7 +74,7 @@ module Ctt::Output
       runs = [{"#{node.node_type.keyword} ", false}]
       chain.each_with_index do |link, index|
         generated = link.id.generated?
-        runs << {".", generated} if index > 0
+        runs << {Domain::Id::SEPARATOR.to_s, generated} if index > 0
         runs << {link.shown_id, generated}
       end
 

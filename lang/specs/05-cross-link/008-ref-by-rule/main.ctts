@@ -30,17 +30,17 @@
     {
       "id": "Cleared",
       "children": [{ "id": "Only" }],
-      "target": "Cleared.Only"
+      "target": "Cleared/Only"
     },
     {
       "id": "Unmatched",
       "children": [{ "id": "Only" }],
-      "target": "Unmatched.Only"
+      "target": "Unmatched/Only"
     },
     {
       "id": "Dropped",
       "children": [{ "id": "Only" }],
-      "target": "Dropped.Only"
+      "target": "Dropped/Only"
     }
   ]
 }

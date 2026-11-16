@@ -1,4 +1,4 @@
-/* CASE: A dot in an ID is escaped, in a selector and in a ref ID. */
+/* CASE: A dot in an ID is escaped in a selector, as CSS does, never in a ref ID, which joins IDs with a slash and writes one holding a slash in backticks. */
 
 @import source schema "../../source.schema.json";
 
@@ -10,7 +10,8 @@
         { "id": "Child" }
       ]
     },
-    { "id": "Back\\Slash" }
+    { "id": "Back\\Slash" },
+    { "id": "With/Slash" }
   ]
 }
 

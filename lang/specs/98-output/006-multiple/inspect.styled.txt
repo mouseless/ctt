@@ -21,9 +21,9 @@ $ cttt inspect source 'node'
     [gray strike]##INIT## ~~~ [["a"]][/]
 
 $ cttt inspect source 'tag'
-[light-blue]tag Order[/][gray].xda5562[/]
+[light-blue]tag Order[/][gray]/xda5562[/]
 [green]+[/] [magenta]label[/]
     [gray bold]M~B+0000[/] [yellow]~~~[/] [green]"sales"[/] node#order::tags > * → [gray link]main.ctts:27:22[/]
-[light-blue]tag Order[/][gray].x013e01[/]
+[light-blue]tag Order[/][gray]/x013e01[/]
 [green]+[/] [magenta]label[/]
     [gray bold]M~B+0000[/] [yellow]~~~[/] [green]"billing"[/] node#order::tags > * → [gray link]main.ctts:29:22[/]

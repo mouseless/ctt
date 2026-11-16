@@ -14,7 +14,7 @@
 - command: cttt inspect source 'box child::boxed'
   expected:
   - nodes:
-    - node: Boxed.x6ac293d12fc34761.xb020c00f5b36cf8f
+    - node: Boxed/x6ac293d12fc34761/x88a680045746e5ae
       names:
       - name: boxed
         history:

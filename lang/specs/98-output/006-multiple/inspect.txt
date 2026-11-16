@@ -21,9 +21,9 @@ node Other
   X ##INIT## ~~~ ["a"] X
 
 $ cttt inspect source 'tag'
-tag Order.xda5562
+tag Order/xda5562
 + label
     M~B+0000 ~~~ "sales" node#order::tags > * -> main.ctts:27:22
-tag Order.x013e01
+tag Order/x013e01
 + label
     M~B+0000 ~~~ "billing" node#order::tags > * -> main.ctts:29:22

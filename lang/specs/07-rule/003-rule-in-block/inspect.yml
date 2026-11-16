@@ -1,7 +1,7 @@
 - command: cttt inspect source 'tip::path'
   expected:
   - nodes:
-    - node: Parent.x103ae9383a192514.xee9ef6e3cbcb0e37.x5eb999e989661091
+    - node: Parent/x103ae9383a192514/xa6e03060881c4ffc/x6419055fce3abb7b
       names:
       - name: path
         history:
@@ -15,7 +15,7 @@
 - command: cttt inspect source 'leaf::path'
   expected:
   - nodes:
-    - node: Parent.x103ae9383a192514.xee9ef6e3cbcb0e37
+    - node: Parent/x103ae9383a192514/xa6e03060881c4ffc
       names:
       - name: path
         history:
@@ -29,7 +29,7 @@
 - command: cttt inspect source 'leaf::tip'
   expected:
   - nodes:
-    - node: Parent.x103ae9383a192514.xee9ef6e3cbcb0e37
+    - node: Parent/x103ae9383a192514/xa6e03060881c4ffc
       names:
       - name: tip
         history:
@@ -42,7 +42,7 @@
 - command: cttt inspect source 'tip::flag'
   expected:
   - nodes:
-    - node: Parent.x103ae9383a192514.xee9ef6e3cbcb0e37.x5eb999e989661091
+    - node: Parent/x103ae9383a192514/xa6e03060881c4ffc/x6419055fce3abb7b
       names:
       - name: flag
         history:

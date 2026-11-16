@@ -1,0 +1,13 @@
+match: exact
+expected:
+  source:
+    nodes:
+    - id: Dotted.Name
+    - id: parents/[id]
+    - id: ToDotted
+      target: Dotted.Name
+      toDotted: true
+    - id: ToSlashed
+      target: '`parents/[id]`'
+      toSlashed: true
+    - id: Unquoted

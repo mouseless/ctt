@@ -109,7 +109,7 @@ method.api-action([http-method="GET"]):has(> parameter.from-body) {
 ```
 
 ```text
-main.ctts:2:3: error: method 'Orders.Get': a GET action can't take a body [declared-error]
+main.ctts:2:3: error: method 'Orders/Get': a GET action can't take a body [declared-error]
 ```
 
 Change the tree or the rules so that no node matches, here by dropping the GET
@@ -789,7 +789,7 @@ class { label: select(property); }
 ```
 
 ```text
-main.ctts:1:16: error: 'label' takes one property, not 3: 'Order.Id', 'Order.Name', 'Order.Code' [too-many-nodes]
+main.ctts:1:16: error: 'label' takes one property, not 3: 'Order/Id', 'Order/Name', 'Order/Code' [too-many-nodes]
 ```
 
 Pick one with `first()`:
@@ -1012,7 +1012,7 @@ class { label: first(select(method)); }
 ```
 
 ```text
-main.ctts:1:16: error: 'label' takes a property, not method 'Order.Cancel' [wrong-node-type]
+main.ctts:1:16: error: 'label' takes a property, not method 'Order/Cancel' [wrong-node-type]
 ```
 
 Select a node of the type its schema names:

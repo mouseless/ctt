@@ -5,7 +5,7 @@
 
 ```sh
 cttt inspect source 'method#cancel'                       # every attribute of cancel methods
-cttt inspect source Order.Cancel --id                     # one node, by ref ID
+cttt inspect source Order/Cancel --id                     # one node, by ref ID
 cttt inspect source 'method#approve::dangerous' --misses  # why approve isn't dangerous
 cttt inspect source 'class#order ui-route::path'          # one attribute's history
 cttt inspect source '*' --misses > all.log                # everything, for every node
@@ -27,8 +27,8 @@ selector, not a comma list: run it once per selector.
 ## Reading an answer
 
 ```text
-$ cttt inspect source Order.Cancel --id
-method Order.Cancel                     ← the node: type, ref ID
+$ cttt inspect source Order/Cancel --id
+method Order/Cancel                     ← the node: type, ref ID
 + command                               ← an attribute: + it has it, - it doesn't
     M±B+0000 +++ class.entity method#cancel -> rules/domain.ctts:9:3
                  i state changes on entities are commands
@@ -71,7 +71,7 @@ A miss says what the rule expected, in selector syntax:
 
 ```text
 $ cttt inspect source 'class#order ui-route::path'
-ui-route Order.xd70be5
+ui-route Order/xd70be5
 + path
     M~O+0000 ~~~ "orders" class#order ui-route -> rules/overrides.ctts:3:3
   X M~B+0000 ~~~ "order" class.entity ui-route -> rules/domain.ctts:8:3 X
@@ -139,7 +139,7 @@ class Order
 tag Order.sale                          ← an item with its ID given
 + label
 
-tag Order.x8c01e4                       ← one with a generated ID, shortened to the
+tag Order/x8c01e4                       ← one with a generated ID, shortened to the
 + label                                   shortest prefix unique among its
                                           siblings, 6 digits at least
 (stopped at 1000 lines; narrow the selector or raise --limit)
@@ -169,17 +169,17 @@ shortened as in [More](#more), 6 hex digits at least, e.g. `data-table#x5e7a01`:
 ```text
 $ cttt inspect target 'page#orders data-table:method'
 page#orders::component > data-panel::content > data-table#list
-  (method Orders.List)
+  (method Orders/List)
 + rows
     T~B+0000 ~~~ 20 data-table -> rules/theme.ctts:4:3
   X M~B+0000 ~~~ 10 data-table:method -> rules/ui.ctts:20:3 X
 
 $ cttt inspect map 'page#orders data-table:method::columns'
 page#orders::component > data-panel::content > data-table#list::columns
-  (method Orders.List)
-+ property Order.Name
+  (method Orders/List)
++ property Order/Name
     M±B+0000 +++ data-table:method::columns -> rules/map.ctts:3:3
-- property Order.Notes
+- property Order/Notes
     M±B+0000 --- page#orders data-table -> rules/map.ctts:9:3
   X M±B+0000 +++ data-table:method::columns -> rules/map.ctts:3:3 X
 ```
@@ -189,5 +189,5 @@ them:
 
 ```text
 page#orders::component > ... > tab::content > data-table#list
-  (method Orders.List)
+  (method Orders/List)
 ```

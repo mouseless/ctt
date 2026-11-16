@@ -20,7 +20,7 @@
 - command: cttt inspect source 'parent#own child::path'
   expected:
   - nodes:
-    - node: Own.xcdf6ff2dd37eff7b
+    - node: Own/xcdf6ff2dd37eff7b
       names:
       - name: path
         history:

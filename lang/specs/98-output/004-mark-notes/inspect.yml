@@ -6,7 +6,7 @@
     id: false
     misses: true
     nodes:
-    - node: Order.Delete
+    - node: Order/Delete
       type: child
       names:
       - name: dangerous
@@ -26,7 +26,7 @@
             order: M±B+0000
             selectors: ["node.entity child#delete"]
             reason: deleting an entity's child can't be undone
-    - node: Order.Cancel
+    - node: Order/Cancel
       type: child
       names:
       - name: dangerous
@@ -46,7 +46,7 @@
             order: M±B+0000
             selectors: ["node.entity child#delete"]
             reason: deleting an entity's child can't be undone
-    - node: Draft.Delete
+    - node: Draft/Delete
       type: child
       names:
       - name: dangerous
@@ -71,8 +71,8 @@
   expected:
   - truncated: true
     nodes:
-    - node: Order.Delete
-    - node: Order.Cancel
+    - node: Order/Delete
+    - node: Order/Cancel
 - command: cttt inspect source 'child::dangerous' --misses --limit 1000
   expected:
   - truncated: null
@@ -80,6 +80,6 @@
   expected:
   - truncated: true
     nodes:
-    - node: Order.Delete
+    - node: Order/Delete
       names:
       - name: dangerous

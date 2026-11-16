@@ -141,20 +141,21 @@ ui-route#`xd70be5`       /* nothing: backticks match only the whole ID */
 
 ### Ref ID
 
-A ref ID joins the IDs of a node's ancestors and its own with `.`:
+A ref ID joins the IDs of a node's ancestors and its own with `/`:
 
 ```text
 :root
 └─ classes
   └─ Order       ID: Order   Ref ID: Order
     └─ methods
-      └─ Cancel  ID: Cancel  Ref ID: Order.Cancel
+      └─ Cancel  ID: Cancel  Ref ID: Order/Cancel
 ```
 
 > [!NOTE]
 >
-> A `.` in an ID is escaped, `\.`, and a `\` too, `\\`: `Order\.Line.Cancel` is
-> method `Cancel` of type `Order.Line`.
+> A `.` in an ID needs nothing, `Baked/Orm/IEntityContext<Baked.Orm.Parent>`,
+> while an ID holding a `/` goes in backticks, never escaped:
+> `` Routes/`parents/[id]` `` is route `parents/[id]` of `Routes`.
 
 The language builds ref IDs for its own use: rules can't read or match one, and
 one is never exported, except as the value of an exported ref or relation.
@@ -162,7 +163,7 @@ one is never exported, except as the value of an exported ref or relation.
 [`cttt inspect`](../docs/inspect.md)'s `--id` takes one, a generated ID by a
 prefix of 6 hex digits at least, as `#` takes it, and a prefix two siblings
 share names both. A message names a node by its ref ID shortened so, e.g.
-`Order.xd70be5`, and an inspect answer by the whole one.
+`Order/xd70be5`, and an inspect answer by the whole one.
 
 ## Parent
 

@@ -7,7 +7,7 @@
 - `<pass>`: `source` (the only one built).
 - `<selector>`: one sheet selector, not a comma list (`'method#cancel'`), `'*'`
   for every node, each with its `type`, or with `--id` a [ref
-  ID](../../lang/tree.md#ref-id), `Order.Cancel`. A pseudo-node ending it picks
+  ID](../../lang/tree.md#ref-id), `Order/Cancel`. A pseudo-node ending it picks
   one attribute, even on a node lacking it: `'method#cancel::dangerous'`,
   `'type#order > ui-route::path'`. A rule's location in place of the selector,
   `cttt inspect source rules/base.ctts:8:3`, answers for what that rule touched;
@@ -16,14 +16,14 @@
 ## Answer
 
 ```yaml
-# cttt inspect source 'Customer.Delete::dangerous' --id --misses
+# cttt inspect source 'Customer/Delete::dangerous' --id --misses
 answers:
 - target: source
-  selector: Customer.Delete::dangerous
+  selector: Customer/Delete::dangerous
   id: true
   misses: true
   nodes:
-  - node: Customer.Delete
+  - node: Customer/Delete
     type: method
     names:
     - name: dangerous

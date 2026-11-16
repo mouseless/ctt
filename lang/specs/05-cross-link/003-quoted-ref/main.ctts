@@ -1,0 +1,27 @@
+/* CASE: A ref's value names an ID holding a dot as it is, and one holding a slash in backticks, as a ref ID does. */
+
+@source schema {
+  nodes: node*;
+
+  node {
+    id: string;
+    target: ref(node)?;
+    to-dotted: mark?;
+    to-slashed: mark?;
+  }
+}
+
+@source tree {
+  "nodes": [
+    { "id": "Dotted.Name" },
+    { "id": "parents/[id]" },
+    { "id": "ToDotted", "target": "Dotted.Name" },
+    { "id": "ToSlashed", "target": "`parents/[id]`" },
+    { "id": "Unquoted", "target": "parents/[id]" }
+  ]
+}
+
+@source {
+  node[target#dotted\.name] { to-dotted: auto; }
+  node[target#`parents/[id]`] { to-slashed: auto; }   /* Unquoted names parents' [id], which isn't there */
+}

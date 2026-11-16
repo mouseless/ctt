@@ -341,6 +341,10 @@ lacks one:
 owner's ref ID, attribute, index ─▶ FNV-1a ─▶ MurmurHash3's mix ─▶ x + 16 hex digits
 ```
 
+A ref ID joins a node's owners' IDs and its own with `/` (`Node#ref_id`), an ID
+holding one in backticks (`Id#quoted`), so `Id.split_last` cuts it at its last
+`/` outside them.
+
 The mix makes siblings' IDs differ from the first digit, so inspect can show
 them short: each owner shortens its children's once, sorted, each against its
 neighbours (`Id.shortest`, `Node#shown_ids`), until its children change. The

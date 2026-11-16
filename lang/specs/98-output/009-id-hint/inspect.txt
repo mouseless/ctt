@@ -1,7 +1,7 @@
-$ cttt inspect source 'Customer.Name' --id
-child Customer.Name
+$ cttt inspect source 'Customer/Name' --id
+child Customer/Name
   (no rules hit; --misses shows why)
 
-$ cttt inspect source 'Customer.Nope' --id
-Customer.Nope
+$ cttt inspect source 'Customer/Nope' --id
+Customer/Nope
   (nothing matches)

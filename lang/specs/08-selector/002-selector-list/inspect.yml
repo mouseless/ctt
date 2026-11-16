@@ -14,7 +14,7 @@
 - command: cttt inspect source 'child#listed'
   expected:
   - nodes:
-    - node: Other.Listed
+    - node: Other/Listed
       names:
       - name: listed
         history:
@@ -27,7 +27,7 @@
 - command: cttt inspect source 'child#other::listed' --misses
   expected:
   - nodes:
-    - node: Other.Other
+    - node: Other/Other
       names:
       - name: listed
         history:

@@ -40,7 +40,7 @@
 }
 
 @source {
-  parent.marked child#hit { two-compounds: auto; }                 /* Marked.Hit only */
+  parent.marked child#hit { two-compounds: auto; }                 /* Marked/Hit only */
 
-  parent.marked child#hit grandchild { three-compounds: auto; }    /* Marked.Hit's only */
+  parent.marked child#hit grandchild { three-compounds: auto; }    /* Marked/Hit's only */
 }

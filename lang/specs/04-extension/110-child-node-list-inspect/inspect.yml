@@ -21,7 +21,7 @@
 - command: cttt inspect source 'parent child#tree::path'
   expected:
   - nodes:
-    - node: Parent.tree
+    - node: Parent/tree
       names:
       - name: path
         history:
@@ -40,7 +40,7 @@
 - command: cttt inspect source 'child#second::path' --misses
   expected:
   - nodes:
-    - node: Parent.second
+    - node: Parent/second
       names:
       - name: path
         history:

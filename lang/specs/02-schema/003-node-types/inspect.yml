@@ -1,7 +1,7 @@
 - command: cttt inspect source 'inner#selected'
   expected:
   - nodes:
-    - node: Outer.KeepsDefault.Selected
+    - node: Outer/KeepsDefault/Selected
       type: inner
       names:
       - name: given
@@ -13,7 +13,7 @@
 - command: cttt inspect source 'middle'
   expected:
   - nodes:
-    - node: Outer.KeepsDefault
+    - node: Outer/KeepsDefault
       type: middle
       names:
       - name: given
@@ -22,7 +22,7 @@
           action: edit
           result: applied
           value: true
-    - node: Outer.GivenDefault
+    - node: Outer/GivenDefault
       type: middle
       names:
       - name: given

@@ -1,7 +1,7 @@
 - command: cttt inspect source 'child#left'
   expected:
   - nodes:
-    - node: First.Left
+    - node: First/Left
       names:
       - name: path
         history:
@@ -14,7 +14,7 @@
 - command: cttt inspect source 'leaf'
   expected:
   - nodes:
-    - node: Second.Right.x728a7ea0180e3985
+    - node: Second/Right/x206e47506bc74df9
       names:
       - name: path
         history:

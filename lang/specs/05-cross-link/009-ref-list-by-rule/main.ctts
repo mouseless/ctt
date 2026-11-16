@@ -24,12 +24,12 @@
     {
       "id": "Emptied",
       "children": [{ "id": "Only" }],
-      "targets": ["Emptied.Only"]
+      "targets": ["Emptied/Only"]
     },
     {
       "id": "Pruned",
       "children": [{ "id": "Only" }],
-      "targets": ["Pruned.Only"]
+      "targets": ["Pruned/Only"]
     }
   ]
 }

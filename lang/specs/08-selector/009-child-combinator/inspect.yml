@@ -1,7 +1,7 @@
 - command: cttt inspect source 'child::relative'
   expected:
   - nodes:
-    - node: Boxed.x6ac293d12fc34761.xb020c00f5b36cf8f
+    - node: Boxed/x6ac293d12fc34761/x88a680045746e5ae
       names:
       - name: relative
         history:
@@ -14,7 +14,7 @@
 - command: cttt inspect source 'parent#boxed child::stepped' --misses
   expected:
   - nodes:
-    - node: Boxed.x6ac293d12fc34761.xb020c00f5b36cf8f
+    - node: Boxed/x6ac293d12fc34761/x88a680045746e5ae
       names:
       - name: stepped
         history:
@@ -24,7 +24,7 @@
 - command: cttt inspect source 'parent#boxed box::topmost' --misses
   expected:
   - nodes:
-    - node: Boxed.x6ac293d12fc34761
+    - node: Boxed/x6ac293d12fc34761
       names:
       - name: topmost
         history:

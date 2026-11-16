@@ -60,8 +60,8 @@ crosses each, and a selector on it matches when one item passes, as on any list
 }
 ```
 
-A ref's value is escaped as a ref ID is, so `Order\.Line.Cancel` can't clash
-with `Order.Line.Cancel`. A ref names one node, as a node's children each have
+A ref's value is a ref ID, `Order/Cancel`, an ID holding a `/` in backticks
+([Tree](tree.md#ref-id)). A ref names one node, as a node's children each have
 their own ID [across its attributes](errors.md#duplicate-id).
 
 The run drops a ref naming no node, as if it were `none`, and so a ref to a node
@@ -83,7 +83,7 @@ item, and stays, empty if that was its last.
 }
 ```
 
-The tree stores a reference as the node's ref ID, e.g. `"sortBy": "Order.Id"`.
+The tree stores a reference as the node's ref ID, e.g. `"sortBy": "Order/Id"`.
 
 <details>
 <summary>JSON Schema</summary>
@@ -233,7 +233,7 @@ property.label             /* a property that is a label */
 ```
 
 The tree stores a relation as the far end's ref ID, e.g.
-`"label": "Order.Code"`, or an array of them on a to-many. The far end stores
+`"label": "Order/Code"`, or an array of them on a to-many. The far end stores
 its role as `true`, or an object when the role is a node.
 
 <details>

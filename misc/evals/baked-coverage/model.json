@@ -31,16 +31,16 @@
                   "isPublic": true,
                   "isClass": true,
                   "isGenericType": true,
-                  "genericTypeDefinition": "System.Collections.Generic.List<T>",
+                  "genericTypeDefinition": "System/Collections/Generic/List<T>",
                   "genericTypeArguments": [
-                    "Baked.Playground.Orm.Parent"
+                    "Baked/Playground/Orm/Parent"
                   ],
                   "baseType": "object",
                   "baseTypes": [
                     "object"
                   ],
                   "interfaces": [
-                    "System.Collections.IEnumerable"
+                    "System/Collections/IEnumerable"
                   ]
                 },
                 {
@@ -74,9 +74,9 @@
                   "isPublic": true,
                   "isClass": true,
                   "isGenericType": true,
-                  "baseType": "System.Threading.Tasks.Task",
+                  "baseType": "System/Threading/Tasks/Task",
                   "baseTypes": [
-                    "System.Threading.Tasks.Task",
+                    "System/Threading/Tasks/Task",
                     "object"
                   ]
                 }
@@ -98,9 +98,9 @@
               "isInterface": true,
               "isAbstract": true,
               "isGenericType": true,
-              "genericTypeDefinition": "Baked.Orm.IEntityContext<TEntity>",
+              "genericTypeDefinition": "Baked/Orm/IEntityContext<TEntity>",
               "genericTypeArguments": [
-                "Baked.Playground.Orm.Parent"
+                "Baked/Playground/Orm/Parent"
               ]
             },
             {
@@ -117,9 +117,9 @@
               "isInterface": true,
               "isAbstract": true,
               "isGenericType": true,
-              "genericTypeDefinition": "Baked.Orm.IQueryContext<TEntity>",
+              "genericTypeDefinition": "Baked/Orm/IQueryContext<TEntity>",
               "genericTypeArguments": [
-                "Baked.Playground.Orm.Parent"
+                "Baked/Playground/Orm/Parent"
               ]
             }
           ]
@@ -134,20 +134,20 @@
                   "name": "Class",
                   "isPublic": true,
                   "isClass": true,
-                  "baseType": "Baked.Playground.Business.Abstract",
+                  "baseType": "Baked/Playground/Business/Abstract",
                   "baseTypes": [
-                    "Baked.Playground.Business.Abstract",
+                    "Baked/Playground/Business/Abstract",
                     "object"
                   ],
                   "interfaces": [
-                    "Baked.Playground.Business.IInterface"
+                    "Baked/Playground/Business/IInterface"
                   ],
                   "methods": [
                     {
                       "name": "Method",
                       "isPublic": true,
                       "returnType": "void",
-                      "declaringType": "Baked.Playground.Business.Class",
+                      "declaringType": "Baked/Playground/Business/Class",
                       "parameters": []
                     }
                   ]
@@ -185,7 +185,7 @@
                       "name": "GetPullRequests",
                       "isPublic": true,
                       "isAbstract": true,
-                      "returnType": "System.Threading.Tasks.Task<System\\.Collections\\.Generic\\.List<Baked\\.Playground\\.Communication\\.PullRequest>>",
+                      "returnType": "System/Threading/Tasks/Task<System.Collections.Generic.List<Baked.Playground.Communication.PullRequest>>",
                       "parameters": [
                         {
                           "name": "organization",
@@ -262,7 +262,7 @@
                       "parameters": [
                         {
                           "name": "_context",
-                          "parameterType": "Baked.Orm.IEntityContext<Baked\\.Playground\\.Orm\\.Parent>"
+                          "parameterType": "Baked/Orm/IEntityContext<Baked.Playground.Orm.Parent>"
                         }
                       ]
                     }
@@ -276,12 +276,12 @@
                     },
                     {
                       "name": "Surname",
-                      "propertyType": "Baked.Playground.Orm.LocatableLabel",
+                      "propertyType": "Baked/Playground/Orm/LocatableLabel",
                       "isPublic": true
                     },
                     {
                       "name": "Status",
-                      "propertyType": "Baked.Playground.Orm.EntityStatus?",
+                      "propertyType": "Baked/Playground/Orm/EntityStatus?",
                       "isPublic": true,
                       "isAutoProperty": true
                     },
@@ -297,8 +297,8 @@
                     {
                       "name": "With",
                       "isPublic": true,
-                      "returnType": "Baked.Playground.Orm.Parent",
-                      "declaringType": "Baked.Playground.Orm.Parent",
+                      "returnType": "Baked/Playground/Orm/Parent",
+                      "declaringType": "Baked/Playground/Orm/Parent",
                       "parameters": [
                         {
                           "name": "name",
@@ -310,7 +310,7 @@
                       "name": "Update",
                       "isPublic": true,
                       "returnType": "void",
-                      "declaringType": "Baked.Playground.Orm.Parent",
+                      "declaringType": "Baked/Playground/Orm/Parent",
                       "parameters": [
                         {
                           "name": "name",
@@ -338,15 +338,15 @@
                     {
                       "name": "GetChildren",
                       "isPublic": true,
-                      "returnType": "System.Collections.Generic.List<Baked\\.Playground\\.Orm\\.Child>",
-                      "declaringType": "Baked.Playground.Orm.Parent",
+                      "returnType": "System/Collections/Generic/List<Baked.Playground.Orm.Child>",
+                      "declaringType": "Baked/Playground/Orm/Parent",
                       "parameters": []
                     },
                     {
                       "name": "AddChild",
                       "isPublic": true,
                       "returnType": "void",
-                      "declaringType": "Baked.Playground.Orm.Parent",
+                      "declaringType": "Baked/Playground/Orm/Parent",
                       "parameters": [
                         {
                           "name": "name",
@@ -358,11 +358,11 @@
                       "name": "RemoveChild",
                       "isPublic": true,
                       "returnType": "void",
-                      "declaringType": "Baked.Playground.Orm.Parent",
+                      "declaringType": "Baked/Playground/Orm/Parent",
                       "parameters": [
                         {
                           "name": "child",
-                          "parameterType": "Baked.Playground.Orm.Child"
+                          "parameterType": "Baked/Playground/Orm/Child"
                         }
                       ]
                     },
@@ -370,7 +370,7 @@
                       "name": "Delete",
                       "isPublic": true,
                       "returnType": "void",
-                      "declaringType": "Baked.Playground.Orm.Parent"
+                      "declaringType": "Baked/Playground/Orm/Parent"
                     },
                     {
                       "name": "ToString",
@@ -396,7 +396,7 @@
                       "parameters": [
                         {
                           "name": "_context",
-                          "parameterType": "Baked.Orm.IQueryContext<Baked\\.Playground\\.Orm\\.Parent>"
+                          "parameterType": "Baked/Orm/IQueryContext<Baked.Playground.Orm.Parent>"
                         }
                       ]
                     }
@@ -406,8 +406,8 @@
                     {
                       "name": "By",
                       "isPublic": true,
-                      "returnType": "System.Collections.Generic.List<Baked\\.Playground\\.Orm\\.Parent>",
-                      "declaringType": "Baked.Playground.Orm.Parents",
+                      "returnType": "System/Collections/Generic/List<Baked.Playground.Orm.Parent>",
+                      "declaringType": "Baked/Playground/Orm/Parents",
                       "parameters": [
                         {
                           "name": "name",
@@ -458,8 +458,8 @@
                       "name": "<Clone>$",
                       "isPublic": true,
                       "isVirtual": true,
-                      "returnType": "Baked.Playground.Orm.ParentDto",
-                      "declaringType": "Baked.Playground.Orm.ParentDto"
+                      "returnType": "Baked/Playground/Orm/ParentDto",
+                      "declaringType": "Baked/Playground/Orm/ParentDto"
                     }
                   ]
                 },
@@ -497,9 +497,9 @@
                   "isPublic": true,
                   "isValueType": true,
                   "isGenericType": true,
-                  "genericTypeDefinition": "System.Nullable<T>",
+                  "genericTypeDefinition": "System/Nullable<T>",
                   "genericTypeArguments": [
-                    "Baked.Playground.Orm.EntityStatus"
+                    "Baked/Playground/Orm/EntityStatus"
                   ]
                 },
                 {
@@ -531,7 +531,7 @@
                       "name": "UpdateString",
                       "isPublic": true,
                       "returnType": "void",
-                      "declaringType": "Baked.Playground.Orm.Entity",
+                      "declaringType": "Baked/Playground/Orm/Entity",
                       "parameters": [
                         {
                           "name": "string",
@@ -553,14 +553,14 @@
                     "object"
                   ],
                   "customAttributes": [
-                    "Baked.Authorization.AllowAnonymous"
+                    "Baked/Authorization/AllowAnonymous"
                   ],
                   "methods": [
                     {
                       "name": "Update",
                       "isPublic": true,
                       "returnType": "void",
-                      "declaringType": "Baked.Playground.Orm.Child",
+                      "declaringType": "Baked/Playground/Orm/Child",
                       "parameters": [
                         {
                           "name": "name",
@@ -571,14 +571,14 @@
                         },
                         {
                           "name": "parent",
-                          "parameterType": "Baked.Playground.Orm.Parent",
+                          "parameterType": "Baked/Playground/Orm/Parent",
                           "isOptional": true,
                           "isNullable": true,
                           "defaultValue": null
                         },
                         {
                           "name": "parentWrapper",
-                          "parameterType": "Baked.Playground.Orm.ParentWrapper",
+                          "parameterType": "Baked/Playground/Orm/ParentWrapper",
                           "isOptional": true,
                           "isNullable": true,
                           "defaultValue": null
@@ -601,14 +601,14 @@
                     "object"
                   ],
                   "customAttributes": [
-                    "Baked.Authorization.AllowAnonymous"
+                    "Baked/Authorization/AllowAnonymous"
                   ],
                   "methods": [
                     {
                       "name": "NewParent",
                       "isPublic": true,
                       "returnType": "void",
-                      "declaringType": "Baked.Playground.Theme.FormSample",
+                      "declaringType": "Baked/Playground/Theme/FormSample",
                       "parameters": [
                         {
                           "name": "surname",
@@ -623,14 +623,14 @@
                         },
                         {
                           "name": "role",
-                          "parameterType": "Baked.Playground.Orm.Role?",
+                          "parameterType": "Baked/Playground/Orm/Role?",
                           "isOptional": true,
                           "isNullable": true,
                           "defaultValue": null
                         },
                         {
                           "name": "status",
-                          "parameterType": "Baked.Playground.Orm.ActiveStatus?",
+                          "parameterType": "Baked/Playground/Orm/ActiveStatus?",
                           "isOptional": true,
                           "isNullable": true,
                           "defaultValue": null
@@ -647,8 +647,8 @@
                     {
                       "name": "GetParents",
                       "isPublic": true,
-                      "returnType": "System.Collections.Generic.List<Baked\\.Playground\\.Orm\\.Parent>",
-                      "declaringType": "Baked.Playground.Theme.FormSample",
+                      "returnType": "System/Collections/Generic/List<Baked.Playground.Orm.Parent>",
+                      "declaringType": "Baked/Playground/Theme/FormSample",
                       "parameters": [
                         {
                           "name": "name",
@@ -659,7 +659,7 @@
                         },
                         {
                           "name": "sort",
-                          "parameterType": "Baked.Sort?",
+                          "parameterType": "Baked/Sort?",
                           "isOptional": true,
                           "isNullable": true,
                           "defaultValue": null
@@ -695,9 +695,9 @@
               "isValueType": true,
               "isSealed": true,
               "interfaces": [
-                "System.IParsable<Baked\\.Business\\.Id>",
-                "System.IParsable<TSelf>",
-                "System.IEquatable<Baked\\.Business\\.Id>"
+                "System/IParsable<Baked.Business.Id>",
+                "System/IParsable<TSelf>",
+                "System/IEquatable<Baked.Business.Id>"
               ]
             }
           ]
@@ -709,9 +709,9 @@
               "name": "AllowAnonymous",
               "isPublic": true,
               "isClass": true,
-              "baseType": "System.Attribute",
+              "baseType": "System/Attribute",
               "baseTypes": [
-                "System.Attribute",
+                "System/Attribute",
                 "object"
               ]
             }
@@ -747,7 +747,7 @@
       "isPublic": true,
       "isValueType": true,
       "isGenericType": true,
-      "genericTypeDefinition": "System.Nullable<T>",
+      "genericTypeDefinition": "System/Nullable<T>",
       "genericTypeArguments": [
         "int"
       ]

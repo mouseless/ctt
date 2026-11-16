@@ -38,7 +38,7 @@ expected:
   file: main.ctts
   line: 18
   column: 11
-  message: "built 'Empty.x9a63a2' is missing 'size', but the schema requires it"
+  message: "built 'Empty/x9a63a2' is missing 'size', but the schema requires it"
 - code: required-missing
   file: main.ctts
   line: 22

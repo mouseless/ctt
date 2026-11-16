@@ -9,7 +9,7 @@ expected:
         marked: true
       - id: C
         marked: true
-      targets: [Added.B, Added.C, Added.A]
+      targets: [Added/B, Added/C, Added/A]
     - id: Emptied
       children:
       - id: Only

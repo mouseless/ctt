@@ -147,14 +147,14 @@ ran 1 sheet into 1 file in 0.9 ms
 ```text
 $ cttt inspect source 'property::hidden'
 
-property Order.Id
+property Order/Id
 + hidden
     M±B+0000 +++ property#id -> main.ctts:23:3
                  i ids stay hidden
-property Order.Total
+property Order/Total
 - hidden
     (no rules hit; --misses shows why)
-property Order.PlacedAt
+property Order/PlacedAt
 - hidden
     (no rules hit; --misses shows why)
 ```
@@ -186,7 +186,7 @@ answers:
   id: false
   misses: false
   nodes:
-  - node: Order.Id
+  - node: Order/Id
     type: property
     names:
     - name: hidden

@@ -1,18 +1,18 @@
 - command: cttt inspect source 'child::two-compounds' --misses
   expected:
   - nodes:
-    - node: Marked.Hit
+    - node: Marked/Hit
       names:
       - name: two-compounds
         rules: 1
-    - node: Marked.Other
+    - node: Marked/Other
       names:
       - name: two-compounds
         history:
         - action: add
           result: missed
           expected: 'expected ID to be #hit but it is #other'
-    - node: Unmarked.Hit
+    - node: Unmarked/Hit
       names:
       - name: two-compounds
         history:

@@ -3,9 +3,9 @@ expected:
   file: main.ctts
   line: 30
   column: 13
-  message: "'target' takes one child, not 2: 'Parent.A', 'Parent.B'"
+  message: "'target' takes one child, not 2: 'Parent/A', 'Parent/B'"
 - code: wrong-node-type
   file: main.ctts
   line: 34
   column: 13
-  message: "'target' takes a child, not other 'Parent.X'"
+  message: "'target' takes a child, not other 'Parent/X'"

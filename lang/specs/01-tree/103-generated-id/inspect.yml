@@ -1,7 +1,7 @@
 - command: cttt inspect source 'child'
   expected:
   - nodes:
-    - node: Parent.xb7ecd197897c9253
+    - node: Parent/xb7ecd197897c9253
       names:
       - name: flag
         history:
@@ -9,7 +9,7 @@
           action: edit
           result: applied
           value: true
-    - node: Parent.x562f2f596145ba5f
+    - node: Parent/x562f2f596145ba5f
       names:
       - name: flag
         history:
@@ -17,14 +17,14 @@
           action: edit
           result: applied
           value: true
-- command: cttt inspect source 'Parent.xb7ecd1' --id
+- command: cttt inspect source 'Parent/xb7ecd1' --id
   expected:
   - nodes:
-    - node: Parent.xb7ecd197897c9253
-- command: cttt inspect source 'Parent.x3bb603' --id --misses
+    - node: Parent/xb7ecd197897c9253
+- command: cttt inspect source 'Parent/x3bb603' --id --misses
   expected:
   - nodes:
-    - node: Parent.x3bb6036226cc3476
+    - node: Parent/x3bb6036226cc3476
       names:
       - name: flag
         history:

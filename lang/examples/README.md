@@ -82,7 +82,7 @@ It writes `.ctt/source.json`:
     {
       "id": "Order",
       "entity": true,
-      "sortBy": "Order.Id",
+      "sortBy": "Order/Id",
       "uiRoute": { "path": "orders" },
       "properties": [
         { "id": "Id", "hidden": true },

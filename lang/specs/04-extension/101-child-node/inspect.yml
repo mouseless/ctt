@@ -24,7 +24,7 @@
 - command: cttt inspect source 'parent#renewed child'
   expected:
   - nodes:
-    - node: Renewed.x17e1f04b9c3781da
+    - node: Renewed/x17e1f04b9c3781da
       type: child
       names:
       - name: first
@@ -46,7 +46,7 @@
 - command: cttt inspect source 'parent#auto child' --misses
   expected:
   - nodes:
-    - node: Auto.x26bd9f37dacea8b9
+    - node: Auto/x26bd9f37dacea8b9
       names:
       - name: first
         history:

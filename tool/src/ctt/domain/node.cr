@@ -71,10 +71,10 @@ module Ctt::Domain
       "#{node_type.keyword} #{shown_ref_id}"
     end
 
-    # The owners' IDs and this node's own, joined by '.' and escaped, so the
-    # ref ID stays unambiguous.
+    # The owners' IDs and this node's own, joined by '/', one holding a '/'
+    # in backticks, so the ref ID stays unambiguous.
     def ref_id : String
-      joined(owner.try(&.ref_id), id.escaped)
+      joined(owner.try(&.ref_id), id.quoted)
     end
 
     # The ref ID as people read it, each generated ID shortened.
@@ -85,7 +85,7 @@ module Ctt::Domain
     # Its ID as people read it: a generated one shortened among its
     # siblings'.
     def shown_id : String
-      return id.escaped unless id.generated?
+      return id.quoted unless id.generated?
 
       owner = self.owner
       return id.shown(roots.map(&.id)) unless owner
@@ -120,7 +120,7 @@ module Ctt::Domain
     end
 
     private def joined(owner_id : String?, own : String) : String
-      owner_id ? "#{owner_id}.#{own}" : own
+      owner_id ? "#{owner_id}#{Id::SEPARATOR}#{own}" : own
     end
 
     private def siblings : Array(Node)

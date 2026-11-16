@@ -1,20 +1,20 @@
-- command: cttt inspect source 'Customer.Name' --id
+- command: cttt inspect source 'Customer/Name' --id
   match: exact
   expected:
   - target: source
-    selector: "Customer.Name"
+    selector: "Customer/Name"
     id: true
     misses: false
     nodes:
-    - node: Customer.Name
+    - node: Customer/Name
       type: child
       names: []
     hint: null
-- command: cttt inspect source 'Customer.Nope' --id
+- command: cttt inspect source 'Customer/Nope' --id
   match: exact
   expected:
   - target: source
-    selector: "Customer.Nope"
+    selector: "Customer/Nope"
     id: true
     misses: false
     nodes: []

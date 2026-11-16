@@ -3,7 +3,7 @@
 The item in progress, from the language maturization milestone of
 [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** ref IDs, its first task, specs first.
+**Pick up here:** Spec now, built later, its first task.
 
 Parked 2026-11-15 without a grammar probe run: since the last one, built
 behaviour changed only in options no probe task reaches (`--version` added;
@@ -23,19 +23,6 @@ plugins (decided 2026-11-15).
 
 G19 and G20 settled 2026-11-15: a list works as any value does, and the
 route is built in cttt.
-
-### Ref IDs, built now
-
-What's built changes, so lang/, the specs and the code change together, TDD:
-
-- [ ] A ref ID joins its path with `/`, not `.`, so dots in a name need nothing:
-  `Baked/Orm/IEntityContext<Baked.Playground.Orm.Parent>` (Q6, settled
-  2026-11-15).
-- [ ] A name holding a `/` goes in backticks, never escaped:
-  `` Routes/`parents/[id]` ``; the `\.` and `\\` escapes go. Stored refs,
-  exports, messages (`Order/xd70be5`), inspect labels and `--id` all take the
-  new form; tree.md, cross-link.md and the specs showing refs move over.
-- [ ] Coverage: model.json's refs move to the new form.
 
 ### Spec now, built later
 

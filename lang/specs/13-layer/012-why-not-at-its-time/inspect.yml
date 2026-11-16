@@ -1,7 +1,7 @@
 - command: cttt inspect source 'child::reached' --misses
   expected:
   - nodes:
-    - node: Parent.Kid
+    - node: Parent/Kid
       names:
       - name: reached
         history:
