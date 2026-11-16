@@ -1,0 +1,13 @@
+expected:
+- code: id-edited
+  file: main.ctts
+  line: 24
+  column: 24
+  severity: error
+  message: "'id' is the node's ID and can't be given"
+- code: generated-id
+  file: main.ctts
+  line: 26
+  column: 18
+  severity: error
+  message: "tag declares no ID, so it can't take the key 'new'"

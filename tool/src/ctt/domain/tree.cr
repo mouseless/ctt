@@ -105,6 +105,32 @@ module Ctt::Domain
       end
     end
 
+    # The lists of a JSON tree holding an ID twice, each by its attribute
+    # and the ID, as a list is a map keyed by ID.
+    def self.duplicates(json : JSON::Any, schema : Schema) : Array({String, String})
+      found = [] of {String, String}
+      json.as_h?.try { |root| duplicates(root, schema.root, schema, found) }
+
+      found
+    end
+
+    private def self.duplicates(
+      object : Hash(String, JSON::Any),
+      node_type : NodeType,
+      schema : Schema,
+      found : Array({String, String}),
+    ) : Nil
+      object.each do |field, value|
+        held = held(node_type, field, value, schema)
+        seen = Set(String).new
+        held.each do |child, node|
+          id = child.given_id(node) || next
+          found << {Naming.kebab(field), id} unless value.as_a?.nil? || seen.add?(id)
+        end
+        held.each { |child, node| duplicates(node, child, schema, found) }
+      end
+    end
+
     # The child nodes a field holds, one or a list, each with its node type.
     private def self.held(
       node_type : NodeType,
@@ -207,7 +233,7 @@ module Ctt::Domain
         owner.json[attribute] = JSON::Any.new(object)
       end
       node = Node.new(node_type, object, owner, attribute, item)
-      node.block = block
+      block.try { |position| node.blocks << position }
       node.built = true
       node.index = nodes.size
       owner.children << node

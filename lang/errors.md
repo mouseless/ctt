@@ -51,41 +51,6 @@ follow what reading it finds, and the sheets it requires follow it.
 
 Each section below shows faulty code, the message it gets, and the fix.
 
-## `ambiguous-ref`
-
-A ref naming two nodes, as overloads do, where it's named; duplicates alone are
-fine ([Cross-link](cross-link.md#references)).
-
-```json
-{
-  "classes": [
-    {
-      "id": "Order",
-      "methods": [{ "id": "Cancel" }, { "id": "Cancel" }],
-      "primaryAction": "Order.Cancel"
-    }
-  ]
-}
-```
-
-```text
-source.json:6:24: error: 'Order.Cancel' names 2 methods, so 'primary-action' can't point at one [ambiguous-ref]
-```
-
-Give the nodes their own IDs, so the ref names one:
-
-```json
-{
-  "classes": [
-    {
-      "id": "Order",
-      "methods": [{ "id": "Cancel" }, { "id": "CancelWithReason" }],
-      "primaryAction": "Order.Cancel"
-    }
-  ]
-}
-```
-
 ## `bracket-list`
 
 A list in brackets: lists take commas only. On a list attribute not typed
@@ -171,22 +136,35 @@ class { & > method { rank: 1; } }
 
 ## `duplicate-id`
 
-A list item a rule gives with an ID another item of the list already has. Two
-items a tree loads with one ID are fine, but a ref naming that ID is
-[ambiguous](#ambiguous-ref).
+A tree loading two items with one ID into a list, which is a map keyed by ID
+([Declaration](declaration.md#a-list-of-child-nodes)), as overloads might be:
 
-```css
-class#order { tags: { id: "new"; }, { id: "new"; }; }
+```json
+{
+  "classes": [
+    {
+      "id": "Order",
+      "methods": [{ "id": "Cancel" }, { "id": "Cancel" }]
+    }
+  ]
+}
 ```
 
 ```text
-main.ctts:1:37: error: 'tags' already has an item 'new' [duplicate-id]
+source.json: error: 'methods' already has an item 'Cancel' [duplicate-id]
 ```
 
-Give each item its own ID, or leave it out to have one generated:
+Give each item its own ID, e.g. an overload its index:
 
-```css
-class#order { tags: { id: "new"; }, { id: "sale"; }; }
+```json
+{
+  "classes": [
+    {
+      "id": "Order",
+      "methods": [{ "id": "Cancel" }, { "id": "Cancel1" }]
+    }
+  ]
+}
 ```
 
 ## `extension-selector`
@@ -248,21 +226,55 @@ Copy the definition into the document's `$defs`:
 }
 ```
 
+## `generated-id`
+
+A key given to a node type declaring no ID, whose IDs are all
+[generated](tree.md):
+
+```css
+@source schema {
+  class { tags: tag*; }
+  tag { text: string?; }
+}
+
+@source {
+  class#order { tags: "new" { text: "New"; }; }
+}
+```
+
+```text
+main.ctts:7:23: error: tag declares no ID, so it can't take the key 'new' [generated-id]
+```
+
+Leave the key out, or declare the ID, `tag { id: string; text: string?; }`:
+
+```css
+@source {
+  class#order { tags: { text: "New"; }; }
+}
+```
+
 ## `id-edited`
 
-A declaration editing a node's ID. A node gets its ID only when it's built
-([Declaration](declaration.md#build)).
+A declaration giving a node's ID, in a rule or in a block. A node gets its ID
+only from its key, when it's built ([Declaration](declaration.md#build)).
 
 ```css
 class#order { id: "Purchase"; }
+class#order { tags: { id: "new"; }; }
 ```
 
 ```text
 main.ctts:1:15: error: 'id' is the node's ID and can't be given [id-edited]
+main.ctts:2:23: error: 'id' is the node's ID and can't be given [id-edited]
 ```
 
-Change the ID in the tree it comes from, or give it as a rule builds the node,
-`tags: { id: "new"; }`.
+Change the ID in the tree it comes from, or give it as the key a rule builds the
+node with:
+
+```css
+class#order { tags: "new"; }
+```
 
 ## `invalid-export-path`
 

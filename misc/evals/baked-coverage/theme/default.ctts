@@ -54,10 +54,10 @@
 // waits for: map and target rules, grouping positions (U6), add(), the text
 // and list functions, !default
 // /* with more than one tab, a tab is titled by its group name; part(key) is
-//    its key, as ux/actions-are-contents.ctts's group-by() gives it */
+//    its key, and its ID with it, as ux/actions-are-contents.ctts's
+//    group-by() keys it */
 // @target !theme {
 //   tabbed-page::tabs > tab !global max { title: add(--locale-keys, title(replace(part(key), "-", "_"))) !default; }
-//   tabbed-page::tabs > tab !min { id: part(key); }
 // }
 
 // waits for: map and target rules, data built from a list (U4): inline

@@ -5,7 +5,7 @@
 // @target !theme {
 //   page:type#test-page::content !override { content: tabbed-page { path: "test-page"; } }
 //   tabbed-page:type#test-page > page-title !override { data: "Test Page"; }
-//   tabbed-page:type#test-page::tabs > tab !override { id: "default"; }
+//   tabbed-page:type#test-page !override { tabs: "default" tab; }   /* one tab, keyed default */
 //   ::contents > content:method#get-data[type#test-page] !override {
 //     narrow: true;
 //     &::content { content: text { max-length: 20; } }

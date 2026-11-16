@@ -10,7 +10,8 @@ module Ctt::Syntax
     # `remove("Sale")`: a function, `text` its name, with its `args`;
     # `select(...)` takes `selectors` instead.
     Call
-    # `{ ... }`: a child node, its declarations the declaration's block.
+    # `{ ... }`: a child node, its declarations the declaration's block, its
+    # key, `"new" { ... }`, its one arg.
     Block
   end
 
@@ -19,6 +20,11 @@ module Ctt::Syntax
     selectors : Array(Selector) = [] of Selector do
     def literal? : Bool
       !kind.name?
+    end
+
+    # A block's key, the ID its node takes.
+    def key : Value?
+      args.first? if kind.block?
     end
 
     # The literal as JSON, the way the tree holds it.

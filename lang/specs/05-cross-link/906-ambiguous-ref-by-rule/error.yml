@@ -1,6 +1,0 @@
-expected:
-  code: ambiguous-ref
-  file: main.ctts
-  line: 22
-  column: 20
-  message: "'P.Twin' names 2 members, so 'target' can't point at one"

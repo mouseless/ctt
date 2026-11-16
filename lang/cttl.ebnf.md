@@ -147,11 +147,15 @@ declaration     ::= ( NAME | CUSTOM-NAME ) ":" WS
                     ( ( values | JSON-OBJECT | JSON-ARRAY ) [ DEFAULT ] [ order ] ";" | nodes ) ;
 nodes           ::= node ( "," node )* ;
 /* A node, built, then configured by its block: `{ ... }` in an attribute that
-   names its type, `data-table { ... }` in one that allows any. `!default` and
-   the order go before '{'; `!default` builds it only if the attribute is still
-   empty. A JSON object, or a call giving one, builds a node as the tree reads
-   JSON. */
-node            ::= [ NAME ] [ DEFAULT ] [ order ] block ;
+   names its type, `data-table { ... }` in one that allows any. A key, text or a
+   call giving text, goes first and gives it its ID, as a `Map` entry's key:
+   `"new" { ... }`, `"main" badge;`. A key alone, `"new"`, or a type alone,
+   `tag`, parses as a value, which a child node's attribute reads as an empty
+   node. `!default` and the order go before '{'; `!default` builds it only if
+   the attribute is still empty. A JSON object, or a call giving one, builds a
+   node as the tree reads JSON. */
+node            ::= [ key ] [ NAME ] [ DEFAULT ] [ order ] block | key NAME ;
+key             ::= STRING | call ;
 
 /* Selectors */
 

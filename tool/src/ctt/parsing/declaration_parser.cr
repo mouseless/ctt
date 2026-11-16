@@ -64,19 +64,32 @@ module Ctt::Parsing
       end
     end
 
-    # A node's order, if any, up to its `{`.
+    # A node's key and order, if any, up to its `{`.
     private def parse_node(property : String, at : Token) : Syntax::Declaration
+      key = parse_key
       order, default = read_suffix
       raise Diagnostics::NotSupportedError.new(at.position, "!default") if default
 
-      value = Syntax::Value.new(Syntax::ValueKind::Block, "{…}", cursor.current.position)
-
-      Syntax::Declaration.new(property, [value], at.position, order)
+      Syntax::Declaration.new(property, [block(key)], at.position, order)
     end
 
-    # A node's `{`, maybe after its order.
+    # A list's next node, after a comma: its key, if any, up to its `{`.
+    def parse_next_node : Syntax::Value
+      block(parse_key)
+    end
+
+    # `"new"`, the key before a node's `{`, its ID.
+    private def parse_key : Syntax::Value?
+      @parsers.value.parse if cursor.current.kind.text?
+    end
+
+    private def block(key : Syntax::Value?) : Syntax::Value
+      Syntax::Value.new(Syntax::ValueKind::Block, "{…}", cursor.current.position, key.try { |given| [given] } || [] of Syntax::Value)
+    end
+
+    # A node's `{`, maybe after its key and its order.
     private def node_ahead? : Bool
-      offset = 0
+      offset = cursor.current.kind.text? ? 1 : 0
       while cursor.peek(offset).kind.order?
         offset += 1
       end

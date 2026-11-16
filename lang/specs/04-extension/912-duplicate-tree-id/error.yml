@@ -1,7 +1,0 @@
-expected:
-  code: duplicate-id
-  file: main.ctts
-  line: 21
-  column: 22
-  severity: error
-  message: "'children' already has an item 'tree'"

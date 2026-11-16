@@ -11,8 +11,8 @@ module Ctt::Domain
     getter attribute : String?
     # Its number in that key's list, for a list item.
     getter item : Int32?
-    # The block that added it, for a list item a rule added.
-    property block : Position? = nil
+    # The blocks that added or renewed it, for a list item a rule gave.
+    getter blocks = [] of Position
     getter children = [] of Node
     @shown_ids : Hash(String, String)? = nil
     # Its given ID's, kept up as the block building the node gives one.
@@ -138,15 +138,6 @@ module Ctt::Domain
       children.select { |child| child.attribute == attribute && child.item }
     end
 
-    # Whether another item of the list it's in holds the given ID `id`;
-    # never, outside a list.
-    def id_taken?(id : String) : Bool
-      owner, attribute = self.owner, self.attribute
-      return false unless owner && attribute && item
-
-      owner.items(attribute).any? { |other| other != self && other.given_id == id }
-    end
-
     # The child node an attribute holds, by a sheet's name.
     def child(name : String) : Node?
       key = field_key(name)
@@ -239,6 +230,13 @@ module Ctt::Domain
         json[key] = value
       end
       @given_id_key = Names.id(given_id) if key == node_type.id_field
+    end
+
+    # Its ID, from a key a rule gives it as it builds or renews the node.
+    def give_id(id : String) : Nil
+      field = node_type.id_field || return
+      json[field] = JSON::Any.new(id)
+      @given_id_key = Names.id(id)
     end
 
     # A field's value, by a sheet's name; nil when the node has none.

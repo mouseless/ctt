@@ -36,6 +36,7 @@ module Ctt::Loading
         (collecting(errors) { texts(source, folder) } || [] of JsonText).each do |text|
           json = collecting(errors) { text.parse } || next
           errors.concat(mismatches(text, json, schema))
+          errors.concat(duplicates(text, json, schema))
           read << {text, json}
         end
       end
@@ -63,6 +64,13 @@ module Ctt::Loading
           types,
           Domain::Naming.article(given),
         ).as(Error)
+      end
+    end
+
+    # A text's lists holding an ID twice, each an error at the text.
+    private def duplicates(text : JsonText, json : JSON::Any, schema : Domain::Schema) : Array(Error)
+      Domain::Tree.duplicates(json, schema).map do |field, id|
+        Transforming::DuplicateIdError.new(text.origin || text.shown, field, id).as(Error)
       end
     end
 

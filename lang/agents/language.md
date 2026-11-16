@@ -122,8 +122,8 @@ node comes with its `type`.
 
 A tree loads through its schema: an undeclared attribute is dropped, a `null` is
 missing, a value of the wrong type is a `type-mismatch`, a tree with no schema
-`missing-schema`. A ref naming no node is dropped, one naming two is
-`ambiguous-ref`.
+`missing-schema`. A ref naming no node is dropped; two items with one ID in a
+list are `duplicate-id`.
 
 ## Selectors
 
@@ -187,7 +187,10 @@ selecting the node edits it instead.
 
 ### Lists and wrong values
 
-A list item's ID given twice is `duplicate-id`. Commas make a list, no brackets
+A list of child nodes is a map keyed by ID: `tags: "new" { ... };` adds or
+renews `new`, the key first, then an `any` list's type (`"save" button`); `tag`
+or `{}` adds one with a generated ID. An ID in a block is `id-edited`, a key on
+a node type declaring no ID `generated-id`. Commas make a list, no brackets
 (`bracket-list`); `auto`, `none`, `empty` and a call stand alone. Strings take
 double quotes, never joined side by side: `concat()` joins them. Text without
 quotes is `unquoted-text`: `title: orders;`; a `'`, or any character the

@@ -38,7 +38,7 @@ module Ctt::Parsing
           segment = nil
           # `a: { ... }, { ... }`, a list's items, each a value of its own.
           while cursor.accept?(TokenKind::Comma)
-            declaration.values << Syntax::Value.new(Syntax::ValueKind::Block, "{…}", cursor.current.position)
+            declaration.values << @parsers.declaration.parse_next_node
             parse(node_rule(rule, declaration), rules)
           end
         end

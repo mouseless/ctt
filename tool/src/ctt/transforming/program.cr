@@ -89,9 +89,6 @@ module Ctt::Transforming
         # Taking out only values the list lacks, or from no list, changes nothing.
         return unchanged(step, node, trace, value) if result.nil? || result.as_a == held
       end
-      if field == node.node_type.id_field && (id = value.as_s?) && node.id_taken?(id)
-        return errors << DuplicateIdError.new(step.rule.position, Domain::Naming.kebab(node.attribute.to_s), id)
-      end
 
       given = result || replacing(node, field, value)
       # Giving a list the values it holds already changes nothing.

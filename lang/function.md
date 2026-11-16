@@ -68,7 +68,7 @@ adding to it, is a sheet's intent as often as not:
 ```css
 @source {
   class#order { properties: remove(select(> property#total)); }    /* the tree's total out */
-  class#order { properties: { id: "total"; }; }                    /* then a fresh one in */
+  class#order { properties: "total"; }                             /* then a fresh one in */
 }
 ```
 

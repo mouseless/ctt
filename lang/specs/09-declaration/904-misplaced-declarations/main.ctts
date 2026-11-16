@@ -15,6 +15,6 @@
 }
 
 @source {
-  parent { held: "x"; }             /* a value on a child node */
+  parent { held: 1; }               /* a value on a child node; text would be its key */
   parent { flag: { path: "x"; } }   /* a node's block on a boolean */
 }

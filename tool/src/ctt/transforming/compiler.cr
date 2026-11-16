@@ -73,9 +73,8 @@ module Ctt::Transforming
       auto = ValueChecker.auto?(value)
       ValueChecker.check_names(declaration)
       id = @schema.try { |schema| Domain::Naming.key(declaration.property) == Domain::Naming.key(schema.id) } || false
-      # A block gives the node it builds its ID, with the build, so build
-      # rules find it; any other rule can't.
-      edited = id && !rule.block
+      # A node takes its ID from its key, never from a rule or a block.
+      edited = id
       rule.selectors.each do |selector|
         node_type = @selectors.node_type_of(selector)
         raise IdEditedError.new(declaration.position, declaration.property) if edited && node_type.nil?
@@ -178,7 +177,8 @@ module Ctt::Transforming
       value = declaration.value
       built = @layers.resolve(order, declaration.order)
       cleared = JSON::Any.new(nil) if value.kind.null?
-      auto = ValueChecker.auto?(value)
+      # The node type's name, `tag`, adds an entry; `ChildNodes` checked it.
+      auto = value.kind.name? && value.text == ValueChecker::AUTO
       steps << step(rule, declaration, Action::Child, cleared, built, Layers::PHASE_BUILD, steps.size, auto)
     end
 

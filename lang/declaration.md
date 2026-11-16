@@ -37,8 +37,13 @@ name, and `TYPE` a node type's:
   ╰───── , ────╯
 
 <node> =
-──┬──────────┬──┬────────────┬──┬───────────┬── <block> ──▶
-  ╰─ TYPE ───╯  ╰─ !default ─╯  ╰─ <order> ─╯
+──┬─┬───────────┬──┬──────────┬──┬────────────┬──┬───────────┬── <block> ─┬──▶
+  │ ╰─ <key> ───╯  ╰─ TYPE ───╯  ╰─ !default ─╯  ╰─ <order> ─╯            │
+  ╰─ <key> ── TYPE ───────────────────────────────────────────────────────╯
+
+<key> =
+──┬─ STRING ─┬──▶
+  ╰─ <call> ─╯
 ```
 
 | Nonterminal | Defined in               |
@@ -46,6 +51,7 @@ name, and `TYPE` a node type's:
 | `<values>`  | [Values](#values)        |
 | `<order>`   | [Layer](layer.md#orders) |
 | `<block>`   | [Rule](rule.md)          |
+| `<call>`    | [Function](function.md)  |
 
 ```css
 class { ui-route: { path: "orders"; } }       /* ; after every declaration, the last one too */
@@ -169,12 +175,12 @@ class { --label: attr(rank); }   /* warns: rank is configured in main, after it 
 
 A build gives a mark, a list of marks too, `remove()` on it included, a child
 node, a reference or a relation a value, `auto` or `none`, and a built node its
-ID in its block. [Map rules](target.md#map-rules) build too.
+ID, its key. [Map rules](target.md#map-rules) build too.
 
 ```css
 class#order {
   entity: auto;              /* a mark */
-  tags: { id: "new"; }       /* a list item, with its ID */
+  tags: "new";               /* a list entry, keyed new */
   ui-route: none;            /* a child node, cleared */
 }
 ```
@@ -213,26 +219,42 @@ class#order {
 A `{ ... }` on a node that has the child node already, from the tree or an
 earlier rule, renews it, dropping what the tree held for it, child nodes below
 it included, but not what rules give it, as renewing comes first. Its ID stays,
-generated or the tree's, unless the block gives one. A rule selecting the node
-edits it instead, and `!default` builds it only while it's empty:
+generated or the tree's, unless a key gives one. A rule selecting the node edits
+it instead, and `!default` builds it only while it's empty:
 
 ```css
 class#order { ui-data: { title: "Order"; } }                             /* builds or renews it */
+class#order { ui-data: "main" { title: "Order"; } }                      /* the same, its ID main */
 class#order ui-data { title: "Order"; }                                  /* edits it */
 dialog::content > * { data: context-data !default { key: "parent"; } }   /* only if empty */
 ```
 
 ### A list of child nodes
 
-Each `{ ... }` adds an item, an ID left out generated, one given twice a [build
-error](errors.md#duplicate-id). A rule edits or [removes](function.md#remove) an
-item by selecting it, a source rule or a [map rule](target.md#map-rules), whose
-lists hold source nodes as `select()` gives them; a target rule never does:
+A list of child nodes is an ordered map, as JavaScript's `Map` is: each entry
+keyed by its node's ID, in the order entries came, and still a JSON array in the
+tree. An entry's key comes first, text or a call giving text, then its node
+type's name, which an `any` list needs, then its block, each optional but one:
 
 ```css
-class#order { tags: { id: "new"; }, { text: "Sale"; } }   /* adds two */
-class#order tag#new { text: "New"; }                      /* edits one */
-class#order { tags: remove(select(> tag#new)); }          /* takes it out */
+class#order { tags: "new" { text: "New"; }; }         /* adds new, or renews it */
+class#order { tags: "new"; }                          /* new, empty */
+class#order { tags: { text: "Sale"; }, tag; }         /* adds two, their IDs generated */
+page { actions: "save" button { label: "Save"; }; }   /* an any list: the key, then the type */
+```
+
+A key the list holds renews that entry, as a block renews a single child node,
+one given twice in a declaration too. A key goes only to a node type declaring
+an ID, [never](errors.md#generated-id) one whose IDs are all generated, and an
+ID inside a block is an [error](errors.md#id-edited).
+
+A rule edits or [removes](function.md#remove) an entry by selecting it, a source
+rule or a [map rule](target.md#map-rules), whose lists hold source nodes as
+`select()` gives them; a target rule never does:
+
+```css
+class#order tag#new { text: "Newer"; }             /* edits one */
+class#order { tags: remove(select(> tag#new)); }   /* takes it out */
 ```
 
 ### From JSON

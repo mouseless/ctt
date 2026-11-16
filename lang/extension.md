@@ -141,16 +141,18 @@ type, or with `any`, which takes a node of any type, the rule naming which:
 }
 ```
 
-An attribute typed with a node type takes `auto`, `{ ... }`, JSON, `empty` or
-`none`; an `any` one takes a node type, `badge` or `badge { ... }`, `none`, or
-`auto`, leaving its type to another rule.
+An attribute typed with a node type takes `auto`, `{ ... }`, its node type's
+name, JSON, `empty` or `none`; an `any` one takes a node type, `badge` or `badge
+{ ... }`, `none`, or `auto`, leaving its type to another rule. A key before
+either gives the node its ID, `"main" { ... }` or `"main" badge`, as
+[Declaration](declaration.md#a-list-of-child-nodes) shows.
 
 `auto` builds the child node as its type gives it, defaults filled in, so a
 required attribute with no default must come from a rule, or it's an
 [error](errors.md#required-missing) at the end. The tree's own children build
 the same way, e.g. `properties: property*`.
 
-A block builds it with what the block gives alone, its ID given or, left out,
+A block builds it with what the block gives alone, its ID its key or, left out,
 generated, and its [parent](tree.md#parent) set: `{}` builds an empty node, and
 a required attribute the block leaves out is an
 [error](errors.md#required-missing) at the end.

@@ -1,4 +1,4 @@
-/* CASE: A block's node fails with an ID another item of its list has, without a required attribute, or as a second block for one child node. */
+/* CASE: A tree can't load two items with one ID into a list, a map keyed by ID. */
 
 @source schema {
   parents: parent*;
@@ -6,25 +6,13 @@
   parent {
     id: string;
     children: child*;
-    built: built?;
-    single: child?;
   }
 
-  child { id: string?; }
-
-  built { required: string; }
+  child { id: string; }
 }
 
 @source tree {
   "parents": [
-    { "id": "Parent", "children": [{ "id": "tree" }] }
+    { "id": "Parent", "children": [{ "id": "twin" }, { "id": "twin" }] }
   ]
-}
-
-@source {
-  parent { children: { id: "new"; }, { id: "new"; } }
-
-  parent { built: {} }   /* leaves out a required attribute */
-
-  parent { single: {}, {}; }   /* two blocks for one child node */
 }

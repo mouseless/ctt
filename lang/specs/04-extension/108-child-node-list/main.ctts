@@ -1,4 +1,4 @@
-/* CASE: Each `{ ... }` adds an item to a list of child nodes. */
+/* CASE: A list of child nodes is a map keyed by ID: an entry without a key adds, one with a key adds or renews. */
 
 @source schema {
   parents: parent*;
@@ -19,7 +19,8 @@
   "parents": [
     { "id": "Built" },
     { "id": "Added", "children": [{ "first": "tree" }] },
-    { "id": "Edited" }
+    { "id": "Edited" },
+    { "id": "Renewed", "children": [{ "id": "kept", "first": "tree" }] }
   ]
 }
 
@@ -28,8 +29,12 @@
 
   parent#added { children: { first: "block"; } }    /* the tree's item stays */
   parent#added { children: { second: "block"; } }   /* a later rule adds after */
+  parent#added { children: child; }                 /* the node type's name adds an empty one */
 
-  parent#edited { children: { id: "new"; }, { id: "other"; } }
+  parent#edited { children: "new", "other"; }   /* keys, each an empty entry */
 
   parent#edited child#new { first: "edited"; }   /* a rule edits one by selecting it */
+
+  parent#renewed { children: "kept" { second: "block"; } }                         /* renews the tree's entry in place */
+  parent#renewed { children: "twice" { first: "a"; }, "twice" { second: "b"; } }   /* a key twice renews */
 }

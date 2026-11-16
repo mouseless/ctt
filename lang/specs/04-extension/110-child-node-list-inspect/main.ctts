@@ -21,10 +21,10 @@
 }
 
 @source {
-  parent { children: { id: "first"; } }
-  parent { children: { id: "second"; } }   /* adds after, the first standing */
+  parent { children: "first"; }
+  parent { children: "second"; }   /* adds after, the first standing */
 
-  parent#other { children: { id: "missed"; } }   /* a miss on an add */
+  parent#other { children: "missed" { path: "missed"; } }   /* a miss on an add, and on its block */
 
   parent child#tree { path: "edited"; }
   parent child#tree { path: "later"; }   /* the later edit wins */

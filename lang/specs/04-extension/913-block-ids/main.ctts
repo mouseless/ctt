@@ -1,0 +1,27 @@
+/* CASE: A node's ID never goes in its block, and a key goes only to a node type declaring an ID. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    children: child*;
+    tags: tag*;
+  }
+
+  child { id: string; }
+
+  tag { text: string?; }
+}
+
+@source tree {
+  "parents": [
+    { "id": "Parent" }
+  ]
+}
+
+@source {
+  parent { children: { id: "new"; } }
+
+  parent { tags: "new" { text: "New"; } }
+}

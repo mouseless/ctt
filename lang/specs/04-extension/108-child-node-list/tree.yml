@@ -11,8 +11,16 @@ expected:
       - first: tree
       - first: block
       - second: block
+      - {}
     - id: Edited
       children:
       - id: new
         first: edited
       - id: other
+    - id: Renewed
+      children:
+      - id: kept
+        second: block
+      - id: twice
+        first: a
+        second: b

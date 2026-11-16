@@ -28,6 +28,9 @@ module Ctt::Transforming
   sheet_error ExtensionSelectorError, name : String, held : String,
     message: "'#{name}' is #{held}; '[#{name}]' tests its value"
 
+  # A key on a node type declaring no ID, whose IDs are all generated.
+  sheet_error GeneratedIdError, node_type : String, key : String,
+    message: "#{node_type} declares no ID, so it can't take the key '#{key}'"
   sheet_error IdEditedError, attribute : String, message: "'#{attribute}' is the node's ID and can't be given"
   sheet_error LayerOnBothAxesError, name : String, axis : String,
     message: "'#{name}' is already a #{axis}; a layer is a tier or a level, not both"

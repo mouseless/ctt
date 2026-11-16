@@ -24,7 +24,9 @@ module Ctt::Transforming
     end
 
     # `ui-route: auto;`, `{ ... }`, `empty` or `none;`; a list takes items,
-    # `{ ... }, { ... }`, and `remove()` its items' node type.
+    # `{ ... }, { ... }`, and `remove()` its items' node type. A key,
+    # `"main" { ... }` or `"main"` alone, gives a node type declaring an ID
+    # its node's.
     def self.check(
       declaration : Syntax::Declaration,
       child : Domain::NodeType,
@@ -37,7 +39,9 @@ module Ctt::Transforming
         function = Functions::LISTS[value.text]? || raise unbuilt
         return function.check(declaration, list ? [child.keyword] : nil, selectors, nodes: true)
       end
-      return if ValueChecker.auto?(value) || value.kind.null? || value.kind.empty? || value.kind.block?
+      declaration.values.each { |each| check_key(each, child) }
+      return if declaration.values.all? { |each| entry?(each, child) }
+      return if ValueChecker.auto?(value) || value.kind.null? || value.kind.empty?
 
       raise TypeMismatchError.new(
         value.position,
@@ -45,6 +49,18 @@ module Ctt::Transforming
         [child.keyword],
         Domain::Naming.article(ValueChecker::LITERALS[value.kind]),
       )
+    end
+
+    # A block, a key or the node type's name: an entry of its own.
+    private def self.entry?(value : Syntax::Value, child : Domain::NodeType) : Bool
+      value.kind.block? || value.kind.text? || (value.kind.name? && value.text == child.keyword)
+    end
+
+    private def self.check_key(value : Syntax::Value, child : Domain::NodeType) : Nil
+      key = value.kind.text? ? value : value.key || return
+      return if child.id_field
+
+      raise GeneratedIdError.new(key.position, child.keyword, key.text)
     end
 
     # In a single attribute, `auto` builds the node unless it's there, a
@@ -74,6 +90,7 @@ module Ctt::Transforming
 
       if existing && !cleared
         renew(existing, tree, index)
+        key(existing, step.declaration.value, index)
         return trace.record(node, step, Output::Explainer::ADDED)
       end
       if existing
@@ -83,8 +100,19 @@ module Ctt::Transforming
 
       # Only `auto` fills in defaults; a block or `empty` gives what it gives.
       built = tree.build(node_type, node, field, filled: step.auto) unless cleared
-      built.try { |child| index.add(child) }
+      built.try do |child|
+        index.add(child)
+        key(child, step.declaration.value, index)
+      end
       trace.record(node, step, built ? Output::Explainer::ADDED : Output::Explainer::REMOVED)
+    end
+
+    # A key, `"main" { ... }` or `"main"` alone, gives the node its ID.
+    private def self.key(child : Domain::Node, value : Syntax::Value, index : NodeIndex) : Nil
+      key = (value.kind.text? ? value : value.key) || return
+      was = child.given_id_key
+      child.give_id(key.text)
+      index.rename(child, was)
     end
 
     # A `{ ... }` on a child node already there drops what the tree held for
@@ -120,12 +148,26 @@ module Ctt::Transforming
       end
       value = step.declaration.value
       return remove(step, node, field, tree, index, trace) if value.kind.call?
-      return clear(step, node, field, tree, index, trace) unless value.kind.block?
+      return clear(step, node, field, tree, index, trace) if value.kind.empty? || value.kind.null?
 
-      step.declaration.values.each do |block|
-        index.add(tree.build(node_type, node, field, block.position))
+      step.declaration.values.each do |entry|
+        if existing = keyed(node, field, entry)
+          renew(existing, tree, index)
+          existing.blocks << entry.position
+        else
+          built = tree.build(node_type, node, field, entry.position)
+          index.add(built)
+          key(built, entry, index)
+        end
         trace.record(node, step, Output::Explainer::ADDED)
       end
+    end
+
+    # The item an entry's key names, which it renews.
+    private def self.keyed(node : Domain::Node, field : String, entry : Syntax::Value) : Domain::Node?
+      key = (entry.kind.text? ? entry : entry.key) || return nil
+
+      node.items(field).find { |item| item.given_id == key.text }
     end
 
     # `remove(select(...))`: the items among the nodes it's given, out of the

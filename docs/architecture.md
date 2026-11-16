@@ -112,7 +112,8 @@ written order. A nested rule's selectors join its parent's
 
 A node's `{ ... }` is a rule of its own on the node its attribute holds,
 `x::name > *` (`Selector#holding`, `Rule#block`); in a list, only on the item it
-adds (`Selectors::ItemSelector`, `Node#block`).
+adds or renews (`Selectors::ItemSelector`, `Node#blocks`). A key before it,
+`"new" { ... }`, is the block value's one arg (`Value#key`).
 
 Either takes the orders around it (`Rule#orders`) and splits its parent's
 declarations, the rest going on in a copy of the rule, so each counts where it's
@@ -299,7 +300,8 @@ error at its line and column. `Tree.mismatches` checks each text's values
 against the schema before the merge, so a wrong type points at its own file or
 block.
 
-The merge matches items by ID only where their type declares it. Each step, the
+The merge matches items by ID only where their type declares it, and a list
+holding an ID twice in one text is an error (`Tree.duplicates`). Each step, the
 schema then the tree, collects every error it finds and stops the run after it
 (`Errors.fail`), so a broken schema never reads the tree.
 
@@ -349,6 +351,8 @@ block:
 
 - it goes last in `nodes`
 - it gets its required defaults only when `auto` builds it
+- a key gives it its ID (`Node#give_id`), and in a list renews the item holding
+  that ID instead of adding one (`ChildNodes.keyed`)
 - a renewal keeps the node, dropping what the tree held for it, its child nodes
   too (`ChildNodes.renew`), while what rules gave it stays (`Node#ruled`,
   `Node#built?`)
@@ -379,9 +383,10 @@ A step does one of these:
 - builds, renews or clears a child node (`Action::Child`); `ChildNodes` holds
   its checks and run, for the compiler and the program alike
 
-A block's rule may give the node its ID, in the build phase, so build rules find
-the node by it; its node type is the one the attribute holds
-(`SelectorChecker#node_type_of`).
+A node takes its ID from its key, in the build phase, so build rules find the
+node by it; a rule or a block giving the ID fails as `IdEditedError`, and a key
+on a node type declaring no ID as `GeneratedIdError`. A block's node type is the
+one the attribute holds (`SelectorChecker#node_type_of`).
 
 A step knows whether it builds (`Step#build`), which the order warnings read. A
 rule ending at a pseudo-node gives `content`, which isn't built yet.

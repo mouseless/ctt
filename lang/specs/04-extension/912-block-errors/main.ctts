@@ -1,0 +1,27 @@
+/* CASE: A block's node fails without a required attribute, or as a second block for one child node. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    built: built?;
+    single: child?;
+  }
+
+  child { id: string?; }
+
+  built { required: string; }
+}
+
+@source tree {
+  "parents": [
+    { "id": "Parent" }
+  ]
+}
+
+@source {
+  parent { built: {} }   /* leaves out a required attribute */
+
+  parent { single: {}, {}; }   /* two blocks for one child node */
+}

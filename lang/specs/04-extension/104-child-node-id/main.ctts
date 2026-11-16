@@ -1,4 +1,4 @@
-/* CASE: A block gives its child node an ID, or a renewed one keeps its own. */
+/* CASE: A key gives a child node its ID, or a renewed one keeps its own. */
 
 @source schema {
   parents: parent*;
@@ -24,13 +24,13 @@
 }
 
 @source {
-  parent#parent { child: { id: "main"; } }
+  parent#parent { child: "main"; }
 
   parent child#main { matched: true; }
 
   parent child#main { marked: auto; }   /* a mark in the build phase finds it */
 
-  parent#keeps { child: { marked: true; } }     /* the tree's ID stays, its matched goes */
+  parent#keeps { child: { marked: true; } }   /* the tree's ID stays, its matched goes */
 
-  parent#replaces { child: { id: "other"; } }   /* a block's own ID replaces it */
+  parent#replaces { child: "other" {} }       /* a key replaces its ID */
 }
