@@ -14,12 +14,15 @@
     kept: string?;
     ranked: mark?;
     rank: number?;
+    aliases: string*;
+    counted: boolean?;
+    recounted: boolean?;
   }
 }
 
 @source tree {
   "nodes": [
-    { "id": "Plain", "flag": true, "label": "tree", "kept": "tree" }
+    { "id": "Plain", "flag": true, "label": "tree", "kept": "tree", "aliases": ["tree"] }
   ]
 }
 
@@ -35,4 +38,8 @@
 
   node[rank] !theme { ranked: auto; }   /* a build in a later tier, after main configures: sees rank */
   node { rank: 1; }
+
+  node[aliases~="tree"] !-10 { counted: true; }     /* a list's lookup before the write below */
+  node { aliases: "rule"; }
+  node[aliases~="rule"] !+10 { recounted: true; }   /* and after it: sees the new list */
 }

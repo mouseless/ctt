@@ -8,3 +8,6 @@ expected:
       note: earlier
       ranked: true
       rank: 1
+      aliases: [rule]
+      counted: true
+      recounted: true

@@ -21,7 +21,7 @@ module Ctt::Selectors
       expected = self.expected
       return AttributeSelector.truthy?(actual) || node.parent?(name) unless expected
 
-      return !!actual.try(&.as_a?).try(&.includes?(expected.to_json_any)) if matcher == "~="
+      return node.holds?(name, expected.to_json_any) if matcher == "~="
 
       text = actual.try(&.as_s?)
       case matcher

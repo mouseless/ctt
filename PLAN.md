@@ -3,7 +3,7 @@
 The item in progress, from the language maturization milestone of
 [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** lists as values, its first task, specs first.
+**Pick up here:** ref IDs, its first task, specs first.
 
 Parked 2026-11-15 without a grammar probe run: since the last one, built
 behaviour changed only in options no probe task reaches (`--version` added;
@@ -23,15 +23,6 @@ plugins (decided 2026-11-15).
 
 G19 and G20 settled 2026-11-15: a list works as any value does, and the
 route is built in cttt.
-
-### Lists as values, built now
-
-What's built changes, so lang/, the specs and the code change together, TDD:
-
-- [ ] A list keeps a count per value beside its items, in step with every set,
-  `append()` and `remove()`, so `[tags~="sale"]` looks it up instead of looping
-  (`Array#includes?` in attribute_selector.cr today).
-- [ ] `empty` still gives `[]`, `auto` the default `[]`.
 
 ### Ref IDs, built now
 

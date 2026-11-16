@@ -212,6 +212,24 @@ module Ctt::Domain
       referrers[Names.id(name)]? || [] of Node
     end
 
+    # Each list's count per value, by a sheet's name, with the list it
+    # counts: a write gives the attribute a new list, so a count whose list
+    # is gone is counted again.
+    @counts = {} of String => {UInt64, Hash(JSON::Any, Int32)}
+
+    # Whether a list holds `value`, `[tags~="sale"]`, looked up in its
+    # counts instead of walking its items.
+    def holds?(name : String, value : JSON::Any) : Bool
+      list = Naming.field(json, name).try(&.as_a?) || return false
+      counted = @counts[name]?
+      unless counted && counted[0] == list.object_id
+        counted = {list.object_id, list.tally}
+        @counts[name] = counted
+      end
+
+      counted[1].has_key?(value)
+    end
+
     # Edits one of the node's fields, by a sheet's name; `none` leaves it
     # out of the tree. A ref edited, by `none` or `empty`, names nothing.
     def edit_field(name : String, value : JSON::Any) : Nil
