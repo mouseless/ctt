@@ -258,11 +258,11 @@ stops being silent, the probe gap 7 runs hit:
 - a selector of a list that hits nothing while the rule hits is a warning (so
   an error in `--mode production`): `'class#order-lines' hits no node`; it
   catches a typo the rule's other selectors hide
-- a hit with no effect (adding what's there, removing what's gone) still
-  counts, and never warns for that alone, as `auto`, `remove()` of a value
-  that isn't there and a list's repeated value do nothing on purpose (decided
-  2026-11-11); only a `none` that removes nothing while a later step at the
-  same order gives the value warns, an order warning as `reads-later` is
+- a hit with no effect (adding what's there, removing what's gone) still counts,
+  and never warns for that alone, as `auto`, `remove()` of a value that isn't
+  there and a list's repeated value do nothing on purpose (decided 2026-11-11);
+  only a `none` that removes nothing while a later step at the same order gives
+  the value warns, an order warning as `reads-later` is
 - a declaration whose attribute no node the rule hits has is a build error in
   both modes, unless the rule is `!optional`:
   `'abstrct' fits no node #order hits`. It catches a typo in a rule naming no
@@ -307,9 +307,9 @@ exports write the playground's `*.page.json` and `locale.*.json` (baked's
   it, even before a cache uses them
 - `target-id`, naming the attribute holding a target node's ID, as `source-id`
   does the source's ([tree.md](lang/tree.md#id))
-- settle then: the error a target rule's `remove(select(...))` gives, since
-  only source and map rules take it; and whether a language no rule added a key
-  for writes `{}` or no file ([examples](lang/examples/README.md#locale))
+- settle then: the error a target rule's `remove(select(...))` gives, since only
+  source and map rules take it; and whether a language no rule added a key for
+  writes `{}` or no file ([examples](lang/examples/README.md#locale))
 - additional:
   - allow import to import a file into an existing root path. idea is, to allow
     cttt to import what it exports. for instance, the export can export per

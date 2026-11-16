@@ -227,16 +227,17 @@ item            ::= STRING | NUMBER | NAME ;
 
 /* Calls are prefix: `title(attr(id))`. Texts never join side by side:
    `concat()` or `join()` does. Most calls take values; those whose arguments
-   aren't all values have their own rule: `select()` takes selectors,
-   `remove()` items, `select()` and `var()`, `attr()` an attribute's name,
-   `of` a node, then a fallback, `add()` a custom property, then a value, and
-   `part()` `key` or `content`. Any other NAME parses as a call, and is a build
-   error with a "did you mean" hint, not a syntax error. */
-call            ::= select | remove | attr | part | var | add | from-keys
+   aren't all values have their own rule: `select()` takes selectors, `append()`
+   items and `var()`, `remove()` items, `select()` and `var()`, `attr()` an
+   attribute's name, `of` a node, then a fallback, `add()` a custom property,
+   then a value, and `part()` `key` or `content`. Any other NAME parses as a
+   call, and is a build error with a "did you mean" hint, not a syntax error. */
+call            ::= select | append | remove | attr | part | var | add | from-keys
                   | case | plural | singular | words | split | replace | replace-all
                   | concat | join | first | last | nth | without
                   | NAME "(" [ value ( "," value )* ] ")" ;
 select          ::= "select" "(" selector-list ")" ;
+append          ::= "append" "(" ( item | var ) ( "," ( item | var ) )* ")" ;
 remove          ::= "remove" "(" ( item | select | var ) ( "," ( item | select | var ) )* ")" ;
 attr            ::= "attr" "(" NAME [ "of" value ] [ "," value ] ")" ;
 part            ::= "part" "(" ( "key" | "content" ) ")" ;

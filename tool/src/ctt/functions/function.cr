@@ -39,7 +39,10 @@ module Ctt::Functions
 
   # The functions built so far, by name; a call to any other one designed
   # isn't supported yet.
-  LISTS = {Remove::NAME => Remove.new.as(ListFunction)}
+  LISTS = {
+    Append::NAME => Append.new.as(ListFunction),
+    Remove::NAME => Remove.new.as(ListFunction),
+  }
   NODES = {
     Select::NAME => Select.new.as(NodeFunction),
     First::NAME  => First.new.as(NodeFunction),
@@ -70,7 +73,7 @@ module Ctt::Functions
   # Every function the language designs, built or not: a call to another
   # is an unknown name.
   DESIGNED = {
-    "select", "remove", "attr", "part", "var", "add", "from-keys",
+    "select", "append", "remove", "attr", "part", "var", "add", "from-keys",
     "kebab", "snake", "camel", "pascal", "constant", "title", "sentence", "uppercase", "lowercase",
     "plural", "singular", "words", "split", "replace", "replace-all",
     "concat", "join", "first", "last", "nth", "without", "rel", "opposite",

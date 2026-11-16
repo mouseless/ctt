@@ -1,0 +1,16 @@
+match: exact
+expected:
+  source:
+    nodes:
+    - id: Listed
+      aliases: [a, b, c, d]
+      codes: [1]
+      tags: [new]
+      flag: true
+      children: []
+    - id: Unlisted
+      aliases: [x]
+      codes: [1]
+      tags: [new]
+      flag: true
+      children: []

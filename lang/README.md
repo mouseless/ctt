@@ -182,9 +182,10 @@ The target tree it builds, a page with a table:
 
 ## About the Syntax
 
-Words come from CSS where it has one for the thing, otherwise from JavaScript,
-kebab-cased: `replace-all()` is JavaScript's `replaceAll`. The language invents
-a name only where neither has one.
+Words come from CSS where it has one for the thing, otherwise from CSS's
+ecosystem, the DOM and Sass, then from JavaScript, kebab-cased: `append()` is
+the DOM's and Sass's, and `replace-all()` JavaScript's `replaceAll`. The
+language invents a name only where none has one.
 
 CSS comes first wherever it fits, and the language departs from it where CSS's
 word names something a tree doesn't have, such as an element or a class: a type

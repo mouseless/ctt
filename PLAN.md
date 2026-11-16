@@ -31,7 +31,11 @@ What's built changes, so lang/, the specs and the code change together, TDD:
 - [ ] A declaration sets a list of values, the last write winning, as for any
   value: `aliases: "en";` replaces what was there. Every sheet, spec, example
   and doc adding to a list across rules, or giving `empty` then a value, moves
-  over.
+  over. Docs still saying a list is a set that each rule adds to: attribute.md's
+  Lists, its paragraph and sample, whose `/* add */` lines (`aliases: "en";`,
+  `aliases: "en-GB", "en";`) then replace; language.md's `any of these *` and
+  `aliases: "a", "b";` rows; function.md's `select()` paragraph and sample (a
+  list of nodes merges, refs then a map); architecture.md's list of primitives.
 - [ ] A list of child nodes is an ordered map, as JavaScript's `Map`: keyed by
   ID, in the order items were added, and still written as a JSON array. A block
   sets the entry its key names: `tags: "new" { text: "New"; }` adds or renews
@@ -43,12 +47,10 @@ What's built changes, so lang/, the specs and the code change together, TDD:
   the ref ID of the node each names: `select()` sets an entry per node, a node
   named twice kept once. So `*` makes a list of values (a primitive, a mark's)
   and a map of nodes (a node type, `any`, a ref, a relation).
-- [ ] A list is a list, not a set: it keeps a value given twice.
-- [ ] `append(value)` appends to the declaration's own list; `remove(value)`
-  takes out every match, as `without()` does, and `remove(select(...))` nodes;
-  both stand alone, as `exclude()` does. The names, `insert()`'s too, come from
-  the DOM and Sass, never C# or Array's `push()` and `splice()`;
-  [lang/README.md](lang/README.md)'s naming rule says so.
+- [ ] A list is a list, not a set: it keeps a value given twice, `append()` too,
+  and `remove(value)` takes out every match, as `without()` does. Docs still
+  saying it's kept once: attribute.md's Lists, its paragraph and the sample's
+  `en kept once`; language.md's `aliases: "a", "b";` row.
 - [ ] A list keeps a count per value beside its items, in step with every set,
   `append()` and `remove()`, so `[tags~="sale"]` looks it up instead of looping
   (`Array#includes?` in attribute_selector.cr today).

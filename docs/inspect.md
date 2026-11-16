@@ -61,10 +61,10 @@ stands out.
 A build is `auto`, a node or a link, and a configure shows the value it gave. A
 value the sheet writes as a word shows as written:
 
-| Sheet          | Line               | Does                    |
-| -------------- | ------------------ | ----------------------- |
-| `none`         | `--- none`         | removes the attribute   |
-| `empty`        | `~~~ empty`        | empties it              |
+| Sheet         | Line              | Does                    |
+| ------------- | ----------------- | ----------------------- |
+| `none`        | `--- none`        | removes the attribute   |
+| `empty`       | `~~~ empty`       | empties it              |
 | `remove("d")` | `--- remove("d")` | takes items out, a call |
 
 A miss says what the rule expected, in selector syntax:

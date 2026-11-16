@@ -4,5 +4,6 @@ expected:
     parents:
     - id: Parent
       child:
+        appended: [kept, added]
         removed: [kept]
         emptied: []

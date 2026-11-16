@@ -166,7 +166,7 @@ The target tree's export, schema exports and tree export rules:
 @export target {
   schema {
     file: "pages.schema.json";
-    attributes: remove(rel);   /* primitive, json, mark, node, ref, rel */
+    attributes: remove(rel);    /* primitive, json, mark, node, ref, rel */
     dialect: plain;             /* native, or $ types as plain JSON Schema */
   }
   tree {

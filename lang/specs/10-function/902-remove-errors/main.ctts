@@ -1,4 +1,4 @@
-/* CASE: `remove()` takes items of a list's type, values or nodes, on a list only. */
+/* CASE: `remove()` takes items of a list's type, values or nodes, and `append()` values, on a list only. */
 
 @import source schema "../../source.schema.json";
 
@@ -15,4 +15,6 @@
   node { aliases: remove(select(child)); }
   node { tags: remove("x"); }
   node { tags: remove(select(child)); }
+  node { flag: append(true); }
+  node { aliases: append(1); }
 }

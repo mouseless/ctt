@@ -224,16 +224,15 @@ dialog::content > * { data: context-data !default { key: "parent"; } }   /* only
 
 ### A list of child nodes
 
-Each `{ ... }` adds an item, an ID left out generated, one given twice a
-[build error](errors.md#duplicate-id). A rule edits or
-[removes](function.md#remove) an item by selecting it, a source rule or a
-[map rule](target.md#map-rules), whose lists hold source nodes as `select()`
-gives them; a target rule never does:
+Each `{ ... }` adds an item, an ID left out generated, one given twice a [build
+error](errors.md#duplicate-id). A rule edits or [removes](function.md#remove) an
+item by selecting it, a source rule or a [map rule](target.md#map-rules), whose
+lists hold source nodes as `select()` gives them; a target rule never does:
 
 ```css
 class#order { tags: { id: "new"; }, { text: "Sale"; } }   /* adds two */
 class#order tag#new { text: "New"; }                      /* edits one */
-class#order { tags: remove(select(> tag#new)); }         /* takes it out */
+class#order { tags: remove(select(> tag#new)); }          /* takes it out */
 ```
 
 ### From JSON

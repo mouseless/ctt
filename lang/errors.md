@@ -108,17 +108,19 @@ class { aliases: "Sale", "Purchase"; }
 ## `call-failed`
 
 A call that fails, such as a function given a value it can't take, as it runs,
-or `remove()` on an attribute that isn't a list, as the rules are checked. The
-message names the call and the value.
+or `append()` or `remove()` on an attribute that isn't a list, as the rules are
+checked. The message names the call and the value.
 
 ```css
 class { title: title(attr(rank)); }
 class { note: remove("Sale"); }
+class { note: append("Sale"); }
 ```
 
 ```text
 main.ctts:1:16: error: 'title()' takes text, not the number 3 of 'rank' [call-failed]
 main.ctts:2:15: error: 'remove()' takes items out of a list, and 'note' isn't one [call-failed]
+main.ctts:3:15: error: 'append()' adds items to a list, and 'note' isn't one [call-failed]
 ```
 
 Give the function what its [section](function.md) says it takes, here text and
@@ -127,6 +129,7 @@ a list:
 ```css
 class { title: title(attr(id)); }
 class { aliases: remove("Sale"); }
+class { aliases: append("Sale"); }
 ```
 
 ## `declared-error`

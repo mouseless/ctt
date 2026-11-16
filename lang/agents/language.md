@@ -88,7 +88,7 @@ would be:
 | `mark`, `mark(string)`, `mark("/")`      | a mark, selected as `.x`         | `auto`, `true`, `false`, a value, `none` |
 | a node type                              | a child node                     | `auto`, `{ ... }`, `empty`, `none`       |
 | `ref(type)`                              | a reference to a node            | `first(select(...))`, `none`             |
-| any of these `*`                         | a list; each rule adds to it     | items, `remove(...)`, `empty`, `none`   |
+| any of these `*`                         | a list; each rule adds to it     | items, `remove(...)`, `empty`, `none`    |
 
 ### Required, auto and empty
 
@@ -172,7 +172,8 @@ warns where `.x` meets a value, skipping that node type.
 | `tags: { label: "a"; }, { ... };`      | adds an item per block                           |
 | `path: "x";`, `rank: none;`            | gives or removes an attribute                    |
 | `aliases: "a", "b";`                   | adds to a list; a value given twice is kept once |
-| `aliases: remove("a");`               | takes items out; `select(...)` for nodes         |
+| `aliases: append("a");`                | adds at the end, keeping what's there            |
+| `aliases: remove("a");`                | takes items out; `select(...)` for nodes         |
 | `aliases: empty;`                      | the type's empty value: `""`, `0`, `[]`, `{}`    |
 | `sort-by: first(select(property#id));` | a ref to a node                                  |
 
@@ -205,7 +206,8 @@ a type its attribute doesn't take, from a rule or a tree, is `type-mismatch`:
 `select(selectors)` gives the source nodes in tree order, relative to the rule's
 node, in a ref or in `remove()`; `first()` of it gives one, none on no match.
 `remove(...)` takes strings, numbers, names, `select()` and `var()` out of a
-list. Wrong arguments fail at the call, `call-failed`.
+list; `append(...)` adds strings, numbers, names and `var()` at its end. Wrong
+arguments fail at the call, `call-failed`.
 
 ## Export
 

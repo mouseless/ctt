@@ -34,8 +34,8 @@ title(attr(id of first(select(property#name))))
 └ a function of the result
 ```
 
-`select()`, `attr()`, `add()`, `part()` and `var()` take more than values, and
-each function's diagram below shows its arguments.
+`select()`, `append()`, `remove()`, `attr()`, `add()`, `part()` and `var()` take
+more than values, and each function's diagram below shows its arguments.
 
 ## `select()`
 
@@ -67,8 +67,37 @@ adding to it, is a sheet's intent as often as not:
 
 ```css
 @source {
-  class#order { properties: remove(select(> property#total)); }   /* the tree's total out */
+  class#order { properties: remove(select(> property#total)); }    /* the tree's total out */
   class#order { properties: { id: "total"; }; }                    /* then a fresh one in */
+}
+```
+
+## `append()`
+
+```text
+<append> =
+append ── ( ──┬──┬── <item> ──┬──┬── ) ──▶
+              ▲  ╰── <var> ───╯  ▼
+              ╰─────── , ────────╯
+```
+
+| Nonterminal | Defined in                           |
+| ----------- | ------------------------------------ |
+| `<item>`    | [Declaration](declaration.md#values) |
+
+`append()` adds values at the end of a list of values, keeping what's there; a
+node lacking the list gets one. Its values take the list's item type, or it's a
+[type mismatch](errors.md#type-mismatch), and it runs in its attribute's phase,
+the build for a list of marks.
+
+Only strings, numbers, names and `var()` go in it; `auto`, `none`, `empty` and
+any other call stand alone, a [syntax error](errors.md#syntax-error):
+
+```css
+@source {
+  locale { aliases: append("en"); }
+  locale#en-us { aliases: append("us", "en-US"); }
+  locale { aliases: append(var(--extra-aliases)); }
 }
 ```
 

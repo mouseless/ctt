@@ -21,7 +21,7 @@
 }
 
 @source {
-  parent#order { tags: remove(select(> tag[text="a"])); }   /* b keeps 1 */
+  parent#order { tags: remove(select(> tag[text="a"])); }    /* b keeps 1 */
   parent#order { tags: { text: "c"; }; }                     /* c gets 2, not 1 */
   parent#reset { tags: empty; }                              /* numbers start again */
   parent#reset { tags: { text: "d"; }; }                     /* d gets 0 */

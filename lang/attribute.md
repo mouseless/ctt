@@ -243,9 +243,10 @@ lacks a value, and otherwise what `auto` gives.
 
 A single value's last write wins ([Layer](layer.md)), but a list is a set: each
 rule adds to it, in order, and a value given twice is kept once.
-[`remove()`](function.md#remove) takes values out, and `empty` empties the
-list, so `empty` then a value replaces it. `none` removes the list. A list's
-default is always empty, so `auto` gives `[]`.
+[`append()`](function.md#append) adds values at the end,
+[`remove()`](function.md#remove) takes values out, and `empty` empties the list,
+so `empty` then a value replaces it. `none` removes the list. A list's default
+is always empty, so `auto` gives `[]`.
 
 A list is required only where a schema file's `required` lists it, and then
 starts as `[]`; a block's never is, so it's missing until a rule adds to it.
@@ -254,9 +255,10 @@ starts as `[]`; a block's never is, so it's missing until a rule adds to it.
 @source {
   locale { aliases: "en"; }                 /* add */
   locale { aliases: "en-GB", "en"; }        /* add; en kept once */
-  locale { aliases: remove("en-GB"); }     /* take out */
+  locale { aliases: append("en-AU"); }      /* add at the end */
+  locale { aliases: remove("en-GB"); }      /* take out */
   locale#en-us { aliases: empty; }          /* empty */
-  locale#en-us { aliases: "us"; }           /* then add */
+  locale#en-us { aliases: append("us"); }   /* then add */
 }
 ```
 

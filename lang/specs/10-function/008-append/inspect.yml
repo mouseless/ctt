@@ -1,0 +1,19 @@
+- command: cttt inspect source 'node#listed::aliases'
+  expected:
+  - nodes:
+    - node: Listed
+      names:
+      - name: aliases
+        history:
+        - standing: true
+          action: add
+          result: applied
+          value: [c, d]
+        - standing: true
+          action: add
+          result: applied
+          value: b
+        - standing: true
+          action: init
+          result: applied
+          value: [a]

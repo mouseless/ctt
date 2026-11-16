@@ -1,4 +1,4 @@
-/* CASE: `remove()` and `empty` work in a node's block as in a rule. */
+/* CASE: `append()`, `remove()` and `empty` work in a node's block as in a rule. */
 
 @source schema {
   parents: parent*;
@@ -9,6 +9,7 @@
   }
 
   child {
+    appended: string*;
     removed: string*;
     emptied: string*;
   }
@@ -23,6 +24,8 @@
 @source {
   parent {
     child: {
+      appended: "kept";
+      appended: append("added");
       removed: "kept", "dropped";
       removed: remove("dropped");
       emptied: "dropped";

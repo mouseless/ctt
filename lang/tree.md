@@ -97,7 +97,7 @@ number until it's emptied, so a removal changes no other item's ID, while
 
 ```css
 class#order { tags: { text: "a"; }, { text: "b"; }; }       /* a 0, b 1 */
-class#order { tags: remove(select(> tag:first-child)); }   /* a out; b keeps 1, now first */
+class#order { tags: remove(select(> tag:first-child)); }    /* a out; b keeps 1, now first */
 class#order { tags: { text: "c"; }; }                       /* c 2 */
 ```
 
