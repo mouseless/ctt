@@ -25,7 +25,7 @@ describe "cttt --format" do
   {
     {"98-output/001-tree-values", ["inspect", "source", "node", "--misses"]},
     {"98-output/004-mark-notes", ["inspect", "source", "child::dangerous", "--misses"]},
-    {"05-cross-link/003-quoted-ref", ["inspect", "source", "Dotted\\.Name", "--id"]},
+    {"05-cross-link/003-quoted-ref", ["inspect", "source", "`parents/[id]`", "--id"]},
     {"13-layer/008-missing-index-entry", [] of String},
   }.each do |fixture, args|
     it "writes YAML holding exactly the JSON's data: #{fixture} #{args.join(" ")}" do

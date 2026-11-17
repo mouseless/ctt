@@ -9,13 +9,13 @@
 //   *::actions(.ui-action) { content: button; }
 //   *::actions > button:method.ui-route {
 //     action: local-action {
-//       composable: "use-redirect";
+//       composable: "useRedirect";
 //       options: attr(path of attr(ui-route));
 //     }
 //   }
 //   page form-page remote-action:method.ui-action([route-path-back]) {
 //     post-action: local-action {
-//       composable: "use-redirect";
+//       composable: "useRedirect";
 //       options: attr(route-path-back of attr(ui-action));
 //     }
 //   }
@@ -28,7 +28,7 @@
 //   button > button--dialog::content { content: text; }
 //   button > button--dialog > text {
 //     data: computed-data {
-//       composable: "use-localization";
+//       composable: "useLocalization";
 //       options: add(--locale-keys, "Are you sure?");
 //     }
 //   }
@@ -58,7 +58,7 @@
 //     content: button {
 //       label: add(--locale-keys, "Back");
 //       variant: "text";
-//       action: local-action { composable: "use-redirect-back"; }
+//       action: local-action { composable: "useRedirect"; options: { "back": true }; }
 //     }
 //   }
 // }

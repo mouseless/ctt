@@ -148,14 +148,14 @@
 //   remote-data:method !min {
 //     path: attr(route of attr(api-action));
 //     query: computed-data {
-//       composable: "use-route";
+//       composable: "useNuxtRoute";
 //       options: "query";
 //     }
 //   }
 //   remote-data:method:has(> parameter) !min {
 //     query: composite-data {
 //       parts: computed-data {
-//         composable: "use-route";
+//         composable: "useNuxtRoute";
 //         options: "query";
 //       }, context-data {
 //         key: "parent";
@@ -165,7 +165,7 @@
 //   }
 //   remote-data:method[type.locatable] {
 //     params: computed-data {
-//       composable: "use-route";
+//       composable: "useNuxtRoute";
 //       options: "params";
 //     }
 //   }
@@ -191,7 +191,7 @@
 //   page:type { --page-type: attr(name); }
 //   page:type :is(simple-page, tabbed-page, form-page) remote-action:method[type#(var(--page-type))][type.locatable] {
 //     params: computed-data {
-//       composable: "use-route";
+//       composable: "useNuxtRoute";
 //       options: "params";
 //     }
 //   }
@@ -405,7 +405,7 @@
 //           message: add(--locale-keys, "Please contact system administrator.");
 //         }
 //       }
-//       data: computed-data { composable: "use-error"; }
+//       data: computed-data { composable: "useNuxtError"; }
 //     }
 //   }
 //   app {
@@ -426,8 +426,8 @@
 //    header with every enabled route; and a modal layout */
 // @target !theme {
 //   layout#default {
-//     side-menu: side-menu { data: computed-data { composable: "use-route"; } }
-//     header: header { data: computed-data { composable: "use-route"; } }
+//     side-menu: side-menu { data: computed-data { composable: "useNuxtRoute"; } }
+//     header: header { data: computed-data { composable: "useNuxtRoute"; } }
 //   }
 //   side-menu::menu > side-menu--item {
 //     route: attr(path);

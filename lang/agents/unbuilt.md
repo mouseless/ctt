@@ -104,7 +104,8 @@ On a target, every subtype selector reads the node's source; `~` there is
 | `from-keys(keys, object)`                                    | an object, each key's value, or the key itself      |
 
 A text function applied to a list maps over it, and `words()` and `split()`
-flatten.
+flatten. `attr()` reads what earlier orders left, so
+`aliases: lowercase(attr(aliases));` rewrites a list in place.
 
 ### Custom properties
 

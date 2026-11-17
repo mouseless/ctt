@@ -3,14 +3,12 @@
 The item in progress, from the language maturization milestone of
 [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** first, `05-cross-link/003-quoted-ref`'s rewrite once its
-rename is staged: its `tool/spec/cli/format_spec.cr` entry still passes
-`Dotted\.Name` to `--id`, which names no node now; switch it to
-`` `parents/[id]` ``. Then Spec now, built later, its first task.
+**Pick up here:** Spec now, built later, its first task: settle its
+sub-bullets' design first, no specs yet; neither `collect()` nor `from-keys()`
+is wanted.
 
-Parked 2026-11-17 without a grammar probe run: built behaviour changed a lot
-(lists as values, child nodes, refs and relations as maps, keys, `append()`,
-ref IDs with `/`), but this item still changes it; the Closing section runs one
+Parked 2026-11-17 without a grammar probe run: the item still changes built
+behaviour, and this session changed only docs; the Closing section runs one
 once it settles.
 
 ## ctt: Source Gaps
@@ -31,10 +29,15 @@ route is built in cttt.
 Written into lang/ now, then added to the ROADMAP item named with each, which
 builds it:
 
-- [ ] A rule reads a list as earlier orders left it, so it rewrites it in place
-  (`attr()`, ctt: Calls).
 - [ ] `collect(--name, value)` gives the value and adds it to a custom
   property's list, replacing `add(--name, value)` (ctt: Calls).
+  - Resettle how the locale problem is solved, and a less verbose way to give
+    UI components their data nodes (inline, computed, ...).
+  - Sheets have nothing like C#'s extension methods, which built those data
+    nodes in one call (`UseLocalization(key)`); rules can't stand in for them.
+  - Inline data's value takes many shapes (a string, JSON, a composable's
+    options node). `any` as any value written plain, beside a node of any type
+    written with its type, was discussed and left vague, its name too.
 - [ ] `insert(list, position, item)`, the position a number, `first`, `last`,
   `before(item)` or `after(item)`: layer.md's `<index>` and a number, one
   definition; a number counts from 1, as `nth()` does, and past the end puts

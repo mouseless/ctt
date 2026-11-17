@@ -162,6 +162,19 @@ attr(id of select(property))   /* each property's ID */
 while [`source-id`](tree.md#id) is `id`, as by default; under
 `source-id: "name"`, it's `attr(name)`.
 
+> [!NOTE]
+>
+> `attr()` reads an attribute as earlier [orders](layer.md#run-flow) left it,
+> never its own rule's write, so a rule giving the attribute it reads rewrites
+> it in place, a list too:
+>
+> ```css
+> @source {
+>   locale { aliases: "en-GB", "en"; }
+>   locale !+10 { aliases: lowercase(attr(aliases)); }   /* "en-gb", "en" */
+> }
+> ```
+
 ## `part()`
 
 ```text
