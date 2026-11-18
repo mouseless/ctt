@@ -36,7 +36,7 @@
   class {
     l:
       "page-title" title(attr(id)),
-      "menu-label" plural(title(attr(id)))
+      "menu" plural(title(attr(id)))
     ;
   }
 }
@@ -55,7 +55,7 @@
   }
 
   menu-item {
-    label: select(> #menu-label);
+    label: select(> #menu);
   }
 }
 

@@ -89,7 +89,6 @@ On a target, every subtype selector reads the node's source; `~` there is
 | `select()` anywhere else                                     | nodes, merging as a list; never warns `reads-later` |
 | `attr(name)`, `attr(id of attr(class))`, `attr(x, fallback)` | an attribute, of `:scope` or the node after `of`    |
 | `var(--x)`                                                   | a custom property, inherited by descendants         |
-| `add(--x, value)`                                            | the value, also added once to the property's list   |
 | `kebab()`, `snake()`, `camel()`, `pascal()`, `constant()`    | the text in that case                               |
 | `title()`, `sentence()`, `uppercase()`, `lowercase()`        | the text in that case                               |
 | `plural()`, `singular()`                                     | the last word plural or singular, English rules     |
@@ -106,14 +105,14 @@ flatten. `attr()` reads what earlier orders left, so
 ### Custom properties
 
 A custom property is set in `@config` or by a rule on its nodes and inherited
-below; a target rule sees what source rules added, the source pass running
-first. A rule reading every `add()` comes after them, `!global max`:
+below; a target rule sees what source rules set, the source pass running
+first:
 
 ```cttl unbuilt
-@config { --locale-keys: empty !default; }
+@config { --base-namespace: "Baked.Playground"; }
 
 @target {
-  page { title: add(--locale-keys, attr(id)); }
+  page { namespace: var(--base-namespace); }
 }
 ```
 
@@ -177,4 +176,4 @@ The target tree's export, schema exports and tree export rules:
 - Orders on map and target rules.
 - `target-id`, `!default` on a setting, and custom properties in `@config`,
   taking literals, a list of them, `empty` or JSON, `!default` setting one only
-  if no sheet has: `--locale-keys: empty !default;`.
+  if no sheet has: `--hidden-names: empty !default;`.

@@ -14,7 +14,7 @@
 //    on each node; part(key) gives a position's key, content() its nodes */
 // @map !theme {
 //   tabbed-page:type {
-//     tabs: group-by(select(> method.api-action([http-method="GET"]):not(.initializer)), kebab(select(> group::names(#tab))));
+//     tabs: group-by(select(> method.api-action([http-method="GET"]):not(.initializer)), kebab(select(> group::names > #tab)));
 //   }
 //   tabbed-page::tabs > tab { contents: content(); }
 // }

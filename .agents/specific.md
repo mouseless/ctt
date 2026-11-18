@@ -243,7 +243,9 @@ lang/specs/00-sheet/902-unclosed-rule/
   or `"`; never bare, even when it would parse. Selector syntax is YAML's too: a
   leading `*` is an alias, ` #` starts a comment, and libyaml versions disagree
   on `:` in a flow list (macOS's refuses `::` there, Linux's takes it), so a
-  bare selector passing on one OS breaks on another.
+  bare selector passing on one OS breaks on another. An inspect `command:`
+  holding one with ` #`, `'node::l > #key'`, is quoted whole too, `"cttt ..."`,
+  or YAML cuts it at the `#`.
 - `expected` is a subset, unless the file or entry says `match: exact`,
   recursively: a key left out isn't checked, and an array's expected items each
   match an actual one, in order, each used once; `[]` means empty. A case keeps

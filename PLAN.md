@@ -3,12 +3,13 @@
 The item in progress, from the language maturization milestone of
 [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** Spec now, built later, top to bottom: write each into lang/,
-stopped for review, then add it to the ROADMAP item named with it.
+**Pick up here:** Spec now, built later, from `:is()` taking paths, top to
+bottom, easiest first: write each into lang/, stopped for review, then add it to
+the ROADMAP item named with it.
 
-Parked 2026-11-18 without a grammar probe run: the only built change took
-`part()`, `from-keys()` and `any` as a key out, which no probe task needs; the
-Closing section runs one.
+Parked 2026-11-19 without a grammar probe run: hashes, hash writes and
+addresses, `attr()`, `keys()` and import blocks are built, and no probe task
+reaches them yet; the Closing section's run extends a task to.
 
 ## ctt: Source Gaps
 
@@ -23,9 +24,11 @@ plugins.
 Written into lang/ now, then added to the ROADMAP item named with each, which
 builds it:
 
-- [ ] Selected values: `select()` ending on a pseudo-node gives its values,
-  `select(> #page-title)`, a key in two hashes a `too-many-values` (ctt:
-  Calls).
+- [ ] `:is()` takes paths, as CSS's does: a complex selector inside it ends at
+  the node, its ancestors leading down to it, while `:has()` starts at the node:
+  `input:is(:type#report-page-sample :method#with :parameter)` (ctt: Selectors).
+- [ ] Position content: `content()` gives the value a position holds, a
+  source's content: `content: content() ...;` (ctt: Build the Target).
 - [ ] Mapped values: a map rule gives values too, a position per value, holding
   it, a copy rather than an attached source; its `::x` drops the keys it came
   from (ctt: Build the Target).
@@ -37,19 +40,6 @@ builds it:
   - Nodes given to a hash make a position per node, a target rule giving each
     its key and value: `page::labels(:label) { content: attr(id of content())
     attr(text of content()); }`.
-- [ ] Position content: `content()` gives the value a position holds, a
-  source's content: `content: content() ...;` (ctt: Build the Target).
-- [ ] First default: `first(list, default)` gives the default when the list is
-  empty: `first(select(...), content())`, the key when the locale has no text
-  for it (ctt: Functions).
-- [ ] Attr of none: `attr(x of none, fallback)` gives the fallback: `of` none
-  reads none (ctt: Calls).
-- [ ] Bare exports: `::x` exports what it holds, its key left out, in
-  export.md's File: `:root::classes { file: "classes.json"; }`, `locale::texts
-  { file: concat("locale.", var(--locale), ".json"); }` giving `{ "Order Line":
-  ... }` (ctt: Export Rules).
-- [ ] Drop `add()`: `add(--name, value)` goes from the spec, as `l` collects
-  what it did, the locale keys (ctt: Calls).
 - [ ] Rewrite the locale samples to the case's solution, `l` and the locale
   sheet of `lang/specs/80-locale`: attribute.md, config.md, declaration.md,
   errors.md, export.md, function.md, selector.md, transformation.md and
@@ -58,18 +48,6 @@ builds it:
     `locale > language { file: concat("locale.", part(key), ".json"); }`: give
     it back as the case's `locale::texts { file: concat("locale.",
     var(--locale), ".json"); }`
-- [ ] `insert(list, position, item)`, the position a number, `first`, `last`,
-  `before(item)` or `after(item)`: layer.md's `<index>` and a number, one
-  definition; a number counts from 1, as `nth()` does, and past the end puts
-  the item last, as `GetRoute()` does (ctt: Functions).
-- [ ] `distinct(list)` keeps each value once (ctt: Functions).
-- [ ] `without-words(text, words...)`, a text function, gives the text without
-  those words, one value per item: `GetSettings` less `Get` and `Set` is
-  `Settings`, where `replace-all()` gives `tings`; every word gone gives `""`
-  (ctt: Functions).
-- [ ] `:is()` takes paths, as CSS's does: a complex selector inside it ends at
-  the node, its ancestors leading down to it, while `:has()` starts at the node:
-  `input:is(:type#report-page-sample :method#with :parameter)` (ctt: Selectors).
 
 ### Closing
 
@@ -84,7 +62,9 @@ builds it:
   with current impl, without adding new specs (future proofing, and finding
   potential bugs)
 - [ ] A grammar probe run per its
-  [README](misc/evals/grammar-probe/README.md), its gaps added here.
+  [README](misc/evals/grammar-probe/README.md), its gaps added here; extend or
+  rotate a task first to reach hashes, their writes and addresses, `attr()`,
+  `keys()` and import blocks.
   - two runs, first the current task list (to compare with prev), second a new
     task list to represent the new feature list
   - new task list may have new versions of existing and additional tasks

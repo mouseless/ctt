@@ -17,9 +17,5 @@ expected:
   message: "'concat()' is not supported yet"
 - code: not-supported
   line: 17
-  column: 19
-  message: "'add()' is not supported yet"
-- code: not-supported
-  line: 18
   column: 24
   message: "'of' is not supported yet"

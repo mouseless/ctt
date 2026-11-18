@@ -409,7 +409,8 @@ On a [hash](collection.md#hash) of values or marks, `>` steps to its entries
 instead, each a pseudo-node keyed by its key, which `#` matches as it does a
 node's [ID](tree.md#id): bare as names match, in backticks exactly. Entries are
 children of the hash's node too, so `>` from the node reaches them without
-naming the hash:
+naming the hash, which `::x` does only to settle a clash, two hashes holding the
+key, or a child node with that ID:
 
 ```css
 locale::texts > #greeting       /* the entry keyed greeting */

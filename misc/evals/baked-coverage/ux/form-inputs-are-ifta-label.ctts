@@ -4,7 +4,7 @@
 // waits for: map and target rules, selected values, the text functions,
 // !default
 // @source !theme {
-//   method > parameter { l: "input label" title(attr(name)); }
+//   method > parameter { l: "input" title(attr(name)); }
 // }
 // @target !theme {
 //   simple-form::inputs > input > *:parameter,
@@ -12,7 +12,7 @@
 //     label: {
 //       mode: "ifta";
 //       variant: none;
-//       text: select(::l(#`input label`)) !default;
+//       text: select(> #input) !default;
 //     }
 //   }
 // }

@@ -55,7 +55,7 @@ nodes a `file`:
 ```css
 @export source schema "source.schema.json";
 @export source tree {
-  :root::classes { file: "source.json"; }
+  :root { file: "source.json"; }
 }
 
 @export target {
@@ -168,15 +168,19 @@ A rule's options:
 
 ### File
 
-A node writes its attributes, and an attribute, `::x`, itself under its key:
+A node writes its attributes, and an attribute, `::x`, what it holds, its key
+left out: a list as an array, a [hash](collection.md#hash) as an object, a
+value as itself:
 
 ```css
 @export source tree {
-  :root::classes { file: "source.json"; }               /* { "classes": [ ... ] } */
+  :root { file: "source.json"; }                                       /* { "classes": [ ... ] } */
+  :root::classes { file: "classes.json"; }                             /* [ ... ] */
 }
 
 @export target tree {
-  page { file: concat("pages/", attr(id), ".json"); }   /* a file per page */
+  page { file: concat("pages/", attr(id), ".json"); }                  /* a file per page */
+  locale::texts { file: concat("locale.", var(--locale), ".json"); }   /* { "Order Line": ... } */
 }
 ```
 

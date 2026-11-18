@@ -29,16 +29,16 @@
 // @source !theme {
 //   type {
 //     l:
-//       "page title" attr(title of attr(route)),
-//       "page description" attr(description of attr(route));
+//       "page-title" attr(title of attr(route)),
+//       "page-description" attr(description of attr(route));
 //   }
 // }
 // @target !theme {
 //   page:type::content { content: simple-page; }   /* or tabbed-page, as its route says */
 //   :is(simple-page, tabbed-page):type !min { title: page-title; }
 //   page-title:type !min {
-//     data: select(::l(#`page title`));
-//     description: select(::l(#`page description`));
+//     data: select(> #page-title);
+//     description: select(> #page-description);
 //   }
 //   page page-title:type { icon: avatar; }   /* when the route has an icon */
 //   page page-title::icon > avatar {
@@ -58,13 +58,13 @@
 //   }
 // }
 
-// waits for: map and target rules, grouping positions (U6), add(), the text
-// and list functions, !default
+// waits for: map and target rules, grouping positions (U6), and with it the
+// node whose `l` holds a group's key, the text and list functions, !default
 // /* with more than one tab, a tab is titled by its group name; part(key) is
 //    its key, and its ID with it, as ux/actions-are-contents.ctts's
 //    group-by() keys it */
 // @target !theme {
-//   tabbed-page::tabs > tab !global max { title: add(--locale-keys, title(replace(part(key), "-", "_"))) !default; }
+//   tabbed-page::tabs > tab !global max { title: title(replace(part(key), "-", "_")) !default; }
 // }
 
 // waits for: map and target rules, data built from a list (U4): inline data's
@@ -77,7 +77,7 @@
 // @target !theme {
 //   *:type[is-enum] !min { data: inline-data; }
 //   *:type[is-enum] > inline-data::value > *:enum-value !min {
-//     label: select(::l(#label));
+//     label: select(> #label);
 //     value: camel(attr(name));
 //   }
 // }
@@ -137,17 +137,17 @@
 // @source !theme {
 //   property {
 //     l:
-//       "field label" title(attr(name)),
-//       "dialog header" title(attr(name));
+//       "field" title(attr(name)),
+//       "dialog-header" title(attr(name));
 //   }
 // }
 // @target !theme {
 //   data-table--column:property.ui-data !min { key: attr(prop of attr(ui-data)); }
 //   fieldset--field:property !min {
 //     key: camel(attr(name));
-//     label: select(::l(#`field label`));
+//     label: select(> #field);
 //   }
-//   dialog:property !min { header: select(::l(#`dialog header`)); }
+//   dialog:property !min { header: select(> #dialog-header); }
 // }
 
 /* Theme.Default, methods. A method's remote data and action go to its API
@@ -220,8 +220,8 @@
 // @source !theme {
 //   method {
 //     l:
-//       "page title" attr(title of attr(route)),
-//       "page description" attr(description of attr(route));
+//       "page-title" attr(title of attr(route)),
+//       "page-description" attr(description of attr(route));
 //   }
 // }
 // @target !theme {
@@ -231,18 +231,18 @@
 //     action: remote-action;
 //   }
 //   page-title:method {
-//     data: select(::l(#`page title`));
-//     description: select(::l(#`page description`));
+//     data: select(> #page-title);
+//     description: select(> #page-description);
 //   }
 // }
 
 // waits for: map and target rules, selected values
 // @source !theme {
-//   method { l: "data panel title" attr(name); }
+//   method { l: "data-panel-title" attr(name); }
 // }
 // @target !theme {
 //   data-panel:method !min {
-//     title: select(::l(#`data panel title`));
+//     title: select(> #data-panel-title);
 //     localize-title: true;
 //   }
 //   data-container::actions > button !min { size: "small"; }
@@ -255,8 +255,8 @@
 // @source !theme {
 //   method {
 //     l:
-//       "export file name" concat(attr(name), ".ExportFileName"),
-//       "footer label" concat(attr(name), ".FooterLabel");
+//       "export-file-name" concat(attr(name), ".ExportFileName"),
+//       "footer" concat(attr(name), ".FooterLabel");
 //   }
 // }
 // @target !theme {
@@ -268,11 +268,11 @@
 //   data-table:method !min {
 //     export-options: {
 //       csv-separator: ";";
-//       file-name: select(::l(#`export file name`));
+//       file-name: select(> #export-file-name);
 //     }
 //   }
 //   data-table:method::footer-template > data-table--footer !min {
-//     label: select(::l(#`footer label`));
+//     label: select(> #footer);
 //   }
 // }
 
@@ -285,19 +285,19 @@
 // @source !theme {
 //   method {
 //     l:
-//       "button label" title(attr(name)),
-//       "dialog header" title(attr(name));
+//       "button" title(attr(name)),
+//       "dialog-header" title(attr(name));
 //   }
 // }
 // @target !theme {
-//   button:method !min { label: select(::l(#`button label`)); }
+//   button:method !min { label: select(> #button); }
 //   button:method:not(.ui-route):has(> parameter) !min {
 //     action: publish-action {
 //       event: kebab(attr(name));
 //       empty: true;
 //     }
 //   }
-//   button:method > button--dialog !min { header: select(::l(#`dialog header`)); }
+//   button:method > button--dialog !min { header: select(> #dialog-header); }
 //   button:method:not(:has(> parameter)) > button--dialog !min { submit: auto; }
 // }
 
@@ -306,32 +306,32 @@
 // /* a non-GET action among the contents is a simple form, titled, with its
 //    parameters as inputs */
 // @source !theme {
-//   method { l: "form title" title(attr(name)); }
+//   method { l: "form-title" title(attr(name)); }
 // }
 // @target !theme {
 //   ::contents > content:method:not(.api-action([http-method="GET"]))::content { content: simple-form; }
 //   simple-form:method !min { action: remote-action; }
-//   ::contents > content > simple-form:method { title: select(::l(#`form title`)); }
+//   ::contents > content > simple-form:method { title: select(> #form-title); }
 // }
 // @map !theme {
 //   simple-form:method !min { inputs: select(> parameter); }
 // }
 
-// waits for: map and target rules, grouping positions (U6), add(), the text
-// functions
+// waits for: map and target rules, grouping positions (U6), and with it the
+// node whose `l` holds a group's key, the text functions
 // /* a form page's sections group its parameters by their Section group
 //    name, each a list of input groups; group-by() as in
 //    ux/actions-are-contents.ctts */
 // @map !theme {
 //   form-page:method !min {
-//     sections: group-by(select(> parameter), select(> group::names(#section)));
+//     sections: group-by(select(> parameter), select(> group::names > #section));
 //   }
 //   form-page::sections > form-page--section { input-groups: content(); }
 // }
 // @target !theme {
 //   form-page::sections > form-page--section !min {
 //     key: part(key);
-//     label: add(--locale-keys, title(part(key)));
+//     label: title(part(key));
 //   }
 // }
 
@@ -356,7 +356,7 @@
 // }
 // @target !theme {
 //   form-page--input-group:parameter.api-parameter !min {
-//     key: select(> group::names(#input-group));
+//     key: select(> group::names > #input-group);
 //   }
 // }
 
@@ -431,14 +431,14 @@
 // @source !theme {
 //   :root {
 //     l:
-//       "403 title" "Access Denied",
-//       "403 message" "You do not have the permission to view the address or data specified.",
-//       "404 title" "Page Not Found",
-//       "404 message" "The page you want to view is either deleted or outdated.",
-//       "500 title" "Unexpected Error",
-//       "500 message" "Please contact system administrator.",
-//       "999 title" "Application Error",
-//       "999 message" "Please contact system administrator.";
+//       "title-403" "Access Denied",
+//       "message-403" "You do not have the permission to view the address or data specified.",
+//       "title-404" "Page Not Found",
+//       "message-404" "The page you want to view is either deleted or outdated.",
+//       "title-500" "Unexpected Error",
+//       "message-500" "Please contact system administrator.",
+//       "title-999" "Application Error",
+//       "message-999" "Please contact system administrator.";
 //   }
 // }
 // @target !theme {
@@ -446,22 +446,22 @@
 //     error: error-page {
 //       error-infos:
 //         "403" {
-//           title: select(:root::l(#`403 title`));
-//           message: select(:root::l(#`403 message`));
+//           title: select(:root > #title-403);
+//           message: select(:root > #message-403);
 //           show-safe-links: true;
 //         },
 //         "404" {
-//           title: select(:root::l(#`404 title`));
-//           message: select(:root::l(#`404 message`));
+//           title: select(:root > #title-404);
+//           message: select(:root > #message-404);
 //           show-safe-links: true;
 //         },
 //         "500" {
-//           title: select(:root::l(#`500 title`));
-//           message: select(:root::l(#`500 message`));
+//           title: select(:root > #title-500);
+//           message: select(:root > #message-500);
 //         },
 //         "999" {
-//           title: select(:root::l(#`999 title`));
-//           message: select(:root::l(#`999 message`));
+//           title: select(:root > #title-999);
+//           message: select(:root > #message-999);
 //         };
 //       data: computed-data { composable: "useNuxtError"; }
 //     }
@@ -484,8 +484,8 @@
 // @source !theme {
 //   route {
 //     l:
-//       "side menu title" attr(side-menu-title),
-//       "header title" attr(header-title);
+//       "side-menu-title" attr(side-menu-title),
+//       "header-title" attr(header-title);
 //   }
 // }
 // @target !theme {
@@ -496,11 +496,11 @@
 //   side-menu::menu > side-menu--item {
 //     route: attr(path);
 //     icon: attr(icon);
-//     title: select(::l(#`side menu title`));
+//     title: select(> #side-menu-title);
 //   }
 //   header::sitemap > header--item {
 //     route: attr(path);
-//     title: select(::l(#`header title`));
+//     title: select(> #header-title);
 //     icon: attr(icon);
 //     parent-route: attr(parent-path);
 //   }
@@ -517,9 +517,9 @@
 // @source !theme {
 //   route {
 //     l:
-//       "card title" attr(title),
-//       "card description" attr(description),
-//       "disabled reason" attr(disabled-reason);
+//       "card-title" attr(title),
+//       "card-description" attr(description),
+//       "disabled-reason" attr(disabled-reason);
 //   }
 // }
 // @target !theme {
@@ -527,9 +527,9 @@
 //   menu-page::sections > menu-page--section > filterable::content { content: card-link; }
 //   card-link:route {
 //     route: attr(path);
-//     title: select(::l(#`card title`));
+//     title: select(> #card-title);
 //     icon: attr(icon);
-//     description: select(::l(#`card description`));
-//     disabled-reason: select(::l(#`disabled reason`));
+//     description: select(> #card-description);
+//     disabled-reason: select(> #disabled-reason);
 //   }
 // }

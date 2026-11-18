@@ -33,8 +33,7 @@ all. `CUSTOM-NAME` is a custom property's [name](sheet.md#names), `--` first:
 
 Every setting takes a string. A custom property takes any literal, a list of
 them, or JSON, braces or brackets, for a `json`-typed attribute to read through
-[`var()`](function.md#var); `empty` is an empty list, for
-[`add()`](function.md#add) to fill.
+[`var()`](function.md#var); `empty` is an empty list.
 
 ```css
 @config {
@@ -42,7 +41,7 @@ them, or JSON, braces or brackets, for a `json`-typed attribute to read through
   target-id: "id";
   out-dir: "./out";
   --initializer-names: "With" !default;   /* unless a sheet set it already */
-  --locale-keys: empty !default;
+  --hidden-names: empty !default;         /* an empty list */
   --sample-data: [1, 2, 3];               /* only for a json attribute, via var() */
 }
 ```

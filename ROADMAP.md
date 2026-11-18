@@ -97,8 +97,12 @@ The calls of [function.md](lang/function.md) but the functions themselves:
 `select()` anywhere but a ref or `remove()`, `attr()` with `of`, `attr()` giving
 the node a ref points at, a child node or the parent's shadow attribute holds,
 for `of` to read, the one-value rule, a text function or `attr()` given a list
-applying to each item, and custom properties: `var()`, `add()` and `@config`'s.
-Each function is a file in `functions/`, as Functions says.
+applying to each item, and custom properties: `var()` and `@config`'s, `add()`
+gone from the spec, so from `Functions::DESIGNED` too. Each function is a file
+in `functions/`, as Functions says. Specced with ctt: Source Gaps, built here:
+`select()` ending on `::x` or a hash's entry giving values, a key two hashes
+hold two of them; and `of` none reading none, `attr(x of none, fallback)` giving
+the fallback.
 
 ## ctt: Nested Collections
 
@@ -210,6 +214,12 @@ Each function is a file in `functions/`, as `remove()` is, built on a list of
 values, one or more: a list function registers in `Functions::LISTS`, and
 `ListFunction#apply` grows past a list as the functions need.
 
+Specced with ctt: Source Gaps, built here: `first()`'s default,
+`first(list, default)`; `distinct(list)`; `without-words(text, words...)`,
+`GetSettings` less `Get` and `Set` giving `Settings`; and
+`insert(list, position, item)`, its position the one a layer's `index` takes,
+which gains a number then, counting from 1, past the end last.
+
 ## ctt: Any Child Nodes
 
 `any` on the source ([extension.md](lang/extension.md#child-nodes)): a child
@@ -231,7 +241,9 @@ A tree's export by rules ([export.md](lang/export.md#tree)): `file` per node,
 `attributes` and `type-key`, once the language has `concat()` and
 `attr()` for their paths. `<options>` and `<tree-rules>` each get a parser of
 their own then, as two rules of [cttl.ebnf.md](lang/cttl.ebnf.md) read each;
-`ExportParser` skips their blocks until then.
+`ExportParser` skips their blocks until then. Specced with ctt: Source Gaps,
+built here: `::x` writes what it holds, its key left out, a list as an array, a
+hash as an object (export.md's File), `locale::texts` a locale's file.
 
 ## ctt: Selectors
 

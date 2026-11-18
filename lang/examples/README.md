@@ -348,11 +348,11 @@ shown:
 }
 
 @source {
-  class { l: "page title" attr(name); }
+  class { l: "page-title" attr(name); }
 }
 
 @target {
-  page { title: select(::l(#`page title`)); }
+  page { title: select(::l(#page-title)); }
 }
 ```
 
@@ -410,6 +410,10 @@ Both also use a `theme` tier and an `infra` level, defined as in
   }
 }
 
+@source {
+  property.ui-description { l: "dialog-button" title(attr(name)); }
+}
+
 @target {
   field.ui-description { wide: true; }
 
@@ -417,7 +421,7 @@ Both also use a `theme` tier and an `infra` level, defined as in
 
   dialog.ui-description::open > button {
     icon: "pi pi-eye";
-    label: add(--locale-keys, title(attr(name)));
+    label: select(> #dialog-button);
   }
 
   *:parameter.ui-description { content: textarea; }
@@ -430,6 +434,10 @@ Both also use a `theme` tier and an `infra` level, defined as in
 ### DataTableDefaults
 
 ```css
+@source {
+  property.ui-data { l: "column-title" attr(label of attr(ui-data)); }
+}
+
 @map {
   /* return-type is a ref to the listed item class */
   data-table:method::columns {
@@ -457,7 +465,7 @@ Both also use a `theme` tier and an `infra` level, defined as in
   }
 
   data-table::columns(.ui-data) column {
-    title: add(--locale-keys, attr(label of attr(ui-data)));
+    title: select(> #column-title);
     exportable: true;
   }
 

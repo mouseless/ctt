@@ -34,11 +34,19 @@ placed by its `index`:
       ╰───────────────────────────────────╯
 
 <index> =
-index ── : ──┬─ first ────────────────────┬── ; ──▶
-             ├─ last ─────────────────────┤
-             ├─ after ── ( ── NAME ── ) ──┤
-             ╰─ before ── ( ── NAME ── ) ─╯
+index ── : ── <position> ── ; ──▶
+
+<position> =
+──┬─ first ───────────────────────┬──▶
+  ├─ last ────────────────────────┤
+  ├─ after ── ( ── <value> ── ) ──┤
+  ├─ before ── ( ── <value> ── ) ─┤
+  ╰─ NUMBER ──────────────────────╯
 ```
+
+| Nonterminal | Defined in                           |
+| ----------- | ------------------------------------ |
+| `<value>`   | [Declaration](declaration.md#values) |
 
 ```css
 @layer {
@@ -52,8 +60,10 @@ index ── : ──┬─ first ───────────────�
 }
 ```
 
-An index is `first`, `last`, or `after()` or `before()` another entry. An entry
-with no index goes last.
+An index is a position, as [`insert()`](function.md#insert)'s is: `first`,
+`last`, `after()` or `before()` another entry, or a number, its place among the
+entries placed so far, counting from 1, past the end last. An entry with no
+index goes last.
 
 Any sheet adds to either axis, in require order, and can place the built-in
 entries too: `main { index: after(vendor); }`. Defining an entry again is

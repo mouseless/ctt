@@ -9,7 +9,7 @@
 //   }
 // }
 // @source !theme {
-//   method > parameter { l: "input label" title(attr(name)); }
+//   method > parameter { l: "input" title(attr(name)); }
 // }
 // @target !theme {
 //   tabbed-page::inputs > input { query-bound: true; }
@@ -17,7 +17,7 @@
 //     label: {
 //       mode: "float";
 //       variant: "on";
-//       text: select(::l(#`input label`)) !default;
+//       text: select(> #input) !default;
 //     }
 //   }
 // }

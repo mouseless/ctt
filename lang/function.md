@@ -2,9 +2,9 @@
 
 > [!WARNING]
 >
-> Not built yet: `attr()`'s `of`, `var()`, `add()`, the text functions, the
-> list functions but `first()` giving a ref its node and `keys()`, and
-> `select()` anywhere but in a ref or `remove()`.
+> Not built yet: `attr()`'s `of`, `var()`, the text functions, the list
+> functions but `first()` giving a ref its node and `keys()`, and `select()`
+> anywhere but in a ref or `remove()`.
 
 A [value](declaration.md#values) can call a function. Functions are the
 language's own, and sheets never define them; `cttt check` checks their names
@@ -34,8 +34,8 @@ title(attr(id of first(select(property#name))))
 └ a function of the result
 ```
 
-`select()`, `append()`, `remove()`, `attr()`, `add()` and `var()` take more than
-values, and each function's diagram below shows its arguments.
+`select()`, `append()`, `remove()`, `attr()` and `var()` take more than values,
+and each function's diagram below shows its arguments.
 
 ## `select()`
 
@@ -59,6 +59,19 @@ gives, a node given twice kept once:
   class { keys: select(property#id); }           /* add */
   class { keys: select(property#tenant-id); }    /* add */
   class#order { keys: select(property#id); }     /* kept once */
+}
+```
+
+Ending on a pseudo-node, `::x` or a [hash](collection.md#hash)'s entry, it
+gives values instead, where a value goes: each node's `x`, or each entry's
+value. An entry reached from its node, in any hash it has, is one value per
+hash, so a key two hashes hold is two, a
+[`too-many-values`](errors.md#too-many-values) where one is expected:
+
+```css
+@source {
+  class { title: select(> #page-title); }    /* its page-title entry's value */
+  class { codes: select(> method::code); }   /* each method's code */
 }
 ```
 
@@ -152,11 +165,15 @@ node, `:scope` when left out, and nesting walks. On a target node it reads its
 [source](tree.md#target-tree):
 
 ```css
-attr(id)                       /* the node's ID */
-attr(id of attr(class))        /* its parent class's ID */
-attr(label, attr(id))          /* its label, or its ID without one */
-attr(id of select(property))   /* each property's ID */
+attr(id)                                          /* the node's ID */
+attr(id of attr(class))                           /* its parent class's ID */
+attr(label, attr(id))                             /* its label, or its ID without one */
+attr(id of select(property))                      /* each property's ID */
+attr(name of first(select(> label)), attr(id))    /* no label: of none, so its ID */
 ```
+
+`of` none, as `first()` of no match gives, reads none, so `attr()` gives its
+fallback, or none without one.
 
 `attr(x)` reads the attribute named `x`, so `attr(id)` is the node's ID only
 while [`source-id`](tree.md#id) is `id`, as by default; under
@@ -209,36 +226,6 @@ since both work on the target tree.
 
 `!default` sets it only if no sheet has yet, as in Sass, so a package marks its
 defaults and an app's `@config` overrides them, wherever it stands.
-
-## `add()`
-
-```text
-<add> =
-add ── ( ── CUSTOM-NAME ── , ── <value> ── ) ──▶
-```
-
-`add(--name, value)` gives the value and adds it to a custom property's list,
-once, as JavaScript's `Set.add` does. It changes the list where it's set, so one
-set in [`@config`](config.md) collects from every rule:
-
-```css
-@config { --locale-keys: empty !default; }
-
-@target {
-  page { title: add(--locale-keys, attr(id)); }   /* "Order", and --locale-keys holds it */
-}
-
-@source {
-  /* a key only the browser looks up: a custom property holds it, never exported */
-  class[is-enum] enum-value { --key: add(--locale-keys, concat(attr(id of attr(class)), ".", attr(id))); }
-}
-```
-
-A rule reads the list as its [order](layer.md#run-flow) finds it, so one reading
-every `add()` comes after them all, as `!global max` does. One set in `@config`
-is one list for the whole run, so a target rule also sees what source rules
-added, the source pass running first. On a custom property no sheet set, `add()`
-still gives its value, and adds it nowhere.
 
 ## Text functions
 
@@ -356,6 +343,25 @@ replace-all ── ( ── <value> ── , ── <value> ── , ── <val
 replace-all("A.B.C", ".", "/")   /* "A/B/C" */
 ```
 
+### `without-words()`
+
+```text
+<without-words> =
+without-words ── ( ── <value> ──┬── , ── <value> ──┬── ) ──▶
+                                ▲                  ▼
+                                ╰──────────────────╯
+```
+
+`without-words(text, words...)` gives the text without those of its
+[words](#words), the rest as written, where `replace-all()` takes out any match:
+`GetSettings` less `Get` and `Set` is `Settings`, not `tings`, as `Set` isn't
+one of its words. Every word gone gives `""`:
+
+```css
+without-words("GetSettings", "Get", "Set")   /* "Settings" */
+without-words("Get", "Get")                  /* "" */
+```
+
 ## List functions
 
 A list function takes a list whole, never item by item:
@@ -404,15 +410,18 @@ join(words("GetUsers"))        /* "GetUsers" */
 
 ```text
 <first> =
-first ── ( ── <value> ── ) ──▶
+first ── ( ── <value> ──┬─────────────────┬── ) ──▶
+                        ╰─ , ── <value> ──╯
 ```
 
-`first()` gives a list's first item, none when it's empty. Where one value is
-expected, a list must hold one item, or the build
-[fails](errors.md#too-many-values); `first()` takes one of many:
+`first(list, default)` gives a list's first item, or, when it's empty, the
+default, none without one. Where one value is expected, a list must hold one
+item, or the build [fails](errors.md#too-many-values); `first()` takes one of
+many:
 
 ```css
-first(split("A.B", "."))   /* "A" */
+first(split("A.B", "."))            /* "A" */
+first(attr(aliases), attr(id))      /* its first alias, or its ID without any */
 ```
 
 ### `last()`
@@ -454,6 +463,43 @@ without ── ( ── <value> ──┬── , ── <value> ──┬──
 
 ```css
 without(split("A.B", "."), "A")   /* "B" */
+```
+
+### `insert()`
+
+```text
+<insert> =
+insert ── ( ── <value> ── , ── <position> ── , ── <value> ── ) ──▶
+```
+
+| Nonterminal  | Defined in        |
+| ------------ | ----------------- |
+| `<position>` | [Layer](layer.md) |
+
+`insert(list, position, item)` gives the list with the item at the position, as
+an entry's [index](layer.md) places it: `first`, `last`, `before()` or `after()`
+an item the list holds, or a number counting from 1, as `nth()` does, past the
+end last, as baked's `GetRoute()` places a route's part. An item the list lacks
+puts it last:
+
+```css
+insert(split("a/c", "/"), 2, "b")            /* "a", "b", "c" */
+insert(split("a/c", "/"), after("a"), "b")   /* the same */
+insert(split("a", "/"), 5, "b")              /* "a", "b" */
+```
+
+### `distinct()`
+
+```text
+<distinct> =
+distinct ── ( ── <value> ── ) ──▶
+```
+
+`distinct(list)` keeps each value once, where it first stands, as JavaScript's
+`new Set()` does:
+
+```css
+distinct(split("A.B.A", "."))   /* "A", "B" */
 ```
 
 ### `keys()`

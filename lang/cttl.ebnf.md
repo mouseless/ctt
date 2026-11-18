@@ -45,15 +45,17 @@ config          ::= "@config" "{" ( setting ";" )* "}" ;
 /* A setting's NAME is source-id, target-id or out-dir; any other parses, and
    is a build error with a "did you mean" hint, not a syntax error. */
 setting         ::= ( NAME ":" WS STRING | CUSTOM-NAME ":" WS custom-values ) [ DEFAULT ] ;
-/* JSON stands alone, never in a list; `empty` is an empty list, for add() to
-   fill. */
+/* JSON stands alone, never in a list; `empty` is an empty list. */
 custom-values   ::= literal ( "," literal )* | "empty" | JSON-OBJECT | JSON-ARRAY ;
 
-/* An entry's index is first, last, or after() or before() another entry. */
+/* An entry's index is a position. */
 layer           ::= "@layer" "{" ( axis entries )* "}" ;
 axis            ::= "tier" | "level" ;
 entries         ::= "{" ( NAME "{" [ index ] "}" )* "}" ;
-index           ::= "index" ":" WS ( "first" | "last" | ( "after" | "before" ) "(" NAME ")" ) ";" ;
+index           ::= "index" ":" WS position ";" ;
+/* A place in a list: first, last, after() or before() an item it holds, or a
+   number, counting from 1, past the end last; an entry's index or insert()'s. */
+position        ::= "first" | "last" | ( "after" | "before" ) "(" value ")" | NUMBER ;
 
 /* Trees */
 
@@ -153,7 +155,7 @@ order           ::= "!" ( ( "global" | NAME [ NAME ] ) [ OFFSET ] | OFFSET ) ;
 declaration     ::= ( NAME | CUSTOM-NAME ) ":" WS
                     ( ( values | entries | json ) [ DEFAULT ] [ order ] ";" | nodes ) ;
 json            ::= JSON-OBJECT | JSON-ARRAY ;
-/* A hash's entries, each a key, then its value: `"page title" "Order"`. An
+/* A hash's entries, each a key, then its value: `"page-title" "Order"`. An
    entry adds its key, or renews it; the hash keeps the others. */
 entries         ::= entry ( "," entry )* ;
 entry           ::= key ( item | call ) ;
@@ -240,16 +242,17 @@ value           ::= item | "auto" | "none" | "empty" | call ;
 /* A NAME but `auto`, `none` and `empty`, which stand alone. */
 item            ::= STRING | NUMBER | NAME ;
 
-/* Calls are prefix: `title(attr(id))`. Two texts side by side are a hash
-   entry, never joined: `concat()` or `join()` joins them. Most calls take values; those whose arguments
-   aren't all values have their own rule: `select()` takes selectors, `append()`
-   items and `var()`, `remove()` items, `select()` and `var()`, `attr()` an
-   attribute's name, `of` a node, then a fallback, and `add()` a custom
-   property, then a value. Any other NAME parses as a call, and is a build
-   error with a "did you mean" hint, not a syntax error. */
-call            ::= select | append | remove | attr | var | add
+/* Calls are prefix: `title(attr(id))`. Two texts side by side are a hash entry,
+   never joined: `concat()` or `join()` joins them. Most calls take values;
+   those whose arguments aren't all values have their own rule: `select()` takes
+   selectors, `append()` items and `var()`, `remove()` items, `select()` and
+   `var()`, and `attr()` an attribute's name, `of` a node, then a fallback. Any
+   other NAME parses as a call, and is a build error with a "did you mean" hint,
+   not a syntax error. */
+call            ::= select | append | remove | attr | var
                   | case | plural | singular | words | split | replace | replace-all
-                  | concat | join | first | last | nth | without | keys
+                  | without-words
+                  | concat | join | first | last | nth | without | distinct | insert | keys
                   | NAME "(" [ value ( "," value )* ] ")" ;
 select          ::= "select" "(" selector-list ")" ;
 append          ::= "append" "(" ( item | var ) ( "," ( item | var ) )* ")" ;
@@ -257,7 +260,6 @@ remove          ::= "remove" "(" ( item | select | var ) ( "," ( item | select |
 attr            ::= "attr" "(" NAME [ "of" value ] [ "," value ] ")" ;
 /* `var(--name)` reads a custom property, as CSS does. */
 var             ::= "var" "(" CUSTOM-NAME ")" ;
-add             ::= "add" "(" CUSTOM-NAME "," value ")" ;
 
 /* Text functions */
 
@@ -269,15 +271,18 @@ words           ::= "words" "(" value ")" ;
 split           ::= "split" "(" value "," value ")" ;
 replace         ::= "replace" "(" value "," value "," value ")" ;
 replace-all     ::= "replace-all" "(" value "," value "," value ")" ;
+without-words   ::= "without-words" "(" value ( "," value )+ ")" ;
 
 /* List functions */
 
 concat          ::= "concat" "(" value ( "," value )* ")" ;
 join            ::= "join" "(" value [ "," value ] ")" ;
-first           ::= "first" "(" value ")" ;
+first           ::= "first" "(" value [ "," value ] ")" ;
 last            ::= "last" "(" value ")" ;
 nth             ::= "nth" "(" value "," value ")" ;
 without         ::= "without" "(" value ( "," value )+ ")" ;
+distinct        ::= "distinct" "(" value ")" ;
+insert          ::= "insert" "(" value "," position "," value ")" ;
 keys            ::= "keys" "(" value ")" ;
 
 /* Tokens */

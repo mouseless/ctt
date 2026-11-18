@@ -14,6 +14,5 @@
   node { name: var(--base); }
   node { name: title("orders"); }
   node { aliases: concat("a", "b"); }
-  node { aliases: add(--x, "a"); }
   node { name: attr(id of name); }
 }

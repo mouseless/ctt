@@ -566,7 +566,6 @@ A warning, as the rule never sees the value, when a rule reads:
 
 - a mark or a child node that a rule at the same order builds later
 - an attribute that one edits later
-- a custom property that an [`add()`](function.md#add) changes later
 
 So is a build, or a custom property, reading an attribute that a configure in
 its tier edits, since configures run after the tier's builds.
@@ -849,16 +848,19 @@ the node.
 
 ```css
 page { path: "orders", "sales"; }
+class { title: select(> #page-title); }   /* l and aliases both hold page-title */
 ```
 
 ```text
 main.ctts:1:14: error: 'path' takes one value, not 2, on page 'Order' [too-many-values]
+main.ctts:2:16: error: 'title' takes one value, not 2, on class 'Order' [too-many-values]
 ```
 
-Give one value, `first()` picking one of a list:
+Give one value, `first()` picking one of a list, or name the hash:
 
 ```css
 page { path: "orders"; }
+class { title: select(::l > #page-title); }
 ```
 
 ## `type-mismatch`

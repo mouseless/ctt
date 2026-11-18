@@ -109,12 +109,19 @@ Bundle ─┬─▶ the sheets, in require order
 Each loading step, the schema then the tree, collects every error it finds and
 stops the run after it, so a broken schema never reads the tree. Each tree text
 is checked against the schema before the merge, so an error points at its own
-file or block.
+file or block. An import's placement block shapes each file into tree JSON
+first, keyed by what its glob's wildcards matched, so a placed file is checked
+and merged as any tree file.
 
 `Tree` keeps the JSON as read and wraps each node's object in a `Node`. Nothing
 is copied, so editing a node edits the JSON that Write exports. The node type,
 not a constant, knows which attribute holds a node's ID, as `source-id` may
 name any.
+
+A hash of child nodes is the one exception: inside the run it's a list, each
+key the node's ID, so selectors, IDs and child steps treat it as any list, and
+only the export turns it back into an object keyed by ID. A hash of values or
+marks stays an object throughout.
 
 `Compiler` checks every rule against the schema and turns each declaration
 into a `Step`, placed by its order, then sorts the steps into a `Program`:
@@ -123,7 +130,10 @@ into a `Step`, placed by its order, then sorts the steps into a `Program`:
 class#order { note: "sold"; }   ─▶   Step: edit note on what class#order finds, M~B+0000
 ```
 
-A step edits a field, gives a mark, builds a child node, or links refs.
+A step edits a field, gives a mark, builds a child node, or links refs. A
+value a call gives, `attr()` or `keys()`, alone or in a hash's entry, is read
+on each node when the step runs, as earlier steps left it, so the step holds
+the call, not a value.
 `ChildNodes` and `Refs` each hold both the check and the run of their kind of
 step, so the compiler and the program agree on them. From the sorted steps,
 `OrderWarnings` finds each rule reading what's given only after it runs.
@@ -143,6 +153,10 @@ tree before the run. For `--misses`, `Replay` runs the program again on that
 copy and records how each rule found only the nodes asked about. So a miss
 judges a rule as it ran, and recording every node instead, rules × nodes, isn't
 needed: it ran out of memory at 10,000 rules on 11,000 nodes.
+
+A hash's entry has no `Node`: a selector ending on `> #key` names the entry's
+node, its hash and its key, and the answer reads the entry's history out of the
+hash's trace, keeping the changes that touched the key.
 
 ## Write
 
