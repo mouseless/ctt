@@ -1,0 +1,21 @@
+match: exact
+expected:
+  source:
+    locales:
+      en:
+        texts:
+          Order Line: Order line
+          Invoice: Invoice
+      fr:
+        texts:
+          Order Line: Ligne de commande
+      eu/west:
+        texts:
+          Order Line: Line
+    notes:
+      a: first
+      b: second
+    settings:
+      theme:
+        colors:
+          primary: blue

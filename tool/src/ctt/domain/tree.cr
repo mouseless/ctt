@@ -135,7 +135,8 @@ module Ctt::Domain
       name = node_type.children.find(&.[0].==(field)).try(&.[1]) || node_type.nodes[field]?
       return [] of {NodeType, Hash(String, JSON::Any)} unless name
 
-      (value.as_a? || [value]).compact_map { |item| item.as_h?.try { |node| {schema.node_types[name], node} } }
+      items = node_type.hash?(field) ? value.as_h?.try(&.values) : value.as_a?
+      (items || [value]).compact_map { |item| item.as_h?.try { |node| {schema.node_types[name], node} } }
     end
 
     # An integer is a number; no types take anything.

@@ -32,36 +32,101 @@ module Ctt::Parsing
         return [] of Syntax::Source
       end
 
-      parse_imports.flat_map do |kind, files|
-        files.map { |path| Syntax::Source.new(kind, at_rule.position, path, nil) }
+      parse_imports.flat_map do |kind, files, placement|
+        files.map { |path| Syntax::Source.new(kind, at_rule.position, path, nil, placement: placement) }
       end
     end
 
     # `<imports>`: `schema "./source.schema.json";`, or a block of
     # `schema: "./source.schema.json";`.
-    private def parse_imports : Array({String, Array(Syntax::SettingValue)})
+    private def parse_imports : Array({String, Array(Syntax::SettingValue), Syntax::Placement?})
       unless cursor.current.kind.left_brace?
         kind = read_file_kind
         files = parse_files
-        @parsers.keeping { cursor.expect(TokenKind::Semicolon, ";") }
+        placement = parse_file_end(kind) { @parsers.keeping { cursor.expect(TokenKind::Semicolon, ";") } }
 
-        return [{kind.text, files}]
+        return [{kind.text, files, placement}]
       end
 
       open = cursor.advance
-      imports = [] of {String, Array(Syntax::SettingValue)}
+      imports = [] of {String, Array(Syntax::SettingValue), Syntax::Placement?}
       cursor.until_closed(open) do
         @parsers.recovering do
           kind = read_file_kind
           cursor.expect_assignment
           files = parse_files
-          cursor.end_statement
-          imports << {kind.text, files}
+          placement = parse_file_end(kind) { cursor.end_statement }
+          imports << {kind.text, files, placement}
         end
       end
 
       imports
     end
+
+    # `<file-end>`: `;`, or after a tree's files, a placement.
+    private def parse_file_end(kind : Token, & : -> _) : Syntax::Placement?
+      return parse_placement if kind.text == TREE && cursor.current.kind.left_brace?
+
+      yield
+
+      nil
+    end
+
+    # `<placement>`: `{ locales: match(1) { texts: content(); } }`.
+    private def parse_placement : Syntax::Placement
+      open = cursor.advance
+      places = [] of Syntax::Place
+      cursor.until_closed(open) { @parsers.recovering { places << parse_place } }
+
+      Syntax::Placement.new(places)
+    end
+
+    # `NAME: <placed>`: `content();`, or a block, either after `match(n)`.
+    private def parse_place : Syntax::Place
+      name = cursor.expect_name
+      cursor.expect_assignment
+      match = parse_match if call_named?(MATCH)
+      return Syntax::Place.new(name.text, name.position, match, parse_placement) if cursor.current.kind.left_brace?
+
+      expect_content
+      cursor.end_statement
+
+      Syntax::Place.new(name.text, name.position, match)
+    end
+
+    # `<match>`: `match(1)`.
+    private def parse_match : Syntax::Match
+      word = cursor.advance
+      cursor.expect(TokenKind::LeftParen, "(")
+      index = cursor.current
+      raise ExpectedError.new(index.position, "a number", cursor.describe(index)) unless index.kind.number?
+
+      cursor.advance
+      cursor.expect(TokenKind::RightParen, ")")
+
+      Syntax::Match.new(index.text.to_i, word.position)
+    end
+
+    # `content()`, the one value a placement takes but a block.
+    private def expect_content : Nil
+      unless call_named?(CONTENT)
+        current = cursor.current
+        found = current.kind.text? ? "'#{current.text.inspect}'" : cursor.describe(current)
+        raise ExpectedError.new(current.position, PLACED, found)
+      end
+
+      cursor.advance
+      cursor.expect(TokenKind::LeftParen, "(")
+      cursor.expect(TokenKind::RightParen, ")")
+    end
+
+    private def call_named?(name : String) : Bool
+      cursor.current.kind.name? && cursor.current.text == name && cursor.peek.kind.left_paren?
+    end
+
+    MATCH   = "match"
+    CONTENT = "content"
+    PLACED  = "'content()' or 'match()'"
 
     # `<files>`
     private def parse_files : Array(Syntax::SettingValue)

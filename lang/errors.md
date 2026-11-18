@@ -489,6 +489,29 @@ Import its schema, or write it in `@source schema` ([Schema](schema.md)):
 @import source tree "./source.json";
 ```
 
+## `missing-wildcard`
+
+`match(n)` in a tree import's [placement](import.md#placing-files) naming a
+wildcard its pattern lacks:
+
+```css
+@import source tree "./locale.*.json" {
+  locales: match(2) { texts: content(); }
+}
+```
+
+```text
+main.ctts:2:12: error: 'match(2)' names wildcard 2, but './locale.*.json' has 1 [missing-wildcard]
+```
+
+Count the pattern's wildcards, `*` and `**`, from 1:
+
+```css
+@import source tree "./locale.*.json" {
+  locales: match(1) { texts: content(); }
+}
+```
+
 ## `not-supported`
 
 A part of the language not built yet, as each page's warning lists.
@@ -733,6 +756,7 @@ block, each one left open an error. An unclosed string or comment ends its
 sheet: the errors before it stand, and nothing it leaves open is one.
 
 ```css
+@import source tree "./source.json" { flag: "fixed"; }
 @source {
   class { entity: auto }
   class { title: "order".title(); }
@@ -751,24 +775,26 @@ sheet: the errors before it stand, and nothing it leaves open is one.
 ```
 
 ```text
-main.ctts:1:9: error: unclosed '{' [syntax-error]
-main.ctts:2:24: error: expected ';' before '}' [syntax-error]
-main.ctts:3:25: error: calls are prefix: write 'title(…)' [syntax-error]
-main.ctts:4:28: error: 'auto' stands alone, not in a list [syntax-error]
-main.ctts:5:28: error: 'remove()' stands alone, not in a list [syntax-error]
-main.ctts:6:15: error: expected whitespace after ':' [syntax-error]
-main.ctts:7:35: error: '!default' goes before the order [syntax-error]
-main.ctts:8:21: error: expected ']', found '=' [syntax-error]
-main.ctts:9:14: error: write the type before '&', 'method&', not '&method' [syntax-error]
-main.ctts:10:11: error: 'class' names a node type already; 'method&' can't add one [syntax-error]
-main.ctts:11:3: error: a declaration goes in a rule's block [syntax-error]
-main.ctts:12:10: error: expected a name right after '.' [syntax-error]
-main.ctts:13:19: error: expected ':', found '.' [syntax-error]
+main.ctts:1:45: error: expected 'content()' or 'match()', found '"fixed"' [syntax-error]
+main.ctts:2:9: error: unclosed '{' [syntax-error]
+main.ctts:3:24: error: expected ';' before '}' [syntax-error]
+main.ctts:4:25: error: calls are prefix: write 'title(…)' [syntax-error]
+main.ctts:5:28: error: 'auto' stands alone, not in a list [syntax-error]
+main.ctts:6:28: error: 'remove()' stands alone, not in a list [syntax-error]
+main.ctts:7:15: error: expected whitespace after ':' [syntax-error]
+main.ctts:8:35: error: '!default' goes before the order [syntax-error]
+main.ctts:9:21: error: expected ']', found '=' [syntax-error]
+main.ctts:10:14: error: write the type before '&', 'method&', not '&method' [syntax-error]
+main.ctts:11:11: error: 'class' names a node type already; 'method&' can't add one [syntax-error]
+main.ctts:12:3: error: a declaration goes in a rule's block [syntax-error]
+main.ctts:13:10: error: expected a name right after '.' [syntax-error]
+main.ctts:14:19: error: expected ':', found '.' [syntax-error]
 ```
 
 Write what the message expects where it points:
 
 ```css
+@import source tree "./source.json" { flag: content(); }
 @source {
   class { entity: auto; }
   class { title: title("order"); }

@@ -63,9 +63,15 @@ index           ::= "index" ":" WS ( "first" | "last" | ( "after" | "before" ) "
    `@import source schema "./source.schema.json";`. */
 import          ::= "@import" ( tree-name imports | "{" ( tree-name imports )* "}" ) ;
 tree-name       ::= "source" | "target" ;
-imports         ::= file-kind files ";" | "{" ( file-kind ":" WS files ";" )* "}" ;
+imports         ::= file-kind files file-end | "{" ( file-kind ":" WS files file-end )* "}" ;
 file-kind       ::= "schema" | "tree" ;
 files           ::= path ( "," path )* ;
+/* A placement goes only after a tree's files: it places each file it reads,
+   `match(n)` the key, the nth wildcard's match, and `content()` the file. */
+file-end        ::= ";" | placement ;
+placement       ::= "{" ( NAME ":" WS placed )* "}" ;
+placed          ::= [ match ] ( "content" "(" ")" ";" | placement ) ;
+match           ::= "match" "(" NUMBER ")" ;
 
 /* @export writes a schema to a path or with options, and a tree to a path
    or by rules giving `file`; its paths are inside @config's out-dir, with no

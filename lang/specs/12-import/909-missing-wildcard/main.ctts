@@ -1,0 +1,16 @@
+/* CASE: `match(n)` naming a wildcard its pattern lacks fails. */
+
+@source schema {
+  locales: locale#;
+
+  locale {
+    id: string;
+    texts: string#;
+  }
+}
+
+@import source tree "./locale.*.json" {
+  locales: match(2) {
+    texts: content();
+  }
+}

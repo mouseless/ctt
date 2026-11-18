@@ -247,7 +247,9 @@ merged
 ```
 
 List items merge by ID, the later one winning per attribute; an item with no ID
-given is added as new. A single child node merges key by key.
+given is added as new. A single child node merges key by key, and so does a
+[hash](collection.md#hash), the later winning per key, a hash of child nodes
+merging each node as a list item.
 
 ---
 

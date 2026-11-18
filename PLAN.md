@@ -3,9 +3,9 @@
 The item in progress, from the language maturization milestone of
 [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** Built now, Import blocks: write its lang/ pages, then its
-corpus, each stopped for review, then code. Every design point below is
-settled.
+**Pick up here:** Built now is done but its case, `80-locale`, which waits for
+the items below. Next, Spec now, built later, top to bottom: write each into
+lang/, stopped for review, then add it to the ROADMAP item named with it.
 
 Parked 2026-11-18 without a grammar probe run: the only built change took
 `part()`, `from-keys()` and `any` as a key out, which no probe task needs; the
@@ -23,12 +23,6 @@ plugins.
 
 The case `lang/specs/80-locale`, pending: its `main.ctts`, a main sheet and a
 locale sheet split by a comment.
-
-- [ ] Import blocks: an import's block places each file it reads, `match(n)`
-  giving the nth wildcard's match and `content()` the file: `@import source tree
-  "./locale.*.json" { locales: match(1) { texts: content(); } }`. A definition
-  on import: nothing is built, then attached.
-  - a `**` match such as `eu/tr` may be a key, as an ID may hold `/`
 
 ### Spec now, built later
 
@@ -97,6 +91,9 @@ builds it:
   potential bugs)
 - [ ] A grammar probe run per its
   [README](misc/evals/grammar-probe/README.md), its gaps added here.
+  - two runs, first the current task list (to compare with prev), second a new
+    task list to represent the new feature list
+  - new task list may have new versions of existing and additional tasks
 - [ ] Performance: `make bench`, compared with `docs/speed.md`, any slowdown
   fixed, the result recorded there.
 

@@ -11,6 +11,11 @@ expected:
   message: "expected 'schema' or 'tree', found 'scheme'"
 - code: syntax-error
   file: main.ctts
-  line: 8
+  line: 7
+  column: 62
+  message: "expected 'content()' or 'match()', found '\"fixed\"'"
+- code: syntax-error
+  file: main.ctts
+  line: 10
   column: 1
   message: "expected ';', found end of file"

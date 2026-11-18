@@ -19,7 +19,15 @@ module Ctt::Syntax
   # A source schema or tree: from a file (`src`), as JSON (`json`), or, for
   # a schema, written as a block.
   record Source, kind : String, position : Position, src : SettingValue?, json : SettingValue?,
-    block : SchemaBlock? = nil
+    block : SchemaBlock? = nil, placement : Placement? = nil
+  # A tree import's block, `<placement>`: where each file it reads goes.
+  record Placement, places : Array(Place)
+  # `texts: content();`, or `locales: match(1) { ... }`: an attribute, the
+  # wildcard whose match keys its entry, and the block filling it, the file
+  # itself without one.
+  record Place, name : String, position : Position, match : Match? = nil, placement : Placement? = nil
+  # `match(1)`: the nth wildcard's match, counting from 1.
+  record Match, index : Int32, position : Position
   record SchemaBlock, attributes : Array(SchemaAttribute), node_types : Array(SchemaNodeType)
   # `class { ... }`
   record SchemaNodeType, name : String, position : Position, block : SchemaBlock

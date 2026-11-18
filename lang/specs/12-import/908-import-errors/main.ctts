@@ -4,4 +4,6 @@
 
 @import source { scheme: "../../source.schema.json"; }
 
+@import source tree "./source.json" { note: content(); flag: "fixed"; }
+
 @import source tree "./source.json"

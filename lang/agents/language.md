@@ -48,7 +48,11 @@ for when a task needs it. It sums up the full spec, which wins on any conflict.
 - `@import source { schema: "..."; tree: "..."; }` reads the tree and its JSON
   Schema, several files comma-separated; a single entry stands alone, `@import
   source tree "./a.json", "./b.json";`. `@source schema { ... }` adds to the
-  schema, `@source tree { ... }` writes tree JSON in place. Trees merge by ID.
+  schema, `@source tree { ... }` writes tree JSON in place. Trees merge by ID,
+  hashes key by key. A tree import's block places each file instead, `@import
+  source tree "./*.json" { texts: match(1) content(); }`: `content()` the file,
+  `match(n)` the nth wildcard's match as a key; nothing else goes in it, a
+  `syntax-error`, and a wildcard the pattern lacks is `missing-wildcard`.
 - `@export source tree "file.json";` writes the tree into `out-dir` (`./.ctt`
   unless `@config` sets it); without one, nothing is written.
 - A comment right above a rule, `/* ... */` or `//` lines, is its reason in

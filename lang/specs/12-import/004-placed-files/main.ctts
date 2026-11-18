@@ -1,0 +1,50 @@
+/* CASE: A tree import's block places each file it reads, keyed by what its wildcards matched, and files landing on one key merge. */
+
+@source schema {
+  locales: locale#;
+  notes: string#;
+  settings: settings?;
+
+  locale {
+    id: string;
+    texts: string#;
+  }
+
+  settings {
+    theme: theme?;
+  }
+
+  theme {
+    colors: string#;
+  }
+}
+
+@import source tree "./sources/locale.*.json" {
+  locales: match(1) {
+    texts: content();
+  }
+}
+
+@import source tree "./more/locale.*.json" {   /* en again: its texts merge */
+  locales: match(1) {
+    texts: content();
+  }
+}
+
+@import source tree "./regions/**/texts.json" {   /* a ** match keeps its /, eu/west */
+  locales: match(1) {
+    texts: content();
+  }
+}
+
+@import source tree "./notes/*.json" {   /* an entry of values, the file its value */
+  notes: match(1) content();
+}
+
+@import source tree "./theme.json" {   /* no match: single child nodes, any depth */
+  settings: {
+    theme: {
+      colors: content();
+    }
+  }
+}

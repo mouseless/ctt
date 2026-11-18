@@ -1,0 +1,6 @@
+expected:
+- code: missing-wildcard
+  file: main.ctts
+  line: 13
+  column: 12
+  message: "'match(2)' names wildcard 2, but './locale.*.json' has 1"

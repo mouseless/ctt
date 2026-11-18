@@ -15,7 +15,9 @@ module Ctt::Domain
     ) : Nil
       children = node_type.children.to_h
       patch.each do |field, value|
-        if child = children[field]?
+        if node_type.hash?(field)
+          base[field] = hashes(base[field]?, value, children[field]?.try { |child| schema.node_types[child] }, schema)
+        elsif child = children[field]?
           base[field] = JSON::Any.new(nodes(items(base[field]?), items(value), schema.node_types[child], schema))
         else
           base[field] = value
@@ -39,6 +41,28 @@ module Ctt::Domain
       end
 
       base
+    end
+
+    # A hash merges key by key, the later winning per key; a hash of child
+    # nodes folds each node in, as a list's items by ID.
+    private def self.hashes(
+      base : JSON::Any?,
+      patch : JSON::Any,
+      node_type : NodeType?,
+      schema : Schema,
+    ) : JSON::Any
+      merged = base.try(&.as_h?).try(&.dup) || {} of String => JSON::Any
+      patch.as_h?.try &.each do |key, entry|
+        held = merged[key]?.try(&.as_h?)
+        incoming = entry.as_h?
+        if node_type && held && incoming
+          fold(held, incoming, node_type, schema)
+        else
+          merged[key] = entry
+        end
+      end
+
+      JSON::Any.new(merged)
     end
 
     private def self.items(value : JSON::Any?) : Array(JSON::Any)

@@ -16,6 +16,9 @@ module Ctt::Loading
   end
 
   sheet_error MissingSchemaError, message: "the source tree has no schema"
+  # `match(n)` past the wildcards of the import's pattern.
+  sheet_error MissingWildcardError, index : Int32, pattern : String, count : Int32,
+    message: "'match(#{index})' names wildcard #{index}, but '#{pattern}' has #{count}"
   sheet_error UnknownSettingError < Diagnostics::UnknownNameError, name : String,
     message: "unknown setting '#{name}'#{Diagnostics::Hint.for(name, Settings::NAMES)}"
 
