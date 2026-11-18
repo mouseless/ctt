@@ -32,7 +32,10 @@ builds it:
 - [ ] `collect(--name, value)` gives the value and adds it to a custom
   property's list, replacing `add(--name, value)` (ctt: Calls).
   - Resettle how the locale problem is solved, and a less verbose way to give
-    UI components their data nodes (inline, computed, ...).
+    UI components their data nodes (inline, computed, ...). A lead kept: a
+    separate localization run reading the UI export and the locale; new
+    functions only if generic, as `first()`, `select()` and `attr()` are; CSS's
+    `@function` on hold, the last resort.
   - Sheets have nothing like C#'s extension methods, which built those data
     nodes in one call (`UseLocalization(key)`); rules can't stand in for them.
   - Inline data's value takes many shapes (a string, JSON, a composable's
