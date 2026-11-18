@@ -60,7 +60,7 @@ marks, child nodes or references, its kind written after the attribute's type:
 
 </details>
 
-## Lists
+## Values
 
 `*` makes a list, none or more.
 
@@ -84,7 +84,7 @@ empties the list.
 A list of child nodes is written by its entries instead, as
 [below](#child-nodes).
 
-### Marks
+## Marks
 
 A list of [marks](extension.md#marks) takes a type, never a literal: `mark*`,
 which would hold `true` alone, and `mark(false)*` are
@@ -99,7 +99,7 @@ class#order { keywords: "sale"; }               /* a build */
 class[keywords~="sale"] { title: "On sale"; }   /* a configure, same tier: sees it */
 ```
 
-### Child nodes
+## Child nodes
 
 A list of [child nodes](extension.md#child-nodes) is an ordered map, as
 JavaScript's `Map` is: each entry keyed by its node's ID, in the order entries
@@ -137,7 +137,7 @@ class#order tag#new { text: "Newer"; }             /* edits one */
 class#order { tags: remove(select(> tag#new)); }   /* takes it out */
 ```
 
-### References
+## References
 
 A list of [references](cross-link.md#references), `ref(class)*`, is an ordered
 map keyed by the ref ID of the node each item names, each node once, a tree
@@ -151,7 +151,7 @@ class[interfaces#i-enumerable] { enumerable: auto; }   /* one of them is IEnumer
 The run drops a ref naming no node, as if it were `none`; a list drops only the
 item, and stays, empty if that was its last.
 
-### Relations
+## Relations
 
 A to-many [relation](cross-link.md#relations), `rel(...)*`, is an ordered map
 keyed by the ref ID of each node it reaches, as a list of

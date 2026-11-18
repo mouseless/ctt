@@ -185,7 +185,7 @@ class#order {
 ```
 
 Each type's page has the details: [Values](attribute.md#values),
-[Lists](collection.md#lists), [Marks](extension.md#marks), [Child
+[Collections](collection.md), [Marks](extension.md#marks), [Child
 nodes](extension.md#child-nodes), [References](cross-link.md#references) and
 [Relations](cross-link.md#relations).
 

@@ -89,7 +89,7 @@ it, so the two merge.
 
 Without a multiplier, an attribute is required: it needs a value by the end of
 the run, or the run [fails](errors.md#required-missing), pointing to it. `?`
-makes it optional, none or one, and `*` a [list](collection.md#lists):
+makes it optional, none or one, and `*` a [list](collection.md#values):
 
 ```css
 @source schema {
