@@ -35,8 +35,8 @@
   /* the keys are born on the source, two per class */
   class {
     l:
-      "page title" title(attr(id)),
-      "menu label" plural(title(attr(id)))
+      "page-title" title(attr(id)),
+      "menu-label" plural(title(attr(id)))
     ;
   }
 }
@@ -51,11 +51,11 @@
 @target {
   /* each place reads its own translation of the class */
   page {
-    title: select(::l(#`page title`));
+    title: select(> #page-title);
   }
 
   menu-item {
-    label: select(::l(#`menu label`));
+    label: select(> #menu-label);
   }
 }
 
@@ -103,11 +103,11 @@
   }
 
   /* a key, then the locale's text for it, else the key itself */
-  locale::texts(:string) {
+  locale::texts > * {
     content:
       content()
       first(
-        select(:root locale#(var(--locale))::texts(#(content()))),
+        select(:root locale#(var(--locale))::texts > #(content())),
         content()
       );
   }

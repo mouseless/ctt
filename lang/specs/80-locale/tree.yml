@@ -3,12 +3,12 @@ expected:
     classes:
     - id: OrderLine
       l:
-        page title: Order Line
-        menu label: Order Lines
+        page-title: Order Line
+        menu-label: Order Lines
     - id: Invoice
       l:
-        page title: Invoice
-        menu label: Invoices
+        page-title: Invoice
+        menu-label: Invoices
     locales:
       en:
         texts:
