@@ -92,9 +92,8 @@ schema-block    ::= "{" ( attribute | node-type )* "}" ;
    belongs to it, and rules name it after both: `column` inside `data-table` is
    `data-table--column`. */
 node-type       ::= NAME schema-block ;
-/* `any` names any key, a reserved word there, and `` `any` `` the key `any`.
-   A question mark after the type makes it optional, and `*` a list. */
-attribute       ::= ( NAME | "any" ) ":" WS attribute-type [ "?" | "*" ] ";" ;
+/* A question mark after the type makes it optional, and `*` a list. */
+attribute       ::= NAME ":" WS attribute-type [ "?" | "*" ] ";" ;
 /* `a | b` is a union, and a union of STRINGs an enum. A literal alone is a
    default, typing the attribute. */
 attribute-type  ::= ( primitive | "json" | literal | extension | cross-link )
@@ -217,9 +216,8 @@ pseudo-extension ::= ":" NAME [ "(" pseudo-argument ")" ] ;
 pseudo-argument ::= selector-list | attribute-selector | NUMBER [ "of" selector-list ] ;
 
 /* An attribute itself, alone only for `content`, an export's `file` or a
-   list's positions; the parentheses keep the positions whose node matches.
-   `::any` is every key, `any` reserved there as in a schema. */
-pseudo-node     ::= "::" ( NAME | "any" ) [ "(" subtype-selectors ")" ] ;
+   list's positions; the parentheses keep the positions whose node matches. */
+pseudo-node     ::= "::" NAME [ "(" subtype-selectors ")" ] ;
 
 /* Values */
 
@@ -234,10 +232,10 @@ item            ::= STRING | NUMBER | NAME ;
    `concat()` or `join()` does. Most calls take values; those whose arguments
    aren't all values have their own rule: `select()` takes selectors, `append()`
    items and `var()`, `remove()` items, `select()` and `var()`, `attr()` an
-   attribute's name, `of` a node, then a fallback, `add()` a custom property,
-   then a value, and `part()` `key` or `content`. Any other NAME parses as a
-   call, and is a build error with a "did you mean" hint, not a syntax error. */
-call            ::= select | append | remove | attr | part | var | add | from-keys
+   attribute's name, `of` a node, then a fallback, and `add()` a custom
+   property, then a value. Any other NAME parses as a call, and is a build
+   error with a "did you mean" hint, not a syntax error. */
+call            ::= select | append | remove | attr | var | add
                   | case | plural | singular | words | split | replace | replace-all
                   | concat | join | first | last | nth | without
                   | NAME "(" [ value ( "," value )* ] ")" ;
@@ -245,11 +243,9 @@ select          ::= "select" "(" selector-list ")" ;
 append          ::= "append" "(" ( item | var ) ( "," ( item | var ) )* ")" ;
 remove          ::= "remove" "(" ( item | select | var ) ( "," ( item | select | var ) )* ")" ;
 attr            ::= "attr" "(" NAME [ "of" value ] [ "," value ] ")" ;
-part            ::= "part" "(" ( "key" | "content" ) ")" ;
 /* `var(--name)` reads a custom property, as CSS does. */
 var             ::= "var" "(" CUSTOM-NAME ")" ;
 add             ::= "add" "(" CUSTOM-NAME "," value ")" ;
-from-keys       ::= "from-keys" "(" value "," value ")" ;
 
 /* Text functions */
 
@@ -276,7 +272,7 @@ without         ::= "without" "(" value ( "," value )+ ")" ;
 /* Only the first segment must start with a letter: `item-2`, `h1--level-3`.
    A backslash makes the next character part of a name, as in CSS:
    `order\.line`. Backticks write a name exactly as the tree does, never a
-   keyword: `` `OrderLine` ``, `` `List<T>` ``, `` `any` ``. */
+   keyword: `` `OrderLine` ``, `` `List<T>` ``. */
 NAME            ::= ( "a-z" | ESCAPED ) ( "a-z0-9" | ESCAPED )*
                     ( ( "-" | "--" ) ( "a-z0-9" | ESCAPED )+ )*
                   | "`" "any but backtick or line end"+ "`" ;

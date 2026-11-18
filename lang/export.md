@@ -64,7 +64,6 @@ nodes a `file`:
     page {
       file: concat("pages/", attr(dir), "/", kebab(attr(id)), ".page.json");
     }
-    locale > language { file: concat("locale.", part(key), ".json"); }
   }
 }
 ```

@@ -4,6 +4,7 @@ expected:
     nodes:
     - id: Item2
       h1Level3: x
+      any: y
     - id: Order#Line
       flag: true
     - id: .hidden

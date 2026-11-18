@@ -1,8 +1,7 @@
-/* CASE: `::x` ending a selector isn't built yet, `::any` too. */
+/* CASE: `::x` ending a selector isn't built yet. */
 
 @import source schema "../../source.schema.json";
 
 @source {
   node::flag { flag: true; }
-  node::any { flag: true; }
 }

@@ -305,8 +305,8 @@ A node, in turn, reads as its JSON, never holding its [parent](tree.md#parent),
 wherever an object goes, a function's argument or a node's place:
 
 ```css
-page { footer: { "text": "©" }; }                                        /* literal */
-locale::any { content: from-keys(var(--locale-keys), part(content)) !global max; }   /* computed */
+page { footer: { "text": "©" }; }                                               /* literal */
+class#invoice { ui-data: attr(ui-data of first(select(:root class#order))); }   /* computed: order's ui-data, copied */
 ```
 
 ---

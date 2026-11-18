@@ -23,11 +23,3 @@ expected:
   line: 18
   column: 19
   message: "'add()' is not supported yet"
-- code: not-supported
-  line: 19
-  column: 16
-  message: "'part()' is not supported yet"
-- code: not-supported
-  line: 20
-  column: 16
-  message: "'from-keys()' is not supported yet"

@@ -111,8 +111,6 @@ A node's attributes are built as its [schema](schema.md) says:
 | a list                         | empty, map rules adding its items         |
 | a list of `any`                | as a list, a target rule giving each item |
 |                                | its node type                             |
-| any key, `any: ...`            | a key per key its source has, a primitive |
-|                                | one empty                                 |
 
 ### A primitive
 
@@ -248,30 +246,6 @@ As a list, each item needing its node type from a target rule, as a required
   toolbar::actions(:method.initializer) { content: button; }
   toolbar::actions(:method:not(.initializer)) { content: link; }
   button { label: title(attr(id)); }
-}
-```
-
-### Any key
-
-A key per key its source has, each built as its type says, on its source's
-node under the same key, so `::any` matches them and
-[`part(key)`](function.md#part) gives each one's name. A key of a primitive type
-is never built, only configured, so it starts empty, and being required asks a
-value only of the keys rules give:
-
-```css
-@target schema {
-  locale: locale;
-  locale { any: language; }
-  language { any: string; }
-}
-
-@map {
-  :root { locale: select(> locale); }   /* the source's, with en and fr */
-}
-
-@target {
-  locale::any { content: part(content); }   /* en and fr, each a copy of its source's */
 }
 ```
 

@@ -5,11 +5,9 @@ module Ctt::Parsing
     # As JSON Schema names its types.
     PRIMITIVES    = ["string", "number", "integer", "boolean"]
     UNBUILT_TYPES = ["json", "any", "rel"]
-    # `any` as a name, for any key of a key-value object, isn't built yet.
-    ANY      = "any"
-    BOOLEANS = {"true" => true, "false" => false}
-    MARK     = "mark"
-    REF      = "ref"
+    BOOLEANS      = {"true" => true, "false" => false}
+    MARK          = "mark"
+    REF           = "ref"
     # `mark` alone is `mark(true)`.
     MARK_TYPE    = "boolean"
     MARK_DEFAULT = JSON::Any.new(true)
@@ -31,8 +29,6 @@ module Ctt::Parsing
         @parsers.recovering do
           name = cursor.expect_name
           next node_types << parse_node_type(name) if cursor.current.kind.left_brace?
-
-          raise Diagnostics::NotSupportedError.new(name.position, name.text) if name.text == ANY
 
           attributes << parse_attribute(name)
         end

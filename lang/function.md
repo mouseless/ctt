@@ -2,9 +2,9 @@
 
 > [!WARNING]
 >
-> Not built yet: `attr()`, `part()`, `var()`, `add()`, the text functions, the
-> list functions but `first()` giving a ref its node, `from-keys()`, and
-> `select()` anywhere but in a ref or `remove()`.
+> Not built yet: `attr()`, `var()`, `add()`, the text functions, the list
+> functions but `first()` giving a ref its node, and `select()` anywhere but in
+> a ref or `remove()`.
 
 A [value](declaration.md#values) can call a function. Functions are the
 language's own, and sheets never define them; `cttt check` checks their names
@@ -34,8 +34,8 @@ title(attr(id of first(select(property#name))))
 └ a function of the result
 ```
 
-`select()`, `append()`, `remove()`, `attr()`, `add()`, `part()` and `var()` take
-more than values, and each function's diagram below shows its arguments.
+`select()`, `append()`, `remove()`, `attr()`, `add()` and `var()` take more than
+values, and each function's diagram below shows its arguments.
 
 ## `select()`
 
@@ -174,28 +174,6 @@ while [`source-id`](tree.md#id) is `id`, as by default; under
 >   locale !+10 { aliases: lowercase(attr(aliases)); }   /* "en-gb", "en" */
 > }
 > ```
-
-## `part()`
-
-```text
-<part> =
-part ── ( ──┬─ key ─────┬── ) ──▶
-            ╰─ content ─╯
-```
-
-`part()` reads the attribute a rule stands on, its
-[pseudo-node](selector.md#pseudo-nodes): `part(key)` its name, its key in the
-tree's JSON, and `part(content)` what it holds, as `content:` gives it, on a
-target its source's.
-
-A rule selecting a node itself stands on the attribute the node sits in, as
-[`content`](declaration.md#content) does, so in a `locale` rule, `part(key)`
-gives `"locale"`:
-
-```css
-locale > language { file: concat("locale.", part(key), ".json"); }   /* "en", "fr": where each sits */
-locale::any { content: from-keys(var(--locale-keys), part(content)) !global max; }
-```
 
 ## `var()`
 
@@ -467,25 +445,6 @@ without ── ( ── <value> ──┬── , ── <value> ──┬──
 
 ```css
 without(split("A.B", "."), "A")   /* "B" */
-```
-
-## `from-keys()`
-
-```text
-<from-keys> =
-from-keys ── ( ── <value> ── , ── <value> ── ) ──▶
-```
-
-`from-keys(keys, object)` builds an object from a list of keys, as JavaScript's
-`Object.fromEntries` builds one from pairs: each key holds the object's value,
-or the key itself when the object has none. A node passes as its
-[JSON](declaration.md#from-json):
-
-```css
-from-keys(var(--locale-keys), attr(fr))
-/* --locale-keys: "Order", "Invoice"
-   fr:            { "Order": "Commande", "Customer": "Client" }
-   gives:         { "Order": "Commande", "Invoice": "Invoice" } */
 ```
 
 ---

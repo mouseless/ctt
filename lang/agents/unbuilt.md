@@ -10,7 +10,7 @@ fenced as `cttl unbuilt`, runs today.
 
 ## Names
 
-- A keyword in backticks is a name: `` `any` ``.
+- A keyword in backticks is a name.
 - A custom property is a name after `--`: `--base-namespace`.
 
 ## Schema and tree
@@ -28,7 +28,6 @@ fenced as `cttl unbuilt`, runs today.
 - in a `@source schema`, inline JSON Schema (a block starting with a string),
   and a node type inside another, named after both: `column` inside `data-table`
   is `data-table--column`
-- `any` as an attribute's name, any key of a key-value object, `any: string;`
 - several imported schemas merging by key (today the last wins), and a single
   child node merging key by key
 - relations' errors: a to-one given several nodes is `too-many-nodes`, a node of
@@ -65,7 +64,6 @@ fenced as `cttl unbuilt`, runs today.
 | `method:first-child`                       | first in its owner's list; a non-list, one item  |
 | `:last-child`, `:only-child`               | last or only in its list                         |
 | `:nth-child(2 of .a)`, `:nth-last-child()` | nth in its list, from 1, of those matching `.a`  |
-| `::any`                                    | every key of a key-value object                  |
 | `:method`, `:source-type(method)`          | on a target: a node whose source is a method     |
 
 On a target, every subtype selector reads the node's source; `~` there is
@@ -90,7 +88,6 @@ On a target, every subtype selector reads the node's source; `~` there is
 | ------------------------------------------------------------ | --------------------------------------------------- |
 | `select()` anywhere else                                     | nodes, merging as a list; never warns `reads-later` |
 | `attr(name)`, `attr(id of attr(class))`, `attr(x, fallback)` | an attribute, of `:scope` or the node after `of`    |
-| `part(key)`, `part(content)`                                 | the attribute a rule stands on: its key, its value  |
 | `var(--x)`                                                   | a custom property, inherited by descendants         |
 | `add(--x, value)`                                            | the value, also added once to the property's list   |
 | `kebab()`, `snake()`, `camel()`, `pascal()`, `constant()`    | the text in that case                               |
@@ -101,7 +98,6 @@ On a target, every subtype selector reads the node's source; `~` there is
 | `concat(...)`, `join(list, separator)`                       | texts or lists in a row; one text of a list         |
 | `first()`, `last()`, `nth(list, n)`                          | an item, from 1; none when missing                  |
 | `without(list, items...)`                                    | the rest of the list, in order                      |
-| `from-keys(keys, object)`                                    | an object, each key's value, or the key itself      |
 
 A text function applied to a list maps over it, and `words()` and `split()`
 flatten. `attr()` reads what earlier orders left, so
@@ -118,7 +114,6 @@ first. A rule reading every `add()` comes after them, `!global max`:
 
 @target {
   page { title: add(--locale-keys, attr(id)); }
-  locale::any { content: from-keys(var(--locale-keys), part(content)) !global max; }
 }
 ```
 

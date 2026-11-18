@@ -222,7 +222,7 @@ method#(var(--initializer-names))         /* With, from a custom property */
 > [!NOTE]
 >
 > Inside `#(...)` and a computed operand, `:scope` is still the rule's node, so
-> `attr()`, `var()`, `select()` and `part()` read it, not the node being tested,
+> `attr()`, `var()` and `select()` read it, not the node being tested,
 > and on a target its source, as `attr()` always does. In a rule's own selector,
 > the rule's node is the one it applies to, its last compound selector:
 >
@@ -380,8 +380,8 @@ never crosses refs or relations, so nothing walks in circles.
 
 ```text
 <pseudo-node> =
-:: ──┬─ ATTRIBUTE ─┬──┬───────────────────────────────────┬──▶
-     ╰─ any ───────╯  ╰─ ( ── <subtype-selectors> ── ) ───╯
+:: ── ATTRIBUTE ──┬───────────────────────────────────┬──▶
+                  ╰─ ( ── <subtype-selectors> ── ) ───╯
 ```
 
 | Nonterminal           | Defined in                              |
@@ -397,15 +397,6 @@ otherwise it starts a step:
 class::locates -> class                     /* the class a query locates */
 page-title::actions(:method.initializer)    /* positions holding an initializer */
 class::keys(:first-child) -> property       /* the first key */
-```
-
-`::any` is every key a node type's `any` holds, as `*` is every node, for
-key-value objects, on a target its source's keys
-([Transformation](transformation.md#any-key)); [`part(key)`](function.md#part)
-gives each one's name:
-
-```css
-locale::any { content: part(content); }   /* en and fr, each as its source has it */
 ```
 
 `::x(...)` keeps the positions whose node matches, without descending into it.

@@ -188,9 +188,8 @@ an enum's value as a string, e.g. `severity: "high";`.
 
 `json` holds free-form data no node type describes, so no selector walks into
 it. It takes literal JSON, as [declarations](declaration.md) write it, or what a
-function gives, e.g. [`from-keys()`](function.md#from-keys). In a schema file, a
-property with no `type`, `{}`, is `json` too, and a `null` among a property's
-types makes it optional, as `?` does.
+function gives. In a schema file, a property with no `type`, `{}`, is `json`
+too, and a `null` among a property's types makes it optional, as `?` does.
 
 ### Example
 

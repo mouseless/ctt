@@ -63,7 +63,7 @@ module Ctt::Functions
   # Every function the language designs, built or not: a call to another
   # is an unknown name.
   DESIGNED = {
-    "select", "append", "remove", "attr", "part", "var", "add", "from-keys",
+    "select", "append", "remove", "attr", "var", "add",
     "kebab", "snake", "camel", "pascal", "constant", "title", "sentence", "uppercase", "lowercase",
     "plural", "singular", "words", "split", "replace", "replace-all",
     "concat", "join", "first", "last", "nth", "without", "rel", "opposite",

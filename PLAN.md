@@ -3,12 +3,13 @@
 The item in progress, from the language maturization milestone of
 [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** Clear first, then Built now: write the specs of its tasks,
-one bulk at a time, then build them. Every design point below is settled;
-specs wait for the user's go.
+**Pick up here:** Built now: write the specs of its tasks, one bulk at a time,
+then build them. Every design point below is settled; specs wait for the user's
+go.
 
-Parked 2026-11-18 without a grammar probe run: no built behaviour changed, only
-docs, the corpus's names and comments.
+Parked 2026-11-18 without a grammar probe run: the only built change took
+`part()`, `from-keys()` and `any` as a key out, which no probe task needs; the
+Closing section runs one.
 
 ## ctt: Source Gaps
 
@@ -17,15 +18,6 @@ every domain and REST rule of
 [misc/evals/baked-coverage/](misc/evals/baked-coverage/README.md) can be written
 to run. Built-in functions must be enough, REST-specific ones too: cttt has no
 plugins.
-
-### Clear first
-
-- [ ] Retire any keys: `#` replaces `any` as a key, giving up an object mixing
-  fixed attributes and open keys: `::any`, `part(key)`, `from-keys()`,
-  `` `any` `` in sheet.md's names, transformation.md's Any key. attribute.md's
-  railroad already dropped it, the grammar not yet; `any` as a child node of any
-  type stays. `part()` goes with it, `content()` replacing `part(content)`
-  (`content:` writes a place, `content()` reads).
 
 ### Built now
 
@@ -89,8 +81,12 @@ builds it:
   what it did, the locale keys (ctt: Calls).
 - [ ] Rewrite the locale samples to the case's solution, `l` and the locale
   sheet of `lang/specs/80-locale`: attribute.md, config.md, declaration.md,
-  errors.md, export.md, function.md, selector.md, transformation.md and
-  lang/examples/README.md.
+  errors.md, export.md, function.md, selector.md and transformation.md;
+  lang/examples/README.md's Locale is done.
+  - export.md's opening sample lost its locale line with "Retire any keys",
+    `locale > language { file: concat("locale.", part(key), ".json"); }`: give
+    it back as the case's `locale::texts { file: concat("locale.",
+    var(--locale), ".json"); }`
 - [ ] `insert(list, position, item)`, the position a number, `first`, `last`,
   `before(item)` or `after(item)`: layer.md's `<index>` and a number, one
   definition; a number counts from 1, as `nth()` does, and past the end puts

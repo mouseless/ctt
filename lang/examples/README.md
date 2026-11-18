@@ -288,53 +288,78 @@ methods as action buttons, and those buttons get labels.
 ## Locale
 
 A shared sheet writing the target's locale, a file per language, each holding
-only the keys rules used: a key with no translation holds itself, so a new one
-shows in the diff, ready to translate. An app keeps it next to its entry sheet,
-or takes it from a package on a [search path](../sheet.md#search-paths).
+every text the app gives to localize: a key with no translation holds itself, so
+a new one shows in the diff, ready to translate. An app keeps it next to its
+entry sheet, or takes it from a package on a
+[search path](../sheet.md#search-paths).
 
 ```css
 /* locale.ctts */
-@config { --locale-keys: empty !default; }
-
 @source schema {
-  locale: locale?;
-  locale { any: language; }
-  language { any: string; }
+  locales: locale#;
+
+  locale { id: string; texts: string#; }
+}
+
+@import source tree "./locale.*.json" {
+  locales: match(1) {
+    texts: content();
+  }
 }
 
 @target schema {
-  locale: locale;
-  locale { any: language; }
-  language { any: string; }
+  locales: locale#;
+
+  locale { id: string; texts: string#; }
 }
 
 @map {
-  :root { locale: select(> locale); }
+  :root { locales: select(locale); }
+
+  locale { texts: select(:root ::l); }
 }
 
 @target {
-  locale::any { content: from-keys(var(--locale-keys), part(content)) !global max; }
+  locale { --locale: attr(id); }
+
+  locale::texts(:string) {
+    content:
+      content()
+      first(
+        select(:root locale#(var(--locale))::texts(#(content()))),
+        content()
+      );
+  }
 }
 
 @export target tree {
-  locale > language { file: concat("locale.", part(key), ".json"); }
+  locale::texts { file: concat("locale.", var(--locale), ".json"); }
 }
 ```
 
-An app requires it and adds the keys it uses, in source or target rules:
+An app requires it and gives each text it localizes as an `l`, read where it's
+shown:
 
 ```css
 @require "./locale.ctts";
 
+@source schema {
+  class { l: string#; }
+}
+
+@source {
+  class { l: "page title" attr(name); }
+}
+
 @target {
-  page { title: add(--locale-keys, attr(name)); }
+  page { title: select(::l(#`page title`)); }
 }
 ```
 
-With pages `Order` and `Invoice`, and this source locale:
+With pages `Order` and `Invoice`, and this `locale.fr.json`:
 
 ```json
-{ "locale": { "fr": { "Order": "Commande", "Customer": "Client" } } }
+{ "Order": "Commande", "Customer": "Client" }
 ```
 
 The run writes `locale.fr.json`:
@@ -343,12 +368,9 @@ The run writes `locale.fr.json`:
 { "Order": "Commande", "Invoice": "Invoice" }
 ```
 
-[`add()`](../function.md#add) collects the keys,
-[`from-keys()`](../function.md#from-keys) cuts each language to them, and
-`!global max` waits for every page.
-
-A source with no locale leaves the target's locale built but empty, so nothing
-is written.
+Every `l` is a key in each language's file, its translation there, else
+itself; `Customer`, which no `l` gives, drops out. With no locale file, no
+locale is built, so nothing is written.
 
 A page holds the key, `Order`, and the UI looks it up in its language's file at
 runtime, so a key with no translation shows as written.

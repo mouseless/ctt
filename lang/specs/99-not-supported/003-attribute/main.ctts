@@ -7,8 +7,5 @@
     either: string | number;
     size: "s" | "m";
     data: json?;
-    labels: label-set?;
   }
-
-  label-set { any: string; }
 }

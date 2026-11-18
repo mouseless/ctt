@@ -16,6 +16,4 @@
   node { name: title("orders"); }
   node { aliases: concat("a", "b"); }
   node { aliases: add(--x, "a"); }
-  node { name: part(content); }
-  node { name: from-keys(child); }
 }

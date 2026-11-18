@@ -2,7 +2,7 @@
 
 > [!WARNING]
 >
-> Not built yet: a name in backticks escaping a keyword, `` `any` ``.
+> Not built yet: a name in backticks escaping a keyword.
 
 A sheet is a `.ctts` file. A run starts from one entry sheet, `main.ctts` unless
 the command line names another, and reads every sheet it requires; sheets are
@@ -207,7 +207,6 @@ data-table--column   /* and by -- */
 order\.line          /* a dot inside a name */
 \.hidden             /* an escape may start one */
 `List<T>`            /* exactly, symbols and case kept */
-`any`                /* the name any, not the keyword */
 ```
 
 A custom property's name is a name after `--`, as in CSS, e.g.
