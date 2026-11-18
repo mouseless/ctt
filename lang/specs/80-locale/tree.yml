@@ -1,0 +1,43 @@
+expected:
+  source:
+    classes:
+    - id: OrderLine
+      l:
+        page title: Order Line
+        menu label: Order Lines
+    - id: Invoice
+      l:
+        page title: Invoice
+        menu label: Invoices
+    locales:
+      en:
+        texts:
+          Order Line: Order line
+          Order Lines: Order lines
+          Invoice: Invoice
+          Invoices: Invoices
+      fr:
+        texts:
+          Order Line: Ligne de commande
+          Order Lines: Lignes de commande
+          Invoice: Facture
+  target:
+    pages:
+    - title: Order Line
+    - title: Invoice
+    menu:
+    - label: Order Lines
+    - label: Invoices
+    locales:
+      en:
+        texts:
+          Order Line: Order line
+          Order Lines: Order lines
+          Invoice: Invoice
+          Invoices: Invoices
+      fr:
+        texts:
+          Order Line: Ligne de commande
+          Order Lines: Lignes de commande
+          Invoice: Facture
+          Invoices: Invoices

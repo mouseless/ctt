@@ -1,0 +1,120 @@
+/* CASE: Every `l` text is a key in each locale, translated or itself. */
+
+/* --- main sheet --- */
+
+@source schema {
+  classes: class*;
+
+  class {
+    id: string;
+    l: string#;
+  }
+}
+
+@source tree {
+  "classes": [
+    { "id": "OrderLine" },
+    { "id": "Invoice" }
+  ]
+}
+
+@target schema {
+  pages: page*;
+  menu: menu-item*;
+
+  page {
+    title: string;
+  }
+
+  menu-item {
+    label: string;
+  }
+}
+
+@source {
+  /* the keys are born on the source, two per class */
+  class {
+    l:
+      "page title" title(attr(id)),
+      "menu label" plural(title(attr(id)))
+    ;
+  }
+}
+
+@map {
+  :root {
+    pages: select(class);
+    menu: select(class);
+  }
+}
+
+@target {
+  /* each place reads its own translation of the class */
+  page {
+    title: select(::l(#`page title`));
+  }
+
+  menu-item {
+    label: select(::l(#`menu label`));
+  }
+}
+
+/* ---- locale sheet ---- */
+
+@source schema {
+  locales: locale#;
+
+  locale {
+    id: string;
+    texts: string#;
+  }
+}
+
+@import source tree "./sources/locale.*.json" {
+  locales: match(1) {
+    texts: content();
+  }
+}
+
+@target schema {
+  locales: locale#;
+
+  locale {
+    id: string;
+    texts: string#;
+  }
+}
+
+@map {
+  :root {
+    locales: select(locale);
+  }
+
+  /* every key, wherever an `l` is */
+  locale {
+    texts: select(:root ::l);
+  }
+}
+
+@target {
+  /* en, fr: for its texts to find it again */
+  locale {
+    --locale: attr(id);
+  }
+
+  /* a key, then the locale's text for it, else the key itself */
+  locale::texts(:string) {
+    content:
+      content()
+      first(
+        select(:root locale#(var(--locale))::texts(#(content()))),
+        content()
+      );
+  }
+}
+
+@export target tree {
+  locale::texts {
+    file: concat("locale.", attr(id), ".json");
+  }
+}
