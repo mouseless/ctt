@@ -90,6 +90,10 @@ A miss is judged as the node was when its rule ran, not as it ends up. Inspect
 answers a run whose only errors come at its end, a required attribute left
 without a value, so it can show why.
 
+A hash's entry, `'class#order::l > #page-title'`, misses as its hash does, but
+only by the rules naming its key or giving the hash whole, `empty`, `none` or
+`auto`: a rule naming other keys never touches it.
+
 | Line or note                         | Means                                 |
 | ------------------------------------ | ------------------------------------- |
 | `(nothing matches)`                  | the selector matched no node          |

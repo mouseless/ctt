@@ -1,0 +1,9 @@
+expected:
+- code: unknown-attribute
+  line: 13
+  column: 21
+  message: "node has no attribute 'nmae'; did you mean 'name'?"
+- code: unknown-attribute
+  line: 14
+  column: 18
+  message: "no node type has an attribute 'nmae'; did you mean 'name'?"

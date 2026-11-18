@@ -74,7 +74,7 @@ module Ctt::Transforming
               elsif step.declaration.value.kind.empty?
                 ValueChecker.empty(node.node_type, field, step.declaration)
               elsif ValueChecker.computed?(step.declaration)
-                computed(step.declaration, node, field)
+                computed(step.declaration, node, field, errors) || return
               else
                 step.value.not_nil!
               end
@@ -116,8 +116,13 @@ module Ctt::Transforming
 
     # What calls give on `node`, read as the step runs: none when a call
     # gives nothing, a hash's values where a list goes, and entries whose key
-    # and value calls give, a key giving no text skipped.
-    private def computed(declaration : Syntax::Declaration, node : Domain::Node, field : String) : JSON::Any
+    # and value calls give; a key giving anything but text fails, nil then.
+    private def computed(
+      declaration : Syntax::Declaration,
+      node : Domain::Node,
+      field : String,
+      errors : Array(Error),
+    ) : JSON::Any?
       first = declaration.value
       unless first.kind.entry?
         given = Functions.value(first, node) || return JSON::Any.new(nil)
@@ -127,12 +132,40 @@ module Ctt::Transforming
         return hash && listed ? JSON::Any.new(hash.values) : given
       end
 
-      entries = declaration.values.each_with_object({} of String => JSON::Any) do |entry, found|
-        key = Functions.value(entry.args.first, node).try(&.as_s?) || next
-        found[key] = Functions.value(entry.args.last, node) || next
+      entries = {} of String => JSON::Any
+      declaration.values.each do |entry|
+        key = key(entry.args.first, node)
+        unless key
+          errors << key_error(entry.args.first, node)
+          return nil
+        end
+
+        entries[key] = Functions.value(entry.args.last, node) || next
       end
 
       JSON::Any.new(entries)
+    end
+
+    private def key(written : Syntax::Value, node : Domain::Node) : String?
+      Functions.value(written, node).try(&.as_s?)
+    end
+
+    # None: the attribute `attr()` reads is missing; anything else names what
+    # it gave.
+    private def key_error(call : Syntax::Value, node : Domain::Node) : Error
+      given = Functions.value(call, node)
+      return Functions::NoKeyError.new(call.position, call.to_s, node, call.args.first.text) unless given
+
+      Functions::KeyTypeError.new(call.position, call.to_s, shown(given))
+    end
+
+    private def shown(value : JSON::Any) : String
+      case raw = value.raw
+      when Int64, Float64 then "the number #{raw}"
+      when Bool           then "the boolean #{raw}"
+      when Array          then "a list"
+      else                     "a hash"
+      end
     end
 
     # An entry adds its key, or renews it where it stands; the hash keeps

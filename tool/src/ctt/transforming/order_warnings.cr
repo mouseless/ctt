@@ -2,7 +2,8 @@ module Ctt::Transforming
   # A rule reading an attribute that's edited after it never sees the
   # value: a build when a configure in its tier sets it, since phases are
   # never written, or any rule when one in the same order, written
-  # after it, does. Warned at the selector, naming the first such editor.
+  # after it, does. Warned at the selector, or an `attr()`'s attribute,
+  # naming the first such editor.
   class OrderWarnings
     CODE = "reads-later"
     # How a warning says what a rule giving the value does, by its action;
@@ -10,10 +11,10 @@ module Ctt::Transforming
     VERBS   = {Action::Mark => "marks", Action::Child => "builds"}
     UNMARKS = "unmarks"
 
-    # An attribute a selector reads: the selector reading it, where a warning
-    # points, the name as the selector writes it, `.entity` or `held.path`,
-    # and the attribute's name id.
-    record Read, simple_selector : Selectors::SimpleSelector, text : String, id : Int32
+    # An attribute a selector or an `attr()` reads: where a warning points,
+    # the name as the sheet writes it, `.entity` or `held.path`, and the
+    # attribute's name id.
+    record Read, position : Position, text : String, id : Int32
 
     def initialize(@steps : Array(Step))
     end
@@ -22,11 +23,11 @@ module Ctt::Transforming
       warned = Set({Position, Int32}).new
       warnings = [] of Diagnostics::Diagnostic
       @steps.each do |step|
-        OrderWarnings.attribute_reads(step.rule).each do |read|
+        (OrderWarnings.attribute_reads(step.rule) + OrderWarnings.value_reads(step.declaration.values)).each do |read|
           editor = @steps.find do |edit|
             edit.rule != step.rule && edit.name_id == read.id && unseen?(step, edit)
           end
-          next unless editor && warned.add?({step.rule.position, read.id})
+          next unless editor && warned.add?({read.position, read.id})
 
           warnings << unseen_warning(read, step, editor)
         end
@@ -46,12 +47,29 @@ module Ctt::Transforming
       end
     end
 
+    # The attributes a declaration's `attr()` calls read, in its fallback,
+    # in `keys()` and in a hash's entries too.
+    def self.value_reads(values : Array(Syntax::Value)) : Array(Read)
+      values.flat_map do |value|
+        own = if value.kind.call? && value.text == Functions::Attr::NAME
+                attribute = value.args.first
+                [Read.new(attribute.position, attribute.text, Domain::Names.id(attribute.text))]
+              else
+                [] of Read
+              end
+
+        own + value_reads(value.kind.call? || value.kind.entry? ? value.args : [] of Syntax::Value)
+      end
+    end
+
     private def self.reads(
       simple_selector : Selectors::ExtensionSelector,
       at : Selectors::SimpleSelector,
       path : String,
     ) : Array(Read)
-      [Read.new(at, path.empty? ? ".#{simple_selector.name}" : "#{path}.#{simple_selector.name}", simple_selector.id)]
+      text = path.empty? ? ".#{simple_selector.name}" : "#{path}.#{simple_selector.name}"
+
+      [Read.new(at.position, text, simple_selector.id)]
     end
 
     private def self.reads(
@@ -59,7 +77,7 @@ module Ctt::Transforming
       at : Selectors::SimpleSelector,
       path : String,
     ) : Array(Read)
-      [Read.new(at, "#{path}#{simple_selector.name}", simple_selector.id)]
+      [Read.new(at.position, "#{path}#{simple_selector.name}", simple_selector.id)]
     end
 
     private def self.reads(
@@ -92,7 +110,7 @@ module Ctt::Transforming
 
       text = "reads '#{read.text}', which #{editor.rule.position} #{verb} #{advice}"
 
-      Diagnostics::Diagnostic.at(read.simple_selector.position, Diagnostics::Diagnostic::WARNING, text, code: CODE)
+      Diagnostics::Diagnostic.at(read.position, Diagnostics::Diagnostic::WARNING, text, code: CODE)
     end
 
     # At the same order, the writer written later is unseen. Across orders,

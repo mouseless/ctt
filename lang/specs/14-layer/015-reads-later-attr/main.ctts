@@ -1,0 +1,22 @@
+/* CASE: An `attr()` reading an attribute a later rule at the same order edits warns, pointing at the attribute. */
+
+@import source schema "../../source.schema.json";
+
+@source schema {
+  node {
+    name: string?;
+    copy: string?;
+  }
+}
+
+@source tree {
+  "nodes": [
+    { "id": "Plain" }
+  ]
+}
+
+@source {
+  node { copy: attr(name); }   /* runs first, so it reads no name */
+
+  node { name: "given"; }
+}

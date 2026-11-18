@@ -3,9 +3,8 @@
 The item in progress, from the language maturization milestone of
 [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** Built now is done but its case, `80-locale`, which waits for
-the items below. Next, Spec now, built later, top to bottom: write each into
-lang/, stopped for review, then add it to the ROADMAP item named with it.
+**Pick up here:** Spec now, built later, top to bottom: write each into lang/,
+stopped for review, then add it to the ROADMAP item named with it.
 
 Parked 2026-11-18 without a grammar probe run: the only built change took
 `part()`, `from-keys()` and `any` as a key out, which no probe task needs; the
@@ -18,11 +17,6 @@ every domain and REST rule of
 [misc/evals/baked-coverage/](misc/evals/baked-coverage/README.md) can be written
 to run. Built-in functions must be enough, REST-specific ones too: cttt has no
 plugins.
-
-### Built now
-
-The case `lang/specs/80-locale`, pending: its `main.ctts`, a main sheet and a
-locale sheet split by a comment.
 
 ### Spec now, built later
 

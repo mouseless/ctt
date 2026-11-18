@@ -160,7 +160,9 @@ attr(id of select(property))   /* each property's ID */
 
 `attr(x)` reads the attribute named `x`, so `attr(id)` is the node's ID only
 while [`source-id`](tree.md#id) is `id`, as by default; under
-`source-id: "name"`, it's `attr(name)`.
+`source-id: "name"`, it's `attr(name)`. An attribute the node type lacks is an
+[error](errors.md#unknown-attribute), but for a shadow one, the
+[parent](tree.md#parent) or a generated ID.
 
 A [hash](collection.md#hash) reads as itself where a hash goes, and as its
 values, in order, where a list goes; [`keys()`](#keys) gives its keys:

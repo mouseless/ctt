@@ -79,7 +79,7 @@ module Ctt::Transforming
         raise IdEditedError.new(declaration.position, declaration.property) if edited && node_type.nil?
 
         node_types_given(node_type, declaration).each do |given, field|
-          check_field(given, field, declaration, edited, auto)
+          check_field(given, field, declaration, edited, auto, node_type && given)
         end
       end
 
@@ -141,6 +141,7 @@ module Ctt::Transforming
       declaration : Syntax::Declaration,
       edited : Bool,
       auto : Bool,
+      named : Domain::NodeType?,
     ) : Nil
       value = declaration.value
       # Only a node type declaring the ID holds one, given and read-only.
@@ -149,12 +150,12 @@ module Ctt::Transforming
       return Refs.check(node_type, field, declaration, auto, @selectors) if node_type.references.has_key?(field)
 
       if Functions.value?(value)
-        Functions.check_value(value)
+        Functions.check_value(value, named, @schema)
       elsif value.kind.call?
         list_function(value).check(declaration, node_type.items[field]?, @selectors)
       end
       if node_type.hash?(field)
-        ValueChecker.check_entries(declaration, node_type.items[field]? || [] of String) unless auto
+        ValueChecker.check_entries(declaration, node_type.items[field]? || [] of String, named, @schema) unless auto
       elsif !auto
         (node_type.items[field]? || node_type.types[field]?).try { |types| ValueChecker.check(declaration, types) }
       end

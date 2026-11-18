@@ -72,29 +72,36 @@ class { aliases: "Sale", "Purchase"; }
 
 ## `call-failed`
 
-A call that fails, such as a function given a value it can't take, as it runs,
-or `append()` or `remove()` on an attribute that isn't a list, as the rules are
-checked. The message names the call and the value.
+A call that fails, such as a function given a value it can't take, or one
+giving a [hash](collection.md#hash) entry's key anything but text, none
+included, as it runs, or `append()` or `remove()` on an attribute that isn't a
+list, as the rules are checked. The message names the call and the value.
 
 ```css
 class { title: title(attr(rank)); }
 class { note: remove("Sale"); }
 class { note: append("Sale"); }
+class { texts: attr(label) "x"; }
+class { texts: attr(rank) "y"; }
 ```
 
 ```text
 main.ctts:1:16: error: 'title()' takes text, not the number 3 of 'rank' [call-failed]
 main.ctts:2:15: error: 'remove()' takes items out of a list, and 'note' isn't one [call-failed]
 main.ctts:3:15: error: 'append()' adds items to a list, and 'note' isn't one [call-failed]
+main.ctts:4:16: error: 'attr(label)' gives no key on class 'Order', which has no 'label' [call-failed]
+main.ctts:5:16: error: 'attr(rank)' gives a key, which takes text, not the number 3 [call-failed]
 ```
 
 Give the function what its [section](function.md) says it takes, here text and
-a list:
+a list, and a key text, a fallback giving it where the attribute may be missing:
 
 ```css
 class { title: title(attr(id)); }
 class { aliases: remove("Sale"); }
 class { aliases: append("Sale"); }
+class { texts: attr(label, attr(id)) "x"; }
+class { texts: attr(id) "y"; }
 ```
 
 ## `declared-error`
@@ -564,9 +571,9 @@ A warning, as the rule never sees the value, when a rule reads:
 So is a build, or a custom property, reading an attribute that a configure in
 its tier edits, since configures run after the tier's builds.
 
-It points at the selector, or at a custom property's value, and names the rule
-giving the value, a block's by its `{`. A [`select()`](function.md#select) never
-warns, on purpose.
+It points at the selector, an [`attr()`](function.md#attr)'s attribute, or a
+custom property's value, and names the rule giving the value, a block's by its
+`{`. A [`select()`](function.md#select) never warns, on purpose.
 
 ```css
 @source {
@@ -574,12 +581,15 @@ warns, on purpose.
   class#order { entity: auto; }
   class#order { ui-route: { path: "orders"; } }
   class ui-route[path="orders"] { primary: auto; }
+  class { title: attr(note); }
+  class { note: "shipped"; }
 }
 ```
 
 ```text
 main.ctts:2:8: warning: reads '.entity', which main.ctts:3:3 marks later at the same order; give one of them an order to say which runs first [reads-later]
 main.ctts:5:17: warning: reads 'path', which main.ctts:4:27 edits after this build, in the configure phase; build it in a later tier [reads-later]
+main.ctts:6:23: warning: reads 'note', which main.ctts:7:3 edits later at the same order; give one of them an order to say which runs first [reads-later]
 ```
 
 Give the reading rule a later order to see the write, or an earlier one when
@@ -594,6 +604,8 @@ reading first is the intent; for a build reading a configure, a later tier
   class#order { entity: auto; }
   class#order { ui-route: { path: "orders"; } }
   class ui-route[path="orders"] !derived { primary: auto; }
+  class !+10 { title: attr(note); }
+  class { note: "shipped"; }
 }
 ```
 
@@ -923,24 +935,27 @@ class { title: "Order"; }
 
 ## `unknown-attribute`
 
-A declaration, a selector or a `::x` step naming an attribute the node type its
-selector names doesn't declare, but for a selector on a shadow attribute, the
-[parent](tree.md#parent) or a generated [ID](tree.md#id); on a target, a
-selector is checked against its source's type.
+A declaration, a selector, a `::x` step or an [`attr()`](function.md#attr)
+naming an attribute the node type its selector names doesn't declare, but for a
+selector or an `attr()` on a shadow attribute, the [parent](tree.md#parent) or a
+generated [ID](tree.md#id); on a target, a selector is checked against its
+source's type.
 
 A selector naming no type, `#order` or `*`, skips the nodes lacking it instead,
-though a step's attribute must be some node type's.
+though a step's attribute, or an `attr()`'s, must be some node type's.
 
 ```css
 class { entty: auto; }
 class::ui-rout > * { path: "orders"; }
 *::ui-rout > * { path: "orders"; }
+class { title: attr(nmae); }
 ```
 
 ```text
 main.ctts:1:9: error: class has no attribute 'entty'; did you mean 'entity'? [unknown-attribute]
 main.ctts:2:6: error: class has no attribute 'ui-rout'; did you mean 'ui-route'? [unknown-attribute]
 main.ctts:3:2: error: no node type has an attribute 'ui-rout'; did you mean 'ui-route'? [unknown-attribute]
+main.ctts:4:21: error: class has no attribute 'nmae'; did you mean 'name'? [unknown-attribute]
 ```
 
 Correct the spelling, or declare the attribute in the node type's
@@ -950,6 +965,7 @@ Correct the spelling, or declare the attribute in the node type's
 class { entity: auto; }
 class::ui-route > * { path: "orders"; }
 *::ui-route > * { path: "orders"; }
+class { title: attr(name); }
 ```
 
 ## `unknown-name`

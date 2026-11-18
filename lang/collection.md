@@ -132,7 +132,8 @@ stands, and the hash keeps every other: a rule never replaces it whole.
 
 A text alone is no entry: a hash takes entries, and any other attribute
 [refuses](errors.md#type-mismatch) one. A selector reaches an entry by its key,
-`::texts > #greeting` ([Selector](selector.md#pseudo-nodes)).
+`::texts > #greeting` ([Selector](selector.md#pseudo-nodes)). A key a call gives
+must be text, or the call [fails](errors.md#call-failed), none included.
 [`attr()`](function.md#attr) gives a hash's values, in order, and
 [`keys()`](function.md#keys) its keys.
 

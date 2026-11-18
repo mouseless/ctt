@@ -5,6 +5,7 @@ expected:
     - id: Plain
       seen: true
       kept: rule
+      copied: rule
       note: earlier
       ranked: true
       rank: 1

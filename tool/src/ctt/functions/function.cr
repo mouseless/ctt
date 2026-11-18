@@ -34,7 +34,8 @@ module Ctt::Functions
   # A function giving a value, read on the node a step gives it to, when
   # the step runs.
   abstract struct ValueFunction < Function
-    abstract def check(call : Syntax::Value) : Nil
+    # `node_type`: the one its rule names, nil when the rule names none.
+    abstract def check(call : Syntax::Value, node_type : Domain::NodeType?, schema : Domain::Schema?) : Nil
 
     abstract def value(call : Syntax::Value, node : Domain::Node) : JSON::Any?
   end
@@ -66,10 +67,10 @@ module Ctt::Functions
     call.kind.call? && VALUES.has_key?(call.text)
   end
 
-  def self.check_value(call : Syntax::Value) : Nil
+  def self.check_value(call : Syntax::Value, node_type : Domain::NodeType?, schema : Domain::Schema?) : Nil
     function = VALUES[call.text]? || raise Diagnostics::NotSupportedError.new(call.position, "#{call.text}()")
 
-    function.check(call)
+    function.check(call, node_type, schema)
   end
 
   # A value function's value on `node`, or an item's as written.

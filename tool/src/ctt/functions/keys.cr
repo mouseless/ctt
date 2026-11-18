@@ -10,11 +10,11 @@ module Ctt::Functions
       {Attr::NAME}
     end
 
-    def check(call : Syntax::Value) : Nil
+    def check(call : Syntax::Value, node_type : Domain::NodeType?, schema : Domain::Schema?) : Nil
       call.args.each do |argument|
         raise Diagnostics::NotSupportedError.new(call.position, "#{NAME}()") unless argument.kind.call?
 
-        Functions.check_value(argument)
+        Functions.check_value(argument, node_type, schema)
       end
     end
 

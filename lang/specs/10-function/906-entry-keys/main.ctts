@@ -1,0 +1,22 @@
+/* CASE: A call giving a hash entry's key fails on a node where it gives anything but text, none included. */
+
+@import source schema "../../source.schema.json";
+
+@source schema {
+  node {
+    label: string?;
+    rank: number?;
+    texts: string#;
+  }
+}
+
+@source tree {
+  "nodes": [
+    { "id": "Plain", "rank": 3 }
+  ]
+}
+
+@source {
+  node { texts: attr(label) "x"; }
+  node { texts: attr(rank) "y"; }
+}

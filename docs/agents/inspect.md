@@ -68,7 +68,8 @@ answers:
   ordered too early) or `missed`, with `expected` judged as the node was when
   the rule ran, in selector syntax.
 - `rules` (with `--misses`): how many rules give the name; `0` means none tries.
-  Absent on a name cut short by the limit.
+  Absent on a name cut short by the limit. On a hash's entry, the rules naming
+  its key or giving the hash whole (`empty`, `none`, `auto`), its misses too.
 - `paths`: indexes into `selectors`, the ones that matched or the one a miss is
   about; a comma list gives one miss per selector.
 - `reason`: the comment above the rule, if any.

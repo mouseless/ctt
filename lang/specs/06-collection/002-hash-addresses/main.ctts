@@ -1,4 +1,4 @@
-/* CASE: A hash's entries are pseudo-nodes keyed by their key, reached through the hash or from its node, and a rule's declarations skip them. */
+/* CASE: A hash's entries are pseudo-nodes keyed by their key, reached through the hash or from its node, missed only by rules naming their key, and a rule's declarations skip them. */
 
 @import source schema "../../source.schema.json";
 
@@ -21,6 +21,8 @@
 
 @source {
   node#hashed { texts: "greeting" "Hi"; }   /* the entry's history: the tree's, then this */
+  node#other { texts: "greeting" "Hey"; }   /* names the key: a miss on Hashed's entry */
+  node#other { texts: "farewell" "Bye"; }   /* names another key: never this entry's */
 
   #greeting { flag: true; }   /* finds the entries, which take no declaration */
 }

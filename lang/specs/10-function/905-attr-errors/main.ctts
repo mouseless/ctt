@@ -1,0 +1,15 @@
+/* CASE: `attr()` naming an attribute its node type lacks fails, and in a rule naming no type, one no node type has. */
+
+@import source schema "../../source.schema.json";
+
+@source schema {
+  node {
+    name: string?;
+    copy: string?;
+  }
+}
+
+@source {
+  node { copy: attr(nmae); }
+  * { copy: attr(nmae); }
+}

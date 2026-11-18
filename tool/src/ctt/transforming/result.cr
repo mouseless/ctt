@@ -49,7 +49,7 @@ module Ctt::Transforming
       end
 
       pseudo, nodes, entries = nodes(question)
-      judged = @replay.try(&.trace(nodes)) if question.misses
+      judged = @replay.try(&.trace(nodes | entries.map(&.node))) if question.misses
       hinted(explainer(judged).inspect(question, nodes, pseudo, limit, entries))
     end
 

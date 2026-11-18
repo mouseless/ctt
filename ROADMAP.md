@@ -341,7 +341,9 @@ exports write the playground's `*.page.json` and `locale.*.json` (baked's
 `ui/playground/.baked/`), in baked's new shape.
 
 - make `lang/specs/80-locale` pass, the locale as baked writes it, and take it
-  out of `IGNORED_FIXTURES`
+  out of `IGNORED_FIXTURES`; the last item it needs, it also waits for the
+  earlier ones' text functions, `select()` in values, custom properties,
+  `:root`, `#(...)` and export rules
 - a probe gap (2 runs): a query page can't be expressed without `plural()`, and
   which nodes get a page is unsaid; map rules and the functions settle
   it, so check the probe's task against them

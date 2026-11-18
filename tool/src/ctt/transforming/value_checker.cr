@@ -84,10 +84,15 @@ module Ctt::Transforming
 
     # A hash takes entries, each value of its entries' type, a call's
     # checked as a call, or `none`, `empty` or a call giving a hash alone.
-    def self.check_entries(declaration : Syntax::Declaration, types : Array(String)) : Nil
+    def self.check_entries(
+      declaration : Syntax::Declaration,
+      types : Array(String),
+      node_type : Domain::NodeType?,
+      schema : Domain::Schema?,
+    ) : Nil
       declaration.values.each do |value|
         if value.kind.entry?
-          value.args.each { |part| Functions.check_value(part) if part.kind.call? }
+          value.args.each { |part| Functions.check_value(part, node_type, schema) if part.kind.call? }
 
           next check(declaration, value.args.last, types)
         end

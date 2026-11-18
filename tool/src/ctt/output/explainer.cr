@@ -49,7 +49,7 @@ module Ctt::Output
         answers << NodeAnswer.new(node, kept)
       end
       entries.group_by(&.node).each do |node, of_node|
-        answers << NodeAnswer.new(node, of_node.map { |entry| entry_answer(entry) })
+        answers << NodeAnswer.new(node, of_node.map { |entry| entry_answer(entry, question.misses) })
       end
 
       Answer.new(question, answers)
@@ -57,15 +57,31 @@ module Ctt::Output
 
     # A hash's entry, `texts > #greeting`, as one value: the hash's changes
     # that touched its key, each line holding the key's value then, and
-    # those that emptied or removed the hash.
-    private def entry_answer(entry : Entry) : NameAnswer
+    # those that emptied or removed the hash; with misses, the hash's rules
+    # that would touch the key.
+    private def entry_answer(entry : Entry, misses : Bool) : NameAnswer
       node = entry.node
       touched = @trace.entries(node).select { |traced| same?(traced.subject, entry.field) }
       lines = history(touched.compact_map { |traced| keyed(traced, entry.key) }, false, false)
       name = "#{Domain::Naming.kebab(entry.field)} > ##{Domain::Naming.selector_name(entry.key)}"
       has = node.json[entry.field]?.try(&.as_h?).try(&.has_key?(entry.key)) || false
+      return NameAnswer.new(name, has, nil, lines, true) unless misses
 
-      NameAnswer.new(name, has, nil, lines, true)
+      rules = @trace.rules.select do |traced|
+        tries_node_type?(traced.rule, node) && traced.rule.declarations.any? do |declaration|
+          same?(declaration.property, entry.field) && touches?(declaration, entry.key)
+        end
+      end
+
+      NameAnswer.new(name, has, rules.size, merged(lines, rules.flat_map { |traced| misses(traced, node) }), true)
+    end
+
+    # A declaration naming the key, or giving the hash whole; a key a call
+    # gives may be any.
+    private def touches?(declaration : Syntax::Declaration, key : String) : Bool
+      return true unless declaration.value.kind.entry?
+
+      declaration.values.any? { |value| value.args.first.kind.call? || value.args.first.text == key }
     end
 
     private def keyed(traced : Transforming::TraceEntry, key : String) : Transforming::TraceEntry?
@@ -111,9 +127,13 @@ module Ctt::Output
       return NameAnswer.new(name, has?(node, name), nil, lines, edited) unless misses
 
       rules, missed = misses_of(node, name)
-      merged = (lines + missed).each_with_index.to_a.sort_by! { |line, index| {-rank(line), index} }.map(&.[0])
 
-      NameAnswer.new(name, has?(node, name), rules, merged, edited)
+      NameAnswer.new(name, has?(node, name), rules, merged(lines, missed), edited)
+    end
+
+    # Hits and misses in one list, newest first.
+    private def merged(lines : Array(Line), missed : Array(Line)) : Array(Line)
+      (lines + missed).each_with_index.to_a.sort_by! { |line, index| {-rank(line), index} }.map(&.[0])
     end
 
     # The newest first; only it stands, the rest overridden. On a list,

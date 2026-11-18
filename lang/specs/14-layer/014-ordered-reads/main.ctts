@@ -12,6 +12,7 @@
     label: string?;
     note: string?;
     kept: string?;
+    copied: string?;
     ranked: mark?;
     rank: number?;
     aliases: string*;
@@ -35,6 +36,7 @@
 
   node[kept] !-10 { note: "earlier"; }  /* a configure before the configure below: sees the tree's kept */
   node { kept: "rule"; }
+  node !+10 { copied: attr(kept); }     /* an attr() after it: reads rule */
 
   node[rank] !derived { ranked: auto; }   /* a build in a later tier, after main configures: sees rank */
   node { rank: 1; }
