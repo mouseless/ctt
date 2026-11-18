@@ -170,6 +170,9 @@ The acceptance contract. Don't edit a fixture to pass; fix a wrong one
 deliberately and say why. If a fixture needs disproportionate code, check
 whether its sheet is awkward first.
 
+A bulk's specs step stops twice: the pages in [lang/](../lang/README.md) first,
+reviewed, then the corpus, reviewed, and only then code.
+
 Each case is a folder, run as a bare `cttt` in it, like a real project:
 
 ```text

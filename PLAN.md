@@ -3,9 +3,9 @@
 The item in progress, from the language maturization milestone of
 [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** Built now: write the specs of its tasks, one bulk at a time,
-then build them. Every design point below is settled; specs wait for the user's
-go.
+**Pick up here:** Built now, Hash writes: write its lang/ pages, then its
+corpus, each stopped for review, then code. Every design point below is
+settled.
 
 Parked 2026-11-18 without a grammar probe run: the only built change took
 `part()`, `from-keys()` and `any` as a key out, which no probe task needs; the
@@ -24,23 +24,11 @@ plugins.
 The case `lang/specs/80-locale`, pending: its `main.ctts`, a main sheet and a
 locale sheet split by a comment.
 
-- [ ] Hashes: `*` a list, `#` a hash, its JSON an object instead of an array,
-  keys kept as written, in order, `/` allowed.
-  - of values, `string#` a string hash; of marks, typed as a list of marks is
-    (`mark#` an error); of child nodes, keyed by ID, a generated one where the
-    type has none
-  - on refs and relations an error
-  - `auto` and `empty` give `{}`, `none` removes it
 - [ ] Hash writes: an entry is a key, then its value, `l: "page title" "Order
   Line";`, adding or renewing its key, never replacing the hash.
   - two texts side by side become a `type-mismatch` elsewhere, no longer a
     `syntax-error` (`09-declaration/905-joined-values`)
   - `attr(l)` gives the hash, its values where a list goes; `keys()` its keys
-- [ ] Import blocks: an import's block places each file it reads, `match(n)`
-  giving the nth wildcard's match and `content()` the file: `@import source tree
-  "./locale.*.json" { locales: match(1) { texts: content(); } }`. A definition
-  on import: nothing is built, then attached.
-  - a `**` match such as `eu/tr` may be a key, as an ID may hold `/`
 - [ ] Stacked suffixes: `*` and `#` stack to any depth, mixed too, `string**` a
   list of lists, `string###` a hash of hashes of hashes, `string*#*###*`; the
   JSON nests the same way, `[["a"]]`, `{ "a": { "b": "x" } }`.
@@ -51,6 +39,11 @@ locale sheet split by a comment.
   is a `>` step and `*` none, so no address picks one list item:
   `string*#*###*` is `::x > #a > #b > #c > #d`. On a node type the first `#` is
   the node's own ID: `button##` is `::actions > #danger > #save`.
+- [ ] Import blocks: an import's block places each file it reads, `match(n)`
+  giving the nth wildcard's match and `content()` the file: `@import source tree
+  "./locale.*.json" { locales: match(1) { texts: content(); } }`. A definition
+  on import: nothing is built, then attached.
+  - a `**` match such as `eu/tr` may be a key, as an ID may hold `/`
 
 ### Spec now, built later
 

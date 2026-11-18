@@ -85,7 +85,7 @@ module Ctt::Domain
         types = (node_type.types[field]? || [] of String) - [JSON_NULL]
         found << {Naming.kebab(field), types, shown(given)} unless takes?(types, given)
         node_type.items[field]?.try do |item_types|
-          value.as_a?.try &.each do |item|
+          (value.as_a? || value.as_h?.try(&.values)).try &.each do |item|
             item_given = json_type(item) || next
             found << {Naming.kebab(field), item_types, shown(item_given)} unless takes?(item_types, item_given)
           end
@@ -192,6 +192,7 @@ module Ctt::Domain
       owner : Node?,
     ) : Array(Node)
       listed = node_type.children.flat_map do |field, child|
+        listed(object, field, schema.node_types[child]) if node_type.hash?(field)
         items = object[field]?.try(&.as_a?) || [] of JSON::Any
         items.map_with_index { |item, index| node(schema.node_types[child], item, schema, owner, field, index) }
       end
@@ -202,6 +203,19 @@ module Ctt::Domain
       end
 
       listed + single
+    end
+
+    # A hash of child nodes, keyed by ID, read as the list it is until it's
+    # exported, each key its node's ID, which a node type declaring none
+    # drops, as any ID in the tree.
+    private def self.listed(object : Hash(String, JSON::Any), field : String, node_type : NodeType) : Nil
+      entries = object[field]?.try(&.as_h?) || return
+      object[field] = JSON::Any.new(entries.compact_map do |key, value|
+        node = value.as_h? || next
+        node_type.id_field.try { |id| node[id] = JSON::Any.new(key) }
+
+        JSON::Any.new(node)
+      end)
     end
 
     # A child node a rule builds in `owner`'s `attribute`, placed last in the
@@ -272,9 +286,55 @@ module Ctt::Domain
       end
     end
 
-    # The tree as exported.
+    # The tree as exported: a hash of child nodes an object keyed by each
+    # node's ID, which the node then leaves out.
     def to_json_any : JSON::Any
-      JSON::Any.new(json)
+      read = schema || return JSON::Any.new(json)
+      by_json = nodes.index_by(&.json.object_id)
+
+      JSON::Any.new(exported(json, read.root, read, by_json))
+    end
+
+    private def exported(
+      object : Hash(String, JSON::Any),
+      node_type : NodeType,
+      read : Schema,
+      by_json : Hash(UInt64, Node),
+    ) : Hash(String, JSON::Any)
+      object.to_h do |field, value|
+        child = node_type.held(field).try { |name| read.node_types[name] }
+        next {field, value} unless child
+
+        items = value.as_a?
+        next {field, exported(value, child, read, by_json)} unless items
+        next {field, JSON::Any.new(keyed(items, child, read, by_json))} if node_type.hash?(field)
+
+        {field, JSON::Any.new(items.map { |item| exported(item, child, read, by_json) })}
+      end
+    end
+
+    private def exported(
+      value : JSON::Any,
+      node_type : NodeType,
+      read : Schema,
+      by_json : Hash(UInt64, Node),
+    ) : JSON::Any
+      value.as_h?.try { |node| JSON::Any.new(exported(node, node_type, read, by_json)) } || value
+    end
+
+    private def keyed(
+      items : Array(JSON::Any),
+      node_type : NodeType,
+      read : Schema,
+      by_json : Hash(UInt64, Node),
+    ) : Hash(String, JSON::Any)
+      items.each_with_object({} of String => JSON::Any) do |item, entries|
+        object = item.as_h? || next
+        node = by_json[object.object_id]? || next
+        exported = exported(object, node_type, read, by_json)
+        node_type.id_field.try { |id| exported.delete(id) }
+        entries[node.id.text] = JSON::Any.new(exported)
+      end
     end
   end
 end

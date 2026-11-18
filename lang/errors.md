@@ -331,17 +331,20 @@ Correct the file; a trailing comma, as here, is the usual cause:
 
 ## `invalid-type`
 
-A type the language refuses, in a schema block or file: a list of marks with no
-type, which could hold `true` alone, or with a literal, `mark(false)*`; a mark
-of a node type, which holds a primitive; or an ID declared as anything but a
-string.
+A type the language refuses, in a schema block or file: a list or hash of marks
+with no type, which could hold `true` alone, or with a literal, `mark(false)*`;
+a mark of a node type, which holds a primitive; a hash of refs or relations,
+keyed by ref ID as a list already; or an ID declared as anything but a string.
 
 ```css
 @source schema {
   class {
     flags: mark*;
     defaults: mark(false)*;
+    labels: mark#;
     owner: mark(method);
+    links: ref(method)#;
+    parts: rel(method)#;
     id: number;
   }
 
@@ -352,18 +355,24 @@ string.
 ```text
 main.ctts:3:12: error: 'flags' is a list of marks and needs a type [invalid-type]
 main.ctts:4:20: error: 'defaults' is a list of marks and needs a type [invalid-type]
-main.ctts:5:17: error: 'owner' is a mark and takes a primitive or a literal, not a method [invalid-type]
-main.ctts:6:9: error: class's ID 'id' must be a string [invalid-type]
+main.ctts:5:13: error: 'labels' is a hash of marks and needs a type [invalid-type]
+main.ctts:6:17: error: 'owner' is a mark and takes a primitive or a literal, not a method [invalid-type]
+main.ctts:7:23: error: 'links' is a hash of refs, which only a list holds [invalid-type]
+main.ctts:8:23: error: 'parts' is a hash of relations, which only a list holds [invalid-type]
+main.ctts:9:9: error: class's ID 'id' must be a string [invalid-type]
 ```
 
-Give the marks a primitive, and the ID a string:
+Give the marks a primitive, the refs and relations a list, and the ID a string:
 
 ```css
 @source schema {
   class {
     flags: mark(string)*;
     defaults: mark(boolean)*;
+    labels: mark(string)#;
     owner: mark(string);
+    links: ref(method)*;
+    parts: rel(method)*;
     id: string;
   }
 

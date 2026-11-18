@@ -102,9 +102,11 @@ module Ctt::Transforming
       trace.record(node, step, verb(step, value, node.node_type.items.has_key?(field)), value.to_json)
     end
 
-    # A list's last write wins: what a step gives replaces the values it holds.
+    # A list's last write wins: what a step gives replaces the values it holds;
+    # a hash takes `{}` as it is.
     private def replacing(node : Domain::Node, field : String, value : JSON::Any) : JSON::Any
       return value unless node.node_type.items.has_key?(field) && !value.raw.nil?
+      return value if node.node_type.hash?(field)
 
       value.as_a? ? value : JSON::Any.new([value])
     end
@@ -146,7 +148,7 @@ module Ctt::Transforming
 
       raw = value.raw
       if list
-        emptied = raw.nil? || raw.as?(Array).try(&.empty?)
+        emptied = raw.nil? || raw.as?(Array).try(&.empty?) || raw.as?(Hash).try(&.empty?)
 
         return emptied ? Output::Explainer::REMOVED : Trace::EDITED
       end

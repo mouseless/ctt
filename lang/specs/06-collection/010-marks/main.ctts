@@ -1,17 +1,21 @@
-/* CASE: A list of marks takes values as any list does, the last write winning, in the build phase. */
+/* CASE: A list or hash of marks takes values as any does, in the build phase. */
 
 @import source schema "../../source.schema.json";
 
 @source schema {
-  node { tags: mark(string)*; }
+  node {
+    tags: mark(string)*;
+    labels: mark(string)#;
+  }
 }
 
 @source tree {
   "nodes": [
     { "id": "Tagged" },
     { "id": "Untagged" },
-    { "id": "Emptied" },
-    { "id": "Removed" }
+    { "id": "Emptied", "labels": { "key": "old" } },
+    { "id": "Removed", "labels": { "key": "old" } },
+    { "id": "Labeled", "labels": { "key": "sale" } }
   ]
 }
 
@@ -19,10 +23,15 @@
   node#tagged { tags: "sale", "new"; }
   node#tagged { tags: "sale"; }   /* replaces the list */
 
-  node.tags { flag: true; }   /* .tags passes on a list that isn't empty */
+  node.tags { flag: true; }     /* .tags passes on a list that isn't empty */
+  node.labels { flag: true; }   /* .labels on a hash that isn't empty */
 
   node#emptied, node#removed { tags: "old"; }   /* empty, none and auto work as on any list */
   node#emptied { tags: empty; }
   node#removed { tags: none; }
   node#removed { tags: auto; }
+
+  node#emptied { labels: empty; }   /* builds, run before .labels above, so it flags neither */
+  node#removed { labels: none; }
+  node#removed { labels: auto; }
 }

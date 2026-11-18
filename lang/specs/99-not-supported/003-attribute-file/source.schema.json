@@ -10,8 +10,7 @@
         "untyped": {},
         "enumerated": { "type": "string", "enum": ["a", "b"] },
         "either": { "anyOf": [{ "type": "number" }, { "const": "auto" }] },
-        "two": { "type": ["string", "number"] },
-        "labels": { "type": "object", "additionalProperties": { "type": "string" } }
+        "two": { "type": ["string", "number"] }
       }
     }
   }

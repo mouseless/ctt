@@ -24,8 +24,10 @@ module Ctt::Syntax
   # `class { ... }`
   record SchemaNodeType, name : String, position : Position, block : SchemaBlock
   # `note: string?;`: `?` makes it optional, `*` a list,
-  # `properties: property*`.
-  record SchemaAttribute, name : String, position : Position, type : AttributeType, optional : Bool, list : Bool
+  # `properties: property*`, and `#` a hash, `texts: string#`, `hash` where
+  # its `#` is.
+  record SchemaAttribute, name : String, position : Position, type : AttributeType, optional : Bool, list : Bool,
+    hash : Position? = nil
 
   # Each kind a record of its own, so loading declares each by an overload of
   # its own.

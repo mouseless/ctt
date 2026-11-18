@@ -9,9 +9,14 @@
         "aliases": { "type": "array", "items": { "type": "string" } },
         "tags": { "type": "array", "items": { "type": "string" }, "default": ["y"] },
         "listed": { "type": "array", "items": { "type": "string" }, "default": ["x"] },
-        "unlisted": { "type": "array", "items": { "type": "string" } }
+        "unlisted": { "type": "array", "items": { "type": "string" } },
+        "requiredHash": {
+          "type": "object",
+          "additionalProperties": { "type": "string" },
+          "default": { "key": "value" }
+        }
       },
-      "required": ["listed", "unlisted"]
+      "required": ["listed", "unlisted", "requiredHash"]
     }
   }
 }

@@ -22,6 +22,7 @@ module Ctt::Domain
     # The only type an ID takes.
     ID_TYPE   = "string"
     LIST_TYPE = "array"
+    HASH_TYPE = "object"
 
     # The language's own mark type, as a property refers to it.
     MARK = "#/$defs/$Mark"
@@ -80,7 +81,7 @@ module Ctt::Domain
 
     # `required_at` is where a required one is declared, and `default` fills a
     # node lacking it. `node` names the node type of a child node, one or, with
-    # `list`, a list of them.
+    # `list`, a list of them; `hash` makes a collection a hash.
     def declare(
       keyword : String?,
       name : String,
@@ -92,6 +93,7 @@ module Ctt::Domain
       list : Bool = false,
       items : Array(String)? = nil,
       ref : String? = nil,
+      hash : Bool = false,
     ) : Nil
       node_type = keyword ? define(keyword) : root
       field = node_type.field(name) || Naming.camel(name)
@@ -112,6 +114,7 @@ module Ctt::Domain
         nodes: nodes,
         items: items ? node_type.items.merge({field => items}) : node_type.items.reject(field),
         references: ref ? node_type.references.merge({field => ref}) : node_type.references.reject(field),
+        hashes: hash ? node_type.hashes | [field] : node_type.hashes - [field],
       )
       keyword ? (@node_types[declared.name] = declared) : (@root = declared)
     end
@@ -143,6 +146,7 @@ module Ctt::Domain
       defaults = {} of String => JSON::Any
       types = {} of String => Array(String)
       items = {} of String => Array(String)
+      hashes = [] of String
       marks = [] of String
       properties(schema).each do |field, property|
         property[DEFAULT]?.try { |value| defaults[field] = value }
@@ -151,13 +155,17 @@ module Ctt::Domain
         unbuilt(field, property).try { |type| errors << UnbuiltTypeError.new(file, type) }
         reference(field, property, names, types, items, references, file, errors)
 
-        target = property[ITEMS]?.try { |item| reference(item) }
+        target = entry(property).try { |item| reference(item) }
         children << {field, target} if target && names.includes?(target)
-        property[ITEMS]?
+        entry(property)
           .try { |item| item[TYPE]? }
           .try { |type| items[field] = type.as_a?.try(&.compact_map(&.as_s?)) || [type.as_s? || next] }
-        # A list's default is always empty, of values or of child nodes.
+        # A collection's default is always empty, of values or of child
+        # nodes: `[]`, or `{}` for a hash of values, while a hash of child
+        # nodes is a list until it's exported.
         defaults[field] = JSON::Any.new([] of JSON::Any) if items.has_key?(field) || target
+        hashes << field if hash_entry(property)
+        defaults[field] = JSON::Any.new({} of String => JSON::Any) if hash_entry(property) && !target
         reference(property).try { |single| nodes[field] = single if names.includes?(single) }
       end
 
@@ -173,8 +181,21 @@ module Ctt::Domain
 
       NodeType.new(
         name, children, references, defaults, id, properties(schema).keys, types, required,
-        marks: marks, nodes: nodes, items: items,
+        marks: marks, nodes: nodes, items: items, hashes: hashes,
       )
+    end
+
+    # What a collection holds: a list's `items`, or a hash's
+    # `additionalProperties`, `{ "type": "object", "additionalProperties":
+    # { "type": "string" } }`.
+    private def self.entry(property : JSON::Any) : JSON::Any?
+      property[ITEMS]? || hash_entry(property)
+    end
+
+    private def self.hash_entry(property : JSON::Any) : JSON::Any?
+      return nil unless property[TYPE]?.try(&.as_s?) == HASH_TYPE
+
+      property[ANY_KEY]?.try { |entry| entry if entry.as_h? }
     end
 
     # `{ "$ref": "#/$defs/$Mark" }`: a mark, `mark(true)` without a type or
@@ -203,16 +224,18 @@ module Ctt::Domain
         defaults[field] = JSON::Any.new(true)
       end
 
-      item = property[ITEMS]? || return
+      item = entry(property) || return
       return unless item[REF]?.try(&.as_s?) == MARK
 
       marks << field
-      errors << UntypedMarkListError.new(file, Naming.kebab(field)) if item[DEFAULT]? || !item[TYPE]?
+      return unless item[DEFAULT]? || !item[TYPE]?
+
+      errors << UntypedMarksError.new(file, Naming.kebab(field), hash_entry(property) ? "hash" : "list")
     end
 
     # `{ "$ref": "#/$defs/$Ref", "$type": "Class" }`: a ref to a node of a
     # type the schema has, holding its ref ID, a string; as `items`, a list
-    # of them.
+    # of them, and never a hash, as a list is keyed by ref ID already.
     private def self.reference(
       field : String,
       property : JSON::Any,
@@ -223,6 +246,10 @@ module Ctt::Domain
       file : String,
       errors : Array(Error),
     ) : Nil
+      if hash_entry(property).try { |entry| ref?(entry) }
+        return errors << RefHashError.new(file, Naming.kebab(field))
+      end
+
       item = property[ITEMS]?
       ref = ref?(property) ? property : (item if item && ref?(item))
       return unless ref
@@ -253,14 +280,14 @@ module Ctt::Domain
     # and `$Ref`, `json` written as `{}`, an enum, a union, or `any` as a
     # name.
     private def self.unbuilt(field : String, property : JSON::Any) : String?
-      own = reference(property) || property[ITEMS]?.try { |item| reference(item) }
+      own = reference(property) || entry(property).try { |item| reference(item) }
       return own if own && own.starts_with?('$') && ![MARK, REF_DEF].includes?("#{LOCAL}#{own}")
 
       name = Naming.kebab(field)
       return "#{name}: {}" if property.as_h?.try(&.empty?)
       return "#{name}: #{ENUM}" if property[ENUM]?
       return "#{name}: #{ANY_OF}" if property[ANY_OF]?
-      return "#{name}: #{ANY_KEY}" if property[ANY_KEY]?
+      return "#{name}: #{ANY_KEY}" if property[ANY_KEY]? && !hash_entry(property)
 
       types = property[TYPE]?.try(&.as_a?).try { |list| list.compact_map(&.as_s?) - [OPTIONAL] }
       "#{name}: #{types.join(" | ")}" if types && types.size > 1

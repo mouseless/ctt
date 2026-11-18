@@ -94,8 +94,8 @@ schema-block    ::= "{" ( attribute | node-type )* "}" ;
 node-type       ::= NAME schema-block ;
 /* A question mark after the type makes it optional. */
 attribute       ::= NAME ":" WS attribute-type [ "?" | collection ] ";" ;
-/* `*` makes a list. */
-collection      ::= "*" ;
+/* `*` makes a list, `#` a hash. */
+collection      ::= "*" | "#" ;
 /* `a | b` is a union, and a union of STRINGs an enum. A literal alone is a
    default, typing the attribute. */
 attribute-type  ::= ( primitive | "json" | literal | extension | cross-link )

@@ -242,6 +242,11 @@ module Ctt::Domain
       json[field_key(name)]?.try { |value| value unless value.raw.nil? }
     end
 
+    # Whether a field, by a sheet's name, is a hash.
+    def hash?(name : String) : Bool
+      node_type.field(name).try { |field| node_type.hash?(field) } || false
+    end
+
     # Whether `name` is the shadow attribute holding the node's parent,
     # named after its node type, unless the node's type declares that name.
     def parent?(name : String) : Bool

@@ -2,6 +2,7 @@ module Ctt::Loading
   class SchemaBlocks
     PRIMITIVES = Parsing::SchemaBlockParser::PRIMITIVES
     EMPTY_LIST = JSON::Any.new([] of JSON::Any)
+    EMPTY_HASH = JSON::Any.new({} of String => JSON::Any)
 
     # Errors go into `errors`, so every block's are reported at once.
     def initialize(@schema : Domain::Schema, @errors : Array(Error))
@@ -28,7 +29,8 @@ module Ctt::Loading
     end
 
     # `note: string?;`, a primitive, or `ui-route: ui-route?;`, a child
-    # node, one or a list of them.
+    # node, one or a collection of them; a hash of them is a list until it's
+    # exported.
     private def declare(keyword : String?, attribute : Syntax::SchemaAttribute, type : Syntax::NamedType) : Nil
       node_type = node_type_or_primitive(type.name, type.position)
       return declare_value(keyword, attribute, type.name, nil) unless node_type
@@ -36,9 +38,18 @@ module Ctt::Loading
       refuse_id(keyword, attribute)
 
       types = attribute.optional ? [Domain::Schema::OPTIONAL] : [] of String
-      default = EMPTY_LIST if attribute.list
-      required_at = required_at(attribute)
-      @schema.declare(keyword, attribute.name, types, required_at, default, node: node_type.name, list: attribute.list)
+      list = attribute.list || hash?(attribute)
+      default = EMPTY_LIST if list
+      @schema.declare(
+        keyword,
+        attribute.name,
+        types,
+        required_at(attribute),
+        default,
+        node: node_type.name,
+        list: list,
+        hash: hash?(attribute),
+      )
     end
 
     # `visible: true;`: a primitive with its default.
@@ -46,10 +57,12 @@ module Ctt::Loading
       declare_value(keyword, attribute, type.primitive, type.default)
     end
 
-    # `entity: mark?;`: a primitive given in the build phase; a list of
-    # marks takes a type, and never a node type.
+    # `entity: mark?;`: a primitive given in the build phase; a list or hash
+    # of marks takes a type, and never a node type.
     private def declare(keyword : String?, attribute : Syntax::SchemaAttribute, type : Syntax::MarkType) : Nil
-      raise Domain::UntypedMarkListError.new(type.position, attribute.name) if attribute.list && type.default
+      if type.default && (attribute.list || hash?(attribute))
+        raise Domain::UntypedMarksError.new(type.position, attribute.name, collection_name(attribute))
+      end
       if node_type = node_type_or_primitive(type.held, type.position)
         raise Domain::MarkOfNodeError.new(type.position, attribute.name, node_type.keyword)
       end
@@ -58,8 +71,10 @@ module Ctt::Loading
     end
 
     # `sort-by: ref(property)?;`: a ref ID, a string, naming a node of a
-    # node type the schema has; `ref(class)*`, a list of them.
+    # node type the schema has; `ref(class)*`, a list of them, keyed by ref ID
+    # already, so never a hash.
     private def declare(keyword : String?, attribute : Syntax::SchemaAttribute, type : Syntax::RefType) : Nil
+      attribute.hash.try { |position| raise Domain::RefHashError.new(position, attribute.name) }
       refuse_id(keyword, attribute)
       node_type = @schema.node_type(type.node_type)
       raise Transforming::UnknownNodeTypeError.new(type.position, type.node_type, @schema.keywords) unless node_type
@@ -87,13 +102,42 @@ module Ctt::Loading
       default : JSON::Any?,
       mark : Bool = false,
     ) : Nil
-      refuse_id(keyword, attribute) if primitive != Domain::Schema::ID_TYPE || attribute.list || mark
+      collection = attribute.list || hash?(attribute)
+      refuse_id(keyword, attribute) if primitive != Domain::Schema::ID_TYPE || collection || mark
 
-      items = [primitive] if attribute.list
-      types = [items ? Domain::Schema::LIST_TYPE : primitive]
+      items = [primitive] if collection
+      types = [collection ? collection_type(attribute) : primitive]
       types << Domain::Schema::OPTIONAL if attribute.optional
-      default = EMPTY_LIST if attribute.list
-      @schema.declare(keyword, attribute.name, types, required_at(attribute), default, mark, items: items)
+      default = empty_collection(attribute) || default
+      @schema.declare(
+        keyword,
+        attribute.name,
+        types,
+        required_at(attribute),
+        default,
+        mark,
+        items: items,
+        hash: hash?(attribute),
+      )
+    end
+
+    private def hash?(attribute : Syntax::SchemaAttribute) : Bool
+      !attribute.hash.nil?
+    end
+
+    private def collection_name(attribute : Syntax::SchemaAttribute) : String
+      hash?(attribute) ? "hash" : "list"
+    end
+
+    private def collection_type(attribute : Syntax::SchemaAttribute) : String
+      hash?(attribute) ? Domain::Schema::HASH_TYPE : Domain::Schema::LIST_TYPE
+    end
+
+    # A collection's default is always empty: `[]`, or `{}` for a hash.
+    private def empty_collection(attribute : Syntax::SchemaAttribute) : JSON::Any?
+      return EMPTY_HASH if hash?(attribute)
+
+      EMPTY_LIST if attribute.list
     end
 
     private def node_type_or_primitive(name : String, position : Position) : Domain::NodeType?
@@ -109,10 +153,11 @@ module Ctt::Loading
       raise Domain::IdTypeError.new(attribute.type.position, keyword || Domain::Schema::ROOT_SHOWN, attribute.name)
     end
 
-    # Where a required attribute is declared; an optional one or a list,
-    # which stays missing until a rule adds to it, is never required.
+    # Where a required attribute is declared; an optional one or a
+    # collection, which stays missing until a rule adds to it, is never
+    # required.
     private def required_at(attribute : Syntax::SchemaAttribute) : Position?
-      attribute.optional || attribute.list ? nil : attribute.position
+      attribute.optional || attribute.list || hash?(attribute) ? nil : attribute.position
     end
 
     # Runs a declaration, keeping its error so the next one still runs.

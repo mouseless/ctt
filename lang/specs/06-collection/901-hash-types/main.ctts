@@ -1,0 +1,11 @@
+/* CASE: A hash of marks needs a type, as a list does, and a hash of refs fails, in a file as in a block. */
+
+@import source schema "./source.schema.json";
+
+@source schema {
+  node {
+    labels: mark#;
+    defaults: mark(false)#;
+    links: ref(node)#;
+  }
+}

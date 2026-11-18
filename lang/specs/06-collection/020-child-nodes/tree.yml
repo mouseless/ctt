@@ -30,3 +30,11 @@ expected:
       - id: named
         second: named
       - id: bare
+    - id: Keyed
+      keyed:
+        tree:
+          first: tree
+        new:
+          first: block
+        x01924577a766d6cf:
+          second: block

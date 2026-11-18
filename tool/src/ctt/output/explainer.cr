@@ -144,7 +144,7 @@ module Ctt::Output
     end
 
     private def has?(node : Domain::Node, name : String) : Bool
-      return Selectors::AttributeSelector.truthy?(node.field(name)) if node.node_type.mark?(name)
+      return Selectors::AttributeSelector.truthy?(node.field(name), node.hash?(name)) if node.node_type.mark?(name)
 
       !node.field(name).nil?
     end

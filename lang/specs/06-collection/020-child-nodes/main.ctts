@@ -1,4 +1,4 @@
-/* CASE: A list of child nodes is a map keyed by ID: an entry without a key adds, one with a key adds or renews. */
+/* CASE: A list or hash of child nodes is keyed by ID: an entry with a key adds or renews, one without adds. */
 
 @source schema {
   parents: parent*;
@@ -6,6 +6,7 @@
   parent {
     id: string;
     children: child*;
+    keyed: child#;
   }
 
   child {
@@ -21,7 +22,13 @@
     { "id": "Added", "children": [{ "first": "tree" }] },
     { "id": "Edited" },
     { "id": "Renewed", "children": [{ "id": "kept", "first": "tree" }] },
-    { "id": "Typed" }
+    { "id": "Typed" },
+    {
+      "id": "Keyed",
+      "keyed": {
+        "tree": { "first": "tree" }
+      }
+    }
   ]
 }
 
@@ -41,4 +48,7 @@
 
   parent#typed { children: child { first: "typed"; }, "named" child { second: "named"; } }   /* the type's name before a block */
   parent#typed { children: "bare" child; }                                                  /* or after a key */
+
+  parent#keyed { keyed: "new" { first: "block"; } }   /* a hash adds by key, as a list does */
+  parent#keyed { keyed: { second: "block"; } }        /* no key: a generated one keys it */
 }

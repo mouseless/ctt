@@ -1,0 +1,26 @@
+expected:
+- code: invalid-type
+  file: source.schema.json
+  line: null
+  column: null
+  message: "'marked' is a hash of marks and needs a type"
+- code: invalid-type
+  file: source.schema.json
+  line: null
+  column: null
+  message: "'linked' is a hash of refs, which only a list holds"
+- code: invalid-type
+  file: main.ctts
+  line: 7
+  column: 13
+  message: "'labels' is a hash of marks and needs a type"
+- code: invalid-type
+  file: main.ctts
+  line: 8
+  column: 20
+  message: "'defaults' is a hash of marks and needs a type"
+- code: invalid-type
+  file: main.ctts
+  line: 9
+  column: 21
+  message: "'links' is a hash of refs, which only a list holds"

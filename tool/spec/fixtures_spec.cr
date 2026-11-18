@@ -2,7 +2,9 @@ require "./spec_helper"
 
 SPECS_ROOT = Path[__DIR__].parent.parent / "lang" / "specs"
 # Cases still pending, each name removed once its case is green.
-IGNORED_FIXTURES = Set{"80-locale"}
+IGNORED_FIXTURES = Set{
+  "80-locale",
+}
 # TEMP: baked's conventions as sheets, run like a case until the corpus holds
 # them (misc/evals/baked-coverage/README.md). Remove with the folder: this, its
 # push in `case_dirs` and its name in `case_name`.

@@ -4,11 +4,13 @@ expected:
     parents:
     - id: Auto
       children: []
+      keyed: {}
     - id: Kept
       children:
       - path: tree
     - id: Emptied
       children: []
+      keyed: {}
     - id: Readded
       children:
       - path: block

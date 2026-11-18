@@ -7,3 +7,9 @@ expected:
       codes: [2, 1]
       tags: []
       listed: []
+      written:
+        Spaced Key: a
+        with/slash: b
+      defaulted: {}
+      emptied: {}
+      requiredHash: {}

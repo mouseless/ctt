@@ -1,4 +1,4 @@
-/* CASE: `auto`, `empty` and `none` on a list of child nodes, as on any list. */
+/* CASE: `auto`, `empty` and `none` on a list or hash of child nodes. */
 
 @source schema {
   parents: parent*;
@@ -6,6 +6,7 @@
   parent {
     id: string;
     children: child*;
+    keyed: child#;
   }
 
   child {
@@ -17,9 +18,17 @@
   "parents": [
     { "id": "Auto" },
     { "id": "Kept", "children": [{ "path": "tree" }] },
-    { "id": "Emptied", "children": [{ "path": "tree" }] },
+    {
+      "id": "Emptied",
+      "children": [{ "path": "tree" }],
+      "keyed": { "tree": { "path": "tree" } }
+    },
     { "id": "Readded", "children": [{ "path": "tree" }] },
-    { "id": "Removed", "children": [{ "path": "tree" }] }
+    {
+      "id": "Removed",
+      "children": [{ "path": "tree" }],
+      "keyed": { "tree": { "path": "tree" } }
+    }
   ]
 }
 
@@ -34,4 +43,8 @@
   parent#readded { children: { path: "block"; } }   /* then adds to it */
 
   parent#removed { children: none; }   /* removes the list */
+
+  parent#auto { keyed: auto; }       /* a hash: {} */
+  parent#emptied { keyed: empty; }   /* {} too */
+  parent#removed { keyed: none; }    /* removed */
 }

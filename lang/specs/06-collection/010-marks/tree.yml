@@ -10,7 +10,14 @@ expected:
       children: []
     - id: Emptied
       tags: []
+      labels: {}
       children: []
     - id: Removed
       tags: []
+      labels: {}
+      children: []
+    - id: Labeled
+      labels:
+        key: sale
+      flag: true
       children: []

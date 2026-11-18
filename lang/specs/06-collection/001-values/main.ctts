@@ -1,4 +1,4 @@
-/* CASE: A list starts empty only where a schema file requires it, and a rule's values replace it, the last write winning, a value given twice kept twice. */
+/* CASE: A list starts empty only where a schema file requires it, and a rule's values replace it, the last write winning, a value given twice kept twice; a hash keeps its keys as written, and starts empty as a list does. */
 
 @import source schema "./source.schema.json";
 
@@ -6,12 +6,22 @@
   node {
     codes: number*;
     unlisted: string*;   /* replaces the file's required list, so it's missing */
+    written: string#;
+    defaulted: number#;
+    emptied: string#;
+    removed: string#;
   }
 }
 
 @source tree {
   "nodes": [
-    { "id": "Listed", "aliases": ["Tree"] }
+    {
+      "id": "Listed",
+      "aliases": ["Tree"],
+      "written": { "Spaced Key": "a", "with/slash": "b" },
+      "emptied": { "key": "value" },
+      "removed": { "key": "value" }
+    }
   ]
 }
 
@@ -27,4 +37,8 @@
     aliases: "Second", "First", "Tree", "First";
     codes: 2, 1;
   }
+
+  node { defaulted: auto; }   /* a hash's default is {}, as a list's is [] */
+  node { emptied: empty; }
+  node { removed: none; }
 }

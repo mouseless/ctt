@@ -47,8 +47,9 @@ module Ctt::Transforming
     end
 
     # `empty`: the attribute type's empty value, `[]` for any list, `{}` for
-    # JSON; a boolean or a union has none.
+    # a hash or JSON; a boolean or a union has none.
     def self.empty(node_type : Domain::NodeType, field : String, declaration : Syntax::Declaration) : JSON::Any
+      return JSON::Any.new({} of String => JSON::Any) if node_type.hash?(field)
       return JSON::Any.new([] of JSON::Any) if node_type.items.has_key?(field)
 
       types = (node_type.types[field]? || [] of String) - [JSON_NULL]

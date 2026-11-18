@@ -78,8 +78,8 @@ required attribute.
 ### Attribute types
 
 In a `@source schema` block, a node type lists its attributes, `?` optional, `*`
-a list; an attribute at the block's top level is the root's, as `types: type*;`
-would be:
+a list, `#` a hash; an attribute at the block's top level is the root's, as
+`types: type*;` would be:
 
 | Attribute type       | Holds                  | A rule gives it              |
 | -------------------- | ---------------------- | ---------------------------- |
@@ -97,6 +97,9 @@ would be:
 |                      | last write winning;    | `remove(...)`, `empty`,      |
 |                      | nodes: a map keyed by  | `none`                       |
 |                      | ID                     |                              |
+| values, marks or a   | a hash: a JSON object, | `auto` or `empty`: `{}`;     |
+| node type `#`        | keys as written; nodes | `none`; nodes as on a list   |
+|                      | keyed by their ID      |                              |
 
 ### Required, auto and empty
 
@@ -108,8 +111,9 @@ builds it with only what the block gives, its ID generated when it gives none.
 Either way, a required attribute with no default must come from a rule, or the
 run ends `required-missing`: `ui-route: auto;` with a required `path` and no
 rule giving it. `empty` gives `""`, `0`, `[]`, `{}` or an empty node; a boolean,
-a single ref, an enum and a union have none, a `type-mismatch`. A list of marks
-takes a type, never a literal: `mark*` and `mark(false)*` are `invalid-type`.
+a single ref, an enum and a union have none, a `type-mismatch`. A list or hash
+of marks takes a type, never a literal: `mark*`, `mark#` and `mark(false)*` are
+`invalid-type`, and so is a hash of refs, `ref(type)#`.
 
 ### IDs and parents
 

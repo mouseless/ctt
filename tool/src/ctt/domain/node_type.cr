@@ -6,14 +6,15 @@ module Ctt::Domain
   # declares, `types` the JSON Schema types of those that say, and `required`
   # the fields a node must hold by the run's end, each with where it's declared:
   # a sheet's position, or a schema file. `items` are its lists of primitives,
-  # each with its items' types. `id_name`
-  # is the attribute holding a node's ID, as a sheet names it.
+  # each with its items' types, and `hashes` those of its collections that are
+  # hashes. `id_name` is the attribute holding a node's ID, as a sheet names it.
   record NodeType, name : String, children : Array({String, String}), references : Hash(String, String),
     defaults : Hash(String, JSON::Any), id_name : String, fields : Array(String) = [] of String,
     types : Hash(String, Array(String)) = {} of String => Array(String),
     required : Hash(String, Position | String) = {} of String => Position | String,
     marks : Array(String) = [] of String, nodes : Hash(String, String) = {} of String => String,
-    items : Hash(String, Array(String)) = {} of String => Array(String) do
+    items : Hash(String, Array(String)) = {} of String => Array(String),
+    hashes : Array(String) = [] of String do
     def id_field : String?
       field(id_name)
     end
@@ -52,6 +53,10 @@ module Ctt::Domain
 
     def list?(field : String) : Bool
       children.any?(&.[0].==(field))
+    end
+
+    def hash?(field : String) : Bool
+      hashes.includes?(field)
     end
 
     def node?(name : String) : Bool

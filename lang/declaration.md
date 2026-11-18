@@ -158,6 +158,7 @@ the node building it gives, `none` no value, and `empty` its type's empty value:
 | `any` child node  | asks for a type        | removes it | an error         |
 | ref, relation     | asks for a node        | unsets it  | an error         |
 | list, `*`         | `[]`                   | removes it | `[]`             |
+| hash, `#`         | `{}`                   | removes it | `{}`             |
 
 `auto` gives a value only to a node lacking one, and a `none` after an `auto`
 cancels what the `auto` asked for. Where there's no default, `auto` asks for

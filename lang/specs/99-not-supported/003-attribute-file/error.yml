@@ -24,8 +24,3 @@ expected:
   line: null
   column: null
   message: "'two: string | number' is not supported yet"
-- code: not-supported
-  file: source.schema.json
-  line: null
-  column: null
-  message: "'labels: additionalProperties' is not supported yet"

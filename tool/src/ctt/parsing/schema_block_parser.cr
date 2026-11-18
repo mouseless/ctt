@@ -42,17 +42,18 @@ module Ctt::Parsing
       Syntax::SchemaNodeType.new(name.text, name.position, parse)
     end
 
-    # `<attribute>`: `note: string?;`, optional or not, or a list,
-    # `properties: property*`.
+    # `<attribute>`: `note: string?;`, optional or not, or a collection,
+    # `properties: property*` or `texts: string#`.
     private def parse_attribute(name : Token) : Syntax::SchemaAttribute
       cursor.expect_assignment
       type = parse_attribute_type
       refuse_union
       optional = cursor.accept?(TokenKind::Question)
       list = !optional && cursor.accept?(TokenKind::Star)
+      hash = cursor.advance.position if !optional && !list && cursor.current.kind.hash?
       cursor.end_statement
 
-      Syntax::SchemaAttribute.new(name.text, name.position, type, optional, list)
+      Syntax::SchemaAttribute.new(name.text, name.position, type, optional, list, hash)
     end
 
     private def parse_attribute_type : Syntax::AttributeType

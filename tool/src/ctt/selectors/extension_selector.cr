@@ -10,7 +10,7 @@ module Ctt::Selectors
       field = node.node_type.field(name)
       return false if field && !node.node_type.extension?(field)
 
-      AttributeSelector.truthy?(node.field(name)) || node.parent?(name)
+      AttributeSelector.truthy?(node.field(name), node.hash?(name)) || node.parent?(name)
     end
 
     # The miss lists the marks the node has instead; on a ref or a child
@@ -28,7 +28,7 @@ module Ctt::Selectors
     private def has(miss : Miss, node : Domain::Node) : Miss
       return miss.text("no #{name}") unless node.node_type.mark?(name)
 
-      marks = node.node_type.marks.select { |mark| AttributeSelector.truthy?(node.field(mark)) }
+      marks = node.node_type.marks.select { |mark| AttributeSelector.truthy?(node.field(mark), node.hash?(mark)) }
       return miss.text("no marks") if marks.empty?
 
       marks.each_with_index do |mark, index|

@@ -19,7 +19,7 @@ module Ctt::Selectors
     def matches?(node : Domain::Node) : Bool
       actual = value(node)
       expected = self.expected
-      return AttributeSelector.truthy?(actual) || node.parent?(name) unless expected
+      return AttributeSelector.truthy?(actual, node.hash?(name)) || node.parent?(name) unless expected
 
       return node.holds?(name, expected.to_json_any) if matcher == "~="
 
@@ -60,7 +60,9 @@ module Ctt::Selectors
       io << ']'
     end
 
-    def self.truthy?(value : JSON::Any?) : Bool
+    # An empty list is falsy, and an empty hash, while an empty child node,
+    # `{}` too, is there.
+    def self.truthy?(value : JSON::Any?, hash : Bool = false) : Bool
       raw = value.try(&.raw)
       case raw
       when Nil, false then false
@@ -68,6 +70,7 @@ module Ctt::Selectors
       when Float64    then raw != 0
       when String     then !raw.empty?
       when Array      then !raw.empty?
+      when Hash       then !(hash && raw.empty?)
       else                 true
       end
     end

@@ -5,27 +5,35 @@
 > Not built yet: `append()` and lists of relations.
 
 A collection holds several items in one [attribute](attribute.md): values,
-marks, child nodes or references, its kind written after the attribute's type:
+marks, child nodes or references, its kind written after the attribute's type,
+a list keeping them in order and a hash keying each:
 
 ```text
 <collection> =
-* ──▶
+──┬─ * ─┬──▶
+  ╰─ # ─╯
 ```
 
 ```css
 @source schema {
   locale {
-    aliases: string*;           /* values */
+    aliases: string*;           /* a list of values */
+    texts: string#;             /* a hash of values */
   }
 
   class {
-    keywords: mark(string)*;    /* marks */
-    tags: tag*;                 /* child nodes */
-    interfaces: ref(class)*;    /* references */
-    parts: rel(class, part)*;   /* relations */
+    keywords: mark(string)*;    /* a list of marks */
+    labels: mark(string)#;      /* a hash of marks */
+    tags: tag*;                 /* a list of child nodes */
+    badges: tag#;               /* a hash of child nodes */
+    interfaces: ref(class)*;    /* a list of references */
+    parts: rel(class, part)*;   /* a list of relations */
   }
 
-  tag { text: string?; }
+  tag {
+    id: string?;
+    text: string?;
+  }
 }
 ```
 
@@ -37,13 +45,19 @@ marks, child nodes or references, its kind written after the attribute's type:
   "$defs": {
     "Locale": {
       "properties": {
-        "aliases": { "type": "array", "items": { "type": "string" } }
+        "aliases": { "type": "array", "items": { "type": "string" } },
+        "texts": { "type": "object", "additionalProperties": { "type": "string" } }
       }
     },
     "Class": {
       "properties": {
         "keywords": { "type": "array", "items": { "$ref": "#/$defs/$Mark", "type": "string" } },
+        "labels": {
+          "type": "object",
+          "additionalProperties": { "$ref": "#/$defs/$Mark", "type": "string" }
+        },
         "tags": { "type": "array", "items": { "$ref": "#/$defs/Tag" } },
+        "badges": { "type": "object", "additionalProperties": { "$ref": "#/$defs/Tag" } },
         "interfaces": { "type": "array", "items": { "$ref": "#/$defs/$Ref", "$type": "Class" } },
         "parts": {
           "type": "array",
@@ -52,7 +66,10 @@ marks, child nodes or references, its kind written after the attribute's type:
       }
     },
     "Tag": {
-      "properties": { "text": { "type": "string" } }
+      "properties": {
+        "id": { "type": "string" },
+        "text": { "type": "string" }
+      }
     }
   }
 }
@@ -61,6 +78,8 @@ marks, child nodes or references, its kind written after the attribute's type:
 </details>
 
 ## Values
+
+### List
 
 `*` makes a list, none or more.
 
@@ -81,25 +100,48 @@ empties the list.
 }
 ```
 
-A list of child nodes is written by its entries instead, as
-[below](#child-nodes).
+A schema file requiring a list starts it `[]`, its `default` aside. A list of
+child nodes is written by its entries instead, as [below](#child-nodes).
+
+### Hash
+
+`#` makes a hash, none or more entries, each a key and its value. The tree holds
+it as a JSON object, not an array, its keys as written, in the order they came,
+a `/` among them too:
+
+```json
+{ "id": "fr", "texts": { "Order Line": "Ligne de commande", "eu/tr": "Satir" } }
+```
+
+A schema file declares a hash as an object, its `additionalProperties` the
+entries' type, and one requiring it starts it `{}`, its `default` aside. `auto`
+and `empty` give a hash `{}`, and `none` removes it.
 
 ## Marks
 
-A list of [marks](extension.md#marks) takes a type, never a literal: `mark*`,
-which would hold `true` alone, and `mark(false)*` are
-[errors](errors.md#invalid-type).
-
-A rule gives it in the [build phase](declaration.md#phases), as any mark, so a
-configure in the same tier already selects by it, where a list of values comes
-too late:
+A rule gives marks in the [build phase](declaration.md#phases), in a collection
+too, so a configure in the same tier already selects by them, where a list or
+hash of values comes too late:
 
 ```css
 class#order { keywords: "sale"; }               /* a build */
 class[keywords~="sale"] { title: "On sale"; }   /* a configure, same tier: sees it */
 ```
 
+### List
+
+A list of [marks](extension.md#marks) takes a type, never a literal: `mark*`,
+which would hold `true` alone, and `mark(false)*` are
+[errors](errors.md#invalid-type).
+
+### Hash
+
+A hash of marks takes a type as a list does: `mark#` and `mark(false)#` are
+[errors](errors.md#invalid-type).
+
 ## Child nodes
+
+### List
 
 A list of [child nodes](extension.md#child-nodes) is an ordered map, as
 JavaScript's `Map` is: each entry keyed by its node's ID, in the order entries
@@ -137,7 +179,22 @@ class#order tag#new { text: "Newer"; }             /* edits one */
 class#order { tags: remove(select(> tag#new)); }   /* takes it out */
 ```
 
+### Hash
+
+A hash of child nodes, `tag#`, changes only the export: rules write, key and
+select it as a list of them, while its JSON is an object keyed by each node's
+ID, given or generated, which the node leaves out:
+
+```json
+{ "id": "Order", "badges": { "new": { "text": "New" }, "x0a5dd7e9850d862d": { "text": "Sale" } } }
+```
+
+On a node type declaring no ID, the tree's keys are [dropped](tree.md#id), as
+any ID in the tree, and each node exports under its generated ID.
+
 ## References
+
+### List
 
 A list of [references](cross-link.md#references), `ref(class)*`, is an ordered
 map keyed by the ref ID of the node each item names, each node once, a tree
@@ -151,11 +208,23 @@ class[interfaces#i-enumerable] { enumerable: auto; }   /* one of them is IEnumer
 The run drops a ref naming no node, as if it were `none`; a list drops only the
 item, and stays, empty if that was its last.
 
+### Hash
+
+There's no hash of references: `ref(class)#` is an
+[error](errors.md#invalid-type), as a list of them is keyed by ref ID already.
+
 ## Relations
+
+### List
 
 A to-many [relation](cross-link.md#relations), `rel(...)*`, is an ordered map
 keyed by the ref ID of each node it reaches, as a list of
 [references](#references) is: each node once, a node given twice kept once.
+
+### Hash
+
+There's no hash of relations: `rel(...)#` is an [error](errors.md#invalid-type),
+as one of references is.
 
 ---
 

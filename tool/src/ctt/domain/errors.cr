@@ -16,6 +16,9 @@ module Ctt::Domain
   # A mark of a node type, `mark(child)`, where a mark holds a primitive.
   located_error MarkOfNodeError < InvalidTypeError, field : String, node_type : String,
     message: "'#{field}' is a mark and takes a primitive or a literal, not #{Naming.article(node_type)}"
+  # A hash of refs, where a list of them is keyed by ref ID already.
+  located_error RefHashError < InvalidTypeError, field : String,
+    message: "'#{field}' is a hash of refs, which only a list holds"
 
   # A schema file's `$` type but `$Mark`, `$Any` and the like, at the file:
   # not supported yet, as a sheet's unbuilt parts are.
@@ -29,7 +32,7 @@ module Ctt::Domain
     message: Diagnostics::Hint.unknown_node_type(node_type, node_types) do
     CODE = Diagnostics::UnknownNameError::CODE
   end
-  # A list of marks with no type, which could only hold `true`.
-  located_error UntypedMarkListError < InvalidTypeError, field : String,
-    message: "'#{field}' is a list of marks and needs a type"
+  # A list or hash of marks with no type, which could only hold `true`.
+  located_error UntypedMarksError < InvalidTypeError, field : String, collection : String,
+    message: "'#{field}' is a #{collection} of marks and needs a type"
 end

@@ -89,7 +89,7 @@ gives a mark its default and its type, and `mark(string)`, `mark(number)` and
 
 Only `true` marks a boolean mark, so `auto` keeps `mark(false)` unmarked. A mark
 selects while it's [truthy](selector.md#subtype-selectors): `0`, `""` and an
-empty list of marks don't.
+empty list or hash of marks don't.
 
 `keywords` above is a [list](collection.md#marks) of marks.
 
