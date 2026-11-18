@@ -2,7 +2,7 @@ require "../spec_helper"
 
 describe "cttt --format" do
   it "prints one JSON document with --format json" do
-    cwd = project_from("12-export/001-export-tree")
+    cwd = project_from("13-export/001-export-tree")
 
     actual = cli(["--format", "json"], cwd)
 
@@ -14,7 +14,7 @@ describe "cttt --format" do
   end
 
   it "prints the document as YAML with --format yaml, short lists inline" do
-    cwd = project_from("12-export/001-export-tree")
+    cwd = project_from("13-export/001-export-tree")
 
     actual = cli(["--format", "yaml", "--dry"], cwd)
 
@@ -26,7 +26,7 @@ describe "cttt --format" do
     {"98-output/001-tree-values", ["inspect", "source", "node", "--misses"]},
     {"98-output/004-mark-notes", ["inspect", "source", "child::dangerous", "--misses"]},
     {"05-cross-link/003-quoted-ref", ["inspect", "source", "`parents/[id]`", "--id"]},
-    {"13-layer/008-missing-index-entry", [] of String},
+    {"14-layer/008-missing-index-entry", [] of String},
   }.each do |fixture, args|
     it "writes YAML holding exactly the JSON's data: #{fixture} #{args.join(" ")}" do
       cwd = project_from(fixture)
@@ -40,7 +40,7 @@ describe "cttt --format" do
   end
 
   it "takes yml for yaml" do
-    cwd = project_from("12-export/001-export-tree")
+    cwd = project_from("13-export/001-export-tree")
 
     actual = cli(["--format", "yml", "--dry"], cwd)
 
@@ -48,7 +48,7 @@ describe "cttt --format" do
   end
 
   it "asks for a format it knows" do
-    cwd = CLI_FIXTURES / "12-export" / "001-export-tree"
+    cwd = CLI_FIXTURES / "13-export" / "001-export-tree"
 
     actual = cli(["--format", "xml"], cwd)
 
@@ -57,7 +57,7 @@ describe "cttt --format" do
   end
 
   it "puts warnings in the JSON document" do
-    cwd = project_from("13-layer/008-missing-index-entry")
+    cwd = project_from("14-layer/008-missing-index-entry")
 
     actual = cli(["--format", "json"], cwd)
 

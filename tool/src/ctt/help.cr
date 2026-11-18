@@ -19,6 +19,7 @@ module Ctt
       Topic.new("attribute", doc("lang/attribute.md"), nil),
       Topic.new("extension", doc("lang/extension.md"), nil),
       Topic.new("cross-link", doc("lang/cross-link.md"), nil),
+      Topic.new("collection", doc("lang/collection.md"), nil),
       Topic.new("rule", doc("lang/rule.md"), nil),
       Topic.new("selector", doc("lang/selector.md"), nil),
       Topic.new("declaration", doc("lang/declaration.md"), nil),

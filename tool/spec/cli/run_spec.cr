@@ -2,7 +2,7 @@ require "../spec_helper"
 
 describe "cttt run" do
   it "runs with the run command, as with none" do
-    cwd = project_from("12-export/001-export-tree")
+    cwd = project_from("13-export/001-export-tree")
 
     actual = cli(["run"], cwd)
 
@@ -11,7 +11,7 @@ describe "cttt run" do
   end
 
   it "runs the entry sheet given before the command" do
-    cwd = project_from("12-export/001-export-tree")
+    cwd = project_from("13-export/001-export-tree")
 
     actual = cli(["main.ctts", "run"], cwd)
 
@@ -20,7 +20,7 @@ describe "cttt run" do
   end
 
   it "writes nothing with --dry, saying what it would write" do
-    cwd = project_from("12-export/001-export-tree")
+    cwd = project_from("13-export/001-export-tree")
 
     actual = cli(["run", "--dry"], cwd)
 
@@ -30,7 +30,7 @@ describe "cttt run" do
   end
 
   it "fails with --dry as without it" do
-    cwd = CLI_FIXTURES / "15-config" / "901-unknown-setting"
+    cwd = CLI_FIXTURES / "16-config" / "901-unknown-setting"
 
     actual = cli(["run", "--dry"], cwd)
 
@@ -40,7 +40,7 @@ describe "cttt run" do
   end
 
   it "fails on a warning with --dry and --mode prod" do
-    cwd = project_from("13-layer/008-missing-index-entry")
+    cwd = project_from("14-layer/008-missing-index-entry")
 
     actual = cli(["run", "--dry", "--mode", "prod"], cwd)
 
@@ -51,7 +51,7 @@ describe "cttt run" do
   end
 
   it "says dry in the JSON document" do
-    cwd = project_from("12-export/001-export-tree")
+    cwd = project_from("13-export/001-export-tree")
 
     actual = cli(["--format", "json", "--dry"], cwd)
 
@@ -60,7 +60,7 @@ describe "cttt run" do
   end
 
   it "writes each export to its path in out-dir, .ctt next to the entry sheet, from any sheet" do
-    cwd = project_from("12-export/001-export-tree")
+    cwd = project_from("13-export/001-export-tree")
 
     actual = cli([] of String, cwd)
 
@@ -69,7 +69,7 @@ describe "cttt run" do
   end
 
   it "writes into the out-dir @config sets, relative to its sheet" do
-    cwd = project_from("12-export/001-export-tree")
+    cwd = project_from("13-export/001-export-tree")
     File.write(
       cwd / "sheets" / "exports.ctts",
       "@config { out-dir: \"../out\"; }\n\n@export source tree \"source.json\";\n",
@@ -82,7 +82,7 @@ describe "cttt run" do
   end
 
   it "writes a file two exports name once" do
-    cwd = project_from("12-export/001-export-tree")
+    cwd = project_from("13-export/001-export-tree")
     File.write(cwd / "main.ctts", File.read(cwd / "main.ctts") + "\n@export source tree \"source.json\";\n")
 
     actual = cli([] of String, cwd)
@@ -93,7 +93,7 @@ describe "cttt run" do
   # Windows has no umask and no group permissions.
   {% unless flag?(:win32) %}
     it "creates files the group can write, so people sharing a project can rerun it" do
-      cwd = project_from("12-export/001-export-tree")
+      cwd = project_from("13-export/001-export-tree")
       # cttt asks for 0o666 and the umask decides; a shared setup uses 002, while
       # CI runners default to 022.
       umask = LibC.umask(0o002)
@@ -110,7 +110,7 @@ describe "cttt run" do
   {% end %}
 
   it "reports a file it can't write at its export, instead of crashing" do
-    cwd = project_from("12-export/001-export-tree")
+    cwd = project_from("13-export/001-export-tree")
     # A folder where the file goes fails on every OS, while Windows ignores a
     # read-only folder's mode; the reason is the OS's own words.
     Dir.mkdir_p(cwd / ".ctt" / "source.json")
@@ -123,7 +123,7 @@ describe "cttt run" do
   end
 
   it "summarizes a run on stderr" do
-    cwd = project_from("12-export/001-export-tree")
+    cwd = project_from("13-export/001-export-tree")
 
     actual = cli([] of String, cwd)
 
@@ -131,7 +131,7 @@ describe "cttt run" do
   end
 
   it "prints each stage's time with --timings" do
-    cwd = project_from("12-export/001-export-tree")
+    cwd = project_from("13-export/001-export-tree")
 
     actual = cli(["--timings"], cwd)
 
@@ -139,7 +139,7 @@ describe "cttt run" do
   end
 
   it "styles a successful run on a terminal" do
-    cwd = project_from("12-export/001-export-tree")
+    cwd = project_from("13-export/001-export-tree")
 
     actual = cli(["--color", "always"], cwd)
 

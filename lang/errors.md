@@ -138,7 +138,7 @@ class { & > method { rank: 1; } }
 
 Two child nodes of one node with one ID, in one list or across its attributes,
 as a ref ID would name both, so a ref couldn't point at one
-([Declaration](declaration.md#a-list-of-child-nodes)): a tree loading them, as
+([Collection](collection.md#child-nodes)): a tree loading them, as
 overloads might be, or a key a rule gives that another attribute's child node
 holds.
 

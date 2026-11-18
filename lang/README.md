@@ -165,6 +165,7 @@ The target tree it builds, a page with a table:
 - [Extension](extension.md): marks and child nodes, extending the tree
 - [Cross-link](cross-link.md): references and relations, linking nodes across
   the tree
+- [Collection](collection.md): lists, several items in one attribute
 - [Rule](rule.md): transforms a tree, or maps the source into the target
 - [Selector](selector.md): which nodes a rule picks
 - [Declaration](declaration.md): what a rule gives them, built or configured

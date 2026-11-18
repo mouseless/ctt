@@ -2,7 +2,7 @@ require "../spec_helper"
 
 describe "cttt inspect" do
   it "inspects what hit, from main.ctts in the current folder" do
-    cwd = CLI_FIXTURES / "12-export" / "001-export-tree"
+    cwd = CLI_FIXTURES / "13-export" / "001-export-tree"
 
     actual = cli(["inspect", "source", "node"], cwd)
 
@@ -11,7 +11,7 @@ describe "cttt inspect" do
   end
 
   it "inspects the entry sheet given before the command" do
-    cwd = CLI_FIXTURES / "12-export"
+    cwd = CLI_FIXTURES / "13-export"
 
     actual = cli(["001-export-tree/main.ctts", "inspect", "source", "node"], cwd)
 
@@ -55,7 +55,7 @@ describe "cttt inspect" do
   end
 
   it "asks inspect for its target first" do
-    cwd = CLI_FIXTURES / "12-export" / "001-export-tree"
+    cwd = CLI_FIXTURES / "13-export" / "001-export-tree"
 
     actual = cli(["inspect", "type"], cwd)
 
@@ -64,7 +64,7 @@ describe "cttt inspect" do
   end
 
   it "asks inspect for its target before a rule's location too" do
-    cwd = CLI_FIXTURES / "12-export" / "001-export-tree"
+    cwd = CLI_FIXTURES / "13-export" / "001-export-tree"
 
     actual = cli(["inspect", "main.ctts:14:3"], cwd)
 
@@ -73,7 +73,7 @@ describe "cttt inspect" do
   end
 
   it "asks inspect for a selector after its target" do
-    cwd = CLI_FIXTURES / "12-export" / "001-export-tree"
+    cwd = CLI_FIXTURES / "13-export" / "001-export-tree"
 
     actual = cli(["inspect", "source"], cwd)
 
@@ -82,7 +82,7 @@ describe "cttt inspect" do
   end
 
   it "says a target cttt doesn't build yet isn't supported" do
-    cwd = CLI_FIXTURES / "12-export" / "001-export-tree"
+    cwd = CLI_FIXTURES / "13-export" / "001-export-tree"
 
     actual = cli(["inspect", "map", "node"], cwd)
 
@@ -91,7 +91,7 @@ describe "cttt inspect" do
   end
 
   it "says a target cttt doesn't build yet isn't supported, for a rule's location too" do
-    cwd = CLI_FIXTURES / "12-export" / "001-export-tree"
+    cwd = CLI_FIXTURES / "13-export" / "001-export-tree"
 
     actual = cli(["inspect", "map", "main.ctts:14:3"], cwd)
 
@@ -100,7 +100,7 @@ describe "cttt inspect" do
   end
 
   it "takes a target and a selector, no more, as '::x' names an attribute" do
-    cwd = CLI_FIXTURES / "12-export" / "001-export-tree"
+    cwd = CLI_FIXTURES / "13-export" / "001-export-tree"
 
     actual = cli(["inspect", "source", "node", "flag"], cwd)
 
@@ -109,7 +109,7 @@ describe "cttt inspect" do
   end
 
   it "takes one selector" do
-    cwd = CLI_FIXTURES / "12-export" / "001-export-tree"
+    cwd = CLI_FIXTURES / "13-export" / "001-export-tree"
 
     actual = cli(["inspect", "source", "node {"], cwd)
 
@@ -118,7 +118,7 @@ describe "cttt inspect" do
   end
 
   it "asks inspect for a target" do
-    cwd = CLI_FIXTURES / "12-export" / "001-export-tree"
+    cwd = CLI_FIXTURES / "13-export" / "001-export-tree"
 
     actual = cli(["inspect"], cwd)
 
@@ -127,7 +127,7 @@ describe "cttt inspect" do
   end
 
   it "leaves --misses to inspect" do
-    cwd = CLI_FIXTURES / "12-export" / "001-export-tree"
+    cwd = CLI_FIXTURES / "13-export" / "001-export-tree"
 
     actual = cli(["--misses", "type"], cwd)
 
@@ -136,7 +136,7 @@ describe "cttt inspect" do
   end
 
   it "writes no files when inspecting" do
-    cwd = project_from("12-export/001-export-tree")
+    cwd = project_from("13-export/001-export-tree")
 
     cli(["inspect", "source", "node"], cwd)
 
@@ -144,7 +144,7 @@ describe "cttt inspect" do
   end
 
   it "prints each stage it runs with --timings: parse, prepare, run" do
-    cwd = CLI_FIXTURES / "12-export" / "001-export-tree"
+    cwd = CLI_FIXTURES / "13-export" / "001-export-tree"
 
     actual = cli(["inspect", "source", "node", "--timings"], cwd)
 
@@ -161,7 +161,7 @@ describe "cttt inspect" do
   end
 
   it "takes a number of lines above 0 for --limit" do
-    cwd = CLI_FIXTURES / "12-export" / "001-export-tree"
+    cwd = CLI_FIXTURES / "13-export" / "001-export-tree"
 
     actual = cli(["inspect", "source", "node", "--limit", "0"], cwd)
 

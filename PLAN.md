@@ -41,8 +41,6 @@ locale sheet split by a comment.
   "./locale.*.json" { locales: match(1) { texts: content(); } }`. A definition
   on import: nothing is built, then attached.
   - a `**` match such as `eu/tr` may be a key, as an ID may hold `/`
-  - the corpus groups after Import renumber (`06-import` becomes `11-import`,
-    `07-rule` to `11-target` move up one), with .agents/specific.md's list
 - [ ] Stacked suffixes: `*` and `#` stack to any depth, mixed too, `string**` a
   list of lists, `string###` a hash of hashes of hashes, `string*#*###*`; the
   JSON nests the same way, `[["a"]]`, `{ "a": { "b": "x" } }`.

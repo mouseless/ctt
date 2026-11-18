@@ -91,9 +91,7 @@ Only `true` marks a boolean mark, so `auto` keeps `mark(false)` unmarked. A mark
 selects while it's [truthy](selector.md#subtype-selectors): `0`, `""` and an
 empty list of marks don't.
 
-`keywords` above is a [list](attribute.md#lists) of marks, which takes a type,
-never a literal: `mark*`, which would hold `true` alone, and `mark(false)*` are
-[errors](errors.md#invalid-type).
+`keywords` above is a [list](collection.md#marks) of marks.
 
 Rules give marks in the [build phase](declaration.md#phases), so a configure in
 the same tier, and any rule in a later tier, can already select `.entity`.
@@ -164,7 +162,7 @@ type, or with `any`, which takes a node of any type, the rule naming which:
 An attribute typed with a node type takes `{ ... }`, its node type's name or
 JSON; an `any` one takes a node type, `badge` or `badge { ... }`. A key before
 either gives the node its ID, `"main" { ... }` or `"main" badge`, as
-[Declaration](declaration.md#a-list-of-child-nodes) shows.
+[Collection](collection.md#child-nodes) shows.
 
 `auto` builds the child node as its type gives it, defaults filled in, so a
 required attribute with no default must come from a rule, or it's an
@@ -215,5 +213,6 @@ carries its type, e.g. `{ "$type": "Badge", "text": "entity" }`.
 
 - [Attribute](attribute.md)
 - [Cross-link](cross-link.md)
+- [Collection](collection.md)
 - [Tree](tree.md)
 - [Rule](rule.md)

@@ -111,7 +111,7 @@ rewrites a list in place, and custom properties: `var()`, `add()` and
 - settle "still empty" first: missing only, as `auto` reads it, so a tree's `""`
   stays (the lean), or `""`, `0` and `[]` too
 - a misplaced `!default` on an at-rule or a rule points at the rule's start
-  (`13-layer/906-order-syntax-errors`), while every other error points at its
+  (`14-layer/906-order-syntax-errors`), while every other error points at its
   token: point it at the `!default` then
 - `!default` on a custom property waits for custom properties
   ([Calls](#ctt-calls))

@@ -11,9 +11,9 @@ is a [name](sheet.md#names):
 
 ```text
 <attribute> =
-NAME ── : ── <attribute-type> ──┬───────┬── ; ──▶
-                                ├─ ? ───┤
-                                ╰─ * ───╯
+NAME ── : ── <attribute-type> ──┬────────────────┬── ; ──▶
+                                ├─ ? ────────────┤
+                                ╰─ <collection> ─╯
 
 <attribute-type> =
 ──┬─┬─ <primitive> ──┬─┬──▶
@@ -26,6 +26,7 @@ NAME ── : ── <attribute-type> ──┬───────┬── ; 
 
 | Nonterminal    | Defined in                  |
 | -------------- | --------------------------- |
+| `<collection>` | [Collection](collection.md) |
 | `<primitive>`  | [Values](#values)           |
 | `<literal>`    | [Values](#values)           |
 | `<extension>`  | [Extension](extension.md)   |
@@ -39,9 +40,8 @@ NAME ── : ── <attribute-type> ──┬───────┬── ; 
 ```css
 @source schema {
   locale {
-    id: string;         /* one, required */
-    dir: string?;       /* optional: none or one */
-    aliases: string*;   /* a list */
+    id: string;     /* one, required */
+    dir: string?;   /* optional: none or one */
   }
 }
 ```
@@ -57,8 +57,7 @@ The `locale` node type, in a [schema file](schema.md#json-schema):
     "Locale": {
       "properties": {
         "id": { "type": "string" },
-        "dir": { "type": "string" },
-        "aliases": { "type": "array", "items": { "type": "string" } }
+        "dir": { "type": "string" }
       },
       "required": ["id"]
     }
@@ -75,8 +74,7 @@ The `locale` node type, in a [schema file](schema.md#json-schema):
   "locales": [
     {
       "id": "ar-EG",
-      "dir": "rtl",
-      "aliases": ["ar"]
+      "dir": "rtl"
     }
   ]
 }
@@ -91,7 +89,7 @@ it, so the two merge.
 
 Without a multiplier, an attribute is required: it needs a value by the end of
 the run, or the run [fails](errors.md#required-missing), pointing to it. `?`
-makes it optional, none or one:
+makes it optional, none or one, and `*` a [list](collection.md#lists):
 
 ```css
 @source schema {
@@ -105,20 +103,6 @@ makes it optional, none or one:
 In a schema file, an optional attribute is one its `required` leaves out, as
 `dir` in the `locale` node type's JSON Schema above. How `?` meets `auto` is
 under [Declaration](declaration.md#auto-none-and-empty).
-
-## Lists
-
-`*` makes a list, none or more: `aliases: string*;`. How a rule writes one is
-under [Declaration](declaration.md#lists).
-
-```css
-@source schema {
-  locale {
-    id: string;
-    aliases: string*;
-  }
-}
-```
 
 ## Values
 
@@ -215,6 +199,7 @@ The tree stores a value as it is, and `json` as written.
 - [Schema](schema.md)
 - [Extension](extension.md)
 - [Cross-link](cross-link.md)
+- [Collection](collection.md)
 - [Rule](rule.md)
 - [Declaration](declaration.md)
 - [Function](function.md)

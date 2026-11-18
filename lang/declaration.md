@@ -185,31 +185,9 @@ class#order {
 ```
 
 Each type's page has the details: [Values](attribute.md#values),
-[Lists](attribute.md#lists), [Marks](extension.md#marks), [Child
+[Lists](collection.md#lists), [Marks](extension.md#marks), [Child
 nodes](extension.md#child-nodes), [References](cross-link.md#references) and
 [Relations](cross-link.md#relations).
-
-## Lists
-
-A list's last write wins, as a single value's does ([Layer](layer.md)): a rule's
-values replace it, in the order written, a value given twice kept twice, as a
-list is a list, not a set. [`append()`](function.md#append) adds values at the
-end instead, [`remove()`](function.md#remove) takes every match out, and `empty`
-empties the list.
-
-```css
-@source {
-  locale { aliases: "en"; }                  /* replace */
-  locale { aliases: "en-GB", "en", "en"; }   /* replace: the last write wins, en twice */
-  locale { aliases: append("en-AU"); }       /* add at the end */
-  locale { aliases: remove("en"); }          /* take out, every match */
-  locale#en-us { aliases: empty; }           /* empty */
-  locale#en-us { aliases: append("us"); }    /* then add */
-}
-```
-
-A list of child nodes is written by its entries instead, as
-[below](#a-list-of-child-nodes).
 
 ## Phases
 
@@ -259,39 +237,8 @@ dialog::content > * { data: context-data !default { key: "parent"; } }   /* only
 
 ### A list of child nodes
 
-A list of child nodes is an ordered map, as JavaScript's `Map` is: each entry
-keyed by its node's ID, in the order entries came, and still a JSON array in the
-tree. An entry's key comes first, text or a call giving text, then its node
-type's name, which an `any` list needs, then its block, each optional but one:
-
-```css
-class#order { tags: "new" { text: "New"; }; }         /* adds new, or renews it */
-class#order { tags: "new"; }                          /* new, empty */
-class#order { tags: { text: "Sale"; }, tag; }         /* adds two, their IDs generated */
-page { actions: "save" button { label: "Save"; }; }   /* an any list: the key, then the type */
-```
-
-A key the list holds renews that entry, as a block renews a single child node,
-one given twice in a declaration too. A key goes only to a node type declaring
-an ID, [never](errors.md#generated-id) one whose IDs are all generated, and an
-ID inside a block is an [error](errors.md#id-edited).
-
-A node's children each have their own ID, across all its attributes, as an HTML
-page's `id`s do, so a ref ID names one node: a key another attribute's child
-node holds is a [duplicate](errors.md#duplicate-id), never a renewal:
-
-```css
-class#order { ui-data: "main"; tags: "main"; }   /* error: ui-data holds main */
-```
-
-A rule edits or [removes](function.md#remove) an entry by selecting it, a source
-rule or a [map rule](target.md#map-rules), whose lists hold source nodes as
-`select()` gives them; a target rule never does:
-
-```css
-class#order tag#new { text: "Newer"; }             /* edits one */
-class#order { tags: remove(select(> tag#new)); }   /* takes it out */
-```
+A list of child nodes is written by its entries, as
+[Collection](collection.md#child-nodes) shows.
 
 ### From JSON
 
@@ -315,5 +262,6 @@ class#invoice { ui-data: attr(ui-data of first(select(:root class#order))); }   
 
 - [Rule](rule.md)
 - [Attribute](attribute.md)
+- [Collection](collection.md)
 - [Function](function.md)
 - [Layer](layer.md)

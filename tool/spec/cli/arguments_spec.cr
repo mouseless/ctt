@@ -2,7 +2,7 @@ require "../spec_helper"
 
 describe "cttt arguments" do
   it "reads main.ctts in the folder given as the entry" do
-    cwd = project_from("12-export/001-export-tree")
+    cwd = project_from("13-export/001-export-tree")
 
     actual = cli([".", "run"], cwd)
 
@@ -11,7 +11,7 @@ describe "cttt arguments" do
   end
 
   it "reads main.ctts in a folder given by name" do
-    cwd = CLI_FIXTURES / "12-export"
+    cwd = CLI_FIXTURES / "13-export"
 
     actual = cli(["001-export-tree", "inspect", "source", "node"], cwd)
 
@@ -20,7 +20,7 @@ describe "cttt arguments" do
   end
 
   it "reads a command's name as the command, even when a folder has it" do
-    cwd = project_from("12-export/001-export-tree")
+    cwd = project_from("13-export/001-export-tree")
     Dir.mkdir(cwd / "run")
     File.write(cwd / "run" / "main.ctts", "unknown-block\n")
 
@@ -32,7 +32,7 @@ describe "cttt arguments" do
   end
 
   it "asks for the entry sheet before the command" do
-    cwd = project_from("12-export/001-export-tree")
+    cwd = project_from("13-export/001-export-tree")
 
     actual = cli(["run", "main.ctts"], cwd)
 
@@ -60,7 +60,7 @@ describe "cttt arguments" do
   end
 
   it "takes one entry sheet" do
-    cwd = CLI_FIXTURES / "12-export" / "001-export-tree"
+    cwd = CLI_FIXTURES / "13-export" / "001-export-tree"
 
     actual = cli(["main.ctts", "main.ctts"], cwd)
 
@@ -69,7 +69,7 @@ describe "cttt arguments" do
   end
 
   it "asks for an option's value" do
-    cwd = CLI_FIXTURES / "12-export" / "001-export-tree"
+    cwd = CLI_FIXTURES / "13-export" / "001-export-tree"
 
     actual = cli(["--format"], cwd)
 
@@ -94,7 +94,7 @@ describe "cttt arguments" do
     ["run", "--limit", "5"]                => "--limit",
   }.each do |args, option|
     it "rejects #{option} outside its command: #{args.join(" ")}" do
-      cwd = CLI_FIXTURES / "12-export" / "001-export-tree"
+      cwd = CLI_FIXTURES / "13-export" / "001-export-tree"
 
       actual = cli(args, cwd)
 
@@ -104,7 +104,7 @@ describe "cttt arguments" do
   end
 
   it "groups each command's own options in the help" do
-    cwd = CLI_FIXTURES / "12-export" / "001-export-tree"
+    cwd = CLI_FIXTURES / "13-export" / "001-export-tree"
 
     actual = cli(["--help"], cwd)
 
@@ -113,7 +113,7 @@ describe "cttt arguments" do
   end
 
   it "asks for a mode it knows" do
-    cwd = CLI_FIXTURES / "12-export" / "001-export-tree"
+    cwd = CLI_FIXTURES / "13-export" / "001-export-tree"
 
     actual = cli(["--mode", "prd"], cwd)
 
@@ -122,7 +122,7 @@ describe "cttt arguments" do
   end
 
   it "asks for a colour setting it knows" do
-    cwd = CLI_FIXTURES / "12-export" / "001-export-tree"
+    cwd = CLI_FIXTURES / "13-export" / "001-export-tree"
 
     actual = cli(["--color", "sometimes"], cwd)
 
@@ -131,7 +131,7 @@ describe "cttt arguments" do
   end
 
   it "prints its version with --version" do
-    cwd = CLI_FIXTURES / "12-export" / "001-export-tree"
+    cwd = CLI_FIXTURES / "13-export" / "001-export-tree"
 
     actual = cli(["--version"], cwd)
 
@@ -143,7 +143,7 @@ describe "cttt arguments" do
   end
 
   it "keeps every line of the help within 80 columns" do
-    cwd = CLI_FIXTURES / "12-export" / "001-export-tree"
+    cwd = CLI_FIXTURES / "13-export" / "001-export-tree"
 
     actual = cli(["--help"], cwd)
 
@@ -151,7 +151,7 @@ describe "cttt arguments" do
   end
 
   it "lists the environment variables cttt reads at the end of the help" do
-    cwd = CLI_FIXTURES / "12-export" / "001-export-tree"
+    cwd = CLI_FIXTURES / "13-export" / "001-export-tree"
 
     actual = cli(["--help"], cwd)
 

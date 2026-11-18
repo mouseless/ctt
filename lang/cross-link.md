@@ -58,23 +58,8 @@ node, `first(select(...))`. `->` crosses it (`class::sort-by -> property`), and
 a selector follows it, brackets nesting (`class[sort-by[id^="Created"]]`). A
 space never walks it.
 
-A list of references, `ref(class)*`, is an ordered map keyed by the ref ID of
-the node each item names, each node once, a tree naming one twice too: `->`
-crosses each, and a selector on it matches when one item passes, as on any list
-([Selector](selector.md#subtype-selectors)):
-
-```css
-@source schema {
-  class {
-    interfaces: ref(class)*;
-    enumerable: mark?;
-  }
-}
-
-@source {
-  class[interfaces#i-enumerable] { enumerable: auto; }   /* one of them is IEnumerable */
-}
-```
+A [list](collection.md#references) of references, `ref(class)*`, holds each
+node once.
 
 A ref's value is a ref ID, `Order/Cancel`, an ID holding a `/` in backticks
 ([Tree](tree.md#ref-id)). A ref names one node, as a node's children each have
@@ -82,8 +67,7 @@ their own ID [across its attributes](errors.md#duplicate-id).
 
 The run drops a ref naming no node, as if it were `none`, and so a ref to a node
 a rule takes out of the tree: a rule gives a ref only a node or `none`, which
-`first()` of no match gives, so no ref points nowhere. A list drops only the
-item, and stays, empty if that was its last.
+`first()` of no match gives, so no ref points nowhere.
 
 ### Example
 
@@ -182,9 +166,8 @@ removing one unbinds the old far end. One with a way back to a list is
 one-to-many: a part has one whole, so adding it to another whole's list, or
 writing its `part-of`, moves it.
 
-A to-many relation, `rel(...)*`, is an ordered map keyed by the ref ID of each
-node it reaches, as a [list of references](#references) is: each node once, a
-node given twice kept once.
+A to-many relation, `rel(...)*`, is a [list](collection.md#relations) of the
+nodes it reaches.
 
 A to-one given several nodes is an [error](errors.md#too-many-nodes) at the
 rule, naming them; write `first()` to pick one. A node of another type is an
@@ -279,5 +262,6 @@ its role as `true`, or an object when the role is a node.
 
 - [Attribute](attribute.md)
 - [Extension](extension.md)
+- [Collection](collection.md)
 - [Tree](tree.md)
 - [Rule](rule.md)
