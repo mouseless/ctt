@@ -97,9 +97,11 @@ a list, `#` a hash; an attribute at the block's top level is the root's, as
 |                      | last write winning;    | `remove(...)`, `empty`,      |
 |                      | nodes: a map keyed by  | `none`                       |
 |                      | ID                     |                              |
-| values, marks or a   | a hash: a JSON object, | `auto` or `empty`: `{}`;     |
-| node type `#`        | keys as written; nodes | `none`; nodes as on a list   |
-|                      | keyed by their ID      |                              |
+| values, marks or a   | a hash: a JSON object, | entries, `"key" "value"`,    |
+| node type `#`        | keys as written; nodes | each adding or renewing its  |
+|                      | keyed by their ID      | key; `auto` or `empty`:      |
+|                      |                        | `{}`; `none`; nodes as on a  |
+|                      |                        | list                         |
 
 ### Required, auto and empty
 
@@ -205,7 +207,8 @@ renews `new`, the key first, then an `any` list's type (`"save" button`); `tag`
 or `{}` adds one with a generated ID. An ID in a block is `id-edited`, a key on
 a node type declaring no ID `generated-id`. Commas make a list, no brackets
 (`bracket-list`); `auto`, `none`, `empty` and a call stand alone. Strings take
-double quotes, never joined side by side: `concat()` joins them. Text without
+double quotes; two side by side are a hash entry, never joined, and
+`type-mismatch` on anything but a hash: `concat()` joins them. Text without
 quotes is `unquoted-text`: `title: orders;`; a `'`, or any character the
 language has no use for, is `unexpected-character`, ending its sheet.
 

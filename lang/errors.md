@@ -735,7 +735,6 @@ sheet: the errors before it stand, and nothing it leaves open is one.
 ```css
 @source {
   class { entity: auto }
-  class { title: "Order" "s"; }
   class { title: "order".title(); }
   class { aliases: "Sale", auto; }
   class { aliases: "Sale", remove("X"); }
@@ -754,18 +753,17 @@ sheet: the errors before it stand, and nothing it leaves open is one.
 ```text
 main.ctts:1:9: error: unclosed '{' [syntax-error]
 main.ctts:2:24: error: expected ';' before '}' [syntax-error]
-main.ctts:3:26: error: texts never join side by side; concat() joins them [syntax-error]
-main.ctts:4:25: error: calls are prefix: write 'title(…)' [syntax-error]
-main.ctts:5:28: error: 'auto' stands alone, not in a list [syntax-error]
-main.ctts:6:28: error: 'remove()' stands alone, not in a list [syntax-error]
-main.ctts:7:15: error: expected whitespace after ':' [syntax-error]
-main.ctts:8:35: error: '!default' goes before the order [syntax-error]
-main.ctts:9:21: error: expected ']', found '=' [syntax-error]
-main.ctts:10:14: error: write the type before '&', 'method&', not '&method' [syntax-error]
-main.ctts:11:11: error: 'class' names a node type already; 'method&' can't add one [syntax-error]
-main.ctts:12:3: error: a declaration goes in a rule's block [syntax-error]
-main.ctts:13:10: error: expected a name right after '.' [syntax-error]
-main.ctts:14:19: error: expected ':', found '.' [syntax-error]
+main.ctts:3:25: error: calls are prefix: write 'title(…)' [syntax-error]
+main.ctts:4:28: error: 'auto' stands alone, not in a list [syntax-error]
+main.ctts:5:28: error: 'remove()' stands alone, not in a list [syntax-error]
+main.ctts:6:15: error: expected whitespace after ':' [syntax-error]
+main.ctts:7:35: error: '!default' goes before the order [syntax-error]
+main.ctts:8:21: error: expected ']', found '=' [syntax-error]
+main.ctts:9:14: error: write the type before '&', 'method&', not '&method' [syntax-error]
+main.ctts:10:11: error: 'class' names a node type already; 'method&' can't add one [syntax-error]
+main.ctts:11:3: error: a declaration goes in a rule's block [syntax-error]
+main.ctts:12:10: error: expected a name right after '.' [syntax-error]
+main.ctts:13:19: error: expected ':', found '.' [syntax-error]
 ```
 
 Write what the message expects where it points:
@@ -773,7 +771,6 @@ Write what the message expects where it points:
 ```css
 @source {
   class { entity: auto; }
-  class { title: concat("Order", "s"); }
   class { title: title("order"); }
   class { aliases: "Sale"; aliases: auto; }
   class { aliases: "Sale"; aliases: remove("X"); }
@@ -836,6 +833,8 @@ A value of a type its attribute doesn't take:
 - a node type's name, before a block or after a key, not the list's own
 - `empty` given to a boolean, an enum, a union or a single ref, which have no
   empty value
+- a hash entry, two texts side by side, given to an attribute that isn't a
+  hash, or a lone value given to a hash
 
 The message names a value by its type, any number as a number, whether a sheet
 or a tree gives it; an integer given a fraction names the fraction.
@@ -847,6 +846,8 @@ locale { aliases: remove(1); }
 badge { severity: empty; }
 badge { visible: { text: "x"; } }
 class#order { tags: badge {} }
+class { title: "Order" "s"; }
+locale { texts: "Ligne"; }
 ```
 
 ```text
@@ -856,9 +857,12 @@ main.ctts:3:26: error: 'aliases' takes a string, not a number [type-mismatch]
 main.ctts:4:19: error: 'severity' is an enum and has no empty value [type-mismatch]
 main.ctts:5:18: error: 'visible' takes a boolean, not a node [type-mismatch]
 main.ctts:6:21: error: 'tags' takes a tag, not a badge [type-mismatch]
+main.ctts:7:16: error: 'title' takes a string, not a hash entry [type-mismatch]
+main.ctts:8:17: error: 'texts' takes hash entries, not a string [type-mismatch]
 ```
 
-Give a value of the attribute's type ([Attribute](attribute.md)):
+Give a value of the attribute's type ([Attribute](attribute.md)), and join
+texts with `concat()`:
 
 ```css
 column { width: 120; }
@@ -867,6 +871,8 @@ locale { aliases: remove("en"); }
 badge { severity: "low"; }
 badge { visible: false; }
 class#order { tags: tag {} }
+class { title: concat("Order", "s"); }
+locale { texts: "Order Line" "Ligne"; }
 ```
 
 ## `unexpected-character`

@@ -88,7 +88,7 @@ module Ctt::Transforming
         return unchanged(step, node, trace, value) if result.nil? || result.as_a == held
       end
 
-      given = result || replacing(node, field, value)
+      given = result || replacing(node, field, value, step.declaration.value.kind.entry?)
       # Giving a list the values it holds already changes nothing.
       same = node.node_type.items.has_key?(field) && !result && !value.raw.nil? && !value.as_a?.try(&.empty?)
       return unchanged(step, node, trace, value) if same && node.json[field]? == given
@@ -103,12 +103,21 @@ module Ctt::Transforming
     end
 
     # A list's last write wins: what a step gives replaces the values it holds;
-    # a hash takes `{}` as it is.
-    private def replacing(node : Domain::Node, field : String, value : JSON::Any) : JSON::Any
+    # a hash takes `{}` as it is, and its entries add their keys.
+    private def replacing(node : Domain::Node, field : String, value : JSON::Any, entries : Bool) : JSON::Any
       return value unless node.node_type.items.has_key?(field) && !value.raw.nil?
+      return adding(node, field, value) if entries
       return value if node.node_type.hash?(field)
 
       value.as_a? ? value : JSON::Any.new([value])
+    end
+
+    # An entry adds its key, or renews it where it stands; the hash keeps
+    # every other.
+    private def adding(node : Domain::Node, field : String, value : JSON::Any) : JSON::Any
+      held = node.json[field]?.try(&.as_h?) || {} of String => JSON::Any
+
+      JSON::Any.new(held.merge(value.as_h))
     end
 
     # A hit that changed nothing: an `auto` that gave nothing, `value` added

@@ -1,13 +1,9 @@
 expected:
 - code: syntax-error
   line: 10
-  column: 20
-  message: "texts never join side by side; concat() joins them"
-- code: syntax-error
-  line: 11
   column: 24
   message: "calls are prefix: write 'title(…)'"
 - code: unexpected-character
-  line: 12
+  line: 11
   column: 16
   message: "unexpected character '''"

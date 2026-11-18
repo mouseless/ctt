@@ -3,9 +3,9 @@
 The item in progress, from the language maturization milestone of
 [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** Built now, Hash writes: write its lang/ pages, then its
-corpus, each stopped for review, then code. Every design point below is
-settled.
+**Pick up here:** Built now, `attr()`: function.md specs it already; write its
+corpus, an entry's key or value from `attr()` too, stopped for review, then
+code. Every design point below is settled.
 
 Parked 2026-11-18 without a grammar probe run: the only built change took
 `part()`, `from-keys()` and `any` as a key out, which no probe task needs; the
@@ -24,10 +24,10 @@ plugins.
 The case `lang/specs/80-locale`, pending: its `main.ctts`, a main sheet and a
 locale sheet split by a comment.
 
-- [ ] Hash writes: an entry is a key, then its value, `l: "page title" "Order
-  Line";`, adding or renewing its key, never replacing the hash.
-  - two texts side by side become a `type-mismatch` elsewhere, no longer a
-    `syntax-error` (`09-declaration/905-joined-values`)
+- [ ] `attr()`: `attr(x)` reads the node's attribute as earlier orders left it,
+  so a rule rewrites a list in place, a generated ID too, and
+  `attr(x, fallback)` the fallback when it has none; `of` waits for `select()`
+  in values (ctt: Calls).
   - `attr(l)` gives the hash, its values where a list goes; `keys()` its keys
 - [ ] Stacked suffixes: `*` and `#` stack to any depth, mixed too, `string**` a
   list of lists, `string###` a hash of hashes of hashes, `string*#*###*`; the

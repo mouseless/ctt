@@ -15,6 +15,8 @@ module Ctt::Syntax
     # args. A key with a type and no block, `"new" tag`, is text, its type
     # its arg.
     Block
+    # `"page title" "Order"`: a hash's entry, its key and its value its args.
+    Entry
   end
 
   # A declaration's value as written: a name (`entity`) or a literal.
@@ -36,10 +38,10 @@ module Ctt::Syntax
 
     def to_json_any : JSON::Any
       case kind
-      in .text?, .name?                   then JSON::Any.new(text)
-      in .number?                         then JSON::Any.new(text.includes?('.') ? text.to_f64 : text.to_i64)
-      in .boolean?                        then JSON::Any.new(text == "true")
-      in .null?, .block?, .empty?, .call? then JSON::Any.new(nil)
+      in .text?, .name?                            then JSON::Any.new(text)
+      in .number?                                  then JSON::Any.new(text.includes?('.') ? text.to_f64 : text.to_i64)
+      in .boolean?                                 then JSON::Any.new(text == "true")
+      in .null?, .block?, .empty?, .call?, .entry? then JSON::Any.new(nil)
       end
     end
 
@@ -47,6 +49,7 @@ module Ctt::Syntax
     def to_s(io : IO) : Nil
       return io << text << '(' << selectors.join(", ", &.text) << ')' unless selectors.empty?
       return io << text << '(' << args.join(", ") << ')' if kind.call?
+      return io << args.join(' ') if kind.entry?
 
       kind.text? ? text.inspect(io) : io << text
     end

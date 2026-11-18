@@ -16,11 +16,12 @@ property's, `--` first, `TYPE` a node type's, and `WS` whitespace:
 
 ```text
 <declaration> =
-──┬─ NAME ────────┬── : ── WS ──┬─ <values> ─┬──┬────────────┬──┬───────────┬──╮
-  ╰─ CUSTOM-NAME ─╯             ├─ <json> ───╯  ╰─ !default ─╯  ╰─ <order> ─╯  │
-                                │  ╭───────────────────────────────────────────╯
-                                │  ╰── ; ────┬──▶
-                                ╰─ <nodes> ──╯
+──┬─ NAME ────────┬── : ── WS ──┬─ <values> ──┬──┬────────────┬──┬───────────┬──╮
+  ╰─ CUSTOM-NAME ─╯             ├─ <entries> ─┤  ╰─ !default ─╯  ╰─ <order> ─╯  │
+                                ├─ <json> ────╯                                 │
+                                │  ╭────────────────────────────────────────────╯
+                                │  ╰── ; ─────┬──▶
+                                ╰─ <nodes> ───╯
 
 <json> =
 ──┬─ JSON-OBJECT ─┬──▶
@@ -39,11 +40,21 @@ property's, `--` first, `TYPE` a node type's, and `WS` whitespace:
 <key> =
 ──┬─ STRING ─┬──▶
   ╰─ <call> ─╯
+
+<entries> =
+──┬── <entry> ──┬──▶
+  ▲             ▼
+  ╰────── , ────╯
+
+<entry> =
+<key> ──┬─ <item> ─┬──▶
+        ╰─ <call> ─╯
 ```
 
 | Nonterminal | Defined in               |
 | ----------- | ------------------------ |
 | `<values>`  | [Values](#values)        |
+| `<item>`    | [Values](#values)        |
 | `<order>`   | [Layer](layer.md#orders) |
 | `<block>`   | [Rule](rule.md)          |
 | `<call>`    | [Function](function.md)  |
@@ -52,6 +63,7 @@ property's, `--` first, `TYPE` a node type's, and `WS` whitespace:
 class {
   title: "Order";                       /* NAME, <values> */
   aliases: "Sale", "Deal";              /* <values>, a list */
+  texts: "Order" "Commande";            /* <entries>: a key, then its value */
   --page-name: attr(id);                /* CUSTOM-NAME */
   settings: { "rows": 10 };             /* <json> */
   label: "Order" !default !override;    /* !default, then <order> */
@@ -106,8 +118,9 @@ page-title::actions(:method) { content: button; }  /* positions holding a method
 | `<call>`    | [Function](function.md) |
 
 A value is a literal, a name or a [call](function.md). Text always takes double
-quotes, `title: "orders";`, never [left bare](errors.md#unquoted-text), and
-never joins side by side: `concat()` joins it.
+quotes, `title: "orders";`, never [left bare](errors.md#unquoted-text), and two
+texts side by side are a [hash](collection.md#hash) entry, never joined:
+`concat()` joins them.
 
 A name is a node type, one of the reserved words `true`, `false`, `auto`,
 `none`, removing an attribute, and `empty`, giving it its type's empty value

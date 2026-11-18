@@ -16,8 +16,10 @@ module Ctt::Parsing
     # declaration does.
     BLOCK_ENDS = {TokenKind::LeftBrace, TokenKind::Semicolon, TokenKind::RightBrace, TokenKind::EndOfFile}
 
-    # Tokens that start a value: one right after another joins them.
+    # Tokens that start a value: one right after a key makes a hash entry.
     VALUE_STARTS = {TokenKind::Text, TokenKind::Number, TokenKind::Name}
+    # What a hash entry's key is: text, or a call giving it.
+    KEYS = {Syntax::ValueKind::Text, Syntax::ValueKind::Call}
 
     def initialize(@parsers : ParserRegistry)
     end
@@ -40,17 +42,33 @@ module Ctt::Parsing
       Syntax::Declaration.new(property.text, values, property.position, order)
     end
 
-    # `<values>`
+    # `<values>`, or `<entries>`, each a key, then its value.
     private def parse_values : Array(Syntax::Value)
-      values = [@parsers.value.parse]
-      check_after_value
+      values = [parse_value]
       while cursor.accept?(TokenKind::Comma)
-        values << @parsers.value.parse
-        check_after_value
+        values << parse_value
       end
       check_alone(values)
 
       values
+    end
+
+    # A value, or a hash entry: `"page title" "Order"`.
+    private def parse_value : Syntax::Value
+      value = @parsers.value.parse
+      check_after_value
+      return value unless KEYS.includes?(value.kind) && value_ahead?
+
+      entry = @parsers.value.parse
+      check_after_value
+
+      Syntax::Value.new(Syntax::ValueKind::Entry, value.text, value.position, [value, entry])
+    end
+
+    private def value_ahead? : Bool
+      current = cursor.current
+
+      VALUE_STARTS.includes?(current.kind) && !next_declaration?(current)
     end
 
     # `auto`, `none`, `empty` and a call stand alone, never in a list.
@@ -117,10 +135,15 @@ module Ctt::Parsing
     # Where a key and a type with no block end.
     NODE_ENDS = {TokenKind::Semicolon, TokenKind::RightBrace}
 
-    # A node type's name, not a call.
+    # A node type's name, not a call, nor `true` or `false`, a hash entry's
+    # value: `"on" true`.
     private def type_ahead?(offset : Int32) : Bool
-      cursor.peek(offset).kind.name? && !cursor.peek(offset + 1).kind.left_paren?
+      token = cursor.peek(offset)
+
+      token.kind.name? && !BOOLEANS.includes?(token.text) && !cursor.peek(offset + 1).kind.left_paren?
     end
+
+    BOOLEANS = {"true", "false"}
 
     # A declaration starts with its property's path, `name.name`, then `:`;
     # a selector opening a block before any `;` or `}` starts a nested
@@ -147,14 +170,10 @@ module Ctt::Parsing
       cursor.current.kind.name? && attached_to?(cursor.peek, TokenKind::Colon) && cursor.peek(2).spaced
     end
 
-    # After a value, what the language never takes: texts side by side, and
-    # a call after its value, `"x".title()`.
+    # After a value, what the language never takes: a call after its value,
+    # `"x".title()`.
     private def check_after_value : Nil
       current = cursor.current
-      if VALUE_STARTS.includes?(current.kind) && !next_declaration?(current)
-        raise JoinedTextsError.new(current.position)
-      end
-
       raise PostfixCallError.new(current.position, cursor.peek.text) if current.kind.dot? && !current.spaced
     end
 

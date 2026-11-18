@@ -94,11 +94,9 @@ milestone: language maturization
 ## ctt: Calls
 
 The calls of [function.md](lang/function.md) but the functions themselves:
-`select()` anywhere but a ref or `remove()`, `attr()` with `of` and a fallback,
-a generated ID read too, the one-value rule, a text function or `attr()` given a
-list applying to each item, `attr()` reading what earlier orders left, so a rule
-rewrites a list in place, and custom properties: `var()`, `add()` and
-`@config`'s. Each function is a file in `functions/`, as Functions says.
+`select()` anywhere but a ref or `remove()`, `attr()` with `of`, the one-value
+rule, a text function or `attr()` given a list applying to each item, and custom
+properties: `var()`, `add()` and `@config`'s. Each function is a file in `functions/`, as Functions says.
 
 ## ctt: Defaults
 

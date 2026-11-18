@@ -21,3 +21,8 @@ expected:
         key: sale
       flag: true
       children: []
+    - id: Written
+      labels:
+        menu: sale
+      flag: true
+      children: []

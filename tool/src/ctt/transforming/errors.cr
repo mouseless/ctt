@@ -23,6 +23,9 @@ module Ctt::Transforming
   # attributes, `holder` holding the first.
   located_error DuplicateIdError, field : String, id : String, holder : String? = nil,
     message: holder ? "'#{field}' can't hold '#{id}', which '#{holder}' holds" : "'#{field}' already has an item '#{id}'"
+  # A value alone on a hash, which takes entries, a key and its value.
+  located_error EntriesExpectedError < TypeMismatchError, field : String, given : String,
+    message: "'#{field}' takes hash entries, not #{given}"
   # `.x` on primitive data, `held` saying what, and on which node type in a
   # warning: "a number on method".
   sheet_error ExtensionSelectorError, name : String, held : String,

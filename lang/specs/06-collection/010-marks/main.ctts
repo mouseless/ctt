@@ -15,7 +15,8 @@
     { "id": "Untagged" },
     { "id": "Emptied", "labels": { "key": "old" } },
     { "id": "Removed", "labels": { "key": "old" } },
-    { "id": "Labeled", "labels": { "key": "sale" } }
+    { "id": "Labeled", "labels": { "key": "sale" } },
+    { "id": "Written" }
   ]
 }
 
@@ -34,4 +35,6 @@
   node#emptied { labels: empty; }   /* builds, run before .labels above, so it flags neither */
   node#removed { labels: none; }
   node#removed { labels: auto; }
+
+  node#written { labels: "menu" "sale"; }   /* an entry, a build too: .labels above flags it */
 }

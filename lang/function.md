@@ -162,6 +162,13 @@ attr(id of select(property))   /* each property's ID */
 while [`source-id`](tree.md#id) is `id`, as by default; under
 `source-id: "name"`, it's `attr(name)`.
 
+A [hash](collection.md#hash) reads as itself where a hash goes, and as its
+values, in order, where a list goes; [`keys()`](#keys) gives its keys:
+
+```css
+join(attr(texts), ", ")   /* "Ligne, Facture" */
+```
+
 > [!NOTE]
 >
 > `attr()` reads an attribute as earlier [orders](layer.md#run-flow) left it,
@@ -445,6 +452,20 @@ without ── ( ── <value> ──┬── , ── <value> ──┬──
 
 ```css
 without(split("A.B", "."), "A")   /* "B" */
+```
+
+### `keys()`
+
+```text
+<keys> =
+keys ── ( ── <value> ── ) ──▶
+```
+
+`keys(hash)` gives a [hash](collection.md#hash)'s keys, in order, as
+JavaScript's `Object.keys` does:
+
+```css
+keys(attr(texts))   /* "Order Line", "Invoice" */
 ```
 
 ---

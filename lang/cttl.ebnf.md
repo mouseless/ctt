@@ -145,8 +145,12 @@ order           ::= "!" ( ( "global" | NAME [ NAME ] ) [ OFFSET ] | OFFSET ) ;
    brackets; and for a node, built from it. `{}` is a node. `!default` gives a
    value only if the attribute is still empty. */
 declaration     ::= ( NAME | CUSTOM-NAME ) ":" WS
-                    ( ( values | json ) [ DEFAULT ] [ order ] ";" | nodes ) ;
+                    ( ( values | entries | json ) [ DEFAULT ] [ order ] ";" | nodes ) ;
 json            ::= JSON-OBJECT | JSON-ARRAY ;
+/* A hash's entries, each a key, then its value: `"page title" "Order"`. An
+   entry adds its key, or renews it; the hash keeps the others. */
+entries         ::= entry ( "," entry )* ;
+entry           ::= key ( item | call ) ;
 nodes           ::= node ( "," node )* ;
 /* A node, built, then configured by its block: `{ ... }` in an attribute that
    names its type, `data-table { ... }` in one that allows any. A key, text or a
@@ -230,8 +234,8 @@ value           ::= item | "auto" | "none" | "empty" | call ;
 /* A NAME but `auto`, `none` and `empty`, which stand alone. */
 item            ::= STRING | NUMBER | NAME ;
 
-/* Calls are prefix: `title(attr(id))`. Texts never join side by side:
-   `concat()` or `join()` does. Most calls take values; those whose arguments
+/* Calls are prefix: `title(attr(id))`. Two texts side by side are a hash
+   entry, never joined: `concat()` or `join()` joins them. Most calls take values; those whose arguments
    aren't all values have their own rule: `select()` takes selectors, `append()`
    items and `var()`, `remove()` items, `select()` and `var()`, `attr()` an
    attribute's name, `of` a node, then a fallback, and `add()` a custom
@@ -239,7 +243,7 @@ item            ::= STRING | NUMBER | NAME ;
    error with a "did you mean" hint, not a syntax error. */
 call            ::= select | append | remove | attr | var | add
                   | case | plural | singular | words | split | replace | replace-all
-                  | concat | join | first | last | nth | without
+                  | concat | join | first | last | nth | without | keys
                   | NAME "(" [ value ( "," value )* ] ")" ;
 select          ::= "select" "(" selector-list ")" ;
 append          ::= "append" "(" ( item | var ) ( "," ( item | var ) )* ")" ;
@@ -268,6 +272,7 @@ first           ::= "first" "(" value ")" ;
 last            ::= "last" "(" value ")" ;
 nth             ::= "nth" "(" value "," value ")" ;
 without         ::= "without" "(" value ( "," value )+ ")" ;
+keys            ::= "keys" "(" value ")" ;
 
 /* Tokens */
 

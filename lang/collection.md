@@ -2,7 +2,7 @@
 
 > [!WARNING]
 >
-> Not built yet: `append()` and lists of relations.
+> Not built yet: `append()`, `keys()` and lists of relations.
 
 A collection holds several items in one [attribute](attribute.md): values,
 marks, child nodes or references, its kind written after the attribute's type,
@@ -117,6 +117,23 @@ A schema file declares a hash as an object, its `additionalProperties` the
 entries' type, and one requiring it starts it `{}`, its `default` aside. `auto`
 and `empty` give a hash `{}`, and `none` removes it.
 
+A rule writes a hash by its [entries](declaration.md), each a key, then its
+value, commas between them. An entry adds its key, or renews it where it
+stands, and the hash keeps every other: a rule never replaces it whole.
+
+```css
+@source {
+  locale { texts: "Order Line" "Ligne"; }               /* adds Order Line */
+  locale { texts: "Invoice" "Facture"; }                /* adds Invoice, keeps Order Line */
+  locale { texts: "Order Line" "Ligne de commande"; }   /* renews Order Line where it stands */
+  locale#en { texts: empty; }                           /* empties it */
+}
+```
+
+A text alone is no entry: a hash takes entries, and any other attribute
+[refuses](errors.md#type-mismatch) one. [`attr()`](function.md#attr) gives a
+hash's values, in order, and [`keys()`](function.md#keys) its keys.
+
 ## Marks
 
 A rule gives marks in the [build phase](declaration.md#phases), in a collection
@@ -137,7 +154,13 @@ which would hold `true` alone, and `mark(false)*` are
 ### Hash
 
 A hash of marks takes a type as a list does: `mark#` and `mark(false)#` are
-[errors](errors.md#invalid-type).
+[errors](errors.md#invalid-type). A rule writes it by entries, as a hash of
+values, in the build phase:
+
+```css
+class#order { labels: "menu" "sale"; }   /* adds menu, keeps the others */
+class.labels { title: "On sale"; }       /* a configure, same tier: sees it */
+```
 
 ## Child nodes
 
@@ -185,8 +208,22 @@ A hash of child nodes, `tag#`, changes only the export: rules write, key and
 select it as a list of them, while its JSON is an object keyed by each node's
 ID, given or generated, which the node leaves out:
 
+```css
+class#order {
+  badges:
+    "new" { text: "New"; },
+    { text: "Sale"; }   /* no key: a generated one */
+}
+```
+
 ```json
-{ "id": "Order", "badges": { "new": { "text": "New" }, "x0a5dd7e9850d862d": { "text": "Sale" } } }
+{
+  "id": "Order",
+  "badges": {
+    "new": { "text": "New" },
+    "x0a5dd7e9850d862d": { "text": "Sale" }
+  }
+}
 ```
 
 On a node type declaring no ID, the tree's keys are [dropped](tree.md#id), as

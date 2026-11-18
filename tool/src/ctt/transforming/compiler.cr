@@ -147,7 +147,9 @@ module Ctt::Transforming
       return Refs.check(node_type, field, declaration, auto, @selectors) if node_type.references.has_key?(field)
 
       list_function(value).check(declaration, node_type.items[field]?, @selectors) if value.kind.call?
-      unless auto
+      if node_type.hash?(field)
+        ValueChecker.check_entries(declaration, node_type.items[field]? || [] of String) unless auto
+      elsif !auto
         (node_type.items[field]? || node_type.types[field]?).try { |types| ValueChecker.check(declaration, types) }
       end
       ValueChecker.empty(node_type, field, declaration) if value.kind.empty?

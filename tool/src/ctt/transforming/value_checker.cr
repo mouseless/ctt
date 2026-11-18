@@ -40,6 +40,8 @@ module Ctt::Transforming
 
     def self.given(declaration : Syntax::Declaration) : JSON::Any
       values = declaration.values
+      return entries(values) if values.first.kind.entry?
+
       values = values.first.args if values.first.kind.call?
       return values.first.to_json_any if values.size == 1
 
@@ -60,6 +62,11 @@ module Ctt::Transforming
       empty || raise NoEmptyValueError.new(declaration.value.position, declaration.property, type)
     end
 
+    # A hash's entries, by key, in the order written.
+    private def self.entries(values : Array(Syntax::Value)) : JSON::Any
+      JSON::Any.new(values.to_h { |entry| {entry.args.first.text, entry.args.last.to_json_any} })
+    end
+
     # Each of a field's values against the schema's `type`, or its items'
     # for a list: `none` anywhere, since it clears, and a number for an
     # integer only when it's whole.
@@ -67,9 +74,30 @@ module Ctt::Transforming
       declaration.values.each { |value| check(declaration, value, types) }
     end
 
-    # One value against the types; a call's is the function's to check.
+    # A hash takes entries, each value of its entries' type, or `none` or
+    # `empty` alone; a call giving a key or a value isn't built yet.
+    def self.check_entries(declaration : Syntax::Declaration, types : Array(String)) : Nil
+      declaration.values.each do |value|
+        if value.kind.entry?
+          call = value.args.find(&.kind.call?)
+          raise Diagnostics::NotSupportedError.new(call.position, "#{call.text}()") if call
+
+          next check(declaration, value.args.last, types)
+        end
+        next if value.kind.null? || value.kind.empty?
+
+        given = LITERALS[value.kind]?.try { |type| Domain::Naming.article(type) } || value.to_s
+        raise EntriesExpectedError.new(value.position, declaration.property, given)
+      end
+    end
+
+    # One value against the types; a call's is the function's to check, and
+    # an entry goes only to a hash.
     def self.check(declaration : Syntax::Declaration, value : Syntax::Value, types : Array(String)) : Nil
       return if value.kind.null?
+      if value.kind.entry?
+        raise TypeMismatchError.new(value.position, declaration.property, types - [JSON_NULL], "a hash entry")
+      end
 
       given = LITERALS[value.kind]? || return
       return if types.includes?(given)

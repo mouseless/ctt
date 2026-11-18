@@ -1,0 +1,21 @@
+/* CASE: A hash takes entries, a key, then its value of the hash's type, and any other attribute takes none. */
+
+@import source schema "../../source.schema.json";
+
+@source schema {
+  node {
+    name: string?;
+    aliases: string*;
+    texts: string#;
+    codes: number#;
+    labels: mark(string)#;
+  }
+}
+
+@source {
+  node { name: "a" "b"; }
+  node { aliases: "a" "b"; }
+  node { texts: "a"; }
+  node { labels: "a"; }
+  node { codes: "a" "b"; }   /* the value's type checked as any */
+}

@@ -25,7 +25,6 @@ module Ctt::Parsing
   sheet_error ExportPathOutsideError < InvalidExportPathError, path : String, message: "'#{path}' leaves out-dir"
   sheet_error ExportPathDotError < InvalidExportPathError, path : String,
     message: "'#{path}' starts with './'; out-dir is where every path starts"
-  sheet_error JoinedTextsError < Diagnostics::SyntaxError, message: "texts never join side by side; concat() joins them"
   # `&class`
   sheet_error TypeAfterAmpersandError < Diagnostics::SyntaxError, node_type : String,
     message: "write the type before '&', '#{node_type}&', not '&#{node_type}'"

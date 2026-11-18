@@ -8,8 +8,12 @@ expected:
       tags: []
       listed: []
       written:
-        Spaced Key: a
+        Spaced Key: renewed
         with/slash: b
+        added: c
+        two: d
+      switches:
+        "on": true
       defaulted: {}
       emptied: {}
       requiredHash: {}
