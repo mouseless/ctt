@@ -43,7 +43,7 @@ index ── : ──┬─ first ───────────────�
 ```css
 @layer {
   tier {
-    theme { index: after(main); }
+    derived { index: after(main); }
   }
   level {
     infra { index: before(base); }
@@ -93,7 +93,7 @@ An order goes on an at-rule or a rule before its `{`, on a declaration at its
 end, before the `;`, and on a node before its `{`:
 
 ```css
-@source !theme {
+@source !derived {
   class.entity, class.view !override {    /* covers both selectors */
     dangerous: auto;
     rank: 1 !+10;
@@ -101,22 +101,22 @@ end, before the `;`, and on a node before its `{`:
 }
 ```
 
-| Order                                    | Meaning                       |
-| ---------------------------------------- | ----------------------------- |
-| `!theme`, `!override`, `!theme override` | tier, level or both           |
-| `!min`, `!max`                           | 10 inside the level's bounds  |
-| `!absolutemin`, `!absolutemax`           | the level's bounds            |
-| `!+10`, `!-10`                           | from zero                     |
-| `!min+5`, `!max-5`, `!absolutemin+5`,    | from an anchor                |
-| `!absolutemax-5`                         |                               |
-| `!theme override max-5`                  | all three                     |
-| `!global absolutemin`, `!global max`,    | ignores tier, phase and level |
-| `!global +5`                             |                               |
+| Order                                        | Meaning                       |
+| -------------------------------------------- | ----------------------------- |
+| `!derived`, `!override`, `!derived override` | tier, level or both           |
+| `!min`, `!max`                               | 10 inside the level's bounds  |
+| `!absolutemin`, `!absolutemax`               | the level's bounds            |
+| `!+10`, `!-10`                               | from zero                     |
+| `!min+5`, `!max-5`, `!absolutemin+5`,        | from an anchor                |
+| `!absolutemax-5`                             |                               |
+| `!derived override max-5`                    | all three                     |
+| `!global absolutemin`, `!global max`,        | ignores tier, phase and level |
+| `!global +5`                                 |                               |
 
 > [!NOTE]
 >
 > `!default` isn't an order: it assigns only if the attribute is still empty,
-> and comes before the order: `title: "x" !default !theme max;`.
+> and comes before the order: `title: "x" !default !derived max;`.
 
 Within each level, offsets run, `min`, `max`, `absolutemin` and `absolutemax`
 being its anchors:
@@ -142,8 +142,8 @@ Each order takes the parts it leaves out from the one around it:
 - a rule from its at-rule
 - an at-rule from `main` and `base`
 
-In `@source !theme { class { rank: 1 !+10; } }`, `rank` is `!theme +10`, and a
-rule with no order anywhere is `!main base`.
+In `@source !derived { class { rank: 1 !+10; } }`, `rank` is `!derived +10`, and
+a rule with no order anywhere is `!main base`.
 
 ### Within a rule
 
@@ -162,25 +162,87 @@ class !+20 {
 }
 ```
 
+## Phases
+
+A phase is a step of a tier: a build decides what exists, and a configure edits
+what exists. A declaration's attribute type puts it in one, a mark, a child
+node, a ref or a relation in the build and a primitive in the configure. Each
+tier builds, then configures, before the next tier starts:
+
+```text
+         tier main                       tier derived
+┌─────────┐     ┌───────────┐     ┌─────────┐     ┌───────────┐
+│  build  │ ──▶ │ configure │ ──▶ │  build  │ ──▶ │ configure │
+└─────────┘     └───────────┘     └─────────┘     └───────────┘
+```
+
+So a later tier's builds see an earlier tier's values, and a build that reads a
+configured value goes in a later tier:
+
+```css
+@layer { tier { derived { index: after(main); } } }
+
+@source {
+  class[id^="Order"] { rank: 1; }
+  /* rank is configured in main, so this builds after it */
+  class[rank] method#delete !derived { dangerous: auto; }
+}
+```
+
+A [custom property](function.md#var) has no phase: it's set before its tier's
+builds, read or not, so both phases see it, and it reads what earlier tiers
+left, never a mark its own tier builds; one reading a value its tier configures
+[warns](errors.md#reads-later):
+
+```css
+class { --label: attr(rank); }   /* warns: rank is configured in main, after it */
+```
+
+### Build
+
+A build gives a mark, a list of marks too, `remove()` on it included, a child
+node, a reference or a relation a value, `auto` or `none`, and a built node its
+ID, its key. [Map rules](target.md#map-rules) build too.
+
+```css
+class#order {
+  entity: auto;              /* a mark */
+  tags: "new";               /* a list entry, keyed new */
+  ui-route: none;            /* a child node, cleared */
+}
+```
+
+### Configure
+
+A configure gives a primitive its value, in a built node's block too, all but
+its ID.
+
+```css
+class#order {
+  rank: 1;                         /* a primitive */
+  ui-data: { visible: false; }     /* the block */
+}
+```
+
 ## Run flow
 
 Every declaration in a [pass](transformation.md) sorts into one list, by its
 [order](#orders), then by where it's written, and the later one wins.
 
-An order places a declaration by tier, then [phase](declaration.md#phases), then
-level: each tier builds, then configures, before the next tier starts, and each
-phase runs its levels in turn. A custom property has no phase, and sorts before
-its tier's builds:
+An order places a declaration by tier, then [phase](#phases), then level: each
+tier builds, then configures, before the next tier starts, and each phase runs
+its levels in turn. A custom property has no phase, and sorts before its tier's
+builds:
 
 ```text
     !global min ─╮
 ╭────────────────╯
-│              ┌─ build ───────────────────┐    ┌─ configure ───────────────┐
-╰─▶ tier main  │ infra ─▶ base ─▶ override │ ─▶ │ infra ─▶ base ─▶ override │ ─╮
+│ tier main    ┌─ build ───────────────────┐    ┌─ configure ───────────────┐
+╰─▶            │ infra ─▶ base ─▶ override │ ─▶ │ infra ─▶ base ─▶ override │ ─╮
                └───────────────────────────┘    └───────────────────────────┘  │
 ╭──────────────────────────────────────────────────────────────────────────────╯
-│              ┌─ build ───────────────────┐    ┌─ configure ───────────────┐
-╰─▶ tier theme │ infra ─▶ base ─▶ override │ ─▶ │ infra ─▶ base ─▶ override │ ─╮
+│ tier derived ┌─ build ───────────────────┐    ┌─ configure ───────────────┐
+╰─▶            │ infra ─▶ base ─▶ override │ ─▶ │ infra ─▶ base ─▶ override │ ─╮
                └───────────────────────────┘    └───────────────────────────┘  │
 ╭──────────────────────────────────────────────────────────────────────────────╯
 ╰─▶ !global max

@@ -144,7 +144,8 @@ order           ::= "!" ( ( "global" | NAME [ NAME ] ) [ OFFSET ] | OFFSET ) ;
    brackets; and for a node, built from it. `{}` is a node. `!default` gives a
    value only if the attribute is still empty. */
 declaration     ::= ( NAME | CUSTOM-NAME ) ":" WS
-                    ( ( values | JSON-OBJECT | JSON-ARRAY ) [ DEFAULT ] [ order ] ";" | nodes ) ;
+                    ( ( values | json ) [ DEFAULT ] [ order ] ";" | nodes ) ;
+json            ::= JSON-OBJECT | JSON-ARRAY ;
 nodes           ::= node ( "," node )* ;
 /* A node, built, then configured by its block: `{ ... }` in an attribute that
    names its type, `data-table { ... }` in one that allows any. A key, text or a

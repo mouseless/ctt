@@ -1,0 +1,48 @@
+/* in:  model.json      classes OrderLine and Invoice
+        locale.tr.json  { "Order Line": "Siparis Satiri" }
+   out: locale.tr.json  { "Order Line": "Siparis Satiri",
+                          "Order Lines": "Order Lines",
+                          "Invoice": "Invoice",
+                          "Invoices": "Invoices" } */
+
+@require "./locale";
+
+@import source {
+  schema: "./model.schema.json";
+  tree: "./model.json";
+}
+
+@source schema {
+  class { translations: l*; }
+}
+
+@target schema {
+  pages: page*;
+  menu: menu-item*;
+
+  page { title: string; }
+  menu-item { label: string; }
+}
+
+@source {
+  /* the keys are born on the source, two per class */
+  class {
+    translations:
+      "page title" { key: title(attr(id)); },            /* "Order Line" */
+      "menu label" { key: plural(title(attr(id))); }     /* "Order Lines" */
+    ;
+  }
+}
+
+@map {
+  :root {
+    pages: select(class);
+    menu: select(class);
+  }
+}
+
+@target {
+  /* each place reads its own translation of the class */
+  page { title: attr(key of select(> l#`page title`)); }
+  menu-item { label: attr(key of select(> l#`menu label`)); }
+}

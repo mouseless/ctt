@@ -165,12 +165,12 @@ The target tree it builds, a page with a table:
 - [Extension](extension.md): marks and child nodes, extending the tree
 - [Cross-link](cross-link.md): references and relations, linking nodes across
   the tree
-- [Import](import.md): a tree's schema and data, from files
 - [Rule](rule.md): transforms a tree, or maps the source into the target
 - [Selector](selector.md): which nodes a rule picks
 - [Declaration](declaration.md): what a rule gives them, built or configured
 - [Function](function.md): calls, a section per function
 - [Target](target.md): map and target rules, and how the target is built
+- [Import](import.md): a tree's schema and data, from files
 - [Export](export.md): a tree written to files
 - [Layer](layer.md): which rule runs first, and which one wins
 - [Transformation](transformation.md): how a run builds the source tree, then

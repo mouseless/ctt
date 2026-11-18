@@ -1,0 +1,61 @@
+/* the locale, shared: every `l` a sheet gives is a key in each language's
+   file, its text there, else the key itself */
+
+@source schema {
+  locales: locale#;
+
+  l { id: string; key: string; }
+  locale { id: string; texts: text#; }
+  text { id: string; value: string; }
+}
+
+/* not yet: `#`, a keyed list */
+
+/* can't: a `text` read from a bare text; a node is an object, so `texts`
+   reads { "Order Line": { "value": "Siparis Satiri" } } */
+
+@import source tree "./locale.*.json" {
+  locales: match(1) {
+    texts: content();
+  }
+}
+
+/* new: an import's block places each file it reads, `match(1)` the first
+   wildcard's match, `content()` the file */
+
+@target schema {
+  locales: locale#;
+
+  locale { id: string; texts: string#; }
+}
+
+@map {
+  :root { locales: select(locale); }
+
+  locale { texts: select(:root l); } /* every key */
+}
+
+@target {
+  locale { --locale: attr(id); } /* tr, for its texts to find it again */
+
+  /* a key, then tr's text for it, else the key itself */
+  locale::texts(:l) {
+    content:
+      attr(key)
+      attr(
+        value of
+          first(select(:root locale#(var(--locale)) > text#(attr(key)))),
+        attr(key)
+      );
+  }
+
+  /* new: `attr(x of none)` reads none, so its fallback applies: `Invoice` */
+
+  /* not yet: `content: key value`, an entry of a keyed list */
+}
+
+@export target tree {
+  locale::texts { file: concat("locale.", attr(id), ".json"); }
+
+  /* not yet: `::texts` written without its key */
+}

@@ -151,9 +151,6 @@ review. Then wait for the go, which settles any review left open.
 - **A platform never changes the spec.** A failure on one OS means the code or
   a test assumes another OS (a path separator, a permission, a line ending);
   find that assumption and fix it there. A spec built for one OS isn't a gap.
-- **For "what if X isn't there", prefer absence propagating over a new hard
-  restriction.** Fail hard only on structure or syntax, not on data that may
-  simply be absent.
 - **Sandbox ownership:** the repo belongs to the user, so plain `git` fails with
   "dubious ownership"; always use `git -c safe.directory='*' <command>`, never a
   persisted `git config` write (the permanent fix needs the user's `sudo`).

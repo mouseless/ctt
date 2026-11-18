@@ -81,7 +81,7 @@ does; its value is source nodes:
 source; one starting with `:root`, or on a node with no source, searches from
 the source's root.
 
-Rules filling one attribute merge as any [list](attribute.md#lists) does, a
+Rules filling one attribute merge as any [list](declaration.md#lists) does, a
 source reached twice getting one position. `page-title { actions: ... }` fills
 every position, and `::actions(:method) { content: ... }` fills some.
 

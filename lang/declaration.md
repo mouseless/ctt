@@ -11,25 +11,20 @@ what the value can be ([Attribute](attribute.md)), or sets a custom property,
 `--name`, for [`var()`](function.md#var). `!default` and an order go before the
 `;`, or before a node's `{`.
 
-Whitespace follows the `:`, telling a declaration from a pseudo-extension, and a
-`;` ends it, the last in a block too, unless it ends with a node's `}`:
-
-```css
-class { flag: true; }   /* a declaration */
-class { flag:true; }    /* a syntax error, as class:first-child is a selector */
-class { flag: true }    /* a syntax error, missing its ; */
-```
-
-Below, `NAME` is an attribute's name, its own node's: a child node's attribute
-goes in its block, a dotted path, `ui-route.path`, being a
-[syntax error](errors.md#syntax-error). `CUSTOM-NAME` is a custom property's
-name, and `TYPE` a node type's:
+Below, `NAME` is an attribute's [name](sheet.md#names), `CUSTOM-NAME` a custom
+property's, `--` first, `TYPE` a node type's, and `WS` whitespace:
 
 ```text
 <declaration> =
-──┬─ NAME ────────┬── : ──┬─ <values> ─┬──┬────────────┬──┬───────────┬── ; ─┬──▶
-  ╰─ CUSTOM-NAME ─╯       ├─ JSON ─────╯  ╰─ !default ─╯  ╰─ <order> ─╯      │
-                          ╰─ <nodes> ────────────────────────────────────────╯
+──┬─ NAME ────────┬── : ── WS ──┬─ <values> ─┬──┬────────────┬──┬───────────┬──╮
+  ╰─ CUSTOM-NAME ─╯             ├─ <json> ───╯  ╰─ !default ─╯  ╰─ <order> ─╯  │
+                                │  ╭───────────────────────────────────────────╯
+                                │  ╰── ; ────┬──▶
+                                ╰─ <nodes> ──╯
+
+<json> =
+──┬─ JSON-OBJECT ─┬──▶
+  ╰─ JSON-ARRAY ──╯
 
 <nodes> =
 ──┬── <node> ──┬──▶
@@ -54,21 +49,15 @@ name, and `TYPE` a node type's:
 | `<call>`    | [Function](function.md)  |
 
 ```css
-class { ui-route: { path: "orders"; } }       /* ; after every declaration, the last one too */
-class { ui-route: { path: "orders" } }        /* error: missing ; */
-class { ui-route: { path: "orders"; }; }      /* a ; after } is allowed and ignored */
-```
-
-Rules give attributes values and build nodes, as CSS sets properties, and take
-JSON in two cases: an attribute typed `json`, whose value is literal JSON,
-braces whose first token is a string, or brackets, standing alone, never in a
-list; and a node, [built from it](#from-json). Otherwise inline JSON is only for
-a [tree](tree.md) or a [schema](schema.md).
-
-```css
-inline-data { value: { "rows": 10, "frozen": true }; }   /* value: json */
-inline-data { value: [1, 2, 3]; }
-data-table { rows: { "count": 10 }; }                    /* error: rows is a number */
+class {
+  title: "Order";                       /* NAME, <values> */
+  aliases: "Sale", "Deal";              /* <values>, a list */
+  --page-name: attr(id);                /* CUSTOM-NAME */
+  settings: { "rows": 10 };             /* <json> */
+  label: "Order" !default !override;    /* !default, then <order> */
+  tags: "new" { text: "New"; }, tag;    /* <nodes>: a key and a block, a TYPE */
+  ui-data: { visible: false; }          /* <node> ending with }, no ; */
+}
 ```
 
 ## Content
@@ -121,8 +110,8 @@ quotes, `title: "orders";`, never [left bare](errors.md#unquoted-text), and
 never joins side by side: `concat()` joins it.
 
 A name is a node type, one of the reserved words `true`, `false`, `auto`,
-`none`, removing an attribute, and `empty`, giving it its type's
-[empty value](attribute.md#values), or a built-in option's keyword, such as
+`none`, removing an attribute, and `empty`, giving it its type's empty value
+([below](#auto-none-and-empty)), or a built-in option's keyword, such as
 [export](export.md)'s `dialect: plain`. A schema's enum takes strings
 ([Attribute](attribute.md#values)).
 
@@ -136,64 +125,103 @@ class { aliases: "Sale", auto; }               /* error */
 class { aliases: "Sale"; aliases: auto; }      /* two declarations */
 ```
 
+## Applies to
+
+A rule gives an attribute only to the nodes whose type has it. One whose
+selector names a node type may give only that type's attributes, any other a
+[build error](errors.md#unknown-attribute); one naming no type, `#order` or `*`,
+skips the nodes whose type lacks it, as CSS ignores a property that doesn't
+apply:
+
+```css
+class#order { color: "red"; }   /* an error: class has no color */
+#order { dir: "rtl"; }          /* nodes without dir are skipped */
+```
+
+A value a rule naming no type gives must suit every node type that has the
+attribute, or it's a [type mismatch](errors.md#type-mismatch), and `empty` gives
+each node its own type's empty value.
+
+## `auto`, `none` and `empty`
+
+Each stands for a value its attribute's type works out: `auto` its default, or
+the node building it gives, `none` no value, and `empty` its type's empty value:
+
+| Attribute type    | `auto`                 | `none`     | `empty`          |
+| ----------------- | ---------------------- | ---------- | ---------------- |
+| primitive, `json` | its default, else asks | removes it | `0`, `""`, `{}`  |
+|                   | for one                |            |                  |
+| boolean, enum,    | its default, else asks | removes it | an error         |
+| union             | for one                |            |                  |
+| mark              | `true`, or its default | clears it  | as its primitive |
+| child node        | builds it              | removes it | an empty node    |
+| `any` child node  | asks for a type        | removes it | an error         |
+| ref, relation     | asks for a node        | unsets it  | an error         |
+| list, `*`         | `[]`                   | removes it | `[]`             |
+
+`auto` gives a value only to a node lacking one, and a `none` after an `auto`
+cancels what the `auto` asked for. Where there's no default, `auto` asks for
+one: a required attribute still needs a rule's value, and an optional one
+becomes required:
+
+| Declared      | On load | `auto` when missing | Missing at the end    |
+| ------------- | ------- | ------------------- | --------------------- |
+| `x: string;`  | missing | nothing             | an error              |
+| `x: string?;` | missing | makes it required   | an error after `auto` |
+| `x: "a";`     | `"a"`   | gives `"a"`         | an error              |
+| `x: "a"?;`    | missing | gives `"a"`         | fine                  |
+
+A mark works the same, `mark` defaulting to `true`. `empty` on a type with no
+empty value is a [type mismatch](errors.md#type-mismatch).
+
+```css
+class#order {
+  rank: auto;       /* its default, if it has one */
+  entity: auto;     /* marked */
+  ui-data: auto;    /* built */
+  tags: empty;      /* [] */
+  sort-by: none;    /* unset */
+}
+```
+
+Each type's page has the details: [Values](attribute.md#values),
+[Lists](attribute.md#lists), [Marks](extension.md#marks), [Child
+nodes](extension.md#child-nodes), [References](cross-link.md#references) and
+[Relations](cross-link.md#relations).
+
+## Lists
+
+A list's last write wins, as a single value's does ([Layer](layer.md)): a rule's
+values replace it, in the order written, a value given twice kept twice, as a
+list is a list, not a set. [`append()`](function.md#append) adds values at the
+end instead, [`remove()`](function.md#remove) takes every match out, and `empty`
+empties the list.
+
+```css
+@source {
+  locale { aliases: "en"; }                  /* replace */
+  locale { aliases: "en-GB", "en", "en"; }   /* replace: the last write wins, en twice */
+  locale { aliases: append("en-AU"); }       /* add at the end */
+  locale { aliases: remove("en"); }          /* take out, every match */
+  locale#en-us { aliases: empty; }           /* empty */
+  locale#en-us { aliases: append("us"); }    /* then add */
+}
+```
+
+A list of child nodes is written by its entries instead, as
+[below](#a-list-of-child-nodes).
+
 ## Phases
 
-A declaration's phase is never written; its attribute's type decides it. Builds
-decide what exists, and configures edit what exists. Each tier builds, then
-configures, before the next tier starts:
-
-```text
-         tier main                        tier theme
-┌─────────┐     ┌───────────┐     ┌─────────┐     ┌───────────┐
-│  build  │ ──▶ │ configure │ ──▶ │  build  │ ──▶ │ configure │
-└─────────┘     └───────────┘     └─────────┘     └───────────┘
-```
-
-So a later tier's builds see an earlier tier's values, and a build that reads a
-configured value goes in a later tier:
-
-```css
-@layer { tier { derived { index: after(main); } } }
-
-@source {
-  class[id^="Order"] { rank: 1; }
-  /* rank is configured in main, so this builds after it */
-  class[rank] method#delete !derived { dangerous: auto; }
-}
-```
-
-A [custom property](function.md#var) has no phase: it's set before its tier's
-builds, read or not, so both phases see it, and it reads what earlier tiers
-left, never a mark its own tier builds; one reading a value its tier configures
-[warns](errors.md#reads-later):
-
-```css
-class { --label: attr(rank); }   /* warns: rank is configured in main, after it */
-```
-
-### Build
-
-A build gives a mark, a list of marks too, `remove()` on it included, a child
-node, a reference or a relation a value, `auto` or `none`, and a built node its
-ID, its key. [Map rules](target.md#map-rules) build too.
+A declaration runs in one of two phases, by its attribute's type: a build
+decides what exists, giving a mark, a child node, a ref or a relation, and a
+configure edits what exists, giving a primitive its value. Builds run before
+configures, as [Layer](layer.md#phases) details:
 
 ```css
 class#order {
-  entity: auto;              /* a mark */
-  tags: "new";               /* a list entry, keyed new */
-  ui-route: none;            /* a child node, cleared */
-}
-```
-
-### Configure
-
-A configure gives a primitive its value, in a built node's block too, all but
-its ID.
-
-```css
-class#order {
-  rank: 1;                         /* a primitive */
-  ui-data: { visible: false; }     /* the block */
+  entity: auto;   /* a build: a mark */
+  rank: 1;        /* a configure: a primitive */
 }
 ```
 

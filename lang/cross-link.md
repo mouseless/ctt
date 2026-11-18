@@ -36,11 +36,27 @@ ref ── ( ── TYPE ── ) ──▶
 }
 ```
 
+<details>
+<summary>JSON Schema</summary>
+
+```json
+{
+  "$defs": {
+    "Class": {
+      "properties": {
+        "sortBy": { "$ref": "#/$defs/$Ref", "$type": "Property" }
+      }
+    }
+  }
+}
+```
+
+</details>
+
 A reference links to a node, holding its [ref ID](tree.md#ref-id), and takes a
-node, `first(select(...))`, or `none`. It has no default, so `auto` only asks
-for a node, as on any [attribute](attribute.md#values), and a rule must give
-one. `->` crosses it (`class::sort-by -> property`), and a selector follows it,
-brackets nesting (`class[sort-by[id^="Created"]]`). A space never walks it.
+node, `first(select(...))`. `->` crosses it (`class::sort-by -> property`), and
+a selector follows it, brackets nesting (`class[sort-by[id^="Created"]]`). A
+space never walks it.
 
 A list of references, `ref(class)*`, is an ordered map keyed by the ref ID of
 the node each item names, each node once, a tree naming one twice too: `->`
@@ -85,23 +101,6 @@ item, and stays, empty if that was its last.
 
 The tree stores a reference as the node's ref ID, e.g. `"sortBy": "Order/Id"`.
 
-<details>
-<summary>JSON Schema</summary>
-
-```json
-{
-  "$defs": {
-    "Class": {
-      "properties": {
-        "sortBy": { "$ref": "#/$defs/$Ref", "$type": "Property" }
-      }
-    }
-  }
-}
-```
-
-</details>
-
 ## Relations
 
 `NAME` is an attribute's [name](sheet.md#names), and `ROLE` a relation's far-end
@@ -139,9 +138,47 @@ marks the class holding `locates` `.query`:
 }
 ```
 
-A relation takes nodes, `select(...)`, or one, `first(select(...))`, or `none`.
-The two ends of an opposite bind: writing either gives the other, and changing
-or removing one unbinds the old far end. One with a way back to a list is
+<details>
+<summary>JSON Schema</summary>
+
+The first three relations above:
+
+```json
+{
+  "$defs": {
+    "Class": {
+      "properties": {
+        "label": {
+          "$ref": "#/$defs/$Rel",
+          "$type": "Property",
+          "$role": "label"
+        },
+        "keys": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/$Rel",
+            "$type": "Property",
+            "$role": "key"
+          }
+        },
+        "locates": {
+          "$ref": "#/$defs/$Rel",
+          "$type": "Class",
+          "$role": "locatable",
+          "$opposite": ["queriedBy", "query"]
+        }
+      },
+      "required": ["keys"]
+    }
+  }
+}
+```
+
+</details>
+
+A relation takes nodes, `select(...)`, or one, `first(select(...))`. The two
+ends of an opposite bind: writing either gives the other, and changing or
+removing one unbinds the old far end. One with a way back to a list is
 one-to-many: a part has one whole, so adding it to another whole's list, or
 writing its `part-of`, moves it.
 
@@ -235,44 +272,6 @@ property.label             /* a property that is a label */
 The tree stores a relation as the far end's ref ID, e.g.
 `"label": "Order/Code"`, or an array of them on a to-many. The far end stores
 its role as `true`, or an object when the role is a node.
-
-<details>
-<summary>JSON Schema</summary>
-
-The first three relations above:
-
-```json
-{
-  "$defs": {
-    "Class": {
-      "properties": {
-        "label": {
-          "$ref": "#/$defs/$Rel",
-          "$type": "Property",
-          "$role": "label"
-        },
-        "keys": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/$Rel",
-            "$type": "Property",
-            "$role": "key"
-          }
-        },
-        "locates": {
-          "$ref": "#/$defs/$Rel",
-          "$type": "Class",
-          "$role": "locatable",
-          "$opposite": ["queriedBy", "query"]
-        }
-      },
-      "required": ["keys"]
-    }
-  }
-}
-```
-
-</details>
 
 ---
 

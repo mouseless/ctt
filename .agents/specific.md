@@ -105,8 +105,8 @@ cell breaking between words, never inside a code span or a link.
 `schema.md` holds the schema block, node types and the JSON Schema file; values
 and lists live in `attribute.md`, marks and child nodes in `extension.md`,
 references and relations in `cross-link.md`, a section per type with its
-railroad, what rules give it, then an `### Example`, its JSON Schema in a
-collapsed `<details>` block.
+railroad and its schema sample, its JSON Schema in a collapsed `<details>` block
+right below that sample, then what rules give it and an `### Example`.
 
 Rules span five pages: `rule.md` (the at-rules, blocks, nesting), `selector.md`,
 `declaration.md` (values, phases, building child nodes), `function.md` (calls, a
