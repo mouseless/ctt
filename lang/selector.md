@@ -3,9 +3,9 @@
 > [!WARNING]
 >
 > Not built yet: `->` across a relation, `~`, `::x` but as a step to a child
-> node or a ref, positions, `:is()`, `:not()`, `:has()`, `:source-type()`,
-> `..x`, `:rel()`, `:scope`, `:root`, `#(...)`, computed operands, and `<`,
-> `<=`, `>`, `>=` in an attribute selector.
+> node, a ref or a hash's entries, positions, `:is()`, `:not()`, `:has()`,
+> `:source-type()`, `..x`, `:rel()`, `:scope`, `:root`, `#(...)`, computed
+> operands, and `<`, `<=`, `>`, `>=` in an attribute selector.
 
 A selector picks the nodes a [rule](rule.md) applies to, as CSS picks elements:
 
@@ -404,6 +404,22 @@ class::keys(:first-child) -> property       /* the first key */
 After `::x`, `>` steps to the node it holds, a single child node or a
 position's, and a space reaches that node or any node below it: `parent::child >
 *` is the child node, and `parent::child leaf` a leaf at it or under it.
+
+On a [hash](collection.md#hash) of values or marks, `>` steps to its entries
+instead, each a pseudo-node keyed by its key, which `#` matches as it does a
+node's [ID](tree.md#id): bare as names match, in backticks exactly. Entries are
+children of the hash's node too, so `>` from the node reaches them without
+naming the hash:
+
+```css
+locale::texts > #greeting       /* the entry keyed greeting */
+locale::texts > #`Order Line`   /* a key holding a space */
+class > #page-title             /* page-title, in any hash the class has */
+```
+
+An entry holds a value, not attributes, so a rule's declarations skip it, as
+they skip a node lacking the attribute. A hash of child nodes holds nodes,
+addressed as a list of them is: `class::badges > #new`.
 
 Positions count within their list, as CSS counts an element among its siblings,
 but one list at a time, as a node may hold several. On a node, it's the place

@@ -1,0 +1,26 @@
+/* CASE: A hash's entries are pseudo-nodes keyed by their key, reached through the hash or from its node, and a rule's declarations skip them. */
+
+@import source schema "../../source.schema.json";
+
+@source schema {
+  node {
+    texts: string#;
+    labels: mark(string)#;
+  }
+}
+
+@source tree {
+  "nodes": [
+    {
+      "id": "Hashed",
+      "texts": { "greeting": "Hello", "Order Line": "Line" },
+      "labels": { "greeting": "sale" }
+    }
+  ]
+}
+
+@source {
+  node#hashed { texts: "greeting" "Hi"; }   /* the entry's history: the tree's, then this */
+
+  #greeting { flag: true; }   /* finds the entries, which take no declaration */
+}

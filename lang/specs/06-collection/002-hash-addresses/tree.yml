@@ -1,0 +1,11 @@
+match: exact
+expected:
+  source:
+    nodes:
+    - id: Hashed
+      texts:
+        greeting: Hi
+        Order Line: Line
+      labels:
+        greeting: sale
+      children: []

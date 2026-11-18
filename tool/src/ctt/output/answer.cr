@@ -24,6 +24,9 @@ module Ctt::Output
 
   record NodeAnswer, node : Domain::Node, names : Array(NameAnswer)
 
+  # A hash's entry a selector names: its node, the hash's field and its key.
+  record Entry, node : Domain::Node, field : String, key : String
+
   # `hint` is a next step when nothing matched; `stopped` the limit of lines
   # the answer stopped at, leaving the rest out.
   record Answer, question : Question, nodes : Array(NodeAnswer), hint : Diagnostics::NextStep? = nil,

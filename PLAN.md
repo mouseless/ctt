@@ -3,9 +3,9 @@
 The item in progress, from the language maturization milestone of
 [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** Built now: uncomment in `misc/evals/baked-coverage/` what
-hashes, hash writes and `attr()` now run, then Stacked suffixes, lang/ pages
-first. Every design point below is settled.
+**Pick up here:** Built now, Import blocks: write its lang/ pages, then its
+corpus, each stopped for review, then code. Every design point below is
+settled.
 
 Parked 2026-11-18 without a grammar probe run: the only built change took
 `part()`, `from-keys()` and `any` as a key out, which no probe task needs; the
@@ -24,16 +24,6 @@ plugins.
 The case `lang/specs/80-locale`, pending: its `main.ctts`, a main sheet and a
 locale sheet split by a comment.
 
-- [ ] Stacked suffixes: `*` and `#` stack to any depth, mixed too, `string**` a
-  list of lists, `string###` a hash of hashes of hashes, `string*#*###*`; the
-  JSON nests the same way, `[["a"]]`, `{ "a": { "b": "x" } }`.
-- [ ] Hash addresses: a hash's entries are pseudo-nodes keyed by ID,
-  `::texts > #greeting`, reached from the node too, `class > #page-title`, and
-  inspect gives an entry's history:
-  `cttt inspect source 'class#order-line::l > #page-title'`. Each `#` of a type
-  is a `>` step and `*` none, so no address picks one list item:
-  `string*#*###*` is `::x > #a > #b > #c > #d`. On a node type the first `#` is
-  the node's own ID: `button##` is `::actions > #danger > #save`.
 - [ ] Import blocks: an import's block places each file it reads, `match(n)`
   giving the nth wildcard's match and `content()` the file: `@import source tree
   "./locale.*.json" { locales: match(1) { texts: content(); } }`. A definition

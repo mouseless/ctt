@@ -100,6 +100,56 @@ for `of` to read, the one-value rule, a text function or `attr()` given a list
 applying to each item, and custom properties: `var()`, `add()` and `@config`'s.
 Each function is a file in `functions/`, as Functions says.
 
+## ctt: Nested Collections
+
+`*` and `#` stack to any depth, mixed too, each wrapping what comes before it:
+`string**` a list of lists, `string*#` a hash of lists, `string###` a hash of
+hashes of hashes, `string*#*###*`; the JSON nests the same way, `[["a"]]`,
+`{ "a": { "b": "x" } }`, a schema file nesting `items` and
+`additionalProperties`. It stacks the one-level hashes and hash addresses of
+ctt: Source Gaps.
+
+Addresses, settled 2026-11-18: each `#` of a type is a `>` step and `*` none,
+so `string*#*###*` is `::x > #a > #b > #c > #d`; a list is no level, its items'
+children under the list's parent, and no address picks one item, so `::x > #a`
+on `string#*` gives `a` from every item; a type with no `#` is addressed only
+whole, `::x`. On a node type the first `#` is the node's own ID and each later
+one a pseudo-node: in `button##`, `::actions > #danger > #save` is a
+pseudo-node, then the button; in `button#*` IDs are unique per group only, and
+`::actions > #save` gives every group's.
+
+Open: a nested child node's ref ID, as `button#*`'s IDs repeat across groups.
+Proposed, not settled: refs and relations take a single `*`, never nested, an
+`invalid-type` otherwise.
+
+A rule writes a nested collection by commas, one more per level, counting from
+the innermost, `,` splitting its items or entries, `,,` the level holding it,
+and so on; a space only joins a key to its value, one key per hash level. One
+level stays as today, `aliases: "a", "b";`, `texts: "k" "v", "k2" "v2";`:
+
+```css
+locale { rows: "a", "b",, "c"; }                         /* string**: [["a", "b"], ["c"]] */
+locale { cube: "a",, "b",,, "c"; }                       /* string***: [[["a"], ["b"]], [["c"]]] */
+locale { pages: "k1" "v1", "k2" "v2",, "k3" "v3"; }      /* string#*: [{ "k1": "v1", "k2": "v2" }, { "k3": "v3" }] */
+locale { groups: "a" "x", "y",, "b" "z"; }               /* string*#: { "a": ["x", "y"], "b": ["z"] } */
+locale { nested: "a" "b" "x", "c" "y",, "d" "e" "z"; }   /* string##: { "a": { "b": "x", "c": "y" }, "d": { "e": "z" } } */
+```
+
+A call's arguments split the same way, and a call applies at the level where it
+stands: an entry's value can be one, working on what that key holds, and
+`remove()` on a hash takes keys out:
+
+```css
+locale { rows: append("d", "e",, "f"); }   /* adds ["d", "e"] and ["f"] */
+locale { rows: remove("c"); }              /* takes out every list equal to ["c"] */
+locale { groups: "a" append("z"); }        /* adds "z" to key a's list */
+locale { groups: "a" remove("x"); }        /* takes "x" out of key a's list */
+locale { texts: remove("a"); }             /* takes key a out of a hash */
+```
+
+None of it is in lang/ yet: write the spec first, settling what's open, then
+build it.
+
 ## ctt: Defaults
 
 `!default` on a declaration, editing only if still empty

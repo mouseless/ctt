@@ -18,7 +18,13 @@ module Ctt::Output
     #
     # It stops at `limit` lines: what's left isn't built, and a name cut short
     # loses its rule count, so it gets no note.
-    def inspect(question : Question, nodes : Array(Domain::Node), pseudo : String?, limit : Int32 = LIMIT) : Answer
+    def inspect(
+      question : Question,
+      nodes : Array(Domain::Node),
+      pseudo : String?,
+      limit : Int32 = LIMIT,
+      entries : Array(Entry) = [] of Entry,
+    ) : Answer
       asked = pseudo
       left = limit
       answers = [] of NodeAnswer
@@ -42,8 +48,32 @@ module Ctt::Output
         end
         answers << NodeAnswer.new(node, kept)
       end
+      entries.group_by(&.node).each do |node, of_node|
+        answers << NodeAnswer.new(node, of_node.map { |entry| entry_answer(entry) })
+      end
 
       Answer.new(question, answers)
+    end
+
+    # A hash's entry, `texts > #greeting`, as one value: the hash's changes
+    # that touched its key, each line holding the key's value then, and
+    # those that emptied or removed the hash.
+    private def entry_answer(entry : Entry) : NameAnswer
+      node = entry.node
+      touched = @trace.entries(node).select { |traced| same?(traced.subject, entry.field) }
+      lines = history(touched.compact_map { |traced| keyed(traced, entry.key) }, false, false)
+      name = "#{Domain::Naming.kebab(entry.field)} > ##{Domain::Naming.selector_name(entry.key)}"
+      has = node.json[entry.field]?.try(&.as_h?).try(&.has_key?(entry.key)) || false
+
+      NameAnswer.new(name, has, nil, lines, true)
+    end
+
+    private def keyed(traced : Transforming::TraceEntry, key : String) : Transforming::TraceEntry?
+      value = traced.value.try { |text| JSON.parse(text) } || return traced
+      hash = value.as_h? || return traced
+      return traced if hash.empty?
+
+      hash[key]?.try { |held| traced.copy_with(value: held.to_json) }
     end
 
     # The nodes a rule touched, each with the full history of every name it

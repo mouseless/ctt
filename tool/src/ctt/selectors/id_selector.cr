@@ -23,6 +23,12 @@ module Ctt::Selectors
       node.given_id_key == id
     end
 
+    # A hash's key, as a given ID matches: as names match, or in backticks
+    # whole.
+    def key?(key : String) : Bool
+      exact? ? key == name : Domain::Names.id(key) == id
+    end
+
     def failure(node : Domain::Node) : Miss
       own = node.id
       shown = own.generated? ? node.shown_id : Domain::Naming.kebab(own.text)

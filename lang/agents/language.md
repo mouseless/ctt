@@ -173,6 +173,8 @@ warns where `.x` meets a value, skipping that node type.
 | `type.entity method#delete`  | a space: a node at any depth under another      |
 | `type > ui-route`, `::x > *` | `>`: one step to a child node                   |
 | `type::sort-by -> property`  | `->`: one step across a ref                     |
+| `::texts > #key`, `> #key`   | a hash's entry, by its key, through its hash or |
+|                              | from its node; declarations skip it             |
 | `a, b`                       | either; each selector its own path in `inspect` |
 | `& > method`, `&.query`      | `&`: the parent rule's node, in a nested rule   |
 

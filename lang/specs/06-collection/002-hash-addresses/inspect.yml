@@ -1,0 +1,33 @@
+- command: "cttt inspect source 'node#hashed::texts > #greeting'"
+  expected:
+  - nodes:
+    - node: Hashed
+      names:
+      - name: "texts > #greeting"
+        history:
+        - standing: true
+          action: edit
+          result: applied
+          value: Hi
+        - standing: false
+          action: init
+          result: applied
+          value: Hello
+- command: "cttt inspect source 'node#hashed::texts > #`Order Line`'"
+  expected:
+  - nodes:
+    - node: Hashed
+      names:
+      - name: "texts > #`Order Line`"
+        history:
+        - standing: true
+          action: init
+          result: applied
+          value: Line
+- command: "cttt inspect source 'node#hashed > #greeting'"
+  expected:
+  - nodes:
+    - node: Hashed
+      names:
+      - name: "texts > #greeting"
+      - name: "labels > #greeting"

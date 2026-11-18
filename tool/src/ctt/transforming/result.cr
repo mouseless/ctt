@@ -48,9 +48,9 @@ module Ctt::Transforming
         return explainer.inspect_rule(question, rule_at(at))
       end
 
-      pseudo, nodes = nodes(question)
+      pseudo, nodes, entries = nodes(question)
       judged = @replay.try(&.trace(nodes)) if question.misses
-      hinted(explainer(judged).inspect(question, nodes, pseudo, limit))
+      hinted(explainer(judged).inspect(question, nodes, pseudo, limit, entries))
     end
 
     # `file:line:column`, a rule's location: what a selector, whose node types start
@@ -72,11 +72,11 @@ module Ctt::Transforming
     # The attribute the pseudo-node names, and the nodes. A ref ID
     # names every node with it, overloads included. A selector that doesn't
     # parse but is a node's ref ID fails with a hint at `--id`.
-    private def nodes(question : Output::Question) : {String?, Array(Domain::Node)}
+    private def nodes(question : Output::Question) : {String?, Array(Domain::Node), Array(Output::Entry)}
       if question.id
         ref_id, _, pseudo = question.selector.partition(PSEUDO)
 
-        return {pseudo.presence, by_ref_id(ref_id)}
+        return {pseudo.presence, by_ref_id(ref_id), [] of Output::Entry}
       end
 
       selector = begin
@@ -89,7 +89,29 @@ module Ctt::Transforming
 
       found = @tree.nodes.select { |node| node.attached? && selector.matches?(node) }
 
-      {selector.compounds.last.pseudo_node.try(&.name), found}
+      {selector.compounds.last.pseudo_node.try(&.name), found, entries(selector)}
+    end
+
+    # A selector ending on `> #key`, after a node or its hash's `::x`, names
+    # that hash's entries too, in every hash of values or marks the node has
+    # when it names none.
+    private def entries(selector : Syntax::Selector) : Array(Output::Entry)
+      last = selector.compounds.last
+      key = last.simple_selectors.first?.as?(Selectors::IdSelector)
+      alone = last.simple_selectors.size == 1 && last.pseudo_node.nil? && last.combinator.is_a?(Syntax::Child)
+      return [] of Output::Entry unless key && alone && selector.compounds.size > 1
+
+      owner = Syntax::Selector.new(selector.compounds[0...-1], selector.text)
+      named = owner.compounds.last.pseudo_node.try(&.name)
+      @tree.nodes.select { |node| node.attached? && owner.matches?(node) }.flat_map do |node|
+        node_type = node.node_type
+        fields = named ? [node_type.field(named)].compact : node_type.hashes
+        fields.select { |field| node_type.hash?(field) && !node_type.list?(field) }.flat_map do |field|
+          keys = node.json[field]?.try(&.as_h?).try(&.keys) || [] of String
+
+          keys.select { |found| key.key?(found) }.map { |found| Output::Entry.new(node, field, found) }
+        end
+      end
     end
 
     # Nothing matched: a selector that is a node's ref ID hints at `--id`, and
@@ -128,12 +150,7 @@ module Ctt::Transforming
     # An ID as a selector writes it: kebab-cased where that finds it, a
     # generated one whole, anything else in backticks.
     private def name(id : Domain::Id) : String
-      return id.text if id.generated?
-
-      kebab = Domain::Naming.kebab(id.text)
-      return kebab if kebab.matches?(/\A[a-z][a-z0-9-]*\z/) && Domain::Naming.key(kebab) == Domain::Naming.key(id.text)
-
-      "`#{id.text}`"
+      id.generated? ? id.text : Domain::Naming.selector_name(id.text)
     end
 
     private def id_hint(question : Output::Question) : Diagnostics::AskInspect

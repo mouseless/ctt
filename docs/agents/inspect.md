@@ -9,7 +9,8 @@
   for every node, each with its `type`, or with `--id` a [ref
   ID](../../lang/tree.md#ref-id), `Order/Cancel`. A pseudo-node ending it picks
   one attribute, even on a node lacking it: `'method#cancel::dangerous'`,
-  `'type#order > ui-route::path'`. A rule's location in place of the selector,
+  `'type#order > ui-route::path'`, and a hash's entry after it, one entry:
+  `'type#order::l > #page-title'`. A rule's location in place of the selector,
   `cttt inspect source rules/base.ctts:8:3`, answers for what that rule touched;
   the pass is always given.
 
@@ -56,8 +57,9 @@ answers:
 ```
 
 - `node`: the ref ID, for `--id`; `type`: its node type. `name`: an attribute,
-  or one inside a child node (`ui-route.path`). `has`: whether the node has it
-  after the run; `declared: false`: its node type doesn't have it at all.
+  one inside a child node (`ui-route.path`), or a hash's entry, as the selector
+  writes it (`texts > #greeting`). `has`: whether the node has it after the run;
+  `declared: false`: its node type doesn't have it at all.
 - `history`: newest first. The first `standing: true` entry won; an entry it
   overrode, and every miss, has `standing: false`.
 - `action`: `add`, `remove`, `edit` (with `value`), or `init` for what the tree
