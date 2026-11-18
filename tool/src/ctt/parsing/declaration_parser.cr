@@ -22,7 +22,7 @@ module Ctt::Parsing
     def initialize(@parsers : ParserRegistry)
     end
 
-    # A declaration; a node's, `ui-route: !theme { ... }`, stops at its `{`,
+    # A declaration; a node's, `ui-route: !derived { ... }`, stops at its `{`,
     # whose block is a rule of its own.
     def parse : Syntax::Declaration
       property = cursor.expect_name

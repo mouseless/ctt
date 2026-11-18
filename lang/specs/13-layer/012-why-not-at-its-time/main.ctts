@@ -27,7 +27,7 @@
 
   node { flag: true; }
 
-  node.tagged { marked: auto; }   /* runs in main, before theme tags the node */
+  node.tagged { marked: auto; }   /* runs in main, before derived tags the node */
 
-  node !theme { tagged: auto; }
+  node !derived { tagged: auto; }
 }

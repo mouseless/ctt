@@ -10,10 +10,10 @@
           result: applied
           value: false
           rule:
-            order: 'T~O+0000'
+            order: 'D~O+0000'
         - standing: false
           action: edit
           result: applied
           value: true
           rule:
-            order: 'T~B+4990'
+            order: 'D~B+4990'

@@ -325,21 +325,16 @@
 //   }
 //
 //   error-page {
-//     error-infos: error-infos;
+//     error-infos: error-info#;   /* keyed by status code, e.g. `403` */
 //     footer-info: string?;
 //     safe-links: any*;
 //     safe-links-message: string?;
 //
-//     /* keyed by status code, e.g. `403` */
-//     error-infos {
-//       any: error-info;
-//
-//       error-info {
-//         title: string;
-//         message: string;
-//         show-safe-links: boolean?;
-//         custom-message: boolean?;
-//       }
+//     error-info {
+//       title: string;
+//       message: string;
+//       show-safe-links: boolean?;
+//       custom-message: boolean?;
 //     }
 //   }
 //

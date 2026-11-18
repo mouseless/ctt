@@ -40,7 +40,7 @@ module Ctt::Syntax
   # `ref(property)`
   record RefType, node_type : String, position : Position
 
-  # `theme { index: after(main); }`, on the axis it's under.
+  # `derived { index: after(main); }`, on the axis it's under.
   record LayerEntry, axis : String, name : String, position : Position, index : LayerIndex
 
   # Each kind a record of its own, so `Layers` places each by an overload of

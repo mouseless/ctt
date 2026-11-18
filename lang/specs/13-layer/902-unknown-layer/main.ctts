@@ -5,5 +5,5 @@
 @import source schema "../../source.schema.json";
 
 @source {
-  node !them { flag: true; }
+  node !derive { flag: true; }
 }

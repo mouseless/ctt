@@ -4,7 +4,15 @@
    confirm. */
 
 // waits for: map and target rules, content, positions, :not(), :has(),
-// :is(), attr(), add()
+// :is(), attr(), keyed lists, selected values
+// @source !theme {
+//   :root {
+//     l:
+//       "confirm message" "Are you sure?",
+//       "save button label" "Save",
+//       "cancel button label" "Cancel";
+//   }
+// }
 // @target !theme {
 //   *::actions(.ui-action) { content: button; }
 //   *::actions > button:method.ui-route {
@@ -29,16 +37,16 @@
 //   button > button--dialog > text {
 //     data: computed-data {
 //       composable: "useLocalization";
-//       options: add(--locale-keys, "Are you sure?");
+//       options: select(:root::l(#`confirm message`));
 //     }
 //   }
 //   button:method:has(> parameter) > button--dialog { form: simple-form; }
 //   ::submit > button { severity: "primary"; }
 //   ::submit > button:method.api-action([http-method="DELETE"]) { severity: "danger"; }
-//   form-page::submit > button { label: add(--locale-keys, "Save"); }
+//   form-page::submit > button { label: select(:root::l(#`save button label`)); }
 //   button > button--dialog { cancel: auto; }
 //   ::cancel > button {
-//     label: add(--locale-keys, "Cancel");
+//     label: select(:root::l(#`cancel button label`));
 //     variant: "text";
 //     action: none;
 //   }
@@ -50,13 +58,16 @@
 // waits for: excluding by an ancestor (U11): the icons skip buttons inside a
 // form page
 
-// waits for: map and target rules, a named position (U10), content, add():
-// a form page's title gets a back button for its own method, labeled Back,
-// redirecting back
+// waits for: map and target rules, a named position (U10), content, keyed
+// lists, selected values: a form page's title gets a back button for its own
+// method, labeled Back, redirecting back
+// @source !theme {
+//   :root { l: "back button label" "Back"; }
+// }
 // @target !theme {
 //   form-page page-title::actions(back) {
 //     content: button {
-//       label: add(--locale-keys, "Back");
+//       label: select(:root::l(#`back button label`));
 //       variant: "text";
 //       action: local-action { composable: "useRedirect"; options: { "back": true }; }
 //     }

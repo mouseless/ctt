@@ -2,14 +2,17 @@
    ComponentGenerator<DataTable>, see PLAN.md). */
 
 // waits for: map and target rules, content, custom properties, #(...),
-// attr(), add(), the list functions, !default
+// attr(), keyed lists, selected values, the list functions, !default
+// @source !theme {
+//   property.ui-data { l: "column title" attr(label of attr(ui-data)); }
+// }
 // @target !theme {
 //   data-table:method {
 //     rows: 5;
 //     paginator: true;
 //   }
 //   data-table::columns > data-table--column:property.ui-data {
-//     title: add(--locale-keys, attr(label of attr(ui-data)));
+//     title: select(::l(#`column title`));
 //     exportable: true;
 //   }
 //   /* on a locatable's own page, a column pointing back to it hides */

@@ -7,12 +7,12 @@
 @source tree {
   "nodes": [
     { "id": "Plain" },
-    { "id": "Themed" }
+    { "id": "Derived" }
   ]
 }
 
 @source {
-  node#themed !theme { flag: false; }
+  node#derived !derived { flag: false; }
 
   node { flag: true; }
 }

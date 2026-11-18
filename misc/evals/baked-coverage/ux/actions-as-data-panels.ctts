@@ -2,16 +2,20 @@
    titled by its name; a GET action's parameters are its inputs, labeled
    floating on. */
 
-// waits for: map and target rules, content, attr(), add(), the text
-// functions, !default
+// waits for: map and target rules, content, attr(), keyed lists, selected
+// values, the text functions, !default
+// @source !theme {
+//   method { l: "data panel title" attr(name); }
+//   method > parameter { l: "input label" title(attr(name)); }
+// }
 // @target !theme {
 //   ::contents > content:method::content { content: data-panel; }
-//   data-panel:method { title: add(--locale-keys, attr(name)); }
+//   data-panel:method { title: select(::l(#`data panel title`)); }
 //   data-panel::inputs > input > *:parameter {
 //     label: {
 //       mode: "float";
 //       variant: "on";
-//       text: add(--locale-keys, title(attr(name))) !default;
+//       text: select(::l(#`input label`)) !default;
 //     }
 //   }
 // }

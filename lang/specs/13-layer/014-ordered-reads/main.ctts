@@ -36,7 +36,7 @@
   node[kept] !-10 { note: "earlier"; }  /* a configure before the configure below: sees the tree's kept */
   node { kept: "rule"; }
 
-  node[rank] !theme { ranked: auto; }   /* a build in a later tier, after main configures: sees rank */
+  node[rank] !derived { ranked: auto; }   /* a build in a later tier, after main configures: sees rank */
   node { rank: 1; }
 
   node[aliases~="tree"] !-10 { counted: true; }     /* a list's lookup before the write below */

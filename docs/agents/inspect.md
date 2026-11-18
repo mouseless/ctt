@@ -79,7 +79,7 @@ answers:
 ## Order
 
 `order` is when the rule ran; the later one wins. `M±B+0000` is the tier's first
-letter (`M` main, `T` theme), the phase (`±` build, `~` configure), the level's
-first letter (`B` base, `O` override) and a signed position (`min` is `-4990`,
-`max` `+4989`). `???+0005` is `!global +5`. Equal orders: the later sheet in
-require order, then the later line ([layer](../../lang/layer.md)).
+letter (`M` main, `D` derived), the phase (`±` build, `~` configure), the
+level's first letter (`B` base, `O` override) and a signed position (`min` is
+`-4990`, `max` `+4989`). `???+0005` is `!global +5`. Equal orders: the later
+sheet in require order, then the later line ([layer](../../lang/layer.md)).

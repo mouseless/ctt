@@ -6,19 +6,19 @@
 
 @layer {
   tier {
-    main { index: after(theme); }
+    main { index: after(derived); }
   }
 }
 
 @source tree {
   "nodes": [
     { "id": "Plain" },
-    { "id": "Themed" }
+    { "id": "Derived" }
   ]
 }
 
 @source {
-  node#themed !theme { flag: false; }
+  node#derived !derived { flag: false; }
 
-  node { flag: true; }   /* main runs after theme now */
+  node { flag: true; }   /* main runs after derived now */
 }

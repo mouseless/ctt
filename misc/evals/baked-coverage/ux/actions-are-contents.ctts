@@ -9,12 +9,12 @@
 // }
 
 // waits for: map and target rules, grouping positions (U6), :not(), attr(),
-// the text functions, a group's names as a node (abstractions.ctts)
+// the text functions, a group's names, keyed (abstractions.ctts)
 // /* group-by() stands for U6: a position per key, its second argument read
-//    on each node; part(key) gives a position's key, part(content) its nodes */
+//    on each node; part(key) gives a position's key, content() its nodes */
 // @map !theme {
 //   tabbed-page:type {
-//     tabs: group-by(select(> method.api-action([http-method="GET"]):not(.initializer)), kebab(attr(tab of attr(names of attr(group)))));
+//     tabs: group-by(select(> method.api-action([http-method="GET"]):not(.initializer)), kebab(select(> group::names(#tab))));
 //   }
-//   tabbed-page::tabs > tab { contents: part(content); }
+//   tabbed-page::tabs > tab { contents: content(); }
 // }

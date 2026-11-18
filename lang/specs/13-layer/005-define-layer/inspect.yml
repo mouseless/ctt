@@ -17,7 +17,7 @@
           value: true
           rule:
             order: 'M~B+0000'
-    - node: Themed
+    - node: Derived
       names:
       - name: flag
         history:
@@ -26,7 +26,7 @@
           result: applied
           value: true
           rule:
-            order: 'T~B+0000'
+            order: 'D~B+0000'
         - standing: false
           action: edit
           result: applied
@@ -54,7 +54,7 @@
           result: applied
           value: true
           rule:
-            order: 'T~B+0000'
+            order: 'D~B+0000'
         - standing: false
           action: edit
           result: applied

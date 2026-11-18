@@ -194,7 +194,7 @@ Built only when a target rule gives it a node type, or `auto`, which asks for it
 and leaves the node type to another rule, as a required `any` does:
 
 ```css
-@layer { tier { theme { index: after(main); } } }
+@layer { tier { derived { index: after(main); } } }
 
 @target schema {
   page { aside: any?; }
@@ -204,7 +204,7 @@ and leaves the node type to another rule, as a required `any` does:
 @target {
   page.entity { aside: badge { text: "entity"; } }
   page.query { aside: auto; }           /* a feature: there is an aside */
-  page.query { aside: badge !theme; }   /* a theme: which one */
+  page.query { aside: badge !derived; } /* derived: which one */
 }
 ```
 

@@ -11,27 +11,34 @@
    its `route`, a node the routes would need. */
 
 @source {
-  // waits for: rel(), attr(), custom properties, from-keys(), a ui-route's
-  // params (abstractions.ctts)
+  // waits for: rel(), attr(), custom properties, keyed list writes, a
+  // ui-route's params (abstractions.ctts)
   // /* a dynamic route's [id] param is the id property's route parameter
-  //    name; from-keys() with none gives each key itself */
+  //    name, its own value */
   // type[id-property] !infra {
   //   --id-parameter: attr(route-name of attr(id-property of attr(id-property)));
   //
   //   > ui-route[path*="[id]"] {
-  //     params: from-keys(var(--id-parameter), none);
+  //     params: var(--id-parameter) var(--id-parameter);
   //   }
   // }
 }
 
 // waits for: map and target rules, routes (U12), content, :is(), attr(),
-// add(), !default
+// keyed lists, selected values, !default
+// @source !theme {
+//   type {
+//     l:
+//       "page title" attr(title of attr(route)),
+//       "page description" attr(description of attr(route));
+//   }
+// }
 // @target !theme {
 //   page:type::content { content: simple-page; }   /* or tabbed-page, as its route says */
 //   :is(simple-page, tabbed-page):type !min { title: page-title; }
 //   page-title:type !min {
-//     data: add(--locale-keys, attr(title of attr(route)));
-//     description: add(--locale-keys, attr(description of attr(route)));
+//     data: select(::l(#`page title`));
+//     description: select(::l(#`page description`));
 //   }
 //   page page-title:type { icon: avatar; }   /* when the route has an icon */
 //   page page-title::icon > avatar {
@@ -61,13 +68,16 @@
 // }
 
 // waits for: map and target rules, data built from a list (U4): inline
-// data's value is json, which map rules can't fill; attr(), add(), the text
-// and list functions
+// data's value is json, which map rules can't fill; attr(), keyed lists,
+// selected values, the text and list functions
 // /* an enum's data is its values, each labeled Type.Value, localized */
+// @source !theme {
+//   enum-value { l: "label" concat(attr(name of attr(type)), ".", attr(name)); }
+// }
 // @target !theme {
 //   *:type[is-enum] !min { data: inline-data; }
 //   *:type[is-enum] > inline-data::value > *:enum-value !min {
-//     label: add(--locale-keys, concat(attr(name of attr(type)), ".", attr(name)));
+//     label: select(::l(#label));
 //     value: camel(attr(name));
 //   }
 // }
@@ -114,7 +124,7 @@
 // }
 
 // waits for: map and target rules, attr(); the enum's Type.Value keys reach
-// the locale files through add(), whether or not its data is built
+// the locale files through its values' `l`, whether or not its data is built
 // @target !theme {
 //   tag:type[is-enum] !min {
 //     localization-prefix: attr(name);
@@ -122,14 +132,22 @@
 //   }
 // }
 
-// waits for: map and target rules, attr(), add(), the text functions
+// waits for: map and target rules, attr(), keyed lists, selected values, the
+// text functions
+// @source !theme {
+//   property {
+//     l:
+//       "field label" title(attr(name)),
+//       "dialog header" title(attr(name));
+//   }
+// }
 // @target !theme {
 //   data-table--column:property.ui-data !min { key: attr(prop of attr(ui-data)); }
 //   fieldset--field:property !min {
 //     key: camel(attr(name));
-//     label: add(--locale-keys, title(attr(name)));
+//     label: select(::l(#`field label`));
 //   }
-//   dialog:property !min { header: add(--locale-keys, title(attr(name))); }
+//   dialog:property !min { header: select(::l(#`dialog header`)); }
 // }
 
 /* Theme.Default, methods. A method's remote data and action go to its API
@@ -197,7 +215,15 @@
 //   }
 // }
 
-// waits for: map and target rules, routes (U12), content, attr(), add()
+// waits for: map and target rules, routes (U12), content, attr(), keyed
+// lists, selected values
+// @source !theme {
+//   method {
+//     l:
+//       "page title" attr(title of attr(route)),
+//       "page description" attr(description of attr(route));
+//   }
+// }
 // @target !theme {
 //   page:method::content { content: form-page; }   /* as its route says */
 //   form-page:method !min {
@@ -205,24 +231,35 @@
 //     action: remote-action;
 //   }
 //   page-title:method {
-//     data: add(--locale-keys, attr(title of attr(route)));
-//     description: add(--locale-keys, attr(description of attr(route)));
+//     data: select(::l(#`page title`));
+//     description: select(::l(#`page description`));
 //   }
 // }
 
-// waits for: map and target rules, attr(), add()
+// waits for: map and target rules, attr(), keyed lists, selected values
+// @source !theme {
+//   method { l: "data panel title" attr(name); }
+// }
 // @target !theme {
 //   data-panel:method !min {
-//     title: add(--locale-keys, attr(name));
+//     title: select(::l(#`data panel title`));
 //     localize-title: true;
 //   }
 //   data-container::actions > button !min { size: "small"; }
 // }
 
 // waits for: map and target rules, composites (README's open spec
-// questions), content, attr(), add(), the list functions
+// questions), content, attr(), keyed lists, selected values, the list
+// functions
 // /* a data table's data is its method's; inline or computed data, where a
 //    rule adds one, wins over remote */
+// @source !theme {
+//   method {
+//     l:
+//       "export file name" concat(attr(name), ".ExportFileName"),
+//       "footer label" concat(attr(name), ".FooterLabel");
+//   }
+// }
 // @target !theme {
 //   data-table:method !min { data: remote-data; }
 //   data-table:method::actions > data-table--column !min {
@@ -232,55 +269,65 @@
 //   data-table:method !min {
 //     export-options: {
 //       csv-separator: ";";
-//       file-name: add(--locale-keys, concat(attr(name), ".ExportFileName"));
+//       file-name: select(::l(#`export file name`));
 //     }
 //   }
 //   data-table:method::footer-template > data-table--footer !min {
-//     label: add(--locale-keys, concat(attr(name), ".FooterLabel"));
+//     label: select(::l(#`footer label`));
 //   }
 // }
 
-// waits for: map and target rules, :not(), :has(), attr(), add(), the text
-// functions
+// waits for: map and target rules, :not(), :has(), attr(), keyed lists,
+// selected values, the text functions
 // /* a button is titled by its method; with a form in its dialog it only
 //    publishes, as the form submits. A dialog shows the method's form, or
 //    its content when there is none (one of them, or the build fails), with a
 //    submit button for content */
+// @source !theme {
+//   method {
+//     l:
+//       "button label" title(attr(name)),
+//       "dialog header" title(attr(name));
+//   }
+// }
 // @target !theme {
-//   button:method !min { label: add(--locale-keys, title(attr(name))); }
+//   button:method !min { label: select(::l(#`button label`)); }
 //   button:method:not(.ui-route):has(> parameter) !min {
 //     action: publish-action {
 //       event: kebab(attr(name));
 //       empty: true;
 //     }
 //   }
-//   button:method > button--dialog !min { header: add(--locale-keys, title(attr(name))); }
+//   button:method > button--dialog !min { header: select(::l(#`dialog header`)); }
 //   button:method:not(:has(> parameter)) > button--dialog !min { submit: auto; }
 // }
 
-// waits for: map and target rules, content, :not(), attr(), add(), the text
-// functions
+// waits for: map and target rules, content, :not(), attr(), keyed lists,
+// selected values, the text functions
 // /* a non-GET action among the contents is a simple form, titled, with its
 //    parameters as inputs */
+// @source !theme {
+//   method { l: "form title" title(attr(name)); }
+// }
 // @target !theme {
 //   ::contents > content:method:not(.api-action([http-method="GET"]))::content { content: simple-form; }
 //   simple-form:method !min { action: remote-action; }
-//   ::contents > content > simple-form:method { title: add(--locale-keys, title(attr(name))); }
+//   ::contents > content > simple-form:method { title: select(::l(#`form title`)); }
 // }
 // @map !theme {
 //   simple-form:method !min { inputs: select(> parameter); }
 // }
 
 // waits for: map and target rules, grouping positions (U6), attr(), add(),
-// the text functions, a group's names as a node (abstractions.ctts)
+// the text functions, a group's names, keyed (abstractions.ctts)
 // /* a form page's sections group its parameters by their Section group
 //    name, each a list of input groups; group-by() as in
 //    ux/actions-are-contents.ctts */
 // @map !theme {
 //   form-page:method !min {
-//     sections: group-by(select(> parameter), attr(section of attr(names of attr(group))));
+//     sections: group-by(select(> parameter), select(> group::names(#section)));
 //   }
-//   form-page::sections > form-page--section { input-groups: part(content); }
+//   form-page::sections > form-page--section { input-groups: content(); }
 // }
 // @target !theme {
 //   form-page::sections > form-page--section !min {
@@ -294,15 +341,16 @@
    position, and a select gets its type's data, an enum's options, from the
    type rule above. */
 @source {
-  // waits for: attr(), a group's names as a node (abstractions.ctts)
+  // waits for: attr(), keyed list writes, a group's names, keyed
+  // (abstractions.ctts)
   // /* a parameter's input group is its own, by default */
   // method > parameter > group {
-  //   names: { input-group: attr(name of attr(parameter of attr(group))); }
+  //   names: "input-group" attr(name of attr(parameter of attr(group)));
   // }
 }
 
 // waits for: map and target rules, grouping positions (U6), :scope, attr(),
-// a group's names as a node (abstractions.ctts)
+// a group's names, keyed (abstractions.ctts)
 // /* a form page's input group holds its parameter's input */
 // @map !theme {
 //   form-page::sections > form-page--section::input-groups > form-page--input-group:parameter.api-parameter !min {
@@ -311,7 +359,7 @@
 // }
 // @target !theme {
 //   form-page--input-group:parameter.api-parameter !min {
-//     key: attr(input-group of attr(names of attr(group)));
+//     key: select(> group::names(#input-group));
 //   }
 // }
 
@@ -381,30 +429,42 @@
    model's severity attributes; the component exports are runtime. */
 
 // waits for: map and target rules, routes and an app root (U12), content,
-// :root, add()
+// :root, keyed lists, keyed list writes, selected values
+// @source !theme {
+//   :root {
+//     l:
+//       "403 title" "Access Denied",
+//       "403 message" "You do not have the permission to view the address or data specified.",
+//       "404 title" "Page Not Found",
+//       "404 message" "The page you want to view is either deleted or outdated.",
+//       "500 title" "Unexpected Error",
+//       "500 message" "Please contact system administrator.",
+//       "999 title" "Application Error",
+//       "999 message" "Please contact system administrator.";
+//   }
+// }
 // @target !theme {
 //   app {
 //     error: error-page {
-//       error-infos: {
-//         `403`: {
-//           title: add(--locale-keys, "Access Denied");
-//           message: add(--locale-keys, "You do not have the permission to view the address or data specified.");
+//       error-infos:
+//         "403" {
+//           title: select(:root::l(#`403 title`));
+//           message: select(:root::l(#`403 message`));
 //           show-safe-links: true;
-//         }
-//         `404`: {
-//           title: add(--locale-keys, "Page Not Found");
-//           message: add(--locale-keys, "The page you want to view is either deleted or outdated.");
+//         },
+//         "404" {
+//           title: select(:root::l(#`404 title`));
+//           message: select(:root::l(#`404 message`));
 //           show-safe-links: true;
-//         }
-//         `500`: {
-//           title: add(--locale-keys, "Unexpected Error");
-//           message: add(--locale-keys, "Please contact system administrator.");
-//         }
-//         `999`: {
-//           title: add(--locale-keys, "Application Error");
-//           message: add(--locale-keys, "Please contact system administrator.");
-//         }
-//       }
+//         },
+//         "500" {
+//           title: select(:root::l(#`500 title`));
+//           message: select(:root::l(#`500 message`));
+//         },
+//         "999" {
+//           title: select(:root::l(#`999 title`));
+//           message: select(:root::l(#`999 message`));
+//         };
 //       data: computed-data { composable: "useNuxtError"; }
 //     }
 //   }
@@ -421,9 +481,16 @@
 // }
 
 // waits for: map and target rules, routes (U12), :not(), :root, attr(),
-// add()
+// keyed lists, selected values
 // /* the default layout: a side menu of the routes marked for it, and a
 //    header with every enabled route; and a modal layout */
+// @source !theme {
+//   route {
+//     l:
+//       "side menu title" attr(side-menu-title),
+//       "header title" attr(header-title);
+//   }
+// }
 // @target !theme {
 //   layout#default {
 //     side-menu: side-menu { data: computed-data { composable: "useNuxtRoute"; } }
@@ -432,11 +499,11 @@
 //   side-menu::menu > side-menu--item {
 //     route: attr(path);
 //     icon: attr(icon);
-//     title: add(--locale-keys, attr(side-menu-title));
+//     title: select(::l(#`side menu title`));
 //   }
 //   header::sitemap > header--item {
 //     route: attr(path);
-//     title: add(--locale-keys, attr(header-title));
+//     title: select(::l(#`header title`));
 //     icon: attr(icon);
 //     parent-route: attr(parent-path);
 //   }
@@ -447,17 +514,25 @@
 // }
 
 // waits for: map and target rules, routes (U12), grouping positions (U6),
-// content, attr(), add()
+// content, attr(), keyed lists, selected values
 // /* a menu page links its child routes as cards; the index links every
 //    side-menu route; with sections, each is titled and the links filter */
+// @source !theme {
+//   route {
+//     l:
+//       "card title" attr(title),
+//       "card description" attr(description),
+//       "disabled reason" attr(disabled-reason);
+//   }
+// }
 // @target !theme {
 //   page:route::content { content: menu-page; }   /* as its route says */
 //   menu-page::sections > menu-page--section > filterable::content { content: card-link; }
 //   card-link:route {
 //     route: attr(path);
-//     title: add(--locale-keys, attr(title));
+//     title: select(::l(#`card title`));
 //     icon: attr(icon);
-//     description: add(--locale-keys, attr(description));
-//     disabled-reason: add(--locale-keys, attr(disabled-reason));
+//     description: select(::l(#`card description`));
+//     disabled-reason: select(::l(#`disabled reason`));
 //   }
 // }

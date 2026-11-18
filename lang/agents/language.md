@@ -236,11 +236,11 @@ A build of its own sheets needs no layers.
 
 ```cttl
 @layer {
-  tier { theme { index: after(main); } }
+  tier { derived { index: after(main); } }
   level { override { index: last; } }
 }
 
-@source !theme {
+@source !derived {
   type > ui-route { path: "x"; }
   type#order !override { entity: none; }
   type#order > ui-route { rank: 1 !+10; }
@@ -258,7 +258,7 @@ A build of its own sheets needs no layers.
   Several go together, a tier and an offset in `rank: 2 !main max;`, and
   `!global +5` ignores tier, phase and level.
 - A name alone is a tier or a level by the axis it's defined on, the built-ins
-  too: `!main` is the main tier, `!base` the base level, `!theme override` both.
+  too: `!main` is the main tier, `!base` the base level, `!derived override` both.
 - `index: first | last | after(x) | before(x);` places a layer; one naming no
   entry warns, `missing-index-entry`. `min`, `max`, `absolutemin`,
   `absolutemax`, `global` and `default` are reserved; a name on both axes is

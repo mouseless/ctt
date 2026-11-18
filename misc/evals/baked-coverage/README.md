@@ -275,7 +275,7 @@ baked's generated UI (`ui/playground/.baked/`), against the sheets:
 - **Locale.** `locale.en.json` and `locale.tr.json` hold the same 251 keys:
   142 route titles and descriptions (U12), 30 enum values (`Type.Value`), and
   79 texts: method names, titles, sections, fixed texts, export file names and
-  footer labels, each added with `add(--locale-keys, ...)`.
+  footer labels, each given as an `l` of the node it localizes.
 - **Pages.** Each page is a route's (U12); within one, what a value comes
   from is the feature that writes it, as `parents/[id].page.json` shows: the
   title's actions (Update, Delete, with RemoveChild dropped and AddChild

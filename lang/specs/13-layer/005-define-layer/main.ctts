@@ -6,7 +6,7 @@
 
 @layer {
   tier {
-    audit { index: before(theme); }
+    audit { index: before(derived); }
     unindexed {}
     redefined { index: first; }
     early { index: before(late); }   /* late isn't placed yet */
@@ -23,7 +23,7 @@
 @source tree {
   "nodes": [
     { "id": "Plain" },
-    { "id": "Themed" },
+    { "id": "Derived" },
     { "id": "Unindexed" },
     { "id": "Redefined" },
     { "id": "Early" }
@@ -31,7 +31,7 @@
 }
 
 @source {
-  node#themed, node#unindexed !theme { flag: true; }
+  node#derived, node#unindexed !derived { flag: true; }
 
   node !audit { flag: false; }
 

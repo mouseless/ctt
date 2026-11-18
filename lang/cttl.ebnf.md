@@ -120,7 +120,7 @@ role            ::= [ "," NAME ] ;
 /* Rules */
 
 /* @source, @map and @target hold their tree's rules; an order after the
-   at-rule covers every rule inside: `@source !theme { ... }`. */
+   at-rule covers every rule inside: `@source !derived { ... }`. */
 rules           ::= ( "@source" | "@map" | "@target" ) [ order ] "{" rule* "}" ;
 rule            ::= selector-list [ order ] block ;
 /* A declaration ends with ';', the last one in a block too:
@@ -133,7 +133,7 @@ block           ::= "{" ( declaration | rule | error | ";" )* "}" ;
 error           ::= "@error" STRING ";" ;
 
 /* Parts are a tier, a level and an offset, in that order, each optional but
-   one at least: `!theme override max-5`, `!+10`, `!global absolutemin`. Tier
+   one at least: `!derived override max-5`, `!+10`, `!global absolutemin`. Tier
    and level names are built in (main, base) or @layer's. `!default` is
    DEFAULT, never an order. */
 order           ::= "!" ( ( "global" | NAME [ NAME ] ) [ OFFSET ] | OFFSET ) ;

@@ -4,4 +4,4 @@ expected:
   line: 9
   column: 26
   severity: warning
-  message: "no tier 'theem', so 'audit' goes last; did you mean 'theme'?"
+  message: "no tier 'dervied', so 'audit' goes last; did you mean 'derived'?"

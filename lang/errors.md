@@ -377,20 +377,20 @@ A name defined as both a tier and a level.
 
 ```css
 @layer {
-  tier { theme { index: last; } }
-  level { theme { index: last; } }
+  tier { derived { index: last; } }
+  level { derived { index: last; } }
 }
 ```
 
 ```text
-main.ctts:3:11: error: 'theme' is already a tier; a layer is a tier or a level, not both [layer-on-both-axes]
+main.ctts:3:11: error: 'derived' is already a tier; a layer is a tier or a level, not both [layer-on-both-axes]
 ```
 
 Rename one of them:
 
 ```css
 @layer {
-  tier { theme { index: last; } }
+  tier { derived { index: last; } }
   level { styled { index: last; } }
 }
 ```
@@ -426,17 +426,17 @@ A warning: a layer's `index` `after()` or `before()` naming no entry. The entry
 goes last.
 
 ```css
-@layer { tier { theme { index: after(mian); } } }
+@layer { tier { derived { index: after(mian); } } }
 ```
 
 ```text
-main.ctts:1:38: warning: no tier 'mian', so 'theme' goes last; did you mean 'main'? [missing-index-entry]
+main.ctts:1:40: warning: no tier 'mian', so 'derived' goes last; did you mean 'main'? [missing-index-entry]
 ```
 
 Correct the name, or define the entry it names:
 
 ```css
-@layer { tier { theme { index: after(main); } } }
+@layer { tier { derived { index: after(main); } } }
 ```
 
 ## `missing-node-type`
@@ -555,13 +555,13 @@ reading first is the intent; for a build reading a configure, a later tier
 ([Layer](layer.md#run-flow)):
 
 ```css
-@layer { tier { theme { index: after(main); } } }
+@layer { tier { derived { index: after(main); } } }
 
 @source {
   class.entity method#delete !+10 { dangerous: auto; }
   class#order { entity: auto; }
   class#order { ui-route: { path: "orders"; } }
-  class ui-route[path="orders"] !theme { primary: auto; }
+  class ui-route[path="orders"] !derived { primary: auto; }
 }
 ```
 
@@ -731,7 +731,7 @@ sheet: the errors before it stand, and nothing it leaves open is one.
   class { aliases: "Sale", auto; }
   class { aliases: "Sale", remove("X"); }
   class { rank:3; }
-  class { title: "Order" !theme !default; }
+  class { title: "Order" !derived !default; }
   class[ui-data.path="x"] { entity: auto; }
   .entity { &method { dangerous: auto; } }
   class { method& { dangerous: auto; } }
@@ -750,7 +750,7 @@ main.ctts:4:25: error: calls are prefix: write 'title(…)' [syntax-error]
 main.ctts:5:28: error: 'auto' stands alone, not in a list [syntax-error]
 main.ctts:6:28: error: 'remove()' stands alone, not in a list [syntax-error]
 main.ctts:7:15: error: expected whitespace after ':' [syntax-error]
-main.ctts:8:33: error: '!default' goes before the order [syntax-error]
+main.ctts:8:35: error: '!default' goes before the order [syntax-error]
 main.ctts:9:21: error: expected ']', found '=' [syntax-error]
 main.ctts:10:14: error: write the type before '&', 'method&', not '&method' [syntax-error]
 main.ctts:11:11: error: 'class' names a node type already; 'method&' can't add one [syntax-error]
@@ -769,7 +769,7 @@ Write what the message expects where it points:
   class { aliases: "Sale"; aliases: auto; }
   class { aliases: "Sale"; aliases: remove("X"); }
   class { rank: 3; }
-  class { title: "Order" !default !theme; }
+  class { title: "Order" !default !derived; }
   class[ui-data[path="x"]] { entity: auto; }
   .entity { method& { dangerous: auto; } }
   class { method { dangerous: auto; } }
@@ -936,7 +936,7 @@ seven node types:
 @sorce { class { title: "x"; } }
 @source { clas { title: "x"; } }
 @source { slider { title: "x"; } }
-@source !them { class { title: "x"; } }
+@source !derive { class { title: "x"; } }
 ```
 
 Each [stage](#errors) stops the run, so these come over several runs, a stage
@@ -947,14 +947,14 @@ main.ctts:11:1: error: unknown at-rule '@sorce'; did you mean '@source'? [unknow
 main.ctts:2:18: error: unknown type 'strng'; did you mean 'string'? [unknown-name]
 main.ctts:12:11: error: unknown node type 'clas'; did you mean 'class'? The closest node types are class, card, list, grid and image (7 in all) [unknown-name]
 main.ctts:13:11: error: unknown node type 'slider'; the closest node types are grid, list, class, card and image (7 in all) [unknown-name]
-main.ctts:14:10: error: unknown tier or level 'them' [unknown-name]
+main.ctts:14:10: error: unknown tier or level 'derive' [unknown-name]
 ```
 
 Correct the spelling, or define the name: a node type in a [schema](schema.md),
 a tier or a level in [`@layer`](layer.md):
 
 ```css
-@layer { tier { theme { index: after(main); } } }
+@layer { tier { derived { index: after(main); } } }
 
 @source schema {
   class { title: string; }
@@ -963,7 +963,7 @@ a tier or a level in [`@layer`](layer.md):
 
 @source { class { title: "x"; } }
 @source { slider { title: "x"; } }
-@source !theme { class { title: "x"; } }
+@source !derived { class { title: "x"; } }
 ```
 
 ## `unquoted-text`

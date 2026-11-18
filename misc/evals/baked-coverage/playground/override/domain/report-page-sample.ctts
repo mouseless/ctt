@@ -2,14 +2,14 @@
    admin token on its report API; selects for some parameters; narrowed and
    collapsed contents. */
 @source {
-  // waits for: :is(), a group's names as a node (abstractions.ctts), and
+  // waits for: :is(), a group's names, keyed (abstractions.ctts), and
   // ReportPageSample in model.json
   // /* a string return, or a Task of one */
   // type#report-page-sample method:is([return-type#string], [return-type[generic-type-definition#`Task<TResult>`][generic-type-arguments#string]]) > group !override {
-  //   names: { tab: "single-value"; }
+  //   names: "tab" "single-value";
   // }
   // type#report-page-sample method[return-type[interfaces#i-enumerable]] > group !override {
-  //   names: { tab: "data-table"; }
+  //   names: "tab" "data-table";
   // }
 }
 

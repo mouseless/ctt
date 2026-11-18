@@ -2,7 +2,7 @@
 
 @layer {
   tier {
-    theme { index: after(main); }
+    derived { index: after(main); }
   }
   level {
     infra { index: first; }

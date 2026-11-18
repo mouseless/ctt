@@ -14,13 +14,13 @@
 @source tree {
   "nodes": [
     { "id": "Plain" },
-    { "id": "Themed" }
+    { "id": "Derived" }
   ]
 }
 
 @source {
-  /* themes keep nodes plain */
-  node#themed !theme { marked: none; }
+  /* derived keeps nodes plain */
+  node#derived !derived { marked: none; }
 
   node { marked: auto; }
 }

@@ -37,7 +37,7 @@ module Ctt::Parsing
       entries
     end
 
-    # `<axis> <entries>`: `tier { theme { ... } }`.
+    # `<axis> <entries>`: `tier { derived { ... } }`.
     private def parse_axis : Array(Syntax::LayerEntry)
       axis = read_word(AXES)
       open = cursor.expect(TokenKind::LeftBrace, "{")

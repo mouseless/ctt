@@ -71,14 +71,11 @@
   enum-value { severity: severity?; }
 
   group {
-    // waits for: `any` as a name
-    // names: group-names?;
+    /* Group's Names: a name per key, tab, section or input-group, which
+       rules give with calls */
+    // waits for: keyed lists
+    // names: string#;
   }
-
-  /* Group's Names: a name per key, tab, section or input-group, which rules
-     give with calls, so a node rather than json */
-  // waits for: `any` as a name
-  // group-names { any: string; }
 
   severity { level: string; }
 
@@ -132,12 +129,9 @@
 
   ui-route {
     path: string;
-    // waits for: `any` as a name (string-map below)
-    // params: string-map?;
+    // waits for: keyed lists
+    // params: string#;
   }
-
-  // waits for: `any` as a name
-  // string-map { any: string; }
 
   ui-action {
     hide-in-lists: boolean?;
@@ -152,6 +146,17 @@
      does before a query is found */
   locatable { is-async: false; }
 }
+
+// waits for: keyed lists
+// /* the texts a rule gives to localize, each a key in every locale file */
+// @source schema {
+//   l: string#;
+//   type { l: string#; }
+//   property { l: string#; }
+//   method { l: string#; }
+//   parameter { l: string#; }
+//   enum-value { l: string#; }
+// }
 
 // waits for: rel(), opposite()
 // /* The members playing a part, reached from their type as relations, each

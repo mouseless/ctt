@@ -12,7 +12,7 @@ let s:name = '\%([a-z]\|\\.\)\%([a-z0-9-]\|\\.\)*'
 
 " Later definitions win when two matches start at the same place.
 
-" A bare word in a value (`queried-by`, `theme base`, `en`): first, so every
+" A bare word in a value (`queried-by`, `derived base`, `en`): first, so every
 " other match wins over it.
 exe 'syn match cttsWord /' . s:name . '/ contained'
 

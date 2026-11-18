@@ -11,12 +11,15 @@
   type#form-sample method#new-parent { ui-route: { path: "/form-sample/parents/new"; } }
 }
 
-// waits for: map and target rules, add()
+// waits for: keyed lists, map and target rules, selected values
 // /* CSV export settings */
+// @source !theme {
+//   :root { l: "export button label" "Export as CSV"; }
+// }
 // @target !theme {
 //   data-table:method {
 //     export-options: {
-//       button-label: add(--locale-keys, "Export as CSV");
+//       button-label: select(:root::l(#`export button label`));
 //       formatter: "useCsvFormatter";
 //       append-parameters: true;
 //       parameter-separator: "_";

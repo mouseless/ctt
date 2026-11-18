@@ -17,7 +17,7 @@ describe "cttt diagnostics" do
 
     actual.code.should eq(1)
     actual.errors.should eq(
-      "main.ctts:9:26: error: no tier 'theem', so 'audit' goes last; did you mean 'theme'? [missing-index-entry]\n",
+      "main.ctts:9:26: error: no tier 'dervied', so 'audit' goes last; did you mean 'derived'? [missing-index-entry]\n",
     )
   end
 

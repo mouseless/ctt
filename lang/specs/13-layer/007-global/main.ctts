@@ -7,20 +7,20 @@
 @source tree {
   "nodes": [
     { "id": "Plain" },
-    { "id": "Themed" },
+    { "id": "Derived" },
     { "id": "Ends" }
   ]
 }
 
 @source {
-  node !global +5 { flag: false; }   /* after main base, before theme */
+  node !global +5 { flag: false; }   /* after main base, before derived */
 
   node { flag: true; }
 
-  node#themed !theme { flag: true; }
+  node#derived !derived { flag: true; }
 
-  node#ends !global max { flag: true; }                /* after theme's very last */
-  node#ends !theme override absolutemax { flag: false; }
+  node#ends !global max { flag: true; }                /* after derived's very last */
+  node#ends !derived override absolutemax { flag: false; }
   node#ends !global absolutemin { flag: false; }       /* the very first */
   node#ends !global min { flag: true; }                /* 10 after it */
   node#ends !main infra absolutemin { flag: false; }   /* main's very first, after both */

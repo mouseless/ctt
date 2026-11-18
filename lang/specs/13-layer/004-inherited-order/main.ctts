@@ -11,8 +11,8 @@
   ]
 }
 
-@source !theme {
-  node#overridden !override { flag: false; }   /* !theme override */
+@source !derived {
+  node#overridden !override { flag: false; }   /* !derived override */
 
-  node !max { flag: true; }                    /* !theme base max */
+  node !max { flag: true; }                    /* !derived base max */
 }

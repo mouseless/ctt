@@ -1,7 +1,7 @@
-- command: cttt inspect source 'node#themed'
+- command: cttt inspect source 'node#derived'
   expected:
   - nodes:
-    - node: Themed
+    - node: Derived
       names:
       - name: flag
         history:
@@ -10,7 +10,7 @@
           result: applied
           value: true
           rule:
-            order: 'T~B+0000'
+            order: 'D~B+0000'
         - standing: false
           action: edit
           result: applied
@@ -41,7 +41,7 @@
           result: applied
           value: false
           rule:
-            order: 'T~O+5000'
+            order: 'D~O+5000'
         - standing: false
           action: edit
           result: applied

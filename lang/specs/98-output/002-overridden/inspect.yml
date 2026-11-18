@@ -1,12 +1,12 @@
-- command: cttt inspect source 'node#themed'
+- command: cttt inspect source 'node#derived'
   match: exact
   expected:
   - target: source
-    selector: "node#themed"
+    selector: "node#derived"
     id: false
     misses: false
     nodes:
-    - node: Themed
+    - node: Derived
       type: node
       names:
       - name: marked
@@ -22,9 +22,9 @@
             file: main.ctts
             line: 23
             column: 3
-            order: T±B+0000
-            selectors: ["node#themed"]
-            reason: themes keep nodes plain
+            order: D±B+0000
+            selectors: ["node#derived"]
+            reason: derived keeps nodes plain
         - standing: false
           action: add
           result: applied

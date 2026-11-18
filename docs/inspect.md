@@ -109,21 +109,21 @@ M ± B +0000
 │ │ │ └─ offset: from -5000 (absolutemin) to +5000 (absolutemax)
 │ │ └─── level's first letter: B base, O override
 │ └───── phase: ± build (marks, nodes, relations), ~ configure (values)
-└─────── tier's first letter: M main, T theme
+└─────── tier's first letter: M main, D derived
 ```
 
 Compared left to right: a later tier always wins, then configure over build,
 then the later level, then the higher offset; equal orders go by sheet, then
 line.
 
-| Order      | Written as            |
-| ---------- | --------------------- |
-| `M±B+0000` | nothing, `auto`       |
-| `M~B+0000` | nothing, a value      |
-| `M±O+0000` | `!override`           |
-| `M~B+0010` | `!+10`                |
-| `T~O-4990` | `!theme override min` |
-| `???+0005` | `!global +5`          |
+| Order      | Written as              |
+| ---------- | ----------------------- |
+| `M±B+0000` | nothing, `auto`         |
+| `M~B+0000` | nothing, a value        |
+| `M±O+0000` | `!override`             |
+| `M~B+0010` | `!+10`                  |
+| `D~O-4990` | `!derived override min` |
+| `???+0005` | `!global +5`            |
 
 [Layer](../lang/layer.md) has the rules behind it.
 
@@ -171,7 +171,7 @@ $ cttt inspect target 'page#orders data-table:method'
 page#orders::component > data-panel::content > data-table#list
   (method Orders/List)
 + rows
-    T~B+0000 ~~~ 20 data-table -> rules/theme.ctts:4:3
+    D~B+0000 ~~~ 20 data-table -> rules/derived.ctts:4:3
   X M~B+0000 ~~~ 10 data-table:method -> rules/ui.ctts:20:3 X
 
 $ cttt inspect map 'page#orders data-table:method::columns'

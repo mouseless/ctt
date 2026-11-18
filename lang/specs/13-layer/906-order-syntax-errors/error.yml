@@ -22,7 +22,7 @@ expected:
 - code: syntax-error
   file: main.ctts
   line: 9
-  column: 28
+  column: 30
   message: "'!default' goes before the order"
 - code: syntax-error
   file: main.ctts

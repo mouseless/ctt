@@ -5,6 +5,6 @@ expected:
     - id: Plain
       flag: true
       children: []
-    - id: Themed
+    - id: Derived
       flag: false
       children: []
