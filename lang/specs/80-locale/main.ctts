@@ -115,6 +115,6 @@
 
 @export target tree {
   locale::texts {
-    file: concat("locale.", attr(id), ".json");
+    file: concat("locale.", var(--locale), ".json");
   }
 }

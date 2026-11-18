@@ -270,45 +270,46 @@ lang/specs/00-sheet/902-unclosed-rule/
   [lang/README.md](../lang/README.md)'s Key Concepts: `00-sheet`, `01-tree`,
   `02-schema`, `03-attribute`, `04-extension`, `05-cross-link`, `06-import`,
   `07-rule`, `08-selector`, `09-declaration`, `10-function`, `11-target`,
-  `12-export`, `13-layer`, `15-config`, then the two groups that aren't
-  concepts, last: `98-output`, the layout (below), and `99-not-supported`, what
-  isn't built yet, a case per page numbered after it (`008-selector`), mirroring
-  its warning and free to use any syntax; building a construct takes its line
-  out there and gives it a case in its concept's group. Not-supported cases stay
-  light: a construct's warning line, not every path an unbuilt syntax could
-  take, which goes when it's built. A concept with no case keeps its number free
-  (`14-transformation`). A case goes to the concept it's about. `00-sheet`
-  covers requiring sheets, so any case can share them. A fixture MUST NOT use
-  syntax no earlier group introduced; a case needing a later feature moves to
-  that group. A case before `04-extension` shows what rules did with a primitive
-  attribute, such as the shared schema's `flag`, never a mark. Refer to fixtures
-  by name. Other errors live with the feature they break, `9xx-` prefixed;
-  errors one run can report together share a case, never a case per message
-  (`03-attribute/902-declaration-errors`). A group of several parts numbers each
-  by hundreds, and its errors by tens of `9xx`: `04-extension`'s marks `0xx`,
-  child nodes `1xx` and the rest `2xx`, their errors `90x`, `91x` and `92x`.
-  **Sheet style**, in fixtures, `lang/examples/` and the docs' examples: a sheet
-  reads schema, then tree, then rules, a blank line between at-rules, but for
-  one-line imports back to back. A block puts each declaration on its own line,
-  indented, as CSS does, a single one too, when the attention is on the rule;
-  when it's on a bulk of rules, each with one declaration and its side note, a
-  block stays on one line (`node { flag: true; } /* a note */`). Two
-  declarations never share a line. Every setting and declaration ends with `;`,
-  the last one too, unless it ends with `}`, where none follows. Lists are
-  comma-separated. A comment gets a blank line before it, unless it follows a
-  `{`, a blank line or another comment; a rule's reason stays right above its
-  rule. The README's sample carries only rule reasons, as `inspect` shows them;
-  no comments on at-rules, schemas or declarations. JSON, in place or in a file,
-  is laid out to read: a node holding a list opens it on lines of its own, one
-  node per line, and a node with only attributes stays on one line
-  (`{ "id": "Id" }`). **Words**, in docs, output and code: a rule gives an
-  attribute a value, building (`auto`, a node, a ref, `none`) or configuring (a
-  primitive); a map rule fills a target attribute with source nodes. "Set" is
-  only for a setting, a custom property or an environment variable, never for
-  what a rule gives, since set means another thing in baked. Inspect's JSON
-  today: `action` is the intention (`add`, `remove`, `edit`, `init`), `result`
-  what came of it (`applied`, `unchanged`, `missed`); the migration renames them
-  after inspect's marks.
+  `12-export`, `13-layer`, `15-config`, then use cases, each a whole case across
+  concepts, its real names kept, pending until built (`80-locale`), then the two
+  groups that aren't concepts, last: `98-output`, the layout (below), and
+  `99-not-supported`, what isn't built yet, a case per page numbered after it
+  (`008-selector`), mirroring its warning and free to use any syntax; building a
+  construct takes its line out there and gives it a case in its concept's group.
+  Not-supported cases stay light: a construct's warning line, not every path an
+  unbuilt syntax could take, which goes when it's built. A concept with no case
+  keeps its number free (`14-transformation`). A case goes to the concept it's
+  about. `00-sheet` covers requiring sheets, so any case can share them. A
+  fixture MUST NOT use syntax no earlier group introduced; a case needing a
+  later feature moves to that group. A case before `04-extension` shows what
+  rules did with a primitive attribute, such as the shared schema's `flag`,
+  never a mark. Refer to fixtures by name. Other errors live with the feature
+  they break, `9xx-` prefixed; errors one run can report together share a case,
+  never a case per message (`03-attribute/902-declaration-errors`). A group of
+  several parts numbers each by hundreds, and its errors by tens of `9xx`:
+  `04-extension`'s marks `0xx`, child nodes `1xx` and the rest `2xx`, their
+  errors `90x`, `91x` and `92x`. **Sheet style**, in fixtures, `lang/examples/`
+  and the docs' examples: a sheet reads schema, then tree, then rules, a blank
+  line between at-rules, but for one-line imports back to back. A block puts
+  each declaration on its own line, indented, as CSS does, a single one too,
+  when the attention is on the rule; when it's on a bulk of rules, each with one
+  declaration and its side note, a block stays on one line
+  (`node { flag: true; } /* a note */`). Two declarations never share a line.
+  Every setting and declaration ends with `;`, the last one too, unless it ends
+  with `}`, where none follows. Lists are comma-separated. A comment gets a
+  blank line before it, unless it follows a `{`, a blank line or another
+  comment; a rule's reason stays right above its rule. The README's sample
+  carries only rule reasons, as `inspect` shows them; no comments on at-rules,
+  schemas or declarations. JSON, in place or in a file, is laid out to read: a
+  node holding a list opens it on lines of its own, one node per line, and a
+  node with only attributes stays on one line (`{ "id": "Id" }`). **Words**, in
+  docs, output and code: a rule gives an attribute a value, building (`auto`, a
+  node, a ref, `none`) or configuring (a primitive); a map rule fills a target
+  attribute with source nodes. "Set" is only for a setting, a custom property or
+  an environment variable, never for what a rule gives, since set means another
+  thing in baked. Inspect's JSON today: `action` is the intention (`add`,
+  `remove`, `edit`, `init`), `result` what came of it (`applied`, `unchanged`,
+  `missed`); the migration renames them after inspect's marks.
 
 ## Working on this repo
 

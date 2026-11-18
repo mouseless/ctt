@@ -145,8 +145,20 @@ A tree export with a path writes the whole tree to that file:
 
 With rules, each rule writes every node it matches, with everything below it. On
 the target, its selectors read each node's
-[attached source](tree.md#target-tree), as map and target rules do. A rule's
-options:
+[attached source](tree.md#target-tree), as map and target rules do, and its
+values read [custom properties](function.md#var) as the build set them:
+
+```css
+@target {
+  page { --page-name: kebab(attr(id)); }
+}
+
+@export target tree {
+  page { file: concat("pages/", var(--page-name), ".json"); }
+}
+```
+
+A rule's options:
 
 | Attribute    | Value                                       | Unless set  |
 | ------------ | ------------------------------------------- | ----------- |

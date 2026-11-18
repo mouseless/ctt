@@ -3,9 +3,12 @@
 The item in progress, from the language maturization milestone of
 [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** Built now: write the specs of its tasks, one bulk at a time,
-then build them. Every design point below is settled; specs wait for the user's
-go.
+**Pick up here:** Clear first, then Built now: write the specs of its tasks,
+one bulk at a time, then build them. Every design point below is settled;
+specs wait for the user's go.
+
+Parked 2026-11-18 without a grammar probe run: no built behaviour changed, only
+docs, the corpus's names and comments.
 
 ## ctt: Source Gaps
 
@@ -14,6 +17,15 @@ every domain and REST rule of
 [misc/evals/baked-coverage/](misc/evals/baked-coverage/README.md) can be written
 to run. Built-in functions must be enough, REST-specific ones too: cttt has no
 plugins.
+
+### Clear first
+
+- [ ] Retire any keys: `#` replaces `any` as a key, giving up an object mixing
+  fixed attributes and open keys: `::any`, `part(key)`, `from-keys()`,
+  `` `any` `` in sheet.md's names, transformation.md's Any key. attribute.md's
+  railroad already dropped it, the grammar not yet; `any` as a child node of any
+  type stays. `part()` goes with it, `content()` replacing `part(content)`
+  (`content:` writes a place, `content()` reads).
 
 ### Built now
 
@@ -45,12 +57,6 @@ locale sheet split by a comment.
 Written into lang/ now, then added to the ROADMAP item named with each, which
 builds it:
 
-- [ ] Retire any keys: `#` replaces `any` as a key, giving up an object mixing
-  fixed attributes and open keys: `::any`, `part(key)`, `from-keys()`,
-  `` `any` `` in sheet.md's names, transformation.md's Any key. attribute.md's
-  railroad already dropped it, the grammar not yet; `any` as a child node of any
-  type stays. `part()` goes with it, `content()` replacing `part(content)`
-  (`content:` writes a place, `content()` reads).
 - [ ] Selected values: `select()` ending on a pseudo-node gives its values,
   `select(:root ::l)`, and `#` on a keyed list's position tests its key,
   `select(::l(#`page title`))` (ctt: Calls).
@@ -63,8 +69,8 @@ builds it:
     `content()` its value: `page { rows: select(:root locale#fr::texts); }`,
     then `row { text: content(); }`.
   - Nodes given to a keyed list make a position per node, a target rule giving
-    each its key and value: `page::labels(:label) { content: attr(id)
-    attr(text); }`.
+    each its key and value: `page::labels(:label) { content: attr(id of
+    content()) attr(text of content()); }`.
 - [ ] Position content: `content()` gives the value a position holds, a
   source's content: `content: content() ...;` (ctt: Build the Target).
 - [ ] Value types: a data type tests a position holding a value of it, as a node
@@ -77,8 +83,8 @@ builds it:
   reads none (ctt: Calls).
 - [ ] Bare exports: `::x` exports what it holds, its key left out, in
   export.md's File: `:root::classes { file: "classes.json"; }`, `locale::texts
-  { file: concat("locale.", attr(id), ".json"); }` giving `{ "Order Line": ...
-  }` (ctt: Export Rules).
+  { file: concat("locale.", var(--locale), ".json"); }` giving `{ "Order Line":
+  ... }` (ctt: Export Rules).
 - [ ] Drop `add()`: `add(--name, value)` goes from the spec, as `l` collects
   what it did, the locale keys (ctt: Calls).
 - [ ] Rewrite the locale samples to the case's solution, `l` and the locale
