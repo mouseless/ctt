@@ -1,8 +1,8 @@
 /* Ux.FormInputsAreIftaLabel: a form's inputs label in place, unless a label
    text is already set. */
 
-// waits for: map and target rules, attr(), keyed lists, selected values, the
-// text functions, !default
+// waits for: map and target rules, selected values, the text functions,
+// !default
 // @source !theme {
 //   method > parameter { l: "input label" title(attr(name)); }
 // }

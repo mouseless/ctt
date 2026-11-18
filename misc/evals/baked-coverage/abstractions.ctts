@@ -73,8 +73,7 @@
   group {
     /* Group's Names: a name per key, tab, section or input-group, which
        rules give with calls */
-    // waits for: keyed lists
-    // names: string#;
+    names: string#;
   }
 
   severity { level: string; }
@@ -129,8 +128,7 @@
 
   ui-route {
     path: string;
-    // waits for: keyed lists
-    // params: string#;
+    params: string#;
   }
 
   ui-action {
@@ -147,16 +145,15 @@
   locatable { is-async: false; }
 }
 
-// waits for: keyed lists
-// /* the texts a rule gives to localize, each a key in every locale file */
-// @source schema {
-//   l: string#;
-//   type { l: string#; }
-//   property { l: string#; }
-//   method { l: string#; }
-//   parameter { l: string#; }
-//   enum-value { l: string#; }
-// }
+/* the texts a rule gives to localize, each a key in every locale file */
+@source schema {
+  l: string#;
+  type { l: string#; }
+  property { l: string#; }
+  method { l: string#; }
+  parameter { l: string#; }
+  enum-value { l: string#; }
+}
 
 // waits for: rel(), opposite()
 // /* The members playing a part, reached from their type as relations, each

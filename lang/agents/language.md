@@ -190,6 +190,8 @@ warns where `.x` meets a value, skipping that node type.
 | `aliases: append("a");`                | adds at the end, keeping what's there              |
 | `aliases: remove("a");`                | takes items out; `select(...)` for nodes           |
 | `aliases: empty;`                      | the type's empty value: `""`, `0`, `[]`, `{}`      |
+| `texts: "key" "value";`                | a hash entry, adding or renewing its key           |
+| `copy: attr(name, "none");`            | the node's attribute, or the fallback without one  |
 | `sort-by: first(select(property#id));` | a ref to a node                                    |
 
 ### Rules and blocks
@@ -225,8 +227,11 @@ a type its attribute doesn't take, from a rule or a tree, is `type-mismatch`:
 `select(selectors)` gives the source nodes in tree order, relative to the rule's
 node, in a ref or in `remove()`; `first()` of it gives one, none on no match.
 `remove(...)` takes strings, numbers, names, `select()` and `var()` out of a
-list; `append(...)` adds strings, numbers, names and `var()` at its end. Wrong
-arguments fail at the call, `call-failed`.
+list; `append(...)` adds strings, numbers, names and `var()` at its end.
+`attr(x)` reads the node's attribute as earlier orders left it, a generated ID
+too, `attr(x, fallback)` the fallback without one; a hash reads as its values
+where a list goes, and `keys(attr(x))` gives its keys, in order. Wrong arguments
+fail at the call, `call-failed`.
 
 ## Export
 

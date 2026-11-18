@@ -1,0 +1,40 @@
+/* CASE: `attr()` reads the node's attribute as earlier orders left it, a generated ID too, or its fallback, and a hash as its values or, by `keys()`, its keys. */
+
+@import source schema "../../source.schema.json";
+
+@source schema {
+  node {
+    name: string?;
+    copy: string?;
+    fallback: string?;
+    called-fallback: string?;
+    texts: string#;
+    hash-keys: string*;
+    hash-values: string*;
+    plain: plain?;
+  }
+
+  plain { copy: string?; }
+}
+
+@source tree {
+  "nodes": [
+    { "id": "Named" },
+    { "id": "Unnamed" }
+  ]
+}
+
+@source {
+  node#named { name: "first"; }
+  node !+10 { copy: attr(name); }                      /* first, an earlier order's; none on Unnamed */
+  node !+10 { fallback: attr(name, "none"); }          /* the fallback where it has none */
+  node !+10 { called-fallback: attr(name, attr(id)); }   /* a call too */
+
+  node { plain: {}; }
+  plain !+10 { copy: attr(id); }   /* a generated ID */
+
+  node { texts: "key-b" "value-b", "key-a" "value-a"; }
+  node !+10 { hash-keys: keys(attr(texts)); }   /* its keys, in order */
+  node !+10 { hash-values: attr(texts); }       /* its values, where a list goes */
+  node !+20 { texts: attr(id) "value-of-id-key", "key-of-id-value" attr(id); }   /* a key and a value from a call */
+}

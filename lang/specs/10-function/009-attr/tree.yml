@@ -1,0 +1,32 @@
+match: exact
+expected:
+  source:
+    nodes:
+    - id: Named
+      name: first
+      copy: first
+      fallback: first
+      calledFallback: first
+      plain:
+        copy: x8d60ef782c4cc0ac
+      texts:
+        key-b: value-b
+        key-a: value-a
+        Named: value-of-id-key
+        key-of-id-value: Named
+      hashKeys: [key-b, key-a]
+      hashValues: [value-b, value-a]
+      children: []
+    - id: Unnamed
+      fallback: none
+      calledFallback: Unnamed
+      plain:
+        copy: x7d80e46a57c7fb00
+      texts:
+        key-b: value-b
+        key-a: value-a
+        Unnamed: value-of-id-key
+        key-of-id-value: Unnamed
+      hashKeys: [key-b, key-a]
+      hashValues: [value-b, value-a]
+      children: []

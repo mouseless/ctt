@@ -3,8 +3,8 @@
    actions column for the item type's UI actions shown in lists. */
 
 // waits for: map and target rules, node type name patterns (U8), ordering
-// positions (U2), content, rel(), :not(), :is(), attr(), the list functions,
-// !default
+// positions (U2), content, rel(), :not(), :is(), attr()'s of, the list
+// functions, !default
 // @target !theme {
 //   :is(data-panel, data-container):method[return-type[interfaces#i-enumerable]]::content {
 //     content: data-table;

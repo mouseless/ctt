@@ -3,9 +3,9 @@
 The item in progress, from the language maturization milestone of
 [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** Built now, `attr()`: function.md specs it already; write its
-corpus, an entry's key or value from `attr()` too, stopped for review, then
-code. Every design point below is settled.
+**Pick up here:** Built now: uncomment in `misc/evals/baked-coverage/` what
+hashes, hash writes and `attr()` now run, then Stacked suffixes, lang/ pages
+first. Every design point below is settled.
 
 Parked 2026-11-18 without a grammar probe run: the only built change took
 `part()`, `from-keys()` and `any` as a key out, which no probe task needs; the
@@ -24,11 +24,6 @@ plugins.
 The case `lang/specs/80-locale`, pending: its `main.ctts`, a main sheet and a
 locale sheet split by a comment.
 
-- [ ] `attr()`: `attr(x)` reads the node's attribute as earlier orders left it,
-  so a rule rewrites a list in place, a generated ID too, and
-  `attr(x, fallback)` the fallback when it has none; `of` waits for `select()`
-  in values (ctt: Calls).
-  - `attr(l)` gives the hash, its values where a list goes; `keys()` its keys
 - [ ] Stacked suffixes: `*` and `#` stack to any depth, mixed too, `string**` a
   list of lists, `string###` a hash of hashes of hashes, `string*#*###*`; the
   JSON nests the same way, `[["a"]]`, `{ "a": { "b": "x" } }`.

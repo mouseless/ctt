@@ -2,8 +2,8 @@
    titled by its name; a GET action's parameters are its inputs, labeled
    floating on. */
 
-// waits for: map and target rules, content, attr(), keyed lists, selected
-// values, the text functions, !default
+// waits for: map and target rules, content, selected values, the text
+// functions, !default
 // @source !theme {
 //   method { l: "data panel title" attr(name); }
 //   method > parameter { l: "input label" title(attr(name)); }

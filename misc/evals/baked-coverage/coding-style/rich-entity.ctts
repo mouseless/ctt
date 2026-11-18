@@ -1,6 +1,6 @@
 /* CodingStyle.RichEntity. The NHibernate instantiator is runtime. */
 @source {
-  // waits for: :has(), computed operands, attr(), concat()
+  // waits for: :has(), computed operands, concat()
   // /* a type taking an IEntityContext of itself is an entity: a ref ID is
   //    never read, so the type's full name builds the context's name */
   // type:has(> constructor > parameter[parameter-type[name=(concat("IEntityContext<", attr(full-name), ">"))]]) !infra {
@@ -19,7 +19,7 @@
   //   api-action: auto;
   // }
 
-  // waits for: attr(), the text functions
+  // waits for: attr()'s of, the text functions
   // /* EntityInitializerIsPostConvention: configures what +30 added */
   // type.entity method.initializer > api-action !infra {
   //   http-method: "POST";

@@ -3,8 +3,8 @@
    inputs; under a panel, paging and sorting stay in the container and the
    rest go to the panel. */
 
-// waits for: map and target rules, content, :not(), :has(), custom
-// properties, attr(), the list functions
+// waits for: map and target rules, content, :not(), :has(), custom properties,
+// attr()'s of, the list functions
 // @target !theme {
 //   ::contents > content:method.query-method::content !-10 { content: data-container; }
 //   data-panel:method.query-method::content { content: data-container; }

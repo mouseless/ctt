@@ -18,7 +18,10 @@ module Ctt::Parsing
     @own_calls : Hash(String, Proc(Token, Syntax::Value))
 
     def initialize(@parsers : ParserRegistry)
-      @own_calls = {Functions::Select::NAME => ->(name : Token) { @parsers.select.parse(name) }}
+      @own_calls = {
+        Functions::Select::NAME => ->(name : Token) { @parsers.select.parse(name) },
+        Functions::Attr::NAME   => ->(name : Token) { parse_attr(name) },
+      }
     end
 
     def parse : Syntax::Value
@@ -63,6 +66,23 @@ module Ctt::Parsing
 
       Syntax::Value.new(Syntax::ValueKind::Call, name.text, name.position, arguments)
     end
+
+    # `<attr>`: `attr(name)`, its fallback after a comma; `of` isn't built
+    # yet.
+    private def parse_attr(name : Token) : Syntax::Value
+      cursor.expect(TokenKind::LeftParen, "(")
+      attribute = cursor.expect_name
+      arguments = [Syntax::Value.new(Syntax::ValueKind::Name, attribute.text, attribute.position)]
+      current = cursor.current
+      raise Diagnostics::NotSupportedError.new(current.position, OF) if current.kind.name? && current.text == OF
+
+      arguments << parse_argument(Functions[name.text]) if cursor.accept?(TokenKind::Comma)
+      cursor.expect(TokenKind::RightParen, ")")
+
+      Syntax::Value.new(Syntax::ValueKind::Call, name.text, name.position, arguments)
+    end
+
+    OF = "of"
 
     # One of a function's arguments: an item, or a call it takes; `auto`,
     # `none`, `empty` and any other call stand alone.

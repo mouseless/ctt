@@ -84,11 +84,13 @@ module Ctt::Transforming
       end
 
       configured = @layers.resolve(order, declaration.order)
-      given = ValueChecker.given(declaration) unless auto
+      # A value a call gives is read on each node when the step runs.
+      given = ValueChecker.given(declaration) unless auto || ValueChecker.computed?(declaration)
       action, phase = mark ? {Action::Mark, Layers::PHASE_BUILD} : {Action::Field, Layers::PHASE_CONFIGURE}
       phase = Layers::PHASE_BUILD if id || referenced(rule, declaration)
-      action = Action::Function if value.kind.call?
-      action = Action::Ref if value.kind.call? && referenced(rule, declaration)
+      list_call = value.kind.call? && !Functions.value?(value)
+      action = Action::Function if list_call
+      action = Action::Ref if list_call && referenced(rule, declaration)
       steps << step(rule, declaration, action, given, configured, phase, steps.size, auto)
     end
 
@@ -146,7 +148,11 @@ module Ctt::Transforming
 
       return Refs.check(node_type, field, declaration, auto, @selectors) if node_type.references.has_key?(field)
 
-      list_function(value).check(declaration, node_type.items[field]?, @selectors) if value.kind.call?
+      if Functions.value?(value)
+        Functions.check_value(value)
+      elsif value.kind.call?
+        list_function(value).check(declaration, node_type.items[field]?, @selectors)
+      end
       if node_type.hash?(field)
         ValueChecker.check_entries(declaration, node_type.items[field]? || [] of String) unless auto
       elsif !auto

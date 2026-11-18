@@ -9,8 +9,8 @@
   }
 }
 
-// waits for: map and target rules, content, attr(), keyed lists, selected
-// values, the text functions, !default
+// waits for: map and target rules, content, selected values, the text
+// functions, !default
 // @source !theme {
 //   property.ui-description { l: "dialog button label" title(attr(name)); }
 // }

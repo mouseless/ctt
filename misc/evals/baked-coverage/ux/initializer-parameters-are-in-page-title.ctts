@@ -1,8 +1,7 @@
 /* Ux.InitializerParametersAreInPageTitle: a transient's tabbed page takes
    its initializer's parameters, bound to the query, labeled floating on. */
 
-// waits for: map and target rules, rel(), :not(), attr(), keyed lists,
-// selected values, the text
+// waits for: map and target rules, rel(), :not(), selected values, the text
 // functions, !default
 // @map !theme {
 //   tabbed-page:type.transient:not(.locatable) {

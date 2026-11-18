@@ -31,6 +31,14 @@ module Ctt::Functions
     abstract def nodes(call : Syntax::Value, scope : Domain::Node, ampersand : Domain::Node) : Array(Domain::Node)
   end
 
+  # A function giving a value, read on the node a step gives it to, when
+  # the step runs.
+  abstract struct ValueFunction < Function
+    abstract def check(call : Syntax::Value) : Nil
+
+    abstract def value(call : Syntax::Value, node : Domain::Node) : JSON::Any?
+  end
+
   # The functions built so far, by name; a call to any other one designed
   # isn't supported yet.
   LISTS = {
@@ -41,13 +49,34 @@ module Ctt::Functions
     Select::NAME => Select.new.as(NodeFunction),
     First::NAME  => First.new.as(NodeFunction),
   }
+  VALUES = {
+    Attr::NAME => Attr.new.as(ValueFunction),
+    Keys::NAME => Keys.new.as(ValueFunction),
+  }
 
   def self.built?(name : String) : Bool
-    LISTS.has_key?(name) || NODES.has_key?(name)
+    LISTS.has_key?(name) || NODES.has_key?(name) || VALUES.has_key?(name)
   end
 
   def self.[](name : String) : Function
-    LISTS[name]? || NODES[name]
+    LISTS[name]? || NODES[name]? || VALUES[name]
+  end
+
+  def self.value?(call : Syntax::Value) : Bool
+    call.kind.call? && VALUES.has_key?(call.text)
+  end
+
+  def self.check_value(call : Syntax::Value) : Nil
+    function = VALUES[call.text]? || raise Diagnostics::NotSupportedError.new(call.position, "#{call.text}()")
+
+    function.check(call)
+  end
+
+  # A value function's value on `node`, or an item's as written.
+  def self.value(value : Syntax::Value, node : Domain::Node) : JSON::Any?
+    return value.to_json_any unless value.kind.call?
+
+    VALUES[value.text].value(value, node)
   end
 
   def self.check_nodes(call : Syntax::Value, selectors : Transforming::SelectorChecker) : Nil
@@ -66,6 +95,6 @@ module Ctt::Functions
     "select", "append", "remove", "attr", "var", "add",
     "kebab", "snake", "camel", "pascal", "constant", "title", "sentence", "uppercase", "lowercase",
     "plural", "singular", "words", "split", "replace", "replace-all",
-    "concat", "join", "first", "last", "nth", "without", "rel", "opposite",
+    "concat", "join", "first", "last", "nth", "without", "keys", "rel", "opposite",
   }
 end

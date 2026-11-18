@@ -14,7 +14,7 @@
 }
 
 // waits for: map and target rules, ordering positions (U2), rel(), content,
-// :not(), attr(), the text functions
+// :not(), attr()'s of, the text functions
 // @target !theme {
 //   data-panel:method[return-type..list-property]::content {
 //     content: data-table;

@@ -10,16 +10,16 @@ expected:
 - code: not-supported
   line: 15
   column: 16
-  message: "'attr()' is not supported yet"
-- code: not-supported
-  line: 16
-  column: 16
   message: "'title()' is not supported yet"
 - code: not-supported
-  line: 17
+  line: 16
   column: 19
   message: "'concat()' is not supported yet"
 - code: not-supported
-  line: 18
+  line: 17
   column: 19
   message: "'add()' is not supported yet"
+- code: not-supported
+  line: 18
+  column: 24
+  message: "'of' is not supported yet"

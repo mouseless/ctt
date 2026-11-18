@@ -1,7 +1,7 @@
 /* CodingStyle.NamespaceAsRoute: all API. */
 @source {
-  // waits for: a name for NamespaceAttribute (abstractions.ctts), attr(), the
-  // text functions, custom properties
+  // waits for: a name for NamespaceAttribute (abstractions.ctts), attr()'s of,
+  // the text functions, custom properties
   // /* UseNamespaceForBaseRouteConvention: the namespace's segments go before
   //    every action's route; route positions count in route-parts only, so
   //    none moves */

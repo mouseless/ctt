@@ -20,7 +20,7 @@
   // moves the initializer's parameters to the query string of every action
   // of a transient, non-locatable type
 
-  // waits for: attr(), custom properties
+  // waits for: custom properties
   // /* RemoveInitializerNameFromRouteConvention */
   // type.transient method.initializer !absolutemax {
   //   --initializer-name: attr(name);

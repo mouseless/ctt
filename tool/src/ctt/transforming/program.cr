@@ -73,6 +73,8 @@ module Ctt::Transforming
                 auto(step, node, field, requested)
               elsif step.declaration.value.kind.empty?
                 ValueChecker.empty(node.node_type, field, step.declaration)
+              elsif ValueChecker.computed?(step.declaration)
+                computed(step.declaration, node, field)
               else
                 step.value.not_nil!
               end
@@ -110,6 +112,27 @@ module Ctt::Transforming
       return value if node.node_type.hash?(field)
 
       value.as_a? ? value : JSON::Any.new([value])
+    end
+
+    # What calls give on `node`, read as the step runs: none when a call
+    # gives nothing, a hash's values where a list goes, and entries whose key
+    # and value calls give, a key giving no text skipped.
+    private def computed(declaration : Syntax::Declaration, node : Domain::Node, field : String) : JSON::Any
+      first = declaration.value
+      unless first.kind.entry?
+        given = Functions.value(first, node) || return JSON::Any.new(nil)
+        hash = given.as_h?
+        listed = node.node_type.items.has_key?(field) && !node.node_type.hash?(field)
+
+        return hash && listed ? JSON::Any.new(hash.values) : given
+      end
+
+      entries = declaration.values.each_with_object({} of String => JSON::Any) do |entry, found|
+        key = Functions.value(entry.args.first, node).try(&.as_s?) || next
+        found[key] = Functions.value(entry.args.last, node) || next
+      end
+
+      JSON::Any.new(entries)
     end
 
     # An entry adds its key, or renews it where it stands; the hash keeps

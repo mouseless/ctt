@@ -9,7 +9,7 @@
 // }
 
 // waits for: building data from an object's entries (U4), custom properties,
-// attr(), json (a ui-route's params, abstractions.ctts)
+// attr()'s of, json (a ui-route's params, abstractions.ctts)
 // /* for each of ui-route's params, param: "row." prop; parent-each-data()
 //    stands for U4 */
 // @target !theme {

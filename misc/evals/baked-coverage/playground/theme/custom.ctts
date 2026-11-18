@@ -11,7 +11,7 @@
   type#form-sample method#new-parent { ui-route: { path: "/form-sample/parents/new"; } }
 }
 
-// waits for: keyed lists, map and target rules, selected values
+// waits for: map and target rules, selected values
 // /* CSV export settings */
 // @source !theme {
 //   :root { l: "export button label" "Export as CSV"; }
@@ -39,7 +39,7 @@
 // }
 
 // waits for: map and target rules, data built from a list (U4), as
-// theme/default.ctts's enum data, :is(), attr(), the text functions
+// theme/default.ctts's enum data, :is(), the text functions
 // /* two enums keep their names unlocalized */
 // @target !theme {
 //   *:type:is(#cache-key, #row-count) > inline-data::value > *:enum-value {

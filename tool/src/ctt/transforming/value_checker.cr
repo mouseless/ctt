@@ -62,6 +62,14 @@ module Ctt::Transforming
       empty || raise NoEmptyValueError.new(declaration.value.position, declaration.property, type)
     end
 
+    # Whether a call gives the value, alone or in an entry, read on each node
+    # when its step runs.
+    def self.computed?(declaration : Syntax::Declaration) : Bool
+      declaration.values.any? do |value|
+        Functions.value?(value) || (value.kind.entry? && value.args.any? { |part| Functions.value?(part) })
+      end
+    end
+
     # A hash's entries, by key, in the order written.
     private def self.entries(values : Array(Syntax::Value)) : JSON::Any
       JSON::Any.new(values.to_h { |entry| {entry.args.first.text, entry.args.last.to_json_any} })
@@ -74,17 +82,16 @@ module Ctt::Transforming
       declaration.values.each { |value| check(declaration, value, types) }
     end
 
-    # A hash takes entries, each value of its entries' type, or `none` or
-    # `empty` alone; a call giving a key or a value isn't built yet.
+    # A hash takes entries, each value of its entries' type, a call's
+    # checked as a call, or `none`, `empty` or a call giving a hash alone.
     def self.check_entries(declaration : Syntax::Declaration, types : Array(String)) : Nil
       declaration.values.each do |value|
         if value.kind.entry?
-          call = value.args.find(&.kind.call?)
-          raise Diagnostics::NotSupportedError.new(call.position, "#{call.text}()") if call
+          value.args.each { |part| Functions.check_value(part) if part.kind.call? }
 
           next check(declaration, value.args.last, types)
         end
-        next if value.kind.null? || value.kind.empty?
+        next if value.kind.null? || value.kind.empty? || Functions.value?(value)
 
         given = LITERALS[value.kind]?.try { |type| Domain::Naming.article(type) } || value.to_s
         raise EntriesExpectedError.new(value.position, declaration.property, given)

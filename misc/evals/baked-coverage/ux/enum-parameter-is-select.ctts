@@ -19,7 +19,7 @@
 //   }
 // }
 
-// waits for: map and target rules, :is(), attr(), the text and list
+// waits for: map and target rules, :is(), attr()'s of, the text and list
 // functions
 // /* a required enum in the query or route defaults to its first value */
 // @target !theme {

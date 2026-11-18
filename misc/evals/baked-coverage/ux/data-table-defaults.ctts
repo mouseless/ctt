@@ -2,7 +2,7 @@
    ComponentGenerator<DataTable>, see PLAN.md). */
 
 // waits for: map and target rules, content, custom properties, #(...),
-// attr(), keyed lists, selected values, the list functions, !default
+// attr()'s of, selected values, the list functions, !default
 // @source !theme {
 //   property.ui-data { l: "column title" attr(label of attr(ui-data)); }
 // }
@@ -54,7 +54,7 @@
 // }
 
 // waits for: map and target rules, rel(), content, custom properties,
-// attr(), the list functions, !default
+// attr()'s of, the list functions, !default
 // /* the content's source is the property's type, so its label is the type's */
 // @target !theme {
 //   data-table::columns > data-table--column:property[property-type.locatable]::content > * {

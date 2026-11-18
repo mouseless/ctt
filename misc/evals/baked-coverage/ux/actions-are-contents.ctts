@@ -8,8 +8,8 @@
 //   }
 // }
 
-// waits for: map and target rules, grouping positions (U6), :not(), attr(),
-// the text functions, a group's names, keyed (abstractions.ctts)
+// waits for: map and target rules, grouping positions (U6), :not(), the text
+// functions
 // /* group-by() stands for U6: a position per key, its second argument read
 //    on each node; part(key) gives a position's key, content() its nodes */
 // @map !theme {

@@ -2,7 +2,7 @@
 
 > [!WARNING]
 >
-> Not built yet: `append()`, `keys()` and lists of relations.
+> Not built yet: lists of relations.
 
 A collection holds several items in one [attribute](attribute.md): values,
 marks, child nodes or references, its kind written after the attribute's type,

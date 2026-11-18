@@ -3,8 +3,8 @@
    dialog when they take parameters or delete; deletes and short forms
    confirm. */
 
-// waits for: map and target rules, content, positions, :not(), :has(),
-// :is(), attr(), keyed lists, selected values
+// waits for: map and target rules, content, positions, :not(), :has(), :is(),
+// attr()'s of, selected values
 // @source !theme {
 //   :root {
 //     l:
@@ -58,9 +58,9 @@
 // waits for: excluding by an ancestor (U11): the icons skip buttons inside a
 // form page
 
-// waits for: map and target rules, a named position (U10), content, keyed
-// lists, selected values: a form page's title gets a back button for its own
-// method, labeled Back, redirecting back
+// waits for: map and target rules, a named position (U10), content, selected
+// values: a form page's title gets a back button for its own method, labeled
+// Back, redirecting back
 // @source !theme {
 //   :root { l: "back button label" "Back"; }
 // }
