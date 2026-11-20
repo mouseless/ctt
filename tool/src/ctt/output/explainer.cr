@@ -42,7 +42,12 @@ module Ctt::Output
           end
 
           found = answer(node, name, hits[name]? || [] of Transforming::TraceEntry, question.misses)
-          found = found.copy_with(lines: found.lines.first(left), rules: nil) if found.lines.size > left
+          if found.lines.size > left
+            kept << found.copy_with(lines: found.lines.first(left), rules: nil)
+            answers << NodeAnswer.new(node, kept)
+
+            return Answer.new(question, answers, stopped: limit)
+          end
           left -= found.lines.size
           kept << found
         end

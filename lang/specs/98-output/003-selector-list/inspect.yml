@@ -103,3 +103,8 @@
             selectors: ["node#first", "node#second"]
             reason: first and second are marked
     hint: null
+- command: cttt inspect source 'node#third::marked' --misses --limit 2
+  expected:
+  - truncated: true
+    nodes:
+    - node: Third

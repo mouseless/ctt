@@ -55,10 +55,10 @@ run: $(CTTT)
 		check) set -- check;; \
 		node) set -- inspect source 'type#order';; \
 		attribute) set -- inspect source 'ui-route::title' --misses;; \
-		every-name) set -- inspect source 'Order.Approve' --id --misses --limit 10;; \
-		unstyled) set -- inspect source 'Order.Approve' --id --misses --limit 10; color=never;; \
+		every-name) set -- inspect source 'Order/Approve' --id --misses --limit 3;; \
+		unstyled) set -- inspect source 'Order/Approve' --id --misses --limit 3; color=never;; \
 		rule) set -- inspect source rules/routes.ctts:10:3;; \
-		id-hint) set -- inspect source 'Order.Cancel';; \
+		id-hint) set -- inspect source 'Order/Cancel';; \
 		help) set -- help sheet;; \
 		error|syntax-error|warning) set -- showcase/$$show/main.ctts;; \
 		*) echo "no show '$$show'"; exit 2;; \

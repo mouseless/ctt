@@ -39,7 +39,7 @@ describe "cttt inspect" do
 
     actual.code.should eq(1)
     actual.errors.should eq(
-      "selector:1:1: error: expected a selector, found end of file [syntax-error]\n" \
+      "selector:1:1: error: unexpected character 'C' [unexpected-character]\n" \
       "hint: cttt inspect source 'Customer/Name' --id\n",
     )
   end

@@ -25,8 +25,13 @@ module Ctt::Parsing
       {empty, [error.as(Error)]}
     end
 
+    # A tokenizer error, an unexpected character, say, is the selector's.
     def self.parse_selector(source : String, file : String) : Syntax::Selector
-      registry(source, file).selector_list.parse_alone
+      tokenizer = Tokenizer.new(source, file)
+      parsers = ParserRegistry.new(tokenizer.tokens)
+      tokenizer.ended.try { |error| raise error }
+
+      parsers.selector_list.parse_alone
     end
 
     # A sheet's errors by line, as errors.md has them.
@@ -40,10 +45,6 @@ module Ctt::Parsing
 
     private def self.line(error : Error) : {Int32, Int32}
       {error.diagnostic.line || 0, error.diagnostic.column || 0}
-    end
-
-    private def self.registry(source : String, file : String) : ParserRegistry
-      ParserRegistry.new(Tokenizer.new(source, file).tokens)
     end
   end
 end
