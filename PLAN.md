@@ -3,9 +3,7 @@
 The item in progress, from the language maturization milestone of
 [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** Spec now, built later, from mapped values, top to bottom,
-easiest first: write each into lang/, stopped for review, then add it to the
-ROADMAP item named with it.
+**Pick up here:** Closing, top to bottom.
 
 Parked 2026-11-19 without a grammar probe run: hashes, hash writes and
 addresses, `attr()`, `keys()` and import blocks are built, and no probe task
@@ -18,34 +16,6 @@ every domain and REST rule of
 [misc/evals/baked-coverage/](misc/evals/baked-coverage/README.md) can be written
 to run. Built-in functions must be enough, REST-specific ones too: cttt has no
 plugins.
-
-### Spec now, built later
-
-Written into lang/ now, then added to the ROADMAP item named with each, which
-builds it:
-
-- [ ] Mapped values: a map rule gives values too, a position per value,
-  attached to it, empty until a target rule fills it; its `::x` drops the keys
-  it came from (ctt: Build the Target).
-  - A position still empty when the run ends is a `required-missing` error, a
-    line in its sample: `:root { names: select(class::l > *); }` and no target
-    rule filling `::names`.
-- [ ] Hash maps: a map rule turns a hash into nodes, and nodes into a hash
-  (ctt: Build the Target).
-  - A hash given to a node list makes a node per entry, its key the ID,
-    `content()` its value: `page { rows: select(:root locale#fr::texts); }`,
-    then `row { text: content(); }`.
-  - Nodes given to a hash make a position per node, a target rule giving each
-    its key and value: `page::labels(:label) { content: key(content())
-    attr(text); }`.
-- [ ] Rewrite the locale samples to the case's solution, `l` and the locale
-  sheet of `lang/specs/80-locale`: attribute.md, config.md, declaration.md,
-  errors.md, export.md, function.md, selector.md, transformation.md and
-  lang/examples/README.md's Locale.
-  - export.md's opening sample lost its locale line with "Retire any keys",
-    `locale > language { file: concat("locale.", part(key), ".json"); }`: give
-    it back as the case's `locale::texts { file: concat("locale.",
-    var(--locale), ".json"); }`
 
 ### Closing
 

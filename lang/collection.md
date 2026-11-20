@@ -143,7 +143,7 @@ value goes; [`key()`](function.md#key) and [`value()`](function.md#value) give
 either one:
 
 ```css
-page::labels > * { content: content(); }                     /* the hash entry */
+page::labels { content: content(); }                         /* the hash entry */
 :root::names { content: key(content()) value(content()); }   /* "page-title" "Order Line" */
 ```
 

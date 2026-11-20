@@ -26,7 +26,8 @@ each node in the [phases](declaration.md#phases) its attributes take, before any
 2. Its [custom properties](function.md#var) are set, each before its tier's
    builds, for its later rules and every node under it to read.
 3. The [map rules](target.md#map-rules) matching it give its attributes their
-   source nodes, on any node at any depth, with a source or without.
+   source nodes or [values](target.md#values), on any node at any depth, with a
+   source or without.
 4. Its [target rules](target.md#target-rules) build: its child nodes, and their
    types. Each child node is then built the same way, its whole subtree before
    the next one.
@@ -109,6 +110,8 @@ A node's attributes are built as its [schema](schema.md) says:
 | an optional `any`              | only when a target rule gives it a node   |
 |                                | type, or `auto`                           |
 | a list                         | empty, map rules adding its items         |
+| a list or hash of primitives   | empty, map rules adding a position per    |
+|                                | value or node, target rules filling each  |
 | a list of `any`                | as a list, a target rule giving each item |
 |                                | its node type                             |
 

@@ -322,11 +322,11 @@ entry sheet, or takes it from a package on a
 @target {
   locale { --locale: attr(id); }
 
-  locale::texts(:string) {
+  locale::texts {
     content:
       content()
       first(
-        select(:root locale#(var(--locale))::texts(#(content()))),
+        select(:root locale#(var(--locale))::texts > #(content())),
         content()
       );
   }
@@ -352,7 +352,7 @@ shown:
 }
 
 @target {
-  page { title: select(::l(#page-title)); }
+  page { title: select(> #page-title); }
 }
 ```
 

@@ -405,8 +405,8 @@ never crosses refs or relations, so nothing walks in circles.
 
 `::x`, a pseudo-node, is attribute `x` as a part of its node, as CSS's
 pseudo-element is a part of an element. Alone, it's only for
-[`content`](declaration.md#content), an export's `file`, or a list's positions;
-otherwise it starts a step:
+[`content`](declaration.md#content), an export's `file`, or a list's or hash's
+positions; otherwise it starts a step:
 
 ```css
 class::locates -> class                     /* the class a query locates */

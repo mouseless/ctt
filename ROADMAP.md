@@ -331,6 +331,7 @@ exports write the playground's `*.page.json` and `locale.*.json` (baked's
   it, even before a cache uses them
 - `content()` reading a target's source, on what ctt: Calls built for the
   source
+- mapped values and hash maps, as [target.md](lang/target.md#values) has them
 - `target-id`, naming the attribute holding a target node's ID, as `source-id`
   does the source's ([tree.md](lang/tree.md#id))
 - settle then: the error a target rule's `remove(select(...))` gives, since only

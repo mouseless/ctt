@@ -85,6 +85,66 @@ Rules filling one attribute merge as any [list](collection.md#values) does, a
 source reached twice getting one position. `page-title { actions: ... }` fills
 every position, and `::actions(:method) { content: ... }` fills some.
 
+### Values
+
+A map rule gives values too, as [`select()`](function.md#select) ending on a
+pseudo-node does: a position per value, attached to it as a target node is to
+its source, and empty until a target rule fills it with
+[`content`](declaration.md#content), reading it through
+[`content()`](function.md#content).
+
+A position still empty when the run ends is an
+[error](errors.md#required-missing). In a target hash, positions giving one key
+merge, as a [hash](collection.md#hash)'s entries do; a list keeps one item per
+position:
+
+```css
+@source {
+  class#order { l: "menu" "Invoice"; }
+  class#invoice { l: "page-title" "Invoice"; }
+}
+
+@target schema {
+  locale { texts: string#; names: string*; }
+}
+
+@map {
+  locale { texts: select(:root ::l); names: select(:root ::l); }   /* a position per text */
+}
+
+@target {
+  locale::texts { content: content() lowercase(content()); }   /* { "Invoice": "invoice" } */
+  locale::names { content: content(); }                        /* ["Invoice", "Invoice"] */
+}
+```
+
+### Hashes
+
+A map rule turns a [hash](collection.md#hash) into nodes, and nodes into a hash.
+A hash given to a node list makes a node per entry, attached to it, its key the
+node's ID and [`content()`](function.md#content) its value. Nodes given to a
+hash make a position per node, attached to it, and a target rule gives each its
+key and value:
+
+```css
+@target schema {
+  page { rows: row*; labels: string#; }
+  row { id: string; text: string?; }
+}
+
+@map {
+  page {
+    rows: select(:root locale#fr::texts);   /* a row per entry */
+    labels: select(:root label);            /* a position per label */
+  }
+}
+
+@target {
+  row { text: content(); }                                 /* the entry's value */
+  page::labels(:label) { content: attr(id) attr(text); }   /* its ID, then its text */
+}
+```
+
 ## Target rules
 
 ```css

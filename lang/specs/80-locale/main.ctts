@@ -103,7 +103,7 @@
   }
 
   /* a key, then the locale's text for it, else the key itself */
-  locale::texts > * {
+  locale::texts {
     content:
       content()
       first(

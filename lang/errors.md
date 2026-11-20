@@ -612,25 +612,32 @@ reading first is the intent; for a build reading a configure, a later tier
 
 A required attribute still missing when the run ends, pointing at where it's
 declared, or an optional one an `auto` asked for, pointing at the declaration
-giving the `auto`; on the target, a required attribute no rule fills. The
-message names the node, or `:root` for the tree's top, and what requires the
+giving the `auto`; on the target, a required attribute no rule fills, or a
+position a map rule added to a list or hash of [values](target.md#values) no
+target rule fills, pointing at that map rule.
+
+The message names the node, or `:root` for the tree's top, and what requires the
 attribute, the schema or the rule.
 
 ```css
 @target schema {
   page { path: string; }
   title: string;
+  names: string*;
 }
 
 @source {
-  class#order { sort-by: auto; }
+  class#order { sort-by: auto; l: "menu" "Orders"; }
 }
+
+@map { :root { names: select(class::l > *); } }
 ```
 
 ```text
 main.ctts:2:10: error: page 'Order' is missing 'path', but the schema requires it [required-missing]
 main.ctts:3:3: error: :root is missing 'title', but the schema requires it [required-missing]
-main.ctts:7:17: error: class 'Order' is missing 'sort-by', but this rule requires it [required-missing]
+main.ctts:8:17: error: class 'Order' is missing 'sort-by', but this rule requires it [required-missing]
+main.ctts:11:16: error: :root is missing a value at 'names' 1, but this map rule requires it [required-missing]
 ```
 
 Give it in a rule, `auto` with a default in its schema, or the value itself:
@@ -639,6 +646,7 @@ Give it in a rule, `auto` with a default in its schema, or the value itself:
 @target { :root { title: "Pages"; } }
 @target { page { path: kebab(attr(id)); } }
 @source { class#order { sort-by: first(select(property#id)); } }
+@target { :root::names { content: content(); } }
 ```
 
 ## `reserved-layer-name`
@@ -854,7 +862,7 @@ the node.
 
 ```css
 page { path: "orders", "sales"; }
-class { title: select(> #page-title); }   /* l and aliases both hold page-title */
+class { title: select(> #page-title); }   /* l and texts both hold page-title */
 ```
 
 ```text
