@@ -1,4 +1,4 @@
-/* CASE: A space joins compound selectors, each testing the node it walks to. */
+/* CASE: A space joins compound selectors, each testing, in any order, the node it walks to. */
 
 @source schema {
   parents: parent*;
@@ -6,6 +6,7 @@
   parent {
     id: string;
     marked: mark?;
+    both: mark?;
     children: child*;
   }
 
@@ -43,4 +44,7 @@
   parent.marked child#hit { two-compounds: auto; }                 /* Marked/Hit only */
 
   parent.marked child#hit grandchild { three-compounds: auto; }    /* Marked/Hit's only */
+
+  parent#marked.marked { both: auto; }      /* in any order, every test must pass */
+  parent.marked#unmarked { both: auto; }    /* Unmarked isn't marked: nothing */
 }

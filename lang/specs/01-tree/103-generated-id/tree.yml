@@ -7,3 +7,5 @@ expected:
       - flag: true
       - flag: true
       - flag: true
+      otherChildren:
+      - flag: true

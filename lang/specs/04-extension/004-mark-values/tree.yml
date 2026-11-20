@@ -33,3 +33,12 @@ expected:
       optionalText: /
       optionalFalse: false
       children: []
+    - id: Emptied
+      plain: true
+      defaultFalse: false
+      defaultTrue: true
+      defaultText: /
+      defaultNumber: 42
+      text: ""
+      number: 0
+      children: []

@@ -9,6 +9,7 @@
     texts: string#;
     codes: number#;
     labels: mark(string)#;
+    target: ref(child)?;
   }
 }
 
@@ -18,4 +19,6 @@
   node { texts: "a"; }
   node { labels: "a"; }
   node { codes: "a" "b"; }   /* the value's type checked as any */
+  node { children: "a" "b"; }
+  node { target: "a" "b"; }
 }

@@ -6,6 +6,7 @@
   parent {
     id: string;
     narrowed: boolean?;
+    listed: boolean?;
     under: boolean?;
     child: child?;
     box: box?;
@@ -22,6 +23,7 @@
     stepped: boolean?;
     middle: boolean?;
     under: boolean?;
+    in-block: boolean?;
   }
 }
 
@@ -58,6 +60,14 @@
     }
   }
 
+  parent#plain {
+    child: {
+      &#marked {   /* in a node's block, & is that node: parent#plain::child > *#marked */
+        in-block: true;
+      }
+    }
+  }
+
   &#plain {   /* not nested, & is the rule's own node */
     narrowed: true;
   }
@@ -65,6 +75,12 @@
   #shared {
     parent& {   /* parent#shared */
       narrowed: true;
+    }
+  }
+
+  #plain, #shared {
+    parent& {   /* parent#plain, parent#shared: not Shared's child */
+      listed: true;
     }
   }
 

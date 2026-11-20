@@ -4,3 +4,4 @@ expected:
     nodes:
     - id: Given
     - flag: true
+    - flag: false

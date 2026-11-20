@@ -8,6 +8,9 @@ expected:
     - id: Kept
       children:
       - path: tree
+      keyed:
+        x52da6ad4062c4f0e:
+          path: tree
     - id: Emptied
       children: []
       keyed: {}

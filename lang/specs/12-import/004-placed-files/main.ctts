@@ -2,6 +2,7 @@
 
 @source schema {
   locales: locale#;
+  listed: locale*;
   notes: string#;
   settings: settings?;
 
@@ -33,6 +34,12 @@
 
 @import source tree "./regions/**/texts.json" {   /* a ** match keeps its /, eu/west */
   locales: match(1) {
+    texts: content();
+  }
+}
+
+@import source tree "./sources/locale.*.json" {   /* a list of child nodes, keyed by ID */
+  listed: match(1) {
     texts: content();
   }
 }

@@ -1,0 +1,10 @@
+/* CASE: A compound selector can't be empty or go on past a pseudo-node. */
+
+@import source schema "../../source.schema.json";
+
+@source {
+  node > { flag: true; }               /* a combinator with nothing after */
+  node, { flag: true; }                /* a list's empty last item */
+  , node { flag: true; }               /* nor its first */
+  node::children.x { flag: true; }     /* nothing after ::children */
+}

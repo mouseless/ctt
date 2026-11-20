@@ -4,6 +4,7 @@ expected:
     parents:
     - id: Marked
       marked: true
+      both: true
       children:
       - id: Hit
         twoCompounds: true

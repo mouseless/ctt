@@ -25,7 +25,8 @@
   "nodes": [
     { "id": "Truthy" },
     { "id": "Falsy", "boolean": true },
-    { "id": "Auto", "defaultText": "tree", "defaultNumber": 7 }
+    { "id": "Auto", "defaultText": "tree", "defaultNumber": 7 },
+    { "id": "Emptied", "text": "tree", "number": 3 }
   ]
 }
 
@@ -59,6 +60,11 @@
   node#auto {   /* an optional one starts missing, and auto gives its default */
     optional-text: auto;
     optional-false: auto;
+  }
+
+  node#emptied {   /* empty, as its primitive's */
+    text: empty;
+    number: empty;
   }
 
   node.text { text-selected: auto; }   /* a mark of any type selects while truthy */

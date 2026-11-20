@@ -104,15 +104,14 @@ module Ctt::Parsing
       cursor.advance
       cursor.expect(TokenKind::RightParen, ")")
 
-      Syntax::Match.new(index.text.to_i, word.position)
+      Syntax::Match.new(index.text, index.text.to_i? || 0, word.position)
     end
 
     # `content()`, the one value a placement takes but a block.
     private def expect_content : Nil
       unless call_named?(CONTENT)
         current = cursor.current
-        found = current.kind.text? ? "'#{current.text.inspect}'" : cursor.describe(current)
-        raise ExpectedError.new(current.position, PLACED, found)
+        raise ExpectedError.new(current.position, PLACED, cursor.describe(current))
       end
 
       cursor.advance

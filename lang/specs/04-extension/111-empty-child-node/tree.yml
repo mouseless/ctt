@@ -10,3 +10,7 @@ expected:
       child: {}
     - id: BlockRenewed
       child: {}
+    - id: TypeBuilt
+      child: {}
+    - id: TypeRenewed
+      child: {}

@@ -65,8 +65,9 @@ module Ctt::Domain
     end
 
     # Every value whose JSON type its attribute doesn't take: the attribute,
-    # the types it takes and the type given. A `null` is missing, and an
-    # attribute the node type doesn't declare is never read.
+    # the types it takes and the value given, as a message names it. A
+    # `null` is missing, and an attribute the node type doesn't declare is
+    # never read.
     def self.mismatches(json : JSON::Any, schema : Schema) : Array({String, Array(String), String})
       found = [] of {String, Array(String), String}
       json.as_h?.try { |root| mismatches(root, schema.root, schema, found) }
@@ -81,17 +82,45 @@ module Ctt::Domain
       found : Array({String, Array(String), String}),
     ) : Nil
       object.each do |field, value|
-        given = json_type(value) || next
-        types = (node_type.types[field]? || [] of String) - [JSON_NULL]
-        found << {Naming.kebab(field), types, shown(given)} unless takes?(types, given)
-        node_type.items[field]?.try do |item_types|
-          (value.as_a? || value.as_h?.try(&.values)).try &.each do |item|
-            item_given = json_type(item) || next
-            found << {Naming.kebab(field), item_types, shown(item_given)} unless takes?(item_types, item_given)
-          end
+        next if value.raw.nil?
+        if child = node_type.held(field).try { |name| schema.node_types[name] }
+          next held_mismatches(node_type, field, value, child, schema, found)
         end
 
-        held(node_type, field, value, schema).each { |child, node| mismatches(node, child, schema, found) }
+        types = (node_type.types[field]? || [] of String) - [JSON_NULL]
+        found << {Naming.kebab(field), types, shown(value, types)} unless takes?(types, value)
+        node_type.items[field]?.try do |item_types|
+          (value.as_a? || value.as_h?.try(&.values)).try &.each do |item|
+            found << {Naming.kebab(field), item_types, shown(item, item_types)} unless takes?(item_types, item)
+          end
+        end
+      end
+    end
+
+    # A child node is an object, a list of them an array and a hash of them
+    # an object; each node is checked in turn, and a `null` among them is
+    # no node.
+    private def self.held_mismatches(
+      node_type : NodeType,
+      field : String,
+      value : JSON::Any,
+      child : NodeType,
+      schema : Schema,
+      found : Array({String, Array(String), String}),
+    ) : Nil
+      items = [value]
+      if node_type.list?(field)
+        collection = node_type.hash?(field) ? "object" : "array"
+        items = node_type.hash?(field) ? value.as_h?.try(&.values) : value.as_a?
+        return found << {Naming.kebab(field), [collection], shown(value, [collection])} unless items
+      end
+
+      items.each do |item|
+        if object = item.as_h?
+          next mismatches(object, child, schema, found)
+        end
+
+        found << {Naming.kebab(field), [child.keyword], shown(item, [child.keyword])}
       end
     end
 
@@ -140,13 +169,19 @@ module Ctt::Domain
     end
 
     # An integer is a number; no types take anything.
-    private def self.takes?(types : Array(String), given : String) : Bool
+    private def self.takes?(types : Array(String), value : JSON::Any) : Bool
+      given = json_type(value) || return true
+
       types.empty? || types.includes?(given) || (given == JSON_INTEGER && types.includes?(JSON_NUMBER))
     end
 
-    # A whole number is named a number, as a sheet's is.
-    private def self.shown(given : String) : String
-      given == JSON_INTEGER ? JSON_NUMBER : given
+    # A value as a message names it, as a sheet's is: a whole number a
+    # number, a fraction given an integer itself, and `null` as written.
+    private def self.shown(value : JSON::Any, types : Array(String)) : String
+      given = json_type(value) || return JSON_NULL
+      return value.to_s if given == JSON_NUMBER && types.includes?(JSON_INTEGER)
+
+      Naming.article(given == JSON_INTEGER ? JSON_NUMBER : given)
     end
 
     private def self.json_type(value : JSON::Any) : String?

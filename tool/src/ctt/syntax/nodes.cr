@@ -27,7 +27,8 @@ module Ctt::Syntax
   # itself without one.
   record Place, name : String, position : Position, match : Match? = nil, placement : Placement? = nil
   # `match(1)`: the nth wildcard's match, counting from 1.
-  record Match, index : Int32, position : Position
+  # `match(n)`: `index` is n when whole, 0 otherwise, a wildcard none has.
+  record Match, text : String, index : Int32, position : Position
   record SchemaBlock, attributes : Array(SchemaAttribute), node_types : Array(SchemaNodeType)
   # `class { ... }`
   record SchemaNodeType, name : String, position : Position, block : SchemaBlock

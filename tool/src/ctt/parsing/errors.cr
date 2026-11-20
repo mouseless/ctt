@@ -23,8 +23,9 @@ module Ctt::Parsing
   sheet_error ExportPathGlobError < InvalidExportPathError, path : String,
     message: "'#{path}' is a glob; an export writes one file"
   sheet_error ExportPathOutsideError < InvalidExportPathError, path : String, message: "'#{path}' leaves out-dir"
-  sheet_error ExportPathDotError < InvalidExportPathError, path : String,
-    message: "'#{path}' starts with './'; out-dir is where every path starts"
+  # A `.` part: leading, as `./a.json`, or further in, as `a/./b.json`.
+  sheet_error ExportPathDotError < InvalidExportPathError, path : String, leading : Bool,
+    message: leading ? "'#{path}' starts with './'; out-dir is where every path starts" : "'#{path}' has a '.' part"
   # `&class`
   sheet_error TypeAfterAmpersandError < Diagnostics::SyntaxError, node_type : String,
     message: "write the type before '&', '#{node_type}&', not '&#{node_type}'"

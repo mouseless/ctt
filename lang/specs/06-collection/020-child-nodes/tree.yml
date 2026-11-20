@@ -38,3 +38,8 @@ expected:
           first: block
         x01924577a766d6cf:
           second: block
+    - id: KeyedEdited
+      keyed:
+        tree:
+          second: block
+          first: edited

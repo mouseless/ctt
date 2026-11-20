@@ -1,4 +1,4 @@
-/* CASE: A block's node fails without a required attribute, as a second block for one child node, or with a key another attribute's child node holds. */
+/* CASE: A child node fails without a required attribute, as a second block for one, or with a key another attribute holds. */
 
 @source schema {
   parents: parent*;
@@ -6,6 +6,8 @@
   parent {
     id: string;
     built: built?;
+    auto-built: built?;
+    loaded: built?;
     single: child?;
     held: child?;
     children: child*;
@@ -18,12 +20,13 @@
 
 @source tree {
   "parents": [
-    { "id": "Parent" }
+    { "id": "Parent", "loaded": {} }
   ]
 }
 
 @source {
   parent { built: {} }   /* leaves out a required attribute */
+  parent { auto-built: auto; }   /* as auto does, it having no default */
 
   parent { single: {}, {}; }   /* two blocks for one child node */
 

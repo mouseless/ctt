@@ -152,13 +152,17 @@ ran 3 sheets into 1 file in 1.1 ms                                              
 
 $ cttt
 main.ctts:13:3: error: page 'Order' is missing 'path', but the schema requires it [required-missing]
+13 |   path: string;                                    ← the line it points at
+   |   ^
 hint: cttt inspect target 'page#order::path' --misses  ← a next step
 ```
 
 Every problem reads `file:line:col: severity: message [code]`, as gcc and clang
 print theirs, so an editor's quickfix list reads it; "did you mean" ends the
 message when a name is close, and the code names its section in
-[errors](../lang/errors.md). A run reports every error it finds, and with any
+[errors](../lang/errors.md). Below it comes the line it points at, a `^` under
+its column, as rustc shows it, its gutter gray and the `^` the severity's
+colour; `--format json` and `yaml` leave it out. A run reports every error it finds, and with any
 error it writes nothing. The same input always prints the same output.
 
 | Exit | Meaning                                                         |

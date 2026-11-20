@@ -43,6 +43,8 @@ describe "cttt search paths" do
 
     actual.errors.should eq(
       "main.ctts:1:10: error: no file 'acme/theme' in the search paths [missing-file]\n" \
+      "1 | @require \"acme/theme\";\n" \
+      "  |          ^\n" \
       "hint: add a search path with --lib or CTT_LIB\n",
     )
   end

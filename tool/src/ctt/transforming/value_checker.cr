@@ -22,6 +22,13 @@ module Ctt::Transforming
       Syntax::ValueKind::Boolean => "boolean",
     }
 
+    # A value as a message names what it gives: `a string`, `a hash entry`.
+    def self.describe(value : Syntax::Value) : String
+      return "a hash entry" if value.kind.entry?
+
+      Domain::Naming.article(LITERALS[value.kind]? || value.kind.to_s.downcase)
+    end
+
     # A bare name in a list is text left unquoted, as `auto` stands alone.
     def self.check_names(declaration : Syntax::Declaration) : Nil
       declaration.values.skip(1).each do |value|
@@ -108,7 +115,7 @@ module Ctt::Transforming
     def self.check(declaration : Syntax::Declaration, value : Syntax::Value, types : Array(String)) : Nil
       return if value.kind.null?
       if value.kind.entry?
-        raise TypeMismatchError.new(value.position, declaration.property, types - [JSON_NULL], "a hash entry")
+        raise TypeMismatchError.new(value.position, declaration.property, types - [JSON_NULL], describe(value))
       end
 
       given = LITERALS[value.kind]? || return

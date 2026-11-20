@@ -18,7 +18,11 @@ describe "cttt check" do
     actual = cli(["check"], cwd)
 
     actual.code.should eq(1)
-    actual.errors.should eq("main.ctts:4:3: error: unknown setting 'out-dri'; did you mean 'out-dir'? [unknown-name]\n")
+    actual.errors.should eq(
+      "main.ctts:4:3: error: unknown setting 'out-dri'; did you mean 'out-dir'? [unknown-name]\n" \
+      "4 |   out-dri: \"./out\";\n" \
+      "  |   ^\n",
+    )
   end
 
   it "checks without loading the tree" do

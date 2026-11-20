@@ -1,0 +1,33 @@
+/* CASE: A list of refs given a node of another type fails. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    children: child*;
+    others: other*;
+    targets: ref(child)*;
+    mixed: ref(child)*;
+  }
+
+  child { id: string; }
+
+  other { id: string; }
+}
+
+@source tree {
+  "parents": [
+    {
+      "id": "Parent",
+      "children": [{ "id": "A" }],
+      "others": [{ "id": "X" }]
+    }
+  ]
+}
+
+@source {
+  parent { targets: select(other); }
+
+  parent { mixed: select(*); }   /* A is a child, X isn't */
+}

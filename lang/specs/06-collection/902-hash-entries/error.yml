@@ -1,21 +1,29 @@
 expected:
 - code: type-mismatch
-  line: 16
+  line: 17
   column: 16
   message: "'name' takes a string, not a hash entry"
 - code: type-mismatch
-  line: 17
+  line: 18
   column: 19
   message: "'aliases' takes a string, not a hash entry"
 - code: type-mismatch
-  line: 18
+  line: 19
   column: 17
   message: "'texts' takes hash entries, not a string"
 - code: type-mismatch
-  line: 19
+  line: 20
   column: 18
   message: "'labels' takes hash entries, not a string"
 - code: type-mismatch
-  line: 20
+  line: 21
   column: 21
   message: "'codes' takes a number, not a string"
+- code: type-mismatch
+  line: 22
+  column: 20
+  message: "'children' takes a child, not a hash entry"
+- code: type-mismatch
+  line: 23
+  column: 18
+  message: "'target' takes a child, not a hash entry"

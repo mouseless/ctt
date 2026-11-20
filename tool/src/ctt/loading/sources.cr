@@ -64,7 +64,7 @@ module Ctt::Loading
       count = Paths.wildcards(pattern)
       placement.places.each do |place|
         place.match.try do |match|
-          raise MissingWildcardError.new(match.position, match.index, pattern, count) unless 1 <= match.index <= count
+          raise MissingWildcardError.new(match.position, match.text, pattern, count) unless 1 <= match.index <= count
         end
         place.placement.try { |inner| check_wildcards(source, inner) }
       end
@@ -106,12 +106,7 @@ module Ctt::Loading
 
     private def mismatches(text : JsonText, json : JSON::Any, schema : Domain::Schema) : Array(Error)
       Domain::Tree.mismatches(json, schema).map do |field, types, given|
-        Transforming::TypeMismatchError.new(
-          text.origin || text.shown,
-          field,
-          types,
-          Domain::Naming.article(given),
-        ).as(Error)
+        Transforming::TypeMismatchError.new(text.origin || text.shown, field, types, given).as(Error)
       end
     end
 

@@ -41,12 +41,7 @@ module Ctt::Transforming
       return if declaration.values.all? { |each| entry?(each, child) }
       return if ValueChecker.auto?(value) || value.kind.null? || value.kind.empty?
 
-      raise TypeMismatchError.new(
-        value.position,
-        declaration.property,
-        [child.keyword],
-        Domain::Naming.article(ValueChecker::LITERALS[value.kind]),
-      )
+      raise TypeMismatchError.new(value.position, declaration.property, [child.keyword], ValueChecker.describe(value))
     end
 
     private def self.entry?(value : Syntax::Value, child : Domain::NodeType) : Bool

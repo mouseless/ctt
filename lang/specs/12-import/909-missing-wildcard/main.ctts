@@ -1,4 +1,4 @@
-/* CASE: `match(n)` naming a wildcard its pattern lacks fails. */
+/* CASE: `match(n)` naming a wildcard its pattern lacks, or 0, fails. */
 
 @source schema {
   locales: locale#;
@@ -11,6 +11,18 @@
 
 @import source tree "./locale.*.json" {
   locales: match(2) {
+    texts: content();
+  }
+}
+
+@import source tree "./locale.*.json" {
+  locales: match(0) {   /* wildcards count from 1 */
+    texts: content();
+  }
+}
+
+@import source tree "./locale.*.json" {
+  locales: match(1.5) {   /* and are whole */
     texts: content();
   }
 }

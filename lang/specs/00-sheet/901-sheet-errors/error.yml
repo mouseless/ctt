@@ -38,7 +38,7 @@ expected:
   file: main.ctts
   line: 25
   column: 26
-  message: "expected ';', found 'again'"
+  message: "expected ';', found '\"again\"'"
 - code: syntax-error
   file: main.ctts
   line: 27

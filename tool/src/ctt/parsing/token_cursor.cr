@@ -147,8 +147,13 @@ module Ctt::Parsing
       end
     end
 
+    # A token as a message names it, a string in its quotes, `'"x"'`, so it
+    # never reads as a name.
     def describe(token : Token) : String
-      token.kind.end_of_file? ? "end of file" : "'#{token.text}'"
+      return "end of file" if token.kind.end_of_file?
+      return "'#{token.text.inspect}'" if token.kind.text?
+
+      "'#{token.text}'"
     end
   end
 end

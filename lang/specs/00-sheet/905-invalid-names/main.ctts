@@ -1,0 +1,7 @@
+/* CASE: A name not in kebab-case fails. */
+
+@import source schema "../../source.schema.json";
+
+@require "./sheets/upper";
+@require "./sheets/dashes";
+@require "./sheets/digit";

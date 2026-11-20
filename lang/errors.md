@@ -36,12 +36,26 @@ A build runs in stages, and stops after the first one with an error:
 ```
 
 Each stage goes on past a mistake and reports every error at once, each with
-its code:
+its code, then the line it points at, a `^` under its column:
 
 ```text
 $ cttt
 main.ctts:4:15: error: class has no attribute 'entty'; did you mean 'entity'? [unknown-attribute]
+4 |   class#ord { entty: auto; }
+  |               ^
 main.ctts:5:17: error: method has no attribute 'dangeros'; did you mean 'dangerous'? [unknown-attribute]
+5 |   method#list { dangeros: auto; }
+  |                 ^
+```
+
+A source node missing a [required](#required-missing) attribute is followed by
+a hint, the [`cttt inspect`](../docs/inspect.md) command showing it:
+
+```text
+main.ctts:12:5: error: held 'Order/xa0d529' is missing 'path', but the schema requires it [required-missing]
+12 |     path: string;
+   |     ^
+hint: cttt inspect source 'Order/xa0d529::path' --id --misses
 ```
 
 The errors of a stage come in an order a run keeps: a schema or tree file's
@@ -49,7 +63,8 @@ first, in the order the file lists what they're about, then the sheets' in
 require order, each sheet's by line. While reading, a sheet's missing requires
 follow what reading it finds, and the sheets it requires follow it.
 
-Each section below shows faulty code, the message it gets, and the fix.
+Each section below shows faulty code, the message it gets, its line and `^`
+left out, and the fix.
 
 ## `bracket-list`
 
@@ -521,7 +536,15 @@ Count the pattern's wildcards, `*` and `**`, from 1:
 
 ## `not-supported`
 
-A part of the language not built yet, as each page's warning lists.
+A part of the language not built yet, as each page's warning lists, pointing at
+the start of the part its message names: `'!default'` at its `!`, `'@export
+target'` at its at-rule, or at its name in a block, and `'inner { ... }'` at
+`inner`.
+
+An unbuilt part is reported where it's read: a sheet's while [reading](#errors)
+(stage 1), a schema file's while loading it (stage 2), and one only the schema
+tells apart, as `::x` ending at a value or `select()` outside a ref, when
+checking the rules (stage 4).
 
 A whole `@map` or `@target`, a target schema or tree, `@import target` and
 `@export target` are a warning instead: the run skips it whole, its paths
@@ -637,6 +660,7 @@ attribute, the schema or the rule.
 main.ctts:2:10: error: page 'Order' is missing 'path', but the schema requires it [required-missing]
 main.ctts:3:3: error: :root is missing 'title', but the schema requires it [required-missing]
 main.ctts:8:17: error: class 'Order' is missing 'sort-by', but this rule requires it [required-missing]
+hint: cttt inspect source 'Order::sort-by' --id --misses
 main.ctts:11:16: error: :root is missing a value at 'names' 1, but this map rule requires it [required-missing]
 ```
 
@@ -881,7 +905,7 @@ class { title: select(::l > #page-title); }
 
 A value of a type its attribute doesn't take:
 
-- given by a rule, `remove()`'s included, or read from a tree
+- given by a rule, `remove()`'s included, a setting, or read from a tree
 - JSON given to a single-value attribute neither typed `json` nor a node
 - a node's block given to an attribute holding data
 - a node type's name, before a block or after a key, not the list's own

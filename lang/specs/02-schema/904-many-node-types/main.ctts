@@ -1,4 +1,4 @@
-/* CASE: An unknown node type among many names the closest ones. */
+/* CASE: An unknown node type among many names the closest ones, and any it may mean. */
 
 @source schema {
   button {}
@@ -12,6 +12,10 @@
 
 @source {
   slider {
+    visible: true;
+  }
+
+  tabel {
     visible: true;
   }
 }

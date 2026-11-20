@@ -7,3 +7,7 @@ expected:
   line: 11
   column: 5
   message: "'node' names a node type already; 'node&' can't add one"
+- code: syntax-error
+  line: 15
+  column: 5
+  message: "'node' names a node type already; 'node&' can't add one"

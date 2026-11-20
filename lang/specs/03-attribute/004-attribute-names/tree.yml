@@ -6,3 +6,4 @@ expected:
       isPublic: true
       isArchived: false
       apiURL: url
+      $weird: w

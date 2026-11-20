@@ -234,8 +234,9 @@ lang/specs/00-sheet/902-unclosed-rule/
   and `error.yml` hold the `expected` diagnostics; a case without one expects
   none, its run passing and warning of nothing.
 - A new check melts into the existing case about its concept: a line in its
-  sheet with a side note, its data and its expectation, the CASE line widened.
-  A new case only when no case is about that concept.
+  sheet with a side note, its data and its expectation, the CASE line widened
+  to mean it, in about as many words. A new case only when no case is about
+  that concept.
 - Case YAML is block style, one key a line; flow style only for `[]`, `{}`
   or a short list of scalars, `[Sale, Deal]`.
 - A selector in case YAML, a `selector:` value or a `selectors:` item, is always

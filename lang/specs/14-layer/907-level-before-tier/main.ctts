@@ -1,0 +1,10 @@
+/* CASE: A level can't then be a tier. */
+
+@layer {
+  level {
+    early { index: first; }
+  }
+  tier {
+    early { index: last; }
+  }
+}

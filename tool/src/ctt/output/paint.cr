@@ -63,6 +63,13 @@ module Ctt::Output
       "\e]8;;#{url}\e\\#{shown}\e]8;;\e\\"
     end
 
+    # A file's line, counted from 1, as it reads; none when it doesn't.
+    def source_line(file : String, line : Int32) : String?
+      File.read_lines((@base / file).expand)[line - 1]?.try(&.chomp('\r'))
+    rescue File::Error | IO::Error
+      nil
+    end
+
     # A file's path as a URL writes it: `/` between parts, and one before a
     # Windows drive, `/D:/a/main.ctts`.
     private def url_path(file : String) : String

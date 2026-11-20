@@ -1,4 +1,4 @@
-/* CASE: A rule gives a ref a node, `first(select(...))`, in the build phase; `none` or taking the node out clears it. */
+/* CASE: A rule gives a ref a node, written as its ref ID, in the build phase; `none` or taking the node out clears it. */
 
 @source schema {
   parents: parent*;
@@ -41,6 +41,10 @@
       "id": "Dropped",
       "children": [{ "id": "Only" }],
       "target": "Dropped/Only"
+    },
+    {
+      "id": "Slashed",
+      "children": [{ "id": "a/b" }]
     }
   ]
 }
@@ -61,4 +65,6 @@
   parent#unmatched { target: first(select(child.marked)); }   /* no match gives none, which clears it */
 
   parent#dropped { children: empty; }   /* takes its node out, so the ref drops */
+
+  parent#slashed { target: first(select(child)); }   /* an ID holding a slash, in backticks */
 }

@@ -64,16 +64,17 @@ module Ctt::Parsing
       read_word(FILE_KINDS)
     end
 
-    # `<suffix>`: `!default`, then an order, each optional.
-    private def read_suffix : {Syntax::OrderSpec?, Bool}
+    # `<suffix>`: `!default`, then an order, each optional; `!default` as
+    # where it stands.
+    private def read_suffix : {Syntax::OrderSpec?, Position?}
       order = nil.as(Syntax::OrderSpec?)
-      default = false
+      default = nil.as(Position?)
       while cursor.current.kind.order?
         token = cursor.advance
         if token.text.strip == ORDER_DEFAULT
           raise DefaultAfterOrderError.new(token.position) if order
 
-          default = true
+          default = token.position
         else
           raise SecondOrderError.new(token.position) if order
 

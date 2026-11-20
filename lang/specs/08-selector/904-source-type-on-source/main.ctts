@@ -1,8 +1,13 @@
-/* CASE: A source node takes no `:source-type()`: its type selector names its type. */
+/* CASE: A source node takes no `:source-type()`, in `select()` too: its type selector names its type. */
 
 @import source schema "../../source.schema.json";
 
+@source schema {
+  node { picked: ref(child)*; }
+}
+
 @source {
-  :node { flag: true; }      /* the type alone */
-  #a:node { flag: true; }    /* after another selector */
+  :node { flag: true; }                 /* the type alone */
+  #a:node { flag: true; }               /* after another selector */
+  node { picked: select(> :child); }    /* in select() */
 }

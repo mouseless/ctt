@@ -6,12 +6,19 @@
     "Node": {
       "properties": {
         "id": { "type": "string" },
-        "child": { "$ref": "#/$defs/Child" }
+        "child": { "$ref": "#/$defs/Child" },
+        "badges": { "type": "object", "additionalProperties": { "$ref": "#/$defs/Tag" } }
       }
     },
     "Child": {
       "properties": {
         "path": { "type": "string" }
+      }
+    },
+    "Tag": {
+      "properties": {
+        "id": { "type": "string" },
+        "text": { "type": "string" }
       }
     }
   }

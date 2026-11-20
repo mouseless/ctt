@@ -1,4 +1,4 @@
-/* CASE: A rule reading a mark a later rule at the same order gives or takes warns. */
+/* CASE: A rule reading a mark a later rule at the same order gives or takes warns, but in `select()`. */
 
 @import source schema "../../source.schema.json";
 
@@ -8,6 +8,7 @@
     unmarked: mark?;
     reader: mark?;
     other-reader: mark?;
+    target: ref(node)?;
   }
 }
 
@@ -19,6 +20,8 @@
 
 @source {
   node.marked { reader: auto; }   /* never sees the mark below */
+
+  node { target: first(select(node.marked)); }   /* a select() never warns */
 
   node { marked: auto; }
 

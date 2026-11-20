@@ -3,7 +3,8 @@
 @require "./base";
 @require "./cleanup";
 @require "./base";
-@require "./base.ctts";   /* the same sheet as ./base */
+@require "./base.ctts";                    /* the same sheet as ./base */
+@require "../105-required-once/base";      /* and as one reached through .. */
 
 @import source {
   schema: "../../source.schema.json";

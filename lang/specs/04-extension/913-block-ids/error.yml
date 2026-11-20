@@ -17,3 +17,9 @@ expected:
   column: 22
   severity: error
   message: "'children' takes a child, not a tag"
+- code: type-mismatch
+  file: main.ctts
+  line: 30
+  column: 28
+  severity: error
+  message: "'children' takes a child, not a tag"

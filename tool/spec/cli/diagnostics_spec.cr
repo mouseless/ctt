@@ -7,7 +7,11 @@ describe "cttt diagnostics" do
     actual = cli([] of String, cwd)
 
     actual.code.should eq(1)
-    actual.errors.should eq("main.ctts:4:3: error: unknown setting 'out-dri'; did you mean 'out-dir'? [unknown-name]\n")
+    actual.errors.should eq(
+      "main.ctts:4:3: error: unknown setting 'out-dri'; did you mean 'out-dir'? [unknown-name]\n" \
+      "4 |   out-dri: \"./out\";\n" \
+      "  |   ^\n",
+    )
   end
 
   it "fails on a warning with --mode production" do
@@ -17,7 +21,9 @@ describe "cttt diagnostics" do
 
     actual.code.should eq(1)
     actual.errors.should eq(
-      "main.ctts:9:26: error: no tier 'dervied', so 'audit' goes last; did you mean 'derived'? [missing-index-entry]\n",
+      "main.ctts:9:26: error: no tier 'dervied', so 'audit' goes last; did you mean 'derived'? [missing-index-entry]\n" \
+      "9 |     audit { index: after(dervied); }\n" \
+      "  |                          ^\n",
     )
   end
 

@@ -1,1 +1,3 @@
 [bold link]main.ctts:7:26:[/] [yellow bold]warning:[/] no tier 'compliance', so 'audit' goes last [[missing-index-entry]]
+[gray]7 |[/]     audit { index: after(compliance); }
+[gray]  |[/]                          [yellow bold]^[/]

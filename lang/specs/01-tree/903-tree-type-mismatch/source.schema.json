@@ -7,7 +7,17 @@
       "properties": {
         "id": { "type": "string" },
         "flag": { "type": "boolean" },
-        "aliases": { "type": "array", "items": { "type": "string" } }
+        "aliases": { "type": "array", "items": { "type": "string" } },
+        "name": { "type": "string" },
+        "count": { "type": "integer" },
+        "children": { "type": "array", "items": { "$ref": "#/$defs/Child" } },
+        "single": { "$ref": "#/$defs/Child" },
+        "keyed": { "type": "object", "additionalProperties": { "$ref": "#/$defs/Child" } }
+      }
+    },
+    "Child": {
+      "properties": {
+        "id": { "type": "string" }
       }
     }
   }

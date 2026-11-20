@@ -29,4 +29,5 @@
   * { flag: "yes"; }   /* checked on every node type with a flag */
   * { note: "x"; }     /* node takes it, child doesn't */
   node { label: 5; size: "big"; }   /* each default declared a type */
+  node, child { declared: "x"; }    /* each type a list names */
 }

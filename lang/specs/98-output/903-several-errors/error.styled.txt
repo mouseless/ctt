@@ -1,2 +1,6 @@
 [bold link]main.ctts:15:10:[/] [red bold]error:[/] node has no attribute 'entty'; did you mean 'entity'? [[unknown-attribute]]
+[gray]15 |[/]   node { entty: auto; }
+[gray]   |[/]          [red bold]^[/]
 [bold link]main.ctts:17:11:[/] [red bold]error:[/] child has no attribute 'dangeros'; did you mean 'dangerous'? [[unknown-attribute]]
+[gray]17 |[/]   child { dangeros: auto; }
+[gray]   |[/]           [red bold]^[/]

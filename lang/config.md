@@ -16,7 +16,7 @@ all. `CUSTOM-NAME` is a custom property's [name](sheet.md#names), `--` first:
                  ╰────────────────────╯
 
 <setting> =
-──┬─ NAME ── : ── STRING ──────────────────────┬──┬──────────────┬──▶
+──┬─ NAME ── : ── <item> ──────────────────────┬──┬──────────────┬──▶
   ╰─ CUSTOM-NAME ── : ── <custom-values> ──────╯  ╰─ !default ───╯
 
 <custom-values> =
@@ -27,11 +27,14 @@ all. `CUSTOM-NAME` is a custom property's [name](sheet.md#names), `--` first:
   ╰────── JSON ───────╯
 ```
 
-| Nonterminal | Defined in                       |
-| ----------- | -------------------------------- |
-| `<literal>` | [Attribute](attribute.md#values) |
+| Nonterminal | Defined in                           |
+| ----------- | ------------------------------------ |
+| `<item>`    | [Declaration](declaration.md#values) |
+| `<literal>` | [Attribute](attribute.md#values)     |
 
-Every setting takes a string. A custom property takes any literal, a list of
+Every setting takes a string, checked with the rules as a declaration's value
+is: bare text is [`unquoted-text`](errors.md#unquoted-text), and another type a
+[`type-mismatch`](errors.md#type-mismatch). A custom property takes any literal, a list of
 them, or JSON, braces or brackets, for a `json`-typed attribute to read through
 [`var()`](function.md#var); `empty` is an empty list.
 

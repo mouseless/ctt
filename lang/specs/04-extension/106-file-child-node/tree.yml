@@ -5,3 +5,6 @@ expected:
     - id: Node
       child:
         path: built
+      badges:
+        new:
+          text: edited

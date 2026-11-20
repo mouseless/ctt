@@ -5,6 +5,8 @@ expected:
     - name: Named
       id: plain
       flag: true
+      copy: plain
     - name: Pointing
       target: Named
       id: given
+      copy: given

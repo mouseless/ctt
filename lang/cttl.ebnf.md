@@ -43,8 +43,9 @@ path            ::= STRING ;
    property's values, and `!default` sets one only if no sheet has. */
 config          ::= "@config" "{" ( setting ";" )* "}" ;
 /* A setting's NAME is source-id, target-id or out-dir; any other parses, and
-   is a build error with a "did you mean" hint, not a syntax error. */
-setting         ::= ( NAME ":" WS STRING | CUSTOM-NAME ":" WS custom-values ) [ DEFAULT ] ;
+   is a build error with a "did you mean" hint, not a syntax error. Its value
+   parses as any item, a string checked later, as a declaration's is. */
+setting         ::= ( NAME ":" WS item | CUSTOM-NAME ":" WS custom-values ) [ DEFAULT ] ;
 /* JSON stands alone, never in a list; `empty` is an empty list. */
 custom-values   ::= literal ( "," literal )* | "empty" | JSON-OBJECT | JSON-ARRAY ;
 

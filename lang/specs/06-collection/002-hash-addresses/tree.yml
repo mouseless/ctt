@@ -6,6 +6,8 @@ expected:
       texts:
         greeting: Hi
         Order Line: Line
+        PageTitle: Page
       labels:
         greeting: sale
-      children: []
+      children:
+      - id: greeting

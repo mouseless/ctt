@@ -1,4 +1,4 @@
-/* CASE: An attribute's kebab name finds its field however it's written. */
+/* CASE: An attribute's kebab name finds its field however it's written; backticks write it exactly. */
 
 @import source schema "./source.schema.json";
 
@@ -19,5 +19,6 @@
     is-public: true;
     is-archived: false;
     api-url: "url";   /* finds apiURL, case aside */
+    `$weird`: "w";    /* backticks write it exactly, symbol kept */
   }
 }

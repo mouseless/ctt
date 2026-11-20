@@ -1,4 +1,4 @@
-/* CASE: A node whose type declares no ID gets one generated, the tree's own dropped. */
+/* CASE: A node whose type declares no ID gets one generated from its place, the tree's own dropped. */
 
 @import source schema "./source.schema.json";
 
@@ -10,6 +10,9 @@
         { "flag": false },
         { "flag": false },
         { "id": "Dropped", "flag": false }
+      ],
+      "otherChildren": [
+        { "flag": false }
       ]
     }
   ]

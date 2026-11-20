@@ -10,4 +10,4 @@ expected:
 - code: syntax-error
   line: 9
   column: 11
-  message: "expected '=', '^=', '$=', '*=', '~=' or ']', found 'x'"
+  message: "expected '=', '^=', '$=', '*=', '~=' or ']', found '\"x\"'"

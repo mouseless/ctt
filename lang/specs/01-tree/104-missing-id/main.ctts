@@ -1,10 +1,11 @@
-/* CASE: A node lacking the ID its type declares gets one generated. */
+/* CASE: A node lacking the ID its type declares, or giving null, gets one generated. */
 
 @import source schema "./source.schema.json";
 
 @source tree {
   "nodes": [
     { "id": "Given" },
-    { "flag": true }
+    { "flag": true },
+    { "id": null, "flag": false }
   ]
 }

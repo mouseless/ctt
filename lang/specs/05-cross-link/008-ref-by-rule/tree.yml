@@ -23,3 +23,7 @@ expected:
       - id: Only
     - id: Dropped
       children: []
+    - id: Slashed
+      children:
+      - id: a/b
+      target: Slashed/`a/b`

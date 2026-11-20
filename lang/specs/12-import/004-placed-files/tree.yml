@@ -12,6 +12,13 @@ expected:
       eu/west:
         texts:
           Order Line: Line
+    listed:
+    - id: en
+      texts:
+        Order Line: Order line
+    - id: fr
+      texts:
+        Order Line: Ligne de commande
     notes:
       a: first
       b: second

@@ -1,10 +1,10 @@
-/* CASE: A child node declared in a file is built as one declared in a block. */
+/* CASE: A child node a schema file declares, in a hash too, is built as a block's. */
 
 @import source schema "./source.schema.json";
 
 @source tree {
   "nodes": [
-    { "id": "Node" }
+    { "id": "Node", "badges": { "new": { "text": "tree" } } }
   ]
 }
 
@@ -14,4 +14,6 @@
       path: "built";
     }
   }
+
+  node tag#new { text: "edited"; }   /* a hash of them, keyed by ID */
 }

@@ -35,7 +35,7 @@ module Ctt::Parsing
 
       values = parse_values
       order, default = read_suffix
-      raise Diagnostics::NotSupportedError.new(property.position, "!default") if default
+      default.try { |marker| raise Diagnostics::NotSupportedError.new(marker, "!default") }
 
       cursor.end_statement
 
@@ -87,7 +87,7 @@ module Ctt::Parsing
     private def parse_node(property : String, at : Token) : Syntax::Declaration
       parts = parse_parts
       order, default = read_suffix
-      raise Diagnostics::NotSupportedError.new(at.position, "!default") if default
+      default.try { |marker| raise Diagnostics::NotSupportedError.new(marker, "!default") }
       return Syntax::Declaration.new(property, [block(parts)], at.position, order) if cursor.current.kind.left_brace?
 
       cursor.end_statement

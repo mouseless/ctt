@@ -5,7 +5,7 @@ expected:
   message: "'{…}' is not supported yet"
 - code: not-supported
   line: 14
-  column: 10
+  column: 20
   message: "'!default' is not supported yet"
 - code: not-supported
   line: 15

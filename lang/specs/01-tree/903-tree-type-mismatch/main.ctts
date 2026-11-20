@@ -1,10 +1,18 @@
-/* CASE: A tree value not of its schema type fails, from a file or in place. */
+/* CASE: A tree value not of its schema type, JSON too, fails, from a file or in place. */
 
 @import source schema "./source.schema.json";
 @import source tree "./source.json";
 
 @source tree {
   "nodes": [
-    { "id": "Mistyped", "flag": "yes", "aliases": ["One", 2] }
+    { "id": "Mistyped", "flag": "yes", "aliases": ["One", 2] },
+    { "id": 5 },
+    { "id": "Object", "name": { "a": 1 } },
+    { "id": "Array", "name": ["x", "y"], "flag": [true] },
+    { "id": "Fraction", "count": 1.5 },
+    { "id": "Items", "children": ["x", null], "single": "x" },
+    { "id": "Wrapped", "children": { "id": "C" }, "single": [{ "id": "G" }] },
+    { "id": "Keyed", "keyed": [{ "id": "K" }] },
+    { "id": "Values", "keyed": { "K": "x" } }
   ]
 }

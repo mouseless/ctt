@@ -14,6 +14,7 @@
     id: string?;
     target: ref(node)?;
     flag: boolean?;
+    copy: string?;
   }
 }
 
@@ -28,4 +29,6 @@
   node#named { flag: true; }   /* `#` finds a node by its name */
 
   node[target#named] { id: "given"; }   /* `id` is any attribute now */
+
+  node { copy: attr(id, "none"); }      /* so attr(id) reads it, not the ID */
 }

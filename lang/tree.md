@@ -2,8 +2,8 @@
 
 > [!WARNING]
 >
-> Not built yet: the target tree, a single child node merging key by key,
-> `target-id`, and `attr()` reading a generated ID.
+> Not built yet: the target tree, a single child node merging key by key, and
+> `target-id`.
 
 A tree is JSON data shaped by a [schema](schema.md). A run reads the source tree
 and builds the target tree from it; [rules](rule.md) transform both, and an
@@ -45,9 +45,10 @@ A tree can also be [imported](import.md) from files, found by
 @import source tree "./source.json";
 ```
 
-Without either, a tree is empty; a tree imported or written with no schema is a
-build [error](errors.md#missing-schema). A tree is [exported](export.md) as the
-run leaves it.
+Without either, a tree is empty, with no root to fill or check: its defaults
+and required attributes wait for a tree. A tree imported or written with no
+schema is a build [error](errors.md#missing-schema), once, where the tree first
+comes. A tree is [exported](export.md) as the run leaves it.
 
 A tree loads through its schema. An attribute the schema doesn't declare is
 never read into it, so no selector, rule or merge sees it, and no export writes
@@ -162,8 +163,10 @@ one is never exported, except as the value of an exported ref or relation.
 
 [`cttt inspect`](../docs/inspect.md)'s `--id` takes one, a generated ID by a
 prefix of 6 hex digits at least, as `#` takes it, and a prefix two siblings
-share names both. A message names a node by its ref ID shortened so, e.g.
-`Order/xd70be5`, and an inspect answer by the whole one.
+share names both; `::x` after it names one attribute, `Order/Cancel::path`. A
+message and an inspect answer name a node by its ref ID shortened to the
+shortest prefix its siblings don't share, 6 digits at least, e.g.
+`Order/xd70be5`, and an answer in JSON or YAML by the whole one.
 
 ## Parent
 

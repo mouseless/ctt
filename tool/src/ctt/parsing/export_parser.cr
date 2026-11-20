@@ -32,25 +32,26 @@ module Ctt::Parsing
         return [] of Syntax::Export
       end
 
-      parse_exports.compact_map do |kind, path|
+      parse_exports(at).compact_map do |kind, path|
         next Syntax::Export.new(SOURCE, path) if kind == TREE
 
         @parsers.keeping do
-          raise Diagnostics::NotSupportedError.new(path.position, "#{at_rule.text} #{SOURCE} #{SCHEMA}")
+          raise Diagnostics::NotSupportedError.new(at, "#{at_rule.text} #{SOURCE} #{SCHEMA}")
         end
       end
     end
 
     # `<exports>`: `tree "source.json";`, or a block of `<export-entry>`s.
-    private def parse_exports : Array({String, Syntax::SettingValue})
+    private def parse_exports(start : Position) : Array({String, Syntax::SettingValue})
       unless cursor.current.kind.left_brace?
         kind = read_file_kind
         if cursor.current.kind.left_brace?
           open = cursor.advance
           cursor.skip_block(open)
-          # A schema's options, or a tree's export rules, skipped whole.
+          # A schema's options, or a tree's export rules, skipped whole, at
+          # where the export starts.
           unbuilt = kind.text == SCHEMA ? SCHEMA : "#{TREE} { ... }"
-          @parsers.keeping { raise Diagnostics::NotSupportedError.new(open.position, "@export #{SOURCE} #{unbuilt}") }
+          @parsers.keeping { raise Diagnostics::NotSupportedError.new(start, "@export #{SOURCE} #{unbuilt}") }
 
           return [] of {String, Syntax::SettingValue}
         end
@@ -85,7 +86,7 @@ module Ctt::Parsing
       steps = text.split('/')
       @parsers.keeping do
         raise ExportPathOutsideError.new(path.position, text) if text.starts_with?('/') || steps.includes?("..")
-        raise ExportPathDotError.new(path.position, text) if steps.includes?(".")
+        raise ExportPathDotError.new(path.position, text, steps.first == ".") if steps.includes?(".")
         raise ExportPathGlobError.new(path.position, text) if Loading::Paths.glob?(text)
       end
 

@@ -12,6 +12,8 @@
         "home": { "$ref": "#/$defs/$Mark", "default": "/" },
         "rank": { "$ref": "#/$defs/$Mark", "default": 1 },
         "tags": { "type": "array", "items": { "$ref": "#/$defs/$Mark", "type": "string" } },
+        "labels": { "type": "object", "additionalProperties": { "$ref": "#/$defs/$Mark", "type": "string" } },
+        "labeled": { "$ref": "#/$defs/$Mark" },
         "flag": { "type": "boolean" }
       }
     },

@@ -36,7 +36,11 @@ describe "cttt run" do
 
     actual.code.should eq(1)
     actual.output.should eq("")
-    actual.errors.should eq("main.ctts:4:3: error: unknown setting 'out-dri'; did you mean 'out-dir'? [unknown-name]\n")
+    actual.errors.should eq(
+      "main.ctts:4:3: error: unknown setting 'out-dri'; did you mean 'out-dir'? [unknown-name]\n" \
+      "4 |   out-dri: \"./out\";\n" \
+      "  |   ^\n",
+    )
   end
 
   it "fails on a warning with --dry and --mode prod" do
@@ -46,7 +50,9 @@ describe "cttt run" do
 
     actual.code.should eq(1)
     actual.errors.should eq(
-      "main.ctts:9:26: error: no tier 'dervied', so 'audit' goes last; did you mean 'derived'? [missing-index-entry]\n",
+      "main.ctts:9:26: error: no tier 'dervied', so 'audit' goes last; did you mean 'derived'? [missing-index-entry]\n" \
+      "9 |     audit { index: after(dervied); }\n" \
+      "  |                          ^\n",
     )
   end
 
@@ -119,7 +125,7 @@ describe "cttt run" do
 
     actual.code.should eq(1)
     actual.errors.should start_with("sheets/exports.ctts:1:21: error: can't write '.ctt/source.json': ")
-    actual.errors.should end_with(" [write-failed]\n")
+    actual.errors.lines.first.should end_with(" [write-failed]")
   end
 
   it "summarizes a run on stderr" do

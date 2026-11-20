@@ -7,3 +7,7 @@
 @export source tree "./source.json";
 
 @export source tree "*.json";
+
+@export source tree "a/../source.json";   /* a '..' anywhere */
+
+@export source tree "a/./source.json";    /* a '.' too */

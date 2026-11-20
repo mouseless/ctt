@@ -1,8 +1,10 @@
-/* CASE: An unclosed comment fails where it opens, ending its sheet. */
+/* CASE: An unclosed comment fails where it opens, ending its sheet; earlier errors stand. */
 
 @import source schema "../../source.schema.json";
 
-/* the rest is a comment
 @source {
-  node { flag: true; }
+  node { flag true; }   /* stands */
+  node { /* the rest is a comment, the open blocks too
+    flag: true;
+  }
 }

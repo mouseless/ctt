@@ -24,13 +24,6 @@
           action: init
           result: applied
           value: Line
-- command: "cttt inspect source 'node#hashed > #greeting'"
-  expected:
-  - nodes:
-    - node: Hashed
-      names:
-      - name: "texts > #greeting"
-      - name: "labels > #greeting"
 - command: "cttt inspect source 'node#hashed::texts > #greeting' --misses"
   expected:
   - nodes:
@@ -51,3 +44,25 @@
           action: init
           result: applied
           value: Hello
+- command: "cttt inspect source 'node#hashed::texts > #page-title'"
+  expected:
+  - nodes:
+    - node: Hashed
+      names:
+      - name: "texts > #page-title"
+        history:
+        - standing: true
+          action: init
+          result: applied
+          value: Page
+- command: "cttt inspect source 'node#hashed::texts > #`pagetitle`'"
+  expected:
+  - nodes: []
+- command: "cttt inspect source 'node#hashed > #greeting'"
+  expected:
+  - nodes:
+    - node: Hashed/greeting
+    - node: Hashed
+      names:
+      - name: "texts > #greeting"
+      - name: "labels > #greeting"

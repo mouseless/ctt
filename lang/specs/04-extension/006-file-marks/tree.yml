@@ -10,3 +10,6 @@ expected:
       rank: 1
       tags: [sale]
       flag: true
+      labels:
+        menu: sale
+      labeled: true

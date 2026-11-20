@@ -39,3 +39,7 @@ expected:
   line: 31
   column: 26
   message: "'size' takes a number, not a string"
+- code: unknown-attribute
+  line: 32
+  column: 17
+  message: "child has no attribute 'declared'"

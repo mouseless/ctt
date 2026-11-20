@@ -1,4 +1,4 @@
-/* CASE: A rule gives text, numbers, booleans and none. */
+/* CASE: A rule gives text of any characters, numbers, booleans and none. */
 
 @import source schema "../../source.schema.json";
 
@@ -13,7 +13,9 @@
 @source tree {
   "nodes": [
     { "id": "Edited", "text": "value" },
-    { "id": "Cleared", "number": 2 }
+    { "id": "Cleared", "number": 2 },
+    { "id": "InPlace", "text": "} // { /* \" ;" },
+    { "id": "Given" }
   ]
 }
 
@@ -27,4 +29,6 @@
   node#cleared {
     number: none;
   }
+
+  node#given { text: "http://x /* y */ }"; }   /* text, never a comment or the block's end */
 }

@@ -1,2 +1,4 @@
 [bold link]main.ctts:12:5:[/] [red bold]error:[/] held 'Order/xa0d529' is missing 'path', but the schema requires it [[required-missing]]
+[gray]12 |[/]     path: string;
+[gray]   |[/]     [red bold]^[/]
 [cyan]hint:[/] cttt inspect source 'Order/xa0d529::path' --id --misses

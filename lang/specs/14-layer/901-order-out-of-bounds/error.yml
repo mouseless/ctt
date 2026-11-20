@@ -1,7 +1,13 @@
 expected:
-  code: order-out-of-bounds
-  file: main.ctts
+- code: order-out-of-bounds
   line: 6
   column: 9
-  severity: error
+  message: "'max+11' is past the level's bounds, -5000 to +5000"
+- code: order-out-of-bounds
+  line: 7
+  column: 9
+  message: "'min-11' is past the level's bounds, -5000 to +5000"
+- code: order-out-of-bounds
+  line: 8
+  column: 16
   message: "'max+11' is past the level's bounds, -5000 to +5000"

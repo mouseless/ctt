@@ -8,3 +8,9 @@ expected:
       children: []
     - id: Cleared
       children: []
+    - id: InPlace
+      text: '} // { /* " ;'
+      children: []
+    - id: Given
+      text: http://x /* y */ }
+      children: []

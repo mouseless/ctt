@@ -29,11 +29,13 @@ fenced as `cttl unbuilt`, runs today.
   and a node type inside another, named after both: `column` inside `data-table`
   is `data-table--column`, or nested in a schema file's `$defs`
 - a schema file's `$` types but `$Mark` and `$Ref`
-- several imported schemas merging by key (today the last wins), a single child
-  node merging key by key, and `attr()` reading a generated ID
+- several imported schemas merging by key (today the last wins), and a single
+  child node merging key by key
 - relations' errors: a to-one given several nodes is `too-many-nodes`, a node of
   another type `wrong-node-type`, a role clashing with the far end's attribute
-  `role-conflict`.
+  `role-conflict`
+- a line and column for an error inside a schema or tree file, or a tree written
+  in place: today it points at the file, or at the block's `{`.
 
 ```cttl unbuilt
 @source schema {

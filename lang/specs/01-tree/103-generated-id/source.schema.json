@@ -6,7 +6,8 @@
     "Parent": {
       "properties": {
         "id": { "type": "string" },
-        "children": { "type": "array", "items": { "$ref": "#/$defs/Child" } }
+        "children": { "type": "array", "items": { "$ref": "#/$defs/Child" } },
+        "otherChildren": { "type": "array", "items": { "$ref": "#/$defs/Child" } }
       }
     },
     "Child": {

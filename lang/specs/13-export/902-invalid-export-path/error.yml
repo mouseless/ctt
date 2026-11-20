@@ -19,3 +19,13 @@ expected:
   line: 9
   column: 21
   message: "'*.json' is a glob; an export writes one file"
+- code: invalid-export-path
+  file: main.ctts
+  line: 11
+  column: 21
+  message: "'a/../source.json' leaves out-dir"
+- code: invalid-export-path
+  file: main.ctts
+  line: 13
+  column: 21
+  message: "'a/./source.json' has a '.' part"

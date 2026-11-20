@@ -21,6 +21,10 @@
   expected:
   - nodes:
     - node: Parent/xb7ecd197897c9253
+- command: cttt inspect source 'Parent/xaaabcb' --id
+  expected:
+  - nodes:
+    - node: Parent/xaaabcb751814299e
 - command: cttt inspect source 'Parent/x3bb603' --id --misses
   expected:
   - nodes:

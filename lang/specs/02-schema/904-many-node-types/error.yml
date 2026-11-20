@@ -1,7 +1,13 @@
 expected:
-  code: unknown-name
+- code: unknown-name
   file: main.ctts
   line: 14
   column: 3
   severity: error
   message: "unknown node type 'slider'; the closest node types are grid, list, card, image and table (7 in all)"
+- code: unknown-name
+  file: main.ctts
+  line: 18
+  column: 3
+  severity: error
+  message: "unknown node type 'tabel'; did you mean 'table'? The closest node types are table, card, image, text and grid (7 in all)"
