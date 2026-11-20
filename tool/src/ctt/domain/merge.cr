@@ -1,7 +1,7 @@
 module Ctt::Domain
   # Folds one tree's JSON into another's, deeply, by ID: the later wins per
-  # field, child arrays merge by ID the same way, and new nodes, or nodes of a
-  # node type declaring no ID, are added.
+  # field, a `null` missing, child arrays merge by ID the same way, and new
+  # nodes, or nodes of a node type declaring no ID, are added.
   module Merge
     def self.merge(base : JSON::Any, patch : JSON::Any, schema : Schema) : Nil
       fold(base.as_h, patch.as_h, schema.root, schema)
@@ -15,6 +15,8 @@ module Ctt::Domain
     ) : Nil
       children = node_type.children.to_h
       patch.each do |field, value|
+        next if value.raw.nil?
+
         if node_type.hash?(field)
           base[field] = hashes(base[field]?, value, children[field]?.try { |child| schema.node_types[child] }, schema)
         elsif child = children[field]?
@@ -44,13 +46,18 @@ module Ctt::Domain
     end
 
     # A hash merges key by key, the later winning per key; a hash of child
-    # nodes folds each node in, as a list's items by ID.
+    # nodes folds each node in, as a list's items by ID, and with no ID adds
+    # each, as a list does: loading reads it as the list it is.
     private def self.hashes(
       base : JSON::Any?,
       patch : JSON::Any,
       node_type : NodeType?,
       schema : Schema,
     ) : JSON::Any
+      if node_type && !node_type.id_field
+        return JSON::Any.new(entries(base) + entries(patch))
+      end
+
       merged = base.try(&.as_h?).try(&.dup) || {} of String => JSON::Any
       patch.as_h?.try &.each do |key, entry|
         held = merged[key]?.try(&.as_h?)
@@ -63,6 +70,10 @@ module Ctt::Domain
       end
 
       JSON::Any.new(merged)
+    end
+
+    private def self.entries(value : JSON::Any?) : Array(JSON::Any)
+      value.try { |held| held.as_a? || held.as_h?.try(&.values) } || [] of JSON::Any
     end
 
     private def self.items(value : JSON::Any?) : Array(JSON::Any)

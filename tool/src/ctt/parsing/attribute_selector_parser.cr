@@ -1,15 +1,16 @@
+require "./registered_parser"
+
 module Ctt::Parsing
   # `<attribute-selector>`: `[field]`, `[field matcher operand]`, or
   # `[field selectors]` on the node a field leads to, its selectors as a
   # compound's: `[a.b#x]` is `[a#x.b]`, so a matcher follows the field
   # alone. Inside `:attr(...)` the same, closed by `)`.
   class AttributeSelectorParser
-    def initialize(@parsers : ParserRegistry)
-    end
+    include RegisteredParser
 
     # From after its opening `[`, or `:attr(`, up to `close`.
     def parse(open : Token, close : TokenKind = TokenKind::RightBracket) : Selectors::SimpleSelector
-      field = cursor.expect_name
+      field = @parsers.token.name
       if cursor.current.kind == close
         cursor.advance
         return Selectors::AttributeSelector.new(field.text, open.position)
@@ -17,14 +18,14 @@ module Ctt::Parsing
 
       if @parsers.subtype_selector.start?
         simple_selectors = @parsers.subtype_selector.parse_subtype_selectors
-        cursor.expect(close, closing(close))
+        cursor.expect(close)
 
         return Selectors::AttributeNodeSelector.new(field.text, open.position, simple_selectors)
       end
 
       matcher = read_attr_matcher(close)
       operand = parse_operand(matcher)
-      cursor.expect(close, closing(close))
+      cursor.expect(close)
 
       Selectors::AttributeSelector.new(field.text, open.position, matcher.text, operand)
     end
@@ -37,7 +38,7 @@ module Ctt::Parsing
       end
 
       unless Selectors::AttributeSelector::MATCHERS.includes?(matcher.text)
-        expected = "'=', '^=', '$=', '*=', '~=' or '#{closing(close)}'"
+        expected = "'=', '^=', '$=', '*=', '~=' or '#{Symbols::TEXTS[close]}'"
         raise ExpectedError.new(matcher.position, expected, cursor.describe(matcher))
       end
 
@@ -63,14 +64,6 @@ module Ctt::Parsing
 
     private def literal_kind(operand : Token) : Syntax::ValueKind
       ValueParser::LITERALS[operand.text]? || raise Transforming::UnquotedTextError.new(operand.position, operand.text)
-    end
-
-    private def closing(close : TokenKind) : String
-      close.right_bracket? ? "]" : ")"
-    end
-
-    private def cursor : TokenCursor
-      @parsers.cursor
     end
   end
 end

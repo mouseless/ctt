@@ -6,7 +6,15 @@
     "DataTable": {
       "properties": {
         "id": { "type": "string" },
-        "uiTitle": { "type": "string" }
+        "uiTitle": { "type": "string" },
+        "columns": { "type": "array", "items": { "$ref": "#/$defs/DataTable/$defs/Column" } }
+      },
+      "$defs": {
+        "Column": {
+          "properties": {
+            "title": { "type": "string" }
+          }
+        }
       }
     }
   }

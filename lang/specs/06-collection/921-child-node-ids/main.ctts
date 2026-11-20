@@ -1,0 +1,21 @@
+/* CASE: A tree's hash key can't repeat an ID its node holds elsewhere. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    held: child?;
+    children: child*;
+    keyed: child#;
+  }
+
+  child { id: string?; }
+}
+
+@source tree {
+  "parents": [
+    { "id": "Listed", "children": [{ "id": "x" }], "keyed": { "x": {} } },
+    { "id": "Held", "held": { "id": "y" }, "keyed": { "y": {} } }
+  ]
+}

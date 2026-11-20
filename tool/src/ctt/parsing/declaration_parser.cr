@@ -1,9 +1,11 @@
 require "./token_nonterminals"
+require "./registered_parser"
 
 module Ctt::Parsing
   # `property: value;`, with an order, or a child node's block,
   # `ui-route: { path: "orders"; }`.
   class DeclarationParser
+    include RegisteredParser
     include TokenNonterminals
 
     # Declaration names the language keeps for itself, not built yet.
@@ -21,13 +23,10 @@ module Ctt::Parsing
     # What a hash entry's key is: text, or a call giving it.
     KEYS = {Syntax::ValueKind::Text, Syntax::ValueKind::Call}
 
-    def initialize(@parsers : ParserRegistry)
-    end
-
     # A declaration; a node's, `ui-route: !derived { ... }`, stops at its `{`,
     # whose block is a rule of its own.
     def parse : Syntax::Declaration
-      property = cursor.expect_name
+      property = @parsers.token.name
       raise Diagnostics::NotSupportedError.new(property.position, property.text) if RESERVED.includes?(property.text)
 
       cursor.expect_assignment
@@ -44,10 +43,7 @@ module Ctt::Parsing
 
     # `<values>`, or `<entries>`, each a key, then its value.
     private def parse_values : Array(Syntax::Value)
-      values = [parse_value]
-      while cursor.accept?(TokenKind::Comma)
-        values << parse_value
-      end
+      values = cursor.separated { parse_value }
       check_alone(values)
 
       values
@@ -76,7 +72,7 @@ module Ctt::Parsing
       return if values.size < 2
 
       values.each do |value|
-        next unless value.kind.in?(ALONE) || (value.kind.name? && value.text == Transforming::ValueChecker::AUTO)
+        next unless value.kind.in?(ALONE) || value.auto?
 
         raise StandAloneError.new(value.position, value.kind.call? ? "#{value.text}()" : value.text)
       end
@@ -91,9 +87,13 @@ module Ctt::Parsing
       return Syntax::Declaration.new(property, [block(parts)], at.position, order) if cursor.current.kind.left_brace?
 
       cursor.end_statement
-      key = parts.find(&.kind.text?).not_nil!
+      key = parts.find { |part| part.kind.text? || part.kind.call? }.not_nil!
+      others = parts - [key]
+      keyed = key.copy_with(args: others)
+      # A call keeps its arguments: its key and type are an entry's.
+      keyed = Syntax::Value.new(Syntax::ValueKind::Entry, key.text, key.position, [key] + others) if key.kind.call?
 
-      Syntax::Declaration.new(property, [key.copy_with(args: parts - [key])], at.position, order)
+      Syntax::Declaration.new(property, [keyed], at.position, order)
     end
 
     # A list's next node, after a comma, up to its `{`.
@@ -105,7 +105,7 @@ module Ctt::Parsing
     # optional.
     private def parse_parts : Array(Syntax::Value)
       parts = [] of Syntax::Value
-      parts << @parsers.value.parse if cursor.current.kind.text?
+      parts << @parsers.value.parse if cursor.current.kind.text? || call_at?(0)
       parts << read_item if type_ahead?(0)
 
       parts
@@ -118,8 +118,8 @@ module Ctt::Parsing
     # A node's `{`, maybe after its key, its node type's name and its order;
     # or a key and a type alone, `"new" tag;`.
     private def node_ahead? : Bool
-      keyed = cursor.current.kind.text?
-      offset = keyed ? 1 : 0
+      offset = key_size
+      keyed = offset > 0
       if type_ahead?(offset)
         return true if keyed && cursor.peek(offset + 1).kind.in?(NODE_ENDS)
 
@@ -132,6 +132,28 @@ module Ctt::Parsing
       cursor.peek(offset).kind.left_brace?
     end
 
+    # The tokens a key takes: text, or a call, to its `)`.
+    private def key_size : Int32
+      return 1 if cursor.current.kind.text?
+      return 0 unless call_at?(0)
+
+      offset = 1
+      depth = 0
+      loop do
+        kind = cursor.peek(offset).kind
+        depth += 1 if kind.left_paren?
+        depth -= 1 if kind.right_paren?
+        return 0 if kind.end_of_file?
+
+        offset += 1
+        return offset if depth == 0
+      end
+    end
+
+    private def call_at?(offset : Int32) : Bool
+      cursor.peek(offset).kind.name? && cursor.attached?(TokenKind::LeftParen, offset + 1)
+    end
+
     # Where a key and a type with no block end.
     NODE_ENDS = {TokenKind::Semicolon, TokenKind::RightBrace}
 
@@ -140,10 +162,8 @@ module Ctt::Parsing
     private def type_ahead?(offset : Int32) : Bool
       token = cursor.peek(offset)
 
-      token.kind.name? && !BOOLEANS.includes?(token.text) && !cursor.peek(offset + 1).kind.left_paren?
+      token.kind.name? && !Syntax::Value::BOOLEANS.has_key?(token.text) && !cursor.peek(offset + 1).kind.left_paren?
     end
-
-    BOOLEANS = {"true", "false"}
 
     # A declaration starts with its property's path, `name.name`, then `:`;
     # a selector opening a block before any `;` or `}` starts a nested
@@ -167,7 +187,7 @@ module Ctt::Parsing
     # `name: `, whitespace after the `:` telling a declaration from a
     # pseudo-extension, `name:first-child`.
     def declaration_ahead? : Bool
-      cursor.current.kind.name? && attached_to?(cursor.peek, TokenKind::Colon) && cursor.peek(2).spaced
+      cursor.current.kind.name? && cursor.attached?(TokenKind::Colon, 1) && cursor.peek(2).spaced
     end
 
     # After a value, what the language never takes: a call after its value,
@@ -180,15 +200,7 @@ module Ctt::Parsing
     # `title: …` after a value missing its ';' starts the next declaration, not
     # a second text.
     private def next_declaration?(token : Token) : Bool
-      token.kind.name? && attached_to?(cursor.peek, TokenKind::Colon)
-    end
-
-    private def attached_to?(token : Token, kind : TokenKind) : Bool
-      token.kind == kind && !token.spaced
-    end
-
-    private def cursor : TokenCursor
-      @parsers.cursor
+      token.kind.name? && cursor.attached?(TokenKind::Colon, 1)
     end
   end
 end

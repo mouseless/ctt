@@ -27,7 +27,7 @@ fenced as `cttl unbuilt`, runs today.
   at a block's top level is the root's: `@target schema { pages: page*; }`
 - in a `@source schema`, inline JSON Schema (a block starting with a string),
   and a node type inside another, named after both: `column` inside `data-table`
-  is `data-table--column`, or nested in a schema file's `$defs`
+  is `data-table--column`
 - a schema file's `$` types but `$Mark` and `$Ref`
 - several imported schemas merging by key (today the last wins), and a single
   child node merging key by key

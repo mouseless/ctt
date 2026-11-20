@@ -40,7 +40,7 @@ module Ctt::Loading
       raise Transforming::UnquotedTextError.new(value.position, value.text) unless value.literal
       return unless value.number
 
-      raise Transforming::TypeMismatchError.new(value.position, setting.name, ["string"], "a number")
+      raise Transforming::TypeMismatchError.new(value.position, setting.name, [Domain::Schema::STRING_TYPE], "a number")
     end
 
     # `source-id: "name";`

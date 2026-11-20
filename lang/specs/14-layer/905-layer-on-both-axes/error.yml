@@ -1,7 +1,13 @@
 expected:
-  code: layer-on-both-axes
+- code: layer-on-both-axes
   file: main.ctts
-  line: 8
+  line: 9
   column: 5
   severity: error
   message: "'late' is already a tier; a layer is a tier or a level, not both"
+- code: layer-on-both-axes
+  file: main.ctts
+  line: 10
+  column: 5
+  severity: error
+  message: "'early' is already a tier; a layer is a tier or a level, not both"

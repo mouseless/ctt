@@ -20,6 +20,10 @@ module Ctt::Parsing
     CODE = "invalid-export-path"
   end
 
+  sheet_error ExportPathEmptyPartError < InvalidExportPathError, path : String,
+    message: "'#{path}' has an empty part"
+  # `""` or a folder, `out/`.
+  sheet_error ExportPathFileError < InvalidExportPathError, path : String, message: "'#{path}' names no file"
   sheet_error ExportPathGlobError < InvalidExportPathError, path : String,
     message: "'#{path}' is a glob; an export writes one file"
   sheet_error ExportPathOutsideError < InvalidExportPathError, path : String, message: "'#{path}' leaves out-dir"
@@ -33,6 +37,8 @@ module Ctt::Parsing
   # hold two type selectors.
   sheet_error TypeOnParentTypeError < Diagnostics::SyntaxError, parent : String, node_type : String,
     message: "'#{parent}' names a node type already; '#{node_type}&' can't add one"
+  # `!global derived`
+  sheet_error GlobalOrderNameError < Diagnostics::SyntaxError, message: "a global order takes only an offset"
   sheet_error MissingOrderError < Diagnostics::SyntaxError, message: "expected an order after '!'"
   sheet_error NameAfterMarkerError < Diagnostics::SyntaxError, marker : String,
     message: "expected a name right after '#{marker}'"
@@ -44,9 +50,11 @@ module Ctt::Parsing
   sheet_error OffsetWordLayerError < ReservedLayerNameError, name : String, message: "'#{name}' is reserved for offsets"
   sheet_error OrderWordLayerError < ReservedLayerNameError, name : String, message: "'#{name}' is reserved for orders"
   sheet_error OffsetLastError < Diagnostics::SyntaxError, message: "an offset ends an order"
+  # `!derived override infra`
+  sheet_error OrderNamesError < Diagnostics::SyntaxError, message: "an order takes a tier and a level at most"
   sheet_error OrderOutOfBoundsError, word : String,
     message: "'#{word}' is past the level's bounds, " \
-             "#{TokenNonterminals::OFFSETS.begin} to +#{TokenNonterminals::OFFSETS.end}"
+             "#{OrderText::OFFSETS.begin} to +#{OrderText::OFFSETS.end}"
   sheet_error PostfixCallError < Diagnostics::SyntaxError, name : String,
     message: "calls are prefix: write '#{name}(…)'"
   sheet_error SecondOrderError < Diagnostics::SyntaxError, message: "one order is enough; this is the second"

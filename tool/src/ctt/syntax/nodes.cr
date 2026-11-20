@@ -31,12 +31,13 @@ module Ctt::Syntax
   record Match, text : String, index : Int32, position : Position
   record SchemaBlock, attributes : Array(SchemaAttribute), node_types : Array(SchemaNodeType)
   # `class { ... }`
-  record SchemaNodeType, name : String, position : Position, block : SchemaBlock
+  record SchemaNodeType, name : String, position : Position, block : SchemaBlock, exact : Bool = false
   # `note: string?;`: `?` makes it optional, `*` a list,
   # `properties: property*`, and `#` a hash, `texts: string#`, `hash` where
   # its `#` is.
+  # `exact`: a name in backticks, the tree's key as written.
   record SchemaAttribute, name : String, position : Position, type : AttributeType, optional : Bool, list : Bool,
-    hash : Position? = nil
+    hash : Position? = nil, exact : Bool = false
 
   # Each kind a record of its own, so loading declares each by an overload of
   # its own.
@@ -56,8 +57,10 @@ module Ctt::Syntax
 
   # Each kind a record of its own, so `Layers` places each by an overload of
   # its own; no index is `LastIndex`.
-  alias LayerIndex = FirstIndex | LastIndex | AfterIndex | BeforeIndex
-  record FirstIndex
+  alias LayerIndex = PlaceIndex | LastIndex | AfterIndex | BeforeIndex
+  # `2`: its place among the entries placed so far, counting from 1; `first`
+  # is 1.
+  record PlaceIndex, place : Int32
   record LastIndex
   # `after(main)`
   record AfterIndex, target : String, position : Position

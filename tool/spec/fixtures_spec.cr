@@ -272,7 +272,8 @@ describe "Fixtures" do
     fixture(dir, "#{case_name(dir)}, text") do
       expected = File.read(dir / "error.txt").chomp
 
-      actual = failure(dir).join('\n', &.render(Ctt::Output::Paint.new(false, dir)))
+      paint = Ctt::Output::Paint.new(false, dir)
+      actual = failure(dir).join('\n') { |shown| Ctt::Output::DiagnosticText.render(shown, paint) }
 
       actual.should eq(expected)
     end

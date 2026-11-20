@@ -1,13 +1,11 @@
-/* CASE: An export path stays a plain path inside out-dir. */
+/* CASE: An export path names a plain file inside out-dir. */
 
 @export source tree "../source.json";
-
 @export source tree "/source.json";
-
 @export source tree "./source.json";
-
 @export source tree "*.json";
-
 @export source tree "a/../source.json";   /* a '..' anywhere */
-
 @export source tree "a/./source.json";    /* a '.' too */
+@export source tree "";
+@export source tree "out/";        /* a folder, no file */
+@export source tree "a//b.json";   /* an empty part */

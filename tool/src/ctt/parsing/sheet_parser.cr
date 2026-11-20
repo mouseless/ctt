@@ -1,5 +1,9 @@
+require "./registered_parser"
+
 module Ctt::Parsing
   class SheetParser
+    include RegisteredParser
+
     REQUIRE  = "@require"
     CONFIG   = "@config"
     IMPORT   = "@import"
@@ -28,10 +32,10 @@ module Ctt::Parsing
     def parse : Syntax::Sheet
       items = [] of Syntax::Item
       until cursor.at_end?
-        @parsers.recovering { parse_item(items) }
+        recovery.recovering { parse_item(items) }
       end
 
-      Syntax::Sheet.new(items, @parsers.warnings)
+      Syntax::Sheet.new(items, recovery.warnings)
     end
 
     private def parse_item(items : Array(Syntax::Item)) : Nil
@@ -60,11 +64,7 @@ module Ctt::Parsing
 
     # `@source schema` or `@source tree`, not `@source { ... }`.
     private def followed_by?(word : String) : Bool
-      cursor.peek.kind.name? && cursor.peek.text == word
-    end
-
-    private def cursor : TokenCursor
-      @parsers.cursor
+      cursor.word?(word, 1)
     end
   end
 end

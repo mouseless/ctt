@@ -1,4 +1,4 @@
-/* CASE: Trees from files and in place merge into one, in the order written, list items by ID. */
+/* CASE: Trees merge in written order, list and hash items by ID; `null` changes nothing. */
 
 @import source schema "./source.schema.json";
 
@@ -20,6 +20,7 @@
   "entities": [
     {
       "id": "Merged",
+      "overridden": null,
       "fields": [
         { "id": "FromInline" }
       ]

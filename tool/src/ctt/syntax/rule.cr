@@ -9,11 +9,6 @@ module Ctt::Syntax
       selectors.map(&.text).join(", ")
     end
 
-    # Where the rule ends: its selectors' last `::name`, if any.
-    def pseudo_node : PseudoNode?
-      selectors.first.compounds.last.pseudo_node
-    end
-
     def matches?(node : Domain::Node) : Bool
       selectors.any?(&.matches?(node))
     end

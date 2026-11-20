@@ -6,7 +6,12 @@ module Ctt::Transforming
 
   # Given by a rule or read from a tree; a base, so first.
   located_error TypeMismatchError, field : String, types : Array(String), given : String,
-    message: "'#{field}' takes #{types.map { |type| Domain::Naming.article(type) }.join(" or ")}, not #{given}"
+    message: "'#{field}' takes #{TypeMismatchError.named(types)}, not #{given}" do
+    # The types as a message names them, but the `null` making one optional.
+    def self.named(types : Array(String)) : String
+      (types - [Domain::Schema::NULL_TYPE]).map { |type| Domain::Naming.article(type) }.join(" or ")
+    end
+  end
 
   # The base of every error with this code, so first.
   abstract class CallFailedError < Diagnostics::SheetError
@@ -22,7 +27,13 @@ module Ctt::Transforming
   # Two child nodes of one node with one ID: in a list, or across its
   # attributes, `holder` holding the first.
   located_error DuplicateIdError, field : String, id : String, holder : String? = nil,
-    message: holder ? "'#{field}' can't hold '#{id}', which '#{holder}' holds" : "'#{field}' already has an item '#{id}'"
+    message: DuplicateIdError.problem(field, id, holder) do
+    def self.problem(field : String, id : String, holder : String?) : String
+      return "'#{field}' already has an item '#{id}'" unless holder
+
+      "'#{field}' can't hold '#{id}', which '#{holder}' holds"
+    end
+  end
   # A value alone on a hash, which takes entries, a key and its value.
   located_error EntriesExpectedError < TypeMismatchError, field : String, given : String,
     message: "'#{field}' takes hash entries, not #{given}"
@@ -54,11 +65,14 @@ module Ctt::Transforming
 
     def self.next_step(node : Domain::Node?, attribute : String) : Diagnostics::NextStep?
       node.try do |found|
-        Diagnostics::AskInspect.new(Result::SOURCE, "#{found.shown_ref_id}::#{attribute}", id: true, misses: true)
+        Output::Question.new(Result::SOURCE, "#{found.shown_ref_id}::#{attribute}", id: true, misses: true)
       end
     end
   end
 
+  # `!main derived`, `!override infra`: an order's second tier or level.
+  sheet_error SecondLayerError < Diagnostics::SyntaxError, axis : String, name : String,
+    message: "one #{axis} is enough; '#{name}' is the second"
   # Subtype selectors after an attribute holding a value, at the first;
   # `held` as for `ExtensionSelectorError`.
   sheet_error SelectorOnValueError, name : String, held : String, list : Bool,
@@ -69,6 +83,8 @@ module Ctt::Transforming
   located_error TooManyNodesError, field : String, node_type : String, nodes : Array(Domain::Node),
     message: "'#{field}' takes one #{node_type}, not #{nodes.size}: " \
              "#{nodes.join(", ") { |node| "'#{node.shown_ref_id}'" }}"
+  # `!override derived`
+  sheet_error TierAfterLevelError < Diagnostics::SyntaxError, message: "the tier goes before the level"
   # Several values where one is expected, at the first.
   located_error TooManyValuesError, field : String, count : Int32, node : Domain::Node,
     message: "'#{field}' takes one value, not #{count}, on #{node.node_type.keyword} '#{node.shown_ref_id}'"

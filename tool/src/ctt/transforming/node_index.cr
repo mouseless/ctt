@@ -15,29 +15,37 @@ module Ctt::Transforming
     # A child node a rule built.
     def add(node : Domain::Node) : Nil
       @nodes << node
-      (@by_name[node.given_id_key] ||= [] of Domain::Node) << node
-      (@by_node_type[node.node_type_id] ||= [] of Domain::Node) << node
+      file(@by_name, node.given_id_key, node)
+      file(@by_node_type, node.node_type_id, node)
     end
 
     # A node whose given ID changed from `was`, as a building block gives it.
     def rename(node : Domain::Node, was : Int32) : Nil
-      @by_name[was]?.try(&.delete(node))
-      (@by_name[node.given_id_key] ||= [] of Domain::Node) << node
+      unfile(@by_name, was, node)
+      file(@by_name, node.given_id_key, node)
     end
 
     # A child node a rule renewed, cleared or took out of a list.
     def remove(node : Domain::Node) : Nil
       node.self_and_descendants.each do |gone|
         @nodes.delete(gone)
-        @by_name[gone.given_id_key]?.try(&.delete(gone))
-        @by_node_type[gone.node_type_id]?.try(&.delete(gone))
+        unfile(@by_name, gone.given_id_key, gone)
+        unfile(@by_node_type, gone.node_type_id, gone)
       end
     end
 
+    private def file(bucket : Hash(Int32, Array(Domain::Node)), key : Int32, node : Domain::Node) : Nil
+      (bucket[key] ||= [] of Domain::Node) << node
+    end
+
+    private def unfile(bucket : Hash(Int32, Array(Domain::Node)), key : Int32, node : Domain::Node) : Nil
+      bucket[key]?.try(&.delete(node))
+    end
+
     # Each selector of the rule narrows by the most selective part of its last
-    # compound (an id, then a node type), or to the nodes
-    # below an owner it names by id, whichever is smaller; a compound before
-    # a `->` is no owner. In tree order, as if every node were checked.
+    # compound (an id, then a node type), or to the nodes below an owner it
+    # names by id, whichever is smaller; a compound before a `->` is no owner.
+    # In tree order, as if every node were checked.
     def candidates(rule : Syntax::Rule) : Array(Domain::Node)
       buckets = rule.selectors.map { |selector| bucket(selector) }
       return @nodes.dup if buckets.any?(&.nil?)
@@ -49,8 +57,8 @@ module Ctt::Transforming
       best = bucket(selector.compounds.last)
       owners = selector.compounds.rindex { |compound| !owner?(compound.combinator) } || 0
       selector.compounds[owners...-1].each do |compound|
-        named = compound.simple_selectors.find(&.is_a?(Selectors::IdSelector)) || next
-        next if named.as(Selectors::IdSelector).prefix?
+        named = compound.find(Selectors::IdSelector) || next
+        next if named.prefix?
 
         below = (@by_name[named.id]? || [] of Domain::Node).flat_map { |owner| owner.self_and_descendants[1..] }
         best = below if best.nil? || below.size < best.size
@@ -69,15 +77,13 @@ module Ctt::Transforming
     end
 
     private def bucket(compound : Syntax::Compound) : Enumerable(Domain::Node)?
-      simple_selectors = compound.simple_selectors
       # A generated ID's prefix isn't in the index of given IDs.
-      name = simple_selectors.find(&.is_a?(Selectors::IdSelector))
-      if name && !name.as(Selectors::IdSelector).prefix?
-        return @by_name[name.id]? || [] of Domain::Node
-      end
+      name = compound.find(Selectors::IdSelector)
+      return @by_name[name.id]? || [] of Domain::Node if name && !name.prefix?
 
-      node_type = simple_selectors.find(&.is_a?(Selectors::TypeSelector))
-      node_type.try { |simple_selector| @by_node_type[simple_selector.id]? || [] of Domain::Node }
+      type_selector = compound.find(Selectors::TypeSelector) || return nil
+
+      @by_node_type[type_selector.id]? || [] of Domain::Node
     end
   end
 end

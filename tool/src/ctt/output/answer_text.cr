@@ -73,10 +73,7 @@ module Ctt::Output
         runs << {link.shown_id, generated}
       end
 
-      runs.chunk_while { |one, other| one[1] == other[1] }.join do |run|
-        text = run.join(&.[0])
-        run.first[1] ? @paint.gray(text) : heading(text)
-      end
+      @paint.runs(runs) { |text, generated| generated ? @paint.gray(text) : heading(text) }
     end
 
     # A note only where no line can say why: no rule adds or sets the name,
@@ -141,17 +138,13 @@ module Ctt::Output
     end
 
     private def expectation(failure : Selectors::Miss) : String
-      failure.segments.chunk_while { |a, b| a[1] == b[1] }.join do |run|
-        @paint.style(run.join(&.[0]), :dark_gray, bold: run.first[1], italic: true)
-      end
+      @paint.runs(failure.segments) { |text, value| @paint.style(text, :dark_gray, bold: value, italic: true) }
     end
 
     # The inactive selectors gray; plain text has no gray, so it prints only
     # the active ones.
     private def paths(rule : Syntax::Rule, active : Array(Int32)) : String
-      unless @paint.enabled? || active.empty?
-        return active.map { |index| rule.selectors[index].text }.join(LIST)
-      end
+      return active_text(rule, active) unless @paint.enabled? || active.empty?
 
       pieces = [] of {String, Bool}
       rule.selectors.each_with_index do |selector, index|
@@ -159,10 +152,11 @@ module Ctt::Output
         pieces << {selector.text, !active.includes?(index)}
       end
 
-      pieces.chunk_while { |a, b| a[1] == b[1] }.join do |run|
-        text = run.join(&.[0])
-        run.first[1] ? @paint.gray(text) : text
-      end
+      @paint.runs(pieces) { |text, inactive| inactive ? @paint.gray(text) : text }
+    end
+
+    private def active_text(rule : Syntax::Rule, active : Array(Int32)) : String
+      active.map { |index| rule.selectors[index].text }.join(LIST)
     end
 
     # `+++`, `---`, or `~~~` and the value it set; a value the sheet writes
@@ -194,11 +188,7 @@ module Ctt::Output
       return @paint.struck(INDENT * 2, [{INIT + GAP + symbol, nil}]) unless rule
 
       arrow = GAP + @paint.arrow + GAP
-      selectors = if @paint.enabled? || entry.paths.empty?
-                    rule.text
-                  else
-                    entry.paths.map { |index| rule.selectors[index].text }.join(LIST)
-                  end
+      selectors = @paint.enabled? || entry.paths.empty? ? rule.text : active_text(rule, entry.paths)
 
       segments = [
         {"#{entry.order}#{GAP}#{symbol}#{GAP}#{selectors}#{arrow}", nil},

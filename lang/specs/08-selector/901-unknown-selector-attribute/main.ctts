@@ -1,4 +1,4 @@
-/* CASE: A selector naming an attribute its node type doesn't declare fails, nested too. */
+/* CASE: An unknown selector attribute fails, nested too, hinting the parent. */
 
 @source schema {
   parents: parent*;
@@ -20,4 +20,5 @@
   parent.child([rnak]) { ranked: auto; }   /* nor does child */
   parent.chld([rank]) { ranked: auto; }    /* parent has no chld */
   parent[chld[rank]] { ranked: auto; }     /* in brackets */
+  child[parnt] { rank: 1; }                /* a selector reads the parent */
 }

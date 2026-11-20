@@ -34,6 +34,7 @@ rather than another language's conventions.
     `raise`, or a guard and an `if` block, read as two steps. A guard has no
     blank line before it: it checks what the lines above set up;
   - after a multi-line `end` or `}` unless another closer follows.
+  - after a type's `include` lines, as a group.
 - Constants that belong together share a prefix naming their group
   (`MODE_DEV`, `MODE_PROD`; `EXIT_SUCCESS`), and a blank line sets each group
   apart.
@@ -48,6 +49,10 @@ rather than another language's conventions.
   comma, its arguments indented once. A chain breaks before the `.`, and a long
   string splits with `"..." \`. The formatter keeps all of these but never
   wraps on its own.
+- A comment is for onboarding: why, a rule from the docs, a sample of what it
+  reads (`` `x::a > *` ``). Never one restating a name, a signature or the
+  lines below it, and no time spent keeping comments in step with code; clean
+  names and small methods first, a comment last.
 - A class or struct with no body goes on one line,
   `class ConfigError < Error; end`. Methods have no one-line form: the
   formatter expands `def x; ...; end`, and Crystal has no `def x = ...`.

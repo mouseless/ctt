@@ -29,3 +29,13 @@ expected:
   line: 10
   column: 3
   message: "'!default' goes on declarations and custom properties"
+- code: syntax-error
+  file: main.ctts
+  line: 11
+  column: 29
+  message: a global order takes only an offset
+- code: syntax-error
+  file: main.ctts
+  line: 12
+  column: 39
+  message: an order takes a tier and a level at most

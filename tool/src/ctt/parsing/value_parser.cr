@@ -1,9 +1,11 @@
 require "./token_nonterminals"
+require "./registered_parser"
 
 module Ctt::Parsing
   # `<value>`: an item, `auto`, `none`, `empty` or a call, and a call's
   # arguments.
   class ValueParser
+    include RegisteredParser
     include TokenNonterminals
 
     LITERALS = {
@@ -29,7 +31,10 @@ module Ctt::Parsing
       unbuilt(token)
       return parse_call if call_ahead?
 
-      read_item
+      item = read_item
+      cursor.refuse_spaced_paren(token.text) if token.kind.name?
+
+      item
     end
 
     # Values cttt doesn't build yet: function calls and JSON.
@@ -57,12 +62,7 @@ module Ctt::Parsing
       @own_calls[name.text]?.try { |parse| return parse.call(name) }
 
       function = Functions[name.text]
-      cursor.advance
-      arguments = [parse_argument(function)]
-      while cursor.accept?(TokenKind::Comma)
-        arguments << parse_argument(function)
-      end
-      cursor.expect(TokenKind::RightParen, ")")
+      arguments = cursor.parenthesized(name.text) { cursor.separated { parse_argument(function) } }
 
       Syntax::Value.new(Syntax::ValueKind::Call, name.text, name.position, arguments)
     end
@@ -70,14 +70,16 @@ module Ctt::Parsing
     # `<attr>`: `attr(name)`, its fallback after a comma; `of` isn't built
     # yet.
     private def parse_attr(name : Token) : Syntax::Value
-      cursor.expect(TokenKind::LeftParen, "(")
-      attribute = cursor.expect_name
-      arguments = [Syntax::Value.new(Syntax::ValueKind::Name, attribute.text, attribute.position)]
-      current = cursor.current
-      raise Diagnostics::NotSupportedError.new(current.position, OF) if current.kind.name? && current.text == OF
+      arguments = cursor.parenthesized(name.text) do
+        attribute = @parsers.token.name
+        read = [Syntax::Value.new(Syntax::ValueKind::Name, attribute.text, attribute.position)]
+        current = cursor.current
+        raise Diagnostics::NotSupportedError.new(current.position, OF) if cursor.word?(OF)
 
-      arguments << parse_argument(Functions[name.text]) if cursor.accept?(TokenKind::Comma)
-      cursor.expect(TokenKind::RightParen, ")")
+        read << parse_argument(Functions[name.text]) if cursor.accept?(TokenKind::Comma)
+
+        read
+      end
 
       Syntax::Value.new(Syntax::ValueKind::Call, name.text, name.position, arguments)
     end
@@ -93,20 +95,14 @@ module Ctt::Parsing
       end
 
       value = parse
-      alone = value.kind.null? || value.kind.empty? ||
-              (value.kind.name? && value.text == Transforming::ValueChecker::AUTO)
+      alone = value.kind.null? || value.kind.empty? || value.auto?
       raise StandAloneError.new(value.position, value.text) if alone
 
       value
     end
 
-    # A name with its `(` right after it.
     private def call_ahead? : Bool
-      cursor.current.kind.name? && cursor.peek.kind.left_paren? && !cursor.peek.spaced
-    end
-
-    private def cursor : TokenCursor
-      @parsers.cursor
+      cursor.current.kind.name? && cursor.attached?(TokenKind::LeftParen, 1)
     end
   end
 end

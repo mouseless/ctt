@@ -19,6 +19,8 @@ expected:
       children: []
     - id: Unnamed
       fallback: none
+      own: fb
+      ownCopy: none
       calledFallback: Unnamed
       plain:
         copy: x7d80e46a57c7fb00

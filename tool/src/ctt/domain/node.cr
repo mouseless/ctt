@@ -80,7 +80,7 @@ module Ctt::Domain
       return id.quoted unless id.generated?
 
       owner = self.owner
-      return id.shown(roots.map(&.id)) unless owner
+      return Id.shortest(roots.map(&.id))[id.text] unless owner
 
       owner.shown_ids[id.text]
     end
@@ -111,10 +111,6 @@ module Ctt::Domain
       owner_id ? "#{owner_id}#{Id::SEPARATOR}#{own}" : own
     end
 
-    private def siblings : Array(Node)
-      owner.try(&.children) || roots
-    end
-
     # The items in an attribute's list, by its key.
     def items(attribute : String) : Array(Node)
       children.select { |child| child.attribute == attribute && child.item }
@@ -122,7 +118,7 @@ module Ctt::Domain
 
     # The child node an attribute holds, by a sheet's name.
     def child(name : String) : Node?
-      key = field_key(name)
+      key = node_type.field_key(name)
 
       children.find { |child| child.attribute == key && child.item.nil? }
     end
@@ -148,6 +144,11 @@ module Ctt::Domain
       items(attribute).compact_map(&.item).max?.try(&.+(1)) || 0
     end
 
+    # The nodes' ref IDs, as a ref holds them.
+    def self.ref_ids(nodes : Enumerable(Node)) : Array(JSON::Any)
+      nodes.map { |node| JSON::Any.new(node.ref_id) }
+    end
+
     # Drops the node, taken out of the tree, from every ref naming it, its
     # ref ID too, as a ref naming no node is dropped.
     def unreference : Nil
@@ -156,7 +157,7 @@ module Ctt::Domain
           field = referrer.node_type.references.each_key.find { |key| Names.id(key) == id } || next
           kept = referrer.references[id] - [self]
           referrer.references[id] = kept
-          ids = kept.map { |target| JSON::Any.new(target.ref_id) }
+          ids = Node.ref_ids(kept)
           if referrer.node_type.items.has_key?(field)
             referrer.json[field] = JSON::Any.new(ids)
           else
@@ -219,7 +220,7 @@ module Ctt::Domain
     # Edits one of the node's fields, by a sheet's name; `none` leaves it
     # out of the tree. A ref edited, by `none` or `empty`, names nothing.
     def edit_field(name : String, value : JSON::Any) : Nil
-      key = field_key(name)
+      key = node_type.field_key(name)
       ruled << key
       link(key, [] of Node) if node_type.references.has_key?(key)
       if value.raw.nil?
@@ -239,7 +240,7 @@ module Ctt::Domain
 
     # A field's value, by a sheet's name; nil when the node has none.
     def field(name : String) : JSON::Any?
-      json[field_key(name)]?.try { |value| value unless value.raw.nil? }
+      json[node_type.field_key(name)]?.try { |value| value unless value.raw.nil? }
     end
 
     # Whether a field, by a sheet's name, is a hash.
@@ -255,10 +256,6 @@ module Ctt::Domain
       owner.try(&.node_type_id) == Names.id(name)
     end
 
-    private def field_key(name : String) : String
-      node_type.field(name) || Naming.camel(name)
-    end
-
     # What `[field ...]` selects: the node a reference names, the child
     # nodes an attribute holds, one or a list's items, or the parent, by its
     # node type.
@@ -266,7 +263,7 @@ module Ctt::Domain
       id = Names.id(field)
       references[id]?.try { |targets| return targets }
 
-      key = field_key(field)
+      key = node_type.field_key(field)
       held = children.select { |child| child.attribute == key }
       return held unless held.empty?
 

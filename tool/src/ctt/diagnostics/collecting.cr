@@ -4,10 +4,17 @@ module Ctt::Diagnostics
   module Collecting
     getter errors = [] of Error
 
-    private def checking(&) : Nil
+    # Runs a step, keeping its error in `errors` so the next one still
+    # runs; nil after an error.
+    def self.collect(errors : Array(Error), & : -> T) : T? forall T
       yield
     rescue error : Error
-      @errors << error
+      errors << error
+      nil
+    end
+
+    private def checking(&) : Nil
+      Collecting.collect(@errors) { yield }
     end
   end
 end

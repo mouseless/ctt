@@ -25,6 +25,10 @@ module Ctt::Domain
       name.delete('-').downcase
     end
 
+    def self.same?(name : String, other : String) : Bool
+      key(name) == key(other)
+    end
+
     # A given ID or a key as a selector writes it: kebab-cased where that
     # finds it, anything else in backticks.
     def self.selector_name(text : String) : String

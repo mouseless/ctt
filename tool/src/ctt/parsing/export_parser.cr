@@ -1,41 +1,24 @@
 require "./token_nonterminals"
+require "./registered_parser"
 
 module Ctt::Parsing
   # `@export`: a tree's name, then a file kind and its path, or a block of
   # them (`<exports>`); or a block of trees, each with its own. Only the
   # source tree's tree is built; the target tree's export is skipped.
   class ExportParser
+    include RegisteredParser
     include TokenNonterminals
 
-    def initialize(@parsers : ParserRegistry)
-    end
-
     def parse : Array(Syntax::Export)
-      at_rule = cursor.advance
-      return parse_tree(at_rule, at_rule.position) unless cursor.current.kind.left_brace?
-
-      open = cursor.advance
-      exports = [] of Syntax::Export
-      cursor.until_closed(open) { @parsers.recovering { exports.concat(parse_tree(at_rule, cursor.current.position)) } }
-
-      exports
+      @parsers.trees.parse { |at_rule, at| parse_tree(at_rule, at) }
     end
 
-    # `source tree "source.json";`: a tree's name and its exports; a skipped
-    # target is warned `at` the at-rule, or in a block at its name.
+    # `tree "source.json";`, the source tree's exports.
     private def parse_tree(at_rule : Token, at : Position) : Array(Syntax::Export)
-      tree = read_tree_name
-      if tree.text == TARGET
-        @parsers.skipped(at, "#{at_rule.text} #{TARGET}")
-        cursor.skip_statement
-
-        return [] of Syntax::Export
-      end
-
       parse_exports(at).compact_map do |kind, path|
         next Syntax::Export.new(SOURCE, path) if kind == TREE
 
-        @parsers.keeping do
+        recovery.keeping do
           raise Diagnostics::NotSupportedError.new(at, "#{at_rule.text} #{SOURCE} #{SCHEMA}")
         end
       end
@@ -44,37 +27,30 @@ module Ctt::Parsing
     # `<exports>`: `tree "source.json";`, or a block of `<export-entry>`s.
     private def parse_exports(start : Position) : Array({String, Syntax::SettingValue})
       unless cursor.current.kind.left_brace?
-        kind = read_file_kind
-        if cursor.current.kind.left_brace?
-          open = cursor.advance
-          cursor.skip_block(open)
-          # A schema's options, or a tree's export rules, skipped whole, at
-          # where the export starts.
-          unbuilt = kind.text == SCHEMA ? SCHEMA : "#{TREE} { ... }"
-          @parsers.keeping { raise Diagnostics::NotSupportedError.new(start, "@export #{SOURCE} #{unbuilt}") }
-
-          return [] of {String, Syntax::SettingValue}
-        end
-
-        path = read_out_path
-        @parsers.keeping { cursor.expect(TokenKind::Semicolon, ";") }
-
-        return [{kind.text, path}]
+        return [parse_entry(start) { recovery.keeping { cursor.expect(TokenKind::Semicolon) } }].compact
       end
 
-      open = cursor.advance
-      entries = [] of {String, Syntax::SettingValue}
-      cursor.until_closed(open) { @parsers.recovering { entries << parse_export_entry } }
-
-      entries
+      recovery.collected(cursor.advance) do
+        parse_entry(cursor.current.position, assigned: true) { cursor.end_statement }
+      end.compact
     end
 
-    # `<export-entry>`: `tree: "source.json";`
-    private def parse_export_entry : {String, Syntax::SettingValue}
+    # `<export-entry>`: `tree: "source.json";`, its `:` dropped on one line. A
+    # schema's options, or a tree's export rules, are skipped whole, at where
+    # the entry starts.
+    private def parse_entry(start : Position, assigned : Bool = false, & : -> _) : {String, Syntax::SettingValue}?
       kind = read_file_kind
-      cursor.expect_assignment
+      if cursor.current.kind.left_brace?
+        cursor.skip_block(cursor.advance)
+        unbuilt = kind.text == SCHEMA ? SCHEMA : "#{TREE} { ... }"
+        recovery.keeping { raise Diagnostics::NotSupportedError.new(start, "@export #{SOURCE} #{unbuilt}") }
+
+        return nil
+      end
+
+      cursor.expect_assignment if assigned
       path = read_out_path
-      cursor.end_statement
+      yield
 
       {kind.text, path}
     end
@@ -84,17 +60,15 @@ module Ctt::Parsing
       path = read_path
       text = path.text
       steps = text.split('/')
-      @parsers.keeping do
+      recovery.keeping do
         raise ExportPathOutsideError.new(path.position, text) if text.starts_with?('/') || steps.includes?("..")
         raise ExportPathDotError.new(path.position, text, steps.first == ".") if steps.includes?(".")
         raise ExportPathGlobError.new(path.position, text) if Loading::Paths.glob?(text)
+        raise ExportPathFileError.new(path.position, text) if steps.last.empty?
+        raise ExportPathEmptyPartError.new(path.position, text) if steps.includes?("")
       end
 
       Syntax::SettingValue.new(text, path.position, literal: true)
-    end
-
-    private def cursor : TokenCursor
-      @parsers.cursor
     end
   end
 end

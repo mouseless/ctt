@@ -1,0 +1,16 @@
+/* CASE: A call's `(` comes right after its name, as in CSS. */
+
+@import source schema "../../source.schema.json";
+
+@source schema {
+  node {
+    copy: string?;
+    marked: mark (string)?;
+    target: ref (child)?;
+  }
+}
+
+@source {
+  node { copy: attr (id); }
+  node { target: first(select (child)); }
+}

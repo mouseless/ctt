@@ -15,3 +15,7 @@ expected:
   line: 22
   column: 9
   message: "parent has no attribute 'chld'; did you mean 'child'?"
+- code: unknown-attribute
+  line: 23
+  column: 8
+  message: "child has no attribute 'parnt'; did you mean 'parent'?"

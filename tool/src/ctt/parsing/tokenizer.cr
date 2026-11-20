@@ -175,7 +175,7 @@ module Ctt::Parsing
       end
     end
 
-    # An order runs from '!' to the end of its clause; `TokenNonterminals.order` splits it.
+    # An order runs from '!' to the end of its clause; `OrderText.parse` splits it.
     private def read_order : String
       advance
       String.build do |io|

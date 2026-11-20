@@ -8,4 +8,6 @@
   node { flag: true !main base !derived; }
   node { flag: true !derived !default; }
   node !default { flag: true; }
+  node { flag: true !global derived; }
+  node { flag: true !derived override infra; }
 }

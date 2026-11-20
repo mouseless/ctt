@@ -1,7 +1,6 @@
 module Ctt::Transforming
   record ResolvedOrder, tier : String, level : String, offset : Int32, global : Bool
 
-  # Tiers and levels, in order.
   class Layers
     # The built-in entries, and the order a rule with none takes.
     TIERS    = ["main"]
@@ -19,7 +18,7 @@ module Ctt::Transforming
     MISSING_ENTRY = "missing-index-entry"
 
     # A level's span: its offsets, and one more, so neighbours never meet.
-    LEVEL_SPAN = Parsing::TokenNonterminals::OFFSETS.size.to_i64 + 1
+    LEVEL_SPAN = Parsing::OrderText::OFFSETS.size.to_i64 + 1
     # How a global order names its place, which isn't a tier or a level.
     UNPLACED = "???"
 
@@ -27,19 +26,30 @@ module Ctt::Transforming
     getter levels : Array(String) = LEVELS.dup
     getter warnings = [] of Diagnostics::Diagnostic
 
+    # Every entry placed; each one on both axes is an error, all reported.
     def initialize(entries : Array(Syntax::LayerEntry))
-      entries.each { |entry| place(entry) }
+      errors = [] of Error
+      entries.each { |entry| Diagnostics::Collecting.collect(errors) { place(entry) } }
+      Errors.fail(errors)
     end
 
     def resolve(base : ResolvedOrder, spec : Syntax::OrderSpec?) : ResolvedOrder
       return base unless spec
 
       tier, level = base.tier, base.level
+      named = Set(String).new
       spec.words.each do |word|
         if tiers.includes?(word.text)
+          raise SecondLayerError.new(word.position, AXIS_TIER, word.text) if named.includes?(AXIS_TIER)
+          raise TierAfterLevelError.new(word.position) if named.includes?(AXIS_LEVEL)
+
           tier = word.text
+          named << AXIS_TIER
         elsif levels.includes?(word.text)
+          raise SecondLayerError.new(word.position, AXIS_LEVEL, word.text) if named.includes?(AXIS_LEVEL)
+
           level = word.text
+          named << AXIS_LEVEL
         else
           raise UnknownLayerError.new(word.position, word.text, tiers + levels)
         end
@@ -79,12 +89,13 @@ module Ctt::Transforming
       insert(list, entry, entry.index)
     end
 
-    private def insert(list : Array(String), entry : Syntax::LayerEntry, index : Syntax::FirstIndex) : Nil
-      list.unshift(entry.name)
-    end
-
     private def insert(list : Array(String), entry : Syntax::LayerEntry, index : Syntax::LastIndex) : Nil
       list << entry.name
+    end
+
+    # Past the end goes last.
+    private def insert(list : Array(String), entry : Syntax::LayerEntry, index : Syntax::PlaceIndex) : Nil
+      list.insert(Math.min(index.place - 1, list.size), entry.name)
     end
 
     private def insert(list : Array(String), entry : Syntax::LayerEntry, index : Syntax::AfterIndex) : Nil

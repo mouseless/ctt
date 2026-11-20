@@ -1,16 +1,19 @@
 require "./simple_selector"
+require "./attribute_reader"
 
 module Ctt::Selectors
   # `.entity`: the node has the mark, truthy as `[entity]` is, or the
   # parent its shadow attribute names.
   struct ExtensionSelector < SimpleSelector
+    include AttributeReader
+
     # A node type holding primitive data in it is skipped, as a rule naming
     # no type skips one lacking it.
     def matches?(node : Domain::Node) : Bool
       field = node.node_type.field(name)
       return false if field && !node.node_type.extension?(field)
 
-      AttributeSelector.truthy?(node.field(name), node.hash?(name)) || node.parent?(name)
+      AttributeSelector.truthy?(node, name) || node.parent?(name)
     end
 
     # The miss lists the marks the node has instead; on a ref or a child
@@ -28,7 +31,7 @@ module Ctt::Selectors
     private def has(miss : Miss, node : Domain::Node) : Miss
       return miss.text("no #{name}") unless node.node_type.mark?(name)
 
-      marks = node.node_type.marks.select { |mark| AttributeSelector.truthy?(node.field(mark), node.hash?(mark)) }
+      marks = node.node_type.marks.select { |mark| AttributeSelector.truthy?(node, mark) }
       return miss.text("no marks") if marks.empty?
 
       marks.each_with_index do |mark, index|

@@ -1,4 +1,4 @@
-/* CASE: A list or hash of child nodes is keyed by ID: a keyed entry adds or renews, another adds, and rules edit or remove either. */
+/* CASE: Child nodes keyed by ID, text or a call, add or renew; rules edit or remove them. */
 
 @source schema {
   parents: parent*;
@@ -7,6 +7,8 @@
     id: string;
     children: child*;
     keyed: child#;
+    label: string?;
+    note: string?;
   }
 
   child {
@@ -35,7 +37,8 @@
         "tree": { "first": "tree" },
         "gone": { "first": "tree" }
       }
-    }
+    },
+    { "id": "Called", "label": "listed", "note": "hashed" }
   ]
 }
 
@@ -62,4 +65,8 @@
   parent#keyed-edited { keyed: "tree" { second: "block"; } }       /* renews by key, as a list does */
   parent#keyed-edited::keyed > #tree { first: "edited"; }          /* a rule edits one through the hash */
   parent#keyed-edited { keyed: remove(select(> child#gone)); }      /* remove() takes one out */
+
+  parent#called { children: attr(label) child; }                   /* a call gives the key */
+  parent#called { children: attr(id) { first: "block"; } }         /* before a block too */
+  parent#called { keyed: attr(note) child { second: "typed"; } }   /* a type and a block, in a hash */
 }

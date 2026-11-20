@@ -1,23 +1,34 @@
-/* CASE: Multi-word names are kebab-cased, a block's merging with a file's. */
+/* CASE: Names are kebab-cased, nested `$defs` after both, backticked ones exact. */
 
 @import source schema "./source.schema.json";
 
 @source schema {
+  things: `Odd Type`*;
+
   data-table {
     ui-title: string?;
     page-size: number?;
+    `Odd Key`: string?;
   }
+
+  `Odd Type` { flag: boolean?; }
 }
 
 @source tree {
   "dataTables": [
-    { "id": "Orders", "uiTitle": "tree" }
-  ]
+    { "id": "Orders", "uiTitle": "tree", "columns": [{ "title": "tree" }] }
+  ],
+  "things": [{}]
 }
 
 @source {
   data-table {   /* the file's DataTable */
     ui-title: "Orders";
     page-size: 10;
+    `Odd Key`: "kept";   /* symbols and case kept */
   }
+
+  data-table--column { title: "rule"; }   /* DataTable's $defs' Column */
+
+  `Odd Type` { flag: true; }
 }

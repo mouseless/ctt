@@ -1,4 +1,4 @@
-/* CASE: A rule naming no type gives each node type, never the top node, what fits it, and warns where `.x` meets a value. */
+/* CASE: A rule naming no type, `*` after `::x` too, gives what fits each type. */
 
 @source schema {
   parents: parent*;
@@ -70,4 +70,5 @@
   * { label: none; }                   /* removed from each: a string, a list */
   .rank { ranked: auto; }              /* warns: rank is a number on valued, skipped */
   [item[open]] { opened: auto; }       /* warns: item is a string on valued, skipped */
+  parent::child > * { flag: true; }   /* child has no flag: skipped */
 }

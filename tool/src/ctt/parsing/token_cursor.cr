@@ -32,36 +32,61 @@ module Ctt::Parsing
       true
     end
 
-    def word?(text : String) : Bool
-      current.kind.name? && current.text == text
+    # A call's `( ... )` around what the block reads, its `(` right after
+    # its `name`.
+    def parenthesized(name : String, & : -> T) : T forall T
+      refuse_spaced_paren(name)
+      expect(TokenKind::LeftParen)
+      inner = yield
+      expect(TokenKind::RightParen)
+
+      inner
     end
 
-    def expect(kind : TokenKind, text : String) : Token
-      raise ExpectedError.new(current.position, "'#{text}'", describe(current)) unless current.kind == kind
+    # A `(` with a space before it, after `name`: as in CSS, a call's `(`
+    # comes right after its name.
+    def refuse_spaced_paren(name : String) : Nil
+      return unless current.kind.left_paren? && current.spaced
+
+      raise ExpectedError.new(current.position, "'(' right after '#{name}'", "a space")
+    end
+
+    # `x ("," x)*`: what the block reads, once or more, separated by commas.
+    def separated(& : -> T) : Array(T) forall T
+      items = [yield]
+      while accept?(TokenKind::Comma)
+        items << yield
+      end
+
+      items
+    end
+
+    # A symbol of `Symbols`.
+    def expect(kind : TokenKind) : Token
+      expect(kind, "'#{Symbols::TEXTS[kind]}'")
+    end
+
+    # `what` names it in the message: "a name".
+    def expect(kind : TokenKind, what : String) : Token
+      raise ExpectedError.new(current.position, what, describe(current)) unless current.kind == kind
 
       advance
     end
 
-    def attached?(kind : TokenKind) : Bool
-      current.kind == kind && !current.spaced
+    def attached?(kind : TokenKind, offset : Int32 = 0) : Bool
+      token = peek(offset)
+
+      token.kind == kind && !token.spaced
     end
 
-    # `.x`, `#x` or `::x`
-    def expect_attached_name(marker : Token) : Token
-      name = current
-      raise NameAfterMarkerError.new(name.position, marker.text) if name.spaced || !name.kind.name?
+    def word?(text : String, offset : Int32 = 0) : Bool
+      token = peek(offset)
 
-      advance
-    end
-
-    def expect_name : Token
-      raise ExpectedError.new(current.position, "a name", describe(current)) unless current.kind.name?
-
-      advance
+      token.kind.name? && token.text == text
     end
 
     def expect_assignment : Nil
-      colon = expect(TokenKind::Colon, ":")
+      colon = expect(TokenKind::Colon)
       raise SpaceAfterColonError.new(colon.position) unless current.spaced
     end
 
@@ -99,7 +124,7 @@ module Ctt::Parsing
         advance
       end
 
-      expect(TokenKind::Semicolon, ";")
+      expect(TokenKind::Semicolon)
     end
 
     def skip_block(open : Token) : Nil

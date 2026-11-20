@@ -50,7 +50,8 @@ describe "cttt run" do
 
     actual.code.should eq(1)
     actual.errors.should eq(
-      "main.ctts:9:26: error: no tier 'dervied', so 'audit' goes last; did you mean 'derived'? [missing-index-entry]\n" \
+      "main.ctts:9:26: error: no tier 'dervied', so 'audit' goes last; " \
+      "did you mean 'derived'? [missing-index-entry]\n" \
       "9 |     audit { index: after(dervied); }\n" \
       "  |                          ^\n",
     )

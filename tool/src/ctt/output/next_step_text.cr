@@ -3,13 +3,13 @@ module Ctt::Output
   module NextStepText
     def self.render(step : Diagnostics::NextStep) : String
       case step
-      in Diagnostics::AskInspect    then inspect(step)
+      in Question                   then inspect(step)
       in Diagnostics::AddSearchPath then "add a search path with --lib or CTT_LIB"
       end
     end
 
     # The selector is quoted for the shell: a selector's `#`, a ref ID's `\`.
-    private def self.inspect(step : Diagnostics::AskInspect) : String
+    private def self.inspect(step : Question) : String
       parts = ["cttt inspect", step.target, "'#{step.selector}'"]
       parts << "--id" if step.id
       parts << "--misses" if step.misses

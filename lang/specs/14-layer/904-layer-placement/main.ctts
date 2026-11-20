@@ -1,4 +1,4 @@
-/* CASE: A layer's axis and index take only their words. */
+/* CASE: Axes and indexes take only their words, or a number from 1. */
 
 @layer {
   axis {
@@ -7,5 +7,9 @@
   tier {
     review { index: beside(main); }
     later { index: after; }
+    fraction { index: 1.5; }
+    zero { index: 0; }
+    negative { index: -1; }
+    spaced { index: after (main); }
   }
 }

@@ -21,6 +21,11 @@ expected:
     - id: Unmatched
       children:
       - id: Only
+    - id: Defaulted
+      children:
+      - id: First
+      - id: Second
+      target: Defaulted/Second
     - id: Dropped
       children: []
     - id: Slashed

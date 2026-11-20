@@ -12,4 +12,9 @@ expected:
       unnamed:
       - text: base
       - text: patch
+      unnamedKeyed:
+        xf0a600555cd6ba54:
+          text: base
+        x52bfdec1bf99dd0e:
+          text: patch
     - id: InlineOnly

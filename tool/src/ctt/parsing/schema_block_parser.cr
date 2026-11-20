@@ -1,15 +1,18 @@
+require "./registered_parser"
+
 module Ctt::Parsing
   # A schema block, `<schema-block>`: attributes (`note: string?;`) and
   # node types (`class { ... }`), a node type's block holding its own.
   class SchemaBlockParser
+    include RegisteredParser
+
     # As JSON Schema names its types.
-    PRIMITIVES    = ["string", "number", "integer", "boolean"]
+    PRIMITIVES = [Domain::Schema::STRING_TYPE, Domain::Schema::NUMBER_TYPE, Domain::Schema::INTEGER_TYPE,
+                  Domain::Schema::BOOLEAN_TYPE]
     UNBUILT_TYPES = ["json", "any", "rel"]
-    BOOLEANS      = {"true" => true, "false" => false}
     MARK          = "mark"
     REF           = "ref"
     # `mark` alone is `mark(true)`.
-    MARK_TYPE    = "boolean"
     MARK_DEFAULT = JSON::Any.new(true)
 
     @type_word_parsers : Hash(String, Proc(Syntax::AttributeType))
@@ -22,16 +25,14 @@ module Ctt::Parsing
     end
 
     def parse : Syntax::SchemaBlock
-      open = cursor.expect(TokenKind::LeftBrace, "{")
+      open = cursor.expect(TokenKind::LeftBrace)
       attributes = [] of Syntax::SchemaAttribute
       node_types = [] of Syntax::SchemaNodeType
-      cursor.until_closed(open) do
-        @parsers.recovering do
-          name = cursor.expect_name
-          next node_types << parse_node_type(name) if cursor.current.kind.left_brace?
+      recovery.statements(open) do
+        name = @parsers.token.name
+        next node_types << parse_node_type(name) if cursor.current.kind.left_brace?
 
-          attributes << parse_attribute(name)
-        end
+        attributes << parse_attribute(name)
       end
 
       Syntax::SchemaBlock.new(attributes, node_types)
@@ -39,7 +40,7 @@ module Ctt::Parsing
 
     # `<node-type>`: `class { ... }`
     private def parse_node_type(name : Token) : Syntax::SchemaNodeType
-      Syntax::SchemaNodeType.new(name.text, name.position, parse)
+      Syntax::SchemaNodeType.new(name.text, name.position, parse, name.exact)
     end
 
     # `<attribute>`: `note: string?;`, optional or not, or a collection,
@@ -53,7 +54,7 @@ module Ctt::Parsing
       hash = cursor.advance.position if !optional && !list && cursor.current.kind.hash?
       cursor.end_statement
 
-      Syntax::SchemaAttribute.new(name.text, name.position, type, optional, list, hash)
+      Syntax::SchemaAttribute.new(name.text, name.position, type, optional, list, hash, name.exact)
     end
 
     private def parse_attribute_type : Syntax::AttributeType
@@ -80,11 +81,12 @@ module Ctt::Parsing
     # `<mark>`: `mark`, `mark(string)`, or `mark(false)` with its default.
     private def parse_mark : Syntax::MarkType
       mark = cursor.advance
-      return Syntax::MarkType.new(MARK_TYPE, MARK_DEFAULT, mark.position) unless cursor.attached?(TokenKind::LeftParen)
+      cursor.refuse_spaced_paren(mark.text)
+      unless cursor.attached?(TokenKind::LeftParen)
+        return Syntax::MarkType.new(Domain::Schema::MARK_TYPE, MARK_DEFAULT, mark.position)
+      end
 
-      cursor.advance
-      type = literal?(cursor.current) ? parse_literal : parse_type
-      cursor.expect(TokenKind::RightParen, ")")
+      type = cursor.parenthesized(mark.text) { literal?(cursor.current) ? parse_literal : parse_type }
       return Syntax::MarkType.new(type.primitive, type.default, type.position) if type.is_a?(Syntax::LiteralType)
 
       Syntax::MarkType.new(type.text, nil, type.position)
@@ -92,10 +94,8 @@ module Ctt::Parsing
 
     # `<ref>`: `ref(property)`
     private def parse_ref : Syntax::RefType
-      cursor.advance
-      cursor.expect(TokenKind::LeftParen, "(")
-      node_type = cursor.expect_name
-      cursor.expect(TokenKind::RightParen, ")")
+      ref = cursor.advance
+      node_type = cursor.parenthesized(ref.text) { @parsers.token.name }
 
       Syntax::RefType.new(node_type.text, node_type.position)
     end
@@ -109,14 +109,14 @@ module Ctt::Parsing
 
     # The type a literal gives, and its value as JSON.
     private def default(literal : Token) : {String, JSON::Any}
-      return {"string", JSON::Any.new(literal.text)} if literal.kind.text?
-      return {"boolean", JSON::Any.new(BOOLEANS[literal.text])} if literal.kind.name?
+      return {Domain::Schema::STRING_TYPE, JSON::Any.new(literal.text)} if literal.kind.text?
+      return {Domain::Schema::BOOLEAN_TYPE, JSON::Any.new(Syntax::Value::BOOLEANS[literal.text])} if literal.kind.name?
 
-      {"number", JSON.parse(literal.text)}
+      {Domain::Schema::NUMBER_TYPE, JSON.parse(literal.text)}
     end
 
     private def literal?(token : Token) : Bool
-      token.kind.text? || token.kind.number? || (token.kind.name? && BOOLEANS.has_key?(token.text))
+      token.kind.text? || token.kind.number? || (token.kind.name? && Syntax::Value::BOOLEANS.has_key?(token.text))
     end
 
     # A primitive or a node type, which loading tells apart.
@@ -127,10 +127,6 @@ module Ctt::Parsing
       end
 
       cursor.advance
-    end
-
-    private def cursor : TokenCursor
-      @parsers.cursor
     end
   end
 end

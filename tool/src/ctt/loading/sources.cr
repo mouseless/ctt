@@ -34,10 +34,10 @@ module Ctt::Loading
       read = [] of {JsonText, JSON::Any}
       trees.each do |source, folder|
         placement = source.placement
-        next if placement && collecting(errors) { check_wildcards(source, placement) }.nil?
+        next if placement && Diagnostics::Collecting.collect(errors) { check_wildcards(source, placement) }.nil?
 
-        (collecting(errors) { texts(source, folder) } || [] of JsonText).each do |text|
-          json = collecting(errors) { text.parse } || next
+        (Diagnostics::Collecting.collect(errors) { texts(source, folder) } || [] of JsonText).each do |text|
+          json = Diagnostics::Collecting.collect(errors) { text.parse } || next
           json = JSON::Any.new(placed(placement, json, text.captures, schema.root, schema)) if placement
           errors.concat(mismatches(text, json, schema))
           errors.concat(duplicates(text, json, schema))
@@ -84,7 +84,7 @@ module Ctt::Loading
     ) : Hash(String, JSON::Any)
       placement.places.each_with_object({} of String => JSON::Any) do |place, json|
         field = node_type.try(&.field(place.name)) || Domain::Naming.camel(place.name)
-        held = node_type.try(&.held(field)).try { |name| schema.node_types[name]? }
+        held = node_type.try { |known| schema.held(known, field) }
         value = place.placement.try { |inner| JSON::Any.new(placed(inner, content, captures, held, schema)) } || content
         place.match.try { |match| value = keyed(value, captures[match.index - 1], node_type, field, held) }
         json[field] = value
@@ -105,23 +105,15 @@ module Ctt::Loading
     end
 
     private def mismatches(text : JsonText, json : JSON::Any, schema : Domain::Schema) : Array(Error)
-      Domain::Tree.mismatches(json, schema).map do |field, types, given|
+      Domain::TreeTypeCheck.new(schema).check(json).map do |field, types, given|
         Transforming::TypeMismatchError.new(text.origin || text.shown, field, types, given).as(Error)
       end
     end
 
     private def duplicates(text : JsonText, json : JSON::Any, schema : Domain::Schema) : Array(Error)
-      Domain::Tree.duplicates(json, schema).map do |field, id, holder|
+      Domain::TreeIdCheck.new(schema).check(json).map do |field, id, holder|
         Transforming::DuplicateIdError.new(text.origin || text.shown, field, id, holder).as(Error)
       end
-    end
-
-    # Runs a step of loading, keeping its error so the next one still runs.
-    private def collecting(errors : Array(Error), & : -> T) : T? forall T
-      yield
-    rescue error : Error
-      errors << error
-      nil
     end
 
     # The last imported schema, with what each written block adds to it, in
@@ -167,8 +159,7 @@ module Ctt::Loading
         return Paths.glob(src.text, folder, @libs).map { |file| file_text(file, captures(src.text, folder, file)) }
       end
 
-      path = Paths.resolve(src.text, folder, @libs)
-      raise MissingFileError.new(src.position, src.text) unless path && File.file?(path)
+      path = Paths.file(src.text, folder, @libs) || raise MissingFileError.new(src.position, src.text)
 
       [file_text(path)]
     end
@@ -185,7 +176,7 @@ module Ctt::Loading
     end
 
     private def file_text(path : Path, captures : Array(String) = [] of String) : JsonText
-      JsonText.new(path.relative_to(@base).to_posix.to_s, File.read(path), captures: captures)
+      JsonText.new(Paths.shown(path, @base), File.read(path), captures: captures)
     end
   end
 end

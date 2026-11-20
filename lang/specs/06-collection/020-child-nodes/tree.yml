@@ -43,3 +43,13 @@ expected:
         tree:
           second: block
           first: edited
+    - id: Called
+      label: listed
+      note: hashed
+      children:
+      - id: listed
+      - id: Called
+        first: block
+      keyed:
+        hashed:
+          second: typed

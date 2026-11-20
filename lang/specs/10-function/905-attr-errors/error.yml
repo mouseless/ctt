@@ -1,9 +1,37 @@
 expected:
 - code: unknown-attribute
-  line: 13
+  line: 18
   column: 21
   message: "node has no attribute 'nmae'; did you mean 'name'?"
 - code: unknown-attribute
-  line: 14
+  line: 19
   column: 18
   message: "no node type has an attribute 'nmae'; did you mean 'name'?"
+- code: unknown-attribute
+  line: 20
+  column: 22
+  message: "child has no attribute 'nod'; did you mean 'node'?"
+- code: type-mismatch
+  line: 21
+  column: 17
+  message: "'copy' takes a string, not a node"
+- code: type-mismatch
+  line: 22
+  column: 16
+  message: "'rank' takes a number, not a string"
+- code: type-mismatch
+  line: 23
+  column: 16
+  message: "'copy' takes a string, not a hash"
+- code: type-mismatch
+  line: 24
+  column: 17
+  message: "'codes' takes a number, not a string"
+- code: type-mismatch
+  line: 25
+  column: 27
+  message: "'copy' takes a string, not a number"
+- code: unknown-attribute
+  line: 26
+  column: 25
+  message: "node has no attribute 'nmae'; did you mean 'name'?"

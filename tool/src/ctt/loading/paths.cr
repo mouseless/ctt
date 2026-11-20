@@ -15,8 +15,18 @@ module Ctt::Loading
       libs.map { |dir| (dir / text).expand }
     end
 
-    def self.resolve(text : String, folder : Path, libs : Array(Path)) : Path?
+    private def self.resolve(text : String, folder : Path, libs : Array(Path)) : Path?
       candidates(text, folder, libs).find { |path| File.exists?(path) }
+    end
+
+    # The file the path names, nil when there's none, a folder included.
+    def self.file(text : String, folder : Path, libs : Array(Path)) : Path?
+      resolve(text, folder, libs).try { |path| path if File.file?(path) }
+    end
+
+    # A file as messages and output name it: relative to `base`, with `/`.
+    def self.shown(path : Path, base : Path) : String
+      path.relative_to(base).to_posix.to_s
     end
 
     # Every file a glob matches, in path order, from the first place it

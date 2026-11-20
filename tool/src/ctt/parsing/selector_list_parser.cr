@@ -1,8 +1,12 @@
+require "./registered_parser"
+
 module Ctt::Parsing
   # `<selector-list>`: complex selectors, each compound selectors joined by
   # combinators, a compound selector a type selector, its subtype selectors
   # and a pseudo-node.
   class SelectorListParser
+    include RegisteredParser
+
     UNBUILT_COMBINATORS = {TokenKind::Tilde}
     # A space is `Syntax::Descendant`.
     COMBINATORS = {
@@ -10,16 +14,8 @@ module Ctt::Parsing
       TokenKind::Arrow   => Syntax::Cross.new.as(Syntax::Combinator),
     }
 
-    def initialize(@parsers : ParserRegistry)
-    end
-
     def parse : Array(Syntax::Selector)
-      selectors = [parse_complex_selector]
-      while cursor.accept?(TokenKind::Comma)
-        selectors << parse_complex_selector
-      end
-
-      selectors
+      cursor.separated { parse_complex_selector }
     end
 
     # One complex selector, the whole text, as inspect asks for it.
@@ -51,7 +47,7 @@ module Ctt::Parsing
         end
       end
 
-      @parsers.keeping do
+      recovery.keeping do
         compounds.compact_map(&.ampersand).skip(1).first?.try { |second| raise DoubleAmpersandError.new(second) }
       end
 
@@ -90,7 +86,7 @@ module Ctt::Parsing
     # isn't built yet.
     private def parse_pseudo_node : Syntax::PseudoNode
       marker = cursor.advance
-      name = cursor.expect_attached_name(marker)
+      name = @parsers.token.attached_name(marker)
       if cursor.attached?(TokenKind::LeftParen)
         raise Diagnostics::NotSupportedError.new(marker.position, "::#{name.text}(…)")
       end
@@ -105,10 +101,6 @@ module Ctt::Parsing
 
     private def type_selector_start? : Bool
       cursor.current.kind.name? || cursor.current.kind.star?
-    end
-
-    private def cursor : TokenCursor
-      @parsers.cursor
     end
   end
 end

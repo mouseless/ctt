@@ -1,4 +1,4 @@
-/* CASE: A schema export isn't built yet, by path or with options, nor a tree's export rules. */
+/* CASE: Schema exports and tree export rules aren't built yet, in any form. */
 
 @import source schema "../../source.schema.json";
 
@@ -10,4 +10,13 @@
 
 @export source tree {
   :root { file: "source.json"; }
+}
+
+@export source {
+  schema {
+    dialect: plain;
+  }
+  tree {
+    :root { file: "source.json"; }
+  }
 }

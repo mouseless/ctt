@@ -10,13 +10,31 @@ module Ctt::Syntax
       if index = compounds.index(&.ampersand)
         placed = parent.placed_at(compounds[index])
 
-        return Selector.new(compounds[0...index] + placed + compounds[index + 1..], text.sub('&', parent.text))
+        return Selector.new(compounds[0...index] + placed + compounds[index + 1..], written_at(index, parent))
       end
       return Selector.new(parent.compounds + compounds, "#{parent.text} #{text}") unless opens_on_attribute?
 
       held = parent.compounds.last.copy_with(pseudo_node: compounds.first.pseudo_node)
 
       Selector.new(parent.compounds[0...-1] + [held] + compounds[1..], "#{parent.text}#{text}")
+    end
+
+    # The text with the parent's where `&` stands; a type before `&` takes
+    # its last compound's place, `child&` under `parent > *` being
+    # `parent > child`.
+    private def written_at(index : Int32, parent : Selector) : String
+      at = text.index('&').not_nil!
+      typed = compounds[index].simple_selectors.select do |simple_selector|
+        simple_selector.is_a?(Selectors::TypeSelector) && !simple_selector.pseudo?
+      end.join(&.to_s)
+      before = text[0...at]
+      last = parent.compounds.last.to_s
+      unless !typed.empty? && before.ends_with?(typed) && parent.text.ends_with?(last)
+        return text.sub('&', parent.text)
+      end
+
+      own = last == "*" ? "" : last
+      "#{before.rchop(typed)}#{parent.text.rchop(last)}#{typed}#{own}#{text[at + 1..]}"
     end
 
     # `::x > ...`
@@ -170,7 +188,7 @@ module Ctt::Syntax
     private def holds?(compound : Compound, node : Domain::Node) : Bool
       part = compound.pseudo_node || return true
 
-      node.attribute.try { |attribute| Domain::Names.id(attribute) == Domain::Names.id(part.name) } || false
+      node.attribute.try { |attribute| Domain::Naming.same?(attribute, part.name) } || false
     end
   end
 end

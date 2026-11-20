@@ -60,6 +60,8 @@ for when a task needs it. It sums up the full spec, which wins on any conflict.
   is just a comment. One above an at-rule is no rule's reason.
 - Every declaration ends with `;`, the last one too; a `}` needs none after it.
   A space follows `:`, as `class:first-child` is a selector.
+- A call's `(` follows its name with no space, as in CSS: `attr (name)`, and
+  `mark (string)` or `after (main)`, is a `syntax-error`.
 
 ## Names
 

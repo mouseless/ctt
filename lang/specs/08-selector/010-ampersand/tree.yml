@@ -11,6 +11,7 @@ expected:
         stepped: true
         under: true
         inBlock: true
+        typed: true
     - id: Boxed
       box:
         child:
@@ -21,3 +22,4 @@ expected:
       listed: true
       child:
         id: Shared
+        typed: true

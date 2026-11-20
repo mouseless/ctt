@@ -1,4 +1,4 @@
-/* CASE: `attr()` reads the node's attribute as earlier orders left it, a generated ID too, or its fallback, and a hash as its values or, by `keys()`, its keys. */
+/* CASE: `attr()` reads as earlier orders left it, never its own rule's write. */
 
 @import source schema "../../source.schema.json";
 
@@ -12,6 +12,8 @@
     hash-keys: string*;
     hash-values: string*;
     plain: plain?;
+    own: string?;
+    own-copy: string?;
   }
 
   plain { copy: string?; }
@@ -36,5 +38,11 @@
   node { texts: "key-b" "value-b", "key-a" "value-a"; }
   node !+10 { hash-keys: keys(attr(texts)); }   /* its keys, in order */
   node !+10 { hash-values: attr(texts); }       /* its values, where a list goes */
+  node#unnamed {
+    own: "rule";
+    own: attr(own, "fb");          /* not its own rule's "rule" */
+    own-copy: attr(own, "none");   /* nor another declaration's */
+  }
+
   node !+20 { texts: attr(id) "value-of-id-key", "key-of-id-value" attr(id); }   /* a key and a value from a call */
 }

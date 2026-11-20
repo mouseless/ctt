@@ -84,7 +84,7 @@ module Ctt::Transforming
       rescue error : Diagnostics::SheetError
         raise error if by_ref_id(question.selector.partition(PSEUDO)[0]).empty?
 
-        raise error.with_hint(id_hint(question))
+        raise error.with_hint(question.copy_with(id: true))
       end
 
       found = @tree.nodes.select { |node| node.attached? && selector.matches?(node) }
@@ -124,18 +124,18 @@ module Ctt::Transforming
       hint ? answer.copy_with(hint: hint) : answer
     end
 
-    private def ref_id_hint(question : Output::Question) : Diagnostics::AskInspect?
+    private def ref_id_hint(question : Output::Question) : Output::Question?
       return nil if by_ref_id(question.selector.partition(PSEUDO)[0]).empty?
 
-      id_hint(question)
+      question.copy_with(id: true)
     end
 
     # `Customer > child` with `--id`: `node#customer > child`, without it.
-    private def selector_hint(question : Output::Question) : Diagnostics::AskInspect?
+    private def selector_hint(question : Output::Question) : Output::Question?
       found = question.selector.match(REF_ID_THEN_SELECTOR) || return nil
       node = by_ref_id(found[1]).first? || return nil
 
-      Diagnostics::AskInspect.new(question.target, compounds(node) + found[2], misses: question.misses)
+      question.copy_with(selector: compounds(node) + found[2], id: false)
     end
 
     # The node's compound selector, after its owners': `node#customer`.
@@ -151,15 +151,6 @@ module Ctt::Transforming
     # generated one whole, anything else in backticks.
     private def name(id : Domain::Id) : String
       id.generated? ? id.text : Domain::Naming.selector_name(id.text)
-    end
-
-    private def id_hint(question : Output::Question) : Diagnostics::AskInspect
-      Diagnostics::AskInspect.new(
-        question.target,
-        question.selector,
-        id: true,
-        misses: question.misses,
-      )
     end
 
     private def by_ref_id(ref_id : String) : Array(Domain::Node)

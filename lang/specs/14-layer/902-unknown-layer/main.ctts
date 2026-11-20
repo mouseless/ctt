@@ -1,4 +1,4 @@
-/* CASE: An order naming no tier or level fails, with a suggestion. */
+/* CASE: An order naming an unknown, doubled or misplaced layer fails. */
 
 @require "../../layers";
 
@@ -6,4 +6,7 @@
 
 @source {
   node !derive { flag: true; }
+  node !main derived { flag: true; }
+  node !override infra { flag: true; }
+  node !override derived { flag: true; }
 }

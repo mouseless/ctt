@@ -5,7 +5,11 @@ module Ctt
     record Doc, path : String, text : String
 
     # A topic with no agents' version is refused to an agent.
-    record Topic, name : String, human : Doc?, agent : Doc?
+    record Topic, name : String, human : Doc?, agent : Doc? do
+      def doc(agent : Bool) : Doc?
+        agent ? @agent : @human
+      end
+    end
 
     macro doc(path)
       Doc.new({{ path }}, {{ read_file(__DIR__ + "/../../../" + path) }})
@@ -76,7 +80,7 @@ module Ctt
     TOPICS_INDEX = "lang/README.md"
 
     def self.names(agent : Bool) : Array(String)
-      TOPICS.select { |topic| agent ? topic.agent : topic.human }.map(&.name)
+      TOPICS.select(&.doc(agent)).map(&.name)
     end
 
     def self.find(name : String) : Topic?
@@ -91,14 +95,14 @@ module Ctt
 
       topic = Help.find(name).not_nil!
 
-      convert((@agent ? topic.agent : topic.human).not_nil!)
+      convert(topic.doc(@agent).not_nil!)
     end
 
     def search(words : String, name : String?) : String?
       wanted = words.downcase.split
       topics = name ? [Help.find(name).not_nil!] : TOPICS
       found = topics.flat_map do |topic|
-        doc = (@agent ? topic.agent : topic.human) || next [] of String
+        doc = topic.doc(@agent) || next [] of String
         sections(inlined(doc.text)).select { |section| wanted.all? { |word| section.downcase.includes?(word) } }
           .map { |section| found_section(topic.name, doc, section) }
       end
@@ -113,12 +117,20 @@ module Ctt
         found.join { |section| section.lines.first + "\n" }
     end
 
+    # Each line, and whether it's code: a fence's line or one inside it.
+    private def each_coded(lines : Enumerable(String), & : String, Bool ->) : Nil
+      fenced = false
+      lines.each do |line|
+        fence = line.lstrip.starts_with?("```")
+        fenced = !fenced if fence
+        yield line, fence || fenced
+      end
+    end
+
     private def sections(text : String) : Array(String)
       sections = [] of String
-      fenced = false
-      text.each_line(chomp: false) do |line|
-        fenced = !fenced if line.lstrip.starts_with?("```")
-        sections << "" if sections.empty? || (!fenced && line.matches?(/\A#+ /))
+      each_coded(text.each_line(chomp: false)) do |line, code|
+        sections << "" if sections.empty? || (!code && line.matches?(/\A#+ /))
         sections[-1] += line
       end
 
@@ -140,14 +152,13 @@ module Ctt
 
     # A heading keeps its own colour, and an alert colours its own.
     private def snipped(text : String) : String
-      fenced = false
-      text.split('\n').join('\n') do |line|
-        fence = line.lstrip.starts_with?("```")
-        fenced = !fenced if fence
-        next line if fence || fenced || line.starts_with?('#') || line.starts_with?('>') || line.starts_with?('<')
-
-        line.gsub(SNIPPET) { |code| snippet(code) }
+      lines = [] of String
+      each_coded(text.split('\n')) do |line, code|
+        kept = code || line.starts_with?('#') || line.starts_with?('>') || line.starts_with?('<')
+        lines << (kept ? line : line.gsub(SNIPPET) { |found| snippet(found) })
       end
+
+      lines.join('\n')
     end
 
     private def snippet(code : String) : String
@@ -171,12 +182,10 @@ module Ctt
     private def wrapped(text : String) : String
       result = [] of String
       paragraph = [] of String
-      fenced = false
-      text.split('\n').each do |line|
-        if fenced || line.lstrip.starts_with?("```") || !prose?(line)
+      each_coded(text.split('\n')) do |line, code|
+        if code || !prose?(line)
           result.concat(refilled(paragraph))
           paragraph.clear
-          fenced = !fenced if line.lstrip.starts_with?("```")
           result << line
           next
         end
@@ -261,7 +270,7 @@ module Ctt
     end
 
     private def topic_list : String
-      docs = TOPICS.compact_map { |topic| (@agent ? topic.agent : topic.human).try { |doc| {topic.name, doc} } }
+      docs = TOPICS.compact_map { |topic| topic.doc(@agent).try { |doc| {topic.name, doc} } }
       width = docs.max_of(&.[0].size)
 
       docs.join('\n') { |name, doc| "  #{name.ljust(width)}  #{doc.text.lines.first.lchop("# ")}" }

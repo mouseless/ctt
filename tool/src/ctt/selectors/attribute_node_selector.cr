@@ -1,9 +1,12 @@
 require "./simple_selector"
+require "./attribute_reader"
 
 module Ctt::Selectors
   # `[base.entity]`: the node a field references, its child node, one item
   # of its list, or the parent, by its node type, tested like a node.
   struct AttributeNodeSelector < SimpleSelector
+    include AttributeReader
+
     # How it's written, so a miss quotes it so: `[a.b]` or `.a(...)`.
     enum Form
       Bracket
@@ -46,9 +49,7 @@ module Ctt::Selectors
 
       target = targets.first
       failed = simple_selectors.find { |simple_selector| !simple_selector.matches?(target) }
-      if failed.is_a?(AttributeSelector | ExtensionSelector | AttributeNodeSelector)
-        return failed.tested(miss, path, target)
-      end
+      return failed.tested(miss, path, target) if failed.is_a?(AttributeReader)
 
       miss.text(" but its #{path} is ").value(target.label)
     end

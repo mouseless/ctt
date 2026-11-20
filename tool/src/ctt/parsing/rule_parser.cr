@@ -1,12 +1,11 @@
 require "./token_nonterminals"
+require "./registered_parser"
 
 module Ctt::Parsing
   # `<rule>`: a selector list, an order, and its block.
   class RuleParser
+    include RegisteredParser
     include TokenNonterminals
-
-    def initialize(@parsers : ParserRegistry)
-    end
 
     # The rule, and the rules nested in it, in the order they're written,
     # each selecting relative to `parent`'s selectors and taking its orders.
@@ -14,12 +13,12 @@ module Ctt::Parsing
       first = cursor.current
       selectors = @parsers.selector_list.parse
       if parent
-        @parsers.keeping { check_ampersand_types(selectors, parent.selectors) }
+        recovery.keeping { check_ampersand_types(selectors, parent.selectors) }
         selectors = parent.selectors.flat_map { |outer| selectors.map(&.nested_in(outer)) }
       end
 
       order, default = read_suffix
-      @parsers.keeping { raise DefaultPlacementError.new(first.position) if default }
+      recovery.keeping { raise DefaultPlacementError.new(first.position) if default }
 
       rules = [] of Syntax::Rule
       orders = (parent.try(&.orders) || [] of Syntax::OrderSpec) + [order].compact
@@ -51,10 +50,6 @@ module Ctt::Parsing
     # A compound's type selector, not one written as a pseudo-extension, `:x`.
     private def type_selector(compound : Syntax::Compound) : Selectors::SimpleSelector?
       compound.simple_selectors.find { |simple| simple.is_a?(Selectors::TypeSelector) && !simple.pseudo? }
-    end
-
-    private def cursor : TokenCursor
-      @parsers.cursor
     end
   end
 end

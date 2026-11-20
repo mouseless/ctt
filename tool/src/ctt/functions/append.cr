@@ -5,6 +5,10 @@ module Ctt::Functions
   struct Append < ListFunction
     NAME = "append"
 
+    def arguments : Range(Int32, Int32)
+      1..MANY
+    end
+
     def calls : Enumerable(String)
       {"var"}
     end
@@ -18,7 +22,7 @@ module Ctt::Functions
       call = declaration.value
       items || raise AppendOnSingleError.new(call.position, declaration.property)
       call.args.each do |argument|
-        raise Transforming::UnquotedTextError.new(argument.position, argument.text) if argument.kind.name?
+        Transforming::ValueChecker.quoted(argument)
 
         Transforming::ValueChecker.check(declaration, argument, items)
       end

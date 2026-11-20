@@ -1,4 +1,4 @@
-/* CASE: `@layer` places a built-in entry too, as any other. */
+/* CASE: `@layer` places a built-in entry by a number. */
 
 @require "../../layers";
 
@@ -6,7 +6,7 @@
 
 @layer {
   tier {
-    main { index: after(derived); }
+    main { index: 2; }   /* second of main and derived */
   }
 }
 

@@ -83,10 +83,13 @@ nonterminal lives, counted over the whole grammar, built or not:
 | any other                          | a method of the parser reading it  |
 
 So a parser exists because the sheet or another parser calls it, and its parts
-move out only when the grammar gives them a second reader. The parsers share one
-cursor and find each other through `ParserRegistry`. Where a parser picks what
-to read by a word, a table maps the word to its reader, so a new type word or
-at-rule adds an entry, not a branch.
+move out only when the grammar gives them a second reader. The grammar's tokens
+a parser expects, `NAME`, `NUMBER` and `STRING`, come from `TokenParser`. The
+parsers share one cursor and find each other through `ParserRegistry`. Where a
+parser picks what to read by a word, a table maps the word to its reader, so a
+new type word or at-rule adds an entry, not a branch. `@import` and `@export`
+share their trees' shape, which the grammar can't name as one rule, through
+`TreesParser`, each handing it what a tree holds as a block.
 
 Parsing recovers from a syntax error and goes on, so one run reports every
 mistake.
@@ -135,7 +138,8 @@ value a call gives, `attr()` or `keys()`, alone or in a hash's entry, is read
 on each node when the step runs, as earlier steps left it, so the step holds
 the call, not a value.
 `ChildNodes` and `Refs` each hold both the check and the run of their kind of
-step, so the compiler and the program agree on them. From the sorted steps,
+step, so the compiler and the program agree on them; `Fields` runs a field step,
+its checks the compiler's and `ValueChecker`'s. From the sorted steps,
 `OrderWarnings` finds each rule reading what's given only after it runs.
 
 ## Run
@@ -161,8 +165,9 @@ hash's trace, keeping the changes that touched the key.
 ## Write
 
 The CLI is the last stage: it writes each export, or prints `inspect`'s answer
-as text, JSON or YAML. `CLI` takes its arguments, streams and working folder as
-parameters and returns an exit code, so specs call it directly;
+as text, JSON or YAML. A table maps each command's name to its run, as a
+parser's word maps to its reader. `CLI` takes its arguments, streams and working
+folder as parameters and returns an exit code, so specs call it directly;
 `tool/src/cli.cr` only starts it.
 
 ## Pieces used across stages
@@ -196,5 +201,6 @@ Each folder of `tool/src/ctt/` is one namespace:
 | `transforming/` | the compiler, program, layers, trace and result       |
 | `diagnostics/`  | errors, warnings and "did you mean" hints             |
 | `output/`       | styling, answers and next steps as text, JSON or YAML |
+| `cli/`          | the command line's options, arguments and commands    |
 
 `CLI`, `Help`, `Project`, `Position` and `Error` sit at the root.

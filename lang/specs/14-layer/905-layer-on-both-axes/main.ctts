@@ -1,10 +1,12 @@
-/* CASE: A name can't be both a tier and a level. */
+/* CASE: Every name that's both a tier and a level fails. */
 
 @layer {
   tier {
     late { index: after(main); }
+    early { index: first; }
   }
   level {
     late { index: last; }
+    early { index: first; }
   }
 }

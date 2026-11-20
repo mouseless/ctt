@@ -9,7 +9,8 @@ CLI_FIXTURES = Path[__DIR__].parent.parent / "lang" / "specs"
 
 # Specs run the same inside an agent as outside: none of the variables that
 # switch on --agent are set unless a spec sets them.
-(Ctt::CLI::ENV_AGENTS + [Ctt::CLI::ENV_AGENT, Ctt::CLI::ENV_ANY_AGENT]).each { |name| ENV.delete(name) }
+agent_variables = Ctt::CLI::Agent::ENV_AGENTS + [Ctt::CLI::Agent::ENV_AGENT, Ctt::CLI::Agent::ENV_ANY_AGENT]
+agent_variables.each { |name| ENV.delete(name) }
 
 record CliResult, code : Int32, output : String, errors : String
 

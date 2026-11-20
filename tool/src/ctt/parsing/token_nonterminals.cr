@@ -1,7 +1,7 @@
 module Ctt::Parsing
   # The small nonterminals, tokens only, that several parsers read: `<path>`,
   # `<tree-name>`, `<file-kind>` and `<suffix>`, an order with `!default`. A
-  # parser including it has a `cursor`.
+  # parser including it has a `cursor`; `OrderText` reads an order's text.
   module TokenNonterminals
     SOURCE     = "source"
     TARGET     = "target"
@@ -11,35 +11,9 @@ module Ctt::Parsing
     TREE       = "tree"
     FILE_KINDS = [SCHEMA, TREE]
 
-    ORDER_DEFAULT = "default"
-    ORDER_GLOBAL  = "global"
-    ORDER_WORD    = /\S+/
-    ORDER_OFFSET  = /\A(absolutemin|absolutemax|min|max)?([+-]\d+)?\z/
-
-    # A level's offsets, its anchors 10 inside its bounds; a global order's
-    # are a whole run's.
-    OFFSETS        = -5000_i64..5000_i64
-    GLOBAL_OFFSETS = Int32::MIN.to_i64..Int32::MAX.to_i64
-    ANCHORS        = {
-      "absolutemin" => OFFSETS.begin,
-      "min"         => OFFSETS.begin + 10,
-      "max"         => OFFSETS.end - 10,
-      "absolutemax" => OFFSETS.end,
-    }
-    GLOBAL_ANCHORS = {
-      "absolutemin" => GLOBAL_OFFSETS.begin,
-      "min"         => GLOBAL_OFFSETS.begin + 10,
-      "max"         => GLOBAL_OFFSETS.end - 10,
-      "absolutemax" => GLOBAL_OFFSETS.end,
-    }
-
     # `"./base"`
     private def read_path : Token
-      unless cursor.current.kind.text?
-        raise ExpectedError.new(cursor.current.position, "a path in quotes", cursor.describe(cursor.current))
-      end
-
-      cursor.advance
+      @parsers.token.string("a path in quotes")
     end
 
     # `<item>`
@@ -71,14 +45,14 @@ module Ctt::Parsing
       default = nil.as(Position?)
       while cursor.current.kind.order?
         token = cursor.advance
-        if token.text.strip == ORDER_DEFAULT
+        if token.text.strip == OrderText::KEYWORD_DEFAULT
           raise DefaultAfterOrderError.new(token.position) if order
 
           default = token.position
         else
           raise SecondOrderError.new(token.position) if order
 
-          order = TokenNonterminals.order(token.text, token.position.copy_with(column: token.position.column + 1))
+          order = OrderText.parse(token.text, token.position.copy_with(column: token.position.column + 1))
           raise MissingOrderError.new(token.position) unless order
         end
       end
@@ -86,46 +60,12 @@ module Ctt::Parsing
       {order, default}
     end
 
-    # `<order>`, `theme override max-5`, its text after `!`; `start` is where
-    # the text begins.
-    def self.order(text : String, start : Position) : Syntax::OrderSpec?
-      words = [] of Syntax::OrderWord
-      offset = nil.as(Int32?)
-      global = false
-      text.scan(ORDER_WORD) do |match|
-        word = match[0]
-        position = start.copy_with(column: start.column + match.begin)
-        raise OffsetLastError.new(position) if offset
-
-        found = word.match(ORDER_OFFSET)
-        if word == ORDER_GLOBAL && words.empty? && !global
-          global = true
-        elsif found && (found[1]? || found[2]?)
-          offset = offset(word, found, global, position)
-        else
-          words << Syntax::OrderWord.new(word, position)
-        end
-      end
-
-      return nil if words.empty? && !global && offset.nil?
-
-      Syntax::OrderSpec.new(global, words, offset, start)
-    end
-
-    # `max-5`: an anchor and a shift, inside a level's offsets, or a run's
-    # for a global order.
-    private def self.offset(word : String, found : Regex::MatchData, global : Bool, position : Position) : Int32
-      anchor = found[1]?.try { |name| (global ? GLOBAL_ANCHORS : ANCHORS)[name] } || 0_i64
-      value = anchor + (found[2]?.try(&.to_i64) || 0_i64)
-      raise OrderOutOfBoundsError.new(position, word) unless (global ? GLOBAL_OFFSETS : OFFSETS).includes?(value)
-
-      value.to_i32
-    end
-
-    private def read_word(words : Array(String)) : Token
-      word = cursor.expect_name
+    # `other`: what else the place takes, last in the message's list.
+    private def read_word(words : Array(String), other : String? = nil) : Token
+      word = @parsers.token.name
       unless words.includes?(word.text)
         quoted = words.map { |text| "'#{text}'" }
+        other.try { |also| quoted << also }
         listed = quoted.size > 1 ? "#{quoted[...-1].join(", ")} or #{quoted.last}" : quoted.first
         raise ExpectedError.new(word.position, listed, "'#{word.text}'")
       end

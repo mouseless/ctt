@@ -12,13 +12,16 @@ A token's character class is a quoted name, such as `"a-z"` or
 `"any but line end"`, as mermaid draws no class.
 
 Between tokens, whitespace and comments are skipped, except where a rule names
-`WS`: there it's significant, in exactly two places:
+`WS`, in two places, and before a call's `(`:
 
 - Between two compound selectors, whitespace is the descendant combinator:
   `page.query ::title` is not `page.query::title`.
 - A `:` that assigns is followed by whitespace; a `:` that starts a
   pseudo-extension never is. `entity: auto;` is a declaration,
   `entity:auto { ... }` a rule, and `rows:5;` an error.
+- A call's `(` follows its name with no whitespace, as CSS's function token
+  does: `attr(name)` is a call, and `attr (name)` an error, `mark()`, `ref()`,
+  `after()` and `match()` too.
 
 ```mermaid
 railroad-ebnf-beta

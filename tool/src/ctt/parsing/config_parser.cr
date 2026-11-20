@@ -1,19 +1,17 @@
+require "./registered_parser"
+
 module Ctt::Parsing
   # `@config`'s body: settings, `name: "value";`.
   class ConfigParser
+    include RegisteredParser
+
     # Settings not built yet: the attribute naming the target tree's IDs.
     UNBUILT = {"target-id"}
 
-    def initialize(@parsers : ParserRegistry)
-    end
-
     def parse : Syntax::ConfigBlock
       cursor.advance
-      open = cursor.expect(TokenKind::LeftBrace, "{")
-      settings = [] of Syntax::Setting
-      cursor.until_closed(open) { @parsers.recovering { settings << parse_setting } }
-
-      Syntax::ConfigBlock.new(settings)
+      open = cursor.expect(TokenKind::LeftBrace)
+      Syntax::ConfigBlock.new(recovery.collected(open) { parse_setting })
     end
 
     private def parse_setting : Syntax::Setting
@@ -22,7 +20,7 @@ module Ctt::Parsing
         raise Diagnostics::NotSupportedError.new(current.position, current.text)
       end
 
-      name = cursor.expect_name
+      name = @parsers.token.name
       cursor.expect_assignment
       value = parse_value
       cursor.end_statement
@@ -35,7 +33,7 @@ module Ctt::Parsing
     private def parse_value : Syntax::SettingValue
       return literal_value if cursor.current.kind.text? || cursor.current.kind.number?
 
-      word = cursor.expect_name
+      word = @parsers.token.name
 
       Syntax::SettingValue.new(word.text, word.position)
     end
@@ -44,10 +42,6 @@ module Ctt::Parsing
       token = cursor.advance
 
       Syntax::SettingValue.new(token.text, token.position, literal: true, number: token.kind.number?)
-    end
-
-    private def cursor : TokenCursor
-      @parsers.cursor
     end
   end
 end

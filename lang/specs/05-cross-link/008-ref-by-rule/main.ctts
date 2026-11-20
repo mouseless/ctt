@@ -1,4 +1,4 @@
-/* CASE: A rule gives a ref a node, written as its ref ID, in the build phase; `none` or taking the node out clears it. */
+/* CASE: A rule gives a ref a node, or `first()`'s default; `none` clears it. */
 
 @source schema {
   parents: parent*;
@@ -38,6 +38,10 @@
       "target": "Unmatched/Only"
     },
     {
+      "id": "Defaulted",
+      "children": [{ "id": "First" }, { "id": "Second" }]
+    },
+    {
       "id": "Dropped",
       "children": [{ "id": "Only" }],
       "target": "Dropped/Only"
@@ -63,6 +67,8 @@
   parent#cleared { target: none; }
 
   parent#unmatched { target: first(select(child.marked)); }   /* no match gives none, which clears it */
+
+  parent#defaulted { target: first(select(child.marked), select(child#second)); }   /* none marked, so its default */
 
   parent#dropped { children: empty; }   /* takes its node out, so the ref drops */
 

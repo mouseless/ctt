@@ -1,0 +1,18 @@
+/* CASE: A call with too many or wrong arguments fails. */
+
+@import source schema "../../source.schema.json";
+
+@source schema {
+  node {
+    name: string?;
+    texts: string#;
+    codes: string*;
+    target: ref(child)?;
+  }
+}
+
+@source {
+  node { target: first(select(child), select(child), select(child)); }
+  node { codes: keys(attr(texts), attr(texts)); }
+  node { codes: keys(attr(name)); }   /* keys() takes a hash */
+}

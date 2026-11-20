@@ -24,6 +24,7 @@
     middle: boolean?;
     under: boolean?;
     in-block: boolean?;
+    typed: boolean?;
   }
 }
 
@@ -75,6 +76,12 @@
   #shared {
     parent& {   /* parent#shared */
       narrowed: true;
+    }
+  }
+
+  parent > * {
+    child& {   /* parent > child: the type takes the last compound's place */
+      typed: true;
     }
   }
 

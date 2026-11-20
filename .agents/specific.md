@@ -340,6 +340,9 @@ lang/specs/00-sheet/902-unclosed-rule/
   options, exit codes, streams, files written, environment variables, and the
   envelope it wraps output in (the JSON document, styling). What an answer or an
   export holds belongs to the corpus, never to a CLI spec.
+- `tool/spec/functions_spec.cr` runs per built function, from the registry:
+  its `arguments` count passes and one outside it fails, so a new function is
+  checked as it's built; `10-function/907-argument-counts` holds the messages.
 - How `cttt help` converts a doc (links, tables, code, alerts) is
   `tool/spec/help_spec.cr`'s: it converts `tool/spec/help/input.md`, a sample
   using each conversion once, and compares the whole with `people.txt`, its

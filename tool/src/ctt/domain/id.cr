@@ -81,18 +81,6 @@ module Ctt::Domain
       size
     end
 
-    def shown(siblings : Array(Id)) : String
-      return quoted unless generated?
-
-      others = siblings.select { |other| other.generated? && other != self }.map(&.text)
-      size = GENERATED_PREFIX.size + GENERATED_SHOWN
-      while size < text.size && others.any?(&.starts_with?(text[0, size]))
-        size += 1
-      end
-
-      text[0, size]
-    end
-
     # Whether one ID of a ref ID, or a selector's `#x`, as written, is this
     # one; a generated one by a prefix of `GENERATED_SHOWN` digits at least.
     def written?(written : String) : Bool

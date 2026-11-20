@@ -8,19 +8,26 @@ module Ctt::Domain
   # a sheet's position, or a schema file. `items` are its lists of primitives,
   # each with its items' types, and `hashes` those of its collections that are
   # hashes. `id_name` is the attribute holding a node's ID, as a sheet names it.
+  # `exact`: named in backticks, its keyword its name as written.
   record NodeType, name : String, children : Array({String, String}), references : Hash(String, String),
     defaults : Hash(String, JSON::Any), id_name : String, fields : Array(String) = [] of String,
     types : Hash(String, Array(String)) = {} of String => Array(String),
     required : Hash(String, Position | String) = {} of String => Position | String,
     marks : Array(String) = [] of String, nodes : Hash(String, String) = {} of String => String,
     items : Hash(String, Array(String)) = {} of String => Array(String),
-    hashes : Array(String) = [] of String do
+    hashes : Array(String) = [] of String, exact : Bool = false do
     def id_field : String?
       field(id_name)
     end
 
     def id_key : String
-      id_field || Naming.camel(id_name)
+      field_key(id_name)
+    end
+
+    # The JSON key a name stands for: its field, or the name camel-cased
+    # for one it doesn't declare.
+    def field_key(name : String) : String
+      field(name) || Naming.camel(name)
     end
 
     def given_id(json : Hash(String, JSON::Any)) : String?
@@ -30,7 +37,7 @@ module Ctt::Domain
     end
 
     def id?(name : String) : Bool
-      Naming.key(name) == Naming.key(id_name)
+      Naming.same?(name, id_name)
     end
 
     # Each name found once: matching asks for one on nearly every node.
@@ -39,7 +46,7 @@ module Ctt::Domain
     # The field a sheet's name means: `is-public` is `isPublic`.
     def field(name : String) : String?
       @fields_by_name.found.fetch(name) do
-        @fields_by_name.found[name] = fields.find { |field| Naming.key(field) == Naming.key(name) }
+        @fields_by_name.found[name] = fields.find { |field| Naming.same?(field, name) }
       end
     end
 
@@ -73,7 +80,7 @@ module Ctt::Domain
       return {list ? "a list of marks" : "a mark", list} if marks.includes?(field)
 
       json_types = (list ? items[field] : types[field]?) || return nil
-      primitive = json_types.find(&.!=(Schema::OPTIONAL)) || return nil
+      primitive = json_types.find(&.!=(Schema::NULL_TYPE)) || return nil
 
       {list ? "a list of #{primitive}s" : Naming.article(primitive), list}
     end
@@ -84,8 +91,25 @@ module Ctt::Domain
       marks.includes?(field) || !held(field).nil? || references.has_key?(field)
     end
 
+    # What a collection `field` holds in its `value`: a hash's values or a
+    # list's items; nil when the value is neither.
+    def values_in(field : String, value : JSON::Any) : Array(JSON::Any)?
+      hash?(field) ? value.as_h?.try(&.values) : value.as_a?
+    end
+
+    # A field's types, its items' for a list, but the `null` making it
+    # optional.
+    def declared_types(field : String) : Array(String)
+      (items[field]? || types[field]? || [] of String) - [Schema::NULL_TYPE]
+    end
+
+    # Its attributes, as sheets name them.
+    def attribute_names : Array(String)
+      fields.map { |field| Naming.kebab(field) }
+    end
+
     def keyword : String
-      Naming.kebab(name)
+      exact ? name : Naming.kebab(name)
     end
   end
 end

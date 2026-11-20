@@ -1,14 +1,15 @@
+require "./registered_parser"
+
 module Ctt::Parsing
   # `<subtype-selector>`: `#x`, `.x`, `[x]` or a pseudo-extension, `:x`;
   # and `<subtype-selectors>`, one or more of them.
   class SubtypeSelectorParser
+    include RegisteredParser
+
     ATTR = "attr"
 
     # The language's own pseudo-extensions taking no argument, not built yet.
     UNBUILT_PSEUDO = {"root", "scope", "first-child", "last-child", "only-child"}
-
-    def initialize(@parsers : ParserRegistry)
-    end
 
     def start? : Bool
       kind = cursor.current.kind
@@ -24,7 +25,7 @@ module Ctt::Parsing
         raise Diagnostics::NotSupportedError.new(marker.position, "#(…)")
       end
 
-      name = cursor.expect_attached_name(marker)
+      name = @parsers.token.attached_name(marker)
       raise Diagnostics::NotSupportedError.new(marker.position, "..#{name.text}") if marker.kind.dot_dot?
       return parse_pseudo_extension(marker, name) if marker.kind.colon?
       return Selectors::IdSelector.new(name.text, marker.position, name.exact) if marker.kind.hash?
@@ -32,9 +33,7 @@ module Ctt::Parsing
 
       # `.ui-route([path="orders"])`, short for `[ui-route[path="orders"]]`:
       # the child node passing every selector.
-      cursor.advance
-      simple_selectors = parse_subtype_selectors
-      cursor.expect(TokenKind::RightParen, ")")
+      simple_selectors = cursor.parenthesized(name.text) { parse_subtype_selectors }
 
       Selectors::AttributeNodeSelector.new(
         name.text,
@@ -66,10 +65,6 @@ module Ctt::Parsing
       raise Diagnostics::NotSupportedError.new(marker.position, ":#{name.text}") if UNBUILT_PSEUDO.includes?(name.text)
 
       Selectors::TypeSelector.new(name.text, marker.position, pseudo: true)
-    end
-
-    private def cursor : TokenCursor
-      @parsers.cursor
     end
   end
 end

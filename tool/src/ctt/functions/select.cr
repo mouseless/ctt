@@ -6,6 +6,11 @@ module Ctt::Functions
   struct Select < NodeFunction
     NAME = "select"
 
+    # Its selectors aren't arguments.
+    def arguments : Range(Int32, Int32)
+      0..0
+    end
+
     def calls : Enumerable(String)
       [] of String
     end

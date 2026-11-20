@@ -22,17 +22,26 @@ module Ctt::Syntax
   # A declaration's value as written: a name (`entity`) or a literal.
   record Value, kind : ValueKind, text : String, position : Position, args : Array(Value) = [] of Value,
     selectors : Array(Selector) = [] of Selector do
-    def literal? : Bool
-      !kind.name?
+    BOOLEANS = {"true" => true, "false" => false}
+
+    # `auto`: its attribute's default, or the node it builds.
+    def auto? : Bool
+      kind.name? && text == Transforming::ValueChecker::AUTO
     end
 
-    # A block's key, the ID its node takes.
+    # A block's or an entry's key, the ID its node takes: text, or a call
+    # giving it.
     def key : Value?
-      args.find(&.kind.text?) if kind.block?
+      return args.first? if kind.entry?
+
+      args.find { |arg| arg.kind.text? || arg.kind.call? } if kind.block?
     end
 
-    # The node type's name a block or a key gives, `tag { ... }`.
+    # The node type's name a block or a key gives, `tag { ... }`, or after a
+    # call's key, `attr(label) tag`.
     def type_name : Value?
+      return args.last?.try { |last| last if last.kind.name? } if kind.entry?
+
       args.find(&.kind.name?) if kind.block? || kind.text?
     end
 
@@ -40,7 +49,7 @@ module Ctt::Syntax
       case kind
       in .text?, .name?                            then JSON::Any.new(text)
       in .number?                                  then JSON::Any.new(text.includes?('.') ? text.to_f64 : text.to_i64)
-      in .boolean?                                 then JSON::Any.new(text == "true")
+      in .boolean?                                 then JSON::Any.new(BOOLEANS[text])
       in .null?, .block?, .empty?, .call?, .entry? then JSON::Any.new(nil)
       end
     end

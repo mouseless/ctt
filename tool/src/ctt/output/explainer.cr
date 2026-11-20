@@ -31,7 +31,7 @@ module Ctt::Output
       nodes.each do |node|
         return Answer.new(question, answers, stopped: limit) if left <= 0
 
-        hits = @trace.entries(node).group_by(&.subject).select { |name, _| asked.nil? || same?(name, asked) }
+        hits = @trace.entries(node).group_by(&.subject).select { |name, _| asked?(name, asked) }
         names = hits.keys | (asked ? [asked] : [] of String)
         names |= missed_names(node, asked) if question.misses
         kept = [] of NameAnswer
@@ -61,7 +61,7 @@ module Ctt::Output
     # that would touch the key.
     private def entry_answer(entry : Entry, misses : Bool) : NameAnswer
       node = entry.node
-      touched = @trace.entries(node).select { |traced| same?(traced.subject, entry.field) }
+      touched = @trace.entries(node).select { |traced| Domain::Naming.same?(traced.subject, entry.field) }
       lines = history(touched.compact_map { |traced| keyed(traced, entry.key) }, false, false)
       name = "#{Domain::Naming.kebab(entry.field)} > ##{Domain::Naming.selector_name(entry.key)}"
       has = node.json[entry.field]?.try(&.as_h?).try(&.has_key?(entry.key)) || false
@@ -69,7 +69,7 @@ module Ctt::Output
 
       rules = @trace.rules.select do |traced|
         tries_node_type?(traced.rule, node) && traced.rule.declarations.any? do |declaration|
-          same?(declaration.property, entry.field) && touches?(declaration, entry.key)
+          Domain::Naming.same?(declaration.property, entry.field) && touches?(declaration, entry.key)
         end
       end
 
@@ -131,7 +131,6 @@ module Ctt::Output
       NameAnswer.new(name, has?(node, name), rules, merged(lines, missed), edited)
     end
 
-    # Hits and misses in one list, newest first.
     private def merged(lines : Array(Line), missed : Array(Line)) : Array(Line)
       (lines + missed).each_with_index.to_a.sort_by! { |line, index| {-rank(line), index} }.map(&.[0])
     end
@@ -157,9 +156,14 @@ module Ctt::Output
       end
     end
 
+    # Every name, or only the one asked about.
+    private def asked?(name : String, asked : String?) : Bool
+      asked.nil? || Domain::Naming.same?(name, asked)
+    end
+
     private def missed_names(node : Domain::Node, asked : String?) : Array(String)
       given = @trace.rules.flat_map { |traced| given(traced.rule) }
-      candidates = given.select { |name| node.node_type.field(name) && (asked.nil? || same?(name, asked)) }.uniq
+      candidates = given.select { |name| node.node_type.field(name) && asked?(name, asked) }.uniq
 
       candidates.reject { |name| misses_of(node, name)[1].empty? }
     end
@@ -172,7 +176,7 @@ module Ctt::Output
     # that missed the node; a rule naming another node type never tries it.
     private def misses_of(node : Domain::Node, name : String) : {Int32, Array(Line)}
       rules = @trace.rules.select do |traced|
-        given(traced.rule).any? { |own| same?(own, name) } && tries_node_type?(traced.rule, node)
+        given(traced.rule).any? { |own| Domain::Naming.same?(own, name) } && tries_node_type?(traced.rule, node)
       end
 
       {rules.size, rules.flat_map { |traced| misses(traced, node) }}
@@ -194,13 +198,9 @@ module Ctt::Output
     end
 
     private def has?(node : Domain::Node, name : String) : Bool
-      return Selectors::AttributeSelector.truthy?(node.field(name), node.hash?(name)) if node.node_type.mark?(name)
+      return Selectors::AttributeSelector.truthy?(node, name) if node.node_type.mark?(name)
 
       !node.field(name).nil?
-    end
-
-    private def same?(name : String, other : String) : Bool
-      Domain::Names.id(name) == Domain::Names.id(other)
     end
   end
 end

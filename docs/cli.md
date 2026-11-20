@@ -161,9 +161,9 @@ Every problem reads `file:line:col: severity: message [code]`, as gcc and clang
 print theirs, so an editor's quickfix list reads it; "did you mean" ends the
 message when a name is close, and the code names its section in
 [errors](../lang/errors.md). Below it comes the line it points at, a `^` under
-its column, as rustc shows it, its gutter gray and the `^` the severity's
-colour; `--format json` and `yaml` leave it out. A run reports every error it finds, and with any
-error it writes nothing. The same input always prints the same output.
+its column, as rustc shows it, its gutter gray and the `^` bold; `--format json`
+and `yaml` leave it out. A run reports every error it finds, and with any error
+it writes nothing. The same input always prints the same output.
 
 | Exit | Meaning                                                         |
 | ---- | --------------------------------------------------------------- |

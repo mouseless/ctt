@@ -43,6 +43,14 @@ module Ctt::Output
       styled.toggle(true).to_s
     end
 
+    # Pieces of text, each run of pieces sharing a flag joined and styled
+    # as one.
+    def runs(pieces : Array({String, Bool}), & : String, Bool -> String) : String
+      pieces.chunk_while { |one, other| one[1] == other[1] }.join do |run|
+        yield run.join(&.[0]), run.first[1]
+      end
+    end
+
     def gray(text : String) : String
       style(text, :dark_gray)
     end

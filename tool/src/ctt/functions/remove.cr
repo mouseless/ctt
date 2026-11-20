@@ -5,6 +5,10 @@ module Ctt::Functions
   struct Remove < ListFunction
     NAME = "remove"
 
+    def arguments : Range(Int32, Int32)
+      1..MANY
+    end
+
     def calls : Enumerable(String)
       {"select", "var"}
     end
@@ -18,7 +22,7 @@ module Ctt::Functions
       call = declaration.value
       items || raise RemoveOnSingleError.new(call.position, declaration.property)
       call.args.each do |argument|
-        raise Transforming::UnquotedTextError.new(argument.position, argument.text) if argument.kind.name?
+        Transforming::ValueChecker.quoted(argument)
         next Transforming::ValueChecker.check(declaration, argument, items) unless argument.kind.call?
 
         Functions.check_nodes(argument, selectors)
@@ -43,7 +47,7 @@ module Ctt::Functions
     end
 
     # For a list of nodes.
-    def nodes(call : Syntax::Value, scope : Domain::Node, ampersand : Domain::Node = scope) : Array(Domain::Node)
+    def nodes(call : Syntax::Value, scope : Domain::Node, ampersand : Domain::Node) : Array(Domain::Node)
       call.args.flat_map { |argument| Functions.nodes(argument, scope, ampersand) }
     end
 

@@ -5,3 +5,8 @@ expected:
     - id: Orders
       uiTitle: Orders
       pageSize: 10
+      Odd Key: kept
+      columns:
+      - title: rule
+    things:
+    - flag: true

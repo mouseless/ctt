@@ -14,9 +14,9 @@ module Ctt::Parsing
       tokenizer = Tokenizer.new(source, file)
       parsers = ParserRegistry.new(tokenizer.tokens)
       sheet = parsers.sheet.parse
-      ended = tokenizer.ended || return {sheet, in_order(parsers.errors)}
+      ended = tokenizer.ended || return {sheet, in_order(parsers.recovery.errors)}
 
-      before = parsers.errors.reject { |error| error.is_a?(UnclosedError) || !before?(error, ended.position) }
+      before = parsers.recovery.errors.reject { |error| error.is_a?(UnclosedError) || !before?(error, ended.position) }
 
       {sheet, in_order(before) + [ended.as(Error)]}
     rescue error : Diagnostics::SheetError

@@ -20,6 +20,10 @@ module Ctt::Syntax
       simple_selectors.all?(&.matches?(node))
     end
 
+    def find(kind : T.class) : T? forall T
+      simple_selectors.each { |simple_selector| return simple_selector if simple_selector.is_a?(T) }
+    end
+
     def failed_simple_selector(node : Domain::Node) : Selectors::SimpleSelector?
       simple_selectors.find { |simple_selector| !simple_selector.matches?(node) }
     end

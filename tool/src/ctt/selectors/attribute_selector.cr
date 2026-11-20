@@ -1,10 +1,13 @@
 require "./simple_selector"
+require "./attribute_reader"
 
 module Ctt::Selectors
   # `[name$="Description"]`, or a bare `[field]`, true when the field is
   # truthy as in JavaScript. Text is matched as written; `[tags~="sale"]`
   # matches a list holding the value.
   struct AttributeSelector < SimpleSelector
+    include AttributeReader
+
     MATCHERS = {"=", "^=", "$=", "*=", "~="}
     # `[value>=100]`, numbers only; not built yet.
     RANGES = {"<", "<=", ">", ">="}
@@ -58,6 +61,10 @@ module Ctt::Selectors
       io << '[' << name
       expected.try { |value| io << matcher << value }
       io << ']'
+    end
+
+    def self.truthy?(node : Domain::Node, name : String) : Bool
+      truthy?(node.field(name), node.hash?(name))
     end
 
     # An empty list is falsy, and an empty hash, while an empty child node,

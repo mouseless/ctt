@@ -10,17 +10,17 @@ module Ctt::Loading
 
     # Every block's node types first, so any attribute may name any node type.
     def declare(blocks : Array(Syntax::SchemaBlock)) : Nil
-      blocks.each { |block| block.node_types.each { |node_type| @schema.define(node_type.name) } }
+      blocks.each { |block| block.node_types.each { |node_type| @schema.define(node_type.name, node_type.exact) } }
       blocks.each { |block| declare(nil, block) }
     end
 
     private def declare(keyword : String?, block : Syntax::SchemaBlock) : Nil
       block.attributes.each do |attribute|
-        collecting { declare(keyword, attribute, attribute.type) }
+        Diagnostics::Collecting.collect(@errors) { declare(keyword, attribute, attribute.type) }
       end
 
       block.node_types.each do |node_type|
-        collecting do
+        Diagnostics::Collecting.collect(@errors) do
           raise Diagnostics::NotSupportedError.new(node_type.position, "#{node_type.name} { ... }") if keyword
 
           declare(node_type.name, node_type.block)
@@ -37,19 +37,8 @@ module Ctt::Loading
 
       refuse_id(keyword, attribute)
 
-      types = attribute.optional ? [Domain::Schema::OPTIONAL] : [] of String
       list = attribute.list || hash?(attribute)
-      default = EMPTY_LIST if list
-      @schema.declare(
-        keyword,
-        attribute.name,
-        types,
-        required_at(attribute),
-        default,
-        node: node_type.name,
-        list: list,
-        hash: hash?(attribute),
-      )
+      declare_attribute(keyword, attribute, [] of String, list ? EMPTY_LIST : nil, node: node_type.name, list: list)
     end
 
     # `visible: true;`: a primitive with its default.
@@ -81,17 +70,8 @@ module Ctt::Loading
 
       items = [Domain::Schema::REF_TYPE] if attribute.list
       types = [items ? Domain::Schema::LIST_TYPE : Domain::Schema::REF_TYPE]
-      types << Domain::Schema::OPTIONAL if attribute.optional
       default = EMPTY_LIST if attribute.list
-      @schema.declare(
-        keyword,
-        attribute.name,
-        types,
-        required_at(attribute),
-        default,
-        items: items,
-        ref: node_type.name,
-      )
+      declare_attribute(keyword, attribute, types, default, items: items, ref: node_type.name)
     end
 
     # The ID is a single string.
@@ -107,18 +87,22 @@ module Ctt::Loading
 
       items = [primitive] if collection
       types = [collection ? collection_type(attribute) : primitive]
-      types << Domain::Schema::OPTIONAL if attribute.optional
-      default = empty_collection(attribute) || default
-      @schema.declare(
-        keyword,
-        attribute.name,
-        types,
-        required_at(attribute),
-        default,
-        mark,
-        items: items,
-        hash: hash?(attribute),
-      )
+      declare_attribute(keyword, attribute, types, empty_collection(attribute) || default, mark: mark, items: items)
+    end
+
+    # An optional attribute's types take `null`.
+    private def declare_attribute(
+      keyword : String?,
+      attribute : Syntax::SchemaAttribute,
+      types : Array(String),
+      default : JSON::Any?,
+      **holds,
+    ) : Nil
+      types += [Domain::Schema::NULL_TYPE] if attribute.optional
+      declared = Domain::AttributeDeclaration.new(
+        attribute.name, types, required_at(attribute), default, **holds, hash: hash?(attribute), exact: attribute.exact)
+
+      @schema.declare(keyword, declared)
     end
 
     private def hash?(attribute : Syntax::SchemaAttribute) : Bool
@@ -148,7 +132,7 @@ module Ctt::Loading
 
     # The ID takes only a string.
     private def refuse_id(keyword : String?, attribute : Syntax::SchemaAttribute) : Nil
-      return unless Domain::Naming.key(attribute.name) == Domain::Naming.key(@schema.id)
+      return unless @schema.id?(attribute.name)
 
       raise Domain::IdTypeError.new(attribute.type.position, keyword || Domain::Schema::ROOT_SHOWN, attribute.name)
     end
@@ -158,13 +142,6 @@ module Ctt::Loading
     # required.
     private def required_at(attribute : Syntax::SchemaAttribute) : Position?
       attribute.optional || attribute.list || hash?(attribute) ? nil : attribute.position
-    end
-
-    # Runs a declaration, keeping its error so the next one still runs.
-    private def collecting(& : ->) : Nil
-      yield
-    rescue error : Error
-      @errors << error
     end
   end
 end

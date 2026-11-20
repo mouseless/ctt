@@ -39,7 +39,7 @@ module Ctt::Transforming
       @ranks[step.rule.position] ||= rank
     end
 
-    # Where the rule first ran; -1 if never.
+    # Where the rule first ran.
     def rank(rule : Syntax::Rule) : Int32
       @ranks[rule.position]? || -1
     end
@@ -73,19 +73,19 @@ module Ctt::Transforming
       return unless recording?
 
       entry = TraceEntry.new(verb, step.name, step.rule, step.order, step.paths(node), value, unchanged: unchanged,
-        written: Trace.written(step.declaration.value))
+        written: written(step.declaration.value))
       log(node, entry)
     end
 
     # A value as the sheet writes it, where it's a word or a call: `none`,
     # `empty`, `remove("d")`; nil for a literal, shown by its JSON.
-    def self.written(value : Syntax::Value) : String?
+    private def written(value : Syntax::Value) : String?
       case value.kind
       when .null?, .empty?, .call? then value.to_s
       end
     end
 
-    def log(node : Domain::Node, entry : TraceEntry) : Nil
+    private def log(node : Domain::Node, entry : TraceEntry) : Nil
       (@entries[node] ||= [] of TraceEntry) << (entry.rule ? entry.copy_with(rank: @rank) : entry)
     end
 

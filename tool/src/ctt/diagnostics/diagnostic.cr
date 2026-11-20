@@ -50,37 +50,5 @@ module Ctt::Diagnostics
         json.field "hint", hint_text
       end
     end
-
-    def render(paint : Output::Paint) : String
-      color = severity == ERROR ? Colorize::ColorANSI::Red : Colorize::ColorANSI::Yellow
-      where = paint.link(paint.style("#{location}:", bold: true), file, line, column)
-      lines = ["#{where} #{paint.style("#{severity}:", color, bold: true)} #{message}"]
-      lines.concat(snippet(paint, color))
-      hint_text.try { |next_step| lines << "#{paint.style(HINT, :cyan)} #{next_step}" }
-
-      lines.join('\n')
-    end
-
-    # The line it points at, a `^` under its column, as compilers show it:
-    #
-    #   14 |   node { name: "x" !default; }
-    #      |                    ^
-    private def snippet(paint : Output::Paint, color : Colorize::ColorANSI) : Array(String)
-      at, column = line, self.column
-      return [] of String unless at && column
-
-      source = paint.source_line(file, at)
-      return [] of String unless source
-
-      gutter = " " * at.to_s.size
-      # A tab stays a tab, so the `^` lines up however wide it shows.
-      pad = source.each_char.first(column - 1).map { |char| char == '\t' ? '\t' : ' ' }.join
-      pad = pad.ljust(column - 1) # a column past the line's end, as at its end of file
-      # The gutter gray, the `^` the severity's colour.
-      [
-        "#{paint.gray("#{at} |")} #{source}".rstrip,
-        "#{paint.gray("#{gutter} |")} #{pad}#{paint.style("^", color, bold: true)}",
-      ]
-    end
   end
 end

@@ -6,7 +6,6 @@ module Ctt::Loading
     include Diagnostics::Collecting
 
     EXTENSION = ".ctts"
-    ANY_DEPTH = "**"
     getter layers = [] of Syntax::LayerEntry
     getter targets = [] of Syntax::Target
     getter settings = [] of {Syntax::Setting, Path}
@@ -33,7 +32,7 @@ module Ctt::Loading
       @sheet_count += 1
       text = File.read(path)
       started = Time.instant
-      sheet, errors = Parsing::Parser.parse_all(text, path.relative_to(@base).to_posix.to_s)
+      sheet, errors = Parsing::Parser.parse_all(text, Paths.shown(path, @base))
       @errors.concat(errors)
       @warnings.concat(sheet.warnings)
       @parse_time += Time.instant - started
@@ -57,17 +56,15 @@ module Ctt::Loading
       text = with_extension(item.path)
       return Paths.glob(text, folder, @libs) if Paths.glob?(item.path)
 
-      path = Paths.resolve(text, folder, @libs)
-      unless path && File.file?(path)
-        raise MissingFileError.new(item.position, item.path, searched: !Paths.relative?(item.path))
-      end
+      searched = !Paths.relative?(item.path)
+      path = Paths.file(text, folder, @libs) || raise MissingFileError.new(item.position, item.path, searched: searched)
 
       [path]
     end
 
     private def with_extension(path : String) : String
       return path if path.ends_with?(EXTENSION)
-      return "#{path}/#{Paths::ANY}#{EXTENSION}" if path.ends_with?(ANY_DEPTH)
+      return "#{path}/#{Paths::ANY}#{EXTENSION}" if path.ends_with?(Paths::DEEP)
 
       "#{path}#{EXTENSION}"
     end

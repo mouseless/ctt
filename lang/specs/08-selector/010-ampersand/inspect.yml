@@ -24,3 +24,16 @@
           value: true
           rule:
             selectors: ["box child"]
+- command: cttt inspect source 'parent#plain > child::typed'
+  expected:
+  - nodes:
+    - node: Plain/Marked
+      names:
+      - name: typed
+        history:
+        - standing: true
+          action: edit
+          result: applied
+          value: true
+          rule:
+            selectors: ["parent > child"]
