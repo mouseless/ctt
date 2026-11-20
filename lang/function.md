@@ -2,9 +2,10 @@
 
 > [!WARNING]
 >
-> Not built yet: `attr()`'s `of`, `var()`, the text functions, the list
-> functions but `first()` giving a ref its node and `keys()`, and `select()`
-> anywhere but in a ref or `remove()`.
+> Not built yet: `attr()`'s `of`, `var()`, `content()` but in an import block,
+> `key()`, `value()`, the text functions, the list functions but `first()`
+> giving a ref its node and `keys()`, and `select()` anywhere but in a ref or
+> `remove()`.
 
 A [value](declaration.md#values) can call a function. Functions are the
 language's own, and sheets never define them; `cttt check` checks their names
@@ -34,8 +35,160 @@ title(attr(id of first(select(property#name))))
 └ a function of the result
 ```
 
-`select()`, `append()`, `remove()`, `attr()` and `var()` take more than values,
+`append()`, `attr()`, `remove()`, `select()` and `var()` take more than values,
 and each function's diagram below shows its arguments.
+
+## `append()`
+
+```text
+<append> =
+append ── ( ──┬──┬── <item> ──┬──┬── ) ──▶
+              ▲  ╰── <var> ───╯  ▼
+              ╰─────── , ────────╯
+```
+
+| Nonterminal | Defined in                           |
+| ----------- | ------------------------------------ |
+| `<item>`    | [Declaration](declaration.md#values) |
+
+`append()` adds values at the end of a list of values, keeping what's there; a
+node lacking the list gets one. Its values take the list's item type, or it's a
+[type mismatch](errors.md#type-mismatch), and it runs in its attribute's phase,
+the build for a list of marks.
+
+Only strings, numbers, names and `var()` go in it; `auto`, `none`, `empty` and
+any other call stand alone, a [syntax error](errors.md#syntax-error):
+
+```css
+@source {
+  locale { aliases: append("en"); }
+  locale#en-us { aliases: append("us", "en-US"); }
+  locale { aliases: append(var(--extra-aliases)); }
+}
+```
+
+## `attr()`
+
+```text
+<attr> =
+attr ── ( ── NAME ──┬──────────────────┬──┬─────────────────┬── ) ──▶
+                    ╰─ of ── <value> ──╯  ╰─ , ── <value> ──╯
+```
+
+`attr()` reads a node's attribute, the fallback when it has none. `of` names the
+node, `:scope` when left out, and nesting walks. On a target node it reads its
+[source](tree.md#target-tree): `attr(x)` is short for `attr(x of content())` on
+either side, [`content()`](#content) giving what the rule reads from:
+
+```css
+attr(id)                                          /* the node's ID */
+attr(id of attr(class))                           /* its parent class's ID */
+attr(label, attr(id))                             /* its label, or its ID without one */
+attr(id of select(property))                      /* each property's ID */
+attr(name of first(select(> label)), attr(id))    /* no label: of none, so its ID */
+```
+
+`of` none, as `first()` of no match gives, reads none, so `attr()` gives its
+fallback, or none without one.
+
+`attr(x)` reads the attribute named `x`, so `attr(id)` is the node's ID only
+while [`source-id`](tree.md#id) is `id`, as by default; under
+`source-id: "name"`, it's `attr(name)`, and [`key()`](#key) gives it either
+way. An attribute the node type lacks is an
+[error](errors.md#unknown-attribute), but for a shadow one, the
+[parent](tree.md#parent) or a generated ID.
+
+A [hash](collection.md#hash) reads as itself where a hash goes, and as its
+values, in order, where a list goes; [`keys()`](#keys) gives its keys:
+
+```css
+join(attr(texts), ", ")   /* "Ligne, Facture" */
+```
+
+> [!NOTE]
+>
+> `attr()` reads an attribute as earlier [orders](layer.md#run-flow) left it,
+> never its own rule's write, so a rule giving the attribute it reads rewrites
+> it in place, a list too:
+>
+> ```css
+> @source {
+>   locale { aliases: "en-GB", "en"; }
+>   locale !+10 { aliases: lowercase(attr(aliases)); }   /* "en-gb", "en" */
+> }
+> ```
+
+## `content()`
+
+```text
+<content> =
+content ── ( ── ) ──▶
+```
+
+`content()` reads what a rule reads from: on the target, what the source a node
+or position is attached to holds, a value, a node or a
+[hash](collection.md#hash) entry; on the source, the node or place the rule is
+on itself. A rule builds from it what [`content`](declaration.md#content) gives
+a pseudo-node. A hash entry reads as its value where a value goes. In an import
+block, it's the file being [placed](import.md#placing-files) instead.
+
+```css
+@map    { :root { names: select(class::aliases); } }     /* a position per alias */
+@target { :root::names { content: kebab(content()); } }  /* "Sale Order" -> "sale-order" */
+```
+
+## `key()`
+
+```text
+<key> =
+key ── ( ── <value> ── ) ──▶
+```
+
+`key(entry)` gives a hash entry's key, as [`keys()`](#keys) gives a whole
+hash's, and `key(node)` a node's [ID](tree.md#id), whatever attribute
+`source-id` names, as `#` tests either:
+
+```css
+:root::names { content: key(content()) content(); }   /* "page-title" "Order Line" */
+row { text: key(content()); }                          /* its ID, even under source-id: "name" */
+```
+
+## `remove()`
+
+```text
+<remove> =
+remove ── ( ──┬──┬── <item> ───┬──┬── ) ──▶
+              ▲  ├── <select> ─┤  ▼
+              │  ╰── <var> ────╯  │
+              ╰──────── , ────────╯
+```
+
+| Nonterminal | Defined in                           |
+| ----------- | ------------------------------------ |
+| `<item>`    | [Declaration](declaration.md#values) |
+
+`remove()` takes items out of the list rules fill, nodes or values alike, every
+match of each value it's given; a node lacking the list keeps lacking it. Its
+values take the list's item type, the nodes a `select()` naming a type gives
+too, or it's a [type mismatch](errors.md#type-mismatch), and it runs in its
+attribute's phase, the build for a list of marks.
+
+A `select()` naming no type takes out only the list's items among the nodes it
+gives. A source or a map rule takes `remove(select(...))`, its list and
+`select()`'s nodes both the source's; a target rule never does.
+
+Only strings, numbers, names, `select()` and `var()` go in it; `auto`, `none`,
+`empty` and any other call stand alone, a
+[syntax error](errors.md#syntax-error):
+
+```css
+@source {
+  class#audit-log { keys: remove(select(property#tenant-id)); }
+  class { aliases: remove("Sale"); }
+  class { aliases: remove("Sale", "Purchase"); }
+  class { aliases: remove(var(--legacy-aliases)); }
+}
+```
 
 ## `select()`
 
@@ -86,120 +239,19 @@ adding to it, is a sheet's intent as often as not:
 }
 ```
 
-## `append()`
+## `value()`
 
 ```text
-<append> =
-append ── ( ──┬──┬── <item> ──┬──┬── ) ──▶
-              ▲  ╰── <var> ───╯  ▼
-              ╰─────── , ────────╯
+<value-of> =
+value ── ( ── <value> ── ) ──▶
 ```
 
-| Nonterminal | Defined in                           |
-| ----------- | ------------------------------------ |
-| `<item>`    | [Declaration](declaration.md#values) |
-
-`append()` adds values at the end of a list of values, keeping what's there; a
-node lacking the list gets one. Its values take the list's item type, or it's a
-[type mismatch](errors.md#type-mismatch), and it runs in its attribute's phase,
-the build for a list of marks.
-
-Only strings, numbers, names and `var()` go in it; `auto`, `none`, `empty` and
-any other call stand alone, a [syntax error](errors.md#syntax-error):
+`value(entry)` gives a hash entry's value, what the hash entry reads as where a
+value goes, so `content()` there is short for `value(content())`:
 
 ```css
-@source {
-  locale { aliases: append("en"); }
-  locale#en-us { aliases: append("us", "en-US"); }
-  locale { aliases: append(var(--extra-aliases)); }
-}
+:root::names { content: key(content()) value(content()); }   /* the long form */
 ```
-
-## `remove()`
-
-```text
-<remove> =
-remove ── ( ──┬──┬── <item> ───┬──┬── ) ──▶
-              ▲  ├── <select> ─┤  ▼
-              │  ╰── <var> ────╯  │
-              ╰──────── , ────────╯
-```
-
-| Nonterminal | Defined in                           |
-| ----------- | ------------------------------------ |
-| `<item>`    | [Declaration](declaration.md#values) |
-
-`remove()` takes items out of the list rules fill, nodes or values alike, every
-match of each value it's given; a node lacking the list keeps lacking it. Its
-values take the list's item type, the nodes a `select()` naming a type gives
-too, or it's a [type mismatch](errors.md#type-mismatch), and it runs in its
-attribute's phase, the build for a list of marks.
-
-A `select()` naming no type takes out only the list's items among the nodes it
-gives. A source or a map rule takes `remove(select(...))`, its list and
-`select()`'s nodes both the source's; a target rule never does.
-
-Only strings, numbers, names, `select()` and `var()` go in it; `auto`, `none`,
-`empty` and any other call stand alone, a
-[syntax error](errors.md#syntax-error):
-
-```css
-@source {
-  class#audit-log { keys: remove(select(property#tenant-id)); }
-  class { aliases: remove("Sale"); }
-  class { aliases: remove("Sale", "Purchase"); }
-  class { aliases: remove(var(--legacy-aliases)); }
-}
-```
-
-## `attr()`
-
-```text
-<attr> =
-attr ── ( ── NAME ──┬──────────────────┬──┬─────────────────┬── ) ──▶
-                    ╰─ of ── <value> ──╯  ╰─ , ── <value> ──╯
-```
-
-`attr()` reads a node's attribute, the fallback when it has none. `of` names the
-node, `:scope` when left out, and nesting walks. On a target node it reads its
-[source](tree.md#target-tree):
-
-```css
-attr(id)                                          /* the node's ID */
-attr(id of attr(class))                           /* its parent class's ID */
-attr(label, attr(id))                             /* its label, or its ID without one */
-attr(id of select(property))                      /* each property's ID */
-attr(name of first(select(> label)), attr(id))    /* no label: of none, so its ID */
-```
-
-`of` none, as `first()` of no match gives, reads none, so `attr()` gives its
-fallback, or none without one.
-
-`attr(x)` reads the attribute named `x`, so `attr(id)` is the node's ID only
-while [`source-id`](tree.md#id) is `id`, as by default; under
-`source-id: "name"`, it's `attr(name)`. An attribute the node type lacks is an
-[error](errors.md#unknown-attribute), but for a shadow one, the
-[parent](tree.md#parent) or a generated ID.
-
-A [hash](collection.md#hash) reads as itself where a hash goes, and as its
-values, in order, where a list goes; [`keys()`](#keys) gives its keys:
-
-```css
-join(attr(texts), ", ")   /* "Ligne, Facture" */
-```
-
-> [!NOTE]
->
-> `attr()` reads an attribute as earlier [orders](layer.md#run-flow) left it,
-> never its own rule's write, so a rule giving the attribute it reads rewrites
-> it in place, a list too:
->
-> ```css
-> @source {
->   locale { aliases: "en-GB", "en"; }
->   locale !+10 { aliases: lowercase(attr(aliases)); }   /* "en-gb", "en" */
-> }
-> ```
 
 ## `var()`
 
@@ -276,46 +328,6 @@ irregular and uncountable words included:
 plural("OrderLine")   /* "OrderLines" */
 ```
 
-### `singular()`
-
-```text
-<singular> =
-singular ── ( ── <value> ── ) ──▶
-```
-
-`singular()` gives the text with its last word singular, as `plural()` does the
-opposite:
-
-```css
-singular("People")   /* "Person" */
-```
-
-### `words()`
-
-```text
-<words> =
-words ── ( ── <value> ── ) ──▶
-```
-
-`words()` gives the text's words, split as the case conversions split them:
-
-```css
-words("GetUsers")   /* "Get", "Users" */
-```
-
-### `split()`
-
-```text
-<split> =
-split ── ( ── <value> ── , ── <value> ── ) ──▶
-```
-
-`split(text, separator)` gives the parts between each separator:
-
-```css
-split("A.B", ".")   /* "A", "B" */
-```
-
 ### `replace()`
 
 ```text
@@ -343,6 +355,33 @@ replace-all ── ( ── <value> ── , ── <value> ── , ── <val
 replace-all("A.B.C", ".", "/")   /* "A/B/C" */
 ```
 
+### `singular()`
+
+```text
+<singular> =
+singular ── ( ── <value> ── ) ──▶
+```
+
+`singular()` gives the text with its last word singular, as `plural()` does the
+opposite:
+
+```css
+singular("People")   /* "Person" */
+```
+
+### `split()`
+
+```text
+<split> =
+split ── ( ── <value> ── , ── <value> ── ) ──▶
+```
+
+`split(text, separator)` gives the parts between each separator:
+
+```css
+split("A.B", ".")   /* "A", "B" */
+```
+
 ### `without-words()`
 
 ```text
@@ -360,6 +399,19 @@ one of its words. Every word gone gives `""`:
 ```css
 without-words("GetSettings", "Get", "Set")   /* "Settings" */
 without-words("Get", "Get")                  /* "" */
+```
+
+### `words()`
+
+```text
+<words> =
+words ── ( ── <value> ── ) ──▶
+```
+
+`words()` gives the text's words, split as the case conversions split them:
+
+```css
+words("GetUsers")   /* "Get", "Users" */
 ```
 
 ## List functions
@@ -390,20 +442,18 @@ concat("row.", attr(id))         /* "row.Name" */
 concat(split("A.B", "."), "C")   /* "A", "B", "C" */
 ```
 
-### `join()`
+### `distinct()`
 
 ```text
-<join> =
-join ── ( ── <value> ──┬─────────────────┬── ) ──▶
-                       ╰─ , ── <value> ──╯
+<distinct> =
+distinct ── ( ── <value> ── ) ──▶
 ```
 
-`join(list, separator)` makes one text of a list, the separator between its
-items, or none when left out:
+`distinct(list)` keeps each value once, where it first stands, as JavaScript's
+`new Set()` does:
 
 ```css
-join(split("A.B", "."), "/")   /* "A/B" */
-join(words("GetUsers"))        /* "GetUsers" */
+distinct(split("A.B.A", "."))   /* "A", "B" */
 ```
 
 ### `first()`
@@ -422,6 +472,59 @@ many:
 ```css
 first(split("A.B", "."))            /* "A" */
 first(attr(aliases), attr(id))      /* its first alias, or its ID without any */
+```
+
+### `insert()`
+
+```text
+<insert> =
+insert ── ( ── <value> ── , ── <position> ── , ── <value> ── ) ──▶
+```
+
+| Nonterminal  | Defined in        |
+| ------------ | ----------------- |
+| `<position>` | [Layer](layer.md) |
+
+`insert(list, position, item)` gives the list with the item at the position, as
+an entry's [index](layer.md) places it: `first`, `last`, `before()` or `after()`
+an item the list holds, or a number counting from 1, as `nth()` does, past the
+end last, as baked's `GetRoute()` places a route's part. An item the list lacks
+puts it last:
+
+```css
+insert(split("a/c", "/"), 2, "b")            /* "a", "b", "c" */
+insert(split("a/c", "/"), after("a"), "b")   /* the same */
+insert(split("a", "/"), 5, "b")              /* "a", "b" */
+```
+
+### `join()`
+
+```text
+<join> =
+join ── ( ── <value> ──┬─────────────────┬── ) ──▶
+                       ╰─ , ── <value> ──╯
+```
+
+`join(list, separator)` makes one text of a list, the separator between its
+items, or none when left out:
+
+```css
+join(split("A.B", "."), "/")   /* "A/B" */
+join(words("GetUsers"))        /* "GetUsers" */
+```
+
+### `keys()`
+
+```text
+<keys> =
+keys ── ( ── <value> ── ) ──▶
+```
+
+`keys(hash)` gives a [hash](collection.md#hash)'s keys, in order, as
+JavaScript's `Object.keys` does:
+
+```css
+keys(attr(texts))   /* "Order Line", "Invoice" */
 ```
 
 ### `last()`
@@ -463,57 +566,6 @@ without ── ( ── <value> ──┬── , ── <value> ──┬──
 
 ```css
 without(split("A.B", "."), "A")   /* "B" */
-```
-
-### `insert()`
-
-```text
-<insert> =
-insert ── ( ── <value> ── , ── <position> ── , ── <value> ── ) ──▶
-```
-
-| Nonterminal  | Defined in        |
-| ------------ | ----------------- |
-| `<position>` | [Layer](layer.md) |
-
-`insert(list, position, item)` gives the list with the item at the position, as
-an entry's [index](layer.md) places it: `first`, `last`, `before()` or `after()`
-an item the list holds, or a number counting from 1, as `nth()` does, past the
-end last, as baked's `GetRoute()` places a route's part. An item the list lacks
-puts it last:
-
-```css
-insert(split("a/c", "/"), 2, "b")            /* "a", "b", "c" */
-insert(split("a/c", "/"), after("a"), "b")   /* the same */
-insert(split("a", "/"), 5, "b")              /* "a", "b" */
-```
-
-### `distinct()`
-
-```text
-<distinct> =
-distinct ── ( ── <value> ── ) ──▶
-```
-
-`distinct(list)` keeps each value once, where it first stands, as JavaScript's
-`new Set()` does:
-
-```css
-distinct(split("A.B.A", "."))   /* "A", "B" */
-```
-
-### `keys()`
-
-```text
-<keys> =
-keys ── ( ── <value> ── ) ──▶
-```
-
-`keys(hash)` gives a [hash](collection.md#hash)'s keys, in order, as
-JavaScript's `Object.keys` does:
-
-```css
-keys(attr(texts))   /* "Order Line", "Invoice" */
 ```
 
 ---

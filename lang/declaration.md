@@ -74,22 +74,27 @@ class {
 
 ## Content
 
-`content` gives what any place holds. On a rule selecting a node itself, it
-gives the place that node sits in, so the node is built as what `content` names,
-on the same source:
+`content` gives what a [pseudo-node](selector.md#pseudo-nodes) holds. On a rule
+selecting a node, it's that node's own `content` attribute, as any other:
 
 ```css
 page::path { content: "orders"; }                  /* page { path: "orders"; } */
 page-title::actions(:method) { content: button; }  /* positions holding a method */
-*:parameter { content: textarea; }                 /* wherever a parameter sits */
+input::content { content: textarea; }              /* input { content: textarea; } */
 ```
 
-> [!TIP]
->
-> A node type may still have a `content` attribute, as an imported schema might.
-> `content:` always means the place, so a rule gives the attribute through it,
-> `page::content { content: "Hi"; }`, while `attr(content)`, `.content` and
-> `[content]` read it as any other.
+On the source, `::x { content: ...; }` is `x: ...;`: `empty` clears it, and a
+node is added as any declaration adds one. [`content()`](function.md#content)
+there reads the place's own content, so only a function of it changes anything:
+
+```css
+@source {
+  class::note { content: "sold"; }                                  /* class { note: "sold"; } */
+  class::methods { content: method { ... }; }                       /* class { methods: method { ... }; } */
+  locale::texts > * { content: key(content()) title(content()); }   /* each text in title case */
+  locale::texts > * { content: content(); }                         /* changes nothing */
+}
+```
 
 ## Values
 

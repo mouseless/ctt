@@ -13,6 +13,6 @@
   node { single: { "id": "x" }; }
   node { name: "x" !default; }
   node { --x: 1; }
-  node { content: "x"; }
+  node::name { content: "x"; }
   node { @error "x"; }
 }

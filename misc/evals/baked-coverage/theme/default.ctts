@@ -60,11 +60,11 @@
 
 // waits for: map and target rules, grouping positions (U6), and with it the
 // node whose `l` holds a group's key, the text and list functions, !default
-// /* with more than one tab, a tab is titled by its group name; part(key) is
-//    its key, and its ID with it, as ux/actions-are-contents.ctts's
-//    group-by() keys it */
+// /* with more than one tab, a tab is titled by its group name;
+//    key(content()) is its key, and its ID with it, as
+//    ux/actions-are-contents.ctts's group-by() keys it */
 // @target !theme {
-//   tabbed-page::tabs > tab !global max { title: title(replace(part(key), "-", "_")) !default; }
+//   tabbed-page::tabs > tab !global max { title: title(replace(key(content()), "-", "_")) !default; }
 // }
 
 // waits for: map and target rules, data built from a list (U4): inline data's
@@ -330,8 +330,8 @@
 // }
 // @target !theme {
 //   form-page::sections > form-page--section !min {
-//     key: part(key);
-//     label: title(part(key));
+//     key: key(content());
+//     label: title(key(content()));
 //   }
 // }
 

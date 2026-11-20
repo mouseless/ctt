@@ -424,7 +424,7 @@ Both also use a `theme` tier and an `infra` level, defined as in
     label: select(> #dialog-button);
   }
 
-  *:parameter.ui-description { content: textarea; }
+  input:parameter.ui-description::content { content: textarea; }
   input-group:parameter.ui-description { wide: true; }
 
   dialog:property::content > * { data: context-data !default { key: "parent"; } }

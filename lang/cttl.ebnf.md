@@ -251,7 +251,7 @@ item            ::= STRING | NUMBER | NAME ;
    `var()`, and `attr()` an attribute's name, `of` a node, then a fallback. Any
    other NAME parses as a call, and is a build error with a "did you mean" hint,
    not a syntax error. */
-call            ::= select | append | remove | attr | var
+call            ::= select | append | remove | attr | var | content | key | value-of
                   | case | plural | singular | words | split | replace | replace-all
                   | without-words
                   | concat | join | first | last | nth | without | distinct | insert | keys
@@ -262,6 +262,13 @@ remove          ::= "remove" "(" ( item | select | var ) ( "," ( item | select |
 attr            ::= "attr" "(" NAME [ "of" value ] [ "," value ] ")" ;
 /* `var(--name)` reads a custom property, as CSS does. */
 var             ::= "var" "(" CUSTOM-NAME ")" ;
+/* `content()` reads what a rule reads from: a target's source, a source's own
+   place, or an import's file. */
+content         ::= "content" "(" ")" ;
+/* `key()` reads a hash entry's key or a node's ID, `value()` a hash entry's
+   value. */
+key             ::= "key" "(" value ")" ;
+value-of        ::= "value" "(" value ")" ;
 
 /* Text functions */
 
