@@ -68,7 +68,8 @@ index goes last.
 Any sheet adds to either axis, in require order, and can place the built-in
 entries too: `main { index: after(vendor); }`. Defining an entry again is
 allowed, and the last definition wins. Each index places its entry once, in
-require order, among the entries placed so far.
+require order, among the entries placed so far: of two `after(main)`, the later
+stands right after `main`.
 
 An `after()` or `before()` naming no entry
 [warns](errors.md#missing-index-entry), and the entry goes last. A name on both
@@ -187,7 +188,8 @@ tier builds, then configures, before the next tier starts:
 ```
 
 So a later tier's builds see an earlier tier's values, and a build that reads a
-configured value goes in a later tier:
+configured value goes in a later tier, one its selector reads too, a child
+node's included, `class.entity([rank])`:
 
 ```css
 @layer { tier { derived { index: after(main); } } }

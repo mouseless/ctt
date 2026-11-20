@@ -1,0 +1,75 @@
+@config { source-id: "name"; }
+
+@import source {
+  schema: "../../../source.schema.json";
+  tree: "../../../model.json";
+}
+
+// waits for: targets
+// @import target schema "./pages.schema.json";
+
+@source schema {
+  method {
+    updater: mark?;
+    dangerous: mark?;
+    l: string#;
+  }
+}
+
+// waits for: targets
+// @target schema {
+//   pages: query-page*;
+//   query-page { title: title; }
+//   title {
+//     text: string;
+//     actions: button*;
+//   }
+//   button {
+//     label: string;
+//     variant: string?;
+//   }
+// }
+
+@layer {
+  /* theme defaults run first, so any main rule wins over them */
+  tier { theme { index: before(main); } }
+}
+
+@source {
+  /* a type holding data changes through its methods */
+  type[properties] > method { updater: auto; }
+
+  /* deleting can't be undone */
+  method.updater#delete { dangerous: auto; }
+}
+
+// waits for: functions
+// @source {
+//   /* the label text, for the locale to translate */
+//   method.updater { l: "label" title(attr(name)); }
+// }
+
+// waits for: targets, functions
+// @map {
+//   /* a query page per type holding data */
+//   :root { pages: select(type[properties]); }
+//
+//   /* each updater a button in the title's actions */
+//   query-page title { actions: select(method.updater); }
+// }
+
+// waits for: targets, functions, orders on target rules
+// @target {
+//   /* the localized label: its key, the method's ref ID */
+//   button { label: concat(key(content()), "::l > #label"); }
+//
+//   button !theme { variant: "primary"; }
+//
+//   /* main beats the theme tier */
+//   button.dangerous { variant: "danger"; }
+// }
+
+@export source tree "model.baked.json";
+
+// waits for: targets
+// @export target tree "pages.json";

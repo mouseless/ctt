@@ -1,0 +1,73 @@
+@config { source-id: "name"; }
+
+@import source {
+  schema: "../../../source.schema.json";
+  tree: "../../../model.json";
+}
+
+/* entity, rank and dangerous come from E's rules */
+@require "../rules/base.ctts";
+
+@layer {
+  tier { theme { index: after(main); } }
+  level { override { index: last; } }
+}
+
+@source schema {
+  method { updater: mark?; }
+}
+
+@source {
+  /* every method of an entity changes it */
+  type.entity method { updater: auto; }
+}
+
+@target schema {
+  pages: page*;
+  locale: locale;
+  page { component: any; }
+  query-page { title: title; }
+  title {
+    text: string;
+    actions: button*;
+  }
+  button {
+    label: string;
+    variant: "default" | "primary" | "danger";
+  }
+  locale { texts: string#; }
+}
+
+@map {
+  /* a page per entity */
+  :root { pages: select(type.entity); }
+
+  /* a button per updater, its source the method */
+  query-page > title { actions: select(method.updater); }
+
+  /* a text per button label */
+  locale { texts: select(type.entity method.updater); }
+}
+
+@target {
+  /* every page is a query page */
+  page { component: query-page; }
+
+  query-page { title: auto; }
+  query-page > title { text: plural(attr(name)); }
+
+  /* a button's label is its method's text key */
+  title > button { label: concat("actions.", kebab(attr(name))); }
+
+  /* the key, then the method's name title-cased */
+  locale::texts { content: concat("actions.", kebab(attr(name))) title(attr(name)); }
+
+  /* the theme's buttons are primary */
+  button !theme { variant: "primary"; }
+
+  /* a dangerous method's button warns, over the theme */
+  button.dangerous !theme override { variant: "danger"; }
+}
+
+@export source tree "model.baked.json";
+@export target tree "pages.json";

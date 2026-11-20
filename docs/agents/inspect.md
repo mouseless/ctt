@@ -73,9 +73,11 @@ answers:
 - `paths`: indexes into `selectors`, the ones that matched or the one a miss is
   about; a comma list gives one miss per selector.
 - `reason`: the comment above the rule, if any.
-- `hint`: a next step when nothing matched: adding `--id` to a ref ID, or, for
-  an `--id` text that's a ref ID then a selector, `'Customer > entity'`, the
-  selector finding it, `'type#customer > entity'`.
+- `hint`: a next step when nothing matched: adding `--id` to a ref ID; for an
+  `--id` text that's a ref ID then a selector, `'Customer > entity'`, the
+  selector finding it, `'type#customer > entity'`; and for one naming a child
+  node by its attribute, `'Customer/entity::rank'`, the selector stepping to it,
+  `'type#customer::entity > *::rank'`.
 - No `nodes`: nothing matched. `truncated: true`: the answer stopped at
   `--limit` lines (1000 by default).
 

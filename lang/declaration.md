@@ -135,7 +135,8 @@ A name is a node type, one of the reserved words `true`, `false`, `auto`,
 ([Attribute](attribute.md#values)).
 
 Commas make a list, with [no brackets](errors.md#bracket-list), as CSS writes
-`font-family`, e.g. `page-sizes: 5, 10, 25;`. `auto`, `none`, `empty` and a call
+`font-family`, e.g. `page-sizes: 5, 10, 25;`; a hash takes entries, never a
+list ([type mismatch](errors.md#type-mismatch)). `auto`, `none`, `empty` and a call
 stand alone, as CSS's `inherit` does, so one among a list's items is a [syntax
 error](errors.md#syntax-error):
 

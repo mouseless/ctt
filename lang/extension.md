@@ -167,9 +167,9 @@ either gives the node its ID, `"main" { ... }` or `"main" badge`, as
 [Collection](collection.md#child-nodes) shows.
 
 `auto` builds the child node as its type gives it, defaults filled in, so a
-required attribute with no default must come from a rule, or it's an
-[error](errors.md#required-missing) at the end. The tree's own children build
-the same way, e.g. `properties: property*`.
+required attribute with no default must come from a later rule, as `auto` asks
+one for it, or it's an [error](errors.md#required-missing) at the end. The
+tree's own children build the same way, e.g. `properties: property*`.
 
 A block builds it with what the block gives alone, its ID its key or, left out,
 generated, and its [parent](tree.md#parent) set: `{}` builds an empty node, and

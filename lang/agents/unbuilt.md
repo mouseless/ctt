@@ -93,7 +93,7 @@ On a target, every subtype selector reads the node's source; `~` there is
 | `attr(id of attr(class))`                                 | an attribute of the node after `of`                                |
 | `content()`                                               | what the rule reads from: a target's source, a source rule's place |
 | `key(content())`, `value(content())`                      | a hash entry's key or value; `key(node)` a node's ID               |
-| `var(--x)`                                                | a custom property, inherited by descendants                        |
+| `var(--x)`                                                | a custom property's value                                          |
 | `kebab()`, `snake()`, `camel()`, `pascal()`, `constant()` | the text in that case                                              |
 | `title()`, `sentence()`, `uppercase()`, `lowercase()`     | the text in that case                                              |
 | `plural()`, `singular()`                                  | the last word plural or singular, English rules                    |
@@ -105,9 +105,11 @@ On a target, every subtype selector reads the node's source; `~` there is
 | `distinct(list)`, `insert(list, position, item)`          | each value once; the item put at the position                      |
 | `without(list, items...)`                                 | the rest of the list, in order                                     |
 
-A text function applied to a list maps over it, and `words()` and `split()`
-flatten. `attr()` reads what earlier orders left, so
-`aliases: lowercase(attr(aliases));` rewrites a list in place.
+A case conversion splits a name into words where its case changes, or a `-`, `_`
+or space comes: `title("ChangeQuantity")` is `"Change Quantity"`. A text
+function applied to a list maps over it, and `words()` and `split()` flatten.
+`attr()` reads what earlier orders left, so `aliases: lowercase(attr(aliases));`
+rewrites a list in place.
 
 ### Custom properties
 
@@ -192,6 +194,6 @@ The target tree's export, schema exports and tree export rules:
 ## Order and config
 
 - Orders on map and target rules.
-- `target-id`, `!default` on a setting, and custom properties in `@config`,
-  taking literals, a list of them, `empty` or JSON, `!default` setting one only
-  if no sheet has: `--hidden-names: empty !default;`.
+- `!default` on a setting, and custom properties in `@config`, taking literals,
+  a list of them, `empty` or JSON, `!default` setting one only if no sheet has:
+  `--hidden-names: empty !default;`.

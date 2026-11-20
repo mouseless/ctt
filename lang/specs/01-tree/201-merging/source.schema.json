@@ -8,8 +8,7 @@
         "id": { "type": "string" },
         "overridden": { "type": "string" },
         "fields": { "type": "array", "items": { "$ref": "#/$defs/Field" } },
-        "unnamed": { "type": "array", "items": { "$ref": "#/$defs/Unnamed" } },
-        "unnamedKeyed": { "type": "object", "additionalProperties": { "$ref": "#/$defs/Unnamed" } }
+        "unnamed": { "type": "array", "items": { "$ref": "#/$defs/Unnamed" } }
       }
     },
     "Field": {

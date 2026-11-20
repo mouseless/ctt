@@ -1,0 +1,81 @@
+@config { source-id: "name"; }
+
+/* entity, rank and dangerous come from E's sheet */
+@require "../rules/base.ctts";
+
+@import source {
+  schema: "../../../source.schema.json";
+  tree: "../../../model.json";
+}
+
+// waits for: targets
+// @import target schema "./pages.schema.json";
+
+// waits for: targets
+// @import target tree "../locales/locale.*.json" {
+//   locales: match(1) { texts: content(); }
+// }
+
+@source schema {
+  method { updater: mark?; }
+}
+
+// waits for: targets
+// @target schema {
+//   pages: page*;
+//   locales: locale#;
+//   page { component: any; }
+//   query-page { title: title; }
+//   title {
+//     text: string;
+//     actions: button*;
+//   }
+//   button {
+//     label: string;
+//     variant: string?;
+//   }
+//   locale { texts: string#; }
+// }
+
+@layer {
+  level { theme { index: first; } }
+}
+
+@source {
+  /* an entity's methods change it */
+  type.entity > method { updater: auto; }
+}
+
+// waits for: targets, functions
+// @map {
+//   /* a query page per entity */
+//   :root { pages: select(type.entity); }
+//
+//   /* a button per updater, its source the method */
+//   query-page title { actions: select(method.updater); }
+//
+//   /* a text per updater in every locale */
+//   locale { texts: select(:root method.updater); }
+// }
+
+// waits for: targets, functions
+// @target {
+//   page { component: query-page; }
+//
+//   /* a button's label is its method's text key */
+//   button { label: key(content()); }
+//
+//   /* a locale lacking the key gets the name title-cased */
+//   locale::texts { content: key(content()) title(attr(name)) !default; }
+//
+//   /* the theme's buttons are primary */
+//   button !theme { variant: "primary"; }
+//
+//   /* dangerous methods' buttons warn, over the theme */
+//   button.dangerous { variant: "danger"; }
+// }
+
+@export source tree "model.baked.json";
+
+// waits for: targets
+// @export target tree "pages.json";

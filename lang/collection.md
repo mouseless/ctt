@@ -248,8 +248,8 @@ class#order {
 }
 ```
 
-On a node type declaring no ID, the tree's keys are [dropped](tree.md#id), as
-any ID in the tree, and each node exports under its generated ID.
+A tree's hash, too, keys only a node type declaring an ID; on one declaring
+none, its keys are [`generated-id`](errors.md#generated-id).
 
 ## References
 

@@ -1,0 +1,94 @@
+@config { source-id: "name"; }
+
+@import source {
+  schema: "../../../source.schema.json";
+  tree: "../../../model.json";
+}
+
+/* each locale file is a locale, keyed by its language */
+@import source tree "../locales/locale.*.json" {
+  locales: match(1) { texts: content(); }
+}
+
+@source schema {
+  locales: locale#;
+  locale {
+    name: string;
+    texts: string#;
+  }
+  type { entity: mark?; }
+  method {
+    updater: mark?;
+    dangerous: mark?;
+  }
+}
+
+// waits for: targets
+@target schema {
+  pages: page*;
+  locales: locale#;
+  page { component: any; }
+  query-page { title: title; }
+  title {
+    text: string;
+    actions: button*;
+  }
+  button {
+    label: string;
+    variant: "primary" | "danger";
+  }
+  locale {
+    name: string;
+    texts: string#;
+  }
+}
+
+@layer {
+  /* a theme sits under the base level: base rules win */
+  level { theme { index: before(base); } }
+}
+
+@source {
+  /* persisted types; no pattern tells them apart from Reports */
+  type#customer, type#order, type#order-line { entity: auto; }
+
+  /* every method of an entity changes it */
+  type.entity > method { updater: auto; }
+
+  /* deleting can't be undone */
+  type.entity > method#delete { dangerous: auto; }
+}
+
+// waits for: targets, functions
+@map {
+  /* a page per entity */
+  :root { pages: select(type.entity); }
+
+  /* the title's source is the page's type: its updaters are its actions */
+  query-page > title { actions: select(method.updater); }
+
+  /* a text per button, in every locale */
+  :root { locales: select(:root::locales > *); }
+  locale { texts: select(:root type.entity > method.updater); }
+}
+
+// waits for: targets, functions
+@target {
+  page { component: query-page; }
+  query-page > title { text: plural(attr(name)); }
+
+  /* the label is the localization key: the name title-cased */
+  button { label: title(attr(name)); }
+  locale::texts { content: title(attr(name)) title(attr(name)); }
+
+  /* a theme's default */
+  button !theme { variant: "primary"; }
+
+  /* dangerous wins over the theme */
+  button.dangerous { variant: "danger"; }
+}
+
+@export source tree "source.json";
+
+// waits for: targets
+@export target tree "pages.json";

@@ -1,0 +1,74 @@
+@config { source-id: "name"; }
+
+@import source {
+  schema: "../../../source.schema.json";
+  tree: "../../../model.json";
+}
+
+/* entity, rank and dangerous come from E's rules */
+@require "../rules/base.ctts";
+
+// waits for: targets
+// @target schema {
+//   pages: page*;
+//   locales: locale#;
+//   page { component: query-page?; }
+//   query-page { title: title; }
+//   title {
+//     text: string;
+//     actions: button*;
+//   }
+//   button {
+//     label: string;
+//     variant: string?;
+//   }
+//   locale { texts: string#; }
+// }
+
+@layer {
+  level { theme { index: after(base); } }
+}
+
+@source schema {
+  method { updater: mark?; }
+}
+
+@source {
+  /* an entity's methods change it */
+  type.entity method { updater: auto; }
+}
+
+// waits for: targets, functions
+// @map {
+//   /* a query page per entity */
+//   :root { pages: select(type.entity); }
+//
+//   /* each updater of the page's type is an action in its title */
+//   query-page > title { actions: select(method.updater); }
+//
+//   /* every locale holds a text per updater */
+//   locale { texts: select(:root type.entity method.updater); }
+// }
+
+// waits for: targets, functions
+// @target {
+//   page { component: query-page; }
+//   query-page > title { text: plural(attr(name)); }
+//
+//   /* a button's label is its method's title, a locale text's key */
+//   button { label: title(attr(name)); }
+//
+//   /* the theme makes every action primary */
+//   button !theme { variant: "primary"; }
+//
+//   /* a dangerous action stands out, over the theme */
+//   button.dangerous !theme max { variant: "danger"; }
+//
+//   /* each locale starts from the title; a translation renews it */
+//   locale::texts { content: title(attr(name)) title(attr(name)); }
+// }
+
+@export source tree "c.baked.json";
+
+// waits for: targets
+// @export target tree "pages.json";

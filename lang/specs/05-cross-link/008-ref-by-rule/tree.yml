@@ -26,6 +26,11 @@ expected:
       - id: First
       - id: Second
       target: Defaulted/Second
+    - id: Nested
+      children:
+      - id: First
+      - id: Second
+      target: Nested/First
     - id: Dropped
       children: []
     - id: Slashed

@@ -8,10 +8,7 @@
       ],
       "unnamed": [
         { "id": "Same", "text": "base" }
-      ],
-      "unnamedKeyed": {
-        "same": { "text": "base" }
-      }
+      ]
     }
   ]
 }

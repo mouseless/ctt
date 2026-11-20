@@ -209,6 +209,10 @@ order\.line          /* a dot inside a name */
 `List<T>`            /* exactly, symbols and case kept */
 ```
 
+Outside backticks, an uppercase letter is
+[unexpected](errors.md#unexpected-character): `#order` finds `Order`, never
+`#Order`.
+
 A custom property's name is a name after `--`, as in CSS, e.g.
 `--base-namespace`. How a name meets the tree's keys, `ui-route` as `uiRoute`,
 is under [Attribute](attribute.md#example).

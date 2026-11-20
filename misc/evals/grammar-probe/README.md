@@ -7,70 +7,85 @@ pages matter.
 
 ## Run stats
 
-| Run          | Net    | Tools | Time  | A/E     | B/B2     | C            | D     |
-| ------------ | ------ | ----- | ----- | ------- | -------- | ------------ | ----- |
-| 2026-10-28   | 32,300 | 3     | 73 s  | A 24/24 | B 9/9    | correct      | —     |
-| 2026-10-29   | 64,300 | 21    | 218 s | A 24/24 | B 9/9    | not bakeable | fixed |
-| 2026-10-30   | 55,200 | 19    | 205 s | A 24/24 | B 9/9    | not bakeable | fixed |
-| 2026-10-30-2 | 47,300 | 19    | 114 s | A 24/24 | B 9/9    | not bakeable | fixed |
-| 2026-11-02   | 50,400 | 21    | 217 s | E 24/24 | B2 10/10 | not bakeable | fixed |
-| 2026-11-02-2 | 49,700 | 35    | 350 s | E 24/24 | B2 10/10 | not bakeable | fixed |
-| 2026-11-02-3 | 40,800 | 47    | 385 s | E 24/24 | B2 10/10 | not bakeable | fixed |
-| 2026-11-02-4 | 41,400 | 44    | 380 s | E 24/24 | B2 10/10 | not bakeable | fixed |
-| 2026-11-04   | 53,800 | 22    | 226 s | E 24/24 | B2 9/10  | not bakeable | fixed |
-| 2026-11-04-2 | 50,700 | 22    | 198 s | E 24/24 | B2 10/10 | skipped      | fixed |
-| 2026-11-05   | 34,500 | 26    | 337 s | E 24/24 | B2 10/10 | skipped      | fixed |
-| 2026-11-05-2 | 42,000 | 21    | 168 s | E 24/24 | B2 10/10 | skipped      | fixed |
-| 2026-11-13   | 48,206 | 30    | 212 s | E 24/24 | B2 10/10 | skipped      | fixed |
-| 2026-11-13-2 | 48,686 | 21    | 208 s | E 24/24 | B2 10/10 | commented    | fixed |
-| 2026-11-13-3 | 29,842 | 11    | 185 s | E 24/24 | B2 10/10 | skipped      | fixed |
-| 2026-11-13-4 | 31,770 | 16    | 146 s | E 24/24 | B2 10/10 | skipped      | fixed |
-| 2026-11-13-5 | 32,720 | 15    | 158 s | E 24/24 | B2 10/10 | commented    | fixed |
-| 2026-11-13-6 | 29,721 | 13    | 129 s | E 24/24 | B2 10/10 | skipped      | fixed |
-| 2026-11-13-7 | 32,606 | 15    | 149 s | E 24/24 | B2 10/10 | skipped      | fixed |
-| 2026-11-15   | 32,675 | 17    | 173 s | E 24/24 | B2 10/10 | commented    | fixed |
+| Run          | Net    | Tools | Time  | A/E     | B/B2/B3  | C            | F     | D     |
+| ------------ | ------ | ----- | ----- | ------- | -------- | ------------ | ----- | ----- |
+| 2026-10-28   | 32,300 | 3     | 73 s  | A 24/24 | B 9/9    | correct      | —     | —     |
+| 2026-10-29   | 64,300 | 21    | 218 s | A 24/24 | B 9/9    | not bakeable | —     | fixed |
+| 2026-10-30   | 55,200 | 19    | 205 s | A 24/24 | B 9/9    | not bakeable | —     | fixed |
+| 2026-10-30-2 | 47,300 | 19    | 114 s | A 24/24 | B 9/9    | not bakeable | —     | fixed |
+| 2026-11-02   | 50,400 | 21    | 217 s | E 24/24 | B2 10/10 | not bakeable | —     | fixed |
+| 2026-11-02-2 | 49,700 | 35    | 350 s | E 24/24 | B2 10/10 | not bakeable | —     | fixed |
+| 2026-11-02-3 | 40,800 | 47    | 385 s | E 24/24 | B2 10/10 | not bakeable | —     | fixed |
+| 2026-11-02-4 | 41,400 | 44    | 380 s | E 24/24 | B2 10/10 | not bakeable | —     | fixed |
+| 2026-11-04   | 53,800 | 22    | 226 s | E 24/24 | B2 9/10  | not bakeable | —     | fixed |
+| 2026-11-04-2 | 50,700 | 22    | 198 s | E 24/24 | B2 10/10 | skipped      | —     | fixed |
+| 2026-11-05   | 34,500 | 26    | 337 s | E 24/24 | B2 10/10 | skipped      | —     | fixed |
+| 2026-11-05-2 | 42,000 | 21    | 168 s | E 24/24 | B2 10/10 | skipped      | —     | fixed |
+| 2026-11-13   | 48,206 | 30    | 212 s | E 24/24 | B2 10/10 | skipped      | —     | fixed |
+| 2026-11-13-2 | 48,686 | 21    | 208 s | E 24/24 | B2 10/10 | commented    | —     | fixed |
+| 2026-11-13-3 | 29,842 | 11    | 185 s | E 24/24 | B2 10/10 | skipped      | —     | fixed |
+| 2026-11-13-4 | 31,770 | 16    | 146 s | E 24/24 | B2 10/10 | skipped      | —     | fixed |
+| 2026-11-13-5 | 32,720 | 15    | 158 s | E 24/24 | B2 10/10 | commented    | —     | fixed |
+| 2026-11-13-6 | 29,721 | 13    | 129 s | E 24/24 | B2 10/10 | skipped      | —     | fixed |
+| 2026-11-13-7 | 32,606 | 15    | 149 s | E 24/24 | B2 10/10 | skipped      | —     | fixed |
+| 2026-11-15   | 32,675 | 17    | 173 s | E 24/24 | B2 10/10 | commented    | —     | fixed |
+| 2026-11-20   | 37,224 | 14    | 137 s | E 24/24 | B2 10/10 | skipped      | —     | fixed |
+| 2026-11-20-2 | 35,961 | 19    | 135 s | E 24/24 | B2 10/10 | commented    | —     | fixed |
+| 2026-11-20-3 | 47,098 | 21    | 208 s | E 24/24 | B3 16/16 | commented    | right | fixed |
+| 2026-11-21   | 43,527 | 19    | 168 s | E 24/24 | B3 15/16 | commented    | right | fixed |
+| 2026-11-21-2 | 40,559 | 19    | 169 s | E 24/24 | B3 16/16 | commented    | right | fixed |
 
 How to read it is under [Runs](#runs).
 
 ## Running it
 
 Give a fresh agent the prompt below; it may run `tool/bin/cttt` (build it first
-with `make build`) and nothing else teaches it `cttl`. Its rules, given with every
-task: learn `cttl` only from `tool/bin/cttt help`; run `tool/bin/cttt`; work only
-in its run folder; read no file outside it (not `docs/`, `lang/`, other runs,
-`reference/`, this README, `tool/src`, or the schema and model `main.ctts`
-points at); reply in under 300 words; and the model as `model.json` holds it,
-pasted in. Before the run, create `runs/<date>/main.ctts` like
-`reference/main.ctts` (nodes found by `name`, the schema at
-`../../source.schema.json`, the model at `../../model.json`, an export of the
-source tree to `model.baked.json`, `@require "./rules/*"`), and copy `debug/` to
-`runs/<date>/debug/`, its paths one folder deeper.
+with `make build`, after the last docs change, as `cttt help` is built in) and
+nothing else teaches it `cttl`. Its rules, given with every task: learn `cttl`
+only from `tool/bin/cttt help`; run `tool/bin/cttt`; work only in its run
+folder; read no file outside it (not `docs/`, `lang/`, other runs, `reference/`,
+this README, `tool/src`, or the schema and model `main.ctts` points at); reply
+in under 300 words; and the model as `model.json` holds it, pasted in. Before
+the run, create `runs/<date>/main.ctts` like `reference/main.ctts` (nodes found
+by `name`, the schema at `../../source.schema.json`, the model at
+`../../model.json`, an export of the source tree to `model.baked.json`,
+`@require "./rules/*"`), copy `debug/` to `runs/<date>/debug/`, its paths one
+folder deeper, and `locales/` to `runs/<date>/locales/`.
 
 - **E**, machine-checked: compare each node's attributes, its child nodes'
   included, in the run's `.ctt/model.baked.json` with what `reference-e/` writes
   there. Its question is right when the agent ran
   `cttt inspect source '… entity::rank' --misses` and read the miss off it.
-- **B2 and C**, by hand against the keys below.
+- **F**, machine-checked as E is, the run's `f/.ctt/model.baked.json` against
+  what `reference-f/` writes. Its question is right when the agent ran
+  `cttt inspect source 'locale#tr::texts > #order'` and read the rule off it.
+- **B3 and C**, by hand against the keys below.
 - **D**, machine-checked: the fixed `debug/` gives `reference/`'s entity and
   dangerous marks minus Order.Cancel's dangerous, and the agent found both
   causes with `cttt inspect source …`, with or without `--misses`, rather than
   guessing.
+- Run the turns back to back, to the end of the run: send each next task as soon
+  as the agent reports, waiting neither for the user's go nor for the completion
+  notice, and score afterwards. Read each turn's tokens, tools and time from the
+  transcript, as the notices may come late.
 - Record what learning and fixing cost: tokens, tool calls and time per task.
-  Run each task (E, B2, C, D) as its own turn of one agent. Before the first,
+  Run each task (E, B3, C, F, D) as its own turn of one agent. Before the first,
   measure the base: the same kind of agent, given the same rules, asked only to
-  reply "ok". E's cost is its tokens minus the base; B2, C and D, as later
-  turns, count only themselves. B2 is answered from `cttt help` only, without
+  reply "ok". E's cost is its tokens minus the base; B3, C, F and D, as later
+  turns, count only themselves. B3 is answered from `cttt help` only, without
   running anything. Each turn's completion notice gives the agent's tokens so
   far (`subagent_tokens`): a later turn's cost is the difference from the one
   before. Its tool count and time are sometimes running totals too, so count
-  tools from the transcript, where each call may show twice.
+  tools and time each turn from the transcript, where each call may show twice.
+  The cost is watched, not optimized: no work aims at it alone (decided
+  2026-11-20).
 - Record which `cttt help` topics the agent printed, and their size. Its prompt
   names none: `cttt help` alone says what to read first, when needed and never.
   A "never" topic printed shows the table failed, a gap in the docs, without
   voiding the run.
 - Search the agent's transcript for any file read outside its run folder
-  (`docs/`, `reference/`, `reference-e/`, this README, other runs, `tool/src`,
-  `lang/`); any hit voids the run.
+  (`docs/`, `reference/`, `reference-e/`, `reference-f/`, this README, other
+  runs, `tool/src`, `lang/`); any hit voids the run.
 - Add every reported gap to the plan's item in progress, as a task, with the
   date, known ones too: a gap many agents hit matters more.
 
@@ -91,24 +106,53 @@ The model is given as plain text (as in `model.json`). The agent writes:
     name ends in Description, and every parameter of Approve and Cancel
   - then, with `cttt`: why has Customer's entity no rank? Give the command and
     the line that answers it
-- **B2.** Valid or not, with one line why, given a type's `entity: entity?;` and
-  `ui-route: ui-route?;`, `entity { rank: number?; }` and
-  `ui-route { path: string; }`: `type.entity([rank]) { … }`;
-  `type.entity([rank#order]) { … }`; `property[name$="Description"]` against
-  `property[name$=description]`; `ui-route: { path: orders; }`;
-  `ui-route: { path: "orders" }`; `parameter[method#approve] { … }`;
-  `parameter[method[type#order]] { … }`; `type#order { ui-route: auto; }` with
-  no other rule on ui-route; `type#order > entity { rank: "1"; }`; and
-  `type#order > entity { rank: 2 !main max; }`.
+- **B3.** Valid or not, with one line why, given a type's `entity: entity?;`,
+  `ui-route: ui-route?;`, `texts: string#;`, `codes: string*;` and
+  `copy: string?;`, `entity { rank: number?; }` and
+  `ui-route { path: string; }`:
+  1. `type.entity([rank]) { … }`
+  2. `type.entity([rank#order]) { … }`
+  3. `property[name$="Description"]` against `property[name$=description]`
+  4. `ui-route: { path: orders; }`
+  5. `ui-route: { path: "orders" }`
+  6. `parameter[method#approve] { … }`
+  7. `parameter[method[type#order]] { … }`
+  8. `type#order { ui-route: auto; }` with no other rule on ui-route
+  9. `type#order > entity { rank: "1"; }`
+  10. `type#order > entity { rank: 2 !main max; }`
+  11. `texts: "a" "b";` against `texts: "a", "b";`
+  12. `cttt inspect source 'locale#tr::texts > #Order'`
+  13. `copy: attr(name "x");`
+  14. `codes: keys(attr(name));`, `name` a string
+  15. `copy: attr (name);`
+  16. `@export source tree "out/";`
 - **C.** A sheet of its own, `c/main.ctts`, outside `rules/` so E's run stays as
   it was, for: on every query page, each updater method is a button in the
   title's actions, labelled with its name title-cased and localized, and
   dangerous ones get variant "danger", winning over a theme-level "primary".
+- **F.** Localization, in `f/main.ctts`, an entry sheet of its own outside
+  `rules/`, importing the schema and the model and exporting the source tree to
+  `model.baked.json` as `main.ctts` does; `locales/` holds `locale.en.json` and
+  `locale.tr.json`, each a type's name to its display text:
+  - load every `locales/locale.*.json` into a root hash `locales` of locale
+    nodes keyed by their language, `en` and `tr`, each the file as its `texts`
+    hash; a new language's file needs no rule change
+  - the Turkish file lacks Order: give it `Sipariş` in the sheet, leaving the
+    file as it is
+  - give each locale `codes`: its texts' keys, in order
+  - give each type a `label`: its `display-name` when it has one, else its name;
+    OrderLine's display name is `Order Line`
+  - give each type a `default-sort` reference: its property named Name, else
+    its first property, else none
+  - tag every type `domain`, then Order `sales` too, at the end, and take
+    `domain` off Reports
+  - then, with `cttt`: which rule gave Turkish Order its text? Give the command
+    and the line that answers it
 - **D.** `runs/<date>/debug/` is a project with two bugs: OrderLine should be an
   entity but isn't, and Order.Cancel shouldn't be dangerous but is. Find each
   cause with `cttt` (say which commands showed it), fix the sheets without
   changing what they mean to do, and run again to confirm.
-- For E and C, run what you wrote and fix what `cttt` reports.
+- For E, C and F, run what you wrote and fix what `cttt` reports.
 - Then: what was ambiguous or missing, and a confidence per task.
 
 ## Answer key for E
@@ -124,7 +168,7 @@ dangerous: Customer has no rank and OrderLine no Delete. The question:
 `expected its parent to match type[name^="Order"] but it doesn't` at the rank
 rule.
 
-## Answer key for B2
+## Answer key for B3
 
 | Snippet                                         | Valid | Why                                                                   |
 | ----------------------------------------------- | ----- | --------------------------------------------------------------------- |
@@ -138,6 +182,37 @@ rule.
 | `type#order { ui-route: auto; }` alone          | no    | it parses, but `path` is required and no rule gives it by the run end |
 | `rank: "1";`                                    | no    | `rank` takes a number                                                 |
 | `rank: 2 !main max;`                            | yes   | a value with an order                                                 |
+| `texts: "a" "b";` / `texts: "a", "b";`          | first | an entry; a list on a hash is `type-mismatch`, hash entries wanted    |
+| `'locale#tr::texts > #Order'`                   | no    | a name is kebab-case, `#order`; `O` is `unexpected-character`         |
+| `attr(name "x")`                                | no    | arguments take commas, a `syntax-error`                               |
+| `keys(attr(name))` on a string                  | no    | `keys()` takes a hash, `call-failed`                                  |
+| `attr (name)`                                   | no    | a call's `(` comes right after its name, a `syntax-error`             |
+| `@export source tree "out/";`                   | no    | it names no file, `invalid-export-path`                               |
+
+## Answer key for F
+
+`reference-f/rules/locales.ctts` is one way; a run writes it all in
+`f/main.ctts`. Its traps:
+
+- The import path is relative to the sheet writing it: from `f/`,
+  `./locales/` names nothing, and a glob matching nothing takes nothing,
+  silently; `"../locales/locale.*.json"` loads both. The check: `cttt inspect
+  source 'locale'` lists `en` and `tr`.
+- The placement block keys each file by its wildcard, `locales: match(1) {
+  texts: content(); }`; under `source-id: "name"` a locale declares `name` as
+  its ID, its keys `generated-id` without it.
+- `first(select(property#name), select(property))` gives a ref every property
+  when no Name matches, `too-many-nodes`: the default is a list too, so it's
+  `first(select(property#name), first(select(property)))`. A first property
+  for every type, then a later rule on `type.properties([name="Name"])`, is
+  right too.
+- `label: attr(display-name, attr(name));`, the fallback a call too.
+- The question: `cttt inspect source 'locale#tr::texts > #order'`, the key
+  kebab-cased as any name, shows the rule's line, `M~B+0000 ~~~ "Sipariş"`.
+
+Order's label is Order, OrderLine's Order Line; Customer sorts by Name, Order by
+Number, OrderLine by Product, Reports by none; Order's tags are `domain`,
+`sales`, Reports' none; Turkish texts end with Order, its `codes` too.
 
 ## Answer key for D
 
@@ -166,6 +241,9 @@ rule.
 >   note. Rough for older runs, whose harness may have differed.
 > - Total tokens of the first eight runs: 56,694, 88,685, 79,500, 71,654,
 >   74,730, 74,074, 58,857 and 66,373.
+> - From the first run after 2026-11-20-2, B3 replaces B2, its ten items plus
+>   six on today's syntax, and F joins, before D: localization by import
+>   blocks, hashes, `attr()`, `keys()`, `first()`'s default and list edits.
 > - From the first run after 2026-11-02, E replaces A and B2 replaces B: A's
 >   syntax was a small part of what bake builds now, and D covers its `remove`;
 >   every run scored B 9 of 9, so B2 asks about today's syntax. C and D carry on
@@ -364,3 +442,84 @@ required E's sheet from its own `c/main.ctts`, its target blocks commented out.
 D found both causes with `inspect --id --misses` and raised the team's removal,
 `!override +1`. A check of the transcript found no file read outside the run
 folder.
+
+2026-11-20: the first run after the language maturization's source gaps (hashes,
+`attr()`, `keys()`, import blocks, a call's `(` right after its name), on the
+current task list. Base 33,706 tokens, 2 s. Per task: E 16,370 net tokens, 6
+tools, 36 s; B2 2,492, 0, 16 s; C 14,072, 5, 64 s; D 4,290, 3, 23 s. Cost held
+within the last runs' spread. E ran clean with a later tier, `derived`, and
+answered its question with the key's line, after a try by ref ID,
+`Customer/entity::rank --id`, that found nothing and gave no hint. B2 scored 10
+of 10 from `language`. C searched five times, then printed `examples` and
+`unbuilt`, and required E's sheet from its own `c/main.ctts`, its target blocks
+skipped. D found both causes with `inspect --id --misses` and raised the team's
+removal to `!override`, leaning on file order, which it noted. The agent printed
+`cttt help`, `language`, `cli`, `inspect`, `examples` and `unbuilt`; no person's
+topic. A check of the transcript found no file read outside the run folder.
+
+2026-11-20-2: rerun after the first run's gaps were fixed (a selector's read
+of a child node's attribute counting for the tier rule, `auto` asking a later
+rule for a built node's attribute, two entries placed alike, `title()`
+splitting words, an `--id` naming a child node by its attribute hinting at the
+step) and a trim of `language` and `unbuilt`. Base 33,708 tokens, 2 s. Per
+task: E 15,790 net tokens, 7 tools, 32 s; B2 1,626, 0, 12 s; C 14,215, 9, 72 s;
+D 4,330, 3, 21 s. Net cost fell 3% from the first run, all of it in E and B2. E
+ran clean with a later tier from its first draft and answered its question with
+the key's line, yet still called the tier rule unsaid, though `language`, which
+it read, now says it. B2 scored 10 of 10, citing the new lines on the tier and
+on quoted text in a selector. C kept its source marks live and its target part
+commented under `// waits for:` lines. D found both causes with `inspect
+--misses` and moved `!override` from the base rule to the team's removal. The
+agent printed `cttt help`, `language`, `cli`, `inspect` and `unbuilt`; no
+person's topic. A check of the transcript found no file read outside the run
+folder.
+
+2026-11-20-3: the first run of the new task list, its gaps since fixed, B3 for
+B2 and F joining before D. Base 33,714 tokens, 2 s. Per task: E 16,803 net
+tokens, 7 tools, 37 s; B3 7,613, 2, 28 s; C 12,014, 4, 71 s; F 7,308, 6, 56 s; D
+3,360, 2, 18 s. Net cost rose to 47,098 with the two tasks added, E, C and D
+within their spread. E ran clean with a later tier, citing the tier rule's
+bullet, and answered its question with the key's line. B3 scored 16 of 16 on
+validity, two reasons off: it called `"out/"` a `write-failed`, the agents' docs
+listing no path that names no file, and hedged on `attr(name "x")`. C kept its
+source marks live and its target part commented. F matched `reference-f/`
+exactly, after fixing a `;` after an import block's `}` and adding `name` to its
+locale, its first try keyed by generated IDs, silently; it set the default sort
+by a later rule on `type.properties([name="Name"])`, and answered its question
+with `locale#tr::texts > #order`. D found both causes with `inspect --misses`
+and raised the team's removal to `!override`, leaning on file order. The agent
+printed `cttt help`, `language`, `cli`, `inspect`, `unbuilt` and `examples`, and
+searched thirteen times; no person's topic. A check of the transcript found no
+file read outside the run folder.
+
+2026-11-21: a rerun of the new task list after 2026-11-20-3's fixes, its two
+gaps since fixed. A first try read stale docs, the binary built before the last
+docs edit, and was discarded; this one ran on a fresh build. Base 33,712 tokens,
+1 s. Per task: E 16,496 net tokens, 7 tools, 36 s; B3 3,923, 2, 22 s; C 15,457,
+5, 63 s; F 4,027, 2, 28 s; D 3,624, 3, 19 s. Net cost fell 8% from 2026-11-20-3,
+B3 and F at about half. E ran clean, matching `reference-e/`. B3 got `"out/"`
+right this time, `invalid-export-path`, but called `#Order` fine, as names match
+case-insensitively: the docs never say an uppercase letter in a name is
+`unexpected-character`; it still hedged on a comma list given to a hash and on
+`attr(name "x")`. C loaded the locales itself and fixed the new `generated-id`
+by declaring `name`. F matched `reference-f/` with no fix, declaring `name` from
+the docs, and answered its question with `locale#tr::texts > #order`. D found
+both causes with `inspect --id --misses` and moved `!override` to the team's
+removal. The agent printed `cttt help`, `language`, `cli`, `inspect`, `unbuilt`
+and `examples`, and searched nine times; no person's topic. A check of the
+transcript found no file read outside the run folder.
+
+2026-11-21-2: a rerun after 2026-11-21's two docs fixes, an uppercase letter in
+a name and the errors for a list on a hash and arguments without a comma. Base
+33,714 tokens, 2 s. Per task: E 16,498 net tokens, 6 tools, 36 s; B3 4,153, 2,
+20 s; C 11,576, 5, 57 s; F 4,597, 3, 36 s; D 3,735, 3, 20 s. Net cost fell 7%
+more, to 40,559, 14% below 2026-11-20-3. Every task scored: E matched
+`reference-e/`; B3 16 of 16, `#Order` now `unexpected-character` and the list on
+a hash and the missing comma answered without a hedge, citing the docs; C kept
+its target part commented; F matched `reference-f/` with no fix; D found both
+causes with `inspect --id --misses` and moved `!override` to the team's removal.
+Its remarks found no new gap: `keys()` on a string and the uppercase rule in
+`inspect` it inferred from general rules, rightly. The agent printed `cttt
+help`, `language`, `cli`, `inspect`, `unbuilt` and `examples`, and searched
+seven times; no person's topic. A check of the transcript found no file read
+outside the run folder.

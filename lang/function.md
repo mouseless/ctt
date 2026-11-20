@@ -36,7 +36,8 @@ title(attr(id of first(select(property#name))))
 ```
 
 `append()`, `attr()`, `remove()`, `select()` and `var()` take more than values,
-and each function's diagram below shows its arguments.
+and each function's diagram below shows its arguments, comma-separated as CSS's
+are: `attr(name "x")` is a [syntax error](errors.md#syntax-error).
 
 ## `append()`
 

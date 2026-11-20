@@ -9,7 +9,7 @@ expected:
       children:
       - path: tree
       keyed:
-        x52da6ad4062c4f0e:
+        tree:
           path: tree
     - id: Emptied
       children: []

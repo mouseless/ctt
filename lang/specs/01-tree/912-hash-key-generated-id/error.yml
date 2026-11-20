@@ -1,0 +1,13 @@
+expected:
+- code: generated-id
+  file: sources/locale.tr.json
+  line: null
+  column: null
+  severity: error
+  message: "locale declares no ID, so it can't take the key 'tr'"
+- code: generated-id
+  file: main.ctts
+  line: 16
+  column: 14
+  severity: error
+  message: "locale declares no ID, so it can't take the key 'en'"

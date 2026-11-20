@@ -1,0 +1,20 @@
+/* CASE: A tree's hash key on a node type declaring no ID fails, in place or placed by an import block. */
+
+@source schema {
+  locales: locale#;
+  places: locale#;
+
+  locale { texts: string#; }
+}
+
+@import source tree "./sources/locale.*.json" {
+  places: match(1) {
+    texts: content();
+  }
+}
+
+@source tree {
+  "locales": {
+    "en": { "texts": { "Order": "Order" } }
+  }
+}

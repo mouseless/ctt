@@ -1,9 +1,11 @@
 module Ctt::Domain
   # The child nodes of a JSON tree holding an ID another child node of their
   # node holds, as a ref ID names one node: each by its attribute, the ID,
-  # and the attribute holding the first, nil in the same list.
+  # and the attribute holding the first, nil in the same list. `keyless`:
+  # each hash key on a node type declaring no ID, by the node type.
   class TreeIdCheck
     getter found = [] of {String, String, String?}
+    getter keyless = [] of {String, String}
 
     def initialize(@schema : Schema)
     end
@@ -36,6 +38,8 @@ module Ctt::Domain
       child = @schema.held(node_type, field) || return [] of Held
       if node_type.hash?(field)
         hash = value.as_h? || return [] of Held
+
+        keyless.concat(hash.keys.map { |key| {Naming.kebab(child.name), key} }) unless child.id_field
 
         return hash.compact_map { |key, item| item.as_h?.try { |node| {child, node, child.id_field && key} } }
       end

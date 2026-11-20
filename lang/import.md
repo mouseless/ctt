@@ -111,7 +111,8 @@ locale.fr.json   { "Order Line": "Ligne de commande" }
 ```
 
 `match(n)` keys an entry, of a [hash](collection.md#hash) or a list of child
-nodes, which a block fills or `content()` gives. Without it, a block fills a
+nodes, which a block fills or `content()` gives; a child node's key is its ID,
+so its node type [declares one](errors.md#generated-id). Without it, a block fills a
 single child node, at any depth, `x: { y: { z: content(); } }`, and `content()`
 the attribute itself. A `**` match holds its `/`, `eu/tr`, a key as an
 [ID](tree.md#ref-id) may. A wildcard the pattern lacks, `match(2)` with the

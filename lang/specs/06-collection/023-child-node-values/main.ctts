@@ -1,4 +1,4 @@
-/* CASE: `auto`, `empty` and `none` on a list or hash of child nodes, a hash's keys dropped where no ID is declared. */
+/* CASE: `auto`, `empty` and `none` on a list or hash of child nodes. */
 
 @source schema {
   parents: parent*;
@@ -6,10 +6,15 @@
   parent {
     id: string;
     children: child*;
-    keyed: child#;
+    keyed: entry#;
   }
 
   child {
+    path: string?;
+  }
+
+  entry {
+    id: string;
     path: string?;
   }
 }
@@ -49,7 +54,7 @@
   parent#removed { children: none; }   /* removes the list */
 
   parent#auto { keyed: auto; }       /* a hash: {} */
-  parent#kept { keyed: auto; }       /* keeps the tree's, its key dropped: child declares no ID */
+  parent#kept { keyed: auto; }       /* keeps the tree's */
   parent#emptied { keyed: empty; }   /* {} too */
   parent#removed { keyed: none; }    /* removed */
 }

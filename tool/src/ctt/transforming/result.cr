@@ -132,10 +132,23 @@ module Ctt::Transforming
 
     # `Customer > child` with `--id`: `node#customer > child`, without it.
     private def selector_hint(question : Output::Question) : Output::Question?
-      found = question.selector.match(REF_ID_THEN_SELECTOR) || return nil
+      found = question.selector.match(REF_ID_THEN_SELECTOR) || return step_hint(question)
       node = by_ref_id(found[1]).first? || return nil
 
       question.copy_with(selector: compounds(node) + found[2], id: false)
+    end
+
+    # `Customer/held::id` with `--id`, a child node named by the attribute
+    # holding it, its ID generated: `node#customer::held > *::id`, without it.
+    private def step_hint(question : Output::Question) : Output::Question?
+      ref_id, _, pseudo = question.selector.partition(PSEUDO)
+      owner_id, _, attribute = ref_id.rpartition(Domain::Id::SEPARATOR)
+      owner = by_ref_id(owner_id).first? || return nil
+      field = owner.node_type.field(attribute) || return nil
+      return nil unless owner.node_type.held(field)
+
+      step = "#{compounds(owner)}#{PSEUDO}#{Domain::Naming.kebab(field)} > *"
+      question.copy_with(selector: pseudo.empty? ? step : "#{step}#{PSEUDO}#{pseudo}", id: false)
     end
 
     # The node's compound selector, after its owners': `node#customer`.

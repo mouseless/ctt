@@ -1,4 +1,4 @@
-/* CASE: `--id` finds a node by its ref ID, and says when none has it, hinting at a selector that starts with one; a selector matching nothing hints at `--id` when it's a ref ID. */
+/* CASE: `--id` finds a node by its ref ID, and says when none has it, hinting at a selector that starts with one or steps to a child node; a selector matching nothing hints at `--id` when it's a ref ID. */
 
 @source schema {
   nodes: node*;
@@ -6,6 +6,7 @@
   node {
     id: string;
     children: child*;
+    held: child?;
   }
 
   child { id: string; }
@@ -17,7 +18,8 @@
       "id": "Customer",
       "children": [
         { "id": "Name" }
-      ]
+      ],
+      "held": {}
     },
     { "id": "lower" }
   ]

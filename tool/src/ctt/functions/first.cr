@@ -11,7 +11,7 @@ module Ctt::Functions
     end
 
     def calls : Enumerable(String)
-      {Select::NAME}
+      {Select::NAME, NAME}
     end
 
     def check(call : Syntax::Value, selectors : Transforming::SelectorChecker) : Nil

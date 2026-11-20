@@ -45,31 +45,33 @@ for when a task needs it. It sums up the full spec, which wins on any conflict.
   A path not starting with `./`, `../` or `/` is looked up in `--lib`, then
   `CTT_LIB`. A path naming no file is an error, `missing-file`; a glob matching
   nothing takes nothing, but for a schema import.
-- `@import source { schema: "..."; tree: "..."; }` reads the tree and its JSON
-  Schema, several files comma-separated; a single entry stands alone, `@import
-  source tree "./a.json", "./b.json";`. `@source schema { ... }` adds to the
-  schema, `@source tree { ... }` writes tree JSON in place. Trees merge by ID,
-  hashes key by key. A tree import's block places each file instead, `@import
-  source tree "./*.json" { texts: match(1) content(); }`: `content()` the file,
-  `match(n)` the nth wildcard's match as a key; nothing else goes in it, a
-  `syntax-error`, and a wildcard the pattern lacks is `missing-wildcard`.
-- `@export source tree "file.json";` writes the tree into `out-dir` (`./.ctt`
-  unless `@config` sets it); without one, nothing is written.
+- The import reads the tree and its JSON Schema, several files comma-separated,
+  or a single entry alone: `@import source tree "./a.json", "./b.json";`.
+  `@source schema { ... }` adds to the schema, `@source tree { ... }` writes
+  tree JSON in place. Trees merge by ID, hashes key by key. A tree import's
+  block places each file instead, `@import source tree "./*.json" { texts:
+  match(1) content(); }`: `content()` the file, `match(n)` the nth wildcard's
+  match as a key. A block places into a child node, a hash of them too, keyed
+  by ID, so its node type declares one: `locales: match(1) { texts: content();
+  }`. Nothing else goes in it, a `syntax-error`, and a wildcard the pattern
+  lacks is `missing-wildcard`.
 - A comment right above a rule, `/* ... */` or `//` lines, is its reason in
   diagnostics and `inspect`; consecutive `//` lines join. One on a rule's line
   is just a comment. One above an at-rule is no rule's reason.
-- Every declaration ends with `;`, the last one too; a `}` needs none after it.
-  A space follows `:`, as `class:first-child` is a selector.
+- A space follows a declaration's `:`, as `class:first-child` is a selector.
 - A call's `(` follows its name with no space, as in CSS: `attr (name)`, and
-  `mark (string)` or `after (main)`, is a `syntax-error`.
+  `mark (string)` or `after (main)`, is a `syntax-error`. Arguments take commas,
+  `attr(name, "x")`; `attr(name "x")` is a `syntax-error`.
 
 ## Names
 
-- Every name in a sheet is kebab-case and finds a tree name case-insensitively,
-  dashes dropped: `#order-line` finds `OrderLine`.
+- Every name in a sheet is kebab-case, lowercase: an uppercase letter outside
+  backticks is `unexpected-character`, `#Order` too. A name finds a tree name
+  case-insensitively, dashes dropped: `#order-line` finds `OrderLine`.
 - Keys a run writes are camelCase: `ui-route` is `uiRoute`.
 - A bare word is a name the run checks (a node type, an attribute, `auto`),
-  never a value: text is quoted, `path: "orders";`, never `path: orders;`.
+  never a value: text is quoted, `path: "orders";` and `[name$="Description"]`;
+  `path: orders;` and `[name$=Description]` are `unquoted-text`.
 - `\` escapes a character in a name: `#order\.line` finds `Order.Line`;
   backticks match exactly: `` #`List<T>` ``.
 
@@ -116,12 +118,13 @@ only a run checks it, as `cttt check` doesn't run rules. `auto` gives a missing
 attribute its default, and on one with none asks a later rule for a value; a
 later `none` cancels that. `auto` builds a child node with its defaults; a block
 builds it with only what the block gives, its ID generated when it gives none.
-Either way, a required attribute with no default must come from a rule, or the
-run ends `required-missing`: `ui-route: auto;` with a required `path` and no
-rule giving it. `empty` gives `""`, `0`, `[]`, `{}` or an empty node; a boolean,
-a single ref, an enum and a union have none, a `type-mismatch`. A list or hash
-of marks takes a type, never a literal: `mark*`, `mark#` and `mark(false)*` are
-`invalid-type`, and so is a hash of refs, `ref(type)#`.
+Either way, a required attribute with no default must come from a later rule, as
+`auto` asks one for it, or the run ends `required-missing`: `ui-route: auto;`
+with a required `path` and no rule giving it. `empty` gives `""`, `0`, `[]`,
+`{}` or an empty node; a boolean, a single ref, an enum and a union have none, a
+`type-mismatch`. A list or hash of marks takes a type, never a literal: `mark*`,
+`mark#` and `mark(false)*` are `invalid-type`, and so is a hash of refs,
+`ref(type)#`.
 
 ### IDs and parents
 
@@ -168,9 +171,8 @@ with one ID, in one list or across its attributes, are `duplicate-id`.
 
 `.x` on a primitive is an error: write `[x]`. Subtype selectors after a value
 are an error, `selector-on-value`, in brackets or parentheses alike: `[rank#x]`,
-`.entity([rank#order])`. Text is always quoted; unquoted text is an error,
-`unquoted-text`. A missing attribute fails every matcher. A rule naming no type
-warns where `.x` meets a value, skipping that node type.
+`.entity([rank#order])`. A missing attribute fails every matcher. A rule naming
+no type warns where `.x` meets a value, skipping that node type.
 
 ### Combinators and lists
 
@@ -180,7 +182,8 @@ warns where `.x` meets a value, skipping that node type.
 | `type > ui-route`, `::x > *` | `>`: one step to a child node                   |
 | `type::sort-by -> property`  | `->`: one step across a ref                     |
 | `::texts > #key`, `> #key`   | a hash's entry, by its key, through its hash or |
-|                              | from its node; declarations skip it             |
+|                              | from its node; declarations skip it; `#key`     |
+|                              | matches as an ID does, a name or in backticks   |
 | `a, b`                       | either; each selector its own path in `inspect` |
 | `& > method`, `&.query`      | `&`: the parent rule's node, in a nested rule   |
 
@@ -197,9 +200,10 @@ warns where `.x` meets a value, skipping that node type.
 | `aliases: "a", "b";`                   | replaces a list; a value given twice is kept twice |
 | `aliases: append("a");`                | adds at the end, keeping what's there              |
 | `aliases: remove("a");`                | takes items out; `select(...)` for nodes           |
-| `aliases: empty;`                      | the type's empty value: `""`, `0`, `[]`, `{}`      |
+| `aliases: empty;`                      | the type's empty value                             |
 | `texts: "key" "value";`                | a hash entry, adding or renewing its key           |
 | `copy: attr(name, "none");`            | the node's attribute, or the fallback without one  |
+| `label: attr(label, attr(name));`      | calls nest, a call an argument of another          |
 | `sort-by: first(select(property#id));` | a ref to a node                                    |
 
 ### Rules and blocks
@@ -215,12 +219,13 @@ selecting the node edits it instead.
 A list of child nodes is a map keyed by ID: `tags: "new" { ... };` adds or
 renews `new`, the key first, then an `any` list's type (`"save" button`); `tag`
 or `{}` adds one with a generated ID. An ID in a block is `id-edited`, a key on
-a node type declaring no ID `generated-id`. Commas make a list, no brackets
-(`bracket-list`); `auto`, `none`, `empty` and a call stand alone. Strings take
-double quotes; two side by side are a hash entry, never joined, and
-`type-mismatch` on anything but a hash: `concat()` joins them. Text without
-quotes is `unquoted-text`: `title: orders;`; a `'`, or any character the
-language has no use for, is `unexpected-character`, ending its sheet.
+a node type declaring no ID, a rule's or a tree hash's, `generated-id`. Commas
+make a list, no brackets (`bracket-list`), never a hash's value: `texts: "a",
+"b";` is `type-mismatch`, a hash taking entries; `auto`, `none`, `empty` and a
+call stand alone. Strings take double quotes; two side by side are a hash entry,
+never joined, and `type-mismatch` on anything but a hash: `concat()` joins them.
+A `'`, or any character the language has no use for, is `unexpected-character`,
+ending its sheet.
 
 A declaration ends with `;`, the last in a block too, unless it ends with `}`:
 `{ flag: true }` is a `syntax-error`, as is a dotted path, `ui-route.path:`:
@@ -243,10 +248,12 @@ fail at the call, `call-failed`.
 
 ## Export
 
-`@export source tree "file.json";` writes the tree. A path is relative to
-`out-dir` and stays inside it, no `.`, `..`, leading `/` or glob
-(`invalid-export-path`). Each `@export` is its own; two writing one file, the
-one read last wins. A file the run can't write is `write-failed`.
+`@export source tree "file.json";` writes the tree into `out-dir`, `./.ctt`
+unless `@config` sets it; without an export, nothing is written. A path names a
+file inside `out-dir`: no `.`, `..` or empty part, no leading or trailing `/`,
+no glob (`invalid-export-path`).
+Each `@export` is its own; two writing one file, the one read last wins. A file
+the run can't write is `write-failed`.
 
 ## Order
 
@@ -268,8 +275,10 @@ A build of its own sheets needs no layers.
 ```
 
 - Phase is never written: marks, child nodes, refs and relations build, every
-  other value configures. Builds run before configures within a tier, so a build
-  reading a configured value goes in a later tier.
+  other value configures. Builds run before configures within a tier.
+- A build reading a configured value goes in a later tier, its selector's reads
+  included, a child node's too: a mark on `type.entity([rank]) method` builds
+  after the tier configuring `rank`. Else the run warns, `reads-later`.
 - `!` goes before `{` on an at-rule, a rule or a node, or before a declaration's
   `;`; deeper orders take what they leave out. On a rule, it covers every
   selector of its list: `type#a, type#b !override { ... }`. Parts, each
@@ -278,11 +287,13 @@ A build of its own sheets needs no layers.
   Several go together, a tier and an offset in `rank: 2 !main max;`, and
   `!global +5` ignores tier, phase and level.
 - A name alone is a tier or a level by the axis it's defined on, the built-ins
-  too: `!main` is the main tier, `!base` the base level, `!derived override` both.
-- `index: first | last | after(x) | before(x);` places a layer; one naming no
-  entry warns, `missing-index-entry`. `min`, `max`, `absolutemin`,
-  `absolutemax`, `global` and `default` are reserved; a name on both axes is
-  `layer-on-both-axes`.
+  too: `!main` is the main tier, `!base` the base level, `!derived override`
+  both.
+- `index: first | last | after(x) | before(x) | 2;` places a layer, each index
+  once, in require order, among the entries placed so far: of two `after(main)`,
+  the later stands right after `main`. One naming no entry warns,
+  `missing-index-entry`. `min`, `max`, `absolutemin`, `absolutemax`, `global`
+  and `default` are reserved; a name on both axes is `layer-on-both-axes`.
 - On equal orders, the one read later wins: a required sheet where its
   `@require` stands, a glob's by file name.
 - A rule reading what another writes later at the same order warns,

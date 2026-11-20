@@ -276,7 +276,17 @@ A key given to a node type declaring no ID, whose IDs are all
 main.ctts:7:23: error: tag declares no ID, so it can't take the key 'new' [generated-id]
 ```
 
-Leave the key out, or declare the ID, `tag { id: string; text: string?; }`:
+A tree's hash keys it too, `badges: tag#;`, its error at the tree:
+
+```css
+@source tree { "classes": [{ "id": "Order", "badges": { "sale": {} } }] }
+```
+
+```text
+main.ctts:1:14: error: tag declares no ID, so it can't take the key 'sale' [generated-id]
+```
+
+Leave the rule's key out, or declare the ID, `tag { id: string; text: string?; }`:
 
 ```css
 @source {
@@ -308,14 +318,17 @@ class#order { tags: "new"; }
 
 ## `invalid-export-path`
 
-An export path with `.`, `..`, a leading `/` or a glob. Export paths are inside
-`@config`'s `out-dir` ([Export](export.md#paths)).
+An export path naming no file, or with `.`, `..`, an empty part, a leading `/`
+or a glob. Export paths name a file inside `@config`'s `out-dir`
+([Export](export.md#paths)).
 
 ```css
 @export target tree "../pages.json";
 @export target tree "/pages.json";
 @export target tree "./pages.json";
 @export target tree "*.json";
+@export target tree "pages/";
+@export target tree "pages//a.json";
 ```
 
 ```text
@@ -323,6 +336,8 @@ main.ctts:1:21: error: '../pages.json' leaves out-dir [invalid-export-path]
 main.ctts:2:21: error: '/pages.json' leaves out-dir [invalid-export-path]
 main.ctts:3:21: error: './pages.json' starts with './'; out-dir is where every path starts [invalid-export-path]
 main.ctts:4:21: error: '*.json' is a glob; an export writes one file [invalid-export-path]
+main.ctts:5:21: error: 'pages/' names no file [invalid-export-path]
+main.ctts:6:21: error: 'pages//a.json' has an empty part [invalid-export-path]
 ```
 
 Name the file inside `out-dir`, and set `out-dir` ([Config](config.md)) to move
@@ -955,8 +970,9 @@ locale { texts: "Order Line" "Ligne"; }
 
 ## `unexpected-character`
 
-A character the language has no use for, e.g. `'`. It ends its sheet, as an
-unclosed string or comment does: the errors before it stand, and nothing it
+A character the language has no use for, e.g. `'`, or an uppercase letter in a
+name outside backticks. It ends its sheet, as an unclosed string or comment
+does: the errors before it stand, and nothing it
 leaves open is one.
 
 ```css

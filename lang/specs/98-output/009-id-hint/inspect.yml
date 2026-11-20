@@ -28,6 +28,15 @@
     misses: false
     nodes: []
     hint: cttt inspect source 'node#customer > child'
+- command: cttt inspect source 'Customer/held::id' --id
+  match: exact
+  expected:
+  - target: source
+    selector: "Customer/held::id"
+    id: true
+    misses: false
+    nodes: []
+    hint: cttt inspect source 'node#customer::held > *::id'
 - command: cttt inspect source 'lower'
   match: exact
   expected:

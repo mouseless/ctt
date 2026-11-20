@@ -115,8 +115,8 @@ ID when the node is exported too:
     └─ ui-route  ID: xd70be58c5fea14dc   ui-route doesn't, generated
 ```
 
-On a node type not declaring ID, an ID in the tree is [dropped](#tree), and one
-in a rule is unknown:
+On a node type not declaring ID, an ID in the tree is [dropped](#tree), a hash's
+key is an [error](errors.md#generated-id), and an ID in a rule is unknown:
 
 ```css
 @source tree { "classes": [{ "id": "Order", "ui-route": { "id": "main" } }] }   /* dropped */

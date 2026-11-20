@@ -111,9 +111,13 @@ module Ctt::Loading
     end
 
     private def duplicates(text : JsonText, json : JSON::Any, schema : Domain::Schema) : Array(Error)
-      Domain::TreeIdCheck.new(schema).check(json).map do |field, id, holder|
-        Transforming::DuplicateIdError.new(text.origin || text.shown, field, id, holder).as(Error)
+      check = Domain::TreeIdCheck.new(schema)
+      at = text.origin || text.shown
+      duplicated = check.check(json).map do |field, id, holder|
+        Transforming::DuplicateIdError.new(at, field, id, holder).as(Error)
       end
+
+      duplicated + check.keyless.map { |node_type, key| Transforming::GeneratedIdError.new(at, node_type, key).as(Error) }
     end
 
     # The last imported schema, with what each written block adds to it, in

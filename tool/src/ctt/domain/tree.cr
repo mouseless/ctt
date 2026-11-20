@@ -94,8 +94,8 @@ module Ctt::Domain
     end
 
     # A hash of child nodes, keyed by ID, read as the list it is until it's
-    # exported, each key its node's ID, which a node type declaring none
-    # drops, as any ID in the tree.
+    # exported, each key its node's ID; on a node type declaring none, a key
+    # failed loading (`generated-id`).
     private def self.listed(object : Hash(String, JSON::Any), field : String, node_type : NodeType) : Nil
       entries = object[field]?.try(&.as_h?) || return
       object[field] = JSON::Any.new(entries.compact_map do |key, value|

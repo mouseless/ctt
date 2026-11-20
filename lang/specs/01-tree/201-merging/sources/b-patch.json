@@ -8,10 +8,7 @@
       ],
       "unnamed": [
         { "id": "Same", "text": "patch" }
-      ],
-      "unnamedKeyed": {
-        "same": { "text": "patch" }
-      }
+      ]
     }
   ]
 }
