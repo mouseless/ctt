@@ -16,7 +16,12 @@ module Ctt::Transforming
     # attribute's name id.
     record Read, position : Position, text : String, id : Int32
 
+    # The steps by the attribute each edits, in order: a read searches only
+    # those of its attribute, not every step, as 10,000 rules need.
+    @editing : Hash(Int32, Array(Step))
+
     def initialize(@steps : Array(Step))
+      @editing = @steps.group_by(&.name_id)
     end
 
     def warnings : Array(Diagnostics::Diagnostic)
@@ -24,9 +29,8 @@ module Ctt::Transforming
       warnings = [] of Diagnostics::Diagnostic
       @steps.each do |step|
         (OrderWarnings.attribute_reads(step.rule) + OrderWarnings.value_reads(step.declaration.values)).each do |read|
-          editor = @steps.find do |edit|
-            edit.rule != step.rule && edit.name_id == read.id && unseen?(step, edit)
-          end
+          editors = @editing[read.id]? || next
+          editor = editors.find { |edit| edit.rule != step.rule && unseen?(step, edit) }
           next unless editor && warned.add?({read.position, read.id})
 
           warnings << unseen_warning(read, step, editor)

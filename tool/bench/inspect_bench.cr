@@ -1,3 +1,4 @@
+require "file_utils"
 require "../src/ctt"
 
 # inspect, with and without misses, on the run benchmark's largest case: 11,000 nodes,
@@ -43,6 +44,7 @@ def tree_json : String
 end
 
 folder = Path[File.tempname("cttt-bench")]
+at_exit { FileUtils.rm_rf(folder.to_s) }
 Dir.mkdir_p(folder)
 File.write(folder / "schema.json", SCHEMA_JSON)
 File.write(folder / "source.json", tree_json)

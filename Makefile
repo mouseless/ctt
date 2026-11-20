@@ -28,7 +28,8 @@ bench:
 		crystal run --release bench/parse_bench.cr && \
 		crystal run --release bench/run_bench.cr && \
 		crystal run --release bench/inspect_bench.cr && \
-		crystal run --release bench/list_bench.cr)
+		crystal run --release bench/list_bench.cr && \
+		crystal run --release bench/change_bench.cr)
 # make run: a menu on a terminal, its shows styled; make run SHOW=<show>
 # COLOR=auto|always|never ARGS=... runs one directly, as make run alone does
 # without a terminal. The inspect shows, on the examples: node, what a node got;

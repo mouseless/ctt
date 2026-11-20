@@ -1,3 +1,4 @@
+require "file_utils"
 require "../src/ctt"
 
 # One long list, its items with given IDs or without, as a dump's lists of
@@ -51,6 +52,7 @@ end
 {true, false}.each do |given|
   kind = given ? "given IDs" : "generated IDs"
   folder = Path[File.tempname("cttt-bench")]
+  at_exit { FileUtils.rm_rf(folder.to_s) }
   Dir.mkdir_p(folder)
   File.write(folder / "schema.json", SCHEMA_JSON)
   File.write(folder / "source.json", tree_json(given))

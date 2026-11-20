@@ -928,6 +928,7 @@ A value of a type its attribute doesn't take:
   empty value
 - a hash entry, two texts side by side, given to an attribute that isn't a
   hash, or a lone value given to a hash
+- a tree whose root isn't an object, as `:root`
 
 The message names a value by its type, any number as a number, whether a sheet
 or a tree gives it; an integer given a fraction names the fraction.

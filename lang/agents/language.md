@@ -145,9 +145,10 @@ To see the node types a schema file holds, ask `cttt inspect source '*'`: each
 node comes with its `type`.
 
 A tree loads through its schema: an undeclared attribute is dropped, a `null` is
-missing, a value of the wrong type is a `type-mismatch`, a tree with no schema
-`missing-schema`. A ref naming no node is dropped; two children of one node
-with one ID, in one list or across its attributes, are `duplicate-id`.
+missing, a value of the wrong type is a `type-mismatch`, a root that isn't an
+object too, a tree with no schema `missing-schema`. A ref naming no node is
+dropped; two children of one node with one ID, in one list or across its
+attributes, are `duplicate-id`.
 
 ## Selectors
 

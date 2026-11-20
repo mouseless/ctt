@@ -38,6 +38,11 @@ rather than another language's conventions.
 - Constants that belong together share a prefix naming their group
   (`MODE_DEV`, `MODE_PROD`; `EXIT_SUCCESS`), and a blank line sets each group
   apart.
+- A closed set the code branches on, per node or per candidate, is an enum,
+  matched with `case ... in` so the compiler checks every member
+  (`Selectors::AttributeMatcher`); its text stays at the edges, parsing and
+  messages. A set read once and dispatched by a table, the commands, settings
+  and at-rules, stays string constants.
 - Keywords can't name a local variable or a parameter: `annotation`, `lib`,
   `in`, `out` and `select` among them (checked with the compiler), though a
   method called on a receiver may use one (`Array#select`). Pick another word

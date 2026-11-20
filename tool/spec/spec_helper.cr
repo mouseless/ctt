@@ -22,9 +22,15 @@ def cli(args : Array(String), cwd : Path) : CliResult
   CliResult.new(code, output.to_s, errors.to_s)
 end
 
+# Every scratch folder a spec made, removed once the suite ends.
+SCRATCH_DIRS = [] of Path
+
+Spec.after_suite { SCRATCH_DIRS.each { |dir| FileUtils.rm_rf(dir.to_s) } }
+
 def scratch_dir : Path
   dir = Path[File.tempname("cttt-cli")]
   Dir.mkdir_p(dir)
+  SCRATCH_DIRS << dir
 
   dir
 end

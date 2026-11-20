@@ -1,5 +1,6 @@
 require "./simple_selector"
 require "./attribute_reader"
+require "./attribute_matcher"
 
 module Ctt::Selectors
   # `[name$="Description"]`, or a bare `[field]`, true when the field is
@@ -8,30 +9,39 @@ module Ctt::Selectors
   struct AttributeSelector < SimpleSelector
     include AttributeReader
 
-    MATCHERS = {"=", "^=", "$=", "*=", "~="}
     # `[value>=100]`, numbers only; not built yet.
     RANGES = {"<", "<=", ">", ">="}
 
-    getter matcher : String?
+    getter matcher : AttributeMatcher
     getter expected : Syntax::Value?
 
-    def initialize(name : String, position : Position, @matcher : String? = nil, @expected : Syntax::Value? = nil)
+    # The expected value as the tree holds it, worked out once, not per
+    # candidate.
+    @expected_json : JSON::Any?
+
+    def initialize(
+      name : String,
+      position : Position,
+      @matcher : AttributeMatcher = AttributeMatcher::Equal,
+      @expected : Syntax::Value? = nil,
+    )
       super(name, position)
+      @expected_json = @expected.try(&.to_json_any)
     end
 
     def matches?(node : Domain::Node) : Bool
       actual = value(node)
       expected = self.expected
-      return AttributeSelector.truthy?(actual, node.hash?(name)) || node.parent?(name) unless expected
-
-      return node.holds?(name, expected.to_json_any) if matcher == "~="
+      expected_json = @expected_json
+      return AttributeSelector.truthy?(actual, node.hash?(name)) || node.parent?(name) unless expected && expected_json
 
       text = actual.try(&.as_s?)
       case matcher
-      when "^=" then !!text.try(&.starts_with?(expected.text))
-      when "$=" then !!text.try(&.ends_with?(expected.text))
-      when "*=" then !!text.try(&.includes?(expected.text))
-      else           expected.kind.text? ? text == expected.text : actual == expected.to_json_any
+      in .includes?  then node.holds?(name, expected_json)
+      in .prefix?    then !!text.try(&.starts_with?(expected.text))
+      in .suffix?    then !!text.try(&.ends_with?(expected.text))
+      in .substring? then !!text.try(&.includes?(expected.text))
+      in .equal?     then expected.kind.text? ? text == expected.text : actual == expected_json
       end
     end
 

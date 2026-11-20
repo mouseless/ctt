@@ -9,8 +9,13 @@ module Ctt::Domain
     def initialize(@schema : Schema)
     end
 
+    # The root is an object, as `:root` names it.
     def check(json : JSON::Any) : Array({String, Array(String), String})
-      json.as_h?.try { |root| check(root, @schema.root) }
+      if root = json.as_h?
+        check(root, @schema.root)
+      else
+        found << {Schema::ROOT_SHOWN, [Schema::HASH_TYPE], shown(json, [Schema::HASH_TYPE])}
+      end
 
       found
     end

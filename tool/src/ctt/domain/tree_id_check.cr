@@ -3,6 +3,9 @@ module Ctt::Domain
   # node holds, as a ref ID names one node: each by its attribute, the ID,
   # and the attribute holding the first, nil in the same list. `keyless`:
   # each hash key on a node type declaring no ID, by the node type.
+  #
+  # It walks every node of a dump-sized tree, so it yields its child nodes
+  # rather than collecting them, and files IDs only where a node has some.
   class TreeIdCheck
     getter found = [] of {String, String, String?}
     getter keyless = [] of {String, String}
@@ -17,38 +20,39 @@ module Ctt::Domain
     end
 
     private def check(object : Hash(String, JSON::Any), node_type : NodeType) : Nil
-      holders = {} of String => String
+      holders = nil
       object.each do |field, value|
-        held = held(node_type, field, value)
-        held.each do |_, _, id|
+        child = @schema.held(node_type, field) || next
+        keyed(node_type, field, value, child)
+        held(node_type, field, value, child) do |_, id|
           id = id || next
+          holders ||= {} of String => String
           if holder = holders[id]?
             found << {Naming.kebab(field), id, holder == field ? nil : Naming.kebab(holder)}
           else
             holders[id] = field
           end
         end
-        held.each { |child, node, _| check(node, child) }
+        held(node_type, field, value, child) { |node, _| check(node, child) }
       end
+    end
+
+    private def keyed(node_type : NodeType, field : String, value : JSON::Any, child : NodeType) : Nil
+      return if child.id_field || !node_type.hash?(field)
+
+      value.as_h?.try &.each_key { |key| keyless << {Naming.kebab(child.name), key} }
     end
 
     # Each child node with its ID: a hash's key, on a node type declaring
     # one, or the ID the node holds.
-    private def held(node_type : NodeType, field : String, value : JSON::Any) : Array(Held)
-      child = @schema.held(node_type, field) || return [] of Held
+    private def held(node_type : NodeType, field : String, value : JSON::Any, child : NodeType, & : Hash(String, JSON::Any), String? ->) : Nil
       if node_type.hash?(field)
-        hash = value.as_h? || return [] of Held
-
-        keyless.concat(hash.keys.map { |key| {Naming.kebab(child.name), key} }) unless child.id_field
-
-        return hash.compact_map { |key, item| item.as_h?.try { |node| {child, node, child.id_field && key} } }
-      end
-
-      (node_type.values_in(field, value) || [value]).compact_map do |item|
-        item.as_h?.try { |node| {child, node, child.given_id(node)} }
+        value.as_h?.try &.each { |key, item| item.as_h?.try { |node| yield node, child.id_field && key } }
+      elsif items = value.as_a?
+        items.each { |item| item.as_h?.try { |node| yield node, child.given_id(node) } }
+      else
+        value.as_h?.try { |node| yield node, child.given_id(node) }
       end
     end
-
-    alias Held = {NodeType, Hash(String, JSON::Any), String?}
   end
 end

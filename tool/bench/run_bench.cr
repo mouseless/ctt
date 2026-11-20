@@ -1,3 +1,4 @@
+require "file_utils"
 require "../src/ctt"
 
 # A tree of `types` types with 10 methods each, and `rules` rules marking one
@@ -52,6 +53,7 @@ end
 
 [{100, 100}, {1_000, 1_000}, {1_000, 10_000}].each do |types, rules|
   folder = Path[File.tempname("cttt-bench")]
+  at_exit { FileUtils.rm_rf(folder.to_s) }
   Dir.mkdir_p(folder)
   File.write(folder / "schema.json", SCHEMA_JSON)
   File.write(folder / "main.ctts", sheet(rules, types))

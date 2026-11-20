@@ -201,16 +201,17 @@ module Ctt::Domain
 
     # Each list's count per value, by a sheet's name, with the list it
     # counts: a write gives the attribute a new list, so a count whose list
-    # is gone is counted again.
-    @counts = {} of String => {UInt64, Hash(JSON::Any, Int32)}
+    # is gone is counted again. It holds the list itself, not its address,
+    # which a new list could reuse once the old one is collected.
+    @counts = {} of String => {Array(JSON::Any), Hash(JSON::Any, Int32)}
 
     # Whether a list holds `value`, `[tags~="sale"]`, looked up in its
     # counts instead of walking its items.
     def holds?(name : String, value : JSON::Any) : Bool
       list = Naming.field(json, name).try(&.as_a?) || return false
       counted = @counts[name]?
-      unless counted && counted[0] == list.object_id
-        counted = {list.object_id, list.tally}
+      unless counted && counted[0].same?(list)
+        counted = {list, list.tally}
         @counts[name] = counted
       end
 
@@ -274,7 +275,28 @@ module Ctt::Domain
     end
 
     def self_and_descendants : Array(Node)
-      [self] + children.flat_map(&.self_and_descendants)
+      nodes = [self]
+      each_descendant { |node| nodes << node }
+
+      nodes
+    end
+
+    def descendants : Array(Node)
+      nodes = [] of Node
+      each_descendant { |node| nodes << node }
+
+      nodes
+    end
+
+    # Every node below, in tree order. A stack, not recursion: a method
+    # that yields can't call itself, and a tree may be dump-sized.
+    def each_descendant(& : Node ->) : Nil
+      stack = [] of Node
+      children.reverse_each { |child| stack << child }
+      while node = stack.pop?
+        yield node
+        node.children.reverse_each { |child| stack << child }
+      end
     end
   end
 end

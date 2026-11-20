@@ -22,7 +22,10 @@ module Ctt::Functions
     def nodes(call : Syntax::Value, scope : Domain::Node, ampersand : Domain::Node) : Array(Domain::Node)
       call.selectors.flat_map do |selector|
         from = selector.compounds.any?(&.ampersand) ? ampersand : scope
-        from.self_and_descendants[1..].select { |node| node.attached? && selector.matches?(node, from) }
+        found = [] of Domain::Node
+        from.each_descendant { |node| found << node if node.attached? && selector.matches?(node, from) }
+
+        found
       end.uniq!.sort_by!(&.index)
     end
   end

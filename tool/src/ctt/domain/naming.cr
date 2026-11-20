@@ -26,7 +26,7 @@ module Ctt::Domain
     end
 
     def self.same?(name : String, other : String) : Bool
-      key(name) == key(other)
+      name == other || Names.id(name) == Names.id(other)
     end
 
     # A given ID or a key as a selector writes it: kebab-cased where that
@@ -40,7 +40,10 @@ module Ctt::Domain
 
     # A field by a sheet's name: `is-public` finds `isPublic`.
     def self.field(object : Hash(String, JSON::Any), name : String) : JSON::Any?
-      object[name]? || object.find { |field, _| key(field) == key(name) }.try(&.[1])
+      object[name]? || begin
+        id = Names.id(name)
+        object.find { |field, _| Names.id(field) == id }.try(&.[1])
+      end
     end
   end
 end

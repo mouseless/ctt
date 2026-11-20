@@ -161,8 +161,12 @@ Crystal 1.22, no dependencies. `tool/` is a shard: `src/ctt.cr` the library,
 `src/ctt/` its types (one folder and namespace per concern, with `CLI`, `Help`,
 `Project`, `Position` and `Error` at the root), `src/cli.cr` the binary, `spec/`
 the tests, `bench/` the benchmark. It compiles `docs/` and `lang/` into the
-binary for `cttt help` (`Help`), so it builds only inside the repo.
-`lang/specs/` is the language's contract. The root `Makefile` runs everything.
+binary for `cttt help` (`Help`), so it builds only inside the repo, and a docs
+change needs `make build` before anything reads `cttt help`. Each bench times
+one shape; a performance fix adds the shape it fixed (`change_bench.cr` holds
+the once-quadratic ones). Specs and benches remove every temporary folder they
+make. `lang/specs/` is the language's contract. The root `Makefile` runs
+everything.
 
 ### The `lang/specs/` corpus
 

@@ -218,10 +218,9 @@ module Ctt::Transforming
     end
 
     private def self.drop(nodes : Enumerable(Domain::Node), state : RunState) : Nil
-      nodes.each do |node|
-        state.tree.remove(node)
-        state.index.remove(node)
-      end
+      taken = nodes.to_a
+      state.tree.remove(taken)
+      taken.each { |node| state.index.remove(node) }
     end
   end
 end

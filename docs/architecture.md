@@ -165,10 +165,11 @@ hash's trace, keeping the changes that touched the key.
 ## Write
 
 The CLI is the last stage: it writes each export, or prints `inspect`'s answer
-as text, JSON or YAML. A table maps each command's name to its run, as a
-parser's word maps to its reader. `CLI` takes its arguments, streams and working
-folder as parameters and returns an exit code, so specs call it directly;
-`tool/src/cli.cr` only starts it.
+as text, JSON or YAML. Each export streams into a file beside its own, renamed
+over it, so a failed write leaves the last good one. A table maps each command's
+name to its run, as a parser's word maps to its reader. `CLI` takes its
+arguments, streams and working folder as parameters and returns an exit code, so
+specs call it directly; `tool/src/cli.cr` only starts it.
 
 ## Pieces used across stages
 

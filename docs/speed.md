@@ -11,7 +11,9 @@ start; these choices are about structure, not tuning.
 - **A node index.** For each rule, `NodeIndex` picks the nodes that could match:
   by the most specific part of the selector's last compound (a given ID, then a
   node type), or the nodes below an ancestor named by ID, whichever is fewer.
-  Its buckets follow the child nodes rules build and take out.
+  Its buckets follow the child nodes rules build and take out, removals dropped
+  all at once when a rule next asks, and nodes without a given ID stay out of
+  its names.
 - **Right-to-left matching.** A selector checks the node itself first, and its
   ancestors only on a hit; matching never builds the explanation a miss gets in
   `inspect --misses`.
@@ -25,23 +27,31 @@ start; these choices are about structure, not tuning.
 
 ## Measured
 
-`make bench` runs four benches, each run on the machine its name gives, with a
+`make bench` runs five benches, each run on the machine its name gives, with a
 release build: `parse_bench.cr`, `run_bench.cr` (10,000 rules on 11,000 nodes),
-`inspect_bench.cr` on that tree, and `list_bench.cr`, a list of 20,000 items
-with given or generated IDs.
+`inspect_bench.cr` on that tree, `list_bench.cr`, a list of 20,000 items with
+given or generated IDs, and `change_bench.cr`, compiling 10,000 rules and
+changing a tree's shape, each timed with its prepare, which the others leave
+out.
 
-| Run            | Parse | Rules    | Inspect | Misses   | Load     | List     |
-| -------------- | ----- | -------- | ------- | -------- | -------- | -------- |
-| A-2026-11-02   | 4 µs  | 20 ms    | —       | —        | —        | —        |
-| B-2026-11-13   | 5 µs  | 35 ms    | 244 ms  | 65–90 ms | 23–25 ms | 41–52 s  |
-| B-2026-11-13-2 | 5 µs  | 15–24 ms | 6 ms    | 30–52 ms | 15–25 ms | 6–14 ms  |
-| A-2026-11-15   | 7 µs  | 24 ms    | 3 ms    | 42–76 ms | 31–51 ms | 18–30 ms |
+| Run            | Parse | Rules    | Inspect | Misses   | Load     | List     | Compile    | Clear | Keyed    |
+| -------------- | ----- | -------- | ------- | -------- | -------- | -------- | ---------- | ----- | -------- |
+| A-2026-11-02   | 4 µs  | 20 ms    | —       | —        | —        | —        | —          | —     | —        |
+| B-2026-11-13   | 5 µs  | 35 ms    | 244 ms  | 65–90 ms | 23–25 ms | 41–52 s  | —          | —     | —        |
+| B-2026-11-13-2 | 5 µs  | 15–24 ms | 6 ms    | 30–52 ms | 15–25 ms | 6–14 ms  | —          | —     | —        |
+| A-2026-11-15   | 7 µs  | 24 ms    | 3 ms    | 42–76 ms | 31–51 ms | 18–30 ms | —          | —     | —        |
+| A-2026-11-21   | 8 µs  | 25–32 ms | 3 ms    | 45–81 ms | 17–34 ms | 18–56 ms | —          | —     | —        |
+| A-2026-11-21-2 | 7 µs  | 16–24 ms | 4 ms    | 38–66 ms | 19–32 ms | 19–46 ms | 4.9 s      | 1.4 s | 249 ms   |
+| A-2026-11-21-3 | 7 µs  | 18 ms    | 3 ms    | 36–54 ms | 13–25 ms | 21–33 ms | 150–163 ms | 7 ms  | 14–24 ms |
 
 Parse is per rule; Rules is the run of 10,000 rules on 11,000 nodes; Inspect is
 `inspect source 'method'` there, cut at 1,000 lines, and Misses its three
 `--misses` questions on single nodes; Load and List are loading the list of
-20,000 items and `inspect source 'item'` on it. A dash is a bench not run yet.
-Times vary by a third from run to run.
+20,000 items and `inspect source 'item'` on it; Compile, Clear and Keyed are
+`change_bench.cr`'s prepare of 10,000 rules reading an attribute none writes,
+its run of `items: empty` on that list, and of a keyed child built on each of
+its items, none with an ID. A dash is a bench not run yet. Times vary by a third
+from run to run.
 
 A-2026-11-02: on reference machine (A), before the CSS-like syntax. A
 dump-shaped tree (3,000 types, about 100,000 nodes, 4.5 MB) with five rules took
@@ -77,6 +87,41 @@ A-2026-11-15: on A, after the CTT rename, which changed nothing in a run since
 B-2026-11-13-2. Inspect on 10,000 rules took half B's time, but A is slower than
 B single-threaded elsewhere: the run, the misses and loading took about one and
 a half times B's, the list's inspect two to three times.
+
+A-2026-11-21: on A, after the source gaps, against A-2026-11-15's commit built
+and run alongside. Nothing slowed: a whole list bench took 142 ms at the median
+against 155, the misses 182 ms against 178. The list's inspect had read twice
+its time, but only because a collection pause landed in it: the new tree ID
+check, built when a tree's duplicate IDs became an error, made 12 MB of garbage
+on 20,000 items, a hash and arrays per node. It now walks the tree without
+collecting, at 0.3 ms instead of 1 to 2.5 ms and nothing allocated, and loading
+allocates less than before. A pause still moves between a bench's stages from
+run to run, so compare a bench's sum, not one figure.
+
+A-2026-11-21-2: on A, after a Crystal review's hot-path fixes. Matching no
+longer builds the text of a missed compound per candidate, only `inspect` does;
+an attribute selector converts its expected value once, its matcher an enum; a
+name's number is remembered as written, so a lookup builds no key; and
+descendants are walked with a stack instead of arrays built per level, the index
+dropping removed nodes in one pass. Medians of six runs: the 10,000 rules 18 ms
+against 28, the misses summed 144 ms against 182, the list bench summed 133 ms
+against 142. Over ten list runs, its inspect took 20 ms at the median with given
+IDs, against 30, and 32 with generated ones, as before; one run in ten put a 51
+ms pause in a load.
+
+A-2026-11-21-3: on A, after a C engineer's review found three paths quadratic on
+a dump-sized tree, none of which the benches ran, now `change_bench.cr`, its
+before figures A-2026-11-21-2's code. Compiling 10,000 rules that read an
+attribute no rule writes took 4.9 s, the order warnings searching every step per
+read; grouped by attribute, 150 to 163 ms, about half of it parsing. Clearing a
+list of 20,000 items took 1.4 s, each node searched for in the tree and the
+index one by one; batched, 7 ms. A keyed build on 20,000 items without an ID
+took 249 ms, every rename searching all nodes without one, which shared the name
+index's empty key; left out of it, 14 ms. Writing now streams the JSON into a
+file renamed over the export, and a tree without refs builds no ref IDs. Left as
+they are: a keyed entry searches its node's children, which costs only when many
+rules key one huge list, and blocks nested some 10,000 deep overflow the
+parser's stack, where sheets nest a few.
 
 ## Still to come
 

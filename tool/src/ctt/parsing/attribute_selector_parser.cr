@@ -27,26 +27,28 @@ module Ctt::Parsing
       operand = parse_operand(matcher)
       cursor.expect(close)
 
-      Selectors::AttributeSelector.new(field.text, open.position, matcher.text, operand)
+      Selectors::AttributeSelector.new(field.text, open.position, matcher, operand)
     end
 
     # `<attr-matcher>`
-    private def read_attr_matcher(close : TokenKind) : Token
-      matcher = cursor.current
-      if Selectors::AttributeSelector::RANGES.includes?(matcher.text)
-        raise Diagnostics::NotSupportedError.new(matcher.position, matcher.text)
+    private def read_attr_matcher(close : TokenKind) : Selectors::AttributeMatcher
+      token = cursor.current
+      if Selectors::AttributeSelector::RANGES.includes?(token.text)
+        raise Diagnostics::NotSupportedError.new(token.position, token.text)
       end
 
-      unless Selectors::AttributeSelector::MATCHERS.includes?(matcher.text)
+      matcher = Selectors::AttributeMatcher.from_text?(token.text)
+      unless matcher
         expected = "'=', '^=', '$=', '*=', '~=' or '#{Symbols::TEXTS[close]}'"
-        raise ExpectedError.new(matcher.position, expected, cursor.describe(matcher))
+        raise ExpectedError.new(token.position, expected, cursor.describe(token))
       end
-
       cursor.advance
+
+      matcher
     end
 
     # `<operand>`; a computed one, `(...)`, isn't built yet.
-    private def parse_operand(matcher : Token) : Syntax::Value
+    private def parse_operand(matcher : Selectors::AttributeMatcher) : Syntax::Value
       operand = cursor.current
       raise Diagnostics::NotSupportedError.new(operand.position, "(…)") if operand.kind.left_paren?
 

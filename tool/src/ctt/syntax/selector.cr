@@ -85,7 +85,8 @@ module Ctt::Syntax
         return simple_selector.failure(node)
       end
 
-      target, at = unmatched(compounds.size - 1, node) || return nil
+      at = unmatched(compounds.size - 1, node) || return nil
+      target = at == 0 ? ROOT : compounds[at - 1].to_s
 
       miss(target, compounds[at].combinator)
     end
@@ -104,9 +105,11 @@ module Ctt::Syntax
     end
 
     # The compounds before `index` against the nodes `node`, which matched
-    # the compound at `index`, joins by its combinator. What missed last, if
-    # nothing matched, and the index of the compound whose combinator tried it.
-    private def unmatched(index : Int32, node : Domain::Node, from : Domain::Node? = nil) : {String, Int32}?
+    # the compound at `index`, joins by its combinator. If nothing matched,
+    # the index of the compound whose combinator tried last: what missed is
+    # the compound before it, or the root at 0. Matching runs it per
+    # candidate, so it builds no text.
+    private def unmatched(index : Int32, node : Domain::Node, from : Domain::Node? = nil) : Int32?
       combinator = compounds[index].combinator
       return unmatched_root(node, combinator, from) if index == 0
 
@@ -114,15 +117,15 @@ module Ctt::Syntax
     end
 
     # Opening the selector, `>` steps from `from`, or from the root.
-    private def unmatched_root(node : Domain::Node, combinator : Child, from : Domain::Node?) : {String, Int32}?
-      node.owner.same?(from) ? nil : {ROOT, 0}
+    private def unmatched_root(node : Domain::Node, combinator : Child, from : Domain::Node?) : Int32?
+      node.owner.same?(from) ? nil : 0
     end
 
     private def unmatched_root(
       node : Domain::Node,
       combinator : Descendant | Cross,
       from : Domain::Node?,
-    ) : {String, Int32}?
+    ) : Int32?
       nil
     end
 
@@ -133,9 +136,9 @@ module Ctt::Syntax
       node : Domain::Node,
       combinator : Descendant,
       from : Domain::Node?,
-    ) : {String, Int32}?
+    ) : Int32?
       compound = compounds[index - 1]
-      unmatched = {compound.to_s, index}
+      unmatched = index
       below = node
       while owner = below.owner
         if compound.matches?(owner) && holds?(compound, below)
@@ -155,10 +158,10 @@ module Ctt::Syntax
       node : Domain::Node,
       combinator : Child,
       from : Domain::Node?,
-    ) : {String, Int32}?
+    ) : Int32?
       compound = compounds[index - 1]
       owner = node.owner
-      return {compound.to_s, index} unless owner && compound.matches?(owner) && holds?(compound, node)
+      return index unless owner && compound.matches?(owner) && holds?(compound, node)
 
       unmatched(index - 1, owner, from)
     end
@@ -170,9 +173,9 @@ module Ctt::Syntax
       node : Domain::Node,
       combinator : Cross,
       from : Domain::Node?,
-    ) : {String, Int32}?
+    ) : Int32?
       compound = compounds[index - 1]
-      unmatched = {compound.to_s, index}
+      unmatched = index
       part = compound.pseudo_node || return unmatched
       node.referring(part.name).each do |referrer|
         next unless compound.matches?(referrer)

@@ -20,7 +20,10 @@ module Ctt::Domain
     # A ref names a node by its ref ID, which names one node, as a node's
     # children each have their own ID; a list of refs is a map keyed by it,
     # each node once, and a ref naming nothing is dropped, as `none` would.
+    # Every node's ref ID is built only when some node type has a ref.
     private def resolve_references : Nil
+      return if nodes.all?(&.node_type.references.empty?)
+
       by_id = nodes.index_by(&.ref_id)
       nodes.each do |node|
         node.node_type.references.each_key do |field|
@@ -137,25 +140,32 @@ module Ctt::Domain
       node
     end
 
-    # The node keeps its place in `nodes`, so indexes stay as they were.
-    private def detach(node : Node) : Nil
-      node.self_and_descendants.each(&.attached=(false))
-      owner = node.owner || return
-      attribute = node.attribute || return
-      owner.children.delete(node)
-      owner.children_changed
-      return owner.json.delete(attribute) unless node.item
-
-      owner.keep_numbers(attribute)
-      owner.json[attribute]?.try(&.as_a?).try(&.reject! { |entry| entry.as_h?.try(&.same?(node.json)) })
+    # Takes child nodes out of the tree for good, as `remove()`, `empty` or
+    # `none` does: detached, and dropped from every ref naming them or a
+    # node under them. They keep their place in `nodes`, so indexes stay as
+    # they were.
+    def remove(nodes : Array(Node)) : Nil
+      nodes.each { |node| node.self_and_descendants.each(&.attached=(false)) }
+      nodes.group_by { |node| {node.owner, node.attribute} }.each do |(owner, attribute), taken|
+        detach(owner, attribute, taken) if owner && attribute
+      end
+      nodes.each { |node| node.self_and_descendants.each(&.unreference) }
     end
 
-    # Takes a child node out of the tree for good, as `remove()`, `empty` or
-    # `none` does: detached, and dropped from every ref naming it or a node
-    # under it.
-    def remove(node : Node) : Nil
-      detach(node)
-      node.self_and_descendants.each(&.unreference)
+    # One attribute's nodes out of their owner, its lists searched once for
+    # all of them, as clearing a dump-sized list needs. The numbers are kept
+    # once the first is out, as they were when nodes went one by one.
+    private def detach(owner : Node, attribute : String, taken : Array(Node)) : Nil
+      first = taken.first
+      owner.children.delete(first)
+      owner.children_changed
+      return owner.json.delete(attribute) unless first.item
+
+      owner.keep_numbers(attribute)
+      gone = taken.to_set(&.object_id)
+      owner.children.reject! { |child| gone.includes?(child.object_id) }
+      entries = taken.to_set(&.json.object_id)
+      owner.json[attribute]?.try(&.as_a?).try(&.reject! { |entry| entry.as_h?.try { |json| entries.includes?(json.object_id) } || false })
     end
 
     # Only what the node type declares is read; a `null` is missing.
