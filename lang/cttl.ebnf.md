@@ -225,7 +225,9 @@ operand         ::= STRING | NUMBER | "true" | "false" | "(" value ")" ;
      a node type's name                 none
    A node type's name is short for `:source-type(NAME)`, on a target node
    only; a pseudo-extension of the language's own wins it, so `:source-type(root)`
-   reaches a node type named `root`. */
+   reaches a node type named `root`. A complex selector inside `:is()` or
+   `:not()` ends at the node, its ancestors leading down to it, never at a
+   pseudo-node, as in CSS. */
 pseudo-extension ::= ":" NAME [ "(" pseudo-argument ")" ] ;
 pseudo-argument ::= selector-list | attribute-selector | NUMBER [ "of" selector-list ] ;
 

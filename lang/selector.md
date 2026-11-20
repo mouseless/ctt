@@ -325,6 +325,18 @@ Functions never select: a selector reads attributes, and a function only gives a
 value. Order is free within a compound selector; `.a.b` and several brackets
 mean "and", `:is(.a, .b)` "or".
 
+`:is()` and `:not()` take paths, as CSS's do: a complex selector inside one ends
+at the node, its ancestors leading down to it, while `:has()` starts at the
+node. As in CSS, a path never ends at a pseudo-node, a
+[syntax error](errors.md#syntax-error):
+
+```css
+parameter:is(class.entity method)     /* as class.entity method parameter */
+parameter:is(method#delete > *, #id)  /* a delete's, or any named id */
+parameter:not(class.entity method)    /* any but an entity's method's */
+method:is(class::methods)             /* error: ends at a pseudo-node */
+```
+
 ### Pseudo-extensions
 
 Every short selector has a long form, a pseudo-extension, spaces allowed but not
@@ -346,7 +358,10 @@ pseudo-extension's argument depends on its name:
 | `:attr(...)`              | an attribute selector, | as `[...]`              |
 |                           | spaces allowed         |                         |
 | `:rel(x)`                 | a relation's name      | as `..x`                |
-| `:is(...)`, `:not(...)`   | selectors              | any of them, or none    |
+| `:is(...)`                | selectors, each ending | any of them             |
+|                           | at the node            |                         |
+| `:not(...)`               | selectors, each ending | none of them            |
+|                           | at the node            |                         |
 | `:has(...)`               | selectors, relative to | a node with a match     |
 |                           | the node               | under it                |
 | `:source-type(x)`, or     | a node type's name     | a target node whose     |

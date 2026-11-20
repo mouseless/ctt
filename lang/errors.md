@@ -781,6 +781,8 @@ sheet: the errors before it stand, and nothing it leaves open is one.
   entity: auto;
   class. entity { dangerous: auto; }
   class { ui-route.path: "x"; }
+  class::methods.initializer { dangerous: auto; }
+  method:is(class::methods) { dangerous: auto; }
   class {
 }
 ```
@@ -800,6 +802,8 @@ main.ctts:11:11: error: 'class' names a node type already; 'method&' can't add o
 main.ctts:12:3: error: a declaration goes in a rule's block [syntax-error]
 main.ctts:13:10: error: expected a name right after '.' [syntax-error]
 main.ctts:14:19: error: expected ':', found '.' [syntax-error]
+main.ctts:15:17: error: expected '{', found '.' [syntax-error]
+main.ctts:16:18: error: ':is()' ends at a node, not at '::methods' [syntax-error]
 ```
 
 Write what the message expects where it points:
@@ -819,6 +823,8 @@ Write what the message expects where it points:
   class { entity: auto; }
   class.entity { dangerous: auto; }
   class { ui-route: { path: "x"; } }
+  class > method.initializer { dangerous: auto; }
+  method:is(class > *) { dangerous: auto; }
   class {}
 }
 ```

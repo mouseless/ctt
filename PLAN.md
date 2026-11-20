@@ -3,9 +3,9 @@
 The item in progress, from the language maturization milestone of
 [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** Spec now, built later, from `:is()` taking paths, top to
-bottom, easiest first: write each into lang/, stopped for review, then add it to
-the ROADMAP item named with it.
+**Pick up here:** Spec now, built later, from position content, top to bottom,
+easiest first: write each into lang/, stopped for review, then add it to the
+ROADMAP item named with it.
 
 Parked 2026-11-19 without a grammar probe run: hashes, hash writes and
 addresses, `attr()`, `keys()` and import blocks are built, and no probe task
@@ -24,9 +24,6 @@ plugins.
 Written into lang/ now, then added to the ROADMAP item named with each, which
 builds it:
 
-- [ ] `:is()` takes paths, as CSS's does: a complex selector inside it ends at
-  the node, its ancestors leading down to it, while `:has()` starts at the node:
-  `input:is(:type#report-page-sample :method#with :parameter)` (ctt: Selectors).
 - [ ] Position content: `content()` gives the value a position holds, a
   source's content: `content: content() ...;` (ctt: Build the Target).
 - [ ] Mapped values: a map rule gives values too, a position per value, holding

@@ -249,7 +249,8 @@ hash as an object (export.md's File), `locale::texts` a locale's file.
 
 What the domain and REST sheets lean on most ([selector.md](lang/selector.md)):
 
-- `:not()`, `:has()` and `:is()`
+- `:not()`, `:has()` and `:is()`, as
+  [Pseudo-extensions](lang/selector.md#pseudo-extensions) has them
 - attribute selectors' range matchers (`[value>=100]`) and computed operands
   (`[id$=(var(--command-suffix))]`)
 - `:source-type()` on target nodes (`button:method`)
