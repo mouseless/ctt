@@ -151,8 +151,7 @@ The first three relations above:
           "$role": "locatable",
           "$opposite": ["queriedBy", "query"]
         }
-      },
-      "required": ["keys"]
+      }
     }
   }
 }

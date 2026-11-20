@@ -19,10 +19,6 @@ plugins.
 
 ### Closing
 
-- [ ] Extension consistency: extension.md's prose, samples and JSON Schema
-  blocks agree; e.g. Marks' JSON Schema has a `hidden` mark its sample lacks.
-- [ ] lang/agents/unbuilt.md isn't kept in step for now: bring it back in line
-  with the pages before the gate.
 - [ ] Docs consistency: the spec versus corpus gate on the running cases
   (.agents/specific.md, "Parking"), findings reported first, then fixed as
   specs, then code.

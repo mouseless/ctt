@@ -43,6 +43,7 @@ mark ──┬──────────────────────
     entity: mark?;
     route: mark(string)?;
     keywords: mark(string)*;
+    hidden: mark(false);
   }
 }
 ```
@@ -59,7 +60,8 @@ mark ──┬──────────────────────
         "route": { "$ref": "#/$defs/$Mark", "type": "string" },
         "keywords": { "type": "array", "items": { "$ref": "#/$defs/$Mark", "type": "string" } },
         "hidden": { "$ref": "#/$defs/$Mark", "default": false }
-      }
+      },
+      "required": ["hidden"]
     }
   }
 }
@@ -140,11 +142,11 @@ type, or with `any`, which takes a node of any type, the rule naming which:
       "properties": {
         "uiData": { "$ref": "#/$defs/UiData" },
         "extras": { "type": "array", "items": { "$ref": "#/$defs/$Any" } }
-      },
-      "required": ["extras"]
+      }
     },
     "UiData": {
-      "properties": { "visible": { "type": "boolean", "default": true } }
+      "properties": { "visible": { "type": "boolean", "default": true } },
+      "required": ["visible"]
     },
     "Badge": {
       "properties": { "text": { "type": "string" } },

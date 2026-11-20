@@ -27,9 +27,10 @@ fenced as `cttl unbuilt`, runs today.
   at a block's top level is the root's: `@target schema { pages: page*; }`
 - in a `@source schema`, inline JSON Schema (a block starting with a string),
   and a node type inside another, named after both: `column` inside `data-table`
-  is `data-table--column`
-- several imported schemas merging by key (today the last wins), and a single
-  child node merging key by key
+  is `data-table--column`, or nested in a schema file's `$defs`
+- a schema file's `$` types but `$Mark` and `$Ref`
+- several imported schemas merging by key (today the last wins), a single child
+  node merging key by key, and `attr()` reading a generated ID
 - relations' errors: a to-one given several nodes is `too-many-nodes`, a node of
   another type `wrong-node-type`, a role clashing with the far end's attribute
   `role-conflict`.
@@ -50,21 +51,21 @@ fenced as `cttl unbuilt`, runs today.
 
 ## Selectors
 
-| Selector                                   | Matches                                          |
-| ------------------------------------------ | ------------------------------------------------ |
-| `[rank>=1]`, `<`, `<=`, `>`                | compares numbers                                 |
-| `[label=(attr(name))]`, `#(var(--x))`      | an operand or ID computed from the rule's node   |
-| `:is(.a, .b)`, `:not(...)`                 | any of them, none of them                        |
-| `:has(> parameter)`                        | a node with a match under it                     |
-| `:root`, `:scope`                          | the tree's top node, the rule's own              |
-| `method.initializer ~ method`              | later siblings; source nodes only                |
-| `class..label`, `:rel(label)`              | has the relation                                 |
-| `class::label -> property`                 | across a relation                                |
-| `class::keys(:first-child)`                | a list's positions passing, `::x` alone a place  |
-| `method:first-child`                       | first in its owner's list; a non-list, one item  |
-| `:last-child`, `:only-child`               | last or only in its list                         |
-| `:nth-child(2 of .a)`, `:nth-last-child()` | nth in its list, from 1, of those matching `.a`  |
-| `:method`, `:source-type(method)`          | on a target: a node whose source is a method     |
+| Selector                                   | Matches                                                   |
+| ------------------------------------------ | --------------------------------------------------------- |
+| `[rank>=1]`, `<`, `<=`, `>`                | compares numbers                                          |
+| `[label=(attr(name))]`, `#(var(--x))`      | an operand or ID computed from the rule's node            |
+| `:is(class.entity method)`, `:not(...)`    | a path ending at the node: any of them, none              |
+| `:has(> parameter)`                        | a node with a match under it, starting at it              |
+| `:root`, `:scope`                          | the tree's top node, the rule's own                       |
+| `method.initializer ~ method`              | later siblings; source nodes only                         |
+| `class..label`, `:rel(label)`              | has the relation                                          |
+| `class::label -> property`                 | across a relation                                         |
+| `class::keys(:first-child)`                | a list's or hash's positions passing, `::x` alone a place |
+| `method:first-child`                       | first in its owner's list; a non-list, one item           |
+| `:last-child`, `:only-child`               | last or only in its list                                  |
+| `:nth-child(2 of .a)`, `:nth-last-child()` | nth in its list, from 1, of those matching `.a`           |
+| `:method`, `:source-type(method)`          | on a target: a node whose source is a method              |
 
 On a target, every subtype selector reads the node's source; `~` there is
 `source-only-selector`, and `:source-type()` on a source node
@@ -72,31 +73,35 @@ On a target, every subtype selector reads the node's source; `~` there is
 
 ## Declarations
 
-| Declaration              | Effect                                                       |
-| ------------------------ | ------------------------------------------------------------ |
-| `@error "text";`         | fails the run on each node matched, after its pass; no order |
-| `content: button;`       | gives the place a node sits in                               |
-| `title: "x" !default;`   | only while the attribute is empty                            |
-| `--page-name: attr(id);` | a custom property, for `var()`                               |
-| `value: { "rows": 10 };` | JSON, for `json` or a node built from it                     |
+| Declaration                     | Effect                                                       |
+| ------------------------------- | ------------------------------------------------------------ |
+| `@error "text";`                | fails the run on each node matched, after its pass; no order |
+| `class::note { content: "x"; }` | a pseudo-node's place; on the source, `note: "x";`           |
+| `title: "x" !default;`          | only while the attribute is empty                            |
+| `--page-name: attr(id);`        | a custom property, for `var()`                               |
+| `value: { "rows": 10 };`        | JSON, for `json` or a node built from it                     |
 
 ## Functions
 
 ### Calls
 
-| Function                                                     | Gives                                               |
-| ------------------------------------------------------------ | --------------------------------------------------- |
-| `select()` anywhere else                                     | nodes, merging as a list; never warns `reads-later` |
-| `attr(name)`, `attr(id of attr(class))`, `attr(x, fallback)` | an attribute, of `:scope` or the node after `of`    |
-| `var(--x)`                                                   | a custom property, inherited by descendants         |
-| `kebab()`, `snake()`, `camel()`, `pascal()`, `constant()`    | the text in that case                               |
-| `title()`, `sentence()`, `uppercase()`, `lowercase()`        | the text in that case                               |
-| `plural()`, `singular()`                                     | the last word plural or singular, English rules     |
-| `words()`, `split(text, separator)`                          | the words, or the parts between separators          |
-| `replace(text, a, b)`, `replace-all(text, a, b)`             | the first or every `a` made `b`                     |
-| `concat(...)`, `join(list, separator)`                       | texts or lists in a row; one text of a list         |
-| `first()`, `last()`, `nth(list, n)`                          | an item, from 1; none when missing                  |
-| `without(list, items...)`                                    | the rest of the list, in order                      |
+| Function                                                  | Gives                                                              |
+| --------------------------------------------------------- | ------------------------------------------------------------------ |
+| `select()` anywhere else                                  | nodes, merging as a list; never warns `reads-later`                |
+| `attr(id of attr(class))`                                 | an attribute of the node after `of`                                |
+| `content()`                                               | what the rule reads from: a target's source, a source rule's place |
+| `key(content())`, `value(content())`                      | a hash entry's key or value; `key(node)` a node's ID               |
+| `var(--x)`                                                | a custom property, inherited by descendants                        |
+| `kebab()`, `snake()`, `camel()`, `pascal()`, `constant()` | the text in that case                                              |
+| `title()`, `sentence()`, `uppercase()`, `lowercase()`     | the text in that case                                              |
+| `plural()`, `singular()`                                  | the last word plural or singular, English rules                    |
+| `words()`, `split(text, separator)`                       | the words, or the parts between separators                         |
+| `without-words(text, words...)`                           | the text without those of its words                                |
+| `replace(text, a, b)`, `replace-all(text, a, b)`          | the first or every `a` made `b`                                    |
+| `concat(...)`, `join(list, separator)`                    | texts or lists in a row; one text of a list                        |
+| `first()`, `last()`, `nth(list, n)`                       | an item, from 1; none when missing                                 |
+| `distinct(list)`, `insert(list, position, item)`          | each value once; the item put at the position                      |
+| `without(list, items...)`                                 | the rest of the list, in order                                     |
 
 A text function applied to a list maps over it, and `words()` and `split()`
 flatten. `attr()` reads what earlier orders left, so
@@ -121,6 +126,17 @@ first:
 Map rules fill a target node's lists with source nodes, each item a child node
 attached to its source; target rules then give the target nodes their types and
 values, their selectors, `attr()` and `select()` reading the source.
+
+A hash given to a node list makes a node per hash entry, its key the ID and
+`content()` its value. Values, or nodes given to a hash, make a position per
+value or node, attached to it and empty until a target rule's `content:` fills
+it, a `required-missing` error at the end if none does. A rule on `::x` alone
+runs once per position:
+
+```cttl unbuilt
+@map    { locale { texts: select(:root ::l); } }                         /* a position per value */
+@target { locale::texts { content: content() lowercase(content()); } }   /* key, value */
+```
 
 A node a target rule builds, as `page { component: query-page; }` does, takes
 its parent's source, unless a map rule maps it another; so does a required child
