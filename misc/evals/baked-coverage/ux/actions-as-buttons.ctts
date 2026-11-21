@@ -9,8 +9,8 @@
 //   :root {
 //     l:
 //       "confirm-message" "Are you sure?",
-//       "save-button" "Save",
-//       "cancel-button" "Cancel";
+//       "save-label" "Save",
+//       "cancel-label" "Cancel";
 //   }
 // }
 // @target !theme {
@@ -43,10 +43,10 @@
 //   button:method:has(> parameter) > button--dialog { form: simple-form; }
 //   ::submit > button { severity: "primary"; }
 //   ::submit > button:method.api-action([http-method="DELETE"]) { severity: "danger"; }
-//   form-page::submit > button { label: select(:root > #save-button); }
+//   form-page::submit > button { label: select(:root > #save-label); }
 //   button > button--dialog { cancel: auto; }
 //   ::cancel > button {
-//     label: select(:root > #cancel-button);
+//     label: select(:root > #cancel-label);
 //     variant: "text";
 //     action: none;
 //   }
@@ -58,16 +58,22 @@
 // waits for: excluding by an ancestor (U11): the icons skip buttons inside a
 // form page
 
-// waits for: map and target rules, a named position (U10), content, selected
-// values: a form page's title gets a back button for its own method, labeled
-// Back, redirecting back
+// waits for: map and target rules, content, selected values, a method's
+// ui-action (above)
+// /* a form page's title gets a back button for its own method, labeled Back,
+//    redirecting back; the method's alias named back stands in for it, as
+//    baked drills back under the method */
 // @source !theme {
-//   :root { l: "back-button" "Back"; }
+//   :root { l: "back-label" "Back"; }
+//   method.ui-action { aliases: "back"; }
+// }
+// @map !theme {
+//   form-page page-title { actions: select(> alias#back); }
 // }
 // @target !theme {
-//   form-page page-title::actions(back) {
+//   form-page page-title::actions(#back) {
 //     content: button {
-//       label: select(:root > #back-button);
+//       label: select(:root > #back-label);
 //       variant: "text";
 //       action: local-action { composable: "useRedirect"; options: { "back": true }; }
 //     }

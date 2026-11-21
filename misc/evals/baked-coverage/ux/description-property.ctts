@@ -12,7 +12,7 @@
 // waits for: map and target rules, content, selected values, the text
 // functions, !default
 // @source !theme {
-//   property.ui-description { l: "dialog-button" title(attr(name)); }
+//   property.ui-description { l: "dialog-label" title(attr(name)); }
 // }
 // @target !theme {
 //   fieldset::fields > fieldset--field:property.ui-description { wide: true; }
@@ -21,7 +21,7 @@
 //   data-table::columns > data-table--column:property.ui-description::content !+10 { content: dialog; }
 //   dialog:property.ui-description::open > button {
 //     icon: "pi pi-eye";
-//     label: select(> #dialog-button);
+//     label: select(> #dialog-label);
 //   }
 //   dialog:property::content > * { data: context-data !default { key: "parent"; } }
 // }

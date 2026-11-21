@@ -22,8 +22,6 @@ sheets that wait for its answer, most first.
 - **U2 (4)** Positions in an order, by an orderable key such as `ui-data`'s
   `order`.
 - **U13 (2)** Reactions: reload and show, on an event or when a value changes.
-- **U10 (2)** A named position: a form page title's back button, told from its
-  other actions by its name, `back`.
 - **U15 (2)** A component extending another: `PageSize` is a `Select`, `MyText`
   a `Text`.
 - **U8 (1)** Node type name patterns: a data table goes in any `*-panel` or

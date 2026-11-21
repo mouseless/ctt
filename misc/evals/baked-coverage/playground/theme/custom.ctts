@@ -14,12 +14,12 @@
 // waits for: map and target rules, selected values
 // /* CSV export settings */
 // @source !theme {
-//   :root { l: "export-button" "Export as CSV"; }
+//   :root { l: "export-label" "Export as CSV"; }
 // }
 // @target !theme {
 //   data-table:method {
 //     export-options: {
-//       button-label: select(:root > #export-button);
+//       button-label: select(:root > #export-label);
 //       formatter: "useCsvFormatter";
 //       append-parameters: true;
 //       parameter-separator: "_";
