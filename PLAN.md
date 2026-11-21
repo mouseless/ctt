@@ -3,8 +3,9 @@
 The item in progress, from the language maturization milestone of
 [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** Families (U16), the first task. No grammar probe at the
-last parking: planning only, no built behaviour changed.
+**Pick up here:** Families (U16), the first task. No grammar probe at the last
+parking: its one built change, `->` across the parent, no probe task reaches
+yet; the next run extends a task to reach it, as E and B2 did.
 
 ## ctt: Target Gaps
 
