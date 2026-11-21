@@ -3,281 +3,132 @@
 Can sheets replace baked's conventions? Every baked feature whose code uses
 conventions, written as sheets with the language as
 [specified](../../../lang/README.md), against baked v1.10.1 (`../baked`). Each
-feature's C# and its tests are read, so a sheet matches what the feature does,
-not its name. Once the corpus in `lang/specs/` holds all of it, this folder
-goes.
+feature's C# and tests are read, so a sheet matches what the feature does, not
+its name. The folder goes once the corpus in `lang/specs/` holds all of it.
 
 ## UI questions
 
-What the UI sheets need from the spec of map and target rules (the roadmap's
-"Target Gaps").
+What the UI sheets wait for from map and target rules; a commented-out rule
+names the question it waits for. Each question's number counts the places in the
+sheets that wait for its answer, most first.
 
-- **U2** Positions in an order: columns and inputs sort by an orderable key,
-  such as `ui-data`'s `order`; a map rule fills positions in `select()`'s order.
-- **U4** Data built from a list or an object's entries: a nav link's params,
-  one parent data per `ui-route` param; an enum's options, one label and value
-  per enum value.
-- **U5** A single position's selector, after a map rule drilled it to
-  another member: the spec hints to move it to the owner, but
-  `column::content(:type.ui-route)` tests the drilled type, not the column's
-  property.
-- **U6** Grouping positions by a value: a tabbed page has a tab per group
-  name its GET actions carry (`Group`'s Tab), each holding those actions. The
-  real case `group-by` was left out for; the sheets write a stand-in
-  `group-by(nodes, key)`.
-- **U8** Node type name patterns: ListIsDataTable places its data table in any
-  `*-panel` or `*-container`; segments never match partially, so the sheet
-  lists them, `:is(data-panel, data-container)`.
-- **U10** A named position: a form page's title gets a back button for the
-  page's own method, told from its other actions by its name, `back`.
-- **U11** Excluding by an ancestor: ActionsAsButtons' icons skip buttons inside
-  a form page; `:not()` selects members, not where a component sits.
-- **U12** Routes: baked's pages come from routes, its theme's option, not from
-  members. A route has a path (`/parents/[id]`, the page file's path), a title,
-  description and icon, a section, a parent, side menu and header entries, and a
-  page builder: a menu listing other routes, or a type or method with its page
-  component. The language names a page after its member and has no routes.
-  Routes also build the app (`app.json`: an error page with safe links, an
-  inline error) and the default layout's side menu and header, so the language
-  needs an `app` root besides `page` and `layout`, and routes to select (a
-  `route` source node type in theme/default.ctts).
-- **U13** Reactions: a fieldset reloads when `update` is published, a data
-  table on its action column's events, a paginator when the page context
-  changes; baked has reload and show, on an event or when a value changes.
-- **U15** A component extending another: `PageSize` is a `Select` and `MyText` a
-  `Text`, each rendered by its own Vue component with the base's props and some
-  of its own; a target schema has no form for it.
-- **U16** Node type families: nothing groups node types (a page's component,
-  every panel; U8, U15). Unions are in the docs, `a | b` of node types and data
-  types alike ([attribute.md](../../../lang/attribute.md#values)), unions not
-  inheritance (decided 2026-11-08), but a named one a field can refer to isn't:
-  `inline-data: string | json | boolean | number;` and
-  `data: inline-data | remote-data | computed-data | composite-data;`.
-
-### Open spec questions
-
-From the earlier slots and nodes design, now map and target rules, beside the UI
-questions above:
-
-- `group-by` in slots is left out until a real case appears: the coverage check
-  found one, a tabbed page's tabs (U6 above).
-- Scoped slot props: Vue slots hand data to their content (`#body="{ data }"`).
-  Could slot props replace the parent context data's `prop: "row."` and `prop:
-  "data."` strings, and how would a sheet name them?
-- Composites: with list slots (the action column's items slot is `slots;`),
-  several components share a slot directly, as the data-table actions column
-  does with its buttons. Is a composite still needed anywhere, or was it only a
-  workaround for single slots?
-- Typed slots aren't a Vue thing, nor any UI framework's: a component's own
-  sub-parts are configured through it, what PrimeVue calls pass-through (PT).
-  baked agrees: a data table's columns, a form's inputs, a page's tabs and
-  contents are records inside their owner's schema, holding a real component
-  only in their content. So is a typed slot (`data-table::columns`,
-  `dialog::open`) really a part, a PT-like nested definition configured through
-  its owner, with only untyped slots being slots? (2026-11-02; baked's PT PBI
-  says yes)
-- A required slot with a default component, next to the missing-component
-  placeholder.
-- The coverage check drills a column's, field's and input's content to its
-  member's type with a `slots` rule, for baked's property-then-type component
-  lookup; should that drill be automatic, as baked's will be?
+- **U12 (8)** Routes: pages, `app.json` and the default layout's menus come from
+  routes, not members.
+- **U6 (7)** Grouping positions by a value: a tabbed page's tab per group name
+  its GET actions carry; the sheets write a stand-in `group-by(nodes, key)`.
+- **U17 (7)** Data in any attribute: a literal where `inline-data` stands, and a
+  less verbose `computed-data`.
+- **U5 (5)** A drilled position's selector, settled: the drill is a map rule,
+  type-level rules filter the position and property-level ones the owner
+  (Mapping's component resolution).
+- **U2 (4)** Positions in an order, by an orderable key such as `ui-data`'s
+  `order`.
+- **U4 (3)** Data built from a list or an object's entries: a nav link's params,
+  an enum's options.
+- **U13 (2)** Reactions: reload and show, on an event or when a value changes.
+- **U10 (2)** A named position: a form page title's back button, told from its
+  other actions by its name, `back`.
+- **U15 (2)** A component extending another: `PageSize` is a `Select`, `MyText`
+  a `Text`.
+- **U8 (1)** Node type name patterns: a data table goes in any `*-panel` or
+  `*-container`, listed as `:is(data-panel, data-container)`.
+- **U11 (1)** Excluding by an ancestor: buttons inside a form page skip their
+  icon.
+- **U16 (1)** Node type families: a named union a field can refer to.
 
 ## Layout
 
-It is a case, run by `make test` as `baked-coverage`:
+It is a case, run by `make test` as `baked-coverage`. A rule cttt runs today is
+live and hits a member of [model.json](model.json); any other is commented out,
+saying what it waits for.
 
 - [main.ctts](main.ctts) reads like baked's `MonolithRecipe`: after
-  [abstractions.ctts](abstractions.ctts) (Baked.Abstractions' attributes) and
-  [components.ctts](components.ctts) (what the Vue dump writes), it imports a
-  sheet per baked feature in the order baked registers them, in folders as
-  baked's (`coding-style/rich-entity.ctts` is `CodingStyle/RichEntity`).
-  Features with nothing for a sheet, or not written yet, are comments where they
-  would register.
-- In a feature's sheet, a rule cttt runs today is live, and every live rule
-  hits at least one member of [model.json](model.json). Any other is commented
-  out with `//`, saying what it waits for: a UI question above, an unbuilt
-  part of the spec, an attribute only a waiting rule gives, or a member the
-  slice lacks.
-- [abstractions.ctts](abstractions.ctts) declares baked's attributes in the
-  source schema: one with no properties is a mark, one with properties a child
-  node of its own node type.
-- [tree.yml](tree.yml) is what the live rules give: every member's attributes,
-  as baked's conventions would give them. It is a subset match, so a member
-  expecting some attributes doesn't catch an extra one.
-- As cttt grows, uncomment what now runs and extend `tree.yml`.
+  [abstractions.ctts](abstractions.ctts) and [components.ctts](components.ctts),
+  it imports a sheet per baked feature, in baked's order and folders
+  (`coding-style/rich-entity.ctts` is `CodingStyle/RichEntity`). A feature with
+  nothing for a sheet is a comment where it would register.
+- [abstractions.ctts](abstractions.ctts) declares Baked.Abstractions' attributes
+  in the source schema: one with no properties is a mark, one with properties a
+  child node.
+- [components.ctts](components.ctts) declares every component baked's generated
+  UI uses, with every prop it sets.
+- [tree.yml](tree.yml) is what the live rules give, a subset match, so an extra
+  attribute goes unnoticed.
 
 ## Scope
 
-- Anything using conventions is a candidate: the aim is to replace baked's
-  conventions with cttt as far as it goes. .NET specifics (service
+- Anything using conventions is a candidate; .NET specifics (service
   registration, NHibernate, Swagger, parts of API generation) stay in baked.
-- Relations and positions aren't in baked; sheets use them where they make a
-  convention smaller.
 - Sheets mimic baked as it is, quirks included: an HTTP method chosen by the
-  action's name, which commands overwrite with their class name, or a footer
-  clearing `UiData.Label` for every use. Simplifying comes when baked adopts
-  cttt (2026-11-02).
-- `label`, `id-property` and `initializer` are attributes in baked, but the
-  sheets reach "the member playing that part" as a relation, `::label ->`,
-  rather than selecting a type's members for it.
-- REST-specific computations come from the language's functions too, as cttt
-  has no plugins (2026-11-15): an action's `route` is an attribute a tier after
-  the conventions builds from its route parts, base route and route parameters
-  ([binding/rest.ctts](binding/rest.ctts)).
-- The KDL exports in the playground's `.baked/` folder are the acceptance check
-  for the REST and data-access attributes: baked will write them from cttt's
-  JSON output with its own export configuration, so every value a KDL shows
-  must be computable from `cttl`'s attributes and the model.
-- The UI's acceptance check is baked's generated UI in
-  `ui/playground/.baked/`: its `*.page.json` and `locale.*.json` are to come
-  straight out of cttt's `pages` and `locale` exports, so every value in them
-  must come from a rule. Content, not shape: baked's PBIs reshape the pages
-  (no schema and component distinction, real slots, literal inline data). The
-  layouts and `app.json` are checked the same way.
-
-## Baked's conventions
-
-| Area     | Folders          | Size                        | CTT target       |
-| -------- | ---------------- | --------------------------- | ---------------- |
-| Domain   | `business/`,     | about 70 `Set*`/            | source rules:    |
-| metadata | `coding-style/`, | `Add*Attribute` calls       | marks, child     |
-|          | `orm/`,          |                             | nodes, refs      |
-|          | `authorization/` |                             |                  |
-| REST API | `binding/`, and  | about 60                    | an API           |
-|          | the coding       | `IDomainModelConvention<…>` | vocabulary on    |
-|          | styles' API      | classes                     | the tree         |
-|          | rules            |                             | mechanism?       |
-| UI       | `ux/`, `theme/`, | about 270 `Add*`/           | map and target   |
-|          | `caching/`       | `Edit*Component` and        | rules            |
-|          |                  | `*Schema` calls             |                  |
-
-What the conventions' predicates read, most used first: attributes
-(`Has`/`TryGet`/`Get`, 300+), name suffixes and prefixes (`EndsWith`,
-`StartsWith`, `Contains`), a method's default overload, its parameters and
-return type, `IsAssignableTo` (the type hierarchy), `IsEnum`, nullability,
-generic type arguments, `IsPublic`/`IsStatic`/`IsAbstract`, default values. So
-the check also settles whether selectors need more than attribute selectors
-(assignability, attribute arguments).
+  action's name, or a footer clearing `UiData.Label` for every use. Simplifying
+  comes when baked adopts cttt (2026-11-02).
+- Relations and positions aren't in baked; sheets use them where they make a
+  convention smaller. `label`, `id-property` and `initializer` are attributes in
+  baked, but sheets reach the member playing that part as a relation, `::label
+  ->`.
+- REST computations come from the language's functions, as cttt has no plugins
+  (2026-11-15): an action's `route` is an attribute a tier after the conventions
+  builds from its route parts ([binding/rest.ctts](binding/rest.ctts)).
+- The playground's KDL exports in `.baked/` check REST and data access: baked
+  will write them from cttt's JSON, so every value they show comes from an
+  attribute. cttt covers them but for an action's parameters and actions that
+  aren't members, which wait on the API target.
+- baked's generated UI in `ui/playground/.baked/` checks the UI: every value in
+  its pages, `locale.*.json`, layouts and `app.json` comes from a rule. Content,
+  not shape: baked's PBIs reshape the pages.
 
 ## The dump
 
 The input is the .NET dump, assumed to exist: baked's domain model as
-[model.schema.json](model.schema.json) describes it, each deviation marked with
+[model.schema.json](model.schema.json) describes it, each deviation in a
 `$comment`. [model.json](model.json) is a slice of the playground (`Parent`,
 `Parents`, `ScopedContext` and the types they reference), plus the members live
-rules name from `Entity`, `Child`, `FormSample`, `Class`, `ILocatable` and
-`IGitHubClient`, those types holding only these.
+rules name from other types.
 
-- A member's ID is its `name` (`@config { source-id: "name"; }` in
-  [main.ctts](main.ctts)), and a type's ref ID is baked's
-  `CSharpFriendlyFullName`, valid C# as baked prints it into generated code:
-  `Baked.Playground.Orm.Parent`, `List<T>` for a definition, `string`, `int?`. A
-  reference holds that ref ID, so a dot inside a type's own name is escaped:
+- A member's ID is its `name` (`source-id: "name"`), and a type's ref ID is
+  baked's `CSharpFriendlyFullName`: `Baked.Playground.Orm.Parent`, `List<T>`,
+  `int?`. A reference escapes a dot in a type's own name:
   `System.Collections.Generic.List<Baked\.Playground\.Orm\.Parent>`.
-- So namespaces are a node type, one member per segment, nested, and a type's
-  name is what follows its namespace: `#parent` finds it, and `[namespace#orm]`
-  and `namespace#orm type` select by namespace. Types with no namespace in that
-  form, keywords and their nullables, sit at the root.
-- `Method` is baked's `MethodModel` and its default overload in one member: the
-  group's name, attributes and documentation, the default overload's fields and
-  parameters, so `method.initializer[is-public]` and `method > parameter` read
-  as they say. The other overloads are child nodes (`overloads`), as every
-  `$def` is a node type: a rule reaches the default overload's parameters with
-  `method > parameter`, never a space, and theirs get no attributes, where
-  baked's parameter conventions visit every overload's.
-- An enum's values are members of an `EnumValue` node type, with their `value`:
-  baked's `TypeModel` doesn't hold them, its conventions read them by
-  reflection.
-- Parameters and properties carry `isNullable`: a `Nullable<T>`, or a
-  reference type the source marks nullable. Baked reads it by reflection
-  (`NullabilityInfoContext`).
-- A type outside the domain has no `constructors`, `properties` or `methods`,
-  not empty ones: `[methods]` is baked's `TryGetMembers`.
+- Namespaces are nested nodes, one per segment, so `#parent` finds a type and
+  `namespace#orm type` selects by namespace.
+- A method is its default overload too: `method > parameter` reaches its
+  parameters. The other overloads' parameters get no attributes, where baked's
+  conventions visit every overload's.
 
 ## Mapping
 
-- **Order.** baked's order matrix is `cttl`'s layers, defined where baked adds
-  them: DomainAssemblies' Business base is the built-in `main` tier, its
-  Defaults level, the fallback, the built-in `base` level, with `infra` before
-  it and `override` last; Default theme adds the `theme` tier, which map and
-  target rules take. Both sort the same way: base (tier), then extension
-  (phase), then level. `Add` and `Configure` are the build and configure
-  phases, never written. `Order.At.Infra + 30` is `!infra +30`,
+- **Order.** baked's order matrix is the language's layers: DomainAssemblies'
+  Business base is the built-in `main` tier, its Defaults level the built-in
+  `base` level, with `infra` before it and `override` last; Default theme adds
+  the `theme` tier, which map and target rules take. Both sort by base (tier),
+  extension (phase), then level. `Add` and `Configure` are the build and
+  configure phases, never written. `Order.At.Infra + 30` is `!infra +30`,
   `Order.At.Global.Min` is `!global min`.
 - **Options.** A feature's name options are custom properties its sheet sets
-  `!default` (`--command-names`), read with `#(var(…))`; an app's `@config`
-  overrides them. Suffixes stay literals in its selectors: an app changes one
-  with its own rule at a later level, removing what the package's added.
-- **Nullables.** As .NET's `Nullable.GetUnderlyingType`, the dump writes
-  `underlyingType` on a nullable, a reference to the type it wraps, and nothing
-  on other types. `SkipNullable()` is `:is([x], [underlying-type[x]])` in a
+  `!default` (`--command-names`), read with `#(var(...))`; an app's `@config`
+  overrides them. Suffixes stay literals in selectors: an app changes one with a
+  later rule, removing what the package's added.
+- **Nullables.** The dump writes `underlyingType` on a nullable, a reference to
+  the type it wraps. `SkipNullable()` is `:is([x], [underlying-type[x]])` in a
   selector and `attr(x of attr(underlying-type), attr(x))` in a value.
-- **Attributes.** Attribute classes are attributes the source schema declares,
-  a mark or a child node ([abstractions.ctts](abstractions.ctts)); a pair of
-  attributes pointing at each other (`Locatable.QueryType`,
-  `Query.LocatableType`) is one relation. baked decides what may stand alone: a
-  `locatable` without a query, never a `query` without its locatable. An
-  attribute is named apart where baked's name would be the ID (`name`, the
-  `source-id`) or a parent's shadow attribute (`method` on an action's node):
-  `ApiAction`'s Name and Method are `action-name` and `http-method`, and
-  `ApiParameter`'s Name `parameter-name`. What the source declares is the
-  dump's `customAttributes`, which rules turn into marks; a convention reading
-  only `CustomAttributes` reads that list.
-- **Data shaped for a reader** stays on the members it describes, for the
-  reader to gather: StatusEnumViaSuffix's `Severities` dictionary is a
-  `severity` on each enum value, which the UI turns into its severities JSON.
+- **Attributes.** Attribute classes are attributes the source schema declares, a
+  mark or a child node, and a pair pointing at each other
+  (`Locatable.QueryType`, `Query.LocatableType`) is one relation: a `locatable`
+  may stand alone, a `query` never. An attribute is named apart where baked's
+  name would be the ID or a parent's attribute: `ApiAction`'s Name and Method
+  are `action-name` and `http-method`, `ApiParameter`'s Name `parameter-name`.
+  Rules turn the dump's `customAttributes`, what the source declares, into
+  marks.
+- **Assignability.** `IsAssignableTo` is an attribute selector on the dump's
+  lists, `[base-types#task]` or `[interfaces#i-enumerable]`, and an attribute's
+  arguments are its child node's attributes, so selectors need nothing more.
+- **Data shaped for a reader** stays on the members it describes:
+  StatusEnumViaSuffix's `Severities` is a `severity` on each enum value.
 - **Component resolution.** baked tries a property's component, then its type's.
-  In a sheet, a map rule drills a column's or input's content to the
-  property's type; type-level rules select that position
-  (`column::content(:type.ui-route)`), property-level ones the owner
-  (`column:property.label::content`), sorting later so they win.
+  A map rule drills a column's or input's content to the property's type;
+  type-level rules select that position (`column::content(:type.ui-route)`),
+  property-level ones the owner (`column:property.label::content`), sorting
+  later so they win (U5).
 - **Out of the model.** Which types enter it, build levels, binding flags and
   the default overload selector are the dump's options; the domain index is a
   speed-up cttt doesn't need.
-
-## The KDL check
-
-Each value the playground's KDL exports show, and what in cttt's output it
-comes from:
-
-| KDL                           | From                                         |
-| ----------------------------- | -------------------------------------------- |
-| `@api-controller`             | `api-controller`; the file is its            |
-|                               | `group-name`                                 |
-| `locate-route`                | a Locate action an app adds per type: not a  |
-|                               | member (the API target)                      |
-| `@api-action route`           | `api-action`'s method and `route`; the id of |
-|                               | a locatable's action isn't a member (the API |
-|                               | target)                                      |
-| `@api-action required-claims` | `require-user`'s claims on the method group, |
-|                               | and baked's base claims                      |
-| `@api-parameter`              | `api-parameter` on the parameter             |
-| `required`, `in`, `name`      |                                              |
-| `@entity`, `@column`,         | `entity`, `column`, `foreign-key`            |
-| `@foreign-key`                |                                              |
-| `@unique`                     | `unique`                                     |
-| `@id type, generator`         | `id-property`'s user type and generator,     |
-|                               | which an app sets per entity                 |
-
-So cttt's output covers the KDLs but for what waits on the API target
-(ROADMAP's "More Targets"): an action's parameters and actions that aren't
-members.
-
-## The pages check
-
-baked's generated UI (`ui/playground/.baked/`), against the sheets:
-
-- **Components.** The pages, layouts and `app.json` use 50 component types;
-  [components.ctts](components.ctts) declares every one, with every prop they
-  set. Besides type and schema, a descriptor carries `data` (22), `action`
-  (5) and `reactions` (3): data and actions as the sheets bind them, and
-  reactions (U13).
-- **Locale.** `locale.en.json` and `locale.tr.json` hold the same 251 keys:
-  142 route titles and descriptions (U12), 30 enum values (`Type.Value`), and
-  79 texts: method names, titles, sections, fixed texts, export file names and
-  footer labels, each given as an `l` of the node it localizes.
-- **Pages.** Each page is a route's (U12); within one, what a value comes
-  from is the feature that writes it, as `parents/[id].page.json` shows: the
-  title's actions (Update, Delete, with RemoveChild dropped and AddChild
-  moved by the playground), its fields, GetChildren as a data panel, and
-  AddChild as a side content.

@@ -3,7 +3,7 @@
 /* every `@map` and `@target` takes `!theme`, the Theme base, while
    attribute rules keep main's */
 
-/* baked's component resolution: a property's component first, else its
+/* baked's component resolution (U5): a property's component first, else its
    type's. A column's, field's or input's content shows the type, so a
    type-level rule filters the position and a property-level one the owner,
    sorting later so its content replaces the type's. */

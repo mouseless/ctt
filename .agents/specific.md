@@ -391,16 +391,17 @@ lang/specs/00-sheet/902-unclosed-rule/
 - [misc/evals/](../misc/evals/README.md) holds AI evaluations of CTT from its
   docs alone; every run adds its spec gaps to [PLAN.md](../PLAN.md), as a task
   of the item in progress.
-- `misc/evals/baked-coverage/` is baked's conventions as sheets, run by
-  `make test` as one more case (`BAKED_COVERAGE` in
-  `tool/spec/fixtures_spec.cr`). Rules cttt runs today are live and checked by
-  its `tree.yml`; the rest is commented out with `//`, saying what it waits for;
-  building a construct means uncommenting what now runs. Every live rule hits a
-  node of its `model.json` (the user's rule): one that can't yet stays
-  commented, or the slice grows by the playground members it names (from
-  `../baked`). Until cttt checks that, check by hand with a one-off script
-  reopening `Transforming::Program`. The folder goes once `lang/specs/` holds it
-  all.
+- `misc/evals/baked-coverage/` is baked's conventions as sheets, run by `make
+  test` as one more case (`BAKED_COVERAGE` in `tool/spec/fixtures_spec.cr`).
+  Rules cttt runs today are live and checked by its `tree.yml`; the rest is
+  commented out with `//`, saying what it waits for; building a construct means
+  uncommenting what now runs. A waiting rule names the UI question it waits for,
+  `(U12)`, and the README's UI questions count those places, most first, kept in
+  step. Every live rule hits a node of its `model.json` (the user's rule): one
+  that can't yet stays commented, or the slice grows by the playground members
+  it names (from `../baked`). Until cttt checks that, check by hand with a
+  one-off script reopening `Transforming::Program`. The folder goes once
+  `lang/specs/` holds it all.
 - `misc/editors/nvim/` is a temporary, regex-only Neovim syntax: a keyword or
   symbol added to [lang/cttl.ebnf.md](../lang/cttl.ebnf.md) goes into
   `syntax/ctts.vim` too. Check it with `nvim --headless --clean -n`, printing

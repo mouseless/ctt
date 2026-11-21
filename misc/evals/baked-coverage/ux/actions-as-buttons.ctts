@@ -3,8 +3,8 @@
    dialog when they take parameters or delete; deletes and short forms
    confirm. */
 
-// waits for: map and target rules, content, positions, :not(), :has(), :is(),
-// attr()'s of, selected values
+// waits for: map and target rules, data in any attribute (U17), content,
+// positions, :not(), :has(), :is(), attr()'s of, selected values
 // @source !theme {
 //   :root {
 //     l:

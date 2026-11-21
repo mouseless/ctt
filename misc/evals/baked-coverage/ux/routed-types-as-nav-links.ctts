@@ -1,7 +1,7 @@
 /* Ux.RoutedTypesAsNavLinks: a column showing a routed type, or a routed
    type's label, links to it, with the route's params from the row. */
 
-// waits for: map and target rules, content, positions, the drill
+// waits for: map and target rules, content, positions, the drill (U5)
 // (theme/theme.ctts)
 // @target !theme {
 //   data-table--column::content(:type.ui-route) { content: nav-link; }

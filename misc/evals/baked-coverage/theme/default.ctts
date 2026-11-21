@@ -67,9 +67,9 @@
 //   tabbed-page::tabs > tab !global max { title: title(replace(key(content()), "-", "_")) !default; }
 // }
 
-// waits for: map and target rules, data built from a list (U4): inline data's
-// value is json, which map rules can't fill; attr()'s of, selected values, the
-// text and list functions
+// waits for: map and target rules, data in any attribute (U17), data built from
+// a list (U4): inline data's value is json, which map rules can't fill;
+// attr()'s of, selected values, the text and list functions
 // /* an enum's data is its values, each labeled Type.Value, localized */
 // @source !theme {
 //   enum-value { l: "label" concat(attr(name of attr(type)), ".", attr(name)); }
@@ -96,8 +96,8 @@
 // read: a page title localizes its title when its data needs it
 
 /* Theme.Default, properties. A property's component goes by its type: the
-   drill (theme/theme.ctts) puts the type at the content, so these filter the
-   position. */
+   drill (theme/theme.ctts, U5) puts the type at the content, so these filter
+   the position. */
 @source {
   // waits for: ui-data (the rule below)
   // property.id-property > ui-data !infra { visible: false; }
@@ -160,7 +160,8 @@
 // waits for: map and target rules: a GET, DELETE or TRACE remote action with
 // a body fails the build, an `@error`
 
-// waits for: map and target rules, :has(), attr()'s of, the text functions
+// waits for: map and target rules, data in any attribute (U17), :has(),
+// attr()'s of, the text functions
 // @target !theme {
 //   *:method !min { data: remote-data; }
 //   remote-data:method !min {
@@ -203,7 +204,8 @@
 //   remote-action:method:has(> parameter) { body: context-data { key: "model"; } }
 // }
 
-// waits for: map and target rules, :is(), custom properties, #(...)
+// waits for: map and target rules, data in any attribute (U17), :is(), custom
+// properties, #(...)
 // /* a locatable's actions on its own page take their params from the route */
 // @target !theme {
 //   page:type { --page-type: attr(name); }
@@ -248,8 +250,8 @@
 //   data-container::actions > button !min { size: "small"; }
 // }
 
-// waits for: map and target rules, composites (README's open spec questions),
-// content, selected values, the list functions
+// waits for: map and target rules, composites, content, selected values, the
+// list functions
 // /* a data table's data is its method's; inline or computed data, where a
 //    rule adds one, wins over remote */
 // @source !theme {
@@ -336,8 +338,8 @@
 // }
 
 /* Theme.Default, parameters. An input's component goes by its parameter's
-   type: the drill puts the type at the input's content, so these filter the
-   position, and a select gets its type's data, an enum's options, from the
+   type: the drill (U5) puts the type at the input's content, so these filter
+   the position, and a select gets its type's data, an enum's options, from the
    type rule above. */
 @source {
   // waits for: attr()'s of
@@ -426,8 +428,8 @@
    every one of them (U12). severities.json is the UI's to gather from the
    model's severity attributes; the component exports are runtime. */
 
-// waits for: map and target rules, routes and an app root (U12), content,
-// :root, selected values
+// waits for: map and target rules, data in any attribute (U17), routes and an
+// app root (U12), content, :root, selected values
 // @source !theme {
 //   :root {
 //     l:
@@ -478,7 +480,8 @@
 //   error-page { safe-links: select(:root route.error-safe-link); }
 // }
 
-// waits for: map and target rules, routes (U12), :not(), :root, selected values
+// waits for: map and target rules, data in any attribute (U17), routes (U12),
+// :not(), :root, selected values
 // /* the default layout: a side menu of the routes marked for it, and a
 //    header with every enabled route; and a modal layout */
 // @source !theme {
