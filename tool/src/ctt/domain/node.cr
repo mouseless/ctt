@@ -199,6 +199,16 @@ module Ctt::Domain
       referrers[Names.id(name)]? || [] of Node
     end
 
+    # What `x::name -> node` crosses from: the nodes whose ref `name` points
+    # at this one, and its children, whose parent `name` names.
+    def crossed_from(name : String) : Array(Node)
+      referring = referring(name)
+      held = children.select(&.parent?(name))
+      return referring if held.empty?
+
+      referring + held
+    end
+
     # Each list's count per value, by a sheet's name, with the list it
     # counts: a write gives the attribute a new list, so a count whose list
     # is gone is counted again. It holds the list itself, not its address,

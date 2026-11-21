@@ -171,13 +171,14 @@ shortest prefix its siblings don't share, 6 digits at least, e.g.
 ## Parent
 
 Every node holds its parent in a shadow attribute named after the parent's type:
-a [selector](selector.md) tests it and `attr()` reads it, while the node's JSON
-and its export never hold it:
+a [selector](selector.md) tests it and crosses it as a ref, and `attr()` reads
+it, while the node's JSON and its export never hold it:
 
 ```css
-parameter[method#update]   /* a parameter of method update */
-parameter.method           /* any parameter: a parent is always there */
-attr(id of attr(method))   /* on a parameter: its method's ID */
+parameter[method#update]                  /* a parameter of method update */
+parameter.method                          /* any parameter: a parent is always there */
+parameter::method -> method > parameter   /* its method's parameters, itself included */
+attr(id of attr(method))                  /* on a parameter: its method's ID */
 ```
 
 A node gets its parent when it's loaded or built, so a later rule in the build

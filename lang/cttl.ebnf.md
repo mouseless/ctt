@@ -185,7 +185,7 @@ selector-list   ::= complex-selector ( "," complex-selector )* ;
    or a space walks descendants, `>` steps to a child, and a first compound
    selector of only `::x` is the starting node's own attribute. */
 complex-selector ::= [ ">" ] compound-selector ( combinator compound-selector )* ;
-/* `>` steps into a child, `->` crosses a ref or a relation, `~`
+/* `>` steps into a child, `->` crosses a ref, a relation or the parent, `~`
    reaches later siblings, a space walks descendants. */
 combinator      ::= WS | [ WS ] ( ">" | "->" | "~" ) [ WS ] ;
 

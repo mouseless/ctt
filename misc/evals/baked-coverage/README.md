@@ -21,8 +21,6 @@ sheets that wait for its answer, most first.
   (Mapping's component resolution).
 - **U2 (4)** Positions in an order, by an orderable key such as `ui-data`'s
   `order`.
-- **U4 (3)** Data built from a list or an object's entries: a nav link's params,
-  an enum's options.
 - **U13 (2)** Reactions: reload and show, on an event or when a value changes.
 - **U10 (2)** A named position: a form page title's back button, told from its
   other actions by its name, `back`.

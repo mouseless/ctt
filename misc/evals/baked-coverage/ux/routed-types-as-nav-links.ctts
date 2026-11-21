@@ -8,15 +8,24 @@
 //   data-table--column:property.label[type.ui-route]::content !+10 { content: nav-link; }
 // }
 
-// waits for: building data from an object's entries (U4), custom properties,
-// attr()'s of, json (a ui-route's params, abstractions.ctts)
-// /* for each of ui-route's params, param: "row." prop; parent-each-data()
-//    stands for U4 */
+// waits for: map and target rules, data in any attribute (U17), the text
+// functions
+// /* a parent context data per ui-route param of the property's type: its
+//    prop "row." and the param's prop, its target prop the param; a hash
+//    given to a node list makes a node per entry */
 // @target !theme {
-//   data-table--column:property[type.ui-route] {
-//     --route-params: attr(params of attr(ui-route of attr(type)));
-//   }
 //   data-table--column:property[type.ui-route] nav-link {
-//     params: parent-each-data(var(--route-params), "row.");
+//     params: composite-data;
+//
+//     > composite-data::parts > context-data {
+//       key: "parent";
+//       prop: concat("row.", content());
+//       target-prop: key(content());
+//     }
+//   }
+// }
+// @map !theme {
+//   data-table--column:property[type.ui-route] nav-link > composite-data {
+//     parts: select(::type -> * > ui-route::params);
 //   }
 // }

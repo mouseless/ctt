@@ -3,8 +3,11 @@ expected:
   source:
     nodes:
     - id: First
+      children:
+      - id: Kid
       reached: true
       reachedAny: true
+      fromChild: true
     - id: Second
       reachedFromList: true
     - id: Third

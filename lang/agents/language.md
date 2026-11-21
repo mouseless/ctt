@@ -135,9 +135,9 @@ and `id` is any other attribute. Its ref ID joins its ancestors' IDs with `/`,
 an ID holding a `/` in backticks: `Order/Cancel`, `` Routes/`parents/[id]` ``. A
 node without one gets a generated ID, `x` and 16 hex digits hashed from its
 place, never reused within a list until it's emptied; a message shortens it,
-e.g. `Order/xd70be5`. Every node
-holds its parent in a shadow attribute named after the parent's type, which
-selectors and `attr()` read but no rule gives.
+e.g. `Order/xd70be5`. Every node holds its parent in a shadow attribute named
+after the parent's type, which selectors test and cross with `->`, and `attr()`
+reads, but no rule gives.
 
 ### Loading a tree
 
@@ -181,7 +181,8 @@ no type warns where `.x` meets a value, skipping that node type.
 | ---------------------------- | ----------------------------------------------- |
 | `type.entity method#delete`  | a space: a node at any depth under another      |
 | `type > ui-route`, `::x > *` | `>`: one step to a child node                   |
-| `type::sort-by -> property`  | `->`: one step across a ref                     |
+| `type::sort-by -> property`  | `->`: one step across a ref, or to the parent:  |
+|                              | `property::type -> type`                        |
 | `::texts > #key`, `> #key`   | a hash's entry, by its key, through its hash or |
 |                              | from its node; declarations skip it; `#key`     |
 |                              | matches as an ID does, a name or in backticks   |

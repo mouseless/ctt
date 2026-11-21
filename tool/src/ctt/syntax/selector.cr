@@ -167,7 +167,7 @@ module Ctt::Syntax
     end
 
     # `x::ref -> node`: the nodes whose ref, the compound's `::ref`, points
-    # at `node`.
+    # at `node`, or whose parent it is, `::ref` naming its node type.
     private def unmatched_before(
       index : Int32,
       node : Domain::Node,
@@ -177,7 +177,7 @@ module Ctt::Syntax
       compound = compounds[index - 1]
       unmatched = index
       part = compound.pseudo_node || return unmatched
-      node.referring(part.name).each do |referrer|
+      node.crossed_from(part.name).each do |referrer|
         next unless compound.matches?(referrer)
 
         unmatched = unmatched(index - 1, referrer, from)

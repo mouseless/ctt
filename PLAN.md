@@ -3,7 +3,7 @@
 The item in progress, from the language maturization milestone of
 [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** Check U4 and U10, the first task. No grammar probe at the
+**Pick up here:** Check U10, the first task. No grammar probe at the
 last parking: planning only, no built behaviour changed.
 
 ## ctt: Target Gaps
@@ -19,11 +19,11 @@ as given.
 
 ### Tasks
 
-#### Filling positions (9)
+#### Filling positions (6)
 
-- [ ] **Check U4 and U10** (5), then drop them: target.md's Hashes makes a node
-  per entry, `select()` a position per enum value, and `::actions(#back)` keeps
-  the positions whose source matches.
+- [ ] **Check U10** (2), then drop it: `::actions(#back)` keeps the positions
+  whose source matches. report-page-sample's named tabs are groups now; the
+  form page's back button sits on its own method, drilled `back`, in baked.
 - [ ] **Order** (4), U2: columns and inputs sort by an orderable key, such as
   `ui-data`'s `order`; a map rule fills positions in `select()`'s order, and
   `move()` moves one (`form-sample.ctts`' name input group to the top).

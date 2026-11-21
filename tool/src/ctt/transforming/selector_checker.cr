@@ -47,7 +47,7 @@ module Ctt::Transforming
 
     # The node type of a selector's node at compound `at`: the one it names, or
     # for `x::a > *`, the node type `a` holds on `x`'s, one or a list's, and for
-    # `x::a -> *`, the node type `a` points at.
+    # `x::a -> *`, the node type `a` points at, or `x`'s parent's, `a` naming it.
     def node_type_of(selector : Syntax::Selector, at : Int32 = selector.compounds.size - 1) : Domain::NodeType?
       schema = @schema || return nil
       compound = selector.compounds[at]
@@ -56,7 +56,8 @@ module Ctt::Transforming
 
       part = selector.compounds[at - 1].pseudo_node || return nil
       owner = node_type_of(selector, at - 1) || return nil
-      field = owner.field(part.name) || return nil
+      field = owner.field(part.name)
+      return parent(schema, owner, part.name, compound.combinator) unless field
 
       reached(owner, field, compound.combinator).try { |reached| schema.node_types[reached]? }
     end
@@ -72,6 +73,26 @@ module Ctt::Transforming
     end
 
     private def reached(owner : Domain::NodeType, field : String, combinator : Syntax::Descendant) : String?
+      nil
+    end
+
+    # `x::a -> *` crosses `x`'s parent when `a` names its node type, as it
+    # crosses a ref; no other combinator steps up.
+    private def parent(
+      schema : Domain::Schema,
+      owner : Domain::NodeType,
+      name : String,
+      combinator : Syntax::Cross,
+    ) : Domain::NodeType?
+      schema.parent(owner, name)
+    end
+
+    private def parent(
+      schema : Domain::Schema,
+      owner : Domain::NodeType,
+      name : String,
+      combinator : Syntax::Child | Syntax::Descendant,
+    ) : Domain::NodeType?
       nil
     end
 
@@ -95,10 +116,25 @@ module Ctt::Transforming
       part = selector.compounds[at].pseudo_node || return
       schema = @schema || return
       node_type = node_type_of(selector, at)
-      return if schema.node_types_for(node_type).any?(&.field(part.name))
+      crossed = selector.compounds[at + 1]?.try(&.combinator)
+      return if schema.node_types_for(node_type).any? { |candidate| step?(schema, candidate, part.name, crossed) }
       raise AnyNodeTypeAttributeError.new(part.position, part.name, schema.attribute_names) unless node_type
 
       raise UnknownAttributeError.new(part.position, node_type.keyword, part.name, node_type.attribute_names)
+    end
+
+    # `x::a`, `a` an attribute of `x`'s node type, or its parent's node type
+    # when a `->` crosses it.
+    private def step?(
+      schema : Domain::Schema,
+      node_type : Domain::NodeType,
+      name : String,
+      crossed : Syntax::Combinator?,
+    ) : Bool
+      return true if node_type.field(name)
+      return false unless crossed
+
+      !parent(schema, node_type, name, crossed).nil?
     end
 
     # `class.entty`, `class[rnk]`: a selector's attribute is the compound's

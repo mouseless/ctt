@@ -38,8 +38,8 @@
 //   my-text:method { something-extra: "this is extra!"; }
 // }
 
-// waits for: map and target rules, data in any attribute (U17), data built from
-// a list (U4), as theme/default.ctts's enum data, :is(), the text functions
+// waits for: map and target rules, data in any attribute (U17), as
+// theme/default.ctts's enum data, :is(), the text functions
 // /* two enums keep their names unlocalized */
 // @target !theme {
 //   *:type:is(#cache-key, #row-count) > inline-data::value > *:enum-value {

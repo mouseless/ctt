@@ -3,9 +3,9 @@
 > [!WARNING]
 >
 > Not built yet: `->` across a relation, `~`, `::x` but as a step to a child
-> node, a ref or a hash's entries, positions, `:is()`, `:not()`, `:has()`,
-> `:source-type()`, `..x`, `:rel()`, `:scope`, `:root`, `#(...)`, computed
-> operands, and `<`, `<=`, `>`, `>=` in an attribute selector.
+> node, a ref, the parent or a hash's entries, positions, `:is()`, `:not()`,
+> `:has()`, `:source-type()`, `..x`, `:rel()`, `:scope`, `:root`, `#(...)`,
+> computed operands, and `<`, `<=`, `>`, `>=` in an attribute selector.
 
 A selector picks the nodes a [rule](rule.md) applies to, as CSS picks elements:
 
@@ -382,7 +382,7 @@ pseudo-extension's argument depends on its name:
 ```text
 class.entity  method#delete      a space walks children, at any depth
 class > property > ui-data       > steps into a child
-class::locates -> class.entity   -> crosses a ref or a relation
+class::locates -> class.entity   -> crosses a ref, a relation or the parent
 method.initializer ~ method      ~ reaches later siblings
 ```
 
@@ -390,6 +390,13 @@ method.initializer ~ method      ~ reaches later siblings
 it lands, `*` for any. A child is a node an attribute holds, alone or as a
 list's item, so `class > property` reaches the items of `properties`. A space
 never crosses refs or relations, so nothing walks in circles.
+
+`->` crosses a node's [parent](tree.md#parent) as it does a ref, so a selector
+starting at a node reaches what its parent holds:
+
+```css
+property::type -> type > ui-route   /* the ui-route of the property's type */
+```
 
 ## Pseudo-nodes
 

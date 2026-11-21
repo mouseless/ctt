@@ -64,9 +64,9 @@
 //   tabbed-page::tabs > tab !global max { title: title(replace(attr(id), "-", "_")) !default; }
 // }
 
-// waits for: map and target rules, data in any attribute (U17), data built from
-// a list (U4): inline data's value is json, which map rules can't fill;
-// attr()'s of, selected values, the text and list functions
+// waits for: map and target rules, data in any attribute (U17): inline data's
+// value is json, which map rules can't fill; attr()'s of, selected values, the
+// text and list functions
 // /* an enum's data is its values, each labeled Type.Value, localized */
 // @source !theme {
 //   enum-value { l: "label" concat(attr(name of attr(type)), ".", attr(name)); }
