@@ -1,0 +1,14 @@
+expected:
+  target:
+    pages:
+    - tabs:
+      - title: open
+        contents:
+        - title: GetPending
+      - title: closed
+        contents:
+        - title: GetShipped
+        - title: GetDrafts
+      - title: default
+        contents:
+        - title: GetSummary

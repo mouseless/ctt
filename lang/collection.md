@@ -2,7 +2,7 @@
 
 > [!WARNING]
 >
-> Not built yet: lists of relations.
+> Not built yet: lists of relations, and a key call giving several texts.
 
 A collection holds several items in one [attribute](attribute.md): values,
 marks, child nodes or references, its kind written after the attribute's type,
@@ -199,6 +199,13 @@ class#order { tags: "new" { text: "New"; }; }         /* adds new, or renews it 
 class#order { tags: "new"; }                          /* new, empty */
 class#order { tags: { text: "Sale"; }, tag; }         /* adds two, their IDs generated */
 page { actions: "save" button { label: "Save"; }; }   /* an any list: the key, then the type */
+```
+
+A key call giving several texts makes an entry for each, in order, as a list of
+values takes a call's values, and one giving none makes none:
+
+```css
+class#order { tags: split("new.sale", "."); }   /* adds new and sale */
 ```
 
 A key the list holds renews that entry, as a block

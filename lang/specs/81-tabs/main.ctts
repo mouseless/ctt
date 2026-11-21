@@ -1,0 +1,111 @@
+/* CASE: A tabbed page has a tab per tab name its actions carry, each holding those actions, and an override moves one to another tab. */
+
+@require "../../layers";
+
+@source schema {
+  classes: class*;
+
+  class {
+    id: string;
+    methods: method*;
+  }
+
+  method {
+    id: string;
+  }
+}
+
+@source tree {
+  "classes": [
+    {
+      "id": "Orders",
+      "methods": [
+        { "id": "GetPending" },
+        { "id": "GetShipped" },
+        { "id": "GetDrafts" },
+        { "id": "GetSummary" }
+      ]
+    }
+  ]
+}
+
+@source schema {
+  class {
+    groups: group*;
+  }
+
+  group {
+    id: string;
+    key: string;
+  }
+
+  method {
+    tab-name: "default";
+  }
+}
+
+@source {
+  method:is(#get-pending, #get-drafts) {
+    tab-name: "open";
+  }
+
+  method#get-shipped {
+    tab-name: "closed";
+  }
+
+  /* drafts move from open to closed */
+  method#get-drafts !override {
+    tab-name: "closed";
+  }
+
+  /* a tab group per tab name, in the order its methods first carry it */
+  class !derived {
+    groups:
+      distinct(select(> method::tab-name)) {
+        key: "tab";
+      }
+    ;
+  }
+}
+
+@target schema {
+  pages: tabbed-page*;
+
+  tabbed-page {
+    tabs: tab*;
+  }
+
+  tab {
+    title: string;
+    contents: content*;
+  }
+
+  content {
+    title: string;
+  }
+}
+
+@map {
+  :root {
+    pages: select(class);
+  }
+
+  tabbed-page {
+    tabs: select(> group[key="tab"]);
+
+    /* the type's methods carrying the group's ID as their tab name */
+    &::tabs > tab {
+      contents: select(& > method[tab-name=(attr(id))]);
+    }
+  }
+}
+
+@target {
+  tab {
+    title: attr(id);
+  }
+
+  content {
+    title: attr(id);
+  }
+}

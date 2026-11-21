@@ -2,18 +2,12 @@ expected:
   source:
     types:
     - name: object
-      group: {}
       bindable: true
     - name: string
-      group: {}
     - name: bool
-      group: {}
     - name: int
-      group: {}
     - name: "int?"
-      group: {}
     - name: void
-      group: {}
     namespaces:
     - name: System
       namespaces:
@@ -22,46 +16,35 @@ expected:
         - name: Generic
           types:
           - name: "List<Baked.Playground.Orm.Parent>"
-            group: {}
           - name: "List<T>"
-            group: {}
         types:
         - name: IEnumerable
-          group: {}
       - name: Threading
         namespaces:
         - name: Tasks
           types:
           - name: Task
-            group: {}
             task: true
           - name: "Task<System.Collections.Generic.List<Baked.Playground.Communication.PullRequest>>"
-            group: {}
             task: true
       types:
       - name: "Nullable<T>"
-        group: {}
     - name: Baked
       namespaces:
       - name: Orm
         types:
         - name: "IEntityContext<Baked.Playground.Orm.Parent>"
-          group: {}
         - name: "IEntityContext<TEntity>"
-          group: {}
         - name: "IQueryContext<Baked.Playground.Orm.Parent>"
-          group: {}
       - name: Playground
         namespaces:
         - name: Business
           types:
           - name: Class
-            group: {}
             custom:
               value: FROM CONVENTION
             methods:
             - name: Method
-              group: {}
               custom:
                 value: FROM CONVENTION
         - name: CodingStyle
@@ -69,33 +52,26 @@ expected:
           - name: LocateViaId
             types:
             - name: ILocatable
-              group: {}
               locatable:
                 isAsync: false
         - name: Communication
           types:
           - name: IGitHubClient
-            group: {}
             client: true
             methods:
             - name: GetPullRequests
-              group: {}
               async: true
         - name: Lifetime
           types:
           - name: ScopedContext
-            group: {}
             constructors:
             - name: .ctor
             methods:
             - name: ToString
-              group: {}
           - name: AbstractContext
-            group: {}
         - name: Orm
           types:
           - name: Parent
-            group: {}
             uiRoute:
               path: "/parents/[id]"
             constructors:
@@ -104,74 +80,47 @@ expected:
               - name: _context
             properties:
             - name: Name
-              group: {}
             - name: Surname
-              group: {}
               label: true
             - name: Status
-              group: {}
             - name: Description
-              group: {}
               uiDescription: true
             methods:
             - name: With
-              group: {}
               parameters:
               - name: name
-                group: {}
             - name: Update
-              group: {}
               parameters:
               - name: name
-                group: {}
               - name: surname
-                group: {}
               - name: description
-                group: {}
                 uiDescription: true
             - name: GetChildren
-              group: {}
             - name: AddChild
-              group: {}
               parameters:
               - name: name
-                group: {}
             - name: RemoveChild
-              group: {}
               parameters:
               - name: child
-                group: {}
             - name: Delete
-              group: {}
             - name: ToString
-              group: {}
           - name: Parents
-            group: {}
             constructors:
             - name: .ctor
               parameters:
               - name: _context
             methods:
             - name: By
-              group: {}
               parameters:
               - name: name
-                group: {}
               - name: asc
-                group: {}
               - name: desc
-                group: {}
               - name: take
-                group: {}
               - name: skip
-                group: {}
           - name: ParentDto
-            group: {}
             methods:
             - name: "<Clone>$"
-              group: {}
           - name: EntityStatus
-            group: {}
             enumValues:
             - name: Default
             - name: Info
@@ -179,77 +128,53 @@ expected:
             - name: Warning
             - name: Error
           - name: "EntityStatus?"
-            group: {}
           - name: Entity
-            group: {}
             uiRoute:
               path: "/entities/[id]"
             properties:
             - name: Unique
-              group: {}
               label: true
             - name: Dynamic
-              group: {}
             methods:
             - name: UpdateString
-              group: {}
               parameters:
               - name: string
-                group: {}
           - name: Child
-            group: {}
             allowAnonymous: true
             methods:
             - name: Update
-              group: {}
               parameters:
               - name: name
-                group: {}
               - name: parent
-                group: {}
               - name: parentWrapper
-                group: {}
         - name: Theme
           types:
           - name: FormSample
-            group: {}
             allowAnonymous: true
             methods:
             - name: NewParent
-              group: {}
               uiRoute:
                 path: "/form-sample/parents/new"
               parameters:
               - name: surname
-                group: {}
               - name: name
-                group: {}
               - name: role
-                group: {}
               - name: status
-                group: {}
               - name: description
-                group: {}
                 uiDescription: true
             - name: GetParents
-              group: {}
               queryMethod:
                 allParametersAreOptional: false
               parameters:
               - name: name
-                group: {}
               - name: sort
-                group: {}
                 sorting: true
               - name: take
-                group: {}
                 paging:
                   roleOption: take
               - name: skip
-                group: {}
                 paging:
                   roleOption: skip
       - name: Business
         types:
         - name: Id
-          group: {}

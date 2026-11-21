@@ -3,9 +3,9 @@
 > [!WARNING]
 >
 > Not built yet: `attr()`'s `of`, `var()`, `content()` but in an import block,
-> `key()`, `value()`, the text functions, the list functions but `first()`
-> giving a ref its node and `keys()`, and `select()` anywhere but in a ref or
-> `remove()`.
+> `key()`, `move()`, `value()`, the text functions, the list functions but
+> `first()` giving a ref its node and `keys()`, and `select()` anywhere but in a
+> ref or `remove()`.
 
 A [value](declaration.md#values) can call a function. Functions are the
 language's own, and sheets never define them; `cttt check` checks their names
@@ -35,9 +35,10 @@ title(attr(id of first(select(property#name))))
 └ a function of the result
 ```
 
-`append()`, `attr()`, `remove()`, `select()` and `var()` take more than values,
-and each function's diagram below shows its arguments, comma-separated as CSS's
-are: `attr(name "x")` is a [syntax error](errors.md#syntax-error).
+`append()`, `attr()`, `move()`, `remove()`, `select()` and `var()` take more
+than values, and each function's diagram below shows its arguments,
+comma-separated as CSS's are: `attr(name "x")` is a [syntax
+error](errors.md#syntax-error).
 
 ## `append()`
 
@@ -154,6 +155,47 @@ hash's, and `key(node)` a node's [ID](tree.md#id), whatever attribute
 row { text: key(content()); }                          /* its ID, even under source-id: "name" */
 ```
 
+## `move()`
+
+```text
+<move> =
+move ── ( ── <id> ── , ──┬── first ────────────────────┬── ) ──▶
+                         ├── last ─────────────────────┤
+                         ├── after ── ( ── <id> ── ) ──┤
+                         ├── before ── ( ── <id> ── ) ─┤
+                         ╰── NUMBER ───────────────────╯
+
+<id> =
+──┬── STRING ──────┬──▶
+  ╰── # ── NAME ───╯
+```
+
+`move()` moves an item of the list or hash rules fill to a position, the others
+keeping their order, as baked's `Move` does; one lacking the item stays as it
+is. It runs in its attribute's phase, and a target rule never takes it.
+
+A string names an item by its value, a hash's entry by its key, or a node by its
+ID, exactly; `#` names a node as a selector's `#` does, so `#get-drafts` finds
+`GetDrafts`. A map rule's list holds source nodes, so its items go by their
+source's ID:
+
+```css
+@source {
+  locale { aliases: move("en", first); }           /* "en" first */
+  locale { texts: move("Invoice", first); }        /* the Invoice entry first */
+  class { properties: move(#name, after(#id)); }   /* Name right after Id */
+}
+
+@map {
+  tab { contents: move(#get-drafts, before(#get-shipped)); }   /* drafts before shipped */
+}
+```
+
+The position is [`insert()`](#insert)'s: `first`, `last`, `after()` or
+`before()` another item, named the same way, or a number counting from 1, past
+the end last. An `after()` or `before()` naming an item the list lacks puts it
+last.
+
 ## `remove()`
 
 ```text
@@ -203,10 +245,10 @@ select ── ( ── <selector-list> ── ) ──▶
 | `<selector-list>` | [Selector](selector.md) |
 
 `select()` gives source nodes in tree order, as `querySelectorAll` does,
-relative to `:scope`; `:root` and `&` start elsewhere. On a target node it
-starts from its [source](tree.md#target-tree). A list of refs is a map keyed by
-ref ID ([Cross-link](cross-link.md#references)), so it merges what each rule
-gives, a node given twice kept once:
+relative to `:scope`; `:root` and `&` start elsewhere. On a target node,
+`:scope` or `&`, it starts from its [source](tree.md#target-tree). A list of
+refs is a map keyed by ref ID ([Cross-link](cross-link.md#references)), so it
+merges what each rule gives, a node given twice kept once:
 
 ```css
 @source {

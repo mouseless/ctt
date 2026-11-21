@@ -14,8 +14,6 @@ sheets that wait for its answer, most first.
 
 - **U12 (8)** Routes: pages, `app.json` and the default layout's menus come from
   routes, not members.
-- **U6 (7)** Grouping positions by a value: a tabbed page's tab per group name
-  its GET actions carry; the sheets write a stand-in `group-by(nodes, key)`.
 - **U17 (7)** Data in any attribute: a literal where `inline-data` stands, and a
   less verbose `computed-data`.
 - **U5 (5)** A drilled position's selector, settled: the drill is a map rule,

@@ -5,7 +5,6 @@
   type {
     /* reflection baked's own .NET schema will bring (domain-assemblies.ctts) */
     task: mark?;
-    group: group?;
     // waits for: a name; NamespaceAttribute's `namespace` is the type's parent
     // namespace: mark(string)?;
     service: mark?;
@@ -25,10 +24,10 @@
     custom: custom?;
     flags: mark?;
     locatable: locatable?;
+    groups: group*;
   }
 
   property {
-    group: group?;
     label: mark?;
     status: mark?;
     unique: mark?;
@@ -43,7 +42,6 @@
   method {
     /* reflection baked's own .NET schema will bring (domain-assemblies.ctts) */
     async: mark?;
-    group: group?;
     external: mark?;
     initializer: mark?;
     query-method: query-method?;
@@ -55,10 +53,13 @@
     ui-action: ui-action?;
     client-cache: client-cache?;
     custom: custom?;
+    tab-name: "default";
+    groups: group*;
   }
 
   parameter {
-    group: group?;
+    section-name: "default";
+    input-group-name: string?;
     paging: paging?;
     sorting: mark?;
     not-null: mark?;
@@ -70,10 +71,12 @@
 
   enum-value { severity: severity?; }
 
+  /* baked's Group names a member's tab, section and input group; here each
+     is an attribute, and a group is a type's tab or a method's section, its
+     ID the name its members carry, its key what it groups */
   group {
-    /* Group's Names: a name per key, tab, section or input-group, which
-       rules give with calls */
-    names: string#;
+    id: string;
+    key: string;
   }
 
   severity { level: string; }

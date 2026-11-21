@@ -14,11 +14,6 @@
 }
 
 @source {
-  /* every member starts in the default group */
-  type, property, method, method > parameter !global min {
-    group: auto;
-  }
-
   /* reflection baked's own .NET schema will bring, as marks so rules needn't
      repeat it: a type IsAssignableTo<Task>(), and a method returning one */
   type#task, type[base-types#task] !infra min { task: auto; }

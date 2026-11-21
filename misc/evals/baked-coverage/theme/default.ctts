@@ -58,13 +58,10 @@
 //   }
 // }
 
-// waits for: map and target rules, grouping positions (U6), and with it the
-// node whose `l` holds a group's key, the text and list functions, !default
-// /* with more than one tab, a tab is titled by its group name;
-//    key(content()) is its key, and its ID with it, as
-//    ux/actions-are-contents.ctts's group-by() keys it */
+// waits for: map and target rules, the text functions, !default
+// /* with more than one tab, a tab is titled by its group's ID, the tab name */
 // @target !theme {
-//   tabbed-page::tabs > tab !global max { title: title(replace(key(content()), "-", "_")) !default; }
+//   tabbed-page::tabs > tab !global max { title: title(replace(attr(id), "-", "_")) !default; }
 // }
 
 // waits for: map and target rules, data in any attribute (U17), data built from
@@ -319,21 +316,27 @@
 //   simple-form:method !min { inputs: select(> parameter); }
 // }
 
-// waits for: map and target rules, grouping positions (U6), and with it the
-// node whose `l` holds a group's key, the text functions
-// /* a form page's sections group its parameters by their Section group
-//    name, each a list of input groups; group-by() as in
-//    ux/actions-are-contents.ctts */
+// waits for: map and target rules, the text and list functions, a key call
+// giving several texts
+// /* a form page's sections group its parameters by their section name, each
+//    a list of input groups, as ux/actions-are-contents.ctts groups tabs */
+// @source !theme {
+//   method {
+//     groups: distinct(select(> parameter::section-name)) { key: "section"; };
+//   }
+// }
 // @map !theme {
 //   form-page:method !min {
-//     sections: group-by(select(> parameter), select(> group::names > #section));
+//     sections: select(> group[key="section"]);
+//     &::sections > form-page--section {
+//       input-groups: select(& > parameter[section-name=(attr(id))]);
+//     }
 //   }
-//   form-page::sections > form-page--section { input-groups: content(); }
 // }
 // @target !theme {
 //   form-page::sections > form-page--section !min {
-//     key: key(content());
-//     label: title(key(content()));
+//     key: attr(id);
+//     label: title(attr(id));
 //   }
 // }
 
@@ -344,12 +347,12 @@
 @source {
   // waits for: attr()'s of
   // /* a parameter's input group is its own, by default */
-  // method > parameter > group {
-  //   names: "input-group" attr(name of attr(parameter of attr(group)));
+  // method > parameter {
+  //   input-group-name: attr(name of attr(parameter));
   // }
 }
 
-// waits for: map and target rules, grouping positions (U6), :scope
+// waits for: map and target rules, :scope
 // /* a form page's input group holds its parameter's input */
 // @map !theme {
 //   form-page::sections > form-page--section::input-groups > form-page--input-group:parameter.api-parameter !min {
@@ -358,7 +361,7 @@
 // }
 // @target !theme {
 //   form-page--input-group:parameter.api-parameter !min {
-//     key: select(> group::names > #input-group);
+//     key: attr(input-group-name);
 //   }
 // }
 
@@ -513,10 +516,11 @@
 //   header { sitemap: select(:root route:not(.disabled)); }
 // }
 
-// waits for: map and target rules, routes (U12), grouping positions (U6),
-// content, selected values
+// waits for: map and target rules, routes (U12), content, selected values
 // /* a menu page links its child routes as cards; the index links every
-//    side-menu route; with sections, each is titled and the links filter */
+//    side-menu route; with sections, each is titled and the links filter,
+//    the sections grouping routes as ux/actions-are-contents.ctts's tabs
+//    group actions */
 // @source !theme {
 //   route {
 //     l:

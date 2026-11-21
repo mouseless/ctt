@@ -4,24 +4,24 @@
 @source {
   // waits for: :is() and ReportPageSample in model.json
   // /* a string return, or a Task of one */
-  // type#report-page-sample method:is([return-type#string], [return-type[generic-type-definition#`Task<TResult>`][generic-type-arguments#string]]) > group !override {
-  //   names: "tab" "single-value";
+  // type#report-page-sample method:is([return-type#string], [return-type[generic-type-definition#`Task<TResult>`][generic-type-arguments#string]]) !override {
+  //   tab-name: "single-value";
   // }
-  // type#report-page-sample method[return-type[interfaces#i-enumerable]] > group !override {
-  //   names: "tab" "data-table";
+  // type#report-page-sample method[return-type[interfaces#i-enumerable]] !override {
+  //   tab-name: "data-table";
   // }
 }
 
-// waits for: map and target rules, :is(), grouping positions (U6), a named
-// position (U10), positions, content, :not(), json
+// waits for: map and target rules, :is(), a named position (U10), positions,
+// content, :not(), json
 // @target !theme {
 //   remote-data:method[type#report-page-sample] !override {
 //     headers: { "Authorization": "token-admin-ui" };
 //   }
 //   input:is(:type#report-page-sample :method#with :parameter):not([is-nullable])::content !override { content: select; }
 //   input:is(:type#report-page-sample :method#get-first :parameter#count)::content !override { content: select; }
-//   tabbed-page:type#report-page-sample::tabs(single-value) > tab !override { icon: icon { icon-class: "pi-box"; } }
-//   tabbed-page:type#report-page-sample::tabs(data-table) > tab !override { icon: icon { icon-class: "pi-table"; } }
+//   tabbed-page:type#report-page-sample::tabs > tab#single-value !override { icon: icon { icon-class: "pi-box"; } }
+//   tabbed-page:type#report-page-sample::tabs > tab#data-table !override { icon: icon { icon-class: "pi-table"; } }
 //   tabbed-page:type#report-page-sample::inputs > input:parameter#required !override { default: none; }
 //   tabbed-page:type#report-page-sample::tabs(:first-child) > tab::contents(:nth-child(2)) > content,
 //   tabbed-page:type#report-page-sample::tabs(:first-child) > tab::contents(:nth-child(3)) > content !override {

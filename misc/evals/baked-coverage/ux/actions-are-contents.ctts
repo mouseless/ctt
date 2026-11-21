@@ -1,5 +1,5 @@
 /* Ux.ActionsAreContents: a page's GET actions, initializers aside, are its
-   contents; on a tabbed page each goes in the tab its group names. */
+   contents; on a tabbed page each goes in the tab its tab name names. */
 
 // waits for: map and target rules, :not()
 // @map !theme {
@@ -8,14 +8,20 @@
 //   }
 // }
 
-// waits for: map and target rules, grouping positions (U6), :not(), the text
-// functions
-// /* group-by() stands for U6: a position per key, its second argument read
-//    on each node; key(content()) gives a position's key, content() its
-//    nodes */
+// waits for: map and target rules, :not(), the list functions, a key call
+// giving several texts
+// /* a tab group per tab name its GET actions carry, in the order they first
+//    carry it; each tab holds the actions carrying its ID */
+// @source !theme {
+//   type {
+//     groups: distinct(select(> method.api-action([http-method="GET"]):not(.initializer)::tab-name)) { key: "tab"; };
+//   }
+// }
 // @map !theme {
 //   tabbed-page:type {
-//     tabs: group-by(select(> method.api-action([http-method="GET"]):not(.initializer)), kebab(select(> group::names > #tab)));
+//     tabs: select(> group[key="tab"]);
+//     &::tabs > tab {
+//       contents: select(& > method.api-action([http-method="GET"]):not(.initializer)[tab-name=(attr(id))]);
+//     }
 //   }
-//   tabbed-page::tabs > tab { contents: content(); }
 // }

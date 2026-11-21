@@ -82,6 +82,7 @@ On a target, every subtype selector reads the node's source; `~` there is
 | `title: "x" !default;`          | only while the attribute is empty                            |
 | `--page-name: attr(id);`        | a custom property, for `var()`                               |
 | `value: { "rows": 10 };`        | JSON, for `json` or a node built from it                     |
+| `tags: split("a.b", ".");`      | adds two child nodes, a and b, in that order                 |
 
 ## Functions
 
@@ -104,6 +105,7 @@ On a target, every subtype selector reads the node's source; `~` there is
 | `first()`, `last()`, `nth(list, n)`                       | an item, from 1; none when missing                                 |
 | `distinct(list)`, `insert(list, position, item)`          | each value once; the item put at the position                      |
 | `without(list, items...)`                                 | the rest of the list, in order                                     |
+| `move(#a, before(#b))`, `move("a", first)`                | a list's or hash's item moved; `#` by ID, a string exactly         |
 
 A case conversion splits a name into words where its case changes, or a `-`, `_`
 or space comes: `title("ChangeQuantity")` is `"Change Quantity"`. A text

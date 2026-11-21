@@ -1,7 +1,7 @@
 /* Override.Domain.CacheSamples: the first tab's first two contents are
    narrow. */
 
-// waits for: map and target rules, grouping positions (U6), positions
+// waits for: map and target rules, positions
 // @target !theme {
 //   tabbed-page:type#cache-samples::tabs(:first-child) > tab::contents(:nth-child(1)) > content,
 //   tabbed-page:type#cache-samples::tabs(:first-child) > tab::contents(:nth-child(2)) > content !override {

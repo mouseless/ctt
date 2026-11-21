@@ -3,8 +3,8 @@
 The item in progress, from the language maturization milestone of
 [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** Propose how to settle Grouping (U6), the first task. No
-grammar probe at the last parking: planning only, no built behaviour changed.
+**Pick up here:** Check U4 and U10, the first task. No grammar probe at the
+last parking: planning only, no built behaviour changed.
 
 ## ctt: Target Gaps
 
@@ -19,17 +19,14 @@ as given.
 
 ### Tasks
 
-#### Filling positions (16)
+#### Filling positions (9)
 
-- [ ] **Grouping** (7), U6 with `group-by`: a tabbed page has a tab per group
-  name its GET actions carry, each holding those actions; the sheets write a
-  stand-in `group-by(nodes, key)`.
 - [ ] **Check U4 and U10** (5), then drop them: target.md's Hashes makes a node
   per entry, `select()` a position per enum value, and `::actions(#back)` keeps
   the positions whose source matches.
 - [ ] **Order** (4), U2: columns and inputs sort by an orderable key, such as
   `ui-data`'s `order`; a map rule fills positions in `select()`'s order, and
-  `insert()` is the only function placing an item.
+  `move()` moves one (`form-sample.ctts`' name input group to the top).
 
 #### Target schema (13)
 
@@ -78,7 +75,8 @@ as given.
   title, description, icon, section, parent, menu and header entries, page
   builder) and an `app` root beside `page` and `layout` in the target schema,
   write the playground's routes as source data, then uncomment the 7 rules
-  waiting. The language has nothing to settle as long as the declarations and
+  waiting; a menu page's sections group routes by section, as a type's groups
+  do its tabs. The language has nothing to settle as long as the declarations and
   the route data stay short; where they read verbose, that's a language gap,
   raised as a task.
 
@@ -103,6 +101,15 @@ as given.
   [README](misc/evals/grammar-probe/README.md), its gaps added here.
 - [ ] **Performance**: `make bench`, compared with `docs/speed.md`, any slowdown
   fixed, the result recorded there.
+
+#### Gaps
+
+- [ ] **Target node IDs**: no page gives an ID to a node a map rule builds on a
+  source node (tree.md's ID: the tree or the building rule gives it), so it's
+  generated, yet `80-locale` expects the target `locales` keyed `en` and `fr`.
+  Settle that it takes its source's ID, and a node built on a value that value,
+  which would merge `81-tabs`' tabs by ID, `tab` declaring one, without
+  `distinct()`.
 
 ---
 

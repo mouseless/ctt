@@ -166,12 +166,12 @@ entry           ::= key ( item | call ) ;
 nodes           ::= node ( "," node )* ;
 /* A node, built, then configured by its block: `{ ... }` in an attribute that
    names its type, `data-table { ... }` in one that allows any. A key, text or a
-   call giving text, goes first and gives it its ID, as a `Map` entry's key:
-   `"new" { ... }`, `"main" badge;`. A key alone, `"new"`, or a type alone,
-   `tag`, parses as a value, which a child node's attribute reads as an empty
-   node. `!default` and the order go before '{'; `!default` builds it only if
-   the attribute is still empty. A JSON object, or a call giving one, builds a
-   node as the tree reads JSON. */
+   call giving text, goes first and gives it its ID, as a `Map` entry's key, a
+   call giving several texts an entry each: `"new" { ... }`, `"main" badge;`. A
+   key alone, `"new"`, or a type alone, `tag`, parses as a value, which a child
+   node's attribute reads as an empty node. `!default` and the order go before
+   '{'; `!default` builds it only if the attribute is still empty. A JSON
+   object, or a call giving one, builds a node as the tree reads JSON. */
 node            ::= [ key ] [ NAME ] [ DEFAULT ] [ order ] block | key NAME ;
 key             ::= STRING | call ;
 
@@ -252,10 +252,11 @@ item            ::= STRING | NUMBER | NAME ;
    never joined: `concat()` or `join()` joins them. Most calls take values;
    those whose arguments aren't all values have their own rule: `select()` takes
    selectors, `append()` items and `var()`, `remove()` items, `select()` and
-   `var()`, and `attr()` an attribute's name, `of` a node, then a fallback. Any
+   `var()`, `move()` an item by text or ID, then where it goes, and `attr()` an
+   attribute's name, `of` a node, then a fallback. Any
    other NAME parses as a call, and is a build error with a "did you mean" hint,
    not a syntax error. */
-call            ::= select | append | remove | attr | var | content | key | value-of
+call            ::= select | append | remove | move | attr | var | content | key | value-of
                   | case | plural | singular | words | split | replace | replace-all
                   | without-words
                   | concat | join | first | last | nth | without | distinct | insert | keys
@@ -263,6 +264,12 @@ call            ::= select | append | remove | attr | var | content | key | valu
 select          ::= "select" "(" selector-list ")" ;
 append          ::= "append" "(" ( item | var ) ( "," ( item | var ) )* ")" ;
 remove          ::= "remove" "(" ( item | select | var ) ( "," ( item | select | var ) )* ")" ;
+/* `move()`'s places are a position's, an item named the same way. */
+move            ::= "move" "(" id "," ( "first" | "last"
+                    | ( "after" | "before" ) "(" id ")" | NUMBER ) ")" ;
+/* An item by its value, key or ID, exactly, or a node by `#` as a selector
+   finds it: `#get-drafts`. */
+id              ::= STRING | "#" NAME ;
 attr            ::= "attr" "(" NAME [ "of" value ] [ "," value ] ")" ;
 /* `var(--name)` reads a custom property, as CSS does. */
 var             ::= "var" "(" CUSTOM-NAME ")" ;
