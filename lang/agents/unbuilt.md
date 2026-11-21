@@ -105,6 +105,7 @@ On a target, every subtype selector reads the node's source; `~` there is
 | `first()`, `last()`, `nth(list, n)`                       | an item, from 1; none when missing                                 |
 | `distinct(list)`, `insert(list, position, item)`          | each value once; the item put at the position                      |
 | `without(list, items...)`                                 | the rest of the list, in order                                     |
+| `sort(list, key)`, `item()`                               | the list by its key, read per item; `item()` the item it's on      |
 | `move(#a, before(#b))`, `move("a", first)`                | a list's or hash's item moved; `#` by ID, a string exactly         |
 
 A case conversion splits a name into words where its case changes, or a `-`, `_`

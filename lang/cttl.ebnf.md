@@ -256,10 +256,12 @@ item            ::= STRING | NUMBER | NAME ;
    attribute's name, `of` a node, then a fallback. Any
    other NAME parses as a call, and is a build error with a "did you mean" hint,
    not a syntax error. */
-call            ::= select | append | remove | move | attr | var | content | key | value-of
+call            ::= select | append | remove | move | attr | var | content | item-of | key
+                  | value-of
                   | case | plural | singular | words | split | replace | replace-all
                   | without-words
                   | concat | join | first | last | nth | without | distinct | insert | keys
+                  | sort
                   | NAME "(" [ value ( "," value )* ] ")" ;
 select          ::= "select" "(" selector-list ")" ;
 append          ::= "append" "(" ( item | var ) ( "," ( item | var ) )* ")" ;
@@ -276,6 +278,8 @@ var             ::= "var" "(" CUSTOM-NAME ")" ;
 /* `content()` reads what a rule reads from: a target's source, a source's own
    place, or an import's file. */
 content         ::= "content" "(" ")" ;
+/* `item()` reads the item a `sort()` key is on. */
+item-of         ::= "item" "(" ")" ;
 /* `key()` reads a hash entry's key or a node's ID, `value()` a hash entry's
    value. */
 key             ::= "key" "(" value ")" ;
@@ -304,6 +308,8 @@ without         ::= "without" "(" value ( "," value )+ ")" ;
 distinct        ::= "distinct" "(" value ")" ;
 insert          ::= "insert" "(" value "," position "," value ")" ;
 keys            ::= "keys" "(" value ")" ;
+/* `sort(list, key)`: the key read per item, `item()` giving it. */
+sort            ::= "sort" "(" value "," value ")" ;
 
 /* Tokens */
 

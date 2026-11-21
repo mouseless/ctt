@@ -13,8 +13,8 @@
   // type..list-property property.ui-data:not(.list-of) > ui-data { label: none; }
 }
 
-// waits for: map and target rules, ordering positions (U2), rel(), content,
-// :not(), attr()'s of, the text functions
+// waits for: map and target rules, rel(), content, :not(), attr()'s of, the
+// text and list functions
 // @target !theme {
 //   data-panel:method[return-type..list-property]::content {
 //     content: data-table;
@@ -30,10 +30,16 @@
 // }
 // @map !theme {
 //   data-table:method[return-type..list-property] !-10 {
-//     columns: select(::return-type -> type::list-property -> property::property-type -> type::generic-type-arguments(:first-child) -> type > property.ui-data([visible]));
+//     columns: sort(
+//       select(::return-type -> type::list-property -> property::property-type -> type::generic-type-arguments(:first-child) -> type > property.ui-data([visible])),
+//       attr(order of attr(ui-data of item()))
+//     );
 //   }
 //   data-table:method::footer-template > data-table--footer {
-//     columns: select(::return-type -> type > property.ui-data([visible]):not(.list-of));
+//     columns: sort(
+//       select(::return-type -> type > property.ui-data([visible]):not(.list-of)),
+//       attr(order of attr(ui-data of item()))
+//     );
 //   }
 // }
 // /* the actions column and data key, as ListIsDataTable's, from the list's

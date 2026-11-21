@@ -3,7 +3,7 @@
 The item in progress, from the language maturization milestone of
 [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** Order (U2), the first task. No grammar probe at the
+**Pick up here:** Families (U16), the first task. No grammar probe at the
 last parking: planning only, no built behaviour changed.
 
 ## ctt: Target Gaps
@@ -18,12 +18,6 @@ built automatically, required ones with or without a default, and pass-through
 as given.
 
 ### Tasks
-
-#### Filling positions (4)
-
-- [ ] **Order** (4), U2: columns and inputs sort by an orderable key, such as
-  `ui-data`'s `order`; a map rule fills positions in `select()`'s order, and
-  `move()` moves one (`form-sample.ctts`' name input group to the top).
 
 #### Target schema (13)
 

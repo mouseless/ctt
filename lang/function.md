@@ -3,9 +3,9 @@
 > [!WARNING]
 >
 > Not built yet: `attr()`'s `of`, `var()`, `content()` but in an import block,
-> `key()`, `move()`, `value()`, the text functions, the list functions but
-> `first()` giving a ref its node and `keys()`, and `select()` anywhere but in a
-> ref or `remove()`.
+> `item()`, `key()`, `move()`, `value()`, the text functions, the list functions
+> but `first()` giving a ref its node and `keys()`, and `select()` anywhere but
+> in a ref or `remove()`.
 
 A [value](declaration.md#values) can call a function. Functions are the
 language's own, and sheets never define them; `cttt check` checks their names
@@ -137,6 +137,22 @@ block, it's the file being [placed](import.md#placing-files) instead.
 ```css
 @map    { :root { names: select(class::aliases); } }     /* a position per alias */
 @target { :root::names { content: kebab(content()); } }  /* "Sale Order" -> "sale-order" */
+```
+
+## `item()`
+
+```text
+<item-of> =
+item ── ( ── ) ──▶
+```
+
+`item()` gives the item a [`sort()`](#sort) key is reading, a node or a value.
+Everything else in the key reads as anywhere, a bare `attr(x)` still the rule's
+`content()`, and `item()` anywhere else [fails](errors.md#call-failed):
+
+```css
+sort(split("b.a", "."), item())                                       /* "a", "b" */
+sort(select(> property), attr(order of attr(ui-data of item()), 0))   /* by each one's order */
 ```
 
 ## `key()`
@@ -581,6 +597,26 @@ last ── ( ── <value> ── ) ──▶
 
 ```css
 last(split("A.B", "."))   /* "B" */
+```
+
+### `sort()`
+
+```text
+<sort> =
+sort ── ( ── <value> ── , ── <value> ── ) ──▶
+```
+
+`sort(list, key)` gives the list in its keys' order, ascending, as JavaScript's
+`toSorted()` does. The key is read once per item, [`item()`](#item) giving it.
+Numbers compare as numbers and texts by character, and a list mixing them
+[fails](errors.md#call-failed).
+
+Items with equal keys keep their order, and an item whose key is none goes last:
+
+```css
+sort(split("b.c.a", "."), item())                                     /* "a", "b", "c" */
+sort(select(> property), attr(order of attr(ui-data of item()), 0))   /* -10 first, the rest as they stand */
+sort(select(> property), attr(order of attr(ui-data of item())))      /* those without an order last */
 ```
 
 ### `nth()`

@@ -2,9 +2,10 @@
    panel or container, a column per data property of the item type, and an
    actions column for the item type's UI actions shown in lists. */
 
-// waits for: map and target rules, node type name patterns (U8), ordering
-// positions (U2), content, rel(), :not(), :is(), attr()'s of, the list
-// functions, !default
+// waits for: map and target rules, node type name patterns (U8), content,
+// rel(), :not(), :is(), attr()'s of, the list functions, !default
+// /* columns go by their ui-data's order, a label's -10 first
+//    (ux/labels-are-frozen.ctts) */
 // @target !theme {
 //   :is(data-panel, data-container):method[return-type[interfaces#i-enumerable]]::content {
 //     content: data-table;
@@ -13,7 +14,10 @@
 // }
 // @map !theme {
 //   data-table:method !-10 {
-//     columns: select(::return-type -> type::generic-type-arguments(:first-child) -> type > property.ui-data([visible]));
+//     columns: sort(
+//       select(::return-type -> type::generic-type-arguments(:first-child) -> type > property.ui-data([visible])),
+//       attr(order of attr(ui-data of item()))
+//     );
 //   }
 //   /* the actions column's content is a composite (theme/default.ctts) */
 //   data-table:method::actions > data-table--column > composite {

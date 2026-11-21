@@ -19,8 +19,6 @@ sheets that wait for its answer, most first.
 - **U5 (5)** A drilled position's selector, settled: the drill is a map rule,
   type-level rules filter the position and property-level ones the owner
   (Mapping's component resolution).
-- **U2 (4)** Positions in an order, by an orderable key such as `ui-data`'s
-  `order`.
 - **U13 (2)** Reactions: reload and show, on an event or when a value changes.
 - **U15 (2)** A component extending another: `PageSize` is a `Select`, `MyText`
   a `Text`.

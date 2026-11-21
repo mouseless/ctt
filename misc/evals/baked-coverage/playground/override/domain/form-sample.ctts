@@ -24,6 +24,12 @@
 //   form-page:method#new-parent[type#form-sample] form-page--input-group !override { wide: true; }
 // }
 
-// waits for: ordering positions (U2): the name input group moves to the top
+// waits for: map and target rules, positions, move()
+// /* the name input group moves to the top of the first section */
+// @map !theme {
+//   form-page:method#new-parent[type#form-sample]::sections(:first-child) > form-page--section !override {
+//     input-groups: move(#name, first);
+//   }
+// }
 
 // waits for: reactions (U13): GetParentsRole's table reloads on parent:update
