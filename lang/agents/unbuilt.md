@@ -21,6 +21,7 @@ fenced as `cttl unbuilt`, runs today.
 | `json`                                | any JSON           | literal JSON, `empty` as `{}`               |
 | `any`                                 | a node of any type | `badge`, `badge { ... }`, `auto`, `none`    |
 | `rel(type, role)`                     | a relation         | `select(...)`, `first(select(...))`, `none` |
+| `ref(any)`                            | a ref to any node  | as a ref does                               |
 
 - target schemas and trees, `@target schema { ... }`, `@target tree { ... }`,
   `@import target ...`, and `target-id`; as in a `@source schema`, an attribute

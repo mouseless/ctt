@@ -2,7 +2,8 @@ require "./registered_parser"
 
 module Ctt::Parsing
   # A schema block, `<schema-block>`: attributes (`note: string?;`) and
-  # node types (`class { ... }`), a node type's block holding its own.
+  # node types (`class { ... }`, or `paginator;` for an empty one), a node
+  # type's block holding its own.
   class SchemaBlockParser
     include RegisteredParser
 
@@ -31,6 +32,9 @@ module Ctt::Parsing
       recovery.statements(open) do
         name = @parsers.token.name
         next node_types << parse_node_type(name) if cursor.current.kind.left_brace?
+        next node_types << bare_node_type(name) if cursor.accept?(TokenKind::Semicolon)
+
+        raise SemicolonBeforeBraceError.new(cursor.current.position) if cursor.current.kind.right_brace?
 
         attributes << parse_attribute(name)
       end
@@ -41,6 +45,13 @@ module Ctt::Parsing
     # `<node-type>`: `class { ... }`
     private def parse_node_type(name : Token) : Syntax::SchemaNodeType
       Syntax::SchemaNodeType.new(name.text, name.position, parse, name.exact)
+    end
+
+    # A bare `<node-type>`, `paginator;`: as `paginator { }`.
+    private def bare_node_type(name : Token) : Syntax::SchemaNodeType
+      empty = Syntax::SchemaBlock.new([] of Syntax::SchemaAttribute, [] of Syntax::SchemaNodeType)
+
+      Syntax::SchemaNodeType.new(name.text, name.position, empty, name.exact)
     end
 
     # `<attribute>`: `note: string?;`, optional or not, or a collection,

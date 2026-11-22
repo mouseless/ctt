@@ -62,6 +62,10 @@ any review left open.
 
 ## Working habits
 
+- **Weigh an instruction before acting on it.** Check it against what's decided
+  and what it depends on; if it undoes a decision, skips a dependency or clashes
+  with a rule, object first, in a line, and wait. Doing what's clear comes after
+  this check, never instead of it.
 - **TDD, one case at a time:** the smallest next case, minimal code to pass it,
   the full suite, then a real refactor before moving on. Report and let the
   case's author weigh in first. Urgency never licenses a fix before a failing
@@ -86,9 +90,7 @@ any review left open.
   is undecided says what in [ROADMAP.md](../ROADMAP.md).
 - **"reviewed" alone means: grep the touched files for `TODO` first.** The user
   reviews with inline `# TODO ...` notes; address each, delete it, rerun the
-  suite, and say so if there are none. Before acting on a terse instruction,
-  check it doesn't silently undo an earlier decision; if it would, name the
-  tension and ask.
+  suite, and say so if there are none.
 - **After a broad rewrite, rename or migration, audit for leftovers** before
   reporting done: grep the tree for the old pattern and cross-check
   [PLAN.md](../PLAN.md) and [ROADMAP.md](../ROADMAP.md).
@@ -168,9 +170,11 @@ A design item's tasks are gaps, taken top to bottom, one at a time.
 Asked what's open, sweep first, with tools: every form the thing takes (syntax,
 file formats, exports, docs, tests), how it meets every other feature, its
 errors and edge cases, and its notes in [PLAN.md](../PLAN.md) and
-[ROADMAP.md](../ROADMAP.md). Then give the total and every item, a line each, in
-one reply; the talk takes them one per message afterwards. A gap found later is
-named "missed in the sweep", with the corrected list.
+[ROADMAP.md](../ROADMAP.md). Drop what the docs or a decision already settle or
+what follows from them: only real gaps count, and "none" is a full answer. Then
+give the total and every item, a line each, in one reply; the talk takes them
+one per message afterwards. A gap found later is named "missed in the sweep",
+with the corrected list.
 
 ## Parking (ending a session)
 

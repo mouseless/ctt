@@ -19,6 +19,10 @@ exe 'syn match cttsWord /' . s:name . '/ contained'
 " Type selectors: a name a subtype selector or pseudo-node follows directly, or
 " a block, a list or a combinator: a node type (`type method#delete`).
 exe 'syn match cttsTypeSelector /' . s:name . '\ze\%(::\|:[a-z]\|[.#[&]\|\s*[{!,>~)]\|\s*->\|\s\+\%([a-z*.#[]\|::\)\)/'
+" A bare name in a schema, `paginator;` or a family's member: a node type.
+exe 'syn match cttsTypeSelector /^\s*\zs' . s:name . '\ze\s*;/'
+" `family` after a family's name: `component family { ... }`, `panel family;`.
+syn match cttsKeyword /\%(\S\s\+\)\@<=family\ze\s*[{;]/
 
 " Selector parts, by CSS's names: pseudo-extensions (`:first-child`),
 " pseudo-nodes (`::actions`), relations (`..label`), extension selectors
@@ -48,7 +52,7 @@ exe 'syn match cttsProperty /' . s:name . '\ze:\%(\s\|$\)/'
 exe 'syn match cttsFunction /' . s:name . '\ze(/'
 exe 'syn match cttsVariable /--' . s:name . '/'
 syn keyword cttsBoolean true false none auto empty
-syn keyword cttsType mark any string number integer boolean json
+syn keyword cttsType mark any any-value string number integer boolean json
 syn keyword cttsKeyword of
 syn match cttsNumber /\%([a-z0-9-]\)\@1<!-\?\d\+\%(\.\d\+\)\?\>/
 

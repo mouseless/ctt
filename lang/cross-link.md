@@ -2,7 +2,7 @@
 
 > [!WARNING]
 >
-> Not built yet: `rel()` and `opposite()`.
+> Not built yet: `rel()`, `opposite()` and `ref(any)`.
 
 References and relations are [attributes](attribute.md) that link a node to
 others across the tree. A reference points one way, at one node; a relation may
@@ -23,16 +23,21 @@ bind both of its ends, and mark the far end with a role. They decide what a
 
 ## References
 
-`TYPE` is a node type's [name](sheet.md#names):
+`TYPE` is a node type's [name](sheet.md#names), or `any` for a node of any
+type:
 
 ```text
 <ref> =
-ref ── ( ── TYPE ── ) ──▶
+ref ── ( ──┬─ TYPE ─┬── ) ──▶
+           ╰─ any ──╯
 ```
 
 ```css
 @source schema {
-  class { sort-by: ref(property)?; }
+  class {
+    sort-by: ref(property)?;
+    owner: ref(any)?;         /* a node of any type */
+  }
 }
 ```
 
@@ -44,7 +49,8 @@ ref ── ( ── TYPE ── ) ──▶
   "$defs": {
     "Class": {
       "properties": {
-        "sortBy": { "$ref": "#/$defs/$Ref", "$type": "Property" }
+        "sortBy": { "$ref": "#/$defs/$Ref", "$type": "Property" },
+        "owner": { "$ref": "#/$defs/$Ref" }
       }
     }
   }
@@ -63,7 +69,8 @@ node once.
 
 A ref's value is a ref ID, `Order/Cancel`, an ID holding a `/` in backticks
 ([Tree](tree.md#ref-id)). A ref names one node, as a node's children each have
-their own ID [across its attributes](errors.md#duplicate-id).
+their own ID [across its attributes](errors.md#duplicate-id), so a `ref(any)`
+holds a ref ID too, and its JSON Schema leaves out `$type`.
 
 The run drops a ref naming no node, as if it were `none`, and so a ref to a node
 a rule takes out of the tree: a rule gives a ref only a node or `none`, which

@@ -7,9 +7,9 @@ The item in progress, from the language maturization milestone of
 below, top to bottom. A decision closes a gap and moves under Built now or Spec
 now, built later; nothing goes into specs or code until every gap is closed.
 
-No grammar probe at the last two parkings: the one built change, `->` across
-the parent, no probe task reaches yet, the next run extending a task to reach
-it, as E and B2 did; this session changed no built behaviour.
+No grammar probe at the last three parkings: the built changes, `->` across
+the parent and bare node types (`paginator;`), no probe task reaches yet; the
+next run extends a task to reach them, as E and B2 did.
 
 ## ctt: Target Gaps
 
@@ -77,8 +77,7 @@ as given.
 
 #### Built now
 
-- [ ] **Bare node types** (`schema.md`, the grammar): a bare name in a schema
-  block is an empty node type, `number;` as `number { }`, merging as any block.
+- [ ] ...
 
 #### Spec now, built later
 
@@ -103,6 +102,11 @@ pending, shows them.
   level, never inline in a node type. In a schema file, a top-level `$def`
   holding only a `oneOf` of `$ref`s is a family, and the export writes one so.
   Membership only, no inheritance.
+- [ ] **Family selectors** (`selector.md`): a type selector naming a family
+  behaves exactly as `:is()` of its members, `panel` as `:is(data-panel,
+  data-container)`.
+- [ ] **Cross-links to families** (`cross-link.md`): a ref or relation may
+  point to a family, `ref(component)`.
 - [ ] **Family fields** (`attribute.md`, `extension.md`, `collection.md`): a
   field takes a family by name, `content: component;`, never `any(component)`;
   `|` stays the only union, inline, a family among its types, `title: string |
@@ -110,12 +114,6 @@ pending, shows them.
   the type key, each member's schema requiring its own, so a `oneOf` never
   matches two, and `json` never holds an object with the type key. `any` stays a
   node of any type; `any-value` takes any value, a literal or a node.
-- [ ] **Cross-links to families** (`cross-link.md`): a ref or relation may
-  point to a family, `ref(component)`; `ref(any)` exists, as `rel(any ...)`
-  does.
-- [ ] **Family selectors** (`selector.md`): a type selector naming a family
-  behaves exactly as `:is()` of its members, `panel` as `:is(data-panel,
-  data-container)`.
 
 #### Closing
 

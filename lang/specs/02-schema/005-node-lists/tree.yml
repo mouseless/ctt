@@ -6,4 +6,6 @@ expected:
       children:
       - id: Item
         reached: true
+      bares:
+      - {}
     - id: Empty

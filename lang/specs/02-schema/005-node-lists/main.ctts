@@ -1,4 +1,4 @@
-/* CASE: A list of nodes a block declares holds the tree's nodes. */
+/* CASE: A list of nodes a block declares holds the tree's nodes, of a bare, empty type too. */
 
 @source schema {
   parents: parent*;
@@ -6,17 +6,20 @@
   parent {
     id: string;
     children: child*;
+    bares: bare*;
   }
 
   child {
     id: string;
     reached: boolean?;
   }
+
+  bare;   /* as bare { } */
 }
 
 @source tree {
   "parents": [
-    { "id": "Listed", "children": [{ "id": "Item" }] },
+    { "id": "Listed", "children": [{ "id": "Item" }], "bares": [{}] },
     { "id": "Empty" }
   ]
 }

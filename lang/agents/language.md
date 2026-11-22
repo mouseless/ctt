@@ -86,8 +86,8 @@ required attribute.
 ### Attribute types
 
 In a `@source schema` block, a node type lists its attributes, `?` optional, `*`
-a list, `#` a hash; an attribute at the block's top level is the root's, as
-`types: type*;` would be:
+a list, `#` a hash, and a bare name, `paginator;`, is an empty one; an attribute
+at the block's top level is the root's, as `types: type*;` would be:
 
 | Attribute type       | Holds                  | A rule gives it              |
 | -------------------- | ---------------------- | ---------------------------- |

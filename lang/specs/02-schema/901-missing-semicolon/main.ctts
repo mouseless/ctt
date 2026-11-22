@@ -1,7 +1,8 @@
-/* CASE: A schema entry missing its `;` fails. */
+/* CASE: A schema entry missing its `;` fails, a bare node type too. */
 
 @import source schema "../../source.schema.json";
 
 @source schema {
   node { declared: string? }
+  bare
 }

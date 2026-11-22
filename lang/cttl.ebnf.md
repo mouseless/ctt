@@ -102,8 +102,8 @@ schema          ::= ( "@source" | "@target" ) "schema" ( schema-block | JSON-OBJ
 schema-block    ::= "{" ( attribute | node-type )* "}" ;
 /* A node type is a block of its attributes; one written inside another
    belongs to it, and rules name it after both: `column` inside `data-table` is
-   `data-table--column`. */
-node-type       ::= NAME schema-block ;
+   `data-table--column`. A bare name, `number;`, is an empty one. */
+node-type       ::= NAME ( schema-block | ";" ) ;
 /* A question mark after the type makes it optional. */
 attribute       ::= NAME ":" WS attribute-type [ "?" | collection ] ";" ;
 /* `*` makes a list, `#` a hash. */
@@ -122,7 +122,8 @@ extension       ::= mark | NAME | "any" ;
    `mark(false)` or `mark("x")`, is its default, typing it. */
 mark            ::= "mark" [ "(" ( primitive | literal ) ")" ] ;
 cross-link      ::= ref | rel ;
-ref             ::= "ref" "(" NAME ")" ;
+/* A reference names the far end's node type, or `any`. */
+ref             ::= "ref" "(" ( NAME | "any" ) ")" ;
 /* A relation names the far end's node type, or `any`, and its role;
    `opposite(attribute, role)`, right after it, names its way back, the
    multiplier coming last. */

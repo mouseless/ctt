@@ -65,7 +65,8 @@ A node type is a name and its block, `NAME` being a [name](sheet.md#names):
 
 ```text
 <node-type> =
-NAME ── <schema-block> ──▶
+NAME ──┬─ <schema-block> ─┬──▶
+       ╰─ ; ──────────────╯
 ```
 
 | Nonterminal      | Defined in        |
@@ -79,6 +80,23 @@ data-table {
   column { title: string; }
 }
 ```
+
+A bare name is an empty node type, merging as any block does:
+
+```css
+paginator;      /* as paginator { } */
+```
+
+<details>
+<summary>JSON Schema</summary>
+
+A `$def` with no properties:
+
+```json
+{ "$defs": { "Paginator": {} } }
+```
+
+</details>
 
 A node type can be written inline, inside the one holding it, as `column` is
 above. It then belongs to that type, and rules always name it after both, e.g.
