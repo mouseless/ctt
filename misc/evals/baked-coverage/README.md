@@ -12,8 +12,6 @@ What the UI sheets wait for from map and target rules; a commented-out rule
 names the question it waits for. Each question's number counts the places in the
 sheets that wait for its answer, most first.
 
-- **U12 (8)** Routes: pages, `app.json` and the default layout's menus come from
-  routes, not members.
 - **U5 (5)** A drilled position's selector, settled: the drill is a map rule,
   type-level rules filter the position and property-level ones the owner
   (Mapping's component resolution).

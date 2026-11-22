@@ -15,4 +15,13 @@
   node { name: title("orders"); }
   node { aliases: concat("a", "b"); }
   node { name: attr(id of name); }
+  node { name: content(); }
+  node { name: item(); }
+  node { name: key("a"); }
+  node { aliases: move(#a, first); }
+  node { name: value("a"); }
+  node { name: without-words("a b", "b"); }
+  node { aliases: distinct("a"); }
+  node { aliases: insert("a", 1, "b"); }
+  node { aliases: sort("a", "b"); }
 }

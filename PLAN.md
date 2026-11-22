@@ -3,13 +3,14 @@
 The item in progress, from the language maturization milestone of
 [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** Routes (U12), the first task. Then the tasks below, top to
-bottom. A decision closes a gap and moves under Built now or Spec now, built
-later; nothing goes into specs or code until every gap is closed.
+**Pick up here:** Target ancestors (U11), the first task. Then the tasks below,
+top to bottom. A decision closes a gap and moves under Built now or Spec now,
+built later; nothing goes into specs or code until every gap is closed.
 
-No grammar probe at the last three parkings: the built changes, `->` across
-the parent and bare node types (`paginator;`), no probe task reaches yet; the
-next run extends a task to reach them, as E and B2 did.
+No grammar probe at the last three parkings: the built changes, `->` across the
+parent, bare node types (`paginator;`), and nine specced functions now reported
+as not supported instead of unknown, no probe task reaches yet; the next run
+extends a task to reach them, as E and B2 did.
 
 ## ctt: Target Gaps
 
@@ -23,19 +24,6 @@ built automatically, required ones with or without a default, and pass-through
 as given.
 
 ### Tasks
-
-#### Source (8)
-
-- [ ] **Routes** (8), U12, coverage-sheet work: baked's pages come from routes,
-  the theme's option, not the dump. Declare a `route` source node type (path,
-  title, description, icon, section, parent, menu and header entries, page
-  builder) and an `app` root beside the `page` and `layout` families, write the
-  playground's routes as source data, then uncomment the 7 rules waiting; a menu
-  page's sections group routes by section, as a type's groups do its tabs. The
-  language has nothing to settle as long as the declarations and the route data
-  stay short; where they read verbose, that's a language gap, raised as a task.
-  The menu page rules in `theme/default.ctts` assume its sections are
-  `group[key="section"]`; check that against the routes.
 
 #### Selecting (1)
 
@@ -60,6 +48,10 @@ as given.
   a `json` attribute should take any JSON value, strings, numbers, booleans and
   `null` too, `null` a new keyword, JSON's own, while `none` stays the special
   value removing an attribute.
+- [ ] **ID attribute per node type**: `source-id` names one ID attribute for the
+  whole source, so a route repeats its path as its ID, `"name": "cache-samples",
+  "path": "/cache-samples"` (`playground/theme/routes.ctts`); naming it per node
+  type would let `path` be the route's ID.
 
 #### Built now
 

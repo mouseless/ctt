@@ -1,0 +1,116 @@
+/* baked's routes: what menus read sits on a route's source, a member's
+   ui-route, or a menu route of its own for a route no member has; each maps
+   to its route, where the export writes it, and a menu route to a menu page
+   when it's a menu. Route, Router and the route helpers' defaults. */
+@require "../model";
+@require "../abstractions";
+@require "../layers";
+@require "../components";
+
+@source schema {
+  ui-route {                   /* abstractions.ctts: path and params; plus what menus read */
+    icon: string?;
+    section: string?;
+    parent-path: string?;
+    side-menu: mark?;
+    error-safe-link: mark?;
+    disabled: mark?;
+    disabled-reason: string?;
+  }
+
+  menu-routes: menu-route*;
+
+  menu-route {
+    name: string;
+    menu: mark?;               /* builds a menu page */
+    ui-route: ui-route;
+  }
+}
+
+// waits for: :not(), attr()'s of, the text and list functions
+// @source !theme {
+//   /* a menu route's path is its name's, the index's / */
+//   menu-route:not(#index) {
+//     ui-route: {
+//       path: concat("/", attr(name of attr(menu-route)));
+//     }
+//   }
+//   menu-route#index {
+//     ui-route: {
+//       path: "/";
+//     }
+//   }
+//
+//   /* a route's title and description are locale keys, from its path */
+//   *.ui-route {
+//     l:
+//       "route-title" concat(attr(path of attr(ui-route)), ":Title"),
+//       "route-description" concat(attr(path of attr(ui-route)), ":Description");
+//   }
+//   *.ui-route([disabled-reason]) {
+//     l: "disabled-reason" attr(disabled-reason of attr(ui-route));
+//   }
+//
+//   /* a root, unless dynamic, is in the side menu and a safe link */
+//   ui-route:not([parent-path], [path*="["]) {
+//     side-menu: true;
+//     error-safe-link: true;
+//   }
+//
+//   /* a section group per section its child routes carry, as a type's tab groups */
+//   *.ui-route {
+//     groups:
+//       distinct(select(:root *.ui-route([parent-path=(attr(path of attr(ui-route)))]) > ui-route::section)) {
+//         key: "section";
+//       }
+//     ;
+//   }
+// }
+
+// waits for: target schemas, map and target rules, attr()'s of, selected values
+// @target schema {
+//   app: app?;                  /* app.json */
+//   routes: route*;
+//
+//   app {
+//     plugins: json*;
+//     error: component?;
+//     inline-error: component?;
+//     i18n: json?;
+//   }
+//
+//   route {
+//     path: string;
+//     title: string;
+//     description: string?;
+//     icon: string?;
+//     section: string?;
+//     parent-path: string?;
+//     side-menu: mark?;
+//     error-safe-link: mark?;
+//     disabled: mark?;
+//     disabled-reason: string?;
+//   }
+// }
+//
+// @map !theme {
+//   :root {
+//     routes: select(*.ui-route);
+//     pages: select(type.ui-route, method.ui-route, menu-route[menu]);   /* the app's Vue implements the rest */
+//   }
+// }
+//
+// @target !theme {
+//   route {
+//     path: attr(path of attr(ui-route));
+//     title: select(> #route-title);
+//     description: select(> #route-description);
+//     icon: attr(icon of attr(ui-route));
+//     section: attr(section of attr(ui-route));
+//     parent-path: attr(parent-path of attr(ui-route));
+//     side-menu: attr(side-menu of attr(ui-route));
+//     error-safe-link: attr(error-safe-link of attr(ui-route));
+//     disabled: attr(disabled of attr(ui-route));
+//     disabled-reason: select(> #disabled-reason);
+//   }
+// }

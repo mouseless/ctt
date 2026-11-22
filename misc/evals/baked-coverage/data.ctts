@@ -2,7 +2,7 @@
    read from baked's data fetcher (useDataFetcher.js). A component names its
    data after what it holds: `value`, `options`, `title`, `routes`, ... */
 
-// waits for: target schemas, families, unions, json
+// waits for: target schemas, families, unions, json, `any-value`
 // @target schema {
 //   data family {
 //     remote {
@@ -44,7 +44,7 @@
 //     }
 //
 //     inline {
-//       value: json;
+//       value: any-value;
 //       target-prop: string?;
 //     }
 //   }

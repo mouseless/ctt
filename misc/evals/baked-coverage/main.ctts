@@ -38,7 +38,7 @@
 @require "./ux/*";
 
 // Theme itself: the component convention API (Add*Schema, Edit*Component
-// and the rest), what sheets replace, and the route and page builders (U12)
+// and the rest), what sheets replace, and the route and page builders
 @require "./theme/theme";
 @require "./theme/default";
 
@@ -68,4 +68,4 @@
 @require "./playground/override/domain/test-page";
 
 // Override.RestApi: Swagger documents and security; Override.Runtime:
-// services; Override.Ui: a plugin in app.json (U12)
+// services; Override.Ui: a plugin in app.json

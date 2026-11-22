@@ -169,5 +169,6 @@ module Ctt::Functions
     "kebab", "snake", "camel", "pascal", "constant", "title", "sentence", "uppercase", "lowercase",
     "plural", "singular", "words", "split", "replace", "replace-all",
     "concat", "join", "first", "last", "nth", "without", "keys", "rel", "opposite",
+    "content", "item", "key", "value", "move", "insert", "sort", "distinct", "without-words",
   }
 end

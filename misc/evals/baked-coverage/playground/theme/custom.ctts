@@ -1,16 +1,18 @@
 /* Baked.Playground.Application's Theme.Custom: Default with the playground's
-   routes (U12), and these rules after Default's, as Custom's configure runs
-   last. Its LoginPage and three RoutedPages are pages with no member, and its
-   side menu footer a language switcher (U12). A type is named by its name:
-   the playground has one of each. */
+   routes (routes.ctts), and these rules after Default's, as Custom's configure
+   runs last. Its LoginPage and three RoutedPages are pages with no member, and
+   its side menu footer a language switcher. A type is named by its name: the
+   playground has one of each. */
 @require "../../model";
 @require "../../abstractions";
 @require "../../layers";
 @require "../../components";
 @require "../../data";
+@require "./routes";
 
 @source {
   /* SetTypeRoute, SetMethodRoute */
+  type#form-sample { ui-route: { path: "/form-sample"; } }
   type#entity { ui-route: { path: "/entities/[id]"; } }
   type#parent { ui-route: { path: "/parents/[id]"; } }
   type#form-sample method#new-parent { ui-route: { path: "/form-sample/parents/new"; } }
@@ -62,7 +64,7 @@
 //   }
 // }
 
-// waits for: map and target rules, routes and an app root (U12)
+// waits for: map and target rules
 // /* the error page's 503, with a custom message */
 // @target !theme {
 //   app error-page > error-infos {
@@ -71,5 +73,41 @@
 //       message: "The service is currently unavailable. Please try again later.";
 //       custom-message: true;
 //     }
+//   }
+// }
+
+// waits for: map and target rules, JSON values
+// /* the pages with no member, the side menu's footer, and the auth plugin
+//    Program.cs configures */
+// @target !theme {
+//   :root {
+//     pages:
+//       "login" login-page {
+//         path: "login";
+//         layout: "modal";
+//       },
+//       "page-with-route" routed-page {
+//         path: "page/with/route/pageWithRoute";
+//         layout: "default";
+//       },
+//       "first" routed-page {
+//         path: "first/[id]";
+//         layout: "default";
+//       },
+//       "second" routed-page {
+//         path: "first/[firstId]/second/[secondId]";
+//         layout: "default";
+//       };
+//   }
+//   side-menu {
+//     footer: language-switcher;
+//   }
+//   app {
+//     plugins: {
+//       "name": "auth",
+//       "anonymousPageRoutes": ["^(?!.*auth).*$"],
+//       "loginPageRoute": "login",
+//       "refreshApiRoute": "authentication-samples/refresh"
+//     };
 //   }
 // }

@@ -415,20 +415,20 @@
 //       show-validation-summary: boolean | data?;
 //       validations: validation*;
 //       action: action;
-//  
 //       reactions: reactions?;
+//
 //       section {
 //         key: string;
 //         label: string | data;
 //         input-groups: input-group*;
 //       }
-//  
+//
 //       input-group {
 //         key: string;
 //         wide: boolean | data?;
 //         inputs: input*;
 //       }
-//  
+//
 //       validation { name: string | data; }
 //     }
 //
@@ -454,9 +454,9 @@
 //       footer-info: string | data?;
 //       safe-links: component*;
 //       safe-links-message: string | data?;
-//  
 //       error: json | data?;
 //       reactions: reactions?;
+//
 //       error-info {
 //         title: string | data;
 //         message: string | data;
@@ -471,15 +471,15 @@
 //       filter-event: string | data?;
 //       header: component?;
 //       sections: section*;
-//  
 //       reactions: reactions?;
+//
 //       section {
 //         title: string | data?;
 //         links: filterable*;
 //       }
 //     }
 //
-//     /* the playground's pages with no member (U12) */
+//     /* the playground's pages with no member */
 //     login-page {
 //       path: string | data;
 //       layout: string | data?;

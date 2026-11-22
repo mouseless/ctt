@@ -5,11 +5,11 @@
 @require "../components";
 @require "../data";
 @require "../actions";
+@require "./routes";
 
-/* Theme.Default, types. Pages come from routes, the theme's option: each
-   has a path, title, description, icon and a page builder, a menu or a type
-   or method with its page component (U12). Rules read a member's route as
-   its `route`, a node the routes would need. */
+/* Theme.Default, types. Pages come from routes, the theme's option: what
+   menus read sits on a route's source, a member's ui-route or a menu route
+   (theme/routes.ctts), and each maps to its route and its page. */
 @source {
   // waits for: rel(), attr()'s of, custom properties, a ui-route's params
   // (abstractions.ctts)
@@ -24,25 +24,18 @@
   // }
 }
 
-// waits for: map and target rules, routes (U12), content, :is(), attr()'s of,
-// selected values, !default
-// @source !theme {
-//   type {
-//     l:
-//       "page-title" attr(title of attr(route)),
-//       "page-description" attr(description of attr(route));
-//   }
-// }
+// waits for: map and target rules, content, :is(), attr()'s of, selected
+// values, !default
 // @target !theme {
 //   :root::pages(:type) { content: simple-page; }   /* or tabbed-page, as its route says */
 //   :is(simple-page, tabbed-page):type !min { title: page-title; }
 //   page-title:type !min {
-//     title: select(> #page-title);
-//     description: select(> #page-description);
+//     title: select(> #route-title);
+//     description: select(> #route-description);
 //   }
-//   page page-title:type { icon: avatar; }   /* when the route has an icon */
+//   page page-title:type.ui-route([icon]) { icon: avatar; }
 //   page page-title::icon > avatar {
-//     icon: attr(icon of attr(route)) !default;
+//     icon: attr(icon of attr(ui-route)) !default;
 //     size: "large" !default;
 //   }
 // }
@@ -64,8 +57,8 @@
 //   tabbed-page::tabs > tab !global max { title: title(replace(attr(id), "-", "_")) !default; }
 // }
 
-// waits for: map and target rules, an inline's value is json, which map rules
-// can't fill; attr()'s of, selected values, the text and list functions
+// waits for: map and target rules, attr()'s of, selected values, the text and
+// list functions
 // /* an enum's data is its values, each labeled Type.Value, localized */
 // @source !theme {
 //   enum-value { l: "label" concat(attr(name of attr(type)), ".", attr(name)); }
@@ -205,15 +198,7 @@
 //   }
 // }
 
-// waits for: map and target rules, routes (U12), content, attr()'s of, selected
-// values
-// @source !theme {
-//   method {
-//     l:
-//       "page-title" attr(title of attr(route)),
-//       "page-description" attr(description of attr(route));
-//   }
-// }
+// waits for: map and target rules, content, attr()'s of, selected values
 // @target !theme {
 //   :root::pages(:method) { content: form-page; }   /* as its route says */
 //   form-page:method !min {
@@ -221,8 +206,8 @@
 //     action: request;
 //   }
 //   page-title:method {
-//     title: select(> #page-title);
-//     description: select(> #page-description);
+//     title: select(> #route-title);
+//     description: select(> #route-description);
 //   }
 // }
 
@@ -414,13 +399,11 @@
 // select button's label goes unless in place (ifta); a select localizes its
 // options when its data needs it; a select with no data fails the build
 
-/* Theme.Default, the app, layouts and pages: all built from the routes,
-   written here against `route` source nodes they would need, `:root route`
-   every one of them (U12). severities.json is the UI's to gather from the
-   model's severity attributes; the component exports are runtime. */
+/* Theme.Default, the app, layouts and pages: all built from the routes
+   (theme/routes.ctts). severities.json is the UI's to gather from the model's
+   severity attributes; the component exports are runtime. */
 
-// waits for: map and target rules, routes and an app root (U12), content,
-// :root, selected values
+// waits for: map and target rules, content, :root, selected values
 // @source !theme {
 //   :root {
 //     l:
@@ -468,83 +451,88 @@
 //   error-page::safe-links > * { content: card-link; }
 // }
 // @map !theme {
-//   error-page { safe-links: select(:root route.error-safe-link); }
+//   error-page { safe-links: select(:root *.ui-route([error-safe-link])); }
 // }
 
-// waits for: map and target rules, routes (U12), :not(), :root, selected values
+// waits for: map and target rules, :not(), :root, selected values
 // /* the default layout: a side menu of the routes marked for it, and a
 //    header with every enabled route; and a modal layout */
-// @source !theme {
-//   route {
-//     l:
-//       "side-menu-title" attr(side-menu-title),
-//       "header-title" attr(header-title);
-//   }
-// }
 // @target !theme {
 //   layout#default {
 //     side-menu: side-menu { routes: use-nuxt-route; }
 //     header: header { routes: use-nuxt-route; }
 //   }
 //   side-menu::menu > side-menu--item {
-//     route: attr(path);
-//     icon: attr(icon);
-//     title: select(> #side-menu-title);
+//     route: attr(path of attr(ui-route));
+//     icon: attr(icon of attr(ui-route));
+//     title: select(> #route-title);
 //   }
 //   header::sitemap > header--item {
-//     route: attr(path);
-//     title: select(> #header-title);
-//     icon: attr(icon);
-//     parent-route: attr(parent-path);
+//     route: attr(path of attr(ui-route));
+//     title: select(> #route-title);
+//     icon: attr(icon of attr(ui-route));
+//     parent-route: attr(parent-path of attr(ui-route));
 //   }
 // }
 // @map !theme {
-//   side-menu { menu: select(:root route.side-menu); }
-//   header { sitemap: select(:root route:not(.disabled)); }
+//   side-menu { menu: select(:root *.ui-route([side-menu])); }
+//   header { sitemap: select(:root *.ui-route:not(.ui-route([disabled]))); }
 // }
 
-// waits for: map and target rules, routes (U12), content, selected values
+// waits for: map and target rules, content, positions, :not(), :has(), attr()'s
+// of, selected values
 // /* a menu page links its child routes as cards; the index links every
 //    side-menu route; with sections, each is titled and the links filter,
 //    the sections grouping routes as ux/actions-are-contents.ctts's tabs
 //    group actions */
 // @source !theme {
-//   route {
-//     l:
-//       "card-title" attr(title),
-//       "card-description" attr(description),
-//       "disabled-reason" attr(disabled-reason),
-//       "page-description" attr(description);
-//   }
 //   :root { l: "filter-placeholder" "Filter"; }
+//   group[key="section"] { l: "section-title" attr(id); }
+// }
+// @map !theme {
+//   /* a section per section group, else one holding every child route; the
+//      index links every side-menu route */
+//   menu-page:menu-route { sections: select(> group[key="section"]); }
+//   menu-page:menu-route::sections > menu-page--section:group {
+//     links: select(:root *.ui-route([parent-path=(attr(path of attr(ui-route of attr(menu-route))))][section=(attr(id))]));
+//   }
+//   menu-page:menu-route:not(:has(> group[key="section"]))::sections > menu-page--section {
+//     links: select(:root *.ui-route([parent-path=(attr(path of attr(ui-route)))]));
+//   }
+//   menu-page:menu-route#index::sections > menu-page--section {
+//     links: select(:root *.ui-route([side-menu]):not(menu-route#index));
+//   }
 // }
 // @target !theme {
-//   :root::pages(:route) { content: menu-page; }   /* as its route says */
+//   :root::pages(:menu-route) { content: menu-page; }
+//   menu-page:menu-route:not(:has(> group[key="section"])) { sections: { }; }
+//   menu-page--section:group { title: select(> #section-title); }
+//   menu-page--section > filterable.ui-route { title: select(> #route-title); }
 //   menu-page::sections > menu-page--section > filterable::content { content: card-link; }
-//   card-link:route {
-//     route: attr(path);
-//     title: select(> #card-title);
-//     icon: attr(icon);
-//     description: select(> #card-description);
+//   card-link.ui-route {
+//     route: attr(path of attr(ui-route));
+//     title: select(> #route-title);
+//     icon: attr(icon of attr(ui-route));
+//     description: select(> #route-description);
 //     disabled-reason: select(> #disabled-reason);
 //   }
 //   /* its header shows the route's title, description and icon; with
 //      sections, a filter publishes filter-changed, which the page listens
 //      to */
-//   menu-page:route { header: page-title; }
-//   menu-page:route::header > page-title {
+//   menu-page:menu-route { header: page-title; }
+//   menu-page:menu-route::header > page-title {
 //     localize-title: true;
-//     title: attr(title);
-//     description: select(> #page-description);
+//     title: select(> #route-title);
+//     description: select(> #route-description);
 //   }
-//   menu-page:route[icon]::header > page-title {
+//   menu-page:menu-route.ui-route([icon])::header > page-title {
 //     icon: avatar {
-//       icon: attr(icon);
+//       icon: attr(icon of attr(ui-route));
 //       size: "large";
 //     }
 //   }
-//   menu-page:route:has(> group[key="section"]) { filter-event: "filter-changed"; }
-//   menu-page:route:has(> group[key="section"])::header > page-title {
+//   menu-page:menu-route:has(> group[key="section"]) { filter-event: "filter-changed"; }
+//   menu-page:menu-route:has(> group[key="section"])::header > page-title {
 //     actions: filter {
 //       placeholder: select(:root > #filter-placeholder);
 //       action: publish {

@@ -1,0 +1,207 @@
+/* Theme.Custom's routes, as CustomThemeFeature lists them: the members' as
+   placements on their ui-routes, and the routes no member has, the index, the
+   specs menu and the pages the app's Vue implements, as menu routes. */
+@require "../../model";
+@require "../../abstractions";
+@require "../../theme/routes";
+
+// waits for: a menu route's path, from its name (theme/routes.ctts)
+// @source tree {
+//   "menuRoutes": [
+//     { "name": "index", "menu": true, "uiRoute": { "icon": "pi pi-home" } },
+//     { "name": "specs", "menu": true, "uiRoute": { "icon": "pi pi-list-check" } },
+//     { "name": "specs/await-loading" },
+//     { "name": "specs/bake" },
+//     { "name": "specs/composite" },
+//     { "name": "specs/contents" },
+//     { "name": "specs/custom-css" },
+//     { "name": "specs/inputs" },
+//     { "name": "specs/inputs--form-mode" },
+//     { "name": "specs/inputs--optional" },
+//     { "name": "specs/inputs--query-bound" },
+//     { "name": "specs/layout" },
+//     { "name": "specs/redirect" },
+//     { "name": "specs/routing" },
+//     { "name": "specs/toast" },
+//     { "name": "specs/avatar" },
+//     { "name": "specs/check" },
+//     { "name": "specs/card-link" },
+//     { "name": "specs/data-table" },
+//     { "name": "specs/date" },
+//     { "name": "specs/fieldset" },
+//     { "name": "specs/icon" },
+//     { "name": "specs/message" },
+//     { "name": "specs/missing-component" },
+//     { "name": "specs/money" },
+//     { "name": "specs/nav-link" },
+//     { "name": "specs/number" },
+//     { "name": "specs/rate" },
+//     { "name": "specs/tag" },
+//     { "name": "specs/text" },
+//     { "name": "specs/text-link" },
+//     { "name": "specs/simple-form" },
+//     { "name": "specs/form-validation" },
+//     { "name": "specs/button" },
+//     { "name": "specs/input-checkbox" },
+//     { "name": "specs/input-date" },
+//     { "name": "specs/input-mail-address" },
+//     { "name": "specs/input-money" },
+//     { "name": "specs/input-number" },
+//     { "name": "specs/input-rate" },
+//     { "name": "specs/input-text" },
+//     { "name": "specs/input-url" },
+//     { "name": "specs/labeler" },
+//     { "name": "specs/language-switcher" },
+//     { "name": "specs/multi-select" },
+//     { "name": "specs/multi-select-button" },
+//     { "name": "specs/paginator" },
+//     { "name": "specs/select" },
+//     { "name": "specs/select-button" },
+//     { "name": "specs/textarea" },
+//     { "name": "specs/data-container" },
+//     { "name": "specs/data-panel" },
+//     { "name": "specs/header" },
+//     { "name": "specs/dialog" },
+//     { "name": "specs/page-title" },
+//     { "name": "specs/side-menu" },
+//     { "name": "specs/error-page" },
+//     { "name": "specs/form-page" },
+//     { "name": "specs/menu-page" },
+//     { "name": "specs/simple-page" },
+//     { "name": "specs/tabbed-page" },
+//     { "name": "specs/auth" },
+//     { "name": "specs/cache" },
+//     { "name": "specs/locale" },
+//     { "name": "specs/error-handling" }
+//   ]
+// }
+
+// waits for: the menu routes above, !default
+// @source !theme {
+//   menu-route#index {
+//     l: "route-title" "Home";
+//   }
+//
+//   /* the specs' pages, under the specs menu, in Display unless a name says
+//      otherwise */
+//   menu-route[name^="specs/"] {
+//     > ui-route {
+//       parent-path: "/specs";
+//       icon: "pi pi-microchip" !default;
+//     }
+//     > ui-route !-10 {
+//       section: "Display";
+//     }
+//   }
+//
+//   menu-route[name^="specs/inputs"],
+//   #`specs/await-loading`,
+//   #`specs/bake`,
+//   #`specs/composite`,
+//   #`specs/contents`,
+//   #`specs/custom-css`,
+//   #`specs/layout`,
+//   #`specs/redirect`,
+//   #`specs/routing`,
+//   #`specs/toast` {
+//     > ui-route {
+//       section: "Behavior";
+//     }
+//   }
+//
+//   #`specs/simple-form`,
+//   #`specs/form-validation` {
+//     > ui-route {
+//       section: "Form";
+//     }
+//   }
+//
+//   menu-route[name^="specs/input-"],
+//   #`specs/button`,
+//   #`specs/labeler`,
+//   #`specs/language-switcher`,
+//   #`specs/multi-select`,
+//   #`specs/multi-select-button`,
+//   #`specs/paginator`,
+//   #`specs/select`,
+//   #`specs/select-button`,
+//   #`specs/textarea` {
+//     > ui-route {
+//       section: "Input";
+//     }
+//   }
+//
+//   #`specs/data-container`,
+//   #`specs/data-panel`,
+//   #`specs/header`,
+//   #`specs/dialog`,
+//   #`specs/page-title`,
+//   #`specs/side-menu` {
+//     > ui-route {
+//       section: "Layout";
+//     }
+//   }
+//
+//   menu-route[name$="-page"] {
+//     > ui-route {
+//       section: "Page";
+//     }
+//   }
+//
+//   #`specs/auth`,
+//   #`specs/cache`,
+//   #`specs/locale`,
+//   #`specs/error-handling` {
+//     > ui-route {
+//       section: "Plugins";
+//     }
+//   }
+// }
+
+@source !theme {
+  /* the members' routes, as CustomThemeFeature places them */
+  type#form-sample > ui-route {
+    icon: "pi pi-file-edit";
+  }
+  type#form-sample method#new-parent > ui-route {
+    parent-path: "/form-sample";
+  }
+  type#entity > ui-route {
+    parent-path: "/form-sample";
+  }
+  type#parent > ui-route {
+    parent-path: "/form-sample";
+  }
+}
+
+// waits for: CacheSamples, ReportPageSample and RouteParametersSample in
+// model.json; their routes, as SetTypeRoute gives them (custom.ctts), and the
+// two tabbed pages; map and target rules
+// @source {
+//   type#cache-samples {
+//     ui-route: {
+//       path: "/cache-samples";
+//       icon: "pi pi-database";
+//     }
+//   }
+//   type#report-page-sample {
+//     ui-route: {
+//       path: "/report-page-sample";
+//       icon: "pi pi-file";
+//     }
+//   }
+//   type#route-parameters-sample {
+//     ui-route: {
+//       path: "/route-parameters-sample/[id]";
+//     }
+//   }
+// }
+//
+// @target !theme {
+//   :root::pages(:type#cache-samples) {
+//     content: tabbed-page;
+//   }
+//   :root::pages(:type#report-page-sample) {
+//     content: tabbed-page;
+//   }
+// }

@@ -78,7 +78,8 @@
 //   }
 // }
 
-// waits for: map and target rules, attr()'s of, the text functions
+// waits for: map and target rules, computed operands, attr()'s of, the text
+// functions
 // /* under a data table's actions, a publish event named after its method takes
 //    its type's name first */
 // @target !theme {
