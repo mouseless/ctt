@@ -86,7 +86,7 @@ export          ::= "@export" ( tree-name exports | "{" ( tree-name exports )* "
 exports         ::= file-kind out-path ";" | "schema" options | "tree" tree-rules
                   | "{" export-entry* "}" ;
 export-entry    ::= file-kind ":" WS out-path ";" | "schema" options | "tree" tree-rules ;
-/* file, attributes and dialect. */
+/* file and dialect. */
 options         ::= "{" declaration* "}" ;
 tree-rules      ::= "{" rule* "}" ;
 out-path        ::= STRING ;

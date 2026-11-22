@@ -198,7 +198,7 @@ block, each optional but one:
 class#order { tags: "new" { text: "New"; }; }         /* adds new, or renews it */
 class#order { tags: "new"; }                          /* new, empty */
 class#order { tags: { text: "Sale"; }, tag; }         /* adds two, their IDs generated */
-page { actions: "save" button { label: "Save"; }; }   /* an any list: the key, then the type */
+page { actions: "save" button { label: "Save"; }; }   /* a node list: the key, then the type */
 ```
 
 A key call giving several texts makes an entry for each, in order, as a list of

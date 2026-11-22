@@ -184,13 +184,13 @@ key by key ([tree.md](lang/tree.md#merging)).
 
 ## ctt: Export Rules
 
-A tree's export by rules ([export.md](lang/export.md#tree)): `file` per node,
-`attributes` and `type-key`, once the language has `concat()` and
-`attr()` for their paths. `<options>` and `<tree-rules>` each get a parser of
-their own then, as two rules of [cttl.ebnf.md](lang/cttl.ebnf.md) read each;
-`ExportParser` skips their blocks until then. Specced with ctt: Source Gaps,
-built here: `::x` writes what it holds, its key left out, a list as an array, a
-hash as an object (export.md's File), `locale::texts` a locale's file.
+A tree's export by rules ([export.md](lang/export.md#tree)): `file` per node
+and `type-key`, once the language has `concat()` and `attr()` for their paths.
+`<options>` and `<tree-rules>` each get a parser of their own then, as two rules
+of [cttl.ebnf.md](lang/cttl.ebnf.md) read each; `ExportParser` skips their
+blocks until then. Specced with ctt: Source Gaps, built here: `::x` writes what
+it holds, its key left out, a list as an array, a hash as an object (export.md's
+File), `locale::texts` a locale's file.
 
 ## ctt: Selectors
 
@@ -313,10 +313,10 @@ milestone: target tree
 
 ## ctt: Schema Exports
 
-`@export source schema` and `@export target schema`, with `attributes` and
-`dialect` ([export.md](lang/export.md#schema)): `dialect: plain` writes marks as
-their value's type and refs and relations as strings, so a reader that knows
-nothing of the language gets a plain schema.
+`@export source schema` and `@export target schema`, with `dialect`
+([export.md](lang/export.md#schema)): `dialect: plain` writes marks as their
+value's type and refs and relations as strings, so a reader that knows nothing
+of the language gets a plain schema.
 
 ## ctt: Performance
 

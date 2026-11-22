@@ -3,7 +3,7 @@
 > [!WARNING]
 >
 > Not built yet: the target tree's export, schema exports, and a tree's export
-> rules (`file`, `attributes`, `type-key`).
+> rules (`file`, `type-key`).
 
 `@export` writes a tree's schema and data, mirroring [`@import`](import.md): a
 schema to a path or with options, and a tree to a path or by rules giving its
@@ -107,22 +107,17 @@ imports and writes in place, merged, with what the sheets add. It's written as
 a [schema file](schema.md#json-schema) is, so importing it back gives the same
 schema. A path alone writes it all; a block takes options:
 
-| Attribute    | Value                                       | Unless set  |
-| ------------ | ------------------------------------------- | ----------- |
-| `file`       | a path                                      | not written |
-| `attributes` | `primitive`, `json`, `mark`, `node`, `ref`, | all six     |
-|              | `rel`                                       |             |
-| `dialect`    | `native`, `plain`                           | `native`    |
+| Attribute | Value             | Unless set  |
+| --------- | ----------------- | ----------- |
+| `file`    | a path            | not written |
+| `dialect` | `native`, `plain` | `native`    |
 
 ```css
 @export target schema {
   file: "pages.schema.json";
-  attributes: remove(rel);
   dialect: plain;
 }
 ```
-
-A union's value counts as the type it holds, and an enum's as `primitive`.
 
 `dialect: plain` writes the `$` types as plain JSON Schema, for tools that don't
 know them: a mark as its value's type, and a ref or relation as a string, its
@@ -159,12 +154,10 @@ values read [custom properties](function.md#var) as the build set them:
 
 A rule's options:
 
-| Attribute    | Value                                       | Unless set  |
-| ------------ | ------------------------------------------- | ----------- |
-| `file`       | a path                                      | not written |
-| `attributes` | `primitive`, `json`, `mark`, `node`, `ref`, | all six     |
-|              | `rel`                                       |             |
-| `type-key`   | a key, `none`                               | `"$type"`   |
+| Attribute  | Value         | Unless set  |
+| ---------- | ------------- | ----------- |
+| `file`     | a path        | not written |
+| `type-key` | a key, `none` | `"$type"`   |
 
 ### File
 
@@ -184,24 +177,10 @@ value as itself:
 }
 ```
 
-### Attributes
-
-`attributes` says which attribute types a node writes, and
-[`remove()`](function.md#remove) takes types out:
-
-```css
-@export source tree {
-  :root {
-    file: "source.json";
-    attributes: remove(rel);    /* everything but relations */
-  }
-}
-```
-
 ### Type key
 
-A node in a `node` attribute carries its type, PascalCased, as nothing else says
-what it holds; a node whose attribute names its type carries none:
+A node in a `node` or `any` attribute carries its type, PascalCased, as nothing
+else says what it holds; a node whose attribute names its type carries none:
 
 ```json
 { "component": { "$type": "DataTable", "rows": 10 } }
