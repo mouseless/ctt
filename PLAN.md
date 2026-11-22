@@ -30,9 +30,6 @@ as given.
 From Families (U16, U8, U15), decided 2026-11-22; `lang/specs/82-families`,
 pending, shows them.
 
-- [ ] **Family selectors**, with Families (`selector.md`): a type selector
-  naming a family behaves exactly as `:is()` of its members, `panel` as
-  `:is(data-panel, data-container)`.
 - [ ] **Cross-links to families**, with Families (`cross-link.md`): a ref or
   relation may point to a family, `ref(component)`.
 - [ ] **Families in schema files**, with Schema Blocks (`schema.md`'s JSON

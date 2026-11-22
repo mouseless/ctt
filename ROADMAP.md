@@ -281,6 +281,10 @@ attributes or inheritance; a family still empty once every sheet merges,
 elsewhere, else an empty node type, inline inside a node type's block. Cases in
 `02-schema`'s `2xx`; `lang/specs/82-families` passes with ctt: Target Rules.
 
+A type selector naming a family behaves exactly as `:is()` of its members, a
+member family's too, `panel` as `:is(data-panel, data-container)`
+([selector.md](lang/selector.md)).
+
 ## ctt: Map Rules
 
 Build the target tree ([transformation.md](lang/transformation.md)), on ctt:

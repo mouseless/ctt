@@ -2,11 +2,11 @@
 
 > [!WARNING]
 >
-> Not built yet: `->` across a relation, `~`, `::x` but as a step to a child
-> node, a ref, the parent or a hash's entries, positions, `:is()`, `:not()`,
-> `:has()`, `:target-is()`, `:target-not()`, `:source-type()`, `..x`, `:rel()`,
-> `:scope`, `:root`, `#(...)`, computed operands, and `<`, `<=`, `>`, `>=` in an
-> attribute selector.
+> Not built yet: a family as a type selector, `->` across a relation, `~`, `::x`
+> but as a step to a child node, a ref, the parent or a hash's entries,
+> positions, `:is()`, `:not()`, `:has()`, `:target-is()`, `:target-not()`,
+> `:source-type()`, `..x`, `:rel()`, `:scope`, `:root`, `#(...)`, computed
+> operands, and `<`, `<=`, `>`, `>=` in an attribute selector.
 
 A selector picks the nodes a [rule](rule.md) applies to, as CSS picks elements:
 
@@ -65,8 +65,8 @@ class.entity method#delete[id^="Del"]
 
 As in CSS, a selector list holds complex selectors, a complex selector is
 compound selectors joined by combinators, and a compound selector is a type
-selector and its subtype selectors, `TYPE` being a node type's
-[name](sheet.md#names):
+selector and its subtype selectors, `TYPE` being a node type's or a
+[family](schema.md#family)'s [name](sheet.md#names):
 
 ```text
 <selector-list> =
@@ -113,6 +113,14 @@ A type selector names a node type of the tree the rule walks. `*`, the universal
 selector, or none means any node but `:root`: `.entity` is `*.entity`, while
 `:root` alone is the top node. A compound selector is never empty: it holds a
 type selector, `&`, a subtype selector or a pseudo-node at least.
+
+A type selector naming a [family](schema.md#family) behaves exactly as `:is()`
+of its members, a member family's own included:
+
+```css
+panel { visible: true; }            /* :is(data-panel, data-container) */
+page > panel.list { title: "x"; }   /* page > :is(data-panel, data-container).list */
+```
 
 `&` is the parent rule's node, as [scope](#scope) says. A type selector before
 it narrows it, where the parent names none; anywhere else, it's an

@@ -205,7 +205,8 @@ complex-selector ::= [ ">" ] compound-selector ( combinator compound-selector )*
 combinator      ::= WS | [ WS ] ( ">" | "->" | "~" ) [ WS ] ;
 
 /* A compound selector is never empty. Its type selector, a NAME, names a node
-   type; left out, it is `*`, the universal selector. `&` stands in one
+   type, or a family, as `:is()` of its members; left out, it is `*`, the
+   universal selector. `&` stands in one
    compound selector of a complex selector at most. */
 compound-selector ::= ( ( NAME | "*" ) [ "&" ] | "&" ) subtype-selector* [ pseudo-node ]
                     | subtype-selector+ [ pseudo-node ]

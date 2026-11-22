@@ -68,6 +68,7 @@ fenced as `cttl unbuilt`, runs today.
 | `:has(> parameter)`                        | a node with a match under it, starting at it              |
 | `:target-is(form-page *)`, `:target-not()` | on a target: its own ancestors, any of them, none         |
 | `:root`, `:scope`                          | the tree's top node, the rule's own                       |
+| `panel`, a family                          | as `:is()` of its members, a member family's too          |
 | `method.initializer ~ method`              | later siblings; source nodes only                         |
 | `class..label`, `:rel(label)`              | has the relation                                          |
 | `class::label -> property`                 | across a relation                                         |
