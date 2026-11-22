@@ -25,16 +25,6 @@ as given.
 
 ### Tasks
 
-#### Selectors
-
-- [ ] **Target ancestors**, with Selectors (`selector.md`'s On a target), U11,
-  decided 2026-11-22: `:is()`, `:not()`, `:has()` and `~` read the source, on a
-  target too; `:target-is()` and `:target-not()` take a path matched against
-  the target's ancestors, its subtype selectors still reading each one's
-  source, so `button:target-not(form-page *)` skips a form page's
-  buttons; no `:target-has()` or target sibling test, as descendants and
-  siblings may come later in the build.
-
 #### Families
 
 From Families (U16, U8, U15), decided 2026-11-22; `lang/specs/82-families`,
