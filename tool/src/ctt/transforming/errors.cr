@@ -34,6 +34,7 @@ module Ctt::Transforming
       "'#{field}' can't hold '#{id}', which '#{holder}' holds"
     end
   end
+
   # A value alone on a hash, which takes entries, a key and its value.
   located_error EntriesExpectedError < TypeMismatchError, field : String, given : String,
     message: "'#{field}' takes hash entries, not #{given}"

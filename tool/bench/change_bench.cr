@@ -33,6 +33,7 @@ def tree_json : String
           end
         end
       end
+
       json.field("lists") do
         json.array do
           json.object do

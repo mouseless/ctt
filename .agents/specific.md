@@ -5,7 +5,7 @@ Crystal's in [.agents/crystal.md](crystal.md).
 
 ## Project
 
-CTT: Cascading Tree Transformer. `ctts` is CTT Sheets, `cttl` CTT Language and
+CTT: Cascading Tree Transformer; `ctts` is CTT Sheets, `cttl` CTT Language,
 `cttt` CTT Tool, and CTT alone names the project. Its cascading rules, in sheets
 (`.ctts`), compile at build time into a code generator's conventions, replacing
 C# conventions. This repo holds the spec and the one implementation, in Crystal:
@@ -15,29 +15,29 @@ Docs, each owning one kind of fact, in precedence order:
 
 - the pages in [lang/](../lang/README.md): behaviour, over this file, one file
   per concept.
-- [lang/cttl.ebnf.md](../lang/cttl.ebnf.md): syntax, in W3C EBNF, a single
-  mermaid `railroad-ebnf-beta` block drawing every rule, a comment heading each
-  section, the tokens last, a character class as a quoted name (`"a-z"`).
-  Mermaid ends every rule with ` ;` and writes an optional part `[ ... ]`, never
-  a postfix `?`: it pairs two `?` in a rule into an ISO special sequence,
-  swallowing what's between. Syntax changes edit it first.
-- The ASCII railroads in `lang/`: the grammar and the pages in `lang/` never
-  restate each other, but for these railroads drawn from it, one per keyword, in
-  its concept's file, before the samples it explains. The grammar and the
-  railroads change together, in one edit, each nonterminal named alike in both
-  and drawn with the same structure: a railroad of its own is a rule of its own.
-  A railroad naming what the grammar lacks means the grammar is behind; after a
-  change, compare their names.
+- [lang/cttl.ebnf.md](../lang/cttl.ebnf.md): syntax, in W3C EBNF, one mermaid
+  `railroad-ebnf-beta` block drawing every rule, a comment heading each section,
+  the tokens last, a character class as a quoted name (`"a-z"`). Mermaid ends
+  every rule with ` ;` and writes an optional part `[ ... ]`, never a postfix
+  `?`: it pairs two `?` in a rule into an ISO special sequence, swallowing
+  what's between. Syntax changes edit it first.
+- The ASCII railroads in `lang/`, drawn from the grammar, one per keyword, in
+  its concept's file, before the samples it explains; otherwise the grammar and
+  the pages never restate each other. Both change in one edit, each nonterminal
+  named alike and drawn with the same structure: a railroad of its own is a rule
+  of its own. A railroad naming what the grammar lacks means the grammar is
+  behind; after a change, compare their names.
 - A railroad starts at its first token, or `──` when it opens on a branch, and
-  ends with `──▶`. Each is named on its first line, `<nonterminal> =`, and
-  refers to others by name in angle brackets, as CSS's value definition syntax
-  does; keywords stay bare, and what the writer fills in is uppercase, as in the
-  grammar (`NAME`, `TYPE`, `STRING`), spelled out in `sheet.md`'s Names; its
+  ends with `──▶`. Its first line names it, `<nonterminal> =`; it refers to
+  others in angle brackets, as CSS's value definition syntax does; keywords stay
+  bare, and what the writer fills in is uppercase, as in the grammar (`NAME`,
+  `TYPE`, `STRING`), spelled out in [sheet.md](../lang/sheet.md)'s Names; its
   corners are round (`╭ ╮ ╰ ╯`). Only a loop has arrows: `▲` on its left
   vertical, where it climbs back, and `▼` on its right, where it leaves, each
   right under the main line. A nonterminal defined elsewhere is linked in a
   table right below the railroad, `| Nonterminal | Defined in |`, never in
-  prose; in `function.md`, only `<call>`'s and `select()`'s have one.
+  prose; in [function.md](../lang/function.md), only `<call>`'s and `select()`'s
+  have one.
 - [docs/cli.md](../docs/cli.md): the command line and its output.
 - [docs/inspect.md](../docs/inspect.md): `inspect`'s answers, as text.
 - [lang/agents/](../lang/agents/) and [docs/agents/](../docs/agents/): the agent
@@ -45,8 +45,7 @@ Docs, each owning one kind of fact, in precedence order:
   ([language.md](../lang/agents/language.md), [cli.md](../docs/agents/cli.md),
   [inspect.md](../docs/agents/inspect.md),
   [examples.md](../lang/agents/examples.md)), and
-  [unbuilt.md](../lang/agents/unbuilt.md), an agent-only topic. Under an agent,
-  `cttt help` refuses a topic with no agent version.
+  [unbuilt.md](../lang/agents/unbuilt.md), an agent-only topic.
 - [docs/architecture.md](../docs/architecture.md): how it's built.
 - [docs/speed.md](../docs/speed.md): the target build's speed work, not built
   yet.
@@ -54,11 +53,10 @@ Docs, each owning one kind of fact, in precedence order:
 Settle a spec ambiguity in its owning doc with the code change; don't patch
 around it.
 
-The name may change, so docs prose says it as little as possible: "the
-language", and a run or a build for what the tool does ("the run warns"), never
-"cttt warns". Commands, `.ctts` files and titles keep it. Docs prose writes "ID"
-and "ref ID" (a node's IDs joined with `.`), never "id" or "full id"; code keeps
-`id`.
+The name may change, so docs prose avoids it: "the language", and a run or a
+build for what the tool does ("the run warns", never "cttt warns"); commands,
+`.ctts` files and titles keep it. Docs prose writes "ID" and "ref ID" (a node's
+IDs joined with `.`), never "id" or "full id"; code keeps `id`.
 
 Naming a language construct: CSS's word if CSS has one, else JavaScript's,
 kebab-cased; the language invents only what neither has (the user's rule, in
@@ -66,15 +64,15 @@ kebab-cased; the language invents only what neither has (the user's rule, in
 selector or keyword. Where CSS's word is named after something a tree lacks, the
 tree's counterpart replaces that part (element to node, class to extension:
 `pseudo-node`, `pseudo-extension`, `subtype selector`), each listed in
-`selector.md`'s table of departures. Where a word alone is ambiguous, say "node
-type" or "data type", in messages too.
+[selector.md](../lang/selector.md)'s table of departures. Where a word alone is
+ambiguous, say "node type" or "data type", in messages too.
 
-`lang/README.md` opens with the not-built warning, the process as a diagram, a
-source tree, the sheet run on it and the target tree it builds, then Key
-Concepts, a bullet per page in reading order; `cttt help`'s topics
-(`tool/src/ctt/help.cr`) keep that order, a topic per page. Prose calls them
-docs or pages, never concepts. A new concept gets its page, its bullet and its
-topic.
+[lang/README.md](../lang/README.md) opens with the not-built warning, the
+process as a diagram, a source tree, the sheet run on it and the target tree it
+builds, then Key Concepts, a bullet per page in reading order; `cttt help`'s
+topics (`tool/src/ctt/help.cr`) keep that order, a topic per page. Prose calls
+them docs or pages, never concepts. A new concept gets its page, its bullet and
+its topic.
 
 Each page stands alone. It opens with what of it isn't built yet, which building
 a construct takes off; anything unbuilt says "not supported yet", and a whole
@@ -83,79 +81,83 @@ another and linking there, and ends with a `---` line, `**Related:**` and links
 to the pages it touches. The parser grows with the pages, case by case per
 [lang/cttl.ebnf.md](../lang/cttl.ebnf.md), never ahead of a construct.
 
-Pages are paragraphs, one context each, over bullets, and samples and visuals
-over prose, never dropping a rule: an example for every rule. A paragraph of 6
+Pages prefer paragraphs, one context each, to bullets, and samples and visuals
+to prose, never dropping a rule: an example for every rule. A paragraph of 6
 lines or more is too long: split it by context, or show it as a sample, a table
-or a list, every fact kept.
+or a list.
 
-Diagrams are ASCII, as `cttt help` prints them as they are and mermaid can't
-turn a flow back. A link sits on the word it explains,
-`[selector](selector.md)`, never after it as `([Rule](rule.md))`. What must not
-be missed, "not built yet" included, is an alert: `> [!WARNING]`,
-`[!IMPORTANT]` or `[!NOTE]`.
+Diagrams are ASCII, as `cttt help` prints them as they are. A link sits on the
+word it explains, `[selector](selector.md)`, never after it as
+`([Rule](rule.md))`. What must not be missed, "not built yet" included, is an
+alert: `> [!WARNING]`, `[!IMPORTANT]` or `[!NOTE]`.
 
-Sheets are fenced as ```` ```css ````, for its highlighting. In a transcript,
-each `$` line is followed by an empty line, then its output.
+Sheets are fenced as ```` ```css ````. In a transcript, each `$` line is
+followed by an empty line, then its output.
 
 Here a table doesn't ignore the width: it fits 80 columns as `cttt help` prints
 it, links turned into their commands, or, in a doc it doesn't carry, as a reader
 sees it. A row too wide continues on the rows below it, its other cells empty, a
 cell breaking between words, never inside a code span or a link.
 
-`schema.md` holds the schema block, node types and the JSON Schema file; values
-and lists live in `attribute.md`, marks and child nodes in `extension.md`,
-references and relations in `cross-link.md`, a section per type with its
+[schema.md](../lang/schema.md) holds the schema block, node types and the JSON
+Schema file; values and lists live in [attribute.md](../lang/attribute.md),
+marks and child nodes in [extension.md](../lang/extension.md), references and
+relations in [cross-link.md](../lang/cross-link.md), a section per type with its
 railroad and its schema sample, its JSON Schema in a collapsed `<details>` block
 right below that sample, then what rules give it and an `### Example`.
 
-Rules span five pages: `rule.md` (the at-rules, blocks, nesting), `selector.md`,
-`declaration.md` (values, phases, building child nodes), `function.md` (calls, a
-section per function headed in backticks, e.g. `` ## `select()` ``, each with
-its railroad and example, text and list functions as `###` under a `## Text
-functions` and a `## List functions` stating their rule; `var()` and `add()`
-holding custom properties) and `target.md` (map and target rules). `layer.md`
-orders them, and `transformation.md` holds the run's two passes, the target's
-depth-first build and how each kind of child node is built.
+Rules span five pages: [rule.md](../lang/rule.md) (the at-rules, blocks,
+nesting), [selector.md](../lang/selector.md),
+[declaration.md](../lang/declaration.md) (values, phases, building child nodes),
+[function.md](../lang/function.md) (calls, a section per function headed in
+backticks, e.g. `` ## `select()` ``, each with its railroad and example, text
+and list functions as `###` under a `## Text functions` and a
+`## List functions` stating their rule; `var()` and `add()` holding custom
+properties) and [target.md](../lang/target.md) (map and target rules).
+[layer.md](../lang/layer.md) orders them, and
+[transformation.md](../lang/transformation.md) holds the run's two passes, the
+target's depth-first build and how each kind of child node is built.
 
-`errors.md` holds a section per error or warning, headed by its code in
-backticks and sorted by it, e.g. `` ## `unknown-name` ``. A doc naming an error
-links its section, `errors.md#unknown-name`, never the page; a new error gets
-its section.
+[errors.md](../lang/errors.md) holds a section per error or warning, headed by
+its code in backticks and sorted by it, e.g. `` ## `unknown-name` ``. A doc
+naming an error links its section, `errors.md#unknown-name`, never the page; a
+new error gets its section.
 
-A section has one sample, in this order: when it occurs, then the faulty code,
-the messages the run prints, pointing at the faulty token
-(`main.ctts:1:8: error: ... [unknown-attribute]`, gcc's form, so editors'
-quickfix lists read it), then the fix, as code where one fits, else prose. A new
-case melts into that sample: a line in its faulty code, its message, its line in
-the fix. One that can't, e.g. a line hiding the sample's other errors, goes to
-the user; it never gets a sample of its own.
+A section has one sample, in this order: when it occurs, the faulty code, the
+messages the run prints, pointing at the faulty token
+(`main.ctts:1:8: error: ... [unknown-attribute]`, gcc's form), then the fix, as
+code where one fits, else prose. A new case melts into that sample: a line in
+its faulty code, its message, its line in the fix. One that can't, e.g. a line
+hiding the sample's other errors, goes to the user; it never gets a sample of
+its own.
 
 A message quotes every name it takes from the sheet or the tree, an attribute,
 an ID, a path or a word written there, while a node type stays bare, reading as
 a noun: `type 'Order' is missing 'path'`.
 
-An `agents/` folder holds a doc's agent version where agents need other content:
-YAML instead of text, essentials instead of prose, no visuals, sheets fenced
-as ```` ```cttl ````. The human doc carries nothing only agents use, and the two
-change together. `lang/agents/language.md` is the spec's short form, built
-constructs only, with its own syntax summary in place of the EBNF;
-`lang/agents/unbuilt.md` the rest, in short, its samples
-fenced ```` ```cttl unbuilt ````: building a construct moves it from there to
-`language.md`, its sample into a ```` ```cttl ```` block.
-`tool/spec/agent_docs_spec.cr` runs each agent doc's ```` ```cttl ```` blocks,
-joined into one sheet, on the examples' schema and a small tree, failing on any
-error or warning. Split another doc only with the user's go.
+A doc gets an agent version, in an `agents/` folder, where agents need other
+content: YAML instead of text, essentials instead of prose, no visuals, sheets
+fenced as ```` ```cttl ````. The human doc carries nothing only agents use, and
+the two change together. [lang/agents/language.md](../lang/agents/language.md)
+is the spec's short form, built constructs only, with its own syntax summary in
+place of the EBNF; [lang/agents/unbuilt.md](../lang/agents/unbuilt.md) the rest,
+in short, its samples fenced ```` ```cttl unbuilt ````: building a construct
+moves it from there to [language.md](../lang/agents/language.md), its sample
+into a ```` ```cttl ```` block. `tool/spec/agent_docs_spec.cr` runs each agent
+doc's ```` ```cttl ```` blocks, joined into one sheet, on the examples' schema
+and a small tree, failing on any error or warning. Split another doc only with
+the user's go. Under an agent, `cttt help` refuses a topic with no agent
+version.
 
 **Cold start** adds [docs/architecture.md](../docs/architecture.md), read after
-[PLAN.md](../PLAN.md). The repo is `github.com/cihandeniz/ctt`, private;
-releases go out from a `release/*` pull request labelled `publish`.
+[PLAN.md](../PLAN.md). The repo is `github.com/cihandeniz/ctt`, private.
 
 ## Stack
 
 The repo is laid out by product: `lang/` the language (its pages,
-`cttl.ebnf.md`, `specs/`, `agents/`, `examples/`), `tool/` the shard, `docs/`
-the tool's docs, `misc/` what is neither (`editors/`, `evals/`, `install/`), as
-Go kept its editor support.
+[cttl.ebnf.md](../lang/cttl.ebnf.md), `specs/`, `agents/`, `examples/`), `tool/`
+the shard, `docs/` the tool's docs, `misc/` what is neither (`editors/`,
+`evals/`, `install/`).
 
 Crystal 1.22, no dependencies. `tool/` is a shard: `src/ctt.cr` the library,
 `src/ctt/` its types (one folder and namespace per concern, with `CLI`, `Help`,
@@ -165,13 +167,12 @@ binary for `cttt help` (`Help`), so it builds only inside the repo, and a docs
 change needs `make build` before anything reads `cttt help`. Each bench times
 one shape; a performance fix adds the shape it fixed (`change_bench.cr` holds
 the once-quadratic ones). Specs and benches remove every temporary folder they
-make. `lang/specs/` is the language's contract. The root `Makefile` runs
-everything.
+make. The root `Makefile` runs everything.
 
 ### The `lang/specs/` corpus
 
-The acceptance contract. Don't edit a fixture to pass; fix a wrong one
-deliberately and say why. If a fixture needs disproportionate code, check
+The language's acceptance contract. Don't edit a fixture to pass; fix a wrong
+one deliberately and say why. If a fixture needs disproportionate code, check
 whether its sheet is awkward first.
 
 A bulk's specs step stops twice: the pages in [lang/](../lang/README.md) first,
@@ -199,58 +200,55 @@ lang/specs/00-sheet/902-unclosed-rule/
   `98-output` ([docs/agents/cli.md](../docs/agents/cli.md) and
   [docs/agents/inspect.md](../docs/agents/inspect.md) have the data's shape).
 - Expectations are YAML (`.yml`, as `shard.yml`), read as the JSON values they
-  hold. A case has `tree.yml` or `error.yml`, not both. `tree.yml` holds the
-  trees as the run leaves them, by name (`source`, later `target`), from its
-  in-memory result, whatever the sheet's `@export` writes; so a case needs no
-  `@export`, and writing files has its own CLI specs. Trees are `exact` today.
+  hold. A case has `tree.yml` or `error.yml`, not both. `tree.yml` takes its
+  trees (`source`, later `target`) from the run's in-memory result, whatever the
+  sheet's `@export` writes, so a case needs no `@export`; writing files has its
+  own CLI specs. Trees are `exact` today.
 - Shared files sit at the corpus root, reached with `../../`: the source schema
   through `@import source schema "../../source.schema.json";`, sheets through
   `@require "../../layers";`. A CLI spec copying a case copies them along
   (`SHARED_FILES`). The shared schema is literal too: a root list
   `nodes: node*`, a `node` with a boolean `flag` and `children: child*`, a
-  `child` with only its ID. Cases about schemas, attributes and references
-  use their own schemas.
-- A case writes what it can in place, so it has fewer files: its source tree as
-  `@source tree { ... }`, and, from `02-schema/001-schema-block` on, its schema
-  as a `@source schema` block over a JSON Schema file, nodes coming from the
-  shared schema it imports and adds to; a file stays where it's what the case
-  checks. `00-sheet` imports a tree file, as `@source tree` comes with
-  `01-tree`. A case's files and folders say what they hold: its source tree is
-  `source.json`, its own schema `source.schema.json`; several trees go in
-  `sources/`, required sheets in `sheets/`.
+  `child` with only its ID. Cases about schemas, attributes and references use
+  their own schemas.
+- A case writes what it can in place: its source tree as `@source tree { ... }`,
+  and, from `02-schema/001-schema-block` on, its schema as a `@source schema`
+  block over a JSON Schema file, nodes coming from the shared schema it imports
+  and adds to; a file stays where it's what the case checks. `00-sheet` imports
+  a tree file, as `@source tree` comes with `01-tree`. A case's files and
+  folders say what they hold: its source tree is `source.json`, its own schema
+  `source.schema.json`; several trees go in `sources/`, required sheets in
+  `sheets/`.
 - A case's `main.ctts` opens with its intention, one short sentence in a
   comment, then a blank line (`/* CASE: A rule nested in another selects from
-  its parent's nodes. */`), as its folder's name alone doesn't say it; its
-  rules' comments are side notes, beside the line they're about, never above it,
-  as one above a rule is its reason (but in a case checking reasons), and never
-  repeat it.
+  its parent's nodes. */`). Its rules' comments are side notes, beside the line
+  they're about, never above it, as one above a rule is its reason (but in a
+  case checking reasons), and never repeat it.
 - A case's names are literal, not a domain: an attribute is named after what the
   case checks on it (`default-false: mark(false);`), a node after its use in the
   case (`Truthy`, `Falsy`), not `Order` or `entity`, and a node type after its
   role (`parent` holding a `child`, or `node`), as the shared schema's are.
 - A case has an `inspect.yml` only when what it checks doesn't show in the tree
   it leaves: who gave a value and at which order, a selector written out, a
-  history (a removal, a hit that changed nothing), misses or reasons; when the
-  end state says it all, `tree.yml` is enough. `inspect.yml` is a list of
-  entries: a `command` (`cttt inspect source 'class#order' --misses`, as a `$`
-  line writes it) and the `expected` answer, a list of one. The runner splits
-  the command as a shell would and asks the library, not the CLI. `warnings.yml`
-  and `error.yml` hold the `expected` diagnostics; a case without one expects
-  none, its run passing and warning of nothing.
+  history (a removal, a hit that changed nothing), misses or reasons.
+  `inspect.yml` is a list of entries: a `command`
+  (`cttt inspect source 'class#order' --misses`, as a `$` line writes it) and
+  the `expected` answer, a list of one. The runner splits the command as a shell
+  would and asks the library, not the CLI. `warnings.yml` and `error.yml` hold
+  the `expected` diagnostics; a case without one expects none.
 - A new check melts into the existing case about its concept: a line in its
-  sheet with a side note, its data and its expectation, the CASE line widened
-  to mean it, in about as many words. A new case only when no case is about
-  that concept.
-- Case YAML is block style, one key a line; flow style only for `[]`, `{}`
-  or a short list of scalars, `[Sale, Deal]`.
+  sheet with a side note, its data and its expectation, the CASE line widened to
+  mean it, in about as many words. A new case only when no case is about that
+  concept.
+- Case YAML is block style, one key a line; flow style only for `[]`, `{}` or a
+  short list of scalars, `[Sale, Deal]`.
 - A selector in case YAML, a `selector:` value or a `selectors:` item, is always
   quoted, `"node#order::held > *"`, or `'node#dotted\.name'` when it holds `\`
-  or `"`; never bare, even when it would parse. Selector syntax is YAML's too: a
-  leading `*` is an alias, ` #` starts a comment, and libyaml versions disagree
-  on `:` in a flow list (macOS's refuses `::` there, Linux's takes it), so a
-  bare selector passing on one OS breaks on another. An inspect `command:`
-  holding one with ` #`, `'node::l > #key'`, is quoted whole too, `"cttt ..."`,
-  or YAML cuts it at the `#`.
+  or `"`; never bare, even when it would parse. YAML reads a leading `*` as an
+  alias and ` #` as a comment, and libyaml versions disagree on `::` in a flow
+  list (macOS's refuses it, Linux's takes it). An inspect `command:` holding one
+  with ` #`, `'node::l > #key'`, is quoted whole too, `"cttt ..."`, or YAML cuts
+  it at the `#`.
 - `expected` is a subset, unless the file or entry says `match: exact`,
   recursively: a key left out isn't checked, and an array's expected items each
   match an actual one, in order, each used once; `[]` means empty. A case keeps
@@ -271,32 +269,34 @@ lang/specs/00-sheet/902-unclosed-rule/
   `inspect.txt` holds `$ cttt inspect <pass> '<selector>' [--id] [--misses]
   [--limit <n>]` lines, each followed by its plain output (ASCII, no colour,
   strikethrough as `X ... X`); `warnings.txt` and `error.txt` the plain text.
-  Each has a `.styled.txt` twin holding the same text in markup (`[red
-  bold]error:[/]`, `[[` for a literal `[`, `link` for a location's hyperlink),
-  rendered to ANSI.
+  Each has a `.styled.txt` twin holding the same text in markup
+  (`[red bold]error:[/]`, `[[` for a literal `[`, `link` for a location's
+  hyperlink), rendered to ANSI.
 - Data is compared as values (key order ignored, array order not); text line by
   line.
-- Groups, a folder per concept, numbered by its place in
-  [lang/README.md](../lang/README.md)'s Key Concepts, e.g. `00-sheet`, then use
+- Groups: a folder per concept, numbered by its place in
+  [lang/README.md](../lang/README.md)'s Key Concepts, e.g. `00-sheet`; then use
   cases, each a whole case across concepts, its real names kept, pending until
-  built (`80-locale`), then the two groups that aren't concepts, last:
-  `98-output`, the layout (below), and `99-not-supported`, what isn't built yet,
-  a case per page numbered after it (`008-selector`), mirroring its warning and
-  free to use any syntax; building a construct takes its line out there and
-  gives it a case in its concept's group. Not-supported cases stay light: a
-  construct's warning line, not every path an unbuilt syntax could take, which
-  goes when it's built. A concept with no case keeps its number free
-  (`15-transformation`). A case goes to the concept it's about. `00-sheet`
-  covers requiring sheets, so any case can share them. A fixture MUST NOT use
-  syntax no earlier group introduced; a case needing a later feature moves to
-  that group. A case before `04-extension` shows what rules did with a primitive
-  attribute, such as the shared schema's `flag`, never a mark. Refer to fixtures
-  by name. Other errors live with the feature they break, `9xx-` prefixed;
-  errors one run can report together share a case, never a case per message
+  built (`80-locale`); then, last, the two groups that aren't concepts:
+  `98-output`, the layout, and `99-not-supported`, what isn't built yet. A
+  concept with no case keeps its number free (`15-transformation`). A case goes
+  to the concept it's about; `00-sheet` covers requiring sheets, so any case can
+  share them. Refer to fixtures by name.
+- `99-not-supported` has a case per page, numbered after it (`008-selector`),
+  mirroring its warning and free to use any syntax; building a construct takes
+  its line out there and gives it a case in its concept's group. These cases
+  stay light: a construct's warning line, not every path an unbuilt syntax could
+  take, which goes when it's built.
+- A fixture MUST NOT use syntax no earlier group introduced; a case needing a
+  later feature moves to that group. A case before `04-extension` shows what
+  rules did with a primitive attribute, such as the shared schema's `flag`,
+  never a mark.
+- Other errors live with the feature they break, `9xx-` prefixed; errors one run
+  can report together share a case, never a case per message
   (`03-attribute/902-declaration-errors`). A group of several parts numbers each
   by hundreds, and its errors by tens of `9xx`: `04-extension`'s marks `0xx`,
   child nodes `1xx` and the rest `2xx`, their errors `90x`, `91x` and `92x`.
-  **Sheet style**, in fixtures, `lang/examples/` and the docs' examples: a sheet
+- **Sheet style**, in fixtures, `lang/examples/` and the docs' examples: a sheet
   reads schema, then tree, then rules, a blank line between at-rules, but for
   one-line imports back to back. A block puts each declaration on its own line,
   indented, as CSS does, a single one too, when the attention is on the rule;
@@ -309,26 +309,29 @@ lang/specs/00-sheet/902-unclosed-rule/
   rule. The README's sample carries only rule reasons, as `inspect` shows them;
   no comments on at-rules, schemas or declarations. JSON, in place or in a file,
   is laid out to read: a node holding a list opens it on lines of its own, one
-  node per line, and a node with only attributes stays on one line (`{ "id":
-  "Id" }`). **Words**, in docs, output and code: a rule gives an attribute a
-  value, building (`auto`, a node, a ref, `none`) or configuring (a primitive);
-  a map rule fills a target attribute with source nodes. "Set" is only for a
-  setting, a custom property or an environment variable, never for what a rule
-  gives, since set means another thing in baked. Inspect's JSON today: `action`
-  is the intention (`add`, `remove`, `edit`, `init`), `result` what came of it
-  (`applied`, `unchanged`, `missed`); the migration renames them after inspect's
-  marks. ## Working on this repo
+  node per line, and a node with only attributes stays on one line
+  (`{ "id": "Id" }`).
+- **Words**, in docs, output and code: a rule gives an attribute a value,
+  building (`auto`, a node, a ref, `none`) or configuring (a primitive); a map
+  rule fills a target attribute with source nodes. "Set" is only for a setting,
+  a custom property or an environment variable, never for what a rule gives.
+  Inspect's JSON today: `action` is the intention (`add`, `remove`, `edit`,
+  `init`), `result` what came of it (`applied`, `unchanged`, `missed`); the
+  migration renames them after inspect's marks.
+
+## Working on this repo
+
 - Every error comes through a macro of `ErrorMacros` (`error.cr`), which each
-  `errors.cr` includes, as C# `using static` would:
-  `sheet_error Name, params..., message: "..."` takes a position first,
-  `located_error` a position or a file, `plain_error Name, Base, ...` none.
-  `message:` is any expression of the params; `hint:` and a `do ... end` body (a
-  constant, a helper) are optional. An error's code, its section in
-  [errors.md](../lang/errors.md), is its name in kebab case without the last
-  `Error` (`MissingFileError` is `missing-file`); errors sharing a code extend
-  the base class stating it (`sheet_error ExpectedError < SyntaxError, ...`,
+  `errors.cr` includes: `sheet_error Name, params..., message: "..."` takes a
+  position first, `located_error` a position or a file,
+  `plain_error Name, Base, ...` none. `message:` is any expression of the
+  params; `hint:` and a `do ... end` body (a constant, a helper) are optional.
+  An error's code, its section in [errors.md](../lang/errors.md), is its name in
+  kebab case without the last `Error` (`MissingFileError` is `missing-file`);
+  errors sharing a code extend the base class stating it
+  (`sheet_error ExpectedError < SyntaxError, ...`,
   `located_error IdTypeError < InvalidTypeError, ...`). Bases are classes:
-  `SheetError` and the shared ones across folders in `diagnostics/errors.cr`,
+  `SheetError` and the ones shared across folders in `diagnostics/errors.cr`,
   the home of the error mechanism, and a folder's own first in its `errors.cr`
   (`CallFailedError`, `InvalidTypeError`). A stage reporting several errors
   raises them with `Errors.fail`.
@@ -344,8 +347,8 @@ lang/specs/00-sheet/902-unclosed-rule/
   options, exit codes, streams, files written, environment variables, and the
   envelope it wraps output in (the JSON document, styling). What an answer or an
   export holds belongs to the corpus, never to a CLI spec.
-- `tool/spec/functions_spec.cr` runs per built function, from the registry:
-  its `arguments` count passes and one outside it fails, so a new function is
+- `tool/spec/functions_spec.cr` runs per built function, from the registry: its
+  `arguments` count passes and one outside it fails, so a new function is
   checked as it's built; `10-function/907-argument-counts` holds the messages.
 - How `cttt help` converts a doc (links, tables, code, alerts) is
   `tool/spec/help_spec.cr`'s: it converts `tool/spec/help/input.md`, a sample
@@ -361,19 +364,19 @@ lang/specs/00-sheet/902-unclosed-rule/
   `case`), styled, the inspect submenu's `unstyled` showing plain output;
   otherwise `make run SHOW=node COLOR=never ARGS=...` (a show's name), or a
   plain `cttt`; the menu picks a show and runs it that way. Each run first
-  prints its `$ cttt ...` command. Grow `lang/examples/` with every feature; keep the
-  menu small, merging shows where one command covers several features (warnings
-  never print beside errors, nor meaning errors beside syntax errors, so those
-  stay apart).
+  prints its `$ cttt ...` line. Grow `lang/examples/` with every feature; keep
+  the menu small, merging shows where one command covers several features
+  (warnings never print beside errors, nor meaning errors beside syntax errors,
+  so those stay apart).
 - One-off Crystal scripts (generating fixtures, say) go in `tool/` as
-  `require "./src/ctt"`, run with `crystal run`, then get deleted; from the
-  scratch folder the compiler can't require the repo's files.
+  `require "./src/ctt"`, run with `crystal run`, then deleted; the compiler
+  can't require the repo's files from the scratch folder.
 - Under an agent (`CLAUDECODE` and the like), cttt prints YAML by itself: run it
   with `CTT_AGENT=0` to see what people see. The spec helper clears those
   variables, and `make run` sets `CTT_AGENT=0`.
-- `README.md` shows a small, generic sample, never baked's, as if everything
-  were built: no "not supported yet", and its output what a full run gives; an
-  answer that runs today is its real output, rerun when it changes.
+- [README.md](../README.md) shows a small, generic sample, never baked's, as if
+  everything were built: no "not supported yet", and its output what a full run
+  gives; an answer that runs today is its real output, rerun when it changes.
   `lang/examples/` is baked's conventions in the language, what isn't built yet
   commented out with `//`, a line above saying what it waits for, to comment
   back in as it's built.
@@ -389,19 +392,19 @@ lang/specs/00-sheet/902-unclosed-rule/
   it's kept (`Ctt::VERSION` reads it as cttt compiles). `misc/install/` holds
   the install scripts reading those releases.
 - [misc/evals/](../misc/evals/README.md) holds AI evaluations of CTT from its
-  docs alone; every run adds its spec gaps to [PLAN.md](../PLAN.md), as a task
-  of the item in progress.
-- `misc/evals/baked-coverage/` is baked's conventions as sheets, run by `make
-  test` as one more case (`BAKED_COVERAGE` in `tool/spec/fixtures_spec.cr`).
-  Rules cttt runs today are live and checked by its `tree.yml`; the rest is
-  commented out with `//`, saying what it waits for; building a construct means
-  uncommenting what now runs. A waiting rule names the UI question it waits for,
-  `(U12)`, and the README's UI questions count those places, most first, kept in
-  step. Every live rule hits a node of its `model.json` (the user's rule): one
-  that can't yet stays commented, or the slice grows by the playground members
-  it names (from `../baked`). Until cttt checks that, check by hand with a
-  one-off script reopening `Transforming::Program`. The folder goes once
-  `lang/specs/` holds it all.
+  docs alone; every run proposes its spec gaps for [PLAN.md](../PLAN.md), as
+  tasks of the item in progress.
+- `misc/evals/baked-coverage/` is baked's conventions as sheets, run by
+  `make test` as one more case (`BAKED_COVERAGE` in
+  `tool/spec/fixtures_spec.cr`). Rules cttt runs today are live and checked by
+  its `tree.yml`; the rest is commented out with `//`, saying what it waits for;
+  building a construct means uncommenting what now runs. A waiting rule names
+  the UI question it waits for, `(U12)`, and the README's UI questions count
+  those places, most first, kept in step. Every live rule hits a node of its
+  `model.json` (the user's rule): one that can't yet stays commented, or the
+  slice grows by the playground members it names (from `../baked`). Until cttt
+  checks that, check by hand with a one-off script reopening
+  `Transforming::Program`. The folder goes once `lang/specs/` holds it all.
 - In the coverage sheets, a name baked drills under a model that the model lacks
   (a tab, a section, a form page's back button) becomes a source node for the
   target to sit on, so `#name` finds it as any source ID: a member's `groups`
@@ -418,18 +421,15 @@ lang/specs/00-sheet/902-unclosed-rule/
 
 ## Parking
 
-See [.agents/generic.md](generic.md). Here: `make test`, `make format`,
-[PLAN.md](../PLAN.md), [ROADMAP.md](../ROADMAP.md),
-[docs/architecture.md](../docs/architecture.md), this file, and, when built
-behaviour a task can reach changed since the last run, a [grammar
-probe](../misc/evals/grammar-probe/README.md) run per its README, its gaps added
-to [PLAN.md](../PLAN.md). When cttt builds something no task reaches, extend or
-rotate a task, as E and B2 did. A parking without a run says why in
-[PLAN.md](../PLAN.md).
+Per [.agents/generic.md](generic.md), with `make test` and `make format`. When
+built behaviour a task can reach changed since the last run, also run a [grammar
+probe](../misc/evals/grammar-probe/README.md) per its README, its gaps proposed
+for [PLAN.md](../PLAN.md); a parking without a run says why there. When cttt builds
+something no task reaches, extend or rotate a task, as E and B2 did.
 
 An iteration closes with a gate after its work: a spec versus corpus check on
-the running cases, by read-only agent probes, a few groups of pages and their
-cases each, reading only the pages in [lang/](../lang/README.md) and the cases
+the running cases, by read-only agent probes, each on a few groups of pages and
+their cases, reading only the pages in [lang/](../lang/README.md) and the cases
 in `lang/specs/`. It reports only what's crucial, with no count asked and
 nothing to fill: a case contradicting the spec, or a decision a case relies on
 that the spec doesn't state. Findings are reported first and discussed; fixes

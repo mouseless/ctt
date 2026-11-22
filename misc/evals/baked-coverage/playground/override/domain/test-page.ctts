@@ -3,7 +3,7 @@
 
 // waits for: map and target rules, routes (U12), content
 // @target !theme {
-//   page:type#test-page::content !override { content: tabbed-page { path: "test-page"; } }
+//   :root::pages(:type#test-page) !override { content: tabbed-page { path: "test-page"; } }
 //   tabbed-page:type#test-page > page-title !override { data: "Test Page"; }
 //   tabbed-page:type#test-page !override { tabs: "default" tab; }   /* one tab, keyed default */
 //   ::contents > content:method#get-data[type#test-page] !override {

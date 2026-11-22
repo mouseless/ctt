@@ -31,9 +31,11 @@ module Ctt
           json.to_pretty_json(file)
           file << '\n'
         end
+
         File.rename(partial, path)
       rescue error : IO::Error
         File.delete?(partial) if partial
+
         raise WriteFailedError.new(at, @workspace.shown(path), error.os_error.try(&.message) || error.message.to_s)
       end
     end

@@ -8,6 +8,7 @@ module Ctt::Output
       Transforming::Trace::EDITED    => "edit",
       Transforming::Trace::FROM_TREE => "init",
     }
+
     # What came of it.
     APPLIED   = "applied"
     UNCHANGED = "unchanged"

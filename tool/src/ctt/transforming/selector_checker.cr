@@ -20,6 +20,7 @@ module Ctt::Transforming
         selector.compounds.last.pseudo_node.try do |part|
           raise Diagnostics::NotSupportedError.new(part.position, "::#{part.name}")
         end
+
         check_selector(selector)
       end
     end
@@ -235,7 +236,6 @@ module Ctt::Transforming
         if simple_selector.pseudo? && @node_types.includes?(simple_selector.name)
           raise SourceTypeOnSourceError.new(simple_selector.position, simple_selector.name)
         end
-
         next if @node_types.includes?(simple_selector.name)
 
         raise UnknownNodeTypeError.new(simple_selector.position, simple_selector.name, @node_types)

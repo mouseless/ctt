@@ -20,13 +20,8 @@ sheets that wait for its answer, most first.
   type-level rules filter the position and property-level ones the owner
   (Mapping's component resolution).
 - **U13 (2)** Reactions: reload and show, on an event or when a value changes.
-- **U15 (2)** A component extending another: `PageSize` is a `Select`, `MyText`
-  a `Text`.
-- **U8 (1)** Node type name patterns: a data table goes in any `*-panel` or
-  `*-container`, listed as `:is(data-panel, data-container)`.
 - **U11 (1)** Excluding by an ancestor: buttons inside a form page skip their
   icon.
-- **U16 (1)** Node type families: a named union a field can refer to.
 
 ## Layout
 

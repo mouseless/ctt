@@ -15,6 +15,7 @@ def count_fails(name : String, count : Int32) : Nil
   error = expect_raises(Ctt::Functions::ArgumentCountError) do
     Ctt::Functions.check_count(call_with(name, count), Ctt::Functions[name])
   end
+
   error.message.to_s.should contain("'#{name}()' takes ")
 end
 

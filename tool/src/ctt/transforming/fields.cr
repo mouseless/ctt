@@ -24,6 +24,7 @@ module Ctt::Transforming
       if (values = value.as_a?) && !node.node_type.items.has_key?(field)
         return errors << TooManyValuesError.new(step.declaration.value.position, step.name, values.size, node)
       end
+
       if function = step.function
         held = node.json[field]?.try(&.as_a?)
         result = function.apply(held, value.as_a? || [value])
@@ -80,6 +81,7 @@ module Ctt::Transforming
         key = Functions.key(entry.args.first, node, earlier)
         unless key
           errors << Functions.key_error(entry.args.first, node, earlier)
+
           return nil
         end
 

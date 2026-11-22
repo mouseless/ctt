@@ -64,6 +64,7 @@ module Ctt::Parsing
       if ampersand && !type && cursor.attached?(TokenKind::Name)
         raise TypeAfterAmpersandError.new(cursor.current.position, cursor.current.text)
       end
+
       simple_selectors = [] of Selectors::SimpleSelector
       # `*` is any type.
       simple_selectors << Selectors::TypeSelector.new(type.text, type.position) if type && type.kind.name?

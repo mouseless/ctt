@@ -44,7 +44,6 @@ module Ctt::Parsing
       if token.kind.json? && token.text.starts_with?('{')
         raise Diagnostics::NotSupportedError.new(token.position, "{…}")
       end
-
       return unless token.kind.name?
       return unless call_ahead? && !Functions.built?(token.text)
 

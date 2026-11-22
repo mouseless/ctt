@@ -44,6 +44,7 @@ module Ctt::Loading
           read << {text, json}
         end
       end
+
       Errors.fail(errors)
       return Domain::Tree.empty if read.empty?
 
@@ -66,6 +67,7 @@ module Ctt::Loading
         place.match.try do |match|
           raise MissingWildcardError.new(match.position, match.text, pattern, count) unless 1 <= match.index <= count
         end
+
         place.placement.try { |inner| check_wildcards(source, inner) }
       end
 

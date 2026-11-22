@@ -96,6 +96,7 @@ module Ctt::Domain
 
         if default = property[Schema::DEFAULT]?
           literal_type(default).try { |type| @types[field] = [type] }
+
           return
         end
 
@@ -127,6 +128,7 @@ module Ctt::Domain
       node_type = ref[Schema::REF_NODE_TYPE]?.try(&.as_s?) || ""
       unless @names.includes?(node_type)
         names = @names.map { |name| Naming.kebab(name) }
+
         return @errors << UnknownRefNodeTypeError.new(@file, Naming.kebab(node_type), names)
       end
 

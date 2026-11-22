@@ -3,9 +3,13 @@
 The item in progress, from the language maturization milestone of
 [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** Families (U16), the first task. No grammar probe at the last
-parking: its one built change, `->` across the parent, no probe task reaches
-yet; the next run extends a task to reach it, as E and B2 did.
+**Pick up here:** Data in any attribute (U17), the first task. Then the tasks
+below, top to bottom. A decision closes a gap and moves under Built now or Spec
+now, built later; nothing goes into specs or code until every gap is closed.
+
+No grammar probe at the last two parkings: the one built change, `->` across
+the parent, no probe task reaches yet, the next run extending a task to reach
+it, as E and B2 did; this session changed no built behaviour.
 
 ## ctt: Target Gaps
 
@@ -20,23 +24,8 @@ as given.
 
 ### Tasks
 
-#### Target schema (13)
+#### Target schema (9)
 
-- [ ] **Families** (4), U16 with U8 and U15: nothing groups node types (a page's
-  component, every `*-panel`, `PageSize` as a `Select`). A proposal from
-  2026-11-15, named unions:
-  - a node type's block holding only `one-of: a | b | ...;` names a union
-    once, `action { one-of: remote-action | post-action; }`; members are node
-    types, data types or other unions, a field takes it as a type, and a type
-    selector naming it matches each member (`panel > ...`); `one-of` beside
-    other attributes is an error, a union, not inheritance (decided
-    2026-11-08)
-  - its nodes carry the type key, each member's schema requiring its own, and
-    `json` never holds an object with the type key, so the JSON Schema export
-    writes `oneOf`; `anyOf` only under `type-key: none`
-  - weighed against it: a closed list in a base schema can't grow with an
-    app's own components; members declaring `is: component;` instead keep a
-    family open, exported as `$Any`, cttt checking membership
 - [ ] **Data in any attribute** (7), U17, as baked heads to. A literal is kept,
   a data node fetched (`title: "Orders";`, `title: remote-data { ... }`), so
   `inline-data` goes and `data` is the fetchable node types; settle how a target
@@ -51,8 +40,7 @@ as given.
     which is baked's page shape; baked heads to any attribute holding a
     literal (`data: "Are you sure?"`).
   - Inline data's value takes many shapes (a string, JSON, a composable's
-    options node). `any` as any value written plain, beside a node of any type
-    written with its type, was discussed and left vague, its name too.
+    options node): `any-value` holds them, settled under Families.
 - [ ] **Reactions** (2), U13, coverage-sheet work: declare baked's reactions in
   `components.ctts`, `reload` and `show` on an event or when a value changes
   (`On`, `When`, `Composite`), then uncomment the rules waiting in `parent.ctts`
@@ -65,12 +53,11 @@ as given.
 - [ ] **Routes** (8), U12, coverage-sheet work: baked's pages come from routes,
   the theme's option, not the dump. Declare a `route` source node type (path,
   title, description, icon, section, parent, menu and header entries, page
-  builder) and an `app` root beside `page` and `layout` in the target schema,
-  write the playground's routes as source data, then uncomment the 7 rules
-  waiting; a menu page's sections group routes by section, as a type's groups
-  do its tabs. The language has nothing to settle as long as the declarations and
-  the route data stay short; where they read verbose, that's a language gap,
-  raised as a task.
+  builder) and an `app` root beside the `page` and `layout` families, write the
+  playground's routes as source data, then uncomment the 7 rules waiting; a menu
+  page's sections group routes by section, as a type's groups do its tabs. The
+  language has nothing to settle as long as the declarations and the route data
+  stay short; where they read verbose, that's a language gap, raised as a task.
 
 #### Selecting (1)
 
@@ -79,8 +66,64 @@ as given.
   the source was a performance-only call (2026-11-08, 2026-11-09), open to
   revisiting.
 
+#### Gaps along the way
+
+- [ ] **Target node IDs**: no page gives an ID to a node a map rule builds on a
+  source node (tree.md's ID: the tree or the building rule gives it), so it's
+  generated, yet `80-locale` expects the target `locales` keyed `en` and `fr`.
+  Settle that it takes its source's ID, and a node built on a value that value,
+  which would merge `81-tabs`' tabs by ID, `tab` declaring one, without
+  `distinct()`.
+
+#### Built now
+
+- [ ] **Bare node types** (`schema.md`, the grammar): a bare name in a schema
+  block is an empty node type, `number;` as `number { }`, merging as any block.
+
+#### Spec now, built later
+
+From Families (U16, U8, U15), decided 2026-11-22; `lang/specs/82-families`,
+pending, shows them.
+
+- [ ] **Family blocks** (`schema.md`, the grammar): a family is declared with
+  `family`, in a source or target schema, `panel family { data-panel;
+  data-container; }`, called a family after CSS's `font-family`. Its block holds
+  its members: a node type defined in it, keeping its own name, a block inside
+  that type staying inline, `data-table--column`; or a bare name, a node type
+  defined elsewhere or another family, whose members then count too; families
+  and node types share one namespace. A bare name, anywhere, adds nothing: it
+  takes the kind its name has elsewhere, else it's an empty node type, `number;`
+  as `number { }`; inside a node type's block it's an inline one, `data-table {
+  check; }` giving `data-table--check`; a misspelled one so becomes a new type,
+  accepted, warned only where it causes a problem. Blocks merge by key, so a
+  later sheet adds members and a type sits in several families. A family takes
+  no attributes and no family defined in it; a block may leave it empty,
+  `component family { }` as `component family;`, but a family still empty once
+  every sheet merges is an error. A family is declared only at a schema's top
+  level, never inline in a node type. In a schema file, a top-level `$def`
+  holding only a `oneOf` of `$ref`s is a family, and the export writes one so.
+  Membership only, no inheritance.
+- [ ] **Family fields** (`attribute.md`, `extension.md`, `collection.md`): a
+  field takes a family by name, `content: component;`, never `any(component)`;
+  `|` stays the only union, inline, a family among its types, `title: string |
+  data;`; a list or hash of a family works as an `any` one does; its nodes carry
+  the type key, each member's schema requiring its own, so a `oneOf` never
+  matches two, and `json` never holds an object with the type key. `any` stays a
+  node of any type; `any-value` takes any value, a literal or a node.
+- [ ] **Cross-links to families** (`cross-link.md`): a ref or relation may
+  point to a family, `ref(component)`; `ref(any)` exists, as `rel(any ...)`
+  does.
+- [ ] **Family selectors** (`selector.md`): a type selector naming a family
+  behaves exactly as `:is()` of its members, `panel` as `:is(data-panel,
+  data-container)`.
+
 #### Closing
 
+- [ ] **Schema syntax versus JSON Schema**: every schema feature the sheet
+  syntax has, built or not, families included, has its JSON Schema form settled
+  in the spec, for both import and export, so a schema file says what a block
+  says and the export writes it back; any feature missing one, or decided only
+  one way, is a gap.
 - [ ] **Pages check**: every value in baked's generated `*.page.json`,
   `locale.*.json`, layouts and `app.json` comes from a rule, as the coverage
   check's Scope says.
@@ -93,15 +136,6 @@ as given.
   [README](misc/evals/grammar-probe/README.md), its gaps added here.
 - [ ] **Performance**: `make bench`, compared with `docs/speed.md`, any slowdown
   fixed, the result recorded there.
-
-#### Gaps
-
-- [ ] **Target node IDs**: no page gives an ID to a node a map rule builds on a
-  source node (tree.md's ID: the tree or the building rule gives it), so it's
-  generated, yet `80-locale` expects the target `locales` keyed `en` and `fr`.
-  Settle that it takes its source's ID, and a node built on a value that value,
-  which would merge `81-tabs`' tabs by ID, `tab` declaring one, without
-  `distinct()`.
 
 ---
 

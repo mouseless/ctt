@@ -81,6 +81,7 @@ module Ctt::Loading
             index += 1
           end
         end
+
         io << "\\z"
       end
 

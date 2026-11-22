@@ -13,6 +13,7 @@ module Ctt::Parsing
       field = @parsers.token.name
       if cursor.current.kind == close
         cursor.advance
+
         return Selectors::AttributeSelector.new(field.text, open.position)
       end
 
@@ -40,8 +41,10 @@ module Ctt::Parsing
       matcher = Selectors::AttributeMatcher.from_text?(token.text)
       unless matcher
         expected = "'=', '^=', '$=', '*=', '~=' or '#{Symbols::TEXTS[close]}'"
+
         raise ExpectedError.new(token.position, expected, cursor.describe(token))
       end
+
       cursor.advance
 
       matcher
@@ -59,6 +62,7 @@ module Ctt::Parsing
              else
                raise ExpectedError.new(operand.position, "a value after '#{matcher.text}'", cursor.describe(operand))
              end
+
       cursor.advance
 
       Syntax::Value.new(kind, operand.text, operand.position)

@@ -32,8 +32,10 @@ module Ctt::Transforming
       value = declaration.value
       if value.kind.call?
         function = Functions.list(value) || Functions.unbuilt(value)
+
         return function.check(declaration, list ? [child.keyword] : nil, selectors, nodes: true)
       end
+
       declaration.values.each { |each| check_key(each, child, declaration.property) }
       return if declaration.values.all? { |each| entry?(each, child) }
       return if ValueChecker.auto?(value) || value.kind.null? || value.kind.empty?
@@ -54,6 +56,7 @@ module Ctt::Transforming
 
         raise TypeMismatchError.new(type.position, property, [child.keyword], Domain::Naming.article(type.text))
       end
+
       key = key_of(value) || return
       return if child.id_field
 
@@ -86,8 +89,10 @@ module Ctt::Transforming
       if existing && !cleared
         renew(existing, state)
         give_key(existing, key, index)
+
         return trace.record(node, step, Output::Explainer::ADDED)
       end
+
       drop([existing], state) if existing
 
       # Only `auto` fills in defaults; a block or `empty` gives what it gives.
@@ -96,6 +101,7 @@ module Ctt::Transforming
         index.add(child)
         give_key(child, key, index)
       end
+
       trace.record(node, step, built ? Output::Explainer::ADDED : Output::Explainer::REMOVED)
     end
 
@@ -132,8 +138,10 @@ module Ctt::Transforming
         return trace.record(node, step, Output::Explainer::ADDED, unchanged: true) if node.json.has_key?(field)
 
         node.json[field] = JSON::Any.new([] of JSON::Any)
+
         return trace.record(node, step, Output::Explainer::ADDED, EMPTIED)
       end
+
       value = step.declaration.value
       return remove(step, node, field, state) if value.kind.call?
       return clear(step, node, field, state) if value.kind.empty? || value.kind.null?
@@ -145,6 +153,7 @@ module Ctt::Transforming
         if error = taken(node, field, entry, key)
           next state.errors << error
         end
+
         if existing = keyed(node, field, key)
           renew(existing, state)
           existing.blocks << entry.position
@@ -153,6 +162,7 @@ module Ctt::Transforming
           state.index.add(built)
           give_key(built, key, state.index)
         end
+
         trace.record(node, step, Output::Explainer::ADDED)
       end
     end

@@ -39,6 +39,7 @@ module Ctt::Output
         lines << INDENT + @paint.gray(answer.question.misses ? UNTRIED : NO_HITS) if found.names.empty?
         found.names.each { |name| name_lines(found.node, name, lines) }
       end
+
       answer.stopped.try do |limit|
         stopped = "(stopped at #{limit} #{limit == 1 ? "line" : "lines"}; narrow the selector or raise --limit)"
         lines << @paint.gray(stopped)
@@ -66,6 +67,7 @@ module Ctt::Output
       while owner = chain.first.owner
         chain.unshift(owner)
       end
+
       runs = [{"#{node.node_type.keyword} ", false}]
       chain.each_with_index do |link, index|
         generated = link.id.generated?
@@ -89,6 +91,7 @@ module Ctt::Output
         in HistoryLine then line.standing ? INDENT * 2 + winner(line.entry) : overridden(line.entry)
         in MissLine    then INDENT * 2 + miss_line(line, line.rule.position == previous)
         end
+
         previous = line.as?(MissLine).try(&.rule.position)
       end
 

@@ -106,11 +106,13 @@ module Ctt
           options.on(OPTION_DRY, Usage.described("Run in full but write nothing; say what would be written")) do
             scoped(OPTION_DRY) { @dry = true }
           end
+
           inspect_options(options)
           options.separator("\n#{COMMAND_HELP}:")
           options.on("#{OPTION_SEARCH} WORDS", Usage.described("Print only the sections holding every word")) do |words|
             scoped(OPTION_SEARCH) { @search = words }
           end
+
           options.separator(Usage.environment)
           options.invalid_option { |option| raise UnknownOptionError.new(option) }
           options.missing_option { |option| raise MissingValueError.new(option) }

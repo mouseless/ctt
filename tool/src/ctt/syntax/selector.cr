@@ -62,6 +62,7 @@ module Ctt::Syntax
       types, rest = at.simple_selectors.partition do |simple_selector|
         simple_selector.is_a?(Selectors::TypeSelector) && !simple_selector.pseudo?
       end
+
       last = compounds.last
       merged = last.copy_with(
         simple_selectors: types + last.simple_selectors + rest,

@@ -19,6 +19,7 @@ module Ctt::Parsing
       "max"         => OFFSETS.end - 10,
       "absolutemax" => OFFSETS.end,
     }
+
     GLOBAL_ANCHORS = {
       "absolutemin" => GLOBAL_OFFSETS.begin,
       "min"         => GLOBAL_OFFSETS.begin + 10,
@@ -49,7 +50,6 @@ module Ctt::Parsing
           words << Syntax::OrderWord.new(word, position)
         end
       end
-
       return nil if words.empty? && !global && offset.nil?
 
       Syntax::OrderSpec.new(global, words, offset, start)

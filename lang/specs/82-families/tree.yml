@@ -1,0 +1,18 @@
+expected:
+  target:
+    pages:
+    - title: GetPending
+      content:
+        $type: DataPanel
+        content:
+          $type: DataTable
+          typeOverride: MyDataTable
+          striped: true
+    - title:
+        $type: RemoteData
+        path: /summary/title
+      content:
+        $type: DataContainer
+        content:
+          $type: Chart
+          value: 42

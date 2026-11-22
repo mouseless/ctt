@@ -165,6 +165,7 @@ module Ctt::Domain
           end
         end
       end
+
       referrers.clear
     end
 
@@ -239,6 +240,7 @@ module Ctt::Domain
       else
         json[key] = value
       end
+
       @given_id_key = Names.id(given_id) if key == node_type.id_field
     end
 

@@ -81,6 +81,7 @@ module Ctt::Parsing
     private def expect_content : Nil
       unless call_named?(CONTENT)
         current = cursor.current
+
         raise ExpectedError.new(current.position, PLACED, cursor.describe(current))
       end
 

@@ -52,6 +52,7 @@ module Ctt::Loading
       if type.default && (attribute.list || hash?(attribute))
         raise Domain::UntypedMarksError.new(type.position, attribute.name, collection_name(attribute))
       end
+
       if node_type = node_type_or_primitive(type.held, type.position)
         raise Domain::MarkOfNodeError.new(type.position, attribute.name, node_type.keyword)
       end

@@ -33,6 +33,7 @@ module Ctt::Domain
             holders[id] = field
           end
         end
+
         held(node_type, field, value, child) { |node, _| check(node, child) }
       end
     end

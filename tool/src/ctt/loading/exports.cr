@@ -13,6 +13,7 @@ module Ctt::Loading
         path = out_dir / export.path.text
         by_path[path] = Entry.new(export.tree, path, export.path.position)
       end
+
       @entries = by_path.values
     end
   end

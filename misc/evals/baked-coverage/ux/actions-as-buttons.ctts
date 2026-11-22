@@ -21,7 +21,7 @@
 //       options: attr(path of attr(ui-route));
 //     }
 //   }
-//   page form-page remote-action:method.ui-action([route-path-back]) {
+//   form-page remote-action:method.ui-action([route-path-back]) {
 //     post-action: local-action {
 //       composable: "useRedirect";
 //       options: attr(route-path-back of attr(ui-action));

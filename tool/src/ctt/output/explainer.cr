@@ -38,6 +38,7 @@ module Ctt::Output
         names.each do |name|
           if left <= 0
             answers << NodeAnswer.new(node, kept)
+
             return Answer.new(question, answers, stopped: limit)
           end
 
@@ -48,11 +49,14 @@ module Ctt::Output
 
             return Answer.new(question, answers, stopped: limit)
           end
+
           left -= found.lines.size
           kept << found
         end
+
         answers << NodeAnswer.new(node, kept)
       end
+
       entries.group_by(&.node).each do |node, of_node|
         answers << NodeAnswer.new(node, of_node.map { |entry| entry_answer(entry, question.misses) })
       end

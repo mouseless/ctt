@@ -64,6 +64,7 @@ module Ctt
       "WARNING"   => {"!", Colorize::ColorANSI::Yellow},
       "CAUTION"   => {"x", Colorize::ColorANSI::Red},
     }
+
     HEADING = /^#+ [^\n]*/m
 
     # The most several sections a search finds print whole, in characters;
@@ -194,8 +195,10 @@ module Ctt
           result.concat(refilled(paragraph))
           paragraph.clear
         end
+
         paragraph << line
       end
+
       result.concat(refilled(paragraph))
 
       result.join('\n')
@@ -228,6 +231,7 @@ module Ctt
           lines << line
           longer = "#{hang}#{word[0]}"
         end
+
         line = longer
       end
 

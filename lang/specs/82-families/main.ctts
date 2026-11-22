@@ -1,0 +1,99 @@
+/* CASE: Families name sets of node types: a field takes any member, a type sits in several, a later sheet adds one, and a family joins a union; an app extends a type and renders it its own way. */
+
+/* --- base sheet --- */
+
+@source schema {
+  methods: method*;
+
+  method {
+    id: string;
+    list: mark;
+  }
+}
+
+@source tree {
+  "methods": [
+    { "id": "GetPending", "list": true },
+    { "id": "GetSummary" }
+  ]
+}
+
+@target schema {
+  pages: page*;
+
+  page {
+    title: string | data;                           /* a family in a union */
+    content: panel;
+  }
+
+  panel family {
+    data-panel;
+    data-container;
+  }
+
+  component family {
+    data-panel {                                    /* in two families */
+      content: component;
+    }
+
+    data-container {
+      content: component;
+    }
+
+    data-table;                                     /* declared nowhere else: an empty node type */
+  }
+
+  data family {
+    remote-data {
+      path: string;
+    }
+  }
+}
+
+@map {
+  :root {
+    pages: select(method);
+  }
+}
+
+@target {
+  page.list {
+    title: attr(id);                                /* a literal, kept inline */
+    content: data-panel;
+  }
+
+  page:not(.list) {
+    title: remote-data { path: "/summary/title"; }  /* a data node, carrying its type */
+    content: data-container;
+  }
+
+  panel {                                           /* each member of the family */
+    content: data-table;
+  }
+}
+
+/* ---- app sheet ---- */
+
+@target schema {
+  component family { chart; }                       /* a member added later */
+
+  chart {
+    value: any-value;
+  }
+
+  data-table {                                      /* baked's, extended */
+    type-override: string?;
+    striped: boolean?;
+  }
+}
+
+@target {
+  data-container !override {
+    content: chart { value: 42; }                   /* any-value takes a literal */
+  }
+
+  data-table {
+    type-override: "MyDataTable";                   /* rendered by the app's Vue component */
+    striped: true;
+  }
+}

@@ -50,6 +50,7 @@ module Ctt::Parsing
         raise OffsetWordLayerError.new(name.position, name.text) if OFFSET_WORDS.includes?(name.text)
         raise OrderWordLayerError.new(name.position, name.text) if ORDER_WORDS.includes?(name.text)
       end
+
       open = cursor.expect(TokenKind::LeftBrace)
       index = Syntax::LastIndex.new.as(Syntax::LayerIndex)
       recovery.statements(open) { index = parse_index }

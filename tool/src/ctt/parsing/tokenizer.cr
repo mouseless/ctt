@@ -68,6 +68,7 @@ module Ctt::Parsing
         else
           return
         end
+
         @comment = nil unless own_line
       end
     end

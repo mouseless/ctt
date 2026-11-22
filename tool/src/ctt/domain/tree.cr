@@ -35,6 +35,7 @@ module Ctt::Domain
           elsif targets.empty?
             node.json.delete(field)
           end
+
           node.link(field, targets)
         end
       end
@@ -87,6 +88,7 @@ module Ctt::Domain
         items = object[field]?.try(&.as_a?) || [] of JSON::Any
         items.map_with_index { |item, index| node(schema.node_types[child], item, schema, owner, field, index) }
       end
+
       single = node_type.nodes.compact_map do |field, child|
         object[field]?.try(&.as_h?).try do |item|
           node(schema.node_types[child], JSON::Any.new(item), schema, owner, field)
@@ -129,6 +131,7 @@ module Ctt::Domain
       else
         owner.json[attribute] = JSON::Any.new(object)
       end
+
       node = Node.new(node_type, object, owner, attribute, item)
       block.try { |position| node.blocks << position }
       node.built = true
@@ -149,6 +152,7 @@ module Ctt::Domain
       nodes.group_by { |node| {node.owner, node.attribute} }.each do |(owner, attribute), taken|
         detach(owner, attribute, taken) if owner && attribute
       end
+
       nodes.each { |node| node.self_and_descendants.each(&.unreference) }
     end
 

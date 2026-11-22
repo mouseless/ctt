@@ -62,6 +62,7 @@ module Ctt
         if files.zero?
           took += "; nothing exported (#{Parsing::SheetParser::EXPORT} adds #{Transforming::Result::SOURCE})"
         end
+
         ran = paint.style("ran", :green, bold: true)
 
         "#{ran} #{@reporter.count(sheets, "sheet")} into #{@reporter.count(files, "file")} #{paint.gray(took)}"

@@ -66,10 +66,12 @@ module Ctt::Functions
     Append::NAME => Append.new.as(ListFunction),
     Remove::NAME => Remove.new.as(ListFunction),
   }
+
   NODES = {
     Select::NAME => Select.new.as(NodeFunction),
     First::NAME  => First.new.as(NodeFunction),
   }
+
   VALUES = {
     Attr::NAME => Attr.new.as(ValueFunction),
     Keys::NAME => Keys.new.as(ValueFunction),
@@ -125,6 +127,7 @@ module Ctt::Functions
             when Array          then "a list"
             else                     "a hash"
             end
+
     KeyTypeError.new(call.position, call.to_s, shown)
   end
 

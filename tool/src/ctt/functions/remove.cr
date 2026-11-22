@@ -27,6 +27,7 @@ module Ctt::Functions
 
         Functions.check_nodes(argument, selectors)
         given = foreign(argument, items, selectors, nodes) || next
+
         raise Transforming::TypeMismatchError.new(argument.position, declaration.property, items, given)
       end
     end

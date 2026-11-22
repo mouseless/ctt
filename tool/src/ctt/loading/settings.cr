@@ -24,6 +24,7 @@ module Ctt::Loading
         SOURCE_ID => ->(setting : Syntax::Setting, _folder : Path) { apply_source_id(setting) },
         OUT_DIR   => ->(setting : Syntax::Setting, folder : Path) { apply_out_dir(setting, folder) },
       }
+
       settings.each { |setting, folder| checking { apply(setting, folder) } }
     end
 

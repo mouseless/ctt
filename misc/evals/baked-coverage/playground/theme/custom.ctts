@@ -29,13 +29,22 @@
 // }
 
 // waits for: map and target rules, content
-// /* a string-returning action shows as text, the app's own my-text in a data
-//    panel */
+// /* a string-returning action shows as text, in a data panel as the app's own
+//    MyText, with one prop more; `type-override` is baked's call */
+// @target schema {
+//   text {
+//     type-override: string?;
+//     something-extra: string?;
+//   }
+// }
+//
 // @target !theme {
 //   data-panel:method[return-type#string]::content { content: text; }
-//   data-panel:method[return-type#string] > text { content: my-text; }
 //   text:method { max-length: 100; }
-//   my-text:method { something-extra: "this is extra!"; }
+//   data-panel:method[return-type#string] > text {
+//     type-override: "MyText";
+//     something-extra: "this is extra!";
+//   }
 // }
 
 // waits for: map and target rules, data in any attribute (U17), as

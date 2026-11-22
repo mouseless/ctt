@@ -125,6 +125,7 @@ module Ctt::Parsing
 
         offset += 1
       end
+
       while cursor.peek(offset).kind.order?
         offset += 1
       end

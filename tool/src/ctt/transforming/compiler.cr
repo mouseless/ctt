@@ -159,11 +159,13 @@ module Ctt::Transforming
         function = Functions.list(value) || Functions.unbuilt(value)
         function.check(declaration, node_type.items[field]?, @selectors)
       end
+
       if node_type.hash?(field)
         ValueChecker.check_entries(declaration, node_type.items[field]? || [] of String, named, @schema) unless auto
       elsif !auto
         (node_type.items[field]? || node_type.types[field]?).try { |types| ValueChecker.check(declaration, types) }
       end
+
       ValueChecker.empty(node_type, field, declaration) if value.kind.empty?
     end
 

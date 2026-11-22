@@ -34,7 +34,7 @@
 //   }
 // }
 // @target !theme {
-//   page:type::content { content: simple-page; }   /* or tabbed-page, as its route says */
+//   :root::pages(:type) { content: simple-page; }   /* or tabbed-page, as its route says */
 //   :is(simple-page, tabbed-page):type !min { title: page-title; }
 //   page-title:type !min {
 //     data: select(> #page-title);
@@ -206,7 +206,7 @@
 // /* a locatable's actions on its own page take their params from the route */
 // @target !theme {
 //   page:type { --page-type: attr(name); }
-//   page:type :is(simple-page, tabbed-page, form-page) remote-action:method[type#(var(--page-type))][type.locatable] {
+//   :is(simple-page, tabbed-page, form-page):type remote-action:method[type#(var(--page-type))][type.locatable] {
 //     params: computed-data {
 //       composable: "useNuxtRoute";
 //       options: "params";
@@ -224,7 +224,7 @@
 //   }
 // }
 // @target !theme {
-//   page:method::content { content: form-page; }   /* as its route says */
+//   :root::pages(:method) { content: form-page; }   /* as its route says */
 //   form-page:method !min {
 //     title: page-title;
 //     action: remote-action;
@@ -530,7 +530,7 @@
 //   }
 // }
 // @target !theme {
-//   page:route::content { content: menu-page; }   /* as its route says */
+//   :root::pages(:route) { content: menu-page; }   /* as its route says */
 //   menu-page::sections > menu-page--section > filterable::content { content: card-link; }
 //   card-link:route {
 //     route: attr(path);

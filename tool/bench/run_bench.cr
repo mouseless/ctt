@@ -47,6 +47,7 @@ def sheet(rules : Int32, types : Int32) : String
     rules.times do |index|
       io << "  type.entity#type#{index % types} method#method#{index % 10} { dangerous: auto; }\n"
     end
+
     io << "}\n"
   end
 end
@@ -72,6 +73,7 @@ end
     program.run(tree)
     elapsed += Time.instant - started
   end
+
   printf "%6d types  %6d nodes  %6d rules  %9.2f ms per run\n",
     types, types * 11, rules, (elapsed / runs).total_milliseconds
 end

@@ -11,6 +11,7 @@ module Ctt::Transforming
       Domain::Schema::NUMBER_TYPE  => JSON::Any.new(0_i64),
       Domain::Schema::INTEGER_TYPE => JSON::Any.new(0_i64),
     }
+
     UNION = "union"
 
     LITERALS = {
@@ -106,6 +107,7 @@ module Ctt::Transforming
         next if value.kind.null? || value.kind.empty? || Functions.value?(value)
 
         given = LITERALS[value.kind]?.try { |type| Domain::Naming.article(type) } || value.to_s
+
         raise EntriesExpectedError.new(value.position, declaration.property, given)
       end
     end
@@ -145,6 +147,7 @@ module Ctt::Transforming
               in .list?  then "a list" unless list
               in .value? then nil
               end
+
       foreign = given.types.find { |type| !takes?(types, type) } unless shown
       shown ||= foreign.try { |type| Domain::Naming.article(type) }
       return unless shown

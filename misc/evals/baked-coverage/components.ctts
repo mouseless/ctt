@@ -2,50 +2,416 @@
    from baked's schema records (Baked/Ui). A prop any rule may bind to data
    is still its plain type here. Grows with each UI feature written. */
 
-// waits for: target schemas, `any`, json, a family of node types for action
-// (U16)
-// /* `content` holds any component, where the Vue component has an untyped
-//    slot; `action` stands for any action type (U16). Data a rule computes,
-//    such as a label's text, is a node type, not json. */
+// waits for: target schemas, families, `any`, json, the action types
+// /* A slot holds a `component`, where the Vue component has an untyped one;
+//    `action` is the family of the action types, once they're declared. Data a
+//    rule computes, such as a label's text, is a node type, not json. */
 // @target schema {
-//   data-table {
-//     columns: column*;
-//     data-key: string?;
-//     items-prop: string?;
-//     paginator: boolean?;
-//     rows: number?;
-//     rows-when-loading: number?;
-//     scroll-height: string?;
-//     data-length-context-key: string?;
-//     virtual-scroller-options: json?;
-//     export-options: export-options?;
-//     footer-template: footer?;
-//     actions: column?;
-//
-//     column {
-//       key: string;
-//       title: string?;
-//       align-right: boolean?;
-//       min-width: boolean?;
-//       exportable: boolean?;
-//       frozen: boolean?;
-//       hidden: boolean?;
-//       content: any?;
-//     }
-//
-//     footer {
-//       label: string;
+//   component family {
+//     data-table {
 //       columns: column*;
+//       data-key: string?;
+//       items-prop: string?;
+//       paginator: boolean?;
+//       rows: number?;
+//       rows-when-loading: number?;
+//       scroll-height: string?;
+//       data-length-context-key: string?;
+//       virtual-scroller-options: json?;
+//       export-options: export-options?;
+//       footer-template: footer?;
+//       actions: column?;
+//
+//       column {
+//         key: string;
+//         title: string?;
+//         align-right: boolean?;
+//         min-width: boolean?;
+//         exportable: boolean?;
+//         frozen: boolean?;
+//         hidden: boolean?;
+//         content: component?;
+//       }
+//
+//       footer {
+//         label: string;
+//         columns: column*;
+//       }
+//
+//       export-options {
+//         csv-separator: string?;
+//         file-name: string?;
+//         button-label: string?;
+//         formatter: string?;
+//         append-parameters: boolean?;
+//         parameter-separator: string?;
+//         parameter-formatter: string?;
+//       }
 //     }
 //
-//     export-options {
-//       csv-separator: string?;
-//       file-name: string?;
-//       button-label: string?;
-//       formatter: string?;
-//       append-parameters: boolean?;
-//       parameter-separator: string?;
-//       parameter-formatter: string?;
+//     panel;
+//
+//     simple-form {
+//       title: string?;
+//       message: any?;
+//       inputs: input*;
+//       submit: button;
+//       horizontal: boolean?;
+//       show-validation-summary: boolean?;
+//       action: action?;
+//     }
+//
+//     composite {
+//       parts: component*;
+//     }
+//
+//     select {
+//       auto-select-first: boolean?;
+//       filter: boolean?;
+//       label: label?;
+//       localize-option-labels: boolean?;
+//       option-label: string?;
+//       option-value: string?;
+//       show-clear: boolean?;
+//       stateful: boolean?;
+//       target-prop: string?;
+//     }
+//
+//     select-button {
+//       allow-empty: boolean?;
+//       auto-select-first: boolean?;
+//       label: label?;
+//       localize-option-labels: boolean?;
+//       option-label: string?;
+//       option-value: string?;
+//       stateful: boolean?;
+//       target-prop: string?;
+//     }
+//
+//     nav-link {
+//       path: string;
+//       icon: string?;
+//       query: json?;
+//       params: json?;
+//       label-prop: string?;
+//       max-length: number?;
+//       summary: any?;
+//     }
+//
+//     fieldset {
+//       title-prop: string;
+//       fields: field*;
+//
+//       field {
+//         key: string;
+//         label: string;
+//         wide: boolean?;
+//         content: component?;
+//       }
+//     }
+//
+//     multi-select {
+//       label: label?;
+//       localize-option-labels: boolean?;
+//       max-selected-labels: number?;
+//       option-label: string?;
+//       option-value: string?;
+//       show-clear: boolean?;
+//       show-toggle-all: boolean?;
+//       stateful: boolean?;
+//       target-prop: string?;
+//     }
+//
+//     multi-select-button {
+//       allow-empty: boolean?;
+//       label: label?;
+//       localize-option-labels: boolean?;
+//       option-label: string?;
+//       option-value: string?;
+//       stateful: boolean?;
+//       target-prop: string?;
+//     }
+//
+//     button {
+//       icon: string?;
+//       label: string?;
+//       variant: string?;
+//       severity: string?;
+//       rounded: boolean?;
+//       size: string?;
+//       action: action?;
+//       dialog-options: dialog?;
+//
+//       dialog {
+//         mode: string?;
+//         header: string;
+//         dismissable-mask: boolean?;
+//         content: component?;
+//         form: component?;
+//         submit: button?;
+//         cancel: button?;
+//       }
+//     }
+//
+//     text {
+//       max-length: number?;
+//       prop: string?;
+//     }
+//
+//     textarea {
+//       label: label?;
+//     }
+//
+//     paginator;
+//
+//     page-title {
+//       title-prop: string?;
+//       localize-title: boolean?;
+//       icon: any?;
+//       info-fields: fieldset--field*;
+//       description: string?;
+//       actions: component*;
+//       early-wrap-actions-at: number?;
+//     }
+//
+//     tag {
+//       icon: string?;
+//       localization-prefix: string?;
+//       localize-text: boolean?;
+//     }
+//
+//     text-link {
+//       icon: string?;
+//       max-length: number?;
+//     }
+//
+//     check;
+//
+//     date {
+//       prop: string?;
+//       format: string?;
+//     }
+//
+//     dialog {
+//       header: string;
+//       open: button;
+//       content: component?;
+//     }
+//
+//     input-text {
+//       label: label?;
+//       target-prop: string?;
+//     }
+//
+//     input-number {
+//       label: label?;
+//       no-grouping: boolean?;
+//     }
+//
+//     input-money {
+//       label: label?;
+//       icon: string?;
+//     }
+//
+//     input-rate {
+//       label: label?;
+//       disabled: boolean?;
+//       max: number?;
+//     }
+//
+//     input-checkbox {
+//       label: label?;
+//       indeterminate: boolean?;
+//     }
+//
+//     input-url {
+//       label: label?;
+//     }
+//
+//     input-mail-address {
+//       label: label?;
+//     }
+//
+//     input-date {
+//       label: label?;
+//       format: string?;
+//       use-picker: boolean?;
+//     }
+//
+//     message {
+//       severity: string?;
+//       icon: string?;
+//       localize-message: boolean?;
+//       action: action?;
+//     }
+//
+//     side-menu {
+//       logo: string?;
+//       large-logo: string?;
+//       menu: item*;
+//       footer: component?;
+//
+//       item {
+//         route: string;
+//         icon: string;
+//         title: string?;
+//         disabled: boolean?;
+//       }
+//     }
+//
+//     header {
+//       sitemap: item*;
+//
+//       item {
+//         route: string;
+//         icon: string?;
+//         title: string?;
+//         parent-route: string?;
+//       }
+//     }
+//
+//     filterable {
+//       title: string;
+//       content: component?;
+//     }
+//
+//     card-link {
+//       route: string;
+//       icon: string?;
+//       title: string;
+//       description: string?;
+//       disabled: boolean?;
+//       disabled-reason: string?;
+//     }
+//
+//     filter {
+//       placeholder: string?;
+//       white-space-sensitive: boolean?;
+//     }
+//
+//     icon {
+//       icon-class: string;
+//     }
+//
+//     language-switcher;
+//
+//     avatar {
+//       icon: string?;
+//       size: string?;
+//     }
+//
+//     number;
+//     money;
+//     rate;
+//   }
+//
+//   panel family {
+//     data-panel {
+//       title: string;
+//       collapsed: boolean?;
+//       localize-title: boolean?;
+//       toggleable: boolean?;
+//       inputs: input*;
+//       content: component?;
+//     }
+//
+//     data-container {
+//       inputs: input*;
+//       content: component?;
+//       actions: component*;
+//     }
+//   }
+//
+//   page family {
+//     form-page {
+//       path: string;
+//       layout: string?;
+//       title: any;
+//       submit: button;
+//       sections: section*;
+//       show-validation-summary: boolean?;
+//       validations: validation*;
+//       action: action;
+//  
+//       section {
+//         key: string;
+//         label: string;
+//         input-groups: input-group*;
+//       }
+//  
+//       input-group {
+//         key: string;
+//         wide: boolean?;
+//         inputs: input*;
+//       }
+//  
+//       validation { name: string; }
+//     }
+//
+//     simple-page {
+//       path: string;
+//       layout: string?;
+//       title: any;
+//       contents: content*;
+//     }
+//
+//     tabbed-page {
+//       path: string;
+//       layout: string?;
+//       title: any;
+//       inputs: input*;
+//       tabs: tab*;
+//     }
+//
+//     error-page {
+//       error-infos: error-info#;   /* keyed by status code, e.g. `403` */
+//       footer-info: string?;
+//       safe-links: component*;
+//       safe-links-message: string?;
+//  
+//       error-info {
+//         title: string;
+//         message: string;
+//         show-safe-links: boolean?;
+//         custom-message: boolean?;
+//       }
+//     }
+//
+//     menu-page {
+//       path: string;
+//       layout: string?;
+//       filter-event: string?;
+//       header: component?;
+//       sections: section*;
+//  
+//       section {
+//         title: string?;
+//         links: filterable*;
+//       }
+//     }
+//
+//     /* the playground's pages with no member (U12) */
+//     login-page {
+//       path: string;
+//       layout: string?;
+//     }
+//
+//     routed-page {
+//       path: string;
+//       layout: string?;
+//     }
+//   }
+//
+//   layout family {
+//     default-layout {
+//       path: string;
+//       side-menu: component?;
+//       header: component?;
+//       scroll-top-options: json?;
+//     }
+//
+//     modal-layout {
+//       path: string;
 //     }
 //   }
 //
@@ -57,15 +423,6 @@
 //     show-optionality: boolean?;
 //   }
 //
-//   data-panel {
-//     title: string;
-//     collapsed: boolean?;
-//     localize-title: boolean?;
-//     toggleable: boolean?;
-//     inputs: input*;
-//     content: any?;
-//   }
-//
 //   input {
 //     name: string;
 //     required: boolean?;
@@ -73,94 +430,7 @@
 //     default: string?;
 //     numeric: boolean?;
 //     query-bound: boolean?;
-//     content: any?;
-//   }
-//
-//   simple-form {
-//     title: string?;
-//     message: any?;
-//     inputs: input*;
-//     submit: button;
-//     horizontal: boolean?;
-//     show-validation-summary: boolean?;
-//     action: action?;
-//   }
-//
-//   form-page {
-//     path: string;
-//     layout: string?;
-//     title: any;
-//     submit: button;
-//     sections: section*;
-//     show-validation-summary: boolean?;
-//     validations: validation*;
-//     action: action;
-//
-//     section {
-//       key: string;
-//       label: string;
-//       input-groups: input-group*;
-//     }
-//
-//     input-group {
-//       key: string;
-//       wide: boolean?;
-//       inputs: input*;
-//     }
-//
-//     validation { name: string; }
-//   }
-//
-//   composite {
-//     parts: any*;
-//   }
-//
-//   select {
-//     auto-select-first: boolean?;
-//     filter: boolean?;
-//     label: label?;
-//     localize-option-labels: boolean?;
-//     option-label: string?;
-//     option-value: string?;
-//     show-clear: boolean?;
-//     stateful: boolean?;
-//     target-prop: string?;
-//   }
-//
-//   select-button {
-//     allow-empty: boolean?;
-//     auto-select-first: boolean?;
-//     label: label?;
-//     localize-option-labels: boolean?;
-//     option-label: string?;
-//     option-value: string?;
-//     stateful: boolean?;
-//     target-prop: string?;
-//   }
-//
-//   nav-link {
-//     path: string;
-//     icon: string?;
-//     query: json?;
-//     params: json?;
-//     label-prop: string?;
-//     max-length: number?;
-//     summary: any?;
-//   }
-//
-//   simple-page {
-//     path: string;
-//     layout: string?;
-//     title: any;
-//     contents: content*;
-//   }
-//
-//   tabbed-page {
-//     path: string;
-//     layout: string?;
-//     title: any;
-//     inputs: input*;
-//     tabs: tab*;
+//     content: component?;
 //   }
 //
 //   tab {
@@ -175,287 +445,6 @@
 //     key: string;
 //     narrow: boolean?;
 //     side: boolean?;
-//     content: any?;
+//     content: component?;
 //   }
-//
-//   fieldset {
-//     title-prop: string;
-//     fields: field*;
-//
-//     field {
-//       key: string;
-//       label: string;
-//       wide: boolean?;
-//       content: any?;
-//     }
-//   }
-//
-//   multi-select {
-//     label: label?;
-//     localize-option-labels: boolean?;
-//     max-selected-labels: number?;
-//     option-label: string?;
-//     option-value: string?;
-//     show-clear: boolean?;
-//     show-toggle-all: boolean?;
-//     stateful: boolean?;
-//     target-prop: string?;
-//   }
-//
-//   multi-select-button {
-//     allow-empty: boolean?;
-//     label: label?;
-//     localize-option-labels: boolean?;
-//     option-label: string?;
-//     option-value: string?;
-//     stateful: boolean?;
-//     target-prop: string?;
-//   }
-//
-//   button {
-//     icon: string?;
-//     label: string?;
-//     variant: string?;
-//     severity: string?;
-//     rounded: boolean?;
-//     size: string?;
-//     action: action?;
-//     dialog-options: dialog?;
-//
-//     dialog {
-//       mode: string?;
-//       header: string;
-//       dismissable-mask: boolean?;
-//       content: any?;
-//       form: any?;
-//       submit: button?;
-//       cancel: button?;
-//     }
-//   }
-//
-//   text {
-//     max-length: number?;
-//     prop: string?;
-//   }
-//
-//   textarea {
-//     label: label?;
-//   }
-//
-//   data-container {
-//     inputs: input*;
-//     content: any?;
-//     actions: any*;
-//   }
-//
-//   paginator { }
-//
-//   page-title {
-//     title-prop: string?;
-//     localize-title: boolean?;
-//     icon: any?;
-//     info-fields: fieldset--field*;
-//     description: string?;
-//     actions: any*;
-//     early-wrap-actions-at: number?;
-//   }
-//
-//   tag {
-//     icon: string?;
-//     localization-prefix: string?;
-//     localize-text: boolean?;
-//   }
-//
-//   text-link {
-//     icon: string?;
-//     max-length: number?;
-//   }
-//
-//   check { }
-//
-//   date {
-//     prop: string?;
-//     format: string?;
-//   }
-//
-//   dialog {
-//     header: string;
-//     open: button;
-//     content: any?;
-//   }
-//
-//   input-text {
-//     label: label?;
-//     target-prop: string?;
-//   }
-//
-//   input-number {
-//     label: label?;
-//     no-grouping: boolean?;
-//   }
-//
-//   input-money {
-//     label: label?;
-//     icon: string?;
-//   }
-//
-//   input-rate {
-//     label: label?;
-//     disabled: boolean?;
-//     max: number?;
-//   }
-//
-//   input-checkbox {
-//     label: label?;
-//     indeterminate: boolean?;
-//   }
-//
-//   input-url {
-//     label: label?;
-//   }
-//
-//   input-mail-address {
-//     label: label?;
-//   }
-//
-//   input-date {
-//     label: label?;
-//     format: string?;
-//     use-picker: boolean?;
-//   }
-//
-//   error-page {
-//     error-infos: error-info#;   /* keyed by status code, e.g. `403` */
-//     footer-info: string?;
-//     safe-links: any*;
-//     safe-links-message: string?;
-//
-//     error-info {
-//       title: string;
-//       message: string;
-//       show-safe-links: boolean?;
-//       custom-message: boolean?;
-//     }
-//   }
-//
-//   message {
-//     severity: string?;
-//     icon: string?;
-//     localize-message: boolean?;
-//     action: action?;
-//   }
-//
-//   default-layout {
-//     path: string;
-//     side-menu: any?;
-//     header: any?;
-//     scroll-top-options: json?;
-//   }
-//
-//   modal-layout {
-//     path: string;
-//   }
-//
-//   side-menu {
-//     logo: string?;
-//     large-logo: string?;
-//     menu: item*;
-//     footer: any?;
-//
-//     item {
-//       route: string;
-//       icon: string;
-//       title: string?;
-//       disabled: boolean?;
-//     }
-//   }
-//
-//   header {
-//     sitemap: item*;
-//
-//     item {
-//       route: string;
-//       icon: string?;
-//       title: string?;
-//       parent-route: string?;
-//     }
-//   }
-//
-//   menu-page {
-//     path: string;
-//     layout: string?;
-//     filter-event: string?;
-//     header: any?;
-//     sections: section*;
-//
-//     section {
-//       title: string?;
-//       links: filterable*;
-//     }
-//   }
-//
-//   filterable {
-//     title: string;
-//     content: any?;
-//   }
-//
-//   card-link {
-//     route: string;
-//     icon: string?;
-//     title: string;
-//     description: string?;
-//     disabled: boolean?;
-//     disabled-reason: string?;
-//   }
-//
-//   filter {
-//     placeholder: string?;
-//     white-space-sensitive: boolean?;
-//   }
-//
-//   icon {
-//     icon-class: string;
-//   }
-//
-//   language-switcher { }
-//
-//   /* a select overridden by its own Vue component: select's props (U15) */
-//   page-size {
-//     auto-select-first: boolean?;
-//     filter: boolean?;
-//     label: label?;
-//     localize-option-labels: boolean?;
-//     option-label: string?;
-//     option-value: string?;
-//     show-clear: boolean?;
-//     stateful: boolean?;
-//     target-prop: string?;
-//   }
-//
-//   /* the playground's: text overridden, with one prop more (U15) */
-//   my-text {
-//     max-length: number?;
-//     prop: string?;
-//     something-extra: string?;
-//   }
-//
-//   /* the playground's pages with no member (U12) */
-//   login-page {
-//     path: string;
-//     layout: string?;
-//   }
-//
-//   routed-page {
-//     path: string;
-//     layout: string?;
-//   }
-//
-//   avatar {
-//     icon: string?;
-//     size: string?;
-//   }
-//
-//   number { }
-//   money { }
-//   rate { }
 // }

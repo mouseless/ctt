@@ -21,6 +21,7 @@ module Ctt::Parsing
         if cursor.current.kind.custom_property? || error_ahead?
           raise Diagnostics::NotSupportedError.new(cursor.current.position, cursor.current.text)
         end
+
         if @parsers.declaration.rule_ahead?
           rules.concat(@parsers.rule.parse(rule))
           next segment = nil
@@ -31,6 +32,7 @@ module Ctt::Parsing
           segment = rule.copy_with(declarations: [] of Syntax::Declaration)
           rules << segment
         end
+
         segment.declarations << declaration
         next unless declaration.value.kind.block?
 

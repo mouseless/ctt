@@ -32,6 +32,7 @@ module Ctt::Domain
     message: Diagnostics::Hint.unknown_node_type(node_type, node_types) do
     CODE = Diagnostics::UnknownNameError::CODE
   end
+
   # A list or hash of marks with no type, which could only hold `true`.
   located_error UntypedMarksError < InvalidTypeError, field : String, collection : String,
     message: "'#{field}' is a #{collection} of marks and needs a type"

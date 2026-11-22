@@ -54,10 +54,10 @@ module Ctt::Functions
         return if schema.readable?(node_type, text, id: true)
 
         names = schema.readable_names(node_type)
+
         raise Transforming::UnknownAttributeError.new(name.position, node_type.keyword, text, names)
       end
       return if schema.node_type(text)
-
       return if schema.node_types.values.any? { |any| any.field(text) || any.id?(text) }
 
       raise Transforming::AnyNodeTypeAttributeError.new(name.position, text, schema.attribute_names)

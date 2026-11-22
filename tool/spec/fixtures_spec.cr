@@ -5,7 +5,9 @@ SPECS_ROOT = Path[__DIR__].parent.parent / "lang" / "specs"
 IGNORED_FIXTURES = Set{
   "80-locale",
   "81-tabs",
+  "82-families",
 }
+
 # TEMP: baked's conventions as sheets, run like a case until the corpus holds
 # them (misc/evals/baked-coverage/README.md). Remove with the folder: this, its
 # push in `case_dirs` and its name in `case_name`.
@@ -144,6 +146,7 @@ end
 
 def failure(dir : Path) : Array(Ctt::Diagnostics::Diagnostic)
   run_case(dir)
+
   raise "expected the run to fail"
 rescue error : Ctt::Error
   [error.diagnostic]
@@ -267,7 +270,6 @@ describe "Fixtures" do
         actual.should eq(expected)
       end
     end
-
     next unless File.exists?(dir / "error.txt")
 
     fixture(dir, "#{case_name(dir)}, text") do

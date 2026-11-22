@@ -60,6 +60,7 @@ module Ctt::Parsing
         raise Diagnostics::NotSupportedError.new(marker.position, ":#{name.text}()") unless name.text == ATTR
 
         cursor.advance
+
         return @parsers.attribute_selector.parse(marker, TokenKind::RightParen)
       end
       raise Diagnostics::NotSupportedError.new(marker.position, ":#{name.text}") if UNBUILT_PSEUDO.includes?(name.text)

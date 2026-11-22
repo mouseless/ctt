@@ -25,6 +25,7 @@ module Ctt::Parsing
              when .name?   then ValueParser::LITERALS[token.text]? || Syntax::ValueKind::Name
              else               raise ExpectedError.new(token.position, "a value", cursor.describe(token))
              end
+
       cursor.advance
 
       Syntax::Value.new(kind, token.text, token.position)
@@ -67,6 +68,7 @@ module Ctt::Parsing
         quoted = words.map { |text| "'#{text}'" }
         other.try { |also| quoted << also }
         listed = quoted.size > 1 ? "#{quoted[...-1].join(", ")} or #{quoted.last}" : quoted.first
+
         raise ExpectedError.new(word.position, listed, "'#{word.text}'")
       end
 
