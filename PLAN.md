@@ -3,9 +3,9 @@
 The item in progress, from the language maturization milestone of
 [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** Target ancestors (U11), the first task. Then the tasks below,
-top to bottom. A decision closes a gap and moves under Built now or Spec now,
-built later; nothing goes into specs or code until every gap is closed.
+**Pick up here:** every gap is closed. Next, the tasks below, top to bottom,
+each written into lang/ now and built later: write it, stop for review, then add
+it to the ROADMAP item named with it.
 
 No grammar probe at the last three parkings: the built changes, `->` across the
 parent, bare node types (`paginator;`), and nine specced functions now reported
@@ -25,42 +25,34 @@ as given.
 
 ### Tasks
 
-#### Selecting (1)
+#### JSON and any
 
-- [ ] **Target ancestors** (1), U11: `:not()` takes paths, but on a target it
-  reads the source, so a button can't skip its icon inside a form page. Reading
-  the source was a performance-only call (2026-11-08, 2026-11-09), open to
-  revisiting.
+- [ ] **JSON scalars**, with JSON Values (`attribute.md`, `declaration.md`),
+  decided 2026-11-22: a `json` attribute takes any JSON value, a string,
+  number or boolean literal too, and `null`, a new keyword, JSON's own; `none`
+  stays the special value removing an attribute.
+- [ ] **any-value**, with Any Child Nodes (`attribute.md`, `extension.md`),
+  decided 2026-11-22: `any` stays a node of any type; `any-value` takes any
+  value, a literal or a node, e.g. `inline`'s `value`.
+- [ ] **Type key and json**, with Any Child Nodes (`attribute.md`,
+  `extension.md`), decided 2026-11-22: `json` never holds an object with the
+  type key, so a node in an `any`, `any-value` or family attribute is always
+  told apart from free JSON.
 
-#### Gaps along the way
+#### Selectors
 
-- [ ] **Target node IDs**: no page gives an ID to a node a map rule builds on a
-  source node (tree.md's ID: the tree or the building rule gives it), so it's
-  generated, yet `80-locale` expects the target `locales` keyed `en` and `fr`.
-  Settle that it takes its source's ID, and a node built on a value that value,
-  which would merge `81-tabs`' tabs by ID, `tab` declaring one, without
-  `distinct()`.
-- [ ] **Adding to a given value**: baked's `+=` turns a value another rule gave
-  into a composite with one more part: a query-method's remote query gains
-  `context { key: "parent"; prop: "container-parameters"; }` under a data
-  container; `ux/query-action-as-data-container.ctts` waits on it.
-- [ ] **JSON scalars**: a declaration's `<json>` takes only objects and arrays;
-  a `json` attribute should take any JSON value, strings, numbers, booleans and
-  `null` too, `null` a new keyword, JSON's own, while `none` stays the special
-  value removing an attribute.
-- [ ] **ID attribute per node type**: `source-id` names one ID attribute for the
-  whole source, so a route repeats its path as its ID, `"name": "cache-samples",
-  "path": "/cache-samples"` (`playground/theme/routes.ctts`); naming it per node
-  type would let `path` be the route's ID.
+- [ ] **Target ancestors**, with Selectors (`selector.md`'s On a target), U11,
+  decided 2026-11-22: `:is()`, `:not()`, `:has()` and `~` read the source, on a
+  target too; `:target-is()` and `:target-not()` take a path matched against
+  the target's ancestors, its subtype selectors still reading each one's
+  source, so `button:target-not(form-page *)` skips a form page's
+  buttons; no `:target-has()` or target sibling test, as descendants and
+  siblings may come later in the build.
 
-#### Built now
+#### Families
 
-- [ ] ...
-
-#### Spec now, built later
-
-The family tasks come from Families (U16, U8, U15), decided 2026-11-22;
-`lang/specs/82-families`, pending, shows them.
+From Families (U16, U8, U15), decided 2026-11-22; `lang/specs/82-families`,
+pending, shows them.
 
 - [ ] **Family blocks** (`schema.md`, the grammar): a family is declared with
   `family`, in a source or target schema, `panel family { data-panel;
@@ -77,21 +69,21 @@ The family tasks come from Families (U16, U8, U15), decided 2026-11-22;
   no attributes and no family defined in it; a block may leave it empty,
   `component family { }` as `component family;`, but a family still empty once
   every sheet merges is an error. A family is declared only at a schema's top
-  level, never inline in a node type. In a schema file, a top-level `$def`
-  holding only a `oneOf` of `$ref`s is a family, and the export writes one so.
-  Membership only, no inheritance.
+  level, never inline in a node type. Membership only, no inheritance.
 - [ ] **Family selectors** (`selector.md`): a type selector naming a family
   behaves exactly as `:is()` of its members, `panel` as `:is(data-panel,
   data-container)`.
 - [ ] **Cross-links to families** (`cross-link.md`): a ref or relation may
   point to a family, `ref(component)`.
+- [ ] **Families in schema files**, with Schema Blocks (`schema.md`'s JSON
+  Schema), decided 2026-11-22: a top-level `$def` holding only a `oneOf` of
+  `$ref`s is a family, and the export writes one so.
 - [ ] **Family fields** (`attribute.md`, `extension.md`, `collection.md`): a
   field takes a family by name, `content: component;`, never `any(component)`;
   `|` stays the only union, inline, a family among its types, `title: string |
   data;`; a list or hash of a family works as an `any` one does; its nodes carry
   the type key, each member's schema requiring its own, so a `oneOf` never
-  matches two, and `json` never holds an object with the type key. `any` stays a
-  node of any type; `any-value` takes any value, a literal or a node.
+  matches two.
 
 #### Closing
 

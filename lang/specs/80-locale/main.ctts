@@ -97,6 +97,11 @@
 }
 
 @target {
+  /* each locale keyed by its source's ID, en, fr */
+  :root::locales(:locale) {
+    content: attr(id) locale;
+  }
+
   /* en, fr: for its texts to find it again */
   locale {
     --locale: attr(id);

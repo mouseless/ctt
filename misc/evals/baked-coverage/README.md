@@ -15,8 +15,6 @@ sheets that wait for its answer, most first.
 - **U5 (5)** A drilled position's selector, settled: the drill is a map rule,
   type-level rules filter the position and property-level ones the owner
   (Mapping's component resolution).
-- **U11 (1)** Excluding by an ancestor: buttons inside a form page skip their
-  icon.
 
 ## Layout
 

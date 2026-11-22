@@ -158,17 +158,20 @@
 // waits for: map and target rules, :has(), attr()'s of, the text functions
 // @target !theme {
 //   *:method !min { data: remote; }
+//   /* the query is always merged, so later rules add fragments to it */
 //   remote:method !min {
 //     path: attr(route of attr(api-action));
-//     query: use-nuxt-route { property: "query"; }
-//   }
-//   remote:method:has(> parameter) !min {
 //     query: merged {
-//       fragments: use-nuxt-route { property: "query"; }, context {
-//         key: "parent";
-//         prop: "parameters";
+//       fragments: use-nuxt-route {
+//         property: "query";
 //       };
 //     }
+//   }
+//   remote:method:has(> parameter)::query > merged !min {
+//     fragments: context {
+//       key: "parent";
+//       prop: "parameters";
+//     };
 //   }
 //   remote:method[type.locatable] {
 //     params: use-nuxt-route { property: "params"; }

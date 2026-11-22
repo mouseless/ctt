@@ -10,7 +10,7 @@
 @require "../actions";
 
 // waits for: map and target rules, content, positions, :not(), :has(), :is(),
-// attr()'s of, selected values
+// :target-not(), attr()'s of, selected values
 // @source !theme {
 //   :root {
 //     l:
@@ -20,43 +20,78 @@
 //   }
 // }
 // @target !theme {
-//   *::actions(.ui-action) { content: button; }
-//   *::actions > button:method.ui-route {
-//     action: use-redirect { route: attr(path of attr(ui-route)); }
+//   *::actions(.ui-action) {
+//     content: button;
+//   }
+//   *::actions > button:method {
+//     &.ui-route {
+//       action: use-redirect {
+//         route: attr(path of attr(ui-route));
+//       }
+//     }
+//     &:not(.ui-route):is(:has(> parameter), .api-action([http-method="DELETE"])) {
+//       dialog-options: auto;
+//     }
+//     &:is(:not(:has(::parameters(:nth-child(4)))), .api-action([http-method="DELETE"])) > button--dialog {
+//       mode: "Confirm";
+//     }
+//
+//     /* icons, but not on a form page's buttons */
+//     &.ui-action:target-not(form-page *) {
+//       &.api-action([http-method="DELETE"]) {
+//         icon: "pi pi-trash";
+//       }
+//       &:is(.api-action([http-method="PATCH"]), .api-action([http-method="PUT"])) {
+//         icon: "pi pi-pencil";
+//       }
+//       &.api-action([http-method="POST"]):is([name^="Add"], [name^="Create"], [name^="New"]) {
+//         icon: "pi pi-plus";
+//       }
+//     }
 //   }
 //   form-page request:method.ui-action([route-path-back]) {
-//     post-action: use-redirect { route: attr(route-path-back of attr(ui-action)); }
+//     post-action: use-redirect {
+//       route: attr(route-path-back of attr(ui-action));
+//     }
 //   }
-//   *::actions > button:method:not(.ui-route):is(:has(> parameter), .api-action([http-method="DELETE"])) {
-//     dialog-options: auto;
+//   button > button--dialog {
+//     cancel: auto;
+//
+//     &::content {
+//       content: text;
+//     }
+//     > text {
+//       value: use-localization {
+//         key: select(:root > #confirm-message);
+//       }
+//     }
 //   }
-//   *::actions > button:method:is(:not(:has(::parameters(:nth-child(4)))), .api-action([http-method="DELETE"])) > button--dialog {
-//     mode: "Confirm";
+//   button:method:has(> parameter) > button--dialog {
+//     form: simple-form;
 //   }
-//   button > button--dialog::content { content: text; }
-//   button > button--dialog > text {
-//     value: use-localization { key: select(:root > #confirm-message); }
+//
+//   /* a dialog closes once its form's request is done */
+//   button--dialog::form > simple-form::action > request {
+//     post-action: publish {
+//       event: "close-dialog";
+//     }
 //   }
-//   button:method:has(> parameter) > button--dialog { form: simple-form; }
-//   button--dialog::form > simple-form::action > request {   /* a dialog closes once its form's request is done */
-//     post-action: publish { event: "close-dialog"; }
+//   ::submit > button {
+//     severity: "primary";
+//
+//     &:method.api-action([http-method="DELETE"]) {
+//       severity: "danger";
+//     }
 //   }
-//   ::submit > button { severity: "primary"; }
-//   ::submit > button:method.api-action([http-method="DELETE"]) { severity: "danger"; }
-//   form-page::submit > button { label: select(:root > #save-label); }
-//   button > button--dialog { cancel: auto; }
+//   form-page::submit > button {
+//     label: select(:root > #save-label);
+//   }
 //   ::cancel > button {
 //     label: select(:root > #cancel-label);
 //     variant: "text";
 //     action: none;
 //   }
-//   *::actions > button:method.ui-action.api-action([http-method="DELETE"]) { icon: "pi pi-trash"; }
-//   *::actions > button:method.ui-action:is(.api-action([http-method="PATCH"]), .api-action([http-method="PUT"])) { icon: "pi pi-pencil"; }
-//   *::actions > button:method.ui-action.api-action([http-method="POST"]):is([name^="Add"], [name^="Create"], [name^="New"]) { icon: "pi pi-plus"; }
 // }
-
-// waits for: excluding by an ancestor (U11): the icons skip buttons inside a
-// form page
 
 // waits for: map and target rules, content, selected values, a method's
 // ui-action (above)
@@ -64,11 +99,17 @@
 //    redirecting back; the method's alias named back stands in for it, as
 //    baked drills back under the method */
 // @source !theme {
-//   :root { l: "back-label" "Back"; }
-//   method.ui-action { aliases: "back"; }
+//   :root {
+//     l: "back-label" "Back";
+//   }
+//   method.ui-action {
+//     aliases: "back";
+//   }
 // }
 // @map !theme {
-//   form-page page-title { actions: select(> alias#back); }
+//   form-page page-title {
+//     actions: select(> alias#back);
+//   }
 // }
 // @target !theme {
 //   form-page page-title::actions(#back) {
