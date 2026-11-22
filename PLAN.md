@@ -25,13 +25,6 @@ as given.
 
 ### Tasks
 
-#### JSON and any
-
-- [ ] **Type key and json**, with Any Child Nodes (`extension.md`), decided
-  2026-11-22: `json` holds any JSON, `$type` too; read from a tree, an object in
-  an `any` attribute is a node when it maps to one, its `$type` naming a node
-  type and the rest fitting it, and JSON otherwise.
-
 #### Selectors
 
 - [ ] **Target ancestors**, with Selectors (`selector.md`'s On a target), U11,

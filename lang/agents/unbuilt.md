@@ -61,6 +61,7 @@ fenced as `cttl unbuilt`, runs today.
 | `[label=(attr(name))]`, `#(var(--x))`      | an operand or ID computed from the rule's node            |
 | `:is(class.entity method)`, `:not(...)`    | a path ending at the node: any of them, none              |
 | `:has(> parameter)`                        | a node with a match under it, starting at it              |
+| `:target-is(form-page *)`, `:target-not()` | on a target: its own ancestors, any of them, none         |
 | `:root`, `:scope`                          | the tree's top node, the rule's own                       |
 | `method.initializer ~ method`              | later siblings; source nodes only                         |
 | `class..label`, `:rel(label)`              | has the relation                                          |
@@ -71,9 +72,12 @@ fenced as `cttl unbuilt`, runs today.
 | `:nth-child(2 of .a)`, `:nth-last-child()` | nth in its list, from 1, of those matching `.a`           |
 | `:method`, `:source-type(method)`          | on a target: a node whose source is a method              |
 
-On a target, every subtype selector reads the node's source; `~` there is
-`source-only-selector`, and `:source-type()` on a source node
-`source-type-on-source`.
+On a target, every subtype selector reads the node's source, `:is()`, `:not()`
+and `:has()` too; `:target-is()` and `:target-not()` match the target's own
+ancestors, each one's subtype selectors reading its source; `~` there is
+`source-only-selector`; on a source node, `:source-type()` is
+`source-type-on-source`, and `:target-is()` and `:target-not()`
+`target-only-selector`.
 
 ## Declarations
 

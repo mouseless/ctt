@@ -225,7 +225,8 @@ attr-matcher    ::= "=" | "^=" | "$=" | "*=" | "~=" | "<" | "<=" | ">" | ">=" ;
 operand         ::= STRING | NUMBER | "true" | "false" | "(" value ")" ;
 
 /* Which argument a pseudo-extension takes depends on its name:
-     :has, :is, :not                    selector-list
+     :has, :is, :not, :target-is,
+     :target-not                        selector-list
      :attr                              attribute-selector, spaces allowed
      :rel                               NAME, read as a selector-list
      :source-type                       NAME
@@ -236,9 +237,10 @@ operand         ::= STRING | NUMBER | "true" | "false" | "(" value ")" ;
      a node type's name                 none
    A node type's name is short for `:source-type(NAME)`, on a target node
    only; a pseudo-extension of the language's own wins it, so `:source-type(root)`
-   reaches a node type named `root`. A complex selector inside `:is()` or
-   `:not()` ends at the node, its ancestors leading down to it, never at a
-   pseudo-node, as in CSS. */
+   reaches a node type named `root`. A complex selector inside `:is()`,
+   `:not()`, `:target-is()` or `:target-not()` ends at the node, its ancestors
+   leading down to it, never at a pseudo-node, as in CSS; the last two match
+   the target's own ancestors. */
 pseudo-extension ::= ":" NAME [ "(" pseudo-argument ")" ] ;
 pseudo-argument ::= selector-list | attribute-selector | NUMBER [ "of" selector-list ] ;
 

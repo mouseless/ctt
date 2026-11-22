@@ -876,6 +876,26 @@ Write what the message expects where it points:
 }
 ```
 
+## `target-only-selector`
+
+A `:target-is()` or `:target-not()` pseudo-extension on a source node,
+`select()` included. It matches a target node's ancestors, and a source node has
+no target.
+
+```css
+@source { method:target-is(class.entity *) { dangerous: auto; } }
+```
+
+```text
+main.ctts:1:17: error: ':target-is()' reads a target's ancestors; a source node has none [target-only-selector]
+```
+
+Use `:is()`, which matches the source's ancestors:
+
+```css
+@source { method:is(class.entity *) { dangerous: auto; } }
+```
+
 ## `too-many-nodes`
 
 A to-one ref or relation given several nodes, at the rule, naming them.

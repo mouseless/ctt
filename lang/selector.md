@@ -4,8 +4,9 @@
 >
 > Not built yet: `->` across a relation, `~`, `::x` but as a step to a child
 > node, a ref, the parent or a hash's entries, positions, `:is()`, `:not()`,
-> `:has()`, `:source-type()`, `..x`, `:rel()`, `:scope`, `:root`, `#(...)`,
-> computed operands, and `<`, `<=`, `>`, `>=` in an attribute selector.
+> `:has()`, `:target-is()`, `:target-not()`, `:source-type()`, `..x`, `:rel()`,
+> `:scope`, `:root`, `#(...)`, computed operands, and `<`, `<=`, `>`, `>=` in an
+> attribute selector.
 
 A selector picks the nodes a [rule](rule.md) applies to, as CSS picks elements:
 
@@ -52,9 +53,9 @@ class.entity method#delete[id^="Del"]
 > | `:x`, a pseudo-class  | `:x`, a node type too  | short for                |
 > |                       |                        | `:source-type(x)`, on a  |
 > |                       |                        | target                   |
-> | a test on the element | on a target, on its    | `.x`, `#x`,              |
-> |                       | source                 | `[x]` and `:has()` read  |
-> |                       |                        | it                       |
+> | a test on the element | on a target, on its    | `.x`, `#x`, `[x]`,       |
+> |                       | source                 | `:is()`, `:not()` and    |
+> |                       |                        | `:has()` read it         |
 > | `content`, generated  | `content`, the place   | it gives what a place    |
 > |                       |                        | holds, a node too        |
 > | `!important`          | `!` and an order       | an order places a rule,  |
@@ -364,6 +365,10 @@ pseudo-extension's argument depends on its name:
 |                           | at the node            |                         |
 | `:has(...)`               | selectors, relative to | a node with a match     |
 |                           | the node               | under it                |
+| `:target-is(...)`         | selectors, each ending | as `:is()`, on the      |
+|                           | at the node            | target's ancestors      |
+| `:target-not(...)`        | selectors, each ending | as `:not()`, on the     |
+|                           | at the node            | target's ancestors      |
 | `:source-type(x)`, or     | a node type's name     | a target node whose     |
 | `:x`                      |                        | source is of that type  |
 | `:first-child`,           | nothing                | first or last in its    |
@@ -498,9 +503,25 @@ page-title::actions(:only-child)   /* the only position map rules filled */
 
 A list's positions are the one part of the target a selector counts.
 
+`:is()`, `:not()` and `:has()` read the source too, so
+`button:is(class.entity *)` holds when the button's source sits under an entity
+class. `:target-is()` and `:target-not()` match their paths against the target
+node's own ancestors instead, each ancestor's subtype selectors still reading
+its source:
+
+```css
+button:target-not(form-page *)   /* a button outside a form page */
+button:target-is(page.entity *)  /* under a page whose source is an entity */
+```
+
+No selector tests a target node's descendants or siblings, as they may come
+later in the build: there's no `:target-has()`, and `~` reads the source.
+
 A source node, `select()` included, takes no
 [`:source-type()`](errors.md#source-type-on-source): its type selector names its
-type.
+type. Nor does it take
+[`:target-is()` or `:target-not()`](errors.md#target-only-selector), as it has
+no target ancestors.
 
 > [!IMPORTANT]
 >
