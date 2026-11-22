@@ -219,7 +219,7 @@ selecting the node edits it instead.
 ### Lists and wrong values
 
 A list of child nodes is a map keyed by ID: `tags: "new" { ... };` adds or
-renews `new`, the key first, then an `any` list's type (`"save" button`); `tag`
+renews `new`, the key first, then a `node` list's type (`"save" button`); `tag`
 or `{}` adds one with a generated ID. An ID in a block is `id-edited`, a key on
 a node type declaring no ID, a rule's or a tree hash's, `generated-id`. Commas
 make a list, no brackets (`bracket-list`), never a hash's value: `texts: "a",

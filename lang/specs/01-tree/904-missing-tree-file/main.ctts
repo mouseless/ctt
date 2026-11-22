@@ -4,7 +4,7 @@
 @import source tree "./missing.json";
 
 @source tree {
-  "nodes": [
+  "parents": [
     { "id": "Mistyped", "flag": "yes" }
   ]
 }

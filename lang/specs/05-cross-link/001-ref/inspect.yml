@@ -1,4 +1,4 @@
-- command: cttt inspect source 'node::to-marked' --misses
+- command: cttt inspect source 'parent::to-marked' --misses
   expected:
   - nodes:
     - node: Marked

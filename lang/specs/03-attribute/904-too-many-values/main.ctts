@@ -3,17 +3,17 @@
 @import source schema "../../source.schema.json";
 
 @source schema {
-  node { note: string?; }
+  parent { note: string?; }
 }
 
 @source tree {
-  "nodes": [
+  "parents": [
     { "id": "Order" }
   ]
 }
 
 @source {
-  node {
+  parent {
     note: "first", "second";
   }
 }

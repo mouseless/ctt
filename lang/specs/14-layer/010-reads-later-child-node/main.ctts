@@ -3,7 +3,7 @@
 @import source schema "../../source.schema.json";
 
 @source schema {
-  node {
+  parent {
     held: held?;
     reader: mark?;
     rank: number?;
@@ -13,15 +13,15 @@
 }
 
 @source tree {
-  "nodes": [
+  "parents": [
     { "id": "Plain" }
   ]
 }
 
 @source {
-  node.held { reader: auto; }   /* never sees the child node below */
+  parent.held { reader: auto; }   /* never sees the child node below */
 
-  node[held[path="x"]] { rank: 1; }   /* nor its path */
+  parent[held[path="x"]] { rank: 1; }   /* nor its path */
 
-  node { held: { path: "x"; } }
+  parent { held: { path: "x"; } }
 }

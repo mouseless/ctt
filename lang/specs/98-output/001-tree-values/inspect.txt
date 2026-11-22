@@ -1,36 +1,36 @@
-$ cttt inspect source 'node'
-node Customer
+$ cttt inspect source 'parent'
+parent Customer
   (no rules hit; --misses shows why)
-node Order
+parent Order
 + path
-    M~B+0000 ~~~ "orders" node#order -> main.ctts:22:3
+    M~B+0000 ~~~ "orders" parent#order -> main.ctts:22:3
                  i routes are plural
   X ##INIT## ~~~ "order" X
-node Product
+parent Product
   (no rules hit; --misses shows why)
 
-$ cttt inspect source 'node::path' --misses
-node Customer
+$ cttt inspect source 'parent::path' --misses
+parent Customer
 + path
-    M~B+0000 ... node#product[path] -> main.ctts:25:3
+    M~B+0000 ... parent#product[path] -> main.ctts:25:3
                  i only a node with a path gets a plural one
                  ! expected ID to be #product but it is #customer
-    M~B+0000 ... node#order -> main.ctts:22:3
+    M~B+0000 ... parent#order -> main.ctts:22:3
                  i routes are plural
                  ! expected ID to be #order but it is #customer
-node Order
+parent Order
 + path
-    M~B+0000 ... node#product[path] -> main.ctts:25:3
+    M~B+0000 ... parent#product[path] -> main.ctts:25:3
                  i only a node with a path gets a plural one
                  ! expected ID to be #product but it is #order
-    M~B+0000 ~~~ "orders" node#order -> main.ctts:22:3
+    M~B+0000 ~~~ "orders" parent#order -> main.ctts:22:3
                  i routes are plural
   X ##INIT## ~~~ "order" X
-node Product
+parent Product
 - path
-    M~B+0000 ... node#product[path] -> main.ctts:25:3
+    M~B+0000 ... parent#product[path] -> main.ctts:25:3
                  i only a node with a path gets a plural one
                  ! expected [path] but path is missing
-    M~B+0000 ... node#order -> main.ctts:22:3
+    M~B+0000 ... parent#order -> main.ctts:22:3
                  i routes are plural
                  ! expected ID to be #order but it is #product

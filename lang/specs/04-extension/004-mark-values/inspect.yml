@@ -1,4 +1,4 @@
-- command: cttt inspect source 'node#truthy'
+- command: cttt inspect source 'parent#truthy'
   expected:
   - nodes:
     - node: Truthy
@@ -39,7 +39,7 @@
         - standing: true
           action: add
           result: applied
-- command: cttt inspect source 'node#falsy'
+- command: cttt inspect source 'parent#falsy'
   expected:
   - nodes:
     - node: Falsy
@@ -84,7 +84,7 @@
           action: edit
           result: applied
           value: 0
-- command: cttt inspect source 'node#falsy::number-selected' --misses
+- command: cttt inspect source 'parent#falsy::number-selected' --misses
   expected:
   - nodes:
     - node: Falsy

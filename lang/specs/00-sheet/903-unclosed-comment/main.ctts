@@ -3,8 +3,8 @@
 @import source schema "../../source.schema.json";
 
 @source {
-  node { flag true; }   /* stands */
-  node { /* the rest is a comment, the open blocks too
+  parent { flag true; }   /* stands */
+  parent { /* the rest is a comment, the open blocks too
     flag: true;
   }
 }

@@ -3,7 +3,7 @@
 @import source schema "../../source.schema.json";
 
 @source schema {
-  node {
+  parent {
     name: string?;
     copy: string?;
     rank: number?;
@@ -15,13 +15,13 @@
 }
 
 @source {
-  node { copy: attr(nmae); }
+  parent { copy: attr(nmae); }
   * { copy: attr(nmae); }
-  child { copy: attr(nod); }
-  child { copy: attr(node, "fb"); }   /* its parent is there, so no fallback */
-  node { rank: attr(name); }
-  node { copy: attr(texts); }
-  node { codes: keys(attr(texts)); }
-  node { copy: attr(name, 1); }
-  node { children: attr(nmae) child; }   /* a child node's key too */
+  child { copy: attr(parnt); }
+  child { copy: attr(parent, "fb"); }   /* its parent is there, so no fallback */
+  parent { rank: attr(name); }
+  parent { copy: attr(texts); }
+  parent { codes: keys(attr(texts)); }
+  parent { copy: attr(name, 1); }
+  parent { children: attr(nmae) child; }   /* a child node's key too */
 }

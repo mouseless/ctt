@@ -7,28 +7,28 @@
 @require "./sheets/name-id";
 
 @source schema {
-  nodes: node*;
+  parents: parent*;
 
-  node {
+  parent {
     name: string;
     id: string?;
-    target: ref(node)?;
+    target: ref(parent)?;
     flag: boolean?;
     copy: string?;
   }
 }
 
 @source tree {
-  "nodes": [
+  "parents": [
     { "name": "Named", "id": "plain" },
     { "name": "Pointing", "target": "Named" }
   ]
 }
 
 @source {
-  node#named { flag: true; }   /* `#` finds a node by its name */
+  parent#named { flag: true; }   /* `#` finds a node by its name */
 
-  node[target#named] { id: "given"; }   /* `id` is any attribute now */
+  parent[target#named] { id: "given"; }   /* `id` is any attribute now */
 
-  node { copy: attr(id, "none"); }      /* so attr(id) reads it, not the ID */
+  parent { copy: attr(id, "none"); }      /* so attr(id) reads it, not the ID */
 }

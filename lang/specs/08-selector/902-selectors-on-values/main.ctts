@@ -1,9 +1,9 @@
 /* CASE: `.x` or subtype selectors on an attribute holding a value fail, at any depth and in `select()`. */
 
 @source schema {
-  nodes: node*;
+  parents: parent*;
 
-  node {
+  parent {
     id: string;
     text: string?;
     number: number?;
@@ -13,7 +13,7 @@
     marked: mark?;
     marks: mark(string)*;
     child: child?;
-    target: ref(node)?;
+    target: ref(parent)?;
     flag: boolean?;
   }
 
@@ -23,20 +23,20 @@
 }
 
 @source {
-  node.text { flag: true; }                      /* a string */
-  node.number { flag: true; }                    /* a number */
-  node.integer { flag: true; }                   /* an integer */
-  node.boolean { flag: true; }                   /* a boolean */
-  node.texts { flag: true; }                     /* a list of strings */
-  node.id { flag: true; }                        /* the ID, a string */
-  node.child(.rank) { flag: true; }              /* nested, on the child node's number */
-  node[child.rank] { flag: true; }               /* nested in brackets */
-  node { target: first(select(node.text)); }     /* in select() */
-  node.marked([id="x"]) { flag: true; }          /* selectors after a mark */
-  node.marks([id="x"]) { flag: true; }           /* after a list of marks */
-  node[number[id="x"]] { flag: true; }           /* after a number */
-  node[number.marked] { flag: true; }            /* dotted, after a number */
-  node[texts[id="x"]] { flag: true; }            /* after a list of strings */
-  node.child([rank[id="x"]]) { flag: true; }     /* nested, after the child node's number */
-  node:attr(number[id="x"]) { flag: true; }      /* the long form */
+  parent.text { flag: true; }                      /* a string */
+  parent.number { flag: true; }                    /* a number */
+  parent.integer { flag: true; }                   /* an integer */
+  parent.boolean { flag: true; }                   /* a boolean */
+  parent.texts { flag: true; }                     /* a list of strings */
+  parent.id { flag: true; }                        /* the ID, a string */
+  parent.child(.rank) { flag: true; }              /* nested, on the child node's number */
+  parent[child.rank] { flag: true; }               /* nested in brackets */
+  parent { target: first(select(parent.text)); }     /* in select() */
+  parent.marked([id="x"]) { flag: true; }          /* selectors after a mark */
+  parent.marks([id="x"]) { flag: true; }           /* after a list of marks */
+  parent[number[id="x"]] { flag: true; }           /* after a number */
+  parent[number.marked] { flag: true; }            /* dotted, after a number */
+  parent[texts[id="x"]] { flag: true; }            /* after a list of strings */
+  parent.child([rank[id="x"]]) { flag: true; }     /* nested, after the child node's number */
+  parent:attr(number[id="x"]) { flag: true; }      /* the long form */
 }

@@ -2,12 +2,12 @@ expected:
 - code: reads-later
   file: main.ctts
   line: 22
-  column: 7
+  column: 9
   severity: warning
   message: "reads '.held', which main.ctts:26:3 builds later at the same order; give one of them an order to say which runs first"
 - code: reads-later
   file: main.ctts
   line: 24
-  column: 7
+  column: 9
   severity: warning
-  message: "reads 'held.path', which main.ctts:26:16 edits later at the same order; give one of them an order to say which runs first"
+  message: "reads 'held.path', which main.ctts:26:18 edits later at the same order; give one of them an order to say which runs first"

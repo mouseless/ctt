@@ -4,7 +4,7 @@
 @import source tree "./source.json";
 
 @source tree {
-  "nodes": [
+  "parents": [
     { "id": "Mistyped", "flag": "yes", "aliases": ["One", 2] },
     { "id": 5 },
     { "id": "Object", "name": { "a": 1 } },

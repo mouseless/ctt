@@ -1,7 +1,8 @@
-/* CASE: A child node of any type, `any`, isn't built yet. */
+/* CASE: A child node of any type, `node`, and any value, `any`, aren't built yet. */
 
 @import source schema "../../source.schema.json";
 
 @source schema {
-  node { holder: any?; }
+  parent { holder: node?; }
+  parent { anything: any?; }
 }

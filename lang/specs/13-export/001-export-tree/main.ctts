@@ -5,11 +5,11 @@
 @import source schema "../../source.schema.json";
 
 @source tree {
-  "nodes": [
+  "parents": [
     { "id": "Exported" }
   ]
 }
 
 @source {
-  node { flag: true; }
+  parent { flag: true; }
 }

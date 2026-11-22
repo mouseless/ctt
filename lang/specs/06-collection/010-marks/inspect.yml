@@ -1,4 +1,4 @@
-- command: cttt inspect source 'node#tagged::tags'
+- command: cttt inspect source 'parent#tagged::tags'
   expected:
   - nodes:
     - node: Tagged
@@ -13,7 +13,7 @@
           action: edit
           result: applied
           value: [sale, new]
-- command: cttt inspect source 'node#emptied::tags'
+- command: cttt inspect source 'parent#emptied::tags'
   expected:
   - nodes:
     - node: Emptied

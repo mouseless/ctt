@@ -3,20 +3,20 @@
 @import source schema "../../source.schema.json";
 
 @source schema {
-  node {
+  parent {
     name: string?;
     copy: string?;
   }
 }
 
 @source tree {
-  "nodes": [
+  "parents": [
     { "id": "Plain" }
   ]
 }
 
 @source {
-  node { copy: attr(name); }   /* runs first, so it reads no name */
+  parent { copy: attr(name); }   /* runs first, so it reads no name */
 
-  node { name: "given"; }
+  parent { name: "given"; }
 }

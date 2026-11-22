@@ -22,5 +22,5 @@ expected:
 - code: invalid-type
   file: main.ctts
   line: 9
-  column: 21
+  column: 23
   message: "'links' is a hash of refs, which only a list holds"

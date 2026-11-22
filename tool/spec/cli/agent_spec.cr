@@ -12,7 +12,7 @@ describe "cttt --agent" do
   it "leaves out an answer's defaults under an agent" do
     cwd = project_from("13-export/001-export-tree")
 
-    actual = cli(["--agent", "inspect", "source", "node"], cwd)
+    actual = cli(["--agent", "inspect", "source", "parent"], cwd)
 
     actual.output.should contain("has: true")
     ["files:", "dry:", "diagnostics:", "id:", "misses:", "declared:", ": null"].each do |default|

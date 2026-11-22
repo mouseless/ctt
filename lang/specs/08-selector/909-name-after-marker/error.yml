@@ -1,13 +1,13 @@
 expected:
 - code: syntax-error
   line: 6
-  column: 9
+  column: 11
   message: "expected a name right after '#'"
 - code: syntax-error
   line: 7
-  column: 9
+  column: 11
   message: "expected a name right after '.'"
 - code: syntax-error
   line: 8
-  column: 10
+  column: 12
   message: "expected a name right after '::'"

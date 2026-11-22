@@ -1,8 +1,8 @@
 expected:
 - code: unknown-attribute
   line: 18
-  column: 21
-  message: "node has no attribute 'nmae'; did you mean 'name'?"
+  column: 23
+  message: "parent has no attribute 'nmae'; did you mean 'name'?"
 - code: unknown-attribute
   line: 19
   column: 18
@@ -10,28 +10,28 @@ expected:
 - code: unknown-attribute
   line: 20
   column: 22
-  message: "child has no attribute 'nod'; did you mean 'node'?"
+  message: "child has no attribute 'parnt'; did you mean 'parent'?"
 - code: type-mismatch
   line: 21
   column: 17
-  message: "'copy' takes a string, not a node"
+  message: "'copy' takes a string, not a parent"
 - code: type-mismatch
   line: 22
-  column: 16
+  column: 18
   message: "'rank' takes a number, not a string"
 - code: type-mismatch
   line: 23
-  column: 16
+  column: 18
   message: "'copy' takes a string, not a hash"
 - code: type-mismatch
   line: 24
-  column: 17
+  column: 19
   message: "'codes' takes a number, not a string"
 - code: type-mismatch
   line: 25
-  column: 27
+  column: 29
   message: "'copy' takes a string, not a number"
 - code: unknown-attribute
   line: 26
-  column: 25
-  message: "node has no attribute 'nmae'; did you mean 'name'?"
+  column: 27
+  message: "parent has no attribute 'nmae'; did you mean 'name'?"

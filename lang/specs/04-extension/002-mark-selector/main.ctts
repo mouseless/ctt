@@ -3,7 +3,7 @@
 @import source schema "../../source.schema.json";
 
 @source schema {
-  node {
+  parent {
     marked: mark?;
     other: mark?;
     another: mark?;
@@ -13,7 +13,7 @@
 }
 
 @source tree {
-  "nodes": [
+  "parents": [
     { "id": "Marked", "marked": true },
     { "id": "Unmarked" },
     { "id": "OtherMarks", "other": true, "another": true }
@@ -21,11 +21,11 @@
 }
 
 @source {
-  node.marked {
+  parent.marked {
     given: auto;
   }
 
-  node.late { flag: true; }      /* a configure, so it sees the mark given below */
+  parent.late { flag: true; }      /* a configure, so it sees the mark given below */
 
-  node#unmarked { late: auto; }
+  parent#unmarked { late: auto; }
 }

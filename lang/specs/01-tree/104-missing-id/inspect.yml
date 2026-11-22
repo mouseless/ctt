@@ -1,7 +1,7 @@
-- command: cttt inspect source 'node'
+- command: cttt inspect source 'parent'
   expected:
   - nodes:
     - node: Given
       names: []
-    - node: x52d03d2780af79a7
+    - node: x08bf5ef5a01dc94d
       names: []

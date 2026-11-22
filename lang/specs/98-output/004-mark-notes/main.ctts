@@ -1,9 +1,9 @@
 /* CASE: Marks show as builds, a rule's reason under each line. */
 
 @source schema {
-  nodes: node*;
+  parents: parent*;
 
-  node {
+  parent {
     id: string;
     entity: mark?;
     children: child*;
@@ -16,7 +16,7 @@
 }
 
 @source tree {
-  "nodes": [
+  "parents": [
     {
       "id": "Order",
       "entity": true,
@@ -36,5 +36,5 @@
 
 @source {
   /* deleting an entity's child can't be undone */
-  node.entity child#delete { dangerous: auto; }
+  parent.entity child#delete { dangerous: auto; }
 }

@@ -115,20 +115,20 @@ attribute-type  ::= ( primitive | "json" | literal | extension | cross-link )
 /* Only configured, never built. */
 primitive       ::= "string" | "number" | "integer" | "boolean" ;
 literal         ::= STRING | NUMBER | "true" | "false" ;
-/* Built: a mark, a node type's NAME for a child node, or `any` for a child
-   node of any type; `any-value` takes any value, a literal, JSON or a node of
-   any type. */
-extension       ::= mark | NAME | "any" | "any-value" ;
+/* Built: a mark, a node type's NAME for a child node, or `node` for a child
+   node of any type; `any` takes any value, a literal, JSON or a node of any
+   type. */
+extension       ::= mark | NAME | "node" | "any" ;
 /* A mark holds a primitive; `mark` alone is `mark(true)`, and a literal,
    `mark(false)` or `mark("x")`, is its default, typing it. */
 mark            ::= "mark" [ "(" ( primitive | literal ) ")" ] ;
 cross-link      ::= ref | rel ;
-/* A reference names the far end's node type, or `any`. */
-ref             ::= "ref" "(" ( NAME | "any" ) ")" ;
-/* A relation names the far end's node type, or `any`, and its role;
+/* A reference names the far end's node type, or `node`. */
+ref             ::= "ref" "(" ( NAME | "node" ) ")" ;
+/* A relation names the far end's node type, or `node`, and its role;
    `opposite(attribute, role)`, right after it, names its way back, the
    multiplier coming last. */
-rel             ::= "rel" "(" ( NAME | "any" ) role ")" [ opposite ] ;
+rel             ::= "rel" "(" ( NAME | "node" ) role ")" [ opposite ] ;
 opposite        ::= "opposite" "(" NAME role ")" ;
 role            ::= [ "," NAME ] ;
 

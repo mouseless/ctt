@@ -3,5 +3,5 @@
 @require "./sheets/data";
 
 @source {
-  node { flag: true; }
+  parent { flag: true; }
 }

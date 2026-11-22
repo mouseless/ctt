@@ -1,7 +1,7 @@
 match: exact
 expected:
   source:
-    nodes:
+    parents:
     - id: Listed
       aliases: [Second, First, Tree, First]
       codes: [2, 1]

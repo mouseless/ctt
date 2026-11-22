@@ -27,7 +27,7 @@
     id: true
     misses: false
     nodes: []
-    hint: cttt inspect source 'node#customer > child'
+    hint: cttt inspect source 'parent#customer > child'
 - command: cttt inspect source 'Customer/held::id' --id
   match: exact
   expected:
@@ -36,7 +36,7 @@
     id: true
     misses: false
     nodes: []
-    hint: cttt inspect source 'node#customer::held > *::id'
+    hint: cttt inspect source 'parent#customer::held > *::id'
 - command: cttt inspect source 'lower'
   match: exact
   expected:

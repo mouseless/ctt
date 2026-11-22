@@ -1,9 +1,9 @@
 /* CASE: Several errors print one per line, in the sheet's order. */
 
 @source schema {
-  nodes: node*;
+  parents: parent*;
 
-  node {
+  parent {
     id: string;
     entity: mark?;
   }
@@ -12,7 +12,7 @@
 }
 
 @source {
-  node { entty: auto; }
+  parent { entty: auto; }
 
   child { dangeros: auto; }
 }

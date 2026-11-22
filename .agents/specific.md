@@ -208,9 +208,10 @@ lang/specs/00-sheet/902-unclosed-rule/
   through `@import source schema "../../source.schema.json";`, sheets through
   `@require "../../layers";`. A CLI spec copying a case copies them along
   (`SHARED_FILES`). The shared schema is literal too: a root list
-  `nodes: node*`, a `node` with a boolean `flag` and `children: child*`, a
-  `child` with only its ID. Cases about schemas, attributes and references use
-  their own schemas.
+  `parents: parent*`, a `parent` with a boolean `flag` and
+  `children: child*`, a `child` with only its ID. Cases about schemas,
+  attributes and references use their own schemas. No case names a node type
+  `node`, the keyword for a node of any type.
 - A case writes what it can in place: its source tree as `@source tree { ... }`,
   and, from `02-schema/001-schema-block` on, its schema as a `@source schema`
   block over a JSON Schema file, nodes coming from the shared schema it imports
@@ -227,7 +228,7 @@ lang/specs/00-sheet/902-unclosed-rule/
 - A case's names are literal, not a domain: an attribute is named after what the
   case checks on it (`default-false: mark(false);`), a node after its use in the
   case (`Truthy`, `Falsy`), not `Order` or `entity`, and a node type after its
-  role (`parent` holding a `child`, or `node`), as the shared schema's are.
+  role (`parent` holding a `child`), as the shared schema's are.
 - A case has an `inspect.yml` only when what it checks doesn't show in the tree
   it leaves: who gave a value and at which order, a selector written out, a
   history (a removal, a hit that changed nothing), misses or reasons.

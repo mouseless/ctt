@@ -1,4 +1,4 @@
-- command: cttt inspect source 'node#later-wins'
+- command: cttt inspect source 'parent#later-wins'
   expected:
   - nodes:
     - node: LaterWins

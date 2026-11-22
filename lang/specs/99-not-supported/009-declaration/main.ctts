@@ -3,16 +3,16 @@
 @import source schema "../../source.schema.json";
 
 @source schema {
-  node {
+  parent {
     name: string?;
     single: child?;
   }
 }
 
 @source {
-  node { single: { "id": "x" }; }
-  node { name: "x" !default; }
-  node { --x: 1; }
-  node::name { content: "x"; }
-  node { @error "x"; }
+  parent { single: { "id": "x" }; }
+  parent { name: "x" !default; }
+  parent { --x: 1; }
+  parent::name { content: "x"; }
+  parent { @error "x"; }
 }

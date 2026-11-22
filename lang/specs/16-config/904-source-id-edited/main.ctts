@@ -5,11 +5,11 @@
 }
 
 @source schema {
-  nodes: node*;
+  parents: parent*;
 
-  node { name: string; }
+  parent { name: string; }
 }
 
 @source {
-  node { name: "Other"; }
+  parent { name: "Other"; }
 }

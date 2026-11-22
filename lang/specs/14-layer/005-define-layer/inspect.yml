@@ -1,4 +1,4 @@
-- command: cttt inspect source 'node'
+- command: cttt inspect source 'parent'
   expected:
   - nodes:
     - node: Plain
@@ -67,7 +67,7 @@
           value: true
           rule:
             order: 'M~B+0000'
-- command: cttt inspect source 'node#redefined'
+- command: cttt inspect source 'parent#redefined'
   expected:
   - nodes:
     - node: Redefined
@@ -92,7 +92,7 @@
           value: true
           rule:
             order: 'M~B+0000'
-- command: cttt inspect source 'node#early'
+- command: cttt inspect source 'parent#early'
   expected:
   - nodes:
     - node: Early

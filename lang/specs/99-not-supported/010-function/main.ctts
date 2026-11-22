@@ -3,25 +3,25 @@
 @import source schema "../../source.schema.json";
 
 @source schema {
-  node {
+  parent {
     name: string?;
     aliases: string*;
   }
 }
 
 @source {
-  node { name: plural("order"); }
-  node { name: var(--base); }
-  node { name: title("orders"); }
-  node { aliases: concat("a", "b"); }
-  node { name: attr(id of name); }
-  node { name: content(); }
-  node { name: item(); }
-  node { name: key("a"); }
-  node { aliases: move(#a, first); }
-  node { name: value("a"); }
-  node { name: without-words("a b", "b"); }
-  node { aliases: distinct("a"); }
-  node { aliases: insert("a", 1, "b"); }
-  node { aliases: sort("a", "b"); }
+  parent { name: plural("order"); }
+  parent { name: var(--base); }
+  parent { name: title("orders"); }
+  parent { aliases: concat("a", "b"); }
+  parent { name: attr(id of name); }
+  parent { name: content(); }
+  parent { name: item(); }
+  parent { name: key("a"); }
+  parent { aliases: move(#a, first); }
+  parent { name: value("a"); }
+  parent { name: without-words("a b", "b"); }
+  parent { aliases: distinct("a"); }
+  parent { aliases: insert("a", 1, "b"); }
+  parent { aliases: sort("a", "b"); }
 }

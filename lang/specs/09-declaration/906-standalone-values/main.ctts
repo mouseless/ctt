@@ -3,12 +3,12 @@
 @import source schema "../../source.schema.json";
 
 @source schema {
-  node { aliases: string*; }
+  parent { aliases: string*; }
 }
 
 @source {
-  node { aliases: "Y", remove("X"); }
-  node { aliases: "Y", auto; }
-  node { aliases: none, "Y"; }
-  node { aliases: "Y", empty; }
+  parent { aliases: "Y", remove("X"); }
+  parent { aliases: "Y", auto; }
+  parent { aliases: none, "Y"; }
+  parent { aliases: "Y", empty; }
 }

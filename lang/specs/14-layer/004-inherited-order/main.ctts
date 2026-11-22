@@ -5,14 +5,14 @@
 @import source schema "../../source.schema.json";
 
 @source tree {
-  "nodes": [
+  "parents": [
     { "id": "Plain" },
     { "id": "Overridden" }
   ]
 }
 
 @source !derived {
-  node#overridden !override { flag: false; }   /* !derived override */
+  parent#overridden !override { flag: false; }   /* !derived override */
 
-  node !max { flag: true; }                    /* !derived base max */
+  parent !max { flag: true; }                    /* !derived base max */
 }

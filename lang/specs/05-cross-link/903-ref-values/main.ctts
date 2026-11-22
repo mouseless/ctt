@@ -1,20 +1,20 @@
 /* CASE: A ref takes a node, never text, and a single one has no empty value. */
 
 @source schema {
-  nodes: node*;
+  parents: parent*;
 
-  node {
+  parent {
     id: string;
-    target: ref(node)?;
+    target: ref(parent)?;
   }
 }
 
 @source {
-  node {
+  parent {
     target: empty;
   }
 
-  node {
+  parent {
     target: "Other";
   }
 }

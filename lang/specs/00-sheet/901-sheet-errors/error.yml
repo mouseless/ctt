@@ -2,17 +2,17 @@ expected:
 - code: syntax-error
   file: main.ctts
   line: 8
-  column: 15
+  column: 17
   message: "expected ':', found 'true'"
 - code: syntax-error
   file: main.ctts
   line: 9
-  column: 14
+  column: 16
   message: expected whitespace after ':'
 - code: syntax-error
   file: main.ctts
   line: 10
-  column: 21
+  column: 23
   message: "expected ';' before '}'"
 - code: unknown-name
   file: main.ctts
@@ -57,5 +57,5 @@ expected:
 - code: syntax-error
   file: sheets/errors.ctts
   line: 2
-  column: 16
+  column: 18
   message: "expected a value, found ';'"

@@ -10,7 +10,7 @@ module Ctt::Parsing
     # As JSON Schema names its types.
     PRIMITIVES = [Domain::Schema::STRING_TYPE, Domain::Schema::NUMBER_TYPE, Domain::Schema::INTEGER_TYPE,
                   Domain::Schema::BOOLEAN_TYPE]
-    UNBUILT_TYPES = ["json", "any", "rel"]
+    UNBUILT_TYPES = ["json", "node", "any", "rel"]
     MARK          = "mark"
     REF           = "ref"
     # `mark` alone is `mark(true)`.

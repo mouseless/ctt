@@ -3,14 +3,14 @@
 @import source schema "../../source.schema.json";
 
 @source schema {
-  node {
+  parent {
     tags: mark(string)*;
     labels: mark(string)#;
   }
 }
 
 @source tree {
-  "nodes": [
+  "parents": [
     { "id": "Tagged" },
     { "id": "Untagged" },
     { "id": "Emptied", "labels": { "key": "old" } },
@@ -21,20 +21,20 @@
 }
 
 @source {
-  node#tagged { tags: "sale", "new"; }
-  node#tagged { tags: "sale"; }   /* replaces the list */
+  parent#tagged { tags: "sale", "new"; }
+  parent#tagged { tags: "sale"; }   /* replaces the list */
 
-  node.tags { flag: true; }     /* .tags passes on a list that isn't empty */
-  node.labels { flag: true; }   /* .labels on a hash that isn't empty */
+  parent.tags { flag: true; }     /* .tags passes on a list that isn't empty */
+  parent.labels { flag: true; }   /* .labels on a hash that isn't empty */
 
-  node#emptied, node#removed { tags: "old"; }   /* empty, none and auto work as on any list */
-  node#emptied { tags: empty; }
-  node#removed { tags: none; }
-  node#removed { tags: auto; }
+  parent#emptied, parent#removed { tags: "old"; }   /* empty, none and auto work as on any list */
+  parent#emptied { tags: empty; }
+  parent#removed { tags: none; }
+  parent#removed { tags: auto; }
 
-  node#emptied { labels: empty; }   /* builds, run before .labels above, so it flags neither */
-  node#removed { labels: none; }
-  node#removed { labels: auto; }
+  parent#emptied { labels: empty; }   /* builds, run before .labels above, so it flags neither */
+  parent#removed { labels: none; }
+  parent#removed { labels: auto; }
 
-  node#written { labels: "menu" "sale"; }   /* an entry, a build too: .labels above flags it */
+  parent#written { labels: "menu" "sale"; }   /* an entry, a build too: .labels above flags it */
 }

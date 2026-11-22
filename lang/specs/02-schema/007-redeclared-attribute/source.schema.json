@@ -1,9 +1,9 @@
 {
   "properties": {
-    "nodes": { "type": "array", "items": { "$ref": "#/$defs/Node" } }
+    "parents": { "type": "array", "items": { "$ref": "#/$defs/Parent" } }
   },
   "$defs": {
-    "Node": {
+    "Parent": {
       "required": ["id", "note"],
       "properties": {
         "id": { "type": "string" },

@@ -3,5 +3,5 @@
 @import source schema "../../source.schema.json";
 
 @source schema {
-  node { declared: strng; }
+  parent { declared: strng; }
 }

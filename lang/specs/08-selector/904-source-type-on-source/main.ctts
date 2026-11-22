@@ -3,11 +3,11 @@
 @import source schema "../../source.schema.json";
 
 @source schema {
-  node { picked: ref(child)*; }
+  parent { picked: ref(child)*; }
 }
 
 @source {
-  :node { flag: true; }                 /* the type alone */
-  #a:node { flag: true; }               /* after another selector */
-  node { picked: select(> :child); }    /* in select() */
+  :parent { flag: true; }                 /* the type alone */
+  #a:parent { flag: true; }               /* after another selector */
+  parent { picked: select(> :child); }    /* in select() */
 }

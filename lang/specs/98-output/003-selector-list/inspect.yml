@@ -1,13 +1,13 @@
-- command: cttt inspect source 'node#second'
+- command: cttt inspect source 'parent#second'
   match: exact
   expected:
   - target: source
-    selector: "node#second"
+    selector: "parent#second"
     id: false
     misses: false
     nodes:
     - node: Second
-      type: node
+      type: parent
       names:
       - name: marked
         has: false
@@ -23,7 +23,7 @@
             line: 24
             column: 3
             order: M±B+0010
-            selectors: ["node#second"]
+            selectors: ["parent#second"]
             reason: null
         - standing: false
           action: add
@@ -35,19 +35,19 @@
             line: 22
             column: 3
             order: M±B+0000
-            selectors: ["node#first", "node#second"]
+            selectors: ["parent#first", "parent#second"]
             reason: first and second are marked
     hint: null
-- command: cttt inspect source 'node#third::marked' --misses
+- command: cttt inspect source 'parent#third::marked' --misses
   match: exact
   expected:
   - target: source
-    selector: "node#third::marked"
+    selector: "parent#third::marked"
     id: false
     misses: true
     nodes:
     - node: Third
-      type: node
+      type: parent
       names:
       - name: marked
         has: true
@@ -64,7 +64,7 @@
             line: 24
             column: 3
             order: M±B+0010
-            selectors: ["node#second"]
+            selectors: ["parent#second"]
             reason: null
         - standing: true
           action: add
@@ -76,7 +76,7 @@
             line: 26
             column: 3
             order: M±B+0000
-            selectors: ["node#third"]
+            selectors: ["parent#third"]
             reason: null
         - standing: false
           action: add
@@ -88,7 +88,7 @@
             line: 22
             column: 3
             order: M±B+0000
-            selectors: ["node#first", "node#second"]
+            selectors: ["parent#first", "parent#second"]
             reason: first and second are marked
         - standing: false
           action: add
@@ -100,10 +100,10 @@
             line: 22
             column: 3
             order: M±B+0000
-            selectors: ["node#first", "node#second"]
+            selectors: ["parent#first", "parent#second"]
             reason: first and second are marked
     hint: null
-- command: cttt inspect source 'node#third::marked' --misses --limit 2
+- command: cttt inspect source 'parent#third::marked' --misses --limit 2
   expected:
   - truncated: true
     nodes:

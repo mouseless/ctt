@@ -3,7 +3,7 @@
 @import source schema "../../source.schema.json";
 
 @source schema {
-  node {
+  parent {
     name: string?;
     aliases: string*;
     texts: string#;
@@ -14,11 +14,11 @@
 }
 
 @source {
-  node { name: "a" "b"; }
-  node { aliases: "a" "b"; }
-  node { texts: "a"; }
-  node { labels: "a"; }
-  node { codes: "a" "b"; }   /* the value's type checked as any */
-  node { children: "a" "b"; }
-  node { target: "a" "b"; }
+  parent { name: "a" "b"; }
+  parent { aliases: "a" "b"; }
+  parent { texts: "a"; }
+  parent { labels: "a"; }
+  parent { codes: "a" "b"; }   /* the value's type checked as any */
+  parent { children: "a" "b"; }
+  parent { target: "a" "b"; }
 }

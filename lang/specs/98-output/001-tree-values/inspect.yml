@@ -1,16 +1,16 @@
-- command: cttt inspect source 'node'
+- command: cttt inspect source 'parent'
   match: exact
   expected:
   - target: source
-    selector: "node"
+    selector: "parent"
     id: false
     misses: false
     nodes:
     - node: Customer
-      type: node
+      type: parent
       names: []
     - node: Order
-      type: node
+      type: parent
       names:
       - name: path
         has: true
@@ -26,7 +26,7 @@
             line: 22
             column: 3
             order: M~B+0000
-            selectors: ["node#order"]
+            selectors: ["parent#order"]
             reason: routes are plural
         - standing: false
           action: init
@@ -35,19 +35,19 @@
           paths: []
           rule: null
     - node: Product
-      type: node
+      type: parent
       names: []
     hint: null
-- command: cttt inspect source 'node::path' --misses
+- command: cttt inspect source 'parent::path' --misses
   match: exact
   expected:
   - target: source
-    selector: "node::path"
+    selector: "parent::path"
     id: false
     misses: true
     nodes:
     - node: Customer
-      type: node
+      type: parent
       names:
       - name: path
         has: true
@@ -64,7 +64,7 @@
             line: 25
             column: 3
             order: M~B+0000
-            selectors: ["node#product[path]"]
+            selectors: ["parent#product[path]"]
             reason: only a node with a path gets a plural one
         - standing: false
           action: edit
@@ -76,10 +76,10 @@
             line: 22
             column: 3
             order: M~B+0000
-            selectors: ["node#order"]
+            selectors: ["parent#order"]
             reason: routes are plural
     - node: Order
-      type: node
+      type: parent
       names:
       - name: path
         has: true
@@ -96,7 +96,7 @@
             line: 25
             column: 3
             order: M~B+0000
-            selectors: ["node#product[path]"]
+            selectors: ["parent#product[path]"]
             reason: only a node with a path gets a plural one
         - standing: true
           action: edit
@@ -108,7 +108,7 @@
             line: 22
             column: 3
             order: M~B+0000
-            selectors: ["node#order"]
+            selectors: ["parent#order"]
             reason: routes are plural
         - standing: false
           action: init
@@ -117,7 +117,7 @@
           paths: []
           rule: null
     - node: Product
-      type: node
+      type: parent
       names:
       - name: path
         has: false
@@ -134,7 +134,7 @@
             line: 25
             column: 3
             order: M~B+0000
-            selectors: ["node#product[path]"]
+            selectors: ["parent#product[path]"]
             reason: only a node with a path gets a plural one
         - standing: false
           action: edit
@@ -146,6 +146,6 @@
             line: 22
             column: 3
             order: M~B+0000
-            selectors: ["node#order"]
+            selectors: ["parent#order"]
             reason: routes are plural
     hint: null

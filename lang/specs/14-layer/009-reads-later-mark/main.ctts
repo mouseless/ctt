@@ -3,29 +3,29 @@
 @import source schema "../../source.schema.json";
 
 @source schema {
-  node {
+  parent {
     marked: mark?;
     unmarked: mark?;
     reader: mark?;
     other-reader: mark?;
-    target: ref(node)?;
+    target: ref(parent)?;
   }
 }
 
 @source tree {
-  "nodes": [
+  "parents": [
     { "id": "Plain", "unmarked": true }
   ]
 }
 
 @source {
-  node.marked { reader: auto; }   /* never sees the mark below */
+  parent.marked { reader: auto; }   /* never sees the mark below */
 
-  node { target: first(select(node.marked)); }   /* a select() never warns */
+  parent { target: first(select(parent.marked)); }   /* a select() never warns */
 
-  node { marked: auto; }
+  parent { marked: auto; }
 
-  node.unmarked { other-reader: auto; }   /* sees the mark the rule below takes */
+  parent.unmarked { other-reader: auto; }   /* sees the mark the rule below takes */
 
-  node { unmarked: none; }
+  parent { unmarked: none; }
 }

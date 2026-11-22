@@ -78,7 +78,7 @@
   component family { chart; }                       /* a member added later */
 
   chart {
-    value: any-value;
+    value: any;
   }
 
   data-table {                                      /* baked's, extended */
@@ -89,7 +89,7 @@
 
 @target {
   data-container !override {
-    content: chart { value: 42; }                   /* any-value takes a literal */
+    content: chart { value: 42; }                   /* any takes a literal */      
   }
 
   data-table {

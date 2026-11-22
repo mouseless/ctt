@@ -1,7 +1,7 @@
 match: exact
 expected:
   source:
-    nodes:
+    parents:
     - id: TwoWords
       found: true
       exact: true

@@ -3,7 +3,7 @@
 @import source schema "../../source.schema.json";
 
 @source schema {
-  node {
+  parent {
     label: string?;
     rank: number?;
     texts: string#;
@@ -11,12 +11,12 @@
 }
 
 @source tree {
-  "nodes": [
+  "parents": [
     { "id": "Plain", "rank": 3 }
   ]
 }
 
 @source {
-  node { texts: attr(label) "x"; }
-  node { texts: attr(rank) "y"; }
+  parent { texts: attr(label) "x"; }
+  parent { texts: attr(rank) "y"; }
 }

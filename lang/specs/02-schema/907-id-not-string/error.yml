@@ -3,7 +3,7 @@ expected:
   file: source.schema.json
   line: null
   column: null
-  message: "node's ID 'id' must be a string"
+  message: "parent's ID 'id' must be a string"
 - code: invalid-type
   file: main.ctts
   line: 6

@@ -3,14 +3,14 @@
 @import source schema "../../source.schema.json";
 
 @source schema {
-  node {
+  parent {
     aliases: string*;
     tags: mark(string)*;
   }
 }
 
 @source tree {
-  "nodes": [
+  "parents": [
     { "id": "Listed", "aliases": ["Sale", "Purchase"], "tags": ["sale", "new"] },
     { "id": "Unlisted" },
     { "id": "Readded", "aliases": ["Sale"] }
@@ -18,13 +18,13 @@
 }
 
 @source {
-  node[tags~="sale"] { flag: true; }   /* reads the list after the remove below, built first */
+  parent[tags~="sale"] { flag: true; }   /* reads the list after the remove below, built first */
 
-  node { aliases: remove("Sale"); }   /* takes a value out */
+  parent { aliases: remove("Sale"); }   /* takes a value out */
 
-  node { tags: remove("sale"); }   /* from a list of marks too */
+  parent { tags: remove("sale"); }   /* from a list of marks too */
 
-  node#readded { aliases: "Sale"; }               /* written after, so Sale is back */
+  parent#readded { aliases: "Sale"; }               /* written after, so Sale is back */
 
-  node#readded { aliases: remove("Absent"); }   /* nothing to take out */
+  parent#readded { aliases: remove("Absent"); }   /* nothing to take out */
 }

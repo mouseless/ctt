@@ -3,7 +3,7 @@
 @import source schema "../../source.schema.json";
 
 @source {
-  node !max+11 { flag: true; }
-  node !min-11 { flag: true; }           /* on either side */
-  node !global max+11 { flag: true; }    /* a global order too */
+  parent !max+11 { flag: true; }
+  parent !min-11 { flag: true; }           /* on either side */
+  parent !global max+11 { flag: true; }    /* a global order too */
 }

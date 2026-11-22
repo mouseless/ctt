@@ -13,10 +13,10 @@ describe "cttt arguments" do
   it "reads main.ctts in a folder given by name" do
     cwd = CLI_FIXTURES / "13-export"
 
-    actual = cli(["001-export-tree", "inspect", "source", "node"], cwd)
+    actual = cli(["001-export-tree", "inspect", "source", "parent"], cwd)
 
     actual.code.should eq(0)
-    actual.output.should eq("node Exported\n+ flag\n    M~B+0000 ~~~ true node -> 001-export-tree/main.ctts:14:3\n")
+    actual.output.should eq("parent Exported\n+ flag\n    M~B+0000 ~~~ true parent -> 001-export-tree/main.ctts:14:3\n")
   end
 
   it "reads a command's name as the command, even when a folder has it" do
@@ -87,11 +87,11 @@ describe "cttt arguments" do
   end
 
   {
-    ["inspect", "source", "node", "--dry"] => "--dry",
-    ["check", "--dry"]                     => "--dry",
-    ["check", "--misses"]                  => "--misses",
-    ["--id"]                               => "--id",
-    ["run", "--limit", "5"]                => "--limit",
+    ["inspect", "source", "parent", "--dry"] => "--dry",
+    ["check", "--dry"]                       => "--dry",
+    ["check", "--misses"]                    => "--misses",
+    ["--id"]                                 => "--id",
+    ["run", "--limit", "5"]                  => "--limit",
   }.each do |args, option|
     it "rejects #{option} outside its command: #{args.join(" ")}" do
       cwd = CLI_FIXTURES / "13-export" / "001-export-tree"

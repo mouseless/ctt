@@ -487,13 +487,13 @@ Correct the name, or define the entry it names:
 
 ## `missing-node-type`
 
-A required `any`, an optional one given `auto`, or an item of a list of `any`,
+A required `node`, an optional one given `auto`, or an item of a list of `node`,
 no target rule gives a node type
 ([Transformation](transformation.md#child-nodes)).
 
 ```css
 @target schema {
-  page { component: any; }
+  page { component: node; }
 }
 ```
 

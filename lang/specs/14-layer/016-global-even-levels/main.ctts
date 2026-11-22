@@ -11,15 +11,15 @@
 }
 
 @source tree {
-  "nodes": [
+  "parents": [
     { "id": "Before" },
     { "id": "After" }
   ]
 }
 
 @source {
-  node !global +5 { flag: true; }
+  parent !global +5 { flag: true; }
 
-  node#before !main infra +6 { flag: false; }   /* after the global */
-  node#after !main infra +4 { flag: false; }    /* before it */
+  parent#before !main infra +6 { flag: false; }   /* after the global */
+  parent#after !main infra +4 { flag: false; }    /* before it */
 }

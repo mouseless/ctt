@@ -21,7 +21,7 @@
 }
 
 @source tree {
-  "nodes": [
+  "parents": [
     { "id": "Plain" },
     { "id": "Derived" },
     { "id": "Unindexed" },
@@ -31,17 +31,17 @@
 }
 
 @source {
-  node#derived, node#unindexed !derived { flag: true; }
+  parent#derived, parent#unindexed !derived { flag: true; }
 
-  node !audit { flag: false; }
+  parent !audit { flag: false; }
 
-  node { flag: true; }
+  parent { flag: true; }
 
-  node#unindexed !unindexed { flag: false; }
+  parent#unindexed !unindexed { flag: false; }
 
-  node#redefined !redefined { flag: true; }
+  parent#redefined !redefined { flag: true; }
 
-  node#early !late { flag: false; }
+  parent#early !late { flag: false; }
 
-  node#early !early { flag: true; }   /* last, after late */
+  parent#early !early { flag: true; }   /* last, after late */
 }

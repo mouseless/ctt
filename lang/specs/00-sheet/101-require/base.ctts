@@ -4,7 +4,7 @@
 }
 
 @source {
-  node#set-by-base {
+  parent#set-by-base {
     flag: true;
   }
 }

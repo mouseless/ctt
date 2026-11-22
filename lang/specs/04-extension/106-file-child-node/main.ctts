@@ -3,17 +3,17 @@
 @import source schema "./source.schema.json";
 
 @source tree {
-  "nodes": [
+  "parents": [
     { "id": "Node", "badges": { "new": { "text": "tree" } } }
   ]
 }
 
 @source {
-  node {
+  parent {
     child: {
       path: "built";
     }
   }
 
-  node tag#new { text: "edited"; }   /* a hash of them, keyed by ID */
+  parent tag#new { text: "edited"; }   /* a hash of them, keyed by ID */
 }

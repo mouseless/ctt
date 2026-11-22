@@ -1,6 +1,6 @@
 @source {
   /* declared-later is declared in a sheet required after this one */
-  node#given {
+  parent#given {
     declared-later: "value";
   }
 }

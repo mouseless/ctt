@@ -2,7 +2,7 @@ match: exact
 expected:
   source:
     rootText: root
-    nodes:
+    parents:
     - id: Defaults
       defaultText: default
       defaultNumber: 2.5

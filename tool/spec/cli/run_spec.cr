@@ -156,7 +156,7 @@ describe "cttt run" do
   end
 
   it "says so when a run exports nothing" do
-    cwd = project_with("@source schema {\n  node { id: string; }\n}\n")
+    cwd = project_with("@source schema {\n  parent { id: string; }\n}\n")
 
     actual = cli([] of String, cwd)
 

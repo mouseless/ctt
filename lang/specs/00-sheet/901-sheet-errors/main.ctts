@@ -5,9 +5,9 @@
 @require "./sheets/errors";
 
 @source {
-  node { flag true; }
-  node { flag:true; }
-  node { flag: true }
+  parent { flag true; }
+  parent { flag:true; }
+  parent { flag: true }
 }
 
 @component {
@@ -15,7 +15,7 @@
 }
 
 @sorce {
-  node { flag: true; }
+  parent { flag: true; }
 }
 
 @charset "utf-8";   /* without a block too */

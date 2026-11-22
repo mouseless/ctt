@@ -1,4 +1,4 @@
-- command: cttt inspect source 'node#cd-ab::prefixed' --misses
+- command: cttt inspect source 'parent#cd-ab::prefixed' --misses
   expected:
   - nodes:
     - node: CdAb

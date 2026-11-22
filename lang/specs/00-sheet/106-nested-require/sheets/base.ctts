@@ -1,7 +1,7 @@
 @require "./common.ctts";
 
 @source {
-  node#base-wins {
+  parent#base-wins {
     flag: false;
   }
 }

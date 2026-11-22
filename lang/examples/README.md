@@ -235,7 +235,7 @@ methods as action buttons, and those buttons get labels.
     path: string;
     title: page-title;
   }
-  page-title { actions: any*; }
+  page-title { actions: node*; }
   button {
     label: string?;
     variant: string?;

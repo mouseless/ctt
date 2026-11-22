@@ -1,13 +1,13 @@
-- command: cttt inspect source 'node#derived'
+- command: cttt inspect source 'parent#derived'
   match: exact
   expected:
   - target: source
-    selector: "node#derived"
+    selector: "parent#derived"
     id: false
     misses: false
     nodes:
     - node: Derived
-      type: node
+      type: parent
       names:
       - name: marked
         has: false
@@ -23,7 +23,7 @@
             line: 23
             column: 3
             order: D±B+0000
-            selectors: ["node#derived"]
+            selectors: ["parent#derived"]
             reason: derived keeps nodes plain
         - standing: false
           action: add
@@ -35,6 +35,6 @@
             line: 25
             column: 3
             order: M±B+0000
-            selectors: ["node"]
+            selectors: ["parent"]
             reason: null
     hint: null

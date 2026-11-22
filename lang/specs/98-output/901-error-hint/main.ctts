@@ -1,9 +1,9 @@
 /* CASE: An error a node causes hints at inspecting it. */
 
 @source schema {
-  nodes: node*;
+  parents: parent*;
 
-  node {
+  parent {
     id: string;
     held: held?;
   }
@@ -15,11 +15,11 @@
 }
 
 @source tree {
-  "nodes": [
+  "parents": [
     { "id": "Order" }
   ]
 }
 
 @source {
-  node { held: auto; }
+  parent { held: auto; }
 }

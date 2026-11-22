@@ -5,5 +5,5 @@ expected:
   message: "unclosed '{'"
 - code: syntax-error
   line: 4
-  column: 8
+  column: 10
   message: "unclosed '{'"

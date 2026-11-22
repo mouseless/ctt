@@ -3,6 +3,6 @@
 @import source schema "../../source.schema.json";
 
 @source schema {
-  node { declared: string? }
+  parent { declared: string? }
   bare
 }

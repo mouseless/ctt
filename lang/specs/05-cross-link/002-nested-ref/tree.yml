@@ -1,7 +1,7 @@
 match: exact
 expected:
   source:
-    nodes:
+    parents:
     - id: Flagged
       flag: true
       child:

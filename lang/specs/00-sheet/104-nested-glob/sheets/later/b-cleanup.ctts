@@ -1,4 +1,4 @@
 @source {
-  node#nested-wins { flag: false; }
-  node#text-order { flag: false; }
+  parent#nested-wins { flag: false; }
+  parent#text-order { flag: false; }
 }

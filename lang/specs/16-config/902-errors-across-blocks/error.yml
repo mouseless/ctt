@@ -7,5 +7,5 @@ expected:
 - code: unknown-attribute
   file: main.ctts
   line: 10
-  column: 10
-  message: "node has no attribute 'flg'; did you mean 'flag'?"
+  column: 12
+  message: "parent has no attribute 'flg'; did you mean 'flag'?"

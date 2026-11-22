@@ -1,4 +1,4 @@
-- command: cttt inspect source 'node#`List<T>`'
+- command: cttt inspect source 'parent#`List<T>`'
   expected:
   - nodes:
     - node: List<T>
@@ -11,4 +11,4 @@
           value: true
           rule:
             selectors:
-            - "node#`List<T>`"
+            - "parent#`List<T>`"

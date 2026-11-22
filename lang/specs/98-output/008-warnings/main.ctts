@@ -9,20 +9,20 @@
 }
 
 @source schema {
-  nodes: node*;
+  parents: parent*;
 
-  node {
+  parent {
     id: string;
     marked: mark?;
   }
 }
 
 @source tree {
-  "nodes": [
+  "parents": [
     { "id": "Plain" }
   ]
 }
 
 @source {
-  node !audit { marked: auto; }
+  parent !audit { marked: auto; }
 }

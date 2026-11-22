@@ -1,13 +1,13 @@
-$ cttt inspect source 'node#missing'
-node#missing
+$ cttt inspect source 'parent#missing'
+parent#missing
   (nothing matches)
 
-$ cttt inspect source 'node::label' --misses
-node Plain
+$ cttt inspect source 'parent::label' --misses
+parent Plain
 - label
-    (node has no label)
+    (parent has no label)
 
-$ cttt inspect source 'node::rank' --misses
-node Plain
+$ cttt inspect source 'parent::rank' --misses
+parent Plain
 - rank
     (no rule gives rank)

@@ -1,17 +1,17 @@
 expected:
 - code: syntax-error
   line: 10
-  column: 24
+  column: 26
   message: "'remove()' stands alone, not in a list"
 - code: syntax-error
   line: 11
-  column: 24
+  column: 26
   message: "'auto' stands alone, not in a list"
 - code: syntax-error
   line: 12
-  column: 19
+  column: 21
   message: "'none' stands alone, not in a list"
 - code: syntax-error
   line: 13
-  column: 24
+  column: 26
   message: "'empty' stands alone, not in a list"

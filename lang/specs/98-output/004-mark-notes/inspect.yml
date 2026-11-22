@@ -24,7 +24,7 @@
             line: 39
             column: 3
             order: M±B+0000
-            selectors: ["node.entity child#delete"]
+            selectors: ["parent.entity child#delete"]
             reason: deleting an entity's child can't be undone
     - node: Order/Cancel
       type: child
@@ -44,7 +44,7 @@
             line: 39
             column: 3
             order: M±B+0000
-            selectors: ["node.entity child#delete"]
+            selectors: ["parent.entity child#delete"]
             reason: deleting an entity's child can't be undone
     - node: Draft/Delete
       type: child
@@ -57,14 +57,14 @@
         - standing: false
           action: add
           result: missed
-          expected: expected an ancestor to match node.entity but none does
+          expected: expected an ancestor to match parent.entity but none does
           paths: [0]
           rule:
             file: main.ctts
             line: 39
             column: 3
             order: M±B+0000
-            selectors: ["node.entity child#delete"]
+            selectors: ["parent.entity child#delete"]
             reason: deleting an entity's child can't be undone
     hint: null
 - command: cttt inspect source 'child::dangerous' --misses --limit 2

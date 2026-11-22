@@ -1,7 +1,7 @@
 match: exact
 expected:
   source:
-    nodes:
+    parents:
     - id: Marked
       entity: true
       route: /nodes

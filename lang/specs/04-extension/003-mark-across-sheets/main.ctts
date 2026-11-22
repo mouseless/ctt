@@ -3,7 +3,7 @@
 @import source schema "../../source.schema.json";
 
 @source tree {
-  "nodes": [
+  "parents": [
     { "id": "Marked" },
     { "id": "Unmarked" }
   ]
@@ -12,7 +12,7 @@
 @require "./sheets/marking";
 
 @source {
-  node.marked-there {
+  parent.marked-there {
     given-here: auto;
   }
 }

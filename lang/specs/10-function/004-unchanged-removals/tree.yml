@@ -1,6 +1,6 @@
 expected:
   source:
-    nodes:
+    parents:
     - id: Bare
     - id: Listed
       aliases: [Sale]

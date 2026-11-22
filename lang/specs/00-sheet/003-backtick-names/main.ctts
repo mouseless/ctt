@@ -6,9 +6,9 @@
 }
 
 @source {
-  node#`List<T>` {
+  parent#`List<T>` {
     flag: true;
   }
 
-  node#`orderline` { flag: true; }   /* not OrderLine: case and all */
+  parent#`orderline` { flag: true; }   /* not OrderLine: case and all */
 }

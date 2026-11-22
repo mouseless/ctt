@@ -1,10 +1,10 @@
 /* CASE: A node no rule tries says so. */
 
 @source schema {
-  nodes: node*;
+  parents: parent*;
   others: other*;
 
-  node {
+  parent {
     id: string;
     marked: mark?;
   }
@@ -16,7 +16,7 @@
 }
 
 @source tree {
-  "nodes": [
+  "parents": [
     { "id": "Customer" }
   ],
   "others": [

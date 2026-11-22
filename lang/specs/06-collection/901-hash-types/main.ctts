@@ -3,9 +3,9 @@
 @import source schema "./source.schema.json";
 
 @source schema {
-  node {
+  parent {
     labels: mark#;
     defaults: mark(false)#;
-    links: ref(node)#;
+    links: ref(parent)#;
   }
 }

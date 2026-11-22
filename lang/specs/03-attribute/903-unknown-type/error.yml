@@ -2,6 +2,6 @@ expected:
   code: unknown-name
   file: main.ctts
   line: 6
-  column: 20
+  column: 22
   severity: error
   message: unknown type 'strng'; did you mean 'string'?

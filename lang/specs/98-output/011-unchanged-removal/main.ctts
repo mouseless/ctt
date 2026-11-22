@@ -3,24 +3,24 @@
 @require "../../layers";
 
 @source schema {
-  nodes: node*;
+  parents: parent*;
 
-  node {
+  parent {
     id: string;
     dangerous: mark?;
   }
 }
 
 @source tree {
-  "nodes": [
+  "parents": [
     { "id": "Cancel" }
   ]
 }
 
 @source {
   /* the mark is an override, so it runs after the removal */
-  node#cancel !override { dangerous: auto; }
+  parent#cancel !override { dangerous: auto; }
 
   /* a cancelled node can be reopened */
-  node#cancel { dangerous: none; }
+  parent#cancel { dangerous: none; }
 }

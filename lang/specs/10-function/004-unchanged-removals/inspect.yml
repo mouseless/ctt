@@ -1,4 +1,4 @@
-- command: cttt inspect source 'node#bare::text'
+- command: cttt inspect source 'parent#bare::text'
   expected:
   - nodes:
     - node: Bare
@@ -8,7 +8,7 @@
         - standing: true
           action: remove
           result: unchanged
-- command: cttt inspect source 'node#bare::marked'
+- command: cttt inspect source 'parent#bare::marked'
   expected:
   - nodes:
     - node: Bare
@@ -18,7 +18,7 @@
         - standing: true
           action: remove
           result: unchanged
-- command: cttt inspect source 'node#bare::held'
+- command: cttt inspect source 'parent#bare::held'
   expected:
   - nodes:
     - node: Bare
@@ -28,7 +28,7 @@
         - standing: true
           action: remove
           result: unchanged
-- command: cttt inspect source 'node#bare::target'
+- command: cttt inspect source 'parent#bare::target'
   expected:
   - nodes:
     - node: Bare
@@ -38,7 +38,7 @@
         - standing: true
           action: remove
           result: unchanged
-- command: cttt inspect source 'node#bare::items'
+- command: cttt inspect source 'parent#bare::items'
   expected:
   - nodes:
     - node: Bare
@@ -48,7 +48,7 @@
         - standing: true
           action: remove
           result: unchanged
-- command: cttt inspect source 'node#bare::aliases'
+- command: cttt inspect source 'parent#bare::aliases'
   expected:
   - nodes:
     - node: Bare
@@ -59,7 +59,7 @@
           action: remove
           result: unchanged
           value: Sale
-- command: cttt inspect source 'node#listed::aliases'
+- command: cttt inspect source 'parent#listed::aliases'
   expected:
   - nodes:
     - node: Listed

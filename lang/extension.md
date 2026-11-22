@@ -2,7 +2,7 @@
 
 > [!WARNING]
 >
-> Not built yet: `any` and JSON on a child node.
+> Not built yet: `node`, `any` and JSON on a child node.
 
 Marks and child nodes are [attributes](attribute.md) that extend the tree, and
 so decide what a [selector](selector.md) can match.
@@ -13,6 +13,7 @@ so decide what a [selector](selector.md) can match.
 <extension> =
 ──┬─ <mark> ─┬──▶
   ├─ TYPE ───┤
+  ├─ node ───┤
   ╰─ any ────╯
 ```
 
@@ -119,13 +120,13 @@ value.
 ## Child nodes
 
 A child node adds a branch under its node. Its attribute is typed with its node
-type, or with `any`, which takes a node of any type, the rule naming which:
+type, or with `node`, which takes a node of any type, the rule naming which:
 
 ```css
 @source schema {
   class {
     ui-data: ui-data?;
-    extras: any*;
+    extras: node*;
   }
   ui-data { visible: true; }
   badge { text: string; }
@@ -141,7 +142,7 @@ type, or with `any`, which takes a node of any type, the rule naming which:
     "Class": {
       "properties": {
         "uiData": { "$ref": "#/$defs/UiData" },
-        "extras": { "type": "array", "items": { "$ref": "#/$defs/$Any" } }
+        "extras": { "type": "array", "items": { "$ref": "#/$defs/$Node" } }
       }
     },
     "UiData": {
@@ -156,13 +157,13 @@ type, or with `any`, which takes a node of any type, the rule naming which:
 }
 ```
 
-`$Any` is another of the language's own `$` types, as `$Mark` is
+`$Node` is another of the language's own `$` types, as `$Mark` is
 ([Marks](#marks)).
 
 </details>
 
 An attribute typed with a node type takes `{ ... }`, its node type's name or
-JSON; an `any` one takes a node type, `badge` or `badge { ... }`. A key before
+JSON; a `node` one takes a node type, `badge` or `badge { ... }`. A key before
 either gives the node its ID, `"main" { ... }` or `"main" badge`, as
 [Collection](collection.md#child-nodes) shows.
 
@@ -189,6 +190,34 @@ into it:
 `class.entity property#id > ui-data` and
 `class.entity property#id::ui-data > ui-data` say the same.
 
+`any` takes any value: a literal, JSON, or a node of any type, written with
+its type as `node` takes one:
+
+```css
+@source schema {
+  inline { value: any; }
+}
+
+@source {
+  inline#count { value: 10; }                        /* a literal */
+  inline#options { value: { "rows": 10 }; }          /* JSON */
+  inline#badge { value: badge { text: "entity"; } }  /* a node, with its type */
+}
+```
+
+<details>
+<summary>JSON Schema</summary>
+
+`$Any`, another of the language's own `$` types:
+
+```json
+{ "$defs": { "Inline": { "properties": { "value": { "$ref": "#/$defs/$Any" } } } } }
+```
+
+`dialect: plain` writes it as `{}`, any JSON.
+
+</details>
+
 ### Example
 
 ```css
@@ -206,7 +235,7 @@ into it:
 }
 ```
 
-The tree stores a child node as its object, and one in an `any` attribute
+The tree stores a child node as its object, and one in a `node` attribute
 carries its type, e.g. `{ "$type": "Badge", "text": "entity" }`.
 
 ---

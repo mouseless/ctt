@@ -22,7 +22,7 @@ expected:
 - code: syntax-error
   file: main.ctts
   line: 9
-  column: 47
+  column: 49
   message: "expected '(' right after 'match', found a space"
 - code: syntax-error
   file: main.ctts

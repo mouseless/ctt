@@ -3,9 +3,9 @@
 @import source schema "../../source.schema.json";
 
 @source schema {
-  node { aliases: string*; }
+  parent { aliases: string*; }
 }
 
 @source {
-  node { aliases: select(> child); }
+  parent { aliases: select(> child); }
 }

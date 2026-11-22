@@ -3,7 +3,7 @@
 @import source schema "../../source.schema.json";
 
 @source schema {
-  node {
+  parent {
     aliases: string*;
     codes: number*;
     tags: mark(string)*;
@@ -11,19 +11,19 @@
 }
 
 @source tree {
-  "nodes": [
+  "parents": [
     { "id": "Listed", "aliases": ["a"] },
     { "id": "Unlisted" }
   ]
 }
 
 @source {
-  node[tags~="new"] { flag: true; }   /* reads the list after the append below, built first */
+  parent[tags~="new"] { flag: true; }   /* reads the list after the append below, built first */
 
-  node#listed { aliases: append("b"); }        /* after the tree's a */
-  node#listed { aliases: append("c", "d"); }   /* several, in order */
-  node#listed { aliases: append("a"); }        /* one it holds, kept twice */
-  node#unlisted { aliases: append("x"); }      /* a node lacking the list gets one */
-  node { codes: append(1); }                   /* any list of values */
-  node { tags: append("new"); }                /* a list of marks */
+  parent#listed { aliases: append("b"); }        /* after the tree's a */
+  parent#listed { aliases: append("c", "d"); }   /* several, in order */
+  parent#listed { aliases: append("a"); }        /* one it holds, kept twice */
+  parent#unlisted { aliases: append("x"); }      /* a node lacking the list gets one */
+  parent { codes: append(1); }                   /* any list of values */
+  parent { tags: append("new"); }                /* a list of marks */
 }

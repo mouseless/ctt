@@ -3,8 +3,8 @@
 @import source schema "../../source.schema.json";
 
 @source {
-  node[children.id="x"] { flag: true; }    /* as a compound can't say .id="x" */
-  node[children[id="x"]] { flag: true; }  /* a nested selector compares */
-  node[id=x] { flag: true; }               /* text is always quoted */
-  node[id "x"] { flag: true; }             /* a value with no matcher */
+  parent[children.id="x"] { flag: true; }    /* as a compound can't say .id="x" */
+  parent[children[id="x"]] { flag: true; }  /* a nested selector compares */
+  parent[id=x] { flag: true; }               /* text is always quoted */
+  parent[id "x"] { flag: true; }             /* a value with no matcher */
 }

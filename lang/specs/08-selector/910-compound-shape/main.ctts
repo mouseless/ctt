@@ -3,8 +3,8 @@
 @import source schema "../../source.schema.json";
 
 @source {
-  node > { flag: true; }               /* a combinator with nothing after */
-  node, { flag: true; }                /* a list's empty last item */
-  , node { flag: true; }               /* nor its first */
-  node::children.x { flag: true; }     /* nothing after ::children */
+  parent > { flag: true; }               /* a combinator with nothing after */
+  parent, { flag: true; }                /* a list's empty last item */
+  , parent { flag: true; }               /* nor its first */
+  parent::children.x { flag: true; }     /* nothing after ::children */
 }

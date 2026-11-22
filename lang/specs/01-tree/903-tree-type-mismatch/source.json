@@ -1,5 +1,5 @@
 {
-  "nodes": [
+  "parents": [
     { "id": "InFile", "flag": 1 }
   ]
 }

@@ -1,9 +1,9 @@
 /* CASE: `--id` finds a node by its ref ID, and says when none has it, hinting at a selector that starts with one or steps to a child node; a selector matching nothing hints at `--id` when it's a ref ID. */
 
 @source schema {
-  nodes: node*;
+  parents: parent*;
 
-  node {
+  parent {
     id: string;
     children: child*;
     held: child?;
@@ -13,7 +13,7 @@
 }
 
 @source tree {
-  "nodes": [
+  "parents": [
     {
       "id": "Customer",
       "children": [

@@ -3,7 +3,7 @@
 @import source schema "../../source.schema.json";
 
 @source schema {
-  node {
+  parent {
     aliases: string*;
     codes: number*;
     note: string?;
@@ -15,7 +15,7 @@
 }
 
 @source tree {
-  "nodes": [
+  "parents": [
     {
       "id": "Emptied",
       "aliases": ["Tree"],
@@ -28,12 +28,12 @@
 }
 
 @source {
-  node { aliases: empty; }   /* empties the list */
+  parent { aliases: empty; }   /* empties the list */
 
-  node { codes: none; }   /* removes the list; auto gives it back empty */
-  node { codes: auto; }
+  parent { codes: none; }   /* removes the list; auto gives it back empty */
+  parent { codes: auto; }
 
-  node {   /* any other type's empty value */
+  parent {   /* any other type's empty value */
     note: empty;
     rank: empty;
     count: empty;

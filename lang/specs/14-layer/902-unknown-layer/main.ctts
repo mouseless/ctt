@@ -5,8 +5,8 @@
 @import source schema "../../source.schema.json";
 
 @source {
-  node !derive { flag: true; }
-  node !main derived { flag: true; }
-  node !override infra { flag: true; }
-  node !override derived { flag: true; }
+  parent !derive { flag: true; }
+  parent !main derived { flag: true; }
+  parent !override infra { flag: true; }
+  parent !override derived { flag: true; }
 }

@@ -2,6 +2,6 @@ expected:
 - code: reads-later
   file: main.ctts
   line: 19
-  column: 21
+  column: 23
   severity: warning
   message: "reads 'name', which main.ctts:21:3 edits later at the same order; give one of them an order to say which runs first"

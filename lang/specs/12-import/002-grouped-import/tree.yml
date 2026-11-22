@@ -1,6 +1,6 @@
 match: exact
 expected:
   source:
-    nodes:
+    parents:
     - id: Imported
       children: []

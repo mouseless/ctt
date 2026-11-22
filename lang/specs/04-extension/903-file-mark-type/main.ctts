@@ -3,15 +3,15 @@
 @import source schema "./source.schema.json";
 
 @source schema {
-  node { route: mark("/")?; }
+  parent { route: mark("/")?; }
 }
 
 @source {
-  node {
+  parent {
     hidden: "yes";
   }
 
-  node {
+  parent {
     route: 1;
   }
 }

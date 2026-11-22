@@ -13,7 +13,7 @@ expected:
   file: main.ctts
   line: 8
   column: 16
-  message: "'held' is a mark and takes a primitive or a literal, not a node"
+  message: "'held' is a mark and takes a primitive or a literal, not a parent"
 - code: invalid-type
   file: main.ctts
   line: 9

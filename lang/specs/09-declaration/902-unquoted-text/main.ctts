@@ -3,9 +3,9 @@
 @import source schema "../../source.schema.json";
 
 @source schema {
-  node { name: string?; }
+  parent { name: string?; }
 }
 
 @source {
-  node[name=orders] { flag: true; }
+  parent[name=orders] { flag: true; }
 }

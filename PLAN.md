@@ -27,12 +27,15 @@ as given.
 
 #### JSON and any
 
-- [ ] **any-value**, with Any Child Nodes (`attribute.md`, `extension.md`),
-  decided 2026-11-22: `any` stays a node of any type; `any-value` takes any
-  value, a literal or a node, e.g. `inline`'s `value`.
+- [ ] **node and any**, with Any Child Nodes (`attribute.md`, `extension.md`,
+  `cross-link.md`), decided 2026-11-22: `node` is a node of any type and `any`
+  anything, a literal, JSON or a node, as in TypeScript; `ref(node)` and
+  `rel(node ...)`; `$Node` and `$Any` in a schema file. The corpus's shared
+  `node` type is now `parent`, and a schema naming a type `node` reports it as
+  not supported.
 - [ ] **Type key and json**, with Any Child Nodes (`attribute.md`,
   `extension.md`), decided 2026-11-22: `json` never holds an object with the
-  type key, so a node in an `any`, `any-value` or family attribute is always
+  type key, so a node in a `node`, `any` or family attribute is always
   told apart from free JSON.
 
 #### Selectors
@@ -77,7 +80,7 @@ pending, shows them.
 - [ ] **Family fields** (`attribute.md`, `extension.md`, `collection.md`): a
   field takes a family by name, `content: component;`, never `any(component)`;
   `|` stays the only union, inline, a family among its types, `title: string |
-  data;`; a list or hash of a family works as an `any` one does; its nodes carry
+  data;`; a list or hash of a family works as a `node` one does; its nodes carry
   the type key, each member's schema requiring its own, so a `oneOf` never
   matches two.
 

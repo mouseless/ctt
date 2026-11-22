@@ -3,28 +3,28 @@
 @import source schema "./source.schema.json";
 
 @source schema {
-  node {
+  parent {
     note: number?;   /* the file's required note, now an optional number */
     other: string;
   }
 }
 
 @source schema {
-  node { other: number?; }   /* the first block's other, now optional too */
+  parent { other: number?; }   /* the first block's other, now optional too */
 }
 
 @require "./sheets/first";
 @require "./sheets/second";   /* ordered: an optional number */
 
 @source tree {
-  "nodes": [
+  "parents": [
     { "id": "Given" },
     { "id": "Missing" }
   ]
 }
 
 @source {
-  node#given {   /* numbers, the later types */
+  parent#given {   /* numbers, the later types */
     note: 1;
     other: 2;
     ordered: 3;

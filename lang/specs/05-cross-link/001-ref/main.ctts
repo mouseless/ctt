@@ -1,11 +1,11 @@
 /* CASE: A ref holds a node's ref ID, and a selector follows it to the node. */
 
 @source schema {
-  nodes: node*;
+  parents: parent*;
 
-  node {
+  parent {
     id: string;
-    target: ref(node)?;
+    target: ref(parent)?;
     marked: mark?;
     to-marked: mark?;
     to-named: mark?;
@@ -13,7 +13,7 @@
 }
 
 @source tree {
-  "nodes": [
+  "parents": [
     { "id": "Marked", "marked": true },
     { "id": "ToMarked", "target": "Marked" },
     { "id": "ToOther", "target": "ToMarked" },
@@ -22,7 +22,7 @@
 }
 
 @source {
-  node[target.marked] { to-marked: auto; }   /* the node it points at is marked */
+  parent[target.marked] { to-marked: auto; }   /* the node it points at is marked */
 
-  node[target#to-marked] { to-named: auto; }   /* the node it points at is ToMarked */
+  parent[target#to-marked] { to-named: auto; }   /* the node it points at is ToMarked */
 }

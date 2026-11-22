@@ -3,7 +3,7 @@
 @import source schema "../../source.schema.json";
 
 @source {
-  node# x { flag: true; }
-  node. x { flag: true; }
-  node:: x { flag: true; }
+  parent# x { flag: true; }
+  parent. x { flag: true; }
+  parent:: x { flag: true; }
 }

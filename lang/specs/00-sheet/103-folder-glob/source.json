@@ -1,3 +1,3 @@
 {
-  "nodes": [{ "id": "NestedSkipped" }, { "id": "LaterWins" }]
+  "parents": [{ "id": "NestedSkipped" }, { "id": "LaterWins" }]
 }

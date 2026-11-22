@@ -1,5 +1,5 @@
 expected:
 - code: unknown-name
   line: 10
-  column: 19
+  column: 21
   message: "unknown function 'remov'; did you mean 'remove'?"

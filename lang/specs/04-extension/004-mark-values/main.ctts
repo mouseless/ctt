@@ -3,7 +3,7 @@
 @import source schema "../../source.schema.json";
 
 @source schema {
-  node {
+  parent {
     plain: mark;
     default-false: mark(false);
     default-true: mark(true);
@@ -22,7 +22,7 @@
 }
 
 @source tree {
-  "nodes": [
+  "parents": [
     { "id": "Truthy" },
     { "id": "Falsy", "boolean": true },
     { "id": "Auto", "defaultText": "tree", "defaultNumber": 7 },
@@ -31,7 +31,7 @@
 }
 
 @source {
-  node#truthy {   /* truthy values mark */
+  parent#truthy {   /* truthy values mark */
     default-false: true;
     text: "text";
     number: 2;
@@ -39,7 +39,7 @@
     bare: auto;
   }
 
-  node#falsy {   /* false unmarks, none clears, 0 and "" are falsy */
+  parent#falsy {   /* false unmarks, none clears, 0 and "" are falsy */
     default-true: false;
     boolean: none;
     default-number: 0;
@@ -47,27 +47,27 @@
     number: 0;
   }
 
-  node#auto {   /* auto keeps a value, or puts the default back after none */
+  parent#auto {   /* auto keeps a value, or puts the default back after none */
     default-false: auto;
     default-text: auto;
     default-number: none;
   }
 
-  node#auto {
+  parent#auto {
     default-number: auto;
   }
 
-  node#auto {   /* an optional one starts missing, and auto gives its default */
+  parent#auto {   /* an optional one starts missing, and auto gives its default */
     optional-text: auto;
     optional-false: auto;
   }
 
-  node#emptied {   /* empty, as its primitive's */
+  parent#emptied {   /* empty, as its primitive's */
     text: empty;
     number: empty;
   }
 
-  node.text { text-selected: auto; }   /* a mark of any type selects while truthy */
-  node.number { number-selected: auto; }
-  node.optional-false { false-selected: auto; }   /* only true marks a boolean */
+  parent.text { text-selected: auto; }   /* a mark of any type selects while truthy */
+  parent.number { number-selected: auto; }
+  parent.optional-false { false-selected: auto; }   /* only true marks a boolean */
 }

@@ -1,11 +1,11 @@
 /* CASE: Subtype selectors across a ref nest, as on the node itself. */
 
 @source schema {
-  nodes: node*;
+  parents: parent*;
 
-  node {
+  parent {
     id: string;
-    target: ref(node)?;
+    target: ref(parent)?;
     flag: boolean?;
     child: child?;
     to-flagged: mark?;
@@ -17,7 +17,7 @@
 }
 
 @source tree {
-  "nodes": [
+  "parents": [
     { "id": "Flagged", "flag": true, "child": { "path": "match" } },
     { "id": "Plain", "child": { "path": "other" } },
     { "id": "ToFlagged", "target": "Flagged" },
@@ -26,9 +26,9 @@
 }
 
 @source {
-  node[target[flag]] { to-flagged: auto; }   /* brackets nest */
+  parent[target[flag]] { to-flagged: auto; }   /* brackets nest */
 
-  node:attr(target :attr(flag)) { long-form: auto; }   /* the long form says the same */
+  parent:attr(target :attr(flag)) { long-form: auto; }   /* the long form says the same */
 
-  node[target.child([path="match"])] { to-matching-child: auto; }   /* its child node passes */
+  parent[target.child([path="match"])] { to-matching-child: auto; }   /* its child node passes */
 }

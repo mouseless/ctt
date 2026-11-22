@@ -3,7 +3,7 @@
 @import source schema "../../source.schema.json";
 
 @source schema {
-  node {
+  parent {
     name: string?;
     copy: string?;
     fallback: string?;
@@ -20,29 +20,29 @@
 }
 
 @source tree {
-  "nodes": [
+  "parents": [
     { "id": "Named" },
     { "id": "Unnamed" }
   ]
 }
 
 @source {
-  node#named { name: "first"; }
-  node !+10 { copy: attr(name); }                      /* first, an earlier order's; none on Unnamed */
-  node !+10 { fallback: attr(name, "none"); }          /* the fallback where it has none */
-  node !+10 { called-fallback: attr(name, attr(id)); }   /* a call too */
+  parent#named { name: "first"; }
+  parent !+10 { copy: attr(name); }                      /* first, an earlier order's; none on Unnamed */
+  parent !+10 { fallback: attr(name, "none"); }          /* the fallback where it has none */
+  parent !+10 { called-fallback: attr(name, attr(id)); }   /* a call too */
 
-  node { plain: {}; }
+  parent { plain: {}; }
   plain !+10 { copy: attr(id); }   /* a generated ID */
 
-  node { texts: "key-b" "value-b", "key-a" "value-a"; }
-  node !+10 { hash-keys: keys(attr(texts)); }   /* its keys, in order */
-  node !+10 { hash-values: attr(texts); }       /* its values, where a list goes */
-  node#unnamed {
+  parent { texts: "key-b" "value-b", "key-a" "value-a"; }
+  parent !+10 { hash-keys: keys(attr(texts)); }   /* its keys, in order */
+  parent !+10 { hash-values: attr(texts); }       /* its values, where a list goes */
+  parent#unnamed {
     own: "rule";
     own: attr(own, "fb");          /* not its own rule's "rule" */
     own-copy: attr(own, "none");   /* nor another declaration's */
   }
 
-  node !+20 { texts: attr(id) "value-of-id-key", "key-of-id-value" attr(id); }   /* a key and a value from a call */
+  parent !+20 { texts: attr(id) "value-of-id-key", "key-of-id-value" attr(id); }   /* a key and a value from a call */
 }

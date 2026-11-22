@@ -1,22 +1,22 @@
-- command: cttt inspect source 'node#missing'
+- command: cttt inspect source 'parent#missing'
   match: exact
   expected:
   - target: source
-    selector: "node#missing"
+    selector: "parent#missing"
     id: false
     misses: false
     nodes: []
     hint: null
-- command: cttt inspect source 'node::label' --misses
+- command: cttt inspect source 'parent::label' --misses
   match: exact
   expected:
   - target: source
-    selector: "node::label"
+    selector: "parent::label"
     id: false
     misses: true
     nodes:
     - node: Plain
-      type: node
+      type: parent
       names:
       - name: label
         has: false
@@ -24,16 +24,16 @@
         rules: 0
         history: []
     hint: null
-- command: cttt inspect source 'node::rank' --misses
+- command: cttt inspect source 'parent::rank' --misses
   match: exact
   expected:
   - target: source
-    selector: "node::rank"
+    selector: "parent::rank"
     id: false
     misses: true
     nodes:
     - node: Plain
-      type: node
+      type: parent
       names:
       - name: rank
         has: false

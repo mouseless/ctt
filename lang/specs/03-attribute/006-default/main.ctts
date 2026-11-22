@@ -5,7 +5,7 @@
 @source schema {
   root-text: "root";
 
-  node {
+  parent {
     default-text: "default";
     default-number: 2.5;
     default-integer: 3;
@@ -15,7 +15,7 @@
 }
 
 @source tree {
-  "nodes": [
+  "parents": [
     { "id": "Defaults" },
     { "id": "Overridden" },
     { "id": "Fraction" }
@@ -23,7 +23,7 @@
 }
 
 @source {
-  node#overridden {
+  parent#overridden {
     default-text: "given";
     default-number: -1;
     default-integer: 0;
@@ -31,7 +31,7 @@
     default-false: true;
   }
 
-  node#fraction {
+  parent#fraction {
     default-integer: 1.5;   /* 3 declared a number, not an integer */
   }
 }

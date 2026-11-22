@@ -1,12 +1,12 @@
 /* CASE: `->` crosses a ref to the node it points at, each item's on a list, and the parent as a ref. */
 
 @source schema {
-  nodes: node*;
+  parents: parent*;
 
-  node {
+  parent {
     id: string;
-    target: ref(node)?;
-    targets: ref(node)*;
+    target: ref(parent)?;
+    targets: ref(parent)*;
     children: child*;
     reached: mark?;
     reached-any: mark?;
@@ -22,7 +22,7 @@
 }
 
 @source tree {
-  "nodes": [
+  "parents": [
     {
       "id": "First",
       "children": [{ "id": "Kid" }]
@@ -35,15 +35,15 @@
 }
 
 @source {
-  node#single::target -> node { reached: auto; }
+  parent#single::target -> parent { reached: auto; }
 
-  node#single::target -> * { reached-any: auto; }   /* `*` lands on any type */
+  parent#single::target -> * { reached-any: auto; }   /* `*` lands on any type */
 
-  node#many::targets -> node { reached-from-list: auto; }   /* each item */
+  parent#many::targets -> parent { reached-from-list: auto; }   /* each item */
 
-  node#many::targets -> node#third { picked: auto; }   /* the compound selector tests where it lands */
+  parent#many::targets -> parent#third { picked: auto; }   /* the compound selector tests where it lands */
 
-  node#single node { walked: auto; }   /* a space never walks a ref */
+  parent#single parent { walked: auto; }   /* a space never walks a ref */
 
-  child::node -> node { from-child: auto; }   /* the parent, crossed as a ref */
+  child::parent -> parent { from-child: auto; }   /* the parent, crossed as a ref */
 }

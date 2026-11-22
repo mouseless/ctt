@@ -3,7 +3,7 @@
 @import source schema "../../source.schema.json";
 
 @source schema {
-  node {
+  parent {
     text: string?;
     number: number?;
     boolean: boolean?;
@@ -11,7 +11,7 @@
 }
 
 @source tree {
-  "nodes": [
+  "parents": [
     { "id": "Edited", "text": "value" },
     { "id": "Cleared", "number": 2 },
     { "id": "InPlace", "text": "} // { /* \" ;" },
@@ -20,15 +20,15 @@
 }
 
 @source {
-  node#edited {   /* none clears, and a number may be negative */
+  parent#edited {   /* none clears, and a number may be negative */
     text: none;
     number: -1.5;
     boolean: true;
   }
 
-  node#cleared {
+  parent#cleared {
     number: none;
   }
 
-  node#given { text: "http://x /* y */ }"; }   /* text, never a comment or the block's end */
+  parent#given { text: "http://x /* y */ }"; }   /* text, never a comment or the block's end */
 }

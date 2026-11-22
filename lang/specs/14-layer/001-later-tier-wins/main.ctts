@@ -5,14 +5,14 @@
 @import source schema "../../source.schema.json";
 
 @source tree {
-  "nodes": [
+  "parents": [
     { "id": "Plain" },
     { "id": "Derived" }
   ]
 }
 
 @source {
-  node#derived !derived { flag: false; }
+  parent#derived !derived { flag: false; }
 
-  node { flag: true; }
+  parent { flag: true; }
 }

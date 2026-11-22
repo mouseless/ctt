@@ -1,13 +1,13 @@
 {
   "properties": {
-    "nodes": { "type": "array", "items": { "$ref": "#/$defs/Node" } }
+    "parents": { "type": "array", "items": { "$ref": "#/$defs/Parent" } }
   },
   "$defs": {
-    "Node": {
+    "Parent": {
       "properties": {
         "id": { "type": "string" },
-        "target": { "$ref": "#/$defs/$Ref", "$type": "Node" },
-        "targets": { "type": "array", "items": { "$ref": "#/$defs/$Ref", "$type": "Node" } },
+        "target": { "$ref": "#/$defs/$Ref", "$type": "Parent" },
+        "targets": { "type": "array", "items": { "$ref": "#/$defs/$Ref", "$type": "Parent" } },
         "marked": { "$ref": "#/$defs/$Mark" },
         "toMarked": { "$ref": "#/$defs/$Mark" },
         "listToMarked": { "$ref": "#/$defs/$Mark" }

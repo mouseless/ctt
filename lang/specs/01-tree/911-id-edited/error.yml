@@ -2,7 +2,7 @@ expected:
 - code: id-edited
   file: main.ctts
   line: 6
-  column: 10
+  column: 12
   message: "'id' is the node's ID and can't be given"
 - code: unknown-attribute
   file: main.ctts

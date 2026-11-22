@@ -3,7 +3,7 @@
 @import source schema "../../source.schema.json";
 
 @source tree {
-  "nodes": [{ "id": "Plain" }]
+  "parents": [{ "id": "Plain" }]
 }
 
 @export {

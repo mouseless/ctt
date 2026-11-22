@@ -1,4 +1,4 @@
-- command: cttt inspect source 'node#commented'
+- command: cttt inspect source 'parent#commented'
   expected:
   - nodes:
     - node: Commented
@@ -11,7 +11,7 @@
           value: true
           rule:
             reason: a line comment is a reason too
-- command: cttt inspect source 'node#next'
+- command: cttt inspect source 'parent#next'
   expected:
   - nodes:
     - node: Next
@@ -24,7 +24,7 @@
           value: true
           rule:
             reason: null
-- command: cttt inspect source 'node#joined'
+- command: cttt inspect source 'parent#joined'
   expected:
   - nodes:
     - node: Joined
@@ -37,7 +37,7 @@
           value: true
           rule:
             reason: "consecutive lines make one reason"
-- command: cttt inspect source 'node#replaced'
+- command: cttt inspect source 'parent#replaced'
   expected:
   - nodes:
     - node: Replaced
@@ -50,7 +50,7 @@
           value: true
           rule:
             reason: the later comment is the reason
-- command: cttt inspect source 'node#ordered'
+- command: cttt inspect source 'parent#ordered'
   expected:
   - nodes:
     - node: Ordered

@@ -3,7 +3,7 @@
 @import source schema "../../source.schema.json";
 
 @source schema {
-  node {
+  parent {
     prefixed: mark?;
     suffixed: mark?;
     contained: mark?;
@@ -13,7 +13,7 @@
 }
 
 @source tree {
-  "nodes": [
+  "parents": [
     { "id": "AbCd" },
     { "id": "CdAb" },
     { "id": "CdAbCd" },
@@ -22,9 +22,9 @@
 }
 
 @source {
-  node[id^="Ab"] { prefixed: auto; }    /* AbCd */
-  node[id$="Ab"] { suffixed: auto; }    /* CdAb */
-  node[id*="Ab"] { contained: auto; }   /* all but Cd */
-  node[id="Cd"] { exact: auto; }        /* Cd alone */
-  node[id*="ab"] { lowered: auto; }     /* none, as Ab isn't ab */
+  parent[id^="Ab"] { prefixed: auto; }    /* AbCd */
+  parent[id$="Ab"] { suffixed: auto; }    /* CdAb */
+  parent[id*="Ab"] { contained: auto; }   /* all but Cd */
+  parent[id="Cd"] { exact: auto; }        /* Cd alone */
+  parent[id*="ab"] { lowered: auto; }     /* none, as Ab isn't ab */
 }

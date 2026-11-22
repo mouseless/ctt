@@ -5,7 +5,7 @@
 @source schema {
   root-text: string;
 
-  node {
+  parent {
     missing: string;
     cleared: string;
     auto-on-required: string;
@@ -19,17 +19,17 @@
 }
 
 @source schema {
-  node { made-required: string; }   /* optional above, required now */
+  parent { made-required: string; }   /* optional above, required now */
 }
 
 @source tree {
-  "nodes": [
+  "parents": [
     { "id": "Empty", "cleared": "value" }
   ]
 }
 
 @source {
-  node {
+  parent {
     cleared: none;
     auto-on-required: auto;
     auto-on-optional: auto;

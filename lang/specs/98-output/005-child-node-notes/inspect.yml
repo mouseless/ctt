@@ -1,13 +1,13 @@
-- command: cttt inspect source 'node#order'
+- command: cttt inspect source 'parent#order'
   match: exact
   expected:
   - target: source
-    selector: "node#order"
+    selector: "parent#order"
     id: false
     misses: false
     nodes:
     - node: Order
-      type: node
+      type: parent
       names:
       - name: held
         has: true
@@ -23,7 +23,7 @@
             line: 26
             column: 3
             order: M±B+0000
-            selectors: ["node#order"]
+            selectors: ["parent#order"]
             reason: orders get a route
     hint: null
 - command: cttt inspect source 'held'
@@ -51,7 +51,7 @@
             line: 27
             column: 11
             order: M~B+0000
-            selectors: ["node#order::held > *"]
+            selectors: ["parent#order::held > *"]
             reason: null
       - name: rank
         has: true
@@ -67,7 +67,7 @@
             line: 27
             column: 11
             order: M~B+0000
-            selectors: ["node#order::held > *"]
+            selectors: ["parent#order::held > *"]
             reason: null
       - name: hidden
         has: true
@@ -83,6 +83,6 @@
             line: 27
             column: 11
             order: M~B+0000
-            selectors: ["node#order::held > *"]
+            selectors: ["parent#order::held > *"]
             reason: null
     hint: null

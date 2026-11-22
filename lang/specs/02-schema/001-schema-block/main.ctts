@@ -3,20 +3,20 @@
 @import source schema "../../source.schema.json";
 
 @source schema {
-  node {
+  parent {
     declared: string?;
   }
 }
 
 @source tree {
-  "nodes": [
+  "parents": [
     { "id": "Given" },
     { "id": "NotGiven" }
   ]
 }
 
 @source {
-  node#given {
+  parent#given {
     declared: "value";
   }
 }

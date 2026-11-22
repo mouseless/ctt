@@ -1,5 +1,5 @@
 @source schema {
-  node {
+  parent {
     marked-there: mark?;
     given-here: mark?;
   }
@@ -7,7 +7,7 @@
 
 @source {
   /* marks it for the requiring sheet */
-  node#marked {
+  parent#marked {
     marked-there: auto;
   }
 }

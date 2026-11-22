@@ -1,5 +1,5 @@
 {
-  "nodes": [
+  "parents": [
     { "id": "List<T>" },
     { "id": "Plain" },
     { "id": "OrderLine" }

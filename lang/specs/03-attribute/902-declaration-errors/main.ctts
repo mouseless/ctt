@@ -3,7 +3,7 @@
 @import source schema "../../source.schema.json";
 
 @source schema {
-  node {
+  parent {
     declared: string?;
     integer: integer?;
     number: number?;
@@ -16,18 +16,18 @@
 }
 
 @source {
-  node { declard: "value"; }
+  parent { declard: "value"; }
   child { flag: true; }
 
-  node {
+  parent {
     flag: "yes";
     integer: 1.5;
     number: "2";
   }
 
-  node { flag: empty; }
+  parent { flag: empty; }
   * { flag: "yes"; }   /* checked on every node type with a flag */
   * { note: "x"; }     /* node takes it, child doesn't */
-  node { label: 5; size: "big"; }   /* each default declared a type */
-  node, child { declared: "x"; }    /* each type a list names */
+  parent { label: 5; size: "big"; }   /* each default declared a type */
+  parent, child { declared: "x"; }    /* each type a list names */
 }

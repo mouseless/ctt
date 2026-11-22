@@ -1,11 +1,11 @@
 /* CASE: A list of refs is a map keyed by ref ID, each node once, and a selector passes when one item does. */
 
 @source schema {
-  nodes: node*;
+  parents: parent*;
 
-  node {
+  parent {
     id: string;
-    targets: ref(node)*;
+    targets: ref(parent)*;
     marked: mark?;
     to-marked: mark?;
     to-named: mark?;
@@ -13,7 +13,7 @@
 }
 
 @source tree {
-  "nodes": [
+  "parents": [
     { "id": "Marked", "marked": true },
     { "id": "Plain" },
     { "id": "ToBoth", "targets": ["Plain", "Marked", "Plain"] },
@@ -22,7 +22,7 @@
 }
 
 @source {
-  node[targets.marked] { to-marked: auto; }   /* one item is marked */
+  parent[targets.marked] { to-marked: auto; }   /* one item is marked */
 
-  node[targets#plain] { to-named: auto; }   /* one item is Plain */
+  parent[targets#plain] { to-named: auto; }   /* one item is Plain */
 }

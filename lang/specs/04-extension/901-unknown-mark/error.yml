@@ -2,6 +2,6 @@ expected:
   code: unknown-attribute
   file: main.ctts
   line: 13
-  column: 7
+  column: 9
   severity: error
-  message: "node has no attribute 'knwn'; did you mean 'known'?"
+  message: "parent has no attribute 'knwn'; did you mean 'known'?"

@@ -4,4 +4,4 @@ expected:
   line: 17
   column: 11
   severity: error
-  message: "'note' takes one value, not 2, on node 'Order'"
+  message: "'note' takes one value, not 2, on parent 'Order'"

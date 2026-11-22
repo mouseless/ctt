@@ -3,14 +3,14 @@
 @import source schema "../../source.schema.json";
 
 @source schema {
-  node {
+  parent {
     known: mark?;
     given: mark?;
   }
 }
 
 @source {
-  node.knwn {
+  parent.knwn {
     given: auto;
   }
 }

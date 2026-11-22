@@ -11,14 +11,14 @@
 }
 
 @source tree {
-  "nodes": [
+  "parents": [
     { "id": "Plain" },
     { "id": "Derived" }
   ]
 }
 
 @source {
-  node#derived !derived { flag: false; }
+  parent#derived !derived { flag: false; }
 
-  node { flag: true; }   /* main runs after derived now */
+  parent { flag: true; }   /* main runs after derived now */
 }

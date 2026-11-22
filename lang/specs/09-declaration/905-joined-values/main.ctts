@@ -3,10 +3,10 @@
 @import source schema "../../source.schema.json";
 
 @source schema {
-  node { name: string?; }
+  parent { name: string?; }
 }
 
 @source {
-  node { name: "orders".title(); }
-  node { name: 'orders'; }   /* single quotes */
+  parent { name: "orders".title(); }
+  parent { name: 'orders'; }   /* single quotes */
 }

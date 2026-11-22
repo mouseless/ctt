@@ -1,5 +1,5 @@
 @source schema {
-  node {
+  parent {
     declared-later: string?;
   }
 }

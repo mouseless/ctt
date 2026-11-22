@@ -148,7 +148,7 @@ The target tree it builds, a page with a table:
   "$defs": {
     "Page": {
       "properties": {
-        "component": { "$ref": "#/$defs/$Any" }
+        "component": { "$ref": "#/$defs/$Node" }
       }
     }
   }

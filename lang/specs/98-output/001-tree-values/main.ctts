@@ -1,16 +1,16 @@
 /* CASE: An answer shows the tree's values, what rules gave, and why rules missed. */
 
 @source schema {
-  nodes: node*;
+  parents: parent*;
 
-  node {
+  parent {
     id: string;
     path: string?;
   }
 }
 
 @source tree {
-  "nodes": [
+  "parents": [
     { "id": "Customer", "path": "customer" },
     { "id": "Order", "path": "order" },
     { "id": "Product" }
@@ -19,8 +19,8 @@
 
 @source {
   /* routes are plural */
-  node#order { path: "orders"; }
+  parent#order { path: "orders"; }
 
   /* only a node with a path gets a plural one */
-  node#product[path] { path: "products"; }
+  parent#product[path] { path: "products"; }
 }

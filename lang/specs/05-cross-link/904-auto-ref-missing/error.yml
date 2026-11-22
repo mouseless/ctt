@@ -4,4 +4,4 @@ expected:
   line: 21
   column: 5
   severity: error
-  message: "node 'Asked' is missing 'target', but this rule requires it"
+  message: "parent 'Asked' is missing 'target', but this rule requires it"

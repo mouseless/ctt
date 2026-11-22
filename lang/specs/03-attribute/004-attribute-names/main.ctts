@@ -3,19 +3,19 @@
 @import source schema "./source.schema.json";
 
 @source schema {
-  node {
+  parent {
     is-archived: boolean?;
   }
 }
 
 @source tree {
-  "nodes": [
+  "parents": [
     { "id": "Named" }
   ]
 }
 
 @source {
-  node#named {   /* is-public finds isPublic; is-archived is written so */
+  parent#named {   /* is-public finds isPublic; is-archived is written so */
     is-public: true;
     is-archived: false;
     api-url: "url";   /* finds apiURL, case aside */

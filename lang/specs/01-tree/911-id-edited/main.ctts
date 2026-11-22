@@ -3,7 +3,7 @@
 @import source schema "./source.schema.json";
 
 @source {
-  node { id: "Edited"; }
+  parent { id: "Edited"; }
 
   unnamed { id: "Given"; }   /* a node type declaring no id has none to give */
 }

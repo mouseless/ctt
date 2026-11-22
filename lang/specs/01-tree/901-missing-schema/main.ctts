@@ -3,7 +3,7 @@
 @import source tree "./source.json";
 
 @source tree {
-  "nodes": [
+  "parents": [
     { "id": "WithoutSchema" }
   ]
 }

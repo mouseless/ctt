@@ -1,4 +1,4 @@
-- command: cttt inspect source 'node'
+- command: cttt inspect source 'parent'
   expected:
   - nodes:
     - node: Unchanged

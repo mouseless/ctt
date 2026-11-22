@@ -19,10 +19,10 @@ fenced as `cttl unbuilt`, runs today.
 | ------------------------------------- | ------------------ | ------------------------------------------- |
 | `number \| "auto"`, `"low" \| "high"` | a union, an enum   | a value of one of them, text quoted         |
 | `json`                                | any JSON           | literal JSON, `null`, `empty` as `{}`       |
-| `any`                                 | a node of any type | `badge`, `badge { ... }`, `auto`, `none`    |
-| `any-value`                           | any value          | a literal, JSON, or a node with its type    |
+| `node`                                | a node of any type | `badge`, `badge { ... }`, `auto`, `none`    |
+| `any`                                 | any value          | a literal, JSON, or a node with its type    |
 | `rel(type, role)`                     | a relation         | `select(...)`, `first(select(...))`, `none` |
-| `ref(any)`                            | a ref to any node  | as a ref does                               |
+| `ref(node)`                           | a ref to any node  | as a ref does                               |
 
 - target schemas and trees, `@target schema { ... }`, `@target tree { ... }`,
   `@import target ...`, and `target-id`; as in a `@source schema`, an attribute
@@ -172,8 +172,8 @@ its configures.
 @export target tree "pages.json";
 ```
 
-A required `any`, or an item of a list of `any`, is built as the node type a
-target rule gives, `missing-node-type` without one; an optional `any` only once
+A required `node`, or an item of a list of `node`, is built as the node type a
+target rule gives, `missing-node-type` without one; an optional `node` only once
 a target rule gives it a type or `auto`. A target node written in place or
 imported has no source: its type selects it, never `#x`, `.x` or `[x]`, and a
 `select()` on it searches from the source's root.

@@ -2,15 +2,15 @@ expected:
 - code: unexpected-character
   file: sheets/upper.ctts
   line: 2
-  column: 10
+  column: 12
   message: "unexpected character 'F'"
 - code: unexpected-character
   file: sheets/dashes.ctts
   line: 2
-  column: 10
+  column: 12
   message: "unexpected character '-'"
 - code: syntax-error
   file: sheets/digit.ctts
   line: 2
-  column: 8
+  column: 10
   message: "expected a name right after '#'"

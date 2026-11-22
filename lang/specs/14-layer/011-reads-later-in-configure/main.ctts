@@ -3,20 +3,20 @@
 @import source schema "../../source.schema.json";
 
 @source schema {
-  node {
+  parent {
     ranked: mark?;
     rank: number?;
   }
 }
 
 @source tree {
-  "nodes": [
+  "parents": [
     { "id": "Plain" }
   ]
 }
 
 @source {
-  node[rank] { ranked: auto; }   /* a build: rank comes in the configure phase, after it */
+  parent[rank] { ranked: auto; }   /* a build: rank comes in the configure phase, after it */
 
-  node { rank: 1; }
+  parent { rank: 1; }
 }

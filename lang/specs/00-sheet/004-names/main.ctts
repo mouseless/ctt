@@ -1,9 +1,9 @@
 /* CASE: A name takes a word starting with a digit, and an escaped character as its own; `any` is a name too. */
 
 @source schema {
-  nodes: node*;
+  parents: parent*;
 
-  node {
+  parent {
     id: string;
     h1--level-3: string?;
     flag: boolean?;
@@ -12,7 +12,7 @@
 }
 
 @source tree {
-  "nodes": [
+  "parents": [
     { "id": "Item2" },
     { "id": "Order#Line" },
     { "id": ".hidden" }
@@ -20,8 +20,8 @@
 }
 
 @source {
-  node#item-2 { h1--level-3: "x"; }   /* Item2, and an attribute with digits */
-  node#item-2 { any: "y"; }           /* an attribute named any */
-  node#order\#line { flag: true; }    /* Order#Line */
-  node#\.hidden { flag: false; }      /* .hidden, escaped first */
+  parent#item-2 { h1--level-3: "x"; }   /* Item2, and an attribute with digits */
+  parent#item-2 { any: "y"; }           /* an attribute named any */
+  parent#order\#line { flag: true; }    /* Order#Line */
+  parent#\.hidden { flag: false; }      /* .hidden, escaped first */
 }

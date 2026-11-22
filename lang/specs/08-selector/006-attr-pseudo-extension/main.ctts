@@ -3,7 +3,7 @@
 @import source schema "../../source.schema.json";
 
 @source schema {
-  node {
+  parent {
     aliases: string*;
     mark: mark?;
     starts: mark?;
@@ -17,7 +17,7 @@
 }
 
 @source tree {
-  "nodes": [
+  "parents": [
     { "id": "StartX" },
     { "id": "XEnd" },
     { "id": "XMiddleX" },
@@ -29,11 +29,11 @@
 }
 
 @source {
-  node:attr(id ^= "Start") { starts: auto; }         /* StartX, as [id^="Start"] */
-  node:attr(id$="End") { ends: auto; }               /* XEnd, spaces not needed */
-  node:attr(id *= "Middle") { contains: auto; }      /* XMiddleX */
-  node:attr(id = "Exact") { equals: auto; }          /* Exact */
-  node:attr(aliases ~= "Sale") { includes: auto; }   /* Listed */
-  node:attr( flag ) { truthy: auto; }                /* Flagged, as [flag] */
-  node:attr(mark) { marked: auto; }                  /* Marked, as .mark */
+  parent:attr(id ^= "Start") { starts: auto; }         /* StartX, as [id^="Start"] */
+  parent:attr(id$="End") { ends: auto; }               /* XEnd, spaces not needed */
+  parent:attr(id *= "Middle") { contains: auto; }      /* XMiddleX */
+  parent:attr(id = "Exact") { equals: auto; }          /* Exact */
+  parent:attr(aliases ~= "Sale") { includes: auto; }   /* Listed */
+  parent:attr( flag ) { truthy: auto; }                /* Flagged, as [flag] */
+  parent:attr(mark) { marked: auto; }                  /* Marked, as .mark */
 }

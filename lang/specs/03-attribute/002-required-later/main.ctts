@@ -3,7 +3,7 @@
 @import source schema "../../source.schema.json";
 
 @source schema {
-  node {
+  parent {
     required: string;
     optional: string?;
     asked: string?;
@@ -11,25 +11,25 @@
 }
 
 @source tree {
-  "nodes": [
+  "parents": [
     { "id": "Given" }
   ]
 }
 
 @source {
-  node#given {
+  parent#given {
     optional: "value";
   }
 
-  node {
+  parent {
     required: "value";
   }
 
-  node {   /* auto asks for a value, so it's required */
+  parent {   /* auto asks for a value, so it's required */
     asked: auto;
   }
 
-  node#given {   /* given later, it's there */
+  parent#given {   /* given later, it's there */
     asked: "later";
   }
 }

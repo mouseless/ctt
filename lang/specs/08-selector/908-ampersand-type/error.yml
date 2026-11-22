@@ -2,12 +2,12 @@ expected:
 - code: syntax-error
   line: 7
   column: 6
-  message: "write the type before '&', 'node&', not '&node'"
+  message: "write the type before '&', 'parent&', not '&parent'"
 - code: syntax-error
   line: 11
   column: 5
-  message: "'node' names a node type already; 'node&' can't add one"
+  message: "'parent' names a node type already; 'parent&' can't add one"
 - code: syntax-error
   line: 15
   column: 5
-  message: "'node' names a node type already; 'node&' can't add one"
+  message: "'parent' names a node type already; 'parent&' can't add one"

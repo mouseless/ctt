@@ -1,15 +1,15 @@
 {
   "properties": {
-    "nodes": { "type": "array", "items": { "$ref": "#/$defs/Node" } }
+    "parents": { "type": "array", "items": { "$ref": "#/$defs/Parent" } }
   },
   "$defs": {
-    "Node": {
+    "Parent": {
       "properties": {
         "id": { "type": "string" },
         "marked": { "type": "object", "additionalProperties": { "$ref": "#/$defs/$Mark" } },
         "linked": {
           "type": "object",
-          "additionalProperties": { "$ref": "#/$defs/$Ref", "$type": "Node" }
+          "additionalProperties": { "$ref": "#/$defs/$Ref", "$type": "Parent" }
         }
       }
     }

@@ -5,7 +5,7 @@
 @import source schema "../../source.schema.json";
 
 @source schema {
-  node {
+  parent {
     tagged: mark?;
     marked: mark?;
   }
@@ -14,7 +14,7 @@
 }
 
 @source tree {
-  "nodes": [
+  "parents": [
     {
       "id": "Parent",
       "children": [{ "id": "Kid" }]
@@ -23,11 +23,11 @@
 }
 
 @source {
-  node[flag] > child { reached: auto; }   /* a build: flag comes later, in the configure phase */
+  parent[flag] > child { reached: auto; }   /* a build: flag comes later, in the configure phase */
 
-  node { flag: true; }
+  parent { flag: true; }
 
-  node.tagged { marked: auto; }   /* runs in main, before derived tags the node */
+  parent.tagged { marked: auto; }   /* runs in main, before derived tags the node */
 
-  node !derived { tagged: auto; }
+  parent !derived { tagged: auto; }
 }

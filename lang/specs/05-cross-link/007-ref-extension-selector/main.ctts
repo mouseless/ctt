@@ -1,11 +1,11 @@
 /* CASE: `.x` on a ref passes when it points at a node, `.x(subtype-selectors)` when that node passes. */
 
 @source schema {
-  nodes: node*;
+  parents: parent*;
 
-  node {
+  parent {
     id: string;
-    target: ref(node)?;
+    target: ref(parent)?;
     marked: mark?;
     pointing: mark?;
     to-marked: mark?;
@@ -13,7 +13,7 @@
 }
 
 @source tree {
-  "nodes": [
+  "parents": [
     { "id": "Marked", "marked": true },
     { "id": "ToMarked", "target": "Marked" },
     { "id": "ToOther", "target": "ToMarked" }
@@ -21,7 +21,7 @@
 }
 
 @source {
-  node.target { pointing: auto; }
+  parent.target { pointing: auto; }
 
-  node.target(.marked) { to-marked: auto; }
+  parent.target(.marked) { to-marked: auto; }
 }

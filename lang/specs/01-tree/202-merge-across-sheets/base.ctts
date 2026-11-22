@@ -1,5 +1,5 @@
 @source tree {
-  "nodes": [
+  "parents": [
     { "id": "Merged", "flag": false },
     { "id": "BaseOnly" }
   ]

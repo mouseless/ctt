@@ -1,27 +1,27 @@
 expected:
 - code: not-supported
   line: 6
-  column: 7
+  column: 9
   message: "'#(…)' is not supported yet"
 - code: not-supported
   line: 7
-  column: 7
+  column: 9
   message: "'..query' is not supported yet"
 - code: not-supported
   line: 8
-  column: 7
+  column: 9
   message: "':rel()' is not supported yet"
 - code: not-supported
   line: 9
-  column: 7
+  column: 9
   message: "':is()' is not supported yet"
 - code: not-supported
   line: 10
-  column: 8
+  column: 10
   message: "'~' is not supported yet"
 - code: not-supported
   line: 11
-  column: 7
+  column: 9
   message: "':root' is not supported yet"
 - code: not-supported
   line: 12
@@ -29,29 +29,29 @@ expected:
   message: "':scope' is not supported yet"
 - code: not-supported
   line: 13
-  column: 7
+  column: 9
   message: "':first-child' is not supported yet"
 - code: not-supported
   line: 14
-  column: 12
+  column: 14
   message: "'>=' is not supported yet"
 - code: not-supported
   line: 15
-  column: 12
+  column: 14
   message: "'<' is not supported yet"
 - code: not-supported
   line: 16
-  column: 13
+  column: 15
   message: "'(…)' is not supported yet"
 - code: not-supported
   line: 17
-  column: 7
+  column: 9
   message: "':not()' is not supported yet"
 - code: not-supported
   line: 18
-  column: 7
+  column: 9
   message: "':has()' is not supported yet"
 - code: not-supported
   line: 19
-  column: 7
+  column: 9
   message: "'::children(…)' is not supported yet"

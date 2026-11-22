@@ -1,5 +1,5 @@
 expected:
 - code: reads-later
   line: 26
-  column: 7
+  column: 9
   message: "reads 'flag', which main.ctts:28:3 edits after this build, in the configure phase; build it in a later tier"

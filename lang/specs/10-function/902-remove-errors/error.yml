@@ -2,45 +2,45 @@ expected:
 - code: call-failed
   file: main.ctts
   line: 11
-  column: 16
+  column: 18
   message: "'remove()' takes items out of a list, and 'flag' isn't one"
 - code: type-mismatch
   file: main.ctts
   line: 12
-  column: 26
+  column: 28
   message: "'aliases' takes a string, not a number"
 - code: call-failed
   file: main.ctts
   line: 13
-  column: 18
+  column: 20
   message: "'remove()' takes items out of a list, and 'single' isn't one"
 - code: unquoted-text
   file: main.ctts
   line: 14
-  column: 26
+  column: 28
   message: "expected a value, found 'x'; quote text, as in \"x\""
 - code: type-mismatch
   file: main.ctts
   line: 15
-  column: 26
+  column: 28
   message: "'aliases' takes a string, not a child"
 - code: type-mismatch
   file: main.ctts
   line: 16
-  column: 23
+  column: 25
   message: "'tags' takes a tag, not a string"
 - code: type-mismatch
   file: main.ctts
   line: 17
-  column: 23
+  column: 25
   message: "'tags' takes a tag, not a child"
 - code: call-failed
   file: main.ctts
   line: 18
-  column: 16
+  column: 18
   message: "'append()' adds items to a list, and 'flag' isn't one"
 - code: type-mismatch
   file: main.ctts
   line: 19
-  column: 26
+  column: 28
   message: "'aliases' takes a string, not a number"

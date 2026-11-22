@@ -3,7 +3,7 @@
 @import source schema "../../source.schema.json";
 
 @source schema {
-  node {
+  parent {
     aliases: string*;
     tags: mark(string)*;
     matched: boolean?;
@@ -13,16 +13,16 @@
 }
 
 @source tree {
-  "nodes": [
+  "parents": [
     { "id": "Listed", "aliases": ["Sale", "Purchase"] },
     { "id": "Other", "aliases": ["Purchase"] }
   ]
 }
 
 @source {
-  node#listed { tags: "sale"; }
+  parent#listed { tags: "sale"; }
 
-  node[aliases~="Sale"] { matched: true; }
-  node[tags~="sale"] { marked: true; }
-  node[aliases~="sale"] { lowered: true; }   /* as written, so Sale isn't sale */
+  parent[aliases~="Sale"] { matched: true; }
+  parent[tags~="sale"] { marked: true; }
+  parent[aliases~="sale"] { lowered: true; }   /* as written, so Sale isn't sale */
 }

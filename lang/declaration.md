@@ -175,18 +175,18 @@ each node its own type's empty value.
 Each stands for a value its attribute's type works out: `auto` its default, or
 the node building it gives, `none` no value, and `empty` its type's empty value:
 
-| Attribute type    | `auto`                 | `none`     | `empty`          |
-| ----------------- | ---------------------- | ---------- | ---------------- |
-| primitive, `json` | its default, else asks | removes it | `0`, `""`, `{}`  |
-|                   | for one                |            |                  |
-| boolean, enum,    | its default, else asks | removes it | an error         |
-| union             | for one                |            |                  |
-| mark              | `true`, or its default | clears it  | as its primitive |
-| child node        | builds it              | removes it | an empty node    |
-| `any` child node  | asks for a type        | removes it | an error         |
-| ref, relation     | asks for a node        | unsets it  | an error         |
-| list, `*`         | `[]`                   | removes it | `[]`             |
-| hash, `#`         | `{}`                   | removes it | `{}`             |
+| Attribute type     | `auto`                 | `none`     | `empty`          |
+| ------------------ | ---------------------- | ---------- | ---------------- |
+| primitive, `json`  | its default, else asks | removes it | `0`, `""`, `{}`  |
+|                    | for one                |            |                  |
+| boolean, enum,     | its default, else asks | removes it | an error         |
+| union              | for one                |            |                  |
+| mark               | `true`, or its default | clears it  | as its primitive |
+| child node         | builds it              | removes it | an empty node    |
+| `node` child node  | asks for a type        | removes it | an error         |
+| ref, relation      | asks for a node        | unsets it  | an error         |
+| list, `*`          | `[]`                   | removes it | `[]`             |
+| hash, `#`          | `{}`                   | removes it | `{}`             |
 
 `auto` gives a value only to a node lacking one, and a `none` after an `auto`
 cancels what the `auto` asked for. Where there's no default, `auto` asks for

@@ -3,11 +3,11 @@
 @import source schema "../../source.schema.json";
 
 @source !default {
-  node { flag: true !; }
-  node { flag: true !+5 main; }
-  node { flag: true !main base !derived; }
-  node { flag: true !derived !default; }
-  node !default { flag: true; }
-  node { flag: true !global derived; }
-  node { flag: true !derived override infra; }
+  parent { flag: true !; }
+  parent { flag: true !+5 main; }
+  parent { flag: true !main base !derived; }
+  parent { flag: true !derived !default; }
+  parent !default { flag: true; }
+  parent { flag: true !global derived; }
+  parent { flag: true !derived override infra; }
 }

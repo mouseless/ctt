@@ -1,4 +1,4 @@
-- command: "cttt inspect source 'node#hashed::texts > #greeting'"
+- command: "cttt inspect source 'parent#hashed::texts > #greeting'"
   expected:
   - nodes:
     - node: Hashed
@@ -13,7 +13,7 @@
           action: init
           result: applied
           value: Hello
-- command: "cttt inspect source 'node#hashed::texts > #`Order Line`'"
+- command: "cttt inspect source 'parent#hashed::texts > #`Order Line`'"
   expected:
   - nodes:
     - node: Hashed
@@ -24,7 +24,7 @@
           action: init
           result: applied
           value: Line
-- command: "cttt inspect source 'node#hashed::texts > #greeting' --misses"
+- command: "cttt inspect source 'parent#hashed::texts > #greeting' --misses"
   expected:
   - nodes:
     - node: Hashed
@@ -44,7 +44,7 @@
           action: init
           result: applied
           value: Hello
-- command: "cttt inspect source 'node#hashed::texts > #page-title'"
+- command: "cttt inspect source 'parent#hashed::texts > #page-title'"
   expected:
   - nodes:
     - node: Hashed
@@ -55,10 +55,10 @@
           action: init
           result: applied
           value: Page
-- command: "cttt inspect source 'node#hashed::texts > #`pagetitle`'"
+- command: "cttt inspect source 'parent#hashed::texts > #`pagetitle`'"
   expected:
   - nodes: []
-- command: "cttt inspect source 'node#hashed > #greeting'"
+- command: "cttt inspect source 'parent#hashed > #greeting'"
   expected:
   - nodes:
     - node: Hashed/greeting

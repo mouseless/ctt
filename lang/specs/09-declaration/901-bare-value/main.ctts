@@ -3,13 +3,13 @@
 @import source schema "../../source.schema.json";
 
 @source schema {
-  node {
+  parent {
     name: string?;
     aliases: string*;
   }
 }
 
 @source {
-  node { name: orders; }
-  node { aliases: "sales", orders; }
+  parent { name: orders; }
+  parent { aliases: "sales", orders; }
 }

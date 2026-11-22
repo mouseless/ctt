@@ -5,6 +5,6 @@
 @source {
   #shared {
     & > & { flag: true; }
-    node& child& { flag: true; }
+    parent& child& { flag: true; }
   }
 }

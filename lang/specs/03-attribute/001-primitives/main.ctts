@@ -3,7 +3,7 @@
 @import source schema "../../source.schema.json";
 
 @source schema {
-  node {
+  parent {
     required-text: string;
     text: string?;
     number: number?;
@@ -13,14 +13,14 @@
 }
 
 @source tree {
-  "nodes": [
+  "parents": [
     { "id": "AllGiven" },
     { "id": "RequiredOnly" }
   ]
 }
 
 @source {
-  node#all-given {
+  parent#all-given {
     required-text: "value";
     text: "value";
     number: 2.5;
@@ -28,7 +28,7 @@
     boolean: false;
   }
 
-  node#required-only {
+  parent#required-only {
     required-text: "value";
   }
 }

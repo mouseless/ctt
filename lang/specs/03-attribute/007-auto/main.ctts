@@ -3,7 +3,7 @@
 @import source schema "./source.schema.json";
 
 @source schema {
-  node {
+  parent {
     string-required: string;
     string-optional: string?;
     string-defaulted: "default";
@@ -22,7 +22,7 @@
 }
 
 @source tree {
-  "nodes": [
+  "parents": [
     { "id": "Loaded" },
     { "id": "AutoEmpty" },
     {
@@ -46,13 +46,13 @@
 }
 
 @source {
-  node#auto-empty {   /* empties what has a default, so auto finds it empty */
+  parent#auto-empty {   /* empties what has a default, so auto finds it empty */
     string-defaulted: none;
     number-defaulted: none;
     boolean-defaulted: none;
   }
 
-  node#auto-empty {   /* auto on every attribute, empty */
+  parent#auto-empty {   /* auto on every attribute, empty */
     string-required: auto;
     string-optional: auto;
     string-defaulted: auto;
@@ -70,7 +70,7 @@
     file-defaulted: auto;   /* optional, so only auto gives a file's default */
   }
 
-  node#kept {   /* auto keeps every value */
+  parent#kept {   /* auto keeps every value */
     string-required: auto;
     string-optional: auto;
     string-defaulted: auto;
@@ -87,21 +87,21 @@
     boolean-optional-defaulted: auto;
   }
 
-  node#auto-empty {   /* none cancels what auto asked of an optional one */
+  parent#auto-empty {   /* none cancels what auto asked of an optional one */
     string-optional: none;
     number-optional: none;
     integer-optional: none;
     boolean-optional: none;
   }
 
-  node#loaded {   /* the required ones, given where the tree has none */
+  parent#loaded {   /* the required ones, given where the tree has none */
     string-required: "value";
     number-required: 2;
     integer-required: 3;
     boolean-required: false;
   }
 
-  node#auto-empty {
+  parent#auto-empty {
     string-required: "value";
     number-required: 2;
     integer-required: 3;

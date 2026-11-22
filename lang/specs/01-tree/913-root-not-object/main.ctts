@@ -1,9 +1,9 @@
 /* CASE: A tree whose root isn't an object fails, its top node an object. */
 
 @source schema {
-  nodes: node*;
+  parents: parent*;
 
-  node { id: string; }
+  parent { id: string; }
 }
 
 @import source tree "./source.json";

@@ -165,10 +165,10 @@ which gains a number then, counting from 1, past the end last.
 
 ## ctt: Any Child Nodes
 
-`any` on the source ([extension.md](lang/extension.md#child-nodes)): a child
-node of any type, the rule naming it (`badge`, `badge { ... }`), `$Any` in a
+`node` on the source ([extension.md](lang/extension.md#child-nodes)): a child
+node of any type, the rule naming it (`badge`, `badge { ... }`), `$Node` in a
 schema file, and the tree storing its type under `$type`; export rules'
-`type-key` renames that key. Also `ref(any)`, a ref to a node of any type
+`type-key` renames that key. Also `ref(node)`, a ref to a node of any type
 ([cross-link.md](lang/cross-link.md#references)), a `$Ref` with no `$type`.
 
 ## ctt: Schema Blocks

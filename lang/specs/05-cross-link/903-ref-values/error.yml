@@ -8,4 +8,4 @@ expected:
   file: main.ctts
   line: 18
   column: 13
-  message: "'target' takes a node, not a string"
+  message: "'target' takes a parent, not a string"

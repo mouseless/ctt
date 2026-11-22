@@ -1,13 +1,13 @@
-- command: cttt inspect source 'node'
+- command: cttt inspect source 'parent'
   match: exact
   expected:
   - target: source
-    selector: "node"
+    selector: "parent"
     id: false
     misses: false
     nodes:
     - node: Order
-      type: node
+      type: parent
       names:
       - name: tags
         has: true
@@ -23,7 +23,7 @@
             line: 29
             column: 3
             order: M±B+0000
-            selectors: ["node#order"]
+            selectors: ["parent#order"]
             reason: null
         - standing: true
           action: add
@@ -35,7 +35,7 @@
             line: 27
             column: 3
             order: M±B+0000
-            selectors: ["node#order"]
+            selectors: ["parent#order"]
             reason: a list adds
       - name: owner
         has: true
@@ -51,7 +51,7 @@
             line: 34
             column: 3
             order: M±B+0000
-            selectors: ["node#order"]
+            selectors: ["parent#order"]
             reason: null
         - standing: false
           action: add
@@ -63,7 +63,7 @@
             line: 32
             column: 3
             order: M±B+0000
-            selectors: ["node#order"]
+            selectors: ["parent#order"]
             reason: a single child node renews
       - name: labels
         has: true
@@ -79,7 +79,7 @@
             line: 42
             column: 3
             order: M~B+0000
-            selectors: ["node#order"]
+            selectors: ["parent#order"]
             reason: null
         - standing: true
           action: add
@@ -91,7 +91,7 @@
             line: 40
             column: 3
             order: M~B+0000
-            selectors: ["node#order"]
+            selectors: ["parent#order"]
             reason: null
         - standing: true
           action: edit
@@ -103,7 +103,7 @@
             line: 38
             column: 3
             order: M~B+0000
-            selectors: ["node#order"]
+            selectors: ["parent#order"]
             reason: null
         - standing: false
           action: edit
@@ -115,7 +115,7 @@
             line: 36
             column: 3
             order: M~B+0000
-            selectors: ["node"]
+            selectors: ["parent"]
             reason: null
         - standing: false
           action: init
@@ -124,7 +124,7 @@
           paths: []
           rule: null
     - node: Other
-      type: node
+      type: parent
       names:
       - name: labels
         has: false
@@ -140,7 +140,7 @@
             line: 44
             column: 3
             order: M~B+0000
-            selectors: ["node#other"]
+            selectors: ["parent#other"]
             reason: null
         - standing: false
           action: edit
@@ -152,7 +152,7 @@
             line: 36
             column: 3
             order: M~B+0000
-            selectors: ["node"]
+            selectors: ["parent"]
             reason: null
         - standing: false
           action: init
@@ -184,9 +184,9 @@
           rule:
             file: main.ctts
             line: 27
-            column: 22
+            column: 24
             order: M~B+0000
-            selectors: ["node#order::tags > *"]
+            selectors: ["parent#order::tags > *"]
             reason: null
     - node: Order/x013e01218075ad61
       type: tag
@@ -203,8 +203,8 @@
           rule:
             file: main.ctts
             line: 29
-            column: 22
+            column: 24
             order: M~B+0000
-            selectors: ["node#order::tags > *"]
+            selectors: ["parent#order::tags > *"]
             reason: null
     hint: null

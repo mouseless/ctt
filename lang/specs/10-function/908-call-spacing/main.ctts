@@ -3,7 +3,7 @@
 @import source schema "../../source.schema.json";
 
 @source schema {
-  node {
+  parent {
     copy: string?;
     marked: mark (string)?;
     target: ref (child)?;
@@ -11,6 +11,6 @@
 }
 
 @source {
-  node { copy: attr (id); }
-  node { target: first(select (child)); }
+  parent { copy: attr (id); }
+  parent { target: first(select (child)); }
 }

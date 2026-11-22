@@ -6,11 +6,11 @@
 }
 
 @source {
-  node { flag: true; }   /* before the require, so the later sheet overrides it */
+  parent { flag: true; }   /* before the require, so the later sheet overrides it */
 }
 
 @require "./later";
 
 @source {
-  node#last { flag: true; }   /* after the require, so it wins */
+  parent#last { flag: true; }   /* after the require, so it wins */
 }

@@ -3,9 +3,9 @@
 @import source schema "./source.schema.json";
 
 @source schema {
-  node {
+  parent {
     flags: mark*;
-    held: mark(node);
+    held: mark(parent);
     defaults: mark(false)*;
   }
 }

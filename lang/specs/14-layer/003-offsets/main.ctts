@@ -5,18 +5,18 @@
 @import source schema "../../source.schema.json";
 
 @source tree {
-  "nodes": [
+  "parents": [
     { "id": "Highest" },
     { "id": "Shifted" }
   ]
 }
 
 @source {
-  node !max-5 { flag: false; }
+  parent !max-5 { flag: false; }
 
-  node#highest !absolutemax { flag: true; }
+  parent#highest !absolutemax { flag: true; }
 
-  node#shifted !+10 { flag: true; }
+  parent#shifted !+10 { flag: true; }
 
-  node !min+5 { flag: true; }
+  parent !min+5 { flag: true; }
 }

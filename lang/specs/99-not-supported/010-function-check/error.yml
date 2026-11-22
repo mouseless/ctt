@@ -1,5 +1,5 @@
 expected:
 - code: not-supported
   line: 10
-  column: 19
+  column: 21
   message: "'select()' is not supported yet"

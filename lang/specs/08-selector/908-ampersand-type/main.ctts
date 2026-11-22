@@ -4,14 +4,14 @@
 
 @source {
   #shared {
-    &node { flag: true; }   /* node& is node#shared */
+    &parent { flag: true; }   /* node& is node#shared */
   }
 
-  node {
-    node& { flag: true; }   /* nodenode */
+  parent {
+    parent& { flag: true; }   /* nodenode */
   }
 
-  #shared, node {
-    node& { flag: true; }   /* node#shared, but nodenode */
+  #shared, parent {
+    parent& { flag: true; }   /* node#shared, but nodenode */
   }
 }

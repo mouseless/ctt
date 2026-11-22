@@ -8,19 +8,19 @@
 // skipped as whitespace is, up to the line's end
 @source {
   // a line comment is a reason too
-  node#commented { flag: true; } // after a rule, not the next one's reason
-  node#next { flag: true; }
+  parent#commented { flag: true; } // after a rule, not the next one's reason
+  parent#next { flag: true; }
 
   // consecutive lines
   // make one reason
-  node#joined { flag: true; }
+  parent#joined { flag: true; }
 
   /* a block comment, replaced by the line comments below it */
   // the later comment
   // is the reason
-  node#replaced { flag: true; }
+  parent#replaced { flag: true; }
 
-  node#ordered !+10 // an order ends at a line comment
+  parent#ordered !+10 // an order ends at a line comment
   { flag: true; }
 
   // a rule commented out, its reason and all

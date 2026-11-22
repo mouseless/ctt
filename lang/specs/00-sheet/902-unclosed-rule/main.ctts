@@ -1,4 +1,4 @@
 /* CASE: Each unclosed `{` fails where it opens, in line order. */
 
 @source {
-  node { flag: true;
+  parent { flag: true;

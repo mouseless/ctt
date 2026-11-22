@@ -1,4 +1,4 @@
-- command: cttt inspect source 'node::aliases'
+- command: cttt inspect source 'parent::aliases'
   expected:
   - nodes:
     - node: Listed

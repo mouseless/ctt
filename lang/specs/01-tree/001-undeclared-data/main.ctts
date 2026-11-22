@@ -3,7 +3,7 @@
 @import source schema "../../source.schema.json";
 
 @source tree {
-  "nodes": [
+  "parents": [
     { "id": "Undeclared", "undeclared": "dropped" },
     { "id": "Null", "flag": null }
   ]

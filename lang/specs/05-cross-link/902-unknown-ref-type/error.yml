@@ -1,9 +1,9 @@
 expected:
 - code: unknown-name
   file: source.schema.json
-  message: "unknown node type 'nod'; did you mean 'node'? The schema's only node type is node"
+  message: "unknown node type 'parnt'; did you mean 'parent'? The schema's only node type is parent"
 - code: unknown-name
   file: main.ctts
   line: 6
-  column: 28
-  message: "unknown node type 'nod'; did you mean 'node'? The schema's only node type is node"
+  column: 30
+  message: "unknown node type 'parnt'; did you mean 'parent'? The schema's only node type is parent"

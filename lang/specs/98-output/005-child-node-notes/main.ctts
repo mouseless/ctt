@@ -1,9 +1,9 @@
 /* CASE: A child node built by a block shows under its own heading, its ID generated and short. */
 
 @source schema {
-  nodes: node*;
+  parents: parent*;
 
-  node {
+  parent {
     id: string;
     held: held?;
   }
@@ -16,14 +16,14 @@
 }
 
 @source tree {
-  "nodes": [
+  "parents": [
     { "id": "Order" }
   ]
 }
 
 @source {
   /* orders get a route */
-  node#order {
+  parent#order {
     held: {
       path: "orders";
       rank: 2;

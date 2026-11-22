@@ -1,23 +1,23 @@
 /* CASE: `auto` on a ref asks for a node, as on any attribute, and fails with none given. */
 
 @source schema {
-  nodes: node*;
+  parents: parent*;
 
-  node {
+  parent {
     id: string;
-    target: ref(node)?;
+    target: ref(parent)?;
   }
 }
 
 @source tree {
-  "nodes": [
+  "parents": [
     { "id": "Given", "target": "Given" },
     { "id": "Asked" }
   ]
 }
 
 @source {
-  node {
+  parent {
     target: auto;
   }
 }

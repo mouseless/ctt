@@ -52,7 +52,7 @@ exe 'syn match cttsProperty /' . s:name . '\ze:\%(\s\|$\)/'
 exe 'syn match cttsFunction /' . s:name . '\ze(/'
 exe 'syn match cttsVariable /--' . s:name . '/'
 syn keyword cttsBoolean true false none auto empty null
-syn keyword cttsType mark any any-value string number integer boolean json
+syn keyword cttsType mark node any string number integer boolean json
 syn keyword cttsKeyword of
 syn match cttsNumber /\%([a-z0-9-]\)\@1<!-\?\d\+\%(\.\d\+\)\?\>/
 

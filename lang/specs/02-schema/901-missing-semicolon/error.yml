@@ -2,7 +2,7 @@ expected:
 - code: syntax-error
   file: main.ctts
   line: 6
-  column: 28
+  column: 30
   severity: error
   message: "expected ';' before '}'"
 - code: syntax-error

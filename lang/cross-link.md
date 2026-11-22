@@ -2,7 +2,7 @@
 
 > [!WARNING]
 >
-> Not built yet: `rel()`, `opposite()` and `ref(any)`.
+> Not built yet: `rel()`, `opposite()` and `ref(node)`.
 
 References and relations are [attributes](attribute.md) that link a node to
 others across the tree. A reference points one way, at one node; a relation may
@@ -23,20 +23,20 @@ bind both of its ends, and mark the far end with a role. They decide what a
 
 ## References
 
-`TYPE` is a node type's [name](sheet.md#names), or `any` for a node of any
+`TYPE` is a node type's [name](sheet.md#names), or `node` for a node of any
 type:
 
 ```text
 <ref> =
 ref ── ( ──┬─ TYPE ─┬── ) ──▶
-           ╰─ any ──╯
+           ╰─ node ─╯
 ```
 
 ```css
 @source schema {
   class {
     sort-by: ref(property)?;
-    owner: ref(any)?;         /* a node of any type */
+    owner: ref(node)?;        /* a node of any type */
   }
 }
 ```
@@ -69,7 +69,7 @@ node once.
 
 A ref's value is a ref ID, `Order/Cancel`, an ID holding a `/` in backticks
 ([Tree](tree.md#ref-id)). A ref names one node, as a node's children each have
-their own ID [across its attributes](errors.md#duplicate-id), so a `ref(any)`
+their own ID [across its attributes](errors.md#duplicate-id), so a `ref(node)`
 holds a ref ID too, and its JSON Schema leaves out `$type`.
 
 The run drops a ref naming no node, as if it were `none`, and so a ref to a node
@@ -100,7 +100,7 @@ role:
 ```text
 <rel> =
 rel ── ( ──┬─ TYPE ─┬── <role> ── ) ──┬────────────────┬──▶
-           ╰─ any ──╯                 ╰─ <opposite> ───╯
+           ╰─ node ─╯                 ╰─ <opposite> ───╯
 
 <opposite> =
 opposite ── ( ── NAME ── <role> ── ) ──▶
@@ -112,7 +112,7 @@ opposite ── ( ── NAME ── <role> ── ) ──▶
 
 A relation links a node to others, and its far end may get a role, an attribute
 of its own marking it. `rel(node-type, role)` names the far end's type, or
-`any`, and its role; `opposite(attribute, role)` names the attribute leading
+`node`, and its role; `opposite(attribute, role)` names the attribute leading
 back, on the far end, and this end's role. So `opposite(queried-by, query)`
 marks the class holding `locates` `.query`:
 

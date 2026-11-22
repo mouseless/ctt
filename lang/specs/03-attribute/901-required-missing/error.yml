@@ -3,12 +3,12 @@ expected:
   file: source.schema.json
   line: null
   column: null
-  message: "node 'Empty' is missing 'missing-in-file', but the schema requires it"
+  message: "parent 'Empty' is missing 'missing-in-file', but the schema requires it"
 - code: required-missing
   file: source.schema.json
   line: null
   column: null
-  message: "node 'Empty' is missing 'listed', but the schema requires it"
+  message: "parent 'Empty' is missing 'listed', but the schema requires it"
 - code: required-missing
   file: main.ctts
   line: 6
@@ -18,22 +18,22 @@ expected:
   file: main.ctts
   line: 9
   column: 5
-  message: "node 'Empty' is missing 'missing', but the schema requires it"
+  message: "parent 'Empty' is missing 'missing', but the schema requires it"
 - code: required-missing
   file: main.ctts
   line: 10
   column: 5
-  message: "node 'Empty' is missing 'cleared', but the schema requires it"
+  message: "parent 'Empty' is missing 'cleared', but the schema requires it"
 - code: required-missing
   file: main.ctts
   line: 11
   column: 5
-  message: "node 'Empty' is missing 'auto-on-required', but the schema requires it"
+  message: "parent 'Empty' is missing 'auto-on-required', but the schema requires it"
 - code: required-missing
   file: main.ctts
   line: 13
   column: 5
-  message: "node 'Empty' is missing 'defaulted', but the schema requires it"
+  message: "parent 'Empty' is missing 'defaulted', but the schema requires it"
 - code: required-missing
   file: main.ctts
   line: 18
@@ -42,10 +42,10 @@ expected:
 - code: required-missing
   file: main.ctts
   line: 22
-  column: 10
-  message: "node 'Empty' is missing 'made-required', but the schema requires it"
+  column: 12
+  message: "parent 'Empty' is missing 'made-required', but the schema requires it"
 - code: required-missing
   file: main.ctts
   line: 35
   column: 5
-  message: "node 'Empty' is missing 'auto-on-optional', but this rule requires it"
+  message: "parent 'Empty' is missing 'auto-on-optional', but this rule requires it"

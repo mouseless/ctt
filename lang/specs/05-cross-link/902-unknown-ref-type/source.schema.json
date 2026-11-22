@@ -1,12 +1,12 @@
 {
   "properties": {
-    "nodes": { "type": "array", "items": { "$ref": "#/$defs/Node" } }
+    "parents": { "type": "array", "items": { "$ref": "#/$defs/Parent" } }
   },
   "$defs": {
-    "Node": {
+    "Parent": {
       "properties": {
         "id": { "type": "string" },
-        "fileTarget": { "$ref": "#/$defs/$Ref", "$type": "Nod" }
+        "fileTarget": { "$ref": "#/$defs/$Ref", "$type": "Parnt" }
       }
     },
     "$Ref": { "description": "the language's ref, defined for other tools" }

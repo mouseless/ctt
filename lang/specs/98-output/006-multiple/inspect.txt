@@ -1,29 +1,29 @@
-$ cttt inspect source 'node'
-node Order
+$ cttt inspect source 'parent'
+parent Order
 + tags
-    M±B+0000 +++ node#order -> main.ctts:29:3
-    M±B+0000 +++ node#order -> main.ctts:27:3
+    M±B+0000 +++ parent#order -> main.ctts:29:3
+    M±B+0000 +++ parent#order -> main.ctts:27:3
                  i a list adds
 + owner
-    M±B+0000 +++ node#order -> main.ctts:34:3
-  X M±B+0000 +++ node#order -> main.ctts:32:3 X
+    M±B+0000 +++ parent#order -> main.ctts:34:3
+  X M±B+0000 +++ parent#order -> main.ctts:32:3 X
                  i a single child node renews
 + labels
-    M~B+0000 --- remove("d") node#order -> main.ctts:42:3
-    M~B+0000 +++ append("d") node#order -> main.ctts:40:3
-    M~B+0000 ~~~ empty node#order -> main.ctts:38:3
-  X M~B+0000 ~~~ ["b","c"] node -> main.ctts:36:3 X
+    M~B+0000 --- remove("d") parent#order -> main.ctts:42:3
+    M~B+0000 +++ append("d") parent#order -> main.ctts:40:3
+    M~B+0000 ~~~ empty parent#order -> main.ctts:38:3
+  X M~B+0000 ~~~ ["b","c"] parent -> main.ctts:36:3 X
   X ##INIT## ~~~ ["a"] X
-node Other
+parent Other
 - labels
-    M~B+0000 --- none node#other -> main.ctts:44:3
-  X M~B+0000 ~~~ ["b","c"] node -> main.ctts:36:3 X
+    M~B+0000 --- none parent#other -> main.ctts:44:3
+  X M~B+0000 ~~~ ["b","c"] parent -> main.ctts:36:3 X
   X ##INIT## ~~~ ["a"] X
 
 $ cttt inspect source 'tag'
 tag Order/xda5562
 + label
-    M~B+0000 ~~~ "sales" node#order::tags > * -> main.ctts:27:22
+    M~B+0000 ~~~ "sales" parent#order::tags > * -> main.ctts:27:24
 tag Order/x013e01
 + label
-    M~B+0000 ~~~ "billing" node#order::tags > * -> main.ctts:29:22
+    M~B+0000 ~~~ "billing" parent#order::tags > * -> main.ctts:29:24

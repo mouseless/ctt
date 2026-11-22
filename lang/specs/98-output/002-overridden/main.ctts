@@ -3,16 +3,16 @@
 @require "../../layers";
 
 @source schema {
-  nodes: node*;
+  parents: parent*;
 
-  node {
+  parent {
     id: string;
     marked: mark?;
   }
 }
 
 @source tree {
-  "nodes": [
+  "parents": [
     { "id": "Plain" },
     { "id": "Derived" }
   ]
@@ -20,7 +20,7 @@
 
 @source {
   /* derived keeps nodes plain */
-  node#derived !derived { marked: none; }
+  parent#derived !derived { marked: none; }
 
-  node { marked: auto; }
+  parent { marked: auto; }
 }

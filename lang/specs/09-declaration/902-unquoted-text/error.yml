@@ -1,5 +1,5 @@
 expected:
 - code: unquoted-text
   line: 10
-  column: 13
+  column: 15
   message: "expected a value, found 'orders'; quote text, as in \"orders\""

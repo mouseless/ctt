@@ -3,14 +3,14 @@
 @import source schema "../../source.schema.json";
 
 @source schema {
-  node {
+  parent {
     texts: string#;
     labels: mark(string)#;
   }
 }
 
 @source tree {
-  "nodes": [
+  "parents": [
     {
       "id": "Hashed",
       "texts": { "greeting": "Hello", "Order Line": "Line", "PageTitle": "Page" },
@@ -21,9 +21,9 @@
 }
 
 @source {
-  node#hashed { texts: "greeting" "Hi"; }   /* the entry's history: the tree's, then this */
-  node#other { texts: "greeting" "Hey"; }   /* names the key: a miss on Hashed's entry */
-  node#other { texts: "farewell" "Bye"; }   /* names another key: never this entry's */
+  parent#hashed { texts: "greeting" "Hi"; }   /* the entry's history: the tree's, then this */
+  parent#other { texts: "greeting" "Hey"; }   /* names the key: a miss on Hashed's entry */
+  parent#other { texts: "farewell" "Bye"; }   /* names another key: never this entry's */
 
   #greeting { flag: true; }   /* finds the entries, which take no declaration */
 }

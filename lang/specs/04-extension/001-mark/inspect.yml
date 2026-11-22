@@ -1,4 +1,4 @@
-- command: cttt inspect source 'node'
+- command: cttt inspect source 'parent'
   expected:
   - nodes:
     - node: Marked
@@ -12,7 +12,7 @@
             reason: auto marks it
     - node: Unmarked
       names: []
-- command: cttt inspect source 'node#unmarked::marked' --misses
+- command: cttt inspect source 'parent#unmarked::marked' --misses
   expected:
   - nodes:
     - node: Unmarked

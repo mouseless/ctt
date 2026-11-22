@@ -1,9 +1,9 @@
 expected:
 - code: syntax-error
   line: 6
-  column: 15
+  column: 17
   message: "expected ':', found 'true'"
 - code: syntax-error
   line: 7
-  column: 16
+  column: 18
   message: "unclosed string"

@@ -1,3 +1,3 @@
 @source schema {
-  node { ordered: number?; }   /* required later, so it wins */
+  parent { ordered: number?; }   /* required later, so it wins */
 }

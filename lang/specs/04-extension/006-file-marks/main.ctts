@@ -3,13 +3,13 @@
 @import source schema "./source.schema.json";
 
 @source tree {
-  "nodes": [
+  "parents": [
     { "id": "Marked", "labels": { "menu": "sale" } }
   ]
 }
 
 @source {
-  node {
+  parent {
     entity: auto;
     route: "/nodes";
     hidden: auto;
@@ -18,7 +18,7 @@
     tags: "sale";
   }
 
-  node.entity[tags~="sale"] { flag: true; }   /* built, so a configure reads them */
+  parent.entity[tags~="sale"] { flag: true; }   /* built, so a configure reads them */
 
-  node.labels { labeled: auto; }   /* a hash of marks, an object of them */
+  parent.labels { labeled: auto; }   /* a hash of marks, an object of them */
 }

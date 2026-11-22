@@ -4,19 +4,19 @@ describe "cttt inspect" do
   it "inspects what hit, from main.ctts in the current folder" do
     cwd = CLI_FIXTURES / "13-export" / "001-export-tree"
 
-    actual = cli(["inspect", "source", "node"], cwd)
+    actual = cli(["inspect", "source", "parent"], cwd)
 
     actual.code.should eq(0)
-    actual.output.should eq("node Exported\n+ flag\n    M~B+0000 ~~~ true node -> main.ctts:14:3\n")
+    actual.output.should eq("parent Exported\n+ flag\n    M~B+0000 ~~~ true parent -> main.ctts:14:3\n")
   end
 
   it "inspects the entry sheet given before the command" do
     cwd = CLI_FIXTURES / "13-export"
 
-    actual = cli(["001-export-tree/main.ctts", "inspect", "source", "node"], cwd)
+    actual = cli(["001-export-tree/main.ctts", "inspect", "source", "parent"], cwd)
 
     actual.code.should eq(0)
-    actual.output.should eq("node Exported\n+ flag\n    M~B+0000 ~~~ true node -> 001-export-tree/main.ctts:14:3\n")
+    actual.output.should eq("parent Exported\n+ flag\n    M~B+0000 ~~~ true parent -> 001-export-tree/main.ctts:14:3\n")
   end
 
   it "puts inspect's answer in the JSON document, misses included with --misses" do
@@ -84,7 +84,7 @@ describe "cttt inspect" do
   it "says a target cttt doesn't build yet isn't supported" do
     cwd = CLI_FIXTURES / "13-export" / "001-export-tree"
 
-    actual = cli(["inspect", "map", "node"], cwd)
+    actual = cli(["inspect", "map", "parent"], cwd)
 
     actual.code.should eq(1)
     actual.errors.should eq("target: error: 'inspect map' is not supported yet [not-supported]\n")
@@ -102,7 +102,7 @@ describe "cttt inspect" do
   it "takes a target and a selector, no more, as '::x' names an attribute" do
     cwd = CLI_FIXTURES / "13-export" / "001-export-tree"
 
-    actual = cli(["inspect", "source", "node", "flag"], cwd)
+    actual = cli(["inspect", "source", "parent", "flag"], cwd)
 
     actual.code.should eq(2)
     actual.errors.should start_with("inspect takes a target and a selector, not 3 arguments\n")
@@ -111,10 +111,10 @@ describe "cttt inspect" do
   it "takes one selector" do
     cwd = CLI_FIXTURES / "13-export" / "001-export-tree"
 
-    actual = cli(["inspect", "source", "node {"], cwd)
+    actual = cli(["inspect", "source", "parent {"], cwd)
 
     actual.code.should eq(1)
-    actual.errors.should eq("selector:1:6: error: unexpected '{' after the selector [syntax-error]\n")
+    actual.errors.should eq("selector:1:8: error: unexpected '{' after the selector [syntax-error]\n")
   end
 
   it "asks inspect for a target" do
@@ -138,7 +138,7 @@ describe "cttt inspect" do
   it "writes no files when inspecting" do
     cwd = project_from("13-export/001-export-tree")
 
-    cli(["inspect", "source", "node"], cwd)
+    cli(["inspect", "source", "parent"], cwd)
 
     File.exists?(cwd / ".ctt").should be_false
   end
@@ -146,7 +146,7 @@ describe "cttt inspect" do
   it "prints each stage it runs with --timings: parse, prepare, run" do
     cwd = CLI_FIXTURES / "13-export" / "001-export-tree"
 
-    actual = cli(["inspect", "source", "node", "--timings"], cwd)
+    actual = cli(["inspect", "source", "parent", "--timings"], cwd)
 
     actual.errors.lines.first.should match(/\Aparse \d+\.\d ms, prepare \d+\.\d ms, run \d+\.\d ms\z/)
   end
@@ -163,7 +163,7 @@ describe "cttt inspect" do
   it "takes a number of lines above 0 for --limit" do
     cwd = CLI_FIXTURES / "13-export" / "001-export-tree"
 
-    actual = cli(["inspect", "source", "node", "--limit", "0"], cwd)
+    actual = cli(["inspect", "source", "parent", "--limit", "0"], cwd)
 
     actual.code.should eq(2)
     actual.errors.should start_with("--limit takes a number of lines above 0, not '0'\n")

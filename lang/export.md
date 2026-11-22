@@ -200,7 +200,7 @@ value as itself:
 
 ### Type key
 
-A node in an `any` attribute carries its type, PascalCased, as nothing else says
+A node in a `node` attribute carries its type, PascalCased, as nothing else says
 what it holds; a node whose attribute names its type carries none:
 
 ```json

@@ -3,18 +3,18 @@
 @import source schema "../../source.schema.json";
 
 @source {
-  node#(var(--x)) { flag: true; }
-  node..query { flag: true; }
-  node:rel(query) { flag: true; }
-  node:is(#a) { flag: true; }
-  node ~ node { flag: true; }
-  node:root { flag: true; }
+  parent#(var(--x)) { flag: true; }
+  parent..query { flag: true; }
+  parent:rel(query) { flag: true; }
+  parent:is(#a) { flag: true; }
+  parent ~ parent { flag: true; }
+  parent:root { flag: true; }
   :scope { flag: true; }
-  node:first-child { flag: true; }
-  node[flag>=3] { flag: true; }
-  node[flag<5] { flag: true; }
-  node[flag=(true)] { flag: true; }
-  node:not(#a) { flag: true; }
-  node:has(child) { flag: true; }
-  node::children(:first-child) { flag: true; }
+  parent:first-child { flag: true; }
+  parent[flag>=3] { flag: true; }
+  parent[flag<5] { flag: true; }
+  parent[flag=(true)] { flag: true; }
+  parent:not(#a) { flag: true; }
+  parent:has(child) { flag: true; }
+  parent::children(:first-child) { flag: true; }
 }

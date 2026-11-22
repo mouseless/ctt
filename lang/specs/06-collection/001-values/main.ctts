@@ -3,7 +3,7 @@
 @import source schema "./source.schema.json";
 
 @source schema {
-  node {
+  parent {
     codes: number*;
     unlisted: string*;   /* replaces the file's required list, so it's missing */
     written: string#;
@@ -15,7 +15,7 @@
 }
 
 @source tree {
-  "nodes": [
+  "parents": [
     {
       "id": "Listed",
       "aliases": ["Tree"],
@@ -27,23 +27,23 @@
 }
 
 @source {
-  node {
+  parent {
     aliases: "First";
     codes: 1;
   }
 
-  node { tags: auto; }   /* a list's default is empty, wherever it's declared */
+  parent { tags: auto; }   /* a list's default is empty, wherever it's declared */
 
-  node {   /* replaces the lists above; commas give several, in order */
+  parent {   /* replaces the lists above; commas give several, in order */
     aliases: "Second", "First", "Tree", "First";
     codes: 2, 1;
   }
 
-  node { defaulted: auto; }   /* a hash's default is {}, as a list's is [] */
-  node { emptied: empty; }
-  node { removed: none; }
+  parent { defaulted: auto; }   /* a hash's default is {}, as a list's is [] */
+  parent { emptied: empty; }
+  parent { removed: none; }
 
-  node { written: "added" "c"; }                          /* adds a key, keeping the tree's */
-  node { written: "Spaced Key" "renewed", "two" "d"; }   /* renews one, adds another */
-  node { switches: "on" true; }   /* true is a value, never a node type */
+  parent { written: "added" "c"; }                          /* adds a key, keeping the tree's */
+  parent { written: "Spaced Key" "renewed", "two" "d"; }   /* renews one, adds another */
+  parent { switches: "on" true; }   /* true is a value, never a node type */
 }

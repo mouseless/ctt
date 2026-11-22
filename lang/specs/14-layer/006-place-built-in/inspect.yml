@@ -1,4 +1,4 @@
-- command: cttt inspect source 'node#derived'
+- command: cttt inspect source 'parent#derived'
   expected:
   - nodes:
     - node: Derived

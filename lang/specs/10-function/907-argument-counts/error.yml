@@ -2,15 +2,15 @@ expected:
 - code: call-failed
   file: main.ctts
   line: 15
-  column: 18
+  column: 20
   message: "'first()' takes one or two arguments, not 3"
 - code: call-failed
   file: main.ctts
   line: 16
-  column: 17
+  column: 19
   message: "'keys()' takes one argument, not 2"
 - code: call-failed
   file: main.ctts
   line: 17
-  column: 22
+  column: 24
   message: "'keys()' takes a hash, not a string"

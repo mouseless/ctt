@@ -3,13 +3,13 @@
 @import source schema "../../source.schema.json";
 
 @source schema {
-  node {
+  parent {
     marked: mark?;
   }
 }
 
 @source tree {
-  "nodes": [
+  "parents": [
     { "id": "Marked", "children": [{ "id": "Child" }] },
     { "id": "Unmarked" }
   ]
@@ -17,7 +17,7 @@
 
 @source {
   /* auto marks it */
-  node#marked {
+  parent#marked {
     marked: auto;
   }
 }

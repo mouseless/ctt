@@ -1,4 +1,4 @@
-- command: cttt inspect source 'node#edited'
+- command: cttt inspect source 'parent#edited'
   expected:
   - nodes:
     - node: Edited
@@ -18,7 +18,7 @@
           action: edit
           result: applied
           value: -1.5
-- command: cttt inspect source 'node#cleared'
+- command: cttt inspect source 'parent#cleared'
   expected:
   - nodes:
     - node: Cleared

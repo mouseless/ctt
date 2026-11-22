@@ -23,7 +23,7 @@ describe "cttt --format" do
   end
 
   {
-    {"98-output/001-tree-values", ["inspect", "source", "node", "--misses"]},
+    {"98-output/001-tree-values", ["inspect", "source", "parent", "--misses"]},
     {"98-output/004-mark-notes", ["inspect", "source", "child::dangerous", "--misses"]},
     {"05-cross-link/003-quoted-ref", ["inspect", "source", "`parents/[id]`", "--id"]},
     {"14-layer/008-missing-index-entry", [] of String},

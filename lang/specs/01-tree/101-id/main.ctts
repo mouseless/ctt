@@ -3,14 +3,14 @@
 @import source schema "./source.schema.json";
 
 @source tree {
-  "nodes": [
+  "parents": [
     { "id": "TwoWords" }
   ]
 }
 
 @source {
-  node#two-words { found: true; }
+  parent#two-words { found: true; }
 
-  node[id="TwoWords"] { exact: true; }   /* case and all */
-  node[id="twowords"] { lowercase: true; }
+  parent[id="TwoWords"] { exact: true; }   /* case and all */
+  parent[id="twowords"] { lowercase: true; }
 }

@@ -1,4 +1,4 @@
-- command: cttt inspect source 'node'
+- command: cttt inspect source 'parent'
   expected:
   - nodes:
     - node: Dotted.Name
@@ -10,7 +10,7 @@
           result: applied
           value: true
           rule:
-            selectors: ['node#dotted\.name']
+            selectors: ['parent#dotted\.name']
 - command: cttt inspect source 'Dotted.Name/Child' --id
   expected:
   - nodes:

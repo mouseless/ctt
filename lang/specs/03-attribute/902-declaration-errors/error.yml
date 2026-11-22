@@ -1,8 +1,8 @@
 expected:
 - code: unknown-attribute
   line: 19
-  column: 10
-  message: "node has no attribute 'declard'; did you mean 'declared'?"
+  column: 12
+  message: "parent has no attribute 'declard'; did you mean 'declared'?"
 - code: unknown-attribute
   line: 20
   column: 11
@@ -21,7 +21,7 @@ expected:
   message: "'number' takes a number, not a string"
 - code: type-mismatch
   line: 28
-  column: 16
+  column: 18
   message: "'flag' is a boolean and has no empty value"
 - code: type-mismatch
   line: 29
@@ -33,13 +33,13 @@ expected:
   message: "'note' takes a number, not a string"
 - code: type-mismatch
   line: 31
-  column: 17
+  column: 19
   message: "'label' takes a string, not a number"
 - code: type-mismatch
   line: 31
-  column: 26
+  column: 28
   message: "'size' takes a number, not a string"
 - code: unknown-attribute
   line: 32
-  column: 17
+  column: 19
   message: "child has no attribute 'declared'"

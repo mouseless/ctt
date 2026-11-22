@@ -3,15 +3,15 @@
 @import source schema "../../source.schema.json";
 
 @source schema {
-  node { aliases: string*; }
+  parent { aliases: string*; }
 }
 
 @source {
-  node { aliases: remove(auto); }
-  node { aliases: remove("Y", none); }
-  node { aliases: remove(empty); }
-  node { aliases: remove(remove("X")); }
-  node { aliases: remove(title("X")); }
-  node { aliases: append(auto); }
-  node { aliases: append(select(child)); }
+  parent { aliases: remove(auto); }
+  parent { aliases: remove("Y", none); }
+  parent { aliases: remove(empty); }
+  parent { aliases: remove(remove("X")); }
+  parent { aliases: remove(title("X")); }
+  parent { aliases: append(auto); }
+  parent { aliases: append(select(child)); }
 }

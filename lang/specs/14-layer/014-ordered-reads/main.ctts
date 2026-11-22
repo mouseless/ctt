@@ -3,9 +3,9 @@
 @require "../../layers";
 
 @source schema {
-  nodes: node*;
+  parents: parent*;
 
-  node {
+  parent {
     id: string;
     flag: mark?;
     seen: mark?;
@@ -22,26 +22,26 @@
 }
 
 @source tree {
-  "nodes": [
+  "parents": [
     { "id": "Plain", "flag": true, "label": "tree", "kept": "tree", "aliases": ["tree"] }
   ]
 }
 
 @source {
-  node.flag !-10 { seen: auto; }        /* a build before the build below: sees the tree's flag */
-  node { flag: none; }
+  parent.flag !-10 { seen: auto; }        /* a build before the build below: sees the tree's flag */
+  parent { flag: none; }
 
-  node[label] !+10 { note: "later"; }   /* a configure after the configure below: sees label gone */
-  node { label: none; }
+  parent[label] !+10 { note: "later"; }   /* a configure after the configure below: sees label gone */
+  parent { label: none; }
 
-  node[kept] !-10 { note: "earlier"; }  /* a configure before the configure below: sees the tree's kept */
-  node { kept: "rule"; }
-  node !+10 { copied: attr(kept); }     /* an attr() after it: reads rule */
+  parent[kept] !-10 { note: "earlier"; }  /* a configure before the configure below: sees the tree's kept */
+  parent { kept: "rule"; }
+  parent !+10 { copied: attr(kept); }     /* an attr() after it: reads rule */
 
-  node[rank] !derived { ranked: auto; }   /* a build in a later tier, after main configures: sees rank */
-  node { rank: 1; }
+  parent[rank] !derived { ranked: auto; }   /* a build in a later tier, after main configures: sees rank */
+  parent { rank: 1; }
 
-  node[aliases~="tree"] !-10 { counted: true; }     /* a list's lookup before the write below */
-  node { aliases: "rule"; }
-  node[aliases~="rule"] !+10 { recounted: true; }   /* and after it: sees the new list */
+  parent[aliases~="tree"] !-10 { counted: true; }     /* a list's lookup before the write below */
+  parent { aliases: "rule"; }
+  parent[aliases~="rule"] !+10 { recounted: true; }   /* and after it: sees the new list */
 }

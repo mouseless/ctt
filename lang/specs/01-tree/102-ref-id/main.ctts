@@ -3,7 +3,7 @@
 @import source schema "../../source.schema.json";
 
 @source tree {
-  "nodes": [
+  "parents": [
     {
       "id": "Dotted.Name",
       "children": [
@@ -16,7 +16,7 @@
 }
 
 @source {
-  node#dotted\.name {   /* as CSS escapes it */
+  parent#dotted\.name {   /* as CSS escapes it */
     flag: true;
   }
 }

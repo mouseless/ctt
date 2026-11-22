@@ -1,9 +1,9 @@
 expected:
 - code: unquoted-text
   line: 13
-  column: 16
+  column: 18
   message: "expected a value, found 'orders'; quote text, as in \"orders\""
 - code: unquoted-text
   line: 14
-  column: 28
+  column: 30
   message: "expected a value, found 'orders'; quote text, as in \"orders\""

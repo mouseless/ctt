@@ -103,16 +103,16 @@ A node's attributes are built as its [schema](schema.md) says:
 | a primitive                    | never: target rules configure it          |
 | a required, concrete node type | by itself, its source the parent's unless |
 |                                | mapped                                    |
-| a required `any`               | as the node type a target rule gives, on  |
+| a required `node`              | as the node type a target rule gives, on  |
 |                                | the parent's                              |
 | an optional node type          | only when a target rule gives it: `auto`, |
 |                                | `{ ... }`                                 |
-| an optional `any`              | only when a target rule gives it a node   |
+| an optional `node`             | only when a target rule gives it a node   |
 |                                | type, or `auto`                           |
 | a list                         | empty, map rules adding its items         |
 | a list or hash of primitives   | empty, map rules adding a position per    |
 |                                | value or node, target rules filling each  |
-| a list of `any`                | as a list, a target rule giving each item |
+| a list of `node`               | as a list, a target rule giving each item |
 |                                | its node type                             |
 
 ### A primitive
@@ -153,13 +153,13 @@ built, with no source.
 }
 ```
 
-### A required `any`
+### A required `node`
 
 Built as the node type a target rule gives.
 
 ```css
 @target schema {
-  page { component: any; }
+  page { component: node; }
   query-page { title: string?; }
 }
 
@@ -189,16 +189,16 @@ gives it a source, not the node.
 }
 ```
 
-### An optional `any`
+### An optional `node`
 
 Built only when a target rule gives it a node type, or `auto`, which asks for it
-and leaves the node type to another rule, as a required `any` does:
+and leaves the node type to another rule, as a required `node` does:
 
 ```css
 @layer { tier { derived { index: after(main); } } }
 
 @target schema {
-  page { aside: any?; }
+  page { aside: node?; }
   badge { text: string?; }
 }
 
@@ -228,15 +228,15 @@ Empty until map rules add its items, each a child node on its own source.
 }
 ```
 
-### A list of `any`
+### A list of `node`
 
 As a list, each item needing its node type from a target rule, as a required
-`any` does; `::x(...)` picks the items by their source
+`node` does; `::x(...)` picks the items by their source
 ([Target](target.md#target-rules)).
 
 ```css
 @target schema {
-  toolbar { actions: any*; }
+  toolbar { actions: node*; }
   button { label: string?; }
   link { text: string?; }
 }
@@ -255,7 +255,7 @@ As a list, each item needing its node type from a target rule, as a required
 > [!IMPORTANT]
 >
 > A required attribute no rule fills is an [error](errors.md#required-missing),
-> and so is a required `any`, or an item of a list of `any`, no target rule
+> and so is a required `node`, or an item of a list of `node`, no target rule
 > gives a [node type](errors.md#missing-node-type).
 
 ## In-place and imported nodes

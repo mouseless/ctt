@@ -4,6 +4,6 @@
 
 @source {
   flag: true;
-  node { children.id: "x"; }   /* a child node's attribute, from its owner */
+  parent { children.id: "x"; }   /* a child node's attribute, from its owner */
   ;                            /* an empty declaration */
 }

@@ -3,18 +3,18 @@
 @import source schema "../../source.schema.json";
 
 @source schema {
-  node { aliases: string*; single: child?; tags: tag*; }
+  parent { aliases: string*; single: child?; tags: tag*; }
   tag { text: string?; }
 }
 
 @source {
-  node { flag: remove(true); }
-  node { aliases: remove(1); }
-  node { single: remove("x"); }
-  node { aliases: remove(x); }
-  node { aliases: remove(select(child)); }
-  node { tags: remove("x"); }
-  node { tags: remove(select(child)); }
-  node { flag: append(true); }
-  node { aliases: append(1); }
+  parent { flag: remove(true); }
+  parent { aliases: remove(1); }
+  parent { single: remove("x"); }
+  parent { aliases: remove(x); }
+  parent { aliases: remove(select(child)); }
+  parent { tags: remove("x"); }
+  parent { tags: remove(select(child)); }
+  parent { flag: append(true); }
+  parent { aliases: append(1); }
 }

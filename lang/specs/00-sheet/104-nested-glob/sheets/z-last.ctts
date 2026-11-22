@@ -1,3 +1,3 @@
 @source {
-  node#text-order { flag: true; }   /* after later/, sorted as text */
+  parent#text-order { flag: true; }   /* after later/, sorted as text */
 }

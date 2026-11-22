@@ -12,10 +12,10 @@ expected:
 - code: syntax-error
   file: main.ctts
   line: 14
-  column: 21
+  column: 23
   message: "expected '(' right after 'attr', found a space"
 - code: syntax-error
   file: main.ctts
   line: 15
-  column: 31
+  column: 33
   message: "expected '(' right after 'select', found a space"
