@@ -23,6 +23,7 @@ fenced as `cttl unbuilt`, runs today.
 | `any`                                 | any value          | a literal, JSON, or a node with its type    |
 | `rel(type, role)`                     | a relation         | `select(...)`, `first(select(...))`, `none` |
 | `ref(node)`                           | a ref to any node  | as a ref does                               |
+| `ref(component)`, a family            | a ref to a member  | as a ref does                               |
 
 - target schemas and trees, `@target schema { ... }`, `@target tree { ... }`,
   `@import target ...`, and `target-id`; as in a `@source schema`, an attribute

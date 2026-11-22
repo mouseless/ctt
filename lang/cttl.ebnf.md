@@ -131,11 +131,11 @@ extension       ::= mark | NAME | "node" | "any" ;
    `mark(false)` or `mark("x")`, is its default, typing it. */
 mark            ::= "mark" [ "(" ( primitive | literal ) ")" ] ;
 cross-link      ::= ref | rel ;
-/* A reference names the far end's node type, or `node`. */
+/* A reference names the far end's node type, a family, or `node`. */
 ref             ::= "ref" "(" ( NAME | "node" ) ")" ;
-/* A relation names the far end's node type, or `node`, and its role;
-   `opposite(attribute, role)`, right after it, names its way back, the
-   multiplier coming last. */
+/* A relation names the far end's node type, a family, or `node`, and its
+   role; `opposite(attribute, role)`, right after it, names its way back, the
+   multiplier coming last, never on a family's far end. */
 rel             ::= "rel" "(" ( NAME | "node" ) role ")" [ opposite ] ;
 opposite        ::= "opposite" "(" NAME role ")" ;
 role            ::= [ "," NAME ] ;

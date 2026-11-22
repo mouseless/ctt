@@ -30,8 +30,6 @@ as given.
 From Families (U16, U8, U15), decided 2026-11-22; `lang/specs/82-families`,
 pending, shows them.
 
-- [ ] **Cross-links to families**, with Families (`cross-link.md`): a ref or
-  relation may point to a family, `ref(component)`.
 - [ ] **Families in schema files**, with Schema Blocks (`schema.md`'s JSON
   Schema), decided 2026-11-22: a top-level `$def` holding only a `oneOf` of
   `$ref`s is a family, and the export writes one so.

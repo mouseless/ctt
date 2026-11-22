@@ -2,7 +2,7 @@
 
 > [!WARNING]
 >
-> Not built yet: `rel()`, `opposite()` and `ref(node)`.
+> Not built yet: `rel()`, `opposite()`, `ref(node)` and a ref to a family.
 
 References and relations are [attributes](attribute.md) that link a node to
 others across the tree. A reference points one way, at one node; a relation may
@@ -23,8 +23,8 @@ bind both of its ends, and mark the far end with a role. They decide what a
 
 ## References
 
-`TYPE` is a node type's [name](sheet.md#names), or `node` for a node of any
-type:
+`TYPE` is a node type's [name](sheet.md#names), a [family](schema.md#family)'s
+for a node of any of its members, or `node` for a node of any type:
 
 ```text
 <ref> =
@@ -36,7 +36,8 @@ ref ── ( ──┬─ TYPE ─┬── ) ──▶
 @source schema {
   class {
     sort-by: ref(property)?;
-    owner: ref(node)?;        /* a node of any type */
+    shown-as: ref(component)?;   /* a member of the component family */
+    owner: ref(node)?;           /* a node of any type */
   }
 }
 ```
@@ -50,6 +51,7 @@ ref ── ( ──┬─ TYPE ─┬── ) ──▶
     "Class": {
       "properties": {
         "sortBy": { "$ref": "#/$defs/$Ref", "$type": "Property" },
+        "shownAs": { "$ref": "#/$defs/$Ref", "$type": "Component" },
         "owner": { "$ref": "#/$defs/$Ref" }
       }
     }
@@ -94,8 +96,8 @@ The tree stores a reference as the node's ref ID, e.g. `"sortBy": "Order/Id"`.
 
 ## Relations
 
-`NAME` is an attribute's [name](sheet.md#names), and `ROLE` a relation's far-end
-role:
+`TYPE` is as in [References](#references), a node type or a family, `NAME` an
+attribute's [name](sheet.md#names), and `ROLE` a relation's far-end role:
 
 ```text
 <rel> =
@@ -111,8 +113,8 @@ opposite ── ( ── NAME ── <role> ── ) ──▶
 ```
 
 A relation links a node to others, and its far end may get a role, an attribute
-of its own marking it. `rel(node-type, role)` names the far end's type, or
-`node`, and its role; `opposite(attribute, role)` names the attribute leading
+of its own marking it. `rel(node-type, role)` names the far end's type, a family
+or `node`, and its role; `opposite(attribute, role)` names the attribute leading
 back, on the far end, and this end's role. So `opposite(queried-by, query)`
 marks the class holding `locates` `.query`:
 
@@ -128,6 +130,9 @@ marks the class holding `locates` `.query`:
   label { localized: true; }                                      /* a role with attributes */
 }
 ```
+
+A relation to a family takes no `opposite()` yet, as a family holds no
+attributes: it's [not supported](errors.md#not-supported).
 
 <details>
 <summary>JSON Schema</summary>

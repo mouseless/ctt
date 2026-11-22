@@ -1175,7 +1175,8 @@ Make `out-dir` writable, or set it elsewhere ([Config](config.md)).
 
 ## `wrong-node-type`
 
-A ref or a relation given a node of another type.
+A ref or a relation given a node of another type, or of a type outside the
+family it names.
 
 ```css
 class { label: first(select(method)); }

@@ -285,6 +285,10 @@ A type selector naming a family behaves exactly as `:is()` of its members, a
 member family's too, `panel` as `:is(data-panel, data-container)`
 ([selector.md](lang/selector.md)).
 
+A ref or relation to a family, `ref(component)`, takes a node of any member,
+`wrong-node-type` for another, a relation's `opposite()` `not-supported` there
+([cross-link.md](lang/cross-link.md)).
+
 ## ctt: Map Rules
 
 Build the target tree ([transformation.md](lang/transformation.md)), on ctt:
@@ -628,6 +632,13 @@ milestone: later
 
 `setup-claudedev-sandbox.sh` never makes top-level files group-writable, and
 its check only looks at folders.
+
+## ctt: Richer Cross-links
+
+What [cross-link.md](lang/cross-link.md) leaves out for now: a union as a ref's
+or relation's far end, `ref(text | icon)`; and `opposite()` on a relation to a
+family, which needs its way back and its role to land on each member, current
+and later ones, though a family holds no attributes.
 
 ---
 
