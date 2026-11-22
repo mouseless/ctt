@@ -18,8 +18,9 @@ fenced as `cttl unbuilt`, runs today.
 | Attribute type                        | Holds              | A rule gives it                             |
 | ------------------------------------- | ------------------ | ------------------------------------------- |
 | `number \| "auto"`, `"low" \| "high"` | a union, an enum   | a value of one of them, text quoted         |
-| `json`                                | any JSON           | literal JSON, `empty` as `{}`               |
+| `json`                                | any JSON           | literal JSON, `null`, `empty` as `{}`       |
 | `any`                                 | a node of any type | `badge`, `badge { ... }`, `auto`, `none`    |
+| `any-value`                           | any value          | a literal, JSON, or a node with its type    |
 | `rel(type, role)`                     | a relation         | `select(...)`, `first(select(...))`, `none` |
 | `ref(any)`                            | a ref to any node  | as a ref does                               |
 

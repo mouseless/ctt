@@ -27,10 +27,6 @@ as given.
 
 #### JSON and any
 
-- [ ] **JSON scalars**, with JSON Values (`attribute.md`, `declaration.md`),
-  decided 2026-11-22: a `json` attribute takes any JSON value, a string,
-  number or boolean literal too, and `null`, a new keyword, JSON's own; `none`
-  stays the special value removing an attribute.
 - [ ] **any-value**, with Any Child Nodes (`attribute.md`, `extension.md`),
   decided 2026-11-22: `any` stays a node of any type; `any-value` takes any
   value, a literal or a node, e.g. `inline`'s `value`.

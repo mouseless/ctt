@@ -135,9 +135,9 @@ fails; a schema file's `anyOf` and `enum`.
 
 ## ctt: JSON Values
 
-The `json` type and its literal values, braces whose first token is a string or
-brackets, accepted only on an attribute typed `json`
-([declaration.md](lang/declaration.md),
+The `json` type and its literal values, any JSON value: a literal too, and
+braces whose first token is a string, brackets, or `null`, a keyword, which only
+an attribute typed `json` takes ([declaration.md](lang/declaration.md),
 [attribute.md](lang/attribute.md#values)), for baked's free-form inline data;
 `empty` on it; and JSON given to a node's place, building the node from it
 ([declaration.md](lang/declaration.md#from-json)).

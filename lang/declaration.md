@@ -30,7 +30,9 @@ CUSTOM-NAME ── : ── WS ──┬─ <values> ──┬──┬───
 
 <json> =
 ──┬─ JSON-OBJECT ─┬──▶
-  ╰─ JSON-ARRAY ──╯
+  ├─ JSON-ARRAY ──┤
+  ├─ <literal> ───┤
+  ╰─ null ────────╯
 
 <nodes> =
 ──┬── <node> ──┬──▶
@@ -56,13 +58,14 @@ CUSTOM-NAME ── : ── WS ──┬─ <values> ──┬──┬───
         ╰─ <call> ─╯
 ```
 
-| Nonterminal | Defined in               |
-| ----------- | ------------------------ |
-| `<values>`  | [Values](#values)        |
-| `<item>`    | [Values](#values)        |
-| `<order>`   | [Layer](layer.md#orders) |
-| `<block>`   | [Rule](rule.md)          |
-| `<call>`    | [Function](function.md)  |
+| Nonterminal | Defined in                       |
+| ----------- | -------------------------------- |
+| `<values>`  | [Values](#values)                |
+| `<item>`    | [Values](#values)                |
+| `<literal>` | [Attribute](attribute.md#values) |
+| `<order>`   | [Layer](layer.md#orders)         |
+| `<block>`   | [Rule](rule.md)                  |
+| `<call>`    | [Function](function.md)          |
 
 ```css
 class {
@@ -71,6 +74,7 @@ class {
   texts: "Order" "Commande";            /* <entries>: a key, then its value */
   --page-name: attr(id);                /* CUSTOM-NAME */
   settings: { "rows": 10 };             /* <json> */
+  defaults: null;                       /* <json>: JSON's null */
   label: "Order" !default !override;    /* !default, then <order> */
   tags: "new" { text: "New"; }, tag;    /* <nodes>: a key and a block, a TYPE */
   ui-data: { visible: false; }          /* <node> ending with }, no ; */

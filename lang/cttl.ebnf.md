@@ -116,8 +116,9 @@ attribute-type  ::= ( primitive | "json" | literal | extension | cross-link )
 primitive       ::= "string" | "number" | "integer" | "boolean" ;
 literal         ::= STRING | NUMBER | "true" | "false" ;
 /* Built: a mark, a node type's NAME for a child node, or `any` for a child
-   node of any type. */
-extension       ::= mark | NAME | "any" ;
+   node of any type; `any-value` takes any value, a literal, JSON or a node of
+   any type. */
+extension       ::= mark | NAME | "any" | "any-value" ;
 /* A mark holds a primitive; `mark` alone is `mark(true)`, and a literal,
    `mark(false)` or `mark("x")`, is its default, typing it. */
 mark            ::= "mark" [ "(" ( primitive | literal ) ")" ] ;
@@ -162,7 +163,9 @@ declaration     ::= NAME ":" WS
                   | custom-property ;
 /* A custom property holds a value, a list, entries or JSON, never a node. */
 custom-property ::= CUSTOM-NAME ":" WS ( values | entries | json ) [ DEFAULT ] [ order ] ";" ;
-json            ::= JSON-OBJECT | JSON-ARRAY ;
+/* Any JSON value, for a json attribute; a literal alone parses as a value,
+   its type deciding it's JSON. */
+json            ::= JSON-OBJECT | JSON-ARRAY | literal | "null" ;
 /* A hash's entries, each a key, then its value: `"page-title" "Order"`. An
    entry adds its key, or renews it; the hash keeps the others. */
 entries         ::= entry ( "," entry )* ;
