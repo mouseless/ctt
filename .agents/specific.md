@@ -283,10 +283,14 @@ lang/specs/00-sheet/902-unclosed-rule/
   concept with no case keeps its number free (`15-transformation`). A case goes
   to the concept it's about; `00-sheet` covers requiring sheets, so any case can
   share them. Refer to fixtures by name.
-- `99-not-supported` has a case per page, numbered after it (`008-selector`),
-  mirroring its warning and free to use any syntax; building a construct takes
-  its line out there and gives it a case in its concept's group. These cases
-  stay light: a construct's warning line, not every path an unbuilt syntax could
+- `99-not-supported` mirrors the pages' warnings, each concept's cases numbered
+  in a run of ten from its group's number and named after the concept and the
+  stage reporting them, `read`, `load` or `check` (`080-selector-read`,
+  `081-selector-check` for `08-selector`): a page whose unbuilt parts fail at
+  different stages gets a case per stage, as a stage with errors hides the later
+  ones'. Its cases are free to use any syntax; building a construct takes its
+  line out there and gives it a case in its concept's group. These cases stay
+  light: a construct's warning line, not every path an unbuilt syntax could
   take, which goes when it's built.
 - A fixture MUST NOT use syntax no earlier group introduced; a case needing a
   later feature moves to that group. A case before `04-extension` shows what

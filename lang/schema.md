@@ -2,21 +2,28 @@
 
 > [!WARNING]
 >
-> Not built yet: target schemas; in `@source schema`, inline JSON Schema, inline
-> node types (one inside another, or nested in its `$defs`) and attributes other
-> than primitives, literals, lists of them, marks, child nodes and refs; and
-> several imported schemas merging, the last one winning instead.
+> Not built yet: target schemas, families; in `@source schema`, inline JSON
+> Schema, inline node types (one inside another, or nested in its `$defs`) and
+> attributes other than primitives, literals, lists of them, marks, child nodes
+> and refs; and several imported schemas merging, the last one winning instead.
 
 A schema is a tree's shape: its node types, and the attributes each type's nodes
-have. This page covers node types and schema files, leaving attribute types to
-[Attribute](attribute.md), [Extension](extension.md) and
+have. This page covers node types, families and schema files, leaving attribute
+types to [Attribute](attribute.md), [Extension](extension.md) and
 [Cross-link](cross-link.md). In a sheet, `@source schema` and `@target schema`
 write one in place:
 
 ```text
 <schema> =
-──┬─ @source ─┬── schema ──┬─ <schema-block> ──┬──▶
-  ╰─ @target ─╯            ╰─ JSON-SCHEMA ─────╯
+──┬─ @source ─┬── schema ──┬─ <top-block> ──┬──▶
+  ╰─ @target ─╯            ╰─ JSON-SCHEMA ──╯
+
+<top-block> =
+{ ──┬─────────────────────┬── } ──▶
+    ╰─┬─┬─ <attribute> ─┬─┤
+      ▲ ├─ <node-type> ─┤ ▼
+      │ ╰─ <family> ────╯ │
+      ╰───────────────────╯
 
 <schema-block> =
 { ──┬─────────────────────┬── } ──▶
@@ -29,6 +36,7 @@ write one in place:
 | ------------- | ------------------------- |
 | `<attribute>` | [Attribute](attribute.md) |
 | `<node-type>` | [Node type](#node-type)   |
+| `<family>`    | [Family](#family)         |
 
 ```css
 @source schema {
@@ -42,7 +50,8 @@ write one in place:
 }
 ```
 
-A block holds [attributes](attribute.md) and [node types](#node-type).
+A block holds [attributes](attribute.md) and [node types](#node-type), and a
+schema's top level [families](#family) too.
 `JSON-SCHEMA` is inline JSON Schema, the block then starting with a string;
 either form writes the same JSON Schema a [schema file](#json-schema) holds. A
 block counts wherever it stands, after the rules using it too.
@@ -81,11 +90,17 @@ data-table {
 }
 ```
 
-A bare name is an empty node type, merging as any block does:
+A bare name adds nothing: it takes the kind its name has elsewhere, a node
+type or a [family](#family), and is otherwise an empty node type. Inside a node
+type's block, it's an inline one:
 
 ```css
-paginator;      /* as paginator { } */
+paginator;                 /* as paginator { }, unless declared elsewhere */
+data-table { check; }      /* data-table--check */
 ```
+
+A misspelled bare name so declares a new node type, which no error catches
+there; what goes wrong is reported where the type is used.
 
 <details>
 <summary>JSON Schema</summary>
@@ -105,6 +120,61 @@ wherever it's written, and another type's `column` is a different one.
 
 Attributes at a block's top level belong to the root, as `pages` does in the
 `@target` schema at the top.
+
+## Family
+
+A family names a set of node types, its members, as CSS's `font-family` names a
+set of fonts. `family` after its name declares one, in a source or target
+schema, at its top level only:
+
+```text
+<family> =
+NAME ── family ──┬─ { ──┬───────────────────┬── } ─┬──▶
+                 │      ╰─┬─ <node-type> ─┬─╯      │
+                 │        ▲               ▼        │
+                 │        ╰───────────────╯        │
+                 ╰─ ; ─────────────────────────────╯
+
+```
+
+| Nonterminal   | Defined in              |
+| ------------- | ----------------------- |
+| `<node-type>` | [Node type](#node-type) |
+
+```css
+@target schema {
+  panel family {
+    data-panel { content: component; }   /* defined here */
+    data-container;                      /* defined elsewhere */
+  }
+
+  component family {
+    panel;                               /* a family: its members count too */
+    text { value: string; }
+  }
+}
+```
+
+A node type defined in a family keeps its own name, `data-panel`, and a block
+inside it stays inline, e.g. `data-table--column`. A bare name is a node type
+defined elsewhere, or another family, whose members then count as this one's.
+Families and node types share one namespace, so a name is
+[one or the other](errors.md#family-conflict).
+
+Blocks merge by key, as node types do, so a later sheet adds members, and a
+node type sits in every family naming it:
+
+```css
+@target schema {
+  component family { my-text { value: string; } }   /* an app adds a member */
+}
+```
+
+A family is membership only: it holds no attributes, its members inherit
+nothing, and no family is defined in it, another one taking part only by its
+bare name. Its block may stay empty, `component family { }` as
+`component family;`, but a family still empty once every sheet merges is an
+[error](errors.md#empty-family).
 
 ## JSON Schema
 

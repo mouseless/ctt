@@ -98,12 +98,20 @@ tree            ::= ( "@source" | "@target" ) "tree" JSON-OBJECT ;
 
 /* A schema in place: block syntax, or JSON Schema when the first token is a
    STRING, the whole block then JSON. */
-schema          ::= ( "@source" | "@target" ) "schema" ( schema-block | JSON-OBJECT ) ;
+schema          ::= ( "@source" | "@target" ) "schema" ( top-block | JSON-OBJECT ) ;
+/* Only a schema's top level declares families. */
+top-block       ::= "{" ( attribute | node-type | family )* "}" ;
 schema-block    ::= "{" ( attribute | node-type )* "}" ;
 /* A node type is a block of its attributes; one written inside another
    belongs to it, and rules name it after both: `column` inside `data-table` is
-   `data-table--column`. A bare name, `number;`, is an empty one. */
+   `data-table--column`. A bare name, `number;`, adds nothing: it takes the
+   kind its name has elsewhere, else it's an empty node type, inline inside
+   another's block. */
 node-type       ::= NAME ( schema-block | ";" ) ;
+/* A family is a set of node types: one defined in it keeps its own name, and
+   a bare name is a node type defined elsewhere or another family, whose
+   members count too. Families and node types share one namespace. */
+family          ::= NAME "family" ( "{" node-type* "}" | ";" ) ;
 /* A question mark after the type makes it optional. */
 attribute       ::= NAME ":" WS attribute-type [ "?" | collection ] ";" ;
 /* `*` makes a list, `#` a hash. */

@@ -197,6 +197,24 @@ Give each child node its own ID, e.g. an overload its index:
 }
 ```
 
+## `empty-family`
+
+A family with no members once every sheet merges.
+
+```css
+@target schema { component family; }
+```
+
+```text
+main.ctts:1:18: error: family 'component' has no members [empty-family]
+```
+
+Give it a member, in this sheet or a later one:
+
+```css
+@target schema { component family { text; } }
+```
+
 ## `extension-selector`
 
 An extension selector, `.x`, on primitive data, a primitive, a list of them or
@@ -255,6 +273,24 @@ Copy the definition into the document's `$defs`:
   }
 }
 ```
+
+## `family-conflict`
+
+A name declared both as a family and as a node type, as they share one
+namespace.
+
+```css
+@target schema {
+  panel family { data-panel; }
+  panel { title: string; }
+}
+```
+
+```text
+main.ctts:3:3: error: 'panel' is a family, declared at main.ctts:2:3, so it can't be a node type too [family-conflict]
+```
+
+Rename one of them.
 
 ## `generated-id`
 

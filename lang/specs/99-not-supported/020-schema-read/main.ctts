@@ -1,0 +1,11 @@
+/* CASE: A family isn't built yet. */
+
+@import source schema "../../source.schema.json";
+
+@source schema {
+  panel family {
+    parent;
+  }
+
+  component family;
+}

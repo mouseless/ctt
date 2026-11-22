@@ -13,6 +13,7 @@ module Ctt::Parsing
     UNBUILT_TYPES = ["json", "node", "any", "rel"]
     MARK          = "mark"
     REF           = "ref"
+    FAMILY        = "family"
     # `mark` alone is `mark(true)`.
     MARK_DEFAULT = JSON::Any.new(true)
 
@@ -31,6 +32,7 @@ module Ctt::Parsing
       node_types = [] of Syntax::SchemaNodeType
       recovery.statements(open) do
         name = @parsers.token.name
+        refuse_family(name)
         next node_types << parse_node_type(name) if cursor.current.kind.left_brace?
         next node_types << bare_node_type(name) if cursor.accept?(TokenKind::Semicolon)
 
@@ -45,6 +47,14 @@ module Ctt::Parsing
     # `<node-type>`: `class { ... }`
     private def parse_node_type(name : Token) : Syntax::SchemaNodeType
       Syntax::SchemaNodeType.new(name.text, name.position, parse, name.exact)
+    end
+
+    # A `<family>`, `panel family { ... }`, comes later.
+    private def refuse_family(name : Token) : Nil
+      current = cursor.current
+      return unless current.kind.name? && current.text == FAMILY
+
+      raise Diagnostics::NotSupportedError.new(name.position, "#{name.text} #{FAMILY}")
     end
 
     # A bare `<node-type>`, `paginator;`: as `paginator { }`.

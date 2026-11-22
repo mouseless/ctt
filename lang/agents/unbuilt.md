@@ -30,6 +30,11 @@ fenced as `cttl unbuilt`, runs today.
 - in a `@source schema`, inline JSON Schema (a block starting with a string),
   and a node type inside another, named after both: `column` inside `data-table`
   is `data-table--column`
+- families, at a schema's top level,
+  `panel family { data-panel; data-container; }`: members defined in it or
+  named bare, another family's members counting too, blocks merging by key; one
+  still empty once every sheet merges is `empty-family`, and a name both a
+  family and a node type `family-conflict`
 - a schema file's `$` types but `$Mark` and `$Ref`
 - several imported schemas merging by key (today the last wins), and a single
   child node merging key by key

@@ -30,36 +30,20 @@ as given.
 From Families (U16, U8, U15), decided 2026-11-22; `lang/specs/82-families`,
 pending, shows them.
 
-- [ ] **Family blocks** (`schema.md`, the grammar): a family is declared with
-  `family`, in a source or target schema, `panel family { data-panel;
-  data-container; }`, called a family after CSS's `font-family`. Its block holds
-  its members: a node type defined in it, keeping its own name, a block inside
-  that type staying inline, `data-table--column`; or a bare name, a node type
-  defined elsewhere or another family, whose members then count too; families
-  and node types share one namespace. A bare name, anywhere, adds nothing: it
-  takes the kind its name has elsewhere, else it's an empty node type, `number;`
-  as `number { }`; inside a node type's block it's an inline one, `data-table {
-  check; }` giving `data-table--check`; a misspelled one so becomes a new type,
-  accepted, warned only where it causes a problem. Blocks merge by key, so a
-  later sheet adds members and a type sits in several families. A family takes
-  no attributes and no family defined in it; a block may leave it empty,
-  `component family { }` as `component family;`, but a family still empty once
-  every sheet merges is an error. A family is declared only at a schema's top
-  level, never inline in a node type. Membership only, no inheritance.
-- [ ] **Family selectors** (`selector.md`): a type selector naming a family
-  behaves exactly as `:is()` of its members, `panel` as `:is(data-panel,
-  data-container)`.
-- [ ] **Cross-links to families** (`cross-link.md`): a ref or relation may
-  point to a family, `ref(component)`.
+- [ ] **Family selectors**, with Families (`selector.md`): a type selector
+  naming a family behaves exactly as `:is()` of its members, `panel` as
+  `:is(data-panel, data-container)`.
+- [ ] **Cross-links to families**, with Families (`cross-link.md`): a ref or
+  relation may point to a family, `ref(component)`.
 - [ ] **Families in schema files**, with Schema Blocks (`schema.md`'s JSON
   Schema), decided 2026-11-22: a top-level `$def` holding only a `oneOf` of
   `$ref`s is a family, and the export writes one so.
-- [ ] **Family fields** (`attribute.md`, `extension.md`, `collection.md`): a
-  field takes a family by name, `content: component;`, never `any(component)`;
-  `|` stays the only union, inline, a family among its types, `title: string |
-  data;`; a list or hash of a family works as a `node` one does; its nodes carry
-  the type key, each member's schema requiring its own, so a `oneOf` never
-  matches two.
+- [ ] **Family fields**, with Families (`attribute.md`, `extension.md`,
+  `collection.md`): a field takes a family by name, `content: component;`, never
+  `any(component)`; `|` stays the only union, inline, a family among its types,
+  `title: string | data;`; a list or hash of a family works as a `node` one
+  does; its nodes carry the type key, each member's schema requiring its own, so
+  a `oneOf` never matches two.
 
 #### Closing
 

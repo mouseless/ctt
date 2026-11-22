@@ -258,48 +258,98 @@ node types and exports. Open:
   target id, `throwNotFound`, a locatable `child` renamed `childId`), built by
   target rules as nodes with no source
 
-## ctt: Build the Target
+## ctt: Target Schemas
 
-Build the target tree ([transformation.md](lang/transformation.md)):
-`@target schema`, `@map` and `@target` rules, their orders, `content` and `::x`
-ending a selector ([declaration.md](lang/declaration.md#content)), and the
-target's export, and test the UI sheet with real runs, as for the source: the
-exports write the playground's `*.page.json` and `locale.*.json` (baked's
-`ui/playground/.baked/`), in baked's new shape.
+The target's schema and tree, as the source has them
+([schema.md](lang/schema.md), [tree.md](lang/tree.md#target-tree)): `@target
+schema`, `@import target schema`, `@target tree` and `@import target tree`,
+loaded and checked as the source's are, and `target-id`, naming the attribute
+holding a target node's ID, as `source-id` does the source's
+([tree.md](lang/tree.md#id)). No rules yet: a target tree is what its schema,
+files and in-place blocks give.
 
-- make `lang/specs/80-locale` pass, the locale as baked writes it, and take it
-  out of `IGNORED_FIXTURES`; the last item it needs, it also waits for the
-  earlier ones' text functions, `select()` in values, custom properties,
-  `:root`, `#(...)` and export rules
-- a probe gap (2 runs): a query page can't be expressed without `plural()`, and
-  which nodes get a page is unsaid; map rules and the functions settle
-  it, so check the probe's task against them
-- done with their trace, as for relations, per rule and node, and `inspect map`
-  and `inspect target` reading it, headed as
-  [inspect.md](docs/inspect.md#the-target) shows, the source line's parentheses
-  gray on a terminal
+## ctt: Families
+
+Families, in target and source schemas alike
+([schema.md](lang/schema.md#family)): `panel family { data-panel;
+data-container; }` at a schema's top level, its members node types defined in it
+or bare names, another family's members counting too; families and node types
+sharing one namespace, `family-conflict`; blocks merging by key, so a later
+sheet adds members and a type sits in several families; membership only, no
+attributes or inheritance; a family still empty once every sheet merges,
+`empty-family`. A bare name adds nothing, taking the kind its name has
+elsewhere, else an empty node type, inline inside a node type's block. Cases in
+`02-schema`'s `2xx`; `lang/specs/82-families` passes with ctt: Target Rules.
+
+## ctt: Map Rules
+
+Build the target tree ([transformation.md](lang/transformation.md)), on ctt:
+Target Schemas: `@map` rules filling a target node's lists with source nodes,
+each item attached to its source ([target.md](lang/target.md#map-rules)), the
+tree built depth first, a required child node built by itself on its parent's
+source, and orders on map rules.
+
 - the build and configure phases apart per node: the source runs them as one
   list of steps sorted by tier, then phase (`Layers#value`); the target builds
   each node, its subtree, then configures it
   ([transformation.md](lang/transformation.md#target-tree)), so `Program` needs
   them apart
-- built in the shape the speed work needs
-  ([speed.md](docs/speed.md)): selectors matched top-down
-  through one automaton, each node's context state and key known on entering
-  it, even before a cache uses them
-- `content()` reading a target's source, on what ctt: Calls built for the
-  source
-- mapped values and hash maps, as [target.md](lang/target.md#values) has them
-- `target-id`, naming the attribute holding a target node's ID, as `source-id`
-  does the source's ([tree.md](lang/tree.md#id))
+- built in the shape the speed work needs ([speed.md](docs/speed.md)): selectors
+  matched top-down through one automaton, each node's context state and key
+  known on entering it, even before a cache uses them
+- done with their trace, as for relations, per rule and node, and `inspect map`
+  reading it, headed as [inspect.md](docs/inspect.md#the-target) shows, the
+  source line's parentheses gray on a terminal
+
+## ctt: Target Rules
+
+`@target` rules ([target.md](lang/target.md#target-rules)): giving node types to
+`node` attributes and list items, configuring primitives, `content` and `::x`
+ending a selector ([declaration.md](lang/declaration.md#content)), and
+`content()` reading a target's source, on what ctt: Calls built for the source.
+
+- their trace, and `inspect target` reading it, as `inspect map` does
+- a probe gap (2 runs): a query page can't be expressed without `plural()`, and
+  which nodes get a page is unsaid; map rules and the functions settle it, so
+  check the probe's task against them
 - settle then: the error a target rule's `remove(select(...))` gives, since only
-  source and map rules take it; and whether a language no rule added a key for
-  writes `{}` or no file ([examples](lang/examples/README.md#locale))
+  source and map rules take it
+
+## ctt: Mapped Values
+
+Values and hash maps given to a target node's lists, as
+[target.md](lang/target.md#values) has them: a position per value or node,
+attached to it and filled by a target rule's `content:`, `required-missing` when
+none does, and a node per hash entry, its key the ID and `content()` its value.
+
+- settle then: whether a language no rule added a key for writes `{}` or no file
+  ([examples](lang/examples/README.md#locale))
+
+## ctt: Target Export
+
+The target tree's export ([export.md](lang/export.md)), and the UI sheet tested
+with real runs, as for the source: the exports write the playground's
+`*.page.json` and `locale.*.json` (baked's `ui/playground/.baked/`), in baked's
+new shape.
+
+- make `lang/specs/80-locale` pass, the locale as baked writes it, and take it
+  out of `IGNORED_FIXTURES`; the last item it needs, it also waits for the
+  earlier ones' text functions, `select()` in values, custom properties,
+  `:root`, `#(...)` and export rules
 - additional:
   - allow import to import a file into an existing root path. idea is, to allow
     cttt to import what it exports. for instance, the export can export per
     page, but import can't import multi page json files into a tree under pages
     attribute
+
+## ctt: Target Selectors
+
+Target spefici selector list ([selector.md](lang/selector.md)):
+
+- `:target-is()` and `:target-not()`, a path matched against a target node's
+  own ancestors (`button:target-not(form-page *)`), `target-only-selector` on a
+  source node; `:is()`, `:not()` and `:has()` read the source on a target too
+  ([On a target](lang/selector.md#on-a-target))
 
 ## ctt: Heavy Probe
 
