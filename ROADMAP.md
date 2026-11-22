@@ -172,10 +172,10 @@ which gains a number then, counting from 1, past the end last.
 ## ctt: Schema Blocks
 
 The rest of a `@source schema` block ([schema.md](lang/schema.md)): inline JSON
-Schema, inline node types (one inside another, or nested in its `$defs`, named
-`data-table--column`), and every imported schema merging by key in require
-order, the last one winning today; a single child node in several trees merging
-key by key ([tree.md](lang/tree.md#merging)).
+Schema, a node type written inside another, named `data-table--column`, and
+every imported schema merging by key in require order, the last one winning
+today; a single child node in several trees merging key by key
+([tree.md](lang/tree.md#merging)).
 
 ## ctt: Export Rules
 

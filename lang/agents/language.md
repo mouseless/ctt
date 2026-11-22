@@ -243,10 +243,10 @@ a type its attribute doesn't take, from a rule or a tree, is `type-mismatch`:
 node, in a ref or in `remove()`; `first()` of it gives one, none on no match.
 `remove(...)` takes strings, numbers, names, `select()` and `var()` out of a
 list; `append(...)` adds strings, numbers, names and `var()` at its end.
-`attr(x)` reads the node's attribute as earlier orders left it, a generated ID
-too, `attr(x, fallback)` the fallback without one; a hash reads as its values
-where a list goes, and `keys(attr(x))` gives its keys, in order. Wrong arguments
-fail at the call, `call-failed`.
+`attr(x)` reads the node's attribute as the rules that ran before it left it, a
+generated ID too, `attr(x, fallback)` the fallback without one; a hash reads as
+its values where a list goes, and `keys(attr(x))` gives its keys, in order.
+Wrong arguments fail at the call, `call-failed`.
 
 ## Export
 
@@ -284,8 +284,9 @@ A build of its own sheets needs no layers.
 - `!` goes before `{` on an at-rule, a rule or a node, or before a declaration's
   `;`; deeper orders take what they leave out. On a rule, it covers every
   selector of its list: `type#a, type#b !override { ... }`. Parts, each
-  optional: a tier, a level, an offset: `min`, `max`, `absolutemin`,
-  `absolutemax`, `+10`, or both (`max-5`), within ±5000 (`order-out-of-bounds`).
+  optional, in that order (`invalid-order` otherwise): a tier, a level, an
+  offset: `min`, `max`, `absolutemin`, `absolutemax`, `+10`, or both
+  (`max-5`), within ±5000 (`order-out-of-bounds`).
   Several go together, a tier and an offset in `rank: 2 !main max;`, and
   `!global +5` ignores tier, phase and level.
 - A name alone is a tier or a level by the axis it's defined on, the built-ins

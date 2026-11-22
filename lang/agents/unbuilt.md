@@ -126,8 +126,8 @@ ancestors, each one's subtype selectors reading its source; `~` there is
 A case conversion splits a name into words where its case changes, or a `-`, `_`
 or space comes: `title("ChangeQuantity")` is `"Change Quantity"`. A text
 function applied to a list maps over it, and `words()` and `split()` flatten.
-`attr()` reads what earlier orders left, so `aliases: lowercase(attr(aliases));`
-rewrites a list in place.
+`attr()` reads what the rules that ran before it left, so `aliases:
+lowercase(attr(aliases));` rewrites a list in place.
 
 ### Custom properties
 

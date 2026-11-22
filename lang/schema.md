@@ -3,9 +3,9 @@
 > [!WARNING]
 >
 > Not built yet: target schemas, families; in `@source schema`, inline JSON
-> Schema, inline node types (one inside another, or nested in its `$defs`) and
-> attributes other than primitives, literals, lists of them, marks, child nodes
-> and refs; and several imported schemas merging, the last one winning instead.
+> Schema, a node type written inside another, unions, enums, `json`, `node`,
+> `any` and relations; and several imported schemas merging, the last one
+> winning instead.
 
 A schema is a tree's shape: its node types, and the attributes each type's nodes
 have. This page covers node types, families and schema files, leaving attribute

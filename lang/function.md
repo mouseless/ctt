@@ -8,8 +8,9 @@
 > in a ref or `remove()`.
 
 A [value](declaration.md#values) can call a function. Functions are the
-language's own, and sheets never define them; `cttt check` checks their names
-without the tree, and wrong arguments [fail](errors.md#call-failed) at the
+language's own, and sheets never define them; `cttt check` checks their names,
+how many arguments they take and the argument types the schema shows, without
+the tree, and a value only the tree gives [fails](errors.md#call-failed) at the
 call:
 
 ```text
@@ -109,9 +110,9 @@ join(attr(texts), ", ")   /* "Ligne, Facture" */
 
 > [!NOTE]
 >
-> `attr()` reads an attribute as earlier [orders](layer.md#run-flow) left it,
-> never its own rule's write, so a rule giving the attribute it reads rewrites
-> it in place, a list too:
+> `attr()` reads an attribute as the rules that ran before it left it, in
+> [run order](layer.md#run-flow), never its own rule's write, so a rule giving
+> the attribute it reads rewrites it in place, a list too:
 >
 > ```css
 > @source {
@@ -179,7 +180,7 @@ move ── ( ── <id> ── , ──┬── first ───────�
                          ├── last ─────────────────────┤
                          ├── after ── ( ── <id> ── ) ──┤
                          ├── before ── ( ── <id> ── ) ─┤
-                         ╰── NUMBER ───────────────────╯
+                         ╰── INDEX ────────────────────╯
 
 <id> =
 ──┬── STRING ──────┬──▶

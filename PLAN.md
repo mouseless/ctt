@@ -26,9 +26,6 @@ as given.
 
 #### Closing
 
-- [ ] **Lang versus corpus**: the spec versus corpus gate on the running cases,
-  read-only probes reading only the pages in `lang/` and the cases in
-  `lang/specs/`, findings reported first.
 - [ ] **Missing cases**: a probe run finding cases the current build should
   have, without adding new specs; it may find bugs too.
 - [ ] **Grammar probe**: a run per its

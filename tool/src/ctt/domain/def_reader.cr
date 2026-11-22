@@ -43,17 +43,18 @@ module Ctt::Domain
       target = entry(property).try { |item| local_name(item) }
       @children << {field, target} if target && @names.includes?(target)
       entry(property).try { |item| types(item[Schema::TYPE]?) }.try { |types| @items[field] = types }
-      # A collection's default is always empty, of values or of child
-      # nodes: `[]`, or `{}` for a hash of values, while a hash of child
-      # nodes is a list until it's exported.
-      @defaults[field] = JSON::Any.new([] of JSON::Any) if @items.has_key?(field) || target
+      empty_collection(field, property, target).try { |empty| @defaults[field] ||= empty }
       @hashes << field if hash_entry(property)
-      @defaults[field] = JSON::Any.new({} of String => JSON::Any) if hash_entry(property) && !target
       local_name(property).try { |single| @nodes[field] = single if @names.includes?(single) }
     end
 
-    # A family, a `$def` holding a `oneOf` of its members' `$ref`s, comes
-    # later.
+    # A hash of child nodes is a list until it's exported.
+    private def empty_collection(field : String, property : JSON::Any, target : String?) : JSON::Any?
+      return JSON::Any.new({} of String => JSON::Any) if hash_entry(property) && !target
+
+      JSON::Any.new([] of JSON::Any) if @items.has_key?(field) || target
+    end
+
     private def refuse_family : Nil
       return unless @json[Schema::ONE_OF]?
 

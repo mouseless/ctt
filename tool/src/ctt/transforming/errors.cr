@@ -72,8 +72,13 @@ module Ctt::Transforming
     end
   end
 
+  # The names don't fit once the layers are known: `!main derived`.
+  abstract class InvalidOrderError < Diagnostics::SheetError
+    CODE = "invalid-order"
+  end
+
   # `!main derived`, `!override infra`: an order's second tier or level.
-  sheet_error SecondLayerError < Diagnostics::SyntaxError, axis : String, name : String,
+  sheet_error SecondLayerError < InvalidOrderError, axis : String, name : String,
     message: "one #{axis} is enough; '#{name}' is the second"
   # Subtype selectors after an attribute holding a value, at the first;
   # `held` as for `ExtensionSelectorError`.
@@ -86,7 +91,7 @@ module Ctt::Transforming
     message: "'#{field}' takes one #{node_type}, not #{nodes.size}: " \
              "#{nodes.join(", ") { |node| "'#{node.shown_ref_id}'" }}"
   # `!override derived`
-  sheet_error TierAfterLevelError < Diagnostics::SyntaxError, message: "the tier goes before the level"
+  sheet_error TierAfterLevelError < InvalidOrderError, message: "the tier goes before the level"
   # Several values where one is expected, at the first.
   located_error TooManyValuesError, field : String, count : Int32, node : Domain::Node,
     message: "'#{field}' takes one value, not #{count}, on #{node.node_type.keyword} '#{node.shown_ref_id}'"

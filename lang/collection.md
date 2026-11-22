@@ -100,8 +100,9 @@ empties the list.
 }
 ```
 
-A schema file requiring a list starts it `[]`, its `default` aside. A list of
-child nodes is written by its entries instead, as [below](#child-nodes).
+A schema file requiring a list starts it with its `default`, else `[]`, and
+`auto` gives the same. A list of child nodes is written by its entries instead,
+as [below](#child-nodes).
 
 ### Hash
 
@@ -114,8 +115,8 @@ a `/` among them too:
 ```
 
 A schema file declares a hash as an object, its `additionalProperties` the
-entries' type, and one requiring it starts it `{}`, its `default` aside. `auto`
-and `empty` give a hash `{}`, and `none` removes it.
+entries' type, and one requiring it starts it with its `default`, else `{}`.
+`auto` gives the same, `empty` gives `{}`, and `none` removes it.
 
 A rule writes a hash by its [entries](declaration.md), each a key, then its
 value, commas between them. An entry adds its key, or renews it where it

@@ -1,4 +1,4 @@
-/* CASE: A list starts empty only where a schema file requires it, and a rule's values replace it, the last write winning, a value given twice kept twice; a hash keeps its keys as written, starts empty as a list does, and an entry adds or renews its key, keeping the rest. */
+/* CASE: A list a schema file requires starts with its default, else empty, and a rule's values replace it, the last write winning, a value given twice kept twice; a hash keeps its keys as written, starts as a list does, and an entry adds or renews its key, keeping the rest. */
 
 @import source schema "./source.schema.json";
 
@@ -32,7 +32,7 @@
     codes: 1;
   }
 
-  parent { tags: auto; }   /* a list's default is empty, wherever it's declared */
+  parent { tags: auto; }   /* the file's default */
 
   parent {   /* replaces the lists above; commas give several, in order */
     aliases: "Second", "First", "Tree", "First";

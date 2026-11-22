@@ -87,10 +87,11 @@ class { aliases: "Sale", "Purchase"; }
 
 ## `call-failed`
 
-A call that fails, such as a function given a value it can't take, or one
-giving a [hash](collection.md#hash) entry's key anything but text, none
-included, as it runs, or `append()` or `remove()` on an attribute that isn't a
-list, as the rules are checked. The message names the call and the value.
+A call that fails: given too many or too few arguments, or one of a type the
+schema already shows, as the rules are checked, as is `append()` or `remove()`
+on an attribute that isn't a list; given a value only the tree shows, such as a
+[hash](collection.md#hash) entry's key that isn't text, none included, as it
+runs. The message names the call and the value.
 
 ```css
 class { title: title(attr(rank)); }
@@ -351,6 +352,26 @@ node with:
 ```css
 class#order { tags: "new"; }
 ```
+
+## `invalid-order`
+
+An order whose names don't fit once the layers are known: two tiers, two
+levels, or a level before its tier. The run reports it with
+[`unknown-name`](#unknown-name), as it checks the rules.
+
+```css
+class !main derived { entity: auto; }
+class !override infra { entity: auto; }
+class !override derived { entity: auto; }
+```
+
+```text
+main.ctts:1:13: error: one tier is enough; 'derived' is the second [invalid-order]
+main.ctts:2:17: error: one level is enough; 'infra' is the second [invalid-order]
+main.ctts:3:17: error: the tier goes before the level [invalid-order]
+```
+
+Write a tier, then a level: `!derived infra`.
 
 ## `invalid-export-path`
 
@@ -1028,10 +1049,10 @@ locale { texts: "Order Line" "Ligne"; }
 
 ## `unexpected-character`
 
-A character the language has no use for, e.g. `'`, or an uppercase letter in a
-name outside backticks. It ends its sheet, as an unclosed string or comment
-does: the errors before it stand, and nothing it
-leaves open is one.
+A character the language has no use for, e.g. `'`, an uppercase letter in a
+name outside backticks, or a `-` starting a name, as in `-flag`. It ends its
+sheet, as an unclosed string or comment does: the errors before it stand, and
+nothing it leaves open is one.
 
 ```css
 class { title: 'Order'; }

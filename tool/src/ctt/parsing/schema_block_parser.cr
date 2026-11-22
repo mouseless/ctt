@@ -49,7 +49,6 @@ module Ctt::Parsing
       Syntax::SchemaNodeType.new(name.text, name.position, parse, name.exact)
     end
 
-    # A `<family>`, `panel family { ... }`, comes later.
     private def refuse_family(name : Token) : Nil
       current = cursor.current
       return unless current.kind.name? && current.text == FAMILY

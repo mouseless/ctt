@@ -41,8 +41,10 @@ index ── : ── <position> ── ; ──▶
   ├─ last ────────────────────────┤
   ├─ after ── ( ── <value> ── ) ──┤
   ├─ before ── ( ── <value> ── ) ─┤
-  ╰─ NUMBER ──────────────────────╯
+  ╰─ INDEX ───────────────────────╯
 ```
+
+`INDEX` is a whole number from 1.
 
 | Nonterminal | Defined in                           |
 | ----------- | ------------------------------------ |
@@ -61,8 +63,8 @@ index ── : ── <position> ── ; ──▶
 ```
 
 An index is a position, as [`insert()`](function.md#insert)'s is: `first`,
-`last`, `after()` or `before()` another entry, or a number, its place among the
-entries placed so far, counting from 1, past the end last. An entry with no
+`last`, `after()` or `before()` another entry, or a whole number from 1, its
+place among the entries placed so far, past the end last. An entry with no
 index goes last.
 
 Any sheet adds to either axis, in require order, and can place the built-in
@@ -78,8 +80,9 @@ axes is an [error](errors.md#layer-on-both-axes).
 ## Orders
 
 An order is a tier, a level and an offset, in that order, each optional but
-one at least, separated by spaces, written after `!`. Below, `NAME` is a tier
-or a level, built in or `@layer`'s, and `NUMBER` a whole number:
+one at least, separated by spaces, written after `!`; two tiers, two levels or
+a level before its tier is an [error](errors.md#invalid-order). Below, `NAME`
+is a tier or a level, built in or `@layer`'s, and `NUMBER` a whole number:
 
 ```text
 <order> =

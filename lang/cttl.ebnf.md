@@ -12,7 +12,7 @@ A token's character class is a quoted name, such as `"a-z"` or
 `"any but line end"`, as mermaid draws no class.
 
 Between tokens, whitespace and comments are skipped, except where a rule names
-`WS`, in two places, and before a call's `(`:
+`WS`, in two places, before a call's `(`, and after a selector's marker:
 
 - Between two compound selectors, whitespace is the descendant combinator:
   `page.query ::title` is not `page.query::title`.
@@ -22,6 +22,8 @@ Between tokens, whitespace and comments are skipped, except where a rule names
 - A call's `(` follows its name with no whitespace, as CSS's function token
   does: `attr(name)` is a call, and `attr (name)` an error, `mark()`, `ref()`,
   `after()` and `match()` too.
+- A name follows `#`, `.` and `::` with no whitespace, as in CSS: `class#order`
+  is an ID selector, and `class# order` an error.
 
 ```mermaid
 railroad-ebnf-beta
@@ -59,7 +61,7 @@ entries         ::= "{" ( NAME "{" [ index ] "}" )* "}" ;
 index           ::= "index" ":" WS position ";" ;
 /* A place in a list: first, last, after() or before() an item it holds, or a
    number, counting from 1, past the end last; an entry's index or insert()'s. */
-position        ::= "first" | "last" | ( "after" | "before" ) "(" value ")" | NUMBER ;
+position        ::= "first" | "last" | ( "after" | "before" ) "(" value ")" | INDEX ;
 
 /* Trees */
 
@@ -271,9 +273,10 @@ item            ::= STRING | NUMBER | NAME ;
    those whose arguments aren't all values have their own rule: `select()` takes
    selectors, `append()` items and `var()`, `remove()` items, `select()` and
    `var()`, `move()` an item by text or ID, then where it goes, and `attr()` an
-   attribute's name, `of` a node, then a fallback. Any
-   other NAME parses as a call, and is a build error with a "did you mean" hint,
-   not a syntax error. */
+   attribute's name, `of` a node, then a fallback. Any other NAME parses as a
+   call, and is a build error with a "did you mean" hint, not a syntax error.
+   A function's rule shows the arguments it takes; too many or too few still
+   parse, and fail as `call-failed`. */
 call            ::= select | append | remove | move | attr | var | content | item-of | key
                   | value-of
                   | case | plural | singular | words | split | replace | replace-all
@@ -286,7 +289,7 @@ append          ::= "append" "(" ( item | var ) ( "," ( item | var ) )* ")" ;
 remove          ::= "remove" "(" ( item | select | var ) ( "," ( item | select | var ) )* ")" ;
 /* `move()`'s places are a position's, an item named the same way. */
 move            ::= "move" "(" id "," ( "first" | "last"
-                    | ( "after" | "before" ) "(" id ")" | NUMBER ) ")" ;
+                    | ( "after" | "before" ) "(" id ")" | INDEX ) ")" ;
 /* An item by its value, key or ID, exactly, or a node by `#` as a selector
    finds it: `#get-drafts`. */
 id              ::= STRING | "#" NAME ;
@@ -343,6 +346,8 @@ ESCAPED         ::= "backslash" "any but line end" ;
 CUSTOM-NAME     ::= "--" NAME ;
 STRING          ::= '"' ( "any but double quote or backslash" | "backslash" "any but line end" )* '"' ;
 NUMBER          ::= [ "-" ] "0-9"+ [ "." "0-9"+ ] ;
+/* A whole number from 1. */
+INDEX           ::= "1-9" "0-9"* ;
 COMMENT         ::= "/" "*" ( "any but star" | "*"+ "any but star or slash" )* "*"+ "/"
                   | "//" "any but line end"* ;
 WS              ::= ( "space, tab or line end" | COMMENT )+ ;

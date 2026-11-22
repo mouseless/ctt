@@ -53,12 +53,14 @@ comes. A tree is [exported](export.md) as the run leaves it.
 A tree loads through its schema. An attribute the schema doesn't declare is
 never read into it, so no selector, rule or merge sees it, and no export writes
 it; a value of a type its attribute doesn't take is a [build
-error](errors.md#type-mismatch), and a `null` is missing:
+error](errors.md#type-mismatch), and a `null` attribute is missing, while a
+`null` item in a list is an error:
 
 ```css
 @source tree { "classes": [{ "id": "Order", "extra": "dropped" }] }  /* class declares no extra */
 @source tree { "classes": [{ "id": "Order", "rank": "high" }] }      /* rank: number; an error */
 @source tree { "classes": [{ "id": "Order", "rank": null }] }        /* no rank */
+@source tree { "classes": [{ "id": "Order" }, null] }                /* an error */
 ```
 
 ## ID

@@ -5,17 +5,17 @@ expected:
   column: 11
   severity: error
   message: unknown tier or level 'derive'; did you mean 'derived'?
-- code: syntax-error
+- code: invalid-order
   file: main.ctts
   line: 9
   column: 16
   message: one tier is enough; 'derived' is the second
-- code: syntax-error
+- code: invalid-order
   file: main.ctts
   line: 10
   column: 20
   message: one level is enough; 'infra' is the second
-- code: syntax-error
+- code: invalid-order
   file: main.ctts
   line: 11
   column: 20

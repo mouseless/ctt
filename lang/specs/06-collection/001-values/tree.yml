@@ -5,8 +5,8 @@ expected:
     - id: Listed
       aliases: [Second, First, Tree, First]
       codes: [2, 1]
-      tags: []
-      listed: []
+      tags: ["y"]
+      listed: ["x"]
       written:
         Spaced Key: renewed
         with/slash: b
@@ -16,4 +16,5 @@ expected:
         "on": true
       defaulted: {}
       emptied: {}
-      requiredHash: {}
+      requiredHash:
+        key: value
