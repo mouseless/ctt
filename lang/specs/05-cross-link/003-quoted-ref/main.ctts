@@ -1,4 +1,4 @@
-/* CASE: A ref's value names an ID holding a dot as it is, and one holding a slash in backticks, as a ref ID does. */
+/* CASE: Ref values name dotted IDs plainly, slashed ones backticked. */
 
 @source schema {
   parents: parent*;

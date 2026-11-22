@@ -26,8 +26,13 @@ as given.
 
 #### Closing
 
-- [ ] **Missing cases**: a probe run finding cases the current build should
+- [x] **Missing cases**: a probe run finding cases the current build should
   have, without adding new specs; it may find bugs too.
+  Run 2026-11-23; bugs one by one for a decision, then missing cases in bulks.
+  Missing cases:
+  - 01-tree: hash entries holding their parent under a multi-word type
+  - 04-extension: a later rule filling a required attribute a block or `auto`
+    left out
 - [ ] **Grammar probe**: a run per its
   [README](misc/evals/grammar-probe/README.md), its gaps added here.
 - [ ] **Performance**: `make bench`, compared with `docs/speed.md`, any slowdown

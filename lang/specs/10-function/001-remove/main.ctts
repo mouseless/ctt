@@ -1,4 +1,4 @@
-/* CASE: `remove()` takes values out of a list, if the node has one. */
+/* CASE: `remove()` takes values out of a list, if any. */
 
 @import source schema "../../source.schema.json";
 

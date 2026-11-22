@@ -1,4 +1,4 @@
-/* CASE: A selector reads the ID generated for a node type declaring none. */
+/* CASE: Selectors read IDs generated for types declaring none. */
 
 @import source schema "./source.schema.json";
 

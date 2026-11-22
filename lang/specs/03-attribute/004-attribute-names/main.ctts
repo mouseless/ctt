@@ -1,4 +1,4 @@
-/* CASE: An attribute's kebab name finds its field however it's written; backticks write it exactly. */
+/* CASE: An attribute's kebab name finds its field however it's written. */
 
 @import source schema "./source.schema.json";
 

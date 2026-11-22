@@ -1,4 +1,4 @@
-/* CASE: A rule takes the parts of its order it leaves out from its at-rule. */
+/* CASE: A rule inherits omitted order parts from its at-rule. */
 
 @require "../../layers";
 

@@ -1,4 +1,4 @@
-/* CASE: A tree's hash key can't repeat an ID its node holds elsewhere. */
+/* CASE: A tree's hash key can't repeat an ID held elsewhere. */
 
 @source schema {
   parents: parent*;

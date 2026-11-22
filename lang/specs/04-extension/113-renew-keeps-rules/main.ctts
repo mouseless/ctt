@@ -1,4 +1,4 @@
-/* CASE: Renewing a child node drops what the tree held for it, never what rules gave it. */
+/* CASE: Renewing a child node drops tree values, never rule values. */
 
 @source schema {
   parents: parent*;

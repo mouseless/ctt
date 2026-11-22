@@ -1,4 +1,4 @@
-/* CASE: A name where a value goes is unquoted text, alone or in a list. */
+/* CASE: A name where a value goes is unquoted text. */
 
 @import source schema "../../source.schema.json";
 

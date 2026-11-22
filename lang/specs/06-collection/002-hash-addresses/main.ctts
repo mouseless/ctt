@@ -1,4 +1,4 @@
-/* CASE: A hash's entries are pseudo-nodes `#` finds by key as by ID, from the hash or its node; only rules naming the key miss them, and declarations skip them. */
+/* CASE: `#` finds a hash's entries by key, as by ID. */
 
 @import source schema "../../source.schema.json";
 

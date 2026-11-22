@@ -1,4 +1,4 @@
-/* CASE: A rule selecting a child node, by a space, `>` or its attribute, edits it. */
+/* CASE: A rule selecting a child node edits it. */
 
 @source schema {
   parents: parent*;

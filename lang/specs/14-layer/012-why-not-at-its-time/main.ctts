@@ -1,4 +1,4 @@
-/* CASE: A miss judges a rule as it ran, not as the tree ends. */
+/* CASE: A miss judges a rule as it ran. */
 
 @require "../../layers";
 

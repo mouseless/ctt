@@ -1,4 +1,4 @@
-/* CASE: A `::x` step names an attribute its node type, or some node type, declares. */
+/* CASE: A `::x` step names an attribute some node type declares. */
 
 @source schema {
   parents: parent*;

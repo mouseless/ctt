@@ -1,4 +1,4 @@
-/* CASE: A tree import's block places each file it reads, keyed by what its wildcards matched, and files landing on one key merge. */
+/* CASE: An import block places each file by its wildcard matches. */
 
 @source schema {
   locales: locale#;

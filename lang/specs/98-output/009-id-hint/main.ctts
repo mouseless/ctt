@@ -1,4 +1,4 @@
-/* CASE: `--id` finds a node by its ref ID, and says when none has it, hinting at a selector that starts with one or steps to a child node; a selector matching nothing hints at `--id` when it's a ref ID. */
+/* CASE: `--id` finds a node by ref ID, hinting otherwise. */
 
 @source schema {
   parents: parent*;

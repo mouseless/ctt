@@ -1,4 +1,4 @@
-/* CASE: A declaration fits its attribute: a node's block on a node, a value on data. */
+/* CASE: A declaration fits its attribute: blocks on nodes, values elsewhere. */
 
 @source schema {
   parents: parent*;

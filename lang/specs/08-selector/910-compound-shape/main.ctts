@@ -1,4 +1,4 @@
-/* CASE: A compound selector can't be empty or go on past a pseudo-node. */
+/* CASE: A compound selector can't be empty or pass a pseudo-node. */
 
 @import source schema "../../source.schema.json";
 

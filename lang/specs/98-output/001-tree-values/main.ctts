@@ -1,4 +1,4 @@
-/* CASE: An answer shows the tree's values, what rules gave, and why rules missed. */
+/* CASE: An answer shows the tree's values, rule writes and misses. */
 
 @source schema {
   parents: parent*;

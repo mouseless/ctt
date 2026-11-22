@@ -1,4 +1,4 @@
-/* CASE: `error` is an attribute's name like any other; only `@error` fails a build. */
+/* CASE: `error` is an attribute name like any other. */
 
 @source schema {
   pages: page*;

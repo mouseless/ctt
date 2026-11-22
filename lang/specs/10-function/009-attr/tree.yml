@@ -3,6 +3,7 @@ expected:
   source:
     parents:
     - id: Named
+      aliases: [only]
       name: first
       copy: first
       fallback: first
@@ -16,6 +17,13 @@ expected:
         key-of-id-value: Named
       hashKeys: [key-b, key-a]
       hashValues: [value-b, value-a]
+      copied:
+        own: x
+        key-b: value-b
+        key-a: value-a
+        Named: value-of-id-key
+        key-of-id-value: Named
+      alias: only
       children: []
     - id: Unnamed
       fallback: none
@@ -31,4 +39,10 @@ expected:
         key-of-id-value: Unnamed
       hashKeys: [key-b, key-a]
       hashValues: [value-b, value-a]
+      copied:
+        own: x
+        key-b: value-b
+        key-a: value-a
+        Unnamed: value-of-id-key
+        key-of-id-value: Unnamed
       children: []

@@ -1,4 +1,4 @@
-/* CASE: `attr()` naming an unknown attribute, or giving the wrong type, fails. */
+/* CASE: `attr()` naming an unknown attribute, or mistyped, fails. */
 
 @import source schema "../../source.schema.json";
 

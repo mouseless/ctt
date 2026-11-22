@@ -1,4 +1,4 @@
-/* CASE: Declarations and nested rules count as written: the later one wins. */
+/* CASE: Declarations and nested rules count as written: later wins. */
 
 @import source schema "../../source.schema.json";
 

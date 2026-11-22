@@ -1,4 +1,4 @@
-/* CASE: Every add to a list stands, and each item has its own edits. */
+/* CASE: Every list add stands, and each item has its edits. */
 
 @source schema {
   parents: parent*;

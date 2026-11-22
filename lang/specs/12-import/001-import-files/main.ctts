@@ -1,4 +1,4 @@
-/* CASE: `@import` reads tree files, a comma list and each import merging in the order written. */
+/* CASE: `@import` reads tree files, merging in written order. */
 
 @import source schema "../../source.schema.json";
 

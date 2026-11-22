@@ -1,4 +1,4 @@
-/* CASE: `@export` takes its trees in a block, and a tree's files, as `@import` does. */
+/* CASE: `@export` takes its trees in a block, as `@import` does. */
 
 @import source schema "../../source.schema.json";
 

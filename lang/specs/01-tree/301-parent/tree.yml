@@ -29,3 +29,10 @@ expected:
       - id: Shadow
         parent: Elsewhere
         own: true
+    tables:
+    - id: T
+      cols:
+        a:
+          hit: true
+        b:
+          hit: true

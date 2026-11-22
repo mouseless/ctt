@@ -1,4 +1,4 @@
-/* CASE: A tabbed page has a tab per tab name its actions carry, each holding those actions, and an override moves one to another tab. */
+/* CASE: A tabbed page has a tab per action tab name. */
 
 @require "../../layers";
 

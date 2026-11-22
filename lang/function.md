@@ -2,10 +2,11 @@
 
 > [!WARNING]
 >
-> Not built yet: `attr()`'s `of`, `var()`, `content()` but in an import block,
-> `item()`, `key()`, `move()`, `value()`, the text functions, the list functions
-> but `first()` giving a ref its node and `keys()`, and `select()` anywhere but
-> in a ref or `remove()`.
+> Not built yet: `attr()`'s `of`, `attr()` into a ref, `var()`, `content()` but
+> in an import block, `item()`, `key()`, `move()`, `value()`, the text
+> functions, the list functions but `first()` giving a ref its node and
+> `keys()`, `select()` anywhere but in a ref or `remove()`, and a `select()`
+> giving values.
 
 A [value](declaration.md#values) can call a function. Functions are the
 language's own, and sheets never define them; `cttt check` checks their names,
@@ -525,9 +526,9 @@ first ── ( ── <value> ──┬─────────────�
 ```
 
 `first(list, default)` gives a list's first item, or, when it's empty, the
-default, none without one. Where one value is expected, a list must hold one
-item, or the build [fails](errors.md#too-many-values); `first()` takes one of
-many:
+default, none without one. Where one value is expected, a list gives its one
+item, none when empty, and more [fail](errors.md#too-many-values), as C#'s
+`SingleOrDefault()` does; `first()` takes one of many:
 
 ```css
 first(split("A.B", "."))            /* "A" */

@@ -62,11 +62,10 @@ block counts wherever it stands, after the rules using it too.
 > @import source schema "./source.schema.json";
 > ```
 >
-> A schema can also be [imported](import.md) from a file, the block above then
-> adding to it. Several schemas, imported or written, merge in require order,
-> and within a sheet in the order they're written, by key, and an attribute
-> declared again takes its latest declaration whole: its type, and whether it's
-> required.
+> A schema can also be [imported](import.md) from a file. Several schemas,
+> imported or written, merge in require order, and within a sheet in the order
+> they're written, by key, and an attribute declared again takes its latest
+> declaration whole: its type, and whether it's required.
 
 ## Node type
 

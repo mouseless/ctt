@@ -1,7 +1,6 @@
-/* CASE: A tree value not of its schema type, JSON too, fails, from a file or in place. */
+/* CASE: A tree value not of its schema type fails. */
 
 @import source schema "./source.schema.json";
-@import source tree "./source.json";
 
 @source tree {
   "parents": [
@@ -13,6 +12,9 @@
     { "id": "Items", "children": ["x", null], "single": "x" },
     { "id": "Wrapped", "children": { "id": "C" }, "single": [{ "id": "G" }] },
     { "id": "Keyed", "keyed": [{ "id": "K" }] },
-    { "id": "Values", "keyed": { "K": "x" } }
+    { "id": "Values", "keyed": { "K": "x" } },
+    { "id": "Nulls", "aliases": ["x", null], "texts": { "a": null } }
   ]
 }
+
+@import source tree "./source.json";   /* a file's errors come first */

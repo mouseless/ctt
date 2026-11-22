@@ -42,7 +42,7 @@ module Ctt
     def prepare(relative_to : String = Dir.current, with_tree : Bool = true) : Prepared
       started = Time.instant
       bundle = Loading::Bundle.load(entry, relative_to, libs)
-      Errors.fail(bundle.errors)
+      Errors.fail(bundle.errors, bundle.warnings)
       settings = Loading::Settings.new(bundle.settings, Path[entry].expand.parent)
       sources = Loading::Sources.new(bundle.sources, Path[relative_to].expand, libs, settings.source_id)
       schema, tree = sources.load(with_tree)
@@ -51,7 +51,7 @@ module Ctt
       program = compiler.compile
       @timings[STAGE_PARSE] = bundle.parse_time
       @timings[STAGE_PREPARE] = Time.instant - started - bundle.parse_time
-      Errors.fail(settings.errors + compiler.errors)
+      Errors.fail(settings.errors + compiler.errors, program.warnings)
 
       Prepared.new(program, tree, exports, bundle.sheet_count)
     end

@@ -1,4 +1,4 @@
-/* CASE: `.x` on a ref passes when it points at a node, `.x(subtype-selectors)` when that node passes. */
+/* CASE: `.x` on a ref passes when it points somewhere. */
 
 @source schema {
   parents: parent*;

@@ -1,4 +1,4 @@
-/* CASE: A rule builds, renews or clears a single child node, a built one holding its parent. */
+/* CASE: A rule builds, renews or clears a single child node. */
 
 @source schema {
   parents: parent*;

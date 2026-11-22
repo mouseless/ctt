@@ -1,4 +1,4 @@
-/* CASE: A ref takes a node, never text, and a single one has no empty value. */
+/* CASE: A ref takes a node, never text, and no `empty`. */
 
 @source schema {
   parents: parent*;

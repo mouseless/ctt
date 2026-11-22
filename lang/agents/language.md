@@ -56,7 +56,7 @@ for when a task needs it. It sums up the full spec, which wins on any conflict.
   }`. Nothing else goes in it, a `syntax-error`, and a wildcard the pattern
   lacks is `missing-wildcard`.
 - A comment right above a rule, `/* ... */` or `//` lines, is its reason in
-  diagnostics and `inspect`; consecutive `//` lines join. One on a rule's line
+  `inspect`; consecutive `//` lines join. One on a rule's line
   is just a comment. One above an at-rule is no rule's reason.
 - A space follows a declaration's `:`, as `class:first-child` is a selector.
 - A call's `(` follows its name with no space, as in CSS: `attr (name)`, and

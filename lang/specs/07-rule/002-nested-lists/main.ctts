@@ -1,4 +1,4 @@
-/* CASE: Each parent selector pairs with each nested one, at any depth. */
+/* CASE: Each parent selector pairs with each nested one, any depth. */
 
 @source schema {
   parents: parent*;

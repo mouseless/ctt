@@ -1,4 +1,4 @@
-/* CASE: An index naming no entry warns, and the entry goes last. */
+/* CASE: An index naming no entry warns; the entry goes last. */
 
 @require "../../layers";
 

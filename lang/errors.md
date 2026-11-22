@@ -6,10 +6,10 @@
 > it points at the file, and inside a tree written in place, so it points at its
 > `{`. Invalid JSON points at where it breaks, in a file or in place.
 
-Every error below fails the build, pointing at the rule and, when it has one,
-its reason. A warning uses the same format: a development build
-(`--mode development`, the default) reports it and goes on, and a production
-build (`--mode production`) fails on it.
+Every error below fails the build, pointing at the rule. A warning uses the same
+format: a development build (`--mode development`, the default) reports it and
+goes on, and a production build (`--mode production`) fails on it. A run
+stopping on an error still reports the warnings found before it.
 
 A build runs in stages, and stops after the first one with an error:
 
@@ -94,7 +94,7 @@ on an attribute that isn't a list; given a value only the tree shows, such as a
 runs. The message names the call and the value.
 
 ```css
-class { title: title(attr(rank)); }
+class { codes: keys(attr(name)); }
 class { note: remove("Sale"); }
 class { note: append("Sale"); }
 class { texts: attr(label) "x"; }
@@ -102,18 +102,19 @@ class { texts: attr(rank) "y"; }
 ```
 
 ```text
-main.ctts:1:16: error: 'title()' takes text, not the number 3 of 'rank' [call-failed]
+main.ctts:1:21: error: 'keys()' takes a hash, not a string [call-failed]
 main.ctts:2:15: error: 'remove()' takes items out of a list, and 'note' isn't one [call-failed]
 main.ctts:3:15: error: 'append()' adds items to a list, and 'note' isn't one [call-failed]
 main.ctts:4:16: error: 'attr(label)' gives no key on class 'Order', which has no 'label' [call-failed]
 main.ctts:5:16: error: 'attr(rank)' gives a key, which takes text, not the number 3 [call-failed]
 ```
 
-Give the function what its [section](function.md) says it takes, here text and
-a list, and a key text, a fallback giving it where the attribute may be missing:
+Give the function what its [section](function.md) says it takes, here a hash
+and a list, and a key text, a fallback giving it where the attribute may be
+missing:
 
 ```css
-class { title: title(attr(id)); }
+class { codes: keys(attr(texts)); }
 class { aliases: remove("Sale"); }
 class { aliases: append("Sale"); }
 class { texts: attr(label, attr(id)) "x"; }
@@ -380,12 +381,12 @@ or a glob. Export paths name a file inside `@config`'s `out-dir`
 ([Export](export.md#paths)).
 
 ```css
-@export target tree "../pages.json";
-@export target tree "/pages.json";
-@export target tree "./pages.json";
-@export target tree "*.json";
-@export target tree "pages/";
-@export target tree "pages//a.json";
+@export source tree "../pages.json";
+@export source tree "/pages.json";
+@export source tree "./pages.json";
+@export source tree "*.json";
+@export source tree "pages/";
+@export source tree "pages//a.json";
 ```
 
 ```text
@@ -401,7 +402,7 @@ Name the file inside `out-dir`, and set `out-dir` ([Config](config.md)) to move
 every export:
 
 ```css
-@export target tree "pages.json";
+@export source tree "pages.json";
 ```
 
 ## `invalid-json`
@@ -508,13 +509,12 @@ any other is looked up in each `--lib`, then `CTT_LIB`
 ```css
 @require "./theme.ctts";
 @require "acme/theme";
-@import source schema "./schemas/*.json";
 ```
 
 ```text
 main.ctts:1:10: error: no file './theme.ctts' [missing-file]
 main.ctts:2:10: error: no file 'acme/theme' in the search paths [missing-file]
-main.ctts:3:23: error: no file matches './schemas/*.json' [missing-file]
+hint: add a search path with --lib or CTT_LIB
 ```
 
 Correct the path, relative to the sheet, or add the search path holding it:
@@ -886,7 +886,6 @@ sheet: the errors before it stand, and nothing it leaves open is one.
   class. entity { dangerous: auto; }
   class { ui-route.path: "x"; }
   class::methods.initializer { dangerous: auto; }
-  method:is(class::methods) { dangerous: auto; }
   class {
 }
 ```
@@ -907,7 +906,6 @@ main.ctts:12:3: error: a declaration goes in a rule's block [syntax-error]
 main.ctts:13:10: error: expected a name right after '.' [syntax-error]
 main.ctts:14:19: error: expected ':', found '.' [syntax-error]
 main.ctts:15:17: error: expected '{', found '.' [syntax-error]
-main.ctts:16:18: error: ':is()' ends at a node, not at '::methods' [syntax-error]
 ```
 
 Write what the message expects where it points:
@@ -928,7 +926,6 @@ Write what the message expects where it points:
   class.entity { dangerous: auto; }
   class { ui-route: { path: "x"; } }
   class > method.initializer { dangerous: auto; }
-  method:is(class > *) { dangerous: auto; }
   class {}
 }
 ```
@@ -978,19 +975,19 @@ the node.
 
 ```css
 page { path: "orders", "sales"; }
-class { title: select(> #page-title); }   /* l and texts both hold page-title */
+class { note: attr(aliases); }   /* two aliases */
 ```
 
 ```text
 main.ctts:1:14: error: 'path' takes one value, not 2, on page 'Order' [too-many-values]
-main.ctts:2:16: error: 'title' takes one value, not 2, on class 'Order' [too-many-values]
+main.ctts:2:15: error: 'note' takes one value, not 2, on class 'Order' [too-many-values]
 ```
 
-Give one value, `first()` picking one of a list, or name the hash:
+Give one value, `first()` picking one of a list:
 
 ```css
 page { path: "orders"; }
-class { title: select(::l > #page-title); }
+class { note: first(attr(aliases)); }
 ```
 
 ## `type-mismatch`
@@ -1015,7 +1012,6 @@ or a tree gives it; an integer given a fraction names the fraction.
 column { width: "wide"; }
 page { page-size: 1.5; }
 locale { aliases: remove(1); }
-badge { severity: empty; }
 badge { visible: { text: "x"; } }
 class#order { tags: badge {} }
 class { title: "Order" "s"; }
@@ -1026,11 +1022,10 @@ locale { texts: "Ligne"; }
 main.ctts:1:17: error: 'width' takes a number, not a string [type-mismatch]
 main.ctts:2:19: error: 'page-size' takes an integer, not 1.5 [type-mismatch]
 main.ctts:3:26: error: 'aliases' takes a string, not a number [type-mismatch]
-main.ctts:4:19: error: 'severity' is an enum and has no empty value [type-mismatch]
-main.ctts:5:18: error: 'visible' takes a boolean, not a node [type-mismatch]
-main.ctts:6:21: error: 'tags' takes a tag, not a badge [type-mismatch]
-main.ctts:7:16: error: 'title' takes a string, not a hash entry [type-mismatch]
-main.ctts:8:17: error: 'texts' takes hash entries, not a string [type-mismatch]
+main.ctts:4:18: error: 'visible' takes a boolean, not a node [type-mismatch]
+main.ctts:5:21: error: 'tags' takes a tag, not a badge [type-mismatch]
+main.ctts:6:16: error: 'title' takes a string, not a hash entry [type-mismatch]
+main.ctts:7:17: error: 'texts' takes hash entries, not a string [type-mismatch]
 ```
 
 Give a value of the attribute's type ([Attribute](attribute.md)), and join
@@ -1165,19 +1160,16 @@ text is always quoted.
 
 ```css
 method[id^=get] { dangerous: auto; }
-class { title: orders; }
 ```
 
 ```text
 main.ctts:1:12: error: expected a value, found 'get'; quote text, as in "get" [unquoted-text]
-main.ctts:2:16: error: expected a value, found 'orders'; quote text, as in "orders" [unquoted-text]
 ```
 
 Quote it:
 
 ```css
 method[id^="Get"] { dangerous: auto; }
-class { title: "orders"; }
 ```
 
 ## `write-failed`
@@ -1186,11 +1178,11 @@ A file the run couldn't write, such as an export into a folder it may not write
 to. The message gives the system's reason.
 
 ```css
-@export target tree "pages.json";
+@export source tree "pages.json";
 ```
 
 ```text
-main.ctts:1:21: error: can't write '.ctt/pages.json': permission denied [write-failed]
+main.ctts:1:21: error: can't write '.ctt/pages.json': Permission denied [write-failed]
 ```
 
 Make `out-dir` writable, or set it elsewhere ([Config](config.md)).
@@ -1198,7 +1190,7 @@ Make `out-dir` writable, or set it elsewhere ([Config](config.md)).
 ## `wrong-node-type`
 
 A ref or a relation given a node of another type, or of a type outside the
-family it names.
+family it names, by a rule or a tree.
 
 ```css
 class { label: first(select(method)); }

@@ -1,4 +1,4 @@
-/* CASE: A rule naming no type, `*` after `::x` too, gives what fits each type. */
+/* CASE: A rule naming no type gives what fits each type. */
 
 @source schema {
   parents: parent*;

@@ -1,4 +1,4 @@
-/* CASE: `>` steps to a child only, where a space walks down at any depth. */
+/* CASE: `>` steps to a child; a space walks deeper. */
 
 @source schema {
   parents: parent*;

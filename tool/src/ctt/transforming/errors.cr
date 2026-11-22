@@ -72,7 +72,6 @@ module Ctt::Transforming
     end
   end
 
-  # The names don't fit once the layers are known: `!main derived`.
   abstract class InvalidOrderError < Diagnostics::SheetError
     CODE = "invalid-order"
   end

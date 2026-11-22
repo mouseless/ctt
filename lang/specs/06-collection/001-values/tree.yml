@@ -18,3 +18,4 @@ expected:
       emptied: {}
       requiredHash:
         key: value
+      requiredMarks: {}

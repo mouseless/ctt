@@ -1,4 +1,4 @@
-/* CASE: `::x` steps to the node the attribute `x` holds, a relative selector's from its own node. */
+/* CASE: `::x` steps to the node the attribute `x` holds. */
 
 @source schema {
   parents: parent*;

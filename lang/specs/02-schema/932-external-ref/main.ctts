@@ -1,3 +1,7 @@
-/* CASE: A `$ref` outside its schema's document fails. */
+/* CASE: A file's outside `$ref` fails, with the blocks' errors. */
 
 @import source schema "./source.schema.json";
+
+@source schema {
+  parent { note: strng?; }
+}

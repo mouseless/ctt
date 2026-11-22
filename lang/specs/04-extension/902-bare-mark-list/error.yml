@@ -19,3 +19,8 @@ expected:
   line: 9
   column: 20
   message: "'defaults' is a list of marks and needs a type"
+- code: invalid-type
+  file: main.ctts
+  line: 10
+  column: 13
+  message: "'hashed' is a hash of marks and needs a type"

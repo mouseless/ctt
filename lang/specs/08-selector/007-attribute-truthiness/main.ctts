@@ -1,4 +1,4 @@
-/* CASE: `[x]` is truthiness, failing false, 0, "", an empty list, null and missing; missing fails every matcher. */
+/* CASE: `[x]` is truthiness; missing fails every matcher. */
 
 @source schema {
   parents: parent*;
@@ -9,11 +9,13 @@
     number: number?;
     text: string?;
     list: string*;
+    hash: string#;
     child: child?;
     boolean-truthy: mark?;
     number-truthy: mark?;
     text-truthy: mark?;
     list-truthy: mark?;
+    hash-truthy: mark?;
     child-truthy: mark?;
     number-three: mark?;
     boolean-false: mark?;
@@ -30,8 +32,8 @@
 
 @source tree {
   "parents": [
-    { "id": "Truthy", "boolean": true, "number": 3, "text": "x", "list": ["x"], "child": {} },
-    { "id": "Falsy", "boolean": false, "number": 0, "text": "", "list": [] },
+    { "id": "Truthy", "boolean": true, "number": 3, "text": "x", "list": ["x"], "hash": { "a": "b" }, "child": {} },
+    { "id": "Falsy", "boolean": false, "number": 0, "text": "", "list": [], "hash": {} },
     { "id": "Null", "text": null },
     { "id": "Missing" }
   ]
@@ -42,6 +44,7 @@
   parent[number] { number-truthy: auto; }
   parent[text] { text-truthy: auto; }
   parent[list] { list-truthy: auto; }
+  parent[hash] { hash-truthy: auto; }
   parent[child] { child-truthy: auto; }        /* a child node with no attributes too */
   parent[number=3] { number-three: auto; }      /* numbers and booleans are bare */
   parent[boolean=false] { boolean-false: auto; }

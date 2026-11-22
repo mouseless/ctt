@@ -1,4 +1,4 @@
-/* CASE: `remove(select(...))` takes nodes out of a list: child nodes out of the tree, refs out of the list alone. */
+/* CASE: `remove(select(...))` takes nodes out of a list. */
 
 @source schema {
   parents: parent*;

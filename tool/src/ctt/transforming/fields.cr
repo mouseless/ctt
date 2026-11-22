@@ -22,7 +22,12 @@ module Ctt::Transforming
       return unchanged(step, node, trace) unless value
 
       if (values = value.as_a?) && !node.node_type.items.has_key?(field)
-        return errors << TooManyValuesError.new(step.declaration.value.position, step.name, values.size, node)
+        return unchanged(step, node, trace) if values.empty?
+        if values.size > 1
+          return errors << TooManyValuesError.new(step.declaration.value.position, step.name, values.size, node)
+        end
+
+        value = values.first
       end
 
       if function = step.function
@@ -32,7 +37,8 @@ module Ctt::Transforming
         return unchanged(step, node, trace, value) if result.nil? || result.as_a == held
       end
 
-      given = result || replacing(node, field, value, step.declaration.value.kind.entry?)
+      adds = step.declaration.value.kind.entry? || ValueChecker.computed?(step.declaration)
+      given = result || replacing(node, field, value, adds)
       # Giving a list the values it holds already changes nothing.
       same = node.node_type.items.has_key?(field) && !result && !value.raw.nil? && !value.as_a?.try(&.empty?)
       return unchanged(step, node, trace, value) if same && node.json[field]? == given
@@ -49,9 +55,9 @@ module Ctt::Transforming
 
     # A list's last write wins: what a step gives replaces the values it holds;
     # a hash takes `{}` as it is, and its entries add their keys.
-    private def self.replacing(node : Domain::Node, field : String, value : JSON::Any, entries : Bool) : JSON::Any
+    private def self.replacing(node : Domain::Node, field : String, value : JSON::Any, adds : Bool) : JSON::Any
       return value unless node.node_type.items.has_key?(field) && !value.raw.nil?
-      return adding(node, field, value) if entries
+      return adding(node, field, value) if adds && value.as_h?
       return value if node.node_type.hash?(field)
 
       value.as_a? ? value : JSON::Any.new([value])

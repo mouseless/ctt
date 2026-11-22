@@ -44,6 +44,11 @@ expected:
   line: 27
   column: 14
   message: expected a tree as JSON, found 'nodes'
+- code: syntax-error
+  file: main.ctts
+  line: 29
+  column: 1
+  message: "expected an at-rule (@require, @config, @layer, @import, @source, @map, @target, @export), found 'parent'"
 - code: missing-file
   file: main.ctts
   line: 3

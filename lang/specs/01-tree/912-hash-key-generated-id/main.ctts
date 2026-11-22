@@ -1,4 +1,4 @@
-/* CASE: A tree's hash key on a node type declaring no ID fails, in place or placed by an import block. */
+/* CASE: A tree's hash key fails on types without IDs. */
 
 @source schema {
   locales: locale#;

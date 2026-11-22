@@ -5,4 +5,6 @@ expected:
     - id: Plain
       marked: true
       otherReader: true
+      first: true
+      third: true
       children: []

@@ -1,0 +1,26 @@
+/* CASE: A later rule fills what a block or `auto` left out. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    built: built?;
+    auto-built: built?;
+  }
+
+  built { required: string; }
+}
+
+@source tree {
+  "parents": [
+    { "id": "Parent" }
+  ]
+}
+
+@source {
+  parent { built: {} }           /* leaves required out */
+  parent { auto-built: auto; }   /* asks a later rule for it */
+
+  parent built { required: "later"; }
+}

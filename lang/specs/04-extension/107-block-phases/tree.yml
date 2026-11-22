@@ -3,5 +3,8 @@ expected:
   source:
     parents:
     - id: Parent
+      text: late
       child:
         path: x
+      tags:
+      - id: p

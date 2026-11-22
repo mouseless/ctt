@@ -1,4 +1,4 @@
-/* CASE: `append()` adds values at the end of a list, keeping what's there, one it holds too, in its attribute's phase. */
+/* CASE: `append()` adds values at a list's end, keeping what's there. */
 
 @import source schema "../../source.schema.json";
 

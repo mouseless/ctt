@@ -1,4 +1,4 @@
-/* CASE: Every `l` text is a key in each locale, translated or itself. */
+/* CASE: Every `l` text is a key in each locale. */
 
 /* --- main sheet --- */
 

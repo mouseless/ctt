@@ -1,0 +1,25 @@
+/* CASE: `match(n)` keys by the pattern's nth wildcard. */
+
+@source schema {
+  locales: locale#;
+
+  locale {
+    id: string;
+    groups: group#;
+  }
+
+  group {
+    id: string;
+    texts: string#;
+  }
+}
+
+@import source {
+  tree: "./data/*/texts.*.json" {
+    locales: match(1) {
+      groups: match(2) {
+        texts: content();
+      }
+    }
+  }
+}

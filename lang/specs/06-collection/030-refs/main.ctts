@@ -1,4 +1,4 @@
-/* CASE: A list of refs is a map keyed by ref ID, each node once, and a selector passes when one item does. */
+/* CASE: A ref list keeps each node once, by ref ID. */
 
 @source schema {
   parents: parent*;

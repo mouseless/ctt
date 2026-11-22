@@ -8,3 +8,6 @@ expected:
     - id: Derived
       flag: true
       children: []
+    - id: Beyond
+      flag: false
+      children: []

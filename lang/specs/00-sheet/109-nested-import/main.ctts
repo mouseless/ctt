@@ -1,4 +1,4 @@
-/* CASE: A path in a required sheet is relative to that sheet. */
+/* CASE: A path in a required sheet is relative to it. */
 
 @require "./sheets/data";
 

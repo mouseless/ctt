@@ -1,4 +1,4 @@
-/* CASE: A child node a schema file declares, in a hash too, is built as a block's. */
+/* CASE: A schema file's child node builds as a block's does. */
 
 @import source schema "./source.schema.json";
 

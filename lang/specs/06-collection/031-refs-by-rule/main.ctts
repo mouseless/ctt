@@ -1,4 +1,4 @@
-/* CASE: `select()` adds its nodes to a list of refs, in tree order, each kept once, and an item drops with its node. */
+/* CASE: `select()` adds nodes to a ref list, once each. */
 
 @source schema {
   parents: parent*;
@@ -30,6 +30,10 @@
       "id": "Pruned",
       "children": [{ "id": "Only" }],
       "targets": ["Pruned/Only"]
+    },
+    {
+      "id": "Listed",
+      "children": [{ "id": "A" }, { "id": "B" }, { "id": "C" }]
     }
   ]
 }
@@ -42,4 +46,6 @@
   parent#emptied { targets: empty; }
 
   parent#pruned { children: empty; }   /* takes its last item's node out, so the list stays, empty */
+
+  parent#listed { targets: select(child#c, child#a); }   /* tree order: A, then C */
 }

@@ -17,3 +17,6 @@ expected:
     - id: Early
       flag: true
       children: []
+    - id: Twice
+      flag: true
+      children: []

@@ -17,3 +17,9 @@ expected:
     - id: Pruned
       children: []
       targets: []
+    - id: Listed
+      children:
+      - id: A
+      - id: B
+      - id: C
+      targets: [Listed/A, Listed/C]

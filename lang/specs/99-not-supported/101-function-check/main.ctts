@@ -1,11 +1,20 @@
-/* CASE: `select()` anywhere but in a ref or `remove()` isn't built yet. */
+/* CASE: Some `select()` uses and `attr()` into a ref aren't built. */
 
 @import source schema "../../source.schema.json";
 
 @source schema {
-  parent { aliases: string*; }
+  parent {
+    aliases: string*;
+    texts: string#;
+    targets: ref(child)*;
+  }
+
+  child { owner: ref(parent)?; }
 }
 
 @source {
   parent { aliases: select(> child); }
+  parent { targets: select(> child::id); }
+  parent { aliases: remove(select(::texts > #k)); }
+  child { owner: attr(parent); }
 }

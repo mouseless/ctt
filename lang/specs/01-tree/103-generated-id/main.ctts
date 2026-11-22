@@ -1,4 +1,4 @@
-/* CASE: A node whose type declares no ID gets one generated from its place, the tree's own dropped. */
+/* CASE: A type without ID gives its nodes generated ones. */
 
 @import source schema "./source.schema.json";
 

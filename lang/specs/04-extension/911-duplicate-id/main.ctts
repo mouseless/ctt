@@ -1,4 +1,4 @@
-/* CASE: A tree can't load two child nodes of one node with one ID, in a list, a map keyed by ID, or across its attributes. */
+/* CASE: A tree can't load two child nodes with one ID. */
 
 @source schema {
   parents: parent*;

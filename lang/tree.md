@@ -54,7 +54,7 @@ A tree loads through its schema. An attribute the schema doesn't declare is
 never read into it, so no selector, rule or merge sees it, and no export writes
 it; a value of a type its attribute doesn't take is a [build
 error](errors.md#type-mismatch), and a `null` attribute is missing, while a
-`null` item in a list is an error:
+`null` item in a list, or entry in a hash, is an error:
 
 ```css
 @source tree { "classes": [{ "id": "Order", "extra": "dropped" }] }  /* class declares no extra */
@@ -182,6 +182,9 @@ parameter.method                          /* any parameter: a parent is always t
 parameter::method -> method > parameter   /* its method's parameters, itself included */
 attr(id of attr(method))                  /* on a parameter: its method's ID */
 ```
+
+A space or `>` never walks it, as with a ref, so `child::parent child` matches
+nothing.
 
 A node gets its parent when it's loaded or built, so a later rule in the build
 phase already sees it. No rule gives or edits it: a declaration naming it is an

@@ -8,10 +8,15 @@ module Ctt::Loading
     def initialize(@schema : Domain::Schema, @errors : Array(Error))
     end
 
+    @before_file = false
+
     # Every block's node types first, so any attribute may name any node type.
-    def declare(blocks : Array(Syntax::SchemaBlock)) : Nil
+    def declare(blocks : Array(Syntax::SchemaBlock), written_before_file : Int32 = 0) : Nil
       blocks.each { |block| block.node_types.each { |node_type| @schema.define(node_type.name, node_type.exact) } }
-      blocks.each { |block| declare(nil, block) }
+      blocks.each_with_index do |block, at|
+        @before_file = at < written_before_file
+        declare(nil, block)
+      end
     end
 
     private def declare(keyword : String?, block : Syntax::SchemaBlock) : Nil
@@ -104,6 +109,8 @@ module Ctt::Loading
       default : JSON::Any?,
       **holds,
     ) : Nil
+      return if @before_file && @schema.declared?(keyword, attribute.name)
+
       types += [Domain::Schema::NULL_TYPE] if attribute.optional
       declared = Domain::AttributeDeclaration.new(
         attribute.name, types, required_at(attribute), default, **holds, hash: hash?(attribute), exact: attribute.exact)

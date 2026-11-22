@@ -4,7 +4,8 @@ module Ctt::Functions
   # `select(child.marked)`: the nodes under the rule's node, in tree order,
   # as `querySelectorAll` gives them.
   struct Select < NodeFunction
-    NAME = "select"
+    NAME          = "select"
+    GIVING_VALUES = "select() giving values"
 
     # Its selectors aren't arguments.
     def arguments : Range(Int32, Int32)
@@ -16,7 +17,10 @@ module Ctt::Functions
     end
 
     def check(call : Syntax::Value, selectors : Transforming::SelectorChecker) : Nil
-      call.selectors.each { |selector| selectors.check_selector(selector) }
+      call.selectors.each do |selector|
+        selectors.check_selector(selector)
+        raise Diagnostics::NotSupportedError.new(call.position, GIVING_VALUES) if selectors.gives_values?(selector)
+      end
     end
 
     def nodes(call : Syntax::Value, scope : Domain::Node, ampersand : Domain::Node) : Array(Domain::Node)

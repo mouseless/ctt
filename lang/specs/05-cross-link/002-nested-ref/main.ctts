@@ -1,4 +1,4 @@
-/* CASE: Subtype selectors across a ref nest, as on the node itself. */
+/* CASE: Subtype selectors across a ref nest, as on the node. */
 
 @source schema {
   parents: parent*;

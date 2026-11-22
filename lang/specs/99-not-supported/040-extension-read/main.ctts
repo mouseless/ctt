@@ -1,4 +1,4 @@
-/* CASE: A child node of any type, `node`, and any value, `any`, aren't built yet. */
+/* CASE: `node` and `any` aren't built yet. */
 
 @import source schema "../../source.schema.json";
 

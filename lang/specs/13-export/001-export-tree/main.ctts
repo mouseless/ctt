@@ -1,4 +1,4 @@
-/* CASE: Any sheet exports; the run leaves the tree as its rules made it. */
+/* CASE: Any sheet exports the tree as its rules left it. */
 
 @require "./sheets/exports";
 

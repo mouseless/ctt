@@ -1,4 +1,4 @@
-/* CASE: A later tier wins, whatever the order its rules are written in. */
+/* CASE: A later tier wins, whatever order its rules are written. */
 
 @require "../../layers";
 

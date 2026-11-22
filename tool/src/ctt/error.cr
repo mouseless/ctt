@@ -81,13 +81,16 @@ module Ctt
     getter diagnostic : Diagnostics::Diagnostic
   end
 
-  # Every error a stage collected, when there is more than one.
-  plain_error Errors, Exception, @errors : Array(Error), message: @errors.join('\n', &.message) do
+  # Every error a stage collected, with the warnings found before them.
+  plain_error Errors, Exception, @errors : Array(Error),
+    @warnings : Array(Diagnostics::Diagnostic) = [] of Diagnostics::Diagnostic,
+    message: @errors.join('\n', &.message) do
     getter errors : Array(Error)
+    getter warnings : Array(Diagnostics::Diagnostic)
 
-    def self.fail(errors : Array(Error)) : Nil
-      raise errors.first if errors.size == 1
-      raise Errors.new(errors) unless errors.empty?
+    def self.fail(errors : Array(Error), warnings = [] of Diagnostics::Diagnostic) : Nil
+      raise errors.first if errors.size == 1 && warnings.empty?
+      raise Errors.new(errors, warnings) unless errors.empty?
     end
   end
 end

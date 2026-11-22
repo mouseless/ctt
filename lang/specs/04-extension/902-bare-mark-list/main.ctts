@@ -1,4 +1,4 @@
-/* CASE: A mark takes a primitive type, and a list of marks needs one. */
+/* CASE: Marks take primitive types; mark collections need one. */
 
 @import source schema "./source.schema.json";
 
@@ -7,5 +7,6 @@
     flags: mark*;
     held: mark(parent);
     defaults: mark(false)*;
+    hashed: mark#;
   }
 }

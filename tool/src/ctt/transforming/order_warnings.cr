@@ -15,6 +15,7 @@ module Ctt::Transforming
     # the name as the sheet writes it, `.entity` or `held.path`, and the
     # attribute's name id.
     record Read, position : Position, text : String, id : Int32
+    record Unseen, sequence : Int32, at : Position, warning : Diagnostics::Diagnostic
 
     # The steps by the attribute each edits, in order: a read searches only
     # those of its attribute, not every step, as 10,000 rules need.
@@ -26,18 +27,22 @@ module Ctt::Transforming
 
     def warnings : Array(Diagnostics::Diagnostic)
       warned = Set({Position, Int32}).new
-      warnings = [] of Diagnostics::Diagnostic
+      warnings = [] of Unseen
       @steps.each do |step|
         (OrderWarnings.attribute_reads(step.rule) + OrderWarnings.value_reads(step.declaration.values)).each do |read|
           editors = @editing[read.id]? || next
           editor = editors.find { |edit| edit.rule != step.rule && unseen?(step, edit) }
           next unless editor && warned.add?({read.position, read.id})
 
-          warnings << unseen_warning(read, step, editor)
+          warnings << Unseen.new(step.sequence, read.position, unseen_warning(read, step, editor))
         end
       end
 
-      warnings
+      in_written_order(warnings)
+    end
+
+    private def in_written_order(warnings : Array(Unseen)) : Array(Diagnostics::Diagnostic)
+      warnings.sort_by { |unseen| {unseen.sequence, unseen.at.line, unseen.at.column} }.map(&.warning)
     end
 
     # The attributes a rule's selectors read: `[rank]`, `[id^="Get"]`,
@@ -62,7 +67,8 @@ module Ctt::Transforming
                 [] of Read
               end
 
-        own + value_reads(value.kind.call? || value.kind.entry? ? value.args : [] of Syntax::Value)
+        nested = value.kind.call? || value.kind.entry? || value.kind.block?
+        own + value_reads(nested ? value.args : [] of Syntax::Value)
       end
     end
 

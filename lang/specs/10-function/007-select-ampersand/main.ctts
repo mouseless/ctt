@@ -1,4 +1,4 @@
-/* CASE: `select()` gives the nodes there when its rule runs, a later rule changing them never warning; in a nested rule, `&` is the parent rule's node. */
+/* CASE: `select()` gives the nodes there when its rule runs. */
 
 @source schema {
   parents: parent*;

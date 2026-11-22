@@ -8,12 +8,16 @@
         "id": { "type": "string" },
         "overridden": { "type": "string" },
         "fields": { "type": "array", "items": { "$ref": "#/$defs/Field" } },
-        "unnamed": { "type": "array", "items": { "$ref": "#/$defs/Unnamed" } }
+        "unnamed": { "type": "array", "items": { "$ref": "#/$defs/Unnamed" } },
+        "texts": { "type": "object", "additionalProperties": { "type": "string" } },
+        "keyed": { "type": "object", "additionalProperties": { "$ref": "#/$defs/Field" } }
       }
     },
     "Field": {
       "properties": {
-        "id": { "type": "string" }
+        "id": { "type": "string" },
+        "label": { "type": "string" },
+        "kind": { "type": "string" }
       }
     },
     "Unnamed": {

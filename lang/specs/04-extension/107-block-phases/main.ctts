@@ -1,4 +1,4 @@
-/* CASE: A block builds its node, then configures its values after builds. */
+/* CASE: A block builds its node, then configures its values. */
 
 @source schema {
   parents: parent*;
@@ -6,17 +6,21 @@
   parent {
     id: string;
     child: child?;
+    text: string?;
+    tags: tag*;
   }
 
   child {
     path: string?;
     marked: mark?;
   }
+
+  tag { id: string; }
 }
 
 @source tree {
   "parents": [
-    { "id": "Parent" }
+    { "id": "Parent", "text": "p" }
   ]
 }
 
@@ -28,4 +32,7 @@
   }
 
   parent child[path="x"] { marked: auto; }   /* a build, so the path isn't there yet */
+
+  parent { text: "late"; }
+  parent { tags: attr(text) {} }   /* a build, reading the tree's "p" */
 }

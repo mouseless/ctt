@@ -1,4 +1,4 @@
-/* CASE: `attr()` reads as earlier orders left it, never its own rule's write. */
+/* CASE: `attr()` reads what earlier rules left, never its own write. */
 
 @import source schema "../../source.schema.json";
 
@@ -14,6 +14,9 @@
     plain: plain?;
     own: string?;
     own-copy: string?;
+    copied: string#;
+    aliases: string*;
+    alias: string?;
   }
 
   plain { copy: string?; }
@@ -21,7 +24,7 @@
 
 @source tree {
   "parents": [
-    { "id": "Named" },
+    { "id": "Named", "aliases": ["only"] },
     { "id": "Unnamed" }
   ]
 }
@@ -45,4 +48,9 @@
   }
 
   parent !+20 { texts: attr(id) "value-of-id-key", "key-of-id-value" attr(id); }   /* a key and a value from a call */
+
+  parent { copied: "own" "x"; }
+  parent !+30 { copied: attr(texts); }   /* adds texts' entries, keeping own */
+
+  parent !+10 { alias: attr(aliases); }   /* its one alias; none on Unnamed */
 }

@@ -220,9 +220,9 @@ lang/specs/00-sheet/902-unclosed-rule/
   folders say what they hold: its source tree is `source.json`, its own schema
   `source.schema.json`; several trees go in `sources/`, required sheets in
   `sheets/`.
-- A case's `main.ctts` opens with its intention, one short sentence in a
-  comment, then a blank line (`/* CASE: A rule nested in another selects from
-  its parent's nodes. */`). Its rules' comments are side notes, beside the line
+- A case's `main.ctts` opens with its intention, one sentence of at most 10
+  words in a comment, then a blank line (`/* CASE: A rule nested in another
+  selects from its parent's nodes. */`). Its rules' comments are side notes, beside the line
   they're about, never above it, as one above a rule is its reason (but in a
   case checking reasons), and never repeat it.
 - A case's names are literal, not a domain: an attribute is named after what the

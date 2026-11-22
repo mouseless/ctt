@@ -74,15 +74,20 @@ module Ctt::Domain
     # and whether it's a list: `{"a mark", false}`, `{"a list of strings",
     # true}`; nil for a child node, a ref, or a type a message can't name.
     def value(field : String) : {String, Bool}?
-      return nil if held(field) || references.has_key?(field)
+      return nil unless holds_values?(field)
 
       list = items.has_key?(field)
-      return {list ? "a list of marks" : "a mark", list} if marks.includes?(field)
+      several = "a #{hash?(field) ? "hash" : "list"} of"
+      return {list ? "#{several} marks" : "a mark", list} if marks.includes?(field)
 
       json_types = (list ? items[field] : types[field]?) || return nil
       primitive = json_types.find(&.!=(Schema::NULL_TYPE)) || return nil
 
-      {list ? "a list of #{primitive}s" : Naming.article(primitive), list}
+      {list ? "#{several} #{primitive}s" : Naming.article(primitive), list}
+    end
+
+    def holds_values?(field : String) : Bool
+      held(field).nil? && !references.has_key?(field)
     end
 
     # Whether `.x` tests the field: a mark, a child node or a ref, not

@@ -1,20 +1,18 @@
 module Ctt::Domain
-  # Every value in a JSON tree whose JSON type its attribute doesn't take:
-  # the attribute, the types it takes and the value given, as a message
-  # names it. A `null` is missing, and an attribute the node type doesn't
-  # declare is never read.
   class TreeTypeCheck
-    getter found = [] of {String, Array(String), String}
+    record Mismatch, field : String, types : Array(String), given : String
+
+    getter found = [] of Mismatch
 
     def initialize(@schema : Schema)
     end
 
     # The root is an object, as `:root` names it.
-    def check(json : JSON::Any) : Array({String, Array(String), String})
+    def check(json : JSON::Any) : Array(Mismatch)
       if root = json.as_h?
         check(root, @schema.root)
       else
-        found << {Schema::ROOT_SHOWN, [Schema::HASH_TYPE], shown(json, [Schema::HASH_TYPE])}
+        found << Mismatch.new(Schema::ROOT_SHOWN, [Schema::HASH_TYPE], shown(json, [Schema::HASH_TYPE]))
       end
 
       found
@@ -27,10 +25,12 @@ module Ctt::Domain
         next check_held(node_type, field, value, child) if child
 
         types = (node_type.types[field]? || [] of String) - [Schema::NULL_TYPE]
-        found << {Naming.kebab(field), types, shown(value, types)} unless takes?(types, value)
+        found << Mismatch.new(Naming.kebab(field), types, shown(value, types)) unless takes?(types, value)
         node_type.items[field]?.try do |item_types|
           (value.as_a? || value.as_h?.try(&.values)).try &.each do |item|
-            found << {Naming.kebab(field), item_types, shown(item, item_types)} unless takes?(item_types, item)
+            next if item_taken?(item_types, item)
+
+            found << Mismatch.new(Naming.kebab(field), item_types, shown(item, item_types))
           end
         end
       end
@@ -44,14 +44,20 @@ module Ctt::Domain
       if node_type.list?(field)
         collection = node_type.hash?(field) ? Schema::HASH_TYPE : Schema::LIST_TYPE
         items = node_type.values_in(field, value)
-        return found << {Naming.kebab(field), [collection], shown(value, [collection])} unless items
+        return found << Mismatch.new(Naming.kebab(field), [collection], shown(value, [collection])) unless items
       end
 
       items.each do |item|
         next check(item.as_h, child) if item.as_h?
 
-        found << {Naming.kebab(field), [child.keyword], shown(item, [child.keyword])}
+        found << Mismatch.new(Naming.kebab(field), [child.keyword], shown(item, [child.keyword]))
       end
+    end
+
+    private def item_taken?(types : Array(String), item : JSON::Any) : Bool
+      return types.includes?(Schema::NULL_TYPE) if item.raw.nil?
+
+      takes?(types, item)
     end
 
     # An integer is a number; no types take anything.

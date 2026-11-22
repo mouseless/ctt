@@ -1,4 +1,4 @@
-/* CASE: Lists show every line since they were last emptied, and a single child node its renewal. */
+/* CASE: Lists show every line since last emptied. */
 
 @source schema {
   parents: parent*;

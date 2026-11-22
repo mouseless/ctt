@@ -1,4 +1,4 @@
-/* CASE: A list numbers its items for their generated IDs, from 0, never reusing a number until it's emptied. */
+/* CASE: A list numbers items for generated IDs, never reusing numbers. */
 
 @source schema {
   parents: parent*;

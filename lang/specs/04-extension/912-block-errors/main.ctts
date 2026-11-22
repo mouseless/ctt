@@ -1,4 +1,4 @@
-/* CASE: A child node fails without a required attribute, as a second block for one, or with a key another attribute holds. */
+/* CASE: A block fails on missing, doubled or clashing parts. */
 
 @source schema {
   parents: parent*;

@@ -1,4 +1,4 @@
-/* CASE: An order between a reader and the rule editing what it reads, a tier too, says which runs first, so neither warns; only a build reading a configure in its tier does. */
+/* CASE: An order between reader and writer says which runs first. */
 
 @require "../../layers";
 

@@ -1,4 +1,4 @@
-/* CASE: Offsets place an order within its level, from zero or an anchor. */
+/* CASE: Offsets place an order within its level. */
 
 @require "../../layers";
 

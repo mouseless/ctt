@@ -1,4 +1,4 @@
-/* CASE: `auto`, `empty` and `none` on a list or hash of child nodes. */
+/* CASE: `auto`, `empty` and `none` on child node lists and hashes. */
 
 @source schema {
   parents: parent*;

@@ -1,4 +1,4 @@
-/* CASE: Axes and indexes take only their words, or a number from 1. */
+/* CASE: Axes and indexes take only their words, or a number. */
 
 @layer {
   axis {

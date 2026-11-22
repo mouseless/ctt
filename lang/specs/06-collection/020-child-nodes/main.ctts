@@ -1,4 +1,4 @@
-/* CASE: Child nodes keyed by ID, text or a call, add or renew; rules edit or remove them. */
+/* CASE: Keyed child nodes add or renew; rules edit them. */
 
 @source schema {
   parents: parent*;

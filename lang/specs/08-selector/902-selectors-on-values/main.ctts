@@ -1,4 +1,4 @@
-/* CASE: `.x` or subtype selectors on an attribute holding a value fail, at any depth and in `select()`. */
+/* CASE: Selectors on an attribute holding a value fail, everywhere. */
 
 @source schema {
   parents: parent*;
@@ -12,6 +12,8 @@
     texts: string*;
     marked: mark?;
     marks: mark(string)*;
+    keyed: string#;
+    labels: mark(string)#;
     child: child?;
     target: ref(parent)?;
     flag: boolean?;
@@ -39,4 +41,6 @@
   parent[texts[id="x"]] { flag: true; }            /* after a list of strings */
   parent.child([rank[id="x"]]) { flag: true; }     /* nested, after the child node's number */
   parent:attr(number[id="x"]) { flag: true; }      /* the long form */
+  parent.keyed { flag: true; }                     /* a hash of strings */
+  parent.labels([id="x"]) { flag: true; }          /* after a hash of marks */
 }

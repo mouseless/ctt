@@ -45,17 +45,34 @@ module Ctt::Loading
         end
       end
 
-      Errors.fail(errors)
+      Errors.fail(files_first(errors))
       return Domain::Tree.empty if read.empty?
 
       first = read.first[0].shown
       merged = read.first[1]
       read[1..].each { |_, json| Domain::Merge.merge(merged, json, schema) }
 
-      begin
+      tree = begin
         Domain::Tree.from_json(merged, schema).tap(&.source=(first.to_s))
       rescue error : ArgumentError
         raise Diagnostics::TreeError.new(first.to_s, error.message.to_s)
+      end
+      Errors.fail(wrong_references(tree, read.first[0]))
+
+      tree
+    end
+
+    private def files_first(errors : Array(Error)) : Array(Error)
+      in_files, in_sheets = errors.partition { |error| error.diagnostic.line.nil? }
+
+      in_files + in_sheets
+    end
+
+    private def wrong_references(tree : Domain::Tree, text : JsonText) : Array(Error)
+      at = text.origin || text.shown
+      tree.wrong_references.map do |wrong|
+        pointed = Domain::Naming.kebab(wrong.node.node_type.references[wrong.field])
+        Transforming::WrongNodeTypeError.new(at, Domain::Naming.kebab(wrong.field), pointed, wrong.target).as(Error)
       end
     end
 
@@ -107,19 +124,21 @@ module Ctt::Loading
     end
 
     private def mismatches(text : JsonText, json : JSON::Any, schema : Domain::Schema) : Array(Error)
-      Domain::TreeTypeCheck.new(schema).check(json).map do |field, types, given|
-        Transforming::TypeMismatchError.new(text.origin || text.shown, field, types, given).as(Error)
+      at = text.origin || text.shown
+      Domain::TreeTypeCheck.new(schema).check(json).map do |mismatch|
+        Transforming::TypeMismatchError.new(at, mismatch.field, mismatch.types, mismatch.given).as(Error)
       end
     end
 
     private def duplicates(text : JsonText, json : JSON::Any, schema : Domain::Schema) : Array(Error)
       check = Domain::TreeIdCheck.new(schema)
       at = text.origin || text.shown
-      duplicated = check.check(json).map do |field, id, holder|
-        Transforming::DuplicateIdError.new(at, field, id, holder).as(Error)
+      duplicated = check.check(json).map do |duplicate|
+        Transforming::DuplicateIdError.new(at, duplicate.field, duplicate.id, duplicate.holder).as(Error)
       end
+      keyless = check.keyless.map { |key| Transforming::GeneratedIdError.new(at, key.node_type, key.key).as(Error) }
 
-      duplicated + check.keyless.map { |node_type, key| Transforming::GeneratedIdError.new(at, node_type, key).as(Error) }
+      duplicated + keyless
     end
 
     # The last imported schema, with what each written block adds to it, in
@@ -129,9 +148,11 @@ module Ctt::Loading
       return nil if schemas.empty?
 
       errors = [] of Error
-      imported = schemas.reverse.find { |source, _| source.block.nil? }
-      schema = imported ? imported_schema(*imported, errors) : Domain::Schema.empty(@id)
-      SchemaBlocks.new(schema, errors).declare(schemas.compact_map { |source, _| source.block })
+      imported_at = schemas.rindex { |source, _| source.block.nil? }
+      read = imported_at.try { |at| Diagnostics::Collecting.collect(errors) { imported_schema(*schemas[at], errors) } }
+      schema = read || Domain::Schema.empty(@id)
+      before_file = imported_at.try { |at| schemas[0...at].count { |source, _| source.block } } || 0
+      SchemaBlocks.new(schema, errors).declare(schemas.compact_map { |source, _| source.block }, before_file)
       Errors.fail(errors)
 
       schema

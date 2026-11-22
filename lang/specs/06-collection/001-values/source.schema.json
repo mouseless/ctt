@@ -14,9 +14,13 @@
           "type": "object",
           "additionalProperties": { "type": "string" },
           "default": { "key": "value" }
+        },
+        "requiredMarks": {
+          "type": "object",
+          "additionalProperties": { "$ref": "#/$defs/$Mark", "type": "string" }
         }
       },
-      "required": ["listed", "unlisted", "requiredHash"]
+      "required": ["listed", "unlisted", "requiredHash", "requiredMarks"]
     }
   }
 }

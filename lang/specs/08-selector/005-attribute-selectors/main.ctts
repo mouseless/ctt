@@ -1,4 +1,4 @@
-/* CASE: `^=`, `$=`, `*=` and `=` compare text by characters, as written. */
+/* CASE: `^=`, `$=`, `*=` and `=` compare text by characters. */
 
 @import source schema "../../source.schema.json";
 

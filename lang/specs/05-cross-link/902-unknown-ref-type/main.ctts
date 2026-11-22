@@ -1,4 +1,4 @@
-/* CASE: A ref naming a node type the schema lacks fails, in a file as in a block. */
+/* CASE: A ref to an unknown node type fails. */
 
 @import source schema "./source.schema.json";
 

@@ -40,19 +40,19 @@ module Ctt::Domain
       unbuilt(field, property).try { |type| @errors << UnbuiltTypeError.new(@file, type) }
       reference(field, property)
 
-      target = entry(property).try { |item| local_name(item) }
-      @children << {field, target} if target && @names.includes?(target)
+      child = entry(property).try { |item| local_name(item) }.try { |name| name if @names.includes?(name) }
+      @children << {field, child} if child
       entry(property).try { |item| types(item[Schema::TYPE]?) }.try { |types| @items[field] = types }
-      empty_collection(field, property, target).try { |empty| @defaults[field] ||= empty }
+      empty_collection(field, property, child).try { |empty| @defaults[field] ||= empty }
       @hashes << field if hash_entry(property)
       local_name(property).try { |single| @nodes[field] = single if @names.includes?(single) }
     end
 
-    # A hash of child nodes is a list until it's exported.
-    private def empty_collection(field : String, property : JSON::Any, target : String?) : JSON::Any?
-      return JSON::Any.new({} of String => JSON::Any) if hash_entry(property) && !target
+    private def empty_collection(field : String, property : JSON::Any, child : String?) : JSON::Any?
+      return unless child || @items.has_key?(field)
 
-      JSON::Any.new([] of JSON::Any) if @items.has_key?(field) || target
+      kept_as_list = child || !hash_entry(property)
+      kept_as_list ? JSON::Any.new([] of JSON::Any) : JSON::Any.new({} of String => JSON::Any)
     end
 
     private def refuse_family : Nil

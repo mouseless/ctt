@@ -1,4 +1,4 @@
-/* CASE: A dot in an ID is escaped in a selector, as CSS does, never in a ref ID, which joins IDs with a slash and writes one holding a slash in backticks. */
+/* CASE: Selectors escape a dot in an ID; ref IDs don't. */
 
 @import source schema "../../source.schema.json";
 

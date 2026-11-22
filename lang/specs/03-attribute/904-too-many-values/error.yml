@@ -1,7 +1,13 @@
 expected:
-  code: too-many-values
+- code: too-many-values
   file: main.ctts
-  line: 17
+  line: 21
   column: 11
   severity: error
   message: "'note' takes one value, not 2, on parent 'Order'"
+- code: too-many-values
+  file: main.ctts
+  line: 23
+  column: 18
+  severity: error
+  message: "'copy' takes one value, not 2, on parent 'Order'"

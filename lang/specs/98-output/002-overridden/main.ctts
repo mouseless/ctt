@@ -1,4 +1,4 @@
-/* CASE: A later order wins, and the lines it overrode are struck. */
+/* CASE: A later order wins; the lines it overrode are struck. */
 
 @require "../../layers";
 

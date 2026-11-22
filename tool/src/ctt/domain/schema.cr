@@ -87,6 +87,12 @@ module Ctt::Domain
       end
     end
 
+    def declared?(keyword : String?, name : String) : Bool
+      node_type = keyword ? node_type(keyword) : root
+
+      !node_type.try(&.field(name)).nil?
+    end
+
     def declare(keyword : String?, declared : AttributeDeclaration) : Nil
       node_type = keyword ? define(keyword) : root
       name, node, items, ref, default = declared.name, declared.node, declared.items, declared.ref, declared.default

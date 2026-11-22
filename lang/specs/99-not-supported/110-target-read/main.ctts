@@ -1,4 +1,4 @@
-/* CASE: The target side isn't built yet: each part is skipped, with a warning. */
+/* CASE: The target side isn't built yet: each part is skipped. */
 
 @import source schema "../../source.schema.json";
 

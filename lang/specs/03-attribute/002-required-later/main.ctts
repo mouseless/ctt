@@ -1,4 +1,4 @@
-/* CASE: A required attribute may get its value from a later rule. */
+/* CASE: A later rule may give a required attribute's value. */
 
 @import source schema "../../source.schema.json";
 

@@ -1,4 +1,4 @@
-/* CASE: An attribute declared again takes its latest declaration whole, sheets merging in require order. */
+/* CASE: A redeclared attribute takes its latest declaration whole. */
 
 @import source schema "./source.schema.json";
 

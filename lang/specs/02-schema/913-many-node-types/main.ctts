@@ -1,4 +1,4 @@
-/* CASE: An unknown node type among many names the closest ones, and any it may mean. */
+/* CASE: An unknown node type among many names the closest ones. */
 
 @source schema {
   button {}

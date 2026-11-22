@@ -1,7 +1,8 @@
-/* CASE: A node holds its parent in a shadow attribute named after its type. */
+/* CASE: A node holds its parent under its parent's type name. */
 
 @source schema {
   parents: parent*;
+  tables: data-table*;
 
   parent {
     id: string;
@@ -31,6 +32,16 @@
     parent: string?;
     own: boolean?;
   }
+
+  data-table {
+    id: string;
+    cols: col#;
+  }
+
+  col {
+    id: string;
+    hit: boolean?;
+  }
 }
 
 @source tree {
@@ -55,6 +66,9 @@
         { "id": "Shadow", "parent": "Elsewhere" }
       ]
     }
+  ],
+  "tables": [
+    { "id": "T", "cols": { "a": {}, "b": {} } }
   ]
 }
 
@@ -66,4 +80,6 @@
   grandchild[child] { by-truthy-parent: true; }                 /* both, as a parent is always there */
   [parent#hit] { by-any-type: true; }                           /* Hit's children only: a grandchild holds no parent */
   shadow[parent="Elsewhere"] { own: true; }                     /* its own parent, not Other */
+  child::parent child { by-id: false; }                         /* a space never walks the parent */
+  col[data-table#t] { hit: true; }                              /* hash entries too, under a multi-word type */
 }

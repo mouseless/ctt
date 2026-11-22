@@ -1,0 +1,9 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: Parent
+      built:
+        required: later
+      autoBuilt:
+        required: later

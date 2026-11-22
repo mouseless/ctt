@@ -1,4 +1,4 @@
-/* CASE: `auto` gives a mark, and the comment above a rule is its reason. */
+/* CASE: `auto` gives a mark; a comment above is its reason. */
 
 @import source schema "../../source.schema.json";
 

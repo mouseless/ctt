@@ -1,4 +1,4 @@
-/* CASE: A list of refs given a node of another type fails. */
+/* CASE: A ref list given another node type fails. */
 
 @source schema {
   parents: parent*;

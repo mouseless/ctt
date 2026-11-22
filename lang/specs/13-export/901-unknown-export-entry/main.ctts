@@ -1,4 +1,4 @@
-/* CASE: An export names a tree and a file kind the language has. */
+/* CASE: An export names a known tree and file kind. */
 
 @export sorce tree "source.json";
 

@@ -1,4 +1,4 @@
-/* CASE: A tree file that isn't valid JSON fails where it breaks, in the file. */
+/* CASE: An invalid JSON tree file fails where it breaks. */
 
 @import source schema "../../source.schema.json";
 

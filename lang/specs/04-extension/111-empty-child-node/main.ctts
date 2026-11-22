@@ -1,4 +1,4 @@
-/* CASE: `empty`, `{}` or its type's name gives a child node with nothing in it, built or renewed. */
+/* CASE: `empty`, `{}` or a type name gives an empty child. */
 
 @source schema {
   parents: parent*;

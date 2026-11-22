@@ -1,4 +1,4 @@
-/* CASE: Trees merge in written order, list and hash items by ID; `null` changes nothing. */
+/* CASE: Trees merge deeply in written order, by ID or key. */
 
 @import source schema "./source.schema.json";
 
@@ -8,8 +8,11 @@
       "id": "Merged",
       "overridden": "first",
       "fields": [
-        { "id": "FromFirst" }
-      ]
+        { "id": "FromFirst" },
+        { "id": "Shared", "label": "first", "kind": "first" }
+      ],
+      "texts": { "a": "1", "b": "1" },
+      "keyed": { "k": { "label": "first" } }
     }
   ]
 }
@@ -22,8 +25,11 @@
       "id": "Merged",
       "overridden": null,
       "fields": [
-        { "id": "FromInline" }
-      ]
+        { "id": "FromInline" },
+        { "id": "Shared", "kind": "inline" }
+      ],
+      "texts": { "b": "2", "c": "2" },
+      "keyed": { "k": { "kind": "inline" }, "m": {} }
     },
     { "id": "InlineOnly" }
   ]

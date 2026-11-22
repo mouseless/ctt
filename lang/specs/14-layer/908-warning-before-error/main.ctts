@@ -1,0 +1,9 @@
+/* CASE: A run failing on an error still shows earlier warnings. */
+
+@import source schema "../../source.schema.json";
+
+@layer { tier { late { index: after(mian); } } }
+
+@source {
+  parent { flg: true; }
+}

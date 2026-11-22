@@ -1,4 +1,4 @@
-/* CASE: A ref to a node with a generated ID, loaded or built, writes it, and the node takes it as its ID. */
+/* CASE: A ref to a generated-ID node writes that ID. */
 
 @source schema {
   parents: parent*;

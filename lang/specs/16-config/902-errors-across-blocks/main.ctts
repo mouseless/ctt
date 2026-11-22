@@ -1,4 +1,4 @@
-/* CASE: Errors in settings and in rules are reported together; `order` is no setting. */
+/* CASE: Settings and rule errors are reported together. */
 
 @import source schema "../../source.schema.json";
 

@@ -1,4 +1,4 @@
-/* CASE: Families name sets of node types: a field takes any member, a type sits in several, a later sheet adds one, and a family joins a union; an app extends a type and renders it its own way. */
+/* CASE: Families name sets of node types, extended by later sheets. */
 
 /* --- base sheet --- */
 

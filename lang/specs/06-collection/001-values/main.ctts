@@ -1,4 +1,4 @@
-/* CASE: A list a schema file requires starts with its default, else empty, and a rule's values replace it, the last write winning, a value given twice kept twice; a hash keeps its keys as written, starts as a list does, and an entry adds or renews its key, keeping the rest. */
+/* CASE: Lists and hashes start from defaults; rules replace or add. */
 
 @import source schema "./source.schema.json";
 

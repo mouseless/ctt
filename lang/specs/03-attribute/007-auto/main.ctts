@@ -1,4 +1,4 @@
-/* CASE: `auto` gives a default, or asks a later rule for a value. */
+/* CASE: `auto` gives a default, or asks a later rule. */
 
 @import source schema "./source.schema.json";
 

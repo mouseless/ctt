@@ -1,4 +1,4 @@
-/* CASE: A generated ID matches by a prefix of 6 hex digits or more, but in backticks only whole; a given ID only as a name. */
+/* CASE: A generated ID matches by a six-digit hex prefix. */
 
 @import source schema "./source.schema.json";
 

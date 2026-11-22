@@ -129,8 +129,8 @@ module Ctt::Transforming
       end
     end
 
-    # A node goes to no value, a hash to a hash or a list, as its values, and
-    # a list to a list; their values each of the attribute's types.
+    # A node goes to no value, and a hash to a hash or a list, as its values;
+    # their values each of the attribute's types.
     private def self.check_given(
       declaration : Syntax::Declaration,
       call : Syntax::Value,
@@ -144,7 +144,7 @@ module Ctt::Transforming
       shown = case given.shape
               in .node?  then Domain::Naming.article(given.types.first)
               in .hash?  then "a hash" unless hash || list
-              in .list?  then "a list" unless list
+              in .list?  then nil
               in .value? then nil
               end
 

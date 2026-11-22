@@ -1,4 +1,4 @@
-/* CASE: A global order ignores tiers: its offsets are the pass's ends, an offset alone counting from the first tier's middle. */
+/* CASE: A global order ignores tiers, its offsets the pass's ends. */
 
 @require "../../layers";
 

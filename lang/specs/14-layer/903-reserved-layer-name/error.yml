@@ -9,3 +9,8 @@ expected:
   line: 8
   column: 5
   message: "'max' is reserved for offsets"
+- code: reserved-layer-name
+  file: main.ctts
+  line: 9
+  column: 5
+  message: "'default' is reserved for orders"

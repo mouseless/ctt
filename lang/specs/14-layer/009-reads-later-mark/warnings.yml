@@ -1,13 +1,25 @@
 expected:
 - code: reads-later
   file: main.ctts
-  line: 22
+  line: 26
   column: 9
   severity: warning
-  message: "reads '.marked', which main.ctts:26:3 marks later at the same order; give one of them an order to say which runs first"
+  message: "reads '.marked', which main.ctts:30:3 marks later at the same order; give one of them an order to say which runs first"
 - code: reads-later
   file: main.ctts
-  line: 28
+  line: 32
   column: 9
   severity: warning
-  message: "reads '.unmarked', which main.ctts:30:3 unmarks later at the same order; give one of them an order to say which runs first"
+  message: "reads '.unmarked', which main.ctts:34:3 unmarks later at the same order; give one of them an order to say which runs first"
+- code: reads-later
+  file: main.ctts
+  line: 36
+  column: 9
+  severity: warning
+  message: "reads '.first', which main.ctts:37:3 marks later at the same order; give one of them an order to say which runs first"
+- code: reads-later
+  file: main.ctts
+  line: 38
+  column: 9
+  severity: warning
+  message: "reads '.third', which main.ctts:39:3 marks later at the same order; give one of them an order to say which runs first"

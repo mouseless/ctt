@@ -1,19 +1,22 @@
 module Ctt::Domain
   # The child nodes of a JSON tree holding an ID another child node of their
-  # node holds, as a ref ID names one node: each by its attribute, the ID,
-  # and the attribute holding the first, nil in the same list. `keyless`:
-  # each hash key on a node type declaring no ID, by the node type.
+  # node holds, as a ref ID names one node, and each hash key on a node type
+  # declaring no ID.
   #
   # It walks every node of a dump-sized tree, so it yields its child nodes
   # rather than collecting them, and files IDs only where a node has some.
   class TreeIdCheck
-    getter found = [] of {String, String, String?}
-    getter keyless = [] of {String, String}
+    # `holder`: the attribute holding the first, nil in the same list.
+    record Duplicate, field : String, id : String, holder : String?
+    record Keyless, node_type : String, key : String
+
+    getter found = [] of Duplicate
+    getter keyless = [] of Keyless
 
     def initialize(@schema : Schema)
     end
 
-    def check(json : JSON::Any) : Array({String, String, String?})
+    def check(json : JSON::Any) : Array(Duplicate)
       json.as_h?.try { |root| check(root, @schema.root) }
 
       found
@@ -28,7 +31,7 @@ module Ctt::Domain
           id = id || next
           holders ||= {} of String => String
           if holder = holders[id]?
-            found << {Naming.kebab(field), id, holder == field ? nil : Naming.kebab(holder)}
+            found << Duplicate.new(Naming.kebab(field), id, holder == field ? nil : Naming.kebab(holder))
           else
             holders[id] = field
           end
@@ -41,7 +44,7 @@ module Ctt::Domain
     private def keyed(node_type : NodeType, field : String, value : JSON::Any, child : NodeType) : Nil
       return if child.id_field || !node_type.hash?(field)
 
-      value.as_h?.try &.each_key { |key| keyless << {Naming.kebab(child.name), key} }
+      value.as_h?.try &.each_key { |key| keyless << Keyless.new(Naming.kebab(child.name), key) }
     end
 
     # Each child node with its ID: a hash's key, on a node type declaring

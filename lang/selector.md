@@ -272,11 +272,11 @@ A missing attribute fails every matcher.
 property[label=(attr(name))]   /* a property labelled with its own name */
 ```
 
-`[x]` is truthiness, as in JavaScript but for lists. Presence, CSS's meaning,
-wouldn't do, since the schema's defaults fill required attributes in:
+`[x]` is truthiness, as in JavaScript but for lists and hashes. Presence, CSS's
+meaning, wouldn't do, since the schema's defaults fill required attributes in:
 
 ```css
-[x]   /* fails: missing, null, false, 0, "", an empty list */
+[x]   /* fails: missing, null, false, 0, "", an empty list or hash */
       /* passes: anything else, a child node with no attributes too */
 ```
 

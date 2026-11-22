@@ -97,6 +97,24 @@ module Ctt::Transforming
       nil
     end
 
+    def gives_values?(selector : Syntax::Selector) : Bool
+      return true if selector.compounds.last.pseudo_node
+
+      ends_on_item_of_values?(selector)
+    end
+
+    private def ends_on_item_of_values?(selector : Syntax::Selector) : Bool
+      at = selector.compounds.size - 2
+      return false if at < 0
+
+      part = selector.compounds[at].pseudo_node || return false
+      schema = @schema || return false
+
+      schema.node_types_for(node_type_of(selector, at)).any? do |owner|
+        owner.field(part.name).try { |field| owner.holds_values?(field) } || false
+      end
+    end
+
     def self.node_type_of(compound : Syntax::Compound) : String
       compound.find(Selectors::TypeSelector).try(&.name) || ANY_NODE_TYPE
     end
@@ -124,8 +142,7 @@ module Ctt::Transforming
       raise UnknownAttributeError.new(part.position, node_type.keyword, part.name, node_type.attribute_names)
     end
 
-    # `x::a`, `a` an attribute of `x`'s node type, or its parent's node type
-    # when a `->` crosses it.
+    # `x::a`, `a` an attribute of `x`'s node type, or its parent's.
     private def step?(
       schema : Domain::Schema,
       node_type : Domain::NodeType,
@@ -135,7 +152,7 @@ module Ctt::Transforming
       return true if node_type.field(name)
       return false unless crossed
 
-      !parent(schema, node_type, name, crossed).nil?
+      !schema.parent(node_type, name).nil?
     end
 
     # `class.entty`, `class[rnk]`: a selector's attribute is the compound's

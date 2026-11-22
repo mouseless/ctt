@@ -1,4 +1,4 @@
-/* CASE: A key gives a child node its ID, or a renewed one keeps its own. */
+/* CASE: A key gives a child node its ID. */
 
 @source schema {
   parents: parent*;

@@ -8,6 +8,7 @@
         "id": { "type": "string" },
         "flag": { "type": "boolean" },
         "aliases": { "type": "array", "items": { "type": "string" } },
+        "texts": { "type": "object", "additionalProperties": { "type": "string" } },
         "name": { "type": "string" },
         "count": { "type": "integer" },
         "children": { "type": "array", "items": { "$ref": "#/$defs/Child" } },

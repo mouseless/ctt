@@ -1,4 +1,4 @@
-/* CASE: `.x(subtype-selectors)` on a list passes when one item passes them all. */
+/* CASE: `.x(...)` on a list passes when one item passes. */
 
 @source schema {
   parents: parent*;

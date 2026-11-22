@@ -1,4 +1,4 @@
-/* CASE: `->` crosses a ref to the node it points at, each item's on a list, and the parent as a ref. */
+/* CASE: `->` crosses a ref, each list item's, and the parent. */
 
 @source schema {
   parents: parent*;

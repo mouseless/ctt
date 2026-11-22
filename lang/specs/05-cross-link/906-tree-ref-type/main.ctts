@@ -1,0 +1,21 @@
+/* CASE: A tree's ref to a node of another type fails. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    children: child*;
+    target: ref(child)?;
+    targets: ref(child)*;
+  }
+
+  child { id: string; }
+}
+
+@source tree {
+  "parents": [
+    { "id": "P", "children": [{ "id": "C" }], "target": "Q", "targets": ["Q", "P/C"] },
+    { "id": "Q" }
+  ]
+}

@@ -3,12 +3,16 @@
 @import source schema "../../source.schema.json";
 
 @source schema {
-  parent { note: string?; }
+  parent {
+    note: string?;
+    aliases: string*;
+    copy: string?;
+  }
 }
 
 @source tree {
   "parents": [
-    { "id": "Order" }
+    { "id": "Order", "aliases": ["a", "b"] }
   ]
 }
 
@@ -16,4 +20,5 @@
   parent {
     note: "first", "second";
   }
+  parent { copy: attr(aliases); }
 }

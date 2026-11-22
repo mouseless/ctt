@@ -1,4 +1,4 @@
-/* CASE: `auto` on a ref asks for a node, as on any attribute, and fails with none given. */
+/* CASE: `auto` on a ref asks for a node, else fails. */
 
 @source schema {
   parents: parent*;

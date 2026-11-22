@@ -1,0 +1,6 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: Noted
+      note: text

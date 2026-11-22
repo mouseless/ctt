@@ -1,65 +1,73 @@
 expected:
 - code: extension-selector
-  line: 26
-  column: 9
-  message: "'text' is a string; '[text]' tests its value"
-- code: extension-selector
-  line: 27
-  column: 9
-  message: "'number' is a number; '[number]' tests its value"
-- code: extension-selector
   line: 28
   column: 9
-  message: "'integer' is an integer; '[integer]' tests its value"
+  message: "'text' is a string; '[text]' tests its value"
 - code: extension-selector
   line: 29
   column: 9
-  message: "'boolean' is a boolean; '[boolean]' tests its value"
+  message: "'number' is a number; '[number]' tests its value"
 - code: extension-selector
   line: 30
   column: 9
-  message: "'texts' is a list of strings; '[texts]' tests its value"
+  message: "'integer' is an integer; '[integer]' tests its value"
 - code: extension-selector
   line: 31
   column: 9
-  message: "'id' is a string; '[id]' tests its value"
+  message: "'boolean' is a boolean; '[boolean]' tests its value"
 - code: extension-selector
   line: 32
+  column: 9
+  message: "'texts' is a list of strings; '[texts]' tests its value"
+- code: extension-selector
+  line: 33
+  column: 9
+  message: "'id' is a string; '[id]' tests its value"
+- code: extension-selector
+  line: 34
   column: 16
   message: "'rank' is a number; '[rank]' tests its value"
 - code: extension-selector
-  line: 33
+  line: 35
   column: 15
   message: "'rank' is a number; '[rank]' tests its value"
 - code: extension-selector
-  line: 34
+  line: 36
   column: 39
   message: "'text' is a string; '[text]' tests its value"
 - code: selector-on-value
-  line: 35
+  line: 37
   column: 17
   message: "'marked' is a mark, not a node; selectors after it test nothing"
 - code: selector-on-value
-  line: 36
+  line: 38
   column: 16
   message: "'marks' is a list of marks, not nodes; selectors after it test nothing"
 - code: selector-on-value
-  line: 37
-  column: 16
-  message: "'number' is a number, not a node; selectors after it test nothing"
-- code: selector-on-value
-  line: 38
-  column: 16
-  message: "'number' is a number, not a node; selectors after it test nothing"
-- code: selector-on-value
   line: 39
+  column: 16
+  message: "'number' is a number, not a node; selectors after it test nothing"
+- code: selector-on-value
+  line: 40
+  column: 16
+  message: "'number' is a number, not a node; selectors after it test nothing"
+- code: selector-on-value
+  line: 41
   column: 15
   message: "'texts' is a list of strings, not nodes; selectors after it test nothing"
 - code: selector-on-value
-  line: 40
+  line: 42
   column: 21
   message: "'rank' is a number, not a node; selectors after it test nothing"
 - code: selector-on-value
-  line: 41
+  line: 43
   column: 21
   message: "'number' is a number, not a node; selectors after it test nothing"
+- code: extension-selector
+  line: 44
+  column: 9
+  message: "'keyed' is a hash of strings; '[keyed]' tests its value"
+- code: selector-on-value
+  line: 45
+  column: 17
+  message: "'labels' is a hash of marks, not nodes; selectors after it test nothing"

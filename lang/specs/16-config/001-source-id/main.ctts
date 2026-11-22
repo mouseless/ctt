@@ -1,4 +1,4 @@
-/* CASE: `source-id` names the attribute holding a source node's ID, its last value in require order winning. */
+/* CASE: `source-id` names the attribute holding a source node's ID. */
 
 @config {
   source-id: "id";   /* the sheet required below overrides it */

@@ -1,4 +1,4 @@
-/* CASE: `>`, a space and `::x > *` reach a list's items as a single child. */
+/* CASE: `>`, a space and `::x > *` reach list items. */
 
 @source schema {
   parents: parent*;

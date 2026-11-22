@@ -1,4 +1,4 @@
-/* CASE: `:attr(...)` is the long form of brackets and `.x`, spaces allowed. */
+/* CASE: `:attr(...)` is the long form of brackets and `.x`. */
 
 @import source schema "../../source.schema.json";
 

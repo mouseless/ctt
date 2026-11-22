@@ -180,8 +180,8 @@ So `sheets/later/b.ctts` comes before `sheets/z.ctts`.
 ```
 
 Comments are CSS's `/* ... */`, or `//` up to the line's end. A comment right
-before a rule becomes that rule's reason in diagnostics; consecutive `//` lines
-make one, joined by a space:
+before a rule becomes that rule's reason, which [`inspect`](../docs/inspect.md)
+shows; consecutive `//` lines make one, joined by a space:
 
 ```css
 @source {

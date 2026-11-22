@@ -1,4 +1,4 @@
-/* CASE: An unclosed comment fails where it opens, ending its sheet; earlier errors stand. */
+/* CASE: An unclosed comment fails where it opens, ending its sheet. */
 
 @import source schema "../../source.schema.json";
 

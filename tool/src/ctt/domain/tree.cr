@@ -2,10 +2,13 @@ module Ctt::Domain
   # The run's data: the JSON as read, defaults filled in, its nodes found
   # through the schema's node types and children.
   class Tree
+    record WrongReference, node : Node, field : String, target : Node
+
     getter json : Hash(String, JSON::Any)
     getter roots : Array(Node)
     # Every node, owners before their children.
     getter nodes : Array(Node)
+    getter wrong_references = [] of WrongReference
     property source = ""
     # What read it, so it can be read again as a copy.
     property schema : Schema? = nil
@@ -30,6 +33,11 @@ module Ctt::Domain
           value = node.json[field]? || next
           ids = value.as_a?.try(&.compact_map(&.as_s?)) || [value.as_s? || next]
           targets = ids.compact_map { |id| by_id[id]? }.uniq
+          pointed = node.node_type.references[field]
+          targets.each do |target|
+            @wrong_references << WrongReference.new(node, field, target) unless target.node_type.name == pointed
+          end
+
           if value.as_a?
             node.json[field] = JSON::Any.new(Node.ref_ids(targets))
           elsif targets.empty?

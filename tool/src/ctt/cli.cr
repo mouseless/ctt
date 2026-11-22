@@ -41,6 +41,7 @@ module Ctt
     rescue error : Error
       @reporter.failed([error])
     rescue failure : Errors
+      @reporter.report(failure.warnings)
       @reporter.failed(failure.errors)
     end
 

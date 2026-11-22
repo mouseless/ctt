@@ -1,4 +1,4 @@
-/* CASE: A removal that finds nothing to remove hits and changes nothing, on every type of attribute. */
+/* CASE: A removal finding nothing hits and changes nothing. */
 
 @import source schema "../../source.schema.json";
 

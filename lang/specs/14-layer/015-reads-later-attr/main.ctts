@@ -1,4 +1,4 @@
-/* CASE: An `attr()` reading an attribute a later rule at the same order edits warns, pointing at the attribute. */
+/* CASE: `attr()` reading what a later same-order rule edits warns. */
 
 @import source schema "../../source.schema.json";
 

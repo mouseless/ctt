@@ -1,4 +1,4 @@
-/* CASE: A line comment above a rule is its reason; elsewhere, whitespace. */
+/* CASE: A line comment above a rule is its reason. */
 
 @import source {
   schema: "../../source.schema.json";

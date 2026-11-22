@@ -1,4 +1,4 @@
-/* CASE: `@layer` adds a tier where its index places it among the tiers placed so far, or last with none; defined again, its last definition wins. */
+/* CASE: `@layer` adds a tier by its index; redefining replaces it. */
 
 @require "../../layers";
 
@@ -11,6 +11,8 @@
     redefined { index: first; }
     early { index: before(late); }   /* late isn't placed yet */
     late { index: first; }
+    first-after { index: after(derived); }
+    second-after { index: after(derived); }   /* stands right after derived */
   }
 }
 
@@ -26,7 +28,8 @@
     { "id": "Derived" },
     { "id": "Unindexed" },
     { "id": "Redefined" },
-    { "id": "Early" }
+    { "id": "Early" },
+    { "id": "Twice" }
   ]
 }
 
@@ -44,4 +47,8 @@
   parent#early !late { flag: false; }
 
   parent#early !early { flag: true; }   /* last, after late */
+
+  parent#twice !first-after { flag: true; }   /* runs after second-after */
+
+  parent#twice !second-after { flag: false; }
 }

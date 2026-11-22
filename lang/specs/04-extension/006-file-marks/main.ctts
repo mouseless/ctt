@@ -1,4 +1,4 @@
-/* CASE: Marks a schema file declares, in a hash too, work as a block's. */
+/* CASE: Marks a schema file declares work as a block's do. */
 
 @import source schema "./source.schema.json";
 

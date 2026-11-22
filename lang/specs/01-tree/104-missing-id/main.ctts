@@ -1,4 +1,4 @@
-/* CASE: A node lacking the ID its type declares, or giving null, gets one generated. */
+/* CASE: A node missing its declared ID gets one generated. */
 
 @import source schema "./source.schema.json";
 

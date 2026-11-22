@@ -1,4 +1,4 @@
-/* CASE: In `remove()`, all but values, `select()` and `var()` stand alone, and in `append()` all but values and `var()`. */
+/* CASE: In `remove()` and `append()`, other values stand alone. */
 
 @import source schema "../../source.schema.json";
 

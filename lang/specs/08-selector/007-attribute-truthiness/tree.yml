@@ -7,11 +7,14 @@ expected:
       number: 3
       text: x
       list: [x]
+      hash:
+        a: b
       child: {}
       booleanTruthy: true
       numberTruthy: true
       textTruthy: true
       listTruthy: true
+      hashTruthy: true
       childTruthy: true
       numberThree: true
       starts: true
@@ -23,6 +26,7 @@ expected:
       number: 0
       text: ""
       list: []
+      hash: {}
       booleanFalse: true
       starts: true
       ends: true

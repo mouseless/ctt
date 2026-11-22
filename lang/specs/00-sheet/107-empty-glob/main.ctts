@@ -1,4 +1,4 @@
-/* CASE: A glob matching no file takes nothing, a sheet or a tree, and that's fine. */
+/* CASE: A glob matching no file takes nothing, without failing. */
 
 @import source schema "../../source.schema.json";
 @import source tree "./none/*.json";

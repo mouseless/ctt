@@ -1,4 +1,4 @@
-/* CASE: `auto`, `none`, `empty` and calls stand alone, never in a list. */
+/* CASE: `auto`, `none`, `empty` and calls stand alone, never listed. */
 
 @import source schema "../../source.schema.json";
 
