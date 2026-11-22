@@ -134,7 +134,6 @@ NAME ── family ──┬─ { ──┬────────────�
                  │        ▲               ▼        │
                  │        ╰───────────────╯        │
                  ╰─ ; ─────────────────────────────╯
-
 ```
 
 | Nonterminal   | Defined in              |
@@ -154,6 +153,27 @@ NAME ── family ──┬─ { ──┬────────────�
   }
 }
 ```
+
+<details>
+<summary>JSON Schema</summary>
+
+A `$def` holding only a `oneOf` of its members' `$ref`s, a member's own
+`$def` written at the top level:
+
+```json
+{
+  "$defs": {
+    "Panel": {
+      "oneOf": [{ "$ref": "#/$defs/DataPanel" }, { "$ref": "#/$defs/DataContainer" }]
+    },
+    "Component": {
+      "oneOf": [{ "$ref": "#/$defs/Panel" }, { "$ref": "#/$defs/Text" }]
+    }
+  }
+}
+```
+
+</details>
 
 A node type defined in a family keeps its own name, `data-panel`, and a block
 inside it stays inline, e.g. `data-table--column`. A bare name is a node type
@@ -181,8 +201,8 @@ bare name. Its block may stay empty, `component family { }` as
 A schema file is a [JSON Schema](https://json-schema.org/) document that says
 what a block says.
 
-Every `$def` is read as a node type, but the language's own `$` ones, and one
-nested in a type's `$defs` as its inline type. The document's own properties are
+Every `$def` is read as a node type, but the language's own `$` ones, a
+[family](#family), and one nested in a type's `$defs` as its inline type. The document's own properties are
 the root's attributes, and [Attribute](attribute.md) shows how each type is
 written.
 
@@ -220,6 +240,10 @@ The `data-table` node type above, as a file:
   }
 }
 ```
+
+A top-level `$def` holding only a `oneOf` of `$ref`s is a
+[family](#family), each `$ref` a member, a node type or another family, and a
+[schema export](export.md#schema) writes a family so.
 
 A schema of types, their properties and methods, abridged:
 

@@ -30,9 +30,6 @@ as given.
 From Families (U16, U8, U15), decided 2026-11-22; `lang/specs/82-families`,
 pending, shows them.
 
-- [ ] **Families in schema files**, with Schema Blocks (`schema.md`'s JSON
-  Schema), decided 2026-11-22: a top-level `$def` holding only a `oneOf` of
-  `$ref`s is a family, and the export writes one so.
 - [ ] **Family fields**, with Families (`attribute.md`, `extension.md`,
   `collection.md`): a field takes a family by name, `content: component;`, never
   `any(component)`; `|` stays the only union, inline, a family among its types,

@@ -289,6 +289,10 @@ A ref or relation to a family, `ref(component)`, takes a node of any member,
 `wrong-node-type` for another, a relation's `opposite()` `not-supported` there
 ([cross-link.md](lang/cross-link.md)).
 
+A family in a schema file, a top-level `$def` holding only a `oneOf` of `$ref`s,
+read as a family, and a schema export writing one so
+([schema.md](lang/schema.md#json-schema)); reported as not supported until then.
+
 ## ctt: Map Rules
 
 Build the target tree ([transformation.md](lang/transformation.md)), on ctt:
@@ -541,6 +545,13 @@ milestone: adopt in baked
 
 ---
 
+## ctt: Richer Cross-links
+
+What [cross-link.md](lang/cross-link.md) leaves out for now: a union as a ref's
+or relation's far end, `ref(text | icon)`; and `opposite()` on a relation to a
+family, which needs its way back and its role to land on each member, current
+and later ones, though a family holds no attributes.
+
 ## ctt: Nested Collections
 
 `*` and `#` stack to any depth, mixed too, each wrapping what comes before it:
@@ -632,13 +643,6 @@ milestone: later
 
 `setup-claudedev-sandbox.sh` never makes top-level files group-writable, and
 its check only looks at folders.
-
-## ctt: Richer Cross-links
-
-What [cross-link.md](lang/cross-link.md) leaves out for now: a union as a ref's
-or relation's far end, `ref(text | icon)`; and `opposite()` on a relation to a
-family, which needs its way back and its role to land on each member, current
-and later ones, though a family holds no attributes.
 
 ---
 

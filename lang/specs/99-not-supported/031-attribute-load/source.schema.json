@@ -12,6 +12,7 @@
         "either": { "anyOf": [{ "type": "number" }, { "const": "auto" }] },
         "two": { "type": ["string", "number"] }
       }
-    }
+    },
+    "Panel": { "oneOf": [{ "$ref": "#/$defs/Parent" }] }
   }
 }

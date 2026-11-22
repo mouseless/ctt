@@ -15,6 +15,7 @@ module Ctt::Domain
     TYPE       = "type"
     ENUM       = "enum"
     ANY_OF     = "anyOf"
+    ONE_OF     = "oneOf"
     ANY_KEY    = "additionalProperties"
     ROOT       = "(root)"
     ROOT_SHOWN = ":root"

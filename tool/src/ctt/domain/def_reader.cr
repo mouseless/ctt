@@ -23,6 +23,7 @@ module Ctt::Domain
     end
 
     def read : NodeType
+      refuse_family
       properties.each { |field, property| read(field, property) }
       check_id
 
@@ -49,6 +50,14 @@ module Ctt::Domain
       @hashes << field if hash_entry(property)
       @defaults[field] = JSON::Any.new({} of String => JSON::Any) if hash_entry(property) && !target
       local_name(property).try { |single| @nodes[field] = single if @names.includes?(single) }
+    end
+
+    # A family, a `$def` holding a `oneOf` of its members' `$ref`s, comes
+    # later.
+    private def refuse_family : Nil
+      return unless @json[Schema::ONE_OF]?
+
+      @errors << UnbuiltTypeError.new(@file, "#{Naming.kebab(@name)}: #{Schema::ONE_OF}")
     end
 
     private def types(type : JSON::Any?) : Array(String)?

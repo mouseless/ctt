@@ -35,7 +35,8 @@ fenced as `cttl unbuilt`, runs today.
   `panel family { data-panel; data-container; }`: members defined in it or
   named bare, another family's members counting too, blocks merging by key; one
   still empty once every sheet merges is `empty-family`, and a name both a
-  family and a node type `family-conflict`
+  family and a node type `family-conflict`; in a file, a top-level `$def`
+  holding only a `oneOf` of `$ref`s
 - a schema file's `$` types but `$Mark` and `$Ref`
 - several imported schemas merging by key (today the last wins), and a single
   child node merging key by key
