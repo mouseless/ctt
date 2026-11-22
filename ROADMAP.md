@@ -165,14 +165,9 @@ which gains a number then, counting from 1, past the end last.
 
 ## ctt: Any Child Nodes
 
-`node` on the source ([extension.md](lang/extension.md#child-nodes)): a child
-node of any type, the rule naming it (`badge`, `badge { ... }`), `$Node` in a
-schema file, and the tree storing its type under `$type`; export rules'
-`type-key` renames that key. `any`, any value: a literal, JSON or a node with
-its type, `$Any` in a schema file; read from a tree, an object in it is a node
-when it maps to one, and JSON otherwise. Also `ref(node)`, a ref to a node of
-any type ([cross-link.md](lang/cross-link.md#references)), a `$Ref` with no
-`$type`.
+`node`, `any` and `ref(node)` on the source, as
+[extension.md](lang/extension.md#child-nodes) and
+[cross-link.md](lang/cross-link.md#references) have them.
 
 ## ctt: Schema Blocks
 
@@ -184,12 +179,12 @@ key by key ([tree.md](lang/tree.md#merging)).
 
 ## ctt: Export Rules
 
-A tree's export by rules ([export.md](lang/export.md#tree)): `file` per node
-and `type-key`, once the language has `concat()` and `attr()` for their paths.
-`<options>` and `<tree-rules>` each get a parser of their own then, as two rules
-of [cttl.ebnf.md](lang/cttl.ebnf.md) read each; `ExportParser` skips their
-blocks until then. Specced with ctt: Source Gaps, built here: `::x` writes what
-it holds, its key left out, a list as an array, a hash as an object (export.md's
+A tree's export by rules ([export.md](lang/export.md#tree)): `file` per node,
+once the language has `concat()` and `attr()` for their paths. `<options>` and
+`<tree-rules>` each get a parser of their own then, as two rules of
+[cttl.ebnf.md](lang/cttl.ebnf.md) read each; `ExportParser` skips their blocks
+until then. Specced with ctt: Source Gaps, built here: `::x` writes what it
+holds, its key left out, a list as an array, a hash as an object (export.md's
 File), `locale::texts` a locale's file.
 
 ## ctt: Selectors
@@ -222,9 +217,8 @@ but those needing relations, tested with real runs:
 
 Build `rel()` and `opposite()` and test every source rule with real runs.
 
-- relations and their roles, per [cross-link.md](lang/cross-link.md#relations),
-  `rel(node, role)` too, a relation to a node of any type; `opposite()` on it
-  `not-supported`
+- relations and their roles, `rel(node, role)` too, per
+  [cross-link.md](lang/cross-link.md#relations)
 - reading them: `::x ->`, `..x` and `.role`
   ([cross-link.md](lang/cross-link.md#reading)), and `:rel()`
   ([selector.md](lang/selector.md))
@@ -262,53 +256,24 @@ node types and exports. Open:
 
 ## ctt: Target Schemas
 
-The target's schema and tree, as the source has them
-([schema.md](lang/schema.md), [tree.md](lang/tree.md#target-tree)): `@target
-schema`, `@import target schema`, `@target tree` and `@import target tree`,
-loaded and checked as the source's are, and `target-id`, naming the attribute
-holding a target node's ID, as `source-id` does the source's
-([tree.md](lang/tree.md#id)). No rules yet: a target tree is what its schema,
-files and in-place blocks give.
+The target's schema and tree, `target-id` included, as
+[schema.md](lang/schema.md) and [tree.md](lang/tree.md#target-tree) have them;
+no rules yet.
 
 ## ctt: Families
 
-Families, in target and source schemas alike
-([schema.md](lang/schema.md#family)): `panel family { data-panel;
-data-container; }` at a schema's top level, its members node types defined in it
-or bare names, another family's members counting too; families and node types
-sharing one namespace, `family-conflict`; blocks merging by key, so a later
-sheet adds members and a type sits in several families; membership only, no
-attributes or inheritance; a family still empty once every sheet merges,
-`empty-family`. A bare name adds nothing, taking the kind its name has
-elsewhere, else an empty node type, inline inside a node type's block. Cases in
-`02-schema`'s `2xx`; `lang/specs/82-families` passes with ctt: Target Rules.
-
-A type selector naming a family behaves exactly as `:is()` of its members, a
-member family's too, `panel` as `:is(data-panel, data-container)`
-([selector.md](lang/selector.md)).
-
-A ref or relation to a family, `ref(component)`, takes a node of any member,
-`wrong-node-type` for another, a relation's `opposite()` `not-supported` there
-([cross-link.md](lang/cross-link.md)).
-
-A family in a schema file, a top-level `$def` holding only a `oneOf` of `$ref`s,
-read as a family ([schema.md](lang/schema.md#json-schema)).
-
-A field can take a family by name, as in `content: component;`. It works as a
-`node` field does, but takes only the family's members, and a node of another
-type is a `type-mismatch`. A union can hold a family, as in `title: string |
-data;`. A list or hash of a family works as a list or hash of `node` does. A
-node in a family field carries the type key
-([extension.md](lang/extension.md#child-nodes),
-[attribute.md](lang/attribute.md#values)).
+Families, in target and source schemas alike, as
+[schema.md](lang/schema.md#family), [selector.md](lang/selector.md),
+[cross-link.md](lang/cross-link.md),
+[extension.md](lang/extension.md#child-nodes) and
+[attribute.md](lang/attribute.md#values) have them. Cases in `02-schema`'s
+`2xx`; `lang/specs/82-families` passes with ctt: Target Rules.
 
 ## ctt: Map Rules
 
-Build the target tree ([transformation.md](lang/transformation.md)), on ctt:
-Target Schemas: `@map` rules filling a target node's lists with source nodes,
-each item attached to its source ([target.md](lang/target.md#map-rules)), the
-tree built depth first, a required child node built by itself on its parent's
-source, and orders on map rules.
+Map rules and the depth-first target build, on ctt: Target Schemas, as
+[target.md](lang/target.md#map-rules) and
+[transformation.md](lang/transformation.md) have them.
 
 - the build and configure phases apart per node: the source runs them as one
   list of steps sorted by tier, then phase (`Layers#value`); the target builds
@@ -324,10 +289,10 @@ source, and orders on map rules.
 
 ## ctt: Target Rules
 
-`@target` rules ([target.md](lang/target.md#target-rules)): giving node types to
-`node` attributes and list items, configuring primitives, `content` and `::x`
-ending a selector ([declaration.md](lang/declaration.md#content)), and
-`content()` reading a target's source, on what ctt: Calls built for the source.
+Target rules, `content` and `::x` ending a selector, as
+[target.md](lang/target.md#target-rules) and
+[declaration.md](lang/declaration.md#content) have them, on what ctt: Calls
+built for the source.
 
 - their trace, and `inspect target` reading it, as `inspect map` does
 - a probe gap (2 runs): a query page can't be expressed without `plural()`, and
@@ -339,9 +304,7 @@ ending a selector ([declaration.md](lang/declaration.md#content)), and
 ## ctt: Mapped Values
 
 Values and hash maps given to a target node's lists, as
-[target.md](lang/target.md#values) has them: a position per value or node,
-attached to it and filled by a target rule's `content:`, `required-missing` when
-none does, and a node per hash entry, its key the ID and `content()` its value.
+[target.md](lang/target.md#values) has them.
 
 - settle then: whether a language no rule added a key for writes `{}` or no file
   ([examples](lang/examples/README.md#locale))
@@ -365,12 +328,8 @@ new shape.
 
 ## ctt: Target Selectors
 
-Target spefici selector list ([selector.md](lang/selector.md)):
-
-- `:target-is()` and `:target-not()`, a path matched against a target node's
-  own ancestors (`button:target-not(form-page *)`), `target-only-selector` on a
-  source node; `:is()`, `:not()` and `:has()` read the source on a target too
-  ([On a target](lang/selector.md#on-a-target))
+`:target-is()` and `:target-not()`, as
+[selector.md](lang/selector.md#on-a-target) has them.
 
 ## ctt: Heavy Probe
 
@@ -384,14 +343,8 @@ milestone: target tree
 
 ## ctt: Schema Exports
 
-`@export source schema` and `@export target schema`, with `dialect`
-([export.md](lang/export.md#schema)): `dialect: plain` writes marks as their
-value's type and refs and relations as strings, so a reader that knows nothing
-of the language gets a plain schema.
-
-A family written as a top-level `$def` holding only a `oneOf` of its members'
-`$ref`s, each member requiring its type key, `"$type": { "const": "Text" }`, so
-the `oneOf` never matches two ([export.md](lang/export.md#type-key)).
+Schema exports, as [export.md](lang/export.md#schema) has them, families
+included ([export.md](lang/export.md#type-key)).
 
 ## ctt: Performance
 
@@ -561,10 +514,7 @@ milestone: adopt in baked
 ## ctt: Richer Cross-links
 
 What [cross-link.md](lang/cross-link.md) leaves out for now: a union as a ref's
-or relation's far end, `ref(text | icon)`; and `opposite()` on a relation to a
-family or to `node`, which needs its way back and its role to land on each
-member, current and later ones, or on every node type, though a family holds no
-attributes.
+or relation's far end, and `opposite()` on a relation to a family or to `node`.
 
 ## ctt: Nested Collections
 

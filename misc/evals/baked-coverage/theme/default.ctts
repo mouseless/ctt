@@ -461,6 +461,15 @@
 // /* the default layout: a side menu of the routes marked for it, and a
 //    header with every enabled route; and a modal layout */
 // @target !theme {
+//   :root {
+//     layouts:
+//       "default" default-layout {
+//         path: "default";
+//       },
+//       "modal" modal-layout {
+//         path: "modal";
+//       };
+//   }
 //   layout#default {
 //     side-menu: side-menu { routes: use-nuxt-route; }
 //     header: header { routes: use-nuxt-route; }

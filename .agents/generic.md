@@ -168,7 +168,9 @@ A design item's tasks are gaps, taken top to bottom, one at a time.
 - A gap of the current task stays in it; one about something else goes under
   Gaps along the way, taken after the tasks, the same way.
 - A Spec now task: write the spec, then its line in the ROADMAP item named,
-  stopping after either for review; a commit is the review. Tick the task
+  stopping after either for review; a commit is the review. A ROADMAP line
+  points at the pages, never restating them, only adding what no page says
+  (cases, settle-then questions, build notes). Tick the task
   (`[x]`) once it's finished, and take it out of PLAN only once both are
   reviewed: no step ever builds on unreviewed code or prose.
 - Before the user decides, check the decision for gaps and name any at once.

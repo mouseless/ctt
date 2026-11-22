@@ -3,7 +3,7 @@
 > [!WARNING]
 >
 > Not built yet: the target tree's export, schema exports, and a tree's export
-> rules (`file`, `type-key`).
+> rules (`file`).
 
 `@export` writes a tree's schema and data, mirroring [`@import`](import.md): a
 schema to a path or with options, and a tree to a path or by rules giving its
@@ -120,13 +120,15 @@ schema. A path alone writes it all; a block takes options:
 ```
 
 `dialect: plain` writes the `$` types as plain JSON Schema, for tools that don't
-know them: a mark as its value's type, and a ref or relation as a string, its
-far end's ref ID:
+know them: a mark as its value's type, a ref or relation as a string, its far
+end's ref ID, a node of any type as an object, and any value as `{}`:
 
 ```json
 "entity": { "type": "boolean" },
 "sortBy": { "type": "string" },
-"locates": { "type": "string" }
+"locates": { "type": "string" },
+"extras": { "type": "array", "items": { "type": "object" } },
+"value": {}
 ```
 
 ## Tree
@@ -154,10 +156,9 @@ values read [custom properties](function.md#var) as the build set them:
 
 A rule's options:
 
-| Attribute  | Value         | Unless set  |
-| ---------- | ------------- | ----------- |
-| `file`     | a path        | not written |
-| `type-key` | a key, `none` | `"$type"`   |
+| Attribute | Value  | Unless set  |
+| --------- | ------ | ----------- |
+| `file`    | a path | not written |
 
 ### File
 
@@ -194,17 +195,6 @@ A schema export makes each family member require its type key, so a family's
 "Text": {
   "properties": { "$type": { "const": "Text" }, "value": { "type": "string" } },
   "required": ["$type", "value"]
-}
-```
-
-`type-key` renames that key, or turns it off with `none`:
-
-```css
-@export target tree {
-  :root {
-    file: "pages.json";
-    type-key: "type";
-  }
 }
 ```
 

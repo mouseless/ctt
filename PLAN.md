@@ -26,14 +26,6 @@ as given.
 
 #### Closing
 
-- [ ] **Schema syntax versus JSON Schema**: every schema feature the sheet
-  syntax has, built or not, families included, has its JSON Schema form settled
-  in the spec, for both import and export, so a schema file says what a block
-  says and the export writes it back; any feature missing one, or decided only
-  one way, is a gap.
-- [ ] **Pages check**: every value in baked's generated `*.page.json`,
-  `locale.*.json`, layouts and `app.json` comes from a rule, as the coverage
-  check's Scope says.
 - [ ] **Lang versus corpus**: the spec versus corpus gate on the running cases,
   read-only probes reading only the pages in `lang/` and the cases in
   `lang/specs/`, findings reported first.

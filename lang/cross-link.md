@@ -172,6 +172,12 @@ The first three relations above:
 }
 ```
 
+A `rel(node, role)` leaves out `$type`, as a `ref(node)` does:
+
+```json
+"shows": { "$ref": "#/$defs/$Rel", "$role": "shown" }
+```
+
 </details>
 
 A relation takes nodes, `select(...)`, or one, `first(select(...))`. The two

@@ -159,7 +159,7 @@ type, or with `node`, which takes a node of any type, the rule naming which:
 ```
 
 `$Node` is another of the language's own `$` types, as `$Mark` is
-([Marks](#marks)).
+([Marks](#marks)); `dialect: plain` writes it as `{ "type": "object" }`.
 
 </details>
 

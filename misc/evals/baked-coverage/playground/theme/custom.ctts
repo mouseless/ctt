@@ -77,8 +77,9 @@
 // }
 
 // waits for: map and target rules, JSON values
-// /* the pages with no member, the side menu's footer, and the auth plugin
-//    Program.cs configures */
+// /* the pages with no member, the side menu's footer, and the plugins and
+//    languages Program.cs configures; the auth plugin's anonymousApiRoutes, one
+//    per anonymous action, wait for plugins typed as nodes */
 // @target !theme {
 //   :root {
 //     pages:
@@ -103,11 +104,44 @@
 //     footer: language-switcher;
 //   }
 //   app {
-//     plugins: {
-//       "name": "auth",
-//       "anonymousPageRoutes": ["^(?!.*auth).*$"],
-//       "loginPageRoute": "login",
-//       "refreshApiRoute": "authentication-samples/refresh"
+//     plugins:
+//       {
+//         "name": "auth",
+//         "anonymousPageRoutes": ["^(?!.*auth).*$", "login"],
+//         "loginPageRoute": "login",
+//         "refreshApiRoute": "authentication-samples/refresh",
+//         "basePath": "./runtime/plugins/",
+//         "resolver": "MetaUrl"
+//       },
+//       { "name": "cacheApplication", "basePath": "./runtime/plugins/", "resolver": "MetaUrl" },
+//       { "name": "cacheUser", "basePath": "./runtime/plugins/", "resolver": "MetaUrl" },
+//       {
+//         "name": "errorHandling",
+//         "handlers": [
+//           {
+//             "statusCode": 401,
+//             "behavior": "Redirect",
+//             "behaviorArgument": { "type": "Computed", "composable": "useLoginRedirect" },
+//             "order": 0
+//           },
+//           { "statusCode": 400, "behavior": "Alert", "order": 0 },
+//           { "behavior": "Page", "order": 0 }
+//         ],
+//         "defaultAlertTitle": "Unexpected Error",
+//         "defaultAlertMessage": "Please contact system administrator",
+//         "basePath": "./runtime/plugins/",
+//         "resolver": "MetaUrl"
+//       },
+//       {
+//         "name": "localization",
+//         "supportedLanguages": [{ "code": "en", "name": "English" }, { "code": "tr", "name": "Turkish" }],
+//         "basePath": "./runtime/plugins/",
+//         "resolver": "MetaUrl"
+//       },
+//       { "name": "sample", "basePath": "./app/plugins/", "resolver": "RootDir" };
+//     i18n: {
+//       "defaultLanguage": { "code": "en", "name": "English" },
+//       "supportedLanguages": [{ "code": "en", "name": "English" }, { "code": "tr", "name": "Turkish" }]
 //     };
 //   }
 // }

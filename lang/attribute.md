@@ -155,7 +155,12 @@ under [Declaration](declaration.md#auto-none-and-empty).
 ```
 
 A `default` is the literal: filled in on load where a property in `required`
-lacks a value, and otherwise what `auto` gives.
+lacks a value, and otherwise what `auto` gives. A family among a union's types
+is a `$ref` to it:
+
+```json
+"title": { "anyOf": [{ "type": "string" }, { "$ref": "#/$defs/Data" }] }
+```
 
 </details>
 

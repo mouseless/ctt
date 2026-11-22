@@ -41,11 +41,13 @@
 //     }
 //   }
 //
-//   /* a route's title and description are locale keys, from its path */
+//   /* a route's title and description are locale keys, from its path; the
+//      index has no description */
 //   *.ui-route {
-//     l:
-//       "route-title" concat(attr(path of attr(ui-route)), ":Title"),
-//       "route-description" concat(attr(path of attr(ui-route)), ":Description");
+//     l: "route-title" concat(attr(path of attr(ui-route)), ":Title");
+//   }
+//   *.ui-route:not(menu-route#index) {
+//     l: "route-description" concat(attr(path of attr(ui-route)), ":Description");
 //   }
 //   *.ui-route([disabled-reason]) {
 //     l: "disabled-reason" attr(disabled-reason of attr(ui-route));
@@ -71,6 +73,8 @@
 // @target schema {
 //   app: app?;                  /* app.json */
 //   routes: route*;
+//   pages: page*;               /* *.page.json */
+//   layouts: layout*;           /* *.layout.json */
 //
 //   app {
 //     plugins: json*;

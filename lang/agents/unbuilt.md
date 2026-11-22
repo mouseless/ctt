@@ -203,7 +203,6 @@ The target tree's export, schema exports and tree export rules:
   }
   tree {
     page { file: concat("pages/", kebab(attr(id)), ".json"); }
-    :root { type-key: "type"; }   /* "$type" unless given; none drops it */
   }
 }
 ```
