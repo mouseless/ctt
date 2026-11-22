@@ -1,6 +1,10 @@
 /* Ux.ListIsDataTable: an action returning a list shows as a data table in a
    panel or container, a column per data property of the item type, and an
    actions column for the item type's UI actions shown in lists. */
+@require "../model";
+@require "../abstractions";
+@require "../layers";
+@require "../components";
 
 // waits for: map and target rules, families, content, rel(), :not(), attr()'s
 // of, the list functions, !default

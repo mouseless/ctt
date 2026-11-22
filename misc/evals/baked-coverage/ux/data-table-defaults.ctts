@@ -1,5 +1,11 @@
 /* Ux.DataTableDefaults. The export options go once cttt ships (they read
    ComponentGenerator<DataTable>, see PLAN.md). */
+@require "../model";
+@require "../abstractions";
+@require "../layers";
+@require "../components";
+@require "../data";
+@require "../actions";
 
 // waits for: map and target rules, content, custom properties, #(...),
 // attr()'s of, selected values, the list functions, !default
@@ -8,7 +14,7 @@
 // }
 // @target !theme {
 //   data-table:method {
-//     rows: 5;
+//     rows-per-page: 5;
 //     paginator: true;
 //   }
 //   data-table::columns > data-table--column:property.ui-data {
@@ -24,19 +30,19 @@
 //      the column passes its property's prop down */
 //   data-table--column:property.ui-data { --column-prop: attr(prop of attr(ui-data)); }
 //   data-table::columns > data-table--column:property.ui-data::content > * !theme max {
-//     data: context-data !default {
+//     value: context !default {
 //       key: "parent";
 //       prop: concat("row.", var(--column-prop));
 //     }
 //   }
 //   data-table::footer-template data-table--column:property.ui-data::content > * !theme max {
-//     data: context-data !default {
+//     value: context !default {
 //       key: "parent";
 //       prop: concat("data.", var(--column-prop));
 //     }
 //   }
-//   data-table::actions remote-action:method.ui-action !+10 {
-//     params: context-data {
+//   data-table::actions request:method.ui-action !+10 {
+//     params: context {
 //       key: "parent";
 //       prop: "row";
 //     }
@@ -55,17 +61,51 @@
 
 // waits for: map and target rules, rel(), content, custom properties,
 // attr()'s of, the list functions, !default
-// /* the content's source is the property's type, so its label is the type's */
+// /* the content's source is the property's type, so its label is the type's,
+//    else its id property */
 // @target !theme {
 //   data-table::columns > data-table--column:property[property-type.locatable]::content > * {
-//     data: context-data !default {
+//     value: context !default {
 //       key: "parent";
-//       prop: concat("row.", var(--column-prop), ".", attr(prop of attr(ui-data of attr(label))));
+//       prop: concat("row.", var(--column-prop), ".", attr(prop of attr(ui-data of attr(label, attr(id-property)))));
+//     }
+//   }
+//   data-table::footer-template data-table--column:property[property-type.locatable]::content > * {
+//     value: context !default {
+//       key: "parent";
+//       prop: concat("data.", var(--column-prop), ".", attr(prop of attr(ui-data of attr(label, attr(id-property)))));
+//     }
+//   }
+// }
+
+// waits for: map and target rules, attr()'s of, the text functions
+// /* under a data table's actions, a publish event named after its method takes
+//    its type's name first */
+// @target !theme {
+//   data-table::actions button:method > publish[event=(kebab(attr(name)))] {
+//     event: concat(kebab(attr(name of attr(type))), ":", kebab(attr(name)));
+//   }
+//   data-table::actions request:method > publish[event=(kebab(attr(name)))] {
+//     event: concat(kebab(attr(name of attr(type))), ":", kebab(attr(name)));
+//   }
+// }
+
+// waits for: map and target rules, positions, attr()'s of, the text functions
+// /* a data table reloads on its action column's events, one per UI action of
+//    the item type, its type's name first */
+// @map !theme {
+//   data-table:method::reactions > reactions {
+//     reload: select(::return-type -> type::generic-type-arguments(:first-child) -> type > method.ui-action);
+//   }
+// }
+// @target !theme {
+//   data-table:method { reactions: auto; }
+//   reactions::reload(:method) {
+//     content: on {
+//       event: concat(kebab(attr(name of attr(type))), ":", kebab(attr(name)));
 //     }
 //   }
 // }
 
 // waits for: writing from the members, as a component's values are never
-// read: a button with an icon has no label;
-// a publish event named after its method takes its type's name first, under
-// a data table's actions; a data table reloads on its action column's events
+// read: a button with an icon has no label

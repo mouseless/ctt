@@ -21,11 +21,16 @@ module Ctt::Loading
 
       block.node_types.each do |node_type|
         Diagnostics::Collecting.collect(@errors) do
-          raise Diagnostics::NotSupportedError.new(node_type.position, "#{node_type.name} { ... }") if keyword
+          raise Diagnostics::NotSupportedError.new(node_type.position, written(node_type)) if keyword
 
           declare(node_type.name, node_type.block)
         end
       end
+    end
+
+    # An inline node type as written: `inner { ... }`, or `inner;` bare.
+    private def written(node_type : Syntax::SchemaNodeType) : String
+      node_type.bare ? "#{node_type.name};" : "#{node_type.name} { ... }"
     end
 
     # `note: string?;`, a primitive, or `ui-route: ui-route?;`, a child

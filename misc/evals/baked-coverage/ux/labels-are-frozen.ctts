@@ -1,4 +1,9 @@
 /* Ux.LabelsAreFrozen: labels come first, frozen, and key the rows. */
+@require "../model";
+@require "../abstractions";
+@require "../layers";
+@require "../components";
+
 @source {
   // waits for: ui-data (theme/default.ctts)
   // property.label > ui-data !infra { order: -10; }

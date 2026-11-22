@@ -2,6 +2,10 @@
    to its methods. The Authorize and AllowAnonymous attributes on actions are
    C# text that baked writes from these attributes and its base claims
    option, and so does the KDL's anonymous and required-claims. */
+@require "../model";
+@require "../abstractions";
+@require "../layers";
+
 @source {
   // waits for: :not()
   // type.allow-anonymous method:not(.require-user) !infra {

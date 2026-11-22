@@ -1,5 +1,10 @@
 /* Ux.RoutedTypesAsNavLinks: a column showing a routed type, or a routed
    type's label, links to it, with the route's params from the row. */
+@require "../model";
+@require "../abstractions";
+@require "../layers";
+@require "../components";
+@require "../data";
 
 // waits for: map and target rules, content, positions, the drill (U5)
 // (theme/theme.ctts)
@@ -8,16 +13,15 @@
 //   data-table--column:property.label[type.ui-route]::content !+10 { content: nav-link; }
 // }
 
-// waits for: map and target rules, data in any attribute (U17), the text
-// functions
+// waits for: map and target rules, the text functions
 // /* a parent context data per ui-route param of the property's type: its
 //    prop "row." and the param's prop, its target prop the param; a hash
 //    given to a node list makes a node per entry */
 // @target !theme {
 //   data-table--column:property[type.ui-route] nav-link {
-//     params: composite-data;
+//     params: merged;
 //
-//     > composite-data::parts > context-data {
+//     > merged::fragments > context {
 //       key: "parent";
 //       prop: concat("row.", content());
 //       target-prop: key(content());
@@ -25,7 +29,7 @@
 //   }
 // }
 // @map !theme {
-//   data-table--column:property[type.ui-route] nav-link > composite-data {
-//     parts: select(::type -> * > ui-route::params);
+//   data-table--column:property[type.ui-route] nav-link > merged {
+//     fragments: select(::type -> * > ui-route::params);
 //   }
 // }

@@ -1,6 +1,10 @@
 /* Ux.ActionsAsDataPanels: an action among a page's contents is a data panel
    titled by its name; a GET action's parameters are its inputs, labeled
    floating on. */
+@require "../model";
+@require "../abstractions";
+@require "../layers";
+@require "../components";
 
 // waits for: map and target rules, content, selected values, the text
 // functions, !default

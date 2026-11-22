@@ -1,6 +1,12 @@
 /* Override.Domain.ReportPageSample: tabs by return type, with icons; the
    admin token on its report API; selects for some parameters; narrowed and
    collapsed contents. */
+@require "../../../model";
+@require "../../../abstractions";
+@require "../../../layers";
+@require "../../../components";
+@require "../../../data";
+
 @source {
   // waits for: :is() and ReportPageSample in model.json
   // /* a string return, or a Task of one */
@@ -14,7 +20,7 @@
 
 // waits for: map and target rules, :is(), positions, content, :not(), json
 // @target !theme {
-//   remote-data:method[type#report-page-sample] !override {
+//   remote:method[type#report-page-sample] !override {
 //     headers: { "Authorization": "token-admin-ui" };
 //   }
 //   input:is(:type#report-page-sample :method#with :parameter):not([is-nullable])::content !override { content: select; }

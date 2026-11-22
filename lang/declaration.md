@@ -9,20 +9,24 @@
 
 A declaration in a [rule](rule.md) gives an attribute a value, its type deciding
 what the value can be ([Attribute](attribute.md)), or sets a custom property,
-`--name`, for [`var()`](function.md#var). `!default` and an order go before the
-`;`, or before a node's `{`.
+`--name`, for [`var()`](function.md#var): a value, a list, entries or JSON,
+never a node. `!default` and an order go before the `;`, or before a node's `{`.
 
 Below, `NAME` is an attribute's [name](sheet.md#names), `CUSTOM-NAME` a custom
 property's, `--` first, `TYPE` a node type's, and `WS` whitespace:
 
 ```text
 <declaration> =
-──┬─ NAME ────────┬── : ── WS ──┬─ <values> ──┬──┬────────────┬──┬───────────┬──╮
-  ╰─ CUSTOM-NAME ─╯             ├─ <entries> ─┤  ╰─ !default ─╯  ╰─ <order> ─╯  │
-                                ├─ <json> ────╯                                 │
-                                │  ╭────────────────────────────────────────────╯
-                                │  ╰── ; ─────┬──▶
-                                ╰─ <nodes> ───╯
+──┬─ NAME ── : ── WS ──┬─ <values> ──┬──┬────────────┬──┬───────────┬── ; ──┬──▶
+  │                    ├─ <entries> ─┤  ╰─ !default ─╯  ╰─ <order> ─╯       │
+  │                    ├─ <json> ────╯                                      │
+  │                    ╰─ <nodes> ──────────────────────────────────────────┤
+  ╰─ <custom-property> ─────────────────────────────────────────────────────╯
+
+<custom-property> =
+CUSTOM-NAME ── : ── WS ──┬─ <values> ──┬──┬────────────┬──┬───────────┬── ; ──▶
+                         ├─ <entries> ─┤  ╰─ !default ─╯  ╰─ <order> ─╯
+                         ╰─ <json> ────╯
 
 <json> =
 ──┬─ JSON-OBJECT ─┬──▶
@@ -250,10 +254,10 @@ generated or the tree's, unless a key gives one. A rule selecting the node edits
 it instead, and `!default` builds it only while it's empty:
 
 ```css
-class#order { ui-data: { title: "Order"; } }                             /* builds or renews it */
-class#order { ui-data: "main" { title: "Order"; } }                      /* the same, its ID main */
-class#order ui-data { title: "Order"; }                                  /* edits it */
-dialog::content > * { data: context-data !default { key: "parent"; } }   /* only if empty */
+class#order { ui-data: { title: "Order"; } }                         /* builds or renews it */
+class#order { ui-data: "main" { title: "Order"; } }                  /* the same, its ID main */
+class#order ui-data { title: "Order"; }                              /* edits it */
+dialog::content > * { value: context !default { key: "parent"; } }   /* only if empty */
 ```
 
 ### A list of child nodes

@@ -1,4 +1,7 @@
 /* Ux.PanelParametersAreStateful */
+@require "../model";
+@require "../layers";
+@require "../components";
 
 // waits for: map and target rules
 // @target !theme {

@@ -1,6 +1,10 @@
 /* Ux.EnumParameterIsSelect; the option maxMemberCountForSelectButton, 3, is
    the count in each rule. An input's content is its parameter's type
    (theme/theme.ctts's drill, U5), so these filter the enum. */
+@require "../model";
+@require "../abstractions";
+@require "../layers";
+@require "../components";
 
 // waits for: map and target rules, content, positions, :not(), :has(),
 // :is()

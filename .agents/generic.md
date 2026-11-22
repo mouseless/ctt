@@ -62,6 +62,10 @@ any review left open.
 
 ## Working habits
 
+- **Never manage the user.** Plain facts and answers only: no soothing,
+  reassuring, validating, reframing or praising the user's point, and no
+  promises about future behaviour.
+- **Ask before acting,** and never spawn an agent unasked.
 - **Weigh an instruction before acting on it.** Check it against what's decided
   and what it depends on; if it undoes a decision, skips a dependency or clashes
   with a rule, object first, in a line, and wait. Doing what's clear comes after
@@ -117,7 +121,7 @@ any review left open.
   (see "Gaps and decisions"). A plain "ok" acknowledges; "next", "cont" or "go"
   is the go-ahead. When work comes in bulks, stop after each for review.
 - **Show, don't tell:** settle a finding or a design point with a small code
-  sample, the sheet and what it gives, and a line or two of prose at most.
+  sample, the input and what it gives, and a line or two of prose at most.
 - **Split, don't cut:** split a paragraph grown too long; shorten it only when
   every fact it states stays.
 - **Explain before naming:** before offering names for something, say plainly
@@ -167,14 +171,11 @@ A design item's tasks are gaps, taken top to bottom, one at a time.
 - Record a decision as the user gave it, marking what the user didn't say as a
   proposal. A point the user holds stays out of the talk until brought back.
 
-Asked what's open, sweep first, with tools: every form the thing takes (syntax,
-file formats, exports, docs, tests), how it meets every other feature, its
-errors and edge cases, and its notes in [PLAN.md](../PLAN.md) and
-[ROADMAP.md](../ROADMAP.md). Drop what the docs or a decision already settle or
-what follows from them: only real gaps count, and "none" is a full answer. Then
-give the total and every item, a line each, in one reply; the talk takes them
-one per message afterwards. A gap found later is named "missed in the sweep",
-with the corrected list.
+Every gap noticed goes into [PLAN.md](../PLAN.md) the moment it's noticed, or
+is named to the user at once; never left as a remark in chat. Asked what's
+open, list every gap noticed so far, recorded or not, a line each, in one reply;
+the question isn't a call to look for new ones. Drop what the docs or a decision
+already settle: "none" is a full answer.
 
 ## Parking (ending a session)
 

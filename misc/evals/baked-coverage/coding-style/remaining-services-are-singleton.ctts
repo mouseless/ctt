@@ -1,4 +1,7 @@
 /* CodingStyle.RemainingServicesAreSingleton */
+@require "../model";
+@require "../abstractions";
+
 @source {
   // waits for: :not(), :has()
   // type.service[is-class]:not([is-abstract], .transient, .scoped, :has(> property[is-public])) !max {

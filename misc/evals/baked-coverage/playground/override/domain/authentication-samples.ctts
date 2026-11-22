@@ -1,4 +1,7 @@
 /* Override.Domain.AuthenticationSamples */
+@require "../../../model";
+@require "../../../abstractions";
+
 @source {
   // waits for: an api-action (binding/rest.ctts), and AuthenticationSamples
   // in model.json

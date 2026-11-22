@@ -1,5 +1,9 @@
 /* Override.Domain.Child. baked's condition is `Is<Child>() && A || B`, so an
    IParentInterface property hides on any type; mimicked. */
+@require "../../../model";
+@require "../../../abstractions";
+@require "../../../layers";
+
 @source {
   // waits for: ui-data (theme/default.ctts)
   // type#child property[property-type#parent-wrapper] > ui-data,

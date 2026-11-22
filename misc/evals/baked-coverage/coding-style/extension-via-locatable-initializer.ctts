@@ -1,5 +1,9 @@
 /* CodingStyle.ExtensionViaLocatableInitializer: a type initialized from a
    locatable extends it. The generated assembly is C#. */
+@require "../model";
+@require "../abstractions";
+@require "../layers";
+
 @source {
   // waits for: rel(), :not(), :has(), ->
   // /* the locatable among its initializer's parameter types */

@@ -2,9 +2,15 @@
    count below. UI actions are buttons; a routed one redirects, others open a
    dialog when they take parameters or delete; deletes and short forms
    confirm. */
+@require "../model";
+@require "../abstractions";
+@require "../layers";
+@require "../components";
+@require "../data";
+@require "../actions";
 
-// waits for: map and target rules, data in any attribute (U17), content,
-// positions, :not(), :has(), :is(), attr()'s of, selected values
+// waits for: map and target rules, content, positions, :not(), :has(), :is(),
+// attr()'s of, selected values
 // @source !theme {
 //   :root {
 //     l:
@@ -16,16 +22,10 @@
 // @target !theme {
 //   *::actions(.ui-action) { content: button; }
 //   *::actions > button:method.ui-route {
-//     action: local-action {
-//       composable: "useRedirect";
-//       options: attr(path of attr(ui-route));
-//     }
+//     action: use-redirect { route: attr(path of attr(ui-route)); }
 //   }
-//   form-page remote-action:method.ui-action([route-path-back]) {
-//     post-action: local-action {
-//       composable: "useRedirect";
-//       options: attr(route-path-back of attr(ui-action));
-//     }
+//   form-page request:method.ui-action([route-path-back]) {
+//     post-action: use-redirect { route: attr(route-path-back of attr(ui-action)); }
 //   }
 //   *::actions > button:method:not(.ui-route):is(:has(> parameter), .api-action([http-method="DELETE"])) {
 //     dialog-options: auto;
@@ -35,12 +35,12 @@
 //   }
 //   button > button--dialog::content { content: text; }
 //   button > button--dialog > text {
-//     data: computed-data {
-//       composable: "useLocalization";
-//       options: select(:root > #confirm-message);
-//     }
+//     value: use-localization { key: select(:root > #confirm-message); }
 //   }
 //   button:method:has(> parameter) > button--dialog { form: simple-form; }
+//   button--dialog::form > simple-form::action > request {   /* a dialog closes once its form's request is done */
+//     post-action: publish { event: "close-dialog"; }
+//   }
 //   ::submit > button { severity: "primary"; }
 //   ::submit > button:method.api-action([http-method="DELETE"]) { severity: "danger"; }
 //   form-page::submit > button { label: select(:root > #save-label); }
@@ -75,7 +75,7 @@
 //     content: button {
 //       label: select(:root > #back-label);
 //       variant: "text";
-//       action: local-action { composable: "useRedirect"; options: { "back": true }; }
+//       action: use-redirect-back;
 //     }
 //   }
 // }

@@ -1,4 +1,9 @@
 /* Override.Domain.Entity */
+@require "../../../model";
+@require "../../../abstractions";
+@require "../../../layers";
+@require "../../../components";
+
 @source {
   type#entity property#unique !override { label: auto; }
 

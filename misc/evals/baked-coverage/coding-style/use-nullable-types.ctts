@@ -1,5 +1,9 @@
 /* CodingStyle.UseNullableTypes. The dump gives isNullable, which baked reads
    by reflection; default value renderers are C#. */
+@require "../model";
+@require "../abstractions";
+@require "../layers";
+
 @source {
   // waits for: a bindable argument (use-built-in-types.ctts)
   // type[generic-type-definition#`Nullable<T>`][generic-type-arguments.bindable] !infra min {

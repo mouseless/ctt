@@ -1,5 +1,9 @@
 /* Ux.InitializerParametersAreInPageTitle: a transient's tabbed page takes
    its initializer's parameters, bound to the query, labeled floating on. */
+@require "../model";
+@require "../abstractions";
+@require "../layers";
+@require "../components";
 
 // waits for: map and target rules, rel(), :not(), selected values, the text
 // functions, !default

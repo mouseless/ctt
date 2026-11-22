@@ -1,5 +1,9 @@
 /* Ux.ActionsAreContents: a page's GET actions, initializers aside, are its
    contents; on a tabbed page each goes in the tab its tab name names. */
+@require "../model";
+@require "../abstractions";
+@require "../layers";
+@require "../components";
 
 // waits for: map and target rules, :not()
 // @map !theme {

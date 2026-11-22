@@ -1,5 +1,9 @@
 expected:
-  code: not-supported
+- code: not-supported
   line: 7
   column: 5
   message: "'inner { ... }' is not supported yet"
+- code: not-supported
+  line: 8
+  column: 5
+  message: "'bare;' is not supported yet"

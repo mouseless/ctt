@@ -2,6 +2,12 @@
    below. A query action is a data container, holding its parameters as
    inputs; under a panel, paging and sorting stay in the container and the
    rest go to the panel. */
+@require "../model";
+@require "../abstractions";
+@require "../layers";
+@require "../components";
+@require "../data";
+@require "../actions";
 
 // waits for: map and target rules, content, :not(), :has(), custom properties,
 // attr()'s of, the list functions
@@ -24,12 +30,12 @@
 //     --take-key: concat(attr(name of attr(type of attr(method))), ":", attr(name of attr(method)), ":take");
 //   }
 //   input:parameter.paging([role-option="take"]) > select !+10 {
-//     data: 10, 20, 50, 100;
+//     options: [10, 20, 50, 100];
 //     show-clear: none;
 //     stateful: true;
-//     action: publish-action {
+//     action: publish {
 //       page-context-key: var(--take-key);
-//       data: context-data { key: "model"; }
+//       data: context { key: "model"; }
 //     }
 //   }
 // }
@@ -43,7 +49,55 @@
 //   }
 // }
 
-// waits for: map and target rules: a paginator reads its length
-// and take from the page context and reloads when they change, taking 10
-// when no take parameter; the container's remote data adds the container
-// parameters to its query; the take select overrides its component name
+// waits for: map and target rules, :not(), :has(), custom properties,
+// attr()'s of, the text functions
+// /* a paginator reads its length, and its take, from the page context,
+//    taking 10 when there's no take parameter */
+// @target !theme {
+//   data-container:method {
+//     --length-key: concat(attr(name of attr(type)), ":", attr(name), ":length");
+//     --take-key: concat(attr(name of attr(type)), ":", attr(name), ":take");
+//   }
+//   data-container:method:has(> parameter.paging([role-option="take"])) paginator {
+//     length: context {
+//       key: "page";
+//       prop: var(--length-key);
+//     }
+//     take: context {
+//       key: "page";
+//       prop: var(--take-key);
+//     }
+//   }
+//   data-container:method:not(:has(> parameter.paging([role-option="take"]))) paginator {
+//     length: context {
+//       key: "page";
+//       prop: var(--length-key);
+//     }
+//     take: 10;
+//   }
+// }
+
+// waits for: map and target rules, :has(), custom properties
+// /* a paginator reloads when its length, or its take, changes in the page
+//    context */
+// @target !theme {
+//   data-container:method paginator {
+//     reactions: {
+//       reload: when {
+//         prop: var(--length-key);
+//       }
+//     }
+//   }
+//   data-container:method:has(> parameter.paging([role-option="take"])) paginator {
+//     reactions: {
+//       reload: when {
+//         prop: var(--take-key);
+//       }
+//     }
+//   }
+// }
+
+// waits for: a fragment added to a value already given, as baked's `+=`: the
+// container's remote data adds the container parameters to its query, a
+// context of the parent's container-parameters; the take select overrides
+// its component name

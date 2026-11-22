@@ -1,0 +1,13 @@
+/* baked's domain model, as the .NET dump writes it, its members found by name */
+@config { source-id: "name"; }
+
+@import source {
+  schema: "./model.schema.json";
+  tree: "./model.json";
+}
+
+// waits for: custom properties
+// /* the playground's DomainAssemblies(baseNamespace: "Baked.Playground") */
+// @config {
+//   --base-namespace: "Baked.Playground";
+// }

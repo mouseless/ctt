@@ -1,6 +1,8 @@
 /* Attributes from Baked.Abstractions and the features, as baked's
    conventions place them: one without properties a mark, one with them a
    child node. A method attribute goes on the method group. */
+@require "./model";
+
 @source schema {
   type {
     /* reflection baked's own .NET schema will bring (domain-assemblies.ctts) */
@@ -180,3 +182,13 @@
 //
 //   property { list-of: mark?; }
 // }
+
+/* an alias is a member under another name, for a target to place it by, as
+   baked drills a name under a member; the alias's parent is the member */
+@source schema {
+  type { aliases: alias*; }
+  property { aliases: alias*; }
+  method { aliases: alias*; }
+  parameter { aliases: alias*; }
+  alias { id: string; }
+}

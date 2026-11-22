@@ -51,7 +51,7 @@ module Ctt::Parsing
     private def bare_node_type(name : Token) : Syntax::SchemaNodeType
       empty = Syntax::SchemaBlock.new([] of Syntax::SchemaAttribute, [] of Syntax::SchemaNodeType)
 
-      Syntax::SchemaNodeType.new(name.text, name.position, empty, name.exact)
+      Syntax::SchemaNodeType.new(name.text, name.position, empty, name.exact, bare: true)
     end
 
     # `<attribute>`: `note: string?;`, optional or not, or a collection,

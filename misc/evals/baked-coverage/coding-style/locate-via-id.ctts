@@ -2,6 +2,9 @@
    converters, a locatable context), the MVC validation provider, the
    initialization filter and every lookup are C#, so they stay in baked; the
    domain index is a speed-up. What shapes the API is below. */
+@require "../model";
+@require "../abstractions";
+
 @source {
   // waits for: :not(), attr()'s of, the text and list functions
   // /* TargetFromLocatorConvention: a locatable's actions route below it */

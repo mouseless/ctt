@@ -1,5 +1,9 @@
 /* Override.Domain.CacheSamples: the first tab's first two contents are
    narrow. */
+@require "../../../model";
+@require "../../../abstractions";
+@require "../../../layers";
+@require "../../../components";
 
 // waits for: map and target rules, positions
 // @target !theme {

@@ -1,6 +1,11 @@
 /* Ux.ObjectWithListIsDataTable: an object whose first visible data
    property is a list shows as a data table of that list, its other data
    properties in the footer. */
+@require "../model";
+@require "../abstractions";
+@require "../layers";
+@require "../components";
+
 @source {
   // waits for: rel(), :not()
   // type !infra {
@@ -19,8 +24,13 @@
 //   data-panel:method[return-type..list-property]::content {
 //     content: data-table;
 //   }
+//   /* its rows are the list inside its data, read through self, while its
+//      footer reads the whole data */
 //   data-table:method[return-type..list-property] {
-//     items-prop: camel(attr(name of attr(list-property of attr(return-type))));
+//     rows: context {
+//       key: "self";
+//       prop: concat("data.", camel(attr(name of attr(list-property of attr(return-type)))));
+//     }
 //   }
 //   data-table:method[return-type..list-property] { footer-template: auto; }
 //   data-table::footer-template data-table--column !+10 {

@@ -168,8 +168,8 @@ at `:root` matches anywhere.
 A rule reaching a node hits what's there however it got there, built in place or
 by another rule, whenever it's built.
 
-Data and action types (`context-data`, `remote-action`, ...) come from the
-component dump, `components.ctts`, like any other; the language names none.
+Data and action types (`context`, `request`, ...) come from the component
+dump, `components.ctts`, like any other; the language names none.
 
 ---
 

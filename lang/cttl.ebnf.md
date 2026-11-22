@@ -157,8 +157,11 @@ order           ::= "!" ( ( "global" | NAME [ NAME ] ) [ OFFSET ] | OFFSET ) ;
    whose value is literal JSON: braces whose first token is a STRING, or
    brackets; and for a node, built from it. `{}` is a node. `!default` gives a
    value only if the attribute is still empty. */
-declaration     ::= ( NAME | CUSTOM-NAME ) ":" WS
-                    ( ( values | entries | json ) [ DEFAULT ] [ order ] ";" | nodes ) ;
+declaration     ::= NAME ":" WS
+                    ( ( values | entries | json ) [ DEFAULT ] [ order ] ";" | nodes )
+                  | custom-property ;
+/* A custom property holds a value, a list, entries or JSON, never a node. */
+custom-property ::= CUSTOM-NAME ":" WS ( values | entries | json ) [ DEFAULT ] [ order ] ";" ;
 json            ::= JSON-OBJECT | JSON-ARRAY ;
 /* A hash's entries, each a key, then its value: `"page-title" "Order"`. An
    entry adds its key, or renews it; the hash keeps the others. */

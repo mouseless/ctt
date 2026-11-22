@@ -1,5 +1,10 @@
 /* Override.Domain.Parent: Surname labels a parent; RemoveChild is no UI
    action; AddChild moves from the title's actions to a side content. */
+@require "../../../model";
+@require "../../../abstractions";
+@require "../../../layers";
+@require "../../../components";
+
 @source {
   type#parent property#surname !override { label: auto; }
   type#parent method#remove-child !theme override { ui-action: none; }
@@ -17,5 +22,21 @@
 //   ::contents > content:method#add-child[type#parent] !override { side: true; }
 // }
 
-// waits for: reactions (U13): the fieldset reloads on update, GetChildren's
-// table on add-child
+// waits for: map and target rules
+// /* the fieldset reloads on update, GetChildren's table on add-child */
+// @target !override {
+//   fieldset:type#parent {
+//     reactions: {
+//       reload: on {
+//         event: "update";
+//       }
+//     }
+//   }
+//   data-table:method#get-children[type#parent] {
+//     reactions: {
+//       reload: on {
+//         event: "add-child";
+//       }
+//     }
+//   }
+// }

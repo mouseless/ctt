@@ -9,7 +9,7 @@ expected:
           typeOverride: MyDataTable
           striped: true
     - title:
-        $type: RemoteData
+        $type: Remote
         path: /summary/title
       content:
         $type: DataContainer

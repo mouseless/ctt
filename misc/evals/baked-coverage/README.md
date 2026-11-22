@@ -14,12 +14,9 @@ sheets that wait for its answer, most first.
 
 - **U12 (8)** Routes: pages, `app.json` and the default layout's menus come from
   routes, not members.
-- **U17 (7)** Data in any attribute: a literal where `inline-data` stands, and a
-  less verbose `computed-data`.
 - **U5 (5)** A drilled position's selector, settled: the drill is a map rule,
   type-level rules filter the position and property-level ones the owner
   (Mapping's component resolution).
-- **U13 (2)** Reactions: reload and show, on an event or when a value changes.
 - **U11 (1)** Excluding by an ancestor: buttons inside a form page skip their
   icon.
 
@@ -29,16 +26,21 @@ It is a case, run by `make test` as `baked-coverage`. A rule cttt runs today is
 live and hits a member of [model.json](model.json); any other is commented out,
 saying what it waits for.
 
-- [main.ctts](main.ctts) reads like baked's `MonolithRecipe`: after
-  [abstractions.ctts](abstractions.ctts) and [components.ctts](components.ctts),
-  it imports a sheet per baked feature, in baked's order and folders
-  (`coding-style/rich-entity.ctts` is `CodingStyle/RichEntity`). A feature with
-  nothing for a sheet is a comment where it would register.
+- [main.ctts](main.ctts) reads like baked's `MonolithRecipe`: a sheet per baked
+  feature, in baked's order and folders (`coding-style/rich-entity.ctts` is
+  `CodingStyle/RichEntity`). A feature with nothing for a sheet is a comment
+  where it would register. Each sheet requires what it uses, so `main.ctts`
+  requires only the features.
+- [model.ctts](model.ctts) imports baked's domain model as the .NET dump writes
+  it, [layers.ctts](layers.ctts) declares the tiers and levels the features
+  order rules by.
 - [abstractions.ctts](abstractions.ctts) declares Baked.Abstractions' attributes
   in the source schema: one with no properties is a mark, one with properties a
-  child node.
+  child node; and the groups and aliases a target drills under.
 - [components.ctts](components.ctts) declares every component baked's generated
-  UI uses, with every prop it sets.
+  UI uses, with every prop it sets, and requires [data.ctts](data.ctts) and
+  [actions.ctts](actions.ctts), the data and action types they take, and
+  [reactions.ctts](reactions.ctts), the triggers their reactions hold.
 - [tree.yml](tree.yml) is what the live rules give, a subset match, so an extra
   attribute goes unnoticed.
 

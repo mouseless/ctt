@@ -1,5 +1,9 @@
 /* Ux.FormInputsAreIftaLabel: a form's inputs label in place, unless a label
    text is already set. */
+@require "../model";
+@require "../abstractions";
+@require "../layers";
+@require "../components";
 
 // waits for: map and target rules, selected values, the text functions,
 // !default

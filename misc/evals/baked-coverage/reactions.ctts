@@ -1,0 +1,41 @@
+/* A component's `reactions`, each a list of triggers, as the Vue dump would
+   write them; read from baked's triggers and constraints (Baked/Ui) and its
+   reaction handler (useReactionHandler.js). */
+
+// waits for: target schemas, families, unions, json
+// @target schema {
+//   reactions {
+//     reload: trigger*;
+//     show: trigger*;
+//   }
+//
+//   trigger family {
+//     on {
+//       event: string;
+//       constraint: constraint?;
+//     }
+//
+//     when {
+//       prop: string;
+//       key: string?;
+//       constraint: constraint?;
+//     }
+//   }
+//
+//   constraint family {
+//     is {
+//       value: json;
+//     }
+//
+//     is-not {
+//       value: json;
+//     }
+//
+//     /* a composable with `validate(value)` is a type of its own, `use-`
+//        first, its options its attributes; baked ships none, so this one is a
+//        sample */
+//     use-matches {
+//       pattern: string;
+//     }
+//   }
+// }

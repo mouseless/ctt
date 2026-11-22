@@ -1,4 +1,10 @@
 /* Override.Domain.FormSample */
+@require "../../../model";
+@require "../../../abstractions";
+@require "../../../layers";
+@require "../../../components";
+@require "../../../actions";
+
 @source {
   // waits for: a ui-action (theme/default.ctts)
   // type#form-sample method#new-parent > ui-action !override { route-path-back: "/form-sample"; }
@@ -12,10 +18,9 @@
 
 // waits for: map and target rules
 // @target !theme {
-//   remote-action:method#clear-parents[type#form-sample] !override {
-//     post-action: publish-action {
+//   request:method#clear-parents[type#form-sample] !override {
+//     post-action: publish {
 //       event: "parent:update";
-//       empty: true;
 //     }
 //   }
 //   form-page:method#new-parent[type#form-sample] !override {
@@ -32,4 +37,14 @@
 //   }
 // }
 
-// waits for: reactions (U13): GetParentsRole's table reloads on parent:update
+// waits for: map and target rules
+// /* GetParentsRole's table reloads on parent:update */
+// @target !override {
+//   data-table:method#get-parents-role[type#form-sample] {
+//     reactions: {
+//       reload: on {
+//         event: "parent:update";
+//       }
+//     }
+//   }
+// }

@@ -1,4 +1,8 @@
 /* CodingStyle.ScopedViaSuffix; the suffixes option is the selector list. */
+@require "../model";
+@require "../abstractions";
+@require "../layers";
+
 @source {
   // waits for: :not()
   // type.service[is-class]:not([is-abstract])[name$="Context"] !infra {

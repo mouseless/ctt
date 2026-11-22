@@ -1,3 +1,4 @@
 /* Override.Domain.RouteSample */
+@require "../../../model";
 
 // waits for: API values that aren't members (the API target): a Locate action

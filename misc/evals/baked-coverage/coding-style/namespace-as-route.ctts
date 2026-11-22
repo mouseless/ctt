@@ -1,4 +1,7 @@
 /* CodingStyle.NamespaceAsRoute: all API. */
+@require "../model";
+@require "../abstractions";
+
 @source {
   // waits for: a name for NamespaceAttribute (abstractions.ctts), attr()'s of,
   // the text functions, custom properties

@@ -1,4 +1,8 @@
 /* CodingStyle.AddRemoveChildAsSubResource: all API. */
+@require "../model";
+@require "../abstractions";
+@require "../layers";
+
 @source {
   // waits for: :has(), list positions, the text and list functions
   // /* DELETE, and POST Add..., Create... or New..., below a parent, two

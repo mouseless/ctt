@@ -1,5 +1,8 @@
 /* Ux.NumericValuesAreFormatted; a nullable keyword type is a name of its
    own, int?, so skipping nullables is one more name. */
+@require "../model";
+@require "../layers";
+@require "../components";
 
 // waits for: map and target rules, content, positions, :is()
 // @target !theme {

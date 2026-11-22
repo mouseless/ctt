@@ -1,9 +1,10 @@
-/* CASE: A node type written inside another, in a schema block, isn't built yet. */
+/* CASE: A node type written inside another, in a schema block, braced or bare, isn't built yet. */
 
 @import source schema "../../source.schema.json";
 
 @source schema {
   node {
     inner { flag: boolean?; }
+    bare;
   }
 }

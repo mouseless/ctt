@@ -427,7 +427,7 @@ Both also use a `theme` tier and an `infra` level, defined as in
   input:parameter.ui-description::content { content: textarea; }
   input-group:parameter.ui-description { wide: true; }
 
-  dialog:property::content > * { data: context-data !default { key: "parent"; } }
+  dialog:property::content > * { value: context !default { key: "parent"; } }
 }
 ```
 
@@ -457,8 +457,8 @@ Both also use a `theme` tier and an `infra` level, defined as in
     exportable: false;
   }
 
-  data-table::actions remote-action:method.ui-action {
-    params: context-data !+10 {
+  data-table::actions request:method.ui-action {
+    params: context !+10 {
       key: "parent";
       prop: "row";
     }
@@ -473,15 +473,15 @@ Both also use a `theme` tier and an `infra` level, defined as in
   page { --page-type: attr(name); }
   data-table::columns column[property-type#(var(--page-type))] { hidden: true; }
 
-  data-table::columns(.ui-data) column::component > * {
-    data: context-data !default !theme max {
+  data-table::columns(.ui-data) data-table--column::content > * {
+    value: context !default !theme max {
       key: "parent";
       prop: concat("row.", attr(prop of attr(ui-data)));
     }
   }
 
-  data-table::columns(.ui-data) column::footer-template > * {
-    data: context-data !default !theme max {
+  data-table::footer-template data-table--column.ui-data::content > * {
+    value: context !default !theme max {
       key: "parent";
       prop: concat("data.", attr(prop of attr(ui-data)));
     }

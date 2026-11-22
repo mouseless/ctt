@@ -1,15 +1,15 @@
-/* Theme.Default adds the Theme base, after Business. */
-@layer {
-  tier {
-    theme { index: after(main); }
-  }
-}
+/* Theme.Default, whose rules take the theme tier (layers.ctts). */
+@require "../model";
+@require "../abstractions";
+@require "../layers";
+@require "../components";
+@require "../data";
+@require "../actions";
 
 /* Theme.Default, types. Pages come from routes, the theme's option: each
    has a path, title, description, icon and a page builder, a menu or a type
    or method with its page component (U12). Rules read a member's route as
    its `route`, a node the routes would need. */
-
 @source {
   // waits for: rel(), attr()'s of, custom properties, a ui-route's params
   // (abstractions.ctts)
@@ -37,7 +37,7 @@
 //   :root::pages(:type) { content: simple-page; }   /* or tabbed-page, as its route says */
 //   :is(simple-page, tabbed-page):type !min { title: page-title; }
 //   page-title:type !min {
-//     data: select(> #page-title);
+//     title: select(> #page-title);
 //     description: select(> #page-description);
 //   }
 //   page page-title:type { icon: avatar; }   /* when the route has an icon */
@@ -64,28 +64,33 @@
 //   tabbed-page::tabs > tab !global max { title: title(replace(attr(id), "-", "_")) !default; }
 // }
 
-// waits for: map and target rules, data in any attribute (U17): inline data's
-// value is json, which map rules can't fill; attr()'s of, selected values, the
-// text and list functions
+// waits for: map and target rules, an inline's value is json, which map rules
+// can't fill; attr()'s of, selected values, the text and list functions
 // /* an enum's data is its values, each labeled Type.Value, localized */
 // @source !theme {
 //   enum-value { l: "label" concat(attr(name of attr(type)), ".", attr(name)); }
 // }
 // @target !theme {
-//   *:type[is-enum] !min { data: inline-data; }
-//   *:type[is-enum] > inline-data::value > *:enum-value !min {
+//   *:type[is-enum] !min { options: inline; }
+//   *:type[is-enum] > inline::value > *:enum-value !min {
 //     label: select(> #label);
 //     value: camel(attr(name));
 //   }
 // }
 // @map !theme {
-//   *:type[is-enum] > inline-data !min { value: select(> enum-value); }
+//   *:type[is-enum] > inline !min { value: select(> enum-value); }
 // }
 
 // waits for: map and target rules, rel(), attr()'s of
+// /* a fieldset of a type shows the type's own data, as any component's on a
+//    type gets; its title reads its label's prop out of that value, through
+//    self, so nothing fetches twice */
 // @target !theme {
 //   fieldset:type !min {
-//     title-prop: attr(prop of attr(ui-data of attr(label)));
+//     title: context {
+//       key: "self";
+//       prop: concat("value.", attr(prop of attr(ui-data of attr(label))));
+//     }
 //   }
 // }
 
@@ -157,60 +162,46 @@
 // waits for: map and target rules: a GET, DELETE or TRACE remote action with
 // a body fails the build, an `@error`
 
-// waits for: map and target rules, data in any attribute (U17), :has(),
-// attr()'s of, the text functions
+// waits for: map and target rules, :has(), attr()'s of, the text functions
 // @target !theme {
-//   *:method !min { data: remote-data; }
-//   remote-data:method !min {
+//   *:method !min { data: remote; }
+//   remote:method !min {
 //     path: attr(route of attr(api-action));
-//     query: computed-data {
-//       composable: "useNuxtRoute";
-//       options: "query";
-//     }
+//     query: use-nuxt-route { property: "query"; }
 //   }
-//   remote-data:method:has(> parameter) !min {
-//     query: composite-data {
-//       parts: computed-data {
-//         composable: "useNuxtRoute";
-//         options: "query";
-//       }, context-data {
+//   remote:method:has(> parameter) !min {
+//     query: merged {
+//       fragments: use-nuxt-route { property: "query"; }, context {
 //         key: "parent";
 //         prop: "parameters";
 //       };
 //     }
 //   }
-//   remote-data:method[type.locatable] {
-//     params: computed-data {
-//       composable: "useNuxtRoute";
-//       options: "params";
-//     }
+//   remote:method[type.locatable] {
+//     params: use-nuxt-route { property: "params"; }
 //   }
 //
-//   *:method.ui-action !min { action: remote-action; }
-//   remote-action:method !min {
+//   *:method.ui-action !min { action: request; }
+//   request:method !min {
 //     path: attr(route of attr(api-action));
 //     method: attr(http-method of attr(api-action));
-//     post-action: publish-action {
+//     post-action: publish {
 //       event: kebab(attr(name));
-//       data: context-data { key: "response"; }
+//       data: context { key: "response"; }
 //     }
 //   }
-//   remote-action:method[return-type#void] !min {
-//     post-action: publish-action { event: kebab(attr(name)); }
+//   request:method:is([return-type#void], [return-type#task]) !min {
+//     post-action: publish { event: kebab(attr(name)); }
 //   }
-//   remote-action:method:has(> parameter) { body: context-data { key: "model"; } }
+//   request:method:has(> parameter) { body: context { key: "model"; } }
 // }
 
-// waits for: map and target rules, data in any attribute (U17), :is(), custom
-// properties, #(...)
+// waits for: map and target rules, :is(), custom properties, #(...)
 // /* a locatable's actions on its own page take their params from the route */
 // @target !theme {
 //   page:type { --page-type: attr(name); }
-//   :is(simple-page, tabbed-page, form-page):type remote-action:method[type#(var(--page-type))][type.locatable] {
-//     params: computed-data {
-//       composable: "useNuxtRoute";
-//       options: "params";
-//     }
+//   :is(simple-page, tabbed-page, form-page):type request:method[type#(var(--page-type))][type.locatable] {
+//     params: use-nuxt-route { property: "params"; }
 //   }
 // }
 
@@ -227,10 +218,10 @@
 //   :root::pages(:method) { content: form-page; }   /* as its route says */
 //   form-page:method !min {
 //     title: page-title;
-//     action: remote-action;
+//     action: request;
 //   }
 //   page-title:method {
-//     data: select(> #page-title);
+//     title: select(> #page-title);
 //     description: select(> #page-description);
 //   }
 // }
@@ -259,7 +250,7 @@
 //   }
 // }
 // @target !theme {
-//   data-table:method !min { data: remote-data; }
+//   data-table:method !min { data: remote; }
 //   data-table:method::actions > data-table--column !min {
 //     key: "actions";
 //     &::content { content: composite; }
@@ -291,10 +282,7 @@
 // @target !theme {
 //   button:method !min { label: select(> #button); }
 //   button:method:not(.ui-route):has(> parameter) !min {
-//     action: publish-action {
-//       event: kebab(attr(name));
-//       empty: true;
-//     }
+//     action: publish { event: kebab(attr(name)); }
 //   }
 //   button:method > button--dialog !min { header: select(> #dialog-header); }
 //   button:method:not(:has(> parameter)) > button--dialog !min { submit: auto; }
@@ -309,7 +297,7 @@
 // }
 // @target !theme {
 //   ::contents > content:method:not(.api-action([http-method="GET"]))::content { content: simple-form; }
-//   simple-form:method !min { action: remote-action; }
+//   simple-form:method !min { action: request; }
 //   ::contents > content > simple-form:method { title: select(> #form-title); }
 // }
 // @map !theme {
@@ -431,8 +419,8 @@
    every one of them (U12). severities.json is the UI's to gather from the
    model's severity attributes; the component exports are runtime. */
 
-// waits for: map and target rules, data in any attribute (U17), routes and an
-// app root (U12), content, :root, selected values
+// waits for: map and target rules, routes and an app root (U12), content,
+// :root, selected values
 // @source !theme {
 //   :root {
 //     l:
@@ -468,7 +456,7 @@
 //           title: select(:root > #title-999);
 //           message: select(:root > #message-999);
 //         };
-//       data: computed-data { composable: "useNuxtError"; }
+//       error: use-nuxt-error;
 //     }
 //   }
 //   app {
@@ -483,8 +471,7 @@
 //   error-page { safe-links: select(:root route.error-safe-link); }
 // }
 
-// waits for: map and target rules, data in any attribute (U17), routes (U12),
-// :not(), :root, selected values
+// waits for: map and target rules, routes (U12), :not(), :root, selected values
 // /* the default layout: a side menu of the routes marked for it, and a
 //    header with every enabled route; and a modal layout */
 // @source !theme {
@@ -496,8 +483,8 @@
 // }
 // @target !theme {
 //   layout#default {
-//     side-menu: side-menu { data: computed-data { composable: "useNuxtRoute"; } }
-//     header: header { data: computed-data { composable: "useNuxtRoute"; } }
+//     side-menu: side-menu { routes: use-nuxt-route; }
+//     header: header { routes: use-nuxt-route; }
 //   }
 //   side-menu::menu > side-menu--item {
 //     route: attr(path);
@@ -526,8 +513,10 @@
 //     l:
 //       "card-title" attr(title),
 //       "card-description" attr(description),
-//       "disabled-reason" attr(disabled-reason);
+//       "disabled-reason" attr(disabled-reason),
+//       "page-description" attr(description);
 //   }
+//   :root { l: "filter-placeholder" "Filter"; }
 // }
 // @target !theme {
 //   :root::pages(:route) { content: menu-page; }   /* as its route says */
@@ -538,5 +527,30 @@
 //     icon: attr(icon);
 //     description: select(> #card-description);
 //     disabled-reason: select(> #disabled-reason);
+//   }
+//   /* its header shows the route's title, description and icon; with
+//      sections, a filter publishes filter-changed, which the page listens
+//      to */
+//   menu-page:route { header: page-title; }
+//   menu-page:route::header > page-title {
+//     localize-title: true;
+//     title: attr(title);
+//     description: select(> #page-description);
+//   }
+//   menu-page:route[icon]::header > page-title {
+//     icon: avatar {
+//       icon: attr(icon);
+//       size: "large";
+//     }
+//   }
+//   menu-page:route:has(> group[key="section"]) { filter-event: "filter-changed"; }
+//   menu-page:route:has(> group[key="section"])::header > page-title {
+//     actions: filter {
+//       placeholder: select(:root > #filter-placeholder);
+//       action: publish {
+//         event: "filter-changed";
+//         data: context { key: "model"; }
+//       }
+//     }
 //   }
 // }

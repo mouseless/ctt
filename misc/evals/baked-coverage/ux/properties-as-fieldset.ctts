@@ -1,5 +1,9 @@
 /* Ux.PropertiesAsFieldset: a type with data properties shows them first, as
    a fieldset; a locatable's field shows its label. */
+@require "../model";
+@require "../abstractions";
+@require "../layers";
+@require "../components";
 
 // waits for: map and target rules, content, :has(), :scope, the list
 // functions
@@ -19,13 +23,13 @@
 // @target !theme {
 //   fieldset--field:property.ui-data { --field-prop: attr(prop of attr(ui-data)); }
 //   fieldset--field:property.ui-data[property-type.locatable]::content > * {
-//     data: context-data !default {
+//     value: context !default {
 //       key: "parent";
-//       prop: concat("data.", var(--field-prop), ".", attr(prop of attr(ui-data of attr(label))));
+//       prop: concat("data.", var(--field-prop), ".", attr(prop of attr(ui-data of attr(label, attr(id-property)))));
 //     }
 //   }
 //   fieldset--field:property.ui-data::content > * !theme max {
-//     data: context-data !default {
+//     value: context !default {
 //       key: "parent";
 //       prop: concat("data.", var(--field-prop));
 //     }

@@ -2,11 +2,9 @@
    Produces, MappedMethod and revalidation attributes, the documentation as
    Swagger descriptions, tag descriptions and examples are C# and Swagger,
    so they stay in baked. */
-@layer {
-  tier {
-    api-route { index: after(main); }
-  }
-}
+@require "../model";
+@require "../abstractions";
+@require "../layers";
 
 @source {
   // waits for: :not(), :has(), attr()'s of

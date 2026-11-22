@@ -31,7 +31,7 @@ module Ctt::Syntax
   record Match, text : String, index : Int32, position : Position
   record SchemaBlock, attributes : Array(SchemaAttribute), node_types : Array(SchemaNodeType)
   # `class { ... }`
-  record SchemaNodeType, name : String, position : Position, block : SchemaBlock, exact : Bool = false
+  record SchemaNodeType, name : String, position : Position, block : SchemaBlock, exact : Bool = false, bare : Bool = false
   # `note: string?;`: `?` makes it optional, `*` a list,
   # `properties: property*`, and `#` a hash, `texts: string#`, `hash` where
   # its `#` is.

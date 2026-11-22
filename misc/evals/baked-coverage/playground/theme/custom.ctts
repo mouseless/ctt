@@ -3,6 +3,11 @@
    last. Its LoginPage and three RoutedPages are pages with no member, and its
    side menu footer a language switcher (U12). A type is named by its name:
    the playground has one of each. */
+@require "../../model";
+@require "../../abstractions";
+@require "../../layers";
+@require "../../components";
+@require "../../data";
 
 @source {
   /* SetTypeRoute, SetMethodRoute */
@@ -47,11 +52,11 @@
 //   }
 // }
 
-// waits for: map and target rules, data in any attribute (U17), as
-// theme/default.ctts's enum data, :is(), the text functions
+// waits for: map and target rules, as theme/default.ctts's enum data, :is(),
+// the text functions
 // /* two enums keep their names unlocalized */
 // @target !theme {
-//   *:type:is(#cache-key, #row-count) > inline-data::value > *:enum-value {
+//   *:type:is(#cache-key, #row-count) > inline::value > *:enum-value {
 //     label: attr(name);
 //     value: camel(attr(name));
 //   }

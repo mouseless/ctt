@@ -1,4 +1,7 @@
 /* CodingStyle.NameBasedLabel; the property names option is --label-names. */
+@require "../model";
+@require "../abstractions";
+@require "../layers";
 
 // waits for: custom properties
 // @config {

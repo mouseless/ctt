@@ -1,5 +1,9 @@
 /* CodingStyle.ObjectAsJson. The NHibernate user type and the Swagger
    mappings are runtime. */
+@require "../model";
+@require "../abstractions";
+@require "../layers";
+
 @source {
   type#object !infra { bindable: auto; }
 

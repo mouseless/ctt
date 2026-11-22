@@ -2,22 +2,15 @@
    (ThemeDefault), attribute ones keep Business's. */
 /* every `@map` and `@target` takes `!theme`, the Theme base, while
    attribute rules keep main's */
-
-/* an alias is a member under another name, for a target to place it by, as
-   baked drills a name under a member; the alias's parent is the member */
-@source schema {
-  type { aliases: alias*; }
-  property { aliases: alias*; }
-  method { aliases: alias*; }
-  parameter { aliases: alias*; }
-  alias { id: string; }
-}
+@require "../model";
+@require "../abstractions";
+@require "../layers";
+@require "../components";
 
 /* baked's component resolution (U5): a property's component first, else its
    type's. A column's, field's or input's content shows the type, so a
    type-level rule filters the position and a property-level one the owner,
    sorting later so its content replaces the type's. */
-
 // waits for: map and target rules, content
 // @map !theme {
 //   data-table--column:property::content,

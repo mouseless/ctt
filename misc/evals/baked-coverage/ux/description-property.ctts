@@ -1,5 +1,10 @@
 /* Ux.DescriptionProperty: description properties and parameters are wide,
    and a description column opens it in a dialog. */
+@require "../model";
+@require "../abstractions";
+@require "../layers";
+@require "../components";
+
 @source {
   /* a parameter's name is camelCase: baked pascalizes it first */
   property[name$="Description"],
@@ -23,5 +28,5 @@
 //     icon: "pi pi-eye";
 //     label: select(> #dialog-label);
 //   }
-//   dialog:property::content > * { data: context-data !default { key: "parent"; } }
+//   dialog:property::content > * { value: context !default { key: "parent"; } }
 // }

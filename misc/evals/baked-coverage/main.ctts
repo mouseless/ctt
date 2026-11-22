@@ -1,21 +1,3 @@
-/* baked's domain model, as the .NET dump writes it, its members found by name */
-@config { source-id: "name"; }
-
-@import source {
-  schema: "./model.schema.json";
-  tree: "./model.json";
-}
-
-// waits for: custom properties
-// /* the playground's DomainAssemblies(baseNamespace: "Baked.Playground") */
-// @config {
-//   --base-namespace: "Baked.Playground";
-// }
-
-/* Baked.Abstractions' attributes, and the components the Vue dump writes */
-@require "./abstractions";
-@require "./components";
-
 /* baked's features, as MonolithRecipe registers them */
 
 // Authentications: runtime
@@ -60,7 +42,7 @@
 @require "./theme/theme";
 @require "./theme/default";
 
-// Ui: the UI layer, descriptors and reactions (U13), runtime
+// Ui: the UI layer, descriptors and reactions, runtime
 
 /* the app's own: Theme.Custom, which Program.cs names as the theme, then the
    overrides, as OverrideFeature adds them */

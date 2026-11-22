@@ -1,4 +1,7 @@
 /* Override.Domain.OverrideSamples */
+@require "../../../model";
+@require "../../../abstractions";
+
 @source {
   // waits for: an api-action and an api-parameter (binding/rest.ctts), and
   // OverrideSamples in model.json

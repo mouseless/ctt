@@ -1,6 +1,10 @@
 /* CodingStyle.UriReturnIsRedirect: a Uri return is a redirect. The
    redirect's response attribute, return type and result renderer are C#, so
    they stay in baked. */
+@require "../model";
+@require "../abstractions";
+@require "../layers";
+
 @source {
   // waits for: :not(), :has(), an api-action (binding/rest.ctts), a
   // Task<Uri> return

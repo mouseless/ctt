@@ -44,7 +44,7 @@
   }
 
   data family {
-    remote-data {
+    remote {
       path: string;
     }
   }
@@ -63,7 +63,7 @@
   }
 
   page:not(.list) {
-    title: remote-data { path: "/summary/title"; }  /* a data node, carrying its type */
+    title: remote { path: "/summary/title"; }       /* a data node, carrying its type */
     content: data-container;
   }
 

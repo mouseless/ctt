@@ -1,6 +1,9 @@
 /* CodingStyle.QueryViaPluralName. The options are the names in the
    selectors: By, searchText, take, skip, sort. The domain index is a
    speed-up cttt doesn't need. */
+@require "../model";
+@require "../abstractions";
+@require "../layers";
 
 @source {
   // waits for: rel(), :not(), #(...), custom properties

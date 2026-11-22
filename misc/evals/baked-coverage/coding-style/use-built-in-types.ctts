@@ -1,6 +1,10 @@
 /* CodingStyle.UseBuiltInTypes; the text property suffixes option is
    NHibernate's. Default value renderers, the TEXT column type, the enum
    converters and the schema filter are C# and runtime. */
+@require "../model";
+@require "../abstractions";
+@require "../layers";
+
 @source {
   // waits for: :is()
   // type:is([is-enum], #uri, #string, [interfaces#`IParsable<TSelf>`]) !infra min {

@@ -3,9 +3,9 @@
 The item in progress, from the language maturization milestone of
 [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** Data in any attribute (U17), the first task. Then the tasks
-below, top to bottom. A decision closes a gap and moves under Built now or Spec
-now, built later; nothing goes into specs or code until every gap is closed.
+**Pick up here:** Routes (U12), the first task. Then the tasks below, top to
+bottom. A decision closes a gap and moves under Built now or Spec now, built
+later; nothing goes into specs or code until every gap is closed.
 
 No grammar probe at the last three parkings: the built changes, `->` across
 the parent and bare node types (`paginator;`), no probe task reaches yet; the
@@ -24,30 +24,6 @@ as given.
 
 ### Tasks
 
-#### Target schema (9)
-
-- [ ] **Data in any attribute** (7), U17, as baked heads to. A literal is kept,
-  a data node fetched (`title: "Orders";`, `title: remote-data { ... }`), so
-  `inline-data` goes and `data` is the fetchable node types; settle how a target
-  schema says once that every attribute may also hold a `data` node, the JSON
-  Schema export writing each property as a `oneOf` of its type and `Data`. Then
-  a less verbose way to give UI components their data nodes (inline, computed,
-  ...): new functions only if generic, as `first()`, `select()` and `attr()`
-  are; CSS's `@function` on hold, the last resort.
-  - Sheets have nothing like C#'s extension methods, which built those data
-    nodes in one call; rules can't stand in for them. Discussed, not settled:
-    what stays verbose is the `computed-data` shape, `useNuxtRoute`'s too,
-    which is baked's page shape; baked heads to any attribute holding a
-    literal (`data: "Are you sure?"`).
-  - Inline data's value takes many shapes (a string, JSON, a composable's
-    options node): `any-value` holds them, settled under Families.
-- [ ] **Reactions** (2), U13, coverage-sheet work: declare baked's reactions in
-  `components.ctts`, `reload` and `show` on an event or when a value changes
-  (`On`, `When`, `Composite`), then uncomment the rules waiting in `parent.ctts`
-  and `form-sample.ctts`. The language has nothing to settle as long as the
-  declarations and rules stay short; where they read verbose, that's a language
-  gap, raised as a task.
-
 #### Source (8)
 
 - [ ] **Routes** (8), U12, coverage-sheet work: baked's pages come from routes,
@@ -58,6 +34,8 @@ as given.
   page's sections group routes by section, as a type's groups do its tabs. The
   language has nothing to settle as long as the declarations and the route data
   stay short; where they read verbose, that's a language gap, raised as a task.
+  The menu page rules in `theme/default.ctts` assume its sections are
+  `group[key="section"]`; check that against the routes.
 
 #### Selecting (1)
 
@@ -74,6 +52,14 @@ as given.
   Settle that it takes its source's ID, and a node built on a value that value,
   which would merge `81-tabs`' tabs by ID, `tab` declaring one, without
   `distinct()`.
+- [ ] **Adding to a given value**: baked's `+=` turns a value another rule gave
+  into a composite with one more part: a query-method's remote query gains
+  `context { key: "parent"; prop: "container-parameters"; }` under a data
+  container; `ux/query-action-as-data-container.ctts` waits on it.
+- [ ] **JSON scalars**: a declaration's `<json>` takes only objects and arrays;
+  a `json` attribute should take any JSON value, strings, numbers, booleans and
+  `null` too, `null` a new keyword, JSON's own, while `none` stays the special
+  value removing an attribute.
 
 #### Built now
 
@@ -81,8 +67,8 @@ as given.
 
 #### Spec now, built later
 
-From Families (U16, U8, U15), decided 2026-11-22; `lang/specs/82-families`,
-pending, shows them.
+The family tasks come from Families (U16, U8, U15), decided 2026-11-22;
+`lang/specs/82-families`, pending, shows them.
 
 - [ ] **Family blocks** (`schema.md`, the grammar): a family is declared with
   `family`, in a source or target schema, `panel family { data-panel;

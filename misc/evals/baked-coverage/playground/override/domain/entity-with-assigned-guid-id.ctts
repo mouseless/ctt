@@ -1,5 +1,9 @@
 /* Override.Domain.EntityWithAssignedGuidId: its id's mapping, which the KDL's id type and
    generator come from. */
+@require "../../../model";
+@require "../../../abstractions";
+@require "../../../layers";
+
 @source {
   // waits for: an id-property (coding-style/type-based-id.ctts), and
   // EntityWithAssignedGuidId in model.json

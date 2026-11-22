@@ -1,4 +1,8 @@
 /* CodingStyle.RichEntity. The NHibernate instantiator is runtime. */
+@require "../model";
+@require "../abstractions";
+@require "../layers";
+
 @source {
   // waits for: :has(), computed operands, concat()
   // /* a type taking an IEntityContext of itself is an entity: a ref ID is

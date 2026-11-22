@@ -1,0 +1,51 @@
+/* The data types a prop's `| data` takes, as the Vue dump would write them;
+   read from baked's data fetcher (useDataFetcher.js). A component names its
+   data after what it holds: `value`, `options`, `title`, `routes`, ... */
+
+// waits for: target schemas, families, unions, json
+// @target schema {
+//   data family {
+//     remote {
+//       path: string;
+//       headers: json | data?;
+//       query: json | data?;
+//       params: json | data?;
+//       attributes: string#;
+//       target-prop: string?;
+//     }
+//
+//     /* a composable is a type of its own, `use-` first, its options its
+//        attributes */
+//     use-nuxt-route {
+//       property: string?;
+//       target-prop: string?;
+//     }
+//
+//     use-localization {
+//       key: string;
+//       target-prop: string?;
+//     }
+//
+//     use-nuxt-error {
+//       target-prop: string?;
+//     }
+//
+//     /* `self` reads the component's own attributes (new to baked); two
+//        attributes reading each other through it loop, baked's to catch */
+//     context {
+//       key: string;
+//       prop: string?;
+//       target-prop: string?;
+//     }
+//
+//     merged {
+//       fragments: data*;
+//       target-prop: string?;
+//     }
+//
+//     inline {
+//       value: json;
+//       target-prop: string?;
+//     }
+//   }
+// }

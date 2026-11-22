@@ -1,0 +1,34 @@
+/* The action types a component's `action` takes, as the Vue dump would write
+   them; read from baked's action executer (useActionExecuter.js). */
+@require "./data";
+
+// waits for: target schemas, families, unions, json
+// @target schema {
+//   action family {
+//     request {
+//       path: string;
+//       method: "POST";
+//       headers: json | data?;
+//       query: json | data?;
+//       params: json | data?;
+//       body: json | data?;
+//       post-action: action?;
+//     }
+//
+//     use-redirect {
+//       route: string;
+//     }
+//
+//     use-redirect-back;
+//
+//     publish {
+//       event: string?;
+//       page-context-key: string?;
+//       data: json | data?;
+//     }
+//
+//     chained {
+//       steps: action*;
+//     }
+//   }
+// }

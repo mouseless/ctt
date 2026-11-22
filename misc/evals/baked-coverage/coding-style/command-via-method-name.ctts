@@ -1,6 +1,9 @@
 /* CodingStyle.CommandViaMethodName; the method names option is
    --command-names. Swagger examples are runtime; the class docs as a Swagger
    summary are C# text, so they stay in baked. */
+@require "../model";
+@require "../abstractions";
+@require "../layers";
 
 // waits for: custom properties
 // @config {

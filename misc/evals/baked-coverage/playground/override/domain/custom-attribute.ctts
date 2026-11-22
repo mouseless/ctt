@@ -1,4 +1,8 @@
 /* Override.Domain.CustomAttribute */
+@require "../../../model";
+@require "../../../abstractions";
+@require "../../../layers";
+
 @source {
   type#class,
   type#record property#text,

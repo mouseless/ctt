@@ -1,7 +1,12 @@
 /* Caching.ScopedMemory: a method the source caches per user has its remote
    data cached in the browser too. The cache itself is runtime. */
+@require "../model";
+@require "../abstractions";
+@require "../layers";
+@require "../components";
+@require "../data";
 
 // waits for: map and target rules
 // @target !theme {
-//   remote-data:method.client-cache([type="user"]) { client-cache: "user"; }
+//   remote:method.client-cache([type="user"]) { client-cache: "user"; }
 // }

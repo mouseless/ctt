@@ -1,4 +1,8 @@
 /* CodingStyle.UniqueViaSingleBy */
+@require "../model";
+@require "../abstractions";
+@require "../layers";
+
 @source {
   // waits for: rel(), :has(), #(...), the text functions
   // type.entity[query-type:has(> method#(concat("single-by-", kebab(attr(name)))))] property !infra +30 {

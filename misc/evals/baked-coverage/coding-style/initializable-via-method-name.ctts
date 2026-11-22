@@ -1,6 +1,9 @@
 /* CodingStyle.InitializableViaMethodName; the initializer names option is
    --initializer-names. TargetUsingInitializerConvention writes C#, so it
    stays in baked. */
+@require "../model";
+@require "../abstractions";
+@require "../layers";
 
 // waits for: custom properties
 // @config {
