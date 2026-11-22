@@ -1,0 +1,81 @@
+@config { source-id: "name"; }
+
+@import source {
+  schema: "../../../source.schema.json";
+  tree: "../../../model.json";
+}
+
+/* each locale file is a locale, keyed by its file name */
+@import source tree "../locales/locale.*.json" {
+  locales: match(1) { texts: content(); }
+}
+
+// waits for: targets
+// @import target schema "./pages.schema.json";
+
+@source schema {
+  locales: locale#;
+  locale {
+    name: string;
+    texts: string#;
+  }
+  method {
+    updater: mark?;
+    dangerous: mark?;
+  }
+}
+
+// waits for: targets, enums
+// @target schema {
+//   query-page { title: title; }
+//   title {
+//     text: string;
+//     actions: button*;
+//   }
+//   button {
+//     label: string;                     /* a key in each locale's texts */
+//     variant: "primary" | "danger";
+//   }
+// }
+
+@layer {
+  /* a theme's choices give way to the main rules */
+  tier { theme { index: before(main); } }
+}
+
+@source {
+  /* a type with properties holds state; its methods change it */
+  type[properties] > method { updater: auto; }
+
+  /* deleting can't be undone */
+  method.updater#delete { dangerous: auto; }
+}
+
+// waits for: targets, functions
+// @map {
+//   /* each updater is a button in the query page title's actions */
+//   query-page title { actions: select(method.updater); }
+//
+//   /* a text per updater, keyed by its name */
+//   locale { texts: select(:root type method.updater); }
+// }
+
+// waits for: targets, functions, orders on target rules
+// @target {
+//   /* the label is the method's name, looked up in each locale */
+//   button { label: attr(name); }
+//
+//   /* English falls back to the name, title-cased */
+//   locale#en::texts { content: content() title(attr(name)); }
+//
+//   /* the theme's buttons are primary */
+//   button !theme { variant: "primary"; }
+//
+//   /* a dangerous one stands out, over the theme */
+//   button.dangerous { variant: "danger"; }
+// }
+
+@export source tree "model.baked.json";
+
+// waits for: targets
+// @export target tree "pages.json";

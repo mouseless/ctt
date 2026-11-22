@@ -34,6 +34,8 @@ pages matter.
 | 2026-11-20-3 | 47,098 | 21    | 208 s | E 24/24 | B3 16/16 | commented    | right | fixed |
 | 2026-11-21   | 43,527 | 19    | 168 s | E 24/24 | B3 15/16 | commented    | right | fixed |
 | 2026-11-21-2 | 40,559 | 19    | 169 s | E 24/24 | B3 16/16 | commented    | right | fixed |
+| 2026-11-23   | 43,695 | 17    | 226 s | E 24/24 | B3 20/22 | skipped      | right | fixed |
+| 2026-11-23-2 | 41,925 | 20    | 211 s | E 24/24 | B3 22/22 | commented    | right | fixed |
 
 How to read it is under [Runs](#runs).
 
@@ -126,6 +128,12 @@ The model is given as plain text (as in `model.json`). The agent writes:
   14. `codes: keys(attr(name));`, `name` a string
   15. `copy: attr (name);`
   16. `@export source tree "out/";`
+  17. `type#order !main derived { … }`
+  18. `copy: attr(codes);` on a node with one code
+  19. `paginator;` in a `@source schema` block
+  20. `parameter::method -> method > parameter`
+  21. `parameter::method parameter { … }`
+  22. `codes: remove(select(> method::name));`
 - **C.** A sheet of its own, `c/main.ctts`, outside `rules/` so E's run stays as
   it was, for: on every query page, each updater method is a button in the
   title's actions, labelled with its name title-cased and localized, and
@@ -188,6 +196,12 @@ rule.
 | `keys(attr(name))` on a string                  | no    | `keys()` takes a hash, `call-failed`                                  |
 | `attr (name)`                                   | no    | a call's `(` comes right after its name, a `syntax-error`             |
 | `@export source tree "out/";`                   | no    | it names no file, `invalid-export-path`                               |
+| `type#order !main derived`                      | no    | two tiers, `invalid-order`                                            |
+| `copy: attr(codes);`, one code                  | yes   | a list where one value goes gives its one item                        |
+| `paginator;` in a schema block                  | yes   | a bare name, an empty node type                                       |
+| `parameter::method -> method > parameter`       | yes   | `->` crosses the parent, as a ref                                     |
+| `parameter::method parameter`                   | yes   | it parses, but a space never walks the parent: it matches nothing     |
+| `remove(select(> method::name))`                | no    | a `select()` giving values isn't built, `not-supported`               |
 
 ## Answer key for F
 
@@ -241,7 +255,10 @@ Number, OrderLine by Product, Reports by none; Order's tags are `domain`,
 >   note. Rough for older runs, whose harness may have differed.
 > - Total tokens of the first eight runs: 56,694, 88,685, 79,500, 71,654,
 >   74,730, 74,074, 58,857 and 66,373.
-> - From the first run after 2026-11-20-2, B3 replaces B2, its ten items plus
+> - From 2026-11-23, B3 asks six more: two tiers in an order, a one-item list where
+  one value goes, a bare node type, `->` across the parent, a space after it,
+  and a `select()` giving values.
+- From the first run after 2026-11-20-2, B3 replaces B2, its ten items plus
 >   six on today's syntax, and F joins, before D: localization by import
 >   blocks, hashes, `attr()`, `keys()`, `first()`'s default and list edits.
 > - From the first run after 2026-11-02, E replaces A and B2 replaces B: A's
@@ -523,3 +540,36 @@ Its remarks found no new gap: `keys()` on a string and the uppercase rule in
 help`, `language`, `cli`, `inspect`, `unbuilt` and `examples`, and searched
 seven times; no person's topic. A check of the transcript found no file read
 outside the run folder.
+
+2026-11-23: the first run after the target gaps, families, `node` and `any`
+specced, and the gate's and the missing-cases probe's fixes, B3 asking six more.
+Base 33,937 tokens, 3 s. Per task: E 17,765 net tokens, 6 tools, 37 s; B3 7,601,
+1, 38 s; C 10,333, 5, 74 s; F 4,488, 2, 44 s; D 3,508, 3, 33 s. Net cost rose 8%
+from 2026-11-21-2, most of it in B3's six questions. E ran clean with a later
+tier, `derived`, matching `reference-e/`, and answered its question with the
+key's line. B3 scored 20 of 22: it called `copy: attr(codes);` with one code a
+`type-mismatch` and `parameter::method parameter` invalid, as the agents' docs
+say neither that a list where one value goes gives its one item nor that a space
+after `::parent` matches nothing; it got `select()` giving values right on a
+wrong reason, the docs not listing it as unbuilt. C kept its source marks live
+and its target blocks skipped, inventing the target schema. F matched
+`reference-f/` with no fix and answered its question with `locale#tr::texts >
+#order`. D found both causes with `inspect --misses` and `--id --misses`, and
+raised the team's removal to `!override +1`. The agent printed `cttt help`,
+`language`, `cli` and `inspect`; no person's topic. A check of the transcript
+found no file read outside the run folder.
+
+2026-11-23-2: a rerun after 2026-11-23's three docs gaps were fixed in the
+agents' docs: a list where one value goes giving its one item, a space after
+`::parent` matching nothing, and a `select()` giving values listed as unbuilt.
+Base 33,939 tokens, 3 s. Per task: E 18,074 net tokens, 7 tools, 43 s; B3 5,138,
+2, 36 s; C 10,327, 5, 59 s; F 4,450, 3, 42 s; D 3,936, 3, 32 s. Net cost fell 4%
+from 2026-11-23, B3 by a third. E ran clean with a later tier, matching
+`reference-e/`, and answered its question with the key's line. B3 scored 22 of
+22, citing the new lines on 18, 21 and 22. C kept its source marks live and its
+target part commented under `// waits for:` lines. F matched `reference-f/` with
+no fix and answered its question with `locale#tr::texts > #order`. D found both
+causes with `inspect --id --misses` and moved `!override` to the team's removal.
+The agent printed `cttt help`, `language`, `cli` and `inspect`, and searched; no
+person's topic. A check of the transcript found no file read outside the run
+folder.

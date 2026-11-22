@@ -1,0 +1,51 @@
+@config { source-id: "name"; }
+
+@import source {
+  schema: "../../../source.schema.json";
+  tree: "../../../model.json";
+}
+
+/* each file is a locale, keyed by its language */
+@import source tree "../locales/locale.*.json" {
+  locales: match(1) { texts: content(); }
+}
+
+@export source tree "model.baked.json";
+
+@source schema {
+  locales: locale#;
+  locale {
+    name: string;
+    texts: string#;
+    codes: string*;
+  }
+  type {
+    display-name: string?;
+    label: string?;
+    default-sort: ref(property)?;
+    tags: string*;
+  }
+}
+
+@source {
+  /* the Turkish file lacks Order */
+  locale#tr { texts: "Order" "Sipariş"; }
+
+  /* codes list every text, after the sheet's texts */
+  locale !max { codes: keys(attr(texts)); }
+
+  type#order-line { display-name: "Order Line"; }
+
+  /* a label is the display name, falling back to the name */
+  type !max { label: attr(display-name, attr(name)); }
+
+  /* sort by the first property... */
+  type { default-sort: first(select(> property)); }
+
+  /* ...or by Name, where there is one */
+  type.properties(#name) !+1 { default-sort: first(select(> property#name)); }
+
+  type { tags: "domain"; }
+  type#order !+1 { tags: append("sales"); }
+  type#reports !+1 { tags: remove("domain"); }
+}

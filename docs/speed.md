@@ -43,6 +43,7 @@ out.
 | A-2026-11-21   | 8 µs  | 25–32 ms | 3 ms    | 45–81 ms | 17–34 ms | 18–56 ms | —          | —     | —        |
 | A-2026-11-21-2 | 7 µs  | 16–24 ms | 4 ms    | 38–66 ms | 19–32 ms | 19–46 ms | 4.9 s      | 1.4 s | 249 ms   |
 | A-2026-11-21-3 | 7 µs  | 18 ms    | 3 ms    | 36–54 ms | 13–25 ms | 21–33 ms | 150–163 ms | 7 ms  | 14–24 ms |
+| A-2026-11-23   | 7 µs  | 19 ms    | 4 ms    | 28–63 ms | 12–25 ms | 21–31 ms | 152–176 ms | 7 ms  | 14–29 ms |
 
 Parse is per rule; Rules is the run of 10,000 rules on 11,000 nodes; Inspect is
 `inspect source 'method'` there, cut at 1,000 lines, and Misses its three
@@ -122,6 +123,13 @@ file renamed over the export, and a tree without refs builds no ref IDs. Left as
 they are: a keyed entry searches its node's children, which costs only when many
 rules key one huge list, and blocks nested some 10,000 deep overflow the
 parser's stack, where sheets nest a few.
+
+A-2026-11-23: on A, after the target gaps' built changes (a list where one value
+goes, hashes a call gives merging, warnings kept with errors, written-order
+warnings, a schema file under or over its blocks by written order, tree refs and
+`null` items checked on load). Nothing slowed: every figure sits within
+A-2026-11-21-3's spread. Clearing the list read 10.5 ms once, a collection
+pause; four reruns took 6.8 to 10.6 ms, 7.4 at the median.
 
 ## Still to come
 

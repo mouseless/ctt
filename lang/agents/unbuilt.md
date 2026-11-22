@@ -106,6 +106,7 @@ ancestors, each one's subtype selectors reading its source; `~` there is
 | Function                                                  | Gives                                                              |
 | --------------------------------------------------------- | ------------------------------------------------------------------ |
 | `select()` anywhere else                                  | nodes, merging as a list; never warns `reads-later`                |
+| `select(> method::name)`, `select(::texts > #k)`          | values: each node's `x`, or each entry's value                     |
 | `attr(id of attr(class))`                                 | an attribute of the node after `of`                                |
 | `content()`                                               | what the rule reads from: a target's source, a source rule's place |
 | `key(content())`, `value(content())`                      | a hash entry's key or value; `key(node)` a node's ID               |

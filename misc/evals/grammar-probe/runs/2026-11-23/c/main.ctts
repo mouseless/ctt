@@ -1,0 +1,81 @@
+@config { source-id: "name"; }
+
+@import source {
+  schema: "../../../source.schema.json";
+  tree: "../../../model.json";
+}
+
+/* E's entities, ranks and dangerous marks */
+@require "../rules/base.ctts";
+
+/* each locale file is a locale, keyed by its file name's wildcard */
+@import source tree "../locales/locale.*.json" {
+  locales: match(1) { texts: content(); }
+}
+
+@source schema {
+  locales: locale#;
+  locale {
+    name: string;
+    texts: string#;
+  }
+  method { updater: mark?; }
+}
+
+@layer {
+  tier { theme { index: after(derived); } }
+  level { override { index: last; } }
+}
+
+@source {
+  /* an entity's methods change it */
+  type.entity > method { updater: auto; }
+}
+
+@target schema {
+  pages: page*;
+  locales: locale#;
+  page { component: node; }
+  query-page { title: title; }
+  title {
+    text: string;
+    actions: button*;
+  }
+  button {
+    label: string;
+    variant: string?;
+  }
+  locale { texts: string#; }
+}
+
+@map {
+  /* a page per entity */
+  :root { pages: select(type.entity); }
+
+  /* each updater of the page's type is an action */
+  query-page title { actions: select(> method.updater); }
+
+  /* a locale per source locale, its labels one per updater */
+  :root { locales: select(locale); }
+  locale { texts: select(:root type.entity > method.updater); }
+}
+
+@target {
+  /* every page is a query page */
+  page { component: query-page; }
+
+  /* a label is a text key: the name, title-cased */
+  button { label: title(attr(name)); }
+
+  /* each locale has the label, its own text when it has one */
+  locale::texts { content: title(attr(name)) title(attr(name)); }
+
+  /* the theme's default variant */
+  button !theme { variant: "primary"; }
+
+  /* dangerous actions stand out, over the theme */
+  button.dangerous !theme override { variant: "danger"; }
+}
+
+@export source tree "model.baked.json";
+@export target tree "pages.json";

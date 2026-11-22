@@ -137,7 +137,10 @@ node without one gets a generated ID, `x` and 16 hex digits hashed from its
 place, never reused within a list until it's emptied; a message shortens it,
 e.g. `Order/xd70be5`. Every node holds its parent in a shadow attribute named
 after the parent's type, which selectors test and cross with `->`, and `attr()`
-reads, but no rule gives.
+reads, but no rule gives. Only `->` crosses that attribute, as a ref:
+`parameter::method -> method` reaches the method, while
+`parameter::method parameter` matches nothing; `method parameter` still finds a
+method's parameters.
 
 ### Loading a tree
 
@@ -245,8 +248,11 @@ node, in a ref or in `remove()`; `first()` of it gives one, none on no match.
 list; `append(...)` adds strings, numbers, names and `var()` at its end.
 `attr(x)` reads the node's attribute as the rules that ran before it left it, a
 generated ID too, `attr(x, fallback)` the fallback without one; a hash reads as
-its values where a list goes, and `keys(attr(x))` gives its keys, in order.
-Wrong arguments fail at the call, `call-failed`.
+its values where a list goes, and `keys(attr(x))` gives its keys, in order. A
+list where one value goes gives its one item, none when empty, and more fail,
+`too-many-values`, as C#'s `SingleOrDefault()`. Too many or too few arguments,
+or one of a type the schema shows, fail as the rules are checked; a value only
+the tree gives, at the call; both `call-failed`.
 
 ## Export
 
