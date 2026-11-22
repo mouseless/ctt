@@ -235,8 +235,14 @@ its type as `node` takes one:
 }
 ```
 
-The tree stores a child node as its object, and one in a `node` attribute
-carries its type, e.g. `{ "$type": "Badge", "text": "entity" }`.
+The tree stores a child node as its object, and one in a `node` or `any`
+attribute carries its type, e.g. `{ "$type": "Badge", "text": "entity" }`.
+
+> [!IMPORTANT]
+>
+> Read from a tree, an object in an `any` attribute is a node when it maps to
+> one, its `$type` naming a node type and the rest fitting it, and JSON
+> otherwise.
 
 ---
 

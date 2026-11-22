@@ -27,16 +27,10 @@ as given.
 
 #### JSON and any
 
-- [ ] **node and any**, with Any Child Nodes (`attribute.md`, `extension.md`,
-  `cross-link.md`), decided 2026-11-22: `node` is a node of any type and `any`
-  anything, a literal, JSON or a node, as in TypeScript; `ref(node)` and
-  `rel(node ...)`; `$Node` and `$Any` in a schema file. The corpus's shared
-  `node` type is now `parent`, and a schema naming a type `node` reports it as
-  not supported.
-- [ ] **Type key and json**, with Any Child Nodes (`attribute.md`,
-  `extension.md`), decided 2026-11-22: `json` never holds an object with the
-  type key, so a node in a `node`, `any` or family attribute is always
-  told apart from free JSON.
+- [ ] **Type key and json**, with Any Child Nodes (`extension.md`), decided
+  2026-11-22: `json` holds any JSON, `$type` too; read from a tree, an object in
+  an `any` attribute is a node when it maps to one, its `$type` naming a node
+  type and the rest fitting it, and JSON otherwise.
 
 #### Selectors
 
