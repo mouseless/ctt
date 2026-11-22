@@ -135,7 +135,7 @@ cross-link      ::= ref | rel ;
 ref             ::= "ref" "(" ( NAME | "node" ) ")" ;
 /* A relation names the far end's node type, a family, or `node`, and its
    role; `opposite(attribute, role)`, right after it, names its way back, the
-   multiplier coming last, never on a family's far end. */
+   multiplier coming last, never on a family's or `node`'s far end. */
 rel             ::= "rel" "(" ( NAME | "node" ) role ")" [ opposite ] ;
 opposite        ::= "opposite" "(" NAME role ")" ;
 role            ::= [ "," NAME ] ;

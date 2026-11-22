@@ -115,6 +115,9 @@ A node's attributes are built as its [schema](schema.md) says:
 | a list of `node`               | as a list, a target rule giving each item |
 |                                | its node type                             |
 
+An attribute typed with a [family](schema.md#family) builds as a `node` one
+does, a target rule giving one of its members.
+
 ### A primitive
 
 Never built: target rules configure it, once the node's children are done.

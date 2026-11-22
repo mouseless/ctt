@@ -222,7 +222,9 @@ but those needing relations, tested with real runs:
 
 Build `rel()` and `opposite()` and test every source rule with real runs.
 
-- relations and their roles, per [cross-link.md](lang/cross-link.md#relations)
+- relations and their roles, per [cross-link.md](lang/cross-link.md#relations),
+  `rel(node, role)` too, a relation to a node of any type; `opposite()` on it
+  `not-supported`
 - reading them: `::x ->`, `..x` and `.role`
   ([cross-link.md](lang/cross-link.md#reading)), and `:rel()`
   ([selector.md](lang/selector.md))
@@ -290,8 +292,15 @@ A ref or relation to a family, `ref(component)`, takes a node of any member,
 ([cross-link.md](lang/cross-link.md)).
 
 A family in a schema file, a top-level `$def` holding only a `oneOf` of `$ref`s,
-read as a family, and a schema export writing one so
-([schema.md](lang/schema.md#json-schema)); reported as not supported until then.
+read as a family ([schema.md](lang/schema.md#json-schema)).
+
+A field can take a family by name, as in `content: component;`. It works as a
+`node` field does, but takes only the family's members, and a node of another
+type is a `type-mismatch`. A union can hold a family, as in `title: string |
+data;`. A list or hash of a family works as a list or hash of `node` does. A
+node in a family field carries the type key
+([extension.md](lang/extension.md#child-nodes),
+[attribute.md](lang/attribute.md#values)).
 
 ## ctt: Map Rules
 
@@ -379,6 +388,10 @@ milestone: target tree
 ([export.md](lang/export.md#schema)): `dialect: plain` writes marks as their
 value's type and refs and relations as strings, so a reader that knows nothing
 of the language gets a plain schema.
+
+A family written as a top-level `$def` holding only a `oneOf` of its members'
+`$ref`s, each member requiring its type key, `"$type": { "const": "Text" }`, so
+the `oneOf` never matches two ([export.md](lang/export.md#type-key)).
 
 ## ctt: Performance
 
@@ -549,8 +562,9 @@ milestone: adopt in baked
 
 What [cross-link.md](lang/cross-link.md) leaves out for now: a union as a ref's
 or relation's far end, `ref(text | icon)`; and `opposite()` on a relation to a
-family, which needs its way back and its role to land on each member, current
-and later ones, though a family holds no attributes.
+family or to `node`, which needs its way back and its role to land on each
+member, current and later ones, or on every node type, though a family holds no
+attributes.
 
 ## ctt: Nested Collections
 

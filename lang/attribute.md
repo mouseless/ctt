@@ -168,7 +168,13 @@ as a string does, its literal declaring a `number`, and a boolean literal as any
 other literal.
 
 `|` joins types into a union, and an enum joins strings the same way. Rules give
-an enum's value as a string, e.g. `severity: "high";`.
+an enum's value as a string, e.g. `severity: "high";`. A union may hold a
+[family](schema.md#family), a member given with its type as a `node` attribute
+takes one ([Extension](extension.md#child-nodes)):
+
+```css
+page { title: string | data; }   /* a text, or a member of the data family */
+```
 
 `json` holds free-form data no node type describes, so no selector walks into
 it. It takes any JSON value, as [declarations](declaration.md) write it, or what

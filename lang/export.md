@@ -179,11 +179,22 @@ value as itself:
 
 ### Type key
 
-A node in a `node` or `any` attribute carries its type, PascalCased, as nothing
-else says what it holds; a node whose attribute names its type carries none:
+A node in a `node`, `any` or family attribute carries its type, PascalCased, as
+nothing else says what it holds; a node whose attribute names its type carries
+none:
 
 ```json
 { "component": { "$type": "DataTable", "rows": 10 } }
+```
+
+A schema export makes each family member require its type key, so a family's
+`oneOf` never matches two members:
+
+```json
+"Text": {
+  "properties": { "$type": { "const": "Text" }, "value": { "type": "string" } },
+  "required": ["$type", "value"]
+}
 ```
 
 `type-key` renames that key, or turns it off with `none`:

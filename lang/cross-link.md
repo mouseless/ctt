@@ -131,8 +131,11 @@ marks the class holding `locates` `.query`:
 }
 ```
 
-A relation to a family takes no `opposite()` yet, as a family holds no
-attributes: it's [not supported](errors.md#not-supported).
+> [!WARNING]
+>
+> A relation to a family or to `node` takes no `opposite()` yet: its way back
+> would land on every member, or every node type, and a family holds no
+> attributes. It's [not supported](errors.md#not-supported).
 
 <details>
 <summary>JSON Schema</summary>

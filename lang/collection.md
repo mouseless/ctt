@@ -191,8 +191,8 @@ class.labels { title: "On sale"; }       /* a configure, same tier: sees it */
 A list of [child nodes](extension.md#child-nodes) is an ordered map, as
 JavaScript's `Map` is: each entry keyed by its node's ID, in the order entries
 came, and still a JSON array in the tree. An entry's key comes first, text or a
-call giving text, then its node type's name, which a `node` list needs, then its
-block, each optional but one:
+call giving text, then its node type's name, which a `node` or family list
+needs, then its block, each optional but one:
 
 ```css
 class#order { tags: "new" { text: "New"; }; }         /* adds new, or renews it */

@@ -21,6 +21,7 @@ fenced as `cttl unbuilt`, runs today.
 | `json`                                | any JSON           | literal JSON, `null`, `empty` as `{}`       |
 | `node`                                | a node of any type | `badge`, `badge { ... }`, `auto`, `none`    |
 | `any`                                 | any value          | a literal, JSON, or a node with its type    |
+| `component`, a family                 | a member's node    | as `node` does, a member only               |
 | `rel(type, role)`                     | a relation         | `select(...)`, `first(select(...))`, `none` |
 | `ref(node)`                           | a ref to any node  | as a ref does                               |
 | `ref(component)`, a family            | a ref to a member  | as a ref does                               |

@@ -2,7 +2,8 @@
 
 > [!WARNING]
 >
-> Not built yet: `node`, `any` and JSON on a child node.
+> Not built yet: `node`, `any`, an attribute typed with a family, and JSON on a
+> child node.
 
 Marks and child nodes are [attributes](attribute.md) that extend the tree, and
 so decide what a [selector](selector.md) can match.
@@ -167,6 +168,25 @@ JSON; a `node` one takes a node type, `badge` or `badge { ... }`. A key before
 either gives the node its ID, `"main" { ... }` or `"main" badge`, as
 [Collection](collection.md#child-nodes) shows.
 
+An attribute typed with a [family](schema.md#family) works as a `node` one
+does, but takes only its members, a node of another type being a
+[type mismatch](errors.md#type-mismatch):
+
+```css
+@target schema {
+  page { content: component; }
+
+  component family {
+    text { value: string; }
+    icon;
+  }
+}
+
+@target {
+  page { content: text { value: "Orders"; } }
+}
+```
+
 `auto` builds the child node as its type gives it, defaults filled in, so a
 required attribute with no default must come from a later rule, as `auto` asks
 one for it, or it's an [error](errors.md#required-missing) at the end. The
@@ -235,8 +255,9 @@ its type as `node` takes one:
 }
 ```
 
-The tree stores a child node as its object, and one in a `node` or `any`
-attribute carries its type, e.g. `{ "$type": "Badge", "text": "entity" }`.
+The tree stores a child node as its object, and one in a `node`, `any` or
+family attribute carries its type, e.g.
+`{ "$type": "Badge", "text": "entity" }`.
 
 > [!IMPORTANT]
 >

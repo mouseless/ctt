@@ -3,9 +3,8 @@
 The item in progress, from the language maturization milestone of
 [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** every gap is closed. Next, the tasks below, top to bottom,
-each written into lang/ now and built later: write it, stop for review, then add
-it to the ROADMAP item named with it.
+**Pick up here:** every gap is closed, and every decision is written into
+lang/ and its ROADMAP item. Next, the closing tasks below, top to bottom.
 
 No grammar probe at the last three parkings: the built changes, `->` across the
 parent, bare node types (`paginator;`), and nine specced functions now reported
@@ -24,18 +23,6 @@ built automatically, required ones with or without a default, and pass-through
 as given.
 
 ### Tasks
-
-#### Families
-
-From Families (U16, U8, U15), decided 2026-11-22; `lang/specs/82-families`,
-pending, shows them.
-
-- [ ] **Family fields**, with Families (`attribute.md`, `extension.md`,
-  `collection.md`): a field takes a family by name, `content: component;`, never
-  `any(component)`; `|` stays the only union, inline, a family among its types,
-  `title: string | data;`; a list or hash of a family works as a `node` one
-  does; its nodes carry the type key, each member's schema requiring its own, so
-  a `oneOf` never matches two.
 
 #### Closing
 

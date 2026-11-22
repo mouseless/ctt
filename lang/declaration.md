@@ -183,7 +183,7 @@ the node building it gives, `none` no value, and `empty` its type's empty value:
 | union              | for one                |            |                  |
 | mark               | `true`, or its default | clears it  | as its primitive |
 | child node         | builds it              | removes it | an empty node    |
-| `node` child node  | asks for a type        | removes it | an error         |
+| `node`, family     | asks for a type        | removes it | an error         |
 | ref, relation      | asks for a node        | unsets it  | an error         |
 | list, `*`          | `[]`                   | removes it | `[]`             |
 | hash, `#`          | `{}`                   | removes it | `{}`             |

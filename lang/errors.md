@@ -980,6 +980,7 @@ A value of a type its attribute doesn't take:
 - JSON given to a single-value attribute neither typed `json` nor a node
 - a node's block given to an attribute holding data
 - a node type's name, before a block or after a key, not the list's own
+- a node of a type outside the family its attribute names
 - `empty` given to a boolean, an enum, a union or a single ref, which have no
   empty value
 - a hash entry, two texts side by side, given to an attribute that isn't a
