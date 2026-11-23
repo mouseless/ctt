@@ -3,13 +3,51 @@
 Prototyping; `v0.0.0` released on GitHub, from a `release/*` pull request.
 
 **Strategy.** Mature the language against baked's real conventions: settle the
-whole spec's gaps first, then build one tree at a time (the source's marks and
-relations, then the target). The heavy probe closes that: an agent
+whole spec's gaps first, then build both trees end to end, the source's rules,
+then the target's map and target rules and its export, before deepening either
+(functions, selectors, the source's relations, the target's specifics). The
+heavy probe closes that: an agent
 generates real Vue pages for a fixed backend API, once with cttt and once
 without, and its result steers product maturization.
 
 This week's items are in [PLAN.md](PLAN.md), not here; every eval run adds its
 agent's spec gaps to the one in progress.
+
+## ctt: Defaults
+
+`!default` on a declaration, editing only if still empty
+([declaration.md](lang/declaration.md)).
+
+- the parser already reads it (`TokenNonterminals#read_suffix`) and raises "not
+  supported"; the run skips a value, a mark or a child node that's already
+  there, in the places `auto` does, the history showing `unchanged`
+- settle "still empty" first: missing only, as `auto` reads it, so a tree's `""`
+  stays (the lean), or `""`, `0` and `[]` too
+- a misplaced `!default` on an at-rule or a rule points at the rule's start
+  (`14-layer/906-order-syntax-errors`), while every other error points at its
+  token: point it at the `!default` then
+- `!default` on a custom property waits for custom properties, from ctt: Calls
+  in [PLAN.md](PLAN.md)
+
+## ctt: Declared Errors
+
+`@error "message";` in a rule's block ([rule.md](lang/rule.md#error)): every
+node the rule matches fails the build with the message, code `declared-error`,
+once every rule of its pass has run; for baked's build-time checks, such as a
+GET action with a body.
+
+## ctt: Locations in JSON
+
+A value's error inside a schema or tree file points at its line and column, and
+one inside a tree written in place at its `{` ([errors.md](lang/errors.md));
+invalid JSON points at where it breaks, in a file or in place.
+
+## ctt: Unions and Enums
+
+Unions of types and enums of strings (`size: number | "auto";`,
+`severity: "low" | "high";`, [attribute.md](lang/attribute.md#values)),
+an enum's value given as a string checked against the list, so a typo still
+fails; a schema file's `anyOf` and `enum`.
 
 ## ctt: JSON Values
 
@@ -40,6 +78,10 @@ Specced with ctt: Source Gaps, built here: `first()`'s default,
 `GetSettings` less `Get` and `Set` giving `Settings`; and
 `insert(list, position, item)`, its position the one a layer's `index` takes,
 which gains a number then, counting from 1, past the end last.
+
+- a probe gap (2 runs): a query page can't be expressed without `plural()`, and
+  which nodes get a page is unsaid; map rules settle the latter, so check the
+  probe's task against them
 
 ## ctt: Any Child Nodes
 
@@ -77,7 +119,7 @@ What the domain and REST sheets lean on most ([selector.md](lang/selector.md)):
 - `#(expr)`, the computed `#name`, a list matching any of its items: the coding
   styles' name options read a custom property through it
   (`method#(var(--initializer-names))`)
-- `:root`, `:scope`, `~` (on source nodes only), and a list's positions:
+- `:scope`, `~` (on source nodes only), and a list's positions:
   `::x(...)`, `:first-child`, `:nth-child(n of S)` and the rest, on a node too
   (`class > method:nth-child(2)`), an attribute that isn't a list counting as a
   list of one
@@ -113,7 +155,7 @@ Build `rel()` and `opposite()` and test every source rule with real runs.
 
 ---
 
-milestone: source tree
+milestone: language implementation
 
 ---
 
@@ -137,12 +179,6 @@ two runs too. Open:
   target id, `throwNotFound`, a locatable `child` renamed `childId`), built by
   target rules as nodes with no source
 
-## ctt: Target Schemas
-
-The target's schema and tree, `target-id` included, as
-[schema.md](lang/schema.md) and [tree.md](lang/tree.md#target-tree) have them;
-no rules yet.
-
 ## ctt: Families
 
 Families, in target and source schemas alike, as
@@ -150,43 +186,8 @@ Families, in target and source schemas alike, as
 [cross-link.md](lang/cross-link.md),
 [extension.md](lang/extension.md#child-nodes) and
 [attribute.md](lang/attribute.md#values) have them. Cases in `02-schema`'s
-`2xx`; `lang/specs/82-families` passes with ctt: Target Rules.
-
-## ctt: Map Rules
-
-Map rules and the depth-first target build, on ctt: Target Schemas, as
-[target.md](lang/target.md#map-rules) and
-[transformation.md](lang/transformation.md) have them.
-
-- the build and configure phases apart per node: the source runs them as one
-  list of steps sorted by tier, then phase (`Layers#value`); the target builds
-  each node, its subtree, then configures it
-  ([transformation.md](lang/transformation.md#target-tree)), so `Program` needs
-  them apart
-- built in the shape the speed work needs ([speed.md](docs/speed.md)): selectors
-  matched top-down through one automaton, each node's context state and key
-  known on entering it, even before a cache uses them
-- done with their trace, as for relations, per rule and node, and `inspect map`
-  reading it, headed as [inspect.md](docs/inspect.md#the-target) shows, the
-  source line's parentheses gray on a terminal
-- every corpus case on what all rules share, not on the source alone, gets an
-  `@map` version
-
-## ctt: Target Rules
-
-Target rules, `content` and `::x` ending a selector, as
-[target.md](lang/target.md#target-rules) and
-[declaration.md](lang/declaration.md#content) have them, on what ctt: Calls
-built for the source.
-
-- their trace, and `inspect target` reading it, as `inspect map` does
-- every corpus case on what all rules share, not on the source alone, gets an
-  `@target` version
-- a probe gap (2 runs): a query page can't be expressed without `plural()`, and
-  which nodes get a page is unsaid; map rules and the functions settle it, so
-  check the probe's task against them
-- settle then: the error a target rule's `remove(select(...))` gives, since only
-  source and map rules take it
+`2xx`; `lang/specs/82-families` passes with it, ctt: Target Rules built
+before it.
 
 ## ctt: Mapped Values
 
@@ -196,12 +197,11 @@ Values and hash maps given to a target node's lists, as
 - settle then: whether a language no rule added a key for writes `{}` or no file
   ([examples](lang/examples/README.md#locale))
 
-## ctt: Target Export
+## ctt: UI Sheet Runs
 
-The target tree's export ([export.md](lang/export.md)), and the UI sheet tested
-with real runs, as for the source: the exports write the playground's
-`*.page.json` and `locale.*.json` (baked's `ui/playground/.baked/`), in baked's
-new shape.
+The UI sheet tested with real runs, as for the source: the exports write the
+playground's `*.page.json` and `locale.*.json` (baked's
+`ui/playground/.baked/`), in baked's new shape, on ctt: Target Export.
 
 - make `lang/specs/80-locale` pass, the locale as baked writes it, and take it
   out of `IGNORED_FIXTURES`; the last item it needs, it also waits for the
@@ -219,7 +219,7 @@ The AI benchmark drafted in [misc/evals/README.md](misc/evals/README.md).
 
 ---
 
-milestone: target tree
+milestone: target specifics
 
 ---
 

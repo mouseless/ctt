@@ -15,7 +15,7 @@ cttt help --search "unquoted text"     # only the sections holding these words
 ```text
 cttt help [<topic>] [--search <words>]
 cttt [<entry>] [run] [--dry] [options]
-cttt [<entry>] inspect <pass> <selector> [--id] [--misses] [--limit <n>] [options]
+cttt [<entry>] inspect <pass> <selector> [--id] [--misses [<selector>]] [--limit <n>] [options]
 cttt [<entry>] check [options]
       │
       └ a sheet, or a folder holding main.ctts; the current folder by default
@@ -134,7 +134,8 @@ through it, as a private repository needs.
 |                                  |           | holding every word                      |
 | `--dry`                          | `run`     | writes nothing, saying what             |
 |                                  |           | it would write                          |
-| `--misses`                       | `inspect` | adds what missed to what hit            |
+| `--misses [<selector>]`          | `inspect` | adds what missed to what hit, only      |
+|                                  |           | on the selector's nodes if given        |
 | `--id`                           | `inspect` | reads the selector as a ref             |
 |                                  |           | ID                                      |
 | `--limit <n>`                    | `inspect` | stops the answer at `n`                 |

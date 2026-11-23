@@ -1,5 +1,10 @@
 # Inspect
 
+> [!WARNING]
+>
+> Not built yet: `--misses` on a rule's location, and a selector after
+> `--misses`.
+
 `cttt inspect` explains a run: what hit a node, what it overrode, and with
 `--misses`, what didn't hit and why. It writes nothing.
 
@@ -9,11 +14,13 @@ cttt inspect source Order/Cancel --id                     # one node, by ref ID
 cttt inspect source 'method#approve::dangerous' --misses  # why approve isn't dangerous
 cttt inspect source 'class#order ui-route::path'          # one attribute's history
 cttt inspect source '*' --misses > all.log                # everything, for every node
+cttt inspect source '*' --misses 'class#order'            # every hit, but misses only on order
 cttt inspect source rules/base.ctts:8:3                   # what one rule touched
+cttt inspect source rules/base.ctts:8:3 --misses          # why one rule hit nothing
 ```
 
 ```text
-cttt inspect <pass> <selector> [--id] [--misses] [--limit <n>]
+cttt inspect <pass> <selector> [--id] [--misses [<selector>]] [--limit <n>]
              │      └ a selector, a ref ID with --id, '*', or a rule's file:line:col
              └ source, map or target, always given (map and target aren't built yet)
 ```
@@ -68,7 +75,7 @@ value the sheet writes as a word shows as written:
 | `empty`       | `~~~ empty`       | empties it              |
 | `remove("d")` | `--- remove("d")` | takes items out, a call |
 
-A miss says what the rule expected, in selector syntax:
+One attribute's history ends with what the tree had:
 
 ```text
 $ cttt inspect source 'class#order ui-route::path'
@@ -77,7 +84,26 @@ ui-route Order/xd70be5
     M~O+0000 ~~~ "orders" class#order ui-route -> rules/overrides.ctts:3:3
   X M~B+0000 ~~~ "order" class.entity ui-route -> rules/domain.ctts:8:3 X
   X ##INIT## ~~~ "ord" X                ← what the tree had
+```
 
+| Line or note                         | Means                                 |
+| ------------------------------------ | ------------------------------------- |
+| `(nothing matches)`                  | the selector matched no node          |
+| `(no rules hit; --misses shows why)` | no lines yet                          |
+| `(no rules hit or missed)`           | with `--misses`: no rule tries this   |
+|                                      | node                                  |
+| `(no rule gives dangerous)`          | with `--misses`: it lacks it, no rule |
+|                                      | tries                                 |
+| `(node has no label)`                | `::label` on a node whose type        |
+|                                      | doesn't declare it                    |
+| `! nothing changed`                  | it hit, but changed nothing: often a  |
+|                                      | `none` ordered too early              |
+
+## Misses
+
+A miss says what the rule expected, in selector syntax:
+
+```text
 $ cttt inspect source 'class#order-line::entity' --misses
 class OrderLine
 - entity
@@ -98,25 +124,36 @@ method Order/Cancel
 ```
 
 A miss is judged as the node was when its rule ran, not as it ends up. Inspect
-answers a run whose only errors come at its end, a required attribute left
-without a value, so it can show why.
+answers a run whose only errors come at its end, a rule hitting no node or a
+required attribute left without a value, so it can show why.
 
 A hash's entry, `'class#order::l > #page-title'`, misses as its hash does, but
 only by the rules naming its key or giving the hash whole, `empty`, `none` or
 `auto`: a rule naming other keys never touches it.
 
-| Line or note                         | Means                                 |
-| ------------------------------------ | ------------------------------------- |
-| `(nothing matches)`                  | the selector matched no node          |
-| `(no rules hit; --misses shows why)` | no lines yet                          |
-| `(no rules hit or missed)`           | with `--misses`: no rule tries this   |
-|                                      | node                                  |
-| `(no rule gives dangerous)`          | with `--misses`: it lacks it, no rule |
-|                                      | tries                                 |
-| `(node has no label)`                | `::label` on a node whose type        |
-|                                      | doesn't declare it                    |
-| `! nothing changed`                  | it hit, but changed nothing: often a  |
-|                                      | `none` ordered too early              |
+A rule's location with `--misses` explains that rule against every node it could
+reach, each with why it missed: every node of its type, or, for a rule naming no
+type, every node whose type has an attribute it gives. They come in the order
+the rule ran and tested them, nothing ranked. A
+[`no-hit`](../lang/errors.md#no-hit) error hints at it:
+
+```text
+$ cttt inspect source rules/base.ctts:8:3 --misses
+class Order
+- entity
+    M±B+0000 ... class#order-lines -> rules/base.ctts:8:3
+                 i everything persisted is an entity
+                 ! expected ID to be #order-lines but it is #order
+class OrderLine
+- entity
+    M±B+0000 ... class#order-lines -> rules/base.ctts:8:3
+                 i everything persisted is an entity
+                 ! expected ID to be #order-lines but it is #order-line
+```
+
+A selector after `--misses` narrows where misses are explained, as `:is()`
+would, while hits still follow the first argument: `'*' --misses 'class#order'`
+shows every node's hits, and misses only on `class#order`.
 
 ## Reading an order
 

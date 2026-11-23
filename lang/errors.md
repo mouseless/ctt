@@ -610,7 +610,9 @@ Count the pattern's wildcards, `*` and `**`, from 1:
 
 A rule hitting no node when it runs, pointing at the rule, so a misspelled
 `#name` fails the build instead of passing unnoticed
-([Rule](rule.md#optional-rules)):
+([Rule](rule.md#optional-rules)). Each is followed by a hint, the
+[`cttt inspect`](../docs/inspect.md) command showing why the rule missed each
+node it could reach:
 
 ```css
 @source {
@@ -621,7 +623,9 @@ A rule hitting no node when it runs, pointing at the rule, so a misspelled
 
 ```text
 main.ctts:2:3: error: 'class#ordr' hits no node [no-hit]
+hint: cttt inspect source main.ctts:2:3 --misses
 main.ctts:3:3: error: 'class#draft' hits no node [no-hit]
+hint: cttt inspect source main.ctts:3:3 --misses
 ```
 
 Fix the selector, or mark a rule meant to miss `!optional`:
