@@ -12,12 +12,14 @@ Durable knowledge lives in four places, each holding a different kind of fact:
   only, with a diagram wherever structure is easier seen than read; it restates
   neither the behaviour spec nor the code: no method lists, no rules a
   function's body already says. Rewrite sections in place.
-- [PLAN.md](../PLAN.md): the item in progress, read on every cold start; work
-  comes from here. Its "Pick up here" names the next action exactly: the step,
-  the bulk, and whether its specs or its code come next. A done item is dropped
-  and the roadmap's first moves in.
-- [ROADMAP.md](../ROADMAP.md): the backlog, every item not yet in progress, read
-  before picking or proposing the next item; propose an item when found.
+- [PLAN.md](../PLAN.md): the week's items, in order, the first in progress,
+  read on every cold start; work comes from here, one item at a time, each
+  planned when it starts. Its "Pick up here" names the next action exactly: the
+  step, the bulk, and whether its specs or its code come next. A done item is
+  dropped and the next one starts; the user brings the next week's items.
+- [ROADMAP.md](../ROADMAP.md): the backlog, every item not yet in PLAN, read
+  before picking or proposing the next item; propose an item when found. A part
+  of an item already built is taken out of its text.
 
 Both hold actionable work only, never a changelog; refer to an item by its
 title, never a number. These are working files; never link them from a README or
@@ -26,7 +28,7 @@ docs site.
 [ROADMAP.md](../ROADMAP.md) has a preamble (status, strategy), then items in
 working order, each group closed by the milestone it leads to; the first group
 is the current milestone, its items run top to bottom. The [PLAN.md](../PLAN.md)
-item keeps the same form:
+items keep the same form:
 
 ```markdown
 ## <repo>: <Title In Title Case>

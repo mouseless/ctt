@@ -31,7 +31,8 @@ sheets ─▶ Parse ─▶ Prepare ─┬─▶ Program ─┬─▶ Run ─▶ 
 | Write   | writes the exports, or answers `inspect`       | disk, stdout |
 
 **Errors come early.** Prepare checks every name, node type, attribute and
-tier, so Run never stops halfway on a typo.
+tier, so Run never stops halfway on a typo. A stage that fails still carries the
+warnings found before it, in its `Errors`, so the CLI reports both.
 
 **Each stage can be used alone.** A `Program` and a `Tree` built in memory run
 without sheet text: a test or another tool drives cttt that way.

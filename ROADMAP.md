@@ -8,69 +8,8 @@ relations, then the target). The heavy probe closes that: an agent
 generates real Vue pages for a fixed backend API, once with cttt and once
 without, and its result steers product maturization.
 
-The item in progress is in [PLAN.md](PLAN.md), not here; every eval run adds its
-agent's spec gaps to it.
-
----
-
-milestone: language maturization
-
----
-
-## ctt: Calls
-
-The calls of [function.md](lang/function.md) but the functions themselves:
-`select()` anywhere but a ref or `remove()`, `attr()` with `of`, `attr()` giving
-the node a ref points at, a child node or the parent's shadow attribute holds,
-for `of` to read, the one-value rule, a text function or `attr()` given a list
-applying to each item, and custom properties: `var()` and `@config`'s, `add()`
-gone from the spec, so from `Functions::DESIGNED` too. Each function is a file
-in `functions/`, as Functions says. Specced with ctt: Source Gaps, built here:
-`select()` ending on `::x` or a hash's entry giving values, a key two hashes
-hold two of them; and `of` none reading none, `attr(x of none, fallback)` giving
-the fallback.
-
-`content` on a source pseudo-node, `content()` reading a source rule's own
-place, and `key()` and `value()`, as
-[declaration.md](lang/declaration.md#content) and
-[function.md](lang/function.md#content) have them, so the source side is done
-before the target builds on it.
-
-## ctt: Defaults
-
-`!default` on a declaration, editing only if still empty
-([declaration.md](lang/declaration.md)).
-
-- the parser already reads it (`TokenNonterminals#read_suffix`) and raises "not
-  supported"; the run skips a value, a mark or a child node that's already
-  there, in the places `auto` does, the history showing `unchanged`
-- settle "still empty" first: missing only, as `auto` reads it, so a tree's `""`
-  stays (the lean), or `""`, `0` and `[]` too
-- a misplaced `!default` on an at-rule or a rule points at the rule's start
-  (`14-layer/906-order-syntax-errors`), while every other error points at its
-  token: point it at the `!default` then
-- `!default` on a custom property waits for custom properties
-  ([Calls](#ctt-calls))
-
-## ctt: Declared Errors
-
-`@error "message";` in a rule's block ([rule.md](lang/rule.md#error)): every
-node the rule matches fails the build with the message, code `declared-error`,
-once every rule of its pass has run; for baked's build-time checks, such as a
-GET action with a body.
-
-## ctt: Locations in JSON
-
-A value's error inside a schema or tree file points at its line and column, and
-one inside a tree written in place at its `{` ([errors.md](lang/errors.md));
-invalid JSON points at where it breaks, in a file or in place.
-
-## ctt: Unions and Enums
-
-Unions of types and enums of strings (`size: number | "auto";`,
-`severity: "low" | "high";`, [attribute.md](lang/attribute.md#values)),
-an enum's value given as a string checked against the list, so a typo still
-fails; a schema file's `anyOf` and `enum`.
+This week's items are in [PLAN.md](PLAN.md), not here; every eval run adds its
+agent's spec gaps to the one in progress.
 
 ## ctt: JSON Values
 
