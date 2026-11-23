@@ -43,7 +43,7 @@ def sheet(rules : Int32, types : Int32) : String
     io << %(@import source schema "./schema.json";\n\n)
     io << "@source schema {\n  type { entity: mark?; }\n  method { dangerous: mark?; }\n}\n\n@source {\n"
     rules.times do |index|
-      io << "  type.entity#type#{index % types} method#method#{index % 10} { dangerous: auto; }\n"
+      io << "  type.entity#type#{index % types} method#method#{index % 10} !optional { dangerous: auto; }\n"
     end
 
     io << "}\n"

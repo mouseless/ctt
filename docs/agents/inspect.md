@@ -6,10 +6,10 @@
 
 - `<pass>`: `source` (the only one built).
 - `<selector>`: one sheet selector, not a comma list (`'method#cancel'`), `'*'`
-  for every node, each with its `type`, or with `--id` a [ref
-  ID](../../lang/tree.md#ref-id), `Order/Cancel`. A pseudo-node ending it picks
-  one attribute, even on a node lacking it: `'method#cancel::dangerous'`,
-  `'type#order > ui-route::path'`, and a hash's entry after it, one entry:
+  for every node, or with `--id` a ref ID, `Order/Cancel`. A pseudo-node ending
+  it picks one attribute, even on a node lacking it:
+  `'method#cancel::dangerous'`, `'type#order > ui-route::path'`, and a hash's
+  entry after it, one entry:
   `'type#order::l > #page-title'`. A rule's location in place of the selector,
   `cttt inspect source rules/base.ctts:8:3`, answers for what that rule touched;
   the pass is always given. With `--misses`, it answers for every node the
@@ -77,19 +77,11 @@ answers:
   whose type lacks the attribute says which types have it,
   `entity is on class, not method`.
 - `rules` (with `--misses`): how many rules give the name; `0` means none tries.
-  Absent on a name cut short by the limit. On a hash's entry, the rules naming
-  its key or giving the hash whole (`empty`, `none`, `auto`), its misses too.
 - `paths`: indexes into `selectors`, the ones that matched or the one a miss is
   about; a comma list gives one miss per selector.
 - `reason`: the comment above the rule, if any.
-- `hint`: a next step when nothing matched: adding `--id` to a ref ID; for an
-  `--id` text that's a ref ID then a selector, `'Customer > entity'`, the
-  selector finding it, `'type#customer > entity'`; and for one naming a child
-  node by its attribute, `'Customer/entity::rank'`, the selector stepping to it,
-  `'type#customer::entity > *::rank'`.
-- `unreached`: on a rule's location with `--misses` that could reach no node,
-  why: `type: child`, no node of its type, or, for a rule naming no type,
-  `attribute: flag`, no node with its attribute.
+- `hint`: a next step when nothing matched.
+- `unreached`: why a rule's location with `--misses` reached no node.
 - No `nodes`: nothing matched. `truncated: true`: the answer stopped at
   `--limit` lines (1000 by default).
 
@@ -99,4 +91,4 @@ answers:
 letter (`M` main, `D` derived), the phase (`±` build, `~` configure), the
 level's first letter (`B` base, `O` override) and a signed position (`min` is
 `-4990`, `max` `+4989`). `???+0005` is `!global +5`. Equal orders: the later
-sheet in require order, then the later line ([layer](../../lang/layer.md)).
+sheet in require order, then the later line.

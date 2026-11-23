@@ -34,16 +34,19 @@ given or generated IDs, and `change_bench.cr`, compiling 10,000 rules and
 changing a tree's shape, each timed with its prepare, which the others leave
 out.
 
-| Run            | Parse | Rules    | Inspect | Misses   | Load     | List     | Compile    | Clear | Keyed    |
-| -------------- | ----- | -------- | ------- | -------- | -------- | -------- | ---------- | ----- | -------- |
-| A-2026-11-02   | 4 µs  | 20 ms    | —       | —        | —        | —        | —          | —     | —        |
-| B-2026-11-13   | 5 µs  | 35 ms    | 244 ms  | 65–90 ms | 23–25 ms | 41–52 s  | —          | —     | —        |
-| B-2026-11-13-2 | 5 µs  | 15–24 ms | 6 ms    | 30–52 ms | 15–25 ms | 6–14 ms  | —          | —     | —        |
-| A-2026-11-15   | 7 µs  | 24 ms    | 3 ms    | 42–76 ms | 31–51 ms | 18–30 ms | —          | —     | —        |
-| A-2026-11-21   | 8 µs  | 25–32 ms | 3 ms    | 45–81 ms | 17–34 ms | 18–56 ms | —          | —     | —        |
-| A-2026-11-21-2 | 7 µs  | 16–24 ms | 4 ms    | 38–66 ms | 19–32 ms | 19–46 ms | 4.9 s      | 1.4 s | 249 ms   |
-| A-2026-11-21-3 | 7 µs  | 18 ms    | 3 ms    | 36–54 ms | 13–25 ms | 21–33 ms | 150–163 ms | 7 ms  | 14–24 ms |
-| A-2026-11-23   | 7 µs  | 19 ms    | 4 ms    | 28–63 ms | 12–25 ms | 21–31 ms | 152–176 ms | 7 ms  | 14–29 ms |
+| Run            | Parse | Rules    | Inspect | Misses   | Load     | List     | Compile    | Clear  | Keyed    |
+| -------------- | ----- | -------- | ------- | -------- | -------- | -------- | ---------- | ------ | -------- |
+| A-2026-11-02   | 4 µs  | 20 ms    | —       | —        | —        | —        | —          | —      | —        |
+| B-2026-11-13   | 5 µs  | 35 ms    | 244 ms  | 65–90 ms | 23–25 ms | 41–52 s  | —          | —      | —        |
+| B-2026-11-13-2 | 5 µs  | 15–24 ms | 6 ms    | 30–52 ms | 15–25 ms | 6–14 ms  | —          | —      | —        |
+| A-2026-11-15   | 7 µs  | 24 ms    | 3 ms    | 42–76 ms | 31–51 ms | 18–30 ms | —          | —      | —        |
+| A-2026-11-21   | 8 µs  | 25–32 ms | 3 ms    | 45–81 ms | 17–34 ms | 18–56 ms | —          | —      | —        |
+| A-2026-11-21-2 | 7 µs  | 16–24 ms | 4 ms    | 38–66 ms | 19–32 ms | 19–46 ms | 4.9 s      | 1.4 s  | 249 ms   |
+| A-2026-11-21-3 | 7 µs  | 18 ms    | 3 ms    | 36–54 ms | 13–25 ms | 21–33 ms | 150–163 ms | 7 ms   | 14–24 ms |
+| A-2026-11-23   | 7 µs  | 19 ms    | 4 ms    | 28–63 ms | 12–25 ms | 21–31 ms | 152–176 ms | 7 ms   | 14–29 ms |
+| B-2026-11-23   | —     | 10–11 ms | 2 ms    | 23–39 ms | 8–20 ms  | 14–24 ms | 103–104 ms | 5–6 ms | 15–16 ms |
+| B-2026-11-23-2 | 5 µs  | 20–22 ms | 2–3 ms  | 28–43 ms | 8–21 ms  | 14–21 ms | 113–130 ms | 5–6 ms | 11–15 ms |
+| B-2026-11-23-3 | 5 µs  | 12–13 ms | 6–10 ms | 27–40 ms | 7–22 ms  | 14–20 ms | 118–122 ms | 5 ms   | 11–15 ms |
 
 Parse is per rule; Rules is the run of 10,000 rules on 11,000 nodes; Inspect is
 `inspect source 'method'` there, cut at 1,000 lines, and Misses its three
@@ -130,6 +133,21 @@ warnings, a schema file under or over its blocks by written order, tree refs and
 `null` items checked on load). Nothing slowed: every figure sits within
 A-2026-11-21-3's spread. Clearing the list read 10.5 ms once, a collection
 pause; four reruns took 6.8 to 10.6 ms, 7.4 at the median.
+
+B-2026-11-23: on B, A-2026-11-23's commit, before rules must hit, its parse
+bench not run.
+
+B-2026-11-23-2: on B, after rules must hit, against B-2026-11-23 built and run
+alongside. The run of 10,000 rules doubled, and `inspect` on one node with it:
+the run benches' rules read `.entity`, which no rule gives, so they hit no node
+and failed the run with 10,000 `no-hit` errors.
+
+B-2026-11-23-3: on B, the run benches' rules saying `!optional`, as rules meant
+to miss do, `change_bench.cr`'s too. Nothing slowed against B-2026-11-23: the
+10,000 rules took 12 to 13 ms against 10 to 11, the misses 27 to 40 against 23
+to 39, compiling 118 to 122 against 103, all within the spread. Inspect's first
+ask took 6 to 10 ms in every run against 2, and later asks in one process 2.3
+to 2.6 ms, as before: a cost paid once, not traced yet.
 
 ## Still to come
 

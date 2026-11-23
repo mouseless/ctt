@@ -1,0 +1,49 @@
+@config { source-id: "name"; }
+
+@import source {
+  schema: "../../../source.schema.json";
+  tree: "../../../model.json";
+}
+
+@require "../rules/base.ctts";
+
+@source schema {
+  method { updater: mark?; }
+}
+
+@source {
+  /* an entity's methods change it */
+  type.entity > method { updater: auto; }
+}
+
+@target schema {
+  query-page { title: page-title; }
+  page-title { actions: button*; }
+  button {
+    label: string;
+    variant: string?;
+  }
+}
+
+@layer {
+  tier { theme { index: before(main); } }
+}
+
+@map {
+  /* each query page's title acts with its type's updaters */
+  query-page > page-title { actions: select(method.updater); }
+}
+
+@target {
+  /* the theme's buttons are primary */
+  button !theme { variant: "primary"; }
+
+  /* a button reads its method's name, title-cased, in the viewer's language */
+  button { label: title(attr(name)); }
+
+  /* a dangerous action stands out */
+  button:source-type(method)[dangerous] { variant: "danger"; }
+}
+
+@export source tree "model.baked.json";
+@export target tree "pages.json";

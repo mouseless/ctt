@@ -57,7 +57,9 @@ Dir.mkdir_p(folder)
 File.write(folder / "source.json", tree_json)
 
 reads = String.build do |io|
-  RULES.times { |index| io << "  type#type#{index % 1_000}.entity method#method#{index % 10} { dangerous: auto; }\n" }
+  RULES.times do |index|
+    io << "  type#type#{index % 1_000}.entity method#method#{index % 10} !optional { dangerous: auto; }\n"
+  end
 end
 
 {

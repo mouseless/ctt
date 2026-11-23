@@ -4,37 +4,8 @@ This week's items, in order: finishing the source tree, then the target tree,
 before the rest of [ROADMAP.md](ROADMAP.md); the first is in progress, the rest
 planned when they start.
 
-**Pick up here:** Closing, top to bottom; Missing cases is done, awaiting
-review; next, Grammar probe.
-
-Parked 2026-11-23 (second time) without a grammar probe run: `!optional`,
-`no-hit` and `inspect`'s rule misses are built since the 2026-11-23-2 run, and
-a probe's sheets now fail on a rule that hits nothing, but the item's Closing
-runs one once its tasks are done.
-
-## ctt: Rules Must Hit
-
-Every rule must hit a node (decided 2026-10-30), so a misspelled `#name` is
-caught. Grammar probes hit this gap in 7 runs.
-
-### Tasks
-
-Each task: spec first (pages, then cases, left pending), a review, then code.
-
-### Closing
-
-- [x] **Missing cases**: a probe run that finds cases the build should have,
-  without new specs. It may find bugs too.
-- [ ] **Grammar probe**: a run per its
-  [README](misc/evals/grammar-probe/README.md); its gaps go here.
-- [ ] **Performance**: run `make bench`, compare with `docs/speed.md`, fix any
-  slowdown, and record the result there.
-
----
-
-milestone: source tree
-
----
+**Pick up here:** Parked 2026-11-23 on B. Next, ctt: Calls, planned on A; its
+first task, Inspect speed.
 
 ## ctt: Calls
 
@@ -54,6 +25,14 @@ place, and `key()` and `value()`, as
 [declaration.md](lang/declaration.md#content) and
 [function.md](lang/function.md#content) have them, so the source side is done
 before the target builds on it.
+
+### Tasks
+
+- [ ] **Inspect speed**: since Rules Must Hit, `inspect source 'method'` on
+  10,000 rules takes 6 to 10 ms the first time, against 2, and the misses about
+  30 ms against 24 ([speed.md](docs/speed.md), B-2026-11-23 and -3). On B, the
+  first ask's time is the text render, 5.6 ms once and 1.4 after, and a miss's
+  is building the answer, its replay. Find why on A and bring both back.
 
 ## ctt: Root Selector
 
@@ -115,5 +94,47 @@ what's built for the source is checked on the target too:
 ---
 
 milestone: target tree
+
+---
+
+## ctt: Defaults
+
+`!default` on a declaration, editing only if still empty
+([declaration.md](lang/declaration.md)).
+
+- the parser already reads it (`TokenNonterminals#read_suffix`) and raises "not
+  supported"; the run skips a value, a mark or a child node that's already
+  there, in the places `auto` does, the history showing `unchanged`
+- settle "still empty" first: missing only, as `auto` reads it, so a tree's `""`
+  stays (the lean), or `""`, `0` and `[]` too
+- a misplaced `!default` on an at-rule or a rule points at the rule's start
+  (`14-layer/906-order-syntax-errors`), while every other error points at its
+  token: point it at the `!default` then
+- `!default` on a custom property waits for custom properties, from ctt: Calls
+  in [PLAN.md](PLAN.md)
+
+## ctt: Declared Errors
+
+`@error "message";` in a rule's block ([rule.md](lang/rule.md#error)): every
+node the rule matches fails the build with the message, code `declared-error`,
+once every rule of its pass has run; for baked's build-time checks, such as a
+GET action with a body.
+
+## ctt: Locations in JSON
+
+A value's error inside a schema or tree file points at its line and column, and
+one inside a tree written in place at its `{` ([errors.md](lang/errors.md));
+invalid JSON points at where it breaks, in a file or in place.
+
+## ctt: Unions and Enums
+
+Unions of types and enums of strings (`size: number | "auto";`,
+`severity: "low" | "high";`, [attribute.md](lang/attribute.md#values)),
+an enum's value given as a string checked against the list, so a typo still
+fails; a schema file's `anyOf` and `enum`.
+
+---
+
+milestone: language implementation
 
 ---

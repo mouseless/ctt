@@ -16,7 +16,7 @@ module Ctt::Transforming
       @snapshots = Set(Position).new
       @misses = {} of {Position, Int32} => Array({Int32, Selectors::Miss})
       @ranks = {} of Position => Int32
-      @name_ranks = {} of {Position, String} => Int32
+      @name_ranks = {} of {Position, Int32} => Int32
       @rank = -1
     end
 
@@ -25,7 +25,7 @@ module Ctt::Transforming
 
       @rank = rank
       @ranks[step.rule.position] ||= rank
-      @name_ranks[{step.rule.position, Domain::Naming.kebab(step.name)}] ||= rank
+      @name_ranks[{step.rule.position, step.name_id}] ||= rank
     end
 
     def rank(rule : Syntax::Rule) : Int32
@@ -33,7 +33,7 @@ module Ctt::Transforming
     end
 
     def rank(rule : Syntax::Rule, name : String) : Int32
-      @name_ranks[{rule.position, Domain::Naming.kebab(name)}]? || rank(rule)
+      @name_ranks[{rule.position, Domain::Names.id(name)}]? || rank(rule)
     end
 
     def snapshot(step : Step) : Nil

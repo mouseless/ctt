@@ -49,7 +49,9 @@ File.write(folder / "source.json", tree_json)
 File.write(folder / "main.ctts", String.build do |io|
   io << %(@import source {\n  schema: "./schema.json";\n  tree: "./source.json";\n}\n\n)
   io << "@source schema {\n  type { entity: mark?; }\n  method { dangerous: mark?; }\n}\n\n@source {\n"
-  RULES.times { |index| io << "  type.entity#type#{index % TYPES} method#method#{index % 10} { dangerous: auto; }\n" }
+  RULES.times do |index|
+    io << "  type.entity#type#{index % TYPES} method#method#{index % 10} !optional { dangerous: auto; }\n"
+  end
   io << "}\n"
 end)
 

@@ -1,0 +1,65 @@
+@config { source-id: "name"; }
+
+@import source {
+  schema: "../../../source.schema.json";
+  tree: "../../../model.json";
+}
+
+@source schema {
+  method {
+    updater: mark?;
+    dangerous: mark?;
+  }
+}
+
+@target schema {
+  pages: page*;
+  page { component: node; }
+  query-page { title: page-title; }
+  page-title {
+    text: string;
+    actions: button*;
+  }
+  button {
+    label: string;
+    variant: "primary" | "danger";
+  }
+}
+
+@layer {
+  level { theme { index: before(base); } }
+}
+
+@source {
+  /* a type holding data changes it through its methods */
+  type[properties] method { updater: auto; }
+
+  /* deleting can't be undone */
+  type[properties] method#delete { dangerous: auto; }
+}
+
+@map {
+  /* a page per type holding data */
+  :root { pages: select(type[properties]); }
+
+  /* each updater a button in the query page's title */
+  query-page > page-title { actions: select(method.updater); }
+}
+
+@target {
+  /* every page is a query page */
+  page { component: query-page; }
+
+  query-page > page-title { text: title(attr(name)); }
+
+  /* labelled after its method, title-cased */
+  button { label: title(attr(name)); }
+
+  /* the theme's default variant */
+  button !theme { variant: "primary"; }
+
+  /* dangerous updaters stand out, over the theme */
+  button.dangerous { variant: "danger"; }
+}
+
+@export target tree "pages.json";

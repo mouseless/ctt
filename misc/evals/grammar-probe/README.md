@@ -36,6 +36,8 @@ pages matter.
 | 2026-11-21-2 | 40,559 | 19    | 169 s | E 24/24 | B3 16/16 | commented    | right | fixed |
 | 2026-11-23   | 43,695 | 17    | 226 s | E 24/24 | B3 20/22 | skipped      | right | fixed |
 | 2026-11-23-2 | 41,925 | 20    | 211 s | E 24/24 | B3 22/22 | commented    | right | fixed |
+| 2026-11-23-3 | 40,620 | 17    | 176 s | E 24/24 | B3 22/22 | skipped      | right | fixed |
+| 2026-11-23-4 | 35,904 | 15    | 166 s | E 24/24 | B3 22/22 | skipped      | right | fixed |
 
 How to read it is under [Runs](#runs).
 
@@ -200,7 +202,8 @@ rule.
 | `copy: attr(codes);`, one code                  | yes   | a list where one value goes gives its one item                        |
 | `paginator;` in a schema block                  | yes   | a bare name, an empty node type                                       |
 | `parameter::method -> method > parameter`       | yes   | `->` crosses the parent, as a ref                                     |
-| `parameter::method parameter`                   | yes   | it parses, but a space never walks the parent: it matches nothing     |
+| `parameter::method parameter`                   | no    | it parses, but a space never walks the parent: `no-hit`, matching     |
+|                                                 |       | nothing                                                               |
 | `remove(select(> method::name))`                | no    | a `select()` giving values isn't built, `not-supported`               |
 
 ## Answer key for F
@@ -573,3 +576,32 @@ causes with `inspect --id --misses` and moved `!override` to the team's removal.
 The agent printed `cttt help`, `language`, `cli` and `inspect`, and searched; no
 person's topic. A check of the transcript found no file read outside the run
 folder.
+
+2026-11-23-3: the first run after rules must hit, with `no-hit` now failing a
+rule that hits nothing, so B3's `parameter::method parameter` turned invalid in
+the key. Base 29,081 tokens, 2 s. Per task: E 17,335 net tokens, 6 tools, 31 s;
+B3 2,769, 0, 26 s; C 12,489, 6, 56 s; F 4,615, 2, 39 s; D 3,412, 3, 25 s. Net
+cost fell 3% from 2026-11-23-2. E ran clean with a later tier, matching
+`reference-e/`, and answered its question with the key's line. B3 scored 22 of
+22, calling 21 a `no-hit`; it gave 19 as an empty attribute, not a node type,
+and 22 as only probably invalid. C kept its source marks live and its target
+blocks skipped as not supported, inventing the target schema. F matched
+`reference-f/` with no fix and answered its question with `locale#tr::texts >
+#order`. D found both causes with `run --dry`'s `no-hit`, `inspect --misses` and
+`--id --misses`, and raised the team's removal to `!override`. The agent printed
+`cttt help`, `language`, `cli`, `inspect` and `unbuilt`, and tried `errors` and
+`layer`, people's topics its `cli` and `inspect` linked. A check of the transcript
+found no file read outside the run folder.
+
+2026-11-23-4: a rerun after the agents' docs were cut from 40,725 characters to
+22,915, `language` from 18,025 to 11,169 and `unbuilt` from 12,055 to 2,640.
+Base 29,203 tokens, 2 s. Per task: E 15,666 net tokens, 5 tools, 34 s; B3 2,916,
+0, 26 s; C 9,660, 5, 52 s; F 4,385, 3, 35 s; D 3,277, 2, 19 s. Net cost fell 12%
+from 2026-11-23-3, about what the shorter docs save, so the thinking stayed
+near the same. E ran clean with a later tier, matching `reference-e/`, and
+answered its question with the key's line. B3 scored 22 of 22, 22 a guess. C
+kept its source marks live and its target blocks skipped. F matched
+`reference-f/` and answered its question with `locale#tr::texts > #order`. D
+found both causes with `run --dry`'s `no-hit` and `inspect --misses`, and raised
+the team's removal to `!override`. A check of the transcript found no file read
+outside the run folder.
