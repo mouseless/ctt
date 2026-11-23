@@ -19,8 +19,13 @@ module Ctt::Transforming
       return if rule.optional || rule.block
 
       _, hit = @rules[rule.position] ||= {rule, Set(Int32).new}
-      paths = rule.selectors.size == 1 ? (hits.empty? ? [] of Int32 : [0]) : hits.flat_map { |node| step.paths(node) }
-      hit.concat(paths)
+      return if hits.empty? || hit.size == rule.selectors.size
+
+      if rule.selectors.size == 1
+        hit << 0
+      else
+        hits.each { |node| hit.concat(step.paths(node)) }
+      end
     end
 
     def misses : Array(Error)

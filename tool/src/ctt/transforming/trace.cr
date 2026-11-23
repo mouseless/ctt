@@ -15,8 +15,8 @@ module Ctt::Transforming
       @changing = @rules.select(&.changing).map(&.rule.position).to_set.as(Set(Position))
       @snapshots = Set(Position).new
       @misses = {} of {Position, Int32} => Array({Int32, Selectors::Miss})
-      @ranks = {} of Position => Int32
-      @name_ranks = {} of {Position, Int32} => Int32
+      @first_ranks = {} of Position => {Int32, Int32}
+      @later_name_ranks = {} of {Position, Int32} => Int32
       @rank = -1
     end
 
@@ -24,16 +24,17 @@ module Ctt::Transforming
       return unless recording?
 
       @rank = rank
-      @ranks[step.rule.position] ||= rank
-      @name_ranks[{step.rule.position, step.name_id}] ||= rank
-    end
-
-    def rank(rule : Syntax::Rule) : Int32
-      @ranks[rule.position]? || -1
+      at = step.rule.position
+      _, first_name = @first_ranks[at] ||= {rank, step.name_id}
+      @later_name_ranks[{at, step.name_id}] ||= rank unless step.name_id == first_name
     end
 
     def rank(rule : Syntax::Rule, name : String) : Int32
-      @name_ranks[{rule.position, Domain::Names.id(name)}]? || rank(rule)
+      first, first_name = @first_ranks[rule.position]? || return -1
+      name_id = Domain::Names.id(name)
+      return first if name_id == first_name
+
+      @later_name_ranks[{rule.position, name_id}]? || first
     end
 
     def snapshot(step : Step) : Nil

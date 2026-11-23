@@ -4,8 +4,8 @@ This week's items, in order: finishing the source tree, then the target tree,
 before the rest of [ROADMAP.md](ROADMAP.md); the first is in progress, the rest
 planned when they start.
 
-**Pick up here:** Parked 2026-11-23 on B. Next, ctt: Calls, planned on A; its
-first task, Inspect speed.
+**Pick up here:** ctt: Calls, its tasks not planned yet: plan them, then its
+first task's specs.
 
 ## ctt: Calls
 
@@ -25,14 +25,6 @@ place, and `key()` and `value()`, as
 [declaration.md](lang/declaration.md#content) and
 [function.md](lang/function.md#content) have them, so the source side is done
 before the target builds on it.
-
-### Tasks
-
-- [ ] **Inspect speed**: since Rules Must Hit, `inspect source 'method'` on
-  10,000 rules takes 6 to 10 ms the first time, against 2, and the misses about
-  30 ms against 24 ([speed.md](docs/speed.md), B-2026-11-23 and -3). On B, the
-  first ask's time is the text render, 5.6 ms once and 1.4 after, and a miss's
-  is building the answer, its replay. Find why on A and bring both back.
 
 ## ctt: Root Selector
 

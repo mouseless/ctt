@@ -19,7 +19,7 @@ module Ctt::Transforming
 
     def replay(tree : Domain::Tree, indexes : Array(Int32)) : Trace
       trace = Trace.new(rules, false, indexes.compact_map { |index| tree.nodes[index]? })
-      execute(tree, trace, Hits.new)
+      execute(tree, trace)
 
       trace
     end
@@ -27,7 +27,7 @@ module Ctt::Transforming
     private def execute(
       tree : Domain::Tree,
       trace : Trace,
-      rules_hit : Hits,
+      rules_hit : Hits? = nil,
     ) : {Hash({Domain::Node, String}, Position), Array(Error)}
       index = NodeIndex.new(tree.nodes)
       requested = {} of {Domain::Node, String} => Position
@@ -40,8 +40,11 @@ module Ctt::Transforming
         trace.reach(step, rank)
         trace.snapshot(step)
         hits = index.candidates(step.rule).select { |node| step.rule.matches?(node) }
-        rules_hit.record(step, hits)
-        rules_hit.fit(step, hits)
+        if rules_hit
+          rules_hit.record(step, hits)
+          rules_hit.fit(step, hits)
+        end
+
         hits.each do |node|
           if step.action.child?
             ChildNodes.run(step, node, state)

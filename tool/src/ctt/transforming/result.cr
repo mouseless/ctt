@@ -50,9 +50,11 @@ module Ctt::Transforming
       end
 
       pseudo, nodes, entries = nodes(question)
+      return hinted(explainer.inspect(question, nodes, pseudo, limit, entries)) unless question.misses
+
       asked = nodes | entries.map(&.node)
       explained = misses_on(question, asked)
-      judged = @replay.try(&.trace(explained || asked)) if question.misses
+      judged = @replay.try(&.trace(explained || asked))
       hinted(explainer(judged).inspect(question, nodes, pseudo, limit, entries, explained))
     end
 

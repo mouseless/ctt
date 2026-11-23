@@ -47,6 +47,7 @@ out.
 | B-2026-11-23   | —     | 10–11 ms | 2 ms    | 23–39 ms | 8–20 ms  | 14–24 ms | 103–104 ms | 5–6 ms | 15–16 ms |
 | B-2026-11-23-2 | 5 µs  | 20–22 ms | 2–3 ms  | 28–43 ms | 8–21 ms  | 14–21 ms | 113–130 ms | 5–6 ms | 11–15 ms |
 | B-2026-11-23-3 | 5 µs  | 12–13 ms | 6–10 ms | 27–40 ms | 7–22 ms  | 14–20 ms | 118–122 ms | 5 ms   | 11–15 ms |
+| A-2026-11-23-2 | 7 µs  | 18–19 ms | 3–5 ms  | 36–63 ms | 10–26 ms | 27–31 ms | 176–178 ms | 6 ms   | 14–20 ms |
 
 Parse is per rule; Rules is the run of 10,000 rules on 11,000 nodes; Inspect is
 `inspect source 'method'` there, cut at 1,000 lines, and Misses its three
@@ -148,6 +149,21 @@ to miss do, `change_bench.cr`'s too. Nothing slowed against B-2026-11-23: the
 to 39, compiling 118 to 122 against 103, all within the spread. Inspect's first
 ask took 6 to 10 ms in every run against 2, and later asks in one process 2.3
 to 2.6 ms, as before: a cost paid once, not traced yet.
+
+A-2026-11-23-2: on A, against the commit before rules must hit, built and run
+alongside. B's cost paid once was a collection pause, landing in a render of
+either version from run to run. With collection off, rendering took the same,
+but building the answer took 1.0 to 1.2 ms against 0.7 to 0.8.
+
+Every ask joined its nodes with its hash entries, a hash of 10,000 nodes, though
+only misses read them; now only an ask with misses joins them. The trace kept a
+rank per step twice, by rule and by rule and name; it now keeps a name's only
+when it isn't the rule's first, its run allocating 39.5 MB against 41, the old
+code's 39. A replay no longer records which rules hit.
+
+Medians of ten runs: `method` 3.0 ms against 3.0, the misses summed 138 ms
+against 135, within the spread. A list's inspect read 94 ms once, a collection
+pause; with collection off, both versions took the same.
 
 ## Still to come
 
