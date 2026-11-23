@@ -66,7 +66,9 @@ answers:
   had (no `rule`).
 - `result`: `applied`, `unchanged` (hit, changed nothing: often a removal
   ordered too early) or `missed`, with `expected` judged as the node was when
-  the rule ran, in selector syntax.
+  the rule ran, in selector syntax; a rule naming no type that skipped a node
+  whose type lacks the attribute says which types have it,
+  `entity is on class, not method`.
 - `rules` (with `--misses`): how many rules give the name; `0` means none tries.
   Absent on a name cut short by the limit. On a hash's entry, the rules naming
   its key or giving the hash whole (`empty`, `none`, `auto`), its misses too.

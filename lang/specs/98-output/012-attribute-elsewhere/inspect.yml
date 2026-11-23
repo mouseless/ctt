@@ -1,0 +1,29 @@
+- command: cttt inspect source '#cancel' --misses
+  match: exact
+  expected:
+  - target: source
+    selector: "#cancel"
+    id: false
+    misses: true
+    nodes:
+    - node: Order/Cancel
+      type: child
+      names:
+      - name: marked
+        has: false
+        declared: false
+        rules: 1
+        history:
+        - standing: false
+          action: add
+          result: missed
+          expected: "marked is on parent, not child"
+          paths: [0]
+          rule:
+            file: main.ctts
+            line: 22
+            column: 3
+            order: M±B+0000
+            selectors: ["#cancel"]
+            reason: null
+    hint: null

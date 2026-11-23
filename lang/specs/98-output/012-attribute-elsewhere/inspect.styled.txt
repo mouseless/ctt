@@ -1,0 +1,5 @@
+$ cttt inspect source '#cancel' --misses
+[light-blue]child Order/Cancel[/]
+[red]-[/] [magenta]marked[/]
+    [gray bold]M±B+0000[/] [gray]...[/] #cancel → [gray link]main.ctts:22:3[/]
+                 [yellow bold]![/] [gray bold italic]marked[/][gray italic] is on [/][gray bold italic]parent[/][gray italic], not [/][gray bold italic]child[/]

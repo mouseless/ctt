@@ -17,39 +17,6 @@ milestone: language maturization
 
 ---
 
-## ctt: Rules Must Hit
-
-Every rule is expected to hit (decided 2026-10-30), so a misspelled `#name`
-stops being silent, the probe gap 7 runs hit:
-
-- a rule, the selector list with its `{ ... }`, must hit at least one node,
-  else a build error in both modes, at the rule: `'class#x' hits no node`,
-  with `hint: cttt inspect source rules/base.ctts:8:3 --misses`
-- a selector of a list that hits nothing while the rule hits is a warning (so
-  an error in `--mode production`): `'class#order-lines' hits no node`; it
-  catches a typo the rule's other selectors hide
-- a hit with no effect (adding what's there, removing what's gone) still counts,
-  and never warns for that alone, as `auto`, `remove()` of a value that isn't
-  there and a list's repeated value do nothing on purpose (decided 2026-11-11);
-  only a `none` that removes nothing while a later step at the same order gives
-  the value warns, an order warning as `reads-later` is
-- a declaration whose attribute no node the rule hits has is a build error in
-  both modes, unless the rule is `!optional`:
-  `'abstrct' fits no node #order hits`. It catches a typo in a rule naming no
-  type, which can't be checked when it compiles (decided 2026-11-10); a hit node
-  whose type lacks the attribute stays skipped, as attribute.md says, so
-  `#order` on a type and a property is fine
-- `cttt inspect <file:line:col> --misses`, a rule's location, explains it
-  against every node it could reach, each with its expectation (decided
-  2026-10-31, replacing a `--why-miss` option)
-- `!optional` marks a rule, and its selectors, that may miss, inherited like an
-  order from any level (at-rule, rule, nested rule), so a package's sheet can
-  opt out whole; `optional` becomes a reserved word, as `default` is. No
-  per-selector `!optional`: an order ends at `{`, not at a comma, so a selector
-  meant to miss goes in a rule of its own
-- fixtures that miss on purpose (`102-child-node-edit`'s `Product` rule) take
-  `!optional`
-
 ## ctt: Calls
 
 The calls of [function.md](lang/function.md) but the functions themselves:
@@ -215,12 +182,17 @@ milestone: source tree
 
 UI is the first target schema; an API one (controllers, actions, parameters) and
 a database one follow with no new mechanism, as the target is the sheet's own
-node types and exports. Open:
+node types and exports. The UI reads API facts through pipelined runs (decided
+2026-11-23): the .NET run, baked's .NET tool with cttt in guest mode, exports
+the enriched source schema and tree, and the API target for the REST code; the
+UI run, baked's npm tool with cttt in guest mode, imports the source schema and
+tree. baked's two passes, attribute conventions then the rest, both happen in
+the .NET run: `!global min` stands in for the attribute pass while that pass
+only builds, and should it ever need its own phases, the .NET side splits into
+two runs too. Open:
 
 - .NET-specific API details (binding, route constraints): plain attributes the
   generator interprets
-- how the UI reads API facts: from an exported source tree (pipelined runs) or
-  from the API target
 - API values that aren't source nodes, the coverage check's former G11: an
   action's parameters hold entries no method parameter backs (LocateViaId's
   target id, `throwNotFound`, a locatable `child` renamed `childId`), built by
@@ -292,11 +264,6 @@ new shape.
   out of `IGNORED_FIXTURES`; the last item it needs, it also waits for the
   earlier ones' text functions, `select()` in values, custom properties,
   `:root`, `#(...)` and export rules
-- additional:
-  - allow import to import a file into an existing root path. idea is, to allow
-    cttt to import what it exports. for instance, the export can export per
-    page, but import can't import multi page json files into a tree under pages
-    attribute
 
 ## ctt: Target Selectors
 

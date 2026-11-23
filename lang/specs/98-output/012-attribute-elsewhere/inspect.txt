@@ -1,0 +1,5 @@
+$ cttt inspect source '#cancel' --misses
+child Order/Cancel
+- marked
+    M±B+0000 ... #cancel -> main.ctts:22:3
+                 ! marked is on parent, not child

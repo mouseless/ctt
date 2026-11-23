@@ -95,7 +95,7 @@ module Ctt::Output
         previous = line.as?(MissLine).try(&.rule.position)
       end
 
-      if !name.declared
+      if !name.declared && name.lines.empty?
         lines << INDENT * 2 + @paint.gray("(#{node.node_type.keyword} has no #{name.name})")
       elsif name.rules == 0
         lines << INDENT * 2 + @paint.gray("(no rule gives #{name.name})")

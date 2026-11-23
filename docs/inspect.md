@@ -86,6 +86,17 @@ class OrderLine
                  ! expected ID to be #order-lines but it is #order-line
 ```
 
+A rule naming no type skips a node whose type lacks the attribute, and the
+miss says which types have it:
+
+```text
+$ cttt inspect source '#cancel' --misses
+method Order/Cancel
+- entity
+    M±B+0000 ... #cancel -> rules/base.ctts:12:3
+                 ! entity is on class, not method
+```
+
 A miss is judged as the node was when its rule ran, not as it ends up. Inspect
 answers a run whose only errors come at its end, a required attribute left
 without a value, so it can show why.

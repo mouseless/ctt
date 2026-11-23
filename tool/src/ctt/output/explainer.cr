@@ -128,7 +128,11 @@ module Ctt::Output
       misses : Bool,
     ) : NameAnswer
       field = node.node_type.field(name)
-      return NameAnswer.new(name, false, misses ? 0 : nil, [] of Line, declared: false) unless field
+      unless field
+        lines = misses ? skipped_for_lacking(node, name) : [] of Line
+
+        return NameAnswer.new(name, false, misses ? lines.size : nil, lines, declared: false)
+      end
 
       values = node.node_type.items.has_key?(field)
       lines = history(entries, values || node.node_type.list?(field), values)
@@ -172,9 +176,11 @@ module Ctt::Output
 
     private def missed_names(node : Domain::Node, asked : String?) : Array(String)
       given = @trace.rules.flat_map { |traced| given(traced.rule) }
-      candidates = given.select { |name| node.node_type.field(name) && asked?(name, asked) }.uniq
+      candidates = given.select { |name| asked?(name, asked) }.uniq
 
-      candidates.reject { |name| misses_of(node, name)[1].empty? }
+      candidates.reject do |name|
+        node.node_type.field(name) ? misses_of(node, name)[1].empty? : skipped_for_lacking(node, name).empty?
+      end
     end
 
     private def given(rule : Syntax::Rule) : Array(String)
@@ -196,6 +202,31 @@ module Ctt::Output
       rule.selectors.any? do |selector|
         selector.compounds.last.simple_selectors.select(Selectors::TypeSelector).all?(&.matches?(node))
       end
+    end
+
+    private def skipped_for_lacking(node : Domain::Node, name : String) : Array(Line)
+      holders = @tree.schema.try(&.node_types.values.select(&.field(name)).map(&.keyword)) || [] of String
+      return [] of Line if holders.empty?
+
+      @trace.rules.compact_map do |traced|
+        rule = traced.rule
+        next unless given(rule).any? { |own| Domain::Naming.same?(own, name) }
+        next unless tries_node_type?(rule, node) && rule.matches?(node)
+
+        index = rule.selectors.index!(&.matches?(node))
+        MissLine.new(rule, traced.order, [index], elsewhere(name, holders, node), @trace.rank(rule)).as(Line)
+      end
+    end
+
+    # "marked is on parent, not child"
+    private def elsewhere(name : String, holders : Array(String), node : Domain::Node) : Selectors::Miss
+      miss = Selectors::Miss.new.value(name).text(" is on ")
+      holders.each_with_index do |holder, at|
+        miss.text(at == holders.size - 1 ? " and " : ", ") if at > 0
+        miss.value(holder)
+      end
+
+      miss.text(", not ").value(node.node_type.keyword)
     end
 
     # As the rule found the node when it ran.

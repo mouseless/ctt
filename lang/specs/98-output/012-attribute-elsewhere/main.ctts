@@ -1,0 +1,23 @@
+/* CASE: A miss names the node types declaring its attribute. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    marked: mark?;
+    children: child*;
+  }
+
+  child { id: string; }
+}
+
+@source tree {
+  "parents": [
+    { "id": "Order", "children": [{ "id": "Cancel" }] }
+  ]
+}
+
+@source {
+  #cancel { marked: auto; }
+}
