@@ -24,6 +24,7 @@ module Ctt::Output
       pseudo : String?,
       limit : Int32 = LIMIT,
       entries : Array(Entry) = [] of Entry,
+      misses_on : Array(Domain::Node)? = nil,
     ) : Answer
       asked = pseudo
       left = limit
@@ -31,21 +32,22 @@ module Ctt::Output
       nodes.each do |node|
         return Answer.new(question, answers, stopped: limit) if left <= 0
 
+        misses = question.misses && (misses_on.nil? || misses_on.includes?(node))
         hits = @trace.entries(node).group_by(&.subject).select { |name, _| asked?(name, asked) }
         names = hits.keys | (asked ? [asked] : [] of String)
-        names |= missed_names(node, asked) if question.misses
+        names |= missed_names(node, asked) if misses
         kept = [] of NameAnswer
         names.each do |name|
           if left <= 0
-            answers << NodeAnswer.new(node, kept)
+            answers << NodeAnswer.new(node, kept, misses)
 
             return Answer.new(question, answers, stopped: limit)
           end
 
-          found = answer(node, name, hits[name]? || [] of Transforming::TraceEntry, question.misses)
+          found = answer(node, name, hits[name]? || [] of Transforming::TraceEntry, misses)
           if found.lines.size > left
             kept << found.copy_with(lines: found.lines.first(left), rules: nil)
-            answers << NodeAnswer.new(node, kept)
+            answers << NodeAnswer.new(node, kept, misses)
 
             return Answer.new(question, answers, stopped: limit)
           end
@@ -54,11 +56,12 @@ module Ctt::Output
           kept << found
         end
 
-        answers << NodeAnswer.new(node, kept)
+        answers << NodeAnswer.new(node, kept, misses)
       end
 
       entries.group_by(&.node).each do |node, of_node|
-        answers << NodeAnswer.new(node, of_node.map { |entry| entry_answer(entry, question.misses) })
+        misses = question.misses && (misses_on.nil? || misses_on.includes?(node))
+        answers << NodeAnswer.new(node, of_node.map { |entry| entry_answer(entry, misses) }, misses)
       end
 
       Answer.new(question, answers)
@@ -77,7 +80,7 @@ module Ctt::Output
       return NameAnswer.new(name, has, nil, lines, true) unless misses
 
       rules = @trace.rules.select do |traced|
-        tries_node_type?(traced.rule, node) && traced.rule.declarations.any? do |declaration|
+        traced.rule.tries_node_type?(node) && traced.rule.declarations.any? do |declaration|
           Domain::Naming.same?(declaration.property, entry.field) && touches?(declaration, entry.key)
         end
       end
@@ -115,6 +118,47 @@ module Ctt::Output
       end
 
       Answer.new(question, nodes)
+    end
+
+    def inspect_rule_misses(
+      question : Question,
+      rule_parts : Array(Transforming::TracedRule),
+      nodes : Array(Domain::Node),
+      limit : Int32 = LIMIT,
+      misses_on : Array(Domain::Node)? = nil,
+    ) : Answer
+      left = limit
+      answers = [] of NodeAnswer
+      nodes.each do |node|
+        return Answer.new(question, answers, stopped: limit) if left <= 0
+
+        explained = misses_on.nil? || misses_on.includes?(node)
+        names = rule_parts.flat_map { |traced| given(traced.rule) }.uniq.select { |name| node.node_type.field(name) }
+        found = names.map { |name| rule_name(node, name, rule_parts, explained) }.reject(&.lines.empty?)
+        next if found.empty?
+
+        left -= found.sum(&.lines.size)
+        answers << NodeAnswer.new(node, found, explained)
+      end
+
+      Answer.new(question, answers)
+    end
+
+    private def rule_name(
+      node : Domain::Node,
+      name : String,
+      rule_parts : Array(Transforming::TracedRule),
+      explained : Bool,
+    ) : NameAnswer
+      own = rule_parts.map(&.rule)
+      entries = @trace.entries(node).select { |entry| Domain::Naming.same?(entry.subject, name) }
+      touched = entries.any? { |entry| own.includes?(entry.rule) } ? entries : [] of Transforming::TraceEntry
+      found = answer(node, name, touched, false)
+      return found unless explained
+
+      giving = rule_parts.select { |traced| given(traced.rule).any? { |given| Domain::Naming.same?(given, name) } }
+
+      found.copy_with(lines: merged(found.lines, giving.flat_map { |traced| misses(traced, node) }))
     end
 
     # A list's value once `empty` or `none` gave it, as a line records it.
@@ -191,17 +235,10 @@ module Ctt::Output
     # that missed the node; a rule naming another node type never tries it.
     private def misses_of(node : Domain::Node, name : String) : {Int32, Array(Line)}
       rules = @trace.rules.select do |traced|
-        given(traced.rule).any? { |own| Domain::Naming.same?(own, name) } && tries_node_type?(traced.rule, node)
+        given(traced.rule).any? { |own| Domain::Naming.same?(own, name) } && traced.rule.tries_node_type?(node)
       end
 
       {rules.size, rules.flat_map { |traced| misses(traced, node) }}
-    end
-
-    # Whether a selector of the rule names the node's type, or none.
-    private def tries_node_type?(rule : Syntax::Rule, node : Domain::Node) : Bool
-      rule.selectors.any? do |selector|
-        selector.compounds.last.simple_selectors.select(Selectors::TypeSelector).all?(&.matches?(node))
-      end
     end
 
     private def skipped_for_lacking(node : Domain::Node, name : String) : Array(Line)
@@ -211,7 +248,7 @@ module Ctt::Output
       @trace.rules.compact_map do |traced|
         rule = traced.rule
         next unless given(rule).any? { |own| Domain::Naming.same?(own, name) }
-        next unless tries_node_type?(rule, node) && rule.matches?(node)
+        next unless rule.tries_node_type?(node) && rule.matches?(node)
 
         index = rule.selectors.index!(&.matches?(node))
         MissLine.new(rule, traced.order, [index], elsewhere(name, holders, node), @trace.rank(rule)).as(Line)

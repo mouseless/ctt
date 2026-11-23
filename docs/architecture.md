@@ -158,7 +158,9 @@ The trace holds every change with its rule, order and value, and a copy of the
 tree before the run. For `--misses`, `Replay` runs the program again on that
 copy and records how each rule found only the nodes asked about. So a miss
 judges a rule as it ran, and recording every node instead, rules × nodes, isn't
-needed: it ran out of memory at 10,000 rules on 11,000 nodes.
+needed: it ran out of memory at 10,000 rules on 11,000 nodes. A rule's location
+with `--misses` replays the nodes the rule could reach, those of its node type,
+so it explains the rule against each.
 
 A hash's entry has no `Node`: a selector ending on `> #key` names the entry's
 node, its hash and its key, and the answer reads the entry's history out of the

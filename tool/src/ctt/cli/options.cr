@@ -41,6 +41,7 @@ module Ctt
       getter search : String?
       getter limit = Output::Explainer::LIMIT
       getter? misses = false
+      getter misses_selector : String?
       getter? id = false
       getter? help = false
       getter? version = false
@@ -165,9 +166,15 @@ module Ctt
       private def inspect_options(options : OptionParser) : Nil
         options.separator("\n#{COMMAND_INSPECT}:")
         options.on(
-          OPTION_MISSES,
-          Usage.described("Add the rules that missed, and what each expected, to what hit"),
-        ) { scoped(OPTION_MISSES) { @misses = true } }
+          "#{OPTION_MISSES} [SELECTOR]",
+          Usage.described("Add the rules that missed, and what each expected, to what hit; " \
+                          "with SELECTOR, only on the nodes it matches"),
+        ) do |selector|
+          scoped(OPTION_MISSES) do
+            @misses = true
+            @misses_selector = selector.presence
+          end
+        end
         options.on(
           OPTION_ID,
           Usage.described("Read <selector> as a ref ID, as headings print it"),

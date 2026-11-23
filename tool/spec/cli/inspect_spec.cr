@@ -32,6 +32,20 @@ describe "cttt inspect" do
     actual.errors.should eq("")
   end
 
+  it "reads --misses' selector, or the selector when none came before it" do
+    cwd = CLI_FIXTURES / "98-output" / "004-mark-notes"
+
+    narrowed = cli(["inspect", "source", "child", "--misses", "child::dangerous", "--format", "json"], cwd)
+    alone = cli(["inspect", "source", "--misses", "child::dangerous", "--format", "json"], cwd)
+
+    {narrowed, alone}.map(&.code).should eq({0, 0})
+    [narrowed, alone].map do |actual|
+      answer = JSON.parse(actual.output)["answers"][0]
+
+      {answer["selector"], answer["misses"], answer["misses-selector"]?}
+    end.should eq([{"child", true, "child::dangerous"}, {"child::dangerous", true, nil}])
+  end
+
   it "hints at --id when a selector that doesn't parse is a node's ref ID" do
     cwd = CLI_FIXTURES / "98-output" / "009-id-hint"
 

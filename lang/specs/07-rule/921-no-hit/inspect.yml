@@ -1,0 +1,51 @@
+- command: cttt inspect source 'main.ctts:33:3' --misses
+  expected:
+  - nodes:
+    - node: Hit
+      names:
+      - name: flag
+        history:
+        - action: edit
+          result: missed
+          expected: "expected ID to be #missing but it is #hit"
+    - node: Other
+      names:
+      - name: flag
+        history:
+        - action: edit
+          result: missed
+          expected: "expected ID to be #missing but it is #other"
+- command: cttt inspect source 'parent' --misses 'parent#hit'
+  expected:
+  - nodes:
+    - node: Hit
+      names:
+      - name: flag
+        history:
+        - action: edit
+          result: missed
+          expected: "expected ID to be #missing but it is #hit"
+        - standing: true
+          action: edit
+          result: applied
+          value: true
+    - node: Other
+      names: []
+- command: cttt inspect source 'main.ctts:25:3' --misses 'parent#other'
+  expected:
+  - nodes:
+    - node: Hit
+      names:
+      - name: flag
+        history:
+        - standing: true
+          action: edit
+          result: applied
+          value: true
+    - node: Other
+      names:
+      - name: flag
+        history:
+        - action: edit
+          result: missed
+          expected: "expected ID to be #hit but it is #other"

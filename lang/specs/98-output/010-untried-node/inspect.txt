@@ -1,3 +1,7 @@
 $ cttt inspect source 'parent#customer' --misses
 parent Customer
   (no rules hit or missed)
+
+$ cttt inspect source 'parent' --misses 'other'
+parent Customer
+  (no rules hit; --misses shows why)

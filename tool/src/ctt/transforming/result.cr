@@ -42,27 +42,30 @@ module Ctt::Transforming
       target = question.target
       raise NotBuiltTargetError.new(TARGET, target) unless target == SOURCE
 
-      if at = location(question.selector, question.id)
-        raise Diagnostics::NotSupportedError.new(at, "--misses on a rule") if question.misses
+      if at = question.location
+        rule = rule_at(at)
+        return explainer.inspect_rule(question, rule) unless question.misses
 
-        return explainer.inspect_rule(question, rule_at(at))
+        rule_parts = @trace.rules.select(&.rule.position.==(at))
+        reached = @tree.nodes.select { |node| node.attached? && rule_parts.any?(&.rule.reaches?(node)) }
+        explained = misses_on(question, reached)
+        judged = @replay.try(&.trace(explained || reached))
+
+        return explainer(judged).inspect_rule_misses(question, rule_parts, reached, limit, explained)
       end
 
       pseudo, nodes, entries = nodes(question)
-      judged = @replay.try(&.trace(nodes | entries.map(&.node))) if question.misses
-      hinted(explainer(judged).inspect(question, nodes, pseudo, limit, entries))
+      asked = nodes | entries.map(&.node)
+      explained = misses_on(question, asked)
+      judged = @replay.try(&.trace(explained || asked)) if question.misses
+      hinted(explainer(judged).inspect(question, nodes, pseudo, limit, entries, explained))
     end
 
-    # `file:line:column`, a rule's location: what a selector, whose node types start
-    # with a letter, never ends with. Never one with `id`.
-    private def location(selector : String, id : Bool) : Position?
-      return nil if id
+    private def misses_on(question : Output::Question, nodes : Array(Domain::Node)) : Array(Domain::Node)?
+      text = question.misses_selector || return nil
+      selector = Parsing::Parser.parse_selector(text, SELECTOR)
 
-      rest, _, column = selector.rpartition(':')
-      file, _, line = rest.rpartition(':')
-      return nil if file.empty?
-
-      line.to_i?.try { |row| column.to_i?.try { |col| Position.new(file, row, col) } }
+      nodes.select { |node| selector.matches?(node) }
     end
 
     private def rule_at(at : Position) : Syntax::Rule

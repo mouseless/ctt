@@ -10,3 +10,16 @@
       type: parent
       names: []
     hint: null
+- command: cttt inspect source 'parent' --misses 'other'
+  match: exact
+  expected:
+  - target: source
+    selector: parent
+    id: false
+    misses: true
+    misses-selector: other
+    nodes:
+    - node: Customer
+      type: parent
+      names: []
+    hint: null

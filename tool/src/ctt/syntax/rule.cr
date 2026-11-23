@@ -16,6 +16,17 @@ module Ctt::Syntax
       selectors.any?(&.matches?(node))
     end
 
+    # Whether a selector of the rule names the node's type, or none.
+    def tries_node_type?(node : Domain::Node) : Bool
+      selectors.any? do |selector|
+        selector.compounds.last.simple_selectors.select(Selectors::TypeSelector).all?(&.matches?(node))
+      end
+    end
+
+    def reaches?(node : Domain::Node) : Bool
+      tries_node_type?(node) && declarations.any? { |declaration| node.node_type.field(declaration.property) }
+    end
+
     # The node `&` stands for on `node`: the nearest of it and its owners the
     # parent rule matches, or `node` itself outside a nested rule.
     def ampersand(node : Domain::Node) : Domain::Node

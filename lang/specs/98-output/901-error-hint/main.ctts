@@ -1,4 +1,4 @@
-/* CASE: An error a node causes hints at inspecting it. */
+/* CASE: An error hints at inspecting the node or rule behind it. */
 
 @source schema {
   parents: parent*;
@@ -22,4 +22,5 @@
 
 @source {
   parent { held: auto; }
+  parent#missing { held: auto; }
 }

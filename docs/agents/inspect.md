@@ -12,14 +12,14 @@
   `'type#order > ui-route::path'`, and a hash's entry after it, one entry:
   `'type#order::l > #page-title'`. A rule's location in place of the selector,
   `cttt inspect source rules/base.ctts:8:3`, answers for what that rule touched;
-  the pass is always given. With `--misses` (not built yet), it answers for
-  every node the rule could reach, each with why it missed: each node of its
-  type, or, for a rule naming no type, each whose type has an attribute it
-  gives, in the order the rule ran and tested them.
-- `--misses <selector>` (not built yet): misses explained only on the nodes the
-  selector matches, as `:is()` would; hits still follow `<selector>`:
+  the pass is always given. With `--misses`, it answers for every node the
+  rule could reach, each with why it missed: each node of its type, or, for a
+  rule naming no type, each whose type has an attribute it gives, in the order
+  the rule ran and tested them.
+- `--misses <selector>`: misses explained only on the nodes the selector
+  matches, as `:is()` would; hits still follow `<selector>`:
   `cttt inspect source '*' --misses 'type#order'`. The answer echoes it as
-  `misses-selector`, beside `misses: true`.
+  `misses-selector`, beside `misses: true`, only when given.
 
 ## Answer
 

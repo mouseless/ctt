@@ -10,7 +10,7 @@ module Ctt::Output
 
     # The selector is quoted for the shell: a selector's `#`, a ref ID's `\`.
     private def self.inspect(step : Question) : String
-      parts = ["cttt inspect", step.target, "'#{step.selector}'"]
+      parts = ["cttt inspect", step.target, step.location ? step.selector : "'#{step.selector}'"]
       parts << "--id" if step.id
       parts << "--misses" if step.misses
 

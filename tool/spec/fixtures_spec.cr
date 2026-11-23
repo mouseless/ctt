@@ -56,9 +56,18 @@ def inquiry(command : String) : Inquiry
 
   words = words[2..]
   limit = words.index("--limit").try { |at| words.delete_at(at, 2)[1].to_i }
+  narrowed = words.index("--misses").try do |at|
+    words.delete_at(at + 1) if words[at + 1]?.try { |next_word| !next_word.starts_with?("--") }
+  end
   flags, positionals = words.partition(&.starts_with?("--"))
   target = positionals.shift
-  question = Ctt::Output::Question.new(target, positionals[0], flags.includes?("--id"), flags.includes?("--misses"))
+  question = Ctt::Output::Question.new(
+    target,
+    positionals[0],
+    flags.includes?("--id"),
+    flags.includes?("--misses"),
+    narrowed,
+  )
 
   Inquiry.new(command, question, positionals.size > 1, limit || Ctt::Output::Explainer::LIMIT)
 end
@@ -175,6 +184,25 @@ def fixture(dir : Path, name : String = case_name(dir), &block : Path ->)
   end
 end
 
+# Each `inspect.yml` entry: its answer, or the error it raises.
+def inspect_fixtures(dir : Path) : Nil
+  inspections(dir).each do |asked, expectation|
+    fixture(dir, "#{case_name(dir)} #{asked.command}") do
+      if error = expectation["error"]?
+        raised = expect_raises(Ctt::Error) { answer(dir, asked) }
+
+        actual = trimmed(JSON.parse(raised.diagnostic.to_json), error)
+
+        actual.should eq(error)
+      else
+        actual = matching(answers_json(dir, asked), expectation)
+
+        actual.should eq(expectation["expected"])
+      end
+    end
+  end
+end
+
 describe "Fixtures" do
   case_dirs.reject { |dir| error_case?(dir) }.each do |dir|
     if File.exists?(dir / "tree.yml")
@@ -190,21 +218,7 @@ describe "Fixtures" do
       fixture(dir, "#{case_name(dir)} runs") { run_case(dir) }
     end
 
-    inspections(dir).each do |asked, expectation|
-      fixture(dir, "#{case_name(dir)} #{asked.command}") do
-        if error = expectation["error"]?
-          raised = expect_raises(Ctt::Error) { answer(dir, asked) }
-
-          actual = trimmed(JSON.parse(raised.diagnostic.to_json), error)
-
-          actual.should eq(error)
-        else
-          actual = matching(answers_json(dir, asked), expectation)
-
-          actual.should eq(expectation["expected"])
-        end
-      end
-    end
+    inspect_fixtures(dir)
 
     if File.exists?(dir / "warnings.yml")
       fixture(dir, "#{case_name(dir)} warnings.yml") do
@@ -258,6 +272,10 @@ describe "Fixtures" do
   end
 
   case_dirs.select { |dir| error_case?(dir) }.each do |dir|
+    # Inspect answers a run failing only at its end, so an error case asks
+    # too.
+    inspect_fixtures(dir)
+
     if File.exists?(dir / "error.yml")
       fixture(dir) do
         expectation = expectations(dir, "error.yml")

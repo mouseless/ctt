@@ -16,7 +16,8 @@
 
 @source tree {
   "parents": [
-    { "id": "Hit" }
+    { "id": "Hit" },
+    { "id": "Other" }
   ]
 }
 

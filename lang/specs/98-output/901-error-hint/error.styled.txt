@@ -2,3 +2,7 @@
 [gray]12 |[/]     path: string;
 [gray]   |[/]     [bold]^[/]
 [cyan]hint:[/] cttt inspect source 'Order/xa0d529::path' --id --misses
+[bold link]main.ctts:25:3:[/] [red bold]error:[/] 'parent#missing' hits no node [[no-hit]]
+[gray]25 |[/]   parent#missing { held: auto; }
+[gray]   |[/]   [bold]^[/]
+[cyan]hint:[/] cttt inspect source main.ctts:25:3 --misses

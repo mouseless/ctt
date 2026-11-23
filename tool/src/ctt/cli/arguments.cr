@@ -33,10 +33,18 @@ module Ctt
 
         target = rest.shift
         raise InspectTargetFirstError.new unless Transforming::Result::TARGETS.includes?(target)
-        raise InspectSelectorError.new(target) if rest.empty?
+
+        selector, narrowed = selector_or_misses_value(rest, options.misses_selector)
+        raise InspectSelectorError.new(target) unless selector
         raise InspectArgumentsError.new(rest.size + 1) if rest.size > 1
 
-        @question = Output::Question.new(target, rest[0], options.id?, options.misses?)
+        @question = Output::Question.new(target, selector, options.id?, options.misses?, narrowed)
+      end
+
+      private def selector_or_misses_value(rest : Array(String), misses_value : String?) : {String?, String?}
+        return {misses_value, nil} if rest.empty?
+
+        {rest[0], misses_value}
       end
 
       # `[<topic>]`: one of the docs cttt carries.

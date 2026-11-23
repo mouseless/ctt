@@ -26,6 +26,7 @@ module Ctt::Output
         @json.field "selector", question.selector
         @json.field "id", question.id
         @json.field "misses", question.misses
+        question.misses_selector.try { |selector| @json.field "misses-selector", selector }
         @json.field("nodes") { @json.array { answer.nodes.each { |found| node_json(found) } } }
         @json.field "truncated", true if answer.stopped
         @json.field "hint", answer.hint.try { |step| NextStepText.render(step) }

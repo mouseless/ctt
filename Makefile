@@ -35,8 +35,9 @@ bench:
 # without a terminal. The inspect shows, on the examples: node, what a node got;
 # attribute, one attribute by ::x, with its misses; every-name, every name of a
 # ref ID, with its misses and an override, cut by --limit; rule, what a rule
-# touched; id-hint, a selector that's a ref ID; unstyled, every-name again, as a
-# pipe or NO_COLOR gets it.
+# touched; rule-misses, how a rule missed the nodes it could reach, narrowed to
+# entities; id-hint, a selector that's a ref ID; unstyled, every-name again, as
+# a pipe or NO_COLOR gets it.
 run: $(CTTT)
 	@show='$(SHOW)'; color='$(COLOR)'; \
 	if [[ -z $$show && -z '$(ARGS)' && -t 0 ]]; then \
@@ -44,7 +45,7 @@ run: $(CTTT)
 		pick() { select show in "$$@"; do [[ -n $$show ]] && break; done; }; \
 		pick run check inspect help error; \
 		case $$show in \
-			inspect) printf '\n'; pick node attribute every-name rule id-hint unstyled;; \
+			inspect) printf '\n'; pick node attribute every-name rule rule-misses id-hint unstyled;; \
 			error) printf '\n'; pick error syntax-error warning;; \
 		esac; \
 		[[ -n $$show ]] || exit 0; \
@@ -59,6 +60,7 @@ run: $(CTTT)
 		every-name) set -- inspect source 'Order/Approve' --id --misses --limit 3;; \
 		unstyled) set -- inspect source 'Order/Approve' --id --misses --limit 3; color=never;; \
 		rule) set -- inspect source rules/routes.ctts:10:3;; \
+		rule-misses) set -- inspect source rules/routes.ctts:10:3 --misses 'type.entity';; \
 		id-hint) set -- inspect source 'Order/Cancel';; \
 		help) set -- help sheet;; \
 		error|syntax-error|warning) set -- showcase/$$show/main.ctts;; \

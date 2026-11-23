@@ -2,3 +2,7 @@ main.ctts:12:5: error: held 'Order/xa0d529' is missing 'path', but the schema re
 12 |     path: string;
    |     ^
 hint: cttt inspect source 'Order/xa0d529::path' --id --misses
+main.ctts:25:3: error: 'parent#missing' hits no node [no-hit]
+25 |   parent#missing { held: auto; }
+   |   ^
+hint: cttt inspect source main.ctts:25:3 --misses

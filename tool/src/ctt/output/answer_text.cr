@@ -36,7 +36,7 @@ module Ctt::Output
       lines = [] of String
       answer.nodes.each do |found|
         lines << node_heading(found.node)
-        lines << INDENT + @paint.gray(answer.question.misses ? UNTRIED : NO_HITS) if found.names.empty?
+        lines << INDENT + @paint.gray(found.explained ? UNTRIED : NO_HITS) if found.names.empty?
         found.names.each { |name| name_lines(found.node, name, lines) }
       end
 

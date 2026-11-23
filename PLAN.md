@@ -4,13 +4,14 @@ This week's items, in order: finishing the source tree, then the target tree,
 before the rest of [ROADMAP.md](ROADMAP.md); the first is in progress, the rest
 planned when they start.
 
-**Pick up here:** the tasks below, top to bottom, each spec first; A rule must
-hit is built, awaiting review; next, the spec of `inspect` a rule's misses.
+**Pick up here:** the tasks below, top to bottom, each spec first; `inspect` a
+rule's misses is built, awaiting review, its gaps left; then the spec of A
+selector must hit.
 
-Parked 2026-11-23 without a grammar probe run: since the 2026-11-23-2 run, the
-only built change is `inspect --misses` naming the node types that declare an
-attribute a rule naming no type skipped, which no probe task's question
-reaches.
+Parked 2026-11-23 (second time) without a grammar probe run: `!optional`,
+`no-hit` and `inspect`'s rule misses are built since the 2026-11-23-2 run, and
+a probe's sheets now fail on a rule that hits nothing, but the item's Closing
+runs one once its tasks are done.
 
 ## ctt: Rules Must Hit
 
@@ -35,9 +36,18 @@ Each spec first (pages, cases pending), stopped for review, then its code.
   `07-rule/201-optional-rule`'s rules go red without their `!optional`.
 - [ ] **`inspect` a rule's misses**: `cttt inspect <file:line:col> --misses`
   explains the rule at that location against every node it could reach, each
-  with its expectation (decided 2026-10-31, replacing a `--why-miss` option);
-  today it's `'--misses on a rule' is not supported yet`. It gives "hits no
-  node" its hint: `hint: cttt inspect source rules/base.ctts:8:3 --misses`.
+  with its expectation (decided 2026-10-31, replacing a `--why-miss` option).
+  It gives "hits no node" its hint:
+  `hint: cttt inspect source rules/base.ctts:8:3 --misses`.
+  Gaps left:
+  - a bad selector after `--misses` reports at `selector:1:6`, as a bad first
+    selector does, so the error doesn't say which one is wrong
+  - `--limit` on a rule's location stops only between nodes, so a node with
+    several attributes can run past it, while a selector's answer cuts inside
+    a node
+  - `inspect source --misses 'x'`, no selector before it, reads `x` as the
+    selector (a CLI spec checks it), but neither [docs/cli.md](docs/cli.md)
+    nor [docs/inspect.md](docs/inspect.md) says so
 - [ ] **A selector must hit**: a selector of a list that hits nothing while the
   rule hits is a warning (so an error in `--mode production`):
   `'class#order-lines' hits no node`; it catches a typo the rule's other

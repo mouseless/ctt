@@ -1,10 +1,5 @@
 # Inspect
 
-> [!WARNING]
->
-> Not built yet: `--misses` on a rule's location, and a selector after
-> `--misses`.
-
 `cttt inspect` explains a run: what hit a node, what it overrode, and with
 `--misses`, what didn't hit and why. It writes nothing.
 
