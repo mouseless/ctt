@@ -62,7 +62,8 @@ ref ── ( ──┬─ TYPE ─┬── ) ──▶
 </details>
 
 A reference links to a node, holding its [ref ID](tree.md#ref-id), and takes a
-node, `first(select(...))`. `->` crosses it (`class::sort-by -> property`), and
+node, `first(select(...))`; [`attr()`](function.md#attr) gives the node, not
+its ref ID. `->` crosses it (`class::sort-by -> property`), and
 a selector follows it, brackets nesting (`class[sort-by[id^="Created"]]`). A
 space never walks it.
 
@@ -240,13 +241,16 @@ attribute, which both the relation and rules write:
 
 `::x ->` crosses a relation, `..x` has one, `[x[...]]` tests its far end, as a
 [reference's](#references) does, and `.role` on the far end is one; `.x` on the
-relation's side is an [error](errors.md#extension-selector):
+relation's side is an [error](errors.md#extension-selector).
+[`attr(x)`](function.md#attr) gives the far end's node, or a to-many one's
+list, as a reference's does:
 
 ```css
 class::label -> property   /* the property a class's label points to */
 class..label               /* a class that has a label */
 class[label[id^="N"]]      /* a class whose label starts with N */
 property.label             /* a property that is a label */
+attr(id of attr(label))    /* on a class: its label's ID */
 ```
 
 ### Example

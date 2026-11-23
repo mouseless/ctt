@@ -112,6 +112,16 @@ way. An attribute the node type lacks is an
 [error](errors.md#unknown-attribute), but for a shadow one, the
 [parent](tree.md#parent) or a generated ID.
 
+On a [ref](cross-link.md#references), a [relation](cross-link.md#relations) or
+the parent, `attr()` gives the node it points at, a to-many one its list, so
+`of` reads through it; where data goes, a node is a
+[type mismatch](errors.md#type-mismatch):
+
+```css
+attr(id of attr(sort-by))   /* the ID of the property it points at */
+attr(sort-by)               /* that property: a type-mismatch in a string */
+```
+
 A [hash](collection.md#hash) reads as itself where a hash goes, and as its
 values, in order, where a list goes; [`keys()`](#keys) gives its keys:
 

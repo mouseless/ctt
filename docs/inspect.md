@@ -107,15 +107,26 @@ A node's answer lists a [custom property](../lang/function.md#var) only where a
 rule sets it on that node, as it lists an attribute, with the rules' lines.
 
 Asked for by name, an inherited one says where it comes from, as a browser's
-"Inherited from" does: `from` the ancestor, then that ancestor's lines, or
-`from @config`, then its line:
+DevTools do: `inherited from` the ancestor, then that ancestor's lines, or
+`inherited from @config`, then its line:
 
 ```text
 $ cttt inspect source 'method#cancel::--page-name'
 method Order/Cancel
 + --page-name
-    from class Order
+    inherited from class Order
     M~B+0000 ~~~ "Order" class -> rules/pages.ctts:1:1
+```
+
+An `@config` value is set before every rule, as the tree's are, so its line
+takes the `##INIT##` slot, `@config` standing for a selector:
+
+```text
+$ cttt inspect source 'method#cancel::--base'
+method Order/Cancel
++ --base
+    inherited from @config
+    ##INIT## ~~~ "Baked" @config -> main.ctts:2:3
 ```
 
 ## Misses

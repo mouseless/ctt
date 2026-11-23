@@ -44,7 +44,9 @@ around any of it. No sample below, fenced as `cttl unbuilt`, runs today.
   a ref points at them.
 - `attr(x of attr(y))`, `content()`, `key()`, `value()`, `var(--x)`. `of`
   takes one node: a list gives its one item, none when empty, more
-  `too-many-nodes`; `select(... ::x)` reads a list's.
+  `too-many-nodes`; `select(... ::x)` reads a list's. `attr()` on a ref, a
+  relation or the parent gives the node, a to-many one its list;
+  `type-mismatch` where data goes: `attr(id of attr(sort-by))` for its ID.
 - Text: `kebab()`, `snake()`, `camel()`, `pascal()`, `constant()`, `title()`,
   `sentence()`, `uppercase()`, `lowercase()`, `plural()`, `singular()`,
   `words()`, `split()`, `without-words()`, `replace()`, `replace-all()`,
