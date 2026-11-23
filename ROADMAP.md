@@ -209,36 +209,6 @@ subtrees and content-addressed exports first.
 Between runs, coarse to fine: per file, per page, per node
 ([docs/speed.md](docs/speed.md#incremental-evaluation)).
 
-## ctt: Guest Mode
-
-A parent process, such as baked's dotnet and npm tools, starts cttt with
-`--guest` (or `CTT_GUEST=1`) and talks to it over a JSON protocol instead of
-files and stdout. No functions cross it: the language's functions are all its
-own, with no plugins to extend them (decided 2026-11-15).
-
-What carries over from the dropped plugin design:
-
-- JSON-RPC 2.0 over stdin and stdout, each message framed as in LSP: a
-  `Content-Length` header, a blank line, the JSON. Both sides answer
-  asynchronously, matching responses by ID; cttt's stdout is the protocol only,
-  its stderr a log.
-- baked installs the cttt version it pins on first use and runs it directly,
-  keeping AGPL out of its package graph: `dotnet tool exec` costs about 2 s a
-  run and `npm exec` 260-400 ms, against an installed binary's few ms.
-- The tools' dumps, assemblies to `model.json` and Vue components to
-  `components.ctts`, are baked's, never cttt's.
-- A process that stays up pays off with watch and incremental evaluation
-  ([docs/speed.md](docs/speed.md)).
-
-Open: what the parent and cttt exchange (a run's inputs, its exports,
-inspect's answers), and whether one process serves one run or many.
-
----
-
-milestone: product maturization
-
----
-
 ## ctt: First Release
 
 - Move the repo to `mouseless` and make it public, then change every
@@ -264,6 +234,48 @@ milestone: product maturization
 - To discuss when the time comes: how CI logs into the server, for this site
   and the apt repository alike: as mouseless.org does, `root` with a password,
   or with an SSH deploy key limited to the upload folders.
+
+---
+
+milestone: product maturization
+
+---
+
+## ctt: Guest Mode
+
+A parent process, such as baked's dotnet and npm tools, starts cttt with
+`--guest` (or `CTT_GUEST=1`) and talks to it over a JSON protocol instead of
+files and stdout. No functions cross it: the language's functions are all its
+own, with no plugins to extend them (decided 2026-11-15).
+
+What carries over from the dropped plugin design:
+
+- JSON-RPC 2.0 over stdin and stdout, each message framed as in LSP: a
+  `Content-Length` header, a blank line, the JSON. Both sides answer
+  asynchronously, matching responses by ID; cttt's stdout is the protocol only,
+  its stderr a log.
+- baked installs the cttt version it pins on first use and runs it directly,
+  keeping AGPL out of its package graph: `dotnet tool exec` costs about 2 s a
+  run and `npm exec` 260-400 ms, against an installed binary's few ms.
+- The tools' dumps, assemblies to `model.json` and Vue components to
+  `components.ctts`, are baked's, never cttt's.
+- A process that stays up pays off with watch and incremental evaluation
+  ([docs/speed.md](docs/speed.md)).
+
+Open: what the parent and cttt exchange (a run's inputs, its exports,
+inspect's answers), and whether one process serves one run or many.
+
+## ctt: Simplify for baked
+
+When baked adopts cttt, simplify what the coverage check mimics on purpose
+([misc/evals/baked-coverage/](misc/evals/baked-coverage/README.md#scope)): state
+conventions overwrite, such as an action's name, and side effects.
+
+---
+
+milestone: adopt in baked
+
+---
 
 ## tap: Homebrew
 
@@ -350,23 +362,6 @@ milestone: distribution
 
 ---
 
-## ctt: Simplify for baked
-
-When baked adopts cttt, simplify what the coverage check mimics on purpose
-([misc/evals/baked-coverage/](misc/evals/baked-coverage/README.md#scope)): state
-conventions overwrite, such as an action's name, and side effects.
-
----
-
-milestone: adopt in baked
-
----
-
-## ctt: Richer Cross-links
-
-What [cross-link.md](lang/cross-link.md) leaves out for now: a union as a ref's
-or relation's far end, and `opposite()` on a relation to a family or to `node`.
-
 ## ctt: Nested Collections
 
 `*` and `#` stack to any depth, mixed too, each wrapping what comes before it:
@@ -394,6 +389,8 @@ the innermost, `,` splitting its items or entries, `,,` the level holding it,
 and so on; a space only joins a key to its value, one key per hash level. One
 level stays as today, `aliases: "a", "b";`, `texts: "k" "v", "k2" "v2";`:
 
+<!-- TODO consider new line per item instead of repeating ,, -->
+
 ```css
 locale { rows: "a", "b",, "c"; }                         /* string**: [["a", "b"], ["c"]] */
 locale { cube: "a",, "b",,, "c"; }                       /* string***: [[["a"], ["b"]], [["c"]]] */
@@ -417,17 +414,6 @@ locale { texts: remove("a"); }             /* takes key a out of a hash */
 None of it is in lang/ yet: write the spec first, settling what's open, then
 build it.
 
-## ctt: Crystal Style Rules
-
-In [.agents/crystal.md](.agents/crystal.md), as decided.
-
-## ctt: Agent Tools
-
-`--query <selector>`; `--lint` (unmatched rules, always-losing declarations,
-`!override` overuse); a diff between two rule sets; a rule's reason (its
-comment) in every message about it. `--format` to format the `.ctts` files like
-a css file (will reuse whatever already exists)
-
 ## ctt: Infer Schema From Tree
 
 With no schema in the sheets, the run infers one from the source tree, so a tree
@@ -435,18 +421,22 @@ alone is enough to start: a list's key names its items' node type, singular
 (`pages` holds `page` nodes), and each attribute takes its values' data type.
 Could move up to right after the heavy probe.
 
+## ctt: Richer Cross-links
+
+What [cross-link.md](lang/cross-link.md) leaves out for now: a union as a ref's
+or relation's far end, and `opposite()` on a relation to a family or to `node`.
+
 ## ctt: Setters in Misses
 
 Ask the user: should `inspect --misses` without `::x` also list a child node's
 attributes (`ui-route`'s `path` and `title`) under it? Not needed yet.
 
-## ctt: Runnable Examples
+## ctt: Agent Tools
 
-Two outside evaluations (2026-11-11), reading the docs alone, found every page
-mixing built and planned features, so an agent learning from them writes sheets
-that fail with "not supported yet"; the language README's walkthrough uses
-`@map`, `@target` and functions that don't run. A set of examples that run
-today, kept apart from the planned ones and checked by `make test`.
+`--query <selector>`; `--lint` (unmatched rules, always-losing declarations,
+`!override` overuse); a diff between two rule sets; a rule's reason (its
+comment) in every message about it. `--format` to format the `.ctts` files like
+a css file (will reuse whatever already exists)
 
 ---
 
