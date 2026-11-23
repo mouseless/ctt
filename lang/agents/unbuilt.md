@@ -33,7 +33,18 @@ around any of it. No sample below, fenced as `cttl unbuilt`, runs today.
 - `@error "text";`, `!default`, `content:` on a pseudo-node, JSON values.
 - `select()` outside a ref or `remove()`, and giving values:
   `select(> method::name)`.
-- `attr(x of attr(y))`, `content()`, `key()`, `value()`, `var(--x)`.
+- `var(--x)` of a name no sheet sets: `unknown-name`; set, but not on the node
+  or an ancestor: none.
+- A `var()` value not suiting its attribute: `type-mismatch`, `@config`'s at
+  the check, a rule's at the run. A custom property holds values only: nodes,
+  `attr(class)` or `select(> method)`, are `type-mismatch`; so are nodes given
+  to an attribute holding data.
+- Existing nodes, a `select()`'s or an `attr()`'s, given to an attribute that
+  owns child nodes: `fill-outside-map`; only a map rule fills with found nodes,
+  a ref points at them.
+- `attr(x of attr(y))`, `content()`, `key()`, `value()`, `var(--x)`. `of`
+  takes one node: a list gives its one item, none when empty, more
+  `too-many-nodes`; `select(... ::x)` reads a list's.
 - Text: `kebab()`, `snake()`, `camel()`, `pascal()`, `constant()`, `title()`,
   `sentence()`, `uppercase()`, `lowercase()`, `plural()`, `singular()`,
   `words()`, `split()`, `without-words()`, `replace()`, `replace-all()`,

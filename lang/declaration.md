@@ -12,6 +12,10 @@ what the value can be ([Attribute](attribute.md)), or sets a custom property,
 `--name`, for [`var()`](function.md#var): a value, a list, entries or JSON,
 never a node. `!default` and an order go before the `;`, or before a node's `{`.
 
+A call giving nodes to a custom property, `attr(class)` or a `select()` not
+ending on `::x`, is a [type mismatch](errors.md#type-mismatch) as the rules are
+checked; `attr(id of attr(class))` gives a value.
+
 Below, `NAME` is an attribute's [name](sheet.md#names), `CUSTOM-NAME` a custom
 property's, `--` first, `TYPE` a node type's, and `WS` whitespace:
 
@@ -250,6 +254,19 @@ class#order {
   ui-data: {};                    /* build: an empty node, with its ID */
   > ui-data { visible: false; }   /* configure: its attributes */
 }
+```
+
+Rules build child nodes, never take existing ones: on the source they enrich the
+tree, building, renewing or emptying, never moving a node. Only a
+[map rule](target.md#map-rules) fills an attribute with nodes found elsewhere.
+
+A source or target rule giving existing nodes to an attribute that owns child
+nodes [fails](errors.md#fill-outside-map); a [ref](cross-link.md#references)
+points at them instead:
+
+```css
+class#invoice { methods: select(:root class#order > method); }     /* fill-outside-map */
+class#invoice { approvals: select(:root class#order > method); }   /* a ref(method)*: fine */
 ```
 
 ### A single child node

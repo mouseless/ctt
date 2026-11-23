@@ -37,6 +37,9 @@ Each function is a file in `functions/`, as `remove()` is, built on a list of
 values, one or more: a list function registers in `Functions::LISTS`, and
 `ListFunction#apply` grows past a list as the functions need.
 
+A text function given a list applies to each item: built here, with the first
+text function, each one getting a case of it.
+
 Specced with ctt: Source Gaps, built here: `first()`'s default,
 `first(list, default)`; `distinct(list)`; `without-words(text, words...)`,
 `GetSettings` less `Get` and `Set` giving `Settings`; and

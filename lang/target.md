@@ -81,6 +81,10 @@ does; its value is source nodes:
 source; one starting with `:root`, or on a node with no source, searches from
 the source's root.
 
+Only a map rule fills an attribute with nodes that exist already; a target rule
+builds its child nodes, and giving it found ones
+[fails](errors.md#fill-outside-map).
+
 Rules filling one attribute merge as any [list](collection.md#values) does, a
 source reached twice getting one position. `page-title { actions: ... }` fills
 every position, and `::actions(:method) { content: ... }` fills some.

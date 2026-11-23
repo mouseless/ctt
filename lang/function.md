@@ -88,12 +88,22 @@ either side, [`content()`](#content) giving what the rule reads from:
 attr(id)                                          /* the node's ID */
 attr(id of attr(class))                           /* its parent class's ID */
 attr(label, attr(id))                             /* its label, or its ID without one */
-attr(id of select(property))                      /* each property's ID */
 attr(name of first(select(> label)), attr(id))    /* no label: of none, so its ID */
 ```
 
 `of` none, as `first()` of no match gives, reads none, so `attr()` gives its
 fallback, or none without one.
+
+`of` takes one node, as anywhere one value goes: a list gives its one item, or
+none when empty, so the fallback, and more [fail](errors.md#too-many-nodes) as
+the rule runs. [`first()`](#first) picks one, and [`select()`](#select) ending
+on `::x` reads a list's:
+
+```css
+attr(id of select(> method#approve))   /* Approve's ID */
+attr(id of first(attr(methods)))       /* its first method's ID */
+select(> method::id)                   /* each method's ID */
+```
 
 `attr(x)` reads the attribute named `x`, so `attr(id)` is the node's ID only
 while [`source-id`](tree.md#id) is `id`, as by default; under
@@ -277,8 +287,8 @@ merges what each rule gives, a node given twice kept once:
 ```
 
 Ending on a pseudo-node, `::x` or a [hash](collection.md#hash)'s entry, it
-gives values instead, where a value goes: each node's `x`, or each entry's
-value. An entry reached from its node, in any hash it has, is one value per
+gives values instead, where a value goes: each node's `x`, a node lacking it
+giving nothing, or each entry's value. An entry reached from its node, in any hash it has, is one value per
 hash, so a key two hashes hold is two, a
 [`too-many-values`](errors.md#too-many-values) where one is expected:
 
@@ -340,15 +350,30 @@ since both work on the target tree.
 `!default` sets it only if no sheet has yet, as in Sass, so a package marks its
 defaults and an app's `@config` overrides them, wherever it stands.
 
+A name no sheet sets, in a rule or `@config`, is an
+[unknown name](errors.md#unknown-name) as the rules are checked, so a typo never
+reads as nothing. One a sheet sets, but not on the node or an ancestor, reads
+none, as `attr()` of a missing attribute does:
+
+```css
+class#order { --page-name: "orders"; }
+method { title: var(--page-name); }   /* "orders" under Order, none elsewhere */
+method { title: var(--page-nam); }    /* unknown-name: no sheet sets it */
+```
+
+The value `var()` gives must suit its attribute, or it's a
+[type mismatch](errors.md#type-mismatch): `@config`'s as the rules are checked,
+as a literal's is, and a rule's as it runs, on each node holding it.
+
 ## Text functions
 
 A text function takes a text and gives one. Given a list, it applies to each
-item, as `attr()` does; lists never nest, so `words()` and `split()` flatten, as
-JavaScript's `flatMap` does:
+item; lists never nest, so `words()` and `split()` flatten, as JavaScript's
+`flatMap` does:
 
 ```css
 kebab(words("GetUsers"))             /* "get", "users" */
-words(attr(id of select(method)))    /* GetUsers, SetName: "Get", "Users", "Set", "Name" */
+words(select(method::id))            /* GetUsers, SetName: "Get", "Users", "Set", "Name" */
 ```
 
 ### Case conversions

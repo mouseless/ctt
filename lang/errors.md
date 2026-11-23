@@ -318,6 +318,29 @@ main.ctts:3:3: error: 'panel' is a family, declared at main.ctts:2:3, so it can'
 
 Rename one of them.
 
+## `fill-outside-map`
+
+A source or target rule giving existing nodes, a `select()`'s or an `attr()`'s,
+to an attribute that owns child nodes, as the rules are checked. Rules build
+child nodes; only a [map rule](target.md#map-rules) fills an attribute with
+nodes found elsewhere.
+
+```css
+class#invoice { methods: select(:root class#order > method); }
+```
+
+```text
+main.ctts:1:26: error: 'methods' builds its methods; select() gives existing ones [fill-outside-map]
+```
+
+Point at them with a [ref](cross-link.md#references):
+
+```css
+@source schema { class { approvals: ref(method)*; } }
+
+@source { class#invoice { approvals: select(:root class#order > method); } }
+```
+
 ## `generated-id`
 
 A key given to a node type declaring no ID, whose IDs are all
@@ -1032,20 +1055,24 @@ Use `:is()`, which matches the source's ancestors:
 
 ## `too-many-nodes`
 
-A to-one ref or relation given several nodes, at the rule, naming them.
+A to-one ref or relation, or `attr()`'s `of`, given several nodes, at the rule,
+naming them.
 
 ```css
 class { label: select(property); }
+class { title: attr(id of select(property)); }
 ```
 
 ```text
 main.ctts:1:16: error: 'label' takes one property, not 3: 'Order/Id', 'Order/Name', 'Order/Code' [too-many-nodes]
+main.ctts:2:27: error: 'of' takes one property, not 3: 'Order/Id', 'Order/Name', 'Order/Code' [too-many-nodes]
 ```
 
 Pick one with `first()`:
 
 ```css
 class { label: first(select(property)); }
+class { title: attr(id of first(select(property))); }
 ```
 
 ## `too-many-values`
@@ -1075,6 +1102,10 @@ class { note: first(attr(aliases)); }
 A value of a type its attribute doesn't take:
 
 - given by a rule, `remove()`'s included, a setting, or read from a tree
+- a custom property's, given by `var()`: `@config`'s as the rules are checked,
+  a rule's as it runs, on each node holding it
+- nodes a call gives to an attribute holding data, or to a custom property,
+  which holds values only
 - JSON given to a single-value attribute neither typed `json` nor a node
 - a node's block given to an attribute holding data
 - a node type's name, before a block or after a key, not the list's own
@@ -1096,6 +1127,10 @@ badge { visible: { text: "x"; } }
 class#order { tags: badge {} }
 class { title: "Order" "s"; }
 locale { texts: "Ligne"; }
+@config { --sizes: 5, 10; }
+page { title: var(--sizes); }
+method { --owner: attr(class); }
+class { title: select(> method); }
 ```
 
 ```text
@@ -1106,6 +1141,9 @@ main.ctts:4:18: error: 'visible' takes a boolean, not a node [type-mismatch]
 main.ctts:5:21: error: 'tags' takes a tag, not a badge [type-mismatch]
 main.ctts:6:16: error: 'title' takes a string, not a hash entry [type-mismatch]
 main.ctts:7:17: error: 'texts' takes hash entries, not a string [type-mismatch]
+main.ctts:9:15: error: 'title' takes a string, not a list [type-mismatch]
+main.ctts:10:19: error: '--owner' takes values, not a class [type-mismatch]
+main.ctts:11:16: error: 'title' takes a string, not a method [type-mismatch]
 ```
 
 Give a value of the attribute's type ([Attribute](attribute.md)), and join
@@ -1120,6 +1158,10 @@ badge { visible: false; }
 class#order { tags: tag {} }
 class { title: concat("Order", "s"); }
 locale { texts: "Order Line" "Ligne"; }
+@config { --sizes: 5, 10; }
+page { page-sizes: var(--sizes); }
+method { --owner: attr(id of attr(class)); }
+class { title: first(select(> method::id)); }
 ```
 
 ## `unexpected-character`
@@ -1187,7 +1229,7 @@ class { title: attr(name); }
 ## `unknown-name`
 
 An at-rule, a node type, a data type, a tier, a level, a function or a setting
-that nothing defines. The message names the closest known one, when one is
+that nothing defines, or a custom property that no sheet sets. The message names the closest known one, when one is
 close, and for a node type also lists the schema's: its only one, all of a few,
 or the five closest of a schema with more, with how many it has in all.
 
@@ -1210,6 +1252,8 @@ seven node types:
 @source { clas { title: "x"; } }
 @source { slider { title: "x"; } }
 @source !derive { class { title: "x"; } }
+@config { --title: "x"; }
+@source { class { title: var(--titel); } }
 ```
 
 Each [stage](#errors) stops the run, so these come over several runs, a stage
@@ -1221,6 +1265,7 @@ main.ctts:2:18: error: unknown type 'strng'; did you mean 'string'? [unknown-nam
 main.ctts:12:11: error: unknown node type 'clas'; did you mean 'class'? The closest node types are class, card, list, grid and image (7 in all) [unknown-name]
 main.ctts:13:11: error: unknown node type 'slider'; the closest node types are grid, list, class, card and image (7 in all) [unknown-name]
 main.ctts:14:10: error: unknown tier or level 'derive' [unknown-name]
+main.ctts:16:30: error: unknown custom property '--titel'; did you mean '--title'? [unknown-name]
 ```
 
 Correct the spelling, or define the name: a node type in a [schema](schema.md),
@@ -1237,6 +1282,8 @@ a tier or a level in [`@layer`](layer.md):
 @source { class { title: "x"; } }
 @source { slider { title: "x"; } }
 @source !derived { class { title: "x"; } }
+@config { --title: "x"; }
+@source { class { title: var(--title); } }
 ```
 
 ## `unquoted-text`

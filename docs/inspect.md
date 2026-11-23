@@ -101,6 +101,23 @@ ui-route Order/xd70be5
 A note names as a message does, an attribute quoted and a node type bare, each
 bold on a terminal.
 
+## Custom properties
+
+A node's answer lists a [custom property](../lang/function.md#var) only where a
+rule sets it on that node, as it lists an attribute, with the rules' lines.
+
+Asked for by name, an inherited one says where it comes from, as a browser's
+"Inherited from" does: `from` the ancestor, then that ancestor's lines, or
+`from @config`, then its line:
+
+```text
+$ cttt inspect source 'method#cancel::--page-name'
+method Order/Cancel
++ --page-name
+    from class Order
+    M~B+0000 ~~~ "Order" class -> rules/pages.ctts:1:1
+```
+
 ## Misses
 
 A miss says what the rule expected, in selector syntax:
