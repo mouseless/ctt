@@ -1,0 +1,13 @@
+/* CASE: A rule naming no type must fit a node it hits. */
+
+@import source schema "../../source.schema.json";
+
+@source tree {
+  "parents": [
+    { "id": "Order" }
+  ]
+}
+
+@source {
+  #order { flg: true; }   /* no node #order hits has flg */
+}

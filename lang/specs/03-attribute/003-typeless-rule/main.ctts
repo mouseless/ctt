@@ -19,7 +19,7 @@
     flag: true;
   }
 
-  * {   /* no node type has flg, so it gives nothing */
+  #shared !optional {   /* fits no node, but may */
     flg: true;
   }
 }

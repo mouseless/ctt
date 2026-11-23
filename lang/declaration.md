@@ -157,13 +157,16 @@ class { aliases: "Sale"; aliases: auto; }      /* two declarations */
 
 A rule gives an attribute only to the nodes whose type has it. One whose
 selector names a node type may give only that type's attributes, any other a
-[build error](errors.md#unknown-attribute); one naming no type, `#order` or `*`,
-skips the nodes whose type lacks it, as CSS ignores a property that doesn't
-apply:
+[build error](errors.md#unknown-attribute).
+
+One naming no type, `#order` or `*`, skips the nodes whose type lacks it, as CSS
+ignores a property that doesn't apply, but at least one node it hits must have
+it, unless the rule is `!optional`:
 
 ```css
 class#order { color: "red"; }   /* an error: class has no color */
 #order { dir: "rtl"; }          /* nodes without dir are skipped */
+#order { abstrct: true; }       /* an error: no node #order hits has abstrct */
 ```
 
 A value a rule naming no type gives must suit every node type that has the

@@ -2,6 +2,16 @@ module Ctt::Transforming
   class Hits
     def initialize
       @rules = {} of Position => {Syntax::Rule, Set(Int32)}
+      @fits = {} of Position => {Syntax::Rule, Syntax::Declaration, Bool}
+    end
+
+    def fit(step : Step, hits : Array(Domain::Node)) : Nil
+      return if step.rule.optional || step.rule.block || hits.empty?
+
+      declaration = step.declaration
+      fits = hits.any?(&.node_type.field(declaration.property))
+      _, _, before = @fits[declaration.position]? || {step.rule, declaration, false}
+      @fits[declaration.position] = {step.rule, declaration, before || fits}
     end
 
     def record(rule : Syntax::Rule, paths : Array(Int32)) : Nil
@@ -12,7 +22,12 @@ module Ctt::Transforming
     end
 
     def misses : Array(Error)
-      @rules.values.select { |(_, hit)| hit.empty? }.map { |(rule, _)| NoHitError.new(rule.position, rule.text).as(Error) }
+      missed = @rules.values.select { |(_, hit)| hit.empty? }.map { |(rule, _)| NoHitError.new(rule.position, rule.text).as(Error) }
+      unfit = @fits.values.reject(&.[2]).map do |(rule, declaration, _)|
+        FitsNoNodeError.new(declaration.position, rule.text, declaration.property).as(Error)
+      end
+
+      missed + unfit
     end
 
     def warnings : Array(Diagnostics::Diagnostic)

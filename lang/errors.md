@@ -1147,11 +1147,15 @@ source's type.
 A selector naming no type, `#order` or `*`, skips the nodes lacking it instead,
 though a step's attribute, or an `attr()`'s, must be some node type's.
 
+A declaration in such a rule must still fit one of the nodes it hits, checked as
+the rule runs, unless the rule is `!optional`.
+
 ```css
 class { entty: auto; }
 class::ui-rout > * { path: "orders"; }
 *::ui-rout > * { path: "orders"; }
 class { title: attr(nmae); }
+#order { abstrct: true; }
 ```
 
 ```text
@@ -1159,6 +1163,7 @@ main.ctts:1:9: error: class has no attribute 'entty'; did you mean 'entity'? [un
 main.ctts:2:6: error: class has no attribute 'ui-rout'; did you mean 'ui-route'? [unknown-attribute]
 main.ctts:3:2: error: no node type has an attribute 'ui-rout'; did you mean 'ui-route'? [unknown-attribute]
 main.ctts:4:21: error: class has no attribute 'nmae'; did you mean 'name'? [unknown-attribute]
+main.ctts:5:10: error: none of the nodes '#order' hits has 'abstrct' [unknown-attribute]
 ```
 
 Correct the spelling, or declare the attribute in the node type's
@@ -1169,6 +1174,7 @@ class { entity: auto; }
 class::ui-route > * { path: "orders"; }
 *::ui-route > * { path: "orders"; }
 class { title: attr(name); }
+#order { abstract: true; }
 ```
 
 ## `unknown-name`

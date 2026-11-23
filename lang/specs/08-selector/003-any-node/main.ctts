@@ -70,5 +70,5 @@
   * { label: none; }                   /* removed from each: a string, a list */
   .rank { ranked: auto; }              /* warns: rank is a number on valued, skipped */
   [item[open]] { opened: auto; }       /* warns: item is a string on valued, skipped */
-  parent::child > * { flag: true; }   /* child has no flag: skipped */
+  parent::child > * !optional { flag: true; }   /* child has no flag: skipped */
 }

@@ -41,6 +41,7 @@ module Ctt::Transforming
         trace.snapshot(step)
         hits = index.candidates(step.rule).select { |node| step.rule.matches?(node) }
         rules_hit.record(step.rule, step.rule.selectors.size == 1 ? (hits.empty? ? [] of Int32 : [0]) : hits.flat_map { |node| step.paths(node) })
+        rules_hit.fit(step, hits)
         hits.each do |node|
           if step.action.child?
             ChildNodes.run(step, node, state)

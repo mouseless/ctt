@@ -19,5 +19,5 @@
 }
 
 @source {
-  #cancel { marked: auto; }
+  #cancel !optional { marked: auto; }
 }

@@ -4,8 +4,9 @@ This week's items, in order: finishing the source tree, then the target tree,
 before the rest of [ROADMAP.md](ROADMAP.md); the first is in progress, the rest
 planned when they start.
 
-**Pick up here:** the tasks below, top to bottom, each spec first; A selector
-must hit is built, awaiting review; next, the spec of A declaration must fit.
+**Pick up here:** the tasks below, top to bottom, each spec first; A declaration
+must fit is built, awaiting review; next, the spec of A hit with no effect
+counts.
 
 Parked 2026-11-23 (second time) without a grammar probe run: `!optional`,
 `no-hit` and `inspect`'s rule misses are built since the 2026-11-23-2 run, and
@@ -14,54 +15,47 @@ runs one once its tasks are done.
 
 ## ctt: Rules Must Hit
 
-Every rule is expected to hit (decided 2026-10-30), so a misspelled `#name`
-stops being silent, the probe gap 7 runs hit.
+Every rule must hit a node (decided 2026-10-30), so a misspelled `#name` is
+caught. Grammar probes hit this gap in 7 runs.
 
 ### Tasks
 
-Each spec first (pages, cases pending), stopped for review, then its code.
+Each task: spec first (pages, then cases, left pending), a review, then code.
 
-- [ ] **A declaration must fit**: a declaration whose attribute no node the rule
-  hits has is a build error in both modes, unless the rule is `!optional`:
-  `'abstrct' fits no node #order hits`. It catches a typo in a rule naming no
-  type, which can't be checked when it compiles (decided 2026-11-10); a hit
-  node whose type lacks the attribute stays skipped, as attribute.md says, so
-  `#order` on a type and a property is fine.
-- [ ] **A hit with no effect counts**: adding what's there, removing what's
-  gone, still counts, and never warns for that alone, as `auto`, `remove()` of
-  a value that isn't there and a list's repeated value do nothing on purpose
-  (decided 2026-11-11); only a `none` that removes nothing while a later step
-  at the same order gives the value warns, an order warning as `reads-later`
-  is.
+- [ ] **A hit with no effect counts**: a rule that hits but changes nothing
+  still counts as a hit, and doesn't warn for that alone (decided 2026-11-11).
+  `auto` on a value that's there, `remove()` of a value that's gone, and a
+  value a list already holds all do nothing on purpose. The one exception: a
+  `none` that removes nothing, when a later step at the same order gives the
+  value, warns, like `reads-later`.
 
 ### Closing
 
-- [ ] **Agent docs match the spec**: finish the gap between
-  [lang/agents/](lang/agents/) and the pages, notes below added as they're
-  found.
-  - `!optional` goes in [language.md](lang/agents/language.md), built: on an
-    at-rule or a rule, after its selectors and before its order, covering what
-    an order does, so a selector or a declaration meant to miss goes in a rule
-    of its own; its reserved layer names (`min` ... `default`) gain `optional`.
-  - `no-hit` joins [language.md](lang/agents/language.md)'s errors, built: a
-    rule hitting no node when it runs fails the build, unless `!optional`.
-  - `empty-block` joins [language.md](lang/agents/language.md)'s warnings,
-    built: a rule whose block holds nothing warns, as it never runs.
-- [ ] **Coverage sheets**: the rules of
-  [misc/evals/baked-coverage/](misc/evals/baked-coverage/README.md) waiting on
-  what this item built uncommented, or migrated into `lang/specs/` as use
-  cases. `no-hit` now checks the user's rule that every live one hits a node of
-  its `model.json`, so the hand check with a one-off script goes from
-  [.agents/specific.md](.agents/specific.md) and the folder's README.
-- [ ] **Lang versus corpus**: the spec versus corpus gate on the running cases,
-  read-only probes reading only the pages in `lang/` and the cases in
-  `lang/specs/`, findings reported first.
-- [ ] **Missing cases**: a probe run finding cases the current build should
-  have, without adding new specs; it may find bugs too.
+- [ ] **Agent docs match the spec**: bring [lang/agents/](lang/agents/) in line
+  with the pages. Notes, added as they're found:
+  - [language.md](lang/agents/language.md) gets `!optional`: written on an
+    at-rule or a rule, after the selectors, before the order; it covers what
+    an order covers. A selector or declaration meant to miss goes in a rule of
+    its own. `optional` joins the reserved layer names.
+  - [language.md](lang/agents/language.md) gets `no-hit`: a rule that hits no
+    node fails the build, unless `!optional`; a selector of a list that hits
+    no node warns.
+  - [language.md](lang/agents/language.md) gets `empty-block`: a rule with an
+    empty block warns.
+- [ ] **Coverage sheets**: in
+  [misc/evals/baked-coverage/](misc/evals/baked-coverage/README.md), uncomment
+  the rules waiting on this item, or move them into `lang/specs/` as use cases.
+  `no-hit` now checks that every live rule hits a node of `model.json`, so
+  drop the hand check from [.agents/specific.md](.agents/specific.md) and the
+  folder's README.
+- [ ] **Lang versus corpus**: check the cases against the pages, with read-only
+  probes that read only `lang/` and `lang/specs/`. Report findings first.
+- [ ] **Missing cases**: a probe run that finds cases the build should have,
+  without new specs. It may find bugs too.
 - [ ] **Grammar probe**: a run per its
-  [README](misc/evals/grammar-probe/README.md), its gaps added here.
-- [ ] **Performance**: `make bench`, compared with `docs/speed.md`, any slowdown
-  fixed, the result recorded there.
+  [README](misc/evals/grammar-probe/README.md); its gaps go here.
+- [ ] **Performance**: run `make bench`, compare with `docs/speed.md`, fix any
+  slowdown, and record the result there.
 
 ---
 

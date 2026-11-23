@@ -20,6 +20,11 @@ module Ctt::Transforming
     CODE = UnknownAttributeError::CODE
   end
 
+  sheet_error FitsNoNodeError < Diagnostics::SheetError, selectors : String, attribute : String,
+    message: "none of the nodes '#{selectors}' hits has '#{attribute}'" do
+    CODE = UnknownAttributeError::CODE
+  end
+
   located_error DuplicateIdError, field : String, id : String, holder : String? = nil,
     message: DuplicateIdError.problem(field, id, holder) do
     def self.problem(field : String, id : String, holder : String?) : String
