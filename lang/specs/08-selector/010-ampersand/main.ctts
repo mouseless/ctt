@@ -92,7 +92,7 @@
   }
 
   parent {
-    &#marked {   /* parent#marked: no parent is */
+    &#marked !optional {   /* parent#marked: no parent is */
       under: true;
     }
 

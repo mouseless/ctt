@@ -211,7 +211,16 @@ order\.line          /* a dot inside a name */
 
 Outside backticks, an uppercase letter is
 [unexpected](errors.md#unexpected-character): `#order` finds `Order`, never
-`#Order`.
+`#Order`. Inside them, case counts:
+
+```css
+class#`orderline` !optional { entity: auto; }   /* finds no OrderLine */
+```
+
+> [!NOTE]
+>
+> A rule must hit a node, else the build [fails](errors.md#no-hit); one meant to
+> miss, as this one, says so with [`!optional`](rule.md#optional-rules).
 
 A custom property's name is a name after `--`, as in CSS, e.g.
 `--base-namespace`. How a name meets the tree's keys, `ui-route` as `uiRoute`,

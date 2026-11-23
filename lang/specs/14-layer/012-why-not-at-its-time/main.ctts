@@ -23,11 +23,11 @@
 }
 
 @source {
-  parent[flag] > child { reached: auto; }   /* a build: flag comes later, in the configure phase */
+  parent[flag] > child !optional { reached: auto; }   /* a build: flag comes later, in the configure phase */
 
   parent { flag: true; }
 
-  parent.tagged { marked: auto; }   /* runs in main, before derived tags the node */
+  parent.tagged !optional { marked: auto; }   /* runs in main, before derived tags the node */
 
   parent !derived { tagged: auto; }
 }

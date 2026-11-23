@@ -31,7 +31,7 @@
     }
   }
 
-  parent child[path="x"] { marked: auto; }   /* a build, so the path isn't there yet */
+  parent child[path="x"] !optional { marked: auto; }   /* a build, so the path isn't there yet */
 
   parent { text: "late"; }
   parent { tags: attr(text) {} }   /* a build, reading the tree's "p" */

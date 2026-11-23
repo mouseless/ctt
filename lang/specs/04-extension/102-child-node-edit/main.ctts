@@ -32,7 +32,7 @@
 
   parent#edited::child > child { named: "edited"; }   /* and so does naming its attribute */
 
-  parent#childless child {   /* a node without one has nothing to edit */
+  parent#childless child !optional {   /* a node without one has nothing to edit */
     path: "never";
   }
 }

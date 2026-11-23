@@ -12,5 +12,5 @@
   parent#two-words { found: true; }
 
   parent[id="TwoWords"] { exact: true; }   /* case and all */
-  parent[id="twowords"] { lowercase: true; }
+  parent[id="twowords"] !optional { lowercase: true; }
 }

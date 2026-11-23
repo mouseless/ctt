@@ -43,7 +43,7 @@
 
   parent#many::targets -> parent#third { picked: auto; }   /* the compound selector tests where it lands */
 
-  parent#single parent { walked: auto; }   /* a space never walks a ref */
+  parent#single parent !optional { walked: auto; }   /* a space never walks a ref */
 
   child::parent -> parent { from-child: auto; }   /* the parent, crossed as a ref */
 }

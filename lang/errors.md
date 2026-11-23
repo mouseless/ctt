@@ -606,6 +606,33 @@ Count the pattern's wildcards, `*` and `**`, from 1:
 }
 ```
 
+## `no-hit`
+
+A rule hitting no node when it runs, pointing at the rule, so a misspelled
+`#name` fails the build instead of passing unnoticed
+([Rule](rule.md#optional-rules)):
+
+```css
+@source {
+  class#ordr { entity: auto; }
+  class#draft { entity: auto; }
+}
+```
+
+```text
+main.ctts:2:3: error: 'class#ordr' hits no node [no-hit]
+main.ctts:3:3: error: 'class#draft' hits no node [no-hit]
+```
+
+Fix the selector, or mark a rule meant to miss `!optional`:
+
+```css
+@source {
+  class#order { entity: auto; }
+  class#draft !optional { entity: auto; }   /* no draft in every tree */
+}
+```
+
 ## `not-supported`
 
 A part of the language not built yet, as each page's warning lists, pointing at

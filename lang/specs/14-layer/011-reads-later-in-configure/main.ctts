@@ -16,7 +16,7 @@
 }
 
 @source {
-  parent[rank] { ranked: auto; }   /* a build: rank comes in the configure phase, after it */
+  parent[rank] !optional { ranked: auto; }   /* a build: rank comes in the configure phase, after it */
 
   parent { rank: 1; }
 }

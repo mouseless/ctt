@@ -5,7 +5,7 @@ describe "cttt search paths" do
     cwd = project_with(%(@require "acme/theme";\n\n@import source schema "acme/source.schema.json";\n))
     search = scratch_dir
     Dir.mkdir_p(search / "acme")
-    File.write(search / "acme" / "theme.ctts", "@source {\n  parent { flag: true; }\n}\n")
+    File.write(search / "acme" / "theme.ctts", "@source !optional {\n  parent { flag: true; }\n}\n")
     File.write(search / "acme" / "source.schema.json", File.read(CLI_FIXTURES / "source.schema.json"))
 
     actual = cli(["--lib", search.to_s], cwd)

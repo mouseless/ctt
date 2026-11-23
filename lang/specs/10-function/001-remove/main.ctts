@@ -18,7 +18,7 @@
 }
 
 @source {
-  parent[tags~="sale"] { flag: true; }   /* reads the list after the remove below, built first */
+  parent[tags~="sale"] !optional { flag: true; }   /* reads the list after the remove below, built first */
 
   parent { aliases: remove("Sale"); }   /* takes a value out */
 

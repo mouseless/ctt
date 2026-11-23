@@ -80,6 +80,6 @@
   grandchild[child] { by-truthy-parent: true; }                 /* both, as a parent is always there */
   [parent#hit] { by-any-type: true; }                           /* Hit's children only: a grandchild holds no parent */
   shadow[parent="Elsewhere"] { own: true; }                     /* its own parent, not Other */
-  child::parent child { by-id: false; }                         /* a space never walks the parent */
+  child::parent child !optional { by-id: false; }                         /* a space never walks the parent */
   col[data-table#t] { hit: true; }                              /* hash entries too, under a multi-word type */
 }

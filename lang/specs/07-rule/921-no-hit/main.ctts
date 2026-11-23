@@ -1,0 +1,33 @@
+/* CASE: A rule hitting no node fails the build. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    flag: boolean?;
+    child: child?;
+  }
+
+  child {
+    path: string?;
+  }
+}
+
+@source tree {
+  "parents": [
+    { "id": "Hit" }
+  ]
+}
+
+@source {
+  parent#hit {
+    flag: true;
+
+    child {                      /* Hit has none */
+      path: "never";
+    }
+  }
+
+  parent#missing { flag: true; }
+}

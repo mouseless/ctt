@@ -23,7 +23,7 @@
 }
 
 @source {
-  parent.marked { reader: auto; }   /* never sees the mark below */
+  parent.marked !optional { reader: auto; }   /* never sees the mark below */
 
   parent { target: first(select(parent.marked)); }   /* a select() never warns */
 
@@ -33,8 +33,8 @@
 
   parent { unmarked: none; }
 
-  parent.first !+10 { second: auto; }   /* runs after the pair below, warns first */
+  parent.first !optional !+10 { second: auto; }   /* runs after the pair below, warns first */
   parent { first: auto !+10; }
-  parent.third { fourth: auto; }
+  parent.third !optional { fourth: auto; }
   parent { third: auto; }
 }

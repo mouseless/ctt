@@ -4,3 +4,4 @@ expected:
     parents:
     - id: Hit
       flag: true
+      stillGiven: true

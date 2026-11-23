@@ -7,7 +7,7 @@
 }
 
 @source {
-  written {   /* runs only if the block declared both */
+  written !optional {   /* runs only if the block declared both */
     declared: "value";
   }
 }

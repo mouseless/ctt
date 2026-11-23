@@ -46,5 +46,5 @@
   parent.marked child#hit grandchild { three-compounds: auto; }    /* Marked/Hit's only */
 
   parent#marked.marked { both: auto; }      /* in any order, every test must pass */
-  parent.marked#unmarked { both: auto; }    /* Unmarked isn't marked: nothing */
+  parent.marked#unmarked !optional { both: auto; }    /* Unmarked isn't marked: nothing */
 }

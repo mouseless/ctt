@@ -19,9 +19,9 @@
 }
 
 @source {
-  parent.held { reader: auto; }   /* never sees the child node below */
+  parent.held !optional { reader: auto; }   /* never sees the child node below */
 
-  parent[held[path="x"]] { rank: 1; }   /* nor its path */
+  parent[held[path="x"]] !optional { rank: 1; }   /* nor its path */
 
   parent { held: { path: "x"; } }
 }

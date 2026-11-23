@@ -22,5 +22,5 @@
   parent#order { path: "orders"; }
 
   /* only a node with a path gets a plural one */
-  parent#product[path] { path: "products"; }
+  parent#product[path] !optional { path: "products"; }
 }

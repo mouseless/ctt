@@ -31,7 +31,7 @@
   parent.flag !-10 { seen: auto; }        /* a build before the build below: sees the tree's flag */
   parent { flag: none; }
 
-  parent[label] !+10 { note: "later"; }   /* a configure after the configure below: sees label gone */
+  parent[label] !optional !+10 { note: "later"; }   /* a configure after the configure below: sees label gone */
   parent { label: none; }
 
   parent[kept] !-10 { note: "earlier"; }  /* a configure before the configure below: sees the tree's kept */

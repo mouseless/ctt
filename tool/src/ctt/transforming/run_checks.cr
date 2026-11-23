@@ -1,18 +1,19 @@
 module Ctt::Transforming
   # What a run found wrong: the rules' errors, collected as they ran, and
-  # its end-of-run check, every required attribute given. A build fails on
-  # both; inspect only on the rules', so it still answers why an attribute
-  # is missing.
+  # its end-of-run checks, every rule hitting a node and every required
+  # attribute given. A build fails on all; inspect only on the rules', so it
+  # still answers why a rule missed or an attribute is missing.
   class RunChecks
     def initialize(
       @tree : Domain::Tree,
       @requested : Hash({Domain::Node, String}, Position),
       @errors : Array(Error),
+      @misses : Array(Error),
     )
     end
 
     def check : Nil
-      Errors.fail(in_order(@errors + required))
+      Errors.fail(in_order(@errors + @misses + required))
     end
 
     def check_rules : Nil

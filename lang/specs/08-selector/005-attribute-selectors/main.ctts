@@ -26,5 +26,5 @@
   parent[id$="Ab"] { suffixed: auto; }    /* CdAb */
   parent[id*="Ab"] { contained: auto; }   /* all but Cd */
   parent[id="Cd"] { exact: auto; }        /* Cd alone */
-  parent[id*="ab"] { lowered: auto; }     /* none, as Ab isn't ab */
+  parent[id*="ab"] !optional { lowered: auto; }     /* none, as Ab isn't ab */
 }

@@ -69,5 +69,5 @@
 
   parent.text { text-selected: auto; }   /* a mark of any type selects while truthy */
   parent.number { number-selected: auto; }
-  parent.optional-false { false-selected: auto; }   /* only true marks a boolean */
+  parent.optional-false !optional { false-selected: auto; }   /* only true marks a boolean */
 }

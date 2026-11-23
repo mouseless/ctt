@@ -1,4 +1,4 @@
-/* CASE: An optional rule, and the rules it covers, may miss. */
+/* CASE: An optional rule, and those it covers, may hit or miss. */
 
 @source schema {
   parents: parent*;
@@ -6,6 +6,7 @@
   parent {
     id: string;
     flag: boolean?;
+    still-given: boolean?;
     child: child?;
   }
 
@@ -32,6 +33,8 @@
       path: "optional";
     }
   }
+
+  parent#hit !optional { still-given: true; }   /* hits, so it gives */
 
   parent#gone !optional {
     flag: false;

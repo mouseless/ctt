@@ -373,9 +373,9 @@ lang/specs/00-sheet/902-unclosed-rule/
   the menu small, merging shows where one command covers several features
   (warnings never print beside errors, nor meaning errors beside syntax errors,
   so those stay apart).
-- One-off Crystal scripts (generating fixtures, say) go in `tool/` as
-  `require "./src/ctt"`, run with `crystal run`, then deleted; the compiler
-  can't require the repo's files from the scratch folder.
+- One-off Crystal scripts (generating fixtures, say) go in `tool/.tmp/`, which
+  git ignores, as `require "../src/ctt"`, run with `crystal run`, then
+  deleted; the compiler can't require the repo's files from the scratch folder.
 - Under an agent (`CLAUDECODE` and the like), cttt prints YAML by itself: run it
   with `CTT_AGENT=0` to see what people see. The spec helper clears those
   variables, and `make run` sets `CTT_AGENT=0`.

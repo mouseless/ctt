@@ -10,5 +10,5 @@
     flag: true;
   }
 
-  parent#`orderline` { flag: true; }   /* not OrderLine: case and all */
+  parent#`orderline` !optional { flag: true; }   /* not OrderLine: case and all */
 }

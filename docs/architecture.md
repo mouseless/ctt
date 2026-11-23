@@ -148,9 +148,10 @@ its checks the compiler's and `ValueChecker`'s. From the sorted steps,
 `Program#run` applies the steps in order and returns a `Result`: the edited
 tree and its checks.
 
-The run collects the rules' errors as they come, and the required-attribute
-checks run at its end. Inspect checks only the rules' errors, so it still
-answers a run failing at its end.
+The run collects the rules' errors as they come, and the checks at its end:
+each rule, by where it's written, hit a node (`Hits`), and every required
+attribute has a value. Inspect checks only the rules' errors, so it still
+answers a run failing at its end, a rule hitting nothing included.
 
 For `inspect`, the run also records a `Trace`; other commands record nothing.
 The trace holds every change with its rule, order and value, and a copy of the

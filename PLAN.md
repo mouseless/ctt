@@ -3,8 +3,8 @@
 This week's items, from the source tree milestone of [ROADMAP.md](ROADMAP.md),
 in order; the first is in progress, the rest planned when they start.
 
-**Pick up here:** the tasks below, top to bottom, each spec first; `!optional`
-is built, awaiting review; next, the spec of Fixtures that miss on purpose.
+**Pick up here:** the tasks below, top to bottom, each spec first; A rule must
+hit is built, awaiting review; next, the spec of `inspect` a rule's misses.
 
 Parked 2026-11-23 without a grammar probe run: since the 2026-11-23-2 run, the
 only built change is `inspect --misses` naming the node types that declare an
@@ -25,19 +25,18 @@ Each spec first (pages, cases pending), stopped for review, then its code.
   package's sheet can opt out whole; `optional` becomes a reserved word, as
   `default` is. No per-selector `!optional`: an order ends at `{`, not at a
   comma, so a selector meant to miss goes in a rule of its own.
-- [ ] **Fixtures that miss on purpose** take `!optional`,
-  `102-child-node-edit`'s `Product` rule among them.
+- [x] **A rule must hit**: a rule, the selector list with its `{ ... }`, must
+  hit at least one node, else a build error in both modes, at the rule:
+  `'class#x' hits no node`, its hint coming with `inspect` a rule's misses. The
+  fixtures that miss on purpose go red with it, each taking `!optional` to go
+  green, never before (decided 2026-11-23: no speculative `!optional`): 20
+  cases today, `102-child-node-edit`'s `parent#childless child` among them;
+  `07-rule/201-optional-rule`'s rules go red without their `!optional`.
 - [ ] **`inspect` a rule's misses**: `cttt inspect <file:line:col> --misses`
   explains the rule at that location against every node it could reach, each
   with its expectation (decided 2026-10-31, replacing a `--why-miss` option);
-  today it's `'--misses on a rule' is not supported yet`.
-- [ ] **A rule must hit**: a rule, the selector list with its `{ ... }`, must
-  hit at least one node, else a build error in both modes, at the rule:
-  `'class#x' hits no node`, with
-  `hint: cttt inspect source rules/base.ctts:8:3 --misses`.
-- [ ] **`!optional` cases go red without it**: once a rule must hit, take
-  `!optional` off `07-rule/201-optional-rule`'s rules and the fixtures that
-  miss on purpose, one at a time, see each go red, then restore it.
+  today it's `'--misses on a rule' is not supported yet`. It gives "hits no
+  node" its hint: `hint: cttt inspect source rules/base.ctts:8:3 --misses`.
 - [ ] **A selector must hit**: a selector of a list that hits nothing while the
   rule hits is a warning (so an error in `--mode production`):
   `'class#order-lines' hits no node`; it catches a typo the rule's other
@@ -64,6 +63,8 @@ Each spec first (pages, cases pending), stopped for review, then its code.
     at-rule or a rule, after its selectors and before its order, covering what
     an order does, so a selector or a declaration meant to miss goes in a rule
     of its own; its reserved layer names (`min` ... `default`) gain `optional`.
+  - `no-hit` joins [language.md](lang/agents/language.md)'s errors once built:
+    a rule hitting no node when it runs fails the build, unless `!optional`.
 - [ ] **Lang versus corpus**: the spec versus corpus gate on the running cases,
   read-only probes reading only the pages in `lang/` and the cases in
   `lang/specs/`, findings reported first.

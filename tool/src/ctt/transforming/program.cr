@@ -14,22 +14,29 @@ module Ctt::Transforming
     def run(tree : Domain::Tree, traced : Bool = false) : Result
       before = tree.copy if traced
       trace = Trace.new(rules, traced)
-      requested, errors = execute(tree, trace)
+      rules_hit = Hits.new
+      requested, errors = execute(tree, trace, rules_hit)
+      checks = RunChecks.new(tree, requested, errors, rules_hit.misses)
 
-      Result.new(tree, trace, RunChecks.new(tree, requested, errors), before.try { |copy| Replay.new(self, copy) })
+      Result.new(tree, trace, checks, before.try { |copy| Replay.new(self, copy) })
     end
 
     # The run again on `tree`, recording how changing rules found the
     # nodes at `indexes` when each ran.
     def replay(tree : Domain::Tree, indexes : Array(Int32)) : Trace
       trace = Trace.new(rules, false, indexes.compact_map { |index| tree.nodes[index]? })
-      execute(tree, trace)
+      execute(tree, trace, Hits.new)
 
       trace
     end
 
-    # What an `auto` asked for, and the rules' errors, for the run's checks.
-    private def execute(tree : Domain::Tree, trace : Trace) : {Hash({Domain::Node, String}, Position), Array(Error)}
+    # What an `auto` asked for, and the rules' errors, for the run's checks;
+    # `rules_hit` records which rules hit.
+    private def execute(
+      tree : Domain::Tree,
+      trace : Trace,
+      rules_hit : Hits,
+    ) : {Hash({Domain::Node, String}, Position), Array(Error)}
       index = NodeIndex.new(tree.nodes)
       requested = {} of {Domain::Node, String} => Position
       state = RunState.new(tree, index, trace, requested, [] of Error, Functions::Earlier.new)
@@ -44,6 +51,7 @@ module Ctt::Transforming
         # Every node is tested before any is written, so a rule never sees
         # its own writes.
         hits = index.candidates(step.rule).select { |node| step.rule.matches?(node) }
+        rules_hit.record(step.rule, hits.any?)
         hits.each do |node|
           if step.action.child?
             ChildNodes.run(step, node, state)

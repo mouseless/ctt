@@ -18,11 +18,11 @@
 @source {
   child#xb7ecd1 { prefix: true; }
 
-  child#xb7ecd { short: true; }   /* 5 hex digits are too few */
+  child#xb7ecd !optional { short: true; }   /* 5 hex digits are too few */
 
-  child#`xb7ecd1` { exact-prefix: true; }            /* backticks match exactly: no prefix */
+  child#`xb7ecd1` !optional { exact-prefix: true; }            /* backticks match exactly: no prefix */
 
   child#`xb7ecd197897c9253` { exact-whole: true; }   /* the whole ID does */
 
-  parent#xabcdef { hex-prefix: true; }   /* a given ID, however hex it looks, matches only as a name */
+  parent#xabcdef !optional { hex-prefix: true; }   /* a given ID, however hex it looks, matches only as a name */
 }

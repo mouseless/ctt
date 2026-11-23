@@ -52,6 +52,7 @@ module Ctt::Transforming
   # `empty` on a type with no empty value: a boolean, an enum, a union, a single ref.
   located_error NoEmptyValueError < TypeMismatchError, field : String, type : String,
     message: "'#{field}' is #{Domain::Naming.article(type)} and has no empty value"
+  sheet_error NoHitError, selectors : String, message: "'#{selectors}' hits no node"
   sheet_error NoRuleError, message: "no rule starts here"
   located_error NotBuiltTargetError < Domain::UnbuiltError, target : String,
     message: "'inspect #{target}' is not supported yet"

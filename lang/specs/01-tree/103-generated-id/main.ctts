@@ -23,7 +23,7 @@
     flag: true;
   }
 
-  child#dropped {   /* matches nothing: the tree's ID is dropped */
+  child#dropped !optional {   /* matches nothing: the tree's ID is dropped */
     flag: false;
   }
 }
