@@ -1,7 +1,6 @@
 require "./function"
 
 module Ctt::Functions
-  # `append("Sale")`: adds a value the list holds too, as a list isn't a set.
   struct Append < ListFunction
     NAME = "append"
 
@@ -33,7 +32,7 @@ module Ctt::Functions
     end
 
     def verb : String
-      Output::Explainer::ADDED
+      Output::Explainer::VERB_ADDED
     end
   end
 end

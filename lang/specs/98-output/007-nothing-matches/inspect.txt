@@ -5,9 +5,17 @@ parent#missing
 $ cttt inspect source 'parent::label' --misses
 parent Plain
 - label
-    (parent has no label)
+    (parent has no 'label')
 
 $ cttt inspect source 'parent::rank' --misses
 parent Plain
 - rank
-    (no rule gives rank)
+    (no rule gives 'rank')
+
+$ cttt inspect source 'main.ctts:35:3' --misses
+main.ctts:35:3
+  (reaches no node: the tree has no third; other causes may apply)
+
+$ cttt inspect source 'main.ctts:36:3' --misses
+main.ctts:36:3
+  (reaches no node: no node in the tree has 'note'; other causes may apply)

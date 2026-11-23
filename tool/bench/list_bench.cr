@@ -1,8 +1,6 @@
 require "file_utils"
 require "../src/ctt"
 
-# One long list, its items with given IDs or without, as a dump's lists of
-# values are: what loading, a rule, a generated ID's prefix and inspect cost.
 ITEMS = 20_000
 
 SCHEMA_JSON = <<-JSON
@@ -46,7 +44,7 @@ def measure(label : String, & : -> _) : Nil
 end
 
 def question(selector : String) : Ctt::Output::Question
-  Ctt::Output::Question.new(Ctt::Transforming::Result::SOURCE, selector)
+  Ctt::Output::Question.new(Ctt::Transforming::Result::PASS_SOURCE, selector)
 end
 
 {true, false}.each do |given|

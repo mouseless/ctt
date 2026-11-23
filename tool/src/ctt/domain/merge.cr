@@ -1,7 +1,4 @@
 module Ctt::Domain
-  # Folds one tree's JSON into another's, deeply, by ID: the later wins per
-  # field, a `null` missing, child arrays merge by ID the same way, and new
-  # nodes, or nodes of a node type declaring no ID, are added.
   module Merge
     def self.merge(base : JSON::Any, patch : JSON::Any, schema : Schema) : Nil
       fold(base.as_h, patch.as_h, schema.root, schema)
@@ -45,9 +42,6 @@ module Ctt::Domain
       base
     end
 
-    # A hash merges key by key, the later winning per key; a hash of child
-    # nodes folds each node in, as a list's items by ID, and with no ID adds
-    # each, as a list does: loading reads it as the list it is.
     private def self.hashes(
       base : JSON::Any?,
       patch : JSON::Any,
@@ -80,7 +74,6 @@ module Ctt::Domain
       value.try(&.as_a?).try(&.dup) || [] of JSON::Any
     end
 
-    # On a node type not declaring it, an `id` is no ID.
     private def self.id(item : JSON::Any, node_type : NodeType) : String?
       item.as_h?.try { |object| node_type.given_id(object) }
     end

@@ -1,9 +1,5 @@
 module Ctt::Parsing
-  # An order's text, `theme override max-5`, the one token `!` starts, split
-  # into its tier, level and offset words.
   module OrderText
-    # Words an order takes besides tiers and levels, and the markers going
-    # before it.
     KEYWORD_DEFAULT  = "default"
     KEYWORD_GLOBAL   = "global"
     KEYWORD_OPTIONAL = "optional"
@@ -11,8 +7,6 @@ module Ctt::Parsing
     PATTERN_WORD   = /\S+/
     PATTERN_OFFSET = /\A(absolutemin|absolutemax|min|max)?([+-]\d+)?\z/
 
-    # A level's offsets, its anchors 10 inside its bounds; a global order's
-    # are a whole run's.
     OFFSETS        = -5000_i64..5000_i64
     GLOBAL_OFFSETS = Int32::MIN.to_i64..Int32::MAX.to_i64
     ANCHORS        = {
@@ -29,8 +23,6 @@ module Ctt::Parsing
       "absolutemax" => GLOBAL_OFFSETS.end,
     }
 
-    # `<order>`, `theme override max-5`, its text after `!`; `start` is where
-    # the text begins.
     def self.parse(text : String, start : Position) : Syntax::OrderSpec?
       words = [] of Syntax::OrderWord
       offset = nil.as(Int32?)
@@ -57,8 +49,6 @@ module Ctt::Parsing
       Syntax::OrderSpec.new(global, words, offset, start)
     end
 
-    # `max-5`: an anchor and a shift, inside a level's offsets, or a run's
-    # for a global order.
     private def self.offset(word : String, found : Regex::MatchData, global : Bool, position : Position) : Int32
       anchor = found[1]?.try { |name| (global ? GLOBAL_ANCHORS : ANCHORS)[name] } || 0_i64
       value = anchor + (found[2]?.try(&.to_i64) || 0_i64)

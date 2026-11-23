@@ -10,8 +10,6 @@ module Ctt::Functions
     given : Int32, message: "'#{function}()' takes #{ArgumentCountError.counted(arguments)}, not #{given}" do
     COUNT_WORDS = {0 => "no", 1 => "one", 2 => "two", 3 => "three", 4 => "four"}
 
-    # `no arguments`, `one argument`, `one or two arguments`, `at least one
-    # argument`.
     def self.counted(arguments : Range(Int32, Int32)) : String
       least = COUNT_WORDS[arguments.begin]
       noun = arguments.begin == 1 ? "argument" : "arguments"

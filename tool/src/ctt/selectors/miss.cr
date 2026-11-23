@@ -1,6 +1,4 @@
 module Ctt::Selectors
-  # Why a check failed, as an expectation against what the node has. Values
-  # are kept apart from the words, so output can set them off.
   class Miss
     getter segments = [] of {String, Bool}
 

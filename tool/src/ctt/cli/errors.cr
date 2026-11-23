@@ -4,7 +4,6 @@ module Ctt
   class CLI
     include ErrorMacros
 
-    # A command line cttt can't run: printed with the usage, exit code 2.
     plain_error UsageError, Exception, problem : String, message: problem
 
     plain_error EntryAfterCommandError, UsageError, entry : String, command : String,
@@ -35,8 +34,6 @@ module Ctt
     plain_error UnknownTopicError, UsageError, topic : String, names : Array(String),
       message: "unknown help topic '#{topic}'#{Diagnostics::Hint.for(topic, names)}"
 
-    # An option or command the docs promise but cttt doesn't build yet:
-    # exit code 1.
     plain_error UnsupportedError, Exception, name : String, message: "error: '#{name}' is not supported yet"
     located_error WriteFailedError, path : String, reason : String, message: "can't write '#{path}': #{reason}"
   end

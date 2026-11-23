@@ -1,10 +1,6 @@
 require "./simple_selector"
 
 module Ctt::Selectors
-  # A block's own item: in a list of child nodes, only the item the block
-  # at `position` added or renewed; a single child node, or a node in no
-  # list, passes.
-  # It's never written, so it prints nothing.
   struct ItemSelector < SimpleSelector
     def initialize(position : Position)
       super("", position)

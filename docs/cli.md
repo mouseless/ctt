@@ -136,8 +136,8 @@ through it, as a private repository needs.
 |                                  |           | it would write                          |
 | `--misses [<selector>]`          | `inspect` | adds what missed to what hit, only      |
 |                                  |           | on the selector's nodes if given        |
-| `--id`                           | `inspect` | reads the selector as a ref             |
-|                                  |           | ID                                      |
+| `--id`                           | `inspect` | reads the first selector as a ref       |
+|                                  |           | ID, never `--misses`' one               |
 | `--limit <n>`                    | `inspect` | stops the answer at `n`                 |
 |                                  |           | lines, 1000 by default                  |
 | `--guest`, `CTT_GUEST=1`         | all       | talks to a parent process               |

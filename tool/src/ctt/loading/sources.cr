@@ -1,8 +1,5 @@
 module Ctt::Loading
-  # The source schema and tree the sheets import: the last schema wins, and
-  # without a tree the run's tree is empty.
   class Sources
-    # `id` names the attribute holding a node's ID.
     def initialize(
       @sources : Array({Syntax::Source, Path}),
       @base : Path,
@@ -11,22 +8,18 @@ module Ctt::Loading
     )
     end
 
-    # Without `with_tree`, only the schema loads; a tree still needs a
-    # schema.
     def load(with_tree : Bool = true) : {Domain::Schema?, Domain::Tree}
       schema = self.schema
       return {schema, tree(schema)} if with_tree
 
-      first = @sources.find { |source, _| source.kind == Parsing::TokenNonterminals::TREE }
+      first = @sources.find { |source, _| source.kind == Parsing::TokenNonterminals::FILE_TREE }
       raise MissingSchemaError.new(first[0].position) if first && !schema
 
       {schema, Domain::Tree.empty}
     end
 
-    # Every imported tree in require order, each file of a glob in path order,
-    # merged by id.
     private def tree(schema : Domain::Schema?) : Domain::Tree
-      trees = @sources.select { |source, _| source.kind == Parsing::TokenNonterminals::TREE }
+      trees = @sources.select { |source, _| source.kind == Parsing::TokenNonterminals::FILE_TREE }
       return Domain::Tree.empty if trees.empty?
 
       schema || raise MissingSchemaError.new(trees.first[0].position)
@@ -76,7 +69,6 @@ module Ctt::Loading
       end
     end
 
-    # Each `match(n)` names a wildcard the pattern has.
     private def check_wildcards(source : Syntax::Source, placement : Syntax::Placement) : Bool
       pattern = source.src.not_nil!.text
       count = Paths.wildcards(pattern)
@@ -91,9 +83,6 @@ module Ctt::Loading
       true
     end
 
-    # One file's JSON where a placement puts it: each place's attribute holds
-    # the file, or its block's JSON; a match keys it, an entry of a hash, or
-    # an item of a list holding the key as its ID.
     private def placed(
       placement : Syntax::Placement,
       content : JSON::Any,
@@ -141,10 +130,8 @@ module Ctt::Loading
       duplicated + keyless
     end
 
-    # The last imported schema, with what each written block adds to it, in
-    # require order.
     private def schema : Domain::Schema?
-      schemas = @sources.select { |source, _| source.kind == Parsing::TokenNonterminals::SCHEMA }
+      schemas = @sources.select { |source, _| source.kind == Parsing::TokenNonterminals::FILE_SCHEMA }
       return nil if schemas.empty?
 
       errors = [] of Error
@@ -169,13 +156,11 @@ module Ctt::Loading
       end
     end
 
-    # The source's first text; a schema reads one.
     private def read(source : Syntax::Source, folder : Path) : JsonText
       src = source.src.not_nil!
       texts(source, folder).first? || raise MissingFileError.new(src.position, src.text)
     end
 
-    # A glob `src` reads every file it matches, in path order; nothing is fine.
     private def texts(source : Syntax::Source, folder : Path) : Array(JsonText)
       if json = source.json
         return [JsonText.new(json.position.file, json.text, json.position)]
@@ -191,8 +176,6 @@ module Ctt::Loading
       [file_text(path)]
     end
 
-    # What a glob's wildcards matched in a file it found, by the first place
-    # whose pattern matches it.
     private def captures(text : String, folder : Path, file : Path) : Array(String)
       Paths.candidates(text, folder, @libs).each do |pattern|
         found = Paths.captures(pattern, file)

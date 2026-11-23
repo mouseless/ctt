@@ -3,20 +3,14 @@ require "./attribute_reader"
 require "./attribute_matcher"
 
 module Ctt::Selectors
-  # `[name$="Description"]`, or a bare `[field]`, true when the field is
-  # truthy as in JavaScript. Text is matched as written; `[tags~="sale"]`
-  # matches a list holding the value.
   struct AttributeSelector < SimpleSelector
     include AttributeReader
 
-    # `[value>=100]`, numbers only; not built yet.
     RANGES = {"<", "<=", ">", ">="}
 
     getter matcher : AttributeMatcher
     getter expected : Syntax::Value?
 
-    # The expected value as the tree holds it, worked out once, not per
-    # candidate.
     @expected_json : JSON::Any?
 
     def initialize(
@@ -51,8 +45,6 @@ module Ctt::Selectors
       Miss.new.text("expected ").value(to_s).text(" but #{name} is ").value(actual ? actual.to_json : "missing")
     end
 
-    # What it tested on the node an owner's attribute `held` reaches:
-    # `but its child has path="other"`, or `but its child's path is missing`.
     def tested(miss : Miss, held : String, node : Domain::Node) : Miss
       actual = value(node)
       return miss.text(" but its #{held}'s #{name} is ").value("missing") unless actual
@@ -60,7 +52,6 @@ module Ctt::Selectors
       miss.text(" but its #{held} has ").value("#{name}=#{actual.to_json}")
     end
 
-    # The ID is the node's, given or generated.
     private def value(node : Domain::Node) : JSON::Any?
       return JSON::Any.new(node.id.text) if node.node_type.id?(name)
 
@@ -77,8 +68,6 @@ module Ctt::Selectors
       truthy?(node.field(name), node.hash?(name))
     end
 
-    # An empty list is falsy, and an empty hash, while an empty child node,
-    # `{}` too, is there.
     def self.truthy?(value : JSON::Any?, hash : Bool = false) : Bool
       raw = value.try(&.raw)
       case raw

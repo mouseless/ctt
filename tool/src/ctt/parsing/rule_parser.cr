@@ -2,14 +2,12 @@ require "./token_nonterminals"
 require "./registered_parser"
 
 module Ctt::Parsing
-  # `<rule>`: a selector list, an order, and its block.
   class RuleParser
     include RegisteredParser
     include TokenNonterminals
 
-    # The rule, and the rules nested in it, in the order they're written,
-    # each selecting relative to `parent`'s selectors and taking its orders;
-    # `optional` when its at-rule is.
+    EMPTY_BLOCK = "empty-block"
+
     def parse(parent : Syntax::Rule? = nil, optional : Bool = false) : Array(Syntax::Rule)
       first = cursor.current
       selectors = @parsers.selector_list.parse
@@ -33,13 +31,20 @@ module Ctt::Parsing
         parents: parents,
         optional: optional || !marker.nil? || parent.try(&.optional) || false,
       )
+      errors = recovery.errors.size
       @parsers.block.parse(rule, rules)
+      warn_empty(rule) if rules.size == 1 && rule.declarations.empty? && recovery.errors.size == errors
+      rules[0] = rule.copy_with(only_nested: true) if rules.size > 1 && rule.declarations.empty?
 
       rules
     end
 
-    # `method&` under `class`: `&` pastes the parent's selector, type selector
-    # and all, so a type selector before it fits only a parent naming none.
+    private def warn_empty(rule : Syntax::Rule) : Nil
+      warning = Diagnostics::Diagnostic::SEVERITY_WARNING
+      problem = "'#{rule.text}' has an empty block"
+      recovery.warnings << Diagnostics::Diagnostic.at(rule.position, warning, problem, code: EMPTY_BLOCK)
+    end
+
     private def check_ampersand_types(selectors : Array(Syntax::Selector), parents : Array(Syntax::Selector)) : Nil
       selectors.each do |selector|
         pasted = selector.compounds.find(&.ampersand).try { |at| type_selector(at) } || next
@@ -49,7 +54,6 @@ module Ctt::Parsing
       end
     end
 
-    # A compound's type selector, not one written as a pseudo-extension, `:x`.
     private def type_selector(compound : Syntax::Compound) : Selectors::SimpleSelector?
       compound.simple_selectors.find { |simple| simple.is_a?(Selectors::TypeSelector) && !simple.pseudo? }
     end

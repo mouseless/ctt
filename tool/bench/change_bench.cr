@@ -1,9 +1,6 @@
 require "file_utils"
 require "../src/ctt"
 
-# What the other benches leave out: compiling many rules, which they run
-# outside their timers, and rules that change a dump-sized tree's shape,
-# taking nodes out and building keyed ones.
 ITEMS = 20_000
 RULES = 10_000
 
@@ -57,8 +54,6 @@ at_exit { FileUtils.rm_rf(folder.to_s) }
 Dir.mkdir_p(folder)
 File.write(folder / "source.json", tree_json)
 
-# `.entity` is read by every rule and written by none: the order check's
-# worst case, a full search per read.
 reads = String.build do |io|
   RULES.times { |index| io << "  type#type#{index % 1_000}.entity method#method#{index % 10} { dangerous: auto; }\n" }
 end

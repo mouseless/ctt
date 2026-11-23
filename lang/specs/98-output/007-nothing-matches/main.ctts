@@ -1,8 +1,9 @@
-/* CASE: An answer says when nothing matches, or nothing applies. */
+/* CASE: An answer says when nothing matches, applies or is reached. */
 
 @source schema {
   parents: parent*;
   others: other*;
+  thirds: third*;
 
   parent {
     id: string;
@@ -12,6 +13,11 @@
   other {
     id: string;
     label: string?;
+  }
+
+  third {
+    id: string;
+    note: string?;
   }
 }
 
@@ -26,4 +32,6 @@
 
 @source {
   other { label: "x"; }
+  third !optional { note: "x"; }   /* no third in the tree */
+  #any !optional { note: "y"; }    /* names no type: no node has note */
 }

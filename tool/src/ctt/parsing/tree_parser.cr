@@ -2,8 +2,6 @@ require "./token_nonterminals"
 require "./registered_parser"
 
 module Ctt::Parsing
-  # `@source tree { "classes": [...] }`: a tree written in place, as JSON; the
-  # target tree's is skipped.
   class TreeParser
     include RegisteredParser
     include TokenNonterminals
@@ -16,13 +14,13 @@ module Ctt::Parsing
       end
 
       json = cursor.advance
-      if at_rule.text == SheetParser::TARGET
-        recovery.skipped(at_rule.position, "#{at_rule.text} #{TREE}")
+      if at_rule.text == SheetParser::AT_RULE_TARGET
+        recovery.skipped(at_rule.position, "#{at_rule.text} #{FILE_TREE}")
 
         return nil
       end
 
-      Syntax::Source.new(TREE, at_rule.position, nil, Syntax::SettingValue.new(json.text, json.position))
+      Syntax::Source.new(FILE_TREE, at_rule.position, nil, Syntax::SettingValue.new(json.text, json.position))
     end
   end
 end

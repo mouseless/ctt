@@ -141,6 +141,9 @@ class#order { visible: true; }
 class#draft !optional { visible: true; }  /* may miss, class#order not */
 ```
 
+A rule with an empty block runs nothing, so it never fails for hitting no node;
+it [warns](errors.md#empty-block) instead.
+
 ## Error
 
 `@error` fails the build on every node its rule matches, in a node's `{ ... }`

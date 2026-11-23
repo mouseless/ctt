@@ -87,6 +87,9 @@ answers:
   selector finding it, `'type#customer > entity'`; and for one naming a child
   node by its attribute, `'Customer/entity::rank'`, the selector stepping to it,
   `'type#customer::entity > *::rank'`.
+- `unreached`: on a rule's location with `--misses` that could reach no node,
+  why: `type: child`, no node of its type, or, for a rule naming no type,
+  `attribute: flag`, no node with its attribute.
 - No `nodes`: nothing matched. `truncated: true`: the answer stopped at
   `--limit` lines (1000 by default).
 

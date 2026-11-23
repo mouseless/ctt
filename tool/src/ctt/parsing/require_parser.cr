@@ -2,7 +2,6 @@ require "./token_nonterminals"
 require "./registered_parser"
 
 module Ctt::Parsing
-  # `@require "./base";`
   class RequireParser
     include RegisteredParser
     include TokenNonterminals

@@ -1,7 +1,5 @@
 module Ctt
   class CLI
-    # `run`, `check` and `inspect` on a project: each prepares it, reports its
-    # warnings, then runs it as far as the command needs.
     class Commands
       STAGE_WRITE = "write"
 
@@ -60,7 +58,7 @@ module Ctt
         paint = @reporter.paint(@reporter.errors)
         took = "in #{@reporter.milliseconds(elapsed)}"
         if files.zero?
-          took += "; nothing exported (#{Parsing::SheetParser::EXPORT} adds #{Transforming::Result::SOURCE})"
+          took += "; nothing exported (#{Parsing::SheetParser::AT_RULE_EXPORT} adds #{Transforming::Result::PASS_SOURCE})"
         end
 
         ran = paint.style("ran", :green, bold: true)

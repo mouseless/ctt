@@ -1,7 +1,5 @@
 module Ctt
   class CLI
-    # `cttt help [<topic>] [--search WORDS]`: the docs cttt carries, for
-    # people or for an agent.
     class HelpCommand
       def initialize(@reporter : Reporter, @agent : Bool)
       end

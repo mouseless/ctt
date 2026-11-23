@@ -1,31 +1,26 @@
 module Ctt::Output
   class AnswerText
-    INDENT = "  "
-    GAP    = " "
-    # What stands in the order's column for what the tree already had: the
-    # initial value, as wide as an order.
-    INIT    = "##INIT##"
-    NO_HITS = "(no rules hit; --misses shows why)"
-    # After a hit that changed nothing: a removal with nothing to remove.
-    UNCHANGED = "nothing changed"
-    # With misses: a node no rule tries.
-    UNTRIED = "(no rules hit or missed)"
-    NOTHING = "(nothing matches)"
-    LIST    = ", "
-    EDIT    = "~~~"
-    MISSED  = "..."
-    # A line's messages go under it, lined up with its selector, each after
-    # its mark: `i` for the rule's reason, `!` for what went wrong. The marks
-    # carry the colour, and the text is gray italics, so the rule's line stays
-    # the brightest.
-    MESSAGE = INDENT * 2 + " " * (INIT.size + GAP.size * 2 + MISSED.size)
-    INFO    = "i"
-    WARNING = "!"
-    HAS     = {true => {"+", Colorize::ColorANSI::Green}, false => {"-", Colorize::ColorANSI::Red}}
-    VERBS   = {
-      Explainer::ADDED   => {"+++", Colorize::ColorANSI::Green},
-      Explainer::REMOVED => {"---", Colorize::ColorANSI::Red},
+    LAYOUT_INDENT  = "  "
+    LAYOUT_GAP     = " "
+    LAYOUT_LIST    = ", "
+    LAYOUT_MESSAGE = LAYOUT_INDENT * 2 + " " * (MARK_INIT.size + LAYOUT_GAP.size * 2 + MARK_MISSED.size)
+
+    MARK_INIT    = "##INIT##"
+    MARK_EDIT    = "~~~"
+    MARK_MISSED  = "..."
+    MARK_INFO    = "i"
+    MARK_WARNING = "!"
+    MARK_HAS     = {true => {"+", Colorize::ColorANSI::Green}, false => {"-", Colorize::ColorANSI::Red}}
+    MARK_VERBS   = {
+      Explainer::VERB_ADDED   => {"+++", Colorize::ColorANSI::Green},
+      Explainer::VERB_REMOVED => {"---", Colorize::ColorANSI::Red},
     }
+
+    NOTE_NOTHING      = "(nothing matches)"
+    NOTE_NO_HITS      = "(no rules hit; --misses shows why)"
+    NOTE_UNTRIED      = "(no rules hit or missed)"
+    NOTE_UNCHANGED    = "nothing changed"
+    NOTE_OTHER_CAUSES = "other causes may apply"
 
     def initialize(@paint : Paint = Paint.plain)
     end
@@ -36,7 +31,7 @@ module Ctt::Output
       lines = [] of String
       answer.nodes.each do |found|
         lines << node_heading(found.node)
-        lines << INDENT + @paint.gray(found.explained ? UNTRIED : NO_HITS) if found.names.empty?
+        lines << LAYOUT_INDENT + @paint.gray(found.explained ? NOTE_UNTRIED : NOTE_NO_HITS) if found.names.empty?
         found.names.each { |name| name_lines(found.node, name, lines) }
       end
 
@@ -49,7 +44,7 @@ module Ctt::Output
     end
 
     private def nothing(answer : Answer) : String
-      text = "#{heading(answer.question.selector)}\n#{INDENT}#{@paint.gray(NOTHING)}"
+      text = "#{heading(answer.question.selector)}\n#{LAYOUT_INDENT}#{answer.unreached.try { |why| unreached(why) } || @paint.gray(NOTE_NOTHING)}"
       answer.hint.try do |step|
         return "#{text}\n#{@paint.style(Diagnostics::Diagnostic::HINT, :cyan)} #{NextStepText.render(step)}"
       end
@@ -61,7 +56,6 @@ module Ctt::Output
       @paint.style(label, :light_blue)
     end
 
-    # Each generated ID gray with its slash, so a given one stands out.
     private def node_heading(node : Domain::Node) : String
       chain = [node]
       while owner = chain.first.owner
@@ -78,42 +72,50 @@ module Ctt::Output
       @paint.runs(runs) { |text, generated| generated ? @paint.gray(text) : heading(text) }
     end
 
-    # A note only where no line can say why: no rule adds or sets the name,
-    # or without misses, nothing hit it.
     private def name_lines(node : Domain::Node, name : NameAnswer, lines : Array(String)) : Nil
-      sign, color = HAS[name.has]
-      lines << "#{@paint.style(sign, color)}#{GAP}#{@paint.style(name.name, :magenta)}"
-      # A rule missing on several of its selectors gives its order, location
-      # and reason once, at its first miss.
+      sign, color = MARK_HAS[name.has]
+      lines << "#{@paint.style(sign, color)}#{LAYOUT_GAP}#{@paint.style(name.name, :magenta)}"
       previous = nil.as(Position?)
       name.lines.each do |line|
         lines << case line
-        in HistoryLine then line.standing ? INDENT * 2 + winner(line.entry) : overridden(line.entry)
-        in MissLine    then INDENT * 2 + miss_line(line, line.rule.position == previous)
+        in HistoryLine then line.standing ? LAYOUT_INDENT * 2 + winner(line.entry) : overridden(line.entry)
+        in MissLine    then LAYOUT_INDENT * 2 + miss_line(line, line.rule.position == previous)
         end
 
         previous = line.as?(MissLine).try(&.rule.position)
       end
 
       if !name.declared && name.lines.empty?
-        lines << INDENT * 2 + @paint.gray("(#{node.node_type.keyword} has no #{name.name})")
+        lines << LAYOUT_INDENT * 2 + note({"(", false}, {node.node_type.keyword, true}, {" has no '", false}, {name.name, true}, {"')", false})
       elsif name.rules == 0
-        lines << INDENT * 2 + @paint.gray("(no rule gives #{name.name})")
+        lines << LAYOUT_INDENT * 2 + note({"(no rule gives '", false}, {name.name, true}, {"')", false})
       elsif name.rules.nil? && name.lines.empty?
-        lines << INDENT * 2 + @paint.gray(NO_HITS)
+        lines << LAYOUT_INDENT * 2 + @paint.gray(NOTE_NO_HITS)
       end
+    end
+
+    private def unreached(why : Unreached) : String
+      if node_type = why.node_type
+        return note({"(reaches no node: the tree has no ", false}, {node_type, true}, {"; #{NOTE_OTHER_CAUSES})", false})
+      end
+
+      note({"(reaches no node: no node in the tree has '", false}, {why.attribute.to_s, true}, {"'; #{NOTE_OTHER_CAUSES})", false})
+    end
+
+    private def note(*pieces : {String, Bool}) : String
+      @paint.runs(pieces.to_a) { |text, name| @paint.style(text, :dark_gray, bold: name) }
     end
 
     private def miss_line(miss : MissLine, again : Bool) : String
       rule = miss.rule
 
       if again
-        line = [" " * INIT.size, @paint.gray(MISSED), paths(rule, miss.paths)].join(GAP)
+        line = [" " * MARK_INIT.size, @paint.gray(MARK_MISSED), paths(rule, miss.paths)].join(LAYOUT_GAP)
 
         return [line, warning(expectation(miss.miss))].join('\n')
       end
 
-      line = [order(miss.order), @paint.gray(MISSED), paths(rule, miss.paths), @paint.arrow, location(rule)].join(GAP)
+      line = [order(miss.order), @paint.gray(MARK_MISSED), paths(rule, miss.paths), @paint.arrow, location(rule)].join(LAYOUT_GAP)
 
       [line, reason(rule), warning(expectation(miss.miss))].compact.join('\n')
     end
@@ -124,16 +126,16 @@ module Ctt::Output
 
     private def reason(rule : Syntax::Rule) : String?
       rule.reason.try do |text|
-        MESSAGE + @paint.style(INFO, :cyan, bold: true) + GAP + @paint.style(text, :dark_gray, italic: true)
+        LAYOUT_MESSAGE + @paint.style(MARK_INFO, :cyan, bold: true) + LAYOUT_GAP + @paint.style(text, :dark_gray, italic: true)
       end
     end
 
     private def warning(text : String) : String
-      MESSAGE + @paint.style(WARNING, :yellow, bold: true) + GAP + text
+      LAYOUT_MESSAGE + @paint.style(MARK_WARNING, :yellow, bold: true) + LAYOUT_GAP + text
     end
 
     private def unchanged(entry : Transforming::TraceEntry) : String?
-      warning(@paint.style(UNCHANGED, :dark_gray, italic: true)) if entry.unchanged
+      warning(@paint.style(NOTE_UNCHANGED, :dark_gray, italic: true)) if entry.unchanged
     end
 
     private def order(text : String) : String
@@ -144,14 +146,12 @@ module Ctt::Output
       @paint.runs(failure.segments) { |text, value| @paint.style(text, :dark_gray, bold: value, italic: true) }
     end
 
-    # The inactive selectors gray; plain text has no gray, so it prints only
-    # the active ones.
     private def paths(rule : Syntax::Rule, active : Array(Int32)) : String
       return active_text(rule, active) unless @paint.enabled? || active.empty?
 
       pieces = [] of {String, Bool}
       rule.selectors.each_with_index do |selector, index|
-        pieces << {LIST, !(active.includes?(index - 1) && active.includes?(index))} if index > 0
+        pieces << {LAYOUT_LIST, !(active.includes?(index - 1) && active.includes?(index))} if index > 0
         pieces << {selector.text, !active.includes?(index)}
       end
 
@@ -159,47 +159,44 @@ module Ctt::Output
     end
 
     private def active_text(rule : Syntax::Rule, active : Array(Int32)) : String
-      active.map { |index| rule.selectors[index].text }.join(LIST)
+      active.map { |index| rule.selectors[index].text }.join(LAYOUT_LIST)
     end
 
-    # `+++`, `---`, or `~~~` and the value it set; a value the sheet writes
-    # as a word or a call shows as written: `--- none`, `~~~ empty`.
     private def marker(entry : Transforming::TraceEntry) : String
-      symbol, color = VERBS[entry.verb]? || {EDIT, Colorize::ColorANSI::Yellow}
+      symbol, color = MARK_VERBS[entry.verb]? || {MARK_EDIT, Colorize::ColorANSI::Yellow}
       value = shown(entry, symbol).try { |text| @paint.style(text, :green) }
 
-      [@paint.style(symbol, color), value].compact.join(GAP)
+      [@paint.style(symbol, color), value].compact.join(LAYOUT_GAP)
     end
 
     private def shown(entry : Transforming::TraceEntry, symbol : String) : String?
-      entry.written || (entry.value if symbol == EDIT)
+      entry.written || (entry.value if symbol == MARK_EDIT)
     end
 
     private def winner(entry : Transforming::TraceEntry) : String
-      parts = [order(entry.order || INIT), marker(entry)]
-      rule = entry.rule || return parts.join(GAP)
+      parts = [order(entry.order || MARK_INIT), marker(entry)]
+      rule = entry.rule || return parts.join(LAYOUT_GAP)
 
       parts << paths(rule, entry.paths) << @paint.arrow << location(rule)
 
-      [parts.join(GAP), reason(rule), unchanged(entry)].compact.join('\n')
+      [parts.join(LAYOUT_GAP), reason(rule), unchanged(entry)].compact.join('\n')
     end
 
     private def overridden(entry : Transforming::TraceEntry) : String
       rule = entry.rule
-      verb = VERBS[entry.verb]?.try(&.[0]) || EDIT
-      symbol = [verb, shown(entry, verb)].compact.join(GAP)
-      return @paint.struck(INDENT * 2, [{INIT + GAP + symbol, nil}]) unless rule
+      verb = MARK_VERBS[entry.verb]?.try(&.[0]) || MARK_EDIT
+      symbol = [verb, shown(entry, verb)].compact.join(LAYOUT_GAP)
+      return @paint.struck(LAYOUT_INDENT * 2, [{MARK_INIT + LAYOUT_GAP + symbol, nil}]) unless rule
 
-      arrow = GAP + @paint.arrow + GAP
+      arrow = LAYOUT_GAP + @paint.arrow + LAYOUT_GAP
       selectors = @paint.enabled? || entry.paths.empty? ? rule.text : active_text(rule, entry.paths)
 
       segments = [
-        {"#{entry.order}#{GAP}#{symbol}#{GAP}#{selectors}#{arrow}", nil},
+        {"#{entry.order}#{LAYOUT_GAP}#{symbol}#{LAYOUT_GAP}#{selectors}#{arrow}", nil},
         {rule.position.to_s, rule.position},
       ] of {String, Position?}
 
-      # Only the line is struck: its messages stay readable under it.
-      [@paint.struck(INDENT * 2, segments), reason(rule), unchanged(entry)].compact.join('\n')
+      [@paint.struck(LAYOUT_INDENT * 2, segments), reason(rule), unchanged(entry)].compact.join('\n')
     end
   end
 end

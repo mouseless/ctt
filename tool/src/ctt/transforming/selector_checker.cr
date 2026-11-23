@@ -1,20 +1,14 @@
 module Ctt::Transforming
-  # Checks a rule's selectors against the schema: their node types, and the
-  # attributes their selectors read.
   class SelectorChecker
     ANY_NODE_TYPE = "*"
 
     @node_types : Set(String)
-    # Each `.x` or selectors after `x` meeting a value in a compound naming
-    # no type, once.
     getter warnings = [] of Diagnostics::Diagnostic
 
     def initialize(@schema : Domain::Schema?)
       @node_types = (@schema.try(&.keywords) || [] of String).to_set
     end
 
-    # A pseudo-node, an attribute as a part, steps to the node it holds;
-    # ending a rule's selector, it gives `content`, which isn't built yet.
     def check(rule : Syntax::Rule) : Nil
       rule.selectors.each do |selector|
         selector.compounds.last.pseudo_node.try do |part|
@@ -25,8 +19,6 @@ module Ctt::Transforming
       end
     end
 
-    # The first value the block gives on the node types a rule's selectors
-    # name, every one for a selector naming none.
     def given_on(rule : Syntax::Rule, & : Domain::NodeType -> T?) : T? forall T
       schema = @schema || return nil
       rule.selectors.each do |selector|
@@ -37,8 +29,6 @@ module Ctt::Transforming
       end
     end
 
-    # The node type a rule's selector names, the one its declarations go by:
-    # a block's, the one its attribute holds; `*` names none, after `::x` too.
     def named_type_of(selector : Syntax::Selector) : Domain::NodeType?
       last = selector.compounds.last
       return node_type_of(selector) if last.simple_selectors.any?(Selectors::ItemSelector)
@@ -46,9 +36,6 @@ module Ctt::Transforming
       @schema.try(&.node_type(SelectorChecker.node_type_of(last)))
     end
 
-    # The node type of a selector's node at compound `at`: the one it names, or
-    # for `x::a > *`, the node type `a` holds on `x`'s, one or a list's, and for
-    # `x::a -> *`, the node type `a` points at, or `x`'s parent's, `a` naming it.
     def node_type_of(selector : Syntax::Selector, at : Int32 = selector.compounds.size - 1) : Domain::NodeType?
       schema = @schema || return nil
       compound = selector.compounds[at]
@@ -63,8 +50,6 @@ module Ctt::Transforming
       reached(owner, field, compound.combinator).try { |reached| schema.node_types[reached]? }
     end
 
-    # The node type a combinator reaches from `owner`'s `field`: what it holds,
-    # what it points at, or, with a space, nothing in particular.
     private def reached(owner : Domain::NodeType, field : String, combinator : Syntax::Child) : String?
       owner.held(field)
     end
@@ -77,8 +62,6 @@ module Ctt::Transforming
       nil
     end
 
-    # `x::a -> *` crosses `x`'s parent when `a` names its node type, as it
-    # crosses a ref; no other combinator steps up.
     private def parent(
       schema : Domain::Schema,
       owner : Domain::NodeType,
@@ -119,8 +102,6 @@ module Ctt::Transforming
       compound.find(Selectors::TypeSelector).try(&.name) || ANY_NODE_TYPE
     end
 
-    # A selector's node types, attributes and `::` steps; a call's too,
-    # `select(child.marked)`, as a rule's.
     def check_selector(selector : Syntax::Selector) : Nil
       selector.compounds.each_with_index do |compound, at|
         check_node_types(compound.simple_selectors)
@@ -129,8 +110,6 @@ module Ctt::Transforming
       end
     end
 
-    # `x::a`: `a` is an attribute of `x`'s node type or, for a node of any type,
-    # of some node type.
     private def check_step(selector : Syntax::Selector, at : Int32) : Nil
       part = selector.compounds[at].pseudo_node || return
       schema = @schema || return
@@ -142,7 +121,6 @@ module Ctt::Transforming
       raise UnknownAttributeError.new(part.position, node_type.keyword, part.name, node_type.attribute_names)
     end
 
-    # `x::a`, `a` an attribute of `x`'s node type, or its parent's.
     private def step?(
       schema : Domain::Schema,
       node_type : Domain::NodeType,
@@ -155,10 +133,6 @@ module Ctt::Transforming
       !schema.parent(node_type, name).nil?
     end
 
-    # `class.entty`, `class[rnk]`: a selector's attribute is the compound's
-    # node type's, or the ID, which every node has; one naming no node type
-    # skips nodes lacking it, and warns on each node type where it meets a
-    # value, which it skips too.
     private def check_attributes(compound : Syntax::Compound) : Nil
       schema = @schema || return
       named = SelectorChecker.node_type_of(compound)
@@ -169,14 +143,12 @@ module Ctt::Transforming
       compound.simple_selectors.each do |simple_selector|
         schema.node_types.each_value do |node_type|
           error = value_error(node_type, simple_selector, " on #{node_type.keyword}") || next
-          warning = error.diagnostic.copy_with(severity: Diagnostics::Diagnostic::WARNING)
+          warning = error.diagnostic.copy_with(severity: Diagnostics::Diagnostic::SEVERITY_WARNING)
           @warnings << warning unless @warnings.includes?(warning)
         end
       end
     end
 
-    # Selectors nested in `.x(...)` or `[x ...]` read the node `x` holds or
-    # points at, so they're checked against its node type.
     private def check_attributes(
       schema : Domain::Schema,
       node_type : Domain::NodeType,
@@ -203,8 +175,6 @@ module Ctt::Transforming
       end
     end
 
-    # `.x` on primitive data, or selectors after `x` on any value; `on` names
-    # the node type, in a warning.
     private def value_error(
       node_type : Domain::NodeType,
       simple_selector : Selectors::ExtensionSelector,
@@ -228,7 +198,6 @@ module Ctt::Transforming
       SelectorOnValueError.new(simple_selector.simple_selectors.first.position, simple_selector.name, held + on, list)
     end
 
-    # Any other selector reads no attribute's value.
     private def value_error(
       node_type : Domain::NodeType,
       simple_selector : Selectors::SimpleSelector,
@@ -236,8 +205,6 @@ module Ctt::Transforming
     ) : Nil
     end
 
-    # The node type of the node `node_type`'s attribute `name` holds or points at, or
-    # of its parent, the shadow attribute named after it.
     private def related(node_type : Domain::NodeType, name : String) : Domain::NodeType?
       field = node_type.field(name) || return @schema.try(&.parent(node_type, name))
       reached = node_type.held(field) || node_type.references[field]? || return nil

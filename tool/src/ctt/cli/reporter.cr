@@ -1,7 +1,5 @@
 module Ctt
   class CLI
-    # What a run prints: to the output and error streams, styled for a
-    # terminal, or gathered in one document for `--format`.
     class Reporter
       ENV_LINK_FORMAT = "CTT_HYPERLINK"
       ENV_NO_COLOR    = "NO_COLOR"
@@ -20,11 +18,9 @@ module Ctt
                   else                            io.tty? && ENV["TERM"]? != "dumb" && !ENV.has_key?(ENV_NO_COLOR)
                   end
 
-        Output::Paint.new(enabled, Path[@cwd], ENV[ENV_LINK_FORMAT]? || Output::Paint::DEFAULT_LINK)
+        Output::Paint.new(enabled, Path[@cwd], ENV[ENV_LINK_FORMAT]? || Output::Paint::LINK_DEFAULT)
       end
 
-      # The document with `code`, or, printing text, the text the block
-      # prints.
       def done(code : Int32, & : -> Nil) : Int32
         @document.try { |document| return finish(document, code) }
         yield
@@ -44,10 +40,9 @@ module Ctt
         fail(errors.join('\n') { |error| Output::DiagnosticText.render(error.diagnostic, paint) })
       end
 
-      # In prod warnings are errors, and the run stops.
       def report(warnings : Array(Diagnostics::Diagnostic)) : Bool
         warnings.each do |warning|
-          shown = @options.prod? ? warning.copy_with(severity: Diagnostics::Diagnostic::ERROR) : warning
+          shown = @options.prod? ? warning.copy_with(severity: Diagnostics::Diagnostic::SEVERITY_ERROR) : warning
           next @document.try(&.diagnostic(shown)) if @document
 
           @errors.puts Output::DiagnosticText.render(shown, paint(@errors))
@@ -56,7 +51,6 @@ module Ctt
         !@options.prod? || warnings.empty?
       end
 
-      # "parse 0.4 ms, prepare 0.3 ms, run 0.1 ms, write 0.2 ms"
       def timings(stages : Hash(String, Time::Span)) : Nil
         return unless @options.timings?
 

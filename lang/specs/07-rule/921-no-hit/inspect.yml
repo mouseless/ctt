@@ -1,4 +1,4 @@
-- command: cttt inspect source 'main.ctts:33:3' --misses
+- command: cttt inspect source 'main.ctts:34:3' --misses
   expected:
   - nodes:
     - node: Hit
@@ -31,7 +31,7 @@
           value: true
     - node: Other
       names: []
-- command: cttt inspect source 'main.ctts:25:3' --misses 'parent#other'
+- command: cttt inspect source 'main.ctts:26:3' --misses 'parent#other'
   expected:
   - nodes:
     - node: Hit
@@ -49,3 +49,38 @@
         - action: edit
           result: missed
           expected: "expected ID to be #hit but it is #other"
+- command: cttt inspect source 'main.ctts:34:3' --misses --limit 1
+  match: exact
+  expected:
+  - target: source
+    selector: main.ctts:34:3
+    id: false
+    misses: true
+    nodes:
+    - node: Hit
+      type: parent
+      names:
+      - name: flag
+        has: true
+        declared: true
+        history:
+        - standing: false
+          action: edit
+          result: missed
+          expected: "expected ID to be #missing but it is #hit"
+          paths: [0]
+          rule:
+            file: main.ctts
+            line: 34
+            column: 3
+            order: M~B+0000
+            selectors: [parent#missing]
+            reason: null
+    truncated: true
+    hint: null
+- command: cttt inspect source 'parent' --misses 'parent['
+  error:
+    file: misses-selector
+    line: 1
+    column: 8
+    message: expected a name, found end of file

@@ -1,0 +1,7 @@
+expected:
+- code: empty-block
+  file: main.ctts
+  line: 13
+  column: 3
+  severity: warning
+  message: "'parent#ordr' has an empty block"

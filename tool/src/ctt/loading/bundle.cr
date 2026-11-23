@@ -1,7 +1,6 @@
 require "../diagnostics/collecting"
 
 module Ctt::Loading
-  # Everything an entry sheet reads, in require order.
   class Bundle
     include Diagnostics::Collecting
 
@@ -11,7 +10,6 @@ module Ctt::Loading
     getter settings = [] of {Syntax::Setting, Path}
     getter sources = [] of {Syntax::Source, Path}
     getter exports = [] of Syntax::Export
-    # What parsing skipped, as warnings.
     getter warnings = [] of Diagnostics::Diagnostic
     getter sheet_count = 0
     getter parse_time = Time::Span.zero

@@ -97,12 +97,9 @@ describe "cttt run" do
     actual.output.should eq("wrote .ctt/source.json\n")
   end
 
-  # Windows has no umask and no group permissions.
   {% unless flag?(:win32) %}
     it "creates files the group can write, so people sharing a project can rerun it" do
       cwd = project_from("13-export/001-export-tree")
-      # cttt asks for 0o666 and the umask decides; a shared setup uses 002, while
-      # CI runners default to 022.
       umask = LibC.umask(0o002)
 
       begin
@@ -118,8 +115,6 @@ describe "cttt run" do
 
   it "reports a file it can't write at its export, instead of crashing" do
     cwd = project_from("13-export/001-export-tree")
-    # A folder where the file goes fails on every OS, while Windows ignores a
-    # read-only folder's mode; the reason is the OS's own words.
     Dir.mkdir_p(cwd / ".ctt" / "source.json")
 
     actual = cli([] of String, cwd)

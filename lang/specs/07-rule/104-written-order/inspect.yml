@@ -1,0 +1,11 @@
+- command: cttt inspect source 'main.ctts:13:3'
+  expected:
+  - nodes:
+    - node: Before
+      names:
+      - name: flag
+        history:
+        - standing: true
+          action: edit
+          result: applied
+          value: false

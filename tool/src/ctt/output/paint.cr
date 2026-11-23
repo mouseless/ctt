@@ -2,14 +2,14 @@ require "colorize"
 require "uri"
 
 module Ctt::Output
-  # Styles text for a terminal, or leaves it plain: strikethrough becomes
-  # `X … X` and links disappear.
   class Paint
-    DEFAULT_LINK = "file://{host}{path}"
+    LINK_DEFAULT = "file://{host}{path}"
+
     STRIKE_OPEN  = "X "
     STRIKE_CLOSE = " X"
-    ARROW        = "→"
-    PLAIN_ARROW  = "->"
+
+    ARROW       = "→"
+    ARROW_PLAIN = "->"
 
     def self.plain : Paint
       new(false, Path[Dir.current])
@@ -17,12 +17,11 @@ module Ctt::Output
 
     getter? enabled : Bool
 
-    def initialize(@enabled : Bool, @base : Path, @link_format : String = DEFAULT_LINK)
+    def initialize(@enabled : Bool, @base : Path, @link_format : String = LINK_DEFAULT)
     end
 
-    # Plain output stays ASCII.
     def arrow : String
-      @enabled ? ARROW : PLAIN_ARROW
+      @enabled ? ARROW : ARROW_PLAIN
     end
 
     def style(
@@ -43,8 +42,6 @@ module Ctt::Output
       styled.toggle(true).to_s
     end
 
-    # Pieces of text, each run of pieces sharing a flag joined and styled
-    # as one.
     def runs(pieces : Array({String, Bool}), & : String, Bool -> String) : String
       pieces.chunk_while { |one, other| one[1] == other[1] }.join do |run|
         yield run.join(&.[0]), run.first[1]
@@ -71,15 +68,12 @@ module Ctt::Output
       "\e]8;;#{url}\e\\#{shown}\e]8;;\e\\"
     end
 
-    # A file's line, counted from 1, as it reads; none when it doesn't.
     def source_line(file : String, line : Int32) : String?
       File.read_lines((@base / file).expand)[line - 1]?.try(&.chomp('\r'))
     rescue File::Error | IO::Error
       nil
     end
 
-    # A file's path as a URL writes it: `/` between parts, and one before a
-    # Windows drive, `/D:/a/main.ctts`.
     private def url_path(file : String) : String
       path = (@base / file).expand
       return URI.encode_path(path.to_s) unless drive = path.drive
@@ -87,8 +81,6 @@ module Ctt::Output
       "/#{drive}#{URI.encode_path(path.to_posix.to_s.lchop(drive.to_s))}"
     end
 
-    # Plain output puts the opening `X ` inside the indent, so the line stays
-    # aligned with its neighbours.
     def struck(indent : String, segments : Array({String, Position?})) : String
       return indent[...-STRIKE_OPEN.size] + STRIKE_OPEN + segments.join(&.[0]) + STRIKE_CLOSE unless @enabled
 

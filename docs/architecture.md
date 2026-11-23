@@ -56,17 +56,17 @@ main.ctts ─▶ Bundle ─┬─▶ Settings ──┬─▶ Compiler ─▶ Pr
 A tokenizer turns a sheet into tokens, and parsers turn the tokens into a
 `Sheet`: at-rules holding rules, selectors and declarations.
 
-Nesting ends with parsing. The parsers return a flat list of rules in written
-order, a nested rule's selectors joined to its parent's, so nothing after Parse
-knows about nesting. A node's `{ ... }` is a rule of its own on the node its
-attribute holds, and a rule's declarations split around it, so each counts where
-it's written:
+Nesting ends with parsing. The parsers return a flat list of rules, one per rule
+written, a nested rule's selectors joined to its parent's, so nothing after
+Parse knows about nesting. A node's `{ ... }` is a rule of its own on the node
+its attribute holds. A rule keeps all its declarations, each counting where it's
+written, and one holding only nested rules is marked so:
 
 ```text
-class {                             class { rank: 1; ui-route: {}; }
+class {                             class { rank: 1; ui-route: {}; note: "y"; }
   rank: 1;                          class::ui-route > * { path: "x"; }
   ui-route: { path: "x"; }    ─▶    class > method { dangerous: true; }
-  > method { dangerous: true; }     class { note: "y"; }
+  > method { dangerous: true; }
   note: "y";
 }
 ```
@@ -127,8 +127,9 @@ key the node's ID, so selectors, IDs and child steps treat it as any list, and
 only the export turns it back into an object keyed by ID. A hash of values or
 marks stays an object throughout.
 
-`Compiler` checks every rule against the schema and turns each declaration
-into a `Step`, placed by its order, then sorts the steps into a `Program`:
+`Compiler` checks every rule against the schema and turns each declaration into
+a `Step`, placed by its order, then by where it's written, its at-rule's block
+first, then its line, and sorts the steps into a `Program`:
 
 ```text
 class#order { note: "sold"; }   ─▶   Step: edit note on what class#order finds, M~B+0000

@@ -1,14 +1,11 @@
 require "./registered_parser"
 
 module Ctt::Parsing
-  # `<subtype-selector>`: `#x`, `.x`, `[x]` or a pseudo-extension, `:x`;
-  # and `<subtype-selectors>`, one or more of them.
   class SubtypeSelectorParser
     include RegisteredParser
 
     ATTR = "attr"
 
-    # The language's own pseudo-extensions taking no argument, not built yet.
     UNBUILT_PSEUDO = {"root", "scope", "first-child", "last-child", "only-child"}
 
     def start? : Bool
@@ -31,8 +28,6 @@ module Ctt::Parsing
       return Selectors::IdSelector.new(name.text, marker.position, name.exact) if marker.kind.hash?
       return Selectors::ExtensionSelector.new(name.text, marker.position) unless cursor.attached?(TokenKind::LeftParen)
 
-      # `.ui-route([path="orders"])`, short for `[ui-route[path="orders"]]`:
-      # the child node passing every selector.
       simple_selectors = cursor.parenthesized(name.text) { parse_subtype_selectors }
 
       Selectors::AttributeNodeSelector.new(
@@ -43,7 +38,6 @@ module Ctt::Parsing
       )
     end
 
-    # `<subtype-selectors>`
     def parse_subtype_selectors : Array(Selectors::SimpleSelector)
       simple_selectors = [] of Selectors::SimpleSelector
       while start?
@@ -53,8 +47,6 @@ module Ctt::Parsing
       simple_selectors
     end
 
-    # `<pseudo-extension>`: `:attr(...)`, the long form of brackets, or a
-    # node type's name, short for `:source-type()`; others come later.
     private def parse_pseudo_extension(marker : Token, name : Token) : Selectors::SimpleSelector
       if cursor.attached?(TokenKind::LeftParen)
         raise Diagnostics::NotSupportedError.new(marker.position, ":#{name.text}()") unless name.text == ATTR

@@ -6,7 +6,6 @@ module Ctt::Parsing
   sheet_error AfterSelectorError < Diagnostics::SyntaxError, found : String,
     message: "unexpected #{found} after the selector"
   sheet_error BracketListError, message: "a list takes no brackets; separate its values with commas"
-  # `@source { flag: true; }`
   sheet_error DeclarationOutsideRuleError < Diagnostics::SyntaxError, message: "a declaration goes in a rule's block"
   sheet_error DefaultAfterOrderError < Diagnostics::SyntaxError, message: "'!default' goes before the order"
   sheet_error DefaultPlacementError < Diagnostics::SyntaxError,
@@ -22,22 +21,16 @@ module Ctt::Parsing
 
   sheet_error ExportPathEmptyPartError < InvalidExportPathError, path : String,
     message: "'#{path}' has an empty part"
-  # `""` or a folder, `out/`.
   sheet_error ExportPathFileError < InvalidExportPathError, path : String, message: "'#{path}' names no file"
   sheet_error ExportPathGlobError < InvalidExportPathError, path : String,
     message: "'#{path}' is a glob; an export writes one file"
   sheet_error ExportPathOutsideError < InvalidExportPathError, path : String, message: "'#{path}' leaves out-dir"
-  # A `.` part: leading, as `./a.json`, or further in, as `a/./b.json`.
   sheet_error ExportPathDotError < InvalidExportPathError, path : String, leading : Bool,
     message: leading ? "'#{path}' starts with './'; out-dir is where every path starts" : "'#{path}' has a '.' part"
-  # `&class`
   sheet_error TypeAfterAmpersandError < Diagnostics::SyntaxError, node_type : String,
     message: "write the type before '&', '#{node_type}&', not '&#{node_type}'"
-  # `class { method& { } }`: `&` pastes `class`, so the compound selector would
-  # hold two type selectors.
   sheet_error TypeOnParentTypeError < Diagnostics::SyntaxError, parent : String, node_type : String,
     message: "'#{parent}' names a node type already; '#{node_type}&' can't add one"
-  # `!global derived`
   sheet_error GlobalOrderNameError < Diagnostics::SyntaxError, message: "a global order takes only an offset"
   sheet_error MissingOrderError < Diagnostics::SyntaxError, message: "expected an order after '!'"
   sheet_error NameAfterMarkerError < Diagnostics::SyntaxError, marker : String,
@@ -52,7 +45,6 @@ module Ctt::Parsing
   sheet_error OffsetLastError < Diagnostics::SyntaxError, message: "an offset ends an order"
   sheet_error OptionalAfterOrderError < Diagnostics::SyntaxError, message: "'!optional' goes before the order"
   sheet_error OptionalPlacementError < Diagnostics::SyntaxError, message: "'!optional' goes on at-rules and rules"
-  # `!derived override infra`
   sheet_error OrderNamesError < Diagnostics::SyntaxError, message: "an order takes a tier and a level at most"
   sheet_error OrderOutOfBoundsError, word : String,
     message: "'#{word}' is past the level's bounds, " \

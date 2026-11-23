@@ -2,16 +2,13 @@ require "./token_nonterminals"
 require "./registered_parser"
 
 module Ctt::Parsing
-  # `@source { ... }`, `@map` and `@target`: an at-rule's rules, after an
-  # order. One cttt doesn't build yet, `@map` or `@target`, is still parsed,
-  # so its syntax errors show, then skipped with a warning.
   class RulesParser
     include RegisteredParser
     include TokenNonterminals
 
     def parse : Syntax::Target?
       at_rule = cursor.advance
-      built = at_rule.text == SheetParser::SOURCE
+      built = at_rule.text == SheetParser::AT_RULE_SOURCE
       recovery.skipped(at_rule.position, at_rule.text) unless built
       order, default, optional = read_suffix
       recovery.keeping { raise DefaultPlacementError.new(at_rule.position) if default }

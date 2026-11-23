@@ -34,7 +34,6 @@ describe "cttt diagnostics" do
 
     actual = cli(["--color", "always"], cwd)
 
-    # A URL's path: `/` between parts, and one before a Windows drive.
     path = (cwd / "main.ctts").to_posix.to_s
     path = "/#{path}" unless path.starts_with?('/')
     actual.errors.should start_with("\e]8;;vscode://file#{path}:4:3\e\\")

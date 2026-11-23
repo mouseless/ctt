@@ -1,7 +1,6 @@
 require "./function"
 
 module Ctt::Functions
-  # `remove("Sale")`; a node lacking the list keeps lacking it.
   struct Remove < ListFunction
     NAME = "remove"
 
@@ -32,9 +31,6 @@ module Ctt::Functions
       end
     end
 
-    # The nodes a call gives that the list can't take, as a message names
-    # them: on a list of values any, "a node" for a selector naming no type;
-    # on a list of nodes, a node type it names other than the items'.
     private def foreign(
       call : Syntax::Value,
       items : Array(String),
@@ -47,7 +43,6 @@ module Ctt::Functions
       given.try { |keyword| Domain::Naming.article(keyword) }
     end
 
-    # For a list of nodes.
     def nodes(call : Syntax::Value, scope : Domain::Node, ampersand : Domain::Node) : Array(Domain::Node)
       call.args.flat_map { |argument| Functions.nodes(argument, scope, ampersand) }
     end
@@ -57,7 +52,7 @@ module Ctt::Functions
     end
 
     def verb : String
-      Output::Explainer::REMOVED
+      Output::Explainer::VERB_REMOVED
     end
   end
 end

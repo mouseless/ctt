@@ -2,8 +2,6 @@ require "option_parser"
 
 module Ctt
   class CLI
-    # The command line's options, read, then checked once the command is
-    # known.
     class Options
       MODE_DEV     = "development"
       MODE_PROD    = "production"
@@ -35,7 +33,6 @@ module Ctt
 
       getter parser : OptionParser
       getter positionals = [] of String
-      # The options only one command takes, as given.
       getter scoped = [] of String
       getter libs = [] of String
       getter search : String?
@@ -63,14 +60,11 @@ module Ctt
         @parser.parse(args)
       end
 
-      # The mode, then `--agent`'s preset, which help reads too.
       def check_mode : Nil
         @mode = MODE_ALIASES[@mode]? || @mode
         check_choice("--mode", "mode", @mode, [MODE_DEV, MODE_PROD])
         return unless for_agent?
 
-        # What the command line didn't say: YAML, the cheapest to read, and
-        # no colour codes.
         @format ||= FORMAT_YAML
         @color ||= COLOR_NEVER
       end

@@ -3,15 +3,18 @@ module Ctt::Parsing
     COMMENT_OPEN  = "/*"
     COMMENT_CLOSE = "*/"
     COMMENT_LINE  = "//"
-    QUOTE         = '"'
-    BACKTICK      = '`'
-    ESCAPE        = '\\'
-    AT            = '@'
-    DASH          = '-'
-    ORDER_MARK    = '!'
-    ORDER_ENDS    = {'{', '}', ';', '!', '\n'}
-    JSON_OPEN     = '{'
-    JSON_CLOSE    = '}'
+
+    CHAR_QUOTE    = '"'
+    CHAR_BACKTICK = '`'
+    CHAR_ESCAPE   = '\\'
+    CHAR_AT       = '@'
+    CHAR_DASH     = '-'
+
+    ORDER_MARK = '!'
+    ORDER_ENDS = {'{', '}', ';', '!', '\n'}
+
+    JSON_OPEN  = '{'
+    JSON_CLOSE = '}'
 
     def initialize(source : String, @file : String)
       @chars = source.chars
@@ -23,8 +26,6 @@ module Ctt::Parsing
       @line_comment = false
     end
 
-    # A mistake reading the sheet, an unclosed string or comment, say: the
-    # sheet ends there.
     getter ended : Diagnostics::SheetError? = nil
 
     def tokens : Array(Token)
@@ -46,8 +47,6 @@ module Ctt::Parsing
       result << Token.new(TokenKind::EndOfFile, "", error.position, true, nil)
     end
 
-    # A comment on the line of the token before it is a side note, never the
-    # next token's.
     private def skip_space : Nil
       @spaced = false
       @comment = nil
@@ -89,7 +88,6 @@ module Ctt::Parsing
       @line_comment = false
     end
 
-    # Consecutive ones join into one comment, by a space.
     private def read_line_comment : Nil
       COMMENT_LINE.size.times { advance }
       text = String.build do |io|
@@ -108,10 +106,10 @@ module Ctt::Parsing
       start = position
       char = peek
       return token(TokenKind::EndOfFile, "", start) unless char
-      return token(TokenKind::Name, read_name, start) if char.ascii_lowercase? || char == ESCAPE
-      return token(TokenKind::AtKeyword, read_at_keyword, start) if char == AT && peek(1).try(&.ascii_lowercase?)
-      return token(TokenKind::Text, read_text(start, QUOTE), start) if char == QUOTE
-      return token(TokenKind::Name, read_text(start, BACKTICK), start, exact: true) if char == BACKTICK
+      return token(TokenKind::Name, read_name, start) if char.ascii_lowercase? || char == CHAR_ESCAPE
+      return token(TokenKind::AtKeyword, read_at_keyword, start) if char == CHAR_AT && peek(1).try(&.ascii_lowercase?)
+      return token(TokenKind::Text, read_text(start, CHAR_QUOTE), start) if char == CHAR_QUOTE
+      return token(TokenKind::Name, read_text(start, CHAR_BACKTICK), start, exact: true) if char == CHAR_BACKTICK
       return token(TokenKind::CustomProperty, read_custom_property, start) if custom_property_start?
       return token(TokenKind::Number, read_number, start) if number_start?
       return token(TokenKind::Order, read_order, start) if char == ORDER_MARK
@@ -123,48 +121,44 @@ module Ctt::Parsing
       token(Symbols::TABLE[symbol], symbol, start)
     end
 
-    # `@source`
     private def read_at_keyword : String
       advance
 
-      "#{AT}#{read_name}"
+      "#{CHAR_AT}#{read_name}"
     end
 
     private def number_start? : Bool
       char = peek || return false
 
-      char.ascii_number? || (char == DASH && !!peek(1).try(&.ascii_number?))
+      char.ascii_number? || (char == CHAR_DASH && !!peek(1).try(&.ascii_number?))
     end
 
-    # `--base-namespace`
     private def custom_property_start? : Bool
-      peek == DASH && peek(1) == DASH && !!peek(2).try { |char| char.ascii_lowercase? || char == ESCAPE }
+      peek == CHAR_DASH && peek(1) == CHAR_DASH && !!peek(2).try { |char| char.ascii_lowercase? || char == CHAR_ESCAPE }
     end
 
     private def read_custom_property : String
       2.times { advance }
 
-      "#{DASH}#{DASH}#{read_name}"
+      "#{CHAR_DASH}#{CHAR_DASH}#{read_name}"
     end
 
     private def read_name : String
       String.build do |io|
         read_segment(io)
-        while peek == DASH
-          dashes = peek(1) == DASH ? 2 : 1
-          break unless peek(dashes).try { |char| char.ascii_lowercase? || char.ascii_number? || char == ESCAPE }
+        while peek == CHAR_DASH
+          dashes = peek(1) == CHAR_DASH ? 2 : 1
+          break unless peek(dashes).try { |char| char.ascii_lowercase? || char.ascii_number? || char == CHAR_ESCAPE }
 
-          dashes.times { io << DASH; advance }
+          dashes.times { io << CHAR_DASH; advance }
           read_segment(io)
         end
       end
     end
 
-    # `\` makes the next character part of the name, whatever it is, as in
-    # CSS: `order\.line` is the name `order.line`.
     private def read_segment(io : IO) : Nil
       while (char = peek)
-        if char == ESCAPE && (escaped = peek(1))
+        if char == CHAR_ESCAPE && (escaped = peek(1))
           advance
           char = escaped
         elsif !(char.ascii_lowercase? || char.ascii_number?)
@@ -176,7 +170,6 @@ module Ctt::Parsing
       end
     end
 
-    # An order runs from '!' to the end of its clause; `OrderText.parse` splits it.
     private def read_order : String
       advance
       String.build do |io|
@@ -187,11 +180,10 @@ module Ctt::Parsing
       end
     end
 
-    # `12`, `-3`, `1.5`.
     private def read_number : String
       String.build do |io|
-        if peek == DASH
-          io << DASH
+        if peek == CHAR_DASH
+          io << CHAR_DASH
           advance
         end
 
@@ -211,8 +203,6 @@ module Ctt::Parsing
       end
     end
 
-    # A '{' whose first token is a string opens JSON, read whole to its
-    # matching '}' and parsed later; no other block starts with a string.
     private def json_start? : Bool
       return false unless peek == JSON_OPEN
 
@@ -221,7 +211,7 @@ module Ctt::Parsing
         offset += 1
       end
 
-      peek(offset) == QUOTE
+      peek(offset) == CHAR_QUOTE
     end
 
     private def read_json(start : Position) : String
@@ -229,7 +219,7 @@ module Ctt::Parsing
       String.build do |io|
         loop do
           char = peek || raise UnclosedError.new(start, "{")
-          if char == QUOTE
+          if char == CHAR_QUOTE
             io << read_quoted
             next
           end
@@ -243,27 +233,25 @@ module Ctt::Parsing
       end
     end
 
-    # A JSON string as written, escapes and quotes included.
     private def read_quoted : String
       String.build do |io|
-        io << QUOTE
+        io << CHAR_QUOTE
         advance
-        until peek == QUOTE
+        until peek == CHAR_QUOTE
           char = peek || return io.to_s
           io << char
           advance
-          if char == ESCAPE && (escaped = peek)
+          if char == CHAR_ESCAPE && (escaped = peek)
             io << escaped
             advance
           end
         end
 
-        io << QUOTE
+        io << CHAR_QUOTE
         advance
       end
     end
 
-    # A string, or a name between backticks, as the tree writes it: `` `List<T>` ``.
     private def read_text(start : Position, closing : Char) : String
       advance
       text = String.build do |io|
@@ -272,7 +260,7 @@ module Ctt::Parsing
           raise UnclosedStringError.new(start) if char.nil? || char == '\n'
 
           advance
-          if char == ESCAPE
+          if char == CHAR_ESCAPE
             io << (peek || raise UnclosedStringError.new(start))
             advance
           else

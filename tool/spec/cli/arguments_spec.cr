@@ -135,7 +135,6 @@ describe "cttt arguments" do
 
     actual = cli(["--version"], cwd)
 
-    # The version shard.yml gives, not the constant, so the two can't drift.
     shard = File.read(Path[__DIR__].parent.parent / "shard.yml")
 
     actual.code.should eq(0)

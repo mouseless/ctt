@@ -2,8 +2,6 @@ require "./token_nonterminals"
 require "./registered_parser"
 
 module Ctt::Parsing
-  # `<value>`: an item, `auto`, `none`, `empty` or a call, and a call's
-  # arguments.
   class ValueParser
     include RegisteredParser
     include TokenNonterminals
@@ -15,8 +13,6 @@ module Ctt::Parsing
       "empty" => Syntax::ValueKind::Empty,
     }
 
-    # Calls with a railroad of their own, each by its parser; any other is
-    # `<call>`.
     @own_calls : Hash(String, Proc(Token, Syntax::Value))
 
     def initialize(@parsers : ParserRegistry)
@@ -37,7 +33,6 @@ module Ctt::Parsing
       item
     end
 
-    # Values cttt doesn't build yet: function calls and JSON.
     private def unbuilt(token : Token) : Nil
       raise BracketListError.new(token.position) if token.kind.left_bracket?
 
@@ -54,8 +49,6 @@ module Ctt::Parsing
       raise Diagnostics::NotSupportedError.new(token.position, "#{token.text}()")
     end
 
-    # `<call>`, `remove("Sale")`: a built function and its arguments, or a
-    # call with a railroad of its own.
     private def parse_call : Syntax::Value
       name = cursor.advance
       @own_calls[name.text]?.try { |parse| return parse.call(name) }
@@ -66,8 +59,6 @@ module Ctt::Parsing
       Syntax::Value.new(Syntax::ValueKind::Call, name.text, name.position, arguments)
     end
 
-    # `<attr>`: `attr(name)`, its fallback after a comma; `of` isn't built
-    # yet.
     private def parse_attr(name : Token) : Syntax::Value
       arguments = cursor.parenthesized(name.text) do
         attribute = @parsers.token.name
@@ -85,8 +76,6 @@ module Ctt::Parsing
 
     OF = "of"
 
-    # One of a function's arguments: an item, or a call it takes; `auto`,
-    # `none`, `empty` and any other call stand alone.
     private def parse_argument(function : Functions::Function) : Syntax::Value
       token = cursor.current
       if call_ahead? && !function.calls.includes?(token.text) && Functions::DESIGNED.includes?(token.text)

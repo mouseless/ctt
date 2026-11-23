@@ -1,12 +1,5 @@
 module Ctt::Domain
-  # The child nodes of a JSON tree holding an ID another child node of their
-  # node holds, as a ref ID names one node, and each hash key on a node type
-  # declaring no ID.
-  #
-  # It walks every node of a dump-sized tree, so it yields its child nodes
-  # rather than collecting them, and files IDs only where a node has some.
   class TreeIdCheck
-    # `holder`: the attribute holding the first, nil in the same list.
     record Duplicate, field : String, id : String, holder : String?
     record Keyless, node_type : String, key : String
 
@@ -47,8 +40,6 @@ module Ctt::Domain
       value.as_h?.try &.each_key { |key| keyless << Keyless.new(Naming.kebab(child.name), key) }
     end
 
-    # Each child node with its ID: a hash's key, on a node type declaring
-    # one, or the ID the node holds.
     private def held(node_type : NodeType, field : String, value : JSON::Any, child : NodeType, & : Hash(String, JSON::Any), String? ->) : Nil
       if node_type.hash?(field)
         value.as_h?.try &.each { |key, item| item.as_h?.try { |node| yield node, child.id_field && key } }

@@ -1,0 +1,14 @@
+/* CASE: A rule with an empty block warns, never hitting. */
+
+@import source schema "../../source.schema.json";
+
+@source tree {
+  "parents": [
+    { "id": "Order" }
+  ]
+}
+
+@source {
+  parent#order { flag: true; }
+  parent#ordr {}   /* a typo, but it does nothing */
+}

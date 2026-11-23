@@ -1,20 +1,14 @@
 require "./registered_parser"
 
 module Ctt::Parsing
-  # `<block>`, a rule's or a node's `{ ... }`: declarations, nested rules and
-  # nodes' blocks, each a rule of its own, and `@error`, not built yet.
   class BlockParser
     include RegisteredParser
 
     ERROR = "@error"
 
-    # Into `rules` as written: `rule` takes its declarations up to a nested
-    # rule or a node's block, each a rule of its own, and a copy of it those
-    # after, so each counts where it stands.
     def parse(rule : Syntax::Rule, rules : Array(Syntax::Rule)) : Nil
       open = cursor.expect(TokenKind::LeftBrace)
       rules << rule
-      segment = rule.as(Syntax::Rule?)
       recovery.statements(open) do
         next if cursor.accept?(TokenKind::Semicolon)
 
@@ -22,23 +16,13 @@ module Ctt::Parsing
           raise Diagnostics::NotSupportedError.new(cursor.current.position, cursor.current.text)
         end
 
-        if @parsers.declaration.rule_ahead?
-          rules.concat(@parsers.rule.parse(rule))
-          next segment = nil
-        end
+        next rules.concat(@parsers.rule.parse(rule)) if @parsers.declaration.rule_ahead?
 
         declaration = @parsers.declaration.parse
-        unless segment
-          segment = rule.copy_with(declarations: [] of Syntax::Declaration)
-          rules << segment
-        end
-
-        segment.declarations << declaration
+        rule.declarations << declaration
         next unless declaration.value.kind.block?
 
         parse(node_rule(rule, declaration), rules)
-        segment = nil
-        # `a: { ... }, { ... }`, a list's items, each a value of its own.
         while cursor.accept?(TokenKind::Comma)
           declaration.values << @parsers.declaration.parse_next_node
           parse(node_rule(rule, declaration), rules)
@@ -46,8 +30,6 @@ module Ctt::Parsing
       end
     end
 
-    # A node's `{ ... }`, a rule of its own on the node its attribute holds,
-    # in a list the item it adds.
     private def node_rule(rule : Syntax::Rule, declaration : Syntax::Declaration) : Syntax::Rule
       held = rule.selectors.map(&.holding(declaration.property, cursor.current.position))
       orders = rule.orders + [declaration.order].compact

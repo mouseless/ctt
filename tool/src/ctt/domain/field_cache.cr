@@ -1,6 +1,4 @@
 module Ctt::Domain
-  # The fields a node type found by name, kept beside it: a copy starts its
-  # own, and two node types alike stay equal whatever each has found.
   class FieldCache
     getter found = {} of String => String?
 

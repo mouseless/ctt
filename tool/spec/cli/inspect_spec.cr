@@ -32,18 +32,23 @@ describe "cttt inspect" do
     actual.errors.should eq("")
   end
 
-  it "reads --misses' selector, or the selector when none came before it" do
+  it "reads the selector after --misses" do
     cwd = CLI_FIXTURES / "98-output" / "004-mark-notes"
 
-    narrowed = cli(["inspect", "source", "child", "--misses", "child::dangerous", "--format", "json"], cwd)
-    alone = cli(["inspect", "source", "--misses", "child::dangerous", "--format", "json"], cwd)
+    actual = cli(["inspect", "source", "child", "--misses", "child::dangerous", "--format", "json"], cwd)
 
-    {narrowed, alone}.map(&.code).should eq({0, 0})
-    [narrowed, alone].map do |actual|
-      answer = JSON.parse(actual.output)["answers"][0]
+    actual.code.should eq(0)
+    answer = JSON.parse(actual.output)["answers"][0]
+    {answer["selector"], answer["misses"], answer["misses-selector"]}.should eq({"child", true, "child::dangerous"})
+  end
 
-      {answer["selector"], answer["misses"], answer["misses-selector"]?}
-    end.should eq([{"child", true, "child::dangerous"}, {"child::dangerous", true, nil}])
+  it "needs a selector before --misses takes one" do
+    cwd = CLI_FIXTURES / "98-output" / "004-mark-notes"
+
+    actual = cli(["inspect", "source", "--misses", "child::dangerous"], cwd)
+
+    actual.code.should eq(2)
+    actual.errors.should start_with("inspect needs a selector, as in cttt inspect source 'class#order'\n")
   end
 
   it "hints at --id when a selector that doesn't parse is a node's ref ID" do
@@ -64,7 +69,7 @@ describe "cttt inspect" do
     actual = cli(["inspect", "source", "Order/xa0d529::path", "--id", "--misses"], cwd)
 
     actual.code.should eq(0)
-    actual.output.should eq("held Order/xa0d529\n- path\n    (no rule gives path)\n")
+    actual.output.should eq("held Order/xa0d529\n- path\n    (no rule gives 'path')\n")
     actual.errors.should eq("")
   end
 

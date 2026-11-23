@@ -55,10 +55,9 @@ not another language's conventions.
   arguments indented once. A chain breaks before the `.`, and a long string
   splits with `"..." \`. The formatter keeps all of these but never wraps on its
   own.
-- A comment is for onboarding: why, a rule from the docs, a sample of what it
-  reads (`` `x::a > *` ``). Never one restating a name, a signature or the lines
-  below it, and no time spent keeping comments in step with code; clean names
-  and small methods first, a comment last.
+- **Hard rule: no comments in code**, in `src`, `spec` and `bench` alike, not
+  even a trailing one, but `# TEMP` and `# NOTE` markers. A fact the code
+  doesn't show goes into a name: a method, a parameter, a constant.
 - A class or struct with no body goes on one line,
   `class ConfigError < Error; end`. Methods have no one-line form: the formatter
   expands `def x; ...; end`, and Crystal has no `def x = ...`.

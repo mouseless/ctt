@@ -2,8 +2,6 @@ require "./token_nonterminals"
 require "./registered_parser"
 
 module Ctt::Parsing
-  # `@layer`: tiers and levels, each entry placed by its `index`, or last
-  # with none.
   class LayerParser
     include RegisteredParser
     include TokenNonterminals
@@ -36,14 +34,12 @@ module Ctt::Parsing
       recovery.collected(open) { parse_axis }.flatten
     end
 
-    # `<axis> <entries>`: `tier { derived { ... } }`.
     private def parse_axis : Array(Syntax::LayerEntry)
       axis = read_word(AXES)
       open = cursor.expect(TokenKind::LeftBrace)
       recovery.collected(open) { parse_entry(axis.text) }
     end
 
-    # `NAME { <index>? }`
     private def parse_entry(axis : String) : Syntax::LayerEntry
       name = @parsers.token.name
       recovery.keeping do
@@ -58,8 +54,6 @@ module Ctt::Parsing
       Syntax::LayerEntry.new(axis, name.text, name.position, index)
     end
 
-    # `<index>`: `index: first;`, `last`, `after(NAME)`, `before(NAME)` or a
-    # number.
     private def parse_index : Syntax::LayerIndex
       read_word([INDEX])
       cursor.expect_assignment
@@ -69,7 +63,6 @@ module Ctt::Parsing
       index
     end
 
-    # `<position>`: a word, or a whole number from 1.
     private def parse_position : Syntax::LayerIndex
       return @indexes[read_word(@indexes.keys, "a number").text].call unless cursor.current.kind.number?
 
@@ -80,7 +73,6 @@ module Ctt::Parsing
       Syntax::PlaceIndex.new(place).as(Syntax::LayerIndex)
     end
 
-    # `(NAME)`, the entry an index places this one next to.
     private def neighbour(word : String, & : Token -> T) : T forall T
       yield cursor.parenthesized(word) { @parsers.token.name }
     end

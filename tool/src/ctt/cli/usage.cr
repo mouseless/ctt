@@ -1,7 +1,5 @@
 module Ctt
   class CLI
-    # The help text's layout: OptionParser's columns, the descriptions wrapped
-    # to fit them, and the environment variables laid out as options are.
     module Usage
       HELP_WIDTH  = 80
       HELP_COLUMN = 37
@@ -14,7 +12,6 @@ module Ctt
                "by default.\n\n" +
                "Every command:"
 
-      # OptionParser puts a description's later lines under its column.
       def self.described(text : String) : String
         lines = [""]
         text.split(' ').each do |word|

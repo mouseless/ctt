@@ -24,3 +24,9 @@
           value: deep
           rule:
             selectors: ["parent#second child leaf"]
+- command: cttt inspect source 'main.ctts:31:3' --misses
+  error:
+    file: main.ctts
+    line: 31
+    column: 3
+    message: no rule starts here; its block holds only nested rules

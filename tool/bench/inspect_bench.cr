@@ -1,8 +1,6 @@
 require "file_utils"
 require "../src/ctt"
 
-# inspect, with and without misses, on the run benchmark's largest case: 11,000 nodes,
-# 10,000 rules, every rule giving the same mark.
 TYPES =  1_000
 RULES = 10_000
 
@@ -67,7 +65,7 @@ result = project.run(prepared, traced: true)
 text = Ctt::Output::AnswerText.new
 
 def question(selector : String, misses = false) : Ctt::Output::Question
-  Ctt::Output::Question.new(Ctt::Transforming::Result::SOURCE, selector, misses: misses)
+  Ctt::Output::Question.new(Ctt::Transforming::Result::PASS_SOURCE, selector, misses: misses)
 end
 
 {

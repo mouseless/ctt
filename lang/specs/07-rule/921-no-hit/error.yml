@@ -1,11 +1,11 @@
 expected:
 - code: no-hit
   file: main.ctts
-  line: 28
+  line: 29
   column: 5
   message: "'parent#hit child' hits no node"
 - code: no-hit
   file: main.ctts
-  line: 33
+  line: 34
   column: 3
   message: "'parent#missing' hits no node"

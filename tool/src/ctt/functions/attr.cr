@@ -1,8 +1,6 @@
 require "./function"
 
 module Ctt::Functions
-  # `attr(name)`: the node's attribute as earlier orders left it, a generated
-  # ID too, or its fallback, `attr(name, "none")`; `of` isn't built yet.
   struct Attr < ValueFunction
     NAME = "attr"
 
@@ -21,14 +19,12 @@ module Ctt::Functions
       end
     end
 
-    # The attribute's own: its values, list or hash, a child node, its ID, or
-    # its parent, a node; nil for a ref or an untyped one.
     def given(call : Syntax::Value, node_type : Domain::NodeType, schema : Domain::Schema) : Given?
       name = call.args.first.text
       schema.parent(node_type, name).try { |parent| return Given.new([parent.keyword], GivenShape::Node) }
       field = node_type.field(name)
       unless field
-        return node_type.id?(name) ? Given.new([Domain::Schema::ID_TYPE]) : nil
+        return node_type.id?(name) ? Given.new([Domain::Schema::TYPE_ID]) : nil
       end
       return nil if node_type.references.has_key?(field)
 
@@ -45,9 +41,6 @@ module Ctt::Functions
       call.args[1..]
     end
 
-    # The node type's attribute, or a shadow one: its ID, generated too, or
-    # its parent, named after its node type; in a rule naming no type, some
-    # node type's.
     private def check_attribute(name : Syntax::Value, node_type : Domain::NodeType?, schema : Domain::Schema) : Nil
       text = name.text
       if node_type
@@ -71,7 +64,6 @@ module Ctt::Functions
       found || call.args[1]?.try { |fallback| Functions.value(fallback, node, earlier) }
     end
 
-    # The attribute as it was before the running rule wrote it.
     private def read(node : Domain::Node, name : String, earlier : Earlier) : JSON::Any?
       field = node.node_type.field(name)
       return node.field(name) unless field && earlier.has_key?({node, field})

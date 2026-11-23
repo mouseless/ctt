@@ -1,6 +1,4 @@
 module Ctt::Domain
-  # A tree's JSON as exported: a hash of child nodes an object keyed by each
-  # node's ID, which the node then leaves out.
   class TreeExport
     @by_json : Hash(UInt64, Node)
 

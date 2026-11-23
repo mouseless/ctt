@@ -1,22 +1,17 @@
 module Ctt::Parsing
-  # The small nonterminals, tokens only, that several parsers read: `<path>`,
-  # `<tree-name>`, `<file-kind>` and `<suffix>`, an order with `!default`. A
-  # parser including it has a `cursor`; `OrderText` reads an order's text.
   module TokenNonterminals
-    SOURCE     = "source"
-    TARGET     = "target"
-    TREE_NAMES = [SOURCE, TARGET]
+    TREE_SOURCE = "source"
+    TREE_TARGET = "target"
+    TREE_NAMES  = [TREE_SOURCE, TREE_TARGET]
 
-    SCHEMA     = "schema"
-    TREE       = "tree"
-    FILE_KINDS = [SCHEMA, TREE]
+    FILE_SCHEMA = "schema"
+    FILE_TREE   = "tree"
+    FILE_KINDS  = [FILE_SCHEMA, FILE_TREE]
 
-    # `"./base"`
     private def read_path : Token
       @parsers.token.string("a path in quotes")
     end
 
-    # `<item>`
     private def read_item : Syntax::Value
       token = cursor.current
       kind = case token.kind
@@ -39,8 +34,6 @@ module Ctt::Parsing
       read_word(FILE_KINDS)
     end
 
-    # `<suffix>`: `!default` or `!optional`, then an order, each optional;
-    # the two markers as where they stand, for their parser to place.
     private def read_suffix : {Syntax::OrderSpec?, Position?, Position?}
       order = nil.as(Syntax::OrderSpec?)
       default = nil.as(Position?)
@@ -71,7 +64,6 @@ module Ctt::Parsing
       {order, default, optional}
     end
 
-    # `other`: what else the place takes, last in the message's list.
     private def read_word(words : Array(String), other : String? = nil) : Token
       word = @parsers.token.name
       unless words.includes?(word.text)

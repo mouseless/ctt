@@ -1,6 +1,4 @@
 module Ctt
-  # The command line: reads the options and arguments, then runs the command
-  # its table maps the name to.
   class CLI
     EXIT_SUCCESS     = 0
     EXIT_BUILD_ERROR = 1

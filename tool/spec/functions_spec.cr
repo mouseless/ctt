@@ -1,7 +1,5 @@
 require "./spec_helper"
 
-# Every built function's argument count, run per function from the
-# registry, so a new function is checked as soon as it's built.
 BUILT_FUNCTIONS = Ctt::Functions::LISTS.keys + Ctt::Functions::NODES.keys + Ctt::Functions::VALUES.keys
 
 def call_with(name : String, count : Int32) : Ctt::Syntax::Value

@@ -2,9 +2,6 @@ require "./token_nonterminals"
 require "./registered_parser"
 
 module Ctt::Parsing
-  # `@import`: a tree's name, then a file kind and its paths, or a block of
-  # them (`<imports>`); or a block of trees, each with its own. The target
-  # tree's is skipped, as it isn't built yet.
   class ImportParser
     include RegisteredParser
     include TokenNonterminals
@@ -13,15 +10,12 @@ module Ctt::Parsing
       @parsers.trees.parse { |at_rule, _| parse_tree(at_rule) }
     end
 
-    # `schema "./source.schema.json";`, the source tree's imports.
     private def parse_tree(at_rule : Token) : Array(Syntax::Source)
       parse_imports.flat_map do |kind, files, placement|
         files.map { |path| Syntax::Source.new(kind, at_rule.position, path, nil, placement: placement) }
       end
     end
 
-    # `<imports>`: `schema "./source.schema.json";`, or a block of
-    # `schema: "./source.schema.json";`.
     private def parse_imports : Array({String, Array(Syntax::SettingValue), Syntax::Placement?})
       unless cursor.current.kind.left_brace?
         kind = read_file_kind
@@ -41,22 +35,19 @@ module Ctt::Parsing
       end
     end
 
-    # `<file-end>`: `;`, or after a tree's files, a placement.
     private def parse_file_end(kind : Token, & : -> _) : Syntax::Placement?
-      return parse_placement if kind.text == TREE && cursor.current.kind.left_brace?
+      return parse_placement if kind.text == FILE_TREE && cursor.current.kind.left_brace?
 
       yield
 
       nil
     end
 
-    # `<placement>`: `{ locales: match(1) { texts: content(); } }`.
     private def parse_placement : Syntax::Placement
       open = cursor.advance
       Syntax::Placement.new(recovery.collected(open) { parse_place })
     end
 
-    # `NAME: <placed>`: `content();`, or a block, either after `match(n)`.
     private def parse_place : Syntax::Place
       name = @parsers.token.name
       cursor.expect_assignment
@@ -69,7 +60,6 @@ module Ctt::Parsing
       Syntax::Place.new(name.text, name.position, match)
     end
 
-    # `<match>`: `match(1)`.
     private def parse_match : Syntax::Match
       word = cursor.advance
       index = cursor.parenthesized(word.text) { @parsers.token.number }
@@ -77,7 +67,6 @@ module Ctt::Parsing
       Syntax::Match.new(index.text, index.text.to_i? || 0, word.position)
     end
 
-    # `content()`, the one value a placement takes but a block.
     private def expect_content : Nil
       unless call_named?(CONTENT)
         current = cursor.current
@@ -97,7 +86,6 @@ module Ctt::Parsing
     CONTENT = "content"
     PLACED  = "'content()' or 'match()'"
 
-    # `<files>`
     private def parse_files : Array(Syntax::SettingValue)
       cursor.separated { read_file }
     end

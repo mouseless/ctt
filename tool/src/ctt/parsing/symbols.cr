@@ -32,8 +32,7 @@ module Ctt::Parsing
     }
 
     LONGEST_FIRST = TABLE.keys.sort_by { |text| -text.size }
-    # Each kind's text, as a message quotes it.
-    TEXTS = TABLE.invert
+    TEXTS         = TABLE.invert
 
     def self.longest(chars : Array(Char), index : Int32) : String?
       LONGEST_FIRST.find do |text|

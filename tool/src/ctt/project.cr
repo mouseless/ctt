@@ -1,10 +1,9 @@
 module Ctt
-  # The stages before Write: everything an entry sheet names, read, checked
-  # and compiled, then run.
   record Prepared, program : Transforming::Program, tree : Domain::Tree, exports : Loading::Exports, sheet_count : Int32
 
   class Project
-    ENTRY         = "main.ctts"
+    ENTRY = "main.ctts"
+
     STAGE_PARSE   = "parse"
     STAGE_PREPARE = "prepare"
     STAGE_RUN     = "run"
@@ -30,15 +29,11 @@ module Ctt
       started = Time.instant
       result = prepared.program.run(prepared.tree, traced)
       @timings[STAGE_RUN] = Time.instant - started
-      # Inspect answers a run failing only at its end, to show why.
       traced ? result.checks.check_rules : result.checks.check
 
       result
     end
 
-    # Parse is every sheet's tokens and syntax; the rest of reading,
-    # checking and compiling is Prepare. Without `with_tree`, as `check`
-    # does, the tree isn't read.
     def prepare(relative_to : String = Dir.current, with_tree : Bool = true) : Prepared
       started = Time.instant
       bundle = Loading::Bundle.load(entry, relative_to, libs)

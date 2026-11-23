@@ -1,13 +1,10 @@
 require "./function"
 
 module Ctt::Functions
-  # `select(child.marked)`: the nodes under the rule's node, in tree order,
-  # as `querySelectorAll` gives them.
   struct Select < NodeFunction
     NAME          = "select"
     GIVING_VALUES = "select() giving values"
 
-    # Its selectors aren't arguments.
     def arguments : Range(Int32, Int32)
       0..0
     end

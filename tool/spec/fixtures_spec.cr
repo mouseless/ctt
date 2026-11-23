@@ -1,7 +1,6 @@
 require "./spec_helper"
 
-SPECS_ROOT = Path[__DIR__].parent.parent / "lang" / "specs"
-# Cases still pending, each name removed once its case is green.
+SPECS_ROOT       = Path[__DIR__].parent.parent / "lang" / "specs"
 IGNORED_FIXTURES = Set{
   "80-locale",
   "81-tabs",
@@ -38,19 +37,14 @@ def run_case(dir : Path) : Ctt::Transforming::Result
   project_in(dir).run(relative_to: dir.to_s)
 end
 
-# The trees as the run leaves them, each one `tree.yml` expects, by name.
 def trees(run : Ctt::Transforming::Result, expected : JSON::Any) : JSON::Any
   JSON::Any.new(expected.as_h.keys.to_h { |name| {name, run.export(name) || JSON::Any.new(nil)} })
 end
 
-# One inspect command, as cases write it: `cttt inspect <pass> '<selector>'
-# [--id] [--misses] [--limit <lines>]`, split as a shell would; a rule's
-# location stands in for the selector.
 record Inquiry, command : String, question : Ctt::Output::Question, extra : Bool = false,
   limit : Int32 = Ctt::Output::Explainer::LIMIT
 
 def inquiry(command : String) : Inquiry
-  # A `$` line is a POSIX shell's on every OS, single quotes included.
   words = Process.parse_arguments_posix(command)
   raise "Not an inspect command: #{command}" unless words[0, 2] == ["cttt", "inspect"]
 
@@ -72,16 +66,12 @@ def inquiry(command : String) : Inquiry
   Inquiry.new(command, question, positionals.size > 1, limit || Ctt::Output::Explainer::LIMIT)
 end
 
-# The answer from the library, as the CLI prints it, so cases don't depend on
-# the CLI.
 def answer(dir : Path, asked : Inquiry) : Ctt::Output::Answer
-  # The CLI's own rule: one selector, its `::x` the attribute asked about.
   raise "One selector, its ::x the attribute: #{asked.command}" if asked.extra
 
   project_in(dir).run(relative_to: dir.to_s, traced: true).inspect(asked.question, asked.limit)
 end
 
-# A `.txt` transcript: `$ <command>` lines, each followed by its output.
 def transcripts(dir : Path, file : String) : Array({Inquiry, String})
   path = dir / file
   return [] of {Inquiry, String} unless File.exists?(path)
@@ -101,7 +91,6 @@ def rendered(dir : Path, asked : Inquiry, styled : Bool) : String
   text.render(answer(dir, asked))
 end
 
-# `inspect.yml`: entries of a command, how to match, and what's expected.
 def inspections(dir : Path) : Array({Inquiry, JSON::Any})
   return [] of {Inquiry, JSON::Any} unless File.exists?(dir / "inspect.yml")
 
@@ -112,8 +101,6 @@ def answers_json(dir : Path, asked : Inquiry) : JSON::Any
   JSON.parse(JSON.build { |json| json.array { Ctt::Output::AnswerJson.new(json).write(answer(dir, asked)) } })
 end
 
-# An expectation checks only what `expected` names, unless its `match` says
-# `exact`.
 def matching(actual : JSON::Any, expectation : JSON::Any) : JSON::Any
   match = expectation["match"]?.try(&.as_s)
   return trimmed(actual, expectation["expected"]) unless match
@@ -123,10 +110,6 @@ def matching(actual : JSON::Any, expectation : JSON::Any) : JSON::Any
   actual
 end
 
-# The actual JSON cut down to what the expected one names, so a case checks
-# only what it's about: an object's other keys are left out, and an array's
-# other items. Expected items match actual ones in order, each used once; an
-# empty expected array means an empty one.
 def trimmed(actual : JSON::Any, expected : JSON::Any) : JSON::Any
   if (have = actual.as_h?) && (want = expected.as_h?)
     JSON::Any.new(
@@ -139,9 +122,6 @@ def trimmed(actual : JSON::Any, expected : JSON::Any) : JSON::Any
   end
 end
 
-# Each expected item's match, the first after the previous one's. One that
-# finds none shows the next unused item instead, usually the one meant, so a
-# failure points at the field that differs.
 def matched(have : Array(JSON::Any), want : Array(JSON::Any)) : Array(JSON::Any)
   start = 0
   want.map do |pattern|
@@ -167,7 +147,6 @@ def expectations(dir : Path, file : String) : JSON::Any
   JSON.parse(YAML.parse(File.read(dir / file)).to_json)
 end
 
-# Warnings come from a real run, in a copy of the case so it can write.
 def warnings(copy : Path, args : Array(String)) : String
   cli(args, copy).errors.lines[...-1].join("\n")
 end
@@ -184,7 +163,6 @@ def fixture(dir : Path, name : String = case_name(dir), &block : Path ->)
   end
 end
 
-# Each `inspect.yml` entry: its answer, or the error it raises.
 def inspect_fixtures(dir : Path) : Nil
   inspections(dir).each do |asked, expectation|
     fixture(dir, "#{case_name(dir)} #{asked.command}") do
@@ -214,7 +192,6 @@ describe "Fixtures" do
         actual.should eq(expectation["expected"])
       end
     else
-      # A case with no error file expects the run to pass.
       fixture(dir, "#{case_name(dir)} runs") { run_case(dir) }
     end
 
@@ -230,7 +207,6 @@ describe "Fixtures" do
         actual.should eq(expectation["expected"])
       end
     elsif !File.exists?(dir / "warnings.txt")
-      # A case with no warnings file expects none.
       fixture(dir, "#{case_name(dir)} no warnings") do
         warnings = project_in(dir).prepare(dir.to_s).program.warnings
 
@@ -272,8 +248,6 @@ describe "Fixtures" do
   end
 
   case_dirs.select { |dir| error_case?(dir) }.each do |dir|
-    # Inspect answers a run failing only at its end, so an error case asks
-    # too.
     inspect_fixtures(dir)
 
     if File.exists?(dir / "error.yml")

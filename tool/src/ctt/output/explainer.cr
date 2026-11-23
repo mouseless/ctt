@@ -1,23 +1,13 @@
 module Ctt::Output
-  # Answers inspect's question from a run's trace: each attribute's hits and,
-  # when asked, its misses, in one list, newest first.
   class Explainer
-    REMOVED = "removed"
-    ADDED   = "added"
-    # Lines an answer stops at, hits and misses together.
+    VERB_REMOVED = "removed"
+    VERB_ADDED   = "added"
+
     LIMIT = 1000
 
-    # `judged` holds how changing rules found the nodes when they ran: a
-    # replay's trace, when misses are asked for.
     def initialize(@tree : Domain::Tree, @trace : Transforming::Trace, @judged : Transforming::Trace = @trace)
     end
 
-    # Names come in the order they first changed, then the one asked about,
-    # even without lines, then with misses those that only missed. `pseudo`
-    # is the attribute the selector's pseudo-node names.
-    #
-    # It stops at `limit` lines: what's left isn't built, and a name cut short
-    # loses its rule count, so it gets no note.
     def inspect(
       question : Question,
       nodes : Array(Domain::Node),
@@ -67,10 +57,6 @@ module Ctt::Output
       Answer.new(question, answers)
     end
 
-    # A hash's entry, `texts > #greeting`, as one value: the hash's changes
-    # that touched its key, each line holding the key's value then, and
-    # those that emptied or removed the hash; with misses, the hash's rules
-    # that would touch the key.
     private def entry_answer(entry : Entry, misses : Bool) : NameAnswer
       node = entry.node
       touched = @trace.entries(node).select { |traced| Domain::Naming.same?(traced.subject, entry.field) }
@@ -85,11 +71,9 @@ module Ctt::Output
         end
       end
 
-      NameAnswer.new(name, has, rules.size, merged(lines, rules.flat_map { |traced| misses(traced, node) }), true)
+      NameAnswer.new(name, has, rules.size, merged(lines, rules.flat_map { |traced| misses(traced, node, entry.field) }), true)
     end
 
-    # A declaration naming the key, or giving the hash whole; a key a call
-    # gives may be any.
     private def touches?(declaration : Syntax::Declaration, key : String) : Bool
       return true unless declaration.value.kind.entry?
 
@@ -104,25 +88,9 @@ module Ctt::Output
       hash[key]?.try { |held| traced.copy_with(value: held.to_json) }
     end
 
-    # The nodes a rule touched, each with the full history of every name it
-    # touched, so its lines show winning or struck under what beat them.
-    def inspect_rule(question : Question, rule : Syntax::Rule) : Answer
-      nodes = @tree.nodes.compact_map do |node|
-        entries = @trace.entries(node).group_by(&.subject)
-        names = entries.keys.select do |name|
-          entries[name].any?(&.rule.==(rule))
-        end
-        next if names.empty?
-
-        NodeAnswer.new(node, names.map { |name| answer(node, name, entries[name], false) })
-      end
-
-      Answer.new(question, nodes)
-    end
-
-    def inspect_rule_misses(
+    def inspect_rule(
       question : Question,
-      rule_parts : Array(Transforming::TracedRule),
+      traced : Transforming::TracedRule,
       nodes : Array(Domain::Node),
       limit : Int32 = LIMIT,
       misses_on : Array(Domain::Node)? = nil,
@@ -133,12 +101,24 @@ module Ctt::Output
         return Answer.new(question, answers, stopped: limit) if left <= 0
 
         explained = misses_on.nil? || misses_on.includes?(node)
-        names = rule_parts.flat_map { |traced| given(traced.rule) }.uniq.select { |name| node.node_type.field(name) }
-        found = names.map { |name| rule_name(node, name, rule_parts, explained) }.reject(&.lines.empty?)
+        names = given(traced.rule).uniq.select { |name| node.node_type.field(name) }
+        found = names.map { |name| rule_name(node, name, traced, explained) }.reject(&.lines.empty?)
         next if found.empty?
 
-        left -= found.sum(&.lines.size)
-        answers << NodeAnswer.new(node, found, explained)
+        kept = [] of NameAnswer
+        found.each do |answered|
+          if answered.lines.size > left
+            kept << answered.copy_with(lines: answered.lines.first(left), rules: nil) if left > 0
+            answers << NodeAnswer.new(node, kept, explained)
+
+            return Answer.new(question, answers, stopped: limit)
+          end
+
+          left -= answered.lines.size
+          kept << answered
+        end
+
+        answers << NodeAnswer.new(node, kept, explained)
       end
 
       Answer.new(question, answers)
@@ -147,24 +127,19 @@ module Ctt::Output
     private def rule_name(
       node : Domain::Node,
       name : String,
-      rule_parts : Array(Transforming::TracedRule),
+      traced : Transforming::TracedRule,
       explained : Bool,
     ) : NameAnswer
-      own = rule_parts.map(&.rule)
       entries = @trace.entries(node).select { |entry| Domain::Naming.same?(entry.subject, name) }
-      touched = entries.any? { |entry| own.includes?(entry.rule) } ? entries : [] of Transforming::TraceEntry
+      touched = entries.any? { |entry| entry.rule == traced.rule } ? entries : [] of Transforming::TraceEntry
       found = answer(node, name, touched, false)
       return found unless explained
 
-      giving = rule_parts.select { |traced| given(traced.rule).any? { |given| Domain::Naming.same?(given, name) } }
-
-      found.copy_with(lines: merged(found.lines, giving.flat_map { |traced| misses(traced, node) }))
+      found.copy_with(lines: merged(found.lines, misses(traced, node, name)))
     end
 
-    # A list's value once `empty` or `none` gave it, as a line records it.
     EMPTIED = {"[]", "null"}
 
-    # A mark or a child node is added, any other attribute edited.
     private def answer(
       node : Domain::Node,
       name : String,
@@ -192,9 +167,6 @@ module Ctt::Output
       (lines + missed).each_with_index.to_a.sort_by! { |line, index| {-rank(line), index} }.map(&.[0])
     end
 
-    # The newest first; only it stands, the rest overridden. On a list,
-    # every add since it was last emptied or removed stands, that too, and on
-    # a list of values every change since it was last given.
     private def history(entries : Array(Transforming::TraceEntry), list : Bool, values : Bool) : Array(Line)
       newest = entries.reverse
       last = list ? newest.index { |entry| last_write?(entry, values) } || newest.size - 1 : 0
@@ -213,7 +185,6 @@ module Ctt::Output
       end
     end
 
-    # Every name, or only the one asked about.
     private def asked?(name : String, asked : String?) : Bool
       asked.nil? || Domain::Naming.same?(name, asked)
     end
@@ -231,14 +202,12 @@ module Ctt::Output
       rule.declarations.map(&.property)
     end
 
-    # How many rules would give `name` to a node of this node type, and those
-    # that missed the node; a rule naming another node type never tries it.
     private def misses_of(node : Domain::Node, name : String) : {Int32, Array(Line)}
       rules = @trace.rules.select do |traced|
         given(traced.rule).any? { |own| Domain::Naming.same?(own, name) } && traced.rule.tries_node_type?(node)
       end
 
-      {rules.size, rules.flat_map { |traced| misses(traced, node) }}
+      {rules.size, rules.flat_map { |traced| misses(traced, node, name) }}
     end
 
     private def skipped_for_lacking(node : Domain::Node, name : String) : Array(Line)
@@ -251,11 +220,10 @@ module Ctt::Output
         next unless rule.tries_node_type?(node) && rule.matches?(node)
 
         index = rule.selectors.index!(&.matches?(node))
-        MissLine.new(rule, traced.order, [index], elsewhere(name, holders, node), @trace.rank(rule)).as(Line)
+        MissLine.new(rule, traced.order, [index], elsewhere(name, holders, node), @trace.rank(rule, name)).as(Line)
       end
     end
 
-    # "marked is on parent, not child"
     private def elsewhere(name : String, holders : Array(String), node : Domain::Node) : Selectors::Miss
       miss = Selectors::Miss.new.value(name).text(" is on ")
       holders.each_with_index do |holder, at|
@@ -266,10 +234,9 @@ module Ctt::Output
       miss.text(", not ").value(node.node_type.keyword)
     end
 
-    # As the rule found the node when it ran.
-    private def misses(traced : Transforming::TracedRule, node : Domain::Node) : Array(Line)
+    private def misses(traced : Transforming::TracedRule, node : Domain::Node, name : String) : Array(Line)
       found = @judged.misses(traced.rule, node) || traced.rule.misses(node)
-      rank = @trace.rank(traced.rule)
+      rank = @trace.rank(traced.rule, name)
 
       found.map { |index, failure| MissLine.new(traced.rule, traced.order, [index], failure, rank).as(Line) }
     end

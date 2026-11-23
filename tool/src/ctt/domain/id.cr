@@ -1,12 +1,8 @@
 module Ctt::Domain
-  # A node's ID: given by the tree or a rule, or generated from where the
-  # node is, `x` and 16 hex digits, the same tree giving the same IDs.
   struct Id
-    GENERATED_PREFIX = "x"
-    GENERATED_DIGITS = 16
-    # Hex digits a generated ID shows at least.
-    GENERATED_SHOWN = 6
-    # What a selector's `#x` names when it may be a generated ID's prefix.
+    GENERATED_PREFIX  = "x"
+    GENERATED_DIGITS  = 16
+    GENERATED_SHOWN   =  6
     GENERATED_PATTERN = Regex.new("\\A#{GENERATED_PREFIX}[0-9a-f]{#{GENERATED_SHOWN},#{GENERATED_DIGITS}}\\z")
 
     HASH_OFFSET = 0xcbf29ce484222325_u64
@@ -20,12 +16,10 @@ module Ctt::Domain
     def initialize(@text : String, @generated : Bool = false)
     end
 
-    # Hashed from a node's place: its owner's ref ID, attribute and index.
     def self.generate(place : String) : Id
       new(GENERATED_PREFIX + digest(place).to_s(16).rjust(GENERATED_DIGITS, '0'), generated: true)
     end
 
-    # FNV-1a, finished by MurmurHash3's mix, so near places hash far apart.
     private def self.digest(text : String) : UInt64
       hash = HASH_OFFSET
       text.each_byte { |byte| hash = (hash ^ byte) &* HASH_PRIME }
@@ -35,8 +29,6 @@ module Ctt::Domain
       hash ^ (hash >> 33)
     end
 
-    # A ref ID's last ID and what comes before it, at its last '/' outside
-    # backticks.
     def self.split_last(ref_id : String) : {String?, String}
       cut = nil
       quoted = false
@@ -52,7 +44,6 @@ module Ctt::Domain
       {ref_id[0, cut], ref_id[cut + 1..]}
     end
 
-    # A ref ID's separator, and the quote around an ID holding one.
     SEPARATOR = '/'
     QUOTE     = '`'
 
@@ -60,7 +51,6 @@ module Ctt::Domain
       text.includes?(SEPARATOR) ? "#{QUOTE}#{text}#{QUOTE}" : text
     end
 
-    # Sorted, a generated ID shares its longest prefix with a neighbour.
     def self.shortest(ids : Array(Id)) : Hash(String, String)
       texts = ids.select(&.generated?).map(&.text).uniq.sort
       least = GENERATED_PREFIX.size + GENERATED_SHOWN
@@ -81,16 +71,12 @@ module Ctt::Domain
       size
     end
 
-    # Whether one ID of a ref ID, or a selector's `#x`, as written, is this
-    # one; a generated one by a prefix of `GENERATED_SHOWN` digits at least.
     def written?(written : String) : Bool
       return written == quoted unless generated?
 
       written.size >= GENERATED_PREFIX.size + GENERATED_SHOWN && text.starts_with?(written)
     end
 
-    # Whether a name could be a generated ID's prefix, so it may match nodes
-    # no index of given IDs holds.
     def self.prefix?(name : String) : Bool
       name.matches?(GENERATED_PATTERN)
     end

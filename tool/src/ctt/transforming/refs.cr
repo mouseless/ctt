@@ -1,13 +1,7 @@
 module Ctt::Transforming
-  # A ref, single or a list, from both ends: as the compiler checks it, and
-  # as the program runs.
   module Refs
-    # A single ref, as messages name its type.
     TYPE = "ref"
 
-    # Nodes, from a node function's call, `auto`, `none`, and `empty` only
-    # as a list; a single one has no empty value. A literal is the wrong
-    # type.
     def self.check(
       node_type : Domain::NodeType,
       field : String,
@@ -30,8 +24,6 @@ module Ctt::Transforming
       raise TypeMismatchError.new(value.position, declaration.property, [pointed], ValueChecker.describe(value))
     end
 
-    # The nodes a call gives from the node: a single ref takes one, of its
-    # node type, and a list joins them to its own, each kept once.
     def self.run(step : Step, node : Domain::Node, state : RunState) : Nil
       errors = state.errors
       field = node.node_type.field(step.name) || return
@@ -55,17 +47,14 @@ module Ctt::Transforming
       write(step, node, field, edit, state.trace)
     end
 
-    # `remove(select(...))` on a list of refs; the nodes stay where they are.
     private def self.remove(step : Step, node : Domain::Node, field : String, trace : Trace) : Nil
       held = node.referenced(field)
       kept = held - Functions::Remove.new.nodes(step.declaration.value, node, step.rule.ampersand(node))
       given = JSON::Any.new(Domain::Node.ref_ids(kept))
 
-      write(step, node, field, RefEdit.new(kept, given, Output::Explainer::REMOVED, kept.size == held.size), trace)
+      write(step, node, field, RefEdit.new(kept, given, Output::Explainer::VERB_REMOVED, kept.size == held.size), trace)
     end
 
-    # The nodes a ref takes, `given` their ref IDs, recorded as `verb`,
-    # `shown` the value inspect shows.
     record RefEdit, targets : Array(Domain::Node), given : JSON::Any, verb : String, unchanged : Bool,
       shown : String? = nil
 

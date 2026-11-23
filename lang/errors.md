@@ -199,6 +199,30 @@ Give each child node its own ID, e.g. an overload its index:
 }
 ```
 
+## `empty-block`
+
+A warning, as the rule does nothing, when its block is empty: it never runs, so
+it never fails for [hitting no node](#no-hit), and a misspelled selector there
+passes unnoticed:
+
+```css
+@source {
+  class#ordr {}
+}
+```
+
+```text
+main.ctts:2:3: warning: 'class#ordr' has an empty block [empty-block]
+```
+
+Give the rule a declaration, or delete it:
+
+```css
+@source {
+  class#order { entity: auto; }
+}
+```
+
 ## `empty-family`
 
 A family with no members once every sheet merges.

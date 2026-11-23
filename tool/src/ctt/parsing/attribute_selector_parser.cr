@@ -1,14 +1,9 @@
 require "./registered_parser"
 
 module Ctt::Parsing
-  # `<attribute-selector>`: `[field]`, `[field matcher operand]`, or
-  # `[field selectors]` on the node a field leads to, its selectors as a
-  # compound's: `[a.b#x]` is `[a#x.b]`, so a matcher follows the field
-  # alone. Inside `:attr(...)` the same, closed by `)`.
   class AttributeSelectorParser
     include RegisteredParser
 
-    # From after its opening `[`, or `:attr(`, up to `close`.
     def parse(open : Token, close : TokenKind = TokenKind::RightBracket) : Selectors::SimpleSelector
       field = @parsers.token.name
       if cursor.current.kind == close
@@ -31,7 +26,6 @@ module Ctt::Parsing
       Selectors::AttributeSelector.new(field.text, open.position, matcher, operand)
     end
 
-    # `<attr-matcher>`
     private def read_attr_matcher(close : TokenKind) : Selectors::AttributeMatcher
       token = cursor.current
       if Selectors::AttributeSelector::RANGES.includes?(token.text)
@@ -50,7 +44,6 @@ module Ctt::Parsing
       matcher
     end
 
-    # `<operand>`; a computed one, `(...)`, isn't built yet.
     private def parse_operand(matcher : Selectors::AttributeMatcher) : Syntax::Value
       operand = cursor.current
       raise Diagnostics::NotSupportedError.new(operand.position, "(…)") if operand.kind.left_paren?

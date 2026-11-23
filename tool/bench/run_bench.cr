@@ -1,8 +1,6 @@
 require "file_utils"
 require "../src/ctt"
 
-# A tree of `types` types with 10 methods each, and `rules` rules marking one
-# method of one type each, the shape real conventions have.
 SCHEMA_JSON = <<-JSON
   {
     "required": ["types"],

@@ -1,54 +1,43 @@
 module Ctt::Domain
-  # The tree's shape, read from a JSON Schema: only `$defs`, local `$ref`s,
-  # `default`, `type`, `$Mark` and `$Ref` with its `$type` mean anything
-  # here.
   class Schema
-    DEFS  = "$defs"
-    REF   = "$ref"
-    LOCAL = "#/$defs/"
-    # Between a type and one nested in its `$defs`, as a name joins them.
-    NESTED     = "--"
-    PROPERTIES = "properties"
-    ITEMS      = "items"
-    DEFAULT    = "default"
-    REQUIRED   = "required"
-    TYPE       = "type"
-    ENUM       = "enum"
-    ANY_OF     = "anyOf"
-    ONE_OF     = "oneOf"
-    ANY_KEY    = "additionalProperties"
-    ROOT       = "(root)"
+    KEY_DEFS       = "$defs"
+    KEY_REF        = "$ref"
+    KEY_PROPERTIES = "properties"
+    KEY_ITEMS      = "items"
+    KEY_DEFAULT    = "default"
+    KEY_REQUIRED   = "required"
+    KEY_TYPE       = "type"
+    KEY_ENUM       = "enum"
+    KEY_ANY_OF     = "anyOf"
+    KEY_ONE_OF     = "oneOf"
+    KEY_ANY_KEY    = "additionalProperties"
+
+    NAME_NESTED = "--"
+
+    ROOT_NAME  = "(root)"
     ROOT_SHOWN = ":root"
 
-    # The JSON types a check names; `null` makes an attribute optional.
-    NULL_TYPE    = "null"
-    INTEGER_TYPE = "integer"
-    NUMBER_TYPE  = "number"
-    STRING_TYPE  = "string"
-    BOOLEAN_TYPE = "boolean"
+    TYPE_NULL    = "null"
+    TYPE_INTEGER = "integer"
+    TYPE_NUMBER  = "number"
+    TYPE_STRING  = "string"
+    TYPE_BOOLEAN = "boolean"
+    TYPE_ID      = "string"
+    TYPE_LIST    = "array"
+    TYPE_HASH    = "object"
 
-    # The only type an ID takes.
-    ID_TYPE   = "string"
-    LIST_TYPE = "array"
-    HASH_TYPE = "object"
+    MARK_DEF  = "#/$defs/$Mark"
+    MARK_TYPE = TYPE_BOOLEAN
 
-    # The language's own mark type, as a property refers to it.
-    MARK = "#/$defs/$Mark"
-    # What `$Mark` alone holds: it's `mark(true)`.
-    MARK_TYPE = BOOLEAN_TYPE
-
-    # The language's own ref type, the node type it points at, and the JSON
-    # type of the ref ID it holds.
+    REF_LOCAL     = "#/$defs/"
     REF_DEF       = "#/$defs/$Ref"
     REF_NODE_TYPE = "$type"
     REF_TYPE      = "string"
 
     getter root : NodeType
     getter node_types : Hash(String, NodeType)
-    # What a schema file declares that the language refuses, every one.
     getter errors = [] of Error
 
-    # The attribute holding a node's ID, as a sheet names it.
     getter id : String
 
     def initialize(@root : NodeType, @node_types : Hash(String, NodeType), @id : String)
@@ -60,7 +49,7 @@ module Ctt::Domain
       defs = defs(json)
       names = defs.keys.select { |name| node_type?(name) }.to_set
       errors = [] of Error
-      root = DefReader.new(ROOT, json, names, file, errors, id).read
+      root = DefReader.new(ROOT_NAME, json, names, file, errors, id).read
       node_types = names.to_h { |name| {name, DefReader.new(name, defs[name], names, file, errors, id).read} }
 
       new(root, node_types, id).tap(&.errors.concat(errors))
@@ -68,7 +57,7 @@ module Ctt::Domain
 
     def self.empty(id : String) : Schema
       new(
-        NodeType.new(ROOT, [] of {String, String}, {} of String => String, {} of String => JSON::Any, id),
+        NodeType.new(ROOT_NAME, [] of {String, String}, {} of String => String, {} of String => JSON::Any, id),
         {} of String => NodeType,
         id,
       )
@@ -99,7 +88,6 @@ module Ctt::Domain
       field = declared.exact ? node_type.field(name) || name : node_type.field_key(name)
       children = node_type.children
       children = children.reject(&.[0].==(field)) + [{field, node}] if declared.list && node
-      # The latest declaration decides whether it's required.
       required = node_type.required.reject(field)
       declared.required_at.try { |at| required = required.merge({field => at.as(Position | String)}) }
       updated = node_type.copy_with(
@@ -137,19 +125,14 @@ module Ctt::Domain
       node_types.values.flat_map(&.attribute_names).uniq
     end
 
-    # The node type of the child nodes `node_type`'s `field` holds.
     def held(node_type : NodeType, field : String) : NodeType?
       node_type.held(field).try { |name| node_types[name]? }
     end
 
-    # The names a selector or `attr()` reads on `node_type`'s nodes: its
-    # attributes, and its parents' node types, the shadow attributes.
     def readable_names(node_type : NodeType) : Array(String)
       node_type.attribute_names + parents(node_type).map(&.keyword)
     end
 
-    # Whether a selector or `attr()` reads `name` on `node_type`'s nodes: an
-    # attribute, its parent, or, with `id`, its ID.
     def readable?(node_type : NodeType, name : String, id : Bool) : Bool
       !node_type.field(name).nil? || !parent(node_type, name).nil? || (id && node_type.id?(name))
     end
@@ -160,25 +143,20 @@ module Ctt::Domain
       end
     end
 
-    # The parent's node type named `name`: a shadow attribute, unless
-    # `node_type` declares that name.
     def parent(node_type : NodeType, name : String) : NodeType?
       return nil if node_type.field(name)
 
       parents(node_type).find { |owner| Naming.same?(owner.keyword, name) }
     end
 
-    # Every `$def` is a node type, but the language's own, named with a `$`.
     private def self.node_type?(name : String) : Bool
       !name.starts_with?('$')
     end
 
-    # Every `$def`, one nested in another's `$defs` named after both,
-    # `DataTable--Column`, as a `$ref` to it reads.
     private def self.defs(json : JSON::Any, outer : String? = nil) : Hash(String, JSON::Any)
       found = {} of String => JSON::Any
-      json[DEFS]?.try(&.as_h?).try &.each do |name, nested|
-        full = outer ? "#{outer}#{NESTED}#{name}" : name
+      json[KEY_DEFS]?.try(&.as_h?).try &.each do |name, nested|
+        full = outer ? "#{outer}#{NAME_NESTED}#{name}" : name
         found[full] = nested
         found.merge!(defs(nested, full))
       end
@@ -188,8 +166,8 @@ module Ctt::Domain
 
     private def self.external(json : JSON::Any) : String?
       if object = json.as_h?
-        ref = object[REF]?.try(&.as_s?)
-        return ref if ref && !ref.starts_with?(LOCAL)
+        ref = object[KEY_REF]?.try(&.as_s?)
+        return ref if ref && !ref.starts_with?(REF_LOCAL)
 
         object.each_value { |value| external(value).try { |found| return found } }
       elsif array = json.as_a?

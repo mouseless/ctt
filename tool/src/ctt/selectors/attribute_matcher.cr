@@ -1,7 +1,4 @@
 module Ctt::Selectors
-  # How an attribute selector compares, as `[name$="x"]` writes it; matching
-  # branches on it per candidate, so it's an enum, its text only for parsing
-  # and messages.
   enum AttributeMatcher
     Equal
     Prefix

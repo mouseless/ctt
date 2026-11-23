@@ -1,7 +1,4 @@
 module Ctt::Output
-  # Writes JSON data as YAML: block style, with a map or list of plain values
-  # kept on one line when it fits. A string YAML could read as something else
-  # (`yes`, `1.10`, `#order`) is quoted, as JSON, which YAML reads alike.
   module Yaml
     WIDTH     = 80
     WORDS     = {"true", "false", "null", "yes", "no", "on", "off", "y", "n", "~"}
@@ -11,8 +8,6 @@ module Ctt::Output
       String.build { |io| block(io, value, 0) }
     end
 
-    # Nested ones go below their key, a list's dashes lined up with it, or
-    # after a list's `- `.
     private def self.block(io : IO, value : JSON::Any, indent : Int32) : Nil
       if hash = value.as_h?
         hash.each do |key, item|
@@ -60,7 +55,6 @@ module Ctt::Output
       end
     end
 
-    # `,[]{}` and quotes are structure inside an inline list.
     private def self.plain?(text : String) : Bool
       return false unless text[0]?.try(&.ascii_letter?)
       return false if text.ends_with?(' ') || text.ends_with?(':') || text.includes?(": ") || text.includes?(" #")

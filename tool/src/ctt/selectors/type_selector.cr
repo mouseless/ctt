@@ -1,8 +1,6 @@
 require "./simple_selector"
 
 module Ctt::Selectors
-  # The node's type: a type selector (`class`), or a pseudo-extension
-  # (`:method`), which a source node refuses.
   struct TypeSelector < SimpleSelector
     getter? pseudo : Bool
 

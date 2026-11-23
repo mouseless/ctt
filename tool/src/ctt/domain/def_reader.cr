@@ -1,6 +1,4 @@
 module Ctt::Domain
-  # One `$def` of a schema file read into a node type, keeping every error
-  # the language finds in it.
   class DefReader
     @children = [] of {String, String}
     @nodes = {} of String => String
@@ -11,7 +9,6 @@ module Ctt::Domain
     @hashes = [] of String
     @marks = [] of String
 
-    # `names`: the schema's node types.
     def initialize(
       @name : String,
       @json : JSON::Any,
@@ -34,15 +31,15 @@ module Ctt::Domain
     end
 
     private def read(field : String, property : JSON::Any) : Nil
-      property[Schema::DEFAULT]?.try { |value| @defaults[field] = value }
-      types(property[Schema::TYPE]?).try { |types| @types[field] = types }
+      property[Schema::KEY_DEFAULT]?.try { |value| @defaults[field] = value }
+      types(property[Schema::KEY_TYPE]?).try { |types| @types[field] = types }
       mark(field, property)
       unbuilt(field, property).try { |type| @errors << UnbuiltTypeError.new(@file, type) }
       reference(field, property)
 
       child = entry(property).try { |item| local_name(item) }.try { |name| name if @names.includes?(name) }
       @children << {field, child} if child
-      entry(property).try { |item| types(item[Schema::TYPE]?) }.try { |types| @items[field] = types }
+      entry(property).try { |item| types(item[Schema::KEY_TYPE]?) }.try { |types| @items[field] = types }
       empty_collection(field, property, child).try { |empty| @defaults[field] ||= empty }
       @hashes << field if hash_entry(property)
       local_name(property).try { |single| @nodes[field] = single if @names.includes?(single) }
@@ -56,9 +53,9 @@ module Ctt::Domain
     end
 
     private def refuse_family : Nil
-      return unless @json[Schema::ONE_OF]?
+      return unless @json[Schema::KEY_ONE_OF]?
 
-      @errors << UnbuiltTypeError.new(@file, "#{Naming.kebab(@name)}: #{Schema::ONE_OF}")
+      @errors << UnbuiltTypeError.new(@file, "#{Naming.kebab(@name)}: #{Schema::KEY_ONE_OF}")
     end
 
     private def types(type : JSON::Any?) : Array(String)?
@@ -67,44 +64,36 @@ module Ctt::Domain
       type.as_a?.try(&.compact_map(&.as_s?)) || type.as_s?.try { |single| [single] }
     end
 
-    # A `null` among a property's types makes it optional, as `?` does.
     private def required : Hash(String, Position | String)
-      listed = @json[Schema::REQUIRED]?.try(&.as_a?) || [] of JSON::Any
-      fields = listed.compact_map(&.as_s?).reject { |field| @types[field]?.try(&.includes?(Schema::NULL_TYPE)) }
+      listed = @json[Schema::KEY_REQUIRED]?.try(&.as_a?) || [] of JSON::Any
+      fields = listed.compact_map(&.as_s?).reject { |field| @types[field]?.try(&.includes?(Schema::TYPE_NULL)) }
 
       fields.to_h { |field| {field, @file.as(Position | String)} }
     end
 
     private def check_id : Nil
       id_field = @types.keys.find { |field| Naming.same?(field, @id) } || return
-      return unless (@types[id_field] - [Schema::NULL_TYPE, Schema::ID_TYPE]).any?
+      return unless (@types[id_field] - [Schema::TYPE_NULL, Schema::TYPE_ID]).any?
 
-      @errors << IdTypeError.new(@file, @name == Schema::ROOT ? Schema::ROOT_SHOWN : Naming.kebab(@name), @id)
+      @errors << IdTypeError.new(@file, @name == Schema::ROOT_NAME ? Schema::ROOT_SHOWN : Naming.kebab(@name), @id)
     end
 
-    # What a collection holds: a list's `items`, or a hash's
-    # `additionalProperties`, `{ "type": "object", "additionalProperties":
-    # { "type": "string" } }`.
     private def entry(property : JSON::Any) : JSON::Any?
-      property[Schema::ITEMS]? || hash_entry(property)
+      property[Schema::KEY_ITEMS]? || hash_entry(property)
     end
 
     private def hash_entry(property : JSON::Any) : JSON::Any?
-      return nil unless property[Schema::TYPE]?.try(&.as_s?) == Schema::HASH_TYPE
+      return nil unless property[Schema::KEY_TYPE]?.try(&.as_s?) == Schema::TYPE_HASH
 
-      property[Schema::ANY_KEY]?.try { |entry| entry if entry.as_h? }
+      property[Schema::KEY_ANY_KEY]?.try { |entry| entry if entry.as_h? }
     end
 
-    # `{ "$ref": "#/$defs/$Mark" }`: a mark, `mark(true)` without a type or
-    # a default, and with a default alone the default's type, as a block's
-    # literal; an array of them, a list of marks, which takes a type and no
-    # default.
     private def mark(field : String, property : JSON::Any) : Nil
-      if property[Schema::REF]?.try(&.as_s?) == Schema::MARK
+      if property[Schema::KEY_REF]?.try(&.as_s?) == Schema::MARK_DEF
         @marks << field
-        return if property[Schema::TYPE]?
+        return if property[Schema::KEY_TYPE]?
 
-        if default = property[Schema::DEFAULT]?
+        if default = property[Schema::KEY_DEFAULT]?
           literal_type(default).try { |type| @types[field] = [type] }
 
           return
@@ -115,23 +104,20 @@ module Ctt::Domain
       end
 
       item = entry(property) || return
-      return unless item[Schema::REF]?.try(&.as_s?) == Schema::MARK
+      return unless item[Schema::KEY_REF]?.try(&.as_s?) == Schema::MARK_DEF
 
       @marks << field
-      return unless item[Schema::DEFAULT]? || !item[Schema::TYPE]?
+      return unless item[Schema::KEY_DEFAULT]? || !item[Schema::KEY_TYPE]?
 
       @errors << UntypedMarksError.new(@file, Naming.kebab(field), hash_entry(property) ? "hash" : "list")
     end
 
-    # `{ "$ref": "#/$defs/$Ref", "$type": "Class" }`: a ref to a node of a
-    # type the schema has, holding its ref ID, a string; as `items`, a list
-    # of them, and never a hash, as a list is keyed by ref ID already.
     private def reference(field : String, property : JSON::Any) : Nil
       if hash_entry(property).try { |entry| ref?(entry) }
         return @errors << RefHashError.new(@file, Naming.kebab(field))
       end
 
-      item = property[Schema::ITEMS]?
+      item = property[Schema::KEY_ITEMS]?
       ref = ref?(property) ? property : (item if item && ref?(item))
       return unless ref
 
@@ -147,41 +133,37 @@ module Ctt::Domain
     end
 
     private def ref?(json : JSON::Any) : Bool
-      json[Schema::REF]?.try(&.as_s?) == Schema::REF_DEF
+      json[Schema::KEY_REF]?.try(&.as_s?) == Schema::REF_DEF
     end
 
     private def literal_type(value : JSON::Any) : String?
       case value.raw
-      when Bool       then Schema::BOOLEAN_TYPE
-      when String     then Schema::STRING_TYPE
-      when Int, Float then Schema::NUMBER_TYPE
+      when Bool       then Schema::TYPE_BOOLEAN
+      when String     then Schema::TYPE_STRING
+      when Int, Float then Schema::TYPE_NUMBER
       end
     end
 
-    # What a property declares that isn't built yet: a `$` type but `$Mark`
-    # and `$Ref`, `json` written as `{}`, an enum, a union, or `any` as a
-    # name.
     private def unbuilt(field : String, property : JSON::Any) : String?
       own = local_name(property) || entry(property).try { |item| local_name(item) }
-      return own if own && own.starts_with?('$') && ![Schema::MARK, Schema::REF_DEF].includes?("#{Schema::LOCAL}#{own}")
+      return own if own && own.starts_with?('$') && ![Schema::MARK_DEF, Schema::REF_DEF].includes?("#{Schema::REF_LOCAL}#{own}")
 
       name = Naming.kebab(field)
       return "#{name}: {}" if property.as_h?.try(&.empty?)
-      return "#{name}: #{Schema::ENUM}" if property[Schema::ENUM]?
-      return "#{name}: #{Schema::ANY_OF}" if property[Schema::ANY_OF]?
-      return "#{name}: #{Schema::ANY_KEY}" if property[Schema::ANY_KEY]? && !hash_entry(property)
+      return "#{name}: #{Schema::KEY_ENUM}" if property[Schema::KEY_ENUM]?
+      return "#{name}: #{Schema::KEY_ANY_OF}" if property[Schema::KEY_ANY_OF]?
+      return "#{name}: #{Schema::KEY_ANY_KEY}" if property[Schema::KEY_ANY_KEY]? && !hash_entry(property)
 
-      types = property[Schema::TYPE]?.try(&.as_a?).try { |list| list.compact_map(&.as_s?) - [Schema::NULL_TYPE] }
+      types = property[Schema::KEY_TYPE]?.try(&.as_a?).try { |list| list.compact_map(&.as_s?) - [Schema::TYPE_NULL] }
       "#{name}: #{types.join(" | ")}" if types && types.size > 1
     end
 
     private def properties : Hash(String, JSON::Any)
-      @json[Schema::PROPERTIES]?.try(&.as_h?) || {} of String => JSON::Any
+      @json[Schema::KEY_PROPERTIES]?.try(&.as_h?) || {} of String => JSON::Any
     end
 
-    # The `$def` a local `$ref` names; every `$ref` is local by now.
     private def local_name(json : JSON::Any) : String?
-      json[Schema::REF]?.try(&.as_s?).try(&.lchop(Schema::LOCAL).gsub("/#{Schema::DEFS}/", Schema::NESTED))
+      json[Schema::KEY_REF]?.try(&.as_s?).try(&.lchop(Schema::REF_LOCAL).gsub("/#{Schema::KEY_DEFS}/", Schema::NAME_NESTED))
     end
   end
 end

@@ -6,6 +6,7 @@
   parent {
     id: string;
     flag: boolean?;
+    label: string?;
     child: child?;
   }
 
@@ -30,5 +31,9 @@
     }
   }
 
-  parent#missing { flag: true; }
+  parent#missing {
+    flag: true;
+    label: "missing";
+    child: auto;
+  }
 }

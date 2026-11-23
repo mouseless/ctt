@@ -32,8 +32,6 @@ module Ctt::Parsing
       true
     end
 
-    # A call's `( ... )` around what the block reads, its `(` right after
-    # its `name`.
     def parenthesized(name : String, & : -> T) : T forall T
       refuse_spaced_paren(name)
       expect(TokenKind::LeftParen)
@@ -43,15 +41,12 @@ module Ctt::Parsing
       inner
     end
 
-    # A `(` with a space before it, after `name`: as in CSS, a call's `(`
-    # comes right after its name.
     def refuse_spaced_paren(name : String) : Nil
       return unless current.kind.left_paren? && current.spaced
 
       raise ExpectedError.new(current.position, "'(' right after '#{name}'", "a space")
     end
 
-    # `x ("," x)*`: what the block reads, once or more, separated by commas.
     def separated(& : -> T) : Array(T) forall T
       items = [yield]
       while accept?(TokenKind::Comma)
@@ -61,12 +56,10 @@ module Ctt::Parsing
       items
     end
 
-    # A symbol of `Symbols`.
     def expect(kind : TokenKind) : Token
       expect(kind, "'#{Symbols::TEXTS[kind]}'")
     end
 
-    # `what` names it in the message: "a name".
     def expect(kind : TokenKind, what : String) : Token
       raise ExpectedError.new(current.position, what, describe(current)) unless current.kind == kind
 
@@ -90,7 +83,6 @@ module Ctt::Parsing
       raise SpaceAfterColonError.new(colon.position) unless current.spaced
     end
 
-    # Every setting and declaration ends with ';', the last one in a block too.
     def end_statement : Nil
       return if accept?(TokenKind::Semicolon)
 
@@ -99,9 +91,6 @@ module Ctt::Parsing
       raise ExpectedError.new(current.position, "';'", describe(current))
     end
 
-    # After a syntax error, skips to where parsing can start again: past the
-    # next `;` or `{ ... }` block at this depth, or up to the `}` closing the
-    # enclosing block, which its parser then reads.
     def recover : Nil
       depth = 0
       until at_end?
@@ -115,8 +104,6 @@ module Ctt::Parsing
       end
     end
 
-    # The rest of a statement, read but not kept: up to and past its `;`,
-    # or a block ending it, `tree { ... }`, to its `}`.
     def skip_statement : Nil
       until at_end? || current.kind.semicolon?
         return skip_block(advance) if current.kind.left_brace?
@@ -163,17 +150,13 @@ module Ctt::Parsing
       end
     end
 
-    # A name as a sheet writes it: a character a plain name can't hold gets
-    # its `\` back.
     private def escaped(io : IO, name : String) : Nil
       name.each_char do |char|
-        io << Tokenizer::ESCAPE unless char.ascii_lowercase? || char.ascii_number? || char == Tokenizer::DASH
+        io << Tokenizer::CHAR_ESCAPE unless char.ascii_lowercase? || char.ascii_number? || char == Tokenizer::CHAR_DASH
         io << char
       end
     end
 
-    # A token as a message names it, a string in its quotes, `'"x"'`, so it
-    # never reads as a name.
     def describe(token : Token) : String
       return "end of file" if token.kind.end_of_file?
       return "'#{token.text.inspect}'" if token.kind.text?

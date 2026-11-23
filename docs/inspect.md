@@ -87,12 +87,19 @@ ui-route Order/xd70be5
 | `(no rules hit; --misses shows why)` | no lines yet                          |
 | `(no rules hit or missed)`           | with `--misses`: no rule tries this   |
 |                                      | node                                  |
-| `(no rule gives dangerous)`          | with `--misses`: it lacks it, no rule |
+| `(no rule gives 'dangerous')`        | with `--misses`: it lacks it, no rule |
 |                                      | tries                                 |
-| `(node has no label)`                | `::label` on a node whose type        |
+| `(node has no 'label')`              | `::label` on a node whose type        |
 |                                      | doesn't declare it                    |
+| `(reaches no node: ...)`             | a rule's location with `--misses`:    |
+|                                      | the tree has no node of its type, or, |
+|                                      | naming no type, none with its         |
+|                                      | attribute; other causes may apply     |
 | `! nothing changed`                  | it hit, but changed nothing: often a  |
 |                                      | `none` ordered too early              |
+
+A note names as a message does, an attribute quoted and a node type bare, each
+bold on a terminal.
 
 ## Misses
 

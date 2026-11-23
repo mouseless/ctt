@@ -41,3 +41,25 @@
         rules: 0
         history: []
     hint: null
+- command: cttt inspect source 'main.ctts:35:3' --misses
+  match: exact
+  expected:
+  - target: source
+    selector: main.ctts:35:3
+    id: false
+    misses: true
+    nodes: []
+    unreached:
+      type: third
+    hint: null
+- command: cttt inspect source 'main.ctts:36:3' --misses
+  match: exact
+  expected:
+  - target: source
+    selector: main.ctts:36:3
+    id: false
+    misses: true
+    nodes: []
+    unreached:
+      attribute: note
+    hint: null

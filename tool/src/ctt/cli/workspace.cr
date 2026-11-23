@@ -1,7 +1,5 @@
 module Ctt
   class CLI
-    # The folder cttt runs in: where the entry and the search paths resolve,
-    # and what output names a file relative to.
     class Workspace
       ENV_LIBS = "CTT_LIB"
 
@@ -10,8 +8,6 @@ module Ctt
       def initialize(@cwd : String)
       end
 
-      # The entry sheet, or a folder holding one, the current folder by
-      # default.
       def project(given : String?, libs : Array(String)) : Project
         entry = resolve(given || ".")
         folder = Dir.exists?(entry)

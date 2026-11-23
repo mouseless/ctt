@@ -1,13 +1,7 @@
 module Ctt::Output
-  # What `--format json` or `yaml` prints: one document on stdout once the
-  # command ends, the same data text output carries, without its layout.
   class Document
-    # The keys an agent's document leaves out when they hold these.
     DEFAULTS = {"dry" => false, "id" => false, "misses" => false, "declared" => true}
 
-    # The document as an agent gets it: a key holding its default left out,
-    # `null` and an empty list too, so every line says something. A value is
-    # data, kept whole.
     def self.lean(data : JSON::Any) : JSON::Any
       if hash = data.as_h?
         JSON::Any.new(

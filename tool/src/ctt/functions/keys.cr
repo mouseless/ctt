@@ -1,8 +1,6 @@
 require "./function"
 
 module Ctt::Functions
-  # `keys(attr(texts))`: a hash's keys, in order, as JavaScript's
-  # `Object.keys`.
   struct Keys < ValueFunction
     NAME = "keys"
 
@@ -25,7 +23,7 @@ module Ctt::Functions
     end
 
     def given(call : Syntax::Value, node_type : Domain::NodeType, schema : Domain::Schema) : Given?
-      Given.new([Domain::Schema::STRING_TYPE], GivenShape::List)
+      Given.new([Domain::Schema::TYPE_STRING], GivenShape::List)
     end
 
     def value(call : Syntax::Value, node : Domain::Node, earlier : Earlier) : JSON::Any?

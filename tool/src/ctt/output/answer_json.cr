@@ -1,20 +1,17 @@
 module Ctt::Output
   class AnswerJson
-    # What a line meant to do, by the trace's verb; `init` is what the tree
-    # already had.
     ACTIONS = {
-      Explainer::ADDED               => "add",
-      Explainer::REMOVED             => "remove",
+      Explainer::VERB_ADDED          => "add",
+      Explainer::VERB_REMOVED        => "remove",
       Transforming::Trace::EDITED    => "edit",
       Transforming::Trace::FROM_TREE => "init",
     }
+    ACTION_ADD  = "add"
+    ACTION_EDIT = "edit"
 
-    # What came of it.
-    APPLIED   = "applied"
-    UNCHANGED = "unchanged"
-    MISSED    = "missed"
-    ADD       = "add"
-    EDIT      = "edit"
+    RESULT_APPLIED   = "applied"
+    RESULT_UNCHANGED = "unchanged"
+    RESULT_MISSED    = "missed"
 
     def initialize(@json : JSON::Builder)
     end
@@ -29,7 +26,17 @@ module Ctt::Output
         question.misses_selector.try { |selector| @json.field "misses-selector", selector }
         @json.field("nodes") { @json.array { answer.nodes.each { |found| node_json(found) } } }
         @json.field "truncated", true if answer.stopped
+        answer.unreached.try { |why| unreached_json(why) }
         @json.field "hint", answer.hint.try { |step| NextStepText.render(step) }
+      end
+    end
+
+    private def unreached_json(why : Unreached) : Nil
+      @json.field("unreached") do
+        @json.object do
+          why.node_type.try { |node_type| @json.field "type", node_type }
+          why.attribute.try { |attribute| @json.field "attribute", attribute }
+        end
       end
     end
 
@@ -56,7 +63,7 @@ module Ctt::Output
       @json.object do
         @json.field "standing", line.standing
         @json.field "action", ACTIONS[entry.verb]
-        @json.field "result", entry.unchanged ? UNCHANGED : APPLIED
+        @json.field "result", entry.unchanged ? RESULT_UNCHANGED : RESULT_APPLIED
         @json.field("value") { json_value(entry.value) }
         @json.field "paths", entry.paths
         @json.field("rule") do
@@ -69,13 +76,11 @@ module Ctt::Output
       end
     end
 
-    # A miss would have added the name, or edited it when it's a property or
-    # a field.
     private def line_json(line : MissLine, name : NameAnswer) : Nil
       @json.object do
         @json.field "standing", false
-        @json.field "action", name.edited ? EDIT : ADD
-        @json.field "result", MISSED
+        @json.field "action", name.edited ? ACTION_EDIT : ACTION_ADD
+        @json.field "result", RESULT_MISSED
         @json.field "expected", line.miss.segments.join(&.[0])
         @json.field "paths", line.paths
         @json.field("rule") { rule_json(line.rule, line.order) }
@@ -93,7 +98,6 @@ module Ctt::Output
       end
     end
 
-    # Trace values are JSON, from a sheet's literals or the tree.
     private def json_value(text : String?) : Nil
       return @json.null unless text
 

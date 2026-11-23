@@ -4,9 +4,9 @@ This week's items, in order: finishing the source tree, then the target tree,
 before the rest of [ROADMAP.md](ROADMAP.md); the first is in progress, the rest
 planned when they start.
 
-**Pick up here:** the tasks below, top to bottom, each spec first; `inspect` a
-rule's misses is built, awaiting review, its gaps left; then the spec of A
-selector must hit.
+**Pick up here:** the tasks below, top to bottom, each spec first; the gaps
+along the way are built, awaiting review; next, the spec of A selector must
+hit.
 
 Parked 2026-11-23 (second time) without a grammar probe run: `!optional`,
 `no-hit` and `inspect`'s rule misses are built since the 2026-11-23-2 run, and
@@ -34,20 +34,11 @@ Each spec first (pages, cases pending), stopped for review, then its code.
   green, never before (decided 2026-11-23: no speculative `!optional`): 20
   cases today, `102-child-node-edit`'s `parent#childless child` among them;
   `07-rule/201-optional-rule`'s rules go red without their `!optional`.
-- [ ] **`inspect` a rule's misses**: `cttt inspect <file:line:col> --misses`
+- [x] **`inspect` a rule's misses**: `cttt inspect <file:line:col> --misses`
   explains the rule at that location against every node it could reach, each
   with its expectation (decided 2026-10-31, replacing a `--why-miss` option).
   It gives "hits no node" its hint:
   `hint: cttt inspect source rules/base.ctts:8:3 --misses`.
-  Gaps left:
-  - a bad selector after `--misses` reports at `selector:1:6`, as a bad first
-    selector does, so the error doesn't say which one is wrong
-  - `--limit` on a rule's location stops only between nodes, so a node with
-    several attributes can run past it, while a selector's answer cuts inside
-    a node
-  - `inspect source --misses 'x'`, no selector before it, reads `x` as the
-    selector (a CLI spec checks it), but neither [docs/cli.md](docs/cli.md)
-    nor [docs/inspect.md](docs/inspect.md) says so
 - [ ] **A selector must hit**: a selector of a list that hits nothing while the
   rule hits is a warning (so an error in `--mode production`):
   `'class#order-lines' hits no node`; it catches a typo the rule's other
@@ -74,8 +65,10 @@ Each spec first (pages, cases pending), stopped for review, then its code.
     at-rule or a rule, after its selectors and before its order, covering what
     an order does, so a selector or a declaration meant to miss goes in a rule
     of its own; its reserved layer names (`min` ... `default`) gain `optional`.
-  - `no-hit` joins [language.md](lang/agents/language.md)'s errors once built:
-    a rule hitting no node when it runs fails the build, unless `!optional`.
+  - `no-hit` joins [language.md](lang/agents/language.md)'s errors, built: a
+    rule hitting no node when it runs fails the build, unless `!optional`.
+  - `empty-block` joins [language.md](lang/agents/language.md)'s warnings,
+    built: a rule whose block holds nothing warns, as it never runs.
 - [ ] **Coverage sheets**: the rules of
   [misc/evals/baked-coverage/](misc/evals/baked-coverage/README.md) waiting on
   what this item built uncommented, or migrated into `lang/specs/` as use

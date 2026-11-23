@@ -1,11 +1,10 @@
 module Ctt::Diagnostics
-  # `code` names the error's section in errors.md; `hint` is a next step to
-  # try, printed on its own line as git does.
   record Diagnostic, code : String?, file : String, line : Int32?, column : Int32?, severity : String, problem : String,
     hint : NextStep? = nil do
-    ERROR   = "error"
-    WARNING = "warning"
-    HINT    = "hint:"
+    SEVERITY_ERROR   = "error"
+    SEVERITY_WARNING = "warning"
+
+    HINT = "hint:"
 
     def self.at(
       position : Position,
@@ -18,10 +17,9 @@ module Ctt::Diagnostics
     end
 
     def self.error(at : Position | String, problem : String, hint : NextStep? = nil, code : String? = nil) : Diagnostic
-      at.is_a?(Position) ? at(at, ERROR, problem, hint, code) : new(code, at, nil, nil, ERROR, problem, hint)
+      at.is_a?(Position) ? at(at, SEVERITY_ERROR, problem, hint, code) : new(code, at, nil, nil, SEVERITY_ERROR, problem, hint)
     end
 
-    # "no file './base' [missing-file]"
     def message : String
       code ? "#{problem} [#{code}]" : problem
     end

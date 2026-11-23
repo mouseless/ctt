@@ -1,16 +1,12 @@
 module Ctt::Domain
-  # The run's data: the JSON as read, defaults filled in, its nodes found
-  # through the schema's node types and children.
   class Tree
     record WrongReference, node : Node, field : String, target : Node
 
     getter json : Hash(String, JSON::Any)
     getter roots : Array(Node)
-    # Every node, owners before their children.
     getter nodes : Array(Node)
     getter wrong_references = [] of WrongReference
     property source = ""
-    # What read it, so it can be read again as a copy.
     property schema : Schema? = nil
 
     def initialize(@json : Hash(String, JSON::Any), @roots : Array(Node))
@@ -20,10 +16,6 @@ module Ctt::Domain
       resolve_references
     end
 
-    # A ref names a node by its ref ID, which names one node, as a node's
-    # children each have their own ID; a list of refs is a map keyed by it,
-    # each node once, and a ref naming nothing is dropped, as `none` would.
-    # Every node's ref ID is built only when some node type has a ref.
     private def resolve_references : Nil
       return if nodes.all?(&.node_type.references.empty?)
 
@@ -60,8 +52,6 @@ module Ctt::Domain
       new(root, children(root, schema.root, schema, nil)).tap(&.schema=(schema))
     end
 
-    # The tree as it stands, read again: the same nodes at the same
-    # indexes, sharing nothing.
     def copy : Tree
       read = schema || return Tree.empty
 
@@ -106,9 +96,6 @@ module Ctt::Domain
       listed + single
     end
 
-    # A hash of child nodes, keyed by ID, read as the list it is until it's
-    # exported, each key its node's ID; on a node type declaring none, a key
-    # failed loading (`generated-id`).
     private def self.listed(object : Hash(String, JSON::Any), field : String, node_type : NodeType) : Nil
       entries = object[field]?.try(&.as_h?) || return
       object[field] = JSON::Any.new(entries.compact_map do |key, value|
@@ -119,10 +106,6 @@ module Ctt::Domain
       end)
     end
 
-    # A child node a rule builds in `owner`'s `attribute`, placed last in the
-    # tree's order, its required defaults filled in only when `filled`, as
-    # `auto` builds it; with a `block`, an item that block adds to the list
-    # there.
     def build(
       node_type : NodeType,
       owner : Node,
@@ -151,10 +134,6 @@ module Ctt::Domain
       node
     end
 
-    # Takes child nodes out of the tree for good, as `remove()`, `empty` or
-    # `none` does: detached, and dropped from every ref naming them or a
-    # node under them. They keep their place in `nodes`, so indexes stay as
-    # they were.
     def remove(nodes : Array(Node)) : Nil
       nodes.each { |node| node.self_and_descendants.each(&.attached=(false)) }
       nodes.group_by { |node| {node.owner, node.attribute} }.each do |(owner, attribute), taken|
@@ -164,9 +143,6 @@ module Ctt::Domain
       nodes.each { |node| node.self_and_descendants.each(&.unreference) }
     end
 
-    # One attribute's nodes out of their owner, its lists searched once for
-    # all of them, as clearing a dump-sized list needs. The numbers are kept
-    # once the first is out, as they were when nodes went one by one.
     private def detach(owner : Node, attribute : String, taken : Array(Node)) : Nil
       first = taken.first
       owner.children.delete(first)
@@ -180,14 +156,10 @@ module Ctt::Domain
       owner.json[attribute]?.try(&.as_a?).try(&.reject! { |entry| entry.as_h?.try { |json| entries.includes?(json.object_id) } || false })
     end
 
-    # Only what the node type declares is read; a `null` is missing.
     private def self.declared(object : Hash(String, JSON::Any), node_type : NodeType) : Nil
       object.reject! { |field, value| value.raw.nil? || !node_type.fields.includes?(field) }
     end
 
-    # A required attribute's default, where a value is missing; an optional
-    # one waits for `auto`, and a missing ID is generated instead. Each is
-    # copied, so no two nodes share an array.
     protected def self.fill(object : Hash(String, JSON::Any), node_type : NodeType) : Nil
       node_type.defaults.each do |field, value|
         next if field == node_type.id_field
@@ -196,8 +168,6 @@ module Ctt::Domain
       end
     end
 
-    # The tree as exported: a hash of child nodes an object keyed by each
-    # node's ID, which the node then leaves out.
     def to_json_any : JSON::Any
       read = schema || return JSON::Any.new(json)
 

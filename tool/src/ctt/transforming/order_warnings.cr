@@ -1,24 +1,12 @@
 module Ctt::Transforming
-  # A rule reading an attribute that's edited after it never sees the
-  # value: a build when a configure in its tier sets it, since phases are
-  # never written, or any rule when one in the same order, written
-  # after it, does. Warned at the selector, or an `attr()`'s attribute,
-  # naming the first such editor.
   class OrderWarnings
-    CODE = "reads-later"
-    # How a warning says what a rule giving the value does, by its action;
-    # any other edits, and a mark's `none` or `false` unmarks.
+    CODE    = "reads-later"
     VERBS   = {Action::Mark => "marks", Action::Child => "builds"}
     UNMARKS = "unmarks"
 
-    # An attribute a selector or an `attr()` reads: where a warning points,
-    # the name as the sheet writes it, `.entity` or `held.path`, and the
-    # attribute's name id.
     record Read, position : Position, text : String, id : Int32
     record Unseen, sequence : Int32, at : Position, warning : Diagnostics::Diagnostic
 
-    # The steps by the attribute each edits, in order: a read searches only
-    # those of its attribute, not every step, as 10,000 rules need.
     @editing : Hash(Int32, Array(Step))
 
     def initialize(@steps : Array(Step))
@@ -45,9 +33,6 @@ module Ctt::Transforming
       warnings.sort_by { |unseen| {unseen.sequence, unseen.at.line, unseen.at.column} }.map(&.warning)
     end
 
-    # The attributes a rule's selectors read: `[rank]`, `[id^="Get"]`,
-    # `.entity`, and across a child node or a ref, the attribute read on it,
-    # `[held.path="x"]`.
     def self.attribute_reads(rule : Syntax::Rule) : Array(Read)
       rule.selectors.flat_map do |selector|
         selector.compounds.flat_map do |compound|
@@ -56,8 +41,6 @@ module Ctt::Transforming
       end
     end
 
-    # The attributes a declaration's `attr()` calls read, in its fallback,
-    # in `keys()` and in a hash's entries too.
     def self.value_reads(values : Array(Syntax::Value)) : Array(Read)
       values.flat_map do |value|
         own = if value.kind.call? && value.text == Functions::Attr::NAME
@@ -98,7 +81,6 @@ module Ctt::Transforming
       simple_selector.simple_selectors.flat_map { |inner| reads(inner, at, "#{path}#{simple_selector.name}.") }
     end
 
-    # A node type or an ID reads no attribute a rule edits.
     private def self.reads(
       simple_selector : Selectors::SimpleSelector,
       at : Selectors::SimpleSelector,
@@ -107,8 +89,6 @@ module Ctt::Transforming
       [] of Read
     end
 
-    # "reads '.entity', which main.ctts:3:3 marks later at the same order;
-    # give one of them an order ...", as the selector writes what it reads.
     private def unseen_warning(read : Read, step : Step, editor : Step) : Diagnostics::Diagnostic
       verb = VERBS[editor.action]? || "edits"
       verb = UNMARKS if editor.action.mark? && editor.value.try { |value| value.raw.nil? || value.raw == false }
@@ -120,12 +100,9 @@ module Ctt::Transforming
 
       text = "reads '#{read.text}', which #{editor.rule.position} #{verb} #{advice}"
 
-      Diagnostics::Diagnostic.at(read.position, Diagnostics::Diagnostic::WARNING, text, code: CODE)
+      Diagnostics::Diagnostic.at(read.position, Diagnostics::Diagnostic::SEVERITY_WARNING, text, code: CODE)
     end
 
-    # At the same order, the writer written later is unseen. Across orders,
-    # their order says which runs first, but a build never sees a configure
-    # in its tier, as phases outrank levels and offsets.
     private def unseen?(reader : Step, editor : Step) : Bool
       return editor.sequence > reader.sequence if editor.key == reader.key
 

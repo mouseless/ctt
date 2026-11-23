@@ -184,7 +184,6 @@ describe "cttt help" do
 
   it "carries every doc a topic stands for" do
     lang = DOCS.parent / "lang"
-    # Paths compare with `/`, as a glob takes and gives them on Windows too.
     patterns = [lang / "*.md", lang / "agents" / "*.md", DOCS / "agents" / "*.md"].map(&.to_posix.to_s)
     files = Dir.glob(patterns).map { |file| Path[file].to_posix.to_s }.reject(&.ends_with?(".ebnf.md")) +
             ["cli.md", "inspect.md", "../lang/examples/README.md"].map { |name| (DOCS / name).expand.to_posix.to_s }

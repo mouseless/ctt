@@ -1,6 +1,5 @@
 module Ctt
   class CLI
-    # Each export's file, or with `--dry`, only what would be written.
     class Writer
       FILE_MODE = File::Permissions.new(0o666)
       PARTIAL   = ".partial"
@@ -21,9 +20,6 @@ module Ctt
         end
       end
 
-      # Streamed into a file beside it, then renamed over it, so a failure
-      # midway, a full disk too, leaves the last good file as it was. A
-      # failure points at the export naming the file.
       private def write_file(path : String, json : JSON::Any, at : Position) : Nil
         partial = "#{path}#{PARTIAL}"
         Dir.mkdir_p(File.dirname(path))

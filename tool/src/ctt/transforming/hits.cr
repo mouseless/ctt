@@ -1,8 +1,4 @@
 module Ctt::Transforming
-  # Whether each rule hit a node as it ran, by where it's written: a rule's
-  # steps share its place, a nested rule has its own. An `!optional` rule
-  # may miss, and a node's block hits wherever its declaration builds, so
-  # neither counts.
   class Hits
     def initialize
       @rules = {} of Position => {Syntax::Rule, Bool}

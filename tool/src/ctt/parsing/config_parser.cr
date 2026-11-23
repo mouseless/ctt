@@ -1,11 +1,9 @@
 require "./registered_parser"
 
 module Ctt::Parsing
-  # `@config`'s body: settings, `name: "value";`.
   class ConfigParser
     include RegisteredParser
 
-    # Settings not built yet: the attribute naming the target tree's IDs.
     UNBUILT = {"target-id"}
 
     def parse : Syntax::ConfigBlock
@@ -28,8 +26,6 @@ module Ctt::Parsing
       Syntax::Setting.new(name.text, name.position, value)
     end
 
-    # A string, or a number or a word, which loading refuses as a
-    # setting's value.
     private def parse_value : Syntax::SettingValue
       return literal_value if cursor.current.kind.text? || cursor.current.kind.number?
 

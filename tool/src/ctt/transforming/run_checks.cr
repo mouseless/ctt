@@ -1,8 +1,4 @@
 module Ctt::Transforming
-  # What a run found wrong: the rules' errors, collected as they ran, and
-  # its end-of-run checks, every rule hitting a node and every required
-  # attribute given. A build fails on all; inspect only on the rules', so it
-  # still answers why a rule missed or an attribute is missing.
   class RunChecks
     def initialize(
       @tree : Domain::Tree,
@@ -20,9 +16,6 @@ module Ctt::Transforming
       Errors.fail(in_order(@errors))
     end
 
-    # Every required attribute has a value by the end, and every one an
-    # `auto` asked for, each missing one reported where it's declared or
-    # asked for; a missing ID is generated, never missing.
     private def required : Array(Error)
       errors = [] of Error
       @tree.schema.try do |schema|
@@ -53,8 +46,6 @@ module Ctt::Transforming
       errors
     end
 
-    # As errors come: a file's, with no line, first, then each sheet's by
-    # line, sheets as they first come.
     private def in_order(errors : Array(Error)) : Array(Error)
       files = {} of String => Int32
       errors.each_with_index.to_a.sort_by! do |error, index|
