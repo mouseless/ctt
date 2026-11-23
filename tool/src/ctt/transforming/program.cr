@@ -12,7 +12,7 @@ module Ctt::Transforming
       trace = Trace.new(rules, traced)
       rules_hit = Hits.new
       requested, errors = execute(tree, trace, rules_hit)
-      checks = RunChecks.new(tree, requested, errors, rules_hit.misses)
+      checks = RunChecks.new(tree, requested, errors, rules_hit.misses, rules_hit.warnings)
 
       Result.new(tree, trace, checks, before.try { |copy| Replay.new(self, copy) })
     end
@@ -40,7 +40,7 @@ module Ctt::Transforming
         trace.reach(step, rank)
         trace.snapshot(step)
         hits = index.candidates(step.rule).select { |node| step.rule.matches?(node) }
-        rules_hit.record(step.rule, hits.any?)
+        rules_hit.record(step.rule, step.rule.selectors.size == 1 ? (hits.empty? ? [] of Int32 : [0]) : hits.flat_map { |node| step.paths(node) })
         hits.each do |node|
           if step.action.child?
             ChildNodes.run(step, node, state)

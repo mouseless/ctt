@@ -1,6 +1,12 @@
 expected:
 - code: no-hit
   file: main.ctts
+  line: 40
+  column: 15
+  severity: warning
+  message: "'parent#hti' hits no node"
+- code: no-hit
+  file: main.ctts
   line: 29
   column: 5
   message: "'parent#hit child' hits no node"

@@ -116,10 +116,13 @@ class.entity {
 ## Optional rules
 
 A rule must hit a node when it runs, else the build [fails](errors.md#no-hit),
-so a misspelled `#name` never passes unnoticed. `!optional`, after a rule's
-selectors, marks one that may miss, its selectors with it. It covers what an
-[order](layer.md#defaults) does: on an at-rule, every rule inside, so a
-package's sheet can opt out whole; on a rule, its nested rules too:
+so a misspelled `#name` never passes unnoticed; each selector of its list must
+too, else it [warns](errors.md#no-hit).
+
+`!optional`, after a rule's selectors, marks one that may miss, its selectors
+with it. It covers what an [order](layer.md#defaults) does: on an at-rule, every
+rule inside, so a package's sheet can opt out whole; on a rule, its nested rules
+too:
 
 ```css
 @source !optional {                       /* a package's: any rule may miss */

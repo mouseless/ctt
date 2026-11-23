@@ -25,6 +25,13 @@ def case_name(dir : Path) : String
   dir.relative_to(SPECS_ROOT).to_posix.to_s
 end
 
+def case_warnings(dir : Path) : Array(Ctt::Diagnostics::Diagnostic)
+  project = project_in(dir)
+  prepared = project.prepare(dir.to_s)
+
+  prepared.program.warnings + project.run(prepared).checks.warnings
+end
+
 def error_case?(dir : Path) : Bool
   File.exists?(dir / "error.txt") || File.exists?(dir / "error.yml")
 end
@@ -199,7 +206,7 @@ describe "Fixtures" do
 
     if File.exists?(dir / "warnings.yml")
       fixture(dir, "#{case_name(dir)} warnings.yml") do
-        warnings = project_in(dir).prepare(dir.to_s).program.warnings
+        warnings = case_warnings(dir)
         expectation = expectations(dir, "warnings.yml")
 
         actual = matching(JSON.parse(warnings.to_json), expectation)
@@ -208,7 +215,7 @@ describe "Fixtures" do
       end
     elsif !File.exists?(dir / "warnings.txt")
       fixture(dir, "#{case_name(dir)} no warnings") do
-        warnings = project_in(dir).prepare(dir.to_s).program.warnings
+        warnings = case_warnings(dir)
 
         warnings.map(&.to_s).should be_empty
       end

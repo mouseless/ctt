@@ -5,11 +5,14 @@ module Ctt::Transforming
       @requested : Hash({Domain::Node, String}, Position),
       @errors : Array(Error),
       @misses : Array(Error),
+      @warnings : Array(Diagnostics::Diagnostic),
     )
     end
 
+    getter warnings : Array(Diagnostics::Diagnostic)
+
     def check : Nil
-      Errors.fail(in_order(@errors + @misses + required))
+      Errors.fail(in_order(@errors + @misses + required), @warnings)
     end
 
     def check_rules : Nil

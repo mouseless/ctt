@@ -41,8 +41,8 @@ module Ctt::Transforming
     message: "'#{name}' is already a #{axis}; a layer is a tier or a level, not both"
   located_error NoEmptyValueError < TypeMismatchError, field : String, type : String,
     message: "'#{field}' is #{Domain::Naming.article(type)} and has no empty value"
-  sheet_error NoHitError, selectors : String, message: "'#{selectors}' hits no node",
-    hint: Output::Question.new(Result::PASS_SOURCE, position.to_s, misses: true)
+  sheet_error NoHitError, selectors : String, rule_at : Position? = nil, message: "'#{selectors}' hits no node",
+    hint: Output::Question.new(Result::PASS_SOURCE, (rule_at || position).to_s, misses: true)
   sheet_error NoRuleError, only_nested : Bool = false,
     message: "no rule starts here#{only_nested ? "; its block holds only nested rules" : ""}"
   located_error NotBuiltTargetError < Domain::UnbuiltError, target : String,

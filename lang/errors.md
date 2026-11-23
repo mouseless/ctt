@@ -632,16 +632,24 @@ Count the pattern's wildcards, `*` and `**`, from 1:
 
 ## `no-hit`
 
-A rule hitting no node when it runs, pointing at the rule, so a misspelled
-`#name` fails the build instead of passing unnoticed
-([Rule](rule.md#optional-rules)). Each is followed by a hint, the
-[`cttt inspect`](../docs/inspect.md) command showing why the rule missed each
-node it could reach:
+Something hitting no node when it runs, so a misspelled `#name` never passes
+unnoticed ([Rule](rule.md#optional-rules)):
+
+| What hits no node                    | Is      | Points at    |
+| ------------------------------------ | ------- | ------------ |
+| a rule                               | error   | the rule     |
+| a selector of a list, its rule       | warning | the selector |
+| hitting, the other selectors hiding  |         |              |
+| its typo                             |         |              |
+
+Each is followed by a hint, the [`cttt inspect`](../docs/inspect.md) command
+showing why the rule missed each node it could reach:
 
 ```css
 @source {
   class#ordr { entity: auto; }
   class#draft { entity: auto; }
+  class#order, class#order-lines { title: "x"; }
 }
 ```
 
@@ -650,14 +658,18 @@ main.ctts:2:3: error: 'class#ordr' hits no node [no-hit]
 hint: cttt inspect source main.ctts:2:3 --misses
 main.ctts:3:3: error: 'class#draft' hits no node [no-hit]
 hint: cttt inspect source main.ctts:3:3 --misses
+main.ctts:4:16: warning: 'class#order-lines' hits no node [no-hit]
+hint: cttt inspect source main.ctts:4:3 --misses
 ```
 
-Fix the selector, or mark a rule meant to miss `!optional`:
+Fix the selector, or mark a rule meant to miss `!optional`, with a selector
+meant to miss in a rule of its own:
 
 ```css
 @source {
   class#order { entity: auto; }
   class#draft !optional { entity: auto; }   /* no draft in every tree */
+  class#order, class#order-line { title: "x"; }
 }
 ```
 

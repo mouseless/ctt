@@ -4,9 +4,8 @@ This week's items, in order: finishing the source tree, then the target tree,
 before the rest of [ROADMAP.md](ROADMAP.md); the first is in progress, the rest
 planned when they start.
 
-**Pick up here:** the tasks below, top to bottom, each spec first; the gaps
-along the way are built, awaiting review; next, the spec of A selector must
-hit.
+**Pick up here:** the tasks below, top to bottom, each spec first; A selector
+must hit is built, awaiting review; next, the spec of A declaration must fit.
 
 Parked 2026-11-23 (second time) without a grammar probe run: `!optional`,
 `no-hit` and `inspect`'s rule misses are built since the 2026-11-23-2 run, and
@@ -22,27 +21,6 @@ stops being silent, the probe gap 7 runs hit.
 
 Each spec first (pages, cases pending), stopped for review, then its code.
 
-- [x] **`!optional`**: marks a rule, and its selectors, that may miss,
-  inherited like an order from any level (at-rule, rule, nested rule), so a
-  package's sheet can opt out whole; `optional` becomes a reserved word, as
-  `default` is. No per-selector `!optional`: an order ends at `{`, not at a
-  comma, so a selector meant to miss goes in a rule of its own.
-- [x] **A rule must hit**: a rule, the selector list with its `{ ... }`, must
-  hit at least one node, else a build error in both modes, at the rule:
-  `'class#x' hits no node`, its hint coming with `inspect` a rule's misses. The
-  fixtures that miss on purpose go red with it, each taking `!optional` to go
-  green, never before (decided 2026-11-23: no speculative `!optional`): 20
-  cases today, `102-child-node-edit`'s `parent#childless child` among them;
-  `07-rule/201-optional-rule`'s rules go red without their `!optional`.
-- [x] **`inspect` a rule's misses**: `cttt inspect <file:line:col> --misses`
-  explains the rule at that location against every node it could reach, each
-  with its expectation (decided 2026-10-31, replacing a `--why-miss` option).
-  It gives "hits no node" its hint:
-  `hint: cttt inspect source rules/base.ctts:8:3 --misses`.
-- [ ] **A selector must hit**: a selector of a list that hits nothing while the
-  rule hits is a warning (so an error in `--mode production`):
-  `'class#order-lines' hits no node`; it catches a typo the rule's other
-  selectors hide.
 - [ ] **A declaration must fit**: a declaration whose attribute no node the rule
   hits has is a build error in both modes, unless the rule is `!optional`:
   `'abstrct' fits no node #order hits`. It catches a typo in a rule naming no

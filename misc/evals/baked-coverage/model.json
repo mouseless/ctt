@@ -151,6 +151,60 @@
                       "parameters": []
                     }
                   ]
+                },
+                {
+                  "name": "Record",
+                  "isPublic": true,
+                  "isClass": true,
+                  "baseType": "object",
+                  "baseTypes": [
+                    "object"
+                  ],
+                  "properties": [
+                    {
+                      "name": "Text",
+                      "propertyType": "string",
+                      "isPublic": true,
+                      "isAutoProperty": true
+                    },
+                    {
+                      "name": "Numeric",
+                      "propertyType": "int",
+                      "isPublic": true,
+                      "isAutoProperty": true
+                    }
+                  ]
+                },
+                {
+                  "name": "MethodSamples",
+                  "isPublic": true,
+                  "isClass": true,
+                  "baseType": "object",
+                  "baseTypes": [
+                    "object"
+                  ],
+                  "methods": [
+                    {
+                      "name": "BuiltInTypeParameters",
+                      "isPublic": true,
+                      "returnType": "void",
+                      "declaringType": "Baked/Playground/Business/MethodSamples",
+                      "parameters": [
+                        {
+                          "name": "string",
+                          "parameterType": "string"
+                        },
+                        {
+                          "name": "int",
+                          "parameterType": "int"
+                        },
+                        {
+                          "name": "dateTime",
+                          "parameterType": "System/DateTime"
+                        }
+                      ]
+                    }
+                  ]
                 }
               ]
             },
@@ -524,6 +578,34 @@
                       "isNullable": true,
                       "isPublic": true,
                       "isAutoProperty": true
+                    },
+                    {
+                      "name": "Guid",
+                      "propertyType": "System/Guid?",
+                      "isNullable": true,
+                      "isPublic": true,
+                      "isAutoProperty": true
+                    },
+                    {
+                      "name": "Enum",
+                      "propertyType": "Baked/Playground/Orm/Enumeration?",
+                      "isNullable": true,
+                      "isPublic": true,
+                      "isAutoProperty": true
+                    },
+                    {
+                      "name": "FlagsEnum",
+                      "propertyType": "Baked/Playground/Orm/FlagsEnumeration?",
+                      "isNullable": true,
+                      "isPublic": true,
+                      "isAutoProperty": true
+                    },
+                    {
+                      "name": "TimeOnly",
+                      "propertyType": "System/TimeOnly?",
+                      "isNullable": true,
+                      "isPublic": true,
+                      "isAutoProperty": true
                     }
                   ],
                   "methods": [
@@ -539,6 +621,26 @@
                           "isOptional": true,
                           "isNullable": true,
                           "defaultValue": null
+                        }
+                      ]
+                    },
+                    {
+                      "name": "LockAndIncrementInt32",
+                      "isPublic": true,
+                      "returnType": "System/Threading/Tasks/Task<int>",
+                      "declaringType": "Baked/Playground/Orm/Entity",
+                      "parameters": [
+                        {
+                          "name": "offset",
+                          "parameterType": "int",
+                          "isOptional": true,
+                          "defaultValue": 1
+                        },
+                        {
+                          "name": "delayInSeconds",
+                          "parameterType": "int",
+                          "isOptional": true,
+                          "defaultValue": 5
                         }
                       ]
                     }
@@ -641,6 +743,13 @@
                           "isOptional": true,
                           "isNullable": true,
                           "defaultValue": null
+                        },
+                        {
+                          "name": "shortDescription",
+                          "parameterType": "string",
+                          "isOptional": true,
+                          "isNullable": true,
+                          "defaultValue": null
                         }
                       ]
                     },
@@ -648,6 +757,42 @@
                       "name": "GetParents",
                       "isPublic": true,
                       "returnType": "System/Collections/Generic/List<Baked.Playground.Orm.Parent>",
+                      "declaringType": "Baked/Playground/Theme/FormSample",
+                      "parameters": [
+                        {
+                          "name": "name",
+                          "parameterType": "string",
+                          "isOptional": true,
+                          "isNullable": true,
+                          "defaultValue": null
+                        },
+                        {
+                          "name": "sort",
+                          "parameterType": "Baked/Sort?",
+                          "isOptional": true,
+                          "isNullable": true,
+                          "defaultValue": null
+                        },
+                        {
+                          "name": "take",
+                          "parameterType": "int?",
+                          "isOptional": true,
+                          "isNullable": true,
+                          "defaultValue": 10
+                        },
+                        {
+                          "name": "skip",
+                          "parameterType": "int?",
+                          "isOptional": true,
+                          "isNullable": true,
+                          "defaultValue": 0
+                        }
+                      ]
+                    },
+                    {
+                      "name": "GetParentsRole",
+                      "isPublic": true,
+                      "returnType": "System/Collections/Generic/List<Baked.Playground.Orm.NameRole>",
                       "declaringType": "Baked/Playground/Theme/FormSample",
                       "parameters": [
                         {

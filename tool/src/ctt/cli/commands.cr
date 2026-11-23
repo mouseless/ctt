@@ -10,6 +10,8 @@ module Ctt
         started = Time.instant
         prepared = prepare(project) || return failure
         result = project.run(prepared)
+        return failure unless @reporter.report(result.checks.warnings)
+
         written = Time.instant
         @writer.write(result, prepared.exports.entries)
         @reporter.timings(project.timings.merge({STAGE_WRITE => Time.instant - written}))
