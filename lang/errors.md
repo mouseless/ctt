@@ -747,8 +747,8 @@ Give it in a rule, `auto` with a default in its schema, or the value itself:
 
 ## `reserved-layer-name`
 
-A tier or a level named `min`, `max`, `absolutemin`, `absolutemax`, `global` or
-`default`, the words orders use ([Layer](layer.md#orders)).
+A tier or a level named `min`, `max`, `absolutemin`, `absolutemax`, `global`,
+`default` or `optional`, the words orders use ([Layer](layer.md#orders)).
 
 ```css
 @layer { tier { max { index: last; } } }
@@ -862,8 +862,8 @@ Name the type with a type selector:
 
 A sheet that doesn't parse. The run skips to the next `;` or block and reads on,
 but a mistake found once a statement is read whole (a schema entry, a `@require`
-missing its `;`, a misplaced `!default`) skips nothing. With any syntax error,
-the run stops before checking what the sheets mean.
+missing its `;`, a misplaced `!default` or `!optional`) skips nothing. With any
+syntax error, the run stops before checking what the sheets mean.
 
 An unclosed `{`, string or comment points where it opens: `unclosed '{'`,
 `unclosed string`, `unclosed comment`. A `{` takes the rest of the sheet as its
@@ -879,6 +879,8 @@ sheet: the errors before it stand, and nothing it leaves open is one.
   class { aliases: "Sale", remove("X"); }
   class { rank:3; }
   class { title: "Order" !derived !default; }
+  class !derived !optional { entity: auto; }
+  class { title: "Order" !optional; }
   class[ui-data.path="x"] { entity: auto; }
   .entity { &method { dangerous: auto; } }
   class { method& { dangerous: auto; } }
@@ -899,13 +901,15 @@ main.ctts:5:28: error: 'auto' stands alone, not in a list [syntax-error]
 main.ctts:6:28: error: 'remove()' stands alone, not in a list [syntax-error]
 main.ctts:7:15: error: expected whitespace after ':' [syntax-error]
 main.ctts:8:35: error: '!default' goes before the order [syntax-error]
-main.ctts:9:21: error: expected ']', found '=' [syntax-error]
-main.ctts:10:14: error: write the type before '&', 'method&', not '&method' [syntax-error]
-main.ctts:11:11: error: 'class' names a node type already; 'method&' can't add one [syntax-error]
-main.ctts:12:3: error: a declaration goes in a rule's block [syntax-error]
-main.ctts:13:10: error: expected a name right after '.' [syntax-error]
-main.ctts:14:19: error: expected ':', found '.' [syntax-error]
-main.ctts:15:17: error: expected '{', found '.' [syntax-error]
+main.ctts:9:18: error: '!optional' goes before the order [syntax-error]
+main.ctts:10:26: error: '!optional' goes on at-rules and rules [syntax-error]
+main.ctts:11:21: error: expected ']', found '=' [syntax-error]
+main.ctts:12:14: error: write the type before '&', 'method&', not '&method' [syntax-error]
+main.ctts:13:11: error: 'class' names a node type already; 'method&' can't add one [syntax-error]
+main.ctts:14:3: error: a declaration goes in a rule's block [syntax-error]
+main.ctts:15:10: error: expected a name right after '.' [syntax-error]
+main.ctts:16:19: error: expected ':', found '.' [syntax-error]
+main.ctts:17:17: error: expected '{', found '.' [syntax-error]
 ```
 
 Write what the message expects where it points:
@@ -919,6 +923,8 @@ Write what the message expects where it points:
   class { aliases: "Sale"; aliases: remove("X"); }
   class { rank: 3; }
   class { title: "Order" !default !derived; }
+  class !optional !derived { entity: auto; }
+  class !optional { title: "Order"; }
   class[ui-data[path="x"]] { entity: auto; }
   .entity { method& { dangerous: auto; } }
   class { method { dangerous: auto; } }

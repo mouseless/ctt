@@ -39,17 +39,27 @@ module Ctt::Parsing
       read_word(FILE_KINDS)
     end
 
-    # `<suffix>`: `!default`, then an order, each optional; `!default` as
-    # where it stands.
-    private def read_suffix : {Syntax::OrderSpec?, Position?}
+    # `<suffix>`: `!default` or `!optional`, then an order, each optional;
+    # the two markers as where they stand, for their parser to place.
+    private def read_suffix : {Syntax::OrderSpec?, Position?, Position?}
       order = nil.as(Syntax::OrderSpec?)
       default = nil.as(Position?)
+      optional = nil.as(Position?)
       while cursor.current.kind.order?
         token = cursor.advance
-        if token.text.strip == OrderText::KEYWORD_DEFAULT
-          raise DefaultAfterOrderError.new(token.position) if order
-
-          default = token.position
+        case token.text.strip
+        when OrderText::KEYWORD_DEFAULT
+          if order
+            recovery.keeping { raise DefaultAfterOrderError.new(token.position) }
+          else
+            default = token.position
+          end
+        when OrderText::KEYWORD_OPTIONAL
+          if order
+            recovery.keeping { raise OptionalAfterOrderError.new(token.position) }
+          else
+            optional = token.position
+          end
         else
           raise SecondOrderError.new(token.position) if order
 
@@ -58,7 +68,7 @@ module Ctt::Parsing
         end
       end
 
-      {order, default}
+      {order, default, optional}
     end
 
     # `other`: what else the place takes, last in the message's list.

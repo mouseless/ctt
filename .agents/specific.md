@@ -257,7 +257,7 @@ lang/specs/00-sheet/902-unclosed-rule/
   `result`, a non-null `value` and a miss's `expected`, plus, in a `--misses`
   answer, a name's `rules` when no miss line shows what tried it (`rules: 0` for
   none). `rule.line` only where a case is about where a rule sits
-  (`07-rule/003-rule-in-block`, a block's rule at its `{`), a value telling a
+  (`07-rule/103-rule-in-block`, a block's rule at its `{`), a value telling a
   history's lines apart elsewhere; orders only in `14-layer`, `rule.file` in
   `00-sheet`, `paths` and `selectors` in `002-selector-list`, `selectors` also
   in `01-tree/102-ref-id` (a name escaped as written) and `07-rule` (nesting

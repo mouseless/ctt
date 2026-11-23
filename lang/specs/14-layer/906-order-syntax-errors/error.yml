@@ -39,3 +39,18 @@ expected:
   line: 12
   column: 41
   message: an order takes a tier and a level at most
+- code: syntax-error
+  file: main.ctts
+  line: 13
+  column: 19
+  message: "'!optional' goes before the order"
+- code: syntax-error
+  file: main.ctts
+  line: 13
+  column: 35
+  message: "expected whitespace after ':'"
+- code: syntax-error
+  file: main.ctts
+  line: 14
+  column: 23
+  message: "'!optional' goes on at-rules and rules"

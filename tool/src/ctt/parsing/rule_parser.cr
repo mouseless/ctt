@@ -8,8 +8,9 @@ module Ctt::Parsing
     include TokenNonterminals
 
     # The rule, and the rules nested in it, in the order they're written,
-    # each selecting relative to `parent`'s selectors and taking its orders.
-    def parse(parent : Syntax::Rule? = nil) : Array(Syntax::Rule)
+    # each selecting relative to `parent`'s selectors and taking its orders;
+    # `optional` when its at-rule is.
+    def parse(parent : Syntax::Rule? = nil, optional : Bool = false) : Array(Syntax::Rule)
       first = cursor.current
       selectors = @parsers.selector_list.parse
       if parent
@@ -17,7 +18,7 @@ module Ctt::Parsing
         selectors = parent.selectors.flat_map { |outer| selectors.map(&.nested_in(outer)) }
       end
 
-      order, default = read_suffix
+      order, default, marker = read_suffix
       recovery.keeping { raise DefaultPlacementError.new(first.position) if default }
 
       rules = [] of Syntax::Rule
@@ -30,6 +31,7 @@ module Ctt::Parsing
         first.comment,
         orders,
         parents: parents,
+        optional: optional || !marker.nil? || parent.try(&.optional) || false,
       )
       @parsers.block.parse(rule, rules)
 

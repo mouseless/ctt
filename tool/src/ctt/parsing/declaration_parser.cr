@@ -33,7 +33,8 @@ module Ctt::Parsing
       return parse_node(property.text, property) if node_ahead?
 
       values = parse_values
-      order, default = read_suffix
+      order, default, optional = read_suffix
+      optional.try { |marker| raise OptionalPlacementError.new(marker) }
       default.try { |marker| raise Diagnostics::NotSupportedError.new(marker, "!default") }
 
       cursor.end_statement
@@ -82,7 +83,8 @@ module Ctt::Parsing
     # key and a type with no block, `"new" tag;`, end there.
     private def parse_node(property : String, at : Token) : Syntax::Declaration
       parts = parse_parts
-      order, default = read_suffix
+      order, default, optional = read_suffix
+      optional.try { |marker| raise OptionalPlacementError.new(marker) }
       default.try { |marker| raise Diagnostics::NotSupportedError.new(marker, "!default") }
       return Syntax::Declaration.new(property, [block(parts)], at.position, order) if cursor.current.kind.left_brace?
 

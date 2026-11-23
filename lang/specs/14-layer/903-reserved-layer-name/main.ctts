@@ -7,5 +7,6 @@
   level {
     max { index: last; }
     default {}
+    optional {}
   }
 }

@@ -169,6 +169,8 @@ Map rules and the depth-first target build, on ctt: Target Schemas, as
 - done with their trace, as for relations, per rule and node, and `inspect map`
   reading it, headed as [inspect.md](docs/inspect.md#the-target) shows, the
   source line's parentheses gray on a terminal
+- every corpus case on what all rules share, not on the source alone, gets an
+  `@map` version
 
 ## ctt: Target Rules
 
@@ -178,6 +180,8 @@ Target rules, `content` and `::x` ending a selector, as
 built for the source.
 
 - their trace, and `inspect target` reading it, as `inspect map` does
+- every corpus case on what all rules share, not on the source alone, gets an
+  `@target` version
 - a probe gap (2 runs): a query page can't be expressed without `plural()`, and
   which nodes get a page is unsaid; map rules and the functions settle it, so
   check the probe's task against them

@@ -76,8 +76,8 @@ syn match cttsTreePart /\%(^\s*\%(source\|target\)\s\+\)\@<=\%(schema\|tree\)\>/
 syn match cttsTreePart /^\s*\zs\%(tree\|schema\)\ze\s*{/
 
 " Orders: `!` up to `{`, `}`, `;`, the next `!`, a `//` or the line's end.
-syn match cttsOrder /!\%(default\>\)\@!\%([^{};!/]\|\/\/\@!\)*/
-syn match cttsDefault /!default\>/
+syn match cttsOrder /!\%(\%(default\|optional\)\>\)\@!\%([^{};!/]\|\/\/\@!\)*/
+syn match cttsDefault /!\%(default\|optional\)\>/
 
 syn region cttsString start=/"/ skip=/\\./ end=/"/ contains=cttsEscape oneline
 syn match cttsEscape /\\./ contained

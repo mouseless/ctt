@@ -129,8 +129,10 @@ end, before the `;`, and on a node before its `{`:
 
 > [!NOTE]
 >
-> `!default` isn't an order: it assigns only if the attribute is still empty,
-> and comes before the order: `title: "x" !default !derived max;`.
+> `!default` and `!optional` aren't orders, and each comes before the order:
+> `!default` assigns only if the attribute is still empty, `title: "x" !default
+> !derived max;`, and `!optional` lets a [rule](rule.md#optional-rules) miss,
+> `class#draft !optional !derived { ... }`.
 
 Within each level, offsets run, `min`, `max`, `absolutemin` and `absolutemax`
 being its anchors:
@@ -141,7 +143,7 @@ absolutemin   min          0          max   absolutemax
 ```
 
 A name alone is a tier or a level by its axis: `!main`, `!override`. `min`,
-`max`, `absolutemin`, `absolutemax`, `global` and `default` are
+`max`, `absolutemin`, `absolutemax`, `global`, `default` and `optional` are
 [reserved](errors.md#reserved-layer-name), so `max-5` is max minus 5, never a
 name. An order past its level's bounds, such as `max+11`, is an
 [error](errors.md#order-out-of-bounds).

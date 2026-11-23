@@ -1,0 +1,43 @@
+/* CASE: An optional rule, and the rules it covers, may miss. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    flag: boolean?;
+    child: child?;
+  }
+
+  child {
+    path: string?;
+  }
+}
+
+@source tree {
+  "parents": [
+    { "id": "Hit" }
+  ]
+}
+
+@source !optional {
+  parent#missing { flag: true; }   /* covered by its at-rule */
+}
+
+@source {
+  parent#hit {
+    flag: true;
+
+    child !optional {              /* Hit has none */
+      path: "optional";
+    }
+  }
+
+  parent#gone !optional {
+    flag: false;
+
+    child {                        /* covered by its parent */
+      path: "optional";
+    }
+  }
+}

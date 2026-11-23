@@ -50,6 +50,8 @@ module Ctt::Parsing
   sheet_error OffsetWordLayerError < ReservedLayerNameError, name : String, message: "'#{name}' is reserved for offsets"
   sheet_error OrderWordLayerError < ReservedLayerNameError, name : String, message: "'#{name}' is reserved for orders"
   sheet_error OffsetLastError < Diagnostics::SyntaxError, message: "an offset ends an order"
+  sheet_error OptionalAfterOrderError < Diagnostics::SyntaxError, message: "'!optional' goes before the order"
+  sheet_error OptionalPlacementError < Diagnostics::SyntaxError, message: "'!optional' goes on at-rules and rules"
   # `!derived override infra`
   sheet_error OrderNamesError < Diagnostics::SyntaxError, message: "an order takes a tier and a level at most"
   sheet_error OrderOutOfBoundsError, word : String,

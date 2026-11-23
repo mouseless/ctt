@@ -2,9 +2,11 @@ module Ctt::Parsing
   # An order's text, `theme override max-5`, the one token `!` starts, split
   # into its tier, level and offset words.
   module OrderText
-    # Words an order takes besides tiers and levels.
-    KEYWORD_DEFAULT = "default"
-    KEYWORD_GLOBAL  = "global"
+    # Words an order takes besides tiers and levels, and the markers going
+    # before it.
+    KEYWORD_DEFAULT  = "default"
+    KEYWORD_GLOBAL   = "global"
+    KEYWORD_OPTIONAL = "optional"
 
     PATTERN_WORD   = /\S+/
     PATTERN_OFFSET = /\A(absolutemin|absolutemax|min|max)?([+-]\d+)?\z/

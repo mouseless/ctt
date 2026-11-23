@@ -18,14 +18,14 @@ and nested rules:
 
 ```text
 <rules> =
-──┬─ @source ─┬──┬───────────┬── { ──┬──────────────┬── } ──▶
-  ├─ @map ────┤  ╰─ <order> ─╯       ╰─┬── <rule> ──┤
-  ╰─ @target ─╯                        ▲            ▼
-                                       ╰────────────╯
+──┬─ @source ─┬──┬─────────────┬──┬───────────┬── { ──┬──────────────┬── } ──▶
+  ├─ @map ────┤  ╰─ !optional ─╯  ╰─ <order> ─╯       ╰─┬── <rule> ──┤
+  ╰─ @target ─╯                                         ▲            ▼
+                                                        ╰────────────╯
 
 <rule> =
-<selector-list> ──┬───────────┬── <block> ──▶
-                  ╰─ <order> ─╯
+<selector-list> ──┬─────────────┬──┬───────────┬── <block> ──▶
+                  ╰─ !optional ─╯  ╰─ <order> ─╯
 
 <block> =
 { ──┬───────────────────────┬── } ──▶
@@ -111,6 +111,34 @@ class.entity {
     &.public { exported: true; }    /* class.entity::ui-route > *.public */
   }
 }
+```
+
+## Optional rules
+
+A rule is expected to hit a node, so a misspelled `#name` never passes
+unnoticed. `!optional`, after a rule's selectors, marks one that may miss, its
+selectors with it. It covers what an [order](layer.md#defaults) does: on an
+at-rule, every rule inside, so a package's sheet can opt out whole; on a rule,
+its nested rules too:
+
+```css
+@source !optional {                       /* a package's: any rule may miss */
+  class.entity { visible: true; }
+}
+
+@source {
+  class#order !optional {                 /* and its nested rule */
+    > method#legacy { visible: false; }
+  }
+}
+```
+
+It ends at the `{`, not at a comma, so a selector meant to miss goes in a rule
+of its own:
+
+```css
+class#order { visible: true; }
+class#draft !optional { visible: true; }  /* may miss, class#order not */
 ```
 
 ## Error

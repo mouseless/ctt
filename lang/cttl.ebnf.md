@@ -145,9 +145,10 @@ role            ::= [ "," NAME ] ;
 /* Rules */
 
 /* @source, @map and @target hold their tree's rules; an order after the
-   at-rule covers every rule inside: `@source !derived { ... }`. */
-rules           ::= ( "@source" | "@map" | "@target" ) [ order ] "{" rule* "}" ;
-rule            ::= selector-list [ order ] block ;
+   at-rule covers every rule inside: `@source !derived { ... }`. `!optional`,
+   before the order, lets the rules it covers miss, as an order covers them. */
+rules           ::= ( "@source" | "@map" | "@target" ) [ OPTIONAL ] [ order ] "{" rule* "}" ;
+rule            ::= selector-list [ OPTIONAL ] [ order ] block ;
 /* A declaration ends with ';', the last one in a block too:
    `{ entity: auto; }`. Only a node, ending with '}', needs none:
    `ui-data: { ... }`. A ';' after a '}' is an empty declaration, skipped. */
@@ -160,7 +161,7 @@ error           ::= "@error" STRING ";" ;
 /* Parts are a tier, a level and an offset, in that order, each optional but
    one at least: `!derived override max-5`, `!+10`, `!global absolutemin`. Tier
    and level names are built in (main, base) or @layer's. `!default` is
-   DEFAULT, never an order. */
+   DEFAULT and `!optional` OPTIONAL, never an order. */
 order           ::= "!" ( ( "global" | NAME [ NAME ] ) [ OFFSET ] | OFFSET ) ;
 
 /* A custom property, `--page-name: attr(id);`, is for `var()` in the rules
@@ -352,6 +353,7 @@ COMMENT         ::= "/" "*" ( "any but star" | "*"+ "any but star or slash" )* "
                   | "//" "any but line end"* ;
 WS              ::= ( "space, tab or line end" | COMMENT )+ ;
 DEFAULT         ::= "!default" ;
+OPTIONAL        ::= "!optional" ;
 
 /* An at-keyword is one token, as in CSS: `@source`, never `@` and a name. */
 AT-KEYWORD      ::= "@" NAME ;

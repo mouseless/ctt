@@ -9,7 +9,7 @@ module Ctt::Parsing
     include TokenNonterminals
 
     OFFSET_WORDS = OrderText::ANCHORS.keys
-    ORDER_WORDS  = [OrderText::KEYWORD_GLOBAL, OrderText::KEYWORD_DEFAULT]
+    ORDER_WORDS  = [OrderText::KEYWORD_GLOBAL, OrderText::KEYWORD_DEFAULT, OrderText::KEYWORD_OPTIONAL]
 
     AXES  = [Transforming::Layers::AXIS_TIER, Transforming::Layers::AXIS_LEVEL]
     INDEX = "index"

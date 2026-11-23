@@ -3,8 +3,8 @@
 This week's items, from the source tree milestone of [ROADMAP.md](ROADMAP.md),
 in order; the first is in progress, the rest planned when they start.
 
-**Pick up here:** the tasks below, top to bottom, each spec first; start with
-`!optional`'s spec.
+**Pick up here:** the tasks below, top to bottom, each spec first; `!optional`
+is built, awaiting review; next, the spec of Fixtures that miss on purpose.
 
 Parked 2026-11-23 without a grammar probe run: since the 2026-11-23-2 run, the
 only built change is `inspect --misses` naming the node types that declare an
@@ -20,7 +20,7 @@ stops being silent, the probe gap 7 runs hit.
 
 Each spec first (pages, cases pending), stopped for review, then its code.
 
-- [ ] **`!optional`**: marks a rule, and its selectors, that may miss,
+- [x] **`!optional`**: marks a rule, and its selectors, that may miss,
   inherited like an order from any level (at-rule, rule, nested rule), so a
   package's sheet can opt out whole; `optional` becomes a reserved word, as
   `default` is. No per-selector `!optional`: an order ends at `{`, not at a
@@ -35,6 +35,9 @@ Each spec first (pages, cases pending), stopped for review, then its code.
   hit at least one node, else a build error in both modes, at the rule:
   `'class#x' hits no node`, with
   `hint: cttt inspect source rules/base.ctts:8:3 --misses`.
+- [ ] **`!optional` cases go red without it**: once a rule must hit, take
+  `!optional` off `07-rule/201-optional-rule`'s rules and the fixtures that
+  miss on purpose, one at a time, see each go red, then restore it.
 - [ ] **A selector must hit**: a selector of a list that hits nothing while the
   rule hits is a warning (so an error in `--mode production`):
   `'class#order-lines' hits no node`; it catches a typo the rule's other
@@ -51,6 +54,25 @@ Each spec first (pages, cases pending), stopped for review, then its code.
   (decided 2026-11-11); only a `none` that removes nothing while a later step
   at the same order gives the value warns, an order warning as `reads-later`
   is.
+
+### Closing
+
+- [ ] **Agent docs match the spec**: finish the gap between
+  [lang/agents/](lang/agents/) and the pages, notes below added as they're
+  found.
+  - `!optional` goes in [language.md](lang/agents/language.md), built: on an
+    at-rule or a rule, after its selectors and before its order, covering what
+    an order does, so a selector or a declaration meant to miss goes in a rule
+    of its own; its reserved layer names (`min` ... `default`) gain `optional`.
+- [ ] **Lang versus corpus**: the spec versus corpus gate on the running cases,
+  read-only probes reading only the pages in `lang/` and the cases in
+  `lang/specs/`, findings reported first.
+- [ ] **Missing cases**: a probe run finding cases the current build should
+  have, without adding new specs; it may find bugs too.
+- [ ] **Grammar probe**: a run per its
+  [README](misc/evals/grammar-probe/README.md), its gaps added here.
+- [ ] **Performance**: `make bench`, compared with `docs/speed.md`, any slowdown
+  fixed, the result recorded there.
 
 ## ctt: Calls
 
