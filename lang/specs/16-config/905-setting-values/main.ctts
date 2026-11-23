@@ -3,6 +3,7 @@
 @config {
   source-id: id;
   out-dir: 5;
+  source-id: true;
 }
 
 @import source schema "../../source.schema.json";

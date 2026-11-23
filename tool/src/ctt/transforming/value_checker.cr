@@ -142,6 +142,10 @@ module Ctt::Transforming
       numbers.includes?(type) && types.any? { |taken| numbers.includes?(taken) }
     end
 
+    private def self.whole?(raw : JSON::Any::Type) : Bool
+      raw.is_a?(Int) || (raw.is_a?(Float) && raw == raw.trunc)
+    end
+
     def self.check(declaration : Syntax::Declaration, value : Syntax::Value, types : Array(String)) : Nil
       return if value.kind.null?
       if value.kind.entry?
@@ -152,7 +156,7 @@ module Ctt::Transforming
       return if types.includes?(given)
 
       integer = given == LITERALS[Syntax::ValueKind::Number] && types.includes?(Domain::Schema::TYPE_INTEGER)
-      return if integer && value.to_json_any.raw.is_a?(Int)
+      return if integer && whole?(value.to_json_any.raw)
 
       shown = integer ? value.text : Domain::Naming.article(given)
 

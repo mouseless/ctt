@@ -1,0 +1,5 @@
+- command: cttt inspect source 'entity::unnamed > *'
+  expected:
+  - nodes:
+    - node: Merged/xf6c752c88b862300
+    - node: Merged/xb6f31d9d21559bb0

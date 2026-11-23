@@ -23,5 +23,6 @@
 
   parent[held[path="x"]] !optional { rank: 1; }   /* nor its path */
 
-  parent { held: { path: "x"; } }
+  parent { held: {}; }
+  held { path: "x"; }   /* a held's own rule, still read above */
 }

@@ -4,13 +4,18 @@ expected:
     parents:
     - id: Edited
       number: -1.5
+      integer: 2.0
       boolean: true
       children: []
     - id: Cleared
+      integer: 3.0
       children: []
     - id: InPlace
       text: '} // { /* " ;'
       children: []
     - id: Given
       text: http://x /* y */ }
+      children: []
+    - id: Escaped
+      text: "a\nb é \"q\""
       children: []

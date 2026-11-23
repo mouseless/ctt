@@ -4,8 +4,8 @@ This week's items, in order: finishing the source tree, then the target tree,
 before the rest of [ROADMAP.md](ROADMAP.md); the first is in progress, the rest
 planned when they start.
 
-**Pick up here:** Closing, top to bottom; Lang versus corpus is done, awaiting
-review; next, the findings of Missing cases, one by one.
+**Pick up here:** Closing, top to bottom; Missing cases is done, awaiting
+review; next, Grammar probe.
 
 Parked 2026-11-23 (second time) without a grammar probe run: `!optional`,
 `no-hit` and `inspect`'s rule misses are built since the 2026-11-23-2 run, and
@@ -23,26 +23,8 @@ Each task: spec first (pages, then cases, left pending), a review, then code.
 
 ### Closing
 
-- [ ] **Missing cases**: a probe run that finds cases the build should have,
+- [x] **Missing cases**: a probe run that finds cases the build should have,
   without new specs. It may find bugs too.
-  Findings (2026-11-23), not yet judged:
-  - bug: `reads-later` ignores node type, warning when another type writes an
-    attribute of the same name, `parent.marked` then `other { marked: auto; }`;
-    a production build fails on it
-  - bug: placing files into a list of child nodes with no ID drops the key
-    silently, where a hash gives `generated-id` (import.md, Placing files)
-  - bug: a sheet's string escapes aren't JSON's: `"line\nbreak"` gives
-    `linenbreak`, `\u00e9` gives `u00e9` (attribute.md: literals as JSON writes
-    them); `1e3` is a syntax error, as cttl.ebnf.md's NUMBER has no exponent
-  - bug, minor: a boolean given to a setting is `unquoted-text`, not
-    `type-mismatch` (config.md)
-  - maybe: an integer refuses `2.0`, which JSON Schema counts as an integer
-  - no case: `!optional` after a selector list; every selector of a list
-    missing, one error at the rule
-  - no case: ID-less items numbering on across merged trees, not restarting
-    (tree.md, Merging)
-  - no case: a required list in a schema file with no `default` starting `[]`
-    (collection.md, List)
 - [ ] **Grammar probe**: a run per its
   [README](misc/evals/grammar-probe/README.md); its gaps go here.
 - [ ] **Performance**: run `make bench`, compare with `docs/speed.md`, fix any

@@ -40,4 +40,8 @@
   parent#hit, parent#hti {   /* hti misspells hit */
     label: "hit";
   }
+
+  parent#x, parent#y {   /* one error, at the rule */
+    label: "x";
+  }
 }

@@ -106,7 +106,10 @@ under [Declaration](declaration.md#auto-none-and-empty).
 
 ## Values
 
-`STRING` and `NUMBER` are literals, as JSON writes them:
+`STRING` and `NUMBER` are literals, as JSON writes them, but a number takes no
+exponent, so `1e3` is a [syntax error](errors.md#syntax-error). The language
+transforms a model into another, metadata rather than data, and a model's
+numbers never need one:
 
 ```text
 <primitive> =
@@ -121,6 +124,9 @@ under [Declaration](declaration.md#auto-none-and-empty).
   ├─ true ───┤
   ╰─ false ──╯
 ```
+
+An `integer` takes a number with no fraction, `2.0` too, as JSON Schema does,
+and refuses `2.5`; a `number` takes either.
 
 ```css
 @source schema {

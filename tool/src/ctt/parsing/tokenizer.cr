@@ -13,8 +13,9 @@ module Ctt::Parsing
     ORDER_MARK = '!'
     ORDER_ENDS = {'{', '}', ';', '!', '\n'}
 
-    JSON_OPEN  = '{'
-    JSON_CLOSE = '}'
+    JSON_OPEN    = '{'
+    JSON_CLOSE   = '}'
+    JSON_ESCAPES = {'n' => '\n', 't' => '\t', 'r' => '\r', 'b' => '\b', 'f' => '\f'}
 
     def initialize(source : String, @file : String)
       @chars = source.chars
@@ -261,8 +262,9 @@ module Ctt::Parsing
 
           advance
           if char == CHAR_ESCAPE
-            io << (peek || raise UnclosedStringError.new(start))
+            escaped = peek || raise UnclosedStringError.new(start)
             advance
+            closing == CHAR_QUOTE ? json_escape(io, escaped) : io << escaped
           else
             io << char
           end
@@ -272,6 +274,25 @@ module Ctt::Parsing
       advance
 
       text
+    end
+
+    private def json_escape(io : IO, escaped : Char) : Nil
+      return io << JSON_ESCAPES[escaped] if JSON_ESCAPES.has_key?(escaped)
+      return io << escaped unless escaped == 'u'
+
+      code = unicode_digits
+      if 0xD800 <= code <= 0xDBFF && peek == CHAR_ESCAPE && peek(1) == 'u'
+        advance
+        advance
+        code = 0x10000 + ((code - 0xD800) << 10) + (unicode_digits - 0xDC00)
+      end
+      io << code.chr
+    end
+
+    private def unicode_digits : Int32
+      digits = String.build { |io| 4.times { io << (peek || break); advance } }
+
+      digits.to_i?(16) || 0xFFFD
     end
 
     private def token(kind : TokenKind, text : String, start : Position, exact : Bool = false) : Token

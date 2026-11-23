@@ -7,3 +7,7 @@ expected:
   line: 5
   column: 12
   message: "'out-dir' takes a string, not a number"
+- code: type-mismatch
+  line: 6
+  column: 14
+  message: "'source-id' takes a string, not a boolean"

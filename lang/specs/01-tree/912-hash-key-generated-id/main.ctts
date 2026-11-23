@@ -1,14 +1,18 @@
-/* CASE: A tree's hash key fails on types without IDs. */
+/* CASE: A tree's key fails on types without IDs, hash or list. */
 
 @source schema {
   locales: locale#;
   places: locale#;
+  listed: locale*;
 
   locale { texts: string#; }
 }
 
 @import source tree "./sources/locale.*.json" {
   places: match(1) {
+    texts: content();
+  }
+  listed: match(1) {   /* a list keys by ID too */
     texts: content();
   }
 }

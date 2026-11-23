@@ -1,0 +1,36 @@
+/* CASE: A later write to another node type never warns. */
+
+@source schema {
+  parents: parent*;
+  others: other*;
+
+  parent {
+    id: string;
+    marked: mark?;
+    seen: mark?;
+    rank: number?;
+    ranked: mark?;
+  }
+
+  other {
+    id: string;
+    marked: mark?;
+    rank: number?;
+  }
+}
+
+@source tree {
+  "parents": [
+    { "id": "A", "marked": true, "rank": 1 }
+  ],
+  "others": [
+    { "id": "B" }
+  ]
+}
+
+@source {
+  parent.marked { seen: auto; }    /* other's marked below isn't parent's */
+  parent[rank] { ranked: auto; }   /* nor is other's rank */
+  other { marked: auto; }
+  other { rank: 2; }
+}

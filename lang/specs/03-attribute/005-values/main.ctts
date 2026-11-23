@@ -6,6 +6,7 @@
   parent {
     text: string?;
     number: number?;
+    integer: integer?;
     boolean: boolean?;
   }
 }
@@ -13,9 +14,10 @@
 @source tree {
   "parents": [
     { "id": "Edited", "text": "value" },
-    { "id": "Cleared", "number": 2 },
+    { "id": "Cleared", "number": 2, "integer": 3.0 },
     { "id": "InPlace", "text": "} // { /* \" ;" },
-    { "id": "Given" }
+    { "id": "Given" },
+    { "id": "Escaped" }
   ]
 }
 
@@ -23,6 +25,7 @@
   parent#edited {   /* none clears, and a number may be negative */
     text: none;
     number: -1.5;
+    integer: 2.0;   /* no fraction, so an integer, as JSON Schema reads it */
     boolean: true;
   }
 
@@ -31,4 +34,5 @@
   }
 
   parent#given { text: "http://x /* y */ }"; }   /* text, never a comment or the block's end */
+  parent#escaped { text: "a\nb \u00e9 \"q\""; }     /* escapes as JSON's */
 }

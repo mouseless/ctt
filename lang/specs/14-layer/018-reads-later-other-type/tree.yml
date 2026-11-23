@@ -1,0 +1,13 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: A
+      marked: true
+      seen: true
+      rank: 1
+      ranked: true
+    others:
+    - id: B
+      marked: true
+      rank: 2

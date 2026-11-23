@@ -31,7 +31,12 @@ module Ctt::Loading
 
         (Diagnostics::Collecting.collect(errors) { texts(source, folder) } || [] of JsonText).each do |text|
           json = Diagnostics::Collecting.collect(errors) { text.parse } || next
-          json = JSON::Any.new(placed(placement, json, text.captures, schema.root, schema)) if placement
+          if placement
+            keyless = [] of Domain::TreeIdCheck::Keyless
+            json = JSON::Any.new(placed(placement, json, text.captures, schema.root, schema, keyless))
+            at = text.origin || text.shown
+            errors.concat(keyless.map { |key| Transforming::GeneratedIdError.new(at, key.node_type, key.key).as(Error) })
+          end
           errors.concat(mismatches(text, json, schema))
           errors.concat(duplicates(text, json, schema))
           read << {text, json}
@@ -89,12 +94,15 @@ module Ctt::Loading
       captures : Array(String),
       node_type : Domain::NodeType?,
       schema : Domain::Schema,
+      keyless : Array(Domain::TreeIdCheck::Keyless),
     ) : Hash(String, JSON::Any)
       placement.places.each_with_object({} of String => JSON::Any) do |place, json|
         field = node_type.try(&.field(place.name)) || Domain::Naming.camel(place.name)
         held = node_type.try { |known| schema.held(known, field) }
-        value = place.placement.try { |inner| JSON::Any.new(placed(inner, content, captures, held, schema)) } || content
-        place.match.try { |match| value = keyed(value, captures[match.index - 1], node_type, field, held) }
+        value = place.placement.try do |inner|
+          JSON::Any.new(placed(inner, content, captures, held, schema, keyless))
+        end || content
+        place.match.try { |match| value = keyed(value, captures[match.index - 1], node_type, field, held, keyless) }
         json[field] = value
       end
     end
@@ -105,11 +113,15 @@ module Ctt::Loading
       node_type : Domain::NodeType?,
       field : String,
       held : Domain::NodeType?,
+      keyless : Array(Domain::TreeIdCheck::Keyless),
     ) : JSON::Any
       listed = node_type && held && node_type.list?(field) && !node_type.hash?(field)
       return JSON::Any.new({key => value}) unless listed && (object = value.as_h?)
 
-      JSON::Any.new([JSON::Any.new(object.merge({held.not_nil!.id_key => JSON::Any.new(key)}))])
+      child = held.not_nil!
+      keyless << Domain::TreeIdCheck::Keyless.new(Domain::Naming.kebab(child.name), key) unless child.id_field
+
+      JSON::Any.new([JSON::Any.new(object.merge({child.id_key => JSON::Any.new(key)}))])
     end
 
     private def mismatches(text : JsonText, json : JSON::Any, schema : Domain::Schema) : Array(Error)

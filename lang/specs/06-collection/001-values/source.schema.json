@@ -10,6 +10,7 @@
         "tags": { "type": "array", "items": { "type": "string" }, "default": ["y"] },
         "listed": { "type": "array", "items": { "type": "string" }, "default": ["x"] },
         "unlisted": { "type": "array", "items": { "type": "string" } },
+        "bare": { "type": "array", "items": { "type": "string" } },
         "requiredHash": {
           "type": "object",
           "additionalProperties": { "type": "string" },
@@ -20,7 +21,7 @@
           "additionalProperties": { "$ref": "#/$defs/$Mark", "type": "string" }
         }
       },
-      "required": ["listed", "unlisted", "requiredHash", "requiredMarks"]
+      "required": ["listed", "unlisted", "bare", "requiredHash", "requiredMarks"]
     }
   }
 }

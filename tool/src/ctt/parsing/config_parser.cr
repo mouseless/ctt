@@ -30,14 +30,18 @@ module Ctt::Parsing
       return literal_value if cursor.current.kind.text? || cursor.current.kind.number?
 
       word = @parsers.token.name
+      if Syntax::Value::BOOLEANS.has_key?(word.keyword)
+        return Syntax::SettingValue.new(word.text, word.position, literal: true, given: "a boolean")
+      end
 
       Syntax::SettingValue.new(word.text, word.position)
     end
 
     private def literal_value : Syntax::SettingValue
       token = cursor.advance
+      given = "a number" if token.kind.number?
 
-      Syntax::SettingValue.new(token.text, token.position, literal: true, number: token.kind.number?)
+      Syntax::SettingValue.new(token.text, token.position, literal: true, given: given)
     end
   end
 end

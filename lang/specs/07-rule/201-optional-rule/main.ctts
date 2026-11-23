@@ -35,6 +35,9 @@
   }
 
   parent#hit !optional { still-given: true; }   /* hits, so it gives */
+  parent#hit, parent#hti !optional {             /* covers each selector */
+    flag: true;
+  }
 
   parent#gone !optional {
     flag: false;

@@ -15,3 +15,8 @@ expected:
   line: 34
   column: 3
   message: "'parent#missing' hits no node"
+- code: no-hit
+  file: main.ctts
+  line: 44
+  column: 3
+  message: "'parent#x, parent#y' hits no node"

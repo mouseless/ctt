@@ -10,4 +10,4 @@ expected:
   line: 24
   column: 9
   severity: warning
-  message: "reads 'held.path', which main.ctts:26:18 edits later at the same order; give one of them an order to say which runs first"
+  message: "reads 'held.path', which main.ctts:27:3 edits later at the same order; give one of them an order to say which runs first"

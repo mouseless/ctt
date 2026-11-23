@@ -4,7 +4,7 @@ module Ctt::Transforming
     VERBS   = {Action::Mark => "marks", Action::Child => "builds"}
     UNMARKS = "unmarks"
 
-    record Read, position : Position, text : String, id : Int32
+    record Read, position : Position, text : String, id : Int32, types : Array(Int32)? = nil
     record Unseen, sequence : Int32, at : Position, warning : Diagnostics::Diagnostic
 
     @editing : Hash(Int32, Array(Step))
@@ -17,9 +17,13 @@ module Ctt::Transforming
       warned = Set({Position, Int32}).new
       warnings = [] of Unseen
       @steps.each do |step|
-        (OrderWarnings.attribute_reads(step.rule) + OrderWarnings.value_reads(step.declaration.values)).each do |read|
+        reads = OrderWarnings.attribute_reads(step.rule) +
+                OrderWarnings.value_reads(step.declaration.values, OrderWarnings.subject_types(step.rule))
+        reads.each do |read|
           editors = @editing[read.id]? || next
-          editor = editors.find { |edit| edit.rule != step.rule && unseen?(step, edit) }
+          editor = editors.find do |edit|
+            edit.rule != step.rule && unseen?(step, edit) && overlap?(read.types, OrderWarnings.subject_types(edit.rule))
+          end
           next unless editor && warned.add?({read.position, read.id})
 
           warnings << Unseen.new(step.sequence, read.position, unseen_warning(read, step, editor))
@@ -36,23 +40,39 @@ module Ctt::Transforming
     def self.attribute_reads(rule : Syntax::Rule) : Array(Read)
       rule.selectors.flat_map do |selector|
         selector.compounds.flat_map do |compound|
-          compound.simple_selectors.flat_map { |simple_selector| reads(simple_selector, simple_selector, "") }
+          types = compound_types(compound)
+          compound.simple_selectors.flat_map do |simple_selector|
+            on = simple_selector.is_a?(Selectors::AttributeNodeSelector) ? nil : types
+            reads(simple_selector, simple_selector, "").map { |read| read.copy_with(types: on) }
+          end
         end
       end
     end
 
-    def self.value_reads(values : Array(Syntax::Value)) : Array(Read)
+    def self.value_reads(values : Array(Syntax::Value), types : Array(Int32)? = nil) : Array(Read)
       values.flat_map do |value|
         own = if value.kind.call? && value.text == Functions::Attr::NAME
                 attribute = value.args.first
-                [Read.new(attribute.position, attribute.text, Domain::Names.id(attribute.text))]
+                [Read.new(attribute.position, attribute.text, Domain::Names.id(attribute.text), types)]
               else
                 [] of Read
               end
 
         nested = value.kind.call? || value.kind.entry? || value.kind.block?
-        own + value_reads(nested ? value.args : [] of Syntax::Value)
+        own + value_reads(nested ? value.args : [] of Syntax::Value, types)
       end
+    end
+
+    def self.subject_types(rule : Syntax::Rule) : Array(Int32)?
+      named = rule.selectors.map { |selector| compound_types(selector.compounds.last) }
+      return nil if named.any?(&.nil?)
+
+      named.compact.flatten.uniq
+    end
+
+    private def self.compound_types(compound : Syntax::Compound) : Array(Int32)?
+      types = compound.simple_selectors.select(Selectors::TypeSelector).reject(&.pseudo?).map(&.id)
+      types.empty? ? nil : types
     end
 
     private def self.reads(
@@ -101,6 +121,12 @@ module Ctt::Transforming
       text = "reads '#{read.text}', which #{editor.rule.position} #{verb} #{advice}"
 
       Diagnostics::Diagnostic.at(read.position, Diagnostics::Diagnostic::SEVERITY_WARNING, text, code: CODE)
+    end
+
+    private def overlap?(read : Array(Int32)?, written : Array(Int32)?) : Bool
+      return true if read.nil? || written.nil?
+
+      read.any? { |type| written.includes?(type) }
     end
 
     private def unseen?(reader : Step, editor : Step) : Bool

@@ -9,7 +9,7 @@ module Ctt::Syntax
 
   record ConfigBlock, settings : Array(Setting)
   record Setting, name : String, position : Position, value : SettingValue
-  record SettingValue, text : String, position : Position, literal : Bool = false, number : Bool = false
+  record SettingValue, text : String, position : Position, literal : Bool = false, given : String? = nil
 
   record Export, tree : String, path : SettingValue
 

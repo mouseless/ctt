@@ -70,11 +70,11 @@ module Ctt::Domain
     end
 
     private def json_type(value : JSON::Any) : String?
-      case value.raw
+      case raw = value.raw
       when Nil    then nil
       when Bool   then Schema::TYPE_BOOLEAN
       when Int    then Schema::TYPE_INTEGER
-      when Float  then Schema::TYPE_NUMBER
+      when Float  then raw == raw.trunc ? Schema::TYPE_INTEGER : Schema::TYPE_NUMBER
       when String then Schema::TYPE_STRING
       when Array  then Schema::TYPE_LIST
       else             Schema::TYPE_HASH

@@ -36,9 +36,9 @@ module Ctt::Loading
     private def check_string(setting : Syntax::Setting) : Nil
       value = setting.value
       raise Transforming::UnquotedTextError.new(value.position, value.text) unless value.literal
-      return unless value.number
+      given = value.given || return
 
-      raise Transforming::TypeMismatchError.new(value.position, setting.name, [Domain::Schema::TYPE_STRING], "a number")
+      raise Transforming::TypeMismatchError.new(value.position, setting.name, [Domain::Schema::TYPE_STRING], given)
     end
 
     private def apply_source_id(setting : Syntax::Setting) : Nil
