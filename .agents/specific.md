@@ -407,9 +407,9 @@ lang/specs/00-sheet/902-unclosed-rule/
   the UI question it waits for, `(U12)`, and the README's UI questions count
   those places, most first, kept in step. Every live rule hits a node of its
   `model.json` (the user's rule): one that can't yet stays commented, or the
-  slice grows by the playground members it names (from `../baked`). Until cttt
-  checks that, check by hand with a one-off script reopening
-  `Transforming::Program`. The folder goes once `lang/specs/` holds it all.
+  slice grows by the playground members it names (from `../baked`); `no-hit`
+  checks it on every run, each selector of a list too. The folder goes once
+  `lang/specs/` holds it all.
 - In the coverage sheets, a name baked drills under a model that the model lacks
   (a tab, a section, a form page's back button) becomes a source node for the
   target to sit on, so `#name` finds it as any source ID: a member's `groups`

@@ -4,9 +4,8 @@ This week's items, in order: finishing the source tree, then the target tree,
 before the rest of [ROADMAP.md](ROADMAP.md); the first is in progress, the rest
 planned when they start.
 
-**Pick up here:** the tasks below, top to bottom, each spec first; A declaration
-must fit is built, awaiting review; next, the spec of A hit with no effect
-counts.
+**Pick up here:** Closing, top to bottom; Coverage sheets is done, awaiting
+review; next, Lang versus corpus.
 
 Parked 2026-11-23 (second time) without a grammar probe run: `!optional`,
 `no-hit` and `inspect`'s rule misses are built since the 2026-11-23-2 run, and
@@ -22,32 +21,8 @@ caught. Grammar probes hit this gap in 7 runs.
 
 Each task: spec first (pages, then cases, left pending), a review, then code.
 
-- [ ] **A hit with no effect counts**: a rule that hits but changes nothing
-  still counts as a hit, and doesn't warn for that alone (decided 2026-11-11).
-  `auto` on a value that's there, `remove()` of a value that's gone, and a
-  value a list already holds all do nothing on purpose. The one exception: a
-  `none` that removes nothing, when a later step at the same order gives the
-  value, warns, like `reads-later`.
-
 ### Closing
 
-- [ ] **Agent docs match the spec**: bring [lang/agents/](lang/agents/) in line
-  with the pages. Notes, added as they're found:
-  - [language.md](lang/agents/language.md) gets `!optional`: written on an
-    at-rule or a rule, after the selectors, before the order; it covers what
-    an order covers. A selector or declaration meant to miss goes in a rule of
-    its own. `optional` joins the reserved layer names.
-  - [language.md](lang/agents/language.md) gets `no-hit`: a rule that hits no
-    node fails the build, unless `!optional`; a selector of a list that hits
-    no node warns.
-  - [language.md](lang/agents/language.md) gets `empty-block`: a rule with an
-    empty block warns.
-- [ ] **Coverage sheets**: in
-  [misc/evals/baked-coverage/](misc/evals/baked-coverage/README.md), uncomment
-  the rules waiting on this item, or move them into `lang/specs/` as use cases.
-  `no-hit` now checks that every live rule hits a node of `model.json`, so
-  drop the hand check from [.agents/specific.md](.agents/specific.md) and the
-  folder's README.
 - [ ] **Lang versus corpus**: check the cases against the pages, with read-only
   probes that read only `lang/` and `lang/specs/`. Report findings first.
 - [ ] **Missing cases**: a probe run that finds cases the build should have,

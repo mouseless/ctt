@@ -295,14 +295,19 @@ A build of its own sheets needs no layers.
   (`max-5`), within ±5000 (`order-out-of-bounds`).
   Several go together, a tier and an offset in `rank: 2 !main max;`, and
   `!global +5` ignores tier, phase and level.
+- `!optional` goes on an at-rule or a rule, after the selectors and before the
+  order, `type#draft !optional !derived { ... }`, covering what an order covers:
+  its rules may hit no node and fit none. A selector or a declaration meant to
+  miss goes in a rule of its own.
 - A name alone is a tier or a level by the axis it's defined on, the built-ins
   too: `!main` is the main tier, `!base` the base level, `!derived override`
   both.
 - `index: first | last | after(x) | before(x) | 2;` places a layer, each index
   once, in require order, among the entries placed so far: of two `after(main)`,
   the later stands right after `main`. One naming no entry warns,
-  `missing-index-entry`. `min`, `max`, `absolutemin`, `absolutemax`, `global`
-  and `default` are reserved; a name on both axes is `layer-on-both-axes`.
+  `missing-index-entry`. `min`, `max`, `absolutemin`, `absolutemax`, `global`,
+  `default` and `optional` are reserved; a name on both axes is
+  `layer-on-both-axes`.
 - On equal orders, the one read later wins: a required sheet where its
   `@require` stands, a glob's by file name.
 - A rule reading what another writes later at the same order warns,
@@ -322,3 +327,9 @@ too with `--mode production`. `cttt check` is fast and runs no rules, so it
 reports every error but the run's own, such as `required-missing`; when a rule
 doesn't do what you expect, ask `cttt inspect`
 ([inspect.md](../../docs/agents/inspect.md)).
+
+A rule must hit a node, else `no-hit`, its hint asking inspect why; a selector
+of a list hitting none while its rule hits warns, `no-hit`. A rule naming no
+type must fit a node it hits: one whose hit nodes all lack an attribute it gives
+is `unknown-attribute`. `!optional` lifts all three. A rule with an empty block
+warns, `empty-block`.
