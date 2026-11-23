@@ -73,7 +73,7 @@ allowed, and the last definition wins. Each index places its entry once, in
 require order, among the entries placed so far: of two `after(main)`, the later
 stands right after `main`.
 
-An `after()` or `before()` naming no entry
+An `after()` or `before()` naming no entry placed so far
 [warns](errors.md#missing-index-entry), and the entry goes last. A name on both
 axes is an [error](errors.md#layer-on-both-axes).
 
@@ -268,7 +268,8 @@ builds:
 A global order ignores tiers, phases and levels: its offsets are the pass's
 ends, `!global absolutemin` the very first and `!global min` 10 after it, and an
 offset alone counts from the first tier's middle level's configure zero, the
-lower of two middle levels.
+lower of two middle levels. A global offset can't go past `absolutemax` or
+before `absolutemin`, an [error](errors.md#order-out-of-bounds).
 
 > [!IMPORTANT]
 >

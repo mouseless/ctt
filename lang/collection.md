@@ -270,6 +270,8 @@ item passes, as on any list ([Selector](selector.md#subtype-selectors)):
 
 ```css
 class[interfaces#i-enumerable] { enumerable: auto; }   /* one of them is IEnumerable */
+class#order { interfaces: select(class.entity); }      /* Entity, Auditable */
+class#order { interfaces: select(class.base); }        /* Base joins: Entity, Auditable, Base */
 ```
 
 The run drops a ref naming no node, as if it were `none`; a list drops only the

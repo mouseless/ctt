@@ -1,9 +1,5 @@
 # Sheet
 
-> [!WARNING]
->
-> Not built yet: a name in backticks escaping a keyword.
-
 A sheet is a `.ctts` file. A run starts from one entry sheet, `main.ctts` unless
 the command line names another, and reads every sheet it requires; sheets are
 its only input. Each statement is an at-rule, at the top level, in any order:
@@ -207,6 +203,14 @@ data-table--column   /* and by -- */
 order\.line          /* a dot inside a name */
 \.hidden             /* an escape may start one */
 `List<T>`            /* exactly, symbols and case kept */
+```
+
+A word is a keyword only where the grammar expects one, so it needs backticks
+only there:
+
+```css
+number: number?;     /* an attribute named number, of type number */
+held: `string`?;     /* the node type string, not the primitive */
 ```
 
 Outside backticks, an uppercase letter is

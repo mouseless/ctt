@@ -1,0 +1,27 @@
+/* CASE: A backticked name is never a keyword, as a type or a value. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    held: `string`?;   /* the node type string, not the primitive */
+    kept: `none`?;
+  }
+
+  `string` { text: string?; }
+  `none` { text: string?; }
+}
+
+@source tree {
+  "parents": [
+    { "id": "A" }
+  ]
+}
+
+@source {
+  parent {
+    held: `string`;   /* an empty string node */
+    kept: `none`;     /* an empty none node, not a removal */
+  }
+}

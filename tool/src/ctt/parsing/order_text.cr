@@ -52,7 +52,8 @@ module Ctt::Parsing
     private def self.offset(word : String, found : Regex::MatchData, global : Bool, position : Position) : Int32
       anchor = found[1]?.try { |name| (global ? GLOBAL_ANCHORS : ANCHORS)[name] } || 0_i64
       value = anchor + (found[2]?.try(&.to_i64) || 0_i64)
-      raise OrderOutOfBoundsError.new(position, word) unless (global ? GLOBAL_OFFSETS : OFFSETS).includes?(value)
+      bounds = global ? GLOBAL_OFFSETS : OFFSETS
+      raise OrderOutOfBoundsError.new(position, word, global, value > 0) unless bounds.includes?(value)
 
       value.to_i32
     end

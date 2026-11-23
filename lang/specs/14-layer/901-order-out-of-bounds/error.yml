@@ -10,4 +10,4 @@ expected:
 - code: order-out-of-bounds
   line: 8
   column: 18
-  message: "'max+11' is past the level's bounds, -5000 to +5000"
+  message: "'max+11' goes past absolutemax, the last order of all"

@@ -36,7 +36,7 @@ module Ctt::Loading
     end
 
     private def declare(keyword : String?, attribute : Syntax::SchemaAttribute, type : Syntax::NamedType) : Nil
-      node_type = node_type_or_primitive(type.name, type.position)
+      node_type = node_type_or_primitive(type.name, type.position, type.exact)
       return declare_value(keyword, attribute, type.name, nil) unless node_type
 
       refuse_id(keyword, attribute)
@@ -122,8 +122,8 @@ module Ctt::Loading
       EMPTY_LIST if attribute.list
     end
 
-    private def node_type_or_primitive(name : String, position : Position) : Domain::NodeType?
-      return nil if PRIMITIVES.includes?(name)
+    private def node_type_or_primitive(name : String, position : Position, exact : Bool = false) : Domain::NodeType?
+      return nil if !exact && PRIMITIVES.includes?(name)
 
       @schema.node_type(name) || raise UnknownTypeError.new(position, name, PRIMITIVES + @schema.keywords)
     end

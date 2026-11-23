@@ -14,15 +14,19 @@ module Ctt::Transforming
       @fits[declaration.position] = {step.rule, declaration, before || fits}
     end
 
-    def record(rule : Syntax::Rule, paths : Array(Int32)) : Nil
+    def record(step : Step, hits : Array(Domain::Node)) : Nil
+      rule = step.rule
       return if rule.optional || rule.block
 
       _, hit = @rules[rule.position] ||= {rule, Set(Int32).new}
+      paths = rule.selectors.size == 1 ? (hits.empty? ? [] of Int32 : [0]) : hits.flat_map { |node| step.paths(node) }
       hit.concat(paths)
     end
 
     def misses : Array(Error)
-      missed = @rules.values.select { |(_, hit)| hit.empty? }.map { |(rule, _)| NoHitError.new(rule.position, rule.text).as(Error) }
+      missed = @rules.values.select { |(_, hit)| hit.empty? }.map do |(rule, _)|
+        NoHitError.new(rule.position, rule.text).as(Error)
+      end
       unfit = @fits.values.reject(&.[2]).map do |(rule, declaration, _)|
         FitsNoNodeError.new(declaration.position, rule.text, declaration.property).as(Error)
       end

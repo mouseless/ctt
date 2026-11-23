@@ -12,7 +12,10 @@ module Ctt::Parsing
     AT_RULE_TARGET  = "@target"
     AT_RULE_EXPORT  = "@export"
     AT_RULE_LAYER   = "@layer"
-    AT_RULES        = [AT_RULE_REQUIRE, AT_RULE_CONFIG, AT_RULE_LAYER, AT_RULE_IMPORT, AT_RULE_SOURCE, AT_RULE_MAP, AT_RULE_TARGET, AT_RULE_EXPORT]
+    AT_RULES        = [
+      AT_RULE_REQUIRE, AT_RULE_CONFIG, AT_RULE_LAYER, AT_RULE_IMPORT,
+      AT_RULE_SOURCE, AT_RULE_MAP, AT_RULE_TARGET, AT_RULE_EXPORT,
+    ]
 
     @readers : Hash(String, Proc(Array(Syntax::Item)))
 

@@ -46,9 +46,16 @@ module Ctt::Parsing
   sheet_error OptionalAfterOrderError < Diagnostics::SyntaxError, message: "'!optional' goes before the order"
   sheet_error OptionalPlacementError < Diagnostics::SyntaxError, message: "'!optional' goes on at-rules and rules"
   sheet_error OrderNamesError < Diagnostics::SyntaxError, message: "an order takes a tier and a level at most"
-  sheet_error OrderOutOfBoundsError, word : String,
-    message: "'#{word}' is past the level's bounds, " \
-             "#{OrderText::OFFSETS.begin} to +#{OrderText::OFFSETS.end}"
+  sheet_error OrderOutOfBoundsError, word : String, global : Bool = false, past_end : Bool = true,
+    message: OrderOutOfBoundsError.problem(word, global, past_end) do
+    def self.problem(word : String, global : Bool, past_end : Bool) : String
+      bounds = "#{OrderText::OFFSETS.begin} to +#{OrderText::OFFSETS.end}"
+      return "'#{word}' is past the level's bounds, #{bounds}" unless global
+      return "'#{word}' goes past absolutemax, the last order of all" if past_end
+
+      "'#{word}' goes before absolutemin, the first order of all"
+    end
+  end
   sheet_error PostfixCallError < Diagnostics::SyntaxError, name : String,
     message: "calls are prefix: write '#{name}(…)'"
   sheet_error SecondOrderError < Diagnostics::SyntaxError, message: "one order is enough; this is the second"

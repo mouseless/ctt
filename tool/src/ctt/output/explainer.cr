@@ -71,7 +71,9 @@ module Ctt::Output
         end
       end
 
-      NameAnswer.new(name, has, rules.size, merged(lines, rules.flat_map { |traced| misses(traced, node, entry.field) }), true)
+      missed = rules.flat_map { |traced| misses(traced, node, entry.field) }
+
+      NameAnswer.new(name, has, rules.size, merged(lines, missed), true)
     end
 
     private def touches?(declaration : Syntax::Declaration, key : String) : Bool

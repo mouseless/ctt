@@ -39,7 +39,9 @@ module Ctt::Transforming
         reached = @tree.nodes.select { |node| node.attached? && traced.rule.reaches?(node) }
         return explainer.inspect_rule(question, traced, reached, limit, [] of Domain::Node) unless question.misses
 
-        return Output::Answer.new(question, [] of Output::NodeAnswer, unreached: unreached(traced.rule)) if reached.empty?
+        if reached.empty?
+          return Output::Answer.new(question, [] of Output::NodeAnswer, unreached: unreached(traced.rule))
+        end
 
         explained = misses_on(question, reached)
         judged = @replay.try(&.trace(explained || reached))

@@ -17,7 +17,9 @@ module Ctt::Diagnostics
     end
 
     def self.error(at : Position | String, problem : String, hint : NextStep? = nil, code : String? = nil) : Diagnostic
-      at.is_a?(Position) ? at(at, SEVERITY_ERROR, problem, hint, code) : new(code, at, nil, nil, SEVERITY_ERROR, problem, hint)
+      return at(at, SEVERITY_ERROR, problem, hint, code) if at.is_a?(Position)
+
+      new(code, at, nil, nil, SEVERITY_ERROR, problem, hint)
     end
 
     def message : String

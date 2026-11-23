@@ -153,7 +153,8 @@ module Ctt::Domain
       gone = taken.to_set(&.object_id)
       owner.children.reject! { |child| gone.includes?(child.object_id) }
       entries = taken.to_set(&.json.object_id)
-      owner.json[attribute]?.try(&.as_a?).try(&.reject! { |entry| entry.as_h?.try { |json| entries.includes?(json.object_id) } || false })
+      owner.json[attribute]?.try(&.as_a?)
+        .try(&.reject! { |entry| entry.as_h?.try { |json| entries.includes?(json.object_id) } || false })
     end
 
     private def self.declared(object : Hash(String, JSON::Any), node_type : NodeType) : Nil

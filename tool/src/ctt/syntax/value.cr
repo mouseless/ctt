@@ -12,11 +12,11 @@ module Ctt::Syntax
   end
 
   record Value, kind : ValueKind, text : String, position : Position, args : Array(Value) = [] of Value,
-    selectors : Array(Selector) = [] of Selector do
+    selectors : Array(Selector) = [] of Selector, exact : Bool = false do
     BOOLEANS = {"true" => true, "false" => false}
 
     def auto? : Bool
-      kind.name? && text == Transforming::ValueChecker::AUTO
+      kind.name? && !exact && text == Transforming::ValueChecker::AUTO
     end
 
     def key : Value?

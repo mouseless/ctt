@@ -25,7 +25,9 @@ def tree_json : String
           1_000.times do |type|
             json.object do
               json.field("id", "Type#{type}")
-              json.field("methods") { json.array { 10.times { |method| json.object { json.field("id", "Method#{method}") } } } }
+              json.field("methods") do
+                json.array { 10.times { |method| json.object { json.field("id", "Method#{method}") } } }
+              end
             end
           end
         end

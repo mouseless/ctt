@@ -40,7 +40,13 @@ module Ctt::Domain
       value.as_h?.try &.each_key { |key| keyless << Keyless.new(Naming.kebab(child.name), key) }
     end
 
-    private def held(node_type : NodeType, field : String, value : JSON::Any, child : NodeType, & : Hash(String, JSON::Any), String? ->) : Nil
+    private def held(
+      node_type : NodeType,
+      field : String,
+      value : JSON::Any,
+      child : NodeType,
+      & : Hash(String, JSON::Any), String? ->
+    ) : Nil
       if node_type.hash?(field)
         value.as_h?.try &.each { |key, item| item.as_h?.try { |node| yield node, child.id_field && key } }
       elsif items = value.as_a?

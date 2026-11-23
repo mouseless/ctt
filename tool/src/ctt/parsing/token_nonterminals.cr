@@ -17,13 +17,13 @@ module Ctt::Parsing
       kind = case token.kind
              when .text?   then Syntax::ValueKind::Text
              when .number? then Syntax::ValueKind::Number
-             when .name?   then ValueParser::LITERALS[token.text]? || Syntax::ValueKind::Name
+             when .name?   then ValueParser::LITERALS[token.keyword]? || Syntax::ValueKind::Name
              else               raise ExpectedError.new(token.position, "a value", cursor.describe(token))
              end
 
       cursor.advance
 
-      Syntax::Value.new(kind, token.text, token.position)
+      Syntax::Value.new(kind, token.text, token.position, exact: token.exact)
     end
 
     private def read_tree_name : Token

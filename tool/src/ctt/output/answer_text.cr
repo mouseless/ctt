@@ -44,7 +44,8 @@ module Ctt::Output
     end
 
     private def nothing(answer : Answer) : String
-      text = "#{heading(answer.question.selector)}\n#{LAYOUT_INDENT}#{answer.unreached.try { |why| unreached(why) } || @paint.gray(NOTE_NOTHING)}"
+      note = answer.unreached.try { |why| unreached(why) } || @paint.gray(NOTE_NOTHING)
+      text = "#{heading(answer.question.selector)}\n#{LAYOUT_INDENT}#{note}"
       answer.hint.try do |step|
         return "#{text}\n#{@paint.style(Diagnostics::Diagnostic::HINT, :cyan)} #{NextStepText.render(step)}"
       end
@@ -86,7 +87,9 @@ module Ctt::Output
       end
 
       if !name.declared && name.lines.empty?
-        lines << LAYOUT_INDENT * 2 + note({"(", false}, {node.node_type.keyword, true}, {" has no '", false}, {name.name, true}, {"')", false})
+        lines << LAYOUT_INDENT * 2 + note(
+          {"(", false}, {node.node_type.keyword, true}, {" has no '", false}, {name.name, true}, {"')", false},
+        )
       elsif name.rules == 0
         lines << LAYOUT_INDENT * 2 + note({"(no rule gives '", false}, {name.name, true}, {"')", false})
       elsif name.rules.nil? && name.lines.empty?
@@ -96,10 +99,16 @@ module Ctt::Output
 
     private def unreached(why : Unreached) : String
       if node_type = why.node_type
-        return note({"(reaches no node: the tree has no ", false}, {node_type, true}, {"; #{NOTE_OTHER_CAUSES})", false})
+        return note(
+          {"(reaches no node: the tree has no ", false}, {node_type, true}, {"; #{NOTE_OTHER_CAUSES})", false},
+        )
       end
 
-      note({"(reaches no node: no node in the tree has '", false}, {why.attribute.to_s, true}, {"'; #{NOTE_OTHER_CAUSES})", false})
+      note(
+        {"(reaches no node: no node in the tree has '", false},
+        {why.attribute.to_s, true},
+        {"'; #{NOTE_OTHER_CAUSES})", false},
+      )
     end
 
     private def note(*pieces : {String, Bool}) : String
@@ -115,7 +124,8 @@ module Ctt::Output
         return [line, warning(expectation(miss.miss))].join('\n')
       end
 
-      line = [order(miss.order), @paint.gray(MARK_MISSED), paths(rule, miss.paths), @paint.arrow, location(rule)].join(LAYOUT_GAP)
+      parts = [order(miss.order), @paint.gray(MARK_MISSED), paths(rule, miss.paths), @paint.arrow, location(rule)]
+      line = parts.join(LAYOUT_GAP)
 
       [line, reason(rule), warning(expectation(miss.miss))].compact.join('\n')
     end
@@ -126,7 +136,8 @@ module Ctt::Output
 
     private def reason(rule : Syntax::Rule) : String?
       rule.reason.try do |text|
-        LAYOUT_MESSAGE + @paint.style(MARK_INFO, :cyan, bold: true) + LAYOUT_GAP + @paint.style(text, :dark_gray, italic: true)
+        mark = @paint.style(MARK_INFO, :cyan, bold: true)
+        LAYOUT_MESSAGE + mark + LAYOUT_GAP + @paint.style(text, :dark_gray, italic: true)
       end
     end
 

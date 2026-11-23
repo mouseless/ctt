@@ -213,6 +213,7 @@ file's `Class`:
 | `Class`                  | `class`                                        |
 | `UIData`                 | `ui-data`: a run of capitals splits before its |
 |                          | last                                           |
+| `OrderV2`                | `order-v2`: digits join the word before them   |
 | `DataTable/$defs/Column` | `data-table--column`, an inline type           |
 
 The `data-table` node type above, as a file:

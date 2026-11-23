@@ -39,5 +39,9 @@ module Ctt::Parsing
   end
 
   record Token, kind : TokenKind, text : String, position : Position, spaced : Bool, comment : String?,
-    exact : Bool = false
+    exact : Bool = false do
+    def keyword : String?
+      text if kind.name? && !exact
+    end
+  end
 end

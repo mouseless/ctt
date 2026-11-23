@@ -74,13 +74,11 @@ module Ctt::Parsing
       current = cursor.current
       return parse_literal if literal?(current)
 
-      if current.kind.name?
-        @type_word_parsers[current.text]?.try { |parse| return parse.call }
-      end
+      @type_word_parsers[current.keyword]?.try { |parse| return parse.call }
 
       name = parse_type
 
-      Syntax::NamedType.new(name.text, name.position)
+      Syntax::NamedType.new(name.text, name.position, name.exact)
     end
 
     private def parse_literal : Syntax::LiteralType
@@ -123,12 +121,12 @@ module Ctt::Parsing
     end
 
     private def literal?(token : Token) : Bool
-      token.kind.text? || token.kind.number? || (token.kind.name? && Syntax::Value::BOOLEANS.has_key?(token.text))
+      token.kind.text? || token.kind.number? || Syntax::Value::BOOLEANS.has_key?(token.keyword)
     end
 
     private def parse_type : Token
       type = cursor.current
-      unless type.kind.name? && !UNBUILT_TYPES.includes?(type.text)
+      unless type.kind.name? && !UNBUILT_TYPES.includes?(type.keyword)
         raise Diagnostics::NotSupportedError.new(type.position, type.text)
       end
 

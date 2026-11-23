@@ -146,7 +146,8 @@ module Ctt::Domain
 
     private def unbuilt(field : String, property : JSON::Any) : String?
       own = local_name(property) || entry(property).try { |item| local_name(item) }
-      return own if own && own.starts_with?('$') && ![Schema::MARK_DEF, Schema::REF_DEF].includes?("#{Schema::REF_LOCAL}#{own}")
+      built_in = [Schema::MARK_DEF, Schema::REF_DEF]
+      return own if own && own.starts_with?('$') && !built_in.includes?("#{Schema::REF_LOCAL}#{own}")
 
       name = Naming.kebab(field)
       return "#{name}: {}" if property.as_h?.try(&.empty?)
@@ -163,7 +164,8 @@ module Ctt::Domain
     end
 
     private def local_name(json : JSON::Any) : String?
-      json[Schema::KEY_REF]?.try(&.as_s?).try(&.lchop(Schema::REF_LOCAL).gsub("/#{Schema::KEY_DEFS}/", Schema::NAME_NESTED))
+      json[Schema::KEY_REF]?.try(&.as_s?)
+        .try(&.lchop(Schema::REF_LOCAL).gsub("/#{Schema::KEY_DEFS}/", Schema::NAME_NESTED))
     end
   end
 end

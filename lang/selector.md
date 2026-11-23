@@ -123,13 +123,17 @@ page > panel.list { title: "x"; }   /* page > :is(data-panel, data-container).li
 ```
 
 `&` is the parent rule's node, as [scope](#scope) says. A type selector before
-it narrows it, where the parent names none; anywhere else, it's an
-[error](errors.md#syntax-error):
+it narrows it, where the parent's last compound names no type, `*` included;
+anywhere else, it's an [error](errors.md#syntax-error):
 
 ```css
 .entity {
   class& { }    /* class.entity */
   &class { }    /* error: the type goes first */
+}
+
+parent > * {
+  child& { }    /* parent > child */
 }
 
 class {
@@ -264,7 +268,7 @@ characters, not words. `~=` matches a list holding the value, as CSS's matches a
 word in a list of them.
 
 `<`, `<=`, `>` and `>=` compare numbers, and a non-number attribute fails them.
-A missing attribute fails every matcher.
+A missing or null attribute fails every matcher.
 
 `(...)` computes the operand from the rule's node, as `#(...)` does a name:
 
@@ -284,10 +288,10 @@ meaning, wouldn't do, since the schema's defaults fill required attributes in:
 anything else holding a node: a ref, the parent or a role. It's `[x]` on any of
 them.
 
-On primitive data, a primitive, a list of them or `json`, or on a relation, it's
-an [error](errors.md#extension-selector); in a compound selector naming no type,
-a warning instead, skipping each node type where `x` holds a value or is a
-relation's side.
+On primitive data, a primitive, a list or a hash of them or `json`, or on a
+relation, it's an [error](errors.md#extension-selector); in a compound selector
+naming no type, a warning instead, skipping each node type where `x` holds a
+value or is a relation's side.
 
 `.x(subtype-selectors)` is `[x subtype-selectors]`, and `[a.b]` is `[a[b]]`, as
 `.b` allows, on a mark, a child node, a ref, the parent or a role:
@@ -315,10 +319,10 @@ property[ui-data[path="orders"]]   /* its ui-data's path, not [ui-data.path="ord
 parameter[method[class#order]]     /* its method's parent, at any depth */
 ```
 
-A mark, a primitive or a list of either holds a value, not a node, so subtype
-selectors after it are an [error](errors.md#selector-on-value), or a warning in
-a compound selector naming no type: `[keywords~="sale"]` tests a list of marks,
-and `[rank]` a number:
+A mark, a primitive or a list or a hash of either holds a value, not a node, so
+subtype selectors after it are an [error](errors.md#selector-on-value), or a
+warning in a compound selector naming no type: `[keywords~="sale"]` tests a list
+of marks, and `[rank]` a number:
 
 ```css
 class.entity([id="x"])        /* error: entity is a mark */

@@ -19,12 +19,13 @@ module Ctt::Syntax
   record Place, name : String, position : Position, match : Match? = nil, placement : Placement? = nil
   record Match, text : String, index : Int32, position : Position
   record SchemaBlock, attributes : Array(SchemaAttribute), node_types : Array(SchemaNodeType)
-  record SchemaNodeType, name : String, position : Position, block : SchemaBlock, exact : Bool = false, bare : Bool = false
+  record SchemaNodeType, name : String, position : Position, block : SchemaBlock, exact : Bool = false,
+    bare : Bool = false
   record SchemaAttribute, name : String, position : Position, type : AttributeType, optional : Bool, list : Bool,
     hash : Position? = nil, exact : Bool = false
 
   alias AttributeType = NamedType | LiteralType | MarkType | RefType
-  record NamedType, name : String, position : Position
+  record NamedType, name : String, position : Position, exact : Bool = false
   record LiteralType, primitive : String, default : JSON::Any, position : Position
   record MarkType, held : String, default : JSON::Any?, position : Position
   record RefType, node_type : String, position : Position

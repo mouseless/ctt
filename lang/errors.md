@@ -243,8 +243,8 @@ Give it a member, in this sheet or a later one:
 
 ## `extension-selector`
 
-An extension selector, `.x`, on primitive data, a primitive, a list of them or
-`json`, which `[x]` tests, or on a relation's side, which `..x` selects
+An extension selector, `.x`, on primitive data, a primitive, a list or a hash of
+them or `json`, which `[x]` tests, or on a relation's side, which `..x` selects
 ([Cross-link](cross-link.md#reading)).
 
 In a compound selector naming no type, it's a warning, an error in a production
@@ -549,8 +549,8 @@ Correct the path, relative to the sheet, or add the search path holding it:
 
 ## `missing-index-entry`
 
-A warning: a layer's `index` `after()` or `before()` naming no entry. The entry
-goes last.
+A warning: a layer's `index` `after()` or `before()` naming no entry placed so
+far, one defined later included. The entry goes last.
 
 ```css
 @layer { tier { derived { index: after(mian); } } }
@@ -705,14 +705,17 @@ Leave the part out until it's built; the page's warning says what isn't.
 
 ## `order-out-of-bounds`
 
-An order past its level's bounds, -5000 to +5000.
+An order past its level's bounds, -5000 to +5000, or a global one past
+`absolutemax` or before `absolutemin`.
 
 ```css
 class { rank: 1 !max+11; }
+class { rank: 1 !global max+11; }
 ```
 
 ```text
 main.ctts:1:18: error: 'max+11' is past the level's bounds, -5000 to +5000 [order-out-of-bounds]
+main.ctts:2:25: error: 'max+11' goes past absolutemax, the last order of all [order-out-of-bounds]
 ```
 
 Stay inside the level, up to its bounds; to come after all of it, use a later
@@ -720,6 +723,7 @@ level or tier instead ([Layer](layer.md)):
 
 ```css
 class { rank: 1 !absolutemax; }
+class { rank: 1 !global absolutemax; }
 ```
 
 ## `reads-later`
@@ -860,7 +864,7 @@ Give the role another name:
 ## `selector-on-value`
 
 Subtype selectors after an attribute holding a value, not a node, in `.x(...)`
-or `[x ...]`: a mark, a primitive, a list of either, or `json`
+or `[x ...]`: a mark, a primitive, a list or a hash of either, or `json`
 ([Selector](selector.md#subtype-selectors)). In a compound selector naming no
 type, it's a warning, an error in a production build, on each node type where
 `x` holds a value, which the rule skips, as it skips one lacking `x`.
@@ -942,6 +946,7 @@ sheet: the errors before it stand, and nothing it leaves open is one.
 @source {
   class { entity: auto }
   class { title: "order".title(); }
+  class { title: attr (id); }
   class { aliases: "Sale", auto; }
   class { aliases: "Sale", remove("X"); }
   class { rank:3; }
@@ -964,19 +969,20 @@ main.ctts:1:45: error: expected 'content()' or 'match()', found '"fixed"' [synta
 main.ctts:2:9: error: unclosed '{' [syntax-error]
 main.ctts:3:24: error: expected ';' before '}' [syntax-error]
 main.ctts:4:25: error: calls are prefix: write 'title(…)' [syntax-error]
-main.ctts:5:28: error: 'auto' stands alone, not in a list [syntax-error]
-main.ctts:6:28: error: 'remove()' stands alone, not in a list [syntax-error]
-main.ctts:7:15: error: expected whitespace after ':' [syntax-error]
-main.ctts:8:35: error: '!default' goes before the order [syntax-error]
-main.ctts:9:18: error: '!optional' goes before the order [syntax-error]
-main.ctts:10:26: error: '!optional' goes on at-rules and rules [syntax-error]
-main.ctts:11:21: error: expected ']', found '=' [syntax-error]
-main.ctts:12:14: error: write the type before '&', 'method&', not '&method' [syntax-error]
-main.ctts:13:11: error: 'class' names a node type already; 'method&' can't add one [syntax-error]
-main.ctts:14:3: error: a declaration goes in a rule's block [syntax-error]
-main.ctts:15:10: error: expected a name right after '.' [syntax-error]
-main.ctts:16:19: error: expected ':', found '.' [syntax-error]
-main.ctts:17:17: error: expected '{', found '.' [syntax-error]
+main.ctts:5:23: error: expected '(' right after 'attr', found a space [syntax-error]
+main.ctts:6:28: error: 'auto' stands alone, not in a list [syntax-error]
+main.ctts:7:28: error: 'remove()' stands alone, not in a list [syntax-error]
+main.ctts:8:15: error: expected whitespace after ':' [syntax-error]
+main.ctts:9:35: error: '!default' goes before the order [syntax-error]
+main.ctts:10:18: error: '!optional' goes before the order [syntax-error]
+main.ctts:11:26: error: '!optional' goes on at-rules and rules [syntax-error]
+main.ctts:12:21: error: expected ']', found '=' [syntax-error]
+main.ctts:13:14: error: write the type before '&', 'method&', not '&method' [syntax-error]
+main.ctts:14:11: error: 'class' names a node type already; 'method&' can't add one [syntax-error]
+main.ctts:15:3: error: a declaration goes in a rule's block [syntax-error]
+main.ctts:16:10: error: expected a name right after '.' [syntax-error]
+main.ctts:17:19: error: expected ':', found '.' [syntax-error]
+main.ctts:18:17: error: expected '{', found '.' [syntax-error]
 ```
 
 Write what the message expects where it points:
@@ -986,6 +992,7 @@ Write what the message expects where it points:
 @source {
   class { entity: auto; }
   class { title: title("order"); }
+  class { title: attr(id); }
   class { aliases: "Sale"; aliases: auto; }
   class { aliases: "Sale"; aliases: remove("X"); }
   class { rank: 3; }

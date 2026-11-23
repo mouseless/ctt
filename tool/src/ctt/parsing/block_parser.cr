@@ -34,7 +34,15 @@ module Ctt::Parsing
       held = rule.selectors.map(&.holding(declaration.property, cursor.current.position))
       orders = rule.orders + [declaration.order].compact
 
-      Syntax::Rule.new(held, [] of Syntax::Declaration, cursor.current.position, nil, orders, true, optional: rule.optional)
+      Syntax::Rule.new(
+        held,
+        [] of Syntax::Declaration,
+        cursor.current.position,
+        nil,
+        orders,
+        true,
+        optional: rule.optional,
+      )
     end
 
     private def error_ahead? : Bool
