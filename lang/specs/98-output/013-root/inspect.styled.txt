@@ -1,0 +1,4 @@
+$ cttt inspect source ':root'
+[light-blue]:root[/]
+[green]+[/] [magenta]note[/]
+    [gray bold]M~B+0000[/] [yellow]~~~[/] [green]"top"[/] :root → [gray link]main.ctts:17:3[/]

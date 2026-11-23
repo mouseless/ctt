@@ -116,6 +116,8 @@ module Ctt::Syntax
       from : Domain::Node?,
     ) : Int32?
       compound = compounds[index - 1]
+      return above_root(index, node, true) if compound.root?
+
       unmatched = index
       below = node
       while owner = below.owner
@@ -137,6 +139,8 @@ module Ctt::Syntax
       from : Domain::Node?,
     ) : Int32?
       compound = compounds[index - 1]
+      return above_root(index, node, node.owner.nil?) if compound.root?
+
       owner = node.owner
       return index unless owner && compound.matches?(owner) && holds?(compound, node)
 
@@ -160,6 +164,10 @@ module Ctt::Syntax
       end
 
       unmatched
+    end
+
+    private def above_root(index : Int32, node : Domain::Node, placed : Bool) : Int32?
+      placed && index == 1 && !node.root? ? nil : index
     end
 
     private def holds?(compound : Compound, node : Domain::Node) : Bool

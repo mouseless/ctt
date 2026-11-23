@@ -6,7 +6,7 @@
 @require "../layers";
 
 @source {
-  // waits for: rel(), :not(), #(...), custom properties
+  // waits for: rel(), :not(), #(...)
   // /* a locatable's query is its plural, in its namespace, unless that
   //    already queries something */
   // type.locatable !infra +30 {

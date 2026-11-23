@@ -1,0 +1,18 @@
+/* CASE: A rule's custom property not suiting its attribute fails running. */
+
+@import source schema "../../source.schema.json";
+
+@source schema {
+  child { label: string?; }
+}
+
+@source tree {
+  "parents": [
+    { "id": "P", "children": [{ "id": "A" }] }
+  ]
+}
+
+@source {
+  parent { --n: 5; }               /* a number */
+  child { label: var(--n); }       /* into a string, on A */
+}

@@ -120,6 +120,7 @@ Build `rel()` and `opposite()` and test every source rule with real runs.
 - done with its trace, as marks have: per rule, hit or the first failing
   part; per declaration, won or lost to which rule, with file:line, order and
   reason; and `inspect source` reading it
+- migrate coverage sheets to use relations where possible
 
 ---
 

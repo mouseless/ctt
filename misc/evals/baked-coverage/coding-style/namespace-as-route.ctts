@@ -4,7 +4,7 @@
 
 @source {
   // waits for: a name for NamespaceAttribute (abstractions.ctts),
-  // the text functions, custom properties
+  // the text functions
   // /* UseNamespaceForBaseRouteConvention: the namespace's segments go before
   //    every action's route; route positions count in route-parts only, so
   //    none moves */

@@ -1,0 +1,11 @@
+$ cttt inspect source 'child::--page'
+[light-blue]child P/C[/]
+[green]+[/] [magenta]--page[/]
+    [gray]inherited from [/][gray bold]parent P[/]
+    [gray bold]M~B+0000[/] [yellow]~~~[/] [green]"Orders"[/] parent → [gray link]main.ctts:25:3[/]
+
+$ cttt inspect source 'child::--base'
+[light-blue]child P/C[/]
+[green]+[/] [magenta]--base[/]
+    [gray]inherited from [/][gray bold]@config[/]
+    [gray bold]##INIT##[/] [yellow]~~~[/] [green]"Base"[/] @config → [gray link]main.ctts:4:3[/]

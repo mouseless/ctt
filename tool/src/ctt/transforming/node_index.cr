@@ -10,7 +10,7 @@ module Ctt::Transforming
 
     UNNAMED = Domain::Names.id("")
 
-    def initialize(nodes : Array(Domain::Node))
+    def initialize(nodes : Array(Domain::Node), @root : Domain::Node? = nil)
       @nodes = nodes.dup
       @by_name = nodes.group_by(&.given_id_key)
       @by_name.delete(UNNAMED)
@@ -62,9 +62,11 @@ module Ctt::Transforming
     def candidates(rule : Syntax::Rule) : Array(Domain::Node)
       compact
       buckets = rule.selectors.map { |selector| bucket(selector) }
-      return @nodes.dup if buckets.any?(&.nil?)
+      found = buckets.any?(&.nil?) ? @nodes.dup : buckets.flat_map(&.not_nil!.to_a).uniq.sort_by!(&.index)
+      root = @root
+      found.unshift(root) if root && rule.selectors.any?(&.compounds.last.root?)
 
-      buckets.flat_map(&.not_nil!.to_a).uniq.sort_by!(&.index)
+      found
     end
 
     private def bucket(selector : Syntax::Selector) : Enumerable(Domain::Node)?
@@ -89,7 +91,15 @@ module Ctt::Transforming
       false
     end
 
+    def reaching(compound : Syntax::Compound) : Enumerable(Domain::Node)?
+      compact
+
+      bucket(compound)
+    end
+
     private def bucket(compound : Syntax::Compound) : Enumerable(Domain::Node)?
+      return [] of Domain::Node if compound.root?
+
       name = compound.find(Selectors::IdSelector)
       return @by_name[name.id]? || [] of Domain::Node if name && !name.prefix?
 

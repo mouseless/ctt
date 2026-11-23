@@ -2,10 +2,10 @@
 
 > [!WARNING]
 >
-> Not built yet: `!default`, `content`, custom properties, JSON values, and
-> every value but literals, `auto`, `none`, `empty`, commas, a hash's entries, a
-> child node's `{ ... }`, key or type name, and the calls
-> [Function](function.md) counts as built.
+> Not built yet: `!default`, `content` on the target, JSON values, and every
+> value but literals, `auto`, `none`, `empty`, commas, a hash's entries, a child
+> node's `{ ... }`, key or type name, and the calls [Function](function.md)
+> counts as built.
 
 A declaration in a [rule](rule.md) gives an attribute a value, its type deciding
 what the value can be ([Attribute](attribute.md)), or sets a custom property,

@@ -3,12 +3,15 @@ module Ctt::Transforming
     def self.run(step : Step, node : Domain::Node, state : RunState) : Nil
       trace, errors = state.trace, state.errors
       field = node.node_type.field(step.name) || return
+      place = step.declaration.place
+      return Entries.run(step, node, field, state) if place && place.entries
+
       value = if step.auto
                 auto(step, node, field, state.requested)
               elsif step.declaration.value.kind.empty?
                 ValueChecker.empty(node.node_type, field, step.declaration)
               elsif ValueChecker.computed?(step.declaration)
-                context = Functions::Context.new(node, step.rule.ampersand(node), state.earlier)
+                context = state.context(node, step.rule.ampersand(node)).copy_with(place: place.try(&.attribute))
                 computed(step.declaration, node, field, state.errors, context) || return
               else
                 step.value.not_nil!
@@ -62,7 +65,8 @@ module Ctt::Transforming
       first = declaration.value
       unless first.kind.entry?
         result = Functions.evaluate(first, context)
-        if failure = result.error || Takes.data(result, declaration, node, field)
+        failure = result.error || Takes.data(result, declaration, node, field)
+        if failure ||= var_type(result, declaration, node, field)
           errors << failure
 
           return nil
@@ -89,6 +93,17 @@ module Ctt::Transforming
       end
 
       JSON::Any.new(entries)
+    end
+
+    private def self.var_type(
+      result : Functions::Result,
+      declaration : Syntax::Declaration,
+      node : Domain::Node,
+      field : String,
+    ) : Error?
+      return nil unless declaration.value.text == Functions::Var::NAME && declaration.value.kind.call?
+
+      result.value.try { |value| Takes.data_value(value, declaration, node, field) }
     end
 
     private def self.adding(node : Domain::Node, field : String, value : JSON::Any) : JSON::Any

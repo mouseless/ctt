@@ -12,11 +12,12 @@ module Ctt::Parsing
       recovery.statements(open) do
         next if cursor.accept?(TokenKind::Semicolon)
 
-        if cursor.current.kind.custom_property? || error_ahead?
+        if error_ahead?
           raise Diagnostics::NotSupportedError.new(cursor.current.position, cursor.current.text)
         end
 
-        next rules.concat(@parsers.rule.parse(rule)) if @parsers.declaration.rule_ahead?
+        custom = cursor.current.kind.custom_property?
+        next rules.concat(@parsers.rule.parse(rule)) if !custom && @parsers.declaration.rule_ahead?
 
         declaration = @parsers.declaration.parse
         rule.declarations << declaration

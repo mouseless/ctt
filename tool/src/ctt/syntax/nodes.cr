@@ -7,7 +7,8 @@ module Ctt::Syntax
 
   record Require, path : String, position : Position
 
-  record ConfigBlock, settings : Array(Setting)
+  record ConfigBlock, settings : Array(Setting), customs : Array(CustomSetting) = [] of CustomSetting
+  record CustomSetting, name : String, position : Position, values : Array(Value)
   record Setting, name : String, position : Position, value : SettingValue
   record SettingValue, text : String, position : Position, literal : Bool = false, given : String? = nil
 

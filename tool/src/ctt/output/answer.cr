@@ -19,7 +19,7 @@ module Ctt::Output
   alias Line = HistoryLine | MissLine
 
   record NameAnswer, name : String, has : Bool, rules : Int32?, lines : Array(Line), edited : Bool = false,
-    declared : Bool = true
+    declared : Bool = true, inherited_from : Domain::Node? = nil, from_config : Bool = false
 
   record NodeAnswer, node : Domain::Node, names : Array(NameAnswer), explained : Bool = false
 

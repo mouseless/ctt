@@ -12,7 +12,5 @@
 @source {
   parent { single: { "id": "x" }; }
   parent { name: "x" !default; }
-  parent { --x: 1; }
-  parent::name { content: "x"; }
   parent { @error "x"; }
 }

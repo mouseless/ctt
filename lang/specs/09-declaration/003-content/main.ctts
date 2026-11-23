@@ -1,0 +1,25 @@
+/* CASE: On the source, `::x { content: ...; }` gives `x`. */
+
+@import source schema "../../source.schema.json";
+
+@source schema {
+  parent {
+    note: string?;
+    texts: string#;
+    tags: tag*;
+  }
+
+  tag { id: string; }
+}
+
+@source tree {
+  "parents": [
+    { "id": "Parent", "texts": { "k": "x", "m": "y" } }
+  ]
+}
+
+@source {
+  parent::note { content: "sold"; }                 /* parent { note: "sold"; } */
+  parent::tags { content: "new"; }                  /* a node added, keyed new */
+  parent::texts > #k { content: "k" "z"; }          /* entry k, given its value */
+}

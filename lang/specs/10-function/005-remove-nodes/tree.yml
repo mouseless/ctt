@@ -13,3 +13,5 @@ expected:
       tags: []
       children:
       - id: C
+    loose:
+    - text: y

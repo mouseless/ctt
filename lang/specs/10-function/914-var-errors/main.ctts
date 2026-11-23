@@ -1,0 +1,12 @@
+/* CASE: `var()` of an unset name, or a node in one, fails. */
+
+@import source schema "../../source.schema.json";
+
+@source schema {
+  child { label: string?; }
+}
+
+@source {
+  child { label: var(--nothing); }   /* no sheet sets it */
+  child { --owner: attr(parent); }   /* a node, never a value */
+}

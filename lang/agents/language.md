@@ -115,6 +115,7 @@ In `@source schema`, `?` is optional, `*` a list, `#` a hash; a bare name,
 | Selector                          | Matches                                         |
 | --------------------------------- | ----------------------------------------------- |
 | `type`, `*`                       | a node type, any node; no type means `*`        |
+| `:root`                           | the tree's top node, which `*` never matches    |
 | `#order`                          | an ID, by the name rule                         |
 | `.entity`                         | a truthy mark, a child node or ref that's there |
 | `.ui-route([path="orders"])`      | a child node or list item passing the inside    |
@@ -178,6 +179,17 @@ fails every matcher.
   one node, a list its one item, none when empty (the fallback), more
   `too-many-nodes`; a value there is `call-failed`. `select(... ::x)` reads a
   list's.
+- On the source, `class::note { content: "sold"; }` is
+  `class { note: "sold"; }`, and a rule on entries, `::texts > *` or `> #key`,
+  rewrites each one, its key and value. `content()` reads the rule's place: the
+  attribute on `::x`, the entry on an entry, the node itself in a node rule.
+  `key()` gives an entry's key or a node's ID, `value()` an entry's value;
+  anything else `call-failed`.
+- `--page: attr(id);` in a rule sets a custom property on its nodes, before its
+  tier's builds; `@config { --base: "B"; }` on every node. `var(--page)` reads
+  the node's own, else its nearest ancestor's, else `@config`'s, else none. A
+  name no sheet sets is `unknown-name`; a node in one, or a value not suiting
+  its attribute, `type-mismatch`, `@config`'s at the check, a rule's at the run.
 - `first(list, default)` and `last(list)` pick one item of a list, nodes or
   values, a hash's values too; on an empty list, `first()`'s default, else none.
 - A list where one value goes gives its one item, none when empty, more

@@ -178,7 +178,7 @@ module Ctt::Transforming
       key = key_of(entry) || return nil
       return key.text unless key.kind.call?
 
-      Functions.key(key, Functions::Context.new(node, node, state.earlier))
+      Functions.key(key, state.context(node))
     end
 
     private def self.key_of(entry : Syntax::Value) : Syntax::Value?
@@ -186,7 +186,7 @@ module Ctt::Transforming
     end
 
     private def self.remove(step : Step, node : Domain::Node, field : String, state : RunState) : Nil
-      context = Functions::Context.new(node, step.rule.ampersand(node), state.earlier)
+      context = state.context(node, step.rule.ampersand(node))
       taken = node.items(field) & Functions.evaluate(step.declaration.value, context).nodes
       drop(taken, state)
 

@@ -19,6 +19,8 @@ module Ctt::Domain
     end
 
     def self.key(name : String) : String
+      return "--#{name.delete('-').downcase}" if name.starts_with?("--")
+
       name.delete('-').downcase
     end
 

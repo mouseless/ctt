@@ -1,0 +1,28 @@
+/* CASE: `@config` sets a custom property on every node. */
+
+@import source schema "../../source.schema.json";
+
+@config {
+  --base: "Base";
+  --none: empty;   /* an empty list */
+}
+
+@source schema {
+  parent {
+    label: string?;
+    aliases: string*;
+  }
+}
+
+@source tree {
+  "parents": [
+    { "id": "P" }
+  ]
+}
+
+@source {
+  parent {
+    label: var(--base);
+    aliases: var(--none);
+  }
+}

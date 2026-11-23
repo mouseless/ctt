@@ -21,37 +21,33 @@ expected:
   message: "'~' is not supported yet"
 - code: not-supported
   line: 11
-  column: 9
-  message: "':root' is not supported yet"
-- code: not-supported
-  line: 12
   column: 3
   message: "':scope' is not supported yet"
 - code: not-supported
-  line: 13
+  line: 12
   column: 9
   message: "':first-child' is not supported yet"
 - code: not-supported
-  line: 14
+  line: 13
   column: 14
   message: "'>=' is not supported yet"
 - code: not-supported
-  line: 15
+  line: 14
   column: 14
   message: "'<' is not supported yet"
 - code: not-supported
-  line: 16
+  line: 15
   column: 15
   message: "'(…)' is not supported yet"
 - code: not-supported
-  line: 17
+  line: 16
   column: 9
   message: "':not()' is not supported yet"
 - code: not-supported
-  line: 18
+  line: 17
   column: 9
   message: "':has()' is not supported yet"
 - code: not-supported
-  line: 19
+  line: 18
   column: 9
   message: "'::children(…)' is not supported yet"

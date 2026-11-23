@@ -4,7 +4,16 @@ module Ctt::Transforming
     getter rules : Array(TracedRule)
     getter warnings : Array(Diagnostics::Diagnostic)
 
-    def initialize(@steps : Array(Step), @rules : Array(TracedRule), @warnings : Array(Diagnostics::Diagnostic))
+    getter customs : Hash(String, Syntax::CustomSetting)
+    getter config : Hash(String, JSON::Any)
+
+    def initialize(
+      @steps : Array(Step),
+      @rules : Array(TracedRule),
+      @warnings : Array(Diagnostics::Diagnostic),
+      @customs = {} of String => Syntax::CustomSetting,
+    )
+      @config = @customs.transform_values { |custom| CustomProperties.json(custom.values) }
     end
 
     def run(tree : Domain::Tree, traced : Bool = false) : Result
@@ -14,7 +23,7 @@ module Ctt::Transforming
       requested, errors = execute(tree, trace, rules_hit)
       checks = RunChecks.new(tree, requested, errors, rules_hit.misses, rules_hit.warnings)
 
-      Result.new(tree, trace, checks, before.try { |copy| Replay.new(self, copy) })
+      Result.new(tree, trace, checks, before.try { |copy| Replay.new(self, copy) }, customs)
     end
 
     def replay(tree : Domain::Tree, indexes : Array(Int32)) : Trace
@@ -29,9 +38,9 @@ module Ctt::Transforming
       trace : Trace,
       rules_hit : Hits? = nil,
     ) : {Hash({Domain::Node, String}, Position), Array(Error)}
-      index = NodeIndex.new(tree.nodes)
+      index = NodeIndex.new(tree.nodes, tree.root_node)
       requested = {} of {Domain::Node, String} => Position
-      state = RunState.new(tree, index, trace, requested, [] of Error, Functions::Earlier.new)
+      state = RunState.new(tree, index, trace, requested, [] of Error, Functions::Earlier.new, config)
       running = nil
       steps.each_with_index do |step, rank|
         rule = {step.rule.position, step.key}
@@ -46,7 +55,9 @@ module Ctt::Transforming
         end
 
         hits.each do |node|
-          if step.action.child?
+          if step.action.custom?
+            CustomProperties.run(step, node, state)
+          elsif step.action.child?
             ChildNodes.run(step, node, state)
           elsif step.action.ref?
             Refs.run(step, node, state)

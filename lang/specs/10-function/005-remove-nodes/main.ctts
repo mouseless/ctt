@@ -2,6 +2,7 @@
 
 @source schema {
   parents: parent*;
+  loose: tag*;
 
   parent {
     id: string;
@@ -33,7 +34,8 @@
       "tags": [{ "text": "x" }],
       "children": [{ "id": "C" }]
     }
-  ]
+  ],
+  "loose": [{ "text": "x" }, { "text": "y" }]
 }
 
 @source {
@@ -42,4 +44,5 @@
   parent#order { children: remove(select(> child#b)); }     /* B out of the tree, and out of targets */
   parent#bare { tags: remove(select(> tag)); }              /* lacking the list, it keeps lacking it */
   parent#mixed { tags: remove(select(> *)); }               /* the tag out; C, not a tag, stays */
+  :root { loose: remove(select(> tag[text="x"])); }         /* out of a root list */
 }

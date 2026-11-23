@@ -14,7 +14,7 @@
   //   api-controller: { group-name: attr(name of attr(type)); }
   // }
 
-  // waits for: :not(), :has(), custom properties
+  // waits for: :not(), :has()
   // /* a public instance method whose parameters all bind is an action,
   //    routed below its type; its first values open the configure, before
   //    every rewrite, as InitApiModelConvention gives them */
@@ -63,7 +63,7 @@
   //   action-name: without-words(attr(action-name), "Get", "Update", "Change", "Set", "Delete", "Remove", "Clear");
   // }
 
-  // waits for: :has(), custom properties, the text and list
+  // waits for: :has(), the text and list
   // functions
   // /* ApiAction.GetRoute(), a tier after every convention: the route parts
   //    kebab-cased, each route parameter put in at its position, in position

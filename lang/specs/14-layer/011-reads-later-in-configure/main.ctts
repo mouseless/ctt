@@ -1,4 +1,4 @@
-/* CASE: A build reading what its tier's configure edits warns. */
+/* CASE: A build or custom property reading its tier's configure warns. */
 
 @import source schema "../../source.schema.json";
 
@@ -17,6 +17,7 @@
 
 @source {
   parent[rank] !optional { ranked: auto; }   /* a build: rank comes in the configure phase, after it */
+  parent { --rank: attr(rank); }             /* a custom property, set before the configure too */
 
   parent { rank: 1; }
 }

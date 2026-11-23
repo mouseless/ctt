@@ -8,7 +8,7 @@ around any of it. No sample below, fenced as `cttl unbuilt`, runs today.
 
 ## Names and schema
 
-- A keyword in backticks as a name; custom properties, `--base-namespace`.
+- A keyword in backticks as a name.
 - Attribute types: unions `number | "auto"`, enums `"low" | "high"`, `json`,
   `node`, `any`, families (`panel family { data-panel; }`) and
   `ref(component)`, relations `rel(type, role)`, `ref(node)`; a schema file's
@@ -23,21 +23,17 @@ around any of it. No sample below, fenced as `cttl unbuilt`, runs today.
 ## Selectors
 
 - `[rank>=1]`, `<`, `<=`, `>`; computed operands, `[label=(attr(name))]`.
-- `:is()`, `:not()`, `:has()`, `:root`, `:scope`, `~`.
+- `:is()`, `:not()`, `:has()`, `:scope`, `~`.
 - `:first-child`, `:last-child`, `:only-child`, `:nth-child()`.
 - Relations, `class..label`, `:rel(label)`; positions, `class::keys()`.
 - On targets: `:target-is()`, `:target-not()`, `:method`, `:source-type()`.
 
 ## Declarations and functions
 
-- `@error "text";`, `!default`, `content:` on a pseudo-node, JSON values.
-- `var(--x)` of a name no sheet sets: `unknown-name`; set, but not on the node
-  or an ancestor: none.
-- A `var()` value not suiting its attribute: `type-mismatch`, `@config`'s at
-  the check, a rule's at the run. A custom property holds values only: nodes,
-  `attr(class)` or `select(> method)`, are `type-mismatch`.
-- `content()`, `key()`, `value()`, `var(--x)`; `attr()` on a relation gives
-  the far node, as on a ref.
+- `@error "text";`, `!default`, `content:` on the target, JSON values.
+- `content()` on the target; `attr()` on a relation gives the far node, as on a
+  ref; a custom property's JSON value, `--data: [1, 2];`, and `!default` on
+  one.
 - Text: `kebab()`, `snake()`, `camel()`, `pascal()`, `constant()`, `title()`,
   `sentence()`, `uppercase()`, `lowercase()`, `plural()`, `singular()`,
   `words()`, `split()`, `without-words()`, `replace()`, `replace-all()`,
@@ -49,7 +45,7 @@ around any of it. No sample below, fenced as `cttl unbuilt`, runs today.
 
 Map rules fill a target's lists with source nodes; target rules give the
 target nodes their types and values, reading the source. Orders on them, their
-exports, and `!default` and custom properties in `@config` are unbuilt too.
+exports are unbuilt too, and custom properties passing down the target.
 
 ```cttl unbuilt
 @import target schema "./pages.schema.json";

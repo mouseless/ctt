@@ -63,9 +63,10 @@ answers:
           reason: deleting an entity can't be undone
 ```
 
-- `node`: the ref ID, for `--id`; `type`: its node type. `name`: an attribute,
-  one inside a child node (`ui-route.path`), or a hash's entry, as the selector
-  writes it (`texts > #greeting`). `has`: whether the node has it after the run;
+- `node`: the ref ID, for `--id`, empty on the root; `type`: its node type,
+  `(root)` on the root. `name`: an attribute, one inside a child node
+  (`ui-route.path`), or a hash's entry, as the selector writes it
+  (`texts > #greeting`). `has`: whether the node has it after the run;
   `declared: false`: its node type doesn't have it at all.
 - A custom property, `--page-name`, is a name where a rule sets it on the
   node. Asked by name, `'method#cancel::--page-name'`, an inherited one has

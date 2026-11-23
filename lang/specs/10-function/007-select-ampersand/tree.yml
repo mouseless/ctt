@@ -6,5 +6,7 @@ expected:
       children:
       - id: A
         peer: P/B
+        other: P/B
         marked: true
       - id: B
+        peer: P/A

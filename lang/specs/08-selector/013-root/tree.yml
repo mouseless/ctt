@@ -1,0 +1,14 @@
+match: exact
+expected:
+  source:
+    note: top
+    parents:
+    - id: A
+      children: []
+      marked: true
+    - id: B
+      children: []
+      marked: true
+    boxes:
+    - id: new
+    bins: []

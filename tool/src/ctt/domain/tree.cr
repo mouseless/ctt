@@ -8,6 +8,7 @@ module Ctt::Domain
     getter wrong_references = [] of WrongReference
     property source = ""
     property schema : Schema? = nil
+    @root_node : Node? = nil
 
     def initialize(@json : Hash(String, JSON::Any), @roots : Array(Node))
       roots.each(&.roots=(roots))
@@ -37,6 +38,15 @@ module Ctt::Domain
           end
 
           node.link(field, targets)
+        end
+      end
+    end
+
+    def root_node : Node?
+      @root_node ||= schema.try do |read|
+        Node.new(read.root, json).tap do |root|
+          root.root = true
+          root.children = roots
         end
       end
     end
@@ -123,7 +133,8 @@ module Ctt::Domain
         owner.json[attribute] = JSON::Any.new(object)
       end
 
-      node = Node.new(node_type, object, owner, attribute, item)
+      node = Node.new(node_type, object, owner.root? ? nil : owner, attribute, item)
+      node.roots = roots if owner.root?
       block.try { |position| node.blocks << position }
       node.built = true
       node.index = nodes.size
@@ -137,7 +148,8 @@ module Ctt::Domain
     def remove(nodes : Array(Node)) : Nil
       nodes.each { |node| node.self_and_descendants.each(&.attached=(false)) }
       nodes.group_by { |node| {node.owner, node.attribute} }.each do |(owner, attribute), taken|
-        detach(owner, attribute, taken) if owner && attribute
+        holder = owner || root_node
+        detach(holder, attribute, taken) if holder && attribute
       end
 
       nodes.each { |node| node.self_and_descendants.each(&.unreference) }

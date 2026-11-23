@@ -21,7 +21,13 @@ module Ctt::Transforming
 
     getter checks : RunChecks
 
-    def initialize(@tree : Domain::Tree, @trace : Trace, @checks : RunChecks, @replay : Replay? = nil)
+    def initialize(
+      @tree : Domain::Tree,
+      @trace : Trace,
+      @checks : RunChecks,
+      @replay : Replay? = nil,
+      @customs = {} of String => Syntax::CustomSetting,
+    )
     end
 
     def export(name : String) : JSON::Any?
@@ -90,6 +96,7 @@ module Ctt::Transforming
       end
 
       found = @tree.nodes.select { |node| node.attached? && selector.matches?(node) }
+      @tree.root_node.try { |root| found.unshift(root) if selector.compounds.last.root? && selector.matches?(root) }
 
       {selector.compounds.last.pseudo_node.try(&.name), found, entries(selector)}
     end
@@ -155,7 +162,7 @@ module Ctt::Transforming
     end
 
     private def explainer(judged : Trace? = nil) : Output::Explainer
-      Output::Explainer.new(@tree, @trace, judged || @trace)
+      Output::Explainer.new(@tree, @trace, judged || @trace, @customs)
     end
   end
 end

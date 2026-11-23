@@ -19,6 +19,7 @@ module Ctt::Parsing
       @own_calls = {
         Functions::Select::NAME => ->(name : Token) { @parsers.select.parse(name) },
         Functions::Attr::NAME   => ->(name : Token) { parse_attr(name) },
+        Functions::Var::NAME    => ->(name : Token) { parse_var(name) },
       }
     end
 
@@ -54,7 +55,9 @@ module Ctt::Parsing
       @own_calls[name.text]?.try { |parse| return parse.call(name) }
 
       function = Functions[name.text]
-      arguments = cursor.parenthesized(name.text) { cursor.separated { parse_argument(function) } }
+      arguments = cursor.parenthesized(name.text) do
+        cursor.current.kind.right_paren? ? [] of Syntax::Value : cursor.separated { parse_argument(function) }
+      end
 
       Syntax::Value.new(Syntax::ValueKind::Call, name.text, name.position, arguments)
     end
@@ -76,6 +79,16 @@ module Ctt::Parsing
       end
 
       Syntax::Value.new(Syntax::ValueKind::Call, name.text, name.position, arguments, from: from)
+    end
+
+    private def parse_var(name : Token) : Syntax::Value
+      arguments = cursor.parenthesized(name.text) do
+        custom = cursor.expect(TokenKind::CustomProperty, "a custom property")
+
+        [Syntax::Value.new(Syntax::ValueKind::Name, custom.text, custom.position)]
+      end
+
+      Syntax::Value.new(Syntax::ValueKind::Call, name.text, name.position, arguments)
     end
 
     private def parse_argument(function : Functions::Function) : Syntax::Value

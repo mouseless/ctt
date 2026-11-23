@@ -6,7 +6,7 @@ module Ctt::Transforming
     end
 
     def fit(step : Step, hits : Array(Domain::Node)) : Nil
-      return if step.rule.optional || step.rule.block || hits.empty?
+      return if step.rule.optional || step.rule.block || hits.empty? || step.action.custom?
 
       declaration = step.declaration
       fits = hits.any?(&.node_type.field(declaration.property))

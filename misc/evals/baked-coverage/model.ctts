@@ -6,8 +6,7 @@
   tree: "./model.json";
 }
 
-// waits for: custom properties
-// /* the playground's DomainAssemblies(baseNamespace: "Baked.Playground") */
-// @config {
-//   --base-namespace: "Baked.Playground";
-// }
+/* the playground's DomainAssemblies(baseNamespace: "Baked.Playground") */
+@config {
+  --base-namespace: "Baked.Playground";
+}

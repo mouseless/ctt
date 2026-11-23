@@ -1,0 +1,17 @@
+- command: cttt inspect source ':root::note'
+  expected:
+  - nodes:
+    - node: ""
+      names:
+      - name: note
+        history:
+        - standing: true
+          action: edit
+          result: applied
+          value: top
+- command: cttt inspect source '[note]'
+  expected:
+  - nodes: []
+- command: cttt inspect source 'bin'
+  expected:
+  - nodes: []

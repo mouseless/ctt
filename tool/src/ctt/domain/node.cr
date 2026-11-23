@@ -6,7 +6,9 @@ module Ctt::Domain
     getter attribute : String?
     getter item : Int32?
     getter blocks = [] of Position
-    getter children = [] of Node
+    property children = [] of Node
+    property? root = false
+    getter custom = {} of String => JSON::Any
     @shown_ids : Hash(String, String)? = nil
     @children_by_key : Hash(Int32, Array(Node))? = nil
     getter given_id_key : Int32
@@ -53,10 +55,14 @@ module Ctt::Domain
     end
 
     def ref_id : String
+      return "" if root?
+
       joined(owner.try(&.ref_id), id.quoted)
     end
 
     def shown_ref_id : String
+      return "" if root?
+
       joined(owner.try(&.shown_ref_id), shown_id)
     end
 

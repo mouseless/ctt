@@ -1,0 +1,12 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: Parent
+      children: []
+      note: sold
+      texts:
+        k: z
+        m: y
+      tags:
+      - id: new

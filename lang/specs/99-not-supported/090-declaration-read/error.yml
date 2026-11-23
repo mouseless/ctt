@@ -10,12 +10,4 @@ expected:
 - code: not-supported
   line: 15
   column: 12
-  message: "'--x' is not supported yet"
-- code: not-supported
-  line: 16
-  column: 18
-  message: "'content' is not supported yet"
-- code: not-supported
-  line: 17
-  column: 12
   message: "'@error' is not supported yet"

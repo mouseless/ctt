@@ -5,13 +5,13 @@
 @require "../abstractions";
 @require "../layers";
 
-// waits for: custom properties
+// waits for: !default on a custom property
 // @config {
 //   --command-names: "Execute", "Process" !default;
 // }
 
 @source {
-  // waits for: :not(), :has(), #(...), custom properties
+  // waits for: :not(), :has(), #(...)
   // /* a type whose single action is Execute or Process is a command */
   // type[methods]:not(.transient.locatable):has(
   //   > method#(var(--command-names)):not(.initializer)[is-public]:not([is-static], [is-special-name])
@@ -33,7 +33,7 @@
   //   api-controller: none;
   // }
 
-  // waits for: custom properties, the text and list functions
+  // waits for: the text and list functions
   // /* UseClassNameInsteadOfActionNamesConvention, and Execute, Process, Sync
   //    and Create leave the route */
   // method.command-method !infra -10 {

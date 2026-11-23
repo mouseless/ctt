@@ -4,4 +4,10 @@ expected:
   line: 19
   column: 9
   severity: warning
-  message: "reads 'rank', which main.ctts:21:3 edits after this build, in the configure phase; build it in a later tier"
+  message: "reads 'rank', which main.ctts:22:3 edits after this build, in the configure phase; build it in a later tier"
+- code: reads-later
+  file: main.ctts
+  line: 20
+  column: 25
+  severity: warning
+  message: "reads 'rank', which main.ctts:22:3 edits after this custom property, in the configure phase; set it in a later tier"

@@ -81,6 +81,8 @@ ui-route Order/xd70be5
   X ##INIT## ~~~ "ord" X                ← what the tree had
 ```
 
+The root, `inspect source ':root'`, heads its answer `:root`.
+
 | Line or note                         | Means                                 |
 | ------------------------------------ | ------------------------------------- |
 | `(nothing matches)`                  | the selector matched no node          |

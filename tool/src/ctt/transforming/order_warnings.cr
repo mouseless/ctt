@@ -114,6 +114,8 @@ module Ctt::Transforming
       verb = UNMARKS if editor.action.mark? && editor.value.try { |value| value.raw.nil? || value.raw == false }
       advice = if editor.key == step.key
                  "later at the same order; give one of them an order to say which runs first"
+               elsif step.action.custom?
+                 "after this custom property, in the configure phase; set it in a later tier"
                else
                  "after this build, in the configure phase; build it in a later tier"
                end
@@ -132,7 +134,8 @@ module Ctt::Transforming
     private def unseen?(reader : Step, editor : Step) : Bool
       return editor.sequence > reader.sequence if editor.key == reader.key
 
-      reader.build && !editor.build && !reader.tier.nil? && reader.tier == editor.tier
+      early = reader.build || reader.action.custom?
+      early && !editor.build && !editor.action.custom? && !reader.tier.nil? && reader.tier == editor.tier
     end
   end
 end

@@ -1,0 +1,20 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: P
+      children:
+      - id: A
+        inherited: own
+        label: own
+        names: [a, b]
+        texts:
+          k: v
+      - id: C
+        inherited: P
+        names: [a, b]
+        texts:
+          k: v
+    - id: Q
+      children:
+      - id: B

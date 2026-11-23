@@ -76,7 +76,8 @@ module Ctt::Parsing
 
     private def parse_pseudo_node : Syntax::PseudoNode
       marker = cursor.advance
-      name = @parsers.token.attached_name(marker)
+      custom = cursor.attached?(TokenKind::CustomProperty)
+      name = custom ? cursor.advance : @parsers.token.attached_name(marker)
       if cursor.attached?(TokenKind::LeftParen)
         raise Diagnostics::NotSupportedError.new(marker.position, "::#{name.text}(…)")
       end

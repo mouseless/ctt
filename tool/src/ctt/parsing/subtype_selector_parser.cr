@@ -6,7 +6,7 @@ module Ctt::Parsing
 
     ATTR = "attr"
 
-    UNBUILT_PSEUDO = {"root", "scope", "first-child", "last-child", "only-child"}
+    UNBUILT_PSEUDO = {"scope", "first-child", "last-child", "only-child"}
 
     def start? : Bool
       kind = cursor.current.kind
@@ -56,6 +56,7 @@ module Ctt::Parsing
         return @parsers.attribute_selector.parse(marker, TokenKind::RightParen)
       end
       raise Diagnostics::NotSupportedError.new(marker.position, ":#{name.text}") if UNBUILT_PSEUDO.includes?(name.text)
+      return Selectors::RootSelector.new(name.text, marker.position) if name.text == Selectors::RootSelector::NAME
 
       Selectors::TypeSelector.new(name.text, marker.position, pseudo: true)
     end

@@ -1,11 +1,24 @@
 module Ctt::Functions
   alias Earlier = Hash({Domain::Node, String}, JSON::Any?)
 
-  record Context, node : Domain::Node, ampersand : Domain::Node, earlier : Earlier
-  record Result, value : JSON::Any? = nil, nodes : Array(Domain::Node) = [] of Domain::Node, error : Error? = nil
-  record Checking, node_type : Domain::NodeType?, selectors : Transforming::SelectorChecker do
+  alias Entry = {String, JSON::Any}
+
+  record Customs, names : Set(String) = Set(String).new, ruled : Set(String) = Set(String).new,
+    config : Hash(String, Syntax::CustomSetting) = {} of String => Syntax::CustomSetting
+
+  record Context, node : Domain::Node, ampersand : Domain::Node, earlier : Earlier, root : Domain::Node? = nil,
+    index : Transforming::NodeIndex? = nil, place : String? = nil, entry : Entry? = nil,
+    config : Hash(String, JSON::Any) = {} of String => JSON::Any
+  record Result, value : JSON::Any? = nil, nodes : Array(Domain::Node) = [] of Domain::Node, error : Error? = nil,
+    entry : Entry? = nil
+  record Checking, node_type : Domain::NodeType?, selectors : Transforming::SelectorChecker,
+    place : Syntax::ContentPlace? = nil do
     def schema : Domain::Schema?
       selectors.schema
+    end
+
+    def customs : Customs
+      selectors.customs
     end
   end
 
@@ -39,13 +52,17 @@ module Ctt::Functions
   end
 
   FUNCTIONS = {
-    Append::NAME => Append.new.as(Function),
-    Remove::NAME => Remove.new.as(Function),
-    Select::NAME => Select.new.as(Function),
-    First::NAME  => First.new.as(Function),
-    Last::NAME   => Last.new.as(Function),
-    Attr::NAME   => Attr.new.as(Function),
-    Keys::NAME   => Keys.new.as(Function),
+    Append::NAME  => Append.new.as(Function),
+    Remove::NAME  => Remove.new.as(Function),
+    Select::NAME  => Select.new.as(Function),
+    First::NAME   => First.new.as(Function),
+    Last::NAME    => Last.new.as(Function),
+    Attr::NAME    => Attr.new.as(Function),
+    Keys::NAME    => Keys.new.as(Function),
+    Content::NAME => Content.new.as(Function),
+    Key::NAME     => Key.new.as(Function),
+    Value::NAME   => Value.new.as(Function),
+    Var::NAME     => Var.new.as(Function),
   }
 
   def self.built?(name : String) : Bool

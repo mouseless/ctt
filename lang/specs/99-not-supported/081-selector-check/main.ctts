@@ -1,7 +1,9 @@
-/* CASE: `::x` ending a selector isn't built yet. */
+/* CASE: On `::x`, only `content` on one place is built. */
 
 @import source schema "../../source.schema.json";
 
 @source {
-  parent::flag { flag: true; }
+  parent::flag { flag: true; }                        /* not content */
+  parent::flag, parent::children { content: true; }   /* two places in one list */
+  parent::--page { content: "x"; }                    /* a custom property's place */
 }

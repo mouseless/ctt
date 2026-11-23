@@ -6,8 +6,6 @@ module Ctt::Parsing
     include RegisteredParser
     include TokenNonterminals
 
-    RESERVED = {"content"}
-
     ALONE = {Syntax::ValueKind::Null, Syntax::ValueKind::Empty, Syntax::ValueKind::Call}
 
     BLOCK_ENDS = {TokenKind::LeftBrace, TokenKind::Semicolon, TokenKind::RightBrace, TokenKind::EndOfFile}
@@ -16,11 +14,11 @@ module Ctt::Parsing
     KEYS         = {Syntax::ValueKind::Text, Syntax::ValueKind::Call}
 
     def parse : Syntax::Declaration
-      property = @parsers.token.name
-      raise Diagnostics::NotSupportedError.new(property.position, property.text) if RESERVED.includes?(property.text)
+      custom = cursor.current.kind.custom_property?
+      property = custom ? cursor.advance : @parsers.token.name
 
       cursor.expect_assignment
-      return parse_node(property.text, property) if node_ahead?
+      return parse_node(property.text, property) if !custom && node_ahead?
 
       values = parse_values
       order, default, optional = read_suffix
@@ -30,6 +28,14 @@ module Ctt::Parsing
       cursor.end_statement
 
       Syntax::Declaration.new(property.text, values, property.position, order)
+    end
+
+    def parse_custom_values : Array(Syntax::Value)
+      current = cursor.current
+      raise Diagnostics::NotSupportedError.new(current.position, "[…]") if current.kind.left_bracket?
+      raise Diagnostics::NotSupportedError.new(current.position, "{…}") if current.kind.json?
+
+      parse_values
     end
 
     private def parse_values : Array(Syntax::Value)

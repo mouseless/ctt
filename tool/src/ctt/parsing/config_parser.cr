@@ -9,14 +9,17 @@ module Ctt::Parsing
     def parse : Syntax::ConfigBlock
       cursor.advance
       open = cursor.expect(TokenKind::LeftBrace)
-      Syntax::ConfigBlock.new(recovery.collected(open) { parse_setting })
+      items = recovery.collected(open) { parse_setting }
+
+      settings = items.compact_map(&.as?(Syntax::Setting))
+
+      Syntax::ConfigBlock.new(settings, items.compact_map(&.as?(Syntax::CustomSetting)))
     end
 
-    private def parse_setting : Syntax::Setting
+    private def parse_setting : Syntax::Setting | Syntax::CustomSetting
       current = cursor.current
-      if current.kind.custom_property? || UNBUILT.includes?(current.text)
-        raise Diagnostics::NotSupportedError.new(current.position, current.text)
-      end
+      return parse_custom if current.kind.custom_property?
+      raise Diagnostics::NotSupportedError.new(current.position, current.text) if UNBUILT.includes?(current.text)
 
       name = @parsers.token.name
       cursor.expect_assignment
@@ -24,6 +27,20 @@ module Ctt::Parsing
       cursor.end_statement
 
       Syntax::Setting.new(name.text, name.position, value)
+    end
+
+    private def parse_custom : Syntax::CustomSetting
+      name = cursor.advance
+      cursor.expect_assignment
+      values = @parsers.declaration.parse_custom_values
+      current = cursor.current
+      if current.kind.order? && current.text.strip == OrderText::KEYWORD_DEFAULT
+        raise Diagnostics::NotSupportedError.new(current.position, "!#{OrderText::KEYWORD_DEFAULT}")
+      end
+
+      cursor.end_statement
+
+      Syntax::CustomSetting.new(name.text, name.position, values)
     end
 
     private def parse_value : Syntax::SettingValue

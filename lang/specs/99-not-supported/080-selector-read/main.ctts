@@ -8,7 +8,6 @@
   parent:rel(query) { flag: true; }
   parent:is(#a) { flag: true; }
   parent ~ parent { flag: true; }
-  parent:root { flag: true; }
   :scope { flag: true; }
   parent:first-child { flag: true; }
   parent[flag>=3] { flag: true; }

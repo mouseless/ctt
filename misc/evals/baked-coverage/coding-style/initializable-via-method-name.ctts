@@ -5,13 +5,13 @@
 @require "../abstractions";
 @require "../layers";
 
-// waits for: custom properties
+// waits for: !default on a custom property
 // @config {
 //   --initializer-names: "With" !default;
 // }
 
 @source {
-  // waits for: #(...), custom properties
+  // waits for: #(...)
   // method#(var(--initializer-names)) !infra { initializer: auto; }
 
   // waits for: :not(), :has()
@@ -23,7 +23,7 @@
   // moves the initializer's parameters to the query string of every action
   // of a transient, non-locatable type
 
-  // waits for: custom properties
+  // waits for: a transient type (the rule above)
   // /* RemoveInitializerNameFromRouteConvention */
   // type.transient method.initializer !absolutemax {
   //   --initializer-name: attr(name);

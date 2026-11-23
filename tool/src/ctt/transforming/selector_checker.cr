@@ -4,6 +4,7 @@ module Ctt::Transforming
 
     @node_types : Set(String)
     getter schema : Domain::Schema?
+    property customs = Functions::Customs.new
     getter warnings = [] of Diagnostics::Diagnostic
 
     def initialize(@schema : Domain::Schema?)
@@ -32,6 +33,7 @@ module Ctt::Transforming
 
     def named_type_of(selector : Syntax::Selector) : Domain::NodeType?
       last = selector.compounds.last
+      return @schema.try(&.root) if last.root?
       return node_type_of(selector) if last.simple_selectors.any?(Selectors::ItemSelector)
 
       @schema.try(&.node_type(SelectorChecker.node_type_of(last)))
@@ -40,6 +42,8 @@ module Ctt::Transforming
     def node_type_of(selector : Syntax::Selector, at : Int32 = selector.compounds.size - 1) : Domain::NodeType?
       schema = @schema || return nil
       compound = selector.compounds[at]
+      return schema.root if compound.root?
+
       name = SelectorChecker.node_type_of(compound)
       return schema.node_type(name) unless name == ANY_NODE_TYPE && at > 0
 
@@ -123,6 +127,8 @@ module Ctt::Transforming
 
     private def check_attributes(compound : Syntax::Compound) : Nil
       schema = @schema || return
+      return check_attributes(schema, schema.root, compound.simple_selectors) if compound.root?
+
       named = SelectorChecker.node_type_of(compound)
       if named != ANY_NODE_TYPE
         return check_attributes(schema, schema.node_type(named) || return, compound.simple_selectors)

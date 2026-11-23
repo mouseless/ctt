@@ -1,0 +1,39 @@
+/* CASE: `var()` reads a custom property, set or inherited. */
+
+@import source schema "../../source.schema.json";
+
+@source schema {
+  child {
+    inherited: string?;
+    label: string?;
+    names: string*;
+    texts: string#;
+  }
+}
+
+@source tree {
+  "parents": [
+    { "id": "P", "children": [{ "id": "A" }, { "id": "C" }] },
+    { "id": "Q", "children": [{ "id": "B" }] }
+  ]
+}
+
+@source {
+  parent#p {
+    --page: attr(id);                 /* set on P */
+    --names: "a", "b";                /* a list */
+    --texts: "k" "v";                 /* an entry */
+  }
+
+  child { inherited: var(--page); }   /* P's on C, inherited; none under Q */
+
+  child {
+    names: var(--names);
+    texts: var(--texts);
+  }
+
+  child#a {
+    --page: "own";
+    label: var(--page);               /* its own wins */
+  }
+}

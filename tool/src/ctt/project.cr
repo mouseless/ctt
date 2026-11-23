@@ -34,6 +34,10 @@ module Ctt
       result
     end
 
+    private def configured(bundle : Loading::Bundle) : Hash(String, Syntax::CustomSetting)
+      bundle.customs.to_h { |custom| {custom.name, custom} }
+    end
+
     def prepare(relative_to : String = Dir.current, with_tree : Bool = true) : Prepared
       started = Time.instant
       bundle = Loading::Bundle.load(entry, relative_to, libs)
@@ -42,7 +46,7 @@ module Ctt
       sources = Loading::Sources.new(bundle.sources, Path[relative_to].expand, libs, settings.source_id)
       schema, tree = sources.load(with_tree)
       exports = Loading::Exports.new(bundle.exports, settings.out_dir)
-      compiler = Transforming::Compiler.new(bundle, schema, Transforming::Layers.new(bundle.layers))
+      compiler = Transforming::Compiler.new(bundle, schema, Transforming::Layers.new(bundle.layers), configured(bundle))
       program = compiler.compile
       @timings[STAGE_PARSE] = bundle.parse_time
       @timings[STAGE_PREPARE] = Time.instant - started - bundle.parse_time

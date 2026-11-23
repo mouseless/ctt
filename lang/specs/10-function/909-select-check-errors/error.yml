@@ -1,33 +1,33 @@
 expected:
 - code: type-mismatch
-  line: 21
+  line: 22
   column: 18
   message: "'note' takes a string, not a child"
 - code: type-mismatch
-  line: 22
+  line: 23
   column: 21
   message: "'targets' takes a child, not a string"
 - code: fill-outside-map
-  line: 23
-  column: 22
+  line: 24
+  column: 28
   message: "'children' builds its children; select() gives existing ones"
 - code: type-mismatch
-  line: 24
+  line: 25
   column: 18
   message: "'note' takes a string, not a child"
 - code: type-mismatch
-  line: 25
+  line: 26
   column: 19
   message: "'notes' takes a string, not a child"
 - code: type-mismatch
-  line: 26
+  line: 27
   column: 19
   message: "'texts' takes hash entries, not a list"
 - code: type-mismatch
-  line: 27
+  line: 28
   column: 21
   message: "'targets' takes a child, not a string"
 - code: type-mismatch
-  line: 28
+  line: 29
   column: 21
   message: "'targets' takes a child, not a string"

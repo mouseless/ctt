@@ -7,7 +7,7 @@
 @require "../data";
 @require "../actions";
 
-// waits for: map and target rules, content, custom properties, #(...),
+// waits for: map and target rules, content, #(...),
 // the list functions, !default
 // @source !theme {
 //   property.ui-data { l: "column-title" attr(label of attr(ui-data)); }
@@ -59,7 +59,7 @@
 //   }
 // }
 
-// waits for: map and target rules, rel(), content, custom properties,
+// waits for: map and target rules, rel(), content,
 // the list functions, !default
 // /* the content's source is the property's type, so its label is the type's,
 //    else its id property */

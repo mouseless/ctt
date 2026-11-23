@@ -1,0 +1,31 @@
+- command: cttt inspect source 'child::--page'
+  match: exact
+  expected:
+  - target: source
+    selector: "child::--page"
+    id: false
+    misses: false
+    nodes:
+    - node: P/C
+      type: child
+      names:
+      - name: --page
+        has: true
+        declared: true
+        inherited-from:
+          node: P
+          type: parent
+        history:
+        - standing: true
+          action: edit
+          result: applied
+          value: Orders
+          paths: [0]
+          rule:
+            file: main.ctts
+            line: 25
+            column: 3
+            order: M~B+0000
+            selectors: ["parent"]
+            reason: null
+    hint: null

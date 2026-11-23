@@ -98,7 +98,7 @@ module Ctt::Transforming
       field : String,
       selectors : SelectorChecker,
     ) : Nil
-      checking = Functions::Checking.new(node_type, selectors)
+      checking = Functions::Checking.new(node_type, selectors, declaration.place)
       Functions.given(call, checking).try { |given| Takes.check_data(declaration, call, given, node_type, field) }
       Functions.fallbacks(call).each do |fallback|
         next check_call(declaration, fallback, node_type, field, selectors) if Functions.reading?(fallback)

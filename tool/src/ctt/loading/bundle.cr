@@ -8,6 +8,7 @@ module Ctt::Loading
     getter layers = [] of Syntax::LayerEntry
     getter targets = [] of Syntax::Target
     getter settings = [] of {Syntax::Setting, Path}
+    getter customs = [] of Syntax::CustomSetting
     getter sources = [] of {Syntax::Source, Path}
     getter exports = [] of Syntax::Export
     getter warnings = [] of Diagnostics::Diagnostic
@@ -36,12 +37,14 @@ module Ctt::Loading
       @parse_time += Time.instant - started
       sheet.items.each do |item|
         case item
-        in Syntax::Target      then @targets << item
-        in Syntax::LayerEntry  then @layers << item
-        in Syntax::ConfigBlock then item.settings.each { |setting| @settings << {setting, path.parent} }
-        in Syntax::Require     then checking { require_sheets(item, path.parent) }
-        in Syntax::Source      then @sources << {item, path.parent}
-        in Syntax::Export      then @exports << item
+        in Syntax::Target     then @targets << item
+        in Syntax::LayerEntry then @layers << item
+        in Syntax::ConfigBlock
+          item.settings.each { |setting| @settings << {setting, path.parent} }
+          @customs.concat(item.customs)
+        in Syntax::Require then checking { require_sheets(item, path.parent) }
+        in Syntax::Source  then @sources << {item, path.parent}
+        in Syntax::Export  then @exports << item
         end
       end
     end

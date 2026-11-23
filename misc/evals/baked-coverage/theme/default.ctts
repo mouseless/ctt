@@ -11,7 +11,7 @@
    menus read sits on a route's source, a member's ui-route or a menu route
    (theme/routes.ctts), and each maps to its route and its page. */
 @source {
-  // waits for: rel(), custom properties, a ui-route's params
+  // waits for: rel(), a ui-route's params
   // (abstractions.ctts)
   // /* a dynamic route's [id] param is the id property's route parameter
   //    name, its own value */
@@ -191,7 +191,7 @@
 //   request:method:has(> parameter) { body: context { key: "model"; } }
 // }
 
-// waits for: map and target rules, :is(), custom properties, #(...)
+// waits for: map and target rules, :is(), #(...)
 // /* a locatable's actions on its own page take their params from the route */
 // @target !theme {
 //   page:type { --page-type: attr(name); }

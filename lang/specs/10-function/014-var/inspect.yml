@@ -1,0 +1,25 @@
+- command: cttt inspect source 'child#a'
+  expected:
+  - nodes:
+    - node: P/A
+      names:
+      - name: --page
+        history:
+        - standing: true
+          action: edit
+          result: applied
+          value: own
+- command: cttt inspect source 'child#c::--page'
+  expected:
+  - nodes:
+    - node: P/C
+      names:
+      - name: --page
+        inherited-from:
+          node: P
+          type: parent
+        history:
+        - standing: true
+          action: edit
+          result: applied
+          value: P

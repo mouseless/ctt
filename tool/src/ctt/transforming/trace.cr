@@ -1,6 +1,6 @@
 module Ctt::Transforming
   record TraceEntry, verb : String, subject : String, rule : Syntax::Rule?, order : String?, paths : Array(Int32),
-    value : String?, rank : Int32 = -1, unchanged : Bool = false, written : String? = nil
+    value : String?, rank : Int32 = -1, unchanged : Bool = false, written : String? = nil, config : Position? = nil
   record TracedRule, rule : Syntax::Rule, order : String, changing : Bool = false
 
   class Trace

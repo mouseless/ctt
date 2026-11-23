@@ -3,10 +3,11 @@ module Ctt::Functions
     Value
     List
     Hash
+    Entry
   end
 
   record Given, node : String? = nil, values : Array(String)? = nil, shape : GivenShape = GivenShape::Value,
-    either : Bool = false do
+    either : Bool = false, several : Bool = false do
     NODE  = "node"
     VALUE = "a value"
 
@@ -45,6 +46,7 @@ module Ctt::Functions
       case shape
       in .list?  then "a list"
       in .hash?  then "a hash"
+      in .entry? then "a hash entry"
       in .value? then shown_item
       end
     end

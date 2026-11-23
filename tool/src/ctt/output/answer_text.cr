@@ -16,11 +16,15 @@ module Ctt::Output
       Explainer::VERB_REMOVED => {"---", Colorize::ColorANSI::Red},
     }
 
+    ROOT = ":root"
+
     NOTE_NOTHING      = "(nothing matches)"
     NOTE_NO_HITS      = "(no rules hit; --misses shows why)"
     NOTE_UNTRIED      = "(no rules hit or missed)"
     NOTE_UNCHANGED    = "nothing changed"
     NOTE_OTHER_CAUSES = "other causes may apply"
+    NOTE_INHERITED    = "inherited from "
+    CONFIG            = "@config"
 
     def initialize(@paint : Paint = Paint.plain)
     end
@@ -58,6 +62,8 @@ module Ctt::Output
     end
 
     private def node_heading(node : Domain::Node) : String
+      return heading(ROOT) if node.root?
+
       chain = [node]
       while owner = chain.first.owner
         chain.unshift(owner)
@@ -76,6 +82,7 @@ module Ctt::Output
     private def name_lines(node : Domain::Node, name : NameAnswer, lines : Array(String)) : Nil
       sign, color = MARK_HAS[name.has]
       lines << "#{@paint.style(sign, color)}#{LAYOUT_GAP}#{@paint.style(name.name, :magenta)}"
+      inherited(name).try { |from| lines << LAYOUT_INDENT * 2 + note({NOTE_INHERITED, false}, {from, true}) }
       previous = nil.as(Position?)
       name.lines.each do |line|
         lines << case line
@@ -95,6 +102,12 @@ module Ctt::Output
       elsif name.rules.nil? && name.lines.empty?
         lines << LAYOUT_INDENT * 2 + @paint.gray(NOTE_NO_HITS)
       end
+    end
+
+    private def inherited(name : NameAnswer) : String?
+      return CONFIG if name.from_config
+
+      name.inherited_from.try { |node| "#{node.node_type.keyword} #{node.shown_ref_id}" }
     end
 
     private def unreached(why : Unreached) : String
@@ -186,6 +199,9 @@ module Ctt::Output
 
     private def winner(entry : Transforming::TraceEntry) : String
       parts = [order(entry.order || MARK_INIT), marker(entry)]
+      entry.config.try do |at|
+        return (parts + [CONFIG, @paint.arrow, @paint.link(@paint.gray(at.to_s), at)]).join(LAYOUT_GAP)
+      end
       rule = entry.rule || return parts.join(LAYOUT_GAP)
 
       parts << paths(rule, entry.paths) << @paint.arrow << location(rule)

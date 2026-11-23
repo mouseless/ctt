@@ -5,7 +5,12 @@ module Ctt::Output
 
     LIMIT = 1000
 
-    def initialize(@tree : Domain::Tree, @trace : Transforming::Trace, @judged : Transforming::Trace = @trace)
+    def initialize(
+      @tree : Domain::Tree,
+      @trace : Transforming::Trace,
+      @judged : Transforming::Trace = @trace,
+      @customs = {} of String => Syntax::CustomSetting,
+    )
     end
 
     def inspect(
@@ -141,6 +146,29 @@ module Ctt::Output
     end
 
     EMPTIED = {"[]", "null"}
+    CUSTOM  = "--"
+
+    private def custom(node : Domain::Node, name : String, entries : Array(Transforming::TraceEntry)) : NameAnswer
+      return NameAnswer.new(name, true, nil, history(entries, false, false), true) unless entries.empty?
+
+      holder = node.owner
+      while holder
+        if holder.custom.has_key?(name)
+          held = @trace.entries(holder).select(&.subject.==(name))
+
+          return NameAnswer.new(name, true, nil, history(held, false, false), true, inherited_from: holder)
+        end
+
+        holder = holder.owner
+      end
+
+      setting = @customs[name]? || return NameAnswer.new(name, false, nil, [] of Line, true)
+      value = Transforming::CustomProperties.json(setting.values).to_json
+      entry = Transforming::TraceEntry.new(Transforming::Trace::EDITED, name, nil, nil, [] of Int32, value,
+        config: setting.position)
+
+      NameAnswer.new(name, true, nil, [HistoryLine.new(true, entry).as(Line)], true, from_config: true)
+    end
 
     private def answer(
       node : Domain::Node,
@@ -148,6 +176,8 @@ module Ctt::Output
       entries : Array(Transforming::TraceEntry),
       misses : Bool,
     ) : NameAnswer
+      return custom(node, name, entries) if name.starts_with?(CUSTOM)
+
       field = node.node_type.field(name)
       unless field
         lines = misses ? skipped_for_lacking(node, name) : [] of Line

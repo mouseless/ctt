@@ -122,6 +122,11 @@ is copied, so editing a node edits the JSON that Write exports. The node type,
 not a constant, knows which attribute holds a node's ID, as `source-id` may
 name any.
 
+The root is a node of its own, built from the tree's top object, but outside the
+node list: `:root` matches it and rules write its attributes, `*` never matches
+it, and the top-level nodes it holds keep no owner, so their ref IDs and parents
+stay as they are.
+
 A hash of child nodes is the one exception: inside the run it's a list, each
 key the node's ID, so selectors, IDs and child steps treat it as any list, and
 only the export turns it back into an object keyed by ID. A hash of values or
@@ -135,10 +140,17 @@ first, then its line, and sorts the steps into a `Program`:
 class#order { note: "sold"; }   ─▶   Step: edit note on what class#order finds, M~B+0000
 ```
 
-A step edits a field, gives a mark, builds a child node, or links refs. A
-value a call gives, `attr()` or `keys()`, alone or in a hash's entry, is read
-on each node when the step runs, as earlier steps left it, so the step holds
-the call, not a value.
+A source rule on `::x` giving `content` compiles as a rule on its owner giving
+`x`, and one on a hash's entries runs once per entry, each rewritten from its
+key and value. A step edits a field, gives a mark, builds a child node, or links
+refs. A value a call gives, `attr()` or `keys()`, alone or in a hash's entry, is
+read on each node when the step runs, as earlier steps left it, so the step
+holds the call, not a value.
+
+A custom property is a step of its own, in a phase before its tier's builds,
+keeping its value on the node; `var()` reads it from the node, then up its
+owners, then from `@config`, which the program carries for every node.
+
 `ChildNodes` and `Refs` each hold both the check and the run of their kind of
 step, so the compiler and the program agree on them; `Fields` runs a field step,
 its checks the compiler's and `ValueChecker`'s. From the sorted steps,

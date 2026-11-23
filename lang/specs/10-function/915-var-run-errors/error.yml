@@ -1,0 +1,5 @@
+expected:
+- code: type-mismatch
+  line: 17
+  column: 18
+  message: "'label' takes a string, not a number"

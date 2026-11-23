@@ -34,6 +34,8 @@ module Ctt::Transforming
     end
   end
 
+  located_error CustomNodeError < TypeMismatchError, field : String, given : String,
+    message: "'#{field}' takes values, not #{given}"
   located_error EntriesExpectedError < TypeMismatchError, field : String, given : String,
     message: "'#{field}' takes hash entries, not #{given}"
   sheet_error ExtensionSelectorError, name : String, held : String,

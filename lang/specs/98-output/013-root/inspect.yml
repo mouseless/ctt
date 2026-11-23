@@ -1,0 +1,28 @@
+- command: cttt inspect source ':root'
+  match: exact
+  expected:
+  - target: source
+    selector: ":root"
+    id: false
+    misses: false
+    nodes:
+    - node: ""
+      type: "(root)"
+      names:
+      - name: note
+        has: true
+        declared: true
+        history:
+        - standing: true
+          action: edit
+          result: applied
+          value: top
+          paths: [0]
+          rule:
+            file: main.ctts
+            line: 17
+            column: 3
+            order: M~B+0000
+            selectors: [":root"]
+            reason: null
+    hint: null

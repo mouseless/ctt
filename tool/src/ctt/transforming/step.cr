@@ -5,6 +5,7 @@ module Ctt::Transforming
     Child
     Function
     Ref
+    Custom
   end
 
   record Step, rule : Syntax::Rule, declaration : Syntax::Declaration, action : Action, name : String, name_id : Int32,

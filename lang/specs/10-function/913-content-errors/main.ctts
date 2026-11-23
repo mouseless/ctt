@@ -1,0 +1,13 @@
+/* CASE: `content()`, `key()` and `value()` given the wrong thing fail. */
+
+@import source schema "../../source.schema.json";
+
+@source schema {
+  parent { note: string?; }
+}
+
+@source {
+  parent { note: key("a"); }           /* a text: no key */
+  parent { note: value(attr(id)); }    /* a text: no entry */
+  parent { note: content(); }          /* the node itself, where a string goes */
+}

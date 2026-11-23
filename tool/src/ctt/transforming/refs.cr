@@ -36,7 +36,7 @@ module Ctt::Transforming
       field = node.node_type.field(step.name) || return
       node_type = Domain::Naming.kebab(node.node_type.references[field])
       value = step.declaration.value
-      context = Functions::Context.new(node, step.rule.ampersand(node), state.earlier)
+      context = state.context(node, step.rule.ampersand(node)).copy_with(place: step.declaration.place.try(&.attribute))
       return remove(step, node, field, context, state.trace) if Functions.list(value)
 
       result = Functions.evaluate(value, context)

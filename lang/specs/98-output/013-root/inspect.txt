@@ -1,0 +1,4 @@
+$ cttt inspect source ':root'
+:root
++ note
+    M~B+0000 ~~~ "top" :root -> main.ctts:17:3

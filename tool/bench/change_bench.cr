@@ -74,6 +74,7 @@ Dir.mkdir_p(folder)
 File.write(folder / "source.json", tree_json)
 
 SIBLING_RULE = "  list#named { > item { buddy: first(select(& > item#item0)); } }\n"
+ROOT_RULE    = "  list#named { > item { buddy: first(select(:root item#item0)); } }\n"
 
 reads = String.build do |io|
   RULES.times do |index|
@@ -86,6 +87,7 @@ end
   "clear a list of #{ITEMS} items"                        => "  list#long { items: empty; }\n",
   "build a keyed child on #{ITEMS} items without an ID"   => "  item { kids: \"first\" {}; }\n",
   "select a sibling by & on #{SIBLING} items"             => SIBLING_RULE,
+  "select from :root on #{SIBLING} items"                 => ROOT_RULE,
 }.each do |label, rules|
   File.write(folder / "main.ctts", "#{SCHEMA}\n\n@import source tree \"./source.json\";\n\n@source {\n#{rules}}\n")
   project = Ctt::Project.new((folder / "main.ctts").to_s)

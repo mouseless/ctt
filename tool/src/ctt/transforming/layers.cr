@@ -6,9 +6,10 @@ module Ctt::Transforming
     LEVELS   = ["base"]
     BUILT_IN = ResolvedOrder.new("main", "base", 0, false)
 
+    PHASE_CUSTOM    = "custom"
     PHASE_BUILD     = "build"
     PHASE_CONFIGURE = "configure"
-    PHASES          = {PHASE_BUILD => '±', PHASE_CONFIGURE => '~'}
+    PHASES          = {PHASE_CUSTOM => '~', PHASE_BUILD => '±', PHASE_CONFIGURE => '~'}
 
     AXIS_TIER  = "tier"
     AXIS_LEVEL = "level"
@@ -57,8 +58,9 @@ module Ctt::Transforming
       return order.offset.to_i64 if order.global
 
       size = levels.size
-      index = tiers.index!(order.tier) * 2 * size + PHASES.keys.index!(phase) * size + levels.index!(order.level)
-      zero = size + (size - 1) // 2
+      tier = tiers.index!(order.tier) * PHASES.size * size
+      index = tier + PHASES.keys.index!(phase) * size + levels.index!(order.level)
+      zero = 2 * size + (size - 1) // 2
 
       (index - zero).to_i64 * LEVEL_SPAN + order.offset
     end

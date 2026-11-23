@@ -13,17 +13,18 @@
 
 @source tree {
   "parents": [
-    { "id": "Parent", "children": [{ "id": "A" }] }
+    { "id": "Parent", "children": [{ "id": "A" }] },
+    { "id": "Other" }
   ]
 }
 
 @source {
-  parent { note: select(> child); }                   /* nodes where data goes */
-  parent { targets: select(> child::id); }            /* values where a ref goes */
-  parent { children: select(> child); }               /* found nodes where nodes are built */
-  parent { note: select(::children); }                /* ::x holding nodes gives them */
-  parent { notes: select(> child, > child::id); }     /* nodes beside values */
-  parent { texts: select(> child::id); }              /* a list where entries go */
-  parent { targets: select(> child, > child::id); }   /* values beside nodes in a ref */
-  parent { targets: select(::texts > #k); }           /* an entry's value in a ref */
+  parent { note: select(> child); }                                 /* nodes where data goes */
+  parent { targets: select(> child::id); }                          /* values where a ref goes */
+  parent#other { children: select(:root parent#parent > child); }   /* another node's children */
+  parent { note: select(::children); }                              /* ::x holding nodes gives them */
+  parent { notes: select(> child, > child::id); }                   /* nodes beside values */
+  parent { texts: select(> child::id); }                            /* a list where entries go */
+  parent { targets: select(> child, > child::id); }                 /* values beside nodes in a ref */
+  parent { targets: select(::texts > #k); }                         /* an entry's value in a ref */
 }

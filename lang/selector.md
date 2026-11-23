@@ -3,10 +3,11 @@
 > [!WARNING]
 >
 > Not built yet: a family as a type selector, `->` across a relation, `~`, `::x`
-> but as a step to a child node, a ref, the parent or a hash's entries,
-> positions, `:is()`, `:not()`, `:has()`, `:target-is()`, `:target-not()`,
-> `:source-type()`, `..x`, `:rel()`, `:scope`, `:root`, `#(...)`, computed
-> operands, and `<`, `<=`, `>`, `>=` in an attribute selector.
+> but as a step to a child node, a ref, the parent or a hash's entries, or
+> ending a rule that gives `content` on one place but `::--x`, positions,
+> `:is()`, `:not()`, `:has()`, `:target-is()`, `:target-not()`,
+> `:source-type()`, `..x`, `:rel()`, `:scope`, `#(...)`, computed operands, and
+> `<`, `<=`, `>`, `>=` in an attribute selector.
 
 A selector picks the nodes a [rule](rule.md) applies to, as CSS picks elements:
 

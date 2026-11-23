@@ -1,0 +1,11 @@
+/* CASE: The root's attributes take their types, as any node's. */
+
+@import source schema "../../source.schema.json";
+
+@source schema {
+  note: string?;
+}
+
+@source {
+  :root { note: 5; }
+}

@@ -6,48 +6,32 @@ expected:
 - code: not-supported
   line: 14
   column: 18
-  message: "'var()' is not supported yet"
-- code: not-supported
-  line: 15
-  column: 18
   message: "'title()' is not supported yet"
 - code: not-supported
-  line: 16
+  line: 15
   column: 21
   message: "'concat()' is not supported yet"
 - code: not-supported
-  line: 17
-  column: 18
-  message: "'content()' is not supported yet"
-- code: not-supported
-  line: 18
+  line: 16
   column: 18
   message: "'item()' is not supported yet"
 - code: not-supported
-  line: 19
-  column: 18
-  message: "'key()' is not supported yet"
-- code: not-supported
-  line: 20
+  line: 17
   column: 21
   message: "'move()' is not supported yet"
 - code: not-supported
-  line: 21
-  column: 18
-  message: "'value()' is not supported yet"
-- code: not-supported
-  line: 22
+  line: 18
   column: 18
   message: "'without-words()' is not supported yet"
 - code: not-supported
-  line: 23
+  line: 19
   column: 21
   message: "'distinct()' is not supported yet"
 - code: not-supported
-  line: 24
+  line: 20
   column: 21
   message: "'insert()' is not supported yet"
 - code: not-supported
-  line: 25
+  line: 21
   column: 21
   message: "'sort()' is not supported yet"

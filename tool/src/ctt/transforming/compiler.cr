@@ -11,9 +11,14 @@ module Ctt::Transforming
       @bundle : Loading::Bundle,
       @schema : Domain::Schema?,
       @layers : Layers,
+      @config : Hash(String, Syntax::CustomSetting) = {} of String => Syntax::CustomSetting,
     )
       @selectors = SelectorChecker.new(@schema)
+      ruled = @bundle.targets.flat_map(&.rules).flat_map(&.declarations).map(&.property).select(&.starts_with?(CUSTOM))
+      @selectors.customs = Functions::Customs.new(ruled.to_set + @config.keys.to_set, ruled.to_set, @config)
     end
+
+    CUSTOM = "--"
 
     def compile : Program
       blocks = [] of Int32
@@ -26,7 +31,7 @@ module Ctt::Transforming
 
       warnings = @bundle.warnings + @layers.warnings + @selectors.warnings + OrderWarnings.new(@steps).warnings
 
-      Program.new(@steps, @rules, warnings)
+      Program.new(@steps, @rules, warnings, @config)
     end
 
     private def written(steps : Array(Step), blocks : Array(Int32)) : Array(Step)
@@ -51,7 +56,8 @@ module Ctt::Transforming
       target.rules.each { |rule| checking { compile_rule(rule, base) } }
     end
 
-    private def compile_rule(rule : Syntax::Rule, base : ResolvedOrder) : Nil
+    private def compile_rule(written : Syntax::Rule, base : ResolvedOrder) : Nil
+      rule = Places.rewrite(written)
       @selectors.check(rule)
       order = rule.orders.reduce(base) { |outer, spec| @layers.resolve(outer, spec) }
       first = @layers.name(order, phase(rule, rule.declarations.first?))
@@ -61,6 +67,8 @@ module Ctt::Transforming
 
     private def field(declared : Declared) : Nil
       rule, declaration = declared.rule, declared.declaration
+      return custom_step(declared) if declaration.property.starts_with?(CUSTOM)
+
       held = ChildNodes.held(@schema, @selectors, rule, declaration)
       held.try { |child, list| return child_step(declared, child, list) }
 
@@ -146,22 +154,38 @@ module Ctt::Transforming
       auto = ValueChecker.auto?(value)
       return Refs.check(node_type, field, declaration, auto, @selectors) if node_type.references.has_key?(field)
 
+      checking = Functions::Checking.new(named, @selectors, declaration.place)
       if Functions.reading?(value)
-        Functions.check(value, Functions::Checking.new(named, @selectors))
+        Functions.check(value, checking)
         ValueChecker.check_call(declaration, value, node_type, field, @selectors)
       elsif value.kind.call?
         function = Functions.checked_list(value) || Functions.unbuilt(value)
-        function.check(declaration, node_type.items[field]?, Functions::Checking.new(named, @selectors))
+        function.check(declaration, node_type.items[field]?, checking)
       end
 
       if node_type.hash?(field)
         items = node_type.items[field]? || [] of String
-        ValueChecker.check_entries(declaration, items, Functions::Checking.new(named, @selectors)) unless auto
+        ValueChecker.check_entries(declaration, items, checking) unless auto
       elsif !auto
         (node_type.items[field]? || node_type.types[field]?).try { |types| ValueChecker.check(declaration, types) }
       end
 
       ValueChecker.empty(node_type, field, declaration) if value.kind.empty?
+    end
+
+    private def custom_step(declared : Declared) : Nil
+      rule, declaration = declared.rule, declared.declaration
+      declaration.values.each do |value|
+        next unless Functions.reading?(value)
+
+        rule.selectors.each do |selector|
+          checking = Functions::Checking.new(@selectors.named_type_of(selector), @selectors)
+          Functions.check(value, checking)
+          keyword = Functions.given(value, checking).try(&.node) || next
+          raise CustomNodeError.new(value.position, declaration.property, Domain::Naming.article(keyword))
+        end
+      end
+      add_step(declared, Action::Custom, Layers::PHASE_CUSTOM, nil, false)
     end
 
     private def child_step(declared : Declared, child : Domain::NodeType, list : Bool) : Nil

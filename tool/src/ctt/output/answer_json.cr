@@ -13,6 +13,8 @@ module Ctt::Output
     RESULT_UNCHANGED = "unchanged"
     RESULT_MISSED    = "missed"
 
+    CONFIG = "config"
+
     def initialize(@json : JSON::Builder)
     end
 
@@ -53,8 +55,21 @@ module Ctt::Output
         @json.field "name", name.name
         @json.field "has", name.has
         @json.field "declared", name.declared
+        inherited_json(name)
         name.rules.try { |rules| @json.field "rules", rules }
         @json.field("history") { @json.array { name.lines.each { |line| line_json(line, name) } } }
+      end
+    end
+
+    private def inherited_json(name : NameAnswer) : Nil
+      return @json.field("inherited-from", CONFIG) if name.from_config
+
+      node = name.inherited_from || return
+      @json.field("inherited-from") do
+        @json.object do
+          @json.field "node", node.ref_id
+          @json.field "type", node.node_type.keyword
+        end
       end
     end
 

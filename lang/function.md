@@ -2,9 +2,9 @@
 
 > [!WARNING]
 >
-> Not built yet: `attr()` on a relation, `var()`, `content()` but in an import
-> block, `item()`, `key()`, `move()`, `value()`, the text functions, `concat()`,
-> `distinct()`, `insert()`, `join()`, `nth()`, `sort()` and `without()`.
+> Not built yet: `attr()` on a relation, `content()` on the target, `item()`,
+> `move()`, the text functions, `concat()`, `distinct()`, `insert()`, `join()`,
+> `nth()`, `sort()` and `without()`.
 
 A [value](declaration.md#values) can call a function. Functions are the
 language's own, and sheets never define them.

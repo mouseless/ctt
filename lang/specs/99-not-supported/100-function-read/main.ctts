@@ -11,14 +11,10 @@
 
 @source {
   parent { name: plural("order"); }
-  parent { name: var(--base); }
   parent { name: title("orders"); }
   parent { aliases: concat("a", "b"); }
-  parent { name: content(); }
   parent { name: item(); }
-  parent { name: key("a"); }
   parent { aliases: move(#a, first); }
-  parent { name: value("a"); }
   parent { name: without-words("a b", "b"); }
   parent { aliases: distinct("a"); }
   parent { aliases: insert("a", 1, "b"); }

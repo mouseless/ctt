@@ -25,7 +25,8 @@ module Ctt::Transforming
 
       case given.shape
       in .hash?  then return "a hash" unless hash || list
-      in .list?  then return "a list" if hash
+      in .list?  then return "a list" if hash || (given.several && !list)
+      in .entry? then nil
       in .value? then nil
       end
 
@@ -103,6 +104,30 @@ module Ctt::Transforming
       types = node.node_type.declared_types(field)
 
       TypeMismatchError.new(declaration.value.position, declaration.property, types, shown)
+    end
+
+    def self.data_value(
+      value : JSON::Any,
+      declaration : Syntax::Declaration,
+      node : Domain::Node,
+      field : String,
+    ) : Error?
+      types = node.node_type.declared_types(field)
+      items = value.as_a? || [value]
+      foreign = items.find { |item| !(type = type_of(item)) || !takes?(types, type) } || return nil
+      return nil if value.as_h? || types.empty?
+
+      TypeMismatchError.new(declaration.value.position, declaration.property, types, shown(foreign))
+    end
+
+    private def self.type_of(value : JSON::Any) : String?
+      case value.raw
+      when String  then Domain::Schema::TYPE_STRING
+      when Int64   then Domain::Schema::TYPE_INTEGER
+      when Float64 then Domain::Schema::TYPE_NUMBER
+      when Bool    then Domain::Schema::TYPE_BOOLEAN
+      else              nil
+      end
     end
 
     def self.ref(result : Functions::Result, call : Syntax::Value, name : String, pointed : String) : Error?

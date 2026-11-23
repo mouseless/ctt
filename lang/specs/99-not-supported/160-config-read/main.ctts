@@ -1,6 +1,7 @@
-/* CASE: A custom property and `target-id` aren't built yet. */
+/* CASE: `target-id`, `!default` and JSON values in `@config` aren't built. */
 
 @config {
-  --base-namespace: "Baked.Playground";
   target-id: "id";
+  --defaulted: "a" !default;
+  --data: [1];
 }

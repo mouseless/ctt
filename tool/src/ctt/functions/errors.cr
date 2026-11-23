@@ -28,9 +28,18 @@ module Ctt::Functions
   sheet_error NoKeyError < Transforming::CallFailedError, call : String, node : Domain::Node, attribute : String,
     message: "'#{call}' gives no key on #{node.node_type.keyword} '#{node.shown_ref_id}', which has no '#{attribute}'"
 
+  sheet_error KeyOfError < Transforming::CallFailedError, given : String,
+    message: "'key()' takes a hash entry or a node, not #{given}"
+
   sheet_error OfValueError < Transforming::CallFailedError, given : String,
     message: "'attr()' takes a node after 'of', not #{given}"
 
   sheet_error RemoveOnSingleError < Transforming::CallFailedError, field : String,
     message: "'remove()' takes items out of a list, and '#{field}' isn't one"
+
+  sheet_error ValueOfError < Transforming::CallFailedError, given : String,
+    message: "'value()' takes a hash entry, not #{given}"
+
+  sheet_error UnknownCustomPropertyError < Diagnostics::UnknownNameError, name : String, names : Enumerable(String),
+    message: "unknown custom property '#{name}'#{Diagnostics::Hint.for(name, names)}"
 end
