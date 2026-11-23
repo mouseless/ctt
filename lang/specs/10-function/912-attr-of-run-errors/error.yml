@@ -1,0 +1,13 @@
+expected:
+- code: too-many-nodes
+  line: 17
+  column: 29
+  message: "'of' takes one child, not 2: 'Parent/A', 'Parent/B'"
+- code: wrong-node-type
+  line: 18
+  column: 17
+  message: "'peer' takes a child, not parent 'Parent'"
+- code: wrong-node-type
+  line: 18
+  column: 17
+  message: "'peer' takes a child, not parent 'Parent'"

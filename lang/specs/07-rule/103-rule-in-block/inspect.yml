@@ -11,6 +11,7 @@
           value: nested
           rule:
             line: 38
+            column: 9
             selectors: ["parent::child > *::leaf > * > tip"]
 - command: cttt inspect source 'leaf::path'
   expected:
@@ -25,6 +26,7 @@
           value: selected
           rule:
             line: 43
+            column: 7
             selectors: ["parent::child > * leaf"]
 - command: cttt inspect source 'leaf::tip'
   expected:
@@ -38,6 +40,7 @@
           result: applied
           rule:
             line: 35
+            column: 13
             selectors: ["parent::child > *::leaf > *"]
 - command: cttt inspect source 'tip::flag'
   expected:
@@ -52,4 +55,19 @@
           value: true
           rule:
             line: 47
+            column: 7
             selectors: ["parent::child > * tip"]
+- command: cttt inspect source 'main.ctts:35:13'
+  expected:
+  - nodes:
+    - node: Parent/x103ae9383a192514/xa6e03060881c4ffc
+      names:
+      - name: tip
+        history:
+        - standing: true
+          action: add
+          result: applied
+          rule:
+            line: 35
+            column: 13
+            selectors: ["parent::child > *::leaf > *"]

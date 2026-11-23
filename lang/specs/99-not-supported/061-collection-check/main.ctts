@@ -1,0 +1,7 @@
+/* CASE: A key call giving several texts isn't built. */
+
+@import source schema "../../source.schema.json";
+
+@source {
+  parent { children: select(> child::id); }
+}

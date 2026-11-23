@@ -1,7 +1,7 @@
-require "./function"
+require "./picking"
 
 module Ctt::Functions
-  struct First < NodeFunction
+  struct First < PickingFunction
     NAME = "first"
 
     def arguments : Range(Int32, Int32)
@@ -9,22 +9,28 @@ module Ctt::Functions
     end
 
     def calls : Enumerable(String)
-      {Select::NAME, NAME}
+      {Select::NAME, NAME, Last::NAME, Attr::NAME, Keys::NAME}
     end
 
-    def check(call : Syntax::Value, selectors : Transforming::SelectorChecker) : Nil
+    def check(call : Syntax::Value, checking : Checking) : Nil
       call.args.each do |argument|
         Functions.unbuilt(call) unless argument.kind.call?
 
-        Functions.check_nodes(argument, selectors)
+        Functions.check(argument, checking)
       end
     end
 
-    def nodes(call : Syntax::Value, scope : Domain::Node, ampersand : Domain::Node) : Array(Domain::Node)
-      found = Functions.nodes(call.args.first, scope, ampersand).first(1)
-      return found unless found.empty?
+    def evaluate(call : Syntax::Value, context : Context) : Result
+      result = Functions.evaluate(call.args.first, context)
+      return result if result.error
 
-      call.args[1]?.try { |default| Functions.nodes(default, scope, ampersand) } || found
+      found = result.nodes.first(1)
+      return Result.new(nodes: found) unless found.empty?
+
+      value = pick(result.value, &.first?)
+      return Result.new(value) if value
+
+      call.args[1]?.try { |default| Functions.evaluate(default, context) } || Result.new
     end
   end
 end

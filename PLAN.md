@@ -4,7 +4,7 @@ This week's items, in order: finishing the source tree, then the target tree,
 before the rest of [ROADMAP.md](ROADMAP.md); the first is in progress, the rest
 planned when they start.
 
-**Pick up here:** ctt: Calls, its first task's corpus.
+**Pick up here:** ctt: Calls, the `:root` task's corpus.
 
 ## ctt: Calls
 
@@ -15,21 +15,19 @@ tree: a method reads its class's ID. The target builds on this.
 
 Each is its corpus, then code, each stopped for review.
 
-- [ ] **Calls give nodes:** the base the other tasks need, as
-  [`select()`](lang/function.md#select) and [`first()`](lang/function.md#first)
-  have it: `select()` anywhere, on `::x` or an entry giving values, a node
-  lacking `x` dropping out, the one-value rule:
-  `names: select(> property::id);`.
-  Cases in `10-function`, with errors: nodes where data goes, `type-mismatch`;
-  existing nodes into an attribute owning child nodes, `fill-outside-map`, a
-  source rule; the target rule's case comes with ctt: Target Rules. `add` leaves `Functions::DESIGNED`, as the spec
-  dropped `add()`.
-- [ ] **`attr()` with `of`:** read another node, through a ref, a child node or
-  the [parent](lang/tree.md#parent), `of` none giving the fallback, as
-  [`attr()`](lang/function.md#attr) has it: `attr(id of attr(class))`. On a
-  ref, a relation or the parent, `attr()` gives the node, `type-mismatch` where
-  data goes; `of` given a list follows the one-value rule, `too-many-nodes` past
-  one. Cases: `10-function/009-attr` grows, errors in its own `9xx`.
+- [ ] **`:root`:** the tree's root, as [selector.md](lang/selector.md) has it;
+  map and target rules fill the target's root through it, as
+  [target.md](lang/target.md) and [transformation.md](lang/transformation.md)
+  write them, built for the source here. `select()` from `:root`: `Search`
+  (`functions/search.cr`) steps from where the call stands, so a search from
+  `:root` reads the whole tree for every node the rule hits; take its first step
+  from `NodeIndex`'s buckets, as rules pick their candidates
+  ([speed.md](docs/speed.md)), and add its shape to `change_bench.cr`, measured
+  before and after. Then `fill-outside-map`'s case in
+  `10-function/909-select-check-errors` takes errors.md's form, another node's
+  children, `select(:root parent#other > child)`, in place of a node's own,
+  `children: select(> child)`, written so while `:root` wasn't built; the user
+  reviews that judgement call here.
 - [ ] **`content`, `content()`, `key()` and `value()`:** give or read a place's
   own value, a hash entry's too; the target fills its values this way, so the
   source gets it first, as [declaration.md](lang/declaration.md#content) and
@@ -46,12 +44,27 @@ Each is its corpus, then code, each stopped for review.
   by name `inherited from` (`inherited-from` in YAML), `@config`'s on a
   `##INIT##` line: `98-output`'s transcripts and `inspect.yml`.
 
-## ctt: Root Selector
+### Closing
 
-`:root`, the tree's root, as [selector.md](lang/selector.md) has it: map and
-target rules fill the target's root through it, as
-[target.md](lang/target.md) and [transformation.md](lang/transformation.md)
-write them.
+- [ ] **Agent docs gap:** [language.md](lang/agents/language.md) holds the
+  constructs this item built as prose bullets only, so
+  `tool/spec/agent_docs_spec.cr` runs none of them: `select()` giving values
+  (`::x`, `> #key`, `::x` holding nodes), `remove()` of a `select()`'s values,
+  `attr()` with `of` and on a ref, child node or parent, `first()` and `last()`.
+  Give each a ```` ```cttl ```` sample there, run on the examples' schema
+  (`lang/examples/source.schema.json`) and the spec's small tree, which may
+  need nodes so that every rule hits one (`no-hit`). Also add "a key call giving
+  several texts", collection.md's unbuilt construct, to
+  [unbuilt.md](lang/agents/unbuilt.md), and check each page changed in this
+  item against its agent version, the docs/agents/ ones included.
+- [ ] **Grammar probe:** a run per
+  [its README](misc/evals/grammar-probe/README.md), as built behaviour changed
+  (`select()` giving values, `attr()` with `of`, `first()`, `last()`,
+  `fill-outside-map`); its gaps proposed for this item, its answer key brought
+  up to date.
+- [ ] **Bench run:** `make bench`, every bench, its row and a note in
+  [speed.md](docs/speed.md) against the last full run (A-2026-11-23-2), the
+  function refactor and the stepped search between them.
 
 ## ctt: Target Schemas
 
@@ -76,6 +89,12 @@ Map rules and the depth-first target build, on ctt: Target Schemas, as
 - done with their trace, as for relations, per rule and node, and `inspect map`
   reading it, headed as [inspect.md](docs/inspect.md#the-target) shows, the
   source line's parentheses gray on a terminal
+- a map rule attaches what `select()` reaches, a position per node, value or
+  entry ([target.md](lang/target.md#hashes)), and target rules build each one;
+  it never gives data, so `Takes` (`transforming/takes.cr`) gets a map check of
+  its own, never the source's data check: `texts: select(:root ::l)` in
+  `80-locale` attaches each `l` entry to `texts`, where the source's check
+  would refuse a list in a hash
 
 ## ctt: Target Rules
 

@@ -1,0 +1,23 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: Parent
+      texts:
+        k: Key
+      aliases: [x]
+      children:
+      - id: A
+        code: a
+        boss: Parent
+      - id: B
+        boss: Parent
+      - id: C
+        code: c
+        boss: Parent
+      codes: [a, c]
+      single: a
+      entry: Key
+      entries: [Key]
+      byId: [Parent/A]
+      held: [Parent/A, Parent/B, Parent/C]

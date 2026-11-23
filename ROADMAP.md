@@ -40,11 +40,10 @@ values, one or more: a list function registers in `Functions::LISTS`, and
 A text function given a list applies to each item: built here, with the first
 text function, each one getting a case of it.
 
-Specced with ctt: Source Gaps, built here: `first()`'s default,
-`first(list, default)`; `distinct(list)`; `without-words(text, words...)`,
-`GetSettings` less `Get` and `Set` giving `Settings`; and
-`insert(list, position, item)`, its position the one a layer's `index` takes,
-which gains a number then, counting from 1, past the end last.
+Specced with ctt: Source Gaps, built here: `distinct(list)`;
+`without-words(text, words...)`, `GetSettings` less `Get` and `Set` giving
+`Settings`; and `insert(list, position, item)`, its position the one a layer's
+`index` takes, which gains a number then, counting from 1, past the end last.
 
 - a probe gap (2 runs): a query page can't be expressed without `plural()`, and
   which nodes get a page is unsaid; map rules settle the latter, so check the
@@ -108,7 +107,9 @@ Build `rel()` and `opposite()` and test every source rule with real runs.
   [cross-link.md](lang/cross-link.md#relations)
 - reading them: `::x ->`, `..x` and `.role`
   ([cross-link.md](lang/cross-link.md#reading)), and `:rel()`
-  ([selector.md](lang/selector.md))
+  ([selector.md](lang/selector.md)); `attr()` giving the far node, or a list,
+  as a ref's, `attr(id of attr(label))`, with its case beside
+  `10-function/011-attr-of`
 - `label`, `id-property` and `initializer` are attributes in baked, but the
   coverage sheets reach them as roles, so the node playing the part needs no
   selecting: one-way relations, as its `abstractions.ctts` declares them

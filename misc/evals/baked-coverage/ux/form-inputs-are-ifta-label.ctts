@@ -5,7 +5,7 @@
 @require "../layers";
 @require "../components";
 
-// waits for: map and target rules, selected values, the text functions,
+// waits for: map and target rules, the text functions,
 // !default
 // @source !theme {
 //   method > parameter { l: "input" title(attr(name)); }

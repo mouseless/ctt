@@ -9,7 +9,7 @@
   // property.label > ui-data !infra { order: -10; }
 }
 
-// waits for: map and target rules, rel(), attr()'s of, the text functions,
+// waits for: map and target rules, rel(), the text functions,
 // !default; data-key reads the first frozen column, a component's value, so it
 // is written from the members instead
 // @target !theme {

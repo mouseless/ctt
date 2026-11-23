@@ -7,5 +7,6 @@
 }
 
 @source {
-  parent { aliases: remov("x"); }
+  parent { aliases: remov("x"); }   /* a typo */
+  parent { aliases: add("x"); }     /* not a function of the language */
 }

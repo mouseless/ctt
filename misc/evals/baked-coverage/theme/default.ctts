@@ -11,7 +11,7 @@
    menus read sits on a route's source, a member's ui-route or a menu route
    (theme/routes.ctts), and each maps to its route and its page. */
 @source {
-  // waits for: rel(), attr()'s of, custom properties, a ui-route's params
+  // waits for: rel(), custom properties, a ui-route's params
   // (abstractions.ctts)
   // /* a dynamic route's [id] param is the id property's route parameter
   //    name, its own value */
@@ -24,8 +24,7 @@
   // }
 }
 
-// waits for: map and target rules, content, :is(), attr()'s of, selected
-// values, !default
+// waits for: map and target rules, content, :is(), !default
 // @target !theme {
 //   :root::pages(:type) { content: simple-page; }   /* or tabbed-page, as its route says */
 //   :is(simple-page, tabbed-page):type !min { title: page-title; }
@@ -40,7 +39,7 @@
 //   }
 // }
 
-// waits for: map and target rules, :not(), attr()'s of, the text functions
+// waits for: map and target rules, :not(), the text functions
 // @target !theme {
 //   ::contents > content:method !min { key: kebab(attr(name)); }
 //   nav-link:type.ui-route !min { path: attr(path of attr(ui-route)); }
@@ -57,7 +56,7 @@
 //   tabbed-page::tabs > tab !global max { title: title(replace(attr(id), "-", "_")) !default; }
 // }
 
-// waits for: map and target rules, attr()'s of, selected values, the text and
+// waits for: map and target rules, the text and
 // list functions
 // /* an enum's data is its values, each labeled Type.Value, localized */
 // @source !theme {
@@ -74,7 +73,7 @@
 //   *:type[is-enum] > inline !min { value: select(> enum-value); }
 // }
 
-// waits for: map and target rules, rel(), attr()'s of
+// waits for: map and target rules, rel()
 // /* a fieldset of a type shows the type's own data, as any component's on a
 //    type gets; its title reads its label's prop out of that value, through
 //    self, so nothing fetches twice */
@@ -97,7 +96,7 @@
   // waits for: ui-data (the rule below)
   // property.id-property > ui-data !infra { visible: false; }
 
-  // waits for: attr()'s of, the text functions
+  // waits for: the text functions
   // property[is-public] !infra -10 {
   //   ui-data: {
   //     prop: camel(attr(name of attr(property)));
@@ -127,7 +126,7 @@
 //   }
 // }
 
-// waits for: map and target rules, attr()'s of, selected values, the text
+// waits for: map and target rules, the text
 // functions
 // @source !theme {
 //   property {
@@ -155,7 +154,7 @@
 // waits for: map and target rules: a GET, DELETE or TRACE remote action with
 // a body fails the build, an `@error`
 
-// waits for: map and target rules, :has(), attr()'s of, the text functions
+// waits for: map and target rules, :has(), the text functions
 // @target !theme {
 //   *:method !min { data: remote; }
 //   /* the query is always merged, so later rules add fragments to it */
@@ -201,7 +200,7 @@
 //   }
 // }
 
-// waits for: map and target rules, content, attr()'s of, selected values
+// waits for: map and target rules, content
 // @target !theme {
 //   :root::pages(:method) { content: form-page; }   /* as its route says */
 //   form-page:method !min {
@@ -214,7 +213,7 @@
 //   }
 // }
 
-// waits for: map and target rules, selected values
+// waits for: map and target rules
 // @source !theme {
 //   method { l: "data-panel-title" attr(name); }
 // }
@@ -226,7 +225,7 @@
 //   data-container::actions > button !min { size: "small"; }
 // }
 
-// waits for: map and target rules, composites, content, selected values, the
+// waits for: map and target rules, composites, content, the
 // list functions
 // /* a data table's data is its method's; inline or computed data, where a
 //    rule adds one, wins over remote */
@@ -254,7 +253,7 @@
 //   }
 // }
 
-// waits for: map and target rules, :not(), :has(), selected values, the text
+// waits for: map and target rules, :not(), :has(), the text
 // functions
 // /* a button is titled by its method; with a form in its dialog it only
 //    publishes, as the form submits. A dialog shows the method's form, or
@@ -276,7 +275,7 @@
 //   button:method:not(:has(> parameter)) > button--dialog !min { submit: auto; }
 // }
 
-// waits for: map and target rules, content, :not(), selected values, the text
+// waits for: map and target rules, content, :not(), the text
 // functions
 // /* a non-GET action among the contents is a simple form, titled, with its
 //    parameters as inputs */
@@ -321,11 +320,10 @@
    the position, and a select gets its type's data, an enum's options, from the
    type rule above. */
 @source {
-  // waits for: attr()'s of
-  // /* a parameter's input group is its own, by default */
-  // method > parameter {
-  //   input-group-name: attr(name of attr(parameter));
-  // }
+  /* a parameter's input group is its own, by default */
+  method > parameter {
+    input-group-name: attr(name);
+  }
 }
 
 // waits for: map and target rules, :scope
@@ -341,7 +339,7 @@
 //   }
 // }
 
-// waits for: map and target rules, :is(), :not(), attr()'s of, the text
+// waits for: map and target rules, :is(), :not(), the text
 // functions
 // @target !theme {
 //   input:parameter.api-parameter !min { name: attr(parameter-name of attr(api-parameter)); }
@@ -406,7 +404,7 @@
    (theme/routes.ctts). severities.json is the UI's to gather from the model's
    severity attributes; the component exports are runtime. */
 
-// waits for: map and target rules, content, :root, selected values
+// waits for: map and target rules, content, :root
 // @source !theme {
 //   :root {
 //     l:
@@ -457,7 +455,7 @@
 //   error-page { safe-links: select(:root *.ui-route([error-safe-link])); }
 // }
 
-// waits for: map and target rules, :not(), :root, selected values
+// waits for: map and target rules, :not(), :root
 // /* the default layout: a side menu of the routes marked for it, and a
 //    header with every enabled route; and a modal layout */
 // @target !theme {
@@ -491,8 +489,7 @@
 //   header { sitemap: select(:root *.ui-route:not(.ui-route([disabled]))); }
 // }
 
-// waits for: map and target rules, content, positions, :not(), :has(), attr()'s
-// of, selected values
+// waits for: map and target rules, content, positions, :not(), :has()
 // /* a menu page links its child routes as cards; the index links every
 //    side-menu route; with sections, each is titled and the links filter,
 //    the sections grouping routes as ux/actions-are-contents.ctts's tabs

@@ -1,4 +1,4 @@
-/* CASE: `attr()` naming an unknown attribute, or mistyped, fails. */
+/* CASE: `attr()` of an unknown attribute or a wrong type fails. */
 
 @import source schema "../../source.schema.json";
 
@@ -9,6 +9,7 @@
     rank: number?;
     texts: string#;
     codes: number*;
+    pointed: ref(child)?;
   }
 
   child { copy: string?; }
@@ -24,4 +25,6 @@
   parent { codes: keys(attr(texts)); }
   parent { copy: attr(name, 1); }
   parent { children: attr(nmae) child; }   /* a child node's key too */
+  parent { copy: attr(pointed); }           /* a ref gives its node */
+  parent { copy: attr(id of attr(copy)); }  /* of a value, not a node */
 }

@@ -27,7 +27,7 @@
   }
 }
 
-// waits for: :not(), attr()'s of, the text and list functions
+// waits for: :not(), the text and list functions
 // @source !theme {
 //   /* a menu route's path is its name's, the index's / */
 //   menu-route:not(#index) {
@@ -69,7 +69,7 @@
 //   }
 // }
 
-// waits for: target schemas, map and target rules, attr()'s of, selected values
+// waits for: target schemas, map and target rules
 // @target schema {
 //   app: app?;                  /* app.json */
 //   routes: route*;

@@ -14,6 +14,9 @@ start; these choices are about structure, not tuning.
   Its buckets follow the child nodes rules build and take out, removals dropped
   all at once when a rule next asks, and nodes without a given ID stay out of
   its names.
+- **Stepped searches.** `select()` steps through its selector from the left:
+  `>` reaches only a node's children, and a given ID finds them through the
+  node's children by ID, kept until its children change.
 - **Right-to-left matching.** A selector checks the node itself first, and its
   ancestors only on a hit; matching never builds the explanation a miss gets in
   `inspect --misses`.
@@ -34,20 +37,21 @@ given or generated IDs, and `change_bench.cr`, compiling 10,000 rules and
 changing a tree's shape, each timed with its prepare, which the others leave
 out.
 
-| Run            | Parse | Rules    | Inspect | Misses   | Load     | List     | Compile    | Clear  | Keyed    |
-| -------------- | ----- | -------- | ------- | -------- | -------- | -------- | ---------- | ------ | -------- |
-| A-2026-11-02   | 4 µs  | 20 ms    | —       | —        | —        | —        | —          | —      | —        |
-| B-2026-11-13   | 5 µs  | 35 ms    | 244 ms  | 65–90 ms | 23–25 ms | 41–52 s  | —          | —      | —        |
-| B-2026-11-13-2 | 5 µs  | 15–24 ms | 6 ms    | 30–52 ms | 15–25 ms | 6–14 ms  | —          | —      | —        |
-| A-2026-11-15   | 7 µs  | 24 ms    | 3 ms    | 42–76 ms | 31–51 ms | 18–30 ms | —          | —      | —        |
-| A-2026-11-21   | 8 µs  | 25–32 ms | 3 ms    | 45–81 ms | 17–34 ms | 18–56 ms | —          | —      | —        |
-| A-2026-11-21-2 | 7 µs  | 16–24 ms | 4 ms    | 38–66 ms | 19–32 ms | 19–46 ms | 4.9 s      | 1.4 s  | 249 ms   |
-| A-2026-11-21-3 | 7 µs  | 18 ms    | 3 ms    | 36–54 ms | 13–25 ms | 21–33 ms | 150–163 ms | 7 ms   | 14–24 ms |
-| A-2026-11-23   | 7 µs  | 19 ms    | 4 ms    | 28–63 ms | 12–25 ms | 21–31 ms | 152–176 ms | 7 ms   | 14–29 ms |
-| B-2026-11-23   | —     | 10–11 ms | 2 ms    | 23–39 ms | 8–20 ms  | 14–24 ms | 103–104 ms | 5–6 ms | 15–16 ms |
-| B-2026-11-23-2 | 5 µs  | 20–22 ms | 2–3 ms  | 28–43 ms | 8–21 ms  | 14–21 ms | 113–130 ms | 5–6 ms | 11–15 ms |
-| B-2026-11-23-3 | 5 µs  | 12–13 ms | 6–10 ms | 27–40 ms | 7–22 ms  | 14–20 ms | 118–122 ms | 5 ms   | 11–15 ms |
-| A-2026-11-23-2 | 7 µs  | 18–19 ms | 3–5 ms  | 36–63 ms | 10–26 ms | 27–31 ms | 176–178 ms | 6 ms   | 14–20 ms |
+| Run            | Parse | Rules    | Inspect | Misses   | Load     | List     | Compile    | Clear   | Keyed    | Sibling |
+| -------------- | ----- | -------- | ------- | -------- | -------- | -------- | ---------- | ------- | -------- | ------- |
+| A-2026-11-02   | 4 µs  | 20 ms    | —       | —        | —        | —        | —          | —       | —        | —       |
+| B-2026-11-13   | 5 µs  | 35 ms    | 244 ms  | 65–90 ms | 23–25 ms | 41–52 s  | —          | —       | —        | —       |
+| B-2026-11-13-2 | 5 µs  | 15–24 ms | 6 ms    | 30–52 ms | 15–25 ms | 6–14 ms  | —          | —       | —        | —       |
+| A-2026-11-15   | 7 µs  | 24 ms    | 3 ms    | 42–76 ms | 31–51 ms | 18–30 ms | —          | —       | —        | —       |
+| A-2026-11-21   | 8 µs  | 25–32 ms | 3 ms    | 45–81 ms | 17–34 ms | 18–56 ms | —          | —       | —        | —       |
+| A-2026-11-21-2 | 7 µs  | 16–24 ms | 4 ms    | 38–66 ms | 19–32 ms | 19–46 ms | 4.9 s      | 1.4 s   | 249 ms   | —       |
+| A-2026-11-21-3 | 7 µs  | 18 ms    | 3 ms    | 36–54 ms | 13–25 ms | 21–33 ms | 150–163 ms | 7 ms    | 14–24 ms | —       |
+| A-2026-11-23   | 7 µs  | 19 ms    | 4 ms    | 28–63 ms | 12–25 ms | 21–31 ms | 152–176 ms | 7 ms    | 14–29 ms | —       |
+| B-2026-11-23   | —     | 10–11 ms | 2 ms    | 23–39 ms | 8–20 ms  | 14–24 ms | 103–104 ms | 5–6 ms  | 15–16 ms | —       |
+| B-2026-11-23-2 | 5 µs  | 20–22 ms | 2–3 ms  | 28–43 ms | 8–21 ms  | 14–21 ms | 113–130 ms | 5–6 ms  | 11–15 ms | —       |
+| B-2026-11-23-3 | 5 µs  | 12–13 ms | 6–10 ms | 27–40 ms | 7–22 ms  | 14–20 ms | 118–122 ms | 5 ms    | 11–15 ms | —       |
+| A-2026-11-23-2 | 7 µs  | 18–19 ms | 3–5 ms  | 36–63 ms | 10–26 ms | 27–31 ms | 176–178 ms | 6 ms    | 14–20 ms | —       |
+| A-2026-11-24   | —     | —        | —       | —        | —        | —        | 208–218 ms | 8–16 ms | 18–27 ms | 6–10 ms |
 
 Parse is per rule; Rules is the run of 10,000 rules on 11,000 nodes; Inspect is
 `inspect source 'method'` there, cut at 1,000 lines, and Misses its three
@@ -55,8 +59,9 @@ Parse is per rule; Rules is the run of 10,000 rules on 11,000 nodes; Inspect is
 20,000 items and `inspect source 'item'` on it; Compile, Clear and Keyed are
 `change_bench.cr`'s prepare of 10,000 rules reading an attribute none writes,
 its run of `items: empty` on that list, and of a keyed child built on each of
-its items, none with an ID. A dash is a bench not run yet. Times vary by a third
-from run to run.
+its items, none with an ID; Sibling is its run of
+`first(select(& > item#item0))` on each of 2,000 items, each holding 5 kids. A
+dash is a bench not run yet. Times vary by a third from run to run.
 
 A-2026-11-02: on reference machine (A), before the CSS-like syntax. A
 dump-shaped tree (3,000 types, about 100,000 nodes, 4.5 MB) with five rules took
@@ -164,6 +169,18 @@ code's 39. A replay no longer records which rules hit.
 Medians of ten runs: `method` 3.0 ms against 3.0, the misses summed 138 ms
 against 135, within the spread. A list's inspect read 94 ms once, a collection
 pause; with collection off, both versions took the same.
+
+A-2026-11-24: on A, after the function refactor, a sibling search new in
+`change_bench.cr`, against the commit before it, built and run alongside on the
+same tree. `select()` walked every node below its start and tested each, so on
+a list of 2,000 items with 5 kids each, each item's `select(& > item#item0)`
+tested 12,000 nodes: 427 to 470 ms. It now steps through the selector from the
+left, `>` reaching only children, and a given ID found through a node's
+children by ID: 6 to 10 ms.
+
+Compile, Clear and Keyed read the same before and after, within the spread;
+they sit above A-2026-11-23's because the bench's tree grew by those 2,000
+items.
 
 ## Still to come
 

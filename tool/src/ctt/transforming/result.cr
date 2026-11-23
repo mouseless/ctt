@@ -95,21 +95,14 @@ module Ctt::Transforming
     end
 
     private def entries(selector : Syntax::Selector) : Array(Output::Entry)
-      last = selector.compounds.last
-      key = last.simple_selectors.first?.as?(Selectors::IdSelector)
-      alone = last.simple_selectors.size == 1 && last.pseudo_node.nil? && last.combinator.is_a?(Syntax::Child)
-      return [] of Output::Entry unless key && alone && selector.compounds.size > 1
+      ending = Functions::Ending.new(selector)
+      return [] of Output::Entry unless ending.key && selector.compounds.size > 1
 
-      owner = Syntax::Selector.new(selector.compounds[0...-1], selector.text)
-      named = owner.compounds.last.pseudo_node.try(&.name)
-      @tree.nodes.select { |node| node.attached? && owner.matches?(node) }.flat_map do |node|
-        node_type = node.node_type
-        fields = named ? [node_type.field(named)].compact : node_type.hashes
-        fields.select { |field| node_type.hash?(field) && !node_type.list?(field) }.flat_map do |field|
-          keys = node.json[field]?.try(&.as_h?).try(&.keys) || [] of String
+      @tree.nodes.select { |node| node.attached? && ending.owner.matches?(node) }.flat_map do |node|
+        entries = [] of Output::Entry
+        ending.each_entry(node) { |field, key, _| entries << Output::Entry.new(node, field, key) }
 
-          keys.select { |found| key.key?(found) }.map { |found| Output::Entry.new(node, field, found) }
-        end
+        entries
       end
     end
 

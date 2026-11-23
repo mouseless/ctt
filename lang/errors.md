@@ -99,6 +99,7 @@ class { note: remove("Sale"); }
 class { note: append("Sale"); }
 class { texts: attr(label) "x"; }
 class { texts: attr(rank) "y"; }
+class { copy: attr(id of attr(label)); }
 ```
 
 ```text
@@ -107,11 +108,12 @@ main.ctts:2:15: error: 'remove()' takes items out of a list, and 'note' isn't on
 main.ctts:3:15: error: 'append()' adds items to a list, and 'note' isn't one [call-failed]
 main.ctts:4:16: error: 'attr(label)' gives no key on class 'Order', which has no 'label' [call-failed]
 main.ctts:5:16: error: 'attr(rank)' gives a key, which takes text, not the number 3 [call-failed]
+main.ctts:6:26: error: 'attr()' takes a node after 'of', not a string [call-failed]
 ```
 
 Give the function what its [section](function.md) says it takes, here a hash
-and a list, and a key text, a fallback giving it where the attribute may be
-missing:
+and a list, a key text, a fallback giving it where the attribute may be missing,
+and a node after `of`:
 
 ```css
 class { codes: keys(attr(texts)); }
@@ -119,6 +121,7 @@ class { aliases: remove("Sale"); }
 class { aliases: append("Sale"); }
 class { texts: attr(label, attr(id)) "x"; }
 class { texts: attr(id) "y"; }
+class { copy: attr(id of first(select(> method))); }
 ```
 
 ## `declared-error`
@@ -1113,7 +1116,7 @@ A value of a type its attribute doesn't take:
 - `empty` given to a boolean, an enum, a union or a single ref, which have no
   empty value
 - a hash entry, two texts side by side, given to an attribute that isn't a
-  hash, or a lone value given to a hash
+  hash, or a lone value or a list given to a hash
 - a tree whose root isn't an object, as `:root`
 
 The message names a value by its type, any number as a number, whether a sheet
@@ -1131,6 +1134,7 @@ locale { texts: "Ligne"; }
 page { title: var(--sizes); }
 method { --owner: attr(class); }
 class { title: select(> method); }
+locale { texts: attr(aliases); }
 ```
 
 ```text
@@ -1144,6 +1148,7 @@ main.ctts:7:17: error: 'texts' takes hash entries, not a string [type-mismatch]
 main.ctts:9:15: error: 'title' takes a string, not a list [type-mismatch]
 main.ctts:10:19: error: '--owner' takes values, not a class [type-mismatch]
 main.ctts:11:16: error: 'title' takes a string, not a method [type-mismatch]
+main.ctts:12:17: error: 'texts' takes hash entries, not a list [type-mismatch]
 ```
 
 Give a value of the attribute's type ([Attribute](attribute.md)), and join
@@ -1162,6 +1167,7 @@ locale { texts: "Order Line" "Ligne"; }
 page { page-sizes: var(--sizes); }
 method { --owner: attr(id of attr(class)); }
 class { title: first(select(> method::id)); }
+locale { texts: attr(id) "Ligne"; }
 ```
 
 ## `unexpected-character`

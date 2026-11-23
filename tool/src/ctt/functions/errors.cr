@@ -28,6 +28,9 @@ module Ctt::Functions
   sheet_error NoKeyError < Transforming::CallFailedError, call : String, node : Domain::Node, attribute : String,
     message: "'#{call}' gives no key on #{node.node_type.keyword} '#{node.shown_ref_id}', which has no '#{attribute}'"
 
+  sheet_error OfValueError < Transforming::CallFailedError, given : String,
+    message: "'attr()' takes a node after 'of', not #{given}"
+
   sheet_error RemoveOnSingleError < Transforming::CallFailedError, field : String,
     message: "'remove()' takes items out of a list, and '#{field}' isn't one"
 end

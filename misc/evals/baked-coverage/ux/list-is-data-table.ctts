@@ -6,8 +6,8 @@
 @require "../layers";
 @require "../components";
 
-// waits for: map and target rules, families, content, rel(), :not(), attr()'s
-// of, the list functions, !default
+// waits for: map and target rules, families, content, rel(), :not(), the list
+// functions, !default
 // /* columns go by their ui-data's order, a label's -10 first
 //    (ux/labels-are-frozen.ctts) */
 // @target !theme {

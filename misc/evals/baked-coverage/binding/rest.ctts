@@ -7,14 +7,14 @@
 @require "../layers";
 
 @source {
-  // waits for: :not(), :has(), attr()'s of
+  // waits for: :not(), :has()
   // /* a service class with a public instance method is a controller, in a
   //    group of its own name (the KDL's file) */
   // type.service[is-class]:not([is-abstract], [is-generic-type]):has(> method[is-public]:not([is-static], [is-special-name])) !infra +10 {
   //   api-controller: { group-name: attr(name of attr(type)); }
   // }
 
-  // waits for: :not(), :has(), attr()'s of, custom properties
+  // waits for: :not(), :has(), custom properties
   // /* a public instance method whose parameters all bind is an action,
   //    routed below its type; its first values open the configure, before
   //    every rewrite, as InitApiModelConvention gives them */
@@ -28,7 +28,7 @@
   //   }
   // }
 
-  // waits for: attr()'s of
+  // waits for: a parameter of a bindable type (use-built-in-types.ctts)
   // method > parameter[parameter-type.bindable] !max {
   //   api-parameter: { parameter-name: attr(name of attr(parameter)); }
   // }
@@ -63,7 +63,7 @@
   //   action-name: without-words(attr(action-name), "Get", "Update", "Change", "Set", "Delete", "Remove", "Clear");
   // }
 
-  // waits for: :has(), attr()'s of, custom properties, the text and list
+  // waits for: :has(), custom properties, the text and list
   // functions
   // /* ApiAction.GetRoute(), a tier after every convention: the route parts
   //    kebab-cased, each route parameter put in at its position, in position

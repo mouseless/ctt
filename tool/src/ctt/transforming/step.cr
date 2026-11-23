@@ -15,7 +15,7 @@ module Ctt::Transforming
     end
 
     def function : Functions::ListFunction?
-      Functions::LISTS[declaration.value.text]? if action.function?
+      Functions.list(declaration.value) if action.function?
     end
   end
 end

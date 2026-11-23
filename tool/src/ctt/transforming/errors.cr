@@ -38,6 +38,8 @@ module Ctt::Transforming
     message: "'#{field}' takes hash entries, not #{given}"
   sheet_error ExtensionSelectorError, name : String, held : String,
     message: "'#{name}' is #{held}; '[#{name}]' tests its value"
+  sheet_error FillOutsideMapError, field : String, function : String,
+    message: "'#{field}' builds its #{field}; #{function}() gives existing ones"
 
   located_error GeneratedIdError, node_type : String, key : String,
     message: "#{node_type} declares no ID, so it can't take the key '#{key}'"

@@ -10,7 +10,7 @@
 @require "../actions";
 
 // waits for: map and target rules, content, :not(), :has(), custom properties,
-// attr()'s of, the list functions
+// the list functions
 // @target !theme {
 //   ::contents > content:method.query-method::content !-10 { content: data-container; }
 //   data-panel:method.query-method::content { content: data-container; }
@@ -50,7 +50,7 @@
 // }
 
 // waits for: map and target rules, :not(), :has(), custom properties,
-// attr()'s of, the text functions
+// the text functions
 // /* a paginator reads its length, and its take, from the page context,
 //    taking 10 when there's no take parameter */
 // @target !theme {

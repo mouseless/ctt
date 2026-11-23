@@ -1,0 +1,38 @@
+/* CASE: `attr()` with `of` reads another node, a fallback on none. */
+
+@import source schema "../../source.schema.json";
+
+@source schema {
+  parent {
+    pointed: ref(child)?;
+    single: child?;
+    pointed-id: string?;
+    single-id: string?;
+    only-id: string?;
+  }
+
+  child {
+    owner: ref(parent)?;
+    parent-id: string?;
+  }
+}
+
+@source tree {
+  "parents": [
+    {
+      "id": "Full",
+      "pointed": "Full/A",
+      "single": { "id": "L" },
+      "children": [{ "id": "A" }]
+    },
+    { "id": "Empty" }
+  ]
+}
+
+@source {
+  child { parent-id: attr(id of attr(parent)); }              /* through the parent */
+  child { owner: attr(parent); }                              /* the parent node, into a ref */
+  parent { pointed-id: attr(id of attr(pointed), "none"); }   /* through a ref; none on Empty */
+  parent { single-id: attr(id of attr(single), "none"); }     /* through a child node */
+  parent { only-id: attr(id of attr(children), "none"); }     /* one child gives it, none the fallback */
+}

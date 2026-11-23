@@ -2,17 +2,16 @@
 
 > [!WARNING]
 >
-> Not built yet: `attr()`'s `of`, `attr()` into a ref, `var()`, `content()` but
-> in an import block, `item()`, `key()`, `move()`, `value()`, the text
-> functions, the list functions but `first()` giving a ref its node and
-> `keys()`, `select()` anywhere but in a ref or `remove()`, and a `select()`
-> giving values.
+> Not built yet: `attr()` on a relation, `var()`, `content()` but in an import
+> block, `item()`, `key()`, `move()`, `value()`, the text functions, `concat()`,
+> `distinct()`, `insert()`, `join()`, `nth()`, `sort()` and `without()`.
 
 A [value](declaration.md#values) can call a function. Functions are the
-language's own, and sheets never define them; `cttt check` checks their names,
-how many arguments they take and the argument types the schema shows, without
-the tree, and a value only the tree gives [fails](errors.md#call-failed) at the
-call:
+language's own, and sheets never define them.
+
+`cttt check` checks a call's name, its argument count and the argument types the
+schema shows, without the tree; a value only the tree gives
+[fails](errors.md#call-failed) as the rule runs:
 
 ```text
 <call> =
@@ -79,43 +78,42 @@ attr ── ( ── NAME ──┬───────────────
                     ╰─ of ── <value> ──╯  ╰─ , ── <value> ──╯
 ```
 
-`attr()` reads a node's attribute, the fallback when it has none. `of` names the
-node, `:scope` when left out, and nesting walks. On a target node it reads its
-[source](tree.md#target-tree): `attr(x)` is short for `attr(x of content())` on
-either side, [`content()`](#content) giving what the rule reads from:
+`attr()` reads a node's attribute, or the fallback when it has none. `of` names
+the node, `:scope` when left out:
 
 ```css
-attr(id)                                          /* the node's ID */
-attr(id of attr(class))                           /* its parent class's ID */
-attr(label, attr(id))                             /* its label, or its ID without one */
-attr(name of first(select(> label)), attr(id))    /* no label: of none, so its ID */
+attr(id)                  /* the node's ID */
+attr(id of attr(class))   /* its parent class's ID */
+attr(label, attr(id))     /* its label, or its ID without one */
 ```
 
-`of` none, as `first()` of no match gives, reads none, so `attr()` gives its
-fallback, or none without one.
-
-`of` takes one node, as anywhere one value goes: a list gives its one item, or
-none when empty, so the fallback, and more [fail](errors.md#too-many-nodes) as
-the rule runs. [`first()`](#first) picks one, and [`select()`](#select) ending
-on `::x` reads a list's:
+`of` takes one node, as anywhere one value goes, so more than one
+[fails](errors.md#too-many-nodes) as the rule runs; [`select()`](#select)
+ending on `::x` reads a list's:
 
 ```css
-attr(id of select(> method#approve))   /* Approve's ID */
-attr(id of first(attr(methods)))       /* its first method's ID */
-select(> method::id)                   /* each method's ID */
+attr(id of select(> method#approve))             /* one node: Approve's ID */
+attr(name of first(select(> label)), attr(id))   /* none: the fallback, its ID */
+attr(name of first(select(> label)))             /* none, no fallback: none */
+attr(id of attr(methods))                        /* two methods: too-many-nodes */
+attr(id of first(attr(methods)))                 /* first() picks one */
+select(> method::id)                             /* each method's ID */
 ```
 
-`attr(x)` reads the attribute named `x`, so `attr(id)` is the node's ID only
-while [`source-id`](tree.md#id) is `id`, as by default; under
-`source-id: "name"`, it's `attr(name)`, and [`key()`](#key) gives it either
-way. An attribute the node type lacks is an
-[error](errors.md#unknown-attribute), but for a shadow one, the
-[parent](tree.md#parent) or a generated ID.
+On a target node, `attr()` reads its [source](tree.md#target-tree):
+`attr(x)` is short for `attr(x of content())` on either side,
+[`content()`](#content) giving what the rule reads from.
+
+`attr(x)` reads the attribute named `x`, so `attr(id)` is the ID only while
+[`source-id`](tree.md#id) is `id`, as by default: under `source-id: "name"`
+it's `attr(name)`, and [`key()`](#key) gives the ID either way.
+
+An attribute the node type lacks is an [error](errors.md#unknown-attribute), but
+for a shadow one: the [parent](tree.md#parent), or a generated ID.
 
 On a [ref](cross-link.md#references), a [relation](cross-link.md#relations) or
-the parent, `attr()` gives the node it points at, a to-many one its list, so
-`of` reads through it; where data goes, a node is a
-[type mismatch](errors.md#type-mismatch):
+the parent, `attr()` gives the node it points at, or a to-many one's list; a
+node where data goes is a [type mismatch](errors.md#type-mismatch):
 
 ```css
 attr(id of attr(sort-by))   /* the ID of the property it points at */
@@ -149,12 +147,13 @@ join(attr(texts), ", ")   /* "Ligne, Facture" */
 content ── ( ── ) ──▶
 ```
 
-`content()` reads what a rule reads from: on the target, what the source a node
-or position is attached to holds, a value, a node or a
-[hash](collection.md#hash) entry; on the source, the node or place the rule is
-on itself. A rule builds from it what [`content`](declaration.md#content) gives
-a pseudo-node. A hash entry reads as its value where a value goes. In an import
-block, it's the file being [placed](import.md#placing-files) instead.
+`content()` reads what a rule reads from. On the target, it's what a node's or
+position's source holds, a value, a node or a [hash](collection.md#hash) entry;
+on the source, the node or place the rule is on.
+
+A rule builds from it what [`content`](declaration.md#content) gives a
+pseudo-node, a hash entry reading as its value where a value goes. In an import
+block, it's the file being [placed](import.md#placing-files).
 
 ```css
 @map    { :root { names: select(class::aliases); } }     /* a position per alias */
@@ -248,15 +247,17 @@ remove ── ( ──┬──┬── <item> ───┬──┬── ) �
 | ----------- | ------------------------------------ |
 | `<item>`    | [Declaration](declaration.md#values) |
 
-`remove()` takes items out of the list rules fill, nodes or values alike, every
-match of each value it's given; a node lacking the list keeps lacking it. Its
-values take the list's item type, the nodes a `select()` naming a type gives
-too, or it's a [type mismatch](errors.md#type-mismatch), and it runs in its
-attribute's phase, the build for a list of marks.
+`remove()` takes every match of each value it's given out of the list rules
+fill, nodes or values alike; a node lacking the list keeps lacking it. It runs
+in its attribute's phase, the build for a list of marks.
 
-A `select()` naming no type takes out only the list's items among the nodes it
-gives. A source or a map rule takes `remove(select(...))`, its list and
-`select()`'s nodes both the source's; a target rule never does.
+Its values take the list's item type, or it's a
+[type mismatch](errors.md#type-mismatch), so a `select()` naming a type gives
+the list's nodes. One naming no type takes out only the list's items among its
+nodes, and one ending on `::x` or an entry takes out its values.
+
+A source or a map rule takes `remove(select(...))`, its list and `select()`'s
+nodes both the source's; a target rule never does.
 
 Only strings, numbers, names, `select()` and `var()` go in it; `auto`, `none`,
 `empty` and any other call stand alone, a
@@ -264,9 +265,10 @@ Only strings, numbers, names, `select()` and `var()` go in it; `auto`, `none`,
 
 ```css
 @source {
-  class#audit-log { keys: remove(select(property#tenant-id)); }
+  class#audit-log { keys: remove(select(property#tenant-id)); }   /* a node */
   class { aliases: remove("Sale"); }
   class { aliases: remove("Sale", "Purchase"); }
+  class { aliases: remove(select(> method::code)); }               /* each method's code */
   class { aliases: remove(var(--legacy-aliases)); }
 }
 ```
@@ -282,11 +284,13 @@ select ── ( ── <selector-list> ── ) ──▶
 | ----------------- | ----------------------- |
 | `<selector-list>` | [Selector](selector.md) |
 
-`select()` gives source nodes in tree order, as `querySelectorAll` does,
-relative to `:scope`; `:root` and `&` start elsewhere. On a target node,
-`:scope` or `&`, it starts from its [source](tree.md#target-tree). A list of
-refs is a map keyed by ref ID ([Cross-link](cross-link.md#references)), so it
-merges what each rule gives, a node given twice kept once:
+`select()` gives source nodes in tree order, as `querySelectorAll` does, from
+`:scope`; `:root` and `&` start elsewhere, and on a target node, `:scope` or
+`&` starts from its [source](tree.md#target-tree).
+
+A list of refs is a map keyed by ref ID
+([Cross-link](cross-link.md#references)), so it merges what each rule gives, a
+node given twice kept once:
 
 ```css
 @source {
@@ -296,22 +300,40 @@ merges what each rule gives, a node given twice kept once:
 }
 ```
 
-Ending on a pseudo-node, `::x` or a [hash](collection.md#hash)'s entry, it
-gives values instead, where a value goes: each node's `x`, a node lacking it
-giving nothing, or each entry's value. An entry reached from its node, in any hash it has, is one value per
-hash, so a key two hashes hold is two, a
-[`too-many-values`](errors.md#too-many-values) where one is expected:
+Ending on `::x` or a [hash](collection.md#hash)'s entry, it gives values
+instead, where a value goes, but an `x` holding nodes, a child node, a ref or
+the [parent](tree.md#parent), gives those nodes:
 
 ```css
 @source {
-  class { title: select(> #page-title); }    /* its page-title entry's value */
-  class { codes: select(> method::code); }   /* each method's code */
+  class { codes: select(> method::code); }      /* each method's code; none for one without */
+  class { codes: select(> method::aliases); }   /* every method's aliases, one flat list */
+  class { title: select(> #page-title); }       /* its page-title entry's value */
+  class { keys: select(::properties); }         /* its properties, as nodes */
 }
 ```
 
-It gives the nodes there when its rule runs, and a later rule changing them
-never [warns](errors.md#reads-later), on purpose: acting on what's there, then
-adding to it, is a sheet's intent as often as not:
+Nodes and values from one list of selectors are a
+[type mismatch](errors.md#type-mismatch) wherever either can't go.
+
+From a node, `> #key` reaches its entries in every hash and a child node with
+that ID, so the tree decides what it gives, and `::x` names the hash to settle
+it:
+
+```css
+@source {
+  class { title: select(> #page-title); }           /* texts and labels hold it: too-many-values */
+  class { title: select(> #total); }                /* a child node total: a type-mismatch */
+  class { title: select(::texts > #page-title); }   /* only the texts hash's */
+}
+```
+
+Both fail as the rule runs: [`too-many-values`](errors.md#too-many-values),
+[`type-mismatch`](errors.md#type-mismatch).
+
+It gives the nodes and values there when its rule runs, and a later rule
+changing them never [warns](errors.md#reads-later), on purpose: acting on what's
+there, then adding to it, is a sheet's intent as often as not:
 
 ```css
 @source {
@@ -582,15 +604,15 @@ insert ── ( ── <value> ── , ── <position> ── , ── <value
 | `<position>` | [Layer](layer.md) |
 
 `insert(list, position, item)` gives the list with the item at the position, as
-an entry's [index](layer.md) places it: `first`, `last`, `before()` or `after()`
-an item the list holds, or a number counting from 1, as `nth()` does, past the
-end last, as baked's `GetRoute()` places a route's part. An item the list lacks
-puts it last:
+an entry's [index](layer.md) places it, and as baked's `GetRoute()` places a
+route's part: `first`, `last`, `before()` or `after()` an item, or a number
+counting from 1, as `nth()` does:
 
 ```css
 insert(split("a/c", "/"), 2, "b")            /* "a", "b", "c" */
 insert(split("a/c", "/"), after("a"), "b")   /* the same */
-insert(split("a", "/"), 5, "b")              /* "a", "b" */
+insert(split("a", "/"), 5, "b")              /* past the end: last, "a", "b" */
+insert(split("a", "/"), after("z"), "b")     /* an item the list lacks: last */
 ```
 
 ### `join()`

@@ -1,0 +1,22 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: Full
+      pointed: Full/A
+      single:
+        id: L
+        parentId: Full
+        owner: Full
+      children:
+      - id: A
+        parentId: Full
+        owner: Full
+      pointedId: A
+      singleId: L
+      onlyId: A
+    - id: Empty
+      children: []
+      pointedId: none
+      singleId: none
+      onlyId: none

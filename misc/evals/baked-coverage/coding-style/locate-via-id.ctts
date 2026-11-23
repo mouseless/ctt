@@ -6,7 +6,7 @@
 @require "../abstractions";
 
 @source {
-  // waits for: :not(), attr()'s of, the text and list functions
+  // waits for: :not(), the text and list functions
   // /* TargetFromLocatorConvention: a locatable's actions route below it */
   // type.locatable method:not(.initializer) > api-action !max -10 {
   //   route-parts: concat(

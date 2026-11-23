@@ -5,7 +5,7 @@
 @require "../layers";
 
 @source {
-  // waits for: rel(), :not(), :has(), #(...), attr()'s of, the text functions
+  // waits for: rel(), :not(), :has(), #(...), the text functions
   // type.service.transient[is-class]:not([is-abstract]):has(> property.id-property):has(
   //   > method.initializer:has(> parameter#(camel(attr(name of attr(id-property)))))
   // ) !infra +10 {

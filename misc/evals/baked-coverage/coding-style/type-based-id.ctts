@@ -9,7 +9,7 @@
 @source {
   namespace#baked namespace#business type#id !infra +10 { primitive: none; }
 
-  // waits for: attr()'s of, the text functions
+  // waits for: the text functions
   // property[property-type#id] !global min {
   //   id-property: { route-name: camel(attr(name of attr(property))); }
   // }

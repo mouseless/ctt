@@ -16,7 +16,7 @@
      declared ones reads the list */
   type[custom-attributes#allow-anonymous] !global min { allow-anonymous: auto; }
 
-  // waits for: a name for NamespaceAttribute (abstractions.ctts), attr()'s of,
+  // waits for: a name for NamespaceAttribute (abstractions.ctts),
   // the text functions, custom properties
   // /* the namespace below the base namespace, the app's --base-namespace
   //    (main.ctts); outside it, the whole namespace. A type right in the base

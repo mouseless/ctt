@@ -5,7 +5,7 @@
 @require "../layers";
 @require "../components";
 
-// waits for: map and target rules, rel(), :not(), selected values, the text
+// waits for: map and target rules, rel(), :not(), the text
 // functions, !default
 // @map !theme {
 //   tabbed-page:type.transient:not(.locatable) {

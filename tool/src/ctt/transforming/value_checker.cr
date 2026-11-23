@@ -61,9 +61,7 @@ module Ctt::Transforming
     end
 
     def self.computed?(declaration : Syntax::Declaration) : Bool
-      declaration.values.any? do |value|
-        Functions.value?(value) || (value.kind.entry? && value.args.any? { |part| Functions.value?(part) })
-      end
+      declaration.values.any? { |value| Functions.computed?(value) }
     end
 
     private def self.entries(values : Array(Syntax::Value)) : JSON::Any
@@ -77,16 +75,15 @@ module Ctt::Transforming
     def self.check_entries(
       declaration : Syntax::Declaration,
       types : Array(String),
-      node_type : Domain::NodeType?,
-      schema : Domain::Schema?,
+      checking : Functions::Checking,
     ) : Nil
       declaration.values.each do |value|
         if value.kind.entry?
-          value.args.each { |part| Functions.check_value(part, node_type, schema) if part.kind.call? }
+          value.args.each { |part| Functions.check(part, checking) if part.kind.call? }
 
           next check(declaration, value.args.last, types)
         end
-        next if value.kind.null? || value.kind.empty? || Functions.value?(value)
+        next if value.kind.null? || value.kind.empty? || Functions.reading?(value)
 
         given = LITERALS[value.kind]?.try { |type| Domain::Naming.article(type) } || value.to_s
 
@@ -99,47 +96,15 @@ module Ctt::Transforming
       call : Syntax::Value,
       node_type : Domain::NodeType,
       field : String,
-      schema : Domain::Schema,
+      selectors : SelectorChecker,
     ) : Nil
-      Functions.given(call, node_type, schema).try { |given| check_given(declaration, call, given, node_type, field) }
+      checking = Functions::Checking.new(node_type, selectors)
+      Functions.given(call, checking).try { |given| Takes.check_data(declaration, call, given, node_type, field) }
       Functions.fallbacks(call).each do |fallback|
-        next check_call(declaration, fallback, node_type, field, schema) if Functions.value?(fallback)
+        next check_call(declaration, fallback, node_type, field, selectors) if Functions.reading?(fallback)
 
         check(declaration, fallback, node_type.declared_types(field))
       end
-    end
-
-    private def self.check_given(
-      declaration : Syntax::Declaration,
-      call : Syntax::Value,
-      given : Functions::Given,
-      node_type : Domain::NodeType,
-      field : String,
-    ) : Nil
-      types = node_type.declared_types(field)
-      hash = node_type.hash?(field)
-      list = !hash && node_type.items.has_key?(field)
-      shown = case given.shape
-              in .node?  then Domain::Naming.article(given.types.first)
-              in .hash?  then "a hash" unless hash || list
-              in .list?  then nil
-              in .value? then nil
-              end
-
-      foreign = given.types.find { |type| !takes?(types, type) } unless shown
-      shown ||= foreign.try { |type| Domain::Naming.article(type) }
-      return unless shown
-
-      raise EntriesExpectedError.new(call.position, declaration.property, shown) if hash && given.shape.value?
-
-      raise TypeMismatchError.new(call.position, declaration.property, types, shown)
-    end
-
-    private def self.takes?(types : Array(String), type : String) : Bool
-      return true if types.empty? || types.includes?(type)
-
-      numbers = {Domain::Schema::TYPE_NUMBER, Domain::Schema::TYPE_INTEGER}
-      numbers.includes?(type) && types.any? { |taken| numbers.includes?(taken) }
     end
 
     private def self.whole?(raw : JSON::Any::Type) : Bool

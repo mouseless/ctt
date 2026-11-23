@@ -6,7 +6,7 @@
 @require "../layers";
 @require "../components";
 
-// waits for: map and target rules, content, selected values, the text
+// waits for: map and target rules, content, the text
 // functions, !default
 // @source !theme {
 //   method { l: "data-panel-title" attr(name); }

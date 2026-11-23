@@ -15,7 +15,7 @@ module Ctt::Functions
     def check(
       declaration : Syntax::Declaration,
       items : Array(String)?,
-      selectors : Transforming::SelectorChecker,
+      checking : Checking,
       nodes : Bool = false,
     ) : Nil
       call = declaration.value

@@ -3,7 +3,7 @@
 @require "../abstractions";
 
 @source {
-  // waits for: a name for NamespaceAttribute (abstractions.ctts), attr()'s of,
+  // waits for: a name for NamespaceAttribute (abstractions.ctts),
   // the text functions, custom properties
   // /* UseNamespaceForBaseRouteConvention: the namespace's segments go before
   //    every action's route; route positions count in route-parts only, so

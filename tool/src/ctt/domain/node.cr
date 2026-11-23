@@ -8,6 +8,7 @@ module Ctt::Domain
     getter blocks = [] of Position
     getter children = [] of Node
     @shown_ids : Hash(String, String)? = nil
+    @children_by_key : Hash(Int32, Array(Node))? = nil
     getter given_id_key : Int32
     getter node_type_id : Int32
     property index = 0
@@ -74,6 +75,11 @@ module Ctt::Domain
 
     def children_changed : Nil
       @shown_ids = nil
+      @children_by_key = nil
+    end
+
+    def children_keyed(key : Int32) : Array(Node)
+      (@children_by_key ||= children.group_by(&.given_id_key))[key]? || [] of Node
     end
 
     def named?(ref_id : String) : Bool
@@ -202,13 +208,17 @@ module Ctt::Domain
         json[key] = value
       end
 
-      @given_id_key = Names.id(given_id) if key == node_type.id_field
+      return unless key == node_type.id_field
+
+      @given_id_key = Names.id(given_id)
+      owner.try(&.children_changed)
     end
 
     def give_id(id : String) : Nil
       field = node_type.id_field || return
       json[field] = JSON::Any.new(id)
       @given_id_key = Names.id(id)
+      owner.try(&.children_changed)
     end
 
     def field(name : String) : JSON::Any?

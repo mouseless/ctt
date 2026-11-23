@@ -165,9 +165,21 @@ fails every matcher.
 ## Functions
 
 - `select(selectors)`: source nodes in tree order, from the rule's node, in a
-  ref or `remove()`; `first()` gives one, none on no match.
+  ref or `remove()`. Ending on `::x` or a
+  hash entry, `> #key`, it gives values where a value goes, a node lacking `x`
+  giving nothing: `codes: select(> method::code);`; `::x` holding nodes gives
+  them, and `> #key` child nodes too. Nodes where data goes, values where a ref
+  goes and a list where hash entries go are `type-mismatch`; found nodes given
+  to an attribute owning child nodes, `fill-outside-map`.
 - `attr(x)`: the attribute as earlier rules left it; `attr(x, fallback)`.
-  `keys(attr(x))`: a hash's keys, in order.
+  `keys(attr(x))`: a hash's keys, in order. On a ref, a child node or the
+  parent, `attr()` gives the node, a `type-mismatch` where data goes.
+- `attr(x of node)` reads another node: `attr(id of attr(parent))`. `of` takes
+  one node, a list its one item, none when empty (the fallback), more
+  `too-many-nodes`; a value there is `call-failed`. `select(... ::x)` reads a
+  list's.
+- `first(list, default)` and `last(list)` pick one item of a list, nodes or
+  values, a hash's values too; on an empty list, `first()`'s default, else none.
 - A list where one value goes gives its one item, none when empty, more
   `too-many-values`.
 - A wrong argument count or type is `call-failed`.

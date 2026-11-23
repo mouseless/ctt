@@ -33,7 +33,7 @@
   //   api-controller: none;
   // }
 
-  // waits for: attr()'s of, custom properties, the text and list functions
+  // waits for: custom properties, the text and list functions
   // /* UseClassNameInsteadOfActionNamesConvention, and Execute, Process, Sync
   //    and Create leave the route */
   // method.command-method !infra -10 {
@@ -48,7 +48,7 @@
   //   action-name: without-words(attr(action-name), "Execute", "Process", "Sync", "Create");
   // }
 
-  // waits for: :not(), attr()'s of, the list and text functions, custom
+  // waits for: :not(), the list and text functions, custom
   // properties, the REST API sheet (api-controller)
   // /* UseRootPathAsGroupNameForSingleMethodNonLocatablesConvention */
   // type.command:not(.locatable) !infra {

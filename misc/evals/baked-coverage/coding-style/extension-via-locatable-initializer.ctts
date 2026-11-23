@@ -11,7 +11,7 @@
   //   locatable-extension: first(select(::initializer -> method > parameter::parameter-type -> type.locatable));
   // }
 
-  // waits for: rel(), attr()'s of, JSON values
+  // waits for: rel(), JSON values
   // /* its id property copies the locatable's, a node read as its JSON */
   // type..locatable-extension property !infra +20 {
   //   id-property: attr(id-property of attr(id-property of attr(locatable-extension of attr(type))));
@@ -22,7 +22,7 @@
   // /* only when the locatable declares [Locatable] in its source */
   // type..locatable-extension([custom-attributes#locatable]) !infra +20 { locatable: auto; }
 
-  // waits for: rel(), attr()'s of, the text functions, the REST API sheet
+  // waits for: rel(), the text functions, the REST API sheet
   // (api-controller)
   // /* ExtensionsUnderLocatablesConvention,
   //    ExtensionsAreServedUnderLocatableRoutesConvention */

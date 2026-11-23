@@ -60,21 +60,23 @@ module Ctt::Parsing
     end
 
     private def parse_attr(name : Token) : Syntax::Value
+      function = Functions[name.text]
+      from = [] of Syntax::Value
       arguments = cursor.parenthesized(name.text) do
         attribute = @parsers.token.name
         read = [Syntax::Value.new(Syntax::ValueKind::Name, attribute.text, attribute.position)]
-        current = cursor.current
-        raise Diagnostics::NotSupportedError.new(current.position, OF) if cursor.word?(OF)
+        if cursor.word?(Syntax::Value::OF)
+          cursor.advance
+          from << parse_argument(function)
+        end
 
-        read << parse_argument(Functions[name.text]) if cursor.accept?(TokenKind::Comma)
+        read << parse_argument(function) if cursor.accept?(TokenKind::Comma)
 
         read
       end
 
-      Syntax::Value.new(Syntax::ValueKind::Call, name.text, name.position, arguments)
+      Syntax::Value.new(Syntax::ValueKind::Call, name.text, name.position, arguments, from: from)
     end
-
-    OF = "of"
 
     private def parse_argument(function : Functions::Function) : Syntax::Value
       token = cursor.current

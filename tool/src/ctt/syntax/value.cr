@@ -12,7 +12,9 @@ module Ctt::Syntax
   end
 
   record Value, kind : ValueKind, text : String, position : Position, args : Array(Value) = [] of Value,
-    selectors : Array(Selector) = [] of Selector, exact : Bool = false do
+    selectors : Array(Selector) = [] of Selector, exact : Bool = false, from : Array(Value) = [] of Value do
+    OF = "of"
+
     BOOLEANS = {"true" => true, "false" => false}
 
     def auto? : Bool
@@ -42,6 +44,12 @@ module Ctt::Syntax
 
     def to_s(io : IO) : Nil
       return io << text << '(' << selectors.join(", ", &.text) << ')' unless selectors.empty?
+      unless from.empty?
+        io << text << '(' << args.first << ' ' << OF << ' ' << from.first
+        args.skip(1).each { |arg| io << ", " << arg }
+
+        return io << ')'
+      end
       return io << text << '(' << args.join(", ") << ')' if kind.call?
       return io << args.join(' ') if kind.entry?
 

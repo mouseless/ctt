@@ -1,0 +1,19 @@
+/* CASE: `attr()` giving too many nodes or the wrong type fails. */
+
+@import source schema "../../source.schema.json";
+
+@source schema {
+  parent { note: string?; }
+  child { peer: ref(child)?; }
+}
+
+@source tree {
+  "parents": [
+    { "id": "Parent", "children": [{ "id": "A" }, { "id": "B" }] }
+  ]
+}
+
+@source {
+  parent { note: attr(id of attr(children)); }   /* two children */
+  child { peer: attr(parent); }                  /* a parent, not a child */
+}

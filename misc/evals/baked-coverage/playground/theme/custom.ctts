@@ -18,7 +18,7 @@
   type#form-sample method#new-parent { ui-route: { path: "/form-sample/parents/new"; } }
 }
 
-// waits for: map and target rules, selected values
+// waits for: map and target rules
 // /* CSV export settings */
 // @source !theme {
 //   :root { l: "export-label" "Export as CSV"; }

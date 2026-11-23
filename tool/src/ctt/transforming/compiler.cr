@@ -91,8 +91,9 @@ module Ctt::Transforming
 
     private def action(rule : Syntax::Rule, declaration : Syntax::Declaration) : Action
       value = declaration.value
-      if value.kind.call? && !Functions.value?(value)
-        return referenced(rule, declaration) ? Action::Ref : Action::Function
+      if value.kind.call?
+        return Action::Ref if referenced(rule, declaration)
+        return Action::Function unless Functions.reading?(value)
       end
 
       marked(rule, declaration) ? Action::Mark : Action::Field
@@ -145,16 +146,17 @@ module Ctt::Transforming
       auto = ValueChecker.auto?(value)
       return Refs.check(node_type, field, declaration, auto, @selectors) if node_type.references.has_key?(field)
 
-      if Functions.value?(value)
-        Functions.check_value(value, named, @schema)
-        @schema.try { |schema| ValueChecker.check_call(declaration, value, node_type, field, schema) }
+      if Functions.reading?(value)
+        Functions.check(value, Functions::Checking.new(named, @selectors))
+        ValueChecker.check_call(declaration, value, node_type, field, @selectors)
       elsif value.kind.call?
-        function = Functions.list(value) || Functions.unbuilt(value)
-        function.check(declaration, node_type.items[field]?, @selectors)
+        function = Functions.checked_list(value) || Functions.unbuilt(value)
+        function.check(declaration, node_type.items[field]?, Functions::Checking.new(named, @selectors))
       end
 
       if node_type.hash?(field)
-        ValueChecker.check_entries(declaration, node_type.items[field]? || [] of String, named, @schema) unless auto
+        items = node_type.items[field]? || [] of String
+        ValueChecker.check_entries(declaration, items, Functions::Checking.new(named, @selectors)) unless auto
       elsif !auto
         (node_type.items[field]? || node_type.types[field]?).try { |types| ValueChecker.check(declaration, types) }
       end
@@ -188,7 +190,7 @@ module Ctt::Transforming
         next unless key.kind.call?
 
         declared.rule.selectors.each do |selector|
-          Functions.check_value(key, @selectors.named_type_of(selector), @schema)
+          Functions.check(key, Functions::Checking.new(@selectors.named_type_of(selector), @selectors))
         end
       end
     end

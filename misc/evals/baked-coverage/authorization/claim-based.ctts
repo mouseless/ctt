@@ -12,7 +12,7 @@
   //   allow-anonymous: auto;
   // }
 
-  // waits for: :not(), attr()'s of, JSON values
+  // waits for: :not(), JSON values
   // /* a node reads as its JSON, so the method gets a copy of its type's */
   // type.require-user method:not(.require-user) !infra {
   //   require-user: attr(require-user of attr(type));

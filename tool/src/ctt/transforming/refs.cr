@@ -16,10 +16,17 @@ module Ctt::Transforming
       return if auto || value.kind.null? || value.kind.empty?
 
       pointed = Domain::Naming.kebab(node_type.references[field])
-      if function = Functions.list(value)
-        return function.check(declaration, node_type.items.has_key?(field) ? [pointed] : nil, selectors, nodes: true)
+      checking = Functions::Checking.new(node_type, selectors)
+      if function = Functions.checked_list(value)
+        return function.check(declaration, node_type.items.has_key?(field) ? [pointed] : nil, checking, nodes: true)
       end
-      return Functions.check_nodes(value, selectors) if value.kind.call?
+
+      if value.kind.call?
+        Functions.check(value, checking)
+        given = Functions.given(value, checking) || return
+
+        return Takes.check_ref(declaration, value, given, pointed)
+      end
 
       raise TypeMismatchError.new(value.position, declaration.property, [pointed], ValueChecker.describe(value))
     end
@@ -29,9 +36,14 @@ module Ctt::Transforming
       field = node.node_type.field(step.name) || return
       node_type = Domain::Naming.kebab(node.node_type.references[field])
       value = step.declaration.value
-      return remove(step, node, field, state.trace) if Functions::LISTS.has_key?(value.text)
+      context = Functions::Context.new(node, step.rule.ampersand(node), state.earlier)
+      return remove(step, node, field, context, state.trace) if Functions.list(value)
 
-      targets = Functions.nodes(value, node, step.rule.ampersand(node))
+      result = Functions.evaluate(value, context)
+      result.error.try { |error| return errors << error }
+      Takes.ref(result, value, step.name, node_type).try { |error| return errors << error }
+
+      targets = result.nodes
       list = node.node_type.items.has_key?(field)
       return errors << TooManyNodesError.new(value.position, step.name, node_type, targets) if !list && targets.size > 1
 
@@ -47,9 +59,15 @@ module Ctt::Transforming
       write(step, node, field, edit, state.trace)
     end
 
-    private def self.remove(step : Step, node : Domain::Node, field : String, trace : Trace) : Nil
+    private def self.remove(
+      step : Step,
+      node : Domain::Node,
+      field : String,
+      context : Functions::Context,
+      trace : Trace,
+    ) : Nil
       held = node.referenced(field)
-      kept = held - Functions::Remove.new.nodes(step.declaration.value, node, step.rule.ampersand(node))
+      kept = held - Functions.evaluate(step.declaration.value, context).nodes
       given = JSON::Any.new(Domain::Node.ref_ids(kept))
 
       write(step, node, field, RefEdit.new(kept, given, Output::Explainer::VERB_REMOVED, kept.size == held.size), trace)

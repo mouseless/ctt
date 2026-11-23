@@ -144,6 +144,22 @@ step, so the compiler and the program agree on them; `Fields` runs a field step,
 its checks the compiler's and `ValueChecker`'s. From the sorted steps,
 `OrderWarnings` finds each rule reading what's given only after it runs.
 
+A call gives nodes, values, or either, as `select(> #key)` does. Each function
+says which as the rules are checked, its `Given`, and evaluates to a `Result` as
+the step runs, holding nodes, a value, or the error that stopped it. `Takes`
+judges both against what the attribute takes, data, a ref or child nodes, so a
+node where data goes fails the same way whichever call gave it:
+
+```text
+select(> method)  ─▶  Given: nodes (method)   ─▶  Takes: 'title' takes a string, not a method
+select(> #k)      ─▶  Given: either           ─▶  Result at the run ─▶  Takes
+```
+
+What a selector's end reaches, nodes, an attribute's values after `::x` or a
+hash's entries after `> #key`, is `Ending`'s, which `select()` and `inspect`
+share. `Search` finds a selector's nodes from where the call stands, stepping
+from the left, so `>` reads only children and never the subtree.
+
 ## Run
 
 `Program#run` applies the steps in order and returns a `Result`: the edited

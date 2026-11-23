@@ -8,7 +8,8 @@ module Ctt::Transforming
               elsif step.declaration.value.kind.empty?
                 ValueChecker.empty(node.node_type, field, step.declaration)
               elsif ValueChecker.computed?(step.declaration)
-                computed(step.declaration, node, field, state) || return
+                context = Functions::Context.new(node, step.rule.ampersand(node), state.earlier)
+                computed(step.declaration, node, field, state.errors, context) || return
               else
                 step.value.not_nil!
               end
@@ -55,12 +56,19 @@ module Ctt::Transforming
       declaration : Syntax::Declaration,
       node : Domain::Node,
       field : String,
-      state : RunState,
+      errors : Array(Error),
+      context : Functions::Context,
     ) : JSON::Any?
-      errors, earlier = state.errors, state.earlier
       first = declaration.value
       unless first.kind.entry?
-        given = Functions.value(first, node, earlier) || return JSON::Any.new(nil)
+        result = Functions.evaluate(first, context)
+        if failure = result.error || Takes.data(result, declaration, node, field)
+          errors << failure
+
+          return nil
+        end
+
+        given = result.value || return JSON::Any.new(nil)
         hash = given.as_h?
         listed = node.node_type.items.has_key?(field) && !node.node_type.hash?(field)
 
@@ -69,14 +77,15 @@ module Ctt::Transforming
 
       entries = {} of String => JSON::Any
       declaration.values.each do |entry|
-        key = Functions.key(entry.args.first, node, earlier)
-        unless key
-          errors << Functions.key_error(entry.args.first, node, earlier)
+        key = Functions.key(entry.args.first, context)
+        result = Functions.evaluate(entry.args.last, context) unless key.is_a?(Error)
+        if failure = key.as?(Error) || result.try(&.error)
+          errors << failure
 
           return nil
         end
 
-        entries[key] = Functions.value(entry.args.last, node, earlier) || next
+        entries[key.as(String)] = result.try(&.value) || next
       end
 
       JSON::Any.new(entries)

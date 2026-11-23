@@ -89,19 +89,25 @@ expected:
             - name: With
               parameters:
               - name: name
+                inputGroupName: name
             - name: Update
               parameters:
               - name: name
+                inputGroupName: name
               - name: surname
+                inputGroupName: surname
               - name: description
+                inputGroupName: description
                 uiDescription: true
             - name: GetChildren
             - name: AddChild
               parameters:
               - name: name
+                inputGroupName: name
             - name: RemoveChild
               parameters:
               - name: child
+                inputGroupName: child
             - name: Delete
             - name: ToString
           - name: Parents
@@ -113,10 +119,15 @@ expected:
             - name: By
               parameters:
               - name: name
+                inputGroupName: name
               - name: asc
+                inputGroupName: asc
               - name: desc
+                inputGroupName: desc
               - name: take
+                inputGroupName: take
               - name: skip
+                inputGroupName: skip
           - name: ParentDto
             methods:
             - name: "<Clone>$"
@@ -139,14 +150,18 @@ expected:
             - name: UpdateString
               parameters:
               - name: string
+                inputGroupName: string
           - name: Child
             allowAnonymous: true
             methods:
             - name: Update
               parameters:
               - name: name
+                inputGroupName: name
               - name: parent
+                inputGroupName: parent
               - name: parentWrapper
+                inputGroupName: parentWrapper
         - name: Theme
           types:
           - name: FormSample
@@ -157,22 +172,31 @@ expected:
                 path: "/form-sample/parents/new"
               parameters:
               - name: surname
+                inputGroupName: surname
               - name: name
+                inputGroupName: name
               - name: role
+                inputGroupName: role
               - name: status
+                inputGroupName: status
               - name: description
+                inputGroupName: description
                 uiDescription: true
             - name: GetParents
               queryMethod:
                 allParametersAreOptional: false
               parameters:
               - name: name
+                inputGroupName: name
               - name: sort
+                inputGroupName: sort
                 sorting: true
               - name: take
+                inputGroupName: take
                 paging:
                   roleOption: take
               - name: skip
+                inputGroupName: skip
                 paging:
                   roleOption: skip
       - name: Business

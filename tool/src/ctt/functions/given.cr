@@ -3,15 +3,49 @@ module Ctt::Functions
     Value
     List
     Hash
-    Node
   end
 
-  record Given, types : Array(String), shape : GivenShape = GivenShape::Value do
+  record Given, node : String? = nil, values : Array(String)? = nil, shape : GivenShape = GivenShape::Value,
+    either : Bool = false do
+    NODE  = "node"
+    VALUE = "a value"
+
+    def self.nodes(keyword : String) : Given
+      Given.new(node: keyword)
+    end
+
+    def self.values(types : Array(String), shape : GivenShape = GivenShape::Value) : Given
+      Given.new(values: types, shape: shape)
+    end
+
+    def self.either : Given
+      Given.new(either: true)
+    end
+
+    def reaches_nodes? : Bool
+      !node.nil? || either
+    end
+
+    def only_values? : Bool
+      node.nil? && !either
+    end
+
     def shown : String
+      node.try { |keyword| return Domain::Naming.article(keyword) }
+      return "a node or a value" unless values
+
+      shown_values
+    end
+
+    def shown_item : String
+      values.try(&.first?).try { |type| Domain::Naming.article(type) } || VALUE
+    end
+
+    def shown_values : String
       case shape
-      in .list?          then "a list"
-      in .hash?          then "a hash"
-      in .value?, .node? then Domain::Naming.article(types.first)
+      in .list?  then "a list"
+      in .hash?  then "a hash"
+      in .value? then shown_item
       end
     end
   end

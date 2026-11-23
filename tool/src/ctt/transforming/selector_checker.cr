@@ -3,6 +3,7 @@ module Ctt::Transforming
     ANY_NODE_TYPE = "*"
 
     @node_types : Set(String)
+    getter schema : Domain::Schema?
     getter warnings = [] of Diagnostics::Diagnostic
 
     def initialize(@schema : Domain::Schema?)
@@ -80,13 +81,7 @@ module Ctt::Transforming
       nil
     end
 
-    def gives_values?(selector : Syntax::Selector) : Bool
-      return true if selector.compounds.last.pseudo_node
-
-      ends_on_item_of_values?(selector)
-    end
-
-    private def ends_on_item_of_values?(selector : Syntax::Selector) : Bool
+    def ends_on_item_of_values?(selector : Syntax::Selector) : Bool
       at = selector.compounds.size - 2
       return false if at < 0
 
@@ -114,21 +109,14 @@ module Ctt::Transforming
       part = selector.compounds[at].pseudo_node || return
       schema = @schema || return
       node_type = node_type_of(selector, at)
-      crossed = selector.compounds[at + 1]?.try(&.combinator)
-      return if schema.node_types_for(node_type).any? { |candidate| step?(schema, candidate, part.name, crossed) }
+      return if schema.node_types_for(node_type).any? { |candidate| step?(schema, candidate, part.name) }
       raise AnyNodeTypeAttributeError.new(part.position, part.name, schema.attribute_names) unless node_type
 
       raise UnknownAttributeError.new(part.position, node_type.keyword, part.name, node_type.attribute_names)
     end
 
-    private def step?(
-      schema : Domain::Schema,
-      node_type : Domain::NodeType,
-      name : String,
-      crossed : Syntax::Combinator?,
-    ) : Bool
+    private def step?(schema : Domain::Schema, node_type : Domain::NodeType, name : String) : Bool
       return true if node_type.field(name)
-      return false unless crossed
 
       !schema.parent(node_type, name).nil?
     end

@@ -10,7 +10,7 @@
 @require "../actions";
 
 // waits for: map and target rules, content, positions, :not(), :has(), :is(),
-// :target-not(), attr()'s of, selected values
+// :target-not()
 // @source !theme {
 //   :root {
 //     l:
@@ -93,7 +93,7 @@
 //   }
 // }
 
-// waits for: map and target rules, content, selected values, a method's
+// waits for: map and target rules, content, a method's
 // ui-action (above)
 // /* a form page's title gets a back button for its own method, labeled Back,
 //    redirecting back; the method's alias named back stands in for it, as

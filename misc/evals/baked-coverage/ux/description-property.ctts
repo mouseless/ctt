@@ -14,7 +14,7 @@
   }
 }
 
-// waits for: map and target rules, content, selected values, the text
+// waits for: map and target rules, content, the text
 // functions, !default
 // @source !theme {
 //   property.ui-description { l: "dialog-label" title(attr(name)); }

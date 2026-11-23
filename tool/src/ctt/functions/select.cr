@@ -1,9 +1,8 @@
 require "./function"
 
 module Ctt::Functions
-  struct Select < NodeFunction
-    NAME          = "select"
-    GIVING_VALUES = "select() giving values"
+  struct Select < ReadingFunction
+    NAME = "select"
 
     def arguments : Range(Int32, Int32)
       0..0
@@ -13,21 +12,24 @@ module Ctt::Functions
       [] of String
     end
 
-    def check(call : Syntax::Value, selectors : Transforming::SelectorChecker) : Nil
-      call.selectors.each do |selector|
-        selectors.check_selector(selector)
-        raise Diagnostics::NotSupportedError.new(call.position, GIVING_VALUES) if selectors.gives_values?(selector)
-      end
+    def check(call : Syntax::Value, checking : Checking) : Nil
+      call.selectors.each { |selector| checking.selectors.check_selector(selector) }
     end
 
-    def nodes(call : Syntax::Value, scope : Domain::Node, ampersand : Domain::Node) : Array(Domain::Node)
-      call.selectors.flat_map do |selector|
-        from = selector.compounds.any?(&.ampersand) ? ampersand : scope
-        found = [] of Domain::Node
-        from.each_descendant { |node| found << node if node.attached? && selector.matches?(node, from) }
+    def given(call : Syntax::Value, checking : Checking) : Given?
+      givens = call.selectors.map { |selector| Ending.new(selector).given(checking.selectors) }
+      values = givens.compact_map(&.values)
+      node = givens.compact_map(&.node).first?
 
-        found
-      end.uniq!.sort_by!(&.index)
+      Given.new(node, values.empty? ? nil : values.flatten.uniq, GivenShape::List, givens.any?(&.either))
+    end
+
+    def evaluate(call : Syntax::Value, context : Context) : Result
+      values = [] of JSON::Any
+      nodes = [] of Domain::Node
+      call.selectors.each { |selector| Ending.new(selector).reach(context, values, nodes) }
+
+      Result.new(JSON::Any.new(values), nodes.uniq.sort_by!(&.index))
     end
   end
 end

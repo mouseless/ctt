@@ -23,7 +23,7 @@
   //   api-action: auto;
   // }
 
-  // waits for: attr()'s of, the text functions
+  // waits for: the text functions
   // /* EntityInitializerIsPostConvention: configures what +30 added */
   // type.entity method.initializer > api-action !infra {
   //   http-method: "POST";

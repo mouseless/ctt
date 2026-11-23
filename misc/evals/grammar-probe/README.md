@@ -204,7 +204,7 @@ rule.
 | `parameter::method -> method > parameter`       | yes   | `->` crosses the parent, as a ref                                     |
 | `parameter::method parameter`                   | no    | it parses, but a space never walks the parent: `no-hit`, matching     |
 |                                                 |       | nothing                                                               |
-| `remove(select(> method::name))`                | no    | a `select()` giving values isn't built, `not-supported`               |
+| `remove(select(> method::name))`                | yes   | `select()` on `::x` gives values, which `remove()` takes out          |
 
 ## Answer key for F
 

@@ -1,0 +1,49 @@
+/* CASE: `select()` gives `::x` values, entry values, or child nodes by ID. */
+
+@import source schema "../../source.schema.json";
+
+@source schema {
+  parent {
+    codes: string*;
+    single: string?;
+    unmatched: string?;
+    texts: string#;
+    entry: string?;
+    entries: string*;
+    aliases: string*;
+    by-id: ref(child)*;
+    held: ref(child)*;
+  }
+
+  child {
+    code: string?;
+    boss: ref(parent)?;
+  }
+}
+
+@source tree {
+  "parents": [
+    {
+      "id": "Parent",
+      "texts": { "k": "Key" },
+      "aliases": ["a", "x"],
+      "children": [
+        { "id": "A", "code": "a" },
+        { "id": "B" },
+        { "id": "C", "code": "c" }
+      ]
+    }
+  ]
+}
+
+@source {
+  parent { codes: select(> child::code); }        /* a and c: B has no code */
+  parent { single: select(> child#a::code); }     /* one value where one goes */
+  parent { unmatched: select(> child#b::code); }  /* none: B has no code */
+  parent { entry: select(::texts > #k); }         /* the entry's value */
+  parent { entries: select(> #k); }               /* an entry reached from its node */
+  parent { aliases: remove(select(> child::code)); }   /* a out, x stays */
+  parent { by-id: select(> #a); }                 /* a child node, by its ID */
+  parent { held: select(::children); }            /* ::x holding nodes gives them */
+  child { boss: select(::parent); }               /* its parent, a shadow attribute */
+}

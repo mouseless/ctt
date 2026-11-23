@@ -1,6 +1,6 @@
 require "./spec_helper"
 
-BUILT_FUNCTIONS = Ctt::Functions::LISTS.keys + Ctt::Functions::NODES.keys + Ctt::Functions::VALUES.keys
+BUILT_FUNCTIONS = Ctt::Functions::FUNCTIONS.keys
 
 def call_with(name : String, count : Int32) : Ctt::Syntax::Value
   position = Ctt::Position.new("main.ctts", 1, 1)

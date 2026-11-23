@@ -16,7 +16,7 @@
 //   simple-page::contents > content:type::content { content: fieldset; }
 // }
 
-// waits for: map and target rules, rel(), custom properties, attr()'s of, the
+// waits for: map and target rules, rel(), custom properties, the
 // list functions, !default
 // /* a field's content shows its property's type (theme/theme.ctts), so the
 //    field passes its property's prop down */

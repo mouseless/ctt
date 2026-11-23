@@ -1,0 +1,39 @@
+/* CASE: `first()` and `last()` pick one of a list's items. */
+
+@import source schema "../../source.schema.json";
+
+@source schema {
+  parent {
+    aliases: string*;
+    first-alias: string?;
+    last-alias: string?;
+    fallback: string?;
+    first-code: string?;
+    last-child: ref(child)?;
+    texts: string#;
+    last-text: string?;
+  }
+
+  child { code: string?; }
+}
+
+@source tree {
+  "parents": [
+    {
+      "id": "Full",
+      "aliases": ["a", "b"],
+      "texts": { "k": "x", "m": "y" },
+      "children": [{ "id": "A", "code": "a1" }, { "id": "B", "code": "b1" }]
+    },
+    { "id": "Empty" }
+  ]
+}
+
+@source {
+  parent { first-alias: first(attr(aliases)); }          /* a; none on Empty */
+  parent { last-alias: last(attr(aliases)); }            /* b */
+  parent { fallback: first(attr(aliases), attr(id)); }   /* a; Empty's ID, the default */
+  parent { first-code: first(select(> child::code)); }   /* values a select gives */
+  parent { last-child: last(select(> child)); }          /* a node, into a ref */
+  parent { last-text: last(attr(texts)); }               /* a hash's values, as a list */
+}

@@ -1,0 +1,34 @@
+/* CASE: `select()` giving what an attribute can't take fails running. */
+
+@import source schema "../../source.schema.json";
+
+@source schema {
+  parent {
+    note: string?;
+    title: string?;
+    label: string?;
+    texts: string#;
+    labels: string#;
+    targets: ref(child)*;
+  }
+
+  child { code: string?; }
+}
+
+@source tree {
+  "parents": [
+    {
+      "id": "Parent",
+      "texts": { "k": "x" },
+      "labels": { "k": "y" },
+      "children": [{ "id": "A", "code": "a" }, { "id": "B", "code": "b" }]
+    }
+  ]
+}
+
+@source {
+  parent { note: select(> child::code); }   /* a and b */
+  parent { title: select(> #k); }           /* k in texts and in labels */
+  parent { label: select(> #a); }           /* A is a child node */
+  parent { targets: select(> #k); }         /* k is an entry */
+}

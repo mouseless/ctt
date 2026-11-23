@@ -18,7 +18,7 @@
   // type..list-property property.ui-data:not(.list-of) > ui-data { label: none; }
 }
 
-// waits for: map and target rules, rel(), content, :not(), attr()'s of, the
+// waits for: map and target rules, rel(), content, :not(), the
 // text and list functions
 // @target !theme {
 //   data-panel:method[return-type..list-property]::content {

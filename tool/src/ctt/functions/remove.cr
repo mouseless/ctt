@@ -15,7 +15,7 @@ module Ctt::Functions
     def check(
       declaration : Syntax::Declaration,
       items : Array(String)?,
-      selectors : Transforming::SelectorChecker,
+      checking : Checking,
       nodes : Bool = false,
     ) : Nil
       call = declaration.value
@@ -24,27 +24,11 @@ module Ctt::Functions
         Transforming::ValueChecker.quoted(argument)
         next Transforming::ValueChecker.check(declaration, argument, items) unless argument.kind.call?
 
-        Functions.check_nodes(argument, selectors)
-        given = foreign(argument, items, selectors, nodes) || next
+        Functions.check(argument, checking)
+        given = Functions.given(argument, checking) || next
 
-        raise Transforming::TypeMismatchError.new(argument.position, declaration.property, items, given)
+        Transforming::Takes.check_items(declaration, argument, given, items, nodes)
       end
-    end
-
-    private def foreign(
-      call : Syntax::Value,
-      items : Array(String),
-      selectors : Transforming::SelectorChecker,
-      nodes : Bool,
-    ) : String?
-      named = call.selectors.compact_map { |selector| selectors.node_type_of(selector).try(&.keyword) }
-      given = nodes ? named.find { |keyword| !items.includes?(keyword) } : named.first? || "node"
-
-      given.try { |keyword| Domain::Naming.article(keyword) }
-    end
-
-    def nodes(call : Syntax::Value, scope : Domain::Node, ampersand : Domain::Node) : Array(Domain::Node)
-      call.args.flat_map { |argument| Functions.nodes(argument, scope, ampersand) }
     end
 
     def apply(held : Array(JSON::Any)?, values : Array(JSON::Any)) : JSON::Any?

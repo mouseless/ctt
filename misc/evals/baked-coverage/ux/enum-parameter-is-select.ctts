@@ -23,8 +23,7 @@
 //   }
 // }
 
-// waits for: map and target rules, :is(), attr()'s of, the text and list
-// functions
+// waits for: map and target rules, :is(), the text functions
 // /* a required enum in the query or route defaults to its first value */
 // @target !theme {
 //   input:parameter.required[parameter-type[is-enum]]:is(.api-parameter([from="query"]), .api-parameter([from="route"])) !+20 {

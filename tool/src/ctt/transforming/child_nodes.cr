@@ -22,10 +22,17 @@ module Ctt::Transforming
       selectors : SelectorChecker,
     ) : Nil
       value = declaration.value
-      if value.kind.call?
-        function = Functions.list(value) || Functions.unbuilt(value)
+      checking = Functions::Checking.new(nil, selectors)
+      if Functions.reading?(value)
+        Functions.check(value, checking)
 
-        return function.check(declaration, list ? [child.keyword] : nil, selectors, nodes: true)
+        return Takes.check_child_nodes(declaration, value, child, Functions.given(value, checking))
+      end
+
+      if value.kind.call?
+        function = Functions.checked_list(value) || Functions.unbuilt(value)
+
+        return function.check(declaration, list ? [child.keyword] : nil, checking, nodes: true)
       end
 
       declaration.values.each { |each| check_key(each, child, declaration.property) }
@@ -171,7 +178,7 @@ module Ctt::Transforming
       key = key_of(entry) || return nil
       return key.text unless key.kind.call?
 
-      Functions.key(key, node, state.earlier) || Functions.key_error(key, node, state.earlier)
+      Functions.key(key, Functions::Context.new(node, node, state.earlier))
     end
 
     private def self.key_of(entry : Syntax::Value) : Syntax::Value?
@@ -179,7 +186,8 @@ module Ctt::Transforming
     end
 
     private def self.remove(step : Step, node : Domain::Node, field : String, state : RunState) : Nil
-      taken = node.items(field) & Functions::Remove.new.nodes(step.declaration.value, node, step.rule.ampersand(node))
+      context = Functions::Context.new(node, step.rule.ampersand(node), state.earlier)
+      taken = node.items(field) & Functions.evaluate(step.declaration.value, context).nodes
       drop(taken, state)
 
       state.trace.record(node, step, Output::Explainer::VERB_REMOVED, unchanged: taken.empty?)
