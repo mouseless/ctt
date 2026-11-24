@@ -8,12 +8,12 @@ module Ctt::Functions
       1..1
     end
 
-    def check(call : Syntax::Value, checking : Checking) : Nil
+    def check(call : Declarations::Value, checking : Checking) : Nil
       name = call.args.first
       names = checking.customs.names
       return if names.includes?(name.text)
 
-      raise UnknownCustomPropertyError.new(name.position, name.text, names)
+      raise UnknownCustomAttributeError.new(name.position, name.text, names)
     end
 
     def given(call : Syntax::Value, checking : Checking) : Given?
@@ -23,21 +23,29 @@ module Ctt::Functions
 
       values = setting.values
       if values.first.kind.entry?
-        held = values.compact_map { |value| Transforming::ValueChecker::LITERALS[value.args.last.kind]? }.uniq
+        held = values.compact_map { |value| Attributes::DataType.literal(value.args.last.kind) }.uniq
 
         return Given.new(values: held, shape: GivenShape::Hash)
       end
 
-      types = values.compact_map { |value| Transforming::ValueChecker::LITERALS[value.kind]? }.uniq
+      types = values.compact_map { |value| Attributes::DataType.literal(value.kind) }.uniq
       single = values.size == 1 && !values.first.kind.empty?
       return Given.new(values: types, shape: GivenShape::List, several: values.size > 1) unless single
 
       Given.values(types)
     end
 
+    def attribute_read(call : Syntax::Value) : Syntax::Value?
+      call.args.first
+    end
+
+    def reads_inherited? : Bool
+      true
+    end
+
     def evaluate(call : Syntax::Value, context : Context) : Result
       name = call.args.first.text
-      node = context.node.as(Domain::Node?)
+      node = context.node.as(Trees::Node?)
       while node
         node.custom[name]?.try { |value| return found(value) }
         node = node.owner

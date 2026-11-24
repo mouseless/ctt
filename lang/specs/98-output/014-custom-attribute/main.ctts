@@ -1,0 +1,27 @@
+/* CASE: A custom attribute's answer says where it comes from. */
+
+@config {
+  --base: "Base";
+}
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    children: child*;
+  }
+
+  child { id: string; }
+}
+
+@source tree {
+  "parents": [
+    { "id": "P", "children": [{ "id": "C" }] }
+  ]
+}
+
+@source {
+  parent { --page: "Orders"; }
+  :root { --site: "S"; }
+}

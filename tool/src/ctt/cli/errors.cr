@@ -32,7 +32,7 @@ module Ctt
       message: "help topic '#{topic}' is for people; agents read 'cttt help language', " \
                "and 'cttt help unbuilt' for what isn't built yet"
     plain_error UnknownTopicError, UsageError, topic : String, names : Array(String),
-      message: "unknown help topic '#{topic}'#{Diagnostics::Hint.for(topic, names)}"
+      message: "unknown help topic '#{topic}'#{topic.naming.hint(names)}"
 
     plain_error UnsupportedError, Exception, name : String, message: "error: '#{name}' is not supported yet"
     located_error WriteFailedError, path : String, reason : String, message: "can't write '#{path}': #{reason}"

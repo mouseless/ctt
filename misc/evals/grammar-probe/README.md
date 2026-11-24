@@ -237,7 +237,7 @@ rule.
 | `first(attr(codes), none)`                      | yes   | `none` as the default                                                 |
 | `key(first(select(::texts > #a)))`              | yes   | `select()` on an entry gives the entry, its key kept                  |
 | `texts: select(::texts > #a);`                  | yes   | entries where entries go, keys kept                                   |
-| `--page: attr(name);`, then `var(--page)`       | yes   | a custom property, read on the node and below                         |
+| `--page: attr(name);`, then `var(--page)`       | yes   | a custom attribute, read on the node and below                        |
 | `type !global +5`                               | no    | a global order takes an anchor, a `syntax-error`                      |
 | `!global max` holding `copy: "x" !+5;`          | no    | an order inside a global one is global too, `invalid-order`           |
 | `type > * { content: "a" "b"; }`                | yes   | `>` from a node reaches its hashes' entries too                       |
@@ -299,7 +299,7 @@ its `codes` too.
 > - Total tokens of the first eight runs: 56,694, 88,685, 79,500, 71,654,
 >   74,730, 74,074, 58,857 and 66,373.
 > - From 2026-11-24, B3 asks seven more: `none` as a default, `select()`
->   keeping an entry, entries where entries go, a custom property, a global
+>   keeping an entry, entries where entries go, a custom attribute, a global
 >   order without an anchor, an order inside a global one, and `> *` reaching
 >   entries; F sets a title in `@config` and reads it with `var()`.
 > - From 2026-11-23, B3 asks six more: two tiers in an order, a one-item list where

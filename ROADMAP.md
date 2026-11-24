@@ -22,7 +22,7 @@ What the domain and REST sheets lean on most ([selector.md](lang/selector.md)):
   (`[id$=(var(--command-suffix))]`)
 - `:source-type()` on target nodes (`button:method`)
 - `#(expr)`, the computed `#name`, a list matching any of its items: the coding
-  styles' name options read a custom property through it
+  styles' name options read a custom attribute through it
   (`method#(var(--initializer-names))`)
 - `:scope`, `~` (on source nodes only), and a list's positions:
   `::x(...)`, `:first-child`, `:nth-child(n of S)` and the rest, on a node too
@@ -173,7 +173,7 @@ playground's `*.page.json` and `locale.*.json` (baked's
 
 - make `lang/specs/80-locale` pass, the locale as baked writes it, and take it
   out of `IGNORED_FIXTURES`; the last item it needs, it also waits for the
-  earlier ones' text functions, `select()` in values, custom properties,
+  earlier ones' text functions, `select()` in values, custom attributes,
   `:root`, `#(...)` and export rules
 
 ## ctt: Target Selectors

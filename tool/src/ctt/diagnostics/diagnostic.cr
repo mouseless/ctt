@@ -1,5 +1,11 @@
 module Ctt::Diagnostics
-  record Diagnostic, code : String?, file : String, line : Int32?, column : Int32?, severity : String, problem : String,
+  record Diagnostic,
+    code : String?,
+    file : String,
+    line : Int32?,
+    column : Int32?,
+    severity : String,
+    problem : String,
     hint : NextStep? = nil do
     SEVERITY_ERROR   = "error"
     SEVERITY_WARNING = "warning"
@@ -27,7 +33,7 @@ module Ctt::Diagnostics
     end
 
     def hint_text : String?
-      hint.try { |step| Output::NextStepText.render(step) }
+      hint.try { |step| Output::NextStepText.new(step).to_s }
     end
 
     def location : String

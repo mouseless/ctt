@@ -8,7 +8,7 @@ module Ctt::Functions
       1..2
     end
 
-    def check(call : Syntax::Value, checking : Checking) : Nil
+    def check(call : Declarations::Value, checking : Checking) : Nil
       call.args.each { |argument| Functions.check(argument, checking) }
     end
 
@@ -19,7 +19,7 @@ module Ctt::Functions
       default = call.args[1]?.try { |argument| Functions.given(argument, checking) unless argument.kind.null? }
       return default if default.try(&.reaches_nodes?)
 
-      types = (given.values || Array(String).new) + (default.try(&.values) || Array(String).new)
+      types = (given.values || [] of Attributes::DataType) + (default.try(&.values) || [] of Attributes::DataType)
 
       Given.values(types.uniq, given.shape.entry? ? GivenShape::Entry : GivenShape::Value)
     end

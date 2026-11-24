@@ -14,16 +14,16 @@ module Ctt::Functions
 
     def check(
       declaration : Syntax::Declaration,
+      call : Declarations::Value,
       items : Array(String)?,
       checking : Checking,
       nodes : Bool = false,
     ) : Nil
-      call = declaration.value
       items || raise AppendOnSingleError.new(call.position, declaration.property)
       call.args.each do |argument|
-        Transforming::ValueChecker.quoted(argument)
+        argument.check_quoted
 
-        Transforming::ValueChecker.check(declaration, argument, items)
+        argument.check_literal(declaration, items)
       end
     end
 
@@ -31,8 +31,8 @@ module Ctt::Functions
       JSON::Any.new((held || [] of JSON::Any) + values)
     end
 
-    def change : Transforming::Change
-      Transforming::Change::Add
+    def action : Transforming::Action
+      Transforming::Action::Add
     end
   end
 end

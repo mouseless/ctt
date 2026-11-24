@@ -1,16 +1,19 @@
 module Ctt::Output
-  module NextStepText
-    def self.render(step : Diagnostics::NextStep) : String
-      case step
-      in Question                   then inspect(step)
-      in Diagnostics::AddSearchPath then "add a search path with --lib or CTT_LIB"
+  struct NextStepText
+    def initialize(@step : Diagnostics::NextStep)
+    end
+
+    def to_s(io : IO) : Nil
+      case step = @step
+      in Question                   then io << command(step)
+      in Diagnostics::AddSearchPath then io << "add a search path with --lib or CTT_LIB"
       end
     end
 
-    private def self.inspect(step : Question) : String
-      parts = ["cttt inspect", step.target, step.location ? step.selector : "'#{step.selector}'"]
-      parts << "--id" if step.id
-      parts << "--misses" if step.misses
+    private def command(question : Question) : String
+      parts = ["cttt inspect", question.target, question.location ? question.selector : "'#{question.selector}'"]
+      parts << "--id" if question.id
+      parts << "--misses" if question.misses
 
       parts.join(' ')
     end

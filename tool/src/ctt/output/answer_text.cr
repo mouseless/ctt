@@ -12,8 +12,8 @@ module Ctt::Output
     MARK_WARNING = "!"
     MARK_HAS     = {true => {"+", Colorize::ColorANSI::Green}, false => {"-", Colorize::ColorANSI::Red}}
     MARK_CHANGES = {
-      Transforming::Change::Add    => {"+++", Colorize::ColorANSI::Green},
-      Transforming::Change::Remove => {"---", Colorize::ColorANSI::Red},
+      Transforming::Action::Add    => {"+++", Colorize::ColorANSI::Green},
+      Transforming::Action::Remove => {"---", Colorize::ColorANSI::Red},
     }
 
     ROOT = ":root"
@@ -51,7 +51,7 @@ module Ctt::Output
       note = answer.unreached.try { |why| unreached(why) } || @paint.gray(NOTE_NOTHING)
       text = "#{heading(answer.question.selector)}\n#{LAYOUT_INDENT}#{note}"
       answer.hint.try do |step|
-        return "#{text}\n#{@paint.style(Diagnostics::Diagnostic::HINT, :cyan)} #{NextStepText.render(step)}"
+        return "#{text}\n#{@paint.style(Diagnostics::Diagnostic::HINT, :cyan)} #{NextStepText.new(step)}"
       end
 
       text
@@ -61,7 +61,7 @@ module Ctt::Output
       @paint.style(label, :light_blue)
     end
 
-    private def node_heading(node : Domain::Node) : String
+    private def node_heading(node : Trees::Node) : String
       return heading(ROOT) if node.root?
 
       chain = [node]
@@ -72,22 +72,22 @@ module Ctt::Output
       runs = [{"#{node.node_type.keyword} ", false}]
       chain.each_with_index do |link, index|
         generated = link.id.generated?
-        runs << {Domain::Id::SEPARATOR.to_s, generated} if index > 0
+        runs << {Trees::Id::SEPARATOR.to_s, generated} if index > 0
         runs << {link.shown_id, generated}
       end
 
       @paint.runs(runs) { |text, generated| generated ? @paint.gray(text) : heading(text) }
     end
 
-    private def name_lines(node : Domain::Node, name : NameAnswer, lines : Array(String)) : Nil
+    private def name_lines(node : Trees::Node, name : NameAnswer, lines : Array(String)) : Nil
       sign, color = MARK_HAS[name.has]
       lines << "#{@paint.style(sign, color)}#{LAYOUT_GAP}#{@paint.style(name.name, :magenta)}"
       inherited(name).try { |from| lines << LAYOUT_INDENT * 2 + note({NOTE_INHERITED, false}, {from, true}) }
       previous = nil.as(Position?)
       name.lines.each do |line|
         lines << case line
-        in HistoryLine then line.standing ? LAYOUT_INDENT * 2 + winner(line.entry) : overridden(line.entry)
-        in MissLine    then LAYOUT_INDENT * 2 + miss_line(line, line.rule.position == previous)
+        in Transforming::HistoryLine then line.standing ? LAYOUT_INDENT * 2 + winner(line) : overridden(line)
+        in MissLine                  then LAYOUT_INDENT * 2 + miss_line(line, line.rule.position == previous)
         end
 
         previous = line.as?(MissLine).try(&.rule.position)
@@ -158,7 +158,7 @@ module Ctt::Output
       LAYOUT_MESSAGE + @paint.style(MARK_WARNING, :yellow, bold: true) + LAYOUT_GAP + text
     end
 
-    private def unchanged(entry : Transforming::TraceEntry) : String?
+    private def unchanged(entry : Transforming::HistoryLine) : String?
       warning(@paint.style(NOTE_UNCHANGED, :dark_gray, italic: true)) if entry.unchanged
     end
 
@@ -186,18 +186,18 @@ module Ctt::Output
       active.map { |index| rule.selectors[index].text }.join(LAYOUT_LIST)
     end
 
-    private def marker(entry : Transforming::TraceEntry) : String
-      symbol, color = MARK_CHANGES[entry.change]? || {MARK_EDIT, Colorize::ColorANSI::Yellow}
+    private def marker(entry : Transforming::HistoryLine) : String
+      symbol, color = MARK_CHANGES[entry.action]? || {MARK_EDIT, Colorize::ColorANSI::Yellow}
       value = shown(entry, symbol).try { |text| @paint.style(text, :green) }
 
       [@paint.style(symbol, color), value].compact.join(LAYOUT_GAP)
     end
 
-    private def shown(entry : Transforming::TraceEntry, symbol : String) : String?
+    private def shown(entry : Transforming::HistoryLine, symbol : String) : String?
       entry.written || (entry.value if symbol == MARK_EDIT)
     end
 
-    private def winner(entry : Transforming::TraceEntry) : String
+    private def winner(entry : Transforming::HistoryLine) : String
       parts = [order(entry.order || MARK_INIT), marker(entry)]
       entry.config.try do |at|
         return (parts + [CONFIG, @paint.arrow, @paint.link(@paint.gray(at.to_s), at)]).join(LAYOUT_GAP)
@@ -209,9 +209,9 @@ module Ctt::Output
       [parts.join(LAYOUT_GAP), reason(rule), unchanged(entry)].compact.join('\n')
     end
 
-    private def overridden(entry : Transforming::TraceEntry) : String
+    private def overridden(entry : Transforming::HistoryLine) : String
       rule = entry.rule
-      mark = MARK_CHANGES[entry.change]?.try(&.[0]) || MARK_EDIT
+      mark = MARK_CHANGES[entry.action]?.try(&.[0]) || MARK_EDIT
       symbol = [mark, shown(entry, mark)].compact.join(LAYOUT_GAP)
       return @paint.struck(LAYOUT_INDENT * 2, [{MARK_INIT + LAYOUT_GAP + symbol, nil}]) unless rule
 

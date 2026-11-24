@@ -13,11 +13,11 @@ module Ctt
         return failure unless @reporter.report(result.checks.warnings)
 
         written = Time.instant
-        @writer.write(result, prepared.exports.entries)
+        @writer.write(result, prepared.exports)
         @reporter.timings(project.timings.merge({STAGE_WRITE => Time.instant - written}))
 
         @reporter.done(EXIT_SUCCESS) do
-          @reporter.errors.puts summary(prepared.sheet_count, prepared.exports.entries.size, Time.instant - started)
+          @reporter.errors.puts summary(prepared.sheet_count, prepared.exports.size, Time.instant - started)
         end
       end
 

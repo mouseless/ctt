@@ -14,20 +14,20 @@ module Ctt::Functions
 
     def check(
       declaration : Syntax::Declaration,
+      call : Declarations::Value,
       items : Array(String)?,
       checking : Checking,
       nodes : Bool = false,
     ) : Nil
-      call = declaration.value
       items || raise RemoveOnSingleError.new(call.position, declaration.property)
       call.args.each do |argument|
-        Transforming::ValueChecker.quoted(argument)
-        next Transforming::ValueChecker.check(declaration, argument, items) unless argument.kind.call?
+        argument.check_quoted
+        next argument.check_literal(declaration, items) unless argument.kind.call?
 
         Functions.check(argument, checking)
-        given = Functions.given(argument, checking) || next
+        given = Functions.given(argument.syntax, checking) || next
 
-        Transforming::Takes.check_items(declaration, argument, given, items, nodes)
+        check_items(declaration, argument, given, items, nodes)
       end
     end
 
@@ -35,8 +35,21 @@ module Ctt::Functions
       held.try { |list| JSON::Any.new(list - values) }
     end
 
-    def change : Transforming::Change
-      Transforming::Change::Remove
+    def action : Transforming::Action
+      Transforming::Action::Remove
+    end
+
+    private def check_items(
+      declaration : Syntax::Declaration,
+      call : Declarations::Value,
+      given : Functions::Given,
+      items : Array(String),
+      nodes : Bool,
+    ) : Nil
+      shown = nodes ? given.shown_misfit_nodes(items) : given.shown_misfit_values(items)
+      return unless shown
+
+      raise Attributes::TypeMismatchError.new(call.position, declaration.property, items, shown)
     end
   end
 end

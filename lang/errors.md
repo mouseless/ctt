@@ -765,15 +765,15 @@ A warning, as the rule never sees the value, when a rule reads:
 
 - a mark or a child node that a rule at the same order builds later
 - an attribute that one edits later
-- a custom property that one sets later
+- a custom attribute that one sets later
 
-So is a build, or a custom property, reading an attribute that a configure in
+So is a build, or a custom attribute, reading an attribute that a configure in
 its tier edits, since configures run after the tier's builds, and a custom
 property reading a mark or a child node its tier builds, since it's set before
 them.
 
 It points at the selector, an [`attr()`](function.md#attr)'s attribute, a
-[`var()`](function.md#var)'s name, or a custom property's value, and names the
+[`var()`](function.md#var)'s name, or a custom attribute's value, and names the
 rule giving the value, a block's by its `{`. A [`select()`](function.md#select)
 never warns, on purpose.
 
@@ -796,13 +796,13 @@ never warns, on purpose.
 main.ctts:2:8: warning: reads '.entity', which main.ctts:3:3 marks later at the same order; give one of them an order to say which runs first [reads-later]
 main.ctts:5:17: warning: reads 'path', which main.ctts:4:27 edits after this build, in the configure phase; build it in a later tier [reads-later]
 main.ctts:6:23: warning: reads 'note', which main.ctts:7:3 edits later at the same order; give one of them an order to say which runs first [reads-later]
-main.ctts:8:24: warning: reads 'note', which main.ctts:7:3 edits after this custom property, in the configure phase; set it in a later tier [reads-later]
+main.ctts:8:24: warning: reads 'note', which main.ctts:7:3 edits after this custom attribute, in the configure phase; set it in a later tier [reads-later]
 main.ctts:9:24: warning: reads '--name', which main.ctts:10:3 sets later at the same order; give one of them an order to say which runs first [reads-later]
-main.ctts:11:29: warning: reads 'entity', which main.ctts:3:3 marks after this custom property, in the build phase; set it in a later tier [reads-later]
+main.ctts:11:29: warning: reads 'entity', which main.ctts:3:3 marks after this custom attribute, in the build phase; set it in a later tier [reads-later]
 ```
 
 Give the reading rule a later order to see the write, or an earlier one when
-reading first is the intent; for a build or a custom property reading a
+reading first is the intent; for a build or a custom attribute reading a
 configure, a later tier ([Layer](layer.md#run-flow)):
 
 ```css
@@ -1136,9 +1136,9 @@ class { note: first(attr(aliases)); }
 A value of a type its attribute doesn't take:
 
 - given by a rule, `remove()`'s included, a setting, or read from a tree
-- a custom property's, given by `var()`: `@config`'s as the rules are checked,
+- a custom attribute's, given by `var()`: `@config`'s as the rules are checked,
   a rule's as it runs, on each node holding it
-- nodes a call gives to an attribute holding data, or to a custom property,
+- nodes a call gives to an attribute holding data, or to a custom attribute,
   which holds values only
 - JSON given to a single-value attribute neither typed `json` nor a node
 - a node's block given to an attribute holding data
@@ -1271,7 +1271,7 @@ class::note { content: "x"; }
 ## `unknown-name`
 
 An at-rule, a node type, a data type, a tier, a level, a function or a setting
-that nothing defines, or a custom property that no sheet sets. The message names the closest known one, when one is
+that nothing defines, or a custom attribute that no sheet sets. The message names the closest known one, when one is
 close, and for a node type also lists the schema's: its only one, all of a few,
 or the five closest of a schema with more, with how many it has in all.
 
@@ -1307,7 +1307,7 @@ main.ctts:2:18: error: unknown type 'strng'; did you mean 'string'? [unknown-nam
 main.ctts:12:11: error: unknown node type 'clas'; did you mean 'class'? The closest node types are class, card, list, grid and image (7 in all) [unknown-name]
 main.ctts:13:11: error: unknown node type 'slider'; the closest node types are grid, list, class, card and image (7 in all) [unknown-name]
 main.ctts:14:10: error: unknown tier or level 'derive' [unknown-name]
-main.ctts:16:30: error: unknown custom property '--titel'; did you mean '--title'? [unknown-name]
+main.ctts:16:30: error: unknown custom attribute '--titel'; did you mean '--title'? [unknown-name]
 ```
 
 Correct the spelling, or define the name: a node type in a [schema](schema.md),

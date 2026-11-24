@@ -4,53 +4,32 @@ module Ctt::Output
     EMPTIED = {"[]", "null"}
 
     def initialize(
-      @tree : Domain::Tree,
-      @trace : Transforming::Trace,
-      @judged : Transforming::Trace = @trace,
-      @customs = {} of String => Syntax::CustomSetting,
+      @tree : Trees::Tree,
+      @history : Transforming::History,
+      @judged : Transforming::History = @history,
+      @customs = {} of String => Syntax::CustomAttribute,
     )
     end
 
     def inspect(
       question : Question,
-      nodes : Array(Domain::Node),
+      nodes : Array(Trees::Node),
       pseudo : String?,
       limit : Int32 = LIMIT,
       entries : Array(Entry) = [] of Entry,
-      misses_on : Array(Domain::Node)? = nil,
+      misses_on : Array(Trees::Node)? = nil,
     ) : Answer
       asked = pseudo
-      left = limit
-      answers = [] of NodeAnswer
-      nodes.each do |node|
-        return Answer.new(question, answers, stopped: limit) if left <= 0
-
+      answers, stopped = limited(nodes, limit) do |node|
         misses = question.misses && (misses_on.nil? || misses_on.includes?(node))
-        hits = @trace.entries(node).group_by(&.subject).select { |name, _| asked?(name, asked) }
+        hits = @history.entries(node).group_by(&.subject).select { |name, _| asked?(name, asked) }
         names = hits.keys | (asked ? [asked] : [] of String)
         names |= missed_names(node, asked) if misses
-        kept = [] of NameAnswer
-        names.each do |name|
-          if left <= 0
-            answers << NodeAnswer.new(node, kept, misses)
+        found = names.map { |name| answer(node, name, hits[name]? || [] of Transforming::HistoryLine, misses) }
 
-            return Answer.new(question, answers, stopped: limit)
-          end
-
-          found = answer(node, name, hits[name]? || [] of Transforming::TraceEntry, misses)
-          if found.lines.size > left
-            kept << found.copy_with(lines: found.lines.first(left), rules: nil)
-            answers << NodeAnswer.new(node, kept, misses)
-
-            return Answer.new(question, answers, stopped: limit)
-          end
-
-          left -= found.lines.size
-          kept << found
-        end
-
-        answers << NodeAnswer.new(node, kept, misses)
+        {found, misses}
       end
+      return Answer.new(question, answers, stopped: limit) if stopped
 
       entries.group_by(&.node).each do |node, of_node|
         misses = question.misses && (misses_on.nil? || misses_on.includes?(node))
@@ -62,19 +41,21 @@ module Ctt::Output
 
     private def entry_answer(entry : Entry, misses : Bool) : NameAnswer
       node = entry.node
-      touched = @trace.entries(node).select { |traced| Domain::Naming.same?(traced.subject, entry.field) }
-      lines = history(touched.compact_map { |traced| keyed(traced, entry.key) }, false, false)
-      name = "#{Domain::Naming.kebab(entry.field)} > ##{Domain::Naming.selector_name(entry.key)}"
-      has = node.json[entry.field]?.try(&.as_h?).try(&.has_key?(entry.key)) || false
+      touched = @history.entries(node).select do |traced|
+        traced.subject.naming.same?(entry.attribute_key)
+      end
+      lines = history_lines(touched.compact_map { |traced| keyed(traced, entry.key) }, false, false)
+      name = "#{entry.attribute_key.naming.kebab} > ##{entry.key.naming.selector_name}"
+      has = node.json[entry.attribute_key]?.try(&.as_h?).try(&.has_key?(entry.key)) || false
       return NameAnswer.new(name, has, nil, lines, true) unless misses
 
-      rules = @trace.rules.select do |traced|
+      rules = @history.rules.select do |traced|
         traced.rule.tries_node_type?(node) && traced.rule.declarations.any? do |declaration|
-          Domain::Naming.same?(declaration.property, entry.field) && touches?(declaration, entry.key)
+          declaration.property.naming.same?(entry.attribute_key) && touches?(declaration, entry.key)
         end
       end
 
-      missed = rules.flat_map { |traced| misses(traced, node, entry.field) }
+      missed = rules.flat_map { |traced| misses(traced, node, entry.attribute_key) }
 
       NameAnswer.new(name, has, rules.size, merged(lines, missed), true)
     end
@@ -96,7 +77,7 @@ module Ctt::Output
       declaration.values.any? { |value| value.args.first.kind.call? || value.args.first.text == key }
     end
 
-    private def keyed(traced : Transforming::TraceEntry, key : String) : Transforming::TraceEntry?
+    private def keyed(traced : Transforming::HistoryLine, key : String) : Transforming::HistoryLine?
       return nil unless names_key?(traced.rule, key)
 
       value = traced.value.try { |text| JSON.parse(text) } || return traced
@@ -108,95 +89,107 @@ module Ctt::Output
 
     def inspect_rule(
       question : Question,
-      traced : Transforming::TracedRule,
-      nodes : Array(Domain::Node),
+      traced : Transforming::HistoryRule,
+      nodes : Array(Trees::Node),
       limit : Int32 = LIMIT,
-      misses_on : Array(Domain::Node)? = nil,
+      misses_on : Array(Trees::Node)? = nil,
     ) : Answer
+      answers, stopped = limited(nodes, limit) do |node|
+        explained = misses_on.nil? || misses_on.includes?(node)
+        names = given(traced.rule).uniq.select { |name| node.node_type.attribute_key(name) }
+        found = names.map { |name| rule_name(node, name, traced, explained) }.reject(&.lines.empty?)
+
+        {found, explained} unless found.empty?
+      end
+
+      stopped ? Answer.new(question, answers, stopped: limit) : Answer.new(question, answers)
+    end
+
+    private def limited(
+      nodes : Array(Trees::Node),
+      limit : Int32,
+      & : Trees::Node -> {Array(NameAnswer), Bool}?
+    ) : {Array(NodeAnswer), Bool}
       left = limit
       answers = [] of NodeAnswer
       nodes.each do |node|
-        return Answer.new(question, answers, stopped: limit) if left <= 0
+        return {answers, true} if left <= 0
 
-        explained = misses_on.nil? || misses_on.includes?(node)
-        names = given(traced.rule).uniq.select { |name| node.node_type.field(name) }
-        found = names.map { |name| rule_name(node, name, traced, explained) }.reject(&.lines.empty?)
-        next if found.empty?
-
+        found, misses = yield(node) || next
         kept = [] of NameAnswer
         found.each do |answered|
-          if answered.lines.size > left
+          if answered.lines.size > left || left <= 0
             kept << answered.copy_with(lines: answered.lines.first(left), rules: nil) if left > 0
-            answers << NodeAnswer.new(node, kept, explained)
+            answers << NodeAnswer.new(node, kept, misses)
 
-            return Answer.new(question, answers, stopped: limit)
+            return {answers, true}
           end
 
           left -= answered.lines.size
           kept << answered
         end
 
-        answers << NodeAnswer.new(node, kept, explained)
+        answers << NodeAnswer.new(node, kept, misses)
       end
 
-      Answer.new(question, answers)
+      {answers, false}
     end
 
     private def rule_name(
-      node : Domain::Node,
+      node : Trees::Node,
       name : String,
-      traced : Transforming::TracedRule,
+      traced : Transforming::HistoryRule,
       explained : Bool,
     ) : NameAnswer
-      entries = @trace.entries(node).select { |entry| Domain::Naming.same?(entry.subject, name) }
-      touched = entries.any? { |entry| entry.rule == traced.rule } ? entries : [] of Transforming::TraceEntry
-      found = answer(node, name, touched, false)
+      entries = @history.entries(node).select { |entry| entry.subject.naming.same?(name) }
+      found = answer(node, name, entries, false)
+      found = found.copy_with(lines: [] of Line) unless entries.any? { |entry| entry.rule == traced.rule }
       return found unless explained
 
       found.copy_with(lines: merged(found.lines, misses(traced, node, name)))
     end
 
-    private def custom(node : Domain::Node, name : String, entries : Array(Transforming::TraceEntry)) : NameAnswer
-      return NameAnswer.new(name, true, nil, history(entries, false, false), true) unless entries.empty?
+    private def custom(node : Trees::Node, name : String, entries : Array(Transforming::HistoryLine)) : NameAnswer
+      return NameAnswer.new(name, true, nil, history_lines(entries, false, false), true) unless entries.empty?
 
       holder = node.owner
       while holder
         if holder.custom.has_key?(name)
-          held = @trace.entries(holder).select(&.subject.==(name))
+          held = @history.entries(holder).select(&.subject.==(name))
 
-          return NameAnswer.new(name, true, nil, history(held, false, false), true, inherited_from: holder)
+          return NameAnswer.new(name, true, nil, history_lines(held, false, false), true, inherited_from: holder)
         end
 
         holder = holder.owner
       end
 
       setting = @customs[name]? || return NameAnswer.new(name, false, nil, [] of Line, true)
-      value = Transforming::CustomProperties.json(setting.values).to_json
-      entry = Transforming::TraceEntry.new(Transforming::Change::Edit, name, nil, nil, [0], value,
+      value = Syntax::Value.json(setting.values).to_json
+      entry = Transforming::HistoryLine.new(Transforming::Action::Edit, name, nil, nil, [0], value,
         config: setting.position)
 
-      NameAnswer.new(name, true, nil, [HistoryLine.new(true, entry).as(Line)], true, from_config: true)
+      NameAnswer.new(name, true, nil, [entry.copy_with(standing: true).as(Line)], true, from_config: true)
     end
 
     private def answer(
-      node : Domain::Node,
+      node : Trees::Node,
       name : String,
-      entries : Array(Transforming::TraceEntry),
+      entries : Array(Transforming::HistoryLine),
       misses : Bool,
     ) : NameAnswer
-      return custom(node, name, entries) if Domain::Naming.custom?(name)
+      return custom(node, name, entries) if name.naming.custom?
 
-      field = node.node_type.field(name)
-      unless field
+      attribute = node.node_type.attribute_named(name)
+      unless attribute
         lines = misses ? skipped_for_lacking(node, name) : [] of Line
 
         return NameAnswer.new(name, false, misses ? lines.size : nil, lines, declared: false)
       end
 
-      values = node.node_type.collection?(field)
-      entries = [Transforming::Trace.init(name, node.field(name))].compact if entries.empty?
-      lines = history(entries, values || node.node_type.list?(field), values)
-      edited = !node.node_type.mark?(name) && !node.node_type.node?(name)
+      values = !attribute.collection.single? && !attribute.attribute_type.node_type?
+      entries = [Transforming::History.init(name, node.attribute_value(name))].compact if entries.empty?
+      lines = history_lines(entries, !attribute.collection.single?, values)
+      edited = attribute.attribute_type.data_type? || attribute.attribute_type.ref?
       return NameAnswer.new(name, has?(node, name), nil, lines, edited) unless misses
 
       rules, missed = misses_of(node, name)
@@ -208,34 +201,34 @@ module Ctt::Output
       (lines + missed).each_with_index.to_a.sort_by! { |line, index| {-rank(line), index} }.map(&.[0])
     end
 
-    private def history(entries : Array(Transforming::TraceEntry), list : Bool, values : Bool) : Array(Line)
+    private def history_lines(entries : Array(Transforming::HistoryLine), list : Bool, values : Bool) : Array(Line)
       newest = entries.reverse
       last = list ? newest.index { |entry| last_write?(entry, values) } || newest.size - 1 : 0
 
-      newest.map_with_index { |entry, index| HistoryLine.new(index <= last, entry).as(Line) }
+      newest.map_with_index { |entry, index| entry.copy_with(standing: index <= last).as(Line) }
     end
 
-    private def last_write?(entry : Transforming::TraceEntry, values : Bool) : Bool
-      EMPTIED.includes?(entry.value) || (values && entry.change.edit?)
+    private def last_write?(entry : Transforming::HistoryLine, values : Bool) : Bool
+      EMPTIED.includes?(entry.value) || (values && entry.action.edit?)
     end
 
     private def rank(line : Line) : Int32
       case line
-      in HistoryLine then line.entry.rank
-      in MissLine    then line.rank
+      in Transforming::HistoryLine then line.rank
+      in MissLine                  then line.rank
       end
     end
 
     private def asked?(name : String, asked : String?) : Bool
-      asked.nil? || Domain::Naming.same?(name, asked)
+      asked.nil? || name.naming.same?(asked)
     end
 
-    private def missed_names(node : Domain::Node, asked : String?) : Array(String)
-      given = @trace.rules.flat_map { |traced| given(traced.rule) }
+    private def missed_names(node : Trees::Node, asked : String?) : Array(String)
+      given = @history.rules.flat_map { |traced| given(traced.rule) }
       candidates = given.select { |name| asked?(name, asked) }.uniq
 
       candidates.reject do |name|
-        node.node_type.field(name) ? misses_of(node, name)[1].empty? : skipped_for_lacking(node, name).empty?
+        node.node_type.attribute_key(name) ? misses_of(node, name)[1].empty? : skipped_for_lacking(node, name).empty?
       end
     end
 
@@ -243,29 +236,29 @@ module Ctt::Output
       rule.declarations.map(&.property)
     end
 
-    private def misses_of(node : Domain::Node, name : String) : {Int32, Array(Line)}
-      rules = @trace.rules.select do |traced|
-        given(traced.rule).any? { |own| Domain::Naming.same?(own, name) } && traced.rule.tries_node_type?(node)
+    private def misses_of(node : Trees::Node, name : String) : {Int32, Array(Line)}
+      rules = @history.rules.select do |traced|
+        given(traced.rule).any? { |own| own.naming.same?(name) } && traced.rule.tries_node_type?(node)
       end
 
       {rules.size, rules.flat_map { |traced| misses(traced, node, name) }}
     end
 
-    private def skipped_for_lacking(node : Domain::Node, name : String) : Array(Line)
-      holders = @tree.schema.try(&.node_types.values.select(&.field(name)).map(&.keyword)) || [] of String
+    private def skipped_for_lacking(node : Trees::Node, name : String) : Array(Line)
+      holders = @tree.schema.try(&.node_types.values.select(&.attribute_key(name)).map(&.keyword)) || [] of String
       return [] of Line if holders.empty?
 
-      @trace.rules.compact_map do |traced|
+      @history.rules.compact_map do |traced|
         rule = traced.rule
-        next unless given(rule).any? { |own| Domain::Naming.same?(own, name) }
+        next unless given(rule).any? { |own| own.naming.same?(name) }
         next unless rule.tries_node_type?(node) && rule.matches?(node)
 
         index = rule.selectors.index!(&.matches?(node))
-        MissLine.new(rule, traced.order, [index], elsewhere(name, holders, node), @trace.rank(rule, name)).as(Line)
+        MissLine.new(rule, traced.order, [index], elsewhere(name, holders, node), @history.rank(rule, name)).as(Line)
       end
     end
 
-    private def elsewhere(name : String, holders : Array(String), node : Domain::Node) : Selectors::Miss
+    private def elsewhere(name : String, holders : Array(String), node : Trees::Node) : Selectors::Miss
       miss = Selectors::Miss.new.value(name).text(" is on ")
       holders.each_with_index do |holder, at|
         miss.text(at == holders.size - 1 ? " and " : ", ") if at > 0
@@ -275,17 +268,18 @@ module Ctt::Output
       miss.text(", not ").value(node.node_type.keyword)
     end
 
-    private def misses(traced : Transforming::TracedRule, node : Domain::Node, name : String) : Array(Line)
+    private def misses(traced : Transforming::HistoryRule, node : Trees::Node, name : String) : Array(Line)
       found = @judged.misses(traced.rule, node) || traced.rule.misses(node)
-      rank = @trace.rank(traced.rule, name)
+      rank = @history.rank(traced.rule, name)
 
       found.map { |index, failure| MissLine.new(traced.rule, traced.order, [index], failure, rank).as(Line) }
     end
 
-    private def has?(node : Domain::Node, name : String) : Bool
-      return Selectors::AttributeSelector.truthy?(node, name) if node.node_type.mark?(name)
+    private def has?(node : Trees::Node, name : String) : Bool
+      mark = node.node_type.attribute_named(name).try(&.attribute_type.mark?)
+      return Selectors::AttributeSelector.truthy?(node, name) if mark
 
-      !node.field(name).nil?
+      !node.attribute_value(name).nil?
     end
   end
 end

@@ -74,5 +74,5 @@
   parent#called { children: attr(unset) { first: "skipped"; } }    /* a key giving none makes none */
   parent#called { children: attr(title); }                         /* a call alone keys one */
   parent#called { --kid: "varied"; }
-  parent#called { children: var(--kid); }                          /* a custom property's text too */
+  parent#called { children: var(--kid); }                          /* a custom attribute's text too */
 }

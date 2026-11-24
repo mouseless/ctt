@@ -1,5 +1,9 @@
 module Ctt
-  record Prepared, program : Transforming::Program, tree : Domain::Tree, exports : Loading::Exports, sheet_count : Int32
+  record Prepared,
+    program : Transforming::Program,
+    tree : Trees::Tree,
+    exports : Array(Exports::ExportEntry),
+    sheet_count : Int32
 
   class Project
     ENTRY = "main.ctts"
@@ -34,19 +38,19 @@ module Ctt
       result
     end
 
-    private def configured(bundle : Loading::Bundle) : Hash(String, Syntax::CustomSetting)
+    private def configured(bundle : Sheets::Bundle) : Hash(String, Syntax::CustomAttribute)
       bundle.customs.to_h { |custom| {custom.name, custom} }
     end
 
     def prepare(relative_to : String = Dir.current, with_tree : Bool = true) : Prepared
       started = Time.instant
-      bundle = Loading::Bundle.load(entry, relative_to, libs)
+      bundle = Sheets::Bundle.load(entry, relative_to, libs)
       Errors.fail(bundle.errors, bundle.warnings)
-      settings = Loading::Settings.new(bundle.settings, Path[entry].expand.parent)
-      sources = Loading::Sources.new(bundle.sources, Path[relative_to].expand, libs, settings.source_id)
+      settings = Config::Settings.new(bundle.settings, Path[entry].expand.parent)
+      sources = Imports::Sources.new(bundle.sources, Path[relative_to].expand, libs, settings.source_id)
       schema, tree = sources.load(with_tree)
-      exports = Loading::Exports.new(bundle.exports, settings.out_dir)
-      compiler = Transforming::Compiler.new(bundle, schema, Transforming::Layers.new(bundle.layers), configured(bundle))
+      exports = Exports::ExportEntry.all(bundle.exports, settings.out_dir)
+      compiler = Transforming::Compiler.new(bundle, schema, Layers::Matrix.new(bundle.layers), configured(bundle))
       program = compiler.compile
       @timings[STAGE_PARSE] = bundle.parse_time
       @timings[STAGE_PREPARE] = Time.instant - started - bundle.parse_time

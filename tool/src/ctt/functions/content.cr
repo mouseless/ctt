@@ -8,32 +8,28 @@ module Ctt::Functions
       0..0
     end
 
-    def check(call : Syntax::Value, checking : Checking) : Nil
+    def check(call : Declarations::Value, checking : Checking) : Nil
     end
 
     def given(call : Syntax::Value, checking : Checking) : Given?
       node_type = checking.node_type
       place = checking.place || return Given.nodes(node_type.try(&.keyword) || Given::NODE)
-      field = node_type.try(&.field(place.attribute)) || return nil
-      linked = node_type.not_nil!.references[field]? || node_type.not_nil!.held(field)
-      return Given.nodes(Domain::Naming.kebab(linked)) if linked
+      attribute = node_type.try(&.attribute_named(place.attribute)) || return nil
+      return Given.read(attribute, checking.schema) unless place.entries && attribute.holds_values?
 
-      types = node_type.not_nil!.declared_types(field)
-      return Given.values(types, GivenShape::Entry) if place.entries
-      return Given.values(types, GivenShape::Hash) if node_type.not_nil!.hash?(field)
-      return Given.values(types, GivenShape::List) if node_type.not_nil!.collection?(field)
-
-      Given.values(types)
+      Given.values(attribute.data_types, GivenShape::Entry)
     end
 
     def evaluate(call : Syntax::Value, context : Context) : Result
       context.entry.try { |entry| return Result.new(entry[1], entry: entry) }
       place = context.place || return Result.new(nodes: [context.node])
       node = context.node
-      field = node.node_type.field(place)
-      return Result.new(nodes: node.related(place)) unless field && node.node_type.holds_values?(field)
+      attribute = node.node_type.attribute_named(place)
+      return Result.new(nodes: node.related(place)) unless attribute && attribute.holds_values?
 
-      value = field && context.earlier.has_key?({node, field}) ? context.earlier[{node, field}] : node.field(place)
+      attribute_key = attribute.key
+      earlier = context.earlier
+      value = earlier.has_key?({node, attribute_key}) ? earlier[{node, attribute_key}] : node.attribute_value(place)
 
       Result.new(value.try { |held| held unless held.raw.nil? })
     end

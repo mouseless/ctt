@@ -159,7 +159,7 @@ describe "cttt run" do
     actual.errors.should match(/\Aran 1 sheet into 0 files in \d+\.\d ms#{nothing}\n\z/)
   end
 
-  it "writes inside an out-dir relative to its sheet, with no custom property" do
+  it "writes inside an out-dir relative to its sheet, with no custom attribute" do
     cwd = project_with(<<-SHEET)
       @require "./sheets/config";
 

@@ -22,7 +22,7 @@ module Ctt
       end
 
       def shown(path : String) : String
-        Loading::Paths.shown(Path[path], Path[@cwd])
+        Path[path].shown_from(Path[@cwd])
       end
 
       private def search_paths(libs : Array(String)) : Array(Path)

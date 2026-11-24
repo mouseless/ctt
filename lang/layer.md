@@ -212,7 +212,7 @@ node's included, `class.entity([rank])`:
 }
 ```
 
-A [custom property](function.md#var) has no phase: it's set before its tier's
+A [custom attribute](function.md#var) has no phase: it's set before its tier's
 builds, read or not, so both phases see it, and it reads what earlier tiers
 left, never a mark its own tier builds nor a value it configures; one reading
 either [warns](errors.md#reads-later):
@@ -255,7 +255,7 @@ Every declaration in a [pass](transformation.md) sorts into one list, by its
 
 An order places a declaration by tier, then [phase](#phases), then level: each
 tier builds, then configures, before the next tier starts, and each phase runs
-its levels in turn. A custom property has no phase, and sorts before its tier's
+its levels in turn. A custom attribute has no phase, and sorts before its tier's
 builds:
 
 ```text
@@ -281,7 +281,7 @@ builds:
 ╭────────────────────────────────────────────────╯
 ╰─▶ !global max
 
-╌ set ╌   custom properties, before the phases: not a phase itself
+╌ set ╌   custom attributes, before the phases: not a phase itself
 ─ build   marks, child nodes, refs and relations
 ─ config  the configure phase: primitives
 ▼         a tier's levels, in order

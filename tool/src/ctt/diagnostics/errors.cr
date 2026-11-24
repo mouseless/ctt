@@ -27,4 +27,8 @@ module Ctt::Diagnostics
   sheet_error NotSupportedError, what : String, message: "'#{what}' is not supported yet"
 
   located_error TreeError, problem : String, message: problem
+
+  abstract class UnbuiltError < Error
+    CODE = "not-supported"
+  end
 end

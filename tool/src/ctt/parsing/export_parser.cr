@@ -7,12 +7,12 @@ module Ctt::Parsing
     include TokenNonterminals
 
     def parse : Array(Syntax::Export)
-      @parsers.trees.parse { |at_rule, at| parse_tree(at_rule, at) }
+      @parsers.trees.parse { |at_rule, at, tree| parse_tree(at_rule, at, tree) }
     end
 
-    private def parse_tree(at_rule : Token, at : Position) : Array(Syntax::Export)
+    private def parse_tree(at_rule : Token, at : Position, tree : Syntax::TreeName) : Array(Syntax::Export)
       parse_exports(at).compact_map do |kind, path|
-        next Syntax::Export.new(TREE_SOURCE, path) if kind == FILE_TREE
+        next Syntax::Export.new(tree, path) if kind.tree?
 
         recovery.keeping do
           raise Diagnostics::NotSupportedError.new(at, "#{at_rule.text} #{TREE_SOURCE} #{FILE_SCHEMA}")
@@ -20,7 +20,7 @@ module Ctt::Parsing
       end
     end
 
-    private def parse_exports(start : Position) : Array({String, Syntax::SettingValue})
+    private def parse_exports(start : Position) : Array({Syntax::FileKind, Syntax::SettingValue})
       unless cursor.current.kind.left_brace?
         return [parse_entry(start) { recovery.keeping { cursor.expect(TokenKind::Semicolon) } }].compact
       end
@@ -30,7 +30,11 @@ module Ctt::Parsing
       end.compact
     end
 
-    private def parse_entry(start : Position, assigned : Bool = false, & : -> _) : {String, Syntax::SettingValue}?
+    private def parse_entry(
+      start : Position,
+      assigned : Bool = false,
+      & : -> _
+    ) : {Syntax::FileKind, Syntax::SettingValue}?
       kind = read_file_kind
       if cursor.current.kind.left_brace?
         cursor.skip_block(cursor.advance)
@@ -44,7 +48,7 @@ module Ctt::Parsing
       path = read_out_path
       yield
 
-      {kind.text, path}
+      {Syntax::FileKind.parse(kind.text), path}
     end
 
     private def read_out_path : Syntax::SettingValue
@@ -54,7 +58,7 @@ module Ctt::Parsing
       recovery.keeping do
         raise ExportPathOutsideError.new(path.position, text) if text.starts_with?('/') || steps.includes?("..")
         raise ExportPathDotError.new(path.position, text, steps.first == ".") if steps.includes?(".")
-        raise ExportPathGlobError.new(path.position, text) if Loading::Paths.glob?(text)
+        raise ExportPathGlobError.new(path.position, text) if Sheets::SheetPath.glob?(text)
         raise ExportPathFileError.new(path.position, text) if steps.last.empty?
         raise ExportPathEmptyPartError.new(path.position, text) if steps.includes?("")
       end

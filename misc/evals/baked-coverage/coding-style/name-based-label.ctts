@@ -3,7 +3,7 @@
 @require "../abstractions";
 @require "../layers";
 
-// waits for: !default on a custom property
+// waits for: !default on a custom attribute
 // @config {
 //   --label-names: "Display", "Label", "Name", "Title" !default;
 // }

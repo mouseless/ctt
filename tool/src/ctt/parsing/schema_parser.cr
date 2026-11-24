@@ -16,7 +16,8 @@ module Ctt::Parsing
         return nil
       end
 
-      Syntax::Source.new(FILE_SCHEMA, at_rule.position, nil, nil, @parsers.schema_block.parse)
+      block = @parsers.schema_block.parse
+      Syntax::Source.new(Syntax::TreeName::Source, Syntax::FileKind::Schema, at_rule.position, nil, nil, block)
     end
   end
 end

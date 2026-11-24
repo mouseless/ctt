@@ -6,9 +6,13 @@ module Ctt::Syntax
   record Child
   record Cross
 
-  record Compound, simple_selectors : Array(Selectors::SimpleSelector), position : Position,
-    pseudo_node : PseudoNode? = nil, combinator : Combinator = Descendant.new, ampersand : Position? = nil do
-    def matches?(node : Domain::Node) : Bool
+  record Compound,
+    simple_selectors : Array(Selectors::SimpleSelector),
+    position : Position,
+    pseudo_node : PseudoNode? = nil,
+    combinator : Combinator = Descendant.new,
+    ampersand : Position? = nil do
+    def matches?(node : Trees::Node) : Bool
       simple_selectors.all?(&.matches?(node))
     end
 
@@ -24,7 +28,7 @@ module Ctt::Syntax
       simple_selectors.each { |simple_selector| return simple_selector if simple_selector.is_a?(T) }
     end
 
-    def failed_simple_selector(node : Domain::Node) : Selectors::SimpleSelector?
+    def failed_simple_selector(node : Trees::Node) : Selectors::SimpleSelector?
       simple_selectors.find { |simple_selector| !simple_selector.matches?(node) }
     end
 

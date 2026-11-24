@@ -22,19 +22,19 @@ module Ctt::Selectors
       super(name, position)
     end
 
-    def matches?(node : Domain::Node) : Bool
+    def matches?(node : Trees::Node) : Bool
       node.related(name).any? { |target| simple_selectors.all?(&.matches?(target)) }
     end
 
-    def failure(node : Domain::Node) : Miss
+    def failure(node : Trees::Node) : Miss
       explain(Miss.new.text("expected ").value(to_s), nil, node)
     end
 
-    def tested(miss : Miss, held : String, node : Domain::Node) : Miss
+    def tested(miss : Miss, held : String, node : Trees::Node) : Miss
       explain(miss, held, node)
     end
 
-    private def explain(miss : Miss, held : String?, node : Domain::Node) : Miss
+    private def explain(miss : Miss, held : String?, node : Trees::Node) : Miss
       path = held ? "#{held}'s #{name}" : name
       targets = node.related(name)
       return miss.text(" but #{held ? "its #{held}" : "it"} has no #{name}") if targets.empty?

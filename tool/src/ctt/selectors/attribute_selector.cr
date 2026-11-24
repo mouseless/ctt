@@ -23,7 +23,7 @@ module Ctt::Selectors
       @expected_json = @expected.try(&.to_json_any)
     end
 
-    def matches?(node : Domain::Node) : Bool
+    def matches?(node : Trees::Node) : Bool
       actual = value(node)
       expected = self.expected
       expected_json = @expected_json
@@ -39,23 +39,23 @@ module Ctt::Selectors
       end
     end
 
-    def failure(node : Domain::Node) : Miss
+    def failure(node : Trees::Node) : Miss
       actual = value(node)
 
       Miss.new.text("expected ").value(to_s).text(" but #{name} is ").value(actual ? actual.to_json : "missing")
     end
 
-    def tested(miss : Miss, held : String, node : Domain::Node) : Miss
+    def tested(miss : Miss, held : String, node : Trees::Node) : Miss
       actual = value(node)
       return miss.text(" but its #{held}'s #{name} is ").value("missing") unless actual
 
       miss.text(" but its #{held} has ").value("#{name}=#{actual.to_json}")
     end
 
-    private def value(node : Domain::Node) : JSON::Any?
+    private def value(node : Trees::Node) : JSON::Any?
       return JSON::Any.new(node.id.text) if node.node_type.id?(name)
 
-      Domain::Naming.field(node.json, name)
+      name.naming.value_in(node.json)
     end
 
     def to_s(io : IO) : Nil
@@ -64,8 +64,8 @@ module Ctt::Selectors
       io << ']'
     end
 
-    def self.truthy?(node : Domain::Node, name : String) : Bool
-      truthy?(node.field(name), node.hash?(name))
+    def self.truthy?(node : Trees::Node, name : String) : Bool
+      truthy?(node.attribute_value(name), node.hash?(name))
     end
 
     def self.truthy?(value : JSON::Any?, hash : Bool = false) : Bool

@@ -3,7 +3,7 @@ module Ctt::Parsing
     Name
     AtKeyword
     Text
-    CustomProperty
+    CustomAttribute
     Number
     LeftBrace
     RightBrace
@@ -38,7 +38,12 @@ module Ctt::Parsing
     EndOfFile
   end
 
-  record Token, kind : TokenKind, text : String, position : Position, spaced : Bool, comment : String?,
+  record Token,
+    kind : TokenKind,
+    text : String,
+    position : Position,
+    spaced : Bool,
+    comment : String?,
     exact : Bool = false do
     def keyword : String?
       text if kind.name? && !exact

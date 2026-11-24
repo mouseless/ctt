@@ -1,6 +1,6 @@
 module Ctt::Transforming
-  record Replay, program : Program, tree : Domain::Tree do
-    def trace(nodes : Array(Domain::Node)) : Trace
+  record Replay, program : Program, tree : Trees::Tree do
+    def history(nodes : Array(Trees::Node)) : History
       program.replay(tree.copy, nodes.map(&.index))
     end
   end
@@ -17,21 +17,25 @@ module Ctt::Transforming
 
     REF_ID_THEN_SELECTOR = /\A([^\s>]+)(\s*>.*|\s.*)\z/m
 
-    getter tree : Domain::Tree
+    getter tree : Trees::Tree
 
     getter checks : RunChecks
 
     def initialize(
-      @tree : Domain::Tree,
-      @trace : Trace,
+      @tree : Trees::Tree,
+      @history : History,
       @checks : RunChecks,
       @replay : Replay? = nil,
-      @customs = {} of String => Syntax::CustomSetting,
+      @customs = {} of String => Syntax::CustomAttribute,
     )
     end
 
-    def export(name : String) : JSON::Any?
-      @tree.to_json_any if name == PASS_SOURCE
+    def export(tree : Syntax::TreeName) : JSON::Any?
+      return nil unless tree.source?
+
+      schema = @tree.schema || return JSON::Any.new(@tree.json)
+
+      JSON::Any.new(Exports::TreeExport.new(schema, @tree.nodes).exported(@tree.json, schema.root))
     end
 
     def inspect(question : Output::Question, limit : Int32 = Output::Explainer::LIMIT) : Output::Answer
@@ -39,18 +43,18 @@ module Ctt::Transforming
       raise NotBuiltTargetError.new(PLACE_TARGET, target) unless target == PASS_SOURCE
 
       if at = question.location
-        traced = @trace.rules.find(&.rule.position.==(at)) || raise NoRuleError.new(at)
+        traced = @history.rules.find(&.rule.position.==(at)) || raise NoRuleError.new(at)
         raise NoRuleError.new(at, only_nested: true) if traced.rule.only_nested
 
         reached = @tree.nodes.select { |node| node.attached? && traced.rule.reaches?(node) }
-        return explainer.inspect_rule(question, traced, reached, limit, [] of Domain::Node) unless question.misses
+        return explainer.inspect_rule(question, traced, reached, limit, [] of Trees::Node) unless question.misses
 
         if reached.empty?
           return Output::Answer.new(question, [] of Output::NodeAnswer, unreached: unreached(traced.rule))
         end
 
         explained = misses_on(question, reached)
-        judged = @replay.try(&.trace(explained || reached))
+        judged = @replay.try(&.history(explained || reached))
 
         return explainer(judged).inspect_rule(question, traced, reached, limit, explained)
       end
@@ -60,7 +64,7 @@ module Ctt::Transforming
 
       asked = nodes | entries.map(&.node)
       explained = misses_on(question, asked)
-      judged = @replay.try(&.trace(explained || asked))
+      judged = @replay.try(&.history(explained || asked))
       hinted(explainer(judged).inspect(question, nodes, pseudo, limit, entries, explained))
     end
 
@@ -73,14 +77,14 @@ module Ctt::Transforming
       Output::Unreached.new(attribute: rule.declarations.first.property)
     end
 
-    private def misses_on(question : Output::Question, nodes : Array(Domain::Node)) : Array(Domain::Node)?
+    private def misses_on(question : Output::Question, nodes : Array(Trees::Node)) : Array(Trees::Node)?
       text = question.misses_selector || return nil
-      selector = Parsing::Parser.parse_selector(text, PLACE_MISSES_SELECTOR)
+      selector = parse_selector(text, PLACE_MISSES_SELECTOR)
 
       nodes.select { |node| selector.matches?(node) }
     end
 
-    private def nodes(question : Output::Question) : {String?, Array(Domain::Node), Array(Output::Entry)}
+    private def nodes(question : Output::Question) : {String?, Array(Trees::Node), Array(Output::Entry)}
       if question.id
         ref_id, _, pseudo = question.selector.partition(PSEUDO)
 
@@ -88,7 +92,7 @@ module Ctt::Transforming
       end
 
       selector = begin
-        Parsing::Parser.parse_selector(question.selector, PLACE_SELECTOR)
+        parse_selector(question.selector, PLACE_SELECTOR)
       rescue error : Diagnostics::SheetError
         raise error if by_ref_id(question.selector.partition(PSEUDO)[0]).empty?
 
@@ -107,7 +111,7 @@ module Ctt::Transforming
 
       @tree.nodes.select { |node| node.attached? && ending.owner.matches?(node) }.flat_map do |node|
         entries = [] of Output::Entry
-        ending.each_entry(node) { |field, key, _| entries << Output::Entry.new(node, field, key) }
+        ending.each_entry(node) { |attribute_key, key, _| entries << Output::Entry.new(node, attribute_key, key) }
 
         entries
       end
@@ -136,16 +140,16 @@ module Ctt::Transforming
 
     private def step_hint(question : Output::Question) : Output::Question?
       ref_id, _, pseudo = question.selector.partition(PSEUDO)
-      owner_id, _, attribute = ref_id.rpartition(Domain::Id::SEPARATOR)
+      owner_id, _, attribute = ref_id.rpartition(Trees::Id::SEPARATOR)
       owner = by_ref_id(owner_id).first? || return nil
-      field = owner.node_type.field(attribute) || return nil
-      return nil unless owner.node_type.held(field)
+      held = owner.node_type.attribute_named(attribute) || return nil
+      return nil unless held.attribute_type.node_type?
 
-      step = "#{compounds(owner)}#{PSEUDO}#{Domain::Naming.kebab(field)} > *"
+      step = "#{compounds(owner)}#{PSEUDO}#{held.key.naming.kebab} > *"
       question.copy_with(selector: pseudo.empty? ? step : "#{step}#{PSEUDO}#{pseudo}", id: false)
     end
 
-    private def compounds(node : Domain::Node) : String
+    private def compounds(node : Trees::Node) : String
       own = "#{node.node_type.keyword}##{name(node.id)}"
       owner = node.owner
       return own unless owner && !owner.root?
@@ -153,16 +157,24 @@ module Ctt::Transforming
       "#{compounds(owner)} > #{own}"
     end
 
-    private def name(id : Domain::Id) : String
-      id.generated? ? id.text : Domain::Naming.selector_name(id.text)
+    private def name(id : Trees::Id) : String
+      id.generated? ? id.text : id.text.naming.selector_name
     end
 
-    private def by_ref_id(ref_id : String) : Array(Domain::Node)
+    private def by_ref_id(ref_id : String) : Array(Trees::Node)
       @tree.nodes.select { |node| node.attached? && node.named?(ref_id) }
     end
 
-    private def explainer(judged : Trace? = nil) : Output::Explainer
-      Output::Explainer.new(@tree, @trace, judged || @trace, @customs)
+    private def explainer(judged : History? = nil) : Output::Explainer
+      Output::Explainer.new(@tree, @history, judged || @history, @customs)
+    end
+
+    private def parse_selector(source : String, file : String) : Syntax::Selector
+      tokenizer = Parsing::Tokenizer.new(source, file)
+      parsers = Parsing::ParserRegistry.new(tokenizer.tokens)
+      tokenizer.ended.try { |error| raise error }
+
+      parsers.selector_list.parse_alone
     end
   end
 end

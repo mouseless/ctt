@@ -14,7 +14,7 @@ module Ctt::Parsing
   sheet_error RootBlockError < Diagnostics::SyntaxError,
     message: "'cttl' is the root: its attributes go at the block's top level"
   sheet_error DefaultPlacementError < Diagnostics::SyntaxError,
-    message: "'!default' goes on declarations and custom properties"
+    message: "'!default' goes on declarations and custom attributes"
   sheet_error DoubleAmpersandError, message: "'&' stands once in a selector"
 
   sheet_error ExpectedError < Diagnostics::SyntaxError, expected : String, found : String,
@@ -57,7 +57,7 @@ module Ctt::Parsing
   sheet_error OrderOutOfBoundsError, word : String, global : Bool = false, past_end : Bool = true,
     message: OrderOutOfBoundsError.problem(word, global, past_end) do
     def self.problem(word : String, global : Bool, past_end : Bool) : String
-      bounds = "#{OrderText::OFFSETS.begin} to +#{OrderText::OFFSETS.end}"
+      bounds = "#{Layers::Matrix::OFFSETS.begin} to +#{Layers::Matrix::OFFSETS.end}"
       return "'#{word}' is past the level's bounds, #{bounds}" unless global
       return "'#{word}' goes past absolutemax, the last order of all" if past_end
 
@@ -76,7 +76,7 @@ module Ctt::Parsing
   sheet_error UnclosedStringError < Diagnostics::SyntaxError, message: "unclosed string"
   sheet_error UnexpectedCharacterError, char : Char, message: "unexpected character '#{char}'"
   sheet_error UnknownAtRuleError < Diagnostics::UnknownNameError, name : String, names : Enumerable(String),
-    message: "unknown at-rule '#{name}'#{Diagnostics::Hint.for(name, names)}"
+    message: "unknown at-rule '#{name}'#{name.naming.hint(names)}"
   sheet_error UnknownFunctionError < Diagnostics::UnknownNameError, name : String, names : Enumerable(String),
-    message: "unknown function '#{name}'#{Diagnostics::Hint.for(name, names)}"
+    message: "unknown function '#{name}'#{name.naming.hint(names)}"
 end

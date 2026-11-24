@@ -14,6 +14,12 @@ not another language's conventions.
   its own file, named after it. One-line `record`s and plain enums live in their
   area's file, such as a token record next to its kind enum in `token.cr`.
   `require` loads files, not types.
+- A module holding only static methods (`def self.`) ends in `Helper`,
+  singular, so it's spotted at a glance; a mixin, included by a class, doesn't.
+- A class, struct or record is named after what one instance represents:
+  `Matrix` for one holding the layers' matrix, `CustomAttributes` for one
+  holding every custom attribute. A namespace, a folder, may be plural
+  (`Selectors`).
 - Errors are classes, one per distinct error, holding their own message
   (`raise UnknownExportError.new(position, name)`, never a message built at the
   raise). A folder's errors share its `errors.cr`, in alphabetical order, the
@@ -52,8 +58,9 @@ not another language's conventions.
 - Lines stay within 120 columns. A signature or call that would go over puts one
   argument per line, each ending with a comma, the closing `)` on its own line
   at the opening line's indent, its return type or block after it (`) : Nil`,
-  `) do |x|`); a macro call without parentheses breaks after a comma, its
-  arguments indented once. A chain breaks before the `.`, and a long string
+  `) do |x|`); a macro call without parentheses, a `record` included, is one
+  line or one argument per line, each after the macro's name and comma,
+  indented once. A chain breaks before the `.`, and a long string
   splits with `"..." \`. The formatter keeps all of these but never wraps on its
   own.
 - **Hard rule: no comments in code**, in `src`, `spec` and `bench` alike, not
@@ -76,6 +83,11 @@ Each checked with the compiler.
   `nil`, as a `JSON::Builder` write does; use `if`/`else`.
 - `File.write` creates `0o644` files unless `perm:` says otherwise; pass it
   where the user must be able to overwrite them.
+- `io.puts(object)` writes `object` then a newline, even when its text already
+  ends in one, as a `String`'s doesn't; pass `object.to_s` where it does.
+- A private class method (`private def self.x`) can't be called from an
+  instance method, not even as `self.class.x`; make it a private instance
+  method, or `protected def self.x` called as `self.class.x`.
 - An alias of a union of one abstract parent's subtypes collapses to the parent:
   `is_a?(Named)` with `alias Named = A | B` passes a `C` too, and narrows
   nothing. Write the union inline, `is_a?(A | B)`.

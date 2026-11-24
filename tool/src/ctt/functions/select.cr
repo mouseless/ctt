@@ -8,7 +8,7 @@ module Ctt::Functions
       0..0
     end
 
-    def check(call : Syntax::Value, checking : Checking) : Nil
+    def check(call : Declarations::Value, checking : Checking) : Nil
       call.selectors.each { |selector| checking.selectors.check_selector(selector) }
     end
 
@@ -27,7 +27,7 @@ module Ctt::Functions
       return entries(endings, context) if endings.all?(&.entries?)
 
       values = [] of JSON::Any
-      nodes = [] of Domain::Node
+      nodes = [] of Trees::Node
       endings.each(&.reach(context, values, nodes))
 
       Result.new(JSON::Any.new(values), nodes.uniq.sort_by!(&.index))
@@ -35,7 +35,7 @@ module Ctt::Functions
 
     private def entries(endings : Array(Ending), context : Context) : Result
       pairs = [] of Entry
-      nodes = [] of Domain::Node
+      nodes = [] of Trees::Node
       endings.each(&.reach_entries(context, pairs, nodes))
       nodes = nodes.uniq.sort_by!(&.index)
       keyed = pairs.to_h

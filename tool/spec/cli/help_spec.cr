@@ -123,11 +123,11 @@ describe "cttt help" do
   end
 
   it "lists only the headings when the sections found run past 3,000 characters" do
-    actual = cli(["--agent", "help", "--search", "custom property"], scratch_dir)
+    actual = cli(["--agent", "help", "--search", "custom attribute"], scratch_dir)
 
     actual.code.should eq(0)
     first, *rest = actual.output.lines
-    first.should match(/\A\d+ sections hold 'custom property'; add a word, or open one:\z/)
+    first.should match(/\A\d+ sections hold 'custom attribute'; add a word, or open one:\z/)
     rest.should_not be_empty
     rest.each(&.should(start_with("## ")))
   end

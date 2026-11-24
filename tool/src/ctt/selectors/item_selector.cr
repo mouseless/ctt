@@ -6,11 +6,11 @@ module Ctt::Selectors
       super("", position)
     end
 
-    def matches?(node : Domain::Node) : Bool
+    def matches?(node : Trees::Node) : Bool
       node.item.nil? || node.blocks.includes?(position)
     end
 
-    def failure(node : Domain::Node) : Miss
+    def failure(node : Trees::Node) : Miss
       Miss.new.text("expected the item the block at ").value("#{position.line}:#{position.column}").text(" adds")
     end
 

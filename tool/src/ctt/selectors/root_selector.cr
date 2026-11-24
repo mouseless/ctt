@@ -4,11 +4,11 @@ module Ctt::Selectors
   struct RootSelector < SimpleSelector
     NAME = "root"
 
-    def matches?(node : Domain::Node) : Bool
+    def matches?(node : Trees::Node) : Bool
       node.root?
     end
 
-    def failure(node : Domain::Node) : Miss
+    def failure(node : Trees::Node) : Miss
       Miss.new.text("expected ").value(to_s).text(" but it is ").value(node.node_type.keyword)
     end
 

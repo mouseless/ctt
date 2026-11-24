@@ -368,7 +368,7 @@ row { self: value(content()); }                              /* the row itself, 
 var ── ( ── CUSTOM-NAME ── ) ──▶
 ```
 
-`var(--name)` reads a custom property, as in CSS: a name starting with `--`,
+`var(--name)` reads a custom attribute, as in CSS: a name starting with `--`,
 holding a value, a list or hash entries. A rule sets one on its nodes, e.g.
 `--page-name: attr(id);`, and [`@config`](config.md) on every node.
 

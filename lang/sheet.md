@@ -43,7 +43,7 @@ at-rule's name is close. A typical entry sheet:
 /* other sheets: shared rules, a theme */
 @require "...";
 
-/* settings and custom properties */
+/* settings and custom attributes */
 @config { ... }
 
 /* tiers and levels: which rule runs first */
@@ -233,7 +233,7 @@ class#`orderline` !optional { entity: auto; }   /* finds no OrderLine */
 > A rule must hit a node, else the build [fails](errors.md#no-hit); one meant to
 > miss, as this one, says so with [`!optional`](rule.md#optional-rules).
 
-A custom property's name is a name after `--`, as in CSS, e.g.
+A custom attribute's name is a name after `--`, as in CSS, e.g.
 `--base-namespace`. How a name meets the tree's keys, `ui-route` as `uiRoute`,
 is under [Attribute](attribute.md#example).
 

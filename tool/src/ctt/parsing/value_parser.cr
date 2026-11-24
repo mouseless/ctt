@@ -83,7 +83,7 @@ module Ctt::Parsing
 
     private def parse_var(name : Token) : Syntax::Value
       arguments = cursor.parenthesized(name.text) do
-        custom = cursor.expect(TokenKind::CustomProperty, "a custom property")
+        custom = cursor.expect(TokenKind::CustomAttribute, "a custom attribute")
 
         [Syntax::Value.new(Syntax::ValueKind::Name, custom.text, custom.position)]
       end

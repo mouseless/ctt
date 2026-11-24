@@ -55,6 +55,8 @@ out.
 | A-2026-11-24   | —     | —        | —       | —        | —        | —        | 208–218 ms | 8–16 ms  | 18–27 ms | 6–10 ms | —    |
 | A-2026-11-24-2 | —     | —        | —       | —        | —        | —        | 212–216 ms | 12–16 ms | 26–30 ms | 6–7 ms  | 6 ms |
 | B-2026-11-24   | 5 µs  | 14 ms    | 2 ms    | 27–39 ms | 8–18 ms  | 14–15 ms | 152 ms     | 7 ms     | 19 ms    | 5 ms    | 5 ms |
+| A-2026-11-25   | 7 µs  | 18 ms    | 4 ms    | 45–57 ms | 12–25 ms | 25–27 ms | 227 ms     | 8 ms     | 19 ms    | 8 ms    | 8 ms |
+| A-2026-11-25-2 | 7 µs  | 19 ms    | 3 ms    | 33–53 ms | 11–25 ms | 26–27 ms | 217 ms     | 8 ms     | 18 ms    | 7 ms    | 7 ms |
 
 Parse is per rule; Rules is the run of 10,000 rules on 11,000 nodes; Inspect is
 `inspect source 'method'` there, cut at 1,000 lines, and Misses its three
@@ -112,30 +114,29 @@ collecting, at 0.3 ms instead of 1 to 2.5 ms and nothing allocated, and loading
 allocates less than before. A pause still moves between a bench's stages from
 run to run, so compare a bench's sum, not one figure.
 
-A-2026-11-21-2: on A, after a Crystal review's hot-path fixes. Matching no
-longer builds the text of a missed compound per candidate, only `inspect` does;
-an attribute selector converts its expected value once, its matcher an enum; a
-name's number is remembered as written, so a lookup builds no key; and
-descendants are walked with a stack instead of arrays built per level, the index
-dropping removed nodes in one pass. Medians of six runs: the 10,000 rules 18 ms
-against 28, the misses summed 144 ms against 182, the list bench summed 133 ms
-against 142. Over ten list runs, its inspect took 20 ms at the median with given
-IDs, against 30, and 32 with generated ones, as before; one run in ten put a 51
-ms pause in a load.
+A-2026-11-21-2: on A, after hot-path fixes. Matching no longer builds the text
+of a missed compound per candidate, only `inspect` does; an attribute selector
+converts its expected value once, its matcher an enum; a name's number is
+remembered as written, so a lookup builds no key; and descendants are walked
+with a stack instead of arrays built per level, the index dropping removed nodes
+in one pass. Medians of six runs: the 10,000 rules 18 ms against 28, the misses
+summed 144 ms against 182, the list bench summed 133 ms against 142. Over ten
+list runs, its inspect took 20 ms at the median with given IDs, against 30, and
+32 with generated ones, as before; one run in ten put a 51 ms pause in a load.
 
-A-2026-11-21-3: on A, after a C engineer's review found three paths quadratic on
-a dump-sized tree, none of which the benches ran, now `change_bench.cr`, its
-before figures A-2026-11-21-2's code. Compiling 10,000 rules that read an
-attribute no rule writes took 4.9 s, the order warnings searching every step per
-read; grouped by attribute, 150 to 163 ms, about half of it parsing. Clearing a
-list of 20,000 items took 1.4 s, each node searched for in the tree and the
-index one by one; batched, 7 ms. A keyed build on 20,000 items without an ID
-took 249 ms, every rename searching all nodes without one, which shared the name
-index's empty key; left out of it, 14 ms. Writing now streams the JSON into a
-file renamed over the export, and a tree without refs builds no ref IDs. Left as
-they are: a keyed entry searches its node's children, which costs only when many
-rules key one huge list, and blocks nested some 10,000 deep overflow the
-parser's stack, where sheets nest a few.
+A-2026-11-21-3: on A, after fixing three paths quadratic on a dump-sized tree,
+none of which the benches ran, now `change_bench.cr`, its before figures
+A-2026-11-21-2's code. Compiling 10,000 rules that read an attribute no rule
+writes took 4.9 s, the order warnings searching every step per read; grouped by
+attribute, 150 to 163 ms, about half of it parsing. Clearing a list of 20,000
+items took 1.4 s, each node searched for in the tree and the index one by one;
+batched, 7 ms. A keyed build on 20,000 items without an ID took 249 ms, every
+rename searching all nodes without one, which shared the name index's empty key;
+left out of it, 14 ms. Writing now streams the JSON into a file renamed over the
+export, and a tree without refs builds no ref IDs. Left as they are: a keyed
+entry searches its node's children, which costs only when many rules key one
+huge list, and blocks nested some 10,000 deep overflow the parser's stack, where
+sheets nest a few.
 
 A-2026-11-23: on A, after the target gaps' built changes (a list where one value
 goes, hashes a call gives merging, warnings kept with errors, written-order
@@ -205,6 +206,22 @@ within the spread; compiling took 152 ms against 118 to 122 and the keyed
 build 19 ms against 11 to 15, at the edge of it. Sibling and Root, new on B,
 took 5 ms each. The parse bench named its methods `delete-0`, a word starting
 with a digit, which names now refuse; they're `delete0`.
+
+A-2026-11-25: on A, one run of every bench after the refactor that groups the
+code as the spec does. Nothing slowed past a run's spread. Against
+A-2026-11-23-2 and A-2026-11-24-2, the 10,000 rules took 18 ms against 18 to
+19, the misses 45 to 57 against 36 to 63, compiling 227 ms against 212 to 216,
+and Sibling and Root 8 ms against 6 to 7. Clear and Keyed took 8 and 19 ms,
+against 12 to 16 and 26 to 30. Loading the list took 25 ms with given IDs and
+12 with generated ones, against the 31 to 33 and 17 to 26 that the refactor's
+first attribute step had cost, as `Tree.children` no longer selects a node's
+attributes twice.
+
+A-2026-11-25-2: on A, one run of every bench after a declaration was classified
+once, the checkers' and steps' shared parts in `Checker` and `AttributeStep`,
+and two-way folder dependencies cut. Nothing moved past a run's spread against
+A-2026-11-25: the 10,000 rules 19 ms against 18, the misses 33 to 53 against 45
+to 57, compiling 217 ms against 227, Sibling and Root 7 ms against 8.
 
 ## Still to come
 

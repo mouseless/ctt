@@ -167,13 +167,14 @@ the shard, `docs/` the tool's docs, `misc/` what is neither (`editors/`,
 
 Crystal 1.22, no dependencies. `tool/` is a shard: `src/ctt.cr` the library,
 `src/ctt/` its types (one folder and namespace per concern, with `CLI`, `Help`,
-`Project`, `Position` and `Error` at the root), `src/cli.cr` the binary, `spec/`
-the tests, `bench/` the benchmark. It compiles `docs/` and `lang/` into the
-binary for `cttt help` (`Help`), so it builds only inside the repo, and a docs
-change needs `make build` before anything reads `cttt help`. Each bench times
-one shape; a performance fix adds the shape it fixed (`change_bench.cr` holds
-the once-quadratic ones). Specs and benches remove every temporary folder they
-make. The root `Makefile` runs everything.
+`Project`, `Position`, `Error`, and the `String#naming` and `Path#shown_from`
+extensions in `string.cr` and `path.cr`, at the root), `src/cli.cr` the binary,
+`spec/` the tests, `bench/` the benchmark. It compiles `docs/` and `lang/` into
+the binary for `cttt help` (`Help`), so it builds only inside the repo, and a
+docs change needs `make build` before anything reads `cttt help`. Each bench
+times one shape; a performance fix adds the shape it fixed (`change_bench.cr`
+holds the once-quadratic ones). Specs and benches remove every temporary folder
+they make. The root `Makefile` runs everything.
 
 ### The `lang/specs/` corpus
 
@@ -326,7 +327,7 @@ lang/specs/00-sheet/902-unclosed-rule/
 - **Words**, in docs, output and code: a rule gives an attribute a value,
   building (`auto`, a node, a ref, `none`) or configuring (a primitive); a map
   rule fills a target attribute with source nodes. "Set" is only for a setting,
-  a custom property or an environment variable, never for what a rule gives.
+  a custom attribute or an environment variable, never for what a rule gives.
   Inspect's JSON today: `action` is the intention (`add`, `remove`, `edit`,
   `init`), `result` what came of it (`applied`, `unchanged`, `missed`); the
   migration renames them after inspect's marks.

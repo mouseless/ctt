@@ -48,6 +48,6 @@
   parent::left, parent::right { content: "both"; }  /* each place its own */
   parent > #e { content: "e" "f"; }                 /* an entry reached from its node */
   parent { --entry: "i" "y"; }
-  parent::texts > #h { content: var(--entry); }     /* a custom property's entry */
+  parent::texts > #h { content: var(--entry); }     /* a custom attribute's entry */
   parent::texts > #n, parent::texts > #nn { content: "n" "z"; }   /* warns: no nn */
 }

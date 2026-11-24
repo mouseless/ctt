@@ -18,7 +18,7 @@ module Ctt::Parsing
         return nil
       end
 
-      Syntax::Source.new(FILE_TREE, at_rule.position, nil, json)
+      Syntax::Source.new(Syntax::TreeName::Source, Syntax::FileKind::Tree, at_rule.position, nil, json)
     end
 
     private def read_json : Syntax::SettingValue

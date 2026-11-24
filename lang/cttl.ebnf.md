@@ -43,7 +43,7 @@ require         ::= "@require" path ";" ;
    glob files and folders. */
 path            ::= STRING ;
 
-/* Settings and custom properties, the latter set for every node. Every
+/* Settings and custom attributes, the latter set for every node. Every
    setting ends with ';', the last one too; commas separate a custom
    property's values, and `!default` sets one only if no sheet has. */
 config          ::= "@config" "{" ( setting ";" )* "}" ;
@@ -167,16 +167,16 @@ error           ::= "@error" STRING ";" ;
    OPTIONAL, never an order. */
 order           ::= "!" ( "global" ANCHORED | NAME [ NAME ] [ OFFSET ] | OFFSET ) ;
 
-/* A custom property, `--page-name: attr(id);`, is for `var()` in the rules
+/* A custom attribute, `--page-name: attr(id);`, is for `var()` in the rules
    below; it's never exported. Rules take JSON for an attribute typed `json`,
    whose value is literal JSON: braces whose first token is a STRING, or
    brackets; and for a node, built from it. `{}` is a node. `!default` gives a
    value only if the attribute is still empty. */
 declaration     ::= NAME ":" WS
                     ( ( values | entries | json ) [ DEFAULT ] [ order ] ";" | nodes )
-                  | custom-property ;
-/* A custom property holds a value, a list, entries or JSON, never a node. */
-custom-property ::= CUSTOM-NAME ":" WS ( values | entries | json ) [ DEFAULT ] [ order ] ";" ;
+                  | custom-attribute ;
+/* A custom attribute holds a value, a list, entries or JSON, never a node. */
+custom-attribute ::= CUSTOM-NAME ":" WS ( values | entries | json ) [ DEFAULT ] [ order ] ";" ;
 /* Any JSON value, for a json attribute; a literal alone parses as a value,
    its type deciding it's JSON. */
 json            ::= JSON-OBJECT | JSON-ARRAY | literal | "null" ;
@@ -298,7 +298,7 @@ move            ::= "move" "(" id "," ( "first" | "last"
    finds it: `#get-drafts`. */
 id              ::= STRING | "#" NAME ;
 attr            ::= "attr" "(" NAME [ "of" value ] [ "," value ] ")" ;
-/* `var(--name)` reads a custom property, as CSS does. */
+/* `var(--name)` reads a custom attribute, as CSS does. */
 var             ::= "var" "(" CUSTOM-NAME ")" ;
 /* `content()` reads what a rule reads from: a target's source, a source's own
    place, or an import's file. */
@@ -346,7 +346,7 @@ NAME            ::= ( "a-z" | ESCAPED ) ( "a-z0-9" | ESCAPED )*
                     ( ( "-" | "--" ) ( "a-z" | ESCAPED ) ( "a-z0-9" | ESCAPED )* )*
                   | "`" "any but backtick or line end"+ "`" ;
 ESCAPED         ::= "backslash" "any but line end" ;
-/* A custom property, as in CSS: `--base-namespace`. */
+/* A custom attribute, as in CSS: `--base-namespace`. */
 CUSTOM-NAME     ::= "--" NAME ;
 STRING          ::= '"' ( "any but double quote or backslash" | "backslash" "any but line end" )* '"' ;
 NUMBER          ::= [ "-" ] "0-9"+ [ "." "0-9"+ ] ;

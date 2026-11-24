@@ -8,11 +8,11 @@
 > counts as built.
 
 A declaration in a [rule](rule.md) gives an attribute a value, its type deciding
-what the value can be ([Attribute](attribute.md)), or sets a custom property,
+what the value can be ([Attribute](attribute.md)), or sets a custom attribute,
 `--name`, for [`var()`](function.md#var): a value, a list, entries or JSON,
 never a node. `!default` and an order go before the `;`, or before a node's `{`.
 
-A call giving nodes to a custom property, `attr(class)` or a `select()` not
+A call giving nodes to a custom attribute, `attr(class)` or a `select()` not
 ending on `::x`, is a [type mismatch](errors.md#type-mismatch) as the rules are
 checked; `attr(id of attr(class))` gives a value.
 
@@ -25,9 +25,9 @@ property's, `--` first, `TYPE` a node type's, and `WS` whitespace:
   │                    ├─ <entries> ─┤  ╰─ !default ─╯  ╰─ <order> ─╯       │
   │                    ├─ <json> ────╯                                      │
   │                    ╰─ <nodes> ──────────────────────────────────────────┤
-  ╰─ <custom-property> ─────────────────────────────────────────────────────╯
+  ╰─ <custom-attribute> ────────────────────────────────────────────────────╯
 
-<custom-property> =
+<custom-attribute> =
 CUSTOM-NAME ── : ── WS ──┬─ <values> ──┬──┬────────────┬──┬───────────┬── ; ──▶
                          ├─ <entries> ─┤  ╰─ !default ─╯  ╰─ <order> ─╯
                          ╰─ <json> ────╯

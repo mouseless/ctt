@@ -113,18 +113,18 @@ module Ctt::Parsing
       return token(TokenKind::AtKeyword, read_at_keyword, start) if char == CHAR_AT && peek(1).try(&.ascii_lowercase?)
       return token(TokenKind::Text, read_text(start, CHAR_QUOTE), start) if char == CHAR_QUOTE
       return token(TokenKind::Name, read_text(start, CHAR_BACKTICK), start, exact: true) if char == CHAR_BACKTICK
-      return token(TokenKind::CustomProperty, read_custom_property, start) if custom_property_start?
+      return token(TokenKind::CustomAttribute, read_custom_attribute, start) if custom_attribute_start?
       return token(TokenKind::Number, read_number, start) if number_start?
       return token(TokenKind::Order, read_order, start) if char == ORDER_MARK
       return token(TokenKind::Json, read_json(start), start) if json_start?
 
-      symbol = Symbols.longest(@chars, @index) || raise UnexpectedCharacterError.new(start, char)
+      symbol = longest_symbol || raise UnexpectedCharacterError.new(start, char)
       symbol.size.times { advance }
       if NAME_MARKERS.includes?(symbol) && (digit = peek) && digit.ascii_number?
         raise UnexpectedCharacterError.new(position, digit)
       end
 
-      token(Symbols::TABLE[symbol], symbol, start)
+      token(Punctuation::TABLE[symbol], symbol, start)
     end
 
     private def read_at_keyword : String
@@ -139,11 +139,11 @@ module Ctt::Parsing
       char.ascii_number? || (char == CHAR_DASH && !!peek(1).try(&.ascii_number?))
     end
 
-    private def custom_property_start? : Bool
+    private def custom_attribute_start? : Bool
       peek == CHAR_DASH && peek(1) == CHAR_DASH && !!peek(2).try { |char| char.ascii_lowercase? || char == CHAR_ESCAPE }
     end
 
-    private def read_custom_property : String
+    private def read_custom_attribute : String
       2.times { advance }
 
       "#{CHAR_DASH}#{CHAR_DASH}#{read_name}"
@@ -328,6 +328,12 @@ module Ctt::Parsing
 
     private def position : Position
       Position.new(@file, @line, @column)
+    end
+
+    private def longest_symbol : String?
+      Punctuation::LONGEST_FIRST.find do |text|
+        text.each_char.with_index.all? { |char, offset| @chars[@index + offset]? == char }
+      end
     end
   end
 end

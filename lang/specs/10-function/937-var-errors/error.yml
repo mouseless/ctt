@@ -1,7 +1,7 @@
 expected:
 - code: unknown-name
   line: 10
-  message: "unknown custom property '--nothing'"
+  message: "unknown custom attribute '--nothing'"
 - code: type-mismatch
   line: 11
   message: "'--owner' takes values, not a parent"

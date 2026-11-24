@@ -75,12 +75,12 @@ Several sections running past 3,000 characters print as their headings alone,
 each with its command, so a word more narrows them:
 
 ```text
-$ cttt help --search "custom property"
+$ cttt help --search "custom attribute"
 
-13 sections hold 'custom property'; add a word, or open one:
+18 sections hold 'custom attribute'; add a word, or open one:
+## language: Key Concepts ('cttt help language')
+## sheet: Sheet ('cttt help sheet')
 ## sheet: Names ('cttt help sheet')
-## selector: Subtype selectors ('cttt help selector')
-## declaration: Declaration ('cttt help declaration')
 ...
 ```
 

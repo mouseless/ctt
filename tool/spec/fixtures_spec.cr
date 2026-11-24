@@ -45,10 +45,16 @@ def run_case(dir : Path) : Ctt::Transforming::Result
 end
 
 def trees(run : Ctt::Transforming::Result, expected : JSON::Any) : JSON::Any
-  JSON::Any.new(expected.as_h.keys.to_h { |name| {name, run.export(name) || JSON::Any.new(nil)} })
+  JSON::Any.new(expected.as_h.keys.to_h do |name|
+    exported = Ctt::Syntax::TreeName.parse?(name).try { |tree| run.export(tree) }
+    {name, exported || JSON::Any.new(nil)}
+  end)
 end
 
-record Inquiry, command : String, question : Ctt::Output::Question, extra : Bool = false,
+record Inquiry,
+  command : String,
+  question : Ctt::Output::Question,
+  extra : Bool = false,
   limit : Int32 = Ctt::Output::Explainer::LIMIT
 
 def inquiry(command : String) : Inquiry
@@ -275,7 +281,7 @@ describe "Fixtures" do
       expected = File.read(dir / "error.txt").chomp
 
       paint = Ctt::Output::Paint.new(false, dir)
-      actual = failure(dir).join('\n') { |shown| Ctt::Output::DiagnosticText.render(shown, paint) }
+      actual = failure(dir).join('\n') { |shown| Ctt::Output::DiagnosticText.new(shown, paint).to_s }
 
       actual.should eq(expected)
     end

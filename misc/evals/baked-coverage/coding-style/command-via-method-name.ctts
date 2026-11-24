@@ -5,7 +5,7 @@
 @require "../abstractions";
 @require "../layers";
 
-// waits for: !default on a custom property
+// waits for: !default on a custom attribute
 // @config {
 //   --command-names: "Execute", "Process" !default;
 // }

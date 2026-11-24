@@ -79,14 +79,14 @@ module Ctt::Parsing
     end
 
     private def type_selector(type : Token) : Selectors::SimpleSelector
-      return Selectors::RootSelector.new(type.text, type.position) if type.keyword == Domain::Schema::ROOT_NAME
+      return Selectors::RootSelector.new(type.text, type.position) if type.keyword == Schemas::Schema::ROOT_NAME
 
       Selectors::TypeSelector.new(type.text, type.position)
     end
 
     private def parse_pseudo_node : Syntax::PseudoNode
       marker = cursor.advance
-      custom = cursor.attached?(TokenKind::CustomProperty)
+      custom = cursor.attached?(TokenKind::CustomAttribute)
       if custom && !@custom_places
         raise ExpectedError.new(cursor.current.position, "an attribute's name after '::'", "'#{cursor.current.text}'")
       end

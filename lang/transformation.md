@@ -23,7 +23,7 @@ each node in the [phases](declaration.md#phases) its attributes take, before any
 
 1. A node's type is known on entering it, from its schema or from a target rule
    on its parent.
-2. Its [custom properties](function.md#var) are set, each before its tier's
+2. Its [custom attributes](function.md#var) are set, each before its tier's
    builds, for its later rules and every node under it to read.
 3. The [map rules](target.md#map-rules) matching it give its attributes their
    source nodes or [values](target.md#values), on any node at any depth, with a
@@ -38,7 +38,7 @@ Orders work as on the source: each tier builds, then configures, and
 property is set before its tier's builds, and an `@error` checks the whole
 target tree once it's built.
 
-Target rules read only the fixed source and custom properties, never a target
+Target rules read only the fixed source and custom attributes, never a target
 attribute, so the steps above give the same result node by node, which
 [speed](../docs/speed.md#target-build) relies on. A rule ordered after other
 nodes' rules, such as `!global max`, runs once they're done.

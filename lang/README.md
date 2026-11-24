@@ -177,7 +177,7 @@ The target tree it builds, a page with a table:
 - [Layer](layer.md): which rule runs first, and which one wins
 - [Transformation](transformation.md): how a run builds the source tree, then
   the target
-- [Config](config.md): a run's settings and custom properties
+- [Config](config.md): a run's settings and custom attributes
 - [Errors](errors.md): what a run reports when a sheet is wrong
 - [Grammar](cttl.ebnf.md): the syntax, in W3C EBNF drawn as railroads
 - [Examples](examples/README.md): bigger sheets, real baked features rewritten

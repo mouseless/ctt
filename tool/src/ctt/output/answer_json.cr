@@ -1,10 +1,10 @@
 module Ctt::Output
   class AnswerJson
     ACTIONS = {
-      Transforming::Change::Init   => "init",
-      Transforming::Change::Add    => "add",
-      Transforming::Change::Edit   => "edit",
-      Transforming::Change::Remove => "remove",
+      Transforming::Action::Init   => "init",
+      Transforming::Action::Add    => "add",
+      Transforming::Action::Edit   => "edit",
+      Transforming::Action::Remove => "remove",
     }
 
     RESULT_APPLIED   = "applied"
@@ -27,7 +27,7 @@ module Ctt::Output
         @json.field("nodes") { @json.array { answer.nodes.each { |found| node_json(found) } } }
         @json.field "truncated", true if answer.stopped
         answer.unreached.try { |why| unreached_json(why) }
-        @json.field "hint", answer.hint.try { |step| NextStepText.render(step) }
+        @json.field "hint", answer.hint.try { |step| NextStepText.new(step).to_s }
       end
     end
 
@@ -71,11 +71,11 @@ module Ctt::Output
       end
     end
 
-    private def line_json(line : HistoryLine, name : NameAnswer) : Nil
-      entry = line.entry
+    private def line_json(line : Transforming::HistoryLine, name : NameAnswer) : Nil
+      entry = line
       @json.object do
         @json.field "standing", line.standing
-        @json.field "action", ACTIONS[entry.change]
+        @json.field "action", ACTIONS[entry.action]
         @json.field "result", entry.unchanged ? RESULT_UNCHANGED : RESULT_APPLIED
         @json.field("value") { json_value(entry.value) }
         @json.field "paths", entry.paths
@@ -94,7 +94,7 @@ module Ctt::Output
     private def line_json(line : MissLine, name : NameAnswer) : Nil
       @json.object do
         @json.field "standing", false
-        @json.field "action", ACTIONS[name.edited ? Transforming::Change::Edit : Transforming::Change::Add]
+        @json.field "action", ACTIONS[name.edited ? Transforming::Action::Edit : Transforming::Action::Add]
         @json.field "result", RESULT_MISSED
         @json.field "expected", line.miss.segments.join(&.[0])
         @json.field "paths", line.paths

@@ -7,7 +7,7 @@ module Ctt
       def initialize(@reporter : Reporter, @workspace : Workspace, @dry : Bool)
       end
 
-      def write(result : Transforming::Result, entries : Array(Loading::Exports::Entry)) : Nil
+      def write(result : Transforming::Result, entries : Array(Exports::ExportEntry)) : Nil
         entries.each do |entry|
           path = entry.path.to_s
           write_file(path, result.export(entry.tree).not_nil!, entry.position) unless @dry

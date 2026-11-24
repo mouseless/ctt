@@ -58,15 +58,15 @@ end
   File.write(folder / "main.ctts", sheet(rules, types))
   project = Ctt::Project.new((folder / "main.ctts").to_s)
   program = project.prepare(folder.to_s, with_tree: false).program
-  schema = Ctt::Domain::Schema.from_json(
+  schema = Ctt::Schemas::Schema.from_json(
     JSON.parse(SCHEMA_JSON),
     "schema.json",
-    Ctt::Loading::Settings::DEFAULT_SOURCE_ID,
+    Ctt::Config::Settings::DEFAULT_SOURCE_ID,
   )
   runs = 5
   elapsed = Time::Span.zero
   runs.times do
-    tree = Ctt::Domain::Tree.from_json(JSON.parse(tree_json(types)), schema)
+    tree = Ctt::Trees::Tree.from_json(JSON.parse(tree_json(types)), schema)
     started = Time.instant
     program.run(tree)
     elapsed += Time.instant - started

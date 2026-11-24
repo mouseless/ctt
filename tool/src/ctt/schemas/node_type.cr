@@ -1,0 +1,60 @@
+module Ctt::Schemas
+  record NodeType,
+    name : String,
+    id_name : String,
+    attributes : Hash(String, Attributes::Attribute) = {} of String => Attributes::Attribute,
+    exact : Bool = false do
+    def_equals_and_hash @name, @id_name, @attributes, @exact
+
+    def id_attribute_key : String?
+      attribute_key(id_name)
+    end
+
+    def id_key : String
+      json_key(id_name)
+    end
+
+    def json_key(name : String) : String
+      attribute_key(name) || name.naming.camel
+    end
+
+    def given_id(json : Hash(String, JSON::Any)) : String?
+      attribute_key = id_attribute_key || return nil
+
+      json[attribute_key]?.try(&.as_s?)
+    end
+
+    def id?(name : String) : Bool
+      name.naming.same?(id_name)
+    end
+
+    @keys_by_name = {} of String => String?
+
+    def attribute_key(name : String) : String?
+      @keys_by_name.fetch(name) do
+        @keys_by_name[name] = attributes.each_key.find { |key| key.naming.same?(name) }
+      end
+    end
+
+    def attribute(attribute_key : String) : Attributes::Attribute?
+      attributes[attribute_key]?
+    end
+
+    def attribute_named(name : String) : Attributes::Attribute?
+      attribute_key(name).try { |found| attributes[found] }
+    end
+
+    def attribute_names : Array(String)
+      attributes.keys.map { |attribute_key| attribute_key.naming.kebab }
+    end
+
+    def keyword : String
+      exact ? name : name.naming.kebab
+    end
+
+    def named_inline?(name : String) : Bool
+      words = keyword.split(Schema::NAME_NESTED)
+      words.size > 1 && words.last.naming.same?(name)
+    end
+  end
+end

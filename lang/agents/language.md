@@ -199,7 +199,7 @@ fails every matcher.
   type { first: first(select(::methods)); }              /* ::x holding nodes gives them */
   type { last: last(select(> method)); }                 /* a list's last item */
   type { copy: attr(id of attr(first), "none"); }        /* another node's; the fallback on none */
-  method { --owner: attr(id of attr(type)); }            /* a custom property, from the parent */
+  method { --owner: attr(id of attr(type)); }            /* a custom attribute, from the parent */
   method { owner: var(--owner); }                        /* own, an ancestor's, @config's, or none */
 }
 ```
@@ -217,7 +217,7 @@ fails every matcher.
   `unknown-attribute`. On an entry, a new key replaces it, no value drops it.
   `content()` is the place: `::x`'s attribute, an entry, or a node rule's node.
   `key()` and `value()` take an entry or a node, else `call-failed`.
-- A custom property is set before its tier's builds; `@config`'s on every node.
+- A custom attribute is set before its tier's builds; `@config`'s on every node.
   An unset name is `unknown-name`; a node in one, or a value not suiting its
   attribute, `type-mismatch`, `@config`'s at the check, a rule's at the run.
 - A list where one value goes gives its one item, none when empty, more

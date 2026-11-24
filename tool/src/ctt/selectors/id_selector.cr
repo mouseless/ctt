@@ -7,10 +7,10 @@ module Ctt::Selectors
 
     def initialize(name : String, position : Position, @exact : Bool = false)
       super(name, position)
-      @prefix = Domain::Id.prefix?(name)
+      @prefix = Trees::Id.prefix?(name)
     end
 
-    def matches?(node : Domain::Node) : Bool
+    def matches?(node : Trees::Node) : Bool
       own = node.id
       return own.text == name if exact?
       return own.written?(name) if own.generated?
@@ -19,12 +19,12 @@ module Ctt::Selectors
     end
 
     def key?(key : String) : Bool
-      exact? ? key == name : Domain::Names.id(key) == id
+      exact? ? key == name : key.naming.id == id
     end
 
-    def failure(node : Domain::Node) : Miss
+    def failure(node : Trees::Node) : Miss
       own = node.id
-      shown = own.generated? ? node.shown_id : Domain::Naming.kebab(own.text)
+      shown = own.generated? ? node.shown_id : own.text.naming.kebab
 
       Miss.new.text("expected ID to be ").value(to_s).text(" but it is ").value("##{shown}")
     end

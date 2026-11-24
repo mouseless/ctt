@@ -1,14 +1,17 @@
 module Ctt::Parsing
-  module Parser
-    def self.parse(source : String, file : String) : Syntax::Sheet
-      sheet, errors = parse_all(source, file)
+  struct Parser
+    def initialize(@source : String, @file : String)
+    end
+
+    def parse : Syntax::Sheet
+      sheet, errors = parse_all
       errors.first?.try { |error| raise error }
 
       sheet
     end
 
-    def self.parse_all(source : String, file : String) : {Syntax::Sheet, Array(Error)}
-      tokenizer = Tokenizer.new(source, file)
+    def parse_all : {Syntax::Sheet, Array(Error)}
+      tokenizer = Tokenizer.new(@source, @file)
       parsers = ParserRegistry.new(tokenizer.tokens)
       sheet = parsers.sheet.parse
       ended = tokenizer.ended || return {sheet, in_order(parsers.recovery.errors)}
@@ -22,23 +25,15 @@ module Ctt::Parsing
       {empty, [error.as(Error)]}
     end
 
-    def self.parse_selector(source : String, file : String) : Syntax::Selector
-      tokenizer = Tokenizer.new(source, file)
-      parsers = ParserRegistry.new(tokenizer.tokens)
-      tokenizer.ended.try { |error| raise error }
-
-      parsers.selector_list.parse_alone
-    end
-
-    private def self.in_order(errors : Array(Error)) : Array(Error)
+    private def in_order(errors : Array(Error)) : Array(Error)
       errors.each_with_index.to_a.sort_by! { |error, index| {line(error), index} }.map(&.[0])
     end
 
-    private def self.before?(error : Error, at : Position) : Bool
+    private def before?(error : Error, at : Position) : Bool
       line(error) < {at.line, at.column}
     end
 
-    private def self.line(error : Error) : {Int32, Int32}
+    private def line(error : Error) : {Int32, Int32}
       {error.diagnostic.line || 0, error.diagnostic.column || 0}
     end
   end

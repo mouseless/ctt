@@ -45,7 +45,7 @@ module Ctt::Parsing
     end
 
     private def refuse_root(name : Token) : Nil
-      return if name.exact || name.text != Domain::Schema::ROOT_NAME
+      return if name.exact || name.text != Schemas::Schema::ROOT_NAME
       return unless cursor.current.kind.left_brace? || cursor.current.kind.semicolon?
 
       raise RootBlockError.new(name.position)
@@ -98,7 +98,7 @@ module Ctt::Parsing
       mark = cursor.advance
       cursor.refuse_spaced_paren(mark.text)
       unless cursor.attached?(TokenKind::LeftParen)
-        return Syntax::MarkType.new(Domain::Schema::MARK_TYPE, MARK_DEFAULT, mark.position)
+        return Syntax::MarkType.new(Schemas::Schema::MARK_TYPE, MARK_DEFAULT, mark.position)
       end
 
       type = cursor.parenthesized(mark.text) { literal?(cursor.current) ? parse_literal : parse_type }
@@ -120,10 +120,10 @@ module Ctt::Parsing
     end
 
     private def default(literal : Token) : {String, JSON::Any}
-      return {Domain::Schema::TYPE_STRING, JSON::Any.new(literal.text)} if literal.kind.text?
-      return {Domain::Schema::TYPE_BOOLEAN, JSON::Any.new(Syntax::Value::BOOLEANS[literal.text])} if literal.kind.name?
+      return {Schemas::Schema::TYPE_STRING, JSON::Any.new(literal.text)} if literal.kind.text?
+      return {Schemas::Schema::TYPE_BOOLEAN, JSON::Any.new(Syntax::Value::BOOLEANS[literal.text])} if literal.kind.name?
 
-      {Domain::Schema::TYPE_NUMBER, JSON.parse(literal.text)}
+      {Schemas::Schema::TYPE_NUMBER, JSON.parse(literal.text)}
     end
 
     private def literal?(token : Token) : Bool

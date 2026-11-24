@@ -13,10 +13,10 @@ end
 
 [100, 1_000, 10_000, 100_000].each do |rules|
   source = sheet(rules)
-  Ctt::Parsing::Parser.parse(source, "warm.ctts")
+  Ctt::Parsing::Parser.new(source, "warm.ctts").parse
   runs = 20
   started = Time.instant
-  runs.times { Ctt::Parsing::Parser.parse(source, "bench.ctts") }
+  runs.times { Ctt::Parsing::Parser.new(source, "bench.ctts").parse }
   elapsed = (Time.instant - started) / runs
   printf "%7d rules  %8d lines  %6.0f KB  %8.2f ms per parse\n",
     rules, source.count('\n'), source.bytesize / 1024.0, elapsed.total_milliseconds

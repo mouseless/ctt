@@ -77,11 +77,11 @@ module Ctt::Syntax
       placed
     end
 
-    def matches?(node : Domain::Node, from : Domain::Node? = nil) : Bool
+    def matches?(node : Trees::Node, from : Trees::Node? = nil) : Bool
       compounds.last.matches?(node) && unmatched(compounds.size - 1, node, from).nil?
     end
 
-    def failure(node : Domain::Node) : Selectors::Miss?
+    def failure(node : Trees::Node) : Selectors::Miss?
       if simple_selector = compounds.last.failed_simple_selector(node)
         return simple_selector.failure(node)
       end
@@ -104,31 +104,31 @@ module Ctt::Syntax
       Selectors::Miss.new.text("expected ").value(target).text(" to point at it but it doesn't")
     end
 
-    private def unmatched(index : Int32, node : Domain::Node, from : Domain::Node? = nil) : Int32?
+    private def unmatched(index : Int32, node : Trees::Node, from : Trees::Node? = nil) : Int32?
       combinator = compounds[index].combinator
       return unmatched_root(node, combinator, from) if index == 0
 
       unmatched_before(index, node, combinator, from)
     end
 
-    private def unmatched_root(node : Domain::Node, combinator : Child, from : Domain::Node?) : Int32?
+    private def unmatched_root(node : Trees::Node, combinator : Child, from : Trees::Node?) : Int32?
       owner = node.owner
       owner.same?(from) || (from.nil? && owner.try(&.root?)) ? nil : 0
     end
 
     private def unmatched_root(
-      node : Domain::Node,
+      node : Trees::Node,
       combinator : Descendant | Cross,
-      from : Domain::Node?,
+      from : Trees::Node?,
     ) : Int32?
       nil
     end
 
     private def unmatched_before(
       index : Int32,
-      node : Domain::Node,
+      node : Trees::Node,
       combinator : Descendant,
-      from : Domain::Node?,
+      from : Trees::Node?,
     ) : Int32?
       compound = compounds[index - 1]
       unmatched = index
@@ -147,9 +147,9 @@ module Ctt::Syntax
 
     private def unmatched_before(
       index : Int32,
-      node : Domain::Node,
+      node : Trees::Node,
       combinator : Child,
-      from : Domain::Node?,
+      from : Trees::Node?,
     ) : Int32?
       compound = compounds[index - 1]
       owner = node.owner
@@ -160,9 +160,9 @@ module Ctt::Syntax
 
     private def unmatched_before(
       index : Int32,
-      node : Domain::Node,
+      node : Trees::Node,
       combinator : Cross,
-      from : Domain::Node?,
+      from : Trees::Node?,
     ) : Int32?
       compound = compounds[index - 1]
       unmatched = index
@@ -177,10 +177,10 @@ module Ctt::Syntax
       unmatched
     end
 
-    private def holds?(compound : Compound, node : Domain::Node) : Bool
+    private def holds?(compound : Compound, node : Trees::Node) : Bool
       part = compound.pseudo_node || return true
 
-      node.attribute.try { |attribute| Domain::Naming.same?(attribute, part.name) } || false
+      node.attribute.try { |attribute| attribute.naming.same?(part.name) } || false
     end
   end
 end

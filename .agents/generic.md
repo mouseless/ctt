@@ -24,8 +24,9 @@ Durable knowledge lives in four places, each holding a different kind of fact:
 Both hold actionable work only, never a changelog; refer to an item by its
 title, never a number. These are working files; never link them from a README or
 docs site. A task built is ticked (`[x]`) and the pick-up line moved in the same
-step, before reporting done: the user removes ticked tasks after review, and an
-unticked one looks unfinished.
+step, before reporting done, then the work stops for review; the ticked task
+stays while the user reviews. When the user says "ok" and asks for the next,
+remove it and move on; an unticked one looks unfinished.
 
 [ROADMAP.md](../ROADMAP.md) has a preamble (status, strategy), then items in
 working order, each group closed by the milestone it leads to; the first group
@@ -117,6 +118,9 @@ any review left open.
   recaps, cost paragraphs or numbered lists of open points unless asked. Do what
   is clear and say so in a line. A done note is one line or nothing, never a
   list of what changed; reply only with what needs the user's decision.
+- **Hard rule: no line in chat passes 80 columns,** prose, code samples,
+  diagrams and tables alike; wrap prose, and reshape a sample or a table that
+  won't fit rather than letting it run over.
 - **Plain English:** short sentences in everyday words, no stacked clauses or
   set phrasing. Open with the context, what the reply is about, as the user may
   not have it: "Testing `select(:root ...)` needed a case.", never "I didn't
@@ -206,9 +210,9 @@ A design item's tasks are gaps, taken top to bottom, one at a time.
 - A Spec now task: write the spec, then its line in the ROADMAP item named,
   stopping after either for review; a commit is the review. A ROADMAP line
   points at the pages, never restating them, only adding what no page says
-  (cases, settle-then questions, build notes). Tick the task
-  (`[x]`) once it's finished, and take it out of PLAN only once both are
-  reviewed: no step ever builds on unreviewed code or prose.
+  (cases, settle-then questions, build notes). Tick the task (`[x]`) once
+  it's finished, and take it out of PLAN only once both are reviewed: no step
+  ever builds on unreviewed code or prose.
 - Before the user decides, check the decision for gaps and name any at once.
 - Record a decision as the user gave it, marking what the user didn't say as a
   proposal. A point the user holds stays out of the talk until brought back.

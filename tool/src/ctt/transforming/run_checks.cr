@@ -1,8 +1,8 @@
 module Ctt::Transforming
   class RunChecks
     def initialize(
-      @tree : Domain::Tree,
-      @requested : Hash({Domain::Node, String}, Position),
+      @tree : Trees::Tree,
+      @requested : Hash({Trees::Node, String}, Position),
       @errors : Array(Error),
       @misses : Array(Error),
       @warnings : Array(Diagnostics::Diagnostic),
@@ -22,28 +22,20 @@ module Ctt::Transforming
     private def required : Array(Error)
       errors = [] of Error
       @tree.schema.try do |schema|
-        schema.root.required.each do |field, at|
-          next if @tree.json[field]?.try { |value| !value.raw.nil? }
-
-          errors << RequiredMissingError.new(at, nil, Domain::Naming.kebab(field))
-        end
+        missing(errors, schema.root, nil) { |key| @tree.json[key]?.try { |value| !value.raw.nil? } || false }
       end
-
       @tree.nodes.each do |node|
         next unless node.attached?
 
-        node.node_type.required.each do |field, at|
-          next if field == node.node_type.id_field
-
-          errors << RequiredMissingError.new(at, node, Domain::Naming.kebab(field)) unless node.field(field)
-        end
+        missing(errors, node.node_type, node) { |key| !node.attribute_value(key).nil? }
       end
 
-      @requested.each do |(node, field), at|
+      @requested.each do |(node, attribute_key), at|
         next unless node.attached?
-        next if node.field(field)
+        next if node.attribute_value(attribute_key)
 
-        errors << RequiredMissingError.new(at, node, Domain::Naming.kebab(field), by_rule: true)
+        name = attribute_key.naming.kebab
+        errors << Attributes::RequiredMissingError.new(at, node, name, by_rule: true)
       end
 
       errors
@@ -55,6 +47,21 @@ module Ctt::Transforming
         at = error.diagnostic
         {at.line ? 1 : 0, files[at.file] ||= files.size, at.line || 0, at.column || 0, index}
       end.map(&.[0])
+    end
+
+    private def missing(
+      errors : Array(Error),
+      node_type : Schemas::NodeType,
+      node : Trees::Node?,
+      & : String -> Bool
+    ) : Nil
+      node_type.attributes.each_value do |attribute|
+        at = attribute.required || next
+        key = attribute.key
+        next if key == node_type.id_attribute_key || yield key
+
+        errors << Attributes::RequiredMissingError.new(at, node, key.naming.kebab)
+      end
     end
   end
 end

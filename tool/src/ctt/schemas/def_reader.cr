@@ -1,0 +1,207 @@
+module Ctt::Schemas
+  class DefReader
+    @attributes = {} of String => Attributes::Attribute
+    @id_types : Array(String)? = nil
+
+    def initialize(
+      @name : String,
+      @json : JSON::Any,
+      @names : Set(String),
+      @file : String,
+      @errors : Array(Error),
+      @id : String,
+    )
+    end
+
+    def read : NodeType
+      refuse_family
+      properties.each { |attribute_key, property| @attributes[attribute_key] = read(attribute_key, property) }
+      required.each do |attribute_key, at|
+        @attributes[attribute_key]?.try { |found| @attributes[attribute_key] = found.copy_with(required: at) }
+      end
+      check_id
+
+      NodeType.new(@name, @id, @attributes)
+    end
+
+    private def read(attribute_key : String, property : JSON::Any) : Attributes::Attribute
+      typed = types(property[Schema::KEY_TYPE]?)
+      @id_types = typed if typed && attribute_key.naming.same?(@id) && @id_types.nil?
+      attribute = Attributes::Attribute.new(
+        attribute_key,
+        data_type: Attributes::DataType.first(typed),
+        optional: typed.try(&.includes?(Schema::TYPE_NULL)) || false,
+        default: property[Schema::KEY_DEFAULT]?,
+      )
+      attribute = mark(attribute, property)
+      unbuilt(attribute_key, property).try { |type| @errors << UnbuiltTypeError.new(@file, type) }
+      attribute = reference(attribute, property)
+
+      item = entry(property)
+      child = item.try { |found| node_type_name(found) }
+      single = node_type_name(property)
+      items = item.try { |found| types(found[Schema::KEY_TYPE]?) }
+      listed = !items.nil? || (attribute.attribute_type.ref? && !ref?(property))
+      default = attribute.default || empty_collection(property, child, listed)
+
+      collection = if hash_entry(property)
+                     Attributes::Collection::Hash
+                   elsif listed || child
+                     Attributes::Collection::List
+                   else
+                     Attributes::Collection::Single
+                   end
+      data_type = Attributes::DataType.first(items) || attribute.data_type
+      attribute = attribute.copy_with(data_type: data_type, default: default, collection: collection)
+      held = single || child
+      return attribute unless held && !attribute.attribute_type.ref?
+
+      attribute.copy_with(attribute_type: Attributes::AttributeType::NodeType, node_type: held)
+    end
+
+    private def node_type_name(json : JSON::Any) : String?
+      local_name(json).try { |name| name if @names.includes?(name) }
+    end
+
+    private def empty_collection(property : JSON::Any, child : String?, listed : Bool) : JSON::Any?
+      return unless child || listed
+
+      kept_as_list = child || !hash_entry(property)
+      kept_as_list ? JSON::Any.new([] of JSON::Any) : JSON::Any.new({} of String => JSON::Any)
+    end
+
+    private def refuse_family : Nil
+      return unless @json[Schema::KEY_ONE_OF]?
+
+      @errors << UnbuiltTypeError.new(@file, "#{@name.naming.kebab}: #{Schema::KEY_ONE_OF}")
+    end
+
+    private def types(type : JSON::Any?) : Array(String)?
+      type = type || return nil
+
+      type.as_a?.try(&.compact_map(&.as_s?)) || type.as_s?.try { |single| [single] }
+    end
+
+    private def required : Hash(String, Position | String)
+      listed = @json[Schema::KEY_REQUIRED]?.try(&.as_a?) || [] of JSON::Any
+      keys = listed.compact_map(&.as_s?).reject do |attribute_key|
+        @attributes[attribute_key]?.try(&.optional)
+      end
+
+      keys.to_h { |attribute_key| {attribute_key, @file.as(Position | String)} }
+    end
+
+    private def check_id : Nil
+      types = @id_types || return
+      return unless (types - [Schema::TYPE_NULL, Schema::TYPE_ID]).any?
+
+      @errors << IdTypeError.new(
+        @file,
+        @name == Schema::ROOT_NAME ? Schema::ROOT_SHOWN : @name.naming.kebab,
+        @id,
+      )
+    end
+
+    private def entry(property : JSON::Any) : JSON::Any?
+      property[Schema::KEY_ITEMS]? || hash_entry(property)
+    end
+
+    private def hash_entry(property : JSON::Any) : JSON::Any?
+      return nil unless property[Schema::KEY_TYPE]?.try(&.as_s?) == Schema::TYPE_HASH
+
+      property[Schema::KEY_ANY_KEY]?.try { |entry| entry if entry.as_h? }
+    end
+
+    private def mark(attribute : Attributes::Attribute, property : JSON::Any) : Attributes::Attribute
+      name = attribute.key.naming.kebab
+      if property[Schema::KEY_REF]?.try(&.as_s?) == Schema::MARK_DEF
+        attribute = attribute.copy_with(attribute_type: Attributes::AttributeType::Mark)
+        if type = property[Schema::KEY_TYPE]?
+          primitive = Schema::TYPE_PRIMITIVES + [Schema::TYPE_NULL]
+          wrong = (types(type) || [] of String).find { |found| !primitive.includes?(found) }
+          wrong.try { |found| @errors << MarkOfNodeError.new(@file, name, found) }
+
+          return attribute
+        end
+
+        if default = property[Schema::KEY_DEFAULT]?
+          data_type = literal_type(default).try { |type| Attributes::DataType.named(type) }
+
+          return data_type ? attribute.copy_with(data_type: data_type) : attribute
+        end
+
+        attribute = attribute.copy_with(data_type: Attributes::BooleanType.new, default: JSON::Any.new(true))
+      end
+
+      item = entry(property) || return attribute
+      return attribute unless item[Schema::KEY_REF]?.try(&.as_s?) == Schema::MARK_DEF
+
+      attribute = attribute.copy_with(attribute_type: Attributes::AttributeType::Mark)
+      return attribute unless item[Schema::KEY_DEFAULT]? || !item[Schema::KEY_TYPE]?
+
+      @errors << UntypedMarksError.new(@file, name, hash_entry(property) ? "hash" : "list")
+      attribute
+    end
+
+    private def reference(attribute : Attributes::Attribute, property : JSON::Any) : Attributes::Attribute
+      if hash_entry(property).try { |entry| ref?(entry) }
+        @errors << RefHashError.new(@file, attribute.key.naming.kebab)
+
+        return attribute
+      end
+
+      item = property[Schema::KEY_ITEMS]?
+      ref = ref?(property) ? property : (item if item && ref?(item))
+      return attribute unless ref
+
+      node_type = ref[Schema::REF_NODE_TYPE]?.try(&.as_s?) || ""
+      unless @names.includes?(node_type)
+        names = @names.map { |name| name.naming.kebab }
+        @errors << UnknownRefNodeTypeError.new(@file, node_type.naming.kebab, names)
+
+        return attribute
+      end
+
+      data_type = attribute.data_type
+      data_type = Attributes::StringType.new if data_type.nil? || ref != property
+
+      attribute.copy_with(attribute_type: Attributes::AttributeType::Ref, node_type: node_type, data_type: data_type)
+    end
+
+    private def ref?(json : JSON::Any) : Bool
+      json[Schema::KEY_REF]?.try(&.as_s?) == Schema::REF_DEF
+    end
+
+    private def literal_type(value : JSON::Any) : String?
+      case value.raw
+      when Bool       then Schema::TYPE_BOOLEAN
+      when String     then Schema::TYPE_STRING
+      when Int, Float then Schema::TYPE_NUMBER
+      end
+    end
+
+    private def unbuilt(attribute_key : String, property : JSON::Any) : String?
+      own = local_name(property) || entry(property).try { |item| local_name(item) }
+      built_in = [Schema::MARK_DEF, Schema::REF_DEF]
+      return own if own && own.starts_with?('$') && !built_in.includes?("#{Schema::REF_LOCAL}#{own}")
+
+      name = attribute_key.naming.kebab
+      return "#{name}: {}" if property.as_h?.try(&.empty?)
+      return "#{name}: #{Schema::KEY_ENUM}" if property[Schema::KEY_ENUM]?
+      return "#{name}: #{Schema::KEY_ANY_OF}" if property[Schema::KEY_ANY_OF]?
+      return "#{name}: #{Schema::KEY_ANY_KEY}" if property[Schema::KEY_ANY_KEY]? && !hash_entry(property)
+
+      types = property[Schema::KEY_TYPE]?.try(&.as_a?).try { |list| list.compact_map(&.as_s?) - [Schema::TYPE_NULL] }
+      "#{name}: #{types.join(" | ")}" if types && types.size > 1
+    end
+
+    private def properties : Hash(String, JSON::Any)
+      @json[Schema::KEY_PROPERTIES]?.try(&.as_h?) || {} of String => JSON::Any
+    end
+
+    private def local_name(json : JSON::Any) : String?
+      json[Schema::KEY_REF]?.try(&.as_s?)
+        .try(&.lchop(Schema::REF_LOCAL).gsub("/#{Schema::KEY_DEFS}/", Schema::NAME_NESTED))
+    end
+  end
+end

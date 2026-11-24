@@ -1,4 +1,4 @@
-/* CASE: `var()` reads a custom property, set or inherited. */
+/* CASE: `var()` reads a custom attribute, set or inherited. */
 
 @import source schema "../../source.schema.json";
 

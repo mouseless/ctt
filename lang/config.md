@@ -2,12 +2,12 @@
 
 > [!WARNING]
 >
-> Not built yet: `target-id`, `!default` on a setting or a custom property, and
-> a custom property's JSON value.
+> Not built yet: `target-id`, `!default` on a setting or a custom attribute, and
+> a custom attribute's JSON value.
 
-`@config` holds a run's settings and its custom properties, in any sheet, as
+`@config` holds a run's settings and its custom attributes, in any sheet, as
 declarations. Each setting is explained where it belongs; this page gathers them
-all. `CUSTOM-NAME` is a custom property's [name](sheet.md#names), `--` first:
+all. `CUSTOM-NAME` is a custom attribute's [name](sheet.md#names), `--` first:
 
 ```text
 <config> =
@@ -35,7 +35,7 @@ all. `CUSTOM-NAME` is a custom property's [name](sheet.md#names), `--` first:
 
 Every setting takes a string, checked with the rules as a declaration's value
 is: bare text is [`unquoted-text`](errors.md#unquoted-text), and another type a
-[`type-mismatch`](errors.md#type-mismatch). A custom property takes any literal, a list of
+[`type-mismatch`](errors.md#type-mismatch). A custom attribute takes any literal, a list of
 them, or JSON, braces or brackets, for a `json`-typed attribute to read through
 [`var()`](function.md#var); `empty` is an empty list.
 

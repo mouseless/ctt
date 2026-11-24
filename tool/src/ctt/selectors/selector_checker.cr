@@ -1,0 +1,247 @@
+module Ctt::Selectors
+  class SelectorChecker
+    PSEUDO_NODE_MARKER = "::"
+    MARKER_SIZE        = 1
+
+    ANY_NODE_TYPE = "*"
+
+    @node_types : Set(String)
+    getter schema : Schemas::Schema?
+    property customs = Config::CustomAttributes.new
+    getter warnings = [] of Diagnostics::Diagnostic
+
+    def initialize(@schema : Schemas::Schema?)
+      @node_types = (@schema.try(&.keywords) || [] of String).to_set
+    end
+
+    def check(rule : Syntax::Rule) : Nil
+      rule.selectors.each do |selector|
+        hash = selector.compounds[-2]?.try(&.pseudo_node)
+        if hash && Functions::Ending.new(selector).value_entries?(self)
+          rule.declarations
+            .find { |declaration| declaration.property != Syntax::Declaration::CONTENT }
+            .try do |declaration|
+              place = "#{hash.name} > #{selector.compounds.last}"
+              raise PlaceAttributeError.new(declaration.position, place, declaration.property)
+            end
+        end
+
+        selector.compounds.last.pseudo_node.try do |part|
+          rule.declarations
+            .find { |declaration| declaration.property != Syntax::Declaration::CONTENT }
+            .try do |declaration|
+              raise PlaceAttributeError.new(declaration.position, part.name, declaration.property)
+            end
+
+          raise Diagnostics::NotSupportedError.new(part.position, "::#{part.name}")
+        end
+
+        check_selector(selector)
+      end
+    end
+
+    def given_on(rule : Syntax::Rule, & : Schemas::NodeType -> T?) : T? forall T
+      schema = @schema || return nil
+      rule.selectors.each do |selector|
+        schema.node_types_for(named_type_of(selector)).each do |node_type|
+          found = yield node_type
+          return found unless found.nil?
+        end
+      end
+    end
+
+    def named_type_of(selector : Syntax::Selector) : Schemas::NodeType?
+      last = selector.compounds.last
+      return @schema.try(&.root) if last.root?
+      return node_type_of(selector) if last.simple_selectors.any?(Selectors::ItemSelector)
+
+      @schema.try(&.node_type(SelectorChecker.node_type_of(last)))
+    end
+
+    def node_type_of(selector : Syntax::Selector, at : Int32 = selector.compounds.size - 1) : Schemas::NodeType?
+      schema = @schema || return nil
+      compound = selector.compounds[at]
+      return schema.root if compound.root?
+
+      name = SelectorChecker.node_type_of(compound)
+      return schema.node_type(name) unless name == ANY_NODE_TYPE && at > 0
+
+      part = selector.compounds[at - 1].pseudo_node || return nil
+      owner = node_type_of(selector, at - 1) || return nil
+      attribute = owner.attribute_named(part.name)
+      return parent(schema, owner, part.name, compound.combinator) unless attribute
+
+      reached(attribute, compound.combinator).try { |reached| schema.node_types[reached]? }
+    end
+
+    private def reached(attribute : Attributes::Attribute, combinator : Syntax::Child) : String?
+      attribute.node_type if attribute.attribute_type.node_type?
+    end
+
+    private def reached(attribute : Attributes::Attribute, combinator : Syntax::Cross) : String?
+      attribute.node_type if attribute.attribute_type.ref?
+    end
+
+    private def reached(attribute : Attributes::Attribute, combinator : Syntax::Descendant) : String?
+      nil
+    end
+
+    private def parent(
+      schema : Schemas::Schema,
+      owner : Schemas::NodeType,
+      name : String,
+      combinator : Syntax::Cross,
+    ) : Schemas::NodeType?
+      schema.parent(owner, name)
+    end
+
+    private def parent(
+      schema : Schemas::Schema,
+      owner : Schemas::NodeType,
+      name : String,
+      combinator : Syntax::Child | Syntax::Descendant,
+    ) : Schemas::NodeType?
+      nil
+    end
+
+    def ends_on_item_of_values?(selector : Syntax::Selector) : Bool
+      at = selector.compounds.size - 2
+      return false if at < 0
+
+      part = selector.compounds[at].pseudo_node || return false
+      schema = @schema || return false
+
+      schema.node_types_for(node_type_of(selector, at)).any? do |owner|
+        owner.attribute_named(part.name).try(&.holds_values?) || false
+      end
+    end
+
+    def self.node_type_of(compound : Syntax::Compound) : String
+      compound.find(Selectors::TypeSelector).try(&.name) || ANY_NODE_TYPE
+    end
+
+    def check_selector(selector : Syntax::Selector) : Nil
+      selector.compounds.each_with_index do |compound, at|
+        check_node_types(compound.simple_selectors)
+        check_attributes(compound)
+        check_step(selector, at)
+      end
+    end
+
+    private def check_step(selector : Syntax::Selector, at : Int32) : Nil
+      part = selector.compounds[at].pseudo_node || return
+      schema = @schema || return
+      node_type = node_type_of(selector, at)
+      return if schema.node_types_for(node_type).any? { |candidate| step?(schema, candidate, part.name) }
+      at_name = after(part.position, PSEUDO_NODE_MARKER.size)
+      raise AnyNodeTypeAttributeError.new(at_name, part.name, schema.attribute_names) unless node_type
+
+      raise Attributes::UnknownAttributeError.new(at_name, node_type.keyword, part.name, node_type.attribute_names)
+    end
+
+    private def after(position : Position, size : Int32) : Position
+      position.copy_with(column: position.column + size)
+    end
+
+    private def step?(schema : Schemas::Schema, node_type : Schemas::NodeType, name : String) : Bool
+      return true if node_type.attribute_key(name)
+
+      !schema.parent(node_type, name).nil?
+    end
+
+    private def check_attributes(compound : Syntax::Compound) : Nil
+      schema = @schema || return
+      return check_attributes(schema, schema.root, compound.simple_selectors) if compound.root?
+
+      named = SelectorChecker.node_type_of(compound)
+      if named != ANY_NODE_TYPE
+        return check_attributes(schema, schema.node_type(named) || return, compound.simple_selectors)
+      end
+
+      compound.simple_selectors.each do |simple_selector|
+        schema.node_types.each_value do |node_type|
+          error = value_error(node_type, simple_selector, " on #{node_type.keyword}") || next
+          warning = error.diagnostic.copy_with(severity: Diagnostics::Diagnostic::SEVERITY_WARNING)
+          @warnings << warning unless @warnings.includes?(warning)
+        end
+      end
+    end
+
+    private def check_attributes(
+      schema : Schemas::Schema,
+      node_type : Schemas::NodeType,
+      simple_selectors : Array(Selectors::SimpleSelector),
+    ) : Nil
+      simple_selectors.each do |simple_selector|
+        if simple_selector.is_a?(Selectors::AttributeNodeSelector)
+          related(node_type, simple_selector.name).try do |reached|
+            check_attributes(schema, reached, simple_selector.simple_selectors)
+          end
+        end
+
+        value_error(node_type, simple_selector).try { |error| raise error }
+        next unless simple_selector.is_a?(Selectors::AttributeReader)
+        id = simple_selector.is_a?(Selectors::AttributeSelector)
+        next if schema.readable?(node_type, simple_selector.name, id: id)
+
+        raise Attributes::UnknownAttributeError.new(
+          after(simple_selector.position, MARKER_SIZE),
+          node_type.keyword,
+          simple_selector.name,
+          schema.readable_names(node_type),
+        )
+      end
+    end
+
+    private def value_error(
+      node_type : Schemas::NodeType,
+      simple_selector : Selectors::ExtensionSelector,
+      on : String = "",
+    ) : Diagnostics::SheetError?
+      attribute = node_type.attribute_named(simple_selector.name) || return nil
+      return nil if attribute.extension?
+
+      held, _ = attribute.shown_value || return nil
+      ExtensionSelectorError.new(simple_selector.position, simple_selector.name, held + on)
+    end
+
+    private def value_error(
+      node_type : Schemas::NodeType,
+      simple_selector : Selectors::AttributeNodeSelector,
+      on : String = "",
+    ) : Diagnostics::SheetError?
+      attribute = node_type.attribute_named(simple_selector.name) || return nil
+      held, list = attribute.shown_value || return nil
+
+      SelectorOnValueError.new(simple_selector.simple_selectors.first.position, simple_selector.name, held + on, list)
+    end
+
+    private def value_error(
+      node_type : Schemas::NodeType,
+      simple_selector : Selectors::SimpleSelector,
+      on : String = "",
+    ) : Nil
+    end
+
+    private def related(node_type : Schemas::NodeType, name : String) : Schemas::NodeType?
+      attribute = node_type.attribute_named(name) || return @schema.try(&.parent(node_type, name))
+      reached = attribute.node_type || return nil
+
+      @schema.try(&.node_types[reached]?)
+    end
+
+    private def check_node_types(simple_selectors : Array(Selectors::SimpleSelector)) : Nil
+      simple_selectors.each do |simple_selector|
+        check_node_types(simple_selector.simple_selectors) if simple_selector.is_a?(Selectors::AttributeNodeSelector)
+        next unless simple_selector.is_a?(Selectors::TypeSelector)
+
+        if simple_selector.pseudo? && @node_types.includes?(simple_selector.name)
+          raise SourceTypeOnSourceError.new(simple_selector.position, simple_selector.name)
+        end
+        next if @node_types.includes?(simple_selector.name)
+
+        raise Schemas::UnknownNodeTypeError.new(simple_selector.position, simple_selector.name, @node_types)
+      end
+    end
+  end
+end

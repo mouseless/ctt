@@ -8,9 +8,9 @@ expected:
   file: main.ctts
   line: 20
   severity: warning
-  message: "reads 'rank', which main.ctts:23:3 edits after this custom property, in the configure phase; set it in a later tier"
+  message: "reads 'rank', which main.ctts:23:3 edits after this custom attribute, in the configure phase; set it in a later tier"
 - code: reads-later
   file: main.ctts
   line: 21
   severity: warning
-  message: "reads 'ranked', which main.ctts:19:3 marks after this custom property, in the build phase; set it in a later tier"
+  message: "reads 'ranked', which main.ctts:19:3 marks after this custom attribute, in the build phase; set it in a later tier"

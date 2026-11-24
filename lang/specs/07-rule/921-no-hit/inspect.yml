@@ -78,6 +78,67 @@
             reason: null
     truncated: true
     hint: null
+- command: cttt inspect source 'main.ctts:34:3' --misses 'parent#hit'
+  match: exact
+  expected:
+  - target: source
+    selector: "main.ctts:34:3"
+    id: false
+    misses: true
+    misses-selector: "parent#hit"
+    nodes:
+    - node: Hit
+      type: parent
+      names:
+      - name: flag
+        has: true
+        declared: true
+        history:
+        - standing: false
+          action: edit
+          result: missed
+          expected: "expected ID to be #missing but it is #hit"
+          paths: [0]
+          rule:
+            file: main.ctts
+            line: 34
+            column: 3
+            order: M~B+0000
+            selectors: ["parent#missing"]
+            reason: null
+      - name: label
+        has: true
+        declared: true
+        history:
+        - standing: false
+          action: edit
+          result: missed
+          expected: "expected ID to be #missing but it is #hit"
+          paths: [0]
+          rule:
+            file: main.ctts
+            line: 34
+            column: 3
+            order: M~B+0000
+            selectors: ["parent#missing"]
+            reason: null
+      - name: child
+        has: false
+        declared: true
+        history:
+        - standing: false
+          action: add
+          result: missed
+          expected: "expected ID to be #missing but it is #hit"
+          paths: [0]
+          rule:
+            file: main.ctts
+            line: 34
+            column: 3
+            order: M~B+0000
+            selectors: ["parent#missing"]
+            reason: null
+    hint: null
 - command: cttt inspect source 'parent' --misses 'parent['
   error:
     file: misses-selector

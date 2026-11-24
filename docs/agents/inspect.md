@@ -68,7 +68,7 @@ answers:
   (`ui-route.path`), or a hash's entry, as the selector writes it
   (`texts > #greeting`). `has`: whether the node has it after the run;
   `declared: false`: its node type doesn't have it at all.
-- A custom property, `--page-name`, is a name where a rule sets it on the
+- A custom attribute, `--page-name`, is a name where a rule sets it on the
   node. Asked by name, `'method#cancel::--page-name'`, an inherited one has
   `inherited-from`, the ancestor's `node` and `type`, or `config`, and the
   `history` there. A `config` entry's `rule` is the `@config` setting:

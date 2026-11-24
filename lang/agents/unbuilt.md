@@ -33,7 +33,7 @@ around any of it. No sample below, fenced as `cttl unbuilt`, runs today.
 
 - `@error "text";`, `!default`, `content:` on the target, JSON values.
 - `content()` on the target; `attr()` on a relation gives the far node, as on a
-  ref; a custom property's JSON value, `--data: [1, 2];`, and `!default` on
+  ref; a custom attribute's JSON value, `--data: [1, 2];`, and `!default` on
   one.
 - Text: `kebab()`, `snake()`, `camel()`, `pascal()`, `constant()`, `title()`,
   `sentence()`, `uppercase()`, `lowercase()`, `plural()`, `singular()`,
@@ -48,7 +48,7 @@ around any of it. No sample below, fenced as `cttl unbuilt`, runs today.
 
 Map rules fill a target's lists with source nodes; target rules give the
 target nodes their types and values, reading the source. Orders on them, their
-exports are unbuilt too, and custom properties passing down the target.
+exports are unbuilt too, and custom attributes passing down the target.
 
 ```cttl unbuilt
 @import target schema "./pages.schema.json";

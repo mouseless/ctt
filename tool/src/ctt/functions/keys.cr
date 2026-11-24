@@ -8,16 +8,16 @@ module Ctt::Functions
       1..1
     end
 
-    def check(call : Syntax::Value, checking : Checking) : Nil
+    def check(call : Declarations::Value, checking : Checking) : Nil
       call.args.each do |argument|
         Functions.check(argument, checking)
-        given = Functions.given(argument, checking) || next
+        given = Functions.given(argument.syntax, checking) || next
         raise KeysOfHashError.new(argument.position, given.shown) unless given.values && given.shape.hash?
       end
     end
 
     def given(call : Syntax::Value, checking : Checking) : Given?
-      Given.values([Domain::Schema::TYPE_STRING], GivenShape::List)
+      Given.text(GivenShape::List)
     end
 
     def evaluate(call : Syntax::Value, context : Context) : Result

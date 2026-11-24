@@ -2,7 +2,7 @@
 
 @require "./base";   /* other sheets: shared rules, a theme */
 
-@config {}   /* settings and custom properties */
+@config {}   /* settings and custom attributes */
 
 @import source {   /* the source tree's shape and data */
   schema: "../../source.schema.json";

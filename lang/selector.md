@@ -237,7 +237,7 @@ class#http-server                         /* HTTPServer and HttpServer both */
 class#`List<T>`                           /* symbols, as the tree writes them */
 ui-route#xd70be5                          /* a generated ID, by a prefix of it */
 ui-route#`xd70be58c5fea14dc`              /* in backticks, only the whole ID */
-method#(var(--initializer-names))         /* With, from a custom property */
+method#(var(--initializer-names))         /* With, from a custom attribute */
 ```
 
 > [!NOTE]

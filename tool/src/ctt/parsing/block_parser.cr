@@ -16,7 +16,7 @@ module Ctt::Parsing
           raise Diagnostics::NotSupportedError.new(cursor.current.position, cursor.current.text)
         end
 
-        custom = cursor.current.kind.custom_property?
+        custom = cursor.current.kind.custom_attribute?
         next rules.concat(@parsers.rule.parse(rule)) if !custom && @parsers.declaration.rule_ahead?
 
         declaration = @parsers.declaration.parse

@@ -1,0 +1,22 @@
+require "../diagnostics/errors"
+
+module Ctt::Selectors
+  include ErrorMacros
+
+  sheet_error AnyNodeTypeAttributeError < Diagnostics::SheetError, attribute : String, attributes : Enumerable(String),
+    message: "no node type has an attribute '#{attribute}'#{attribute.naming.hint(attributes)}" do
+    CODE = Attributes::UnknownAttributeError::CODE
+  end
+
+  sheet_error ExtensionSelectorError, name : String, held : String,
+    message: "'#{name}' is #{held}; '[#{name}]' tests its value"
+  sheet_error PlaceAttributeError < Diagnostics::SheetError, place : String, attribute : String,
+    message: "'::#{place}' has no attribute '#{attribute}', only '#{Syntax::Declaration::CONTENT}'" do
+    CODE = Attributes::UnknownAttributeError::CODE
+  end
+
+  sheet_error SelectorOnValueError, name : String, held : String, list : Bool,
+    message: "'#{name}' is #{held}, not #{list ? "nodes" : "a node"}; selectors after it test nothing"
+  sheet_error SourceTypeOnSourceError, node_type : String,
+    message: "write the type as a type selector, '#{node_type}', not ':#{node_type}'"
+end

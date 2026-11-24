@@ -8,7 +8,7 @@ module Ctt::Functions
       1..2
     end
 
-    def check(call : Syntax::Value, checking : Checking) : Nil
+    def check(call : Declarations::Value, checking : Checking) : Nil
       read_on = checking.node_type
       call.from.first?.try { |of| read_on = checked_of(of, checking) }
       checking.schema.try { |schema| check_attribute(call.args.first, read_on, schema) }
@@ -16,11 +16,11 @@ module Ctt::Functions
       call.args.skip(1).each { |argument| Functions.check(argument, checking) }
     end
 
-    private def checked_of(of : Syntax::Value, checking : Checking) : Domain::NodeType?
-      raise OfValueError.new(of.position, Transforming::ValueChecker.describe(of)) unless of.kind.call?
+    private def checked_of(of : Declarations::Value, checking : Checking) : Schemas::NodeType?
+      raise OfValueError.new(of.position, of.describe) unless of.kind.call?
 
       Functions.check(of, checking)
-      given = Functions.given(of, checking) || return nil
+      given = Functions.given(of.syntax, checking) || return nil
       raise OfValueError.new(of.position, given.shown) unless given.reaches_nodes?
 
       given.node.try { |keyword| checking.schema.try(&.node_type(keyword)) }
@@ -37,40 +37,42 @@ module Ctt::Functions
       given_on(call.args.first.text, read_on, schema)
     end
 
-    private def given_on(name : String, node_type : Domain::NodeType, schema : Domain::Schema) : Given?
+    private def given_on(name : String, node_type : Schemas::NodeType, schema : Schemas::Schema) : Given?
       schema.parent(node_type, name).try { |parent| return Given.nodes(parent.keyword) }
-      field = node_type.field(name)
-      unless field
-        return node_type.id?(name) ? Given.values([Domain::Schema::TYPE_ID]) : nil
+      attribute = node_type.attribute_named(name)
+      unless attribute
+        return node_type.id?(name) ? Given.text : nil
       end
 
-      node_type.references[field]?.try { |pointed| return Given.nodes(Domain::Naming.kebab(pointed)) }
-      schema.held(node_type, field).try { |held| return Given.nodes(held.keyword) }
-      types = node_type.declared_types(field)
-      return nil if types.empty?
-      return Given.values(types, GivenShape::Hash) if node_type.hash?(field)
-      return Given.values(types, GivenShape::List) if node_type.collection?(field)
-
-      Given.values(types)
+      given = Given.read(attribute, schema)
+      given unless given.values.try(&.empty?)
     end
 
-    def fallbacks(call : Syntax::Value) : Array(Syntax::Value)
+    def fallbacks(call : Declarations::Value) : Array(Declarations::Value)
       call.args[1..]
     end
 
-    private def check_attribute(name : Syntax::Value, node_type : Domain::NodeType?, schema : Domain::Schema) : Nil
+    private def check_attribute(
+      name : Declarations::Value,
+      node_type : Schemas::NodeType?,
+      schema : Schemas::Schema,
+    ) : Nil
       text = name.text
       if node_type
         return if schema.readable?(node_type, text, id: true)
 
         names = schema.readable_names(node_type)
 
-        raise Transforming::UnknownAttributeError.new(name.position, node_type.keyword, text, names)
+        raise Attributes::UnknownAttributeError.new(name.position, node_type.keyword, text, names)
       end
       return if schema.node_type(text)
-      return if schema.node_types.values.any? { |any| any.field(text) || any.id?(text) }
+      return if schema.node_types.values.any? { |any| any.attribute_key(text) || any.id?(text) }
 
-      raise Transforming::AnyNodeTypeAttributeError.new(name.position, text, schema.attribute_names)
+      raise Selectors::AnyNodeTypeAttributeError.new(name.position, text, schema.attribute_names)
+    end
+
+    def attribute_read(call : Syntax::Value) : Syntax::Value?
+      call.args.first
     end
 
     def evaluate(call : Syntax::Value, context : Context) : Result
@@ -89,23 +91,25 @@ module Ctt::Functions
       call.args[1]?.try { |fallback| Functions.evaluate(fallback, context) } || Result.new
     end
 
-    private def too_many(of : Syntax::Value, nodes : Array(Domain::Node)) : Result
+    private def too_many(of : Syntax::Value, nodes : Array(Trees::Node)) : Result
       keyword = nodes.first.node_type.keyword
 
-      Result.new(error: Transforming::TooManyNodesError.new(of.position, Syntax::Value::OF, keyword, nodes))
+      Result.new(error: CrossLinks::TooManyNodesError.new(of.position, Syntax::Value::OF, keyword, nodes))
     end
 
-    private def read(node : Domain::Node, name : String, earlier : Earlier) : Result?
+    private def read(node : Trees::Node, name : String, earlier : Earlier) : Result?
       node_type = node.node_type
-      field = node_type.field(name)
-      linked = field ? !node_type.holds_values?(field) : !node_type.id?(name)
+      attribute = node_type.attribute_named(name)
+      attribute_key = attribute.try(&.key)
+      linked = attribute ? !attribute.holds_values? : !node_type.id?(name)
       if linked
         nodes = node.related(name)
 
         return nodes.empty? ? nil : Result.new(nodes: nodes)
       end
 
-      value = field && earlier.has_key?({node, field}) ? earlier[{node, field}] : node.field(name)
+      earlier_key = attribute_key.try { |key| {node, key} }
+      value = earlier_key && earlier.has_key?(earlier_key) ? earlier[earlier_key] : node.attribute_value(name)
       return Result.new(value) if value && !value.raw.nil?
 
       Result.new(JSON::Any.new(node.id.text)) if node_type.id?(name)

@@ -6,10 +6,14 @@ module Ctt::Parsing
     include RegisteredParser
     include TokenNonterminals
 
-    OFFSET_WORDS = OrderText::ANCHORS.keys
-    ORDER_WORDS  = [OrderText::KEYWORD_GLOBAL, OrderText::KEYWORD_DEFAULT, OrderText::KEYWORD_OPTIONAL]
+    OFFSET_WORDS = Layers::Matrix::ANCHOR_OFFSETS.keys
+    ORDER_WORDS  = [
+      OrderSyntax::KEYWORD_GLOBAL,
+      OrderSyntax::KEYWORD_DEFAULT,
+      OrderSyntax::KEYWORD_OPTIONAL,
+    ]
 
-    AXES  = [Transforming::Layers::AXIS_TIER, Transforming::Layers::AXIS_LEVEL]
+    AXES  = [Layers::Matrix::AXIS_TIER, Layers::Matrix::AXIS_LEVEL]
     INDEX = "index"
 
     INDEX_FIRST  = "first"

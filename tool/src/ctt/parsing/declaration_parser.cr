@@ -14,7 +14,7 @@ module Ctt::Parsing
     KEYS         = {Syntax::ValueKind::Text, Syntax::ValueKind::Call}
 
     def parse : Syntax::Declaration
-      custom = cursor.current.kind.custom_property?
+      custom = cursor.current.kind.custom_attribute?
       property = custom ? cursor.advance : @parsers.token.attribute_name(@parsers.token.name)
 
       cursor.expect_assignment

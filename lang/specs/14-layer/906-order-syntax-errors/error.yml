@@ -2,7 +2,7 @@ expected:
 - code: syntax-error
   file: main.ctts
   line: 5
-  message: "'!default' goes on declarations and custom properties"
+  message: "'!default' goes on declarations and custom attributes"
 - code: syntax-error
   file: main.ctts
   line: 6
@@ -22,7 +22,7 @@ expected:
 - code: syntax-error
   file: main.ctts
   line: 10
-  message: "'!default' goes on declarations and custom properties"
+  message: "'!default' goes on declarations and custom attributes"
 - code: syntax-error
   file: main.ctts
   line: 11

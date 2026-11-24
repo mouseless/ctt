@@ -89,7 +89,7 @@ rules name from other types.
   extension (phase), then level. `Add` and `Configure` are the build and
   configure phases, never written. `Order.At.Infra + 30` is `!infra +30`,
   `Order.At.Global.Min` is `!global min`.
-- **Options.** A feature's name options are custom properties its sheet sets
+- **Options.** A feature's name options are custom attributes its sheet sets
   `!default` (`--command-names`), read with `#(var(...))`; an app's `@config`
   overrides them. Suffixes stay literals in selectors: an app changes one with a
   later rule, removing what the package's added.

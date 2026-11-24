@@ -1,23 +1,31 @@
 module Ctt::Functions
-  alias Earlier = Hash({Domain::Node, String}, JSON::Any?)
+  alias Earlier = Hash({Trees::Node, String}, JSON::Any?)
 
   alias Entry = {String, JSON::Any}
 
-  record Customs, names : Set(String) = Set(String).new, ruled : Set(String) = Set(String).new,
-    config : Hash(String, Syntax::CustomSetting) = {} of String => Syntax::CustomSetting
-
-  record Context, node : Domain::Node, ampersand : Domain::Node, earlier : Earlier, root : Domain::Node? = nil,
-    index : Transforming::NodeIndex? = nil, place : String? = nil, entry : Entry? = nil,
+  record Context,
+    node : Trees::Node,
+    ampersand : Trees::Node,
+    earlier : Earlier,
+    root : Trees::Node? = nil,
+    index : Transforming::NodeIndex? = nil,
+    place : String? = nil,
+    entry : Entry? = nil,
     config : Hash(String, JSON::Any) = {} of String => JSON::Any
-  record Result, value : JSON::Any? = nil, nodes : Array(Domain::Node) = [] of Domain::Node, error : Error? = nil,
+  record Result,
+    value : JSON::Any? = nil,
+    nodes : Array(Trees::Node) = [] of Trees::Node,
+    error : Error? = nil,
     entry : Entry? = nil
-  record Checking, node_type : Domain::NodeType?, selectors : Transforming::SelectorChecker,
+  record Checking,
+    node_type : Schemas::NodeType?,
+    selectors : Selectors::SelectorChecker,
     place : Syntax::ContentPlace? = nil do
-    def schema : Domain::Schema?
+    def schema : Schemas::Schema?
       selectors.schema
     end
 
-    def customs : Customs
+    def customs : Config::CustomAttributes
       selectors.customs
     end
   end
@@ -33,22 +41,30 @@ module Ctt::Functions
 
     abstract def check(
       declaration : Syntax::Declaration,
+      call : Declarations::Value,
       items : Array(String)?,
       checking : Checking,
       nodes : Bool = false,
     ) : Nil
 
     abstract def apply(held : Array(JSON::Any)?, values : Array(JSON::Any)) : JSON::Any?
-    abstract def change : Transforming::Change
+    abstract def action : Transforming::Action
   end
 
   abstract struct ReadingFunction < Function
-    abstract def check(call : Syntax::Value, checking : Checking) : Nil
+    abstract def check(call : Declarations::Value, checking : Checking) : Nil
     abstract def given(call : Syntax::Value, checking : Checking) : Given?
     abstract def evaluate(call : Syntax::Value, context : Context) : Result
 
-    def fallbacks(call : Syntax::Value) : Array(Syntax::Value)
-      [] of Syntax::Value
+    def fallbacks(call : Declarations::Value) : Array(Declarations::Value)
+      [] of Declarations::Value
+    end
+
+    def attribute_read(call : Syntax::Value) : Syntax::Value?
+    end
+
+    def reads_inherited? : Bool
+      false
     end
   end
 
@@ -93,28 +109,28 @@ module Ctt::Functions
     function
   end
 
-  def self.check(call : Syntax::Value, checking : Checking) : Nil
+  def self.check(call : Declarations::Value, checking : Checking) : Nil
     return check_literal(call, checking) unless call.kind.call?
 
-    function = reading(call) || unbuilt(call)
-    check_count(call, function)
+    function = reading(call.syntax) || unbuilt(call.syntax)
+    check_count(call.syntax, function)
 
     function.check(call, checking)
   end
 
-  private def self.check_literal(value : Syntax::Value, checking : Checking) : Nil
+  private def self.check_literal(value : Declarations::Value, checking : Checking) : Nil
     return unless value.kind.name?
-    return if Transforming::ValueChecker.null?(value)
+    return if value.null?
     return if checking.schema.try(&.node_type(value.text))
 
-    Transforming::ValueChecker.quoted(value)
+    value.check_quoted
   end
 
   def self.null_argument(call : Syntax::Value) : Syntax::Value?
     return nil unless call.kind.call?
 
     (call.args + call.from).each do |argument|
-      return argument if Transforming::ValueChecker.null?(argument)
+      return argument if argument.null?
 
       null_argument(argument).try { |found| return found }
     end
@@ -125,14 +141,10 @@ module Ctt::Functions
       named = checking.schema.try(&.node_type(call.text)) if call.kind.name?
       return Given.nodes(named.keyword) if named
 
-      return Transforming::ValueChecker::LITERALS[call.kind]?.try { |type| Given.values([type]) }
+      return Attributes::DataType.literal(call.kind).try { |type| Given.values([type]) }
     end
 
     reading(call).try(&.given(call, checking))
-  end
-
-  def self.fallbacks(call : Syntax::Value) : Array(Syntax::Value)
-    reading(call).try(&.fallbacks(call)) || [] of Syntax::Value
   end
 
   def self.computed?(value : Syntax::Value) : Bool
@@ -151,7 +163,7 @@ module Ctt::Functions
 
   private def self.listed(call : Syntax::Value, context : Context) : Result
     values = [] of JSON::Any
-    nodes = [] of Domain::Node
+    nodes = [] of Trees::Node
     call.args.each do |argument|
       result = evaluate(argument, context)
       return result if result.error
@@ -178,7 +190,7 @@ module Ctt::Functions
     given.as_s? || key_error(written, context.node, given)
   end
 
-  private def self.key_error(call : Syntax::Value, node : Domain::Node, given : JSON::Any) : Error
+  private def self.key_error(call : Syntax::Value, node : Trees::Node, given : JSON::Any) : Error
     shown = case raw = given.raw
             when Int64, Float64 then "the number #{raw}"
             when Bool           then "the boolean #{raw}"

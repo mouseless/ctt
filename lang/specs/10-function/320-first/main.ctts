@@ -33,6 +33,6 @@
   parent { first-code: first(select(> child::code)); }   /* values a select gives */
   parent { literal: first(attr(aliases), "none"); }      /* a; a literal default on Empty */
   parent { --aliases: attr(aliases); }
-  parent { from-var: first(var(--aliases)); }            /* a custom property's list */
+  parent { from-var: first(var(--aliases)); }            /* a custom attribute's list */
   parent { none-default: first(attr(aliases), none); }   /* a; none on Empty, dropping old */
 }

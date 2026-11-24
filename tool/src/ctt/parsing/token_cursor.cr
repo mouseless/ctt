@@ -57,7 +57,7 @@ module Ctt::Parsing
     end
 
     def expect(kind : TokenKind) : Token
-      expect(kind, "'#{Symbols::TEXTS[kind]}'")
+      expect(kind, "'#{Punctuation::TEXTS[kind]}'")
     end
 
     def expect(kind : TokenKind, what : String) : Token

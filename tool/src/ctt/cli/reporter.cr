@@ -37,7 +37,7 @@ module Ctt
 
         paint = paint(@errors)
 
-        fail(errors.join('\n') { |error| Output::DiagnosticText.render(error.diagnostic, paint) })
+        fail(errors.join('\n') { |error| Output::DiagnosticText.new(error.diagnostic, paint).to_s })
       end
 
       def report(warnings : Array(Diagnostics::Diagnostic)) : Bool
@@ -45,7 +45,7 @@ module Ctt
           shown = @options.prod? ? warning.copy_with(severity: Diagnostics::Diagnostic::SEVERITY_ERROR) : warning
           next @document.try(&.diagnostic(shown)) if @document
 
-          @errors.puts Output::DiagnosticText.render(shown, paint(@errors))
+          @errors.puts Output::DiagnosticText.new(shown, paint(@errors))
         end
 
         !@options.prod? || warnings.empty?
@@ -81,7 +81,7 @@ module Ctt
       private def finish(document : Output::Document, code : Int32) : Int32
         data = JSON.parse(document.to_json)
         data = Output::Document.lean(data) if @options.for_agent?
-        @output.puts @options.format == Options::FORMAT_YAML ? Output::Yaml.render(data) : data.to_json
+        @output.puts @options.format == Options::FORMAT_YAML ? Output::YamlText.new(data).to_s : data.to_json
 
         code
       end

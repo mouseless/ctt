@@ -117,6 +117,13 @@ file or block. An import's placement block shapes each file into tree JSON
 first, keyed by what its glob's wildcards matched, so a placed file is checked
 and merged as any tree file.
 
+A node type holds an `Attribute` per key, as the language has it: its
+attribute type (a data type, a mark, a node type or a ref), its collection
+(single, a list or a hash), its data types, default and whether it's required.
+Checks and the run fetch the attribute once and ask it, never the node type
+field by field, and the run picks the code applying a step by its attribute
+type.
+
 `Schema` alone says whether a JSON value fits a data type, a whole number
 fitting `number` and `integer` alike, so the tree's checks and the rules' agree;
 a schema file's defaults pass the tree's check as the file loads, and trees are
@@ -146,36 +153,51 @@ class#order { note: "sold"; }   ─▶   Step: edit note on what class#order fin
 
 A source rule on `::x` giving `content` compiles as a rule on its owner giving
 `x`, one per place a selector list names, and one on a hash's entries runs once
-per entry, each rewritten from its key and value. A step edits a field, gives a
+per entry, each rewritten from its key and value. A step edits a value, gives a
 mark, builds a child node, or links refs. A value a call gives, `attr()` or
 `keys()`, alone or in a hash's entry, is read on each node when the step runs,
 as earlier steps left it, so the step holds the call, not a value.
 
-A custom property is a step of its own, in a phase before its tier's builds,
+A custom attribute is a step of its own, in a phase before its tier's builds,
 keeping its value on the node; `var()` reads it from the node, then up its
 owners, then from the root, which owns no node, then from `@config`, which the
 program carries for every node.
 
-`Fields`, `ChildNodes` and `Refs` each hold both the check and the run of their
-kind of step, so the compiler and the program agree on them; the compiler only
-sorts each declaration into its kind and places its step. From the sorted steps,
+A step is one of five kinds, by the attribute type it gives: a `ValueStep` (a
+data type or a mark), an `EntryStep` (a hash's entries), a `ChildNodeStep`, a
+`RefStep` or a `CustomAttributeStep`. The compiler checks each declaration with
+its kind's checker, `ValueChecker`, `ChildNodeChecker`, `RefChecker` or
+`CustomAttributeChecker`, then builds the step. The program calls
+`step.run(node, state)` on each node it hits; every kind but the custom
+attribute's extends `AttributeStep`, which looks up the node's attribute first
+and skips a node whose type lacks it. From the sorted steps,
 `OrderWarnings` finds each rule reading what's given only after it runs.
 
 A call gives nodes, values, or either, as `select(> #key)` does. Each function
 says which as the rules are checked, its `Given`, and evaluates to a `Result` as
-the step runs, holding nodes, a value, or the error that stopped it. `Takes`
-judges both against what the attribute takes, data, a ref or child nodes, so a
-node where data goes fails the same way whichever call gave it:
+the step runs, holding nodes, a value, or the error that stopped it. Each
+checker judges the `Given`, and each step the `Result`, against what the
+attribute takes, data, a ref or child nodes. Both ask the `Given` what it shows
+where it doesn't fit (`shown_misfit`), so a node where data goes fails the same
+way whichever call gave it:
 
 ```text
-select(> method)  ─▶  Given: nodes (method)   ─▶  Takes: 'title' takes a string, not a method
-select(> #k)      ─▶  Given: either           ─▶  Result at the run ─▶  Takes
+select(> method)  ─▶  Given: nodes (method)  ─▶  'title' takes a string, not a method
+select(> #k)      ─▶  Given: either          ─▶  Result at the run ─▶  ValueStep
 ```
+
+Each checker but `RefChecker` extends `Declarations::Checker`, which holds the
+rule, the declaration and the selectors, and wraps each of its values once in a
+`Declarations::Value`, its parts too. The value answers what the checks ask of
+it: whether it's `auto`, a word that needs quotes, a call computing it, or a
+literal that fits the data types, `rank: "1";` on a number. The checks pass it
+on into each function's `check`. `Syntax::Value` stays the parser's record of
+what the sheet wrote, which `given` and `evaluate` read.
 
 What a selector's end reaches, nodes, an attribute's values after `::x` or a
 hash's entries after `> #key`, is `Ending`'s, which `select()` and `inspect`
-share. `Search` finds a selector's nodes from where the call stands, stepping
-from the left, so `>` reads only children and never the subtree.
+share. Its `search` finds a selector's nodes from where the call stands,
+stepping from the left, so `>` reads only children and never the subtree.
 
 ## Run
 
@@ -187,10 +209,11 @@ each rule, by where it's written, hit a node (`Hits`), and every required
 attribute has a value. Inspect checks only the rules' errors, so it still
 answers a run failing at its end, a rule hitting nothing included.
 
-For `inspect`, the run also records a `Trace`; other commands record nothing.
-The trace holds every change with its rule, order and value, and a copy of the
-tree before the run. A change's kind, `Change`, belongs to the trace, and output
-only words it, so the run never reaches into `Output`. For `--misses`, `Replay`
+For `inspect`, the run also records a `History`; other commands record
+nothing. The history holds a `HistoryLine` per change, with its rule, order,
+value and action, and a copy of the tree before the run. The action, `Action`,
+belongs to the history, and output only words it, so the run never reaches
+into `Output`. For `--misses`, `Replay`
 runs the program again on that copy and records how each rule found only the
 nodes asked about. So a miss judges a rule as it ran, and recording every node
 instead, rules × nodes, isn't needed: it ran out of memory at 10,000 rules on
@@ -199,7 +222,7 @@ reach, those of its node type, so it explains the rule against each.
 
 A hash's entry has no `Node`: a selector ending on `> #key` names the entry's
 node, its hash and its key, and the answer reads the entry's history out of the
-hash's trace, keeping the changes that touched the key.
+hash's history, keeping the lines that touched the key.
 
 ## Write
 
@@ -219,8 +242,9 @@ specs call it directly; `tool/src/cli.cr` only starts it.
 [inspect](inspect.md) shows.
 
 **Output** keeps data and text apart: `Explainer` answers `inspect` as records,
-which `AnswerText` renders as text and `AnswerJson` as JSON or YAML, so both
-carry the same data. `Paint` styles text for a terminal, or leaves it plain.
+which `AnswerText` renders as text and `AnswerJson` as JSON, so both carry the
+same data; `YamlText` writes any JSON document as YAML. `Paint` styles text for
+a terminal, or leaves it plain.
 
 **Help** compiles the docs into the binary with Crystal's `read_file` macro, so
 they stay the only copy and cttt needs no files. It converts the markdown as it
@@ -228,19 +252,35 @@ prints, for people or for agents.
 
 ## Where things live
 
-Each folder of `tool/src/ctt/` is one namespace:
+Each folder of `tool/src/ctt/` is one namespace. A folder per concept of the
+[language](../lang/README.md) holds that concept's checks and its run, in the
+spec's order; the rest is what any language's tool needs:
 
 | Folder          | Holds                                                 |
 | --------------- | ----------------------------------------------------- |
+| `sheets/`       | the sheets in require order, search paths, names      |
+| `trees/`        | the tree, its nodes and IDs, merging, the tree checks |
+| `schemas/`      | the schema, node types, schema blocks and files       |
+| `attributes/`   | values and marks, and what an attribute takes         |
+| `extensions/`   | child nodes                                           |
+| `cross_links/`  | references                                            |
+| `collections/`  | a hash's entries                                      |
+| `rules/`        | which rules hit                                       |
+| `selectors/`    | simple selectors and the selector checks              |
+| `declarations/` | a declaration as written, its step, its places        |
+| `functions/`    | the language's functions, a file each                 |
+| `imports/`      | the source schema and tree, read and placed           |
+| `exports/`      | the export plan and the tree written                  |
+| `layers/`       | orders and the order warnings                         |
+| `transforming/` | the compiler, program, run state, history and result  |
+| `config/`       | settings and custom attributes                       |
 | `parsing/`      | the tokenizer and the parsers                         |
 | `syntax/`       | what parsing produces: sheets, rules, selectors       |
-| `loading/`      | Prepare's reading: sheets, paths, settings, sources   |
-| `domain/`       | the schema, tree, nodes, IDs and naming               |
-| `selectors/`    | simple selectors                                      |
-| `functions/`    | the language's functions, a file each                 |
-| `transforming/` | the compiler, program, layers, trace and result       |
 | `diagnostics/`  | errors, warnings and "did you mean" hints             |
 | `output/`       | styling, answers and next steps as text, JSON or YAML |
 | `cli/`          | the command line's options, arguments and commands    |
 
-`CLI`, `Help`, `Project`, `Position` and `Error` sit at the root.
+`CLI`, `Help`, `Project`, `Position` and `Error` sit at the root, with
+`string.cr`, which gives every `String` a `naming`: a name's kebab, camel and
+pascal forms, its interned ID and its "did you mean", from `Sheets::Naming`; and
+`path.cr`, whose `Path#shown_from` shows a file relative to a folder.

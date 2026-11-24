@@ -104,9 +104,9 @@ The root, `inspect source ':root'`, heads its answer `:root`.
 A note names as a message does, an attribute quoted and a node type bare, each
 bold on a terminal.
 
-## Custom properties
+## Custom attributes
 
-A node's answer lists a [custom property](../lang/function.md#var) only where a
+A node's answer lists a [custom attribute](../lang/function.md#var) only where a
 rule sets it on that node, as it lists an attribute, with the rules' lines.
 
 Asked for by name, an inherited one says where it comes from, as a browser's
@@ -207,7 +207,7 @@ shows every node's hits, and misses only on `class#order`.
 M ± B +0000
 │ │ │ └─ offset: from -5000 (absolutemin) to +5000 (absolutemax)
 │ │ └─── level's first letter: B base, O override
-│ └───── · set (custom properties)
+│ └───── · set (custom attributes)
 │        ± build (marks, nodes, relations)
 │        ~ configure (values)
 └─────── tier's first letter: M main, D derived

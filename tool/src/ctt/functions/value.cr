@@ -8,13 +8,13 @@ module Ctt::Functions
       1..1
     end
 
-    def check(call : Syntax::Value, checking : Checking) : Nil
+    def check(call : Declarations::Value, checking : Checking) : Nil
       argument = call.args.first
-      shown = Transforming::ValueChecker.describe(argument) unless argument.kind.call?
+      shown = argument.describe unless argument.kind.call?
       raise ValueOfError.new(argument.position, shown) if shown
 
       Functions.check(argument, checking)
-      given = Functions.given(argument, checking) || return
+      given = Functions.given(argument.syntax, checking) || return
       return if given.shape.entry? || given.reaches_nodes?
 
       raise ValueOfError.new(argument.position, given.shown)
@@ -24,7 +24,7 @@ module Ctt::Functions
       given = Functions.given(call.args.first, checking) || return nil
       return given if given.reaches_nodes?
 
-      Given.values(given.values || [] of String)
+      Given.values(given.values || [] of Attributes::DataType)
     end
 
     def evaluate(call : Syntax::Value, context : Context) : Result

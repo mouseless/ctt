@@ -11,12 +11,14 @@ module Ctt::Parsing
     PLACED  = "'content()' or 'match()'"
 
     def parse : Array(Syntax::Source)
-      @parsers.trees.parse { |at_rule, _| parse_tree(at_rule) }
+      @parsers.trees.parse { |at_rule, _, tree| parse_tree(at_rule, tree) }
     end
 
-    private def parse_tree(at_rule : Token) : Array(Syntax::Source)
+    private def parse_tree(at_rule : Token, tree : Syntax::TreeName) : Array(Syntax::Source)
       parse_imports.flat_map do |kind, files, placement|
-        files.map { |path| Syntax::Source.new(kind, at_rule.position, path, nil, placement: placement) }
+        files.map do |path|
+          Syntax::Source.new(tree, Syntax::FileKind.parse(kind), at_rule.position, path, nil, placement: placement)
+        end
       end
     end
 

@@ -41,13 +41,13 @@ module Ctt::Parsing
       while cursor.current.kind.order?
         token = cursor.advance
         case token.text.strip
-        when OrderText::KEYWORD_DEFAULT
+        when OrderSyntax::KEYWORD_DEFAULT
           if order
             recovery.keeping { raise DefaultAfterOrderError.new(token.position) }
           else
             default = token.position
           end
-        when OrderText::KEYWORD_OPTIONAL
+        when OrderSyntax::KEYWORD_OPTIONAL
           if order
             recovery.keeping { raise OptionalAfterOrderError.new(token.position) }
           else
@@ -56,7 +56,7 @@ module Ctt::Parsing
         else
           raise SecondOrderError.new(token.position) if order
 
-          order = OrderText.parse(token.text, token.position.copy_with(column: token.position.column + 1))
+          order = parse_order(token.text, token.position.copy_with(column: token.position.column + 1))
           raise MissingOrderError.new(token.position) unless order
         end
       end
@@ -75,6 +75,55 @@ module Ctt::Parsing
       end
 
       word
+    end
+
+    private def parse_order(text : String, start : Position) : Syntax::OrderSpec?
+      words = [] of Syntax::OrderWord
+      order_offset = nil.as(Int32?)
+      anchor = nil.as(String?)
+      global = false
+      text.scan(OrderSyntax::PATTERN_WORD) do |match|
+        word = match[0]
+        position = start.copy_with(column: start.column + match.begin)
+        raise OffsetLastError.new(position) if order_offset
+
+        found = word.match(OrderSyntax::PATTERN_OFFSET)
+        if word == OrderSyntax::KEYWORD_GLOBAL && words.empty? && !global
+          global = true
+        elsif found && (found[1]? || found[2]?)
+          anchor = found[1]?
+          raise GlobalAnchorError.new(position) if global && anchor.nil?
+
+          order_offset = order_offset(word, found, global, position)
+        else
+          raise GlobalAnchorError.new(position) if global
+          raise OrderNamesError.new(position) if words.size == 2
+
+          words << Syntax::OrderWord.new(word, position)
+        end
+      end
+      return nil if words.empty? && !global && order_offset.nil?
+      raise GlobalAnchorError.new(start) if global && order_offset.nil?
+
+      Syntax::OrderSpec.new(global, words, order_offset, start, global ? anchor : nil)
+    end
+
+    private def order_offset(word : String, found : Regex::MatchData, global : Bool, position : Position) : Int32
+      anchors = global ? Layers::Matrix::ANCHOR_OFFSETS_GLOBAL : Layers::Matrix::ANCHOR_OFFSETS
+      anchor = found[1]?.try { |name| anchors[name] } || 0_i64
+      digits = found[2]?
+      amount = digits.try do |text|
+        text.lchop('+').lchop('-').size > OrderSyntax::OFFSET_DIGITS ? nil : text.to_i64?
+      end
+      if digits && amount.nil?
+        raise OrderOutOfBoundsError.new(position, word, global, !digits.starts_with?('-'))
+      end
+
+      value = anchor + (amount || 0_i64)
+      bounds = global ? Layers::Matrix::OFFSETS_GLOBAL : Layers::Matrix::OFFSETS
+      raise OrderOutOfBoundsError.new(position, word, global, value > 0) unless bounds.includes?(value)
+
+      value.to_i32
     end
   end
 end
