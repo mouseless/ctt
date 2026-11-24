@@ -35,8 +35,8 @@ module Ctt::Functions
       held.try { |list| JSON::Any.new(list - values) }
     end
 
-    def verb : String
-      Output::Explainer::VERB_REMOVED
+    def change : Transforming::Change
+      Transforming::Change::Remove
     end
   end
 end

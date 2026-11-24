@@ -1,27 +1,30 @@
-/* CASE: A global order ignores tiers, its offsets the pass's ends. */
+/* CASE: A global order takes an end of the pass, ignoring tiers. */
 
 @require "../../layers";
 
 @import source schema "../../source.schema.json";
 
+@source schema {
+  parent { step: number?; }
+}
+
 @source tree {
   "parents": [
-    { "id": "Plain" },
-    { "id": "Derived" },
     { "id": "Ends" }
   ]
 }
 
 @source {
-  parent !global +5 { flag: false; }   /* after main base, before derived */
-
-  parent { flag: true; }
-
-  parent#derived !derived { flag: true; }
-
-  parent#ends !global max { flag: true; }                /* after derived's very last */
-  parent#ends !derived override absolutemax { flag: false; }
-  parent#ends !global absolutemin { flag: false; }       /* the very first */
-  parent#ends !global min { flag: true; }                /* 10 after it */
-  parent#ends !main infra absolutemin { flag: false; }   /* main's very first, after both */
+  parent !global absolutemin { step: 1; }      /* the very first */
+  parent !global absolutemin+3 { step: 2; }
+  parent !global min-3 { step: 3; }
+  parent !global min { step: 4; }             /* 10 after absolutemin */
+  parent !global min+3 { step: 5; }
+  parent !main infra absolutemin { step: 6; }  /* main's very first, after them */
+  parent !derived override absolutemax { step: 7; }
+  parent !global max-3 { step: 8; }            /* after derived's very last */
+  parent !global max { step: 9; }
+  parent !global max+3 { step: 10; }
+  parent !global absolutemax-3 { step: 11; }
+  parent !global absolutemax { step: 12; }     /* the very last */
 }

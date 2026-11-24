@@ -2,15 +2,36 @@ expected:
 - code: call-failed
   file: main.ctts
   line: 15
-  column: 20
   message: "'first()' takes one or two arguments, not 3"
 - code: call-failed
   file: main.ctts
   line: 16
-  column: 19
   message: "'keys()' takes one argument, not 2"
 - code: call-failed
   file: main.ctts
   line: 17
-  column: 24
   message: "'keys()' takes a hash, not a string"
+- code: call-failed
+  file: main.ctts
+  line: 18
+  message: "'keys()' takes a hash, not a string"
+- code: type-mismatch
+  file: main.ctts
+  line: 19
+  message: "'name' takes a string, not a number"
+- code: unquoted-text
+  file: main.ctts
+  line: 20
+  message: "expected a value, found 'word'; quote text, as in \"word\""
+- code: type-mismatch
+  file: main.ctts
+  line: 21
+  message: "'name' takes a string, not null"
+- code: type-mismatch
+  file: main.ctts
+  line: 22
+  message: "'name' takes a string, not a child"
+- code: type-mismatch
+  file: main.ctts
+  line: 23
+  message: "'name' takes a string, not a child"

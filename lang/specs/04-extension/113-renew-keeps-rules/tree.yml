@@ -4,10 +4,9 @@ expected:
     parents:
     - id: Built
       child:
-        marked: true
-        leaf: {}
         path: second
+        note: kept
     - id: Loaded
       child:
-        marked: true
         path: renewed
+        note: kept

@@ -1,6 +1,7 @@
 module Ctt::Syntax
   record Selector, compounds : Array(Compound), text : String do
-    ROOT = ":root"
+    ROOT    = ":root"
+    CONTENT = "content"
 
     def nested_in(parent : Selector) : Selector
       if index = compounds.index(&.ampersand)
@@ -37,6 +38,9 @@ module Ctt::Syntax
     end
 
     def holding(attribute : String, block : Position) : Selector
+      place = compounds.last.pseudo_node
+      return held_at(place, block) if place && attribute == CONTENT
+
       last = compounds.last.copy_with(pseudo_node: PseudoNode.new(attribute, compounds.last.position))
       held = Compound.new(
         [Selectors::ItemSelector.new(block)] of Selectors::SimpleSelector,
@@ -45,6 +49,16 @@ module Ctt::Syntax
       )
 
       Selector.new(compounds[0...-1] + [last, held], "#{text}::#{attribute} > *")
+    end
+
+    private def held_at(place : PseudoNode, block : Position) : Selector
+      held = Compound.new(
+        [Selectors::ItemSelector.new(block)] of Selectors::SimpleSelector,
+        compounds.last.position,
+        combinator: Child.new,
+      )
+
+      Selector.new(compounds + [held], "#{text} > *")
     end
 
     protected def placed_at(at : Compound) : Array(Compound)
@@ -98,7 +112,8 @@ module Ctt::Syntax
     end
 
     private def unmatched_root(node : Domain::Node, combinator : Child, from : Domain::Node?) : Int32?
-      node.owner.same?(from) ? nil : 0
+      owner = node.owner
+      owner.same?(from) || (from.nil? && owner.try(&.root?)) ? nil : 0
     end
 
     private def unmatched_root(
@@ -116,8 +131,6 @@ module Ctt::Syntax
       from : Domain::Node?,
     ) : Int32?
       compound = compounds[index - 1]
-      return above_root(index, node, true) if compound.root?
-
       unmatched = index
       below = node
       while owner = below.owner
@@ -139,8 +152,6 @@ module Ctt::Syntax
       from : Domain::Node?,
     ) : Int32?
       compound = compounds[index - 1]
-      return above_root(index, node, node.owner.nil?) if compound.root?
-
       owner = node.owner
       return index unless owner && compound.matches?(owner) && holds?(compound, node)
 
@@ -164,10 +175,6 @@ module Ctt::Syntax
       end
 
       unmatched
-    end
-
-    private def above_root(index : Int32, node : Domain::Node, placed : Bool) : Int32?
-      placed && index == 1 && !node.root? ? nil : index
     end
 
     private def holds?(compound : Compound, node : Domain::Node) : Bool

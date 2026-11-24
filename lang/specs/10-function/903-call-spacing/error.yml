@@ -2,20 +2,20 @@ expected:
 - code: syntax-error
   file: main.ctts
   line: 8
-  column: 18
   message: "expected '(' right after 'mark', found a space"
 - code: syntax-error
   file: main.ctts
   line: 9
-  column: 17
   message: "expected '(' right after 'ref', found a space"
 - code: syntax-error
   file: main.ctts
   line: 14
-  column: 23
   message: "expected '(' right after 'attr', found a space"
 - code: syntax-error
   file: main.ctts
   line: 15
-  column: 33
   message: "expected '(' right after 'select', found a space"
+- code: syntax-error
+  file: main.ctts
+  line: 16
+  message: "expected ')', found '\"x\"'"

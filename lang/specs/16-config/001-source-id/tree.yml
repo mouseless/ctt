@@ -6,7 +6,9 @@ expected:
       id: plain
       flag: true
       copy: plain
+      key: Named
     - name: Pointing
       target: Named
       id: given
       copy: given
+      key: Pointing

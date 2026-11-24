@@ -13,12 +13,12 @@ expected:
         texts:
           Order Line: Line
     listed:
-    - id: en
+    - id: de
       texts:
-        Order Line: Order line
-    - id: fr
+        Order Line: Bestellposition
+    - id: es
       texts:
-        Order Line: Ligne de commande
+        Order Line: Línea de pedido
     notes:
       a: first
       b: second

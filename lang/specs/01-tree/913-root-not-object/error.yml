@@ -2,6 +2,5 @@ expected:
 - code: type-mismatch
   file: source.json
   line: null
-  column: null
   severity: error
-  message: "':root' takes an object, not an array"
+  message: "':root' takes a node, not a list"

@@ -3,13 +3,16 @@ expected:
   source:
     note: top
     label: typed
+    starred: "yes"
     parents:
     - id: A
       children: []
       marked: true
+      stepped: true
     - id: B
       children: []
       marked: true
+      stepped: true
     boxes:
     - id: new
     bins: []

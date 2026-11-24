@@ -19,6 +19,8 @@
 
 @import source tree "./sources/*.json";
 
+@source tree {}   /* an empty tree merges as nothing */
+
 @source tree {
   "entities": [
     {

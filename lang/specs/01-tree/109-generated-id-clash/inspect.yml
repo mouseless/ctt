@@ -1,0 +1,5 @@
+- command: cttt inspect source 'method'
+  expected:
+  - nodes:
+    - node: Order/x22eedbd9f38dab65
+    - node: Order/x5f92b905c9c2a62e

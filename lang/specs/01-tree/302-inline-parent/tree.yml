@@ -1,0 +1,9 @@
+match: exact
+expected:
+  source:
+    tables:
+    - id: T
+      rows:
+      - cells:
+        - byLastWord: true
+          byWholeName: true

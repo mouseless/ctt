@@ -1,0 +1,29 @@
+/* CASE: A ref to a node a renew drops below its parent is dropped too. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    box: box?;
+    to-inner: ref(box)?;
+    to-inners: ref(box)*;
+  }
+
+  box { id: string; inner: box?; }
+}
+
+@source tree {
+  "parents": [
+    {
+      "id": "Parent",
+      "box": { "id": "outer", "inner": { "id": "inner" } },
+      "toInner": "Parent/outer/inner",
+      "toInners": ["Parent/outer/inner"]
+    }
+  ]
+}
+
+@source {
+  parent { box: {} }   /* renews outer, dropping inner */
+}

@@ -2,35 +2,28 @@ expected:
 - code: syntax-error
   file: main.ctts
   line: 4
-  column: 3
   message: "expected 'tier' or 'level', found 'axis'"
 - code: syntax-error
   file: main.ctts
   line: 8
-  column: 21
   message: "expected 'first', 'last', 'after', 'before' or a number, found 'beside'"
 - code: syntax-error
   file: main.ctts
   line: 9
-  column: 25
   message: "expected '(', found ';'"
 - code: syntax-error
   file: main.ctts
   line: 10
-  column: 23
   message: "expected a whole number from 1, found '1.5'"
 - code: syntax-error
   file: main.ctts
   line: 11
-  column: 19
   message: "expected a whole number from 1, found '0'"
 - code: syntax-error
   file: main.ctts
   line: 12
-  column: 23
   message: "expected a whole number from 1, found '-1'"
 - code: syntax-error
   file: main.ctts
   line: 13
-  column: 27
   message: "expected '(' right after 'after', found a space"

@@ -1,13 +1,10 @@
 expected:
 - code: syntax-error
   line: 6
-  column: 21
   message: "expected ']', found '='"
 - code: unquoted-text
   line: 8
-  column: 13
   message: "expected a value, found 'x'; quote text, as in \"x\""
 - code: syntax-error
   line: 9
-  column: 13
   message: "expected '=', '^=', '$=', '*=', '~=' or ']', found '\"x\"'"

@@ -86,17 +86,20 @@ is a tier or a level, built in or `@layer`'s, and `NUMBER` a whole number:
 
 ```text
 <order> =
-! ──┬─┬─ global ─────────────┬──┬────────────┬──┬──▶
-    │ ╰─ NAME ──┬──────────┬─╯  ╰─ <offset> ─╯  │
-    │           ╰─ NAME ───╯                    │
-    ╰─ <offset> ────────────────────────────────╯
+! ──┬─ global ── <anchored> ─────────────────────┬──▶
+    ├─ NAME ──┬──────────┬──┬────────────┬──────┤
+    │         ╰─ NAME ───╯  ╰─ <offset> ─╯      │
+    ╰─ <offset> ─────────────────────────────────╯
 
 <offset> =
-──┬─┬─ min ─────────┬──┬───────────┬─┬──▶
-  │ ├─ max ─────────┤  ╰─ <shift> ─╯ │
-  │ ├─ absolutemin ─┤                │
-  │ ╰─ absolutemax ─╯                │
-  ╰─ <shift> ────────────────────────╯
+──┬─ <anchored> ─┬──▶
+  ╰─ <shift> ────╯
+
+<anchored> =
+──┬─ min ─────────┬──┬───────────┬──▶
+  ├─ max ─────────┤  ╰─ <shift> ─╯
+  ├─ absolutemin ─┤
+  ╰─ absolutemax ─╯
 
 <shift> =
 ──┬─ + ─┬── NUMBER ──▶
@@ -124,8 +127,7 @@ end, before the `;`, and on a node before its `{`:
 | `!min+5`, `!max-5`, `!absolutemin+5`,        | from an anchor                |
 | `!absolutemax-5`                             |                               |
 | `!derived override max-5`                    | all three                     |
-| `!global absolutemin`, `!global max`,        | ignores tier, phase and level |
-| `!global +5`                                 |                               |
+| `!global absolutemin`, `!global max-5`       | ignores tier, phase and level |
 
 > [!NOTE]
 >
@@ -160,6 +162,10 @@ Each order takes the parts it leaves out from the one around it:
 
 In `@source !derived { class { rank: 1 !+10; } }`, `rank` is `!derived +10`, and
 a rule with no order anywhere is `!main base`.
+
+A global order gives nothing to the orders inside it: one there is a global
+order again, `!global max-5`, and a tier, a level or a shift alone is an
+[error](errors.md#invalid-order).
 
 ### Within a rule
 
@@ -281,11 +287,10 @@ builds:
 ▼         a tier's levels, in order
 ```
 
-A global order ignores tiers, phases and levels: its offsets are the pass's
-ends, `!global absolutemin` the very first and `!global min` 10 after it, and an
-offset alone counts from the first tier's middle level's configure zero, the
-lower of two middle levels. A global offset can't go past `absolutemax` or
-before `absolutemin`, an [error](errors.md#order-out-of-bounds).
+A global order ignores tiers, phases and levels and takes an anchor, the pass's
+ends: `!global absolutemin` the very first, `!global min` 10 after it. A global
+offset can't go past `absolutemax` or before `absolutemin`, an
+[error](errors.md#order-out-of-bounds).
 
 > [!IMPORTANT]
 >

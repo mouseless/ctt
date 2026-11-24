@@ -5,12 +5,15 @@
 @config {
   --base: "Base";
   --none: empty;   /* an empty list */
+  --texts: "a" "1", "b" "2";   /* a hash */
 }
 
 @source schema {
   parent {
     label: string?;
     aliases: string*;
+    texts: string#;
+    values: string*;
   }
 }
 
@@ -24,5 +27,7 @@
   parent {
     label: var(--base);
     aliases: var(--none);
+    texts: var(--texts);
+    values: var(--texts);   /* its values, where a list goes */
   }
 }

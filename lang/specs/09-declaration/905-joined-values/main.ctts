@@ -1,12 +1,19 @@
-/* CASE: Texts take double quotes only, and calls are prefix. */
+/* CASE: Text takes double quotes, calls are prefix, numbers plain, in range. */
 
 @import source schema "../../source.schema.json";
 
 @source schema {
-  parent { name: string?; }
+  parent {
+    name: string?;
+    rank: number?;
+    big: 99999999999999999999?;   /* a default out of range */
+  }
 }
 
 @source {
   parent { name: "orders".title(); }
-  parent { name: 'orders'; }   /* single quotes */
+  parent { rank: 1e3; }                    /* no exponent */
+  parent { rank: 99999999999999999999; }   /* out of range */
+  parent[rank=99999999999999999999] { name: "x"; }   /* in a selector too */
+  parent { name: 'orders'; }               /* single quotes */
 }

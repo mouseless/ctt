@@ -3,7 +3,12 @@
 @import source schema "../../source.schema.json";
 
 @source schema {
-  child { label: string?; }
+  child {
+    label: string?;
+    whole: integer?;
+    texts: string#;
+    ints: integer#;
+  }
 }
 
 @source tree {
@@ -15,4 +20,11 @@
 @source {
   parent { --n: 5; }               /* a number */
   child { label: var(--n); }       /* into a string, on A */
+  parent { --half: 2.5; }
+  child { whole: var(--half); }    /* not whole */
+  child { texts: var(--n); }       /* a value where entries go */
+  child { ints: "k" var(--half); }   /* an entry's value too */
+  parent { --pair: "k" 2.5; }
+  child { ints: var(--pair); }       /* and a whole entry */
+  child { label: var(--pair); }      /* an entry reads as its value */
 }

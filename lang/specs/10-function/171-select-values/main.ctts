@@ -1,4 +1,4 @@
-/* CASE: `select()` gives `::x` values, entry values, or child nodes by ID. */
+/* CASE: `select()` gives `::x` values, entries, or child nodes by ID. */
 
 @import source schema "../../source.schema.json";
 
@@ -10,6 +10,9 @@
     texts: string#;
     entry: string?;
     entries: string*;
+    all-texts: string*;
+    entry-key: string?;
+    copied: string#;
     aliases: string*;
     by-id: ref(child)*;
     held: ref(child)*;
@@ -25,7 +28,7 @@
   "parents": [
     {
       "id": "Parent",
-      "texts": { "k": "Key" },
+      "texts": { "k": "Key", "m": "Mid" },
       "aliases": ["a", "x"],
       "children": [
         { "id": "A", "code": "a" },
@@ -42,6 +45,9 @@
   parent { unmatched: select(> child#b::code); }  /* none: B has no code */
   parent { entry: select(::texts > #k); }         /* the entry's value */
   parent { entries: select(> #k); }               /* an entry reached from its node */
+  parent { all-texts: select(::texts > *); }      /* every entry's value */
+  parent { entry-key: key(first(select(::texts > #k))); }   /* an entry, key kept */
+  parent { copied: select(::texts > *); }         /* entries where entries go */
   parent { aliases: remove(select(> child::code)); }   /* a out, x stays */
   parent { by-id: select(> #a); }                 /* a child node, by its ID */
   parent { held: select(::children); }            /* ::x holding nodes gives them */

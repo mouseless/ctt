@@ -1,5 +1,7 @@
 module Ctt::Domain
   class TreeTypeCheck
+    ROOT_TYPE = "node"
+
     record Mismatch, field : String, types : Array(String), given : String
 
     getter found = [] of Mismatch
@@ -11,7 +13,15 @@ module Ctt::Domain
       if root = json.as_h?
         check(root, @schema.root)
       else
-        found << Mismatch.new(Schema::ROOT_SHOWN, [Schema::TYPE_HASH], shown(json, [Schema::TYPE_HASH]))
+        found << Mismatch.new(Schema::ROOT_SHOWN, [ROOT_TYPE], shown(json, [Schema::TYPE_HASH]))
+      end
+
+      found
+    end
+
+    def check_defaults : Array(Mismatch)
+      ([@schema.root] + @schema.node_types.values).each do |node_type|
+        check(node_type.defaults.reject { |field, _| @schema.held(node_type, field) }, node_type)
       end
 
       found
@@ -59,7 +69,7 @@ module Ctt::Domain
     private def takes?(types : Array(String), value : JSON::Any) : Bool
       given = json_type(value) || return true
 
-      types.empty? || types.includes?(given) || (given == Schema::TYPE_INTEGER && types.includes?(Schema::TYPE_NUMBER))
+      types.empty? || Schema.takes?(types, given)
     end
 
     private def shown(value : JSON::Any, types : Array(String)) : String
@@ -70,14 +80,9 @@ module Ctt::Domain
     end
 
     private def json_type(value : JSON::Any) : String?
-      case raw = value.raw
-      when Nil    then nil
-      when Bool   then Schema::TYPE_BOOLEAN
-      when Int    then Schema::TYPE_INTEGER
-      when Float  then raw == raw.trunc ? Schema::TYPE_INTEGER : Schema::TYPE_NUMBER
-      when String then Schema::TYPE_STRING
-      when Array  then Schema::TYPE_LIST
-      else             Schema::TYPE_HASH
+      Schema.primitive_type(value) || case value.raw
+      when Array then Schema::TYPE_LIST
+      when Hash  then Schema::TYPE_HASH
       end
     end
   end

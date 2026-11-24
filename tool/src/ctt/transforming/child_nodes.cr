@@ -1,5 +1,7 @@
 module Ctt::Transforming
   module ChildNodes
+    EMPTIED = "[]"
+
     def self.held(
       schema : Domain::Schema?,
       selectors : SelectorChecker,
@@ -20,13 +22,17 @@ module Ctt::Transforming
       child : Domain::NodeType,
       list : Bool,
       selectors : SelectorChecker,
+      named : Domain::NodeType? = nil,
     ) : Nil
       value = declaration.value
-      checking = Functions::Checking.new(nil, selectors)
+      checking = Functions::Checking.new(named, selectors)
       if Functions.reading?(value)
         Functions.check(value, checking)
+        given = Functions.given(value, checking)
+        given ||= Functions::Given.values([Domain::Schema::TYPE_STRING]) if value.text == Functions::Var::NAME
+        Takes.check_child_nodes(declaration, value, child, given)
 
-        return Takes.check_child_nodes(declaration, value, child, Functions.given(value, checking))
+        return check_key(value, child, declaration.property)
       end
 
       if value.kind.call?
@@ -58,7 +64,7 @@ module Ctt::Transforming
       key = key_of(value) || return
       return if child.id_field
 
-      raise GeneratedIdError.new(key.position, child.keyword, key.text)
+      raise GeneratedIdError.new(key.position, child.keyword, key.kind.call? ? key.to_s : key.text)
     end
 
     def self.run(step : Step, node : Domain::Node, state : RunState) : Nil
@@ -74,8 +80,8 @@ module Ctt::Transforming
 
       existing = node.child(step.name)
       cleared = step.value.try(&.raw.nil?)
-      return trace.record(node, step, Output::Explainer::VERB_ADDED, unchanged: true) if step.auto && existing
-      return trace.record(node, step, Output::Explainer::VERB_REMOVED, unchanged: true) if cleared && !existing
+      return trace.record(node, step, Change::Add, unchanged: true) if step.auto && existing
+      return trace.record(node, step, Change::Remove, unchanged: true) if cleared && !existing
       key = key_text(step.declaration.value, node, state)
       return errors << key if key.is_a?(Error)
 
@@ -85,7 +91,7 @@ module Ctt::Transforming
         renew(existing, state)
         give_key(existing, key, index)
 
-        return trace.record(node, step, Output::Explainer::VERB_ADDED)
+        return trace.record(node, step, Change::Add)
       end
 
       drop([existing], state) if existing
@@ -96,7 +102,7 @@ module Ctt::Transforming
         give_key(child, key, index)
       end
 
-      trace.record(node, step, built ? Output::Explainer::VERB_ADDED : Output::Explainer::VERB_REMOVED)
+      trace.record(node, step, built ? Change::Add : Change::Remove)
     end
 
     private def self.give_key(child : Domain::Node, key : String?, index : NodeIndex) : Nil
@@ -107,11 +113,9 @@ module Ctt::Transforming
     end
 
     private def self.renew(child : Domain::Node, state : RunState) : Nil
-      return if child.built?
-
       id = child.node_type.id_field
-      child.json.select! { |key, _| key == id || child.ruled.includes?(key) }
-      drop(child.children.reject(&.built?), state)
+      child.json.select! { |key, _| key == id }
+      drop(child.children, state)
     end
 
     private def self.list(
@@ -123,19 +127,22 @@ module Ctt::Transforming
     ) : Nil
       trace = state.trace
       if step.auto
-        return trace.record(node, step, Output::Explainer::VERB_ADDED, unchanged: true) if node.json.has_key?(field)
+        return trace.record(node, step, Change::Add, unchanged: true) if node.json.has_key?(field)
 
         node.json[field] = JSON::Any.new([] of JSON::Any)
 
-        return trace.record(node, step, Output::Explainer::VERB_ADDED, EMPTIED)
+        return trace.record(node, step, Change::Add, EMPTIED)
       end
 
       value = step.declaration.value
-      return remove(step, node, field, state) if value.kind.call?
+      return remove(step, node, field, state) if Functions.list(value)
       return clear(step, node, field, state) if value.kind.empty? || value.kind.null?
 
       step.declaration.values.each do |entry|
-        key = key_text(entry, node, state)
+        written = key_of(entry)
+        computed = written.try(&.kind.call?) || false
+        key = computed ? Functions.key?(written.not_nil!, state.context(node)) : written.try(&.text)
+        next if computed && key.nil?
         next state.errors << key if key.is_a?(Error)
 
         if error = taken(node, field, entry, key)
@@ -151,7 +158,7 @@ module Ctt::Transforming
           give_key(built, key, state.index)
         end
 
-        trace.record(node, step, Output::Explainer::VERB_ADDED)
+        trace.record(node, step, Change::Add)
       end
     end
 
@@ -182,18 +189,16 @@ module Ctt::Transforming
     end
 
     private def self.key_of(entry : Syntax::Value) : Syntax::Value?
-      entry.kind.text? ? entry : entry.key
+      entry.kind.text? || Functions.reading?(entry) ? entry : entry.key
     end
 
     private def self.remove(step : Step, node : Domain::Node, field : String, state : RunState) : Nil
-      context = state.context(node, step.rule.ampersand(node))
+      context = state.context(step, node)
       taken = node.items(field) & Functions.evaluate(step.declaration.value, context).nodes
       drop(taken, state)
 
-      state.trace.record(node, step, Output::Explainer::VERB_REMOVED, unchanged: taken.empty?)
+      state.trace.record(node, step, Change::Remove, unchanged: taken.empty?)
     end
-
-    EMPTIED = "[]"
 
     private def self.clear(step : Step, node : Domain::Node, field : String, state : RunState) : Nil
       emptied = step.declaration.value.kind.empty?
@@ -205,11 +210,11 @@ module Ctt::Transforming
         emptied ? (node.json[field] = JSON::Any.new([] of JSON::Any)) : node.json.delete(field)
       end
 
-      state.trace.record(node, step, Output::Explainer::VERB_REMOVED, emptied ? EMPTIED : "null", unchanged: unchanged)
+      state.trace.record(node, step, Change::Remove, emptied ? EMPTIED : "null", unchanged: unchanged)
     end
 
     private def self.drop(nodes : Enumerable(Domain::Node), state : RunState) : Nil
-      taken = nodes.to_a
+      taken = nodes.to_a.dup
       state.tree.remove(taken)
       taken.each { |node| state.index.remove(node) }
     end

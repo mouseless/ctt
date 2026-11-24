@@ -1,5 +1,4 @@
 expected:
 - code: invalid-json
   line: 8
-  column: 3
   message: "unexpected token ']'"

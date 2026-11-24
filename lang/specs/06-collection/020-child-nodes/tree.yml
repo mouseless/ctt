@@ -46,10 +46,13 @@ expected:
     - id: Called
       label: listed
       note: hashed
+      title: fresh
       children:
       - id: listed
       - id: Called
         first: block
+      - id: fresh
+      - id: varied
       keyed:
         hashed:
           second: typed

@@ -1,0 +1,25 @@
+- command: "cttt inspect source 'parent::texts > #f'"
+  expected:
+  - nodes:
+    - node: Parent
+      names:
+      - name: "texts > #f"
+        history:
+        - standing: true
+          action: edit
+          result: applied
+          value: t
+          rule:
+            selectors: ["parent::texts > #k"]
+        - standing: false
+          action: init
+          result: applied
+          value: u
+- command: "cttt inspect source 'parent::texts > *'"
+  expected:
+  - nodes:
+    - node: Parent
+      names:
+      - name: "texts > #n"
+      - name: "texts > #e"
+      - name: "texts > #f"

@@ -1,0 +1,15 @@
+- command: cttt inspect source 'parent::cleared'
+  expected:
+  - nodes:
+    - node: Empty
+      names:
+      - name: cleared
+        has: false
+        history:
+        - standing: true
+          action: remove
+          result: applied
+        - standing: false
+          action: init
+          result: applied
+          value: value

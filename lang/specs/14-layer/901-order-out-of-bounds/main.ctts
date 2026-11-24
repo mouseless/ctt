@@ -6,4 +6,10 @@
   parent !max+11 { flag: true; }
   parent !min-11 { flag: true; }           /* on either side */
   parent !global max+11 { flag: true; }    /* a global order too */
+  parent !global min-11 { flag: true; }    /* on either side */
+  parent !global absolutemax+1 { flag: true; }
+  parent !global absolutemin-1 { flag: true; }
+  parent !+99999999999999999999 { flag: true; }      /* however far */
+  parent !max+9223372036854775807 { flag: true; }
+  parent !-9223372036854775808 { flag: true; }
 }

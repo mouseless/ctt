@@ -13,5 +13,7 @@ expected:
       lastAlias: b
       lastChild: Full/B
       lastText: y
+      fallback: b
     - id: Empty
       children: []
+      fallback: none

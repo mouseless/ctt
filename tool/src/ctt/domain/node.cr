@@ -2,7 +2,7 @@ module Ctt::Domain
   class Node
     getter node_type : NodeType
     getter json : Hash(String, JSON::Any)
-    getter owner : Node?
+    property owner : Node?
     getter attribute : String?
     getter item : Int32?
     getter blocks = [] of Position
@@ -18,7 +18,6 @@ module Ctt::Domain
     getter referrers = {} of Int32 => Array(Node)
     property? attached = true
     property? built = false
-    getter ruled = Set(String).new
     property roots = [] of Node
     @generated : Id?
     @numbers = {} of String => Int32
@@ -46,8 +45,20 @@ module Ctt::Domain
         place = "#{owner.try(&.ref_id)}/#{attribute}"
         item.try { |index| place += "/#{index}" }
 
-        Id.generate(place)
+        free_id(place)
       end
+    end
+
+    private def free_id(place : String) : Id
+      taken = owner.try(&.children.map(&.given_id).reject(&.empty?).to_set) || Set(String).new
+      generated = Id.generate(place)
+      again = 0
+      while taken.includes?(generated.text)
+        again += 1
+        generated = Id.generate("#{place}/#{again}")
+      end
+
+      generated
     end
 
     def label : String
@@ -94,15 +105,14 @@ module Ctt::Domain
       rest, own = Id.split_last(ref_id)
       return false unless id.written?(own)
 
-      if owner = self.owner
-        !rest.nil? && owner.named?(rest)
-      else
-        rest.nil?
-      end
+      owner = self.owner
+      return rest.nil? if owner.nil? || owner.root?
+
+      !rest.nil? && owner.named?(rest)
     end
 
     private def joined(owner_id : String?, own : String) : String
-      owner_id ? "#{owner_id}#{Id::SEPARATOR}#{own}" : own
+      owner_id.presence ? "#{owner_id}#{Id::SEPARATOR}#{own}" : own
     end
 
     def items(attribute : String) : Array(Node)
@@ -145,7 +155,7 @@ module Ctt::Domain
           kept = referrer.references[id] - [self]
           referrer.references[id] = kept
           ids = Node.ref_ids(kept)
-          if referrer.node_type.items.has_key?(field)
+          if referrer.node_type.collection?(field)
             referrer.json[field] = JSON::Any.new(ids)
           else
             referrer.json.delete(field)
@@ -166,12 +176,23 @@ module Ctt::Domain
     def write_referenced_ids : Nil
       return unless attached?
 
+      write_ref_ids
       references.each_value do |targets|
         targets.each do |target|
           next unless target.id.generated? && target.attached?
 
           target.json[target.node_type.id_key] = JSON::Any.new(target.id.text)
         end
+      end
+    end
+
+    private def write_ref_ids : Nil
+      node_type.references.each_key do |field|
+        targets = references[Names.id(field)]? || next
+        next unless json.has_key?(field)
+
+        ids = Node.ref_ids(targets.select(&.attached?))
+        json[field] = node_type.collection?(field) ? JSON::Any.new(ids) : ids.first? || next
       end
     end
 
@@ -206,7 +227,6 @@ module Ctt::Domain
 
     def edit_field(name : String, value : JSON::Any) : Nil
       key = node_type.field_key(name)
-      ruled << key
       link(key, [] of Node) if node_type.references.has_key?(key)
       if value.raw.nil?
         json.delete(key)
@@ -238,7 +258,8 @@ module Ctt::Domain
     def parent?(name : String) : Bool
       return false if node_type.field(name)
 
-      owner.try(&.node_type_id) == Names.id(name)
+      owner = self.owner || return false
+      owner.node_type_id == Names.id(name) || owner.node_type.named_inline?(name)
     end
 
     def related(field : String) : Array(Node)

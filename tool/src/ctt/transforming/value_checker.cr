@@ -1,6 +1,7 @@
 module Ctt::Transforming
   module ValueChecker
     AUTO = "auto"
+    NULL = "null"
 
     EMPTY = {
       Domain::Schema::TYPE_STRING  => JSON::Any.new(""),
@@ -17,7 +18,7 @@ module Ctt::Transforming
     }
 
     def self.describe(value : Syntax::Value) : String
-      return "a hash entry" if value.kind.entry?
+      return Functions::Given::ENTRY if value.kind.entry?
 
       Domain::Naming.article(LITERALS[value.kind]? || value.kind.to_s.downcase)
     end
@@ -30,8 +31,13 @@ module Ctt::Transforming
       raise UnquotedTextError.new(value.position, value.text) if value.kind.name?
     end
 
+    def self.null?(value : Syntax::Value) : Bool
+      value.kind.name? && !value.exact && value.text == NULL
+    end
+
     def self.auto?(value : Syntax::Value) : Bool
       return false unless value.kind.name?
+      return false if null?(value)
 
       raise UnquotedTextError.new(value.position, value.text) unless value.text == AUTO
 
@@ -50,7 +56,7 @@ module Ctt::Transforming
 
     def self.empty(node_type : Domain::NodeType, field : String, declaration : Syntax::Declaration) : JSON::Any
       return JSON::Any.new({} of String => JSON::Any) if node_type.hash?(field)
-      return JSON::Any.new([] of JSON::Any) if node_type.items.has_key?(field)
+      return JSON::Any.new([] of JSON::Any) if node_type.collection?(field)
 
       types = node_type.declared_types(field)
       return JSON::Any.new({} of String => JSON::Any) if types.empty?
@@ -80,6 +86,8 @@ module Ctt::Transforming
       declaration.values.each do |value|
         if value.kind.entry?
           value.args.each { |part| Functions.check(part, checking) if part.kind.call? }
+          check_part(declaration, value.args.first, [Domain::Schema::TYPE_STRING], checking)
+          check_part(declaration, value.args.last, types, checking)
 
           next check(declaration, value.args.last, types)
         end
@@ -88,6 +96,21 @@ module Ctt::Transforming
         given = LITERALS[value.kind]?.try { |type| Domain::Naming.article(type) } || value.to_s
 
         raise EntriesExpectedError.new(value.position, declaration.property, given)
+      end
+    end
+
+    private def self.check_part(
+      declaration : Syntax::Declaration,
+      part : Syntax::Value,
+      types : Array(String),
+      checking : Functions::Checking,
+    ) : Nil
+      return unless Functions.reading?(part)
+
+      ([part] + Functions.fallbacks(part)).each do |read|
+        keyword = Functions.given(read, checking).try(&.node) || next
+
+        raise TypeMismatchError.new(part.position, declaration.property, types, Domain::Naming.article(keyword))
       end
     end
 
@@ -103,12 +126,11 @@ module Ctt::Transforming
       Functions.fallbacks(call).each do |fallback|
         next check_call(declaration, fallback, node_type, field, selectors) if Functions.reading?(fallback)
 
+        named = Functions.given(fallback, checking).try { |given| given if given.reaches_nodes? }
+        next Takes.check_data(declaration, call, named, node_type, field) if named
+
         check(declaration, fallback, node_type.declared_types(field))
       end
-    end
-
-    private def self.whole?(raw : JSON::Any::Type) : Bool
-      raw.is_a?(Int) || (raw.is_a?(Float) && raw == raw.trunc)
     end
 
     def self.check(declaration : Syntax::Declaration, value : Syntax::Value, types : Array(String)) : Nil
@@ -118,10 +140,9 @@ module Ctt::Transforming
       end
 
       given = LITERALS[value.kind]? || return
-      return if types.includes?(given)
+      return if Domain::Schema.takes?(types, Domain::Schema.primitive_type(value.to_json_any).not_nil!)
 
       integer = given == LITERALS[Syntax::ValueKind::Number] && types.includes?(Domain::Schema::TYPE_INTEGER)
-      return if integer && whole?(value.to_json_any.raw)
 
       shown = integer ? value.text : Domain::Naming.article(given)
 

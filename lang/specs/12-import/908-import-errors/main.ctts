@@ -8,4 +8,8 @@
 
 @import source tree "./*.json" { parents: match (1) { note: content(); } }
 
+@import source tree "./source.json" { title--text: content(); }
+
+@import source schema "../../source.schema.json" { parents: content(); }
+
 @import source tree "./source.json"

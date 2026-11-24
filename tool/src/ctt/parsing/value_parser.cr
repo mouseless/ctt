@@ -93,12 +93,13 @@ module Ctt::Parsing
 
     private def parse_argument(function : Functions::Function) : Syntax::Value
       token = cursor.current
-      if call_ahead? && !function.calls.includes?(token.text) && Functions::DESIGNED.includes?(token.text)
+      list = function.as?(Functions::ListFunction)
+      if list && call_ahead? && !list.calls.includes?(token.text) && Functions::DESIGNED.includes?(token.text)
         raise StandAloneError.new(token.position, "#{token.text}()")
       end
 
       value = parse
-      alone = value.kind.null? || value.kind.empty? || value.auto?
+      alone = (list && value.kind.null?) || value.kind.empty? || value.auto?
       raise StandAloneError.new(value.position, value.text) if alone
 
       value

@@ -10,22 +10,44 @@
     right: string?;
     texts: string#;
     tags: tag*;
+    single: tag?;
   }
 
-  tag { id: string; }
+  tag {
+    id: string;
+    label: string?;
+  }
 }
 
 @source tree {
   "parents": [
-    { "id": "Parent", "texts": { "k": "x", "m": "y", "d": "w" } }
+    {
+      "id": "Parent",
+      "texts": {
+        "k": "x",
+        "m": "y",
+        "d": "w",
+        "e": "v",
+        "f": "u",
+        "g": "t",
+        "h": "x"
+      }
+    }
   ]
 }
 
 @source {
   parent::note { content: "sold"; }                 /* parent { note: "sold"; } */
-  parent::tags { content: "new"; }                  /* a node added, keyed new */
+  parent::tags { content: "new" { label: "l"; }; }  /* a node added, keyed new */
+  parent::single { content: { label: "s"; } }       /* a single node built */
   parent::texts > #k { content: "k" "z"; }          /* entry k, given its value */
   parent::texts > #m { content: "n" "z"; }          /* m replaced by n */
+  parent::texts > #k { content: "f" "t"; }          /* k onto f: f renewed where it stands */
   parent::texts > #d { content: "d" attr(unset); }  /* no value: d dropped */
+  parent::texts > #g { content: none; }             /* none: g dropped too */
   parent::left, parent::right { content: "both"; }  /* each place its own */
+  parent > #e { content: "e" "f"; }                 /* an entry reached from its node */
+  parent { --entry: "i" "y"; }
+  parent::texts > #h { content: var(--entry); }     /* a custom property's entry */
+  parent::texts > #n, parent::texts > #nn { content: "n" "z"; }   /* warns: no nn */
 }

@@ -15,8 +15,10 @@ expected:
       pointedId: A
       singleId: L
       onlyId: A
+      ownId: Full
     - id: Empty
       children: []
       pointedId: none
       singleId: none
       onlyId: none
+      ownId: Empty

@@ -78,6 +78,12 @@
             order: M~B+0000
             selectors: ["parent#order"]
             reason: routes are plural
+        - standing: true
+          action: init
+          result: applied
+          value: customer
+          paths: []
+          rule: null
     - node: Order
       type: parent
       names:

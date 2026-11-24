@@ -1,6 +1,5 @@
 module Ctt::Loading
   class SchemaBlocks
-    PRIMITIVES = Parsing::SchemaBlockParser::PRIMITIVES
     EMPTY_LIST = JSON::Any.new([] of JSON::Any)
     EMPTY_HASH = JSON::Any.new({} of String => JSON::Any)
 
@@ -123,9 +122,10 @@ module Ctt::Loading
     end
 
     private def node_type_or_primitive(name : String, position : Position, exact : Bool = false) : Domain::NodeType?
-      return nil if !exact && PRIMITIVES.includes?(name)
+      primitives = Domain::Schema::TYPE_PRIMITIVES
+      return nil if !exact && primitives.includes?(name)
 
-      @schema.node_type(name) || raise UnknownTypeError.new(position, name, PRIMITIVES + @schema.keywords)
+      @schema.node_type(name) || raise UnknownTypeError.new(position, name, primitives + @schema.keywords)
     end
 
     private def refuse_id(keyword : String?, attribute : Syntax::SchemaAttribute) : Nil

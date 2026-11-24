@@ -1,74 +1,79 @@
-- command: cttt inspect source 'parent#derived'
-  expected:
-  - nodes:
-    - node: Derived
-      names:
-      - name: flag
-        history:
-        - standing: true
-          action: edit
-          result: applied
-          value: true
-          rule:
-            order: 'D~B+0000'
-        - standing: false
-          action: edit
-          result: applied
-          value: false
-          rule:
-            order: '???+0005'
-        - standing: false
-          action: edit
-          result: applied
-          value: true
-          rule:
-            order: 'M~B+0000'
-- command: cttt inspect source 'parent#ends'
+- command: cttt inspect source 'parent'
   expected:
   - nodes:
     - node: Ends
       names:
-      - name: flag
+      - name: step
         history:
         - standing: true
           action: edit
           result: applied
-          value: true
+          value: 12
           rule:
-            order: '???+2147483637'
+            order: 'GAX+0000'
         - standing: false
           action: edit
           result: applied
-          value: false
+          value: 11
+          rule:
+            order: 'GAX-0003'
+        - standing: false
+          action: edit
+          result: applied
+          value: 10
+          rule:
+            order: 'GMX+0003'
+        - standing: false
+          action: edit
+          result: applied
+          value: 9
+          rule:
+            order: 'GMX+0000'
+        - standing: false
+          action: edit
+          result: applied
+          value: 8
+          rule:
+            order: 'GMX-0003'
+        - standing: false
+          action: edit
+          result: applied
+          value: 7
           rule:
             order: 'D~O+5000'
         - standing: false
           action: edit
           result: applied
-          value: false
-          rule:
-            order: '???+0005'
-        - standing: false
-          action: edit
-          result: applied
-          value: true
-          rule:
-            order: 'M~B+0000'
-        - standing: false
-          action: edit
-          result: applied
-          value: false
+          value: 6
           rule:
             order: 'M~I-5000'
         - standing: false
           action: edit
           result: applied
-          value: true
+          value: 5
           rule:
-            order: '???-2147483638'
+            order: 'GMN+0003'
         - standing: false
           action: edit
           result: applied
-          value: false
+          value: 4
           rule:
-            order: '???-2147483648'
+            order: 'GMN+0000'
+        - standing: false
+          action: edit
+          result: applied
+          value: 3
+          rule:
+            order: 'GMN-0003'
+        - standing: false
+          action: edit
+          result: applied
+          value: 2
+          rule:
+            order: 'GAN+0003'
+        - standing: false
+          action: edit
+          result: applied
+          value: 1
+          rule:
+            order: 'GAN+0000'

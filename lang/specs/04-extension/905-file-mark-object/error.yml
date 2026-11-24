@@ -1,0 +1,9 @@
+expected:
+- code: invalid-type
+  file: source.schema.json
+  line: null
+  message: "'shape' is a mark and takes a primitive or a literal, not a hash"
+- code: invalid-type
+  file: source.schema.json
+  line: null
+  message: "'parts' is a mark and takes a primitive or a literal, not a list"

@@ -38,7 +38,7 @@
   }
 }
 
-@import source tree "./sources/locale.*.json" {   /* a list of child nodes, keyed by ID */
+@import source tree "./listed/locale.*.json" {   /* a list of child nodes, keyed by ID */
   listed: match(1) {
     texts: content();
   }

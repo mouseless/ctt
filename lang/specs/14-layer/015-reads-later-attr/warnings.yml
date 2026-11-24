@@ -1,13 +1,21 @@
 expected:
 - code: reads-later
   file: main.ctts
-  line: 19
-  column: 23
+  line: 21
   severity: warning
-  message: "reads 'name', which main.ctts:22:3 edits later at the same order; give one of them an order to say which runs first"
+  message: "reads 'name', which main.ctts:26:3 edits later at the same order; give one of them an order to say which runs first"
 - code: reads-later
   file: main.ctts
-  line: 20
-  column: 24
+  line: 22
   severity: warning
-  message: "reads '--name', which main.ctts:23:3 sets later at the same order; give one of them an order to say which runs first"
+  message: "reads '--name', which main.ctts:27:3 sets later at the same order; give one of them an order to say which runs first"
+- code: reads-later
+  file: main.ctts
+  line: 23
+  severity: warning
+  message: "reads 'name', which main.ctts:26:3 edits later at the same order; give one of them an order to say which runs first"
+- code: reads-later
+  file: main.ctts
+  line: 24
+  severity: warning
+  message: "reads '--name', which main.ctts:27:3 sets later at the same order; give one of them an order to say which runs first"

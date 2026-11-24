@@ -197,6 +197,9 @@ milestone: target specifics
 Schema exports, as [export.md](lang/export.md#schema) has them, families
 included ([export.md](lang/export.md#type-key)).
 
+- a case for two exports writing one file, the one read last winning
+  ([export.md](lang/export.md)), as only these can write it differently
+
 ## ctt: Performance
 
 Any run under 100 ms on the reference machine (i9-11900H, 8 cores / 16 threads,

@@ -158,4 +158,28 @@ describe "cttt run" do
     nothing = Regex.escape("; nothing exported (@export adds source)")
     actual.errors.should match(/\Aran 1 sheet into 0 files in \d+\.\d ms#{nothing}\n\z/)
   end
+
+  it "writes inside an out-dir relative to its sheet, with no custom property" do
+    cwd = project_with(<<-SHEET)
+      @require "./sheets/config";
+
+      @source schema {
+        parents: parent*;
+        parent { id: string; }
+      }
+
+      @source tree { "parents": [{ "id": "P" }] }
+
+      @source { parent { --page: "p"; } }
+
+      @export source tree "source.json";
+      SHEET
+    Dir.mkdir_p(cwd / "sheets")
+    File.write(cwd / "sheets" / "config.ctts", "@config { out-dir: \"../out\"; }\n")
+
+    actual = cli([] of String, cwd)
+
+    actual.code.should eq(0)
+    JSON.parse(File.read(cwd / "out" / "source.json")).should eq(JSON.parse(%({"parents": [{"id": "P"}]})))
+  end
 end

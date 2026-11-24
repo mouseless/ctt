@@ -1,0 +1,20 @@
+/* CASE: `> *` from a node reaches its entries, as `> #key` does. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    texts: string#;
+  }
+}
+
+@source tree {
+  "parents": [
+    { "id": "P", "texts": { "a": "x", "b": "y" } }
+  ]
+}
+
+@source {
+  parent > * { content: key(content()) "z"; }   /* every entry, a and b */
+}

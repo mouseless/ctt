@@ -1,17 +1,19 @@
 expected:
 - code: type-mismatch
-  line: 19
-  column: 18
+  line: 26
   message: "'held' takes a child, not a number"
 - code: type-mismatch
-  line: 20
-  column: 18
+  line: 27
   message: "'flag' takes a boolean, not a node"
 - code: unknown-attribute
-  line: 21
-  column: 18
+  line: 28
   message: "'::flag' has no attribute 'flag', only 'content'"
 - code: type-mismatch
-  line: 22
-  column: 41
+  line: 29
   message: "'note' takes a string, not a boolean"
+- code: unknown-attribute
+  line: 30
+  message: "'::texts > #k' has no attribute 'note', only 'content'"
+- code: type-mismatch
+  line: 31
+  message: "'content' takes a string, not a hash entry"

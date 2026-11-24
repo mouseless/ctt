@@ -9,3 +9,6 @@ expected:
     - id: Reset
       tags:
       - text: d
+    - id: Emptied
+      tags:
+      - text: e

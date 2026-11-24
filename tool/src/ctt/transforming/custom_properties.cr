@@ -1,7 +1,7 @@
 module Ctt::Transforming
   module CustomProperties
     def self.run(step : Step, node : Domain::Node, state : RunState) : Nil
-      context = state.context(node, step.rule.ampersand(node))
+      context = state.context(step, node)
       values = step.declaration.values
       given = if values.first.kind.entry?
                 entries(values, context)
@@ -14,11 +14,16 @@ module Ctt::Transforming
 
       value = given.value || return
       node.custom[step.name] = value
-      state.trace.record(node, step, Trace::EDITED, value.to_json)
+      state.trace.record(node, step, Change::Edit, value.to_json)
     end
 
     def self.json(values : Array(Syntax::Value)) : JSON::Any
       return JSON::Any.new([] of JSON::Any) if values.first.kind.empty?
+      if values.first.kind.entry?
+        pairs = values.to_h { |entry| {entry.args.first.to_json_any.as_s, entry.args.last.to_json_any} }
+
+        return JSON::Any.new(pairs)
+      end
       return values.first.to_json_any if values.size == 1
 
       JSON::Any.new(values.map(&.to_json_any))

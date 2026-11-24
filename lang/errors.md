@@ -410,22 +410,26 @@ class#order { tags: "new"; }
 ## `invalid-order`
 
 An order whose names don't fit once the layers are known: two tiers, two
-levels, or a level before its tier. The run reports it with
-[`unknown-name`](#unknown-name), as it checks the rules.
+levels, a level before its tier, or a tier, a level or a shift inside a global
+order. The run reports it with [`unknown-name`](#unknown-name), as it checks the
+rules.
 
 ```css
 class !main derived { entity: auto; }
 class !override infra { entity: auto; }
 class !override derived { entity: auto; }
+class !global max { rank: 1 !+5; }
 ```
 
 ```text
 main.ctts:1:13: error: one tier is enough; 'derived' is the second [invalid-order]
 main.ctts:2:17: error: one level is enough; 'infra' is the second [invalid-order]
 main.ctts:3:17: error: the tier goes before the level [invalid-order]
+main.ctts:4:30: error: an order inside a global one is global too [invalid-order]
 ```
 
-Write a tier, then a level: `!derived infra`.
+Write a tier, then a level: `!derived infra`; inside a global order, a global
+one: `!global max+5`.
 
 ## `invalid-export-path`
 
@@ -1006,6 +1010,7 @@ sheet: the errors before it stand, and nothing it leaves open is one.
   class::methods.initializer { dangerous: auto; }
   class { title--text: "x"; }
   class::--page { content: "x"; }
+  class { rank: 99999999999999999999; }
   class {
 }
 ```
@@ -1031,6 +1036,7 @@ main.ctts:17:19: error: expected ':', found '.' [syntax-error]
 main.ctts:18:17: error: expected '{', found '.' [syntax-error]
 main.ctts:19:11: error: an attribute name joins its words with one '-', not '--' [syntax-error]
 main.ctts:20:10: error: expected an attribute's name after '::', found '--page' [syntax-error]
+main.ctts:21:17: error: number '99999999999999999999' is out of range [syntax-error]
 ```
 
 Write what the message expects where it points:
@@ -1056,6 +1062,7 @@ Write what the message expects where it points:
   class > method.initializer { dangerous: auto; }
   class { title-text: "x"; }
   class { --page: "x"; }
+  class { rank: 1000; }
   class {}
 }
 ```

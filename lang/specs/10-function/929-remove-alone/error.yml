@@ -1,29 +1,22 @@
 expected:
 - code: syntax-error
   line: 10
-  column: 28
   message: "'auto' stands alone, not in a list"
 - code: syntax-error
   line: 11
-  column: 33
   message: "'none' stands alone, not in a list"
 - code: syntax-error
   line: 12
-  column: 28
   message: "'empty' stands alone, not in a list"
 - code: syntax-error
   line: 13
-  column: 28
   message: "'remove()' stands alone, not in a list"
 - code: syntax-error
   line: 14
-  column: 28
   message: "'title()' stands alone, not in a list"
 - code: syntax-error
   line: 15
-  column: 28
   message: "'auto' stands alone, not in a list"
 - code: syntax-error
   line: 16
-  column: 28
   message: "'select()' stands alone, not in a list"

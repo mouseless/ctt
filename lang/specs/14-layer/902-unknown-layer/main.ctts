@@ -9,4 +9,6 @@
   parent !main derived { flag: true; }
   parent !override infra { flag: true; }
   parent !override derived { flag: true; }
+  parent !global max { flag: true !+5; }       /* a shift inside a global order */
+  parent !global max { flag: true !derived; }  /* a tier too */
 }

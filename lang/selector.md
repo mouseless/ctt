@@ -45,8 +45,6 @@ class.entity method#delete[id^="Del"]
 > |                       |                        | case, as names match     |
 > | `[x]`, presence       | `[x]`, truthiness      | defaults fill required   |
 > |                       |                        | attributes in            |
-> | `*`, any element      | `*`, any node but      | the root node holds the  |
-> |                       | `:root`                | nodes                    |
 > | `~=`, a word          | `~=`, a list's item    | attributes hold lists,   |
 > |                       |                        | not words                |
 > | `~`, later siblings   | `~`, source nodes only | a target node is matched |
@@ -113,9 +111,11 @@ class.entity {
 
 A type selector names a node type of the tree the rule walks, `cttl` the [root
 node](tree.md)'s, while a schema's own `cttl` takes backticks. `*`, the
-universal selector, or none means any node but `:root`: `.entity` is `*.entity`,
-while `:root` alone is the root node. A compound selector is never empty: it
-holds a type selector, `&`, a subtype selector or a pseudo-node at least.
+universal selector, or none means any node: `.entity` is `*.entity`, while
+`:root` alone is the root node.
+
+A compound selector is never empty: it holds a type selector, `&`, a subtype
+selector or a pseudo-node at least.
 
 A type selector naming a [family](schema.md#family) behaves exactly as `:is()`
 of its members, a member family's own included:

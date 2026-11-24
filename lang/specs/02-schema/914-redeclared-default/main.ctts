@@ -1,0 +1,20 @@
+/* CASE: A redeclared attribute drops a default its latest declaration lacks. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    rank: 3;
+  }
+}
+
+@source schema {
+  parent { rank: string; }   /* required, no default now */
+}
+
+@source tree {
+  "parents": [
+    { "id": "Missing" }
+  ]
+}

@@ -9,6 +9,8 @@
     keyed: child#;
     label: string?;
     note: string?;
+    unset: string?;
+    title: string?;
   }
 
   child {
@@ -38,7 +40,7 @@
         "gone": { "first": "tree" }
       }
     },
-    { "id": "Called", "label": "listed", "note": "hashed" }
+    { "id": "Called", "label": "listed", "note": "hashed", "title": "fresh" }
   ]
 }
 
@@ -69,4 +71,8 @@
   parent#called { children: attr(label) child; }                   /* a call gives the key */
   parent#called { children: attr(id) { first: "block"; } }         /* before a block too */
   parent#called { keyed: attr(note) child { second: "typed"; } }   /* a type and a block, in a hash */
+  parent#called { children: attr(unset) { first: "skipped"; } }    /* a key giving none makes none */
+  parent#called { children: attr(title); }                         /* a call alone keys one */
+  parent#called { --kid: "varied"; }
+  parent#called { children: var(--kid); }                          /* a custom property's text too */
 }

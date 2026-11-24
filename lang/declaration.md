@@ -282,10 +282,12 @@ class#invoice { approvals: select(:root class#order > method); }   /* a ref(meth
 ### A single child node
 
 A `{ ... }` on a node that has the child node already, from the tree or an
-earlier rule, renews it, dropping what the tree held for it, child nodes below
-it included, but not what rules give it, as renewing comes first. Its ID stays,
-generated or the tree's, unless a key gives one. A rule selecting the node edits
-it instead, and `!default` builds it only while it's empty:
+earlier rule, renews it in the build phase, dropping all it holds but its ID,
+child nodes below it included; what configure rules give it comes after, so it
+stays. Its ID, generated or the tree's, stays unless a key gives one.
+
+A rule selecting the node edits it instead, and `!default` builds it only while
+it's empty:
 
 ```css
 class#order { ui-data: { title: "Order"; } }                         /* builds or renews it */

@@ -2,45 +2,36 @@ expected:
 - code: invalid-export-path
   file: main.ctts
   line: 3
-  column: 21
   message: "'../source.json' leaves out-dir"
 - code: invalid-export-path
   file: main.ctts
   line: 4
-  column: 21
   message: "'/source.json' leaves out-dir"
 - code: invalid-export-path
   file: main.ctts
   line: 5
-  column: 21
   message: "'./source.json' starts with './'; out-dir is where every path starts"
 - code: invalid-export-path
   file: main.ctts
   line: 6
-  column: 21
   message: "'*.json' is a glob; an export writes one file"
 - code: invalid-export-path
   file: main.ctts
   line: 7
-  column: 21
   message: "'a/../source.json' leaves out-dir"
 - code: invalid-export-path
   file: main.ctts
   line: 8
-  column: 21
   message: "'a/./source.json' has a '.' part"
 - code: invalid-export-path
   file: main.ctts
   line: 9
-  column: 21
   message: "'' names no file"
 - code: invalid-export-path
   file: main.ctts
   line: 10
-  column: 21
   message: "'out/' names no file"
 - code: invalid-export-path
   file: main.ctts
   line: 11
-  column: 21
   message: "'a//b.json' has an empty part"

@@ -2,85 +2,68 @@ expected:
 - code: type-mismatch
   file: source.json
   line: null
-  column: null
   message: "'flag' takes a boolean, not a number"
 - code: type-mismatch
   file: main.ctts
   line: 5
-  column: 14
   message: "'flag' takes a boolean, not a string"
 - code: type-mismatch
   file: main.ctts
   line: 5
-  column: 14
   message: "'aliases' takes a string, not a number"
 - code: type-mismatch
   file: main.ctts
   line: 5
-  column: 14
   message: "'id' takes a string, not a number"
 - code: type-mismatch
   file: main.ctts
   line: 5
-  column: 14
-  message: "'name' takes a string, not an object"
+  message: "'name' takes a string, not a hash"
 - code: type-mismatch
   file: main.ctts
   line: 5
-  column: 14
-  message: "'name' takes a string, not an array"
+  message: "'name' takes a string, not a list"
 - code: type-mismatch
   file: main.ctts
   line: 5
-  column: 14
-  message: "'flag' takes a boolean, not an array"
+  message: "'flag' takes a boolean, not a list"
 - code: type-mismatch
   file: main.ctts
   line: 5
-  column: 14
   message: "'count' takes an integer, not 1.5"
 - code: type-mismatch
   file: main.ctts
   line: 5
-  column: 14
   message: "'children' takes a child, not a string"
 - code: type-mismatch
   file: main.ctts
   line: 5
-  column: 14
   message: "'children' takes a child, not null"
 - code: type-mismatch
   file: main.ctts
   line: 5
-  column: 14
   message: "'single' takes a child, not a string"
 - code: type-mismatch
   file: main.ctts
   line: 5
-  column: 14
-  message: "'children' takes an array, not an object"
+  message: "'children' takes a list, not a hash"
 - code: type-mismatch
   file: main.ctts
   line: 5
-  column: 14
-  message: "'single' takes a child, not an array"
+  message: "'single' takes a child, not a list"
 - code: type-mismatch
   file: main.ctts
   line: 5
-  column: 14
-  message: "'keyed' takes an object, not an array"
+  message: "'keyed' takes hash entries, not a list"
 - code: type-mismatch
   file: main.ctts
   line: 5
-  column: 14
   message: "'keyed' takes a child, not a string"
 - code: type-mismatch
   file: main.ctts
   line: 5
-  column: 14
   message: "'aliases' takes a string, not null"
 - code: type-mismatch
   file: main.ctts
   line: 5
-  column: 14
   message: "'texts' takes a string, not null"

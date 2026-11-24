@@ -1,0 +1,16 @@
+{
+  "properties": {
+    "parents": { "type": "array", "items": { "$ref": "#/$defs/Parent" } }
+  },
+  "$defs": {
+    "Parent": {
+      "properties": {
+        "id": { "type": "string" },
+        "text": { "type": "string", "default": 3 },
+        "whole": { "type": "integer", "default": 2.5 },
+        "names": { "type": "array", "items": { "type": "string" }, "default": [1] },
+        "label": { "$ref": "#/$defs/$Mark", "type": "string", "default": true }
+      }
+    }
+  }
+}

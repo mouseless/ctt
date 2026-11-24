@@ -1,8 +1,12 @@
 module Ctt::Transforming
   class Hits
+    private record RuleHits, rule : Syntax::Rule,
+      written : Hash(String, Syntax::Selector) = {} of String => Syntax::Selector, hit : Set(String) = Set(String).new
+    private record Fit, rule : Syntax::Rule, declaration : Syntax::Declaration, fits : Bool
+
     def initialize
-      @rules = {} of Position => {Syntax::Rule, Set(Int32)}
-      @fits = {} of Position => {Syntax::Rule, Syntax::Declaration, Bool}
+      @rules = {} of Position => RuleHits
+      @fits = {} of Position => Fit
     end
 
     def fit(step : Step, hits : Array(Domain::Node)) : Nil
@@ -10,38 +14,40 @@ module Ctt::Transforming
 
       declaration = step.declaration
       fits = hits.any?(&.node_type.field(declaration.property))
-      _, _, before = @fits[declaration.position]? || {step.rule, declaration, false}
-      @fits[declaration.position] = {step.rule, declaration, before || fits}
+      before = @fits[declaration.position]?.try(&.fits) || false
+      @fits[declaration.position] = Fit.new(step.rule, declaration, before || fits)
     end
 
     def record(step : Step, hits : Array(Domain::Node)) : Nil
       rule = step.rule
       return if rule.optional || rule.block
 
-      _, hit = @rules[rule.position] ||= {rule, Set(Int32).new}
-      return if hits.empty? || hit.size == rule.selectors.size
+      rule_hits = @rules[rule.position] ||= RuleHits.new(rule)
+      rule.selectors.each { |selector| rule_hits.written[selector.text] ||= selector }
+      return if hits.empty?
 
       if rule.selectors.size == 1
-        hit << 0
+        rule_hits.hit << rule.selectors.first.text
       else
-        hits.each { |node| hit.concat(step.paths(node)) }
+        hits.each { |node| step.paths(node).each { |path| rule_hits.hit << rule.selectors[path].text } }
       end
     end
 
     def misses : Array(Error)
-      missed = @rules.values.select { |(_, hit)| hit.empty? }.map do |(rule, _)|
-        NoHitError.new(rule.position, rule.text).as(Error)
+      missed = @rules.values.select(&.hit.empty?).map do |rule_hits|
+        NoHitError.new(rule_hits.rule.position, rule_hits.rule.text).as(Error)
       end
-      unfit = @fits.values.reject(&.[2]).map do |(rule, declaration, _)|
-        FitsNoNodeError.new(declaration.position, rule.text, declaration.property).as(Error)
+      unfit = @fits.values.reject(&.fits).map do |fit|
+        FitsNoNodeError.new(fit.declaration.position, fit.rule.text, fit.declaration.property).as(Error)
       end
 
       missed + unfit
     end
 
     def warnings : Array(Diagnostics::Diagnostic)
-      @rules.values.reject { |(_, hit)| hit.empty? }.flat_map do |(rule, hit)|
-        rule.selectors.each_with_index.reject { |_, index| hit.includes?(index) }.map do |selector, _|
+      @rules.values.reject(&.hit.empty?).flat_map do |rule_hits|
+        rule = rule_hits.rule
+        rule_hits.written.values.reject { |selector| rule_hits.hit.includes?(selector.text) }.map do |selector|
           error = NoHitError.new(written(rule, selector), selector.text, rule.position)
 
           error.diagnostic.copy_with(severity: Diagnostics::Diagnostic::SEVERITY_WARNING)

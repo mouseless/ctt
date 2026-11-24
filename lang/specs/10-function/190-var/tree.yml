@@ -6,15 +6,23 @@ expected:
       children:
       - id: A
         inherited: own
+        site: S
         label: own
         names: [a, b]
         texts:
           k: v
+        keyOf: k
+        valueOf: v
       - id: C
         inherited: P
+        site: S
         names: [a, b]
         texts:
           k: v
+        keyOf: k
+        valueOf: v
+        label: v
     - id: Q
       children:
       - id: B
+        site: S

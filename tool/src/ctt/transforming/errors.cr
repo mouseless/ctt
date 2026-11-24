@@ -6,8 +6,14 @@ module Ctt::Transforming
 
   located_error TypeMismatchError, field : String, types : Array(String), given : String,
     message: "'#{field}' takes #{TypeMismatchError.named(types)}, not #{given}" do
+    HASH_ENTRIES = "hash entries"
+
     def self.named(types : Array(String)) : String
-      (types - [Domain::Schema::TYPE_NULL]).map { |type| Domain::Naming.article(type) }.join(" or ")
+      (types - [Domain::Schema::TYPE_NULL]).map { |type| named(type) }.join(" or ")
+    end
+
+    def self.named(type : String) : String
+      type == Domain::Schema::TYPE_HASH ? HASH_ENTRIES : Domain::Naming.article(type)
     end
   end
 
@@ -42,7 +48,7 @@ module Ctt::Transforming
   located_error CustomNodeError < TypeMismatchError, field : String, given : String,
     message: "'#{field}' takes values, not #{given}"
   located_error EntriesExpectedError < TypeMismatchError, field : String, given : String,
-    message: "'#{field}' takes hash entries, not #{given}"
+    message: "'#{field}' takes #{TypeMismatchError::HASH_ENTRIES}, not #{given}"
   sheet_error ExtensionSelectorError, name : String, held : String,
     message: "'#{name}' is #{held}; '[#{name}]' tests its value"
   sheet_error FillOutsideMapError, field : String, function : String,
@@ -90,6 +96,7 @@ module Ctt::Transforming
     message: "'#{field}' takes one #{node_type}, not #{nodes.size}: " \
              "#{nodes.join(", ") { |node| "'#{node.shown_ref_id}'" }}"
   sheet_error TierAfterLevelError < InvalidOrderError, message: "the tier goes before the level"
+  sheet_error InsideGlobalError < InvalidOrderError, message: "an order inside a global one is global too"
   located_error TooManyValuesError, field : String, count : Int32, node : Domain::Node,
     message: "'#{field}' takes one value, not #{count}, on #{node.node_type.keyword} '#{node.shown_ref_id}'"
   sheet_error UnknownAttributeError, node_type : String, attribute : String, attributes : Enumerable(String),

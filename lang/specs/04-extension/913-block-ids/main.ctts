@@ -28,4 +28,6 @@
   parent { children: tag {} }
 
   parent { children: "new" tag; }
+
+  parent { tags: attr(id); }   /* a key call too */
 }

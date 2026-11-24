@@ -4,8 +4,6 @@ module Ctt::Parsing
   class SchemaBlockParser
     include RegisteredParser
 
-    PRIMITIVES = [Domain::Schema::TYPE_STRING, Domain::Schema::TYPE_NUMBER, Domain::Schema::TYPE_INTEGER,
-                  Domain::Schema::TYPE_BOOLEAN]
     UNBUILT_TYPES = ["json", "node", "any", "rel"]
 
     WORD_MARK   = "mark"
@@ -82,7 +80,7 @@ module Ctt::Parsing
     end
 
     private def parse_literal : Syntax::LiteralType
-      literal = cursor.advance
+      literal = @parsers.token.number_in_range(cursor.advance)
       primitive, value = default(literal)
 
       Syntax::LiteralType.new(primitive, value, literal.position)

@@ -1,0 +1,6 @@
+expected:
+- code: duplicate-id
+  file: main.ctts
+  line: 20
+  severity: error
+  message: "'held' can't hold 'twin', which 'children' holds"

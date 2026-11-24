@@ -1,0 +1,27 @@
+/* CASE: A rule on entries hits real ones only, given entries only. */
+
+@import source schema "../../source.schema.json";
+
+@source schema {
+  parent {
+    texts: string#;
+    boxes: box*;
+  }
+
+  box {
+    id: string;
+    content: string?;
+  }
+}
+
+@source tree {
+  "parents": [
+    { "id": "P", "texts": { "greeting": "hi", "x": "1" }, "boxes": [{ "id": "X" }] }
+  ]
+}
+
+@source {
+  parent::texts > #greting { content: "greting" "hello"; }   /* misspelled */
+  parent > #greeting { content: "hello"; }                   /* a lone value, not an entry */
+  parent > #x { content: "v"; }                              /* box X takes it, entry x can't */
+}

@@ -1,12 +1,16 @@
 module Ctt::Transforming
-  record TraceEntry, verb : String, subject : String, rule : Syntax::Rule?, order : String?, paths : Array(Int32),
+  enum Change
+    Init
+    Add
+    Edit
+    Remove
+  end
+
+  record TraceEntry, change : Change, subject : String, rule : Syntax::Rule?, order : String?, paths : Array(Int32),
     value : String?, rank : Int32 = -1, unchanged : Bool = false, written : String? = nil, config : Position? = nil
   record TracedRule, rule : Syntax::Rule, order : String, changing : Bool = false
 
   class Trace
-    FROM_TREE = "from the model"
-    EDITED    = "edited"
-
     getter rules : Array(TracedRule)
     getter? recording : Bool
 
@@ -52,13 +56,17 @@ module Ctt::Transforming
       return unless recording?
       return if entries(node).any?(&.subject.==(name))
 
-      node.field(name).try { |value| log(node, TraceEntry.new(FROM_TREE, name, nil, nil, [] of Int32, value.to_json)) }
+      Trace.init(name, node.field(name)).try { |entry| log(node, entry) }
     end
 
-    def record(node : Domain::Node, step : Step, verb : String, value : String? = nil, unchanged : Bool = false) : Nil
+    def self.init(name : String, value : JSON::Any?) : TraceEntry?
+      value.try { |held| TraceEntry.new(Change::Init, name, nil, nil, [] of Int32, held.to_json) }
+    end
+
+    def record(node : Domain::Node, step : Step, change : Change, value : String? = nil, unchanged : Bool = false) : Nil
       return unless recording?
 
-      entry = TraceEntry.new(verb, step.name, step.rule, step.order, step.paths(node), value, unchanged: unchanged,
+      entry = TraceEntry.new(change, step.name, step.rule, step.order, step.paths(node), value, unchanged: unchanged,
         written: written(step.declaration.value))
       log(node, entry)
     end

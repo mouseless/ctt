@@ -69,6 +69,7 @@ value the sheet writes as a word shows as written:
 | `none`        | `--- none`        | removes the attribute   |
 | `empty`       | `~~~ empty`       | empties it              |
 | `remove("d")` | `--- remove("d")` | takes items out, a call |
+| `append("d")` | `+++ append("d")` | adds items, a call      |
 
 One attribute's history ends with what the tree had:
 
@@ -78,7 +79,7 @@ ui-route Order/xd70be5
 + path
     M~O+0000 ~~~ "orders" class#order ui-route -> rules/overrides.ctts:3:3
   X M~B+0000 ~~~ "order" class.entity ui-route -> rules/domain.ctts:8:3 X
-  X ##INIT## ~~~ "ord" X                ← what the tree had
+  X ··INIT·· ~~~ "ord" X                ← what the tree had
 ```
 
 The root, `inspect source ':root'`, heads its answer `:root`.
@@ -117,18 +118,18 @@ $ cttt inspect source 'method#cancel::--page-name'
 method Order/Cancel
 + --page-name
     inherited from class Order
-    M~B+0000 ~~~ "Order" class -> rules/pages.ctts:1:1
+    M·B+0000 ~~~ "Order" class -> rules/pages.ctts:1:1
 ```
 
 An `@config` value is set before every rule, as the tree's are, so its line
-takes the `##INIT##` slot, `@config` standing for a selector:
+takes the `··INIT··` slot, `@config` standing for a selector:
 
 ```text
 $ cttt inspect source 'method#cancel::--base'
 method Order/Cancel
 + --base
     inherited from @config
-    ##INIT## ~~~ "Baked" @config -> main.ctts:2:3
+    ··INIT·· ~~~ "Baked" @config -> main.ctts:2:3
 ```
 
 ## Misses
@@ -183,6 +184,19 @@ class OrderLine
                  ! expected ID to be #order-lines but it is #order-line
 ```
 
+An answer to a ref ID given as a selector hints at the selector it means, and
+at `--id`:
+
+```text
+$ cttt inspect source 'Customer > child'
+(nothing matches)
+hint: cttt inspect source 'parent#customer > child'
+```
+
+A location where no rule starts is an error, `no rule starts here`, and so is a
+rule whose block holds only nested rules, which aren't a rule of their own:
+`no rule starts here; its block holds only nested rules`.
+
 A selector after `--misses` narrows where misses are explained, as `:is()`
 would, while hits still follow the first argument: `'*' --misses 'class#order'`
 shows every node's hits, and misses only on `class#order`.
@@ -193,13 +207,16 @@ shows every node's hits, and misses only on `class#order`.
 M ± B +0000
 │ │ │ └─ offset: from -5000 (absolutemin) to +5000 (absolutemax)
 │ │ └─── level's first letter: B base, O override
-│ └───── phase: ± build (marks, nodes, relations), ~ configure (values)
+│ └───── · set (custom properties)
+│        ± build (marks, nodes, relations)
+│        ~ configure (values)
 └─────── tier's first letter: M main, D derived
 ```
 
-Compared left to right: a later tier always wins, then configure over build,
-then the later level, then the higher offset; equal orders go by sheet, then
-line.
+Compared left to right: a later tier always wins, then configure over build over
+set, then the later level, then the higher offset; equal orders go by sheet,
+then line. A global order reads `G`, its end, `AN` absolutemin, `MN` min, `MX`
+max, `AX` absolutemax, and its shift.
 
 | Order      | Written as              |
 | ---------- | ----------------------- |
@@ -208,7 +225,7 @@ line.
 | `M±O+0000` | `!override`             |
 | `M~B+0010` | `!+10`                  |
 | `D~O-4990` | `!derived override min` |
-| `???+0005` | `!global +5`            |
+| `GMX-0005` | `!global max-5`         |
 
 [Layer](../lang/layer.md) has the rules behind it.
 

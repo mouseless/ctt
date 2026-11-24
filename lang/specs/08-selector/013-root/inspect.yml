@@ -11,7 +11,8 @@
           value: top
 - command: cttt inspect source '[note]'
   expected:
-  - nodes: []
+  - nodes:
+    - node: ""
 - command: cttt inspect source 'bin'
   expected:
   - nodes: []

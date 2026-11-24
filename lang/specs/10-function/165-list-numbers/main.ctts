@@ -16,7 +16,8 @@
 @source tree {
   "parents": [
     { "id": "Order", "tags": [{ "text": "a" }, { "text": "b" }] },
-    { "id": "Reset", "tags": [{ "text": "a" }, { "text": "b" }] }
+    { "id": "Reset", "tags": [{ "text": "a" }, { "text": "b" }] },
+    { "id": "Emptied", "tags": [{ "text": "a" }, { "text": "b" }] }
   ]
 }
 
@@ -25,4 +26,6 @@
   parent#order { tags: { text: "c"; }; }                     /* c gets 2, not 1 */
   parent#reset { tags: empty; }                              /* numbers start again */
   parent#reset { tags: { text: "d"; }; }                     /* d gets 0 */
+  parent#emptied { tags: remove(select(> tag)); }            /* emptied by removing all */
+  parent#emptied { tags: { text: "e"; }; }                   /* e gets 0 too */
 }

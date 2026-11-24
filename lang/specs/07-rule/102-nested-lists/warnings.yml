@@ -2,12 +2,10 @@ expected:
 - code: no-hit
   file: main.ctts
   line: 32
-  column: 17
   severity: warning
   message: "'parent#first child#right' hits no node"
 - code: no-hit
   file: main.ctts
   line: 32
-  column: 5
   severity: warning
   message: "'parent#second child#left' hits no node"

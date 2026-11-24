@@ -4,34 +4,23 @@ This week's items, in order: finishing the source tree, then the target tree,
 before the rest of [ROADMAP.md](ROADMAP.md); the first is in progress, the rest
 planned when they start.
 
-**Pick up here:** The judgement calls are all reviewed and settled, and the
-agent docs gap is built, waiting for review. Next, ctt: Calls' Closing tasks
-from the gate probes on. The grammar probe and the gate probes spawn agents, so
-each waits for the user's go.
+**Pick up here:** The second probe round's findings are fixed and cased. Next:
+ctt: Calls' Closing tasks, the grammar probe and the bench run; the grammar
+probe spawns agents, so it waits for the user's go.
 
 ## ctt: Calls
 
 Let calls hand nodes to each other, not only values, so a rule reads across the
 tree: a method reads its class's ID. The target builds on this.
 
-### Judgement calls
-
-Calls made without the user while fixing the gate and bug probes' findings, for
-review, each with where it shows:
-
 ### Closing
 
-- [ ] **Gate probes:** the iteration's gate per
-  [specific.md](.agents/specific.md)'s Parking, read-only agent probes, each on
-  a few groups of pages in [lang/](lang/README.md) and their cases in
-  `lang/specs/`: a case contradicting the spec, a decision a case relies on
-  that the spec doesn't state, and a rule of the pages that no case checks;
-  findings reported first and discussed, fixes after, as specs, then code.
 - [ ] **Grammar probe:** a run per
   [its README](misc/evals/grammar-probe/README.md), as built behaviour changed
   (`select()` giving values, `attr()` with `of`, `first()`, `last()`,
   `fill-outside-map`); its gaps proposed for this item, its answer key brought
   up to date.
+  - improve tasks with new functionalities before run
 - [ ] **Bench run:** `make bench`, every bench, its row and a note in
   [speed.md](docs/speed.md) against the last full run (A-2026-11-23-2), the
   function refactor and the stepped search between them.

@@ -1,0 +1,14 @@
+/* CASE: An inline type's parent is named by its last word, or whole. */
+
+@import source schema "./source.schema.json";
+
+@source tree {
+  "tables": [
+    { "id": "T", "rows": [{ "cells": [{}] }] }
+  ]
+}
+
+@source {
+  data-table--row--cell[row] { by-last-word: true; }                 /* its parent, data-table--row */
+  data-table--row--cell[`data-table--row`] { by-whole-name: true; }  /* the same, in backticks */
+}

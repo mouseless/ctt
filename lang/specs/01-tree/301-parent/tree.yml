@@ -3,6 +3,7 @@ expected:
   source:
     parents:
     - id: Hit
+      top: true
       child:
         id: Single
         byId: true
@@ -20,6 +21,7 @@ expected:
         parent: Hit
     - id: Other
       flag: true
+      top: true
       children:
       - id: Child
         byAttribute: true

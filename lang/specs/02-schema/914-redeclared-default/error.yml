@@ -1,0 +1,4 @@
+expected:
+- code: required-missing
+  line: 13
+  message: "parent 'Missing' is missing 'rank', but the schema requires it"

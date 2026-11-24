@@ -1,9 +1,7 @@
 module Ctt::Output
   class Explainer
-    VERB_REMOVED = "removed"
-    VERB_ADDED   = "added"
-
-    LIMIT = 1000
+    LIMIT   = 1000
+    EMPTIED = {"[]", "null"}
 
     def initialize(
       @tree : Domain::Tree,
@@ -81,6 +79,17 @@ module Ctt::Output
       NameAnswer.new(name, has, rules.size, merged(lines, missed), true)
     end
 
+    private def names_key?(rule : Syntax::Rule?, key : String) : Bool
+      places = rule.try(&.declarations.compact_map(&.place).select(&.entries)) || return true
+      return true if places.empty?
+
+      rule.not_nil!.declarations.any? do |declaration|
+        place = declaration.place || next false
+        written = declaration.value.key
+        place.key.nil? || place.key.try(&.key?(key)) || written.try { |named| named.kind.call? || named.text == key }
+      end
+    end
+
     private def touches?(declaration : Syntax::Declaration, key : String) : Bool
       return true unless declaration.value.kind.entry?
 
@@ -88,6 +97,8 @@ module Ctt::Output
     end
 
     private def keyed(traced : Transforming::TraceEntry, key : String) : Transforming::TraceEntry?
+      return nil unless names_key?(traced.rule, key)
+
       value = traced.value.try { |text| JSON.parse(text) } || return traced
       hash = value.as_h? || return traced
       return traced if hash.empty?
@@ -145,9 +156,6 @@ module Ctt::Output
       found.copy_with(lines: merged(found.lines, misses(traced, node, name)))
     end
 
-    EMPTIED = {"[]", "null"}
-    CUSTOM  = "--"
-
     private def custom(node : Domain::Node, name : String, entries : Array(Transforming::TraceEntry)) : NameAnswer
       return NameAnswer.new(name, true, nil, history(entries, false, false), true) unless entries.empty?
 
@@ -164,7 +172,7 @@ module Ctt::Output
 
       setting = @customs[name]? || return NameAnswer.new(name, false, nil, [] of Line, true)
       value = Transforming::CustomProperties.json(setting.values).to_json
-      entry = Transforming::TraceEntry.new(Transforming::Trace::EDITED, name, nil, nil, [0], value,
+      entry = Transforming::TraceEntry.new(Transforming::Change::Edit, name, nil, nil, [0], value,
         config: setting.position)
 
       NameAnswer.new(name, true, nil, [HistoryLine.new(true, entry).as(Line)], true, from_config: true)
@@ -176,7 +184,7 @@ module Ctt::Output
       entries : Array(Transforming::TraceEntry),
       misses : Bool,
     ) : NameAnswer
-      return custom(node, name, entries) if name.starts_with?(CUSTOM)
+      return custom(node, name, entries) if Domain::Naming.custom?(name)
 
       field = node.node_type.field(name)
       unless field
@@ -185,7 +193,8 @@ module Ctt::Output
         return NameAnswer.new(name, false, misses ? lines.size : nil, lines, declared: false)
       end
 
-      values = node.node_type.items.has_key?(field)
+      values = node.node_type.collection?(field)
+      entries = [Transforming::Trace.init(name, node.field(name))].compact if entries.empty?
       lines = history(entries, values || node.node_type.list?(field), values)
       edited = !node.node_type.mark?(name) && !node.node_type.node?(name)
       return NameAnswer.new(name, has?(node, name), nil, lines, edited) unless misses
@@ -207,7 +216,7 @@ module Ctt::Output
     end
 
     private def last_write?(entry : Transforming::TraceEntry, values : Bool) : Bool
-      EMPTIED.includes?(entry.value) || (values && entry.verb == Transforming::Trace::EDITED)
+      EMPTIED.includes?(entry.value) || (values && entry.change.edit?)
     end
 
     private def rank(line : Line) : Int32

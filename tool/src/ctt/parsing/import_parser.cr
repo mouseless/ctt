@@ -6,6 +6,10 @@ module Ctt::Parsing
     include RegisteredParser
     include TokenNonterminals
 
+    MATCH   = "match"
+    CONTENT = "content"
+    PLACED  = "'content()' or 'match()'"
+
     def parse : Array(Syntax::Source)
       @parsers.trees.parse { |at_rule, _| parse_tree(at_rule) }
     end
@@ -36,7 +40,11 @@ module Ctt::Parsing
     end
 
     private def parse_file_end(kind : Token, & : -> _) : Syntax::Placement?
-      return parse_placement if kind.text == FILE_TREE && cursor.current.kind.left_brace?
+      if cursor.current.kind.left_brace?
+        return parse_placement if kind.text == FILE_TREE
+
+        raise SchemaPlacementError.new(cursor.current.position)
+      end
 
       yield
 
@@ -49,7 +57,7 @@ module Ctt::Parsing
     end
 
     private def parse_place : Syntax::Place
-      name = @parsers.token.name
+      name = @parsers.token.attribute_name(@parsers.token.name)
       cursor.expect_assignment
       match = parse_match if call_named?(MATCH)
       return Syntax::Place.new(name.text, name.position, match, parse_placement) if cursor.current.kind.left_brace?
@@ -81,10 +89,6 @@ module Ctt::Parsing
     private def call_named?(name : String) : Bool
       cursor.word?(name) && cursor.peek.kind.left_paren?
     end
-
-    MATCH   = "match"
-    CONTENT = "content"
-    PLACED  = "'content()' or 'match()'"
 
     private def parse_files : Array(Syntax::SettingValue)
       cursor.separated { read_file }

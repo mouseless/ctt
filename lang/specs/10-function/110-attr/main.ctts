@@ -9,7 +9,6 @@
     fallback: string?;
     called-fallback: string?;
     texts: string#;
-    hash-keys: string*;
     hash-values: string*;
     plain: plain?;
     own: string?;
@@ -25,7 +24,7 @@
 @source tree {
   "parents": [
     { "id": "Named", "aliases": ["only"] },
-    { "id": "Unnamed" }
+    { "id": "Unnamed", "aliases": [], "alias": "old" }
   ]
 }
 
@@ -39,7 +38,6 @@
   plain !+10 { copy: attr(id); }   /* a generated ID */
 
   parent { texts: "key-b" "value-b", "key-a" "value-a"; }
-  parent !+10 { hash-keys: keys(attr(texts)); }   /* its keys, in order */
   parent !+10 { hash-values: attr(texts); }       /* its values, where a list goes */
   parent#unnamed {
     own: "rule";
@@ -52,5 +50,5 @@
   parent { copied: "own" "x"; }
   parent !+30 { copied: attr(texts); }   /* adds texts' entries, keeping own */
 
-  parent !+10 { alias: attr(aliases); }   /* its one alias; none on Unnamed */
+  parent !+10 { alias: attr(aliases); }   /* its one alias; none from Unnamed's empty list */
 }

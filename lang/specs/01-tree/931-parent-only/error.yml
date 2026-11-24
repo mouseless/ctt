@@ -1,7 +1,7 @@
 expected:
 - code: unknown-attribute
   line: 22
-  column: 13
+  column: 14
   message: "grandchild has no attribute 'parent'"
 - code: unknown-attribute
   line: 23

@@ -1,13 +1,11 @@
 module Ctt::Output
   class AnswerJson
     ACTIONS = {
-      Explainer::VERB_ADDED          => "add",
-      Explainer::VERB_REMOVED        => "remove",
-      Transforming::Trace::EDITED    => "edit",
-      Transforming::Trace::FROM_TREE => "init",
+      Transforming::Change::Init   => "init",
+      Transforming::Change::Add    => "add",
+      Transforming::Change::Edit   => "edit",
+      Transforming::Change::Remove => "remove",
     }
-    ACTION_ADD  = "add"
-    ACTION_EDIT = "edit"
 
     RESULT_APPLIED   = "applied"
     RESULT_UNCHANGED = "unchanged"
@@ -77,7 +75,7 @@ module Ctt::Output
       entry = line.entry
       @json.object do
         @json.field "standing", line.standing
-        @json.field "action", ACTIONS[entry.verb]
+        @json.field "action", ACTIONS[entry.change]
         @json.field "result", entry.unchanged ? RESULT_UNCHANGED : RESULT_APPLIED
         @json.field("value") { json_value(entry.value) }
         @json.field "paths", entry.paths
@@ -96,7 +94,7 @@ module Ctt::Output
     private def line_json(line : MissLine, name : NameAnswer) : Nil
       @json.object do
         @json.field "standing", false
-        @json.field "action", name.edited ? ACTION_EDIT : ACTION_ADD
+        @json.field "action", ACTIONS[name.edited ? Transforming::Change::Edit : Transforming::Change::Add]
         @json.field "result", RESULT_MISSED
         @json.field "expected", line.miss.segments.join(&.[0])
         @json.field "paths", line.paths

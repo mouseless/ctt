@@ -1,5 +1,8 @@
 module Ctt::Transforming
   class SelectorChecker
+    PSEUDO_NODE_MARKER = "::"
+    MARKER_SIZE        = 1
+
     ANY_NODE_TYPE = "*"
 
     @node_types : Set(String)
@@ -13,6 +16,14 @@ module Ctt::Transforming
 
     def check(rule : Syntax::Rule) : Nil
       rule.selectors.each do |selector|
+        hash = selector.compounds[-2]?.try(&.pseudo_node)
+        if hash && Places.entries?(selector, self)
+          rule.declarations.find { |declaration| declaration.property != Places::CONTENT }.try do |declaration|
+            place = "#{hash.name} > #{selector.compounds.last}"
+            raise PlaceAttributeError.new(declaration.position, place, declaration.property)
+          end
+        end
+
         selector.compounds.last.pseudo_node.try do |part|
           rule.declarations.find { |declaration| declaration.property != Places::CONTENT }.try do |declaration|
             raise PlaceAttributeError.new(declaration.position, part.name, declaration.property)
@@ -118,9 +129,14 @@ module Ctt::Transforming
       schema = @schema || return
       node_type = node_type_of(selector, at)
       return if schema.node_types_for(node_type).any? { |candidate| step?(schema, candidate, part.name) }
-      raise AnyNodeTypeAttributeError.new(part.position, part.name, schema.attribute_names) unless node_type
+      at_name = after(part.position, PSEUDO_NODE_MARKER.size)
+      raise AnyNodeTypeAttributeError.new(at_name, part.name, schema.attribute_names) unless node_type
 
-      raise UnknownAttributeError.new(part.position, node_type.keyword, part.name, node_type.attribute_names)
+      raise UnknownAttributeError.new(at_name, node_type.keyword, part.name, node_type.attribute_names)
+    end
+
+    private def after(position : Position, size : Int32) : Position
+      position.copy_with(column: position.column + size)
     end
 
     private def step?(schema : Domain::Schema, node_type : Domain::NodeType, name : String) : Bool
@@ -165,7 +181,7 @@ module Ctt::Transforming
         next if schema.readable?(node_type, simple_selector.name, id: id)
 
         raise UnknownAttributeError.new(
-          simple_selector.position,
+          after(simple_selector.position, MARKER_SIZE),
           node_type.keyword,
           simple_selector.name,
           schema.readable_names(node_type),

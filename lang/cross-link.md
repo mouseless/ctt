@@ -79,6 +79,11 @@ The run drops a ref naming no node, as if it were `none`, and so a ref to a node
 a rule takes out of the tree: a rule gives a ref only a node or `none`, which
 `first()` of no match gives, so no ref points nowhere.
 
+> [!TIP]
+>
+> A node given a new key is the same node, so a ref to it follows: re-keying box
+> `m` to `n` turns `Order/m` into `Order/n`.
+
 ### Example
 
 ```css

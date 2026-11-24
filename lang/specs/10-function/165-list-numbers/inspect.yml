@@ -7,3 +7,7 @@
   expected:
   - nodes:
     - node: Reset/x4012120d31d7585b
+- command: cttt inspect source 'parent#emptied > tag'
+  expected:
+  - nodes:
+    - node: Emptied/x7b5de4a35b7d7cef

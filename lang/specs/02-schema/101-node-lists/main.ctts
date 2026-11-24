@@ -15,6 +15,7 @@
   }
 
   bare;   /* as bare { } */
+  child;  /* adds nothing: child keeps reached */
 }
 
 @source tree {

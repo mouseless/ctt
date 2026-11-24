@@ -10,6 +10,7 @@ module Ctt::Parsing
   sheet_error BracketListError, message: "a list takes no brackets; separate its values with commas"
   sheet_error DeclarationOutsideRuleError < Diagnostics::SyntaxError, message: "a declaration goes in a rule's block"
   sheet_error DefaultAfterOrderError < Diagnostics::SyntaxError, message: "'!default' goes before the order"
+  sheet_error SchemaPlacementError < Diagnostics::SyntaxError, message: "a schema import takes no block"
   sheet_error DefaultPlacementError < Diagnostics::SyntaxError,
     message: "'!default' goes on declarations and custom properties"
   sheet_error DoubleAmpersandError, message: "'&' stands once in a selector"
@@ -33,10 +34,13 @@ module Ctt::Parsing
     message: "write the type before '&', '#{node_type}&', not '&#{node_type}'"
   sheet_error TypeOnParentTypeError < Diagnostics::SyntaxError, parent : String, node_type : String,
     message: "'#{parent}' names a node type already; '#{node_type}&' can't add one"
-  sheet_error GlobalOrderNameError < Diagnostics::SyntaxError, message: "a global order takes only an offset"
+  sheet_error GlobalAnchorError < Diagnostics::SyntaxError,
+    message: "a global order takes an anchor: min, max, absolutemin or absolutemax"
   sheet_error MissingOrderError < Diagnostics::SyntaxError, message: "expected an order after '!'"
   sheet_error NameAfterMarkerError < Diagnostics::SyntaxError, marker : String,
     message: "expected a name right after '#{marker}'"
+  sheet_error NumberRangeError < Diagnostics::SyntaxError, number : String,
+    message: "number '#{number}' is out of range"
 
   abstract class ReservedLayerNameError < Diagnostics::SheetError
     CODE = "reserved-layer-name"

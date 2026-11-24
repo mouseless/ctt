@@ -4,12 +4,13 @@ module Ctt::Transforming
     VERBS   = {Action::Mark => "marks", Action::Child => "builds", Action::Custom => "sets"}
     UNMARKS = "unmarks"
 
-    record Read, position : Position, text : String, id : Int32, types : Array(Int32)? = nil
+    record Read, position : Position, text : String, id : Int32, types : Array(Int32)? = nil,
+      through : Syntax::Value? = nil, inherited : Bool = false
     record Unseen, sequence : Int32, at : Position, warning : Diagnostics::Diagnostic
 
     @editing : Hash(Int32, Array(Step))
 
-    def initialize(@steps : Array(Step))
+    def initialize(@steps : Array(Step), @selectors : SelectorChecker? = nil)
       @editing = @steps.group_by(&.name_id)
     end
 
@@ -19,7 +20,8 @@ module Ctt::Transforming
       @steps.each do |step|
         reads = OrderWarnings.attribute_reads(step.rule) +
                 OrderWarnings.value_reads(step.declaration.values, OrderWarnings.subject_types(step.rule))
-        reads.each do |read|
+        reads.each do |written|
+          read = reached(written, step)
           editors = @editing[read.id]? || next
           editor = editors.find do |edit|
             edit.rule != step.rule && unseen?(step, edit) && overlap?(read.types, OrderWarnings.subject_types(edit.rule))
@@ -53,7 +55,8 @@ module Ctt::Transforming
       values.flat_map do |value|
         own = if value.kind.call? && value.text.in?(Functions::Attr::NAME, Functions::Var::NAME)
                 read = value.args.first
-                [Read.new(read.position, read.text, Domain::Names.id(read.text), types)]
+                inherited = value.text == Functions::Var::NAME
+                [Read.new(read.position, read.text, Domain::Names.id(read.text), types, value.from.first?, inherited)]
               else
                 [] of Read
               end
@@ -61,6 +64,35 @@ module Ctt::Transforming
         nested = value.kind.call? || value.kind.entry? || value.kind.block?
         own + value_reads(nested ? value.args : [] of Syntax::Value, types)
       end
+    end
+
+    private def reached(read : Read, step : Step) : Read
+      selectors = @selectors || return read
+      schema = selectors.schema || return read
+      named = step.rule.selectors.first?.try { |selector| selectors.named_type_of(selector) }
+      if through = read.through
+        reached = Functions.given(through, Functions::Checking.new(named, selectors)).try(&.node)
+        type = reached.try { |keyword| schema.node_type(keyword) }
+
+        return read.copy_with(types: type.try { |reached_type| [Domain::Names.id(reached_type.keyword)] })
+      end
+      return read unless read.inherited && named
+
+      read.copy_with(types: (ancestors(schema, named) + [named]).map { |type| Domain::Names.id(type.keyword) })
+    end
+
+    private def ancestors(schema : Domain::Schema, node_type : Domain::NodeType) : Array(Domain::NodeType)
+      found = [] of Domain::NodeType
+      pending = schema.parents(node_type)
+      until pending.empty?
+        parent = pending.pop
+        next if found.includes?(parent)
+
+        found << parent
+        pending.concat(schema.parents(parent))
+      end
+
+      found
     end
 
     def self.subject_types(rule : Syntax::Rule) : Array(Int32)?
@@ -115,7 +147,8 @@ module Ctt::Transforming
       advice = if editor.key == step.key
                  "later at the same order; give one of them an order to say which runs first"
                elsif step.action.custom?
-                 "after this custom property, in the #{editor.build ? "build" : "configure"} phase; set it in a later tier"
+                 "after this custom property, in the #{editor.phase.build? ? "build" : "configure"} phase; " \
+                 "set it in a later tier"
                else
                  "after this build, in the configure phase; build it in a later tier"
                end
@@ -137,7 +170,7 @@ module Ctt::Transforming
       return false if reader.tier.nil? || reader.tier != editor.tier
       return !editor.action.custom? if reader.action.custom?
 
-      reader.build && !editor.build && !editor.action.custom?
+      reader.phase.build? && editor.phase.configure?
     end
   end
 end

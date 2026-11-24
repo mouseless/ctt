@@ -2,12 +2,6 @@ match: exact
 expected:
   source:
     parents:
-    - id: Plain
-      flag: false
-      children: []
-    - id: Derived
-      flag: true
-      children: []
     - id: Ends
-      flag: true
+      step: 12
       children: []

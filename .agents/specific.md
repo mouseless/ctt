@@ -242,7 +242,8 @@ lang/specs/00-sheet/902-unclosed-rule/
   (`cttt inspect source 'class#order' --misses`, as a `$` line writes it) and
   the `expected` answer, a list of one. The runner splits the command as a shell
   would and asks the library, not the CLI. `warnings.yml` and `error.yml` hold
-  the `expected` diagnostics; a case without one expects none.
+  the `expected` diagnostics; a case without one expects none. A diagnostic
+  leaves out `column`, unless where it points is what the case checks.
 - A new check melts into the existing case about its concept: a line in its
   sheet with a side note, its data and its expectation, the CASE line widened to
   mean it, in about as many words. A new case only when no case is about that

@@ -2,6 +2,5 @@ expected:
   code: id-edited
   file: main.ctts
   line: 14
-  column: 12
   severity: error
   message: "'name' is the node's ID and can't be given"

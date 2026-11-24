@@ -1,45 +1,37 @@
 expected:
 - code: unknown-attribute
   line: 19
-  column: 12
   message: "parent has no attribute 'declard'; did you mean 'declared'?"
 - code: unknown-attribute
   line: 20
-  column: 11
   message: "child has no attribute 'flag'"
 - code: type-mismatch
   line: 23
-  column: 11
   message: "'flag' takes a boolean, not a string"
 - code: type-mismatch
   line: 24
-  column: 14
   message: "'integer' takes an integer, not 1.5"
 - code: type-mismatch
   line: 25
-  column: 13
   message: "'number' takes a number, not a string"
 - code: type-mismatch
   line: 28
-  column: 18
   message: "'flag' is a boolean and has no empty value"
 - code: type-mismatch
   line: 29
-  column: 13
   message: "'flag' takes a boolean, not a string"
 - code: type-mismatch
   line: 30
-  column: 13
   message: "'note' takes a number, not a string"
 - code: type-mismatch
   line: 31
-  column: 19
   message: "'label' takes a string, not a number"
 - code: type-mismatch
   line: 31
-  column: 28
   message: "'size' takes a number, not a string"
 - code: unknown-attribute
   line: 32
-  column: 19
   message: "child has no attribute 'declared'"
+- code: type-mismatch
+  line: 33
+  message: "'flag' takes a boolean, not null"

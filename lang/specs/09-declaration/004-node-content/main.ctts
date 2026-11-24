@@ -1,0 +1,34 @@
+/* CASE: A rule on a node gives its own `content`. */
+
+@import source schema "../../source.schema.json";
+
+@source schema {
+  parent {
+    box: box?;
+    boxes: box*;
+    texts: string#;
+    note: string?;
+  }
+
+  box {
+    id: string;
+    content: string?;
+  }
+}
+
+@source tree {
+  "parents": [
+    {
+      "id": "Parent",
+      "box": { "id": "B" },
+      "boxes": [{ "id": "C" }, { "id": "D" }],
+      "texts": { "a": "1" }
+    }
+  ]
+}
+
+@source {
+  parent::box > * { content: "inside"; }                     /* the box, not the place */
+  parent > #c { content: "again"; }                          /* by its ID, though parent has entries */
+  parent::note, parent::boxes > #d { content: "both"; }      /* a place and a node, each its own */
+}

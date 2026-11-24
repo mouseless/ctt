@@ -13,12 +13,12 @@ parent Order
     M~B+0000 +++ append("d") parent#order -> main.ctts:40:3
     M~B+0000 ~~~ empty parent#order -> main.ctts:38:3
   X M~B+0000 ~~~ ["b","c"] parent -> main.ctts:36:3 X
-  X ##INIT## ~~~ ["a"] X
+  X ··INIT·· ~~~ ["a"] X
 parent Other
 - labels
     M~B+0000 --- none parent#other -> main.ctts:44:3
   X M~B+0000 ~~~ ["b","c"] parent -> main.ctts:36:3 X
-  X ##INIT## ~~~ ["a"] X
+  X ··INIT·· ~~~ ["a"] X
 
 $ cttt inspect source 'tag'
 tag Order/xda5562

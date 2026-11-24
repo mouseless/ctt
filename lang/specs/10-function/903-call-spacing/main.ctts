@@ -1,4 +1,4 @@
-/* CASE: A call's `(` comes right after its name. */
+/* CASE: A call's `(` comes right after its name, its arguments comma-separated. */
 
 @import source schema "../../source.schema.json";
 
@@ -13,4 +13,5 @@
 @source {
   parent { copy: attr (id); }
   parent { target: first(select (child)); }
+  parent { copy: attr(id "x"); }   /* no comma between arguments */
 }

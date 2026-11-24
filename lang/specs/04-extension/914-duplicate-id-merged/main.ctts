@@ -1,0 +1,22 @@
+/* CASE: Merged trees can't hold two child nodes with one ID either. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    held: child?;
+    children: child*;
+  }
+
+  child { id: string; }
+}
+
+@source tree {
+  "parents": [{ "id": "Parent", "children": [{ "id": "twin" }] }]
+}
+
+/* held by the merge */
+@source tree {
+  "parents": [{ "id": "Parent", "held": { "id": "twin" } }]
+}

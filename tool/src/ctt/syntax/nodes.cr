@@ -40,5 +40,6 @@ module Ctt::Syntax
   record BeforeIndex, target : String, position : Position
 
   record OrderWord, text : String, position : Position
-  record OrderSpec, global : Bool, words : Array(OrderWord), offset : Int32?, position : Position
+  record OrderSpec, global : Bool, words : Array(OrderWord), offset : Int32?, position : Position,
+    anchor : String? = nil
 end

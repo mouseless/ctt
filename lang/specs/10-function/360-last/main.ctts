@@ -1,4 +1,4 @@
-/* CASE: `last()` picks the last item of a list, select or hash. */
+/* CASE: `last()` picks the last item of a list, select or hash, or a default. */
 
 @import source schema "../../source.schema.json";
 
@@ -9,6 +9,7 @@
     last-child: ref(child)?;
     texts: string#;
     last-text: string?;
+    fallback: string?;
   }
 }
 
@@ -28,4 +29,5 @@
   parent { last-alias: last(attr(aliases)); }     /* b; none on Empty */
   parent { last-child: last(select(> child)); }   /* a node, into a ref */
   parent { last-text: last(attr(texts)); }        /* a hash's values, as a list */
+  parent { fallback: last(attr(aliases), "none"); }   /* b; the default on Empty */
 }

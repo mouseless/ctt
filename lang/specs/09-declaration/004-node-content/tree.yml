@@ -1,0 +1,17 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: Parent
+      children: []
+      box:
+        id: B
+        content: inside
+      boxes:
+      - id: C
+        content: again
+      - id: D
+        content: both
+      note: both
+      texts:
+        a: "1"

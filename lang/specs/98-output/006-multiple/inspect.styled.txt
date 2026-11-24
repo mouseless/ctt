@@ -13,12 +13,12 @@ $ cttt inspect source 'parent'
     [gray bold]M~B+0000[/] [green]+++[/] [green]append("d")[/] parent#order → [gray link]main.ctts:40:3[/]
     [gray bold]M~B+0000[/] [yellow]~~~[/] [green]empty[/] parent#order → [gray link]main.ctts:38:3[/]
     [gray strike]M~B+0000 ~~~ [["b","c"]] parent → [/][gray strike link]main.ctts:36:3[/]
-    [gray strike]##INIT## ~~~ [["a"]][/]
+    [gray strike]··INIT·· ~~~ [["a"]][/]
 [light-blue]parent Other[/]
 [red]-[/] [magenta]labels[/]
     [gray bold]M~B+0000[/] [red]---[/] [green]none[/] parent#other → [gray link]main.ctts:44:3[/]
     [gray strike]M~B+0000 ~~~ [["b","c"]] parent → [/][gray strike link]main.ctts:36:3[/]
-    [gray strike]##INIT## ~~~ [["a"]][/]
+    [gray strike]··INIT·· ~~~ [["a"]][/]
 
 $ cttt inspect source 'tag'
 [light-blue]tag Order[/][gray]/xda5562[/]

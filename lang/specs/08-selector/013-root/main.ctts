@@ -1,14 +1,18 @@
-/* CASE: `:root` or `cttl` is the root node, and `*` never is. */
+/* CASE: `:root`, `cttl` and `*` reach the root node. */
 
 @import source schema "../../source.schema.json";
 
 @source schema {
   note: string?;
   label: string?;
+  starred: string?;
   boxes: box*;
   bins: bin*;
 
-  parent { marked: boolean?; }
+  parent {
+    marked: boolean?;
+    stepped: boolean?;
+  }
   box { id: string; }
   bin { id: string; }
 }
@@ -26,6 +30,8 @@
 @source {
   :root { note: "top"; }             /* the root's own attribute */
   cttl { label: "typed"; }           /* the root by its node type */
+  *:root { starred: "yes"; }         /* * reaches it */
+  * > parent { stepped: true; }      /* and steps from it */
   :root > parent { marked: true; }   /* the top-level parents */
   :root { boxes: "new"; }            /* a node built on the root: top-level */
   :root { bins: empty; }             /* its list emptied, Old dropped */

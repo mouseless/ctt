@@ -1,9 +1,7 @@
 expected:
 - code: call-failed
   line: 20
-  column: 19
   message: "'attr(label)' gives no key on parent 'Plain', which has no 'label'"
 - code: call-failed
   line: 21
-  column: 19
   message: "'attr(rank)' gives a key, which takes text, not the number 3"

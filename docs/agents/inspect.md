@@ -72,7 +72,7 @@ answers:
   node. Asked by name, `'method#cancel::--page-name'`, an inherited one has
   `inherited-from`, the ancestor's `node` and `type`, or `config`, and the
   `history` there. A `config` entry's `rule` is the `@config` setting:
-  `order: "##INIT##"`, `selectors: ["@config"]` and `setting: true`, a field a
+  `order: "··INIT··"`, `selectors: ["@config"]` and `setting: true`, a field a
   real rule leaves out.
 - `history`: newest first. The first `standing: true` entry won; an entry it
   overrode, and every miss, has `standing: false`.
@@ -89,6 +89,8 @@ answers:
 - `reason`: the comment above the rule, if any.
 - `hint`: a next step when nothing matched.
 - `unreached`: why a rule's location with `--misses` reached no node.
+  A location starting no rule, or a block of only nested rules, is an error,
+  `no rule starts here`.
 - No `nodes`: nothing matched. `truncated: true`: the answer stopped at
   `--limit` lines (1000 by default).
 
@@ -97,5 +99,6 @@ answers:
 `order` is when the rule ran; the later one wins. `M±B+0000` is the tier's first
 letter (`M` main, `D` derived), the phase (`±` build, `~` configure), the
 level's first letter (`B` base, `O` override) and a signed position (`min` is
-`-4990`, `max` `+4989`). `???+0005` is `!global +5`. Equal orders: the later
-sheet in require order, then the later line.
+`-4990`, `max` `+4989`). `GMX-0005` is `!global max-5` (`GAN` absolutemin, `GMN`
+min, `GMX` max, `GAX` absolutemax). Equal orders: the later sheet in require
+order, then the later line.

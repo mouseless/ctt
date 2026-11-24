@@ -17,14 +17,15 @@ module Ctt::Domain
     ROOT_NAME  = "cttl"
     ROOT_SHOWN = ":root"
 
-    TYPE_NULL    = "null"
-    TYPE_INTEGER = "integer"
-    TYPE_NUMBER  = "number"
-    TYPE_STRING  = "string"
-    TYPE_BOOLEAN = "boolean"
-    TYPE_ID      = "string"
-    TYPE_LIST    = "array"
-    TYPE_HASH    = "object"
+    TYPE_NULL       = "null"
+    TYPE_INTEGER    = "integer"
+    TYPE_NUMBER     = "number"
+    TYPE_STRING     = "string"
+    TYPE_BOOLEAN    = "boolean"
+    TYPE_ID         = "string"
+    TYPE_LIST       = "array"
+    TYPE_HASH       = "object"
+    TYPE_PRIMITIVES = [TYPE_STRING, TYPE_NUMBER, TYPE_INTEGER, TYPE_BOOLEAN]
 
     MARK_DEF  = "#/$defs/$Mark"
     MARK_TYPE = TYPE_BOOLEAN
@@ -41,6 +42,19 @@ module Ctt::Domain
     getter id : String
 
     def initialize(@root : NodeType, @node_types : Hash(String, NodeType), @id : String)
+    end
+
+    def self.primitive_type(value : JSON::Any) : String?
+      case raw = value.raw
+      when Bool   then TYPE_BOOLEAN
+      when Int    then TYPE_INTEGER
+      when Float  then raw == raw.trunc ? TYPE_INTEGER : TYPE_NUMBER
+      when String then TYPE_STRING
+      end
+    end
+
+    def self.takes?(types : Array(String), primitive : String) : Bool
+      types.includes?(primitive) || (primitive == TYPE_INTEGER && types.includes?(TYPE_NUMBER))
     end
 
     def self.from_json(json : JSON::Any, file : String, id : String) : Schema
@@ -94,7 +108,7 @@ module Ctt::Domain
         fields: node_type.fields | [field],
         types: node_type.types.merge({field => declared.types}),
         required: required,
-        defaults: default ? node_type.defaults.merge({field => default}) : node_type.defaults,
+        defaults: default ? node_type.defaults.merge({field => default}) : node_type.defaults.reject(field),
         marks: declared.mark ? node_type.marks | [field] : node_type.marks - [field],
         children: children,
         nodes: node && !declared.list ? node_type.nodes.merge({field => node}) : node_type.nodes,
@@ -138,7 +152,7 @@ module Ctt::Domain
     end
 
     def parents(node_type : NodeType) : Array(NodeType)
-      node_types.values.select do |owner|
+      (node_types.values + [root]).select do |owner|
         owner.fields.any? { |field| owner.held(field) == node_type.name }
       end
     end
@@ -146,7 +160,7 @@ module Ctt::Domain
     def parent(node_type : NodeType, name : String) : NodeType?
       return nil if node_type.field(name)
 
-      parents(node_type).find { |owner| Naming.same?(owner.keyword, name) }
+      parents(node_type).find { |owner| Naming.same?(owner.keyword, name) || owner.named_inline?(name) }
     end
 
     private def self.node_type?(name : String) : Bool

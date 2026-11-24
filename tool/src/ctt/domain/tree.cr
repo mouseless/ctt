@@ -47,6 +47,7 @@ module Ctt::Domain
         Node.new(read.root, json).tap do |root|
           root.root = true
           root.children = roots
+          roots.each(&.owner = root)
         end
       end
     end
@@ -133,7 +134,7 @@ module Ctt::Domain
         owner.json[attribute] = JSON::Any.new(object)
       end
 
-      node = Node.new(node_type, object, owner.root? ? nil : owner, attribute, item)
+      node = Node.new(node_type, object, owner, attribute, item)
       node.roots = roots if owner.root?
       block.try { |position| node.blocks << position }
       node.built = true
@@ -165,8 +166,9 @@ module Ctt::Domain
       gone = taken.to_set(&.object_id)
       owner.children.reject! { |child| gone.includes?(child.object_id) }
       entries = taken.to_set(&.json.object_id)
-      owner.json[attribute]?.try(&.as_a?)
-        .try(&.reject! { |entry| entry.as_h?.try { |json| entries.includes?(json.object_id) } || false })
+      held = owner.json[attribute]?.try(&.as_a?)
+      held.try(&.reject! { |entry| entry.as_h?.try { |json| entries.includes?(json.object_id) } || false })
+      owner.restart_numbers(attribute) if held.try(&.empty?)
     end
 
     private def self.declared(object : Hash(String, JSON::Any), node_type : NodeType) : Nil

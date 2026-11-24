@@ -31,8 +31,8 @@ module Ctt::Functions
       JSON::Any.new((held || [] of JSON::Any) + values)
     end
 
-    def verb : String
-      Output::Explainer::VERB_ADDED
+    def change : Transforming::Change
+      Transforming::Change::Add
     end
   end
 end

@@ -8,6 +8,9 @@
     first-alias: string?;
     fallback: string?;
     first-code: string?;
+    literal: string?;
+    from-var: string?;
+    none-default: string?;
   }
 
   child { code: string?; }
@@ -20,7 +23,7 @@
       "aliases": ["a", "b"],
       "children": [{ "id": "A", "code": "a1" }, { "id": "B", "code": "b1" }]
     },
-    { "id": "Empty" }
+    { "id": "Empty", "noneDefault": "old" }
   ]
 }
 
@@ -28,4 +31,8 @@
   parent { first-alias: first(attr(aliases)); }          /* a; none on Empty */
   parent { fallback: first(attr(aliases), attr(id)); }   /* a; Empty's ID, the default */
   parent { first-code: first(select(> child::code)); }   /* values a select gives */
+  parent { literal: first(attr(aliases), "none"); }      /* a; a literal default on Empty */
+  parent { --aliases: attr(aliases); }
+  parent { from-var: first(var(--aliases)); }            /* a custom property's list */
+  parent { none-default: first(attr(aliases), none); }   /* a; none on Empty, dropping old */
 }

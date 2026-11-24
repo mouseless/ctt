@@ -14,11 +14,10 @@ module Ctt::Transforming
       @config : Hash(String, Syntax::CustomSetting) = {} of String => Syntax::CustomSetting,
     )
       @selectors = SelectorChecker.new(@schema)
-      ruled = @bundle.targets.flat_map(&.rules).flat_map(&.declarations).map(&.property).select(&.starts_with?(CUSTOM))
+      properties = @bundle.targets.flat_map(&.rules).flat_map(&.declarations).map(&.property)
+      ruled = properties.select { |name| Domain::Naming.custom?(name) }
       @selectors.customs = Functions::Customs.new(ruled.to_set + @config.keys.to_set, ruled.to_set, @config)
     end
-
-    CUSTOM = "--"
 
     def compile : Program
       blocks = [] of Int32
@@ -29,7 +28,7 @@ module Ctt::Transforming
       end
       @steps = written(@steps, blocks).sort_by! { |step| {step.key, step.sequence} }
 
-      warnings = @bundle.warnings + @layers.warnings + @selectors.warnings + OrderWarnings.new(@steps).warnings
+      warnings = @bundle.warnings + @layers.warnings + @selectors.warnings + OrderWarnings.new(@steps, @selectors).warnings
 
       Program.new(@steps, @rules, warnings, @config)
     end
@@ -54,124 +53,41 @@ module Ctt::Transforming
     private def collect(target : Syntax::Target) : Nil
       base = @layers.resolve(Layers::BUILT_IN, target.order)
       target.rules.each do |written|
-        Places.rewrite(written).each { |rule| checking { compile_rule(rule, base) } }
+        Places.rewrite(written, @selectors).each { |rule| checking { compile_rule(rule, base) } }
       end
     end
 
     private def compile_rule(rule : Syntax::Rule, base : ResolvedOrder) : Nil
       @selectors.check(rule)
       order = rule.orders.reduce(base) { |outer, spec| @layers.resolve(outer, spec) }
-      first = @layers.name(order, phase(rule, rule.declarations.first?))
+      first = @layers.name(order, first_phase(rule))
       @rules << TracedRule.new(rule, first, changing?(rule))
-      rule.declarations.each { |declaration| checking { field(Declared.new(rule, declaration, order)) } }
+      rule.declarations.each { |declaration| checking { compile_declaration(Declared.new(rule, declaration, order)) } }
     end
 
-    private def field(declared : Declared) : Nil
+    private def compile_declaration(declared : Declared) : Nil
       rule, declaration = declared.rule, declared.declaration
-      return custom_step(declared) if declaration.property.starts_with?(CUSTOM)
+      return custom_step(declared) if Domain::Naming.custom?(declaration.property)
 
       held = ChildNodes.held(@schema, @selectors, rule, declaration)
       held.try { |child, list| return child_step(declared, child, list) }
 
-      auto = check_declaration(rule, declaration)
+      auto = ValueChecker.auto?(declaration.value)
+      Fields.check(rule, declaration, @selectors)
       given = ValueChecker.given(declaration) unless auto || ValueChecker.computed?(declaration)
+      marked, referenced = marked(rule, declaration), referenced(rule, declaration)
+      phase = marked || referenced ? Phase::Build : Phase::Configure
 
-      add_step(declared, action(rule, declaration), phase(rule, declaration), given, auto)
+      add_step(declared, action(declaration.value, marked, referenced), phase, given, auto)
     end
 
-    private def check_declaration(rule : Syntax::Rule, declaration : Syntax::Declaration) : Bool
-      value = declaration.value
-      block_on_data(rule, declaration) if value.kind.block?
-
-      auto = ValueChecker.auto?(value)
-      ValueChecker.check_names(declaration)
-      edited = @schema.try(&.id?(declaration.property)) || false
-      rule.selectors.each do |selector|
-        node_type = @selectors.named_type_of(selector)
-        raise IdEditedError.new(declaration.position, declaration.property) if edited && node_type.nil?
-
-        node_types_given(node_type, declaration).each do |given, field|
-          check_field(given, field, declaration, node_type && given)
-        end
-      end
-
-      auto
-    end
-
-    private def action(rule : Syntax::Rule, declaration : Syntax::Declaration) : Action
-      value = declaration.value
+    private def action(value : Syntax::Value, marked : Domain::NodeType?, referenced : Domain::NodeType?) : Action
       if value.kind.call?
-        return Action::Ref if referenced(rule, declaration)
+        return Action::Ref if referenced
         return Action::Function unless Functions.reading?(value)
       end
 
-      marked(rule, declaration) ? Action::Mark : Action::Field
-    end
-
-    private def block_on_data(rule : Syntax::Rule, declaration : Syntax::Declaration) : NoReturn
-      value = declaration.value
-      types = @selectors.given_on(rule) { |given| data_types(given, declaration.property) }
-      raise Diagnostics::NotSupportedError.new(value.position, value.text) unless types
-
-      raise TypeMismatchError.new(value.position, declaration.property, types, "a node")
-    end
-
-    private def data_types(node_type : Domain::NodeType, name : String) : Array(String)?
-      field = node_type.field(name) || return nil
-      return nil if node_type.references.has_key?(field)
-
-      node_type.types[field]?
-    end
-
-    private def node_types_given(
-      node_type : Domain::NodeType?,
-      declaration : Syntax::Declaration,
-    ) : Array({Domain::NodeType, String})
-      unless node_type
-        node_types = @schema.try(&.node_types.values) || [] of Domain::NodeType
-
-        return node_types.compact_map { |any| any.field(declaration.property).try { |field| {any, field} } }
-      end
-
-      field = node_type.field(declaration.property) || raise UnknownAttributeError.new(
-        declaration.position,
-        node_type.keyword,
-        declaration.property,
-        node_type.attribute_names,
-      )
-
-      [{node_type, field}]
-    end
-
-    private def check_field(
-      node_type : Domain::NodeType,
-      field : String,
-      declaration : Syntax::Declaration,
-      named : Domain::NodeType?,
-    ) : Nil
-      value = declaration.value
-      raise IdEditedError.new(declaration.position, declaration.property) if @schema.try(&.id?(declaration.property))
-
-      auto = ValueChecker.auto?(value)
-      return Refs.check(node_type, field, declaration, auto, @selectors) if node_type.references.has_key?(field)
-
-      checking = Functions::Checking.new(named, @selectors, declaration.place)
-      if Functions.reading?(value)
-        Functions.check(value, checking)
-        ValueChecker.check_call(declaration, value, node_type, field, @selectors)
-      elsif value.kind.call?
-        function = Functions.checked_list(value) || Functions.unbuilt(value)
-        function.check(declaration, node_type.items[field]?, checking)
-      end
-
-      if node_type.hash?(field)
-        items = node_type.items[field]? || [] of String
-        ValueChecker.check_entries(declaration, items, checking) unless auto
-      elsif !auto
-        (node_type.items[field]? || node_type.types[field]?).try { |types| ValueChecker.check(declaration, types) }
-      end
-
-      ValueChecker.empty(node_type, field, declaration) if value.kind.empty?
+      marked ? Action::Mark : Action::Field
     end
 
     private def custom_step(declared : Declared) : Nil
@@ -186,16 +102,17 @@ module Ctt::Transforming
           raise CustomNodeError.new(value.position, declaration.property, Domain::Naming.article(keyword))
         end
       end
-      add_step(declared, Action::Custom, Layers::PHASE_CUSTOM, nil, false)
+      add_step(declared, Action::Custom, Phase::Custom, nil, false)
     end
 
     private def child_step(declared : Declared, child : Domain::NodeType, list : Bool) : Nil
       declaration = declared.declaration
-      ChildNodes.check(declaration, child, list, @selectors)
+      named = declared.rule.selectors.first?.try { |selector| @selectors.named_type_of(selector) }
+      ChildNodes.check(declaration, child, list, @selectors, named)
       check_keys(declared)
       value = declaration.value
       cleared = JSON::Any.new(nil) if value.kind.null?
-      add_step(declared, Action::Child, Layers::PHASE_BUILD, cleared, value.auto?)
+      add_step(declared, Action::Child, Phase::Build, cleared, value.auto?)
     end
 
     private def marked(rule : Syntax::Rule, declaration : Syntax::Declaration) : Domain::NodeType?
@@ -225,23 +142,35 @@ module Ctt::Transforming
     private def add_step(
       declared : Declared,
       action : Action,
-      phase : String,
+      phase : Phase,
       value : JSON::Any?,
       auto : Bool,
     ) : Nil
       declaration = declared.declaration
       order = @layers.resolve(declared.outer, declaration.order)
       name = declaration.property
-      @steps << Step.new(declared.rule, declaration, action, name, Domain::Names.id(name), value,
-        @layers.value(order, phase), @layers.name(order, phase), order.global ? nil : order.tier, @steps.size, auto,
-        phase == Layers::PHASE_BUILD)
+      @steps << Step.new(
+        rule: declared.rule,
+        declaration: declaration,
+        action: action,
+        phase: phase,
+        name: name,
+        name_id: Domain::Names.id(name),
+        value: value,
+        key: @layers.value(order, phase),
+        order: @layers.name(order, phase),
+        tier: order.global ? nil : order.tier,
+        sequence: @steps.size,
+        auto: auto,
+      )
     end
 
-    private def phase(rule : Syntax::Rule, declaration : Syntax::Declaration?) : String
+    private def first_phase(rule : Syntax::Rule) : Phase
+      declaration = rule.declarations.first?
       built = declaration.nil? || marked(rule, declaration) || referenced(rule, declaration) ||
               ChildNodes.held(@schema, @selectors, rule, declaration)
 
-      built ? Layers::PHASE_BUILD : Layers::PHASE_CONFIGURE
+      built ? Phase::Build : Phase::Configure
     end
   end
 end

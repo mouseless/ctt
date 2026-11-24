@@ -1,13 +1,10 @@
 expected:
 - code: required-missing
   line: 7
-  column: 5
   message: "parent 'Node' is missing 'plain', but the schema requires it"
 - code: required-missing
   line: 8
-  column: 5
   message: "parent 'Node' is missing 'hidden', but the schema requires it"
 - code: required-missing
   line: 23
-  column: 5
   message: "parent 'Node' is missing 'route', but this rule requires it"

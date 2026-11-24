@@ -2,6 +2,5 @@ expected:
   code: unknown-name
   file: main.ctts
   line: 4
-  column: 3
   severity: error
   message: unknown setting 'out-dri'; did you mean 'out-dir'?

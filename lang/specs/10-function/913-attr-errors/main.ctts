@@ -27,4 +27,9 @@
   parent { children: attr(nmae) child; }   /* a child node's key too */
   parent { copy: attr(pointed); }           /* a ref gives its node */
   parent { copy: attr(id of attr(copy)); }  /* of a value, not a node */
+  parent { children: attr(children); }      /* found nodes where nodes are built */
+  parent { texts: attr(name); }             /* a value where entries go */
+  parent { texts: attr(name, child) "v"; }   /* a node type as a key */
+  parent { texts: "k" attr(name, child); }   /* and as a value */
+  parent { texts: attr(children); }         /* nodes where entries go */
 }

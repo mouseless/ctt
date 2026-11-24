@@ -91,7 +91,13 @@ module Ctt::Domain
     private def mark(field : String, property : JSON::Any) : Nil
       if property[Schema::KEY_REF]?.try(&.as_s?) == Schema::MARK_DEF
         @marks << field
-        return if property[Schema::KEY_TYPE]?
+        if type = property[Schema::KEY_TYPE]?
+          primitive = Schema::TYPE_PRIMITIVES + [Schema::TYPE_NULL]
+          wrong = (types(type) || [] of String).find { |name| !primitive.includes?(name) }
+          wrong.try { |name| @errors << MarkOfNodeError.new(@file, Naming.kebab(field), name) }
+
+          return
+        end
 
         if default = property[Schema::KEY_DEFAULT]?
           literal_type(default).try { |type| @types[field] = [type] }

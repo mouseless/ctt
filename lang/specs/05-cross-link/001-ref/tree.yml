@@ -4,6 +4,9 @@ expected:
     parents:
     - id: Marked
       marked: true
+      box:
+        id: n
+      toBox: Marked/n
     - id: ToMarked
       target: Marked
       toMarked: true

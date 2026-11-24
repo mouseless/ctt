@@ -13,7 +13,7 @@ module Ctt::Parsing
     end
 
     private def read_item : Syntax::Value
-      token = cursor.current
+      token = @parsers.token.number_in_range(cursor.current)
       kind = case token.kind
              when .text?   then Syntax::ValueKind::Text
              when .number? then Syntax::ValueKind::Number

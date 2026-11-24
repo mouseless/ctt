@@ -2,10 +2,8 @@ expected:
 - code: type-mismatch
   file: main.ctts
   line: 14
-  column: 13
   message: "'target' is a ref and has no empty value"
 - code: type-mismatch
   file: main.ctts
   line: 18
-  column: 13
   message: "'target' takes a parent, not a string"

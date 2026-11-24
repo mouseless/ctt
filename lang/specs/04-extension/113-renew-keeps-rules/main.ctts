@@ -1,4 +1,4 @@
-/* CASE: Renewing a child node drops tree values, never rule values. */
+/* CASE: Renewing a child node drops what it holds; configure values come after. */
 
 @source schema {
   parents: parent*;
@@ -10,6 +10,7 @@
 
   child {
     path: string?;
+    note: string?;
     marked: mark?;
     leaf: leaf?;
   }
@@ -25,9 +26,9 @@
 }
 
 @source {
-  parent#built { child: { marked: auto; leaf: auto; } }   /* a rule's mark and child node */
-  parent#built { child: { path: "second"; } }             /* renews it; both stay */
+  parent#built { child: { marked: auto; leaf: auto; note: "kept"; } }   /* a mark, a child node, a configured note */
+  parent#built { child: { path: "second"; } }                           /* renews it: mark and leaf go, the note comes after */
 
-  parent#loaded child { marked: auto; }                   /* a rule's mark on the tree's node */
-  parent#loaded { child: { path: "renewed"; } }           /* renews it: the tree's path goes, the mark stays */
+  parent#loaded child { marked: auto; note: "kept"; }   /* on the tree's node */
+  parent#loaded { child: { path: "renewed"; } }         /* renews it: the tree's path and the mark go */
 }

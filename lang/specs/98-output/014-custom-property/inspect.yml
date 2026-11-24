@@ -25,7 +25,7 @@
             file: main.ctts
             line: 25
             column: 3
-            order: M~B+0000
+            order: M·B+0000
             selectors: ["parent"]
             reason: null
     hint: null
@@ -54,8 +54,39 @@
             file: main.ctts
             line: 4
             column: 3
-            order: "##INIT##"
+            order: "··INIT··"
             selectors: ["@config"]
             setting: true
+            reason: null
+    hint: null
+- command: cttt inspect source 'child::--site'
+  match: exact
+  expected:
+  - target: source
+    selector: "child::--site"
+    id: false
+    misses: false
+    nodes:
+    - node: P/C
+      type: child
+      names:
+      - name: --site
+        has: true
+        declared: true
+        inherited-from:
+          node: ""
+          type: cttl
+        history:
+        - standing: true
+          action: edit
+          result: applied
+          value: S
+          paths: [0]
+          rule:
+            file: main.ctts
+            line: 26
+            column: 3
+            order: M·B+0000
+            selectors: [":root"]
             reason: null
     hint: null

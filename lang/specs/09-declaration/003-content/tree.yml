@@ -8,7 +8,12 @@ expected:
       left: both
       right: both
       texts:
-        k: z
         n: z
+        e: f
+        f: t
+        i: y
       tags:
       - id: new
+        label: l
+      single:
+        label: s

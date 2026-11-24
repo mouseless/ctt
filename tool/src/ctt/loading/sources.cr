@@ -48,7 +48,11 @@ module Ctt::Loading
 
       first = read.first[0].shown
       merged = read.first[1]
-      read[1..].each { |_, json| Domain::Merge.merge(merged, json, schema) }
+      read[1..].each do |text, json|
+        Domain::Merge.merge(merged, json, schema)
+        errors.concat(duplicates(text, merged, schema))
+      end
+      Errors.fail(errors)
 
       tree = begin
         Domain::Tree.from_json(merged, schema).tap(&.source=(first.to_s))
@@ -162,7 +166,12 @@ module Ctt::Loading
       json = text.parse
 
       begin
-        Domain::Schema.from_json(json, text.shown, @id).tap { |schema| errors.concat(schema.errors) }
+        Domain::Schema.from_json(json, text.shown, @id).tap do |schema|
+          errors.concat(schema.errors)
+          Domain::TreeTypeCheck.new(schema).check_defaults.each do |mismatch|
+            errors << Transforming::TypeMismatchError.new(text.shown, mismatch.field, mismatch.types, mismatch.given)
+          end
+        end
       rescue error : ArgumentError
         raise Diagnostics::TreeError.new(text.shown, error.message.to_s)
       end

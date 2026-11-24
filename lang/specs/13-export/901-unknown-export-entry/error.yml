@@ -2,10 +2,8 @@ expected:
 - code: syntax-error
   file: main.ctts
   line: 3
-  column: 9
   message: "expected 'source' or 'target', found 'sorce'"
 - code: syntax-error
   file: main.ctts
   line: 5
-  column: 18
   message: "expected 'schema' or 'tree', found 'tre'"

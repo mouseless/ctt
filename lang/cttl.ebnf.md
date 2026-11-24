@@ -161,10 +161,11 @@ block           ::= "{" ( declaration | rule | error | ";" )* "}" ;
 error           ::= "@error" STRING ";" ;
 
 /* Parts are a tier, a level and an offset, in that order, each optional but
-   one at least: `!derived override max-5`, `!+10`, `!global absolutemin`. Tier
-   and level names are built in (main, base) or @layer's. `!default` is
-   DEFAULT and `!optional` OPTIONAL, never an order. */
-order           ::= "!" ( ( "global" | NAME [ NAME ] ) [ OFFSET ] | OFFSET ) ;
+   one at least: `!derived override max-5`, `!+10`; a global order takes an
+   anchor, `!global absolutemin`, `!global max-5`. Tier and level names are
+   built in (main, base) or @layer's. `!default` is DEFAULT and `!optional`
+   OPTIONAL, never an order. */
+order           ::= "!" ( "global" ANCHORED | NAME [ NAME ] [ OFFSET ] | OFFSET ) ;
 
 /* A custom property, `--page-name: attr(id);`, is for `var()` in the rules
    below; it's never exported. Rules take JSON for an attribute typed `json`,
@@ -326,7 +327,7 @@ without-words   ::= "without-words" "(" value ( "," value )+ ")" ;
 concat          ::= "concat" "(" value ( "," value )* ")" ;
 join            ::= "join" "(" value [ "," value ] ")" ;
 first           ::= "first" "(" value [ "," value ] ")" ;
-last            ::= "last" "(" value ")" ;
+last            ::= "last" "(" value [ "," value ] ")" ;
 nth             ::= "nth" "(" value "," value ")" ;
 without         ::= "without" "(" value ( "," value )+ ")" ;
 distinct        ::= "distinct" "(" value ")" ;
@@ -337,7 +338,7 @@ sort            ::= "sort" "(" value "," value ")" ;
 
 /* Tokens */
 
-/* Only the first segment must start with a letter: `item-2`, `h1--level-3`.
+/* Every word starts with a letter: `order-v2`, `data-table--column`.
    A backslash makes the next character part of a name, as in CSS:
    `order\.line`. Backticks write a name exactly as the tree does, never a
    keyword: `` `OrderLine` ``, `` `List<T>` ``. */
@@ -368,7 +369,8 @@ JSON-VALUE      ::= JSON-OBJECT | JSON-ARRAY | STRING | NUMBER | "true" | "false
 /* An anchor with its shift is one token: `max-5` is max minus 5, never a
    name, since the words are reserved. An offset past its level's bounds
    (`absolutemin-5`, `min-11`, `max+11`, `absolutemax+5`) is an error. */
-OFFSET          ::= ( "min" | "max" | "absolutemin" | "absolutemax" ) [ SHIFT ] | SHIFT ;
+OFFSET          ::= ANCHORED | SHIFT ;
+ANCHORED        ::= ( "min" | "max" | "absolutemin" | "absolutemax" ) [ SHIFT ] ;
 SHIFT           ::= ( "+" | "-" ) "0-9"+ ;
 /* What an unknown at-rule holds before its ';' or block. */
 PRELUDE         ::= "any but ; or {"* ;

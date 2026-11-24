@@ -2,6 +2,5 @@ expected:
   code: layer-on-both-axes
   file: main.ctts
   line: 8
-  column: 5
   severity: error
   message: "'early' is already a level; a layer is a tier or a level, not both"

@@ -12,6 +12,10 @@ expected:
       firstAlias: a
       fallback: a
       firstCode: a1
+      literal: a
+      fromVar: a
+      noneDefault: a
     - id: Empty
       children: []
       fallback: Empty
+      literal: none

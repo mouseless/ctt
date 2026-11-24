@@ -1,4 +1,4 @@
-/* CASE: A call with too many or wrong arguments fails. */
+/* CASE: A call with too many or wrong arguments, literals too, fails. */
 
 @import source schema "../../source.schema.json";
 
@@ -15,4 +15,10 @@
   parent { target: first(select(child), select(child), select(child)); }
   parent { codes: keys(attr(texts), attr(texts)); }
   parent { codes: keys(attr(name)); }   /* keys() takes a hash */
+  parent { codes: keys("x"); }          /* a literal too */
+  parent { name: first(attr(codes), 1); }      /* a default not suiting name */
+  parent { name: first(attr(codes), word); }   /* a bare word, not text */
+  parent { name: first(attr(codes), null); }   /* null, not a value */
+  parent { name: first(attr(codes), child); }  /* a node type, not text */
+  parent { name: attr(name, child); }
 }

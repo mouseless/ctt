@@ -1,0 +1,26 @@
+/* CASE: A node a renew drops is gone for the rules after it. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    child: child?;
+  }
+
+  child {
+    path: string?;
+    inner: child?;
+  }
+}
+
+@source tree {
+  "parents": [
+    { "id": "Parent", "child": { "inner": {} } }
+  ]
+}
+
+@source {
+  parent { child: { path: "renewed"; } }
+  child > child { path: "gone"; }   /* the renew dropped it */
+}

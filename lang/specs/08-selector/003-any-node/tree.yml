@@ -25,3 +25,4 @@ expected:
       rank: 5
       item: text
       level: 2
+    star: true

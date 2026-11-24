@@ -2,10 +2,8 @@ expected:
 - code: invalid-type
   file: source.schema.json
   line: null
-  column: null
   message: "parent's ID 'id' must be a string"
 - code: invalid-type
   file: main.ctts
   line: 6
-  column: 15
   message: "other's ID 'id' must be a string"

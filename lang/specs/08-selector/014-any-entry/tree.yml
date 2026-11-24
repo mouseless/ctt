@@ -1,0 +1,8 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: P
+      texts:
+        a: z
+        b: z

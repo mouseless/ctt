@@ -8,10 +8,6 @@ module Ctt::Functions
       0..0
     end
 
-    def calls : Enumerable(String)
-      [] of String
-    end
-
     def check(call : Syntax::Value, checking : Checking) : Nil
     end
 
@@ -25,7 +21,7 @@ module Ctt::Functions
       types = node_type.not_nil!.declared_types(field)
       return Given.values(types, GivenShape::Entry) if place.entries
       return Given.values(types, GivenShape::Hash) if node_type.not_nil!.hash?(field)
-      return Given.values(types, GivenShape::List) if node_type.not_nil!.items.has_key?(field)
+      return Given.values(types, GivenShape::List) if node_type.not_nil!.collection?(field)
 
       Given.values(types)
     end

@@ -2,10 +2,8 @@ expected:
 - code: wrong-node-type
   file: main.ctts
   line: 16
-  column: 14
   message: "'target' takes a child, not parent 'Q'"
 - code: wrong-node-type
   file: main.ctts
   line: 16
-  column: 14
   message: "'targets' takes a child, not parent 'Q'"

@@ -5,15 +5,15 @@ module Ctt::Output
     LAYOUT_LIST    = ", "
     LAYOUT_MESSAGE = LAYOUT_INDENT * 2 + " " * (MARK_INIT.size + LAYOUT_GAP.size * 2 + MARK_MISSED.size)
 
-    MARK_INIT    = "##INIT##"
+    MARK_INIT    = "··INIT··"
     MARK_EDIT    = "~~~"
     MARK_MISSED  = "..."
     MARK_INFO    = "i"
     MARK_WARNING = "!"
     MARK_HAS     = {true => {"+", Colorize::ColorANSI::Green}, false => {"-", Colorize::ColorANSI::Red}}
-    MARK_VERBS   = {
-      Explainer::VERB_ADDED   => {"+++", Colorize::ColorANSI::Green},
-      Explainer::VERB_REMOVED => {"---", Colorize::ColorANSI::Red},
+    MARK_CHANGES = {
+      Transforming::Change::Add    => {"+++", Colorize::ColorANSI::Green},
+      Transforming::Change::Remove => {"---", Colorize::ColorANSI::Red},
     }
 
     ROOT = ":root"
@@ -65,7 +65,7 @@ module Ctt::Output
       return heading(ROOT) if node.root?
 
       chain = [node]
-      while owner = chain.first.owner
+      while (owner = chain.first.owner) && !owner.root?
         chain.unshift(owner)
       end
 
@@ -107,7 +107,7 @@ module Ctt::Output
     private def inherited(name : NameAnswer) : String?
       return CONFIG if name.from_config
 
-      name.inherited_from.try { |node| "#{node.node_type.keyword} #{node.shown_ref_id}" }
+      name.inherited_from.try { |node| [node.node_type.keyword, node.shown_ref_id].reject(&.empty?).join(' ') }
     end
 
     private def unreached(why : Unreached) : String
@@ -187,7 +187,7 @@ module Ctt::Output
     end
 
     private def marker(entry : Transforming::TraceEntry) : String
-      symbol, color = MARK_VERBS[entry.verb]? || {MARK_EDIT, Colorize::ColorANSI::Yellow}
+      symbol, color = MARK_CHANGES[entry.change]? || {MARK_EDIT, Colorize::ColorANSI::Yellow}
       value = shown(entry, symbol).try { |text| @paint.style(text, :green) }
 
       [@paint.style(symbol, color), value].compact.join(LAYOUT_GAP)
@@ -211,8 +211,8 @@ module Ctt::Output
 
     private def overridden(entry : Transforming::TraceEntry) : String
       rule = entry.rule
-      verb = MARK_VERBS[entry.verb]?.try(&.[0]) || MARK_EDIT
-      symbol = [verb, shown(entry, verb)].compact.join(LAYOUT_GAP)
+      mark = MARK_CHANGES[entry.change]?.try(&.[0]) || MARK_EDIT
+      symbol = [mark, shown(entry, mark)].compact.join(LAYOUT_GAP)
       return @paint.struck(LAYOUT_INDENT * 2, [{MARK_INIT + LAYOUT_GAP + symbol, nil}]) unless rule
 
       arrow = LAYOUT_GAP + @paint.arrow + LAYOUT_GAP

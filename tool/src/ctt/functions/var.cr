@@ -8,10 +8,6 @@ module Ctt::Functions
       1..1
     end
 
-    def calls : Enumerable(String)
-      [] of String
-    end
-
     def check(call : Syntax::Value, checking : Checking) : Nil
       name = call.args.first
       names = checking.customs.names
@@ -26,6 +22,12 @@ module Ctt::Functions
       return nil if customs.ruled.includes?(setting.name)
 
       values = setting.values
+      if values.first.kind.entry?
+        held = values.compact_map { |value| Transforming::ValueChecker::LITERALS[value.args.last.kind]? }.uniq
+
+        return Given.new(values: held, shape: GivenShape::Hash)
+      end
+
       types = values.compact_map { |value| Transforming::ValueChecker::LITERALS[value.kind]? }.uniq
       single = values.size == 1 && !values.first.kind.empty?
       return Given.new(values: types, shape: GivenShape::List, several: values.size > 1) unless single
@@ -37,11 +39,17 @@ module Ctt::Functions
       name = call.args.first.text
       node = context.node.as(Domain::Node?)
       while node
-        node.custom[name]?.try { |value| return Result.new(value) }
+        node.custom[name]?.try { |value| return found(value) }
         node = node.owner
       end
 
-      Result.new(context.config[name]?)
+      found(context.config[name]?)
+    end
+
+    private def found(value : JSON::Any?) : Result
+      return Result.new if value.nil? || value.raw.nil?
+
+      Result.new(value, entry: value.as_h?.try { |pairs| pairs.first if pairs.size == 1 })
     end
   end
 end

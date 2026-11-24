@@ -4,3 +4,7 @@ expected:
     - id: P
       label: Base
       aliases: []
+      texts:
+        a: "1"
+        b: "2"
+      values: ["1", "2"]

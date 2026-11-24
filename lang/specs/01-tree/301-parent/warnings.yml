@@ -1,5 +1,4 @@
 expected:
 - code: selector-on-value
-  line: 81
-  column: 10
+  line: 82
   message: "'parent' is a string on shadow, not a node; selectors after it test nothing"

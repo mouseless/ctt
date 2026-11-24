@@ -115,7 +115,7 @@ node with its type.
 | Selector                          | Matches                                         |
 | --------------------------------- | ----------------------------------------------- |
 | `type`, `*`                       | a node type, any node; no type means `*`        |
-| `:root`, `cttl`                   | the tree's top node, which `*` never matches    |
+| `:root`, `cttl`                   | the tree's top node                             |
 | `#order`                          | an ID, by the name rule                         |
 | `.entity`                         | a truthy mark, a child node or ref that's there |
 | `.ui-route([path="orders"])`      | a child node or list item passing the inside    |
@@ -154,8 +154,9 @@ fails every matcher.
 
 - A rule naming no type gives only to node types having the attribute. A nested
   rule selects from its parent's node, a block's from the node it builds.
-- A `{ ... }` on an existing child node renews it, dropping the tree's values;
-  selecting the node edits it instead.
+- A `{ ... }` on an existing child node renews it in the build phase, dropping
+  all but its ID; configure values come after; selecting the node edits it
+  instead.
 - Commas make a list, no brackets (`bracket-list`); `auto`, `none`, `empty` and
   a call stand alone. Two strings side by side are a hash entry, never joined:
   `concat()` joins. A `'` is `unexpected-character`.
@@ -211,7 +212,8 @@ fails every matcher.
   An unset name is `unknown-name`; a node in one, or a value not suiting its
   attribute, `type-mismatch`, `@config`'s at the check, a rule's at the run.
 - A list where one value goes gives its one item, none when empty, more
-  `too-many-values`; `first(list, default)` gives the default.
+  `too-many-values`; `first(list, default)` and `last(list, default)` give
+  the default.
 - A wrong argument count or type is `call-failed`.
 
 ## Export
@@ -247,7 +249,8 @@ offset, then require order and line. Built in: tier `main`, level `base`.
 - `!` goes before a rule's or at-rule's `{`, or a declaration's `;`, covering
   everything inside: a tier, a level, an offset, each optional, in that order,
   else `invalid-order`. Two tiers is `invalid-order`. Offsets: `+10`, `min`,
-  `max`, `max-5`, within ±5000. `!global +5` ignores the rest.
+  `max`, `max-5`, within ±5000. `!global max-5` ignores the rest and takes an
+  anchor.
 - `index: first | last | after(x) | before(x) | 2;` places a layer.
 - On equal orders, the later sheet, then the later line wins.
 - `!optional` goes after the selectors, before the order: the rule may hit no

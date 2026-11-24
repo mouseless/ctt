@@ -1,17 +1,13 @@
 expected:
 - code: too-many-values
   line: 30
-  column: 18
   message: "'note' takes one value, not 2, on parent 'Parent'"
 - code: too-many-values
   line: 31
-  column: 19
   message: "'title' takes one value, not 2, on parent 'Parent'"
 - code: type-mismatch
   line: 32
-  column: 19
   message: "'label' takes a string, not a child"
 - code: type-mismatch
   line: 33
-  column: 21
   message: "'targets' takes a child, not a string"

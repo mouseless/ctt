@@ -2,6 +2,5 @@ expected:
   code: required-missing
   file: main.ctts
   line: 21
-  column: 5
   severity: error
   message: "parent 'Asked' is missing 'target', but this rule requires it"

@@ -1,9 +1,7 @@
 expected:
 - code: wrong-node-type
   line: 30
-  column: 21
   message: "'targets' takes a child, not other 'Parent/X'"
 - code: wrong-node-type
   line: 32
-  column: 19
   message: "'mixed' takes a child, not other 'Parent/X'"

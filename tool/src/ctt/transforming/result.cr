@@ -96,14 +96,14 @@ module Ctt::Transforming
       end
 
       found = @tree.nodes.select { |node| node.attached? && selector.matches?(node) }
-      @tree.root_node.try { |root| found.unshift(root) if selector.compounds.last.root? && selector.matches?(root) }
+      @tree.root_node.try { |root| found.unshift(root) if selector.compounds.last.any_type? && selector.matches?(root) }
 
       {selector.compounds.last.pseudo_node.try(&.name), found, entries(selector)}
     end
 
     private def entries(selector : Syntax::Selector) : Array(Output::Entry)
       ending = Functions::Ending.new(selector)
-      return [] of Output::Entry unless ending.key && selector.compounds.size > 1
+      return [] of Output::Entry unless (ending.key || ending.every?) && selector.compounds.size > 1
 
       @tree.nodes.select { |node| node.attached? && ending.owner.matches?(node) }.flat_map do |node|
         entries = [] of Output::Entry
@@ -148,7 +148,7 @@ module Ctt::Transforming
     private def compounds(node : Domain::Node) : String
       own = "#{node.node_type.keyword}##{name(node.id)}"
       owner = node.owner
-      return own unless owner
+      return own unless owner && !owner.root?
 
       "#{compounds(owner)} > #{own}"
     end

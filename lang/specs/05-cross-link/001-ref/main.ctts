@@ -1,4 +1,4 @@
-/* CASE: A ref holds a ref ID; selectors follow it. */
+/* CASE: A ref holds a ref ID, kept current; selectors follow it. */
 
 @source schema {
   parents: parent*;
@@ -9,12 +9,16 @@
     marked: mark?;
     to-marked: mark?;
     to-named: mark?;
+    box: box?;
+    to-box: ref(box)?;
   }
+
+  box { id: string?; }
 }
 
 @source tree {
   "parents": [
-    { "id": "Marked", "marked": true },
+    { "id": "Marked", "marked": true, "box": { "id": "m" }, "toBox": "Marked/m" },
     { "id": "ToMarked", "target": "Marked" },
     { "id": "ToOther", "target": "ToMarked" },
     { "id": "ToNothing", "target": "Missing" }
@@ -25,4 +29,6 @@
   parent[target.marked] { to-marked: auto; }   /* the node it points at is marked */
 
   parent[target#to-marked] { to-named: auto; }   /* the node it points at is ToMarked */
+
+  parent#marked { box: "n"; }   /* re-keyed: the ref follows, Marked/n */
 }

@@ -10,6 +10,7 @@ module Ctt::Functions
     either : Bool = false, several : Bool = false do
     NODE  = "node"
     VALUE = "a value"
+    ENTRY = "a hash entry"
 
     def self.nodes(keyword : String) : Given
       Given.new(node: keyword)
@@ -46,7 +47,7 @@ module Ctt::Functions
       case shape
       in .list?  then "a list"
       in .hash?  then "a hash"
-      in .entry? then "a hash entry"
+      in .entry? then ENTRY
       in .value? then shown_item
       end
     end

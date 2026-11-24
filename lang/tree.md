@@ -105,7 +105,9 @@ class#order { tags: remove(select(> tag:first-child)); }    /* a out; b keeps 1,
 class#order { tags: { text: "c"; }; }                       /* c 2 */
 ```
 
-A generated ID is unique among its siblings. It's a shadow attribute, as the
+A generated ID is unique among its siblings: one a sibling's given ID already
+holds is hashed again, its place followed by `/1`, then `/2`, until it's free.
+It's a shadow attribute, as the
 [parent](#parent) is: a selector tests it and `attr()` reads it, while no rule
 gives it and the node's JSON never holds it, even where it fills a required ID.
 Only an exported ref to such a node writes it, as its value, and as the node's
@@ -122,7 +124,7 @@ On a node type not declaring ID, an ID in the tree is [dropped](#tree), a hash's
 key is an [error](errors.md#generated-id), and an ID in a rule is unknown:
 
 ```css
-@source tree { "classes": [{ "id": "Order", "ui-route": { "id": "main" } }] }   /* dropped */
+@source tree { "classes": [{ "id": "Order", "uiRoute": { "id": "main" } }] }   /* dropped */
 
 @source {
   ui-route#main { path: "main"; }   /* matches nothing */
@@ -182,10 +184,19 @@ parameter[method#update]                  /* a parameter of method update */
 parameter.method                          /* any parameter: a parent is always there */
 parameter::method -> method > parameter   /* its method's parameters, itself included */
 attr(id of attr(method))                  /* on a parameter: its method's ID */
+class.cttl                                /* a top-level class */
 ```
 
 A space or `>` never walks it, as with a ref, so `child::parent child` matches
 nothing.
+
+An [inline type](schema.md)'s parent is named by its last word, or whole in
+backticks, as `--` joins no attribute's words:
+
+```css
+data-table--column--cell[column]                  /* a cell of a column */
+data-table--column--cell[`data-table--column`]    /* the same */
+```
 
 A node gets its parent when it's loaded or built, so a later rule in the build
 phase already sees it. No rule gives or edits it: a declaration naming it is an

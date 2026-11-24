@@ -118,10 +118,20 @@ the attribute itself. A `**` match holds its `/`, `eu/tr`, a key as an
 [ID](tree.md#ref-id) may. A wildcard the pattern lacks, `match(2)` with the
 pattern above, is an [error](errors.md#missing-wildcard).
 
+Each level keys by its own wildcard, as the schema nests:
+
+```css
+@import source tree "./pages/**/*.page.json" {   /* pages/shop/users.page.json */
+  folders: match(1) {
+    pages: match(2) content();                    /* page shop/users */
+  }
+}
+```
+
 The block builds nothing: it shapes each file into the tree's JSON, which merges
 [by ID](tree.md#merging) with the rest, files landing on one key too. It holds
 only `content()`, `match()` and blocks; any other value, a literal too, is a
-[syntax error](errors.md#syntax-error).
+[syntax error](errors.md#syntax-error), as a block after a schema import is.
 
 ---
 

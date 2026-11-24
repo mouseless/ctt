@@ -38,7 +38,8 @@ not another language's conventions.
   - after a multi-line `end` or `}` unless another closer or a guard follows;
   - after a type's `include` lines, as a group.
 - Constants that belong together share a prefix naming their group (`MODE_DEV`,
-  `MODE_PROD`; `EXIT_SUCCESS`), and a blank line sets each group apart.
+  `MODE_PROD`; `EXIT_SUCCESS`), and a blank line sets each group apart. They go
+  at the top of their type, before any `record` or method.
 - A closed set the code branches on, per node or per candidate, is an enum,
   matched with `case ... in` so the compiler checks every member
   (`Selectors::AttributeMatcher`); its text stays at the edges, parsing and

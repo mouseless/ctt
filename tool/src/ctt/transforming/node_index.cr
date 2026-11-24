@@ -64,7 +64,7 @@ module Ctt::Transforming
       buckets = rule.selectors.map { |selector| bucket(selector) }
       found = buckets.any?(&.nil?) ? @nodes.dup : buckets.flat_map(&.not_nil!.to_a).uniq.sort_by!(&.index)
       root = @root
-      found.unshift(root) if root && rule.selectors.any?(&.compounds.last.root?)
+      found.unshift(root) if root && rule.selectors.any?(&.compounds.last.any_type?)
 
       found
     end

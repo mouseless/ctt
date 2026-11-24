@@ -1,0 +1,17 @@
+expected:
+- code: type-mismatch
+  file: source.schema.json
+  line: null
+  message: "'text' takes a string, not a number"
+- code: type-mismatch
+  file: source.schema.json
+  line: null
+  message: "'whole' takes an integer, not 2.5"
+- code: type-mismatch
+  file: source.schema.json
+  line: null
+  message: "'names' takes a string, not a number"
+- code: type-mismatch
+  file: source.schema.json
+  line: null
+  message: "'label' takes a string, not a boolean"

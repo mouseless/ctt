@@ -16,6 +16,10 @@ module Ctt::Syntax
       simple_selectors.any?(Selectors::RootSelector)
     end
 
+    def any_type? : Bool
+      root? || simple_selectors.none? { |simple_selector| simple_selector.is_a?(Selectors::TypeSelector) && !simple_selector.pseudo? }
+    end
+
     def find(kind : T.class) : T? forall T
       simple_selectors.each { |simple_selector| return simple_selector if simple_selector.is_a?(T) }
     end

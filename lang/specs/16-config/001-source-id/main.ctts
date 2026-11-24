@@ -15,6 +15,7 @@
     target: ref(parent)?;
     flag: boolean?;
     copy: string?;
+    key: string?;
   }
 }
 
@@ -31,4 +32,5 @@
   parent[target#named] { id: "given"; }   /* `id` is any attribute now */
 
   parent { copy: attr(id, "none"); }      /* so attr(id) reads it, not the ID */
+  parent { key: key(content()); }         /* while key() gives the ID */
 }

@@ -302,15 +302,16 @@ node given twice kept once:
 }
 ```
 
-Ending on `::x` or a [hash](collection.md#hash)'s entry, it gives values
-instead, where a value goes, but an `x` holding nodes, a child node, a ref or
-the [parent](tree.md#parent), gives those nodes:
+Ending on `::x`, it gives values instead, and on a [hash](collection.md#hash)'s
+entry, entries, each its value where a value goes; an `x` holding nodes, a child
+node, a ref or the [parent](tree.md#parent), gives those nodes:
 
 ```css
 @source {
   class { codes: select(> method::code); }      /* each method's code; none for one without */
   class { codes: select(> method::aliases); }   /* every method's aliases, one flat list */
   class { title: select(> #page-title); }       /* its page-title entry's value */
+  class { labels: select(::texts > *); }        /* texts' entries, keys kept */
   class { keys: select(::properties); }         /* its properties, as nodes */
 }
 ```
@@ -368,7 +369,7 @@ var ── ( ── CUSTOM-NAME ── ) ──▶
 ```
 
 `var(--name)` reads a custom property, as in CSS: a name starting with `--`,
-holding a value or a list. A rule sets one on its nodes, e.g.
+holding a value, a list or hash entries. A rule sets one on its nodes, e.g.
 `--page-name: attr(id);`, and [`@config`](config.md) on every node.
 
 Its descendants inherit it, as in CSS, unless they set their own; refs and
@@ -386,10 +387,10 @@ since both work on the target tree.
 `!default` sets it only if no sheet has yet, as in Sass, so a package marks its
 defaults and an app's `@config` overrides them, wherever it stands.
 
-A name no sheet sets, in a rule or `@config`, is an
-[unknown name](errors.md#unknown-name) as the rules are checked, so a typo never
-reads as nothing. One a sheet sets, but not on the node or an ancestor, reads
-none, as `attr()` of a missing attribute does:
+A name no sheet sets, in a rule or `@config`, is an [unknown
+name](errors.md#unknown-name) as the rules are checked, so a typo never reads as
+nothing. One a sheet sets, but not on the node or an ancestor, or sets to
+`none`, reads none, as `attr()` of a missing attribute does:
 
 ```css
 class#order { --page-name: "orders"; }
@@ -653,13 +654,16 @@ keys(attr(texts))   /* "Order Line", "Invoice" */
 
 ```text
 <last> =
-last ── ( ── <value> ── ) ──▶
+last ── ( ── <value> ──┬─────────────────┬── ) ──▶
+                       ╰─ , ── <value> ──╯
 ```
 
-`last()` gives a list's last item, none when it's empty:
+`last(list, default)` gives a list's last item, or, when it's empty, the
+default, none without one:
 
 ```css
-last(split("A.B", "."))   /* "B" */
+last(split("A.B", "."))         /* "B" */
+last(attr(aliases), "none")     /* "none" when there's no alias */
 ```
 
 ### `sort()`

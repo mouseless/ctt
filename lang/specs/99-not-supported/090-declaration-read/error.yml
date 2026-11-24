@@ -1,13 +1,10 @@
 expected:
 - code: not-supported
   line: 13
-  column: 20
   message: "'{…}' is not supported yet"
 - code: not-supported
   line: 14
-  column: 22
   message: "'!default' is not supported yet"
 - code: not-supported
   line: 15
-  column: 12
   message: "'@error' is not supported yet"

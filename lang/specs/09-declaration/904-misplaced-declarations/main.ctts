@@ -7,11 +7,18 @@
     id: string;
     flag: boolean?;
     note: string?;
+    texts: string#;
     held: child?;
+    boxes: box*;
   }
 
   child {
     path: string?;
+  }
+
+  box {
+    id: string;
+    content: string?;
   }
 }
 
@@ -20,4 +27,6 @@
   parent { flag: { path: "x"; } }                 /* a node's block on a boolean */
   parent::flag { flag: true; }                    /* a place takes content only */
   parent::flag, parent::note { content: true; }   /* each place checked: note takes text */
+  parent::texts > #k { note: "x"; }               /* an entry takes content only */
+  parent > #x { content: "x" "w"; }               /* entry x takes it, a box can't */
 }

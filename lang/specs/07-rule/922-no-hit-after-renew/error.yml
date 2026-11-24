@@ -1,0 +1,5 @@
+expected:
+- code: no-hit
+  file: main.ctts
+  line: 25
+  message: "'child > child' hits no node"

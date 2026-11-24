@@ -8,10 +8,6 @@ module Ctt::Functions
       1..1
     end
 
-    def calls : Enumerable(String)
-      {Content::NAME, Attr::NAME, Select::NAME, First::NAME, Last::NAME}
-    end
-
     def check(call : Syntax::Value, checking : Checking) : Nil
       argument = call.args.first
       shown = Transforming::ValueChecker.describe(argument) unless argument.kind.call?

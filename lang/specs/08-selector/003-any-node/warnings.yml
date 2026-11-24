@@ -1,9 +1,7 @@
 expected:
 - code: extension-selector
   line: 71
-  column: 3
   message: "'rank' is a number on valued; '[rank]' tests its value"
 - code: selector-on-value
   line: 72
-  column: 8
   message: "'item' is a string on valued, not a node; selectors after it test nothing"

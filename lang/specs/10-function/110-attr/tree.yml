@@ -15,7 +15,6 @@ expected:
         key-a: value-a
         Named: value-of-id-key
         key-of-id-value: Named
-      hashKeys: [key-b, key-a]
       hashValues: [value-b, value-a]
       copied:
         own: x
@@ -26,6 +25,7 @@ expected:
       alias: only
       children: []
     - id: Unnamed
+      aliases: []
       fallback: none
       own: fb
       ownCopy: none
@@ -37,7 +37,6 @@ expected:
         key-a: value-a
         Unnamed: value-of-id-key
         key-of-id-value: Unnamed
-      hashKeys: [key-b, key-a]
       hashValues: [value-b, value-a]
       copied:
         own: x

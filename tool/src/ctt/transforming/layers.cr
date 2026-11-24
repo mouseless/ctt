@@ -1,15 +1,16 @@
 module Ctt::Transforming
-  record ResolvedOrder, tier : String, level : String, offset : Int32, global : Bool
+  enum Phase
+    Custom
+    Build
+    Configure
+  end
+
+  record ResolvedOrder, tier : String, level : String, offset : Int32, global : Bool, anchor : String? = nil
 
   class Layers
     TIERS    = ["main"]
     LEVELS   = ["base"]
     BUILT_IN = ResolvedOrder.new("main", "base", 0, false)
-
-    PHASE_CUSTOM    = "custom"
-    PHASE_BUILD     = "build"
-    PHASE_CONFIGURE = "configure"
-    PHASES          = {PHASE_CUSTOM => '~', PHASE_BUILD => '±', PHASE_CONFIGURE => '~'}
 
     AXIS_TIER  = "tier"
     AXIS_LEVEL = "level"
@@ -17,7 +18,8 @@ module Ctt::Transforming
     MISSING_ENTRY = "missing-index-entry"
 
     LEVEL_SPAN = Parsing::OrderText::OFFSETS.size.to_i64 + 1
-    UNPLACED   = "???"
+    GLOBAL     = "G"
+    ANCHORS    = {"absolutemin" => "AN", "min" => "MN", "max" => "MX", "absolutemax" => "AX"}
 
     getter tiers : Array(String) = TIERS.dup
     getter levels : Array(String) = LEVELS.dup
@@ -31,6 +33,7 @@ module Ctt::Transforming
 
     def resolve(base : ResolvedOrder, spec : Syntax::OrderSpec?) : ResolvedOrder
       return base unless spec
+      raise InsideGlobalError.new(spec.words.first?.try(&.position) || spec.position) if base.global && !spec.global
 
       tier, level = base.tier, base.level
       named = Set(String).new
@@ -51,24 +54,33 @@ module Ctt::Transforming
         end
       end
 
-      ResolvedOrder.new(tier, level, spec.offset || base.offset, base.global || spec.global)
+      ResolvedOrder.new(tier, level, spec.offset || base.offset, base.global || spec.global, spec.anchor || base.anchor)
     end
 
-    def value(order : ResolvedOrder, phase : String) : Int64
+    def value(order : ResolvedOrder, phase : Phase) : Int64
       return order.offset.to_i64 if order.global
 
       size = levels.size
-      tier = tiers.index!(order.tier) * PHASES.size * size
-      index = tier + PHASES.keys.index!(phase) * size + levels.index!(order.level)
+      tier = tiers.index!(order.tier) * Phase.values.size * size
+      index = tier + phase.value * size + levels.index!(order.level)
       zero = 2 * size + (size - 1) // 2
 
       (index - zero).to_i64 * LEVEL_SPAN + order.offset
     end
 
-    def name(order : ResolvedOrder, phase : String) : String
-      letters = order.global ? UNPLACED : "#{order.tier[0].upcase}#{PHASES[phase]}#{order.level[0].upcase}"
+    def name(order : ResolvedOrder, phase : Phase) : String
+      anchor = order.anchor if order.global
+      return "#{GLOBAL}#{ANCHORS[anchor]}#{"%+05d" % (order.offset - Parsing::OrderText::GLOBAL_ANCHORS[anchor])}" if anchor
 
-      "#{letters}#{"%+05d" % order.offset}"
+      "#{order.tier[0].upcase}#{mark(phase)}#{order.level[0].upcase}#{"%+05d" % order.offset}"
+    end
+
+    private def mark(phase : Phase) : Char
+      case phase
+      in .custom?    then '·'
+      in .build?     then '±'
+      in .configure? then '~'
+      end
     end
 
     private def place(entry : Syntax::LayerEntry) : Nil

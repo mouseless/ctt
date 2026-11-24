@@ -8,16 +8,12 @@ module Ctt::Functions
       1..2
     end
 
-    def calls : Enumerable(String)
-      {NAME, Keys::NAME, Select::NAME, First::NAME}
-    end
-
     def check(call : Syntax::Value, checking : Checking) : Nil
       read_on = checking.node_type
       call.from.first?.try { |of| read_on = checked_of(of, checking) }
       checking.schema.try { |schema| check_attribute(call.args.first, read_on, schema) }
 
-      call.args.skip(1).each { |argument| Functions.check(argument, checking) if argument.kind.call? }
+      call.args.skip(1).each { |argument| Functions.check(argument, checking) }
     end
 
     private def checked_of(of : Syntax::Value, checking : Checking) : Domain::NodeType?
@@ -53,7 +49,7 @@ module Ctt::Functions
       types = node_type.declared_types(field)
       return nil if types.empty?
       return Given.values(types, GivenShape::Hash) if node_type.hash?(field)
-      return Given.values(types, GivenShape::List) if node_type.items.has_key?(field)
+      return Given.values(types, GivenShape::List) if node_type.collection?(field)
 
       Given.values(types)
     end

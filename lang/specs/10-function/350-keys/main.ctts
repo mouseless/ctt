@@ -1,0 +1,20 @@
+/* CASE: `keys()` gives a hash's keys, in order. */
+
+@import source schema "../../source.schema.json";
+
+@source schema {
+  parent {
+    texts: string#;
+    names: string*;
+  }
+}
+
+@source tree {
+  "parents": [
+    { "id": "P", "texts": { "b": "2", "a": "1" } }
+  ]
+}
+
+@source {
+  parent { names: keys(attr(texts)); }   /* b, a: the hash's order */
+}

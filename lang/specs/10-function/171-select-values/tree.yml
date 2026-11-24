@@ -5,6 +5,7 @@ expected:
     - id: Parent
       texts:
         k: Key
+        m: Mid
       aliases: [x]
       children:
       - id: A
@@ -19,5 +20,10 @@ expected:
       single: a
       entry: Key
       entries: [Key]
+      allTexts: [Key, Mid]
+      entryKey: k
+      copied:
+        k: Key
+        m: Mid
       byId: [Parent/A]
       held: [Parent/A, Parent/B, Parent/C]

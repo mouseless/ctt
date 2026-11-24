@@ -25,11 +25,12 @@ module Ctt::Functions
   abstract struct Function
     MANY = Int32::MAX
 
-    abstract def calls : Enumerable(String)
     abstract def arguments : Range(Int32, Int32)
   end
 
   abstract struct ListFunction < Function
+    abstract def calls : Enumerable(String)
+
     abstract def check(
       declaration : Syntax::Declaration,
       items : Array(String)?,
@@ -38,7 +39,7 @@ module Ctt::Functions
     ) : Nil
 
     abstract def apply(held : Array(JSON::Any)?, values : Array(JSON::Any)) : JSON::Any?
-    abstract def verb : String
+    abstract def change : Transforming::Change
   end
 
   abstract struct ReadingFunction < Function
@@ -93,13 +94,40 @@ module Ctt::Functions
   end
 
   def self.check(call : Syntax::Value, checking : Checking) : Nil
+    return check_literal(call, checking) unless call.kind.call?
+
     function = reading(call) || unbuilt(call)
     check_count(call, function)
 
     function.check(call, checking)
   end
 
+  private def self.check_literal(value : Syntax::Value, checking : Checking) : Nil
+    return unless value.kind.name?
+    return if Transforming::ValueChecker.null?(value)
+    return if checking.schema.try(&.node_type(value.text))
+
+    Transforming::ValueChecker.quoted(value)
+  end
+
+  def self.null_argument(call : Syntax::Value) : Syntax::Value?
+    return nil unless call.kind.call?
+
+    (call.args + call.from).each do |argument|
+      return argument if Transforming::ValueChecker.null?(argument)
+
+      null_argument(argument).try { |found| return found }
+    end
+  end
+
   def self.given(call : Syntax::Value, checking : Checking) : Given?
+    unless call.kind.call?
+      named = checking.schema.try(&.node_type(call.text)) if call.kind.name?
+      return Given.nodes(named.keyword) if named
+
+      return Transforming::ValueChecker::LITERALS[call.kind]?.try { |type| Given.values([type]) }
+    end
+
     reading(call).try(&.given(call, checking))
   end
 
@@ -138,17 +166,19 @@ module Ctt::Functions
   end
 
   def self.key(written : Syntax::Value, context : Context) : String | Error
+    key?(written, context) || NoKeyError.new(written.position, written.to_s, context.node, written.args.first.text)
+  end
+
+  def self.key?(written : Syntax::Value, context : Context) : String | Error | Nil
     result = evaluate(written, context)
     result.error.try { |error| return error }
 
-    given = result.value
+    given = result.value || return nil
 
-    given.try(&.as_s?) || key_error(written, context.node, given)
+    given.as_s? || key_error(written, context.node, given)
   end
 
-  private def self.key_error(call : Syntax::Value, node : Domain::Node, given : JSON::Any?) : Error
-    return NoKeyError.new(call.position, call.to_s, node, call.args.first.text) unless given
-
+  private def self.key_error(call : Syntax::Value, node : Domain::Node, given : JSON::Any) : Error
     shown = case raw = given.raw
             when Int64, Float64 then "the number #{raw}"
             when Bool           then "the boolean #{raw}"

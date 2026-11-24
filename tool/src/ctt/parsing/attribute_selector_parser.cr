@@ -45,7 +45,7 @@ module Ctt::Parsing
     end
 
     private def parse_operand(matcher : Selectors::AttributeMatcher) : Syntax::Value
-      operand = cursor.current
+      operand = @parsers.token.number_in_range(cursor.current)
       raise Diagnostics::NotSupportedError.new(operand.position, "(…)") if operand.kind.left_paren?
 
       kind = case operand.kind

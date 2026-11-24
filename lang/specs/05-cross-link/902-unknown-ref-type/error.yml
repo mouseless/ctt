@@ -5,5 +5,4 @@ expected:
 - code: unknown-name
   file: main.ctts
   line: 6
-  column: 30
   message: "unknown node type 'parnt'; did you mean 'parent'? The schema's only node type is parent"

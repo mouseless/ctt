@@ -7,17 +7,21 @@
     name: string?;
     copy: string?;
   }
+
+  child { copy: string?; }
 }
 
 @source tree {
   "parents": [
-    { "id": "Plain" }
+    { "id": "Plain", "children": [{ "id": "C" }] }
   ]
 }
 
 @source {
-  parent { copy: attr(name); }      /* runs first, so it reads no name */
-  parent { --copy: var(--name); }   /* runs first, so it reads no --name */
+  parent { copy: attr(name); }                  /* runs first, so it reads no name */
+  parent { --copy: var(--name); }               /* runs first, so it reads no --name */
+  child { copy: attr(name of attr(parent)); }   /* through its parent too */
+  child { --copy: var(--name); }                /* and inherited from it */
 
   parent { name: "given"; }
   parent { --name: "given"; }

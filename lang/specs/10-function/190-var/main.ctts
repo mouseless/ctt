@@ -5,9 +5,13 @@
 @source schema {
   child {
     inherited: string?;
+    site: string?;
+    gone: string?;
     label: string?;
     names: string*;
     texts: string#;
+    key-of: string?;
+    value-of: string?;
   }
 }
 
@@ -27,10 +31,20 @@
 
   child { inherited: var(--page); }   /* P's on C, inherited; none under Q */
 
+  :root { --site: "S"; }
+  child { site: var(--site); }        /* the root's, above top-level nodes too */
+
+  parent { --gone: none; }
+  child { gone: var(--gone); }        /* none: nothing given */
+
   child {
     names: var(--names);
     texts: var(--texts);
+    key-of: key(var(--texts));        /* an entry's key */
+    value-of: value(var(--texts));    /* and value */
   }
+
+  child#c { label: var(--texts); }    /* an entry reads as its value */
 
   child#a {
     --page: "own";

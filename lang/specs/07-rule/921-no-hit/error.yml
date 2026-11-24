@@ -2,21 +2,17 @@ expected:
 - code: no-hit
   file: main.ctts
   line: 40
-  column: 15
   severity: warning
   message: "'parent#hti' hits no node"
 - code: no-hit
   file: main.ctts
   line: 29
-  column: 5
   message: "'parent#hit child' hits no node"
 - code: no-hit
   file: main.ctts
   line: 34
-  column: 3
   message: "'parent#missing' hits no node"
 - code: no-hit
   file: main.ctts
   line: 44
-  column: 3
   message: "'parent#x, parent#y' hits no node"

@@ -10,6 +10,13 @@ module Ctt::Parsing
       cursor.expect(TokenKind::Name, "a name")
     end
 
+    def number_in_range(token : Token) : Token
+      return token unless token.kind.number?
+      return token if token.text.includes?('.') || token.text.to_i64?
+
+      raise NumberRangeError.new(token.position, token.text)
+    end
+
     def attribute_name(name : Token) : Token
       raise AttributeDashesError.new(name.position) if name.keyword.try(&.includes?(SEPARATOR))
 

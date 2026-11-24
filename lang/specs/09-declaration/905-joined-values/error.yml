@@ -1,9 +1,19 @@
 expected:
 - code: syntax-error
-  line: 10
-  column: 26
+  line: 9
+  message: "number '99999999999999999999' is out of range"
+- code: syntax-error
+  line: 14
   message: "calls are prefix: write 'title(…)'"
+- code: syntax-error
+  line: 15
+  message: "expected ';', found 'e3'"
+- code: syntax-error
+  line: 16
+  message: "number '99999999999999999999' is out of range"
+- code: syntax-error
+  line: 17
+  message: "number '99999999999999999999' is out of range"
 - code: unexpected-character
-  line: 11
-  column: 18
+  line: 18
   message: "unexpected character '''"

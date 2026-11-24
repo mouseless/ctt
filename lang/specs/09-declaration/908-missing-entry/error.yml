@@ -1,0 +1,10 @@
+expected:
+- code: no-hit
+  line: 24
+  message: "'parent::texts > #greting' hits no node"
+- code: type-mismatch
+  line: 25
+  message: "'texts' takes hash entries, not a string"
+- code: type-mismatch
+  line: 26
+  message: "'texts' takes hash entries, not a string"

@@ -17,6 +17,8 @@ module Ctt::Parsing
     JSON_CLOSE   = '}'
     JSON_ESCAPES = {'n' => '\n', 't' => '\t', 'r' => '\r', 'b' => '\b', 'f' => '\f'}
 
+    NAME_MARKERS = {"#", ".", "::"}
+
     def initialize(source : String, @file : String)
       @chars = source.chars
       @index = 0
@@ -118,6 +120,9 @@ module Ctt::Parsing
 
       symbol = Symbols.longest(@chars, @index) || raise UnexpectedCharacterError.new(start, char)
       symbol.size.times { advance }
+      if NAME_MARKERS.includes?(symbol) && (digit = peek) && digit.ascii_number?
+        raise UnexpectedCharacterError.new(position, digit)
+      end
 
       token(Symbols::TABLE[symbol], symbol, start)
     end

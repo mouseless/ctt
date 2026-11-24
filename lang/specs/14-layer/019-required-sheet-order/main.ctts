@@ -1,0 +1,19 @@
+/* CASE: A required sheet's rules stand where its `@require` does. */
+
+@import source schema "../../source.schema.json";
+
+@source schema {
+  parent { before: string?; after: string?; }
+}
+
+@source tree {
+  "parents": [
+    { "id": "P" }
+  ]
+}
+
+@source { parent { before: "main"; } }   /* read before the require: loses */
+
+@require "./sheets/required";
+
+@source { parent { after: "main"; } }    /* read after it: wins */

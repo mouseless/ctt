@@ -9,6 +9,7 @@
     pointed-id: string?;
     single-id: string?;
     only-id: string?;
+    own-id: string?;
   }
 
   child {
@@ -35,4 +36,5 @@
   parent { pointed-id: attr(id of attr(pointed), "none"); }   /* through a ref; none on Empty */
   parent { single-id: attr(id of attr(single), "none"); }     /* through a child node */
   parent { only-id: attr(id of attr(children), "none"); }     /* one child gives it, none the fallback */
+  parent { own-id: attr(id of content()); }                   /* the long form of attr(id) */
 }

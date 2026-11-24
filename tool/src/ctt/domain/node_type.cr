@@ -52,6 +52,10 @@ module Ctt::Domain
       hashes.includes?(field)
     end
 
+    def collection?(field : String) : Bool
+      items.has_key?(field)
+    end
+
     def node?(name : String) : Bool
       field(name).try { |found| held(found) } ? true : false
     end
@@ -59,7 +63,7 @@ module Ctt::Domain
     def value(field : String) : {String, Bool}?
       return nil unless holds_values?(field)
 
-      list = items.has_key?(field)
+      list = collection?(field)
       several = "a #{hash?(field) ? "hash" : "list"} of"
       return {list ? "#{several} marks" : "a mark", list} if marks.includes?(field)
 
@@ -91,6 +95,11 @@ module Ctt::Domain
 
     def keyword : String
       exact ? name : Naming.kebab(name)
+    end
+
+    def named_inline?(name : String) : Bool
+      words = keyword.split(Schema::NAME_NESTED)
+      words.size > 1 && Naming.same?(words.last, name)
     end
   end
 end

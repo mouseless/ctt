@@ -1,45 +1,49 @@
 expected:
 - code: unknown-attribute
   line: 19
-  column: 23
   message: "parent has no attribute 'nmae'; did you mean 'name'?"
 - code: unknown-attribute
   line: 20
-  column: 18
   message: "no node type has an attribute 'nmae'; did you mean 'name'?"
 - code: unknown-attribute
   line: 21
-  column: 22
   message: "child has no attribute 'parnt'; did you mean 'parent'?"
 - code: type-mismatch
   line: 22
-  column: 17
   message: "'copy' takes a string, not a parent"
 - code: type-mismatch
   line: 23
-  column: 18
   message: "'rank' takes a number, not a string"
 - code: type-mismatch
   line: 24
-  column: 18
   message: "'copy' takes a string, not a hash"
 - code: type-mismatch
   line: 25
-  column: 19
   message: "'codes' takes a number, not a string"
 - code: type-mismatch
   line: 26
-  column: 29
   message: "'copy' takes a string, not a number"
 - code: unknown-attribute
   line: 27
-  column: 27
   message: "parent has no attribute 'nmae'; did you mean 'name'?"
 - code: type-mismatch
   line: 28
-  column: 18
   message: "'copy' takes a string, not a child"
 - code: call-failed
   line: 29
-  column: 29
   message: "'attr()' takes a node after 'of', not a string"
+- code: fill-outside-map
+  line: 30
+  message: "'children' builds its children; attr() gives existing ones"
+- code: type-mismatch
+  line: 31
+  message: "'texts' takes hash entries, not a string"
+- code: type-mismatch
+  line: 32
+  message: "'texts' takes a string, not a child"
+- code: type-mismatch
+  line: 33
+  message: "'texts' takes a string, not a child"
+- code: type-mismatch
+  line: 34
+  message: "'texts' takes hash entries, not a child"

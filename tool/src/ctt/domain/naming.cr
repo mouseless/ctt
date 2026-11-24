@@ -1,5 +1,8 @@
 module Ctt::Domain
   module Naming
+    CUSTOM_PREFIX = "--"
+    WORDS         = {Schema::TYPE_LIST => "list", Schema::TYPE_HASH => "hash"}
+
     def self.pascal(kebab : String) : String
       kebab.split('-', remove_empty: true).map(&.capitalize).join
     end
@@ -11,15 +14,20 @@ module Ctt::Domain
     end
 
     def self.article(type : String) : String
-      "#{type.starts_with?(/[aeiou]/) ? "an" : "a"} #{type}"
+      word = WORDS.fetch(type, type)
+      "#{word.starts_with?(/[aeiou]/) ? "an" : "a"} #{word}"
     end
 
     def self.kebab(pascal : String) : String
       pascal.gsub(/(?<=[a-z0-9])([A-Z])/, "-\\1").gsub(/(?<=[A-Z])([A-Z][a-z])/, "-\\1").downcase
     end
 
+    def self.custom?(name : String) : Bool
+      name.starts_with?(CUSTOM_PREFIX)
+    end
+
     def self.key(name : String) : String
-      return name if name.starts_with?("--")
+      return name if custom?(name)
 
       kebab(name)
     end

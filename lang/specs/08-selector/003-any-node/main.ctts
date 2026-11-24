@@ -61,7 +61,7 @@
 }
 
 @source {
-  * { star: auto; }                    /* not the top node's; skipped and valued have none */
+  * { star: auto; }                    /* the root, parent and child; skipped and valued have none */
 
   .star { no-type-selector: auto; }    /* *.star */
   * { note: empty; }                   /* each its own empty: "" on parent, [] on valued */

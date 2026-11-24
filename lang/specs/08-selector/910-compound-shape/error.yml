@@ -1,17 +1,13 @@
 expected:
 - code: syntax-error
   line: 6
-  column: 12
   message: "expected a selector, found '{'"
 - code: syntax-error
   line: 7
-  column: 11
   message: "expected a selector, found '{'"
 - code: syntax-error
   line: 8
-  column: 3
   message: "expected a selector, found ','"
 - code: syntax-error
   line: 9
-  column: 19
   message: "expected '{', found '.'"

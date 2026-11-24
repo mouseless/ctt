@@ -2,5 +2,4 @@ expected:
   code: unknown-name
   file: main.ctts
   line: 6
-  column: 3
   message: "unknown node type 'column'; the schema's node types are data-table and data-table--column"

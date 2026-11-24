@@ -117,15 +117,17 @@ file or block. An import's placement block shapes each file into tree JSON
 first, keyed by what its glob's wildcards matched, so a placed file is checked
 and merged as any tree file.
 
+`Schema` alone says whether a JSON value fits a data type, a whole number
+fitting `number` and `integer` alike, so the tree's checks and the rules' agree.
+
 `Tree` keeps the JSON as read and wraps each node's object in a `Node`. Nothing
 is copied, so editing a node edits the JSON that Write exports. The node type,
 not a constant, knows which attribute holds a node's ID, as `source-id` may
 name any.
 
-The root is a node of its own, built from the tree's top object, but outside the
-node list: `:root` matches it and rules write its attributes, `*` never matches
-it, and the top-level nodes it holds keep no owner, so their ref IDs and parents
-stay as they are.
+The root is a node of its own, built from the tree's top object and owning the
+top-level nodes, but outside the node list: selectors match it and rules write
+its attributes.
 
 A hash of child nodes is the one exception: inside the run it's a list, each
 key the node's ID, so selectors, IDs and child steps treat it as any list, and
@@ -149,11 +151,12 @@ as earlier steps left it, so the step holds the call, not a value.
 
 A custom property is a step of its own, in a phase before its tier's builds,
 keeping its value on the node; `var()` reads it from the node, then up its
-owners, then from `@config`, which the program carries for every node.
+owners, then from the root, which owns no node, then from `@config`, which the
+program carries for every node.
 
-`ChildNodes` and `Refs` each hold both the check and the run of their kind of
-step, so the compiler and the program agree on them; `Fields` runs a field step,
-its checks the compiler's and `ValueChecker`'s. From the sorted steps,
+`Fields`, `ChildNodes` and `Refs` each hold both the check and the run of their
+kind of step, so the compiler and the program agree on them; the compiler only
+sorts each declaration into its kind and places its step. From the sorted steps,
 `OrderWarnings` finds each rule reading what's given only after it runs.
 
 A call gives nodes, values, or either, as `select(> #key)` does. Each function
@@ -184,12 +187,13 @@ answers a run failing at its end, a rule hitting nothing included.
 
 For `inspect`, the run also records a `Trace`; other commands record nothing.
 The trace holds every change with its rule, order and value, and a copy of the
-tree before the run. For `--misses`, `Replay` runs the program again on that
-copy and records how each rule found only the nodes asked about. So a miss
-judges a rule as it ran, and recording every node instead, rules × nodes, isn't
-needed: it ran out of memory at 10,000 rules on 11,000 nodes. A rule's location
-with `--misses` replays the nodes the rule could reach, those of its node type,
-so it explains the rule against each.
+tree before the run. A change's kind, `Change`, belongs to the trace, and output
+only words it, so the run never reaches into `Output`. For `--misses`, `Replay`
+runs the program again on that copy and records how each rule found only the
+nodes asked about. So a miss judges a rule as it ran, and recording every node
+instead, rules × nodes, isn't needed: it ran out of memory at 10,000 rules on
+11,000 nodes. A rule's location with `--misses` replays the nodes the rule could
+reach, those of its node type, so it explains the rule against each.
 
 A hash's entry has no `Node`: a selector ending on `> #key` names the entry's
 node, its hash and its key, and the answer reads the entry's history out of the

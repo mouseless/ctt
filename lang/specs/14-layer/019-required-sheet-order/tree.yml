@@ -1,0 +1,6 @@
+expected:
+  source:
+    parents:
+    - id: P
+      before: required
+      after: main

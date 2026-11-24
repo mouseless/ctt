@@ -2,10 +2,16 @@ $ cttt inspect source 'child::--page'
 child P/C
 + --page
     inherited from parent P
-    M~B+0000 ~~~ "Orders" parent -> main.ctts:25:3
+    M·B+0000 ~~~ "Orders" parent -> main.ctts:25:3
 
 $ cttt inspect source 'child::--base'
 child P/C
 + --base
     inherited from @config
-    ##INIT## ~~~ "Base" @config -> main.ctts:4:3
+    ··INIT·· ~~~ "Base" @config -> main.ctts:4:3
+
+$ cttt inspect source 'child::--site'
+child P/C
++ --site
+    inherited from cttl
+    M·B+0000 ~~~ "S" :root -> main.ctts:26:3

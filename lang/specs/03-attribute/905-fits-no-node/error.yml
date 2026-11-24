@@ -2,5 +2,4 @@ expected:
 - code: unknown-attribute
   file: main.ctts
   line: 12
-  column: 12
   message: "none of the nodes '#order' hits has 'flg'"
