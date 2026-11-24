@@ -4,12 +4,16 @@
 
 @source tree {
   "parents": [
-    { "id": "TwoWords" }
+    { "id": "TwoWords" },
+    { "id": "HTTPServer" },
+    { "id": "HttpServer" }
   ]
 }
 
 @source {
   parent#two-words { found: true; }
+  parent#twowords !optional { folded: true; }   /* not TwoWords: its kebab is two-words */
+  parent#http-server { found: true; }           /* HTTPServer and HttpServer both */
 
   parent[id="TwoWords"] { exact: true; }   /* case and all */
   parent[id="twowords"] !optional { lowercase: true; }

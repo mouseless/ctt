@@ -2,20 +2,21 @@ module Ctt::Transforming
   module Places
     CONTENT = "content"
 
-    def self.rewrite(rule : Syntax::Rule) : Syntax::Rule
-      return rule if rule.declarations.empty?
-      return rule unless rule.declarations.all? { |declaration| declaration.property == CONTENT }
+    def self.rewrite(rule : Syntax::Rule) : Array(Syntax::Rule)
+      return [rule] if rule.declarations.empty?
+      return [rule] unless rule.declarations.all? { |declaration| declaration.property == CONTENT }
 
-      places = rule.selectors.map { |selector| place(selector) }
-      first = places.first
-      return rule unless first && places.all?(first) && !first.attribute.starts_with?(Compiler::CUSTOM)
+      places = rule.selectors.compact_map { |selector| place(selector) }
+      return [rule] unless places.size == rule.selectors.size
 
-      selectors = rule.selectors.map { |selector| owner(selector, first) }
-      declarations = rule.declarations.map do |declaration|
-        declaration.copy_with(property: first.attribute, place: first)
+      rule.selectors.zip(places).group_by(&.[1]).map do |place, pairs|
+        selectors = pairs.map { |selector, _| owner(selector, place) }
+        declarations = rule.declarations.map do |declaration|
+          declaration.copy_with(property: place.attribute, place: place)
+        end
+
+        rule.copy_with(selectors: selectors, declarations: declarations)
       end
-
-      rule.copy_with(selectors: selectors, declarations: declarations)
     end
 
     private def self.place(selector : Syntax::Selector) : Syntax::ContentPlace?

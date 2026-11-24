@@ -1,0 +1,9 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: Parent
+      children: []
+      idCopy: Parent
+      swapped:
+        a: a

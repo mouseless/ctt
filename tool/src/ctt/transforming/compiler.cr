@@ -53,11 +53,12 @@ module Ctt::Transforming
 
     private def collect(target : Syntax::Target) : Nil
       base = @layers.resolve(Layers::BUILT_IN, target.order)
-      target.rules.each { |rule| checking { compile_rule(rule, base) } }
+      target.rules.each do |written|
+        Places.rewrite(written).each { |rule| checking { compile_rule(rule, base) } }
+      end
     end
 
-    private def compile_rule(written : Syntax::Rule, base : ResolvedOrder) : Nil
-      rule = Places.rewrite(written)
+    private def compile_rule(rule : Syntax::Rule, base : ResolvedOrder) : Nil
       @selectors.check(rule)
       order = rule.orders.reduce(base) { |outer, spec| @layers.resolve(outer, spec) }
       first = @layers.name(order, phase(rule, rule.declarations.first?))

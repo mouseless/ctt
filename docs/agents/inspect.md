@@ -64,14 +64,16 @@ answers:
 ```
 
 - `node`: the ref ID, for `--id`, empty on the root; `type`: its node type,
-  `(root)` on the root. `name`: an attribute, one inside a child node
+  `cttl` on the root. `name`: an attribute, one inside a child node
   (`ui-route.path`), or a hash's entry, as the selector writes it
   (`texts > #greeting`). `has`: whether the node has it after the run;
   `declared: false`: its node type doesn't have it at all.
 - A custom property, `--page-name`, is a name where a rule sets it on the
   node. Asked by name, `'method#cancel::--page-name'`, an inherited one has
   `inherited-from`, the ancestor's `node` and `type`, or `config`, and the
-  `history` there.
+  `history` there. A `config` entry's `rule` is the `@config` setting:
+  `order: "##INIT##"`, `selectors: ["@config"]` and `setting: true`, a field a
+  real rule leaves out.
 - `history`: newest first. The first `standing: true` entry won; an entry it
   overrode, and every miss, has `standing: false`.
 - `action`: `add`, `remove`, `edit` (with `value`), or `init` for what the tree

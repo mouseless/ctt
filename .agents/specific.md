@@ -53,6 +53,12 @@ Docs, each owning one kind of fact, in precedence order:
 Settle a spec ambiguity in its owning doc with the code change; don't patch
 around it.
 
+**Hard rule: never edit the spec in bulk or on your own initiative,** its pages,
+the grammar, [errors.md](../lang/errors.md) or the examples: make exactly the
+one edit asked for, where it was asked, nothing around it, no rewording, moving
+or sibling pages for consistency. A second change it needs is asked first;
+anything else noticed is a line in chat.
+
 The name may change, so docs prose avoids it: "the language", and a run or a
 build for what the tool does ("the run warns", never "cttt warns"); commands,
 `.ctts` files and titles keep it. Docs prose writes "ID" and "ref ID" (a node's
@@ -354,7 +360,7 @@ lang/specs/00-sheet/902-unclosed-rule/
   export holds belongs to the corpus, never to a CLI spec.
 - `tool/spec/functions_spec.cr` runs per built function, from the registry: its
   `arguments` count passes and one outside it fails, so a new function is
-  checked as it's built; `10-function/907-argument-counts` holds the messages.
+  checked as it's built; `10-function/902-argument-counts` holds the messages.
 - How `cttt help` converts a doc (links, tables, code, alerts) is
   `tool/spec/help_spec.cr`'s: it converts `tool/spec/help/input.md`, a sample
   using each conversion once, and compares the whole with `people.txt`, its
@@ -362,7 +368,11 @@ lang/specs/00-sheet/902-unclosed-rule/
   to all four.
 - `make test` runs the suite, one spec per case, named by its path.
   `IGNORED_FIXTURES` in `tool/spec/fixtures_spec.cr` marks a case pending, its
-  name removed once it's green.
+  name removed once it's green. It reads docs only through the agent docs'
+  ```` ```cttl ```` blocks and help's sample, so a prose edit elsewhere in
+  [lang/](../lang/README.md) or `docs/` can't fail it: run it once at the end of
+  a docs bulk, or when an edit touches an agent doc, help's input, code or
+  fixtures.
 - `make run` rebuilds `tool/bin/cttt` if its sources, `docs/` or `lang/` changed
   and runs it once in `lang/examples/`: on a terminal, a menu (`run`, `check`,
   `help`, and `inspect` and `error`, each with a submenu; the `run` target's

@@ -51,7 +51,7 @@ The [README](README.md)'s sheet builds its target this way, the source on the
 left and each target node linked to its source. Entering `:root`:
 
 ```text
-(root)  · · · · · · · · · · · · · :root   ← pages mapped to Order
+:root   · · · · · · · · · · · · · :root   ← pages mapped to Order
 ╰─ class Order
    ├─ property Id .hidden
    ├─ property Total
@@ -61,7 +61,7 @@ left and each target node linked to its source. Entering `:root`:
 Entering `table`, the query page not configured yet:
 
 ```text
-(root)  · · · · · · · · · · · · · :root
+:root   · · · · · · · · · · · · · :root
 ╰─ class Order  · · · · · · · ┬ · ╰─ page
    │                          ├  · · ╰─ query-page
    │                          ╰ · · · · ╰─ table   ← columns mapped
@@ -73,7 +73,7 @@ Entering `table`, the query page not configured yet:
 Done, the query page configured last:
 
 ```text
-(root)  · · · · · · · · · · · · · :root
+:root   · · · · · · · · · · · · · :root
 ╰─ class Order  · · · · · · · ┬ · ╰─ page
    │                          ├  · · ╰─ query-page "Orders"
    │                          ╰ · · · · ╰─ table

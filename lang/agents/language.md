@@ -58,9 +58,11 @@ any conflict.
 
 ## Names
 
-- Kebab-case: an uppercase letter outside backticks is `unexpected-character`,
-  `#Order` too. A name finds a tree name ignoring case and dashes: `#order-line`
-  finds `OrderLine`. Keys a run writes are camelCase: `uiRoute`.
+- Kebab-case, each word starting with a letter; `--` only separates a nested
+  node type, `data-table--column`, never in an attribute's name. An uppercase
+  letter outside backticks is `unexpected-character`, `#Order` too. A name finds
+  the tree name it kebab-cases: `#order-line` finds `OrderLine`, `#orderline`
+  doesn't. Keys a run writes are camelCase: `uiRoute`.
 - A bare word is a name, never text: `path: "orders";`, `[name$="Description"]`;
   without quotes, `unquoted-text`.
 - `#order\.line` escapes a character; `` #`List<T>` `` matches exactly.
@@ -180,11 +182,12 @@ fails every matcher.
   `too-many-nodes`; a value there is `call-failed`. `select(... ::x)` reads a
   list's.
 - On the source, `class::note { content: "sold"; }` is
-  `class { note: "sold"; }`, and a rule on entries, `::texts > *` or `> #key`,
-  rewrites each one, its key and value. `content()` reads the rule's place: the
-  attribute on `::x`, the entry on an entry, the node itself in a node rule.
-  `key()` gives an entry's key or a node's ID, `value()` an entry's value;
-  anything else `call-failed`.
+  `class { note: "sold"; }`, a list of places gives each, and a rule on
+  entries, `::texts > *` or `> #key`, rewrites each one, its key and value.
+  `content()` reads the rule's place: the attribute on `::x`, the entry on an
+  entry, the node itself in a node rule.
+  `key()` gives an entry's key or a node's ID, `value()` an entry's value or
+  the node itself; anything else `call-failed`.
 - `--page: attr(id);` in a rule sets a custom property on its nodes, before its
   tier's builds; `@config { --base: "B"; }` on every node. `var(--page)` reads
   the node's own, else its nearest ancestor's, else `@config`'s, else none. A

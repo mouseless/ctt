@@ -66,7 +66,7 @@ module Ctt::Parsing
       function = Functions[name.text]
       from = [] of Syntax::Value
       arguments = cursor.parenthesized(name.text) do
-        attribute = @parsers.token.name
+        attribute = @parsers.token.attribute_name(@parsers.token.name)
         read = [Syntax::Value.new(Syntax::ValueKind::Name, attribute.text, attribute.position)]
         if cursor.word?(Syntax::Value::OF)
           cursor.advance

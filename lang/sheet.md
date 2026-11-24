@@ -192,17 +192,24 @@ shows; consecutive `//` lines make one, joined by a space:
 
 ## Names
 
-A name is kebab-case: lowercase words of letters and digits, joined by `-` or
-`--`, the first word starting with a letter. A `\` makes the next character part
-of a name, as in CSS, and backticks write one exactly as the tree does, never a
-keyword, as Kotlin and Swift escape theirs:
+A name is kebab-case: lowercase words of letters and digits, each starting with
+a letter, joined by `-`. `--` is kept as a separator: it joins a nested node
+type to the one holding it, so an attribute's name never takes it:
 
 ```css
 order-line           /* words joined by - */
-data-table--column   /* and by -- */
-order\.line          /* a dot inside a name */
-\.hidden             /* an escape may start one */
-`List<T>`            /* exactly, symbols and case kept */
+order-v2             /* a digit in a word, never starting one */
+data-table--column   /* -- separates: column, nested in data-table */
+```
+
+A `\` makes the next character part of a name, as in CSS, and backticks write
+one exactly as the tree does, never a keyword, as Kotlin and Swift escape
+theirs:
+
+```css
+order\.line   /* a dot inside a name */
+\.hidden      /* an escape may start one */
+`List<T>`     /* exactly, symbols and case kept */
 ```
 
 A word is a keyword only where the grammar expects one, so it needs backticks

@@ -5,3 +5,5 @@ expected:
     - id: A
       held: {}
       kept: {}
+      named:
+        text: own

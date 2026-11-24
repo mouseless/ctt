@@ -35,7 +35,7 @@ module Ctt::Parsing
 
         raise SemicolonBeforeBraceError.new(cursor.current.position) if cursor.current.kind.right_brace?
 
-        attributes << parse_attribute(name)
+        attributes << parse_attribute(@parsers.token.attribute_name(name))
       end
 
       Syntax::SchemaBlock.new(attributes, node_types)

@@ -1,4 +1,4 @@
-/* CASE: `attr()` reading what a later same-order rule edits warns. */
+/* CASE: `attr()` or `var()` reading a later same-order rule's write warns. */
 
 @import source schema "../../source.schema.json";
 
@@ -16,7 +16,9 @@
 }
 
 @source {
-  parent { copy: attr(name); }   /* runs first, so it reads no name */
+  parent { copy: attr(name); }      /* runs first, so it reads no name */
+  parent { --copy: var(--name); }   /* runs first, so it reads no --name */
 
   parent { name: "given"; }
+  parent { --name: "given"; }
 }

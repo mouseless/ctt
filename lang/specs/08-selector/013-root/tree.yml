@@ -2,6 +2,7 @@ match: exact
 expected:
   source:
     note: top
+    label: typed
     parents:
     - id: A
       children: []

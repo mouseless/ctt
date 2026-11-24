@@ -1,0 +1,3 @@
+@source {
+  parent#item-2 { flag: true; }   /* a word starting with a digit */
+}

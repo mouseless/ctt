@@ -1,0 +1,9 @@
+expected:
+- code: type-mismatch
+  line: 10
+  column: 18
+  message: "'note' takes a string, not a parent"
+- code: fill-outside-map
+  line: 11
+  column: 31
+  message: "'children' builds its children; content() gives existing ones"

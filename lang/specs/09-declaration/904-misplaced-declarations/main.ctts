@@ -1,4 +1,4 @@
-/* CASE: A declaration fits its attribute: blocks on nodes, values elsewhere. */
+/* CASE: A declaration fits: blocks on nodes, values elsewhere, `content` on `::x`. */
 
 @source schema {
   parents: parent*;
@@ -6,6 +6,7 @@
   parent {
     id: string;
     flag: boolean?;
+    note: string?;
     held: child?;
   }
 
@@ -15,6 +16,8 @@
 }
 
 @source {
-  parent { held: 1; }               /* a value on a child node; text would be its key */
-  parent { flag: { path: "x"; } }   /* a node's block on a boolean */
+  parent { held: 1; }                             /* a value on a child node; text would be its key */
+  parent { flag: { path: "x"; } }                 /* a node's block on a boolean */
+  parent::flag { flag: true; }                    /* a place takes content only */
+  parent::flag, parent::note { content: true; }   /* each place checked: note takes text */
 }

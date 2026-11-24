@@ -13,7 +13,8 @@ module Ctt::Selectors
     end
 
     def to_s(io : IO) : Nil
-      io << ':' << NAME
+      io << ':' if name == NAME
+      io << name
     end
   end
 end

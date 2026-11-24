@@ -14,6 +14,10 @@ module Ctt::Transforming
     def check(rule : Syntax::Rule) : Nil
       rule.selectors.each do |selector|
         selector.compounds.last.pseudo_node.try do |part|
+          rule.declarations.find { |declaration| declaration.property != Places::CONTENT }.try do |declaration|
+            raise PlaceAttributeError.new(declaration.position, part.name, declaration.property)
+          end
+
           raise Diagnostics::NotSupportedError.new(part.position, "::#{part.name}")
         end
 

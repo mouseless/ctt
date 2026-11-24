@@ -1,7 +1,7 @@
 module Ctt::Transforming
   class OrderWarnings
     CODE    = "reads-later"
-    VERBS   = {Action::Mark => "marks", Action::Child => "builds"}
+    VERBS   = {Action::Mark => "marks", Action::Child => "builds", Action::Custom => "sets"}
     UNMARKS = "unmarks"
 
     record Read, position : Position, text : String, id : Int32, types : Array(Int32)? = nil
@@ -51,9 +51,9 @@ module Ctt::Transforming
 
     def self.value_reads(values : Array(Syntax::Value), types : Array(Int32)? = nil) : Array(Read)
       values.flat_map do |value|
-        own = if value.kind.call? && value.text == Functions::Attr::NAME
-                attribute = value.args.first
-                [Read.new(attribute.position, attribute.text, Domain::Names.id(attribute.text), types)]
+        own = if value.kind.call? && value.text.in?(Functions::Attr::NAME, Functions::Var::NAME)
+                read = value.args.first
+                [Read.new(read.position, read.text, Domain::Names.id(read.text), types)]
               else
                 [] of Read
               end
@@ -115,7 +115,7 @@ module Ctt::Transforming
       advice = if editor.key == step.key
                  "later at the same order; give one of them an order to say which runs first"
                elsif step.action.custom?
-                 "after this custom property, in the configure phase; set it in a later tier"
+                 "after this custom property, in the #{editor.build ? "build" : "configure"} phase; set it in a later tier"
                else
                  "after this build, in the configure phase; build it in a later tier"
                end
@@ -134,8 +134,10 @@ module Ctt::Transforming
     private def unseen?(reader : Step, editor : Step) : Bool
       return editor.sequence > reader.sequence if editor.key == reader.key
 
-      early = reader.build || reader.action.custom?
-      early && !editor.build && !editor.action.custom? && !reader.tier.nil? && reader.tier == editor.tier
+      return false if reader.tier.nil? || reader.tier != editor.tier
+      return !editor.action.custom? if reader.action.custom?
+
+      reader.build && !editor.build && !editor.action.custom?
     end
   end
 end

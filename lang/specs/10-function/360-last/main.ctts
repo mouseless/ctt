@@ -1,0 +1,31 @@
+/* CASE: `last()` picks the last item of a list, select or hash. */
+
+@import source schema "../../source.schema.json";
+
+@source schema {
+  parent {
+    aliases: string*;
+    last-alias: string?;
+    last-child: ref(child)?;
+    texts: string#;
+    last-text: string?;
+  }
+}
+
+@source tree {
+  "parents": [
+    {
+      "id": "Full",
+      "aliases": ["a", "b"],
+      "texts": { "k": "x", "m": "y" },
+      "children": [{ "id": "A" }, { "id": "B" }]
+    },
+    { "id": "Empty" }
+  ]
+}
+
+@source {
+  parent { last-alias: last(attr(aliases)); }     /* b; none on Empty */
+  parent { last-child: last(select(> child)); }   /* a node, into a ref */
+  parent { last-text: last(attr(texts)); }        /* a hash's values, as a list */
+}

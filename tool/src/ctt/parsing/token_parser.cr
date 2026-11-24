@@ -4,8 +4,16 @@ module Ctt::Parsing
   class TokenParser
     include RegisteredParser
 
+    SEPARATOR = "--"
+
     def name : Token
       cursor.expect(TokenKind::Name, "a name")
+    end
+
+    def attribute_name(name : Token) : Token
+      raise AttributeDashesError.new(name.position) if name.keyword.try(&.includes?(SEPARATOR))
+
+      name
     end
 
     def attached_name(marker : Token) : Token

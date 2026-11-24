@@ -23,6 +23,7 @@ module Ctt::Parsing
       end
 
       name = @parsers.token.attached_name(marker)
+      @parsers.token.attribute_name(name) if marker.kind.dot?
       raise Diagnostics::NotSupportedError.new(marker.position, "..#{name.text}") if marker.kind.dot_dot?
       return parse_pseudo_extension(marker, name) if marker.kind.colon?
       return Selectors::IdSelector.new(name.text, marker.position, name.exact) if marker.kind.hash?

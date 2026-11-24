@@ -41,7 +41,9 @@ than values, and each function's diagram below shows its arguments,
 comma-separated as CSS's are: `attr(name "x")` is a [syntax
 error](errors.md#syntax-error).
 
-## `append()`
+## Tree functions
+
+### `append()`
 
 ```text
 <append> =
@@ -70,7 +72,7 @@ any other call stand alone, a [syntax error](errors.md#syntax-error):
 }
 ```
 
-## `attr()`
+### `attr()`
 
 ```text
 <attr> =
@@ -140,7 +142,7 @@ join(attr(texts), ", ")   /* "Ligne, Facture" */
 > }
 > ```
 
-## `content()`
+### `content()`
 
 ```text
 <content> =
@@ -160,7 +162,7 @@ block, it's the file being [placed](import.md#placing-files).
 @target { :root::names { content: kebab(content()); } }  /* "Sale Order" -> "sale-order" */
 ```
 
-## `item()`
+### `item()`
 
 ```text
 <item-of> =
@@ -176,7 +178,7 @@ sort(split("b.a", "."), item())                                       /* "a", "b
 sort(select(> property), attr(order of attr(ui-data of item()), 0))   /* by each one's order */
 ```
 
-## `key()`
+### `key()`
 
 ```text
 <key> =
@@ -192,7 +194,7 @@ hash's, and `key(node)` a node's [ID](tree.md#id), whatever attribute
 row { text: key(content()); }                          /* its ID, even under source-id: "name" */
 ```
 
-## `move()`
+### `move()`
 
 ```text
 <move> =
@@ -233,7 +235,7 @@ The position is [`insert()`](#insert)'s: `first`, `last`, `after()` or
 the end last. An `after()` or `before()` naming an item the list lacks puts it
 last.
 
-## `remove()`
+### `remove()`
 
 ```text
 <remove> =
@@ -273,7 +275,7 @@ Only strings, numbers, names, `select()` and `var()` go in it; `auto`, `none`,
 }
 ```
 
-## `select()`
+### `select()`
 
 ```text
 <select> =
@@ -342,7 +344,7 @@ there, then adding to it, is a sheet's intent as often as not:
 }
 ```
 
-## `value()`
+### `value()`
 
 ```text
 <value-of> =
@@ -350,13 +352,15 @@ value ── ( ── <value> ── ) ──▶
 ```
 
 `value(entry)` gives a hash entry's value, what the hash entry reads as where a
-value goes, so `content()` there is short for `value(content())`:
+value goes, so `content()` there is short for `value(content())`, and
+`value(node)` the node itself, as `key(node)` gives its ID:
 
 ```css
 :root::names { content: key(content()) value(content()); }   /* the long form */
+row { self: value(content()); }                              /* the row itself, into a ref */
 ```
 
-## `var()`
+### `var()`
 
 ```text
 <var> =

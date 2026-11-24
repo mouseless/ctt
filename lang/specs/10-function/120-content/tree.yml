@@ -6,10 +6,7 @@ expected:
       children:
       - id: C
       copy: kept
-      idCopy: Parent
       texts:
         k: x
         m: y
-      swapped:
-        a: a
       targets: [Parent/C]

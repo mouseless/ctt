@@ -1,0 +1,5 @@
+expected:
+- code: call-failed
+  line: 10
+  column: 22
+  message: "'key()' takes a hash entry or a node, not a string"

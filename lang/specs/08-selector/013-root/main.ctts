@@ -1,9 +1,10 @@
-/* CASE: `:root` is the tree's top node, and `*` never is. */
+/* CASE: `:root` or `cttl` is the root node, and `*` never is. */
 
 @import source schema "../../source.schema.json";
 
 @source schema {
   note: string?;
+  label: string?;
   boxes: box*;
   bins: bin*;
 
@@ -24,6 +25,7 @@
 
 @source {
   :root { note: "top"; }             /* the root's own attribute */
+  cttl { label: "typed"; }           /* the root by its node type */
   :root > parent { marked: true; }   /* the top-level parents */
   :root { boxes: "new"; }            /* a node built on the root: top-level */
   :root { bins: empty; }             /* its list emptied, Old dropped */

@@ -7,7 +7,7 @@
     misses: false
     nodes:
     - node: ""
-      type: "(root)"
+      type: cttl
       names:
       - name: note
         has: true

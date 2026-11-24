@@ -23,7 +23,8 @@ and builds the target tree from it; [rules](rule.md) transform both, and an
 
 The top object is the tree's `:root`, as CSS's `:root` is a document's top
 element. It holds the attributes at its schema's top level, `classes` above, and
-a [selector](selector.md) names it `:root`.
+a [selector](selector.md) names it `:root`. Its node type is `cttl`, in either
+tree.
 
 A tree is written in place, as strict JSON:
 

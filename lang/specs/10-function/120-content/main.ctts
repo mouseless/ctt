@@ -1,0 +1,29 @@
+/* CASE: `content()` reads the rule's place. */
+
+@import source schema "../../source.schema.json";
+
+@source schema {
+  parent {
+    copy: string?;
+    texts: string#;
+    targets: ref(child)*;
+  }
+}
+
+@source tree {
+  "parents": [
+    {
+      "id": "Parent",
+      "copy": "kept",
+      "texts": { "k": "x", "m": "y" },
+      "children": [{ "id": "C" }],
+      "targets": ["Parent/C"]
+    }
+  ]
+}
+
+@source {
+  parent::copy { content: content(); }        /* its own content: unchanged */
+  parent::texts > * { content: content(); }   /* each entry as it is */
+  parent::targets { content: content(); }     /* a ref place: unchanged */
+}

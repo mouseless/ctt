@@ -38,7 +38,7 @@ module Ctt::Functions
     message: "'remove()' takes items out of a list, and '#{field}' isn't one"
 
   sheet_error ValueOfError < Transforming::CallFailedError, given : String,
-    message: "'value()' takes a hash entry, not #{given}"
+    message: "'value()' takes a hash entry or a node, not #{given}"
 
   sheet_error UnknownCustomPropertyError < Diagnostics::UnknownNameError, name : String, names : Enumerable(String),
     message: "unknown custom property '#{name}'#{Diagnostics::Hint.for(name, names)}"

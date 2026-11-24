@@ -404,7 +404,7 @@
    (theme/routes.ctts). severities.json is the UI's to gather from the model's
    severity attributes; the component exports are runtime. */
 
-// waits for: map and target rules, content, :root
+// waits for: map and target rules, content
 // @source !theme {
 //   :root {
 //     l:
@@ -455,7 +455,7 @@
 //   error-page { safe-links: select(:root *.ui-route([error-safe-link])); }
 // }
 
-// waits for: map and target rules, :not(), :root
+// waits for: map and target rules, :not()
 // /* the default layout: a side menu of the routes marked for it, and a
 //    header with every enabled route; and a modal layout */
 // @target !theme {

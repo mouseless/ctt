@@ -5,7 +5,7 @@ module Ctt::Parsing
     include RegisteredParser
 
     def parse(open : Token, close : TokenKind = TokenKind::RightBracket) : Selectors::SimpleSelector
-      field = @parsers.token.name
+      field = @parsers.token.attribute_name(@parsers.token.name)
       if cursor.current.kind == close
         cursor.advance
 

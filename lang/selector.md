@@ -4,10 +4,10 @@
 >
 > Not built yet: a family as a type selector, `->` across a relation, `~`, `::x`
 > but as a step to a child node, a ref, the parent or a hash's entries, or
-> ending a rule that gives `content` on one place but `::--x`, positions,
-> `:is()`, `:not()`, `:has()`, `:target-is()`, `:target-not()`,
-> `:source-type()`, `..x`, `:rel()`, `:scope`, `#(...)`, computed operands, and
-> `<`, `<=`, `>`, `>=` in an attribute selector.
+> ending a rule that gives `content`, positions, `:is()`, `:not()`, `:has()`,
+> `:target-is()`, `:target-not()`, `:source-type()`, `..x`, `:rel()`, `:scope`,
+> `#(...)`, computed operands, and `<`, `<=`, `>`, `>=` in an attribute
+> selector.
 
 A selector picks the nodes a [rule](rule.md) applies to, as CSS picks elements:
 
@@ -41,12 +41,12 @@ class.entity method#delete[id^="Del"]
 >
 > | CSS                   | Here                   | Why                      |
 > | --------------------- | ---------------------- | ------------------------ |
-> | `#x`, exact           | `#x`, a name           | case aside, dashes       |
-> |                       |                        | dropped, as names match  |
+> | `#x`, exact           | `#x`, a name           | the tree's name in kebab |
+> |                       |                        | case, as names match     |
 > | `[x]`, presence       | `[x]`, truthiness      | defaults fill required   |
 > |                       |                        | attributes in            |
-> | `*`, any element      | `*`, any node but      | the top node is no node  |
-> |                       | `:root`                | type's                   |
+> | `*`, any element      | `*`, any node but      | the root node holds the  |
+> |                       | `:root`                | nodes                    |
 > | `~=`, a word          | `~=`, a list's item    | attributes hold lists,   |
 > |                       |                        | not words                |
 > | `~`, later siblings   | `~`, source nodes only | a target node is matched |
@@ -90,8 +90,9 @@ selector and its subtype selectors, `TYPE` being a node type's or a
 <compound-selector> =
 ──┬───────────────────┬──┬──────────────────────────┬──┬─────────────────┬──▶
   ├─┬─ TYPE ─┬──┬─────┤  ╰─┬── <subtype-selector> ──┤  ╰─ <pseudo-node> ─╯
-  │ ╰─ * ────╯  ╰─ & ─┤    ▲                        ▼
-  ╰─ & ───────────────╯    ╰────────────────────────╯
+  │ ├─ * ────┤  ╰─ & ─┤    ▲                        ▼
+  │ ╰─ cttl ─╯        │    ╰────────────────────────╯
+  ╰─ & ───────────────╯
 ```
 
 | Nonterminal          | Defined in                              |
@@ -110,10 +111,11 @@ class.entity {
 }
 ```
 
-A type selector names a node type of the tree the rule walks. `*`, the universal
-selector, or none means any node but `:root`: `.entity` is `*.entity`, while
-`:root` alone is the top node. A compound selector is never empty: it holds a
-type selector, `&`, a subtype selector or a pseudo-node at least.
+A type selector names a node type of the tree the rule walks, `cttl` the [root
+node](tree.md)'s, while a schema's own `cttl` takes backticks. `*`, the
+universal selector, or none means any node but `:root`: `.entity` is `*.entity`,
+while `:root` alone is the root node. A compound selector is never empty: it
+holds a type selector, `&`, a subtype selector or a pseudo-node at least.
 
 A type selector naming a [family](schema.md#family) behaves exactly as `:is()`
 of its members, a member family's own included:
@@ -217,16 +219,21 @@ ATTRIBUTE ──┬────────────────────�
 | `<value>`         | [Declaration](declaration.md#values) |
 | `<selector-list>` | [Selector](#selector)                |
 
-A name finds a name in the tree case-insensitively, its dashes dropped, so
-`#order-line` finds `OrderLine`; a [name](sheet.md#names) escapes a `.` as `\.`,
-and backticks match it exactly. `#(...)` takes a computed value, matched
-exactly, and a [generated ID](tree.md#id) is matched by a prefix of 6 lowercase
-hex digits at least, but whole in backticks:
+A name finds the tree name whose kebab case it is, as
+[Schema](schema.md#json-schema) kebab-cases a key, so `#order-line` finds
+`OrderLine` and `#orderline` doesn't. Two tree names of one kebab case,
+`HTTPServer` and `HttpServer`, both match `#http-server`, while backticks match
+one exactly.
+
+A [name](sheet.md#names) escapes a `.` as `\.`. `#(...)` takes a computed value,
+matched exactly, and a [generated ID](tree.md#id) is matched by a prefix of 6
+lowercase hex digits at least, but whole in backticks:
 
 ```css
 class#order-line                          /* OrderLine */
 class#order\.line                         /* Order.Line, a dot in its name */
 class#`OrderLine`                         /* OrderLine only, matched exactly */
+class#http-server                         /* HTTPServer and HttpServer both */
 class#`List<T>`                           /* symbols, as the tree writes them */
 ui-route#xd70be5                          /* a generated ID, by a prefix of it */
 ui-route#`xd70be58c5fea14dc`              /* in backticks, only the whole ID */

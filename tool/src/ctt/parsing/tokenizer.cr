@@ -149,9 +149,12 @@ module Ctt::Parsing
         read_segment(io)
         while peek == CHAR_DASH
           dashes = peek(1) == CHAR_DASH ? 2 : 1
-          break unless peek(dashes).try { |char| char.ascii_lowercase? || char.ascii_number? || char == CHAR_ESCAPE }
+          word_start = peek(dashes) || break
+          break unless word_start.ascii_lowercase? || word_start.ascii_number? || word_start == CHAR_ESCAPE
 
           dashes.times { io << CHAR_DASH; advance }
+          raise UnexpectedCharacterError.new(position, word_start) if word_start.ascii_number?
+
           read_segment(io)
         end
       end

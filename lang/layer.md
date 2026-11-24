@@ -208,11 +208,12 @@ node's included, `class.entity([rank])`:
 
 A [custom property](function.md#var) has no phase: it's set before its tier's
 builds, read or not, so both phases see it, and it reads what earlier tiers
-left, never a mark its own tier builds; one reading a value its tier configures
-[warns](errors.md#reads-later):
+left, never a mark its own tier builds nor a value it configures; one reading
+either [warns](errors.md#reads-later):
 
 ```css
 class { --label: attr(rank); }   /* warns: rank is configured in main, after it */
+class { --kind: attr(entity); }  /* warns: entity is built in main, after it */
 ```
 
 ### Build
@@ -254,15 +255,30 @@ builds:
 ```text
     !global min ─╮
 ╭────────────────╯
-│ tier main    ┌─ build ───────────────────┐    ┌─ configure ───────────────┐
-╰─▶            │ infra ─▶ base ─▶ override │ ─▶ │ infra ─▶ base ─▶ override │ ─╮
-               └───────────────────────────┘    └───────────────────────────┘  │
-╭──────────────────────────────────────────────────────────────────────────────╯
-│ tier derived ┌─ build ───────────────────┐    ┌─ configure ───────────────┐
-╰─▶            │ infra ─▶ base ─▶ override │ ─▶ │ infra ─▶ base ─▶ override │ ─╮
-               └───────────────────────────┘    └───────────────────────────┘  │
-╭──────────────────────────────────────────────────────────────────────────────╯
+│ main
+│   ┌╌ set ╌╌╌╌┐    ┌─ build ──┐    ┌─ config ─┐
+╰─▶ ╎ infra    ╎ ╭─▶│ infra    │ ╭─▶│ infra    │
+    ╎  ▼       ╎ │  │  ▼       │ │  │  ▼       │
+    ╎ base     ╎ │  │ base     │ │  │ base     │
+    ╎  ▼       ╎ │  │  ▼       │ │  │  ▼       │
+    ╎ override ╎─╯  │ override │─╯  │ override │─╮
+    └╌╌╌╌╌╌╌╌╌╌┘    └──────────┘    └──────────┘ │
+╭────────────────────────────────────────────────╯
+│ derived
+│   ┌╌ set ╌╌╌╌┐    ┌─ build ──┐    ┌─ config ─┐
+╰─▶ ╎ infra    ╎ ╭─▶│ infra    │ ╭─▶│ infra    │
+    ╎  ▼       ╎ │  │  ▼       │ │  │  ▼       │
+    ╎ base     ╎ │  │ base     │ │  │ base     │
+    ╎  ▼       ╎ │  │  ▼       │ │  │  ▼       │
+    ╎ override ╎─╯  │ override │─╯  │ override │─╮
+    └╌╌╌╌╌╌╌╌╌╌┘    └──────────┘    └──────────┘ │
+╭────────────────────────────────────────────────╯
 ╰─▶ !global max
+
+╌ set ╌   custom properties, before the phases: not a phase itself
+─ build   marks, child nodes, refs and relations
+─ config  the configure phase: primitives
+▼         a tier's levels, in order
 ```
 
 A global order ignores tiers, phases and levels: its offsets are the pass's

@@ -5,3 +5,7 @@ expected:
     - id: TwoWords
       found: true
       exact: true
+    - id: HTTPServer
+      found: true
+    - id: HttpServer
+      found: true

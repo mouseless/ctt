@@ -5,6 +5,8 @@ module Ctt::Parsing
 
   sheet_error AfterSelectorError < Diagnostics::SyntaxError, found : String,
     message: "unexpected #{found} after the selector"
+  sheet_error AttributeDashesError < Diagnostics::SyntaxError,
+    message: "an attribute name joins its words with one '-', not '#{TokenParser::SEPARATOR}'"
   sheet_error BracketListError, message: "a list takes no brackets; separate its values with commas"
   sheet_error DeclarationOutsideRuleError < Diagnostics::SyntaxError, message: "a declaration goes in a rule's block"
   sheet_error DefaultAfterOrderError < Diagnostics::SyntaxError, message: "'!default' goes before the order"

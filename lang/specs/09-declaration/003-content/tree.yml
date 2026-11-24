@@ -5,8 +5,10 @@ expected:
     - id: Parent
       children: []
       note: sold
+      left: both
+      right: both
       texts:
         k: z
-        m: y
+        n: z
       tags:
       - id: new

@@ -15,7 +15,7 @@ module Ctt::Parsing
 
     def parse : Syntax::Declaration
       custom = cursor.current.kind.custom_property?
-      property = custom ? cursor.advance : @parsers.token.name
+      property = custom ? cursor.advance : @parsers.token.attribute_name(@parsers.token.name)
 
       cursor.expect_assignment
       return parse_node(property.text, property) if !custom && node_ahead?

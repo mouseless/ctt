@@ -4,4 +4,10 @@ expected:
   line: 19
   column: 23
   severity: warning
-  message: "reads 'name', which main.ctts:21:3 edits later at the same order; give one of them an order to say which runs first"
+  message: "reads 'name', which main.ctts:22:3 edits later at the same order; give one of them an order to say which runs first"
+- code: reads-later
+  file: main.ctts
+  line: 20
+  column: 24
+  severity: warning
+  message: "reads '--name', which main.ctts:23:3 sets later at the same order; give one of them an order to say which runs first"

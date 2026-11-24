@@ -114,7 +114,9 @@ node-type       ::= NAME ( schema-block | ";" ) ;
    a bare name is a node type defined elsewhere or another family, whose
    members count too. Families and node types share one namespace. */
 family          ::= NAME "family" ( "{" node-type* "}" | ";" ) ;
-/* A question mark after the type makes it optional. */
+/* A question mark after the type makes it optional. An attribute's NAME joins
+   its words with `-` only, here and wherever it's named: `--` is kept as the
+   separator of a nested node type's name. */
 attribute       ::= NAME ":" WS attribute-type [ "?" | collection ] ";" ;
 /* `*` makes a list, `#` a hash. */
 collection      ::= "*" | "#" ;
@@ -208,10 +210,10 @@ complex-selector ::= [ ">" ] compound-selector ( combinator compound-selector )*
 combinator      ::= WS | [ WS ] ( ">" | "->" | "~" ) [ WS ] ;
 
 /* A compound selector is never empty. Its type selector, a NAME, names a node
-   type, or a family, as `:is()` of its members; left out, it is `*`, the
-   universal selector. `&` stands in one
+   type, or a family, as `:is()` of its members; `cttl` names the root node's;
+   left out, it is `*`, the universal selector. `&` stands in one
    compound selector of a complex selector at most. */
-compound-selector ::= ( ( NAME | "*" ) [ "&" ] | "&" ) subtype-selector* [ pseudo-node ]
+compound-selector ::= ( ( NAME | "*" | "cttl" ) [ "&" ] | "&" ) subtype-selector* [ pseudo-node ]
                     | subtype-selector+ [ pseudo-node ]
                     | pseudo-node ;
 
@@ -303,7 +305,7 @@ content         ::= "content" "(" ")" ;
 /* `item()` reads the item a `sort()` key is on. */
 item-of         ::= "item" "(" ")" ;
 /* `key()` reads a hash entry's key or a node's ID, `value()` a hash entry's
-   value. */
+   value or the node itself. */
 key             ::= "key" "(" value ")" ;
 value-of        ::= "value" "(" value ")" ;
 
@@ -340,7 +342,7 @@ sort            ::= "sort" "(" value "," value ")" ;
    `order\.line`. Backticks write a name exactly as the tree does, never a
    keyword: `` `OrderLine` ``, `` `List<T>` ``. */
 NAME            ::= ( "a-z" | ESCAPED ) ( "a-z0-9" | ESCAPED )*
-                    ( ( "-" | "--" ) ( "a-z0-9" | ESCAPED )+ )*
+                    ( ( "-" | "--" ) ( "a-z" | ESCAPED ) ( "a-z0-9" | ESCAPED )* )*
                   | "`" "any but backtick or line end"+ "`" ;
 ESCAPED         ::= "backslash" "any but line end" ;
 /* A custom property, as in CSS: `--base-namespace`. */

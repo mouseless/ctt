@@ -96,9 +96,11 @@ page-title::actions(:method) { content: button; }  /* positions holding a method
 input::content { content: textarea; }              /* input { content: textarea; } */
 ```
 
-On the source, `::x { content: ...; }` is `x: ...;`: `empty` clears it, and a
-node is added as any declaration adds one. [`content()`](function.md#content)
-there reads the place's own content, so only a function of it changes anything:
+On the source, `::x { content: ...; }` is `x: ...;`: `empty` clears it, a node
+is added as any declaration adds one, and a hash's entry given a new key is
+replaced by it, or dropped when given no value, as `none` drops it.
+[`content()`](function.md#content) there reads the place's own content, so only
+a function of it changes anything:
 
 ```css
 @source {
@@ -106,7 +108,15 @@ there reads the place's own content, so only a function of it changes anything:
   class::methods { content: method { ... }; }                       /* class { methods: method { ... }; } */
   locale::texts > * { content: key(content()) title(content()); }   /* each text in title case */
   locale::texts > * { content: content(); }                         /* changes nothing */
+  locale::texts > #hi { content: "hello" content(); }               /* hi replaced by hello */
+  locale::texts > #old { content: "old" attr(note); }               /* note unset: old dropped */
 }
+```
+
+A selector list naming several places gives each its own:
+
+```css
+class::note, class::title { content: "sold"; }   /* class { note: "sold"; title: "sold"; } */
 ```
 
 ## Values

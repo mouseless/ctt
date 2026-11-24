@@ -84,6 +84,8 @@ module Ctt::Output
         @json.field("rule") do
           if rule = entry.rule
             rule_json(rule, entry.order.to_s)
+          elsif at = entry.config
+            setting_json(at)
           else
             @json.null
           end
@@ -110,6 +112,18 @@ module Ctt::Output
         @json.field "order", order
         @json.field "selectors", rule.selectors.map(&.text)
         @json.field "reason", rule.reason
+      end
+    end
+
+    private def setting_json(at : Position) : Nil
+      @json.object do
+        @json.field "file", at.file
+        @json.field "line", at.line
+        @json.field "column", at.column
+        @json.field "order", AnswerText::MARK_INIT
+        @json.field "selectors", [AnswerText::CONFIG]
+        @json.field "setting", true
+        @json.field "reason", nil
       end
     end
 

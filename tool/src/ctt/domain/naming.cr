@@ -19,9 +19,9 @@ module Ctt::Domain
     end
 
     def self.key(name : String) : String
-      return "--#{name.delete('-').downcase}" if name.starts_with?("--")
+      return name if name.starts_with?("--")
 
-      name.delete('-').downcase
+      kebab(name)
     end
 
     def self.same?(name : String, other : String) : Bool

@@ -1,0 +1,21 @@
+/* CASE: `value()` gives a hash entry's value or the node itself. */
+
+@import source schema "../../source.schema.json";
+
+@source schema {
+  parent {
+    self: ref(parent)?;
+    swapped: string#;
+  }
+}
+
+@source tree {
+  "parents": [
+    { "id": "Parent", "swapped": { "a": "b" } }
+  ]
+}
+
+@source {
+  parent { self: value(content()); }                                    /* the node itself, into a ref */
+  parent::swapped > * { content: value(content()) value(content()); }   /* a: b becomes b: b */
+}

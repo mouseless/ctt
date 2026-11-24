@@ -80,7 +80,7 @@ describe "cttt --format" do
   end
 
   it "puts every error in the JSON document" do
-    cwd = CLI_FIXTURES / "10-function" / "902-remove-errors"
+    cwd = CLI_FIXTURES / "10-function" / "928-remove-errors"
 
     actual = cli(["--format", "json"], cwd)
 

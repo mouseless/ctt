@@ -1,11 +1,11 @@
-/* CASE: A name takes digit-led words, escaped characters and `any`. */
+/* CASE: A name takes digits inside words, escaped characters and `any`. */
 
 @source schema {
   parents: parent*;
 
   parent {
     id: string;
-    h1--level-3: string?;
+    h1-level3: string?;
     flag: boolean?;
     any: string?;
   }
@@ -20,8 +20,8 @@
 }
 
 @source {
-  parent#item-2 { h1--level-3: "x"; }   /* Item2, and an attribute with digits */
-  parent#item-2 { any: "y"; }           /* an attribute named any */
-  parent#order\#line { flag: true; }    /* Order#Line */
-  parent#\.hidden { flag: false; }      /* .hidden, escaped first */
+  parent#item2 { h1-level3: "x"; }    /* Item2, and an attribute with digits */
+  parent#item2 { any: "y"; }          /* an attribute named any */
+  parent#order\#line { flag: true; }  /* Order#Line */
+  parent#\.hidden { flag: false; }    /* .hidden, escaped first */
 }

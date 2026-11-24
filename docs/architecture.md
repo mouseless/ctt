@@ -141,11 +141,11 @@ class#order { note: "sold"; }   ─▶   Step: edit note on what class#order fin
 ```
 
 A source rule on `::x` giving `content` compiles as a rule on its owner giving
-`x`, and one on a hash's entries runs once per entry, each rewritten from its
-key and value. A step edits a field, gives a mark, builds a child node, or links
-refs. A value a call gives, `attr()` or `keys()`, alone or in a hash's entry, is
-read on each node when the step runs, as earlier steps left it, so the step
-holds the call, not a value.
+`x`, one per place a selector list names, and one on a hash's entries runs once
+per entry, each rewritten from its key and value. A step edits a field, gives a
+mark, builds a child node, or links refs. A value a call gives, `attr()` or
+`keys()`, alone or in a hash's entry, is read on each node when the step runs,
+as earlier steps left it, so the step holds the call, not a value.
 
 A custom property is a step of its own, in a phase before its tier's builds,
 keeping its value on the node; `var()` reads it from the node, then up its

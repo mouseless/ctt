@@ -29,3 +29,33 @@
             selectors: ["parent"]
             reason: null
     hint: null
+- command: cttt inspect source 'child::--base'
+  match: exact
+  expected:
+  - target: source
+    selector: "child::--base"
+    id: false
+    misses: false
+    nodes:
+    - node: P/C
+      type: child
+      names:
+      - name: --base
+        has: true
+        declared: true
+        inherited-from: config
+        history:
+        - standing: true
+          action: edit
+          result: applied
+          value: Base
+          paths: [0]
+          rule:
+            file: main.ctts
+            line: 4
+            column: 3
+            order: "##INIT##"
+            selectors: ["@config"]
+            setting: true
+            reason: null
+    hint: null

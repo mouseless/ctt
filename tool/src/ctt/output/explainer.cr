@@ -164,7 +164,7 @@ module Ctt::Output
 
       setting = @customs[name]? || return NameAnswer.new(name, false, nil, [] of Line, true)
       value = Transforming::CustomProperties.json(setting.values).to_json
-      entry = Transforming::TraceEntry.new(Transforming::Trace::EDITED, name, nil, nil, [] of Int32, value,
+      entry = Transforming::TraceEntry.new(Transforming::Trace::EDITED, name, nil, nil, [0], value,
         config: setting.position)
 
       NameAnswer.new(name, true, nil, [HistoryLine.new(true, entry).as(Line)], true, from_config: true)

@@ -25,6 +25,11 @@ module Ctt::Transforming
     CODE = UnknownAttributeError::CODE
   end
 
+  sheet_error PlaceAttributeError < Diagnostics::SheetError, place : String, attribute : String,
+    message: "'::#{place}' has no attribute '#{attribute}', only '#{Places::CONTENT}'" do
+    CODE = UnknownAttributeError::CODE
+  end
+
   located_error DuplicateIdError, field : String, id : String, holder : String? = nil,
     message: DuplicateIdError.problem(field, id, holder) do
     def self.problem(field : String, id : String, holder : String?) : String

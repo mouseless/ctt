@@ -1,0 +1,17 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: Full
+      aliases: [a, b]
+      children:
+      - id: A
+        code: a1
+      - id: B
+        code: b1
+      firstAlias: a
+      fallback: a
+      firstCode: a1
+    - id: Empty
+      children: []
+      fallback: Empty

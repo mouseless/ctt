@@ -1,0 +1,12 @@
+/* CASE: `content()` giving the wrong thing fails. */
+
+@import source schema "../../source.schema.json";
+
+@source schema {
+  parent { note: string?; }
+}
+
+@source {
+  parent { note: content(); }                /* the node itself, where a string goes */
+  parent::children { content: content(); }   /* owned nodes: built or removed, never given */
+}

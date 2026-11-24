@@ -14,7 +14,7 @@ module Ctt::Domain
 
     NAME_NESTED = "--"
 
-    ROOT_NAME  = "(root)"
+    ROOT_NAME  = "cttl"
     ROOT_SHOWN = ":root"
 
     TYPE_NULL    = "null"

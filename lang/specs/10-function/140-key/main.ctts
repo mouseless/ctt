@@ -1,0 +1,21 @@
+/* CASE: `key()` gives a node's ID or a hash entry's key. */
+
+@import source schema "../../source.schema.json";
+
+@source schema {
+  parent {
+    id-copy: string?;
+    swapped: string#;
+  }
+}
+
+@source tree {
+  "parents": [
+    { "id": "Parent", "swapped": { "a": "b" } }
+  ]
+}
+
+@source {
+  parent { id-copy: key(content()); }                               /* the node's ID */
+  parent::swapped > * { content: key(content()) key(content()); }   /* a: b becomes a: a */
+}

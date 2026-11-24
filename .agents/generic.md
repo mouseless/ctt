@@ -23,7 +23,9 @@ Durable knowledge lives in four places, each holding a different kind of fact:
 
 Both hold actionable work only, never a changelog; refer to an item by its
 title, never a number. These are working files; never link them from a README or
-docs site.
+docs site. A task built is ticked (`[x]`) and the pick-up line moved in the same
+step, before reporting done: the user removes ticked tasks after review, and an
+unticked one looks unfinished.
 
 [ROADMAP.md](../ROADMAP.md) has a preamble (status, strategy), then items in
 working order, each group closed by the milestone it leads to; the first group
@@ -110,25 +112,52 @@ any review left open.
   re-propose what's settled.
 - **"What do you think" or "first give me..." means propose and stop;** act only
   after the answer.
-- **Short replies:** a few lines, one example at most, then stop; no option
-  tables, recaps or cost paragraphs unless asked. Do what is clear and say so in
-  a line. A done note is one line or nothing, never a list of what changed;
-  reply only with what needs the user's decision.
+- **Short replies, a hard rule:** about five lines of prose and one small sample
+  at most, every line hard-wrapped at 80 columns, then stop; no option tables,
+  recaps, cost paragraphs or numbered lists of open points unless asked. Do what
+  is clear and say so in a line. A done note is one line or nothing, never a
+  list of what changed; reply only with what needs the user's decision.
+- **Plain English:** short sentences in everyday words, no stacked clauses or
+  set phrasing. Open with the context, what the reply is about, as the user may
+  not have it: "Testing `select(:root ...)` needed a case.", never "I didn't
+  make a new case" or "Next is where I put ...".
 - **Ask only a real choice,** one with an alternative the user may pick, and
   only when truly blocked: no closing "should I...?" or "which one?". With no
   alternative, do it and say so.
 - **One point per message,** in plain sentences: no bold labels, nested bullets
-  or headings. In a design talk, ask one plain question at a time, about the
-  sample, not the mechanism. Asked what's open, the whole list is that one point
-  (see "Gaps and decisions"). A plain "ok" acknowledges; "next", "cont" or "go"
-  is the go-ahead. When work comes in bulks, stop after each for review.
+  or headings. Asked what's open, the whole list is that one point (see "Gaps
+  and decisions"). A plain "ok" acknowledges; "next", "cont" or "go" is the
+  go-ahead. When work comes in bulks, stop after each for review.
+- **Design talk weighs, never pushes:** lay out what each option gives and
+  costs, evenly; explore an alternative the user floats on its own merits first;
+  give no verdict or lean unless asked, and never close with a question.
+- **Planning is not editing:** while a change is being worked out, touch no repo
+  file, [PLAN.md](../PLAN.md) and [ROADMAP.md](../ROADMAP.md) included. An
+  agreeable remark is not a decision, and "so?", "yes" or "ok" is not a go: when
+  a point settles, say in a line what the write would be and wait for "write
+  it", "go" or "do it"; never mark anything decided on your own.
+- **Keep the whole in view:** designing toward a use case, first fix one
+  end-to-end sample, its input and output, as the frame. Every local design
+  shows as a change to it, judged by whether it makes the sample run, and a gap
+  counts only if the sample hits it; never explore a piece on its own.
+- **Settle, don't reopen:** when the user proposes a fix for an open point, take
+  the reading that makes the sample work, apply it, and close the point in a
+  line; never answer a fix with a new problem. Count an issue once: a shortcut
+  is one issue, not one per place it covers.
+- **Review one at a time:** reviewing [PLAN.md](../PLAN.md),
+  [ROADMAP.md](../ROADMAP.md) or a list of calls, go in file order, one change
+  per message as a small diff or sample, and wait: "ok" applies it, "next" moves
+  on; never skip ahead or fold two into one. A call made without the user shows
+  what was chosen, instead of what, and where it shows; once settled it leaves
+  [PLAN.md](../PLAN.md). An instruction ("separate them") is done, then reported
+  in a line, never re-answered as a question.
 - **Show, don't tell:** settle a finding or a design point with a small code
   sample, the input and what it gives, and a line or two of prose at most.
 - **Split, don't cut:** split a paragraph grown too long; shorten it only when
   every fact it states stays.
 - **Explain before naming:** before offering names for something, say plainly
-  what it stands for, with a sample from the repo, then a few options and a
-  recommendation. No word with two meanings in the language or the docs.
+  what it stands for, with a sample from the repo, then a few options, weighed
+  evenly. No word with two meanings in the language or the docs.
 - **Move, then rewrite:** a file both moved and rewritten goes in two steps, the
   pure move first (git pairs it as a rename), then stop for the user to stage
   it, then the rewrite. Say "renamed only; stage it and I'll rewrite".
@@ -159,7 +188,12 @@ A design item's tasks are gaps, taken top to bottom, one at a time.
 
 - A gap is a kind, not an instance: before speccing one, lay out every shape it
   takes (each filter, each depth, a list) and spec them together. Report every
-  gap found, however often.
+  gap found that passes the judgement below, however often.
+- Judge a gap before raising it: a real case (a fixture, a real sheet or
+  command) or the spec's own text hits it, it does harm when hit (a wrong
+  answer, a silent pass, a crash), and fixing it makes sense. Drop the rest
+  silently, a speculative or rare cosmetic edge included; rank what's raised by
+  harm, never a trivial slip beside a structural problem.
 - A gap closes with a decision: it leaves the gap list, and its decisions become
   tasks under Built now (changing what's built: spec and code) or Spec now,
   built later (spec only, the code coming with the ROADMAP item named). Split

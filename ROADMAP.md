@@ -109,7 +109,7 @@ Build `rel()` and `opposite()` and test every source rule with real runs.
   ([cross-link.md](lang/cross-link.md#reading)), and `:rel()`
   ([selector.md](lang/selector.md)); `attr()` giving the far node, or a list,
   as a ref's, `attr(id of attr(label))`, with its case beside
-  `10-function/011-attr-of`
+  `10-function/111-attr-of`
 - `label`, `id-property` and `initializer` are attributes in baked, but the
   coverage sheets reach them as roles, so the node playing the part needs no
   selecting: one-way relations, as its `abstractions.ctts` declares them
@@ -437,6 +437,32 @@ attributes (`ui-route`'s `path` and `title`) under it? Not needed yet.
 `!override` overuse); a diff between two rule sets; a rule's reason (its
 comment) in every message about it. `--format` to format the `.ctts` files like
 a css file (will reuse whatever already exists)
+
+## ctt: XML Trees
+
+A tree written as XML, in the shape selectors see it: a node is an element
+named after its node type, a primitive an XML attribute, and an attribute
+holding nodes, a single child node or a list alike, an `<attr #name>` element
+around them, which `>` steps through as it does a place (`class > method`):
+
+```xml
+<cttl note="top">
+  <attr #classes>
+    <class id="Order" entity="true">
+      <attr #ui-route>
+        <ui-route path="/orders"/>
+      </attr>
+      <attr #methods>
+        <method id="Cancel"/>
+        <method id="Delete" dangerous="true"/>
+      </attr>
+    </class>
+  </attr>
+</cttl>
+```
+
+`#name` is HTML, as Vue's `<template #slot>` is, not strict XML. Not settled:
+where it's used (import, export, inspect).
 
 ---
 

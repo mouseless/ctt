@@ -323,20 +323,23 @@ Rename one of them.
 
 ## `fill-outside-map`
 
-A source or target rule giving existing nodes, a `select()`'s or an `attr()`'s,
-to an attribute that owns child nodes, as the rules are checked. Rules build
-child nodes; only a [map rule](target.md#map-rules) fills an attribute with
-nodes found elsewhere.
+A source or target rule giving existing nodes, a `select()`'s, an `attr()`'s or
+a `content()`'s, to an attribute that owns child nodes, as the rules are
+checked. Rules build child nodes or remove them; only a [map
+rule](target.md#map-rules) fills an attribute with nodes found elsewhere.
 
 ```css
 class#invoice { methods: select(:root class#order > method); }
+class::methods { content: content(); }
 ```
 
 ```text
 main.ctts:1:26: error: 'methods' builds its methods; select() gives existing ones [fill-outside-map]
+main.ctts:2:27: error: 'methods' builds its methods; content() gives existing ones [fill-outside-map]
 ```
 
-Point at them with a [ref](cross-link.md#references):
+Point at them with a [ref](cross-link.md#references), and drop a rule giving a
+place its own nodes, which changes nothing:
 
 ```css
 @source schema { class { approvals: ref(method)*; } }
@@ -758,13 +761,17 @@ A warning, as the rule never sees the value, when a rule reads:
 
 - a mark or a child node that a rule at the same order builds later
 - an attribute that one edits later
+- a custom property that one sets later
 
 So is a build, or a custom property, reading an attribute that a configure in
-its tier edits, since configures run after the tier's builds.
+its tier edits, since configures run after the tier's builds, and a custom
+property reading a mark or a child node its tier builds, since it's set before
+them.
 
-It points at the selector, an [`attr()`](function.md#attr)'s attribute, or a
-custom property's value, and names the rule giving the value, a block's by its
-`{`. A [`select()`](function.md#select) never warns, on purpose.
+It points at the selector, an [`attr()`](function.md#attr)'s attribute, a
+[`var()`](function.md#var)'s name, or a custom property's value, and names the
+rule giving the value, a block's by its `{`. A [`select()`](function.md#select)
+never warns, on purpose.
 
 ```css
 @source {
@@ -774,6 +781,10 @@ custom property's value, and names the rule giving the value, a block's by its
   class ui-route[path="orders"] { primary: auto; }
   class { title: attr(note); }
   class { note: "shipped"; }
+  class { --kind: attr(note); }
+  class { --title: var(--name); }
+  class { --name: "Order"; }
+  class { --is-entity: attr(entity); }
 }
 ```
 
@@ -781,11 +792,14 @@ custom property's value, and names the rule giving the value, a block's by its
 main.ctts:2:8: warning: reads '.entity', which main.ctts:3:3 marks later at the same order; give one of them an order to say which runs first [reads-later]
 main.ctts:5:17: warning: reads 'path', which main.ctts:4:27 edits after this build, in the configure phase; build it in a later tier [reads-later]
 main.ctts:6:23: warning: reads 'note', which main.ctts:7:3 edits later at the same order; give one of them an order to say which runs first [reads-later]
+main.ctts:8:24: warning: reads 'note', which main.ctts:7:3 edits after this custom property, in the configure phase; set it in a later tier [reads-later]
+main.ctts:9:24: warning: reads '--name', which main.ctts:10:3 sets later at the same order; give one of them an order to say which runs first [reads-later]
+main.ctts:11:29: warning: reads 'entity', which main.ctts:3:3 marks after this custom property, in the build phase; set it in a later tier [reads-later]
 ```
 
 Give the reading rule a later order to see the write, or an earlier one when
-reading first is the intent; for a build reading a configure, a later tier
-([Layer](layer.md#run-flow)):
+reading first is the intent; for a build or a custom property reading a
+configure, a later tier ([Layer](layer.md#run-flow)):
 
 ```css
 @layer { tier { derived { index: after(main); } } }
@@ -797,6 +811,10 @@ reading first is the intent; for a build reading a configure, a later tier
   class ui-route[path="orders"] !derived { primary: auto; }
   class !+10 { title: attr(note); }
   class { note: "shipped"; }
+  class !derived { --kind: attr(note); }
+  class !+10 { --title: var(--name); }
+  class { --name: "Order"; }
+  class !derived { --is-entity: attr(entity); }
 }
 ```
 
@@ -986,6 +1004,8 @@ sheet: the errors before it stand, and nothing it leaves open is one.
   class. entity { dangerous: auto; }
   class { ui-route.path: "x"; }
   class::methods.initializer { dangerous: auto; }
+  class { title--text: "x"; }
+  class::--page { content: "x"; }
   class {
 }
 ```
@@ -1009,6 +1029,8 @@ main.ctts:15:3: error: a declaration goes in a rule's block [syntax-error]
 main.ctts:16:10: error: expected a name right after '.' [syntax-error]
 main.ctts:17:19: error: expected ':', found '.' [syntax-error]
 main.ctts:18:17: error: expected '{', found '.' [syntax-error]
+main.ctts:19:11: error: an attribute name joins its words with one '-', not '--' [syntax-error]
+main.ctts:20:10: error: expected an attribute's name after '::', found '--page' [syntax-error]
 ```
 
 Write what the message expects where it points:
@@ -1032,6 +1054,8 @@ Write what the message expects where it points:
   class.entity { dangerous: auto; }
   class { ui-route: { path: "x"; } }
   class > method.initializer { dangerous: auto; }
+  class { title-text: "x"; }
+  class { --page: "x"; }
   class {}
 }
 ```
@@ -1172,10 +1196,10 @@ locale { texts: attr(id) "Ligne"; }
 
 ## `unexpected-character`
 
-A character the language has no use for, e.g. `'`, an uppercase letter in a
-name outside backticks, or a `-` starting a name, as in `-flag`. It ends its
-sheet, as an unclosed string or comment does: the errors before it stand, and
-nothing it leaves open is one.
+A character the language has no use for, e.g. `'`, an uppercase letter in a name
+outside backticks, a `-` starting a name, as in `-flag`, or a digit starting a
+word of one, as in `item-2`. It ends its sheet, as an unclosed string or comment
+does: the errors before it stand, and nothing it leaves open is one.
 
 ```css
 class { title: 'Order'; }
@@ -1199,6 +1223,8 @@ selector or an `attr()` on a shadow attribute, the [parent](tree.md#parent) or a
 generated [ID](tree.md#id); on a target, a selector is checked against its
 source's type.
 
+A rule ending on a place, `::x`, has `content` only.
+
 A selector naming no type, `#order` or `*`, skips the nodes lacking it instead,
 though a step's attribute, or an `attr()`'s, must be some node type's.
 
@@ -1211,6 +1237,7 @@ class::ui-rout > * { path: "orders"; }
 *::ui-rout > * { path: "orders"; }
 class { title: attr(nmae); }
 #order { abstrct: true; }
+class::note { title: "x"; }
 ```
 
 ```text
@@ -1219,6 +1246,7 @@ main.ctts:2:6: error: class has no attribute 'ui-rout'; did you mean 'ui-route'?
 main.ctts:3:2: error: no node type has an attribute 'ui-rout'; did you mean 'ui-route'? [unknown-attribute]
 main.ctts:4:21: error: class has no attribute 'nmae'; did you mean 'name'? [unknown-attribute]
 main.ctts:5:10: error: none of the nodes '#order' hits has 'abstrct' [unknown-attribute]
+main.ctts:6:15: error: '::note' has no attribute 'title', only 'content' [unknown-attribute]
 ```
 
 Correct the spelling, or declare the attribute in the node type's
@@ -1230,6 +1258,7 @@ class::ui-route > * { path: "orders"; }
 *::ui-route > * { path: "orders"; }
 class { title: attr(name); }
 #order { abstract: true; }
+class::note { content: "x"; }
 ```
 
 ## `unknown-name`

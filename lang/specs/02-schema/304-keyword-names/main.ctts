@@ -7,10 +7,12 @@
     id: string;
     held: `string`?;   /* the node type string, not the primitive */
     kept: `none`?;
+    named: `cttl`?;
   }
 
   `string` { text: string?; }
   `none` { text: string?; }
+  `cttl` { text: string?; }
 }
 
 @source tree {
@@ -23,5 +25,8 @@
   parent {
     held: `string`;   /* an empty string node */
     kept: `none`;     /* an empty none node, not a removal */
+    named: `cttl`;    /* a cttl node, not the root */
   }
+
+  `cttl` { text: "own"; }   /* the node type cttl, never the root */
 }

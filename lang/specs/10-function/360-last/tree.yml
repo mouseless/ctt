@@ -9,15 +9,9 @@ expected:
         m: y
       children:
       - id: A
-        code: a1
       - id: B
-        code: b1
-      firstAlias: a
       lastAlias: b
-      fallback: a
-      firstCode: a1
       lastChild: Full/B
       lastText: y
     - id: Empty
       children: []
-      fallback: Empty

@@ -81,9 +81,9 @@ The `locale` node type, in a [schema file](schema.md#json-schema):
 ```
 
 The tree stores each attribute under its key, and leaves out one given `none`. A
-rule writes a key in kebab case, found as [names](selector.md) are, case aside
-and dashes dropped. A block's `ui-data` is the key `uiData`, as a file writes
-it, so the two merge.
+rule writes a key in kebab case, found as [names](selector.md) are: the key in
+kebab case. A block's `ui-data` is the key `uiData`, as a file writes it, so the
+two merge.
 
 ## Optional
 

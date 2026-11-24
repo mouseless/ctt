@@ -11,3 +11,7 @@ expected:
   line: 8
   column: 12
   message: "expected a name right after '::'"
+- code: syntax-error
+  line: 9
+  column: 11
+  message: "expected an attribute's name after '::', found '--page'"

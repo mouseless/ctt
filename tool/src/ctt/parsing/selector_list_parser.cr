@@ -10,11 +10,15 @@ module Ctt::Parsing
       TokenKind::Arrow   => Syntax::Cross.new.as(Syntax::Combinator),
     }
 
+    @custom_places = false
+
     def parse : Array(Syntax::Selector)
+      @custom_places = false
       cursor.separated { parse_complex_selector }
     end
 
     def parse_alone : Syntax::Selector
+      @custom_places = true
       selector = parse_complex_selector
       raise AfterSelectorError.new(cursor.current.position, cursor.describe(cursor.current)) unless cursor.at_end?
 
@@ -58,7 +62,7 @@ module Ctt::Parsing
       end
 
       simple_selectors = [] of Selectors::SimpleSelector
-      simple_selectors << Selectors::TypeSelector.new(type.text, type.position) if type && type.kind.name?
+      simple_selectors << type_selector(type) if type && type.kind.name?
       while @parsers.subtype_selector.start?
         break if cursor.current.spaced && (type || ampersand || !simple_selectors.empty?)
 
@@ -74,10 +78,20 @@ module Ctt::Parsing
       Syntax::Compound.new(simple_selectors, start.position, pseudo_node, combinator, ampersand)
     end
 
+    private def type_selector(type : Token) : Selectors::SimpleSelector
+      return Selectors::RootSelector.new(type.text, type.position) if type.keyword == Domain::Schema::ROOT_NAME
+
+      Selectors::TypeSelector.new(type.text, type.position)
+    end
+
     private def parse_pseudo_node : Syntax::PseudoNode
       marker = cursor.advance
       custom = cursor.attached?(TokenKind::CustomProperty)
-      name = custom ? cursor.advance : @parsers.token.attached_name(marker)
+      if custom && !@custom_places
+        raise ExpectedError.new(cursor.current.position, "an attribute's name after '::'", "'#{cursor.current.text}'")
+      end
+
+      name = custom ? cursor.advance : @parsers.token.attribute_name(@parsers.token.attached_name(marker))
       if cursor.attached?(TokenKind::LeftParen)
         raise Diagnostics::NotSupportedError.new(marker.position, "::#{name.text}(…)")
       end

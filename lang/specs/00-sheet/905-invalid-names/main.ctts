@@ -1,7 +1,9 @@
-/* CASE: A name not in kebab-case fails. */
+/* CASE: A name not in kebab-case, or an attribute's with `--`, fails. */
 
 @import source schema "../../source.schema.json";
 
 @require "./sheets/upper";
 @require "./sheets/dashes";
 @require "./sheets/digit";
+@require "./sheets/digit-word";
+@require "./sheets/attribute-dashes";

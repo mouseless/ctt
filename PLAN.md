@@ -4,87 +4,15 @@ This week's items, in order: finishing the source tree, then the target tree,
 before the rest of [ROADMAP.md](ROADMAP.md); the first is in progress, the rest
 planned when they start.
 
-**Pick up here:** Parked 2026-11-24 on A. Next, ctt: Calls' judgement calls,
-reviewed with the user one at a time, each settled into the pages or PLAN;
-then its Closing tasks, top to bottom. No grammar probe ran at parking though
-built behaviour changed: it's a Closing task, and it spawns agents, so it waits
-for the user's go.
+**Pick up here:** The judgement calls are all reviewed and settled. Next, ctt:
+Calls' Closing tasks, top to bottom, starting with the agent docs gap, docs
+work. The grammar probe and the gate probes spawn agents, so each waits for the
+user's go.
 
 ## ctt: Calls
 
 Let calls hand nodes to each other, not only values, so a rule reads across the
 tree: a method reads its class's ID. The target builds on this.
-
-### Judgement calls
-
-Calls made without the user, for the review at the item's end, each with where
-it shows:
-
-- The root is a node of its own for rules and searches, holding the tree's top
-  JSON, its children the top-level nodes, but outside the node list, so `*`
-  never matches it and top-level nodes keep no owner: ref IDs and parents stay
-  as they are (`08-selector/013-root`).
-- Inspect names the root, which no page specs: its heading in text is `:root`,
-  and its `node` in JSON or YAML its ref ID, empty, as tree.md's ref IDs start
-  under `:root` (`08-selector/013-root`'s inspect ask).
-- The root's `type` in JSON or YAML is `(root)`, the schema's name for its root,
-  which no page names (`98-output/013-root`, a new layout case for the root's
-  heading, as the existing cases' sheets have no root attribute).
-- A node a rule builds on `:root` is a top-level node, its owner none, as the
-  tree's own top-level nodes are.
-- A search from `:root` went into `10-function/007-select-ampersand`, its CASE
-  widened to where `select()` starts, `&` or `:root`, as `select()` comes after
-  `08-selector`.
-- `parent:root` left `99-not-supported/080-selector-read` with no line of its
-  own elsewhere: it hits no node, `no-hit` as any rule matching nothing.
-- A rule on hash entries giving `content` a new key replaces the entry, rather
-  than adding one beside it as `texts: "Invoice" "Facture"` does; no page says
-  which, so no case gives a new key yet (`003-content` and `013` keep theirs).
-- `key()` of a value is `call-failed`, `'key()' takes a hash entry or a node,
-  not a string`, and `value()`'s `takes a hash entry` (`913-content-errors`).
-- A `::x` rule takes only `content` on the source; any other declaration there
-  stays `not-supported` as `::x` is today, no page saying what it means.
-- A rule on entries whose `content` gives no key or value, as `value()` of a
-  node does, writes nothing for that entry, dropping it; no case reaches it.
-- A call with no arguments, `content()`, parses with an empty argument list, as
-  `item()` will; before, only `select()` parsed so, by its own parser.
-- `content: content()` on a place owning child nodes, `parent::children` or a
-  hash of nodes' entries, is `fill-outside-map`, `content()` giving the place's
-  nodes as any call does, though declaration.md shows `content: content()` as
-  changing nothing; no page says which wins, and no case reaches it.
-- A selector list naming two places, `parent::flag, parent::children`, stays
-  not built, selector.md's warning and `081-selector-check` saying so: one
-  rule would give two attributes.
-- A custom property reading what its tier configures warns `reads-later` in
-  the build's words, adapted, which no page gives:
-  `reads 'rank', which main.ctts:22:3 edits after this custom property, in the
-  configure phase; set it in a later tier`
-  (`14-layer/011-reads-later-in-configure`).
-- A custom property's line in inspect shows its order as a configure's,
-  `M~B+0000`, though it has no phase, as inspect.md's sample has it.
-- `98-output/014-custom-property` checks `@config`'s answer, `inherited from
-  @config` and its `##INIT##` line, in text only: its YAML, the history entry
-  for a value `@config` sets, isn't specced beyond `inherited-from: config`.
-- A custom property's name keeps its `--` when names are compared, so `--rank`
-  and `rank` never meet, as every other name drops its dashes.
-- An `@config` list of several values, `--sizes: 5, 10;`, where one value goes
-  is a `type-mismatch` naming a list at the check, its size known there, while
-  a `select()`'s list meets the one-value rule as the rule runs
-  (`16-config/906-custom-property-errors`).
-- A custom property reading another that a rule sets later at the same order
-  reads none, with no warning, though inspect shows the later one inherited;
-  layer.md sorts custom properties by order, then where they're written, while
-  function.md's "as in CSS" suggests order wouldn't matter, and errors.md's
-  `reads-later` names no custom property read by another.
-- A rule on `::--x` stays not built, `081-selector-check` saying so: only
-  inspect takes `::--x`, and such a rule would set a name `var()` never knew.
-- Coverage: `model.ctts`'s `@config { --base-namespace: ...; }` is live; the
-  three `@config` blocks with `!default` wait for it, and
-  `initializable-via-method-name.ctts`'s route rule for a transient type.
-- A custom property reading a mark its own tier builds reads none, as layer.md
-  says, but whether it warns `reads-later` no page says: errors.md names only a
-  configure in its tier for a custom property. The code doesn't warn; no case
-  reaches it (`parent { entity: auto; }` with `parent { --e: attr(entity); }`).
 
 ### Closing
 

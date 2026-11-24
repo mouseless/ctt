@@ -1,0 +1,11 @@
+@source schema {
+  parent { title--text: string?; }   /* -- is a node type's separator */
+}
+
+@source {
+  parent { title--text: "x"; }               /* and so in a declaration */
+  parent[title--text] { flag: true; }        /* an attribute selector */
+  parent.title--text { flag: true; }         /* an extension selector */
+  parent::title--text { content: "x"; }      /* a place */
+  parent { flag: attr(title--text); }        /* attr() */
+}

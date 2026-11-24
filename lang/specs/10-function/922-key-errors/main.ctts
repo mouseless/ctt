@@ -1,0 +1,11 @@
+/* CASE: `key()` of neither an entry nor a node fails. */
+
+@import source schema "../../source.schema.json";
+
+@source schema {
+  parent { note: string?; }
+}
+
+@source {
+  parent { note: key("a"); }   /* a text: no key */
+}
