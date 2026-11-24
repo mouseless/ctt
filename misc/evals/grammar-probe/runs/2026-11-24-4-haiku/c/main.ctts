@@ -1,0 +1,17 @@
+@import source {
+  schema: "../../../source.schema.json";
+  tree: "../../../model.json";
+}
+
+@layer {
+  tier { derived { index: after(main); } }
+}
+
+// Every query page's updater methods become title-action buttons.
+@source {
+  page.query > title > actions > button { label: "x"; }
+}
+
+@source !derived {
+  page.query > title > actions > button[method] { variant: "danger"; }
+}

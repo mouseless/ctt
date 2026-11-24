@@ -1,0 +1,56 @@
+@config {
+  source-id: "name";
+  --app-title: "Baked";
+}
+
+@import source {
+  schema: "../../../source.schema.json";
+  tree: "../../../model.json";
+}
+
+@import source tree "../locales/locale.*.json" {
+  locales: match(1) { texts: content(); }
+}
+
+@export source tree "model.baked.json";
+
+@layer {
+  tier { derived { index: after(main); } }
+}
+
+@source schema {
+  locales: locale#;
+  locale {
+    name: string;
+    texts: string#;
+    codes: string*;
+    title: string?;
+  }
+  type {
+    display-name: string?;
+    label: string?;
+    default-sort: ref(property)?;
+    domain: mark?;
+    sales: mark?;
+  }
+}
+
+@source {
+  locale#tr { texts: "Order" "Sipariş"; }
+
+  type[name="OrderLine"] { display-name: "Order Line"; }
+
+  type { default-sort: first(select(> property)); }
+  type[properties[name="Name"]] { default-sort: first(select(> property[name="Name"])); }
+
+  type { domain: auto; }
+  type[name="Order"] { sales: auto; }
+  type[name="Reports"] { domain: none; }
+}
+
+@source !derived {
+  locale { codes: keys(attr(texts)); title: var(--app-title); }
+
+  type { label: attr(name); }
+  type[display-name] { label: attr(display-name); }
+}

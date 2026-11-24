@@ -1,0 +1,37 @@
+@layer {
+  tier { derived { index: after(main); } }
+}
+
+@source schema {
+  type {
+    entity: entity?;
+  }
+  entity {
+    route: string;
+    rank: number?;
+  }
+  method { dangerous: mark?; }
+  property { ui-description: mark?; }
+  parameter { ui-description: mark?; }
+}
+
+// Every type with properties is persisted, so it gets an entity.
+@source {
+  type.properties { entity: auto; }
+  type[name="Customer"] > entity { route: "customers"; }
+  type[name="Order"] > entity { route: "orders"; }
+  type[name="OrderLine"] > entity { route: "order-lines"; }
+
+  // Names starting with Order rank 1.
+  type[name^="Order"] > entity { rank: 1; }
+
+  // ui-description on every Description property, and on Approve and Cancel parameters.
+  property[name$="Description"] { ui-description: auto; }
+  method[name="Approve"] > parameter, method[name="Cancel"] > parameter { ui-description: auto; }
+}
+
+// Reads rank, a configured value, so it runs in the later tier.
+@source !derived {
+  // Deleting a ranked entity can't be undone.
+  type[entity[rank]] > method[name="Delete"] { dangerous: auto; }
+}

@@ -1,0 +1,64 @@
+@config { source-id: "name"; }
+
+@import source {
+  schema: "../../../source.schema.json";
+  tree: "../../../model.json";
+}
+
+/* each locale file, keyed by its language */
+@import source tree "../locales/locale.*.json" {
+  locales: match(1) { texts: content(); }
+}
+
+/* E's entities and dangerous marks */
+@require "../rules/base.ctts";
+
+@source schema {
+  locales: locale#;
+  locale {
+    name: string;
+    texts: string#;
+  }
+  method { updater: mark?; }
+}
+
+@source {
+  /* an entity's methods change it */
+  type.entity > method { updater: auto; }
+}
+
+@target schema {
+  pages: query-page*;
+  query-page { title: title; }
+  title {
+    text: string;
+    actions: button*;
+  }
+  button {
+    label: string;
+    variant: string?;
+  }
+}
+
+@layer {
+  level { theme { index: before(base); } }
+}
+
+@map {
+  /* a query page per entity */
+  :root { pages: select(type.entity); }
+
+  /* each updater is a button in the title's actions */
+  query-page title { actions: select(> method.updater); }
+}
+
+@target {
+  /* the theme's buttons are primary */
+  button !theme { variant: "primary"; }
+
+  /* a button reads as its method's name, title-cased, then localized */
+  button { label: title(attr(id)); }
+
+  /* a dangerous method's button warns, over the theme */
+  button.dangerous { variant: "danger"; }
+}

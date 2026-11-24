@@ -4,9 +4,9 @@ This week's items, in order: finishing the source tree, then the target tree,
 before the rest of [ROADMAP.md](ROADMAP.md); the first is in progress, the rest
 planned when they start.
 
-**Pick up here:** The second probe round's findings are fixed and cased. Next:
-ctt: Calls' Closing tasks, the grammar probe and the bench run; the grammar
-probe spawns agents, so it waits for the user's go.
+**Pick up here:** The grammar probe is done, three runs on 2026-11-24, the last
+29 of 29 at 37,095 net tokens. Next: ctt: Calls' last Closing task, the bench
+run.
 
 ## ctt: Calls
 
@@ -15,12 +15,11 @@ tree: a method reads its class's ID. The target builds on this.
 
 ### Closing
 
-- [ ] **Grammar probe:** a run per
+- [x] **Grammar probe:** a run per
   [its README](misc/evals/grammar-probe/README.md), as built behaviour changed
   (`select()` giving values, `attr()` with `of`, `first()`, `last()`,
   `fill-outside-map`); its gaps proposed for this item, its answer key brought
   up to date.
-  - improve tasks with new functionalities before run
 - [ ] **Bench run:** `make bench`, every bench, its row and a note in
   [speed.md](docs/speed.md) against the last full run (A-2026-11-23-2), the
   function refactor and the stepped search between them.

@@ -1,0 +1,45 @@
+@config { source-id: "name"; }
+
+@import source {
+  schema: "../../../source.schema.json";
+  tree: "../../../model.json";
+}
+
+@layer {
+  tier { theme { index: after(main); } }
+}
+
+@source schema {
+  method {
+    updater: mark?;
+    dangerous: mark?;
+  }
+}
+
+@source {
+  // every method changes state unless it deletes nothing to update; Delete is not an updater
+  method { updater: auto; }
+  method#delete { updater: none; }
+}
+
+// waits for: targets
+// @import target schema "./pages.schema.json";
+//
+// @map {
+//   // each query page's title lists its type's updater methods as actions
+//   query-page title { actions: select(method.updater); }
+// }
+//
+// @target {
+//   // an updater is a button, labelled by its name, title-cased and localized
+//   query-page title > button {
+//     component: button;
+//     label: localize(title(attr(id)));   /* localize() is not in help at all */
+//   }
+//   // theme default
+//   button !theme { variant: "primary"; }
+//   // dangerous wins over the theme
+//   button:method.dangerous { variant: "danger"; }
+// }
+
+@export source tree "c.baked.json";

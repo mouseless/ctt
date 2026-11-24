@@ -1,0 +1,61 @@
+@config {
+  source-id: "name";
+  --app-title: "Baked";
+}
+
+@import source {
+  schema: "../../../source.schema.json";
+  tree: "../../../model.json";
+}
+
+/* each locale file is one locale, keyed by its language */
+@import source tree "../locales/locale.*.json" {
+  locales: match(1) { texts: content(); }
+}
+
+@export source tree "model.baked.json";
+
+@layer {
+  tier { derived { index: after(main); } }
+}
+
+@source schema {
+  locales: locale#;
+  locale {
+    name: string;
+    texts: string#;
+    codes: string*;
+    title: string?;
+  }
+  type {
+    display-name: string?;
+    label: string?;
+    default-sort: ref(property)?;
+    tags: string*;
+  }
+}
+
+@source {
+  // the Turkish file lacks Order; it stays as it is
+  locale#tr { texts: "Order" "Sipariş"; }
+
+  /* every locale is titled after the app */
+  locale { title: var(--app-title); }
+
+  type#order-line { display-name: "Order Line"; }
+
+  /* sort by Name, else the first property, else nothing */
+  type { default-sort: first(select(> property#name), first(select(> property), none)); }
+
+  type { tags: "domain"; }
+  type#order { tags: append("sales"); }
+  type#reports { tags: remove("domain"); }
+}
+
+@source !derived {
+  /* codes follow the texts, the sheet's entries too */
+  locale { codes: keys(attr(texts)); }
+
+  /* a display name, else the name */
+  type { label: attr(display-name, attr(name)); }
+}

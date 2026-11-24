@@ -26,7 +26,8 @@ around any of it. No sample below, fenced as `cttl unbuilt`, runs today.
 - `:is()`, `:not()`, `:has()`, `:scope`, `~`.
 - `:first-child`, `:last-child`, `:only-child`, `:nth-child()`.
 - Relations, `class..label`, `:rel(label)`; positions, `class::keys()`.
-- On targets: `:target-is()`, `:target-not()`, `:method`, `:source-type()`.
+- On targets: `:target-is()`, `:target-not()`, `:source-type()`, and `:method`,
+  testing the source: `button:method.dangerous`.
 
 ## Declarations and functions
 

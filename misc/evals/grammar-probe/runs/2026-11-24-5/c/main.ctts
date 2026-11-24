@@ -1,0 +1,74 @@
+@config { source-id: "name"; }
+
+@import source {
+  schema: "../../../source.schema.json";
+  tree: "../../../model.json";
+}
+
+/* each locale file is one locale, keyed by its name: en, tr */
+@import source tree "../locales/locale.*.json" {
+  locales: match(1) { texts: content(); }
+}
+
+/* entity and dangerous come from task E's rules, unchanged */
+@require "../rules/base";
+
+@source schema {
+  locales: locale#;
+  locale {
+    name: string;
+    texts: string#;
+  }
+  method { updater: mark?; }
+}
+
+@source {
+  /* an entity's methods change it; a non-entity's, like Reports, only read */
+  type.entity > method { updater: auto; }
+}
+
+@export source tree "model.c.json";
+
+// waits for: targets
+// @target schema {
+//   pages: query-page*;
+//   query-page { title: title; }
+//   title {
+//     text: string;
+//     actions: button*;
+//   }
+//   button {
+//     label: string;
+//     variant: "primary" | "danger";   // waits for: enums
+//   }
+// }
+
+/* theme sits below base, so a base rule outranks a theme one */
+@layer {
+  level { theme { index: before(base); } }
+}
+
+// waits for: targets, functions
+// @map {
+//   /* a query page per entity */
+//   :root { pages: select(type.entity); }
+//
+//   /* the title's actions: a button per updater of the page's type */
+//   query-page title { actions: select(> method.updater); }
+// }
+
+// waits for: targets, functions, :method
+// @target {
+//   /* the theme's buttons are primary; base outranks theme */
+//   button !theme { variant: "primary"; }
+//
+//   /* a dangerous method's button is danger, over the theme */
+//   button:method.dangerous { variant: "danger"; }
+//
+//   /* labelled with its method's name, title-cased; the locales' texts
+//      translate it by that key */
+//   button { label: title(attr(name)); }
+// }
+
+// waits for: targets
+// @export target tree "pages.json";

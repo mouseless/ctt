@@ -1,0 +1,15 @@
+@config { source-id: "name"; }
+
+@import source {
+  schema: "../../../source.schema.json";
+  tree: "../../../model.json";
+}
+
+// Unbuilt today: targets, title(), localization. Kept so the intent is on record.
+@target {
+  query-page title > actions > button {
+    label: title(attr(name));
+    variant: "primary";
+  }
+  button:method.dangerous { variant: "danger" !+10; }
+}

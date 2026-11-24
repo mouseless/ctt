@@ -5,6 +5,7 @@
     name: string;
     texts: string#;
     codes: string*;
+    title: string?;
   }
 
   type {
@@ -25,6 +26,7 @@
   /* the Turkish file lacks it */
   locale#tr { texts: "Order" "Sipariş"; }
   locale { codes: keys(attr(texts)); }
+  locale { title: var(--app-title); }
 
   type#order-line { display-name: "Order Line"; }
   type { label: attr(display-name, attr(name)); }

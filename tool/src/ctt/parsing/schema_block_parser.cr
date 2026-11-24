@@ -28,6 +28,7 @@ module Ctt::Parsing
       recovery.statements(open) do
         name = @parsers.token.name
         refuse_family(name)
+        refuse_root(name)
         next node_types << parse_node_type(name) if cursor.current.kind.left_brace?
         next node_types << bare_node_type(name) if cursor.accept?(TokenKind::Semicolon)
 
@@ -41,6 +42,13 @@ module Ctt::Parsing
 
     private def parse_node_type(name : Token) : Syntax::SchemaNodeType
       Syntax::SchemaNodeType.new(name.text, name.position, parse, name.exact)
+    end
+
+    private def refuse_root(name : Token) : Nil
+      return if name.exact || name.text != Domain::Schema::ROOT_NAME
+      return unless cursor.current.kind.left_brace? || cursor.current.kind.semicolon?
+
+      raise RootBlockError.new(name.position)
     end
 
     private def refuse_family(name : Token) : Nil

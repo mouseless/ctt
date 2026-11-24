@@ -1,0 +1,32 @@
+@layer {
+  tier { derived { index: after(main); } }
+}
+
+@source schema {
+  type { entity: entity?; }
+  entity {
+    route: string;
+    rank: number?;
+  }
+  method { dangerous: mark?; }
+  property { ui-description: mark?; }
+  parameter { ui-description: mark?; }
+}
+
+@source {
+  // the persisted types
+  type#customer { entity: { route: "customers"; } }
+  type#order { entity: { route: "orders"; } }
+  type#order-line { entity: { route: "order-lines"; } }
+
+  // everything named Order* ranks first
+  type.entity[name^="Order"] > entity { rank: 1; }
+
+  property[name$="Description"] { ui-description: auto; }
+  method#approve > parameter, method#cancel > parameter { ui-description: auto; }
+}
+
+// reads rank, a configured value, so a later tier
+@source !derived {
+  type.entity([rank]) > method#delete { dangerous: auto; }
+}

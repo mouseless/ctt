@@ -1,4 +1,7 @@
-@config { source-id: "name"; }
+@config {
+  source-id: "name";
+  --app-title: "Baked";
+}
 
 @import source {
   schema: "../source.schema.json";

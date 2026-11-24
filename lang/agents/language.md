@@ -71,7 +71,8 @@ any conflict.
 ## Schema and tree
 
 A schema file's `$defs` are node types, kebab-cased (`UIData` is `ui-data`); its
-root properties are the root's attributes. An array of `$ref`s holds child
+root properties are the root's attributes, as a schema block's top level is:
+`cttl { ... }` there is a `syntax-error`. An array of `$ref`s holds child
 nodes; a `$ref` to `#/$defs/$Ref` with a `$type` is a ref, to `$Mark` a mark.
 `default` fills in a required attribute. `cttt inspect source '*'` lists every
 node with its type.
@@ -103,8 +104,9 @@ node with its type.
   read-only, `id-edited`. A ref ID joins ancestors' IDs: `Order/Cancel`.
 - A node without one gets `x` and 16 hex digits, by its place; messages shorten
   it, `Order/xd70be5`.
-- A node's parent is a shadow attribute named after its type:
-  `parameter[method#approve]`. Only `->` walks it:
+- A node's parent is a shadow attribute named after its type, an inline type's
+  by its last word: `parameter[method#approve]`,
+  `data-table--column--cell[column]`. Only `->` walks it:
   `parameter::method -> method`; `parameter::method parameter` matches nothing.
 - Loading: an undeclared attribute is dropped, `null` is missing, a dangling ref
   dropped; a wrong type is `type-mismatch`, no schema `missing-schema`, one ID
@@ -127,7 +129,8 @@ node with its type.
 | `[owner.entity]`, `[owner[rank]]` | across a ref, a child node or the parent        |
 | `parameter[method[type#order]]`   | brackets nest: its method's parent              |
 | `a b`                             | `b` at any depth under `a`                      |
-| `a > b`, `::x > *`                | one step to a child node                        |
+| `a > b`, `::x > *`                | one step to a child node; `> *` from a node     |
+|                                   | reaches its hashes' entries too                 |
 | `a::x -> b`                       | one step across a ref, or to the parent         |
 | `::texts > #key`, `> #key`        | a hash's entry by its key                       |
 | `a, b`                            | either                                          |
@@ -152,14 +155,15 @@ fails every matcher.
 | `copy: attr(name, "none");`            | the attribute, or the fallback             |
 | `sort-by: first(select(property#id));` | a ref to a node                            |
 
-- A rule naming no type gives only to node types having the attribute. A nested
+- A rule naming no type gives only to node types having the attribute:
+  `type > * { content: ...; }` gives the entries, not the child nodes. A nested
   rule selects from its parent's node, a block's from the node it builds.
 - A `{ ... }` on an existing child node renews it in the build phase, dropping
   all but its ID; configure values come after; selecting the node edits it
   instead.
 - Commas make a list, no brackets (`bracket-list`); `auto`, `none`, `empty` and
-  a call stand alone. Two strings side by side are a hash entry, never joined:
-  `concat()` joins. A `'` is `unexpected-character`.
+  a call stand alone. Two strings side by side are a hash entry, never joined.
+  A `'` is `unexpected-character`.
 - An ID in a block is `id-edited`; a key on a type with no ID `generated-id`.
 - A wrong type is `type-mismatch`, `rank: "1";` on a number; several values on a
   single attribute `too-many-values`.
@@ -185,6 +189,8 @@ fails every matcher.
   type { labels: "short" "S"; }
   type::labels > * { content: key(content()) value(content()); }   /* each entry rewritten */
   type { label: select(::labels > #short); }             /* an entry's value, "S" */
+  type { copy: key(first(select(::labels > #short))); }  /* the entry whole: "short" */
+  type { labels: select(::labels > *); }                 /* entries where entries go */
   type::label { content: "L"; }                          /* is type { label: "L"; } */
   type { names: select(> method::id); }                  /* values; a node lacking id gives none */
   type { names: remove(select(> method#delete::id)); }   /* taken out */
@@ -213,8 +219,9 @@ fails every matcher.
   attribute, `type-mismatch`, `@config`'s at the check, a rule's at the run.
 - A list where one value goes gives its one item, none when empty, more
   `too-many-values`; `first(list, default)` and `last(list, default)` give
-  the default.
-- A wrong argument count or type is `call-failed`.
+  the default, `none` too.
+- Arguments take commas, `attr(name "x")` a `syntax-error`; a wrong argument
+  count or type is `call-failed`.
 
 ## Export
 
@@ -250,7 +257,8 @@ offset, then require order and line. Built in: tier `main`, level `base`.
   everything inside: a tier, a level, an offset, each optional, in that order,
   else `invalid-order`. Two tiers is `invalid-order`. Offsets: `+10`, `min`,
   `max`, `max-5`, within ±5000. `!global max-5` ignores the rest and takes an
-  anchor.
+  anchor, `!global +5` a `syntax-error`; an order inside it is global too,
+  `!+5` there `invalid-order`.
 - `index: first | last | after(x) | before(x) | 2;` places a layer.
 - On equal orders, the later sheet, then the later line wins.
 - `!optional` goes after the selectors, before the order: the rule may hit no

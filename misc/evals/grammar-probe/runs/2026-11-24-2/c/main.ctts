@@ -1,0 +1,81 @@
+@config { source-id: "name"; }
+
+@import source {
+  schema: "../../../source.schema.json";
+  tree: "../../../model.json";
+}
+
+/* each locale file is a locale, keyed by its language */
+@import source tree "../locales/locale.*.json" {
+  locales: match(1) { texts: content(); }
+}
+
+// waits for: targets
+// @import target schema "./pages.schema.json";
+
+@source schema {
+  locales: locale#;
+  locale {
+    name: string;
+    texts: string#;
+  }
+  type { entity: mark?; }
+  method {
+    updater: mark?;
+    dangerous: mark?;
+  }
+}
+
+// waits for: targets
+// @target schema {
+//   query-page { title: page-title; }
+//   page-title { actions: button*; }
+//   button {
+//     label: string;
+//     variant: string?;
+//   }
+// }
+
+@layer {
+  tier { theme { index: after(main); } }
+  level { override { index: last; } }
+}
+
+@source {
+  /* persisted types are entities; waits for :has() to find them by shape */
+  type#customer, type#order, type#order-line { entity: auto; }
+
+  /* every method of an entity changes its state */
+  type.entity > method { updater: auto; }
+
+  /* deleting an entity can't be undone */
+  type.entity > method#delete { dangerous: auto; }
+}
+
+// waits for: targets, functions
+// @map {
+//   /* a query page per entity */
+//   :root { pages: select(type.entity); }
+//
+//   /* each updater of the page's type is an action in its title */
+//   query-page page-title { actions: select(method.updater); }
+// }
+
+// waits for: targets, functions, :method, the locale lookup
+// @target {
+//   page { component: query-page; }
+//
+//   /* a button is labelled after its method, title-cased, then localized */
+//   button { label: title(attr(name)); }
+//
+//   /* the theme's buttons are primary */
+//   button !theme { variant: "primary"; }
+//
+//   /* a dangerous method's button is danger, over the theme */
+//   button:method.dangerous !theme override { variant: "danger"; }
+// }
+
+@export source tree "model.c.json";
+
+// waits for: targets
+// @export target tree "pages.json";

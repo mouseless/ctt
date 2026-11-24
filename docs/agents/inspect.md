@@ -97,8 +97,8 @@ answers:
 ## Order
 
 `order` is when the rule ran; the later one wins. `M±B+0000` is the tier's first
-letter (`M` main, `D` derived), the phase (`±` build, `~` configure), the
-level's first letter (`B` base, `O` override) and a signed position (`min` is
-`-4990`, `max` `+4989`). `GMX-0005` is `!global max-5` (`GAN` absolutemin, `GMN`
-min, `GMX` max, `GAX` absolutemax). Equal orders: the later sheet in require
-order, then the later line.
+letter (`M` main, `D` derived), the phase (`·` set, `±` build, `~` configure),
+the level's first letter (`B` base, `O` override) and a signed position (`min`
+is `-4990`, `max` `+4990`). `GMX-0005` is `!global max-5` (`GAN` absolutemin,
+`GMN` min, `GMX` max, `GAX` absolutemax). Equal orders: the later sheet in
+require order, then the later line.

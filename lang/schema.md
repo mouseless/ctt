@@ -118,7 +118,16 @@ above. It then belongs to that type, and rules always name it after both, e.g.
 wherever it's written, and another type's `column` is a different one.
 
 Attributes at a block's top level belong to the root, as `pages` does in the
-`@target` schema at the top.
+`@target` schema at the top. `cttl { ... }` there is a
+[syntax error](errors.md#syntax-error), not the root's block; a node type of the
+schema's own named `cttl` takes backticks:
+
+```css
+@source schema {
+  locales: locale#;            /* the root's */
+  cttl { locales: locale#; }   /* syntax-error: the root's go at the top level */
+}
+```
 
 ## Family
 

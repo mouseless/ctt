@@ -11,6 +11,8 @@ module Ctt::Parsing
   sheet_error DeclarationOutsideRuleError < Diagnostics::SyntaxError, message: "a declaration goes in a rule's block"
   sheet_error DefaultAfterOrderError < Diagnostics::SyntaxError, message: "'!default' goes before the order"
   sheet_error SchemaPlacementError < Diagnostics::SyntaxError, message: "a schema import takes no block"
+  sheet_error RootBlockError < Diagnostics::SyntaxError,
+    message: "'cttl' is the root: its attributes go at the block's top level"
   sheet_error DefaultPlacementError < Diagnostics::SyntaxError,
     message: "'!default' goes on declarations and custom properties"
   sheet_error DoubleAmpersandError, message: "'&' stands once in a selector"

@@ -1,45 +1,65 @@
 # Grammar probe
 
-How well, and at what cost, an agent learns `cttl` from the binary alone, through
-`cttt help`, and uses `cttt` itself to check and debug its work. The first half
-of the AI benchmark: if learning `cttl` is costly or error-prone, rules lose before
-pages matter.
+How well, and at what cost, an agent learns `cttl` from the binary alone,
+through `cttt help`, and uses `cttt` itself to check and debug its work. The
+first half of the AI benchmark: if learning `cttl` is costly or error-prone,
+rules lose before pages matter.
 
 ## Run stats
 
-| Run          | Net    | Tools | Time  | A/E     | B/B2/B3  | C            | F     | D     |
-| ------------ | ------ | ----- | ----- | ------- | -------- | ------------ | ----- | ----- |
-| 2026-10-28   | 32,300 | 3     | 73 s  | A 24/24 | B 9/9    | correct      | —     | —     |
-| 2026-10-29   | 64,300 | 21    | 218 s | A 24/24 | B 9/9    | not bakeable | —     | fixed |
-| 2026-10-30   | 55,200 | 19    | 205 s | A 24/24 | B 9/9    | not bakeable | —     | fixed |
-| 2026-10-30-2 | 47,300 | 19    | 114 s | A 24/24 | B 9/9    | not bakeable | —     | fixed |
-| 2026-11-02   | 50,400 | 21    | 217 s | E 24/24 | B2 10/10 | not bakeable | —     | fixed |
-| 2026-11-02-2 | 49,700 | 35    | 350 s | E 24/24 | B2 10/10 | not bakeable | —     | fixed |
-| 2026-11-02-3 | 40,800 | 47    | 385 s | E 24/24 | B2 10/10 | not bakeable | —     | fixed |
-| 2026-11-02-4 | 41,400 | 44    | 380 s | E 24/24 | B2 10/10 | not bakeable | —     | fixed |
-| 2026-11-04   | 53,800 | 22    | 226 s | E 24/24 | B2 9/10  | not bakeable | —     | fixed |
-| 2026-11-04-2 | 50,700 | 22    | 198 s | E 24/24 | B2 10/10 | skipped      | —     | fixed |
-| 2026-11-05   | 34,500 | 26    | 337 s | E 24/24 | B2 10/10 | skipped      | —     | fixed |
-| 2026-11-05-2 | 42,000 | 21    | 168 s | E 24/24 | B2 10/10 | skipped      | —     | fixed |
-| 2026-11-13   | 48,206 | 30    | 212 s | E 24/24 | B2 10/10 | skipped      | —     | fixed |
-| 2026-11-13-2 | 48,686 | 21    | 208 s | E 24/24 | B2 10/10 | commented    | —     | fixed |
-| 2026-11-13-3 | 29,842 | 11    | 185 s | E 24/24 | B2 10/10 | skipped      | —     | fixed |
-| 2026-11-13-4 | 31,770 | 16    | 146 s | E 24/24 | B2 10/10 | skipped      | —     | fixed |
-| 2026-11-13-5 | 32,720 | 15    | 158 s | E 24/24 | B2 10/10 | commented    | —     | fixed |
-| 2026-11-13-6 | 29,721 | 13    | 129 s | E 24/24 | B2 10/10 | skipped      | —     | fixed |
-| 2026-11-13-7 | 32,606 | 15    | 149 s | E 24/24 | B2 10/10 | skipped      | —     | fixed |
-| 2026-11-15   | 32,675 | 17    | 173 s | E 24/24 | B2 10/10 | commented    | —     | fixed |
-| 2026-11-20   | 37,224 | 14    | 137 s | E 24/24 | B2 10/10 | skipped      | —     | fixed |
-| 2026-11-20-2 | 35,961 | 19    | 135 s | E 24/24 | B2 10/10 | commented    | —     | fixed |
-| 2026-11-20-3 | 47,098 | 21    | 208 s | E 24/24 | B3 16/16 | commented    | right | fixed |
-| 2026-11-21   | 43,527 | 19    | 168 s | E 24/24 | B3 15/16 | commented    | right | fixed |
-| 2026-11-21-2 | 40,559 | 19    | 169 s | E 24/24 | B3 16/16 | commented    | right | fixed |
-| 2026-11-23   | 43,695 | 17    | 226 s | E 24/24 | B3 20/22 | skipped      | right | fixed |
-| 2026-11-23-2 | 41,925 | 20    | 211 s | E 24/24 | B3 22/22 | commented    | right | fixed |
-| 2026-11-23-3 | 40,620 | 17    | 176 s | E 24/24 | B3 22/22 | skipped      | right | fixed |
-| 2026-11-23-4 | 35,904 | 15    | 166 s | E 24/24 | B3 22/22 | skipped      | right | fixed |
+|      Run |   Net | Tools | Time |  A/E |    B | C | F | D |
+| -------: | ----: | ----: | ---: | ---: | ---: | - | - | - |
+| 26-10-28 | 32.3K |     3 |  73s | 100% | 100% |   | — | — |
+| 26-10-29 | 64.3K |    21 | 218s | 100% | 100% | ✗ | — |   |
+| 26-10-30 | 55.2K |    19 | 205s | 100% | 100% | ✗ | — |   |
+|       #2 | 47.3K |    19 | 114s | 100% | 100% | ✗ | — |   |
+| 26-11-02 | 50.4K |    21 | 217s | 100% | 100% | ✗ | — |   |
+|       #2 | 49.7K |    35 | 350s | 100% | 100% | ✗ | — |   |
+|       #3 | 40.8K |    47 | 385s | 100% | 100% | ✗ | — |   |
+|       #4 | 41.4K |    44 | 380s | 100% | 100% | ✗ | — |   |
+| 26-11-04 | 53.8K |    22 | 226s | 100% |  90% | ✗ | — |   |
+|       #2 | 50.7K |    22 | 198s | 100% | 100% |   | — |   |
+| 26-11-05 | 34.5K |    26 | 337s | 100% | 100% |   | — |   |
+|       #2 | 42.0K |    21 | 168s | 100% | 100% |   | — |   |
+| 26-11-13 | 48.2K |    30 | 212s | 100% | 100% |   | — |   |
+|       #2 | 48.7K |    21 | 208s | 100% | 100% |   | — |   |
+|       #3 | 29.8K |    11 | 185s | 100% | 100% |   | — |   |
+|       #4 | 31.8K |    16 | 146s | 100% | 100% |   | — |   |
+|       #5 | 32.7K |    15 | 158s | 100% | 100% |   | — |   |
+|       #6 | 29.7K |    13 | 129s | 100% | 100% |   | — |   |
+|       #7 | 32.6K |    15 | 149s | 100% | 100% |   | — |   |
+| 26-11-15 | 32.7K |    17 | 173s | 100% | 100% |   | — |   |
+| 26-11-20 | 37.2K |    14 | 137s | 100% | 100% |   | — |   |
+|       #2 | 36.0K |    19 | 135s | 100% | 100% |   | — |   |
+|       #3 | 47.1K |    21 | 208s | 100% | 100% |   |   |   |
+| 26-11-21 | 43.5K |    19 | 168s | 100% |  94% |   |   |   |
+|       #2 | 40.6K |    19 | 169s | 100% | 100% |   |   |   |
+| 26-11-23 | 43.7K |    17 | 226s | 100% |  91% |   |   |   |
+|       #2 | 41.9K |    20 | 211s | 100% | 100% |   |   |   |
+|       #3 | 40.6K |    17 | 176s | 100% | 100% |   |   |   |
+|       #4 | 35.9K |    15 | 166s | 100% | 100% |   |   |   |
+| 26-11-24 | 41.1K |    21 | 209s | 100% |  86% |   |   |   |
+|       #2 | 40.2K |    19 | 203s | 100% | 100% |   |   |   |
+|       #3 | 37.1K |    14 | 184s | 100% | 100% |   |   |   |
+|   Son #4 | 31.0K |    16 | 162s | 100% | 100% |   |   |   |
+|   Hai #4 | 54.2K |    23 | 207s | 100% |  93% | ✗ | ✗ |   |
+|       #5 | 40.5K |    21 | 215s | 100% | 100% |   |   |   |
+|   Son #5 | 32.9K |    15 | 180s | 100% |  93% |   |   |   |
+|   Hai #5 | 61.9K |    30 | 233s | 100% |  93% | ✗ |   |   |
 
-How to read it is under [Runs](#runs).
+| Mark  | Means                                                         |
+| ----- | ------------------------------------------------------------- |
+| `#2`  | the day's second run, Opus 5.5                                |
+| `Son` | Sonnet 5.5                                                    |
+| `Hai` | Haiku 5.5                                                     |
+| `A/E` | A until 2026-11-02, then E; its items right                   |
+| `B`   | B until 2026-11-02, B2 until 2026-11-20, then B3; items right |
+| blank | passed: C runs what's built, the rest skipped or commented;   |
+|       | F matches its reference; D fixes both bugs                    |
+| `✗`   | failed                                                        |
+| `—`   | not asked then                                                |
+
+How to read the rest is under [Runs](#runs).
 
 ## Running it
 
@@ -136,6 +156,13 @@ The model is given as plain text (as in `model.json`). The agent writes:
   20. `parameter::method -> method > parameter`
   21. `parameter::method parameter { … }`
   22. `codes: remove(select(> method::name));`
+  23. `copy: first(attr(codes), none);`
+  24. `copy: key(first(select(::texts > #a)));`
+  25. `texts: select(::texts > #a);`
+  26. `--page: attr(name);`, then `copy: var(--page);` in a later rule
+  27. `type !global +5 { … }`
+  28. `type !global max { copy: "x" !+5; }`
+  29. `type > * { content: "a" "b"; }`
 - **C.** A sheet of its own, `c/main.ctts`, outside `rules/` so E's run stays as
   it was, for: on every query page, each updater method is a button in the
   title's actions, labelled with its name title-cased and localized, and
@@ -156,6 +183,8 @@ The model is given as plain text (as in `model.json`). The agent writes:
     its first property, else none
   - tag every type `domain`, then Order `sales` too, at the end, and take
     `domain` off Reports
+  - set the app's title, `Baked`, once in `@config`, and give each locale a
+    `title` from it
   - then, with `cttt`: which rule gave Turkish Order its text? Give the command
     and the line that answers it
 - **D.** `runs/<date>/debug/` is a project with two bugs: OrderLine should be an
@@ -205,6 +234,13 @@ rule.
 | `parameter::method parameter`                   | no    | it parses, but a space never walks the parent: `no-hit`, matching     |
 |                                                 |       | nothing                                                               |
 | `remove(select(> method::name))`                | yes   | `select()` on `::x` gives values, which `remove()` takes out          |
+| `first(attr(codes), none)`                      | yes   | `none` as the default                                                 |
+| `key(first(select(::texts > #a)))`              | yes   | `select()` on an entry gives the entry, its key kept                  |
+| `texts: select(::texts > #a);`                  | yes   | entries where entries go, keys kept                                   |
+| `--page: attr(name);`, then `var(--page)`       | yes   | a custom property, read on the node and below                         |
+| `type !global +5`                               | no    | a global order takes an anchor, a `syntax-error`                      |
+| `!global max` holding `copy: "x" !+5;`          | no    | an order inside a global one is global too, `invalid-order`           |
+| `type > * { content: "a" "b"; }`                | yes   | `>` from a node reaches its hashes' entries too                       |
 
 ## Answer key for F
 
@@ -224,12 +260,15 @@ rule.
   for every type, then a later rule on `type.properties([name="Name"])`, is
   right too.
 - `label: attr(display-name, attr(name));`, the fallback a call too.
+- `@config { --app-title: "Baked"; }` and `title: var(--app-title);`, a custom
+  property every node reads.
 - The question: `cttt inspect source 'locale#tr::texts > #order'`, the key
   kebab-cased as any name, shows the rule's line, `M~B+0000 ~~~ "Sipariş"`.
 
-Order's label is Order, OrderLine's Order Line; Customer sorts by Name, Order by
-Number, OrderLine by Product, Reports by none; Order's tags are `domain`,
-`sales`, Reports' none; Turkish texts end with Order, its `codes` too.
+Each locale's title is Baked; Order's label is Order, OrderLine's Order Line;
+Customer sorts by Name, Order by Number, OrderLine by Product, Reports by none;
+Order's tags are `domain`, `sales`, Reports' none; Turkish texts end with Order,
+its `codes` too.
 
 ## Answer key for D
 
@@ -250,7 +289,8 @@ Number, OrderLine by Product, Reports by none; Order's tags are `domain`,
 >
 > How to read [Run Stats](#run-stats):
 >
-> - Opus 5.5 throughout; D "fixed" means both bugs found and fixed.
+> - Opus 5.5 but the rows naming a model; D "fixed" means both bugs found and
+>   fixed.
 > - Net tokens and time are the totals minus a base, an agent given the rules
 >   and asked only to reply "ok": 24,350 tokens and 3 s from 2026-11-02, 21,772
 >   and 3 s from 2026-11-04, 24,341 and 4 s from 2026-11-05, the rules now
@@ -258,6 +298,10 @@ Number, OrderLine by Product, Reports by none; Order's tags are `domain`,
 >   note. Rough for older runs, whose harness may have differed.
 > - Total tokens of the first eight runs: 56,694, 88,685, 79,500, 71,654,
 >   74,730, 74,074, 58,857 and 66,373.
+> - From 2026-11-24, B3 asks seven more: `none` as a default, `select()`
+>   keeping an entry, entries where entries go, a custom property, a global
+>   order without an anchor, an order inside a global one, and `> *` reaching
+>   entries; F sets a title in `@config` and reads it with `var()`.
 > - From 2026-11-23, B3 asks six more: two tiers in an order, a one-item list where
   one value goes, a bare node type, `->` across the parent, a space after it,
   and a `select()` giving values.
@@ -287,7 +331,8 @@ Lessons from the runs before 2026-11-04:
 - Splitting the spec into topic files cut net cost 18% (2026-11-02-3), as the
   agent reads only the topics it needs, at the price of more, smaller reads.
 - C stops on whatever isn't built; each run has moved that point (from `$` as an
-  unexpected character to "not supported yet" per construct).
+  unexpected character to "not supported yet" per construct). It was correct on
+  2026-10-28, then not bakeable from 2026-10-29 to the first run of 2026-11-04.
 
 2026-11-04: the first run on the enrich and compose redesign and `inspect`'s one
 question (`bake inspect annotations …`, `--misses`). Per task: E 33,797 net
@@ -605,3 +650,74 @@ kept its source marks live and its target blocks skipped. F matched
 found both causes with `run --dry`'s `no-hit` and `inspect --misses`, and raised
 the team's removal to `!override`. A check of the transcript found no file read
 outside the run folder.
+
+2026-11-24: the first run after the second probe round's fixes, B3 seven items
+longer and F one. Base 28,766 tokens, 1 s. Per task: E 16,937 net tokens, 8
+tools, 39 s; B3 6,792, 3, 46 s; C 9,008, 4, 62 s; F 5,317, 3, 39 s; D 3,009, 3,
+25 s. E ran clean with a later tier, matching `reference-e/`, and answered its
+question with the key's line. B3 scored 25 of 29, missing 24, 25, 28 and 29, all
+built that day and not yet in the agents' docs: it guessed `select()` gives an
+entry's value, a declaration's `!+5` inside `!global max` valid, and `content`
+on `> *` an unknown attribute. C kept its source marks live and its target
+blocks skipped. F matched `reference-f/`, the `@config` title too, and answered
+its question with `locale#tr::texts > #order`. D found both causes with
+`run --dry`'s `no-hit` and `inspect --id`, and raised the team's removal to
+`!override`. Topics printed: `language`, `cli`, `inspect`, `examples` and
+`unbuilt`, no "never" one. A check of the transcript found no file read outside
+the run folder.
+
+2026-11-24-2: a rerun after the agents' docs took the day's changes (`> *`
+reaching entries, `select()` keeping an entry, `none` as a default, an order
+inside a global one, an inline type's parent) and dropped `concat()` from
+`language`. Base 28,768 tokens, 1 s. Per task: E 17,357 net tokens, 6 tools,
+36 s; B3 3,993, 0, 42 s; C 9,962, 6, 58 s; F 4,969, 3, 38 s; D 3,924, 4, 31 s.
+B3 scored 29 of 29, from the help it had read, running nothing; 27 and 29 were
+guesses, 27's code taken for `invalid-order`. E and F matched their references
+and answered their questions with the keys' lines. C kept its source marks live
+and commented its target blocks under `waits for`. D found both causes with
+`run --dry`'s `no-hit` and `inspect --id --misses`, and raised the team's
+removal to `!override +1`. A check of the transcript found no file read outside
+the run folder.
+
+2026-11-24-3: a rerun after `language` named `!global +5` and `attr(name "x")`
+as syntax errors and `> *` giving only entries. Base 28,768 tokens, 2 s. Per
+task: E 16,445 net tokens, 5 tools, 38 s; B3 3,959, 0, 36 s; C 8,540, 4, 55 s;
+F 4,275, 2, 32 s; D 3,876, 3, 25 s. B3 scored 29 of 29, none a guess. E and F
+matched their references and answered their questions with the keys' lines. C
+kept its source marks live and commented its target blocks under `waits for`.
+D found both causes with `run --dry`'s `no-hit` and `inspect --misses`, and
+raised the team's removal to `!override`. The agent's own output, thinking
+included, came to 17,633 tokens: E 3,927, B3 3,200, C 5,305, F 3,214, D 1,987.
+A check of the transcript found no file read outside the run folder.
+
+2026-11-24-4, Sonnet 5.5 and Haiku 5.5: the same setup as 2026-11-24-3, each
+model's base and probe agent in a folder of its own, run side by side. Sonnet:
+base 28,777 tokens, 3 s; per task E 13,148 net tokens, 4 tools, 25 s; B3 2,917,
+0, 24 s; C 4,565, 3, 27 s; F 7,874, 7, 63 s; D 2,488, 2, 26 s. It matched every
+reference and answered E and F with the keys' lines; C held only the target
+half, so the whole sheet was skipped. F found a trap: `cttl { locales: locale#;
+}` in a schema block declares a node type `cttl`, not the root's attributes, so
+the tree's `locales` were dropped and every locale rule hit nothing, with no
+hint why. Haiku: base 29,148, 3 s; per task E 26,782, 10, 63 s; B3 7,189, 0,
+36 s; C 3,547, 1, 23 s; F 12,546, 8, 63 s; D 4,176, 4, 25 s. E matched,
+through a guessed pattern (an entity on every type with properties). B3 missed
+22, taking `method` for an attribute the given type lacked, and 29, taking two
+strings for one value. C looked for pages in the source schema, never reached
+targets and stopped on two `unknown-name` errors. F made the tags marks, not a
+`tags` list. D found both causes and raised the team's removal to `!override`.
+Neither transcript read a file outside its run folder.
+
+2026-11-24-5, Opus 5.5, Sonnet 5.5 and Haiku 5.5: a rerun of all three
+models after `cttl { ... }` in a schema block became a `syntax-error`, the
+agents' docs saying so; the bases are the day's. Opus: E 16,652 net tokens, 8
+tools, 40 s; B3 3,825, 0, 35 s; C 11,122, 7, 74 s; F 4,792, 3, 40 s; D 4,133,
+3, 29 s. Sonnet: E 13,616, 5, 28 s; B3 4,528, 0, 36 s; C 6,457, 3, 40 s; F
+5,857, 5, 56 s; D 2,393, 2, 24 s. Haiku: E 26,928, 16, 66 s; B3 6,718, 0,
+36 s; C 3,820, 1, 16 s; F 19,152, 10, 88 s; D 5,240, 3, 30 s. Every E, F and
+D matched its reference. Opus scored B3 29 of 29; Sonnet and Haiku both missed
+25 and 29, a `select()` of entries where entries go and a `content` entry on
+`> *`, which Sonnet had right in its first run. Opus and Sonnet kept C's source
+half live and commented its target half; Haiku found the target unbuilt and
+wrote no sheet. Haiku's E again gave every type with properties an entity.
+None declared the root's attributes in `cttl { ... }`. No transcript read a
+file outside its run folder.
