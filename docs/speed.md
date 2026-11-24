@@ -54,6 +54,7 @@ out.
 | A-2026-11-23-2 | 7 µs  | 18–19 ms | 3–5 ms  | 36–63 ms | 10–26 ms | 27–31 ms | 176–178 ms | 6 ms     | 14–20 ms | —       | —    |
 | A-2026-11-24   | —     | —        | —       | —        | —        | —        | 208–218 ms | 8–16 ms  | 18–27 ms | 6–10 ms | —    |
 | A-2026-11-24-2 | —     | —        | —       | —        | —        | —        | 212–216 ms | 12–16 ms | 26–30 ms | 6–7 ms  | 6 ms |
+| B-2026-11-24   | 5 µs  | 14 ms    | 2 ms    | 27–39 ms | 8–18 ms  | 14–15 ms | 152 ms     | 7 ms     | 19 ms    | 5 ms    | 5 ms |
 
 Parse is per rule; Rules is the run of 10,000 rules on 11,000 nodes; Inspect is
 `inspect source 'method'` there, cut at 1,000 lines, and Misses its three
@@ -190,6 +191,20 @@ measured before and after its index step. Each item's
 `select(:root item#item0)` walked the whole tree, some 44,000 nodes: 3.7 to 4.6
 s. Its first step now takes `NodeIndex`'s bucket, by ID or node type, as rules
 pick their candidates: 6 ms. The other shapes read as in A-2026-11-24.
+
+B-2026-11-24: on B, every bench, against B-2026-11-23-3, after the function
+refactor, the stepped search and the second probe round's fixes. Its first run
+found a slowdown the suite can't: a generated ID now steps past a sibling's
+given one, and it looked for that sibling among all the owner's children, so a
+list of 20,000 items without IDs paid 20,000 squared. Finding `item#x4660e9`
+took 2.1 s and every `change_bench.cr` prepare about 2.3 s. It now asks the
+owner's index of children by ID, which `children_keyed` already kept: 9 ms and
+28 to 34 ms. Against B-2026-11-23-3, the 10,000 rules took 14 ms against 12 to
+13, the misses 27 to 39 against 27 to 40, inspect 2 ms against 6 to 10, all
+within the spread; compiling took 152 ms against 118 to 122 and the keyed
+build 19 ms against 11 to 15, at the edge of it. Sibling and Root, new on B,
+took 5 ms each. The parse bench named its methods `delete-0`, a word starting
+with a digit, which names now refuse; they're `delete0`.
 
 ## Still to come
 

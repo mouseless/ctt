@@ -153,6 +153,7 @@ fails every matcher.
 | `aliases: append("a");`, `remove("a")` | adds at the end, takes out                 |
 | `texts: "key" "value";`                | a hash entry; a list there `type-mismatch` |
 | `copy: attr(name, "none");`            | the attribute, or the fallback             |
+| `type > * { content: "k" "v"; }`       | each entry given a key and a value         |
 | `sort-by: first(select(property#id));` | a ref to a node                            |
 
 - A rule naming no type gives only to node types having the attribute:
@@ -206,7 +207,9 @@ fails every matcher.
 - `select()` gives source nodes in tree order, from the rule's node; nodes go in
   a ref or `remove()`, and `> #key` finds a child node by ID too. Nodes where
   data goes, values where a ref goes, a list where entries go: `type-mismatch`;
-  found nodes to an attribute owning child nodes: `fill-outside-map`.
+  found nodes to an attribute owning child nodes: `fill-outside-map`. On entries
+  it gives entries: a hash takes them, keys kept,
+  `texts: select(::texts > #a);`; a value takes their values.
 - `attr()` reads as earlier rules left it; on a ref, a child node or the parent
   it gives the node. `of` takes one node, a list's one item, none when empty,
   more `too-many-nodes`, a value `call-failed`.

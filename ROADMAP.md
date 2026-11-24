@@ -2,25 +2,32 @@
 
 Prototyping; `v0.0.0` released on GitHub, from a `release/*` pull request.
 
-**Strategy.** Mature the language against baked's real conventions: settle the
-whole spec's gaps first, then build both trees end to end, the source's rules,
-then the target's map and target rules and its export, before deepening either
-(functions, selectors, the source's relations, the target's specifics). The
-heavy probe closes that: an agent
-generates real Vue pages for a fixed backend API, once with cttt and once
-without, and its result steers product maturization.
+**Strategy.** Grow the language on baked's real conventions. Build the target
+end to end: its map rules, target rules and export. Only then go deeper, in the
+order that brings the most of the coverage check's rules to life: selectors,
+functions, then the rest. A heavy probe closes it: an agent builds real Vue
+pages for a fixed backend API, once with cttt and once without, and its result
+steers what comes after.
 
 This week's items are in [PLAN.md](PLAN.md), not here; every eval run adds its
 agent's spec gaps to the one in progress.
 
-## ctt: JSON Values
+## ctt: Selectors
 
-The `json` type and its literal values, any JSON value: a literal too, and
-braces whose first token is a string, brackets, or `null`, a keyword, which only
-an attribute typed `json` takes ([declaration.md](lang/declaration.md),
-[attribute.md](lang/attribute.md#values)), for baked's free-form inline data;
-`empty` on it; and JSON given to a node's place, building the node from it
-([declaration.md](lang/declaration.md#from-json)).
+What the domain and REST sheets lean on most ([selector.md](lang/selector.md)):
+
+- `:not()`, `:has()` and `:is()`, as
+  [Pseudo-extensions](lang/selector.md#pseudo-extensions) has them
+- attribute selectors' range matchers (`[value>=100]`) and computed operands
+  (`[id$=(var(--command-suffix))]`)
+- `:source-type()` on target nodes (`button:method`)
+- `#(expr)`, the computed `#name`, a list matching any of its items: the coding
+  styles' name options read a custom property through it
+  (`method#(var(--initializer-names))`)
+- `:scope`, `~` (on source nodes only), and a list's positions:
+  `::x(...)`, `:first-child`, `:nth-child(n of S)` and the rest, on a node too
+  (`class > method:nth-child(2)`), an attribute that isn't a list counting as a
+  list of one
 
 ## ctt: Functions
 
@@ -49,6 +56,16 @@ Specced with ctt: Source Gaps, built here: `distinct(list)`;
   which nodes get a page is unsaid; map rules settle the latter, so check the
   probe's task against them
 
+## ctt: Export Rules
+
+A tree's export by rules ([export.md](lang/export.md#tree)): `file` per node,
+once the language has `concat()` and `attr()` for their paths. `<options>` and
+`<tree-rules>` each get a parser of their own then, as two rules of
+[cttl.ebnf.md](lang/cttl.ebnf.md) read each; `ExportParser` skips their blocks
+until then. Specced with ctt: Source Gaps, built here: `::x` writes what it
+holds, its key left out, a list as an array, a hash as an object (export.md's
+File), `locale::texts` a locale's file.
+
 ## ctt: Any Child Nodes
 
 `node`, `any` and `ref(node)` on the source, as
@@ -63,32 +80,14 @@ every imported schema merging by key in require order, the last one winning
 today; a single child node in several trees merging key by key
 ([tree.md](lang/tree.md#merging)).
 
-## ctt: Export Rules
+## ctt: JSON Values
 
-A tree's export by rules ([export.md](lang/export.md#tree)): `file` per node,
-once the language has `concat()` and `attr()` for their paths. `<options>` and
-`<tree-rules>` each get a parser of their own then, as two rules of
-[cttl.ebnf.md](lang/cttl.ebnf.md) read each; `ExportParser` skips their blocks
-until then. Specced with ctt: Source Gaps, built here: `::x` writes what it
-holds, its key left out, a list as an array, a hash as an object (export.md's
-File), `locale::texts` a locale's file.
-
-## ctt: Selectors
-
-What the domain and REST sheets lean on most ([selector.md](lang/selector.md)):
-
-- `:not()`, `:has()` and `:is()`, as
-  [Pseudo-extensions](lang/selector.md#pseudo-extensions) has them
-- attribute selectors' range matchers (`[value>=100]`) and computed operands
-  (`[id$=(var(--command-suffix))]`)
-- `:source-type()` on target nodes (`button:method`)
-- `#(expr)`, the computed `#name`, a list matching any of its items: the coding
-  styles' name options read a custom property through it
-  (`method#(var(--initializer-names))`)
-- `:scope`, `~` (on source nodes only), and a list's positions:
-  `::x(...)`, `:first-child`, `:nth-child(n of S)` and the rest, on a node too
-  (`class > method:nth-child(2)`), an attribute that isn't a list counting as a
-  list of one
+The `json` type and its literal values, any JSON value: a literal too, and
+braces whose first token is a string, brackets, or `null`, a keyword, which only
+an attribute typed `json` takes ([declaration.md](lang/declaration.md),
+[attribute.md](lang/attribute.md#values)), for baked's free-form inline data;
+`empty` on it; and JSON given to a node's place, building the node from it
+([declaration.md](lang/declaration.md#from-json)).
 
 ## ctt: Source Rules Live
 
@@ -170,7 +169,7 @@ Values and hash maps given to a target node's lists, as
 
 The UI sheet tested with real runs, as for the source: the exports write the
 playground's `*.page.json` and `locale.*.json` (baked's
-`ui/playground/.baked/`), in baked's new shape, on ctt: Target Export.
+`ui/playground/.baked/`), in baked's new shape, on ctt: Target Rules' export.
 
 - make `lang/specs/80-locale` pass, the locale as baked writes it, and take it
   out of `IGNORED_FIXTURES`; the last item it needs, it also waits for the

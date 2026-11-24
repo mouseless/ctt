@@ -118,7 +118,9 @@ first, keyed by what its glob's wildcards matched, so a placed file is checked
 and merged as any tree file.
 
 `Schema` alone says whether a JSON value fits a data type, a whole number
-fitting `number` and `integer` alike, so the tree's checks and the rules' agree.
+fitting `number` and `integer` alike, so the tree's checks and the rules' agree;
+a schema file's defaults pass the tree's check as the file loads, and trees are
+checked for duplicate IDs again after each merge.
 
 `Tree` keeps the JSON as read and wraps each node's object in a `Node`. Nothing
 is copied, so editing a node edits the JSON that Write exports. The node type,

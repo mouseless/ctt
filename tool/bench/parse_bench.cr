@@ -4,7 +4,7 @@ def sheet(rules : Int32) : String
   String.build do |io|
     io << "@source {\n"
     rules.times do |index|
-      io << "  /* rule #{index} */\n  type.entity method#delete-#{index} { dangerous: auto; }\n"
+      io << "  /* rule #{index} */\n  type.entity method#delete#{index} { dangerous: auto; }\n"
     end
 
     io << "}\n"

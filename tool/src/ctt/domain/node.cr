@@ -50,10 +50,9 @@ module Ctt::Domain
     end
 
     private def free_id(place : String) : Id
-      taken = owner.try(&.children.map(&.given_id).reject(&.empty?).to_set) || Set(String).new
       generated = Id.generate(place)
       again = 0
-      while taken.includes?(generated.text)
+      while owner.try(&.children_keyed(Names.id(generated.text)).any?(&.given_id.presence))
         again += 1
         generated = Id.generate("#{place}/#{again}")
       end
