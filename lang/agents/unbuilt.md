@@ -40,6 +40,8 @@ around any of it. No sample below, fenced as `cttl unbuilt`, runs today.
   `concat()`, `join()`.
 - Lists: `nth()`, `distinct()`, `insert()`, `without()`, `sort()`, `item()`,
   `move()`.
+- A key call giving several texts, an entry each:
+  `tags: split("new.sale", ".");`.
 
 ## Targets
 

@@ -13,14 +13,15 @@ any conflict.
 
 @source schema {
   type {
-    entity: mark?;
-    ui-route: ui-route?;
+    entity: mark?;         /* ? optional */
+    ui-route: ui-route?;   /* a child node */
   }
   method { dangerous: mark?; }
   ui-route {
-    path: string;
+    path: string;          /* required */
     rank: number?;
   }
+  paginator;               /* an empty node type */
 }
 
 @source {
@@ -75,9 +76,6 @@ nodes; a `$ref` to `#/$defs/$Ref` with a `$type` is a ref, to `$Mark` a mark.
 `default` fills in a required attribute. `cttt inspect source '*'` lists every
 node with its type.
 
-In `@source schema`, `?` is optional, `*` a list, `#` a hash; a bare name,
-`paginator;`, is an empty node type; a top-level attribute is the root's.
-
 | Type                         | Holds               | A rule gives it                      |
 | ---------------------------- | ------------------- | ------------------------------------ |
 | `string`, `number`,          | a value; `integer`  | a literal, `auto`, `none`, `empty`   |
@@ -117,7 +115,7 @@ In `@source schema`, `?` is optional, `*` a list, `#` a hash; a bare name,
 | Selector                          | Matches                                         |
 | --------------------------------- | ----------------------------------------------- |
 | `type`, `*`                       | a node type, any node; no type means `*`        |
-| `:root`                           | the tree's top node, which `*` never matches    |
+| `:root`, `cttl`                   | the tree's top node, which `*` never matches    |
 | `#order`                          | an ID, by the name rule                         |
 | `.entity`                         | a truthy mark, a child node or ref that's there |
 | `.ui-route([path="orders"])`      | a child node or list item passing the inside    |
@@ -167,36 +165,53 @@ fails every matcher.
 
 ## Functions
 
-- `select(selectors)`: source nodes in tree order, from the rule's node, in a
-  ref or `remove()`. Ending on `::x` or a
-  hash entry, `> #key`, it gives values where a value goes, a node lacking `x`
-  giving nothing: `codes: select(> method::code);`; `::x` holding nodes gives
-  them, and `> #key` child nodes too. Nodes where data goes, values where a ref
-  goes and a list where hash entries go are `type-mismatch`; found nodes given
-  to an attribute owning child nodes, `fill-outside-map`.
-- `attr(x)`: the attribute as earlier rules left it; `attr(x, fallback)`.
-  `keys(attr(x))`: a hash's keys, in order. On a ref, a child node or the
-  parent, `attr()` gives the node, a `type-mismatch` where data goes.
-- `attr(x of node)` reads another node: `attr(id of attr(parent))`. `of` takes
-  one node, a list its one item, none when empty (the fallback), more
-  `too-many-nodes`; a value there is `call-failed`. `select(... ::x)` reads a
-  list's.
-- On the source, `class::note { content: "sold"; }` is
-  `class { note: "sold"; }`, a list of places gives each, and a rule on
-  entries, `::texts > *` or `> #key`, rewrites each one, its key and value.
-  `content()` reads the rule's place: the attribute on `::x`, the entry on an
-  entry, the node itself in a node rule.
-  `key()` gives an entry's key or a node's ID, `value()` an entry's value or
-  the node itself; anything else `call-failed`.
-- `--page: attr(id);` in a rule sets a custom property on its nodes, before its
-  tier's builds; `@config { --base: "B"; }` on every node. `var(--page)` reads
-  the node's own, else its nearest ancestor's, else `@config`'s, else none. A
-  name no sheet sets is `unknown-name`; a node in one, or a value not suiting
-  its attribute, `type-mismatch`, `@config`'s at the check, a rule's at the run.
-- `first(list, default)` and `last(list)` pick one item of a list, nodes or
-  values, a hash's values too; on an empty list, `first()`'s default, else none.
+```cttl
+@source schema {
+  app: string?;        /* the root's */
+  type {
+    labels: string#;   /* a hash */
+    label: string?;
+    names: string*;    /* a list */
+    first: ref(method)?;
+    last: ref(method)?;
+    copy: string?;
+  }
+  method { owner: string?; }
+}
+
+@source {
+  cttl { app: "Shop"; }                                  /* the root, as :root */
+  type { labels: "short" "S"; }
+  type::labels > * { content: key(content()) value(content()); }   /* each entry rewritten */
+  type { label: select(::labels > #short); }             /* an entry's value, "S" */
+  type::label { content: "L"; }                          /* is type { label: "L"; } */
+  type { names: select(> method::id); }                  /* values; a node lacking id gives none */
+  type { names: remove(select(> method#delete::id)); }   /* taken out */
+  type { names: keys(attr(labels)); }                    /* a hash's keys, in order */
+  type { first: first(select(::methods)); }              /* ::x holding nodes gives them */
+  type { last: last(select(> method)); }                 /* a list's last item */
+  type { copy: attr(id of attr(first), "none"); }        /* another node's; the fallback on none */
+  method { --owner: attr(id of attr(type)); }            /* a custom property, from the parent */
+  method { owner: var(--owner); }                        /* own, an ancestor's, @config's, or none */
+}
+```
+
+- `select()` gives source nodes in tree order, from the rule's node; nodes go in
+  a ref or `remove()`, and `> #key` finds a child node by ID too. Nodes where
+  data goes, values where a ref goes, a list where entries go: `type-mismatch`;
+  found nodes to an attribute owning child nodes: `fill-outside-map`.
+- `attr()` reads as earlier rules left it; on a ref, a child node or the parent
+  it gives the node. `of` takes one node, a list's one item, none when empty,
+  more `too-many-nodes`, a value `call-failed`.
+- A list of places gives each; `::x` takes only `content`, else
+  `unknown-attribute`. On an entry, a new key replaces it, no value drops it.
+  `content()` is the place: `::x`'s attribute, an entry, or a node rule's node.
+  `key()` and `value()` take an entry or a node, else `call-failed`.
+- A custom property is set before its tier's builds; `@config`'s on every node.
+  An unset name is `unknown-name`; a node in one, or a value not suiting its
+  attribute, `type-mismatch`, `@config`'s at the check, a rule's at the run.
 - A list where one value goes gives its one item, none when empty, more
-  `too-many-values`.
+  `too-many-values`; `first(list, default)` gives the default.
 - A wrong argument count or type is `call-failed`.
 
 ## Export
@@ -226,7 +241,9 @@ offset, then require order and line. Built in: tier `main`, level `base`.
 
 - Marks, child nodes and refs build; every other value configures, after the
   builds of its tier. A rule reading a configured value, `[rank]` or
-  `attr(rank)`, goes in a later tier, else `reads-later`.
+  `attr(rank)`, goes in a later tier, else `reads-later`, as does a custom
+  property reading its tier's marks or child nodes, or one a later same-order
+  rule sets.
 - `!` goes before a rule's or at-rule's `{`, or a declaration's `;`, covering
   everything inside: a tier, a level, an offset, each optional, in that order,
   else `invalid-order`. Two tiers is `invalid-order`. Offsets: `+10`, `min`,

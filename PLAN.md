@@ -4,29 +4,23 @@ This week's items, in order: finishing the source tree, then the target tree,
 before the rest of [ROADMAP.md](ROADMAP.md); the first is in progress, the rest
 planned when they start.
 
-**Pick up here:** The judgement calls are all reviewed and settled. Next, ctt:
-Calls' Closing tasks, top to bottom, starting with the agent docs gap, docs
-work. The grammar probe and the gate probes spawn agents, so each waits for the
-user's go.
+**Pick up here:** The judgement calls are all reviewed and settled, and the
+agent docs gap is built, waiting for review. Next, ctt: Calls' Closing tasks
+from the gate probes on. The grammar probe and the gate probes spawn agents, so
+each waits for the user's go.
 
 ## ctt: Calls
 
 Let calls hand nodes to each other, not only values, so a rule reads across the
 tree: a method reads its class's ID. The target builds on this.
 
+### Judgement calls
+
+Calls made without the user while fixing the gate and bug probes' findings, for
+review, each with where it shows:
+
 ### Closing
 
-- [ ] **Agent docs gap:** [language.md](lang/agents/language.md) holds the
-  constructs this item built as prose bullets only, so
-  `tool/spec/agent_docs_spec.cr` runs none of them: `select()` giving values
-  (`::x`, `> #key`, `::x` holding nodes), `remove()` of a `select()`'s values,
-  `attr()` with `of` and on a ref, child node or parent, `first()` and `last()`.
-  Give each a ```` ```cttl ```` sample there, run on the examples' schema
-  (`lang/examples/source.schema.json`) and the spec's small tree, which may
-  need nodes so that every rule hits one (`no-hit`). Also add "a key call giving
-  several texts", collection.md's unbuilt construct, to
-  [unbuilt.md](lang/agents/unbuilt.md), and check each page changed in this
-  item against its agent version, the docs/agents/ ones included.
 - [ ] **Gate probes:** the iteration's gate per
   [specific.md](.agents/specific.md)'s Parking, read-only agent probes, each on
   a few groups of pages in [lang/](lang/README.md) and their cases in
