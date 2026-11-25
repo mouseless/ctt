@@ -114,13 +114,10 @@ any review left open.
 - **"What do you think" or "first give me..." means propose and stop;** act only
   after the answer.
 - **Short replies, a hard rule:** about five lines of prose and one small sample
-  at most, every line hard-wrapped at 80 columns, then stop; no option tables,
-  recaps, cost paragraphs or numbered lists of open points unless asked. Do what
-  is clear and say so in a line. A done note is one line or nothing, never a
-  list of what changed; reply only with what needs the user's decision.
-- **Hard rule: no line in chat passes 80 columns,** prose, code samples,
-  diagrams and tables alike; wrap prose, and reshape a sample or a table that
-  won't fit rather than letting it run over.
+  at most, then stop; no option tables, recaps, cost paragraphs or numbered
+  lists of open points unless asked. Do what is clear and say so in a line. A
+  done note is one line or nothing, never a list of what changed; reply only
+  with what needs the user's decision.
 - **Plain English:** short sentences in everyday words, no stacked clauses or
   set phrasing. Open with the context, what the reply is about, as the user may
   not have it: "Testing `select(:root ...)` needed a case.", never "I didn't

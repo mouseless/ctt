@@ -55,6 +55,9 @@ Specced with ctt: Source Gaps, built here: `distinct(list)`;
 - a probe gap (2 runs): a query page can't be expressed without `plural()`, and
   which nodes get a page is unsaid; map rules settle the latter, so check the
   probe's task against them
+- make `lang/specs/81-tabs` pass and take it out of `IGNORED_FIXTURES`: the last
+  item it needs, for its `distinct()`, after map and target rules and ctt:
+  Selectors' `:is()` and computed operands
 
 ## ctt: Export Rules
 
@@ -68,9 +71,14 @@ File), `locale::texts` a locale's file.
 
 ## ctt: Any Child Nodes
 
-`node`, `any` and `ref(node)` on the source, as
+`node` and `any` on both trees, and `ref(node)` on the source, as
 [extension.md](lang/extension.md#child-nodes) and
-[cross-link.md](lang/cross-link.md#references) have them.
+[cross-link.md](lang/cross-link.md#references) have them. On the target: a
+schema's `node` attributes, a tree's `"$type"`, as [tree.md](lang/tree.md)'s and
+[target.md](lang/target.md)'s samples write it, and a target rule giving a node
+its type, a required, an optional or a listed one
+([transformation.md](lang/transformation.md#child-nodes)), with
+[`missing-node-type`](lang/errors.md#missing-node-type).
 
 ## ctt: Schema Blocks
 
@@ -120,6 +128,8 @@ Build `rel()` and `opposite()` and test every source rule with real runs.
   part; per declaration, won or lost to which rule, with file:line, order and
   reason; and `inspect source` reading it
 - migrate coverage sheets to use relations where possible
+- a `rel()` in a target schema fails as a `ref()` does
+  ([cross-link.md](lang/cross-link.md)), a line in that error's case
 
 ---
 

@@ -1,4 +1,4 @@
 @import source {
   schema: "../../../source.schema.json";
-  tree: "./tree.json";
+  tree: "./source.json";
 }

@@ -21,6 +21,17 @@ bind both of its ends, and mark the far end with a role. They decide what a
 | `<ref>`     | [References](#references) |
 | `<rel>`     | [Relations](#relations)   |
 
+> [!WARNING]
+>
+> Both belong to the source tree alone: a target schema declaring a reference or
+> a relation is a build error.
+>
+> ```css
+> @target schema {
+>   page { owner: ref(page)?; }   /* an error: the source's alone */
+> }
+> ```
+
 ## References
 
 `TYPE` is a node type's [name](sheet.md#names), a [family](schema.md#family)'s

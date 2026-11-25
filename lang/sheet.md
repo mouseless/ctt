@@ -56,8 +56,11 @@ at-rule's name is close. A typical entry sheet:
 }
 @source schema { ... }
 
-/* the target tree's shape, and what this sheet adds to it */
-@import target schema "...";
+/* the target tree: its shape and data, and what this sheet adds to the shape */
+@import target {
+  schema: "...";
+  tree: "...";
+}
 @target schema { ... }
 
 /* the transformation: source rules, map rules, target rules */

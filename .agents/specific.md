@@ -269,7 +269,7 @@ lang/specs/00-sheet/902-unclosed-rule/
   history's lines apart elsewhere; orders only in `14-layer`, `rule.file` in
   `00-sheet`, `paths` and `selectors` in `002-selector-list`, `selectors` also
   in `01-tree/102-ref-id` (a name escaped as written) and `07-rule` (nesting
-  written out), `reason` in `001-mark` and `00-sheet/002-line-comment` (comments
+  written out), `reason` in `001-mark` and `00-sheet/301-line-comment` (comments
   as reasons), `type` in `02-schema` and `05-cross-link`. A diagnostic leaves
   out `hint`: next steps are the command line's wording, covered by `98-output`
   and the CLI specs.
@@ -307,8 +307,11 @@ lang/specs/00-sheet/902-unclosed-rule/
 - Other errors live with the feature they break, `9xx-` prefixed; errors one run
   can report together share a case, never a case per message
   (`03-attribute/902-declaration-errors`). A group of several parts numbers each
-  by hundreds, and its errors by tens of `9xx`: `04-extension`'s marks `0xx`,
-  child nodes `1xx` and the rest `2xx`, their errors `90x`, `91x` and `92x`.
+  by hundreds, and its errors by tens of `9xx`, the parts being its page's
+  sections in the page's order, what comes before the first one `0xx`:
+  `01-tree`'s intro `0xx`, ID `1xx`, Parent `2xx`, Target tree `3xx` and Merging
+  `4xx`, their errors `90x` to `94x`. A case is never left out for how the code
+  is built: a tokenizer's error gets its target twin too.
 - **Sheet style**, in fixtures, `lang/examples/` and the docs' examples: a sheet
   reads schema, then tree, then rules, a blank line between at-rules, but for
   one-line imports back to back. A block puts each declaration on its own line,
@@ -353,7 +356,7 @@ lang/specs/00-sheet/902-unclosed-rule/
   `Output::NextStepText` words for the command line.
 - Unit specs cover only what the corpus can't observe, such as how `cttt help`
   converts a doc; what a case can check end to end is a case, a tokenizer's
-  detail too (`00-sheet/004-names`).
+  detail too (`00-sheet/401-names`).
 - `tool/spec/cli/` covers the command line only, a file per command (`run`,
   `inspect`, `check`, `help`) and one per shared concern (`arguments`, `format`,
   `agent`, `search_paths`, `guest`, `diagnostics`): arguments, commands,

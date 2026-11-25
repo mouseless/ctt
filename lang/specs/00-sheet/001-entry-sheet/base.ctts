@@ -1,1 +1,4 @@
 @export source tree "source.json";
+
+// waits for: the target's export (ctt: Target Rules)
+// @export target tree "target.json";

@@ -60,6 +60,7 @@ block counts wherever it stands, after the rules using it too.
 >
 > ```css
 > @import source schema "./source.schema.json";
+> @import target schema "./target.schema.json";
 > ```
 >
 > A schema can also be [imported](import.md) from a file. Several schemas,
