@@ -5,6 +5,11 @@
   tree: "./source.json";
 }
 
+@import target {
+  schema: "../../target.schema.json";
+  tree: "./target.json";
+}
+
 @source {
   parent { flag: true; }   /* before the require, so the later sheet overrides it */
 }

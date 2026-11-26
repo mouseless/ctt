@@ -1,7 +1,8 @@
 /* CASE: An inline type is never named by its short name. */
 
 @import source schema "./source.schema.json";
+@import target schema "./target.schema.json";
 
 @source {
-  column { title: "x"; }
+  member { type-name: "x"; }
 }

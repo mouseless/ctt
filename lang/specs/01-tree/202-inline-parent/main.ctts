@@ -1,14 +1,21 @@
 /* CASE: An inline type's parent is named by its last word, or whole. */
 
 @import source schema "./source.schema.json";
+@import target schema "./target.schema.json";
 
 @source tree {
+  "types": [
+    { "id": "T", "methods": [{ "parameters": [{}] }] }
+  ]
+}
+
+@target tree {
   "tables": [
     { "id": "T", "rows": [{ "cells": [{}] }] }
   ]
 }
 
 @source {
-  data-table--row--cell[row] { by-last-word: true; }                 /* its parent, data-table--row */
-  data-table--row--cell[`data-table--row`] { by-whole-name: true; }  /* the same, in backticks */
+  class-type--method--parameter[method] { by-last-word: true; }                 /* its parent, class-type--method */
+  class-type--method--parameter[`class-type--method`] { by-whole-name: true; }  /* the same, in backticks */
 }

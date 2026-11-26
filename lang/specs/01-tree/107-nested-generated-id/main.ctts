@@ -1,6 +1,7 @@
 /* CASE: A nested node's ref ID joins its owners' generated IDs. */
 
 @import source schema "./source.schema.json";
+@import target schema "./target.schema.json";
 
 @source tree {
   "parents": [
@@ -9,6 +10,21 @@
       "children": [
         {
           "items": [
+            { "flag": false }
+          ]
+        }
+      ]
+    }
+  ]
+}
+
+@target tree {
+  "outers": [
+    {
+      "id": "Parent",
+      "inners": [
+        {
+          "cores": [
             { "flag": false }
           ]
         }

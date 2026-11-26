@@ -19,3 +19,17 @@ expected:
       children: []
     - id: CommentedOut
       children: []
+  target:
+    outers:
+    - id: Commented
+      inners: []
+    - id: Next
+      inners: []
+    - id: Joined
+      inners: []
+    - id: Replaced
+      inners: []
+    - id: Ordered
+      inners: []
+    - id: CommentedOut
+      inners: []

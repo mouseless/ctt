@@ -40,7 +40,7 @@ Marks, a child node and a ref, given by ID:
 
 ```css
 @import source {
-  schema: "./source.schema.json";
+  schema: "./domain.schema.json";
   tree: "./source.json";
 }
 
@@ -111,12 +111,11 @@ The same idea as a whole sheet, a page per entity in the target:
 @require "./rules/*";
 
 @import source {
-  schema: "./source.schema.json";
+  schema: "./domain.schema.json";
   tree: "./source.json";
 }
 
-// waits for: targets
-// @import target schema "./pages.schema.json";
+@import target schema "./pages.schema.json";
 
 @source schema {
   type { entity: mark?; }
@@ -124,15 +123,14 @@ The same idea as a whole sheet, a page per entity in the target:
   method { dangerous: mark?; }
 }
 
-// waits for: targets
-// @target schema {
-//   query-page {
-//     title: string;
-//     table: table;
-//   }
-//   table { columns: column*; }
-//   column { title: string; }
-// }
+@target schema {
+  query-page {
+    title: string;
+    table: table;
+  }
+  table { columns: column*; }
+  column { title: string; }
+}
 
 @layer {
   tier { theme { index: after(main); } }
@@ -216,7 +214,7 @@ methods as action buttons, and those buttons get labels.
 @config { source-id: "name"; }   /* source.json names its nodes */
 
 @import source {
-  schema: "./source.schema.json";
+  schema: "./domain.schema.json";
   tree: "./source.json";
 }
 

@@ -12,3 +12,15 @@ expected:
           y:
             texts:
               b: B-tr
+  target:
+    locales:
+      en:
+        groups:
+          x:
+            texts:
+              a: A-en
+      tr:
+        groups:
+          y:
+            texts:
+              b: B-tr

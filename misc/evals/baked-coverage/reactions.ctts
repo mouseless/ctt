@@ -2,7 +2,7 @@
    write them; read from baked's triggers and constraints (Baked/Ui) and its
    reaction handler (useReactionHandler.js). */
 
-// waits for: target schemas, families, unions, json
+// waits for: families, unions, json
 // @target schema {
 //   reactions {
 //     reload: trigger*;

@@ -4,3 +4,7 @@ expected:
     parents:
     - id: Noted
       note: text
+  target:
+    outers:
+    - id: Noted
+      note: text

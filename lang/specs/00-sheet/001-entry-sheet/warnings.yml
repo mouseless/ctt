@@ -2,35 +2,21 @@ match: exact
 expected:
 - code: not-supported
   file: main.ctts
-  line: 14
-  column: 1
-  severity: warning
-  message: "'@import target' is not supported yet; skipped"
-  hint: null
-- code: not-supported
-  file: main.ctts
-  line: 16
-  column: 1
-  severity: warning
-  message: "'@target schema' is not supported yet; skipped"
-  hint: null
-- code: not-supported
-  file: main.ctts
-  line: 19
+  line: 22
   column: 1
   severity: warning
   message: "'@map' is not supported yet; skipped"
   hint: null
 - code: not-supported
   file: main.ctts
-  line: 20
+  line: 23
   column: 1
   severity: warning
   message: "'@target' is not supported yet; skipped"
   hint: null
 - code: not-supported
   file: main.ctts
-  line: 22
+  line: 25
   column: 1
   severity: warning
   message: "'@export target' is not supported yet; skipped"

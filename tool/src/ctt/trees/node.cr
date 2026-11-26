@@ -1,5 +1,15 @@
 module Ctt::Trees
   class Node
+    def self.ref_ids(nodes : Enumerable(Node)) : Array(JSON::Any)
+      nodes.map { |node| JSON::Any.new(node.ref_id) }
+    end
+
+    @shown_ids : Hash(String, String)? = nil
+    @children_by_key : Hash(Int32, Array(Node))? = nil
+    @generated : Id?
+    @numbers = {} of String => Int32
+    @counts = {} of String => {Array(JSON::Any), Hash(JSON::Any, Int32)}
+
     getter node_type : Schemas::NodeType
     getter json : Hash(String, JSON::Any)
     property owner : Node?
@@ -9,8 +19,6 @@ module Ctt::Trees
     property children = [] of Node
     property? root = false
     getter custom = {} of String => JSON::Any
-    @shown_ids : Hash(String, String)? = nil
-    @children_by_key : Hash(Int32, Array(Node))? = nil
     getter given_id_key : Int32
     getter node_type_id : Int32
     property index = 0
@@ -19,12 +27,9 @@ module Ctt::Trees
     property? attached = true
     property? built = false
     property roots = [] of Node
-    @generated : Id?
-    @numbers = {} of String => Int32
 
     def initialize(
-      @node_type : Schemas::NodeType,
-      @json : Hash(String, JSON::Any),
+      @node_type : Schemas::NodeType, @json : Hash(String, JSON::Any),
       @owner : Node? = nil,
       @attribute : String? = nil,
       @item : Int32? = nil,
@@ -143,10 +148,6 @@ module Ctt::Trees
       items(attribute).compact_map(&.item).max?.try(&.+(1)) || 0
     end
 
-    def self.ref_ids(nodes : Enumerable(Node)) : Array(JSON::Any)
-      nodes.map { |node| JSON::Any.new(node.ref_id) }
-    end
-
     def unreference : Nil
       referrers.each do |id, referring|
         referring.each do |referrer|
@@ -216,8 +217,6 @@ module Ctt::Trees
 
       referring + held
     end
-
-    @counts = {} of String => {Array(JSON::Any), Hash(JSON::Any, Int32)}
 
     def holds?(name : String, value : JSON::Any) : Bool
       list = name.naming.value_in(json).try(&.as_a?) || return false

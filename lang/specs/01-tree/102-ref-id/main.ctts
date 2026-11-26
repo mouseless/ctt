@@ -1,12 +1,26 @@
 /* CASE: Selectors escape a dot in an ID; ref IDs don't. */
 
 @import source schema "../../source.schema.json";
+@import target schema "../../target.schema.json";
 
 @source tree {
   "parents": [
     {
       "id": "Dotted.Name",
       "children": [
+        { "id": "Child" }
+      ]
+    },
+    { "id": "Back\\Slash" },
+    { "id": "With/Slash" }
+  ]
+}
+
+@target tree {
+  "outers": [
+    {
+      "id": "Dotted.Name",
+      "inners": [
         { "id": "Child" }
       ]
     },

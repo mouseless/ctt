@@ -1,11 +1,17 @@
 /* CASE: An attribute type not built yet fails as not supported. */
 
 @import source schema "../../source.schema.json";
+@import target schema "../../target.schema.json";
 
 @source schema {
   parent {
     either: string | number;
-    size: "s" | "m";
     data: json?;
+  }
+}
+
+@target schema {
+  outer {
+    size: "s" | "m";
   }
 }

@@ -1,11 +1,18 @@
 /* CASE: Trees merge in require order, across sheets. */
 
 @import source schema "../../source.schema.json";
+@import target schema "../../target.schema.json";
 
 @require "./base";
 
 @source tree {
   "parents": [
+    { "id": "Merged", "flag": true }
+  ]
+}
+
+@target tree {
+  "outers": [
     { "id": "Merged", "flag": true }
   ]
 }

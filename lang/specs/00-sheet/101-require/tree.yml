@@ -7,3 +7,9 @@ expected:
       children: []
     - id: Untouched
       children: []
+  target:
+    outers:
+    - id: SetByBase
+      inners: []
+    - id: Untouched
+      inners: []

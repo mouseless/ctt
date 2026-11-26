@@ -1,0 +1,12 @@
+{
+  "properties": {
+    "items": { "type": "array", "items": { "$ref": "#/$defs/UIData" } },
+    "parsers": { "type": "array", "items": { "$ref": "#/$defs/XMLParser" } },
+    "orders": { "type": "array", "items": { "$ref": "#/$defs/OrderV2" } }
+  },
+  "$defs": {
+    "UIData": { "properties": { "id": { "type": "string" }, "title": { "type": "string" } } },
+    "XMLParser": { "properties": { "id": { "type": "string" } } },
+    "OrderV2": { "properties": { "id": { "type": "string" } } }
+  }
+}

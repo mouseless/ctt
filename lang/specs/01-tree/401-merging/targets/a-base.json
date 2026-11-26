@@ -1,0 +1,14 @@
+{
+  "pages": [
+    {
+      "id": "Merged",
+      "overridden": "base",
+      "tables": [
+        { "id": "FromBase" }
+      ],
+      "unnamed": [
+        { "id": "Same", "text": "base" }
+      ]
+    }
+  ]
+}

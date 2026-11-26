@@ -1,4 +1,4 @@
 expected:
-- code: invalid-json
+  code: invalid-json
   line: 8
   message: "unexpected token ']'"

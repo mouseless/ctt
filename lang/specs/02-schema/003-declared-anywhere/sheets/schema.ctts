@@ -3,3 +3,9 @@
     declared-later: string?;
   }
 }
+
+@target schema {
+  outer {
+    declared-later: string?;
+  }
+}

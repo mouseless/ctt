@@ -4,6 +4,10 @@
   declared {}
 }
 
+@target schema {
+  outer {}
+}
+
 @source {
   other {
     given: true;

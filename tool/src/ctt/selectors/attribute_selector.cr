@@ -8,14 +8,33 @@ module Ctt::Selectors
 
     RANGES = {"<", "<=", ">", ">="}
 
-    getter matcher : AttributeMatcher
-    getter expected : Syntax::Value?
+    def self.truthy?(node : Trees::Node, name : String) : Bool
+      truthy?(node.attribute_value(name), node.hash?(name))
+    end
+
+    def self.truthy?(
+      value : JSON::Any?,
+      hash : Bool = false,
+    ) : Bool
+      raw = value.try(&.raw)
+      case raw
+      when Nil, false then false
+      when Int64      then raw != 0
+      when Float64    then raw != 0
+      when String     then !raw.empty?
+      when Array      then !raw.empty?
+      when Hash       then !(hash && raw.empty?)
+      else                 true
+      end
+    end
 
     @expected_json : JSON::Any?
 
+    getter matcher : AttributeMatcher
+    getter expected : Syntax::Value?
+
     def initialize(
-      name : String,
-      position : Position,
+      name : String, position : Position,
       @matcher : AttributeMatcher = AttributeMatcher::Equal,
       @expected : Syntax::Value? = nil,
     )
@@ -62,23 +81,6 @@ module Ctt::Selectors
       io << '[' << name
       expected.try { |value| io << matcher << value }
       io << ']'
-    end
-
-    def self.truthy?(node : Trees::Node, name : String) : Bool
-      truthy?(node.attribute_value(name), node.hash?(name))
-    end
-
-    def self.truthy?(value : JSON::Any?, hash : Bool = false) : Bool
-      raw = value.try(&.raw)
-      case raw
-      when Nil, false then false
-      when Int64      then raw != 0
-      when Float64    then raw != 0
-      when String     then !raw.empty?
-      when Array      then !raw.empty?
-      when Hash       then !(hash && raw.empty?)
-      else                 true
-      end
     end
   end
 end

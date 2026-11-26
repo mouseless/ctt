@@ -11,3 +11,11 @@ expected:
     - id: TextOrder
       flag: true
       children: []
+  target:
+    outers:
+    - id: BaseOnly
+      inners: []
+    - id: NestedWins
+      inners: []
+    - id: TextOrder
+      inners: []

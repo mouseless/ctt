@@ -2,7 +2,7 @@
 
 @source schema {
   parents: parent*;
-  tables: data-table*;
+  types: enum-type*;
 
   parent {
     id: string;
@@ -31,6 +31,51 @@
   shadow {
     id: string;
     parent: string?;
+    own: boolean?;
+  }
+
+  enum-type {
+    id: string;
+    members: member#;
+  }
+
+  member {
+    id: string;
+    hit: boolean?;
+  }
+}
+
+@target schema {
+  outers: outer*;
+  tables: data-table*;
+
+  outer {
+    id: string;
+    flag: boolean?;
+    top: boolean?;
+    inner: inner?;
+    inners: inner*;
+    shades: shade*;
+  }
+
+  inner {
+    id: string;
+    by-id: boolean?;
+    by-attribute: boolean?;
+    by-any-type: boolean?;
+    core: core?;
+  }
+
+  core {
+    by-grandparent: boolean?;
+    by-dotted-parent: boolean?;
+    by-truthy-parent: boolean?;
+    by-any-type: boolean?;
+  }
+
+  shade {
+    id: string;
+    outer: string?;
     own: boolean?;
   }
 
@@ -68,6 +113,34 @@
       ]
     }
   ],
+  "types": [
+    { "id": "T", "members": { "a": {}, "b": {} } }
+  ]
+}
+
+@target tree {
+  "outers": [
+    {
+      "id": "Hit",
+      "inner": { "id": "Single", "core": {} },
+      "inners": [
+        { "id": "Child" }
+      ],
+      "shades": [
+        { "id": "Shadow", "outer": "Hit" }
+      ]
+    },
+    {
+      "id": "Other",
+      "flag": true,
+      "inners": [
+        { "id": "Child", "core": {} }
+      ],
+      "shades": [
+        { "id": "Shadow", "outer": "Elsewhere" }
+      ]
+    }
+  ],
   "tables": [
     { "id": "T", "cols": { "a": {}, "b": {} } }
   ]
@@ -82,6 +155,6 @@
   [parent#hit] { by-any-type: true; }                           /* Hit's children only: a grandchild holds no parent */
   shadow[parent="Elsewhere"] { own: true; }                     /* its own parent, not Other */
   child::parent child !optional { by-id: false; }                         /* a space never walks the parent */
-  col[data-table#t] { hit: true; }                              /* hash entries too, under a multi-word type */
+  member[enum-type#t] { hit: true; }                            /* hash entries too, under a multi-word type */
   parent[cttl] { top: true; }                                   /* top-level: the root, cttl, is their parent */
 }

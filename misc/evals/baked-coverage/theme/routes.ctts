@@ -69,7 +69,7 @@
 //   }
 // }
 
-// waits for: target schemas, map and target rules
+// waits for: json, families (`component`), map and target rules
 // @target schema {
 //   app: app?;                  /* app.json */
 //   routes: route*;
@@ -90,9 +90,9 @@
 //     icon: string?;
 //     section: string?;
 //     parent-path: string?;
-//     side-menu: mark?;
-//     error-safe-link: mark?;
-//     disabled: mark?;
+//     side-menu: boolean?;
+//     error-safe-link: boolean?;
+//     disabled: boolean?;
 //     disabled-reason: string?;
 //   }
 // }

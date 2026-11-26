@@ -1,9 +1,0 @@
-match: exact
-expected:
-- code: not-supported
-  file: main.ctts
-  line: 8
-  column: 3
-  severity: warning
-  message: "'@import target' is not supported yet; skipped"
-  hint: null

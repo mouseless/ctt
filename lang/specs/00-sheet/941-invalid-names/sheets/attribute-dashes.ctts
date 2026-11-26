@@ -1,5 +1,5 @@
-@source schema {
-  parent { title--text: string?; }   /* -- is a node type's separator */
+@target schema {
+  outer { title--text: string?; }   /* -- is a node type's separator */
 }
 
 @source {

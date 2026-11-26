@@ -14,7 +14,12 @@ module Ctt
     @workspace : Workspace
     @reporter : Reporter
 
-    def initialize(@args : Array(String), output : IO = STDOUT, errors : IO = STDERR, cwd : String = Dir.current)
+    def initialize(
+      @args : Array(String),
+      output : IO = STDOUT,
+      errors : IO = STDERR,
+      cwd : String = Dir.current,
+    )
       @workspace = Workspace.new(cwd)
       @reporter = Reporter.new(output, errors, @options, cwd)
     end

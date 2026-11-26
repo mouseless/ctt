@@ -5,6 +5,11 @@
   tree: "./source.json";
 }
 
+@import target {
+  schema: "./target.schema.json";
+  tree: "./target.json";
+}
+
 @source {
   child#x219eaf {   /* Hundreds' 175th and 1080th children */
     shared: true;

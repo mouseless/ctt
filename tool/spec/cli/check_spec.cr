@@ -25,15 +25,28 @@ describe "cttt check" do
     )
   end
 
-  it "checks without loading the tree" do
-    schema = (CLI_FIXTURES / "source.schema.json").expand
-    cwd = project_with(%(@import source schema "#{schema.to_posix}";\n@import source tree "./missing.json";\n))
+  it "checks without loading either tree" do
+    source = (CLI_FIXTURES / "source.schema.json").expand.to_posix
+    target = (CLI_FIXTURES / "target.schema.json").expand.to_posix
+    cwd = project_with(
+      %(@import source schema "#{source}";\n@import source tree "./missing.json";\n) \
+      %(@import target schema "#{target}";\n@import target tree "./missing.json";\n),
+    )
 
     checked = cli(["check"], cwd)
     run = cli([] of String, cwd)
 
     checked.code.should eq(0)
     run.code.should eq(1)
+  end
+
+  it "fails check on a faulty target schema" do
+    cwd = project_with(%(@target schema {\n  outer { note: strng?; }\n}\n))
+
+    actual = cli(["check"], cwd)
+
+    actual.code.should eq(1)
+    actual.errors.should contain("unknown type 'strng'")
   end
 
   it "prints check's document with --format json" do

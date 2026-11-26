@@ -6,6 +6,16 @@ expected:
   message: "'common.json#/$defs/Base' is outside this schema"
 - code: unknown-name
   file: main.ctts
-  line: 6
+  line: 7
+  severity: error
+  message: unknown type 'strng'; did you mean 'string'?
+- code: external-ref
+  file: target.schema.json
+  line: null
+  severity: error
+  message: "'common.json#/$defs/Base' is outside this schema"
+- code: unknown-name
+  file: main.ctts
+  line: 11
   severity: error
   message: unknown type 'strng'; did you mean 'string'?

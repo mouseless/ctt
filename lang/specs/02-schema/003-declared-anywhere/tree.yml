@@ -5,3 +5,8 @@ expected:
     - id: Given
       declaredLater: value
       children: []
+  target:
+    outers:
+    - id: Given
+      declaredLater: value
+      inners: []

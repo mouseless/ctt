@@ -7,3 +7,10 @@ expected:
       children: []
     - id: BaseOnly
       children: []
+  target:
+    outers:
+    - id: Merged
+      flag: true
+      inners: []
+    - id: BaseOnly
+      inners: []

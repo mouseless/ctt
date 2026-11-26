@@ -5,7 +5,12 @@ module Ctt::Selectors
 
     ANY_NODE_TYPE = "*"
 
+    def self.node_type_of(compound : Syntax::Compound) : String
+      compound.find(Selectors::TypeSelector).try(&.name) || ANY_NODE_TYPE
+    end
+
     @node_types : Set(String)
+
     getter schema : Schemas::Schema?
     property customs = Config::CustomAttributes.new
     getter warnings = [] of Diagnostics::Diagnostic
@@ -58,7 +63,10 @@ module Ctt::Selectors
       @schema.try(&.node_type(SelectorChecker.node_type_of(last)))
     end
 
-    def node_type_of(selector : Syntax::Selector, at : Int32 = selector.compounds.size - 1) : Schemas::NodeType?
+    def node_type_of(
+      selector : Syntax::Selector,
+      at : Int32 = selector.compounds.size - 1,
+    ) : Schemas::NodeType?
       schema = @schema || return nil
       compound = selector.compounds[at]
       return schema.root if compound.root?
@@ -114,10 +122,6 @@ module Ctt::Selectors
       schema.node_types_for(node_type_of(selector, at)).any? do |owner|
         owner.attribute_named(part.name).try(&.holds_values?) || false
       end
-    end
-
-    def self.node_type_of(compound : Syntax::Compound) : String
-      compound.find(Selectors::TypeSelector).try(&.name) || ANY_NODE_TYPE
     end
 
     def check_selector(selector : Syntax::Selector) : Nil
@@ -194,8 +198,7 @@ module Ctt::Selectors
     end
 
     private def value_error(
-      node_type : Schemas::NodeType,
-      simple_selector : Selectors::ExtensionSelector,
+      node_type : Schemas::NodeType, simple_selector : Selectors::ExtensionSelector,
       on : String = "",
     ) : Diagnostics::SheetError?
       attribute = node_type.attribute_named(simple_selector.name) || return nil
@@ -206,8 +209,7 @@ module Ctt::Selectors
     end
 
     private def value_error(
-      node_type : Schemas::NodeType,
-      simple_selector : Selectors::AttributeNodeSelector,
+      node_type : Schemas::NodeType, simple_selector : Selectors::AttributeNodeSelector,
       on : String = "",
     ) : Diagnostics::SheetError?
       attribute = node_type.attribute_named(simple_selector.name) || return nil
@@ -217,8 +219,7 @@ module Ctt::Selectors
     end
 
     private def value_error(
-      node_type : Schemas::NodeType,
-      simple_selector : Selectors::SimpleSelector,
+      node_type : Schemas::NodeType, simple_selector : Selectors::SimpleSelector,
       on : String = "",
     ) : Nil
     end

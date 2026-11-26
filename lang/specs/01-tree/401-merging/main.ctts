@@ -1,6 +1,7 @@
 /* CASE: Trees merge deeply in order, by ID, key or count. */
 
 @import source schema "./source.schema.json";
+@import target schema "./target.schema.json";
 
 @source tree {
   "entities": [
@@ -27,6 +28,41 @@
       "id": "Merged",
       "overridden": null,
       "fields": [
+        { "id": "FromInline" },
+        { "id": "Shared", "kind": "inline" }
+      ],
+      "texts": { "b": "2", "c": "2" },
+      "keyed": { "k": { "kind": "inline" }, "m": {} }
+    },
+    { "id": "InlineOnly" }
+  ]
+}
+
+@target tree {
+  "pages": [
+    {
+      "id": "Merged",
+      "overridden": "first",
+      "tables": [
+        { "id": "FromFirst" },
+        { "id": "Shared", "label": "first", "kind": "first" }
+      ],
+      "texts": { "a": "1", "b": "1" },
+      "keyed": { "k": { "label": "first" } }
+    }
+  ]
+}
+
+@import target tree "./targets/*.json";
+
+@target tree {}
+
+@target tree {
+  "pages": [
+    {
+      "id": "Merged",
+      "overridden": null,
+      "tables": [
         { "id": "FromInline" },
         { "id": "Shared", "kind": "inline" }
       ],

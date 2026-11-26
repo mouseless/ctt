@@ -1,10 +1,17 @@
 /* CASE: A schema block counts wherever it's declared, after rules too. */
 
 @import source schema "../../source.schema.json";
+@import target schema "../../target.schema.json";
 
 @source tree {
   "parents": [
     { "id": "Given" }
+  ]
+}
+
+@target tree {
+  "outers": [
+    { "id": "Given", "declaredLater": "value" }
   ]
 }
 

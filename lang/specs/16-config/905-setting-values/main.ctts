@@ -1,7 +1,7 @@
 /* CASE: Every setting takes a string, quoted as text always is. */
 
 @config {
-  source-id: id;
+  target-id: id;
   out-dir: 5;
   source-id: true;
 }

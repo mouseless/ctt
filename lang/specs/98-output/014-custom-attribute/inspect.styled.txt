@@ -1,6 +1,6 @@
-$ cttt inspect source 'child::--page'
+$ cttt inspect source 'child::--namespace'
 [light-blue]child P/C[/]
-[green]+[/] [magenta]--page[/]
+[green]+[/] [magenta]--namespace[/]
     [gray]inherited from [/][gray bold]parent P[/]
     [gray bold]M·B+0000[/] [yellow]~~~[/] [green]"Orders"[/] parent → [gray link]main.ctts:25:3[/]
 

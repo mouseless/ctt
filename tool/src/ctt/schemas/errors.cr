@@ -15,6 +15,18 @@ module Ctt::Schemas
              "not #{node_type.naming.article}"
   located_error RefHashError < InvalidTypeError, attribute : String,
     message: "'#{attribute}' is a hash of refs, which only a list holds"
+  located_error SourceOnlyAttributeError, attribute : String, kind : Attributes::AttributeType,
+    message: "'#{attribute}' is #{SourceOnlyAttributeError.shown(kind)}, which only the source holds" do
+    def self.shown(kind : Attributes::AttributeType) : String
+      case kind
+      in .data_type? then "data"
+      in .mark?      then "a mark"
+      in .node_type? then "a child node"
+      in .ref?       then "a reference"
+      end
+    end
+  end
+
   located_error UnbuiltTypeError < Diagnostics::UnbuiltError, type : String, message: "'#{type}' is not supported yet"
   sheet_error UnknownNodeTypeError < Diagnostics::UnknownNameError, node_type : String, node_types : Enumerable(String),
     message: node_type.naming.unknown_node_type(node_types.to_a)

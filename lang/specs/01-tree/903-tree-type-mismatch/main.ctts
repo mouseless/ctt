@@ -1,6 +1,7 @@
 /* CASE: A tree value not of its schema type fails. */
 
 @import source schema "./source.schema.json";
+@import target schema "./target.schema.json";
 
 @source tree {
   "parents": [
@@ -17,4 +18,20 @@
   ]
 }
 
+@target tree {
+  "outers": [
+    { "id": "Mistyped", "flag": "yes", "aliases": ["One", 2] },
+    { "id": 5 },
+    { "id": "Object", "name": { "a": 1 } },
+    { "id": "Array", "name": ["x", "y"], "flag": [true] },
+    { "id": "Fraction", "count": 1.5 },
+    { "id": "Items", "inners": ["x", null], "single": "x" },
+    { "id": "Wrapped", "inners": { "id": "C" }, "single": [{ "id": "G" }] },
+    { "id": "Keyed", "keyed": [{ "id": "K" }] },
+    { "id": "Values", "keyed": { "K": "x" } },
+    { "id": "Nulls", "aliases": ["x", null], "texts": { "a": null } }
+  ]
+}
+
 @import source tree "./source.json";   /* a file's errors come first */
+@import target tree "./target.json";

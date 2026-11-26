@@ -6,4 +6,11 @@
   parent { id: string; }
 }
 
+@target schema {
+  outers: outer*;
+
+  outer { id: string; }
+}
+
 @import source tree "./source.json";
+@import target tree "./target.json";

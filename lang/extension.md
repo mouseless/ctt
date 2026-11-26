@@ -39,6 +39,18 @@ mark ──┬──────────────────────
 | `<literal>`   | [Attribute](attribute.md#values) |
 | `<primitive>` | [Attribute](attribute.md#values) |
 
+> [!WARNING]
+>
+> Marks belong to the source tree alone, as a selector on a target node reads
+> its source: a target schema declaring one is a build
+> [error](errors.md#source-only-attribute).
+>
+> ```css
+> @target schema {
+>   page { visible: mark?; }   /* an error: the source's alone */
+> }
+> ```
+
 ```css
 @source schema {
   class {

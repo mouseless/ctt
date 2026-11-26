@@ -18,10 +18,14 @@ module Ctt::Attributes
 
   located_error NoEmptyValueError < TypeMismatchError, attribute : String, type : String,
     message: "'#{attribute}' is #{type.naming.article} and has no empty value"
-  located_error RequiredMissingError, node : Trees::Node?, attribute : String, by_rule : Bool = false,
+  located_error RequiredMissingError,
+    node : Trees::Node?,
+    attribute : String,
+    by_rule : Bool = false,
+    inspected : Bool = true,
     message: "#{RequiredMissingError.owner(node)} is missing '#{attribute}', " \
              "but #{by_rule ? "this rule" : "the schema"} requires it",
-    hint: RequiredMissingError.next_step(node, attribute) do
+    hint: (RequiredMissingError.next_step(node, attribute) if inspected) do
     def self.owner(node : Trees::Node?) : String
       node ? "#{node.node_type.keyword} '#{node.shown_ref_id}'" : Schemas::Schema::ROOT_SHOWN
     end

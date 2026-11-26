@@ -5,5 +5,8 @@
     schema: "../../source.schema.json";
     tree: "./source.json";
   }
-  target { schema: "./pages.schema.json"; }
+  target {
+    schema: "../../target.schema.json";
+    tree: "./target.json";
+  }
 }

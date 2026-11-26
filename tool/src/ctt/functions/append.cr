@@ -13,10 +13,7 @@ module Ctt::Functions
     end
 
     def check(
-      declaration : Syntax::Declaration,
-      call : Declarations::Value,
-      items : Array(String)?,
-      checking : Checking,
+      declaration : Syntax::Declaration, call : Declarations::Value, items : Array(String)?, checking : Checking,
       nodes : Bool = false,
     ) : Nil
       items || raise AppendOnSingleError.new(call.position, declaration.property)

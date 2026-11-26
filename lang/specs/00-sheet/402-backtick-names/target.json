@@ -1,0 +1,7 @@
+{
+  "outers": [
+    { "id": "List<T>" },
+    { "id": "Plain" },
+    { "id": "OrderLine" }
+  ]
+}

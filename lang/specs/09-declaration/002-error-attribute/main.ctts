@@ -1,20 +1,20 @@
 /* CASE: `error` is an attribute name like any other. */
 
 @source schema {
-  pages: page*;
+  classes: class*;
 
-  page {
+  class {
     id: string;
     error: string?;
   }
 }
 
 @source tree {
-  "pages": [
-    { "id": "Home" }
+  "classes": [
+    { "id": "Order" }
   ]
 }
 
 @source {
-  page { error: "Not found"; }
+  class { error: "Obsolete"; }
 }

@@ -15,9 +15,30 @@
   `cttl` { text: string?; }
 }
 
+@target schema {
+  outers: outer*;
+
+  outer {
+    id: string;
+    held: `string`?;
+    kept: `none`?;
+    named: `cttl`?;
+  }
+
+  `string` { text: string?; }
+  `none` { text: string?; }
+  `cttl` { text: string?; }
+}
+
 @source tree {
   "parents": [
     { "id": "A" }
+  ]
+}
+
+@target tree {
+  "outers": [
+    { "id": "A", "held": { "text": "s" }, "kept": { "text": "n" }, "named": { "text": "c" } }
   ]
 }
 

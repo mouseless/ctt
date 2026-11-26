@@ -31,6 +31,13 @@ module Ctt
 
       ENV_GUEST = "CTT_GUEST"
 
+      @mode = MODE_DEV
+      @color : String?
+      @format : String?
+      @agent = false
+      @human = false
+      @unsupported = [] of String
+
       getter parser : OptionParser
       getter positionals = [] of String
       getter scoped = [] of String
@@ -44,13 +51,6 @@ module Ctt
       getter? version = false
       getter? timings = false
       getter? dry = false
-
-      @mode = MODE_DEV
-      @color : String?
-      @format : String?
-      @agent = false
-      @human = false
-      @unsupported = [] of String
 
       def initialize
         @parser = build_parser

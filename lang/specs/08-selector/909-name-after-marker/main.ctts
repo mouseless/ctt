@@ -6,5 +6,5 @@
   parent# x { flag: true; }
   parent. x { flag: true; }
   parent:: x { flag: true; }
-  parent::--page { content: "x"; }   /* a custom attribute: inspect only */
+  parent::--namespace { content: "x"; }   /* a custom attribute: inspect only */
 }

@@ -5,3 +5,7 @@ expected:
     - id: Nested
       flag: true
       children: []
+  target:
+    outers:
+    - id: Nested
+      inners: []

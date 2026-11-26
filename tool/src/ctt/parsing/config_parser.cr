@@ -4,8 +4,6 @@ module Ctt::Parsing
   class ConfigParser
     include RegisteredParser
 
-    UNBUILT = {"target-id"}
-
     def parse : Syntax::ConfigBlock
       cursor.advance
       open = cursor.expect(TokenKind::LeftBrace)
@@ -19,7 +17,6 @@ module Ctt::Parsing
     private def parse_setting : Syntax::Setting | Syntax::CustomAttribute
       current = cursor.current
       return parse_custom if current.kind.custom_attribute?
-      raise Diagnostics::NotSupportedError.new(current.position, current.text) if UNBUILT.includes?(current.text)
 
       name = @parsers.token.name
       cursor.expect_assignment

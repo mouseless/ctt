@@ -13,8 +13,27 @@
   parent { rank: string; }   /* required, no default now */
 }
 
+@target schema {
+  outers: outer*;
+
+  outer {
+    id: string;
+    rank: 3;
+  }
+}
+
+@target schema {
+  outer { rank: string; }
+}
+
 @source tree {
   "parents": [
+    { "id": "Missing" }
+  ]
+}
+
+@target tree {
+  "outers": [
     { "id": "Missing" }
   ]
 }

@@ -6,3 +6,9 @@ expected:
       children: []
     - id: "Null"
       children: []
+  target:
+    outers:
+    - id: Undeclared
+      inners: []
+    - id: "Null"
+      inners: []

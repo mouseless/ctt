@@ -17,7 +17,10 @@ module Ctt::Output
 
     getter? enabled : Bool
 
-    def initialize(@enabled : Bool, @base : Path, @link_format : String = LINK_DEFAULT)
+    def initialize(
+      @enabled : Bool, @base : Path,
+      @link_format : String = LINK_DEFAULT,
+    )
     end
 
     def arrow : String

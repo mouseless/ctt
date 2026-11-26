@@ -1,6 +1,7 @@
 /* CASE: A schema file's `$defs` are node types, named by key. */
 
 @import source schema "./source.schema.json";
+@import target schema "./target.schema.json";
 
 @source tree {
   "outers": [
@@ -10,6 +11,24 @@
         {
           "id": "KeepsDefault",
           "inners": [
+            { "id": "Unselected" },
+            { "id": "Selected", "nullable": "value" }
+          ]
+        },
+        { "id": "GivenDefault", "defaulted": "given" }
+      ]
+    }
+  ]
+}
+
+@target tree {
+  "tops": [
+    {
+      "id": "Outer",
+      "mids": [
+        {
+          "id": "KeepsDefault",
+          "lows": [
             { "id": "Unselected" },
             { "id": "Selected", "nullable": "value" }
           ]

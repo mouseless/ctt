@@ -1,14 +1,6 @@
-/* CASE: The target side isn't built yet: each part is skipped. */
+/* CASE: A target's rules and export are skipped. */
 
 @import source schema "../../source.schema.json";
-
-@import target schema "./pages.schema.json";
-
-@target schema {
-  page { path: string; }
-}
-
-@target tree { "pages": [] }
 
 @map {
   page::title { content: "x"; }

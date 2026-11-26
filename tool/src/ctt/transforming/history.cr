@@ -21,10 +21,17 @@ module Ctt::Transforming
   record HistoryRule, rule : Syntax::Rule, order : String, changing : Bool = false
 
   class History
+    def self.init(name : String, value : JSON::Any?) : HistoryLine?
+      value.try { |held| HistoryLine.new(Action::Init, name, nil, nil, [] of Int32, held.to_json) }
+    end
+
     getter rules : Array(HistoryRule)
     getter? recording : Bool
 
-    def initialize(@rules : Array(HistoryRule), @recording : Bool, @watched : Array(Trees::Node) = [] of Trees::Node)
+    def initialize(
+      @rules : Array(HistoryRule), @recording : Bool,
+      @watched : Array(Trees::Node) = [] of Trees::Node,
+    )
       @entries = {} of Trees::Node => Array(HistoryLine)
       @changing = @rules.select(&.changing).map(&.rule.position).to_set.as(Set(Position))
       @snapshots = Set(Position).new
@@ -69,14 +76,8 @@ module Ctt::Transforming
       History.init(name, node.attribute_value(name)).try { |entry| log(node, entry) }
     end
 
-    def self.init(name : String, value : JSON::Any?) : HistoryLine?
-      value.try { |held| HistoryLine.new(Action::Init, name, nil, nil, [] of Int32, held.to_json) }
-    end
-
     def record(
-      node : Trees::Node,
-      step : Declarations::Step,
-      action : Action,
+      node : Trees::Node, step : Declarations::Step, action : Action,
       value : String? = nil,
       unchanged : Bool = false,
     ) : Nil

@@ -5,6 +5,11 @@
   tree: "./source.json";
 }
 
+@import target {
+  schema: "../../target.schema.json";
+  tree: "./target.json";
+}
+
 @source {
   parent#`List<T>` {
     flag: true;

@@ -8,3 +8,9 @@ expected:
     - id: Last
       flag: true
       children: []
+  target:
+    outers:
+    - id: First
+      inners: []
+    - id: Last
+      inners: []

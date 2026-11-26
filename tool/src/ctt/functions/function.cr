@@ -1,4 +1,26 @@
 module Ctt::Functions
+  FUNCTIONS = {
+    Append::NAME  => Append.new.as(Function),
+    Remove::NAME  => Remove.new.as(Function),
+    Select::NAME  => Select.new.as(Function),
+    First::NAME   => First.new.as(Function),
+    Last::NAME    => Last.new.as(Function),
+    Attr::NAME    => Attr.new.as(Function),
+    Keys::NAME    => Keys.new.as(Function),
+    Content::NAME => Content.new.as(Function),
+    Key::NAME     => Key.new.as(Function),
+    Value::NAME   => Value.new.as(Function),
+    Var::NAME     => Var.new.as(Function),
+  }
+
+  DESIGNED = {
+    "select", "append", "remove", "attr", "var",
+    "kebab", "snake", "camel", "pascal", "constant", "title", "sentence", "uppercase", "lowercase",
+    "plural", "singular", "words", "split", "replace", "replace-all",
+    "concat", "join", "first", "last", "nth", "without", "keys", "rel", "opposite",
+    "content", "item", "key", "value", "move", "insert", "sort", "distinct", "without-words",
+  }
+
   alias Earlier = Hash({Trees::Node, String}, JSON::Any?)
 
   alias Entry = {String, JSON::Any}
@@ -40,10 +62,7 @@ module Ctt::Functions
     abstract def calls : Enumerable(String)
 
     abstract def check(
-      declaration : Syntax::Declaration,
-      call : Declarations::Value,
-      items : Array(String)?,
-      checking : Checking,
+      declaration : Syntax::Declaration, call : Declarations::Value, items : Array(String)?, checking : Checking,
       nodes : Bool = false,
     ) : Nil
 
@@ -67,20 +86,6 @@ module Ctt::Functions
       false
     end
   end
-
-  FUNCTIONS = {
-    Append::NAME  => Append.new.as(Function),
-    Remove::NAME  => Remove.new.as(Function),
-    Select::NAME  => Select.new.as(Function),
-    First::NAME   => First.new.as(Function),
-    Last::NAME    => Last.new.as(Function),
-    Attr::NAME    => Attr.new.as(Function),
-    Keys::NAME    => Keys.new.as(Function),
-    Content::NAME => Content.new.as(Function),
-    Key::NAME     => Key.new.as(Function),
-    Value::NAME   => Value.new.as(Function),
-    Var::NAME     => Var.new.as(Function),
-  }
 
   def self.built?(name : String) : Bool
     FUNCTIONS.has_key?(name)
@@ -211,12 +216,4 @@ module Ctt::Functions
 
     raise ArgumentCountError.new(call.position, call.text, arguments, call.args.size)
   end
-
-  DESIGNED = {
-    "select", "append", "remove", "attr", "var",
-    "kebab", "snake", "camel", "pascal", "constant", "title", "sentence", "uppercase", "lowercase",
-    "plural", "singular", "words", "split", "replace", "replace-all",
-    "concat", "join", "first", "last", "nth", "without", "keys", "rel", "opposite",
-    "content", "item", "key", "value", "move", "insert", "sort", "distinct", "without-words",
-  }
 end

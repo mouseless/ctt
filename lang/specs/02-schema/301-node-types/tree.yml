@@ -15,3 +15,16 @@ expected:
         given: true
         defaulted: given
         inners: []
+  target:
+    tops:
+    - id: Outer
+      mids:
+      - id: KeepsDefault
+        defaulted: default
+        lows:
+        - id: Unselected
+        - id: Selected
+          nullable: value
+      - id: GivenDefault
+        defaulted: given
+        lows: []

@@ -14,8 +14,23 @@
   }
 }
 
+@target schema {
+  outers: outer*;
+
+  outer {
+    id: string;
+    path: string;
+  }
+}
+
 @source tree {
   "parents": [
+    { "id": "Order" }
+  ]
+}
+
+@target tree {
+  "outers": [
     { "id": "Order" }
   ]
 }

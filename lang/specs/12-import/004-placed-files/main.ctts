@@ -20,6 +20,26 @@
   }
 }
 
+@target schema {
+  locales: locale#;
+  listed: locale*;
+  notes: string#;
+  settings: settings?;
+
+  locale {
+    id: string;
+    texts: string#;
+  }
+
+  settings {
+    theme: theme?;
+  }
+
+  theme {
+    colors: string#;
+  }
+}
+
 @import source tree "./sources/locale.*.json" {
   locales: match(1) {
     texts: content();
@@ -49,6 +69,42 @@
 }
 
 @import source tree "./theme.json" {   /* no match: single child nodes, any depth */
+  settings: {
+    theme: {
+      colors: content();
+    }
+  }
+}
+
+@import target tree "./targets/sources/locale.*.json" {
+  locales: match(1) {
+    texts: content();
+  }
+}
+
+@import target tree "./targets/more/locale.*.json" {
+  locales: match(1) {
+    texts: content();
+  }
+}
+
+@import target tree "./targets/regions/**/texts.json" {
+  locales: match(1) {
+    texts: content();
+  }
+}
+
+@import target tree "./targets/listed/locale.*.json" {
+  listed: match(1) {
+    texts: content();
+  }
+}
+
+@import target tree "./targets/notes/*.json" {
+  notes: match(1) content();
+}
+
+@import target tree "./targets/theme.json" {
   settings: {
     theme: {
       colors: content();

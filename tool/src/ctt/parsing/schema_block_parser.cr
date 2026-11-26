@@ -98,20 +98,22 @@ module Ctt::Parsing
       mark = cursor.advance
       cursor.refuse_spaced_paren(mark.text)
       unless cursor.attached?(TokenKind::LeftParen)
-        return Syntax::MarkType.new(Schemas::Schema::MARK_TYPE, MARK_DEFAULT, mark.position)
+        return Syntax::MarkType.new(Schemas::Schema::MARK_TYPE, MARK_DEFAULT, mark.position, mark.position)
       end
 
       type = cursor.parenthesized(mark.text) { literal?(cursor.current) ? parse_literal : parse_type }
-      return Syntax::MarkType.new(type.primitive, type.default, type.position) if type.is_a?(Syntax::LiteralType)
+      if type.is_a?(Syntax::LiteralType)
+        return Syntax::MarkType.new(type.primitive, type.default, mark.position, type.position)
+      end
 
-      Syntax::MarkType.new(type.text, nil, type.position)
+      Syntax::MarkType.new(type.text, nil, mark.position, type.position)
     end
 
     private def parse_ref : Syntax::RefType
       ref = cursor.advance
       node_type = cursor.parenthesized(ref.text) { @parsers.token.name }
 
-      Syntax::RefType.new(node_type.text, node_type.position)
+      Syntax::RefType.new(node_type.text, ref.position, node_type.position)
     end
 
     private def refuse_union : Nil

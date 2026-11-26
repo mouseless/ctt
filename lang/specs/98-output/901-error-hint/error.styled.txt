@@ -2,7 +2,10 @@
 [gray]12 |[/]     path: string;
 [gray]   |[/]     [bold]^[/]
 [cyan]hint:[/] cttt inspect source 'Order/xa0d529::path' --id --misses
-[bold link]main.ctts:25:3:[/] [red bold]error:[/] 'parent#missing' hits no node [[no-hit]]
-[gray]25 |[/]   parent#missing { held: auto; }
+[bold link]main.ctts:22:5:[/] [red bold]error:[/] outer 'Order' is missing 'path', but the schema requires it [[required-missing]]
+[gray]22 |[/]     path: string;
+[gray]   |[/]     [bold]^[/]
+[bold link]main.ctts:40:3:[/] [red bold]error:[/] 'parent#missing' hits no node [[no-hit]]
+[gray]40 |[/]   parent#missing { held: auto; }
 [gray]   |[/]   [bold]^[/]
-[cyan]hint:[/] cttt inspect source main.ctts:25:3 --misses
+[cyan]hint:[/] cttt inspect source main.ctts:40:3 --misses

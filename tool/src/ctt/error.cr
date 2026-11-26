@@ -1,6 +1,10 @@
 module Ctt
   module ErrorMacros
-    macro sheet_error(name, *params, message, hint = nil, &block)
+    macro sheet_error(
+      name, *params, message,
+      hint = nil,
+      &block
+    )
       {% base = name.is_a?(Call) ? name.args.first : "::Ctt::Diagnostics::SheetError".id %}
       {% type = name.is_a?(Call) ? name.receiver : name %}
       class {{type}} < {{base}}
@@ -14,7 +18,11 @@ module Ctt
       end
     end
 
-    macro located_error(name, *params, message, hint = nil, &block)
+    macro located_error(
+      name, *params, message,
+      hint = nil,
+      &block
+    )
       {% base = name.is_a?(Call) ? name.args.first : "::Ctt::Error".id %}
       {% type = name.is_a?(Call) ? name.receiver : name %}
       class {{type}} < {{base}}
@@ -60,7 +68,10 @@ module Ctt
     getter errors : Array(Error)
     getter warnings : Array(Diagnostics::Diagnostic)
 
-    def self.fail(errors : Array(Error), warnings = [] of Diagnostics::Diagnostic) : Nil
+    def self.fail(
+      errors : Array(Error),
+      warnings = [] of Diagnostics::Diagnostic,
+    ) : Nil
       raise errors.first if errors.size == 1 && warnings.empty?
       raise Errors.new(errors, warnings) unless errors.empty?
     end

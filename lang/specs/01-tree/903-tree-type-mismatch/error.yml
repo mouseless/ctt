@@ -5,65 +5,133 @@ expected:
   message: "'flag' takes a boolean, not a number"
 - code: type-mismatch
   file: main.ctts
-  line: 5
+  line: 6
   message: "'flag' takes a boolean, not a string"
 - code: type-mismatch
   file: main.ctts
-  line: 5
+  line: 6
   message: "'aliases' takes a string, not a number"
 - code: type-mismatch
   file: main.ctts
-  line: 5
+  line: 6
   message: "'id' takes a string, not a number"
 - code: type-mismatch
   file: main.ctts
-  line: 5
+  line: 6
   message: "'name' takes a string, not a hash"
 - code: type-mismatch
   file: main.ctts
-  line: 5
+  line: 6
   message: "'name' takes a string, not a list"
 - code: type-mismatch
   file: main.ctts
-  line: 5
+  line: 6
   message: "'flag' takes a boolean, not a list"
 - code: type-mismatch
   file: main.ctts
-  line: 5
+  line: 6
   message: "'count' takes an integer, not 1.5"
 - code: type-mismatch
   file: main.ctts
-  line: 5
+  line: 6
   message: "'children' takes a child, not a string"
 - code: type-mismatch
   file: main.ctts
-  line: 5
+  line: 6
   message: "'children' takes a child, not null"
 - code: type-mismatch
   file: main.ctts
-  line: 5
+  line: 6
   message: "'single' takes a child, not a string"
 - code: type-mismatch
   file: main.ctts
-  line: 5
+  line: 6
   message: "'children' takes a list, not a hash"
 - code: type-mismatch
   file: main.ctts
-  line: 5
+  line: 6
   message: "'single' takes a child, not a list"
 - code: type-mismatch
   file: main.ctts
-  line: 5
+  line: 6
   message: "'keyed' takes hash entries, not a list"
 - code: type-mismatch
   file: main.ctts
-  line: 5
+  line: 6
   message: "'keyed' takes a child, not a string"
 - code: type-mismatch
   file: main.ctts
-  line: 5
+  line: 6
   message: "'aliases' takes a string, not null"
 - code: type-mismatch
   file: main.ctts
-  line: 5
+  line: 6
+  message: "'texts' takes a string, not null"
+- code: type-mismatch
+  file: target.json
+  line: null
+  message: "'flag' takes a boolean, not a number"
+- code: type-mismatch
+  file: main.ctts
+  line: 21
+  message: "'flag' takes a boolean, not a string"
+- code: type-mismatch
+  file: main.ctts
+  line: 21
+  message: "'aliases' takes a string, not a number"
+- code: type-mismatch
+  file: main.ctts
+  line: 21
+  message: "'id' takes a string, not a number"
+- code: type-mismatch
+  file: main.ctts
+  line: 21
+  message: "'name' takes a string, not a hash"
+- code: type-mismatch
+  file: main.ctts
+  line: 21
+  message: "'name' takes a string, not a list"
+- code: type-mismatch
+  file: main.ctts
+  line: 21
+  message: "'flag' takes a boolean, not a list"
+- code: type-mismatch
+  file: main.ctts
+  line: 21
+  message: "'count' takes an integer, not 1.5"
+- code: type-mismatch
+  file: main.ctts
+  line: 21
+  message: "'inners' takes an inner, not a string"
+- code: type-mismatch
+  file: main.ctts
+  line: 21
+  message: "'inners' takes an inner, not null"
+- code: type-mismatch
+  file: main.ctts
+  line: 21
+  message: "'single' takes an inner, not a string"
+- code: type-mismatch
+  file: main.ctts
+  line: 21
+  message: "'inners' takes a list, not a hash"
+- code: type-mismatch
+  file: main.ctts
+  line: 21
+  message: "'single' takes an inner, not a list"
+- code: type-mismatch
+  file: main.ctts
+  line: 21
+  message: "'keyed' takes hash entries, not a list"
+- code: type-mismatch
+  file: main.ctts
+  line: 21
+  message: "'keyed' takes an inner, not a string"
+- code: type-mismatch
+  file: main.ctts
+  line: 21
+  message: "'aliases' takes a string, not null"
+- code: type-mismatch
+  file: main.ctts
+  line: 21
   message: "'texts' takes a string, not null"

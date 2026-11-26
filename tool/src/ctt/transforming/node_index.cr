@@ -1,5 +1,7 @@
 module Ctt::Transforming
   class NodeIndex
+    UNNAMED = "".naming.id
+
     @by_name : Hash(Int32, Array(Trees::Node))
     @by_node_type : Hash(Int32, Array(Trees::Node))
     @nodes : Array(Trees::Node)
@@ -8,9 +10,10 @@ module Ctt::Transforming
     @stale_names = Set(Int32).new
     @stale_types = Set(Int32).new
 
-    UNNAMED = "".naming.id
-
-    def initialize(nodes : Array(Trees::Node), @root : Trees::Node? = nil)
+    def initialize(
+      nodes : Array(Trees::Node),
+      @root : Trees::Node? = nil,
+    )
       @nodes = nodes.dup
       @by_name = nodes.group_by(&.given_id_key)
       @by_name.delete(UNNAMED)

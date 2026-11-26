@@ -1,7 +1,12 @@
 /* CASE: A file's outside `$ref` fails, with the blocks' errors. */
 
 @import source schema "./source.schema.json";
+@import target schema "./target.schema.json";
 
 @source schema {
   parent { note: strng?; }
+}
+
+@target schema {
+  outer { note: strng?; }
 }

@@ -1,0 +1,6 @@
+{
+  "outers": [
+    { "id": "Shared", "flag": true },
+    { "id": "Second" }
+  ]
+}

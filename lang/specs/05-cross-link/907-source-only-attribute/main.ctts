@@ -1,0 +1,10 @@
+/* CASE: A target schema holds no mark or reference, file or block. */
+
+@import target schema "./target.schema.json";
+
+@target schema {
+  page {
+    owner: ref(page)?;
+    visible: mark?;
+  }
+}

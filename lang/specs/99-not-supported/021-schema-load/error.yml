@@ -1,7 +1,7 @@
 expected:
 - code: not-supported
-  line: 7
+  line: 8
   message: "'inner { ... }' is not supported yet"
 - code: not-supported
-  line: 8
+  line: 14
   message: "'bare;' is not supported yet"

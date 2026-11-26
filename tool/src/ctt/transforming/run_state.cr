@@ -7,7 +7,10 @@ module Ctt::Transforming
     errors : Array(Error),
     earlier : Functions::Earlier,
     config : Hash(String, JSON::Any) = {} of String => JSON::Any do
-    def context(node : Trees::Node, ampersand : Trees::Node = node) : Functions::Context
+    def context(
+      node : Trees::Node,
+      ampersand : Trees::Node = node,
+    ) : Functions::Context
       Functions::Context.new(node, ampersand, earlier, tree.root_node, index, config: config)
     end
 

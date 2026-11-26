@@ -1,5 +1,13 @@
 module Ctt::Functions
   struct Ending
+    def self.every_entry?(selector : Syntax::Selector) : Bool
+      last = selector.compounds.last
+      return false unless last.pseudo_node.nil? && last.combinator.is_a?(Syntax::Child)
+      return false unless last.simple_selectors.all?(Selectors::ItemSelector)
+
+      selector.compounds.size > 1
+    end
+
     getter owner : Syntax::Selector
     getter attribute : String?
     getter key : Selectors::IdSelector?
@@ -12,14 +20,6 @@ module Ctt::Functions
       @key = last.simple_selectors.first.as?(Selectors::IdSelector) if alone
       @every = @key.nil? && Ending.every_entry?(selector)
       @owner = @key || @every ? Syntax::Selector.new(selector.compounds[0...-1], selector.text) : selector
-    end
-
-    def self.every_entry?(selector : Syntax::Selector) : Bool
-      last = selector.compounds.last
-      return false unless last.pseudo_node.nil? && last.combinator.is_a?(Syntax::Child)
-      return false unless last.simple_selectors.all?(Selectors::ItemSelector)
-
-      selector.compounds.size > 1
     end
 
     def hash_name : String?

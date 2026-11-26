@@ -5,21 +5,25 @@ module Ctt::Config
     include Diagnostics::Collecting
 
     SETTING_SOURCE_ID = "source-id"
+    SETTING_TARGET_ID = "target-id"
     SETTING_OUT_DIR   = "out-dir"
-    SETTING_NAMES     = [SETTING_SOURCE_ID, SETTING_OUT_DIR]
+    SETTING_NAMES     = [SETTING_SOURCE_ID, SETTING_TARGET_ID, SETTING_OUT_DIR]
 
     DEFAULT_SOURCE_ID = "id"
+    DEFAULT_TARGET_ID = "id"
     DEFAULT_OUT_DIR   = ".ctt"
 
-    getter source_id = DEFAULT_SOURCE_ID
-    getter out_dir : Path
-
     @appliers : Hash(String, Proc(Syntax::Setting, Path, Nil))
+
+    getter source_id = DEFAULT_SOURCE_ID
+    getter target_id = DEFAULT_TARGET_ID
+    getter out_dir : Path
 
     def initialize(settings : Array({Syntax::Setting, Path}), entry_folder : Path)
       @out_dir = entry_folder / DEFAULT_OUT_DIR
       @appliers = {
         SETTING_SOURCE_ID => ->(setting : Syntax::Setting, _folder : Path) { apply_source_id(setting) },
+        SETTING_TARGET_ID => ->(setting : Syntax::Setting, _folder : Path) { apply_target_id(setting) },
         SETTING_OUT_DIR   => ->(setting : Syntax::Setting, folder : Path) { apply_out_dir(setting, folder) },
       }
 
@@ -43,6 +47,10 @@ module Ctt::Config
 
     private def apply_source_id(setting : Syntax::Setting) : Nil
       @source_id = setting.value.text
+    end
+
+    private def apply_target_id(setting : Syntax::Setting) : Nil
+      @target_id = setting.value.text
     end
 
     private def apply_out_dir(setting : Syntax::Setting, folder : Path) : Nil

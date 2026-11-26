@@ -1,6 +1,7 @@
 /* CASE: A redeclared attribute takes its latest declaration whole. */
 
 @import source schema "./source.schema.json";
+@import target schema "./target.schema.json";
 
 @source schema {
   parent {
@@ -13,12 +14,30 @@
   parent { other: number?; }   /* the first block's other, now optional too */
 }
 
+@target schema {
+  outer {
+    note: number?;
+    other: string;
+  }
+}
+
+@target schema {
+  outer { other: number?; }
+}
+
 @require "./sheets/first";
 @require "./sheets/second";   /* ordered: an optional number */
 
 @source tree {
   "parents": [
     { "id": "Given" },
+    { "id": "Missing" }
+  ]
+}
+
+@target tree {
+  "outers": [
+    { "id": "Given", "note": 1, "other": 2, "ordered": 3 },
     { "id": "Missing" }
   ]
 }

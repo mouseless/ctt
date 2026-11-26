@@ -55,7 +55,7 @@ attributes values.
 
 The implementation, in Crystal, applies sheets to JSON trees and exports JSON. A
 run starts from one entry sheet, `main.ctts` by default. This one turns a source
-tree of classes, shaped by `source.schema.json`, into a target tree of pages.
+tree of classes, shaped by `domain.schema.json`, into a target tree of pages.
 
 `source.json`:
 
@@ -78,7 +78,7 @@ tree of classes, shaped by `source.schema.json`, into a target tree of pages.
 
 ```css
 @import source {
-  schema: "./source.schema.json";
+  schema: "./domain.schema.json";
   tree: "./source.json";
 }
 

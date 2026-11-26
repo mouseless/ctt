@@ -1,0 +1,6 @@
+{
+  "outers": [
+    { "id": "CommonOnly" },
+    { "id": "BaseWins" }
+  ]
+}

@@ -2,7 +2,7 @@
    them; read from baked's action executer (useActionExecuter.js). */
 @require "./data";
 
-// waits for: target schemas, families, unions, json
+// waits for: families, unions, json
 // @target schema {
 //   action family {
 //     request {

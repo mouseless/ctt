@@ -8,3 +8,9 @@ expected:
     - id: BaseWins
       flag: false
       children: []
+  target:
+    outers:
+    - id: CommonOnly
+      inners: []
+    - id: BaseWins
+      inners: []

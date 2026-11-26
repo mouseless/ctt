@@ -5,6 +5,11 @@
   second {}
 }
 
+@target schema {
+  primary {}
+  secondary {}
+}
+
 @source {
   secnd {
     given: true;

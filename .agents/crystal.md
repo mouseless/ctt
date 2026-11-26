@@ -13,7 +13,10 @@ not another language's conventions.
 - A type with behaviour (methods, or a `record` with a `do ... end` block) gets
   its own file, named after it. One-line `record`s and plain enums live in their
   area's file, such as a token record next to its kind enum in `token.cr`.
-  `require` loads files, not types.
+  Strategies nested under the abstract type they extend, the strategy pattern
+  standing in for Java's enum with a body per member, stay in its file
+  (`Trees::TreeName::Source` in `tree_name.cr`). `require` loads files, not
+  types.
 - A module holding only static methods (`def self.`) ends in `Helper`,
   singular, so it's spotted at a glance; a mixin, included by a class, doesn't.
 - A class, struct or record is named after what one instance represents:
@@ -43,6 +46,13 @@ not another language's conventions.
     multi-line `end`;
   - after a multi-line `end` or `}` unless another closer or a guard follows;
   - after a type's `include` lines, as a group.
+- A type's members go in this order: its `include` lines, constants, nested
+  types (`record`, `alias`, `enum`, a class), then its class-level members
+  (`@@x`, `class_getter`, `def self.`, a macro), then its instance ones. Within
+  each level: fields, properties (`getter`, `setter`, `property`, each a field
+  and its reader in one), computed properties (`delegate`), the constructor,
+  then methods, a `def` computing a value included. An `include` of a module
+  the same file defines stays after it (`error.cr`).
 - Constants that belong together share a prefix naming their group (`MODE_DEV`,
   `MODE_PROD`; `EXIT_SUCCESS`), and a blank line sets each group apart. They go
   at the top of their type, before any `record` or method.
@@ -56,13 +66,17 @@ not another language's conventions.
   method called on a receiver may use one (`Array#select`). Pick another word
   (`entry`, `dir`, `marker`).
 - Lines stay within 120 columns. A signature or call that would go over puts one
-  argument per line, each ending with a comma, the closing `)` on its own line
-  at the opening line's indent, its return type or block after it (`) : Nil`,
-  `) do |x|`); a macro call without parentheses, a `record` included, is one
-  line or one argument per line, each after the macro's name and comma,
-  indented once. A chain breaks before the `.`, and a long string
+  argument per line, each ending with a comma but a block parameter, the closing
+  `)` on its own line at the opening line's indent, its return type or block
+  after it (`) : Nil`, `) do |x|`); a macro call without parentheses, a `record`
+  included, is one line or one argument per line, each after the macro's name
+  and comma, indented once. A chain breaks before the `.`, and a long string
   splits with `"..." \`. The formatter keeps all of these but never wraps on its
-  own.
+  own. A signature with a default breaks after its `(` whatever its length: its
+  required parameters together on the next line, each optional one on a line of
+  its own, a block parameter last, then the `)` (`Project#run`); a `*` stays
+  where it stands, on its own line (`Paint#style`), and required parameters too
+  long for one line go one per line (`Step#initialize`).
 - **Hard rule: no comments in code**, in `src`, `spec` and `bench` alike, not
   even a trailing one, but `# TEMP` and `# NOTE` markers. A fact the code
   doesn't show goes into a name: a method, a parameter, a constant.

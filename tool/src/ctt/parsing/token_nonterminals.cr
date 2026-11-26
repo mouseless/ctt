@@ -64,7 +64,10 @@ module Ctt::Parsing
       {order, default, optional}
     end
 
-    private def read_word(words : Array(String), other : String? = nil) : Token
+    private def read_word(
+      words : Array(String),
+      other : String? = nil,
+    ) : Token
       word = @parsers.token.name
       unless words.includes?(word.text)
         quoted = words.map { |text| "'#{text}'" }

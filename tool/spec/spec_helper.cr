@@ -42,7 +42,7 @@ def project_from(fixture : String) : Path
   project
 end
 
-SHARED_FILES = ["source.schema.json", "layers.ctts"]
+SHARED_FILES = ["source.schema.json", "target.schema.json", "layers.ctts"]
 
 def project_with(sheet : String) : Path
   project = scratch_dir

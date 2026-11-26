@@ -2,59 +2,6 @@ module Ctt::Trees
   class Tree
     record WrongReference, node : Node, attribute : Attributes::Attribute, target : Node
 
-    getter json : Hash(String, JSON::Any)
-    getter roots : Array(Node)
-    getter nodes : Array(Node)
-    getter wrong_references = [] of WrongReference
-    property source = ""
-    property schema : Schemas::Schema? = nil
-    @root_node : Node? = nil
-
-    def initialize(@json : Hash(String, JSON::Any), @roots : Array(Node))
-      roots.each(&.roots=(roots))
-      @nodes = roots.flat_map(&.self_and_descendants)
-      @nodes.each_with_index { |node, index| node.index = index }
-      resolve_references
-    end
-
-    private def resolve_references : Nil
-      return if nodes.none?(&.node_type.attributes.each_value.any?(&.attribute_type.ref?))
-
-      by_id = nodes.index_by(&.ref_id)
-      nodes.each do |node|
-        node.node_type.attributes.each_value do |attribute|
-          next unless attribute.attribute_type.ref?
-
-          pointed = attribute.node_type
-          attribute_key = attribute.key
-          value = node.json[attribute_key]? || next
-          ids = value.as_a?.try(&.compact_map(&.as_s?)) || [value.as_s? || next]
-          targets = ids.compact_map { |id| by_id[id]? }.uniq
-          targets.each do |target|
-            @wrong_references << WrongReference.new(node, attribute, target) unless target.node_type.name == pointed
-          end
-
-          if value.as_a?
-            node.json[attribute_key] = JSON::Any.new(Node.ref_ids(targets))
-          elsif targets.empty?
-            node.json.delete(attribute_key)
-          end
-
-          node.link(attribute_key, targets)
-        end
-      end
-    end
-
-    def root_node : Node?
-      @root_node ||= schema.try do |read|
-        Node.new(read.root, json).tap do |root|
-          root.root = true
-          root.children = roots
-          roots.each(&.owner = root)
-        end
-      end
-    end
-
     def self.empty : Tree
       new({} of String => JSON::Any, [] of Node)
     end
@@ -66,18 +13,8 @@ module Ctt::Trees
       new(root, children(root, schema.root, schema, nil)).tap(&.schema=(schema))
     end
 
-    def copy : Tree
-      read = schema || return Tree.empty
-
-      Tree.from_json(JSON.parse(json.to_json), read).tap(&.source=(source))
-    end
-
     private def self.node(
-      node_type : Schemas::NodeType,
-      json : JSON::Any,
-      schema : Schemas::Schema,
-      owner : Node?,
-      attribute : String?,
+      node_type : Schemas::NodeType, json : JSON::Any, schema : Schemas::Schema, owner : Node?, attribute : String?,
       item : Int32? = nil,
     ) : Node
       object = json.as_h
@@ -130,10 +67,81 @@ module Ctt::Trees
       end)
     end
 
+    private def self.declared(object : Hash(String, JSON::Any), node_type : Schemas::NodeType) : Nil
+      object.reject! { |attribute_key, value| value.raw.nil? || !node_type.attributes.has_key?(attribute_key) }
+    end
+
+    protected def self.fill(object : Hash(String, JSON::Any), node_type : Schemas::NodeType) : Nil
+      node_type.attributes.each_value do |attribute|
+        value = attribute.default || next
+        next if attribute.key == node_type.id_attribute_key
+
+        object[attribute.key] ||= JSON.parse(value.to_json) if attribute.required?
+      end
+    end
+
+    @root_node : Node? = nil
+
+    getter json : Hash(String, JSON::Any)
+    getter roots : Array(Node)
+    getter nodes : Array(Node)
+    getter wrong_references = [] of WrongReference
+    property source = ""
+    property schema : Schemas::Schema? = nil
+
+    def initialize(@json : Hash(String, JSON::Any), @roots : Array(Node))
+      roots.each(&.roots=(roots))
+      @nodes = roots.flat_map(&.self_and_descendants)
+      @nodes.each_with_index { |node, index| node.index = index }
+      resolve_references
+    end
+
+    private def resolve_references : Nil
+      return if nodes.none?(&.node_type.attributes.each_value.any?(&.attribute_type.ref?))
+
+      by_id = nodes.index_by(&.ref_id)
+      nodes.each do |node|
+        node.node_type.attributes.each_value do |attribute|
+          next unless attribute.attribute_type.ref?
+
+          pointed = attribute.node_type
+          attribute_key = attribute.key
+          value = node.json[attribute_key]? || next
+          ids = value.as_a?.try(&.compact_map(&.as_s?)) || [value.as_s? || next]
+          targets = ids.compact_map { |id| by_id[id]? }.uniq
+          targets.each do |target|
+            @wrong_references << WrongReference.new(node, attribute, target) unless target.node_type.name == pointed
+          end
+
+          if value.as_a?
+            node.json[attribute_key] = JSON::Any.new(Node.ref_ids(targets))
+          elsif targets.empty?
+            node.json.delete(attribute_key)
+          end
+
+          node.link(attribute_key, targets)
+        end
+      end
+    end
+
+    def root_node : Node?
+      @root_node ||= schema.try do |read|
+        Node.new(read.root, json).tap do |root|
+          root.root = true
+          root.children = roots
+          roots.each(&.owner = root)
+        end
+      end
+    end
+
+    def copy : Tree
+      read = schema || return Tree.empty
+
+      Tree.from_json(JSON.parse(json.to_json), read).tap(&.source=(source))
+    end
+
     def build(
-      node_type : Schemas::NodeType,
-      owner : Node,
-      attribute : String,
+      node_type : Schemas::NodeType, owner : Node, attribute : String,
       block : Position? = nil,
       filled : Bool = false,
     ) : Node
@@ -182,19 +190,6 @@ module Ctt::Trees
       held = owner.json[attribute]?.try(&.as_a?)
       held.try(&.reject! { |entry| entry.as_h?.try { |json| entries.includes?(json.object_id) } || false })
       owner.restart_numbers(attribute) if held.try(&.empty?)
-    end
-
-    private def self.declared(object : Hash(String, JSON::Any), node_type : Schemas::NodeType) : Nil
-      object.reject! { |attribute_key, value| value.raw.nil? || !node_type.attributes.has_key?(attribute_key) }
-    end
-
-    protected def self.fill(object : Hash(String, JSON::Any), node_type : Schemas::NodeType) : Nil
-      node_type.attributes.each_value do |attribute|
-        value = attribute.default || next
-        next if attribute.key == node_type.id_attribute_key
-
-        object[attribute.key] ||= JSON.parse(value.to_json) if attribute.required?
-      end
     end
   end
 end

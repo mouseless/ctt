@@ -2,8 +2,8 @@
 
 > [!WARNING]
 >
-> Not built yet: `target-id`, `!default` on a setting or a custom attribute, and
-> a custom attribute's JSON value.
+> Not built yet: `!default` on a setting or a custom attribute, and a custom
+> attribute's JSON value.
 
 `@config` holds a run's settings and its custom attributes, in any sheet, as
 declarations. Each setting is explained where it belongs; this page gathers them

@@ -1,0 +1,13 @@
+{
+  "$defs": {
+    "Page": {
+      "properties": {
+        "id": { "type": "string" },
+        "selected": { "$ref": "#/$defs/$Mark" },
+        "linked": { "$ref": "#/$defs/$Ref", "$type": "Page" }
+      }
+    },
+    "$Mark": { "description": "the language's mark, defined for other tools" },
+    "$Ref": { "description": "the language's ref, defined for other tools" }
+  }
+}

@@ -4,3 +4,10 @@
     { "id": "BaseOnly" }
   ]
 }
+
+@target tree {
+  "outers": [
+    { "id": "Merged", "flag": false },
+    { "id": "BaseOnly" }
+  ]
+}

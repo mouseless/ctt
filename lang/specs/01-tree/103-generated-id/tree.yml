@@ -9,3 +9,12 @@ expected:
       - flag: true
       otherChildren:
       - flag: true
+  target:
+    outers:
+    - id: Parent
+      inners:
+      - flag: false
+      - flag: false
+      - flag: false
+      otherInners:
+      - flag: false

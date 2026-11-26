@@ -3,6 +3,11 @@
   tree: "./source.json";
 }
 
+@import target {
+  schema: "../../target.schema.json";
+  tree: "./target.json";
+}
+
 @source {
   parent#set-by-base {
     flag: true;

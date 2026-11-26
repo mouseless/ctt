@@ -4,13 +4,19 @@ module Ctt::Transforming
   class Compiler
     include Diagnostics::Collecting
 
+    private record Declared,
+      rule : Syntax::Rule,
+      declaration : Syntax::Declaration,
+      outer : Layers::ResolvedOrder,
+      types : Set(Attributes::AttributeType),
+      held : {Schemas::NodeType, Bool}?,
+      phase : Layers::Phase
+
     @steps = [] of Declarations::Step
     @rules = [] of Transforming::HistoryRule
 
     def initialize(
-      @bundle : Sheets::Bundle,
-      @schema : Schemas::Schema?,
-      @layers : Layers::Matrix,
+      @bundle : Sheets::Bundle, @schema : Schemas::Schema?, @layers : Layers::Matrix,
       @config : Hash(String, Syntax::CustomAttribute) = {} of String => Syntax::CustomAttribute,
     )
       @selectors = Selectors::SelectorChecker.new(@schema)
@@ -126,14 +132,6 @@ module Ctt::Transforming
 
       found
     end
-
-    private record Declared,
-      rule : Syntax::Rule,
-      declaration : Syntax::Declaration,
-      outer : Layers::ResolvedOrder,
-      types : Set(Attributes::AttributeType),
-      held : {Schemas::NodeType, Bool}?,
-      phase : Layers::Phase
 
     private def add_step(
       declared : Declared,

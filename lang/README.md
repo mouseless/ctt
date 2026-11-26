@@ -8,9 +8,8 @@ nodes as CSS picks elements, and a later rule overrides an earlier one.
 >
 > Not everything here is built yet. Each doc starts by naming what isn't, and a
 > sheet using an unbuilt part fails with "not supported yet". The exception is a
-> whole `@map` or `@target`, a target schema or tree, `@import target` and
-> `@export target`: the run warns, skips it, and still runs the rest of the
-> sheet.
+> whole `@map` or `@target` and `@export target`: the run warns, skips it, and
+> still runs the rest of the sheet.
 
 How a run gets from a source tree to a target tree:
 
@@ -44,7 +43,7 @@ A source tree, one class:
 ```
 
 <details>
-<summary>Its schema, <code>source.schema.json</code>, before the sheet adds to it</summary>
+<summary>Its schema, <code>domain.schema.json</code>, before the sheet adds to it</summary>
 
 ```json
 {
@@ -72,7 +71,7 @@ A source tree, one class:
 The sheet that runs on it:
 
 ```css
-@import source schema "./source.schema.json";
+@import source schema "./domain.schema.json";
 @import target schema "./pages.schema.json";
 @import source tree "./source.json";
 

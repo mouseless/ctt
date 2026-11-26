@@ -59,7 +59,7 @@ end
   project = Ctt::Project.new((folder / "main.ctts").to_s)
   prepared = nil
   measure("#{ITEMS} items, #{kind}: load") { prepared = project.prepare(folder.to_s) }
-  tree = prepared.not_nil!.tree.not_nil!
+  tree = prepared.not_nil!.source.not_nil!
   last = tree.nodes.last
   prefix = given ? "item#item#{ITEMS - 1}" : "item##{last.id.text[0, 7]}"
 

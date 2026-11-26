@@ -13,16 +13,18 @@ module Ctt::Diagnostics
     HINT = "hint:"
 
     def self.at(
-      position : Position,
-      severity : String,
-      problem : String,
+      position : Position, severity : String, problem : String,
       hint : NextStep? = nil,
       code : String? = nil,
     ) : Diagnostic
       new(code, position.file, position.line, position.column, severity, problem, hint)
     end
 
-    def self.error(at : Position | String, problem : String, hint : NextStep? = nil, code : String? = nil) : Diagnostic
+    def self.error(
+      at : Position | String, problem : String,
+      hint : NextStep? = nil,
+      code : String? = nil,
+    ) : Diagnostic
       return at(at, SEVERITY_ERROR, problem, hint, code) if at.is_a?(Position)
 
       new(code, at, nil, nil, SEVERITY_ERROR, problem, hint)

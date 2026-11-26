@@ -9,3 +9,11 @@ expected:
       bares:
       - {}
     - id: Empty
+  target:
+    outers:
+    - id: Listed
+      inners:
+      - id: Item
+      blanks:
+      - {}
+    - id: Empty

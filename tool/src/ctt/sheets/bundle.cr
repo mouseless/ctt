@@ -5,25 +5,37 @@ module Ctt::Sheets
     include Diagnostics::Collecting
 
     EXTENSION = ".ctts"
-    getter layers = [] of Syntax::LayerEntry
-    getter rules = [] of Syntax::Rules
-    getter settings = [] of {Syntax::Setting, Path}
-    getter customs = [] of Syntax::CustomAttribute
-    getter sources = [] of {Syntax::Source, Path}
-    getter exports = [] of Syntax::Export
-    getter warnings = [] of Diagnostics::Diagnostic
-    getter sheet_count = 0
-    getter parse_time = Time::Span.zero
 
-    def self.load(entry : String, relative_to : String = Dir.current, libs : Array(Path) = [] of Path) : Bundle
+    def self.load(
+      entry : String,
+      relative_to : String = Dir.current,
+      libs : Array(Path) = [] of Path,
+    ) : Bundle
       bundle = new(Path[relative_to].expand, libs)
       bundle.read(Path[entry].expand)
 
       bundle
     end
 
+    @inputs = Hash(Trees::TreeName, Array({Syntax::TreeInput, Path})).new do |inputs, tree|
+      inputs[tree] = [] of {Syntax::TreeInput, Path}
+    end
+
+    getter layers = [] of Syntax::LayerEntry
+    getter rules = [] of Syntax::Rules
+    getter settings = [] of {Syntax::Setting, Path}
+    getter customs = [] of Syntax::CustomAttribute
+    getter exports = [] of Syntax::Export
+    getter warnings = [] of Diagnostics::Diagnostic
+    getter sheet_count = 0
+    getter parse_time = Time::Span.zero
+
     def initialize(@base : Path, @libs : Array(Path))
       @read = Set(Path).new
+    end
+
+    def inputs(tree : Trees::TreeName) : Array({Syntax::TreeInput, Path})
+      @inputs[tree]
     end
 
     protected def read(path : Path) : Nil
@@ -42,9 +54,9 @@ module Ctt::Sheets
         in Syntax::ConfigBlock
           item.settings.each { |setting| @settings << {setting, path.parent} }
           @customs.concat(item.customs)
-        in Syntax::Require then checking { require_sheets(item, path.parent) }
-        in Syntax::Source  then @sources << {item, path.parent}
-        in Syntax::Export  then @exports << item
+        in Syntax::Require   then checking { require_sheets(item, path.parent) }
+        in Syntax::TreeInput then @inputs[Trees::TreeName.of(item.tree)] << {item, path.parent}
+        in Syntax::Export    then @exports << item
         end
       end
     end

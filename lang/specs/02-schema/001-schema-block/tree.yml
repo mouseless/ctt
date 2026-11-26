@@ -7,3 +7,10 @@ expected:
       children: []
     - id: NotGiven
       children: []
+  target:
+    outers:
+    - id: Given
+      targetOnly: kept
+      inners: []
+    - id: NotGiven
+      inners: []

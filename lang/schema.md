@@ -2,10 +2,9 @@
 
 > [!WARNING]
 >
-> Not built yet: target schemas, families; in `@source schema`, inline JSON
-> Schema, a node type written inside another, unions, enums, `json`, `node`,
-> `any` and relations; and several imported schemas merging, the last one
-> winning instead.
+> Not built yet: families, and several imported schemas merging; the last one
+> wins instead. A schema block can't hold inline JSON Schema, a node type
+> written inside another, unions, enums, `json`, `node`, `any` or relations yet.
 
 A schema is a tree's shape: its node types, and the attributes each type's nodes
 have. This page covers node types, families and schema files, leaving attribute

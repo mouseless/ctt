@@ -1,7 +1,8 @@
 /* CASE: `@import` reads tree files, merging in written order. */
 
 @import source schema "../../source.schema.json";
-
+@import target schema "../../target.schema.json";
 @import source tree "./sources/first.json", "./sources/second.json";
-
 @import source tree "./sources/third.json";
+@import target tree "./targets/first.json", "./targets/second.json";
+@import target tree "./targets/third.json";

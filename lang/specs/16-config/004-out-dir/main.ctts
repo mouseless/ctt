@@ -1,0 +1,9 @@
+/* CASE: `out-dir` is read; where exports land, the CLI specs check. */
+
+@config {
+  out-dir: "./out";   /* no behaviour here: a case can't see written files; tool/spec/cli/run_spec.cr can */
+}
+
+@import source schema "../../source.schema.json";
+
+@export source tree "source.json";

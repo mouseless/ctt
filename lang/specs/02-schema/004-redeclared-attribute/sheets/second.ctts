@@ -1,3 +1,7 @@
 @source schema {
   parent { ordered: number?; }   /* required later, so it wins */
 }
+
+@target schema {
+  outer { ordered: number?; }
+}

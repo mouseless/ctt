@@ -13,6 +13,8 @@ module Ctt::Parsing
     VALUE_STARTS = {TokenKind::Text, TokenKind::Number, TokenKind::Name}
     KEYS         = {Syntax::ValueKind::Text, Syntax::ValueKind::Call}
 
+    NODE_ENDS = {TokenKind::Semicolon, TokenKind::RightBrace}
+
     def parse : Syntax::Declaration
       custom = cursor.current.kind.custom_attribute?
       property = custom ? cursor.advance : @parsers.token.attribute_name(@parsers.token.name)
@@ -140,8 +142,6 @@ module Ctt::Parsing
     private def call_at?(offset : Int32) : Bool
       cursor.peek(offset).kind.name? && cursor.attached?(TokenKind::LeftParen, offset + 1)
     end
-
-    NODE_ENDS = {TokenKind::Semicolon, TokenKind::RightBrace}
 
     private def type_ahead?(offset : Int32) : Bool
       token = cursor.peek(offset)

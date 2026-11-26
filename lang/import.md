@@ -2,8 +2,7 @@
 
 > [!WARNING]
 >
-> Not built yet: target trees and schemas ([Schema](schema.md)), and several
-> imported schemas merging, the last one winning instead.
+> Not built yet: several imported schemas merging, the last one winning instead.
 
 `@import` brings a tree's files, its schema and its data, read as JSON. Writing
 them in place instead is on [Schema](schema.md) and [Tree](tree.md):
@@ -47,13 +46,13 @@ them in place instead is on [Schema](schema.md) and [Tree](tree.md):
 @import source tree "./source.json", "./modules/*.json";
 
 @import target {
-  schema: "./pages.schema.json";
+  schema: "./target.schema.json";
   tree: "./pages.json";
 }
 
 @import {
   source { schema: "./source.schema.json"; }
-  target { schema: "./pages.schema.json"; }
+  target { schema: "./target.schema.json"; }
 }
 ```
 

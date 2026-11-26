@@ -1,5 +1,5 @@
 module Ctt::Syntax
-  alias Item = Rules | Require | ConfigBlock | Export | LayerEntry | Source
+  alias Item = Rules | Require | ConfigBlock | Export | LayerEntry | TreeInput
 
   enum TreeName
     Source
@@ -29,7 +29,7 @@ module Ctt::Syntax
 
   record Export, tree : TreeName, path : SettingValue
 
-  record Source,
+  record TreeInput,
     tree : TreeName,
     kind : FileKind,
     position : Position,
@@ -59,8 +59,8 @@ module Ctt::Syntax
   alias AttributeType = NamedType | LiteralType | MarkType | RefType
   record NamedType, name : String, position : Position, exact : Bool = false
   record LiteralType, primitive : String, default : JSON::Any, position : Position
-  record MarkType, held : String, default : JSON::Any?, position : Position
-  record RefType, node_type : String, position : Position
+  record MarkType, held : String, default : JSON::Any?, position : Position, offset : Position
+  record RefType, node_type : String, position : Position, offset : Position
 
   record LayerEntry, axis : String, name : String, position : Position, index : LayerIndex
 

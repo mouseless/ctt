@@ -10,4 +10,4 @@ expected:
   message: "expected a name right after '::'"
 - code: syntax-error
   line: 9
-  message: "expected an attribute's name after '::', found '--page'"
+  message: "expected an attribute's name after '::', found '--namespace'"

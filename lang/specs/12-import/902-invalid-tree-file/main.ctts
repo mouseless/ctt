@@ -1,5 +1,4 @@
 /* CASE: An invalid JSON tree file fails where it breaks. */
 
 @import source schema "../../source.schema.json";
-
 @import source tree "./source.json";

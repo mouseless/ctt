@@ -2,9 +2,17 @@
 
 @import source schema "../../source.schema.json";
 @import source tree "./missing.json";
+@import target schema "../../target.schema.json";
+@import target tree "./missing.json";
 
 @source tree {
   "parents": [
+    { "id": "Mistyped", "flag": "yes" }
+  ]
+}
+
+@target tree {
+  "outers": [
     { "id": "Mistyped", "flag": "yes" }
   ]
 }

@@ -1,7 +1,7 @@
 @require "./rules/*";
 
 @import source {
-  schema: "./source.schema.json";
+  schema: "./domain.schema.json";
   tree: "./source.json";
 }
 

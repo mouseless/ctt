@@ -3,18 +3,18 @@
   - nodes:
     - node: P/A
       names:
-      - name: --page
+      - name: --namespace
         history:
         - standing: true
           action: edit
           result: applied
           value: own
-- command: cttt inspect source 'child#c::--page'
+- command: cttt inspect source 'child#c::--namespace'
   expected:
   - nodes:
     - node: P/C
       names:
-      - name: --page
+      - name: --namespace
         inherited-from:
           node: P
           type: parent

@@ -1,0 +1,16 @@
+{
+  "properties": {
+    "outers": { "type": "array", "items": { "$ref": "#/$defs/Outer" } }
+  },
+  "$defs": {
+    "Outer": {
+      "properties": {
+        "id": { "type": "string" },
+        "found": { "type": "boolean" },
+        "exact": { "type": "boolean" },
+        "lowercase": { "type": "boolean" },
+        "folded": { "type": "boolean" }
+      }
+    }
+  }
+}

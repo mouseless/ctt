@@ -6,18 +6,12 @@ module Ctt::Parsing
     include RegisteredParser
     include TokenNonterminals
 
-    def parse : Syntax::Source?
+    def parse : Syntax::TreeInput
       at_rule = cursor.advance
       cursor.advance
-      if at_rule.text == SheetParser::AT_RULE_TARGET
-        recovery.skipped(at_rule.position, "#{at_rule.text} #{FILE_SCHEMA}")
-        cursor.skip_statement
-
-        return nil
-      end
-
       block = @parsers.schema_block.parse
-      Syntax::Source.new(Syntax::TreeName::Source, Syntax::FileKind::Schema, at_rule.position, nil, nil, block)
+
+      Syntax::TreeInput.new(Syntax::TreeName.parse(at_rule.text.lchop), Syntax::FileKind::Schema, at_rule.position, nil, nil, block)
     end
   end
 end

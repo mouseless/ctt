@@ -1,0 +1,10 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: Kept
+      code: second
+  target:
+    outers:
+    - code: Merged
+      name: Second

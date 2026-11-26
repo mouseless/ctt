@@ -1,9 +1,18 @@
 /* CASE: A node missing its declared ID gets one generated. */
 
 @import source schema "./source.schema.json";
+@import target schema "./target.schema.json";
 
 @source tree {
   "parents": [
+    { "id": "Given" },
+    { "flag": true },
+    { "id": null, "flag": false }
+  ]
+}
+
+@target tree {
+  "outers": [
     { "id": "Given" },
     { "flag": true },
     { "id": null, "flag": false }

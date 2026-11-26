@@ -31,10 +31,34 @@ expected:
       - id: Shadow
         parent: Elsewhere
         own: true
-    tables:
+    types:
     - id: T
-      cols:
+      members:
         a:
           hit: true
         b:
           hit: true
+  target:
+    outers:
+    - id: Hit
+      inner:
+        id: Single
+        core: {}
+      inners:
+      - id: Child
+      shades:
+      - id: Shadow
+        outer: Hit
+    - id: Other
+      flag: true
+      inners:
+      - id: Child
+        core: {}
+      shades:
+      - id: Shadow
+        outer: Elsewhere
+    tables:
+    - id: T
+      cols:
+        a: {}
+        b: {}

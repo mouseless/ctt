@@ -1,9 +1,17 @@
 /* CASE: The load drops what the schema doesn't declare. */
 
 @import source schema "../../source.schema.json";
+@import target schema "../../target.schema.json";
 
 @source tree {
   "parents": [
+    { "id": "Undeclared", "undeclared": "dropped" },
+    { "id": "Null", "flag": null }
+  ]
+}
+
+@target tree {
+  "outers": [
     { "id": "Undeclared", "undeclared": "dropped" },
     { "id": "Null", "flag": null }
   ]

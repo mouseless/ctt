@@ -3,9 +3,8 @@
 This week's items, in order: the target tree, before the rest of
 [ROADMAP.md](ROADMAP.md); the first is next, the rest planned when they start.
 
-**Pick up here:** ctt: Target Schemas is planned; start its first task, Entry
-sheet, corpus first. No grammar probe at this parking: no behaviour changed,
-only plans, case renames and page prose.
+**Pick up here:** ctt: Target Schemas, Closing: Gate probes comes next, on the
+user's go.
 
 ## ctt: Target Schemas
 
@@ -16,238 +15,8 @@ in place or by a schema default. No rules and no inspect yet.
 
 ### Target Schema and Tree
 
-- [ ] **Entry sheet:** 00-sheet/001-entry-sheet imports the target as it does
-  the source, as [sheet.md](lang/sheet.md)'s sample does: an `@import target`
-  block naming `../../target.schema.json` and `./target.json`. Its target import
-  and `@target schema` load, their warnings gone.
-  `lang/specs/target.schema.json` is shared as `source.schema.json` is, its
-  shape copied, and the case's `target.json` holds an `Unchanged` node, which
-  its tree.yml shows under `target`. The target import's side comment is `/* the
-  target tree's shape and data */`, as the source's.
-- [ ] **Require:** 00-sheet/101-require's `base.ctts` imports the target beside
-  its source import, so a required sheet's target import joins the entry sheet's
-  as its source one does. Its `target.json` holds the two nodes `source.json`
-  holds, shown under `target` in tree.yml.
-- [ ] **Require order:** 00-sheet's 102-later-sheet-wins, 103-folder-glob,
-  104-nested-glob, 105-required-once, 106-nested-require and
-  107-require-in-place show the order sheets are required in by which rule wins,
-  so this item only sets them up: each imports the target in `main.ctts` beside
-  the source, from a `target.json` holding the nodes its `source.json` holds,
-  shown under `target` in tree.yml. The order shows on the target once their
-  sheets hold map and target rules.
-- [ ] **Empty glob:** 00-sheet/201-empty-glob imports the target schema and a
-  target tree whose glob, `./none/*.json`, matches no file: it takes nothing
-  without failing, as the source's does, and tree.yml shows `target: {}`.
-- [ ] **Nested import:** 00-sheet/202-nested-import's `sheets/data.ctts` imports
-  the target too, from `sheets/target.json` beside `source.json`; its schema and
-  tree paths are relative to `sheets/`, and tree.yml shows the target's node, so
-  the paths resolved from the required sheet.
-- [ ] **Line comment:** 00-sheet/301-line-comment imports the target as
-  001-entry-sheet does, its block followed by `// after an at-rule` as the
-  source's is, from a `target.json` of its own holding the six nodes
-  `source.json` holds, for the map and target rules to run on later; its
-  tree.yml shows them under `target`.
-- [ ] **Names:** 00-sheet/401-names writes a `@target schema` block with the
-  names its source one has (`h1-level3`, `any`) and a `@target tree` with the
-  same three nodes; its tree.yml shows them under `target`.
-- [ ] **Backtick names:** 00-sheet/402-backtick-names imports the target as
-  001-entry-sheet does, from a `target.json` holding the three nodes
-  `source.json` holds, their IDs' symbols and case as written (`List<T>`,
-  `OrderLine`), shown under `target` in tree.yml. Setup only: a backticked name
-  matching them shows once map and target rules select them.
-- [ ] **Sheet errors:** 00-sheet/901-sheet-errors gains `@target tree nodes;`
-  beside its `@source tree nodes;`, as a target tree is JSON too: the same
-  `syntax-error`, "expected a tree as JSON, found 'nodes'", reported with the
-  sheet's other errors.
-- [ ] **Unclosed blocks:** 00-sheet's 902-unclosed-rule, 903-unclosed-string and
-  931-unclosed-comment each gain a target twin, unclosed in a `@target schema`
-  block. Each error ends its sheet, so the twin sits in a sheet of its own,
-  required beside the source's.
-- [ ] **Invalid names:** 00-sheet/941-invalid-names's
-  `sheets/attribute-dashes.ctts` gains a `@target schema` block declaring
-  `title--text`, beside its `@source schema` one: the same `syntax-error`, an
-  attribute name joining its words with one `-`, at its line.
-- [ ] **Undeclared data:** 01-tree/001-undeclared-data writes a `@target tree`
-  with the nodes its source one has, on the shared target schema: the load drops
-  `undeclared` and reads the `null` flag as missing on the target too, as
-  tree.yml shows.
-- [ ] **Dropped and missing IDs:** 01-tree's 103-generated-id and 104-missing-id
-  each gain a target twin of their tree, on a target schema of the case's own.
-  tree.yml shows, on the target too, an `id` dropped on a type declaring none
-  (103), and a node missing its declared ID kept without one, its default not
-  filled in (104).
-- [ ] **ID cases, set up:** 01-tree's 101-id, 102-ref-id, 105-id-prefix,
-  106-shadow-id, 107-nested-generated-id, 108-shared-id-prefix and
-  109-generated-id-clash check IDs through selectors and inspect, so this item
-  only sets them up: each gains a target twin of its tree, on a target schema of
-  its own where it has a source one, shown under `target` where the case has a
-  tree.yml. 108 imports its thousand-child `source.json` as the target tree too,
-  not a copy.
-- [ ] **Parent cases, set up:** 01-tree's 201-parent and 202-inline-parent check
-  parents through selectors, so this item only sets them up: 201's schema block
-  and tree as `@target schema` and `@target tree`, 202's schema file, nested
-  `$defs` and all, as its target schema with a twin of its tree; tree.yml shows
-  both under `target`.
-- [ ] **Target tree:** a new part in 01-tree, `3xx`, for
-  [tree.md](lang/tree.md#target-tree)'s Target tree section, starting with
-  301-target-tree: a target tree written in place and imported, loaded beside
-  the source, both shown in tree.yml.
-- [ ] **Merging:** 01-tree/401-merging gains target twins of its trees, in place
-  and imported, and tree.yml shows them merged on the target as on the source:
-  deeply, in order, by ID, key or count. 402-merge-across-sheets gains a
-  `@target tree` in `base.ctts` and in `main.ctts`, merged in require order.
-- [ ] **Tree errors:** each 01-tree error case gains its target twin, reported
-  with the source's:
-  - 901-missing-schema: a target tree, imported and in place, with no target
-    schema: "the target tree has no schema", once, where it first comes
-  - 902-root-not-object: a target tree file whose root is a list,
-    `type-mismatch` on `:root`
-  - 903-tree-type-mismatch: its mistyped nodes in a `@target tree` and a target
-    file, each `type-mismatch` pointing at the target's tree
-  - 904-missing-tree-file: a missing target tree file, reported with a mistyped
-    `@target tree`
-  - 905-invalid-json: a `@target tree` that isn't strict JSON, `invalid-json`
-  - 912-hash-key-generated-id: its schema, placed import and in-place tree on
-    the target, a key on a type without ID failing in each, `generated-id`
-- [ ] **Schema blocks:** 02-schema's block cases each gain a target twin, shown
-  by what a `@target tree` loads through it:
-  - 001-schema-block: a `@target schema` block adding an attribute to the shared
-    target schema's `parent`, and a `@target tree` giving it: tree.yml shows it
-    kept, and an attribute only the source's block declares dropped, each schema
-    holding its own names
-  - 002-written-schema: a `@target schema` block alone, with no file, loads
-  - 003-declared-anywhere: a `@target schema` block in a sheet required after
-    the `@target tree` that gives its attribute, which tree.yml shows kept
-  - 004-redeclared-attribute: its redeclarations as `@target schema` blocks, in
-    `main.ctts` and its sheets: a `@target tree` node holding the later types'
-    numbers loads, and one without them passes the required check, as they're
-    optional now
-  - 005-import-after-block: a target schema file imported after a `@target
-    schema` block wins over it, the tree's `note` loading as the file's string
-- [ ] **Node lists and node types:** each of these 02-schema cases' schema and
-  tree gain target twins, tree.yml showing what loads through them:
-  - 101-node-lists: the listed nodes of a `@target schema` block, a bare type's
-    too
-  - 102-keyword-names: backticked `string`, `none` and `cttl` as node types of a
-    `@target schema`, a tree holding a node of each
-  - 301-node-types: a target schema file's `$defs` as node types, nested in a
-    tree, their defaults filled in
-  - 302-multi-word-names: kebab-cased and backticked names in a target schema
-    file and block, the tree's keys (`dataTables`, `uiTitle`, `Odd Key`) loading
-    through them
-  - 303-capital-runs: `@target schema` blocks adding to a file's `UIData`,
-    `XMLParser` and `OrderV2`, a tree giving their attributes, kept
-- [ ] **Schema errors:** each 02-schema error case gains its target twin,
-  reported with the source's:
-  - 901-missing-semicolon: its entries in a `@target schema` block, the same
-    `syntax-error`s
-  - 902-redeclared-default: its redeclaration and tree on the target,
-    `required-missing`: the required check failing on a target tree written in
-    place
-  - 914-root-block: `cttl { ... }` in a `@target schema` block, the same
-    `syntax-error`
-  - 932-external-ref: a target schema file's outside `$ref`, reported with a
-    `@target schema` block's unknown type
-  - 933-id-not-string: an ID declared as a number in a target schema file and
-    block, `invalid-type`
-- [ ] **Unknown node types, set up:** 02-schema's 911-unknown-node-type,
-  912-misspelled-node-type, 913-many-node-types, 931-own-defs and
-  934-inline-short-name fail through a rule naming a node type, so this item
-  only sets them up: each gains its schema as the target's too, its error
-  unchanged.
-- [ ] **Target cross-links:** a new error case in 05-cross-link: a `@target
-  schema` declaring a `ref()` fails, as [cross-link.md](lang/cross-link.md)
-  keeps references and relations to the source. Settle its code and message
-  first, then its section in [errors.md](lang/errors.md).
-- [ ] **Imports:** 12-import's cases each gain a target twin, tree.yml showing
-  the target beside the source:
-  - 001-import-files: target tree files in one list and in a second import,
-    merged in written order
-  - 002-grouped-import: its `target` block's schema, a missing
-    `pages.schema.json` today, becomes the shared target schema with a tree
-    beside it, its warning gone
-  - 003-nested-glob: a `**` target tree import, taking every file below its
-    folder
-  - 004-placed-files: its schema as a `@target schema` block and each placed
-    import on the target: wildcard keys of a hash and of a list, a `**` match
-    keeping its `/`, an entry of values, and single child nodes at any depth
-  - 005-nth-wildcard: `match(n)` keying a target import's levels, in the block
-    form
-- [ ] **Import errors:** each 12-import error case gains its target twin,
-  reported with the source's:
-  - 901-missing-schema-file: a missing target schema file, `missing-file` at its
-    path
-  - 902-invalid-tree-file: an invalid JSON target tree file, `invalid-json`
-    where it breaks
-  - 907-empty-schema-glob: a target schema glob matching no file, `missing-file`
-  - 908-import-errors: its faulty imports repeated with `target`, the same
-    `syntax-error`s
-  - 909-missing-wildcard: `match()` naming a wildcard a target import's pattern
-    lacks, `missing-wildcard`
-- [ ] **Target ID:** `target-id` in 16-config, shown by what a target tree's
-  load does with its ID:
-  - 001-source-id: `target-id` names another attribute than `source-id` does,
-    the required sheet overriding it as it does `source-id`; two `@target tree`s
-    merge by that attribute, as tree.yml shows, while the source keeps its own,
-    and its CASE line widens to both
-  - 905-setting-values: `target-id` unquoted, and given a boolean, the same
-    errors as `source-id`'s
-- [ ] **Use cases:** `80-locale`, `81-tabs` and `82-families` stay pending, as
-  each needs map and target rules. Run each on the binary once this item's code
-  is in: 80-locale's two `@target schema` blocks load, merged by key, its
-  `locale` a node type of both schemas, and 81-tabs's one loads; both runs then
-  warn only on `@map`, `@target` and `@export target`. 82-families's `@target
-  schema` blocks are read now, and fail on what ctt: Families builds: `family`,
-  the union and `any`.
-- [ ] **Output:** 98-output/901-error-hint gains a target tree missing a
-  required value: its `required-missing` prints as the source's does, text and
-  styled, but with no hint, as one naming `inspect source` would point at the
-  wrong tree and `inspect target` isn't built yet.
-- [ ] **Not supported:** 99-not-supported narrows to what still waits, and
-  mirrors the unbuilt parts a target schema now reads:
-  - 110-target-read: its `@import target schema`, `@target schema` and `@target
-    tree` lines go, built now; it keeps `@map`, `@target` and `@export target`,
-    each still skipped with its warning, its CASE line narrowed to them
-  - 160-config-read: its `target-id` line goes, built now, its CASE line keeping
-    `!default` and JSON values
-  - 020-schema-read, 021-schema-load, 030-attribute-read and 040-extension-read:
-    each unbuilt schema part repeated in a `@target schema` block, and
-    031-attribute-load's in a target schema file, the same `not-supported`
-- [ ] **CLI specs:** `tool/spec/cli/check_spec.cr`: `check` checks the target
-  schema as it does the source's and imports no target tree, so a faulty target
-  schema fails it and a missing target tree file doesn't. `SHARED_FILES` gains
-  `target.schema.json`, so a spec copying a case copies it along.
-- [ ] **Docs:** what the pages and docs say isn't built, as each part's code
-  lands:
-  - the "Not built yet" warnings narrow: [tree.md](lang/tree.md) (a target tree
-    written in place or imported, `target-id`), [schema.md](lang/schema.md)
-    (target schemas), [import.md](lang/import.md) (target trees and schemas),
-    [config.md](lang/config.md) (`target-id`)
-  - [errors.md](lang/errors.md#not-supported): "a target schema or tree,
-    `@import target`" leaves the list of parts skipped with a warning
-  - [lang/README.md](lang/README.md)'s opening warning drops them the same way
-  - [architecture.md](docs/architecture.md): the second tree, in its opening
-    ("the target side ... is skipped"), Prepare's diagram and the `imports/` row
-  - lang/examples: the README's Full sheet gets its `@import target schema` and
-    `@target schema` back, a `pages.schema.json` beside them; its agent version
-    goes with the Agent docs gap task
-  - [specific.md](.agents/specific.md)'s corpus section: the shared
-    `target.schema.json` beside the source's, a case's target files named
-    `target.json` and `target.schema.json`, and a target twin melting into its
-    source's case
-
 ### Closing
 
-- [ ] **Agent docs gap:** [unbuilt.md](lang/agents/unbuilt.md)'s "Target schemas
-  and trees" moves to [language.md](lang/agents/language.md), each construct
-  this item built with a ```` ```cttl ```` sample, so
-  `tool/spec/agent_docs_spec.cr` runs it: `@target schema`, `@target tree`,
-  `@import target`, `target-id`, and with them references and relations
-  source-only (a target schema declaring one an error), and the target built in
-  every run. The spec runs on the examples' source schema only
-  (`AGENT_DOCS_SCHEMA`), so it may need a target schema beside it. Also check
-  each page changed in this item against its agent version, the docs/agents/
-  ones included.
 - [ ] **Gate probes:** the iteration's gate per
   [specific.md](.agents/specific.md)'s Parking, read-only agent probes, each on
   a few groups of pages in [lang/](lang/README.md) and their cases in
@@ -358,12 +127,15 @@ Map rules and the depth-first target build, on ctt: Target Schemas, as
     require stands
   - 00-sheet/401-names: its names on map rules, digits, `any` and escapes,
     tree.yml showing each hit
-  - 00-sheet/901-sheet-errors: its three rule syntax errors repeated in an
-    `@map` block, reported with the rest
-  - 00-sheet/902-unclosed-rule, 903-unclosed-string and 931-unclosed-comment: a
-    twin unclosed in an `@map` block, in a sheet of its own
-  - 00-sheet/941-invalid-names: `attribute-dashes.ctts`'s rule lines repeated in
-    an `@map` block, each `--` name the same error
+  - 00-sheet/901-sheet-errors: one of its three rule syntax errors moved into
+    an `@map` block, not repeated: syntax errors roll between rule kinds, so
+    once Target Rules is in, each of the three sits in its own, `@source`,
+    `@map` and `@target`
+  - 00-sheet/902-unclosed-rule: its unclosed rule block an `@map` one, rolling
+    as 901's do (931-unclosed-comment's goes to `@target` with Target Rules,
+    903-unclosed-string staying in its `@target schema`)
+  - 00-sheet/941-invalid-names: some of `attribute-dashes.ctts`'s `--` rule
+    lines moved into an `@map` block, rolling as 901's do
   - 01-tree/921-parent-only: its parent selectors in an `@map` block, the same
     `unknown-attribute`
   - 01-tree's `3xx`, the Target tree section's map cases: a map rule attaching
@@ -437,12 +209,14 @@ built for the source.
     require stands
   - 00-sheet/401-names: its names on target rules, digits, `any` and escapes,
     tree.yml showing each hit
-  - 00-sheet/901-sheet-errors: its three rule syntax errors repeated in an
-    `@target` block, reported with the rest
-  - 00-sheet/902-unclosed-rule, 903-unclosed-string and 931-unclosed-comment: a
-    twin unclosed in an `@target` block, in a sheet of its own
-  - 00-sheet/941-invalid-names: `attribute-dashes.ctts`'s rule lines repeated in
-    an `@target` block, each `--` name the same error
+  - 00-sheet/901-sheet-errors: another of its three rule syntax errors moved
+    into an `@target` block, so the three sit in `@source`, `@map` and
+    `@target`, one each
+  - 00-sheet/931-unclosed-comment: its unclosed rule block an `@target` one,
+    so 902, 903 and 931 roll across `@map`, `@target schema` and `@target`
+  - 00-sheet/941-invalid-names: some of `attribute-dashes.ctts`'s `--` rule
+    lines moved into an `@target` block, so its rule lines roll across
+    `@source`, `@map` and `@target`
   - 01-tree/911-id-edited: a target rule giving a node its ID, `id-edited`
   - 01-tree/921-parent-only: its lines in an `@target` block, the same
     `unknown-attribute`s
@@ -472,16 +246,16 @@ whose rule versions ctt: Map Rules and ctt: Target Rules hold:
   `@target` version
 - export cases and CLI specs: a target version
 - the baked coverage check ([its README](misc/evals/baked-coverage/README.md)):
-  every map rule, target rule and target export the sheets wait for that now
-  runs goes live, hitting a member of its model; the rest keep their `waits for`
-  up to date, the UI questions' counts too
+  whatever map rules, target rules and the target export left waiting, as each
+  of those items makes its part live when it lands
 
 ### Design
 
 Object design and architecture changes, each behaviour unchanged, `make test`
 green after each. 23 folder pairs still depend on each other both ways (a
 `Folder::` count over `tool/src/ctt`), most of them the concept folders and
-`transforming/`. Each task names the types it invents for confirmation first.
+`transforming/`. Each task names the types it invents whose name or place the
+conventions don't settle, for confirmation first.
 
 - **Step contract down:** `Step`, the run state a step needs and `Action` in
   `declarations/`, so that the concept folders depend on it and only
@@ -498,7 +272,7 @@ green after each. 23 folder pairs still depend on each other both ways (a
   `SelectorChecker` as the carrier and its `customs` setter;
   `Functions::Checking` on it. The kind answers the `ref?`/`node_type?`/`mark?`
   tests elsewhere (about 35, 15 folders); `Attribute#child_type(schema)` for
-  the child lookup copied in `TreeExport`, `Sources` and `TreeTypeCheck`.
+  the child lookup copied in `TreeExport`, `TreeInputs` and `TreeTypeCheck`.
 - **Values:** subclasses per value form (literal, call, entry, block), each call
   bound to its function once at compile, each with `check`, `given` and
   `evaluate`; `Declarations::Value` and its `.syntax` unwraps go, and the run
@@ -524,7 +298,7 @@ green after each. 23 folder pairs still depend on each other both ways (a
 - **Tree owns its index:** `Tree` updates `NodeIndex` on build, remove and an
   ID edit, or notifies it (Observer); the steps' five hand syncs gone, node
   JSON edited only through `Node` methods.
-- **The smaller ones:** the merge as `Trees::Merge` out of `Sources`;
+- **The smaller ones:** the merge as `Trees::Merge` out of `TreeInputs`;
   references (link, unreference, write IDs, resolve) in `cross_links/` with
   `Node` delegating; `AttributeDeclaration` inlined, `SchemaBlocks` building
   the `Attribute`; each `DataType` owning its name (attributes <-> schemas);
@@ -533,6 +307,13 @@ green after each. 23 folder pairs still depend on each other both ways (a
   key, as layer.md gives a custom attribute no phase; `glob?` below parsing
   and sheets (parsing <-> sheets); `RunState#requested` and `earlier` as
   objects with an owner.
+- **Layers as shards:** `tool/` split into local shards, each naming those below
+  it by `path:` in its `shard.yml`, so a knot between them no longer compiles;
+  the release build still gives the one `cttt` binary. The layers are settled
+  first. Knots this item found on the way: `trees` and `config`, from
+  `Trees::TreeName#id_key(settings)` (pass the ID instead), and `config/`
+  holding custom attributes, whose step runs on nodes (moved out, `config/`
+  keeping settings only).
 - **Tests per type:** contract tests for `Step` and collaboration tests per
   step and checker, once each can be built alone.
 

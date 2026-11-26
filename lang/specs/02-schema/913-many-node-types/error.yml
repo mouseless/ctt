@@ -1,11 +1,11 @@
 expected:
 - code: unknown-name
   file: main.ctts
-  line: 14
+  line: 24
   severity: error
-  message: "unknown node type 'slider'; the closest node types are grid, list, card, image and table (7 in all)"
+  message: "unknown node type 'lambda'; the closest node types are class, field, enum, event and method (7 in all)"
 - code: unknown-name
   file: main.ctts
-  line: 18
+  line: 28
   severity: error
-  message: "unknown node type 'tabel'; did you mean 'table'? The closest node types are table, card, image, text and grid (7 in all)"
+  message: "unknown node type 'mehtod'; did you mean 'method'? The closest node types are method, enum, event, field and class (7 in all)"

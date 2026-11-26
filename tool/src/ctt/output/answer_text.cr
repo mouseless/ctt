@@ -26,7 +26,9 @@ module Ctt::Output
     NOTE_INHERITED    = "inherited from "
     CONFIG            = "@config"
 
-    def initialize(@paint : Paint = Paint.plain)
+    def initialize(
+      @paint : Paint = Paint.plain,
+    )
     end
 
     def render(answer : Answer) : String

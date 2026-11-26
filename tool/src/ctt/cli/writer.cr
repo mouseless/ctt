@@ -10,7 +10,7 @@ module Ctt
       def write(result : Transforming::Result, entries : Array(Exports::ExportEntry)) : Nil
         entries.each do |entry|
           path = entry.path.to_s
-          write_file(path, result.export(entry.tree).not_nil!, entry.position) unless @dry
+          write_file(path, result.export(entry.tree), entry.position) unless @dry
           shown = @workspace.shown(path)
           next @reporter.document.try(&.file(shown)) if @reporter.document
 

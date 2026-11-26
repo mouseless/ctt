@@ -9,6 +9,15 @@
   }
 }
 
+@target schema {
+  locales: locale#;
+
+  locale {
+    id: string;
+    texts: string#;
+  }
+}
+
 @import source tree "./locale.*.json" {
   locales: match(2) {
     texts: content();
@@ -23,6 +32,24 @@
 
 @import source tree "./locale.*.json" {
   locales: match(1.5) {   /* and are whole */
+    texts: content();
+  }
+}
+
+@import target tree "./targets/locale.*.json" {
+  locales: match(2) {
+    texts: content();
+  }
+}
+
+@import target tree "./targets/locale.*.json" {
+  locales: match(0) {
+    texts: content();
+  }
+}
+
+@import target tree "./targets/locale.*.json" {
+  locales: match(1.5) {
     texts: content();
   }
 }

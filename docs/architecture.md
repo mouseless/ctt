@@ -8,11 +8,13 @@ cttt applies the sheets' rules to a JSON tree and writes JSON:
 
 ```text
 sheets ───────┬─▶ cttt ─▶ .ctt/source.json
-source tree ──╯
+source tree ──┤
+target tree ──╯
 ```
 
-The code builds a sheet's source side. The target side parses, warns that it
-isn't supported yet, and is skipped.
+The code builds a sheet's source side, and loads the target's schema and tree
+beside it. Map and target rules and the target's export parse, warn that they
+aren't supported yet, and are skipped.
 
 ## The four stages
 
@@ -44,10 +46,10 @@ final until Run ends; Write starts after it.
 spec runner one per corpus case, so tests run exactly like real projects:
 
 ```text
-main.ctts ─▶ Bundle ─┬─▶ Settings ──┬─▶ Compiler ─▶ Program ─┬─▶ Result ─▶ CLI
-                     ├──────────────┤                        │
-                     ├─▶ Sources ─┬─╯                        │
-                     │            ╰─▶ Tree ──────────────────╯
+main.ctts ─▶ Bundle ─┬─▶ Settings ─────┬─▶ Compiler ─▶ Program ─┬─▶ Result ─▶ CLI
+                     ├─────────────────┤                        │
+                     ├─▶ TreeInputs ─┬─╯                        │
+                     │               ╰─▶ Trees ─────────────────╯
                      ╰─▶ Exports
 ```
 
@@ -84,13 +86,9 @@ nonterminal lives, counted over the whole grammar, built or not:
 | any other                          | a method of the parser reading it  |
 
 So a parser exists because the sheet or another parser calls it, and its parts
-move out only when the grammar gives them a second reader. The grammar's tokens
-a parser expects, `NAME`, `NUMBER` and `STRING`, come from `TokenParser`. The
-parsers share one cursor and find each other through `ParserRegistry`. Where a
-parser picks what to read by a word, a table maps the word to its reader, so a
-new type word or at-rule adds an entry, not a branch. `@import` and `@export`
-share their trees' shape, which the grammar can't name as one rule, through
-`TreesParser`, each handing it what a tree holds as a block.
+move out only when the grammar gives them a second reader. Where a parser picks
+what to read by a word, a table maps the word to its reader, so a new type word
+or at-rule adds an entry, not a branch.
 
 Parsing recovers from a syntax error and goes on, so one run reports every
 mistake.
@@ -103,7 +101,7 @@ Prepare reads what the sheets name and compiles the rules:
 Bundle ─┬─▶ the sheets, in require order
         ├─▶ Settings                   @config
         ├─▶ Exports                    every @export
-        ╰─▶ Sources                    the source schema and tree
+        ╰─▶ TreeInputs                 each tree's schema and tree
 
 @import source schema ─▶ Schema ◀── @source schema { ... }
 @import source tree ──┬─▶ check ─▶ merge, by ID ─▶ Tree
@@ -116,6 +114,9 @@ is checked against the schema before the merge, so an error points at its own
 file or block. An import's placement block shapes each file into tree JSON
 first, keyed by what its glob's wildcards matched, so a placed file is checked
 and merged as any tree file.
+
+The target loads the same way, through a `TreeInputs` of its own, from `@import
+target` and `@target schema`.
 
 A node type holds an `Attribute` per key, as the language has it: its
 attribute type (a data type, a mark, a node type or a ref), its collection
@@ -158,21 +159,6 @@ mark, builds a child node, or links refs. A value a call gives, `attr()` or
 `keys()`, alone or in a hash's entry, is read on each node when the step runs,
 as earlier steps left it, so the step holds the call, not a value.
 
-A custom attribute is a step of its own, in a phase before its tier's builds,
-keeping its value on the node; `var()` reads it from the node, then up its
-owners, then from the root, which owns no node, then from `@config`, which the
-program carries for every node.
-
-A step is one of five kinds, by the attribute type it gives: a `ValueStep` (a
-data type or a mark), an `EntryStep` (a hash's entries), a `ChildNodeStep`, a
-`RefStep` or a `CustomAttributeStep`. The compiler checks each declaration with
-its kind's checker, `ValueChecker`, `ChildNodeChecker`, `RefChecker` or
-`CustomAttributeChecker`, then builds the step. The program calls
-`step.run(node, state)` on each node it hits; every kind but the custom
-attribute's extends `AttributeStep`, which looks up the node's attribute first
-and skips a node whose type lacks it. From the sorted steps,
-`OrderWarnings` finds each rule reading what's given only after it runs.
-
 A call gives nodes, values, or either, as `select(> #key)` does. Each function
 says which as the rules are checked, its `Given`, and evaluates to a `Result` as
 the step runs, holding nodes, a value, or the error that stopped it. Each
@@ -186,14 +172,6 @@ select(> method)  ─▶  Given: nodes (method)  ─▶  'title' takes a string,
 select(> #k)      ─▶  Given: either          ─▶  Result at the run ─▶  ValueStep
 ```
 
-Each checker but `RefChecker` extends `Declarations::Checker`, which holds the
-rule, the declaration and the selectors, and wraps each of its values once in a
-`Declarations::Value`, its parts too. The value answers what the checks ask of
-it: whether it's `auto`, a word that needs quotes, a call computing it, or a
-literal that fits the data types, `rank: "1";` on a number. The checks pass it
-on into each function's `check`. `Syntax::Value` stays the parser's record of
-what the sheet wrote, which `given` and `evaluate` read.
-
 What a selector's end reaches, nodes, an attribute's values after `::x` or a
 hash's entries after `> #key`, is `Ending`'s, which `select()` and `inspect`
 share. Its `search` finds a selector's nodes from where the call stands,
@@ -201,8 +179,8 @@ stepping from the left, so `>` reads only children and never the subtree.
 
 ## Run
 
-`Program#run` applies the steps in order and returns a `Result`: the edited
-tree and its checks.
+`Program#run` takes both trees, applies the steps in order to the source and
+returns a `Result`: the edited source, the target as loaded, and its checks.
 
 The run collects the rules' errors as they come, and the checks at its end:
 each rule, by where it's written, hit a node (`Hits`), and every required
@@ -259,7 +237,7 @@ spec's order; the rest is what any language's tool needs:
 | Folder          | Holds                                                 |
 | --------------- | ----------------------------------------------------- |
 | `sheets/`       | the sheets in require order, search paths, names      |
-| `trees/`        | the tree, its nodes and IDs, merging, the tree checks |
+| `trees/`        | the trees, their nodes and IDs, the tree checks       |
 | `schemas/`      | the schema, node types, schema blocks and files       |
 | `attributes/`   | values and marks, and what an attribute takes         |
 | `extensions/`   | child nodes                                           |
@@ -269,18 +247,16 @@ spec's order; the rest is what any language's tool needs:
 | `selectors/`    | simple selectors and the selector checks              |
 | `declarations/` | a declaration as written, its step, its places        |
 | `functions/`    | the language's functions, a file each                 |
-| `imports/`      | the source schema and tree, read and placed           |
+| `imports/`      | each tree's schema and tree, read, placed and merged  |
 | `exports/`      | the export plan and the tree written                  |
 | `layers/`       | orders and the order warnings                         |
 | `transforming/` | the compiler, program, run state, history and result  |
-| `config/`       | settings and custom attributes                       |
+| `config/`       | settings and custom attributes                        |
 | `parsing/`      | the tokenizer and the parsers                         |
 | `syntax/`       | what parsing produces: sheets, rules, selectors       |
 | `diagnostics/`  | errors, warnings and "did you mean" hints             |
 | `output/`       | styling, answers and next steps as text, JSON or YAML |
 | `cli/`          | the command line's options, arguments and commands    |
 
-`CLI`, `Help`, `Project`, `Position` and `Error` sit at the root, with
-`string.cr`, which gives every `String` a `naming`: a name's kebab, camel and
-pascal forms, its interned ID and its "did you mean", from `Sheets::Naming`; and
-`path.cr`, whose `Path#shown_from` shows a file relative to a folder.
+`CLI`, `Help`, `Project`, `Prepare`, `Position` and `Error` sit at the root,
+with the extensions to `String` and `Path`.

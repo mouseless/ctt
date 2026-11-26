@@ -1,6 +1,6 @@
 expected:
   code: unknown-name
   file: main.ctts
-  line: 9
+  line: 14
   severity: error
   message: "unknown node type 'secnd'; did you mean 'second'? The schema's node types are first and second"

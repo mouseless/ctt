@@ -66,7 +66,10 @@ prepared = project.prepare(folder.to_s)
 result = project.run(prepared, traced: true)
 text = Ctt::Output::AnswerText.new
 
-def question(selector : String, misses = false) : Ctt::Output::Question
+def question(
+  selector : String,
+  misses = false,
+) : Ctt::Output::Question
   Ctt::Output::Question.new(Ctt::Transforming::Result::PASS_SOURCE, selector, misses: misses)
 end
 

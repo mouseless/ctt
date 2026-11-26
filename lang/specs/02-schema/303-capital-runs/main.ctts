@@ -1,6 +1,7 @@
 /* CASE: Capital runs kebab-case before their last: `UIData` is `ui-data`. */
 
 @import source schema "./source.schema.json";
+@import target schema "./target.schema.json";
 
 @source schema {
   ui-data { note: string?; }      /* adds to the file's UIData */
@@ -8,10 +9,22 @@
   order-v2 { flag: boolean?; }    /* OrderV2 */
 }
 
+@target schema {
+  ui-data { note: string?; }
+  xml-parser { flag: boolean?; }
+  order-v2 { flag: boolean?; }
+}
+
 @source tree {
   "items": [{ "id": "A" }],
   "parsers": [{ "id": "P" }],
   "orders": [{ "id": "O" }]
+}
+
+@target tree {
+  "items": [{ "id": "A", "note": "n", "title": "t" }],
+  "parsers": [{ "id": "P", "flag": true }],
+  "orders": [{ "id": "O", "flag": true }]
 }
 
 @source {

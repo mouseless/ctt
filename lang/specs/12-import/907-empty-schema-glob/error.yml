@@ -1,7 +1,13 @@
 expected:
-  code: missing-file
+- code: missing-file
   file: main.ctts
   line: 3
+  column: 23
+  severity: error
+  message: no file matches './schemas/*.json'
+- code: missing-file
+  file: main.ctts
+  line: 4
   column: 23
   severity: error
   message: no file matches './schemas/*.json'

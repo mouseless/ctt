@@ -26,3 +26,29 @@ expected:
       theme:
         colors:
           primary: blue
+  target:
+    locales:
+      en:
+        texts:
+          Order Line: Order line
+          Invoice: Invoice
+      fr:
+        texts:
+          Order Line: Ligne de commande
+      eu/west:
+        texts:
+          Order Line: Line
+    listed:
+    - id: de
+      texts:
+        Order Line: Bestellposition
+    - id: es
+      texts:
+        Order Line: Línea de pedido
+    notes:
+      a: first
+      b: second
+    settings:
+      theme:
+        colors:
+          primary: blue

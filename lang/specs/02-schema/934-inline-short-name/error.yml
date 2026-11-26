@@ -1,5 +1,5 @@
 expected:
   code: unknown-name
   file: main.ctts
-  line: 6
-  message: "unknown node type 'column'; the schema's node types are data-table and data-table--column"
+  line: 7
+  message: "unknown node type 'member'; the schema's node types are class-type and class-type--member"

@@ -9,3 +9,10 @@ expected:
         exactWhole: true
       - flag: false
     - id: xabcdef0123456789
+  target:
+    outers:
+    - id: Parent
+      inners:
+      - flag: false
+      - flag: false
+    - id: xabcdef0123456789

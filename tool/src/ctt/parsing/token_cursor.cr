@@ -9,7 +9,9 @@ module Ctt::Parsing
       @tokens[@index]
     end
 
-    def peek(offset : Int32 = 1) : Token
+    def peek(
+      offset : Int32 = 1,
+    ) : Token
       @tokens[@index + offset]? || @tokens.last
     end
 
@@ -66,13 +68,19 @@ module Ctt::Parsing
       advance
     end
 
-    def attached?(kind : TokenKind, offset : Int32 = 0) : Bool
+    def attached?(
+      kind : TokenKind,
+      offset : Int32 = 0,
+    ) : Bool
       token = peek(offset)
 
       token.kind == kind && !token.spaced
     end
 
-    def word?(text : String, offset : Int32 = 0) : Bool
+    def word?(
+      text : String,
+      offset : Int32 = 0,
+    ) : Bool
       token = peek(offset)
 
       token.kind.name? && token.text == text

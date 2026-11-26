@@ -1,9 +1,18 @@
 /* CASE: A node's ID matches by the name rule, as written. */
 
 @import source schema "./source.schema.json";
+@import target schema "./target.schema.json";
 
 @source tree {
   "parents": [
+    { "id": "TwoWords" },
+    { "id": "HTTPServer" },
+    { "id": "HttpServer" }
+  ]
+}
+
+@target tree {
+  "outers": [
     { "id": "TwoWords" },
     { "id": "HTTPServer" },
     { "id": "HttpServer" }

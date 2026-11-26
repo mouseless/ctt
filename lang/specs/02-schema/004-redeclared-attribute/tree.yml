@@ -7,3 +7,10 @@ expected:
       other: 2
       ordered: 3
     - id: Missing
+  target:
+    outers:
+    - id: Given
+      note: 1
+      other: 2
+      ordered: 3
+    - id: Missing

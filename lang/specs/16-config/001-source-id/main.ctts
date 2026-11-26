@@ -1,7 +1,7 @@
 /* CASE: `source-id` names the attribute holding a source node's ID. */
 
 @config {
-  source-id: "id";   /* the sheet required below overrides it */
+  source-id: "copy";   /* the sheet required below overrides it */
 }
 
 @require "./sheets/name-id";

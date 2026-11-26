@@ -46,7 +46,7 @@ end
 
 def trees(run : Ctt::Transforming::Result, expected : JSON::Any) : JSON::Any
   JSON::Any.new(expected.as_h.keys.to_h do |name|
-    exported = Ctt::Syntax::TreeName.parse?(name).try { |tree| run.export(tree) }
+    exported = Ctt::Trees::TreeName.parse?(name).try { |tree| run.export(tree) }
     {name, exported || JSON::Any.new(nil)}
   end)
 end
@@ -168,7 +168,11 @@ def copy_of(dir : Path) : Path
   project_from(case_name(dir))
 end
 
-def fixture(dir : Path, name : String = case_name(dir), &block : Path ->)
+def fixture(
+  dir : Path,
+  name : String = case_name(dir),
+  &block : Path ->
+)
   if IGNORED_FIXTURES.includes?(case_name(dir))
     pending(name) { }
   else

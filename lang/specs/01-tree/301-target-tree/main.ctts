@@ -1,0 +1,20 @@
+/* CASE: Target trees load beside the source, in place or imported. */
+
+@import source schema "../../source.schema.json";
+
+@import target {
+  schema: "../../target.schema.json";
+  tree: "./target.json";
+}
+
+@source tree {
+  "parents": [
+    { "id": "Source" }
+  ]
+}
+
+@target tree {
+  "outers": [
+    { "id": "InPlace" }
+  ]
+}

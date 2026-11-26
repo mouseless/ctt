@@ -1,3 +1,5 @@
+require "../trees/tree_pair"
+
 module Ctt::Transforming
   record Replay, program : Program, tree : Trees::Tree do
     def history(nodes : Array(Trees::Node)) : History
@@ -6,6 +8,8 @@ module Ctt::Transforming
   end
 
   class Result
+    include Trees::TreePair
+
     PLACE_SELECTOR        = "selector"
     PLACE_MISSES_SELECTOR = "misses-selector"
     PLACE_TARGET          = "target"
@@ -17,28 +21,28 @@ module Ctt::Transforming
 
     REF_ID_THEN_SELECTOR = /\A([^\s>]+)(\s*>.*|\s.*)\z/m
 
-    getter tree : Trees::Tree
-
     getter checks : RunChecks
 
     def initialize(
-      @tree : Trees::Tree,
-      @history : History,
-      @checks : RunChecks,
+      trees : Trees::TreeContainer, @history : History, @checks : RunChecks,
       @replay : Replay? = nil,
       @customs = {} of String => Syntax::CustomAttribute,
     )
+      @source = trees.source
+      @target = trees.target
     end
 
-    def export(tree : Syntax::TreeName) : JSON::Any?
-      return nil unless tree.source?
+    def export(name : Trees::TreeName) : JSON::Any
+      exported = name.tree(self)
+      schema = exported.schema || return JSON::Any.new(exported.json)
 
-      schema = @tree.schema || return JSON::Any.new(@tree.json)
-
-      JSON::Any.new(Exports::TreeExport.new(schema, @tree.nodes).exported(@tree.json, schema.root))
+      JSON::Any.new(Exports::TreeExport.new(schema, exported.nodes).exported(exported.json, schema.root))
     end
 
-    def inspect(question : Output::Question, limit : Int32 = Output::Explainer::LIMIT) : Output::Answer
+    def inspect(
+      question : Output::Question,
+      limit : Int32 = Output::Explainer::LIMIT,
+    ) : Output::Answer
       target = question.target
       raise NotBuiltTargetError.new(PLACE_TARGET, target) unless target == PASS_SOURCE
 
@@ -46,7 +50,7 @@ module Ctt::Transforming
         traced = @history.rules.find(&.rule.position.==(at)) || raise NoRuleError.new(at)
         raise NoRuleError.new(at, only_nested: true) if traced.rule.only_nested
 
-        reached = @tree.nodes.select { |node| node.attached? && traced.rule.reaches?(node) }
+        reached = @source.nodes.select { |node| node.attached? && traced.rule.reaches?(node) }
         return explainer.inspect_rule(question, traced, reached, limit, [] of Trees::Node) unless question.misses
 
         if reached.empty?
@@ -99,8 +103,8 @@ module Ctt::Transforming
         raise error.with_hint(question.copy_with(id: true))
       end
 
-      found = @tree.nodes.select { |node| node.attached? && selector.matches?(node) }
-      @tree.root_node.try { |root| found.unshift(root) if selector.compounds.last.any_type? && selector.matches?(root) }
+      found = @source.nodes.select { |node| node.attached? && selector.matches?(node) }
+      @source.root_node.try { |root| found.unshift(root) if selector.compounds.last.any_type? && selector.matches?(root) }
 
       {selector.compounds.last.pseudo_node.try(&.name), found, entries(selector)}
     end
@@ -109,7 +113,7 @@ module Ctt::Transforming
       ending = Functions::Ending.new(selector)
       return [] of Output::Entry unless (ending.key || ending.every?) && selector.compounds.size > 1
 
-      @tree.nodes.select { |node| node.attached? && ending.owner.matches?(node) }.flat_map do |node|
+      @source.nodes.select { |node| node.attached? && ending.owner.matches?(node) }.flat_map do |node|
         entries = [] of Output::Entry
         ending.each_entry(node) { |attribute_key, key, _| entries << Output::Entry.new(node, attribute_key, key) }
 
@@ -162,11 +166,13 @@ module Ctt::Transforming
     end
 
     private def by_ref_id(ref_id : String) : Array(Trees::Node)
-      @tree.nodes.select { |node| node.attached? && node.named?(ref_id) }
+      @source.nodes.select { |node| node.attached? && node.named?(ref_id) }
     end
 
-    private def explainer(judged : History? = nil) : Output::Explainer
-      Output::Explainer.new(@tree, @history, judged || @history, @customs)
+    private def explainer(
+      judged : History? = nil,
+    ) : Output::Explainer
+      Output::Explainer.new(@source, @history, judged || @history, @customs)
     end
 
     private def parse_selector(source : String, file : String) : Syntax::Selector

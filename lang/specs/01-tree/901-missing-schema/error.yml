@@ -1,7 +1,13 @@
 expected:
-  code: missing-schema
+- code: missing-schema
   file: main.ctts
   line: 3
   column: 1
   severity: error
   message: the source tree has no schema
+- code: missing-schema
+  file: main.ctts
+  line: 4
+  column: 1
+  severity: error
+  message: the target tree has no schema

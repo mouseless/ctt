@@ -19,13 +19,7 @@ module Ctt::Parsing
     end
 
     private def tree(at_rule : Token, at : Position, & : Position, Syntax::TreeName -> Array(T)) : Array(T) forall T
-      name = Syntax::TreeName.parse(read_tree_name.text)
-      return yield at, name unless name.target?
-
-      recovery.skipped(at, "#{at_rule.text} #{TREE_TARGET}")
-      cursor.skip_statement
-
-      [] of T
+      yield at, Syntax::TreeName.parse(read_tree_name.text)
     end
   end
 end

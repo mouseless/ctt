@@ -14,8 +14,32 @@
   }
 }
 
+@target schema {
+  locales: locale#;
+
+  locale {
+    id: string;
+    groups: group#;
+  }
+
+  group {
+    id: string;
+    texts: string#;
+  }
+}
+
 @import source {
   tree: "./data/*/texts.*.json" {
+    locales: match(1) {
+      groups: match(2) {
+        texts: content();
+      }
+    }
+  }
+}
+
+@import target {
+  tree: "./targets/data/*/texts.*.json" {
     locales: match(1) {
       groups: match(2) {
         texts: content();

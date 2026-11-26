@@ -4,7 +4,10 @@ module Ctt::Selectors
   struct TypeSelector < SimpleSelector
     getter? pseudo : Bool
 
-    def initialize(name : String, position : Position, @pseudo : Bool = false)
+    def initialize(
+      name : String, position : Position,
+      @pseudo : Bool = false,
+    )
       super(name, position)
     end
 

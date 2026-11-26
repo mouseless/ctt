@@ -24,7 +24,7 @@ bind both of its ends, and mark the far end with a role. They decide what a
 > [!WARNING]
 >
 > Both belong to the source tree alone: a target schema declaring a reference or
-> a relation is a build error.
+> a relation is a build [error](errors.md#source-only-attribute).
 >
 > ```css
 > @target schema {

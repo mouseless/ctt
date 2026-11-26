@@ -1,0 +1,6 @@
+expected:
+- code: invalid-type
+  file: main.ctts
+  line: 6
+  column: 20
+  message: "parent's ID 'id' must be a string"

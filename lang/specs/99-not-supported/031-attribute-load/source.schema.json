@@ -7,12 +7,9 @@
       "properties": {
         "id": { "type": "string" },
         "anything": { "$ref": "#/$defs/$Any" },
-        "untyped": {},
         "enumerated": { "type": "string", "enum": ["a", "b"] },
-        "either": { "anyOf": [{ "type": "number" }, { "const": "auto" }] },
         "two": { "type": ["string", "number"] }
       }
-    },
-    "Panel": { "oneOf": [{ "$ref": "#/$defs/Parent" }] }
+    }
   }
 }

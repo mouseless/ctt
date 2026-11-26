@@ -1,0 +1,123 @@
+module Ctt::Schemas
+  class DeclareAttribute
+    EMPTY_LIST = JSON::Any.new([] of JSON::Any)
+    EMPTY_HASH = JSON::Any.new({} of String => JSON::Any)
+
+    def initialize(
+      @schema : Schemas::Schema,
+      @tree : Trees::TreeName,
+      @before_file : Bool,
+      @keyword : String?,
+      @attribute : Syntax::SchemaAttribute,
+    )
+    end
+
+    def execute : Nil
+      declare(@attribute.type)
+    end
+
+    private def declare(type : Syntax::NamedType) : Nil
+      node_type = node_type_or_primitive(type.name, type.position, type.exact)
+      return declare_value(type.name, nil, type.position) unless node_type
+
+      refuse_id(type.position)
+
+      list = @attribute.list || hash?
+      declare_attribute([] of String, list ? EMPTY_LIST : nil, node: node_type.name, list: list)
+    end
+
+    private def declare(type : Syntax::LiteralType) : Nil
+      declare_value(type.primitive, type.default, type.position)
+    end
+
+    private def declare(type : Syntax::MarkType) : Nil
+      refuse_source_only(type.position, Attributes::AttributeType::Mark)
+      if type.default && (@attribute.list || hash?)
+        raise Schemas::UntypedMarksError.new(type.offset, @attribute.name, collection_name)
+      end
+
+      if node_type = node_type_or_primitive(type.held, type.offset)
+        raise Schemas::MarkOfNodeError.new(type.offset, @attribute.name, node_type.keyword)
+      end
+
+      declare_value(type.held, type.default, type.offset, mark: true)
+    end
+
+    private def declare(type : Syntax::RefType) : Nil
+      refuse_source_only(type.position, Attributes::AttributeType::Ref)
+      @attribute.hash.try { |position| raise Schemas::RefHashError.new(position, @attribute.name) }
+      refuse_id(type.offset)
+      node_type = @schema.node_type(type.node_type)
+      raise Schemas::UnknownNodeTypeError.new(type.offset, type.node_type, @schema.keywords) unless node_type
+
+      items = [Schemas::Schema::REF_TYPE] if @attribute.list
+      types = [items ? Schemas::Schema::TYPE_LIST : Schemas::Schema::REF_TYPE]
+      default = EMPTY_LIST if @attribute.list
+      declare_attribute(types, default, items: items, ref: node_type.name)
+    end
+
+    private def declare_value(
+      primitive : String, default : JSON::Any?, at : Position,
+      mark : Bool = false,
+    ) : Nil
+      collection = @attribute.list || hash?
+      refuse_id(at) if primitive != Schemas::Schema::TYPE_ID || collection || mark
+
+      items = [primitive] if collection
+      types = [collection ? collection_type : primitive]
+      declare_attribute(types, empty_collection || default, mark: mark, items: items)
+    end
+
+    private def declare_attribute(types : Array(String), default : JSON::Any?, **holds) : Nil
+      return if @before_file && @schema.declared?(@keyword, @attribute.name)
+
+      types += [Schemas::Schema::TYPE_NULL] if @attribute.optional
+      declared = Attributes::AttributeDeclaration.new(
+        @attribute.name, types, required_at, default, **holds, hash: hash?, exact: @attribute.exact)
+
+      @schema.declare(@keyword, declared)
+    end
+
+    private def refuse_source_only(at : Position, kind : Attributes::AttributeType) : Nil
+      raise SourceOnlyAttributeError.new(at, @attribute.name, kind) unless @tree.holds?(kind)
+    end
+
+    private def refuse_id(at : Position) : Nil
+      return unless @schema.id?(@attribute.name)
+
+      raise Schemas::IdTypeError.new(at, @keyword || Schemas::Schema::ROOT_SHOWN, @attribute.name)
+    end
+
+    private def node_type_or_primitive(
+      name : String, position : Position,
+      exact : Bool = false,
+    ) : Schemas::NodeType?
+      primitives = Schemas::Schema::TYPE_PRIMITIVES
+      return nil if !exact && primitives.includes?(name)
+
+      @schema.node_type(name) || raise UnknownTypeError.new(position, name, primitives + @schema.keywords)
+    end
+
+    private def hash? : Bool
+      !@attribute.hash.nil?
+    end
+
+    private def collection_name : String
+      hash? ? "hash" : "list"
+    end
+
+    private def collection_type : String
+      hash? ? Schemas::Schema::TYPE_HASH : Schemas::Schema::TYPE_LIST
+    end
+
+    private def empty_collection : JSON::Any?
+      return EMPTY_HASH if hash?
+
+      EMPTY_LIST if @attribute.list
+    end
+
+    private def required_at : Position?
+      @attribute.optional || @attribute.list || hash? ? nil : @attribute.position
+    end
+  end
+end

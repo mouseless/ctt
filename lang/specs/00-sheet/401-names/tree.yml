@@ -9,3 +9,10 @@ expected:
       flag: true
     - id: .hidden
       flag: false
+  target:
+    outers:
+    - id: Item2
+      h1Level3: x
+      any: y
+    - id: Order#Line
+    - id: .hidden

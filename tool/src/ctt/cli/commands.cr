@@ -46,7 +46,10 @@ module Ctt
         end
       end
 
-      private def prepare(project : Project, with_tree : Bool = true) : Prepared?
+      private def prepare(
+        project : Project,
+        with_tree : Bool = true,
+      ) : Prepared?
         prepared = project.prepare(@workspace.cwd, with_tree: with_tree)
 
         prepared if @reporter.report(prepared.program.warnings)

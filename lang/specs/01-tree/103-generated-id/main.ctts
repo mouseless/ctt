@@ -1,6 +1,7 @@
 /* CASE: A type without ID gives its nodes generated ones. */
 
 @import source schema "./source.schema.json";
+@import target schema "./target.schema.json";
 
 @source tree {
   "parents": [
@@ -12,6 +13,22 @@
         { "id": "Dropped", "flag": false }
       ],
       "otherChildren": [
+        { "flag": false }
+      ]
+    }
+  ]
+}
+
+@target tree {
+  "outers": [
+    {
+      "id": "Parent",
+      "inners": [
+        { "flag": false },
+        { "flag": false },
+        { "id": "Dropped", "flag": false }
+      ],
+      "otherInners": [
         { "flag": false }
       ]
     }

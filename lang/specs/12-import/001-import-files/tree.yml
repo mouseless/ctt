@@ -11,3 +11,14 @@ expected:
       children: []
     - id: Third
       children: []
+  target:
+    outers:
+    - id: Shared
+      flag: true
+      inners: []
+    - id: First
+      inners: []
+    - id: Second
+      inners: []
+    - id: Third
+      inners: []

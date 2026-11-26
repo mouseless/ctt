@@ -8,3 +8,9 @@ expected:
     - id: CleanupStays
       flag: false
       children: []
+  target:
+    outers:
+    - id: BaseOnly
+      inners: []
+    - id: CleanupStays
+      inners: []

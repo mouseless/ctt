@@ -1,15 +1,33 @@
 /* CASE: An import's syntax errors are reported together. */
 
 @import sorce schema "../../source.schema.json";
+@import targt schema "../../target.schema.json";
 
-@import source { scheme: "../../source.schema.json"; }
+@import source {
+  scheme: "../../source.schema.json";
+}
 
-@import source tree "./source.json" { note: content (); flag: "fixed"; }
+@import target {
+  scheme: "../../target.schema.json";
+}
 
-@import source tree "./*.json" { parents: match (1) { note: content(); } }
+@import source tree "./source.json" {
+  note: content ();
+  flag: "fixed";
+}
 
-@import source tree "./source.json" { title--text: content(); }
+@import target tree "./*.json" {
+  outers: match (1) {
+    note: content();
+  }
+}
 
-@import source schema "../../source.schema.json" { parents: content(); }
+@import source tree "./source.json" {
+  title--text: content();
+}
+
+@import target schema "../../target.schema.json" {
+  outers: content();
+}
 
 @import source tree "./source.json"

@@ -19,6 +19,8 @@ module Ctt::Parsing
 
     NAME_MARKERS = {"#", ".", "::"}
 
+    getter ended : Diagnostics::SheetError? = nil
+
     def initialize(source : String, @file : String)
       @chars = source.chars
       @index = 0
@@ -28,8 +30,6 @@ module Ctt::Parsing
       @comment = nil.as(String?)
       @line_comment = false
     end
-
-    getter ended : Diagnostics::SheetError? = nil
 
     def tokens : Array(Token)
       result = [] of Token
@@ -303,7 +303,10 @@ module Ctt::Parsing
       digits.to_i?(16) || 0xFFFD
     end
 
-    private def token(kind : TokenKind, text : String, start : Position, exact : Bool = false) : Token
+    private def token(
+      kind : TokenKind, text : String, start : Position,
+      exact : Bool = false,
+    ) : Token
       Token.new(kind, text, start, @spaced, @comment, exact)
     end
 
@@ -311,7 +314,9 @@ module Ctt::Parsing
       text.each_char.with_index.all? { |char, offset| peek(offset) == char }
     end
 
-    private def peek(offset : Int32 = 0) : Char?
+    private def peek(
+      offset : Int32 = 0,
+    ) : Char?
       @chars[@index + offset]?
     end
 

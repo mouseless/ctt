@@ -1,3 +1,7 @@
 @source schema {
   parent { ordered: string; }
 }
+
+@target schema {
+  outer { ordered: string; }
+}

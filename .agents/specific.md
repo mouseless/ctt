@@ -57,7 +57,8 @@ around it.
 the grammar, [errors.md](../lang/errors.md) or the examples: make exactly the
 one edit asked for, where it was asked, nothing around it, no rewording, moving
 or sibling pages for consistency. A second change it needs is asked first;
-anything else noticed is a line in chat.
+anything else noticed goes to [PLAN.md](../PLAN.md) per
+[generic.md](generic.md)'s Gaps.
 
 The name may change, so docs prose avoids it: "the language", and a run or a
 build for what the tool does ("the run warns", never "cttt warns"); commands,
@@ -167,14 +168,14 @@ the shard, `docs/` the tool's docs, `misc/` what is neither (`editors/`,
 
 Crystal 1.22, no dependencies. `tool/` is a shard: `src/ctt.cr` the library,
 `src/ctt/` its types (one folder and namespace per concern, with `CLI`, `Help`,
-`Project`, `Position`, `Error`, and the `String#naming` and `Path#shown_from`
-extensions in `string.cr` and `path.cr`, at the root), `src/cli.cr` the binary,
-`spec/` the tests, `bench/` the benchmark. It compiles `docs/` and `lang/` into
-the binary for `cttt help` (`Help`), so it builds only inside the repo, and a
-docs change needs `make build` before anything reads `cttt help`. Each bench
-times one shape; a performance fix adds the shape it fixed (`change_bench.cr`
-holds the once-quadratic ones). Specs and benches remove every temporary folder
-they make. The root `Makefile` runs everything.
+`Project`, `Prepare`, `Position`, `Error`, and the `String#naming` and
+`Path#shown_from` extensions in `string.cr` and `path.cr`, at the root),
+`src/cli.cr` the binary, `spec/` the tests, `bench/` the benchmark. It compiles
+`docs/` and `lang/` into the binary for `cttt help` (`Help`), so it builds only
+inside the repo, and a docs change needs `make build` before anything reads
+`cttt help`. Each bench times one shape; a performance fix adds the shape it
+fixed (`change_bench.cr` holds the once-quadratic ones). Specs and benches
+remove every temporary folder they make. The root `Makefile` runs everything.
 
 ### The `lang/specs/` corpus
 
@@ -189,11 +190,13 @@ Each case is a folder, run as a bare `cttt` in it, like a real project:
 
 ```text
 lang/specs/source.schema.json  the literal source schema most cases share
+lang/specs/target.schema.json  the literal target schema most cases share
 lang/specs/layers.ctts         the tiers and levels the order cases share
 lang/specs/00-sheet/101-require/
   main.ctts                    the entry sheet; requires base.ctts
-  base.ctts                    a sheet it requires; imports the source schema, tree
+  base.ctts                    a sheet it requires; imports both trees, schemas too
   source.json                  the source tree it imports
+  target.json                  the target tree it imports
   tree.yml                     the trees as the run leaves them, by name
   inspect.yml                  optional; inspect commands and their answers
   warnings.yml                 optional; the run's warnings, as diagnostics
@@ -214,9 +217,11 @@ lang/specs/00-sheet/902-unclosed-rule/
 - Shared files sit at the corpus root, reached with `../../`: the source schema
   through `@import source schema "../../source.schema.json";`, sheets through
   `@require "../../layers";`. A CLI spec copying a case copies them along
-  (`SHARED_FILES`). The shared schema is literal too: a root list
-  `parents: parent*`, a `parent` with a boolean `flag` and
-  `children: child*`, a `child` with only its ID. Cases about schemas,
+  (`SHARED_FILES`). The shared schemas are literal too: the source's a root list
+  `parents: parent*`, a `parent` with a boolean `flag` and `children: child*`, a
+  `child` with only its ID; the target's the same shape with node types of its
+  own, `outers: outer*`, an `outer` with `flag` and `inners: inner*`, an
+  `inner`, so a check made against the wrong schema fails. Cases about schemas,
   attributes and references use their own schemas. No case names a node type
   `node`, the keyword for a node of any type.
 - A case writes what it can in place: its source tree as `@source tree { ... }`,
@@ -225,8 +230,8 @@ lang/specs/00-sheet/902-unclosed-rule/
   and adds to; a file stays where it's what the case checks. `00-sheet` imports
   a tree file, as `@source tree` comes with `01-tree`. A case's files and
   folders say what they hold: its source tree is `source.json`, its own schema
-  `source.schema.json`; several trees go in `sources/`, required sheets in
-  `sheets/`.
+  `source.schema.json`, and the target's `target.json` and `target.schema.json`;
+  several trees go in `sources/` and `targets/`, required sheets in `sheets/`.
 - A case's `main.ctts` opens with its intention, one sentence of at most 10
   words in a comment, then a blank line (`/* CASE: A rule nested in another
   selects from its parent's nodes. */`). Its rules' comments are side notes, beside the line
@@ -235,7 +240,10 @@ lang/specs/00-sheet/902-unclosed-rule/
 - A case's names are literal, not a domain: an attribute is named after what the
   case checks on it (`default-false: mark(false);`), a node after its use in the
   case (`Truthy`, `Falsy`), not `Order` or `entity`, and a node type after its
-  role (`parent` holding a `child`), as the shared schema's are.
+  role (`parent` holding a `child`), as the shared schema's are. A case naming
+  real things uses reflection on the source (`class`, `method`, `ui-data` as a
+  reflection extension) and UI on the target (`page`, `component`, `data-table`,
+  `text`); `locale`, real on both, stays `locale` on both.
 - A case has an `inspect.yml` only when what it checks doesn't show in the tree
   it leaves: who gave a value and at which order, a selector written out, a
   history (a removal, a hit that changed nothing), misses or reasons.
@@ -245,6 +253,16 @@ lang/specs/00-sheet/902-unclosed-rule/
   would and asks the library, not the CLI. `warnings.yml` and `error.yml` hold
   the `expected` diagnostics; a case without one expects none. A diagnostic
   leaves out `column`, unless where it points is what the case checks.
+- A target twin melts into its source's case, as any new check does: the case's
+  schema and tree written again for the target, node types named the target's
+  way, its nodes keeping the source's IDs so map rules pair them by ID. A name
+  the case checks, a keyword in backticks or a capital run, stays as it is.
+- A syntax-only error isn't repeated per tree or rule kind: its cases roll among
+  the places that use that syntax (`@source`, `@map`, `@target`, either tree's
+  schema, tree and import), so coverage spreads across them rather than staying
+  on the source for being built first (`12-import/908-import-errors`). This
+  holds while one parser reads that syntax for all of them; a parser split per
+  tree or kind brings back a case for each.
 - A new check melts into the existing case about its concept: a line in its
   sheet with a side note, its data and its expectation, the CASE line widened to
   mean it, in about as many words. A new case only when no case is about that

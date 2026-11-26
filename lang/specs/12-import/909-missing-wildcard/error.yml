@@ -1,13 +1,25 @@
 expected:
 - code: missing-wildcard
   file: main.ctts
-  line: 13
+  line: 22
   message: "'match(2)' names wildcard 2, but './locale.*.json' has 1"
 - code: missing-wildcard
   file: main.ctts
-  line: 19
+  line: 28
   message: "'match(0)' names wildcard 0, but './locale.*.json' has 1"
 - code: missing-wildcard
   file: main.ctts
-  line: 25
+  line: 34
   message: "'match(1.5)' names wildcard 1.5, but './locale.*.json' has 1"
+- code: missing-wildcard
+  file: main.ctts
+  line: 40
+  message: "'match(2)' names wildcard 2, but './targets/locale.*.json' has 1"
+- code: missing-wildcard
+  file: main.ctts
+  line: 46
+  message: "'match(0)' names wildcard 0, but './targets/locale.*.json' has 1"
+- code: missing-wildcard
+  file: main.ctts
+  line: 52
+  message: "'match(1.5)' names wildcard 1.5, but './targets/locale.*.json' has 1"

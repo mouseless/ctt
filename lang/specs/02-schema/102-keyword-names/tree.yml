@@ -7,3 +7,12 @@ expected:
       kept: {}
       named:
         text: own
+  target:
+    outers:
+    - id: A
+      held:
+        text: s
+      kept:
+        text: n
+      named:
+        text: c

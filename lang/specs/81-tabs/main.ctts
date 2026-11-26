@@ -1,6 +1,6 @@
 /* CASE: A tabbed page has a tab per action tab name. */
 
-@require "../../layers";
+@require "../layers";
 
 @source schema {
   classes: class*;

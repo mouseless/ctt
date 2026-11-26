@@ -6,3 +6,9 @@ expected:
       children:
       - items:
         - flag: true
+  target:
+    outers:
+    - id: Parent
+      inners:
+      - cores:
+        - flag: false

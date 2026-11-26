@@ -3,7 +3,8 @@ require "./spec_helper"
 REPO       = Path[__DIR__].parent.parent
 AGENT_DOCS = [REPO / "lang" / "agents", REPO / "docs" / "agents"]
 
-AGENT_DOCS_SCHEMA = REPO / "lang" / "examples" / "source.schema.json"
+AGENT_DOCS_SOURCE_SCHEMA = REPO / "lang" / "examples" / "domain.schema.json"
+AGENT_DOCS_TARGET_SCHEMA = REPO / "lang" / "examples" / "pages.schema.json"
 
 AGENT_DOCS_TREE = <<-JSON
   {
@@ -36,7 +37,12 @@ describe "agent docs" do
       project = scratch_dir
       File.write(project / "main.ctts", blocks.join("\n"))
       File.write(project / "source.json", AGENT_DOCS_TREE)
-      FileUtils.cp(AGENT_DOCS_SCHEMA.to_s, (project / "source.schema.json").to_s)
+      {"source.schema.json", "domain.schema.json"}.each do |name|
+        FileUtils.cp(AGENT_DOCS_SOURCE_SCHEMA.to_s, (project / name).to_s)
+      end
+      {"target.schema.json", "pages.schema.json"}.each do |name|
+        FileUtils.cp(AGENT_DOCS_TARGET_SCHEMA.to_s, (project / name).to_s)
+      end
       Dir.mkdir_p(project / "rules")
 
       result = cli(["--dry", "--color", "never"], project)

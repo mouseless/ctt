@@ -6,6 +6,12 @@
   }
 }
 
+@target schema {
+  outer {
+    declared: string?;
+  }
+}
+
 @source {
   written !optional {   /* runs only if the block declared both */
     declared: "value";

@@ -9,10 +9,26 @@
   }
 }
 
+@target schema {
+  outers: outer*;
+
+  outer {
+    id: string;
+    note: number?;
+  }
+}
+
 @import source schema "./source.schema.json";   /* note: string, written later */
+@import target schema "./target.schema.json";
 
 @source tree {
   "parents": [
+    { "id": "Noted", "note": "text" }
+  ]
+}
+
+@target tree {
+  "outers": [
     { "id": "Noted", "note": "text" }
   ]
 }

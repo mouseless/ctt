@@ -1,0 +1,25 @@
+{
+  "properties": {
+    "outers": { "type": "array", "items": { "$ref": "#/$defs/Outer" } }
+  },
+  "$defs": {
+    "Outer": {
+      "properties": {
+        "id": { "type": "string" },
+        "flag": { "type": "boolean" },
+        "aliases": { "type": "array", "items": { "type": "string" } },
+        "texts": { "type": "object", "additionalProperties": { "type": "string" } },
+        "name": { "type": "string" },
+        "count": { "type": "integer" },
+        "inners": { "type": "array", "items": { "$ref": "#/$defs/Inner" } },
+        "single": { "$ref": "#/$defs/Inner" },
+        "keyed": { "type": "object", "additionalProperties": { "$ref": "#/$defs/Inner" } }
+      }
+    },
+    "Inner": {
+      "properties": {
+        "id": { "type": "string" }
+      }
+    }
+  }
+}

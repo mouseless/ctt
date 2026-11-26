@@ -1,6 +1,6 @@
 expected:
   code: unknown-name
   file: main.ctts
-  line: 8
+  line: 12
   severity: error
   message: "unknown node type 'other'; the schema's only node type is declared"

@@ -1,15 +1,15 @@
-- command: cttt inspect source 'child::--page'
+- command: cttt inspect source 'child::--namespace'
   match: exact
   expected:
   - target: source
-    selector: "child::--page"
+    selector: "child::--namespace"
     id: false
     misses: false
     nodes:
     - node: P/C
       type: child
       names:
-      - name: --page
+      - name: --namespace
         has: true
         declared: true
         inherited-from:

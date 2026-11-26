@@ -14,9 +14,7 @@ module Ctt::Selectors
     getter form : Form
 
     def initialize(
-      name : String,
-      position : Position,
-      @simple_selectors : Array(SimpleSelector),
+      name : String, position : Position, @simple_selectors : Array(SimpleSelector),
       @form : Form = Form::Bracket,
     )
       super(name, position)

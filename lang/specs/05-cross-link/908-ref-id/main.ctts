@@ -1,0 +1,7 @@
+/* CASE: An ID declared as a ref fails at the type it names. */
+
+@source schema {
+  parents: parent*;
+
+  parent { id: ref(parent); }
+}

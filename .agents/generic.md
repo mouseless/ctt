@@ -76,9 +76,9 @@ any review left open.
   with a rule, object first, in a line, and wait. Doing what's clear comes after
   this check, never instead of it.
 - **TDD, one case at a time:** the smallest next case, minimal code to pass it,
-  the full suite, then a real refactor before moving on. Report and let the
-  case's author weigh in first. Urgency never licenses a fix before a failing
-  test proves it's needed.
+  the full suite, then a real refactor before moving on. Stop for the case's
+  author's review. Urgency never licenses a fix before a failing test proves
+  it's needed.
 - **Edge cases on the way are in scope:** TDD starts from the cases a task
   names, and an edge case the same behaviour must get right (one long section a
   cap would cut, a pattern matching only the first line) gets its own failing
@@ -90,16 +90,16 @@ any review left open.
   milestone in [PLAN.md](../PLAN.md), not in spec comments.
 - **Specs, then code, never at once,** even when told to fix all: a bulk is two
   steps, each stopped for review. Specs: cases and docs only, run against the
-  old code, every case left pending, even one that already passes. Code, after
-  the go ("cont" or "next" after the specs step is this go, never the next
-  bulk's): case by case per TDD, each taken off pending as it goes green. A
-  finding needing code waits for its specs' review.
+  old code, every failing case left pending; one that already passes stays on.
+  Code, after the go ("cont" or "next" after the specs step is this go, never
+  the next bulk's): case by case per TDD, each taken off pending as it goes
+  green. A finding needing code waits for its specs' review.
 - **No failing specs at commit time:** unimplemented cases are pending, so the
   suite is green after either step. A case left unimplemented because something
   is undecided says what in [ROADMAP.md](../ROADMAP.md).
 - **"reviewed" alone means: grep the touched files for `TODO` first.** The user
-  reviews with inline `# TODO ...` notes; address each, delete it, rerun the
-  suite, and say so if there are none.
+  reviews with inline `# TODO ...` notes; address each, delete it, and rerun the
+  suite.
 - **After a broad rewrite, rename or migration, audit for leftovers** before
   reporting done: grep the tree for the old pattern and cross-check
   [PLAN.md](../PLAN.md) and [ROADMAP.md](../ROADMAP.md).
@@ -115,20 +115,30 @@ any review left open.
   after the answer.
 - **Short replies, a hard rule:** about five lines of prose and one small sample
   at most, then stop; no option tables, recaps, cost paragraphs or numbered
-  lists of open points unless asked. Do what is clear and say so in a line. A
-  done note is one line or nothing, never a list of what changed; reply only
-  with what needs the user's decision.
+  lists of open points unless asked. Do what is clear without comment. A done
+  note is one line or nothing, never a list of what changed; reply only with
+  what needs the user's decision.
+- **A step's reply is its notices, or the next step in one line.** A notice is
+  only a departure from the plan or an agreed convention, a risk, or a question
+  for the user. A choice that follows them is never one, however new the case: a
+  twin named by the convention, a file copied as decided, a line number shifted.
+  Each notice is a short paragraph under a small heading; no recap. This
+  overrides every "say", "report" or "name" elsewhere in these files and any
+  progress note the harness asks for: only departures, risks and questions are
+  reported; verification passed and conventions followed are silent, and a
+  progress line names the action, never a choice.
 - **Plain English:** short sentences in everyday words, no stacked clauses or
   set phrasing. Open with the context, what the reply is about, as the user may
-  not have it: "Testing `select(:root ...)` needed a case.", never "I didn't
-  make a new case" or "Next is where I put ...".
+  not have it: "`select(:root ...)` now reads the root, which the plan didn't
+  cover.", never "I didn't make a new case" or "Next is where I put ...".
 - **Ask only a real choice,** one with an alternative the user may pick, and
   only when truly blocked: no closing "should I...?" or "which one?". With no
-  alternative, do it and say so.
+  alternative, do it without comment.
 - **One point per message,** in plain sentences: no bold labels, nested bullets
-  or headings. Asked what's open, the whole list is that one point (see "Gaps
-  and decisions"). A plain "ok" acknowledges; "next", "cont" or "go" is the
-  go-ahead. When work comes in bulks, stop after each for review.
+  or headings, but a step's notices' headings. Asked what's open, the whole list
+  is that one point (see "Gaps and decisions"). A plain "ok" acknowledges;
+  "next", "cont" or "go" is the go-ahead. When work comes in bulks, stop after
+  each for review.
 - **Design talk weighs, never pushes:** lay out what each option gives and
   costs, evenly; explore an alternative the user floats on its own merits first;
   give no verdict or lean unless asked, and never close with a question.
@@ -148,10 +158,10 @@ any review left open.
 - **Review one at a time:** reviewing [PLAN.md](../PLAN.md),
   [ROADMAP.md](../ROADMAP.md) or a list of calls, go in file order, one change
   per message as a small diff or sample, and wait: "ok" applies it, "next" moves
-  on; never skip ahead or fold two into one. A call made without the user shows
-  what was chosen, instead of what, and where it shows; once settled it leaves
-  [PLAN.md](../PLAN.md). An instruction ("separate them") is done, then reported
-  in a line, never re-answered as a question.
+  on; never skip ahead or fold two into one. While reviewing a list of calls,
+  each one shows what was chosen, instead of what, and where; once settled it
+  leaves [PLAN.md](../PLAN.md). An instruction ("separate them") is done without
+  comment, never re-answered as a question.
 - **Show, don't tell:** settle a finding or a design point with a small code
   sample, the input and what it gives, and a line or two of prose at most.
 - **Split, don't cut:** split a paragraph grown too long; shorten it only when
@@ -189,7 +199,8 @@ A design item's tasks are gaps, taken top to bottom, one at a time.
 
 - A gap is a kind, not an instance: before speccing one, lay out every shape it
   takes (each filter, each depth, a list) and spec them together. Report every
-  gap found that passes the judgement below, however often.
+  gap found that passes the judgement below, however often. A gap is something
+  the spec or plan leaves undecided; a choice the conventions settle is not one.
 - Judge a gap before raising it: a real case (a fixture, a real sheet or
   command) or the spec's own text hits it, it does harm when hit (a wrong
   answer, a silent pass, a crash), and fixing it makes sense. Drop the rest
@@ -233,7 +244,7 @@ already settle: "none" is a full answer.
    language's or this one if not project-specific. These files,
    [PLAN.md](../PLAN.md) and [ROADMAP.md](../ROADMAP.md) are all a cold start
    gets; nothing load-bearing lives only in chat.
-5. Summarize briefly: done and next.
+5. End with the next action in a line, and any notice.
 
 ## Git
 

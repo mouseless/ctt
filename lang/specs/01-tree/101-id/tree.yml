@@ -9,3 +9,8 @@ expected:
       found: true
     - id: HttpServer
       found: true
+  target:
+    outers:
+    - id: TwoWords
+    - id: HTTPServer
+    - id: HttpServer

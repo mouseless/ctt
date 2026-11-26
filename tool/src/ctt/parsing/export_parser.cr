@@ -11,6 +11,13 @@ module Ctt::Parsing
     end
 
     private def parse_tree(at_rule : Token, at : Position, tree : Syntax::TreeName) : Array(Syntax::Export)
+      if tree.target?
+        recovery.skipped(at, "#{at_rule.text} #{TREE_TARGET}")
+        cursor.skip_statement
+
+        return [] of Syntax::Export
+      end
+
       parse_exports(at).compact_map do |kind, path|
         next Syntax::Export.new(tree, path) if kind.tree?
 

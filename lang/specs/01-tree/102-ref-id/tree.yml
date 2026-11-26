@@ -10,3 +10,12 @@ expected:
       children: []
     - id: With/Slash
       children: []
+  target:
+    outers:
+    - id: Dotted.Name
+      inners:
+      - id: Child
+    - id: Back\Slash
+      inners: []
+    - id: With/Slash
+      inners: []

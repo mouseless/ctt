@@ -1,9 +1,16 @@
 /* CASE: A tree with no schema fails where it first comes. */
 
 @import source tree "./source.json";
+@import target tree "./target.json";
 
 @source tree {
   "parents": [
+    { "id": "WithoutSchema" }
+  ]
+}
+
+@target tree {
+  "outers": [
     { "id": "WithoutSchema" }
   ]
 }

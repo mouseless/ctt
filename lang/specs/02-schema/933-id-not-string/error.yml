@@ -5,5 +5,13 @@ expected:
   message: "parent's ID 'id' must be a string"
 - code: invalid-type
   file: main.ctts
-  line: 6
+  line: 7
   message: "other's ID 'id' must be a string"
+- code: invalid-type
+  file: target.schema.json
+  line: null
+  message: "outer's ID 'id' must be a string"
+- code: invalid-type
+  file: main.ctts
+  line: 11
+  message: "inner's ID 'id' must be a string"

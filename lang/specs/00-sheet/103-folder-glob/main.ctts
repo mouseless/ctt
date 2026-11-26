@@ -6,3 +6,8 @@
   schema: "../../source.schema.json";
   tree: "./source.json";
 }
+
+@import target {
+  schema: "../../target.schema.json";
+  tree: "./target.json";
+}

@@ -1,0 +1,14 @@
+{
+  "properties": {
+    "pages": { "type": "array", "items": { "$ref": "#/$defs/Page" } }
+  },
+  "$defs": {
+    "Page": {
+      "properties": {
+        "id": { "type": "string" },
+        "component": { "$ref": "#/$defs/QueryPage" }
+      }
+    },
+    "QueryPage": {}
+  }
+}

@@ -1,7 +1,6 @@
-/* CASE: `target-id`, `!default` and JSON values in `@config` aren't built. */
+/* CASE: `!default` and JSON values in `@config` aren't built. */
 
 @config {
-  target-id: "id";
   --defaulted: "a" !default;
   --data: [1];
 }

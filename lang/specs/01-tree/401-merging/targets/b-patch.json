@@ -1,0 +1,14 @@
+{
+  "pages": [
+    {
+      "id": "Merged",
+      "overridden": "patch",
+      "tables": [
+        { "id": "FromPatch" }
+      ],
+      "unnamed": [
+        { "id": "Same", "text": "patch" }
+      ]
+    }
+  ]
+}

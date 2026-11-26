@@ -8,3 +8,9 @@ expected:
     - id: LaterWins
       flag: false
       children: []
+  target:
+    outers:
+    - id: NestedSkipped
+      inners: []
+    - id: LaterWins
+      inners: []

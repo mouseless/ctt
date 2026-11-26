@@ -1,0 +1,49 @@
+/* CASE: `target-id` names the attribute holding a target node's ID. */
+
+@config {
+  target-id: "name";   /* the sheet required below overrides it */
+}
+
+@require "./sheets/code-id";
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    code: string?;
+  }
+}
+
+@target schema {
+  outers: outer*;
+
+  outer {
+    code: string;
+    name: string;
+  }
+}
+
+@source tree {
+  "parents": [
+    { "id": "Kept", "code": "first" }
+  ]
+}
+
+@source tree {
+  "parents": [
+    { "id": "Kept", "code": "second" }
+  ]
+}
+
+@target tree {
+  "outers": [
+    { "code": "Merged", "name": "First" }
+  ]
+}
+
+@target tree {
+  "outers": [
+    { "code": "Merged", "name": "Second" }
+  ]
+}

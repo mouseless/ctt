@@ -1,11 +1,11 @@
 expected:
 - code: syntax-error
   file: main.ctts
-  line: 6
+  line: 7
   severity: error
   message: "expected ';' before '}'"
 - code: syntax-error
   file: main.ctts
-  line: 8
+  line: 12
   severity: error
   message: "expected ';' before '}'"

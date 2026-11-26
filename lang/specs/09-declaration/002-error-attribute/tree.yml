@@ -1,6 +1,6 @@
 match: exact
 expected:
   source:
-    pages:
-    - id: Home
-      error: Not found
+    classes:
+    - id: Order
+      error: Obsolete

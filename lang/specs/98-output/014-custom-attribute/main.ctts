@@ -22,6 +22,6 @@
 }
 
 @source {
-  parent { --page: "Orders"; }
+  parent { --namespace: "Orders"; }
   :root { --site: "S"; }
 }

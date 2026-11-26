@@ -1,3 +1,4 @@
 /* CASE: A schema glob matching no file fails at its path. */
 
 @import source schema "./schemas/*.json";
+@import target schema "./schemas/*.json";

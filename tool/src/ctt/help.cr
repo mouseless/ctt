@@ -1,17 +1,5 @@
 module Ctt
   class Help
-    record Doc, path : String, text : String
-
-    record Topic, name : String, human : Doc?, agent : Doc? do
-      def doc(agent : Bool) : Doc?
-        agent ? @agent : @human
-      end
-    end
-
-    macro doc(path)
-      Doc.new({{ path }}, {{ read_file(__DIR__ + "/../../../" + path) }})
-    end
-
     TOPICS = [
       Topic.new("language", doc("lang/README.md"), doc("lang/agents/language.md")),
       Topic.new("sheet", doc("lang/sheet.md"), nil),
@@ -70,6 +58,18 @@ module Ctt
     COMMAND_NAME  = "cttt help"
     COMMAND_USAGE = "#{COMMAND_NAME} <topic>"
 
+    record Doc, path : String, text : String
+
+    record Topic, name : String, human : Doc?, agent : Doc? do
+      def doc(agent : Bool) : Doc?
+        agent ? @agent : @human
+      end
+    end
+
+    macro doc(path)
+      Doc.new({{ path }}, {{ read_file(__DIR__ + "/../../../" + path) }})
+    end
+
     def self.names(agent : Bool) : Array(String)
       TOPICS.select(&.doc(agent)).map(&.name)
     end
@@ -78,7 +78,10 @@ module Ctt
       TOPICS.find { |topic| topic.name == name }
     end
 
-    def initialize(@agent : Bool, @paint : Output::Paint = Output::Paint.plain)
+    def initialize(
+      @agent : Bool,
+      @paint : Output::Paint = Output::Paint.plain,
+    )
     end
 
     def render(name : String?) : String

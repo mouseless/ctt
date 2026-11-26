@@ -4,7 +4,10 @@ module Ctt::Parsing
   class AttributeSelectorParser
     include RegisteredParser
 
-    def parse(open : Token, close : TokenKind = TokenKind::RightBracket) : Selectors::SimpleSelector
+    def parse(
+      open : Token,
+      close : TokenKind = TokenKind::RightBracket,
+    ) : Selectors::SimpleSelector
       attribute_key = @parsers.token.attribute_name(@parsers.token.name)
       if cursor.current.kind == close
         cursor.advance

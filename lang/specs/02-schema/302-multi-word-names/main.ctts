@@ -1,8 +1,21 @@
 /* CASE: Names are kebab-cased, nested `$defs` after both, backticked ones exact. */
 
 @import source schema "./source.schema.json";
+@import target schema "./target.schema.json";
 
 @source schema {
+  things: `Odd Type`*;
+
+  class-type {
+    full-name: string?;
+    generic-count: number?;
+    `Odd Key`: string?;
+  }
+
+  `Odd Type` { flag: boolean?; }
+}
+
+@target schema {
   things: `Odd Type`*;
 
   data-table {
@@ -15,20 +28,27 @@
 }
 
 @source tree {
-  "dataTables": [
-    { "id": "Orders", "uiTitle": "tree", "columns": [{ "title": "tree" }] }
+  "classTypes": [
+    { "id": "Orders", "fullName": "tree", "members": [{ "typeName": "tree" }] }
   ],
   "things": [{}]
 }
 
+@target tree {
+  "dataTables": [
+    { "id": "Orders", "uiTitle": "tree", "pageSize": 10, "Odd Key": "kept", "columns": [{ "title": "tree" }] }
+  ],
+  "things": [{ "flag": true }]
+}
+
 @source {
-  data-table {   /* the file's DataTable */
-    ui-title: "Orders";
-    page-size: 10;
+  class-type {   /* the file's ClassType */
+    full-name: "Orders";
+    generic-count: 10;
     `Odd Key`: "kept";   /* symbols and case kept */
   }
 
-  data-table--column { title: "rule"; }   /* DataTable's $defs' Column */
+  class-type--member { type-name: "rule"; }   /* ClassType's $defs' Member */
 
   `Odd Type` { flag: true; }
 }

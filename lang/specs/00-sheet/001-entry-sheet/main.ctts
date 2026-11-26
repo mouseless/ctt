@@ -11,7 +11,10 @@
 
 @source schema {}
 
-@import target schema "./pages.schema.json";   /* the target tree's shape */
+@import target {   /* the target tree's shape and data */
+  schema: "../../target.schema.json";
+  tree: "./target.json";
+}
 
 @target schema {}
 

@@ -1,20 +1,20 @@
 {
   "properties": {
-    "tables": { "type": "array", "items": { "$ref": "#/$defs/DataTable" } }
+    "types": { "type": "array", "items": { "$ref": "#/$defs/ClassType" } }
   },
   "$defs": {
-    "DataTable": {
+    "ClassType": {
       "properties": {
         "id": { "type": "string" },
-        "rows": { "type": "array", "items": { "$ref": "#/$defs/DataTable/$defs/Row" } }
+        "methods": { "type": "array", "items": { "$ref": "#/$defs/ClassType/$defs/Method" } }
       },
       "$defs": {
-        "Row": {
+        "Method": {
           "properties": {
-            "cells": { "type": "array", "items": { "$ref": "#/$defs/DataTable/$defs/Row/$defs/Cell" } }
+            "parameters": { "type": "array", "items": { "$ref": "#/$defs/ClassType/$defs/Method/$defs/Parameter" } }
           },
           "$defs": {
-            "Cell": {
+            "Parameter": {
               "properties": {
                 "byLastWord": { "type": "boolean" },
                 "byWholeName": { "type": "boolean" }

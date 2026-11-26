@@ -8,17 +8,12 @@ module Ctt::Parsing
 
     EMPTY_TREE = "{}"
 
-    def parse : Syntax::Source?
+    def parse : Syntax::TreeInput
       at_rule = cursor.advance
       cursor.advance
       json = read_json
-      if at_rule.text == SheetParser::AT_RULE_TARGET
-        recovery.skipped(at_rule.position, "#{at_rule.text} #{FILE_TREE}")
 
-        return nil
-      end
-
-      Syntax::Source.new(Syntax::TreeName::Source, Syntax::FileKind::Tree, at_rule.position, nil, json)
+      Syntax::TreeInput.new(Syntax::TreeName.parse(at_rule.text.lchop), Syntax::FileKind::Tree, at_rule.position, nil, json)
     end
 
     private def read_json : Syntax::SettingValue

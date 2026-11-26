@@ -1,9 +1,15 @@
 match: exact
 expected:
   source:
+    types:
+    - id: T
+      methods:
+      - parameters:
+        - byLastWord: true
+          byWholeName: true
+  target:
     tables:
     - id: T
       rows:
       - cells:
-        - byLastWord: true
-          byWholeName: true
+        - {}

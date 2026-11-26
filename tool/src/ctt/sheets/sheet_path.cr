@@ -4,15 +4,19 @@ module Ctt::Sheets
     ANY      = "*"
     DEEP     = "**"
 
-    def initialize(@text : String, @folder : Path, @libs : Array(Path))
-    end
-
     def self.glob?(text : String) : Bool
       text.includes?(ANY)
     end
 
     def self.relative?(text : String) : Bool
       RELATIVE.any? { |prefix| text.starts_with?(prefix) }
+    end
+
+    def self.wildcards(text : String) : Int32
+      text.gsub(DEEP, ANY).count(ANY)
+    end
+
+    def initialize(@text : String, @folder : Path, @libs : Array(Path))
     end
 
     def captures(file : Path) : Array(String)
@@ -47,10 +51,6 @@ module Ctt::Sheets
       return [(@folder / text).expand] if SheetPath.relative?(text)
 
       @libs.map { |dir| (dir / text).expand }
-    end
-
-    def self.wildcards(text : String) : Int32
-      text.gsub(DEEP, ANY).count(ANY)
     end
 
     private def pattern_captures(pattern : Path, file : Path) : Array(String)

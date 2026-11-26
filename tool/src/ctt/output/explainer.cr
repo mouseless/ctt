@@ -4,17 +4,14 @@ module Ctt::Output
     EMPTIED = {"[]", "null"}
 
     def initialize(
-      @tree : Trees::Tree,
-      @history : Transforming::History,
+      @tree : Trees::Tree, @history : Transforming::History,
       @judged : Transforming::History = @history,
       @customs = {} of String => Syntax::CustomAttribute,
     )
     end
 
     def inspect(
-      question : Question,
-      nodes : Array(Trees::Node),
-      pseudo : String?,
+      question : Question, nodes : Array(Trees::Node), pseudo : String?,
       limit : Int32 = LIMIT,
       entries : Array(Entry) = [] of Entry,
       misses_on : Array(Trees::Node)? = nil,
@@ -88,9 +85,7 @@ module Ctt::Output
     end
 
     def inspect_rule(
-      question : Question,
-      traced : Transforming::HistoryRule,
-      nodes : Array(Trees::Node),
+      question : Question, traced : Transforming::HistoryRule, nodes : Array(Trees::Node),
       limit : Int32 = LIMIT,
       misses_on : Array(Trees::Node)? = nil,
     ) : Answer

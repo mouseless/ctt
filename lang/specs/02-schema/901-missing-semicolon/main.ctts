@@ -1,8 +1,12 @@
 /* CASE: A schema entry missing its `;` fails. */
 
 @import source schema "../../source.schema.json";
+@import target schema "../../target.schema.json";
 
 @source schema {
   parent { declared: string? }
-  bare
+}
+
+@target schema {
+  blank
 }

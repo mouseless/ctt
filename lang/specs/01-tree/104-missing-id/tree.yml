@@ -5,3 +5,8 @@ expected:
     - id: Given
     - flag: true
     - flag: false
+  target:
+    outers:
+    - id: Given
+    - flag: true
+    - flag: false

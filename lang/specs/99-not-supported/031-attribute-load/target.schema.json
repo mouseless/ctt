@@ -1,0 +1,15 @@
+{
+  "properties": {
+    "outers": { "type": "array", "items": { "$ref": "#/$defs/Outer" } }
+  },
+  "$defs": {
+    "Outer": {
+      "properties": {
+        "id": { "type": "string" },
+        "untyped": {},
+        "either": { "anyOf": [{ "type": "number" }, { "const": "auto" }] }
+      }
+    },
+    "Panel": { "oneOf": [{ "$ref": "#/$defs/Outer" }] }
+  }
+}

@@ -1,35 +1,38 @@
 module Ctt::Imports
-  class Sources
+  class TreeInputs
     def initialize(
-      @sources : Array({Syntax::Source, Path}),
+      @name : Trees::TreeName,
+      @inputs : Array({Syntax::TreeInput, Path}),
       @base : Path,
       @libs : Array(Path),
       @id : String,
     )
     end
 
-    def load(with_tree : Bool = true) : {Schemas::Schema?, Trees::Tree}
+    def load(
+      with_tree : Bool = true,
+    ) : {Schemas::Schema?, Trees::Tree}
       schema = self.schema
       return {schema, tree(schema)} if with_tree
 
-      first = @sources.find { |source, _| source.kind.tree? }
-      raise MissingSchemaError.new(first[0].position) if first && !schema
+      first = @inputs.find { |input, _| input.kind.tree? }
+      raise MissingSchemaError.new(first[0].position, @name) if first && !schema
 
       {schema, Trees::Tree.empty}
     end
 
     private def tree(schema : Schemas::Schema?) : Trees::Tree
-      trees = @sources.select { |source, _| source.kind.tree? }
+      trees = @inputs.select { |input, _| input.kind.tree? }
       return Trees::Tree.empty if trees.empty?
 
-      schema || raise MissingSchemaError.new(trees.first[0].position)
+      schema || raise MissingSchemaError.new(trees.first[0].position, @name)
       errors = [] of Error
       read = [] of {JsonText, JSON::Any}
-      trees.each do |source, folder|
-        placement = source.placement
-        next if placement && Diagnostics::Collecting.collect(errors) { check_wildcards(source, placement) }.nil?
+      trees.each do |input, folder|
+        placement = input.placement
+        next if placement && Diagnostics::Collecting.collect(errors) { check_wildcards(input, placement) }.nil?
 
-        (Diagnostics::Collecting.collect(errors) { texts(source, folder) } || [] of JsonText).each do |text|
+        (Diagnostics::Collecting.collect(errors) { texts(input, folder) } || [] of JsonText).each do |text|
           json = Diagnostics::Collecting.collect(errors) { text.parse } || next
           if placement
             keyless = [] of Trees::TreeIdCheck::Keyless
@@ -79,15 +82,15 @@ module Ctt::Imports
       end
     end
 
-    private def check_wildcards(source : Syntax::Source, placement : Syntax::Placement) : Bool
-      pattern = source.src.not_nil!.text
+    private def check_wildcards(input : Syntax::TreeInput, placement : Syntax::Placement) : Bool
+      pattern = input.src.not_nil!.text
       count = Sheets::SheetPath.wildcards(pattern)
       placement.places.each do |place|
         place.match.try do |match|
           raise MissingWildcardError.new(match.position, match.text, pattern, count) unless 1 <= match.index <= count
         end
 
-        place.placement.try { |inner| check_wildcards(source, inner) }
+        place.placement.try { |inner| check_wildcards(input, inner) }
       end
 
       true
@@ -150,27 +153,28 @@ module Ctt::Imports
     end
 
     private def schema : Schemas::Schema?
-      schemas = @sources.select { |source, _| source.kind.schema? }
+      schemas = @inputs.select { |input, _| input.kind.schema? }
       return nil if schemas.empty?
 
       errors = [] of Error
-      imported_at = schemas.rindex { |source, _| source.block.nil? }
+      imported_at = schemas.rindex { |input, _| input.block.nil? }
       read = imported_at.try { |at| Diagnostics::Collecting.collect(errors) { imported_schema(*schemas[at], errors) } }
       schema = read || Schemas::Schema.empty(@id)
-      before_file = imported_at.try { |at| schemas[0...at].count { |source, _| source.block } } || 0
-      Schemas::SchemaBlocks.new(schema, errors).declare(schemas.compact_map { |source, _| source.block }, before_file)
+      before_file = imported_at.try { |at| schemas[0...at].count { |input, _| input.block } } || 0
+      Schemas::SchemaBlocks.new(schema, errors, @name).declare(schemas.compact_map { |input, _| input.block }, before_file)
       Errors.fail(errors)
 
       schema
     end
 
-    private def imported_schema(source : Syntax::Source, folder : Path, errors : Array(Error)) : Schemas::Schema
-      text = read(source, folder)
+    private def imported_schema(input : Syntax::TreeInput, folder : Path, errors : Array(Error)) : Schemas::Schema
+      text = read(input, folder)
       json = text.parse
 
       begin
         Schemas::Schema.from_json(json, text.shown, @id).tap do |schema|
           errors.concat(schema.errors)
+          errors.concat(source_only(schema, text.shown))
           Trees::TreeTypeCheck.new(schema).check_defaults.each do |mismatch|
             errors << Attributes::TypeMismatchError.new(text.shown, mismatch.attribute, mismatch.types, mismatch.given)
           end
@@ -180,17 +184,25 @@ module Ctt::Imports
       end
     end
 
-    private def read(source : Syntax::Source, folder : Path) : JsonText
-      src = source.src.not_nil!
-      texts(source, folder).first? || raise Sheets::MissingFileError.new(src.position, src.text)
+    private def source_only(schema : Schemas::Schema, shown : String) : Array(Error)
+      ([schema.root] + schema.node_types.values).flat_map do |node_type|
+        node_type.attributes.values.reject { |attribute| @name.holds?(attribute.attribute_type) }.map do |attribute|
+          Schemas::SourceOnlyAttributeError.new(shown, attribute.key.naming.kebab, attribute.attribute_type).as(Error)
+        end
+      end
     end
 
-    private def texts(source : Syntax::Source, folder : Path) : Array(JsonText)
-      if json = source.json
+    private def read(input : Syntax::TreeInput, folder : Path) : JsonText
+      src = input.src.not_nil!
+      texts(input, folder).first? || raise Sheets::MissingFileError.new(src.position, src.text)
+    end
+
+    private def texts(input : Syntax::TreeInput, folder : Path) : Array(JsonText)
+      if json = input.json
         return [JsonText.new(json.position.file, json.text, json.position)]
       end
 
-      src = source.src.not_nil!
+      src = input.src.not_nil!
       if Sheets::SheetPath.glob?(src.text)
         pattern = Sheets::SheetPath.new(src.text, folder, @libs)
         return pattern.glob.map { |file| file_text(file, pattern.captures(file)) }
@@ -202,7 +214,10 @@ module Ctt::Imports
       [file_text(path)]
     end
 
-    private def file_text(path : Path, captures : Array(String) = [] of String) : JsonText
+    private def file_text(
+      path : Path,
+      captures : Array(String) = [] of String,
+    ) : JsonText
       JsonText.new(path.shown_from(@base), File.read(path), captures: captures)
     end
 

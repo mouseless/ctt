@@ -26,11 +26,16 @@ module Ctt::Functions
       Given.new(node: keyword)
     end
 
-    def self.values(types : Array(Attributes::DataType), shape : GivenShape = GivenShape::Value) : Given
+    def self.values(
+      types : Array(Attributes::DataType),
+      shape : GivenShape = GivenShape::Value,
+    ) : Given
       Given.new(values: types, shape: shape)
     end
 
-    def self.text(shape : GivenShape = GivenShape::Value) : Given
+    def self.text(
+      shape : GivenShape = GivenShape::Value,
+    ) : Given
       values([Attributes::StringType.new.as(Attributes::DataType)], shape)
     end
 

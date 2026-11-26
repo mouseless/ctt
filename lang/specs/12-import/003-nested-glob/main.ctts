@@ -2,3 +2,5 @@
 
 @import source schema "../../source.schema.json";
 @import source tree "./sources/**";
+@import target schema "../../target.schema.json";
+@import target tree "./targets/**";

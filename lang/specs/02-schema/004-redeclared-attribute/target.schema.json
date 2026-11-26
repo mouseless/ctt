@@ -1,0 +1,14 @@
+{
+  "properties": {
+    "outers": { "type": "array", "items": { "$ref": "#/$defs/Outer" } }
+  },
+  "$defs": {
+    "Outer": {
+      "required": ["id", "note"],
+      "properties": {
+        "id": { "type": "string" },
+        "note": { "type": "string" }
+      }
+    }
+  }
+}

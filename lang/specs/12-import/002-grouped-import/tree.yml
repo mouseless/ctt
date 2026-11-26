@@ -4,3 +4,7 @@ expected:
     parents:
     - id: Imported
       children: []
+  target:
+    outers:
+    - id: Imported
+      inners: []

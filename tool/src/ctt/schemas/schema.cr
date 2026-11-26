@@ -35,15 +35,6 @@ module Ctt::Schemas
     REF_NODE_TYPE = "$type"
     REF_TYPE      = "string"
 
-    getter root : NodeType
-    getter node_types : Hash(String, NodeType)
-    getter errors = [] of Error
-
-    getter id : String
-
-    def initialize(@root : NodeType, @node_types : Hash(String, NodeType), @id : String)
-    end
-
     def self.from_json(json : JSON::Any, file : String, id : String) : Schema
       external(json).try { |ref| raise ExternalRefError.new(file, ref) }
 
@@ -64,7 +55,50 @@ module Ctt::Schemas
       )
     end
 
-    def define(keyword : String, exact : Bool = false) : NodeType
+    private def self.node_type?(name : String) : Bool
+      !name.starts_with?('$')
+    end
+
+    private def self.defs(
+      json : JSON::Any,
+      outer : String? = nil,
+    ) : Hash(String, JSON::Any)
+      found = {} of String => JSON::Any
+      json[KEY_DEFS]?.try(&.as_h?).try &.each do |name, nested|
+        full = outer ? "#{outer}#{NAME_NESTED}#{name}" : name
+        found[full] = nested
+        found.merge!(defs(nested, full))
+      end
+
+      found
+    end
+
+    private def self.external(json : JSON::Any) : String?
+      if object = json.as_h?
+        ref = object[KEY_REF]?.try(&.as_s?)
+        return ref if ref && !ref.starts_with?(REF_LOCAL)
+
+        object.each_value { |value| external(value).try { |found| return found } }
+      elsif array = json.as_a?
+        array.each { |value| external(value).try { |found| return found } }
+      end
+
+      nil
+    end
+
+    getter root : NodeType
+    getter node_types : Hash(String, NodeType)
+    getter errors = [] of Error
+
+    getter id : String
+
+    def initialize(@root : NodeType, @node_types : Hash(String, NodeType), @id : String)
+    end
+
+    def define(
+      keyword : String,
+      exact : Bool = false,
+    ) : NodeType
       name = exact ? keyword : keyword.naming.pascal
       node_type(keyword) || NodeType.new(name, id, exact: exact).tap do |node_type|
         @node_types[node_type.name] = node_type
@@ -154,34 +188,6 @@ module Ctt::Schemas
       return nil if node_type.attribute_key(name)
 
       parents(node_type).find { |owner| owner.keyword.naming.same?(name) || owner.named_inline?(name) }
-    end
-
-    private def self.node_type?(name : String) : Bool
-      !name.starts_with?('$')
-    end
-
-    private def self.defs(json : JSON::Any, outer : String? = nil) : Hash(String, JSON::Any)
-      found = {} of String => JSON::Any
-      json[KEY_DEFS]?.try(&.as_h?).try &.each do |name, nested|
-        full = outer ? "#{outer}#{NAME_NESTED}#{name}" : name
-        found[full] = nested
-        found.merge!(defs(nested, full))
-      end
-
-      found
-    end
-
-    private def self.external(json : JSON::Any) : String?
-      if object = json.as_h?
-        ref = object[KEY_REF]?.try(&.as_s?)
-        return ref if ref && !ref.starts_with?(REF_LOCAL)
-
-        object.each_value { |value| external(value).try { |found| return found } }
-      elsif array = json.as_a?
-        array.each { |value| external(value).try { |found| return found } }
-      end
-
-      nil
     end
   end
 end

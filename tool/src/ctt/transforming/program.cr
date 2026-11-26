@@ -8,22 +8,24 @@ module Ctt::Transforming
     getter config : Hash(String, JSON::Any)
 
     def initialize(
-      @steps : Array(Declarations::Step),
-      @rules : Array(HistoryRule),
-      @warnings : Array(Diagnostics::Diagnostic),
+      @steps : Array(Declarations::Step), @rules : Array(HistoryRule), @warnings : Array(Diagnostics::Diagnostic),
       @customs = {} of String => Syntax::CustomAttribute,
     )
       @config = @customs.transform_values { |custom| Syntax::Value.json(custom.values) }
     end
 
-    def run(tree : Trees::Tree, traced : Bool = false) : Result
+    def run(
+      trees : Trees::TreeContainer,
+      traced : Bool = false,
+    ) : Result
+      tree = trees.source
       before = tree.copy if traced
       history = History.new(rules, traced)
       rules_hit = Rules::Hits.new
       requested, errors = execute(tree, history, rules_hit)
-      checks = RunChecks.new(tree, requested, errors, rules_hit.misses, rules_hit.warnings)
+      checks = RunChecks.new(trees, requested, errors, rules_hit.misses, rules_hit.warnings)
 
-      Result.new(tree, history, checks, before.try { |copy| Replay.new(self, copy) }, customs)
+      Result.new(trees, history, checks, before.try { |copy| Replay.new(self, copy) }, customs)
     end
 
     def replay(tree : Trees::Tree, indexes : Array(Int32)) : History
@@ -34,8 +36,7 @@ module Ctt::Transforming
     end
 
     private def execute(
-      tree : Trees::Tree,
-      history : History,
+      tree : Trees::Tree, history : History,
       rules_hit : Rules::Hits? = nil,
     ) : {Hash({Trees::Node, String}, Position), Array(Error)}
       index = NodeIndex.new(tree.nodes, tree.root_node)

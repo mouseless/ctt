@@ -1,17 +1,17 @@
 {
   "properties": {
-    "tables": { "type": "array", "items": { "$ref": "#/$defs/DataTable" } }
+    "types": { "type": "array", "items": { "$ref": "#/$defs/ClassType" } }
   },
   "$defs": {
-    "DataTable": {
+    "ClassType": {
       "properties": {
         "id": { "type": "string" },
-        "columns": { "type": "array", "items": { "$ref": "#/$defs/DataTable/$defs/Column" } }
+        "members": { "type": "array", "items": { "$ref": "#/$defs/ClassType/$defs/Member" } }
       },
       "$defs": {
-        "Column": {
+        "Member": {
           "properties": {
-            "title": { "type": "string" }
+            "typeName": { "type": "string" }
           }
         }
       }

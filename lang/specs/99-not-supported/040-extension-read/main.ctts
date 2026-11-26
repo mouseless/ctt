@@ -1,8 +1,12 @@
 /* CASE: `node` and `any` aren't built yet. */
 
 @import source schema "../../source.schema.json";
+@import target schema "../../target.schema.json";
 
 @source schema {
   parent { holder: node?; }
-  parent { anything: any?; }
+}
+
+@target schema {
+  outer { anything: any?; }
 }

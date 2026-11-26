@@ -1,0 +1,28 @@
+{
+  "properties": {
+    "tables": { "type": "array", "items": { "$ref": "#/$defs/DataTable" } }
+  },
+  "$defs": {
+    "DataTable": {
+      "properties": {
+        "id": { "type": "string" },
+        "rows": { "type": "array", "items": { "$ref": "#/$defs/DataTable/$defs/Row" } }
+      },
+      "$defs": {
+        "Row": {
+          "properties": {
+            "cells": { "type": "array", "items": { "$ref": "#/$defs/DataTable/$defs/Row/$defs/Cell" } }
+          },
+          "$defs": {
+            "Cell": {
+              "properties": {
+                "byLastWord": { "type": "boolean" },
+                "byWholeName": { "type": "boolean" }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

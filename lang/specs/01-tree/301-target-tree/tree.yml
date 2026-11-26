@@ -1,0 +1,12 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: Source
+      children: []
+  target:
+    outers:
+    - id: Imported
+      inners: []
+    - id: InPlace
+      inners: []

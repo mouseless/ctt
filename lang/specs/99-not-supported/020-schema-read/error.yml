@@ -1,7 +1,7 @@
 expected:
 - code: not-supported
-  line: 6
+  line: 7
   message: "'panel family' is not supported yet"
 - code: not-supported
-  line: 10
+  line: 13
   message: "'component family' is not supported yet"

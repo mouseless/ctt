@@ -10,11 +10,8 @@ module Ctt::Trees
     HASH_MIX_1  = 0xff51afd7ed558ccd_u64
     HASH_MIX_2  = 0xc4ceb9fe1a85ec53_u64
 
-    getter text : String
-    getter? generated : Bool
-
-    def initialize(@text : String, @generated : Bool = false)
-    end
+    SEPARATOR = '/'
+    QUOTE     = '`'
 
     def self.generate(place : String) : Id
       new(GENERATED_PREFIX + digest(place).to_s(16).rjust(GENERATED_DIGITS, '0'), generated: true)
@@ -44,13 +41,6 @@ module Ctt::Trees
       {ref_id[0, cut], ref_id[cut + 1..]}
     end
 
-    SEPARATOR = '/'
-    QUOTE     = '`'
-
-    def quoted : String
-      text.includes?(SEPARATOR) ? "#{QUOTE}#{text}#{QUOTE}" : text
-    end
-
     def self.shortest(ids : Array(Id)) : Hash(String, String)
       texts = ids.select(&.generated?).map(&.text).uniq.sort
       least = GENERATED_PREFIX.size + GENERATED_SHOWN
@@ -71,14 +61,27 @@ module Ctt::Trees
       size
     end
 
+    def self.prefix?(name : String) : Bool
+      name.matches?(GENERATED_PATTERN)
+    end
+
+    getter text : String
+    getter? generated : Bool
+
+    def initialize(
+      @text : String,
+      @generated : Bool = false,
+    )
+    end
+
+    def quoted : String
+      text.includes?(SEPARATOR) ? "#{QUOTE}#{text}#{QUOTE}" : text
+    end
+
     def written?(written : String) : Bool
       return written == quoted unless generated?
 
       written.size >= GENERATED_PREFIX.size + GENERATED_SHOWN && text.starts_with?(written)
-    end
-
-    def self.prefix?(name : String) : Bool
-      name.matches?(GENERATED_PATTERN)
     end
 
     def to_s(io : IO) : Nil

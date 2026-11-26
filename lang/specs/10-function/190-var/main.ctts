@@ -24,30 +24,30 @@
 
 @source {
   parent#p {
-    --page: attr(id);                 /* set on P */
-    --names: "a", "b";                /* a list */
-    --texts: "k" "v";                 /* an entry */
+    --namespace: attr(id);                 /* set on P */
+    --names: "a", "b";                     /* a list */
+    --texts: "k" "v";                      /* an entry */
   }
 
-  child { inherited: var(--page); }   /* P's on C, inherited; none under Q */
+  child { inherited: var(--namespace); }   /* P's on C, inherited; none under Q */
 
   :root { --site: "S"; }
-  child { site: var(--site); }        /* the root's, above top-level nodes too */
+  child { site: var(--site); }             /* the root's, above top-level nodes too */
 
   parent { --gone: none; }
-  child { gone: var(--gone); }        /* none: nothing given */
+  child { gone: var(--gone); }             /* none: nothing given */
 
   child {
     names: var(--names);
     texts: var(--texts);
-    key-of: key(var(--texts));        /* an entry's key */
-    value-of: value(var(--texts));    /* and value */
+    key-of: key(var(--texts));             /* an entry's key */
+    value-of: value(var(--texts));         /* and value */
   }
 
-  child#c { label: var(--texts); }    /* an entry reads as its value */
+  child#c { label: var(--texts); }         /* an entry reads as its value */
 
   child#a {
-    --page: "own";
-    label: var(--page);               /* its own wins */
+    --namespace: "own";
+    label: var(--namespace);               /* its own wins */
   }
 }

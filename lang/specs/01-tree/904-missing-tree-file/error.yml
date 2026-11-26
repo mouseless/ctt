@@ -5,5 +5,13 @@ expected:
   message: "no file './missing.json'"
 - code: type-mismatch
   file: main.ctts
+  line: 8
+  message: "'flag' takes a boolean, not a string"
+- code: missing-file
+  file: main.ctts
   line: 6
+  message: "no file './missing.json'"
+- code: type-mismatch
+  file: main.ctts
+  line: 14
   message: "'flag' takes a boolean, not a string"

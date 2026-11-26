@@ -5,6 +5,11 @@
   tree: "./source.json";
 } // after an at-rule
 
+@import target {
+  schema: "../../target.schema.json";
+  tree: "./target.json";
+} // after an at-rule
+
 // skipped as whitespace is, up to the line's end
 @source {
   // a line comment is a reason too

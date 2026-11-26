@@ -1,0 +1,10 @@
+{
+  "$defs": {
+    "Outer": {
+      "properties": {
+        "id": { "type": "string" },
+        "external": { "$ref": "common.json#/$defs/Base" }
+      }
+    }
+  }
+}

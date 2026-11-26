@@ -2,5 +2,7 @@
 
 @import source schema "../../source.schema.json";
 @import source tree "./none/*.json";
+@import target schema "../../target.schema.json";
+@import target tree "./none/*.json";
 
 @require "./none/*";

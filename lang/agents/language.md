@@ -11,6 +11,8 @@ any conflict.
   tree: "./source.json";
 }
 
+@import target schema "./target.schema.json";
+
 @source schema {
   type {
     entity: mark?;         /* ? optional */
@@ -22,6 +24,15 @@ any conflict.
     rank: number?;
   }
   paginator;               /* an empty node type */
+}
+
+@target schema {
+  page {
+    title: string;           /* required */
+    table: table?;           /* a child node */
+  }
+  table { columns: column*; }
+  column { title: string; }
 }
 
 @source {
@@ -44,9 +55,12 @@ any conflict.
   folder's sheets, `**` all below, by path. A path not starting `./`, `../` or
   `/` is looked up in `--lib`, then `CTT_LIB`. No file is `missing-file`; a glob
   matching nothing takes nothing, but for a schema.
-- `@import source tree "./a.json", "./b.json";` merges trees by ID, hashes
-  key by key. `@source schema { ... }` adds to the schema, and
-  `@source tree { ... }` is JSON in place.
+- `@import source tree "./a.json", "./b.json";` merges trees by ID, hashes key
+  by key. `@source schema { ... }` adds to the schema, and `@source tree { ...
+  }` is JSON in place. A run holds two trees, each with its own schema: `@import
+  target` and `@target schema` do the same for the target. A target tree,
+  imported or `@target tree`, is only for data the source lacks, such as routes
+  written by hand; the rest of the target is built.
 - A tree import's block places each file: `@import source tree "./l.*.json" {
   locales: match(1) { texts: content(); } }` keys a hash of child nodes by the
   first wildcard, so their type declares an ID. Nothing else goes in it
@@ -97,11 +111,13 @@ node with its type.
   either with a generated ID. `empty` is `""`, `0`, `[]`, `{}` or an empty node;
   a boolean, single ref, enum or union has none, `type-mismatch`.
 - `mark*`, `mark#` and `ref(type)#` are `invalid-type`.
+- A target schema holds no mark, `ref()` or relation: `source-only-attribute`.
 
 ### IDs and parents
 
-- A node's ID is `id`, or the attribute `@config { source-id: "name"; }` names;
-  read-only, `id-edited`. A ref ID joins ancestors' IDs: `Order/Cancel`.
+- A node's ID is `id`, or the attribute `@config { source-id: "name"; }` names,
+  `target-id` on the target; read-only, `id-edited`. A ref ID joins ancestors'
+  IDs: `Order/Cancel`.
 - A node without one gets `x` and 16 hex digits, by its place; messages shorten
   it, `Order/xd70be5`.
 - A node's parent is a shadow attribute named after its type, an inline type's

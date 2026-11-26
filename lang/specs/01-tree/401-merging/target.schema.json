@@ -1,0 +1,29 @@
+{
+  "properties": {
+    "pages": { "type": "array", "items": { "$ref": "#/$defs/Page" } }
+  },
+  "$defs": {
+    "Page": {
+      "properties": {
+        "id": { "type": "string" },
+        "overridden": { "type": "string" },
+        "tables": { "type": "array", "items": { "$ref": "#/$defs/DataTable" } },
+        "unnamed": { "type": "array", "items": { "$ref": "#/$defs/Text" } },
+        "texts": { "type": "object", "additionalProperties": { "type": "string" } },
+        "keyed": { "type": "object", "additionalProperties": { "$ref": "#/$defs/DataTable" } }
+      }
+    },
+    "DataTable": {
+      "properties": {
+        "id": { "type": "string" },
+        "label": { "type": "string" },
+        "kind": { "type": "string" }
+      }
+    },
+    "Text": {
+      "properties": {
+        "text": { "type": "string" }
+      }
+    }
+  }
+}

@@ -25,3 +25,28 @@ expected:
           kind: inline
         m: {}
     - id: InlineOnly
+  target:
+    pages:
+    - id: Merged
+      overridden: patch
+      tables:
+      - id: FromFirst
+      - id: Shared
+        label: first
+        kind: inline
+      - id: FromBase
+      - id: FromPatch
+      - id: FromInline
+      unnamed:
+      - text: base
+      - text: patch
+      texts:
+        a: "1"
+        b: "2"
+        c: "2"
+      keyed:
+        k:
+          label: first
+          kind: inline
+        m: {}
+    - id: InlineOnly

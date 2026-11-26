@@ -59,7 +59,7 @@ nodes a `file`:
 }
 
 @export target {
-  schema: "pages.schema.json";
+  schema: "target.schema.json";
   tree {
     page {
       file: concat("pages/", attr(dir), "/", kebab(attr(id)), ".page.json");
@@ -114,7 +114,7 @@ schema. A path alone writes it all; a block takes options:
 
 ```css
 @export target schema {
-  file: "pages.schema.json";
+  file: "target.schema.json";
   dialect: plain;
 }
 ```

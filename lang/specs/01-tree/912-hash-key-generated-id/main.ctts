@@ -8,6 +8,14 @@
   locale { texts: string#; }
 }
 
+@target schema {
+  locales: locale#;
+  places: locale#;
+  listed: locale*;
+
+  locale { texts: string#; }
+}
+
 @import source tree "./sources/locale.*.json" {
   places: match(1) {
     texts: content();
@@ -17,7 +25,22 @@
   }
 }
 
+@import target tree "./targets/locale.*.json" {
+  places: match(1) {
+    texts: content();
+  }
+  listed: match(1) {
+    texts: content();
+  }
+}
+
 @source tree {
+  "locales": {
+    "en": { "texts": { "Order": "Order" } }
+  }
+}
+
+@target tree {
   "locales": {
     "en": { "texts": { "Order": "Order" } }
   }

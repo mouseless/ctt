@@ -118,7 +118,10 @@ module Ctt::Attributes
       JSON::Any.new(held.merge(value.as_h))
     end
 
-    private def unchanged(node : Trees::Node, history : Transforming::History, value : JSON::Any? = nil) : Nil
+    private def unchanged(
+      node : Trees::Node, history : Transforming::History,
+      value : JSON::Any? = nil,
+    ) : Nil
       history.start_attribute(node, name)
       action = value.try(&.raw.nil?) ? Transforming::Action::Remove : action(nil)
       history.record(node, self, action, value.try(&.to_json), unchanged: true)
@@ -137,7 +140,10 @@ module Ctt::Attributes
       nil
     end
 
-    private def action(value : JSON::Any?, list : Bool = false) : Transforming::Action
+    private def action(
+      value : JSON::Any?,
+      list : Bool = false,
+    ) : Transforming::Action
       self.function.try { |function| return function.action }
       return Transforming::Action::Remove if value.try(&.raw.nil?)
       return Transforming::Action::Edit unless attribute_type.try(&.mark?)

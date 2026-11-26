@@ -2,3 +2,6 @@ expected:
 - code: required-missing
   line: 13
   message: "parent 'Missing' is missing 'rank', but the schema requires it"
+- code: required-missing
+  line: 26
+  message: "outer 'Missing' is missing 'rank', but the schema requires it"

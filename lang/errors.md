@@ -718,11 +718,10 @@ An unbuilt part is reported where it's read: a sheet's while [reading](#errors)
 tells apart, as `::x` ending at a value or `select()` outside a ref, when
 checking the rules (stage 4).
 
-A whole `@map` or `@target`, a target schema or tree, `@import target` and
-`@export target` are a warning instead: the run skips it whole, its paths
-unchecked, and runs the rest. Such a block is still parsed, but only up to the
-first unbuilt part of each statement, and nothing in it is checked further:
-names, types and values wait until it's built.
+A whole `@map` or `@target` and `@export target` are a warning instead: the run
+skips it whole, its paths unchecked, and runs the rest. Such a block is still
+parsed, but only up to the first unbuilt part of each statement, and nothing in
+it is checked further: names, types and values wait until it's built.
 
 ```css
 @source { class { title: plural(attr(id)); } }
@@ -938,6 +937,34 @@ class.entity { note: "entity"; }
 class[keywords~="x"] { note: "tagged"; }
 class[rank] { note: "ranked"; }
 property[ui-data[visible]] { note: "visible"; }
+```
+
+## `source-only-attribute`
+
+A mark, a reference or a relation declared in a target schema, written in place
+or in a file; each belongs to the source tree alone, as a selector on a target
+reads its source.
+
+```css
+@target schema {
+  page {
+    owner: ref(page)?;
+    visible: mark?;
+  }
+}
+```
+
+```text
+main.ctts:3:12: error: 'owner' is a reference, which only the source holds [source-only-attribute]
+main.ctts:4:14: error: 'visible' is a mark, which only the source holds [source-only-attribute]
+```
+
+Leave the reference out of the target, and give a mark's value as a primitive:
+
+```css
+@target schema {
+  page { visible: boolean?; }
+}
 ```
 
 ## `source-only-selector`

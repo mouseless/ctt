@@ -1,17 +1,5 @@
 module Ctt::Attributes
   abstract struct DataType
-    abstract def name : String
-    abstract def takes?(value : JSON::Any) : Bool
-    abstract def empty : JSON::Any?
-
-    def numeric? : Bool
-      false
-    end
-
-    def shown_refused(value : JSON::Any) : String?
-      nil
-    end
-
     def self.of(value : JSON::Any) : DataType?
       case raw = value.raw
       when Bool   then BooleanType.new
@@ -57,6 +45,18 @@ module Ctt::Attributes
 
     def self.takes?(names : Array(String), value : JSON::Any) : Bool
       names.any? { |name| named(name).try(&.takes?(value)) }
+    end
+
+    abstract def name : String
+    abstract def takes?(value : JSON::Any) : Bool
+    abstract def empty : JSON::Any?
+
+    def numeric? : Bool
+      false
+    end
+
+    def shown_refused(value : JSON::Any) : String?
+      nil
     end
   end
 end

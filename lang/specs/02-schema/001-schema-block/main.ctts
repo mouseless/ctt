@@ -1,6 +1,7 @@
 /* CASE: A schema block adds attributes to a file's node types. */
 
 @import source schema "../../source.schema.json";
+@import target schema "../../target.schema.json";
 
 @source schema {
   parent {
@@ -8,9 +9,22 @@
   }
 }
 
+@target schema {
+  outer {
+    target-only: string?;
+  }
+}
+
 @source tree {
   "parents": [
     { "id": "Given" },
+    { "id": "NotGiven" }
+  ]
+}
+
+@target tree {
+  "outers": [
+    { "id": "Given", "targetOnly": "kept", "declared": "dropped" },
     { "id": "NotGiven" }
   ]
 }

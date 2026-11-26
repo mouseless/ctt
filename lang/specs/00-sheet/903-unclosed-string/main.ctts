@@ -1,8 +1,8 @@
 /* CASE: An unclosed string fails where it opens, ending its sheet. */
 
-@import source schema "../../source.schema.json";
+@import target schema "../../target.schema.json";
 
-@source {
-  parent { flag true; }   /* stands */
-  parent { flag: "the rest is a string, the open blocks too
+@target schema {
+  outer { flag boolean; }   /* stands */
+  outer { note: "the rest is a string, the open blocks too
 }

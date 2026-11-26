@@ -1,10 +1,9 @@
 # Unbuilt
 
 What isn't built yet; `cttt help language` has what is. Each part fails with
-`not-supported`, but a whole `@map`, `@target`, `@target schema`,
-`@target tree`, `@import target` or `@export target` warns and is skipped,
-unchecked past its first unbuilt part. Don't plan a sheet that must run today
-around any of it. No sample below, fenced as `cttl unbuilt`, runs today.
+`not-supported`, but a whole `@map`, `@target` or `@export target` warns and is
+skipped, unchecked past its first unbuilt part. Don't plan a sheet that must run
+today around any of it. No sample below, fenced as `cttl unbuilt`, runs today.
 
 ## Names and schema
 
@@ -13,9 +12,7 @@ around any of it. No sample below, fenced as `cttl unbuilt`, runs today.
   `node`, `any`, families (`panel family { data-panel; }`) and
   `ref(component)`, relations `rel(type, role)`, `ref(node)`; a schema file's
   `$` types but `$Mark` and `$Ref`.
-- Target schemas and trees: `@target schema { pages: page*; }`,
-  `@target tree`, `@import target`, `target-id`.
-- In `@source schema`: inline JSON Schema, a node type inside another
+- In a schema block: inline JSON Schema, a node type inside another
   (`data-table--column`).
 - Imported schemas merging by key; a single child node merging key by key.
 - A line and column for an error inside a schema or tree file.
@@ -51,7 +48,7 @@ target nodes their types and values, reading the source. Orders on them, their
 exports are unbuilt too, and custom attributes passing down the target.
 
 ```cttl unbuilt
-@import target schema "./pages.schema.json";
+@import target schema "./target.schema.json";
 
 @map {
   :root { pages: select(class); }

@@ -1,0 +1,23 @@
+{
+  "properties": {
+    "outers": { "type": "array", "items": { "$ref": "#/$defs/Outer" } }
+  },
+  "$defs": {
+    "Outer": {
+      "properties": {
+        "id": { "type": "string" },
+        "inners": { "type": "array", "items": { "$ref": "#/$defs/Inner" } },
+        "hexPrefix": { "type": "boolean" }
+      }
+    },
+    "Inner": {
+      "properties": {
+        "flag": { "type": "boolean" },
+        "prefix": { "type": "boolean" },
+        "short": { "type": "boolean" },
+        "exactPrefix": { "type": "boolean" },
+        "exactWhole": { "type": "boolean" }
+      }
+    }
+  }
+}

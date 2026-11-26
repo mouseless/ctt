@@ -2,8 +2,7 @@
 
 > [!WARNING]
 >
-> Not built yet: the target tree, a single child node merging key by key, and
-> `target-id`.
+> Not built yet: a single child node merging key by key.
 
 A tree is JSON data shaped by a [schema](schema.md). A run reads the source tree
 and builds the target tree from it; [rules](rule.md) transform both, and an

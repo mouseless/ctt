@@ -11,8 +11,25 @@
   method { id: string?; }
 }
 
+@target schema {
+  pages: page*;
+
+  page {
+    id: string;
+    components: component*;
+  }
+
+  component { id: string?; }
+}
+
 @source tree {
   "classes": [
     { "id": "Order", "methods": [{}, { "id": "x5f92b905c9c2a62e" }] }
+  ]
+}
+
+@target tree {
+  "pages": [
+    { "id": "Order", "components": [{}, { "id": "x5f92b905c9c2a62e" }] }
   ]
 }

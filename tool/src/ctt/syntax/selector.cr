@@ -77,7 +77,10 @@ module Ctt::Syntax
       placed
     end
 
-    def matches?(node : Trees::Node, from : Trees::Node? = nil) : Bool
+    def matches?(
+      node : Trees::Node,
+      from : Trees::Node? = nil,
+    ) : Bool
       compounds.last.matches?(node) && unmatched(compounds.size - 1, node, from).nil?
     end
 
@@ -104,7 +107,10 @@ module Ctt::Syntax
       Selectors::Miss.new.text("expected ").value(target).text(" to point at it but it doesn't")
     end
 
-    private def unmatched(index : Int32, node : Trees::Node, from : Trees::Node? = nil) : Int32?
+    private def unmatched(
+      index : Int32, node : Trees::Node,
+      from : Trees::Node? = nil,
+    ) : Int32?
       combinator = compounds[index].combinator
       return unmatched_root(node, combinator, from) if index == 0
 

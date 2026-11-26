@@ -1,0 +1,19 @@
+expected:
+- code: source-only-attribute
+  file: target.schema.json
+  line: null
+  message: "'selected' is a mark, which only the source holds"
+- code: source-only-attribute
+  file: target.schema.json
+  line: null
+  message: "'linked' is a reference, which only the source holds"
+- code: source-only-attribute
+  file: main.ctts
+  line: 7
+  column: 12
+  message: "'owner' is a reference, which only the source holds"
+- code: source-only-attribute
+  file: main.ctts
+  line: 8
+  column: 14
+  message: "'visible' is a mark, which only the source holds"

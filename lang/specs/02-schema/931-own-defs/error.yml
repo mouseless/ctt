@@ -1,6 +1,6 @@
 expected:
   code: unknown-name
   file: main.ctts
-  line: 6
+  line: 7
   severity: error
   message: "unknown node type 'parent'; the schema's only node type is declared"

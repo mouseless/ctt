@@ -18,9 +18,34 @@
   child;  /* adds nothing: child keeps reached */
 }
 
+@target schema {
+  outers: outer*;
+
+  outer {
+    id: string;
+    inners: inner*;
+    blanks: blank*;
+  }
+
+  inner {
+    id: string;
+    reached: boolean?;
+  }
+
+  blank;
+  inner;
+}
+
 @source tree {
   "parents": [
     { "id": "Listed", "children": [{ "id": "Item" }], "bares": [{}] },
+    { "id": "Empty" }
+  ]
+}
+
+@target tree {
+  "outers": [
+    { "id": "Listed", "inners": [{ "id": "Item" }], "blanks": [{}] },
     { "id": "Empty" }
   ]
 }

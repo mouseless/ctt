@@ -1,7 +1,12 @@
 /* CASE: An ID declared as anything but a string fails. */
 
 @import source schema "./source.schema.json";
+@import target schema "./target.schema.json";
 
 @source schema {
   other { id: number; }
+}
+
+@target schema {
+  inner { id: number; }
 }

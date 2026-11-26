@@ -7,3 +7,9 @@ expected:
       - flag: false
         matched: true
       - flag: false
+  target:
+    outers:
+    - id: Parent
+      inners:
+      - flag: false
+      - flag: false

@@ -1,9 +1,9 @@
 /* CASE: A tree written in place is strict JSON. */
 
-@import source schema "../../source.schema.json";
+@import target schema "../../target.schema.json";
 
-@source tree {
-  "parents": [
+@target tree {
+  "outers": [
     { "id": "Listed" },
   ]
 }

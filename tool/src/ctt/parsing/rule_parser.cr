@@ -8,7 +8,10 @@ module Ctt::Parsing
 
     EMPTY_BLOCK = "empty-block"
 
-    def parse(parent : Syntax::Rule? = nil, optional : Bool = false) : Array(Syntax::Rule)
+    def parse(
+      parent : Syntax::Rule? = nil,
+      optional : Bool = false,
+    ) : Array(Syntax::Rule)
       first = cursor.current
       selectors = @parsers.selector_list.parse
       if parent

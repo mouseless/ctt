@@ -1,12 +1,22 @@
 match: exact
 expected:
   source:
+    classTypes:
+    - id: Orders
+      fullName: Orders
+      genericCount: 10
+      Odd Key: kept
+      members:
+      - typeName: rule
+    things:
+    - flag: true
+  target:
     dataTables:
     - id: Orders
-      uiTitle: Orders
+      uiTitle: tree
       pageSize: 10
       Odd Key: kept
       columns:
-      - title: rule
+      - title: tree
     things:
     - flag: true

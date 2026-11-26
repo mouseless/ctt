@@ -9,3 +9,11 @@ expected:
       children: []
     - id: OrderLine
       children: []
+  target:
+    outers:
+    - id: List<T>
+      inners: []
+    - id: Plain
+      inners: []
+    - id: OrderLine
+      inners: []

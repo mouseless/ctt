@@ -3,3 +3,7 @@ expected:
     parents:
     - id: Top
     - id: Deep
+  target:
+    outers:
+    - id: Top
+    - id: Deep

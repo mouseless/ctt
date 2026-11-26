@@ -1,6 +1,6 @@
-$ cttt inspect source 'child::--page'
+$ cttt inspect source 'child::--namespace'
 child P/C
-+ --page
++ --namespace
     inherited from parent P
     M·B+0000 ~~~ "Orders" parent -> main.ctts:25:3
 

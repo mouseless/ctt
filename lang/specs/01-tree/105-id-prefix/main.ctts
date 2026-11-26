@@ -1,12 +1,26 @@
 /* CASE: A generated ID matches by a six-digit hex prefix. */
 
 @import source schema "./source.schema.json";
+@import target schema "./target.schema.json";
 
 @source tree {
   "parents": [
     {
       "id": "Parent",
       "children": [
+        { "flag": false },
+        { "flag": false }
+      ]
+    },
+    { "id": "xabcdef0123456789" }
+  ]
+}
+
+@target tree {
+  "outers": [
+    {
+      "id": "Parent",
+      "inners": [
         { "flag": false },
         { "flag": false }
       ]

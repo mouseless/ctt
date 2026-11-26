@@ -1,21 +1,31 @@
 /* CASE: An unknown node type among many names the closest ones. */
 
 @source schema {
+  class {}
+  delegate {}
+  enum {}
+  event {}
+  field {}
+  method {}
+  struct {}
+}
+
+@target schema {
   button {}
   card {}
+  data-table {}
   grid {}
   image {}
-  list {}
-  table {}
+  page {}
   text {}
 }
 
 @source {
-  slider {
+  lambda {
     visible: true;
   }
 
-  tabel {
+  mehtod {
     visible: true;
   }
 }

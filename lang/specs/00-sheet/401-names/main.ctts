@@ -11,9 +11,27 @@
   }
 }
 
+@target schema {
+  outers: outer*;
+
+  outer {
+    id: string;
+    h1-level3: string?;
+    any: string?;
+  }
+}
+
 @source tree {
   "parents": [
     { "id": "Item2" },
+    { "id": "Order#Line" },
+    { "id": ".hidden" }
+  ]
+}
+
+@target tree {
+  "outers": [
+    { "id": "Item2", "h1Level3": "x", "any": "y" },
     { "id": "Order#Line" },
     { "id": ".hidden" }
   ]
