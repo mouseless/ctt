@@ -31,32 +31,12 @@ start; these choices are about structure, not tuning.
 
 ## Measured
 
-`make bench` runs five benches, each run on the machine its name gives, with a
+`make bench` runs five benches, each run on the machine its table gives, with a
 release build: `parse_bench.cr`, `run_bench.cr` (10,000 rules on 11,000 nodes),
 `inspect_bench.cr` on that tree, `list_bench.cr`, a list of 20,000 items with
 given or generated IDs, and `change_bench.cr`, compiling 10,000 rules and
 changing a tree's shape, each timed with its prepare, which the others leave
 out.
-
-| Run            | Parse | Rules    | Inspect | Misses   | Load     | List     | Compile    | Clear    | Keyed    | Sibling | Root |
-| -------------- | ----- | -------- | ------- | -------- | -------- | -------- | ---------- | -------- | -------- | ------- | ---- |
-| A-2026-11-02   | 4 µs  | 20 ms    | —       | —        | —        | —        | —          | —        | —        | —       | —    |
-| B-2026-11-13   | 5 µs  | 35 ms    | 244 ms  | 65–90 ms | 23–25 ms | 41–52 s  | —          | —        | —        | —       | —    |
-| B-2026-11-13-2 | 5 µs  | 15–24 ms | 6 ms    | 30–52 ms | 15–25 ms | 6–14 ms  | —          | —        | —        | —       | —    |
-| A-2026-11-15   | 7 µs  | 24 ms    | 3 ms    | 42–76 ms | 31–51 ms | 18–30 ms | —          | —        | —        | —       | —    |
-| A-2026-11-21   | 8 µs  | 25–32 ms | 3 ms    | 45–81 ms | 17–34 ms | 18–56 ms | —          | —        | —        | —       | —    |
-| A-2026-11-21-2 | 7 µs  | 16–24 ms | 4 ms    | 38–66 ms | 19–32 ms | 19–46 ms | 4.9 s      | 1.4 s    | 249 ms   | —       | —    |
-| A-2026-11-21-3 | 7 µs  | 18 ms    | 3 ms    | 36–54 ms | 13–25 ms | 21–33 ms | 150–163 ms | 7 ms     | 14–24 ms | —       | —    |
-| A-2026-11-23   | 7 µs  | 19 ms    | 4 ms    | 28–63 ms | 12–25 ms | 21–31 ms | 152–176 ms | 7 ms     | 14–29 ms | —       | —    |
-| B-2026-11-23   | —     | 10–11 ms | 2 ms    | 23–39 ms | 8–20 ms  | 14–24 ms | 103–104 ms | 5–6 ms   | 15–16 ms | —       | —    |
-| B-2026-11-23-2 | 5 µs  | 20–22 ms | 2–3 ms  | 28–43 ms | 8–21 ms  | 14–21 ms | 113–130 ms | 5–6 ms   | 11–15 ms | —       | —    |
-| B-2026-11-23-3 | 5 µs  | 12–13 ms | 6–10 ms | 27–40 ms | 7–22 ms  | 14–20 ms | 118–122 ms | 5 ms     | 11–15 ms | —       | —    |
-| A-2026-11-23-2 | 7 µs  | 18–19 ms | 3–5 ms  | 36–63 ms | 10–26 ms | 27–31 ms | 176–178 ms | 6 ms     | 14–20 ms | —       | —    |
-| A-2026-11-24   | —     | —        | —       | —        | —        | —        | 208–218 ms | 8–16 ms  | 18–27 ms | 6–10 ms | —    |
-| A-2026-11-24-2 | —     | —        | —       | —        | —        | —        | 212–216 ms | 12–16 ms | 26–30 ms | 6–7 ms  | 6 ms |
-| B-2026-11-24   | 5 µs  | 14 ms    | 2 ms    | 27–39 ms | 8–18 ms  | 14–15 ms | 152 ms     | 7 ms     | 19 ms    | 5 ms    | 5 ms |
-| A-2026-11-25   | 7 µs  | 18 ms    | 4 ms    | 45–57 ms | 12–25 ms | 25–27 ms | 227 ms     | 8 ms     | 19 ms    | 8 ms    | 8 ms |
-| A-2026-11-25-2 | 7 µs  | 19 ms    | 3 ms    | 33–53 ms | 11–25 ms | 26–27 ms | 217 ms     | 8 ms     | 18 ms    | 7 ms    | 7 ms |
 
 Parse is per rule; Rules is the run of 10,000 rules on 11,000 nodes; Inspect is
 `inspect source 'method'` there, cut at 1,000 lines, and Misses its three
@@ -68,6 +48,41 @@ its items, none with an ID; Sibling is its run of
 `first(select(& > item#item0))` on each of 2,000 items, each holding 5 kids,
 and Root its run of `first(select(:root item#item0))` on them. A dash is a bench
 not run yet. Times vary by a third from run to run.
+
+### A
+
+The reference machine: i9-11900H, 8 cores / 16 threads, 32 GB.
+
+|      Run | Parse | Rules    | Inspect | Misses   | Load     | List     | Compile    | Clear    | Keyed    | Sibling | Root |
+| -------: | ----- | -------- | ------- | -------- | -------- | -------- | ---------- | -------- | -------- | ------- | ---- |
+| 26-11-02 | 4 µs  | 20 ms    | —       | —        | —        | —        | —          | —        | —        | —       | —    |
+| 26-11-15 | 7 µs  | 24 ms    | 3 ms    | 42–76 ms | 31–51 ms | 18–30 ms | —          | —        | —        | —       | —    |
+| 26-11-21 | 8 µs  | 25–32 ms | 3 ms    | 45–81 ms | 17–34 ms | 18–56 ms | —          | —        | —        | —       | —    |
+|       #2 | 7 µs  | 16–24 ms | 4 ms    | 38–66 ms | 19–32 ms | 19–46 ms | 4.9 s      | 1.4 s    | 249 ms   | —       | —    |
+|       #3 | 7 µs  | 18 ms    | 3 ms    | 36–54 ms | 13–25 ms | 21–33 ms | 150–163 ms | 7 ms     | 14–24 ms | —       | —    |
+| 26-11-23 | 7 µs  | 19 ms    | 4 ms    | 28–63 ms | 12–25 ms | 21–31 ms | 152–176 ms | 7 ms     | 14–29 ms | —       | —    |
+|       #2 | 7 µs  | 18–19 ms | 3–5 ms  | 36–63 ms | 10–26 ms | 27–31 ms | 176–178 ms | 6 ms     | 14–20 ms | —       | —    |
+| 26-11-24 | —     | —        | —       | —        | —        | —        | 208–218 ms | 8–16 ms  | 18–27 ms | 6–10 ms | —    |
+|       #2 | —     | —        | —       | —        | —        | —        | 212–216 ms | 12–16 ms | 26–30 ms | 6–7 ms  | 6 ms |
+| 26-11-25 | 7 µs  | 18 ms    | 4 ms    | 45–57 ms | 12–25 ms | 25–27 ms | 227 ms     | 8 ms     | 19 ms    | 8 ms    | 8 ms |
+|       #2 | 7 µs  | 19 ms    | 3 ms    | 33–53 ms | 11–25 ms | 26–27 ms | 217 ms     | 8 ms     | 18 ms    | 7 ms    | 7 ms |
+
+### B
+
+A 2-core mac mini.
+
+|      Run | Parse  | Rules    | Inspect | Misses   | Load     | List     | Compile    | Clear  | Keyed    | Sibling | Root |
+| -------: | ------ | -------- | ------- | -------- | -------- | -------- | ---------- | ------ | -------- | ------- | ---- |
+| 26-11-13 | 5 µs   | 35 ms    | 244 ms  | 65–90 ms | 23–25 ms | 41–52 s  | —          | —      | —        | —       | —    |
+|       #2 | 5 µs   | 15–24 ms | 6 ms    | 30–52 ms | 15–25 ms | 6–14 ms  | —          | —      | —        | —       | —    |
+| 26-11-23 | —      | 10–11 ms | 2 ms    | 23–39 ms | 8–20 ms  | 14–24 ms | 103–104 ms | 5–6 ms | 15–16 ms | —       | —    |
+|       #2 | 5 µs   | 20–22 ms | 2–3 ms  | 28–43 ms | 8–21 ms  | 14–21 ms | 113–130 ms | 5–6 ms | 11–15 ms | —       | —    |
+|       #3 | 5 µs   | 12–13 ms | 6–10 ms | 27–40 ms | 7–22 ms  | 14–20 ms | 118–122 ms | 5 ms   | 11–15 ms | —       | —    |
+| 26-11-24 | 5 µs   | 14 ms    | 2 ms    | 27–39 ms | 8–18 ms  | 14–15 ms | 152 ms     | 7 ms   | 19 ms    | 5 ms    | 5 ms |
+| 26-11-26 | 5 µs   | 13–15 ms | 2–3 ms  | 28–41 ms | 9–21 ms  | 15–22 ms | 157–167 ms | 6–7 ms | 14–15 ms | 6–7 ms  | 5 ms |
+|       #2 | 2.5 µs | 14–16 ms | 2 ms    | 25–43 ms | 5–20 ms  | 14–23 ms | 101–103 ms | 7–8 ms | 13–21 ms | 5–6 ms  | 5 ms |
+
+### Notes
 
 A-2026-11-02: on reference machine (A), before the CSS-like syntax. A
 dump-shaped tree (3,000 types, about 100,000 nodes, 4.5 MB) with five rules took
@@ -222,6 +237,31 @@ once, the checkers' and steps' shared parts in `Checker` and `AttributeStep`,
 and two-way folder dependencies cut. Nothing moved past a run's spread against
 A-2026-11-25: the 10,000 rules 19 ms against 18, the misses 33 to 53 against 45
 to 57, compiling 217 ms against 227, Sibling and Root 7 ms against 8.
+
+B-2026-11-26: on B, two runs of every bench, against B-2026-11-24, after the
+target tree and the refactors under it: tree names as a strategy, preparing and
+declaring an attribute as method objects, and the member order. Loading now
+checks a hash entry's ID against its key and orders a file's errors by where
+they stand, each finding carrying its path. All within the spread: the 10,000
+rules 13 to 15 ms against 14, the misses 28 to 41 against 27 to 39, loading 9 to
+21 against 8 to 18, the list's inspect 15 to 22 against 14 to 15; compiling took
+157 to 167 ms against 152, and Sibling 6 to 7 against 5, at its edge. Built
+alongside the item's first commit and run six times each, alternating, the two
+match at the median: compiling 158 ms against 157, the list's inspect 17 and 22
+ms against 16 and 20, loading 19 and 7 against 20 and 9; what rose since 11-23
+came before this item.
+
+B-2026-11-26-2: on B, two runs of every bench, after profiling the compile
+bench, whose prepare had grown from 103 ms on 11-23 to 157, first with function
+calls, then root and custom properties. Half of it was the tokenizer, checking
+each punctuation and comment opener through `each_char.with_index`, a heap
+iterator per check per character; a block now walks it, allocating nothing, and
+parsing takes 2.5 µs a rule against 5. `attribute_reads` ran on every rule to
+learn whether it read anything, building nested arrays and a compound's types
+for it; a yes-or-no `reads?` answers that now, and the reads fill one array, the
+types found only for a compound that reads. A name's kebab and camel case are
+kept once worked out, as its ID already was. Compiling took 101 to 103 ms, back
+to 11-23's, the rest within the spread.
 
 ## Still to come
 

@@ -3,20 +3,7 @@
 This week's items, in order: the target tree, before the rest of
 [ROADMAP.md](ROADMAP.md); the first is next, the rest planned when they start.
 
-**Pick up here:** ctt: Target Schemas, Closing's Bench run.
-
-## ctt: Target Schemas
-
-The target's schema and tree, `target-id` included, as
-[schema.md](lang/schema.md) and [tree.md](lang/tree.md#target-tree) have them,
-and its required check: a target tree passes it with every required value given
-in place or by a schema default. No rules and no inspect yet.
-
-### Closing
-
-- [ ] **Bench run:** `make bench`, every bench, its row and a note in
-  [speed.md](docs/speed.md) against the last full run on its machine
-  (B-2026-11-24), the refactors between them.
+**Pick up here:** ctt: Map Rules, its first task.
 
 ## ctt: Map Rules
 

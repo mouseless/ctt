@@ -50,7 +50,7 @@ module Ctt::Transforming
     end
 
     private def changing?(rule : Syntax::Rule) : Bool
-      return true unless Layers::OrderWarnings.attribute_reads(rule).empty?
+      return true if Layers::OrderWarnings.reads?(rule)
 
       rule.selectors.any? do |selector|
         selector.compounds.any? { |compound| compound.simple_selectors.any?(&.is_a?(Selectors::AttributeNodeSelector)) }

@@ -10,6 +10,8 @@ module Ctt::Sheets
 
     @@ids = {} of String => Int32
     @@written = {} of String => Int32
+    @@kebabs = {} of String => String
+    @@camels = {} of String => String
 
     def initialize(@name : String)
     end
@@ -19,9 +21,10 @@ module Ctt::Sheets
     end
 
     def camel : String
-      pascal = self.pascal
-
-      pascal.empty? ? pascal : pascal[0].downcase + pascal[1..]
+      @@camels[@name] ||= begin
+        pascal = self.pascal
+        pascal.empty? ? pascal : pascal[0].downcase + pascal[1..]
+      end
     end
 
     def article : String
@@ -30,7 +33,7 @@ module Ctt::Sheets
     end
 
     def kebab : String
-      @name.gsub(/(?<=[a-z0-9])([A-Z])/, "-\\1").gsub(/(?<=[A-Z])([A-Z][a-z])/, "-\\1").downcase
+      @@kebabs[@name] ||= @name.gsub(/(?<=[a-z0-9])([A-Z])/, "-\\1").gsub(/(?<=[A-Z])([A-Z][a-z])/, "-\\1").downcase
     end
 
     def custom? : Bool

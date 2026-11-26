@@ -16,14 +16,27 @@ module Ctt::Layers
     record Unseen, sequence : Int32, at : Position, warning : Diagnostics::Diagnostic
 
     def self.attribute_reads(rule : Syntax::Rule) : Array(Read)
-      rule.selectors.flat_map do |selector|
-        selector.compounds.flat_map do |compound|
-          types = compound_types(compound)
-          compound.simple_selectors.flat_map do |simple_selector|
+      found = [] of Read
+      rule.selectors.each do |selector|
+        selector.compounds.each do |compound|
+          types = nil
+          typed = false
+          compound.simple_selectors.each do |simple_selector|
+            next unless reads?(simple_selector)
+
+            types, typed = compound_types(compound), true unless typed
             on = simple_selector.is_a?(Selectors::AttributeNodeSelector) ? nil : types
-            reads(simple_selector, simple_selector, "").map { |read| read.copy_with(types: on) }
+            reads(simple_selector, simple_selector, "").each { |read| found << read.copy_with(types: on) }
           end
         end
+      end
+
+      found
+    end
+
+    def self.reads?(rule : Syntax::Rule) : Bool
+      rule.selectors.any? do |selector|
+        selector.compounds.any? { |compound| compound.simple_selectors.any? { |simple| reads?(simple) } }
       end
     end
 
@@ -54,8 +67,26 @@ module Ctt::Layers
     end
 
     private def self.compound_types(compound : Syntax::Compound) : Array(Int32)?
-      types = compound.simple_selectors.select(Selectors::TypeSelector).reject(&.pseudo?).map(&.id)
-      types.empty? ? nil : types
+      types = nil
+      compound.simple_selectors.each do |simple_selector|
+        next unless simple_selector.is_a?(Selectors::TypeSelector) && !simple_selector.pseudo?
+
+        (types ||= [] of Int32) << simple_selector.id
+      end
+
+      types
+    end
+
+    private def self.reads?(simple_selector : Selectors::ExtensionSelector | Selectors::AttributeSelector) : Bool
+      true
+    end
+
+    private def self.reads?(simple_selector : Selectors::AttributeNodeSelector) : Bool
+      simple_selector.simple_selectors.any? { |inner| reads?(inner) }
+    end
+
+    private def self.reads?(simple_selector : Selectors::SimpleSelector) : Bool
+      false
     end
 
     private def self.reads(

@@ -19,6 +19,8 @@ module Ctt::Parsing
 
     NAME_MARKERS = {"#", ".", "::"}
 
+    TOKEN_SIZE = 4
+
     getter ended : Diagnostics::SheetError? = nil
 
     def initialize(source : String, @file : String)
@@ -32,7 +34,7 @@ module Ctt::Parsing
     end
 
     def tokens : Array(Token)
-      result = [] of Token
+      result = Array(Token).new(@chars.size // TOKEN_SIZE)
       read(result)
 
       result
@@ -311,7 +313,9 @@ module Ctt::Parsing
     end
 
     private def at?(text : String) : Bool
-      text.each_char.with_index.all? { |char, offset| peek(offset) == char }
+      text.each_char_with_index { |char, offset| return false unless peek(offset) == char }
+
+      true
     end
 
     private def peek(
@@ -336,9 +340,7 @@ module Ctt::Parsing
     end
 
     private def longest_symbol : String?
-      Punctuation::LONGEST_FIRST.find do |text|
-        text.each_char.with_index.all? { |char, offset| @chars[@index + offset]? == char }
-      end
+      Punctuation::LONGEST_FIRST.find { |text| at?(text) }
     end
   end
 end
