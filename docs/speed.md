@@ -53,19 +53,20 @@ not run yet. Times vary by a third from run to run.
 
 The reference machine: i9-11900H, 8 cores / 16 threads, 32 GB.
 
-|      Run | Parse | Rules    | Inspect | Misses   | Load     | List     | Compile    | Clear    | Keyed    | Sibling | Root |
-| -------: | ----- | -------- | ------- | -------- | -------- | -------- | ---------- | -------- | -------- | ------- | ---- |
-| 26-11-02 | 4 µs  | 20 ms    | —       | —        | —        | —        | —          | —        | —        | —       | —    |
-| 26-11-15 | 7 µs  | 24 ms    | 3 ms    | 42–76 ms | 31–51 ms | 18–30 ms | —          | —        | —        | —       | —    |
-| 26-11-21 | 8 µs  | 25–32 ms | 3 ms    | 45–81 ms | 17–34 ms | 18–56 ms | —          | —        | —        | —       | —    |
-|       #2 | 7 µs  | 16–24 ms | 4 ms    | 38–66 ms | 19–32 ms | 19–46 ms | 4.9 s      | 1.4 s    | 249 ms   | —       | —    |
-|       #3 | 7 µs  | 18 ms    | 3 ms    | 36–54 ms | 13–25 ms | 21–33 ms | 150–163 ms | 7 ms     | 14–24 ms | —       | —    |
-| 26-11-23 | 7 µs  | 19 ms    | 4 ms    | 28–63 ms | 12–25 ms | 21–31 ms | 152–176 ms | 7 ms     | 14–29 ms | —       | —    |
-|       #2 | 7 µs  | 18–19 ms | 3–5 ms  | 36–63 ms | 10–26 ms | 27–31 ms | 176–178 ms | 6 ms     | 14–20 ms | —       | —    |
-| 26-11-24 | —     | —        | —       | —        | —        | —        | 208–218 ms | 8–16 ms  | 18–27 ms | 6–10 ms | —    |
-|       #2 | —     | —        | —       | —        | —        | —        | 212–216 ms | 12–16 ms | 26–30 ms | 6–7 ms  | 6 ms |
-| 26-11-25 | 7 µs  | 18 ms    | 4 ms    | 45–57 ms | 12–25 ms | 25–27 ms | 227 ms     | 8 ms     | 19 ms    | 8 ms    | 8 ms |
-|       #2 | 7 µs  | 19 ms    | 3 ms    | 33–53 ms | 11–25 ms | 26–27 ms | 217 ms     | 8 ms     | 18 ms    | 7 ms    | 7 ms |
+|      Run | Parse | Rules    | Inspect | Misses   | Load     | List     | Compile    | Clear    | Keyed    | Sibling | Root   |
+| -------: | ----- | -------- | ------- | -------- | -------- | -------- | ---------- | -------- | -------- | ------- | ------ |
+| 26-11-02 | 4 µs  | 20 ms    | —       | —        | —        | —        | —          | —        | —        | —       | —      |
+| 26-11-15 | 7 µs  | 24 ms    | 3 ms    | 42–76 ms | 31–51 ms | 18–30 ms | —          | —        | —        | —       | —      |
+| 26-11-21 | 8 µs  | 25–32 ms | 3 ms    | 45–81 ms | 17–34 ms | 18–56 ms | —          | —        | —        | —       | —      |
+|       #2 | 7 µs  | 16–24 ms | 4 ms    | 38–66 ms | 19–32 ms | 19–46 ms | 4.9 s      | 1.4 s    | 249 ms   | —       | —      |
+|       #3 | 7 µs  | 18 ms    | 3 ms    | 36–54 ms | 13–25 ms | 21–33 ms | 150–163 ms | 7 ms     | 14–24 ms | —       | —      |
+| 26-11-23 | 7 µs  | 19 ms    | 4 ms    | 28–63 ms | 12–25 ms | 21–31 ms | 152–176 ms | 7 ms     | 14–29 ms | —       | —      |
+|       #2 | 7 µs  | 18–19 ms | 3–5 ms  | 36–63 ms | 10–26 ms | 27–31 ms | 176–178 ms | 6 ms     | 14–20 ms | —       | —      |
+| 26-11-24 | —     | —        | —       | —        | —        | —        | 208–218 ms | 8–16 ms  | 18–27 ms | 6–10 ms | —      |
+|       #2 | —     | —        | —       | —        | —        | —        | 212–216 ms | 12–16 ms | 26–30 ms | 6–7 ms  | 6 ms   |
+| 26-11-25 | 7 µs  | 18 ms    | 4 ms    | 45–57 ms | 12–25 ms | 25–27 ms | 227 ms     | 8 ms     | 19 ms    | 8 ms    | 8 ms   |
+|       #2 | 7 µs  | 19 ms    | 3 ms    | 33–53 ms | 11–25 ms | 26–27 ms | 217 ms     | 8 ms     | 18 ms    | 7 ms    | 7 ms   |
+| 26-11-26 | 3 µs  | 17–19 ms | 3 ms    | 37–56 ms | 10–25 ms | 18–30 ms | 156–157 ms | 15 ms    | 23–24 ms | 7–8 ms  | 7–8 ms |
 
 ### B
 
@@ -262,6 +263,15 @@ for it; a yes-or-no `reads?` answers that now, and the reads fill one array, the
 types found only for a compound that reads. A name's kebab and camel case are
 kept once worked out, as its ID already was. Compiling took 101 to 103 ms, back
 to 11-23's, the rest within the spread.
+
+A-2026-11-26: on A, two runs of every bench, against A-2026-11-25-2, after the
+target tree and B-2026-11-26-2's compile profiling. Parsing took 3 µs a rule
+against 7 and compiling 156 to 157 ms against 217, as on B. Clearing the list
+took 15 ms against 8, and the keyed build 23 to 24 against 18, both steady over
+the two runs; Clear read 8 to 16 and 12 to 16 on A-2026-11-24 too, so it may be
+the spread, not traced. The rest sat within it: the 10,000 rules 17 to 19 ms
+against 19, the misses 37 to 56 against 33 to 53, loading 10 to 25 against 11 to
+25, the list's inspect 18 to 30 against 26 to 27.
 
 ## Still to come
 

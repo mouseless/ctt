@@ -315,7 +315,9 @@ the loaded nodes, or on a list emptied for it.
   item, its answer key brought up to date.
 - [ ] **Bench run:** `make bench`, every bench, its row and a note in
   [speed.md](docs/speed.md) against the last full run on its machine
-  (A-2026-11-25-2, B-2026-11-26-2).
+  (A-2026-11-26, B-2026-11-26-2). A-2026-11-26 read Clear at 15 ms against 8 and
+  Keyed at 23 to 24 against 18, steady over two runs while B didn't move: if
+  they still read so, trace them and improve.
 
 ## ctt: Target Rules
 
