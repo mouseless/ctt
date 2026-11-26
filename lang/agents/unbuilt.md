@@ -4,6 +4,9 @@ What isn't built yet; `cttt help language` has what is. Each part fails with
 `not-supported`, but a whole `@map`, `@target` or `@export target` warns and is
 skipped, unchecked past its first unbuilt part. Don't plan a sheet that must run
 today around any of it. No sample below, fenced as `cttl unbuilt`, runs today.
+A task needing an unbuilt part still writes it, commented out under a
+`// waits for: ...` line, as `cttt help examples` does, or as a whole `@map` or
+`@target` the run skips; what's built stays live.
 
 ## Names and schema
 

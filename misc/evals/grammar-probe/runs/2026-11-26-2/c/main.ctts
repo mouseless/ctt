@@ -1,0 +1,71 @@
+@config { source-id: "name"; }
+
+@import source {
+  schema: "../../../source.schema.json";
+  tree: "../../../model.json";
+}
+
+/* labels per locale, keyed by the locale in each file's name */
+@import source tree "../locales/locale.*.json" {
+  locales: match(1) { texts: content(); }
+}
+
+/* entity, rank and dangerous come from task E's sheet */
+@require "../rules/*";
+
+@source schema {
+  locales: locale#;
+  locale {
+    name: string;
+    texts: string#;
+  }
+  method { updater: mark?; }
+}
+
+@target schema {
+  pages: query-page*;
+  query-page { title: page-title; }
+  page-title {
+    text: string;
+    actions: button*;
+  }
+  button {
+    label: string;
+    variant: string?;
+  }
+}
+
+@layer {
+  level { theme { index: first; } }
+}
+
+@source {
+  // an entity's methods change it; queries live on non-entities, as Reports
+  type.entity > method { updater: auto; }
+}
+
+@export source tree "source.baked.json";
+
+// waits for: targets
+// @map {
+//   /* a query page per entity */
+//   :root { pages: select(type.entity); }
+//
+//   /* each updater is a button in the page title's actions */
+//   query-page page-title { actions: select(method.updater); }
+// }
+
+// waits for: targets, functions, a computed hash key
+// @target {
+//   /* theme default; base outranks it */
+//   button !theme { variant: "primary"; }
+//
+//   /* a dangerous method's button warns */
+//   button:method.dangerous { variant: "danger"; }
+//
+//   /* the name title-cased, then looked up in the locale's texts */
+//   button { label: title(attr(name)); }
+// }
+
+// waits for: targets
+// @export target tree "pages.json";

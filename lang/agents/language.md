@@ -77,7 +77,8 @@ any conflict.
   node type, `data-table--column`, never in an attribute's name. An uppercase
   letter outside backticks is `unexpected-character`, `#Order` too. A name finds
   the tree name it kebab-cases: `#order-line` finds `OrderLine`, `#orderline`
-  doesn't. Keys a run writes are camelCase: `uiRoute`.
+  doesn't; so does an entry's `#key`, `#order` finding the key `Order`, while
+  one in backticks matches exactly. Keys a run writes are camelCase: `uiRoute`.
 - A bare word is a name, never text: `path: "orders";`, `[name$="Description"]`;
   without quotes, `unquoted-text`.
 - `#order\.line` escapes a character; `` #`List<T>` `` matches exactly.
@@ -169,6 +170,7 @@ fails every matcher.
 | `aliases: append("a");`, `remove("a")` | adds at the end, takes out                 |
 | `texts: "key" "value";`                | a hash entry; a list there `type-mismatch` |
 | `copy: attr(name, "none");`            | the attribute, or the fallback             |
+| `label: attr(title, attr(name));`      | a fallback that's a call, any call         |
 | `type > * { content: "k" "v"; }`       | each entry given a key and a value         |
 | `sort-by: first(select(property#id));` | a ref to a node                            |
 
@@ -176,8 +178,8 @@ fails every matcher.
   `type > * { content: ...; }` gives the entries, not the child nodes. A nested
   rule selects from its parent's node, a block's from the node it builds.
 - A `{ ... }` on an existing child node renews it in the build phase, dropping
-  all but its ID; configure values come after; selecting the node edits it
-  instead.
+  all but its ID; configure values come after; a rule selecting the node, even
+  one built by a block in the same tier, edits it instead.
 - Commas make a list, no brackets (`bracket-list`); `auto`, `none`, `empty` and
   a call stand alone. Two strings side by side are a hash entry, never joined.
   A `'` is `unexpected-character`.
@@ -212,7 +214,7 @@ fails every matcher.
   type::label { content: "L"; }                          /* is type { label: "L"; } */
   type { names: select(> method::id); }                  /* values; a node lacking id gives none */
   type { names: remove(select(> method#delete::id)); }   /* taken out */
-  type { names: keys(attr(labels)); }                    /* a hash's keys, in order */
+  type { names: keys(attr(labels)); }                    /* a hash's keys; else call-failed */
   type { first: first(select(::methods)); }              /* ::x holding nodes gives them */
   type { last: last(select(> method)); }                 /* a list's last item */
   type { copy: attr(id of attr(first), "none"); }        /* another node's; the fallback on none */
@@ -286,8 +288,8 @@ offset, then require order and line. Built in: tier `main`, level `base`.
 
 ## Config and errors
 
-`@config { source-id: "name"; out-dir: "out"; }`; an unknown setting is
-`unknown-name`.
+`@config { source-id: "name"; target-id: "route"; out-dir: "out"; }`; an
+unknown setting is `unknown-name`.
 
 A run reports every error, at file, line and column, with its code. It stops
 after the first stage with one. `--mode production` fails warnings too. `cttt

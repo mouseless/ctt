@@ -1,0 +1,59 @@
+@config {
+  source-id: "name";
+  --app-title: "Baked";
+}
+
+@import source {
+  schema: "../../../source.schema.json";
+  tree: "../../../model.json";
+}
+
+@import source tree "../locales/locale.*.json" {
+  locales: match(1) { texts: content(); }
+}
+
+@export source tree "model.baked.json";
+
+@source schema {
+  locales: locale#;
+  type {
+    display-name: string?;
+    label: string?;
+    default-sort: ref(property)?;
+    tags: string*;
+  }
+  locale {
+    name: string;
+    texts: string#;
+    codes: string*;
+    title: string?;
+  }
+}
+
+@source {
+  type#order-line { display-name: "Order Line"; }
+  type { tags: append("domain"); }
+  locale#tr { texts: "Order" "Sipariş"; }
+  locale { title: var(--app-title); }
+
+  /* first property, then Name where a type has one */
+  type { default-sort: first(select(> property)); }
+  type.properties([name="Name"]) { default-sort: first(select(> property[name="Name"])); }
+
+}
+
+@source !derived {
+  type { label: attr(name); }
+  type[display-name] { label: attr(display-name); }
+  locale { codes: keys(attr(texts)); }
+}
+
+@layer {
+  tier { derived { index: after(main); } }
+}
+
+@source !derived {
+  /* after the domain tags are added, so they stay at the end */
+  type#order { tags: append("sales"); }
+  type#reports { tags: remove("domain"); }
+}

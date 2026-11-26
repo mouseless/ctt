@@ -1,0 +1,49 @@
+@config { source-id: "name"; }
+
+@import source {
+  schema: "../../../source.schema.json";
+  tree: "../../../model.json";
+}
+
+@source schema {
+  method { updater: mark?; }
+}
+
+@target schema {
+  query-page { title: page-title; }
+  page-title {
+    text: string;
+    actions: button*;
+  }
+  button {
+    label: string;
+    variant: string?;
+  }
+}
+
+@layer {
+  tier {
+    theme { index: after(main); }
+    danger { index: after(theme); }
+  }
+}
+
+// waits for: targets, functions
+// @map {
+//   /* each updater method of the page's type is a button in the title's actions */
+//   query-page page-title { actions: select(method.updater); }
+// }
+
+// waits for: targets, functions
+// @target {
+//   /* the label is the method name, title-cased, then localized */
+//   button { label: title(attr(id)); }
+//
+//   /* a theme's default */
+//   button !theme { variant: "primary"; }
+//
+//   /* dangerous wins over the theme */
+//   button:method.dangerous !danger { variant: "danger"; }
+// }
+
+@export source tree "model.c.json";

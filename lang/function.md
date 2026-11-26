@@ -588,6 +588,8 @@ item, none when empty, and more [fail](errors.md#too-many-values), as C#'s
 ```css
 first(split("A.B", "."))            /* "A" */
 first(attr(aliases), attr(id))      /* its first alias, or its ID without any */
+first(select(> property#name),
+      first(select(> property)))    /* the default a call too */
 ```
 
 ### `insert()`
@@ -637,7 +639,8 @@ keys ── ( ── <value> ── ) ──▶
 ```
 
 `keys(hash)` gives a [hash](collection.md#hash)'s keys, in order, as
-JavaScript's `Object.keys` does:
+JavaScript's `Object.keys` does; given anything else, it
+[fails](errors.md#call-failed):
 
 ```css
 keys(attr(texts))   /* "Order Line", "Invoice" */

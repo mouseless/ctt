@@ -292,8 +292,8 @@ later tier's block drops what an earlier tier gave.
 Its ID stays unless a key gives one: the tree's is kept, and a generated one
 comes out the same, generated again from the same place.
 
-A rule selecting the node edits it instead, and `!default` builds it only while
-it's empty:
+A rule selecting the node edits it instead, even one a block built in the same
+tier, and `!default` builds it only while it's empty:
 
 ```css
 class#order { ui-data: { title: "Order"; } }                         /* builds or renews it */

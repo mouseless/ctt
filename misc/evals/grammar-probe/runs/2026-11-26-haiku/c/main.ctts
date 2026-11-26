@@ -1,0 +1,15 @@
+@import source {
+  schema: "../../../source.schema.json";
+  tree: "../../../model.json";
+}
+
+@target schema {
+  page {
+    title: string;
+    actions: action*;
+  }
+  action {
+    label: string;
+    variant: string?;
+  }
+}

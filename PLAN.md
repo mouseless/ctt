@@ -3,7 +3,7 @@
 This week's items, in order: the target tree, before the rest of
 [ROADMAP.md](ROADMAP.md); the first is next, the rest planned when they start.
 
-**Pick up here:** ctt: Target Schemas, Closing's Grammar probe.
+**Pick up here:** ctt: Target Schemas, Closing's Bench run.
 
 ## ctt: Target Schemas
 
@@ -14,20 +14,6 @@ in place or by a schema default. No rules and no inspect yet.
 
 ### Closing
 
-- [ ] **Grammar probe:** a run per
-  [its README](misc/evals/grammar-probe/README.md), on Opus, Sonnet and Haiku,
-  its tasks first reaching the target schema and tree (B3 asking about them, C
-  going further); its gaps proposed for this item, its answer key brought up to
-  date.
-  - B3 asks four more, each valid or not, with its code: `owner: ref(page)?;`
-    in a `@target schema` (no, `source-only-attribute`); a `@target tree` with
-    no target schema (no, `missing-schema`); `@config { target-id: "route"; }`
-    (yes, target nodes found by `route`); `"locales": { "en": { "id": "tr" } }`
-    in a tree, `locales: locale#` (no, `id-mismatch`)
-  - C goes further: it declares the target schema its pages need in a
-    `@target schema` block, buttons with a label and a variant, where it
-    invented or commented one before; the run accepts it, its target rules
-    still skipped
 - [ ] **Bench run:** `make bench`, every bench, its row and a note in
   [speed.md](docs/speed.md) against the last full run on its machine
   (B-2026-11-24), the refactors between them.

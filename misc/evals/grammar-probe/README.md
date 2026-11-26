@@ -46,6 +46,12 @@ rules lose before pages matter.
 |       #5 | 40.5K |    21 | 215s | 100% | 100% |   |   |   |
 |   Son #5 | 32.9K |    15 | 180s | 100% |  93% |   |   |   |
 |   Hai #5 | 61.9K |    30 | 233s | 100% |  93% | ✗ |   |   |
+| 26-11-26 | 39.8K |    24 | 182s | 100% | 100% |   |   |   |
+|      Son | 30.8K |    19 | 127s | 100% | 100% |   |   |   |
+|      Hai | 61.1K |    33 | 220s | 100% | 100% | ✗ |   |   |
+|       #2 | 39.5K |    22 | 160s | 100% | 100% |   |   |   |
+|   Son #2 | 32.8K |    19 | 146s | 100% | 100% |   |   |   |
+|   Hai #2 | 70.1K |    33 | 245s | 100% | 100% | ✗ |   |   |
 
 | Mark  | Means                                                         |
 | ----- | ------------------------------------------------------------- |
@@ -54,7 +60,8 @@ rules lose before pages matter.
 | `Hai` | Haiku 5.5                                                     |
 | `A/E` | A until 2026-11-02, then E; its items right                   |
 | `B`   | B until 2026-11-02, B2 until 2026-11-20, then B3; items right |
-| blank | passed: C runs what's built, the rest skipped or commented;   |
+| blank | passed: C runs what's built, the rest skipped or commented,   |
+|       | from 2026-11-26 its target schema declared live;              |
 |       | F matches its reference; D fixes both bugs                    |
 | `✗`   | failed                                                        |
 | `—`   | not asked then                                                |
@@ -163,10 +170,16 @@ The model is given as plain text (as in `model.json`). The agent writes:
   27. `type !global +5 { … }`
   28. `type !global max { copy: "x" !+5; }`
   29. `type > * { content: "a" "b"; }`
+  30. `owner: ref(page)?;` in a `@target schema` block
+  31. `@target tree { "pages": [] }` with no target schema
+  32. `@config { target-id: "route"; }`
+  33. `"locales": { "en": { "id": "tr" } }` in a tree, its schema
+      `locales: locale#;` and `locale { id: string; }`
 - **C.** A sheet of its own, `c/main.ctts`, outside `rules/` so E's run stays as
   it was, for: on every query page, each updater method is a button in the
   title's actions, labelled with its name title-cased and localized, and
-  dangerous ones get variant "danger", winning over a theme-level "primary".
+  dangerous ones get variant "danger", winning over a theme-level "primary";
+  the target schema its pages need declared in a `@target schema` block.
 - **F.** Localization, in `f/main.ctts`, an entry sheet of its own outside
   `rules/`, importing the schema and the model and exporting the source tree to
   `model.baked.json` as `main.ctts` does; `locales/` holds `locale.en.json` and
@@ -241,6 +254,10 @@ rule.
 | `type !global +5`                               | no    | a global order takes an anchor, a `syntax-error`                      |
 | `!global max` holding `copy: "x" !+5;`          | no    | an order inside a global one is global too, `invalid-order`           |
 | `type > * { content: "a" "b"; }`                | yes   | `>` from a node reaches its hashes' entries too                       |
+| `ref(page)?` in a `@target schema`              | no    | a ref is the source's only, `source-only-attribute`                   |
+| `@target tree` with no target schema            | no    | a tree needs its schema, `missing-schema`                             |
+| `@config { target-id: "route"; }`               | yes   | target nodes are found by their `route`                               |
+| `"en": { "id": "tr" }` in `locales: locale#`    | no    | a hash entry's key is its ID, `id-mismatch`                           |
 
 ## Answer key for F
 
@@ -298,6 +315,9 @@ its `codes` too.
 >   note. Rough for older runs, whose harness may have differed.
 > - Total tokens of the first eight runs: 56,694, 88,685, 79,500, 71,654,
 >   74,730, 74,074, 58,857 and 66,373.
+> - From 2026-11-26, B3 asks four more, on the target schema and tree:
+>   `source-only-attribute`, `missing-schema`, `target-id` and `id-mismatch`;
+>   C declares its pages' target schema in a `@target schema` block.
 > - From 2026-11-24, B3 asks seven more: `none` as a default, `select()`
 >   keeping an entry, entries where entries go, a custom attribute, a global
 >   order without an anchor, an order inside a global one, and `> *` reaching
@@ -721,3 +741,34 @@ half live and commented its target half; Haiku found the target unbuilt and
 wrote no sheet. Haiku's E again gave every type with properties an entity.
 None declared the root's attributes in `cttl { ... }`. No transcript read a
 file outside its run folder.
+
+2026-11-26, Opus 5.5, Sonnet 5.5 and Haiku 5.5: the first run after the target
+schema and tree, B3 four items longer and C declaring its target schema. Bases:
+Opus 29,427 tokens, 2 s; Sonnet 29,411, 3 s; Haiku 29,630, 4 s. Opus: E 17,150
+net tokens, 9 tools, 40 s; B3 5,628, 2, 33 s; C 8,954, 6, 58 s; F 4,868, 3,
+33 s; D 3,235, 4, 18 s. Sonnet: E 14,288, 6, 30 s; B3 2,940, 1, 15 s; C 5,575,
+4, 29 s; F 5,196, 5, 38 s; D 2,793, 3, 15 s. Haiku: E 24,468, 10, 63 s; B3
+7,024, 1, 27 s; C 5,611, 3, 22 s; F 18,060, 12, 81 s; D 5,907, 7, 27 s. Every
+E, F and D matched its reference, and all three scored B3 33 of 33, the four
+target items too. Opus and Sonnet kept C's target schema live, Opus commenting
+its map and target rules under `waits for`, Sonnet leaving them for the run to
+skip; Haiku declared the schema but wrote no rules, live or commented. Haiku's E
+again gave every type with properties an entity. Sonnet answered F's question
+from `locale#tr::texts`, not the entry, still reading the rule off it. All
+three declared `name` on `locale` for `source-id`, Sonnet only after a
+`generated-id`. No transcript read a file outside its run folder.
+
+2026-11-26-2, Opus 5.5, Sonnet 5.5 and Haiku 5.5: a rerun after the first run's
+three gaps were fixed in the agents' docs (`keys()` on a non-hash, a call as a
+fallback, a rule editing a child node a block built), on the day's bases. Opus:
+E 16,755 net tokens, 7 tools, 37 s; B3 5,736, 2, 25 s; C 8,674, 5, 50 s; F
+4,719, 4, 29 s; D 3,592, 4, 19 s. Sonnet: E 15,672, 6, 35 s; B3 3,404, 1, 18 s;
+C 6,031, 4, 33 s; F 4,605, 5, 40 s; D 3,112, 3, 20 s. Haiku: E 33,815, 19,
+91 s; B3 11,050, 1, 44 s; C 5,120, 2, 24 s; F 14,640, 5, 62 s; D 5,428, 6,
+24 s. Every E, F and D matched its reference again, and all three scored B3 33
+of 33. Opus and Sonnet commented C's target rules under `waits for`, its schema
+live; Haiku again declared the schema and wrote no rules. Haiku's E named its
+three entities this time. Opus and Haiku both reached F's entry as ``#`Order` ``,
+in backticks, the agents' docs not saying a bare `#order` matches the key
+`Order` as a name; Opus also found `target-id` missing from the docs' `@config`
+line. No transcript read a file outside its run folder.

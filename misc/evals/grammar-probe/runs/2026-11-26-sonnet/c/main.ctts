@@ -1,0 +1,46 @@
+@config { source-id: "name"; }
+
+@import source {
+  schema: "../../../source.schema.json";
+  tree: "../../../model.json";
+}
+
+@require "../rules/base.ctts";
+
+@layer {
+  tier { theme { index: after(main); } }
+}
+
+@source schema {
+  method { updater: mark?; }
+}
+
+@target schema {
+  query-page { title: title; }
+  title { actions: button*; }
+  button {
+    label: string;
+    variant: string?;
+  }
+}
+
+@source {
+  // an updater changes an entity: every method of an entity but its delete
+  type[entity] method { updater: auto; }
+  type[entity] method#delete { updater: none; }
+}
+
+// waits for: targets, functions
+@map {
+  query-page title { actions: select(method.updater); }
+}
+
+// waits for: targets, functions
+@target {
+  page { component: query-page; }
+  button { label: title(attr(id)); }
+  button !theme { variant: "primary"; }
+  button:method.dangerous !theme +10 { variant: "danger"; }
+}
+
+@export source tree "model.c.json";

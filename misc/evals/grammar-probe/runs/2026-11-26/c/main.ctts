@@ -1,0 +1,67 @@
+@config { source-id: "name"; }
+
+@import source {
+  schema: "../../../source.schema.json";
+  tree: "../../../model.json";
+}
+
+/* entity and dangerous come from E's sheet */
+@require "../rules/base.ctts";
+
+/* each locale's texts, keyed by the file's wildcard */
+@import source tree "../locales/locale.*.json" {
+  locales: match(1) { texts: content(); }
+}
+
+@source schema {
+  locales: locale#;
+  locale {
+    name: string;
+    texts: string#;
+  }
+  method { updater: mark?; }
+}
+
+@target schema {
+  pages: query-page*;
+  query-page { title: page-title; }
+  page-title {
+    text: string;
+    actions: button*;
+  }
+  button {
+    label: string;
+    variant: string?;
+  }
+}
+
+@layer {
+  tier { theme { index: after(derived); } }
+  level { override { index: last; } }
+}
+
+@source {
+  /* every method on an entity changes it */
+  type.entity > method { updater: auto; }
+}
+
+// waits for: targets
+// @map {
+//   /* a query page per entity */
+//   :root { pages: select(type.entity); }
+//
+//   /* the title's actions: the page's type's updaters */
+//   query-page page-title { actions: select(method.updater); }
+// }
+
+// waits for: targets, functions, :method
+// @target {
+//   /* a button reads its method's name, title-cased */
+//   button { label: title(attr(name)); }
+//
+//   /* the theme's buttons are primary */
+//   button !theme { variant: "primary"; }
+//
+//   /* a dangerous method's button wins over the theme */
+//   button:method.dangerous !theme override { variant: "danger"; }
+// }

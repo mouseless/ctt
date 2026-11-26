@@ -1,0 +1,38 @@
+@layer {
+  tier { derived { index: after(main); } }
+}
+
+@source schema {
+  type { entity: entity?; }
+  entity {
+    route: string;
+    rank: number?;
+  }
+  method { dangerous: mark?; }
+  property { ui-description: mark?; }
+  parameter { ui-description: mark?; }
+}
+
+@source {
+  /* every type with properties is persisted, so an entity */
+  type.properties { entity: auto; }
+
+  /* routes are per type; no string transform exists to derive them */
+  type#customer > entity { route: "customers"; }
+  type#order > entity { route: "orders"; }
+  type#order-line > entity { route: "order-lines"; }
+
+  /* names starting with Order rank 1 */
+  type[name^="Order"] > entity { rank: 1; }
+}
+
+@source !derived {
+  /* Delete of an entity that has a rank; reads rank, so runs after it */
+  type.entity([rank]) > method[name="Delete"] { dangerous: auto; }
+}
+
+@source {
+  property[name$="Description"] { ui-description: auto; }
+  method[name="Approve"] > parameter { ui-description: auto; }
+  method[name="Cancel"] > parameter { ui-description: auto; }
+}

@@ -1,0 +1,21 @@
+@config { source-id: "name"; }
+
+@import source {
+  schema: "../../../source.schema.json";
+  tree: "../../../model.json";
+}
+
+@require "../rules/base.ctts";
+
+@target schema {
+  page {
+    title: title?;
+  }
+  title {
+    actions: button*;
+  }
+  button {
+    label: string;
+    variant: string?;
+  }
+}
