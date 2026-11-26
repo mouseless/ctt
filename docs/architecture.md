@@ -116,7 +116,10 @@ first, keyed by what its glob's wildcards matched, so a placed file is checked
 and merged as any tree file.
 
 The target loads the same way, through a `TreeInputs` of its own, from `@import
-target` and `@target schema`.
+target` and `@target schema`. Where the two trees differ, a `TreeName` decides,
+its `Source` and `Target` each answering: which attributes a schema may hold,
+which setting names the ID, whether `inspect` reads it. The rest asks it instead
+of branching on the tree.
 
 A node type holds an `Attribute` per key, as the language has it: its
 attribute type (a data type, a mark, a node type or a ref), its collection
@@ -237,7 +240,7 @@ spec's order; the rest is what any language's tool needs:
 | Folder          | Holds                                                 |
 | --------------- | ----------------------------------------------------- |
 | `sheets/`       | the sheets in require order, search paths, names      |
-| `trees/`        | the trees, their nodes and IDs, the tree checks       |
+| `trees/`        | the trees, their names, nodes and IDs, the checks     |
 | `schemas/`      | the schema, node types, schema blocks and files       |
 | `attributes/`   | values and marks, and what an attribute takes         |
 | `extensions/`   | child nodes                                           |

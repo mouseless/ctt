@@ -3,7 +3,8 @@
 This week's items, in order: the target tree, before the rest of
 [ROADMAP.md](ROADMAP.md); the first is next, the rest planned when they start.
 
-**Pick up here:** ctt: Map Rules, its first task.
+**Pick up here:** ctt: Map Rules, its first task. No grammar probe at this
+parking: nothing a task reaches changed since 2026-11-26-2's run.
 
 ## ctt: Map Rules
 
