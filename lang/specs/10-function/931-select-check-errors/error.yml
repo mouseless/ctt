@@ -4,7 +4,7 @@ expected:
   message: "'note' takes a string, not a child"
 - code: type-mismatch
   line: 23
-  message: "'targets' takes a child, not a string"
+  message: "'pointers' takes a child, not a string"
 - code: fill-outside-map
   line: 24
   message: "'children' builds its children; select() gives existing ones"
@@ -19,7 +19,7 @@ expected:
   message: "'texts' takes hash entries, not a list"
 - code: type-mismatch
   line: 28
-  message: "'targets' takes a child, not a string"
+  message: "'pointers' takes a child, not a string"
 - code: type-mismatch
   line: 29
-  message: "'targets' takes a child, not a string"
+  message: "'pointers' takes a child, not a string"

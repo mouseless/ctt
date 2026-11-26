@@ -6,7 +6,7 @@
   parent {
     id: string;
     children: child*;
-    targets: ref(child)*;
+    pointers: ref(child)*;
   }
 
   child {
@@ -24,12 +24,12 @@
     {
       "id": "Emptied",
       "children": [{ "id": "Only" }],
-      "targets": ["Emptied/Only"]
+      "pointers": ["Emptied/Only"]
     },
     {
       "id": "Pruned",
       "children": [{ "id": "Only" }],
-      "targets": ["Pruned/Only"]
+      "pointers": ["Pruned/Only"]
     },
     {
       "id": "Listed",
@@ -39,13 +39,13 @@
 }
 
 @source {
-  parent#added { targets: select(child.marked); }   /* B, C */
+  parent#added { pointers: select(child.marked); }   /* B, C */
 
-  parent#added { targets: select(child); }   /* A joins; B and C are kept once */
+  parent#added { pointers: select(child); }   /* A joins; B and C are kept once */
 
-  parent#emptied { targets: empty; }
+  parent#emptied { pointers: empty; }
 
   parent#pruned { children: empty; }   /* takes its last item's node out, so the list stays, empty */
 
-  parent#listed { targets: select(child#c, child#a); }   /* tree order: A, then C */
+  parent#listed { pointers: select(child#c, child#a); }   /* tree order: A, then C */
 }

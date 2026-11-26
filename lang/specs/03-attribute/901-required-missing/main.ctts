@@ -1,5 +1,7 @@
 /* CASE: A required attribute without a value at the end fails; inspect shows why. */
 
+/* NOTE: no target twin on purpose; the target's required values go through the same check. */
+
 @import source schema "./source.schema.json";
 
 @source schema {

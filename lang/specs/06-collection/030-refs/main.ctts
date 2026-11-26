@@ -5,7 +5,7 @@
 
   parent {
     id: string;
-    targets: ref(parent)*;
+    pointers: ref(parent)*;
     marked: mark?;
     to-marked: mark?;
     to-named: mark?;
@@ -16,13 +16,13 @@
   "parents": [
     { "id": "Marked", "marked": true },
     { "id": "Plain" },
-    { "id": "ToBoth", "targets": ["Plain", "Marked", "Plain"] },
-    { "id": "ToPlain", "targets": ["Plain", "Missing"] }
+    { "id": "ToBoth", "pointers": ["Plain", "Marked", "Plain"] },
+    { "id": "ToPlain", "pointers": ["Plain", "Missing"] }
   ]
 }
 
 @source {
-  parent[targets.marked] { to-marked: auto; }   /* one item is marked */
+  parent[pointers.marked] { to-marked: auto; }   /* one item is marked */
 
-  parent[targets#plain] { to-named: auto; }   /* one item is Plain */
+  parent[pointers#plain] { to-named: auto; }   /* one item is Plain */
 }

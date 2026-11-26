@@ -1,5 +1,7 @@
 /* CASE: Any sheet exports the tree as its rules left it. */
 
+/* NOTE: no written file here: a case can't see one; tool/spec/cli/run_spec.cr reads it back. */
+
 @require "./sheets/exports";
 
 @import source schema "../../source.schema.json";

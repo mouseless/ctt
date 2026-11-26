@@ -407,6 +407,26 @@ node with:
 class#order { tags: "new"; }
 ```
 
+## `id-mismatch`
+
+A tree's hash entry holding an ID other than its key: in a hash of child nodes,
+the key is the node's ID ([Collection](collection.md#child-nodes)).
+
+```css
+@source tree { "locales": { "en": { "id": "tr" } } }
+```
+
+```text
+main.ctts:1:14: error: 'locales' entry 'en' holds the ID 'tr'; its key is its ID [id-mismatch]
+```
+
+Leave the ID out of the entry, or give it the key:
+
+```css
+@source tree { "locales": { "en": {} } }
+@source tree { "locales": { "en": { "id": "en" } } }
+```
+
 ## `invalid-order`
 
 An order whose names don't fit once the layers are known: two tiers, two

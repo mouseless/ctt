@@ -5,12 +5,12 @@
 @source tree {
   "parents": [
     { "id": "Marked", "marked": true },
-    { "id": "ToMarked", "target": "Marked", "targets": ["Marked"] }
+    { "id": "ToMarked", "pointer": "Marked", "pointers": ["Marked"] }
   ]
 }
 
 @source {
-  parent[target.marked] { to-marked: auto; }
+  parent[pointer.marked] { to-marked: auto; }
 
-  parent[targets.marked] { list-to-marked: auto; }
+  parent[pointers.marked] { list-to-marked: auto; }
 }

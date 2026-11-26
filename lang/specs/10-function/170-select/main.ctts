@@ -7,7 +7,7 @@
   parent {
     id: string;
     children: child*;
-    targets: ref(child)*;
+    pointers: ref(child)*;
   }
 
   child {
@@ -30,10 +30,10 @@
     > child#a { peer: first(select(& > child#b)); }   /* & is P: A's peer is B */
   }
 
-  parent { targets: select(child.marked); }   /* none marked yet */
+  parent { pointers: select(child.marked); }   /* none marked yet */
 
   child#b { peer: first(select(:root child#a)); }          /* a search from the top */
   child#a { other: first(select(:root[ready] child#b)); }  /* from the top, testing it */
 
-  child#a { marked: auto; }   /* too late for targets, and no warning */
+  child#a { marked: auto; }   /* too late for pointers, and no warning */
 }

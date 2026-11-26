@@ -5,8 +5,8 @@
 
   parent {
     id: string;
-    target: ref(parent)?;
-    targets: ref(parent)*;
+    pointer: ref(parent)?;
+    pointers: ref(parent)*;
     children: child*;
     reached: mark?;
     reached-any: mark?;
@@ -29,19 +29,19 @@
     },
     { "id": "Second" },
     { "id": "Third" },
-    { "id": "Single", "target": "First" },
-    { "id": "Many", "targets": ["Second", "Third"] }
+    { "id": "Single", "pointer": "First" },
+    { "id": "Many", "pointers": ["Second", "Third"] }
   ]
 }
 
 @source {
-  parent#single::target -> parent { reached: auto; }
+  parent#single::pointer -> parent { reached: auto; }
 
-  parent#single::target -> * { reached-any: auto; }   /* `*` lands on any type */
+  parent#single::pointer -> * { reached-any: auto; }   /* `*` lands on any type */
 
-  parent#many::targets -> parent { reached-from-list: auto; }   /* each item */
+  parent#many::pointers -> parent { reached-from-list: auto; }   /* each item */
 
-  parent#many::targets -> parent#third { picked: auto; }   /* the compound selector tests where it lands */
+  parent#many::pointers -> parent#third { picked: auto; }   /* the compound selector tests where it lands */
 
   parent#single parent !optional { walked: auto; }   /* a space never walks a ref */
 

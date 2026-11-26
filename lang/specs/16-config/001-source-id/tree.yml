@@ -8,7 +8,7 @@ expected:
       copy: plain
       key: Named
     - name: Pointing
-      target: Named
+      pointer: Named
       id: given
       copy: given
       key: Pointing

@@ -1,51 +1,51 @@
 expected:
 - code: syntax-error
   file: main.ctts
-  line: 8
+  line: 10
   message: "expected ':', found 'true'"
 - code: syntax-error
   file: main.ctts
-  line: 9
+  line: 11
   message: expected whitespace after ':'
 - code: syntax-error
   file: main.ctts
-  line: 10
+  line: 12
   message: "expected ';' before '}'"
 - code: unknown-name
   file: main.ctts
-  line: 13
+  line: 15
   message: "unknown at-rule '@component'"
 - code: unknown-name
   file: main.ctts
-  line: 17
+  line: 19
   message: "unknown at-rule '@sorce'; did you mean '@source'?"
 - code: unknown-name
   file: main.ctts
-  line: 21
+  line: 23
   message: "unknown at-rule '@charset'"
 - code: unknown-name
   file: main.ctts
-  line: 23
+  line: 25
   message: "unknown at-rule '@foo'"
 - code: syntax-error
   file: main.ctts
-  line: 25
+  line: 27
   message: "expected ';', found '\"again\"'"
 - code: syntax-error
   file: main.ctts
-  line: 27
+  line: 29
   message: expected a tree as JSON, found 'nodes'
 - code: syntax-error
   file: main.ctts
-  line: 29
+  line: 31
   message: "expected an at-rule (@require, @config, @layer, @import, @source, @map, @target, @export), found 'parent'"
 - code: missing-file
   file: main.ctts
-  line: 3
+  line: 5
   message: no file './missing'
 - code: missing-file
   file: main.ctts
-  line: 4
+  line: 6
   message: no file 'acme/missing' in the search paths
 - code: syntax-error
   file: sheets/errors.ctts

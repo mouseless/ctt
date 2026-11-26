@@ -1,4 +1,6 @@
 /* CASE: Each unclosed `{` fails where it opens, in line order. */
 
+/* NOTE: no twin on purpose; one parser reads this syntax for every tree and kind. */
+
 @source {
   parent { flag: true;

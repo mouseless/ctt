@@ -7,12 +7,12 @@
     name: string?;
     texts: string#;
     codes: string*;
-    target: ref(child)?;
+    pointer: ref(child)?;
   }
 }
 
 @source {
-  parent { target: first(select(child), select(child), select(child)); }
+  parent { pointer: first(select(child), select(child), select(child)); }
   parent { codes: keys(attr(texts), attr(texts)); }
   parent { codes: keys(attr(name)); }   /* keys() takes a hash */
   parent { codes: keys("x"); }          /* a literal too */

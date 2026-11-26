@@ -193,7 +193,7 @@ nodes           ::= node ( "," node )* ;
    node's attribute reads as an empty node. `!default` and the order go before
    '{'; `!default` builds it only if the attribute is still empty. A JSON
    object, or a call giving one, builds a node as the tree reads JSON. */
-node            ::= [ key ] [ NAME ] [ DEFAULT ] [ order ] block | key NAME ;
+node            ::= [ key ] [ NAME ] [ DEFAULT ] [ order ] block | key [ NAME ] | NAME ;
 key             ::= STRING | call ;
 
 /* Selectors */

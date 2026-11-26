@@ -6,8 +6,8 @@
   parent {
     id: string;
     children: child*;
-    target: ref(child)?;
-    targets: ref(child)*;
+    pointer: ref(child)?;
+    pointers: ref(child)*;
   }
 
   child { id: string; }
@@ -15,7 +15,7 @@
 
 @source tree {
   "parents": [
-    { "id": "P", "children": [{ "id": "C" }], "target": "Q", "targets": ["Q", "P/C"] },
+    { "id": "P", "children": [{ "id": "C" }], "pointer": "Q", "pointers": ["Q", "P/C"] },
     { "id": "Q" }
   ]
 }

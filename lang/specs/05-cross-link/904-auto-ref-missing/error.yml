@@ -3,4 +3,4 @@ expected:
   file: main.ctts
   line: 21
   severity: error
-  message: "parent 'Asked' is missing 'target', but this rule requires it"
+  message: "parent 'Asked' is missing 'pointer', but this rule requires it"

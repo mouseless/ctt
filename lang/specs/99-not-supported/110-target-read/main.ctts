@@ -1,4 +1,4 @@
-/* CASE: A target's rules and export are skipped. */
+/* CASE: A target's rules and export, at-rule or block, are skipped. */
 
 @import source schema "../../source.schema.json";
 
@@ -12,4 +12,8 @@
 
 @export target tree {
   page { file: concat("pages/", attr(id), ".json"); }
+}
+
+@export {
+  target tree "pages.json";
 }

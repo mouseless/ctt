@@ -2,8 +2,8 @@
 
 > [!WARNING]
 >
-> Not built yet: the target tree's export, schema exports, and a tree's export
-> rules (`file`).
+> Not built yet: the target tree's export, skipped with a warning, schema
+> exports, and a tree's export rules (`file`).
 
 `@export` writes a tree's schema and data, mirroring [`@import`](import.md): a
 schema to a path or with options, and a tree to a path or by rules giving its

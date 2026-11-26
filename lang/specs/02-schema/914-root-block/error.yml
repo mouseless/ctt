@@ -1,4 +1,4 @@
 expected:
   code: syntax-error
-  line: 4
+  line: 6
   message: "'cttl' is the root: its attributes go at the block's top level"

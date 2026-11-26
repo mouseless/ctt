@@ -1,4 +1,6 @@
 /* CASE: Unbuilt schema file types, enums, unions and families fail. */
 
+/* NOTE: no twin on purpose; one parser reads this syntax for every tree and kind. */
+
 @import source schema "./source.schema.json";
 @import target schema "./target.schema.json";

@@ -306,6 +306,20 @@ offset can't go past `absolutemax` or before `absolutemin`, an
 > [warns](errors.md#reads-later) at the selector. Any other order between two
 > rules says which runs first, and never warns, but for that build.
 >
+> A later write warns only on a node type the rule can match:
+>
+> ```css
+> /* warn: they read other's marked */
+> other.marked { seen: auto; }
+> .marked { seen: auto; }         /* naming no type, other's too */
+>
+> /* doesn't warn: other's marked isn't parent's */
+> parent.marked { seen: auto; }
+>
+> /* the later write */
+> other { marked: auto; }
+> ```
+>
 > Nor does a rule see its own writes: it tests every node it may hit before it
 > writes to any.
 

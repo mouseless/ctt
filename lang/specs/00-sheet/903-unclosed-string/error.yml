@@ -1,9 +1,9 @@
 expected:
 - code: syntax-error
-  line: 6
+  line: 8
   column: 16
   message: "expected ':', found 'boolean'"
 - code: syntax-error
-  line: 7
+  line: 9
   column: 17
   message: "unclosed string"

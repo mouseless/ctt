@@ -1,10 +1,10 @@
 expected:
 - code: unquoted-text
-  line: 4
+  line: 6
   message: "expected a value, found 'id'; quote text, as in \"id\""
 - code: type-mismatch
-  line: 5
+  line: 7
   message: "'out-dir' takes a string, not a number"
 - code: type-mismatch
-  line: 6
+  line: 8
   message: "'source-id' takes a string, not a boolean"

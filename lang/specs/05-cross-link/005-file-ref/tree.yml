@@ -5,7 +5,7 @@ expected:
     - id: Marked
       marked: true
     - id: ToMarked
-      target: Marked
-      targets: [Marked]
+      pointer: Marked
+      pointers: [Marked]
       toMarked: true
       listToMarked: true

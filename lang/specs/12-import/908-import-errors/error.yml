@@ -1,41 +1,41 @@
 expected:
 - code: syntax-error
   file: main.ctts
-  line: 3
+  line: 5
   message: "expected 'source' or 'target', found 'sorce'"
 - code: syntax-error
   file: main.ctts
-  line: 4
+  line: 6
   message: "expected 'source' or 'target', found 'targt'"
 - code: syntax-error
   file: main.ctts
-  line: 7
+  line: 9
   message: "expected 'schema' or 'tree', found 'scheme'"
 - code: syntax-error
   file: main.ctts
-  line: 11
+  line: 13
   message: "expected 'schema' or 'tree', found 'scheme'"
 - code: syntax-error
   file: main.ctts
-  line: 15
+  line: 17
   message: "expected '(' right after 'content', found a space"
 - code: syntax-error
   file: main.ctts
-  line: 16
+  line: 18
   message: "expected 'content()' or 'match()', found '\"fixed\"'"
 - code: syntax-error
   file: main.ctts
-  line: 20
+  line: 22
   message: "expected '(' right after 'match', found a space"
 - code: syntax-error
   file: main.ctts
-  line: 26
+  line: 28
   message: "an attribute name joins its words with one '-', not '--'"
 - code: syntax-error
   file: main.ctts
-  line: 29
+  line: 31
   message: "a schema import takes no block"
 - code: syntax-error
   file: main.ctts
-  line: 34
+  line: 36
   message: "expected ';', found end of file"

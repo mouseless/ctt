@@ -8,9 +8,9 @@ expected:
         id: n
       toBox: Marked/n
     - id: ToMarked
-      target: Marked
+      pointer: Marked
       toMarked: true
     - id: ToOther
-      target: ToMarked
+      pointer: ToMarked
       toNamed: true
     - id: ToNothing

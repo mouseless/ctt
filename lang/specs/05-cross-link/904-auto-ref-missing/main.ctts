@@ -5,19 +5,19 @@
 
   parent {
     id: string;
-    target: ref(parent)?;
+    pointer: ref(parent)?;
   }
 }
 
 @source tree {
   "parents": [
-    { "id": "Given", "target": "Given" },
+    { "id": "Given", "pointer": "Given" },
     { "id": "Asked" }
   ]
 }
 
 @source {
   parent {
-    target: auto;
+    pointer: auto;
   }
 }

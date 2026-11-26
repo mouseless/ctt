@@ -5,16 +5,16 @@
 
   parent {
     id: string;
-    target: ref(parent)?;
+    pointer: ref(parent)?;
   }
 }
 
 @source {
   parent {
-    target: empty;
+    pointer: empty;
   }
 
   parent {
-    target: "Other";
+    pointer: "Other";
   }
 }

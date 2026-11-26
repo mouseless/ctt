@@ -175,7 +175,7 @@ module Ctt::Functions
 
       nodes.concat(result.nodes)
       given = result.value || next
-      spread = given.as_a? if argument.kind.call?
+      spread = (given.as_a? || given.as_h?.try(&.values)) if argument.kind.call?
       spread ? values.concat(spread) : values << given
     end
 

@@ -83,11 +83,14 @@ a list keeping them in order and a hash keying each:
 
 `*` makes a list, none or more.
 
-A list's last write wins, as a single value's does ([Layer](layer.md)): a rule's
-values replace it, in the order written, a value given twice kept twice, as a
-list is a list, not a set. [`append()`](function.md#append) adds values at the
-end instead, [`remove()`](function.md#remove) takes every match out, and `empty`
-empties the list.
+A list of values' last write wins, as a single value's does ([Layer](layer.md)):
+a rule's values replace it, in the order written, a value given twice kept
+twice, as a list is a list, not a set. [`append()`](function.md#append) adds
+values at the end instead, [`remove()`](function.md#remove) takes every match
+out, and `empty` empties the list.
+
+A list of [child nodes](#child-nodes) or [references](#references) is a map
+instead, keyed by ID: a rule's write adds to it, never replacing it.
 
 ```css
 @source {
@@ -136,8 +139,19 @@ A text alone is no entry: a hash takes entries, and any other attribute
 call [fails](errors.md#call-failed), none included.
 
 A selector reaches an entry by its key, `::texts > #greeting`
-([Selector](selector.md#pseudo-nodes)). [`attr()`](function.md#attr) gives a
-hash's values, in order, and [`keys()`](function.md#keys) its keys.
+([Selector](selector.md#pseudo-nodes)), and [`keys()`](function.md#keys) gives a
+hash's keys.
+
+A hash, read by [`attr()`](function.md#attr), [`var()`](function.md#var) or a
+[`select()`](function.md#select) ending on its entries, reads as itself where a
+hash goes, and as its values, in order, where a list goes, in
+[`append()`](function.md#append) and [`remove()`](function.md#remove) too:
+
+```css
+join(attr(texts), ", ")                         /* "Ligne, Facture" */
+class { names: var(--texts); }                  /* the hash's values, as names: string* */
+class { names: remove(select(::texts > *)); }   /* takes its values out */
+```
 
 A hash entry reads as itself where a hash entry goes, and as its value where a
 value goes; [`key()`](function.md#key) and [`value()`](function.md#value) give
@@ -209,11 +223,11 @@ values takes a call's values, and one giving none makes none:
 class#order { tags: split("new.sale", "."); }   /* adds new and sale */
 ```
 
-A key the list holds renews that entry, as a block
-[renews](declaration.md#a-single-child-node) a single child node, one given
-twice in a declaration too. A key goes only to a node type declaring an ID,
-[never](errors.md#generated-id) one whose IDs are all generated, and an ID
-inside a block is an [error](errors.md#id-edited).
+A rule's write adds entries to the list, never replacing it. A key the list
+holds renews that entry, as a block [renews](declaration.md#a-single-child-node)
+a single child node, one given twice in a declaration too. A key goes only to a
+node type declaring an ID, [never](errors.md#generated-id) one whose IDs are all
+generated, and an ID inside a block is an [error](errors.md#id-edited).
 
 A node's children each have their own ID, across all its attributes, as an HTML
 page's `id`s do, so a ref ID names one node: a key another attribute's child
@@ -257,7 +271,9 @@ class#order {
 ```
 
 A tree's hash, too, keys only a node type declaring an ID; on one declaring
-none, its keys are [`generated-id`](errors.md#generated-id).
+none, its keys are [`generated-id`](errors.md#generated-id). An entry may hold
+its key as its ID too, but another ID is an [error](errors.md#id-mismatch): the
+key is the ID.
 
 ## References
 
@@ -273,6 +289,9 @@ class[interfaces#i-enumerable] { enumerable: auto; }   /* one of them is IEnumer
 class#order { interfaces: select(class.entity); }      /* Entity, Auditable */
 class#order { interfaces: select(class.base); }        /* Base joins: Entity, Auditable, Base */
 ```
+
+A rule's write adds the nodes it names to the list, each once, never replacing
+it, as `Base` joins above; `empty` clears it.
 
 The run drops a ref naming no node, as if it were `none`; a list drops only the
 item, and stays, empty if that was its last.

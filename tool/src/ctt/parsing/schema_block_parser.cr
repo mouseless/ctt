@@ -112,6 +112,9 @@ module Ctt::Parsing
     private def parse_ref : Syntax::RefType
       ref = cursor.advance
       node_type = cursor.parenthesized(ref.text) { @parsers.token.name }
+      if UNBUILT_TYPES.includes?(node_type.text)
+        raise Diagnostics::NotSupportedError.new(ref.position, "#{ref.text}(#{node_type.text})")
+      end
 
       Syntax::RefType.new(node_type.text, ref.position, node_type.position)
     end

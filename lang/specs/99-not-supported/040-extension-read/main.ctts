@@ -1,5 +1,7 @@
 /* CASE: `node` and `any` aren't built yet. */
 
+/* NOTE: no twin on purpose; one parser reads this syntax for every tree and kind. */
+
 @import source schema "../../source.schema.json";
 @import target schema "../../target.schema.json";
 

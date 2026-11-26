@@ -2,8 +2,8 @@ expected:
 - code: wrong-node-type
   file: main.ctts
   line: 16
-  message: "'target' takes a child, not parent 'Q'"
+  message: "'pointer' takes a child, not parent 'Q'"
 - code: wrong-node-type
   file: main.ctts
   line: 16
-  message: "'targets' takes a child, not parent 'Q'"
+  message: "'pointers' takes a child, not parent 'Q'"

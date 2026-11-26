@@ -5,7 +5,7 @@
 
   parent {
     id: string;
-    target: ref(parent)?;
+    pointer: ref(parent)?;
     flag: boolean?;
     child: child?;
     to-flagged: mark?;
@@ -20,15 +20,15 @@
   "parents": [
     { "id": "Flagged", "flag": true, "child": { "path": "match" } },
     { "id": "Plain", "child": { "path": "other" } },
-    { "id": "ToFlagged", "target": "Flagged" },
-    { "id": "ToPlain", "target": "Plain" }
+    { "id": "ToFlagged", "pointer": "Flagged" },
+    { "id": "ToPlain", "pointer": "Plain" }
   ]
 }
 
 @source {
-  parent[target[flag]] { to-flagged: auto; }   /* brackets nest */
+  parent[pointer[flag]] { to-flagged: auto; }   /* brackets nest */
 
-  parent:attr(target :attr(flag)) { long-form: auto; }   /* the long form says the same */
+  parent:attr(pointer :attr(flag)) { long-form: auto; }   /* the long form says the same */
 
-  parent[target.child([path="match"])] { to-matching-child: auto; }   /* its child node passes */
+  parent[pointer.child([path="match"])] { to-matching-child: auto; }   /* its child node passes */
 }

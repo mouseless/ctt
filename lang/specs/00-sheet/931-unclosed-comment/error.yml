@@ -1,9 +1,9 @@
 expected:
 - code: syntax-error
-  line: 6
+  line: 8
   column: 17
   message: "expected ':', found 'true'"
 - code: syntax-error
-  line: 7
+  line: 9
   column: 12
   message: "unclosed comment"

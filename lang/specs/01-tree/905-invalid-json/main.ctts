@@ -1,6 +1,15 @@
-/* CASE: A tree written in place is strict JSON. */
+/* CASE: A tree written in place is strict JSON, numbers in range. */
 
+/* NOTE: no twin on purpose; one parser reads this syntax for every tree and kind. */
+
+@import source schema "../../source.schema.json";
 @import target schema "../../target.schema.json";
+
+@source tree {
+  "parents": [
+    { "id": "Big", "rank": 99999999999999999999999 }
+  ]
+}
 
 @target tree {
   "outers": [

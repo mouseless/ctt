@@ -1,0 +1,14 @@
+{
+  "properties": {
+    "parents": { "type": "array", "items": { "$ref": "#/$defs/Parent" } }
+  },
+  "$defs": {
+    "Parent": {
+      "properties": {
+        "id": { "type": "string" },
+        "owner": { "$ref": "#/$defs/$Ref" }
+      }
+    },
+    "$Ref": { "description": "the language's ref, defined for other tools" }
+  }
+}

@@ -9,17 +9,17 @@ expected:
         marked: true
       - id: C
         marked: true
-      targets: [Added/B, Added/C, Added/A]
+      pointers: [Added/B, Added/C, Added/A]
     - id: Emptied
       children:
       - id: Only
-      targets: []
+      pointers: []
     - id: Pruned
       children: []
-      targets: []
+      pointers: []
     - id: Listed
       children:
       - id: A
       - id: B
       - id: C
-      targets: [Listed/A, Listed/C]
+      pointers: [Listed/A, Listed/C]

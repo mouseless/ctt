@@ -262,7 +262,10 @@ lang/specs/00-sheet/902-unclosed-rule/
   schema, tree and import), so coverage spreads across them rather than staying
   on the source for being built first (`12-import/908-import-errors`). This
   holds while one parser reads that syntax for all of them; a parser split per
-  tree or kind brings back a case for each.
+  tree or kind brings back a case for each. A case left without a twin on
+  purpose, for this or because a tree check runs the same code for both trees,
+  says so in a line below its CASE line, a blank line between: `/* NOTE: no twin
+  on purpose; one parser reads this syntax for every tree and kind. */`.
 - A new check melts into the existing case about its concept: a line in its
   sheet with a side note, its data and its expectation, the CASE line widened to
   mean it, in about as many words. A new case only when no case is about that

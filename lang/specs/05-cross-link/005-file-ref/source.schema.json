@@ -6,8 +6,8 @@
     "Parent": {
       "properties": {
         "id": { "type": "string" },
-        "target": { "$ref": "#/$defs/$Ref", "$type": "Parent" },
-        "targets": { "type": "array", "items": { "$ref": "#/$defs/$Ref", "$type": "Parent" } },
+        "pointer": { "$ref": "#/$defs/$Ref", "$type": "Parent" },
+        "pointers": { "type": "array", "items": { "$ref": "#/$defs/$Ref", "$type": "Parent" } },
         "marked": { "$ref": "#/$defs/$Mark" },
         "toMarked": { "$ref": "#/$defs/$Mark" },
         "listToMarked": { "$ref": "#/$defs/$Mark" }

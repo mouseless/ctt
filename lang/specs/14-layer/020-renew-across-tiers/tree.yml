@@ -1,0 +1,7 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: Renewed
+      child:
+        second: derived

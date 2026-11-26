@@ -28,12 +28,12 @@
         - standing: true
           action: remove
           result: unchanged
-- command: cttt inspect source 'parent#bare::target'
+- command: cttt inspect source 'parent#bare::pointer'
   expected:
   - nodes:
     - node: Bare
       names:
-      - name: target
+      - name: pointer
         history:
         - standing: true
           action: remove

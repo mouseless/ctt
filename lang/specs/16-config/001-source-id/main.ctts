@@ -12,7 +12,7 @@
   parent {
     name: string;
     id: string?;
-    target: ref(parent)?;
+    pointer: ref(parent)?;
     flag: boolean?;
     copy: string?;
     key: string?;
@@ -22,14 +22,14 @@
 @source tree {
   "parents": [
     { "name": "Named", "id": "plain" },
-    { "name": "Pointing", "target": "Named" }
+    { "name": "Pointing", "pointer": "Named" }
   ]
 }
 
 @source {
   parent#named { flag: true; }   /* `#` finds a node by its name */
 
-  parent[target#named] { id: "given"; }   /* `id` is any attribute now */
+  parent[pointer#named] { id: "given"; }   /* `id` is any attribute now */
 
   parent { copy: attr(id, "none"); }      /* so attr(id) reads it, not the ID */
   parent { key: key(content()); }         /* while key() gives the ID */

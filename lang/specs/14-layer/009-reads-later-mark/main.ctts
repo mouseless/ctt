@@ -8,7 +8,7 @@
     unmarked: mark?;
     reader: mark?;
     other-reader: mark?;
-    target: ref(parent)?;
+    pointer: ref(parent)?;
     first: mark?;
     second: mark?;
     third: mark?;
@@ -25,7 +25,7 @@
 @source {
   parent.marked !optional { reader: auto; }   /* never sees the mark below */
 
-  parent { target: first(select(parent.marked)); }   /* a select() never warns */
+  parent { pointer: first(select(parent.marked)); }   /* a select() never warns */
 
   parent { marked: auto; }
 

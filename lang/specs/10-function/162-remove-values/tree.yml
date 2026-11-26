@@ -5,3 +5,8 @@ expected:
     - id: Listed
       aliases: [c]
       children: []
+    - id: Entries
+      aliases: [y]
+      texts:
+        k: x
+      children: []

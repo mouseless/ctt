@@ -74,8 +74,8 @@ attribute: under `source-id: "name"`, the ID is `[name="Order"]` and
 `attr(name)`, while `id` is any other attribute.
 
 Where a node's type declares ID, the tree or the rule building the node gives
-it; it must be a [string](errors.md#invalid-type), and it's
-[read-only](errors.md#id-edited).
+it; it must be a [string](errors.md#type-mismatch), as the type must
+[declare](errors.md#invalid-type) it, and it's [read-only](errors.md#id-edited).
 
 Any other node gets a generated ID: on a node type not declaring ID, or where a
 node has none, even if the schema requires it, which a generated one fills, or

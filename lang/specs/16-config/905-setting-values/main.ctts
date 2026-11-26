@@ -1,5 +1,7 @@
 /* CASE: Every setting takes a string, quoted as text always is. */
 
+/* NOTE: no twin on purpose; one parser reads this syntax for every tree and kind. */
+
 @config {
   target-id: id;
   out-dir: 5;

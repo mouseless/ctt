@@ -7,7 +7,7 @@
     id: string;
     children: child*;
     others: other*;
-    targets: ref(child)*;
+    pointers: ref(child)*;
     mixed: ref(child)*;
   }
 
@@ -27,7 +27,7 @@
 }
 
 @source {
-  parent { targets: select(other); }
+  parent { pointers: select(other); }
 
   parent { mixed: select(*); }   /* A is a child, X isn't */
 }

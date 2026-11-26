@@ -2,9 +2,11 @@ module Ctt::Trees
   class TreeIdCheck
     record Duplicate, attribute : String, id : String, holder : String?
     record Keyless, node_type : String, key : String
+    record Mismatch, attribute : String, key : String, id : String
 
     getter found = [] of Duplicate
     getter keyless = [] of Keyless
+    getter mismatches = [] of Mismatch
 
     def initialize(@schema : Schemas::Schema)
     end
@@ -42,9 +44,19 @@ module Ctt::Trees
     end
 
     private def keyed(attribute : Attributes::Attribute, value : JSON::Any, child : Schemas::NodeType) : Nil
-      return if child.id_attribute_key || !attribute.collection.hash?
+      return unless attribute.collection.hash?
 
-      value.as_h?.try &.each_key { |key| keyless << Keyless.new(child.name.naming.kebab, key) }
+      entries = value.as_h? || return
+      unless child.id_attribute_key
+        entries.each_key { |key| keyless << Keyless.new(child.name.naming.kebab, key) }
+
+        return
+      end
+
+      entries.each do |key, item|
+        id = item.as_h?.try { |node| child.given_id(node) } || next
+        mismatches << Mismatch.new(attribute.key.naming.kebab, key, id) unless id == key
+      end
     end
 
     private def held(

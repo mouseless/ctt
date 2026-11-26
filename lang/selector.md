@@ -469,6 +469,15 @@ An entry holds a value, not attributes, so a rule's declarations skip it, as
 they skip a node lacking the attribute. A hash of child nodes holds nodes,
 addressed as a list of them is: `class::badges > #new`.
 
+A rule naming the hash is checked before the run, as any rule is. One not naming
+it waits for the run, since `#y` may be a child node or an entry, and only the
+tree says which:
+
+```css
+parent::texts > #y { content: "v"; }   /* type-mismatch before the run: an entry takes a key and a value */
+parent > #y { content: "v"; }          /* fits a child node y; a type-mismatch only if y is an entry */
+```
+
 Positions count within their list, as CSS counts an element among its siblings,
 but one list at a time, as a node may hold several. On a node, it's the place
 the node holds in its owner's list; in `::x(...)`, a list's positions, values

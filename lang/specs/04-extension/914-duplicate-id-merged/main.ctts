@@ -1,5 +1,7 @@
 /* CASE: Merged trees can't hold two child nodes with one ID either. */
 
+/* NOTE: no target twin on purpose; the target's IDs go through the same check. */
+
 @source schema {
   parents: parent*;
 

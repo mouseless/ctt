@@ -1,0 +1,5 @@
+expected:
+  code: id-mismatch
+  file: main.ctts
+  line: 14
+  message: "'locales' entry 'tr' holds the ID 'fr'; its key is its ID"

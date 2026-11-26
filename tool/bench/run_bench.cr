@@ -66,6 +66,7 @@ end
     JSON.parse(SCHEMA_JSON),
     "schema.json",
     Ctt::Config::Settings::DEFAULT_SOURCE_ID,
+    Ctt::Trees::TreeName::Source.new,
   )
   runs = 5
   elapsed = Time::Span.zero

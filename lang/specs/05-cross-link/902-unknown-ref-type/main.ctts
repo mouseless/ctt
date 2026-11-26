@@ -3,5 +3,5 @@
 @import source schema "./source.schema.json";
 
 @source schema {
-  parent { block-target: ref(parnt)?; }
+  parent { block-pointer: ref(parnt)?; }
 }

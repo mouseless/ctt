@@ -10,12 +10,15 @@ module Ctt::Schemas
       @file : String,
       @errors : Array(Error),
       @id : String,
+      @tree : Trees::TreeName,
     )
     end
 
     def read : NodeType
       refuse_family
-      properties.each { |attribute_key, property| @attributes[attribute_key] = read(attribute_key, property) }
+      properties.each do |attribute_key, property|
+        read(attribute_key, property).try { |attribute| @attributes[attribute_key] = attribute }
+      end
       required.each do |attribute_key, at|
         @attributes[attribute_key]?.try { |found| @attributes[attribute_key] = found.copy_with(required: at) }
       end
@@ -24,7 +27,9 @@ module Ctt::Schemas
       NodeType.new(@name, @id, @attributes)
     end
 
-    private def read(attribute_key : String, property : JSON::Any) : Attributes::Attribute
+    private def read(attribute_key : String, property : JSON::Any) : Attributes::Attribute?
+      return nil if source_only?(attribute_key, property)
+
       typed = types(property[Schema::KEY_TYPE]?)
       @id_types = typed if typed && attribute_key.naming.same?(@id) && @id_types.nil?
       attribute = Attributes::Attribute.new(
@@ -154,7 +159,13 @@ module Ctt::Schemas
       ref = ref?(property) ? property : (item if item && ref?(item))
       return attribute unless ref
 
-      node_type = ref[Schema::REF_NODE_TYPE]?.try(&.as_s?) || ""
+      node_type = ref[Schema::REF_NODE_TYPE]?.try(&.as_s?)
+      unless node_type
+        @errors << UnbuiltTypeError.new(@file, "#{attribute.key.naming.kebab}: #{Schema::REF_NODE}")
+
+        return attribute
+      end
+
       unless @names.includes?(node_type)
         names = @names.map { |name| name.naming.kebab }
         @errors << UnknownRefNodeTypeError.new(@file, node_type.naming.kebab, names)
@@ -166,6 +177,25 @@ module Ctt::Schemas
       data_type = Attributes::StringType.new if data_type.nil? || ref != property
 
       attribute.copy_with(attribute_type: Attributes::AttributeType::Ref, node_type: node_type, data_type: data_type)
+    end
+
+    private def source_only?(attribute_key : String, property : JSON::Any) : Bool
+      kind = held_kind(property) || return false
+      return false if @tree.holds?(kind)
+
+      @errors << SourceOnlyAttributeError.new(@file, attribute_key.naming.kebab, kind)
+      true
+    end
+
+    private def held_kind(property : JSON::Any) : Attributes::AttributeType?
+      item = entry(property)
+      return Attributes::AttributeType::Mark if mark_def?(property) || item.try { |found| mark_def?(found) }
+
+      Attributes::AttributeType::Ref if ref?(property) || item.try { |found| ref?(found) }
+    end
+
+    private def mark_def?(json : JSON::Any) : Bool
+      json[Schema::KEY_REF]?.try(&.as_s?) == Schema::MARK_DEF
     end
 
     private def ref?(json : JSON::Any) : Bool

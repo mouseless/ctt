@@ -1,10 +1,10 @@
 expected:
 - code: not-supported
-  line: 8
+  line: 10
   message: "'|' is not supported yet"
 - code: not-supported
-  line: 9
+  line: 11
   message: "'json' is not supported yet"
 - code: not-supported
-  line: 15
+  line: 17
   message: "'|' is not supported yet"

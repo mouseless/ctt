@@ -1,5 +1,7 @@
 /* CASE: An import's syntax errors are reported together. */
 
+/* NOTE: no twin on purpose; one parser reads this syntax for every tree and kind. */
+
 @import sorce schema "../../source.schema.json";
 @import targt schema "../../target.schema.json";
 

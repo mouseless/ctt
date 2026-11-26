@@ -1,0 +1,19 @@
+/* CASE: A tree's hash entry holds its key as its ID, never another. */
+
+/* NOTE: no source twin on purpose; the source's entries go through the same check. */
+
+@target schema {
+  locales: locale#;
+
+  locale {
+    id: string;
+    text: string?;
+  }
+}
+
+@target tree {
+  "locales": {
+    "en": { "id": "en", "text": "kept" },
+    "tr": { "id": "fr", "text": "mismatched" }
+  }
+}

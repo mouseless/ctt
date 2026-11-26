@@ -1,4 +1,8 @@
 expected:
-  code: invalid-json
-  line: 8
+- code: syntax-error
+  line: 10
+  column: 28
+  message: "number '99999999999999999999999' is out of range"
+- code: invalid-json
+  line: 17
   message: "unexpected token ']'"

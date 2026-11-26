@@ -10,9 +10,9 @@ expected:
       child:
         path: other
     - id: ToFlagged
-      target: Flagged
+      pointer: Flagged
       toFlagged: true
       longForm: true
       toMatchingChild: true
     - id: ToPlain
-      target: Plain
+      pointer: Plain

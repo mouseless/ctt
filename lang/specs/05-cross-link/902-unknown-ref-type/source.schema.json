@@ -6,7 +6,7 @@
     "Parent": {
       "properties": {
         "id": { "type": "string" },
-        "fileTarget": { "$ref": "#/$defs/$Ref", "$type": "Parnt" }
+        "filePointer": { "$ref": "#/$defs/$Ref", "$type": "Parnt" }
       }
     },
     "$Ref": { "description": "the language's ref, defined for other tools" }

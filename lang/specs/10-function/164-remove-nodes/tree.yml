@@ -7,7 +7,7 @@ expected:
       - text: b
       children:
       - id: A
-      targets: []
+      pointers: []
     - id: Bare
     - id: Mixed
       tags: []

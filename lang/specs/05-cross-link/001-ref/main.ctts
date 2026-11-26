@@ -5,7 +5,7 @@
 
   parent {
     id: string;
-    target: ref(parent)?;
+    pointer: ref(parent)?;
     marked: mark?;
     to-marked: mark?;
     to-named: mark?;
@@ -19,16 +19,16 @@
 @source tree {
   "parents": [
     { "id": "Marked", "marked": true, "box": { "id": "m" }, "toBox": "Marked/m" },
-    { "id": "ToMarked", "target": "Marked" },
-    { "id": "ToOther", "target": "ToMarked" },
-    { "id": "ToNothing", "target": "Missing" }
+    { "id": "ToMarked", "pointer": "Marked" },
+    { "id": "ToOther", "pointer": "ToMarked" },
+    { "id": "ToNothing", "pointer": "Missing" }
   ]
 }
 
 @source {
-  parent[target.marked] { to-marked: auto; }   /* the node it points at is marked */
+  parent[pointer.marked] { to-marked: auto; }   /* the node it points at is marked */
 
-  parent[target#to-marked] { to-named: auto; }   /* the node it points at is ToMarked */
+  parent[pointer#to-marked] { to-named: auto; }   /* the node it points at is ToMarked */
 
   parent#marked { box: "n"; }   /* re-keyed: the ref follows, Marked/n */
 }

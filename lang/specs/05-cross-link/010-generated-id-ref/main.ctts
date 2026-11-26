@@ -6,7 +6,7 @@
   parent {
     id: string;
     children: child*;
-    target: ref(child)?;
+    pointer: ref(child)?;
   }
 
   child { flag: boolean?; }
@@ -23,9 +23,9 @@
 }
 
 @source {
-  parent#parent { target: first(select(child[flag])); }
+  parent#parent { pointer: first(select(child[flag])); }
 
   parent#built { children: {} }   /* a block's item without an ID */
 
-  parent#built { target: first(select(child)); }
+  parent#built { pointer: first(select(child)); }
 }

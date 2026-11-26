@@ -122,13 +122,6 @@ attr(id of attr(sort-by))   /* the ID of the property it points at */
 attr(sort-by)               /* that property: a type-mismatch in a string */
 ```
 
-A [hash](collection.md#hash) reads as itself where a hash goes, and as its
-values, in order, where a list goes; [`keys()`](#keys) gives its keys:
-
-```css
-join(attr(texts), ", ")   /* "Ligne, Facture" */
-```
-
 > [!NOTE]
 >
 > `attr()` reads an attribute as the rules that ran before it left it, in

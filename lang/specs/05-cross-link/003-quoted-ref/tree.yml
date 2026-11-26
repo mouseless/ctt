@@ -5,9 +5,9 @@ expected:
     - id: Dotted.Name
     - id: parents/[id]
     - id: ToDotted
-      target: Dotted.Name
+      pointer: Dotted.Name
       toDotted: true
     - id: ToSlashed
-      target: '`parents/[id]`'
+      pointer: '`parents/[id]`'
       toSlashed: true
     - id: Unquoted

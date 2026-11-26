@@ -1,0 +1,28 @@
+/* CASE: A later tier's block renews a child node, dropping values. */
+
+@require "../../layers";
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    child: child?;
+  }
+
+  child {
+    first: string?;
+    second: string?;
+  }
+}
+
+@source tree {
+  "parents": [
+    { "id": "Renewed" }
+  ]
+}
+
+@source {
+  parent { child: { first: "main"; } }                /* the main tier builds it and gives first */
+  parent !derived { child: { second: "derived"; } }   /* a later tier renews it: first goes */
+}

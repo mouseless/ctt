@@ -19,4 +19,4 @@ expected:
   message: "'children' takes a child, not a hash entry"
 - code: type-mismatch
   line: 23
-  message: "'target' takes a child, not a hash entry"
+  message: "'pointer' takes a child, not a hash entry"

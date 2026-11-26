@@ -10,4 +10,4 @@ expected:
   message: "'label' takes a string, not a child"
 - code: type-mismatch
   line: 33
-  message: "'targets' takes a child, not a string"
+  message: "'pointers' takes a child, not a string"

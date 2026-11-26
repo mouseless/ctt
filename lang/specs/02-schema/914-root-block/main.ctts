@@ -1,5 +1,7 @@
 /* CASE: The root's attributes go at a schema block's top level, never in `cttl { ... }`. */
 
+/* NOTE: no twin on purpose; one parser reads this syntax for every tree and kind. */
+
 @source schema {
   cttl { locales: locale#; }   /* not the root's block */
 

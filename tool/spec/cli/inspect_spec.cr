@@ -7,7 +7,7 @@ describe "cttt inspect" do
     actual = cli(["inspect", "source", "parent"], cwd)
 
     actual.code.should eq(0)
-    actual.output.should eq("parent Exported\n+ flag\n    M~B+0000 ~~~ true parent -> main.ctts:14:3\n")
+    actual.output.should eq("parent Exported\n+ flag\n    M~B+0000 ~~~ true parent -> main.ctts:16:3\n")
   end
 
   it "inspects the entry sheet given before the command" do
@@ -16,7 +16,7 @@ describe "cttt inspect" do
     actual = cli(["001-export-tree/main.ctts", "inspect", "source", "parent"], cwd)
 
     actual.code.should eq(0)
-    actual.output.should eq("parent Exported\n+ flag\n    M~B+0000 ~~~ true parent -> 001-export-tree/main.ctts:14:3\n")
+    actual.output.should eq("parent Exported\n+ flag\n    M~B+0000 ~~~ true parent -> 001-export-tree/main.ctts:16:3\n")
   end
 
   it "puts inspect's answer in the JSON document, misses included with --misses" do
@@ -85,7 +85,7 @@ describe "cttt inspect" do
   it "asks inspect for its target before a rule's location too" do
     cwd = CLI_FIXTURES / "13-export" / "001-export-tree"
 
-    actual = cli(["inspect", "main.ctts:14:3"], cwd)
+    actual = cli(["inspect", "main.ctts:16:3"], cwd)
 
     actual.code.should eq(2)
     actual.errors.should start_with("inspect needs a target first, as in cttt inspect source 'class'\n")
@@ -112,7 +112,7 @@ describe "cttt inspect" do
   it "says a target cttt doesn't build yet isn't supported, for a rule's location too" do
     cwd = CLI_FIXTURES / "13-export" / "001-export-tree"
 
-    actual = cli(["inspect", "map", "main.ctts:14:3"], cwd)
+    actual = cli(["inspect", "map", "main.ctts:16:3"], cwd)
 
     actual.code.should eq(1)
     actual.errors.should eq("target: error: 'inspect map' is not supported yet [not-supported]\n")

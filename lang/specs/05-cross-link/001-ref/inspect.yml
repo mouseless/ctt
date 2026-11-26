@@ -7,7 +7,7 @@
         history:
         - action: add
           result: missed
-          expected: expected [target.marked] but it has no target
+          expected: expected [pointer.marked] but it has no pointer
     - node: ToMarked
       names:
       - name: to-marked
@@ -18,11 +18,11 @@
         history:
         - action: add
           result: missed
-          expected: expected [target.marked] but its target has no marks
+          expected: expected [pointer.marked] but its pointer has no marks
     - node: ToNothing
       names:
       - name: to-marked
         history:
         - action: add
           result: missed
-          expected: expected [target.marked] but it has no target
+          expected: expected [pointer.marked] but it has no pointer

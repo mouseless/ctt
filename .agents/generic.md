@@ -122,7 +122,9 @@ any review left open.
   only a departure from the plan or an agreed convention, a risk, or a question
   for the user. A choice that follows them is never one, however new the case: a
   twin named by the convention, a file copied as decided, a line number shifted.
-  Each notice is a short paragraph under a small heading; no recap. This
+  Each notice is a short paragraph under a small heading, ending in an open
+  question for the user, never rhetorical and never answered by yes or no; with
+  no such question to ask, it isn't a notice. No recap. This
   overrides every "say", "report" or "name" elsewhere in these files and any
   progress note the harness asks for: only departures, risks and questions are
   reported; verification passed and conventions followed are silent, and a

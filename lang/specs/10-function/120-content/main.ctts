@@ -6,7 +6,7 @@
   parent {
     copy: string?;
     texts: string#;
-    targets: ref(child)*;
+    pointers: ref(child)*;
   }
 }
 
@@ -17,13 +17,13 @@
       "copy": "kept",
       "texts": { "k": "x", "m": "y" },
       "children": [{ "id": "C" }],
-      "targets": ["Parent/C"]
+      "pointers": ["Parent/C"]
     }
   ]
 }
 
 @source {
-  parent::copy { content: content(); }        /* its own content: unchanged */
-  parent::texts > * { content: content(); }   /* each entry as it is */
-  parent::targets { content: content(); }     /* a ref place: unchanged */
+  parent::copy { content: content(); }         /* its own content: unchanged */
+  parent::texts > * { content: content(); }    /* each entry as it is */
+  parent::pointers { content: content(); }     /* a ref place: unchanged */
 }

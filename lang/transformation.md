@@ -2,7 +2,7 @@
 
 > [!WARNING]
 >
-> Not built yet: the target tree, map and target rules.
+> Not built yet: map and target rules.
 
 A run transforms in two passes. First the source rules build the source tree,
 to the end; then map and target rules build the target tree depth first, over a

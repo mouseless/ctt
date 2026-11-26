@@ -7,7 +7,7 @@
     id: string;
     children: child*;
     others: other*;
-    target: ref(child)?;
+    pointer: ref(child)?;
   }
 
   child { id: string; }
@@ -27,10 +27,10 @@
 
 @source {
   parent {
-    target: select(child);
+    pointer: select(child);
   }
 
   parent {
-    target: first(select(other));
+    pointer: first(select(other));
   }
 }

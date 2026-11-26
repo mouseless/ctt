@@ -8,6 +8,26 @@ expected:
   line: null
   message: "'linked' is a reference, which only the source holds"
 - code: source-only-attribute
+  file: target.schema.json
+  line: null
+  message: "'mark-list' is a mark, which only the source holds"
+- code: source-only-attribute
+  file: target.schema.json
+  line: null
+  message: "'ref-list' is a reference, which only the source holds"
+- code: source-only-attribute
+  file: target.schema.json
+  line: null
+  message: "'ref-hash' is a reference, which only the source holds"
+- code: source-only-attribute
+  file: target.schema.json
+  line: null
+  message: "'no-type' is a reference, which only the source holds"
+- code: source-only-attribute
+  file: target.schema.json
+  line: null
+  message: "'unknown-type' is a reference, which only the source holds"
+- code: source-only-attribute
   file: main.ctts
   line: 7
   column: 12

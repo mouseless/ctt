@@ -7,7 +7,7 @@
         history:
         - action: add
           result: missed
-          expected: expected .target but it has no target
+          expected: expected .pointer but it has no pointer
 - command: cttt inspect source 'parent#to-other::to-marked' --misses
   expected:
   - nodes:
@@ -17,4 +17,4 @@
         history:
         - action: add
           result: missed
-          expected: expected .target(.marked) but its target has .pointing
+          expected: expected .pointer(.marked) but its pointer has .pointing

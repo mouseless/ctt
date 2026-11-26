@@ -9,7 +9,7 @@
     label: string?;
     texts: string#;
     labels: string#;
-    targets: ref(child)*;
+    pointers: ref(child)*;
   }
 
   child { code: string?; }
@@ -27,8 +27,8 @@
 }
 
 @source {
-  parent { note: select(> child::code); }   /* a and b */
-  parent { title: select(> #k); }           /* k in texts and in labels */
-  parent { label: select(> #a); }           /* A is a child node */
-  parent { targets: select(> #k); }         /* k is an entry */
+  parent { note: select(> child::code); }    /* a and b */
+  parent { title: select(> #k); }            /* k in texts and in labels */
+  parent { label: select(> #a); }            /* A is a child node */
+  parent { pointers: select(> #k); }         /* k is an entry */
 }

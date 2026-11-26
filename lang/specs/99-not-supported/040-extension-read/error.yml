@@ -1,7 +1,7 @@
 expected:
 - code: not-supported
-  line: 7
+  line: 9
   message: "'node' is not supported yet"
 - code: not-supported
-  line: 11
+  line: 13
   message: "'any' is not supported yet"

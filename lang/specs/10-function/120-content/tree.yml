@@ -9,4 +9,4 @@ expected:
       texts:
         k: x
         m: y
-      targets: [Parent/C]
+      pointers: [Parent/C]

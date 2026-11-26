@@ -41,6 +41,15 @@ describe "cttt diagnostics" do
     ENV.delete("CTT_HYPERLINK")
   end
 
+  it "fails on a skipped part's warning with --mode production" do
+    cwd = project_from("99-not-supported/110-target-read")
+
+    actual = cli(["--mode", "production"], cwd)
+
+    actual.code.should eq(1)
+    actual.errors.should contain("error: '@map' is not supported yet; skipped [not-supported]")
+  end
+
   it "takes prod for production and dev for development" do
     cwd = project_from("14-layer/008-missing-index-entry")
 

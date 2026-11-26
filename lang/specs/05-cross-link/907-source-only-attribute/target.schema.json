@@ -4,7 +4,12 @@
       "properties": {
         "id": { "type": "string" },
         "selected": { "$ref": "#/$defs/$Mark" },
-        "linked": { "$ref": "#/$defs/$Ref", "$type": "Page" }
+        "linked": { "$ref": "#/$defs/$Ref", "$type": "Page" },
+        "markList": { "type": "array", "items": { "$ref": "#/$defs/$Mark", "type": "string" } },
+        "refList": { "type": "array", "items": { "$ref": "#/$defs/$Ref", "$type": "Page" } },
+        "refHash": { "type": "object", "additionalProperties": { "$ref": "#/$defs/$Ref", "$type": "Page" } },
+        "noType": { "$ref": "#/$defs/$Ref" },
+        "unknownType": { "$ref": "#/$defs/$Ref", "$type": "Nope" }
       }
     },
     "$Mark": { "description": "the language's mark, defined for other tools" },

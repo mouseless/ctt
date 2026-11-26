@@ -1,0 +1,5 @@
+expected:
+- code: reads-later
+  file: main.ctts
+  line: 34
+  message: "reads '.marked', which main.ctts:35:3 marks later at the same order; give one of them an order to say which runs first"

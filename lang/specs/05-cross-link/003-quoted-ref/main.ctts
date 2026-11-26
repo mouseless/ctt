@@ -5,7 +5,7 @@
 
   parent {
     id: string;
-    target: ref(parent)?;
+    pointer: ref(parent)?;
     to-dotted: mark?;
     to-slashed: mark?;
   }
@@ -15,13 +15,13 @@
   "parents": [
     { "id": "Dotted.Name" },
     { "id": "parents/[id]" },
-    { "id": "ToDotted", "target": "Dotted.Name" },
-    { "id": "ToSlashed", "target": "`parents/[id]`" },
-    { "id": "Unquoted", "target": "parents/[id]" }
+    { "id": "ToDotted", "pointer": "Dotted.Name" },
+    { "id": "ToSlashed", "pointer": "`parents/[id]`" },
+    { "id": "Unquoted", "pointer": "parents/[id]" }
   ]
 }
 
 @source {
-  parent[target#dotted\.name] { to-dotted: auto; }
-  parent[target#`parents/[id]`] { to-slashed: auto; }   /* Unquoted names parents' [id], which isn't there */
+  parent[pointer#dotted\.name] { to-dotted: auto; }
+  parent[pointer#`parents/[id]`] { to-slashed: auto; }   /* Unquoted names parents' [id], which isn't there */
 }

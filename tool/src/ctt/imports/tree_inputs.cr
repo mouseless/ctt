@@ -148,8 +148,11 @@ module Ctt::Imports
         Trees::DuplicateIdError.new(at, duplicate.attribute, duplicate.id, duplicate.holder).as(Error)
       end
       keyless = check.keyless.map { |key| Trees::GeneratedIdError.new(at, key.node_type, key.key).as(Error) }
+      mismatched = check.mismatches.map do |entry|
+        Trees::IdMismatchError.new(at, entry.attribute, entry.key, entry.id).as(Error)
+      end
 
-      duplicated + keyless
+      duplicated + keyless + mismatched
     end
 
     private def schema : Schemas::Schema?
@@ -161,7 +164,8 @@ module Ctt::Imports
       read = imported_at.try { |at| Diagnostics::Collecting.collect(errors) { imported_schema(*schemas[at], errors) } }
       schema = read || Schemas::Schema.empty(@id)
       before_file = imported_at.try { |at| schemas[0...at].count { |input, _| input.block } } || 0
-      Schemas::SchemaBlocks.new(schema, errors, @name).declare(schemas.compact_map { |input, _| input.block }, before_file)
+      blocks = schemas.compact_map { |input, _| input.block }
+      Schemas::SchemaBlocks.new(schema, errors, @name).declare(blocks, before_file)
       Errors.fail(errors)
 
       schema
@@ -172,23 +176,14 @@ module Ctt::Imports
       json = text.parse
 
       begin
-        Schemas::Schema.from_json(json, text.shown, @id).tap do |schema|
+        Schemas::Schema.from_json(json, text.shown, @id, @name).tap do |schema|
           errors.concat(schema.errors)
-          errors.concat(source_only(schema, text.shown))
           Trees::TreeTypeCheck.new(schema).check_defaults.each do |mismatch|
             errors << Attributes::TypeMismatchError.new(text.shown, mismatch.attribute, mismatch.types, mismatch.given)
           end
         end
       rescue error : ArgumentError
         raise Diagnostics::TreeError.new(text.shown, error.message.to_s)
-      end
-    end
-
-    private def source_only(schema : Schemas::Schema, shown : String) : Array(Error)
-      ([schema.root] + schema.node_types.values).flat_map do |node_type|
-        node_type.attributes.values.reject { |attribute| @name.holds?(attribute.attribute_type) }.map do |attribute|
-          Schemas::SourceOnlyAttributeError.new(shown, attribute.key.naming.kebab, attribute.attribute_type).as(Error)
-        end
       end
     end
 

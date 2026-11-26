@@ -15,7 +15,7 @@
     keyed: string#;
     labels: mark(string)#;
     child: child?;
-    target: ref(parent)?;
+    pointer: ref(parent)?;
     flag: boolean?;
   }
 
@@ -33,7 +33,7 @@
   parent.id { flag: true; }                        /* the ID, a string */
   parent.child(.rank) { flag: true; }              /* nested, on the child node's number */
   parent[child.rank] { flag: true; }               /* nested in brackets */
-  parent { target: first(select(parent.text)); }     /* in select() */
+  parent { pointer: first(select(parent.text)); }     /* in select() */
   parent.marked([id="x"]) { flag: true; }          /* selectors after a mark */
   parent.marks([id="x"]) { flag: true; }           /* after a list of marks */
   parent[number[id="x"]] { flag: true; }           /* after a number */

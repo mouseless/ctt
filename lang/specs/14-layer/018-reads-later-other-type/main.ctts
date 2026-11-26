@@ -1,4 +1,4 @@
-/* CASE: A later write to another node type never warns. */
+/* CASE: A later write warns only on node types the rule matches. */
 
 @source schema {
   parents: parent*;
@@ -31,6 +31,7 @@
 @source {
   parent.marked { seen: auto; }    /* other's marked below isn't parent's */
   parent[rank] { ranked: auto; }   /* nor is other's rank */
+  .marked { seen: auto; }          /* naming no type, it reads other's marked: warns */
   other { marked: auto; }
   other { rank: 2; }
 }

@@ -8,13 +8,13 @@ expected:
       - id: Second
         marked: true
         reached: true
-      target: Given/Second
+      pointer: Given/Second
       flag: true
     - id: Changed
       children:
       - id: First
       - id: Second
-      target: Changed/Second
+      pointer: Changed/Second
     - id: Cleared
       children:
       - id: Only
@@ -25,15 +25,15 @@ expected:
       children:
       - id: First
       - id: Second
-      target: Defaulted/Second
+      pointer: Defaulted/Second
     - id: Nested
       children:
       - id: First
       - id: Second
-      target: Nested/First
+      pointer: Nested/First
     - id: Dropped
       children: []
     - id: Slashed
       children:
       - id: a/b
-      target: Slashed/`a/b`
+      pointer: Slashed/`a/b`

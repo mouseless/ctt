@@ -181,7 +181,8 @@ fails every matcher.
 - Commas make a list, no brackets (`bracket-list`); `auto`, `none`, `empty` and
   a call stand alone. Two strings side by side are a hash entry, never joined.
   A `'` is `unexpected-character`.
-- An ID in a block is `id-edited`; a key on a type with no ID `generated-id`.
+- An ID in a block is `id-edited`; a key on a type with no ID `generated-id`;
+  a tree's hash entry holding an ID other than its key `id-mismatch`.
 - A wrong type is `type-mismatch`, `rank: "1";` on a number; several values on a
   single attribute `too-many-values`.
 

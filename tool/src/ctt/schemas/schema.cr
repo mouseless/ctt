@@ -33,16 +33,17 @@ module Ctt::Schemas
     REF_LOCAL     = "#/$defs/"
     REF_DEF       = "#/$defs/$Ref"
     REF_NODE_TYPE = "$type"
+    REF_NODE      = "ref(node)"
     REF_TYPE      = "string"
 
-    def self.from_json(json : JSON::Any, file : String, id : String) : Schema
+    def self.from_json(json : JSON::Any, file : String, id : String, tree : Trees::TreeName) : Schema
       external(json).try { |ref| raise ExternalRefError.new(file, ref) }
 
       defs = defs(json)
       names = defs.keys.select { |name| node_type?(name) }.to_set
       errors = [] of Error
-      root = DefReader.new(ROOT_NAME, json, names, file, errors, id).read
-      node_types = names.to_h { |name| {name, DefReader.new(name, defs[name], names, file, errors, id).read} }
+      root = DefReader.new(ROOT_NAME, json, names, file, errors, id, tree).read
+      node_types = names.to_h { |name| {name, DefReader.new(name, defs[name], names, file, errors, id, tree).read} }
 
       new(root, node_types, id).tap(&.errors.concat(errors))
     end

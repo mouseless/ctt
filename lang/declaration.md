@@ -46,7 +46,9 @@ CUSTOM-NAME ── : ── WS ──┬─ <values> ──┬──┬───
 <node> =
 ──┬─┬───────────┬──┬──────────┬──┬────────────┬──┬───────────┬── <block> ─┬──▶
   │ ╰─ <key> ───╯  ╰─ TYPE ───╯  ╰─ !default ─╯  ╰─ <order> ─╯            │
-  ╰─ <key> ── TYPE ───────────────────────────────────────────────────────╯
+  ├─ <key> ──┬──────────┬─────────────────────────────────────────────────┤
+  │          ╰─ TYPE ───╯                                                 │
+  ╰─ TYPE ────────────────────────────────────────────────────────────────╯
 
 <key> =
 ──┬─ STRING ─┬──▶
@@ -282,9 +284,13 @@ class#invoice { approvals: select(:root class#order > method); }   /* a ref(meth
 ### A single child node
 
 A `{ ... }` on a node that has the child node already, from the tree or an
-earlier rule, renews it in the build phase, dropping all it holds but its ID,
-child nodes below it included; what configure rules give it comes after, so it
-stays. Its ID, generated or the tree's, stays unless a key gives one.
+earlier rule, renews it in the build phase, dropping all it holds, child nodes
+below it included, and gives the block's attributes in configure. So blocks of
+one tier keep each other's values, as all renew before any configures, while a
+later tier's block drops what an earlier tier gave.
+
+Its ID stays unless a key gives one: the tree's is kept, and a generated one
+comes out the same, generated again from the same place.
 
 A rule selecting the node edits it instead, and `!default` builds it only while
 it's empty:

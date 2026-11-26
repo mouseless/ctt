@@ -3,8 +3,8 @@
 This week's items, in order: the target tree, before the rest of
 [ROADMAP.md](ROADMAP.md); the first is next, the rest planned when they start.
 
-**Pick up here:** ctt: Target Schemas, Closing: Gate probes comes next, on the
-user's go.
+**Pick up here:** ctt: Target Schemas, the gate probes run again, then
+Closing's Grammar probe.
 
 ## ctt: Target Schemas
 
@@ -13,17 +13,8 @@ The target's schema and tree, `target-id` included, as
 and its required check: a target tree passes it with every required value given
 in place or by a schema default. No rules and no inspect yet.
 
-### Target Schema and Tree
-
 ### Closing
 
-- [ ] **Gate probes:** the iteration's gate per
-  [specific.md](.agents/specific.md)'s Parking, read-only agent probes, each on
-  a few groups of pages in [lang/](lang/README.md) and their cases in
-  `lang/specs/`: a case contradicting the spec, a decision a case relies on
-  that the spec doesn't state, and a rule of the pages that no case checks,
-  with bug probes beside them; findings reported first and discussed, fixes
-  after, as specs, then code.
 - [ ] **Grammar probe:** a run per
   [its README](misc/evals/grammar-probe/README.md), on Opus, Sonnet and Haiku,
   its tasks first reaching the target schema and tree (B3 asking about them, C
@@ -193,6 +184,9 @@ built for the source.
   later (ctt: UI Sheet Runs)
   - 00-sheet/001-entry-sheet: base.ctts's commented `@export target tree` comes
     back, beside the source's
+  - two exports naming one file, a source and a target one: the one read last
+    wins ([export.md](lang/export.md)), checked in `tool/spec/cli/run_spec.cr`
+    as only the CLI sees written files
   - 00-sheet/001-entry-sheet: `@export target {}` read, its warning gone
 - the existing cases, target rules melted into them:
   - 00-sheet/001-entry-sheet: `@target {}` read, its warning gone

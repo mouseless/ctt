@@ -5,9 +5,9 @@ expected:
     - id: Marked
       marked: true
     - id: ToMarked
-      target: Marked
+      pointer: Marked
       pointing: true
       toMarked: true
     - id: ToOther
-      target: ToMarked
+      pointer: ToMarked
       pointing: true

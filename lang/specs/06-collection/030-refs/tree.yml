@@ -6,9 +6,9 @@ expected:
       marked: true
     - id: Plain
     - id: ToBoth
-      targets: [Plain, Marked]
+      pointers: [Plain, Marked]
       toMarked: true
       toNamed: true
     - id: ToPlain
-      targets: [Plain]
+      pointers: [Plain]
       toNamed: true

@@ -8,7 +8,7 @@
     id: string;
     tags: tag*;
     children: child*;
-    targets: ref(child)*;
+    pointers: ref(child)*;
   }
 
   tag {
@@ -26,7 +26,7 @@
       "id": "Order",
       "tags": [{ "text": "a" }, { "text": "b" }],
       "children": [{ "id": "A" }, { "id": "B" }],
-      "targets": ["Order/A", "Order/B"]
+      "pointers": ["Order/A", "Order/B"]
     },
     { "id": "Bare" },
     {
@@ -39,10 +39,10 @@
 }
 
 @source {
-  parent#order { tags: remove(select(> tag[text="a"])); }   /* a out of the tree */
-  parent#order { targets: remove(select(child#a)); }        /* the ref out; A stays a child */
-  parent#order { children: remove(select(> child#b)); }     /* B out of the tree, and out of targets */
-  parent#bare { tags: remove(select(> tag)); }              /* lacking the list, it keeps lacking it */
-  parent#mixed { tags: remove(select(> *)); }               /* the tag out; C, not a tag, stays */
-  :root { loose: remove(select(> tag[text="x"])); }         /* out of a root list */
+  parent#order { tags: remove(select(> tag[text="a"])); }    /* a out of the tree */
+  parent#order { pointers: remove(select(child#a)); }        /* the ref out; A stays a child */
+  parent#order { children: remove(select(> child#b)); }      /* B out of the tree, and out of pointers */
+  parent#bare { tags: remove(select(> tag)); }               /* lacking the list, it keeps lacking it */
+  parent#mixed { tags: remove(select(> *)); }                /* the tag out; C, not a tag, stays */
+  :root { loose: remove(select(> tag[text="x"])); }          /* out of a root list */
 }

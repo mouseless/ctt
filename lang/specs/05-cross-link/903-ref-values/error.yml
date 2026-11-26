@@ -2,8 +2,8 @@ expected:
 - code: type-mismatch
   file: main.ctts
   line: 14
-  message: "'target' is a ref and has no empty value"
+  message: "'pointer' is a ref and has no empty value"
 - code: type-mismatch
   file: main.ctts
   line: 18
-  message: "'target' takes a parent, not a string"
+  message: "'pointer' takes a parent, not a string"
