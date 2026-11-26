@@ -1,3 +1,5 @@
 /* CASE: A schema file's default takes its attribute's type. */
 
+/* NOTE: no target twin on purpose; the target's defaults go through the same check. */
+
 @import source schema "./source.schema.json";

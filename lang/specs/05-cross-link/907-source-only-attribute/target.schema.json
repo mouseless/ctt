@@ -1,4 +1,7 @@
 {
+  "properties": {
+    "top": { "$ref": "#/$defs/$Mark" }
+  },
   "$defs": {
     "Page": {
       "properties": {
@@ -10,6 +13,13 @@
         "refHash": { "type": "object", "additionalProperties": { "$ref": "#/$defs/$Ref", "$type": "Page" } },
         "noType": { "$ref": "#/$defs/$Ref" },
         "unknownType": { "$ref": "#/$defs/$Ref", "$type": "Nope" }
+      },
+      "$defs": {
+        "Header": {
+          "properties": {
+            "pinned": { "$ref": "#/$defs/$Mark" }
+          }
+        }
       }
     },
     "$Mark": { "description": "the language's mark, defined for other tools" },

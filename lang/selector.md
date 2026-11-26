@@ -470,11 +470,12 @@ they skip a node lacking the attribute. A hash of child nodes holds nodes,
 addressed as a list of them is: `class::badges > #new`.
 
 A rule naming the hash is checked before the run, as any rule is. One not naming
-it waits for the run, since `#y` may be a child node or an entry, and only the
-tree says which:
+it is checked there for the child nodes `#y` may be, while its entries wait for
+the run, as only the tree says whether `y` is one:
 
 ```css
 parent::texts > #y { content: "v"; }   /* type-mismatch before the run: an entry takes a key and a value */
+parent > #y { content: "a" "b"; }      /* type-mismatch before the run: a child node y takes one string */
 parent > #y { content: "v"; }          /* fits a child node y; a type-mismatch only if y is an entry */
 ```
 

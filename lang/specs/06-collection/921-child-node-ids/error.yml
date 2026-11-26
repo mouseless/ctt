@@ -1,9 +1,9 @@
 expected:
 - code: duplicate-id
   file: main.ctts
-  line: 16
+  line: 18
   message: "'keyed' can't hold 'x', which 'children' holds"
 - code: duplicate-id
   file: main.ctts
-  line: 16
+  line: 18
   message: "'keyed' can't hold 'y', which 'held' holds"

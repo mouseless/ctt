@@ -1,5 +1,7 @@
 /* CASE: A tree can't load two child nodes with one ID. */
 
+/* NOTE: no target twin on purpose; the target's IDs go through the same check. */
+
 @source schema {
   parents: parent*;
 

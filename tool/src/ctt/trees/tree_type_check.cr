@@ -2,7 +2,9 @@ module Ctt::Trees
   class TreeTypeCheck
     ROOT_TYPE = "node"
 
-    record Mismatch, attribute : String, types : Array(String), given : String
+    record Mismatch, attribute : String, types : Array(String), given : String, at : Array(Int32) = [] of Int32
+
+    @at = [] of Int32
 
     getter found = [] of Mismatch
 
@@ -32,27 +34,31 @@ module Ctt::Trees
     end
 
     private def check(object : Hash(String, JSON::Any), node_type : Schemas::NodeType) : Nil
-      object.each do |attribute_key, value|
-        next if value.raw.nil?
+      object.each_with_index do |(attribute_key, value), index|
+        @at.push(index)
+        check(attribute_key, value, node_type)
+        @at.pop
+      end
+    end
 
-        attribute = node_type.attribute(attribute_key)
-        child = attribute.try { |held| @schema.node_type(held) if held.attribute_type.node_type? }
-        next check_held(attribute.not_nil!, value, child) if child
+    private def check(attribute_key : String, value : JSON::Any, node_type : Schemas::NodeType) : Nil
+      return if value.raw.nil?
 
-        types = attribute.try(&.type_names) || [] of String
-        unless takes?(types, value)
-          found << Mismatch.new(attribute_key.naming.kebab, types, shown(value, types))
-        end
-        next if attribute.nil? || attribute.collection.single?
+      attribute = node_type.attribute(attribute_key)
+      child = attribute.try { |held| @schema.node_type(held) if held.attribute_type.node_type? }
+      return check_held(attribute.not_nil!, value, child) if child
 
-        item_types = attribute.data_type_names
-        next if item_types.empty?
+      types = attribute.try(&.type_names) || [] of String
+      found << Mismatch.new(attribute_key.naming.kebab, types, shown(value, types), @at.dup) unless takes?(types, value)
+      return if attribute.nil? || attribute.collection.single?
 
-        (value.as_a? || value.as_h?.try(&.values)).try &.each do |item|
-          next if item_taken?(item_types, item)
+      item_types = attribute.data_type_names
+      return if item_types.empty?
 
-          found << Mismatch.new(attribute_key.naming.kebab, item_types, shown(item, item_types))
-        end
+      (value.as_a? || value.as_h?.try(&.values)).try &.each_with_index do |item, index|
+        next if item_taken?(item_types, item)
+
+        found << Mismatch.new(attribute_key.naming.kebab, item_types, shown(item, item_types), @at + [index])
       end
     end
 
@@ -62,13 +68,17 @@ module Ctt::Trees
       unless attribute.collection.single?
         collection = attribute.collection.hash? ? Schemas::Schema::TYPE_HASH : Schemas::Schema::TYPE_LIST
         items = attribute.values_in(value)
-        return found << Mismatch.new(name, [collection], shown(value, [collection])) unless items
+        return found << Mismatch.new(name, [collection], shown(value, [collection]), @at.dup) unless items
       end
 
-      items.each do |item|
-        next check(item.as_h, child) if item.as_h?
-
-        found << Mismatch.new(name, [child.keyword], shown(item, [child.keyword]))
+      items.each_with_index do |item, index|
+        @at.push(index)
+        if node = item.as_h?
+          check(node, child)
+        else
+          found << Mismatch.new(name, [child.keyword], shown(item, [child.keyword]), @at.dup)
+        end
+        @at.pop
       end
     end
 

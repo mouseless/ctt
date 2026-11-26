@@ -1,5 +1,7 @@
 /* CASE: A tree's hash key can't repeat an ID held elsewhere. */
 
+/* NOTE: no target twin on purpose; the target's IDs go through the same check. */
+
 @source schema {
   parents: parent*;
 

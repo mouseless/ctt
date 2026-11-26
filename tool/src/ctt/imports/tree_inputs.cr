@@ -40,8 +40,7 @@ module Ctt::Imports
             at = text.origin || text.shown
             errors.concat(keyless.map { |key| Trees::GeneratedIdError.new(at, key.node_type, key.key).as(Error) })
           end
-          errors.concat(mismatches(text, json, schema))
-          errors.concat(duplicates(text, json, schema))
+          errors.concat(checked(text, json, schema))
           read << {text, json}
         end
       end
@@ -134,25 +133,36 @@ module Ctt::Imports
       JSON::Any.new([JSON::Any.new(object.merge({child.id_key => JSON::Any.new(key)}))])
     end
 
-    private def mismatches(text : JsonText, json : JSON::Any, schema : Schemas::Schema) : Array(Error)
+    private def checked(text : JsonText, json : JSON::Any, schema : Schemas::Schema) : Array(Error)
       at = text.origin || text.shown
-      Trees::TreeTypeCheck.new(schema).check(json).map do |mismatch|
-        Attributes::TypeMismatchError.new(at, mismatch.attribute, mismatch.types, mismatch.given).as(Error)
+      mismatched = Trees::TreeTypeCheck.new(schema).check(json).map do |mismatch|
+        error = Attributes::TypeMismatchError.new(at, mismatch.attribute, mismatch.types, mismatch.given)
+        {mismatch.at, error.as(Error)}
       end
+
+      in_file_order(mismatched + identified(text, json, schema))
     end
 
     private def duplicates(text : JsonText, json : JSON::Any, schema : Schemas::Schema) : Array(Error)
+      in_file_order(identified(text, json, schema))
+    end
+
+    private def identified(text : JsonText, json : JSON::Any, schema : Schemas::Schema) : Array({Array(Int32), Error})
       check = Trees::TreeIdCheck.new(schema)
       at = text.origin || text.shown
       duplicated = check.check(json).map do |duplicate|
-        Trees::DuplicateIdError.new(at, duplicate.attribute, duplicate.id, duplicate.holder).as(Error)
+        {duplicate.at, Trees::DuplicateIdError.new(at, duplicate.attribute, duplicate.id, duplicate.holder).as(Error)}
       end
-      keyless = check.keyless.map { |key| Trees::GeneratedIdError.new(at, key.node_type, key.key).as(Error) }
+      keyless = check.keyless.map { |key| {key.at, Trees::GeneratedIdError.new(at, key.node_type, key.key).as(Error)} }
       mismatched = check.mismatches.map do |entry|
-        Trees::IdMismatchError.new(at, entry.attribute, entry.key, entry.id).as(Error)
+        {entry.at, Trees::IdMismatchError.new(at, entry.attribute, entry.key, entry.id).as(Error)}
       end
 
       duplicated + keyless + mismatched
+    end
+
+    private def in_file_order(found : Array({Array(Int32), Error})) : Array(Error)
+      found.each_with_index.to_a.sort_by { |(at, _), index| {at, index} }.map { |(_, error), _| error }
     end
 
     private def schema : Schemas::Schema?

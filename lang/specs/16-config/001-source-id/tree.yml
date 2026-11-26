@@ -12,3 +12,7 @@ expected:
       id: given
       copy: given
       key: Pointing
+  target:
+    outers:
+    - id: Kept
+      name: Second

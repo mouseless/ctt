@@ -3,6 +3,8 @@
 @import source schema "../../source.schema.json";
 
 @source schema {
+  parent { pointer: ref(child)?; }
+
   child {
     inherited: string?;
     site: string?;
@@ -12,13 +14,14 @@
     texts: string#;
     key-of: string?;
     value-of: string?;
+    origin: string?;
   }
 }
 
 @source tree {
   "parents": [
     { "id": "P", "children": [{ "id": "A" }, { "id": "C" }] },
-    { "id": "Q", "children": [{ "id": "B" }] }
+    { "id": "Q", "children": [{ "id": "B" }], "pointer": "P/C" }
   ]
 }
 
@@ -45,6 +48,9 @@
   }
 
   child#c { label: var(--texts); }         /* an entry reads as its value */
+
+  parent#q { --origin: "Q"; }
+  child { origin: var(--origin); }         /* B's; C, Q's pointer, gets none through it */
 
   child#a {
     --namespace: "own";

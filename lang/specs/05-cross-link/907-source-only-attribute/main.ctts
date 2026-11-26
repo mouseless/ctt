@@ -6,5 +6,9 @@
   page {
     owner: ref(page)?;
     visible: mark?;
+    owners: ref(page)*;
+    tags: mark(string)*;
   }
+
+  top: mark?;   /* the root's too, reported by line after page's */
 }

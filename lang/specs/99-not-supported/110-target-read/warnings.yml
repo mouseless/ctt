@@ -28,3 +28,10 @@ expected:
   severity: warning
   message: "'@export target' is not supported yet; skipped"
   hint: null
+- code: not-supported
+  file: main.ctts
+  line: 19
+  column: 3
+  severity: warning
+  message: "'@export target' is not supported yet; skipped"
+  hint: null

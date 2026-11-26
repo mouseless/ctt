@@ -1,4 +1,4 @@
-/* CASE: `source-id` names the attribute holding a source node's ID. */
+/* CASE: `source-id` names the attribute holding a source node's ID only. */
 
 @config {
   source-id: "copy";   /* the sheet required below overrides it */
@@ -23,6 +23,28 @@
   "parents": [
     { "name": "Named", "id": "plain" },
     { "name": "Pointing", "pointer": "Named" }
+  ]
+}
+
+@target schema {
+  outers: outer*;
+
+  outer {
+    id: string;
+    name: string;
+  }
+}
+
+@target tree {
+  "outers": [
+    { "id": "Kept", "name": "First" }
+  ]
+}
+
+/* merges by id, never by source-id's name */
+@target tree {
+  "outers": [
+    { "id": "Kept", "name": "Second" }
   ]
 }
 

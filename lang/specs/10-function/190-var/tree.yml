@@ -26,3 +26,5 @@ expected:
       children:
       - id: B
         site: S
+        origin: Q
+      pointer: P/C

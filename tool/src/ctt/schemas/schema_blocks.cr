@@ -17,17 +17,22 @@ module Ctt::Schemas
     end
 
     private def declare(keyword : String?, block : Syntax::SchemaBlock) : Nil
-      block.attributes.each do |attribute|
-        declaration = DeclareAttribute.new(@schema, @tree, @before_file, keyword, attribute)
-        Diagnostics::Collecting.collect(@errors) { declaration.execute }
+      members = block.attributes + block.node_types
+      members.sort_by { |member| {member.position.line, member.position.column} }.each do |member|
+        declare(keyword, member)
       end
+    end
 
-      block.node_types.each do |node_type|
-        Diagnostics::Collecting.collect(@errors) do
-          raise Diagnostics::NotSupportedError.new(node_type.position, written(node_type)) if keyword
+    private def declare(keyword : String?, attribute : Syntax::SchemaAttribute) : Nil
+      declaration = DeclareAttribute.new(@schema, @tree, @before_file, keyword, attribute)
+      Diagnostics::Collecting.collect(@errors) { declaration.execute }
+    end
 
-          declare(node_type.name, node_type.block)
-        end
+    private def declare(keyword : String?, node_type : Syntax::SchemaNodeType) : Nil
+      Diagnostics::Collecting.collect(@errors) do
+        raise Diagnostics::NotSupportedError.new(node_type.position, written(node_type)) if keyword
+
+        declare(node_type.name, node_type.block)
       end
     end
 

@@ -473,5 +473,7 @@ the running cases, by read-only agent probes, each on a few groups of pages and
 their cases, reading only the pages in [lang/](../lang/README.md) and the cases
 in `lang/specs/`. It reports only what's crucial, with no count asked and
 nothing to fill: a case contradicting the spec, or a decision a case relies on
-that the spec doesn't state. Findings are reported first and discussed; fixes
-follow as specs, then code.
+that the spec doesn't state. It speaks for the language's users, not its
+developers: what a user would hit, a page and the tool disagreeing or a rule left
+unsaid, never how the tests are written. Findings are reported first and
+discussed; fixes follow as specs, then code.

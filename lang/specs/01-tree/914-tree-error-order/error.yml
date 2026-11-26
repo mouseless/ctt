@@ -1,0 +1,23 @@
+match: exact
+expected:
+- code: duplicate-id
+  file: main.ctts
+  line: 19
+  column: 14
+  severity: error
+  message: "'outers' already has an item 'Twin'"
+  hint: null
+- code: type-mismatch
+  file: main.ctts
+  line: 19
+  column: 14
+  severity: error
+  message: "'flag' takes a boolean, not a string"
+  hint: null
+- code: id-mismatch
+  file: main.ctts
+  line: 19
+  column: 14
+  severity: error
+  message: "'locales' entry 'en' holds the ID 'tr'; its key is its ID"
+  hint: null

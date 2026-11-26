@@ -1,13 +1,13 @@
-/* CASE: A target's rules and export, at-rule or block, are skipped. */
+/* CASE: Target rules and exports are skipped, orders and paths unchecked. */
 
 @import source schema "../../source.schema.json";
 
-@map {
+@map !max {   /* an order on the at-rule */
   page::title { content: "x"; }
 }
 
 @target {
-  button { label: "Save"; }
+  button !min { label: "Save"; }   /* and on a rule */
 }
 
 @export target tree {
@@ -16,4 +16,5 @@
 
 @export {
   target tree "pages.json";
+  target schema "../../../x.json";   /* a schema too, its path unchecked */
 }
