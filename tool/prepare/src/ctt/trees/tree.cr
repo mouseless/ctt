@@ -1,16 +1,14 @@
 module Ctt::Trees
   class Tree
-    record WrongReference, node : Node, attribute : Attributes::Attribute, target : Node
-
-    def self.empty(name : TreeName) : Tree
-      new({} of String => JSON::Any, [] of Node, name)
+    def self.empty(name : TreeName, schema : Schemas::Schema) : Tree
+      new({} of String => JSON::Any, [] of Node, name, schema, rooted: false)
     end
 
     def self.from_json(json : JSON::Any, schema : Schemas::Schema, name : TreeName) : Tree
       root = json.as_h
       declared(root, schema.root)
       fill(root, schema.root)
-      new(root, children(root, schema.root, schema, nil, name), name).tap(&.schema=(schema))
+      new(root, children(root, schema.root, schema, nil, name), name, schema)
     end
 
     private def self.node(
@@ -88,43 +86,19 @@ module Ctt::Trees
     getter roots : Array(Node)
     getter name : TreeName
     getter nodes : Array(Node)
-    getter wrong_references = [] of WrongReference
+    getter wrong_references : Array(CrossLinks::WrongReference)
+    getter schema : Schemas::Schema
+    getter? rooted : Bool
     property source = ""
-    property schema : Schemas::Schema? = nil
 
-    def initialize(@json : Hash(String, JSON::Any), @roots : Array(Node), @name : TreeName)
+    def initialize(
+      @json : Hash(String, JSON::Any), @roots : Array(Node), @name : TreeName, @schema : Schemas::Schema,
+      @rooted : Bool = true,
+    )
       roots.each(&.roots=(roots))
       @nodes = roots.flat_map(&.self_and_descendants)
       @nodes.each_with_index { |node, index| node.index = index }
-      resolve_references
-    end
-
-    private def resolve_references : Nil
-      return if nodes.none?(&.node_type.attributes.each_value.any?(&.attribute_type.ref?))
-
-      by_id = nodes.index_by(&.ref_id)
-      nodes.each do |node|
-        node.node_type.attributes.each_value do |attribute|
-          next unless attribute.attribute_type.ref?
-
-          pointed = attribute.node_type
-          attribute_key = attribute.key
-          value = node.json[attribute_key]? || next
-          ids = value.as_a?.try(&.compact_map(&.as_s?)) || [value.as_s? || next]
-          targets = ids.compact_map { |id| by_id[id]? }.uniq
-          targets.each do |target|
-            @wrong_references << WrongReference.new(node, attribute, target) unless target.node_type.name == pointed
-          end
-
-          if value.as_a?
-            node.json[attribute_key] = JSON::Any.new(Node.ref_ids(targets))
-          elsif targets.empty?
-            node.json.delete(attribute_key)
-          end
-
-          node.link(attribute_key, targets)
-        end
-      end
+      @wrong_references = CrossLinks::Links.resolve(@nodes)
     end
   end
 end

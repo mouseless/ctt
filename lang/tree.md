@@ -47,8 +47,8 @@ A tree can also be [imported](import.md) from files, found by
 ```
 
 Without either, the source tree is empty, with no root to fill or check: its
-defaults and required attributes wait for a tree. The target, once it has a
-schema, still has its root, as the run builds the target from it.
+defaults and required attributes wait for a tree. The target still has its root,
+with or without a schema, as the run builds the target from it.
 
 A tree imported or written with no schema is a build
 [error](errors.md#missing-schema), once, where the tree first comes. A tree is

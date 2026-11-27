@@ -3,11 +3,11 @@ module Ctt::Functions
     node_type : Schemas::NodeType?,
     selectors : Selectors::SelectorChecker,
     place : Syntax::ContentPlace? = nil do
-    def schema : Schemas::Schema?
+    def schema : Schemas::Schema
       selectors.schema
     end
 
-    def custom_attributes : Config::CustomAttributes
+    def custom_attributes : Attributes::CustomAttributes
       selectors.custom_attributes
     end
   end
@@ -43,7 +43,7 @@ module Ctt::Functions
   private def self.check_literal(value : Declarations::Value, checking : Checking) : Nil
     return unless value.kind.name?
     return if value.null?
-    return if checking.schema.try(&.node_type(value.text))
+    return if checking.schema.node_type(value.text)
 
     value.check_quoted
   end
@@ -60,7 +60,7 @@ module Ctt::Functions
 
   def self.given(call : Syntax::Value, checking : Checking) : Given?
     unless call.kind.call?
-      named = checking.schema.try(&.node_type(call.text)) if call.kind.name?
+      named = checking.schema.node_type(call.text) if call.kind.name?
       return Given.nodes(named.keyword) if named
 
       return Attributes::DataType.literal(call.kind).try { |type| Given.values([type]) }

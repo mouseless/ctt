@@ -28,7 +28,7 @@ module Ctt::CrossLinks
       end
 
       targets = node.referenced(attribute_key) | targets if list
-      ids = Trees::Node.ref_ids(targets)
+      ids = Links.ref_ids(targets)
       given = list ? JSON::Any.new(ids) : (ids.first? || JSON::Any.new(nil))
       edit = RefEdit.new(targets, given, Transforming::Action::Edit, node.json[attribute_key]? == given, given.to_json)
 
@@ -43,7 +43,7 @@ module Ctt::CrossLinks
     ) : Nil
       held = node.referenced(attribute_key)
       kept = held - Functions.evaluate(declaration.value, context).nodes
-      given = JSON::Any.new(Trees::Node.ref_ids(kept))
+      given = JSON::Any.new(Links.ref_ids(kept))
 
       edit = RefEdit.new(kept, given, Transforming::Action::Remove, kept.size == held.size)
       write(node, attribute_key, edit, history)

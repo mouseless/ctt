@@ -1,6 +1,4 @@
 module Ctt::Functions
-  alias Earlier = Hash({Trees::Node, String}, JSON::Any?)
-
   alias Entry = {String, JSON::Any}
 
   record Context,

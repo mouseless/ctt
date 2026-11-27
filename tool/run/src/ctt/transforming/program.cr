@@ -9,38 +9,45 @@ module Ctt::Transforming
       history = History.new(rules, traced)
       rules_hit = Rules::Hits.new
       source_index = NodeIndex.new(source.nodes, source.root_node)
-      source_requested, source_errors = execute(source_steps, source, source_index, history, rules_hit)
-      target_requested, target_errors = build_target(trees, source_index, history, rules_hit)
-      requested = source_requested.merge(target_requested)
-      checks = RunChecks.new(trees, requested, source_errors + target_errors, rules_hit.misses, rules_hit.warnings)
+      requests = Requests.new
+      source_errors = execute(source_steps, source, source_index, history, requests, rules_hit)
+      target_errors = build_target(trees, source_index, history, requests, rules_hit)
+      checks = RunChecks.new(trees, requests, source_errors + target_errors, rules_hit.misses, rules_hit.warnings)
 
       Result.new(trees, history, checks, before.try { |copy| Replay.new(self, copy) }, custom_attributes)
     end
 
     private def build_target(
-      trees : Trees::TreeContainer, source_index : NodeIndex, history : History, rules_hit : Rules::Hits,
-    ) : {Hash({Trees::Node, String}, Position), Array(Error)}
+      trees : Trees::TreeContainer,
+      source_index : NodeIndex,
+      history : History,
+      requests : Requests,
+      rules_hit : Rules::Hits,
+    ) : Array(Error)
       target = trees.target
       source_root = trees.source.root_node
       target.root_node.try(&.attached_source = source_root)
       target_index = NodeIndex.new(target.nodes, target.root_node)
 
-      execute(target_steps, target, target_index, history, rules_hit, source_root, source_index)
+      execute(target_steps, target, target_index, history, requests, rules_hit, source_root, source_index)
     end
 
     private def execute(
-      steps : Array(Declarations::Step), tree : Trees::Tree, index : NodeIndex, history : History,
+      steps : Array(Declarations::Step),
+      tree : Trees::Tree,
+      index : NodeIndex,
+      history : History,
+      requests : Requests,
       rules_hit : Rules::Hits? = nil,
       read_root : Trees::Node? = nil,
       read_index : NodeIndex? = nil,
-    ) : {Hash({Trees::Node, String}, Position), Array(Error)}
-      requested = {} of {Trees::Node, String} => Position
+    ) : Array(Error)
       errors = [] of Error
       state = RunState.new(
         tree,
         index,
         history,
-        requested,
+        requests,
         errors,
         Functions::Earlier.new,
         config,
@@ -66,7 +73,7 @@ module Ctt::Transforming
 
       tree.nodes.each(&.write_referenced_ids)
 
-      {state.requested, state.errors}
+      state.errors
     end
 
     private def entries_reached(step : Declarations::Step, hits : Array(Trees::Node)) : Array(Trees::Node)

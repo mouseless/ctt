@@ -1,7 +1,12 @@
 require "file_utils"
 require "../src/ctt_cli"
 
-record SourceOnly, source : Ctt::Trees::Tree, target = Ctt::Trees::Tree.empty(Ctt::Trees::TreeName::Target.new) do
+EMPTY_TARGET = Ctt::Trees::Tree.empty(
+  Ctt::Trees::TreeName::Target.new,
+  Ctt::Schemas::Schema.empty(Ctt::Config::Settings::DEFAULT_TARGET_ID),
+)
+
+record SourceOnly, source : Ctt::Trees::Tree, target = EMPTY_TARGET do
   include Ctt::Trees::TreePair
 end
 

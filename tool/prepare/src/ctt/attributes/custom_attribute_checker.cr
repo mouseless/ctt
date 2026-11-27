@@ -1,6 +1,6 @@
 require "../declarations/checker"
 
-module Ctt::Config
+module Ctt::Attributes
   struct CustomAttributeChecker < Declarations::Checker
     def check : Nil
       values.each do |value|

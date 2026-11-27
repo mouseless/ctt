@@ -1,4 +1,4 @@
-module Ctt::Config
+module Ctt::Attributes
   struct CustomAttributeStep
     def run(node : Trees::Node, state : Transforming::RunState) : Nil
       context = state.context(self, node)

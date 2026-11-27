@@ -68,14 +68,43 @@ module Ctt::Schemas
       declare_attribute(types, empty_collection || default, mark: mark, items: items)
     end
 
-    private def declare_attribute(types : Array(String), default : JSON::Any?, **holds) : Nil
+    private def declare_attribute(
+      types : Array(String), default : JSON::Any?,
+      mark : Bool = false,
+      node : String? = nil,
+      list : Bool = false,
+      items : Array(String)? = nil,
+      ref : String? = nil,
+    ) : Nil
       return if @before_file && @schema.declared?(@keyword, @attribute.name)
 
-      types += [Schemas::Schema::TYPE_NULL] if @attribute.optional
-      declared = Attributes::AttributeDeclaration.new(
-        @attribute.name, types, required_at, default, **holds, hash: hash?, exact: @attribute.exact)
+      attribute = Attributes::Attribute.new(
+        @schema.attribute_key(@keyword, @attribute.name, @attribute.exact),
+        attribute_type: attribute_type(mark, node, ref),
+        collection: collection(items, node, list),
+        node_type: ref || node,
+        data_type: Attributes::DataType.first(items || types),
+        optional: @attribute.optional,
+        default: default,
+        required: required_at,
+      )
 
-      @schema.declare(@keyword, declared)
+      @schema.declare(@keyword, attribute)
+    end
+
+    private def attribute_type(mark : Bool, node : String?, ref : String?) : Attributes::AttributeType
+      return Attributes::AttributeType::Ref if ref
+      return Attributes::AttributeType::NodeType if node
+      return Attributes::AttributeType::Mark if mark
+
+      Attributes::AttributeType::DataType
+    end
+
+    private def collection(items : Array(String)?, node : String?, list : Bool) : Attributes::Collection
+      return Attributes::Collection::Hash if hash?
+      return Attributes::Collection::List if items || (node && list)
+
+      Attributes::Collection::Single
     end
 
     private def refuse_source_only(at : Position, kind : Attributes::AttributeType) : Nil

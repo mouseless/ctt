@@ -1,9 +1,7 @@
-require "./data_type"
-
 module Ctt::Attributes
-  struct StringType < DataType
+  struct StringType
     def name : String
-      Schemas::Schema::TYPE_STRING
+      NAME
     end
 
     def takes?(value : JSON::Any) : Bool

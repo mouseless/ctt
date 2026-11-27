@@ -3,7 +3,7 @@ module Ctt::Functions
     def check(call : Declarations::Value, checking : Checking) : Nil
       read_on = checking.node_type
       call.from.first?.try { |of| read_on = checked_of(of, checking) }
-      checking.schema.try { |schema| check_attribute(call.args.first, read_on, schema) }
+      check_attribute(call.args.first, read_on, checking.schema)
 
       call.args.skip(1).each { |argument| Functions.check(argument, checking) }
     end
@@ -15,11 +15,11 @@ module Ctt::Functions
       given = Functions.given(of.syntax, checking) || return nil
       raise OfValueError.new(of.position, given.shown) unless given.reaches_nodes?
 
-      given.node.try { |keyword| checking.schema.try(&.node_type(keyword)) }
+      given.node.try { |keyword| checking.schema.node_type(keyword) }
     end
 
     def given(call : Syntax::Value, checking : Checking) : Given?
-      schema = checking.schema || return nil
+      schema = checking.schema
       read_on = checking.node_type || return nil
       call.from.first?.try do |of|
         keyword = Functions.given(of, checking).try(&.node) || return nil

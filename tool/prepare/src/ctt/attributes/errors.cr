@@ -16,6 +16,9 @@ module Ctt::Attributes
     end
   end
 
+  located_error CustomNodeError < TypeMismatchError, attribute : String, given : String,
+    message: "'#{attribute}' takes values, not #{given}"
+
   located_error NoEmptyValueError < TypeMismatchError, attribute : String, type : String,
     message: "'#{attribute}' is #{type.naming.article} and has no empty value"
 

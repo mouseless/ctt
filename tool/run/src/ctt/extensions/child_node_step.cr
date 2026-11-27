@@ -5,7 +5,7 @@ module Ctt::Extensions
     def run(node : Trees::Node, attribute : Attributes::Attribute, state : Transforming::RunState) : Nil
       tree, index, history, errors = state.tree, state.index, state.history, state.errors
       attribute_key = attribute.key
-      node_type = tree.schema.try(&.node_type(attribute)) || return
+      node_type = tree.schema.node_type(attribute) || return
       values = declaration.values
       return list(node, attribute_key, node_type, state) unless attribute.collection.single?
 

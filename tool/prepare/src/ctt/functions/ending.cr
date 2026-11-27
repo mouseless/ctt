@@ -45,7 +45,7 @@ module Ctt::Functions
     end
 
     private def held(name : String, selectors : Selectors::SelectorChecker) : Given
-      schema = selectors.schema || return Given.values(Array(Attributes::DataType).new, GivenShape::List)
+      schema = selectors.schema
       owners = schema.node_types_for(selectors.named_type_of(@selector))
       owners.each do |owner|
         linked = linked(schema, owner, name) || next
@@ -64,7 +64,7 @@ module Ctt::Functions
 
     private def entry(selectors : Selectors::SelectorChecker) : Given
       name = hash_name || return Given.either
-      schema = selectors.schema || return Given.values(Array(Attributes::DataType).new, GivenShape::List)
+      schema = selectors.schema
       owners = hash_owners(schema, selectors)
 
       Given.values(types(owners, name), GivenShape::List)
@@ -74,7 +74,7 @@ module Ctt::Functions
       return false unless every?
 
       name = hash_name || return false
-      schema = selectors.schema || return false
+      schema = selectors.schema
       owners = hash_owners(schema, selectors)
       owners.any? { |owner| owner.attribute_named(name).try { |held| held.collection.hash? && held.holds_values? } }
     end
@@ -112,7 +112,7 @@ module Ctt::Functions
     end
 
     private def value_hashes(selectors : Selectors::SelectorChecker) : Array(String)
-      schema = selectors.schema || return [] of String
+      schema = selectors.schema
       owners = hash_owners(schema, selectors)
       owners.flat_map do |owner|
         hashes = owner.attributes.values.select { |held| held.collection.hash? && held.holds_values? }

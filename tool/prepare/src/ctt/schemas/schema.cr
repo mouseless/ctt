@@ -95,21 +95,15 @@ module Ctt::Schemas
       !node_type.try(&.attribute_key(name)).nil?
     end
 
-    def declare(keyword : String?, declared : Attributes::AttributeDeclaration) : Nil
+    def attribute_key(keyword : String?, name : String, exact : Bool) : String
       node_type = keyword ? define(keyword) : root
-      name = declared.name
-      attribute_key = declared.exact ? node_type.attribute_key(name) || name : node_type.json_key(name)
-      attribute = Attributes::Attribute.new(
-        attribute_key,
-        attribute_type: attribute_type(declared),
-        collection: collection(declared),
-        node_type: declared.ref || declared.node,
-        data_type: Attributes::DataType.first(declared.items || declared.types),
-        optional: declared.types.includes?(TYPE_NULL),
-        default: declared.default,
-        required: declared.required_at,
-      )
-      updated = node_type.copy_with(attributes: node_type.attributes.merge({attribute_key => attribute}))
+
+      exact ? node_type.attribute_key(name) || name : node_type.json_key(name)
+    end
+
+    def declare(keyword : String?, attribute : Attributes::Attribute) : Nil
+      node_type = keyword ? define(keyword) : root
+      updated = node_type.copy_with(attributes: node_type.attributes.merge({attribute.key => attribute}))
       keyword ? (@node_types[updated.name] = updated) : (@root = updated)
     end
 
@@ -135,21 +129,6 @@ module Ctt::Schemas
 
     def node_type(attribute : Attributes::Attribute) : NodeType?
       attribute.node_type.try { |name| node_types[name]? }
-    end
-
-    private def attribute_type(declared : Attributes::AttributeDeclaration) : Attributes::AttributeType
-      return Attributes::AttributeType::Ref if declared.ref
-      return Attributes::AttributeType::NodeType if declared.node
-      return Attributes::AttributeType::Mark if declared.mark
-
-      Attributes::AttributeType::DataType
-    end
-
-    private def collection(declared : Attributes::AttributeDeclaration) : Attributes::Collection
-      return Attributes::Collection::Hash if declared.hash
-      return Attributes::Collection::List if declared.items || (declared.node && declared.list)
-
-      Attributes::Collection::Single
     end
 
     def readable_names(node_type : NodeType) : Array(String)

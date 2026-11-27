@@ -33,8 +33,11 @@ module Ctt::Functions
         return nodes.empty? ? nil : Result.new(nodes: nodes)
       end
 
-      earlier_key = attribute_key.try { |key| {node, key} }
-      value = earlier_key && earlier.has_key?(earlier_key) ? earlier[earlier_key] : node.attribute_value(name)
+      value = if attribute_key
+                earlier.value(node, attribute_key) { node.attribute_value(name) }
+              else
+                node.attribute_value(name)
+              end
       return Result.new(value) if value && !value.raw.nil?
 
       Result.new(JSON::Any.new(node.id.text)) if node_type.id?(name)

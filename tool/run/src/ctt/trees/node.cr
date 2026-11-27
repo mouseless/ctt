@@ -53,58 +53,19 @@ module Ctt::Trees
     end
 
     def unreference : Nil
-      referrers.each do |id, referring|
-        referring.each do |referrer|
-          attribute = referrer.node_type.attributes.each_value.find do |held|
-            held.attribute_type.ref? && held.key.naming.id == id
-          end
-          attribute_key = attribute.try(&.key) || next
-          kept = referrer.references[id] - [self]
-          referrer.references[id] = kept
-          ids = Node.ref_ids(kept)
-          if attribute.try { |found| !found.collection.single? }
-            referrer.json[attribute_key] = JSON::Any.new(ids)
-          else
-            referrer.json.delete(attribute_key)
-          end
-        end
-      end
-
-      referrers.clear
+      @links.try(&.unreference)
     end
 
     def write_referenced_ids : Nil
-      return if removed?
-
-      write_ref_ids
-      references.each_value do |targets|
-        targets.each do |target|
-          next unless target.id.generated? && !target.removed?
-
-          target.json[target.node_type.id_key] = JSON::Any.new(target.id.text)
-        end
-      end
-    end
-
-    private def write_ref_ids : Nil
-      node_type.attributes.each_value do |attribute|
-        next unless attribute.attribute_type.ref?
-
-        attribute_key = attribute.key
-        targets = references[attribute_key.naming.id]? || next
-        next unless json.has_key?(attribute_key)
-
-        ids = Node.ref_ids(targets.reject(&.removed?))
-        json[attribute_key] = attribute.collection.single? ? ids.first? || next : JSON::Any.new(ids)
-      end
+      @links.try(&.write_referenced_ids)
     end
 
     def referenced(name : String) : Array(Node)
-      references[name.naming.id]? || [] of Node
+      @links.try(&.referenced(name)) || [] of Node
     end
 
     def referring(name : String) : Array(Node)
-      referrers[name.naming.id]? || [] of Node
+      @links.try(&.referring(name)) || [] of Node
     end
 
     def crossed_from(name : String) : Array(Node)
@@ -165,7 +126,7 @@ module Ctt::Trees
 
     def related(attribute_key : String) : Array(Node)
       id = attribute_key.naming.id
-      references[id]?.try { |targets| return targets }
+      @links.try(&.references[id]?).try { |targets| return targets }
 
       key = node_type.json_key(attribute_key)
       held = children.select { |child| child.attribute == key }

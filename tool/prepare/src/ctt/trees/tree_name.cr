@@ -1,10 +1,6 @@
 module Ctt::Trees
   abstract struct TreeName
     struct Source < TreeName
-      def id_key(settings : Config::Settings) : String
-        settings.source_id
-      end
-
       def to_s(io : IO) : Nil
         io << "source"
       end
@@ -19,10 +15,6 @@ module Ctt::Trees
     end
 
     struct Target < TreeName
-      def id_key(settings : Config::Settings) : String
-        settings.target_id
-      end
-
       def to_s(io : IO) : Nil
         io << "target"
       end
@@ -43,7 +35,6 @@ module Ctt::Trees
       end
     end
 
-    abstract def id_key(settings : Config::Settings) : String
     abstract def to_s(io : IO) : Nil
     abstract def holds?(attribute_type : Attributes::AttributeType) : Bool
     abstract def rooted_without_tree? : Bool

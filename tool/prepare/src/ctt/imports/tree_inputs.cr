@@ -11,27 +11,26 @@ module Ctt::Imports
 
     def load(
       with_tree : Bool = true,
-    ) : {Schemas::Schema?, Trees::Tree}
-      schema = self.schema
-      return {schema, tree(schema)} if with_tree
-
+    ) : {Schemas::Schema, Trees::Tree}
+      declared = declared_schema
       first = @inputs.find { |input, _| input.kind.tree? }
-      raise MissingSchemaError.new(first[0].position, @name) if first && !schema
+      raise MissingSchemaError.new(first[0].position, @name) if first && !declared
 
-      {schema, Trees::Tree.empty(@name)}
+      schema = declared || Schemas::Schema.empty(@id)
+
+      {schema, with_tree ? tree(schema) : Trees::Tree.empty(@name, schema)}
     end
 
-    private def treeless(schema : Schemas::Schema?) : Trees::Tree
-      return Trees::Tree.empty(@name) unless schema && @name.rooted_without_tree?
+    private def treeless(schema : Schemas::Schema) : Trees::Tree
+      return Trees::Tree.empty(@name, schema) unless @name.rooted_without_tree?
 
       Trees::Tree.from_json(JSON::Any.new({} of String => JSON::Any), schema, @name)
     end
 
-    private def tree(schema : Schemas::Schema?) : Trees::Tree
+    private def tree(schema : Schemas::Schema) : Trees::Tree
       trees = @inputs.select { |input, _| input.kind.tree? }
       return treeless(schema) if trees.empty?
 
-      schema || raise MissingSchemaError.new(trees.first[0].position, @name)
       errors = [] of Error
       read = [] of {JsonText, JSON::Any}
       trees.each do |input, folder|
@@ -52,12 +51,12 @@ module Ctt::Imports
       end
 
       Errors.fail(files_first(errors))
-      return Trees::Tree.empty(@name) if read.empty?
+      return Trees::Tree.empty(@name, schema) if read.empty?
 
       first = read.first[0].shown
       merged = read.first[1]
       read[1..].each do |text, json|
-        merge(merged, json, schema)
+        Trees::Merge.new(schema).merge(merged, json)
         errors.concat(duplicates(text, merged, schema))
       end
       Errors.fail(errors)
@@ -171,7 +170,7 @@ module Ctt::Imports
       found.each_with_index.to_a.sort_by { |(at, _), index| {at, index} }.map { |(_, error), _| error }
     end
 
-    private def schema : Schemas::Schema?
+    private def declared_schema : Schemas::Schema?
       schemas = @inputs.select { |input, _| input.kind.schema? }
       return nil if schemas.empty?
 
@@ -230,90 +229,6 @@ module Ctt::Imports
       captures : Array(String) = [] of String,
     ) : JsonText
       JsonText.new(path.shown_from(@base), File.read(path), captures: captures)
-    end
-
-    private def merge(base : JSON::Any, patch : JSON::Any, schema : Schemas::Schema) : Nil
-      merge_into(base.as_h, patch.as_h, schema.root, schema)
-    end
-
-    private def merge_into(
-      base : Hash(String, JSON::Any),
-      patch : Hash(String, JSON::Any),
-      node_type : Schemas::NodeType,
-      schema : Schemas::Schema,
-    ) : Nil
-      patch.each do |attribute_key, value|
-        next if value.raw.nil?
-
-        attribute = node_type.attribute(attribute_key)
-        child = attribute.try { |held| schema.node_types[held.node_type.not_nil!] if child_list?(held) }
-        if attribute.try(&.collection.hash?)
-          base[attribute_key] = merge_hashes(base[attribute_key]?, value, child, schema)
-        elsif child
-          merged = merge_nodes(list_items(base[attribute_key]?), list_items(value), child, schema)
-          base[attribute_key] = JSON::Any.new(merged)
-        else
-          base[attribute_key] = value
-        end
-      end
-    end
-
-    private def child_list?(attribute : Attributes::Attribute) : Bool
-      attribute.attribute_type.node_type? && !attribute.collection.single?
-    end
-
-    private def merge_nodes(
-      base : Array(JSON::Any),
-      patch : Array(JSON::Any),
-      node_type : Schemas::NodeType,
-      schema : Schemas::Schema,
-    ) : Array(JSON::Any)
-      patch.each do |item|
-        own = item_id(item, node_type)
-        if own && (same = base.find { |existing| item_id(existing, node_type) == own })
-          merge_into(same.as_h, item.as_h, node_type, schema)
-        else
-          base << item
-        end
-      end
-
-      base
-    end
-
-    private def merge_hashes(
-      base : JSON::Any?,
-      patch : JSON::Any,
-      node_type : Schemas::NodeType?,
-      schema : Schemas::Schema,
-    ) : JSON::Any
-      if node_type && !node_type.id_attribute_key
-        return JSON::Any.new(hash_items(base) + hash_items(patch))
-      end
-
-      merged = base.try(&.as_h?).try(&.dup) || {} of String => JSON::Any
-      patch.as_h?.try &.each do |key, entry|
-        held = merged[key]?.try(&.as_h?)
-        incoming = entry.as_h?
-        if node_type && held && incoming
-          merge_into(held, incoming, node_type, schema)
-        else
-          merged[key] = entry
-        end
-      end
-
-      JSON::Any.new(merged)
-    end
-
-    private def hash_items(value : JSON::Any?) : Array(JSON::Any)
-      value.try { |held| held.as_a? || held.as_h?.try(&.values) } || [] of JSON::Any
-    end
-
-    private def list_items(value : JSON::Any?) : Array(JSON::Any)
-      value.try(&.as_a?).try(&.dup) || [] of JSON::Any
-    end
-
-    private def item_id(item : JSON::Any, node_type : Schemas::NodeType) : String?
-      item.as_h?.try { |object| node_type.given_id(object) }
     end
   end
 end

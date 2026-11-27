@@ -3,7 +3,7 @@ module Ctt::Declarations
     getter rule : Syntax::Rule
     getter declaration : Syntax::Declaration
     getter attribute_type : Attributes::AttributeType?
-    getter phase : Layers::Phase
+    getter phase : Layers::Phase?
     getter name : String
     getter name_id : Int32
     getter value : JSON::Any?
@@ -17,7 +17,7 @@ module Ctt::Declarations
       @rule : Syntax::Rule,
       @declaration : Syntax::Declaration,
       @attribute_type : Attributes::AttributeType?,
-      @phase : Layers::Phase,
+      @phase : Layers::Phase?,
       @name : String,
       @name_id : Int32,
       @value : JSON::Any?,

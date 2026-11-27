@@ -43,13 +43,13 @@ module Ctt::Functions
       Given.new(either: true)
     end
 
-    def self.read(attribute : Attributes::Attribute, schema : Schemas::Schema?) : Given
+    def self.read(attribute : Attributes::Attribute, schema : Schemas::Schema) : Given
       return values(attribute.data_types, SHAPES[attribute.collection]) if attribute.holds_values?
 
       named = attribute.node_type.not_nil!.naming.kebab
       return nodes(named) if attribute.attribute_type.ref?
 
-      nodes(schema.try(&.node_type(attribute)).try(&.keyword) || named)
+      nodes(schema.node_type(attribute).try(&.keyword) || named)
     end
 
     def reaches_nodes? : Bool

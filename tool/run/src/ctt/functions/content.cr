@@ -8,8 +8,7 @@ module Ctt::Functions
       return Result.new(nodes: node.related(place)) unless attribute && attribute.holds_values?
 
       attribute_key = attribute.key
-      earlier = context.earlier
-      value = earlier.has_key?({node, attribute_key}) ? earlier[{node, attribute_key}] : node.attribute_value(place)
+      value = context.earlier.value(node, attribute_key) { node.attribute_value(place) }
 
       Result.new(value.try { |held| held unless held.raw.nil? })
     end

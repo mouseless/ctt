@@ -10,7 +10,7 @@ module Ctt::Transforming
       outer : Layers::ResolvedOrder,
       types : Set(Attributes::AttributeType),
       held : {Schemas::NodeType, Bool}?,
-      phase : Layers::Phase
+      phase : Layers::Phase?
 
     @source : TreeRules
     @target : TreeRules
@@ -20,14 +20,16 @@ module Ctt::Transforming
     @rules = [] of Transforming::HistoryRule
 
     def initialize(
-      @bundle : Sheets::Bundle, source_schema : Schemas::Schema?, @layers : Layers::Matrix,
+      @bundle : Sheets::Bundle,
+      source_schema : Schemas::Schema,
+      target_schema : Schemas::Schema,
+      @layers : Layers::Matrix,
       @config : Hash(String, Syntax::CustomAttribute) = {} of String => Syntax::CustomAttribute,
-      target_schema : Schemas::Schema? = nil,
     )
       source_blocks = @bundle.rules.select(&.kind.source?)
       properties = source_blocks.flat_map(&.rules).flat_map(&.declarations).map(&.property)
       ruled = properties.select { |name| name.naming.custom? }
-      custom_attributes = Config::CustomAttributes.new(ruled.to_set + @config.keys.to_set, ruled.to_set, @config)
+      custom_attributes = Attributes::CustomAttributes.new(ruled.to_set + @config.keys.to_set, ruled.to_set, @config)
       @source = TreeRules.new(source_blocks, source_schema, custom_attributes)
       @target = TreeRules.new(@bundle.rules.reject(&.kind.source?), target_schema, custom_attributes, @source.selectors)
       @compiling = @source
@@ -84,7 +86,7 @@ module Ctt::Transforming
       @compiling.selectors.check(rule)
       order = rule.orders.reduce(base) { |outer, spec| @layers.resolve(outer, spec) }
       opening = rule.declarations.first?.try { |declaration| declared(rule, declaration, order) }
-      first = @layers.name(order, opening.try(&.phase) || Layers::Phase::Build)
+      first = @layers.name(order, opening ? opening.phase : Layers::Phase::Build)
       @rules << Transforming::HistoryRule.new(rule, first, changing?(rule))
       rule.declarations.each_with_index do |declaration, at|
         checking { compile_declaration(at.zero? && opening ? opening : declared(rule, declaration, order)) }
@@ -128,7 +130,7 @@ module Ctt::Transforming
     end
 
     private def custom_step(declared : Declared) : Nil
-      Config::CustomAttributeChecker.new(declared.rule, declared.declaration, @compiling.selectors).check
+      Attributes::CustomAttributeChecker.new(declared.rule, declared.declaration, @compiling.selectors).check
       add_step(declared, nil, nil, false)
     end
 
@@ -187,7 +189,7 @@ module Ctt::Transforming
     end
 
     private def step(type : Attributes::AttributeType?, declaration : Syntax::Declaration, fields) : Declarations::Step
-      return Config::CustomAttributeStep.new(**fields) if type.nil?
+      return Attributes::CustomAttributeStep.new(**fields) if type.nil?
       return Rules::MapStep.new(**fields) if @kind.map?
       return Extensions::ChildNodeStep.new(**fields) if type.node_type?
       return CrossLinks::RefStep.new(**fields) if type.ref? && declaration.value.kind.call?
@@ -200,8 +202,8 @@ module Ctt::Transforming
       custom : Bool,
       types : Set(Attributes::AttributeType),
       held : {Schemas::NodeType, Bool}?,
-    ) : Layers::Phase
-      return Layers::Phase::Custom if custom
+    ) : Layers::Phase?
+      return nil if custom
 
       built = held || types.any? { |type| type.mark? || type.ref? }
 

@@ -4,7 +4,7 @@ module Ctt::Transforming
 
     def initialize(
       @trees : Trees::TreeContainer,
-      @requested : Hash({Trees::Node, String}, Position),
+      @requests : Requests,
       @errors : Array(Error),
       @misses : Array(Error),
       @warnings : Array(Diagnostics::Diagnostic),
@@ -22,7 +22,7 @@ module Ctt::Transforming
     private def required : Array(Error)
       errors = [] of Error
       Trees::TreeName.all.each { |name| required_in(name.tree(@trees), errors, name.inspectable?) }
-      @requested.each do |(node, attribute_key), at|
+      @requests.each do |node, attribute_key, at|
         next if node.removed?
         next if node.attribute_value(attribute_key)
 
@@ -34,8 +34,10 @@ module Ctt::Transforming
     end
 
     private def required_in(tree : Trees::Tree, errors : Array(Error), inspected : Bool) : Nil
-      tree.schema.try do |schema|
-        missing(errors, schema.root, nil, inspected) { |key| tree.json[key]?.try { |value| !value.raw.nil? } || false }
+      if tree.rooted?
+        missing(errors, tree.schema.root, nil, inspected) do |key|
+          tree.json[key]?.try { |value| !value.raw.nil? } || false
+        end
       end
       tree.nodes.each do |node|
         next if node.removed?

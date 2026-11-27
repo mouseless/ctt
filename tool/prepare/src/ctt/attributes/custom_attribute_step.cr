@@ -1,6 +1,6 @@
 require "../declarations/step"
 
-module Ctt::Config
+module Ctt::Attributes
   struct CustomAttributeStep < Declarations::Step
     def custom_attribute? : Bool
       true

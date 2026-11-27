@@ -3,8 +3,9 @@
 This week's items, in order: the target tree, before the rest of
 [ROADMAP.md](ROADMAP.md); the first is next, the rest planned when they start.
 
-**Pick up here:** ctt: Map Rules, the 00-sheet tasks: Small design fixes, simple
-and left for Opus, then Require order, its specs first. The design tasks left
+**Pick up here:** ctt: Map Rules, the 00-sheet tasks: Schemaless target, four
+small things the always-present schema left, for Opus, its specs first, then
+Bench after redesign, then Require order, its specs first. The design tasks left
 sit where they'd be felt: two before Program per node, in To Plan, the rest in
 ctt: Target Rules. The 00-sheet tasks are built before planning goes on;
 Continue planning, at the top of To Plan, says how. What comes up for a later
@@ -23,18 +24,27 @@ Map rules are done with their trace, as for relations, per rule and node, and
 `inspect map` reads it, headed as [inspect.md](docs/inspect.md#the-map) shows,
 the source line gray and each attachment magenta on a terminal.
 
-### 00-sheet Tasks
+### 00-sheet Tasks (8)
 
-- [ ] **Small design fixes:** simple and independent, each behaviour unchanged,
-  left for a session on Opus, `make build EACH=1` after each: the merge as
-  `Trees::Merge` out of `TreeInputs`; references (link, unreference, write IDs,
-  resolve) in `cross_links/` with `Node` delegating; `AttributeDeclaration`
-  inlined, `SchemaBlocks` building the `Attribute`; each `DataType` owning its
-  name; a `Schema` always present, empty when none; the `Custom` phase dropped
-  for the sort key, as layer.md gives a custom attribute no phase;
-  `RunState#requested` and `earlier` as objects with an owner;
-  `Trees::TreeName#id_key(settings)` taking the ID instead; the custom
-  attribute's checker and step out of `config/`, which keeps settings only.
+- [ ] **Schemaless target (for opus):** four small things the always-present
+  schema left, specs first, each with its case:
+  - the root in a message: an unknown attribute on the root reads `:root has no
+    attribute 'title'`, not `cttl has no attribute 'title'` (`SelectorChecker`
+    gives `UnknownAttributeError` the node type's keyword; the root is shown as
+    `Schema::ROOT_SHOWN`); its line melts into the case holding
+    `unknown-attribute` on a selector
+  - `inspect map` on a root no map rule fills heads it `:root`, as the source's
+    answer does, not with an empty line (`AnswerText#map_heading`); a transcript
+    in `98-output`, `cttt inspect map ':root'` where the target has no map rule
+    on its root
+  - its note there reads `(no rules hit)`, without `; --misses shows why`, until
+    Map misses is built; the wording is a proposal
+  - a target without a schema has its root ([tree.md](lang/tree.md)): `@target {
+    :root { --x: "1"; } }` with no target schema runs, where it failed with
+    `no-hit`; melted into 01-tree/301-target-tree if it fits, else a `3xx` case
+    of its own
+- [ ] **Bench after redesign (for opus):** bring the prev figures here, and fix
+  any slowdown after redesign
 - [ ] **Require order:** 00-sheet's 102 to 107, a single child given a source by
   each sheet, the last one read standing; two fills of a list merge, so a single
   child is `flag`'s counterpart.
@@ -278,9 +288,6 @@ the loaded nodes, or on a list emptied for it.
   README](misc/evals/grammar-probe/README.md), on Opus, Sonnet and Haiku, its
   tasks first reaching map rules and `inspect map`; its gaps proposed for this
   item, its answer key brought up to date.
-- [ ] **Architecture doc:** [architecture.md](docs/architecture.md) rewritten
-  for the shards: a stage each and `cli/` on top, what each holds, and how a
-  type is built up across them; it still describes one shard.
 - [ ] **Map and target benches:** the benches reach the target too, not only the
   source (`run_bench.cr` runs on `SourceOnly`, an empty target): shapes with map
   rules attaching source nodes and target rules building on them, `auto` implied

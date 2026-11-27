@@ -16,7 +16,7 @@ module Ctt::Transforming
 
     def export(name : Trees::TreeName) : JSON::Any
       exported = name.tree(self)
-      schema = exported.schema || return JSON::Any.new(exported.json)
+      schema = exported.schema
 
       JSON::Any.new(Exports::TreeExport.new(schema, exported.nodes).exported(exported.json, schema.root))
     end

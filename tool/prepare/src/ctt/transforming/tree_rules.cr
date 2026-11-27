@@ -5,7 +5,7 @@ module Ctt::Transforming
     getter reads : Selectors::SelectorChecker
 
     def initialize(
-      @blocks : Array(Syntax::Rules), schema : Schemas::Schema?, custom_attributes : Config::CustomAttributes,
+      @blocks : Array(Syntax::Rules), schema : Schemas::Schema, custom_attributes : Attributes::CustomAttributes,
       reads : Selectors::SelectorChecker? = nil,
     )
       @selectors = Selectors::SelectorChecker.new(schema)

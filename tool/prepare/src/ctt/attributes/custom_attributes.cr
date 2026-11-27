@@ -1,4 +1,4 @@
-module Ctt::Config
+module Ctt::Attributes
   record CustomAttributes,
     names : Set(String) = Set(String).new,
     ruled : Set(String) = Set(String).new,

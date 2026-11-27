@@ -5,7 +5,7 @@ module Ctt::Extensions
     SEVERAL_KEYS = "a key call giving several texts"
 
     def held : {Schemas::NodeType, Bool}?
-      schema = selectors.schema || return nil
+      schema = selectors.schema
       selectors.given_on(rule) do |node_type|
         attribute = node_type.attribute_named(declaration.property) || next
         next unless attribute.attribute_type.node_type?

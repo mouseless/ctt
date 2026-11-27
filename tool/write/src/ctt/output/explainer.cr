@@ -262,7 +262,7 @@ module Ctt::Output
     end
 
     private def skipped_for_lacking(node : Trees::Node, name : String) : Array(Line)
-      holders = @tree.schema.try(&.node_types.values.select(&.attribute_key(name)).map(&.keyword)) || [] of String
+      holders = @tree.schema.node_types.values.select(&.attribute_key(name)).map(&.keyword)
       return [] of Line if holders.empty?
 
       @history.rules.compact_map do |traced|

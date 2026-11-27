@@ -3,7 +3,7 @@ module Ctt::Transforming
     tree : Trees::Tree,
     index : NodeIndex,
     history : History,
-    requested : Hash({Trees::Node, String}, Position),
+    requests : Requests,
     errors : Array(Error),
     earlier : Functions::Earlier,
     config : Hash(String, JSON::Any) = {} of String => JSON::Any,

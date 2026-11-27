@@ -1,12 +1,9 @@
 module Ctt::Trees
   class Node
-    def self.ref_ids(nodes : Enumerable(Node)) : Array(JSON::Any)
-      nodes.map { |node| JSON::Any.new(node.ref_id) }
-    end
-
     @shown_ids : Hash(String, String)? = nil
     @children_by_key : Hash(Int32, Array(Node))? = nil
     @generated : Id?
+    @links : CrossLinks::Links? = nil
 
     getter node_type : Schemas::NodeType
     getter json : Hash(String, JSON::Any)
@@ -19,9 +16,9 @@ module Ctt::Trees
     getter given_id_key : Int32
     getter node_type_id : Int32
     property index = 0
-    getter references = {} of Int32 => Array(Node)
-    getter referrers = {} of Int32 => Array(Node)
     property roots = [] of Node
+
+    delegate link, to: links
 
     def initialize(
       @node_type : Schemas::NodeType, @json : Hash(String, JSON::Any), @tree_name : TreeName,
@@ -93,11 +90,8 @@ module Ctt::Trees
       owner_id.presence ? "#{owner_id}#{Id::SEPARATOR}#{own}" : own
     end
 
-    def link(attribute_key : String, targets : Array(Node)) : Nil
-      id = attribute_key.naming.id
-      references[id]?.try &.each { |target| target.referrers[id]?.try(&.delete(self)) }
-      references[id] = targets
-      targets.each { |target| (target.referrers[id] ||= [] of Node) << self }
+    def links : CrossLinks::Links
+      @links ||= CrossLinks::Links.new(self)
     end
 
     def self_and_descendants : Array(Node)

@@ -5,7 +5,7 @@ module Ctt::Attributes
     def check : Nil
       block_on_data if declaration.value.kind.block?
       check_names
-      edited = selectors.schema.try(&.id?(declaration.property)) || false
+      edited = selectors.schema.id?(declaration.property)
       rule.selectors.each do |selector|
         node_type = selectors.named_type_of(selector)
         raise Trees::IdEditedError.new(declaration.position, declaration.property) if edited && node_type.nil?
@@ -33,7 +33,7 @@ module Ctt::Attributes
 
     private def node_types_given(node_type : Schemas::NodeType?) : Array({Schemas::NodeType, Attribute})
       unless node_type
-        node_types = selectors.schema.try(&.node_types.values) || [] of Schemas::NodeType
+        node_types = selectors.schema.node_types.values
 
         return node_types.compact_map do |any|
           any.attribute_named(declaration.property).try { |attribute| {any, attribute} }
@@ -55,7 +55,7 @@ module Ctt::Attributes
       attribute : Attribute,
       named : Schemas::NodeType?,
     ) : Nil
-      edited = selectors.schema.try(&.id?(declaration.property))
+      edited = selectors.schema.id?(declaration.property)
       raise Trees::IdEditedError.new(declaration.position, declaration.property) if edited
 
       auto = value.checked_auto?

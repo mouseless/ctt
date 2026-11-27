@@ -160,7 +160,7 @@ module Ctt::Layers
 
     private def reached(read : Read, step : Declarations::Step) : Read
       selectors = @selectors || return read
-      schema = selectors.schema || return read
+      schema = selectors.schema
       named = step.rule.selectors.first?.try { |selector| selectors.named_type_of(selector) }
       if through = read.through
         reached = Functions.given(through, Functions::Checking.new(named, selectors)).try(&.node)
@@ -196,7 +196,7 @@ module Ctt::Layers
       advice = if editor.key == step.key
                  "later at the same order; give one of them an order to say which runs first"
                elsif step.custom_attribute?
-                 "after this custom attribute, in the #{editor.phase.build? ? "build" : "configure"} phase; " \
+                 "after this custom attribute, in the #{editor.phase.try(&.build?) ? "build" : "configure"} phase; " \
                  "set it in a later tier"
                else
                  "after this build, in the configure phase; build it in a later tier"
@@ -227,7 +227,7 @@ module Ctt::Layers
       return false if reader.tier.nil? || reader.tier != editor.tier
       return !editor.custom_attribute? if reader.custom_attribute?
 
-      reader.phase.build? && editor.phase.configure?
+      (reader.phase.try(&.build?) && editor.phase.try(&.configure?)) || false
     end
   end
 end

@@ -12,7 +12,7 @@ module Ctt::Attributes
       single = attribute.collection.single?
 
       value = if auto
-                auto_value(node, attribute, state.requested)
+                auto_value(node, attribute, state.requests)
               elsif declaration.value.kind.empty?
                 attribute.empty_value(declaration)
               elsif computed?
@@ -41,11 +41,11 @@ module Ctt::Attributes
       same = !single && !result && !value.raw.nil? && !value.as_a?.try(&.empty?)
       return unchanged(node, history, value) if same && node.json[attribute_key]? == given
 
-      state.requested.delete({node, attribute_key}) if value.raw.nil?
+      state.requests.withdraw(node, attribute_key) if value.raw.nil?
       return unchanged(node, history, value) if value.raw.nil? && !node.json.has_key?(attribute_key)
 
       history.start_attribute(node, name)
-      state.earlier.put_if_absent({node, attribute_key}) { node.json[attribute_key]? }
+      state.earlier.keep(node, attribute_key) { node.json[attribute_key]? }
       node.edit_attribute(name, given)
       history.record(node, self, action(value, !single), value.to_json)
     end
@@ -128,12 +128,12 @@ module Ctt::Attributes
     private def auto_value(
       node : Trees::Node,
       attribute : Attribute,
-      requested : Hash({Trees::Node, String}, Position),
+      requests : Transforming::Requests,
     ) : JSON::Any?
       return nil if node.attribute_value(name)
 
       attribute.default.try { |default| return JSON.parse(default.to_json) }
-      requested[{node, attribute.key}] ||= declaration.position unless attribute.required?
+      requests.ask(node, attribute.key, declaration.position) unless attribute.required?
 
       nil
     end

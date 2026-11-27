@@ -55,18 +55,18 @@ module Ctt::Trees
     end
 
     def copy : Tree
-      read = schema || return Tree.empty(name)
+      return Tree.empty(name, schema) unless rooted?
 
-      Tree.from_json(JSON.parse(json.to_json), read, name).tap(&.source=(source))
+      Tree.from_json(JSON.parse(json.to_json), schema, name).tap(&.source=(source))
     end
 
     def root_node : Node?
-      @root_node ||= schema.try do |read|
-        Node.new(read.root, json, name).tap do |root|
-          root.root = true
-          root.children = roots
-          roots.each(&.owner = root)
-        end
+      return nil unless rooted?
+
+      @root_node ||= Node.new(schema.root, json, name).tap do |root|
+        root.root = true
+        root.children = roots
+        roots.each(&.owner = root)
       end
     end
   end

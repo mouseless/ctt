@@ -26,8 +26,8 @@ module Ctt
     end
 
     def execute : Prepared
-      source = load_tree(Trees::TreeName::Source.new)
-      target = load_tree(Trees::TreeName::Target.new)
+      source = load_tree(Trees::TreeName::Source.new, @settings.source_id)
+      target = load_tree(Trees::TreeName::Target.new, @settings.target_id)
       Errors.fail(@errors)
       source_schema, source_tree = source.not_nil!
       target_schema, target_tree = target.not_nil!
@@ -35,9 +35,9 @@ module Ctt
       compiler = Transforming::Compiler.new(
         @bundle,
         source_schema,
+        target_schema,
         Layers::Matrix.new(@bundle.layers),
         configured,
-        target_schema,
       )
       program = compiler.compile
       @project.timings[Project::STAGE_PARSE] = @bundle.parse_time
@@ -47,8 +47,8 @@ module Ctt
       Prepared.new(program, source_tree, target_tree, exports, @bundle.sheet_count)
     end
 
-    private def load_tree(name : Trees::TreeName) : {Schemas::Schema?, Trees::Tree}?
-      inputs = Imports::TreeInputs.new(name, @bundle.inputs(name), @base, @project.libs, name.id_key(@settings))
+    private def load_tree(name : Trees::TreeName, id : String) : {Schemas::Schema, Trees::Tree}?
+      inputs = Imports::TreeInputs.new(name, @bundle.inputs(name), @base, @project.libs, id)
       inputs.load(@with_tree)
     rescue error : Error
       @errors << error

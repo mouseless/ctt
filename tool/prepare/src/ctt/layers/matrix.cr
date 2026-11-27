@@ -1,6 +1,5 @@
 module Ctt::Layers
   enum Phase
-    Custom
     Build
     Configure
   end
@@ -53,18 +52,20 @@ module Ctt::Layers
       ResolvedOrder.new(tier, level, spec.offset || base.offset, base.global || spec.global, spec.anchor || base.anchor)
     end
 
-    def value(order : ResolvedOrder, phase : Phase) : Int64
+    def value(order : ResolvedOrder, phase : Phase?) : Int64
       return order.offset.to_i64 if order.global
 
       size = levels.size
-      tier = tiers.index!(order.tier) * Phase.values.size * size
-      index = tier + phase.value * size + levels.index!(order.level)
+      before_phases = 1
+      band = phase ? phase.value + before_phases : 0
+      tier = tiers.index!(order.tier) * (Phase.values.size + before_phases) * size
+      index = tier + band * size + levels.index!(order.level)
       zero = 2 * size + (size - 1) // 2
 
       (index - zero).to_i64 * LEVEL_SPAN + order.offset
     end
 
-    def name(order : ResolvedOrder, phase : Phase) : String
+    def name(order : ResolvedOrder, phase : Phase?) : String
       anchor = order.anchor if order.global
       if anchor
         return "#{GLOBAL}#{ANCHOR_MARKS[anchor]}#{"%+05d" % (order.offset - ANCHOR_OFFSETS_GLOBAL[anchor])}"
@@ -73,9 +74,12 @@ module Ctt::Layers
       "#{order.tier[0].upcase}#{mark(phase)}#{order.level[0].upcase}#{"%+05d" % order.offset}"
     end
 
+    private def mark(phase : Nil) : Char
+      '·'
+    end
+
     private def mark(phase : Phase) : Char
       case phase
-      in .custom?    then '·'
       in .build?     then '±'
       in .configure? then '~'
       end

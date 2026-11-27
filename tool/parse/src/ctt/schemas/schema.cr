@@ -4,11 +4,11 @@ module Ctt::Schemas
     ROOT_SHOWN = ":root"
 
     TYPE_NULL       = "null"
-    TYPE_INTEGER    = "integer"
-    TYPE_NUMBER     = "number"
-    TYPE_STRING     = "string"
-    TYPE_BOOLEAN    = "boolean"
-    TYPE_ID         = "string"
+    TYPE_INTEGER    = Attributes::IntegerType::NAME
+    TYPE_NUMBER     = Attributes::NumberType::NAME
+    TYPE_STRING     = Attributes::StringType::NAME
+    TYPE_BOOLEAN    = Attributes::BooleanType::NAME
+    TYPE_ID         = TYPE_STRING
     TYPE_LIST       = "array"
     TYPE_HASH       = "object"
     TYPE_PRIMITIVES = [TYPE_STRING, TYPE_NUMBER, TYPE_INTEGER, TYPE_BOOLEAN]

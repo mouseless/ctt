@@ -1,9 +1,7 @@
-require "./data_type"
-
 module Ctt::Attributes
-  struct BooleanType < DataType
+  struct BooleanType
     def name : String
-      Schemas::Schema::TYPE_BOOLEAN
+      NAME
     end
 
     def takes?(value : JSON::Any) : Bool

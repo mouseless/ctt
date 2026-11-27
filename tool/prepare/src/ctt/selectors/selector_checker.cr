@@ -11,12 +11,12 @@ module Ctt::Selectors
 
     @node_types : Set(String)
 
-    getter schema : Schemas::Schema?
-    property custom_attributes = Config::CustomAttributes.new
+    getter schema : Schemas::Schema
+    property custom_attributes = Attributes::CustomAttributes.new
     getter warnings = [] of Diagnostics::Diagnostic
 
-    def initialize(@schema : Schemas::Schema?)
-      @node_types = (@schema.try(&.keywords) || [] of String).to_set
+    def initialize(@schema : Schemas::Schema)
+      @node_types = @schema.keywords.to_set
     end
 
     def check(rule : Syntax::Rule) : Nil
@@ -46,9 +46,8 @@ module Ctt::Selectors
     end
 
     def given_on(rule : Syntax::Rule, & : Schemas::NodeType -> T?) : T? forall T
-      schema = @schema || return nil
       rule.selectors.each do |selector|
-        schema.node_types_for(named_type_of(selector)).each do |node_type|
+        @schema.node_types_for(named_type_of(selector)).each do |node_type|
           found = yield node_type
           return found unless found.nil?
         end
@@ -57,29 +56,28 @@ module Ctt::Selectors
 
     def named_type_of(selector : Syntax::Selector) : Schemas::NodeType?
       last = selector.compounds.last
-      return @schema.try(&.root) if last.root?
+      return @schema.root if last.root?
       return node_type_of(selector) if last.simple_selectors.any?(Selectors::ItemSelector)
 
-      @schema.try(&.node_type(SelectorChecker.node_type_of(last)))
+      @schema.node_type(SelectorChecker.node_type_of(last))
     end
 
     def node_type_of(
       selector : Syntax::Selector,
       at : Int32 = selector.compounds.size - 1,
     ) : Schemas::NodeType?
-      schema = @schema || return nil
       compound = selector.compounds[at]
-      return schema.root if compound.root?
+      return @schema.root if compound.root?
 
       name = SelectorChecker.node_type_of(compound)
-      return schema.node_type(name) unless name == ANY_NODE_TYPE && at > 0
+      return @schema.node_type(name) unless name == ANY_NODE_TYPE && at > 0
 
       part = selector.compounds[at - 1].pseudo_node || return nil
       owner = node_type_of(selector, at - 1) || return nil
       attribute = owner.attribute_named(part.name)
-      return parent(schema, owner, part.name, compound.combinator) unless attribute
+      return parent(@schema, owner, part.name, compound.combinator) unless attribute
 
-      reached(attribute, compound.combinator).try { |reached| schema.node_types[reached]? }
+      reached(attribute, compound.combinator).try { |reached| @schema.node_types[reached]? }
     end
 
     private def reached(attribute : Attributes::Attribute, combinator : Syntax::Child) : String?
@@ -117,9 +115,8 @@ module Ctt::Selectors
       return false if at < 0
 
       part = selector.compounds[at].pseudo_node || return false
-      schema = @schema || return false
 
-      schema.node_types_for(node_type_of(selector, at)).any? do |owner|
+      @schema.node_types_for(node_type_of(selector, at)).any? do |owner|
         owner.attribute_named(part.name).try(&.holds_values?) || false
       end
     end
@@ -134,11 +131,10 @@ module Ctt::Selectors
 
     private def check_step(selector : Syntax::Selector, at : Int32) : Nil
       part = selector.compounds[at].pseudo_node || return
-      schema = @schema || return
       node_type = node_type_of(selector, at)
-      return if schema.node_types_for(node_type).any? { |candidate| step?(schema, candidate, part.name) }
+      return if @schema.node_types_for(node_type).any? { |candidate| step?(@schema, candidate, part.name) }
       at_name = after(part.position, PSEUDO_NODE_MARKER.size)
-      raise AnyNodeTypeAttributeError.new(at_name, part.name, schema.attribute_names) unless node_type
+      raise AnyNodeTypeAttributeError.new(at_name, part.name, @schema.attribute_names) unless node_type
 
       raise Attributes::UnknownAttributeError.new(at_name, node_type.keyword, part.name, node_type.attribute_names)
     end
@@ -154,16 +150,15 @@ module Ctt::Selectors
     end
 
     private def check_attributes(compound : Syntax::Compound) : Nil
-      schema = @schema || return
-      return check_attributes(schema, schema.root, compound.simple_selectors) if compound.root?
+      return check_attributes(@schema, @schema.root, compound.simple_selectors) if compound.root?
 
       named = SelectorChecker.node_type_of(compound)
       if named != ANY_NODE_TYPE
-        return check_attributes(schema, schema.node_type(named) || return, compound.simple_selectors)
+        return check_attributes(@schema, @schema.node_type(named) || return, compound.simple_selectors)
       end
 
       compound.simple_selectors.each do |simple_selector|
-        schema.node_types.each_value do |node_type|
+        @schema.node_types.each_value do |node_type|
           error = value_error(node_type, simple_selector, " on #{node_type.keyword}") || next
           warning = error.diagnostic.copy_with(severity: Diagnostics::Diagnostic::SEVERITY_WARNING)
           @warnings << warning unless @warnings.includes?(warning)
@@ -225,10 +220,10 @@ module Ctt::Selectors
     end
 
     private def related(node_type : Schemas::NodeType, name : String) : Schemas::NodeType?
-      attribute = node_type.attribute_named(name) || return @schema.try(&.parent(node_type, name))
+      attribute = node_type.attribute_named(name) || return @schema.parent(node_type, name)
       reached = attribute.node_type || return nil
 
-      @schema.try(&.node_types[reached]?)
+      @schema.node_types[reached]?
     end
 
     private def check_node_types(simple_selectors : Array(Selectors::SimpleSelector)) : Nil
