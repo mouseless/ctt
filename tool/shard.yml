@@ -10,4 +10,4 @@ dependencies:
 
 targets:
   cttt:
-    main: src/cttt.cr
+    main: cttt.cr

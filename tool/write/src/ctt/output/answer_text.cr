@@ -128,7 +128,8 @@ module Ctt::Output
     private def attached_line(node : Trees::Node) : String?
       source = node.attached_source || return nil
 
-      LAYOUT_GAP + @paint.gray(@paint.attached) + LAYOUT_GAP + @paint.style(source_label(source), :dark_gray, italic: true)
+      LAYOUT_GAP + @paint.gray(@paint.attached) + LAYOUT_GAP +
+        @paint.style(source_label(source), :dark_gray, italic: true)
     end
 
     private def source_label(source : Trees::Node) : String

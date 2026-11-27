@@ -3,16 +3,15 @@
 This week's items, in order: the target tree, before the rest of
 [ROADMAP.md](ROADMAP.md); the first is next, the rest planned when they start.
 
-**Pick up here:** ctt: Map Rules, Design: Stages as shards is built and waits
-for review. Then the tasks after it are gone over, top to bottom, Step contract
-down first, each done if still relevant. [architecture.md](docs/architecture.md)
-takes the shards once the split is approved. The 00-sheet tasks are built before
-planning goes on; Continue planning, at the top of To Plan, says how. What comes
-up for a later item goes into that item, ctt: Target Rules or ctt: Map and
-Target Cases here, or, rarely, one in [ROADMAP.md](ROADMAP.md). No grammar probe
-at this parking, though map rules and `inspect map` are built since
-2026-11-26-2's run: the Closing's Grammar probe takes them once the 00-sheet
-tasks are in.
+**Pick up here:** ctt: Map Rules, Design: its tasks are gone over, top to
+bottom, Step contract down first, each done if still relevant, after counting
+the folder pairs that depend on each other both ways inside one shard. The
+00-sheet tasks are built before planning goes on; Continue planning, at the top
+of To Plan, says how. What comes up for a later item goes into that item, ctt:
+Target Rules or ctt: Map and Target Cases here, or, rarely, one in
+[ROADMAP.md](ROADMAP.md). No grammar probe at this parking, though map rules and
+`inspect map` are built since 2026-11-26-2's run: the Closing's Grammar probe
+takes them once the 00-sheet tasks are in.
 
 ## ctt: Map Rules
 
@@ -24,39 +23,19 @@ Map rules are done with their trace, as for relations, per rule and node, and
 `inspect map` reads it, headed as [inspect.md](docs/inspect.md#the-map) shows,
 the source line gray and each attachment magenta on a terminal.
 
-### 00-sheet Tasks (17)
+### 00-sheet Tasks (16)
 
 - [ ] **Design:** object design and architecture changes, before the rest of
   this item, so new code stops adding knots; each behaviour unchanged, `make
-  test` green after each. 26 folder pairs depend on each other both ways (a
-  `Folder::` count over `tool/src/ctt`, before the split), by a rough read about
-  half of them two stages' needs meeting in one type. Stages as shards goes
-  first; the tasks after it are then gone over, each done if still relevant.
-  Each task names the types it invents whose name or place the conventions don't
-  settle, for confirmation first.
-  - [x] **Stages as shards:** `tool/` split into a local shard per stage, Parse,
-    Prepare, Run and Write, each naming the one below it by `path:` in its
-    `shard.yml`. Each keeps the root's folders and the spec's vocabulary, folder
-    and type names as they are, and holds only what its stage needs: a type is
-    reopened where a later stage adds to it (a simple selector read in Parse,
-    its `matches?` added in Run), and what no earlier stage needs starts in its
-    own. A stage that has to reach up does it through abstract defs the stage
-    above implements (`Trees::TreeContainer` may be one), a helper for the
-    implementer staying with it (`Trees::TreePair`). The release build still
-    gives the one `cttt` binary, `make build` staying as it is. A knot between
-    shards still compiles in that binary, so `make build EACH=1` builds each
-    shard alone and runs its own specs, where a lower shard naming an upper one
-    fails; it runs in an item's refactor stage, once the code is finished and
-    before the item is done, and a workflow check runs the same.
-    - to settle first: which stage each type's members go to, and where what
-      every stage uses sits (`Position`, `Error`, the diagnostics, `naming`), in
-      Parse's shard or one under it
-    - proposal: carved from the bottom, Parse first, a stage a step, the suite
-      green and reviewed after each
-    - a knot inside one stage stays for the tasks below: `trees` and `config`,
-      from `Trees::TreeName#id_key(settings)` (pass the ID instead), and
-      `config/` holding custom attributes, whose step runs on nodes (moved out,
-      `config/` keeping settings only)
+  test` green after each. `tool/` is a shard per stage now, so a knot between
+  stages fails the lower shard's own specs; the tasks below are gone over one by
+  one, each done if still relevant, starting from a count of the folder pairs
+  that still depend on each other both ways inside one shard (26 across
+  `tool/src/ctt` before the split). Two such knots are known: `trees` and
+  `config`, from `Trees::TreeName#id_key(settings)` (pass the ID instead), and
+  `config/` holding custom attributes, whose step runs on nodes (moved out,
+  `config/` keeping settings only). Each task names the types it invents whose
+  name or place the conventions don't settle, for confirmation first.
   - [ ] **Step contract down:** `Step`, the run state a step needs and `Action`
     in `declarations/`, so that the concept folders depend on it and only
     `transforming/` sits above. The run state as methods (report an error,
@@ -108,8 +87,12 @@ the source line gray and each attachment magenta on a terminal.
     key, as layer.md gives a custom attribute no phase; `glob?` below parsing
     and sheets (parsing <-> sheets); `RunState#requested` and `earlier` as
     objects with an owner.
+  - [ ] **Architecture doc:** [architecture.md](docs/architecture.md) rewritten
+    once the design tasks above are gone over: the shards, a stage each and
+    `cli/` on top, what each holds, and whatever those tasks changed; it still
+    describes one shard.
   - [ ] **Bench run:** `make bench` at the end of Design, its numbers set beside
-    the run below, taken on 2026-11-27 before Stages as shards started.
+    the run below, taken on 2026-11-27 before the split into shards.
 
     ```text
         100 rules       202 lines       7 KB      0.37 ms per parse
@@ -143,10 +126,6 @@ the source line gray and each attachment magenta on a terminal.
     select from :root on 2000 items: prepare                            28.45 ms
     select from :root on 2000 items: run                                 5.63 ms
     ```
-- [x] **Hint indent:** the `hint:` line indented under its diagnostic, and under
-  an inspect answer that matches nothing, by two spaces. Specs first, the
-  `98-output` transcripts holding a hint, the command line specs expecting one
-  and the docs' samples showing one, then `DiagnosticText` and `AnswerText`.
 - [ ] **Require order:** 00-sheet's 102 to 107, a single child given a source by
   each sheet, the last one read standing; two fills of a list merge, so a single
   child is `flag`'s counterpart.

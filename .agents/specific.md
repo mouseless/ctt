@@ -170,14 +170,14 @@ the shard, `docs/` the tool's docs, `misc/` what is neither (`editors/`,
 
 Crystal 1.22, no dependencies. `tool/` ties its shards together, as a solution
 does its projects, and holds no code of its own: `shard.yml` with the version
-and the `cttt` target, and `src/cttt.cr` starting the binary. Its code is a
-local shard per stage, `parse/`, `prepare/`, `run/` and `write/`, and `cli/`,
-the command line, on top (`ctt_parse` to `ctt_cli`), each naming the one below
-it by `path:` in its `shard.yml`, with `src/ctt_<name>.cr`, its library,
-`src/ctt/`, its types, and `spec/`, the specs of its own code; `cli/` has
-`bench/`, the benchmark, too. `tool/` names `cli/`, and its `shard.override.yml`
-gives the other four's paths from where it stands, as Shards reads a nested
-shard's `../` from the top folder.
+and the `cttt` target, and `cttt.cr` starting the binary. Its code is a local
+shard per stage, `parse/`, `prepare/`, `run/` and `write/`, and `cli/`, the
+command line, on top (`ctt_parse` to `ctt_cli`), each naming the one below it by
+`path:` in its `shard.yml`, with `src/ctt_<name>.cr`, its library, `src/ctt/`,
+its types, and `spec/`, the specs of its own code; `cli/` has `bench/`, the
+benchmark, too. `tool/` names `cli/`, and its `shard.override.yml` gives the
+other four's paths from where it stands, as Shards reads a nested shard's `../`
+from the top folder.
 
 Every shard keeps the same layout: one folder and namespace per concern, with
 `Project`, `Prepare`, `Position`, `Error`, and the `String#naming` and

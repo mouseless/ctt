@@ -177,21 +177,15 @@ they set, and any agent setting `AGENT`; `--agent` asks for it anywhere, and
 ```text
 $ cttt inspect source 'property#id::hidden' --agent
 
-files: []
-dry: false
-diagnostics: []
 answers:
-- target: source
+- rule-kind: source
   selector: property#id::hidden
-  id: false
-  misses: false
   nodes:
   - node: Order/Id
     type: property
     names:
     - name: hidden
       has: true
-      declared: true
       history:
       - standing: true
         action: add
@@ -205,7 +199,6 @@ answers:
           order: M±B+0000
           selectors: [property#id]
           reason: ids stay hidden
-  hint: null
 ```
 
 `cttt help` gives an agent docs of its own, essentials instead of prose, and

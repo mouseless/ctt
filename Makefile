@@ -13,14 +13,15 @@ SHARDS := parse prepare run write cli
 CTTT := $(IMPL)/bin/cttt
 # The docs count too: cttt help carries them in the binary.
 SOURCES := $(shell find $(IMPL) -name .claude -prune -o -name lib -prune -o -path '*/src/*' -name '*.cr' -print) \
-	$(IMPL)/shard.yml $(IMPL)/shard.override.yml $(wildcard $(IMPL)/*/shard.yml) \
+	$(IMPL)/cttt.cr $(IMPL)/shard.yml $(IMPL)/shard.override.yml $(wildcard $(IMPL)/*/shard.yml) \
 	$(shell find docs lang -name '*.md')
 EXAMPLES := lang/examples
 COLOR ?= auto
 ARGS ?=
 
 format:
-	@for shard in . $(SHARDS); do \
+	@(cd $(IMPL) && crystal tool format cttt.cr)
+	@for shard in $(SHARDS); do \
 		(cd $(IMPL)/$$shard && crystal tool format $$(ls -d src spec bench 2>/dev/null)) || exit 1; \
 	done
 # make build: the one binary. make build EACH=1 first builds each shard alone
