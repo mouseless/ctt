@@ -26,12 +26,11 @@ module Ctt::Transforming
       limit : Int32 = Output::Explainer::LIMIT,
     ) : Output::Answer
       rule_kind = question.rule_kind
-      return inspect_map(question) if rule_kind == RULE_KIND_MAP && !question.location
+      return inspect_map(question, limit) if rule_kind == RULE_KIND_MAP
       raise NotBuiltRuleKindError.new(PLACE_RULE_KIND, rule_kind) unless rule_kind == RULE_KIND_SOURCE
 
       if at = question.location
-        traced = @history.rules.find(&.rule.position.==(at)) || raise NoRuleError.new(at)
-        raise NoRuleError.new(at, only_nested: true) if traced.rule.only_nested
+        traced = traced_at(at, Syntax::RulesKind::Source)
 
         reached = @source.nodes.select { |node| !node.removed? && traced.rule.reaches?(node) }
         return explainer.inspect_rule(question, traced, reached, limit, [] of Trees::Node) unless question.misses
@@ -55,8 +54,19 @@ module Ctt::Transforming
       hinted(explainer(judged).inspect(question, nodes, pseudo, limit, entries, explained))
     end
 
-    private def inspect_map(question : Output::Question) : Output::Answer
-      raise NotBuiltRuleKindError.new(PLACE_RULE_KIND, "#{RULE_KIND_MAP} --misses") if question.misses
+    private def inspect_map(question : Output::Question, limit : Int32) : Output::Answer
+      map = Output::Explainer.new(@target, @history, @history, kind: Syntax::RulesKind::Map)
+      if at = question.location
+        traced = traced_at(at, Syntax::RulesKind::Map)
+        reached = @target.nodes.select { |node| !node.removed? && traced.rule.reaches?(node) }
+        return map.inspect_rule(question, traced, reached, limit, [] of Trees::Node) unless question.misses
+
+        if reached.empty?
+          return Output::Answer.new(question, [] of Output::NodeAnswer, unreached: unreached(traced.rule))
+        end
+
+        return map.inspect_rule(question, traced, reached, limit, misses_on(question, reached))
+      end
 
       selector = parse_selector(question.selector, PLACE_SELECTOR)
       found = @target.nodes.select { |node| !node.removed? && selector.matches?(node) }
@@ -64,8 +74,16 @@ module Ctt::Transforming
         found.unshift(root) if selector.compounds.last.any_type? && selector.matches?(root)
       end
       pseudo = selector.compounds.last.pseudo_node.try(&.name)
+      explained = misses_on(question, found) if question.misses
 
-      Output::Explainer.new(@target, @history, @history).inspect_map(question, found, pseudo)
+      map.inspect_map(question, found, pseudo, limit, explained)
+    end
+
+    private def traced_at(at : Position, kind : Syntax::RulesKind) : HistoryRule
+      traced = @history.rules.find { |rule| rule.kind == kind && rule.rule.position == at } || raise NoRuleError.new(at)
+      raise NoRuleError.new(at, only_nested: true) if traced.rule.only_nested
+
+      traced
     end
 
     private def unreached(rule : Syntax::Rule) : Output::Unreached

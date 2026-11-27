@@ -5,10 +5,16 @@ expected:
     - id: Item2
       h1Level3: x
       any: y
+      children:
+      - id: Child
     - id: Order#Line
       flag: true
+      children:
+      - id: Child
     - id: .hidden
       flag: false
+      children:
+      - id: Child
   target:
     outers:
     - id: Item2
@@ -16,3 +22,13 @@ expected:
       any: y
     - id: Order#Line
     - id: .hidden
+    - inners:
+      - {}
+    - inners:
+      - {}
+    - inners:
+      - {}
+    h1Level3:
+    - {}
+    any:
+    - {}

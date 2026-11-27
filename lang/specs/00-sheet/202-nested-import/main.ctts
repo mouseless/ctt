@@ -5,3 +5,7 @@
 @source {
   parent { flag: true; }
 }
+
+@map {
+  :root { outers: select(parent); }
+}

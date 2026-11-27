@@ -63,3 +63,83 @@
           value: true
           rule:
             order: 'M~B+0010'
+- command: cttt inspect map 'outer#commented::inners'
+  expected:
+  - nodes:
+    - node: x2a9d0e57d4e6a22a
+      attachment:
+        node: Commented
+      names:
+      - name: inners
+        history:
+        - standing: true
+          action: add
+          result: applied
+          attachment:
+            node: Commented/Child
+          rule:
+            reason: a line comment is a reason too
+- command: cttt inspect map 'outer#next::inners'
+  expected:
+  - nodes:
+    - node: xd23f4974dcd94152
+      attachment:
+        node: Next
+      names:
+      - name: inners
+        history:
+        - standing: true
+          action: add
+          result: applied
+          attachment:
+            node: Next/Child
+          rule:
+            reason: null
+- command: cttt inspect map 'outer#joined::inners'
+  expected:
+  - nodes:
+    - node: x184de4ab1229fe14
+      attachment:
+        node: Joined
+      names:
+      - name: inners
+        history:
+        - standing: true
+          action: add
+          result: applied
+          attachment:
+            node: Joined/Child
+          rule:
+            reason: "consecutive lines make one reason"
+- command: cttt inspect map 'outer#replaced::inners'
+  expected:
+  - nodes:
+    - node: x77e93bd4310285f2
+      attachment:
+        node: Replaced
+      names:
+      - name: inners
+        history:
+        - standing: true
+          action: add
+          result: applied
+          attachment:
+            node: Replaced/Child
+          rule:
+            reason: the later comment is the reason
+- command: cttt inspect map 'outer#ordered::inners'
+  expected:
+  - nodes:
+    - node: xcc59fd04ba60a0c2
+      attachment:
+        node: Ordered
+      names:
+      - name: inners
+        history:
+        - standing: true
+          action: add
+          result: applied
+          attachment:
+            node: Ordered/Child
+          rule:
+            order: 'M±B+0010'

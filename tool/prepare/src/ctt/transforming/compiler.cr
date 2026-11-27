@@ -87,7 +87,7 @@ module Ctt::Transforming
       order = rule.orders.reduce(base) { |outer, spec| @layers.resolve(outer, spec) }
       opening = rule.declarations.first?.try { |declaration| declared(rule, declaration, order) }
       first = @layers.name(order, opening ? opening.phase : Layers::Phase::Build)
-      @rules << Transforming::HistoryRule.new(rule, first, changing?(rule))
+      @rules << Transforming::HistoryRule.new(rule, first, changing?(rule), @kind)
       rule.declarations.each_with_index do |declaration, at|
         checking { compile_declaration(at.zero? && opening ? opening : declared(rule, declaration, order)) }
       end

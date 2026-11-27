@@ -69,6 +69,14 @@ until then. Specced with ctt: Source Gaps, built here: `::x` writes what it
 holds, its key left out, a list as an array, a hash as an object (export.md's
 File), `locale::texts` a locale's file.
 
+## ctt: Schema Exports
+
+Schema exports, as [export.md](lang/export.md#schema) has them, families
+included ([export.md](lang/export.md#type-key)).
+
+- a case for two exports writing one file, the one read last winning
+  ([export.md](lang/export.md)), as only these can write it differently
+
 ## ctt: Any Child Nodes
 
 `node` and `any` on both trees, and `ref(node)` on the source, as
@@ -200,14 +208,6 @@ The AI benchmark drafted in [misc/evals/README.md](misc/evals/README.md).
 milestone: target specifics
 
 ---
-
-## ctt: Schema Exports
-
-Schema exports, as [export.md](lang/export.md#schema) has them, families
-included ([export.md](lang/export.md#type-key)).
-
-- a case for two exports writing one file, the one read last winning
-  ([export.md](lang/export.md)), as only these can write it differently
 
 ## ctt: Performance
 

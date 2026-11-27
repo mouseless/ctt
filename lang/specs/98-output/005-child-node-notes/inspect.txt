@@ -1,14 +1,14 @@
 $ cttt inspect source 'parent#order'
 parent Order
 + held
-    M±B+0000 +++ parent#order -> main.ctts:26:3
+    M±B+0000 +++ "xa0d529" held - parent#order -> main.ctts:26:3
                  i orders get a route
 
 $ cttt inspect source 'held'
 held Order/xa0d529
 + path
-    M~B+0000 ~~~ "orders" parent#order::held > * -> main.ctts:27:11
+    M~B+0000 ~~~ "orders" - parent#order::held > * -> main.ctts:27:11
 + rank
-    M~B+0000 ~~~ 2 parent#order::held > * -> main.ctts:27:11
+    M~B+0000 ~~~ 2 - parent#order::held > * -> main.ctts:27:11
 + hidden
-    M~B+0000 ~~~ false parent#order::held > * -> main.ctts:27:11
+    M~B+0000 ~~~ false - parent#order::held > * -> main.ctts:27:11

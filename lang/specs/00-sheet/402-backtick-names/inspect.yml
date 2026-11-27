@@ -12,3 +12,20 @@
           rule:
             selectors:
             - "parent#`List<T>`"
+- command: "cttt inspect map 'outer#`List<T>`::inners'"
+  expected:
+  - nodes:
+    - node: x7e66fa4cb5b5e9fe
+      attachment:
+        node: List<T>
+      names:
+      - name: inners
+        history:
+        - standing: true
+          action: add
+          result: applied
+          attachment:
+            node: List<T>/Child
+          rule:
+            selectors:
+            - "outer#`List<T>`"

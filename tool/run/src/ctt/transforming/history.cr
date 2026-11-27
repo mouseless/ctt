@@ -18,7 +18,8 @@ module Ctt::Transforming
     written : String? = nil,
     config : Position? = nil,
     standing : Bool = false,
-    attached : Trees::Node? = nil
+    attached : Trees::Node? = nil,
+    built : Trees::Node? = nil
 
   class History
     def self.init(name : String, value : JSON::Any?) : HistoryLine?
@@ -69,11 +70,12 @@ module Ctt::Transforming
       value : String? = nil,
       unchanged : Bool = false,
       attached : Trees::Node? = nil,
+      built : Trees::Node? = nil,
     ) : Nil
       return unless recording?
 
       entry = HistoryLine.new(action, step.name, step.rule, step.order, step.paths(node), value, unchanged: unchanged,
-        written: (written(step.declaration.value) unless attached), attached: attached)
+        written: (written(step.declaration.value) unless attached), attached: attached, built: built)
       log(node, entry)
     end
 

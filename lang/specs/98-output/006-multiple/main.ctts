@@ -15,6 +15,12 @@
   owner { team: string?; }
 }
 
+@target schema {
+  pages: page*;
+
+  page;
+}
+
 @source tree {
   "parents": [
     { "id": "Order", "labels": ["a"] },
@@ -26,7 +32,7 @@
   /* a list adds */
   parent#order { tags: { label: "sales"; } }
 
-  parent#order { tags: { label: "billing"; } }
+  parent#order { tags: { label: "billing"; }, { label: "support"; } }
 
   /* a single child node renews */
   parent#order { owner: { team: "core"; } }
@@ -42,4 +48,8 @@
   parent#order { labels: remove("d"); }
 
   parent#other { labels: none; }
+}
+
+@map {
+  :root { pages: select(parent); }
 }

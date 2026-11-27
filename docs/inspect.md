@@ -43,7 +43,7 @@ method Order/Cancel
     M±B+0000 +++ class.entity method#cancel -> rules/domain.ctts:9:3
                  i state changes on entities are commands
 - dangerous
-    M±O+0000 --- class#order method#cancel -> rules/overrides.ctts:3:3
+    M±O+0000 --- none - class#order method#cancel -> rules/overrides.ctts:3:3
                  i can be reopened
   X M±B+0000 +++ class.entity method#cancel -> rules/domain.ctts:14:3 X
                  i can't be undone
@@ -51,27 +51,24 @@ method Order/Cancel
 
 ## The map
 
-> [!WARNING]
->
-> Not built yet: `--misses`.
-
 ```sh
 cttt inspect map ':root::pages'                             # what map rules attached to pages
 cttt inspect map 'page#orders data-table:method::columns'   # one node's columns
+cttt inspect map 'page#order-line::columns' --misses        # why it has no columns
 cttt inspect map rules/map.ctts:3:3                         # what one map rule attached
+cttt inspect map rules/map.ctts:5:3 --misses                # why one map rule attached nothing
 ```
 
 A map answer, which [Reading an answer](#reading-an-answer) explains:
 
 ```text
 $ cttt inspect map 'page#orders data-table:method::columns'
-::pages > page#orders::component > data-panel::content > data-table#list::columns
+::pages > page#orders::component > data-panel::content > data-table#list
  L.. method Orders/List
-+ property Order/Name
-    M±B+0000 +++ data-table:method::columns -> rules/map.ctts:3:3
-- property Order/Notes
-    M±B+0000 --- page#orders data-table -> rules/map.ctts:9:3
-  X M±B+0000 +++ data-table:method::columns -> rules/map.ctts:3:3 X
++ columns
+    M±B+0000 --- "Notes" property - page#orders data-table -> rules/map.ctts:9:3
+    M±B+0000 +++ "Name" property - data-table:method -> rules/map.ctts:3:3
+  X          +++ "Notes" property X
 ```
 
 ## The target
@@ -93,8 +90,8 @@ $ cttt inspect target 'page#orders data-table:method'
 ::pages > page#orders::component > data-panel::content > data-table#list
  L.. method Orders/List
 + rows
-    D~B+0000 ~~~ 20 data-table -> rules/derived.ctts:4:3
-  X M~B+0000 ~~~ 10 data-table:method -> rules/ui.ctts:20:3 X
+    D~B+0000 ~~~ 20 - data-table -> rules/derived.ctts:4:3
+  X M~B+0000 ~~~ 10 - data-table:method -> rules/ui.ctts:20:3 X
 ```
 
 ## Reading an answer
@@ -106,7 +103,7 @@ method Order/Cancel                     ← the node: type, ref ID
     M±B+0000 +++ class.entity method#cancel -> rules/domain.ctts:9:3
                  i state changes on entities are commands
 - dangerous
-    M±O+0000 --- class#order method#cancel -> rules/overrides.ctts:3:3
+    M±O+0000 --- none - class#order method#cancel -> rules/overrides.ctts:3:3
                  i can be reopened
   X M±B+0000 +++ class.entity method#cancel -> rules/domain.ctts:14:3 X
   │              i can't be undone
@@ -116,13 +113,28 @@ method Order/Cancel                     ← the node: type, ref ID
 Lines are newest first; the top one won. Each reads:
 
 ```text
-M±O+0000 --- class#order method#cancel -> rules/overrides.ctts:3:3
-│        │   │                            └ where the rule is
-│        │   └ its selector
+M±O+0000 --- none - class#order method#cancel -> rules/overrides.ctts:3:3
+│        │   │      │                            └ where the rule is
+│        │   │      └ its selector
+│        │   └ its value, if it gave one
 │        └ +++ built or mapped  --- none or removed  ~~~ configured  ... missed
 └ when it ran: its order (below)
              i can be reopened           ← the rule's reason: the comment above it
              ! nothing changed           ← what went wrong
+```
+
+A rule giving several items, child nodes or a list's values, gets a line per
+item, in the order it gave them. Its order, selector, location and reason show
+once, on the first, and each next line only its mark and item, as a selector
+list's misses do:
+
+```text
++ children
+    M±B+0000 +++ "x34c24c" child - parent#built -> main.ctts:48:3
+             +++ "x9a01f2" child
++ texts
+    M~B+0000 ~~~ "greeting" "Hi" - parent#hashed -> main.ctts:24:3
+             ~~~ "menu" "Menu"
 ```
 
 Under its line, a rule says why it exists after an `i`, and what went wrong
@@ -131,8 +143,10 @@ their text is gray italics, values bold, so the rule's line stays the brightest.
 In a heading's ref ID, a generated ID and its dot are gray too, so a given one
 stands out.
 
-A build is `auto`, a node or a link, and a configure shows the value it gave. A
-value the sheet writes as a word shows as written:
+A build shows the child node it built by its own ID, quoted, then its node type,
+never its ref ID: `"x34c24c" child`. A configure shows the value it gave, a list
+or a hash an item per line, an entry as its key and value. A value the sheet
+writes as a word shows as written:
 
 | Sheet         | Line              | Does                    |
 | ------------- | ----------------- | ----------------------- |
@@ -141,14 +155,17 @@ value the sheet writes as a word shows as written:
 | `remove("d")` | `--- remove("d")` | takes items out, a call |
 | `append("d")` | `+++ append("d")` | adds items, a call      |
 
+In plain output, ` - ` parts a value from the selector after it, as yellow alone
+does on a terminal: `~~~ "orders" - class#order`.
+
 One attribute's history ends with what the tree had:
 
 ```text
 $ cttt inspect source 'class#order ui-route::path'
 ui-route Order/xd70be5
 + path
-    M~O+0000 ~~~ "orders" class#order ui-route -> rules/overrides.ctts:3:3
-  X M~B+0000 ~~~ "order" class.entity ui-route -> rules/domain.ctts:8:3 X
+    M~O+0000 ~~~ "orders" - class#order ui-route -> rules/overrides.ctts:3:3
+  X M~B+0000 ~~~ "order" - class.entity ui-route -> rules/domain.ctts:8:3 X
   X ··INIT·· ~~~ "ord" X                ← what the tree had
 ```
 
@@ -159,7 +176,6 @@ and `inspect map ':root'` alike.
 | ------------------------------------ | ------------------------------------- |
 | `(nothing matches)`                  | the selector matched no node          |
 | `(no rules hit; --misses shows why)` | no lines yet                          |
-| `(no rules hit)`                     | in a map answer: no map rule fills it |
 | `(no rules hit or missed)`           | with `--misses`: no rule tries this   |
 |                                      | node                                  |
 | `(no rule gives 'dangerous')`        | with `--misses`: it lacks it, no rule |
@@ -178,36 +194,48 @@ bold on a terminal.
 
 ### Map and target answers
 
-A map or target answer heads a target node instead, and a map answer lists
-attachments where a source one lists attributes:
+A map or target answer heads a target node instead, then lists its attributes
+as a source one does. A map answer's line shows what its rule attached, yellow,
+where a source line shows its value:
 
 ```text
-::pages > page#orders::content > data-table#list::columns
-│         │                      │               └ the attribute,
-│         │                      │                 in a map answer
+::pages > page#orders::content > data-table#list
 │         │                      └ the node, #list its source's ID
 │         └ a node, then the attribute holding the next
 └ the root's attribute: every path starts at :root, left out
  L.. method Orders/List         ← its attached source: type, ref ID
-+ property Order/Name           ← an attachment: + it stands, - taken out
++ columns                       ← an attribute: + it holds attachments, - none
+    M±B+0000 +++ "Name" property - data-table:method -> rules/map.ctts:3:3
+                 └ the attachment: its source node's ID, then node type
+```
+
+A rule attaching several gets a line for each, in the order it attached them,
+shortened as [Reading an answer](#reading-an-answer) shows:
+
+```text
++ pages
+    M±B+0000 +++ "Customer" type - :root -> rules/pages.ctts:10:3
+                 i a page per entity
+             +++ "Order" type
+             +++ "OrderLine" type
 ```
 
 An attachment to a hash's entry names the hash, then its key:
 
 ```text
-+ entry Orders::l > #menu
+    M±B+0000 +++ entry Orders::l > #menu - page -> rules/map.ctts:5:3
 ```
 
 One to a value names the value, then the list it's in:
 
 ```text
-+ "Sale" in Orders::aliases
+    M±B+0000 +++ "Sale" in Orders::aliases - page -> rules/map.ctts:6:3
 ```
 
-Its heading is the target node's path from the root, as a selector, then, in a
-map answer, the attribute asked about; the node's attached source follows on a
-line of its own, after `L..`, a dotted corner on a terminal, none on a loaded
-node, which is headed as a source node is, by its type and ref ID.
+Its heading is the target node's path from the root, as a selector; the node's
+attached source follows on a line of its own, after `L..`, a dotted corner on a
+terminal, none on a loaded node, which is headed as a source node is, by its
+type and ref ID.
 
 Each `#x` is a source node's ID, as in any target selector: the path names only
 given ones, and its last step always names its own source's, a generated one
@@ -236,7 +264,7 @@ $ cttt inspect target 'page#orders button:method::--page-name'
  L.. method Orders/Approve
 + --page-name
     inherited from page#orders
-    M·B+0000 ~~~ "orders" page -> rules/pages.ctts:1:1
+    M·B+0000 ~~~ "orders" - page -> rules/pages.ctts:1:1
 ```
 
 An `@config` value is set before every rule, as the tree's are, so its line
@@ -247,7 +275,7 @@ $ cttt inspect source 'method#cancel::--base'
 method Order/Cancel
 + --base
     inherited from @config
-    ··INIT·· ~~~ "Baked" @config -> main.ctts:2:3
+    ··INIT·· ~~~ "Baked" - @config -> main.ctts:2:3
 ```
 
 ## Misses
@@ -261,6 +289,17 @@ $ cttt inspect target 'page#order-line::path' --misses
 - path
     M~B+0000 ... page#order-lines -> rules/pages.ctts:8:3
                  i every page has a path
+                 ! expected ID to be #order-lines but it is #order-line
+```
+
+A map rule's miss reads the same, under the attribute it fills:
+
+```text
+$ cttt inspect map 'page#order-line::columns' --misses
+::pages > page#order-line
+ L.. class OrderLine
+- columns
+    M±B+0000 ... page#order-lines -> rules/map.ctts:5:3
                  ! expected ID to be #order-lines but it is #order-line
 ```
 
@@ -354,8 +393,10 @@ max, `AX` absolutemax, and its shift.
 class Order
 + note                                  ← a plain attribute
 + tags
-    M±B+0000 +++ class#order -> ...       ← a list of child nodes: every add since
-    M±B+0000 +++ class.entity -> ...        it was last emptied stands
+    M±B+0000 +++ "sale" tag - class#order -> ...       ← a list of child
+    M±B+0000 +++ "x8c01e4" tag - class.entity -> ...     nodes: every add
+                                                       since it was last
+                                                       emptied stands
 
 tag Order.sale                          ← an item with its ID given
 + label

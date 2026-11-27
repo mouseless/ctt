@@ -4,19 +4,24 @@ expected:
     parents:
     - id: Commented
       flag: true
-      children: []
+      children:
+      - id: Child
     - id: Next
       flag: true
-      children: []
+      children:
+      - id: Child
     - id: Joined
       flag: true
-      children: []
+      children:
+      - id: Child
     - id: Replaced
       flag: true
-      children: []
+      children:
+      - id: Child
     - id: Ordered
       flag: true
-      children: []
+      children:
+      - id: Child
     - id: CommentedOut
       children: []
   target:
@@ -33,3 +38,14 @@ expected:
       inners: []
     - id: CommentedOut
       inners: []
+    - inners:
+      - {}
+    - inners:
+      - {}
+    - inners:
+      - {}
+    - inners:
+      - {}
+    - inners:
+      - {}
+    - inners: []

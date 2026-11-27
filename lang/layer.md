@@ -2,7 +2,7 @@
 
 > [!WARNING]
 >
-> Not built yet: orders on map and target rules, as the rules themselves aren't
+> Not built yet: orders on target rules, as the rules themselves aren't
 > ([Target](target.md)).
 
 > [!IMPORTANT]

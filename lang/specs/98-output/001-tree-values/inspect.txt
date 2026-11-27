@@ -3,7 +3,7 @@ parent Customer
   (no rules hit; --misses shows why)
 parent Order
 + path
-    M~B+0000 ~~~ "orders" parent#order -> main.ctts:35:3
+    M~B+0000 ~~~ "orders" - parent#order -> main.ctts:35:3
                  i routes are plural
   X ··INIT·· ~~~ "order" X
 parent Product
@@ -24,7 +24,7 @@ parent Order
     M~B+0000 ... parent#product[path] -> main.ctts:38:3
                  i only a node with a path gets a plural one
                  ! expected ID to be #product but it is #order
-    M~B+0000 ~~~ "orders" parent#order -> main.ctts:35:3
+    M~B+0000 ~~~ "orders" - parent#order -> main.ctts:35:3
                  i routes are plural
   X ··INIT·· ~~~ "order" X
 parent Product
@@ -37,10 +37,10 @@ parent Product
                  ! expected ID to be #order but it is #product
 
 $ cttt inspect map 'page::columns'
-page xa6a8d6::columns
-+ parent Customer
-    M±B+0000 +++ page -> main.ctts:43:3
-::pages > page#order::columns
+page xa6a8d6
++ columns
+    M±B+0000 +++ "Customer" parent - page -> main.ctts:43:3
+::pages > page#order
  L.. parent Order
-+ parent Customer
-    M±B+0000 +++ page -> main.ctts:43:3
++ columns
+    M±B+0000 +++ "Customer" parent - page -> main.ctts:43:3

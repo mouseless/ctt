@@ -2,6 +2,7 @@ module Ctt::Rules
   class Hits
     private record RuleHits,
       rule : Syntax::Rule,
+      rule_kind : String?,
       written : Hash(String, Syntax::Selector) = {} of String => Syntax::Selector,
       hit : Set(String) = Set(String).new
     private record Fit, rule : Syntax::Rule, declaration : Syntax::Declaration, fits : Bool
@@ -20,11 +21,11 @@ module Ctt::Rules
       @fits[declaration.position] = Fit.new(step.rule, declaration, before || fits)
     end
 
-    def record(step : Declarations::Step, hits : Array(Trees::Node)) : Nil
+    def record(step : Declarations::Step, hits : Array(Trees::Node), tree_name : Trees::TreeName) : Nil
       rule = step.rule
       return if rule.optional || rule.block
 
-      rule_hits = @rules[rule.position] ||= RuleHits.new(rule)
+      rule_hits = @rules[rule.position] ||= RuleHits.new(rule, tree_name.inspected_as(step.is_a?(MapStep)))
       rule.selectors.each { |selector| rule_hits.written[selector.text] ||= selector }
       return if hits.empty?
 
@@ -37,7 +38,7 @@ module Ctt::Rules
 
     def misses : Array(Error)
       missed = @rules.values.select(&.hit.empty?).map do |rule_hits|
-        NoHitError.new(rule_hits.rule.position, rule_hits.rule.text).as(Error)
+        NoHitError.new(rule_hits.rule.position, rule_hits.rule.text, rule_kind: rule_hits.rule_kind).as(Error)
       end
       unfit = @fits.values.reject(&.fits).map do |fit|
         FitsNoNodeError.new(fit.declaration.position, fit.rule.text, fit.declaration.property).as(Error)
@@ -50,7 +51,7 @@ module Ctt::Rules
       @rules.values.reject(&.hit.empty?).flat_map do |rule_hits|
         rule = rule_hits.rule
         rule_hits.written.values.reject { |selector| rule_hits.hit.includes?(selector.text) }.map do |selector|
-          error = NoHitError.new(written(rule, selector), selector.text, rule.position)
+          error = NoHitError.new(written(rule, selector), selector.text, rule.position, rule_hits.rule_kind)
 
           error.diagnostic.copy_with(severity: Diagnostics::Diagnostic::SEVERITY_WARNING)
         end

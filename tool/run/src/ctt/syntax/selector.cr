@@ -8,9 +8,7 @@ module Ctt::Syntax
     end
 
     def failure(node : Trees::Node) : Selectors::Miss?
-      if simple_selector = compounds.last.failed_simple_selector(node)
-        return simple_selector.failure(node)
-      end
+      compounds.last.failure(node).try { |miss| return miss }
 
       at = unmatched(compounds.size - 1, node) || return nil
       target = at == 0 ? ROOT : compounds[at - 1].to_s

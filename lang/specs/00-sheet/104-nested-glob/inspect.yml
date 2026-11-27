@@ -4,33 +4,32 @@
     - node: ""
       names:
       - name: main
-        attachments:
-        - attachment:
+        history:
+        - standing: true
+          action: add
+          result: applied
+          attachment:
             node: TextOrder
-          history:
-          - standing: true
-            action: add
-            result: applied
-            rule:
-              file: sheets/z-last.ctts
-          - standing: false
-            action: add
-            result: applied
-            rule:
-              file: sheets/later/b-cleanup.ctts
-        - attachment:
+          rule:
+            file: sheets/z-last.ctts
+        - standing: false
+          action: add
+          result: applied
+          attachment:
+            node: TextOrder
+          rule:
+            file: sheets/later/b-cleanup.ctts
+        - standing: false
+          action: add
+          result: applied
+          attachment:
             node: NestedWins
-          history:
-          - standing: false
-            action: add
-            result: applied
-            rule:
-              file: sheets/later/b-cleanup.ctts
-        - attachment:
+          rule:
+            file: sheets/later/b-cleanup.ctts
+        - standing: false
+          action: add
+          result: applied
+          attachment:
             node: BaseOnly
-          history:
-          - standing: false
-            action: add
-            result: applied
-            rule:
-              file: sheets/a-base.ctts
+          rule:
+            file: sheets/a-base.ctts

@@ -4,8 +4,8 @@
 with `--misses`, what didn't and why. Under an agent it prints YAML by itself
 ([tool.md](tool.md)).
 
-- `<rule-kind>`: `source`, or `map` for what map rules attached, without
-  `--misses` yet (`target` isn't built).
+- `<rule-kind>`: `source`, or `map` for what map rules attached (`target`
+  isn't built).
 - `<selector>`: one sheet selector, not a comma list (`'method#cancel'`), `'*'`
   for every node, or with `--id` a ref ID, `Order/Cancel`. A pseudo-node ending
   it picks one attribute, even on a node lacking it:
@@ -112,30 +112,34 @@ answers:
       node: ""
     names:
     - name: outers
-      attachments:
-      - attachment:
+      history:
+      - standing: true
+        action: add
+        result: applied
+        attachment:
           node: SetByBase
-        history:
-        - standing: true
-          action: add
-          result: applied
-          rule:
-            file: base.ctts
-            line: 26
-            column: 3
-            order: M±B+0000
-            selectors: [":root"]
-      - attachment:
+        rule:
+          file: base.ctts
+          line: 26
+          column: 3
+          order: M±B+0000
+          selectors: [":root"]
+      - standing: true
+        action: add
+        result: applied
+        attachment:
           node: Untouched
-        history:
-        - ...
+        rule:
+          ...
 ```
 
 - `node`, `type`: the target node, as in a source answer; `attachment`: what
   it stands on, absent on a loaded node, which stands on nothing.
-- `attachments`: one per source node, entry or value the attribute's map rules
-  attached, in order, each with its `attachment` and the `history` of the map
-  rules that attached it, as a source answer's history reads.
+- `history`: as a source answer's, a line per source node, entry or value a map
+  rule attached, its `attachment` where a source line has `value`; a rule
+  attaching several gives a line each, in the order it attached them. With
+  `--misses`, a map rule's miss is a line of its own, as on the source: `result:
+  missed` and `expected`, no `attachment`.
 - `attachment` holds one key, its kind: `node`, a source node's ref ID;
   `entry`, the `node` holding the hash, its `attribute` and `key`; `value`, the
   `node` holding the list, its `attribute` and the `value`:

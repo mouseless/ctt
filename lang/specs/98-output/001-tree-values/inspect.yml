@@ -169,21 +169,20 @@
       - name: columns
         has: true
         declared: true
-        attachments:
-        - attachment:
+        history:
+        - standing: true
+          action: add
+          result: applied
+          paths: [0]
+          attachment:
             node: Customer
-          history:
-          - standing: true
-            action: add
-            result: applied
-            paths: [0]
-            rule:
-              file: main.ctts
-              line: 43
-              column: 3
-              order: M±B+0000
-              selectors: [page]
-              reason: null
+          rule:
+            file: main.ctts
+            line: 43
+            column: 3
+            order: M±B+0000
+            selectors: [page]
+            reason: null
     - node: x5523c0f126398e60
       type: page
       attachment:
@@ -192,19 +191,18 @@
       - name: columns
         has: true
         declared: true
-        attachments:
-        - attachment:
+        history:
+        - standing: true
+          action: add
+          result: applied
+          paths: [0]
+          attachment:
             node: Customer
-          history:
-          - standing: true
-            action: add
-            result: applied
-            paths: [0]
-            rule:
-              file: main.ctts
-              line: 43
-              column: 3
-              order: M±B+0000
-              selectors: [page]
-              reason: null
+          rule:
+            file: main.ctts
+            line: 43
+            column: 3
+            order: M±B+0000
+            selectors: [page]
+            reason: null
     hint: null

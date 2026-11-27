@@ -1,10 +1,10 @@
 {
   "parents": [
-    { "id": "Commented" },
-    { "id": "Next" },
-    { "id": "Joined" },
-    { "id": "Replaced" },
-    { "id": "Ordered" },
+    { "id": "Commented", "children": [{ "id": "Child" }] },
+    { "id": "Next", "children": [{ "id": "Child" }] },
+    { "id": "Joined", "children": [{ "id": "Child" }] },
+    { "id": "Replaced", "children": [{ "id": "Child" }] },
+    { "id": "Ordered", "children": [{ "id": "Child" }] },
     { "id": "CommentedOut" }
   ]
 }

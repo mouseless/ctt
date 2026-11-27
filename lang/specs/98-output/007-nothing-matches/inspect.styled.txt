@@ -25,6 +25,7 @@ $ cttt inspect map 'page#missing'
   [gray](nothing matches)[/]
 
 $ cttt inspect map 'page::nope'
-[light-blue]::pages > page#plain::nope[/]
+[light-blue]::pages > page#plain[/]
  [gray]╰┄[/] [gray italic]parent Plain[/]
+[red]-[/] [magenta]nope[/]
     [gray]([/][gray bold]page[/][gray] has no '[/][gray bold]nope[/][gray]')[/]

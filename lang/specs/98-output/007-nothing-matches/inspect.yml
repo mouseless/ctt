@@ -88,5 +88,5 @@
       - name: nope
         has: false
         declared: false
-        attachments: []
+        history: []
     hint: null

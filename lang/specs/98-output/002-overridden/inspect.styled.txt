@@ -1,14 +1,13 @@
 $ cttt inspect source 'parent#derived'
 [light-blue]parent Derived[/]
 [red]-[/] [magenta]marked[/]
-    [gray bold]D±B+0000[/] [red]---[/] [green]none[/] parent#derived → [gray link]main.ctts:29:3[/]
+    [gray bold]D±B+0000[/] [red]---[/] [yellow]none[/] parent#derived → [gray link]main.ctts:29:3[/]
                  [cyan bold]i[/] [gray italic]derived keeps nodes plain[/]
     [gray strike]M±B+0000 +++ parent → [/][gray strike link]main.ctts:31:3[/]
 
 $ cttt inspect map ':root::main'
-[light-blue]::main[/]
+[light-blue]cttl[/]
  [gray]╰┄[/] [gray italic]cttl[/]
-[green]+[/] [magenta]parent Derived[/]
-    [gray bold]M±B+0000[/] [green]+++[/] :root → [gray link]main.ctts:36:3[/]
-[red]-[/] [magenta]parent Plain[/]
-    [gray strike]M±B+0000 +++ :root → [/][gray strike link]main.ctts:35:3[/]
+[green]+[/] [magenta]main[/]
+    [gray bold]M±B+0000[/] [green]+++[/] [yellow]"Derived" parent[/] :root → [gray link]main.ctts:36:3[/]
+    [gray strike]M±B+0000 +++ "Plain" parent :root → [/][gray strike link]main.ctts:35:3[/]

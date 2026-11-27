@@ -3,6 +3,7 @@ module Ctt::Output
     LAYOUT_INDENT  = "  "
     LAYOUT_GAP     = " "
     LAYOUT_LIST    = ", "
+    LAYOUT_VALUE   = " -"
     LAYOUT_MESSAGE = LAYOUT_INDENT * 2 + " " * (MARK_INIT.size + LAYOUT_GAP.size * 2 + MARK_MISSED.size)
 
     MARK_INIT    = "··INIT··"
@@ -22,7 +23,6 @@ module Ctt::Output
 
     NOTE_NOTHING      = "(nothing matches)"
     NOTE_NO_HITS      = "(no rules hit; --misses shows why)"
-    NOTE_NO_MAP_HITS  = "(no rules hit)" # TODO NOTE_NO_HITS__MAP
     NOTE_UNTRIED      = "(no rules hit or missed)"
     NOTE_UNCHANGED    = "nothing changed"
     NOTE_OTHER_CAUSES = "other causes may apply"
@@ -70,11 +70,8 @@ module Ctt::Output
       @paint.style(label, :light_blue)
     end
 
-    private def node_heading(
-      node : Trees::Node,
-      after : String = "",
-    ) : String
-      return heading(node.node_type.keyword + after) if node.root?
+    private def node_heading(node : Trees::Node) : String
+      return heading(node.node_type.keyword) if node.root?
 
       chain = [node]
       while (owner = chain.first.owner) && !owner.root?
@@ -88,45 +85,22 @@ module Ctt::Output
         runs << {link.shown_id, generated}
       end
 
-      runs << {after, false} unless after.empty?
-
       @paint.runs(runs) { |text, generated| generated ? @paint.gray(text) : heading(text) }
     end
 
     private def map_lines(found : NodeAnswer, lines : Array(String)) : Nil
       node = found.node
-      if found.names.empty?
-        lines << map_heading(node)
-        attached_line(node).try { |line| lines << line }
+      lines << map_heading(node)
+      attached_line(node).try { |line| lines << line }
+      return lines << LAYOUT_INDENT + @paint.gray(found.explained ? NOTE_UNTRIED : NOTE_NO_HITS) if found.names.empty?
 
-        return lines << LAYOUT_INDENT + @paint.gray(NOTE_NO_MAP_HITS)
-      end
-
-      found.names.each do |name|
-        lines << map_heading(node, "::#{name.name.naming.kebab}")
-        attached_line(node).try { |line| lines << line }
-        (name.attachments || [] of AttachmentAnswer).each do |attachment|
-          sign, color = MARK_HAS[attachment.attached]
-          lines << "#{@paint.style(sign, color)}#{LAYOUT_GAP}#{@paint.style(source_label(attachment.source), :magenta)}"
-          attachment.lines.each do |line|
-            next unless line.is_a?(Transforming::HistoryLine)
-
-            lines << (line.standing ? LAYOUT_INDENT * 2 + winner(line) : overridden(line))
-          end
-        end
-
-        lines << lacking(node, name) unless name.declared
-      end
+      found.names.each { |name| name_lines(node, name, lines) }
     end
 
-    private def map_heading(
-      node : Trees::Node,
-      after : String = "",
-    ) : String
-      return node_heading(node, after) if node.root? && after.empty?
-      return node_heading(node, after) unless node.attached_source
+    private def map_heading(node : Trees::Node) : String
+      return node_heading(node) if node.root? || !node.attached_source
 
-      heading(target_path(node) + after)
+      heading(target_path(node))
     end
 
     private def attached_line(node : Trees::Node) : String?
@@ -176,13 +150,15 @@ module Ctt::Output
       lines << "#{@paint.style(sign, color)}#{LAYOUT_GAP}#{@paint.style(name.name, :magenta)}"
       inherited(name).try { |from| lines << LAYOUT_INDENT * 2 + note({NOTE_INHERITED, false}, {from, true}) }
       previous = nil.as(Position?)
+      earlier = nil.as(Transforming::HistoryLine?)
       name.lines.each do |line|
         lines << case line
-        in Transforming::HistoryLine then line.standing ? LAYOUT_INDENT * 2 + winner(line) : overridden(line)
+        in Transforming::HistoryLine then history_text(line, same_rule?(earlier, line))
         in MissLine                  then LAYOUT_INDENT * 2 + miss_line(line, line.rule.position == previous)
         end
 
         previous = line.as?(MissLine).try(&.rule.position)
+        earlier = line.as?(Transforming::HistoryLine)
       end
 
       if !name.declared && name.lines.empty?
@@ -282,19 +258,56 @@ module Ctt::Output
       active.map { |index| rule.selectors[index].text }.join(LAYOUT_LIST)
     end
 
-    private def marker(entry : Transforming::HistoryLine) : String
-      symbol, color = MARK_CHANGES[entry.action]? || {MARK_EDIT, Colorize::ColorANSI::Yellow}
-      value = shown(entry, symbol).try { |text| @paint.style(text, :green) }
+    private def same_rule?(before : Transforming::HistoryLine?, entry : Transforming::HistoryLine) : Bool
+      rule = entry.rule || return false
+      earlier = before.try(&.rule) || return false
+
+      earlier.position == rule.position && before.try(&.order) == entry.order
+    end
+
+    private def history_text(entry : Transforming::HistoryLine, again : Bool) : String
+      items = entry.items
+      return items.join('\n') { |item| repeated(entry, item) } if again && !items.empty?
+
+      first = entry.standing ? LAYOUT_INDENT * 2 + winner(entry, items.first?) : overridden(entry, items.first?)
+
+      ([first] + items.skip(1).map { |item| repeated(entry, item) }).join('\n')
+    end
+
+    private def repeated(entry : Transforming::HistoryLine, item : String) : String
+      symbol, color = mark_of(entry)
+      blank = " " * (MARK_INIT.size + LAYOUT_GAP.size)
+      if entry.standing
+        return LAYOUT_INDENT * 2 + blank + @paint.style(symbol, color) + LAYOUT_GAP + shown_value(item)
+      end
+
+      text = symbol + LAYOUT_GAP + item
+      return @paint.struck(LAYOUT_INDENT * 2 + blank, [{text, nil}]) if @paint.enabled?
+
+      @paint.struck(LAYOUT_INDENT * 2, [{blank + text, nil}])
+    end
+
+    private def mark_of(entry : Transforming::HistoryLine) : {String, Colorize::ColorANSI}
+      MARK_CHANGES[entry.action]? || {MARK_EDIT, Colorize::ColorANSI::Yellow}
+    end
+
+    private def marker(entry : Transforming::HistoryLine, item : String?, before_selector : Bool) : String
+      symbol, color = mark_of(entry)
+      value = item.try { |text| shown_value(text) + value_end(before_selector) }
 
       [@paint.style(symbol, color), value].compact.join(LAYOUT_GAP)
     end
 
-    private def shown(entry : Transforming::HistoryLine, symbol : String) : String?
-      entry.written || (entry.value if symbol == MARK_EDIT)
+    private def shown_value(text : String) : String
+      @paint.style(text, :yellow)
     end
 
-    private def winner(entry : Transforming::HistoryLine) : String
-      parts = [order(entry.order || MARK_INIT), marker(entry)]
+    private def value_end(before_selector : Bool) : String
+      before_selector && !@paint.enabled? ? LAYOUT_VALUE : ""
+    end
+
+    private def winner(entry : Transforming::HistoryLine, item : String?) : String
+      parts = [order(entry.order || MARK_INIT), marker(entry, item, !entry.config.nil? || !entry.rule.nil?)]
       entry.config.try do |at|
         return (parts + [CONFIG, @paint.arrow, @paint.link(@paint.gray(at.to_s), at)]).join(LAYOUT_GAP)
       end
@@ -305,11 +318,14 @@ module Ctt::Output
       [parts.join(LAYOUT_GAP), reason(rule), unchanged(entry)].compact.join('\n')
     end
 
-    private def overridden(entry : Transforming::HistoryLine) : String
+    private def overridden(entry : Transforming::HistoryLine, value : String?) : String
       rule = entry.rule
-      mark = MARK_CHANGES[entry.action]?.try(&.[0]) || MARK_EDIT
-      symbol = [mark, shown(entry, mark)].compact.join(LAYOUT_GAP)
-      return @paint.struck(LAYOUT_INDENT * 2, [{MARK_INIT + LAYOUT_GAP + symbol, nil}]) unless rule
+      mark = mark_of(entry)[0]
+      unless rule
+        return @paint.struck(LAYOUT_INDENT * 2, [{[MARK_INIT, mark, value].compact.join(LAYOUT_GAP), nil}])
+      end
+
+      symbol = [mark, value.try { |text| text + value_end(true) }].compact.join(LAYOUT_GAP)
 
       arrow = LAYOUT_GAP + @paint.arrow + LAYOUT_GAP
       selectors = @paint.enabled? || entry.paths.empty? ? rule.text : active_text(rule, entry.paths)

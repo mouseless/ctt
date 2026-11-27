@@ -4,20 +4,18 @@
     - node: ""
       names:
       - name: main
-        attachments:
-        - attachment:
+        history:
+        - standing: true
+          action: add
+          result: applied
+          attachment:
             node: LaterWins
-          history:
-          - standing: true
-            action: add
-            result: applied
-            rule:
-              file: sheets/b-cleanup.ctts
-        - attachment:
+          rule:
+            file: sheets/b-cleanup.ctts
+        - standing: false
+          action: add
+          result: applied
+          attachment:
             node: NestedSkipped
-          history:
-          - standing: false
-            action: add
-            result: applied
-            rule:
-              file: sheets/a-base.ctts
+          rule:
+            file: sheets/a-base.ctts

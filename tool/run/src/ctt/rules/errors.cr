@@ -6,6 +6,10 @@ module Ctt::Rules
     CODE = Attributes::UnknownAttributeError::CODE
   end
 
-  sheet_error NoHitError, selectors : String, rule_at : Position? = nil, message: "'#{selectors}' hits no node",
-    hint: Output::Question.new(Transforming::Result::RULE_KIND_SOURCE, (rule_at || position).to_s, misses: true)
+  sheet_error NoHitError,
+    selectors : String,
+    rule_at : Position? = nil,
+    rule_kind : String? = Transforming::Result::RULE_KIND_SOURCE,
+    message: "'#{selectors}' hits no node",
+    hint: (Output::Question.new(rule_kind, (rule_at || position).to_s, misses: true) if rule_kind)
 end

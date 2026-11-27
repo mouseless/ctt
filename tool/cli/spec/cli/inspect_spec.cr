@@ -7,7 +7,7 @@ describe "cttt inspect" do
     actual = cli(["inspect", "source", "parent"], cwd)
 
     actual.code.should eq(0)
-    actual.output.should eq("parent Exported\n+ flag\n    M~B+0000 ~~~ true parent -> main.ctts:16:3\n")
+    actual.output.should eq("parent Exported\n+ flag\n    M~B+0000 ~~~ true - parent -> main.ctts:16:3\n")
   end
 
   it "inspects the entry sheet given before the command" do
@@ -16,7 +16,7 @@ describe "cttt inspect" do
     actual = cli(["001-export-tree/main.ctts", "inspect", "source", "parent"], cwd)
 
     actual.code.should eq(0)
-    actual.output.should eq("parent Exported\n+ flag\n    M~B+0000 ~~~ true parent -> 001-export-tree/main.ctts:16:3\n")
+    actual.output.should eq("parent Exported\n+ flag\n    M~B+0000 ~~~ true - parent -> 001-export-tree/main.ctts:16:3\n")
   end
 
   it "puts inspect's answer in the JSON document, misses included with --misses" do
@@ -109,22 +109,13 @@ describe "cttt inspect" do
     actual.errors.should eq("rule-kind: error: 'inspect target' is not supported yet [not-supported]\n")
   end
 
-  it "says --misses on map rules isn't supported" do
-    cwd = CLI_FIXTURES / "13-export" / "001-export-tree"
-
-    actual = cli(["inspect", "map", "parent", "--misses"], cwd)
-
-    actual.code.should eq(1)
-    actual.errors.should eq("rule-kind: error: 'inspect map --misses' is not supported yet [not-supported]\n")
-  end
-
   it "says a rule kind cttt doesn't inspect yet isn't supported, for a rule's location too" do
     cwd = CLI_FIXTURES / "13-export" / "001-export-tree"
 
-    actual = cli(["inspect", "map", "main.ctts:16:3"], cwd)
+    actual = cli(["inspect", "target", "main.ctts:16:3"], cwd)
 
     actual.code.should eq(1)
-    actual.errors.should eq("rule-kind: error: 'inspect map' is not supported yet [not-supported]\n")
+    actual.errors.should eq("rule-kind: error: 'inspect target' is not supported yet [not-supported]\n")
   end
 
   it "takes a rule kind and a selector, no more, as '::x' names an attribute" do

@@ -20,7 +20,7 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 29
+            line: 35
             column: 3
             order: M±B+0000
             selectors: ["parent#order"]
@@ -32,7 +32,19 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 27
+            line: 35
+            column: 3
+            order: M±B+0000
+            selectors: ["parent#order"]
+            reason: null
+        - standing: true
+          action: add
+          result: applied
+          value: null
+          paths: [0]
+          rule:
+            file: main.ctts
+            line: 33
             column: 3
             order: M±B+0000
             selectors: ["parent#order"]
@@ -48,7 +60,7 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 34
+            line: 40
             column: 3
             order: M±B+0000
             selectors: ["parent#order"]
@@ -60,7 +72,7 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 32
+            line: 38
             column: 3
             order: M±B+0000
             selectors: ["parent#order"]
@@ -76,7 +88,7 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 42
+            line: 48
             column: 3
             order: M~B+0000
             selectors: ["parent#order"]
@@ -88,7 +100,7 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 40
+            line: 46
             column: 3
             order: M~B+0000
             selectors: ["parent#order"]
@@ -100,7 +112,7 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 38
+            line: 44
             column: 3
             order: M~B+0000
             selectors: ["parent#order"]
@@ -112,7 +124,7 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 36
+            line: 42
             column: 3
             order: M~B+0000
             selectors: ["parent"]
@@ -137,7 +149,7 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 44
+            line: 50
             column: 3
             order: M~B+0000
             selectors: ["parent#other"]
@@ -149,7 +161,7 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 36
+            line: 42
             column: 3
             order: M~B+0000
             selectors: ["parent"]
@@ -183,7 +195,7 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 27
+            line: 33
             column: 24
             order: M~B+0000
             selectors: ["parent#order::tags > *"]
@@ -202,9 +214,85 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 29
+            line: 35
             column: 24
             order: M~B+0000
             selectors: ["parent#order::tags > *"]
             reason: null
+    - node: Order/xb738f579b50293b0
+      type: tag
+      names:
+      - name: label
+        has: true
+        declared: true
+        history:
+        - standing: true
+          action: edit
+          result: applied
+          value: support
+          paths: [0]
+          rule:
+            file: main.ctts
+            line: 35
+            column: 47
+            order: M~B+0000
+            selectors: ["parent#order::tags > *"]
+            reason: null
     hint: null
+- command: cttt inspect map ':root::pages'
+  match: exact
+  expected:
+  - rule-kind: map
+    selector: ":root::pages"
+    id: false
+    misses: false
+    nodes:
+    - node: ""
+      type: cttl
+      attachment:
+        node: ""
+      names:
+      - name: pages
+        has: true
+        declared: true
+        history:
+        - standing: true
+          action: add
+          result: applied
+          attachment:
+            node: Order
+          paths: [0]
+          rule:
+            file: main.ctts
+            line: 54
+            column: 3
+            order: M±B+0000
+            selectors: [":root"]
+            reason: null
+        - standing: true
+          action: add
+          result: applied
+          attachment:
+            node: Other
+          paths: [0]
+          rule:
+            file: main.ctts
+            line: 54
+            column: 3
+            order: M±B+0000
+            selectors: [":root"]
+            reason: null
+    hint: null
+- command: cttt inspect source 'parent#order::labels' --limit 5
+  expected:
+  - truncated: true
+    nodes:
+    - node: Order
+      names:
+      - name: labels
+        history:
+        - action: remove
+        - action: add
+        - action: edit
+        - action: edit
+          value: [b, c]

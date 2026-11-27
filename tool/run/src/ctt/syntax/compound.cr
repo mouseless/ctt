@@ -4,8 +4,10 @@ module Ctt::Syntax
       simple_selectors.all? { |simple_selector| matched?(simple_selector, node) }
     end
 
-    def failed_simple_selector(node : Trees::Node) : Selectors::SimpleSelector?
-      simple_selectors.find { |simple_selector| !matched?(simple_selector, node) }
+    def failure(node : Trees::Node) : Selectors::Miss?
+      simple_selector = simple_selectors.find { |simple_selector| !matched?(simple_selector, node) } || return nil
+
+      simple_selector.failure(find_match_node(simple_selector, node) || node)
     end
 
     private def matched?(simple_selector : Selectors::SimpleSelector, node : Trees::Node) : Bool

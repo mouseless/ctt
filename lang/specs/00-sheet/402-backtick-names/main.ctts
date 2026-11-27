@@ -17,3 +17,13 @@
 
   parent#`orderline` !optional { flag: true; }   /* not OrderLine: case and all */
 }
+
+@map {
+  :root { outers: select(parent); }   /* an outer per parent */
+
+  outer#`List<T>` {
+    inners: select(> child);
+  }
+
+  outer#`orderline` !optional { inners: select(> child); }   /* not OrderLine: case and all */
+}

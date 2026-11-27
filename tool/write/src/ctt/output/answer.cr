@@ -11,10 +11,7 @@ module Ctt::Output
     edited : Bool = false,
     declared : Bool = true,
     inherited_from : Trees::Node? = nil,
-    from_config : Bool = false,
-    attachments : Array(AttachmentAnswer)? = nil
-
-  record AttachmentAnswer, source : Trees::Node, lines : Array(Line), attached : Bool = true
+    from_config : Bool = false
 
   record NodeAnswer, node : Trees::Node, names : Array(NameAnswer), explained : Bool = false
 

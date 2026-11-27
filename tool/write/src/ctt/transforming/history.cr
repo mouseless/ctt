@@ -1,4 +1,35 @@
 module Ctt::Transforming
+  struct HistoryLine
+    def self.items_of(json : String) : Array(String)
+      parsed = JSON.parse(json)
+      list = parsed.as_a?.try(&.map(&.to_json))
+      hash = parsed.as_h?.try(&.map { |key, item| "#{key.to_json} #{item.to_json}" })
+      found = list || hash
+      return [json] if found.nil? || found.empty?
+
+      found
+    rescue JSON::ParseException
+      [json]
+    end
+
+    def self.own_id(node : Trees::Node) : String
+      node.id.generated? ? node.shown_id : node.id.text
+    end
+
+    def items : Array(String)
+      if node = attached || built
+        return [node.root? ? node.node_type.keyword : "#{HistoryLine.own_id(node).to_json} #{node.node_type.keyword}"]
+      end
+
+      written.try { |text| return [text] }
+      return [] of String if action.add? || action.remove?
+
+      held = value || return [] of String
+
+      HistoryLine.items_of(held)
+    end
+  end
+
   class History
     def rank(rule : Syntax::Rule, name : String) : Int32
       first, first_name = @first_ranks[rule.position]? || return -1

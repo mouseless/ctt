@@ -8,8 +8,11 @@
 
 @source {
   parent { flag true; }
-  parent { flag:true; }
   parent { flag: true }
+}
+
+@map {
+  outer { inners:select(> child); }
 }
 
 @component {

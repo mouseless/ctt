@@ -4,11 +4,13 @@ expected:
     parents:
     - id: List<T>
       flag: true
-      children: []
+      children:
+      - id: Child
     - id: Plain
       children: []
     - id: OrderLine
-      children: []
+      children:
+      - id: Child
   target:
     outers:
     - id: List<T>
@@ -17,3 +19,7 @@ expected:
       inners: []
     - id: OrderLine
       inners: []
+    - inners:
+      - {}
+    - inners: []
+    - inners: []

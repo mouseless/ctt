@@ -25,6 +25,7 @@ page#missing
   (nothing matches)
 
 $ cttt inspect map 'page::nope'
-::pages > page#plain::nope
+::pages > page#plain
  L.. parent Plain
+- nope
     (page has no 'nope')

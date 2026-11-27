@@ -4,20 +4,18 @@
     - node: ""
       names:
       - name: main
-        attachments:
-        - attachment:
+        history:
+        - standing: true
+          action: add
+          result: applied
+          attachment:
             node: BaseWins
-          history:
-          - standing: true
-            action: add
-            result: applied
-            rule:
-              file: sheets/base.ctts
-        - attachment:
+          rule:
+            file: sheets/base.ctts
+        - standing: false
+          action: add
+          result: applied
+          attachment:
             node: CommonOnly
-          history:
-          - standing: false
-            action: add
-            result: applied
-            rule:
-              file: sheets/common.ctts
+          rule:
+            file: sheets/common.ctts

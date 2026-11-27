@@ -704,6 +704,10 @@ showing why the rule missed each node it could reach:
   class#draft { entity: auto; }
   class#order, class#order-lines { title: "x"; }
 }
+
+@map {
+  page#ordr { columns: select(> property); }
+}
 ```
 
 ```text
@@ -713,6 +717,8 @@ main.ctts:3:3: error: 'class#draft' hits no node [no-hit]
   hint: cttt inspect source main.ctts:3:3 --misses
 main.ctts:4:16: warning: 'class#order-lines' hits no node [no-hit]
   hint: cttt inspect source main.ctts:4:3 --misses
+main.ctts:8:3: error: 'page#ordr' hits no node [no-hit]
+  hint: cttt inspect map main.ctts:8:3 --misses
 ```
 
 Fix the selector, or mark a rule meant to miss `!optional`, with a selector
@@ -723,6 +729,10 @@ meant to miss in a rule of its own:
   class#order { entity: auto; }
   class#draft !optional { entity: auto; }   /* no draft in every tree */
   class#order, class#order-line { title: "x"; }
+}
+
+@map {
+  page#order { columns: select(> property); }
 }
 ```
 

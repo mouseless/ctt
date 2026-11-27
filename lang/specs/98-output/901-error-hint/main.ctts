@@ -21,7 +21,10 @@
   outer {
     id: string;
     path: string;
+    inners: inner*;
   }
+
+  inner;
 }
 
 @source tree {
@@ -40,4 +43,8 @@
   parent { held: auto; }
   parent#missing { held: auto; }
   :root { note: auto; }
+}
+
+@map {
+  outer#missing { inners: select(> held); }
 }

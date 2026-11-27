@@ -3,8 +3,8 @@
 This week's items, in order: the target tree, before the rest of
 [ROADMAP.md](ROADMAP.md); the first is next, the rest planned when they start.
 
-**Pick up here:** ctt: Map Rules, the 00-sheet tasks: Nested import, its specs
-first. No grammar probe at this parking: the Closing's takes map rules and
+**Pick up here:** ctt: Map Rules, the To Plan tasks: Continue planning, on
+Fable. No grammar probe at this parking: the Closing's takes map rules and
 `inspect map` once the 00-sheet tasks are in.
 
 ## ctt: Map Rules
@@ -15,48 +15,7 @@ Map rules and the depth-first target build, on ctt: Target Schemas, as
 
 Map rules are done with their trace, as for relations, per rule and node, and
 `inspect map` reads it, headed as [inspect.md](docs/inspect.md#the-map) shows,
-the source line gray and each attachment magenta on a terminal.
-
-### 00-sheet Tasks
-
-- [ ] **Nested import:** 00-sheet/202-nested-import, a map rule in `main.ctts`
-  beside its source rule, running on the two trees `sheets/data.ctts` imports;
-  tree.yml shows what it builds.
-- [ ] **Line comment:** 00-sheet/301-line-comment, its source rules' comments on
-  map rules, `inspect map` showing each reason.
-  - `:root { outers: select(parent); }` first, an outer per parent, as the
-    loaded ones have no source
-  - each commented source rule gets its twin selecting by the source's ID, e.g.
-    `outer#commented { inners: select(> child); }`
-  - new: the reason in `inspect map`'s answer
-  - to settle: `parent#ordered !+10 // ...`, whose twin needs an order on a map
-    rule, not built ([layer.md](lang/layer.md))
-- [ ] **Names:** 00-sheet/401-names, its names on map rules, in selectors and as
-  the attribute a map rule fills; tree.yml shows each hit.
-  - `:root { outers: select(parent); }` first, an outer per parent
-  - selectors: `outer#item2`, `outer#order\#line`, `outer#\.hidden`
-  - attributes: the case's `@target schema` gives `h1-level3` and `any` to
-    attributes a map rule fills, e.g. `h1-level3: inner*;`, `any: inner*;`, then
-    `outer#item2 { h1-level3: select(> child); }` and `outer#item2 { any:
-    select(> child); }`
-  - to settle: the schema has both as strings today, which ctt: Target Rules'
-    twin of this case wants
-- [ ] **Backtick names:** 00-sheet/402-backtick-names, its backticked selectors
-  on map rules, `inspect map` showing each as written.
-  - `:root { outers: select(parent); }` first, an outer per parent
-  - ``outer#`List<T>` `` hits, and ``outer#`orderline` !optional`` misses, case
-    and all
-  - new: `!optional` on a map rule
-- [ ] **Syntax errors, rolled:** syntax errors roll between rule kinds, never
-  repeated, each moved into an `@map` block:
-  - 00-sheet/901-sheet-errors: one of its three rule syntax errors, so once
-    Target Rules is in, each of the three sits in its own, `@source`, `@map` and
-    `@target`
-  - 00-sheet/902-unclosed-rule: its unclosed rule block an `@map` one
-    (931-unclosed-comment's goes to `@target` with Target Rules,
-    903-unclosed-string staying in its `@target schema`)
-  - 00-sheet/941-invalid-names: some of `attribute-dashes.ctts`'s `--` rule
-    lines
+the source line gray and each attachment yellow, as a value, on a terminal.
 
 ### To Plan (18)
 
@@ -144,8 +103,8 @@ the loaded nodes, or on a list emptied for it.
   unchanged.
 - [ ] **Build order:** settle before Program per node whether each tier is a
   whole depth-first pass over the target, and where globals run. Today one list
-  of steps runs sorted by `{key, sequence}` (compiler.cr:35), the key
-  `Matrix#value(order, phase)` (layers/matrix.cr:76): tier, then phase
+  of steps runs sorted by `{key, sequence}` (compiler.cr:57), the key
+  `Matrix#value(order, phase)` (layers/matrix.cr:55): tier, then phase
   (`Custom`, `Build`, `Configure`), then level and offset, so within a tier the
   tree builds before it configures; a global order's key is its offset alone,
   outside tiers and phases. The target builds depth-first, each node, its
@@ -157,29 +116,23 @@ the loaded nodes, or on a list emptied for it.
   the order Build order settled, the first case showing that order forcing it;
   part of this build, not a refactor before it, as nothing could test
   "unchanged" without a target to run. `Program#execute`'s "apply one step to
-  its hits" (program.cr:46-60) becomes a method of its own, the flat and the
+  its hits" (program.cr:58-72) becomes a method of its own, the flat and the
   depth-first loops calling it. Its traps:
   - `state.earlier`, which lets `attr()` read values as they were before the
-    rule (attr.cr:112, content.cr:32), clears when the running rule and key
-    change (program.cr:47-49), so going node by node would clear it at each
+    rule (attr.cr:37, content.cr:11), clears when the running rule and key
+    change (program.cr:59-61), so going node by node would clear it at each
     node: key it by node, or clear it per rule and node
-  - `Hits` records each step over all its hits (program.cr:53-57)
+  - `Hits` records each step over all its hits (program.cr:65-69)
   - `history.snapshot` fires once per rule before its first step, for replayed
-    misses (history.cr:61)
-  - `History#reach` ranks (history.cr:44) and `OrderWarnings`' reads-later read
+    misses (history.cr:56)
+  - `History#reach` ranks (history.cr:48) and `OrderWarnings`' reads-later read
     the flat order
   - `index.candidates(step.rule)` matches each step over the whole tree
-    (program.cr:52), which One automaton replaces
+    (program.cr:64), which One automaton replaces
 - [ ] **One automaton:** the build takes the shape the speed work needs
   ([speed.md](docs/speed.md)): selectors matched top-down through one automaton,
   each node's context state and key known on entering it, even before a cache
   uses them.
-- [ ] **Map misses:** `inspect map --misses`: where a map rule's miss shows, as
-  one attaches nothing to put its line under, settled in
-  [inspect.md](docs/inspect.md#the-map) and its agent version first; a 98-output
-  case's map transcript and data for it, and `make run`'s attribute show rolling
-  onto it. The map answer's note goes back to `(no rules hit; --misses shows
-  why)`.
 - [ ] **Map check:** a map rule attaches what `select()` reaches, an attachment
   per node, value or entry ([target.md](lang/target.md#hashes)), and target
   rules build each one; it never gives data, so `ValueChecker`
@@ -190,8 +143,8 @@ the loaded nodes, or on a list emptied for it.
   [inspect.md](docs/inspect.md#map-and-target-answers) shows them.
 - [ ] **Reached place:** at `80-locale`'s map case, one record (node, attribute,
   key or index, value) that `Ending` yields for list values as `each_entry` does
-  for entries (functions/ending.cr:102); `Functions::Entry`, `Output::Entry`
-  (output/answer.cr:35) and `each_entry`'s triple fold into it, so a map rule
+  for entries (functions/ending.cr:19); `Functions::Entry`, `Output::Entry`
+  (output/answer.cr:18) and `each_entry`'s triple fold into it, so a map rule
   knows each value's position.
 - [ ] **Use cases:** `80-locale`, `81-tabs` and `82-families` stay pending. Run
   each on the binary once this item's code is in, and bring what each still
@@ -199,17 +152,16 @@ the loaded nodes, or on a list emptied for it.
   `inspect map` entry on `texts`, its attachments to the `l` hash's entries.
 - [ ] **CLI specs:** the command line's side, each with the task that changes
   it:
-  - `tool/cli/spec/cli/inspect_spec.cr:103` now expects `inspect target`
-    unsupported; `:112`, `inspect map` at a rule's location, stays unsupported
-    until that's built, and `inspect map` still gets its own arguments spec
+  - `tool/cli/spec/cli/inspect_spec.cr:103` and `:112` expect `inspect target`
+    unsupported, by selector and by a rule's location; `inspect map` still gets
+    its own arguments spec
 - [ ] **Docs:** what the pages and docs say isn't built, as each part's code
   lands:
   - the "Not built yet" warnings narrow: [target.md](lang/target.md) and
     [transformation.md](lang/transformation.md) (map rules, and of target rules
     `auto` and a key), [declaration.md](lang/declaration.md) and
     [function.md](lang/function.md) (what `content()` and `key()` read on the
-    target, once a case forces them), [inspect.md](docs/inspect.md#the-map)
-    (`inspect map`)
+    target, once a case forces them)
   - [architecture.md](docs/architecture.md): Run and the build as this item
     shapes it
   - lang/examples: the map rules commented out with `//` come back where they
@@ -426,8 +378,8 @@ whose rule versions ctt: Map Rules and ctt: Target Rules hold:
   attachment's source, `var()` walking the target node's own ancestors; the list
   writers, `remove(select(...))` and `move()`, are twinned on `@map`, where the
   list holds source nodes, a target rule taking neither (ctt: Target Rules
-  settles its error); a map `remove(select(...))` shows in `inspect map` as an
-  attachment taken out, `-`, its attach struck below its removal, as
+  settles its error); a map `remove(select(...))` shows in `inspect map` as a
+  `---` line naming the attachment, its `+++` struck below it, as
   [inspect.md](docs/inspect.md#the-map) has it, and `make run`'s node show rolls
   onto it
 - `13-export`: the target's export cases; `14-layer`: orders on map and target

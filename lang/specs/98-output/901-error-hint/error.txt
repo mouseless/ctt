@@ -5,11 +5,15 @@ main.ctts:13:5: error: held 'Order/xa0d529' is missing 'path', but the schema re
 main.ctts:23:5: error: outer 'Order' is missing 'path', but the schema requires it [required-missing]
 23 |     path: string;
    |     ^
-main.ctts:41:3: error: 'parent#missing' hits no node [no-hit]
-41 |   parent#missing { held: auto; }
+main.ctts:44:3: error: 'parent#missing' hits no node [no-hit]
+44 |   parent#missing { held: auto; }
    |   ^
-  hint: cttt inspect source main.ctts:41:3 --misses
-main.ctts:42:11: error: cttl is missing 'note', but this rule requires it [required-missing]
-42 |   :root { note: auto; }
+  hint: cttt inspect source main.ctts:44:3 --misses
+main.ctts:45:11: error: cttl is missing 'note', but this rule requires it [required-missing]
+45 |   :root { note: auto; }
    |           ^
   hint: cttt inspect source ':root::note' --misses
+main.ctts:49:3: error: 'outer#missing' hits no node [no-hit]
+49 |   outer#missing { inners: select(> held); }
+   |   ^
+  hint: cttt inspect map main.ctts:49:3 --misses

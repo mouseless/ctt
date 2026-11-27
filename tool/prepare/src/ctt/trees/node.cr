@@ -75,7 +75,7 @@ module Ctt::Trees
       owner = self.owner
       return Id.shortest(roots.map(&.id))[id.text] unless owner
 
-      owner.shown_ids[id.text]
+      owner.shown_ids[id.text]? || id.text
     end
 
     protected def shown_ids : Hash(String, String)

@@ -1,14 +1,14 @@
 $ cttt inspect source 'parent#order'
 [light-blue]parent Order[/]
 [green]+[/] [magenta]held[/]
-    [gray bold]M±B+0000[/] [green]+++[/] parent#order → [gray link]main.ctts:26:3[/]
+    [gray bold]M±B+0000[/] [green]+++[/] [yellow]"xa0d529" held[/] parent#order → [gray link]main.ctts:26:3[/]
                  [cyan bold]i[/] [gray italic]orders get a route[/]
 
 $ cttt inspect source 'held'
 [light-blue]held Order[/][gray]/xa0d529[/]
 [green]+[/] [magenta]path[/]
-    [gray bold]M~B+0000[/] [yellow]~~~[/] [green]"orders"[/] parent#order::held > * → [gray link]main.ctts:27:11[/]
+    [gray bold]M~B+0000[/] [yellow]~~~[/] [yellow]"orders"[/] parent#order::held > * → [gray link]main.ctts:27:11[/]
 [green]+[/] [magenta]rank[/]
-    [gray bold]M~B+0000[/] [yellow]~~~[/] [green]2[/] parent#order::held > * → [gray link]main.ctts:27:11[/]
+    [gray bold]M~B+0000[/] [yellow]~~~[/] [yellow]2[/] parent#order::held > * → [gray link]main.ctts:27:11[/]
 [green]+[/] [magenta]hidden[/]
-    [gray bold]M~B+0000[/] [yellow]~~~[/] [green]false[/] parent#order::held > * → [gray link]main.ctts:27:11[/]
+    [gray bold]M~B+0000[/] [yellow]~~~[/] [yellow]false[/] parent#order::held > * → [gray link]main.ctts:27:11[/]

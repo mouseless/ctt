@@ -65,11 +65,11 @@ bench:
 # make run: a menu on a terminal, its shows styled; make run SHOW=<show>
 # COLOR=auto|always|never ARGS=... runs one directly, as make run alone does
 # without a terminal. The inspect shows, on the examples: node, what map rules
-# gave every target node; attribute, one attribute by ::x, with its misses;
-# every-name, every name of a ref ID, with its misses and an override, cut by
-# --limit; rule, what a rule touched; rule-misses, how a rule missed the nodes
-# it could reach, narrowed to entities; id-hint, a selector that's a ref ID;
-# unstyled, every-name again, as a pipe or NO_COLOR gets it.
+# gave every target node and how they missed; attribute, one attribute by ::x,
+# with its misses; every-name, every name of a ref ID, with its misses and an
+# override, cut by --limit; rule, what a rule touched; rule-misses, how a rule
+# missed the nodes it could reach, narrowed to entities; id-hint, a selector
+# that's a ref ID; unstyled, every-name again, as a pipe or NO_COLOR gets it.
 run: $(CTTT)
 	@show='$(SHOW)'; color='$(COLOR)'; \
 	if [[ -z $$show && -z '$(ARGS)' && -t 0 ]]; then \
@@ -87,8 +87,8 @@ run: $(CTTT)
 	case $${show:-run} in \
 		run) set --;; \
 		check) set -- check;; \
-		node) set -- inspect map '*';; \
-		attribute) set -- inspect source 'ui-route::title' --misses;; \
+		node) set -- inspect map '*' --misses;; \
+		attribute) set -- inspect map 'page::columns' --misses;; \
 		every-name) set -- inspect source 'Order/Approve' --id --misses --limit 3;; \
 		unstyled) set -- inspect source 'Order/Approve' --id --misses --limit 3; color=never;; \
 		rule) set -- inspect source rules/routes.ctts:10:3;; \

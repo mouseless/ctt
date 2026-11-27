@@ -124,19 +124,61 @@
       - name: columns
         has: true
         declared: true
-        attachments:
-        - attachment:
+        history:
+        - standing: true
+          action: add
+          result: applied
+          paths: [1]
+          attachment:
             node: First
-          history:
-          - standing: true
-            action: add
-            result: applied
-            paths: [1]
-            rule:
-              file: main.ctts
-              line: 40
-              column: 3
-              order: M±B+0000
-              selectors: ["page#first", "page#second"]
-              reason: both pages show the first parent
+          rule:
+            file: main.ctts
+            line: 40
+            column: 3
+            order: M±B+0000
+            selectors: ["page#first", "page#second"]
+            reason: both pages show the first parent
+    hint: null
+- command: cttt inspect map 'page#third::columns' --misses
+  match: exact
+  expected:
+  - rule-kind: map
+    selector: "page#third::columns"
+    id: false
+    misses: true
+    nodes:
+    - node: xdf1bdee7254ff26a
+      type: page
+      attachment:
+        node: Third
+      names:
+      - name: columns
+        has: false
+        declared: true
+        rules: 1
+        history:
+        - standing: false
+          action: add
+          result: missed
+          expected: "expected ID to be #first but it is #third"
+          paths: [0]
+          rule:
+            file: main.ctts
+            line: 40
+            column: 3
+            order: M±B+0000
+            selectors: ["page#first", "page#second"]
+            reason: both pages show the first parent
+        - standing: false
+          action: add
+          result: missed
+          expected: "expected ID to be #second but it is #third"
+          paths: [1]
+          rule:
+            file: main.ctts
+            line: 40
+            column: 3
+            order: M±B+0000
+            selectors: ["page#first", "page#second"]
+            reason: both pages show the first parent
     hint: null

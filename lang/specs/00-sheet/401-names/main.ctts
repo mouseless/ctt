@@ -8,24 +8,32 @@
     h1-level3: string?;
     flag: boolean?;
     any: string?;
+    children: child*;
   }
+
+  child { id: string; }
 }
 
 @target schema {
   outers: outer*;
+  h1-level3: inner*;
+  any: inner*;
 
   outer {
     id: string;
     h1-level3: string?;
     any: string?;
+    inners: inner*;
   }
+
+  inner;
 }
 
 @source tree {
   "parents": [
-    { "id": "Item2" },
-    { "id": "Order#Line" },
-    { "id": ".hidden" }
+    { "id": "Item2", "children": [{ "id": "Child" }] },
+    { "id": "Order#Line", "children": [{ "id": "Child" }] },
+    { "id": ".hidden", "children": [{ "id": "Child" }] }
   ]
 }
 
@@ -42,4 +50,13 @@
   parent#item2 { any: "y"; }          /* an attribute named any */
   parent#order\#line { flag: true; }  /* Order#Line */
   parent#\.hidden { flag: false; }    /* .hidden, escaped first */
+}
+
+@map {
+  :root { outers: select(parent); }                       /* an outer per parent */
+  :root { h1-level3: select(parent#item2 > child); }      /* an attribute with digits */
+  :root { any: select(parent#item2 > child); }            /* an attribute named any */
+  outer#item2 { inners: select(> child); }                /* Item2 */
+  outer#order\#line { inners: select(> child); }          /* Order#Line */
+  outer#\.hidden { inners: select(> child); }             /* .hidden, escaped first */
 }

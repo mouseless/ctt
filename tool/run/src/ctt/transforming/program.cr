@@ -64,7 +64,7 @@ module Ctt::Transforming
         hits = index.candidates(step.rule).select { |node| step.rule.matches?(node) }
         if rules_hit
           reached = entries_reached(step, hits)
-          rules_hit.record(step, reached)
+          rules_hit.record(step, reached, tree.name)
           rules_hit.fit(step, reached)
         end
 

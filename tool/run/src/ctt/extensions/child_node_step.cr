@@ -35,7 +35,7 @@ module Ctt::Extensions
         renew(existing, state)
         give_key(existing, key, index)
 
-        return history.record(node, self, Transforming::Action::Add)
+        return history.record(node, self, Transforming::Action::Add, built: existing)
       end
 
       drop([existing], state) if existing
@@ -46,7 +46,7 @@ module Ctt::Extensions
         give_key(child, key, index)
       end
 
-      history.record(node, self, built ? Transforming::Action::Add : Transforming::Action::Remove)
+      history.record(node, self, built ? Transforming::Action::Add : Transforming::Action::Remove, built: built)
     end
 
     private def give_key(child : Trees::Node, key : String?, index : Transforming::NodeIndex) : Nil
@@ -100,13 +100,14 @@ module Ctt::Extensions
         if existing = keyed(node, attribute_key, key)
           renew(existing, state)
           existing.blocks << entry.position
+          built = existing
         else
           built = state.tree.build(node_type, node, attribute_key, entry.position)
           state.index.add(built)
           give_key(built, key, state.index)
         end
 
-        history.record(node, self, Transforming::Action::Add)
+        history.record(node, self, Transforming::Action::Add, built: built)
       end
     end
 
@@ -118,7 +119,7 @@ module Ctt::Extensions
       built = state.tree.build(node_type, node, attribute_key, block, filled: true)
       built.attached_source = source
       state.index.add(built)
-      state.history.record(node, self, Transforming::Action::Add)
+      state.history.record(node, self, Transforming::Action::Add, built: built)
     end
 
     private def build_attached(
