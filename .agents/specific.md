@@ -38,11 +38,11 @@ Docs, each owning one kind of fact, in precedence order:
   table right below the railroad, `| Nonterminal | Defined in |`, never in
   prose; in [function.md](../lang/function.md), only `<call>`'s and `select()`'s
   have one.
-- [docs/cli.md](../docs/cli.md): the command line and its output.
+- [docs/tool.md](../docs/tool.md): the command line and its output.
 - [docs/inspect.md](../docs/inspect.md): `inspect`'s answers, as text.
 - [lang/agents/](../lang/agents/) and [docs/agents/](../docs/agents/): the agent
   version of a doc that has one, beside it
-  ([language.md](../lang/agents/language.md), [cli.md](../docs/agents/cli.md),
+  ([language.md](../lang/agents/language.md), [tool.md](../docs/agents/tool.md),
   [inspect.md](../docs/agents/inspect.md),
   [examples.md](../lang/agents/examples.md)), and
   [unbuilt.md](../lang/agents/unbuilt.md), an agent-only topic.
@@ -142,7 +142,9 @@ its own.
 
 A message quotes every name it takes from the sheet or the tree, an attribute,
 an ID, a path or a word written there, while a node type stays bare, reading as
-a noun: `type 'Order' is missing 'path'`.
+a noun: `type 'Order' is missing 'path'`. The root is shown by its node type,
+`cttl`, as browsers' tools show `html`; `:root` stays its selector only: `cttl
+is missing 'title'`.
 
 A doc gets an agent version, in an `agents/` folder, where agents need other
 content: YAML instead of text, essentials instead of prose, no visuals, sheets
@@ -232,7 +234,7 @@ lang/specs/00-sheet/902-unclosed-rule/
 ```
 
 - Cases hold data, never layout, so a change to how cttt prints touches only
-  `98-output` ([docs/agents/cli.md](../docs/agents/cli.md) and
+  `98-output` ([docs/agents/tool.md](../docs/agents/tool.md) and
   [docs/agents/inspect.md](../docs/agents/inspect.md) have the data's shape).
 - Expectations are YAML (`.yml`, as `shard.yml`), read as the JSON values they
   hold. A case has `tree.yml` or `error.yml`, not both. `tree.yml` takes its

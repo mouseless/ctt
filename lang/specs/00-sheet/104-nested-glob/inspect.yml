@@ -1,0 +1,36 @@
+- command: cttt inspect map ':root::main'
+  expected:
+  - nodes:
+    - node: ""
+      names:
+      - name: main
+        attachments:
+        - attachment:
+            node: TextOrder
+          history:
+          - standing: true
+            action: add
+            result: applied
+            rule:
+              file: sheets/z-last.ctts
+          - standing: false
+            action: add
+            result: applied
+            rule:
+              file: sheets/later/b-cleanup.ctts
+        - attachment:
+            node: NestedWins
+          history:
+          - standing: false
+            action: add
+            result: applied
+            rule:
+              file: sheets/later/b-cleanup.ctts
+        - attachment:
+            node: BaseOnly
+          history:
+          - standing: false
+            action: add
+            result: applied
+            rule:
+              file: sheets/a-base.ctts

@@ -1,3 +1,7 @@
 @source {
   parent#later-wins { flag: false; }
 }
+
+@map {
+  :root { main: first(select(parent#later-wins)); }
+}

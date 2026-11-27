@@ -10,7 +10,7 @@ running sheets (`.ctts`) of cascading rules, in a CSS-like language of its own.
   railroads
 - [lang/examples/](lang/examples/README.md): whole sheets, with the trees they
   run on
-- [docs/cli.md](docs/cli.md): running `cttt`: `run`, `check` and `inspect`
+- [docs/tool.md](docs/tool.md): running `cttt`: `run`, `check` and `inspect`
 - [docs/inspect.md](docs/inspect.md): reading what `cttt inspect` answers
 - [docs/architecture.md](docs/architecture.md): how it's built
 
@@ -31,7 +31,7 @@ gh api repos/cihandeniz/ctt/contents/misc/install/install.sh \
 
 The script installs the latest release for the machine it runs on, into
 `~/.local/bin`, or `%LOCALAPPDATA%\Programs\cttt` on Windows. A version, another
-folder and uninstalling are in [docs/cli.md](docs/cli.md#install).
+folder and uninstalling are in [docs/tool.md](docs/tool.md#install).
 
 ## Intro
 

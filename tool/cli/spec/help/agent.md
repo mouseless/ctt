@@ -2,9 +2,9 @@
 
 A link in parentheses gives its command after a comma (Layer,
 'cttt help layer'); one in a sentence, as Sheet ('cttt help sheet') is, gives it
-in parentheses. A link whose text names a file is the command alone: see cli.md,
-and 'cttt help <topic>'. Any other keeps its text: cttl.ebnf.md, a section and a
-site.
+in parentheses. A link whose text names a file is the command alone: see
+tool.md, and 'cttt help <topic>'. Any other keeps its text: cttl.ebnf.md, a
+section and a site.
 
 A reference link takes its target from below, as Rule ('cttt help rule') does,
 and so does a shortcut one: 'cttt help export'.

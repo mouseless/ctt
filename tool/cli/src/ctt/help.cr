@@ -20,7 +20,7 @@ module Ctt
       Topic.new("transformation", doc("lang/transformation.md"), nil),
       Topic.new("config", doc("lang/config.md"), nil),
       Topic.new("errors", doc("lang/errors.md"), nil),
-      Topic.new("cli", doc("docs/cli.md"), doc("docs/agents/cli.md")),
+      Topic.new("tool", doc("docs/tool.md"), doc("docs/agents/tool.md")),
       Topic.new("inspect", doc("docs/inspect.md"), doc("docs/agents/inspect.md")),
       Topic.new("examples", doc("lang/examples/README.md"), doc("lang/agents/examples.md")),
       Topic.new("unbuilt", nil, doc("lang/agents/unbuilt.md")),

@@ -1,4 +1,4 @@
-# CLI
+# Tool
 
 ```sh
 cttt                                   # runs main.ctts in this folder
@@ -112,36 +112,36 @@ through it, as a private repository needs.
 
 ## Options
 
-| Option                           | For       | Does                                    |
-| -------------------------------- | --------- | --------------------------------------- |
-| `--mode development\|production` | all       | production fails on warnings;           |
-|                                  |           | `dev`, `prod` for short                 |
-| `--format text\|json\|yaml`      | all       | text, or one document                   |
-|                                  |           | ([agents/cli.md](agents/cli.md))        |
-| `--color auto\|always\|never`    | all       | colours; auto colours a                 |
-|                                  |           | terminal                                |
-| `--lib <dir>`                    | all       | adds a search path; repeats             |
-| `--agent`                        | all       | YAML, no colours and the                |
-|                                  |           | agents' docs; on under an               |
-|                                  |           | agent                                   |
-| `--human`                        | all       | as for a person, even under             |
-|                                  |           | an agent, as `CTT_AGENT=0`              |
-| `--timings`                      | all       | prints each stage's time on             |
-|                                  |           | stderr                                  |
-| `-h`, `--help`                   | all       | prints every option                     |
-| `--version`                      | all       | prints the version, `cttt 0.0.0`        |
-| `--search <words>`               | `help`    | prints only the sections                |
-|                                  |           | holding every word                      |
-| `--dry`                          | `run`     | writes nothing, saying what             |
-|                                  |           | it would write                          |
-| `--misses [<selector>]`          | `inspect` | adds what missed to what hit, only      |
-|                                  |           | on the selector's nodes if given        |
-| `--id`                           | `inspect` | reads the first selector as a ref       |
-|                                  |           | ID, never `--misses`' one               |
-| `--limit <n>`                    | `inspect` | stops the answer at `n`                 |
-|                                  |           | lines, 1000 by default                  |
-| `--guest`, `CTT_GUEST=1`         | all       | talks to a parent process               |
-|                                  |           | over JSON; not built                    |
+| Option                           | For       | Does                               |
+| -------------------------------- | --------- | ---------------------------------- |
+| `--mode development\|production` | all       | production fails on warnings;      |
+|                                  |           | `dev`, `prod` for short            |
+| `--format text\|json\|yaml`      | all       | text, or one document              |
+|                                  |           | ([agents/tool.md](agents/tool.md)) |
+| `--color auto\|always\|never`    | all       | colours; auto colours a            |
+|                                  |           | terminal                           |
+| `--lib <dir>`                    | all       | adds a search path; repeats        |
+| `--agent`                        | all       | YAML, no colours and the           |
+|                                  |           | agents' docs; on under an          |
+|                                  |           | agent                              |
+| `--human`                        | all       | as for a person, even under        |
+|                                  |           | an agent, as `CTT_AGENT=0`         |
+| `--timings`                      | all       | prints each stage's time on        |
+|                                  |           | stderr                             |
+| `-h`, `--help`                   | all       | prints every option                |
+| `--version`                      | all       | prints the version, `cttt 0.0.0`   |
+| `--search <words>`               | `help`    | prints only the sections           |
+|                                  |           | holding every word                 |
+| `--dry`                          | `run`     | writes nothing, saying what        |
+|                                  |           | it would write                     |
+| `--misses [<selector>]`          | `inspect` | adds what missed to what hit, only |
+|                                  |           | on the selector's nodes if given   |
+| `--id`                           | `inspect` | reads the first selector as a ref  |
+|                                  |           | ID, never `--misses`' one          |
+| `--limit <n>`                    | `inspect` | stops the answer at `n`            |
+|                                  |           | lines, 1000 by default             |
+| `--guest`, `CTT_GUEST=1`         | all       | talks to a parent process          |
+|                                  |           | over JSON; not built               |
 
 ## Output
 

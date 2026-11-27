@@ -3,3 +3,7 @@
 @source {
   parent#cleanup-stays { flag: false; }
 }
+
+@map {
+  :root { main: first(select(parent#cleanup-stays)); }
+}

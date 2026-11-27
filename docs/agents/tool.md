@@ -1,4 +1,4 @@
-# CLI
+# Tool
 
 ```text
 cttt [<entry>] [run] [--dry] [options]

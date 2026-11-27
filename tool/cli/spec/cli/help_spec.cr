@@ -186,7 +186,7 @@ describe "cttt help" do
     lang = DOCS.parent / "lang"
     patterns = [lang / "*.md", lang / "agents" / "*.md", DOCS / "agents" / "*.md"].map(&.to_posix.to_s)
     files = Dir.glob(patterns).map { |file| Path[file].to_posix.to_s }.reject(&.ends_with?(".ebnf.md")) +
-            ["cli.md", "inspect.md", "../lang/examples/README.md"].map { |name| (DOCS / name).expand.to_posix.to_s }
+            ["tool.md", "inspect.md", "../lang/examples/README.md"].map { |name| (DOCS / name).expand.to_posix.to_s }
     carried = Ctt::Help::TOPICS.flat_map do |topic|
       [topic.human, topic.agent].compact.map { |doc| (DOCS.parent / doc.path).expand.to_posix.to_s }
     end

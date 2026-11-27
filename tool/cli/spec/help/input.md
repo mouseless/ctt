@@ -2,8 +2,8 @@
 
 A link in parentheses gives its command after a comma ([Layer](layer.md)); one
 in a sentence, as [Sheet](sheet.md#paths) is, gives it in parentheses. A link
-whose text names a file is the command alone: see [cli.md](../docs/cli.md), and
-[lang/](README.md). Any other keeps its text: [cttl.ebnf.md](cttl.ebnf.md),
+whose text names a file is the command alone: see [tool.md](../docs/tool.md),
+and [lang/](README.md). Any other keeps its text: [cttl.ebnf.md](cttl.ebnf.md),
 a [section](#tables) and a [site](https://example.com).
 
 A reference link takes its target from below, as [Rule][rule] does, and so does

@@ -18,9 +18,13 @@ module Ctt::Trees
       @attachments.try(&.[attribute]?)
     end
 
-    def attach(attribute : String, sources : Array(Node)) : Nil
-      held = (@attachments ||= {} of String => Array(Node))[attribute] ||= [] of Node
-      held.concat(sources).uniq!
+    def attach(
+      attribute : String, sources : Array(Node),
+      replace : Bool = false,
+    ) : Nil
+      attachments = @attachments ||= {} of String => Array(Node)
+      attachments.delete(attribute) if replace
+      (attachments[attribute] ||= [] of Node).concat(sources).uniq!
     end
 
     def items(attribute : String) : Array(Node)

@@ -95,8 +95,10 @@ builds its child nodes, and giving it found ones
 [fails](errors.md#fill-outside-map).
 
 Rules filling one attribute merge as any [list](collection.md#values) does, a
-source reached twice getting one attachment. `page-title { actions: ... }` fills
-every attachment, and `::actions(:method) { content: ... }` fills some.
+source reached twice getting one attachment. A single attribute takes one
+attachment: a later rule's replaces an earlier one's, as a later value does.
+`page-title { actions: ... }` fills every attachment, and `::actions(:method) {
+content: ... }` fills some.
 
 ### Values
 

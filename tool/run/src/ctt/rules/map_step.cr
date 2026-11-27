@@ -4,7 +4,7 @@ module Ctt::Rules
       found = Functions.evaluate(declaration.value, state.context(self, node))
       found.error.try { |error| return state.errors << error }
 
-      node.attach(attribute.key, found.nodes)
+      node.attach(attribute.key, found.nodes, replace: attribute.collection.single?)
       found.nodes.each { |source| state.history.record(node, self, Transforming::Action::Add, attached: source) }
     end
   end

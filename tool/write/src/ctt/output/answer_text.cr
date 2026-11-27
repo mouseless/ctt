@@ -87,6 +87,7 @@ module Ctt::Output
         runs << {Trees::Id::SEPARATOR.to_s, generated} if index > 0
         runs << {link.shown_id, generated}
       end
+
       runs << {after, false} unless after.empty?
 
       @paint.runs(runs) { |text, generated| generated ? @paint.gray(text) : heading(text) }
@@ -105,12 +106,15 @@ module Ctt::Output
         lines << map_heading(node, "::#{name.name.naming.kebab}")
         attached_line(node).try { |line| lines << line }
         (name.attachments || [] of AttachmentAnswer).each do |attachment|
-          sign, color = MARK_HAS[true]
+          sign, color = MARK_HAS[attachment.attached]
           lines << "#{@paint.style(sign, color)}#{LAYOUT_GAP}#{@paint.style(source_label(attachment.source), :magenta)}"
           attachment.lines.each do |line|
-            lines << LAYOUT_INDENT * 2 + winner(line) if line.is_a?(Transforming::HistoryLine)
+            next unless line.is_a?(Transforming::HistoryLine)
+
+            lines << (line.standing ? LAYOUT_INDENT * 2 + winner(line) : overridden(line))
           end
         end
+
         lines << lacking(node, name) unless name.declared
       end
     end
@@ -147,6 +151,7 @@ module Ctt::Output
       steps = chain.map_with_index do |link, index|
         {link.attribute.to_s.naming.kebab, compound(link, index == chain.size - 1)}
       end
+
       whole = steps.join { |attribute, own| "::#{attribute}#{PATH_STEP}#{own}" }
       return whole if whole.size <= PATH_WIDTH || steps.size <= 2
 

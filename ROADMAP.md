@@ -235,7 +235,7 @@ Between runs, coarse to fine: per file, per page, per node
 - Once the repo is public, the scripts in `misc/install/` download with `curl`
   and `Invoke-WebRequest` only: drop their `gh` path, and fetch the script with
   `curl ... | sh` and `irm ... | iex` in `README.md` and
-  [docs/cli.md](docs/cli.md#install) instead of `gh api`.
+  [docs/tool.md](docs/tool.md#install) instead of `gh api`.
 - A Nuxt docs site at `ctt.mouseless.codes`, as baked has, deployed the way
   mouseless.org is, not to GitHub Pages; baked's site moves the same way. A
   `.theme/` generates it from `docs/` and `lang/` (`npm run

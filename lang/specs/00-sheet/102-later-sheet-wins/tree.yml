@@ -9,6 +9,8 @@ expected:
       flag: false
       children: []
   target:
+    main:
+      inners: []
     outers:
     - id: BaseOnly
       inners: []

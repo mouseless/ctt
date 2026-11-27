@@ -11,3 +11,11 @@
   schema: "../../target.schema.json";
   tree: "./target.json";
 }
+
+@target schema {
+  main: outer?;   /* one outer, on the source the last map rule gives */
+}
+
+@target {
+  :root { main: auto; }
+}

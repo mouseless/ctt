@@ -20,7 +20,7 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 23
+            line: 29
             column: 3
             order: D±B+0000
             selectors: ["parent#derived"]
@@ -32,7 +32,7 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 25
+            line: 31
             column: 3
             order: M±B+0000
             selectors: ["parent"]

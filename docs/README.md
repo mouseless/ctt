@@ -14,7 +14,7 @@
 
 | File              | Answers                     | Changes                    |
 | ----------------- | --------------------------- | -------------------------- |
-| [cli.md]          | How is `cttt` run, and what | When an option or the      |
+| [tool.md]         | How is `cttt` run, and what | When an option or the      |
 |                   | does it print?              | output changes             |
 | [inspect.md]      | How do I read what          | When inspect's output      |
 |                   | `cttt inspect` answers?     | changes                    |
@@ -30,7 +30,7 @@
 | ----------- | ------------------------------ | ------------------------------ |
 | first       | [lang/agents/language.md]      | writing any sheet: what's      |
 |             |                                | built, syntax too              |
-| first       | [agents/cli.md]                | running cttt, and the YAML it  |
+| first       | [agents/tool.md]               | running cttt, and the YAML it  |
 |             |                                | prints                         |
 | first       | `cttt help --search <words>`   | before printing any whole      |
 |             |                                | topic                          |
@@ -41,7 +41,7 @@
 |             |                                | commented                      |
 | when needed | [lang/agents/unbuilt.md]       | what isn't built yet: targets, |
 |             |                                | functions and more             |
-| never       | [cli.md], [inspect.md]         | people: the same, as text      |
+| never       | [tool.md], [inspect.md]        | people: the same, as text      |
 | never       | [lang/cttl.ebnf.md]            | the full grammar;              |
 |             |                                | the first row has it short     |
 | never       | [architecture.md], [speed.md]  | building cttt itself, not      |
@@ -57,12 +57,12 @@ See [../README.md](../README.md) at the repo root for a quick start.
 [lang/]: ../lang/README.md
 [examples/]: ../lang/examples/README.md
 [cttl.ebnf.md]: ../lang/cttl.ebnf.md
-[cli.md]: cli.md
+[tool.md]: tool.md
 [inspect.md]: inspect.md
 [architecture.md]: architecture.md
 [speed.md]: speed.md
 [lang/agents/language.md]: ../lang/agents/language.md
-[agents/cli.md]: agents/cli.md
+[agents/tool.md]: agents/tool.md
 [agents/inspect.md]: agents/inspect.md
 [lang/agents/examples.md]: ../lang/agents/examples.md
 [lang/agents/unbuilt.md]: ../lang/agents/unbuilt.md

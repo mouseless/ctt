@@ -1,0 +1,23 @@
+- command: cttt inspect map ':root::main'
+  expected:
+  - nodes:
+    - node: ""
+      names:
+      - name: main
+        attachments:
+        - attachment:
+            node: CleanupStays
+          history:
+          - standing: true
+            action: add
+            result: applied
+            rule:
+              file: cleanup.ctts
+        - attachment:
+            node: BaseOnly
+          history:
+          - standing: false
+            action: add
+            result: applied
+            rule:
+              file: base.ctts

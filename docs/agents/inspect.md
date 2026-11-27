@@ -1,8 +1,8 @@
 # Inspect
 
-`cttt inspect <rule-kind> <selector>` explains a run: what hit each node, and with
-`--misses`, what didn't and why. Under an agent it prints YAML by itself
-([cli.md](cli.md)).
+`cttt inspect <rule-kind> <selector>` explains a run: what hit each node, and
+with `--misses`, what didn't and why. Under an agent it prints YAML by itself
+([tool.md](tool.md)).
 
 - `<rule-kind>`: `source`, or `map` for what map rules attached, without
   `--misses` yet (`target` isn't built).

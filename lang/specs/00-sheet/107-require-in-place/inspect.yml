@@ -1,0 +1,28 @@
+- command: cttt inspect map ':root::main'
+  expected:
+  - nodes:
+    - node: ""
+      names:
+      - name: main
+        attachments:
+        - attachment:
+            node: Last
+          history:
+          - standing: true
+            action: add
+            result: applied
+            rule:
+              file: main.ctts
+        - attachment:
+            node: First
+          history:
+          - standing: false
+            action: add
+            result: applied
+            rule:
+              file: later.ctts
+          - standing: false
+            action: add
+            result: applied
+            rule:
+              file: main.ctts

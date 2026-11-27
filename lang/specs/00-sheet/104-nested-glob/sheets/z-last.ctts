@@ -1,3 +1,7 @@
 @source {
   parent#text-order { flag: true; }   /* after later/, sorted as text */
 }
+
+@map {
+  :root { main: first(select(parent#text-order)); }
+}

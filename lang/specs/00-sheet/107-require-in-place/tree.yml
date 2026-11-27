@@ -9,6 +9,8 @@ expected:
       flag: true
       children: []
   target:
+    main:
+      inners: []
     outers:
     - id: First
       inners: []

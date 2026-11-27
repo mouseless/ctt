@@ -2,3 +2,8 @@
   parent#nested-wins { flag: false; }
   parent#text-order { flag: false; }
 }
+
+@map {
+  :root { main: first(select(parent#nested-wins)); }
+  :root { main: first(select(parent#text-order)); }
+}

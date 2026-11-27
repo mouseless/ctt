@@ -1,0 +1,23 @@
+- command: cttt inspect map ':root::main'
+  expected:
+  - nodes:
+    - node: ""
+      names:
+      - name: main
+        attachments:
+        - attachment:
+            node: BaseWins
+          history:
+          - standing: true
+            action: add
+            result: applied
+            rule:
+              file: sheets/base.ctts
+        - attachment:
+            node: CommonOnly
+          history:
+          - standing: false
+            action: add
+            result: applied
+            rule:
+              file: sheets/common.ctts

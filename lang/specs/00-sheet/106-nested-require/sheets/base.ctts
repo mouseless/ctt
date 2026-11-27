@@ -5,3 +5,9 @@
     flag: false;
   }
 }
+
+@map {
+  :root {
+    main: first(select(parent#base-wins));
+  }
+}

@@ -10,12 +10,28 @@
   tree: "./target.json";
 }
 
+@target schema {
+  main: outer?;   /* one outer, on the source the last map rule gives */
+}
+
 @source {
   parent { flag: true; }   /* before the require, so the later sheet overrides it */
+}
+
+@map {
+  :root { main: first(select(parent)); }
 }
 
 @require "./later";
 
 @source {
   parent#last { flag: true; }   /* after the require, so it wins */
+}
+
+@map {
+  :root { main: first(select(parent#last)); }
+}
+
+@target {
+  :root { main: auto; }
 }

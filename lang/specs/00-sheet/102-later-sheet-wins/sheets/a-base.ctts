@@ -1,3 +1,7 @@
 @source {
   parent { flag: true; }
 }
+
+@map {
+  :root { main: first(select(parent)); }
+}

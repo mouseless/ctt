@@ -21,7 +21,11 @@ module Ctt::Extensions
       existing = node.child(name)
       cleared = value.try(&.raw.nil?)
       return history.record(node, self, Transforming::Action::Add, unchanged: true) if auto && existing
+
+      attached = node.attachments(attribute_key).try(&.last?) if auto
+      return build_on_source(node, attribute_key, node_type, attached, state) if attached
       return history.record(node, self, Transforming::Action::Remove, unchanged: true) if cleared && !existing
+
       key = key_text(declaration.value, node, state)
       return errors << key if key.is_a?(Error)
 
@@ -106,6 +110,17 @@ module Ctt::Extensions
       end
     end
 
+    private def build_on_source(
+      node : Trees::Node, attribute_key : String, node_type : Schemas::NodeType, source : Trees::Node,
+      state : Transforming::RunState,
+      block : Position? = nil,
+    ) : Nil
+      built = state.tree.build(node_type, node, attribute_key, block, filled: true)
+      built.attached_source = source
+      state.index.add(built)
+      state.history.record(node, self, Transforming::Action::Add)
+    end
+
     private def build_attached(
       node : Trees::Node,
       attribute_key : String,
@@ -117,10 +132,7 @@ module Ctt::Extensions
       sources.each do |source|
         next if built_from.includes?(source)
 
-        built = state.tree.build(node_type, node, attribute_key, declaration.value.position, filled: true)
-        built.attached_source = source
-        state.index.add(built)
-        state.history.record(node, self, Transforming::Action::Add)
+        build_on_source(node, attribute_key, node_type, source, state, declaration.value.position)
       end
     end
 

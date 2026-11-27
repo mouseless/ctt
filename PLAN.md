@@ -3,15 +3,9 @@
 This week's items, in order: the target tree, before the rest of
 [ROADMAP.md](ROADMAP.md); the first is next, the rest planned when they start.
 
-**Pick up here:** ctt: Map Rules, the 00-sheet tasks: Require order, its specs
-first. The design tasks left sit where they'd be felt: two before Program per
-node, in To Plan, the rest in ctt: Target Rules. The 00-sheet tasks are built
-before planning goes on; Continue planning, at the top of To Plan, says how.
-What comes up for a later item goes into that item, ctt: Target Rules or ctt:
-Map and Target Cases here, or, rarely, one in [ROADMAP.md](ROADMAP.md). No
-grammar probe at this parking, though map rules and `inspect map` are built
-since 2026-11-26-2's run: the Closing's Grammar probe takes them once the
-00-sheet tasks are in.
+**Pick up here:** ctt: Map Rules, the 00-sheet tasks: Nested import, its specs
+first. No grammar probe at this parking: the Closing's takes map rules and
+`inspect map` once the 00-sheet tasks are in.
 
 ## ctt: Map Rules
 
@@ -25,24 +19,6 @@ the source line gray and each attachment magenta on a terminal.
 
 ### 00-sheet Tasks
 
-- [ ] **Require order:** 00-sheet's 102 to 107, a single child given a source by
-  each sheet, the last one read standing; two fills of a list merge, so a single
-  child is `flag`'s counterpart.
-  - `@target schema` adds `main: outer?;`, built by `main: auto;`, as an
-    optional node waits for a target rule
-  - each sheet's source rule gets a map twin on `main`, e.g. 102's
-    `sheets/a-base.ctts`: `:root { main: first(select(parent)); }`, and
-    `sheets/b-cleanup.ctts`: `:root { main: first(select(parent#later-wins)); }`
-  - `inspect map` on `main` shows which source stands and the ones overridden,
-    in order, as the tree can't, a built node's ID being generated; or `main:
-    key(content());` puts the winner's ID in tree.yml
-  - 102-later-sheet-wins: the later sheet's
-  - 103-folder-glob: the folder's two in path order, the nested one not read
-  - 104-nested-glob: the subfolder's before `z-last.ctts`'s, paths sorted as
-    text
-  - 105-required-once: `base.ctts`'s once, `cleanup.ctts`'s after it
-  - 106-nested-require: `common.ctts`'s before `base.ctts`'s
-  - 107-require-in-place: one before the require, `later.ctts`'s, one after it
 - [ ] **Nested import:** 00-sheet/202-nested-import, a map rule in `main.ctts`
   beside its source rule, running on the two trees `sheets/data.ctts` imports;
   tree.yml shows what it builds.
@@ -202,7 +178,8 @@ the loaded nodes, or on a list emptied for it.
   one attaches nothing to put its line under, settled in
   [inspect.md](docs/inspect.md#the-map) and its agent version first; a 98-output
   case's map transcript and data for it, and `make run`'s attribute show rolling
-  onto it.
+  onto it. The map answer's note goes back to `(no rules hit; --misses shows
+  why)`.
 - [ ] **Map check:** a map rule attaches what `select()` reaches, an attachment
   per node, value or entry ([target.md](lang/target.md#hashes)), and target
   rules build each one; it never gives data, so `ValueChecker`

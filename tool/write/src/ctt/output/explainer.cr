@@ -50,10 +50,16 @@ module Ctt::Output
     end
 
     private def map_answer(node : Trees::Node, name : String, entries : Array(Transforming::HistoryLine)) : NameAnswer
-      attachments = entries.group_by(&.attached.not_nil!).map do |source, lines|
-        AttachmentAnswer.new(source, history_lines(lines, false, false))
+      attribute = node.node_type.attribute_named(name)
+      held = attribute.try { |found| node.attachments(found.key) } || [] of Trees::Node
+      answers = entries.group_by(&.attached.not_nil!).map do |source, lines|
+        attached = held.includes?(source)
+        AttachmentAnswer.new(source, history_lines(lines, false, false, standing: attached), attached)
       end
-      declared = !node.node_type.attribute_named(name).nil?
+
+      standing, replaced = answers.partition(&.attached)
+      attachments = standing + replaced.sort_by { |answer| -rank(answer.lines.first) }
+      declared = !attribute.nil?
 
       NameAnswer.new(name, declared && has?(node, name), nil, [] of Line, declared: declared, attachments: attachments)
     end
@@ -63,6 +69,7 @@ module Ctt::Output
       touched = @history.entries(node).select do |traced|
         traced.subject.naming.same?(entry.attribute_key)
       end
+
       lines = history_lines(touched.compact_map { |traced| keyed(traced, entry.key) }, false, false)
       name = "#{entry.attribute_key.naming.kebab} > ##{entry.key.naming.selector_name}"
       has = node.json[entry.attribute_key]?.try(&.as_h?).try(&.has_key?(entry.key)) || false
@@ -218,11 +225,14 @@ module Ctt::Output
       (lines + missed).each_with_index.to_a.sort_by! { |line, index| {-rank(line), index} }.map(&.[0])
     end
 
-    private def history_lines(entries : Array(Transforming::HistoryLine), list : Bool, values : Bool) : Array(Line)
+    private def history_lines(
+      entries : Array(Transforming::HistoryLine), list : Bool, values : Bool,
+      standing : Bool = true,
+    ) : Array(Line)
       newest = entries.reverse
       last = list ? newest.index { |entry| last_write?(entry, values) } || newest.size - 1 : 0
 
-      newest.map_with_index { |entry, index| entry.copy_with(standing: index <= last).as(Line) }
+      newest.map_with_index { |entry, index| entry.copy_with(standing: standing && index <= last).as(Line) }
     end
 
     private def last_write?(entry : Transforming::HistoryLine, values : Bool) : Bool

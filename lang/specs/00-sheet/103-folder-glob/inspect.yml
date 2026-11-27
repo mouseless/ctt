@@ -1,0 +1,23 @@
+- command: cttt inspect map ':root::main'
+  expected:
+  - nodes:
+    - node: ""
+      names:
+      - name: main
+        attachments:
+        - attachment:
+            node: LaterWins
+          history:
+          - standing: true
+            action: add
+            result: applied
+            rule:
+              file: sheets/b-cleanup.ctts
+        - attachment:
+            node: NestedSkipped
+          history:
+          - standing: false
+            action: add
+            result: applied
+            rule:
+              file: sheets/a-base.ctts

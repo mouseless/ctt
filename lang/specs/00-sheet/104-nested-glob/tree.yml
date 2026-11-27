@@ -12,6 +12,8 @@ expected:
       flag: true
       children: []
   target:
+    main:
+      inners: []
     outers:
     - id: BaseOnly
       inners: []

@@ -1,6 +1,14 @@
 $ cttt inspect source 'parent#derived'
 parent Derived
 - marked
-    D±B+0000 --- none parent#derived -> main.ctts:23:3
+    D±B+0000 --- none parent#derived -> main.ctts:29:3
                  i derived keeps nodes plain
-  X M±B+0000 +++ parent -> main.ctts:25:3 X
+  X M±B+0000 +++ parent -> main.ctts:31:3 X
+
+$ cttt inspect map ':root::main'
+::main
+ L.. cttl
++ parent Derived
+    M±B+0000 +++ :root -> main.ctts:36:3
+- parent Plain
+  X M±B+0000 +++ :root -> main.ctts:35:3 X

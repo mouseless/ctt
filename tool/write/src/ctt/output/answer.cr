@@ -14,7 +14,7 @@ module Ctt::Output
     from_config : Bool = false,
     attachments : Array(AttachmentAnswer)? = nil
 
-  record AttachmentAnswer, source : Trees::Node, lines : Array(Line)
+  record AttachmentAnswer, source : Trees::Node, lines : Array(Line), attached : Bool = true
 
   record NodeAnswer, node : Trees::Node, names : Array(NameAnswer), explained : Bool = false
 

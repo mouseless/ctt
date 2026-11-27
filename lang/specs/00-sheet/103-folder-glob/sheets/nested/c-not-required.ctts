@@ -1,3 +1,7 @@
 @source {
   parent#nested-skipped { flag: false; }
 }
+
+@map {
+  :root { main: first(select(parent#nested-skipped)); }
+}

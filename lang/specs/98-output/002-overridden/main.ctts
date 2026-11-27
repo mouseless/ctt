@@ -1,4 +1,4 @@
-/* CASE: A later order wins; the lines it overrode are struck. */
+/* CASE: A later order or rule wins; the lines it overrode are struck. */
 
 @require "../../layers";
 
@@ -9,6 +9,12 @@
     id: string;
     marked: mark?;
   }
+}
+
+@target schema {
+  main: page?;
+
+  page;
 }
 
 @source tree {
@@ -23,4 +29,13 @@
   parent#derived !derived { marked: none; }
 
   parent { marked: auto; }
+}
+
+@map {
+  :root { main: first(select(parent)); }
+  :root { main: first(select(parent#derived)); }   /* replaces the first one's */
+}
+
+@target {
+  :root { main: auto; }
 }

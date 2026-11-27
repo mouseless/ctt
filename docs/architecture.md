@@ -1,8 +1,8 @@
 # Architecture
 
 How the `cttt` command in `tool/` is built. What the language does is in
-[lang/](../lang/README.md), how the command runs in [cli.md](cli.md); this page
-is about the code's shape and the decisions behind it.
+[lang/](../lang/README.md), how the command runs in [tool.md](tool.md); this
+page is about the code's shape and the decisions behind it.
 
 It applies the sheets' rules to a JSON tree and writes JSON:
 
@@ -267,9 +267,9 @@ Each folder is one namespace, and sits in every shard that has a part of it:
 | `attributes/`   | values, marks, custom attributes    | ● | ●  | ● |   |   |
 | `schemas/`      | the schema, node types, its blocks  | ● | ●  |   |   |   |
 | `layers/`       | orders and the order warnings       | ● | ●  |   |   |   |
-| `trees/`        | trees, their names, nodes, IDs      | ● | ●  | ● | ● |   |
+| `trees/`        | trees, names, nodes, IDs, merges    | ● | ●  | ● | ● |   |
 | `config/`       | settings                            |   | ●  |   |   |   |
-| `imports/`      | schemas and trees, read and merged  |   | ●  |   |   |   |
+| `imports/`      | schemas and trees, read and placed  |   | ●  |   |   |   |
 | `extensions/`   | child nodes                         |   | ●  | ● |   |   |
 | `cross_links/`  | references                          |   | ●  | ● |   |   |
 | `collections/`  | a hash's entries                    |   | ●  | ● |   |   |
