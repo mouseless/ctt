@@ -77,9 +77,9 @@ ambiguous, say "node type" or "data type", in messages too.
 [lang/README.md](../lang/README.md) opens with the not-built warning, the
 process as a diagram, a source tree, the sheet run on it and the target tree it
 builds, then Key Concepts, a bullet per page in reading order; `cttt help`'s
-topics (`tool/src/ctt/help.cr`) keep that order, a topic per page. Prose calls
-them docs or pages, never concepts. A new concept gets its page, its bullet and
-its topic.
+topics (`tool/cli/src/ctt/help.cr`) keep that order, a topic per page. Prose
+calls them docs or pages, never concepts. A new concept gets its page, its
+bullet and its topic.
 
 Each page stands alone. It opens with what of it isn't built yet, which building
 a construct takes off, and no other doc lists it, [README.md](../lang/README.md)
@@ -152,10 +152,10 @@ is the spec's short form, built constructs only, with its own syntax summary in
 place of the EBNF; [lang/agents/unbuilt.md](../lang/agents/unbuilt.md) the rest,
 in short, its samples fenced ```` ```cttl unbuilt ````: building a construct
 moves it from there to [language.md](../lang/agents/language.md), its sample
-into a ```` ```cttl ```` block. `tool/spec/agent_docs_spec.cr` runs each agent
-doc's ```` ```cttl ```` blocks, joined into one sheet, on the examples' schema
-and a small tree, failing on any error or warning. Split another doc only with
-the user's go. Under an agent, `cttt help` refuses a topic with no agent
+into a ```` ```cttl ```` block. `tool/cli/spec/agent_docs_spec.cr` runs each
+agent doc's ```` ```cttl ```` blocks, joined into one sheet, on the examples'
+schema and a small tree, failing on any error or warning. Split another doc only
+with the user's go. Under an agent, `cttt help` refuses a topic with no agent
 version.
 
 **Cold start** adds [docs/architecture.md](../docs/architecture.md), read after
@@ -168,16 +168,39 @@ The repo is laid out by product: `lang/` the language (its pages,
 the shard, `docs/` the tool's docs, `misc/` what is neither (`editors/`,
 `evals/`, `install/`).
 
-Crystal 1.22, no dependencies. `tool/` is a shard: `src/ctt.cr` the library,
-`src/ctt/` its types (one folder and namespace per concern, with `CLI`, `Help`,
+Crystal 1.22, no dependencies. `tool/` ties its shards together, as a solution
+does its projects, and holds no code of its own: `shard.yml` with the version
+and the `cttt` target, and `src/cttt.cr` starting the binary. Its code is a
+local shard per stage, `parse/`, `prepare/`, `run/` and `write/`, and `cli/`,
+the command line, on top (`ctt_parse` to `ctt_cli`), each naming the one below
+it by `path:` in its `shard.yml`, with `src/ctt_<name>.cr`, its library,
+`src/ctt/`, its types, and `spec/`, the specs of its own code; `cli/` has
+`bench/`, the benchmark, too. `tool/` names `cli/`, and its `shard.override.yml`
+gives the other four's paths from where it stands, as Shards reads a nested
+shard's `../` from the top folder.
+
+Every shard keeps the same layout: one folder and namespace per concern, with
 `Project`, `Prepare`, `Position`, `Error`, and the `String#naming` and
-`Path#shown_from` extensions in `string.cr` and `path.cr`, at the root),
-`src/cli.cr` the binary, `spec/` the tests, `bench/` the benchmark. It compiles
-`docs/` and `lang/` into the binary for `cttt help` (`Help`), so it builds only
-inside the repo, and a docs change needs `make build` before anything reads
-`cttt help`. Each bench times one shape; a performance fix adds the shape it
-fixed (`change_bench.cr` holds the once-quadratic ones). Specs and benches
-remove every temporary folder they make. The root `Makefile` runs everything.
+`Path#shown_from` extensions in `string.cr` and `path.cr`, at the root, and
+`CLI` and `Help` in `cli/`. A type's file sits at the same path in every shard
+holding a part of it. A member lives in the lowest stage that uses it, and a
+later stage reopens the type to add its own: `selectors/type_selector.cr` reads
+a type selector in `parse/` and matches a node in `run/`. A lower shard never
+names a later one; where it has to reach up, it declares a module or abstract
+defs the later one implements (`Diagnostics::NextStep`, which `Output::Question`
+includes). The binary still compiles a knot between shards, so each shard's
+specs run without the shards above it: `parse/`, `prepare/` and `run/` each have
+a `spec/corpus_spec.cr` running the corpus as far as their stage goes, parsing,
+preparing or running every case; `write/spec/` holds the corpus runner, which
+renders every expectation without the command line, and `cli/spec/` the command
+line's specs.
+
+It compiles `docs/` and `lang/` into the binary for `cttt help` (`Help`), so it
+builds only inside the repo, and a docs change needs `make build` before
+anything reads `cttt help`. Each bench times one shape; a performance fix adds
+the shape it fixed (`change_bench.cr` holds the once-quadratic ones). Specs and
+benches remove every temporary folder they make. The root `Makefile` runs
+everything.
 
 ### The `lang/specs/` corpus
 
@@ -384,27 +407,33 @@ lang/specs/00-sheet/902-unclosed-rule/
 - Unit specs cover only what the corpus can't observe, such as how `cttt help`
   converts a doc; what a case can check end to end is a case, a tokenizer's
   detail too (`00-sheet/401-names`).
-- `tool/spec/cli/` covers the command line only, a file per command (`run`,
+- `tool/cli/spec/cli/` covers the command line only, a file per command (`run`,
   `inspect`, `check`, `help`) and one per shared concern (`arguments`, `format`,
   `agent`, `search_paths`, `guest`, `diagnostics`): arguments, commands,
   options, exit codes, streams, files written, environment variables, and the
   envelope it wraps output in (the JSON document, styling). What an answer or an
   export holds belongs to the corpus, never to a CLI spec.
-- `tool/spec/functions_spec.cr` runs per built function, from the registry: its
-  `arguments` count passes and one outside it fails, so a new function is
-  checked as it's built; `10-function/902-argument-counts` holds the messages.
+- `tool/prepare/spec/functions_spec.cr` runs per built function, from the
+  registry: its `arguments` count passes and one outside it fails, so a new
+  function is checked as it's built; `10-function/902-argument-counts` holds the
+  messages.
 - How `cttt help` converts a doc (links, tables, code, alerts) is
-  `tool/spec/help_spec.cr`'s: it converts `tool/spec/help/input.md`, a sample
-  using each conversion once, and compares the whole with `people.txt`, its
-  styled twin `people.styled.txt` and `agent.md`. A new conversion adds its case
-  to all four.
-- `make test` runs the suite, one spec per case, named by its path.
-  `IGNORED_FIXTURES` in `tool/spec/fixtures_spec.cr` marks a case pending, its
-  name removed once it's green. It reads docs only through the agent docs'
-  ```` ```cttl ```` blocks and help's sample, so a prose edit elsewhere in
-  [lang/](../lang/README.md) or `docs/` can't fail it: run it once at the end of
-  a docs bulk, or when an edit touches an agent doc, help's input, code or
-  fixtures.
+  `tool/cli/spec/help_spec.cr`'s: it converts `tool/cli/spec/help/input.md`, a
+  sample using each conversion once, and compares the whole with `people.txt`,
+  its styled twin `people.styled.txt` and `agent.md`. A new conversion adds its
+  case to all four.
+- `make test` runs every shard's specs, the suite among them, one spec per case,
+  named by its path. `IGNORED_FIXTURES` in `tool/write/spec/fixtures_spec.cr`
+  marks a case pending, its name removed once it's green. It reads docs only
+  through the agent docs' ```` ```cttl ```` blocks and help's sample, so a prose
+  edit elsewhere in [lang/](../lang/README.md) or `docs/` can't fail it: run it
+  once at the end of a docs bulk, or when an edit touches an agent doc, help's
+  input, code or fixtures.
+- `make build` builds the one `cttt` binary, and `make format` formats every
+  shard. `make build EACH=1` first builds each stage shard alone and runs its
+  own specs: a lower shard naming an upper one compiles in the binary and fails
+  only there. Run it in an item's refactor stage, once its code is finished and
+  before the item is done.
 - `make run` rebuilds `tool/bin/cttt` if its sources, `docs/` or `lang/` changed
   and runs it once in `lang/examples/`: on a terminal, a menu (`run`, `check`,
   `help`, and `inspect` and `error`, each with a submenu; the `run` target's
@@ -416,8 +445,9 @@ lang/specs/00-sheet/902-unclosed-rule/
   (warnings never print beside errors, nor meaning errors beside syntax errors,
   so those stay apart).
 - One-off Crystal scripts (generating fixtures, say) go in `tool/.tmp/`, which
-  git ignores, as `require "../src/ctt"`, run with `crystal run`, then
-  deleted; the compiler can't require the repo's files from the scratch folder.
+  git ignores, as `require "ctt_write"`, run with `crystal run` from `tool/`,
+  then deleted; the compiler can't require the repo's files from the scratch
+  folder.
 - Under an agent (`CLAUDECODE` and the like), cttt prints YAML by itself: run it
   with `CTT_AGENT=0` to see what people see. The spec helper clears those
   variables, and `make run` sets `CTT_AGENT=0`.
@@ -427,31 +457,32 @@ lang/specs/00-sheet/902-unclosed-rule/
   `lang/examples/` is baked's conventions in the language, what isn't built yet
   commented out with `//`, a line above saying what it waits for, to comment
   back in as it's built.
-- CI (`.github/workflows/regular-checks.yml`): format check, release build, the
-  specs under kcov, failing below `MIN_COVERAGE` (99). It finds every
-  `*_spec.cr`, subfolders included. Build and Test run per platform, every one
-  on `main` and `release/*`, Linux x86_64 alone elsewhere; all but Linux x86_64
-  are commented out until "ctt: First Release". `os-checks.yml` runs the suite
-  by hand on the platforms picked.
+- CI (`.github/workflows/regular-checks.yml`): format check (`make format`
+  leaving no file changed), release build, each shard alone, then `make
+  coverage`, the specs of `write/` and `cli/` under kcov, failing below
+  `MIN_COVERAGE` (99). Build and Test run per platform, every one on `main` and
+  `release/*`, Linux x86_64 alone elsewhere; all but Linux x86_64 are commented
+  out until "ctt: First Release". `os-checks.yml` runs the suite by hand on the
+  platforms picked.
 - A release goes out from a `release/*` pull request labelled `publish`:
   `publish.yml` builds every platform and creates the GitHub release, its
   archives and `SHA256SUMS`, for the version in `tool/shard.yml`, the one place
-  it's kept (`Ctt::VERSION` reads it as cttt compiles). `misc/install/` holds
-  the install scripts reading those releases.
+  it's kept (`Ctt::VERSION` reads it as cttt compiles); the stage shards stay at
+  `0.0.0`. `misc/install/` holds the install scripts reading those releases.
 - [misc/evals/](../misc/evals/README.md) holds AI evaluations of CTT from its
   docs alone; every run proposes its spec gaps for [PLAN.md](../PLAN.md), as
   tasks of the item in progress.
-- `misc/evals/baked-coverage/` is baked's conventions as sheets, run by
-  `make test` as one more case (`BAKED_COVERAGE` in
-  `tool/spec/fixtures_spec.cr`). Rules cttt runs today are live and checked by
-  its `tree.yml`; the rest is commented out with `//`, saying what it waits for;
-  building a construct means uncommenting what now runs. A waiting rule names
-  the UI question it waits for, `(U12)`, and the README's UI questions count
-  those places, most first, kept in step. Every live rule hits a node of its
-  `model.json` (the user's rule): one that can't yet stays commented, or the
-  slice grows by the playground members it names (from `../baked`); `no-hit`
-  checks it on every run, each selector of a list too. The folder goes once
-  `lang/specs/` holds it all.
+- `misc/evals/baked-coverage/` is baked's conventions as sheets, run by `make
+  test` as one more case (`BAKED_COVERAGE` in
+  `tool/write/spec/fixtures_spec.cr`). Rules cttt runs today are live and
+  checked by its `tree.yml`; the rest is commented out with `//`, saying what it
+  waits for; building a construct means uncommenting what now runs. A waiting
+  rule names the UI question it waits for, `(U12)`, and the README's UI
+  questions count those places, most first, kept in step. Every live rule hits a
+  node of its `model.json` (the user's rule): one that can't yet stays
+  commented, or the slice grows by the playground members it names (from
+  `../baked`); `no-hit` checks it on every run, each selector of a list too. The
+  folder goes once `lang/specs/` holds it all.
 - In the coverage sheets, a name baked drills under a model that the model lacks
   (a tab, a section, a form page's back button) becomes a source node for the
   target to sit on, so `#name` finds it as any source ID: a member's `groups`

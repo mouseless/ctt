@@ -99,10 +99,12 @@ jobs:
         run: shards build --release --no-debug
       - name: Build Static
         # A static build needs Alpine's musl, so it runs in Crystal's Alpine
-        # image, for the runner's architecture.
+        # image, for the runner's architecture. lib/ links the stage shards by
+        # the runner's paths, so the workspace is mounted at its own path.
         if: ${{ matrix.static }}
         run: |
-          docker run --rm -v "$GITHUB_WORKSPACE:/w" -w /w/tool \
+          docker run --rm -v "$GITHUB_WORKSPACE:$GITHUB_WORKSPACE" \
+            -w "$GITHUB_WORKSPACE/tool" \
             crystallang/crystal:${{ env.CRYSTAL_VERSION }}-alpine \
             shards build --release --no-debug --static
           file bin/cttt | grep -Eq 'static(ally|-pie) linked'

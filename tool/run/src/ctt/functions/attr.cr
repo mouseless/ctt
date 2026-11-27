@@ -1,0 +1,43 @@
+module Ctt::Functions
+  struct Attr
+    def evaluate(call : Syntax::Value, context : Context) : Result
+      target = context.node
+      if of = call.from.first?
+        result = Functions.evaluate(of, context)
+        return result if result.error
+        return too_many(of, result.nodes) if result.nodes.size > 1
+
+        target = result.nodes.first?
+      end
+
+      found = target.try { |read| read(read, call.args.first.text, context.earlier) }
+      return found if found
+
+      call.args[1]?.try { |fallback| Functions.evaluate(fallback, context) } || Result.new
+    end
+
+    private def too_many(of : Syntax::Value, nodes : Array(Trees::Node)) : Result
+      keyword = nodes.first.node_type.keyword
+
+      Result.new(error: CrossLinks::TooManyNodesError.new(of.position, Syntax::Value::OF, keyword, nodes))
+    end
+
+    private def read(node : Trees::Node, name : String, earlier : Earlier) : Result?
+      node_type = node.node_type
+      attribute = node_type.attribute_named(name)
+      attribute_key = attribute.try(&.key)
+      linked = attribute ? !attribute.holds_values? : !node_type.id?(name)
+      if linked
+        nodes = node.related(name)
+
+        return nodes.empty? ? nil : Result.new(nodes: nodes)
+      end
+
+      earlier_key = attribute_key.try { |key| {node, key} }
+      value = earlier_key && earlier.has_key?(earlier_key) ? earlier[earlier_key] : node.attribute_value(name)
+      return Result.new(value) if value && !value.raw.nil?
+
+      Result.new(JSON::Any.new(node.id.text)) if node_type.id?(name)
+    end
+  end
+end

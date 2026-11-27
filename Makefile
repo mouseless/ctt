@@ -1,4 +1,4 @@
-.PHONY: format build test bench run init fix-owners
+.PHONY: format build test coverage bench run init fix-owners
 SHELL := /bin/bash
 FILE ?= file_name
 OWNER ?= $(shell whoami)
@@ -9,22 +9,53 @@ SETUP_SCRIPT_URL := $(SETUP_SCRIPT_REPO)/$(SETUP_SCRIPT_COMMIT)/claude/setup-cla
 SETUP_SCRIPT_SHA256 := 672571d8412c65d8dbeb429346c25e5a4a751398814c33411cfb9f345e057e21
 SETUP_SCRIPT := .tmp/scripts/setup-claudedev-sandbox.sh
 IMPL := tool
+SHARDS := parse prepare run write cli
 CTTT := $(IMPL)/bin/cttt
 # The docs count too: cttt help carries them in the binary.
-SOURCES := $(shell find $(IMPL)/src -name .claude -prune -o -name '*.cr' -print) $(IMPL)/shard.yml \
+SOURCES := $(shell find $(IMPL) -name .claude -prune -o -name lib -prune -o -path '*/src/*' -name '*.cr' -print) \
+	$(IMPL)/shard.yml $(IMPL)/shard.override.yml $(wildcard $(IMPL)/*/shard.yml) \
 	$(shell find docs lang -name '*.md')
 EXAMPLES := lang/examples
 COLOR ?= auto
 ARGS ?=
 
 format:
-	@(cd $(IMPL) && crystal tool format src spec bench)
+	@for shard in . $(SHARDS); do \
+		(cd $(IMPL)/$$shard && crystal tool format $$(ls -d src spec bench 2>/dev/null)) || exit 1; \
+	done
+# make build: the one binary. make build EACH=1 first builds each shard alone
+# and runs its own specs, where a lower shard naming an upper one fails.
 build:
+	@if [[ -n '$(EACH)' ]]; then \
+		for shard in $(SHARDS); do \
+			echo "== $$shard"; \
+			(cd $(IMPL)/$$shard && shards install -q && \
+				crystal build --no-codegen src/ctt_$$shard.cr && crystal spec) || exit 1; \
+		done; \
+	fi
 	@(cd $(IMPL) && shards build)
 test:
-	@(cd $(IMPL) && crystal spec)
+	@for shard in $(SHARDS); do \
+		(cd $(IMPL)/$$shard && shards install -q && crystal spec) || exit 1; \
+	done
+# make coverage: the suite under kcov, on Linux. The specs of write and cli are
+# each built into one binary that kcov runs, its exit code the specs' own; find
+# reaches the specs in subfolders, as crystal spec does. The shards' sources sit
+# beside each other, so the whole folder is included, its specs and benches left
+# out. kcov names a report folder after each binary and merges them, and the
+# merged report is copied to a fixed path, $(IMPL)/.coverage/cobertura.xml.
+coverage:
+	@command -v kcov > /dev/null || { echo 'kcov is not installed'; exit 1; }
+	@cd $(IMPL) && mkdir -p bin && for shard in write cli; do \
+		(cd $$shard && shards install -q && \
+			crystal build $$(find spec -name '*_spec.cr' | sort) -o ../bin/specs-$$shard) && \
+		kcov --include-path="$$PWD" --exclude-pattern=/spec/,/bench/ .coverage bin/specs-$$shard || exit 1; \
+	done
+	@cd $(IMPL)/.coverage && grep -q '<class ' kcov-merged/cobertura.xml || \
+		{ echo 'kcov recorded no source file under $(IMPL)'; exit 1; }
+	@cp $(IMPL)/.coverage/kcov-merged/cobertura.xml $(IMPL)/.coverage/cobertura.xml
 bench:
-	@(cd $(IMPL) && \
+	@(cd $(IMPL)/cli && shards install -q && \
 		crystal run --release bench/parse_bench.cr && \
 		crystal run --release bench/run_bench.cr && \
 		crystal run --release bench/inspect_bench.cr && \

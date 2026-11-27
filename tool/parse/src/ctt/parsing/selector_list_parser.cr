@@ -1,0 +1,103 @@
+require "./registered_parser"
+
+module Ctt::Parsing
+  class SelectorListParser
+    include RegisteredParser
+
+    UNBUILT_COMBINATORS = {TokenKind::Tilde}
+    COMBINATORS         = {
+      TokenKind::Greater => Syntax::Child.new.as(Syntax::Combinator),
+      TokenKind::Arrow   => Syntax::Cross.new.as(Syntax::Combinator),
+    }
+
+    @custom_places = false
+
+    def parse : Array(Syntax::Selector)
+      @custom_places = false
+      cursor.separated { parse_complex_selector }
+    end
+
+    private def parse_complex_selector : Syntax::Selector
+      start = cursor.index
+      first = cursor.accept?(TokenKind::Greater) ? Syntax::Child.new : Syntax::Descendant.new
+      compounds = [parse_compound_selector(first)]
+      loop do
+        current = cursor.current
+        if current.kind.in?(UNBUILT_COMBINATORS)
+          raise Diagnostics::NotSupportedError.new(current.position, current.text)
+        end
+
+        if combinator = COMBINATORS[current.kind]?
+          cursor.advance
+          compounds << parse_compound_selector(combinator)
+        elsif current.spaced && compound_start?
+          compounds << parse_compound_selector(Syntax::Descendant.new)
+        else
+          break
+        end
+      end
+
+      recovery.keeping do
+        compounds.compact_map(&.ampersand).skip(1).first?.try { |second| raise DoubleAmpersandError.new(second) }
+      end
+
+      Syntax::Selector.new(compounds, cursor.text_since(start))
+    end
+
+    private def parse_compound_selector(combinator : Syntax::Combinator) : Syntax::Compound
+      start = cursor.current
+      type = type_selector_start? ? cursor.advance : nil
+      at_ampersand = type ? cursor.attached?(TokenKind::Ampersand) : cursor.current.kind.ampersand?
+      ampersand = cursor.advance.position if at_ampersand
+      if ampersand && !type && cursor.attached?(TokenKind::Name)
+        raise TypeAfterAmpersandError.new(cursor.current.position, cursor.current.text)
+      end
+
+      simple_selectors = [] of Selectors::SimpleSelector
+      simple_selectors << type_selector(type) if type && type.kind.name?
+      while @parsers.subtype_selector.start?
+        break if cursor.current.spaced && (type || ampersand || !simple_selectors.empty?)
+
+        simple_selectors << @parsers.subtype_selector.parse
+      end
+
+      alone = type.nil? && !ampersand && simple_selectors.empty?
+      pseudo_node = parse_pseudo_node if cursor.current.kind.double_colon? && (alone || !cursor.current.spaced)
+      if alone && pseudo_node.nil?
+        raise ExpectedError.new(start.position, "a selector", cursor.describe(start))
+      end
+
+      Syntax::Compound.new(simple_selectors, start.position, pseudo_node, combinator, ampersand)
+    end
+
+    private def type_selector(type : Token) : Selectors::SimpleSelector
+      return Selectors::RootSelector.new(type.text, type.position) if type.keyword == Schemas::Schema::ROOT_NAME
+
+      Selectors::TypeSelector.new(type.text, type.position)
+    end
+
+    private def parse_pseudo_node : Syntax::PseudoNode
+      marker = cursor.advance
+      custom = cursor.attached?(TokenKind::CustomAttribute)
+      if custom && !@custom_places
+        raise ExpectedError.new(cursor.current.position, "an attribute's name after '::'", "'#{cursor.current.text}'")
+      end
+
+      name = custom ? cursor.advance : @parsers.token.attribute_name(@parsers.token.attached_name(marker))
+      if cursor.attached?(TokenKind::LeftParen)
+        raise Diagnostics::NotSupportedError.new(marker.position, "::#{name.text}(…)")
+      end
+
+      Syntax::PseudoNode.new(name.text, marker.position)
+    end
+
+    private def compound_start? : Bool
+      type_selector_start? || @parsers.subtype_selector.start? ||
+        cursor.current.kind.double_colon? || cursor.current.kind.ampersand?
+    end
+
+    private def type_selector_start? : Bool
+      cursor.current.kind.name? || cursor.current.kind.star?
+    end
+  end
+end

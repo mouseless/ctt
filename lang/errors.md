@@ -55,7 +55,7 @@ a hint, the [`cttt inspect`](../docs/inspect.md) command showing it:
 main.ctts:12:5: error: held 'Order/xa0d529' is missing 'path', but the schema requires it [required-missing]
 12 |     path: string;
    |     ^
-hint: cttt inspect source 'Order/xa0d529::path' --id --misses
+  hint: cttt inspect source 'Order/xa0d529::path' --id --misses
 ```
 
 The errors of a stage come in an order a run keeps: a schema or tree file's
@@ -591,7 +591,7 @@ any other is looked up in each `--lib`, then `CTT_LIB`
 ```text
 main.ctts:1:10: error: no file './theme.ctts' [missing-file]
 main.ctts:2:10: error: no file 'acme/theme' in the search paths [missing-file]
-hint: add a search path with --lib or CTT_LIB
+  hint: add a search path with --lib or CTT_LIB
 ```
 
 Correct the path, relative to the sheet, or add the search path holding it:
@@ -708,11 +708,11 @@ showing why the rule missed each node it could reach:
 
 ```text
 main.ctts:2:3: error: 'class#ordr' hits no node [no-hit]
-hint: cttt inspect source main.ctts:2:3 --misses
+  hint: cttt inspect source main.ctts:2:3 --misses
 main.ctts:3:3: error: 'class#draft' hits no node [no-hit]
-hint: cttt inspect source main.ctts:3:3 --misses
+  hint: cttt inspect source main.ctts:3:3 --misses
 main.ctts:4:16: warning: 'class#order-lines' hits no node [no-hit]
-hint: cttt inspect source main.ctts:4:3 --misses
+  hint: cttt inspect source main.ctts:4:3 --misses
 ```
 
 Fix the selector, or mark a rule meant to miss `!optional`, with a selector
@@ -850,7 +850,7 @@ attribute, the schema or the rule.
 main.ctts:2:10: error: page 'Order' is missing 'path', but the schema requires it [required-missing]
 main.ctts:3:3: error: :root is missing 'title', but the schema requires it [required-missing]
 main.ctts:8:17: error: class 'Order' is missing 'sort-by', but this rule requires it [required-missing]
-hint: cttt inspect source 'Order::sort-by' --id --misses
+  hint: cttt inspect source 'Order::sort-by' --id --misses
 main.ctts:11:16: error: :root is missing a value at 'sizes' 1, but this map rule requires it [required-missing]
 ```
 

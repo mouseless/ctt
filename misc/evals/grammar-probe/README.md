@@ -75,10 +75,10 @@ with `make build`, after the last docs change, as `cttt help` is built in) and
 nothing else teaches it `cttl`. Its rules, given with every task: learn `cttl`
 only from `tool/bin/cttt help`; run `tool/bin/cttt`; work only in its run
 folder; read no file outside it (not `docs/`, `lang/`, other runs, `reference/`,
-this README, `tool/src`, or the schema and model `main.ctts` points at); reply
-in under 300 words; and the model as `model.json` holds it, pasted in. Before
-the run, create `runs/<date>/main.ctts` like `reference/main.ctts` (nodes found
-by `name`, the schema at `../../source.schema.json`, the model at
+this README, `tool/`'s sources, or the schema and model `main.ctts` points at);
+reply in under 300 words; and the model as `model.json` holds it, pasted in.
+Before the run, create `runs/<date>/main.ctts` like `reference/main.ctts` (nodes
+found by `name`, the schema at `../../source.schema.json`, the model at
 `../../model.json`, an export of the source tree to `model.baked.json`,
 `@require "./rules/*"`), copy `debug/` to `runs/<date>/debug/`, its paths one
 folder deeper, and `locales/` to `runs/<date>/locales/`.
@@ -116,7 +116,7 @@ folder deeper, and `locales/` to `runs/<date>/locales/`.
   voiding the run.
 - Search the agent's transcript for any file read outside its run folder
   (`docs/`, `reference/`, `reference-e/`, `reference-f/`, this README, other
-  runs, `tool/src`, `lang/`); any hit voids the run.
+  runs, `tool/`'s sources, `lang/`); any hit voids the run.
 - Add every reported gap to the plan's item in progress, as a task, with the
   date, known ones too: a gap many agents hit matters more.
 

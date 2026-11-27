@@ -1,0 +1,24 @@
+require "../diagnostics/errors"
+
+module Ctt::Attributes
+  include ErrorMacros
+
+  located_error TypeMismatchError, attribute : String, types : Array(String), given : String,
+    message: "'#{attribute}' takes #{TypeMismatchError.named(types)}, not #{given}" do
+    HASH_ENTRIES = "hash entries"
+
+    def self.named(types : Array(String)) : String
+      (types - [Schemas::Schema::TYPE_NULL]).map { |type| named(type) }.join(" or ")
+    end
+
+    def self.named(type : String) : String
+      type == Schemas::Schema::TYPE_HASH ? HASH_ENTRIES : type.naming.article
+    end
+  end
+
+  located_error NoEmptyValueError < TypeMismatchError, attribute : String, type : String,
+    message: "'#{attribute}' is #{type.naming.article} and has no empty value"
+
+  sheet_error UnknownAttributeError, node_type : String, attribute : String, attributes : Enumerable(String),
+    message: "#{node_type} has no attribute '#{attribute}'#{attribute.naming.hint(attributes)}"
+end

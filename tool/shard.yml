@@ -4,6 +4,10 @@ license: AGPL-3.0-only
 
 crystal: ">= 1.22.0"
 
+dependencies:
+  ctt_cli:
+    path: cli
+
 targets:
   cttt:
-    main: src/cli.cr
+    main: src/cttt.cr

@@ -153,9 +153,9 @@ ran 3 sheets into 1 file in 1.1 ms                                              
 
 $ cttt
 main.ctts:13:3: error: page 'Order' is missing 'path', but the schema requires it [required-missing]
-13 |   path: string;                                    ← the line it points at
+13 |   path: string;                                      ← the line it points at
    |   ^
-hint: cttt inspect target 'page#order::path' --misses  ← a next step
+  hint: cttt inspect target 'page#order::path' --misses  ← a next step
 ```
 
 Every problem reads `file:line:col: severity: message [code]`, as gcc and clang

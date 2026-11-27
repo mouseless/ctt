@@ -1,0 +1,20 @@
+module Ctt::Functions
+  struct Var
+    def evaluate(call : Syntax::Value, context : Context) : Result
+      name = call.args.first.text
+      node = context.node.as(Trees::Node?)
+      while node
+        node.custom[name]?.try { |value| return found(value) }
+        node = node.owner
+      end
+
+      found(context.config[name]?)
+    end
+
+    private def found(value : JSON::Any?) : Result
+      return Result.new if value.nil? || value.raw.nil?
+
+      Result.new(value, entry: value.as_h?.try { |pairs| pairs.first if pairs.size == 1 })
+    end
+  end
+end

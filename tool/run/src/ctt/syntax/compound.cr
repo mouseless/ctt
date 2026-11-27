@@ -1,0 +1,28 @@
+module Ctt::Syntax
+  struct Compound
+    def matches?(node : Trees::Node) : Bool
+      simple_selectors.all? { |simple_selector| matched?(simple_selector, node) }
+    end
+
+    def failed_simple_selector(node : Trees::Node) : Selectors::SimpleSelector?
+      simple_selectors.find { |simple_selector| !matched?(simple_selector, node) }
+    end
+
+    private def matched?(simple_selector : Selectors::SimpleSelector, node : Trees::Node) : Bool
+      match_node = find_match_node(simple_selector, node) || return false
+
+      simple_selector.matches?(match_node)
+    end
+
+    private def find_match_node(simple_selector : Selectors::SimpleSelector, node : Trees::Node) : Trees::Node?
+      on_node = simple_selector.is_a?(Selectors::TypeSelector | Selectors::RootSelector | Selectors::ItemSelector)
+
+      on_node ? node : node.match_node
+    end
+
+    def any_type? : Bool
+      typed = simple_selectors.any? { |selector| selector.is_a?(Selectors::TypeSelector) && !selector.pseudo? }
+      root? || !typed
+    end
+  end
+end

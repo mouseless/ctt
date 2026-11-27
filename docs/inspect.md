@@ -307,7 +307,7 @@ at `--id`:
 ```text
 $ cttt inspect source 'Customer > child'
 (nothing matches)
-hint: cttt inspect source 'parent#customer > child'
+  hint: cttt inspect source 'parent#customer > child'
 ```
 
 A location where no rule starts is an error, `no rule starts here`, and so is a
